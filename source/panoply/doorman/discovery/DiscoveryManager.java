@@ -6,6 +6,7 @@
  */
 package panoply.doorman.discovery;
 
+import java.util.*;
 import panoply.doorman.*;
 /**
  * @author kfe
@@ -15,7 +16,7 @@ import panoply.doorman.*;
  */
 public class DiscoveryManager {
     Doorman dm;
-    DiscoveryIface discif[];
+    Collection<DiscoveryIface> discoveryifs;
     
     
     public DiscoveryManager(Doorman dm) {
@@ -28,11 +29,25 @@ public class DiscoveryManager {
      *****************************************************************/
     
     void start() {
-        
+        for(DiscoveryIface iface : discoveryifs) {
+            iface.start();
+        }
     }
 
-    void addDiscIf(DiscoveryIface dif) {
-        
+    /******************************************************************
+     * stop -- this method stops all configured discovery interfaces. 
+     *
+     *****************************************************************/
+    
+    void stop() {
+        for(DiscoveryIface iface : discoveryifs) {
+            iface.stop();
+        }
+    }
+
+    void addAndStartDiscoveryIface(DiscoveryIface discmodule) {
+        discmodule.start();
+        discoveryifs.add(discmodule);
     }
     
 }
