@@ -17,11 +17,14 @@ import panoply.sphere.*;
  * Window - Preferences - Java - Code Style - Code Templates
  */
 public class CandidateEvent extends DoormanEvent {
-	public enum CandidateType { INCOMING, OUTGOING };
 	
     public CandidateEvent(InetAddress addr) {
-	}
+        this.type = Event.EventType.DOORMAN; //Doorman event
+	    this.subType = Event.EventSubType.IN;  //incoming candidacy
+    }
 	
 	public CandidateEvent(SphereHandle sh) {
+	    this.type = Event.EventType.DOORMAN; //Doorman event
+	    this.subType = Event.EventSubType.OUT;  //outgoing candidacy
 	}
 }

@@ -9,7 +9,6 @@ package panoply.sphere;
 import panoply.event.*;
 import panoply.network.Network;
 
-import java.net.*;
 
 /**
  * @author kfe

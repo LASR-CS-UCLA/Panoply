@@ -10,7 +10,6 @@ import java.net.ServerSocket;
 import javax.net.ssl.*;
 
 import java.security.*;
-import java.security.cert.*;
 
 import panoply.network.Network;
 import panoply.security.*;

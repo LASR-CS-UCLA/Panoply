@@ -1,0 +1,41 @@
+/*
+ * Created on Mar 12, 2005
+ *
+ * TODO To change the template for this generated file go to
+ * Window - Preferences - Java - Code Style - Code Templates
+ */
+package panoply.event;
+
+import panoply.network.Network;
+/**
+ * @author kfe
+ *
+ * TODO To change the template for this generated type comment go to
+ * Window - Preferences - Java - Code Style - Code Templates
+ */
+public class JoinEvent extends Event {
+    
+    Network netconf = null; //network config
+    //SphereID sid;
+    
+    public JoinEvent() {
+        this.type = Event.EventType.DOORMAN;
+        this.subType = Event.EventSubType.REQUEST;
+    }
+
+    public Network getNetwork() {
+        return netconf;
+    }
+
+    public void setNetwork(Network net) {
+        netconf = net;
+    }
+    /* (non-Javadoc)
+     * @see java.lang.Comparable#compareTo(T)
+     */
+    public int compareTo(JoinEvent o) {
+        // TODO Auto-generated method stub
+        return 0;
+    }
+
+}

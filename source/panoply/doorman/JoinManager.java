@@ -14,6 +14,7 @@ import java.security.*;
 import panoply.security.*;
 import panoply.sphere.*;
 import panoply.network.*;
+import panoply.event.*;
 
 /**
  * @author kfe
@@ -57,57 +58,46 @@ public class JoinManager {
         BufferedReader br = null;
         BufferedWriter bw = null;
         String result;
-
+        ObjectInputStream ois = null;
+        ObjectOutputStream oos = null;
+        JoinEvent je_resp = null;
+        JoinEvent je_query = null;
         // connect to external Doorman
         // provide any necessary credentials
 
+        je_query = new JoinEvent();
         try {
             SSLSocket sock = (SSLSocket) sh.connectExternal(sf);
 
             sock.setUseClientMode(true);
             sock.startHandshake();
-            br = new BufferedReader(
-                    new InputStreamReader(sock.getInputStream()));
-            bw = new BufferedWriter(new OutputStreamWriter(sock
-                    .getOutputStream()));
-            PrintWriter out = new PrintWriter(bw);
-            out.flush();
-            System.out
-                    .println("JoinManager: completed SSL handshake with ESI.");
-            result = br.readLine(); //result from remote Sphere
-            sock.close();
-            if(result.equals("Denied")) {
-                
-                
-            }
-            else {
-                //send an event to our sphere manager indicating a successful sphere connection
-                sh.setInternal(new Network(result));
-                dm.achievedCandidateStatus(sh);
+            
+            try {
+                ois = new ObjectInputStream(sock.getInputStream());
+                oos = new ObjectOutputStream(sock.getOutputStream());
+                } catch (IOException ioe) {ioe.printStackTrace();}
+                try {
+                    try {
+                        oos.writeObject(je_query);
+                        je_resp = (JoinEvent) ois.readObject();
+                        System.out
+                        .println("JoinManager: completed SSL handshake with ESI.");
 
-                sock = (SSLSocket) sh.connectInternal(sf);
-	            sock.setUseClientMode(true);
-	            sock.startHandshake();
-	            // System.out.println("Started handshake.");
-	
-	            br = new BufferedReader(
-	                    new InputStreamReader(sock.getInputStream()));
-	            bw = new BufferedWriter(new OutputStreamWriter(sock
-	                    .getOutputStream()));
-	            // bw.write(' ');
-	
-	            // sock.getOutputStream().flush();
-	
-	            out = new PrintWriter(bw);
-	            out.flush();
-	            System.out.println("JoinManager: completed SSL handshake with ESI.");
-            }
+                        //send an event to our sphere manager indicating a successful sphere connection
+                        sh.setInternal(je_resp.getNetwork());
+        	            dm.achievedCandidateStatus(sh);
+                    
+                    } catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();}
+                }       catch (IOException ioe) {ioe.printStackTrace();}  
+                finally {
+                    sock.close();
+                }
+
 	        } catch (IOException ie) {
 	            ie.printStackTrace();
 	        }
-
+}
         
-    }
 
     // once we are approved as a candidate
     // connect to external SphereManager

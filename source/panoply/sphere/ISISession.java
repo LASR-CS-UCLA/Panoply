@@ -10,6 +10,8 @@ package panoply.sphere;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.net.ServerSocket;
 
 import javax.net.ssl.SSLHandshakeException;
@@ -44,17 +46,31 @@ public class ISISession implements Runnable {
 			ie.printStackTrace();
 		}
 		System.out.println("ISISession: SSL handshake completed.");
-		//determine if incoming supplicant will be allowed to
-		//advance to candidacy in the sphere
-		//
-		// * check with trust manager/policy manager
-		// * enrollment?
-		//
-		//
-		//if not, shutdown socket
-		//else, tell the top level doorman that we've got a candidate
 		
 		//sm.deliverEvent(new CandidateEvent(sock.getInetAddress()));
+        
+        try {
+            ois = new ObjectInputStream(sock.getInputStream());
+            oos = new ObjectOutputStream(sock.getOutputStream());
+        } catch (IOException ioe) {ioe.printStackTrace();}
+        try {
+            try {
+                je_query = (JoinEvent) ois.readObject(); 
+                //examine query, determine if we want this member
+                
+                //assume yes, create response with embedded ISI info
+                je_resp = new JoinEvent();
+                je_resp.setNetwork(dm.isinet);
+                
+                //push event out to the supplicant
+                oos.writeObject(je_resp);
+            } catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();}
+            finally {
+                sock.close();
+            }
+        }       catch (IOException ioe) {ioe.printStackTrace();}
+		
+		
 		
 		try {
 		br = new BufferedReader(new InputStreamReader(sock

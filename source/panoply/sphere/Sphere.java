@@ -6,7 +6,6 @@
  */
 package panoply.sphere;
 
-import java.io.*;
 import panoply.doorman.*;
 import panoply.event.*;
 
@@ -16,10 +15,15 @@ import panoply.event.*;
  * TODO To change the template for this generated type comment go to
  * Window - Preferences - Java - Code Style - Code Templates
  */
+
+
 public class Sphere {
-		Thread smThread;
-		Thread dmThread;
-		static SphereManager mySM = null;
+
+    Thread smThread;
+	Thread dmThread;
+	static SphereManager mySM = null;
+	
+	
 	public Sphere(String name, String iface) {
 		mySM = new SphereManager(name, iface);
 		Doorman myDM = new Doorman(mySM);
@@ -38,6 +42,8 @@ public class Sphere {
 		//password
 		Sphere sphere = new Sphere(args[0], args[1]);
 		System.out.println("Injecting Event");
-		mySM.queueEvent(new Event());
+		Event evt  = new Event();
+		evt.type = Event.EventType.DOORMAN;
+		mySM.queueEvent(evt);
 	}
 }

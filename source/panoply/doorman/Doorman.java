@@ -6,7 +6,7 @@ package panoply.doorman;
 
 
 import java.net.*;
-import java.io.*;
+import java.util.EnumSet;
 
 import panoply.event.*;
 import panoply.sphere.*;
@@ -19,14 +19,19 @@ import panoply.network.*;
  * @author kfe
  */
 
-public class Doorman implements Runnable {
+public class Doorman implements Runnable, EventReceiver {
 	SphereManager sm;
 	Network isinet;
 	protected String spherename;
 	protected String sphereif;
 	
 	public Doorman(SphereManager spheremgr) {
+    Event registryevent = new Event(); //create registry event so we get our events
+    registryevent.type = Event.EventType.EVENT;
+    registryevent.subType = Event.EventSubType.REGISTER;
+    registryevent.attachment = this;
 	sm = spheremgr;
+	sm.queueEvent(registryevent);
 	spherename = sm.spherename;
 	sphereif = sm.sphereif;
 	
@@ -53,7 +58,7 @@ public class Doorman implements Runnable {
 	
 	public void acquiredCandidate(InetAddress ia) { 
 		//alert the sphere manager that we have a new candidate	
-	
+	    sm.queueEvent(new CandidateEvent(ia));
 	}
 	
 	public void achievedCandidateStatus(SphereHandle sh) {
@@ -65,6 +70,24 @@ public class Doorman implements Runnable {
 		
 			
 	}
+	
+	public void queueEvent(Event evt) {
+        System.out.println("Doorman received an event");
+
+    }
+
+    public EnumSet<Event.EventType> getEventInterest() {
+        // TODO Auto-generated method stub
+        return EnumSet.of(Event.EventType.DOORMAN);
+    }
+
+    /* (non-Javadoc)
+     * @see panoply.event.EventReceiver#getSupplementalEventInterest()
+     */
+    public String[] getSupplementalEventInterest() {
+        // TODO Auto-generated method stub
+        return null;
+    }
 	
 	public String getISIgwString() {
 	    return isinet.gwString();
