@@ -70,9 +70,23 @@ class PolicyEngine
 	}
 
 	// Computes all sets of policies that would satisfy the query
-	public StringTokenizer computePolicies(String kb, String query)
+	public StringTokenizer[] computePolicies(String kb, String head)
 	{
-		return null;
+		if(!knBase.equals(""))
+		{
+			Query kbq = new Query("consult('" + knBase + "')");
+			if(!kbq.hasSolution())
+				return null;
+		}
+		
+		StringTokenizer clause[];
+		String sq = "clause(" + head + ",B)";
+		Query q = new Query(query);
+		Hashtable[] ht = q.allSolutions();
+		clause = new StringTokenizer[ht.length];
+		for(int i=0;i<ht.length;i++)
+			clause[i] = new StringTokenizer(ht[i].get("B"),",");
+		return clause;
 	}
 	
 	public StringTokenizer checkConsistency(String kb, String s1, String s2)
@@ -227,7 +241,13 @@ class Controller
 				query = generateLocalQuery(req,i);
 				res = pEngine.queryResult("",query);
 				if(res == -1)
+				{
+					// Some possibilities; make alternative offer, or 
+					// send what policy caused conflict (reason why request wasn't satisfied), or
+					// send a request for something that will satisfy the policy, or
+					// say cannot satisfy.
 					offer.addEntry("false", ids[i]);
+				}
 				if(res == 0)
 					offer.addEntry("true", ids[i]);
 			}
