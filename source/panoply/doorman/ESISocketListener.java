@@ -22,9 +22,10 @@ import javax.net.ssl.SSLSocket;
  */
 public class ESISocketListener implements Runnable {
 	ServerSocket ssock;
-
-	public ESISocketListener(ServerSocket ss) {
+	Doorman dm;
+	public ESISocketListener(ServerSocket ss, Doorman doorman) {
 		ssock = ss;
+		dm = doorman;
 	}
 
 	public void run() {
@@ -37,7 +38,7 @@ public class ESISocketListener implements Runnable {
 			try {
 				System.out.println("Waiting for new connection.");
 				sock = (SSLSocket) ssock.accept();
-				session = new ESISession(sock);
+				session = new ESISession(sock, dm);
 				t = new Thread(session);
 				t.start();
 			} catch (IOException ie) {

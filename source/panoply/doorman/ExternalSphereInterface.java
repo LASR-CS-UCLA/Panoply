@@ -34,16 +34,15 @@ public class ExternalSphereInterface {
 	ServerSocket ssock;
 	TrustManager trustmgrs[] = new TrustManager[1];
 	
-	public ExternalSphereInterface() {
+	public ExternalSphereInterface(Doorman dm) {
 		ESISocketListener esl;
 		try {
 			initializeSSL();
 		} catch (IOException ie) {
 			ie.printStackTrace();
 		}
-		esl = new ESISocketListener(ss);
-		Thread t = new Thread(esl);
-		t.start();
+		esl = new ESISocketListener(ss, dm);
+		new Thread(esl).start();
 	}
 
 

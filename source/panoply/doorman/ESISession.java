@@ -14,6 +14,9 @@ import java.net.ServerSocket;
 
 import javax.net.ssl.SSLHandshakeException;
 import javax.net.ssl.SSLSocket;
+
+import panoply.event.*;
+
 /**
  * @author kfe
  *
@@ -22,11 +25,12 @@ import javax.net.ssl.SSLSocket;
  */
 public class ESISession implements Runnable {
 	SSLSocket sock;
+	Doorman dm;
 	BufferedReader br;
 	
-	public ESISession (SSLSocket ss) {
+	public ESISession (SSLSocket ss, Doorman doorman) {
 	sock = ss;	
-	
+	dm = doorman;
 	}
 	
 	public void run() {
@@ -40,6 +44,18 @@ public class ESISession implements Runnable {
 			ie.printStackTrace();
 		}
 		System.out.println("ESISocketListener: SSL handshake completed.");
+		//determine if incoming supplicant will be allowed to
+		//advance to candidacy in the sphere
+		//
+		// * check with trust manager/policy manager
+		// * enrollment?
+		//
+		//
+		//if not, shutdown socket
+		//else, tell the top level doorman that we've got a candidate
+		
+		dm.deliverEvent(new CandidateEvent(sock.getInetAddress()));
+		
 		try {
 		br = new BufferedReader(new InputStreamReader(sock
 				.getInputStream()));

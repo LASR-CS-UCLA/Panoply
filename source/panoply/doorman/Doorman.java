@@ -6,16 +6,12 @@
  */
 package panoply.doorman;
 
-import java.net.*;
-import javax.net.*;
-import javax.net.ssl.*;
-import java.security.*;
-import java.security.cert.*;
 
+import java.net.*;
 import java.io.*;
 
-import panoply.security.*;
-
+import panoply.event.*;
+import panoply.sphere.*;
 
 /***************************************
  * Doorman
@@ -26,10 +22,11 @@ import panoply.security.*;
 public class Doorman implements Runnable {
 
 	public Doorman() {
-	ExternalSphereInterface esi = new ExternalSphereInterface();
+	ExternalSphereInterface esi = new ExternalSphereInterface(this);
 	//DiscoveryManager discmgr = new DiscoveryManager();
 	//AdvertManager advertmgr = new AdvertManager();
 	JoinManager joinmgr = new JoinManager();
+	
 	
 	//connect to local sphere manager
 	}	
@@ -42,6 +39,20 @@ public class Doorman implements Runnable {
 	
 	public void run() {
 		//Event handler
+	}
+	
+	public void discoveredSphere(SphereHandle handle) {
+		//we found a sphere
+	}
+	
+	public void acquiredCandidate(InetAddress ia) { 
+		//alert the sphere manager that we have a new candidate	
+		
+	
+	}
+	
+	
+	public void deliverEvent(DoormanEvent event) {
 		
 	}
 	

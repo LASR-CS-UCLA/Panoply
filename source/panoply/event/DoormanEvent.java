@@ -1,10 +1,10 @@
 /*
- * Created on Feb 9, 2005
+ * Created on Feb 11, 2005
  *
  * TODO To change the template for this generated file go to
  * Window - Preferences - Java - Code Style - Code Templates
  */
-package panoply.doorman;
+package panoply.event;
 
 /**
  * @author kfe
@@ -12,6 +12,8 @@ package panoply.doorman;
  * TODO To change the template for this generated type comment go to
  * Window - Preferences - Java - Code Style - Code Templates
  */
-public interface AdvertIface {
-
+public class DoormanEvent extends Event {
+	public DoormanEvent() {
+		super();
+	}
 }

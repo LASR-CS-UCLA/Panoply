@@ -15,6 +15,12 @@ import panoply.doorman.*;
  * Window - Preferences - Java - Code Style - Code Templates
  */
 public class Sphere {
+	
+	public Sphere() {
+		SphereManager mySM = new SphereManager();
+		Doorman myDM = new Doorman();
+	}
+	
 	public static void main(String args[]) {
 		//determine if we're an existing sphere?
 		//do we have a properties file?
@@ -22,6 +28,7 @@ public class Sphere {
 		//name
 		//basic capabilities
 		//password
+
 	}
 
 
