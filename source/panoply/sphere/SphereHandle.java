@@ -6,23 +6,21 @@ import java.util.*;
 import java.net.*;
 import javax.net.*;
 
-import javax.net.ssl.SSLSocket;
-
 import panoply.event.*;
 
 
-public class SphereHandle implements Serializable{
+public class SphereHandle implements Serializable, EventRecipient {
     protected Network external;
     protected Network internal;
-    
+    //protected SphereName spherename; //we need a way to name the sphere
     protected Socket sock;
-    protected Vector queuedevents;
+    protected Vector<Event> queuedevents;
     
     
     //public SphereHandle(Sphere caller) {
 	//net = caller.getNetwork();
 	
- //    }
+    //    }
     public SphereHandle(Network netdesc) {
 	external = netdesc;
     }

@@ -8,21 +8,34 @@ package panoply.event;
 
 import java.io.Serializable;
 
+
 /**
- * @author kfe
- *
- * TODO To change the template for this generated type comment go to
- * Window - Preferences - Java - Code Style - Code Templates
+
  */
-public class Event implements Serializable {
-	Serializable attachment;
-	
-	public Event() {
-		attachment = null;
-	}
-	
-	public Event(Serializable attached) {
-	attachment = attached;
-	};
-	
+public class Event implements Comparable {
+    public enum EventType { SECURITY, DOORMAN, POLICY, MEMBERSHIP, 
+        				    EXTERNAL, REQUEST, APPLICATION }
+    //SECURITY -- security updates, firewall changes, alerts, etc.
+    //DOORMAN  -- control events to the doorman
+    //POLICY   -- negotiation, policy updates, etc.
+    //MEMBERSHIP -- changes in membership structure
+    //EXTERNAL -- external observances, beacons, etc.
+    //REQUEST -- event registration, attestation request, other queries
+    //APPLICATION -- application-level events
+
+    EventType type;
+
+    
+    
+    public Event() {
+        
+    };
+    
+    public int compareTo(Object evt) {
+        try {
+            return type.compareTo(((Event) evt).type);
+        } catch (ClassCastException ce) {
+            return 0; //objects are incomparable
+        }
+    }
 }

@@ -19,9 +19,14 @@ import java.net.*;
  */
 public class SphereManager implements Runnable {
 	InternalSphereInterface isi;
-    public SphereManager() {
-	isi = new InternalSphereInterface(this);
-	System.out.println("Sphere Manager: initiated");
+	EventProcessor eventprocessor;
+	Thread eventprocessorthread;
+	public SphereManager() {
+	    isi = new InternalSphereInterface(this);
+	    eventprocessor = new EventProcessor();
+	    eventprocessorthread = new Thread(eventprocessor);
+	    eventprocessorthread.start();
+	    System.out.println("Sphere Manager: initiated");
 	}
 	
 	public void queueEvent(Event evt) {
