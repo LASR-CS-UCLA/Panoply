@@ -98,7 +98,7 @@ class PolicyEngine
 	}
 
 	// Computes all sets of policies that would satisfy the query
-	public StringTokenizer[] computePolicies(String kb, String head)
+	public Vector computePolicies(String kb, String head)
 	{
 		if(!kb.equals(""))
 		{
@@ -107,14 +107,21 @@ class PolicyEngine
 				return null;
 		}
 		
-		StringTokenizer clause[];
+		Vector clause;
 		String sq = "clause(" + head + ",B)";
 		Query q = new Query(head);
 		Hashtable[] ht = q.allSolutions();
-		clause = new StringTokenizer[ht.length];
+		clause = new Vector(0,1);
+		Vector temp;
 		// Implicit assumption that tail is CNF of ground terms; modify this later
 		for(int i=0;i<ht.length;i++)
-			clause[i] = new StringTokenizer((ht[i].get("B")).toString(),",");
+		{
+			Object o = ht[i].get("B");
+			if(o.getClass() != (new Compound("",new Term[1])).getClass())
+				continue;
+			temp = getTokens((Compound)o);
+			clause.addElement(temp.clone());
+		}
 		return clause;
 	}
 	
@@ -215,7 +222,12 @@ class PolicyEngine
 		return v;
 	}
 	
-	public StringTokenizer[] unsatisfiedPolicies(String kb, String head, Hashtable unifier)
+	/*public getValidOptions()
+	{
+		
+	}*/
+	
+	public Vector unsatisfiedPolicies(String kb, String head, Hashtable unifier)
 	{
 		// unifier key is always a variable, and data is always a logical constant
 		if(!kb.equals(""))
@@ -225,17 +237,16 @@ class PolicyEngine
 				return null;
 		}
 		
-		StringTokenizer clause[];
+		Vector clause;
 		Vector temp;
 		String sq = "clause(" + head + ",B)";
 		Query q = new Query(sq);
 		Hashtable[] ht = q.allSolutions();
-		clause = new StringTokenizer[ht.length];
-		int ccount = 0;
+		clause = new Vector(0,1);
 		// Implicit assumption that tail is CNF of ground terms; modify this later
 		for(int i=0;i<ht.length;i++)
 		{
-			String concPred = "";
+			Vector v = null;
 			Object o = ht[i].get("B");
 			if(o.getClass() != (new Compound("",new Term[1])).getClass())
 				continue;
@@ -255,16 +266,19 @@ class PolicyEngine
 				if(qr.count >= 0)
 					continue;
 				//String predUr = unifyReverse(pred,unifier);	// Figure out if we want to do this
-				if(concPred.equals(""))
-					concPred = upred;
+				System.out.println(upred);
+				if(v == null)
+				{
+					v = new Vector(0,1);
+					v.addElement(upred);
+				}
 				else
-					concPred = concPred + "," + upred;
+					v.addElement(upred);			
 			}
-			if(!concPred.equals(""))
+			if(v != null)
 			{
-				System.out.println("Evaluated req: " + concPred);
-				clause[ccount] = new StringTokenizer(concPred,",");
-				ccount++;
+				System.out.println("Evaluated req: " + v.size());
+				clause.addElement(v);
 			}
 		}
 		return clause;
@@ -447,7 +461,7 @@ class Controller
 					 * else propose counter request or inform about policy, depending on privacy requirements
 					 */
 					String reqStr = format((req.entries())[i], "S");
-					StringTokenizer st[];
+					Vector st;
 					if(!privacyReq())	// Send policy
 					{
 						reply.setType(NegotiationMessageType.POLICY);
@@ -459,9 +473,12 @@ class Controller
 						st = pEngine.unsatisfiedPolicies(localPolicy, reqStr, ht);
 					}
 					// For now, just take the first element of the array returned, but figure out some way to choose.
-					while(st[0].hasMoreTokens())
-						reply.addEntry(st[0].nextToken(","), ids[i]);
+					Vector v = (Vector)(st.elementAt(0));
+					for(int j=0;j<v.size();j++)
+					{
+						reply.addEntry((v.elementAt(j)).toString(), ids[i]);
 					// reply.addEntry("false", ids[i]);    // No need to put this in if we have policy and requests.
+					}
 				}
 				if(res.count == 0)
 					reply.addEntry("true", ids[i]);
@@ -522,9 +539,10 @@ class PolicyManager
 	{
 	}
 
-	// This is a placeholder for the local sphere wanting
-	// to query the policy manager about anything related
-	// to policy. Exact arguments, return type TBD later.
+	/* This is a placeholder for the local sphere wanting
+	 * to query the policy manager about anything related
+	 *  to policy. Exact arguments, return type TBD later.
+	 */
 	public void poseQuery()
 	{
 	}

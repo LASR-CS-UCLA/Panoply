@@ -50,6 +50,8 @@ class IDType
 
 class NegotiationMessage implements Serializable
 {
+	public static final long serialVersionUID = 17299271;
+	
 	// Maximum lengths of certain fields
 	public final int MAX_ENTRIES = 50;
 	public final int MAX_SUPPORT = 50;
@@ -157,8 +159,13 @@ class NegotiationMessage implements Serializable
 	
 	public boolean setOption(String opt, int reqID)
 	{
-		option.insertElementAt(opt,reqID);
-		return true;
+		if(reqID >= 0 && reqID <= option.size() && option != null)
+		{
+			option.insertElementAt(opt,reqID);
+			return true;
+		}
+		else
+			return false;
 	}
 	
 	public String toString()
