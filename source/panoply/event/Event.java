@@ -24,11 +24,12 @@ public class Event implements Comparable {
     //APPLICATION -- application-level events
 
     EventType type;
-
+    String supplemental;
     
     
     public Event() {
-        
+        type = EventType.APPLICATION;
+        supplemental = null;
     };
     
     public int compareTo(Object evt) {

@@ -13,7 +13,7 @@ public class EventProcessor implements Runnable {
     Event.EventType[] eventTypes = Event.EventType.values();
     int numOfEventTypes = eventTypes.length;
     Vector<EventRecipient> []baseEventReceivers = new Vector[numOfEventTypes];
-    Hashtable<String,EventRecipient> supplementalReceivers = new Hashtable<String,EventRecipient>(10);
+    Hashtable<String,Vector<EventRecipient>> supplementalReceivers = new Hashtable<String,Vector<EventRecipient>>(10);
     
     /* EventProcessor constructor
     * 
@@ -34,6 +34,7 @@ public class EventProcessor implements Runnable {
     public void registerEventRecipient(EventRecipient er) {
         String[] supplemental = null;
         EnumSet<Event.EventType> interesttypes = null;
+        Vector<EventRecipient> ver = null;
         interesttypes = er.getEventInterest();
         if(interesttypes == null) return;
         for(Event.EventType eventtype : interesttypes) {
@@ -45,8 +46,10 @@ public class EventProcessor implements Runnable {
         if(interesttypes.contains(Event.EventType.APPLICATION)) {
             supplemental = er.getSupplementalEventInterest();
             if(supplemental != null) {
-                for(int i = 0; i<supplemental.length; i++) 
+                for(int i = 0; i<supplemental.length; i++)  { 
+            
                     supplementalReceivers.put(supplemental[i],er);
+                }
             }
         }
     }
@@ -64,8 +67,18 @@ public class EventProcessor implements Runnable {
                 continue; 
             }
             else {
+                if(event.type == Event.EventType.APPLICATION) {
+                    if(event.supplemental != null) {
+                        supplementalReceivers.get(event.supplemental);
+                    }
+                }
+                else {
+                    Vector<EventRecipient> receivers = baseEventReceivers[event.type.ordinal()];
+                    for(EventRecipient er : receivers) {
+                        er.queueEvent(event);
+                    }
+                }
             }
-        
         }
     }
 }
