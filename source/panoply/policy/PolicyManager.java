@@ -22,7 +22,7 @@ class PolicyEngine
 
 	public int queryResult(String knBase, String query)
 	{
-		Query kbq = new Quer("consult('" + knBase + "')");
+		Query kbq = new Query("consult('" + knBase + "')");
 		if(!kbq.hasSolution())
 			return null;
 
@@ -66,6 +66,14 @@ class PolicyEngine
 	// Computes all sets of policies that would satisfy the query
 	public StringTokenizer computePolicies(String kb, String query)
 	{
+	}
+	
+	public StringTokenizer checkConsistency(String kb, String s1, String s2)
+	{
+		// Check whether or not s1 and s2 are consistent with one another
+		// within my local database and policy 'kb'; meant to check whether
+		// offers are consistent with requests, if not consistent, return
+		// policies that have yet to be satisfied.
 	}
 
 	public PolicyEngine()
@@ -344,16 +352,19 @@ class SphereManager
 {
 	static PolicyManager pm;
 	static DatagramSocket sphereManager;
+	static ServerSocket sphRecv;
+	static Socket sphSend;
 	static InetAddress localAddr;
 	
 	public static String negRecv()
 	throws IOException
 	{
-		byte buf[]=new byte[100];
+		/*byte buf[]=new byte[100];
 		DatagramPacket dp=new DatagramPacket(buf,buf.length);
 		sphereManager.receive(dp);
 		String mesg = new String(dp.getData());
-		return mesg;
+		return mesg;*/
+		
 	}
 
 	public static void negSend(String mesg, int port)
@@ -378,7 +389,10 @@ class SphereManager
 		
 		if((args[0]).equals("1"))
 		{
-			sphereManager=new DatagramSocket(5555,localAddr);
+			//sphereManager=new DatagramSocket(5555,localAddr);
+			sphRecv = new ServerSocket(5555);
+			sphSend = new Socket(InetAddress("131.179.192.156"),5556);
+			
 			while(true)
 			{
 				/*rpol = negRecv();
@@ -396,7 +410,10 @@ class SphereManager
 		}
 		else
 		{
-			sphereManager=new DatagramSocket(5556,localAddr);
+			//sphereManager=new DatagramSocket(5556,localAddr);
+			sphRecv = new ServerSocket(5556);
+			sphSend = new Socket(InetAddress("131.179.192.156"),5555);
+
 			while(true)
 			{
 				//startNegotiation();
