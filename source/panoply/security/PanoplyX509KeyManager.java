@@ -1,0 +1,101 @@
+/*
+ * Created on Nov 23, 2004
+ *
+ * TODO To change the template for this generated file go to
+ * Window - Preferences - Java - Code Style - Code Templates
+ */
+package panoply.security;
+
+import java.net.Socket;
+import java.security.*;
+import java.security.cert.X509Certificate;
+import javax.net.ssl.KeyManagerFactory;
+import javax.net.ssl.X509ExtendedKeyManager;
+import javax.net.ssl.X509KeyManager;
+import javax.net.ssl.*;
+
+/**
+ * @author kfe
+ *
+ * TODO To change the template for this generated type comment go to
+ * Window - Preferences - Java - Code Style - Code Templates
+ */
+public class PanoplyX509KeyManager implements X509KeyManager {
+	KeyManagerFactory kmf;
+	KeyStore keystore;
+	X509KeyManager xkm;
+	char []password = {'p','a','n','o','p','l','y'};
+	public PanoplyX509KeyManager(KeyStore ks) throws NoSuchAlgorithmException, KeyStoreException, UnrecoverableKeyException{
+		keystore = ks;
+		kmf = KeyManagerFactory.getInstance("SunX509");
+		kmf.init(ks,password);
+		xkm =(X509ExtendedKeyManager) kmf.getKeyManagers()[0];
+	}
+	/* (non-Javadoc)
+	 * @see javax.net.ssl.X509KeyManager#getClientAliases(java.lang.String, java.security.Principal[])
+	 */
+	public String[] getClientAliases(String arg0, Principal[] arg1) {
+		// TODO Auto-generated method stub
+		System.out.println("KeyMgr: Getting client aliases "+arg0);
+		String aliases[] =xkm.getClientAliases(arg0, arg1);
+		System.out.println("Aliases: " + aliases);
+		return aliases;
+	}
+	
+
+	/* (non-Javadoc)
+	 * @see javax.net.ssl.X509KeyManager#chooseClientAlias(java.lang.String[], java.security.Principal[], java.net.Socket)
+	 */
+	public String chooseClientAlias(String[] arg0, Principal[] arg1, Socket arg2) {
+		// TODO Auto-generated method stub
+		System.out.println("KeyMgr: Choosing client alias "+ arg0);
+		String alias = xkm.chooseClientAlias(arg0, arg1, arg2);
+		System.out.println("Alias: " + alias);
+		return alias;
+	}
+
+	/* (non-Javadoc)
+	 * @see javax.net.ssl.X509KeyManager#getServerAliases(java.lang.String, java.security.Principal[])
+	 */
+	public String[] getServerAliases(String arg0, Principal[] arg1) {
+		// TODO Auto-generated method stub
+		System.out.println("KeyMgr: Getting server aliases" + arg0);
+		return xkm.getServerAliases(arg0, arg1);
+	}
+
+	/* (non-Javadoc)
+	 * @see javax.net.ssl.X509KeyManager#chooseServerAlias(java.lang.String, java.security.Principal[], java.net.Socket)
+	 */
+	public String chooseServerAlias(String arg0, Principal[] arg1, Socket arg2) {
+		// TODO Auto-generated method stub
+		System.out.println("KeyMgr: Choosing server aliases" + arg0);
+		return xkm.chooseServerAlias(arg0, arg1, arg2);
+	}
+
+	/* (non-Javadoc)
+	 * @see javax.net.ssl.X509KeyManager#getCertificateChain(java.lang.String)
+	 */
+	public X509Certificate[] getCertificateChain(String arg0) {
+		// TODO Auto-generated method stub
+		System.out.println("KeyMgr: Getting cert chain "+ arg0);
+		return xkm.getCertificateChain(arg0);
+	}
+
+	/* (non-Javadoc)
+	 * @see javax.net.ssl.X509KeyManager#getPrivateKey(java.lang.String)
+	 */
+	public PrivateKey getPrivateKey(String arg0) {
+		System.out.println("KeyMgr: Getting private key" + arg0);
+		// TODO Auto-generated method stub
+		return xkm.getPrivateKey(arg0);
+	}
+	public void reloadKeyStore() {
+		try {
+	    	kmf.init(keystore, password);
+	    	} catch (KeyStoreException kse) {kse.printStackTrace();}
+	    	 catch (NoSuchAlgorithmException nsae) {nsae.printStackTrace();}
+	    	 catch(UnrecoverableKeyException uke) {uke.printStackTrace();}
+	    	 
+			xkm =(X509ExtendedKeyManager) kmf.getKeyManagers()[0];
+	}
+}
