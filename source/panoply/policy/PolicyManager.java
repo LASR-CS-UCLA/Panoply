@@ -36,9 +36,12 @@ class PolicyEngine
 
 	public int queryResult(String knBase, String query)
 	{
-		Query kbq = new Query("consult('" + knBase + "')");
-		if(!kbq.hasSolution())
-			return -1;
+		if(!knBase.equals(""))
+		{
+			Query kbq = new Query("consult('" + knBase + "')");
+			if(!kbq.hasSolution())
+				return -1;
+		}
 		
 		Query q = new Query(query);
 		// test by case whether query returns:
@@ -106,6 +109,7 @@ class Controller
 {
 	PolicyEngine pEngine;
 	String reqFile = "requests.pl";
+	String localPolicy;
 
 	public Controller()
 	{
@@ -118,8 +122,13 @@ class Controller
 	// will be decided later.
 	public NegotiationMessage initNegMesg()
 	{
-		NegotiationMessage init = new NegotiationMessage(NegotiationMessageType.REQUEST);
-		int res = pEngine.queryResult(reqFile,"request(R,T)");
+		int res = pEngine.queryResult(localPolicy,"localSphereID(S)");
+		String src = (pEngine.tempQueryResult[0].get("S")).toString();
+		res = pEngine.queryResult("","negotiator(P)");
+		String dst = (pEngine.tempQueryResult[0].get("P")).toString();
+		NegotiationMessage init = new NegotiationMessage(src, dst, NegotiationMessageType.REQUEST);
+		init.sidType = IDType.SPHERE;
+		res = pEngine.queryResult(reqFile,"request(R,T)");
 		if(res < 1)
 			return null;
 		init.entry = new String[res];
@@ -132,13 +141,20 @@ class Controller
 		return init;
 	}
 
+	String format(String pred, String name)
+	{
+		if(pred.indexOf('(') == -1)
+			return pred + "(" + name + ")";
+		return pred.substring(0,pred.indexOf('(')+1) + name + pred.substring(pred.indexOf('(')+1);
+	}
+	
 	String generateLocalQuery(NegotiationMessage recv)
 	{
 		String query = "";
 		
 		if(recv.getSrc() != null)
 			if(recv.sidType == IDType.SPHERE)
-				query = "sphere(" + recv.sourceID+")";
+				query = format("sphere", recv.getSrc());
 		
 		if(recv.messageType == NegotiationMessageType.REQUEST)
 		{
@@ -153,7 +169,7 @@ class Controller
 				if(op == null)
 					continue;
 				if(op.equals("r"))
-					query = query + "," + recv.entry[i];
+					query = query + "," + format(recv.entry[i],recv.getSrc());
 			}
 			return query;
 		}
@@ -181,13 +197,31 @@ class Controller
 
 	public NegotiationMessage serviceRequest(NegotiationMessage req)
 	{
+		int res = pEngine.queryResult(localPolicy,"localSphereID(S)");
+		String src = (pEngine.tempQueryResult[0].get("S")).toString();
+		res = pEngine.queryResult("","negotiator(P)");
+		String dst = (pEngine.tempQueryResult[0].get("P")).toString();
+		NegotiationMessage offer = new NegotiationMessage(src, dst, NegotiationMessageType.REQUEST);
+		offer.sidType = IDType.SPHERE;
+
 		String query = generateLocalQuery(req);
-		return null;
+		res = pEngine.queryResult("",query);
+		if(res == -1)
+		{
+			offer.numEntries = 1;
+			offer.entry[0] = "false";
+		}
+		if(res == 0)
+		{
+			offer.numEntries = 1;
+			offer.entry[0] = "true";
+		}
+		return offer;
 	}
 	
 	public NegotiationMessage processOffer(NegotiationMessage req)
 	{
-		return null;
+		return new NegotiationMessage(NegotiationMessageType.TERMINATE);
 	}
 	
 	public NegotiationMessage processPolicy(NegotiationMessage req)
@@ -341,11 +375,13 @@ class Negotiation extends Thread
 		{
 			outConn = new ObjectOutputStream(conn.getOutputStream());
 			inConn = new ObjectInputStream(conn.getInputStream());
+			controller.localPolicy = "client_policy.pl";
 		}
 		else
 		{
 			inConn = new ObjectInputStream(conn.getInputStream());
 			outConn = new ObjectOutputStream(conn.getOutputStream());
+			controller.localPolicy = "server_policy.pl";
 		}
 		this.start();
 	}
@@ -393,9 +429,9 @@ class Negotiation extends Thread
 		{
 			mrecv = negRecv();
 			System.out.println("RECEIVED:\n---------\n" + mrecv);
+			msend = processMessage(mrecv);
 			if(mrecv.messageType == NegotiationMessageType.TERMINATE)
 				break;
-			msend = processMessage(mrecv);
 			negSend(msend);
 			if(msend.messageType == NegotiationMessageType.TERMINATE)
 				break;

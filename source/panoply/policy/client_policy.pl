@@ -25,4 +25,5 @@ sphere(ksphere).
 sphere(jsphere).
 sphere(rsphere).
 sphere(nsphere).
-localsphereID(nsphere).
+localSphereID(nsphere).
+negotiator(rsphere).
