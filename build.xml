@@ -9,6 +9,19 @@ Any modifications will be overwritten.
 <path id="project.classpath">
 <pathelement location="bin"/>
 <pathelement location="/home/kfe/crypto-125/jars/bcprov-jdk15-125.jar"/>
+<pathelement location="/home/kfe/placelab-linux/lib/BlueCove.jar"/>
+<pathelement location="/home/kfe/placelab-linux/lib/database_enabler.jar"/>
+<pathelement location="/home/kfe/placelab-linux/lib/hsqldb.jar"/>
+<pathelement location="/home/kfe/placelab-linux/lib/jdbm-0.12.jar"/>
+<pathelement location="/home/kfe/placelab-linux/lib/jface.jar"/>
+<pathelement location="/home/kfe/placelab-linux/lib/openhash.jar"/>
+<pathelement location="/home/kfe/placelab-linux/lib/placelab.jar"/>
+<pathelement location="/home/kfe/placelab-linux/lib/runtime.jar"/>
+<pathelement location="/home/kfe/placelab-linux/lib/RXTXcomm.jar"/>
+<pathelement location="/home/kfe/placelab-linux/lib/series60.zip"/>
+<pathelement location="/home/kfe/placelab-linux/lib/swt.jar"/>
+<pathelement location="/home/kfe/placelab-linux/lib/swt-mozilla.jar"/>
+<pathelement location="/home/kfe/placelab-linux/lib/swt-pi.jar"/>
 </path>
 <target name="init">
 <mkdir dir="bin"/>
@@ -43,6 +56,26 @@ Any modifications will be overwritten.
 </target>
 <target name="TestApp">
 <java classname="panoply.test.TestApp" failonerror="true" fork="yes">
+<classpath refid="project.classpath"/>
+</java>
+</target>
+<target name="TestApp2">
+<java classname="panoply.test.TestApp2" failonerror="true" fork="yes">
+<classpath refid="project.classpath"/>
+</java>
+</target>
+<target name="MediaRemote">
+<java classname="panoply.test.MediaRemote" failonerror="true" fork="yes">
+<classpath refid="project.classpath"/>
+</java>
+</target>
+<target name="XmmsController">
+<java classname="panoply.test.XmmsController" failonerror="true" fork="yes">
+<classpath refid="project.classpath"/>
+</java>
+</target>
+<target name="Connector">
+<java classname="panoply.test.Connector" failonerror="true" fork="yes">
 <classpath refid="project.classpath"/>
 </java>
 </target>

@@ -210,7 +210,7 @@ public class SphereApp implements EventReceiver {
     * @param args The command line arguments given to Panoply.
     * @return No return value.
     */
-   protected void initialize(String[] args) {
+   public void initialize(String[] args) {
       int debugLevel = 0;
       boolean measure = false;
       boolean isEdgeNode = false;

@@ -8,6 +8,7 @@ package panoply.sphere;
 
 import panoply.doorman.*;
 import panoply.event.*;
+import panoply.apps.*;
 
 /**
  * @author kfe
@@ -22,10 +23,13 @@ public class Sphere {
     Thread smThread;
 	Thread dmThread;
 	static SphereManager mySM = null;
+	String args[] = null;
 	
-	
-	public Sphere(String name, String iface) {
-		mySM = new SphereManager(name, iface);
+	public Sphere(String[] args) {
+		this.args = args;
+        SphereApp sa = new SphereApp();
+        sa.initialize(args);
+        mySM = new SphereManager(args[0], args[1]);
 		Doorman myDM = new Doorman(mySM);
 		Thread smThread = new Thread(mySM);
 		smThread.start();
@@ -41,7 +45,7 @@ public class Sphere {
 		//name
 		//basic capabilities
 		//password
-		Sphere sphere = new Sphere(args[0], args[1]);
+        Sphere sphere = new Sphere(args);
 		
 	}
 }

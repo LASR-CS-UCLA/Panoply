@@ -8,6 +8,7 @@ import java.net.*;
 import java.util.EnumSet;
 import java.util.concurrent.PriorityBlockingQueue;
 
+import panoply.doorman.discovery.*;
 import panoply.event.*;
 import panoply.sphere.*;
 import panoply.network.*;
@@ -51,8 +52,8 @@ public class Doorman implements Runnable, EventReceiver {
         ExternalSphereInterface esi = new ExternalSphereInterface(this);
 
         // start the discovery and advertisement managers
-        // DiscoveryManager discmgr = new DiscoveryManager();
-        // AdvertManager advertmgr = new AdvertManager();
+        DiscoveryManager discmgr = new DiscoveryManager(this);
+        // AdvertManager advertmgr = new AdvertManager(this);
 
         // Start the join manager so we don't have to do lots of extra crypto
         // init work.
@@ -67,21 +68,26 @@ public class Doorman implements Runnable, EventReceiver {
                 Thread.yield();
                 continue; 
             } else {
-                if (evt.getSubType() == Event.EventSubType.REQUEST) {
-                    if (evt instanceof JoinEvent) {
-                        JoinEvent je = (JoinEvent) evt;
-                        if (Debug.on)
-                            Debug.println("Doorman: got join request for "
-                                    + je.getNetwork());
-                        try {
-                            joinmgr.join(new SphereHandle(je.getNetwork()));
-                        } catch (UnknownHostException uhe) {
-                            sm.queueEvent(new DoormanEvent(Event.EventSubType.ERROR)); 
-                            // we can't resolve the specified
-                            // sphere, generate an error
-                            // TODO: include a reference to the
-                            // original event
+                if(evt.getType() == Event.EventType.DOORMAN) {
+                    if (evt.getSubType() == Event.EventSubType.REQUEST) {
+                        if (evt instanceof JoinEvent) {
+                            JoinEvent je = (JoinEvent) evt;
+                            if (Debug.on)
+                                Debug.println("Doorman: got join request for "
+                                        + je.getNetwork());
+                            try {
+                                joinmgr.join(new SphereHandle(je.getNetwork()));
+                            } catch (UnknownHostException uhe) {
+                                sm.queueEvent(new DoormanEvent(Event.EventSubType.ERROR)); 
+                                // we can't resolve the specified
+                                // sphere, generate an error
+                                // TODO: include a reference to the
+                                // original event
+                            }
                         }
+                    }
+                    if(evt.getSubType() == Event.EventSubType.DISCOVERY) {
+                        sm.queueEvent(evt); // send DISCOVERY event up
                     }
                 }
 
