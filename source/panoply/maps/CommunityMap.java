@@ -10,7 +10,8 @@ public class CommunityMap implements Serializable {
     Vector referencePoints = null;
     Network community = null;
     Vector neighbors = null;
-    
+    float avgreading = 0;
+    float readings = 0;
     public CommunityMap() {
         referencePoints = new Vector();
         neighbors = new Vector();
@@ -24,6 +25,7 @@ public class CommunityMap implements Serializable {
     public void setReferencePoints(Network networks[]) {
         for(int i = 0; i < networks.length; i++)
             referencePoints.add(networks[i]);
+        avgreading = ((avgreading*readings)+networks.length)/++readings;
     }
     
     public void setCommunityNetwork(Network community) {
@@ -41,6 +43,8 @@ public class CommunityMap implements Serializable {
                 score++;
         return score;
     }
+    
+    
     
     public long getCommunitySize() {
         return referencePoints.size();

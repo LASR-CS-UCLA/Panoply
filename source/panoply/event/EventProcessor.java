@@ -56,7 +56,6 @@ public class EventProcessor implements Runnable {
      * Called by SphereManager as new events are generated or delivered
      */
     public void queueEvent(Event event) {
-        //if(Debug.on) Debug.println("EventProcessor: queued incoming event");
         eventQueue.offer(event); //insert the incoming event into the queue
     }
     
@@ -119,7 +118,7 @@ public class EventProcessor implements Runnable {
                 continue; 
             }
             else {
-               // if(Debug.on) Debug.println("EventProcessor: Processing queued event");
+               //if(Debug.on) Debug.println("EventProcessor: Processing queued event " + event.getType() +"," +event.getSubType());
                 if(event.type == Event.EventType.APPLICATION) {
                     //System.out.println("Got application event.");
                     if(event.supplemental != null) {

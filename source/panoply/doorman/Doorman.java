@@ -98,6 +98,7 @@ public class Doorman implements Runnable, EventReceiver {
                             }
                             continue;
                         }
+                        continue;
                     } else if (evt.getSubType()==Event.EventSubType.DISCOVERY) {
                         if (evt instanceof DiscoveryControl) {
                             if (evt.getAttachment() == Event.EventSubType.STOP)
@@ -108,6 +109,7 @@ public class Doorman implements Runnable, EventReceiver {
 
                         continue;
                     }
+                    continue; //DOORMAN event stop at DOORMAN, do not propagate
                 }
                 sm.queueEvent(evt); // pass the event up
             }
@@ -124,7 +126,6 @@ public class Doorman implements Runnable, EventReceiver {
     }
 
     public void achievedCandidateStatus(SphereHandle sh, JoinEvent response) {
-        
         sm.queueEvent(new CandidateEvent(sh));
     }
 

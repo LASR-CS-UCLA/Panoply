@@ -4,7 +4,9 @@ import java.io.*;
 import java.util.Enumeration;
 import java.util.Vector;
 
+import panoply.apps.SphereApp;
 import panoply.network.Network;
+import panoply.utils.debug.*;
 
 public class CommunityMapContainer implements Serializable {
     Vector maps;
@@ -12,9 +14,17 @@ public class CommunityMapContainer implements Serializable {
     public CommunityMapContainer() {
         maps = new Vector(20);
     }
+    public static CommunityMapContainer load() {
+        String filename = SphereApp.getProperty("CommunityMapFile","CommunityMaps");
+        CommunityMapContainer maps = readFromFile(filename);
+        if(maps == null) return new CommunityMapContainer();
+        else return maps;
+    }
     
     public void addCommunity(CommunityMap map) {
+        String filename = SphereApp.getProperty("CommunityMapFile","CommunityMaps");
         maps.add(map);
+        writeToFile(filename);
     }
     
     public CommunityMap findBestCommunity(Network nets[]) {
@@ -25,7 +35,7 @@ public class CommunityMapContainer implements Serializable {
         Enumeration mapenum = maps.elements();
         while(mapenum.hasMoreElements()) {
             map = (CommunityMap) mapenum.nextElement();
-            System.out.println("Matches: " + map.communityRawScore(nets) +" of " + map.getCommunitySize());
+            //if(Debug.on) Debug.println("Matches: " +map.getCommunityNetwork().getNetworkdesc() + " with score of "+ map.communityRawScore(nets) +" in " + map.getCommunitySize());
             tempscore = (((float) map.communityRawScore(nets))/map.getCommunitySize());
             if(tempscore > score) {
                 score = tempscore;
@@ -33,7 +43,7 @@ public class CommunityMapContainer implements Serializable {
             }
                 
         }
-        System.out.println("Score is: " + tempscore);
+        
         return community;
     }
     
@@ -44,15 +54,14 @@ public class CommunityMapContainer implements Serializable {
         ObjectInputStream ois = null;
         try {
             fis = new FileInputStream(filename);
-        } catch (FileNotFoundException fnfe) {fnfe.printStackTrace(); }
+        } catch (FileNotFoundException fnfe) { return null; }
          try {
              ois = new ObjectInputStream(fis);
          } catch (IOException ie) {ie.printStackTrace();}
             try {
                 mapcontainer = (CommunityMapContainer) ois.readObject();
             } catch (IOException e) {
-                // TODO Auto-generated catch block
-                e.printStackTrace();
+                return null;
             } catch (ClassNotFoundException e) {
                 // TODO Auto-generated catch block
                 e.printStackTrace();

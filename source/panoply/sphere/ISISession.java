@@ -59,6 +59,7 @@ public class ISISession implements Runnable {
         try {
             try {
                 je_query = (JoinEvent) ois.readObject(); 
+                System.out.println("ISISession: Got join event query");
                 //examine query, determine if we want this member
 
                 //negotiate here
@@ -69,7 +70,7 @@ public class ISISession implements Runnable {
                 
                 //push event out to the supplicant
                 oos.writeObject(je_resp);
-  
+                System.out.println("ISISession: Sending JoinEvent response");
                 //generate child message, send SphereHandle over to RelationManager
                 
 //                sm.queueEvent(new MemberEvent(MemberEvent.Relation.CHILD, ));

@@ -42,7 +42,7 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
         super(netdesc);
         er = recvr; //application event receiver to pass events down
         internal = netdesc;
-        queuedevents = new LinkedBlockingQueue<Event>();
+        queuedevents = new PriorityBlockingQueue<Event>();
         try {
             sock = connectInternal(SocketFactory.getDefault());
             os = sock.getOutputStream();
@@ -62,6 +62,7 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
         queuedevents.offer(event);
     }
     
+    //inbound event for the application
     public void queueEvent(Event event) {
         if(er == null) {System.err.println("AppSphereHandle: called queueEvent with null handler specified"); return;}
         er.queueEvent(event);

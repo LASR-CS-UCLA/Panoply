@@ -12,6 +12,7 @@ import java.net.*;
 import javax.net.ssl.*;
 import java.security.*;
 import java.util.EnumSet;
+import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 
 import panoply.security.*;
@@ -40,9 +41,12 @@ public class RelationManager implements Runnable, EventReceiver {
     SSLSocketFactory sf;
     SSLContext sslctx;
     PriorityBlockingQueue<Event> eventQueue;
+    Vector parents;
+    Vector children;
     
     public RelationManager(SphereManager sm) {
         this.sm = sm;
+        
         try {
             initializeSSLClient();
         } catch (IOException e) {
@@ -53,7 +57,8 @@ public class RelationManager implements Runnable, EventReceiver {
         eventQueue = new PriorityBlockingQueue<Event>(100);
         
         sm.queueEvent(new EventInterest(this));
-        
+        parents = new Vector(10);
+        children = new Vector(10); 
     }
     
     /***************************************************************************
@@ -69,43 +74,35 @@ public class RelationManager implements Runnable, EventReceiver {
         JoinEvent je_query = null;
         JoinEvent je_resp = null;
         SSLSocket sock = null;
-        
-        
         try {
-               
             sock = (SSLSocket) sh.connectInternal(sf);
             sock.setUseClientMode(true);
             sock.startHandshake();
-            
-            //TODO: put some useful info in the JoinEvent
-            je_query = new JoinEvent();
-        
-            ois = new ObjectInputStream(sock.getInputStream());
             oos = new ObjectOutputStream(sock.getOutputStream());
+            ois = new ObjectInputStream(sock.getInputStream());
+            sh.setSphereManager(sm);
         } catch (IOException ioe) {ioe.printStackTrace();}
         try {
             try {
+                //TODO: put some useful info in the JoinEvent
+                je_query = new JoinEvent();
                 oos.writeObject(je_query);
                 je_resp = (JoinEvent) ois.readObject();
                 //TODO: Negotiation goes here
                 //PolicyObject.negotiate(sh);
-                //abstract event passing into spherehandles
                 
                 if(Debug.on) Debug.println("RelationManager: completed SSL handshake with ISI.");
                 
                 //send an event to our sphere manager indicating a successful sphere 
                 //connection.
                 //TODO: replace the sphere handle with a sphere ID
-                
                 sm.queueEvent(new MemberEvent(MemberEvent.Relation.PARENT, sh));
-                
+                new Thread (sh).start();
+                sh.start();
+                parents.add(sh);
             } catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();}
         }       catch (IOException ioe) {ioe.printStackTrace();}  
     }
-
-
-
-
     // once we are approved as a candidate
     // connect to external SphereManager
     

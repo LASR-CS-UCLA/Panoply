@@ -1,32 +1,36 @@
 package panoply.sphere;
 
 import panoply.network.*;
+import panoply.utils.debug.Debug;
+
 import java.io.*;
 import java.util.*;
+import java.util.concurrent.PriorityBlockingQueue;
 import java.net.*;
 import javax.net.*;
 
 import panoply.event.*;
 
 
-public class SphereHandle implements Serializable, EventReceiver {
+public class SphereHandle implements Serializable, EventReceiver, Runnable {
     protected Network external;
     protected Network internal;
-    //protected SphereName spherename; //we need a way to name the sphere
+    protected SphereID sphereid; //we need a way to name the sphere
     protected Socket sock;
-    protected Queue<Event> queuedevents;
+    protected PriorityBlockingQueue<Event> queuedevents;
+    protected SphereManager sm; //our local point of contact
     protected EnumSet<Event.EventType> eventInterest;
     protected String[] supplementalInterest;
+    protected boolean killed = false;
+    protected boolean active = false;
     
-    //public SphereHandle(Sphere caller) {
-	//net = caller.getNetwork();
-	
-    //    }
     public SphereHandle(Network netdesc) {
-	external = netdesc;
+        external = netdesc;
+        queuedevents = new PriorityBlockingQueue(20);
     }
     
-    //Queue an outbound event for this sphere
+    
+    //Queue an event for this sphere
     public void queueEvent(Event event) {  
         queuedevents.offer(event);
     }
@@ -39,26 +43,83 @@ public class SphereHandle implements Serializable, EventReceiver {
         return supplementalInterest;
     }
     
+    public void setSphereManager(SphereManager sm) {
+        this.sm = sm;
+    }
+    
     //Do we have any current queued events?
     boolean hasQueuedEvents() {
 	return !queuedevents.isEmpty();
     }    
     
-    //Sphere s asserts that it wants to join the sphere this handle
-    //represents.
-
+    //connect to the referenced sphere's external interface
     public Socket connectExternal(SocketFactory sf) throws IOException {
-    	Socket sock = sf.createSocket(external.getGateway(), external.getPort());
+    	sock = sf.createSocket(external.getGateway(), external.getPort());
     	return sock;
     }
 
-
-    
+    //connect to the referenced sphere's internal interface
     public Socket connectInternal(SocketFactory sf) throws IOException {
-    	Socket sock = sf.createSocket(internal.getGateway(), internal.getPort());
+    	sock = sf.createSocket(internal.getGateway(), internal.getPort());
     	return sock;
     }
-
+    
+    public void start() {
+        active = true;
+    }
+    public void run() {
+        InputStream is = null;
+        try {
+            is = sock.getInputStream();
+        } catch (IOException ie) {ie.printStackTrace();}
+        
+        ObjectOutputStream oos = null;
+        ObjectInputStream ois = null;
+        Event event = null;
+        while(!killed) {
+            if(active) {    
+                Debug.println("SphereHandle thread is running");
+                try {
+                    oos = new ObjectOutputStream(sock.getOutputStream());
+                    oos.flush();
+                    sock.getOutputStream().flush();
+                    ois = new ObjectInputStream(is);
+                } catch (IOException ioe) {ioe.printStackTrace();}
+            }
+            
+            while(active) {
+                try {
+                //check for incoming events
+                while(is.available() > 0) { 
+                    try {
+                        event = (Event) ois.readObject();
+                    } catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();}
+                    catch (EOFException eof) {oos.close(); ois.close(); sock.close(); break;}
+                    
+                    if(event !=null) {
+                        if(Debug.on) Debug.println("SphereHandle: received an event from remote sphere");
+                        sm.queueEvent(event);
+                    }
+                } //end of incoming event
+                } catch (IOException ie) {ie.printStackTrace(); }
+                do {
+                    event = queuedevents.poll();
+                    if(event!=null) {
+                        try {
+                            oos.writeObject(event);
+                            oos.flush();
+                            sock.getOutputStream().flush();
+                        } catch (IOException e) {
+                            e.printStackTrace();
+                        }
+                    }
+                } while(event != null); //end of sending the outbound event
+                Thread.yield(); 
+            } //end of active loop
+            Thread.yield();
+        }//running loop
+    }
+    
     public void join () { };
     public void leave () { }; //Leave this sphere
     public void reconnect () { };
@@ -66,60 +127,43 @@ public class SphereHandle implements Serializable, EventReceiver {
     public void getServices () { };
     public void requestService ( ) { };
 
-    public static void main(String args[]) {
-
-//	Network testnet = new Network(0,"test",3);
-//	testnet.setManaged(false);
-//	testnet.setWEP(false);
-//	try {
-//	testnet.setGateway(InetAddress.getByName(args[1]));
-//	} catch(Exception e) {e.printStackTrace();}
-//	SphereHandle sh = new SphereHandle(testnet);
-//	Sphere s = new Sphere(args[0]);
-//	//s.physical = true;
-//	Thread t = new Thread(s);
-//	s.start();
-//	t.start();
-//	System.out.println(sh);
-//	sh.join(s);
-
-    }
-
+    
+    
+    //Equality currently defined as network equality 
+    //Update to use SphereID
+    //
     public boolean equals(Object o) {
 	if(o == null) return false;
 	if(!(o instanceof SphereHandle)) return false;
 	return (((SphereHandle) o).external.networkEquals(this.external));
     }
     
+    
     public void touch() {
 	external.touch();
     }    
 
-    public String toString() {
-	return external.toString();
-    }
-
 
     /**
-     * @return Returns the external.
+     * @return Returns the external network.
      */
     public Network getExternal() {
         return external;
     }
     /**
-     * @param external The external to set.
+     * @param external The network to set.
      */
     public void setExternal(Network external) {
         this.external = external;
     }
     /**
-     * @return Returns the internal.
+     * @return Returns the internal network.
      */
     public Network getInternal() {
         return internal;
     }
     /**
-     * @param internal The internal to set.
+     * @param internal The internal network to set.
      */
     public void setInternal(Network internal) {
         this.internal = internal;

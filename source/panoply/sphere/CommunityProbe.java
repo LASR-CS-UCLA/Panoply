@@ -51,7 +51,7 @@ public class CommunityProbe implements EventReceiver, Runnable{
         long time;
         int min = -1;
         int index = -1;
-        CommunityMapContainer cmc = new CommunityMapContainer();
+        CommunityMapContainer cmc = CommunityMapContainer.load();
         CommunityMap map = new CommunityMap();
         CommunityMap best = null;
         while (!shutdown) {
@@ -64,9 +64,11 @@ public class CommunityProbe implements EventReceiver, Runnable{
                     if(evt.getType() == EventType.EXTERNAL && evt.getSubType() == Event.EventSubType.DISCOVERY) {
                         best = cmc.findBestCommunity((Network[]) evt.getAttachment());
                         if(best != null) {
-                            System.out.println("Network is " + best.getCommunityNetwork().getNetworkdesc());
+                            //System.out.println("Network is " + best.getCommunityNetwork().getNetworkdesc());
+
                             if(joining) {
-                            JoinEvent je = new JoinEvent(best.getCommunityNetwork());
+                                if(Debug.on) Debug.println("Joining "+best.getCommunityNetwork().getNetworkdesc()+" sphere.");
+                                JoinEvent je = new JoinEvent(best.getCommunityNetwork());
                             assert(je != null);
                             sm.queueEvent(je);
                             joining = false;
