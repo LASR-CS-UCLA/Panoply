@@ -120,12 +120,12 @@ class PolicyEngine
 	
 	public boolean containsVars(String pred, Hashtable uni, Hashtable soln)
 	{
-		QueryResult qr = queryResult("","clause("+pred+"B)");
-		if(qr.count < 0)
+		String sq = "term_variables("+pred+",L)";
+		QueryResult qr = queryResult("",sq);
+		if(qr.count <= 0)
 			return false;
-		qr = queryResult("",pred);
-		if(qr.count == 0)
-			return false;
+		for(int i=0;i<qr.count;i++)
+			System.out.println(qr.result[i]);
 		Enumeration e = uni.keys();
 		for(int i=0;i<uni.size();i++)
 		{
@@ -187,10 +187,36 @@ class PolicyEngine
 		return null;
 	}
 	
+	/* Separate components of a Compound Term.
+	 * Assume for now that all operators are AND (or ,).
+	 * Later on I will add support for mized AND-OR (both , and ;).
+	 * 
+	 * Here every compound must be of the form AND(X,Y), so get individual tokens recursively.
+	 */
+	private Vector getTokens(Compound c)
+	{
+		Vector v = new Vector(0,1);
+		Term t[] = new Term[1];
+		int ar = c.arity();
+		String q = "functor(" + c.toString() + ",Functor,Arity)"; 
+		QueryResult qr = queryResult("",q);
+		String functor = (qr.result[0].get("Functor")).toString();
+		if(functor.equals("','"))
+		{
+			Vector v1;
+			for(int i=0;i<c.arity();i++)
+			{
+				v1 = (Vector)((getTokens((Compound)(c.arg(i+1)))).clone());
+				v.addAll(v1);
+			}
+		}
+		else
+			v.addElement(c);
+		return v;
+	}
+	
 	public StringTokenizer[] unsatisfiedPolicies(String kb, String head, Hashtable unifier)
 	{
-		System.out.println("Head = " + head);
-		System.out.println(unifier);
 		// unifier key is always a variable, and data is always a logical constant
 		if(!kb.equals(""))
 		{
@@ -200,9 +226,8 @@ class PolicyEngine
 		}
 		
 		StringTokenizer clause[];
-		StringTokenizer temp;
+		Vector temp;
 		String sq = "clause(" + head + ",B)";
-		System.out.println(sq);
 		Query q = new Query(sq);
 		Hashtable[] ht = q.allSolutions();
 		clause = new StringTokenizer[ht.length];
@@ -211,19 +236,23 @@ class PolicyEngine
 		for(int i=0;i<ht.length;i++)
 		{
 			String concPred = "";
-			temp = new StringTokenizer((ht[i].get("B")).toString(),",");
-			while(temp.hasMoreTokens())
+			Object o = ht[i].get("B");
+			if(o.getClass() != (new Compound("",new Term[1])).getClass())
+				continue;
+			temp = getTokens((Compound)o);
+			for(int j=0;j<temp.size();j++)
 			{
-				String pred = temp.nextToken(",");
+				String pred = (temp.elementAt(j)).toString();
 				String upred = pred;
-				if(containsVars(pred,unifier,ht[i]))
+				boolean vars = containsVars(pred,unifier,ht[i]);
+				if(vars)
 					upred = unify(pred,unifier,ht[i]);
 				else
 					continue;
 				QueryResult qr = queryResult("",upred);
 				if(qr.count >= 0)
 					continue;
-				//String predUr = unifyReverse(pred,unifier);	// Figure out if we want to do this later
+				//String predUr = unifyReverse(pred,unifier);	// Figure out if we want to do this
 				if(concPred.equals(""))
 					concPred = upred;
 				else
@@ -231,12 +260,11 @@ class PolicyEngine
 			}
 			if(!concPred.equals(""))
 			{
+				System.out.println("Evaluated req: " + concPred);
 				clause[ccount] = new StringTokenizer(concPred,",");
 				ccount++;
 			}
 		}
-		for(int i=0;i<clause.length;i++)
-			System.out.println(clause[0]);
 		return clause;
 	}
 	
@@ -595,6 +623,7 @@ class Negotiation extends Thread
 		state = PolicyManagerState.START;
 		conn = s;
 		initiatorFlag = initiator;
+		JPL.setDTMMode(false);
 		
 		if(initiator)
 		{
