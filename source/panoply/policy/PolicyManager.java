@@ -249,6 +249,8 @@ class PolicyEngine
 					upred = unify(pred,unifier,ht[i]);
 				else
 					continue;
+				// Need to unify all the remaining variables in pred with valid constants
+				// so that we can send back some proper request.
 				QueryResult qr = queryResult("",upred);
 				if(qr.count >= 0)
 					continue;
