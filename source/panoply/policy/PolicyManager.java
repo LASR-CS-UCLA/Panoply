@@ -1,3 +1,5 @@
+/* This file contains the core components of the Policy Manager */
+
 package panoply.policy;
 
 import java.io.*;
@@ -26,7 +28,7 @@ class PolicyEngine
 	{
 		Query kbq = new Query("consult('" + knBase + "')");
 		if(!kbq.hasSolution())
-			return null;
+			return -1;
 
 		Query q = new Query(query);
 		// test by case whether query returns:
@@ -51,12 +53,12 @@ class PolicyEngine
 		// Result is set of bindings
 		for(int i=0;i<qResult.length;i++)
 		{
-			Enumeration vars = qresult[i].keys;
+			Enumeration vars = qResult[i].keys();
 			for(int j=0;j<qResult[i].size();j++)
 			{
 				Object var = vars.nextElement();
 				tempQueryResult = tempQueryResult + (String)var + "=" + (String)(qResult[i].get(var));
-				if(j < qResult[i].size - 1)
+				if(j < qResult[i].size() - 1)
 					tempQueryResult = tempQueryResult + ",";
 			}
 			if(i < qResult.length - 1)
@@ -68,6 +70,7 @@ class PolicyEngine
 	// Computes all sets of policies that would satisfy the query
 	public StringTokenizer computePolicies(String kb, String query)
 	{
+		return null;
 	}
 	
 	public StringTokenizer checkConsistency(String kb, String s1, String s2)
@@ -76,16 +79,22 @@ class PolicyEngine
 		// within my local database and policy 'kb'; meant to check whether
 		// offers are consistent with requests, if not consistent, return
 		// policies that have yet to be satisfied.
+		return null;
 	}
 
 	public PolicyEngine()
 	{
 	}
+	
+	public PolicyEngine(String kb)
+	{
+		knowledgeBase = kb;
+	}
 }
 
 class Controller
 {
-	static PolicyEngine pEngine;
+	PolicyEngine pEngine;
 
 	public Controller()
 	{
@@ -98,16 +107,17 @@ class Controller
 	// will be decided later.
 	public NegotiationMessage initNegMesg()
 	{
+		return null;
 	}
 
 	String generateLocalQuery(NegotiationMessage recv)
 	{
 		String query = "";
 		
-		if(recv.sidType == NegotiationMessage.SPHERE)
+		if(recv.sidType == IDType.SPHERE)
 			query = "sphere(" + recv.sourceID+")";
 		
-		if(recv.messageType == NegotiationMessage.REQUEST)
+		if(recv.messageType == NegotiationMessageType.REQUEST)
 		{
 			// For now, it's all satisfied or none
 			// Assume requests came with arguments plugged in,
@@ -120,25 +130,42 @@ class Controller
 			return query;
 		}
 
-		if(recv.messageType == NegotiationMessage.POLICY)
+		if(recv.messageType == NegotiationMessageType.POLICY)
 		{
 			// Cycle through all policies
-			for(int i=0;i<recv.numEntries;++)
+			for(int i=0;i<recv.numEntries;i++)
 				query = query + "," + recv.entry[i];
 			return query;
 		}
 
-		if(recv.messageType == NegotiationMessage.OFFER)
+		if(recv.messageType == NegotiationMessageType.OFFER)
 		{
 			return query;
 		}
 
-		if(recv.messageType == NegotiationMessage.TERMINATE)
+		if(recv.messageType == NegotiationMessageType.TERMINATE)
 		{
 			return query;
 		}
+		
+		return null;
 	}
 
+	public NegotiationMessage serviceRequest(NegotiationMessage req)
+	{
+		return null;
+	}
+	
+	public NegotiationMessage processOffer(NegotiationMessage req)
+	{
+		return null;
+	}
+	
+	public NegotiationMessage processPolicy(NegotiationMessage req)
+	{
+		return null;
+	}
+	
 	/* Simple algorithm:
 	   If there is a request, let us just consider the request
 	   along with any "permanent" policies and offers displayed
@@ -162,48 +189,197 @@ class PolicyManagerState
 
 class PolicyManager
 {
-	public static boolean TERMINATE_NEG;
-	
-	static int state;
+	static final int MAX_QUEUE_LENGTH = 100;
 	// Placeholder for some kind of event listener channel
 	static DatagramSocket intEventIface;
 	//static BufferedReader nmesg;
-	static Controller controller;
+	static Negotiation connections[];
+	static int qlen = 0;
+	
 
-	public subscribeForEvents()
+	public void subscribeForEvents()
 	{
 	}
 
-	public listenForEvents()
+	public void listenForEvents()
 	{
-	}
-
-	public static NegotiationMessage startNegotiation()
-	{
-		state = INITIATE;
-		NegotiationMessage outMesg = controller.initNegMesg();
-		return outMesg;
 	}
 
 	// This is a placeholder for the local sphere wanting
 	// to query the policy manager about anything related
 	// to policy. Exact arguments, return type TBD later.
-	public poseQuery()
+	public void poseQuery()
 	{
 	}
 	
-	boolean verifyIntegrity(NegotiationMessage mesg)
+	public void reset(Negotiation n)
 	{
-		return true;
+		n.interrupt();
+		n.destroy();
 	}
 	
-	public static NegotiationMessage processMessage(NegotiationMessage mesg)
+	public void resetAll()
+	{
+		for(int i=0;i<qlen;i++)
+		{
+			connections[i].interrupt();
+			connections[i].destroy();
+		}
+	}
+	
+	public PolicyManager()
+	{
+		qlen = 0;
+		connections = new Negotiation[MAX_QUEUE_LENGTH];
+	}
+	
+	public void start(String arg)
 	throws Exception
 	{
+		ServerSocket sphereManager;
+		Socket sphereConnection;
+		
+		if(arg.equals("1"))
+		{
+			//sphereManager=new DatagramSocket(5555,localAddr);
+			sphereManager = new ServerSocket(5555, MAX_QUEUE_LENGTH);
+			
+			while(true)
+			{
+				/*rpol = negRecv();
+				spol = pm.processPolicy(rpol);
+				negSend(spol, 5556);
+				if(pm.TERMINATE_NEG)
+					break;*/
+				sphereConnection = sphereManager.accept();
+				connections[qlen++] = new Negotiation(sphereConnection,false);
+			}
+		}
+		else
+		{
+			//sphereManager=new DatagramSocket(5556,localAddr);
+			sphereManager = new ServerSocket(5556, MAX_QUEUE_LENGTH);
+			sphereConnection = new Socket(InetAddress.getByName("131.179.192.156"),5555);
+
+			connections[qlen++] = new Negotiation(sphereConnection,true);
+			while(true)
+			{
+				sphereConnection = sphereManager.accept();
+				connections[qlen++] = new Negotiation(sphereConnection,false);
+			}
+			/*while(true)
+			{
+				//startNegotiation();
+				//poseQuery();
+				if(pm.state == pm.START_STATE)
+					rpol = "";
+				spol = pm.processPolicy(rpol);
+				if(pm.TERMINATE_NEG)
+				{
+					negSend("", 5555);
+					break;
+				}
+				negSend(spol, 5555);
+				rpol = negRecv();
+			}*/
+		}
+	}
+}
+
+class Negotiation extends Thread
+{
+	Socket conn = null;
+	ObjectOutputStream outConn = null;
+	ObjectInputStream inConn = null;
+	
+	public boolean TERMINATE_NEG;
+	boolean initiatorFlag;
+	
+	int state;
+	Controller controller;
+	
+	public Negotiation(Socket s, boolean initiator)
+	throws Exception
+	{
+		controller = new Controller();
+		state = PolicyManagerState.START;
+		conn = s;
+		initiatorFlag = initiator;
+		
+		if(initiator)
+		{
+			outConn = new ObjectOutputStream(conn.getOutputStream());
+			inConn = new ObjectInputStream(conn.getInputStream());
+		}
+		else
+		{
+			inConn = new ObjectInputStream(conn.getInputStream());
+			outConn = new ObjectOutputStream(conn.getOutputStream());
+		}
+		this.start();
+	}
+	
+	// Temporary placeholder for getting Policy Manager
+	// ready for negotiation; only one client at a time.
+	public void prepareForNegotiation()
+	{
+		state = PolicyManagerState.START;
+	}
+
+	public NegotiationMessage startNegotiation()
+	{
+		state = PolicyManagerState.INITIATE;
+		NegotiationMessage outMesg = controller.initNegMesg();
+		return outMesg;
+	}
+
+	public void negSend(NegotiationMessage mesg)
+	throws IOException
+	{
+		outConn.writeObject(mesg);
+		outConn.flush();
+	}
+	
+	public NegotiationMessage negRecv()
+	throws IOException, ClassNotFoundException
+	{
+		return (NegotiationMessage)inConn.readObject();
+	}
+
+	public void run()
+	{
+		NegotiationMessage msend = null;
+		NegotiationMessage mrecv = null;
+		
+		try{
+		prepareForNegotiation();
+		if(initiatorFlag)
+		{
+			// msend = pm......    (FORM MESSAGE)
+			negSend(msend);
+		}
+		while(true)
+		{
+			mrecv = negRecv();
+			if(mrecv.messageType == NegotiationMessageType.TERMINATE)
+				break;
+			msend = processMessage(mrecv);
+			negSend(msend);
+			if(msend.messageType == NegotiationMessageType.TERMINATE)
+				break;
+		}
+		}catch(Exception e) {System.out.println(e.getMessage());}
+	}
+	
+	public NegotiationMessage processMessage(NegotiationMessage mesg)
+	throws Exception
+	{
+		NegotiationMessage reply = null;
+		
 		// Check if there's something wrong with the message
 		// that makes it's processing impossible or futile
 		if(!verifyIntegrity(mesg))
-			return NULL;
+			return null;
 	
 		/*if(state == START_STATE || nmesg == null)
 		{
@@ -232,80 +408,86 @@ class PolicyManager
 
 		switch(state)
 		{
-			case START:
+			case PolicyManagerState.START:
 				if(mesg.messageType == NegotiationMessageType.REQUEST)
 				{
-					state = SERVICE;
+					state = PolicyManagerState.SERVICE;
 					reply = serviceRequest(mesg);
 					return reply;
 				}
 				else if(mesg.messageType == NegotiationMessageType.OFFER ||
 					mesg.messageType == NegotiationMessageType.POLICY)
 				{
-					state = PROCESS;
+					state = PolicyManagerState.PROCESS;
 					reply = processReply(mesg);
 					return reply;
 				}
 				break;
 
-			case SERVICE:
+			case PolicyManagerState.SERVICE:
 				// Do this later; if we actually
 				// receive a message asynchronously
 				// while servicing a request, then
 				// queue up the message.
 				break;
 
-			case EXPECT:
+			case PolicyManagerState.EXPECT:
 				if(mesg.messageType == NegotiationMessageType.REQUEST)
 				{
-					state = SERVICE;
+					state = PolicyManagerState.SERVICE;
 					reply = serviceRequest(mesg);
 					return reply;
 				}
 				else if(mesg.messageType == NegotiationMessageType.OFFER ||
 					mesg.messageType == NegotiationMessageType.POLICY)
 				{
-					state = PROCESS;
+					state = PolicyManagerState.PROCESS;
 					reply = processReply(mesg);
 					return reply;
 				}
 				else if(mesg.messageType == NegotiationMessageType.TERMINATE)
 				{
 					processFinal(mesg);
-					return NULL;
+					return null;
 				}
 				break;
 
-			case PROCESS:
+			case PolicyManagerState.PROCESS:
 				// Do this later; if we actually
 				// receive a message asynchronously
 				// while servicing a request, then
 				// queue up the message.
 				break;
 			
-			case STOP:
-				state = START;
+			case PolicyManagerState.STOP:
 				break;
 
 			default:
 				break;
 		}
+		
+		return null;
 	}
 
+	boolean verifyIntegrity(NegotiationMessage mesg)
+	{
+		return true;
+	}
+	
 	NegotiationMessage serviceRequest(NegotiationMessage mesg)
 	{
 		// Add something to preprocess message to extract semantic information like requests and source ID.
 		NegotiationMessage reply = controller.serviceRequest(mesg);
-		state = EXPECT;
+		state = PolicyManagerState.EXPECT;
 		return reply;
 	}
 
 	NegotiationMessage processReply(NegotiationMessage mesg)
 	{
 		// Add something to preprocess message to extract semantic information like requests and source ID.
-		NegotiationMessage reply;
+		NegotiationMessage reply = null;
 		
-		if(mesg instanceof OfferMessage)
+		if(mesg.messageType == NegotiationMessageType.OFFER)
 		{
 			// Extract info from message
 			// Process offer wrt relevant requests
@@ -313,7 +495,7 @@ class PolicyManager
 			
 			reply = controller.processOffer(mesg);
 		}
-		else if (mesg instanceof PolicyMessage)
+		else if (mesg.messageType == NegotiationMessageType.POLICY)
 		{
 			// Extract info from message
 			// Process policy in proper
@@ -321,143 +503,20 @@ class PolicyManager
 			
 			reply = controller.processPolicy(mesg);
 		}
-		else if (mesg instanceof ObligationMessage)
+		else if (mesg.messageType == NegotiationMessageType.TERMINATE)
 		{
 			// Extract info from message
-			// Process obligation in proper
-			// context of the negotiation
+			// Process termination
 			
-			reply = controller.processObligation(mesg);
+			processFinal(mesg);
+			reply = null;
 		}
-		state = EXPECT;
+		state = PolicyManagerState.EXPECT;
 		return reply;
 	}
 
 	void processFinal(NegotiationMessage mesg)
 	{
-	}
-
-	public PolicyManager()
-	{
-		controller = new Controller();
-		state = START;
-	}
-	
-	public start(String arg)
-	{
-		ServerSocket sphereManager;
-		Socket sphereConnection;
-		
-		if(arg.equals("1"))
-		{
-			//sphereManager=new DatagramSocket(5555,localAddr);
-			sphereManager = new ServerSocket(5555);
-			
-			while(true)
-			{
-				/*rpol = negRecv();
-				spol = pm.processPolicy(rpol);
-				negSend(spol, 5556);
-				if(pm.TERMINATE_NEG)
-					break;*/
-				sphereConnection = sphereManager.accept();
-				Connection newChild = new Connection(sphereConnection,pm,false);
-			}
-		}
-		else
-		{
-			//sphereManager=new DatagramSocket(5556,localAddr);
-			sphereManager = new SphereManager(5556);
-			sphereConnection = new Socket(InetAddress("131.179.192.156"),5555);
-
-			Negotiation newParent = new Negotiation(sphereConnection,pm,true);
-			while(true)
-			{
-				sphereConnection = sphereManager.accept();
-				Negotiation newChild = new Negotiation(sphereConnection,pm,false);
-			}
-			/*while(true)
-			{
-				//startNegotiation();
-				//poseQuery();
-				if(pm.state == pm.START_STATE)
-					rpol = "";
-				spol = pm.processPolicy(rpol);
-				if(pm.TERMINATE_NEG)
-				{
-					negSend("", 5555);
-					break;
-				}
-				negSend(spol, 5555);
-				rpol = negRecv();
-			}*/
-		}
-	}
-}
-
-class Negotiation extends Thread
-{
-	Socket conn = null;
-	ObjectOutputStream outConn = null;
-	ObjectInputStream inConn = null;
-	
-	public Negotiation(Socket s, boolean initiator)
-	{
-		conn = s;
-		if(initiator)
-		{
-			outConn = new ObjectOutputStream(conn.getOutputStream());
-			inConn = new ObjectInputStream(conn.getInputStream());
-		}
-		else
-		{
-			inConn = new ObjectInputStream(conn.getInputStream());
-			outConn = new ObjectOutputStream(conn.getOutputStream());
-		}
-		this.start();
-	}
-	
-	// Temporary placeholder for getting Policy Manager
-	// ready for negotiation; only one client at a time.
-	public prepareForNegotiation()
-	{
-		// Start off new thread and make it run the state machine 
-		state = START;
-	}
-
-	public void negSend(NegotiationMessage mesg)
-	throws IOException
-	{
-		outConn.writeObject(msend);
-		outConn.flush();
-	}
-	
-	public NegotiationMessage negRecv()
-	throws IOException
-	{
-		return (NegotiationMessage)inConn.readObject();
-	}
-
-	public void run()
-	{
-		NegotiationMessage msend,mrecv;
-		
-		prepareForNegotiation();   // P-MAN starts new thread for state machine 
-		if(initiator)
-		{
-			// msend = pm......    (FORM MESSAGE)
-			negSend(msend);
-		}
-		while(true)
-		{
-			mrecv = negRecv();
-			if(mrecv.messageType == NegotiationMessageType.TERMINATE)
-				break;
-			msend = pMan.processMessage(mrecv);
-			negSend(msend);
-			if(msend.messageType == NegotiationMessageType.TERMINATE)
-				break;
-		}
 	}
 }
 

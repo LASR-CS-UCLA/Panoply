@@ -2,7 +2,7 @@ package panoply.policy;
 
 import java.lang.*;
 import java.io.*;
-import java.io.*;
+import java.util.*;
 
 // Every message must contain a source ID.
 // Every message must contain a string buffer which may be used 
@@ -23,6 +23,16 @@ import java.io.*;
 //	The permitting party could offer specific resources in response to
 //	such an action request (how this can be done needs to be thought through).
 
+/* PROSPECTUS: Write something about fundamental operations being requests,
+ * policies, obligations, offers. Claim and justify that these are enough
+ * for any kind of negotiation.
+ * 
+ * @author vrama
+ *
+ * TODO To change the template for this generated type comment go to
+ * Window - Preferences - Java - Code Style - Code Templates
+ */
+
 
 class NegotiationMessageType
 {
@@ -30,11 +40,15 @@ class NegotiationMessageType
 	public static final int REQUEST = 1;
 	public static final int OFFER = 2;
 	public static final int POLICY = 3;
-	public static final int TERMINATION = 4;
+	public static final int TERMINATE = 4;
 }
 
+class IDType
+{
+	public static final int SPHERE = 1;
+}
 
-class NegotationMessage
+class NegotiationMessage
 {
 	// Maximum lengths of certain fields
 	public final int MAX_ENTRIES = 50;
@@ -46,7 +60,8 @@ class NegotationMessage
 
 	// Add something in the future to dictate type of these IDs
 	// i.e. sphere ID, IP address, hostname, etc.
-
+	int sidType;
+	
 	// Identity of recipient
 	String destinationID;
 
@@ -61,15 +76,15 @@ class NegotationMessage
 	int numEntries;
 
 	// Major field: content of entries
-	String entry[MAX_ENTRIES];
+	String entry[] = new String[MAX_ENTRIES];
 
 	// Additional supporting policy statements and caveats
-	Vector extra[MAX_SUPPORT];
+	Vector extra = new Vector(MAX_SUPPORT);
 
 	// Any extra information (to interpret entries above,
 	// policy and predicate definitions, descriptors,
 	// 3rd party info for certificate chains, etc.)
-	Vector option[MAX_OPTIONS];
+	Vector option = new Vector(MAX_OPTIONS);
 
 	public NegotiationMessage(int type)
 	{
@@ -85,47 +100,13 @@ class NegotationMessage
 
 	// Add parameters later to convert the IDs to proper format
 	// (like IP address, etc.) and return appropriate value.
-	public getSrc()
+	public String getSrc()
 	{
 		return sourceID;
 	}
 
-	public getDst()
+	public String getDst()
 	{
 		return destinationID;
 	}
 }
-
-/*class RequestMessage extends NegotiationMessage
-{
-	int numRequests;
-	
-	public RequestMessage()
-	{
-		super();
-	}
-}
-
-class OfferMessage extends NegotiationMessage
-{
-	public RequestMessage()
-	{
-		super();
-	}
-}
-
-class PolicyMessage extends NegotiationMessage
-{
-	public RequestMessage()
-	{
-		super();
-	}
-}
-
-class ObligationMessage extends NegotiationMessage
-{
-	public RequestMessage()
-	{
-		super();
-	}
-}*/
