@@ -1,6 +1,7 @@
 package panoply.event;
 
 import java.net.*;
+import panoply.sphere.*;
 
 /*
  * Created on Feb 13, 2005
@@ -16,6 +17,11 @@ import java.net.*;
  * Window - Preferences - Java - Code Style - Code Templates
  */
 public class CandidateEvent extends DoormanEvent {
-	public CandidateEvent(InetAddress addr) {
+	public enum CandidateType { INCOMING, OUTGOING };
+	
+    public CandidateEvent(InetAddress addr) {
+	}
+	
+	public CandidateEvent(SphereHandle sh) {
 	}
 }

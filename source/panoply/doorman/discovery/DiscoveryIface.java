@@ -2,7 +2,7 @@
  * Interface for Sphere Discovery Modules
  */
 
-package panoply.doorman;
+package panoply.doorman.discovery;
 
 /**
  * @author kfe

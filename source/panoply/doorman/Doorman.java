@@ -34,7 +34,7 @@ public class Doorman implements Runnable {
 	//AdvertManager advertmgr = new AdvertManager();
 
 	//Start the join manager so we don't have to do lots of extra crypto init work.
-	JoinManager joinmgr = new JoinManager();
+	JoinManager joinmgr = new JoinManager(this);
 	}	
 
 	
@@ -51,6 +51,10 @@ public class Doorman implements Runnable {
 	
 	}
 	
+	public void achievedCandidateStatus(SphereHandle sh) {
+	    System.out.println("Doorman: achieved candidate status in " + sh.toString());
+	    sm.queueEvent(new CandidateEvent(sh));
+	}
 	
 	public void deliverEvent(DoormanEvent event) {
 		
