@@ -48,7 +48,7 @@ class IDType
 	public static final int SPHERE = 1;
 }
 
-class NegotiationMessage
+class NegotiationMessage implements Serializable
 {
 	// Maximum lengths of certain fields
 	public final int MAX_ENTRIES = 50;
@@ -108,5 +108,30 @@ class NegotiationMessage
 	public String getDst()
 	{
 		return destinationID;
+	}
+	
+	public String getOption(int reqIndex)
+	{
+		if(option.isEmpty() || option.size() <= reqIndex)
+			return null;
+		return (option.elementAt(reqIndex)).toString();
+	}
+	
+	public String toString()
+	{
+		String s = "From " + (sourceID == null ? "(unknown)":sourceID);
+		s = s + " to " + (destinationID == null ? "(unknown)":destinationID);
+		if(messageType == NegotiationMessageType.REQUEST)
+			s = s + " : REQUEST"; 
+		if(messageType == NegotiationMessageType.OFFER)
+			s = s + " : OFFER";
+		if(messageType == NegotiationMessageType.POLICY)
+			s = s + " : POLICY";
+		if(messageType == NegotiationMessageType.TERMINATE)
+			s = s + " : TERMINATE";
+		s = s + "\n" + numEntries;
+		for(int i=0;i<numEntries;i++)
+			s = s + "\n" + entry[i];
+		return s;
 	}
 }

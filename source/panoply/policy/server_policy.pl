@@ -1,7 +1,7 @@
 member(kevin).
 member(jaideep).
 
-membership(X) :-
+member(X) :-
 	candidate(X),
 	possess(X,Y),
 	validCertificate(Y).
@@ -21,3 +21,5 @@ delegationPriv(kevin).
 
 child(X) :-
 	member(X).
+
+printer(hp4150).

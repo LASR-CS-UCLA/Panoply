@@ -10,10 +10,20 @@ import jpl.*;
 
 class PolicyEngine
 {
-	public static String knowledgeBase = "policy.pl"; //Prolog file containing facts and rules
+	public static String knowledgeBase; //Prolog file containing facts and rules
 
-	static String tempQueryResult;
+	static Hashtable[] tempQueryResult;
 
+	public void setKB(String filename)
+	{
+		knowledgeBase = filename;
+	}
+	
+	public String getKB()
+	{
+		return knowledgeBase;
+	}
+	
 	public boolean addFact(String fact)
 	{
 		return true;
@@ -29,7 +39,7 @@ class PolicyEngine
 		Query kbq = new Query("consult('" + knBase + "')");
 		if(!kbq.hasSolution())
 			return -1;
-
+		
 		Query q = new Query(query);
 		// test by case whether query returns:
 		// * no: return table size is 0
@@ -39,7 +49,7 @@ class PolicyEngine
 
 		// For now, use goal processing to test each case; later on, write a function to parse query string to extract variables, if any.
 		Hashtable[] qResult = q.allSolutions();
-		tempQueryResult = "";
+		tempQueryResult = qResult;
 		
 		// Failed
 		if(qResult.length == 0)
@@ -51,7 +61,7 @@ class PolicyEngine
 				return(0);
 		
 		// Result is set of bindings
-		for(int i=0;i<qResult.length;i++)
+		/*for(int i=0;i<qResult.length;i++)
 		{
 			Enumeration vars = qResult[i].keys();
 			for(int j=0;j<qResult[i].size();j++)
@@ -63,7 +73,7 @@ class PolicyEngine
 			}
 			if(i < qResult.length - 1)
 				tempQueryResult = tempQueryResult + ":";
-		}
+		}*/
 		return qResult.length;
 	}
 
@@ -95,6 +105,7 @@ class PolicyEngine
 class Controller
 {
 	PolicyEngine pEngine;
+	String reqFile = "requests.pl";
 
 	public Controller()
 	{
@@ -107,15 +118,27 @@ class Controller
 	// will be decided later.
 	public NegotiationMessage initNegMesg()
 	{
-		return null;
+		NegotiationMessage init = new NegotiationMessage(NegotiationMessageType.REQUEST);
+		int res = pEngine.queryResult(reqFile,"request(R,T)");
+		if(res < 1)
+			return null;
+		init.entry = new String[res];
+		for(int i=0;i<res;i++)
+		{
+			init.entry[i] = (pEngine.tempQueryResult[i].get("R")).toString();
+			init.option.addElement((pEngine.tempQueryResult[i].get("T")).toString());
+		}
+		init.numEntries = res;
+		return init;
 	}
 
 	String generateLocalQuery(NegotiationMessage recv)
 	{
 		String query = "";
 		
-		if(recv.sidType == IDType.SPHERE)
-			query = "sphere(" + recv.sourceID+")";
+		if(recv.getSrc() != null)
+			if(recv.sidType == IDType.SPHERE)
+				query = "sphere(" + recv.sourceID+")";
 		
 		if(recv.messageType == NegotiationMessageType.REQUEST)
 		{
@@ -125,8 +148,13 @@ class Controller
 			
 			// Cycle through all requests
 			for(int i=0;i<recv.numEntries;i++)
-				query = query + "," + recv.entry[i];
-			
+			{
+				String op = recv.getOption(i);	// For now, assume return value is a String
+				if(op == null)
+					continue;
+				if(op.equals("r"))
+					query = query + "," + recv.entry[i];
+			}
 			return query;
 		}
 
@@ -153,6 +181,7 @@ class Controller
 
 	public NegotiationMessage serviceRequest(NegotiationMessage req)
 	{
+		String query = generateLocalQuery(req);
 		return null;
 	}
 	
@@ -189,11 +218,10 @@ class PolicyManagerState
 
 class PolicyManager
 {
-	static final int MAX_QUEUE_LENGTH = 100;
-	// Placeholder for some kind of event listener channel
-	static DatagramSocket intEventIface;
+	static final int MAX_QUEUE_LENGTH = 100;	// Number of entities we can simultaneously negotiate with
+	static DatagramSocket intEventIface;		// Placeholder for some kind of event listener channel
 	//static BufferedReader nmesg;
-	static Negotiation connections[];
+	static Negotiation connections[];			// Threads handling negotiation with each entity
 	static int qlen = 0;
 	
 
@@ -242,6 +270,7 @@ class PolicyManager
 		if(arg.equals("1"))
 		{
 			//sphereManager=new DatagramSocket(5555,localAddr);
+			System.out.println("Starting POLICY Manager: Listening for events on port 5555");
 			sphereManager = new ServerSocket(5555, MAX_QUEUE_LENGTH);
 			
 			while(true)
@@ -258,9 +287,11 @@ class PolicyManager
 		else
 		{
 			//sphereManager=new DatagramSocket(5556,localAddr);
+			System.out.println("Starting POLICY Manager: Listening for events on port 5556");
 			sphereManager = new ServerSocket(5556, MAX_QUEUE_LENGTH);
 			sphereConnection = new Socket(InetAddress.getByName("131.179.192.156"),5555);
 
+			System.out.println("Initiating POLICY Negotiation");
 			connections[qlen++] = new Negotiation(sphereConnection,true);
 			while(true)
 			{
@@ -355,12 +386,13 @@ class Negotiation extends Thread
 		prepareForNegotiation();
 		if(initiatorFlag)
 		{
-			// msend = pm......    (FORM MESSAGE)
+			msend = startNegotiation();
 			negSend(msend);
 		}
 		while(true)
 		{
 			mrecv = negRecv();
+			System.out.println("RECEIVED:\n---------\n" + mrecv);
 			if(mrecv.messageType == NegotiationMessageType.TERMINATE)
 				break;
 			msend = processMessage(mrecv);
