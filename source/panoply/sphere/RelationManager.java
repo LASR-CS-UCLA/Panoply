@@ -90,6 +90,7 @@ public class RelationManager implements Runnable, EventReceiver {
                 
                 oos.writeObject(je_query);
                 je_resp = (JoinEvent) ois.readObject();
+                sh.sphereid = (SphereID) je_resp.getAttachment();
                 //TODO: Negotiation goes here
                 //PolicyObject.negotiate(sh);
                 
@@ -101,6 +102,7 @@ public class RelationManager implements Runnable, EventReceiver {
                 sm.queueEvent(new MemberEvent(MemberEvent.Relation.PARENT, sh));
                 new Thread (sh).start();
                 sh.start();
+                if(Debug.on) Debug.println("RelationManager: added parent " + sh.sphereid);
                 parents.add(sh);
             } catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();}
         }       catch (IOException ioe) {ioe.printStackTrace();}  

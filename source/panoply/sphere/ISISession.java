@@ -68,6 +68,7 @@ public class ISISession implements Runnable {
                 
                 //assume yes, create response with embedded ISI info
                 je_resp = new JoinEvent();
+                je_resp.setAttachment(sm.sid);
                 je_resp.setNetwork(sm.getISInet());
                 
                 //push event out to the supplicant
