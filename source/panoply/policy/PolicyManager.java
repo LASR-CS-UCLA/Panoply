@@ -8,31 +8,46 @@ class PolicyEngine
 {
 	public static String knowledgeBase = "policy.pl"; //Prolog file containing facts and rules
 
-	public boolean addFact()
+	public boolean addFact(String fact)
 	{
 		return true;
 	}
 
-	public boolean addRule()
+	public boolean addRule(String rule)
 	{
 		return true;
 	}
 
-	public String queryResult(String kb, String query)
+	public String queryResult(String knBase, String query)
 	{
 		String result = "";
 		
-		String kbq = "consult('" + kb + "')";
-		Query q = new Query(kbq);
-		if(!q.hasSolution())
+		Query kbq = new Quer("consult('" + knBase + "')");
+		if(!kbq.hasSolution())
 			return null;
 
-		Query q1 = new Query(query);
+		Query q = new Query(query);
 		// test by case whether query returns:
-		// * yes or no
-		// * one variable solution
-		// multiple variable solutions
+		// * no: return table size is 0
+		// * yes: return table size is 1, entry is empty
+		// * one variable solution: single key, multiple entries
+		// * multiple variable solutions: multiple keys, multiple entries for each
+
+		// For now, use goal processing to test each case; later on, write a function to parse query string to extract variables, if any.
+		Hashtable[] qResult = q.allSolutions();
+		if(qResult.length == 0)
+			return(NULL);
+		if(qResult.length == 1)
+			if(qResult[0].size() == 0)
+				return("");
+		for(int i=0;i<qResult.length;i++)
+		// Write sometihng here
 		return result;
+	}
+
+	// Computes all sets of policies that would satisfy the query
+	public StringTokenizer computePolicies(String kb, String query)
+	{
 	}
 
 	public PolicyEngine()
@@ -79,6 +94,9 @@ class Controller
 
 		if(recv.messageType == NegotiationMessage.POLICY)
 		{
+			// Cycle through all policies
+			for(int i=0;i<recv.numEntries;++)
+				query = query + "," + recv.entry[i];
 			return query;
 		}
 
