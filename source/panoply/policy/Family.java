@@ -3,7 +3,7 @@ import jpl.*;
 import jpl.Query;
 import java.lang.reflect.*;
 
-public class Family
+public final class Family
 {
 	public static void
 	main( String argv[] )
