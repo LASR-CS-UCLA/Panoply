@@ -7,6 +7,7 @@
 package panoply.sphere;
 
 import java.io.*;
+import panoply.doorman.*;
 /**
  * @author kfe
  *
