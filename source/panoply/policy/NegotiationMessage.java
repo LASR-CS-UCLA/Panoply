@@ -2,39 +2,83 @@ import java.lang.*;
 import java.io.*;
 import java.io.*;
 
+// Every message must contain a source ID.
+// Every message must contain a string buffer which may be used 
+//	(optionally) to store policy or other information that
+//	cannot be semantically evaluated by the external component
+//	of the policy manager.
+// A request message must contain the number of requests, and each
+//	request specified in semantically understandable way in the
+//	string buffer.
+// An offer message must contain the number of offers, and the requests
+//	that these are in reply to must be mentioned.
+// A policy message must contain the number of policies and obligations
+//	and the requests that they refer to.
+// Every message may contain caveats
+
+// A request need not be just for a resource access, it could be a question
+//	or a request for performance of an action, or running of a service.
+//	The permitting party could offer specific resources in response to
+//	such an action request (how this can be done needs to be thought through).
+
+
 class NegotationMessage
 {
+	// Maximum lengths of certain fields
+	public final int MAX_ENTRIES = 50;
+	public final int MAX_SUPPORT = 50;
+	public final int MAX_OPTIONS = 50;
+
+	// Message type definitions
+	public static final int REQUEST = 1;
+	public static final int OFFER = 2;
+	public static final int POLICY = 3;
+	public static final int TERMINATION = 4;
+	
 	// Identity of sender
 	String sourceID;
-	
-	// Message content
-	byte[] mData;
 
-	// Size of message content
-	int mLen;
+	// Add something in the future to dictate type of these IDs
+	// i.e. sphere ID, IP address, hostname, etc.
 
-	public NegotiationMessage()
+	// Identity of recipient
+	String destinationID;
+
+	// Message type
+	// 1 = REQUEST
+	// 2 = OFFER
+	// 3 = POLICY/OBLIGATION
+	// 4 = TERMINATION
+	int messageType;
+
+	// Major field: number of entries
+	int numEntries;
+
+	// Major field: content of entries
+	String entry[MAX_ENTRIES];
+
+	// Additional supporting policy statements and caveats
+	Vector extra[MAX_SUPPORT];
+
+	// Any extra information (to interpret entries above,
+	// policy and predicate definitions, descriptors,
+	// 3rd party info for certificate chains, etc.)
+	Vector option[MAX_OPTIONS];
+
+	public NegotiationMessage(int type)
 	{
-		mLen = 0;
+		messageType = type;
 	}
-	
-	public NegotiationMessage(String message)
-	{
-		mLen = message.length();
-		mData = new byte[mLen];
-		mData = message.getBytes();
-	}
 
-	public NegotiationMessage(byte[] buf, int len)
+	public NegotiationMessage(String sid, String did, int type)
 	{
-		mLen = len;
-		mData = new byte[mLen];
-		for(int i=0;i<len;i++)
-			mData[i] = buf[i];
+		sourceID = sid;
+		destinationID = did;
+		messageType = type;
 	}
 }
 
-class RequestMessage extends NegotiationMessage
+/*class RequestMessage extends NegotiationMessage
 {
 	int numRequests;
 	
@@ -66,4 +110,4 @@ class ObligationMessage extends NegotiationMessage
 	{
 		super();
 	}
-}
+}*/

@@ -56,6 +56,42 @@ class Controller
 	public NegotiationMessage initNegMesg()
 	{
 	}
+
+	String generateLocalQuery(NegotiationMessage recv)
+	{
+		String query = "";
+		
+		if(recv.sidType == NegotiationMessage.SPHERE)
+			query = "sphere(" + recv.sourceID+")";
+		
+		if(recv.messageType == NegotiationMessage.REQUEST)
+		{
+			// For now, it's all satisfied or none
+			// Assume requests came with arguments plugged in,
+			// i.e. we don't have to parse and plug in IDs.
+			
+			// Cycle through all requests
+			for(int i=0;i<recv.numEntries;i++)
+				query = query + "," + recv.entry[i];
+			
+			return query;
+		}
+
+		if(recv.messageType == NegotiationMessage.POLICY)
+		{
+			return query;
+		}
+
+		if(recv.messageType == NegotiationMessage.OFFER)
+		{
+			return query;
+		}
+
+		if(recv.messageType == NegotiationMessage.TERMINATE)
+		{
+			return query;
+		}
+	}
 }
 
 class PolicyManager
