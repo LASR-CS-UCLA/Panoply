@@ -16,8 +16,14 @@ import panoply.doorman.*;
  */
 public class Sphere {
 	public static void main(String args[]) {
-		System.out.println("Creating Doorman");
-		Doorman dm;
-			dm = new Doorman();
+		//determine if we're an existing sphere?
+		//do we have a properties file?
+		//if not, get some information
+		//name
+		//basic capabilities
+		//password
 	}
+
+
+
 }
