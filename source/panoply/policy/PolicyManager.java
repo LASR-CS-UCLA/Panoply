@@ -44,11 +44,13 @@ class PolicyEngine
 		}
 		
 		Query q = new Query(query);
-		// test by case whether query returns:
-		// * no: return table size is 0
-		// * yes: return table size is 1, entry is empty
-		// * one variable solution: single key, multiple entries
-		// * multiple variable solutions: multiple keys, multiple entries for each
+		
+		/** TYPES OF QUERY RESULTS:
+		 * no: return table size is 0
+		 * yes: return table size is 1, entry is empty
+		 * one variable solution: single key, multiple entries
+		 * multiple variable solutions: multiple keys, multiple entries for each
+		 */
 
 		// For now, use goal processing to test each case; later on, write a function to parse query string to extract variables, if any.
 		Hashtable[] qResult = q.allSolutions();
@@ -64,19 +66,6 @@ class PolicyEngine
 				return(0);
 		
 		// Result is set of bindings
-		/*for(int i=0;i<qResult.length;i++)
-		{
-			Enumeration vars = qResult[i].keys();
-			for(int j=0;j<qResult[i].size();j++)
-			{
-				Object var = vars.nextElement();
-				tempQueryResult = tempQueryResult + (String)var + "=" + (String)(qResult[i].get(var));
-				if(j < qResult[i].size() - 1)
-					tempQueryResult = tempQueryResult + ",";
-			}
-			if(i < qResult.length - 1)
-				tempQueryResult = tempQueryResult + ":";
-		}*/
 		return qResult.length;
 	}
 
@@ -110,10 +99,18 @@ class Controller
 	PolicyEngine pEngine;
 	String reqFile = "requests.pl";
 	String localPolicy;
+	Hashtable requestsMade;
+	int numReqMade;
+	Hashtable requestsRecv;
+	int numReqRecv;
 
 	public Controller()
 	{
 		pEngine = new PolicyEngine();
+		requestsMade = new Hashtable();
+		requestsRecv = new requestsRecv();
+		numReqMade = 0;
+		numReqRecv = 0;
 	}
 
 	// If initiating negotiation, figure out what to send
@@ -135,6 +132,7 @@ class Controller
 		for(int i=0;i<res;i++)
 		{
 			init.entry[i] = (pEngine.tempQueryResult[i].get("R")).toString();
+			init.option.addElement(generateUniqueID());
 			init.option.addElement((pEngine.tempQueryResult[i].get("T")).toString());
 		}
 		init.numEntries = res;
