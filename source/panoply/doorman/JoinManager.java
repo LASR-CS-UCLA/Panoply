@@ -13,6 +13,7 @@ import java.security.*;
 
 
 import panoply.security.*;
+import panoply.sphere.*;
 
 /**
  * @author kfe
@@ -27,20 +28,63 @@ public class JoinManager {
 	PanoplyX509KeyManager pkm = null;
 	PanoplyX509TrustManager ptm = null;
 	SecureRandom sr = new SecureRandom();
-	ServerSocket ss;
-	SSLServerSocketFactory ssfactory;
+	SSLSocketFactory sf;
 	SSLContext sslctx;
-	ServerSocket ssock;
 	TrustManager trustmgrs[] = new TrustManager[1];
 	
 	public JoinManager() {
-		
-	}
+		try {
+			initializeSSLClient();
+		} catch (IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+
+		}
+
 	
+	//join
+	//
+	// Connects to specified Sphere and initiated TLS
+	// connection.
+	public void join(SphereHandle sh) throws UnknownHostException {
+		try {
+		SSLSocket sock = (SSLSocket) sh.connectExternal(sf);
+		
+		sock.setUseClientMode(true);
+		//		sock.startHandshake();
+		// System.out.println("Started handshake.");
+		
+		BufferedReader br = new BufferedReader(new InputStreamReader(sock
+				.getInputStream()));
+		BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(sock
+				.getOutputStream()));
+		bw.write(' ');
+		
+		sock.getOutputStream().flush();
+		} catch (IOException ie) {ie.printStackTrace();}
+		
+		PrintWriter out = new PrintWriter(bw);
+		while (true) {
+			//out.println("test");
+			//out.flush();
+			if (out.checkError()) {
+				out.flush();
+			}
+			
+		}
+
+		
+		//connect to external Doorman
+		  //provide any necessary credentials
+		  
+		  //once we are approved as a candidate
+		  //connect to external SphereManager
+
+	}
 	public static void main(String args[]) throws IOException {
 		JoinManager jm = new JoinManager();
-		jm.initializeSSLClient();
-	
+		
 	}
 	
 	void initializeSSLClient() throws IOException {
@@ -116,28 +160,7 @@ public class JoinManager {
 		}
 		System.out.println("Found cert " + aliases[0]);
 		
-		SSLSocketFactory sf = sslctx.getSocketFactory();
-		SSLSocket sock = (SSLSocket) sf.createSocket(InetAddress.getByName("127.0.0.1"), 1066);
-		sock.setUseClientMode(true);
-		//		sock.startHandshake();
-		// System.out.println("Started handshake.");
-		
-		BufferedReader br = new BufferedReader(new InputStreamReader(sock
-				.getInputStream()));
-		BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(sock
-				.getOutputStream()));
-		bw.write(' ');
-		
-		sock.getOutputStream().flush();
-		PrintWriter out = new PrintWriter(bw);
-		while (true) {
-			//out.println("test");
-			//out.flush();
-			if (out.checkError()) {
-				out.flush();
-			}
-			
-		}
+		sf = sslctx.getSocketFactory();
 		
 	}
 

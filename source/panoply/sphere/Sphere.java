@@ -15,10 +15,15 @@ import panoply.doorman.*;
  * Window - Preferences - Java - Code Style - Code Templates
  */
 public class Sphere {
-	
+		Thread smThread;
+		Thread dmThread;
 	public Sphere() {
 		SphereManager mySM = new SphereManager();
-		Doorman myDM = new Doorman();
+		Doorman myDM = new Doorman(mySM);
+		Thread smThread = new Thread(mySM);
+		smThread.start();
+		dmThread = new Thread(myDM);
+		dmThread.start();
 	}
 	
 	public static void main(String args[]) {
@@ -28,7 +33,8 @@ public class Sphere {
 		//name
 		//basic capabilities
 		//password
-
+		Sphere sphere = new Sphere();
+	
 	}
 
 

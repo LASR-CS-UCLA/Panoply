@@ -4,11 +4,15 @@ import panoply.network.*;
 import java.io.*;
 import java.util.*;
 import java.net.*;
+
+import javax.net.ssl.SSLSocket;
+
 import panoply.event.*;
 
 
 public class SphereHandle implements Serializable{
-    protected Network net;  
+    protected Network external;
+    protected Network internal;
     protected Socket sock;
     protected Vector queuedevents;
     
@@ -18,7 +22,7 @@ public class SphereHandle implements Serializable{
 	
  //    }
     public SphereHandle(Network netdesc) {
-	net = netdesc;
+	external = netdesc;
     }
     
     //Queue an outbound event for this sphere
@@ -51,7 +55,10 @@ public class SphereHandle implements Serializable{
     //Sphere s asserts that it wants to join the sphere this handle
     //represents.
 
-        
+    public Socket connectExternal(SocketFactory sf) {
+    	Socket sock = sf.createSocket(external., );
+    	sf.
+    }
     public void join () { };
     public void leave () { }; //Leave this sphere
     public void reconnect () { };
@@ -81,20 +88,20 @@ public class SphereHandle implements Serializable{
     public boolean equals(Object o) {
 	if(o == null) return false;
 	if(!(o instanceof SphereHandle)) return false;
-	return (((SphereHandle) o).net.networkEquals(this.net));
+	return (((SphereHandle) o).external.networkEquals(this.external));
     }
     
     public void touch() {
-	net.touch();
+	external.touch();
     }
     
-    public Network getNetwork() { 
-	return net;
+    public Network getExternalNetwork() { 
+	return external;
     }
     
 
     public String toString() {
-	return net.toString();
+	return external.toString();
     }
 
 

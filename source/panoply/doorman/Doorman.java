@@ -20,8 +20,10 @@ import panoply.sphere.*;
  * @author kfe
  */
 public class Doorman implements Runnable {
-
-	public Doorman() {
+	SphereManager sm;
+	
+	public Doorman(SphereManager spheremgr) {
+		sm = spheremgr;
 	ExternalSphereInterface esi = new ExternalSphereInterface(this);
 	//DiscoveryManager discmgr = new DiscoveryManager();
 	//AdvertManager advertmgr = new AdvertManager();
@@ -32,7 +34,7 @@ public class Doorman implements Runnable {
 	}	
 
 	public static void main(String args[]) {
-		Doorman doorman = new Doorman();
+		Doorman doorman = new Doorman(null);
 		Thread t = new Thread(doorman);
 		t.start();
 	}
@@ -54,6 +56,7 @@ public class Doorman implements Runnable {
 	
 	public void deliverEvent(DoormanEvent event) {
 		
+			
 	}
 	
 }

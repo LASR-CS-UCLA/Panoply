@@ -120,7 +120,7 @@ public class InternalSphereInterface {
 	System.out.println("Found cert " + aliases[0]);
 
 	ssfactory = sslctx.getServerSocketFactory();
-	ss = ssfactory.createServerSocket(1066);
+	ss = ssfactory.createServerSocket(1195);
 	ss.setReuseAddress(true);
 	((SSLServerSocket) ss).setNeedClientAuth(true);
 
