@@ -246,6 +246,10 @@ class Controller
 					// send what policy caused conflict (reason why request wasn't satisfied), or
 					// send a request for something that will satisfy the policy, or
 					// say cannot satisfy.
+					
+					/* Offer only when it can completely be satisfied or there is alternative
+					 * else propose counter request or inform about policy, depending on privacy requirements
+					 */ 
 					offer.addEntry("false", ids[i]);
 				}
 				if(res == 0)
