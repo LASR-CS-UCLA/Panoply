@@ -4,14 +4,8 @@ import java.net.*;
 import java.util.*;
 import jpl.*;
 
-class PolicyManager
+class PolicyEngine
 {
-	public static boolean TERMINATE_NEG;
-	public static final int START_STATE = 0;
-	public static int state;
-	public static DatagramSocket intEventIface;
-	static BufferedReader nmesg;
-
 	public static String knowledgeBase = "policy.pl"; //Prolog file containing facts and rules
 
 	public boolean addFact()
@@ -41,7 +35,63 @@ class PolicyManager
 		return result;
 	}
 
-	public static String processPolicy(String pol)
+	public PolicyEngine()
+	{
+	}
+}
+
+class Controller
+{
+	static PolicyEngine pEngine;
+
+	public Controller()
+	{
+		pEngine = new PolicyEngine();
+	}
+}
+
+class PolicyManager
+{
+	public static boolean TERMINATE_NEG;
+	public static final int START = 0;
+	public static final int INITIATE = 1;
+	public static final int SERVICE = 2;
+	public static final int EXPECT = 3;
+	public static final int PROCESS = 4;
+	public static final int STOP = 5;
+	
+	static int state;
+	// Placeholder for some kind of event listener channel
+	static DatagramSocket intEventIface;
+	static BufferedReader nmesg;
+	static Controller controller;
+
+	// Temporary placeholder for getting Policy Manager
+	// ready for negotiation; only one client at a time.
+	public prepareForNegotiation()
+	{
+		state = START;
+	}
+
+	public subscribeForEvents()
+	{
+	}
+
+	public listenForEvents()
+	{
+	}
+
+	public static startNegotiation()
+	{
+		state = INITIATE;
+		NegotiationMessage outMesg = controller.
+	}
+
+	public poseQuery()
+	{
+	}
+	
+	public static String processMessage(NegotiationMessage mesg)
 	throws Exception
 	{
 		if(state == START_STATE || nmesg == null)
@@ -68,6 +118,12 @@ class PolicyManager
 		Query negq = new Query(pol.trim());
 		System.out.println("ANSWER: " + negq.oneSolution().toString());
 		return next;
+	}
+
+	public PolicyManager()
+	{
+		controller = new Controller();
+		state = START;
 	}
 }
 
@@ -102,7 +158,7 @@ class SphereManager
 		String rpol = "";
 		localAddr = InetAddress.getLocalHost();
 		
-		pm.state = pm.START_STATE;
+		pm.prepareForNegotiation();
 		
 		if((args[0]).equals("1"))
 		{
@@ -121,6 +177,8 @@ class SphereManager
 			sphereManager=new DatagramSocket(5556,localAddr);
 			while(true)
 			{
+				//startNegotiation();
+				//poseQuery();
 				if(pm.state == pm.START_STATE)
 					rpol = "";
 				spol = pm.processPolicy(rpol);

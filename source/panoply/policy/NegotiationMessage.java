@@ -24,7 +24,7 @@ class NegotationMessage
 		mData = new byte[mLen];
 		mData = message.getBytes();
 	}
-	
+
 	public NegotiationMessage(byte[] buf, int len)
 	{
 		mLen = len;
