@@ -29,15 +29,16 @@ public class ISISession implements Runnable {
 	SSLSocket sock;
 	SphereManager sm;
 	BufferedReader br;
-	
+	ObjectOutputStream oos = null;
+	ObjectInputStream ois = null;
+	JoinEvent je_query = null;
+	JoinEvent je_resp = null;
 	public ISISession (SSLSocket ss, SphereManager spheremgr) {
 	sock = ss;	
 	sm = spheremgr;
 	}
 	
 	public void run() {
-		
-		System.out.println("Got a connection.");
 		try {
 			sock.startHandshake();
 		} catch (SSLHandshakeException she) {
@@ -57,10 +58,12 @@ public class ISISession implements Runnable {
             try {
                 je_query = (JoinEvent) ois.readObject(); 
                 //examine query, determine if we want this member
+
+                //negotiate here
                 
                 //assume yes, create response with embedded ISI info
                 je_resp = new JoinEvent();
-                je_resp.setNetwork(dm.isinet);
+                je_resp.setNetwork(sm.getISInet());
                 
                 //push event out to the supplicant
                 oos.writeObject(je_resp);

@@ -32,7 +32,7 @@
  * SUCH DAMAGE.
  */
 
-package panoply.util;
+package panoply.utils;
 
 import java.util.*;
 
@@ -41,7 +41,7 @@ import java.util.*;
  * that are not provided by the String class.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 
 public abstract class StringOps {

@@ -14,7 +14,7 @@ public class SphereHandle implements Serializable, EventReceiver {
     protected Network internal;
     //protected SphereName spherename; //we need a way to name the sphere
     protected Socket sock;
-    protected Vector<Event> queuedevents;
+    protected Queue<Event> queuedevents;
     protected EnumSet<Event.EventType> eventInterest;
     protected String[] supplementalInterest;
     
@@ -28,7 +28,7 @@ public class SphereHandle implements Serializable, EventReceiver {
     
     //Queue an outbound event for this sphere
     public void queueEvent(Event event) {  
-	queuedevents.add(event);
+        queuedevents.offer(event);
     }
     
     public EnumSet getEventInterest() { 
@@ -42,26 +42,7 @@ public class SphereHandle implements Serializable, EventReceiver {
     //Do we have any current queued events?
     boolean hasQueuedEvents() {
 	return !queuedevents.isEmpty();
-    }
-
-    //Attempt to deliver event. If we can't, queue it for later
-    //delivery.
-
-    public void deliverEvent(Event event, Sphere caller) {
-//	try {
-//	    sock = new Socket(net.getGateway(), Sphere.EXT_INCOMING_PORT);
-//	    ObjectOutputStream oos = new ObjectOutputStream(sock.getOutputStream());
-//	    oos.writeObject(event);
-//	    oos.flush();
-//	    sock.getOutputStream().flush();
-//	    Thread.sleep(100);
-//	    oos.close();
-//
-//	    sock.close();
-//	} catch (Exception e) {queueEvent(event);}
-    }
-   
-    
+    }    
     
     //Sphere s asserts that it wants to join the sphere this handle
     //represents.

@@ -29,14 +29,12 @@ public class ISISocketListener implements Runnable {
 	}
 
 	public void run() {
-		System.out.println("Running InternalSphereInterface.");
 		SSLSocket sock;
 		BufferedReader br;
 		ISISession session;
 		Thread t;
 		while (true) {
 			try {
-				System.out.println("Waiting for new connection.");
 				sock = (SSLSocket) ssock.accept();
 				session = new ISISession(sock, sm);
 				t = new Thread(session);

@@ -7,6 +7,7 @@ package panoply.event;
 import java.util.*;
 import java.util.concurrent.*;
 import panoply.event.*;
+import panoply.utils.debug.*;
 
 public class EventProcessor implements Runnable {
     PriorityBlockingQueue<Event> eventQueue;
@@ -68,6 +69,7 @@ public class EventProcessor implements Runnable {
         Vector<EventReceiver> ver = null;
         interesttypes = er.getEventInterest();
         if(interesttypes == null) return;
+        if(Debug.on) Debug.println("EventProcessor: got event registry");
         for(Event.EventType eventtype : interesttypes) {
             baseEventReceivers[eventtype.ordinal()].add(er);
         }
@@ -107,8 +109,8 @@ public class EventProcessor implements Runnable {
                 continue; 
             }
             else {
-                System.out.println("Got application event.");
                 if(event.type == Event.EventType.APPLICATION) {
+                    System.out.println("Got application event.");
                     if(event.supplemental != null) {
                         supplementalReceivers.get(event.supplemental);
                     }

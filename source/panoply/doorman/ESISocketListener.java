@@ -27,15 +27,14 @@ public class ESISocketListener implements Runnable {
 	}
 
 	public void run() {
-		System.out.println("Running ExternalSphereInterface.");
 		SSLSocket sock;
 		BufferedReader br;
 		ESISession session;
 		Thread t;
 		while (true) {
 			try {
-				System.out.println("Waiting for new connection.");
 				sock = (SSLSocket) ssock.accept();
+
 				session = new ESISession(sock, dm);
 				t = new Thread(session);
 				t.start();

@@ -35,9 +35,7 @@ public class ESISession implements Runnable {
     }
     
     public void run() {
-        
-        System.out.println("Got a connection.");
-        try {
+       try {
             sock.startHandshake();
         } catch (SSLHandshakeException she) {
             she.printStackTrace();

@@ -20,6 +20,8 @@ public class SphereManager implements Runnable {
 	InternalSphereInterface isi;
 	EventProcessor eventprocessor;
 	Thread eventprocessorthread;
+	Thread saithread;
+	SphereAppInterface sai;
 	public String spherename; //store the sphere's name
 	public String sphereif;   //assuming single interface initially
 	
@@ -27,10 +29,14 @@ public class SphereManager implements Runnable {
 	    spherename = name;
 	    sphereif = iface;
 	    isi = new InternalSphereInterface(this);
-
 	    eventprocessor = new EventProcessor();
 	    eventprocessorthread = new Thread(eventprocessor);
 	    eventprocessorthread.start();
+	    
+	    sai = new SphereAppInterface(this);
+	    Thread saithread = new Thread(sai);
+	    saithread.start();
+	    
 	    System.out.println("Sphere Manager: initiated");
 	}
 	

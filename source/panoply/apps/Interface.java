@@ -12,7 +12,7 @@ import java.util.*;
  * Interface class and over-riding the <code>runInterface</code> method.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 
 public class Interface implements EventListener {
@@ -26,7 +26,7 @@ public class Interface implements EventListener {
     * @return No return value.  May not return.
     */
    public static Interface createAndStart() {
-      String interfaceName = null; //PanoplyClient.getProperty("InterfaceClass");
+      String interfaceName = SphereApp.getProperty("InterfaceClass");
       Interface iface = null;
       if (interfaceName == null) {
          iface = new Interface();

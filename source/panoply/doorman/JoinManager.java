@@ -165,8 +165,6 @@ public class JoinManager {
             kme.printStackTrace();
         }
 
-        System.out.println("SSLContext initialized!");
-
         String aliases[] = pkm.getServerAliases("RSA", null);
         if (aliases == null) {
             System.out.println("ClientAliases are null.");
@@ -182,7 +180,7 @@ public class JoinManager {
             //				}
             //				fos.close();
         }
-        System.out.println("Found cert " + aliases[0]);
+        System.out.println("JoinManager: Found cert " + aliases[0]);
 
         sf = sslctx.getSocketFactory();
 

@@ -23,6 +23,9 @@ public class Event implements Comparable, Serializable {
     //EVENT -- event registration, etc
     //APPLICATION -- application-level events
 
+    //MEMBERSHIP
+    //SECURITY
+    
     public enum EventSubType { START, STOP, UPDATE, REGISTER, REQUEST, RESPONSE, IN, OUT}
     
     public EventType type;

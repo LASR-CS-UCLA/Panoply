@@ -31,6 +31,7 @@ public class Sphere {
 		smThread.start();
 		dmThread = new Thread(myDM);
 		dmThread.start();
+		
 	}
 	
 	public static void main(String args[]) {
@@ -41,9 +42,6 @@ public class Sphere {
 		//basic capabilities
 		//password
 		Sphere sphere = new Sphere(args[0], args[1]);
-		System.out.println("Injecting Event");
-		Event evt  = new Event();
-		evt.type = Event.EventType.DOORMAN;
-		mySM.queueEvent(evt);
+		
 	}
 }

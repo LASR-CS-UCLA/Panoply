@@ -32,8 +32,9 @@
  * SUCH DAMAGE.
  */
 
-package panoply.client;
+package panoply.utils;
 
+import panoply.utils.debug.*;
 import java.util.*;
 import java.io.*;
 
@@ -47,7 +48,7 @@ import java.io.*;
  * as the defaults for that properties file.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 
 public class PropsLoader {

@@ -108,7 +108,7 @@ public class ExternalSphereInterface {
             }
             fos.close();
         }
-        System.out.println("Found cert " + aliases[0]);
+        System.out.println("ESI: Found cert " + aliases[0]);
         
         ssfactory = sslctx.getServerSocketFactory();    
 		ss = bindServerSocket(ssfactory, esinet.getPort(),10,esinet.getGateway());

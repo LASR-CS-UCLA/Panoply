@@ -104,8 +104,6 @@ public class InternalSphereInterface {
 		kme.printStackTrace();
 	}
 
-	System.out.println("SSLContext initialized!");
-
 	String aliases[] = pkm.getServerAliases("RSA", null);
 	if (aliases == null) {
 		System.out.println("ClientAliases are null.");
@@ -121,7 +119,7 @@ public class InternalSphereInterface {
 		}
 		fos.close();
 	}
-	System.out.println("Found cert " + aliases[0]);
+	System.out.println("ISI: Found cert " + aliases[0]);
 
 	ssfactory = sslctx.getServerSocketFactory();
 	ss = bindServerSocket(ssfactory, isinet.getPort(),10,isinet.getGateway());

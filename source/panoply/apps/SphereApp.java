@@ -1,22 +1,16 @@
-package panoply.client;
+package panoply.apps;
 
 import java.util.*;
 import java.net.*;
 
-import panoply.iface.*;
-//import panoply.qed.exam.*;
-import panoply.policy.*;
-import panoply.discovery.DiscoveryClient;
-import panoply.discovery.DiscoveryMessage;
+import panoply.event.*;
 import panoply.sphere.*;
 import panoply.network.*;
-import panoply.util.*;
+import panoply.utils.*;
+import panoply.utils.debug.*;
 
-/**
- * Filler class until the QED Client is actually completed.
- */
 
-public class PanoplyClient implements EventListener {
+public class SphereApp implements EventReceiver {
 
    /** The default name for the properties file. */
     private static final String DEFAULT_PROPERTIES_FILE = 
@@ -27,58 +21,14 @@ public class PanoplyClient implements EventListener {
 	private static String hostname;
 
     private Interface clientinterface;
+    public static AppSphereHandle localsphere;
     
-    public static DiscoveryClient dc; 
-    public static PanoplyClient qc;
-    public Policy policy; 
-	
-    //Times for measurement
-    public static String startTime;
-    public static String dhcpTime;
-    public static String ipsecTime;
-    public static String nmapTime;
+    public Network nc;
 
-    public static Sphere sphere;
-
-    public NetworkConfig nc;
-
-  /**
-   * This _MUST_ be implemented by whatever wants to receive the
-   * events from the EDTargetProcessor
-   *
-   * @param m is the message we receive with the event
-   */
-    /*
-  public void handleEDEvent(EDMessage m)
-  {
-    try {
-      String modInfo = m.get();
-      //      System.out.println(modInfo);
-
-      // -- call off into other methods to query user
-      //      Thread.sleep(2000);
-
-      //      System.out.println("Accepting module");
-      System.out.println(EDMessage.ACCEPTMODULE);
-      m.set(EDMessage.ACCEPTMODULE);
-    }
-    catch (Exception e) {
-      e.printStackTrace();
-    }
-    } */
-
-
-  public static void main(String argv[]) throws Exception
-  {
-    PanoplyClient qedc = new PanoplyClient();
-    PanoplyClient.qc = qedc;
-    qedc.go(argv);
     
-  }
-
 
  /**
-    * Returns the boolean value of a property from the Conductor property
+    * Returns the boolean value of a property from the Panoply property
     * file.
     * @param name The name of the property to test.
     * @param defaultValue The default value to return if the property is 
@@ -105,7 +55,7 @@ public class PanoplyClient implements EventListener {
    }
 
    /**
-    * Returns the integer value of a property from the Conductor property
+    * Returns the integer value of a property from the Panoply property
     * file.
     * @param name The name of the property to fetch.
     * @param defaultValue The default value to return if the property is 
@@ -150,7 +100,7 @@ public class PanoplyClient implements EventListener {
    }
 
    /**
-    * Returns the string value of a property from the Conductor property
+    * Returns the string value of a property from the Panoply property
     * file.
     * @param name The name of the property to fetch.
     * @return If the property is defined, it's value is returned.  If the
@@ -164,7 +114,7 @@ public class PanoplyClient implements EventListener {
    }
 
    /**
-    * Returns the string value of a property from the Conductor property
+    * Returns the string value of a property from the Panoply property
     * file.
     * @param name The name of the property to fetch.
     * @param defaultValue The default value to return if the property is 
@@ -246,14 +196,14 @@ public class PanoplyClient implements EventListener {
     * the properites file is read, the verbosity and measurement levels
     * are set, and threads are started to handle interception and planning
     * services.
-    * @param args The command line arguments given to Conductor.
+    * @param args The command line arguments given to Panoply.
     * @return No return value.
     */
-   private void initialize(String[] args) {
+   protected void initialize(String[] args) {
       int debugLevel = 0;
       boolean measure = false;
       boolean isEdgeNode = false;
-
+      
       readPropertiesFile(getPropsFilename(args));
       
       /* look for options */
@@ -269,53 +219,54 @@ public class PanoplyClient implements EventListener {
             System.out.println("Debugging not enabled, verbosity not set!");
          }
       }
-
+      	
       
-      //System.out.println("Starting EDTarget");
-      //PanoplyClient qedc = new PanoplyClient();
-      // argv is the platform string. see exam.conf ...
-      //EDTarget ed = new EDTarget(getProperty("Distribution"));
-      //ed.addListener(qedc);
-      //Thread edthread = new Thread(ed);
-      
-      //edthread.start();
-      sphere = new Sphere(getProperty("SphereName"),getProperty("NetworkDevice"));
-      Thread spherethread = new Thread(sphere);
-      spherethread.start();
-
-      nc = new NetworkConfig();
-      dc =  new DiscoveryClient(sphere);
-      //dc.setSphereTimeout(600000);
       
       
    }
 
    /**
-    * Start QED interface running.  Calls <code>initialize()</code> to get
+    * Start interface running.  Calls <code>initialize()</code> to get
     * everything ready and then calls the Interface code to handle any
     * command-line or graphics interface that might have been requested.
-    * @param args The command line arguments given to Conductor.
+    * @param args The command line arguments given to Panoply.
     * @return No return value.
-    * @see FMG.Conductor.iface.Interface#createAndStart
+    * @see panoply.apps.Interface#createAndStart
     */
-   void go(String[] args) {
+   protected void go(String[] args) {
       try {
          initialize(args);
       } catch (Throwable e) {
          e.printStackTrace();
          System.exit(1);
       }
-
-      if (Debug.on) {
-	  Debug.println("Ready for incoming connections");
-      }
       
-      
-      policy = Policy.createAndStart(); 
-      Interface.createAndStart();
+      Network localnet = new Network("local","lo");
+      localnet.setPort(SphereAppInterface.APP_INCOMING_PORT);
+      localsphere = new AppSphereHandle(localnet);
+   
+   
+   
+   }
+   
+   //EventReceiver interface
+   public void queueEvent(Event evt) {
+       // TODO Auto-generated method stub
 
-      // now just chill and wait for an event
    }
 
+   public EnumSet getEventInterest() {
+       // TODO Auto-generated method stub
+       return null;
+   }
+
+   /* (non-Javadoc)
+    * @see panoply.event.EventReceiver#getSupplementalEventInterest()
+    */
+   public String[] getSupplementalEventInterest() {
+       // TODO Auto-generated method stub
+       return null;
+   }
 
 }
+	

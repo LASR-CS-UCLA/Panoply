@@ -41,7 +41,12 @@ public class CommandLineInterface extends Interface {
 		      out.println(">>>>> " + tarray[i].toString());
 		  }
 	      }
-	 } 
+	      
+	      else if(s.startsWith("connect")) {
+	          String sphereaddr = s.replaceAll("connect","");
+
+	      }
+	  }
 	  
       } catch(Exception e){e.printStackTrace();}		
     return this; 
