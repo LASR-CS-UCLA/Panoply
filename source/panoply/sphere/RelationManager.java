@@ -86,6 +86,8 @@ public class RelationManager implements Runnable, EventReceiver {
             try {
                 //TODO: put some useful info in the JoinEvent
                 je_query = new JoinEvent();
+                je_query.setAttachment(sm.sid);
+                
                 oos.writeObject(je_query);
                 je_resp = (JoinEvent) ois.readObject();
                 //TODO: Negotiation goes here
@@ -203,12 +205,22 @@ public class RelationManager implements Runnable, EventReceiver {
                             }
                         }
                     }
+                } //DOORMAN events
+                if(evt.getType() == Event.EventType.MEMBERSHIP) {
+                    if(evt.getSubType() == Event.EventSubType.UPDATE) {
+                        if(evt instanceof MemberEvent) {
+                            MemberEvent me = (MemberEvent) evt;
+                            if(me.relation == MemberEvent.Relation.CHILD) {
+                                children.add(me.getAttachment());
+                            } //got a new child 
+                        } //member event
+                    }
                 }
             }
-        
+            
         }
     }
-
+    
     
     //EventReceiver interface 
     

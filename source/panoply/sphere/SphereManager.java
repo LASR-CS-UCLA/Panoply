@@ -27,11 +27,11 @@ public class SphereManager implements Runnable {
     Thread rmthread;
 	public String spherename; //store the sphere's name
 	public String sphereif;   //assuming single interface initially
-	
+	public SphereID sid; //my SphereID
 	public SphereManager(String name, String iface) {
 	    spherename = name;
 	    sphereif = iface;
-	    
+	    sid = new SphereID(name);
         isi = new InternalSphereInterface(this); //ISI launches own listener
         eventprocessor = new EventProcessor();
 	    eventprocessorthread = new Thread(eventprocessor);

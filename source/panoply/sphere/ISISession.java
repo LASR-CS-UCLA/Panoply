@@ -34,6 +34,7 @@ public class ISISession implements Runnable {
 	ObjectInputStream ois = null;
 	JoinEvent je_query = null;
 	JoinEvent je_resp = null;
+    
 	public ISISession (SSLSocket ss, SphereManager spheremgr) {
 	sock = ss;	
 	sm = spheremgr;
@@ -58,7 +59,8 @@ public class ISISession implements Runnable {
         } catch (IOException ioe) {ioe.printStackTrace();}
         try {
             try {
-                je_query = (JoinEvent) ois.readObject(); 
+                je_query = (JoinEvent) ois.readObject();
+                SphereID sid = (SphereID) je_query.getAttachment();
                 System.out.println("ISISession: Got join event query");
                 //examine query, determine if we want this member
 
@@ -70,10 +72,9 @@ public class ISISession implements Runnable {
                 
                 //push event out to the supplicant
                 oos.writeObject(je_resp);
-                System.out.println("ISISession: Sending JoinEvent response");
                 //generate child message, send SphereHandle over to RelationManager
                 
-//                sm.queueEvent(new MemberEvent(MemberEvent.Relation.CHILD, ));
+               sm.queueEvent(new MemberEvent(MemberEvent.Relation.CHILD, new SphereHandle(sid, sock)));
 
             } catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();}
         }       catch (IOException ioe) {ioe.printStackTrace();}

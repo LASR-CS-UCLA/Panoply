@@ -18,7 +18,7 @@ import panoply.sphere.*;
  */
 public class MemberEvent extends Event {
 	public enum Relation {PARENT, CHILD};
-    Relation relation;
+    public Relation relation;
     public MemberEvent(Relation re, SphereHandle sh) {
         this.type = Event.EventType.MEMBERSHIP; //Doorman event
 	    this.subType = Event.EventSubType.UPDATE;  //incoming candidacy

@@ -29,6 +29,10 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
         queuedevents = new PriorityBlockingQueue(20);
     }
     
+    public SphereHandle(SphereID sid, Socket sock) {
+        this.sock = sock;
+        this.sphereid = sid;
+    }
     
     //Queue an event for this sphere
     public void queueEvent(Event event) {  
