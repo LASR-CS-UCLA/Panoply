@@ -8,13 +8,13 @@ import java.util.*;
 
 
 public class Network implements Serializable {
-
-    int networktype = 0; //0 indicates Panoply sphere, 1 indicates
+	
+	public enum Nettype {SPHERE, IEEE80211 }
+	
+    Nettype networktype = Nettype.SPHERE; //0 indicates Panoply sphere, 1 indicates
 			 //legacy 802.11
     int channel = 0;
-
     int port = 0;//port used to access Sphere
-
     String networkname = null;
     String networkdesc = null;
     boolean managed = false;
@@ -30,25 +30,40 @@ public class Network implements Serializable {
 
     }
 
-    public Network(int type, String name) {
+    public Network(Nettype type, String name) {
 	networktype=type;
 	networkname=name;
 	touch();
     }
 
-    public Network(int type, String name, int chan) {
+    public Network(Nettype type, String name, int chan) {
 	networktype=type;
 	networkname=name;
 	channel=chan;
 	touch();
     }
 
-    public Network(int type, String name, int chan, String addr) {
+    public Network(Nettype type, String name, int chan, String addr) {
 	networktype=type;
 	networkname=name;
 	channel=chan;
 	macaddr = addr;
 	touch();
+    }
+  
+    public Network(String netstr) {
+        String gwstring;
+        int index = netstr.indexOf(':');
+        gwstring = netstr.substring(0,index);
+        port = Integer.parseInt(netstr.substring(index+1));
+        try {
+            gateway = InetAddress.getByName(gwstring);
+        } catch (UnknownHostException e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        } 
+        networktype = Nettype.SPHERE;
+        networkname = netstr;
     }
     
     public void touch() {
@@ -65,6 +80,10 @@ public class Network implements Serializable {
  
     public InetAddress getGateway() {
 	return gateway;
+    }
+    
+    public int getPort() {
+    	return port;
     }
     
     public boolean networkEquals(Object o) {
@@ -118,7 +137,7 @@ public class Network implements Serializable {
     }
     
 
-    public int networkType() { 
+    public Nettype networkType() { 
 		return networktype;
 	} 
     public String networkName() { 
@@ -193,7 +212,18 @@ public class Network implements Serializable {
 	
     }
     
+    public String gwString() {
+        return new String(gateway.toString().substring(1) + ":"+port);
+    }
+    
+  
     public String toString() {
 	return (new String(networkname+"/"+channel+"/"+macaddr+"/"+timeseen));
     }	
+    /**
+     * @param port The port to set.
+     */
+    public void setPort(int port) {
+        this.port = port;
+    }
 }

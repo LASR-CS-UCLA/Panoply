@@ -7,9 +7,7 @@
 package panoply.doorman;
 
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
+import java.io.*;
 import java.net.ServerSocket;
 
 import javax.net.ssl.SSLHandshakeException;
@@ -27,6 +25,7 @@ public class ESISession implements Runnable {
 	SSLSocket sock;
 	Doorman dm;
 	BufferedReader br;
+	BufferedWriter bw;
 	
 	public ESISession (SSLSocket ss, Doorman doorman) {
 	sock = ss;	
@@ -43,7 +42,7 @@ public class ESISession implements Runnable {
 		} catch(IOException ie) {
 			ie.printStackTrace();
 		}
-		System.out.println("ESISocketListener: SSL handshake completed.");
+		System.out.println("ESISession: SSL handshake completed.");
 		//determine if incoming supplicant will be allowed to
 		//advance to candidacy in the sphere
 		//
@@ -57,9 +56,13 @@ public class ESISession implements Runnable {
 		dm.deliverEvent(new CandidateEvent(sock.getInetAddress()));
 		
 		try {
-		br = new BufferedReader(new InputStreamReader(sock
-				.getInputStream()));
-		br.read();
+	
+		bw = new BufferedWriter(new OutputStreamWriter(sock
+				.getOutputStream()));
+		PrintWriter pw = new PrintWriter(bw);
+		System.out.println("Printing "+dm.getISIgwString());
+		pw.println(dm.getISIgwString());
+		pw.flush();
 		} catch(IOException ie) {
 			ie.printStackTrace();
 		}

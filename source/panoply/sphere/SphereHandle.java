@@ -4,6 +4,7 @@ import panoply.network.*;
 import java.io.*;
 import java.util.*;
 import java.net.*;
+import javax.net.*;
 
 import javax.net.ssl.SSLSocket;
 
@@ -13,6 +14,7 @@ import panoply.event.*;
 public class SphereHandle implements Serializable{
     protected Network external;
     protected Network internal;
+    
     protected Socket sock;
     protected Vector queuedevents;
     
@@ -52,13 +54,23 @@ public class SphereHandle implements Serializable{
 //	} catch (Exception e) {queueEvent(event);}
     }
    
+    
+    
     //Sphere s asserts that it wants to join the sphere this handle
     //represents.
 
-    public Socket connectExternal(SocketFactory sf) {
-    	Socket sock = sf.createSocket(external., );
-    	sf.
+    public Socket connectExternal(SocketFactory sf) throws IOException {
+    	Socket sock = sf.createSocket(external.getGateway(), external.getPort());
+    	return sock;
     }
+
+
+    
+    public Socket connectInternal(SocketFactory sf) throws IOException {
+    	Socket sock = sf.createSocket(internal.getGateway(), internal.getPort());
+    	return sock;
+    }
+
     public void join () { };
     public void leave () { }; //Leave this sphere
     public void reconnect () { };
@@ -93,16 +105,36 @@ public class SphereHandle implements Serializable{
     
     public void touch() {
 	external.touch();
-    }
-    
-    public Network getExternalNetwork() { 
-	return external;
-    }
-    
+    }    
 
     public String toString() {
 	return external.toString();
     }
 
+
+    /**
+     * @return Returns the external.
+     */
+    public Network getExternal() {
+        return external;
+    }
+    /**
+     * @param external The external to set.
+     */
+    public void setExternal(Network external) {
+        this.external = external;
+    }
+    /**
+     * @return Returns the internal.
+     */
+    public Network getInternal() {
+        return internal;
+    }
+    /**
+     * @param internal The internal to set.
+     */
+    public void setInternal(Network internal) {
+        this.internal = internal;
+    }
 
 }

@@ -14,6 +14,7 @@ import java.security.*;
 
 import panoply.security.*;
 import panoply.sphere.*;
+import panoply.network.*;
 
 /**
  * @author kfe
@@ -48,42 +49,69 @@ public class JoinManager {
 	// Connects to specified Sphere and initiated TLS
 	// connection.
 	public void join(SphereHandle sh) throws UnknownHostException {
+		BufferedReader br = null;
+		BufferedWriter bw = null;
+		char buf[] = new char[1000];
+		//connect to external Doorman
+		//provide any necessary credentials
+
 		try {
 		SSLSocket sock = (SSLSocket) sh.connectExternal(sf);
 		
 		sock.setUseClientMode(true);
-		//		sock.startHandshake();
+		sock.startHandshake();
 		// System.out.println("Started handshake.");
 		
-		BufferedReader br = new BufferedReader(new InputStreamReader(sock
+		br = new BufferedReader(new InputStreamReader(sock
 				.getInputStream()));
-		BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(sock
+		bw = new BufferedWriter(new OutputStreamWriter(sock
 				.getOutputStream()));
-		bw.write(' ');
+		//bw.write(' ');
 		
-		sock.getOutputStream().flush();
-		} catch (IOException ie) {ie.printStackTrace();}
+		//sock.getOutputStream().flush();
 		
 		PrintWriter out = new PrintWriter(bw);
-		while (true) {
-			//out.println("test");
-			//out.flush();
-			if (out.checkError()) {
-				out.flush();
-			}
-			
-		}
-
+		out.flush();			
+		System.out.println("JoinManager: completed SSL handshake with ESI.");
+		String test = br.readLine();
+		System.out.println(test);
+		sock.close();
 		
-		//connect to external Doorman
-		  //provide any necessary credentials
+		sh.setInternal(new Network(test));
+		sock = (SSLSocket) sh.connectInternal(sf);
+		sock.setUseClientMode(true);
+		sock.startHandshake();
+		// System.out.println("Started handshake.");
+		
+		br = new BufferedReader(new InputStreamReader(sock
+				.getInputStream()));
+		bw = new BufferedWriter(new OutputStreamWriter(sock
+				.getOutputStream()));
+		//bw.write(' ');
+		
+		//sock.getOutputStream().flush();
+		
+		out = new PrintWriter(bw);
+		out.flush();			
+		System.out.println("JoinManager: completed SSL handshake with ISI.");
+		
+		
+		} catch (IOException ie) {ie.printStackTrace();}
+		
+	}
+	
 		  
 		  //once we are approved as a candidate
 		  //connect to external SphereManager
 
-	}
 	public static void main(String args[]) throws IOException {
 		JoinManager jm = new JoinManager();
+		
+		Network testnet = new Network(Network.Nettype.SPHERE, "testnet");
+		testnet.setGateway(InetAddress.getByName("127.0.0.1"));
+		testnet.setPort(1066);
+		
+		jm.join(new SphereHandle(testnet));
 		
 	}
 	

@@ -50,7 +50,7 @@ public class PanoplyX509KeyManager implements X509KeyManager {
 	 */
 	public String chooseClientAlias(String[] arg0, Principal[] arg1, Socket arg2) {
 		// TODO Auto-generated method stub
-		System.out.println("KeyMgr: Choosing client alias "+ arg0);
+		System.out.println("KeyMgr: Choosing client alias "+ arg0[0]);
 		String alias = xkm.chooseClientAlias(arg0, arg1, arg2);
 		System.out.println("Alias: " + alias);
 		return alias;

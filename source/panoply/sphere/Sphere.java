@@ -36,7 +36,4 @@ public class Sphere {
 		Sphere sphere = new Sphere();
 	
 	}
-
-
-
 }

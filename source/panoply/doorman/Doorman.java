@@ -1,8 +1,6 @@
 /*
- * Created on Nov 18, 2004
+ * Main Doorman class
  *
- * TODO To change the template for this generated file go to
- * Window - Preferences - Java - Code Style - Code Templates
  */
 package panoply.doorman;
 
@@ -12,6 +10,7 @@ import java.io.*;
 
 import panoply.event.*;
 import panoply.sphere.*;
+import panoply.network.*;
 
 /***************************************
  * Doorman
@@ -19,25 +18,25 @@ import panoply.sphere.*;
  *
  * @author kfe
  */
+
 public class Doorman implements Runnable {
 	SphereManager sm;
+	Network isinet;
 	
 	public Doorman(SphereManager spheremgr) {
-		sm = spheremgr;
+	sm = spheremgr;
+	isinet = sm.getISInet(); //Get the external SphereManager network structure
+	//start our external Sphere Interface
 	ExternalSphereInterface esi = new ExternalSphereInterface(this);
+
+	//start the discovery and advertisement managers
 	//DiscoveryManager discmgr = new DiscoveryManager();
 	//AdvertManager advertmgr = new AdvertManager();
+
+	//Start the join manager so we don't have to do lots of extra crypto init work.
 	JoinManager joinmgr = new JoinManager();
-	
-	
-	//connect to local sphere manager
 	}	
 
-	public static void main(String args[]) {
-		Doorman doorman = new Doorman(null);
-		Thread t = new Thread(doorman);
-		t.start();
-	}
 	
 	public void run() {
 		//Event handler
@@ -49,7 +48,6 @@ public class Doorman implements Runnable {
 	
 	public void acquiredCandidate(InetAddress ia) { 
 		//alert the sphere manager that we have a new candidate	
-		
 	
 	}
 	
@@ -59,6 +57,9 @@ public class Doorman implements Runnable {
 			
 	}
 	
+	public String getISIgwString() {
+	    return isinet.gwString();
+	}
 }
 
 
