@@ -6,6 +6,8 @@
  */
 package panoply.sphere;
 
+import panoply.event.*;
+
 /**
  * @author kfe
  *
@@ -14,4 +16,7 @@ package panoply.sphere;
  */
 public class SphereManager {
 
+	void deliverEvent(Event evt) {
+	
+	}
 }
