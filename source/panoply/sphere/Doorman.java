@@ -27,7 +27,7 @@ public class Doorman {
 
 	ServerSocket ss;
 
-	char password[] = { 'p', 'a', 'n', 'o', 'p', 'l', 'y' };
+	char password[] = {'p','a','n','o','p','l','y'};
 
 	SSLContext sslctx;
 
@@ -68,7 +68,7 @@ public class Doorman {
 			ks = KeyStore.getInstance(KeyStore.getDefaultType());
 			try {
 				try {
-					fis = new FileInputStream("PanoplyKeyStore");
+					fis = new FileInputStream("panoply.s.keystore");
 					ks.load(fis, password);
 				} catch (FileNotFoundException fnfe) {
 					try {
@@ -131,8 +131,11 @@ public class Doorman {
 			}
 			fos.close();
 		}
-		System.out.println("Found cert " + aliases[0]);
-
+		System.out.print("Found certs: ");
+		for(int i = 0;i<aliases.length;i++) {
+		 System.out.print(aliases[i] +",");
+		}
+		System.out.println("");
 		ssfactory = sslctx.getServerSocketFactory();
 		ss = ssfactory.createServerSocket(1066);
 		ss.setReuseAddress(true);
@@ -148,7 +151,7 @@ public class Doorman {
 			ks = KeyStore.getInstance(KeyStore.getDefaultType());
 			try {
 				try {
-					fis = new FileInputStream("PanoplyKeyStore2");
+					fis = new FileInputStream("panoply.c.keystore");
 					ks.load(fis, password);
 				} catch (FileNotFoundException fnfe) {
 					try {
@@ -187,8 +190,8 @@ public class Doorman {
 			uke.printStackTrace();
 		}
 
-		try { // initialize SSL with key and trust managers, and secure random
-			// int
+		try { // initialize SSL with key and trust managers, and secure random int
+
 			sslctx.init(keymgrs, trustmgrs, sr);
 		} catch (KeyManagementException kme) {
 			kme.printStackTrace();

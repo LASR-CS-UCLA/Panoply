@@ -38,7 +38,9 @@ public class PanoplyX509KeyManager implements X509KeyManager {
 		// TODO Auto-generated method stub
 		System.out.println("KeyMgr: Getting client aliases "+arg0);
 		String aliases[] =xkm.getClientAliases(arg0, arg1);
-		System.out.println("Aliases: " + aliases);
+		System.out.println("Aliases:");
+		for(int i = 0;i<aliases.length;i++)
+			System.out.println("alias: "+aliases[i]);
 		return aliases;
 	}
 	

@@ -60,7 +60,7 @@ public void 	checkClientTrusted(X509Certificate[] chain, String authType)  throw
 
 public void 	checkServerTrusted(X509Certificate[] chain, String authType)  throws CertificateException{
 	System.out.println("Checking server X509 cert for authtype " + authType);		
-	  if ((chain != null) && (chain.length == 1))
+/*	  if ((chain != null) && (chain.length == 1))
       {
               X509Certificate certificate = chain[0];
               try {
@@ -81,15 +81,10 @@ public void 	checkServerTrusted(X509Certificate[] chain, String authType)  throw
               return;
       }
               else 
-              	try
-              {
+ 
+              	*/
               	this.sunX509TrustManager.checkServerTrusted(chain,authType);
-              }
-              catch (CertificateException e)
-              {
-                      e.printStackTrace();
-                      throw e;
-              }
+
               return;
 }
 	/* (non-Javadoc)
@@ -103,7 +98,9 @@ public void 	checkServerTrusted(X509Certificate[] chain, String authType)  throw
 		System.out.println("Checking accepted issuers.");
 		
 		X509Certificate []certs = this.sunX509TrustManager.getAcceptedIssuers();
-		System.out.println("Certs: " + certs[0]);
+		
+		System.out.println("Certs: " + certs.length);
+
 		return certs;
 	}
 	public void reloadKeyStore() {
