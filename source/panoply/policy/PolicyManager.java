@@ -48,6 +48,14 @@ class Controller
 	{
 		pEngine = new PolicyEngine();
 	}
+
+	// If initiating negotiation, figure out what to send
+	// (i.e. requests, queries, etc.); might require parameters
+	// like identity of the opposite party to be passed, which
+	// will be decided later.
+	public NegotiationMessage initNegMesg()
+	{
+	}
 }
 
 class PolicyManager
@@ -84,17 +92,20 @@ class PolicyManager
 	public static startNegotiation()
 	{
 		state = INITIATE;
-		NegotiationMessage outMesg = controller.
+		NegotiationMessage outMesg = controller.initNegMesg();
 	}
 
+	// This is a placeholder for the local sphere wanting
+	// to query the policy manager about anything related
+	// to policy. Exact arguments, return type TBD later.
 	public poseQuery()
 	{
 	}
 	
-	public static String processMessage(NegotiationMessage mesg)
+	public static NegotiationMessage processMessage(NegotiationMessage mesg)
 	throws Exception
 	{
-		if(state == START_STATE || nmesg == null)
+		/*if(state == START_STATE || nmesg == null)
 		{
 			TERMINATE_NEG = false;
 			nmesg = new BufferedReader(new FileReader("neg_mesg.pl"));
@@ -117,7 +128,106 @@ class PolicyManager
 		System.out.println("QUESTION: "+pol);
 		Query negq = new Query(pol.trim());
 		System.out.println("ANSWER: " + negq.oneSolution().toString());
-		return next;
+		return next;*/
+
+		switch(state)
+		{
+			case START:
+				if(mesg instanceof RequestMessage)
+				{
+					state = SERVICE;
+					reply = serviceRequest(mesg);
+					return reply;
+				}
+				else if(mesg instanceof OfferMessage ||
+					mesg instanceof PolicyMessage ||
+					mesg instanceof ObligationMessage)
+				{
+					state = PROCESS;
+					reply = processReply(mesg);
+					return reply;
+				}
+				break;
+
+			case SERVICE:
+				// Do this later; if we actually
+				// receive a message asynchronously
+				// while servicing a request, then
+				// queue up the message.
+				break;
+
+			case EXPECT:
+				if(mesg instanceof RequestMessage)
+				{
+					state = SERVICE;
+					reply = serviceRequest(mesg);
+					return reply;
+				}
+				else if(mesg instanceof OfferMessage ||
+					mesg instanceof PolicyMessage ||
+					mesg instanceof ObligationMessage)
+				{
+					state = PROCESS;
+					reply = processReply(mesg);
+					return reply;
+				}
+				break;
+
+			case PROCESS:
+				// Do this later; if we actually
+				// receive a message asynchronously
+				// while servicing a request, then
+				// queue up the message.
+				break;
+			
+			case STOP:
+				state = START;
+				break;
+
+			default:
+				break;
+		}
+	}
+
+	public NegotiationMessage serviceRequest(NegotiationMessage mesg)
+	{
+		// Add something to preprocess message to extract semantic information like requests and source ID.
+		NegotiationMessage reply = controller.serviceRequest(mesg);
+		state = EXPECT;
+		return reply;
+	}
+
+	public NegotiationMessage processReply(NegotiationMessage mesg)
+	{
+		// Add something to preprocess message to extract semantic information like requests and source ID.
+		NegotiationMessage reply;
+		
+		if(mesg instanceof OfferMessage)
+		{
+			// Extract info from message
+			// Process offer wrt relevant requests
+			// and context
+			
+			reply = controller.processOffer(mesg);
+		}
+		else if (mesg instanceof PolicyMessage)
+		{
+			// Extract info from message
+			// Process policy in proper
+			// context of the negotiation
+			
+			reply = controller.processPolicy(mesg);
+		}
+		else if (mesg instanceof ObligationMessage)
+		{
+			// Extract info from message
+			// Process obligation in proper
+			// context of the negotiation
+			
+			reply = controller.processObligation(mesg);
+		}
+		state = EXPECT;
+		return reply;
 	}
 
 	public PolicyManager()
