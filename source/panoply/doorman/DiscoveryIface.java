@@ -13,5 +13,5 @@ package panoply.doorman;
  * Window - Preferences - Java - Code Style - Code Templates
  */
 public interface DiscoveryIface {
-
+	
 }
