@@ -7,7 +7,6 @@ import java.util.LinkedList;
 import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 
-import org.hsqldb.lib.ArrayUtil;
 import org.placelab.spotter.SpotterException;
 import org.placelab.spotter.WiFiSpotter;
 import org.placelab.core.WiFiReading;
@@ -89,13 +88,14 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
                     BeaconReading readings[] = m.getReadings();
                     if(readings == null) continue;
                     //for(BeaconReading wfr : readings)
-                    //    System.out.println(((WiFiReading) wfr).toLogString());
+                     //   System.out.println(((WiFiReading) wfr).toLogString());
                     evt.setAttachment(createNetworks(readings));
                     if(!running) continue;
                     dm.queueEvent(evt);
                     lastreport = m;
                 }
-            }
+				Thread.yield();
+			}
             Thread.yield();
         }
         
