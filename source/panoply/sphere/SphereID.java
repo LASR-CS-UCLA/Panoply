@@ -1,6 +1,8 @@
 package panoply.sphere;
 
-public class SphereID {
+import java.io.Serializable;
+
+public class SphereID implements Serializable{
 
     protected String readablename;
     

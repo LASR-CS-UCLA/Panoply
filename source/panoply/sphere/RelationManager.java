@@ -211,6 +211,7 @@ public class RelationManager implements Runnable, EventReceiver {
                         if(evt instanceof MemberEvent) {
                             MemberEvent me = (MemberEvent) evt;
                             if(me.relation == MemberEvent.Relation.CHILD) {
+                                if(Debug.on) Debug.println("RelationManager: added child " + ((SphereHandle) me.attachment).sphereid);
                                 children.add(me.getAttachment());
                             } //got a new child 
                         } //member event
