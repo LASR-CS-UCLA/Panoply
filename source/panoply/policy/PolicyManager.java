@@ -8,11 +8,27 @@ import java.net.*;
 import java.util.*;
 import jpl.*;
 
+class QueryResult
+{
+	static Hashtable[] result;
+	int count;
+	
+	public QueryResult()
+	{
+	}
+	
+	public QueryResult(Hashtable[] r, int c)
+	{
+		result = new Hashtable[r.length];
+		for(int i=0;i<result.length;i++)
+			result[i] = r[i];
+		count = c;
+	}
+}
+
 class PolicyEngine
 {
 	public static String knowledgeBase; //Prolog file containing facts and rules
-
-	static Hashtable[] tempQueryResult;
 
 	public void setKB(String filename)
 	{
@@ -34,7 +50,7 @@ class PolicyEngine
 		return true;
 	}
 
-	public int queryResult(String knBase, String query)
+	public QueryResult queryResult(String knBase, String query)
 	{
 		if(!knBase.equals(""))
 		{
@@ -54,38 +70,111 @@ class PolicyEngine
 
 		// For now, use goal processing to test each case; later on, write a function to parse query string to extract variables, if any.
 		Hashtable[] qResult = q.allSolutions();
-		tempQueryResult = qResult;
 		
 		// Failed
 		if(qResult.length == 0)
-			return(-1);
+			return new QueryResult(qResult, -1);
 		
 		// Succeeded
 		if(qResult.length == 1)
 			if(qResult[0].size() == 0)
-				return(0);
+				return new QueryResult(qResult, 0);
 		
 		// Result is set of bindings
-		return qResult.length;
+		return new QueryResult(qResult, qResult.length);
 	}
 
 	// Computes all sets of policies that would satisfy the query
 	public StringTokenizer[] computePolicies(String kb, String head)
 	{
-		if(!knBase.equals(""))
+		if(!kb.equals(""))
 		{
-			Query kbq = new Query("consult('" + knBase + "')");
+			Query kbq = new Query("consult('" + kb + "')");
 			if(!kbq.hasSolution())
 				return null;
 		}
 		
 		StringTokenizer clause[];
 		String sq = "clause(" + head + ",B)";
-		Query q = new Query(query);
+		Query q = new Query(head);
 		Hashtable[] ht = q.allSolutions();
 		clause = new StringTokenizer[ht.length];
+		// Implicit assumption that tail is CNF of ground terms; modify this later
 		for(int i=0;i<ht.length;i++)
-			clause[i] = new StringTokenizer(ht[i].get("B"),",");
+			clause[i] = new StringTokenizer((ht[i].get("B")).toString(),",");
+		return clause;
+	}
+	
+	public boolean containsVars(String pred, Hashtable uni, Hashtable soln)
+	{
+		Enumeration e = uni.keys();
+		for(int i=0;i<uni.size();i++)
+		{
+			String skey = (e.nextElement()).toString();
+			if(!soln.containsKey(e.nextElement()))
+				continue;
+			String sval = soln.get(skey);
+			if(pred has skey)
+				return true;
+		}
+		return false;
+	}
+	
+	public String unify(String pred, Hashtable uni)
+	{
+		
+	}
+	
+	public String unifyReverse(String pred, Hashtable uni)
+	{
+		
+	}
+	
+	public StringTokenizer[] unsatisfiedPolicies(String kb, String head, Hashtable unifier)
+	{
+		// unifier key is always a variable, and data is always a logical constant
+		if(!kb.equals(""))
+		{
+			Query kbq = new Query("consult('" + kb + "')");
+			if(!kbq.hasSolution())
+				return null;
+		}
+		
+		StringTokenizer clause[];
+		StringTokenizer temp;
+		String sq = "clause(" + head + ",B)";
+		Query q = new Query(head);
+		Hashtable[] ht = q.allSolutions();
+		clause = new StringTokenizer[ht.length];
+		int ccount = 0;
+		// Implicit assumption that tail is CNF of ground terms; modify this later
+		for(int i=0;i<ht.length;i++)
+		{
+			String concPred = "";
+			temp = new StringTokenizer((ht[i].get("B")).toString(),",");
+			while(temp.hasMoreTokens())
+			{
+				String pred = temp.nextToken(",");
+				String upred = pred;
+				if(containsVars(pred,unifier,ht[i]))
+					upred = unify(pred,unifier);
+				else
+					continue;
+				QueryResult qr = queryResult("",upred);
+				if(qr.count >= 0)
+					continue;
+				String predUr = unifyReverse(pred,unifier);
+				if(concPred.equals(""))
+					concPred = predUr;
+				else
+					concPred = concPred + "," + predUr;
+			}
+			if(!concPred.equals(""))
+			{
+				clause[ccount] = new StringTokenizer(concPred,",");
+				ccount++;
+			}
+		}
 		return clause;
 	}
 	
@@ -143,22 +232,26 @@ class Controller
 	{
 		String req;
 		int id;
-		int res = pEngine.queryResult(localPolicy,"localSphereID(S)");
-		String src = (pEngine.tempQueryResult[0].get("S")).toString();
+		QueryResult res = pEngine.queryResult(localPolicy,"localSphereID(S)");
+		String src = "";
+		String dst = "";
+		if(res.count == 1)
+			src = (res.result[0].get("S")).toString();
 		res = pEngine.queryResult("","negotiator(P)");
-		String dst = (pEngine.tempQueryResult[0].get("P")).toString();
+		if(res.count == 1)
+			dst = (res.result[0].get("P")).toString();
 		NegotiationMessage init = new NegotiationMessage(src, dst, NegotiationMessageType.REQUEST);
 		init.sidType = IDType.SPHERE;
 		res = pEngine.queryResult(reqFile,"request(R,T)");
-		if(res < 1)
+		if(res.count < 1)
 			return null;
-		init.entry = new String[res];
-		for(int i=0;i<res;i++)
+		init.entry = new String[res.count];
+		for(int i=0;i<res.count;i++)
 		{
-			req = (pEngine.tempQueryResult[i].get("R")).toString();
+			req = (res.result[i].get("R")).toString();
 			id = uniqueReqID(req);
 			init.addEntry(req, id);
-			init.setOption((pEngine.tempQueryResult[i].get("T")).toString(), id);
+			init.setOption((res.result[i].get("T")).toString(), id);
 		}
 		return init;
 	}
@@ -222,42 +315,61 @@ class Controller
 		return null;
 	}
 
+	private boolean privacyReq()	// For now, just a hack and a placeholder for real logic
+	{
+		return true;
+	}
+	
 	public NegotiationMessage serviceRequest(NegotiationMessage req)
 	{
-		int res = pEngine.queryResult(localPolicy,"localSphereID(S)");
-		String src = (pEngine.tempQueryResult[0].get("S")).toString();
+		QueryResult res = pEngine.queryResult(localPolicy,"localSphereID(S)");
+		String src = "";
+		String dst = "";
+		if(res.count == 1)
+			src = (res.result[0].get("S")).toString();
 		res = pEngine.queryResult("","negotiator(P)");
-		String dst = (pEngine.tempQueryResult[0].get("P")).toString();
+		if(res.count == 1)
+			dst = (res.result[0].get("P")).toString();
 		NegotiationMessage offer = new NegotiationMessage(src, dst, NegotiationMessageType.OFFER);
 		offer.sidType = IDType.SPHERE;
 
 		String query = generateLocalQuery(req,-1);
 		res = pEngine.queryResult("",query);
-		if(res == -1)
+		if(res.count == -1)
 		{
 			int[] ids = req.entryIDs();
+			Hashtable ht = new Hashtable();
+			ht.put("S", req.getSrc());
 			for(int i=0;i<req.numberOfEntries();i++)
 			{
 				query = generateLocalQuery(req,i);
 				res = pEngine.queryResult("",query);
-				if(res == -1)
+				if(res.count == -1)
 				{
-					// Some possibilities; make alternative offer, or 
-					// send what policy caused conflict (reason why request wasn't satisfied), or
-					// send a request for something that will satisfy the policy, or
-					// say cannot satisfy.
-					
-					/* Offer only when it can completely be satisfied or there is alternative
+					/* Some possibilities; make alternative offer, or
+					 * send what policy caused conflict (reason why request wasn't satisfied), or
+					 * send a request for something that will satisfy the policy, or
+					 * say cannot satisfy.
+					 *   OR
+					 * Offer only when it can completely be satisfied or there is alternative
 					 * else propose counter request or inform about policy, depending on privacy requirements
-					 */ 
-					offer.addEntry("false", ids[i]);
+					 */
+					String reqStr = format((req.entries())[i], "S");
+					if(!privacyReq())	// Send policy
+						StringTokenizer st[] = pEngine.computePolicies(localPolicy, reqStr);
+					else				// Send counter request
+						StringTokenizer st[] = pEngine.unsatisfiedPolicies(localPolicy, reqStr, ht);
+					// For now, just take the first element of the array returned, but figure out some way to choose.
+					for(int j=0;j<st[0].countTokens();j++)
+						offer.addEntry(st[0].nextToken(","), ids[i]);
+					// offer.addEntry("false", ids[i]);    // No need to put this in if we have policy and requests.
 				}
-				if(res == 0)
+				if(res.count == 0)
 					offer.addEntry("true", ids[i]);
 			}
 			return offer;
 		}
-		if(res == 0)
+		if(res.count == 0)
 			offer.addEntry("true", -1);
 		return offer;
 	}
