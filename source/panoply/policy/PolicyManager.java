@@ -174,6 +174,7 @@ class PolicyManager
 	// ready for negotiation; only one client at a time.
 	public prepareForNegotiation()
 	{
+		// Start off new thread and make it run the state machine 
 		state = START;
 	}
 
@@ -201,12 +202,13 @@ class PolicyManager
 	
 	boolean verifyIntegrity(NegotiationMessage mesg)
 	{
+		return true;
 	}
 	
 	public static NegotiationMessage processMessage(NegotiationMessage mesg)
 	throws Exception
 	{
-		// Check if there's something wrong wiht the message
+		// Check if there's something wrong with the message
 		// that makes it's processing impossible or futile
 		if(!verifyIntegrity(mesg))
 			return NULL;
@@ -353,14 +355,14 @@ class PolicyManager
 class Connection extends Thread
 {
 	Socket conn = null;
-	SphereManager sMan;
+	PolicyManager pMan;
 	ObjectOutputStream outConn = null;
 	ObjectInputStream inConn = null;
 	
-	public Connection(Socket s, SphereManager sm, boolean initiator)
+	public Connection(Socket s, PolicyManager pm, boolean initiator)
 	{
 		conn = s;
-		sMan = sm;
+		pMan = pm;
 		if(initiator)
 		{
 			outConn = new ObjectOutputStream(conn.getOutputStream());
@@ -374,15 +376,38 @@ class Connection extends Thread
 		this.start();
 	}
 	
+	public void negSend(NegotiationMessage mesg)
+	throws IOException
+	{
+		outConn.writeObject(msend);
+		outConn.flush();
+	}
+	
+	public NegotiationMessage negRecv()
+	throws IOException
+	{
+		return (NegotiationMessage)inConn.readObject();
+	}
+
 	public void run()
 	{
+		NegotiationMessage msend,mrecv;
+		
+		pMan.prepareForNegotiation();   // P-MAN starts new thread for state machine 
 		if(initiator)
 		{
-			// Send something
+			// msend = pm......    (FORM MESSAGE)
+			negSend(msend);
 		}
 		while(true)
 		{
-			// Wait for something
+			mrecv = negRecv();
+			if(mrecv.messageType == NegotiationMessageType.TERMINATE)
+				break;
+			msend = pMan.processMessage(mrecv);
+			negSend(msend);
+			if(msend.messageType == NegotiationMessageType.TERMINATE)
+				break;
 		}
 	}
 }
@@ -403,6 +428,7 @@ class SphereManager
 		sphereManager.receive(dp);
 		String mesg = new String(dp.getData());
 		return mesg;*/
+		return null;
 	}
 
 	public static void negSend(String mesg, int port)
@@ -411,11 +437,6 @@ class SphereManager
 		/*byte buf[]=new byte[100];
 		buf = mesg.getBytes();
 		sphereManager.send(new DatagramPacket(buf,mesg.length(),localAddr,port));*/
-		
-		NegotiationMessage msend; // Format mesg into msend
-		ObjectOutputStream oos = sphereConnection.getOutputStream();
-		oos.writeObject(msend);
-		oos.flush();
 	}
 
 	public static void main(String args[])
@@ -428,14 +449,12 @@ class SphereManager
 		localAddr = InetAddress.getLocalHost();
 	
 		pm = new PolicyManager();
-		pm.prepareForNegotiation();
+		//pm.prepareForNegotiation();
 		
 		if((args[0]).equals("1"))
 		{
 			//sphereManager=new DatagramSocket(5555,localAddr);
 			sphereManager = new ServerSocket(5555);
-			sphereConnection = new Socket(InetAddress("131.179.192.156"),5556);
-			sphereConnection = spheremanager.accept();
 			
 			while(true)
 			{
@@ -445,20 +464,23 @@ class SphereManager
 				if(pm.TERMINATE_NEG)
 					break;*/
 				
-				// Receiving array of bytes
-				rpol = negRecv();
-				NegotiationMessage rmesg = formatMessage(rpol);
-				NegotiationMessage smesg = pm.processMessage(rmesg);
-				negSend(unformat(smesg), 5556);
+				sphereConnection = sphereManager.accept();
+				Connection newChild = new Connection(sphereConnection,pm,false);
 			}
 		}
 		else
 		{
 			//sphereManager=new DatagramSocket(5556,localAddr);
-			sphRecv = new ServerSocket(5556);
-			sphSend = new Socket(InetAddress("131.179.192.156"),5555);
+			sphereManager = new SphereManager(5556);
+			sphereConnection = new Socket(InetAddress("131.179.192.156"),5555);
 
+			Connection newParent = new Connection(sphereConnection,pm,true);
 			while(true)
+			{
+				sphereConnection = sphereManager.accept();
+				Connection newChild = new Connection(sphereConnection,pm,false);
+			}
+			/*while(true)
 			{
 				//startNegotiation();
 				//poseQuery();
@@ -472,7 +494,7 @@ class SphereManager
 				}
 				negSend(spol, 5555);
 				rpol = negRecv();
-			}
+			}*/
 		}
 	}
 }
