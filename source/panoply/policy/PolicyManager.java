@@ -24,6 +24,19 @@ class QueryResult
 			result[i] = r[i];
 		count = c;
 	}
+	
+	public String toString()
+	{
+		String s = "";
+		for(int i=0;i<count;i++)
+		{
+			if(s.equals(""))
+				s = result[i].toString(); 
+			else
+				s = s + "\n" + result[i].toString();
+		}
+		return s;
+	}
 }
 
 class PolicyEngine
@@ -56,7 +69,7 @@ class PolicyEngine
 		{
 			Query kbq = new Query("consult('" + knBase + "')");
 			if(!kbq.hasSolution())
-				return -1;
+				return new QueryResult(null,-1);
 		}
 		
 		Query q = new Query(query);
@@ -107,31 +120,77 @@ class PolicyEngine
 	
 	public boolean containsVars(String pred, Hashtable uni, Hashtable soln)
 	{
+		QueryResult qr = queryResult("","clause("+pred+"B)");
+		if(qr.count < 0)
+			return false;
+		qr = queryResult("",pred);
+		if(qr.count == 0)
+			return false;
 		Enumeration e = uni.keys();
 		for(int i=0;i<uni.size();i++)
 		{
 			String skey = (e.nextElement()).toString();
-			if(!soln.containsKey(e.nextElement()))
+			if(!soln.containsKey(skey))
 				continue;
-			String sval = soln.get(skey);
-			if(pred has skey)
+			String sval = (soln.get(skey)).toString();
+			if(qr.result[0].containsKey(sval))
 				return true;
 		}
 		return false;
 	}
 	
-	public String unify(String pred, Hashtable uni)
+	public String unify(String pred, Hashtable uni, Hashtable soln)
 	{
-		
+		if(soln == null)	// No need to unify 'uni' and 'soln'
+		{
+			Enumeration e = uni.keys();
+			String uniquer = "Unipred=" + pred; 
+			for(int i=0;i<uni.size();i++)
+			{
+				String skey = (e.nextElement()).toString();
+				String sval = (uni.get(skey)).toString();
+				uniquer = uniquer + "," + skey + "=" + sval;
+			}
+			QueryResult qr = queryResult("",uniquer);
+			if(qr.count <= 0)
+				return null;
+			return (qr.result[0].get("Unipred")).toString();
+		}
+		else
+		{
+			Enumeration e = uni.keys();
+			String uniquer = "Unipred=" + pred; 
+			for(int i=0;i<uni.size();i++)
+			{
+				String skey = (e.nextElement()).toString();
+				String sval = "";
+				if(soln.containsKey(skey))
+				{
+					sval = (soln.get(skey)).toString();
+					uniquer = uniquer + "," + sval + "=" + (uni.get(skey)).toString();
+				}
+				else
+				{
+					sval = (uni.get(skey)).toString();
+					uniquer = uniquer + "," + skey + "=" + sval;
+				}
+			}
+			QueryResult qr = queryResult("",uniquer);
+			if(qr.count <= 0)
+				return null;
+			return (qr.result[0].get("Unipred")).toString();
+		}
 	}
 	
-	public String unifyReverse(String pred, Hashtable uni)
+	public String unifyReverse(String pred, Hashtable uni, Hashtable soln)
 	{
-		
+		return null;
 	}
 	
 	public StringTokenizer[] unsatisfiedPolicies(String kb, String head, Hashtable unifier)
 	{
+		System.out.println("Head = " + head);
+		System.out.println(unifier);
 		// unifier key is always a variable, and data is always a logical constant
 		if(!kb.equals(""))
 		{
@@ -143,7 +202,8 @@ class PolicyEngine
 		StringTokenizer clause[];
 		StringTokenizer temp;
 		String sq = "clause(" + head + ",B)";
-		Query q = new Query(head);
+		System.out.println(sq);
+		Query q = new Query(sq);
 		Hashtable[] ht = q.allSolutions();
 		clause = new StringTokenizer[ht.length];
 		int ccount = 0;
@@ -157,17 +217,17 @@ class PolicyEngine
 				String pred = temp.nextToken(",");
 				String upred = pred;
 				if(containsVars(pred,unifier,ht[i]))
-					upred = unify(pred,unifier);
+					upred = unify(pred,unifier,ht[i]);
 				else
 					continue;
 				QueryResult qr = queryResult("",upred);
 				if(qr.count >= 0)
 					continue;
-				String predUr = unifyReverse(pred,unifier);
+				//String predUr = unifyReverse(pred,unifier);	// Figure out if we want to do this later
 				if(concPred.equals(""))
-					concPred = predUr;
+					concPred = upred;
 				else
-					concPred = concPred + "," + predUr;
+					concPred = concPred + "," + upred;
 			}
 			if(!concPred.equals(""))
 			{
@@ -175,6 +235,8 @@ class PolicyEngine
 				ccount++;
 			}
 		}
+		for(int i=0;i<clause.length;i++)
+			System.out.println(clause[0]);
 		return clause;
 	}
 	
@@ -330,8 +392,8 @@ class Controller
 		res = pEngine.queryResult("","negotiator(P)");
 		if(res.count == 1)
 			dst = (res.result[0].get("P")).toString();
-		NegotiationMessage offer = new NegotiationMessage(src, dst, NegotiationMessageType.OFFER);
-		offer.sidType = IDType.SPHERE;
+		NegotiationMessage reply = new NegotiationMessage(src, dst, NegotiationMessageType.OFFER);
+		reply.sidType = IDType.SPHERE;
 
 		String query = generateLocalQuery(req,-1);
 		res = pEngine.queryResult("",query);
@@ -355,23 +417,31 @@ class Controller
 					 * else propose counter request or inform about policy, depending on privacy requirements
 					 */
 					String reqStr = format((req.entries())[i], "S");
+					StringTokenizer st[];
 					if(!privacyReq())	// Send policy
-						StringTokenizer st[] = pEngine.computePolicies(localPolicy, reqStr);
+					{
+						reply.setType(NegotiationMessageType.POLICY);
+						st = pEngine.computePolicies(localPolicy, reqStr);
+					}
 					else				// Send counter request
-						StringTokenizer st[] = pEngine.unsatisfiedPolicies(localPolicy, reqStr, ht);
+					{
+						reply.setType(NegotiationMessageType.REQUEST);
+						st = pEngine.unsatisfiedPolicies(localPolicy, reqStr, ht);
+					}
 					// For now, just take the first element of the array returned, but figure out some way to choose.
-					for(int j=0;j<st[0].countTokens();j++)
-						offer.addEntry(st[0].nextToken(","), ids[i]);
-					// offer.addEntry("false", ids[i]);    // No need to put this in if we have policy and requests.
+					while(st[0].hasMoreTokens())
+						reply.addEntry(st[0].nextToken(","), ids[i]);
+					// reply.addEntry("false", ids[i]);    // No need to put this in if we have policy and requests.
 				}
 				if(res.count == 0)
-					offer.addEntry("true", ids[i]);
+					reply.addEntry("true", ids[i]);
 			}
-			return offer;
+			System.out.println("Going to send: " + reply);
+			return reply;
 		}
 		if(res.count == 0)
-			offer.addEntry("true", -1);
-		return offer;
+			reply.addEntry("true", -1);
+		return reply;
 	}
 	
 	public NegotiationMessage processOffer(NegotiationMessage req)

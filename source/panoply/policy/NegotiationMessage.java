@@ -111,6 +111,11 @@ class NegotiationMessage implements Serializable
 		return messageType;
 	}
 	
+	public void setType(int type)
+	{
+		messageType = type; 
+	}
+	
 	public String[] entries()
 	{
 		return entry;
