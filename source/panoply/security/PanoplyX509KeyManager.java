@@ -35,12 +35,11 @@ public class PanoplyX509KeyManager implements X509KeyManager {
 	 * @see javax.net.ssl.X509KeyManager#getClientAliases(java.lang.String, java.security.Principal[])
 	 */
 	public String[] getClientAliases(String arg0, Principal[] arg1) {
-		// TODO Auto-generated method stub
-		System.out.println("KeyMgr: Getting client aliases "+arg0);
+		//System.out.println("KeyMgr: Getting client aliases "+arg0);
 		String aliases[] =xkm.getClientAliases(arg0, arg1);
-		System.out.println("Aliases:");
-		for(int i = 0;i<aliases.length;i++)
-			System.out.println("alias: "+aliases[i]);
+//		System.out.println("Aliases:");
+//		for(int i = 0;i<aliases.length;i++)
+//			System.out.println("alias: "+aliases[i]);
 		return aliases;
 	}
 	
@@ -50,9 +49,9 @@ public class PanoplyX509KeyManager implements X509KeyManager {
 	 */
 	public String chooseClientAlias(String[] arg0, Principal[] arg1, Socket arg2) {
 		// TODO Auto-generated method stub
-		System.out.println("KeyMgr: Choosing client alias "+ arg0[0]);
+//		System.out.println("KeyMgr: Choosing client alias "+ arg0[0]);
 		String alias = xkm.chooseClientAlias(arg0, arg1, arg2);
-		System.out.println("Alias: " + alias);
+//		System.out.println("Alias: " + alias);
 		return alias;
 	}
 
@@ -61,7 +60,7 @@ public class PanoplyX509KeyManager implements X509KeyManager {
 	 */
 	public String[] getServerAliases(String arg0, Principal[] arg1) {
 		// TODO Auto-generated method stub
-		System.out.println("KeyMgr: Getting server aliases " + arg0);
+//		System.out.println("KeyMgr: Getting server aliases " + arg0);
 		return xkm.getServerAliases(arg0, arg1);
 	}
 
@@ -70,7 +69,7 @@ public class PanoplyX509KeyManager implements X509KeyManager {
 	 */
 	public String chooseServerAlias(String arg0, Principal[] arg1, Socket arg2) {
 		// TODO Auto-generated method stub
-		System.out.println("KeyMgr: Choosing server aliases" + arg0);
+//		System.out.println("KeyMgr: Choosing server aliases" + arg0);
 		return xkm.chooseServerAlias(arg0, arg1, arg2);
 	}
 
@@ -79,7 +78,7 @@ public class PanoplyX509KeyManager implements X509KeyManager {
 	 */
 	public X509Certificate[] getCertificateChain(String arg0) {
 		// TODO Auto-generated method stub
-		System.out.println("KeyMgr: Getting cert chain "+ arg0);
+//		System.out.println("KeyMgr: Getting cert chain "+ arg0);
 		return xkm.getCertificateChain(arg0);
 	}
 
@@ -87,7 +86,7 @@ public class PanoplyX509KeyManager implements X509KeyManager {
 	 * @see javax.net.ssl.X509KeyManager#getPrivateKey(java.lang.String)
 	 */
 	public PrivateKey getPrivateKey(String arg0) {
-		System.out.println("KeyMgr: Getting private key" + arg0);
+//		System.out.println("KeyMgr: Getting private key" + arg0);
 		// TODO Auto-generated method stub
 		return xkm.getPrivateKey(arg0);
 	}

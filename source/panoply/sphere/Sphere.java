@@ -8,6 +8,8 @@ package panoply.sphere;
 
 import java.io.*;
 import panoply.doorman.*;
+import panoply.event.*;
+
 /**
  * @author kfe
  *
@@ -17,8 +19,9 @@ import panoply.doorman.*;
 public class Sphere {
 		Thread smThread;
 		Thread dmThread;
+		static SphereManager mySM = null;
 	public Sphere() {
-		SphereManager mySM = new SphereManager();
+		mySM = new SphereManager();
 		Doorman myDM = new Doorman(mySM);
 		Thread smThread = new Thread(mySM);
 		smThread.start();
@@ -34,6 +37,7 @@ public class Sphere {
 		//basic capabilities
 		//password
 		Sphere sphere = new Sphere();
-	
+		System.out.println("Injecting Event");
+		mySM.queueEvent(new Event());
 	}
 }

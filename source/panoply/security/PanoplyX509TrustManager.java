@@ -48,7 +48,7 @@ public class PanoplyX509TrustManager implements X509TrustManager {
  * 
  */	    
 public void checkClientTrusted(X509Certificate[] chain, String authType)  throws CertificateException{
-	System.out.println("Checking client X509 cert for authtype " + authType);
+//	System.out.println("Checking client X509 cert for authtype " + authType);
 		//this.sunX509TrustManager.checkClientTrusted(chain,authType);
 		
 }
@@ -57,7 +57,7 @@ public void checkClientTrusted(X509Certificate[] chain, String authType)  throws
  * 
  */
 public void 	checkServerTrusted(X509Certificate[] chain, String authType)  throws CertificateException{
-	System.out.println("Checking server X509 cert for authtype " + authType);		
+//	System.out.println("Checking server X509 cert for authtype " + authType);		
 	  if ((chain != null) && (chain.length == 1)) //self-signed
       {
               X509Certificate certificate = chain[0];
@@ -93,7 +93,7 @@ public void 	checkServerTrusted(X509Certificate[] chain, String authType)  throw
 		//add incoming cert to accepted issuers???
 		
 		
-		System.out.println("Checking accepted issuers.");
+//		System.out.println("Checking accepted issuers.");
 		
 		//X509Certificate []certs = this.sunX509TrustManager.getAcceptedIssuers();
 		

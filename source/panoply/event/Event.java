@@ -19,11 +19,13 @@ public class Event implements Comparable {
     //DOORMAN  -- control events to the doorman
     //POLICY   -- negotiation, policy updates, etc.
     //MEMBERSHIP -- changes in membership structure
-    //EXTERNAL -- external observances, beacons, etc.
+    //EXTERNAL -- external observances, mobility events, beacons, etc.
     //REQUEST -- event registration, attestation request, other queries
     //APPLICATION -- application-level events
-
+    public enum EventSubType { START, STOP, UPDATE }
+    
     EventType type;
+    EventSubType subType;
     String supplemental;
     
     

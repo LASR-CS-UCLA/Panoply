@@ -9,7 +9,7 @@ import javax.net.*;
 import panoply.event.*;
 
 
-public class SphereHandle implements Serializable, EventRecipient {
+public class SphereHandle implements Serializable, EventReceiver {
     protected Network external;
     protected Network internal;
     //protected SphereName spherename; //we need a way to name the sphere

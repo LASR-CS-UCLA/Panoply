@@ -30,7 +30,7 @@ public class SphereManager implements Runnable {
 	}
 	
 	public void queueEvent(Event evt) {
-	
+		eventprocessor.queueEvent(evt);
 	}
 
 	public Network getISInet() {

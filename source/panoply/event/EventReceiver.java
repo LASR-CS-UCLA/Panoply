@@ -6,7 +6,7 @@ import java.util.EnumSet;
 
 /**
  */
-public interface EventRecipient {
+public interface EventReceiver {
     public void queueEvent(Event evt);
     public EnumSet<Event.EventType> getEventInterest();
     public String[] getSupplementalEventInterest();
