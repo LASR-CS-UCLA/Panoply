@@ -1,25 +1,40 @@
-package panoply.doorman.discovery;
+    package panoply.doorman.discovery;
 
 import java.util.EnumSet;
+import java.util.Hashtable;
+import java.util.LinkedList;
+
+import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 
+import org.hsqldb.lib.ArrayUtil;
 import org.placelab.spotter.SpotterException;
 import org.placelab.spotter.WiFiSpotter;
 
+import panoply.apps.SphereApp; //preference container
 import panoply.doorman.*;
 import panoply.event.*;
 import panoply.event.Event.EventType;
+import panoply.network.*;
+
+
 import org.placelab.core.*;
 
-public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface  {
+public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
     
     PriorityBlockingQueue<Event> eventQueue;
-    Doorman dm; //Doorman handle
+    Doorman dm; //handle to external interface
     boolean running = false;
+    LinkedList<BeaconMeasurement> observednets;
+    BeaconMeasurement lastreport;
+    long windowsize; 
     
     public WiFiDiscovery() {
-        super(2000);
+        super();
         Thread T = new Thread(this);
+        lastreport = null;
+        observednets = new LinkedList();
+        windowsize = SphereApp.getIntProperty("WifiDiscoveryWindow", 2500);
         T.start();
     }
     
@@ -29,6 +44,7 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface  {
     
     public void startDiscovery() {
         try {
+            observednets = new LinkedList();
             open();
             running = true;
         } catch (SpotterException e) {
@@ -41,12 +57,13 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface  {
 
     public void stopDiscovery() {
         running = false;
+        observednets = null;
+        lastreport = null;
     }
 
     public void run() {
         BeaconMeasurement m = null;
-        WiFiReading r;
-        Event evt;
+        Event evt = new Event(Event.EventType.EXTERNAL,Event.EventSubType.DISCOVERY);
         while(true) {
     
             if(running) {
@@ -56,18 +73,78 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface  {
                     // TODO Auto-generated catch block
                     e.printStackTrace();
                 }
-                evt = new Event(Event.EventType.DOORMAN,Event.EventSubType.DISCOVERY);
-                evt.setAttachment(m);
-                dm.queueEvent(evt);
-//                for(int i = 0; i < m.numberOfReadings(); i++) {
-//                    r = (WiFiReading) m.getReading(i);
-//                    System.out.println(pad(r.getId(), 20)
-//                            + pad(r.getSsid(), 30) + pad("" + r.getRssi(), 10));
-//                }
+                observednets.addFirst(m);
+                m = foldMeasurements(observednets,windowsize);
+                if(lastreport == null || !sameMeasurement(m,lastreport)) {
+                    BeaconReading readings[] = m.getReadings();
+                    if(readings == null) continue;
+                    for(BeaconReading r : readings) 
+                        System.out.println(r.toShortString());
+                    evt.setAttachment(m);
+                    dm.queueEvent(evt);
+                    lastreport = m;
+                }
             }
             Thread.yield();
         }
         
+    }
+    
+    boolean sameMeasurement(BeaconMeasurement m, BeaconMeasurement n) {
+        
+        BeaconReading mreadings[] = m.getReadings();
+        BeaconReading nreadings[] = n.getReadings();
+
+        if(mreadings == null || nreadings == null) return false;
+        //if obviously different, exit early
+        if(nreadings.length != mreadings.length) return false;
+        Vector mstrings = new Vector(mreadings.length);
+        
+        
+        for(int i = 0; i<mreadings.length; i++) { 
+            mstrings.add(mreadings[i].toShortString());
+            //System.out.println(mreadings[i].toShortString());
+        }
+        for(int i = 0; i<nreadings.length; i++) 
+            if(!mstrings.contains(nreadings[i].toShortString())) {
+                System.out.println("Reading does not contain " + nreadings[i].toShortString());
+                return false;
+            }
+        return true;
+    }
+    
+    BeaconMeasurement foldMeasurements(LinkedList list, long timewindow) {
+        int lastrelevant = 0;
+        BeaconReading readings[];
+        BeaconMeasurement result;
+        BeaconMeasurement temp;
+        Object measurements[] = (Object[]) list.toArray();
+        temp = (BeaconMeasurement) measurements[0];
+        long current = temp.getTimestamp();
+        for(int i = 1; i < measurements.length; i++) {
+            temp = (BeaconMeasurement) measurements[i];    
+            lastrelevant = i-1; //the last observation is relevant
+            if((current- temp.getTimestamp())>timewindow) {
+                break;
+            }
+            lastrelevant = i;
+        }
+        //clean up linked list, removing old and irrelevant entries
+        
+        for(int i = lastrelevant+1; i<measurements.length; i++) {
+            list.removeLast();
+        }
+        
+        result = (BeaconMeasurement) measurements[0];
+        for(int i = 1; i<=lastrelevant; i++) {
+            temp = (BeaconMeasurement) measurements[i];
+            readings = temp.getReadings();
+            if(readings == null) break;
+            for(BeaconReading r : readings) {
+                result.addReading(r);
+            }
+        }
+        return result;
     }
     
     public void queueEvent(Event evt) {

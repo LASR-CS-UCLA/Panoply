@@ -1,9 +1,7 @@
 package panoply.apps;
 
-import static java.net.InetAddress.getByName;
 
 import java.io.*;
-import java.net.InetAddress;
 import panoply.event.*;
 import panoply.network.*;
 import panoply.test.*;

@@ -13,6 +13,7 @@ import java.io.Serializable;
 
  */
 public class Event implements Comparable, Serializable {
+    
     public enum EventType { SECURITY, DOORMAN, POLICY, MEMBERSHIP, 
         				    EXTERNAL, EVENT, APPLICATION }
     //SECURITY -- security updates, firewall changes, alerts, etc.
@@ -92,4 +93,6 @@ public class Event implements Comparable, Serializable {
     public void setType(EventType type) {
         this.type = type;
     }
+
+    
 }

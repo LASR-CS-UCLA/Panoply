@@ -46,9 +46,15 @@ public class Doorman implements Runnable, EventReceiver {
         spherename = sm.spherename;
         sphereif = sm.sphereif;
 
+        //TODO: isinet might be null?? coordinate ESI/ISI
         isinet = sm.getISInet(); // Get the external SphereManager network
                                     // structure
+
+        //TODO: this needs better management
+        //we only wanted to start the ESI if we have an external address
+        //so ESI might be created, but not bound
         // start our external Sphere Interface
+        
         ExternalSphereInterface esi = new ExternalSphereInterface(this);
 
         // start the discovery and advertisement managers
@@ -68,7 +74,7 @@ public class Doorman implements Runnable, EventReceiver {
                 Thread.yield();
                 continue; 
             } else {
-                if(evt.getType() == Event.EventType.DOORMAN) {
+                if(evt.getType() == Event.EventType.DOORMAN) { //DOORMAN events stop here
                     if (evt.getSubType() == Event.EventSubType.REQUEST) {
                         if (evt instanceof JoinEvent) {
                             JoinEvent je = (JoinEvent) evt;
@@ -86,14 +92,8 @@ public class Doorman implements Runnable, EventReceiver {
                             }
                         }
                     }
-                    if(evt.getSubType() == Event.EventSubType.DISCOVERY) {
-                        sm.queueEvent(evt); // send DISCOVERY event up
-                    }
-                }
-
-                
+                } else { sm.queueEvent(evt); } //pass the event up
             }
-        
         }
     }
 

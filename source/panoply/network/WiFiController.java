@@ -1,0 +1,86 @@
+package panoply.network;
+
+public class WiFiController {
+    public static int MANAGED = 0;
+    public static int ADHOC   = 1;
+    private static boolean library_loaded = false;
+    private String device = null;
+    private String essid = null;
+    private int    mode  = 0;
+    private int    chan  = 0;
+    private String wep = null;
+   
+    public WiFiController(String device) {
+        this.device = device;
+        init();
+    }
+    
+    private void init() {
+        if(!library_loaded) {
+            try {
+                System.loadLibrary("wificontroller");
+                } catch (Exception e) {e.printStackTrace();}
+
+            library_loaded = true;
+        }
+        
+    }
+    //Set default essid, assume managed, assume no wep
+    public void SetWiFiParameters(String essid) {
+        ConfigureWiFiInterface(device,"e,"+essid+",|");
+    }
+    
+    public void SetWiFiParameters(String essid, int mode, int channel, String wep) {
+        
+        
+    }
+
+    protected native void ConfigureWiFiInterface(String device, String params);
+
+    public int getChan() {
+        return chan;
+    }
+
+    public void setChan(int chan) {
+        this.chan = chan;
+    }
+
+    public String getDevice() {
+        return device;
+    }
+
+    public void setDevice(String device) {
+        this.device = device;
+    }
+
+    public String getEssid() {
+        return essid;
+    }
+
+    public void setEssid(String essid) {
+        this.essid = essid;
+    }
+
+    public int getMode() {
+        return mode;
+    }
+
+    public void setMode(int mode) {
+        this.mode = mode;
+    }
+
+    public String getWep() {
+        return wep;
+    }
+
+    public void setWep(String wep) {
+        this.wep = wep;
+    }
+    
+    public static void main(String args[]) {
+        WiFiController wf = new WiFiController(args[0]);
+        wf.SetWiFiParameters(args[1]);
+    }
+    
+    
+}
