@@ -1,8 +1,6 @@
-/*
- * Created on Mar 1, 2005
- *
- * TODO To change the template for this generated file go to
- * Window - Preferences - Java - Code Style - Code Templates
+/**
+ * EventProcessor
+ * The EventProcessor handles event processing and dispatch for the sphere. 
  */
 package panoply.event;
 
@@ -10,23 +8,47 @@ import java.util.*;
 import java.util.concurrent.*;
 import panoply.event.*;
 
-/**
- * @author kfe
- *
- * TODO To change the template for this generated type comment go to
- * Window - Preferences - Java - Code Style - Code Templates
- */
 public class EventProcessor implements Runnable {
     PriorityBlockingQueue<Event> eventQueue;
-    Hashtable eventRegistry;
+    Event.EventType[] eventTypes = Event.EventType.values();
+    int numOfEventTypes = eventTypes.length;
+    Vector<EventRecipient> []baseEventReceivers = new Vector[numOfEventTypes];
+    Hashtable<String,EventRecipient> supplementalReceivers = new Hashtable<String,EventRecipient>(10);
     
+    /* EventProcessor constructor
+    * 
+    */    
     public EventProcessor() {
-        eventQueue = new PriorityBlockingQueue<Event>(100);
-        eventRegistry = new Hashtable ();
+        eventQueue = new PriorityBlockingQueue<Event>(100); //thread safe queue
+        for(int i = 0;i < numOfEventTypes; i++)
+            baseEventReceivers[i] = new Vector<EventRecipient>(10);
     }
     
+    /* queueEvent
+     * Called by SphereManager as new events are generated or delivered
+     */
     public void queueEvent(Event event) {
-        eventQueue.add(event);
+        eventQueue.add(event); //insert the incoming event into the queue
+    }
+    
+    public void registerEventRecipient(EventRecipient er) {
+        String[] supplemental = null;
+        EnumSet<Event.EventType> interesttypes = null;
+        interesttypes = er.getEventInterest();
+        if(interesttypes == null) return;
+        for(Event.EventType eventtype : interesttypes) {
+            baseEventReceivers[eventtype.ordinal()].add(er);
+         }
+        /*Recipient registered for application events,
+        * hash supplemental key into hashtable with recipient data
+        */
+        if(interesttypes.contains(Event.EventType.APPLICATION)) {
+            supplemental = er.getSupplementalEventInterest();
+            if(supplemental != null) {
+                for(int i = 0; i<supplemental.length; i++) 
+                    supplementalReceivers.put(supplemental[i],er);
+            }
+        }
     }
     
     //main event handling loop

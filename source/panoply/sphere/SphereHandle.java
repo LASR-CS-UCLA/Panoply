@@ -15,7 +15,8 @@ public class SphereHandle implements Serializable, EventRecipient {
     //protected SphereName spherename; //we need a way to name the sphere
     protected Socket sock;
     protected Vector<Event> queuedevents;
-    
+    protected EnumSet<Event.EventType> eventInterest;
+    protected String[] supplementalInterest;
     
     //public SphereHandle(Sphere caller) {
 	//net = caller.getNetwork();
@@ -28,6 +29,14 @@ public class SphereHandle implements Serializable, EventRecipient {
     //Queue an outbound event for this sphere
     public void queueEvent(Event event) {  
 	queuedevents.add(event);
+    }
+    
+    public EnumSet getEventInterest() { 
+        return eventInterest;
+    }
+    
+    public String[] getSupplementalEventInterest() {
+        return supplementalInterest;
     }
     
     //Do we have any current queued events?
