@@ -103,14 +103,22 @@ class Controller
 	int numReqMade;
 	Hashtable requestsRecv;
 	int numReqRecv;
+	int reqCount;
 
 	public Controller()
 	{
 		pEngine = new PolicyEngine();
 		requestsMade = new Hashtable();
-		requestsRecv = new requestsRecv();
+		requestsRecv = new Hashtable();
 		numReqMade = 0;
 		numReqRecv = 0;
+		reqCount = 0;
+	}
+	
+	int uniqueReqID(String req)
+	{
+		reqCount++;
+		return reqCount-1;
 	}
 
 	// If initiating negotiation, figure out what to send
@@ -119,6 +127,8 @@ class Controller
 	// will be decided later.
 	public NegotiationMessage initNegMesg()
 	{
+		String req;
+		int id;
 		int res = pEngine.queryResult(localPolicy,"localSphereID(S)");
 		String src = (pEngine.tempQueryResult[0].get("S")).toString();
 		res = pEngine.queryResult("","negotiator(P)");
@@ -131,61 +141,67 @@ class Controller
 		init.entry = new String[res];
 		for(int i=0;i<res;i++)
 		{
-			init.entry[i] = (pEngine.tempQueryResult[i].get("R")).toString();
-			init.option.addElement(generateUniqueID());
-			init.option.addElement((pEngine.tempQueryResult[i].get("T")).toString());
+			req = (pEngine.tempQueryResult[i].get("R")).toString();
+			id = uniqueReqID(req);
+			init.addEntry(req, id);
+			init.setOption((pEngine.tempQueryResult[i].get("T")).toString(), id);
 		}
-		init.numEntries = res;
 		return init;
 	}
 
 	String format(String pred, String name)
 	{
+		if(pred.equals(""))
+			return "true";
 		if(pred.indexOf('(') == -1)
 			return pred + "(" + name + ")";
 		return pred.substring(0,pred.indexOf('(')+1) + name + pred.substring(pred.indexOf('(')+1);
 	}
 	
-	String generateLocalQuery(NegotiationMessage recv)
+	String generateLocalQuery(NegotiationMessage recv, int id)
 	{
 		String query = "";
+		int num = recv.numberOfEntries();
+		String ent[] = recv.entries();
 		
 		if(recv.getSrc() != null)
 			if(recv.sidType == IDType.SPHERE)
 				query = format("sphere", recv.getSrc());
 		
-		if(recv.messageType == NegotiationMessageType.REQUEST)
+		if(recv.getType() == NegotiationMessageType.REQUEST)
 		{
-			// For now, it's all satisfied or none
-			// Assume requests came with arguments plugged in,
-			// i.e. we don't have to parse and plug in IDs.
-			
+			if(id < 0)
+			{
+				String op = recv.getOption(i);
+				if(op == null)...
+				// Just pick one request and return it.
+			}
 			// Cycle through all requests
-			for(int i=0;i<recv.numEntries;i++)
+			for(int i=0;i<num;i++)
 			{
 				String op = recv.getOption(i);	// For now, assume return value is a String
 				if(op == null)
 					continue;
 				if(op.equals("r"))
-					query = query + "," + format(recv.entry[i],recv.getSrc());
+					query = query + "," + format(ent[i],recv.getSrc());
 			}
 			return query;
 		}
 
-		if(recv.messageType == NegotiationMessageType.POLICY)
+		if(recv.getType() == NegotiationMessageType.POLICY)
 		{
 			// Cycle through all policies
-			for(int i=0;i<recv.numEntries;i++)
-				query = query + "," + recv.entry[i];
+			for(int i=0;i<num;i++)
+				query = query + "," + ent[i];
 			return query;
 		}
 
-		if(recv.messageType == NegotiationMessageType.OFFER)
+		if(recv.getType() == NegotiationMessageType.OFFER)
 		{
 			return query;
 		}
 
-		if(recv.messageType == NegotiationMessageType.TERMINATE)
+		if(recv.getType() == NegotiationMessageType.TERMINATE)
 		{
 			return query;
 		}
@@ -206,14 +222,12 @@ class Controller
 		res = pEngine.queryResult("",query);
 		if(res == -1)
 		{
-			offer.numEntries = 1;
-			offer.entry[0] = "false";
+			
+			offer.addEntry("false", -1);
+			
 		}
 		if(res == 0)
-		{
-			offer.numEntries = 1;
-			offer.entry[0] = "true";
-		}
+			offer.addEntry("true", -1);
 		return offer;
 	}
 	
@@ -429,10 +443,10 @@ class Negotiation extends Thread
 			mrecv = negRecv();
 			System.out.println("RECEIVED:\n---------\n" + mrecv);
 			msend = processMessage(mrecv);
-			if(mrecv.messageType == NegotiationMessageType.TERMINATE)
+			if(mrecv.getType() == NegotiationMessageType.TERMINATE)
 				break;
 			negSend(msend);
-			if(msend.messageType == NegotiationMessageType.TERMINATE)
+			if(msend.getType() == NegotiationMessageType.TERMINATE)
 				break;
 		}
 		System.out.println("Protocol terminated");
@@ -477,14 +491,14 @@ class Negotiation extends Thread
 		switch(state)
 		{
 			case PolicyManagerState.START:
-				if(mesg.messageType == NegotiationMessageType.REQUEST)
+				if(mesg.getType() == NegotiationMessageType.REQUEST)
 				{
 					state = PolicyManagerState.SERVICE;
 					reply = serviceRequest(mesg);
 					return reply;
 				}
-				else if(mesg.messageType == NegotiationMessageType.OFFER ||
-					mesg.messageType == NegotiationMessageType.POLICY)
+				else if(mesg.getType() == NegotiationMessageType.OFFER ||
+					mesg.getType() == NegotiationMessageType.POLICY)
 				{
 					state = PolicyManagerState.PROCESS;
 					reply = processReply(mesg);
@@ -500,20 +514,20 @@ class Negotiation extends Thread
 				break;
 
 			case PolicyManagerState.EXPECT:
-				if(mesg.messageType == NegotiationMessageType.REQUEST)
+				if(mesg.getType() == NegotiationMessageType.REQUEST)
 				{
 					state = PolicyManagerState.SERVICE;
 					reply = serviceRequest(mesg);
 					return reply;
 				}
-				else if(mesg.messageType == NegotiationMessageType.OFFER ||
-					mesg.messageType == NegotiationMessageType.POLICY)
+				else if(mesg.getType() == NegotiationMessageType.OFFER ||
+					mesg.getType() == NegotiationMessageType.POLICY)
 				{
 					state = PolicyManagerState.PROCESS;
 					reply = processReply(mesg);
 					return reply;
 				}
-				else if(mesg.messageType == NegotiationMessageType.TERMINATE)
+				else if(mesg.getType() == NegotiationMessageType.TERMINATE)
 				{
 					processFinal(mesg);
 					return null;
@@ -555,16 +569,16 @@ class Negotiation extends Thread
 		// Add something to preprocess message to extract semantic information like requests and source ID.
 		NegotiationMessage reply = null;
 		
-		if(mesg.messageType == NegotiationMessageType.OFFER)
+		if(mesg.getType() == NegotiationMessageType.OFFER)
 		{
 			// Extract info from message
 			// Process offer wrt relevant requests
 			// and context
 			
 			reply = controller.processOffer(mesg);
-			System.out.println(reply.messageType);
+			System.out.println(reply.getType());
 		}
-		else if (mesg.messageType == NegotiationMessageType.POLICY)
+		else if (mesg.getType() == NegotiationMessageType.POLICY)
 		{
 			// Extract info from message
 			// Process policy in proper
@@ -572,7 +586,7 @@ class Negotiation extends Thread
 			
 			reply = controller.processPolicy(mesg);
 		}
-		else if (mesg.messageType == NegotiationMessageType.TERMINATE)
+		else if (mesg.getType() == NegotiationMessageType.TERMINATE)
 		{
 			// Extract info from message
 			// Process termination

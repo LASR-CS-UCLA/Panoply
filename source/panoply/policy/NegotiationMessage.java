@@ -56,27 +56,28 @@ class NegotiationMessage implements Serializable
 	public final int MAX_OPTIONS = 50;
 
 	// Identity of sender
-	String sourceID;
+	private String sourceID;
 
 	// Add something in the future to dictate type of these IDs
 	// i.e. sphere ID, IP address, hostname, etc.
 	int sidType;
 	
 	// Identity of recipient
-	String destinationID;
+	private String destinationID;
 
 	// Message type
 	// 1 = REQUEST
 	// 2 = OFFER
 	// 3 = POLICY/OBLIGATION
 	// 4 = TERMINATION
-	int messageType;
+	private int messageType;
 
 	// Major field: number of entries
-	int numEntries;
+	private int numEntries;
 
 	// Major field: content of entries
 	String entry[] = new String[MAX_ENTRIES];
+	int entryID[] = new int[MAX_ENTRIES];
 
 	// Additional supporting policy statements and caveats
 	Vector extra = new Vector(MAX_SUPPORT);
@@ -89,6 +90,7 @@ class NegotiationMessage implements Serializable
 	public NegotiationMessage(int type)
 	{
 		messageType = type;
+		numEntries = 0;
 	}
 
 	public NegotiationMessage(String sid, String did, int type)
@@ -96,8 +98,39 @@ class NegotiationMessage implements Serializable
 		sourceID = sid;
 		destinationID = did;
 		messageType = type;
+		numEntries = 0;
 	}
 
+	public int numberOfEntries()
+	{
+		return numEntries;
+	}
+	
+	public int getType()
+	{
+		return messageType;
+	}
+	
+	public String[] entries()
+	{
+		return entry;
+	}
+	
+	public int[] entryIDs()
+	{
+		return entryID;
+	}
+	
+	public boolean addEntry(String s, int id)
+	{
+		if(numEntries >= MAX_ENTRIES)
+			return false;
+		entry[numEntries] = s;
+		entryID[numEntries] = id;
+		numEntries++;
+		return true;
+	}
+	
 	// Add parameters later to convert the IDs to proper format
 	// (like IP address, etc.) and return appropriate value.
 	public String getSrc()
@@ -110,11 +143,17 @@ class NegotiationMessage implements Serializable
 		return destinationID;
 	}
 	
-	public String getOption(int reqIndex)
+	public String getOption(int reqIndex)  // Change this to insert number between option value; same for below
 	{
 		if(option.isEmpty() || option.size() <= reqIndex)
 			return null;
 		return (option.elementAt(reqIndex)).toString();
+	}
+	
+	public boolean setOption(String opt, int reqID)
+	{
+		option.insertElementAt(opt,reqID);
+		return true;
 	}
 	
 	public String toString()
