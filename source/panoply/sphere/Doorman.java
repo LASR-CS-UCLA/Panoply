@@ -44,13 +44,14 @@ public class Doorman {
 	SecureRandom sr = new SecureRandom();
 
 	public Doorman() {
-		DoormanSocketListener dsl;
+		DoormanSocketListener dsl; 
 		try {
-			initializeSSL();
+			initializeSSL(); //initialize SSL layer, setup trust/key managers
 		} catch (IOException ie) {
 			ie.printStackTrace();
 		}
-		dsl = new DoormanSocketListener(ss);
+		//Firewall.lockdown(); //Batten down hatches--setup local firewall
+		dsl = new DoormanSocketListener(ss); //create socket listener to listen for outside connections
 		Thread t = new Thread(dsl);
 		t.start();
 	}
