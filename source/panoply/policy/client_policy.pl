@@ -1,16 +1,28 @@
-%% There are entities which have access to resources.
-%% Access can be explicitly specified by mapping entity to resource, or by specifying access control rules based on role names.
+member(scott).
 
-access(rama, tV).
-access(rama, radio).
-access(jaideep, tV).
+member(X) :-
+	candidate(X),
+	possess(X,Y),
+	validCertificate(Y).
 
-possess(rama, uCLA).
-possess(rama, cSD).
-possess(jaideep, uCLA).
-possess(jaideep, cSD).
+validCertificate(ucla).
+validCertificate(boelter).
+validCertificate(X) :-
+	Y=delegator(X),
+	validSign(Y,X),
+	validAuthority(Y).
 
-delegator(jaideep,rama).
+validAuthority(Y) :-
+	member(Y),
+	delegationPriv(Y).
 
-access(X,Y) :-
-	possess(X,delegation),delegator(Y,X).
+delegationPriv(rama).
+
+child(X) :-
+	member(X).
+
+sphere(ksphere).
+sphere(jsphere).
+sphere(rsphere).
+sphere(nsphere).
+localsphereID(nsphere).

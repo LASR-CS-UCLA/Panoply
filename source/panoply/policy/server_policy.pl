@@ -23,3 +23,9 @@ child(X) :-
 	member(X).
 
 printer(hp4150).
+
+sphere(ksphere).
+sphere(jsphere).
+sphere(nsphere).
+sphere(rsphere).
+localsphereID(rsphere).

@@ -1,12 +1,12 @@
 CC = gcc
 CCOPT = 
 JC = javac
-JCFLAGS = 
+JCFLAGS =
 JNI = javah
 JNFLAGS = -jni
 .SUFFIXES: .java .class
 .java.class:
-	$(JC) $*.java
+	$(JC) $(JCFLAGS) $*.java
 
 CLASSES = \
 	NegotiationMessage.java \
