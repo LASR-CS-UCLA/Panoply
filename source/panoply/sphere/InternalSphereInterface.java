@@ -13,7 +13,7 @@ import java.security.*;
 import java.security.cert.*;
 
 import panoply.security.*;
-
+import panoply.network.*;
 /**
  * @author kfe
  *
@@ -31,16 +31,19 @@ public class InternalSphereInterface {
 	ServerSocket ss;
 	SSLServerSocketFactory ssfactory;
 	SSLContext sslctx;
-	ServerSocket ssock;
 	TrustManager trustmgrs[] = new TrustManager[1];
+	Network isinet;
 	
 	public InternalSphereInterface(SphereManager sm) {
 		ISISocketListener isl;
+		isinet = new Network(sm.spherename, sm.sphereif);
+		isinet.setPort(1195); // ISI port
 		try {
 			initializeSSL();
 		} catch (IOException ie) {
 			ie.printStackTrace();
 		}
+
 		isl = new ISISocketListener(ss, sm);
 		new Thread(isl).start();
 	}
@@ -120,7 +123,7 @@ public class InternalSphereInterface {
 	System.out.println("Found cert " + aliases[0]);
 
 	ssfactory = sslctx.getServerSocketFactory();
-	ss = ssfactory.createServerSocket(1195);
+	ss = ssfactory.createServerSocket(isinet.getPort(),10,isinet.getGateway());
 	ss.setReuseAddress(true);
 	((SSLServerSocket) ss).setNeedClientAuth(true);
 
@@ -129,4 +132,16 @@ public class InternalSphereInterface {
 
 
 	
+    /**
+     * @return Returns the isinet.
+     */
+    public Network getISInet() {
+        return isinet;
+    }
+    /**
+     * @param isinet The isinet to set.
+     */
+    public void setISInet(Network isinet) {
+        this.isinet = isinet;
+    }
 }

@@ -20,8 +20,8 @@ public class Sphere {
 		Thread smThread;
 		Thread dmThread;
 		static SphereManager mySM = null;
-	public Sphere() {
-		mySM = new SphereManager();
+	public Sphere(String name, String iface) {
+		mySM = new SphereManager(name, iface);
 		Doorman myDM = new Doorman(mySM);
 		Thread smThread = new Thread(mySM);
 		smThread.start();
@@ -36,7 +36,7 @@ public class Sphere {
 		//name
 		//basic capabilities
 		//password
-		Sphere sphere = new Sphere();
+		Sphere sphere = new Sphere(args[0], args[1]);
 		System.out.println("Injecting Event");
 		mySM.queueEvent(new Event());
 	}

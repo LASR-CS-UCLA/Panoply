@@ -100,7 +100,7 @@ public class JoinManager {
 	
 	            out = new PrintWriter(bw);
 	            out.flush();
-	            System.out.println("JoinManager: completed SSL handshake with ISI.");
+	            System.out.println("JoinManager: completed SSL handshake with ESI.");
             }
 	        } catch (IOException ie) {
 	            ie.printStackTrace();
@@ -115,7 +115,7 @@ public class JoinManager {
     public static void main(String args[]) throws IOException {
         JoinManager jm = new JoinManager(null);
         Network testnet = new Network(Network.Nettype.SPHERE, "testnet");
-        testnet.setGateway(InetAddress.getByName("127.0.0.1"));
+        testnet.setGateway(InetAddress.getByName("dover.cs.ucla.edu"));
         testnet.setPort(1066);
 
         jm.join(new SphereHandle(testnet));

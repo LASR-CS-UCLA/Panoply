@@ -22,12 +22,12 @@ public class Event implements Comparable {
     //EXTERNAL -- external observances, mobility events, beacons, etc.
     //REQUEST -- event registration, attestation request, other queries
     //APPLICATION -- application-level events
+
     public enum EventSubType { START, STOP, UPDATE }
     
     EventType type;
     EventSubType subType;
     String supplemental;
-    
     
     public Event() {
         type = EventType.APPLICATION;

@@ -4,15 +4,14 @@ import java.io.*;
 import java.lang.*;
 import java.net.*;
 import java.util.*;
-
+import panoply.network.NetworkUtils;
 
 
 public class Network implements Serializable {
 	
 	public enum Nettype {SPHERE, IEEE80211 }
 	
-    Nettype networktype = Nettype.SPHERE; //0 indicates Panoply sphere, 1 indicates
-			 //legacy 802.11
+    Nettype networktype = Nettype.SPHERE; 
     int channel = 0;
     int port = 0;//port used to access Sphere
     String networkname = null;
@@ -26,9 +25,13 @@ public class Network implements Serializable {
     String macaddr = null;
     Vector members = new Vector();
     
-    public Network() {
-
-    }
+    public Network() {}
+    
+    public Network(String name, String iface) {  
+        	networktype=Nettype.SPHERE;
+        	networkname = name;
+            gateway = NetworkUtils.getBoundAddress(iface);
+    }	
 
     public Network(Nettype type, String name) {
 	networktype=type;

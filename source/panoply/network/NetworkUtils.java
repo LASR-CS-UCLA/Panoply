@@ -94,6 +94,7 @@ public class NetworkUtils {
 		}
 		return hasDefaultGateway(dev);
 	    }
+	    
 	
 	Enumeration routeenum = routes.elements();
 	while(routeenum.hasMoreElements()) {

@@ -21,8 +21,14 @@ public class SphereManager implements Runnable {
 	InternalSphereInterface isi;
 	EventProcessor eventprocessor;
 	Thread eventprocessorthread;
-	public SphereManager() {
+	protected String spherename; 
+	protected String sphereif; //assuming single interface initially
+	
+	public SphereManager(String name, String iface) {
+	    spherename = name;
+	    sphereif = iface;
 	    isi = new InternalSphereInterface(this);
+
 	    eventprocessor = new EventProcessor();
 	    eventprocessorthread = new Thread(eventprocessor);
 	    eventprocessorthread.start();
@@ -34,15 +40,7 @@ public class SphereManager implements Runnable {
 	}
 
 	public Network getISInet() {
-	    Network testnet = new Network(Network.Nettype.SPHERE, "testnet");
-	    try {
-            testnet.setGateway(InetAddress.getByName("127.0.0.1"));
-        } catch (UnknownHostException e) {
-            // TODO Auto-generated catch block
-            e.printStackTrace();
-        }
-		testnet.setPort(1195);
-		return testnet;
+	    return isi.getISInet();
 	}
 	
 	public void run() {
