@@ -1,0 +1,23 @@
+member(kevin).
+member(jaideep).
+
+membership(X) :-
+	candidate(X),
+	possess(X,Y),
+	validCertificate(Y).
+
+validCertificate(ucla).
+validCertificate(boelter).
+validCertificate(X) :-
+	Y=delegator(X),
+	validSign(Y,X),
+	validAuthority(Y).
+
+validAuthority(Y) :-
+	member(Y),
+	delegationPriv(Y).
+
+delegationPriv(kevin).
+
+child(X) :-
+	member(X).
