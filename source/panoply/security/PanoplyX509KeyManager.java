@@ -61,7 +61,7 @@ public class PanoplyX509KeyManager implements X509KeyManager {
 	 */
 	public String[] getServerAliases(String arg0, Principal[] arg1) {
 		// TODO Auto-generated method stub
-		System.out.println("KeyMgr: Getting server aliases" + arg0);
+		System.out.println("KeyMgr: Getting server aliases " + arg0);
 		return xkm.getServerAliases(arg0, arg1);
 	}
 

@@ -29,14 +29,7 @@ public class PanoplyX509TrustManager implements X509TrustManager {
 		
 	    public PanoplyX509TrustManager(KeyStore ks) {
 			super();
-	    	keystore = ks;
-			// create sunX509TrustManager
-	        //
-	        // for example:
-	        //     Create/load a keystore
-	        //     Get instance of a "SunX509" TrustManagerFactory "tmf"
-	        //     init the TrustManagerFactory with the keystore
-	    	
+	    	keystore = ks;	    	
 	        
 	    	try { 
 	    		tmf = TrustManagerFactory.getInstance("SunX509");
@@ -49,20 +42,26 @@ public class PanoplyX509TrustManager implements X509TrustManager {
 	    	
 	    	this.sunX509TrustManager = (X509TrustManager) tmf.getTrustManagers()[0];
 		}
-	/* (non-Javadoc)
-	 * @see com.sun.net.ssl.X509TrustManager#isClientTrusted(java.security.cert.X509Certificate[])
-	 */
-public void 	checkClientTrusted(X509Certificate[] chain, String authType)  throws CertificateException{
+
+	    
+/* checkClientTrusted
+ * 
+ */	    
+public void checkClientTrusted(X509Certificate[] chain, String authType)  throws CertificateException{
 	System.out.println("Checking client X509 cert for authtype " + authType);
-		this.sunX509TrustManager.checkClientTrusted(chain,authType);
-		return;
+		//this.sunX509TrustManager.checkClientTrusted(chain,authType);
+		
 }
 
+/* checkServerTrusted
+ * 
+ */
 public void 	checkServerTrusted(X509Certificate[] chain, String authType)  throws CertificateException{
 	System.out.println("Checking server X509 cert for authtype " + authType);		
-/*	  if ((chain != null) && (chain.length == 1))
+	  if ((chain != null) && (chain.length == 1)) //self-signed
       {
               X509Certificate certificate = chain[0];
+	  		  System.out.println("Accepting self-signed certificate for " + certificate.getSubjectX500Principal());
               try {
               certificate.verify(certificate.getPublicKey(),"SunJSSE");
               } catch(NoSuchAlgorithmException nsae) {
@@ -82,10 +81,9 @@ public void 	checkServerTrusted(X509Certificate[] chain, String authType)  throw
       }
               else 
  
-              	*/
               	this.sunX509TrustManager.checkServerTrusted(chain,authType);
 
-              return;
+          
 }
 	/* (non-Javadoc)
 	 * @see com.sun.net.ssl.X509TrustManager#getAcceptedIssuers()
@@ -97,11 +95,11 @@ public void 	checkServerTrusted(X509Certificate[] chain, String authType)  throw
 		
 		System.out.println("Checking accepted issuers.");
 		
-		X509Certificate []certs = this.sunX509TrustManager.getAcceptedIssuers();
+		//X509Certificate []certs = this.sunX509TrustManager.getAcceptedIssuers();
 		
-		System.out.println("Certs: " + certs.length);
-
-		return certs;
+		//System.out.println("Certs: " + certs.length);
+		return new X509Certificate[0];
+		//return certs;
 	}
 	public void reloadKeyStore() {
 		try {

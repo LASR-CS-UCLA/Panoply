@@ -51,7 +51,7 @@ public class JoinManager {
 			ks = KeyStore.getInstance(KeyStore.getDefaultType());
 			try {
 				try {
-					fis = new FileInputStream("PanoplyKeyStore");
+					fis = new FileInputStream("PanoplyKeyStore2");
 					ks.load(fis, password);
 				} catch (FileNotFoundException fnfe) {
 					try {
@@ -131,7 +131,7 @@ public class JoinManager {
 		sock.getOutputStream().flush();
 		PrintWriter out = new PrintWriter(bw);
 		while (true) {
-			out.println("test");
+			//out.println("test");
 			//out.flush();
 			if (out.checkError()) {
 				out.flush();
