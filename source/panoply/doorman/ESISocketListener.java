@@ -31,23 +31,15 @@ public class ESISocketListener implements Runnable {
 		System.out.println("Running ExternalSphereInterface.");
 		SSLSocket sock;
 		BufferedReader br;
+		ESISession session;
+		Thread t;
 		while (true) {
 			try {
+				System.out.println("Waiting for new connection.");
 				sock = (SSLSocket) ssock.accept();
-
-				System.out.println("Got a connection.");
-				try {
-					sock.startHandshake();
-				} catch (SSLHandshakeException she) {
-					she.printStackTrace();
-
-				}
-				br = new BufferedReader(new InputStreamReader(sock
-						.getInputStream()));
-				br.read();
-				while (true) {
-					System.out.println(br.readLine());
-				}
+				session = new ESISession(sock);
+				t = new Thread(session);
+				t.start();
 			} catch (IOException ie) {
 				ie.printStackTrace();
 			}

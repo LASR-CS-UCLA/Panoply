@@ -29,7 +29,7 @@ public class Doorman implements Runnable {
 	ExternalSphereInterface esi = new ExternalSphereInterface();
 	//DiscoveryManager discmgr = new DiscoveryManager();
 	//AdvertManager advertmgr = new AdvertManager();
-	//JoinManager joinmgr = new JoinManager();
+	JoinManager joinmgr = new JoinManager();
 	
 	//connect to local sphere manager
 	}	
