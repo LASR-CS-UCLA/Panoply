@@ -8,6 +8,8 @@ class PolicyEngine
 {
 	public static String knowledgeBase = "policy.pl"; //Prolog file containing facts and rules
 
+	static String tempQueryResult;
+
 	public boolean addFact(String fact)
 	{
 		return true;
@@ -18,10 +20,8 @@ class PolicyEngine
 		return true;
 	}
 
-	public String queryResult(String knBase, String query)
+	public int queryResult(String knBase, String query)
 	{
-		String result = "";
-		
 		Query kbq = new Quer("consult('" + knBase + "')");
 		if(!kbq.hasSolution())
 			return null;
@@ -35,14 +35,32 @@ class PolicyEngine
 
 		// For now, use goal processing to test each case; later on, write a function to parse query string to extract variables, if any.
 		Hashtable[] qResult = q.allSolutions();
+		tempQueryResult = "";
+		
+		// Failed
 		if(qResult.length == 0)
-			return(NULL);
+			return(-1);
+		
+		// Succeeded
 		if(qResult.length == 1)
 			if(qResult[0].size() == 0)
-				return("");
+				return(0);
+		
+		// Result is set of bindings
 		for(int i=0;i<qResult.length;i++)
-		// Write sometihng here
-		return result;
+		{
+			Enumeration vars = qresult[i].keys;
+			for(int j=0;j<qResult[i].size();j++)
+			{
+				Object var = vars.nextElement();
+				tempQueryResult = tempQueryResult + (String)var + "=" + (String)(qResult[i].get(var));
+				if(j < qResult[i].size - 1)
+					tempQueryResult = tempQueryResult + ",";
+			}
+			if(i < qResult.length - 1)
+				tempQueryResult = tempQueryResult + ":";
+		}
+		return qResult.length;
 	}
 
 	// Computes all sets of policies that would satisfy the query
@@ -110,22 +128,36 @@ class Controller
 			return query;
 		}
 	}
+
+	/* Simple algorithm:
+	   If there is a request, let us just consider the request
+	   along with any "permanent" policies and offers displayed
+	   by the opposite party and see if they can be satisfied
+	   , and if not, find some way to get alternatives, or make
+	   requests for something that can satisfy the original
+	   request, or just send over the policy that would be
+	   violated if the request were granted.
+	*/
 }
 
-class PolicyManager
+class PolicyManagerState
 {
-	public static boolean TERMINATE_NEG;
 	public static final int START = 0;
 	public static final int INITIATE = 1;
 	public static final int SERVICE = 2;
 	public static final int EXPECT = 3;
 	public static final int PROCESS = 4;
 	public static final int STOP = 5;
+}
+
+class PolicyManager
+{
+	public static boolean TERMINATE_NEG;
 	
 	static int state;
 	// Placeholder for some kind of event listener channel
 	static DatagramSocket intEventIface;
-	static BufferedReader nmesg;
+	//static BufferedReader nmesg;
 	static Controller controller;
 
 	// Temporary placeholder for getting Policy Manager
@@ -143,10 +175,11 @@ class PolicyManager
 	{
 	}
 
-	public static startNegotiation()
+	public static NegotiationMessage startNegotiation()
 	{
 		state = INITIATE;
 		NegotiationMessage outMesg = controller.initNegMesg();
+		return outMesg;
 	}
 
 	// This is a placeholder for the local sphere wanting
@@ -156,9 +189,18 @@ class PolicyManager
 	{
 	}
 	
+	boolean verifyIntegrity(NegotiationMessage mesg)
+	{
+	}
+	
 	public static NegotiationMessage processMessage(NegotiationMessage mesg)
 	throws Exception
 	{
+		// Check if there's something wrong wiht the message
+		// that makes it's processing impossible or futile
+		if(!verifyIntegrity(mesg))
+			return NULL;
+	
 		/*if(state == START_STATE || nmesg == null)
 		{
 			TERMINATE_NEG = false;
@@ -187,15 +229,14 @@ class PolicyManager
 		switch(state)
 		{
 			case START:
-				if(mesg instanceof RequestMessage)
+				if(mesg.messageType == NegotiationMessageType.REQUEST)
 				{
 					state = SERVICE;
 					reply = serviceRequest(mesg);
 					return reply;
 				}
-				else if(mesg instanceof OfferMessage ||
-					mesg instanceof PolicyMessage ||
-					mesg instanceof ObligationMessage)
+				else if(mesg.messageType == NegotiationMessageType.OFFER ||
+					mesg.messageType == NegotiationMessageType.POLICY)
 				{
 					state = PROCESS;
 					reply = processReply(mesg);
@@ -211,19 +252,23 @@ class PolicyManager
 				break;
 
 			case EXPECT:
-				if(mesg instanceof RequestMessage)
+				if(mesg.messageType == NegotiationMessageType.REQUEST)
 				{
 					state = SERVICE;
 					reply = serviceRequest(mesg);
 					return reply;
 				}
-				else if(mesg instanceof OfferMessage ||
-					mesg instanceof PolicyMessage ||
-					mesg instanceof ObligationMessage)
+				else if(mesg.messageType == NegotiationMessageType.OFFER ||
+					mesg.messageType == NegotiationMessageType.POLICY)
 				{
 					state = PROCESS;
 					reply = processReply(mesg);
 					return reply;
+				}
+				else if(mesg.messageType == NegotiationMessageType.TERMINATE)
+				{
+					processFinal(mesg);
+					return NULL;
 				}
 				break;
 
@@ -243,7 +288,7 @@ class PolicyManager
 		}
 	}
 
-	public NegotiationMessage serviceRequest(NegotiationMessage mesg)
+	NegotiationMessage serviceRequest(NegotiationMessage mesg)
 	{
 		// Add something to preprocess message to extract semantic information like requests and source ID.
 		NegotiationMessage reply = controller.serviceRequest(mesg);
@@ -251,7 +296,7 @@ class PolicyManager
 		return reply;
 	}
 
-	public NegotiationMessage processReply(NegotiationMessage mesg)
+	NegotiationMessage processReply(NegotiationMessage mesg)
 	{
 		// Add something to preprocess message to extract semantic information like requests and source ID.
 		NegotiationMessage reply;
@@ -284,6 +329,10 @@ class PolicyManager
 		return reply;
 	}
 
+	void processFinal(NegotiationMessage mesg)
+	{
+	}
+
 	public PolicyManager()
 	{
 		controller = new Controller();
@@ -314,14 +363,17 @@ class SphereManager
 		buf = mesg.getBytes();
 		sphereManager.send(new DatagramPacket(buf,mesg.length(),localAddr,port));
 	}
-	
+
 	public static void main(String args[])
 	throws Exception
 	{
 		String spol;
 		String rpol = "";
+		NegotiationMessage rmesg;
+		NegotiationMessage smesg;
 		localAddr = InetAddress.getLocalHost();
-		
+	
+		pm = new PolicyManager();
 		pm.prepareForNegotiation();
 		
 		if((args[0]).equals("1"))
@@ -329,11 +381,17 @@ class SphereManager
 			sphereManager=new DatagramSocket(5555,localAddr);
 			while(true)
 			{
-				rpol = negRecv();
+				/*rpol = negRecv();
 				spol = pm.processPolicy(rpol);
 				negSend(spol, 5556);
 				if(pm.TERMINATE_NEG)
-					break;
+					break;*/
+				
+				// Receiving array of bytes
+				rpol = negRecv();
+				NegotiationMessage rmesg = formatMessage(rpol);
+				NegotiationMessage smesg = pm.processMessage(rmesg);
+				negSend(unformat(smesg), 5556);
 			}
 		}
 		else

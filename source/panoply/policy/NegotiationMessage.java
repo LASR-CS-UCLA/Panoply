@@ -22,6 +22,16 @@ import java.io.*;
 //	such an action request (how this can be done needs to be thought through).
 
 
+class NegotiationMessageType
+{
+	// Message type definitions
+	public static final int REQUEST = 1;
+	public static final int OFFER = 2;
+	public static final int POLICY = 3;
+	public static final int TERMINATION = 4;
+}
+
+
 class NegotationMessage
 {
 	// Maximum lengths of certain fields
@@ -29,12 +39,6 @@ class NegotationMessage
 	public final int MAX_SUPPORT = 50;
 	public final int MAX_OPTIONS = 50;
 
-	// Message type definitions
-	public static final int REQUEST = 1;
-	public static final int OFFER = 2;
-	public static final int POLICY = 3;
-	public static final int TERMINATION = 4;
-	
 	// Identity of sender
 	String sourceID;
 
@@ -75,6 +79,18 @@ class NegotationMessage
 		sourceID = sid;
 		destinationID = did;
 		messageType = type;
+	}
+
+	// Add parameters later to convert the IDs to proper format
+	// (like IP address, etc.) and return appropriate value.
+	public getSrc()
+	{
+		return sourceID;
+	}
+
+	public getDst()
+	{
+		return destinationID;
 	}
 }
 
