@@ -201,7 +201,7 @@ class Controller
 		String src = (pEngine.tempQueryResult[0].get("S")).toString();
 		res = pEngine.queryResult("","negotiator(P)");
 		String dst = (pEngine.tempQueryResult[0].get("P")).toString();
-		NegotiationMessage offer = new NegotiationMessage(src, dst, NegotiationMessageType.REQUEST);
+		NegotiationMessage offer = new NegotiationMessage(src, dst, NegotiationMessageType.OFFER);
 		offer.sidType = IDType.SPHERE;
 
 		String query = generateLocalQuery(req);
@@ -397,6 +397,7 @@ class Negotiation extends Thread
 	{
 		state = PolicyManagerState.INITIATE;
 		NegotiationMessage outMesg = controller.initNegMesg();
+		state = PolicyManagerState.EXPECT;
 		return outMesg;
 	}
 
@@ -436,6 +437,7 @@ class Negotiation extends Thread
 			if(msend.messageType == NegotiationMessageType.TERMINATE)
 				break;
 		}
+		System.out.println("Protocol terminated");
 		}catch(Exception e) {System.out.println(e.getMessage());}
 	}
 	
@@ -562,6 +564,7 @@ class Negotiation extends Thread
 			// and context
 			
 			reply = controller.processOffer(mesg);
+			System.out.println(reply.messageType);
 		}
 		else if (mesg.messageType == NegotiationMessageType.POLICY)
 		{

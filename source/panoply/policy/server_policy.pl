@@ -6,6 +6,10 @@ member(X) :-
 	possess(X,Y),
 	validCertificate(Y).
 
+candidate(nsphere).
+
+possess(nsphere,ucla).
+
 validCertificate(ucla).
 validCertificate(boelter).
 validCertificate(X) :-
@@ -16,6 +20,8 @@ validCertificate(X) :-
 validAuthority(Y) :-
 	member(Y),
 	delegationPriv(Y).
+
+validSign(delegator(ucla),ucla).
 
 delegationPriv(kevin).
 
