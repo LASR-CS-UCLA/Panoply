@@ -13,5 +13,7 @@ package panoply.doorman;
  * Window - Preferences - Java - Code Style - Code Templates
  */
 public interface DiscoveryIface {
+	abstract public void start();
+	abstract public void stop();
 	
 }
