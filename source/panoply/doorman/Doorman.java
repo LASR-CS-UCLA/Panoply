@@ -22,9 +22,14 @@ import panoply.network.*;
 public class Doorman implements Runnable {
 	SphereManager sm;
 	Network isinet;
+	protected String spherename;
+	protected String sphereif;
 	
 	public Doorman(SphereManager spheremgr) {
 	sm = spheremgr;
+	spherename = sm.spherename;
+	sphereif = sm.sphereif;
+	
 	isinet = sm.getISInet(); //Get the external SphereManager network structure
 	//start our external Sphere Interface
 	ExternalSphereInterface esi = new ExternalSphereInterface(this);

@@ -7,7 +7,7 @@
 package panoply.sphere;
 
 import java.io.*;
-import java.net.ServerSocket;
+import java.net.*;
 import javax.net.ssl.*;
 import java.security.*;
 import java.security.cert.*;
@@ -50,7 +50,8 @@ public class InternalSphereInterface {
 
 
 	void initializeSSL() throws IOException {
-	System.out.println("ISI: initializing SSL");
+	
+	boolean boundport = false; 
 	FileInputStream fis = null;
 	try {
 		sslctx = SSLContext.getInstance("TLS");
@@ -123,12 +124,24 @@ public class InternalSphereInterface {
 	System.out.println("Found cert " + aliases[0]);
 
 	ssfactory = sslctx.getServerSocketFactory();
-	ss = ssfactory.createServerSocket(isinet.getPort(),10,isinet.getGateway());
+	ss = bindServerSocket(ssfactory, isinet.getPort(),10,isinet.getGateway());
+	isinet.setPort(ss.getLocalPort());
+
 	ss.setReuseAddress(true);
 	((SSLServerSocket) ss).setNeedClientAuth(true);
+	}
 
-}
-
+	public ServerSocket bindServerSocket(SSLServerSocketFactory ssf, int port, int backlog, InetAddress ip) throws IOException {
+	    ServerSocket ssock = null;
+	    try {
+	    ssock = ssf.createServerSocket(port,backlog,ip);
+	    } catch (BindException be) {
+	        ssock = bindServerSocket(ssf, port+1, backlog, ip);
+	    }
+	    return ssock;
+	}
+	    
+	
 
 
 	

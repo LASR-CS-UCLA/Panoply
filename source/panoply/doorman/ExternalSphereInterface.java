@@ -4,11 +4,15 @@
 package panoply.doorman;
 
 import java.io.*;
+import java.net.BindException;
+import java.net.InetAddress;
 import java.net.ServerSocket;
 import javax.net.ssl.*;
+
 import java.security.*;
 import java.security.cert.*;
 
+import panoply.network.Network;
 import panoply.security.*;
 
 /**
@@ -28,8 +32,11 @@ public class ExternalSphereInterface {
     SSLServerSocketFactory ssfactory;
     SSLContext sslctx;
     ServerSocket ssock;
+    Network esinet;
     
     public ExternalSphereInterface(Doorman dm) {
+        esinet = new Network(dm.spherename, dm.sphereif);
+		esinet.setPort(1066); // ESI port
         ESISocketListener esl;
         try {
             initializeSSL();
@@ -104,13 +111,23 @@ public class ExternalSphereInterface {
         }
         System.out.println("Found cert " + aliases[0]);
         
-        ssfactory = sslctx.getServerSocketFactory();
-        ss = ssfactory.createServerSocket(1066);
-        ss.setReuseAddress(true);
-        ((SSLServerSocket) ss).setNeedClientAuth(true);
-        
-    }
-    
+        ssfactory = sslctx.getServerSocketFactory();    
+		ss = bindServerSocket(ssfactory, esinet.getPort(),10,esinet.getGateway());
+		esinet.setPort(ss.getLocalPort());
+	
+		ss.setReuseAddress(true);
+		((SSLServerSocket) ss).setNeedClientAuth(true);
+		}
+
+	public ServerSocket bindServerSocket(SSLServerSocketFactory ssf, int port, int backlog, InetAddress ip) throws IOException {
+	    ServerSocket ssock = null;
+	    try {
+	    ssock = ssf.createServerSocket(port,backlog,ip);
+	    } catch (BindException be) {
+	        ssock = bindServerSocket(ssf, port+1, backlog, ip);
+	    }
+	    return ssock;
+	}
     
     
     

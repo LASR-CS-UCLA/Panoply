@@ -21,8 +21,8 @@ public class SphereManager implements Runnable {
 	InternalSphereInterface isi;
 	EventProcessor eventprocessor;
 	Thread eventprocessorthread;
-	protected String spherename; 
-	protected String sphereif; //assuming single interface initially
+	public String spherename; //store the sphere's name
+	public String sphereif;   //assuming single interface initially
 	
 	public SphereManager(String name, String iface) {
 	    spherename = name;
