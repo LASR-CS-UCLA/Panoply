@@ -1,3 +1,5 @@
+package panoply.policy;
+
 import java.io.*;
 import java.lang.*;
 import java.net.*;
@@ -348,15 +350,52 @@ class PolicyManager
 	}
 }
 
+class Connection extends Thread
+{
+	Socket conn = null;
+	SphereManager sMan;
+	ObjectOutputStream outConn = null;
+	ObjectInputStream inConn = null;
+	
+	public Connection(Socket s, SphereManager sm, boolean initiator)
+	{
+		conn = s;
+		sMan = sm;
+		if(initiator)
+		{
+			outConn = new ObjectOutputStream(conn.getOutputStream());
+			inConn = new ObjectInputStream(conn.getInputStream());
+		}
+		else
+		{
+			inConn = new ObjectInputStream(conn.getInputStream());
+			outConn = new ObjectOutputStream(conn.getOutputStream());
+		}
+		this.start();
+	}
+	
+	public void run()
+	{
+		if(initiator)
+		{
+			// Send something
+		}
+		while(true)
+		{
+			// Wait for something
+		}
+	}
+}
+
 class SphereManager
 {
 	static PolicyManager pm;
-	static DatagramSocket sphereManager;
-	static ServerSocket sphRecv;
-	static Socket sphSend;
+	//static DatagramSocket sphereManager;
+	static ServerSocket sphereManager;
+	Socket sphereConnection;
 	static InetAddress localAddr;
 	
-	public static String negRecv()
+	public static NegotiationMessage negRecv()
 	throws IOException
 	{
 		/*byte buf[]=new byte[100];
@@ -364,15 +403,19 @@ class SphereManager
 		sphereManager.receive(dp);
 		String mesg = new String(dp.getData());
 		return mesg;*/
-		
 	}
 
 	public static void negSend(String mesg, int port)
 	throws IOException
 	{
-		byte buf[]=new byte[100];
+		/*byte buf[]=new byte[100];
 		buf = mesg.getBytes();
-		sphereManager.send(new DatagramPacket(buf,mesg.length(),localAddr,port));
+		sphereManager.send(new DatagramPacket(buf,mesg.length(),localAddr,port));*/
+		
+		NegotiationMessage msend; // Format mesg into msend
+		ObjectOutputStream oos = sphereConnection.getOutputStream();
+		oos.writeObject(msend);
+		oos.flush();
 	}
 
 	public static void main(String args[])
@@ -390,8 +433,9 @@ class SphereManager
 		if((args[0]).equals("1"))
 		{
 			//sphereManager=new DatagramSocket(5555,localAddr);
-			sphRecv = new ServerSocket(5555);
-			sphSend = new Socket(InetAddress("131.179.192.156"),5556);
+			sphereManager = new ServerSocket(5555);
+			sphereConnection = new Socket(InetAddress("131.179.192.156"),5556);
+			sphereConnection = spheremanager.accept();
 			
 			while(true)
 			{
