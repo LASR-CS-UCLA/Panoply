@@ -14,6 +14,14 @@ package panoply.event;
  */
 public class DoormanEvent extends Event {
 	public DoormanEvent() {
-		super();
+        super();
+        this.type = Event.EventType.DOORMAN;
+        
 	}
+    public DoormanEvent(Event.EventSubType subtype) {
+        super();
+        this.type = Event.EventType.DOORMAN;
+        this.subType = subtype;
+        
+    }
 }

@@ -26,11 +26,14 @@ public class Event implements Comparable, Serializable {
     //MEMBERSHIP
     //SECURITY
     
-    public enum EventSubType { START, STOP, UPDATE, REGISTER, REQUEST, RESPONSE, IN, OUT}
+    public enum EventSubType { START, STOP, PAUSE, BACK, FORWARD, SET, GET, UPDATE, REGISTER, REQUEST, RESPONSE, IN, OUT, ERROR, SUCCESS}
+   
     
-    public EventType type;
-    public EventSubType subType;
-    public String supplemental;
+    EventType type;
+    EventSubType subType;
+    String supplemental;
+    //SphereID eventproducer; //who created this event?
+    //EventSignature signature; //signature over the serialized event
     
     long eventID;
     public Object attachment;
@@ -48,5 +51,37 @@ public class Event implements Comparable, Serializable {
         } catch (ClassCastException ce) {
             return 0; //objects are incomparable
         }
+    }
+
+    public Object getAttachment() {
+        return attachment;
+    }
+
+    public void setAttachment(Object attachment) {
+        this.attachment = attachment;
+    }
+
+    public EventSubType getSubType() {
+        return subType;
+    }
+
+    public void setSubType(EventSubType subType) {
+        this.subType = subType;
+    }
+
+    public String getSupplemental() {
+        return supplemental;
+    }
+
+    public void setSupplemental(String supplemental) {
+        this.supplemental = supplemental;
+    }
+
+    public EventType getType() {
+        return type;
+    }
+
+    public void setType(EventType type) {
+        this.type = type;
     }
 }

@@ -1,6 +1,12 @@
 package panoply.apps;
 
+import static java.net.InetAddress.getByName;
+
 import java.io.*;
+import java.net.InetAddress;
+import panoply.event.*;
+import panoply.network.*;
+import panoply.test.*;
 
 public class CommandLineInterface extends Interface {
    protected BufferedReader in;
@@ -24,7 +30,8 @@ public class CommandLineInterface extends Interface {
 
     
     protected Interface runInterface() {
-      setupThread(Thread.currentThread());
+      SphereApp sa = SphereApp.getSphereApp();
+        setupThread(Thread.currentThread());
       try {
 	  while(true) {
 	      out.print("Sphere Client> ");
@@ -44,9 +51,24 @@ public class CommandLineInterface extends Interface {
 	      
 	      else if(s.startsWith("connect")) {
 	          String sphereaddr = s.replaceAll("connect","");
-
+              Network spherenet = new Network(sphereaddr);
+              JoinEvent je = new JoinEvent(spherenet);
+              assert(sa != null);
+              assert(je != null);
+              sa.queueEvent(je);
 	      }
-	  }
+          else if(s.equals("play")) {
+              if(sa instanceof MediaRemote) {
+                  ((MediaRemote) sa).start();
+              }
+          }
+          else if(s.equals("pause")) {
+              if(sa instanceof MediaRemote) {
+                  ((MediaRemote) sa).stop();
+              }
+          }
+
+      }
 	  
       } catch(Exception e){e.printStackTrace();}		
     return this; 

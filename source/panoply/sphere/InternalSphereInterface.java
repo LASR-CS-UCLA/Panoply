@@ -13,6 +13,7 @@ import java.security.*;
 import java.security.cert.*;
 
 import panoply.security.*;
+import panoply.utils.debug.Debug;
 import panoply.network.*;
 /**
  * @author kfe
@@ -89,7 +90,7 @@ public class InternalSphereInterface {
 		keymgrs[0] = (KeyManager) pkm;
 
 	} catch (NoSuchAlgorithmException NSAE) {
-		System.err.println("SSLContext cannot find JSSE protocols!");
+        if(Debug.on) Debug.println("SSLContext cannot find JSSE protocols!");
 		NSAE.printStackTrace();
 	} catch (KeyStoreException kse) {
 		kse.printStackTrace();
@@ -106,7 +107,7 @@ public class InternalSphereInterface {
 
 	String aliases[] = pkm.getServerAliases("RSA", null);
 	if (aliases == null) {
-		System.out.println("ClientAliases are null.");
+        if(Debug.on) Debug.println("ClientAliases are null.");
 		CertCreator cc = new CertCreator(ks, "localsphere");
 		ptm.reloadKeyStore();
 		pkm.reloadKeyStore();
@@ -119,7 +120,7 @@ public class InternalSphereInterface {
 		}
 		fos.close();
 	}
-	System.out.println("ISI: Found cert " + aliases[0]);
+    if(Debug.on) Debug.println("ISI: Found cert " + aliases[0]);
 
 	ssfactory = sslctx.getServerSocketFactory();
 	ss = bindServerSocket(ssfactory, isinet.getPort(),10,isinet.getGateway());

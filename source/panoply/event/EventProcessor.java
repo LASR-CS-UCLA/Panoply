@@ -56,7 +56,8 @@ public class EventProcessor implements Runnable {
      * Called by SphereManager as new events are generated or delivered
      */
     public void queueEvent(Event event) {
-        eventQueue.add(event); //insert the incoming event into the queue
+        if(Debug.on) Debug.println("EventProcessor: queued incoming event");
+        eventQueue.offer(event); //insert the incoming event into the queue
     }
     
     public void removeEventRecipient(EventReceiver er) {
@@ -64,11 +65,16 @@ public class EventProcessor implements Runnable {
     }
     
     public void registerEventRecipient(EventReceiver er) {
+        if(Debug.on) Debug.println("EventProcessor: Trying to register event interest");
+        
         String[] supplemental = null;
         EnumSet<Event.EventType> interesttypes = null;
         Vector<EventReceiver> ver = null;
         interesttypes = er.getEventInterest();
-        if(interesttypes == null) return;
+        if(interesttypes == null) { 
+            if(Debug.on) Debug.println("EventProcessor: null interest types"); 
+            return; 
+        }
         if(Debug.on) Debug.println("EventProcessor: got event registry");
         for(Event.EventType eventtype : interesttypes) {
             baseEventReceivers[eventtype.ordinal()].add(er);
@@ -95,6 +101,7 @@ public class EventProcessor implements Runnable {
                 }
             }
         }
+        
     }
     
     //main event handling loop
@@ -102,23 +109,38 @@ public class EventProcessor implements Runnable {
     //and dispatches it to the appropriate component or relation
     public void run() {
         Event event;
-        while(true) { 
+        Vector<EventReceiver> receivers;
+        while(true) {             
             event = eventQueue.poll();
             if(event == null) {
                 Thread.yield();
                 continue; 
             }
             else {
+                if(Debug.on) Debug.println("EventProcessor: Processing queued event");
                 if(event.type == Event.EventType.APPLICATION) {
                     System.out.println("Got application event.");
                     if(event.supplemental != null) {
-                        supplementalReceivers.get(event.supplemental);
+                        System.out.println("EventProcessor: app event is of type " + event.supplemental);
+                        receivers = supplementalReceivers.get(event.supplemental);
+                        if(receivers !=null) {
+                            if(Debug.on) Debug.println("EventProcessor: dispatching app event");
+                            for(EventReceiver er : receivers) {
+                                er.queueEvent(event);
+                                continue;
+                            }
+                        }
                     }
                 }
                 else {
-                    Vector<EventReceiver> receivers = baseEventReceivers[event.type.ordinal()];
-                    for(EventReceiver er : receivers) {
-                        er.queueEvent(event);
+                    if(Debug.on) Debug.println("EventProcessor: checking for receivers");
+                    receivers = baseEventReceivers[event.type.ordinal()];
+                    if(receivers != null) {
+                        for(EventReceiver er : receivers) {
+                            if(Debug.on) Debug.println("EventProcessor: dispatching control event");
+                            er.queueEvent(event);
+                            continue;
+                        }
                     }
                 }
             }

@@ -7,6 +7,8 @@
 package panoply.event;
 
 import panoply.event.*;
+
+import java.io.Serializable;
 import java.util.EnumSet;
 
 /**
@@ -15,7 +17,7 @@ import java.util.EnumSet;
  * TODO To change the template for this generated type comment go to
  * Window - Preferences - Java - Code Style - Code Templates
  */
-public abstract class EventDispatcher implements EventReceiver {
+public abstract class EventDispatcher implements EventReceiver, Serializable {
 
     /**
      * 

@@ -56,6 +56,7 @@ public class Network implements Serializable {
   
     public Network(String netstr) {
         String gwstring;
+        netstr = netstr.trim();
         int index = netstr.indexOf(':');
         gwstring = netstr.substring(0,index);
         port = Integer.parseInt(netstr.substring(index+1));

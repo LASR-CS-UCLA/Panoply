@@ -15,6 +15,7 @@ import javax.net.ssl.SSLContext;
 import javax.net.ssl.TrustManagerFactory;
 import javax.net.ssl.X509ExtendedKeyManager;
 import javax.net.ssl.X509TrustManager;
+import panoply.utils.debug.*;
 
 /**
  * @author kfe
@@ -61,7 +62,7 @@ public void 	checkServerTrusted(X509Certificate[] chain, String authType)  throw
 	  if ((chain != null) && (chain.length == 1)) //self-signed
       {
               X509Certificate certificate = chain[0];
-	  		  System.out.println("Accepting self-signed certificate for " + certificate.getSubjectX500Principal());
+              if(Debug.on) Debug.println("Accepting self-signed certificate for " + certificate.getSubjectX500Principal());
               try {
               certificate.verify(certificate.getPublicKey(),"SunJSSE");
               } catch(NoSuchAlgorithmException nsae) {

@@ -13,14 +13,22 @@ import panoply.network.Network;
  * TODO To change the template for this generated type comment go to
  * Window - Preferences - Java - Code Style - Code Templates
  */
-public class JoinEvent extends Event {
+public class JoinEvent extends DoormanEvent {
     
     Network netconf = null; //network config
     //SphereID sid;
     
-    public JoinEvent() {
+
+    public JoinEvent() {;
+    this.type = Event.EventType.DOORMAN;
+    
+    }
+
+    
+    public JoinEvent(Network net) {
         this.type = Event.EventType.DOORMAN;
         this.subType = Event.EventSubType.REQUEST;
+        netconf = net;
     }
 
     public Network getNetwork() {

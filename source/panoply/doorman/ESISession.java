@@ -8,11 +8,12 @@ package panoply.doorman;
 
 
 import java.io.*;
-
+import java.net.InetAddress;
 import javax.net.ssl.SSLHandshakeException;
 import javax.net.ssl.SSLSocket;
 
 import panoply.event.*;
+import panoply.utils.debug.Debug;
 
 /**
  * @author kfe
@@ -35,44 +36,54 @@ public class ESISession implements Runnable {
     }
     
     public void run() {
-       try {
+       InetAddress addr;
+        try {
             sock.startHandshake();
         } catch (SSLHandshakeException she) {
             she.printStackTrace();
         } catch(IOException ie) {
             ie.printStackTrace();
         }
-        System.out.println("ESISession: SSL handshake completed.");
-        //determine if incoming supplicant will be allowed to
-        //advance to candidacy in the sphere
-        //
-        // * check with trust manager/policy manager
-        // * enrollment?
-        //
-        //
-        //if not, shutdown socket
-        //else, tell the top level doorman that we've got a candidate
+        if(Debug.on) Debug.println("ESISession: SSL handshake completed.");
         
         
         
         try {
-            ois = new ObjectInputStream(sock.getInputStream());
             oos = new ObjectOutputStream(sock.getOutputStream());
+            ois = new ObjectInputStream(sock.getInputStream());
+
         } catch (IOException ioe) {ioe.printStackTrace();}
         try {
             try {
                 je_query = (JoinEvent) ois.readObject(); 
-                //examine query, tell the Doorman, 
-                //determine if we want this member
-                dm.deliverEvent(new SupplicantEvent(sock.getInetAddress()));
+                
+                //TODO: determine if incoming supplicant will be allowed to
+                //advance to candidacy in the sphere
+                //
+                // * check with trust manager/policy manager
+                // * enrollment?
+                //
+                //
+                //if not, shutdown socket
+                //else, tell the top level doorman that we've got a candidate
+                
+                
+                
+                
+                addr = sock.getInetAddress();
+                //TODO: need to send JoinEvent with other info besides IP
+                dm.queueEvent(new SupplicantEvent(sock.getInetAddress()));
                 
                 //assume yes, create response with embedded ISI info
                 
                 je_resp = new JoinEvent();
                 je_resp.setNetwork(dm.isinet);
                 
+                //tell DM
+                dm.acquiredCandidate(addr, je_query);
                 //push event out to the supplicant
                 oos.writeObject(je_resp);
+                
             } catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();}
             finally {
                 sock.close();

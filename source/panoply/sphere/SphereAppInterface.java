@@ -8,7 +8,7 @@ import panoply.event.*;
 import panoply.network.*;
 import panoply.utils.debug.*;
 
-public class SphereAppInterface implements Runnable, EventReceiver {
+public class SphereAppInterface implements Runnable {
 
     
     static final public int APP_INCOMING_PORT = 2010;
@@ -38,33 +38,19 @@ public class SphereAppInterface implements Runnable, EventReceiver {
         //find out if this is a registration event, if so, attach the channel
         //so the EventProcessor can talk back to the app
         
-        if(evt.type == Event.EventType.EVENT && evt.subType == Event.EventSubType.REGISTER) {
+        if(evt.getType() == Event.EventType.EVENT && evt.getSubType() == Event.EventSubType.REGISTER) {
             if (Debug.on) {
                 Debug.println("Attaching application channel to event");
             }
-            channel.attachment = evt.attachment;
+            channel.attachment = (EventReceiver) evt.attachment;
 
             evt.attachment = channel;
         }
+        if (Debug.on) {
+            Debug.println("SphereAppInterface: queuing app to SphereManager");
+        }
+     
         sm.queueEvent(evt);
-    }
-
-//  EventReceiver interface
-
-    public void queueEvent(Event evt) {
-        
-    }
-    public EnumSet getEventInterest() {
-        // TODO Auto-generated method stub
-        return null;
-    }
-
-    /* (non-Javadoc)
-     * @see panoply.event.EventReceiver#getSupplementalEventInterest()
-     */
-    public String[] getSupplementalEventInterest() {
-        // TODO Auto-generated method stub
-        return null;
     }
 
     
@@ -123,7 +109,7 @@ class SphereAppChannel implements EventReceiver, Runnable {
     SphereAppInterface localSphere = null;
     ObjectInputStream ois = null;
 	ObjectOutputStream oos = null;
-	Object attachment = null;
+	EventReceiver attachment = null;
 	
     SphereAppChannel(Socket s, SphereAppInterface caller) {
         sock = s;
@@ -131,24 +117,35 @@ class SphereAppChannel implements EventReceiver, Runnable {
     }
     
     public void run() {
-    
-    try {	
-    ois = new ObjectInputStream(sock.getInputStream());
-	oos = new ObjectOutputStream(sock.getOutputStream());
-    oos.flush();
-    sock.getOutputStream().flush();
-
-    } catch (IOException ioe) {ioe.printStackTrace();}
-	try {
-	    try {
-	    event = (Event) ois.readObject();
-		localSphere.receivedAppEvent(event, this);
-	    } catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();}
-	}	catch (IOException ioe) {ioe.printStackTrace();}
-	
-	localSphere.queueEvent(event);
+        
+        try {	
+            ois = new ObjectInputStream(sock.getInputStream());
+            oos = new ObjectOutputStream(sock.getOutputStream());
+            oos.flush();
+            sock.getOutputStream().flush();
+            
+        } catch (IOException ioe) {ioe.printStackTrace();}
+        try {
+            while(true) {
+                try {
+                    event = (Event) ois.readObject();
+                } catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();}
+                  catch (EOFException eof) {oos.close(); ois.close(); sock.close(); break;}
+                
+                if(event !=null) {
+                    if(Debug.on) Debug.println("SphereAppChannel: Got event from application");
+                    localSphere.receivedAppEvent(event, this);
+                }
+            }
+         } catch (IOException ie) {ie.printStackTrace();}
+        finally { try {
+            oos.close(); ois.close(); sock.close();
+        } catch (IOException ie) {ie.printStackTrace();}
+        }
     }
-    
+        
+        
+        
     //Events for this application are written out over our ObjectOutputStream
     public void queueEvent(Event evt) {
         try { 
@@ -160,15 +157,15 @@ class SphereAppChannel implements EventReceiver, Runnable {
         }
     }
     public EnumSet getEventInterest() {
-        // TODO Auto-generated method stub
-        return null;
+        if(attachment !=null) return attachment.getEventInterest();
+        else return null;
     }
 
     /* (non-Javadoc)
      * @see panoply.event.EventReceiver#getSupplementalEventInterest()
      */
     public String[] getSupplementalEventInterest() {
-        // TODO Auto-generated method stub
-        return null;
+        if(attachment !=null) return attachment.getSupplementalEventInterest();
+        else return null;
     }
 }

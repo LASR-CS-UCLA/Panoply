@@ -13,6 +13,7 @@ import java.security.*;
 
 import panoply.network.Network;
 import panoply.security.*;
+import panoply.utils.debug.Debug;
 
 /**
  * @author kfe
@@ -79,7 +80,7 @@ public class ExternalSphereInterface {
             keymgrs[0] = (KeyManager) pkm;
             
         } catch (NoSuchAlgorithmException NSAE) {
-            System.err.println("SSLContext cannot find JSSE protocols!");
+            if(Debug.on) Debug.println("SSLContext cannot find JSSE protocols!");
             NSAE.printStackTrace();
         } catch (KeyStoreException kse) {
             kse.printStackTrace();
@@ -95,7 +96,7 @@ public class ExternalSphereInterface {
         
         String aliases[] = pkm.getServerAliases("RSA", null);
         if (aliases == null) {
-            System.out.println("ClientAliases are null.");
+            if(Debug.on) Debug.println("ClientAliases are null.");
             CertCreator cc = new CertCreator(ks, "localsphere");
             ptm.reloadKeyStore();
             pkm.reloadKeyStore();
@@ -108,11 +109,12 @@ public class ExternalSphereInterface {
             }
             fos.close();
         }
-        System.out.println("ESI: Found cert " + aliases[0]);
+        if(Debug.on) Debug.println("ESI: Found cert " + aliases[0]);
         
         ssfactory = sslctx.getServerSocketFactory();    
 		ss = bindServerSocket(ssfactory, esinet.getPort(),10,esinet.getGateway());
 		esinet.setPort(ss.getLocalPort());
+        if(Debug.on) Debug.println("ESI is at  " + esinet.getGateway() +":"+esinet.getPort());
 	
 		ss.setReuseAddress(true);
 		((SSLServerSocket) ss).setNeedClientAuth(true);

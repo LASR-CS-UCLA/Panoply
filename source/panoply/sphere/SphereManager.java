@@ -19,25 +19,34 @@ import panoply.network.Network;
 public class SphereManager implements Runnable {
 	InternalSphereInterface isi;
 	EventProcessor eventprocessor;
-	Thread eventprocessorthread;
+	RelationManager relationmanager;
+    SphereAppInterface sai;
+
+    Thread eventprocessorthread;
 	Thread saithread;
-	SphereAppInterface sai;
+    Thread rmthread;
 	public String spherename; //store the sphere's name
 	public String sphereif;   //assuming single interface initially
 	
 	public SphereManager(String name, String iface) {
 	    spherename = name;
 	    sphereif = iface;
-	    isi = new InternalSphereInterface(this);
-	    eventprocessor = new EventProcessor();
+	    
+        isi = new InternalSphereInterface(this); //ISI launches own listener
+        eventprocessor = new EventProcessor();
 	    eventprocessorthread = new Thread(eventprocessor);
 	    eventprocessorthread.start();
 	    
 	    sai = new SphereAppInterface(this);
 	    Thread saithread = new Thread(sai);
 	    saithread.start();
+        
+        //Create and start RelationManager
+        relationmanager = new RelationManager(this);
+        Thread rmthread = new Thread(relationmanager);
+        rmthread.start();
+        
 	    
-	    System.out.println("Sphere Manager: initiated");
 	}
 	
 	public void queueEvent(Event evt) {

@@ -18,6 +18,7 @@ import javax.net.ssl.SSLHandshakeException;
 import javax.net.ssl.SSLSocket;
 
 import panoply.event.*;
+import panoply.utils.debug.Debug;
 
 /**
  * @author kfe
@@ -46,13 +47,14 @@ public class ISISession implements Runnable {
 		} catch(IOException ie) {
 			ie.printStackTrace();
 		}
-		System.out.println("ISISession: SSL handshake completed.");
+        if(Debug.on) Debug.println("ISISession: SSL handshake completed.");
 		
 		//sm.deliverEvent(new CandidateEvent(sock.getInetAddress()));
         
         try {
-            ois = new ObjectInputStream(sock.getInputStream());
             oos = new ObjectOutputStream(sock.getOutputStream());
+            ois = new ObjectInputStream(sock.getInputStream());
+            
         } catch (IOException ioe) {ioe.printStackTrace();}
         try {
             try {
@@ -67,22 +69,14 @@ public class ISISession implements Runnable {
                 
                 //push event out to the supplicant
                 oos.writeObject(je_resp);
+  
+                //generate child message, send SphereHandle over to RelationManager
+                
+//                sm.queueEvent(new MemberEvent(MemberEvent.Relation.CHILD, ));
+
             } catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();}
-            finally {
-                sock.close();
-            }
         }       catch (IOException ioe) {ioe.printStackTrace();}
 		
-		
-		
-		try {
-		br = new BufferedReader(new InputStreamReader(sock
-				.getInputStream()));
-		br.read();
-		} catch(IOException ie) {
-			ie.printStackTrace();
-		}
-	
 	}
 	
 }

@@ -22,6 +22,7 @@ public class SphereApp implements EventReceiver {
 
     private Interface clientinterface;
     public static AppSphereHandle localsphere;
+    public static SphereApp sphereapp;
     
     public Network nc;
 
@@ -190,7 +191,17 @@ public class SphereApp implements EventReceiver {
 
       return propsFilename;
    }
- /**
+ 
+   //static method to return the current instance of the SphereApplication
+   public static SphereApp getSphereApp() {
+       return sphereapp;
+   }
+   
+   public void setSphereApp(SphereApp sa) {
+       sphereapp = sa;
+   }
+   
+   /**
     * Given the command line arguments, initialize the global data 
     * structures, and start the required daemon threads.  In particular,
     * the properites file is read, the verbosity and measurement levels
@@ -233,7 +244,7 @@ public class SphereApp implements EventReceiver {
     * @return No return value.
     * @see panoply.apps.Interface#createAndStart
     */
-   protected void go(String[] args) {
+   protected void go(String[] args, EventReceiver er) {
       try {
          initialize(args);
       } catch (Throwable e) {
@@ -243,7 +254,7 @@ public class SphereApp implements EventReceiver {
       
       Network localnet = new Network("local","lo");
       localnet.setPort(SphereAppInterface.APP_INCOMING_PORT);
-      localsphere = new AppSphereHandle(localnet);
+      localsphere = new AppSphereHandle(localnet, er);
    
    
    
@@ -251,8 +262,7 @@ public class SphereApp implements EventReceiver {
    
    //EventReceiver interface
    public void queueEvent(Event evt) {
-       // TODO Auto-generated method stub
-
+       System.out.println("SphereApp queueevent() method called");
    }
 
    public EnumSet getEventInterest() {

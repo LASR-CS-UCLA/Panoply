@@ -8,12 +8,15 @@ package panoply.sphere;
 
 import java.io.*;
 import java.net.*;
+
 import javax.net.ssl.*;
 import java.security.*;
 import java.util.EnumSet;
+import java.util.concurrent.PriorityBlockingQueue;
 
 import panoply.security.*;
 import panoply.sphere.*;
+import panoply.utils.debug.Debug;
 import panoply.network.*;
 import panoply.event.*;
 
@@ -23,7 +26,7 @@ import panoply.event.*;
  * TODO To change the template for this generated type comment go to Window -
  * Preferences - Java - Code Style - Code Templates
  */
-public class RelationManager {
+public class RelationManager implements Runnable, EventReceiver {
     SphereManager sm; //my parent doorman
     
     KeyManager keymgrs[] = new KeyManager[1];
@@ -36,6 +39,7 @@ public class RelationManager {
     SecureRandom sr = new SecureRandom();
     SSLSocketFactory sf;
     SSLContext sslctx;
+    PriorityBlockingQueue<Event> eventQueue;
     
     public RelationManager(SphereManager sm) {
         this.sm = sm;
@@ -45,32 +49,10 @@ public class RelationManager {
             // TODO Auto-generated catch block
             e.printStackTrace();
         }
+        //create event queue
+        eventQueue = new PriorityBlockingQueue<Event>(100);
         
-        // Automatically join a new 
-        Event registerAutoJoins = new Event();
-        registerAutoJoins.type = Event.EventType.EVENT;
-        registerAutoJoins.subType = Event.EventSubType.REGISTER;
-        registerAutoJoins.attachment = new EventDispatcher() {
-            public void queueEvent(Event evt) {
-                if(evt instanceof CandidateEvent) {
-                    if(evt.subType == Event.EventSubType.OUT) { //outgoing connection formed
-                        System.out.println("RelationManager: Got outgoing candidacy event");
-                        try {
-                            connect((SphereHandle) evt.attachment);
-                        } catch (UnknownHostException uhe) {
-                            System.err.println("RelationManager: Cannot connect to " + ((SphereHandle) evt.attachment));
-                        }
-                    }
-                }
-            }
-            
-            public EnumSet getEventInterest() {
-                return EnumSet.of(Event.EventType.DOORMAN);
-            }
-            
-        };
-        
-        sm.queueEvent(registerAutoJoins);
+        sm.queueEvent(new EventInterest(this));
         
     }
     
@@ -82,60 +64,48 @@ public class RelationManager {
      **************************************************************************/
     
     public void connect(SphereHandle sh) throws UnknownHostException {
-        BufferedReader br = null;
-        BufferedWriter bw = null;
-        String result;
+        ObjectOutputStream oos = null;
+        ObjectInputStream ois = null;
+        JoinEvent je_query = null;
+        JoinEvent je_resp = null;
+        SSLSocket sock = null;
         
-        // connect to external Doorman
-        // provide any necessary credentials
         
         try {
-            SSLSocket sock = (SSLSocket) sh.connectExternal(sf);
-            
+               
+            sock = (SSLSocket) sh.connectInternal(sf);
             sock.setUseClientMode(true);
             sock.startHandshake();
-            br = new BufferedReader(
-                    new InputStreamReader(sock.getInputStream()));
-            bw = new BufferedWriter(new OutputStreamWriter(sock
-                    .getOutputStream()));
-            PrintWriter out = new PrintWriter(bw);
-            out.flush();
-            System.out
-            .println("RelationshipManager: connected to remote sphere.");
-            result = br.readLine(); //result from remote Sphere
-            sock.close();
-            if(result.equals("Denied")) {
-                System.out.println("Denied access!");
-            }
-            else {
-                //send an event to our sphere manager indicating a successful sphere connection
-                sh.setInternal(new Network(result));
-                //dm.achievedCandidateStatus(sh);
-                
-                sock = (SSLSocket) sh.connectInternal(sf);
-                sock.setUseClientMode(true);
-                sock.startHandshake();
-                // System.out.println("Started handshake.");
-                
-                br = new BufferedReader(
-                        new InputStreamReader(sock.getInputStream()));
-                bw = new BufferedWriter(new OutputStreamWriter(sock
-                        .getOutputStream()));
-                // bw.write(' ');
-                
-                // sock.getOutputStream().flush();
-                
-                out = new PrintWriter(bw);
-                out.flush();
-                System.out.println("JoinManager: completed SSL handshake with ISI.");
-            }
-        } catch (IOException ie) {
-            ie.printStackTrace();
-        }
+            
+            //TODO: put some useful info in the JoinEvent
+            je_query = new JoinEvent();
         
-        
+            ois = new ObjectInputStream(sock.getInputStream());
+            oos = new ObjectOutputStream(sock.getOutputStream());
+        } catch (IOException ioe) {ioe.printStackTrace();}
+        try {
+            try {
+                oos.writeObject(je_query);
+                je_resp = (JoinEvent) ois.readObject();
+                //TODO: Negotiation goes here
+                //PolicyObject.negotiate(sh);
+                //abstract event passing into spherehandles
+                
+                if(Debug.on) Debug.println("RelationManager: completed SSL handshake with ISI.");
+                
+                //send an event to our sphere manager indicating a successful sphere 
+                //connection.
+                //TODO: replace the sphere handle with a sphere ID
+                
+                sm.queueEvent(new MemberEvent(MemberEvent.Relation.PARENT, sh));
+                
+            } catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();}
+        }       catch (IOException ioe) {ioe.printStackTrace();}  
     }
-    
+
+
+
+
     // once we are approved as a candidate
     // connect to external SphereManager
     
@@ -147,7 +117,7 @@ public class RelationManager {
             ks = KeyStore.getInstance(KeyStore.getDefaultType());
             try {
                 try {
-                    fis = new FileInputStream("PanoplyKeyStore2");
+                    fis = new FileInputStream("PanoplyKeyStore");
                     ks.load(fis, password);
                 } catch (FileNotFoundException fnfe) {
                     try {
@@ -178,7 +148,7 @@ public class RelationManager {
             keymgrs[0] = (KeyManager) pkm;
             
         } catch (NoSuchAlgorithmException NSAE) {
-            System.err.println("SSLContext cannot find JSSE protocols!");
+            if(Debug.on) Debug.println("SSLContext cannot find JSSE protocols!");
             NSAE.printStackTrace();
         } catch (KeyStoreException kse) {
             kse.printStackTrace();
@@ -193,11 +163,11 @@ public class RelationManager {
             kme.printStackTrace();
         }
         
-        System.out.println("SSLContext initialized!");
+        if(Debug.on) Debug.println("SSLContext initialized!");
         
         String aliases[] = pkm.getServerAliases("RSA", null);
         if (aliases == null) {
-            System.out.println("ClientAliases are null.");
+            if(Debug.on) Debug.println("ClientAliases are null.");
             CertCreator cc = new CertCreator(ks, "clientsphere");
             ptm.reloadKeyStore();
             pkm.reloadKeyStore();
@@ -210,10 +180,54 @@ public class RelationManager {
             //				}
             //				fos.close();
         }
-        System.out.println("Found cert " + aliases[0]);
+        if(Debug.on) Debug.println("Found cert " + aliases[0]);
         
         sf = sslctx.getSocketFactory();
         
     }
     
+    //Runnable interface
+    public void run() {
+        Event evt;
+        while(true) {  
+            evt = eventQueue.poll();
+            if(evt == null) {
+                Thread.yield();
+                continue; 
+            } else {
+                if(evt.getType()==Event.EventType.DOORMAN) {
+                    if(evt instanceof CandidateEvent) {
+                        if(evt.getSubType() == Event.EventSubType.OUT) { //outgoing connection formed
+                            if(Debug.on) Debug.println("RelationManager: Got outgoing candidacy event");
+                            try {
+                                connect((SphereHandle) evt.attachment);
+                            } catch (UnknownHostException uhe) {
+                                System.err.println("RelationManager: Cannot connect to " + ((SphereHandle) evt.attachment));
+                            }
+                        }
+                    }
+                }
+            }
+        
+        }
+    }
+
+    
+    //EventReceiver interface 
+    
+    public void queueEvent(Event evt) {
+        eventQueue.offer(evt);
+    }
+
+    public EnumSet getEventInterest() {
+        return EnumSet.of(Event.EventType.DOORMAN,Event.EventType.MEMBERSHIP);
+    }
+
+    public String[] getSupplementalEventInterest() {
+        // TODO Auto-generated method stub
+        return null;
+    }
+
+
+
 }

@@ -4,76 +4,109 @@
  */
 package panoply.doorman;
 
-
 import java.net.*;
 import java.util.EnumSet;
+import java.util.concurrent.PriorityBlockingQueue;
 
 import panoply.event.*;
 import panoply.sphere.*;
 import panoply.network.*;
+import panoply.utils.debug.*;
 
-/***************************************
- * Doorman
- *********
- *
+/*******************************************************************************
+ * Doorman ********
+ * 
  * @author kfe
  */
 
 public class Doorman implements Runnable, EventReceiver {
-	SphereManager sm;
-	Network isinet;
-	protected String spherename;
-	protected String sphereif;
-	
-	public Doorman(SphereManager spheremgr) {
-    Event registryevent = new Event(); //create registry event so we get our events
-    registryevent.type = Event.EventType.EVENT;
-    registryevent.subType = Event.EventSubType.REGISTER;
-    registryevent.attachment = this;
-	sm = spheremgr;
-	sm.queueEvent(registryevent);
-	spherename = sm.spherename;
-	sphereif = sm.sphereif;
-	
-	isinet = sm.getISInet(); //Get the external SphereManager network structure
-	//start our external Sphere Interface
-	ExternalSphereInterface esi = new ExternalSphereInterface(this);
+    SphereManager sm;
 
-	//start the discovery and advertisement managers
-	//DiscoveryManager discmgr = new DiscoveryManager();
-	//AdvertManager advertmgr = new AdvertManager();
+    Network isinet;
 
-	//Start the join manager so we don't have to do lots of extra crypto init work.
-	JoinManager joinmgr = new JoinManager(this);
-	}	
+    protected String spherename;
 
-	
-	public void run() {
-		//Event handler
-	}
-	
-	public void discoveredSphere(SphereHandle handle) {
-		//we found a sphere
-	}
-	
-	public void acquiredCandidate(InetAddress ia) { 
-		//alert the sphere manager that we have a new candidate	
-	    sm.queueEvent(new CandidateEvent(ia));
-	}
-	
-	public void achievedCandidateStatus(SphereHandle sh) {
-	    System.out.println("Doorman: achieved candidate status in " + sh.toString());
-	    sm.queueEvent(new CandidateEvent(sh));
-	}
-	
-	public void deliverEvent(DoormanEvent event) {
-		
-			
-	}
-	
-	public void queueEvent(Event evt) {
-        System.out.println("Doorman received an event");
+    protected String sphereif;
 
+    JoinManager joinmgr;
+    PriorityBlockingQueue<Event> eventQueue;
+    
+    public Doorman(SphereManager spheremgr) {
+        Event registryevent = new Event(); // create registry event so we get
+                                            // our events
+        eventQueue = new PriorityBlockingQueue<Event>(100); // thread safe queue
+                                                            // for events
+
+        registryevent.setType(Event.EventType.EVENT);
+        registryevent.setSubType(Event.EventSubType.REGISTER);
+        registryevent.setAttachment(this);
+        sm = spheremgr;
+        sm.queueEvent(registryevent);
+        spherename = sm.spherename;
+        sphereif = sm.sphereif;
+
+        isinet = sm.getISInet(); // Get the external SphereManager network
+                                    // structure
+        // start our external Sphere Interface
+        ExternalSphereInterface esi = new ExternalSphereInterface(this);
+
+        // start the discovery and advertisement managers
+        // DiscoveryManager discmgr = new DiscoveryManager();
+        // AdvertManager advertmgr = new AdvertManager();
+
+        // Start the join manager so we don't have to do lots of extra crypto
+        // init work.
+        joinmgr = new JoinManager(this);
+    }
+
+    public void run() {
+        Event evt;
+        while(true) {  
+            evt = eventQueue.poll();
+            if(evt == null) {
+                Thread.yield();
+                continue; 
+            } else {
+                if (evt.getSubType() == Event.EventSubType.REQUEST) {
+                    if (evt instanceof JoinEvent) {
+                        JoinEvent je = (JoinEvent) evt;
+                        if (Debug.on)
+                            Debug.println("Doorman: got join request for "
+                                    + je.getNetwork());
+                        try {
+                            joinmgr.join(new SphereHandle(je.getNetwork()));
+                        } catch (UnknownHostException uhe) {
+                            sm.queueEvent(new DoormanEvent(Event.EventSubType.ERROR)); 
+                            // we can't resolve the specified
+                            // sphere, generate an error
+                            // TODO: include a reference to the
+                            // original event
+                        }
+                    }
+                }
+
+                
+            }
+        
+        }
+    }
+
+    public void discoveredSphere(SphereHandle handle) {
+        // we found a sphere
+    }
+
+    public void acquiredCandidate(InetAddress ia, JoinEvent je) {
+        // alert the sphere manager that we have a new candidate
+        sm.queueEvent(new CandidateEvent(ia,je));
+    }
+
+    public void achievedCandidateStatus(SphereHandle sh, JoinEvent response) {
+        
+        sm.queueEvent(new CandidateEvent(sh));
+    }
+
+    public void queueEvent(Event evt) {
+        eventQueue.offer(evt);
     }
 
     public EnumSet<Event.EventType> getEventInterest() {
@@ -81,17 +114,17 @@ public class Doorman implements Runnable, EventReceiver {
         return EnumSet.of(Event.EventType.DOORMAN);
     }
 
-    /* (non-Javadoc)
+    /*
+     * (non-Javadoc)
+     * 
      * @see panoply.event.EventReceiver#getSupplementalEventInterest()
      */
     public String[] getSupplementalEventInterest() {
         // TODO Auto-generated method stub
         return null;
     }
-	
-	public String getISIgwString() {
-	    return isinet.gwString();
-	}
+
+    public String getISIgwString() {
+        return isinet.gwString();
+    }
 }
-
-

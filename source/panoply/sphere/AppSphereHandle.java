@@ -6,13 +6,14 @@
  */
 package panoply.sphere;
 
+import java.io.EOFException;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 
 import panoply.network.Network;
 import panoply.event.*;
-
+import java.io.*;
 import java.net.Socket;
 import java.util.Enumeration;
 import java.util.Queue;
@@ -26,28 +27,46 @@ import java.util.concurrent.*;
  * TODO To change the template for this generated type comment go to
  * Window - Preferences - Java - Code Style - Code Templates
  */
-public class AppSphereHandle extends SphereHandle {
+public class AppSphereHandle extends SphereHandle implements Runnable {
 
     Socket sock = null;
+    InputStream is = null;
+    OutputStream os = null;
     ObjectOutputStream oos = null;
     ObjectInputStream ois = null;
-
-    public AppSphereHandle(Network netdesc) {
+    EventReceiver er;
+    Thread ashthread;
+    public AppSphereHandle(Network netdesc, EventReceiver recvr) {
         super(netdesc);
+        er = recvr; //application event receiver to pass events down
         internal = netdesc;
         queuedevents = new LinkedBlockingQueue<Event>();
         try {
-            System.out.println("Connecting to " + internal.getGateway() + internal.getPort());
             sock = connectInternal(SocketFactory.getDefault());
-            oos = new ObjectOutputStream(sock.getOutputStream());
+            os = sock.getOutputStream();
+            oos = new ObjectOutputStream(os);
             oos.flush();
             sock.getOutputStream().flush();
-            ois = new ObjectInputStream(sock.getInputStream());
-            
+            is = sock.getInputStream();
+            ois = new ObjectInputStream(is);
+            ashthread = new Thread(this);
+            ashthread.start();
         } catch (IOException ie) {ie.printStackTrace(); }
     }
     
-    public void flushQueue() {
+    //Queue an outbound event for this sphere
+    public void deliverEvent(Event event) {  
+        assert(queuedevents!=null);
+        queuedevents.offer(event);
+    }
+    
+    public void queueEvent(Event event) {
+        if(er == null) {System.err.println("AppSphereHandle: called queueEvent with null handler specified"); return;}
+        er.queueEvent(event);
+        
+    }
+    
+    public void flushEvents() {
         Event evt = null;
         do {
         	evt = queuedevents.poll();
@@ -61,5 +80,25 @@ public class AppSphereHandle extends SphereHandle {
                 }
             }
         } while (evt!=null);
+    }
+    
+    //watch the input stream for any incoming objects
+    //when we get one, read it in and ship it back to the application
+    
+    public void run() {
+        Event evt = null;
+        while(true) {
+            try {
+                    try {
+                        evt = (Event) ois.readObject();
+                    } catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();}
+                      catch (EOFException eof) {oos.close(); ois.close(); sock.close(); break;}
+                    
+                    if(evt !=null) {
+                        queueEvent(evt);
+                   }
+            } catch (IOException ie) {ie.printStackTrace();}
+            
+            }
     }
 }

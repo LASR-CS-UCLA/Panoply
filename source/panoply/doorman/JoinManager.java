@@ -13,6 +13,7 @@ import java.security.*;
 
 import panoply.security.*;
 import panoply.sphere.*;
+import panoply.utils.debug.Debug;
 import panoply.network.*;
 import panoply.event.*;
 
@@ -80,12 +81,11 @@ public class JoinManager {
                     try {
                         oos.writeObject(je_query);
                         je_resp = (JoinEvent) ois.readObject();
-                        System.out
-                        .println("JoinManager: completed SSL handshake with ESI.");
+                        if(Debug.on) Debug.println("JoinManager: completed SSL handshake with ESI.");
 
                         //send an event to our sphere manager indicating a successful sphere connection
                         sh.setInternal(je_resp.getNetwork());
-        	            dm.achievedCandidateStatus(sh);
+        	            dm.achievedCandidateStatus(sh,je_resp);
                     
                     } catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();}
                 }       catch (IOException ioe) {ioe.printStackTrace();}  
@@ -119,7 +119,7 @@ public class JoinManager {
             ks = KeyStore.getInstance(KeyStore.getDefaultType());
             try {
                 try {
-                    fis = new FileInputStream("PanoplyKeyStore2");
+                    fis = new FileInputStream("PanoplyKeyStore");
                     ks.load(fis, password);
                 } catch (FileNotFoundException fnfe) {
                     try {
@@ -150,7 +150,7 @@ public class JoinManager {
             keymgrs[0] = (KeyManager) pkm;
 
         } catch (NoSuchAlgorithmException NSAE) {
-            System.err.println("SSLContext cannot find JSSE protocols!");
+            if(Debug.on) Debug.println("SSLContext cannot find JSSE protocols!");
             NSAE.printStackTrace();
         } catch (KeyStoreException kse) {
             kse.printStackTrace();
@@ -167,7 +167,7 @@ public class JoinManager {
 
         String aliases[] = pkm.getServerAliases("RSA", null);
         if (aliases == null) {
-            System.out.println("ClientAliases are null.");
+            if(Debug.on) Debug.println ("ClientAliases are null.");
             CertCreator cc = new CertCreator(ks, "clientsphere");
             ptm.reloadKeyStore();
             pkm.reloadKeyStore();
@@ -180,7 +180,7 @@ public class JoinManager {
             //				}
             //				fos.close();
         }
-        System.out.println("JoinManager: Found cert " + aliases[0]);
+        if(Debug.on) Debug.println("JoinManager: Found cert " + aliases[0]);
 
         sf = sslctx.getSocketFactory();
 
