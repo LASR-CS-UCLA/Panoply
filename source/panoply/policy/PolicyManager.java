@@ -170,19 +170,18 @@ class Controller
 		
 		if(recv.getType() == NegotiationMessageType.REQUEST)
 		{
-			if(id < 0)
+			if(id >= 0)
 			{
-				String op = recv.getOption(i);
-				if(op == null)...
-				// Just pick one request and return it.
+				String op = recv.getOption(id);
+				if(op == null || op.equals("r"))
+					query = query + "," + format(ent[id],recv.getSrc());
+				return query;
 			}
 			// Cycle through all requests
 			for(int i=0;i<num;i++)
 			{
 				String op = recv.getOption(i);	// For now, assume return value is a String
-				if(op == null)
-					continue;
-				if(op.equals("r"))
+				if(op == null || op.equals("r"))
 					query = query + "," + format(ent[i],recv.getSrc());
 			}
 			return query;
@@ -218,13 +217,21 @@ class Controller
 		NegotiationMessage offer = new NegotiationMessage(src, dst, NegotiationMessageType.OFFER);
 		offer.sidType = IDType.SPHERE;
 
-		String query = generateLocalQuery(req);
+		String query = generateLocalQuery(req,-1);
 		res = pEngine.queryResult("",query);
 		if(res == -1)
 		{
-			
-			offer.addEntry("false", -1);
-			
+			int[] ids = req.entryIDs();
+			for(int i=0;i<req.numberOfEntries();i++)
+			{
+				query = generateLocalQuery(req,i);
+				res = pEngine.queryResult("",query);
+				if(res == -1)
+					offer.addEntry("false", ids[i]);
+				if(res == 0)
+					offer.addEntry("true", ids[i]);
+			}
+			return offer;
 		}
 		if(res == 0)
 			offer.addEntry("true", -1);
