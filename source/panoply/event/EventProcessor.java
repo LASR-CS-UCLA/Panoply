@@ -56,7 +56,7 @@ public class EventProcessor implements Runnable {
      * Called by SphereManager as new events are generated or delivered
      */
     public void queueEvent(Event event) {
-        if(Debug.on) Debug.println("EventProcessor: queued incoming event");
+        //if(Debug.on) Debug.println("EventProcessor: queued incoming event");
         eventQueue.offer(event); //insert the incoming event into the queue
     }
     
@@ -77,7 +77,9 @@ public class EventProcessor implements Runnable {
         }
         if(Debug.on) Debug.println("EventProcessor: got event registry");
         for(Event.EventType eventtype : interesttypes) {
+            if(Debug.on) Debug.println("EventProcessor: Registered for type: " + eventtype);
             baseEventReceivers[eventtype.ordinal()].add(er);
+            
         }
         /*Recipient registered for application events,
          * hash supplemental key into hashtable with recipient data
@@ -117,27 +119,29 @@ public class EventProcessor implements Runnable {
                 continue; 
             }
             else {
-                if(Debug.on) Debug.println("EventProcessor: Processing queued event");
+               // if(Debug.on) Debug.println("EventProcessor: Processing queued event");
                 if(event.type == Event.EventType.APPLICATION) {
-                    System.out.println("Got application event.");
+                    //System.out.println("Got application event.");
                     if(event.supplemental != null) {
-                        System.out.println("EventProcessor: app event is of type " + event.supplemental);
+                        //System.out.println("EventProcessor: app event is of type " + event.supplemental);
                         receivers = supplementalReceivers.get(event.supplemental);
                         if(receivers !=null) {
-                            if(Debug.on) Debug.println("EventProcessor: dispatching app event");
+                            //if(Debug.on) Debug.println("EventProcessor: dispatching app event");
                             for(EventReceiver er : receivers) {
                                 er.queueEvent(event);
                                 continue;
                             }
+                        } else {
+                            if(Debug.on) Debug.println("EventProcessor: no receivers for app event");
                         }
                     }
                 }
                 else {
-                    if(Debug.on) Debug.println("EventProcessor: checking for receivers");
+                    //if(Debug.on) Debug.println("EventProcessor: checking for receivers");
                     receivers = baseEventReceivers[event.type.ordinal()];
                     if(receivers != null) {
                         for(EventReceiver er : receivers) {
-                            if(Debug.on) Debug.println("EventProcessor: dispatching control event");
+                            //if(Debug.on) Debug.println("EventProcessor: dispatching control event");
                             er.queueEvent(event);
                             continue;
                         }

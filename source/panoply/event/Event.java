@@ -27,7 +27,10 @@ public class Event implements Comparable, Serializable {
     //MEMBERSHIP
     //SECURITY
     
-    public enum EventSubType { START, STOP, PAUSE, BACK, FORWARD, SET, GET, DISCOVERY, UPDATE, REGISTER, UNREGISTER, REQUEST, RESPONSE, IN, OUT, ERROR, SUCCESS}
+    public enum EventSubType { START, STOP, PAUSE, BACK, FORWARD, 
+                               SET, GET, UPDATE, DISCOVERY, REGISTER,  
+                               UNREGISTER, REQUEST, RESPONSE, IN, OUT, 
+                               ERROR, SUCCESS}
    
     
     EventType type;

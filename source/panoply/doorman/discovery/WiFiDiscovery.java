@@ -10,6 +10,8 @@ import java.util.concurrent.PriorityBlockingQueue;
 import org.hsqldb.lib.ArrayUtil;
 import org.placelab.spotter.SpotterException;
 import org.placelab.spotter.WiFiSpotter;
+import org.placelab.core.WiFiReading;
+
 
 import panoply.apps.SphereApp; //preference container
 import panoply.doorman.*;
@@ -34,6 +36,8 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
         Thread T = new Thread(this);
         lastreport = null;
         observednets = new LinkedList();
+        
+        //how much history to keep, in milliseconds
         windowsize = SphereApp.getIntProperty("WifiDiscoveryWindow", 2500);
         T.start();
     }
@@ -45,8 +49,10 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
     public void startDiscovery() {
         try {
             observednets = new LinkedList();
+            lastreport = null;
             open();
             running = true;
+            
         } catch (SpotterException e) {
             // TODO Auto-generated catch block
             e.printStackTrace();
@@ -57,8 +63,9 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
 
     public void stopDiscovery() {
         running = false;
-        observednets = null;
+        //observednets = null;
         lastreport = null;
+        close();
     }
 
     public void run() {
@@ -68,19 +75,23 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
     
             if(running) {
                 try {
+                    //System.out.println("Getting measurements");
                     m = (BeaconMeasurement) this.getMeasurement();
                 } catch (SpotterException e) {
-                    // TODO Auto-generated catch block
                     e.printStackTrace();
                 }
-                observednets.addFirst(m);
-                m = foldMeasurements(observednets,windowsize);
+                if(m == null) continue;
+                observednets.addFirst(m); //add to history
+                m = foldMeasurements(observednets,windowsize); 
+                // fold recent observations into a single measurement
+                if(!running) continue;
                 if(lastreport == null || !sameMeasurement(m,lastreport)) {
                     BeaconReading readings[] = m.getReadings();
                     if(readings == null) continue;
-                    for(BeaconReading r : readings) 
-                        System.out.println(r.toShortString());
-                    evt.setAttachment(m);
+                    //for(BeaconReading wfr : readings)
+                    //    System.out.println(((WiFiReading) wfr).toLogString());
+                    evt.setAttachment(createNetworks(readings));
+                    if(!running) continue;
                     dm.queueEvent(evt);
                     lastreport = m;
                 }
@@ -107,7 +118,7 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
         }
         for(int i = 0; i<nreadings.length; i++) 
             if(!mstrings.contains(nreadings[i].toShortString())) {
-                System.out.println("Reading does not contain " + nreadings[i].toShortString());
+                //System.out.println("Reading does not contain " + nreadings[i].toShortString());
                 return false;
             }
         return true;
@@ -118,17 +129,18 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
         BeaconReading readings[];
         BeaconMeasurement result;
         BeaconMeasurement temp;
-        Object measurements[] = (Object[]) list.toArray();
+        Object measurements[] = list.toArray();
         temp = (BeaconMeasurement) measurements[0];
         long current = temp.getTimestamp();
+        
         for(int i = 1; i < measurements.length; i++) {
             temp = (BeaconMeasurement) measurements[i];    
             lastrelevant = i-1; //the last observation is relevant
             if((current- temp.getTimestamp())>timewindow) {
                 break;
             }
-            lastrelevant = i;
         }
+
         //clean up linked list, removing old and irrelevant entries
         
         for(int i = lastrelevant+1; i<measurements.length; i++) {
@@ -147,6 +159,15 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
         return result;
     }
     
+    protected Network[] createNetworks(BeaconReading[] readings) {
+        Network networks[] = new Network[readings.length];
+        WiFiReading wfr;
+        for(int i = 0; i<readings.length; i++) {
+            wfr = (WiFiReading) readings[i];
+            networks[i] = new Network(Network.Nettype.IEEE80211, wfr.getSsid(), wfr.getBssid(), wfr.getIsInfrastructure(), wfr.getWepEnabled());
+        }
+        return networks;
+    }
     public void queueEvent(Event evt) {
         // TODO Auto-generated method stub
 

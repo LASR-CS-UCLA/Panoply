@@ -16,12 +16,11 @@ public class Network implements Serializable {
     int port = 0;//port used to access Sphere
     String networkname = null;
     String networkdesc = null;
-    boolean managed = false;
-    boolean wep = false;
-    boolean answersdhcp = false;
+    boolean isInfrastructure = false;
+    boolean wepEnabled = false;
+    boolean answersDHCP = false;
     long timeseen = 0;
     InetAddress gateway = null;
-    //byte []macaddr = new byte[] {0,0,0,0,0,0};
     String macaddr = null;
     Vector members = new Vector();
     
@@ -54,6 +53,15 @@ public class Network implements Serializable {
 	touch();
     }
   
+    public Network(Nettype type, String name, String macaddr, boolean isInfrastructure, boolean wepEnabled) {
+        this.networktype=type;
+        this.networkname=name;
+        this.macaddr = macaddr;
+        this.isInfrastructure = isInfrastructure;
+        this.wepEnabled = wepEnabled;
+        touch();
+        }
+
     public Network(String netstr) {
         String gwstring;
         netstr = netstr.trim();
@@ -106,21 +114,20 @@ public class Network implements Serializable {
 	   n.port==port &&
 	   n.channel==channel &&
 	   n.networkname.equals(networkname) &&
-	   n.managed == managed &&
-	   //	   n.answersdhcp == answersdhcp &&
+	   n.isInfrastructure == isInfrastructure &&
 	   n.macaddr.equals(macaddr) &&
-	   n.wep == wep) return true;
+	   n.wepEnabled == wepEnabled) return true;
 	
 	return false;
 
     }
     
-    public void setManaged(boolean ismanaged) {
-    	managed=ismanaged;
+    public void setisInfrastructure(boolean isisInfrastructure) {
+    	isInfrastructure=isisInfrastructure;
 	}
 
-    public void setWEP(boolean haswep) {
-    	wep=haswep;
+    public void setwepEnabled(boolean haswepEnabled) {
+    	wepEnabled=haswepEnabled;
 	}
 		
     public void setGateway(InetAddress gw) {
@@ -128,11 +135,11 @@ public class Network implements Serializable {
     }
    
     public void setDHCP(boolean dhcp) {
-	answersdhcp = dhcp;
+	answersDHCP = dhcp;
     }  
   
     public boolean answersDHCP() {
-	return answersdhcp;
+	return answersDHCP;
     }
 
     public boolean hasMac(String nmacaddr) {
@@ -153,16 +160,16 @@ public class Network implements Serializable {
 	}
 
 	public String networkMode() {
-		return managed == false ? "ad-hoc" : "managed";
+		return isInfrastructure == false ? "ad-hoc" : "isInfrastructure";
 	}
     
     public String writeOut() {
 	StringBuffer sb = new StringBuffer();
 	sb.append("<network name=\""+networkname);
 	sb.append("\" channel=\""+channel);
-	sb.append("\" managed=\""+managed);
+	sb.append("\" isInfrastructure=\""+isInfrastructure);
 	sb.append("\" gw=\""+gateway.toString());
-	sb.append("\" answersdhcp=\""+answersdhcp);
+	sb.append("\" answersDHCP=\""+answersDHCP);
 	sb.append("\">");
 	return new String(sb);
     }
@@ -187,7 +194,7 @@ public class Network implements Serializable {
 	
 	if(attr.equals("port")) port=Integer.parseInt(value.trim());
 	
-	if(attr.equals("managed")) managed=(value.equals("true") ? true : false);
+	if(attr.equals("isInfrastructure")) isInfrastructure=(value.equals("true") ? true : false);
 	if(attr.equals("mac")) macaddr=value;
     
 	if(attr.equals("gw")) 
@@ -196,7 +203,7 @@ public class Network implements Serializable {
 		gateway=InetAddress.getByName(value);
 	    } catch (UnknownHostException uhe) {uhe.printStackTrace();}
 
-	if(attr.equals("managed")) answersdhcp=(value.equals("true") ? true : false);
+	if(attr.equals("answersDHCP")) answersDHCP=(value.equals("true") ? true : false);
     }
     
     public String joinArgs() {
@@ -207,7 +214,7 @@ public class Network implements Serializable {
 	sb.append(",m,");
 	sb.append(0);
 	//sb.append(networkMode());
-	//if(managed) return new String(sb);
+	//if(isInfrastructure) return new String(sb);
 	//else sb.append(" channel " + channel);
 	
 	
@@ -229,5 +236,13 @@ public class Network implements Serializable {
      */
     public void setPort(int port) {
         this.port = port;
+    }
+
+    public String getNetworkdesc() {
+        return networkdesc;
+    }
+
+    public void setNetworkdesc(String networkdesc) {
+        this.networkdesc = networkdesc;
     }
 }

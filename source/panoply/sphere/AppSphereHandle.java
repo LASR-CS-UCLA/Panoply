@@ -36,6 +36,8 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
     ObjectInputStream ois = null;
     EventReceiver er;
     Thread ashthread;
+    boolean killed = false;
+    
     public AppSphereHandle(Network netdesc, EventReceiver recvr) {
         super(netdesc);
         er = recvr; //application event receiver to pass events down
@@ -69,6 +71,7 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
     public void flushEvents() {
         Event evt = null;
         do {
+
         	evt = queuedevents.poll();
             if(evt!=null) {
                 try {
@@ -87,18 +90,34 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
     
     public void run() {
         Event evt = null;
-        while(true) {
+        while (!killed) {
             try {
+                while (!killed && is.available() > 0) {
                     try {
                         evt = (Event) ois.readObject();
-                    } catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();}
-                      catch (EOFException eof) {oos.close(); ois.close(); sock.close(); break;}
-                    
-                    if(evt !=null) {
+                    } catch (ClassNotFoundException cnfe) {
+                        cnfe.printStackTrace();
+                    } catch (EOFException eof) {
+                        oos.close();
+                        ois.close();
+                        sock.close();
+                        break;
+                    }
+
+                    if (evt != null) {
                         queueEvent(evt);
-                   }
-            } catch (IOException ie) {ie.printStackTrace();}
-            
+                    }
+                }
+            } catch (IOException ie) {
+                ie.printStackTrace();
             }
+            Thread.yield();
+        }
     }
+
+    public void shutdown() {
+        killed = true;
+        ashthread.interrupt();
+    }
+    
 }

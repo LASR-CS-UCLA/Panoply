@@ -32,6 +32,8 @@ public class Doorman implements Runnable, EventReceiver {
     JoinManager joinmgr;
     PriorityBlockingQueue<Event> eventQueue;
     
+    DiscoveryManager discmgr;
+    
     public Doorman(SphereManager spheremgr) {
         Event registryevent = new Event(); // create registry event so we get
                                             // our events
@@ -58,7 +60,7 @@ public class Doorman implements Runnable, EventReceiver {
         ExternalSphereInterface esi = new ExternalSphereInterface(this);
 
         // start the discovery and advertisement managers
-        DiscoveryManager discmgr = new DiscoveryManager(this);
+        discmgr = new DiscoveryManager(this);
         // AdvertManager advertmgr = new AdvertManager(this);
 
         // Start the join manager so we don't have to do lots of extra crypto
@@ -68,13 +70,15 @@ public class Doorman implements Runnable, EventReceiver {
 
     public void run() {
         Event evt;
-        while(true) {  
+        while (true) {
             evt = eventQueue.poll();
-            if(evt == null) {
+            if (evt == null) {
                 Thread.yield();
-                continue; 
+                continue;
             } else {
-                if(evt.getType() == Event.EventType.DOORMAN) { //DOORMAN events stop here
+                if (evt.getType() == Event.EventType.DOORMAN) { // DOORMAN
+                                                                // events stop
+                                                                // here
                     if (evt.getSubType() == Event.EventSubType.REQUEST) {
                         if (evt instanceof JoinEvent) {
                             JoinEvent je = (JoinEvent) evt;
@@ -84,15 +88,28 @@ public class Doorman implements Runnable, EventReceiver {
                             try {
                                 joinmgr.join(new SphereHandle(je.getNetwork()));
                             } catch (UnknownHostException uhe) {
-                                sm.queueEvent(new DoormanEvent(Event.EventSubType.ERROR)); 
+                                sm.queueEvent(new DoormanEvent(
+                                        Event.EventSubType.ERROR));
+
                                 // we can't resolve the specified
                                 // sphere, generate an error
                                 // TODO: include a reference to the
                                 // original event
                             }
+                            continue;
                         }
+                    } else if (evt.getSubType()==Event.EventSubType.DISCOVERY) {
+                        if (evt instanceof DiscoveryControl) {
+                            if (evt.getAttachment() == Event.EventSubType.STOP)
+                                discmgr.stop();
+                            else if (evt.getAttachment() == Event.EventSubType.START)
+                                discmgr.start();
+                        }
+
+                        continue;
                     }
-                } else { sm.queueEvent(evt); } //pass the event up
+                }
+                sm.queueEvent(evt); // pass the event up
             }
         }
     }

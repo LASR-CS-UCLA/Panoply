@@ -23,17 +23,20 @@ public class Sphere {
     Thread smThread;
 	Thread dmThread;
 	static SphereManager mySM = null;
+    Doorman myDM = null;
 	String args[] = null;
 	
 	public Sphere(String[] args) {
 		this.args = args;
         SphereApp sa = new SphereApp();
-        sa.initialize(args);
+        sa.localSetup(args);
+
         mySM = new SphereManager(args[0], args[1]);
-		Doorman myDM = new Doorman(mySM);
-		Thread smThread = new Thread(mySM);
+        Thread smThread = new Thread(mySM);
 		smThread.start();
-		dmThread = new Thread(myDM);
+		
+        myDM = new Doorman(mySM);
+        dmThread = new Thread(myDM);
 		dmThread.start();
 		
 	}
@@ -46,6 +49,8 @@ public class Sphere {
 		//basic capabilities
 		//password
         Sphere sphere = new Sphere(args);
-		
+        //PreferredJoinPolicy pjp = new PreferredJoinPolicy();
+        CommunityProbe cb = new CommunityProbe(mySM);
+        mySM.queueEvent(new RegistryEvent(cb));
 	}
 }

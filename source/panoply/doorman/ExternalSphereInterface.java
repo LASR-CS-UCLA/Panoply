@@ -74,10 +74,10 @@ public class ExternalSphereInterface {
             sr.nextInt(); // get a SecureRandom int
             
             ptm = new PanoplyX509TrustManager(ks); // create panoply trust manager
-            trustmgrs[0] = (TrustManager) ptm;
+            trustmgrs[0] = ptm;
             
             pkm = new PanoplyX509KeyManager(ks); // create key manager
-            keymgrs[0] = (KeyManager) pkm;
+            keymgrs[0] = pkm;
             
         } catch (NoSuchAlgorithmException NSAE) {
             if(Debug.on) Debug.println("SSLContext cannot find JSSE protocols!");

@@ -65,7 +65,7 @@ public class DiscoveryManager {
      *
      *****************************************************************/
     
-    void start() {
+    public void start() {
         for(DiscoveryInterface iface : discoveryifs) {
             iface.startDiscovery();
         }
@@ -76,13 +76,13 @@ public class DiscoveryManager {
      *
      *****************************************************************/
     
-    void stop() {
+    public void stop() {
         for(DiscoveryInterface iface : discoveryifs) {
             iface.stopDiscovery();
         }
     }
 
-    void addAndStartDiscoveryInterface(DiscoveryInterface discmodule) {
+    public void addAndStartDiscoveryInterface(DiscoveryInterface discmodule) {
         discoveryifs.add(discmodule);
         discmodule.startDiscovery();
     }
