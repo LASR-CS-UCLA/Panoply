@@ -170,14 +170,6 @@ class PolicyManager
 	//static BufferedReader nmesg;
 	static Controller controller;
 
-	// Temporary placeholder for getting Policy Manager
-	// ready for negotiation; only one client at a time.
-	public prepareForNegotiation()
-	{
-		// Start off new thread and make it run the state machine 
-		state = START;
-	}
-
 	public subscribeForEvents()
 	{
 	}
@@ -350,19 +342,68 @@ class PolicyManager
 		controller = new Controller();
 		state = START;
 	}
+	
+	public start(String arg)
+	{
+		ServerSocket sphereManager;
+		Socket sphereConnection;
+		
+		if(arg.equals("1"))
+		{
+			//sphereManager=new DatagramSocket(5555,localAddr);
+			sphereManager = new ServerSocket(5555);
+			
+			while(true)
+			{
+				/*rpol = negRecv();
+				spol = pm.processPolicy(rpol);
+				negSend(spol, 5556);
+				if(pm.TERMINATE_NEG)
+					break;*/
+				sphereConnection = sphereManager.accept();
+				Connection newChild = new Connection(sphereConnection,pm,false);
+			}
+		}
+		else
+		{
+			//sphereManager=new DatagramSocket(5556,localAddr);
+			sphereManager = new SphereManager(5556);
+			sphereConnection = new Socket(InetAddress("131.179.192.156"),5555);
+
+			Negotiation newParent = new Negotiation(sphereConnection,pm,true);
+			while(true)
+			{
+				sphereConnection = sphereManager.accept();
+				Negotiation newChild = new Negotiation(sphereConnection,pm,false);
+			}
+			/*while(true)
+			{
+				//startNegotiation();
+				//poseQuery();
+				if(pm.state == pm.START_STATE)
+					rpol = "";
+				spol = pm.processPolicy(rpol);
+				if(pm.TERMINATE_NEG)
+				{
+					negSend("", 5555);
+					break;
+				}
+				negSend(spol, 5555);
+				rpol = negRecv();
+			}*/
+		}
+	}
 }
 
-class Connection extends Thread
+class Negotiation extends Thread
 {
 	Socket conn = null;
-	PolicyManager pMan;
 	ObjectOutputStream outConn = null;
 	ObjectInputStream inConn = null;
 	
-	public Connection(Socket s, PolicyManager pm, boolean initiator)
+	public Negotiation(Socket s, boolean initiator)
 	{
 		conn = s;
-		pMan = pm;
 		if(initiator)
 		{
 			outConn = new ObjectOutputStream(conn.getOutputStream());
@@ -376,6 +417,14 @@ class Connection extends Thread
 		this.start();
 	}
 	
+	// Temporary placeholder for getting Policy Manager
+	// ready for negotiation; only one client at a time.
+	public prepareForNegotiation()
+	{
+		// Start off new thread and make it run the state machine 
+		state = START;
+	}
+
 	public void negSend(NegotiationMessage mesg)
 	throws IOException
 	{
@@ -393,7 +442,7 @@ class Connection extends Thread
 	{
 		NegotiationMessage msend,mrecv;
 		
-		pMan.prepareForNegotiation();   // P-MAN starts new thread for state machine 
+		prepareForNegotiation();   // P-MAN starts new thread for state machine 
 		if(initiator)
 		{
 			// msend = pm......    (FORM MESSAGE)
@@ -416,8 +465,8 @@ class SphereManager
 {
 	static PolicyManager pm;
 	//static DatagramSocket sphereManager;
-	static ServerSocket sphereManager;
-	Socket sphereConnection;
+	//static ServerSocket sphereManager;
+	//Socket sphereConnection;
 	static InetAddress localAddr;
 	
 	public static NegotiationMessage negRecv()
@@ -442,59 +491,14 @@ class SphereManager
 	public static void main(String args[])
 	throws Exception
 	{
-		String spol;
+		/*String spol;
 		String rpol = "";
 		NegotiationMessage rmesg;
-		NegotiationMessage smesg;
+		NegotiationMessage smesg;*/
 		localAddr = InetAddress.getLocalHost();
 	
 		pm = new PolicyManager();
+		pm.start(args[0]);
 		//pm.prepareForNegotiation();
-		
-		if((args[0]).equals("1"))
-		{
-			//sphereManager=new DatagramSocket(5555,localAddr);
-			sphereManager = new ServerSocket(5555);
-			
-			while(true)
-			{
-				/*rpol = negRecv();
-				spol = pm.processPolicy(rpol);
-				negSend(spol, 5556);
-				if(pm.TERMINATE_NEG)
-					break;*/
-				
-				sphereConnection = sphereManager.accept();
-				Connection newChild = new Connection(sphereConnection,pm,false);
-			}
-		}
-		else
-		{
-			//sphereManager=new DatagramSocket(5556,localAddr);
-			sphereManager = new SphereManager(5556);
-			sphereConnection = new Socket(InetAddress("131.179.192.156"),5555);
-
-			Connection newParent = new Connection(sphereConnection,pm,true);
-			while(true)
-			{
-				sphereConnection = sphereManager.accept();
-				Connection newChild = new Connection(sphereConnection,pm,false);
-			}
-			/*while(true)
-			{
-				//startNegotiation();
-				//poseQuery();
-				if(pm.state == pm.START_STATE)
-					rpol = "";
-				spol = pm.processPolicy(rpol);
-				if(pm.TERMINATE_NEG)
-				{
-					negSend("", 5555);
-					break;
-				}
-				negSend(spol, 5555);
-				rpol = negRecv();
-			}*/
-		}
 	}
 }
