@@ -8,4 +8,8 @@ public class SphereID {
         readablename = name;
     }
     
+    public String toString() {
+        return readablename;
+    }
+    
 }
