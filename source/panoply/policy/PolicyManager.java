@@ -131,8 +131,6 @@ class PolicyEngine
 		QueryResult qr = queryResult("",sq);
 		if(qr.count <= 0)
 			return false;
-		for(int i=0;i<qr.count;i++)
-			System.out.println(qr.result[i]);
 		Enumeration e = uni.keys();
 		for(int i=0;i<uni.size();i++)
 		{
@@ -222,10 +220,71 @@ class PolicyEngine
 		return v;
 	}
 	
-	/*public getValidOptions()
+	public Vector getValidOptions(String kb, String head, Hashtable unifier)
 	{
+		// unifier key is always a variable, and data is always a logical constant
+		if(!kb.equals(""))
+		{
+			Query kbq = new Query("consult('" + kb + "')");
+			if(!kbq.hasSolution())
+				return null;
+		}
 		
-	}*/
+		Vector clause;
+		Vector temp;
+		String sq = "clause(" + head + ",B)";
+		Query q = new Query(sq);
+		Hashtable[] ht = q.allSolutions();
+		clause = new Vector(0,1);
+		// Implicit assumption that tail is CNF of ground terms; modify this later
+		for(int i=0;i<ht.length;i++)
+		{
+			Vector v = null;
+			Object o = ht[i].get("B");
+			if(o.getClass() != (new Compound("",new Term[1])).getClass())
+				continue;
+			temp = getTokens((Compound)o);
+			String altPred = "";
+			for(int j=0;j<temp.size();j++)
+			{
+				String pred = (temp.elementAt(j)).toString();
+				boolean vars = containsVars(pred,unifier,ht[i]);
+				if(!vars)
+				{
+					if(altPred.equals(""))
+						altPred = pred;
+					else
+						altPred = altPred + "," + pred;
+				}
+			}
+			QueryResult qr = queryResult("",altPred);
+			if(qr.count >= 0)
+				continue;
+			for(int j=0;j<qr.count;j++)
+			{
+				String pred = (temp.elementAt(j)).toString();
+				boolean vars = containsVars(pred,unifier,ht[i]);
+				if(!vars)
+				{
+					String uPred = unify(pred,qr.result[j],null);
+					if(v != null)
+					{
+						v = new Vector(0,1);
+						v.addElement(uPred);
+					}
+					else
+						v.addElement(uPred);
+				}
+			}
+			if(v != null)
+			{
+				for(int j=0;j<v.size();j++)
+					System.out.println("Element " + j + ": " + (v.elementAt(j)).toString());
+				clause.addElement(v);
+			}
+		}
+		return clause;
+	}
 	
 	public Vector unsatisfiedPolicies(String kb, String head, Hashtable unifier)
 	{
@@ -266,7 +325,6 @@ class PolicyEngine
 				if(qr.count >= 0)
 					continue;
 				//String predUr = unifyReverse(pred,unifier);	// Figure out if we want to do this
-				System.out.println(upred);
 				if(v == null)
 				{
 					v = new Vector(0,1);
@@ -277,7 +335,8 @@ class PolicyEngine
 			}
 			if(v != null)
 			{
-				System.out.println("Evaluated req: " + v.size());
+				for(int j=0;j<v.size();j++)
+					System.out.println("Element " + j + ": " + (v.elementAt(j)).toString());
 				clause.addElement(v);
 			}
 		}
@@ -424,6 +483,21 @@ class Controller
 	private boolean privacyReq()	// For now, just a hack and a placeholder for real logic
 	{
 		return true;
+	}
+	
+	public Vector generateRequests()
+	{
+		return null;
+	}
+	
+	public Vector generatePolicies()
+	{
+		return null;
+	}
+	
+	public Vector generateOffers()
+	{
+		return null;
 	}
 	
 	public NegotiationMessage serviceRequest(NegotiationMessage req)
