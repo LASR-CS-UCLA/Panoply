@@ -513,7 +513,7 @@ class Controller
 	 */
 	public Vector generateRequests(Vector pol, Hashtable unif, String destID)
 	{
-		Vector v,res,newres;
+		Vector v,res=null,newres;
 		for(int i=0;i<pol.size();i++)
 		{
 			newres = new Vector(0,1);
@@ -521,7 +521,7 @@ class Controller
 			 * that can be globally understood; select a set of items that are 
 			 * functionally complete in terms of satisfying the request. 
 			 */
-			v = getValidOptions(localPolicy,pol.elementAt(i),unif);
+			v = pEngine.getValidOptions(localPolicy,(pol.elementAt(i)).toString(),unif);
 			for(int j=0;j<v.size();j++)
 			{
 				Vector arg = (Vector)v.elementAt(j);
@@ -532,7 +532,7 @@ class Controller
 						newres.addElement(s);
 				}
 				if(preferable(newres,res))
-					res = newres.clone();
+					res = (Vector)(newres.clone());
 			}
 		}
 		return res;

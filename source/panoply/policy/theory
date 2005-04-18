@@ -37,3 +37,6 @@ Semantics of Offers:	Mirror Image of Requests, since an offer is the response to
 	
 Semantics of policies:
 	rule stating that something must be satisfied, leaving it to the other to find out how.
+
+	
+Our semantics for writing policies are looser than Rei, where the syntax is very strict. Here, syntax can be full Prolog.
