@@ -1,0 +1,39 @@
+A REQUEST must be specified as a predicate that can be satisfied by the opposite side either by associating with the former
+(adding an argument representing the identity of the other) or just by testing whether the predicate can be satisfied.
+	-- there has to be some way of differentiating amongst different predicates, or set meta-predicates that can produce
+	   ready-made request predicates.
+An OFFER must be specified as an association of a constant (true, false, predicate without variables) with a reference to
+a request made by another party.
+A POLICY must be specified as a statement in the logic language with a request reference. It must be something that the other
+side can evaluate locally and figure whether or not it can abide by for satisfaction of the request, and possibly change the
+request or send an offer (or anything else depending on what local negotiation heuristics dictate).
+
+
+Scenario:
+---------
+CLIENT wants to join sphere SERVER. Therefore the only thing the client wants is the "permission" to join and some proof that
+it has been made a member. SERVER does not need anything from the client at the outset except for any "derived" requests,
+i.e. requests it figures out from CLIENT's requests and its own policies. Protocol ends when one side sends another a
+termination message.
+
+We need to evaluate requests, see if we can satisfy them. If yes, we send back an offer saying that the request is satisfied
+else that it is not satisfied, else send something else in its place.
+When any part of a policy is not satisfied, send it over to the opposite if it is explicitly mentioned as 'requestable(..)'
+A policy can be communicated if it is public.
+
+Join => join(id), or join(X).
+Certificate => certificate(ucla).
+
+Difference in semantics between requests:
+    wanting to do an action (e.g. join the sphere)								: 'action' clause
+    wanting to be in a particular state (e.g. be a member)						: predicate clause describes request
+    wanting to get something that the other owns (e.g. certificate possessed)	: 'have' or 'possess' clause
+    wanting to know something that the other can only tell (any query)			: predicate clause describes request
+    
+Semantics of Offers:	Mirror Image of Requests, since an offer is the response to a request
+	yes, and if possession request, show proof
+	no
+	alternate offer in similar terms as a yes reply, with proof as applicable.
+	
+Semantics of policies:
+	rule stating that something must be satisfied, leaving it to the other to find out how.

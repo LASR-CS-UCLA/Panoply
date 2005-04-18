@@ -81,7 +81,8 @@ class PolicyEngine
 		 * multiple variable solutions: multiple keys, multiple entries for each
 		 */
 
-		// For now, use goal processing to test each case; later on, write a function to parse query string to extract variables, if any.
+		// For now, use goal processing to test each case;
+		// later on, write a function to parse query string to extract variables, if any.
 		Hashtable[] qResult = q.allSolutions();
 		
 		// Failed
@@ -343,6 +344,17 @@ class PolicyEngine
 		return clause;
 	}
 	
+	public boolean requestable(String s, String id)
+	{
+		String query = "requestable(" + s + ")";
+		QueryResult qr = queryResult("",query);
+		if(qr.count >= 0)
+			// Check if query can be sent to sphere 'id'
+			return true;
+		else
+			return false;
+	}
+	
 	public StringTokenizer checkConsistency(String kb, String s1, String s2)
 	{
 		// Check whether or not s1 and s2 are consistent with one another
@@ -427,7 +439,8 @@ class Controller
 			return "true";
 		if(pred.indexOf('(') == -1)
 			return pred + "(" + name + ")";
-		return pred.substring(0,pred.indexOf('(')+1) + name + pred.substring(pred.indexOf('(')+1);
+		//return pred.substring(0,pred.indexOf('(')+1) + name + pred.substring(pred.indexOf('(')+1);
+		return pred;
 	}
 	
 	String generateLocalQuery(NegotiationMessage recv, int id)
@@ -485,16 +498,60 @@ class Controller
 		return true;
 	}
 	
-	public Vector generateRequests()
+	private boolean preferable(Vector v1, Vector v2)
 	{
-		return null;
+		if(v1.size() == 0)
+			return false;
+		if(v2.size() == 0)
+			return true;
+		return false;
 	}
 	
+	/* This function takes a set of policies that must be satisfied,
+	 * and generating a set of requests that can be communicated to
+	 * the negotiating entity in a NegotiationMessage.
+	 */
+	public Vector generateRequests(Vector pol, Hashtable unif, String destID)
+	{
+		Vector v,res,newres;
+		for(int i=0;i<pol.size();i++)
+		{
+			newres = new Vector(0,1);
+			/* Get the valid options. Then check which of them are public items
+			 * that can be globally understood; select a set of items that are 
+			 * functionally complete in terms of satisfying the request. 
+			 */
+			v = getValidOptions(localPolicy,pol.elementAt(i),unif);
+			for(int j=0;j<v.size();j++)
+			{
+				Vector arg = (Vector)v.elementAt(j);
+				for(int k=0;k<arg.size();k++)
+				{
+					String s = (arg.elementAt(k)).toString();
+					if(pEngine.requestable(s,destID))
+						newres.addElement(s);
+				}
+				if(preferable(newres,res))
+					res = newres.clone();
+			}
+		}
+		return res;
+	}
+	
+	/* This function takes a set of policies that are unsatisfied,
+	 * and generates policy rules that could be communicated to the
+	 * negotiating entity.
+	 */
 	public Vector generatePolicies()
 	{
 		return null;
 	}
 	
+	/* This function takes a set of alternative offers if requests
+	 * cannot be completely satisfied; input to the function is a
+	 * set of requests unsatisfied and the policies that prevent them
+	 * from being satisfied.
+	 */
 	public Vector generateOffers()
 	{
 		return null;
