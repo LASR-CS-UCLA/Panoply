@@ -98,7 +98,11 @@ class PolicyEngine
 		return new QueryResult(qResult, qResult.length);
 	}
 
-	// Computes all sets of policies that would satisfy the query
+	/* Computes all sets of policies that would satisfy the query.
+	 * Queries the database with 'head' of each clause
+	 * and returns Vectors of 'body' of each,
+	 * assuming that each 'body' is a pure CNF term.
+	 */
 	public Vector computePolicies(String kb, String head)
 	{
 		if(!kb.equals(""))
@@ -126,6 +130,9 @@ class PolicyEngine
 		return clause;
 	}
 	
+	/* Checks to see if certain variables are present in a String
+	 * Check for only those variables (keys) of 'uni' that appear in 'soln' too.
+	 */
 	public boolean containsVars(String pred, Hashtable uni, Hashtable soln)
 	{
 		String sq = "term_variables("+pred+",L)";
@@ -355,13 +362,13 @@ class PolicyEngine
 			return false;
 	}
 	
-	public StringTokenizer checkConsistency(String kb, String s1, String s2)
+	public boolean checkConsistency(String kb, String s1, String s2)
 	{
 		// Check whether or not s1 and s2 are consistent with one another
 		// within my local database and policy 'kb'; meant to check whether
 		// offers are consistent with requests, if not consistent, return
 		// policies that have yet to be satisfied.
-		return null;
+		return true;
 	}
 
 	public PolicyEngine()
@@ -380,19 +387,91 @@ class Controller
 	String reqFile = "requests.pl";
 	String localPolicy;
 	Hashtable requestsMade;
-	int numReqMade;
+	Hashtable reqMadeStatus;
 	Hashtable requestsRecv;
-	int numReqRecv;
+	hashtable reqRecvStatus;
 	int reqCount;
+	static final int MADE = 0;
+	static final int RECV = 1;
 
 	public Controller()
 	{
 		pEngine = new PolicyEngine();
 		requestsMade = new Hashtable();
 		requestsRecv = new Hashtable();
-		numReqMade = 0;
-		numReqRecv = 0;
+		reqMadeStatus = new Hashtable();
+		reqRecvStatus = new Hashtable();
 		reqCount = 0;
+	}
+	
+	void queueRequest(String val, int key, int flag)
+	{
+		if(flag == MADE)
+		{
+			if(requestsMade == null)
+				requestsMade = new Hashtable();
+			requestsMade.put(Integer.toString(key),val);
+		}
+		else
+		{
+			if(requestsRecv == null)
+				requestsRecv = new Hashtable();
+			requestsRecv.put(Integer.toString(key),val);
+		}
+	}
+	
+	String getStoredRequest(int key, int flag)
+	{
+		if(flag == MADE)
+		{
+			if(requestsMade == null)
+				return "";
+			return requestsMade.get(Integer.toString(key));
+		}
+		else
+		{
+			if(requestsRecv == null)
+				return "";
+			return requestsRecv.get(Integer.toString(key));
+		}
+	}
+	
+	String getReqStatus(int key, int flag)
+	{
+		if(flag == MADE)
+		{
+			if(reqMadeStatus == null)
+				return "";
+			return reqMadeStatus.get(Integer.toString(key));
+		}
+		else
+		{
+			if(reqRecvStatus == null)
+				return "";
+			return reqRecvStatus.get(Integer.toString(key));
+		}
+	}
+	
+	boolean setReqStatus(int key, String val, int flag)
+	{
+		if(flag == MADE)
+		{
+			if(reqMadeStatus == null)
+				return false;
+			if(reqMadeStatus.get(key) != null)
+				reqMadeStatus.remove(key);
+			reqMadeStatus.put(key,val);
+			return true;
+		}
+		else
+		{
+			if(reqRecvStatus == null)
+				return false;
+			if(reqRecvStatus.get(key) != null)
+				reqRecvStatus.remove(key);
+			reqRecvStatus.put(key,val);
+			return true;
+		}
 	}
 	
 	int uniqueReqID(String req)
@@ -433,14 +512,28 @@ class Controller
 		return init;
 	}
 
+	public String action(String s)
+	{
+		if(s.startsWith("action"))
+			return s.substring(7,s.length()-2);
+		return null;
+	}
+	
+	public String possession(String s)
+	{
+		if(s.startsWith("possess"))
+			return s.substring(8,s.length()-2);
+		return null;
+	}
+	
 	String format(String pred, String name)
 	{
 		if(pred.equals(""))
 			return "true";
+		// Convention is that 'sphere ID' will always be the first argument in a predicate
 		if(pred.indexOf('(') == -1)
 			return pred + "(" + name + ")";
-		//return pred.substring(0,pred.indexOf('(')+1) + name + pred.substring(pred.indexOf('(')+1);
-		return pred;
+		return pred.substring(0,pred.indexOf('(')+1) + name + pred.substring(pred.indexOf('(')+1);
 	}
 	
 	String generateLocalQuery(NegotiationMessage recv, int id)
@@ -459,7 +552,18 @@ class Controller
 			{
 				String op = recv.getOption(id);
 				if(op == null || op.equals("r"))
-					query = query + "," + format(ent[id],recv.getSrc());
+				{
+					//query = query + "," + format(ent[id],recv.getSrc());
+					String s = "";
+					if((s = action(ent[id])) != null)
+						query = query + "," + format("action(" + s + ")",recv.getSrc());
+					else if((s = possession(ent[id])) != null)
+						query = query + ",possess(" + s + "), " + format("access(" + s + ")",recv.getSrc());
+					else
+						query = query + "," + format(ent[id],recv.getSrc());
+				}
+				else if(op.equals("q"))
+					query = query + ent[id];
 				return query;
 			}
 			// Cycle through all requests
@@ -557,6 +661,17 @@ class Controller
 		return null;
 	}
 	
+	public String makeQuery(String sr)
+	{
+		String s = "";
+		if((s = action(r)) != null)
+			return format("action(" + s + ")","S");
+		else if((s = possession(r)) != null)
+			return format("access(" + s + ")","S");
+		else
+			return format(sr,"S");
+	}
+	
 	public NegotiationMessage serviceRequest(NegotiationMessage req)
 	{
 		QueryResult res = pEngine.queryResult(localPolicy,"localSphereID(S)");
@@ -575,6 +690,12 @@ class Controller
 		if(res.count == -1)
 		{
 			int[] ids = req.entryIDs();
+			String rqent[] = req.entries();
+			for(int i=0;i<req.numberOfEntries();i++)
+			{
+				queueRequest((req.entries())[i],ids[i],RECV);
+				setReqStatus(ids[i],"",RECV);
+			}
 			Hashtable ht = new Hashtable();
 			ht.put("S", req.getSrc());
 			for(int i=0;i<req.numberOfEntries();i++)
@@ -591,17 +712,26 @@ class Controller
 					 * Offer only when it can completely be satisfied or there is alternative
 					 * else propose counter request or inform about policy, depending on privacy requirements
 					 */
-					String reqStr = format((req.entries())[i], "S");
-					Vector st;
-					if(!privacyReq())	// Send policy
-					{
+					String reqStr = makeQuery(rqent[i]);
+					Vector st = new Vector(0,1);
+					if(!privacyReq())
+					{	// Send policy
 						reply.setType(NegotiationMessageType.POLICY);
 						st = pEngine.computePolicies(localPolicy, reqStr);
 					}
-					else				// Send counter request
-					{
+					else
+					{	// Send counter request
 						reply.setType(NegotiationMessageType.REQUEST);
-						st = pEngine.unsatisfiedPolicies(localPolicy, reqStr, ht);
+						String pre = "";
+						if((pre = possession(rquent[i])) != null)
+						{
+							String poss = "possess("+pre+")";
+							QueryResult preq = pEngine.queryResult("",poss);
+							if(preq.count < 0)
+								setReqStatus(ids[i],"false",RECV);
+							else if(preq.count == 0)
+								st = pEngine.unsatisfiedPolicies(localPolicy, reqStr, ht);
+						}
 					}
 					// For now, just take the first element of the array returned, but figure out some way to choose.
 					Vector v = (Vector)(st.elementAt(0));
@@ -611,14 +741,30 @@ class Controller
 					// reply.addEntry("false", ids[i]);    // No need to put this in if we have policy and requests.
 					}
 				}
-				if(res.count == 0)
-					reply.addEntry("true", ids[i]);
+				if(res.count >= 0)
+				{	// Can always queue these up since there is going to be at least one unsatisfiable request
+					if(res.count == 0)
+						setReqStatus(ids[i],"true",RECV);
+					else
+						setReqStatus(ids[i],res.result,RECV);
+				}
 			}
 			System.out.println("Going to send: " + reply);
 			return reply;
 		}
-		if(res.count == 0)
-			reply.addEntry("true", -1);
+		if(res.count >= 0)
+		{
+			for(int i=0;i<req.numberOfEntries();i++)
+				if(req.getOption(i) == null || (req.getOption(i)).equals("r"))
+					reply.addEntry("true", (req.entryIDs())[i]);
+				else if((req.getOption(i)).equals("q"))
+				{
+					QueryResult qr = pEngine.queryResult("",(req.entries())[i]);
+					reply.addEntry(qr.result,(req.entryIDs())[i]);
+				}
+				else
+					reply.addEntry(null,(req.entryIDs())[i]);
+		}
 		return reply;
 	}
 	

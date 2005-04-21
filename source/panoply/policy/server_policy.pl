@@ -8,7 +8,7 @@ member(X) :-
 
 candidate(nsphere).
 
-possess(nsphere,ucla).
+possess(nspher, ucla).
 
 validCertificate(ucla).
 validCertificate(boelter).
