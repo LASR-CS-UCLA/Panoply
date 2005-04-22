@@ -272,7 +272,7 @@ class PolicyEngine
 			{
 				String pred = (temp.elementAt(j)).toString();
 				boolean vars = containsVars(pred,unifier,ht[i]);
-				if(!vars)
+				if(vars)
 				{
 					String uPred = unify(pred,qr.result[j],null);
 					if(v != null)
@@ -389,8 +389,8 @@ class Controller
 	Hashtable requestsMade;
 	Hashtable reqMadeStatus;
 	Hashtable requestsRecv;
-	hashtable reqRecvStatus;
-	int reqCount;
+	Hashtable reqRecvStatus;
+	static int reqCount;
 	static final int MADE = 0;
 	static final int RECV = 1;
 
@@ -410,13 +410,13 @@ class Controller
 		{
 			if(requestsMade == null)
 				requestsMade = new Hashtable();
-			requestsMade.put(Integer.toString(key),val);
+			requestsMade.put(java.lang.Integer.toString(key),val);
 		}
 		else
 		{
 			if(requestsRecv == null)
 				requestsRecv = new Hashtable();
-			requestsRecv.put(Integer.toString(key),val);
+			requestsRecv.put(java.lang.Integer.toString(key),val);
 		}
 	}
 	
@@ -426,33 +426,33 @@ class Controller
 		{
 			if(requestsMade == null)
 				return "";
-			return requestsMade.get(Integer.toString(key));
+			return (requestsMade.get(java.lang.Integer.toString(key))).toString();
 		}
 		else
 		{
 			if(requestsRecv == null)
 				return "";
-			return requestsRecv.get(Integer.toString(key));
+			return (requestsRecv.get(java.lang.Integer.toString(key))).toString();
 		}
 	}
 	
-	String getReqStatus(int key, int flag)
+	Object getReqStatus(int key, int flag)
 	{
 		if(flag == MADE)
 		{
 			if(reqMadeStatus == null)
 				return "";
-			return reqMadeStatus.get(Integer.toString(key));
+			return reqMadeStatus.get(java.lang.Integer.toString(key));
 		}
 		else
 		{
 			if(reqRecvStatus == null)
 				return "";
-			return reqRecvStatus.get(Integer.toString(key));
+			return reqRecvStatus.get(java.lang.Integer.toString(key));
 		}
 	}
 	
-	boolean setReqStatus(int key, String val, int flag)
+	boolean setReqStatus(int key, Object val, int flag)
 	{
 		if(flag == MADE)
 		{
@@ -508,6 +508,8 @@ class Controller
 			id = uniqueReqID(req);
 			init.addEntry(req, id);
 			init.setOption((res.result[i].get("T")).toString(), id);
+			queueRequest(req,id,MADE);
+			setReqStatus(id,"",MADE);
 		}
 		return init;
 	}
@@ -611,33 +613,30 @@ class Controller
 		return false;
 	}
 	
-	/* This function takes a set of policies that must be satisfied,
-	 * and generating a set of requests that can be communicated to
+	/* This function takes a policy that must be satisfied,
+	 * and generates a set of requests that can be communicated to
 	 * the negotiating entity in a NegotiationMessage.
 	 */
-	public Vector generateRequests(Vector pol, Hashtable unif, String destID)
+	public Vector generateRequests(String pol, Hashtable unif, String destID)
 	{
 		Vector v,res=null,newres;
-		for(int i=0;i<pol.size();i++)
+		newres = new Vector(0,1);
+		/* Get the valid options. Then check which of them are public items
+		 * that can be globally understood; select a set of items that are 
+		 * functionally complete in terms of satisfying the request. 
+		 */
+		v = pEngine.getValidOptions(localPolicy,pol,unif);
+		for(int j=0;j<v.size();j++)
 		{
-			newres = new Vector(0,1);
-			/* Get the valid options. Then check which of them are public items
-			 * that can be globally understood; select a set of items that are 
-			 * functionally complete in terms of satisfying the request. 
-			 */
-			v = pEngine.getValidOptions(localPolicy,(pol.elementAt(i)).toString(),unif);
-			for(int j=0;j<v.size();j++)
+			Vector arg = (Vector)(v.elementAt(j));
+			for(int k=0;k<arg.size();k++)
 			{
-				Vector arg = (Vector)v.elementAt(j);
-				for(int k=0;k<arg.size();k++)
-				{
-					String s = (arg.elementAt(k)).toString();
-					if(pEngine.requestable(s,destID))
-						newres.addElement(s);
-				}
-				if(preferable(newres,res))
-					res = (Vector)(newres.clone());
+				String s = (arg.elementAt(k)).toString();
+				if(pEngine.requestable(s,destID))
+					newres.addElement(s);
 			}
+			if(preferable(newres,res))
+				res = (Vector)(newres.clone());
 		}
 		return res;
 	}
@@ -664,9 +663,9 @@ class Controller
 	public String makeQuery(String sr)
 	{
 		String s = "";
-		if((s = action(r)) != null)
+		if((s = action(sr)) != null)
 			return format("action(" + s + ")","S");
-		else if((s = possession(r)) != null)
+		else if((s = possession(sr)) != null)
 			return format("access(" + s + ")","S");
 		else
 			return format(sr,"S");
@@ -718,27 +717,35 @@ class Controller
 					{	// Send policy
 						reply.setType(NegotiationMessageType.POLICY);
 						st = pEngine.computePolicies(localPolicy, reqStr);
+						// Convert 'st' to somethign ready to put in message and send
 					}
 					else
 					{	// Send counter request
 						reply.setType(NegotiationMessageType.REQUEST);
 						String pre = "";
-						if((pre = possession(rquent[i])) != null)
+						if((pre = possession(rqent[i])) != null)
 						{
 							String poss = "possess("+pre+")";
 							QueryResult preq = pEngine.queryResult("",poss);
 							if(preq.count < 0)
 								setReqStatus(ids[i],"false",RECV);
 							else if(preq.count == 0)
-								st = pEngine.unsatisfiedPolicies(localPolicy, reqStr, ht);
+								st = generateRequests(reqStr, ht, dst);
+								//st = pEngine.unsatisfiedPolicies(localPolicy, reqStr, ht);
 						}
 					}
-					// For now, just take the first element of the array returned, but figure out some way to choose.
-					Vector v = (Vector)(st.elementAt(0));
-					for(int j=0;j<v.size();j++)
+					if(st.size() == 0)
 					{
-						reply.addEntry((v.elementAt(j)).toString(), ids[i]);
-					// reply.addEntry("false", ids[i]);    // No need to put this in if we have policy and requests.
+						setReqStatus(ids[i],"false",RECV);
+						continue;
+					}
+					for(int j=0;j<st.size();j++)
+					{
+						String rmade = (st.elementAt(j)).toString();
+						reply.addEntry(rmade, ids[i]);
+						int rnum = uniqueReqID(rmade);
+						queueRequest(rmade,rnum,MADE);
+						setReqStatus(rnum,"",MADE);
 					}
 				}
 				if(res.count >= 0)
@@ -750,6 +757,26 @@ class Controller
 				}
 			}
 			System.out.println("Going to send: " + reply);
+			if(reply.numberOfEntries() == 0)
+			{
+				reply.setType(NegotiationMessageType.OFFER);
+				Enumeration keys = requestsRecv.keys();
+				Vector markedForRemoval = new Vector(0,1);
+				for(int i=0;i<requestsRecv.size();i++)
+				{
+					String ind = (keys.nextElement()).toString();
+					if(!((getReqStatus(java.lang.Integer.parseInt(ind),RECV)).equals("")))
+					{
+						reply.addEntry(getStoredRequest(java.lang.Integer.parseInt(ind),RECV),java.lang.Integer.parseInt(ind));
+						markedForRemoval.add(ind);
+					}
+				}
+				for(int i=0;i<markedForRemoval.size();i++)
+				{
+					requestsRecv.remove(markedForRemoval.elementAt(i));
+					reqRecvStatus.remove(markedForRemoval.elementAt(i));
+				}
+			}
 			return reply;
 		}
 		if(res.count >= 0)
@@ -760,10 +787,11 @@ class Controller
 				else if((req.getOption(i)).equals("q"))
 				{
 					QueryResult qr = pEngine.queryResult("",(req.entries())[i]);
+					// Instead of the following line, unify the result with the query and add as offer
 					reply.addEntry(qr.result,(req.entryIDs())[i]);
 				}
 				else
-					reply.addEntry(null,(req.entryIDs())[i]);
+					reply.addEntry("",(req.entryIDs())[i]);
 		}
 		return reply;
 	}
