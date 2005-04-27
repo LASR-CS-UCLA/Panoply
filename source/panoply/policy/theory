@@ -1,3 +1,25 @@
+NegotiationMessage specifications:
+----------------
+// Every message must contain a source ID.
+// Every message must contain a string buffer which may be used 
+//	(optionally) to store policy or other information that
+//	cannot be semantically evaluated by the external component
+//	of the policy manager.
+// A request message must contain the number of requests, and each
+//	request specified in semantically understandable way in the
+//	string buffer.
+// An offer message must contain the number of offers, and the requests
+//	that these are in reply to must be mentioned.
+// A policy message must contain the number of policies and obligations
+//	and the requests that they refer to.
+// Every message may contain caveats
+
+// A request need not be just for a resource access, it could be a question
+//	or a request for performance of an action, or running of a service.
+//	The permitting party could offer specific resources in response to
+//	such an action request (how this can be done needs to be thought through).
+-------------------
+
 A REQUEST must be specified as a predicate that can be satisfied by the opposite side either by associating with the former
 (adding an argument representing the identity of the other) or just by testing whether the predicate can be satisfied.
 	-- there has to be some way of differentiating amongst different predicates, or set meta-predicates that can produce

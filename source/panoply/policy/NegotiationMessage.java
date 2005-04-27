@@ -1,31 +1,6 @@
-package panoply.policy;
-
-import java.lang.*;
-import java.io.*;
-import java.util.*;
-
-// Every message must contain a source ID.
-// Every message must contain a string buffer which may be used 
-//	(optionally) to store policy or other information that
-//	cannot be semantically evaluated by the external component
-//	of the policy manager.
-// A request message must contain the number of requests, and each
-//	request specified in semantically understandable way in the
-//	string buffer.
-// An offer message must contain the number of offers, and the requests
-//	that these are in reply to must be mentioned.
-// A policy message must contain the number of policies and obligations
-//	and the requests that they refer to.
-// Every message may contain caveats
-
-// A request need not be just for a resource access, it could be a question
-//	or a request for performance of an action, or running of a service.
-//	The permitting party could offer specific resources in response to
-//	such an action request (how this can be done needs to be thought through).
-
-/* PROSPECTUS: Write something about fundamental operations being requests,
- * policies, obligations, offers. Claim and justify that these are enough
- * for any kind of negotiation.
+/* The NegotiationMessage class is defined here. This is the
+ * basic negotiation protocol data unit and implements the
+ * Serializable class in order to allow remote object transfers.
  * 
  * @author vrama
  *
@@ -33,6 +8,11 @@ import java.util.*;
  * Window - Preferences - Java - Code Style - Code Templates
  */
 
+package panoply.policy;
+
+import java.lang.*;
+import java.io.*;
+import java.util.*;
 
 class NegotiationMessageType
 {
@@ -87,7 +67,7 @@ class NegotiationMessage implements Serializable
 	// Any extra information (to interpret entries above,
 	// policy and predicate definitions, descriptors,
 	// 3rd party info for certificate chains, etc.)
-	Vector option = new Vector(MAX_OPTIONS);
+	Hashtable option = new Hashtable(MAX_OPTIONS);
 
 	public NegotiationMessage(int type)
 	{
@@ -150,22 +130,19 @@ class NegotiationMessage implements Serializable
 		return destinationID;
 	}
 	
-	public String getOption(int reqIndex)  // Change this to insert number between option value; same for below
+	public Object getOption(int ID)
 	{
-		if(option.isEmpty() || option.size() <= reqIndex)
+		if(option.isEmpty())
 			return null;
-		return (option.elementAt(reqIndex)).toString();
+		return option.get(Integer.toString(ID));
 	}
 	
-	public boolean setOption(String opt, int reqID)
+	public boolean setOption(Object opt, int ID)
 	{
-		if(reqID >= 0 && reqID <= option.size() && option != null)
-		{
-			option.insertElementAt(opt,reqID);
-			return true;
-		}
-		else
-			return false;
+	    if(!option.containsKey(Integer.toString(ID)) && option.size() == MAX_OPTIONS)
+	        return false;
+	    option.put(Integer.toString(ID),opt);
+	    return true;
 	}
 	
 	public String toString()

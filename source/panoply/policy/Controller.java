@@ -1,0 +1,516 @@
+/* This file contains definition for the Controller layer of the 
+ * policy manager, which is passed messages by the front end,
+ * maintains request and offer history through a negotiation, guides
+ * the negotiation strategy, and runs queries to the policy engine
+ * for decision making. Formation and disassembling of negotiation
+ * messages is a function of this layer.
+ * 
+ * @author vrama
+ *
+ * TODO To change the template for this generated type comment go to
+ * Window - Preferences - Java - Code Style - Code Templates
+ */
+
+package panoply.policy;
+
+import java.util.Enumeration;
+import java.util.Hashtable;
+import java.util.Vector;
+
+class Controller
+{
+	PolicyEngine pEngine;
+	String reqFile = "requests.pl";
+	String localPolicy;
+	Hashtable requestsMade;
+	Hashtable reqMadeStatus;
+	Hashtable requestsRecv;
+	Hashtable reqRecvStatus;
+	static int reqCount;
+	static final int MADE = 0;
+	static final int RECV = 1;
+
+	public Controller()
+	{
+		pEngine = new PolicyEngine();
+		requestsMade = new Hashtable();
+		requestsRecv = new Hashtable();
+		reqMadeStatus = new Hashtable();
+		reqRecvStatus = new Hashtable();
+		reqCount = 0;
+	}
+	
+	void queueRequest(String val, int key, int flag)
+	{
+		if(flag == MADE)
+		{
+			if(requestsMade == null)
+				requestsMade = new Hashtable();
+			requestsMade.put(java.lang.Integer.toString(key),val);
+		}
+		else
+		{
+			if(requestsRecv == null)
+				requestsRecv = new Hashtable();
+			requestsRecv.put(java.lang.Integer.toString(key),val);
+		}
+	}
+	
+	String getStoredRequest(int key, int flag)
+	{
+		if(flag == MADE)
+		{
+			if(requestsMade == null)
+				return "";
+			return (requestsMade.get(java.lang.Integer.toString(key))).toString();
+		}
+		else
+		{
+			if(requestsRecv == null)
+				return "";
+			return (requestsRecv.get(java.lang.Integer.toString(key))).toString();
+		}
+	}
+	
+	Object getReqStatus(int key, int flag)
+	{
+		if(flag == MADE)
+		{
+			if(reqMadeStatus == null)
+				return "";
+			return reqMadeStatus.get(java.lang.Integer.toString(key));
+		}
+		else
+		{
+			if(reqRecvStatus == null)
+				return "";
+			return reqRecvStatus.get(java.lang.Integer.toString(key));
+		}
+	}
+	
+	boolean setReqStatus(int key, Object val, int flag)
+	{
+		if(flag == MADE)
+		{
+			if(reqMadeStatus == null)
+				return false;
+			if(reqMadeStatus.get(key) != null)
+				reqMadeStatus.remove(key);
+			reqMadeStatus.put(key,val);
+			return true;
+		}
+		else
+		{
+			if(reqRecvStatus == null)
+				return false;
+			if(reqRecvStatus.get(key) != null)
+				reqRecvStatus.remove(key);
+			reqRecvStatus.put(key,val);
+			return true;
+		}
+	}
+	
+	int uniqueReqID(String req)
+	{
+		reqCount++;
+		return reqCount-1;
+	}
+
+	// If initiating negotiation, figure out what to send
+	// (i.e. requests, queries, etc.); might require parameters
+	// like identity of the opposite party to be passed, which
+	// will be decided later.
+	public NegotiationMessage initNegMesg()
+	{
+		String req;
+		int id;
+		QueryResult res = pEngine.queryResult(localPolicy,"localSphereID(S)");
+		String src = "";
+		String dst = "";
+		if(res.count == 1)
+			src = (res.result[0].get("S")).toString();
+		res = pEngine.queryResult("","negotiator(P)");
+		if(res.count == 1)
+			dst = (res.result[0].get("P")).toString();
+		NegotiationMessage init = new NegotiationMessage(src, dst, NegotiationMessageType.REQUEST);
+		init.sidType = IDType.SPHERE;
+		res = pEngine.queryResult(reqFile,"request(R,T)");
+		if(res.count < 1)
+			return null;
+		init.entry = new String[res.count];
+		for(int i=0;i<res.count;i++)
+		{
+			req = (res.result[i].get("R")).toString();
+			id = uniqueReqID(req);
+			init.addEntry(req, id);
+			init.setOption((res.result[i].get("T")).toString(), id);
+			queueRequest(req,id,MADE);
+			setReqStatus(id,"",MADE);
+		}
+		return init;
+	}
+
+	public String action(String s)
+	{
+		if(s.startsWith("action"))
+			return s.substring(7,s.length()-2);
+		return null;
+	}
+	
+	public String possession(String s)
+	{
+		if(s.startsWith("possess"))
+			return s.substring(8,s.length()-2);
+		return null;
+	}
+	
+	String format(String pred, String name)
+	{
+		if(pred.equals(""))
+			return "true";
+		// Convention is that 'sphere ID' will always be the first argument in a predicate
+		if(pred.indexOf('(') == -1)
+			return pred + "(" + name + ")";
+		return pred.substring(0,pred.indexOf('(')+1) + name + pred.substring(pred.indexOf('(')+1);
+	}
+	
+	String generateLocalQuery(NegotiationMessage recv, int id)
+	{
+		String query = "";
+		int num = recv.numberOfEntries();
+		String ent[] = recv.entries();
+		
+		if(recv.getSrc() != null)
+			if(recv.sidType == IDType.SPHERE)
+				query = format("sphere", recv.getSrc());
+		
+		if(recv.getType() == NegotiationMessageType.REQUEST)
+		{
+			if(id >= 0)
+			{
+				String op = null;
+				Object opr = recv.getOption(id);
+				if(opr.getClass() == (new String("")).getClass())
+				    op = opr.toString();
+				if(op == null || op.equals("r"))
+				{
+					//query = query + "," + format(ent[id],recv.getSrc());
+					String s = "";
+					if((s = action(ent[id])) != null)
+						query = query + "," + format("action(" + s + ")",recv.getSrc());
+					else if((s = possession(ent[id])) != null)
+						query = query + ",possess(" + s + "), " + format("access(" + s + ")",recv.getSrc());
+					else
+						query = query + "," + format(ent[id],recv.getSrc());
+				}
+				else if(op.equals("q"))
+					query = query + "," + ent[id];
+				return query;
+			}
+			// Cycle through all requests
+			int eid[] = recv.entryIDs();
+			for(int i=0;i<num;i++)
+			{
+				String op = null;	// For now, assume return value is a String
+				Object opr = recv.getOption(eid[i]);
+				if(opr.getClass() == (new String("")).getClass())
+				    op = opr.toString();
+				if(op == null || op.equals("r"))
+					query = query + "," + format(ent[i],recv.getSrc());
+			}
+			return query;
+		}
+
+		if(recv.getType() == NegotiationMessageType.POLICY)
+		{
+			// Cycle through all policies
+			for(int i=0;i<num;i++)
+				query = query + "," + ent[i];
+			return query;
+		}
+
+		if(recv.getType() == NegotiationMessageType.OFFER)
+		{
+			return query;
+		}
+
+		if(recv.getType() == NegotiationMessageType.TERMINATE)
+		{
+			return query;
+		}
+		
+		return null;
+	}
+
+	private boolean privacyReq()	// For now, just a hack and a placeholder for real logic
+	{
+		return true;
+	}
+	
+	private boolean preferable(Vector v1, Vector v2)
+	{
+		if(v1.size() == 0)
+			return false;
+		if(v2.size() == 0)
+			return true;
+		return false;
+	}
+	
+	/* This function takes a policy that must be satisfied,
+	 * and generates a set of requests that can be communicated to
+	 * the negotiating entity in a NegotiationMessage.
+	 */
+	public Vector generateRequests(String pol, Hashtable unif, String destID)
+	{
+		Vector v,res=null,newres;
+		newres = new Vector(0,1);
+		/* Get the valid options. Then check which of them are public items
+		 * that can be globally understood; select a set of items that are 
+		 * functionally complete in terms of satisfying the request. 
+		 */
+		v = pEngine.getValidOptions(localPolicy,pol,unif);
+		for(int j=0;j<v.size();j++)
+		{
+			Vector arg = (Vector)(v.elementAt(j));
+			for(int k=0;k<arg.size();k++)
+			{
+				String s = (arg.elementAt(k)).toString();
+				if(pEngine.requestable(s,destID))
+					newres.addElement(s);
+			}
+			if(preferable(newres,res))
+				res = (Vector)(newres.clone());
+		}
+		return res;
+	}
+	
+	/* This function takes a set of policies that are unsatisfied,
+	 * and generates policy rules that could be communicated to the
+	 * negotiating entity.
+	 */
+	public Vector generatePolicies()
+	{
+		return null;
+	}
+	
+	/* This function takes a set of alternative offers if requests
+	 * cannot be completely satisfied; input to the function is a
+	 * set of requests unsatisfied and the policies that prevent them
+	 * from being satisfied.
+	 */
+	public Vector generateOffers()
+	{
+		return null;
+	}
+	
+	public String makeQuery(String sr)
+	{
+		String s = "";
+		if((s = action(sr)) != null)
+			return format("action(" + s + ")","S");
+		else if((s = possession(sr)) != null)
+			return format("access(" + s + ")","S");
+		else
+			return format(sr,"S");
+	}
+	
+	public NegotiationMessage serviceRequest(NegotiationMessage req)
+	{
+		QueryResult res = pEngine.queryResult(localPolicy,"localSphereID(S)");
+		String src = "";
+		String dst = "";
+		if(res.count == 1)
+			src = (res.result[0].get("S")).toString();
+		res = pEngine.queryResult("","negotiator(P)");
+		if(res.count == 1)
+			dst = (res.result[0].get("P")).toString();
+		NegotiationMessage reply = new NegotiationMessage(src, dst, NegotiationMessageType.OFFER);
+		reply.sidType = IDType.SPHERE;
+
+		String query = generateLocalQuery(req,-1);
+		res = pEngine.queryResult("",query);
+		if(res.count == -1)
+		{
+		    System.out.println("Trying to formulate REQUEST");
+			int[] ids = req.entryIDs();
+			String rqent[] = req.entries();
+			for(int i=0;i<req.numberOfEntries();i++)
+			{
+				queueRequest((req.entries())[i],ids[i],RECV);
+				setReqStatus(ids[i],"",RECV);
+			}
+			Hashtable ht = new Hashtable();
+			ht.put("S", req.getSrc());
+			for(int i=0;i<req.numberOfEntries();i++)
+			{
+				query = generateLocalQuery(req,i);
+				res = pEngine.queryResult("",query);
+				if(res.count == -1)
+				{
+					/* Some possibilities; make alternative offer, or
+					 * send what policy caused conflict (reason why request wasn't satisfied), or
+					 * send a request for something that will satisfy the policy, or
+					 * say cannot satisfy.
+					 *   OR
+					 * Offer only when it can completely be satisfied or there is alternative
+					 * else propose counter request or inform about policy, depending on privacy requirements
+					 */
+					String reqStr = makeQuery(rqent[i]);
+					Vector st = new Vector(0,1);
+					if(!privacyReq())
+					{	// Send policy
+						reply.setType(NegotiationMessageType.POLICY);
+						st = pEngine.computePolicies(localPolicy, reqStr);
+						// Convert 'st' to somethign ready to put in message and send
+					}
+					else
+					{	// Send counter request
+						reply.setType(NegotiationMessageType.REQUEST);
+						String pre = "";
+						if((pre = possession(rqent[i])) != null)
+						{
+							String poss = "possess("+pre+")";
+							QueryResult preq = pEngine.queryResult("",poss);
+							if(preq.count < 0)
+								setReqStatus(ids[i],"false",RECV);
+							else if(preq.count == 0)
+								st = generateRequests(reqStr, ht, dst);
+								//st = pEngine.unsatisfiedPolicies(localPolicy, reqStr, ht);
+						}
+					}
+					if(st.size() == 0)
+					{
+						setReqStatus(ids[i],"false",RECV);
+						continue;
+					}
+					for(int j=0;j<st.size();j++)
+					{
+						String rmade = (st.elementAt(j)).toString();
+						reply.addEntry(rmade, ids[i]);
+						int rnum = uniqueReqID(rmade);
+						queueRequest(rmade,rnum,MADE);
+						setReqStatus(rnum,"",MADE);
+					}
+				}
+				if(res.count >= 0)
+				{	// Can always queue these up since there is going to be at least one unsatisfiable request
+					if(res.count == 0)
+						setReqStatus(ids[i],"true",RECV);
+					else
+						setReqStatus(ids[i],res.result,RECV);
+				}
+			}
+			System.out.println("Going to send: " + reply);
+			if(reply.numberOfEntries() == 0)
+			{
+				reply.setType(NegotiationMessageType.OFFER);
+				Enumeration keys = requestsRecv.keys();
+				Vector markedForRemoval = new Vector(0,1);
+				for(int i=0;i<requestsRecv.size();i++)
+				{
+					String ind = (keys.nextElement()).toString();
+					if(!((getReqStatus(java.lang.Integer.parseInt(ind),RECV)).equals("")))
+					{
+						reply.addEntry(getStoredRequest(java.lang.Integer.parseInt(ind),RECV),java.lang.Integer.parseInt(ind));
+						markedForRemoval.add(ind);
+					}
+				}
+				for(int i=0;i<markedForRemoval.size();i++)
+				{
+					requestsRecv.remove(markedForRemoval.elementAt(i));
+					reqRecvStatus.remove(markedForRemoval.elementAt(i));
+				}
+			}
+			return reply;
+		}
+		if(res.count >= 0)
+		{
+			for(int i=0;i<req.numberOfEntries();i++)
+				if(req.getOption(i) == null || (req.getOption(i)).equals("r"))
+					reply.addEntry("true", (req.entryIDs())[i]);
+				else if((req.getOption(i)).equals("q"))
+				{
+					QueryResult qr = pEngine.queryResult("",(req.entries())[i]);
+					// Instead of the following line, unify the result with the query and add as offer
+					reply.addEntry("",(req.entryIDs())[i]);
+					reply.setOption(qr.result,(req.entryIDs())[i]);
+				}
+				else
+					reply.addEntry("",(req.entryIDs())[i]);
+		}
+		return reply;
+	}
+	
+	public NegotiationMessage processOffer(NegotiationMessage off)
+	{
+		/* First process to see which requests are fulfilled by these offers.
+		 * Then remove those requests which are and send the remaining as requests,
+		 * or send a terminate message.
+		 */
+		String offEnt[] = off.entries();
+		int offID[] = off.entryIDs();
+		for(int i=0;i<off.numberOfEntries();i++)
+		{
+			int id = offID[i];
+			String offer = offEnt[i];
+			String request = getStoredRequest(id,MADE);
+			if(offer.equals("true"))
+			{
+				// Extract info from packet, and proof of compliance.
+				requestsMade.remove(id);
+			}
+			else if(offer.equals("false"))
+			{
+				// Consider an alternate request and replace entry. For now, just remove the entry.
+				requestsMade.remove(id);
+			}
+			else
+			{
+				/* If offer is the return value for a query, then process the offer.
+				 * Else, check if the returned offer is 'ok' compared to the request made,
+				 * and either accept it or send some other offer that can satisfy the request.
+				 * For now, just accept it.
+				 */
+				requestsMade.remove(id);
+			}
+		}
+		if(requestsMade.size() == 0)
+			return new NegotiationMessage(NegotiationMessageType.TERMINATE);
+		else
+		{
+			QueryResult res = pEngine.queryResult(localPolicy,"localSphereID(S)");
+			String src = "";
+			String dst = "";
+			if(res.count == 1)
+				src = (res.result[0].get("S")).toString();
+			res = pEngine.queryResult("","negotiator(P)");
+			if(res.count == 1)
+				dst = (res.result[0].get("P")).toString();
+			NegotiationMessage reqs = new NegotiationMessage(src, dst, NegotiationMessageType.OFFER);
+			reqs.sidType = IDType.SPHERE;
+			
+			Enumeration keys = requestsMade.keys();
+			for(int i=0;i<requestsMade.size();i++)
+			{
+				int ind = (Integer.parseInt(keys.nextElement().toString()));
+				reqs.addEntry(getStoredRequest(ind,MADE),ind);
+			}
+			return reqs;
+		}
+	}
+	
+	public NegotiationMessage processPolicy(NegotiationMessage pol)
+	{
+		return null;
+	}
+	
+	/* Simple algorithm:
+	   If there is a request, let us just consider the request
+	   along with any "permanent" policies and offers displayed
+	   by the opposite party and see if they can be satisfied
+	   , and if not, find some way to get alternatives, or make
+	   requests for something that can satisfy the original
+	   request, or just send over the policy that would be
+	   violated if the request were granted.
+	*/
+}

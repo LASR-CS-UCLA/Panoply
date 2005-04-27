@@ -1,0 +1,361 @@
+/* This file contains the PolicyEngine class that implements functions
+ * and mechanisms for the back end, i.e. the actual policy database.
+ * The Java to SWI-Prolog API is used to write these functions. The
+ * higher layers of the Policy Manager interact with the database and
+ * manage system policy through this class.
+ * 
+ * @author vrama
+ *
+ * TODO To change the template for this generated type comment go to
+ * Window - Preferences - Java - Code Style - Code Templates
+ */
+
+package panoply.policy;
+
+import java.util.*;
+import java.lang.*;
+import java.io.*;
+import jpl.*;
+
+class PolicyEngine
+{
+	public static String knowledgeBase; //Prolog file containing facts and rules
+
+	public void setKB(String filename)
+	{
+		knowledgeBase = filename;
+	}
+	
+	public String getKB()
+	{
+		return knowledgeBase;
+	}
+	
+	public boolean addFact(String fact)
+	{
+		return true;
+	}
+
+	public boolean addRule(String rule)
+	{
+		return true;
+	}
+
+	public QueryResult queryResult(String knBase, String query)
+	{
+		if(!knBase.equals(""))
+		{
+			Query kbq = new Query("consult('" + knBase + "')");
+			if(!kbq.hasSolution())
+				return new QueryResult(null,-1);
+		}
+		
+		Query q = new Query(query);
+		
+		/** TYPES OF QUERY RESULTS:
+		 * no: return table size is 0
+		 * yes: return table size is 1, entry is empty
+		 * one variable solution: single key, multiple entries
+		 * multiple variable solutions: multiple keys, multiple entries for each
+		 */
+
+		// For now, use goal processing to test each case;
+		// later on, write a function to parse query string to extract variables, if any.
+		Hashtable[] qResult = q.allSolutions();
+		
+		// Failed
+		if(qResult.length == 0)
+			return new QueryResult(qResult, -1);
+		
+		// Succeeded
+		if(qResult.length == 1)
+			if(qResult[0].size() == 0)
+				return new QueryResult(qResult, 0);
+		
+		// Result is set of bindings
+		return new QueryResult(qResult, qResult.length);
+	}
+
+	/* Computes all sets of policies that would satisfy the query.
+	 * Queries the database with 'head' of each clause
+	 * and returns Vectors of 'body' of each,
+	 * assuming that each 'body' is a pure CNF term.
+	 */
+	public Vector computePolicies(String kb, String head)
+	{
+		if(!kb.equals(""))
+		{
+			Query kbq = new Query("consult('" + kb + "')");
+			if(!kbq.hasSolution())
+				return null;
+		}
+		
+		Vector clause;
+		String sq = "clause(" + head + ",B)";
+		Query q = new Query(head);
+		Hashtable[] ht = q.allSolutions();
+		clause = new Vector(0,1);
+		Vector temp;
+		// Implicit assumption that tail is CNF of ground terms; modify this later
+		for(int i=0;i<ht.length;i++)
+		{
+			Object o = ht[i].get("B");
+			if(o.getClass() != (new Compound("",new Term[1])).getClass())
+				continue;
+			temp = getTokens((Compound)o);
+			clause.addElement(temp.clone());
+		}
+		return clause;
+	}
+	
+	/* Checks to see if certain variables are present in a String
+	 * Check for only those variables (keys) of 'uni' that appear in 'soln' too.
+	 */
+	public boolean containsVars(String pred, Hashtable uni, Hashtable soln)
+	{
+		String sq = "term_variables("+pred+",L)";
+		QueryResult qr = queryResult("",sq);
+		if(qr.count <= 0)
+			return false;
+		Enumeration e = uni.keys();
+		for(int i=0;i<uni.size();i++)
+		{
+			String skey = (e.nextElement()).toString();
+			if(!soln.containsKey(skey))
+				continue;
+			String sval = (soln.get(skey)).toString();
+			if(qr.result[0].containsKey(sval))
+				return true;
+		}
+		return false;
+	}
+	
+	public String unify(String pred, Hashtable uni, Hashtable soln)
+	{
+		if(soln == null)	// No need to unify 'uni' and 'soln'
+		{
+			Enumeration e = uni.keys();
+			String uniquer = "Unipred=" + pred; 
+			for(int i=0;i<uni.size();i++)
+			{
+				String skey = (e.nextElement()).toString();
+				String sval = (uni.get(skey)).toString();
+				uniquer = uniquer + "," + skey + "=" + sval;
+			}
+			QueryResult qr = queryResult("",uniquer);
+			if(qr.count <= 0)
+				return null;
+			return (qr.result[0].get("Unipred")).toString();
+		}
+		else
+		{
+			Enumeration e = uni.keys();
+			String uniquer = "Unipred=" + pred; 
+			for(int i=0;i<uni.size();i++)
+			{
+				String skey = (e.nextElement()).toString();
+				String sval = "";
+				if(soln.containsKey(skey))
+				{
+					sval = (soln.get(skey)).toString();
+					uniquer = uniquer + "," + sval + "=" + (uni.get(skey)).toString();
+				}
+				else
+				{
+					sval = (uni.get(skey)).toString();
+					uniquer = uniquer + "," + skey + "=" + sval;
+				}
+			}
+			QueryResult qr = queryResult("",uniquer);
+			if(qr.count <= 0)
+				return null;
+			return (qr.result[0].get("Unipred")).toString();
+		}
+	}
+	
+	public String unifyReverse(String pred, Hashtable uni, Hashtable soln)
+	{
+		return null;
+	}
+	
+	/* Separate components of a Compound Term.
+	 * Assume for now that all operators are AND (or ,).
+	 * Later on I will add support for mized AND-OR (both , and ;).
+	 * 
+	 * Here every compound must be of the form AND(X,Y), so get individual tokens recursively.
+	 */
+	private Vector getTokens(Compound c)
+	{
+		Vector v = new Vector(0,1);
+		Term t[] = new Term[1];
+		int ar = c.arity();
+		String q = "functor(" + c.toString() + ",Functor,Arity)"; 
+		QueryResult qr = queryResult("",q);
+		String functor = (qr.result[0].get("Functor")).toString();
+		if(functor.equals("','"))
+		{
+			Vector v1;
+			for(int i=0;i<c.arity();i++)
+			{
+				v1 = (Vector)((getTokens((Compound)(c.arg(i+1)))).clone());
+				v.addAll(v1);
+			}
+		}
+		else
+			v.addElement(c);
+		return v;
+	}
+	
+	public Vector getValidOptions(String kb, String head, Hashtable unifier)
+	{
+		// unifier key is always a variable, and data is always a logical constant
+		if(!kb.equals(""))
+		{
+			Query kbq = new Query("consult('" + kb + "')");
+			if(!kbq.hasSolution())
+				return null;
+		}
+		
+		Vector clause;
+		Vector temp;
+		String sq = "clause(" + head + ",B)";
+		Query q = new Query(sq);
+		Hashtable[] ht = q.allSolutions();
+		clause = new Vector(0,1);
+		// Implicit assumption that tail is CNF of ground terms; modify this later
+		for(int i=0;i<ht.length;i++)
+		{
+			Vector v = null;
+			Object o = ht[i].get("B");
+			if(o.getClass() != (new Compound("",new Term[1])).getClass())
+				continue;
+			temp = getTokens((Compound)o);
+			String altPred = "";
+			for(int j=0;j<temp.size();j++)
+			{
+				String pred = (temp.elementAt(j)).toString();
+				boolean vars = containsVars(pred,unifier,ht[i]);
+				if(!vars)
+				{
+					if(altPred.equals(""))
+						altPred = pred;
+					else
+						altPred = altPred + "," + pred;
+				}
+			}
+			QueryResult qr = queryResult("",altPred);
+			if(qr.count >= 0)
+				continue;
+			for(int j=0;j<qr.count;j++)
+			{
+				String pred = (temp.elementAt(j)).toString();
+				boolean vars = containsVars(pred,unifier,ht[i]);
+				if(vars)
+				{
+					String uPred = unify(pred,qr.result[j],null);
+					if(v != null)
+					{
+						v = new Vector(0,1);
+						v.addElement(uPred);
+					}
+					else
+						v.addElement(uPred);
+				}
+			}
+			if(v != null)
+			{
+				for(int j=0;j<v.size();j++)
+					System.out.println("Element " + j + ": " + (v.elementAt(j)).toString());
+				clause.addElement(v);
+			}
+		}
+		return clause;
+	}
+	
+	public Vector unsatisfiedPolicies(String kb, String head, Hashtable unifier)
+	{
+		// unifier key is always a variable, and data is always a logical constant
+		if(!kb.equals(""))
+		{
+			Query kbq = new Query("consult('" + kb + "')");
+			if(!kbq.hasSolution())
+				return null;
+		}
+		
+		Vector clause;
+		Vector temp;
+		String sq = "clause(" + head + ",B)";
+		Query q = new Query(sq);
+		Hashtable[] ht = q.allSolutions();
+		clause = new Vector(0,1);
+		// Implicit assumption that tail is CNF of ground terms; modify this later
+		for(int i=0;i<ht.length;i++)
+		{
+			Vector v = null;
+			Object o = ht[i].get("B");
+			if(o.getClass() != (new Compound("",new Term[1])).getClass())
+				continue;
+			temp = getTokens((Compound)o);
+			for(int j=0;j<temp.size();j++)
+			{
+				String pred = (temp.elementAt(j)).toString();
+				String upred = pred;
+				boolean vars = containsVars(pred,unifier,ht[i]);
+				if(vars)
+					upred = unify(pred,unifier,ht[i]);
+				else
+					continue;
+				// Need to unify all the remaining variables in pred with valid constants
+				// so that we can send back some proper request.
+				QueryResult qr = queryResult("",upred);
+				if(qr.count >= 0)
+					continue;
+				//String predUr = unifyReverse(pred,unifier);	// Figure out if we want to do this
+				if(v == null)
+				{
+					v = new Vector(0,1);
+					v.addElement(upred);
+				}
+				else
+					v.addElement(upred);			
+			}
+			if(v != null)
+			{
+				for(int j=0;j<v.size();j++)
+					System.out.println("Element " + j + ": " + (v.elementAt(j)).toString());
+				clause.addElement(v);
+			}
+		}
+		return clause;
+	}
+	
+	public boolean requestable(String s, String id)
+	{
+		// CHeck whether id is an empty string whenever we handle that
+		String query = "requestable(" + s + ")";
+		QueryResult qr = queryResult("",query);
+		if(qr.count >= 0)
+			// Check if query can be sent to sphere 'id'
+			return true;
+		else
+			return false;
+	}
+	
+	public boolean checkConsistency(String kb, String s1, String s2)
+	{
+		// Check whether or not s1 and s2 are consistent with one another
+		// within my local database and policy 'kb'; meant to check whether
+		// offers are consistent with requests, if not consistent, return
+		// policies that have yet to be satisfied.
+		return true;
+	}
+
+	public PolicyEngine()
+	{
+	}
+	
+	public PolicyEngine(String kb)
+	{
+		knowledgeBase = kb;
+	}
+}
