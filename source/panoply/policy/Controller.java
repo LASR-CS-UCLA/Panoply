@@ -268,6 +268,7 @@ class Controller
 		 * that can be globally understood; select a set of items that are 
 		 * functionally complete in terms of satisfying the request. 
 		 */
+		System.out.println("Policy check: "+pol);
 		v = pEngine.getValidOptions(localPolicy,pol,unif);
 		for(int j=0;j<v.size();j++)
 		{
@@ -275,6 +276,7 @@ class Controller
 			for(int k=0;k<arg.size();k++)
 			{
 				String s = (arg.elementAt(k)).toString();
+			    System.out.println("Next: "+s);
 				if(pEngine.requestable(s,destID))
 					newres.addElement(s);
 			}
@@ -331,7 +333,6 @@ class Controller
 		res = pEngine.queryResult("",query);
 		if(res.count == -1)
 		{
-		    System.out.println("Trying to formulate REQUEST");
 			int[] ids = req.entryIDs();
 			String rqent[] = req.entries();
 			for(int i=0;i<req.numberOfEntries();i++)
@@ -361,7 +362,7 @@ class Controller
 					{	// Send policy
 						reply.setType(NegotiationMessageType.POLICY);
 						st = pEngine.computePolicies(localPolicy, reqStr);
-						// Convert 'st' to somethign ready to put in message and send
+						// Convert 'st' to something ready to put in message and send
 					}
 					else
 					{	// Send counter request
@@ -377,6 +378,8 @@ class Controller
 								st = generateRequests(reqStr, ht, dst);
 								//st = pEngine.unsatisfiedPolicies(localPolicy, reqStr, ht);
 						}
+						else
+							st = generateRequests(reqStr, ht, dst);
 					}
 					if(st.size() == 0)
 					{

@@ -243,16 +243,23 @@ class PolicyEngine
 						altPred = altPred + "," + pred;
 				}
 			}
+			System.out.println("Altpred: "+altPred);
 			QueryResult qr = queryResult("",altPred);
-			if(qr.count >= 0)
+			if(qr.count < 0)
 				continue;
-			for(int j=0;j<qr.count;j++)
+			for(int j=0;j<temp.size();j++)
 			{
 				String pred = (temp.elementAt(j)).toString();
+				System.out.println("Pred: "+pred);
+				// Check this below to see if we have the correct unifier
+				if(!containsVars(pred,qr.result[0],qr.result[0]))
+				    continue;
 				boolean vars = containsVars(pred,unifier,ht[i]);
 				if(vars)
 				{
-					String uPred = unify(pred,qr.result[j],null);
+					// Pick the first result/solution/binding for now. Check if we have the correct unifier
+					String uPred = unify(pred,qr.result[0],null);
+					System.out.println("Unified pred: "+uPred);
 					if(v != null)
 					{
 						v = new Vector(0,1);
@@ -272,6 +279,9 @@ class PolicyEngine
 		return clause;
 	}
 	
+	/* Returns the set of unprovable predicates that prevent the request (argument)
+	 * from being satisfied. Each such predicate has the opposite sphere ID as an argument.
+	 */
 	public Vector unsatisfiedPolicies(String kb, String head, Hashtable unifier)
 	{
 		// unifier key is always a variable, and data is always a logical constant
