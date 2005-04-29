@@ -31,6 +31,27 @@ class PolicyEngine
 		return knowledgeBase;
 	}
 	
+	// Substitute occurrences of Hashtable keys in predicate arg with Hashtable values
+	String subst(String arg, Hashtable map)
+	{
+	    String pred = arg.substring(0,arg.indexOf('(')+1);
+	    String args = arg.substring(arg.indexOf('(')+1,arg.length()-1);
+	    StringTokenizer argt = new StringTokenizer(args,",");
+	    String next;
+	    while(argt.hasMoreTokens())
+	    {
+	        next = argt.nextToken();
+	        if(map.containsKey(next))
+	            pred = pred + map.get(next);
+	        else
+	            pred = pred + next;
+	        if(argt.hasMoreTokens())
+	            pred = pred + ",";
+	    }
+	    pred = pred + ")";
+	    return pred;
+	}
+	
 	public boolean addFact(String fact)
 	{
 	    String qfa = "predicate_property(" + fact + ",dynamic)";
@@ -41,10 +62,11 @@ class PolicyEngine
 	        qfar = queryResult("",qfa);
 	        if(qfar.count != 1)
 	            return false;
-	        String func = (qfar.result[0]).get("F");
-	        String arity = (qfar.result[0]).get("A");
-	        qfa = "clause(" + func;
-	        int ar = Integer.parseInt(arity);
+	        String func = ((qfar.result[0]).get("F")).toString();
+	        String arity = ((qfar.result[0]).get("A")).toString();
+	        String qfa1 = "clause(";
+	        int ar = java.lang.Integer.parseInt(arity);
+	        qfa = func;
 	        if(ar > 0)
 	            qfa = qfa + "(";
 	        for(int i=0;i<ar;i++)
@@ -55,11 +77,27 @@ class PolicyEngine
 	            else
 	                qfa = qfa + ")";
 	        }
-	        qfa = qfa + ",B)";
-	        qfar = queryResult("",qfa);
-			Object o = ht[i].get("B");
-			if(o.getClass() != (new Compound("",new Term[1])).getClass())
-	        return false;
+	        qfa1 = qfa1 + qfa + ",B)";
+	        qfar = queryResult("",qfa1);
+	        Hashtable ht[] = new Hashtable[qfar.count];
+	        for(int i=0;i<qfar.count;i++)
+	            ht[i] = (Hashtable)((qfar.result[i]).clone());
+	        QueryResult abol = queryResult("", "abolish(" + func + "," + arity + ")");
+	        for(int i=0;i<qfar.count;i++)
+	        {
+	            String body = (ht[i].get("B")).toString();
+	            String head = subst(qfa,ht[i]);
+	            if(body.equals("true"))
+	                abol = queryResult("", "assert(" + head + ")");
+	            else
+	                abol = queryResult("", "assert(" + head + " :- " + body + ")");
+	        }
+		    qfa = "assert(" + fact + ")";
+		    QueryResult qd = queryResult("",qfa);
+		    if(qd.count < 0)
+		        return false;
+		    else
+		        return true;
 	    }
 	    qfa = "assert(" + fact + ")";
 	    QueryResult qd = queryResult("",qfa);

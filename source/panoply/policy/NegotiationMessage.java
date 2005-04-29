@@ -134,14 +134,14 @@ class NegotiationMessage implements Serializable
 	{
 		if(option.isEmpty())
 			return null;
-		return option.get(Integer.toString(ID));
+		return option.get(java.lang.Integer.toString(ID));
 	}
 	
 	public boolean setOption(Object opt, int ID)
 	{
-	    if(!option.containsKey(Integer.toString(ID)) && option.size() == MAX_OPTIONS)
+	    if(!option.containsKey(java.lang.Integer.toString(ID)) && option.size() == MAX_OPTIONS)
 	        return false;
-	    option.put(Integer.toString(ID),opt);
+	    option.put(java.lang.Integer.toString(ID),opt);
 	    return true;
 	}
 	

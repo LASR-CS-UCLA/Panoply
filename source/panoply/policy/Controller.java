@@ -95,7 +95,7 @@ class Controller
 			if(reqMadeStatus == null)
 				return false;
 			if(reqMadeStatus.get(key) != null)
-				reqMadeStatus.remove(Integer.toString(key));
+				reqMadeStatus.remove(java.lang.Integer.toString(key));
 			reqMadeStatus.put(key,val);
 			return true;
 		}
@@ -104,7 +104,7 @@ class Controller
 			if(reqRecvStatus == null)
 				return false;
 			if(reqRecvStatus.get(key) != null)
-				reqRecvStatus.remove(Integer.toString(key));
+				reqRecvStatus.remove(java.lang.Integer.toString(key));
 			reqRecvStatus.put(key,val);
 			return true;
 		}
@@ -438,7 +438,7 @@ class Controller
 					String ind = (keys.nextElement()).toString();
 					if(!((getReqStatus(java.lang.Integer.parseInt(ind),RECV)).equals("")))
 					{
-					    int index = Integer.parseInt(ind);
+					    int index = java.lang.Integer.parseInt(ind);
 					    Object off = getStoredRequest(index,RECV);
 					    if(off.getClass() == (new String()).getClass())
 							reply.addEntry(off.toString(),index);
@@ -492,12 +492,12 @@ class Controller
 			if(offer.equals("true"))
 			{
 				// Extract info from packet, and proof of compliance.
-				requestsMade.remove(Integer.toString(id));
+				requestsMade.remove(java.lang.Integer.toString(id));
 			}
 			else if(offer.equals("false"))
 			{
 				// Consider an alternate request and replace entry. For now, just remove the entry.
-				requestsMade.remove(Integer.toString(id));
+				requestsMade.remove(java.lang.Integer.toString(id));
 			}
 			else
 			{
@@ -506,7 +506,7 @@ class Controller
 				 * and either accept it or send some other offer that can satisfy the request.
 				 * For now, just accept it.
 				 */
-				requestsMade.remove(Integer.toString(id));
+				requestsMade.remove(java.lang.Integer.toString(id));
 			}
 		}
 		// Check if requests received are satisfied by these offers.
@@ -529,7 +529,7 @@ class Controller
 			Enumeration keys = requestsMade.keys();
 			for(int i=0;i<requestsMade.size();i++)
 			{
-				int ind = (Integer.parseInt(keys.nextElement().toString()));
+				int ind = (java.lang.Integer.parseInt(keys.nextElement().toString()));
 				reqs.addEntry(getStoredRequest(ind,MADE),ind);
 			}
 			return reqs;
