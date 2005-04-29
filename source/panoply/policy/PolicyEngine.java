@@ -52,7 +52,7 @@ class PolicyEngine
 	    return pred;
 	}
 	
-	public boolean addFact(String fact)
+	public boolean addStatement(String fact)
 	{
 	    String qfa = "predicate_property(" + fact + ",dynamic)";
 	    QueryResult qfar = queryResult("",qfa);
@@ -103,11 +103,6 @@ class PolicyEngine
 	    QueryResult qd = queryResult("",qfa);
 	    if(qd.count < 0)
 	        return false;
-		return true;
-	}
-
-	public boolean addRule(String rule)
-	{
 		return true;
 	}
 

@@ -488,29 +488,39 @@ class Controller
 		{
 			int id = offID[i];
 			String offer = offEnt[i];
-			String request = getStoredRequest(id,MADE);
+			String request = new String(getStoredRequest(id,MADE));
+			requestsMade.remove(java.lang.Integer.toString(id));
 			if(offer.equals("true"))
 			{
 				// Extract info from packet, and proof of compliance.
-				requestsMade.remove(java.lang.Integer.toString(id));
+				String statement = "";
+				if((statement = action(request)) != null)
+					statement = "permitted(" + off.getDst() + ",action(" + request + "))";
+				else if((statement = possession(request)) != null)
+					statement = format("access(" + request + ")","S");
+				else
+					statement = "permitted(" + off.getDst() + "," + request + ")";
+				pEngine.addStatement(statement);
 			}
 			else if(offer.equals("false"))
 			{
-				// Consider an alternate request and replace entry. For now, just remove the entry.
-				requestsMade.remove(java.lang.Integer.toString(id));
+				// Consider an alternate request and replace entry.
+			    // Otherwise, just forget the request for now.
 			}
 			else
 			{
-				/* If offer is the return value for a query, then process the offer.
-				 * Else, check if the returned offer is 'ok' compared to the request made,
-				 * and either accept it or send some other offer that can satisfy the request.
-				 * For now, just accept it.
-				 */
-				requestsMade.remove(java.lang.Integer.toString(id));
+			    Object op = off.getOption(id);
+			    if(op.getClass() == (new Hashtable()).getClass())
+			    {
+			        // Add query results to database
+			    }
+			    else if(op.getClass() == (new String()).getClass())
+			    {
+					// Check if the returned offer is 'ok' compared to the request made,
+					// and either accept it or send some other offer that can satisfy the request.
+			    }
 			}
 		}
-		// Check if requests received are satisfied by these offers.
-		// i.e. add these offers to the database and then re-run the requests.
 		if(requestsMade.size() == 0)
 			return new NegotiationMessage(NegotiationMessageType.TERMINATE);
 		else
