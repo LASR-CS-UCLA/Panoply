@@ -33,6 +33,38 @@ class PolicyEngine
 	
 	public boolean addFact(String fact)
 	{
+	    String qfa = "predicate_property(" + fact + ",dynamic)";
+	    QueryResult qfar = queryResult("",qfa);
+	    if(qfar.count < 0)
+	    {
+	        qfa = "functor(" + fact + ",F,A)";
+	        qfar = queryResult("",qfa);
+	        if(qfar.count != 1)
+	            return false;
+	        String func = (qfar.result[0]).get("F");
+	        String arity = (qfar.result[0]).get("A");
+	        qfa = "clause(" + func;
+	        int ar = Integer.parseInt(arity);
+	        if(ar > 0)
+	            qfa = qfa + "(";
+	        for(int i=0;i<ar;i++)
+	        {
+	            qfa = qfa + "Arg" + i;
+	            if(i < ar-1)
+	                qfa = qfa + ",";
+	            else
+	                qfa = qfa + ")";
+	        }
+	        qfa = qfa + ",B)";
+	        qfar = queryResult("",qfa);
+			Object o = ht[i].get("B");
+			if(o.getClass() != (new Compound("",new Term[1])).getClass())
+	        return false;
+	    }
+	    qfa = "assert(" + fact + ")";
+	    QueryResult qd = queryResult("",qfa);
+	    if(qd.count < 0)
+	        return false;
 		return true;
 	}
 
@@ -121,11 +153,19 @@ class PolicyEngine
 		for(int i=0;i<uni.size();i++)
 		{
 			String skey = (e.nextElement()).toString();
-			if(!soln.containsKey(skey))
-				continue;
-			String sval = (soln.get(skey)).toString();
-			if(qr.result[0].containsKey(sval))
-				return true;
+			if(soln == null)
+			{
+				if(qr.result[0].containsKey(skey))
+					return true;
+			}
+			else
+			{
+				if(!soln.containsKey(skey))
+					continue;
+				String sval = (soln.get(skey)).toString();
+				if(qr.result[0].containsKey(sval))
+					return true;
+			}
 		}
 		return false;
 	}
@@ -243,24 +283,21 @@ class PolicyEngine
 						altPred = altPred + "," + pred;
 				}
 			}
-			System.out.println("Altpred: "+altPred);
 			QueryResult qr = queryResult("",altPred);
 			if(qr.count < 0)
 				continue;
+			// Pick the first result/solution/binding for now
+			Hashtable qres = (Hashtable)((qr.result[0]).clone());
 			for(int j=0;j<temp.size();j++)
 			{
 				String pred = (temp.elementAt(j)).toString();
-				System.out.println("Pred: "+pred);
-				// Check this below to see if we have the correct unifier
-				if(!containsVars(pred,qr.result[0],qr.result[0]))
+				if(!containsVars(pred,qres,null))
 				    continue;
 				boolean vars = containsVars(pred,unifier,ht[i]);
 				if(vars)
 				{
-					// Pick the first result/solution/binding for now. Check if we have the correct unifier
-					String uPred = unify(pred,qr.result[0],null);
-					System.out.println("Unified pred: "+uPred);
-					if(v != null)
+					String uPred = unify(pred,qres,null);
+					if(v == null)
 					{
 						v = new Vector(0,1);
 						v.addElement(uPred);
@@ -341,9 +378,14 @@ class PolicyEngine
 	
 	public boolean requestable(String s, String id)
 	{
-		// CHeck whether id is an empty string whenever we handle that
-		String query = "requestable(" + s + ")";
-		QueryResult qr = queryResult("",query);
+	    // Get predicate string (functor)
+	    String qfunc = "functor(" + s + ",F,A)";
+	    QueryResult qr = queryResult("",qfunc);
+	    if(qr.count <= 0)
+	        return false;
+	    // Check whether id is an empty string whenever we handle that
+		String query = "requestable(" + ((qr.result[0]).get("F")).toString() + ")";
+		qr = queryResult("",query);
 		if(qr.count >= 0)
 			// Check if query can be sent to sphere 'id'
 			return true;

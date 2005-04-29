@@ -36,3 +36,8 @@ sphere(nsphere).
 sphere(rsphere).
 localSphereID(rsphere).
 negotiator(nsphere).
+
+requestable(possess,nsphere).
+requestable(action,nsphere).
+requestable(possess).
+requestable(action).

@@ -62,3 +62,9 @@ Semantics of policies:
 
 	
 Our semantics for writing policies are looser than Rei, where is is very strict. Here, syntax can be full Prolog.
+
+
+Next step: Piece together different things (objects, actions in a simple sphere scenario) that I need to standardize in the
+language. Add simple parsing options for that. Check the code for places where query results might overlap (i.e. be overwritten).
+This can be done using the 'ensure_loaded' predicate. Then figure out ways to dynamically add facts and rules to the database
+and query the updated database.

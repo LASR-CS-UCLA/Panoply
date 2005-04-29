@@ -9,7 +9,10 @@ JNFLAGS = -jni
 	$(JC) $(JCFLAGS) $*.java
 
 CLASSES = \
+	QueryResult.java \
+	PolicyEngine.java \
 	NegotiationMessage.java \
+	Controller.java \
 	PolicyManager.java
 
 default: classes

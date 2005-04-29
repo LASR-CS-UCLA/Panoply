@@ -159,7 +159,7 @@ class NegotiationMessage implements Serializable
 			s = s + " : TERMINATE";
 		s = s + "\n" + numEntries;
 		for(int i=0;i<numEntries;i++)
-			s = s + "\n" + entry[i];
+			s = s + "\n" + entryID[i] + ": "+ entry[i];
 		return s;
 	}
 }

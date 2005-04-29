@@ -5,12 +5,26 @@ member(X) :-
 	possess(X,Y),
 	validCertificate(Y).
 
+candidate(nil).
+
 validCertificate(ucla).
 validCertificate(boelter).
 validCertificate(X) :-
 	Y=delegator(X),
 	validSign(Y,X),
 	validAuthority(Y).
+
+possess(ucla).
+possess(acm).
+
+access(S,C) :-
+	sphere(S),
+	validCertificate(C),
+	trusted(S).
+
+trusted(rsphere).
+
+validSign(delegator(ucla),ucla).
 
 validAuthority(Y) :-
 	member(Y),

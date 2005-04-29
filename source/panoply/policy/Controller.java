@@ -95,7 +95,7 @@ class Controller
 			if(reqMadeStatus == null)
 				return false;
 			if(reqMadeStatus.get(key) != null)
-				reqMadeStatus.remove(key);
+				reqMadeStatus.remove(Integer.toString(key));
 			reqMadeStatus.put(key,val);
 			return true;
 		}
@@ -104,7 +104,7 @@ class Controller
 			if(reqRecvStatus == null)
 				return false;
 			if(reqRecvStatus.get(key) != null)
-				reqRecvStatus.remove(key);
+				reqRecvStatus.remove(Integer.toString(key));
 			reqRecvStatus.put(key,val);
 			return true;
 		}
@@ -153,14 +153,14 @@ class Controller
 	public String action(String s)
 	{
 		if(s.startsWith("action"))
-			return s.substring(7,s.length()-2);
+			return s.substring(7,s.length()-1);
 		return null;
 	}
 	
 	public String possession(String s)
 	{
 		if(s.startsWith("possess"))
-			return s.substring(8,s.length()-2);
+			return s.substring(8,s.length()-1);
 		return null;
 	}
 	
@@ -171,7 +171,7 @@ class Controller
 		// Convention is that 'sphere ID' will always be the first argument in a predicate
 		if(pred.indexOf('(') == -1)
 			return pred + "(" + name + ")";
-		return pred.substring(0,pred.indexOf('(')+1) + name + pred.substring(pred.indexOf('(')+1);
+		return pred.substring(0,pred.indexOf('(')+1) + name + "," + pred.substring(pred.indexOf('(')+1);
 	}
 	
 	String generateLocalQuery(NegotiationMessage recv, int id)
@@ -194,7 +194,6 @@ class Controller
 				    op = opr.toString();
 				if(op == null || op.equals("r"))
 				{
-					//query = query + "," + format(ent[id],recv.getSrc());
 					String s = "";
 					if((s = action(ent[id])) != null)
 						query = query + "," + format("action(" + s + ")",recv.getSrc());
@@ -216,7 +215,18 @@ class Controller
 				if(opr.getClass() == (new String("")).getClass())
 				    op = opr.toString();
 				if(op == null || op.equals("r"))
-					query = query + "," + format(ent[i],recv.getSrc());
+				{
+					String s = "";
+					if((s = action(ent[i])) != null)
+						query = query + "," + format("action(" + s + ")",recv.getSrc());
+					else if((s = possession(ent[i])) != null)
+						query = query + ",possess(" + s + "), " + format("access(" + s + ")",recv.getSrc());
+					else
+						query = query + "," + format(ent[i],recv.getSrc());
+				}
+				else if(op.equals("q"))
+					query = query + "," + ent[i];
+					//query = query + "," + format(ent[i],recv.getSrc());
 			}
 			return query;
 		}
@@ -242,6 +252,14 @@ class Controller
 		return null;
 	}
 
+	private String stripID(String s)
+	{
+	    String pre,post;
+	    pre = s.substring(0,s.indexOf('(') + 1);
+	    post = s.substring(s.indexOf(',',s.indexOf('(')) + 1);
+	    return pre + post;
+	}
+	
 	private boolean privacyReq()	// For now, just a hack and a placeholder for real logic
 	{
 		return true;
@@ -262,13 +280,13 @@ class Controller
 	 */
 	public Vector generateRequests(String pol, Hashtable unif, String destID)
 	{
-		Vector v,res=null,newres;
+		Vector v,res,newres;
+		res = new Vector(0,1);
 		newres = new Vector(0,1);
 		/* Get the valid options. Then check which of them are public items
 		 * that can be globally understood; select a set of items that are 
 		 * functionally complete in terms of satisfying the request. 
 		 */
-		System.out.println("Policy check: "+pol);
 		v = pEngine.getValidOptions(localPolicy,pol,unif);
 		for(int j=0;j<v.size();j++)
 		{
@@ -276,9 +294,13 @@ class Controller
 			for(int k=0;k<arg.size();k++)
 			{
 				String s = (arg.elementAt(k)).toString();
-			    System.out.println("Next: "+s);
-				if(pEngine.requestable(s,destID))
-					newres.addElement(s);
+				boolean rtest = pEngine.requestable(s,destID);
+				if(rtest)
+				{	// Maybe there are some requests that don't invove IDs;
+				    // If we discover such later on, add code to handle them.
+				    String fs = stripID(s);
+					newres.addElement(fs);
+				}
 			}
 			if(preferable(newres,res))
 				res = (Vector)(newres.clone());
@@ -389,7 +411,9 @@ class Controller
 					for(int j=0;j<st.size();j++)
 					{
 						String rmade = (st.elementAt(j)).toString();
+						System.out.println(rmade);
 						reply.addEntry(rmade, ids[i]);
+						reply.setOption("r",ids[i]);
 						int rnum = uniqueReqID(rmade);
 						queueRequest(rmade,rnum,MADE);
 						setReqStatus(rnum,"",MADE);
@@ -403,7 +427,7 @@ class Controller
 						setReqStatus(ids[i],res.result,RECV);
 				}
 			}
-			System.out.println("Going to send: " + reply);
+			System.out.println(reply);
 			if(reply.numberOfEntries() == 0)
 			{
 				reply.setType(NegotiationMessageType.OFFER);
@@ -414,7 +438,15 @@ class Controller
 					String ind = (keys.nextElement()).toString();
 					if(!((getReqStatus(java.lang.Integer.parseInt(ind),RECV)).equals("")))
 					{
-						reply.addEntry(getStoredRequest(java.lang.Integer.parseInt(ind),RECV),java.lang.Integer.parseInt(ind));
+					    int index = Integer.parseInt(ind);
+					    Object off = getStoredRequest(index,RECV);
+					    if(off.getClass() == (new String()).getClass())
+							reply.addEntry(off.toString(),index);
+					    else
+					    {
+					        reply.addEntry("",index);
+					        reply.setOption(off,index);
+					    }
 						markedForRemoval.add(ind);
 					}
 				}
@@ -431,7 +463,7 @@ class Controller
 			for(int i=0;i<req.numberOfEntries();i++)
 				if(req.getOption(i) == null || (req.getOption(i)).equals("r"))
 					reply.addEntry("true", (req.entryIDs())[i]);
-				else if((req.getOption(i)).equals("q"))
+				else if(((String)(req.getOption(i))).equals("q"))
 				{
 					QueryResult qr = pEngine.queryResult("",(req.entries())[i]);
 					// Instead of the following line, unify the result with the query and add as offer
@@ -460,12 +492,12 @@ class Controller
 			if(offer.equals("true"))
 			{
 				// Extract info from packet, and proof of compliance.
-				requestsMade.remove(id);
+				requestsMade.remove(Integer.toString(id));
 			}
 			else if(offer.equals("false"))
 			{
 				// Consider an alternate request and replace entry. For now, just remove the entry.
-				requestsMade.remove(id);
+				requestsMade.remove(Integer.toString(id));
 			}
 			else
 			{
@@ -474,9 +506,11 @@ class Controller
 				 * and either accept it or send some other offer that can satisfy the request.
 				 * For now, just accept it.
 				 */
-				requestsMade.remove(id);
+				requestsMade.remove(Integer.toString(id));
 			}
 		}
+		// Check if requests received are satisfied by these offers.
+		// i.e. add these offers to the database and then re-run the requests.
 		if(requestsMade.size() == 0)
 			return new NegotiationMessage(NegotiationMessageType.TERMINATE);
 		else
@@ -489,7 +523,7 @@ class Controller
 			res = pEngine.queryResult("","negotiator(P)");
 			if(res.count == 1)
 				dst = (res.result[0].get("P")).toString();
-			NegotiationMessage reqs = new NegotiationMessage(src, dst, NegotiationMessageType.OFFER);
+			NegotiationMessage reqs = new NegotiationMessage(src, dst, NegotiationMessageType.REQUEST);
 			reqs.sidType = IDType.SPHERE;
 			
 			Enumeration keys = requestsMade.keys();
