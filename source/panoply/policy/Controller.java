@@ -495,12 +495,22 @@ class Controller
 				// Extract info from packet, and proof of compliance.
 				String statement = "";
 				if((statement = action(request)) != null)
-					statement = "permitted(" + off.getDst() + ",action(" + request + "))";
+				{
+					statement = "permitted(" + off.getSrc() + ",action(" + statement + "))";
+					pEngine.addStatement(statement);
+				}
 				else if((statement = possession(request)) != null)
-					statement = format("access(" + request + ")","S");
+				{
+					statement = "possess(" + off.getSrc() + "," + statement + ")";
+					pEngine.addStatement(statement);
+					statement = "permitted(" + statement + ")";
+					pEngine.addStatement(statement);
+				}
 				else
-					statement = "permitted(" + off.getDst() + "," + request + ")";
-				pEngine.addStatement(statement);
+				{
+					statement = "permitted(" + off.getSrc() + "," + request + ")";
+					pEngine.addStatement(statement);
+				}
 			}
 			else if(offer.equals("false"))
 			{
