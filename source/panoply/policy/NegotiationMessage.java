@@ -145,6 +145,11 @@ class NegotiationMessage implements Serializable
 	    return true;
 	}
 	
+	public void flush()
+	{
+	    numEntries = 0;
+	}
+	
 	public String toString()
 	{
 		String s = "From " + (sourceID == null ? "(unknown)":sourceID);

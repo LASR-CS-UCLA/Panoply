@@ -19,6 +19,16 @@ NegotiationMessage specifications:
 //	The permitting party could offer specific resources in response to
 //	such an action request (how this can be done needs to be thought through).
 -------------------
+	/* Simple algorithm for the neotiation protocol:
+	   If there is a request, let us just consider the request
+	   along with any "permanent" policies and offers displayed
+	   by the opposite party and see if they can be satisfied
+	   , and if not, find some way to get alternatives, or make
+	   requests for something that can satisfy the original
+	   request, or just send over the policy that would be
+	   violated if the request were granted.
+	*/
+
 
 A REQUEST must be specified as a predicate that can be satisfied by the opposite side either by associating with the former
 (adding an argument representing the identity of the other) or just by testing whether the predicate can be satisfied.

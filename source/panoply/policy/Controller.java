@@ -26,6 +26,7 @@ class Controller
 	Hashtable reqMadeStatus;
 	Hashtable requestsRecv;
 	Hashtable reqRecvStatus;
+	Hashtable assocMadeRecv;
 	static int reqCount;
 	static final int MADE = 0;
 	static final int RECV = 1;
@@ -37,16 +38,18 @@ class Controller
 		requestsRecv = new Hashtable();
 		reqMadeStatus = new Hashtable();
 		reqRecvStatus = new Hashtable();
+		assocMadeRecv = new Hashtable();
 		reqCount = 0;
 	}
 	
-	void queueRequest(String val, int key, int flag)
+	void queueRequest(String val, int key, int ref, int flag)
 	{
 		if(flag == MADE)
 		{
 			if(requestsMade == null)
 				requestsMade = new Hashtable();
 			requestsMade.put(java.lang.Integer.toString(key),val);
+			assocMadeRecv.put(java.lang.Integer.toString(key),java.lang.Integer.toString(ref));
 		}
 		else
 		{
@@ -116,14 +119,8 @@ class Controller
 		return reqCount-1;
 	}
 
-	// If initiating negotiation, figure out what to send
-	// (i.e. requests, queries, etc.); might require parameters
-	// like identity of the opposite party to be passed, which
-	// will be decided later.
-	public NegotiationMessage initNegMesg()
+	NegotiationMessage createMessage(int type)
 	{
-		String req;
-		int id;
 		QueryResult res = pEngine.queryResult(localPolicy,"localSphereID(S)");
 		String src = "";
 		String dst = "";
@@ -132,9 +129,21 @@ class Controller
 		res = pEngine.queryResult("","negotiator(P)");
 		if(res.count == 1)
 			dst = (res.result[0].get("P")).toString();
-		NegotiationMessage init = new NegotiationMessage(src, dst, NegotiationMessageType.REQUEST);
-		init.sidType = IDType.SPHERE;
-		res = pEngine.queryResult(reqFile,"request(R,T)");
+		NegotiationMessage mesg = new NegotiationMessage(src, dst, type);
+		mesg.sidType = IDType.SPHERE;
+		return mesg;
+	}
+	
+	// If initiating negotiation, figure out what to send
+	// (i.e. requests, queries, etc.); might require parameters
+	// like identity of the opposite party to be passed, which
+	// will be decided later.
+	public NegotiationMessage initNegMesg()
+	{
+		String req;
+		int id;
+		NegotiationMessage init = createMessage(NegotiationMessageType.REQUEST);
+		QueryResult res = pEngine.queryResult(reqFile,"request(R,T)");
 		if(res.count < 1)
 			return null;
 		init.entry = new String[res.count];
@@ -144,7 +153,7 @@ class Controller
 			id = uniqueReqID(req);
 			init.addEntry(req, id);
 			init.setOption((res.result[i].get("T")).toString(), id);
-			queueRequest(req,id,MADE);
+			queueRequest(req,id,-1,MADE);
 			setReqStatus(id,"",MADE);
 		}
 		return init;
@@ -338,28 +347,52 @@ class Controller
 			return format(sr,"S");
 	}
 	
+	NegotiationMessage clearOffersToMessage(NegotiationMessage reply)
+	{
+		Enumeration keys = requestsRecv.keys();
+		Vector markedForRemoval = new Vector(0,1);
+		for(int i=0;i<requestsRecv.size();i++)
+		{
+			String ind = (keys.nextElement()).toString();
+		    int index = java.lang.Integer.parseInt(ind);
+		    String off = getStoredRequest(index,RECV);
+			Object st = getReqStatus(java.lang.Integer.parseInt(ind),RECV);
+			if(st.getClass() == (new String("")).getClass())
+			{
+				if(!(st.equals("")))
+				{
+					reply.addEntry(st.toString(),index);
+					markedForRemoval.add(ind);
+				}
+			}
+			else
+		    {
+		        reply.addEntry("",index);
+		        reply.setOption(st,index);
+				markedForRemoval.add(ind);
+		    }
+		}
+		for(int i=0;i<markedForRemoval.size();i++)
+		{
+			requestsRecv.remove(markedForRemoval.elementAt(i));
+			reqRecvStatus.remove(markedForRemoval.elementAt(i));
+		}
+		return reply;
+	}
+	
 	public NegotiationMessage serviceRequest(NegotiationMessage req)
 	{
-		QueryResult res = pEngine.queryResult(localPolicy,"localSphereID(S)");
-		String src = "";
-		String dst = "";
-		if(res.count == 1)
-			src = (res.result[0].get("S")).toString();
-		res = pEngine.queryResult("","negotiator(P)");
-		if(res.count == 1)
-			dst = (res.result[0].get("P")).toString();
-		NegotiationMessage reply = new NegotiationMessage(src, dst, NegotiationMessageType.OFFER);
-		reply.sidType = IDType.SPHERE;
+		NegotiationMessage reply = createMessage(NegotiationMessageType.OFFER);
 
 		String query = generateLocalQuery(req,-1);
-		res = pEngine.queryResult("",query);
+		QueryResult res = pEngine.queryResult("",query);
 		if(res.count == -1)
 		{
 			int[] ids = req.entryIDs();
 			String rqent[] = req.entries();
 			for(int i=0;i<req.numberOfEntries();i++)
 			{
-				queueRequest((req.entries())[i],ids[i],RECV);
+				queueRequest((req.entries())[i],ids[i],-1,RECV);
 				setReqStatus(ids[i],"",RECV);
 			}
 			Hashtable ht = new Hashtable();
@@ -370,97 +403,80 @@ class Controller
 				res = pEngine.queryResult("",query);
 				if(res.count == -1)
 				{
-					/* Some possibilities; make alternative offer, or
-					 * send what policy caused conflict (reason why request wasn't satisfied), or
-					 * send a request for something that will satisfy the policy, or
-					 * say cannot satisfy.
-					 *   OR
-					 * Offer only when it can completely be satisfied or there is alternative
-					 * else propose counter request or inform about policy, depending on privacy requirements
-					 */
-					String reqStr = makeQuery(rqent[i]);
-					Vector st = new Vector(0,1);
-					if(!privacyReq())
-					{	// Send policy
-						reply.setType(NegotiationMessageType.POLICY);
-						st = pEngine.computePolicies(localPolicy, reqStr);
-						// Convert 'st' to something ready to put in message and send
-					}
-					else
-					{	// Send counter request
-						reply.setType(NegotiationMessageType.REQUEST);
-						String pre = "";
-						if((pre = possession(rqent[i])) != null)
-						{
-							String poss = "possess("+pre+")";
-							QueryResult preq = pEngine.queryResult("",poss);
-							if(preq.count < 0)
-								setReqStatus(ids[i],"false",RECV);
-							else if(preq.count == 0)
-								st = generateRequests(reqStr, ht, dst);
-								//st = pEngine.unsatisfiedPolicies(localPolicy, reqStr, ht);
+				    if(((String)req.getOption(i)).equals("q"))
+						setReqStatus(ids[i],res.result,RECV);
+				    else
+				    {
+						/* Some possibilities; make alternative offer, or
+						 * send what policy caused conflict (reason why request wasn't satisfied), or
+						 * send a request for something that will satisfy the policy, or
+						 * say cannot satisfy.
+						 *   OR
+						 * Offer only when it can completely be satisfied or there is alternative
+						 * else propose counter request or inform about policy, depending on privacy requirements
+						 */
+						String reqStr = makeQuery(rqent[i]);
+						Vector st = new Vector(0,1);
+						if(!privacyReq())
+						{	// Send policy
+							reply.setType(NegotiationMessageType.POLICY);
+							st = pEngine.computePolicies(localPolicy, reqStr);
+							// Convert 'st' to something ready to put in message and send
 						}
 						else
-							st = generateRequests(reqStr, ht, dst);
+						{	// Send counter request
+							reply.setType(NegotiationMessageType.REQUEST);
+							String pre = "";
+							if((pre = possession(rqent[i])) != null)
+							{
+								String poss = "possess("+pre+")";
+								QueryResult preq = pEngine.queryResult("",poss);
+								if(preq.count < 0)
+									setReqStatus(ids[i],"false",RECV);
+								else if(preq.count == 0)
+									st = generateRequests(reqStr, ht, reply.getDst());
+									//st = pEngine.unsatisfiedPolicies(localPolicy, reqStr, ht);
+							}
+							else
+								st = generateRequests(reqStr, ht, reply.getDst());
+						}
+						if(st.size() == 0)
+						{
+							setReqStatus(ids[i],"false",RECV);
+							continue;
+						}
+						for(int j=0;j<st.size();j++)
+						{
+							String rmade = (st.elementAt(j)).toString();
+							System.out.println(rmade);
+							int rnum = uniqueReqID(rmade);
+							reply.addEntry(rmade, rnum);
+							reply.setOption("r", rnum);
+							queueRequest(rmade,rnum,ids[i],MADE);
+							setReqStatus(rnum,"",MADE);
+						}
 					}
-					if(st.size() == 0)
-					{
-						setReqStatus(ids[i],"false",RECV);
-						continue;
+					if(res.count >= 0)
+					{	// Can always queue these up since there is going to be at least one unsatisfiable request
+						if(res.count == 0)
+							setReqStatus(ids[i],"true",RECV);
+						else
+							setReqStatus(ids[i],res.result,RECV);
 					}
-					for(int j=0;j<st.size();j++)
-					{
-						String rmade = (st.elementAt(j)).toString();
-						System.out.println(rmade);
-						reply.addEntry(rmade, ids[i]);
-						reply.setOption("r",ids[i]);
-						int rnum = uniqueReqID(rmade);
-						queueRequest(rmade,rnum,MADE);
-						setReqStatus(rnum,"",MADE);
-					}
-				}
-				if(res.count >= 0)
-				{	// Can always queue these up since there is going to be at least one unsatisfiable request
-					if(res.count == 0)
-						setReqStatus(ids[i],"true",RECV);
-					else
-						setReqStatus(ids[i],res.result,RECV);
 				}
 			}
 			System.out.println(reply);
 			if(reply.numberOfEntries() == 0)
 			{
 				reply.setType(NegotiationMessageType.OFFER);
-				Enumeration keys = requestsRecv.keys();
-				Vector markedForRemoval = new Vector(0,1);
-				for(int i=0;i<requestsRecv.size();i++)
-				{
-					String ind = (keys.nextElement()).toString();
-					if(!((getReqStatus(java.lang.Integer.parseInt(ind),RECV)).equals("")))
-					{
-					    int index = java.lang.Integer.parseInt(ind);
-					    Object off = getStoredRequest(index,RECV);
-					    if(off.getClass() == (new String()).getClass())
-							reply.addEntry(off.toString(),index);
-					    else
-					    {
-					        reply.addEntry("",index);
-					        reply.setOption(off,index);
-					    }
-						markedForRemoval.add(ind);
-					}
-				}
-				for(int i=0;i<markedForRemoval.size();i++)
-				{
-					requestsRecv.remove(markedForRemoval.elementAt(i));
-					reqRecvStatus.remove(markedForRemoval.elementAt(i));
-				}
+				reply = clearOffersToMessage(reply);
 			}
 			return reply;
 		}
 		if(res.count >= 0)
 		{
 			for(int i=0;i<req.numberOfEntries();i++)
+			{
 				if(req.getOption(i) == null || (req.getOption(i)).equals("r"))
 					reply.addEntry("true", (req.entryIDs())[i]);
 				else if(((String)(req.getOption(i))).equals("q"))
@@ -472,8 +488,42 @@ class Controller
 				}
 				else
 					reply.addEntry("",(req.entryIDs())[i]);
+			}
+			reply = clearOffersToMessage(reply);
 		}
 		return reply;
+	}
+	
+	void updateReqsRecv()
+	{
+		// Maybe we need to associate request made with a request received
+		// so that we can make quick decisions rather than run elaborate queries again.
+		// First try the elaborate option and see if it works for all cases.
+	    // Maybe we'll have to use the associative option because we can't assert
+	    // negative facts in Prolog.
+		NegotiationMessage stub = createMessage(NegotiationMessageType.OFFER);
+	    QueryResult qr;
+		Enumeration keys = requestsRecv.keys();
+		for(int i=0;i<requestsRecv.size();i++)
+		{
+			String ind = (keys.nextElement()).toString();
+		    int index = java.lang.Integer.parseInt(ind);
+		    String req = getStoredRequest(index,RECV);
+			Object st = getReqStatus(java.lang.Integer.parseInt(ind),RECV);
+			if(st.getClass() == (new String("")).getClass() && st.equals(""))
+			{
+			    stub.flush();
+			    stub.addEntry(req,index);
+			    stub.setOption("r",index);
+			    String query = generateLocalQuery(stub,0);
+			    qr = pEngine.queryResult("",query);
+			    if(qr.count == 0)
+					setReqStatus(index,"true",RECV);
+			    if(qr.count > 0)
+					setReqStatus(index,qr.result,RECV);
+			}
+		}
+		return;
 	}
 	
 	public NegotiationMessage processOffer(NegotiationMessage off)
@@ -503,7 +553,7 @@ class Controller
 				{
 					statement = "possess(" + off.getSrc() + "," + statement + ")";
 					pEngine.addStatement(statement);
-					statement = "permitted(" + statement + ")";
+					statement = "permitted(" + off.getSrc() + "," + statement + ")";
 					pEngine.addStatement(statement);
 				}
 				else
@@ -516,11 +566,15 @@ class Controller
 			{
 				// Consider an alternate request and replace entry.
 			    // Otherwise, just forget the request for now.
+			    java.lang.Integer assoc = (java.lang.Integer)(assocMadeRecv.get(java.lang.Integer.toString(id)));
+			    if(assoc != -1)
+					setReqStatus(assoc,"false",RECV);
 			}
 			else
 			{
 			    Object op = off.getOption(id);
-			    if(op.getClass() == (new Hashtable()).getClass())
+			    Hashtable dummy[] = new Hashtable[1];
+			    if(op.getClass() == dummy.getClass())
 			    {
 			        // Add query results to database
 			    }
@@ -531,29 +585,15 @@ class Controller
 			    }
 			}
 		}
-		if(requestsMade.size() == 0)
+		
+	    if(requestsRecv.size() == 0)
 			return new NegotiationMessage(NegotiationMessageType.TERMINATE);
-		else
-		{
-			QueryResult res = pEngine.queryResult(localPolicy,"localSphereID(S)");
-			String src = "";
-			String dst = "";
-			if(res.count == 1)
-				src = (res.result[0].get("S")).toString();
-			res = pEngine.queryResult("","negotiator(P)");
-			if(res.count == 1)
-				dst = (res.result[0].get("P")).toString();
-			NegotiationMessage reqs = new NegotiationMessage(src, dst, NegotiationMessageType.REQUEST);
-			reqs.sidType = IDType.SPHERE;
-			
-			Enumeration keys = requestsMade.keys();
-			for(int i=0;i<requestsMade.size();i++)
-			{
-				int ind = (java.lang.Integer.parseInt(keys.nextElement().toString()));
-				reqs.addEntry(getStoredRequest(ind,MADE),ind);
-			}
-			return reqs;
-		}
+		
+	    // We still have requests to satisfy. Clear backlog and send offer as reply.
+		NegotiationMessage offer = createMessage(NegotiationMessageType.OFFER);
+		updateReqsRecv();
+		offer = clearOffersToMessage(offer);
+		return offer;
 	}
 	
 	public NegotiationMessage processPolicy(NegotiationMessage pol)
@@ -561,13 +601,4 @@ class Controller
 		return null;
 	}
 	
-	/* Simple algorithm:
-	   If there is a request, let us just consider the request
-	   along with any "permanent" policies and offers displayed
-	   by the opposite party and see if they can be satisfied
-	   , and if not, find some way to get alternatives, or make
-	   requests for something that can satisfy the original
-	   request, or just send over the policy that would be
-	   violated if the request were granted.
-	*/
 }
