@@ -90,11 +90,6 @@ class PolicyManager
 			
 			while(true)
 			{
-				/*rpol = negRecv();
-				spol = pm.processPolicy(rpol);
-				negSend(spol, 5556);
-				if(pm.TERMINATE_NEG)
-					break;*/
 				sphereConnection = sphereManager.accept();
 				connections[qlen++] = new Negotiation(sphereConnection,false);
 			}
@@ -113,21 +108,6 @@ class PolicyManager
 				sphereConnection = sphereManager.accept();
 				connections[qlen++] = new Negotiation(sphereConnection,false);
 			}
-			/*while(true)
-			{
-				//startNegotiation();
-				//poseQuery();
-				if(pm.state == pm.START_STATE)
-					rpol = "";
-				spol = pm.processPolicy(rpol);
-				if(pm.TERMINATE_NEG)
-				{
-					negSend("", 5555);
-					break;
-				}
-				negSend(spol, 5555);
-				rpol = negRecv();
-			}*/
 		}
 	}
 }
@@ -186,7 +166,6 @@ class Negotiation extends Thread
 	public void negSend(NegotiationMessage mesg)
 	throws IOException
 	{
-	    System.out.println("SENDING:"+mesg.getClass()+"\n----------\n" + mesg);
 		outConn.writeObject(mesg);
 		outConn.flush();
 	}
@@ -217,6 +196,7 @@ class Negotiation extends Thread
 			if(mrecv.getType() == NegotiationMessageType.TERMINATE)
 				break;
 			negSend(msend);
+		    System.out.println("SENT:\n----------\n" + msend);
 			if(msend.getType() == NegotiationMessageType.TERMINATE)
 				break;
 		}
@@ -234,31 +214,6 @@ class Negotiation extends Thread
 		if(!verifyIntegrity(mesg))
 			return null;
 	
-		/*if(state == START_STATE || nmesg == null)
-		{
-			TERMINATE_NEG = false;
-			nmesg = new BufferedReader(new FileReader("neg_mesg.pl"));
-			String kb = "consult('" + knowledgeBase + "')";
-			Query q = new Query(kb);
-			if(!q.hasSolution())
-				return "";
-			state++;
-		}
-		
-		String next = nmesg.readLine();
-		if(next == null)
-		{
-			TERMINATE_NEG = true;
-			return "";
-		}
-		next = next.trim();
-		if(pol.equals(""))
-			return next;
-		System.out.println("QUESTION: "+pol);
-		Query negq = new Query(pol.trim());
-		System.out.println("ANSWER: " + negq.oneSolution().toString());
-		return next;*/
-
 		switch(state)
 		{
 			case PolicyManagerState.START:

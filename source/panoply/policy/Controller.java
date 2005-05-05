@@ -469,6 +469,7 @@ class Controller
 			}
 			return reply;
 		}
+		
 		if(res.count >= 0)
 		{
 			for(int i=0;i<req.numberOfEntries();i++)
@@ -492,11 +493,12 @@ class Controller
 	
 	void updateReqsRecv()
 	{
-		// Maybe we need to associate request made with a request received
-		// so that we can make quick decisions rather than run elaborate queries again.
-		// First try the elaborate option and see if it works for all cases.
-	    // Maybe we'll have to use the associative option because we can't assert
-	    // negative facts in Prolog.
+		/* Maybe we need to associate request made with a request received
+		 * so that we can make quick decisions rather than run elaborate queries again.
+		 * First try the elaborate option and see if it works for all cases.
+	     * Maybe we'll have to use the associative option because we can't assert
+	     * negative facts in Prolog.
+	     */
 		NegotiationMessage stub = createMessage(NegotiationMessageType.OFFER);
 	    QueryResult qr;
 		Enumeration keys = requestsRecv.keys();
@@ -506,10 +508,8 @@ class Controller
 		    int index = java.lang.Integer.parseInt(ind);
 		    String req = getStoredRequest(index,RECV);
 			Object st = getReqStatus(java.lang.Integer.parseInt(ind),RECV);
-			System.out.println(ind+": "+req+" : "+st);
 			if(st.getClass() == (new String("")).getClass() && st.equals(""))
 			{
-			    System.out.println("Status: {"+st+"}");
 			    stub.flush();
 			    stub.addEntry(req,index);
 			    stub.setOption("r",index);
@@ -583,13 +583,12 @@ class Controller
 		}
 		
 	    if(requestsRecv.size() == 0)
-			return new NegotiationMessage(NegotiationMessageType.TERMINATE);
+			return createMessage(NegotiationMessageType.TERMINATE);
 		
 	    // We still have requests to satisfy. Clear backlog and send offer as reply.
 		NegotiationMessage moff = createMessage(NegotiationMessageType.OFFER);
 		updateReqsRecv();
 		moff = clearOffersToMessage(moff);
-		System.out.println("Sending OFFER:\n"+moff);
 		return moff;
 	}
 	

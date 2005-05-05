@@ -168,10 +168,9 @@ class NegotiationMessage implements Serializable
 		        Enumeration e = (harr[i]).keys();
 				while(e.hasMoreElements())
 				{
-					String ind = (e.nextElement()).toString();
-				    int index = java.lang.Integer.parseInt(ind);
-				    String val = ((harr[i]).get(index)).toString();
-					(harr[i]).put(ind,val);
+					Object ind = e.nextElement();
+				    String val = ((harr[i]).get(ind)).toString();
+					(harr[i]).put(ind.toString(),val);
 				}
 	        }
 	        return harr;
