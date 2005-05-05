@@ -79,18 +79,21 @@ class PolicyEngine
 	        }
 	        qfa1 = qfa1 + qfa + ",B)";
 	        qfar = queryResult("",qfa1);
-	        Hashtable ht[] = new Hashtable[qfar.count];
-	        for(int i=0;i<qfar.count;i++)
-	            ht[i] = (Hashtable)((qfar.result[i]).clone());
-	        QueryResult abol = queryResult("", "abolish(" + func + "," + arity + ")");
-	        for(int i=0;i<qfar.count;i++)
+	        if(qfar.count > 0)
 	        {
-	            String body = (ht[i].get("B")).toString();
-	            String head = subst(qfa,ht[i]);
-	            if(body.equals("true"))
-	                abol = queryResult("", "assert(" + head + ")");
-	            else
-	                abol = queryResult("", "assert(" + head + " :- " + body + ")");
+		        Hashtable ht[] = new Hashtable[qfar.count];
+		        for(int i=0;i<qfar.count;i++)
+		            ht[i] = (Hashtable)((qfar.result[i]).clone());
+		        QueryResult abol = queryResult("", "abolish(" + func + "," + arity + ")");
+		        for(int i=0;i<qfar.count;i++)
+		        {
+		            String body = (ht[i].get("B")).toString();
+		            String head = subst(qfa,ht[i]);
+		            if(body.equals("true"))
+		                abol = queryResult("", "assert(" + head + ")");
+		            else
+		                abol = queryResult("", "assert(" + head + " :- " + body + ")");
+		        }
 	        }
 		    qfa = "assert(" + fact + ")";
 		    QueryResult qd = queryResult("",qfa);

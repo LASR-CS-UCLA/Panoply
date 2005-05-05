@@ -186,6 +186,7 @@ class Negotiation extends Thread
 	public void negSend(NegotiationMessage mesg)
 	throws IOException
 	{
+	    System.out.println("SENDING:"+mesg.getClass()+"\n----------\n" + mesg);
 		outConn.writeObject(mesg);
 		outConn.flush();
 	}
@@ -346,7 +347,6 @@ class Negotiation extends Thread
 			// and context
 			
 			reply = controller.processOffer(mesg);
-			System.out.println(reply.getType());
 		}
 		else if (mesg.getType() == NegotiationMessageType.POLICY)
 		{

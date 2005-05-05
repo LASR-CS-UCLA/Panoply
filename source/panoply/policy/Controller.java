@@ -99,7 +99,7 @@ class Controller
 				return false;
 			if(reqMadeStatus.get(key) != null)
 				reqMadeStatus.remove(java.lang.Integer.toString(key));
-			reqMadeStatus.put(key,val);
+		    reqMadeStatus.put(java.lang.Integer.toString(key),val);
 			return true;
 		}
 		else
@@ -108,7 +108,7 @@ class Controller
 				return false;
 			if(reqRecvStatus.get(key) != null)
 				reqRecvStatus.remove(java.lang.Integer.toString(key));
-			reqRecvStatus.put(key,val);
+		    reqRecvStatus.put(java.lang.Integer.toString(key),val);
 			return true;
 		}
 	}
@@ -404,7 +404,7 @@ class Controller
 				if(res.count == -1)
 				{
 				    if(((String)req.getOption(i)).equals("q"))
-						setReqStatus(ids[i],res.result,RECV);
+						setReqStatus(ids[i],"false",RECV);
 				    else
 				    {
 						/* Some possibilities; make alternative offer, or
@@ -448,7 +448,6 @@ class Controller
 						for(int j=0;j<st.size();j++)
 						{
 							String rmade = (st.elementAt(j)).toString();
-							System.out.println(rmade);
 							int rnum = uniqueReqID(rmade);
 							reply.addEntry(rmade, rnum);
 							reply.setOption("r", rnum);
@@ -456,16 +455,13 @@ class Controller
 							setReqStatus(rnum,"",MADE);
 						}
 					}
-					if(res.count >= 0)
-					{	// Can always queue these up since there is going to be at least one unsatisfiable request
-						if(res.count == 0)
-							setReqStatus(ids[i],"true",RECV);
-						else
-							setReqStatus(ids[i],res.result,RECV);
-					}
 				}
+				// Can always queue these up since there is going to be at least one unsatisfiable request
+				if(res.count == 0)
+					setReqStatus(ids[i],"true",RECV);
+				if(res.count > 0)
+					setReqStatus(ids[i],res.result,RECV);
 			}
-			System.out.println(reply);
 			if(reply.numberOfEntries() == 0)
 			{
 				reply.setType(NegotiationMessageType.OFFER);
@@ -510,8 +506,10 @@ class Controller
 		    int index = java.lang.Integer.parseInt(ind);
 		    String req = getStoredRequest(index,RECV);
 			Object st = getReqStatus(java.lang.Integer.parseInt(ind),RECV);
+			System.out.println(ind+": "+req+" : "+st);
 			if(st.getClass() == (new String("")).getClass() && st.equals(""))
 			{
+			    System.out.println("Status: {"+st+"}");
 			    stub.flush();
 			    stub.addEntry(req,index);
 			    stub.setOption("r",index);
@@ -528,8 +526,8 @@ class Controller
 	
 	public NegotiationMessage processOffer(NegotiationMessage off)
 	{
-		/* First process to see which requests are fulfilled by these offers.
-		 * Then remove those requests which are and send the remaining as requests,
+		/* First process to see which requests for which offers have been received.
+		 * Then remove those requests and try to satisfy the remaining requests received,
 		 * or send a terminate message.
 		 */
 		String offEnt[] = off.entries();
@@ -551,10 +549,8 @@ class Controller
 				}
 				else if((statement = possession(request)) != null)
 				{
-					statement = "possess(" + off.getSrc() + "," + statement + ")";
-					pEngine.addStatement(statement);
-					statement = "permitted(" + off.getSrc() + "," + statement + ")";
-					pEngine.addStatement(statement);
+					pEngine.addStatement("possess(" + off.getSrc() + "," + statement + ")");
+					pEngine.addStatement("permitted(" + off.getSrc() + "," + statement + ")");
 				}
 				else
 				{
@@ -590,10 +586,11 @@ class Controller
 			return new NegotiationMessage(NegotiationMessageType.TERMINATE);
 		
 	    // We still have requests to satisfy. Clear backlog and send offer as reply.
-		NegotiationMessage offer = createMessage(NegotiationMessageType.OFFER);
+		NegotiationMessage moff = createMessage(NegotiationMessageType.OFFER);
 		updateReqsRecv();
-		offer = clearOffersToMessage(offer);
-		return offer;
+		moff = clearOffersToMessage(moff);
+		System.out.println("Sending OFFER:\n"+moff);
+		return moff;
 	}
 	
 	public NegotiationMessage processPolicy(NegotiationMessage pol)

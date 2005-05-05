@@ -141,8 +141,43 @@ class NegotiationMessage implements Serializable
 	{
 	    if(!option.containsKey(java.lang.Integer.toString(ID)) && option.size() == MAX_OPTIONS)
 	        return false;
-	    option.put(java.lang.Integer.toString(ID),opt);
+	    option.put(java.lang.Integer.toString(ID),makeSerializable(opt));
 	    return true;
+	}
+	
+	Object makeSerializable(Object o)
+	{
+	    if(o.getClass() == (new Hashtable()).getClass())
+	    {
+	        Hashtable h = (Hashtable)o;
+	        Enumeration e = h.keys();
+			while(e.hasMoreElements())
+			{
+				String ind = (e.nextElement()).toString();
+			    int index = java.lang.Integer.parseInt(ind);
+			    String val = (h.get(index)).toString();
+				h.put(ind,val);
+			}
+			return h;
+	    }
+	    else if(o.getClass() == (new Hashtable[1]).getClass())
+	    {
+	        Hashtable harr[] = (Hashtable[])o;
+	        for(int i=0;i<harr.length;i++)
+	        {
+		        Enumeration e = (harr[i]).keys();
+				while(e.hasMoreElements())
+				{
+					String ind = (e.nextElement()).toString();
+				    int index = java.lang.Integer.parseInt(ind);
+				    String val = ((harr[i]).get(index)).toString();
+					(harr[i]).put(ind,val);
+				}
+	        }
+	        return harr;
+	    }
+	    else
+	        return o;
 	}
 	
 	public void flush()
