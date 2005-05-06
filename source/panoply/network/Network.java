@@ -29,7 +29,12 @@ public class Network implements Serializable {
     public Network(String name, String iface) {  
         	networktype=Nettype.SPHERE;
         	networkname = name;
+            try {
             gateway = NetworkUtils.getBoundAddress(iface);
+            } catch (NoSuchElementException nsee) {
+                nsee.printStackTrace();
+                
+            }
     }	
 
     public Network(Nettype type, String name) {
@@ -76,6 +81,7 @@ public class Network implements Serializable {
         } 
         networktype = Nettype.SPHERE;
         networkname = netstr;
+        
     }
     
     public void touch() {
@@ -110,13 +116,22 @@ public class Network implements Serializable {
 
     public boolean equals(Object o) {
 	Network n = (Network) o;
-	if(n.networktype==networktype && 
+    /* 
+     if(networkname.equals(n.networkname)) {
+    System.out.println("This: " + "nettype: " + networktype + " port: " + port + " channel: " + channel
+            + " networkname: " + networkname + " isInfrastructure: " + isInfrastructure + 
+            " macaddr: " + macaddr + " wepEnabled: " + wepEnabled);
+    System.out.println("That: " + "nettype: " + n.networktype + " port: " + n.port + " channel: " + n.channel
+            + " networkname: " + n.networkname + " isInfrastructure: " + n.isInfrastructure + 
+            " macaddr: " + n.macaddr + " wepEnabled: " + n.wepEnabled);
+    }
+    */
+    if(n.networktype==networktype && 
 	   n.port==port &&
 	   n.channel==channel &&
 	   n.networkname.equals(networkname) &&
 	   n.isInfrastructure == isInfrastructure &&
-	   n.macaddr.equals(macaddr) &&
-	   n.wepEnabled == wepEnabled) return true;
+	   n.macaddr.equals(macaddr)) return true;
 	
 	return false;
 
@@ -155,6 +170,10 @@ public class Network implements Serializable {
 		return networkname;
 	} 
 
+    public void setNetworkName(String netname) {
+        this.networkname = netname;
+    }
+    
 	public int networkChannel() {
 		return channel;
 	}
