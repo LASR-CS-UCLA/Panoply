@@ -15,7 +15,7 @@ import java.io.*;
 
 class QueryResult
 {
-	static Hashtable[] result;
+	Hashtable[] result;
 	int count;
 	
 	public QueryResult()

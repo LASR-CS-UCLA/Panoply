@@ -19,7 +19,7 @@ import jpl.*;
 
 class PolicyEngine
 {
-	public static String knowledgeBase; //Prolog file containing facts and rules
+	static String knowledgeBase = ""; //Prolog file containing facts and rules
 
 	public void setKB(String filename)
 	{
@@ -81,14 +81,11 @@ class PolicyEngine
 	        qfar = queryResult("",qfa1);
 	        if(qfar.count > 0)
 	        {
-		        Hashtable ht[] = new Hashtable[qfar.count];
-		        for(int i=0;i<qfar.count;i++)
-		            ht[i] = (Hashtable)((qfar.result[i]).clone());
-		        QueryResult abol = queryResult("", "abolish(" + func + "," + arity + ")");
+	            QueryResult abol = queryResult("", "abolish(" + func + "," + arity + ")");
 		        for(int i=0;i<qfar.count;i++)
 		        {
-		            String body = (ht[i].get("B")).toString();
-		            String head = subst(qfa,ht[i]);
+		            String body = ((qfar.result[i]).get("B")).toString();
+		            String head = subst(qfa,(qfar.result[i]));
 		            if(body.equals("true"))
 		                abol = queryResult("", "assert(" + head + ")");
 		            else
@@ -116,7 +113,10 @@ class PolicyEngine
 			Query kbq = new Query("consult('" + knBase + "')");
 			if(!kbq.hasSolution())
 				return new QueryResult(null,-1);
+			setKB(knBase);
 		}
+		if((getKB()).equals(""))
+		    return new QueryResult(null,-1);
 		
 		Query q = new Query(query);
 		
