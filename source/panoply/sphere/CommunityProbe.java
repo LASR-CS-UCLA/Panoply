@@ -26,7 +26,9 @@ public class CommunityProbe implements EventReceiver, Runnable{
         this.sm = sm;
         eventQueue = new PriorityBlockingQueue<Event>(100);
         myThread = new Thread(this);
+        Debug.println("Starting CommunityProbe");
         myThread.start();
+        
     }
     
     
@@ -52,6 +54,7 @@ public class CommunityProbe implements EventReceiver, Runnable{
         int min = -1;
         int index = -1;
         CommunityMapContainer cmc = CommunityMapContainer.load();
+        
         CommunityMap map = new CommunityMap();
         CommunityMap best = null;
         while (!shutdown) {

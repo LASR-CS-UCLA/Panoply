@@ -39,6 +39,7 @@ public class DiscoveryManager {
                 ifaces[0] = ifacestr;
             }
         }
+        if(ifaces !=null)
         for(String interfaceName : ifaces) {
             try {
                 Class interfaceClass = Class.forName(interfaceName);

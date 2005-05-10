@@ -80,7 +80,7 @@ public class RelationManager implements Runnable, EventReceiver {
             sock.startHandshake();
             oos = new ObjectOutputStream(sock.getOutputStream());
             ois = new ObjectInputStream(sock.getInputStream());
-            sh.setSphereManager(sm);
+            sh.setEventReceiver(this);
         } catch (IOException ioe) {ioe.printStackTrace();}
         try {
             try {

@@ -38,6 +38,9 @@ public class CommunityMap implements Serializable {
     
     public long communityRawScore(Network []networks) {
         long score = 0;
+        //System.out.println(referencePoints);
+        //for(int i = 0; i < networks.length; i++)
+        //System.out.println(networks[i]);
         for(int i = 0; i < networks.length; i++)
             if(referencePoints.contains(networks[i]))
                 score++;

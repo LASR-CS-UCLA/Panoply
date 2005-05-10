@@ -18,7 +18,7 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
     protected SphereID sphereid; //we need a way to name the sphere
     protected Socket sock;
     protected PriorityBlockingQueue<Event> queuedevents;
-    protected SphereManager sm; //our local point of contact
+    protected EventReceiver localrcvr; //our local point of contact for incoming events
     protected EnumSet<Event.EventType> eventInterest;
     protected String[] supplementalInterest;
     protected boolean killed = false;
@@ -47,8 +47,8 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
         return supplementalInterest;
     }
     
-    public void setSphereManager(SphereManager sm) {
-        this.sm = sm;
+    public void setEventReceiver(EventReceiver er) {
+        this.localrcvr = er;
     }
     
     //Do we have any current queued events?
@@ -102,7 +102,7 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
                     
                     if(event !=null) {
                         if(Debug.on) Debug.println("SphereHandle: received an event from remote sphere");
-                        sm.queueEvent(event);
+                        localrcvr.queueEvent(event);
                     }
                 } //end of incoming event
                 } catch (IOException ie) {ie.printStackTrace(); }
