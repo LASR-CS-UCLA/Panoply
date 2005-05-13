@@ -56,7 +56,7 @@ public class RelationManager implements Runnable, EventReceiver {
         //create event queue
         eventQueue = new PriorityBlockingQueue<Event>(100);
         
-        sm.queueEvent(new EventInterest(this));
+        sm.queueEvent(new RegistryEvent(this));
         parents = new Vector(10);
         children = new Vector(10); 
     }
@@ -99,11 +99,14 @@ public class RelationManager implements Runnable, EventReceiver {
                 //send an event to our sphere manager indicating a successful sphere 
                 //connection.
                 //TODO: replace the sphere handle with a sphere ID
-                sm.queueEvent(new MemberEvent(MemberEvent.Relation.PARENT, sh));
+                sh.setActive(true);
                 new Thread (sh).start();
                 sh.start();
                 if(Debug.on) Debug.println("RelationManager: added parent " + sh.sphereid);
                 parents.add(sh);
+                sm.queueEvent(new MemberEvent(MemberEvent.Relation.PARENT, sh));
+                
+            
             } catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();}
         }       catch (IOException ioe) {ioe.printStackTrace();}  
     }
@@ -187,6 +190,11 @@ public class RelationManager implements Runnable, EventReceiver {
         
     }
     
+    public void pingParent() {
+        
+    }
+    
+    
     //Runnable interface
     public void run() {
         Event evt;
@@ -205,6 +213,7 @@ public class RelationManager implements Runnable, EventReceiver {
                             } catch (UnknownHostException uhe) {
                                 System.err.println("RelationManager: Cannot connect to " + ((SphereHandle) evt.attachment));
                             }
+                            continue;
                         }
                     }
                 } //DOORMAN events
@@ -212,11 +221,31 @@ public class RelationManager implements Runnable, EventReceiver {
                     if(evt.getSubType() == Event.EventSubType.UPDATE) {
                         if(evt instanceof MemberEvent) {
                             MemberEvent me = (MemberEvent) evt;
+                            if(me.relation == MemberEvent.Relation.PARENT) {
+                                if(Debug.on) Debug.println("RelationManager: Submitting events to parent");
+                                String[] keys = sm.getSphereInterest();
+
+                                if(Debug.on) {
+                                    for(int i = 0; i<keys.length; i++) {
+                                        Debug.println("RelationManager: AppInterest in " + keys[i]);
+                                    }
+                                SphereHandle newParent = (SphereHandle) me.attachment;
+                                newParent.queueEvent(new EventInterest(keys));
+                                
+                                }
+                                
+                                
+                                continue;
+                            }
                             if(me.relation == MemberEvent.Relation.CHILD) {
                                 if(Debug.on) Debug.println("RelationManager: added child " + ((SphereHandle) me.attachment).sphereid);
                                 SphereHandle childsh = (SphereHandle) me.getAttachment();
+                                childsh.setActive(true);
                                 new Thread(childsh).start();
                                 children.add(childsh);
+                                
+                                //submit event registrations to child
+                                continue;
                             } //got a new child 
                         } //member event
                     }

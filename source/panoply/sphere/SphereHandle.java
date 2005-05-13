@@ -173,4 +173,20 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
         this.internal = internal;
     }
 
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
+    }
+
+    public PriorityBlockingQueue<Event> getQueuedevents() {
+        return queuedevents;
+    }
+
+    public void setQueuedevents(PriorityBlockingQueue<Event> queuedevents) {
+        this.queuedevents = queuedevents;
+    }
+
 }

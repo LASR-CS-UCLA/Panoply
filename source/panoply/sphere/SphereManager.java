@@ -49,6 +49,10 @@ public class SphereManager implements Runnable {
 	    
 	}
 	
+    public String[] getSphereInterest() {
+        return eventprocessor.getAppInterest();
+    }
+    
 	public void queueEvent(Event evt) {
 		eventprocessor.queueEvent(evt);
 	}

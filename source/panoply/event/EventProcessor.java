@@ -105,6 +105,16 @@ public class EventProcessor implements Runnable {
         
     }
     
+    public String[] getAppInterest() {
+        Set<String> keys = supplementalReceivers.keySet();
+        String keystring[] = new String[keys.size()];
+        int i = 0;
+        for(String k : keys) {
+            keystring[i++] = k;
+        }
+        return keystring;
+    }
+    
     //main event handling loop
     //watches event queue, and when we have a waiting event, pulls it out of the queue
     //and dispatches it to the appropriate component or relation
