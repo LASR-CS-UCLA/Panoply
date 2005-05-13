@@ -100,6 +100,7 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
                 //check for incoming events
                 if(!killed && is.available() > 0) { 
                     try {
+                        if(Debug.on) Debug.println("SphereHandle: incoming event is available");
                         event = (Event) ois.readObject();
                     } catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();}
                     catch (EOFException eof) {eof.printStackTrace(); oos.close(); ois.close(); sock.close(); break;}
