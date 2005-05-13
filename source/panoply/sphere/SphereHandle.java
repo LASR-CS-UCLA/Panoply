@@ -16,6 +16,7 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
 
 	protected Network internal;
 
+
 	protected SphereID sphereid; // we need a way to name the
 												// sphere
 
@@ -68,6 +69,11 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
 		this.localrcvr = er;
 	}
 
+    public void setObjectStreams(ObjectInputStream ois, ObjectOutputStream oos) {
+        this.ois = ois;
+        this.oos = oos;
+    }
+    
 	// Do we have any current queued events?
 	boolean hasQueuedEvents() {
 		return !queuedevents.isEmpty();
