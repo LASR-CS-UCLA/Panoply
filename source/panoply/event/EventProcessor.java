@@ -6,7 +6,6 @@ package panoply.event;
 
 import java.util.*;
 import java.util.concurrent.*;
-import panoply.event.*;
 import panoply.utils.debug.*;
 
 public class EventProcessor implements Runnable {
@@ -88,6 +87,7 @@ public class EventProcessor implements Runnable {
             //make sure there are valid supplemental keys
             if(supplemental != null) {
                 for(int i = 0; i<supplemental.length; i++)  { 
+                	if(Debug.on) Debug.println("Registering app key: " + supplemental[i]);
                     //see if we've got an existing interest vector for this key 
                     if(supplementalReceivers.containsKey(supplemental[i])) {
                         //if so, grab it and update it
@@ -130,12 +130,12 @@ public class EventProcessor implements Runnable {
             else {
                //if(Debug.on) Debug.println("EventProcessor: Processing queued event " + event.getType() +"," +event.getSubType());
                 if(event.type == Event.EventType.APPLICATION) {
-                    //System.out.println("Got application event.");
+                    System.out.println("Got application event.");
                     if(event.supplemental != null) {
-                        //System.out.println("EventProcessor: app event is of type " + event.supplemental);
+                        System.out.println("EventProcessor: app event is of type " + event.supplemental);
                         receivers = supplementalReceivers.get(event.supplemental);
                         if(receivers !=null) {
-                            //if(Debug.on) Debug.println("EventProcessor: dispatching app event");
+                            if(Debug.on) Debug.println("EventProcessor: dispatching app event");
                             for(EventReceiver er : receivers) {
                                 er.queueEvent(event);
                                 continue;

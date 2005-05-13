@@ -170,6 +170,8 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
                                 .println("SphereHandle: received an event from remote sphere");
                             
                             if(event.getType() == Event.EventType.EVENT && event.getSubType() == Event.EventSubType.REGISTER) {
+                            	//TODO: allow more general event registration
+                            	eventInterest = EnumSet.of(Event.EventType.APPLICATION);
                             	supplementalInterest = (String []) event.getAttachment();
                             	localrcvr.queueEvent(new RegistryEvent(this));
                             } else {

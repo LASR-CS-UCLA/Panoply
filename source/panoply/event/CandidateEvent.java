@@ -2,7 +2,7 @@ package panoply.event;
 
 import java.net.*;
 import panoply.sphere.*;
-import panoply.network.*;
+
 
 /*
  * Created on Feb 13, 2005

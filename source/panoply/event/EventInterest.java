@@ -6,7 +6,7 @@
  */
 package panoply.event;
 
-import java.io.Serializable;
+
 
 
 /**

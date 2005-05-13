@@ -1,6 +1,5 @@
 package panoply.event;
 
-import java.net.*;
 import panoply.sphere.*;
 
 /*

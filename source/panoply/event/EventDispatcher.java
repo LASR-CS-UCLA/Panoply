@@ -6,7 +6,6 @@
  */
 package panoply.event;
 
-import panoply.event.*;
 
 import java.io.Serializable;
 import java.util.EnumSet;
@@ -30,22 +29,8 @@ public abstract class EventDispatcher implements EventReceiver, Serializable {
     /* (non-Javadoc)
      * @see panoply.event.EventReceiver#queueEvent(panoply.event.Event)
      */
-    public void queueEvent(Event evt) {
-        // TODO Auto-generated method stub
-
-    }
-
-    public EnumSet getEventInterest() {
-        // TODO Auto-generated method stub
-        return null;
-    }
-
-    /* (non-Javadoc)
-     * @see panoply.event.EventReceiver#getSupplementalEventInterest()
-     */
-    public String[] getSupplementalEventInterest() {
-        // TODO Auto-generated method stub
-        return null;
-    }
+    public abstract void queueEvent(Event evt);
+    public abstract EnumSet<Event.EventType> getEventInterest() ;
+    public abstract String[] getSupplementalEventInterest();
 
 }

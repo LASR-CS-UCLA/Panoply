@@ -9,7 +9,6 @@ package panoply.doorman.discovery;
 import java.util.*;
 
 import panoply.doorman.*;
-import panoply.doorman.discovery.*;
 import panoply.apps.*;
 
 /**

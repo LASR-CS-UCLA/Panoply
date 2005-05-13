@@ -1,7 +1,6 @@
 package panoply.network;
 
 import java.io.*;
-import java.lang.*;
 import java.net.*;
 import java.util.*;
 import panoply.network.NetworkUtils;
