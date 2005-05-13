@@ -127,10 +127,10 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
             while (active && !killed) {
                 try {
                     // check for incoming events
-                    if (Debug.on)
-                        Debug
-                        .println("SphereHandle checking for incoming events from socket");
-                    
+//                    if (Debug.on)
+//                        Debug
+//                        .println("SphereHandle checking for incoming events from socket");
+//                    
                     if (!killed && is.available() > 0) {
                         try {
                             if (Debug.on)
@@ -161,10 +161,10 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
                 } catch (IOException ie) {
                     ie.printStackTrace();
                 }
-                if (Debug.on)
-                    Debug.println("SphereHandle checking for outbound events.");
-                
-                // check for outbound events
+//                if (Debug.on)
+//                    Debug.println("SphereHandle checking for outbound events.");
+//                
+//                // check for outbound events
                 event = queuedevents.poll();
                 
                 if (event != null) {
