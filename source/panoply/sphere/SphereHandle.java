@@ -113,9 +113,10 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
             
                 //check for outbound events
                 event = queuedevents.poll();
-                if(Debug.on) Debug.println("SphereHandle: sending event to remote sphere");
+                
                 if(event!=null) {
-                        try {
+                    if(Debug.on) Debug.println("SphereHandle: sending event to remote sphere");
+                    try {
                             oos.writeObject(event);
                             oos.flush();
                             sock.getOutputStream().flush();
