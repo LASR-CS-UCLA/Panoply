@@ -57,7 +57,24 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
     
     // Queue an event for this sphere
     public void queueEvent(Event event) {
-        queuedevents.offer(event);
+        if(active && oos!=null) {
+            if (event != null) {
+                if (Debug.on)
+                    Debug
+                    .println("SphereHandle: sending event to remote sphere");
+                try {
+                    oos.writeObject(event);
+                    //oos.flush();
+                    //sock.getOutputStream().flush();
+                    //sock.getOutputStream().flush();
+                    if (Debug.on)
+                        Debug
+                        .println("SphereHandle: sent event to remote sphere");
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
     }
     
     public EnumSet getEventInterest() {
@@ -131,7 +148,7 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
 //                        Debug
 //                        .println("SphereHandle checking for incoming events from socket");
 //                    
-                    if (!killed && is.available() > 0) {
+                    if (!killed) {// && is.available() > 0) {
                         try {
                             if (Debug.on)
                                 Debug
@@ -165,24 +182,7 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
 //                    Debug.println("SphereHandle checking for outbound events.");
 //                
 //                // check for outbound events
-                event = queuedevents.poll();
-                
-                if (event != null) {
-                    if (Debug.on)
-                        Debug
-                        .println("SphereHandle: sending event to remote sphere");
-                    try {
-                        oos.writeObject(event);
-                        //oos.flush();
-                        //sock.getOutputStream().flush();
-                        //sock.getOutputStream().flush();
-                        if (Debug.on)
-                            Debug
-                            .println("SphereHandle: sent event to remote sphere");
-                    } catch (IOException e) {
-                        e.printStackTrace();
-                    }
-                }
+     
                 Thread.yield();
             } // end of active loop
             Thread.yield();
