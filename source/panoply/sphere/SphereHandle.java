@@ -68,9 +68,7 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
     	return sock;
     }
     
-    public void start() {
-        active = true;
-    }
+   
     public void run() {
         InputStream is = null;
         try {
@@ -84,10 +82,15 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
             if(active) {    
                 if(Debug.on) Debug.println("SphereHandle thread is running");
                 try {
+                    if(Debug.on) Debug.println("SphereHandle: getting output stream");
                     oos = new ObjectOutputStream(sock.getOutputStream());
+                    if(Debug.on) Debug.println("SphereHandle: flushing output stream");
                     oos.flush();
+                    if(Debug.on) Debug.println("SphereHandle: flushing base output stream");
                     sock.getOutputStream().flush();
+                    if(Debug.on) Debug.println("SphereHandle: getting input stream");
                     ois = new ObjectInputStream(is);
+                    if(Debug.on) Debug.println("SphereHandle: done initializing ois/oos");
                 } catch (IOException ioe) {ioe.printStackTrace();}
             }
             

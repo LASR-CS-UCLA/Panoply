@@ -101,7 +101,6 @@ public class RelationManager implements Runnable, EventReceiver {
                 //TODO: replace the sphere handle with a sphere ID
                 sh.setActive(true);
                 new Thread (sh).start();
-                sh.start();
                 if(Debug.on) Debug.println("RelationManager: added parent " + sh.sphereid);
                 parents.add(sh);
                 sm.queueEvent(new MemberEvent(MemberEvent.Relation.PARENT, sh));
