@@ -245,7 +245,7 @@ public class RelationManager implements Runnable, EventReceiver {
                                 childsh.setActive(true);
                                 new Thread(childsh).start();
                                 children.add(childsh);
-                                childsh.queueEvent(new EventInterest(null));
+                                childsh.queueEvent(new EventInterest(sm.getSphereInterest()));
                                 //submit event registrations to child
                                 continue;
                             } //got a new child 
