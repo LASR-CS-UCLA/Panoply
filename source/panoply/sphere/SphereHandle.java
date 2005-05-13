@@ -82,7 +82,7 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
         Event event = null;
         while(!killed) {
             if(active) {    
-                Debug.println("SphereHandle thread is running");
+                if(Debug.on) Debug.println("SphereHandle thread is running");
                 try {
                     oos = new ObjectOutputStream(sock.getOutputStream());
                     oos.flush();
@@ -92,9 +92,10 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
             }
             
             while(active) {
+             if(Debug.on) Debug.println("SphereHandle checking for incoming events from socket");
                 try {
                 //check for incoming events
-                while(is.available() > 0) { 
+                if(is.available() > 0) { 
                     try {
                         event = (Event) ois.readObject();
                     } catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();}
@@ -106,8 +107,9 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
                     }
                 } //end of incoming event
                 } catch (IOException ie) {ie.printStackTrace(); }
-                do {
-                    event = queuedevents.poll();
+            
+                //check for outbound events
+                event = queuedevents.poll();
                     if(event!=null) {
                         try {
                             oos.writeObject(event);
@@ -117,7 +119,6 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
                             e.printStackTrace();
                         }
                     }
-                } while(event != null); //end of sending the outbound event
                 Thread.yield(); 
             } //end of active loop
             Thread.yield();
