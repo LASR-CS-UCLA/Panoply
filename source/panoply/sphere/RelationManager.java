@@ -81,7 +81,7 @@ public class RelationManager implements Runnable, EventReceiver {
             oos = new ObjectOutputStream(sock.getOutputStream());
             ois = new ObjectInputStream(sock.getInputStream());
             sh.setEventReceiver(this);
-            //sh.setObjectStreams(ois, oos);
+            
         } catch (IOException ioe) {ioe.printStackTrace();}
         try {
             try {
@@ -100,6 +100,7 @@ public class RelationManager implements Runnable, EventReceiver {
                 //send an event to our sphere manager indicating a successful sphere 
                 //connection.
                 //TODO: replace the sphere handle with a sphere ID
+                sh.setObjectStreams(ois, oos);
                 sh.setActive(true);
                 new Thread (sh).start();
                 if(Debug.on) Debug.println("RelationManager: added parent " + sh.sphereid);
