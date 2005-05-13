@@ -16,6 +16,6 @@ public class EventInterest extends Event{
     public EventInterest(String[] keys) {
         type=Event.EventType.EVENT;
         subType=Event.EventSubType.REGISTER;
-        this.attachment=attachment;
+        this.attachment=keys;
     }
 }
