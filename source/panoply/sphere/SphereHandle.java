@@ -102,7 +102,7 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
                     try {
                         event = (Event) ois.readObject();
                     } catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();}
-                    catch (EOFException eof) {oos.close(); ois.close(); sock.close(); break;}
+                    catch (EOFException eof) {eof.printStackTrace(); oos.close(); ois.close(); sock.close(); break;}
                     
                     if(event !=null) {
                         if(Debug.on) Debug.println("SphereHandle: received an event from remote sphere");
