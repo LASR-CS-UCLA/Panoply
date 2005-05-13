@@ -82,20 +82,20 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
             if(active) {    
                 if(Debug.on) Debug.println("SphereHandle thread is running");
                 try {
-                    if(Debug.on) Debug.println("SphereHandle: getting output stream");
+                    
                     oos = new ObjectOutputStream(sock.getOutputStream());
-                    if(Debug.on) Debug.println("SphereHandle: flushing output stream");
+                    
                     oos.flush();
-                    if(Debug.on) Debug.println("SphereHandle: flushing base output stream");
+                    
                     sock.getOutputStream().flush();
-                    if(Debug.on) Debug.println("SphereHandle: getting input stream");
+                    
                     ois = new ObjectInputStream(is);
-                    if(Debug.on) Debug.println("SphereHandle: done initializing ois/oos");
+                    
                 } catch (IOException ioe) {ioe.printStackTrace();}
             }
             
             while(active) {
-             if(Debug.on) Debug.println("SphereHandle checking for incoming events from socket");
+             //if(Debug.on) Debug.println("SphereHandle checking for incoming events from socket");
                 try {
                 //check for incoming events
                 if(is.available() > 0) { 
@@ -113,7 +113,8 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
             
                 //check for outbound events
                 event = queuedevents.poll();
-                    if(event!=null) {
+                if(Debug.on) Debug.println("SphereHandle: sending event to remote sphere");
+                if(event!=null) {
                         try {
                             oos.writeObject(event);
                             oos.flush();
