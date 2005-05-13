@@ -94,11 +94,11 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
                 } catch (IOException ioe) {ioe.printStackTrace();}
             }
             
-            while(active) {
+            while(active && !killed) {
              //if(Debug.on) Debug.println("SphereHandle checking for incoming events from socket");
                 try {
                 //check for incoming events
-                if(is.available() > 0) { 
+                if(!killed && is.available() > 0) { 
                     try {
                         event = (Event) ois.readObject();
                     } catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();}
@@ -120,6 +120,8 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
                             oos.writeObject(event);
                             oos.flush();
                             sock.getOutputStream().flush();
+                            sock.getOutputStream().flush();
+                            if(Debug.on) Debug.println("SphereHandle: sent event to remote sphere");
                         } catch (IOException e) {
                             e.printStackTrace();
                         }
