@@ -17,6 +17,9 @@ public class CommunityProbe implements EventReceiver, Runnable{
     PriorityBlockingQueue<Event> eventQueue;
     boolean shutdown = false;
     boolean probing = false;
+    
+    
+    
     boolean joining = true;
     SphereManager sm;
     String appinterest[] = new String[] {"CommunityProbeStart", "CommunityProbeStop"};

@@ -218,7 +218,7 @@ public class RelationManager implements Runnable, EventReceiver {
                         }
                     }
                 } //DOORMAN events
-                if(evt.getType() == Event.EventType.MEMBERSHIP) {
+                 else if(evt.getType() == Event.EventType.MEMBERSHIP) {
                     if(evt.getSubType() == Event.EventSubType.UPDATE) {
                         if(evt instanceof MemberEvent) {
                             MemberEvent me = (MemberEvent) evt;
@@ -241,16 +241,18 @@ public class RelationManager implements Runnable, EventReceiver {
                             if(me.relation == MemberEvent.Relation.CHILD) {
                                 if(Debug.on) Debug.println("RelationManager: added child " + ((SphereHandle) me.attachment).sphereid);
                                 SphereHandle childsh = (SphereHandle) me.getAttachment();
+                                childsh.setEventReceiver(this);
                                 childsh.setActive(true);
                                 new Thread(childsh).start();
                                 children.add(childsh);
-                                
+                                childsh.queueEvent(new EventInterest(null));
                                 //submit event registrations to child
                                 continue;
                             } //got a new child 
                         } //member event
-                    }
-                }
+                    } //update
+                }//membership event
+                 else sm.queueEvent(evt);
             }
             
         }
