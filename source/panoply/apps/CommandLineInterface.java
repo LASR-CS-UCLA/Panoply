@@ -55,6 +55,20 @@ public class CommandLineInterface extends Interface {
               assert(je != null);
               sa.queueEvent(je);
 	      }
+	  else if(s.equals("open")) {
+		if(sa instanceof DoorRemote) {
+			((DoorRemote) sa).start();
+		}
+	  }
+
+	  else if(s.equals("close")) {
+		if(sa instanceof DoorRemote) {
+			((DoorRemote) sa).stop();
+		}
+	  }
+
+	  
+	
           else if(s.equals("play")) {
               if(sa instanceof MediaRemote) {
                   ((MediaRemote) sa).start();
