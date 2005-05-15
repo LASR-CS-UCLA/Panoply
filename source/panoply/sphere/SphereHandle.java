@@ -36,6 +36,7 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
     protected boolean killed = false;
     
     protected boolean active = false;
+    public boolean justdisconnected = false;
     
     ObjectOutputStream oos = null;
     
@@ -162,6 +163,10 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
                             ois.close();
                             sock.close();
                             break;
+                        } catch (SocketException se) {
+                        	this.setActive(false);
+                        	this.justdisconnected = true;
+                        	if(Debug.on) Debug.println("SphereHandle was just disconnected");
                         }
                         
                         if (event != null) {
