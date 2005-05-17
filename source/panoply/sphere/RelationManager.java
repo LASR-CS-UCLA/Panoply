@@ -203,12 +203,12 @@ public class RelationManager implements Runnable, EventReceiver {
                 Thread.yield();
                 continue; 
             } else {
-                if(evt.checkVisit(sm.sid)) continue;
+                
                 if(evt.getType()==Event.EventType.DOORMAN) {
                     if(evt instanceof CandidateEvent) {
                         if(evt.getSubType() == Event.EventSubType.OUT) { //outgoing connection formed
                             if(Debug.on) Debug.println("RelationManager: Got outgoing candidacy event");
-                            try {.
+                            try {
                                 connect((SphereHandle) evt.attachment);
                             } catch (UnknownHostException uhe) {
                                 System.err.println("RelationManager: Cannot connect to " + ((SphereHandle) evt.attachment));
