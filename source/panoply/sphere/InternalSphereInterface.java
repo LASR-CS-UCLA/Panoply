@@ -25,7 +25,7 @@ public class InternalSphereInterface {
 
 	KeyManager keymgrs[] = new KeyManager[1];
 	KeyStore ks;
-	char password[] = { 'p', 'a', 'n', 'o', 'p', 'l', 'y' };
+	char password[];
 	PanoplyX509KeyManager pkm = null;
 	PanoplyX509TrustManager ptm = null;
 	SecureRandom sr = new SecureRandom();
@@ -34,10 +34,14 @@ public class InternalSphereInterface {
 	SSLContext sslctx;
 	TrustManager trustmgrs[] = new TrustManager[1];
 	Network isinet;
-	
+	SphereManager sm;
+    
 	public InternalSphereInterface(SphereManager sm) {
 		ISISocketListener isl;
-		isinet = new Network(sm.spherename, sm.sphereif);
+        this.sm = sm;
+        password = sm.password;
+        if(password == null) System.out.println("ISI: SM password is null!!!");
+        isinet = new Network(sm.spherename, sm.sphereif);
 		isinet.setPort(1195); // ISI port
 		try {
 			initializeSSL();
@@ -83,7 +87,7 @@ public class InternalSphereInterface {
 																		// manager
 		trustmgrs[0] = (TrustManager) ptm;
 
-		pkm = new PanoplyX509KeyManager(ks); // create
+		pkm = new PanoplyX509KeyManager(ks, password); // create
 																		// panoply
 																		// key
 																		// manager
@@ -108,7 +112,7 @@ public class InternalSphereInterface {
 	String aliases[] = pkm.getServerAliases("RSA", null);
 	if (aliases == null) {
         if(Debug.on) Debug.println("ClientAliases are null.");
-		CertCreator cc = new CertCreator(ks, "localsphere");
+		//CertCreator cc = new CertCreator(ks, "localsphere");
 		ptm.reloadKeyStore();
 		pkm.reloadKeyStore();
 		aliases = pkm.getServerAliases("RSA", null);

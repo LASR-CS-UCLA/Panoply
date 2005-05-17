@@ -7,6 +7,9 @@
 package panoply.event;
 
 import java.io.Serializable;
+import java.util.Vector;
+
+import panoply.sphere.SphereID;
 
 
 /**
@@ -41,6 +44,7 @@ public class Event implements Comparable, Serializable {
     
     long eventID;
     public Object attachment;
+    protected Vector visitedSpheres = new Vector<SphereID>(5);
     
     private static final long serialVersionUID = 2001L; //Serializable interface
     
@@ -97,5 +101,14 @@ public class Event implements Comparable, Serializable {
         this.type = type;
     }
 
+    public void visitedSphere(SphereID sid) {
+        visitedSpheres.add(sid);
+    }
     
+    public boolean checkVisit(SphereID sid) {
+        if(visitedSpheres.contains(sid))
+            return true;
+        else return false;
+        
+    }
 }

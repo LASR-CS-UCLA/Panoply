@@ -30,15 +30,18 @@ public class JoinManager {
     TrustManager trustmgrs[] = new TrustManager[1];
     
     KeyStore ks;
-    char password[] = { 'p', 'a', 'n', 'o', 'p', 'l', 'y' };
+    char password[];
     PanoplyX509KeyManager pkm = null;
     PanoplyX509TrustManager ptm = null;
     SecureRandom sr = new SecureRandom();
     SSLSocketFactory sf;
     SSLContext sslctx;
-
-    public JoinManager(Doorman dm) {
+    SphereManager sm;
+    
+    public JoinManager(Doorman dm, SphereManager sm) {
         this.dm = dm;
+        this.sm = sm;
+        password = sm.password;
         try {
             initializeSSLClient();
         } catch (IOException e) {
@@ -103,7 +106,7 @@ public class JoinManager {
     // connect to external SphereManager
 
     public static void main(String args[]) throws IOException {
-        JoinManager jm = new JoinManager(null);
+        JoinManager jm = new JoinManager(null, null);
         Network testnet = new Network(Network.Nettype.SPHERE, "testnet");
         testnet.setGateway(InetAddress.getByName("dover.cs.ucla.edu"));
         testnet.setPort(1066);
@@ -143,7 +146,7 @@ public class JoinManager {
             // manager
             trustmgrs[0] = (TrustManager) ptm;
 
-            pkm = new PanoplyX509KeyManager(ks); // create
+            pkm = new PanoplyX509KeyManager(ks, password); // create
             // panoply
             // key
             // manager
@@ -168,7 +171,7 @@ public class JoinManager {
         String aliases[] = pkm.getServerAliases("RSA", null);
         if (aliases == null) {
             if(Debug.on) Debug.println ("ClientAliases are null.");
-            CertCreator cc = new CertCreator(ks, "clientsphere");
+//            CertCreator cc = new CertCreator(ks, "clientsphere");
             ptm.reloadKeyStore();
             pkm.reloadKeyStore();
             aliases = pkm.getServerAliases("RSA", null);

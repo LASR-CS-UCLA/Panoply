@@ -13,6 +13,7 @@ import java.security.*;
 
 import panoply.network.Network;
 import panoply.security.*;
+import panoply.sphere.SphereManager;
 import panoply.utils.debug.Debug;
 
 /**
@@ -24,7 +25,7 @@ public class ExternalSphereInterface {
     KeyManager keymgrs[] = new KeyManager[1];
     TrustManager trustmgrs[] = new TrustManager[1];
     KeyStore ks;
-    char password[] = { 'p', 'a', 'n', 'o', 'p', 'l', 'y' };
+    char password[] = null;
     PanoplyX509KeyManager pkm = null;
     PanoplyX509TrustManager ptm = null;
     SecureRandom sr = new SecureRandom();
@@ -33,10 +34,13 @@ public class ExternalSphereInterface {
     SSLContext sslctx;
     ServerSocket ssock;
     Network esinet;
+    SphereManager sm;
     
-    public ExternalSphereInterface(Doorman dm) {
+    public ExternalSphereInterface(Doorman dm, SphereManager sm) {
         esinet = new Network(dm.spherename, dm.sphereif);
 		esinet.setPort(1066); // ESI port
+        this.sm = sm;
+        this.password = sm.password;
         ESISocketListener esl;
         try {
             initializeSSL();
@@ -76,7 +80,7 @@ public class ExternalSphereInterface {
             ptm = new PanoplyX509TrustManager(ks); // create panoply trust manager
             trustmgrs[0] = ptm;
             
-            pkm = new PanoplyX509KeyManager(ks); // create key manager
+            pkm = new PanoplyX509KeyManager(ks,password); // create key manager
             keymgrs[0] = pkm;
             
         } catch (NoSuchAlgorithmException NSAE) {
@@ -97,7 +101,7 @@ public class ExternalSphereInterface {
         String aliases[] = pkm.getServerAliases("RSA", null);
         if (aliases == null) {
             if(Debug.on) Debug.println("ClientAliases are null.");
-            CertCreator cc = new CertCreator(ks, "localsphere");
+            //CertCreator cc = new CertCreator(ks, "localsphere");
             ptm.reloadKeyStore();
             pkm.reloadKeyStore();
             aliases = pkm.getServerAliases("RSA", null);

@@ -6,6 +6,8 @@
  */
 package panoply.sphere;
 
+import java.net.NetworkInterface;
+
 import panoply.event.*;
 import panoply.network.Network;
 
@@ -21,19 +23,24 @@ public class SphereManager implements Runnable {
 	EventProcessor eventprocessor;
 	RelationManager relationmanager;
     SphereAppInterface sai;
-
     Thread eventprocessorthread;
 	Thread saithread;
     Thread rmthread;
 	public String spherename; //store the sphere's name
 	public String sphereif;   //assuming single interface initially
-	public SphereID sid; //my SphereID
-	public SphereManager(String name, String iface) {
-	    spherename = name;
+    
+    public SphereInterface netif;
+    
+    public SphereID sid; //my SphereID
+    public char[] password = null;
+	public SphereManager(String name, String iface, char[] pass) {
+	    password = pass;
+        spherename = name;
 	    sphereif = iface;
+        netif = new SphereInterface(sphereif);
 	    sid = new SphereID(name);
         isi = new InternalSphereInterface(this); //ISI launches own listener
-        eventprocessor = new EventProcessor();
+        eventprocessor = new EventProcessor(this);
 	    eventprocessorthread = new Thread(eventprocessor);
 	    eventprocessorthread.start();
 	    

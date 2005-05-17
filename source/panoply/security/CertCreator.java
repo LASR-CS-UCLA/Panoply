@@ -363,12 +363,11 @@ public class CertCreator
         return cert;
     }
 
-public CertCreator(KeyStore ks, String certname) 
+public CertCreator(KeyStore ks, String certname, char[] password) 
 
     {
         Security.addProvider(new BouncyCastleProvider());
         KeyPairGenerator kpg = null;
-        char []password = {'p','a','n','o','p','l','y'};
         try {
          kpg = KeyPairGenerator.getInstance("RSA");
         } catch (NoSuchAlgorithmException nsae) {nsae.printStackTrace();}

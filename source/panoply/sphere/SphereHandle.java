@@ -13,22 +13,11 @@ import panoply.event.*;
 
 public class SphereHandle implements Serializable, EventReceiver, Runnable {
     protected Network external;
-    
     protected Network internal;
-    
-    protected SphereID sphereid; // we need a way to name the
-    
-    // sphere
-    
+    protected SphereID sphereid; // we need a way to name the sphere
     protected Socket sock;
-    
     protected PriorityBlockingQueue<Event> queuedevents;
-    
-    protected EventReceiver localrcvr; // our local point of
-    
-    // contact for incoming
-    // events
-    
+    protected EventReceiver localrcvr; // our local point of contact 
     protected EnumSet<Event.EventType> eventInterest;
     
     protected String[] supplementalInterest;

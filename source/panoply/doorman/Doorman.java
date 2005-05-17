@@ -33,6 +33,7 @@ public class Doorman implements Runnable, EventReceiver {
     PriorityBlockingQueue<Event> eventQueue;
     
     DiscoveryManager discmgr;
+    ExternalSphereInterface esi = null;
     
     public Doorman(SphereManager spheremgr) {
         Event registryevent = new Event(); // create registry event so we get
@@ -52,22 +53,33 @@ public class Doorman implements Runnable, EventReceiver {
         isinet = sm.getISInet(); // Get the external SphereManager network
                                     // structure
 
-        //TODO: this needs better management
-        //we only wanted to start the ESI if we have an external address
-        //so ESI might be created, but not bound
-        // start our external Sphere Interface
         
-        ExternalSphereInterface esi = new ExternalSphereInterface(this);
-
+        if(sm.netif.isBound)
+            this.startESI();
+        
         // start the discovery and advertisement managers
         discmgr = new DiscoveryManager(this);
         // AdvertManager advertmgr = new AdvertManager(this);
 
         // Start the join manager so we don't have to do lots of extra crypto
         // init work.
-        joinmgr = new JoinManager(this);
+        joinmgr = new JoinManager(this, sm);
+        
+
+        //      TODO: this needs better management
+        //if the selected network interface for the DM is bound, start the ESI
+        //QUESTION: multiple ESIs?
+        if(sm.netif.isBound)
+            this.startESI();
+        
     }
 
+    protected void startESI() {
+//      start our external Sphere Interface
+        
+        esi = new ExternalSphereInterface(this, sm);
+    }
+    
     public void run() {
         Event evt;
         while (true) {

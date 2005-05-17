@@ -32,9 +32,9 @@ public class RelationManager implements Runnable, EventReceiver {
     
     KeyManager keymgrs[] = new KeyManager[1];
     TrustManager trustmgrs[] = new TrustManager[1];
-    
+    char[] password = null;
     KeyStore ks;
-    char password[] = { 'p', 'a', 'n', 'o', 'p', 'l', 'y' };
+    
     PanoplyX509KeyManager pkm = null;
     PanoplyX509TrustManager ptm = null;
     SecureRandom sr = new SecureRandom();
@@ -46,7 +46,7 @@ public class RelationManager implements Runnable, EventReceiver {
     
     public RelationManager(SphereManager sm) {
         this.sm = sm;
-        
+        this.password = sm.password;
         try {
             initializeSSLClient();
         } catch (IOException e) {
@@ -146,10 +146,7 @@ public class RelationManager implements Runnable, EventReceiver {
             // manager
             trustmgrs[0] = (TrustManager) ptm;
             
-            pkm = new PanoplyX509KeyManager(ks); // create
-            // panoply
-            // key
-            // manager
+            pkm = new PanoplyX509KeyManager(ks, password); // create PKM
             keymgrs[0] = (KeyManager) pkm;
             
         } catch (NoSuchAlgorithmException NSAE) {
@@ -173,7 +170,7 @@ public class RelationManager implements Runnable, EventReceiver {
         String aliases[] = pkm.getServerAliases("RSA", null);
         if (aliases == null) {
             if(Debug.on) Debug.println("ClientAliases are null.");
-            CertCreator cc = new CertCreator(ks, "clientsphere");
+            //CertCreator cc = new CertCreator(ks, "clientsphere", password);
             ptm.reloadKeyStore();
             pkm.reloadKeyStore();
             aliases = pkm.getServerAliases("RSA", null);
@@ -201,15 +198,17 @@ public class RelationManager implements Runnable, EventReceiver {
         Event evt;
         while(true) {  
             evt = eventQueue.poll();
+            
             if(evt == null) {
                 Thread.yield();
                 continue; 
             } else {
+                if(evt.checkVisit(sm.sid)) continue;
                 if(evt.getType()==Event.EventType.DOORMAN) {
                     if(evt instanceof CandidateEvent) {
                         if(evt.getSubType() == Event.EventSubType.OUT) { //outgoing connection formed
                             if(Debug.on) Debug.println("RelationManager: Got outgoing candidacy event");
-                            try {
+                            try {.
                                 connect((SphereHandle) evt.attachment);
                             } catch (UnknownHostException uhe) {
                                 System.err.println("RelationManager: Cannot connect to " + ((SphereHandle) evt.attachment));

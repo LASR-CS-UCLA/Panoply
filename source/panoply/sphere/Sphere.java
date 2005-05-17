@@ -6,8 +6,30 @@
  */
 package panoply.sphere;
 
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.security.KeyManagementException;
+import java.security.KeyStore;
+import java.security.KeyStoreException;
+import java.security.NoSuchAlgorithmException;
+import java.security.UnrecoverableKeyException;
+
+import javax.net.ssl.KeyManager;
+import javax.net.ssl.SSLContext;
+import javax.net.ssl.TrustManager;
+
 import panoply.doorman.*;
 import panoply.event.*;
+import panoply.security.CertCreator;
+import panoply.security.PanoplyX509KeyManager;
+import panoply.security.PanoplyX509TrustManager;
+import panoply.utils.debug.Debug;
 import panoply.apps.*;
 
 /**
@@ -25,13 +47,14 @@ public class Sphere {
 	static SphereManager mySM = null;
     Doorman myDM = null;
 	String args[] = null;
-	
+    static char password[] = null;
+    
 	public Sphere(String[] args) {
 		this.args = args;
         SphereApp sa = new SphereApp();
         sa.localSetup(args);
-
-        mySM = new SphereManager(args[0], args[1]);
+        
+        mySM = new SphereManager(args[0], args[1], password);
         Thread smThread = new Thread(mySM);
 		smThread.start();
 		
@@ -42,7 +65,77 @@ public class Sphere {
 	}
 	
 	public static void main(String args[]) {
-		//determine if we're an existing sphere?
+            FileInputStream fis = null;
+            KeyStore ks = null;
+            BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+            File settings = new File("Panoply.settings");
+            File keystore = new File("PanoplyKeyStore");
+            String pass = null;
+            
+            PanoplyX509TrustManager ptm = null;
+            PanoplyX509KeyManager pkm = null; 
+            try {
+            //if(settings.exists() && keystore.exists())
+                System.out.println("Enter password for local sphere: ");
+                pass = br.readLine();
+                password = new char[pass.length()];
+                pass.getChars(0,pass.length(),password,0);
+            //}
+            try {            
+                ks = KeyStore.getInstance(KeyStore.getDefaultType());
+                try {
+                    try {
+                        fis = new FileInputStream("PanoplyKeyStore");
+                        ks.load(fis, password);
+                    } catch (FileNotFoundException fnfe) {
+                            try {
+                                ks.load(null, null);
+                            } catch (IOException ie) {
+                                ie.printStackTrace();
+                            }
+                        }
+                    } catch (java.security.cert.CertificateException ce) {
+                        ce.printStackTrace();
+                    } finally {
+                        if (fis != null)
+                            fis.close();
+                    }
+                    
+                
+                ptm = new PanoplyX509TrustManager(ks); //create PTM
+                pkm = new PanoplyX509KeyManager(ks, password); // create PKM
+                
+                
+            } catch (NoSuchAlgorithmException NSAE) {
+                if(Debug.on) Debug.println("SSLContext cannot find JSSE protocols!");
+                NSAE.printStackTrace();
+            } catch (KeyStoreException kse) {
+                kse.printStackTrace();
+            } catch (UnrecoverableKeyException uke) {
+                uke.printStackTrace();
+            }
+            
+            String aliases[] = pkm.getServerAliases("RSA", null);
+            if (aliases == null) {
+                if(Debug.on) Debug.println("ClientAliases are null, creating Cert");
+                CertCreator cc = new CertCreator(ks, "clientsphere", password);
+                ptm.reloadKeyStore();
+                pkm.reloadKeyStore();
+                aliases = pkm.getServerAliases("RSA", null);
+                              FileOutputStream fos = new FileOutputStream("PanoplyKeyStore");
+                              try {
+                                  ks.store(fos, password);
+                              } catch (Exception e) {
+                                  e.printStackTrace();
+                              }
+                              fos.close();
+            }
+            } catch (IOException ie) { ie.printStackTrace(); } 
+            
+            
+      
+        
+        //determine if we're an existing sphere?
 		//do we have a properties file?
 		//if not, get some information
 		//name

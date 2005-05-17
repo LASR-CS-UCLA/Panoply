@@ -24,13 +24,25 @@ public class PanoplyX509KeyManager implements X509KeyManager {
 	KeyManagerFactory kmf;
 	KeyStore keystore;
 	X509KeyManager xkm;
-	char []password = {'p','a','n','o','p','l','y'};
-	public PanoplyX509KeyManager(KeyStore ks) throws NoSuchAlgorithmException, KeyStoreException, UnrecoverableKeyException{
+	char []password;
+	public PanoplyX509KeyManager(KeyStore ks, char[] pass) throws NoSuchAlgorithmException, KeyStoreException, UnrecoverableKeyException{
 		keystore = ks;
 		kmf = KeyManagerFactory.getInstance("SunX509");
-		kmf.init(ks,password);
-		xkm =(X509ExtendedKeyManager) kmf.getKeyManagers()[0];
+        password = pass;
+		//if(password !=null) {
+            kmf.init(ks,password);
+            xkm =(X509ExtendedKeyManager) kmf.getKeyManagers()[0];
+        //}
 	}
+    
+    /* 
+     * set the PKM password.
+     */
+    public void setPassword(char []pass) {
+        this.password = pass;
+        reloadKeyStore();
+        }
+    
 	/* (non-Javadoc)
 	 * @see javax.net.ssl.X509KeyManager#getClientAliases(java.lang.String, java.security.Principal[])
 	 */

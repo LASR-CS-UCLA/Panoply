@@ -6,9 +6,12 @@ package panoply.event;
 
 import java.util.*;
 import java.util.concurrent.*;
+
+import panoply.sphere.SphereManager;
 import panoply.utils.debug.*;
 
 public class EventProcessor implements Runnable {
+    SphereManager sm;
     PriorityBlockingQueue<Event> eventQueue;
     Event.EventType[] eventTypes = Event.EventType.values();
     int numOfEventTypes = eventTypes.length;
@@ -18,7 +21,8 @@ public class EventProcessor implements Runnable {
     /* EventProcessor constructor
      * 
      */    
-    public EventProcessor() {
+    public EventProcessor(SphereManager sm) {
+        this.sm = sm;
         eventQueue = new PriorityBlockingQueue<Event>(100); //thread safe queue
         for(int i = 0;i < numOfEventTypes; i++)
             baseEventReceivers[i] = new Vector<EventReceiver>(10);
@@ -127,8 +131,13 @@ public class EventProcessor implements Runnable {
                 Thread.yield();
                 continue; 
             }
-            else {
-               //if(Debug.on) Debug.println("EventProcessor: Processing queued event " + event.getType() +"," +event.getSubType());
+            else { //break loops by setting a sphereID history for the event
+                if(event.checkVisit(sm.sid))
+                   continue;
+                else
+                    event.visitedSphere(sm.sid);
+            }
+                //if(Debug.on) Debug.println("EventProcessor: Processing queued event " + event.getType() +"," +event.getSubType());
                 if(event.type == Event.EventType.APPLICATION) {
                     System.out.println("Got application event.");
                     if(event.supplemental != null) {
