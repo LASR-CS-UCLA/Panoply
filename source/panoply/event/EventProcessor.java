@@ -131,12 +131,15 @@ public class EventProcessor implements Runnable {
                 Thread.yield();
                 continue; 
             }
-            else { //break loops by setting a sphereID history for the event
+            else { 
+                
+                //break loops by setting a sphereID history for the event
                 if(event.checkVisit(sm.sid))
-                   continue;
-                else
+                    continue;
+                else //haven't seen this event, mark it visited
                     event.visitedSphere(sm.sid);
-            }
+            
+                
                 //if(Debug.on) Debug.println("EventProcessor: Processing queued event " + event.getType() +"," +event.getSubType());
                 if(event.type == Event.EventType.APPLICATION) {
                     System.out.println("Got application event.");
