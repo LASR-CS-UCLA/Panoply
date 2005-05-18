@@ -21,6 +21,7 @@ import java.security.KeyStore;
 import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
 import java.security.UnrecoverableKeyException;
+import java.util.StringTokenizer;
 
 import javax.net.ssl.KeyManager;
 import javax.net.ssl.SSLContext;
@@ -28,6 +29,7 @@ import javax.net.ssl.TrustManager;
 
 import panoply.doorman.*;
 import panoply.event.*;
+import panoply.network.Network;
 import panoply.security.CertCreator;
 import panoply.security.PanoplyX509KeyManager;
 import panoply.security.PanoplyX509TrustManager;
@@ -67,6 +69,10 @@ public class Sphere {
 		
 	}
 	
+    public void queueEvent(Event event) {
+        mySM.queueEvent(event);
+    }
+    
 	public static void main(String args[]) {
             FileInputStream fis = null;
             KeyStore ks = null;
@@ -144,7 +150,17 @@ public class Sphere {
 		//password
         Sphere sphere = new Sphere(args);
         //PreferredJoinPolicy pjp = new PreferredJoinPolicy();
-        CommunityProbe cb = new CommunityProbe(mySM);
-        mySM.queueEvent(new RegistryEvent(cb));
-	}
+        //CommunityProbe cb = new CommunityProbe(mySM);
+        //mySM.queueEvent(new RegistryEvent(cb));
+        String parents = SphereApp.getProperty("ParentSpheres");
+        if(parents!=null) {
+            StringTokenizer st = new StringTokenizer(parents,",");
+            while(st.hasMoreTokens()) {
+                JoinEvent je = new JoinEvent(new Network(st.nextToken()));
+                sphere.queueEvent(je);
+            }
+        }
+   
+	
+    }
 }
