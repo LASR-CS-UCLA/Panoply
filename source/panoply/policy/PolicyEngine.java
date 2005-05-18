@@ -20,6 +20,7 @@ import jpl.*;
 class PolicyEngine
 {
 	static String knowledgeBase = ""; //Prolog file containing facts and rules
+	static QueryResult tempQueryResult;
 
 	public void setKB(String filename)
 	{
@@ -133,14 +134,21 @@ class PolicyEngine
 		
 		// Failed
 		if(qResult.length == 0)
+		{
+		    tempQueryResult = new QueryResult(qResult, -1);
 			return new QueryResult(qResult, -1);
+		}
 		
 		// Succeeded
 		if(qResult.length == 1)
 			if(qResult[0].size() == 0)
+			{
+			    tempQueryResult = new QueryResult(qResult, 0);
 				return new QueryResult(qResult, 0);
+			}
 		
 		// Result is set of bindings
+	    tempQueryResult = new QueryResult(qResult, qResult.length);
 		return new QueryResult(qResult, qResult.length);
 	}
 
@@ -281,7 +289,12 @@ class PolicyEngine
 			v.addElement(c);
 		return v;
 	}
-	
+
+	/* Examines the policy for satisfaction of a request (specified as a predicate
+	 * with request as the clause head), figures out which clauses in the body are
+	 * yet to be satisfied, and if appropriate, adds them to a list that can be sent
+	 * as a response to the request. This function stops at one level of examination.
+	 */
 	public Vector getValidOptions(String kb, String head, Hashtable unifier)
 	{
 		// unifier key is always a variable, and data is always a logical constant
@@ -347,6 +360,168 @@ class PolicyEngine
 				for(int j=0;j<v.size();j++)
 					System.out.println("Element " + j + ": " + (v.elementAt(j)).toString());
 				clause.addElement(v);
+			}
+		}
+		return clause;
+	}
+	
+	String substID(String pred)
+	{
+	    // For now, assume that the first argument of the predicate is the ID.
+	    String pre = pred.substring(0,pred.indexOf('(')+1);
+		QueryResult res = queryResult("","negotiator(P)");
+		String dst = "";
+		if(res.count == 1)
+			dst = (res.result[0].get("P")).toString();
+	    else
+	        return null;
+	    String post = pred.substring(pred.indexOf(',',pred.indexOf('(')));
+		pre = pre + dst + pred.substring(pred.indexOf('(')+1,pred.length()-1);
+		return pre;
+	}
+	
+	Hashtable compose(Hashtable h1, Hashtable h2)
+	{
+	    Hashtable ret = new Hashtable();
+	    Enumeration e1;
+	    Enumeration e2 = h2.keys();
+	    while(e2.hasMoreElements())
+	    {
+	        String s = (e2.nextElement()).toString();
+	        e1 = h1.keys();
+	        if(h1.containsValue(s))
+	        {
+	            while(e1.hasMoreElements())
+	            {
+	                String key = (String)(e1.nextElement());
+	                String val = (h1.get(key)).toString();
+	                if(val.equals(s))
+	                {
+	                    ret.put(key,h2.get(s));
+	                    break;
+	                }
+	            }
+	        }
+	        else
+	            ret.put(s,h2.get(s));
+	    }
+	    return ret;
+	}
+	
+	/* Examines the policy for satisfaction of a request (specified as a predicate
+	 * with request as the clause head), figures out which clauses in the body are
+	 * yet to be satisfied, and if appropriate, adds them to a list that can be sent
+	 * as a response to the request. This function chains recursively and does not stop
+	 * at one level.
+	 */
+	public Vector getValidOptionsRecursively(String kb, String head, Hashtable unifier)
+	{
+		// unifier key is always a variable, and data is always a logical constant
+		if(!kb.equals(""))
+		{
+			Query kbq = new Query("consult('" + kb + "')");
+			if(!kbq.hasSolution())
+				return null;
+		}
+		
+		Vector clause;
+		Vector temp;
+		Hashtable comp = new Hashtable();
+		String sq = "clause(" + head + ",B)";
+		Query q = new Query(sq);
+		Hashtable[] ht = q.allSolutions();
+		clause = new Vector(0,1);
+		// Implicit assumption that tail is CNF of ground terms; modify this later
+		for(int i=0;i<ht.length;i++)
+		{
+			Vector v = null;
+			comp = compose(ht[i],unifier);
+			Object o = ht[i].get("B");
+			if(o.getClass() != (new Compound("",new Term[1])).getClass())
+				continue;
+			temp = getTokens((Compound)o);
+			comp = compose(tempQueryResult.result[0],comp);
+			String altPred = "";
+			for(int j=0;j<temp.size();j++)
+			{
+				String pred = (temp.elementAt(j)).toString();
+				boolean vars = containsVars(pred,unifier,ht[i]);
+				if(!vars)
+				{
+					if(altPred.equals(""))
+						altPred = pred;
+					else
+						altPred = altPred + "," + pred;
+				}
+			}
+			QueryResult qr = queryResult("",altPred);
+			if(qr.count < 0)
+				continue;
+			// Pick the first result/solution/binding for now
+			Hashtable qres = (Hashtable)((qr.result[0]).clone());
+			Hashtable tcomp = new Hashtable();
+			for(int j=0;j<temp.size();j++)
+			{
+				String pred = (temp.elementAt(j)).toString();
+				if(!containsVars(pred,qres,null))
+				    continue;
+				boolean vars = containsVars(pred,unifier,ht[i]);
+				if(vars)
+				{
+					String uPred = unify(pred,qres,null);
+					tcomp = compose(tempQueryResult.result[0],comp);
+					String testQuery = substID(uPred);
+					Vector child = null;
+					if(testQuery != null)
+					{
+						QueryResult test = queryResult("",testQuery);
+						if(test.count >= 0)
+						    continue;
+						if(!requestable(uPred,""))
+						{
+						    
+						    child = getValidOptionsRecursively(kb,uPred,tcomp);
+						}
+					}
+					if(v == null)
+						v = new Vector(0,1);
+					if(child == null)
+					{
+					    child = new Vector(0,1);
+						child.addElement(uPred);
+					}
+					if(v.size() == 0)
+					{
+				        for(int k=0;k<child.size();k++)
+			            {
+				            Vector build = new Vector((Vector)(child.elementAt(k)));
+				            v.addElement(build);
+			            }
+					}
+					else
+					{
+					    for(int k=0;k<v.size();k++)
+					        for(int l=0;l<child.size();l++)
+					        {
+					            if(l == 0)
+					                ((Vector)(v.elementAt(k))).addAll((Vector)(child.elementAt(l)));
+					            else
+					            {
+						            Vector build = new Vector((Vector)(v.elementAt(k)));
+						            build.addAll((Vector)(child.elementAt(l)));
+						            v.addElement(build);
+					            }
+					        }
+					}
+				}
+			}
+			if(v != null)
+			{
+				for(int j=0;j<v.size();j++)
+				{
+					System.out.println("Element " + j + ": " + (v.elementAt(j)).toString());
+					clause.addElement((Vector)(v.elementAt(j)));
+				}
 			}
 		}
 		return clause;
