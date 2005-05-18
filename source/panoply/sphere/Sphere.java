@@ -6,6 +6,7 @@
  */
 package panoply.sphere;
 
+import java.io.BufferedInputStream;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
@@ -13,6 +14,7 @@ import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.PushbackInputStream;
 import java.io.Reader;
 import java.security.KeyManagementException;
 import java.security.KeyStore;
@@ -29,6 +31,7 @@ import panoply.event.*;
 import panoply.security.CertCreator;
 import panoply.security.PanoplyX509KeyManager;
 import panoply.security.PanoplyX509TrustManager;
+import panoply.security.PasswordField;
 import panoply.utils.debug.Debug;
 import panoply.apps.*;
 
@@ -70,16 +73,14 @@ public class Sphere {
             BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
             File settings = new File("Panoply.settings");
             File keystore = new File("PanoplyKeyStore");
-            String pass = null;
             
             PanoplyX509TrustManager ptm = null;
             PanoplyX509KeyManager pkm = null; 
             try {
             //if(settings.exists() && keystore.exists())
-                System.out.println("Enter password for local sphere: ");
-                pass = br.readLine();
-                password = new char[pass.length()];
-                pass.getChars(0,pass.length(),password,0);
+                password = PasswordField.getPassword(new BufferedInputStream(System.in),"Enter sphere password: ");
+                if(password == null) System.out.println("No password entered.");
+                else System.out.println("Password is: " + password);
             //}
             try {            
                 ks = KeyStore.getInstance(KeyStore.getDefaultType());
