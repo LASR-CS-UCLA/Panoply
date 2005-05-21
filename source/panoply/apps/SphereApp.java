@@ -9,7 +9,7 @@ import panoply.network.*;
 import panoply.utils.*;
 import panoply.utils.debug.*;
 
-public class SphereApp implements EventReceiver {
+public class SphereApp implements EventReceiver, Runnable {
 
     /** The default name for the properties file. */
     private static final String DEFAULT_PROPERTIES_FILE = "Panoply.properties";
@@ -289,4 +289,5 @@ public void localSetup(String[] args) {
         return null;
     }
 
+    public void run() { };
 }

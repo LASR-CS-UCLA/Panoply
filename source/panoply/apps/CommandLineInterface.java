@@ -79,7 +79,18 @@ public class CommandLineInterface extends Interface {
                   ((MediaRemote) sa).stop();
               }
           }
+          else if(s.equals("back")) {
+              if(sa instanceof MediaRemote) {
+                  ((MediaRemote) sa).back();
+              }
+          }
+          else if(s.equals("forward")) {
+              if(sa instanceof MediaRemote) {
+                  ((MediaRemote) sa).forward();
+              }
+          }
 
+          
       }
 	  
       } catch(Exception e){e.printStackTrace();}		
