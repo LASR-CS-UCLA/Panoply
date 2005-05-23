@@ -230,10 +230,10 @@ public class RelationManager implements Runnable, EventReceiver {
                                     for(int i = 0; i<keys.length; i++) {
                                         Debug.println("RelationManager: AppInterest in " + keys[i]);
                                     }
+                                }
                                 SphereHandle newParent = (SphereHandle) me.attachment;
                                 newParent.queueEvent(new EventInterest(keys));
                                 
-                                }
                                 
                                 
                                 continue;
