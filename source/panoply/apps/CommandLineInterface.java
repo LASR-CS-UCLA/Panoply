@@ -5,6 +5,7 @@ import java.io.*;
 import panoply.event.*;
 import panoply.network.*;
 import panoply.test.*;
+import panoply.utils.debug.*;
 
 public class CommandLineInterface extends Interface {
    protected BufferedReader in;
@@ -35,7 +36,9 @@ public class CommandLineInterface extends Interface {
 	      out.print("Sphere Client> ");
 	      out.flush();
 	      String s = in.readLine();
-	      if (s.equals("shutdown")) System.exit(0);
+//          if(s.equals("debug off")) Debug.on = false;
+//          if(s.equals("debug on")) Debug.on = true;
+          if (s.equals("shutdown")) System.exit(0);
 	      
 	      else if (s.equals("threads")) {
 		  

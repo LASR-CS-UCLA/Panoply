@@ -150,8 +150,32 @@ public class Sphere {
 		//password
         Sphere sphere = new Sphere(args);
         //PreferredJoinPolicy pjp = new PreferredJoinPolicy();
-        //CommunityProbe cb = new CommunityProbe(mySM);
-        //mySM.queueEvent(new RegistryEvent(cb));
+        CommunityProbe cb = new CommunityProbe(mySM);
+        mySM.queueEvent(new RegistryEvent(cb));
+        
+        String defaultapps = SphereApp.getProperty("DefaultApps");
+        if(defaultapps!=null) {
+            StringTokenizer st = new StringTokenizer(defaultapps,",");
+            while(st.hasMoreTokens()) {
+                     try {
+                        Class appclass = Class.forName(st.nextToken());
+                        SphereApp sa = (SphereApp) appclass.newInstance();
+                        new Thread(sa).start();
+                    } catch (ClassNotFoundException e) {
+                        // TODO Auto-generated catch block
+                        e.printStackTrace();
+                    } catch (InstantiationException e) {
+                        // TODO Auto-generated catch block
+                        e.printStackTrace();
+                    } catch (IllegalAccessException e) {
+                        // TODO Auto-generated catch block
+                        e.printStackTrace();
+                    }
+                 
+            }
+        }
+
+        
         String parents = SphereApp.getProperty("ParentSpheres");
         if(parents!=null) {
             StringTokenizer st = new StringTokenizer(parents,",");

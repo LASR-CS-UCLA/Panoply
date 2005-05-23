@@ -142,9 +142,8 @@ public class EventProcessor implements Runnable {
                 
                 //if(Debug.on) Debug.println("EventProcessor: Processing queued event " + event.getType() +"," +event.getSubType());
                 if(event.type == Event.EventType.APPLICATION) {
-                    System.out.println("Got application event.");
                     if(event.supplemental != null) {
-                        System.out.println("EventProcessor: app event is of type " + event.supplemental);
+                        if(Debug.on) Debug.println("EventProcessor: app event is of type " + event.supplemental);
                         receivers = supplementalReceivers.get(event.supplemental);
                         if(receivers !=null) {
                             if(Debug.on) Debug.println("EventProcessor: dispatching app event");

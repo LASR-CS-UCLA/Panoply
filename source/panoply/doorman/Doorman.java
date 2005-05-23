@@ -52,10 +52,6 @@ public class Doorman implements Runnable, EventReceiver {
         //TODO: isinet might be null?? coordinate ESI/ISI
         isinet = sm.getISInet(); // Get the external SphereManager network
                                     // structure
-
-        
-        if(sm.netif.isBound)
-            this.startESI();
         
         // start the discovery and advertisement managers
         discmgr = new DiscoveryManager(this);

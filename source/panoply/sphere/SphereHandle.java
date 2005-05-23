@@ -36,8 +36,7 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
         queuedevents = new PriorityBlockingQueue(20);
     }
     
-    public SphereHandle(SphereID sid, Socket sock, ObjectInputStream ois,
-            ObjectOutputStream oos) {
+    public SphereHandle(SphereID sid, Socket sock, ObjectInputStream ois, ObjectOutputStream oos) {
         this.sock = sock;
         this.sphereid = sid;
         this.oos = oos;

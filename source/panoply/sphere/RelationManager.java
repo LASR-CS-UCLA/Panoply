@@ -95,6 +95,7 @@ public class RelationManager implements Runnable, EventReceiver {
                 //TODO: Negotiation goes here
                 //PolicyObject.negotiate(sh);
                 
+                //
                 if(Debug.on) Debug.println("RelationManager: completed SSL handshake with ISI.");
                 
                 //send an event to our sphere manager indicating a successful sphere 
