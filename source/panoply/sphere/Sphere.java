@@ -55,14 +55,14 @@ public class Sphere {
     static char password[] = null;
     public static SphereApp sa = null;
     
-	public Sphere(String[] args) throws IOException {
+	public Sphere(String[] args) throws SphereConfigurationException {
 		this.args = args;
         sa = new SphereApp();
         sa.localSetup(args);
         String spherename = null;
         spherename = sa.getProperty("SphereName");
         if(spherename == null) {
-            throw new IOException("No sphere name specified in properties!");
+            throw new SphereConfigurationException("No SphereName specified in properties!");
         }
             
             
@@ -155,8 +155,8 @@ public class Sphere {
 		//password
             try {
                 sphere = new Sphere(args);
-            } catch (IOException ie) {
-                System.out.println("Panoply.properties does not specify a default SphereName");
+            } catch (SphereConfigurationException sce) {
+                System.out.println("Panoply.properties is not properly configured: " + sce.getMessage());
                 System.out.println("Fix this and restart.");
                 System.exit(0);
             }

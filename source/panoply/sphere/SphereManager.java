@@ -38,7 +38,7 @@ public class SphereManager implements Runnable {
     Doorman doorman = null;
     public boolean dmlaunched = false;
     
-    public SphereManager(String name, String iface, char[] pass) {
+    public SphereManager(String name, String iface, char[] pass) throws SphereConfigurationException{
 	    password = pass;
         spherename = name;
 	    sphereif = iface;
@@ -56,7 +56,8 @@ public class SphereManager implements Runnable {
         doorman = new Doorman(this); //DM launches own listeners
         
         sphereclass = Sphere.sa.getProperty("SphereClass");
-        if(sphereclass.equals("device")) sai = new SphereAppInterface(this);
+        if(sphereclass == null) throw new SphereConfigurationException("No SphereClass specified!");
+        if(sphereclass.equals("device") || sphereclass.equals("physical")) sai = new SphereAppInterface(this);
 	    
 	    Thread saithread = new Thread(sai);
 	    saithread.start();
