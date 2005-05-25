@@ -28,12 +28,13 @@ public class Doorman implements Runnable, EventReceiver {
     protected String spherename;
 
     protected String sphereif;
-
+    public boolean esistarted = false;
     JoinManager joinmgr;
     PriorityBlockingQueue<Event> eventQueue;
     
     DiscoveryManager discmgr;
     ExternalSphereInterface esi = null;
+    Thread dmthread;
     
     public Doorman(SphereManager spheremgr) {
         Event registryevent = new Event(); // create registry event so we get
@@ -68,12 +69,17 @@ public class Doorman implements Runnable, EventReceiver {
         if(sm.netif.isBound)
             this.startESI();
         
+        dmthread = new Thread(this);
+        dmthread.start();
+        sm.dmlaunched = true; //set the flag to let apps know the doorman is launched
+        
     }
 
     protected void startESI() {
 //      start our external Sphere Interface
         
         esi = new ExternalSphereInterface(this, sm);
+        esistarted = true;
     }
     
     public void run() {

@@ -178,12 +178,7 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
                     } // end of incoming event
                 } catch (IOException ie) {
                     ie.printStackTrace();
-                }
-//                if (Debug.on)
-//                    Debug.println("SphereHandle checking for outbound events.");
-//                
-//                // check for outbound events
-     
+                }     
                 Thread.yield();
             } // end of active loop
             Thread.yield();

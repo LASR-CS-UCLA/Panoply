@@ -8,6 +8,7 @@ package panoply.sphere;
 
 import java.net.NetworkInterface;
 
+import panoply.doorman.Doorman;
 import panoply.event.*;
 import panoply.network.Network;
 
@@ -33,18 +34,30 @@ public class SphereManager implements Runnable {
     
     public SphereID sid; //my SphereID
     public char[] password = null;
-	public SphereManager(String name, String iface, char[] pass) {
+    String sphereclass = null;
+    Doorman doorman = null;
+    public boolean dmlaunched = false;
+    
+    public SphereManager(String name, String iface, char[] pass) {
 	    password = pass;
         spherename = name;
 	    sphereif = iface;
         netif = new SphereInterface(sphereif);
 	    sid = new SphereID(name);
-        isi = new InternalSphereInterface(this); //ISI launches own listener
+        
+
+        
+        
         eventprocessor = new EventProcessor(this);
 	    eventprocessorthread = new Thread(eventprocessor);
 	    eventprocessorthread.start();
+        
+        isi = new InternalSphereInterface(this); //ISI launches own listener
+        doorman = new Doorman(this); //DM launches own listeners
+        
+        sphereclass = Sphere.sa.getProperty("SphereClass");
+        if(sphereclass.equals("device")) sai = new SphereAppInterface(this);
 	    
-	    sai = new SphereAppInterface(this);
 	    Thread saithread = new Thread(sai);
 	    saithread.start();
         

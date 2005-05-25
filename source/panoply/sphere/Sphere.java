@@ -50,22 +50,26 @@ public class Sphere {
     Thread smThread;
 	Thread dmThread;
 	static SphereManager mySM = null;
-    Doorman myDM = null;
+    
 	String args[] = null;
     static char password[] = null;
+    public static SphereApp sa = null;
     
-	public Sphere(String[] args) {
+	public Sphere(String[] args) throws IOException {
 		this.args = args;
-        SphereApp sa = new SphereApp();
+        sa = new SphereApp();
         sa.localSetup(args);
-        
-        mySM = new SphereManager(args[0], args[1], password);
+        String spherename = null;
+        spherename = sa.getProperty("SphereName");
+        if(spherename == null) {
+            throw new IOException("No sphere name specified in properties!");
+        }
+            
+            
+        mySM = new SphereManager(spherename, args[0], password);
         Thread smThread = new Thread(mySM);
 		smThread.start();
-		
-        myDM = new Doorman(mySM);
-        dmThread = new Thread(myDM);
-		dmThread.start();
+       
 		
 	}
 	
@@ -73,7 +77,7 @@ public class Sphere {
         mySM.queueEvent(event);
     }
     
-	public static void main(String args[]) {
+	public static void main(String args[])  {
             FileInputStream fis = null;
             KeyStore ks = null;
             BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
@@ -81,7 +85,8 @@ public class Sphere {
             File keystore = new File("PanoplyKeyStore");
             
             PanoplyX509TrustManager ptm = null;
-            PanoplyX509KeyManager pkm = null; 
+            PanoplyX509KeyManager pkm = null;
+            Sphere sphere = null;
             try {
             //if(settings.exists() && keystore.exists())
                 password = PasswordField.getPassword(new BufferedInputStream(System.in),"Enter sphere password: ");
@@ -148,7 +153,13 @@ public class Sphere {
 		//name
 		//basic capabilities
 		//password
-        Sphere sphere = new Sphere(args);
+            try {
+                sphere = new Sphere(args);
+            } catch (IOException ie) {
+                System.out.println("Panoply.properties does not specify a default SphereName");
+                System.out.println("Fix this and restart.");
+                System.exit(0);
+            }
         //PreferredJoinPolicy pjp = new PreferredJoinPolicy();
         CommunityProbe cb = new CommunityProbe(mySM);
         mySM.queueEvent(new RegistryEvent(cb));
@@ -175,13 +186,14 @@ public class Sphere {
             }
         }
 
-        
+        while(sphere.mySM.dmlaunched != true) Thread.yield(); //wait for DM to come up
         String parents = SphereApp.getProperty("ParentSpheres");
         if(parents!=null) {
             StringTokenizer st = new StringTokenizer(parents,",");
             while(st.hasMoreTokens()) {
                 JoinEvent je = new JoinEvent(new Network(st.nextToken()));
                 sphere.queueEvent(je);
+                if(Debug.on) Debug.println("Queued auto-join event for parent");
             }
         }
    
