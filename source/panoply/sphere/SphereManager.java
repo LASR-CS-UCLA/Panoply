@@ -69,6 +69,9 @@ public class SphereManager implements Runnable {
 	    
 	}
 	
+    public String[] selectInverseSphereInterest(SphereHandle sh) {
+        return eventprocessor.selectInverseSphereInterest(sh);
+    }
     public String[] getSphereInterest() {
         return eventprocessor.getAppInterest();
     }

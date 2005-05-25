@@ -4,9 +4,13 @@
  */
 package panoply.event;
 
+import java.lang.reflect.Array;
 import java.util.*;
 import java.util.concurrent.*;
 
+import org.hsqldb.lib.ArrayUtil;
+
+import panoply.sphere.SphereHandle;
 import panoply.sphere.SphereManager;
 import panoply.utils.debug.*;
 
@@ -117,6 +121,34 @@ public class EventProcessor implements Runnable {
             keystring[i++] = k;
         }
         return keystring;
+    }
+    
+    //list all application event strings
+    //that are not registered to the specified sphere handle
+    public String[] selectInverseSphereInterest(SphereHandle sh) {
+        Set<String> keys = supplementalReceivers.keySet();
+        String keystring[] = new String[keys.size()];
+        EventReceiver targeter = (EventReceiver) sh;
+        int i = 0;
+        for(String k : keys) {
+            boolean hasdifferentkey = false;
+            Vector<EventReceiver> receivers = supplementalReceivers.get(k);
+            Enumeration elements = receivers.elements();
+            
+            while(elements.hasMoreElements()) {
+                EventReceiver er = (EventReceiver) elements.nextElement();
+                if(er != targeter) hasdifferentkey = true;
+                else {
+                    if(Debug.on) System.out.println("EventProcessor: selectInverseSphereInterest found selected key, inverting");
+                }
+                    }
+                if(hasdifferentkey) keystring[i++] = k;
+        }
+        
+        String retarray[] = new String[i];
+        System.arraycopy(keystring,0, retarray, 0, i);
+        return retarray;
+        
     }
     
     //main event handling loop

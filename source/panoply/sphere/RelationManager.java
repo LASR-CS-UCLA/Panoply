@@ -224,14 +224,16 @@ public class RelationManager implements Runnable, EventReceiver {
                             MemberEvent me = (MemberEvent) evt;
                             if(me.relation == MemberEvent.Relation.PARENT) {
                                 if(Debug.on) Debug.println("RelationManager: Submitting events to parent");
-                                String[] keys = sm.getSphereInterest();
+                                SphereHandle newParent = (SphereHandle) me.attachment;
+
+                                String[] keys = sm.selectInverseSphereInterest(newParent);
 
                                 if(Debug.on) {
                                     for(int i = 0; i<keys.length; i++) {
                                         Debug.println("RelationManager: AppInterest in " + keys[i]);
                                     }
                                 }
-                                SphereHandle newParent = (SphereHandle) me.attachment;
+
                                 newParent.queueEvent(new EventInterest(keys));
                                 
                                 
@@ -245,7 +247,7 @@ public class RelationManager implements Runnable, EventReceiver {
                                 childsh.setActive(true);
                                 new Thread(childsh).start();
                                 children.add(childsh);
-                                String[] keys = sm.getSphereInterest();
+                                String[] keys = sm.selectInverseSphereInterest(childsh);
                                 if(Debug.on) {
                                     for(int i = 0; i<keys.length; i++) {
                                         Debug.println("RelationManager: AppInterest in " + keys[i]);
