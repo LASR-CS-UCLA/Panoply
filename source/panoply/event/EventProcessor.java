@@ -128,7 +128,6 @@ public class EventProcessor implements Runnable {
     public String[] selectInverseSphereInterest(SphereHandle sh) {
         Set<String> keys = supplementalReceivers.keySet();
         String keystring[] = new String[keys.size()];
-        EventReceiver targeter = (EventReceiver) sh;
         int i = 0;
         for(String k : keys) {
             boolean hasdifferentkey = false;
@@ -137,7 +136,7 @@ public class EventProcessor implements Runnable {
             
             while(elements.hasMoreElements()) {
                 EventReceiver er = (EventReceiver) elements.nextElement();
-                if(er != targeter) hasdifferentkey = true;
+                if(!sh.equals(er)) hasdifferentkey = true;
                 else {
                     if(Debug.on) System.out.println("EventProcessor: selectInverseSphereInterest found selected key, inverting");
                 }
