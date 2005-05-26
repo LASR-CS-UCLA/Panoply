@@ -164,6 +164,7 @@ class PolicyEngine
 			Query kbq = new Query("consult('" + kb + "')");
 			if(!kbq.hasSolution())
 				return null;
+			setKB(kb);
 		}
 		
 		Vector clause;
@@ -303,6 +304,7 @@ class PolicyEngine
 			Query kbq = new Query("consult('" + kb + "')");
 			if(!kbq.hasSolution())
 				return null;
+			setKB(kb);
 		}
 		
 		Vector clause;
@@ -340,8 +342,14 @@ class PolicyEngine
 			for(int j=0;j<temp.size();j++)
 			{
 				String pred = (temp.elementAt(j)).toString();
-				if(!containsVars(pred,qres,null))
-				    continue;
+				/* We probably shouldn't ignore the terms that contain only the sphere ID as the variables,
+				 * because they could be things that could be requested of the opposite sphere. If they can't
+				 * be requested or can be satisfied locally based on other evidence, we will find out using
+				 * the 'requestable' function.
+				 * 
+				 * if(!containsVars(pred,qres,null))
+				 *  continue;
+				*/
 				boolean vars = containsVars(pred,unifier,ht[i]);
 				if(vars)
 				{
@@ -375,8 +383,13 @@ class PolicyEngine
 			dst = (res.result[0].get("P")).toString();
 	    else
 	        return null;
-	    String post = pred.substring(pred.indexOf(',',pred.indexOf('(')));
-		pre = pre + dst + pred.substring(pred.indexOf('(')+1,pred.length()-1);
+		int pos = pred.indexOf(',',pred.indexOf('('));
+		String post = "";
+		if(pos < 0)
+		    post = pred.substring(pred.indexOf(')',pred.indexOf('(')));
+		else
+		    post = pred.substring(pos);
+		pre = pre + dst + post;
 		return pre;
 	}
 	
@@ -422,8 +435,10 @@ class PolicyEngine
 			Query kbq = new Query("consult('" + kb + "')");
 			if(!kbq.hasSolution())
 				return null;
+			setKB(kb);
 		}
 		
+		System.out.println("1: "+unifier);
 		Vector clause;
 		Vector temp;
 		Hashtable comp = new Hashtable();
@@ -436,11 +451,13 @@ class PolicyEngine
 		{
 			Vector v = null;
 			comp = compose(ht[i],unifier);
+			System.out.println("2: "+comp);
 			Object o = ht[i].get("B");
 			if(o.getClass() != (new Compound("",new Term[1])).getClass())
 				continue;
 			temp = getTokens((Compound)o);
 			comp = compose(tempQueryResult.result[0],comp);
+			System.out.println("3: "+comp);
 			String altPred = "";
 			for(int j=0;j<temp.size();j++)
 			{
@@ -463,14 +480,19 @@ class PolicyEngine
 			for(int j=0;j<temp.size();j++)
 			{
 				String pred = (temp.elementAt(j)).toString();
-				if(!containsVars(pred,qres,null))
-				    continue;
+				/* We comment the following out for the same reason as in the other (basic) function
+				 * 
+				 * if(!containsVars(pred,qres,null))
+				 *    continue;
+				 */
 				boolean vars = containsVars(pred,unifier,ht[i]);
 				if(vars)
 				{
 					String uPred = unify(pred,qres,null);
 					tcomp = compose(tempQueryResult.result[0],comp);
+					System.out.println("3: "+tcomp);
 					String testQuery = substID(uPred);
+					System.out.println("Pred: "+testQuery);
 					Vector child = null;
 					if(testQuery != null)
 					{
@@ -478,17 +500,16 @@ class PolicyEngine
 						if(test.count >= 0)
 						    continue;
 						if(!requestable(uPred,""))
-						{
-						    
 						    child = getValidOptionsRecursively(kb,uPred,tcomp);
-						}
 					}
 					if(v == null)
 						v = new Vector(0,1);
 					if(child == null)
 					{
 					    child = new Vector(0,1);
-						child.addElement(uPred);
+					    Vector ch = new Vector(0,1);
+					    ch.addElement(uPred);
+						child.addElement(ch);
 					}
 					if(v.size() == 0)
 					{
@@ -538,6 +559,7 @@ class PolicyEngine
 			Query kbq = new Query("consult('" + kb + "')");
 			if(!kbq.hasSolution())
 				return null;
+			setKB(kb);
 		}
 		
 		Vector clause;
@@ -594,7 +616,7 @@ class PolicyEngine
 	    QueryResult qr = queryResult("",qfunc);
 	    if(qr.count <= 0)
 	        return false;
-	    // Check whether id is an empty string whenever we handle that
+	    // Check whether id is an empty string whenever we handle requestable/2
 		String query = "requestable(" + ((qr.result[0]).get("F")).toString() + ")";
 		qr = queryResult("",query);
 		if(qr.count >= 0)

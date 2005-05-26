@@ -24,9 +24,14 @@ class QueryResult
 	
 	public QueryResult(Hashtable[] r, int c)
 	{
-		result = new Hashtable[r.length];
-		for(int i=0;i<result.length;i++)
-			result[i] = r[i];
+	    if(r == null)
+	        result = null;
+	    else
+	    {
+	        result = new Hashtable[r.length];
+			for(int i=0;i<result.length;i++)
+				result[i] = r[i];
+	    }
 		count = c;
 	}
 	

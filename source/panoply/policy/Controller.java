@@ -498,6 +498,7 @@ class Controller
 		 * First try the elaborate option and see if it works for all cases.
 	     * Maybe we'll have to use the associative option because we can't assert
 	     * negative facts in Prolog.
+	     * For now, we're just updating the database and running the query again to test.
 	     */
 		NegotiationMessage stub = createMessage(NegotiationMessageType.OFFER);
 	    QueryResult qr;
