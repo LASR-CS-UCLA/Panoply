@@ -22,10 +22,12 @@ import panoply.network.*;
 import panoply.event.*;
 
 /**
+ * RelationManager 
+ * 
+ * The RelationManager holds handles to the local sphere's parents and children. 
  * @author kfe
  * 
- * TODO To change the template for this generated type comment go to Window -
- * Preferences - Java - Code Style - Code Templates
+ * 
  */
 public class RelationManager implements Runnable, EventReceiver {
     SphereManager sm; //my parent doorman
@@ -62,10 +64,10 @@ public class RelationManager implements Runnable, EventReceiver {
     }
     
     /***************************************************************************
-     * join This method connects to specified Sphere's external interface and
-     * initiates a TLS connection. Once TLS and the initial join has been
-     * completed, the remote Sphere will pass us the InetAddress of the Sphere's
-     * internal manager, and we pass back to our SphereManager.
+     * connect
+     * 
+     * This method connects to specified Sphere's internal interface and
+     * initiates a TLS connection.
      **************************************************************************/
     
     public void connect(SphereHandle sh) throws UnknownHostException {
@@ -223,6 +225,7 @@ public class RelationManager implements Runnable, EventReceiver {
                         if(evt instanceof MemberEvent) {
                             MemberEvent me = (MemberEvent) evt;
                             if(me.relation == MemberEvent.Relation.PARENT) {
+                                
                                 if(Debug.on) Debug.println("RelationManager: Submitting events to parent");
                                 SphereHandle newParent = (SphereHandle) me.attachment;
 
@@ -241,6 +244,7 @@ public class RelationManager implements Runnable, EventReceiver {
                                 continue;
                             }
                             if(me.relation == MemberEvent.Relation.CHILD) {
+                                
                                 if(Debug.on) Debug.println("RelationManager: added child " + ((SphereHandle) me.attachment).sphereid);
                                 SphereHandle childsh = (SphereHandle) me.getAttachment();
                                 childsh.setEventReceiver(this);

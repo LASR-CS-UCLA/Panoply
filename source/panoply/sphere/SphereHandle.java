@@ -207,7 +207,6 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
     // Update to use SphereID
     //
     public boolean equals(Object o) {
-        System.out.println("Spherehandle equality check");
         if (o == null)
             return false;
         if (!(o instanceof SphereHandle))

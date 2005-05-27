@@ -15,12 +15,12 @@ import panoply.sphere.SphereManager;
 import panoply.utils.debug.*;
 
 public class EventProcessor implements Runnable {
-    SphereManager sm;
-    PriorityBlockingQueue<Event> eventQueue;
-    Event.EventType[] eventTypes = Event.EventType.values();
-    int numOfEventTypes = eventTypes.length;
-    Vector<EventReceiver> []baseEventReceivers = new Vector[numOfEventTypes];
-    Hashtable<String,Vector<EventReceiver>> supplementalReceivers = new Hashtable<String,Vector<EventReceiver>>(10);
+    SphereManager sm; //handle on the sphere manager 
+    PriorityBlockingQueue<Event> eventQueue; //incoming event queue 
+    Event.EventType[] eventTypes = Event.EventType.values(); //principal event types
+    int numOfEventTypes = eventTypes.length; 
+    Vector<EventReceiver> []baseEventReceivers = new Vector[numOfEventTypes]; //event receivers for principal types
+    Hashtable<String,Vector<EventReceiver>> supplementalReceivers = new Hashtable<String,Vector<EventReceiver>>(10); //application specific receivers
     
     /* EventProcessor constructor
      * 
@@ -29,9 +29,10 @@ public class EventProcessor implements Runnable {
         this.sm = sm;
         eventQueue = new PriorityBlockingQueue<Event>(100); //thread safe queue
         for(int i = 0;i < numOfEventTypes; i++)
-            baseEventReceivers[i] = new Vector<EventReceiver>(10);
+            baseEventReceivers[i] = new Vector<EventReceiver>(10); //initialize the receivers
         
-        this.registerEventRecipient(new EventDispatcher() { 
+        //register for event registrations
+        this.registerEventRecipient(new EventDispatcher() {
             //this basic EventDispatcher registers for events of type EVENT
             //and if they are REGISTER subevents, we register the attachment
             //which should be an EventReceiver
@@ -71,11 +72,11 @@ public class EventProcessor implements Runnable {
     }
     
     public void registerEventRecipient(EventReceiver er) {
-        if(Debug.on) Debug.println("EventProcessor: Trying to register event interest");
-        
         String[] supplemental = null;
         EnumSet<Event.EventType> interesttypes = null;
         Vector<EventReceiver> ver = null;
+        if(Debug.on) Debug.println("EventProcessor: Trying to register event interest");
+        
         interesttypes = er.getEventInterest();
         if(interesttypes == null) { 
             if(Debug.on) Debug.println("EventProcessor: null interest types"); 
@@ -113,6 +114,8 @@ public class EventProcessor implements Runnable {
         
     }
     
+    
+    //return all application interest keys
     public String[] getAppInterest() {
         Set<String> keys = supplementalReceivers.keySet();
         String keystring[] = new String[keys.size()];
@@ -123,8 +126,8 @@ public class EventProcessor implements Runnable {
         return keystring;
     }
     
-    //list all application event strings
-    //that are not registered to the specified sphere handle
+    //return all application event keys
+    //that are not uniquely registered with the specified sphere handle
     public String[] selectInverseSphereInterest(SphereHandle sh) {
         Set<String> keys = supplementalReceivers.keySet();
         String keystring[] = new String[keys.size()];
@@ -138,7 +141,7 @@ public class EventProcessor implements Runnable {
                 EventReceiver er = (EventReceiver) elements.nextElement();
                 if(!sh.equals(er)) hasdifferentkey = true;
                 else {
-                    if(Debug.on) System.out.println("EventProcessor: selectInverseSphereInterest found selected key, inverting");
+                    if(Debug.on) System.out.println("EventProcessor: selectInverseSphereInterest found entry for selected SphereHandle, ignoring");
                 }
                     }
                 if(hasdifferentkey) keystring[i++] = k;
@@ -147,7 +150,6 @@ public class EventProcessor implements Runnable {
         String retarray[] = new String[i];
         System.arraycopy(keystring,0, retarray, 0, i);
         return retarray;
-        
     }
     
     //main event handling loop
