@@ -78,3 +78,15 @@ Next step: Piece together different things (objects, actions in a simple sphere 
 language. Add simple parsing options for that. Check the code for places where query results might overlap (i.e. be overwritten).
 This can be done using the 'ensure_loaded' predicate. Then figure out ways to dynamically add facts and rules to the database
 and query the updated database.
+
+Fix:
+1. Add query checking for each option before adding to vector in getValidOptions(). -- DONE
+2. Add something to both functions to make variables consistent across all options returned in the Vector.
+3. Check that the set of options returned will satisfy the request posed by the opposite party. (Maybe need to check by 
+   adding facts temporarily, and checking query results simulating the opposite being able to satisfy these requests).
+4. So far, we're picking only the first set of value bindings returned. Add all the rest and return more options. -- PARTLY
+5. Offer alternative options (cycle through them) if a request returns an 'unsatisfied' offer.
+
+Summary: We need to qrite policies as clauses (predicates with conjunctions as body) and facts. The only things that can be
+requested are marked as such (using say 'requestable'). Sphere IDs are by convention the first argument to any predicate.
+Requests and offers are queued up with both parties assuming complete non-malicious behavior on the part of the other.

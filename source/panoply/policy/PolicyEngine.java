@@ -316,7 +316,6 @@ class PolicyEngine
 		// Implicit assumption that tail is CNF of ground terms; modify this later
 		for(int i=0;i<ht.length;i++)
 		{
-			Vector v = null;
 			Object o = ht[i].get("B");
 			if(o.getClass() != (new Compound("",new Term[1])).getClass())
 				continue;
@@ -337,37 +336,48 @@ class PolicyEngine
 			QueryResult qr = queryResult("",altPred);
 			if(qr.count < 0)
 				continue;
-			// Pick the first result/solution/binding for now
-			Hashtable qres = (Hashtable)((qr.result[0]).clone());
-			for(int j=0;j<temp.size();j++)
+			for(int qrcount=0;qrcount < qr.count;qrcount++)
 			{
-				String pred = (temp.elementAt(j)).toString();
-				/* We probably shouldn't ignore the terms that contain only the sphere ID as the variables,
-				 * because they could be things that could be requested of the opposite sphere. If they can't
-				 * be requested or can be satisfied locally based on other evidence, we will find out using
-				 * the 'requestable' function.
-				 * 
-				 * if(!containsVars(pred,qres,null))
-				 *  continue;
-				*/
-				boolean vars = containsVars(pred,unifier,ht[i]);
-				if(vars)
+				Vector v = null;
+				Hashtable qres = (Hashtable)((qr.result[qrcount]).clone());
+				for(int j=0;j<temp.size();j++)
 				{
-					String uPred = unify(pred,qres,null);
-					if(v == null)
-					{
-						v = new Vector(0,1);
-						v.addElement(uPred);
+					String pred = (temp.elementAt(j)).toString();
+					/* We probably shouldn't ignore the terms that contain only the sphere ID as the variables,
+					 * because they could be things that could be requested of the opposite sphere. If they can't
+					 * be requested or can be satisfied locally based on other evidence, we will find out using
+					 * the 'requestable' function.
+					 * 
+					 * if(!containsVars(pred,qres,null))
+					 *  continue;
+					*/
+					boolean vars = containsVars(pred,unifier,ht[i]);
+					if(vars)
+					{	// Fix this so that we only add options that can't currently be satisfied (using queries)
+						String uPred = unify(pred,qres,null);
+						String testQuery = substID(uPred);
+						Vector child = null;
+						if(testQuery != null)
+						{
+							QueryResult test = queryResult("",testQuery);
+							if(test.count >= 0)
+							    continue;
+							if(v == null)
+							{
+								v = new Vector(0,1);
+								v.addElement(uPred);
+							}
+							else
+								v.addElement(uPred);
+						}
 					}
-					else
-						v.addElement(uPred);
 				}
-			}
-			if(v != null)
-			{
-				for(int j=0;j<v.size();j++)
-					System.out.println("Element " + j + ": " + (v.elementAt(j)).toString());
-				clause.addElement(v);
+				if(v != null)
+				{
+					for(int j=0;j<v.size();j++)
+						System.out.println("Element " + j + ": " + (v.elementAt(j)).toString());
+					clause.addElement(v);
+				}
 			}
 		}
 		return clause;
@@ -401,22 +411,10 @@ class PolicyEngine
 	    while(e2.hasMoreElements())
 	    {
 	        String s = (e2.nextElement()).toString();
-	        e1 = h1.keys();
-	        if(h1.containsValue(s))
-	        {
-	            while(e1.hasMoreElements())
-	            {
-	                String key = (String)(e1.nextElement());
-	                String val = (h1.get(key)).toString();
-	                if(val.equals(s))
-	                {
-	                    ret.put(key,h2.get(s));
-	                    break;
-	                }
-	            }
-	        }
+	        if(h1.containsKey(s))
+	            ret.put((h1.get(s)).toString(),(h2.get(s)).toString());
 	        else
-	            ret.put(s,h2.get(s));
+	            ret.put(s,(h2.get(s)).toString());
 	    }
 	    return ret;
 	}
@@ -438,7 +436,6 @@ class PolicyEngine
 			setKB(kb);
 		}
 		
-		System.out.println("1: "+unifier);
 		Vector clause;
 		Vector temp;
 		Hashtable comp = new Hashtable();
@@ -449,15 +446,11 @@ class PolicyEngine
 		// Implicit assumption that tail is CNF of ground terms; modify this later
 		for(int i=0;i<ht.length;i++)
 		{
-			Vector v = null;
 			comp = compose(ht[i],unifier);
-			System.out.println("2: "+comp);
 			Object o = ht[i].get("B");
 			if(o.getClass() != (new Compound("",new Term[1])).getClass())
 				continue;
 			temp = getTokens((Compound)o);
-			comp = compose(tempQueryResult.result[0],comp);
-			System.out.println("3: "+comp);
 			String altPred = "";
 			for(int j=0;j<temp.size();j++)
 			{
@@ -475,73 +468,75 @@ class PolicyEngine
 			if(qr.count < 0)
 				continue;
 			// Pick the first result/solution/binding for now
-			Hashtable qres = (Hashtable)((qr.result[0]).clone());
-			Hashtable tcomp = new Hashtable();
-			for(int j=0;j<temp.size();j++)
+			for(int qrcount=0;qrcount < qr.count;qrcount++)
 			{
-				String pred = (temp.elementAt(j)).toString();
-				/* We comment the following out for the same reason as in the other (basic) function
-				 * 
-				 * if(!containsVars(pred,qres,null))
-				 *    continue;
-				 */
-				boolean vars = containsVars(pred,unifier,ht[i]);
-				if(vars)
+				Vector v = null;
+				Hashtable qres = (Hashtable)((qr.result[qrcount]).clone());
+				Hashtable tcomp = new Hashtable();
+				for(int j=0;j<temp.size();j++)
 				{
-					String uPred = unify(pred,qres,null);
-					tcomp = compose(tempQueryResult.result[0],comp);
-					System.out.println("3: "+tcomp);
-					String testQuery = substID(uPred);
-					System.out.println("Pred: "+testQuery);
-					Vector child = null;
-					if(testQuery != null)
+					String pred = (temp.elementAt(j)).toString();
+					/* We comment the following out for the same reason as in the other (basic) function
+					 * 
+					 * if(!containsVars(pred,qres,null))
+					 *    continue;
+					 */
+					boolean vars = containsVars(pred,unifier,ht[i]);
+					if(vars)
 					{
-						QueryResult test = queryResult("",testQuery);
-						if(test.count >= 0)
-						    continue;
-						if(!requestable(uPred,""))
-						    child = getValidOptionsRecursively(kb,uPred,tcomp);
-					}
-					if(v == null)
-						v = new Vector(0,1);
-					if(child == null)
-					{
-					    child = new Vector(0,1);
-					    Vector ch = new Vector(0,1);
-					    ch.addElement(uPred);
-						child.addElement(ch);
-					}
-					if(v.size() == 0)
-					{
-				        for(int k=0;k<child.size();k++)
-			            {
-				            Vector build = new Vector((Vector)(child.elementAt(k)));
-				            v.addElement(build);
-			            }
-					}
-					else
-					{
-					    for(int k=0;k<v.size();k++)
-					        for(int l=0;l<child.size();l++)
-					        {
-					            if(l == 0)
-					                ((Vector)(v.elementAt(k))).addAll((Vector)(child.elementAt(l)));
-					            else
-					            {
-						            Vector build = new Vector((Vector)(v.elementAt(k)));
-						            build.addAll((Vector)(child.elementAt(l)));
-						            v.addElement(build);
-					            }
-					        }
+						String uPred = unify(pred,qres,null);
+						tcomp = compose(tempQueryResult.result[0],comp);
+						String testQuery = substID(uPred);
+						Vector child = null;
+						if(testQuery != null)
+						{
+							QueryResult test = queryResult("",testQuery);
+							if(test.count >= 0)
+							    continue;
+							if(!requestable(uPred,""))
+							    child = getValidOptionsRecursively(kb,uPred,tcomp);
+						}
+						if(v == null)
+							v = new Vector(0,1);
+						if(child == null)
+						{
+						    child = new Vector(0,1);
+						    Vector ch = new Vector(0,1);
+						    ch.addElement(uPred);
+							child.addElement(ch);
+						}
+						if(v.size() == 0)
+						{
+					        for(int k=0;k<child.size();k++)
+				            {
+					            Vector build = new Vector((Vector)(child.elementAt(k)));
+					            v.addElement(build);
+				            }
+						}
+						else
+						{
+						    for(int k=0;k<v.size();k++)
+						        for(int l=0;l<child.size();l++)
+						        {
+						            if(l == 0)
+						                ((Vector)(v.elementAt(k))).addAll((Vector)(child.elementAt(l)));
+						            else
+						            {
+							            Vector build = new Vector((Vector)(v.elementAt(k)));
+							            build.addAll((Vector)(child.elementAt(l)));
+							            v.addElement(build);
+						            }
+						        }
+						}
 					}
 				}
-			}
-			if(v != null)
-			{
-				for(int j=0;j<v.size();j++)
+				if(v != null)
 				{
-					System.out.println("Element " + j + ": " + (v.elementAt(j)).toString());
-					clause.addElement((Vector)(v.elementAt(j)));
+					for(int j=0;j<v.size();j++)
+					{
+						System.out.println("Element " + j + ": " + (v.elementAt(j)).toString());
+						clause.addElement((Vector)(v.elementAt(j)));
+					}
 				}
 			}
 		}
