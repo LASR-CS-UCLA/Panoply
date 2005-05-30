@@ -159,7 +159,7 @@ class PolicyEngine
 	 */
 	public Vector computePolicies(String kb, String head)
 	{
-		if(!kb.equals(""))
+		if(!kb.equals("") && !kb.equals(getKB()))
 		{
 			Query kbq = new Query("consult('" + kb + "')");
 			if(!kbq.hasSolution())
@@ -190,7 +190,7 @@ class PolicyEngine
 	 */
 	public boolean containsVars(String pred, Hashtable uni, Hashtable soln)
 	{
-		String sq = "term_variables("+pred+",L)";
+		String sq = "term_variables("+pred+",List)";
 		QueryResult qr = queryResult("",sq);
 		if(qr.count <= 0)
 			return false;
@@ -291,6 +291,49 @@ class PolicyEngine
 		return v;
 	}
 
+	String removeWhiteSpaces(String s)
+	{
+	    // Check only for spaces and tabs.
+	    String ret = "";
+	    char c[] = new char[1];
+	    for(int i=0;i<s.length();i++)
+	    {
+	        c[0] = s.charAt(i);
+	        if(c[0] != ' ' && c[0] != '\t')
+	            ret = ret + new String(c);
+	    }
+	    return ret;
+	}
+	
+	// Replace variable 'ns' with variable 'os'. Assume no white spaces.
+	String replaceVar(String pred, String os, String ns)
+	{
+	    String ret = new String(pred);
+	    if(ret.equals(ns))
+	        return os;
+	    if(ret.indexOf("("+ns) >= 0)
+	        // form string
+        ret.replaceAll("("+ns,"("+os);
+        ret.replaceAll(ns+")",os+")");
+        ret.replaceAll(","+ns,","+os);
+        ret.replaceAll(ns+",",os+",");
+        return ret;
+	}
+	
+	String replaceVars(String pred, Hashtable map, Vector ve)
+	{
+	    String npred = removeWhiteSpaces(pred);
+	    Enumeration e = map.keys();
+	    while(e.hasMoreElements())
+	    {
+	        String k = (e.nextElement()).toString();
+	        String v = (map.get(k)).toString();
+	        if(ve.contains(k))
+	            npred = replaceVar(npred,k,v);
+	    }
+	    return npred;
+	}
+	
 	/* Examines the policy for satisfaction of a request (specified as a predicate
 	 * with request as the clause head), figures out which clauses in the body are
 	 * yet to be satisfied, and if appropriate, adds them to a list that can be sent
@@ -299,7 +342,7 @@ class PolicyEngine
 	public Vector getValidOptions(String kb, String head, Hashtable unifier)
 	{
 		// unifier key is always a variable, and data is always a logical constant
-		if(!kb.equals(""))
+		if(!kb.equals("") && !kb.equals(getKB()))
 		{
 			Query kbq = new Query("consult('" + kb + "')");
 			if(!kbq.hasSolution())
@@ -336,7 +379,7 @@ class PolicyEngine
 			QueryResult qr = queryResult("",altPred);
 			if(qr.count < 0)
 				continue;
-			for(int qrcount=0;qrcount < qr.count;qrcount++)
+			for(int qrcount=0;qrcount < qr.count || ((qr.count == 0) && (qrcount == 0));qrcount++)
 			{
 				Vector v = null;
 				Hashtable qres = (Hashtable)((qr.result[qrcount]).clone());
@@ -428,7 +471,7 @@ class PolicyEngine
 	public Vector getValidOptionsRecursively(String kb, String head, Hashtable unifier)
 	{
 		// unifier key is always a variable, and data is always a logical constant
-		if(!kb.equals(""))
+		if(!kb.equals("") && !kb.equals(getKB()))
 		{
 			Query kbq = new Query("consult('" + kb + "')");
 			if(!kbq.hasSolution())
@@ -448,6 +491,17 @@ class PolicyEngine
 		{
 			comp = compose(ht[i],unifier);
 			Object o = ht[i].get("B");
+			
+			Vector vs = new Vector(0,1);
+			Enumeration hk = ht[i].keys();
+			while(hk.hasMoreElements())
+			{
+			    String s = (hk.nextElement()).toString();
+			    if(!s.equals("B"))
+			        vs.add(s);
+			}
+			System.out.println(replaceVars(o.toString(),ht[i],vs));
+			
 			if(o.getClass() != (new Compound("",new Term[1])).getClass())
 				continue;
 			temp = getTokens((Compound)o);
@@ -467,10 +521,10 @@ class PolicyEngine
 			QueryResult qr = queryResult("",altPred);
 			if(qr.count < 0)
 				continue;
-			// Pick the first result/solution/binding for now
-			for(int qrcount=0;qrcount < qr.count;qrcount++)
+			for(int qrcount=0;qrcount < qr.count || ((qr.count == 0) && (qrcount == 0));qrcount++)
 			{
 				Vector v = null;
+				//int qrcount = 0;
 				Hashtable qres = (Hashtable)((qr.result[qrcount]).clone());
 				Hashtable tcomp = new Hashtable();
 				for(int j=0;j<temp.size();j++)
@@ -487,6 +541,7 @@ class PolicyEngine
 						String uPred = unify(pred,qres,null);
 						tcomp = compose(tempQueryResult.result[0],comp);
 						String testQuery = substID(uPred);
+						System.out.println(uPred+" : "+testQuery);
 						Vector child = null;
 						if(testQuery != null)
 						{
@@ -549,7 +604,7 @@ class PolicyEngine
 	public Vector unsatisfiedPolicies(String kb, String head, Hashtable unifier)
 	{
 		// unifier key is always a variable, and data is always a logical constant
-		if(!kb.equals(""))
+		if(!kb.equals("") && !kb.equals(getKB()))
 		{
 			Query kbq = new Query("consult('" + kb + "')");
 			if(!kbq.hasSolution())
