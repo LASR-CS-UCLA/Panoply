@@ -20,6 +20,11 @@ import java.net.*;
 import java.util.*;
 import jpl.*;
 
+import panoply.network.*;
+import panoply.sphere.*;
+import panoply.apps.*;
+import panoply.event.*;
+
 class PolicyManagerState
 {
 	public static final int START = 0;
@@ -37,7 +42,7 @@ class PolicyManager
 	//static BufferedReader nmesg;
 	static Negotiation connections[];			// Threads handling negotiation with each entity
 	static int qlen = 0;
-	
+	static AppSphereHandle localsphere;
 
 	public void subscribeForEvents()
 	{
@@ -109,6 +114,12 @@ class PolicyManager
 				connections[qlen++] = new Negotiation(sphereConnection,false);
 			}
 		}
+	}
+	
+	public static void main(String args[])
+	{
+	    // Create a network interface and event receiver and pass them as arguments
+	    localsphere = new AppSpherehandle(negNet,evRecv);
 	}
 }
 
