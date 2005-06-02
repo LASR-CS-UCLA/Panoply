@@ -134,6 +134,11 @@ public class SphereApp implements EventReceiver, Runnable {
         return props.getProperty(name, defaultValue);
     }
 
+    public static void setProperty(String name, String value) {
+        props.setProperty(name, value);
+        PropsWriter.writeProps(props,DEFAULT_PROPERTIES_FILE);
+    }
+    
     /**
      * Reads the properties file into the <code>props</code> variable. If the
      * file is not found or is inaccessible, no properties are loaded and no

@@ -7,28 +7,41 @@ import java.rmi.dgc.*;
 
 public class SphereID implements Serializable {
 
+    /**
+     * 
+     */
+    private static final long serialVersionUID = 3256720667469885745L;
+    /**
+     * 
+     */
+   
     protected String readablename;
     protected String sphereclass = null;
     protected long   guid;
-    VMID vmid = new VMID();
-    //TODO: read the sphere guid from properties, set it if it doesn't exist
-    
+    String sphereVMID = Sphere.sa.getProperty("SphereVMID");
+      
     public SphereID(String name) {
         readablename = name;
-
+        if(sphereVMID == null) {
+            sphereVMID = new VMID().toString();
+            Sphere.sa.setProperty("SphereVMID",sphereVMID);
+        }
     }
     
     public SphereID(String name, String sclass) {
         readablename = name;
         sphereclass = sclass;
-
+        if(sphereVMID == null) {
+            sphereVMID = new VMID().toString();
+            Sphere.sa.setProperty("SphereVMID",sphereVMID);
+        }
     }
     
     public String toString() {
         StringBuffer result = new StringBuffer();
         result.append(readablename);
         result.append(":");
-        result.append(vmid.toString());
+        result.append(sphereVMID);
         return result.toString();
     }
     

@@ -39,22 +39,14 @@ import java.util.*;
 import java.io.*;
 
 /**
- * This class simplifies the loading of properties files.  It provides
- * some static methods for loading individual files.  An instance of
- * PropsLoader allows caching for files that may be read multiple times.
- *
- * Any loaded properties file can also include a property called 
- * <code>IncludeDefaults</code> which indicates another file to load
- * as the defaults for that properties file.
- *
+ * This class simplifies the loading of properties files.  
+ * 
+ * @author Kevin Eustice (kfe@cs.ucla.edu)
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 
 public class PropsLoader {
-
-   /** The list of files that are known to be unloadable */
-   protected Hashlist badList = new Hashlist();
 
    /** 
     * Previously loaded properties indexed by the name of the file they 
@@ -65,16 +57,8 @@ public class PropsLoader {
    /** Should we fix the quoted values of files read? */
    protected boolean fixQuotedValues = false;
 
-   /** 
-    * The name of the property in a loaded properties file whose value is the
-    * name of another file to load that contains a set of default properties.
-    */
-   protected static final String DEFAULTS_PROP_NAME = "IncludeDefaults";
-
    /**
     * Read properties from a file with the given name.
-    * Also, look for property named "IncludeDefaults".  If found, load
-    * that file as a set of default values and remove the property.
     * @param name The name of the file to read.
     * @return A new properties object representing the contents of the file.
     */
@@ -85,8 +69,6 @@ public class PropsLoader {
    /**
     * Read properties from a file with the given name.  
     * Optionally, remove quotes from around quoted values.
-    * Also, look for property named "IncludeDefaults".  If found, load
-    * that file as a set of default values and remove the property.
     * @param name The name of the file to read.
     * @param fixQuotedValues Remove quotes from around quoted values.
     * @return A new properties object representing the contents of the file.
@@ -97,8 +79,6 @@ public class PropsLoader {
 
    /**
     * Read properties from a file specified by a file object.
-    * Also, look for property named "IncludeDefaults".  If found, load
-    * that file as a set of default values and remove the property.
     * @param name The file object representing the file to read.
     * @return A new properties object representing the contents of the file.
     */
@@ -157,8 +137,6 @@ public class PropsLoader {
    /**
     * Read properties from a file specified by a file object.
     * Optionally, remove quotes from around quoted values.
-    * Also, look for property named "IncludeDefaults".  If found, load
-    * that file as a set of default values and remove the property.
     * @param f The file object representing the file to read.
     * @param fixQuotedValues Remove quotes from around quoted values.
     * @return A new properties object representing the contents of the file.
@@ -170,11 +148,6 @@ public class PropsLoader {
          return null;
       }
 
-      String defaults = (String) props.get(DEFAULTS_PROP_NAME);
-      if (defaults != null) {
-         setDefaults(props, readProps(new File(defaults), fixQuotedValues));
-         props.remove(DEFAULTS_PROP_NAME);
-      }
 
       return props;
    }
@@ -220,26 +193,13 @@ public class PropsLoader {
     *         the same object may be returned on subsequent calls.
     */
    public Properties getProps(String name) {
-      if (badList.isElement(name)) {
-         return null;
-      }
 
       Properties props = (Properties) cachedProps.get(name);
       if (props == null) {
 
          props = doReadProps(new File(name), fixQuotedValues);
 
-         if (props == null) {
-            badList.addElement(name);
-            return null;
-         }
-
-         String defaults = (String) props.get(DEFAULTS_PROP_NAME);
-         if (defaults != null) {
-            setDefaults(props, getProps(defaults));
-            props.remove(DEFAULTS_PROP_NAME);
-         }
-
+         
          cachedProps.put(name, props);
       }
       return props;
@@ -267,7 +227,6 @@ public class PropsLoader {
     * the same object may be returned on subsequent calls.
     */
    public Properties refresh(String name) {
-      badList.removeElement(name);
       cachedProps.remove(name);
       return getProps(name);
    }
@@ -289,11 +248,11 @@ public class PropsLoader {
     * @return No return value.
     */
    public void flushCaches() {
-      badList.removeAllElements();
 
       Enumeration e = cachedProps.elements();
       while (e.hasMoreElements()) { 
          cachedProps.remove(e.nextElement());
       }
    }
+
 }
