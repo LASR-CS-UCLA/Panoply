@@ -26,11 +26,13 @@ public class EventProcessor implements Runnable {
      * 
      */    
     public EventProcessor(SphereManager sm) {
+        //initialize the EventProcessor
         this.sm = sm;
         eventQueue = new PriorityBlockingQueue<Event>(100); //thread safe queue
         for(int i = 0;i < numOfEventTypes; i++)
             baseEventReceivers[i] = new Vector<EventReceiver>(10); //initialize the receivers
         
+
         //register for event registrations
         this.registerEventRecipient(new EventDispatcher() {
             //this basic EventDispatcher registers for events of type EVENT

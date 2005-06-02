@@ -10,7 +10,9 @@ import java.io.Serializable;
 import java.util.Vector;
 
 import panoply.sphere.SphereID;
-
+import panoply.security.UniqueID;
+import java.rmi.server.*;
+import java.rmi.dgc.*;
 
 /**
 
@@ -45,20 +47,31 @@ public class Event implements Comparable, Serializable {
     long eventID;
     public Object attachment;
     protected Vector visitedSpheres = new Vector<SphereID>(5);
+    protected UniqueID uid;
     
-    private static final long serialVersionUID = 2001L; //Serializable interface
     
     public Event() {
         type = EventType.APPLICATION;
         supplemental = null;
+        uid = new UniqueID();
     };
     
     public Event(EventType et, EventSubType est) {
         type = et;
         subType = est;
         supplemental = null;
+        uid = new UniqueID();
     };
 
+    public Event(EventType et, String supp) {
+        type = et;
+        supplemental = supp;
+        uid = new UniqueID();
+    }
+    
+    protected UniqueID getUniqueID() {
+        return uid;   
+    }
 
     
     public int compareTo(Object evt) {

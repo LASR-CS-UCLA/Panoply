@@ -1,14 +1,21 @@
 package panoply.event;
 
 import java.util.EnumSet;
+import java.util.Random;
+import java.rmi.server.*;
 
 public class BlockingPairedEvent extends Event implements EventReceiver {
     EnumSet<Event.EventType> eventinterest;
-    String []supplemental;
-     
-    public BlockingPairedEvent(EnumSet<Event.EventType> eventinterest, String []supplemental) {
+    UID uid;
+    String []suppinterest;
+    
+    
+    
+    public BlockingPairedEvent(Event.EventType etype, String supplemental, EnumSet<Event.EventType> eventinterest, String[]suppinterest) {
+        super(etype, supplemental);
         this.eventinterest = eventinterest;
-        this.supplemental = supplemental;
+        this.suppinterest = suppinterest; 
+        uid = new UID();
     }
     
     public EnumSet<Event.EventType> getEventInterest() {
@@ -16,7 +23,7 @@ public class BlockingPairedEvent extends Event implements EventReceiver {
     }
     
     public String[] getSupplementalEventInterest() {
-        return supplemental;        
+        return suppinterest;        
     }
     
     public void queueEvent(Event event) {
