@@ -54,12 +54,13 @@ public class Sphere {
 	String args[] = null;
     static char password[] = null;
     public static SphereApp sa = null;
+
+    static String spherename = null;
     
 	public Sphere(String[] args) throws SphereConfigurationException {
 		this.args = args;
         sa = new SphereApp();
         sa.localSetup(args);
-        String spherename = null;
         spherename = sa.getProperty("SphereName");
         if(spherename == null) {
             throw new SphereConfigurationException("No SphereName specified in properties!");
@@ -199,4 +200,9 @@ public class Sphere {
    
 	
     }
+
+    public static String getSpherename() {
+        return spherename;
+    }
+
 }

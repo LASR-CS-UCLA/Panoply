@@ -13,14 +13,12 @@ import panoply.sphere.SphereID;
 import panoply.security.UniqueID;
 import java.rmi.server.*;
 import java.rmi.dgc.*;
+import panoply.sphere.Sphere;
 
-/**
-
- */
 public class Event implements Comparable, Serializable {
     
     public enum EventType { SECURITY, DOORMAN, POLICY, MEMBERSHIP, 
-        				    EXTERNAL, EVENT, APPLICATION }
+        				    EXTERNAL, EVENT, APPLICATION, DIRECTED }
     //SECURITY -- security updates, firewall changes, alerts, etc.
     //DOORMAN  -- control events to the doorman
     //POLICY   -- negotiation, policy updates, etc.
@@ -41,7 +39,7 @@ public class Event implements Comparable, Serializable {
     EventType type;
     EventSubType subType;
     String supplemental;
-    //SphereID eventproducer; //who created this event?
+    SphereID eventproducer; //who created this event?
     //EventSignature signature; //signature over the serialized event
     
     long eventID;
@@ -51,22 +49,23 @@ public class Event implements Comparable, Serializable {
     
     
     public Event() {
-        type = EventType.APPLICATION;
-        supplemental = null;
+        eventproducer = new SphereID(Sphere.getSpherename());
         uid = new UniqueID();
     };
     
     public Event(EventType et, EventSubType est) {
+        super();
         type = et;
         subType = est;
         supplemental = null;
-        uid = new UniqueID();
+
     };
 
     public Event(EventType et, String supp) {
+        super();
         type = et;
         supplemental = supp;
-        uid = new UniqueID();
+
     }
     
     protected UniqueID getUniqueID() {

@@ -110,7 +110,7 @@ public class RelationManager implements Runnable, EventReceiver {
                 parents.add(sh);
                 sm.queueEvent(new MemberEvent(MemberEvent.Relation.PARENT, sh));
                 
-            
+                
             } catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();}
         }       catch (IOException ioe) {ioe.printStackTrace();}  
     }
@@ -220,7 +220,7 @@ public class RelationManager implements Runnable, EventReceiver {
                         }
                     }
                 } //DOORMAN events
-                 else if(evt.getType() == Event.EventType.MEMBERSHIP) {
+                else if(evt.getType() == Event.EventType.MEMBERSHIP) {
                     if(evt.getSubType() == Event.EventSubType.UPDATE) {
                         if(evt instanceof MemberEvent) {
                             MemberEvent me = (MemberEvent) evt;
@@ -228,15 +228,15 @@ public class RelationManager implements Runnable, EventReceiver {
                                 
                                 if(Debug.on) Debug.println("RelationManager: Submitting events to parent");
                                 SphereHandle newParent = (SphereHandle) me.attachment;
-
+                                
                                 String[] keys = sm.selectInverseSphereInterest(newParent);
-
+                                
                                 if(Debug.on) {
                                     for(int i = 0; i<keys.length; i++) {
                                         Debug.println("RelationManager: AppInterest in " + keys[i]);
                                     }
                                 }
-
+                                
                                 newParent.queueEvent(new EventInterest(keys));
                                 
                                 
@@ -263,8 +263,11 @@ public class RelationManager implements Runnable, EventReceiver {
                             } //got a new child 
                         } //member event
                     } //update
+                    if(evt.getSubType() == Event.EventSubType.REQUEST) {
+                        
+                    } //membership request
                 }//membership event
-                 else sm.queueEvent(evt);
+                else sm.queueEvent(evt);
             }
             
         }
@@ -276,16 +279,16 @@ public class RelationManager implements Runnable, EventReceiver {
     public void queueEvent(Event evt) {
         eventQueue.offer(evt);
     }
-
+    
     public EnumSet getEventInterest() {
-        return EnumSet.of(Event.EventType.DOORMAN,Event.EventType.MEMBERSHIP);
+        return EnumSet.of(Event.EventType.DOORMAN,Event.EventType.MEMBERSHIP, Event.EventType.DIRECTED);
     }
-
+    
     public String[] getSupplementalEventInterest() {
         // TODO Auto-generated method stub
         return null;
     }
-
-
-
+    
+    
+    
 }

@@ -176,32 +176,33 @@ public class EventProcessor implements Runnable {
             
                 
                 //if(Debug.on) Debug.println("EventProcessor: Processing queued event " + event.getType() +"," +event.getSubType());
-                if(event.type == Event.EventType.APPLICATION) {
+                
                     if(event.supplemental != null) {
-                        if(Debug.on) Debug.println("EventProcessor: app event is of type " + event.supplemental);
+                        if(Debug.on) Debug.println("EventProcessor: supp event is of type " + event.supplemental);
                         receivers = supplementalReceivers.get(event.supplemental);
                         if(receivers !=null) {
-                            if(Debug.on) Debug.println("EventProcessor: dispatching app event");
+                            if(Debug.on) Debug.println("EventProcessor: dispatching supp event");
                             for(EventReceiver er : receivers) {
                                 er.queueEvent(event);
                                 continue;
                             }
                         } else {
-                            if(Debug.on) Debug.println("EventProcessor: no receivers for app event");
+                            if(Debug.on) Debug.println("EventProcessor: no receivers for supp event");
                         }
                     }
-                }
-                else {
+                
+                
                     //if(Debug.on) Debug.println("EventProcessor: checking for receivers");
-                    receivers = baseEventReceivers[event.type.ordinal()];
-                    if(receivers != null) {
-                        for(EventReceiver er : receivers) {
-                            //if(Debug.on) Debug.println("EventProcessor: dispatching control event");
-                            er.queueEvent(event);
-                            continue;
+                    if(event.type!=Event.EventType.APPLICATION) {
+                        receivers = baseEventReceivers[event.type.ordinal()];
+                        if(receivers != null) {
+                            for(EventReceiver er : receivers) {
+                                //if(Debug.on) Debug.println("EventProcessor: dispatching control event");
+                                er.queueEvent(event);
+                                continue;
+                            }
                         }
                     }
-                }
             }
         }
     }

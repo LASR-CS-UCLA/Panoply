@@ -7,10 +7,9 @@
 package panoply.event;
 
 /**
+ * Registry events register an event receiver with a sphere.
+ * 
  * @author kfe
- *
- * TODO To change the template for this generated type comment go to
- * Window - Preferences - Java - Code Style - Code Templates
  */
 public class RegistryEvent extends Event {
 	public RegistryEvent(EventReceiver er) {
@@ -20,5 +19,5 @@ public class RegistryEvent extends Event {
         this.attachment = er;
 	}
         
-        }
+}
     

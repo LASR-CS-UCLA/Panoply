@@ -6,16 +6,12 @@ import java.rmi.server.*;
 
 public class BlockingPairedEvent extends Event implements EventReceiver {
     EnumSet<Event.EventType> eventinterest;
-    UID uid;
     String []suppinterest;
     
     
-    
-    public BlockingPairedEvent(Event.EventType etype, String supplemental, EnumSet<Event.EventType> eventinterest, String[]suppinterest) {
-        super(etype, supplemental);
-        this.eventinterest = eventinterest;
-        this.suppinterest = suppinterest; 
-        uid = new UID();
+    public BlockingPairedEvent() {
+        super();
+        
     }
     
     public EnumSet<Event.EventType> getEventInterest() {
