@@ -82,23 +82,22 @@ public class EventProcessor implements Runnable {
         interesttypes = er.getEventInterest();
         if(interesttypes == null) { 
             if(Debug.on) Debug.println("EventProcessor: null interest types"); 
-            return; 
-        }
+        } else {
         if(Debug.on) Debug.println("EventProcessor: got event registry");
         for(Event.EventType eventtype : interesttypes) {
             if(Debug.on) Debug.println("EventProcessor: Registered for type: " + eventtype);
             baseEventReceivers[eventtype.ordinal()].add(er);
             
         }
-        /*Recipient registered for application events,
+        }
+        /*Recipient registered for supplemental events,
          * hash supplemental key into hashtable with recipient data
          */
-        if(interesttypes.contains(Event.EventType.APPLICATION)) {
             supplemental = er.getSupplementalEventInterest();
             //make sure there are valid supplemental keys
             if(supplemental != null) {
                 for(int i = 0; i<supplemental.length; i++)  { 
-                	if(Debug.on) Debug.println("Registering app key: " + supplemental[i]);
+                	if(Debug.on) Debug.println("Registering supplemental key: " + supplemental[i]);
                     //see if we've got an existing interest vector for this key 
                     if(supplementalReceivers.containsKey(supplemental[i])) {
                         //if so, grab it and update it
@@ -112,7 +111,6 @@ public class EventProcessor implements Runnable {
                     }
                 }
             }
-        }
         
     }
     
@@ -167,7 +165,6 @@ public class EventProcessor implements Runnable {
                 continue; 
             }
             else { 
-                
                 //break loops by setting a sphereID history for the event
                 if(event.checkVisit(sm.sid))
                     continue;

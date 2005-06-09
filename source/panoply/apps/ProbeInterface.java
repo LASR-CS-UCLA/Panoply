@@ -7,6 +7,7 @@ import java.util.StringTokenizer;
 
 import panoply.event.*;
 import panoply.network.*;
+import panoply.sphere.SpherePrefs;
 import panoply.test.*;
 
 public class ProbeInterface extends Interface {
@@ -31,7 +32,7 @@ public class ProbeInterface extends Interface {
 
     
     public Interface runInterface() {
-      SphereApp sa = SphereApp.getSphereApp();
+      SpherePrefs sa = SpherePrefs.getSphereApp();
         setupThread(Thread.currentThread());
       try {
 	  while(true) {

@@ -12,11 +12,11 @@ import org.placelab.spotter.WiFiSpotter;
 import org.placelab.core.WiFiReading;
 
 
-import panoply.apps.SphereApp; //preference container
 import panoply.doorman.*;
 import panoply.event.*;
 import panoply.event.Event.EventType;
 import panoply.network.*;
+import panoply.sphere.SpherePrefs;
 
 
 import org.placelab.core.*;
@@ -37,7 +37,7 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
         observednets = new LinkedList();
         
         //how much history to keep, in milliseconds
-        windowsize = SphereApp.getIntProperty("WifiDiscoveryWindow", 2500);
+        windowsize = SpherePrefs.getIntProperty("WifiDiscoveryWindow", 2500);
         T.start();
     }
     

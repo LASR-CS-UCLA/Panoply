@@ -9,6 +9,7 @@ package panoply.doorman.discovery;
 import java.util.*;
 
 import panoply.doorman.*;
+import panoply.sphere.SpherePrefs;
 import panoply.apps.*;
 
 /**
@@ -27,7 +28,7 @@ public class DiscoveryManager {
         discoveryifs = new ArrayList<DiscoveryInterface>();         
         //TODO: read module set from properties 
         //and dynamically load set of Discovery modules
-        String ifacestr = SphereApp.getProperty("DiscoveryInterface");
+        String ifacestr = SpherePrefs.getProperty("DiscoveryInterface");
         System.out.println(ifacestr);
         String ifaces[] = null;
         DiscoveryInterface iface = null;

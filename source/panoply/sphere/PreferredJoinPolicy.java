@@ -9,7 +9,6 @@ import panoply.event.*;
 import panoply.event.Event.EventType;
 import panoply.network.Network;
 import panoply.utils.debug.*;
-import panoply.apps.SphereApp;
 
 public class PreferredJoinPolicy implements EventReceiver, Runnable{
     String preferredSpheres;
@@ -25,7 +24,7 @@ public class PreferredJoinPolicy implements EventReceiver, Runnable{
     
     public PreferredJoinPolicy() {
         StringTokenizer tokenizer;
-        preferredSpheres = SphereApp.getProperty("PreferredSpheres", null);
+        preferredSpheres = SpherePrefs.getProperty("PreferredSpheres", null);
         eventQueue = new PriorityBlockingQueue<Event>(100);
         preferred = new Vector(20);
         if(preferredSpheres == null )preferredSpheres = new String("");

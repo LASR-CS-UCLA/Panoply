@@ -12,6 +12,7 @@ import java.net.*;
 import javax.net.ssl.*;
 import java.security.*;
 import java.util.EnumSet;
+import java.util.Enumeration;
 import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 
@@ -201,12 +202,10 @@ public class RelationManager implements Runnable, EventReceiver {
         Event evt;
         while(true) {  
             evt = eventQueue.poll();
-            
-            if(evt == null) {
-                Thread.yield();
+            if(evt == null) { //nothing in the queue
+                Thread.yield(); //yield to other threads
                 continue; 
-            } else {
-                
+            } else { //begin handing DOORMAN events
                 if(evt.getType()==Event.EventType.DOORMAN) {
                     if(evt instanceof CandidateEvent) {
                         if(evt.getSubType() == Event.EventSubType.OUT) { //outgoing connection formed
@@ -219,7 +218,8 @@ public class RelationManager implements Runnable, EventReceiver {
                             continue;
                         }
                     }
-                } //DOORMAN events
+                    continue;
+                } //end of DOORMAN events
                 else if(evt.getType() == Event.EventType.MEMBERSHIP) {
                     if(evt.getSubType() == Event.EventSubType.UPDATE) {
                         if(evt instanceof MemberEvent) {
@@ -264,9 +264,65 @@ public class RelationManager implements Runnable, EventReceiver {
                         } //member event
                     } //update
                     if(evt.getSubType() == Event.EventSubType.REQUEST) {
+                        //we've got a membership request
+                        if(Debug.on) Debug.println("RelationManager: Got a membership request.");
+                        SphereHandle [][]relations = new SphereHandle[2][];
+                        relations[0] = new SphereHandle[parents.size()];
+                        relations[1] = new SphereHandle[children.size()];
                         
+                        //pack up our relations
+                        for(int c = 0; c< parents.size(); c++) {
+                            relations[0][c] = (SphereHandle) parents.elementAt(c);
+                        }
+                        
+                        for(int c = 0; c< children.size(); c++) {
+                            relations[1][c] = (SphereHandle) children.elementAt(c);
+                        }
+                        
+                        evt.attachment = relations;
+                        sm.queueEvent(new DirectedEvent(evt));
+                        continue;
                     } //membership request
                 }//membership event
+                else if(evt.getType() == Event.EventType.DIRECTED) {
+                    if(Debug.on) Debug.println("RelationManager: got a directed event");
+                    DirectedEvent de = (DirectedEvent) evt;
+                    //reverse source routing by explicit path
+                    if(de.hasNextSphere()) {
+                        SphereID next = de.getNextSphere();
+                        if(Debug.on) Debug.println("RelationManager: next hop is " + next);
+
+                        if(sm.sid.equals(next)) { 
+                            if(Debug.on) Debug.println("RelationManager: routing to me");
+                            sm.queueEvent(de.extractEvent());
+                            continue;
+                        }
+                        Enumeration handles = parents.elements();
+                        while(handles.hasMoreElements()) {
+                            SphereHandle shandle = (SphereHandle) handles.nextElement();
+                            if(shandle.sphereid.equals(next)) {
+                                if(Debug.on) Debug.println("RelationManager: routing to " + shandle);
+                                shandle.queueEvent(evt);
+                                continue;
+                            }
+                        }
+                        
+                        handles = children.elements();
+                        while(handles.hasMoreElements()) {
+                            SphereHandle shandle = (SphereHandle) handles.nextElement();
+                            if(shandle.sphereid.equals(next)) {
+                                if(Debug.on) Debug.println("RelationManager: routing to " + shandle);
+                                shandle.queueEvent(evt);
+                                continue;
+                            }
+                        }
+
+                    } else {
+                        if(Debug.on) Debug.println("RelationManager: routing to me");
+                        sm.queueEvent(de.extractEvent());
+                    }
+                        continue;
+                } //DIRECTED event
                 else sm.queueEvent(evt);
             }
             

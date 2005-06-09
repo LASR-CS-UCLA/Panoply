@@ -15,21 +15,21 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
     protected Network external;
     protected Network internal;
     protected SphereID sphereid; // we need a way to name the sphere
-    protected Socket sock;
-    protected PriorityBlockingQueue<Event> queuedevents;
-    protected EventReceiver localrcvr; // our local point of contact 
-    protected EnumSet<Event.EventType> eventInterest;
+    protected transient Socket sock;
+    protected transient PriorityBlockingQueue<Event> queuedevents;
+    protected transient EventReceiver localrcvr; // our local point of contact 
+    protected transient EnumSet<Event.EventType> eventInterest;
     
-    protected String[] supplementalInterest;
+    protected transient String[] supplementalInterest;
     
     protected boolean killed = false;
     
     protected boolean active = false;
-    public boolean justdisconnected = false;
+    transient public boolean justdisconnected = false;
     
-    ObjectOutputStream oos = null;
+    transient ObjectOutputStream oos = null;
     
-    ObjectInputStream ois = null;
+    transient ObjectInputStream ois = null;
     
     public SphereHandle(Network netdesc) {
         external = netdesc;
@@ -262,5 +262,9 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
     
     public void setQueuedevents(PriorityBlockingQueue<Event> queuedevents) {
         this.queuedevents = queuedevents;
+    }
+
+    public SphereID getSphereid() {
+        return sphereid;
     }
 }

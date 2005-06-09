@@ -134,6 +134,20 @@ class SphereAppChannel implements EventReceiver, Runnable {
                 
                 if(event !=null) {
                     if(Debug.on) Debug.println("SphereAppChannel: Got event from application");
+                    if(event.paired) { //got a paired event
+                        localSphere.receivedAppEvent(new RegistryEvent(
+                                new EventReceiver() {
+                                    public void queueEvent(Event evt) { }; //never called
+                                    public EnumSet<Event.EventType> getEventInterest() { return null; };
+                                    public String[] getSupplementalEventInterest() { 
+                                        String sei[] = new String[1];
+                                        sei[0] = event.getUniqueID().toString(); 
+                                        return sei;
+                                        };
+                                }
+                        ),this); 
+                        
+                    }
                     localSphere.receivedAppEvent(event, this);
                 }
             }
@@ -148,6 +162,7 @@ class SphereAppChannel implements EventReceiver, Runnable {
         
     //Events for this application are written out over our ObjectOutputStream
     public void queueEvent(Event evt) {
+        if(Debug.on) Debug.println("SphereAppInterface: writing out event " + event.getType() +","+event.getSubType()+","+event.getSupplemental());
         try { 
             oos.writeObject(evt);
             oos.flush();

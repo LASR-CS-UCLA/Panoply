@@ -4,8 +4,8 @@ import java.io.*;
 import java.util.Enumeration;
 import java.util.Vector;
 
-import panoply.apps.SphereApp;
 import panoply.network.Network;
+import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.*;
 
 public class CommunityMapContainer implements Serializable {
@@ -15,14 +15,14 @@ public class CommunityMapContainer implements Serializable {
         maps = new Vector(20);
     }
     public static CommunityMapContainer load() {
-        String filename = SphereApp.getProperty("CommunityMapFile","CommunityMaps");
+        String filename = SpherePrefs.getProperty("CommunityMapFile","CommunityMaps");
         CommunityMapContainer maps = readFromFile(filename);
         if(maps == null) return new CommunityMapContainer();
         else return maps;
     }
     
     public void addCommunity(CommunityMap map) {
-        String filename = SphereApp.getProperty("CommunityMapFile","CommunityMaps");
+        String filename = SpherePrefs.getProperty("CommunityMapFile","CommunityMaps");
         maps.add(map);
         writeToFile(filename);
     }

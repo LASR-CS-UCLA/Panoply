@@ -21,6 +21,7 @@ import java.security.KeyStore;
 import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
 import java.security.UnrecoverableKeyException;
+import java.util.EnumSet;
 import java.util.StringTokenizer;
 
 import javax.net.ssl.KeyManager;
@@ -45,7 +46,7 @@ import panoply.apps.*;
  */
 
 
-public class Sphere {
+public class Sphere extends SpherePrefs {
 
     Thread smThread;
 	Thread dmThread;
@@ -53,15 +54,15 @@ public class Sphere {
     
 	String args[] = null;
     static char password[] = null;
-    public static SphereApp sa = null;
+    public static SpherePrefs sa = SpherePrefs.getSphereApp();
 
     static String spherename = null;
     
 	public Sphere(String[] args) throws SphereConfigurationException {
 		this.args = args;
-        sa = new SphereApp();
-        sa.localSetup(args);
-        spherename = sa.getProperty("SphereName");
+        //sa = new SphereApp();
+        this.localSetup(args);
+        spherename = getProperty("SphereName");
         if(spherename == null) {
             throw new SphereConfigurationException("No SphereName specified in properties!");
         }
@@ -165,13 +166,13 @@ public class Sphere {
         CommunityProbe cb = new CommunityProbe(mySM);
         mySM.queueEvent(new RegistryEvent(cb));
         
-        String defaultapps = SphereApp.getProperty("DefaultApps");
+        String defaultapps = SpherePrefs.getProperty("DefaultApps");
         if(defaultapps!=null) {
             StringTokenizer st = new StringTokenizer(defaultapps,",");
             while(st.hasMoreTokens()) {
                      try {
                         Class appclass = Class.forName(st.nextToken());
-                        SphereApp sa = (SphereApp) appclass.newInstance();
+                        SpherePrefs sa = (SpherePrefs) appclass.newInstance();
                         new Thread(sa).start();
                     } catch (ClassNotFoundException e) {
                         // TODO Auto-generated catch block
@@ -188,7 +189,7 @@ public class Sphere {
         }
 
         while(sphere.mySM.dmlaunched != true) Thread.yield(); //wait for DM to come up
-        String parents = SphereApp.getProperty("ParentSpheres");
+        String parents = SpherePrefs.getProperty("ParentSpheres");
         if(parents!=null) {
             StringTokenizer st = new StringTokenizer(parents,",");
             while(st.hasMoreTokens()) {
@@ -202,7 +203,10 @@ public class Sphere {
     }
 
     public static String getSpherename() {
-        return spherename;
+        if(spherename==null) return "empty";
+        else return spherename;
     }
-
+    public EnumSet<Event.EventType> getEventInterest() { return null; }
+    public String[] getSupplementalEventInterest() { return null; }
+    
 }

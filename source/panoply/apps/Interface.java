@@ -2,6 +2,8 @@ package panoply.apps;
 
 import java.util.*;
 
+import panoply.sphere.SpherePrefs;
+
 
 /**
  * The Interface class allows an extension module to provide an interface for 
@@ -12,7 +14,7 @@ import java.util.*;
  * Interface class and over-riding the <code>runInterface</code> method.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
 
 public class Interface implements EventListener {
@@ -26,7 +28,7 @@ public class Interface implements EventListener {
     * @return No return value.  May not return.
     */
    public static Interface createAndStart() {
-      String interfaceName = SphereApp.getProperty("InterfaceClass");
+      String interfaceName = SpherePrefs.getProperty("InterfaceClass");
       Interface iface = null;
       if (interfaceName == null) {
          iface = new Interface();

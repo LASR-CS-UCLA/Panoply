@@ -1,15 +1,16 @@
-package panoply.apps;
+package panoply.sphere;
 
 import java.util.*;
 import java.net.*;
 
+import panoply.apps.Interface;
 import panoply.event.*;
 import panoply.sphere.*;
 import panoply.network.*;
 import panoply.utils.*;
 import panoply.utils.debug.*;
 
-public class SphereApp implements EventReceiver, Runnable {
+public abstract class SpherePrefs implements  Runnable, EventReceiver {
 
     /** The default name for the properties file. */
     private static final String DEFAULT_PROPERTIES_FILE = "Panoply.properties";
@@ -23,7 +24,7 @@ public class SphereApp implements EventReceiver, Runnable {
 
     public static AppSphereHandle localsphere;
 
-    public static SphereApp sphereapp;
+    public static SpherePrefs sphereapp;
 
     public Network nc;
 
@@ -208,11 +209,11 @@ public class SphereApp implements EventReceiver, Runnable {
     }
 
     // static method to return the current instance of the SphereApplication
-    public static SphereApp getSphereApp() {
+    public static SpherePrefs getSphereApp() {
         return sphereapp;
     }
 
-    public void setSphereApp(SphereApp sa) {
+    public void setSphereApp(SpherePrefs sa) {
         sphereapp = sa;
     }
 
@@ -272,26 +273,6 @@ public void localSetup(String[] args) {
 
     protected void close() {
         localsphere.shutdown();
-    }
-
-    // EventReceiver interface
-    public void queueEvent(Event evt) {
-        System.out.println("SphereApp queueEvent() method called");
-    }
-
-    public EnumSet getEventInterest() {
-        // TODO Auto-generated method stub
-        return null;
-    }
-
-    /*
-     * (non-Javadoc)
-     * 
-     * @see panoply.event.EventReceiver#getSupplementalEventInterest()
-     */
-    public String[] getSupplementalEventInterest() {
-        // TODO Auto-generated method stub
-        return null;
     }
 
     public void run() { };

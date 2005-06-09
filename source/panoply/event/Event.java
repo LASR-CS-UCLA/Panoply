@@ -46,7 +46,8 @@ public class Event implements Comparable, Serializable {
     public Object attachment;
     protected Vector visitedSpheres = new Vector<SphereID>(5);
     protected UniqueID uid;
-    
+    public boolean paired = false;
+    public boolean directed = false;
     
     public Event() {
         eventproducer = new SphereID(Sphere.getSpherename());
@@ -68,7 +69,7 @@ public class Event implements Comparable, Serializable {
 
     }
     
-    protected UniqueID getUniqueID() {
+    public UniqueID getUniqueID() {
         return uid;   
     }
 

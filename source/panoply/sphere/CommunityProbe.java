@@ -10,7 +10,6 @@ import panoply.event.Event.EventType;
 import panoply.maps.*;
 import panoply.network.Network;
 import panoply.utils.debug.*;
-import panoply.apps.SphereApp;
 
 public class CommunityProbe implements EventReceiver, Runnable{
     Thread myThread;
