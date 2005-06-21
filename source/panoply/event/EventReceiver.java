@@ -16,3 +16,4 @@ public interface EventReceiver extends EventListener {
     public String[] getSupplementalEventInterest();
     
 }
+

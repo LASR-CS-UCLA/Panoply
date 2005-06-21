@@ -30,6 +30,7 @@ import panoply.event.*;
  * 
  * 
  */
+
 public class RelationManager implements Runnable, EventReceiver {
     SphereManager sm; //my parent doorman
     
@@ -283,6 +284,7 @@ public class RelationManager implements Runnable, EventReceiver {
                         sm.queueEvent(new DirectedEvent(evt));
                         continue;
                     } //membership request
+
                 }//membership event
                 
                 else if(evt.getType() == Event.EventType.DIRECTED) {

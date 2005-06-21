@@ -9,6 +9,9 @@ public abstract class SphereApp extends SpherePrefs {
 
     public static SphereApp sphereapp;
     
+    public SphereApp() {
+    	
+    }
     public SphereApp(String [] args) {
         super(args);
     }

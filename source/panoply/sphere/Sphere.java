@@ -16,6 +16,8 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PushbackInputStream;
 import java.io.Reader;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.InvocationTargetException;
 import java.security.KeyManagementException;
 import java.security.KeyStore;
 import java.security.KeyStoreException;
@@ -167,14 +169,31 @@ public class Sphere extends SpherePrefs {
         CommunityProbe cb = new CommunityProbe(mySM);
         mySM.queueEvent(new RegistryEvent(cb));
         
+        String strarr[] = new String[1];
+        
         String defaultapps = SpherePrefs.getProperty("DefaultApps");
         if(defaultapps!=null) {
             StringTokenizer st = new StringTokenizer(defaultapps,",");
             while(st.hasMoreTokens()) {
-                     try {
+            	try {
+            		Class[] params = new Class[1];
+            		params[0] = strarr.getClass();
+            		Object fargs[] = new Object[1];
+            		String foo[] = new String[1];
+            		foo[0] = "";
+            		fargs[0] = foo;
+            		
+            
                         Class appclass = Class.forName(st.nextToken());
-                        SphereApp sa = (SphereApp) appclass.newInstance();
+                        
+                        Constructor appconstructor = appclass.getConstructor(params);
+                        SphereApp sa = (SphereApp) appconstructor.newInstance(fargs);
+                        
                         new Thread(sa).start();
+            	} catch(NoSuchMethodException nsme) {
+            		nsme.printStackTrace(); 
+            	} catch (InvocationTargetException ite) {
+            		ite.printStackTrace();
                     } catch (ClassNotFoundException e) {
                         // TODO Auto-generated catch block
                         e.printStackTrace();

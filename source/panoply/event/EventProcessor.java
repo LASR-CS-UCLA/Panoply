@@ -180,8 +180,10 @@ public class EventProcessor implements Runnable {
             }
             else { 
                 //break loops by setting a sphereID history for the event
-                if(event.checkVisit(sm.sid))
-                    continue;
+                if(event.checkVisit(sm.sid)) {
+                    System.out.println("Tossing event.");
+                	continue;
+                }
                 else //haven't seen this event, mark it visited
                     event.visitedSphere(sm.sid);
             

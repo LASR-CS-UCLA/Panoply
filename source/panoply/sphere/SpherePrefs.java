@@ -25,6 +25,9 @@ public abstract class SpherePrefs implements  Runnable, EventReceiver {
 
     public Network nc;
 
+    public SpherePrefs() {
+    	
+    }
     
     public SpherePrefs(String[] args) {
         try {
