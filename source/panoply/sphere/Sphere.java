@@ -54,7 +54,7 @@ public class Sphere extends SpherePrefs {
     
 	String args[] = null;
     static char password[] = null;
-    public static SpherePrefs sa = SpherePrefs.getSphereApp();
+    public static SphereApp sa = SphereApp.getSphereApp();
 
     static String spherename = null;
     
