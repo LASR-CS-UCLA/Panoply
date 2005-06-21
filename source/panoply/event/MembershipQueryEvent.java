@@ -28,10 +28,8 @@ public class MembershipQueryEvent extends BlockingPairedEvent {
     }
 
     public void queueEvent(Event event) {
-        if(event.supplemental.equals(suppinterest[0])) {
+        if(event.uid.equals(this.uid)) {
             receivedResponse = true;
-            membershipInfo = (SphereHandle[]) event.attachment;
-            if(Debug.on) Debug.println("Got a response.");
         }
     }
 }

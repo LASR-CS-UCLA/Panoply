@@ -22,12 +22,19 @@ public abstract class SpherePrefs implements  Runnable, EventReceiver {
 
     private Interface clientinterface;
 
-    public static AppSphereHandle localsphere;
-
-    public static SpherePrefs sphereapp;
 
     public Network nc;
 
+    
+    public SpherePrefs(String[] args) {
+        try {
+            localSetup(args);
+        } catch (Throwable e) {
+            e.printStackTrace();
+            System.exit(1);
+        }
+    }
+    
     /**
      * Returns the boolean value of a property from the Panoply property file.
      * 
@@ -208,15 +215,7 @@ public abstract class SpherePrefs implements  Runnable, EventReceiver {
         return propsFilename;
     }
 
-    // static method to return the current instance of the SphereApplication
-    public static SpherePrefs getSphereApp() {
-        return sphereapp;
-    }
-
-    public void setSphereApp(SpherePrefs sa) {
-        sphereapp = sa;
-    }
-
+ 
     /**
      * Given the command line arguments, initialize the global data structures,
      * and start the required daemon threads. In particular, the properites file
@@ -232,12 +231,7 @@ public void localSetup(String[] args) {
       boolean measure = false;
       
       readPropertiesFile(getPropsFilename(args));
-      
-      /* look for options */
-      // for (int i = 0; i < args.length ; i++) {
-	  
-      // }
-      
+       
       if (debugLevel > 0) {
          if (Debug.on) {
             Debug.setLevel(debugLevel);
@@ -247,33 +241,7 @@ public void localSetup(String[] args) {
          }
       }
    }
-    /**
-     * Start interface running. Calls <code>initialize()</code> to get
-     * everything ready and then calls the Interface code to handle any
-     * command-line or graphics interface that might have been requested.
-     * 
-     * @param args
-     *            The command line arguments given to Panoply.
-     * @return No return value.
-     * @see panoply.apps.Interface#createAndStart
-     */
-    protected void initialize(String[] args, EventReceiver er) {
-        try {
-            localSetup(args);
-        } catch (Throwable e) {
-            e.printStackTrace();
-            System.exit(1);
-        }
 
-        Network localnet = new Network("local", "lo");
-        localnet.setPort(SphereAppInterface.APP_INCOMING_PORT);
-        localsphere = new AppSphereHandle(localnet, er);
-
-    }
-
-    protected void close() {
-        localsphere.shutdown();
-    }
-
+   
     public void run() { };
 }

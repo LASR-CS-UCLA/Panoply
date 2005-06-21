@@ -284,6 +284,7 @@ public class RelationManager implements Runnable, EventReceiver {
                         continue;
                     } //membership request
                 }//membership event
+                
                 else if(evt.getType() == Event.EventType.DIRECTED) {
                     if(Debug.on) Debug.println("RelationManager: got a directed event");
                     DirectedEvent de = (DirectedEvent) evt;

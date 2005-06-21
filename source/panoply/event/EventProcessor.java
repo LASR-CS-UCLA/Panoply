@@ -69,9 +69,23 @@ public class EventProcessor implements Runnable {
         eventQueue.offer(event); //insert the incoming event into the queue
     }
     
-    public void removeEventRecipient(EventReceiver er) {
-        
+    public void removeRecipient(EventReceiver er) { //pointer based removal (use exact object)
+        //iterate through baseEventReceivers;
+        for(int i = 0; i<numOfEventTypes; i++) {
+                if(baseEventReceivers[i].contains(er)) {
+                    baseEventReceivers[i].remove(er);
+                }
+        }
+       //search supplementalReceivers
+        if(supplementalReceivers.containsValue(er)) {
+            if(Debug.on) Debug.println("EventProcessor: Removing value from supplemental rcvrs");
+            Collection supprecvrs = supplementalReceivers.values();
+            supprecvrs.remove(er); 
+        }
     }
+                    
+        
+    
     
     public void registerEventRecipient(EventReceiver er) {
         String[] supplemental = null;

@@ -59,7 +59,8 @@ public class Sphere extends SpherePrefs {
     static String spherename = null;
     
 	public Sphere(String[] args) throws SphereConfigurationException {
-		this.args = args;
+        super(args);
+        this.args = args;
         //sa = new SphereApp();
         this.localSetup(args);
         spherename = getProperty("SphereName");
