@@ -4,6 +4,7 @@ package panoply.apps;
 import java.io.*;
 import panoply.event.*;
 import panoply.network.*;
+import panoply.sphere.SphereApp;
 import panoply.sphere.SpherePrefs;
 import panoply.test.*;
 import panoply.utils.debug.*;
@@ -30,7 +31,7 @@ public class CommandLineInterface extends Interface {
 
     
     protected Interface runInterface() {
-      SpherePrefs sa = SpherePrefs.getSphereApp();
+      SphereApp sa = SphereApp.getSphereApp();
         setupThread(Thread.currentThread());
       try {
 	  while(true) {

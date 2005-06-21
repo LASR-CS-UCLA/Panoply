@@ -173,7 +173,7 @@ public class Sphere extends SpherePrefs {
             while(st.hasMoreTokens()) {
                      try {
                         Class appclass = Class.forName(st.nextToken());
-                        SpherePrefs sa = (SpherePrefs) appclass.newInstance();
+                        SphereApp sa = (SphereApp) appclass.newInstance();
                         new Thread(sa).start();
                     } catch (ClassNotFoundException e) {
                         // TODO Auto-generated catch block
