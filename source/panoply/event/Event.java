@@ -39,7 +39,7 @@ public class Event implements Comparable, Serializable {
     EventType type;
     EventSubType subType;
     String supplemental;
-    SphereID eventproducer; //who created this event?
+    public SphereID eventproducer; //who created this event?
     //EventSignature signature; //signature over the serialized event
     
     long eventID;
@@ -50,12 +50,14 @@ public class Event implements Comparable, Serializable {
     public boolean directed = false;
     
     public Event() {
+        super();
         eventproducer = new SphereID(Sphere.getSpherename());
         uid = new UniqueID();
     };
     
     public Event(EventType et, EventSubType est) {
         super();
+        eventproducer = new SphereID(Sphere.getSpherename());
         type = et;
         subType = est;
         supplemental = null;
@@ -64,6 +66,7 @@ public class Event implements Comparable, Serializable {
 
     public Event(EventType et, String supp) {
         super();
+        eventproducer = new SphereID(Sphere.getSpherename());
         type = et;
         supplemental = supp;
 
@@ -123,5 +126,23 @@ public class Event implements Comparable, Serializable {
             return true;
         else return false;
         
+    }
+    
+    public void resetVisit() {
+        visitedSpheres.remove(visitedSpheres.size()-1);
+    }
+    
+    public void dumpPath() {
+        for(int i = 0;i < visitedSpheres.size();i++)
+            System.out.println("Sphere: " + (SphereID) visitedSpheres.elementAt(i));
+    }
+    
+    public SphereID[] getVisitedSpheres() {
+        int vsnum = visitedSpheres.size();
+        SphereID [] path = new SphereID[vsnum];
+        for(int i = 0; i<vsnum; i++) {
+            path[i] = (SphereID) visitedSpheres.elementAt(i);
+        }
+        return path;
     }
 }

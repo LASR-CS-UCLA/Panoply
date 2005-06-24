@@ -53,7 +53,10 @@ public class PreferredJoinPolicy implements EventReceiver, Runnable{
             return;
         if(evt.getSubType() != Event.EventSubType.DISCOVERY)
             return;
-        else eventQueue.add(evt);
+        else { 
+            eventQueue.add(evt);
+            myThread.interrupt();
+        }
         
     }
 
@@ -66,7 +69,11 @@ public class PreferredJoinPolicy implements EventReceiver, Runnable{
         while (!shutdown) {
             evt = eventQueue.poll();
             if (evt == null) {
-                Thread.yield();
+                try {
+                    Thread.sleep(1000);
+                } catch (InterruptedException e) {
+                    
+                }
                 continue;
             } else {
                 time = System.currentTimeMillis();

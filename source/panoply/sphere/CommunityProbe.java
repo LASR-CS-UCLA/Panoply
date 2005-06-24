@@ -45,7 +45,12 @@ public class CommunityProbe implements EventReceiver, Runnable{
     public void queueEvent(Event evt) {
         if((evt.getSubType() != Event.EventSubType.DISCOVERY) && (evt.getType() != Event.EventType.APPLICATION))
             return;
-        else eventQueue.add(evt);
+        else { 
+            synchronized(eventQueue) {
+            eventQueue.offer(evt);
+            eventQueue.notifyAll();
+            }
+        }
         
     }
 
@@ -60,17 +65,23 @@ public class CommunityProbe implements EventReceiver, Runnable{
         CommunityMap map = new CommunityMap();
         CommunityMap best = null;
         while (!shutdown) {
+            synchronized(eventQueue) {
             evt = eventQueue.poll();
             if (evt == null) {
-                Thread.yield();
+                try {
+                    eventQueue.wait();
+                } catch (InterruptedException e) {
+                
+                }
                 continue;
-            } else {
+            }
+            else {
                 if(!probing) {
                     if(evt.getType() == EventType.EXTERNAL && evt.getSubType() == Event.EventSubType.DISCOVERY) {
                         best = cmc.findBestCommunity((Network[]) evt.getAttachment());
                         if(best != null) {
-                            //System.out.println("Network is " + best.getCommunityNetwork().getNetworkdesc());
-
+                            System.out.println("Network is " + best.getCommunityNetwork().getNetworkdesc());
+                            System.out.println("Network: " + best.getCommunityNetwork().gwString());    
                             if(joining) {
                                 if(Debug.on) Debug.println("Joining "+best.getCommunityNetwork().getNetworkdesc()+" sphere.");
                                 JoinEvent je = new JoinEvent(best.getCommunityNetwork());
@@ -104,8 +115,8 @@ public class CommunityProbe implements EventReceiver, Runnable{
                             continue;
                         }
                 } // end probing
-            }//event wasn't null
-           
+              }//event wasn't null
+            } //synchronization
         } //not killed
     } //end of run
 }

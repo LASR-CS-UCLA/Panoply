@@ -14,6 +14,7 @@ import java.io.ObjectOutputStream;
 import panoply.network.Network;
 import panoply.event.*;
 import java.io.*;
+import java.net.ConnectException;
 import java.net.Socket;
 import java.util.Enumeration;
 import java.util.Queue;
@@ -35,25 +36,35 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
     ObjectOutputStream oos = null;
     ObjectInputStream ois = null;
     EventReceiver er;
-    Thread ashthread;
+    public volatile Thread ashthread;
     boolean killed = false;
     
     public AppSphereHandle(Network netdesc, EventReceiver recvr) {
         super(netdesc);
+        boolean connected = false;
         er = recvr; //application event receiver to pass events down
         internal = netdesc;
         queuedevents = new PriorityBlockingQueue<Event>();
-        try {
-            sock = connectInternal(SocketFactory.getDefault());
-            os = sock.getOutputStream();
-            oos = new ObjectOutputStream(os);
-            oos.flush();
-            sock.getOutputStream().flush();
-            is = sock.getInputStream();
-            ois = new ObjectInputStream(is);
-            ashthread = new Thread(this);
-            ashthread.start();
-        } catch (IOException ie) {ie.printStackTrace(); }
+        while(!connected) {
+            
+                try { sock = connectInternal(SocketFactory.getDefault());
+                
+                connected = true;
+                
+                os = sock.getOutputStream();
+                oos = new ObjectOutputStream(os);
+                oos.flush();
+                sock.getOutputStream().flush();
+                is = sock.getInputStream();
+                ois = new ObjectInputStream(is);
+                ashthread = new Thread(this);
+                ashthread.start();
+            } catch(ConnectException ie) { 
+                continue;     
+            } catch(IOException ie) {
+                ie.printStackTrace();
+                }
+        }
     }
     
     //Queue an outbound event for this sphere
@@ -67,6 +78,10 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
         if(er == null) {System.err.println("AppSphereHandle: called queueEvent with null handler specified"); return;}
         er.queueEvent(event);
         
+    }
+    
+    public void setReceiver(EventReceiver er) {
+        this.er = er;
     }
     
     public void flushEvents() {
@@ -112,7 +127,11 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
             } catch (IOException ie) {
                 ie.printStackTrace();
             }
-            Thread.yield();
+            try {
+                Thread.sleep(500);
+            } catch (InterruptedException e) {
+                
+            }
         }
     }
 

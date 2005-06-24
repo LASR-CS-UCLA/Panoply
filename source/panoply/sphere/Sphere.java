@@ -69,6 +69,7 @@ public class Sphere extends SpherePrefs {
         if(spherename == null) {
             throw new SphereConfigurationException("No SphereName specified in properties!");
         }
+        System.out.println("Starting Sphere " + spherename);
             
             
         mySM = new SphereManager(spherename, args[0], password);
@@ -208,7 +209,14 @@ public class Sphere extends SpherePrefs {
             }
         }
 
-        while(sphere.mySM.dmlaunched != true) Thread.yield(); //wait for DM to come up
+        while(sphere.mySM.dmlaunched != true) { 
+            
+            try {
+                Thread.sleep(500); //wait for DM to come up
+            } catch (InterruptedException e) {
+             
+            } 
+        }
         String parents = SpherePrefs.getProperty("ParentSpheres");
         if(parents!=null) {
             StringTokenizer st = new StringTokenizer(parents,",");
@@ -223,7 +231,11 @@ public class Sphere extends SpherePrefs {
     }
 
     public static String getSpherename() {
-        if(spherename==null) return "empty";
+        if(spherename==null)  { 
+            if(SphereApp.getSphereApp() == null) 
+                    return "empty";
+            else return "SphereApp";
+        }
         else return spherename;
     }
     public EnumSet<Event.EventType> getEventInterest() { return null; }

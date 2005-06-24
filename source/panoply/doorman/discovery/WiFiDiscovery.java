@@ -29,16 +29,16 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
     LinkedList<BeaconMeasurement> observednets;
     BeaconMeasurement lastreport;
     long windowsize; 
-    
+    Thread wfthread;
     public WiFiDiscovery() {
         super();
-        Thread T = new Thread(this);
+        wfthread = new Thread(this);
         lastreport = null;
         observednets = new LinkedList();
         
         //how much history to keep, in milliseconds
         windowsize = SpherePrefs.getIntProperty("WifiDiscoveryWindow", 2500);
-        T.start();
+        wfthread.start();
     }
     
     public void setDoorman(Doorman dm) {
@@ -51,6 +51,9 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
             lastreport = null;
             open();
             running = true;
+            synchronized(observednets) {
+                observednets.notifyAll();
+            }
             
         } catch (SpotterException e) {
             // TODO Auto-generated catch block
@@ -94,9 +97,20 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
                     dm.queueEvent(evt);
                     lastreport = m;
                 }
-				Thread.yield();
-			}
-            Thread.yield();
+				try {
+                    synchronized(observednets) {
+                    observednets.wait();
+                    }
+                } catch (InterruptedException e) {
+                }
+            }
+            try {
+                synchronized(observednets) {
+                    observednets.wait();
+                }
+            } catch (InterruptedException e) {
+             
+            }
         }
         
     }

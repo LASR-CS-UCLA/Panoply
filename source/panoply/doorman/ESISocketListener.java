@@ -21,10 +21,13 @@ import javax.net.ssl.SSLSocket;
 public class ESISocketListener implements Runnable {
 	ServerSocket ssock;
 	Doorman dm;
-	public ESISocketListener(ServerSocket ss, Doorman doorman) {
+    Thread eslthread;
+    public ESISocketListener(ServerSocket ss, Doorman doorman) {
 		ssock = ss;
 		dm = doorman;
-	}
+        eslthread = new Thread(this);
+        eslthread.start();
+    }
 
 	public void run() {
 		SSLSocket sock;
@@ -41,6 +44,7 @@ public class ESISocketListener implements Runnable {
 			} catch (IOException ie) {
 				ie.printStackTrace();
 			}
+            Thread.yield();
 		}
 
 	}

@@ -26,7 +26,7 @@ public class SphereManager implements Runnable {
     SphereAppInterface sai;
     Thread eventprocessorthread;
 	Thread saithread;
-    Thread rmthread;
+    
 	public String spherename; //store the sphere's name
 	public String sphereif;   //assuming single interface initially
     
@@ -49,9 +49,7 @@ public class SphereManager implements Runnable {
         
         
         eventprocessor = new EventProcessor(this);
-	    eventprocessorthread = new Thread(eventprocessor);
-	    eventprocessorthread.start();
-        
+	    
         isi = new InternalSphereInterface(this); //ISI launches own listener
         doorman = new Doorman(this); //DM launches own listeners
         
@@ -64,8 +62,7 @@ public class SphereManager implements Runnable {
         
         //Create and start RelationManager
         relationmanager = new RelationManager(this);
-        Thread rmthread = new Thread(relationmanager);
-        rmthread.start();
+        
         
 	    
 	}

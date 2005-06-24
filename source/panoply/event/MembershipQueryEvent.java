@@ -8,8 +8,8 @@ import panoply.utils.debug.Debug;
 
 public class MembershipQueryEvent extends BlockingPairedEvent {
     
-    SphereHandle[] membershipInfo = null;
-    SphereHandle target = null;
+    //public SphereHandle[][] membershipInfo = null;
+    //SphereHandle target = null;
     private boolean receivedResponse = false;
     public MembershipQueryEvent() {
         super();
@@ -23,13 +23,17 @@ public class MembershipQueryEvent extends BlockingPairedEvent {
 
     public void waitForResponse() {
         while(!receivedResponse) {
-            Thread.yield();
+            try {
+                Thread.sleep(500);
+            } catch (InterruptedException e) {
+            }
         }
     }
 
     public void queueEvent(Event event) {
         if(event.uid.equals(this.uid)) {
             receivedResponse = true;
+            //membershipInfo = (SphereHandle[][]) event.attachment;
         }
     }
 }

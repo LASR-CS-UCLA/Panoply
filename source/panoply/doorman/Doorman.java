@@ -28,19 +28,24 @@ public class Doorman implements Runnable, EventReceiver {
     protected String spherename;
 
     protected String sphereif;
+
     public boolean esistarted = false;
+
     JoinManager joinmgr;
+
     PriorityBlockingQueue<Event> eventQueue;
-    
+
     DiscoveryManager discmgr;
+
     ExternalSphereInterface esi = null;
+
     Thread dmthread;
-    
+
     public Doorman(SphereManager spheremgr) {
         Event registryevent = new Event(); // create registry event so we get
-                                            // our events
+        // our events
         eventQueue = new PriorityBlockingQueue<Event>(100); // thread safe queue
-                                                            // for events
+        // for events
 
         registryevent.setType(Event.EventType.EVENT);
         registryevent.setSubType(Event.EventSubType.REGISTER);
@@ -50,10 +55,10 @@ public class Doorman implements Runnable, EventReceiver {
         spherename = sm.spherename;
         sphereif = sm.sphereif;
 
-        //TODO: isinet might be null?? coordinate ESI/ISI
+        // TODO: isinet might be null?? coordinate ESI/ISI
         isinet = sm.getISInet(); // Get the external SphereManager network
-                                    // structure
-        
+        // structure
+
         // start the discovery and advertisement managers
         discmgr = new DiscoveryManager(this);
         // AdvertManager advertmgr = new AdvertManager(this);
@@ -61,38 +66,50 @@ public class Doorman implements Runnable, EventReceiver {
         // Start the join manager so we don't have to do lots of extra crypto
         // init work.
         joinmgr = new JoinManager(this, sm);
-        
 
-        //      TODO: this needs better management
-        //if the selected network interface for the DM is bound, start the ESI
-        //QUESTION: multiple ESIs?
-        if(sm.netif.isBound)
+        // TODO: this needs better management
+        // if the selected network interface for the DM is bound, start the ESI
+        // QUESTION: multiple ESIs?
+        if (sm.netif.isBound)
             this.startESI();
-        
+
         dmthread = new Thread(this);
         dmthread.start();
-        sm.dmlaunched = true; //set the flag to let apps know the doorman is launched
-        
+        sm.dmlaunched = true; // set the flag to let apps know the doorman is
+        // launched
+
     }
 
     protected void startESI() {
-//      start our external Sphere Interface
-        
+        // start our external Sphere Interface
+
         esi = new ExternalSphereInterface(this, sm);
         esistarted = true;
     }
-    
+
     public void run() {
         Event evt;
         while (true) {
-            evt = eventQueue.poll();
-            if (evt == null) {
-                Thread.yield();
+            
+                evt = eventQueue.poll();
+                if (evt == null) {
+
+                    try {
+                        synchronized(eventQueue) {
+                        eventQueue.wait();  //Thread.sleep(15000);
+                        }
+                        } catch (InterruptedException e) {
+                        if (Debug.on)
+                            Debug.println("Doorman: waking up");
+                        continue;
+                    }
+                
+
                 continue;
             } else {
                 if (evt.getType() == Event.EventType.DOORMAN) { // DOORMAN
-                                                                // events stop
-                                                                // here
+                    // events stop
+                    // here
                     if (evt.getSubType() == Event.EventSubType.REQUEST) {
                         if (evt instanceof JoinEvent) {
                             JoinEvent je = (JoinEvent) evt;
@@ -113,7 +130,7 @@ public class Doorman implements Runnable, EventReceiver {
                             continue;
                         }
                         continue;
-                    } else if (evt.getSubType()==Event.EventSubType.DISCOVERY) {
+                    } else if (evt.getSubType() == Event.EventSubType.DISCOVERY) {
                         if (evt instanceof DiscoveryControl) {
                             if (evt.getAttachment() == Event.EventSubType.STOP)
                                 discmgr.stop();
@@ -123,7 +140,8 @@ public class Doorman implements Runnable, EventReceiver {
 
                         continue;
                     }
-                    continue; //DOORMAN event stop at DOORMAN, do not propagate
+                    continue; // DOORMAN event stop at DOORMAN, do not
+                    // propagate
                 }
                 sm.queueEvent(evt); // pass the event up
             }
@@ -136,15 +154,19 @@ public class Doorman implements Runnable, EventReceiver {
 
     public void acquiredCandidate(InetAddress ia, JoinEvent je) {
         // alert the sphere manager that we have a new candidate
-        sm.queueEvent(new CandidateEvent(ia,je));
+        sm.queueEvent(new CandidateEvent(ia, je));
     }
 
     public void achievedCandidateStatus(SphereHandle sh, JoinEvent response) {
         sm.queueEvent(new CandidateEvent(sh));
     }
 
-    public void queueEvent(Event evt) {
+    public  void queueEvent(Event evt) {
+        synchronized(eventQueue) {
         eventQueue.offer(evt);
+        eventQueue.notifyAll();
+        }
+        
     }
 
     public EnumSet<Event.EventType> getEventInterest() {

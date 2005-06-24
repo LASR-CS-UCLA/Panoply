@@ -31,6 +31,8 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
     
     transient ObjectInputStream ois = null;
     
+    public volatile Thread shthread;
+    
     public SphereHandle(Network netdesc) {
         external = netdesc;
         queuedevents = new PriorityBlockingQueue(20);
@@ -98,6 +100,11 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
     public Socket connectInternal(SocketFactory sf) throws IOException {
         sock = sf.createSocket(internal.getGateway(), internal.getPort());
         return sock;
+    }
+
+    public void start() {
+        shthread = new Thread(this);
+        shthread.start();
     }
     
     public void run() {
@@ -181,7 +188,10 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
                 }     
                 Thread.yield();
             } // end of active loop
-            Thread.yield();
+            try {
+                Thread.sleep(5000);
+            } catch (InterruptedException e) {
+             }
         }// running loop
     }
     
@@ -254,6 +264,7 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
     
     public void setActive(boolean active) {
         this.active = active;
+        
     }
     
     public PriorityBlockingQueue<Event> getQueuedevents() {

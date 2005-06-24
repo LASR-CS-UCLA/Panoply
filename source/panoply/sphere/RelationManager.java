@@ -47,6 +47,7 @@ public class RelationManager implements Runnable, EventReceiver {
     PriorityBlockingQueue<Event> eventQueue;
     Vector parents;
     Vector children;
+    Thread rmthread; 
     
     public RelationManager(SphereManager sm) {
         this.sm = sm;
@@ -62,7 +63,9 @@ public class RelationManager implements Runnable, EventReceiver {
         
         sm.queueEvent(new RegistryEvent(this));
         parents = new Vector(10);
-        children = new Vector(10); 
+        children = new Vector(10);
+        rmthread = new Thread(this);
+        rmthread.start();
     }
     
     /***************************************************************************
@@ -107,7 +110,7 @@ public class RelationManager implements Runnable, EventReceiver {
                 //TODO: replace the sphere handle with a sphere ID
                 sh.setObjectStreams(ois, oos);
                 sh.setActive(true);
-                new Thread (sh).start();
+                sh.start();
                 if(Debug.on) Debug.println("RelationManager: added parent " + sh.sphereid);
                 parents.add(sh);
                 sm.queueEvent(new MemberEvent(MemberEvent.Relation.PARENT, sh));
@@ -204,7 +207,11 @@ public class RelationManager implements Runnable, EventReceiver {
         while(true) {  
             evt = eventQueue.poll();
             if(evt == null) { //nothing in the queue
-                Thread.yield(); //yield to other threads
+                try {
+                    Thread.sleep(1000); //yield to other threads
+                } catch (InterruptedException e) {
+                 
+                } 
                 continue; 
             } else { //begin handing DOORMAN events
                 if(evt.getType()==Event.EventType.DOORMAN) {
@@ -250,7 +257,7 @@ public class RelationManager implements Runnable, EventReceiver {
                                 SphereHandle childsh = (SphereHandle) me.getAttachment();
                                 childsh.setEventReceiver(this);
                                 childsh.setActive(true);
-                                new Thread(childsh).start();
+                                childsh.start();
                                 children.add(childsh);
                                 String[] keys = sm.selectInverseSphereInterest(childsh);
                                 if(Debug.on) {
@@ -280,8 +287,7 @@ public class RelationManager implements Runnable, EventReceiver {
                             relations[1][c] = (SphereHandle) children.elementAt(c);
                         }
                         
-                        evt.attachment = relations;
-                        sm.queueEvent(new DirectedEvent(evt));
+                        sm.queueEvent(new DirectedEvent(evt, new MembershipQueryResponse(relations)));
                         continue;
                     } //membership request
 
@@ -290,14 +296,32 @@ public class RelationManager implements Runnable, EventReceiver {
                 else if(evt.getType() == Event.EventType.DIRECTED) {
                     if(Debug.on) Debug.println("RelationManager: got a directed event");
                     DirectedEvent de = (DirectedEvent) evt;
+                    de.dumpAddress();
                     //reverse source routing by explicit path
+                    
+                    if(Debug.on) { 
+                        Debug.println("RelationManager: dumping event path");
+                        de.dumpPath();
+                    }
+                    
                     if(de.hasNextSphere()) {
                         SphereID next = de.getNextSphere();
                         if(Debug.on) Debug.println("RelationManager: next hop is " + next);
 
+                        while(de.hasNextSphere() && sm.sid.equals(next)) {
+                            next = de.getNextSphere();
+                        }
                         if(sm.sid.equals(next)) { 
-                            if(Debug.on) Debug.println("RelationManager: routing to me");
-                            sm.queueEvent(de.extractEvent());
+                            if(Debug.on) Debug.println("RelationManager: routing to me1");
+                            de.resetVisit();//sm.sid);    
+                            if(Debug.on) Debug.println("RelationManager: dumping reset event path");
+                            de.dumpPath();
+                            
+                            if(!de.hasNextSphere()) {
+                                System.out.println("RelationManager: extracting event from DirEvt");
+                                sm.queueEvent(de.extractEvent());
+                            }
+                            else sm.queueEvent(de);
                             continue;
                         }
                         Enumeration handles = parents.elements();
@@ -321,7 +345,11 @@ public class RelationManager implements Runnable, EventReceiver {
                         }
 
                     } else {
-                        if(Debug.on) Debug.println("RelationManager: routing to me");
+                        if(Debug.on) Debug.println("RelationManager: routing to me2");
+                        de.resetVisit();
+                        if(Debug.on) Debug.println("RelationManager: dumping reset event path");
+                        de.dumpPath();
+                 
                         sm.queueEvent(de.extractEvent());
                     }
                         continue;

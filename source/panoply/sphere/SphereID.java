@@ -46,9 +46,13 @@ public class SphereID implements Serializable {
     }
     
     public boolean equals(Object o) {
+      
     	SphereID test = (SphereID) o;
-    	if(test.readablename.equals(this.readablename)) return true;
-    	else return false;
+    	
+        if(test.readablename.equals(this.readablename)) return true;
+            return false;   
+        
+        
     	}
     
 }

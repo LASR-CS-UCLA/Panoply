@@ -16,13 +16,4 @@ public class PairedEvent extends Event {
         //was the event local?
     }
  
-    static Event generateResponse(PairedEvent ping) {
-        Event pong = null;
-        if(ping.visitedSpheres.size() > 1)  {//not a local event, send a DirectedEvent as a reponse
-            pong = new DirectedEvent(ping);
-        } else { //event was local
-            
-        }
-        return pong;    
-    }
 }

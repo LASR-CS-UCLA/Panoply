@@ -21,7 +21,7 @@ public class EventProcessor implements Runnable {
     int numOfEventTypes = eventTypes.length; 
     Vector<EventReceiver> []baseEventReceivers = new Vector[numOfEventTypes]; //event receivers for principal types
     Hashtable<String,Vector<EventReceiver>> supplementalReceivers = new Hashtable<String,Vector<EventReceiver>>(10); //application specific receivers
-    
+    Thread epthread;
     /* EventProcessor constructor
      * 
      */    
@@ -60,6 +60,8 @@ public class EventProcessor implements Runnable {
             }
         }
         );
+        epthread = new Thread(this);
+        epthread.start();
     }
     
     /* queueEvent
@@ -67,6 +69,7 @@ public class EventProcessor implements Runnable {
      */
     public void queueEvent(Event event) {
         eventQueue.offer(event); //insert the incoming event into the queue
+        epthread.interrupt();
     }
     
     public void removeRecipient(EventReceiver er) { //pointer based removal (use exact object)
@@ -175,12 +178,17 @@ public class EventProcessor implements Runnable {
         while(true) {             
             event = eventQueue.poll();
             if(event == null) {
-                Thread.yield();
+                try {
+                    Thread.sleep(250);
+                } catch (InterruptedException e) {
+                 continue;
+                } 
                 continue; 
             }
             else { 
                 //break loops by setting a sphereID history for the event
                 if(event.checkVisit(sm.sid)) {
+                    event.dumpPath();
                     System.out.println("Tossing event.");
                 	continue;
                 }
@@ -188,7 +196,7 @@ public class EventProcessor implements Runnable {
                     event.visitedSphere(sm.sid);
             
                 
-                //if(Debug.on) Debug.println("EventProcessor: Processing queued event " + event.getType() +"," +event.getSubType());
+                if(Debug.on) Debug.println("EventProcessor: Processing queued event " + event.getType() +"," +event.getSubType());
                 
                     if(event.supplemental != null) {
                         if(Debug.on) Debug.println("EventProcessor: supp event is of type " + event.supplemental);
