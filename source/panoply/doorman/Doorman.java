@@ -126,6 +126,8 @@ public class Doorman implements Runnable, EventReceiver {
                             try {
                                 //are we connected and configured?
                                 if(!(sif.hasRoute() && sif.routeAvailable())) {  
+                                    discmgr.pause();
+                                    //queueEvent(new ConnectivityUpdate(Event.EventSubType.PAUSE));
                                     Debug.println("Doorman: configuring interface");
                                 //configure interface
 
@@ -147,7 +149,7 @@ public class Doorman implements Runnable, EventReceiver {
                                     }
                                 if(Debug.on) Debug.println("Doorman: DHCP succeeded");
                                 }
-                                
+                                discmgr.unpause();
                                 //attempt to join to the specified sphere
                                 Debug.println("Doorman: joining network********");
 

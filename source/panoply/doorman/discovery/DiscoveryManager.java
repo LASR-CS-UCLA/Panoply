@@ -28,6 +28,7 @@ public class DiscoveryManager implements Runnable {
     ArrayList<DiscoveryInterface> discoveryifs;
     Thread discmgr;
     protected boolean killed;
+    protected boolean paused;
     
     public DiscoveryManager(Doorman dm) {
         this.dm = dm;
@@ -72,7 +73,7 @@ public class DiscoveryManager implements Runnable {
         boolean hasconnection = false;
         while(!killed) {
             while(dm.findconnections && !killed) {
-                if(dm.sif.hasRoute() && dm.sif.routeAvailable()) {
+                if(dm.sif.hasRoute() && dm.sif.routeAvailable() && !paused) {
                     if(!hasconnection) { //transition from disconnected to connected
                         dm.queueEvent(new ConnectivityUpdate(Event.EventSubType.SUCCESS));
                         stop();
@@ -86,7 +87,7 @@ public class DiscoveryManager implements Runnable {
                     }
                 } else { //we're looking for networks
                     hasconnection = false;
-                    if(dm.findconnections) { 
+                    if(dm.findconnections && !paused) { 
                         if(Debug.on) Debug.println("DiscoveryManager: requesting connectivity update");
                         dm.queueEvent(new ConnectivityUpdate(Event.EventSubType.REQUEST));
                         start();
@@ -98,6 +99,17 @@ public class DiscoveryManager implements Runnable {
         
     }
     
+    
+    public void pause() {
+        paused = true;
+        stop();
+    }
+    
+    public void unpause() {
+        paused = false;
+        start();
+        
+    }
     /******************************************************************
      * start -- this method starts all configured discovery interfaces. 
      *
