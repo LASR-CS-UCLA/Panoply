@@ -273,7 +273,8 @@ public class RelationManager implements Runnable, EventReceiver {
                     } //update
                     if(evt.getSubType() == Event.EventSubType.REQUEST) {
                         //we've got a membership request
-                        if(Debug.on) Debug.println("RelationManager: Got a membership request.");
+                        if(Debug.on) { Debug.println("RelationManager: Got a membership request from"); evt.dumpPath(); }
+                        
                         SphereHandle [][]relations = new SphereHandle[2][];
                         relations[0] = new SphereHandle[parents.size()];
                         relations[1] = new SphereHandle[children.size()];
