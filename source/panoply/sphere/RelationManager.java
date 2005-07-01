@@ -338,7 +338,7 @@ public class RelationManager implements Runnable, EventReceiver {
                         while(handles.hasMoreElements()) {
                             SphereHandle shandle = (SphereHandle) handles.nextElement();
                             if(shandle.sphereid.equals(next)) {
-                                if(Debug.on) Debug.println("RelationManager: routing to " + shandle);
+                                if(Debug.on) Debug.println("RelationManager: routing to " + shandle.sphereid.readablename);
                                 shandle.queueEvent(evt);
                                 continue;
                             }
