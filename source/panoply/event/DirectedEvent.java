@@ -71,6 +71,7 @@ public class DirectedEvent extends Event {
         Event evt = (Event) attachment;
         if(Debug.on) Debug.println("DirectedEvent:  Extracting "  + evt.getType() +"," +evt.getSubType());
         evt.visitedSpheres = this.visitedSpheres; //copy the event path to the extract event
+        evt.setSupplemental(supplemental);//set supplemental so we look for supplemental receivers
         return evt;
     }
 }

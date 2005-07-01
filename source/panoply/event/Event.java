@@ -35,7 +35,7 @@ public class Event implements Comparable, Serializable {
                                UNREGISTER, REQUEST, RESPONSE, IN, OUT, 
                                ERROR, SUCCESS}
    
-    
+    //long serialVersionUID = 
     EventType type;
     EventSubType subType;
     String supplemental;
