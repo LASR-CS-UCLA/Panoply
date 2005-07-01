@@ -118,7 +118,7 @@ public class Event implements Comparable, Serializable {
     }
 
     public void visitedSphere(SphereID sid) {
-        visitedSpheres.add(sid);
+        visitedSpheres.add(0,sid);
     }
     
     public boolean checkVisit(SphereID sid) {
@@ -129,7 +129,7 @@ public class Event implements Comparable, Serializable {
     }
     
     public void resetVisit() {
-        visitedSpheres.remove(visitedSpheres.size()-1);
+        visitedSpheres.remove(0);
     }
     
     public void dumpPath() {

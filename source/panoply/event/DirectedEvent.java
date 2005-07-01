@@ -42,7 +42,7 @@ public class DirectedEvent extends Event {
         this.dumpAddress();
         if(Debug.on)
         for(int i = 0; i<path.length; i++) {
-            address.add(i,path[i]);
+            address.add(i,path[path.length-i-1]);
 //            System.out.println("DE: " + path[i]);
 //            
         }
