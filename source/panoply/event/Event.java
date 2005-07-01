@@ -128,6 +128,9 @@ public class Event implements Comparable, Serializable {
         
     }
     
+    public Vector getPath() {
+        return visitedSpheres;
+    }
     public void resetVisit() {
         visitedSpheres.remove(0);
     }
