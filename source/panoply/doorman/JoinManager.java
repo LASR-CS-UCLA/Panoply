@@ -58,7 +58,7 @@ public class JoinManager {
      * internal manager, and we pass back to our SphereManager.
      **************************************************************************/
 
-    public void join(SphereHandle sh) throws UnknownHostException {
+    public void join(SphereHandle sh) throws UnknownHostException, SocketException {
         BufferedReader br = null;
         BufferedWriter bw = null;
         String result;
@@ -70,18 +70,28 @@ public class JoinManager {
         // provide any necessary credentials
 
         je_query = new JoinEvent();
+        SSLSocket sock = null;
+        
+        
+        
         try {
-            SSLSocket sock = (SSLSocket) sh.connectExternal(sf);
+            sock = (SSLSocket) sh.connectExternal(sf);
+        } catch (SocketException se) {
+            throw se;
+        } catch (IOException ie) {
+            ie.printStackTrace();
+           
+        }
 
-            sock.setUseClientMode(true);
-            sock.startHandshake();
+        sock.setUseClientMode(true);
+        try {
+        sock.startHandshake();
             
             try {
                 ois = new ObjectInputStream(sock.getInputStream());
                 oos = new ObjectOutputStream(sock.getOutputStream());
                 } catch (IOException ioe) {ioe.printStackTrace();}
                 try {
-                    try {
                         oos.writeObject(je_query);
                         je_resp = (JoinEvent) ois.readObject();
                         if(Debug.on) Debug.println("JoinManager: completed SSL handshake with ESI.");
@@ -90,15 +100,15 @@ public class JoinManager {
                         sh.setInternal(je_resp.getNetwork());
         	            dm.achievedCandidateStatus(sh,je_resp);
                     
-                    } catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();}
-                }       catch (IOException ioe) {ioe.printStackTrace();}  
-                finally {
-                    sock.close();
+                    } catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();} 
+        } catch (IOException ie) {ie.printStackTrace();}
+                    finally {
+                    try {
+                        sock.close();
+                    } catch (IOException ie) {ie.printStackTrace();}
                 }
 
-	        } catch (IOException ie) {
-	            ie.printStackTrace();
-	        }
+	        
 }
         
 

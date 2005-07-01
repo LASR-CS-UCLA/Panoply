@@ -68,8 +68,10 @@ public class EventProcessor implements Runnable {
      * Called by SphereManager as new events are generated or delivered
      */
     public void queueEvent(Event event) {
-        eventQueue.offer(event); //insert the incoming event into the queue
-        epthread.interrupt();
+        synchronized(eventQueue) {
+            eventQueue.offer(event); //insert the incoming event into the queue
+            eventQueue.notifyAll();
+        }
     }
     
     public void removeRecipient(EventReceiver er) { //pointer based removal (use exact object)
@@ -176,54 +178,51 @@ public class EventProcessor implements Runnable {
         Event event;
         Vector<EventReceiver> receivers;
         while(true) {             
-            event = eventQueue.poll();
-            if(event == null) {
-                try {
-                    Thread.sleep(250);
-                } catch (InterruptedException e) {
-                 continue;
-                } 
-                continue; 
-            }
-            else { 
-                //break loops by setting a sphereID history for the event
-                if(event.checkVisit(sm.sid)) {
-                    event.dumpPath();
-                    System.out.println("Tossing event.");
-                	continue;
+            synchronized(eventQueue) {
+                event = eventQueue.poll();
+                if(event == null) {
+                    try {
+                        eventQueue.wait();
+                    } catch (InterruptedException e) {
+                     continue;
+                    } 
+                    continue; 
                 }
-                else //haven't seen this event, mark it visited
-                    event.visitedSphere(sm.sid);
-            
-                
-                if(Debug.on) Debug.println("EventProcessor: Processing queued event " + event.getType() +"," +event.getSubType());
-                
-                    if(event.supplemental != null) {
-                        if(Debug.on) Debug.println("EventProcessor: supp event is of type " + event.supplemental);
-                        receivers = supplementalReceivers.get(event.supplemental);
-                        if(receivers !=null) {
-                            if(Debug.on) Debug.println("EventProcessor: dispatching supp event");
-                            for(EventReceiver er : receivers) {
-                                er.queueEvent(event);
-                                continue;
-                            }
-                        } else {
-                            if(Debug.on) Debug.println("EventProcessor: no receivers for supp event");
-                        }
+                else { 
+                    //break loops by setting a sphereID history for the event
+                    if(event.checkVisit(sm.sid)) {
+                        event.dumpPath();
+                        System.out.println("Tossing event.");
+                    	continue;
                     }
-                
-                
-                    //if(Debug.on) Debug.println("EventProcessor: checking for receivers");
-                    if(event.type!=Event.EventType.APPLICATION) {
-                        receivers = baseEventReceivers[event.type.ordinal()];
-                        if(receivers != null) {
-                            for(EventReceiver er : receivers) {
-                                //if(Debug.on) Debug.println("EventProcessor: dispatching control event");
-                                er.queueEvent(event);
-                                continue;
+                    else //haven't seen this event, mark it visited
+                        event.visitedSphere(sm.sid);
+                    if(Debug.on) Debug.println("EventProcessor: Processing queued event " + event.getType() +"," +event.getSubType());
+                        if(event.supplemental != null) {
+                            if(Debug.on) Debug.println("EventProcessor: supp event is of type " + event.supplemental);
+                            receivers = supplementalReceivers.get(event.supplemental);
+                            if(receivers !=null) {
+                                if(Debug.on) Debug.println("EventProcessor: dispatching supp event");
+                                for(EventReceiver er : receivers) {
+                                    er.queueEvent(event);
+                                    continue;
+                                }
+                            } else {
+                                if(Debug.on) Debug.println("EventProcessor: no receivers for supp event");
                             }
                         }
-                    }
+                        //if(Debug.on) Debug.println("EventProcessor: checking for receivers");
+                        if(event.type!=Event.EventType.APPLICATION) {
+                            receivers = baseEventReceivers[event.type.ordinal()];
+                            if(receivers != null) {
+                                for(EventReceiver er : receivers) {
+                                    //if(Debug.on) Debug.println("EventProcessor: dispatching control event");
+                                    er.queueEvent(event);
+                                    continue;
+                                }
+                            }
+                        }
+                }
             }
         }
     }

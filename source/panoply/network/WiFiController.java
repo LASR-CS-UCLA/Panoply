@@ -30,10 +30,6 @@ public class WiFiController {
         ConfigureWiFiInterface(device,"e,"+essid+",|");
     }
     
-    public void SetWiFiParameters(String essid, int mode, int channel, String wep) {
-        
-        
-    }
 
     protected native void ConfigureWiFiInterface(String device, String params);
 

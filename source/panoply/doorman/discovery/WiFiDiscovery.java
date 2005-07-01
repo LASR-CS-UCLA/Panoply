@@ -1,7 +1,7 @@
     package panoply.doorman.discovery;
 
 import java.util.EnumSet;
-import java.util.Hashtable;
+
 import java.util.LinkedList;
 
 import java.util.Vector;
@@ -17,6 +17,7 @@ import panoply.event.*;
 import panoply.event.Event.EventType;
 import panoply.network.*;
 import panoply.sphere.SpherePrefs;
+import panoply.utils.debug.Debug;
 
 
 import org.placelab.core.*;
@@ -46,13 +47,14 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
     }
     
     public void startDiscovery() {
+        if(Debug.on) Debug.println("WiFiDiscovery: starting discovery");
         try {
             observednets = new LinkedList();
             lastreport = null;
             open();
             running = true;
-            synchronized(observednets) {
-                observednets.notifyAll();
+            synchronized(wfthread) {
+                wfthread.notifyAll();
             }
             
         } catch (SpotterException e) {
@@ -72,16 +74,17 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
 
     public void run() {
         BeaconMeasurement m = null;
-        Event evt = new Event(Event.EventType.EXTERNAL,Event.EventSubType.DISCOVERY);
+        Event evt = null;
         while(true) {
     
-            if(running) {
+            while(running) {
                 try {
-                    //System.out.println("Getting measurements");
+                    System.out.println("Getting measurements");
                     m = (BeaconMeasurement) this.getMeasurement();
                 } catch (SpotterException e) {
                     e.printStackTrace();
                 }
+                //System.out.println(m.toLogString());
                 if(m == null) continue;
                 observednets.addFirst(m); //add to history
                 m = foldMeasurements(observednets,windowsize); 
@@ -90,23 +93,25 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
                 if(lastreport == null || !sameMeasurement(m,lastreport)) {
                     BeaconReading readings[] = m.getReadings();
                     if(readings == null) continue;
-                    //for(BeaconReading wfr : readings)
-                     //   System.out.println(((WiFiReading) wfr).toLogString());
+                     // for(BeaconReading wfr : readings)
+                     //     System.out.println(((WiFiReading) wfr).toLogString());
+                    evt = new Event(Event.EventType.EXTERNAL,Event.EventSubType.DISCOVERY);
                     evt.setAttachment(createNetworks(readings));
                     if(!running) continue;
                     dm.queueEvent(evt);
                     lastreport = m;
                 }
 				try {
-                    synchronized(observednets) {
-                    observednets.wait();
-                    }
+                    Thread.sleep(1000);
                 } catch (InterruptedException e) {
                 }
+                
             }
             try {
-                synchronized(observednets) {
-                    observednets.wait();
+                synchronized(wfthread) {
+                    if(Debug.on) Debug.println("WiFiDiscovery: waiting");
+                    wfthread.wait();
+                    if(Debug.on) Debug.println("WiFiDiscovery: awoke");
                 }
             } catch (InterruptedException e) {
              

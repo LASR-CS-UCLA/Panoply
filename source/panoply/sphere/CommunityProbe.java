@@ -43,7 +43,7 @@ public class CommunityProbe implements EventReceiver, Runnable{
     }
     
     public void queueEvent(Event evt) {
-        if((evt.getSubType() != Event.EventSubType.DISCOVERY) && (evt.getType() != Event.EventType.APPLICATION))
+        if((evt.getSubType() != Event.EventSubType.DISCOVERY) && (evt.getSubType() != Event.EventSubType.UPDATE) && (evt.getType() != Event.EventType.APPLICATION))
             return;
         else { 
             synchronized(eventQueue) {
@@ -80,17 +80,25 @@ public class CommunityProbe implements EventReceiver, Runnable{
                     if(evt.getType() == EventType.EXTERNAL && evt.getSubType() == Event.EventSubType.DISCOVERY) {
                         best = cmc.findBestCommunity((Network[]) evt.getAttachment());
                         if(best != null) {
-                            System.out.println("Network is " + best.getCommunityNetwork().getNetworkdesc());
-                            System.out.println("Network: " + best.getCommunityNetwork().gwString());    
+                            if(Debug.on) Debug.println("CommunityProbe: found network " + best.getCommunityNetwork().getNetworkdesc());
+                            if(Debug.on) Debug.println("CommunityProbe: network gateway is " + best.getCommunityNetwork().gwString());    
                             if(joining) {
-                                if(Debug.on) Debug.println("Joining "+best.getCommunityNetwork().getNetworkdesc()+" sphere.");
+                                if(Debug.on) Debug.println("CommunityProbe: joining "+best.getCommunityNetwork().getNetworkdesc()+" sphere.");
                                 JoinEvent je = new JoinEvent(best.getCommunityNetwork());
-                            assert(je != null);
-                            sm.queueEvent(je);
-                            joining = false;
+                                sm.queueEvent(je);
+                                joining = false;
                             }
                         }
                             continue;
+                    } else if(evt.getType() == EventType.EXTERNAL && evt.getSubType() == Event.EventSubType.UPDATE) {
+                        //respond to Connectivity Updates
+                        
+                        if(!(evt instanceof ConnectivityUpdate)) continue;
+                        if(Debug.on) Debug.println("CommunityProbe: got a connectivity update");
+                        //we got a SUCCESS, so stop join attempts
+                        if(evt.attachment == Event.EventSubType.SUCCESS) joining = false;
+                        //we're looking, so find a network
+                        else if(evt.attachment == Event.EventSubType.REQUEST) joining = true;
                     }
                     else if(evt.getType() == EventType.APPLICATION && evt.getSupplemental().equals(appinterest[0])) {
                         System.out.println("Starting to probe");

@@ -1,5 +1,6 @@
 package panoply.network;
 
+import java.io.IOException;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 
@@ -47,7 +48,15 @@ public class IfController {
 
     //poke DHCP and grab an IP address
     public void startDHCP() {
-        
+
+        Runtime rt = Runtime.getRuntime();
+        String clientapp = "/sbin/dhclient";
+
+        try {
+            (rt.exec("rm /var/state/dhcp/dhclient.leases")).waitFor();
+            (rt.exec(clientapp + " " + device)).waitFor();
+            (rt.exec("killall " + clientapp)).waitFor();
+             } catch (Exception ioe) {ioe.printStackTrace();}
         
     }
 

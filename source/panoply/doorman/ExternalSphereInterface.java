@@ -9,6 +9,7 @@ import java.net.InetAddress;
 import java.net.ServerSocket;
 import javax.net.ssl.*;
 
+import java.util.NoSuchElementException;
 import java.security.*;
 
 import panoply.network.Network;
@@ -20,7 +21,7 @@ import panoply.utils.debug.Debug;
  * @author kfe
  *
  */
-public class ExternalSphereInterface {
+public class ExternalSphereInterface implements Runnable {
     
     KeyManager keymgrs[] = new KeyManager[1];
     TrustManager trustmgrs[] = new TrustManager[1];
@@ -35,13 +36,43 @@ public class ExternalSphereInterface {
     ServerSocket ssock;
     Network esinet;
     SphereManager sm;
+    Doorman dm;
+    protected boolean addrbound = false;
+    Thread esithread; 
     
     public ExternalSphereInterface(Doorman dm, SphereManager sm) {
-        esinet = new Network(dm.spherename, dm.sphereif);
-		esinet.setPort(1066); // ESI port
+        try {
+            esinet = new Network(dm.spherename, dm.sphereif);
+            esinet.setPort(1066); // ESI port
+            addrbound = true;
+        } catch (NoSuchElementException nsee) {
+            //Interface is not yet bound to an address
+        }
+        this.dm = dm;
         this.sm = sm;
         this.password = sm.password;
+       
+        esithread = new Thread(this);
+        esithread.start();
+    }
+    public void run() {
         ESISocketListener esl;
+        if(!addrbound) {
+            synchronized(sr) {
+                try {
+                    sr.wait();
+                } catch (InterruptedException ie) {
+                    
+                }
+            }
+            try {
+                esinet = new Network(dm.spherename, dm.sphereif);
+                esinet.setPort(1066); // ESI port
+                addrbound = true;
+            } catch (NoSuchElementException nsee) {
+                //Interface is not yet bound to an address
+            }
+        }
         try {
             initializeSSL();
         } catch (IOException ie) {
@@ -49,8 +80,19 @@ public class ExternalSphereInterface {
         }
         esl = new ESISocketListener(ss, dm);
         new Thread(esl).start();
+        
     }
     
+    void rebind() {
+        synchronized(sr) {
+            if(!addrbound) {
+                sr.notifyAll();
+            } else {
+                
+            }
+        }
+        
+    }
     
     void initializeSSL() throws IOException {
         FileInputStream fis = null;

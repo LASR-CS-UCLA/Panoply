@@ -1,0 +1,113 @@
+ISI: Found cert localsphere
+EventProcessor: Trying to register event interest
+EventProcessor: got event registry
+SSLContext initialized!
+Found cert localsphere
+EventProcessor: queued incoming event
+EventProcessor: queued incoming event
+ESI: Found cert localsphere
+ESI is at  /131.179.33.191:1066
+panoply.doorman.discovery.WiFiDiscovery
+EventProcessor: Processing queued event
+EventProcessor: checking for receivers
+EventProcessor: dispatching control event
+EventProcessor: Trying to register event interest
+EventProcessor: got event registry
+EventProcessor: Processing queued event
+EventProcessor: checking for receivers
+EventProcessor: dispatching control event
+EventProcessor: Trying to register event interest
+EventProcessor: got event registry
+JoinManager: Found cert localsphere
+BSSID: 00:07:50:d6:5c:3e, SSID: UCLAWLAN
+BSSID: 00:13:10:02:04:a4, SSID: winrfiddemo
+BSSID: b2:77:a4:27:b2:85, SSID: hpsetup
+BSSID: 00:0c:41:d8:0e:72, SSID: linksys-g
+BSSID: 00:0f:3d:41:49:ca, SSID: IMU
+BSSID: 00:0f:f8:58:28:b0, SSID: WING
+BSSID: 00:02:2d:8f:26:27, SSID: WAM-LAN Network
+BSSID: 02:09:89:80:d3:59, SSID: panoply
+BSSID: 00:02:2d:0b:92:c6, SSID: WaveLAN Network
+BSSID: 00:07:85:b3:72:31, SSID: UCLAWLAN
+BSSID: 00:12:7f:39:fa:80, SSID: UCLAWLAN
+BSSID: 00:06:25:25:06:55, SSID: 3803A
+BSSID: 00:11:50:43:7d:d1, SSID: EE209ROUTER
+BSSID: 00:02:2d:93:7d:06, SSID: WaveLAN Network
+BSSID: 00:02:2d:1d:08:3a, SSID: WaveLAN Network
+BSSID: 00:02:2d:8f:25:f1, SSID: WaveLAN Network
+BSSID: 00:07:85:b3:72:a9, SSID: UCLAWLAN
+EventProcessor: queued incoming event
+EventProcessor: Processing queued event
+EventProcessor: checking for receivers
+BSSID: 00:0f:f8:58:28:b0, SSID: WING
+BSSID: 00:11:50:43:7d:d1, SSID: EE209ROUTER
+BSSID: 00:07:85:b3:72:a9, SSID: UCLAWLAN
+BSSID: 00:13:10:02:04:a4, SSID: winrfiddemo
+BSSID: 00:02:2d:1d:08:3a, SSID: WaveLAN Network
+BSSID: 00:07:50:d6:5c:3e, SSID: UCLAWLAN
+BSSID: 00:0c:41:d8:0e:72, SSID: linksys-g
+BSSID: 00:0f:3d:3f:5f:b8, SSID: default
+BSSID: 00:0f:3d:41:49:ca, SSID: IMU
+BSSID: b2:77:a4:27:b2:85, SSID: hpsetup
+BSSID: 00:02:2d:8f:26:27, SSID: WAM-LAN Network
+BSSID: 00:07:85:b3:72:31, SSID: UCLAWLAN
+BSSID: 00:06:25:98:18:c0, SSID: saltair
+BSSID: 00:12:17:31:3c:5e, SSID: westwood
+BSSID: 02:09:89:80:d3:59, SSID: panoply
+BSSID: 00:02:2d:8f:25:f1, SSID: WaveLAN Network
+BSSID: 00:02:2d:0b:92:c6, SSID: WaveLAN Network
+BSSID: 00:12:7f:39:fa:80, SSID: UCLAWLAN
+BSSID: 00:02:2d:93:7d:06, SSID: WaveLAN Network
+BSSID: 00:06:25:25:06:55, SSID: 3803A
+EventProcessor: queued incoming event
+EventProcessor: Processing queued event
+EventProcessor: checking for receivers
+BSSID: 00:06:25:98:18:c0, SSID: saltair
+BSSID: b2:77:a4:27:b2:85, SSID: hpsetup
+BSSID: 00:0c:41:d8:0e:72, SSID: linksys-g
+BSSID: 00:12:17:31:3c:5e, SSID: westwood
+BSSID: 00:0f:3d:3f:5f:b8, SSID: default
+BSSID: 00:0f:f8:58:28:b0, SSID: WING
+BSSID: 02:09:89:80:d3:59, SSID: panoply
+BSSID: 00:02:2d:8f:26:27, SSID: WAM-LAN Network
+BSSID: 00:07:85:b3:72:31, SSID: UCLAWLAN
+BSSID: 00:12:7f:39:fa:80, SSID: UCLAWLAN
+BSSID: 00:06:25:25:06:55, SSID: 3803A
+BSSID: 00:11:50:43:7d:d1, SSID: EE209ROUTER
+BSSID: 00:02:2d:93:7d:06, SSID: WaveLAN Network
+BSSID: 00:0c:41:f2:db:67, SSID: linksys
+BSSID: 00:02:2d:1d:08:3a, SSID: WaveLAN Network
+BSSID: 00:02:2d:8f:25:f1, SSID: WaveLAN Network
+BSSID: 00:07:85:b3:72:a9, SSID: UCLAWLAN
+BSSID: 00:13:10:02:04:a4, SSID: winrfiddemo
+BSSID: 00:07:50:d6:5c:3e, SSID: UCLAWLAN
+BSSID: 00:0f:3d:41:49:ca, SSID: IMU
+BSSID: 00:02:2d:0b:92:c6, SSID: WaveLAN Network
+EventProcessor: queued incoming event
+EventProcessor: Processing queued event
+EventProcessor: checking for receivers
+BSSID: 00:0c:41:f2:db:67, SSID: linksys
+BSSID: 00:0f:66:8d:e9:35, SSID: Floyd
+BSSID: 00:12:17:31:3c:5e, SSID: westwood
+BSSID: 00:06:25:98:18:c0, SSID: saltair
+BSSID: 00:0f:3d:3f:5f:b8, SSID: default
+BSSID: 00:02:2d:93:7d:06, SSID: WaveLAN Network
+BSSID: b2:77:a4:27:b2:85, SSID: hpsetup
+BSSID: 00:0f:f8:58:28:b0, SSID: WING
+BSSID: 02:09:89:80:d3:59, SSID: panoply
+BSSID: 00:02:2d:8f:26:27, SSID: WAM-LAN Network
+BSSID: 00:12:7f:39:fa:80, SSID: UCLAWLAN
+BSSID: 00:11:50:43:7d:d1, SSID: EE209ROUTER
+BSSID: 00:02:2d:8f:25:f1, SSID: WaveLAN Network
+BSSID: 00:02:2d:1d:08:3a, SSID: WaveLAN Network
+BSSID: 00:07:85:b3:72:a9, SSID: UCLAWLAN
+BSSID: 00:0c:41:d8:0e:72, SSID: linksys-g
+BSSID: 00:07:85:b3:72:31, SSID: UCLAWLAN
+BSSID: 00:06:25:25:06:55, SSID: 3803A
+BSSID: 00:13:10:02:04:a4, SSID: winrfiddemo
+BSSID: 00:07:50:d6:5c:3e, SSID: UCLAWLAN
+BSSID: 00:0f:3d:41:49:ca, SSID: IMU
+BSSID: 00:02:2d:0b:92:c6, SSID: WaveLAN Network
+EventProcessor: queued incoming event
+EventProcessor: Processing queued event
+EventProcessor: checking for receivers

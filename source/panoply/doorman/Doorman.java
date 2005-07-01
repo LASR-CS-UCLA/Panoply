@@ -30,7 +30,8 @@ public class Doorman implements Runnable, EventReceiver {
     protected String sphereif;
 
     public boolean esistarted = false;
-
+    public boolean findconnections = true;
+    
     JoinManager joinmgr;
 
     PriorityBlockingQueue<Event> eventQueue;
@@ -40,7 +41,8 @@ public class Doorman implements Runnable, EventReceiver {
     ExternalSphereInterface esi = null;
 
     Thread dmthread;
-
+    public SphereInterface sif;
+    
     public Doorman(SphereManager spheremgr) {
         Event registryevent = new Event(); // create registry event so we get
         // our events
@@ -54,7 +56,8 @@ public class Doorman implements Runnable, EventReceiver {
         sm.queueEvent(registryevent);
         spherename = sm.spherename;
         sphereif = sm.sphereif;
-
+        sif = sm.netif; //grab a local copy of the SphereInterface
+        
         // TODO: isinet might be null?? coordinate ESI/ISI
         isinet = sm.getISInet(); // Get the external SphereManager network
         // structure
@@ -70,7 +73,7 @@ public class Doorman implements Runnable, EventReceiver {
         // TODO: this needs better management
         // if the selected network interface for the DM is bound, start the ESI
         // QUESTION: multiple ESIs?
-        if (sm.netif.isBound)
+        if (sm.netif.isBound)// && sm.netif.hasRoute() && sm.netif.routeAvailable())
             this.startESI();
 
         dmthread = new Thread(this);
@@ -87,6 +90,10 @@ public class Doorman implements Runnable, EventReceiver {
         esistarted = true;
     }
 
+    public void rebindESI() {
+        esi.rebind();
+    }
+    
     public void run() {
         Event evt;
         while (true) {
@@ -96,7 +103,7 @@ public class Doorman implements Runnable, EventReceiver {
 
                     try {
                         synchronized(eventQueue) {
-                        eventQueue.wait();  //Thread.sleep(15000);
+                        eventQueue.wait();  
                         }
                         } catch (InterruptedException e) {
                         if (Debug.on)
@@ -117,7 +124,36 @@ public class Doorman implements Runnable, EventReceiver {
                                 Debug.println("Doorman: got join request for "
                                         + je.getNetwork());
                             try {
+                                //are we connected and configured?
+                                if(!(sif.hasRoute() && sif.routeAvailable())) {  
+                                    Debug.println("Doorman: configuring interface");
+                                //configure interface
+
+                                //Check interface class
+                                //sif.getNif().
+                                
+                                //if wireless, config wireless settings
+                                    if(Debug.on) Debug.println("Doorman: setting wireless SSID to " + je.getNetwork().networkName());
+                                WiFiController wf = new WiFiController(sif.getNif().getDisplayName());
+                                wf.SetWiFiParameters(je.getNetwork().networkName());
+                                wf.SetWiFiParameters(je.getNetwork().networkName());
+                                //get or set address
+                                IfController ic = new IfController(sif.getNif().getDisplayName());
+                                if(Debug.on) Debug.println("Doorman: starting DHCP");
+                                ic.startDHCP();
+                                if(!sif.hasRoute() || !sif.routeAvailable()) {
+                                    Debug.println("Doorman: can't get address!");
+                                    continue;
+                                    }
+                                }
+                                if(Debug.on) Debug.println("Doorman: DHCP succeeded");
+                                //attempt to join to the specified sphere
+                                Debug.println("Doorman: joining network********");
+
+                                //TODO: refactor this into a queueEvent call to the join manager
                                 joinmgr.join(new SphereHandle(je.getNetwork()));
+                                
+                                Debug.println("Doorman: finished join***********");
                             } catch (UnknownHostException uhe) {
                                 sm.queueEvent(new DoormanEvent(
                                         Event.EventSubType.ERROR));
@@ -126,12 +162,20 @@ public class Doorman implements Runnable, EventReceiver {
                                 // sphere, generate an error
                                 // TODO: include a reference to the
                                 // original event
+                            } catch (SocketException se) {
+                                if(Debug.on) Debug.println("Doorman: network exception, resetting network");
+                                //network is down, attempt to fix
+                                
+                                //resubmit event
                             }
+                            Debug.println("Doorman: finished join***********");
+                            if(Debug.on) Debug.println("Doorman: continuing");
                             continue;
                         }
                         continue;
                     } else if (evt.getSubType() == Event.EventSubType.DISCOVERY) {
                         if (evt instanceof DiscoveryControl) {
+                            if(Debug.on) Debug.println("Got DISCOVERY event of type " + (Event.EventSubType) evt.getAttachment());
                             if (evt.getAttachment() == Event.EventSubType.STOP)
                                 discmgr.stop();
                             else if (evt.getAttachment() == Event.EventSubType.START)

@@ -8,8 +8,13 @@ package panoply.doorman.discovery;
 
 import java.util.*;
 
+
+
 import panoply.doorman.*;
+import panoply.event.ConnectivityUpdate;
+import panoply.event.Event;
 import panoply.sphere.SpherePrefs;
+import panoply.utils.debug.Debug;
 import panoply.apps.*;
 
 /**
@@ -18,16 +23,16 @@ import panoply.apps.*;
  * TODO To change the template for this generated type comment go to
  * Window - Preferences - Java - Code Style - Code Templates
  */
-public class DiscoveryManager {
+public class DiscoveryManager implements Runnable {
     Doorman dm;
     ArrayList<DiscoveryInterface> discoveryifs;
-    
+    Thread discmgr;
+    protected boolean killed;
     
     public DiscoveryManager(Doorman dm) {
         this.dm = dm;
         discoveryifs = new ArrayList<DiscoveryInterface>();         
-        //TODO: read module set from properties 
-        //and dynamically load set of Discovery modules
+
         String ifacestr = SpherePrefs.getProperty("DiscoveryInterface");
         System.out.println(ifacestr);
         String ifaces[] = null;
@@ -58,6 +63,38 @@ public class DiscoveryManager {
                 e.printStackTrace();
             }
         }
+        if(Debug.on) Debug.println("DiscoveryManager: starting thread");
+    discmgr = new Thread(this);
+    discmgr.start();
+    }
+    
+    public void run() {
+        boolean hasconnection = false;
+        while(!killed) {
+            while(dm.findconnections && !killed) {
+                if(dm.sif.hasRoute() && dm.sif.routeAvailable()) {
+                    if(!hasconnection) { //transition from disconnected to connected
+                        dm.queueEvent(new ConnectivityUpdate(Event.EventSubType.SUCCESS));
+                        stop();
+                    }
+                    hasconnection = true;
+                    try {
+                        Thread.sleep(5000);
+                    } catch (InterruptedException e) {
+                        // TODO Auto-generated catch block
+                        e.printStackTrace();
+                    }
+                } else { //we're looking for networks
+                    hasconnection = false;
+                    if(dm.findconnections) { 
+                        if(Debug.on) Debug.println("DiscoveryManager: requesting connectivity update");
+                        dm.queueEvent(new ConnectivityUpdate(Event.EventSubType.REQUEST));
+                        start();
+                    }
+                    try {Thread.sleep(5000);}catch (InterruptedException e){}
+                }
+            }
+        }
         
     }
     
@@ -67,6 +104,7 @@ public class DiscoveryManager {
      *****************************************************************/
     
     public void start() {
+        System.out.println("Starting discovery....");
         for(DiscoveryInterface iface : discoveryifs) {
             iface.startDiscovery();
         }

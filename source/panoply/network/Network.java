@@ -25,15 +25,14 @@ public class Network implements Serializable {
     
     public Network() {}
     
-    public Network(String name, String iface) {  
+    public Network(String name, String iface) throws NoSuchElementException {  
         	networktype=Nettype.SPHERE;
         	networkname = name;
-            try {
+            //try {
             gateway = NetworkUtils.getBoundAddress(iface);
-            } catch (NoSuchElementException nsee) {
-                nsee.printStackTrace();
-                
-            }
+            //} catch (NoSuchElementException nsee) {
+            //    nsee.printStackTrace();
+            //}
     }	
 
     public Network(Nettype type, String name) {
