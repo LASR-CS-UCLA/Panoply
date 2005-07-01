@@ -18,6 +18,22 @@
 #include <sys/ioctl.h>
 #include "panoply_network_WiFiController.h"
 
+int errno;
+static int sockfd = -1;
+
+#define ERR_SET_EXT(rname, request) \
+        fprintf(stderr, "Error for wireless request \"%s\" (%X) :\n", \
+                rname, request)
+
+#define IW_SET_EXT_ERR(skfd, ifname, request, wrq, rname) \
+        do { \
+        if(iw_set_ext(skfd, ifname, request, wrq) < 0) { \
+                ERR_SET_EXT(rname, request); \
+                fprintf(stderr, "    SET failed on device %-1.16s ; %s.\n", \
+                        ifname, strerror(errno)); \
+                return(-5); \
+        } } while(0)
+
 void configureWiFiSettings(char *, char *);
 
 JNIEXPORT void JNICALL Java_panoply_network_WiFiController_ConfigureWiFiInterface
@@ -32,7 +48,7 @@ JNIEXPORT void JNICALL Java_panoply_network_WiFiController_ConfigureWiFiInterfac
 
 void configureWiFiSettings(char *device, char *args) {
   int result = 0;
-  static int fd = -1;
+
   struct iwreq ireq;
   struct ifreq ifr;
   struct sockaddr_in* addr=NULL;
@@ -52,9 +68,9 @@ void configureWiFiSettings(char *device, char *args) {
   int setchannel = 0;
   int setmode = 0;
 
-  if(fd == -1) {  //try to get a handle on a socket
-    fd = socket(AF_INET, SOCK_DGRAM, 0);
-    if (fd == -1) //file descriptor is invalid
+  if(sockfd == -1) {  //try to get a handle on a socket  
+	  sockfd = iw_sockets_open();
+    if (sockfd == -1) //file descriptor is invalid
       return;
   }
 
@@ -63,8 +79,8 @@ void configureWiFiSettings(char *device, char *args) {
   //i.e. eth0, eth1, wlan0, etc.
   //strcpy(ireq.ifr_ifrn.ifrn_name, device);
   strcpy(ireq.ifr_name,device);
-  printf("Starting to configure interface with cmd %s.\n",args);  
-  
+  printf("WiFiControllerNative: Starting to configure interface with cmd %s.\n",args);  
+  fflush(stdout);
   //Parse each arguments
   for(i=0;i<1024;i++) { //get attribute
     switch (args[i]) {
@@ -137,11 +153,10 @@ void configureWiFiSettings(char *device, char *args) {
     default: 
       break;
     }
-  }
-    
+  } 
   
   if(setessid) {
-   // ioctl (fd,SIOCIWFIRSTPRIV +0x1, &ireq); //reset the card
+   // ioctl (sockfd,SIOCIWFIRSTPRIV +0x1, &ireq); //reset the card
 
 
     ireq.u.essid.pointer = (caddr_t) essid;
@@ -151,17 +166,17 @@ void configureWiFiSettings(char *device, char *args) {
     
     ireq.u.essid.flags = 1;
 
-    result = ioctl(fd, SIOCSIWESSID, &ireq);    
+	IW_SET_EXT_ERR(sockfd, device, SIOCSIWESSID, &ireq, "Set ESSID");
         for(j = 0;j<500;j++) { //don't loop forever
-          result = ioctl(fd, SIOCSIWESSID, &ireq);    
-          if(result!=-1) break;
-          usleep(10000);
+		
+	   		result = iw_set_ext(sockfd, device, SIOCSIWESSID, &ireq);    
+          //result = ioctl(fd, SIOCSIWESSID, &ireq);    
+	          if(result!=-1) break;
+	          usleep(10000);
     }
-	printf("WiFiControllerLib: Result is %d\n",result);
+	printf("WiFiControllerNative: Result is %d\n",result);
+
   }
-
-
-
 
   if(!setwepkey) {
 
@@ -179,7 +194,7 @@ if(setwepkey) {
   }
     for(j = 0;j<500;j++) { //don't loop forever
 
-      result = ioctl(fd, SIOCSIWENCODE, &ireq);
+      result = ioctl(sockfd, SIOCSIWENCODE, &ireq);
       if(result!=-1) break;
       usleep(2000);
     }
@@ -194,17 +209,61 @@ if(setwepkey) {
       else
 	ireq.u.mode = IW_MODE_ADHOC;
       
-      result = ioctl(fd, SIOCSIWMODE, &ireq);
+      result = ioctl(sockfd, SIOCSIWMODE, &ireq);
       
     }
     
     if(setessid)
       free(essid);
-    close(fd);
+    //close(sockfd);
     return;
 }
+
+int
+iw_sockets_open(void)
+{
+  static const int families[] = {
+    AF_INET, AF_IPX, AF_AX25, AF_APPLETALK
+  };
+  unsigned int  i;
+  int           sock;
+
+  /*
+   * Now pick any (exisiting) useful socket family for generic queries
+   * Note : don't open all the socket, only returns when one matches,
+   * all protocols might not be valid.
+   * Workaround by Jim Kaba <jkaba@sarnoff.com>
+   * Note : in 99% of the case, we will just open the inet_sock.
+   * The remaining 1% case are not fully correct...
+   */
+
+  /* Try all families we support */
+  for(i = 0; i < sizeof(families)/sizeof(int); ++i)
+    {
+      /* Try to open the socket, if success returns it */
+      sock = socket(families[i], SOCK_DGRAM, 0);
+      if(sock >= 0)
+        return sock;
+  }
+
+  return -1;
+}
+
+static inline int
+iw_set_ext(int                  skfd,           /* Socket to the kernel */
+           const char *         ifname,         /* Device name */
+           int                  request,        /* WE ID */
+           struct iwreq *       pwrq)           /* Fixed part of the request */
+{
+  /* Set device name */
+  strncpy(pwrq->ifr_name, ifname, IFNAMSIZ);
+  /* Do the request */
+  return(ioctl(skfd, request, pwrq));
+}
+
 
 int main(int argc, char **argv) {
   configureWiFiSettings(argv[1],argv[2]);
 
 }
+	

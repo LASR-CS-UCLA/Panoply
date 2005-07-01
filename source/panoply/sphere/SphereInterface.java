@@ -137,7 +137,7 @@ public class SphereInterface {
                             bytes[3-i] = (byte) Integer.parseInt(gw.substring(i*2,i*2+2),16);
                         }
                         gateway = InetAddress.getByAddress(bytes);
-                        if(Debug.on) Debug.println("SphereInterface: Interface " + nif.getDisplayName() + " has a default gateway of " + gateway.getHostAddress());
+                        //if(Debug.on) Debug.println("SphereInterface: Interface " + nif.getDisplayName() + " has a default gateway of " + gateway.getHostAddress());
                         return;
                 }
             }

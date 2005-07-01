@@ -63,8 +63,9 @@ public class Sphere extends SpherePrefs {
 	public Sphere(String[] args) throws SphereConfigurationException {
         super(args);
         this.args = args;
+       
         //sa = new SphereApp();
-        this.localSetup(args);
+        //this.localSetup(args);
         spherename = getProperty("SphereName");
         if(spherename == null) {
             throw new SphereConfigurationException("No SphereName specified in properties!");
@@ -84,12 +85,13 @@ public class Sphere extends SpherePrefs {
     }
     
 	public static void main(String args[])  {
+        if(args.length < 1) {System.err.println("Usage: java panoply.sphere.Sphere <networkif>"); System.exit(1); }
             FileInputStream fis = null;
             KeyStore ks = null;
             BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
             File settings = new File("Panoply.settings");
             File keystore = new File("PanoplyKeyStore");
-            
+                 
             PanoplyX509TrustManager ptm = null;
             PanoplyX509KeyManager pkm = null;
             Sphere sphere = null;

@@ -136,7 +136,7 @@ public class Doorman implements Runnable, EventReceiver {
                                     if(Debug.on) Debug.println("Doorman: setting wireless SSID to " + je.getNetwork().networkName());
                                 WiFiController wf = new WiFiController(sif.getNif().getDisplayName());
                                 wf.SetWiFiParameters(je.getNetwork().networkName());
-                                wf.SetWiFiParameters(je.getNetwork().networkName());
+                               
                                 //get or set address
                                 IfController ic = new IfController(sif.getNif().getDisplayName());
                                 if(Debug.on) Debug.println("Doorman: starting DHCP");
@@ -145,8 +145,9 @@ public class Doorman implements Runnable, EventReceiver {
                                     Debug.println("Doorman: can't get address!");
                                     continue;
                                     }
-                                }
                                 if(Debug.on) Debug.println("Doorman: DHCP succeeded");
+                                }
+                                
                                 //attempt to join to the specified sphere
                                 Debug.println("Doorman: joining network********");
 

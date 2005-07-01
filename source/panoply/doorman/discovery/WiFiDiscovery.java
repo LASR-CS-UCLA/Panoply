@@ -69,7 +69,7 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
         running = false;
         //observednets = null;
         lastreport = null;
-        close();
+        //close();
     }
 
     public void run() {
@@ -116,6 +116,7 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
             } catch (InterruptedException e) {
              
             }
+          
         }
         
     }
