@@ -273,6 +273,7 @@ public class RelationManager implements Runnable, EventReceiver {
                     } //update
                     if(evt.getSubType() == Event.EventSubType.REQUEST) {
                         //we've got a membership request
+                        
                         if(Debug.on) { Debug.println("RelationManager: Got a membership request from"); evt.dumpPath(); }
                         
                         SphereHandle [][]relations = new SphereHandle[2][];
@@ -287,7 +288,7 @@ public class RelationManager implements Runnable, EventReceiver {
                         for(int c = 0; c< children.size(); c++) {
                             relations[1][c] = (SphereHandle) children.elementAt(c);
                         }
-                        
+                        if(evt.getPath().size()>1) evt.resetVisit();// more than 1 hop, reset the last hop so we route properly
                         sm.queueEvent(new DirectedEvent(evt, new MembershipQueryResponse(relations)));
                         continue;
                     } //membership request
@@ -347,11 +348,12 @@ public class RelationManager implements Runnable, EventReceiver {
 
                     } else {
                         if(Debug.on) Debug.println("RelationManager: routing to me2");
-                        de.resetVisit();
+                        //de.resetVisit();
                         if(Debug.on) Debug.println("RelationManager: dumping reset event path");
                         de.dumpPath();
                  
                         sm.queueEvent(de.extractEvent());
+                        continue;
                     }
                         continue;
                 } //DIRECTED event
