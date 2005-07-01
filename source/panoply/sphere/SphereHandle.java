@@ -31,7 +31,7 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
     
     transient ObjectInputStream ois = null;
     
-    public volatile Thread shthread;
+    public transient Thread shthread;
     
     public SphereHandle(Network netdesc) {
         external = netdesc;

@@ -23,10 +23,10 @@ public class MembershipQueryEvent extends BlockingPairedEvent {
 
     public void waitForResponse() {
         while(!receivedResponse) {
-            try {
-                Thread.sleep(500);
-            } catch (InterruptedException e) {
-            }
+            //try {
+            //    Thread.sleep(500);
+            //} catch (InterruptedException e) {
+            //}
         }
     }
 
