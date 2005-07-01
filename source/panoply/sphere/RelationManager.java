@@ -347,7 +347,7 @@ public class RelationManager implements Runnable, EventReceiver {
 
                     } else {
                         if(Debug.on) Debug.println("RelationManager: routing to me2");
-                        //de.resetVisit();
+                        de.resetVisit();
                         if(Debug.on) Debug.println("RelationManager: dumping reset event path");
                         de.dumpPath();
                  
