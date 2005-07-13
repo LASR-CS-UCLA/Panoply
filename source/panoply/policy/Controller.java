@@ -20,7 +20,7 @@ import java.util.Vector;
 class Controller
 {
 	PolicyEngine pEngine;
-	String reqFile = "requests.pl";
+	String reqFile = "database/requests.pl";
 	String localPolicy;
 	Hashtable requestsMade;
 	Hashtable reqMadeStatus;

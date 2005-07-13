@@ -14,21 +14,7 @@ import java.lang.*;
 import java.io.*;
 import java.util.*;
 
-class NegotiationMessageType
-{
-	// Message type definitions
-	public static final int REQUEST = 1;
-	public static final int OFFER = 2;
-	public static final int POLICY = 3;
-	public static final int TERMINATE = 4;
-}
-
-class IDType
-{
-	public static final int SPHERE = 1;
-}
-
-class NegotiationMessage implements Serializable
+public class NegotiationMessage implements Serializable
 {
 	public static final long serialVersionUID = 17299271;
 	

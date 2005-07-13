@@ -9,11 +9,16 @@ JNFLAGS = -jni
 	$(JC) $(JCFLAGS) $*.java
 
 CLASSES = \
+	IDType.java \
+	NegotiationMessageType.java \
+	PolicyManagerState.java \
 	QueryResult.java \
 	PolicyEngine.java \
 	NegotiationMessage.java \
 	Controller.java \
-	PolicyManager.java
+	Negotiation.java \
+	PolicyManager.java \
+	sphereManager.java
 
 default: classes
 
