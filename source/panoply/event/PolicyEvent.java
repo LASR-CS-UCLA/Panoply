@@ -3,7 +3,7 @@ package panoply.event;
 import java.util.EnumSet;
 import panoply.policy.NegotiationMessage;
 
-public class PolicyEvent extends BlockingPairedEvent
+public class PolicyEvent extends Event implements EventReceiver
 {
     NegotiationMessage core;
     private boolean receivedResponse = false;
@@ -12,7 +12,6 @@ public class PolicyEvent extends BlockingPairedEvent
     {
         super();
         this.type = Event.EventType.POLICY;
-        eventinterest = EnumSet.of(Event.EventType.POLICY);
     }
     
     public PolicyEvent(Event.EventSubType subtype)
@@ -20,7 +19,6 @@ public class PolicyEvent extends BlockingPairedEvent
         super();
         this.type = Event.EventType.POLICY;
         this.subType = subtype;
-        eventinterest = EnumSet.of(Event.EventType.POLICY);
     }
     
     public PolicyEvent(NegotiationMessage mesg)
@@ -30,7 +28,6 @@ public class PolicyEvent extends BlockingPairedEvent
         this.type = Event.EventType.POLICY;
         // Need to reconcile subtype with message type in the near future.
         //this.subType = mesg.getType();
-        eventinterest = EnumSet.of(Event.EventType.POLICY);
     }
     
     public void waitForResponse()
