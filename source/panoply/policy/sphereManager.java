@@ -16,7 +16,7 @@ import java.util.*;
 
 public class sphereManager
 {
-	static PolicyManager pm;
+	static PolicyManager_old pm;
 	//static DatagramSocket sphereManager;
 	//static ServerSocket sphereManager;
 	//Socket sphereConnection;
@@ -50,7 +50,7 @@ public class sphereManager
 		NegotiationMessage smesg;*/
 		localAddr = InetAddress.getLocalHost();
 	
-		pm = new PolicyManager();
+		pm = new PolicyManager_old();
 		pm.start(args[0]);
 		//pm.prepareForNegotiation();
 	}

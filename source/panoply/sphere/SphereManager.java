@@ -11,6 +11,7 @@ import java.net.NetworkInterface;
 import panoply.doorman.Doorman;
 import panoply.event.*;
 import panoply.network.Network;
+import panoply.policy.PolicyManager;
 
 
 /**
@@ -23,6 +24,7 @@ public class SphereManager implements Runnable {
 	InternalSphereInterface isi;
 	EventProcessor eventprocessor;
 	RelationManager relationmanager;
+	PolicyManager policymanager;
     SphereAppInterface sai;
     Thread eventprocessorthread;
 	Thread saithread;
@@ -63,8 +65,8 @@ public class SphereManager implements Runnable {
         //Create and start RelationManager
         relationmanager = new RelationManager(this);
         
-        
-	    
+        //Create and start PolicyManager
+	    policymanager = new PolicyManager(this);
 	}
 	
     public String[] selectInverseSphereInterest(SphereHandle sh) {

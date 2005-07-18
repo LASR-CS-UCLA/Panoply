@@ -1,112 +1,123 @@
-/* This file contains the main policy manager class. It implements the
- * front end, interfaces with the Sphere Manager, manages events and runs
- * the basic negotiation protocol state machine. It manages multiple
- * threads, each presumably mapping to a SphereHandle that identifies
- * a unique negotiating partner.
+/* The Policy Manager, a core component of a Sphere,
+ * is instantiated and started up by the Sphere Manager.
  * 
- * @author vrama
- *
- * TODO To change the template for this generated type comment go to
+ * TODO To change the template for this generated file go to
  * Window - Preferences - Java - Code Style - Code Templates
  */
-
 package panoply.policy;
 
 import java.io.*;
 import java.lang.*;
 import java.net.*;
 import java.util.*;
+import java.util.concurrent.*;
+import javax.net.ssl.*;
+import java.security.*;
 import jpl.*;
 
 import panoply.network.*;
 import panoply.sphere.*;
+import panoply.security.*;
 import panoply.apps.*;
 import panoply.event.*;
+import panoply.utils.debug.*;
 
-public class PolicyManager
-{
+public class PolicyManager implements Runnable, EventReceiver {
+    SphereManager localSphereManager;
+    Thread pmthread; 
+    PriorityBlockingQueue<Event> eventQueue;
+ 
 	static final int MAX_QUEUE_LENGTH = 100;	// Number of entities we can simultaneously negotiate with
-	static DatagramSocket intEventIface;		// Placeholder for some kind of event listener channel
-	//static BufferedReader nmesg;
 	static Negotiation connections[];			// Threads handling negotiation with each entity
+	static Hashtable connectionMap;
 	static int qlen = 0;
-	//static AppSphereHandle localsphere;
-
-	public void subscribeForEvents()
-	{
-	}
-
-	public void listenForEvents()
-	{
-	}
-
-	/* This is a placeholder for the local sphere wanting
-	 * to query the policy manager about anything related
-	 *  to policy. Exact arguments, return type TBD later.
-	 */
-	public void poseQuery()
-	{
-	}
-	
-	public void reset(Negotiation n)
-	{
-		n.interrupt();
-		n.destroy();
-	}
-	
-	public void resetAll()
-	{
-		for(int i=0;i<qlen;i++)
-		{
-			connections[i].interrupt();
-			connections[i].destroy();
-		}
-	}
-	
-	public PolicyManager()
-	{
+    
+    public PolicyManager(SphereManager sm)
+    {
+        this.localSphereManager = sm;
+        initialize();
+        
+        pmthread = new Thread(this);
+        pmthread.start();
+    }
+  
+    void initialize()
+    {
+        localSphereManager.queueEvent(new RegistryEvent(this));
 		qlen = 0;
 		connections = new Negotiation[MAX_QUEUE_LENGTH];
-	}
-	
-	public void start(String arg)
-	throws Exception
-	{
-		ServerSocket sphereManager;
-		Socket sphereConnection;
-		
-		if(arg.equals("1"))
-		{
-			//sphereManager=new DatagramSocket(5555,localAddr);
-			System.out.println("Starting POLICY Manager: Listening for events on port 5555");
-			sphereManager = new ServerSocket(5555, MAX_QUEUE_LENGTH);
-			
-			while(true)
-			{
-				sphereConnection = sphereManager.accept();
-				connections[qlen++] = new Negotiation(sphereConnection,false);
-			}
-		}
-		else
-		{
-			//sphereManager=new DatagramSocket(5556,localAddr);
-			System.out.println("Starting POLICY Manager: Listening for events on port 5556");
-			sphereManager = new ServerSocket(5556, MAX_QUEUE_LENGTH);
-			sphereConnection = new Socket(InetAddress.getByName("131.179.192.156"),5555);
-
-			System.out.println("Initiating POLICY Negotiation");
-			connections[qlen++] = new Negotiation(sphereConnection,true);
-			while(true)
-			{
-				sphereConnection = sphereManager.accept();
-				connections[qlen++] = new Negotiation(sphereConnection,false);
-			}
-		}
-	}
-	
-	/*public static void main(String args[])
-	{
-	    // Create a network interface and event receiver and pass them as arguments
-	    localsphere = new AppSphereHandle(negNet,evRecv);
-	}*/
+		connectionMap = new Hashtable();
+        //create event queue
+        eventQueue = new PriorityBlockingQueue<Event>(100);
+    }
+    
+    //Runnable interface
+    public void run()
+    {
+        Event evt;
+        while(true)
+        {
+            evt = eventQueue.poll();
+            if(evt == null)
+            { //nothing in the queue
+                try {
+                    Thread.sleep(1000); //yield to other threads
+                } catch (InterruptedException e) {} 
+                continue; 
+            } else
+            {
+                if(evt instanceof PolicyEvent)
+                {
+                    PolicyEvent pevt = (PolicyEvent)evt;
+                    NegotiationMessage nme = pevt.core;
+                    String esrc = pevt.eventproducer.readablename;
+                    String nmsrc = nme.getSrc();
+                    if(!esrc.equals(nmsrc))
+                    {
+                        if(Debug.on)
+                            Debug.println("Policy Manager: Source IDs unmatched. Dropping event");
+                        return;			// Drop event if internal and external source names don't match.
+                    }
+                    if(esrc.equals(Sphere.getSpherename()))
+                    {
+                        if(Debug.on)
+                            Debug.println("Policy Manager: Event sent by me. Dropping event");
+                        return;
+                    }
+                    else
+                    {
+                        Negotiation n = mapNeg(esrc);
+                        if(n == null)
+                        {
+                            connections[qlen++] = new Negotiation();
+                            connectionMap.put(esrc,connections[qlen-1]);
+                        }
+                        else
+                        {
+                            
+                        }
+        		        // Figure out which Negotiator thread we need to send this received event to.
+                    }
+                }
+            }
+        }
+    }
+    
+    
+    //EventReceiver interface 
+    
+    public void queueEvent(Event evt)
+    {
+        eventQueue.offer(evt);
+    }
+    
+    public EnumSet getEventInterest()
+    {
+        return EnumSet.of(Event.EventType.POLICY);
+    }
+    
+    public String[] getSupplementalEventInterest()
+    {
+        return null;
+    }
 }
