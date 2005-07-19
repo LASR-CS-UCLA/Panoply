@@ -11,44 +11,54 @@ package panoply.policy;
 
 import java.io.*;
 import java.util.*;
+import java.util.concurrent.*;
 import java.lang.*;
 import java.net.*;
 import jpl.*;
 
+import panoply.sphere.*;
+import panoply.event.*;
+import panoply.utils.debug.*;
+
 class Negotiation extends Thread
 {
-	Socket conn = null;
-	ObjectOutputStream outConn = null;
-	ObjectInputStream inConn = null;
-	
 	public boolean TERMINATE_NEG;
 	boolean initiatorFlag;
+    PriorityBlockingQueue<NegotiationMessage> mQueue;
+    SphereHandle dest;
 	
 	int state;
 	Controller controller;
 	
-	public Negotiation(Socket s, boolean initiator)
+	/* Starts a new thread (state machine) and starts negotiation.
+	 */
+	public Negotiation(SphereHandle sh)
 	throws Exception
 	{
+	    dest = sh;
 		controller = new Controller();
 		state = PolicyManagerState.START;
-		conn = s;
-		initiatorFlag = initiator;
+		initiatorFlag = true;
 		JPL.setDTMMode(false);
-		
-		if(initiator)
-		{
-			outConn = new ObjectOutputStream(conn.getOutputStream());
-			inConn = new ObjectInputStream(conn.getInputStream());
-			controller.localPolicy = "database/client_policy.pl";
-		}
-		else
-		{
-			inConn = new ObjectInputStream(conn.getInputStream());
-			outConn = new ObjectOutputStream(conn.getOutputStream());
-			controller.localPolicy = "database/server_policy.pl";
-		}
-		this.start();
+		controller.localPolicy = (String)(Sphere.getProperty("HomeDirectory")) + "source/policy/database/policy.pl";
+        //create message queue
+        mQueue = new PriorityBlockingQueue<NegotiationMessage>(100);
+	}
+	
+	/* Starts a new thread (state machine) and starts negotiation.
+	 */
+	public Negotiation(SphereHandle sh, NegotiationMessage nm)
+	throws Exception
+	{
+	    dest = sh;
+		controller = new Controller();
+		state = PolicyManagerState.START;
+		initiatorFlag = false;
+		JPL.setDTMMode(false);
+		controller.localPolicy = (String)(Sphere.getProperty("HomeDirectory")) + "source/policy/database/policy.pl";
+        //create event queue
+        mQueue = new PriorityBlockingQueue<NegotiationMessage>(100);
+        mQueue.offer(nm);
 	}
 	
 	// Temporary placeholder for getting Policy Manager
@@ -69,16 +79,10 @@ class Negotiation extends Thread
 	public void negSend(NegotiationMessage mesg)
 	throws IOException
 	{
-		outConn.writeObject(mesg);
-		outConn.flush();
+	    PolicyEvent pevt = new PolicyEvent(mesg);
+		dest.queueEvent(pevt);
 	}
 	
-	public NegotiationMessage negRecv()
-	throws IOException, ClassNotFoundException
-	{
-		return (NegotiationMessage)inConn.readObject();
-	}
-
 	public void run()
 	{
 		NegotiationMessage msend = null;
@@ -93,18 +97,33 @@ class Negotiation extends Thread
 		}
 		while(true)
 		{
-			mrecv = negRecv();
-			System.out.println("RECEIVED:\n---------\n" + mrecv);
-			msend = processMessage(mrecv);
-			if(mrecv.getType() == NegotiationMessageType.TERMINATE)
-				break;
-			negSend(msend);
-		    System.out.println("SENT:\n----------\n" + msend);
-			if(msend.getType() == NegotiationMessageType.TERMINATE)
-				break;
+            mrecv = mQueue.poll();
+            if(mrecv == null)
+            { //nothing in the queue
+                try {
+                    Thread.sleep(1000); //yield to other threads
+                } catch (InterruptedException e) {} 
+                continue; 
+            } else
+            {
+                if(Debug.on)
+                    Debug.println("Policy Manager: Processing Negotiation Message");
+    			if(mrecv.getType() == NegotiationMessageType.TERMINATE)
+    				break;
+                msend = processMessage(mrecv);
+                negSend(msend);
+    			if(msend.getType() == NegotiationMessageType.TERMINATE)
+    				break;
+            }
 		}
-		System.out.println("Protocol terminated");
+        if(Debug.on)
+            Debug.println("Policy Manager: Negotiation Protocol terminated");
 		}catch(Exception e) {System.out.println(e.getMessage());}
+	}
+	
+	public void handleMessage(NegotiationMessage nme)
+	{
+	    mQueue.offer(nme);
 	}
 	
 	public NegotiationMessage processMessage(NegotiationMessage mesg)
@@ -181,7 +200,7 @@ class Negotiation extends Thread
 	}
 
 	boolean verifyIntegrity(NegotiationMessage mesg)
-	{
+	{	// Checks whether the message is malformed. For now a placeholder that always returns true.
 		return true;
 	}
 	

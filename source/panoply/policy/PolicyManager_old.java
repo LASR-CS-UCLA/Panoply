@@ -28,7 +28,7 @@ public class PolicyManager_old
 	static final int MAX_QUEUE_LENGTH = 100;	// Number of entities we can simultaneously negotiate with
 	static DatagramSocket intEventIface;		// Placeholder for some kind of event listener channel
 	//static BufferedReader nmesg;
-	static Negotiation connections[];			// Threads handling negotiation with each entity
+	static Negotiation_old connections[];			// Threads handling negotiation with each entity
 	static int qlen = 0;
 	//static AppSphereHandle localsphere;
 
@@ -48,7 +48,7 @@ public class PolicyManager_old
 	{
 	}
 	
-	public void reset(Negotiation n)
+	public void reset(Negotiation_old n)
 	{
 		n.interrupt();
 		n.destroy();
@@ -66,7 +66,7 @@ public class PolicyManager_old
 	public PolicyManager_old()
 	{
 		qlen = 0;
-		connections = new Negotiation[MAX_QUEUE_LENGTH];
+		connections = new Negotiation_old[MAX_QUEUE_LENGTH];
 	}
 	
 	public void start(String arg)
@@ -84,7 +84,7 @@ public class PolicyManager_old
 			while(true)
 			{
 				sphereConnection = sphereManager.accept();
-				connections[qlen++] = new Negotiation(sphereConnection,false);
+				connections[qlen++] = new Negotiation_old(sphereConnection,false);
 			}
 		}
 		else
@@ -95,11 +95,11 @@ public class PolicyManager_old
 			sphereConnection = new Socket(InetAddress.getByName("131.179.192.156"),5555);
 
 			System.out.println("Initiating POLICY Negotiation");
-			connections[qlen++] = new Negotiation(sphereConnection,true);
+			connections[qlen++] = new Negotiation_old(sphereConnection,true);
 			while(true)
 			{
 				sphereConnection = sphereManager.accept();
-				connections[qlen++] = new Negotiation(sphereConnection,false);
+				connections[qlen++] = new Negotiation_old(sphereConnection,false);
 			}
 		}
 	}
