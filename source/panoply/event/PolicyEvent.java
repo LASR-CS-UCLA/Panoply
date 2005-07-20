@@ -29,4 +29,11 @@ public class PolicyEvent extends Event
         // Need to reconcile subtype with message type in the near future.
         //this.subType = mesg.getType();
     }
+    
+    public NegotiationMessage coreMessage()
+    {
+        if(core == null)
+            return null;
+        return core;
+    }
 }

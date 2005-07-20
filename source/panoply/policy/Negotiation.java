@@ -25,17 +25,17 @@ class Negotiation extends Thread
 	public boolean TERMINATE_NEG;
 	boolean initiatorFlag;
     PriorityBlockingQueue<NegotiationMessage> mQueue;
-    SphereHandle dest;
+    PolicyManager localPM;
 	
 	int state;
 	Controller controller;
 	
 	/* Starts a new thread (state machine) and starts negotiation.
 	 */
-	public Negotiation(SphereHandle sh)
+	public Negotiation(PolicyManager pm)
 	throws Exception
 	{
-	    dest = sh;
+	    localPM = pm;
 		controller = new Controller();
 		state = PolicyManagerState.START;
 		initiatorFlag = true;
@@ -47,10 +47,10 @@ class Negotiation extends Thread
 	
 	/* Starts a new thread (state machine) and starts negotiation.
 	 */
-	public Negotiation(SphereHandle sh, NegotiationMessage nm)
+	public Negotiation(PolicyManager pm, NegotiationMessage nm)
 	throws Exception
 	{
-	    dest = sh;
+	    localPM = pm;
 		controller = new Controller();
 		state = PolicyManagerState.START;
 		initiatorFlag = false;
@@ -79,8 +79,9 @@ class Negotiation extends Thread
 	public void negSend(NegotiationMessage mesg)
 	throws IOException
 	{
+	    // Do something to verify that the source and destination fields in the parameter are set correctly.
 	    PolicyEvent pevt = new PolicyEvent(mesg);
-		dest.queueEvent(pevt);
+	    localPM.sendEvent(pevt);
 	}
 	
 	public void run()
