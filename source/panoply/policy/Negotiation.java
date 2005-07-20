@@ -108,10 +108,13 @@ class Negotiation extends Thread
             } else
             {
                 if(Debug.on)
-                    Debug.println("Policy Manager: Processing Negotiation Message");
+                    Debug.println("Policy Manager: Processing Negotiation Message from " + mrecv.getSrc());
     			if(mrecv.getType() == NegotiationMessageType.TERMINATE)
     				break;
                 msend = processMessage(mrecv);
+    			//msend = new NegotiationMessage(Sphere.getSpherename(), mrecv.getSrc(), 0);
+                if(Debug.on)
+                    Debug.println("Policy Manager: Sending Negotiation Message to " + mrecv.getSrc());
                 negSend(msend);
     			if(msend.getType() == NegotiationMessageType.TERMINATE)
     				break;

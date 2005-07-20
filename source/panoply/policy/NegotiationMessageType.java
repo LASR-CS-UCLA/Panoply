@@ -9,7 +9,7 @@
 
 package panoply.policy;
 
-class NegotiationMessageType
+public class NegotiationMessageType
 {
 	// Message type definitions
 	public static final int REQUEST = 1;

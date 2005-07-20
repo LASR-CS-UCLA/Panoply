@@ -96,7 +96,7 @@ public class PolicyManager implements Runnable, EventReceiver {
                     else
                     {
                         Negotiation n = (Negotiation)(connectionMap.get(esrc));
-                        if(!n.isAlive())
+                        if(n != null && !n.isAlive())
                         {
                             connectionMap.remove(esrc);
                             n = null;
