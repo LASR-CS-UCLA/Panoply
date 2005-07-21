@@ -18,7 +18,7 @@ public class DirectedEvent extends Event {
         super();
         directed = true;
         attachment = newevent;
-        setType(Event.EventType.DIRECTED); //mark us as directed
+        setType(EventType.DIRECTED); //mark us as directed
         
         if(origevent.paired) setSupplemental(origevent.getUniqueID().toString());
         
@@ -33,7 +33,7 @@ public class DirectedEvent extends Event {
         directed = true;
         attachment = evt;
         
-        setType(Event.EventType.DIRECTED);
+        setType(EventType.DIRECTED);
         address = new Vector(path.length);
         if(evt.paired) { this.paired = true;
         this.uid = evt.uid;

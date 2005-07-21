@@ -13,12 +13,12 @@ public class MembershipQueryEvent extends BlockingPairedEvent {
     private boolean receivedResponse = false;
     public MembershipQueryEvent() {
         super();
-        this.type = Event.EventType.MEMBERSHIP;
-        this.subType = Event.EventSubType.REQUEST;
+        this.type.val = EventType.MEMBERSHIP;
+        this.subType.val = EventSubType.REQUEST;
         //supplemental = uid.toString();
         //suppinterest = new String[1];
         //suppinterest[0] = uid.toString();
-        eventinterest = EnumSet.of(Event.EventType.MEMBERSHIP);
+        eventinterest = new int[] {EventType.MEMBERSHIP};
         }
 
     public void waitForResponse() {

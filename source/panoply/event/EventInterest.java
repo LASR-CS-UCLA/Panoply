@@ -14,8 +14,8 @@ package panoply.event;
  */
 public class EventInterest extends Event{
     public EventInterest(String[] keys) {
-        type=Event.EventType.EVENT;
-        subType=Event.EventSubType.REGISTER;
+        type.val=EventType.EVENT;
+        subType.val=EventSubType.REGISTER;
         this.attachment=keys;
     }
 }

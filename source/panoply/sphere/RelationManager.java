@@ -214,9 +214,9 @@ public class RelationManager implements Runnable, EventReceiver {
                 } 
                 continue; 
             } else { //begin handing DOORMAN events
-                if(evt.getType()==Event.EventType.DOORMAN) {
+                if(evt.getType()==EventType.DOORMAN) {
                     if(evt instanceof CandidateEvent) {
-                        if(evt.getSubType() == Event.EventSubType.OUT) { //outgoing connection formed
+                        if(evt.getSubType() == EventSubType.OUT) { //outgoing connection formed
                             if(Debug.on) Debug.println("RelationManager: Got outgoing candidacy event");
                             try {
                                 connect((SphereHandle) evt.attachment);
@@ -228,8 +228,8 @@ public class RelationManager implements Runnable, EventReceiver {
                     }
                     continue;
                 } //end of DOORMAN events
-                else if(evt.getType() == Event.EventType.MEMBERSHIP) {
-                    if(evt.getSubType() == Event.EventSubType.UPDATE) {
+                else if(evt.getType() == EventType.MEMBERSHIP) {
+                    if(evt.getSubType() == EventSubType.UPDATE) {
                         if(evt instanceof MemberEvent) {
                             MemberEvent me = (MemberEvent) evt;
                             if(me.relation == MemberEvent.Relation.PARENT) {
@@ -271,7 +271,7 @@ public class RelationManager implements Runnable, EventReceiver {
                             } //got a new child 
                         } //member event
                     } //update
-                    if(evt.getSubType() == Event.EventSubType.REQUEST) {
+                    if(evt.getSubType() == EventSubType.REQUEST) {
                         //we've got a membership request
                         
                         if(Debug.on) { Debug.println("RelationManager: Got a membership request from"); evt.dumpPath(); }
@@ -295,7 +295,7 @@ public class RelationManager implements Runnable, EventReceiver {
 
                 }//membership event
                 
-                else if(evt.getType() == Event.EventType.DIRECTED) {
+                else if(evt.getType() == EventType.DIRECTED) {
                     if(Debug.on) Debug.println("RelationManager: got a directed event");
                     DirectedEvent de = (DirectedEvent) evt;
                     de.dumpAddress();
@@ -370,8 +370,8 @@ public class RelationManager implements Runnable, EventReceiver {
         eventQueue.offer(evt);
     }
     
-    public EnumSet getEventInterest() {
-        return EnumSet.of(Event.EventType.DOORMAN,Event.EventType.MEMBERSHIP, Event.EventType.DIRECTED);
+    public int[] getEventInterest() {
+        return new int[] { EventType.DOORMAN,EventType.MEMBERSHIP, EventType.DIRECTED};
     }
     
     public String[] getSupplementalEventInterest() {

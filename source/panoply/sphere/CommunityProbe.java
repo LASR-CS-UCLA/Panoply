@@ -6,7 +6,7 @@ import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 
 import panoply.event.*;
-import panoply.event.Event.EventType;
+import panoply.event.EventType;
 import panoply.maps.*;
 import panoply.network.Network;
 import panoply.utils.debug.*;
@@ -34,8 +34,8 @@ public class CommunityProbe implements EventReceiver, Runnable{
     }
     
     
-    public EnumSet<Event.EventType> getEventInterest() {
-        return EnumSet.of(EventType.EXTERNAL, EventType.APPLICATION); 
+    public int[] getEventInterest() {
+        return new int[] {EventType.EXTERNAL, EventType.APPLICATION}; 
     }
     
     public String[] getSupplementalEventInterest() {
@@ -43,7 +43,7 @@ public class CommunityProbe implements EventReceiver, Runnable{
     }
     
     public void queueEvent(Event evt) {
-        if((evt.getSubType() != Event.EventSubType.DISCOVERY) && (evt.getSubType() != Event.EventSubType.UPDATE) && (evt.getType() != Event.EventType.APPLICATION))
+        if((evt.getSubType() != EventSubType.DISCOVERY) && (evt.getSubType() != EventSubType.UPDATE) && (evt.getType() != EventType.APPLICATION))
             return;
         else { 
             synchronized(eventQueue) {
@@ -77,7 +77,7 @@ public class CommunityProbe implements EventReceiver, Runnable{
             }
             else {
                 if(!probing) {
-                    if(evt.getType() == EventType.EXTERNAL && evt.getSubType() == Event.EventSubType.DISCOVERY) {
+                    if(evt.getType() == EventType.EXTERNAL && evt.getSubType() == EventSubType.DISCOVERY) {
                         best = cmc.findBestCommunity((Network[]) evt.getAttachment());
                         if(best != null) {
                             if(Debug.on) Debug.println("CommunityProbe: found network " + best.getCommunityNetwork().getNetworkdesc());
@@ -90,15 +90,15 @@ public class CommunityProbe implements EventReceiver, Runnable{
                             }
                         }
                             continue;
-                    } else if(evt.getType() == EventType.EXTERNAL && evt.getSubType() == Event.EventSubType.UPDATE) {
+                    } else if(evt.getType() == EventType.EXTERNAL && evt.getSubType() == EventSubType.UPDATE) {
                         //respond to Connectivity Updates
                         
                         if(!(evt instanceof ConnectivityUpdate)) continue;
                         if(Debug.on) Debug.println("CommunityProbe: got a connectivity update");
                         //we got a SUCCESS, so stop join attempts
-                        if(evt.attachment == Event.EventSubType.SUCCESS) joining = false;
+                        if(((EventSubType) evt.attachment).val == EventSubType.SUCCESS) joining = false;
                         //we're looking, so find a network
-                        else if(evt.attachment == Event.EventSubType.REQUEST) joining = true;
+                        else if(((EventSubType)evt.attachment).val == EventSubType.REQUEST) joining = true;
                     }
                     else if(evt.getType() == EventType.APPLICATION && evt.getSupplemental().equals(appinterest[0])) {
                         System.out.println("Starting to probe");
@@ -116,7 +116,7 @@ public class CommunityProbe implements EventReceiver, Runnable{
                         map = new CommunityMap(); //reset for next community
                         continue;
 //                      end probe stop
-                        }  else if (evt.getType() == EventType.EXTERNAL && evt.getSubType() == Event.EventSubType.DISCOVERY) {
+                        }  else if (evt.getType() == EventType.EXTERNAL && evt.getSubType() == EventSubType.DISCOVERY) {
                             System.out.println("Adding reference points to map");
                             //got discovery events
                             map.setReferencePoints((Network [])evt.getAttachment());

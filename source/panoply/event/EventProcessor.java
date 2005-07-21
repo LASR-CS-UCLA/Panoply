@@ -17,7 +17,7 @@ import panoply.utils.debug.*;
 public class EventProcessor implements Runnable {
     SphereManager sm; //handle on the sphere manager 
     PriorityBlockingQueue<Event> eventQueue; //incoming event queue 
-    Event.EventType[] eventTypes = Event.EventType.values(); //principal event types
+    int[] eventTypes = EventType.values(); //principal event types
     int numOfEventTypes = eventTypes.length; 
     Vector<EventReceiver> []baseEventReceivers = new Vector[numOfEventTypes]; //event receivers for principal types
     Hashtable<String,Vector<EventReceiver>> supplementalReceivers = new Hashtable<String,Vector<EventReceiver>>(10); //application specific receivers
@@ -34,14 +34,14 @@ public class EventProcessor implements Runnable {
         
 
         //register for event registrations
-        this.registerEventRecipient(new EventDispatcher() {
+        this.registerEventRecipient(new EventReceiver() {
             //this basic EventDispatcher registers for events of type EVENT
             //and if they are REGISTER subevents, we register the attachment
             //which should be an EventReceiver
             
-            EnumSet interestset = EnumSet.of(Event.EventType.EVENT);
+            int [] interestset = new int[] {EventType.EVENT};
             public void queueEvent(Event evt) {
-                if(evt.subType != Event.EventSubType.REGISTER) return;
+                if(evt.subType.val != EventSubType.REGISTER) return;
                 else { 
                     try {
                         registerEventRecipient((EventReceiver) evt.attachment); 
@@ -51,7 +51,7 @@ public class EventProcessor implements Runnable {
                 }
             }
             
-            public EnumSet getEventInterest() {
+            public int[] getEventInterest() {
                 return interestset;
             }
             
@@ -94,7 +94,7 @@ public class EventProcessor implements Runnable {
     
     public void registerEventRecipient(EventReceiver er) {
         String[] supplemental = null;
-        EnumSet<Event.EventType> interesttypes = null;
+        int [] interesttypes = null;
         Vector<EventReceiver> ver = null;
         if(Debug.on) Debug.println("EventProcessor: Trying to register event interest");
         
@@ -103,9 +103,9 @@ public class EventProcessor implements Runnable {
             if(Debug.on) Debug.println("EventProcessor: null interest types"); 
         } else {
         if(Debug.on) Debug.println("EventProcessor: got event registry");
-        for(Event.EventType eventtype : interesttypes) {
+        for(int eventtype : interesttypes) {
             if(Debug.on) Debug.println("EventProcessor: Registered for type: " + eventtype);
-            baseEventReceivers[eventtype.ordinal()].add(er);
+            baseEventReceivers[eventtype].add(er);
             
         }
         }
@@ -160,7 +160,7 @@ public class EventProcessor implements Runnable {
                 EventReceiver er = (EventReceiver) elements.nextElement();
                 if(!sh.equals(er)) hasdifferentkey = true;
                 else {
-                    if(Debug.on) System.out.println("EventProcessor: selectInverseSphereInterest found entry for selected SphereHandle, ignoring");
+                    if(Debug.on) Debug.print(Debug.DETAIL,"EventProcessor: selectInverseSphereInterest found entry for selected SphereHandle, ignoring");
                 }
                     }
                 if(hasdifferentkey) keystring[i++] = k;
@@ -204,6 +204,7 @@ public class EventProcessor implements Runnable {
                             if(receivers !=null) {
                                 if(Debug.on) Debug.println("EventProcessor: dispatching supp event");
                                 for(EventReceiver er : receivers) {
+                                    if(Debug.on) Debug.println("EventProcessor: Dispatching event " + event.hashCode() + "of type " + event.getType() +"," +event.getSubType() +" to " + er.getClass().getName());
                                     er.queueEvent(event);
                                     continue;
                                 }
@@ -212,8 +213,8 @@ public class EventProcessor implements Runnable {
                             }
                         }
                         //if(Debug.on) Debug.println("EventProcessor: checking for receivers");
-                        if(event.type!=Event.EventType.APPLICATION) {
-                            receivers = baseEventReceivers[event.type.ordinal()];
+                        if(event.type.val !=EventType.APPLICATION) {
+                            receivers = baseEventReceivers[event.type.val];
                             if(receivers != null) {
                                 for(EventReceiver er : receivers) {
                                     //if(Debug.on) Debug.println("EventProcessor: dispatching control event");

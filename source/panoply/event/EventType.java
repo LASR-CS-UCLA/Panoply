@@ -1,0 +1,31 @@
+package panoply.event;
+
+import java.io.Serializable;
+
+public class EventType implements Serializable{
+    public final static int UNDEFINED = -1;
+    public final static int SECURITY = 0;
+    public final static int DOORMAN = 1;
+    public final static int POLICY = 2;
+    public final static int MEMBERSHIP = 3;
+    public final static int EXTERNAL = 4;
+    public final static int EVENT = 5;
+    public final static int APPLICATION = 6;
+    public final static int DIRECTED = 7;
+    public final static int VALUES = 8;
+    
+    public int val;
+    
+    public EventType(int value) {
+        val = value;
+    }
+    
+    public static int[] values() {
+        int vals[] = new int[VALUES];
+        for(int i = 0; i<VALUES;i++) {
+            vals[i] = i;
+        }
+        return vals;
+    }
+        
+}

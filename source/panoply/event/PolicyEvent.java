@@ -11,21 +11,21 @@ public class PolicyEvent extends Event
     public PolicyEvent()
     {
         super();
-        this.type = Event.EventType.POLICY;
+        this.type.val = EventType.POLICY;
     }
     
-    public PolicyEvent(Event.EventSubType subtype)
+    public PolicyEvent(EventSubType subtype)
     {
         super();
-        this.type = Event.EventType.POLICY;
-        this.subType = subtype;
+        this.type.val = EventType.POLICY;
+        this.subType.val = subtype.val;
     }
     
     public PolicyEvent(NegotiationMessage mesg)
     {
         super();
         core = mesg;
-        this.type = Event.EventType.POLICY;
+        this.type.val = EventType.POLICY;
         // Need to reconcile subtype with message type in the near future.
         //this.subType = mesg.getType();
     }

@@ -49,8 +49,8 @@ public class Doorman implements Runnable, EventReceiver {
         eventQueue = new PriorityBlockingQueue<Event>(100); // thread safe queue
         // for events
 
-        registryevent.setType(Event.EventType.EVENT);
-        registryevent.setSubType(Event.EventSubType.REGISTER);
+        registryevent.setType(EventType.EVENT);
+        registryevent.setSubType(EventSubType.REGISTER);
         registryevent.setAttachment(this);
         sm = spheremgr;
         sm.queueEvent(registryevent);
@@ -114,10 +114,10 @@ public class Doorman implements Runnable, EventReceiver {
 
                 continue;
             } else {
-                if (evt.getType() == Event.EventType.DOORMAN) { // DOORMAN
+                if (evt.getType() == EventType.DOORMAN) { // DOORMAN
                     // events stop
                     // here
-                    if (evt.getSubType() == Event.EventSubType.REQUEST) {
+                    if (evt.getSubType() == EventSubType.REQUEST) {
                         if (evt instanceof JoinEvent) {
                             JoinEvent je = (JoinEvent) evt;
                             if (Debug.on)
@@ -127,7 +127,7 @@ public class Doorman implements Runnable, EventReceiver {
                                 //are we connected and configured?
                                 if(!(sif.hasRoute() && sif.routeAvailable())) {  
                                     discmgr.pause();
-                                    //queueEvent(new ConnectivityUpdate(Event.EventSubType.PAUSE));
+                                    //queueEvent(new ConnectivityUpdate(EventSubType.PAUSE));
                                     Debug.println("Doorman: configuring interface");
                                 //configure interface
 
@@ -159,7 +159,7 @@ public class Doorman implements Runnable, EventReceiver {
                                 Debug.println("Doorman: finished join***********");
                             } catch (UnknownHostException uhe) {
                                 sm.queueEvent(new DoormanEvent(
-                                        Event.EventSubType.ERROR));
+                                        new EventSubType(EventSubType.ERROR)));
 
                                 // we can't resolve the specified
                                 // sphere, generate an error
@@ -176,12 +176,12 @@ public class Doorman implements Runnable, EventReceiver {
                             continue;
                         }
                         continue;
-                    } else if (evt.getSubType() == Event.EventSubType.DISCOVERY) {
+                    } else if (evt.getSubType() == EventSubType.DISCOVERY) {
                         if (evt instanceof DiscoveryControl) {
-                            if(Debug.on) Debug.println("Got DISCOVERY event of type " + (Event.EventSubType) evt.getAttachment());
-                            if (evt.getAttachment() == Event.EventSubType.STOP)
+                            if(Debug.on) Debug.println("Got DISCOVERY event of type " + (EventSubType) evt.getAttachment());
+                            if (((EventSubType) evt.attachment).val == EventSubType.STOP)
                                 discmgr.stop();
-                            else if (evt.getAttachment() == Event.EventSubType.START)
+                            else if (((EventSubType) evt.attachment).val == EventSubType.START)
                                 discmgr.start();
                         }
 
@@ -216,9 +216,9 @@ public class Doorman implements Runnable, EventReceiver {
         
     }
 
-    public EnumSet<Event.EventType> getEventInterest() {
+    public int[] getEventInterest() {
         // TODO Auto-generated method stub
-        return EnumSet.of(Event.EventType.DOORMAN);
+        return new int[] {EventType.DOORMAN};
     }
 
     /*
@@ -233,5 +233,10 @@ public class Doorman implements Runnable, EventReceiver {
 
     public String getISIgwString() {
         return isinet.gwString();
+    }
+
+    public boolean isLive() {
+        // local components will return true
+        return true;
     }
 }

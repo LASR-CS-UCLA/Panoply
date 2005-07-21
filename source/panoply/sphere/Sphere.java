@@ -240,7 +240,7 @@ public class Sphere extends SpherePrefs {
         }
         else return spherename;
     }
-    public EnumSet<Event.EventType> getEventInterest() { return null; }
+    public int[] getEventInterest() { return null; }
     public String[] getSupplementalEventInterest() { return null; }
     
 }

@@ -5,16 +5,16 @@ import java.util.Random;
 import java.rmi.server.*;
 
 public class BlockingPairedEvent extends PairedEvent implements EventReceiver {
-    EnumSet<Event.EventType> eventinterest;
+    int [] eventinterest;
     String []suppinterest;
-    
+    boolean receivedResponse = false;
     
     public BlockingPairedEvent() {
         super();
         
     }
     
-    public EnumSet<Event.EventType> getEventInterest() {
+    public int[] getEventInterest() {
         return eventinterest;
     }
     
@@ -23,6 +23,11 @@ public class BlockingPairedEvent extends PairedEvent implements EventReceiver {
     }
     
     public void queueEvent(Event event) {
-        
+        if(event.supplemental == supplemental) receivedResponse = true;
+    }
+
+    public boolean isLive() {
+        // TODO Auto-generated method stub
+        return !receivedResponse;
     }
 }

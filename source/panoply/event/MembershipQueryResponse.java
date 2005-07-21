@@ -9,7 +9,7 @@ public class MembershipQueryResponse extends PairedEvent {
         super();
         attachment = relations;
         
-        this.type = Event.EventType.MEMBERSHIP;
-        this.subType = Event.EventSubType.RESPONSE;
+        this.type.val = EventType.MEMBERSHIP;
+        this.subType.val = EventSubType.RESPONSE;
     }
 }

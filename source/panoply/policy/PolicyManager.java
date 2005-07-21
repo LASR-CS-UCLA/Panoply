@@ -144,9 +144,9 @@ public class PolicyManager implements Runnable, EventReceiver {
         eventQueue.offer(evt);
     }
     
-    public EnumSet getEventInterest()
+    public int [] getEventInterest()
     {
-        return EnumSet.of(Event.EventType.POLICY);
+        return new int[] {EventType.POLICY};
     }
     
     public String[] getSupplementalEventInterest()

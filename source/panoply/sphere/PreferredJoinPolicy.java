@@ -6,7 +6,7 @@ import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 
 import panoply.event.*;
-import panoply.event.Event.EventType;
+import panoply.event.EventType;
 import panoply.network.Network;
 import panoply.utils.debug.*;
 
@@ -39,8 +39,8 @@ public class PreferredJoinPolicy implements EventReceiver, Runnable{
     }
     
     
-    public EnumSet<Event.EventType> getEventInterest() {
-        return EnumSet.of(EventType.EXTERNAL); 
+    public int [] getEventInterest() {
+        return new int[] {EventType.EXTERNAL}; 
     }
     
     public String[] getSupplementalEventInterest() {
@@ -51,7 +51,7 @@ public class PreferredJoinPolicy implements EventReceiver, Runnable{
         System.out.println("Queueing event for Join module");
         if(!seekingHostingSphere)
             return;
-        if(evt.getSubType() != Event.EventSubType.DISCOVERY)
+        if(evt.getSubType() != EventSubType.DISCOVERY)
             return;
         else { 
             eventQueue.add(evt);

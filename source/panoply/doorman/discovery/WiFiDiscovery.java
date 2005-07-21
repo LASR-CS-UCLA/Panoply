@@ -14,7 +14,7 @@ import org.placelab.core.WiFiReading;
 
 import panoply.doorman.*;
 import panoply.event.*;
-import panoply.event.Event.EventType;
+import panoply.event.EventType;
 import panoply.network.*;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
@@ -95,7 +95,7 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
                     if(readings == null) continue;
                      // for(BeaconReading wfr : readings)
                      //     System.out.println(((WiFiReading) wfr).toLogString());
-                    evt = new Event(Event.EventType.EXTERNAL,Event.EventSubType.DISCOVERY);
+                    evt = new Event(new EventType(EventType.EXTERNAL),new EventSubType(EventSubType.DISCOVERY));
                     evt.setAttachment(createNetworks(readings));
                     if(!running) continue;
                     dm.queueEvent(evt);
@@ -193,7 +193,7 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
 
     }
 
-    public EnumSet<EventType> getEventInterest() {
+    public int[] getEventInterest() {
         // TODO Auto-generated method stub
         return null;
     }
@@ -209,5 +209,10 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
         }
         return sb.toString();
 }
+
+    public boolean isLive() {
+        // TODO Auto-generated method stub
+        return true;
+    }
 
 }

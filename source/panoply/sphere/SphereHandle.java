@@ -18,7 +18,7 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
     protected transient Socket sock;
     protected transient PriorityBlockingQueue<Event> queuedevents;
     protected transient EventReceiver localrcvr; // our local point of contact 
-    protected transient EnumSet<Event.EventType> eventInterest;
+    protected transient int [] eventInterest;
     
     protected transient String[] supplementalInterest;
     
@@ -68,7 +68,7 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
         }
     }
     
-    public EnumSet getEventInterest() {
+    public int[] getEventInterest() {
         return eventInterest;
     }
     
@@ -169,9 +169,9 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
                                 Debug
                                 .println("SphereHandle: received an event from remote sphere");
                             
-                            if(event.getType() == Event.EventType.EVENT && event.getSubType() == Event.EventSubType.REGISTER) {
+                            if(event.getType() == EventType.EVENT && event.getSubType() == EventSubType.REGISTER) {
                             	//TODO: allow more general event registration
-                            	eventInterest = EnumSet.of(Event.EventType.APPLICATION);
+                            	eventInterest = new int[] {EventType.APPLICATION};
                             	supplementalInterest = (String []) event.getAttachment();
                             	localrcvr.queueEvent(new RegistryEvent(this));
                             } else {

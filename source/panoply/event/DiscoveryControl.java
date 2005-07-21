@@ -13,10 +13,10 @@ package panoply.event;
  * Window - Preferences - Java - Code Style - Code Templates
  */
 public class DiscoveryControl extends DoormanEvent {
-	public DiscoveryControl(Event.EventSubType subType) {
+	public DiscoveryControl(EventSubType subType) {
         super();
-        this.type = Event.EventType.DOORMAN;
-        this.subType = Event.EventSubType.DISCOVERY;
+        this.type.val = EventType.DOORMAN;
+        this.subType.val = EventSubType.DISCOVERY;
         this.attachment = subType;
 	}
         

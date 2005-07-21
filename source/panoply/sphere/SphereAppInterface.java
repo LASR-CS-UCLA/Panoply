@@ -38,11 +38,11 @@ public class SphereAppInterface implements Runnable {
         //find out if this is a registration event, if so, attach the channel
         //so the EventProcessor can talk back to the app
         
-        if(evt.getType() == Event.EventType.EVENT && evt.getSubType() == Event.EventSubType.REGISTER) {
+        if(evt.getType() == EventType.EVENT && evt.getSubType() == EventSubType.REGISTER) {
             if (Debug.on) {
                 Debug.println("Attaching application channel to event");
             }
-            channel.attachment = (EventReceiver) evt.attachment;
+            channel.attachment = (EventDispatcher) evt.attachment;
 
             evt.attachment = channel;
         }
@@ -109,7 +109,7 @@ class SphereAppChannel implements EventReceiver, Runnable {
     SphereAppInterface localSphere = null;
     ObjectInputStream ois = null;
 	ObjectOutputStream oos = null;
-	EventReceiver attachment = null;
+	EventDispatcher attachment = null;
 	
     SphereAppChannel(Socket s, SphereAppInterface caller) {
         sock = s;
@@ -117,7 +117,7 @@ class SphereAppChannel implements EventReceiver, Runnable {
     }
     
     public void run() {
-        
+          
         try {	
             ois = new ObjectInputStream(sock.getInputStream());
             oos = new ObjectOutputStream(sock.getOutputStream());
@@ -136,9 +136,8 @@ class SphereAppChannel implements EventReceiver, Runnable {
                     if(Debug.on) Debug.println("SphereAppChannel: Got event from application");
                     if(event.paired) { //got a paired event
                         localSphere.receivedAppEvent(new RegistryEvent(
-                                new EventReceiver() {
-                                    public void queueEvent(Event evt) { }; //never called
-                                    public EnumSet<Event.EventType> getEventInterest() { return null; };
+                                new EventDispatcher() {
+                                    public int [] getEventInterest() { return null; };
                                     public String[] getSupplementalEventInterest() { 
                                         String sei[] = new String[1];
                                         sei[0] = event.getUniqueID().toString(); 
@@ -162,7 +161,7 @@ class SphereAppChannel implements EventReceiver, Runnable {
         
     //Events for this application are written out over our ObjectOutputStream
     public void queueEvent(Event evt) {
-        if(Debug.on) Debug.println("SphereAppInterface: writing out event " + event.getType() +","+event.getSubType()+","+event.getSupplemental());
+        if(Debug.on) Debug.println("SphereAppInterface: writing out event " + evt.hashCode() + " of type " + evt.getType() +","+evt.getSubType()+","+evt.getSupplemental());
         try { 
             oos.writeObject(evt);
             oos.flush();
@@ -171,7 +170,7 @@ class SphereAppChannel implements EventReceiver, Runnable {
             ie.printStackTrace();
         }
     }
-    public EnumSet getEventInterest() {
+    public int [] getEventInterest() {
         if(attachment !=null) return attachment.getEventInterest();
         else return null;
     }

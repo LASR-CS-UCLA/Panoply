@@ -19,8 +19,8 @@ public class MemberEvent extends Event {
 	public enum Relation {PARENT, CHILD};
     public Relation relation;
     public MemberEvent(Relation re, SphereHandle sh) {
-        this.type = Event.EventType.MEMBERSHIP; //Doorman event
-	    this.subType = Event.EventSubType.UPDATE;  //incoming candidacy
+        this.type.val = EventType.MEMBERSHIP; //Doorman event
+	    this.subType.val = EventSubType.UPDATE;  //incoming candidacy
         this.relation = re;
         attachment = sh;
     }

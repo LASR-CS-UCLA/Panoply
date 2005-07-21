@@ -16,7 +16,7 @@ import java.util.EnumSet;
  * TODO To change the template for this generated type comment go to
  * Window - Preferences - Java - Code Style - Code Templates
  */
-public abstract class EventDispatcher implements EventReceiver, Serializable {
+public abstract class EventDispatcher implements  Serializable {
 
     /**
      * 
@@ -26,11 +26,7 @@ public abstract class EventDispatcher implements EventReceiver, Serializable {
         // TODO Auto-generated constructor stub
     }
 
-    /* (non-Javadoc)
-     * @see panoply.event.EventReceiver#queueEvent(panoply.event.Event)
-     */
-    public abstract void queueEvent(Event evt);
-    public abstract EnumSet<Event.EventType> getEventInterest() ;
+    public abstract int [] getEventInterest() ;
     public abstract String[] getSupplementalEventInterest();
 
 }

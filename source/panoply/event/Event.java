@@ -17,8 +17,13 @@ import panoply.sphere.Sphere;
 
 public class Event implements Comparable, Serializable {
     
-    public enum EventType { SECURITY, DOORMAN, POLICY, MEMBERSHIP, 
-        				    EXTERNAL, EVENT, APPLICATION, DIRECTED }
+    /**
+     * Set Serialization UID so we can modify Event w/o causing serialization issues.
+     */
+    private static final long serialVersionUID = 3835159454009405750L;
+
+   // public enum EventType { SECURITY, DOORMAN, POLICY, MEMBERSHIP, 
+      //  				    EXTERNAL, EVENT, APPLICATION, DIRECTED }
     //SECURITY -- security updates, firewall changes, alerts, etc.
     //DOORMAN  -- control events to the doorman
     //POLICY   -- negotiation, policy updates, etc.
@@ -30,12 +35,12 @@ public class Event implements Comparable, Serializable {
     //MEMBERSHIP
     //SECURITY
     
-    public enum EventSubType { START, STOP, PAUSE, BACK, FORWARD, 
-                               SET, GET, UPDATE, DISCOVERY, REGISTER,  
-                               UNREGISTER, REQUEST, RESPONSE, IN, OUT, 
-                               ERROR, SUCCESS}
+    //public enum EventSubTypeType { START, STOP, PAUSE, BACK, FORWARD, 
+    //                           SET, GET, UPDATE, DISCOVERY, REGISTER,  
+    //                           UNREGISTER, REQUEST, RESPONSE, IN, OUT, 
+    //                           ERROR, SUCCESS}
    
-    //long serialVersionUID = 
+
     EventType type;
     EventSubType subType;
     String supplemental;
@@ -53,6 +58,8 @@ public class Event implements Comparable, Serializable {
         super();
         eventproducer = new SphereID(Sphere.getSpherename());
         uid = new UniqueID();
+        type = new EventType(EventType.UNDEFINED);
+        subType = new EventSubType(EventSubType.UNDEFINED);
     };
     
     public Event(EventType et, EventSubType est) {
@@ -79,7 +86,10 @@ public class Event implements Comparable, Serializable {
     
     public int compareTo(Object evt) {
         try {
-            return type.compareTo(((Event) evt).type);
+        Event event = (Event) evt;
+        if(type.val < event.type.val) return -1;
+        if(type.val == event.type.val) return 0;
+        else return 1; 
         } catch (ClassCastException ce) {
             return 0; //objects are incomparable
         }
@@ -93,12 +103,12 @@ public class Event implements Comparable, Serializable {
         this.attachment = attachment;
     }
 
-    public EventSubType getSubType() {
-        return subType;
+    public int getSubType() {
+        return subType.val;
     }
 
-    public void setSubType(EventSubType subType) {
-        this.subType = subType;
+    public void setSubType(int value) {
+        this.subType.val = value;
     }
 
     public String getSupplemental() {
@@ -109,12 +119,12 @@ public class Event implements Comparable, Serializable {
         this.supplemental = supplemental;
     }
 
-    public EventType getType() {
-        return type;
+    public int getType() {
+        return type.val;
     }
 
-    public void setType(EventType type) {
-        this.type = type;
+    public void setType(int value) {
+        this.type.val = value;
     }
 
     public void visitedSphere(SphereID sid) {

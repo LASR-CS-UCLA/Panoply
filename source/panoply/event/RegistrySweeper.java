@@ -1,6 +1,9 @@
 package panoply.event;
 
+//The RegistrySweeper maintains the EventReceivers registered with the EventProcessor, looking for disconnected 
+//or dead receivers it can remove from the active receivers.
 import java.util.Collection;
+import java.util.Enumeration;
 import java.util.Hashtable;
 import java.util.Vector;
 
@@ -20,6 +23,17 @@ public class RegistrySweeper implements Runnable {
     }
     
     public void run() {
+        int numtypes = EventType.values().length;
+        Enumeration<EventReceiver> elems;
+        EventReceiver er;
+        for(int i = 0; i<numtypes;i++) {
+            elems = baseReceivers[i].elements();
+            while(elems.hasMoreElements()) {
+                er = elems.nextElement();
+                //if(er.)
+            }
+        }
+        
         //iterate through receivers looking for event recipients that have expired
         
         

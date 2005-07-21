@@ -43,7 +43,7 @@ clean:
 	rm -f *.o
 	rm -f *~
 	rm -f Makefile.bak
-	rm -f a.out
+	rm -f *.so 
 
 .cc.o:
 	$(CC) -c $(CFLAGS) $(INCLUDES) $<

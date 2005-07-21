@@ -3,7 +3,7 @@ package panoply.sphere;
 import java.util.EnumSet;
 
 import panoply.event.*;
-import panoply.event.Event.EventType;
+import panoply.event.EventType;
 
 public class JoinPolicy implements EventReceiver{
     
@@ -11,8 +11,8 @@ public class JoinPolicy implements EventReceiver{
         
     }
     
-    public EnumSet<Event.EventType> getEventInterest() {
-        return EnumSet.of(EventType.EXTERNAL); 
+    public int [] getEventInterest() {
+        return new int[] {EventType.EXTERNAL}; 
     }
     
     public String[] getSupplementalEventInterest() {

@@ -23,13 +23,13 @@ public class SupplicantEvent extends DoormanEvent {
         
     }
     public SupplicantEvent(InetAddress addr) {
-        this.type = Event.EventType.DOORMAN; //Doorman event
-	    this.subType = Event.EventSubType.IN;  //incoming candidacy
+        this.type.val = EventType.DOORMAN; //Doorman event
+	    this.subType.val = EventSubType.IN;  //incoming candidacy
     }
 	
 	public SupplicantEvent(SphereHandle sh) {
-	    this.type = Event.EventType.DOORMAN; //Doorman event
-	    this.subType = Event.EventSubType.OUT;  //outgoing candidacy
+	    this.type.val = EventType.DOORMAN; //Doorman event
+	    this.subType.val = EventSubType.OUT;  //outgoing candidacy
 	}
 }
 

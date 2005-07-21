@@ -12,7 +12,7 @@ import java.util.*;
 
 import panoply.doorman.*;
 import panoply.event.ConnectivityUpdate;
-import panoply.event.Event;
+import panoply.event.*;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
 import panoply.apps.*;
@@ -75,7 +75,7 @@ public class DiscoveryManager implements Runnable {
             while(dm.findconnections && !killed) {
                 if(dm.sif.hasRoute() && dm.sif.routeAvailable() && !paused) {
                     if(!hasconnection) { //transition from disconnected to connected
-                        dm.queueEvent(new ConnectivityUpdate(Event.EventSubType.SUCCESS));
+                        dm.queueEvent(new ConnectivityUpdate(new EventSubType(EventSubType.SUCCESS)));
                         stop();
                     }
                     hasconnection = true;
@@ -86,10 +86,16 @@ public class DiscoveryManager implements Runnable {
                         e.printStackTrace();
                     }
                 } else { //we're looking for networks
+                    if(Debug.on) {
+                        Debug.println("DiscoveryManager: Lost connectivity");
+                        Debug.println("DiscoveryManager: hasRoute() is " + dm.sif.hasRoute());
+                        if(dm.sif.hasRoute())
+                        Debug.println("DiscoveryManager: routeAvailable () is " + dm.sif.routeAvailable());
+                    }
                     hasconnection = false;
                     if(dm.findconnections && !paused) { 
                         if(Debug.on) Debug.println("DiscoveryManager: requesting connectivity update");
-                        dm.queueEvent(new ConnectivityUpdate(Event.EventSubType.REQUEST));
+                        dm.queueEvent(new ConnectivityUpdate(new EventSubType(EventSubType.REQUEST)));
                         start();
                     }
                     try {Thread.sleep(5000);}catch (InterruptedException e){}

@@ -12,12 +12,19 @@ package panoply.event;
  * @author kfe
  */
 public class RegistryEvent extends Event {
-	public RegistryEvent(EventReceiver er) {
+	
+    public RegistryEvent(EventReceiver er) {
         super();
-        this.type = Event.EventType.EVENT;
-        this.subType = Event.EventSubType.REGISTER;
+        this.type.val = EventType.EVENT;
+        this.subType.val = EventSubType.REGISTER;
         this.attachment = er;
 	}
-        
+    
+    public RegistryEvent(EventDispatcher er) {
+        super();
+        this.type.val = EventType.EVENT;
+        this.subType.val = EventSubType.REGISTER;
+        this.attachment = er;
+    } 
 }
     
