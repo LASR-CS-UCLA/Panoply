@@ -75,7 +75,7 @@ public class PolicyManager_old
 		ServerSocket sphereManager;
 		Socket sphereConnection;
 		
-		if(arg.equals("1"))
+		if(arg.equals("host"))
 		{
 			//sphereManager=new DatagramSocket(5555,localAddr);
 			System.out.println("Starting POLICY Manager: Listening for events on port 5555");
@@ -85,6 +85,7 @@ public class PolicyManager_old
 			{
 				sphereConnection = sphereManager.accept();
 				connections[qlen++] = new Negotiation_old(sphereConnection,false);
+                (connections[qlen-1]).start();
 			}
 		}
 		else
@@ -100,6 +101,7 @@ public class PolicyManager_old
 			{
 				sphereConnection = sphereManager.accept();
 				connections[qlen++] = new Negotiation_old(sphereConnection,false);
+                (connections[qlen-1]).start();
 			}
 		}
 	}

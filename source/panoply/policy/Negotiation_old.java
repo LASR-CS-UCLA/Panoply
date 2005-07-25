@@ -52,7 +52,6 @@ class Negotiation_old extends Thread
 			outConn = new ObjectOutputStream(conn.getOutputStream());
 			controller.localPolicy = "database/server_policy.pl";
 		}
-		this.start();
 	}
 	
 	// Temporary placeholder for getting Policy Manager
