@@ -96,13 +96,20 @@ public class RelationManager implements Runnable, EventReceiver {
                 je_query = new JoinEvent();
                 je_query.setAttachment(sm.sid);
                 
+                // Sending JOIN request
                 oos.writeObject(je_query);
+                
+                // Receiving JOIN reply in the form of a working sphere handle
                 je_resp = (JoinEvent) ois.readObject();
                 sh.sphereid = (SphereID) je_resp.getAttachment();
-                //TODO: Negotiation goes here
-                //PolicyObject.negotiate(sh);
                 
-                //
+                // Initiate NEGOTIATION as supplicant
+                PolicyEvent pevt = new PolicyEvent();
+                pevt.setAttachment(sh);
+                sm.policymanager.queueEvent(pevt);
+                // Done NEGOTIATION
+                // Check if Negotiation allowed sphere to be a member; set or reset some flag
+
                 if(Debug.on) Debug.println("RelationManager: completed SSL handshake with ISI.");
                 
                 //send an event to our sphere manager indicating a successful sphere 

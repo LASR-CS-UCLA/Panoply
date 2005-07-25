@@ -6,45 +6,35 @@
  */
 package panoply.policy;
 
-import java.io.*;
-import java.lang.*;
-import java.net.*;
 import java.util.*;
 import java.util.concurrent.*;
-import javax.net.ssl.*;
-import java.security.*;
-import jpl.*;
 
-import panoply.network.*;
 import panoply.sphere.*;
-import panoply.security.*;
-import panoply.apps.*;
 import panoply.event.*;
 import panoply.utils.debug.*;
 
 public class PolicyManager implements Runnable, EventReceiver {
     SphereManager localSphereManager;
-    Thread pmthread; 
+    Thread pmthread;
     PriorityBlockingQueue<Event> eventQueue;
  
-	static final int MAX_QUEUE_LENGTH = 100;	// Number of entities we can simultaneously negotiate with
-	static Negotiation connections[];			// Threads handling negotiation with each entity
-	static Hashtable connectionMap;
+	static final int MAX_QUEUE_LENGTH = 100;	           // Number of entities we can simultaneously negotiate with
+	static Hashtable<String, Negotiation> connectionMap;   // <Sphere ID -- Negotiation thread> mapping
     
     public PolicyManager(SphereManager sm)
     {
         this.localSphereManager = sm;
         initialize();
-        
         pmthread = new Thread(this);
+        if(Debug.on)
+            Debug.println("Policy Manager Initialized");
         pmthread.start();
     }
   
     void initialize()
     {
         localSphereManager.queueEvent(new RegistryEvent(this));
-		connections = new Negotiation[MAX_QUEUE_LENGTH];
-		connectionMap = new Hashtable();
+		connectionMap = new Hashtable<String, Negotiation>();
         //create event queue
         eventQueue = new PriorityBlockingQueue<Event>(100);
     }
@@ -95,7 +85,7 @@ public class PolicyManager implements Runnable, EventReceiver {
                     }
                     else
                     {
-                        Negotiation n = (Negotiation)(connectionMap.get(esrc));
+                        Negotiation n = connectionMap.get(esrc);
                         if(n != null && !n.isAlive())
                         {
                             connectionMap.remove(esrc);
@@ -118,7 +108,7 @@ public class PolicyManager implements Runnable, EventReceiver {
                         }
                         else
                         {
-                            n = (Negotiation)connectionMap.get(esrc);
+                            n = connectionMap.get(esrc);
                             if(nme != null)
                                 n.handleMessage(nme);
                         }

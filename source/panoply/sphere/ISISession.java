@@ -64,7 +64,8 @@ public class ISISession implements Runnable {
                 System.out.println("ISISession: Got join event query");
                 //examine query, determine if we want this member
 
-                //negotiate here
+                // Received message triggers NEGOTIATION as the host
+                // Convert join event to a policy event with join info
                 
                 //assume yes, create response with embedded ISI info
                 je_resp = new JoinEvent();
