@@ -312,8 +312,8 @@ public class RelationManager implements Runnable, EventReceiver {
                         Debug.println("RelationManager: dumping event path");
                         de.dumpPath();
                     }
-                    
-                    if(de.hasNextSphere()) {
+                
+                   if(de.hasNextSphere()) {
                         SphereID next = de.getNextSphere();
                         if(Debug.on) Debug.println("RelationManager: next hop is " + next);
 
@@ -356,6 +356,7 @@ public class RelationManager implements Runnable, EventReceiver {
                     } else {
                         if(Debug.on) Debug.println("RelationManager: routing to me2");
                         //de.resetVisit();
+
                         if(Debug.on) Debug.println("RelationManager: dumping reset event path");
                         de.dumpPath();
                  
