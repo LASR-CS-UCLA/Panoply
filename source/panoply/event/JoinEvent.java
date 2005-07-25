@@ -19,7 +19,7 @@ public class JoinEvent extends DoormanEvent {
     //SphereID sid;
     
 
-    public JoinEvent() {;
+    public JoinEvent() {
     this.type.val = EventType.DOORMAN;
     
     }
