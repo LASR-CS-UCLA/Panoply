@@ -21,7 +21,7 @@ public class SphereInterface {
     public boolean isBound = false;
     public InetAddress gateway = null;
     protected NetworkInterface nif = null;
-    
+    protected int recvBytes = 0;
     public SphereInterface(String strnif) {
         try {
             nif = NetworkInterface.getByName(strnif);
@@ -89,6 +89,95 @@ public class SphereInterface {
         return false;
         }
         
+    
+    
+    public boolean receivingPackets() {
+        StringTokenizer tokenizer;
+        String dest;
+        String gw;
+        String ifinfo;
+        int recvbytes = 0;
+        
+        File devfile = new File("/proc/net/dev");
+        if(!devfile.canRead()) System.out.println("SphereIf: can't read " + devfile.getPath());
+        FileInputStream fis;
+        try {
+            fis = new FileInputStream(devfile);
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+            System.err.println("**ERROR** SphereInterface: Linux specific interface called");
+            //umm -- not running Linux?
+            return false;
+        }
+        InputStreamReader isr = new InputStreamReader(fis);
+        BufferedReader br = new BufferedReader(isr);
+        
+        try {
+            br.readLine();
+            while(br.ready()) {
+                
+            ifinfo = br.readLine();
+            if(ifinfo.contains(nif.getDisplayName().trim())) {
+                tokenizer = new StringTokenizer(ifinfo);
+                tokenizer.nextToken();
+                recvbytes = Integer.parseInt(tokenizer.nextToken());
+            }
+           }
+        } catch (IOException ie) { ie.printStackTrace(); }
+        
+        if(recvbytes > this.recvBytes) {
+            this.recvBytes = recvbytes;
+            return true;
+        } else if (recvbytes < this.recvBytes && (recvbytes != 0)) {
+            this.recvBytes = recvbytes;
+            return true;
+        }
+        else {
+            //if(Debug.on) Debug.println("SphereInterface: Not receiving any bytes!");
+            return false;
+        }
+    }
+    
+    
+    public boolean isLinked() {
+        StringTokenizer tokenizer;
+        String dest;
+        String gw;
+        String ifinfo;
+        int linkquality = 100;
+        
+        File devfile = new File("/proc/net/wireless");
+        if(!devfile.canRead()) System.out.println("SphereIf: can't read " + devfile.getPath());
+        FileInputStream fis;
+        try {
+            fis = new FileInputStream(devfile);
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+            System.err.println("**ERROR** SphereInterface: Linux specific interface called");
+            //umm -- not running Linux?
+            return true;
+        }
+        InputStreamReader isr = new InputStreamReader(fis);
+        BufferedReader br = new BufferedReader(isr);
+        
+        try {
+            br.readLine();
+            while(br.ready()) {
+                
+            ifinfo = br.readLine();
+            if(ifinfo.contains(nif.getDisplayName().trim())) {
+                tokenizer = new StringTokenizer(ifinfo);
+                tokenizer.nextToken();
+                tokenizer.nextToken();
+                linkquality = Integer.parseInt(tokenizer.nextToken());
+            }
+           }
+        } catch (IOException ie) { ie.printStackTrace(); }
+        
+        if(linkquality>0) return true;
+        else return false;
+        
+    }
     
     
     //Platform dependent getRoute

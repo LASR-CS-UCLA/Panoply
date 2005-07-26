@@ -4,7 +4,7 @@ import java.io.Serializable;
 
 public class EventType implements Serializable{
 
-    public final static String[] EventTypeNames = {"UNDEFINED", "SECURITY", "DOORMAN", "POLICY", "MEMBERSHIP", "EXTERNAL", "EVENT", "APPLICATION", "DIRECTED"};
+    public final static String[] EventTypeNames = {"SECURITY", "DOORMAN", "POLICY", "MEMBERSHIP", "EXTERNAL", "EVENT", "APPLICATION", "DIRECTED"};
     public final static int UNDEFINED = -1;
     public final static int SECURITY = 0;
     public final static int DOORMAN = 1;
@@ -31,11 +31,13 @@ public class EventType implements Serializable{
     }
     
     public static String getName(int value) {
-        return EventTypeNames[value];
+        if(value<0) return "UNDEFINED";
+        else return EventTypeNames[value];
     }
     
     public String toString() {
-        return EventTypeNames[val];
+        if(val<0) return "UNDEFINED";
+        else return EventTypeNames[val];
     }
         
 }

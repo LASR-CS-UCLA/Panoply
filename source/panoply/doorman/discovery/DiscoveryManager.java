@@ -73,7 +73,7 @@ public class DiscoveryManager implements Runnable {
         boolean hasconnection = false;
         while(!killed) {
             while(dm.findconnections && !killed) {
-                if(dm.sif.hasRoute() && dm.sif.routeAvailable() && !paused) {
+                if( (dm.sif.receivingPackets() || (dm.sif.hasRoute() && dm.sif.routeAvailable())) && !paused) {
                     if(!hasconnection) { //transition from disconnected to connected
                         dm.queueEvent(new ConnectivityUpdate(new EventSubType(EventSubType.SUCCESS)));
                         stop();
