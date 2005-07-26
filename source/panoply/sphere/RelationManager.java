@@ -96,6 +96,10 @@ public class RelationManager implements Runnable, EventReceiver {
                 je_query = new JoinEvent();
                 je_query.setAttachment(sm.sid);
                 
+                // NEGOTIATION start
+                // Adding policy (negotiation) info to the Join Event
+                je_query = sm.policymanager.prepare(je_query);
+                
                 // Sending JOIN request
                 oos.writeObject(je_query);
                 
@@ -103,12 +107,11 @@ public class RelationManager implements Runnable, EventReceiver {
                 je_resp = (JoinEvent) ois.readObject();
                 sh.sphereid = (SphereID) je_resp.getAttachment();
                 
-                // Initiate NEGOTIATION as supplicant
-                PolicyEvent pevt = new PolicyEvent();
-                pevt.setAttachment(sh);
-                sm.policymanager.queueEvent(pevt);
-                // Done NEGOTIATION
-                // Check if Negotiation allowed sphere to be a member; set or reset some flag
+                // Finalize Policy Manager state after successful join
+                // TODO - This point in code is never reached is Join Reply does not arrive; possible indication
+                // of join failure could be a timeout
+                sm.policymanager.commitRelation(je_resp);
+                // NEGOTIATION end
 
                 if(Debug.on) Debug.println("RelationManager: completed SSL handshake with ISI.");
                 
