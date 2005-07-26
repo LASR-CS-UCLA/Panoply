@@ -429,6 +429,7 @@ class PolicyEngine
 				}
 			}
 		}
+        clause = minimalSetCover(clause);
 		return clause;
 	}
 	
@@ -611,10 +612,18 @@ class PolicyEngine
 				}
 			}
 		}
+        clause = minimalSetCover(clause);
 		return clause;
 	}
 	
-	/* Returns the set of unprovable predicates that prevent the request (argument)
+	private Vector minimalSetCover(Vector set)
+    {
+        // TODO Auto-generated method stub
+        // use unify_with_occurs_check
+        return set;
+    }
+
+    /* Returns the set of unprovable predicates that prevent the request (argument)
 	 * from being satisfied. Each such predicate has the opposite sphere ID as an argument.
 	 */
 	public Vector unsatisfiedPolicies(String kb, String head, Hashtable unifier)
@@ -672,6 +681,7 @@ class PolicyEngine
 				clause.addElement(v);
 			}
 		}
+        clause = minimalSetCover(clause);
 		return clause;
 	}
 	
