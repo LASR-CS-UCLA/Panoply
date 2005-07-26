@@ -37,8 +37,8 @@ class PolicyTest
 		Hashtable unifier = new Hashtable();
 		unifier.put("S","tool");
 		String head = "mem(S)";
-		Vector requests = peng.getValidOptionsRecursively("database/PolicyTest.pl", head, unifier);
-		//Vector requests = peng.getValidOptions("database/PolicyTest.pl", head, unifier);
+		//Vector requests = peng.getValidOptionsRecursively("database/PolicyTest.pl", head, unifier);
+		Vector requests = peng.getValidOptions("database/PolicyTest.pl", head, unifier);
 		System.out.println("REQ: "+requests.size());
 		Vector v = new Vector(0,1);
 		for(int j=0;j<requests.size();j++)
@@ -49,6 +49,7 @@ class PolicyTest
 		        System.out.print((v.elementAt(i)).toString() + " ; ");
 		    System.out.println("");
 		}
+        System.out.print("Testing white space removal:  ");
 		System.out.println(peng.removeWhiteSpaces(" bund (S, mor )"));
 	}
 }

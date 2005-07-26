@@ -169,7 +169,7 @@ class PolicyEngine
 		
 		Vector clause;
 		String sq = "clause(" + head + ",B)";
-		Query q = new Query(head);
+		Query q = new Query(sq);
 		Hashtable[] ht = q.allSolutions();
 		clause = new Vector(0,1);
 		Vector temp;
@@ -417,9 +417,15 @@ class PolicyEngine
 				}
 				if(v != null)
 				{
+                    boolean rflag = true;
 					for(int j=0;j<v.size();j++)
+                    {
 						System.out.println("Element " + j + ": " + (v.elementAt(j)).toString());
-					clause.addElement(v);
+                        if(!requestable((v.elementAt(j)).toString(),""))
+                            rflag = false;
+                    }
+                    if(rflag)
+                        clause.addElement(v);
 				}
 			}
 		}
@@ -500,7 +506,7 @@ class PolicyEngine
 			    if(!s.equals("B"))
 			        vs.add(s);
 			}
-			System.out.println(replaceVars(o.toString(),ht[i],vs));
+			//System.out.println(replaceVars(o.toString(),ht[i],vs));
 			
 			if(o.getClass() != (new Compound("",new Term[1])).getClass())
 				continue;
@@ -553,13 +559,22 @@ class PolicyEngine
 						}
 						if(v == null)
 							v = new Vector(0,1);
-						if(child == null)
+						if(child == null || child.size() == 0)
 						{
-						    child = new Vector(0,1);
-						    Vector ch = new Vector(0,1);
-						    ch.addElement(uPred);
-							child.addElement(ch);
+                            if(child == null)
+                                child = new Vector(0,1);
+                            if(requestable(uPred,""))
+                            {
+                                Vector ch = new Vector(0,1);
+    						    ch.addElement(uPred);
+    							child.addElement(ch);
+                            }
 						}
+                        if(child == null || child.size() == 0)
+                        {
+                            v = null;
+                            break;
+                        }
 						if(v.size() == 0)
 						{
 					        for(int k=0;k<child.size();k++)
@@ -587,6 +602,7 @@ class PolicyEngine
 				}
 				if(v != null)
 				{
+                    System.out.println("MAIN Query: " + head);
 					for(int j=0;j<v.size();j++)
 					{
 						System.out.println("Element " + j + ": " + (v.elementAt(j)).toString());

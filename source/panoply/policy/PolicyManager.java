@@ -122,6 +122,16 @@ public class PolicyManager implements Runnable, EventReceiver {
         }
     }
     
+    public JoinEvent prepare(JoinEvent je)
+    {
+        return je;
+    }
+
+    public void commitRelation(JoinEvent je)
+    {
+        // TODO Auto-generated method stub
+    }
+    
     public void sendEvent(Event evt)
     {
         localSphereManager.queueEvent(evt);
