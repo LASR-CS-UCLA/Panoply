@@ -76,7 +76,7 @@ public class ISISession implements Runnable {
                 oos.writeObject(je_resp);
                 //generate child message, send SphereHandle over to RelationManager
                 
-               sm.queueEvent(new MemberEvent(MemberEvent.Relation.CHILD, new SphereHandle(sid, sock, ois, oos)));
+               sm.queueEvent(new MemberEvent(MemberEvent.REGISTER, new SphereHandle(sid, sock, ois, oos), MemberEvent.CHILD));
 
             } catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();}
         }       catch (IOException ioe) {ioe.printStackTrace();}

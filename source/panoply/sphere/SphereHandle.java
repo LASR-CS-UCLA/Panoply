@@ -156,12 +156,13 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
                         	this.setActive(false);
                         	this.justdisconnected = true;
                         	if(Debug.on) Debug.println("SphereHandle was just disconnected");
-
+                            localrcvr.queueEvent(new MemberEvent(MemberEvent.UNREGISTER,this,0));
                             break;
                         } catch (SocketException se) {
                         	this.setActive(false);
                         	this.justdisconnected = true;
                         	if(Debug.on) Debug.println("SphereHandle was just disconnected");
+                            localrcvr.queueEvent(new MemberEvent(MemberEvent.UNREGISTER,this,0));
                         }
                         
                         if (event != null) {
@@ -184,6 +185,7 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
                         }
                     } // end of incoming event
                 } catch (IOException ie) {
+                    localrcvr.queueEvent(new MemberEvent(MemberEvent.UNREGISTER,this,0));
                     ie.printStackTrace();
                 }     
                 Thread.yield();

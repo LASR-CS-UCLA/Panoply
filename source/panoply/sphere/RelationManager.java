@@ -123,7 +123,7 @@ public class RelationManager implements Runnable, EventReceiver {
                 sh.start();
                 if(Debug.on) Debug.println("RelationManager: added parent " + sh.sphereid);
                 parents.add(sh);
-                sm.queueEvent(new MemberEvent(MemberEvent.Relation.PARENT, sh));
+                sm.queueEvent(new MemberEvent(MemberEvent.REGISTER, sh, MemberEvent.PARENT));
                 
                 
             } catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();}
@@ -239,10 +239,10 @@ public class RelationManager implements Runnable, EventReceiver {
                     continue;
                 } //end of DOORMAN events
                 else if(evt.getTypeVal() == EventType.MEMBERSHIP) {
-                    if(evt.getSubTypeVal() == EventSubType.UPDATE) {
+                    if(evt.getSubTypeVal() == EventSubType.REGISTER) {
                         if(evt instanceof MemberEvent) {
                             MemberEvent me = (MemberEvent) evt;
-                            if(me.relation == MemberEvent.Relation.PARENT) {
+                            if(me.relationship == MemberEvent.PARENT) {
                                 
                                 if(Debug.on) Debug.println("RelationManager: Submitting events to parent");
                                 SphereHandle newParent = (SphereHandle) me.attachment;
@@ -261,7 +261,7 @@ public class RelationManager implements Runnable, EventReceiver {
                                 
                                 continue;
                             }
-                            if(me.relation == MemberEvent.Relation.CHILD) {
+                            if(me.relationship == MemberEvent.CHILD) {
                                 
                                 if(Debug.on) Debug.println("RelationManager: added child " + ((SphereHandle) me.attachment).sphereid);
                                 SphereHandle childsh = (SphereHandle) me.getAttachment();
@@ -280,8 +280,14 @@ public class RelationManager implements Runnable, EventReceiver {
                                 continue;
                             } //got a new child 
                         } //member event
-                    } //update
-                    if(evt.getSubTypeVal() == EventSubType.REQUEST) {
+                    } //register event
+                    else if(evt.getSubTypeVal() == EventSubType.UNREGISTER) {
+                        SphereHandle sh = (SphereHandle) evt.attachment;
+                        children.remove(sh);
+                        parents.remove(sh);
+                        continue;
+                    }
+                    else if(evt.getSubTypeVal() == EventSubType.REQUEST) {
                         //we've got a membership request
                         
                         if(Debug.on) { Debug.println("RelationManager: Got a membership request from"); evt.dumpPath(); }

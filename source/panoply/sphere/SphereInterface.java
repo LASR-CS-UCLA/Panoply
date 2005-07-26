@@ -78,6 +78,7 @@ public class SphereInterface {
     
     
     public boolean routeAvailable() {
+        if(gateway == null) return false;
         try {
             if(gateway.isReachable(1000)) {
                 return true;

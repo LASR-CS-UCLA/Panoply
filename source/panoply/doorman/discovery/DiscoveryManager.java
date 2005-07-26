@@ -71,9 +71,15 @@ public class DiscoveryManager implements Runnable {
     
     public void run() {
         boolean hasconnection = false;
+        boolean recvpkts = false;
+        boolean hasroute = false;
+        boolean routeavail = false;
         while(!killed) {
             while(dm.findconnections && !killed) {
-                if( (dm.sif.receivingPackets() || (dm.sif.hasRoute() && dm.sif.routeAvailable())) && !paused) {
+                recvpkts = dm.sif.receivingPackets();
+                hasroute = dm.sif.hasRoute();
+                routeavail = dm.sif.routeAvailable();
+                if( (recvpkts || (hasroute && routeavail)) && !paused) {
                     if(!hasconnection) { //transition from disconnected to connected
                         dm.queueEvent(new ConnectivityUpdate(new EventSubType(EventSubType.SUCCESS)));
                         stop();
@@ -88,12 +94,13 @@ public class DiscoveryManager implements Runnable {
                 } else { //we're looking for networks
                     if(Debug.on) {
                         Debug.println("DiscoveryManager: Lost connectivity");
-                        Debug.println("DiscoveryManager: hasRoute() is " + dm.sif.hasRoute());
-                        if(dm.sif.hasRoute())
-                        Debug.println("DiscoveryManager: routeAvailable () is " + dm.sif.routeAvailable());
+                        Debug.println("DiscoveryManager: hasRoute() is " + hasroute);
+                        if(hasroute)
+                            Debug.println("DiscoveryManager: routeAvailable () is " + routeavail);
                     }
-                    hasconnection = false;
+                    
                     if(dm.findconnections && !paused) { 
+                        hasconnection = false;
                         if(Debug.on) Debug.println("DiscoveryManager: requesting connectivity update");
                         dm.queueEvent(new ConnectivityUpdate(new EventSubType(EventSubType.REQUEST)));
                         start();
