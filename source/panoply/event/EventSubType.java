@@ -2,6 +2,9 @@ package panoply.event;
 import java.io.Serializable;
 
 public class EventSubType implements Serializable {
+    public final static String[] EventSubTypeNames = {"UNDEFINED", "START", "STOP", "PAUSE", "BACK", "FORWARD", "SET", "GET", "UPDATE", "DISCOVERY",
+                                                      "REGISTER", "UNREGISTER", "REQUEST", "RESPONSE", "IN", "OUT", "ERROR", "SUCCESS"
+    };
     public final static int UNDEFINED = -1;
     public final static int START = 0;
     public final static int STOP = 1;
@@ -39,5 +42,9 @@ public class EventSubType implements Serializable {
             vals[i] = i;
         }
         return vals;
+    }
+    
+    public String toString() {
+        return EventSubTypeNames[val];
     }
 }

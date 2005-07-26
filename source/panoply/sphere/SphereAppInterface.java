@@ -38,7 +38,7 @@ public class SphereAppInterface implements Runnable {
         //find out if this is a registration event, if so, attach the channel
         //so the EventProcessor can talk back to the app
         
-        if(evt.getType() == EventType.EVENT && evt.getSubType() == EventSubType.REGISTER) {
+        if(evt.getTypeVal() == EventType.EVENT && evt.getSubTypeVal() == EventSubType.REGISTER) {
             if (Debug.on) {
                 Debug.println("Attaching application channel to event");
             }

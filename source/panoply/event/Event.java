@@ -103,8 +103,15 @@ public class Event implements Comparable, Serializable {
         this.attachment = attachment;
     }
 
-    public int getSubType() {
+    public int getTypeVal() {
+        return type.val;
+    }
+    
+    public int getSubTypeVal() {
         return subType.val;
+    }
+    public EventSubType getSubType() {
+        return subType;
     }
 
     public void setSubType(int value) {
@@ -119,8 +126,8 @@ public class Event implements Comparable, Serializable {
         this.supplemental = supplemental;
     }
 
-    public int getType() {
-        return type.val;
+    public EventType getType() {
+        return type;
     }
 
     public void setType(int value) {

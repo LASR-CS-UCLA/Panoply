@@ -104,7 +104,7 @@ public class EventProcessor implements Runnable {
         } else {
         if(Debug.on) Debug.println("EventProcessor: got event registry");
         for(int eventtype : interesttypes) {
-            if(Debug.on) Debug.println("EventProcessor: Registered for type: " + eventtype);
+            if(Debug.on) Debug.println("EventProcessor: Registered for type: " + EventType.getName(eventtype));
             baseEventReceivers[eventtype].add(er);
             
         }

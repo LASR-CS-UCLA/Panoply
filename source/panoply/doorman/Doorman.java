@@ -114,10 +114,10 @@ public class Doorman implements Runnable, EventReceiver {
 
                 continue;
             } else {
-                if (evt.getType() == EventType.DOORMAN) { // DOORMAN
+                if (evt.getTypeVal() == EventType.DOORMAN) { // DOORMAN
                     // events stop
                     // here
-                    if (evt.getSubType() == EventSubType.REQUEST) {
+                    if (evt.getSubTypeVal() == EventSubType.REQUEST) {
                         if (evt instanceof JoinEvent) {
                             JoinEvent je = (JoinEvent) evt;
                             if (Debug.on)
@@ -176,7 +176,7 @@ public class Doorman implements Runnable, EventReceiver {
                             continue;
                         }
                         continue;
-                    } else if (evt.getSubType() == EventSubType.DISCOVERY) {
+                    } else if (evt.getSubTypeVal() == EventSubType.DISCOVERY) {
                         if (evt instanceof DiscoveryControl) {
                             if(Debug.on) Debug.println("Got DISCOVERY event of type " + (EventSubType) evt.getAttachment());
                             if (((EventSubType) evt.attachment).val == EventSubType.STOP)

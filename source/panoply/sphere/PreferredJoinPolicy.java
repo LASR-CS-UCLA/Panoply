@@ -51,7 +51,7 @@ public class PreferredJoinPolicy implements EventReceiver, Runnable{
         System.out.println("Queueing event for Join module");
         if(!seekingHostingSphere)
             return;
-        if(evt.getSubType() != EventSubType.DISCOVERY)
+        if(evt.getSubTypeVal() != EventSubType.DISCOVERY)
             return;
         else { 
             eventQueue.add(evt);
