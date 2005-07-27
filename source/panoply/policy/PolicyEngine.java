@@ -14,6 +14,7 @@ package panoply.policy;
 
 import java.util.*;
 import java.lang.*;
+import java.lang.reflect.Array;
 import java.io.*;
 import jpl.*;
 
@@ -269,7 +270,7 @@ class PolicyEngine
 	 * 
 	 * Here every compound must be of the form AND(X,Y), so get individual tokens recursively.
 	 */
-	private Vector getTokens(Compound c)
+	protected Vector getTokens(Compound c)
 	{
 		Vector v = new Vector(0,1);
 		Term t[] = new Term[1];
@@ -311,12 +312,11 @@ class PolicyEngine
 	    String ret = new String(pred);
 	    if(ret.equals(ns))
 	        return os;
-	    if(ret.indexOf("("+ns) >= 0)
-	        // form string
-        ret.replaceAll("("+ns,"("+os);
-        ret.replaceAll(ns+")",os+")");
-        ret.replaceAll(","+ns,","+os);
-        ret.replaceAll(ns+",",os+",");
+        // Consider all cases where variaqbles might appear based on string structure
+        ret = ret.replace("("+ns+")","("+os+")");
+        ret = ret.replace("("+ns+",","("+os+",");
+        ret = ret.replace(","+ns+")",","+os+")");
+        ret = ret.replace(","+ns+",",","+os+",");
         return ret;
 	}
 	
@@ -488,7 +488,7 @@ class PolicyEngine
 		
 		Vector clause;
 		Vector temp;
-		Hashtable comp = new Hashtable();
+		//Hashtable comp = new Hashtable();
 		String sq = "clause(" + head + ",B)";
 		Query q = new Query(sq);
 		Hashtable[] ht = q.allSolutions();
@@ -496,9 +496,10 @@ class PolicyEngine
 		// Implicit assumption that tail is CNF of ground terms; modify this later
 		for(int i=0;i<ht.length;i++)
 		{
-			comp = compose(ht[i],unifier);
+			//comp = compose(ht[i],unifier);
 			Object o = ht[i].get("B");
 			
+            // Replacing changed variable names with old ones
 			Vector vs = new Vector(0,1);
 			Enumeration hk = ht[i].keys();
 			while(hk.hasMoreElements())
@@ -507,16 +508,18 @@ class PolicyEngine
 			    if(!s.equals("B"))
 			        vs.add(s);
 			}
-			//System.out.println(replaceVars(o.toString(),ht[i],vs));
 			
 			if(o.getClass() != (new Compound("",new Term[1])).getClass())
 				continue;
-			temp = getTokens((Compound)o);
+            String ostring = replaceVars(o.toString(),ht[i],vs);
+			o = Util.textToTerm(ostring);
+            temp = getTokens((Compound)o);
 			String altPred = "";
 			for(int j=0;j<temp.size();j++)
 			{
 				String pred = (temp.elementAt(j)).toString();
-				boolean vars = containsVars(pred,unifier,ht[i]);
+				//boolean vars = containsVars(pred,unifier,ht[i]);
+                boolean vars = containsVars(pred,unifier,null);
 				if(!vars)
 				{
 					if(altPred.equals(""))
@@ -525,6 +528,9 @@ class PolicyEngine
 						altPred = altPred + "," + pred;
 				}
 			}
+            //System.out.println(altPred);
+            if(altPred.equals(""))
+                altPred = "true";
 			QueryResult qr = queryResult("",altPred);
 			if(qr.count < 0)
 				continue;
@@ -533,7 +539,7 @@ class PolicyEngine
 				Vector v = null;
 				//int qrcount = 0;
 				Hashtable qres = (Hashtable)((qr.result[qrcount]).clone());
-				Hashtable tcomp = new Hashtable();
+				//Hashtable tcomp = new Hashtable();
 				for(int j=0;j<temp.size();j++)
 				{
 					String pred = (temp.elementAt(j)).toString();
@@ -542,21 +548,39 @@ class PolicyEngine
 					 * if(!containsVars(pred,qres,null))
 					 *    continue;
 					 */
-					boolean vars = containsVars(pred,unifier,ht[i]);
+					//boolean vars = containsVars(pred,unifier,ht[i]);
+                    boolean vars = containsVars(pred,unifier,null);
 					if(vars)
 					{
 						String uPred = unify(pred,qres,null);
-						tcomp = compose(tempQueryResult.result[0],comp);
+                        //System.out.println("P:U: " + pred + " ; " + uPred + " ; "
+                        //        + qres + " ; " + tempQueryResult.result[0]);
+                        
+                        // Replacing changed variable names with old ones
+                        Vector vvar = new Vector(0,1);
+                        Enumeration hkvar = (tempQueryResult.result[0]).keys();
+                        while(hkvar.hasMoreElements())
+                        {
+                            String s = (hkvar.nextElement()).toString();
+                            String sv = ((tempQueryResult.result[0]).get(s)).toString();
+                            if(!s.equals("Unipred") && (Util.textToTerm(sv)).isVariable())
+                                vvar.add(s);
+                        }
+                        uPred = replaceVars(uPred,tempQueryResult.result[0],vvar);
+                        
+						//tcomp = compose(tempQueryResult.result[0],comp);
 						String testQuery = substID(uPred);
-						System.out.println(uPred+" : "+testQuery);
+						//System.out.println(uPred+" : "+testQuery);
 						Vector child = null;
 						if(testQuery != null)
 						{
 							QueryResult test = queryResult("",testQuery);
 							if(test.count >= 0)
 							    continue;
+                            //System.out.println(uPred + " ;; " + tcomp);
 							if(!requestable(uPred,""))
-							    child = getValidOptionsRecursively(kb,uPred,tcomp);
+							    //child = getValidOptionsRecursively(kb,uPred,tcomp);
+                                child = getValidOptionsRecursively(kb,uPred,unifier);
 						}
 						if(v == null)
 							v = new Vector(0,1);
@@ -603,7 +627,6 @@ class PolicyEngine
 				}
 				if(v != null)
 				{
-                    System.out.println("MAIN Query: " + head);
 					for(int j=0;j<v.size();j++)
 					{
 						System.out.println("Element " + j + ": " + (v.elementAt(j)).toString());
@@ -618,7 +641,25 @@ class PolicyEngine
 	
 	private Vector minimalSetCover(Vector set)
     {
-        // TODO Auto-generated method stub
+        // First eliminate duplicates using naive scanning algorithm. Change later to something more efficient.
+        boolean marked[] = new boolean[set.size()];
+        for(int i=0;i<set.size();i++)
+            marked.addElement("false");
+        for(int i=0;i<set.size();i++)
+        {
+            String s1 = (marked.elementAt(i)).toString();
+            if(s1.equals("true"))
+                continue;
+            for(int j=i;j<set.size();j++)
+            {
+                String s2 = (marked.elementAt(j)).toString();
+                if(s2.toString()).equals("true"))
+                    continue;
+                if(identicalTerms(s1,s2))
+                    marked[j] = true;
+            }
+        }
+        
         // use unify_with_occurs_check
         return set;
     }

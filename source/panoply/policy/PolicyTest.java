@@ -34,11 +34,19 @@ class PolicyTest
 		    System.out.println("Equal");*/
 		
 		// Testing the recursive request generating function in the PolicyEngine class (getValidOptionsRecursively)
+        String cstring = "','(bum(A),','(dum(F),gum(G)))";
+        Compound com = (Compound)(Util.textToTerm(cstring));
+        System.out.println(com.name() + " ; " + com.arity());
+        peng.setKB("database/client_policy.pl");
+        Vector tok = peng.getTokens(com);
+        for(int i=0;i<tok.size();i++)
+            System.out.println(tok.elementAt(i));
 		Hashtable unifier = new Hashtable();
 		unifier.put("S","tool");
 		String head = "mem(S)";
-		//Vector requests = peng.getValidOptionsRecursively("database/PolicyTest.pl", head, unifier);
-		Vector requests = peng.getValidOptions("database/PolicyTest.pl", head, unifier);
+        System.out.println(peng.replaceVar("bum(_2,_3)","S","_2"));
+		Vector requests = peng.getValidOptionsRecursively("database/PolicyTest.pl", head, unifier);
+		//Vector requests = peng.getValidOptions("database/PolicyTest.pl", head, unifier);
 		System.out.println("REQ: "+requests.size());
 		Vector v = new Vector(0,1);
 		for(int j=0;j<requests.size();j++)
