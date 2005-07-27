@@ -429,7 +429,7 @@ class PolicyEngine
 				}
 			}
 		}
-        clause = minimalSetCover(clause);
+        clause = minimize(clause);
 		return clause;
 	}
 	
@@ -635,33 +635,75 @@ class PolicyEngine
 				}
 			}
 		}
-        clause = minimalSetCover(clause);
+        clause = minimize(clause);
 		return clause;
 	}
 	
-	private Vector minimalSetCover(Vector set)
+	Vector minimize(Vector set)
     {
         // First eliminate duplicates using naive scanning algorithm. Change later to something more efficient.
         boolean marked[] = new boolean[set.size()];
         for(int i=0;i<set.size();i++)
-            marked.addElement("false");
+            marked[i] = false;
         for(int i=0;i<set.size();i++)
         {
-            String s1 = (marked.elementAt(i)).toString();
-            if(s1.equals("true"))
+            if(marked[i])
                 continue;
-            for(int j=i;j<set.size();j++)
+            for(int j=i+1;j<set.size();j++)
             {
-                String s2 = (marked.elementAt(j)).toString();
-                if(s2.toString()).equals("true"))
+                if(marked[j])
                     continue;
-                if(identicalTerms(s1,s2))
+                if(identicalTerms((set.elementAt(i)).toString(),(set.elementAt(j)).toString()))
                     marked[j] = true;
             }
         }
+        Vector nset = new Vector(0,1);
+        for(int i=0;i<set.size();i++)
+            if(!marked[i])
+                nset.addElement(set.elementAt(i));
+        return nset;
+    }
+
+    boolean identicalTerms(String s1, String s2)
+    {
+        if(s1.equals(s2))
+            return true;
+        String sq = "unify_with_occurs_check(" + s1 + "," + s2 + ")";
+        QueryResult uniq = queryResult("",sq);
+        if(uniq.count < 0)
+            return false;
+        if(uniq.count == 0)
+            return true;
+        Vector vlist = new Vector(0,1);
+        Enumeration e = (uniq.result[0]).keys();
+        while(e.hasMoreElements())
+        {
+            String key = (e.nextElement()).toString();
+            String val = (uniq.result[0].get(key)).toString();
+            Term t = Util.textToTerm(val);
+            if(!t.isVariable())
+                vlist.addElement(key);
+        }
+        if(vlist.isEmpty())
+            return true;        // Only variables and no constants, so terms are identical
         
-        // use unify_with_occurs_check
-        return set;
+        // Return identical only if all variables are on one side and all constants (or functors) on the other
+        // Need to add something to function so that it can return which string can be removed
+        /*boolean flag1 = true;
+        boolean flag2 = true;
+        for(int i=0;i<vlist.size();i++)
+        {
+            if(!containsVars(s1,uniq.result[0],null))
+                flag1 = false;
+            if(!containsVars(s2,uniq.result[0],null))
+                flag2 = false;
+        }
+        if(!flag1 && !flag2)
+            return false;
+        else
+            return true;*/
+        
+        return false;
     }
 
     /* Returns the set of unprovable predicates that prevent the request (argument)
@@ -722,7 +764,7 @@ class PolicyEngine
 				clause.addElement(v);
 			}
 		}
-        clause = minimalSetCover(clause);
+        clause = minimize(clause);
 		return clause;
 	}
 	

@@ -16,8 +16,8 @@ CLASSES = \
 	PolicyEngine.java \
 	NegotiationMessage.java \
 	Controller.java \
-	Negotiation.java \
-	PolicyManager.java \
+	Negotiation_old.java \
+	PolicyManager_old.java \
 	sphereManager.java
 
 default: classes
