@@ -641,7 +641,69 @@ class PolicyEngine
 	
 	Vector minimize(Vector set)
     {
-        // First eliminate duplicates using naive scanning algorithm. Change later to something more efficient.
+        // 1. Eliminate duplicates within each element of the Vector (i.e. each set of requests)
+        for(int i=0;i<set.size();i++)
+        {
+            Vector elm = (Vector)set.elementAt(i);
+            elm = removeDuplicates(elm);
+            elm = sort(elm);
+            set.set(i,elm);
+        }
+        
+        // 2. Eliminate redundant (duplicate) request sets
+        boolean marked[] = new boolean[set.size()];
+        for(int i=0;i<set.size();i++)
+            marked[i] = false;
+        for(int i=0;i<set.size();i++)
+        {
+            if(marked[i])
+                continue;
+            for(int j=i+1;j<set.size();j++)
+            {
+                if(marked[j])
+                    continue;
+                if(identicalRequestSets((Vector)(set.elementAt(i)),(Vector)(set.elementAt(j))))
+                    marked[j] = true;
+            }
+        }
+        Vector nset = new Vector(0,1);
+        for(int i=0;i<set.size();i++)
+            if(!marked[i])
+                nset.addElement(set.elementAt(i));
+        
+        // 3. Eliminate more specific request sets if general (cover) sets are present; i.e.
+        // request sets that are covered by other sets. Example: (A,B) is covered by (A)
+        
+        
+        return nset;
+    }
+
+    /* Simple Bubble sort (ascending lexicographical order of Strings) routine for a Vector
+     * 
+     */
+    Vector sort(Vector v)
+    {
+        for(int i=0;i<v.size()-1;i++)
+        {
+            for(int j=0;j<v.size()-i-1;j++)
+            {
+                String s1 = (v.elementAt(j)).toString();
+                String s2 = (v.elementAt(j+1)).toString();
+                String temp;
+                if(s1.compareTo(s2) > 0)
+                {
+                    temp = s1;
+                    v.set(j,s2);
+                    v.set(j+1,temp);
+                }
+            }
+        }
+        return v;
+    }
+
+    Vector removeDuplicates(Vector set)
+    {
+        // Use naive algorithm by comparing every pair of elements
         boolean marked[] = new boolean[set.size()];
         for(int i=0;i<set.size();i++)
             marked[i] = false;
@@ -662,6 +724,18 @@ class PolicyEngine
             if(!marked[i])
                 nset.addElement(set.elementAt(i));
         return nset;
+    }
+
+    boolean identicalRequestSets(Vector v1, Vector v2)
+    {
+        if(v1.size() != v2.size())
+            return false;
+        for(int i=0;i<v1.size();i++)
+        {
+            if(!identicalTerms((v1.elementAt(i)).toString(),(v2.elementAt(i)).toString()))
+                return false;
+        }
+        return true;
     }
 
     boolean identicalTerms(String s1, String s2)
