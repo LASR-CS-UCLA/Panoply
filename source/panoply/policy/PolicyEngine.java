@@ -673,9 +673,51 @@ class PolicyEngine
         
         // 3. Eliminate more specific request sets if general (cover) sets are present; i.e.
         // request sets that are covered by other sets. Example: (A,B) is covered by (A)
-        
+        set = (Vector)(nset.clone());
+        for(int i=0;i<set.size();i++)
+            marked[i] = false;
+        for(int i=0;i<set.size();i++)
+        {
+            if(marked[i])
+                continue;
+            for(int j=i+1;j<set.size();j++)
+            {
+                if(marked[j])
+                    continue;
+                if(dominates((Vector)(set.elementAt(i)),(Vector)(set.elementAt(j))))
+                    marked[j] = true;
+            }
+        }
+        nset = new Vector(0,1);
+        for(int i=0;i<set.size();i++)
+            if(!marked[i])
+                nset.addElement(set.elementAt(i));
         
         return nset;
+    }
+
+    // Check whether request set v1 dominates v2 modulo variable names
+    boolean dominates(Vector v1, Vector v2)
+    {
+        if(v1.size() > v2.size())
+            return false;
+        for(int i=0;i<v1.size();i++)
+        {
+            String s1 = (v1.elementAt(i)).toString();
+            boolean flag = false;
+            for(int j=0;j<v2.size();j++)
+            {
+                String s2 = (v2.elementAt(i)).toString();
+                if(identicalTerms(s1,s2))
+                {
+                    flag = true;
+                    break;
+                }
+            }
+            if(!flag)
+                return false;
+        }
+        return true;
     }
 
     /* Simple Bubble sort (ascending lexicographical order of Strings) routine for a Vector
@@ -726,6 +768,7 @@ class PolicyEngine
         return nset;
     }
 
+    // Check whether two request sets are identical modulo variable names
     boolean identicalRequestSets(Vector v1, Vector v2)
     {
         if(v1.size() != v2.size())
@@ -738,6 +781,7 @@ class PolicyEngine
         return true;
     }
 
+    // Check whether two requests are identical modulo variable names
     boolean identicalTerms(String s1, String s2)
     {
         if(s1.equals(s2))
