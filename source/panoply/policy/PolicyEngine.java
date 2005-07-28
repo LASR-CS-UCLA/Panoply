@@ -680,9 +680,9 @@ class PolicyEngine
         {
             if(marked[i])
                 continue;
-            for(int j=i+1;j<set.size();j++)
+            for(int j=0;j<set.size();j++)
             {
-                if(marked[j])
+                if(marked[j] || i==j)
                     continue;
                 if(dominates((Vector)(set.elementAt(i)),(Vector)(set.elementAt(j))))
                     marked[j] = true;
@@ -708,7 +708,7 @@ class PolicyEngine
             for(int j=0;j<v2.size();j++)
             {
                 String s2 = (v2.elementAt(i)).toString();
-                if(identicalTerms(s1,s2))
+                if(dominatesTerm(s1,s2))
                 {
                     flag = true;
                     break;
@@ -759,6 +759,13 @@ class PolicyEngine
                     continue;
                 if(identicalTerms((set.elementAt(i)).toString(),(set.elementAt(j)).toString()))
                     marked[j] = true;
+                if(dominatesTerm((set.elementAt(i)).toString(),(set.elementAt(j)).toString()))
+                    marked[j] = true;
+                if(dominatesTerm((set.elementAt(j)).toString(),(set.elementAt(i)).toString()))
+                {
+                    marked[i] = true;
+                    break;
+                }
             }
         }
         Vector nset = new Vector(0,1);
@@ -766,6 +773,46 @@ class PolicyEngine
             if(!marked[i])
                 nset.addElement(set.elementAt(i));
         return nset;
+    }
+
+    // Return true is s1 dominates s2 (i.e. s1 is more general than s2)
+    boolean dominatesTerm(String s1, String s2)
+    {
+        if(s1.equals(s2))
+            return true;
+        String sq = "unify_with_occurs_check(" + s1 + "," + s2 + ")";
+        QueryResult uniq = queryResult("",sq);
+        if(uniq.count < 0)
+            return false;
+        if(uniq.count == 0)
+            return true;
+        Vector vlist = new Vector(0,1);
+        Enumeration e = (uniq.result[0]).keys();
+        while(e.hasMoreElements())
+        {
+            String key = (e.nextElement()).toString();
+            String val = (uniq.result[0].get(key)).toString();
+            Term t = Util.textToTerm(val);
+            if(!t.isVariable())
+                vlist.addElement(key);
+        }
+        if(vlist.isEmpty())
+            return true;        // Only variables and no constants, so terms are identical
+        
+        // Return identical only if all variables are on one side and all constants (or functors) on the other
+        boolean flag1 = true;
+        boolean flag2 = true;
+        for(int i=0;i<vlist.size();i++)
+        {
+            if(!containsVars(s1,uniq.result[0],null))
+                flag1 = false;
+            if(!containsVars(s2,uniq.result[0],null))
+                flag2 = false;
+        }
+        if(flag1)
+            return true;
+        else
+            return false;
     }
 
     // Check whether two request sets are identical modulo variable names
@@ -804,23 +851,6 @@ class PolicyEngine
         }
         if(vlist.isEmpty())
             return true;        // Only variables and no constants, so terms are identical
-        
-        // Return identical only if all variables are on one side and all constants (or functors) on the other
-        // Need to add something to function so that it can return which string can be removed
-        /*boolean flag1 = true;
-        boolean flag2 = true;
-        for(int i=0;i<vlist.size();i++)
-        {
-            if(!containsVars(s1,uniq.result[0],null))
-                flag1 = false;
-            if(!containsVars(s2,uniq.result[0],null))
-                flag2 = false;
-        }
-        if(!flag1 && !flag2)
-            return false;
-        else
-            return true;*/
-        
         return false;
     }
 
