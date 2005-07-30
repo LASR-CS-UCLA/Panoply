@@ -359,9 +359,10 @@ class Controller
 			Object st = getReqStatus(java.lang.Integer.parseInt(ind),RECV);
 			if(st.getClass() == (new String("")).getClass())
 			{
-				if(!(st.equals("")))
+                String sts = st.toString();
+				if(!(sts.equals("")))
 				{
-					reply.addEntry(st.toString(),index);
+					reply.addEntry(sts,index);
 					markedForRemoval.add(ind);
 				}
 			}
@@ -498,7 +499,8 @@ class Controller
 		 * First try the elaborate option and see if it works for all cases.
 	     * Maybe we'll have to use the associative option because we can't assert
 	     * negative facts in Prolog.
-	     * For now, we're just updating the database and running the query again to test.
+	     * For now, we're just updating the database (done by the calling function)
+         * and running the query again to test.
 	     */
 		NegotiationMessage stub = createMessage(NegotiationMessageType.OFFER);
 	    QueryResult qr;
@@ -583,6 +585,10 @@ class Controller
 			}
 		}
 		
+        // At this point, there can't be pending requests MADE if there are no pending requests RECEIVED
+        // because while servicing requests, we send a counter-request for every unsatisfied request RECEIVED
+        // until we are able to make an offer one way or another. Therefore, at this point in the code,
+        // the other side must have already sent me offers for my requests MADE, if I don't have pending RECEIVED.
 	    if(requestsRecv.size() == 0)
 			return createMessage(NegotiationMessageType.TERMINATE);
 		
