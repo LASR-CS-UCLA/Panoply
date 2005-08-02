@@ -27,6 +27,7 @@ class Controller
 	Hashtable requestsRecv;
 	Hashtable reqRecvStatus;
 	Hashtable assocMadeRecv;
+    Hashtable<Integer, Vector> alternatives;
 	static int reqCount;
 	static final int MADE = 0;
 	static final int RECV = 1;
@@ -39,6 +40,7 @@ class Controller
 		reqMadeStatus = new Hashtable();
 		reqRecvStatus = new Hashtable();
 		assocMadeRecv = new Hashtable();
+        alternatives = new Hashtable<Integer, Vector>();
 		reqCount = 0;
 	}
 	
@@ -287,7 +289,7 @@ class Controller
 	 * and generates a set of requests that can be communicated to
 	 * the negotiating entity in a NegotiationMessage.
 	 */
-	public Vector generateRequests(String pol, Hashtable unif, String destID)
+	public Vector generateRequests(String pol, Hashtable unif, String destID, int ref)
 	{
 		Vector v,res,newres;
 		res = new Vector(0,1);
@@ -297,6 +299,7 @@ class Controller
 		 * functionally complete in terms of satisfying the request. 
 		 */
 		v = pEngine.getValidOptions(localPolicy,pol,unif);
+        int marker = 0;
 		for(int j=0;j<v.size();j++)
 		{
 			Vector arg = (Vector)(v.elementAt(j));
@@ -312,8 +315,14 @@ class Controller
 				}
 			}
 			if(preferable(newres,res))
+            {
 				res = (Vector)(newres.clone());
+                marker = j;
+            }
 		}
+        Vector vv = (Vector)(v.clone());
+        vv.removeElementAt(marker);
+        alternatives.put(ref,vv);
 		return res;
 	}
 	
@@ -435,11 +444,11 @@ class Controller
 								if(preq.count < 0)
 									setReqStatus(ids[i],"false",RECV);
 								else if(preq.count == 0)
-									st = generateRequests(reqStr, ht, reply.getDst());
+									st = generateRequests(reqStr, ht, reply.getDst(), ids[i]);
 									//st = pEngine.unsatisfiedPolicies(localPolicy, reqStr, ht);
 							}
 							else
-								st = generateRequests(reqStr, ht, reply.getDst());
+								st = generateRequests(reqStr, ht, reply.getDst(), ids[i]);
 						}
 						if(st.size() == 0)
 						{
@@ -565,9 +574,28 @@ class Controller
 			{
 				// Consider an alternate request and replace entry.
 			    // Otherwise, just forget the request for now.
-			    java.lang.Integer assoc = (java.lang.Integer)(assocMadeRecv.get(java.lang.Integer.toString(id)));
-			    if(assoc != -1)
-					setReqStatus(assoc,"false",RECV);
+			    int assoc = java.lang.Integer.parseInt((assocMadeRecv.get(java.lang.Integer.toString(id))).toString());
+			    if(assoc != -1)      // Not a reference to initial requests made
+                {
+                    Vector altReq = nextAlternativeRequests(assoc);
+                    if(altReq == null)
+                        setReqStatus(assoc,"false",RECV);
+                    else
+                    {
+                        // Form a REQUEST message and return it.
+                        NegotiationMessage mreq = createMessage(NegotiationMessageType.REQUEST);
+                        for(int j=0;j<altReq.size();j++)
+                        {
+                            String rmade = (altReq.elementAt(j)).toString();
+                            int rnum = uniqueReqID(rmade);
+                            mreq.addEntry(rmade, rnum);
+                            mreq.setOption("r", rnum);
+                            queueRequest(rmade,rnum,assoc,MADE);
+                            setReqStatus(rnum,"",MADE);
+                        }
+                        return mreq;
+                    }
+                }
 			}
 			else
 			{
@@ -599,7 +627,19 @@ class Controller
 		return moff;
 	}
 	
-	public NegotiationMessage processPolicy(NegotiationMessage pol)
+	private Vector nextAlternativeRequests(int ref)
+    {
+        Object alt = alternatives.get(ref);
+        if(alt == null)
+            return null;
+        Vector valt = (Vector)alt;
+        Vector ret = (Vector)(valt.remove(0));
+        if(valt.size() == 0)
+            alternatives.remove(ref);
+        return ret;
+    }
+
+    public NegotiationMessage processPolicy(NegotiationMessage pol)
 	{
 		return null;
 	}
