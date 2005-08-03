@@ -28,6 +28,7 @@ class Controller
 	Hashtable reqRecvStatus;
 	Hashtable assocMadeRecv;
     Hashtable<Integer, Vector> alternatives;
+    boolean success;
 	static int reqCount;
 	static final int MADE = 0;
 	static final int RECV = 1;
@@ -42,6 +43,7 @@ class Controller
 		assocMadeRecv = new Hashtable();
         alternatives = new Hashtable<Integer, Vector>();
 		reqCount = 0;
+        success = false;
 	}
 	
 	void queueRequest(String val, int key, int ref, int flag)
@@ -573,7 +575,6 @@ class Controller
 			else if(offer.equals("false"))
 			{
 				// Consider an alternate request and replace entry.
-			    // Otherwise, just forget the request for now.
 			    int assoc = java.lang.Integer.parseInt((assocMadeRecv.get(java.lang.Integer.toString(id))).toString());
 			    if(assoc != -1)      // Not a reference to initial requests made
                 {

@@ -26,6 +26,7 @@ class Negotiation extends Thread
 	boolean initiatorFlag;
     PriorityBlockingQueue<NegotiationMessage> mQueue;
     PolicyManager localPM;
+    ISISession isi;
 	
 	int state;
 	Controller controller;
@@ -55,17 +56,33 @@ class Negotiation extends Thread
 		state = PolicyManagerState.START;
 		initiatorFlag = false;
 		JPL.setDTMMode(false);
-		controller.localPolicy = (String)(Sphere.getProperty("HomeDirectory")) + "source/policy/database/policy.pl";
+		controller.localPolicy = Sphere.getProperty("HomeDirectory") + "source/policy/database/policy.pl";
         //create event queue
         mQueue = new PriorityBlockingQueue<NegotiationMessage>(100);
         mQueue.offer(nm);
 	}
 	
-	// Temporary placeholder for getting Policy Manager
+	public Negotiation(PolicyManager pm, NegotiationMessage nm, Object attachment)
+    throws Exception
+    {
+        localPM = pm;
+        isi = (ISISession)attachment;
+        controller = new Controller();
+        state = PolicyManagerState.START;
+        initiatorFlag = false;
+        JPL.setDTMMode(false);
+        controller.localPolicy = Sphere.getProperty("HomeDirectory") + "source/policy/database/policy.pl";
+        //create event queue
+        mQueue = new PriorityBlockingQueue<NegotiationMessage>(100);
+        mQueue.offer(nm);
+    }
+
+    // Temporary placeholder for getting Policy Manager
 	// ready for negotiation; only one client at a time.
 	public void prepareForNegotiation()
 	{
 		state = PolicyManagerState.START;
+        controller.success = false;
 	}
 
 	public NegotiationMessage startNegotiation()
@@ -122,6 +139,10 @@ class Negotiation extends Thread
 		}
         if(Debug.on)
             Debug.println("Policy Manager: Negotiation Protocol terminated");
+        // If the negotiation was for join, set the argument based on result
+        // and communicate result to local ISISession.
+        if(isi != null)
+            isi.setNegotiationResult(controller.success);
 		}catch(Exception e) {System.out.println(e.getMessage());}
 	}
 	

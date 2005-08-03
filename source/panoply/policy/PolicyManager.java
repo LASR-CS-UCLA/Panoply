@@ -6,6 +6,7 @@
  */
 package panoply.policy;
 
+import java.io.FileWriter;
 import java.util.*;
 import java.util.concurrent.*;
 
@@ -101,7 +102,10 @@ public class PolicyManager implements Runnable, EventReceiver {
                             }
                             else
                             {
-                                n = new Negotiation(this, nme);
+                                if(pevt.attachment != null)
+                                    n = new Negotiation(this, nme, pevt.attachment);
+                                else
+                                    n = new Negotiation(this, nme, pevt.attachment);
 	                            connectionMap.put(esrc,n);
 	                            n.start();
                             }
@@ -122,14 +126,50 @@ public class PolicyManager implements Runnable, EventReceiver {
         }
     }
     
-    public JoinEvent prepare(JoinEvent je)
+    public JoinEvent prepare(JoinEvent je, String dest)
+    throws Exception
     {
+        Negotiation n = new Negotiation(this);
+        connectionMap.put(dest,n);
+        n.start();
+        //Add correct source, destination and request fields in the local policy database.
+        QueryResult qr = n.controller.pEngine.queryResult(n.controller.localPolicy,"localSphereID(S)");
+        if(!(qr.count == 1 && ((qr.result[0].get("S")).toString()).equals(Sphere.getSpherename())))
+        {
+            FileWriter fw = new FileWriter(n.controller.localPolicy);
+            fw.write("localSphereID(" + Sphere.getSpherename() + ")");
+        }
+        qr = n.controller.pEngine.queryResult(n.controller.localPolicy,"negotiator(S)");
+        if(!(qr.count == 1 && ((qr.result[0].get("S")).toString()).equals(dest)))
+        {
+            FileWriter fw = new FileWriter(n.controller.localPolicy);
+            fw.write("negotiator(" + dest + ")");
+        }
+        qr = n.controller.pEngine.queryResult(n.controller.reqFile,"request(R,T)");
+        boolean entryExists = false;
+        for(int i=0;i<qr.count;i++)
+        {
+            if(((qr.result[0].get("R")).toString()).equals("member"))
+            {
+                entryExists = true;
+                break;
+            }
+        }
+        if(!entryExists)
+        {
+            FileWriter fw = new FileWriter(n.controller.localPolicy);
+            fw.write("request(member,r)");
+        }
+        NegotiationMessage nm = n.controller.initNegMesg();
+        je.attachment = nm;
         return je;
     }
 
-    public void commitRelation(JoinEvent je)
+    public void commitRelation(JoinEvent je, String dest)
     {
-        // TODO Auto-generated method stub
+        // Add relationship information to the database of facts and policies
+        // The same will be reflected in the RelationManager database,
+        // so that we don't need to maintain separate databases for relationships
     }
     
     public void sendEvent(Event evt)
