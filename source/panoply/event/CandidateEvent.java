@@ -20,6 +20,7 @@ import panoply.sphere.*;
 public class CandidateEvent extends DoormanEvent {
 	    InetAddress ia;
     public CandidateEvent(InetAddress addr, JoinEvent je) {
+        super();
         this.type = new EventType(EventType.DOORMAN); //Doorman event
 	    this.subType = new EventSubType(EventSubType.IN);  //incoming candidacy
         ia = addr;
@@ -27,6 +28,7 @@ public class CandidateEvent extends DoormanEvent {
     }
 	
 	public CandidateEvent(SphereHandle sh) {
+        super();
 	    this.type = new EventType(EventType.DOORMAN); //Doorman event
 	    this.subType = new EventSubType(EventSubType.OUT);  //outgoing candidacy
         attachment = sh;
