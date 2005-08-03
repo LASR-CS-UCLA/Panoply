@@ -13,6 +13,7 @@ import javax.net.ssl.*;
 import java.security.*;
 import java.util.EnumSet;
 import java.util.Enumeration;
+import java.util.StringTokenizer;
 import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 
@@ -75,7 +76,7 @@ public class RelationManager implements Runnable, EventReceiver {
      * initiates a TLS connection.
      **************************************************************************/
     
-    public void connect(SphereHandle sh) throws UnknownHostException {
+    public void connect(SphereHandle sh, SphereID destID) throws UnknownHostException {
         ObjectOutputStream oos = null;
         ObjectInputStream ois = null;
         JoinEvent je_query = null;
@@ -98,7 +99,11 @@ public class RelationManager implements Runnable, EventReceiver {
                 
                 // NEGOTIATION start
                 // Adding policy (negotiation) info to the Join Event
-                je_query = sm.policymanager.prepare(je_query);
+                StringTokenizer st = new StringTokenizer(destID.toString(),":");
+                String dest = st.nextToken();
+                try {
+                    je_query = sm.policymanager.prepare(je_query,dest);
+                } catch(Exception e) {e.printStackTrace();}
                 
                 // Sending JOIN request
                 oos.writeObject(je_query);
@@ -108,9 +113,9 @@ public class RelationManager implements Runnable, EventReceiver {
                 sh.sphereid = (SphereID) je_resp.getAttachment();
                 
                 // Finalize Policy Manager state after successful join
-                // TODO - This point in code is never reached is Join Reply does not arrive; possible indication
+                // TODO - This point in code is never reached if Join Reply does not arrive; possible indication
                 // of join failure could be a timeout
-                sm.policymanager.commitRelation(je_resp);
+                sm.policymanager.commitRelation(je_resp, dest);
                 // NEGOTIATION end
 
                 if(Debug.on) Debug.println("RelationManager: completed SSL handshake with ISI.");
@@ -229,7 +234,7 @@ public class RelationManager implements Runnable, EventReceiver {
                         if(evt.getSubTypeVal() == EventSubType.OUT) { //outgoing connection formed
                             if(Debug.on) Debug.println("RelationManager: Got outgoing candidacy event");
                             try {
-                                connect((SphereHandle) evt.attachment);
+                                connect((SphereHandle) evt.attachment, evt.eventproducer);
                             } catch (UnknownHostException uhe) {
                                 System.err.println("RelationManager: Cannot connect to " + ((SphereHandle) evt.attachment));
                             }
