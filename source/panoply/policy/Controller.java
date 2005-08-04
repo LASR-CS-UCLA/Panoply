@@ -13,9 +13,15 @@
 
 package panoply.policy;
 
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.FileWriter;
 import java.util.Enumeration;
 import java.util.Hashtable;
+import java.util.StringTokenizer;
 import java.util.Vector;
+
+import panoply.sphere.Sphere;
 
 class Controller
 {
@@ -137,7 +143,107 @@ class Controller
 		mesg.sidType = IDType.SPHERE;
 		return mesg;
 	}
-	
+    
+    Vector getPredicatesFromFile(String filename)
+    throws Exception
+    {
+        FileReader fr = new FileReader(filename);
+        BufferedReader br = new BufferedReader(fr);
+        Vector preds = new Vector(0,1);
+        String predlist = "";
+        String s;
+        while(true)
+        {
+            s = br.readLine();
+            if(s == null)
+                break;
+            s = s.trim();
+            predlist = predlist + s;
+        }
+        StringTokenizer st = new StringTokenizer(predlist,".");
+        while(st.hasMoreElements())
+            preds.addElement((st.nextElement()).toString() + ".");
+        br.close();
+        fr.close();
+        return preds;
+    }
+
+    void addSrcDstToFile(String src, String dest)
+    throws Exception
+    {
+        Vector preds = getPredicatesFromFile(localPolicy);
+        QueryResult qr = pEngine.queryResult(localPolicy,"localSphereID(S)");
+        boolean mark[];
+        if(!(qr.count == 1 && ((qr.result[0].get("S")).toString()).equals(Sphere.getSpherename())))
+        {
+            preds.insertElementAt("localSphereID(" + Sphere.getSpherename() + ")",0);
+            mark = new boolean[preds.size()];
+            mark[0] = false;
+            for(int i=1;i<preds.size();i++)
+            {
+                String pred = (preds.elementAt(i)).toString();
+                if(pred.startsWith("localSphereID("))
+                    mark[i] = true;
+                else
+                    mark[i] = false;
+            }
+            Vector npreds = (Vector)(preds.clone());
+            for(int i=0;i<preds.size();i++)
+                if(!mark[i])
+                    npreds.addElement(preds.elementAt(i));
+            preds = npreds;
+        }
+        qr = pEngine.queryResult(localPolicy,"negotiator(S)");
+        if(!(qr.count == 1 && ((qr.result[0].get("S")).toString()).equals(dest)))
+        {
+            preds.insertElementAt("negotiator(" + dest + ")",0);
+            mark = new boolean[preds.size()];
+            mark[0] = false;
+            for(int i=1;i<preds.size();i++)
+            {
+                String pred = (preds.elementAt(i)).toString();
+                if(pred.startsWith("negotiator("))
+                    mark[i] = true;
+                else
+                    mark[i] = false;
+            }
+            Vector npreds = (Vector)(preds.clone());
+            for(int i=0;i<preds.size();i++)
+                if(!mark[i])
+                    npreds.addElement(preds.elementAt(i));
+            preds = npreds;
+        }
+        FileWriter fw = new FileWriter(localPolicy);
+        for(int i=0;i<preds.size();i++)
+            if(i == preds.size()-1)
+                fw.write((preds.elementAt(i)).toString());
+            else
+                fw.write((preds.elementAt(i)).toString() + "\n");
+        fw.close();
+    }
+
+    void addMemberRequestToFile()
+    throws Exception
+    {
+        QueryResult qr = pEngine.queryResult(reqFile,"request(R,T)");
+        boolean entryExists = false;
+        for(int i=0;i<qr.count;i++)
+        {
+            if(((qr.result[0].get("R")).toString()).equals("member") &&
+                    ((qr.result[0].get("T")).toString()).equals("r"))
+            {
+                entryExists = true;
+                break;
+            }
+        }
+        if(!entryExists)
+        {
+            FileWriter fw = new FileWriter(reqFile,true);
+            fw.write("request(member,r).");
+            fw.close();
+        }
+    }
+    	
 	// If initiating negotiation, figure out what to send
 	// (i.e. requests, queries, etc.); might require parameters
 	// like identity of the opposite party to be passed, which
@@ -384,6 +490,8 @@ class Controller
 				markedForRemoval.add(ind);
 		    }
 		}
+        Vector recv = new Vector(0,1);
+        Vector recvs = new Vector(0,1);
 		for(int i=0;i<markedForRemoval.size();i++)
 		{
 			requestsRecv.remove(markedForRemoval.elementAt(i));
@@ -644,5 +752,4 @@ class Controller
 	{
 		return null;
 	}
-	
 }

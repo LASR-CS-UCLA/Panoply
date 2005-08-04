@@ -6,7 +6,7 @@
  */
 package panoply.policy;
 
-import java.io.FileWriter;
+import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
 
@@ -133,33 +133,9 @@ public class PolicyManager implements Runnable, EventReceiver {
         connectionMap.put(dest,n);
         n.start();
         //Add correct source, destination and request fields in the local policy database.
-        QueryResult qr = n.controller.pEngine.queryResult(n.controller.localPolicy,"localSphereID(S)");
-        if(!(qr.count == 1 && ((qr.result[0].get("S")).toString()).equals(Sphere.getSpherename())))
-        {
-            FileWriter fw = new FileWriter(n.controller.localPolicy);
-            fw.write("localSphereID(" + Sphere.getSpherename() + ")");
-        }
-        qr = n.controller.pEngine.queryResult(n.controller.localPolicy,"negotiator(S)");
-        if(!(qr.count == 1 && ((qr.result[0].get("S")).toString()).equals(dest)))
-        {
-            FileWriter fw = new FileWriter(n.controller.localPolicy);
-            fw.write("negotiator(" + dest + ")");
-        }
-        qr = n.controller.pEngine.queryResult(n.controller.reqFile,"request(R,T)");
-        boolean entryExists = false;
-        for(int i=0;i<qr.count;i++)
-        {
-            if(((qr.result[0].get("R")).toString()).equals("member"))
-            {
-                entryExists = true;
-                break;
-            }
-        }
-        if(!entryExists)
-        {
-            FileWriter fw = new FileWriter(n.controller.localPolicy);
-            fw.write("request(member,r)");
-        }
+        Vector preds = n.controller.getPredicatesFromFile(n.controller.localPolicy);
+        n.controller.addSrcDstToFile(Sphere.getSpherename(),dest);
+        n.controller.addMemberRequestToFile();
         NegotiationMessage nm = n.controller.initNegMesg();
         je.attachment = nm;
         return je;
