@@ -71,8 +71,7 @@ public class JoinManager {
 
         je_query = new JoinEvent();
         SSLSocket sock = null;
-        
-        
+                
         
         try {
             sock = (SSLSocket) sh.connectExternal(sf);
@@ -107,7 +106,6 @@ public class JoinManager {
                         sock.close();
                     } catch (IOException ie) {ie.printStackTrace();}
                 }
-
 	        
 }
         
