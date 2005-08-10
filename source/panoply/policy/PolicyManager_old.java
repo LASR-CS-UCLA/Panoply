@@ -97,6 +97,7 @@ public class PolicyManager_old
 
 			System.out.println("Initiating POLICY Negotiation");
 			connections[qlen++] = new Negotiation_old(sphereConnection,true);
+            (connections[qlen-1]).start();
 			while(true)
 			{
 				sphereConnection = sphereManager.accept();

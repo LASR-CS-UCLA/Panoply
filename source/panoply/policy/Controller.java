@@ -244,10 +244,11 @@ class Controller
         }
     }
     	
-	// If initiating negotiation, figure out what to send
-	// (i.e. requests, queries, etc.); might require parameters
-	// like identity of the opposite party to be passed, which
-	// will be decided later.
+	/* If initiating negotiation, figure out what to send
+	 * (i.e. requests, queries, etc.); might require parameters
+	 * like identity of the opposite party to be passed, which
+	 * will be decided later.
+	 */
 	public NegotiationMessage initNegMesg()
 	{
 		String req;
@@ -406,7 +407,7 @@ class Controller
 		 * that can be globally understood; select a set of items that are 
 		 * functionally complete in terms of satisfying the request. 
 		 */
-		v = pEngine.getValidOptions(localPolicy,pol,unif);
+		v = pEngine.getValidOptionsRecursively(localPolicy,pol,unif);
         int marker = 0;
 		for(int j=0;j<v.size();j++)
 		{
@@ -433,6 +434,7 @@ class Controller
         alternatives.put(ref,vv);
 		return res;
 	}
+    
 	
 	/* This function takes a set of policies that are unsatisfied,
 	 * and generates policy rules that could be communicated to the
