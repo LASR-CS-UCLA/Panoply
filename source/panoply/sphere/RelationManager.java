@@ -99,11 +99,11 @@ public class RelationManager implements Runnable, EventReceiver {
                 
                 // NEGOTIATION start
                 // Adding policy (negotiation) info to the Join Event
-                StringTokenizer st = new StringTokenizer(destID.toString(),":");
+                /*StringTokenizer st = new StringTokenizer(destID.toString(),":");
                 String dest = st.nextToken();
                 try {
                     je_query = sm.policymanager.prepare(je_query,dest);
-                } catch(Exception e) {e.printStackTrace();}
+                } catch(Exception e) {e.printStackTrace();}*/
                 
                 // Sending JOIN request
                 oos.writeObject(je_query);
@@ -115,7 +115,7 @@ public class RelationManager implements Runnable, EventReceiver {
                 // Finalize Policy Manager state after successful join
                 // TODO - This point in code is never reached if Join Reply does not arrive; possible indication
                 // of join failure could be a timeout
-                sm.policymanager.commitRelation(je_resp, dest);
+                /*sm.policymanager.commitRelation(je_resp, dest);*/
                 // NEGOTIATION end
 
                 if(Debug.on) Debug.println("RelationManager: completed SSL handshake with ISI.");

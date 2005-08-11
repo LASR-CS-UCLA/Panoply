@@ -70,7 +70,7 @@ public class ISISession implements Runnable {
 
                 // Received message triggers NEGOTIATION as the host
                 // Convert join event to a policy event with join info. For now, just assume no extra info in the event.
-                StringTokenizer st = new StringTokenizer(sid.toString(),":");
+                /*StringTokenizer st = new StringTokenizer(sid.toString(),":");
                 String requestor = st.nextToken();
                 String localname = Sphere.getSpherename();
                 NegotiationMessage nm = new NegotiationMessage(requestor,localname,NegotiationMessageType.REQUEST);
@@ -82,8 +82,8 @@ public class ISISession implements Runnable {
                 negotiation = true;
                 joinApprove = false;
                 while(negotiation) {
-                }
-                
+                }*/
+                joinApprove = true;     // Just a placeholder for now. Remove when we fix policy
                 if(joinApprove)
                 {
                     //assume yes, create response with embedded ISI info
