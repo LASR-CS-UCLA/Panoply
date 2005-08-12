@@ -7,39 +7,52 @@ import java.util.Enumeration;
 import java.util.Hashtable;
 import java.util.Vector;
 
+import panoply.utils.debug.Debug;
+
 public class RegistrySweeper implements Runnable {
-    Vector<EventReceiver>[] baseReceivers;
-    Hashtable<String,Vector<EventReceiver>> suppReceiversHash;
-    Collection suppReceivers;
+    Vector<EventReceiver> eventReceivers;
     Thread t;
+    EventProcessor ep;
+    Object mylock = new Object();
     
-    public RegistrySweeper(Vector<EventReceiver>[] baseReceivers, Hashtable<String,Vector<EventReceiver>> suppReceiversHash) {
-        this.baseReceivers = baseReceivers;
-        this.suppReceiversHash = suppReceiversHash;
-        suppReceivers = suppReceiversHash.values(); //get value collection (backed by hashtable)
+    public RegistrySweeper(EventProcessor ep) {
+        this.ep = ep;
         t = new Thread(this);
         t.start();
         t.setPriority(Thread.NORM_PRIORITY-1); //reduce priority of thread
+        
     }
     
     public void run() {
-        int numtypes = EventType.values().length;
+        while(true) {
         Enumeration<EventReceiver> elems;
+        eventReceivers = ep.eventReceivers;
         EventReceiver er;
-        for(int i = 0; i<numtypes;i++) {
-            elems = baseReceivers[i].elements();
+        elems = eventReceivers.elements();
             while(elems.hasMoreElements()) {
+                // iterate through receivers looking for event recipients that have expired
                 er = elems.nextElement();
-                //if(er.)
+                if(!er.isActive()) {
+                    if(Debug.on) Debug.println("Removing receiver " + er.toString());
+                    ep.removeRecipient(er);
+                    //remove expired receivers
+                }
             }
+            try {
+                //sleep until there's a membership change/or registry event
+                synchronized(mylock) {
+                    mylock.wait(1000);
+                }
+            } catch (InterruptedException e) {
+                continue;
+            }
+        
         }
-        
-        //iterate through receivers looking for event recipients that have expired
-        
-        
-        //remove expired receivers
-        
-        
     }
 
+    public void wake() {
+        synchronized(mylock) {
+            mylock.notifyAll();
+        }
+    }
 }

@@ -11,7 +11,7 @@ import panoply.maps.*;
 import panoply.network.Network;
 import panoply.utils.debug.*;
 
-public class CommunityProbe implements EventReceiver, Runnable{
+public class CommunityProbe extends EventReceiver implements Runnable{
     Thread myThread;
     PriorityBlockingQueue<Event> eventQueue;
     boolean shutdown = false;

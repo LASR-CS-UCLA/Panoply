@@ -10,7 +10,7 @@ import panoply.network.*;
 import panoply.utils.*;
 import panoply.utils.debug.*;
 
-public abstract class SpherePrefs implements  Runnable, EventReceiver {
+public abstract class SpherePrefs extends EventReceiver implements  Runnable {
 
     /** The default name for the properties file. */
     private static final String DEFAULT_PROPERTIES_FILE = "Panoply.properties";

@@ -21,7 +21,9 @@ public class EventProcessor implements Runnable {
     int numOfEventTypes = eventTypes.length; 
     Vector<EventReceiver> []baseEventReceivers = new Vector[numOfEventTypes]; //event receivers for principal types
     Hashtable<String,Vector<EventReceiver>> supplementalReceivers = new Hashtable<String,Vector<EventReceiver>>(10); //application specific receivers
+    public Vector<EventReceiver> eventReceivers = new Vector(); //all event receivers
     Thread epthread;
+    RegistrySweeper regsweeper;
     /* EventProcessor constructor
      * 
      */    
@@ -32,6 +34,8 @@ public class EventProcessor implements Runnable {
         for(int i = 0;i < numOfEventTypes; i++)
             baseEventReceivers[i] = new Vector<EventReceiver>(10); //initialize the receivers
         
+        //start the sweeper
+        regsweeper = new RegistrySweeper(this);
 
         //register for event registrations
         this.registerEventRecipient(new EventReceiver() {
@@ -41,8 +45,10 @@ public class EventProcessor implements Runnable {
             
             int [] interestset = new int[] {EventType.EVENT};
             public void queueEvent(Event evt) {
-                if(evt.subType.val != EventSubType.REGISTER) return;
-                else { 
+                if(evt.subType.val == EventSubType.UPDATE) {
+                    regsweeper.wake();
+                }
+                else if(evt.subType.val == EventSubType.REGISTER) { 
                     try {
                         registerEventRecipient((EventReceiver) evt.attachment); 
                     } catch(ClassCastException cce) {
@@ -75,18 +81,27 @@ public class EventProcessor implements Runnable {
     }
     
     public void removeRecipient(EventReceiver er) { //pointer based removal (use exact object)
+        if(Debug.on) Debug.println("EventProcessor: removing event receiver " + er);
         //iterate through baseEventReceivers;
         for(int i = 0; i<numOfEventTypes; i++) {
                 if(baseEventReceivers[i].contains(er)) {
                     baseEventReceivers[i].remove(er);
+                    if(Debug.on) Debug.println("EventProcessor: removing event receiver from base receivers" + er);
                 }
         }
        //search supplementalReceivers
-        if(supplementalReceivers.containsValue(er)) {
-            if(Debug.on) Debug.println("EventProcessor: Removing value from supplemental rcvrs");
-            Collection supprecvrs = supplementalReceivers.values();
-            supprecvrs.remove(er); 
+        Collection supprecvrs = supplementalReceivers.values();
+        Iterator iter = supprecvrs.iterator();
+        while(iter.hasNext()) {
+            Vector foo = (Vector) iter.next();
+            while(foo.contains(er)) { 
+                foo.remove(er);
+                if(Debug.on) Debug.println("EventProcessor: Removing value from supplemental rcvrs");
+            }
+            
         }
+        
+        if(eventReceivers.contains(er)) eventReceivers.remove(er);
     }
                     
         
@@ -96,17 +111,17 @@ public class EventProcessor implements Runnable {
         String[] supplemental = null;
         int [] interesttypes = null;
         Vector<EventReceiver> ver = null;
-        if(Debug.on) Debug.println("EventProcessor: Trying to register event interest");
+        boolean added = false;
+        if(Debug.on) Debug.println("EventProcessor: Registering event interest for ER " + er );
         
         interesttypes = er.getEventInterest();
         if(interesttypes == null) { 
             if(Debug.on) Debug.println("EventProcessor: null interest types"); 
         } else {
-        if(Debug.on) Debug.println("EventProcessor: got event registry");
         for(int eventtype : interesttypes) {
             if(Debug.on) Debug.println("EventProcessor: Registered for type: " + EventType.getName(eventtype));
             baseEventReceivers[eventtype].add(er);
-            
+            added = true;
         }
         }
         /*Recipient registered for supplemental events,
@@ -122,15 +137,17 @@ public class EventProcessor implements Runnable {
                         //if so, grab it and update it
                         ver = supplementalReceivers.get(supplemental[i]);
                         ver.add(er);
+                        added = true;
                     }
                     else { //didn't have one, create a new interest vector
                         ver = new Vector<EventReceiver>(10);
                         ver.add(er); //add the event recipient
+                        added = true;
                         supplementalReceivers.put(supplemental[i],ver);
                     }
                 }
             }
-        
+        if(added) eventReceivers.add(er);
     }
     
     
@@ -204,7 +221,7 @@ public class EventProcessor implements Runnable {
                             if(receivers !=null) {
                                 if(Debug.on) Debug.println("EventProcessor: dispatching supp event");
                                 for(EventReceiver er : receivers) {
-                                    if(Debug.on) Debug.println("EventProcessor: Dispatching event " + event.hashCode() + "of type " + event.getType() +"," +event.getSubType() +" to " + er.getClass().getName());
+                                    if(Debug.on) Debug.println("EventProcessor: Dispatching event " + event.hashCode() + " of type " + event.getType() +"," +event.getSubType() +" to " + er + ", active: " + er.isActive());
                                     er.queueEvent(event);
                                     continue;
                                 }

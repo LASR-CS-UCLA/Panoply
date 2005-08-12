@@ -20,7 +20,7 @@ import panoply.utils.debug.*;
  * @author kfe
  */
 
-public class Doorman implements Runnable, EventReceiver {
+public class Doorman extends EventReceiver implements Runnable {
     SphereManager sm;
 
     Network isinet;

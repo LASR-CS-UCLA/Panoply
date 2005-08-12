@@ -4,7 +4,7 @@ import java.util.EnumSet;
 import java.util.Random;
 import java.rmi.server.*;
 
-public class BlockingPairedEvent extends PairedEvent implements EventReceiver {
+public class BlockingPairedEvent extends PairedEvent {
     int [] eventinterest;
     String []suppinterest;
     boolean receivedResponse = false;

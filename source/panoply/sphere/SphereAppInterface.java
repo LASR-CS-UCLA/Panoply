@@ -103,7 +103,7 @@ class SphereAppMgr extends Thread {
 }
 
 
-class SphereAppChannel implements EventReceiver, Runnable {
+class SphereAppChannel extends EventReceiver implements Runnable {
     Socket sock = null;
     Event event = null;
     SphereAppInterface localSphere = null;

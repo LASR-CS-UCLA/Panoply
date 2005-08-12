@@ -14,7 +14,7 @@ import panoply.sphere.*;
 import panoply.event.*;
 import panoply.utils.debug.*;
 
-public class PolicyManager implements Runnable, EventReceiver {
+public class PolicyManager extends EventReceiver implements Runnable {
     SphereManager localSphereManager;
     Thread pmthread;
     PriorityBlockingQueue<Event> eventQueue;

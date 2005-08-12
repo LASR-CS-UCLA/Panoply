@@ -10,7 +10,7 @@ import panoply.event.EventType;
 import panoply.network.Network;
 import panoply.utils.debug.*;
 
-public class PreferredJoinPolicy implements EventReceiver, Runnable{
+public class PreferredJoinPolicy extends EventReceiver implements Runnable{
     String preferredSpheres;
     Vector preferred;
     int window; 

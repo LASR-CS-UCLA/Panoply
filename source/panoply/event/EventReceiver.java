@@ -9,12 +9,12 @@ import panoply.sphere.SphereHandle;
 
 /**
  */
-public interface EventReceiver extends EventListener {
+public abstract class EventReceiver implements  EventListener {
     
-    public void queueEvent(Event evt);
-    public int[] getEventInterest();
-    public String[] getSupplementalEventInterest();
-    //public boolean isLive();
+    public abstract void queueEvent(Event evt);
+    public abstract int[] getEventInterest();
+    public abstract String[] getSupplementalEventInterest();
+    public boolean isActive() {return true; }
     
 }
 

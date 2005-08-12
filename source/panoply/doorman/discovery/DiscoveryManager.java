@@ -81,6 +81,7 @@ public class DiscoveryManager implements Runnable {
                 routeavail = dm.sif.routeAvailable();
                 if( (recvpkts || (hasroute && routeavail)) && !paused) {
                     if(!hasconnection) { //transition from disconnected to connected
+                        Debug.println("DiscoveryManager: Acquired connectivity.");
                         dm.queueEvent(new ConnectivityUpdate(new EventSubType(EventSubType.SUCCESS)));
                         stop();
                     }
@@ -91,16 +92,17 @@ public class DiscoveryManager implements Runnable {
                         // TODO Auto-generated catch block
                         e.printStackTrace();
                     }
-                } else { //we're looking for networks
+                } else { //we're looking for connectivity
+                    hasconnection = false;
                     if(Debug.on) {
                         Debug.println("DiscoveryManager: Lost connectivity");
                         Debug.println("DiscoveryManager: hasRoute() is " + hasroute);
                         if(hasroute)
                             Debug.println("DiscoveryManager: routeAvailable () is " + routeavail);
                     }
-                    
+                 
                     if(dm.findconnections && !paused) { 
-                        hasconnection = false;
+                        
                         if(Debug.on) Debug.println("DiscoveryManager: requesting connectivity update");
                         dm.queueEvent(new ConnectivityUpdate(new EventSubType(EventSubType.REQUEST)));
                         start();

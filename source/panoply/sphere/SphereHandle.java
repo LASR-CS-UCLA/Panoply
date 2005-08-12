@@ -11,7 +11,7 @@ import javax.net.*;
 
 import panoply.event.*;
 
-public class SphereHandle implements Serializable, EventReceiver, Runnable {
+public class SphereHandle extends EventReceiver implements Serializable, Runnable {
     protected Network external;
     protected Network internal;
     protected SphereID sphereid; // we need a way to name the sphere
@@ -23,7 +23,7 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
     protected transient String[] supplementalInterest;
     
     protected boolean killed = false;
-    
+    protected boolean unregistered = false;
     protected boolean active = false;
     transient public boolean justdisconnected = false;
     
@@ -52,7 +52,7 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
             if (event != null) {
                 if (Debug.on)
                     Debug
-                    .println("SphereHandle: sending event to remote sphere");
+                    .println("SphereHandle " + sphereid.readablename + ": sending event to remote sphere");
                 try {
                     oos.writeObject(event);
                     //oos.flush();
@@ -60,7 +60,7 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
                     //sock.getOutputStream().flush();
                     if (Debug.on)
                         Debug
-                        .println("SphereHandle: sent event to remote sphere");
+                        .println("SphereHandle " + sphereid.readablename + ": sent event to remote sphere");
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
@@ -119,7 +119,7 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
         while (!killed) {
             if (active) {
                 if (Debug.on)
-                    Debug.println("SphereHandle thread is running");
+                    Debug.println("SphereHandle " + sphereid.readablename + " thread is running");
                 try {
                     
                     if (ois == null || oos == null) {
@@ -130,7 +130,7 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
                         sock.getOutputStream().flush();
                         
                         ois = new ObjectInputStream(is);
-                        Debug.println("SphereHandle: init'ted oos/ois");
+                        if(Debug.on) Debug.println("SphereHandle " + sphereid.readablename + ": init'ted oos/ois");
                     }
                 } catch (IOException ioe) {
                     ioe.printStackTrace();
@@ -150,43 +150,41 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
                         } catch (ClassNotFoundException cnfe) {
                             cnfe.printStackTrace();
                         } catch (EOFException eof) {
-                            oos.close();
-                            ois.close();
-                            sock.close();
-                        	this.setActive(false);
-                        	this.justdisconnected = true;
-                        	if(Debug.on) Debug.println("SphereHandle was just disconnected");
-                            localrcvr.queueEvent(new MemberEvent(MemberEvent.UNREGISTER,this,0));
+                            Debug.println("SphereHandle " + sphereid.readablename + " (" + ((EventReceiver) this) + ") in EOFException");
+                            disconnect();
+                            unregister();
                             break;
                         } catch (SocketException se) {
-                        	this.setActive(false);
-                        	this.justdisconnected = true;
-                        	if(Debug.on) Debug.println("SphereHandle was just disconnected");
-                            localrcvr.queueEvent(new MemberEvent(MemberEvent.UNREGISTER,this,0));
+                            Debug.println("SphereHandle " + sphereid.readablename + " (" + ((EventReceiver) this) + ") in SocketException");
+                            disconnect();
+                            unregister();
+                            break;
                         }
                         
                         if (event != null) {
                             if (Debug.on)
                                 Debug
-                                .println("SphereHandle: received an event from remote sphere");
+                                .println("SphereHandle " + sphereid.readablename + " (" + ((EventReceiver) this) +  ") received an event from remote sphere");
                             
                             if(event.getTypeVal() == EventType.EVENT && event.getSubTypeVal() == EventSubType.REGISTER) {
                             	//TODO: allow more general event registration
                             	eventInterest = new int[] {EventType.APPLICATION};
                             	supplementalInterest = (String []) event.getAttachment();
-                            	localrcvr.queueEvent(new RegistryEvent(this));
+                                localrcvr.queueEvent(new RegistryEvent(this));
                             } else {
                             localrcvr.queueEvent(event);
                             }
                         } else {
                             if (Debug.on)
                                 Debug
-                                .println("SphereHandle: received a null event?");
+                                .println("SphereHandle " + sphereid.readablename + " (" + ((EventReceiver) this) +  "): received a null event?");
                         }
                     } // end of incoming event
                 } catch (IOException ie) {
-                    localrcvr.queueEvent(new MemberEvent(MemberEvent.UNREGISTER,this,0));
-                    ie.printStackTrace();
+                    disconnect();
+                    unregister();
+                    //localrcvr.queueEvent(new MemberEvent(MemberEvent.UNREGISTER,this,0));
+                    //ie.printStackTrace();
                 }     
                 Thread.yield();
             } // end of active loop
@@ -207,7 +205,25 @@ public class SphereHandle implements Serializable, EventReceiver, Runnable {
     };
     
     public void disconnect() {
+        justdisconnected = true;
+        try {
+            oos.close();
+        ois.close();
+        sock.close();
+        this.justdisconnected = true;
+        if(Debug.on) Debug.println("SphereHandle " + sphereid.readablename + " was just disconnected");
+        //localrcvr.queueEvent(new MemberEvent(MemberEvent.UNREGISTER,this,0));
+        } catch (Exception e) {e.printStackTrace();}
+        killed = true;
+        setActive(false);
     };
+    
+    public void unregister() {
+        if(!unregistered) {
+            localrcvr.queueEvent(new MemberEvent(MemberEvent.UNREGISTER,this,0));
+            unregistered = true;
+        }
+    }
     
     public void getServices() {
     };

@@ -7,7 +7,7 @@ import panoply.doorman.*;
 /**
  * @author kfe
  */
-public interface DiscoveryInterface extends panoply.event.EventReceiver, Runnable {
+public interface DiscoveryInterface extends Runnable {
     
     abstract public void setDoorman(Doorman dm);
     abstract public void startDiscovery();

@@ -33,7 +33,7 @@ import panoply.event.*;
  * 
  */
 
-public class RelationManager implements Runnable, EventReceiver {
+public class RelationManager extends EventReceiver implements Runnable {
     SphereManager sm; // my parent doorman
 
     KeyManager keymgrs[] = new KeyManager[1];
@@ -145,16 +145,17 @@ public class RelationManager implements Runnable, EventReceiver {
                 sh.setObjectStreams(ois, oos);
                 sh.setActive(true);
                 sh.start();
-                if (Debug.on)
-                    Debug.println("RelationManager: added parent "
-                            + sh.sphereid);
-                if(parents.contains(sh)) {
+                if(parents.contains((EventReceiver) sh)) { //we already have an entry for this SH
                     int idx = parents.indexOf(sh);
                     SphereHandle oldparent = (SphereHandle) parents.elementAt(idx);
                     oldparent.disconnect();
-                    parents.remove(sh);
+                    parents.remove(idx);
                 }
-                parents.add(sh);
+                parents.add((EventReceiver) sh);
+                if (Debug.on)
+                    Debug.println("RelationManager: added parent "
+                            + sh.sphereid);
+                
                 sm.queueEvent(new MemberEvent(MemberEvent.REGISTER, sh,
                         MemberEvent.PARENT));
 
@@ -320,9 +321,9 @@ public class RelationManager implements Runnable, EventReceiver {
                                 childsh.setEventReceiver(this);
                                 childsh.setActive(true);
                                 childsh.start();
-                                if (children.contains(childsh))
-                                    children.remove(childsh);
-                                children.add(childsh);
+                                if (children.contains((EventReceiver) childsh))
+                                    children.remove((EventReceiver) childsh);
+                                children.add((EventReceiver) childsh);
                                 String[] keys = sm
                                         .selectInverseSphereInterest(childsh);
                                 if (Debug.on) {
@@ -340,12 +341,20 @@ public class RelationManager implements Runnable, EventReceiver {
                     } // register event
                     else if (evt.getSubTypeVal() == EventSubType.UNREGISTER) {
                         SphereHandle sh = (SphereHandle) evt.attachment;
-                        children.remove(sh);
-                        parents.remove(sh);
+                        if(Debug.on) Debug.println("RelationManager: unregistering " + sh.sphereid.readablename);
+                        for(int i = children.indexOf(sh,0);i>0; i = children.indexOf(sh,i)) {
+                            if( !((SphereHandle) children.elementAt(i)).isActive())
+                                    children.remove((EventReceiver) sh);
+                        }
+                        for(int i = parents.indexOf(sh,0);i>0; i = parents.indexOf(sh,i)) {
+                            if( !((SphereHandle) parents.elementAt(i)).isActive())
+                                    parents.remove((EventReceiver) sh);
+                        }
+                        sm.queueEvent(new Event(new EventType(EventType.EVENT), new EventSubType(EventSubType.UPDATE)));
                         continue;
                     } else if (evt.getSubTypeVal() == EventSubType.REQUEST) {
                         // we've got a membership request
-
+//
                         if (Debug.on) {
                             Debug
                                     .println("RelationManager: Got a membership request from");

@@ -5,7 +5,7 @@ import java.util.EnumSet;
 import panoply.event.*;
 import panoply.event.EventType;
 
-public class JoinPolicy implements EventReceiver{
+public class JoinPolicy extends EventReceiver {
     
     public JoinPolicy() {
         
