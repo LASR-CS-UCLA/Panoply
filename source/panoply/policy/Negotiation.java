@@ -30,6 +30,27 @@ class Negotiation extends Thread
 	
 	int state;
 	Controller controller;
+    
+    private void initDatabase()
+    throws Exception
+    {
+        controller.localPolicy = (String)(Sphere.getProperty("HomeDirectory")) + "source/panoply/policy/database/policy.pl";
+        File lp = new File(controller.localPolicy);
+        if(!lp.exists())
+        {
+            if(Debug.on)
+                Debug.println("Policy Manager: Initializing Policy Database for Negotiation");
+            lp.createNewFile();
+        }
+        controller.reqFile = (String)(Sphere.getProperty("HomeDirectory")) + "source/panoply/policy/database/requests.pl";
+        File lp1 = new File(controller.reqFile);
+        if(!lp1.exists())
+        {
+            if(Debug.on)
+                Debug.println("Policy Manager: Initializing Policy Database for Negotiation");
+            lp1.createNewFile();
+        }
+    }
 	
 	/* Starts a new thread (state machine) and starts negotiation.
 	 */
@@ -41,12 +62,12 @@ class Negotiation extends Thread
 		state = PolicyManagerState.START;
 		initiatorFlag = true;
 		JPL.setDTMMode(false);
-		controller.localPolicy = (String)(Sphere.getProperty("HomeDirectory")) + "source/panoply/policy/database/policy.pl";
+        initDatabase();
         //create message queue
         mQueue = new PriorityBlockingQueue<NegotiationMessage>(100);
 	}
-	
-	/* Starts a new thread (state machine) and starts negotiation.
+
+    /* Starts a new thread (state machine) and starts negotiation.
 	 */
 	public Negotiation(PolicyManager pm, NegotiationMessage nm)
 	throws Exception
@@ -56,8 +77,8 @@ class Negotiation extends Thread
 		state = PolicyManagerState.START;
 		initiatorFlag = false;
 		JPL.setDTMMode(false);
-		controller.localPolicy = Sphere.getProperty("HomeDirectory") + "source/policy/database/policy.pl";
-        //create event queue
+        initDatabase();
+        //create message queue
         mQueue = new PriorityBlockingQueue<NegotiationMessage>(100);
         mQueue.offer(nm);
 	}
@@ -71,8 +92,8 @@ class Negotiation extends Thread
         state = PolicyManagerState.START;
         initiatorFlag = false;
         JPL.setDTMMode(false);
-        controller.localPolicy = Sphere.getProperty("HomeDirectory") + "source/policy/database/policy.pl";
-        //create event queue
+        initDatabase();
+        //create message queue
         mQueue = new PriorityBlockingQueue<NegotiationMessage>(100);
         mQueue.offer(nm);
     }

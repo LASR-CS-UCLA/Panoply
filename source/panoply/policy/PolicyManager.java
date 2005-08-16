@@ -8,6 +8,7 @@ package panoply.policy;
 
 import java.io.*;
 import java.util.*;
+import java.lang.Runtime;
 import java.util.concurrent.*;
 
 import panoply.sphere.*;
@@ -101,8 +102,8 @@ public class PolicyManager extends EventReceiver implements Runnable {
                                 n.start();
                             }
                             else
-                            {
-                                if(pevt.attachment != null)
+                            {   // The only reason we have the attachment right now is for a handle to the ISISession
+                                if(pevt.attachment != null) 
                                     n = new Negotiation(this, nme, pevt.attachment);
                                 else
                                     n = new Negotiation(this, nme, pevt.attachment);
@@ -131,12 +132,13 @@ public class PolicyManager extends EventReceiver implements Runnable {
     {
         Negotiation n = new Negotiation(this);
         connectionMap.put(dest,n);
-        n.start();
         //Add correct source, destination and request fields in the local policy database.
-        Vector preds = n.controller.getPredicatesFromFile(n.controller.localPolicy);
+        //Vector preds = n.controller.getPredicatesFromFile(n.controller.localPolicy);
         n.controller.addSrcDstToFile(Sphere.getSpherename(),dest);
         n.controller.addMemberRequestToFile();
-        NegotiationMessage nm = n.controller.initNegMesg();
+        NegotiationMessage nm = n.startNegotiation();
+        n.initiatorFlag = false;
+        n.start();
         je.attachment = nm;
         return je;
     }
@@ -146,6 +148,8 @@ public class PolicyManager extends EventReceiver implements Runnable {
         // Add relationship information to the database of facts and policies
         // The same will be reflected in the RelationManager database,
         // so that we don't need to maintain separate databases for relationships
+        if(Debug.on)
+            Debug.println("Policy Manager: Observed Relationship change");
     }
     
     public void sendEvent(Event evt)
