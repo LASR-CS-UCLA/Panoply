@@ -56,7 +56,7 @@ class PolicyEngine
 	
 	public boolean addStatement(String fact)
 	{
-	    String qfa = "predicate_property(" + fact + ",dynamic)";
+	    String qfa = "predicate_property((" + fact + "),dynamic)";
 	    QueryResult qfar = queryResult("",qfa);
 	    if(qfar.count < 0)
 	    {
@@ -83,25 +83,25 @@ class PolicyEngine
 	        qfar = queryResult("",qfa1);
 	        if(qfar.count > 0)
 	        {
-	            QueryResult abol = queryResult("", "abolish(" + func + "," + arity + ")");
+	            QueryResult abol = queryResult("", "abolish((" + func + "),(" + arity + "))");
 		        for(int i=0;i<qfar.count;i++)
 		        {
 		            String body = ((qfar.result[i]).get("B")).toString();
 		            String head = subst(qfa,(qfar.result[i]));
 		            if(body.equals("true"))
-		                abol = queryResult("", "assert(" + head + ")");
+		                abol = queryResult("", "assert((" + head + "))");
 		            else
-		                abol = queryResult("", "assert(" + head + " :- " + body + ")");
+		                abol = queryResult("", "assert((" + head + ") :- (" + body + "))");
 		        }
 	        }
-		    qfa = "assert(" + fact + ")";
+		    qfa = "assert((" + fact + "))";
 		    QueryResult qd = queryResult("",qfa);
 		    if(qd.count < 0)
 		        return false;
 		    else
 		        return true;
 	    }
-	    qfa = "assert(" + fact + ")";
+	    qfa = "assert((" + fact + "))";
 	    QueryResult qd = queryResult("",qfa);
 	    if(qd.count < 0)
 	        return false;
@@ -120,6 +120,20 @@ class PolicyEngine
 		if((getKB()).equals(""))
 		    return new QueryResult(null,-1);
 		
+        // First check if the clause that is being queried for exists (or is defined)
+        Query funct = new Query("functor((" + query + "),Functor,Arity)");
+        String functor = (funct.oneSolution().get("Functor")).toString();   // There'll always be exactly one solution
+        if(!functor.equals("','") && !functor.equals("=") && !functor.equals("clause") && !functor.equals("functor")
+                && !functor.equals("predicate_property") && !functor.equals("term_variables")
+                && !functor.equals("abolish") && !functor.equals("assert")
+                && !functor.equals("Unipred") && !functor.equals("unify_with_occurs_check"))
+        {
+            Query check = new Query("clause((" + query + "),Body)");
+            Hashtable[] checkSol = check.allSolutions();
+            if(checkSol.length == 0)
+                return new QueryResult(checkSol, -1);
+        }
+        
 		Query q = new Query(query);
 		
 		/** TYPES OF QUERY RESULTS:
@@ -169,9 +183,10 @@ class PolicyEngine
 		}
 		
 		Vector clause;
-		String sq = "clause(" + head + ",B)";
-		Query q = new Query(sq);
-		Hashtable[] ht = q.allSolutions();
+		String sq = "clause((" + head + "),B)";
+		/*Query q = new Query(sq);
+		Hashtable[] ht = q.allSolutions();*/
+        Hashtable ht[] = (queryResult("",sq)).result;
 		clause = new Vector(0,1);
 		Vector temp;
 		// Implicit assumption that tail is CNF of ground terms; modify this later
@@ -191,7 +206,7 @@ class PolicyEngine
 	 */
 	public boolean containsVars(String pred, Hashtable uni, Hashtable soln)
 	{
-		String sq = "term_variables("+pred+",List)";
+		String sq = "term_variables(("+pred+"),List)";
 		QueryResult qr = queryResult("",sq);
 		if(qr.count <= 0)
 			return false;
@@ -275,7 +290,7 @@ class PolicyEngine
 		Vector v = new Vector(0,1);
 		Term t[] = new Term[1];
 		int ar = c.arity();
-		String q = "functor(" + c.toString() + ",Functor,Arity)"; 
+		String q = "functor((" + c.toString() + "),Functor,Arity)"; 
 		QueryResult qr = queryResult("",q);
 		String functor = (qr.result[0].get("Functor")).toString();
 		if(functor.equals("','"))
@@ -352,9 +367,10 @@ class PolicyEngine
 		
 		Vector clause;
 		Vector temp;
-		String sq = "clause(" + head + ",B)";
-		Query q = new Query(sq);
-		Hashtable[] ht = q.allSolutions();
+		String sq = "clause((" + head + "),B)";
+		/*Query q = new Query(sq);
+		Hashtable[] ht = q.allSolutions();*/
+        Hashtable ht[] = (queryResult("",sq)).result;
 		clause = new Vector(0,1);
 		// Implicit assumption that tail is CNF of ground terms; modify this later
 		for(int i=0;i<ht.length;i++)
@@ -489,9 +505,10 @@ class PolicyEngine
 		Vector clause;
 		Vector temp;
 		//Hashtable comp = new Hashtable();
-		String sq = "clause(" + head + ",B)";
-		Query q = new Query(sq);
-		Hashtable[] ht = q.allSolutions();
+		String sq = "clause((" + head + "),B)";
+		/*Query q = new Query(sq);
+		Hashtable[] ht = q.allSolutions();*/
+        Hashtable ht[] = (queryResult("",sq)).result;
 		clause = new Vector(0,1);
 		// Implicit assumption that tail is CNF of ground terms; modify this later
 		for(int i=0;i<ht.length;i++)
@@ -780,7 +797,7 @@ class PolicyEngine
     {
         if(s1.equals(s2))
             return true;
-        String sq = "unify_with_occurs_check(" + s1 + "," + s2 + ")";
+        String sq = "unify_with_occurs_check((" + s1 + "),(" + s2 + "))";
         QueryResult uniq = queryResult("",sq);
         if(uniq.count < 0)
             return false;
@@ -833,7 +850,7 @@ class PolicyEngine
     {
         if(s1.equals(s2))
             return true;
-        String sq = "unify_with_occurs_check(" + s1 + "," + s2 + ")";
+        String sq = "unify_with_occurs_check((" + s1 + "),(" + s2 + "))";
         QueryResult uniq = queryResult("",sq);
         if(uniq.count < 0)
             return false;
@@ -870,9 +887,10 @@ class PolicyEngine
 		
 		Vector clause;
 		Vector temp;
-		String sq = "clause(" + head + ",B)";
-		Query q = new Query(sq);
-		Hashtable[] ht = q.allSolutions();
+		String sq = "clause((" + head + "),B)";
+		/*Query q = new Query(sq);
+		Hashtable[] ht = q.allSolutions();*/
+        Hashtable ht[] = (queryResult("",sq)).result;
 		clause = new Vector(0,1);
 		// Implicit assumption that tail is CNF of ground terms; modify this later
 		for(int i=0;i<ht.length;i++)
@@ -919,7 +937,7 @@ class PolicyEngine
 	public boolean requestable(String s, String id)
 	{
 	    // Get predicate string (functor)
-	    String qfunc = "functor(" + s + ",F,A)";
+	    String qfunc = "functor((" + s + "),F,A)";
 	    QueryResult qr = queryResult("",qfunc);
 	    if(qr.count <= 0)
 	        return false;

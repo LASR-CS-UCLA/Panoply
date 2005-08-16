@@ -15,12 +15,20 @@ class Helper
     {
     }
     
-    Certificate generateCert()
+    static Certificate generateCert()
     {
         return null;
     }
 
-    boolean verifyCertificate()
+    boolean attachCertToMessage(NegotiationMessage nm, int reqID, Certificate c)
+    {
+        if(c == null)
+            return false;
+        nm.attachExtra(reqID,c);
+        return true;
+    }
+    
+    static boolean verifyCertificate()
     {
         return true;
     }

@@ -39,6 +39,7 @@ class Negotiation_old extends Thread
 		conn = s;
 		initiatorFlag = initiator;
 		JPL.setDTMMode(false);
+        controller.reqFile = "database/requests.pl";
 		
 		if(initiator)
 		{
@@ -65,6 +66,7 @@ class Negotiation_old extends Thread
 	{
 		state = PolicyManagerState.INITIATE;
 		NegotiationMessage outMesg = controller.initNegMesg();
+        System.out.println(outMesg);
 		state = PolicyManagerState.EXPECT;
 		return outMesg;
 	}

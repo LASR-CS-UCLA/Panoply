@@ -26,7 +26,7 @@ import panoply.sphere.Sphere;
 class Controller
 {
 	PolicyEngine pEngine;
-	String reqFile = "database/requests.pl";
+	String reqFile;
 	String localPolicy;
 	Hashtable requestsMade;
 	Hashtable reqMadeStatus;
@@ -174,9 +174,10 @@ class Controller
         Vector preds = getPredicatesFromFile(localPolicy);
         QueryResult qr = pEngine.queryResult(localPolicy,"localSphereID(S)");
         boolean mark[];
+        boolean flag = false;
         if(!(qr.count == 1 && ((qr.result[0].get("S")).toString()).equals(Sphere.getSpherename())))
         {
-            preds.insertElementAt("localSphereID(" + Sphere.getSpherename() + ")",0);
+            preds.insertElementAt("localSphereID(" + Sphere.getSpherename() + ").",0);
             mark = new boolean[preds.size()];
             mark[0] = false;
             for(int i=1;i<preds.size();i++)
@@ -187,16 +188,17 @@ class Controller
                 else
                     mark[i] = false;
             }
-            Vector npreds = (Vector)(preds.clone());
+            Vector npreds = new Vector(0,1);
             for(int i=0;i<preds.size();i++)
                 if(!mark[i])
                     npreds.addElement(preds.elementAt(i));
             preds = npreds;
+            flag = true;
         }
         qr = pEngine.queryResult(localPolicy,"negotiator(S)");
         if(!(qr.count == 1 && ((qr.result[0].get("S")).toString()).equals(dest)))
         {
-            preds.insertElementAt("negotiator(" + dest + ")",0);
+            preds.insertElementAt("negotiator(" + dest + ").",0);
             mark = new boolean[preds.size()];
             mark[0] = false;
             for(int i=1;i<preds.size();i++)
@@ -207,19 +209,23 @@ class Controller
                 else
                     mark[i] = false;
             }
-            Vector npreds = (Vector)(preds.clone());
+            Vector npreds = new Vector(0,1);
             for(int i=0;i<preds.size();i++)
                 if(!mark[i])
                     npreds.addElement(preds.elementAt(i));
             preds = npreds;
+            flag = true;
         }
-        FileWriter fw = new FileWriter(localPolicy);
-        for(int i=0;i<preds.size();i++)
-            if(i == preds.size()-1)
-                fw.write((preds.elementAt(i)).toString());
-            else
-                fw.write((preds.elementAt(i)).toString() + "\n");
-        fw.close();
+        if(flag)
+        {
+            FileWriter fw = new FileWriter(localPolicy);
+            for(int i=0;i<preds.size();i++)
+                if(i == preds.size()-1)
+                    fw.write((preds.elementAt(i)).toString());
+                else
+                    fw.write((preds.elementAt(i)).toString() + "\n");
+            fw.close();
+        }
     }
 
     void addMemberRequestToFile()

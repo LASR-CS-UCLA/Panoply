@@ -22,6 +22,36 @@ import jpl.*;
 
 import panoply.security.*;
 
+class thr extends Thread
+{
+    public thr()
+    {
+        super();
+        start();
+    }
+    
+    public void run()
+    {
+        try{
+        String type = KeyStore.getDefaultType();
+        System.out.println("TYPE: " + type);
+        KeyStore ks = KeyStore.getInstance(type);
+        char password[] = {'p','a','n','o','p','l','y'};
+        FileInputStream fis = new FileInputStream("../../../PanoplyKeyStore");
+        ks.load(null,password);
+        fis.close();
+        CertCreator cc = new CertCreator(ks, "clientsphere", password);
+        Enumeration e = ks.aliases();
+        while(e.hasMoreElements())
+        {
+            X509Certificate cert = (X509Certificate) (ks.getCertificateChain((e.nextElement()).toString()))[0];
+            System.out.println("Certificate alias: " + cert);
+            System.out.println("After : Before :: "+ cert.getNotAfter() + " : " + cert.getNotBefore());
+        }
+        }catch(Exception e) {e.printStackTrace();}
+    }
+}
+
 class PolicyTest
 {
 	public static void main(String args[])
@@ -77,53 +107,46 @@ class PolicyTest
 		System.out.println(peng.removeWhiteSpaces(" bund (S, mor )"));
         
         // Creating and verifying certificates
+        //thr t = new thr();
         String type = KeyStore.getDefaultType();
         System.out.println("TYPE: " + type);
         KeyStore ks = KeyStore.getInstance(type);
         char password[] = {'p','a','n','o','p','l','y'};
-        //CertCreator cc = new CertCreator(ks, "clientsphere", password);
-        System.out.println("Before Fcall");
+        FileInputStream fis = new FileInputStream("../../../PanoplyKeyStore");
+        ks.load(fis,password);
+        fis.close();
+        CertCreator cc = new CertCreator(ks, "clientsphere", password);
         {
-            Security.addProvider(new BouncyCastleProvider());
-            System.out.println("1");
+            /*Security.addProvider(new BouncyCastleProvider());
             KeyPairGenerator kpg = null;
             try {
              kpg = KeyPairGenerator.getInstance("RSA");
             } catch (NoSuchAlgorithmException nsae) {nsae.printStackTrace();}
-            System.out.println("2");
             SecureRandom sr = new SecureRandom();
             sr.nextInt();
-            System.out.println("3");
             kpg.initialize(2048,sr);
-            System.out.println("4");
             KeyPair kp = kpg.genKeyPair();
-            System.out.println("5");
+            System.out.println(kp);
             PrivateKey privKey = kp.getPrivate();
             PublicKey pubKey = kp.getPublic();
             
             Certificate[] chain = new Certificate[1];
             
-            System.out.println("Going to create master certificate");
             try {
             chain[0] = CertCreator.createMasterCert(pubKey, privKey);
             } catch(Exception ee) {ee.printStackTrace();}
 
-            System.out.println("Going to add certificate to keystore");
             try {
-                //FileInputStream fis = new FileInputStream("keystore");
-                //ks.load(fis,password);
-                //fis.close();
              ks.setKeyEntry("clientsphere", privKey, password, chain);
             } catch (KeyStoreException kse) {kse.printStackTrace();
-            }
-            System.out.println("After Fcall");
+            }*/
             Enumeration e = ks.aliases();
             while(e.hasMoreElements())
             {
-                System.out.println("Certificate alias: " + e.nextElement());
+                X509Certificate cert = (X509Certificate) (ks.getCertificateChain((e.nextElement()).toString()))[0];
+                System.out.println("Certificate alias: " + cert);
+                System.out.println("After : Before :: "+ cert.getNotAfter() + " : " + cert.getNotBefore());
             }
-            X509Certificate cert = (X509Certificate) ks.getCertificate("clientsphere");
-            System.out.println("After : Before :: "+ cert.getNotAfter() + " : " + cert.getNotBefore());
         }
 	}
 }

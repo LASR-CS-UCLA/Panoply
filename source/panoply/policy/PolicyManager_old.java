@@ -20,6 +20,7 @@ import jpl.*;
 
 import panoply.network.*;
 import panoply.sphere.*;
+import panoply.utils.debug.Debug;
 import panoply.apps.*;
 import panoply.event.*;
 

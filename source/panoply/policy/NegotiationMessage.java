@@ -12,6 +12,7 @@ package panoply.policy;
 
 import java.lang.*;
 import java.io.*;
+import java.security.cert.Certificate;
 import java.util.*;
 
 public class NegotiationMessage implements Serializable
@@ -48,7 +49,7 @@ public class NegotiationMessage implements Serializable
 	int entryID[] = new int[MAX_ENTRIES];
 
 	// Additional supporting policy statements and caveats
-	Vector extra = new Vector(MAX_SUPPORT);
+	Hashtable extra = new Hashtable(MAX_SUPPORT);
 
 	// Any extra information (to interpret entries above,
 	// policy and predicate definitions, descriptors,
@@ -187,4 +188,24 @@ public class NegotiationMessage implements Serializable
 			s = s + "\n" + entryID[i] + ": "+ entry[i];
 		return s;
 	}
+
+    public boolean attachExtra(int ID, Object o)
+    {
+        if(!extra.containsKey(java.lang.Integer.toString(ID)) && extra.size() == MAX_SUPPORT)
+            return false;
+        Object store = extra.get(ID);
+        Vector v;
+        if(store == null)
+        {
+            v = new Vector(0,1);
+            v.addElement(o);
+            extra.put(java.lang.Integer.toString(ID),v);
+        }
+        else
+        {
+            v = (Vector)store;
+            v.addElement(o);
+        }
+        return true;
+    }
 }
