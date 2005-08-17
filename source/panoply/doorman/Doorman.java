@@ -203,7 +203,11 @@ public class Doorman extends EventReceiver implements Runnable {
     public void acquiredCandidate(InetAddress ia, JoinEvent je) {
         // alert the sphere manager that we have a new candidate
     	CandidateEvent ce = new CandidateEvent(ia, je);
+        if(Debug.on)
+            Debug.println("Doorman: Candidate Event producer is " + ce.eventproducer);
     	ce.eventproducer = new SphereID(Sphere.getSpherename());
+        if(Debug.on)
+            Debug.println("Doorman: Candidate Event producer is " + ce.eventproducer);
         sm.queueEvent(ce);
     }
 
