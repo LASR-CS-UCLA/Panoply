@@ -20,12 +20,14 @@ public class JoinEvent extends DoormanEvent {
     
 
     public JoinEvent() {
-    this.type.val = EventType.DOORMAN;
+        super();
+        this.type.val = EventType.DOORMAN;
     
     }
 
     
     public JoinEvent(Network net) {
+        super();
         this.type.val = EventType.DOORMAN;
         this.subType.val = EventSubType.REQUEST;
         netconf = net;
