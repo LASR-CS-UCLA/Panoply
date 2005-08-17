@@ -83,7 +83,7 @@ public class DiscoveryManager implements Runnable {
                     if(!hasconnection) { //transition from disconnected to connected
                         Debug.println("DiscoveryManager: Acquired connectivity.");
                         dm.queueEvent(new ConnectivityUpdate(new EventSubType(EventSubType.SUCCESS)));
-                        stop();
+                        //stop();
                     }
                     hasconnection = true;
                     try {

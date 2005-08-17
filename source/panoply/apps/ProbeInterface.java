@@ -33,7 +33,7 @@ public class ProbeInterface extends Interface {
 
     
     public Interface runInterface() {
-      SphereApp sa = SphereApp.getSphereApp();
+      EventReceiver sa = SpherePrefs.getEventReceiver();
         setupThread(Thread.currentThread());
       try {
 	  while(true) {

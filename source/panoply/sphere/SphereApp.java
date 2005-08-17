@@ -22,6 +22,7 @@ public abstract class SphereApp extends SpherePrefs {
 
     public void setSphereApp(SphereApp sa) {
         sphereapp = sa;
+        SpherePrefs.sphereapp = sa;
     }
  
 

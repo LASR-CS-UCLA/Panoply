@@ -79,7 +79,7 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
     
             while(running) {
                 try {
-                    System.out.println("Getting measurements");
+                    //if(Debug.on) Debug.println("WiFiDiscovery: Getting measurements");
                     m = (BeaconMeasurement) this.getMeasurement();
                 } catch (SpotterException e) {
                     e.printStackTrace();

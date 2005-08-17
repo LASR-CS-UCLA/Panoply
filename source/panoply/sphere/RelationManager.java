@@ -113,11 +113,11 @@ public class RelationManager extends EventReceiver implements Runnable {
 
                 // NEGOTIATION start
                 // Adding policy (negotiation) info to the Join Event
-                /*StringTokenizer st = new StringTokenizer(destID.toString(),":");
+                StringTokenizer st = new StringTokenizer(destID.toString(),":");
                 String dest = st.nextToken();
                 try {
                     je_query = sm.policymanager.prepare(je_query,dest);
-                } catch(Exception e) {e.printStackTrace();}*/
+                } catch(Exception e) {e.printStackTrace();}
                 
                 // Sending JOIN request
                 oos.writeObject(je_query);

@@ -56,14 +56,13 @@ public class Sphere extends SpherePrefs {
     
 	String args[] = null;
     static char password[] = null;
-    public static SphereApp sa = SphereApp.getSphereApp();
-
-    static String spherename = null;
+    public static Sphere mainsphere;
     
+    static String spherename = null;
+
 	public Sphere(String[] args) throws SphereConfigurationException {
         super(args);
         this.args = args;
-       
         //sa = new SphereApp();
         //this.localSetup(args);
         spherename = getProperty("SphereName");
@@ -72,11 +71,13 @@ public class Sphere extends SpherePrefs {
         }
         System.out.println("Starting Sphere " + spherename);
             
-            
+        mainsphere = this;
+        SpherePrefs.mainsphere = this;
+        
         mySM = new SphereManager(spherename, args[0], password);
         Thread smThread = new Thread(mySM);
 		smThread.start();
-       
+        
 		
 	}
 	
@@ -171,6 +172,8 @@ public class Sphere extends SpherePrefs {
         //PreferredJoinPolicy pjp = new PreferredJoinPolicy();
         CommunityProbe cb = new CommunityProbe(mySM);
         mySM.queueEvent(new RegistryEvent(cb));
+        Thread cbThread = new Thread(cb);
+        cbThread.start();
         
         String strarr[] = new String[1];
         

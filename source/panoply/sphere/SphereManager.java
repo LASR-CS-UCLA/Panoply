@@ -55,7 +55,7 @@ public class SphereManager implements Runnable {
         isi = new InternalSphereInterface(this); //ISI launches own listener
         doorman = new Doorman(this); //DM launches own listeners
         
-        sphereclass = Sphere.sa.getProperty("SphereClass");
+        sphereclass = Sphere.getProperty("SphereClass");
         if(sphereclass == null) throw new SphereConfigurationException("No SphereClass specified!");
         if(sphereclass.equals("device") || sphereclass.equals("physical")) sai = new SphereAppInterface(this);
 	    

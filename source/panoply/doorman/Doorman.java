@@ -135,7 +135,7 @@ public class Doorman extends EventReceiver implements Runnable {
                                 //sif.getNif().
                                 
                                 //if wireless, config wireless settings
-                                    if(Debug.on) Debug.println("Doorman: setting wireless SSID to " + je.getNetwork().networkName());
+                                if(Debug.on) Debug.println("Doorman: setting wireless SSID to " + je.getNetwork().networkName());
                                 WiFiController wf = new WiFiController(sif.getNif().getDisplayName());
                                 wf.SetWiFiParameters(je.getNetwork().networkName());
                                
@@ -145,6 +145,7 @@ public class Doorman extends EventReceiver implements Runnable {
                                 ic.startDHCP();
                                 if(!sif.hasRoute() || !sif.routeAvailable()) {
                                     Debug.println("Doorman: can't get address!");
+                                    discmgr.unpause();
                                     continue;
                                     }
                                 if(Debug.on) Debug.println("Doorman: DHCP succeeded");

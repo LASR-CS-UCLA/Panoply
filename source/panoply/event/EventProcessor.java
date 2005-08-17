@@ -209,19 +209,19 @@ public class EventProcessor implements Runnable {
                     //break loops by setting a sphereID history for the event
                     if(event.checkVisit(sm.sid)) {
                         event.dumpPath();
-                        System.out.println("Tossing event.");
+                        //System.out.println("Tossing event.");
                     	continue;
                     }
                     else //haven't seen this event, mark it visited
                         event.visitedSphere(sm.sid);
-                    if(Debug.on) Debug.println("EventProcessor: Processing queued event " + event.getType() +"," +event.getSubType());
+                    //if(Debug.on) Debug.println("EventProcessor: Processing queued event " + event.getType() +"," +event.getSubType());
                         if(event.supplemental != null) {
-                            if(Debug.on) Debug.println("EventProcessor: supp event is of type " + event.supplemental);
+                            //if(Debug.on) Debug.println("EventProcessor: supp event is of type " + event.supplemental);
                             receivers = supplementalReceivers.get(event.supplemental);
                             if(receivers !=null) {
-                                if(Debug.on) Debug.println("EventProcessor: dispatching supp event");
+                                //if(Debug.on) Debug.println("EventProcessor: dispatching supp event");
                                 for(EventReceiver er : receivers) {
-                                    if(Debug.on) Debug.println("EventProcessor: Dispatching event " + event.hashCode() + " of type " + event.getType() +"," +event.getSubType() +" to " + er + ", active: " + er.isActive());
+                                   // if(Debug.on) Debug.println("EventProcessor: Dispatching event " + event.hashCode() + " of type " + event.getType() +"," +event.getSubType() +" to " + er + ", active: " + er.isActive());
                                     er.queueEvent(event);
                                     continue;
                                 }

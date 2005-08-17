@@ -241,7 +241,7 @@ public class Network implements Serializable {
     }
     
     public String gwString() {
-        return new String(gateway.toString().substring(1) + ":"+port);
+        return new String(gateway.toString() + ":"+port);
     }
     
   

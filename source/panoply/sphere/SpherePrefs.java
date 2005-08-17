@@ -25,9 +25,13 @@ public abstract class SpherePrefs extends EventReceiver implements  Runnable {
 
     public Network nc;
 
+    public static Sphere mainsphere;
+    public static SphereApp sphereapp;
+    
     public SpherePrefs() {
     	
     }
+    
     
     public SpherePrefs(String[] args) {
         try {
@@ -245,6 +249,16 @@ public void localSetup(String[] args) {
       }
    }
 
+    public static EventReceiver getEventReceiver() {
+        if(mainsphere != null)  {
+            if(Debug.on) Debug.println("SpherePrefs: returning Sphere interface*************************");
+            return mainsphere;
+        }
+        else {
+            if(Debug.on) Debug.println("SpherePrefs: returning SphereApp interface*************************");
+            return sphereapp;
+        }
+    }
    
     public void run() { };
 }
