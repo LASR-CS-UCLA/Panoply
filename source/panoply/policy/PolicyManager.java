@@ -139,7 +139,8 @@ public class PolicyManager extends EventReceiver implements Runnable {
         NegotiationMessage nm = n.startNegotiation();
         n.initiatorFlag = false;
         n.start();
-        je.attachment = nm;
+        je.eventproducer = (SphereID)(je.getAttachment());
+        je.setAttachment(nm);
         return je;
     }
 

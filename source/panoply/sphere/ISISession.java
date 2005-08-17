@@ -64,8 +64,11 @@ public class ISISession implements Runnable {
         try {
             try {
                 je_query = (JoinEvent) ois.readObject();
-                SphereID sid = (SphereID) je_query.getAttachment();
-                System.out.println("ISISession: Got join event query");
+                SphereID sid = je_query.eventproducer;
+                //SphereID sid = (SphereID) je_query.getAttachment();
+                NegotiationMessage nm = (NegotiationMessage) je_query.getAttachment();
+                if(Debug.on)
+                    Debug.println("ISISession: Got join event query");
                 //examine query, determine if we want this member
 
                 // Received message triggers NEGOTIATION as the host
