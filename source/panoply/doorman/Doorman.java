@@ -63,7 +63,7 @@ public class Doorman extends EventReceiver implements Runnable {
         // structure
 
         // start the discovery and advertisement managers
-        discmgr = new DiscoveryManager(this);
+        discmgr = new DiscoveryManager(this);	
         // AdvertManager advertmgr = new AdvertManager(this);
 
         // Start the join manager so we don't have to do lots of extra crypto
@@ -201,7 +201,9 @@ public class Doorman extends EventReceiver implements Runnable {
 
     public void acquiredCandidate(InetAddress ia, JoinEvent je) {
         // alert the sphere manager that we have a new candidate
-        sm.queueEvent(new CandidateEvent(ia, je));
+    	CandidateEvent ce = new CandidateEvent(ia, je);
+    	ce.eventproducer = new SphereID(Sphere.getSpherename());
+        sm.queueEvent(ce);
     }
 
     public void achievedCandidateStatus(SphereHandle sh, JoinEvent response) {
