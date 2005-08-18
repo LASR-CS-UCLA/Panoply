@@ -88,7 +88,7 @@ public class RelationManager extends EventReceiver implements Runnable {
      * initiates a TLS connection.
      **************************************************************************/
     
-    public void connect(SphereHandle sh, SphereID destID) throws UnknownHostException {
+    public void connect(SphereHandle sh) throws UnknownHostException {
         ObjectOutputStream oos = null;
         ObjectInputStream ois = null;
         JoinEvent je_query = null;
@@ -113,6 +113,9 @@ public class RelationManager extends EventReceiver implements Runnable {
 
                 // NEGOTIATION start
                 // Adding policy (negotiation) info to the Join Event
+                SphereID destID = sh.getSphereid();
+                if(Debug.on)
+                    Debug.print("Relation Manager: Sending Join Event to " + destID);
                 StringTokenizer st = new StringTokenizer(destID.toString(),":");
                 String dest = st.nextToken();
                 try {
@@ -131,12 +134,11 @@ public class RelationManager extends EventReceiver implements Runnable {
                 // TODO - This point in code is never reached is Join Reply does
                 // not arrive; possible indication
                 // of join failure could be a timeout
-                /*sm.policymanager.commitRelation(je_resp, dest);*/
+                sm.policymanager.commitRelation(je_resp, dest);
                 // NEGOTIATION end
 
                 if (Debug.on)
-                    Debug
-                            .println("RelationManager: completed SSL handshake with ISI.");
+                    Debug.println("RelationManager: completed SSL handshake with ISI.");
 
                 // send an event to our sphere manager indicating a successful
                 // sphere
@@ -270,13 +272,11 @@ public class RelationManager extends EventReceiver implements Runnable {
                                                                         // connection
                                                                         // formed
                             if (Debug.on)
-                                Debug
-                                        .println("RelationManager: Got outgoing candidacy event");
+                                Debug.println("RelationManager: Got outgoing candidacy event");
                             try {
-                                connect((SphereHandle) evt.attachment, evt.eventproducer);
+                                connect((SphereHandle) evt.attachment);
                             } catch (UnknownHostException uhe) {
-                                System.err
-                                        .println("RelationManager: Cannot connect to "
+                                System.err.println("RelationManager: Cannot connect to "
                                                 + ((SphereHandle) evt.attachment));
                             }
                             continue;
@@ -291,30 +291,24 @@ public class RelationManager extends EventReceiver implements Runnable {
                             if (me.relationship == MemberEvent.PARENT) {
 
                                 if (Debug.on)
-                                    Debug
-                                            .println("RelationManager: Submitting events to parent");
+                                    Debug.println("RelationManager: Submitting events to parent");
                                 SphereHandle newParent = (SphereHandle) me.attachment;
 
-                                String[] keys = sm
-                                        .selectInverseSphereInterest(newParent);
+                                String[] keys = sm.selectInverseSphereInterest(newParent);
 
                                 if (Debug.on) {
                                     for (int i = 0; i < keys.length; i++) {
-                                        Debug
-                                                .println("RelationManager: AppInterest in "
+                                        Debug.println("RelationManager: AppInterest in "
                                                         + keys[i]);
                                     }
                                 }
-
                                 newParent.queueEvent(new EventInterest(keys));
-
                                 continue;
                             }
                             if (me.relationship == MemberEvent.CHILD) {
 
                                 if (Debug.on)
-                                    Debug
-                                            .println("RelationManager: added child "
+                                    Debug.println("RelationManager: added child "
                                                     + ((SphereHandle) me.attachment).sphereid);
                                 SphereHandle childsh = (SphereHandle) me
                                         .getAttachment();
@@ -328,8 +322,7 @@ public class RelationManager extends EventReceiver implements Runnable {
                                         .selectInverseSphereInterest(childsh);
                                 if (Debug.on) {
                                     for (int i = 0; i < keys.length; i++) {
-                                        Debug
-                                                .println("RelationManager: AppInterest in "
+                                        Debug.println("RelationManager: AppInterest in "
                                                         + keys[i]);
                                     }
                                 }
@@ -356,8 +349,7 @@ public class RelationManager extends EventReceiver implements Runnable {
                         // we've got a membership request
 //
                         if (Debug.on) {
-                            Debug
-                                    .println("RelationManager: Got a membership request from");
+                            Debug.println("RelationManager: Got a membership request from");
                             evt.dumpPath();
                         }
 
@@ -378,8 +370,7 @@ public class RelationManager extends EventReceiver implements Runnable {
                         if (evt.getPath().size() > 1)
                             evt.resetVisit();// more than 1 hop, reset the
                                                 // last hop so we route properly
-                        sm.queueEvent(new DirectedEvent(evt,
-                                new MembershipQueryResponse(relations)));
+                        sm.queueEvent(new DirectedEvent(evt, new MembershipQueryResponse(relations)));
                         continue;
                     } // membership request
 
@@ -400,25 +391,21 @@ public class RelationManager extends EventReceiver implements Runnable {
                     if (de.hasNextSphere()) {
                         SphereID next = de.getNextSphere();
                         if (Debug.on)
-                            Debug.println("RelationManager: next hop is "
-                                    + next);
+                            Debug.println("RelationManager: next hop is " + next);
 
                         while (de.hasNextSphere() && sm.sid.equals(next)) {
                             next = de.getNextSphere();
                         }
                         if (sm.sid.equals(next)) {
                             if (Debug.on)
-                                Debug
-                                        .println("RelationManager: routing to me1");
+                                Debug.println("RelationManager: routing to me1");
                             de.resetVisit();// sm.sid);
                             if (Debug.on)
-                                Debug
-                                        .println("RelationManager: dumping reset event path");
+                                Debug.println("RelationManager: dumping reset event path");
                             de.dumpPath();
 
                             if (!de.hasNextSphere()) {
-                                System.out
-                                        .println("RelationManager: extracting event from DirEvt");
+                                System.out.println("RelationManager: extracting event from DirEvt");
                                 sm.queueEvent(de.extractEvent());
                             } else
                                 sm.queueEvent(de);
@@ -430,8 +417,7 @@ public class RelationManager extends EventReceiver implements Runnable {
                                     .nextElement();
                             if (shandle.sphereid.equals(next)) {
                                 if (Debug.on)
-                                    Debug
-                                            .println("RelationManager: routing to "
+                                    Debug.println("RelationManager: routing to "
                                                     + shandle.sphereid.readablename);
                                 shandle.queueEvent(evt);
                                 continue;
@@ -440,12 +426,10 @@ public class RelationManager extends EventReceiver implements Runnable {
 
                         handles = children.elements();
                         while (handles.hasMoreElements()) {
-                            SphereHandle shandle = (SphereHandle) handles
-                                    .nextElement();
+                            SphereHandle shandle = (SphereHandle) handles.nextElement();
                             if (shandle.sphereid.equals(next)) {
                                 if (Debug.on)
-                                    Debug
-                                            .println("RelationManager: routing to "
+                                    Debug.println("RelationManager: routing to "
                                                     + shandle.sphereid.readablename);
                                 shandle.queueEvent(evt);
                                 continue;
@@ -458,8 +442,7 @@ public class RelationManager extends EventReceiver implements Runnable {
                         // de.resetVisit();
 
                         if (Debug.on)
-                            Debug
-                                    .println("RelationManager: dumping reset event path");
+                            Debug.println("RelationManager: dumping reset event path");
                         de.dumpPath();
 
                         sm.queueEvent(de.extractEvent());
@@ -481,8 +464,7 @@ public class RelationManager extends EventReceiver implements Runnable {
     }
 
     public int[] getEventInterest() {
-        return new int[] { EventType.DOORMAN, EventType.MEMBERSHIP,
-                EventType.DIRECTED };
+        return new int[] { EventType.DOORMAN, EventType.MEMBERSHIP, EventType.DIRECTED };
     }
 
     public String[] getSupplementalEventInterest() {
