@@ -97,11 +97,11 @@ public class Sphere extends SpherePrefs {
             PanoplyX509KeyManager pkm = null;
             Sphere sphere = null;
             try {
-            //if(settings.exists() && keystore.exists())
                 password = PasswordField.getPassword(new BufferedInputStream(System.in),"Enter sphere password: ");
-                if(password == null) System.out.println("No password entered.");
-                else System.out.println("Password is: " + password);
-            //}
+                if(password == null) { 
+                    System.out.println("No password entered."); 
+                    password = new char[0]; 
+                    }
             try {            
                 ks = KeyStore.getInstance(KeyStore.getDefaultType());
                 try {

@@ -47,7 +47,7 @@ class Controller
 		reqMadeStatus = new Hashtable();
 		reqRecvStatus = new Hashtable();
 		assocMadeRecv = new Hashtable();
-        alternatives = new Hashtable<Integer, Vector>();
+        alternatives = new Hashtable();
 		reqCount = 0;
         success = false;
 	}
@@ -107,7 +107,7 @@ class Controller
 		{
 			if(reqMadeStatus == null)
 				return false;
-			if(reqMadeStatus.get(key) != null)
+			if(reqMadeStatus.get(Integer.toString(key)) != null)
 				reqMadeStatus.remove(java.lang.Integer.toString(key));
 		    reqMadeStatus.put(java.lang.Integer.toString(key),val);
 			return true;
@@ -116,7 +116,7 @@ class Controller
 		{
 			if(reqRecvStatus == null)
 				return false;
-			if(reqRecvStatus.get(key) != null)
+			if(reqRecvStatus.get(Integer.toString(key)) != null)
 				reqRecvStatus.remove(java.lang.Integer.toString(key));
 		    reqRecvStatus.put(java.lang.Integer.toString(key),val);
 			return true;
@@ -455,7 +455,7 @@ class Controller
 		}
         Vector vv = (Vector)(v.clone());
         vv.removeElementAt(marker);
-        alternatives.put(ref,vv);
+        alternatives.put(Integer.toString(ref),vv);
 		return res;
 	}
     
@@ -764,13 +764,13 @@ class Controller
 	
 	private Vector nextAlternativeRequests(int ref)
     {
-        Object alt = alternatives.get(ref);
+        Object alt = alternatives.get(Integer.toString(ref));
         if(alt == null)
             return null;
         Vector valt = (Vector)alt;
         Vector ret = (Vector)(valt.remove(0));
         if(valt.size() == 0)
-            alternatives.remove(ref);
+            alternatives.remove(Integer.toString(ref));
         return ret;
     }
 

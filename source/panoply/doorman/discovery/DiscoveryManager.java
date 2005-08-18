@@ -25,14 +25,14 @@ import panoply.apps.*;
  */
 public class DiscoveryManager implements Runnable {
     Doorman dm;
-    ArrayList<DiscoveryInterface> discoveryifs;
+    ArrayList discoveryifs;
     Thread discmgr;
     protected boolean killed;
     protected boolean paused;
     
     public DiscoveryManager(Doorman dm) {
         this.dm = dm;
-        discoveryifs = new ArrayList<DiscoveryInterface>();         
+        discoveryifs = new ArrayList();         
 
         String ifacestr = SpherePrefs.getProperty("DiscoveryInterface");
         System.out.println(ifacestr);
@@ -45,23 +45,26 @@ public class DiscoveryManager implements Runnable {
                 ifaces[0] = ifacestr;
             }
         }
-        if(ifaces !=null)
-        for(String interfaceName : ifaces) {
-            try {
-                Class interfaceClass = Class.forName(interfaceName);
-                iface = (DiscoveryInterface) interfaceClass.newInstance();
-                iface.setDoorman(dm);
-                this.addAndStartDiscoveryInterface(iface);
-                
-            } catch (ClassNotFoundException e) {
-                // TODO Auto-generated catch block
-                e.printStackTrace();
-            } catch (InstantiationException e) {
-                // TODO Auto-generated catch block
-                e.printStackTrace();
-            } catch (IllegalAccessException e) {
-                // TODO Auto-generated catch block
-                e.printStackTrace();
+        if(ifaces !=null) {
+            String interfaceName;
+            for(int k = 0; k<ifaces.length;k++) {
+                interfaceName = ifaces[k];
+                try {
+                    Class interfaceClass = Class.forName(interfaceName);
+                    iface = (DiscoveryInterface) interfaceClass.newInstance();
+                    iface.setDoorman(dm);
+                    this.addAndStartDiscoveryInterface(iface);
+                    
+                } catch (ClassNotFoundException e) {
+                    // TODO Auto-generated catch block
+                    e.printStackTrace();
+                } catch (InstantiationException e) {
+                    // TODO Auto-generated catch block
+                    e.printStackTrace();
+                } catch (IllegalAccessException e) {
+                    // TODO Auto-generated catch block
+                    e.printStackTrace();
+                }
             }
         }
         if(Debug.on) Debug.println("DiscoveryManager: starting thread");
@@ -132,8 +135,11 @@ public class DiscoveryManager implements Runnable {
     
     public void start() {
         System.out.println("Starting discovery....");
-        for(DiscoveryInterface iface : discoveryifs) {
+        DiscoveryInterface iface;
+        for(int i = 0; i<discoveryifs.size();i++) {
+            iface = (DiscoveryInterface) discoveryifs.get(i);
             iface.startDiscovery();
+            
         }
     }
 
@@ -143,7 +149,9 @@ public class DiscoveryManager implements Runnable {
      *****************************************************************/
     
     public void stop() {
-        for(DiscoveryInterface iface : discoveryifs) {
+        DiscoveryInterface iface;
+        for(int i = 0; i<discoveryifs.size();i++) {
+            iface = (DiscoveryInterface) discoveryifs.get(i);
             iface.stopDiscovery();
         }
     }

@@ -34,7 +34,7 @@ public class Doorman extends EventReceiver implements Runnable {
     
     JoinManager joinmgr;
 
-    PriorityBlockingQueue<Event> eventQueue;
+    PriorityBlockingQueue eventQueue;
 
     DiscoveryManager discmgr;
 
@@ -46,7 +46,7 @@ public class Doorman extends EventReceiver implements Runnable {
     public Doorman(SphereManager spheremgr) {
         Event registryevent = new Event(); // create registry event so we get
         // our events
-        eventQueue = new PriorityBlockingQueue<Event>(100); // thread safe queue
+        eventQueue = new PriorityBlockingQueue(100); // thread safe queue
         // for events
 
         registryevent.setType(EventType.EVENT);
@@ -98,7 +98,7 @@ public class Doorman extends EventReceiver implements Runnable {
         Event evt;
         while (true) {
             
-                evt = eventQueue.poll();
+                evt = (Event) eventQueue.poll();
                 if (evt == null) {
 
                     try {

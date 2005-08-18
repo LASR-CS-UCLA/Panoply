@@ -49,7 +49,7 @@ public class Event implements Comparable, Serializable {
     
     long eventID;
     public Object attachment;
-    protected Vector visitedSpheres = new Vector<SphereID>(5);
+    protected Vector visitedSpheres = new Vector(5);
     protected UniqueID uid;
     public boolean paired = false;
     public boolean directed = false;

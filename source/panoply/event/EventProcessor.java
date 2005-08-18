@@ -16,12 +16,12 @@ import panoply.utils.debug.*;
 
 public class EventProcessor implements Runnable {
     SphereManager sm; //handle on the sphere manager 
-    PriorityBlockingQueue<Event> eventQueue; //incoming event queue 
+    PriorityBlockingQueue eventQueue; //incoming event queue 
     int[] eventTypes = EventType.values(); //principal event types
     int numOfEventTypes = eventTypes.length; 
-    Vector<EventReceiver> []baseEventReceivers = new Vector[numOfEventTypes]; //event receivers for principal types
-    Hashtable<String,Vector<EventReceiver>> supplementalReceivers = new Hashtable<String,Vector<EventReceiver>>(10); //application specific receivers
-    public Vector<EventReceiver> eventReceivers = new Vector(); //all event receivers
+    Vector []baseEventReceivers = new Vector[numOfEventTypes]; //event receivers for principal types
+    Hashtable supplementalReceivers = new Hashtable(10); //application specific receivers
+    public Vector eventReceivers = new Vector(); //all event receivers
     Thread epthread;
     RegistrySweeper regsweeper;
     /* EventProcessor constructor
@@ -30,9 +30,9 @@ public class EventProcessor implements Runnable {
     public EventProcessor(SphereManager sm) {
         //initialize the EventProcessor
         this.sm = sm;
-        eventQueue = new PriorityBlockingQueue<Event>(100); //thread safe queue
+        eventQueue = new PriorityBlockingQueue(100); //thread safe queue
         for(int i = 0;i < numOfEventTypes; i++)
-            baseEventReceivers[i] = new Vector<EventReceiver>(10); //initialize the receivers
+            baseEventReceivers[i] = new Vector(10); //initialize the receivers
         
         //start the sweeper
         regsweeper = new RegistrySweeper(this);
@@ -110,7 +110,7 @@ public class EventProcessor implements Runnable {
     public void registerEventRecipient(EventReceiver er) {
         String[] supplemental = null;
         int [] interesttypes = null;
-        Vector<EventReceiver> ver = null;
+        Vector ver = null;
         boolean added = false;
         if(Debug.on) Debug.println("EventProcessor: Registering event interest for ER " + er );
         
@@ -118,11 +118,14 @@ public class EventProcessor implements Runnable {
         if(interesttypes == null) { 
             if(Debug.on) Debug.println("EventProcessor: null interest types"); 
         } else {
-        for(int eventtype : interesttypes) {
-            if(Debug.on) Debug.println("EventProcessor: Registered for type: " + EventType.getName(eventtype));
-            baseEventReceivers[eventtype].add(er);
-            added = true;
-        }
+        
+        int eventtype;
+            for(int k = 0; k<interesttypes.length;k++) {
+                eventtype = interesttypes[k];
+                if(Debug.on) Debug.println("EventProcessor: Registered for type: " + EventType.getName(eventtype));
+                baseEventReceivers[eventtype].add(er);
+                added = true;
+            }
         }
         /*Recipient registered for supplemental events,
          * hash supplemental key into hashtable with recipient data
@@ -135,12 +138,12 @@ public class EventProcessor implements Runnable {
                     //see if we've got an existing interest vector for this key 
                     if(supplementalReceivers.containsKey(supplemental[i])) {
                         //if so, grab it and update it
-                        ver = supplementalReceivers.get(supplemental[i]);
+                        ver = (Vector) supplementalReceivers.get(supplemental[i]);
                         ver.add(er);
                         added = true;
                     }
                     else { //didn't have one, create a new interest vector
-                        ver = new Vector<EventReceiver>(10);
+                        ver = new Vector(10);
                         ver.add(er); //add the event recipient
                         added = true;
                         supplementalReceivers.put(supplemental[i],ver);
@@ -153,24 +156,26 @@ public class EventProcessor implements Runnable {
     
     //return all application interest keys
     public String[] getAppInterest() {
-        Set<String> keys = supplementalReceivers.keySet();
+        Set keys = supplementalReceivers.keySet();
         String keystring[] = new String[keys.size()];
         int i = 0;
-        for(String k : keys) {
-            keystring[i++] = k;
-        }
+        Iterator keyiterator = keys.iterator();
+        while(keyiterator.hasNext())
+            keystring[i++] = (String) keyiterator.next();
         return keystring;
     }
     
     //return all application event keys
     //that are not uniquely registered with the specified sphere handle
     public String[] selectInverseSphereInterest(SphereHandle sh) {
-        Set<String> keys = supplementalReceivers.keySet();
+        Set keys = supplementalReceivers.keySet();
         String keystring[] = new String[keys.size()];
         int i = 0;
-        for(String k : keys) {
+        Iterator keyiterator = keys.iterator();
+        while(keyiterator.hasNext()) {
+            String k = (String) keyiterator.next();
             boolean hasdifferentkey = false;
-            Vector<EventReceiver> receivers = supplementalReceivers.get(k);
+            Vector receivers = (Vector) supplementalReceivers.get(k);
             Enumeration elements = receivers.elements();
             
             while(elements.hasMoreElements()) {
@@ -193,10 +198,10 @@ public class EventProcessor implements Runnable {
     //and dispatches it to the appropriate component or relation
     public void run() {
         Event event;
-        Vector<EventReceiver> receivers;
+        Vector receivers;
         while(true) {             
             synchronized(eventQueue) {
-                event = eventQueue.poll();
+                event = (Event) eventQueue.poll();
                 if(event == null) {
                     try {
                         eventQueue.wait();
@@ -217,10 +222,12 @@ public class EventProcessor implements Runnable {
                     //if(Debug.on) Debug.println("EventProcessor: Processing queued event " + event.getType() +"," +event.getSubType());
                         if(event.supplemental != null) {
                             //if(Debug.on) Debug.println("EventProcessor: supp event is of type " + event.supplemental);
-                            receivers = supplementalReceivers.get(event.supplemental);
+                            receivers = (Vector) supplementalReceivers.get(event.supplemental);
                             if(receivers !=null) {
                                 //if(Debug.on) Debug.println("EventProcessor: dispatching supp event");
-                                for(EventReceiver er : receivers) {
+                                Iterator rcvriterator = receivers.iterator();
+                                while(rcvriterator.hasNext()) {
+                                    EventReceiver er = (EventReceiver) rcvriterator.next();
                                    // if(Debug.on) Debug.println("EventProcessor: Dispatching event " + event.hashCode() + " of type " + event.getType() +"," +event.getSubType() +" to " + er + ", active: " + er.isActive());
                                     er.queueEvent(event);
                                     continue;
@@ -233,7 +240,9 @@ public class EventProcessor implements Runnable {
                         if(event.type.val !=EventType.APPLICATION) {
                             receivers = baseEventReceivers[event.type.val];
                             if(receivers != null) {
-                                for(EventReceiver er : receivers) {
+                                Iterator rcvriterator = receivers.iterator();
+                                while(rcvriterator.hasNext()) {
+                                    EventReceiver er = (EventReceiver) rcvriterator.next();
                                     //if(Debug.on) Debug.println("EventProcessor: dispatching control event");
                                     er.queueEvent(event);
                                     continue;

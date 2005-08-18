@@ -42,7 +42,7 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
         boolean connected = false;
         er = recvr; //application event receiver to pass events down
         internal = netdesc;
-        queuedevents = new PriorityBlockingQueue<Event>();
+        queuedevents = new PriorityBlockingQueue();
         while(!connected) {
             
                 try { sock = connectInternal(SocketFactory.getDefault());

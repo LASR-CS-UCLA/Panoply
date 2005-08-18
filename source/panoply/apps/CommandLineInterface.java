@@ -58,8 +58,8 @@ public class CommandLineInterface extends Interface {
                     String sphereaddr = s.replaceAll("connect","");
                     Network spherenet = new Network(sphereaddr);
                     JoinEvent je = new JoinEvent(spherenet);
-                    assert(sa != null);
-                    assert(je != null);
+                    //assert(sa != null);
+                    //assert(je != null);
                     sa.queueEvent(je);
                 }
                 StringTokenizer tokenizer = new StringTokenizer(s);
