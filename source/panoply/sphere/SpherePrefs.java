@@ -17,16 +17,16 @@ public abstract class SpherePrefs extends EventReceiver implements  Runnable {
 
     /** The list of properties read from the properties file */
     private static Properties props;
-
+    
     private static String hostname;
-
     private Interface clientinterface;
-
-
     public Network nc;
-
     public static Sphere mainsphere;
     public static SphereApp sphereapp;
+    
+    
+    Vector cmds = new Vector();
+    Vector cmdrcvrs = new Vector();
     
     public SpherePrefs() {
     	
@@ -251,14 +251,28 @@ public void localSetup(String[] args) {
 
     public static EventReceiver getEventReceiver() {
         if(mainsphere != null)  {
-            if(Debug.on) Debug.println("SpherePrefs: returning Sphere interface*************************");
             return mainsphere;
         }
         else {
-            if(Debug.on) Debug.println("SpherePrefs: returning SphereApp interface*************************");
             return sphereapp;
         }
     }
    
+    public void registerAppInterface(String [] cmd, SphereApp er) {
+        for(int i = 0; i< cmd.length; i++) {
+            cmds.add(cmd[i].trim());
+            cmdrcvrs.add(er);
+        }
+    }
+    
+    public SphereApp findApp(String cmd) {
+        System.out.println("Finding app");
+        //for(int j = 0; j<cmds.size(); j++)
+        //    System.out.println(cmds.elementAt(j));
+        int i = cmds.indexOf(cmd.trim());
+        if(i>=0) return (SphereApp) cmdrcvrs.elementAt(i);
+        else return null;
+    }
+    
     public void run() { };
 }

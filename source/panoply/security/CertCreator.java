@@ -1,7 +1,6 @@
 package panoply.security;
 
 import java.io.ByteArrayInputStream;
-import java.io.FileOutputStream;
 import java.math.BigInteger;
 import java.security.*;
 import java.security.cert.Certificate;

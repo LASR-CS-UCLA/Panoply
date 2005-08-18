@@ -16,8 +16,6 @@ import panoply.event.*;
 import java.io.*;
 import java.net.ConnectException;
 import java.net.Socket;
-import java.util.Enumeration;
-import java.util.Queue;
 
 import javax.net.SocketFactory;
 import java.util.concurrent.*;

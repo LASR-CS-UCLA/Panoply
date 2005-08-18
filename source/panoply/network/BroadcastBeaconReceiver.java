@@ -1,10 +1,6 @@
 package panoply.network;
 
 import java.net.*;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Enumeration;
-import java.util.Iterator;
 import java.io.*;
 
 public class BroadcastBeaconReceiver implements Runnable {

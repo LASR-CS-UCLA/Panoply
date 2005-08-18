@@ -186,16 +186,13 @@ public class Sphere extends SpherePrefs {
             		params[0] = strarr.getClass();
             		Object fargs[] = new Object[1];
             		String foo[] = new String[1];
-            		foo[0] = "";
-            		fargs[0] = foo;
-            		
-            
-                        Class appclass = Class.forName(st.nextToken());
-                        
-                        Constructor appconstructor = appclass.getConstructor(params);
-                        SphereApp sa = (SphereApp) appconstructor.newInstance(fargs);
-                        
-                        new Thread(sa).start();
+            		foo[0] = ""; //create empty args
+            		fargs[0] = foo; //empty string array
+                    Class appclass = Class.forName(st.nextToken());
+                    Constructor appconstructor = appclass.getConstructor(params);
+                    SphereApp sa = (SphereApp) appconstructor.newInstance(fargs);
+                    new Thread(sa).start();
+                    
             	} catch(NoSuchMethodException nsme) {
             		nsme.printStackTrace(); 
             	} catch (InvocationTargetException ite) {
