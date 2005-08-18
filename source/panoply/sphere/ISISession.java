@@ -71,13 +71,14 @@ public class ISISession implements Runnable {
                     Debug.println("ISISession: Got join event query");
                 //examine query, determine if we want this member
 
-                // Received message triggers NEGOTIATION as the host
+                // Received message triggelf/ers NEGOTIATION as the host
                 // Convert join event to a policy event with join info. For now, just assume no extra info in the event.
                 StringTokenizer st = new StringTokenizer(sid.toString(),":");
                 String requestor = st.nextToken();
                 String localname = Sphere.getSpherename();
                 //NegotiationMessage nm = new NegotiationMessage(requestor,localname,NegotiationMessageType.REQUEST);
                 PolicyEvent pevt = new PolicyEvent(nm);
+                pevt.eventproducer = je_query.eventproducer;
                 pevt.attachment = this;
                 sm.policymanager.queueEvent(pevt);
                 
