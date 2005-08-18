@@ -114,8 +114,6 @@ public class RelationManager extends EventReceiver implements Runnable {
                 // NEGOTIATION start
                 // Adding policy (negotiation) info to the Join Event
                 SphereID destID = sh.getSphereid();
-                if(Debug.on)
-                    Debug.print("Relation Manager: Sending Join Event to " + destID);
                 StringTokenizer st = new StringTokenizer(destID.toString(),":");
                 String dest = st.nextToken();
                 try {

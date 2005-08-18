@@ -134,7 +134,8 @@ public class PolicyManager extends EventReceiver implements Runnable {
         connectionMap.put(dest,n);
         //Add correct source, destination and request fields in the local policy database.
         //Vector preds = n.controller.getPredicatesFromFile(n.controller.localPolicy);
-        n.controller.addSrcDstToFile("'" + Sphere.getSpherename() + "'", "'" + dest + "'");
+        n.controller.addSrcToFile("'" + Sphere.getSpherename() + "'");
+        n.controller.addDstToFile("'" + dest + "'");
         n.controller.addMemberRequestToFile();
         NegotiationMessage nm = n.startNegotiation();
         n.initiatorFlag = false;

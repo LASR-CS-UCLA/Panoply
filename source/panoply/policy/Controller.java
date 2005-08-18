@@ -33,7 +33,7 @@ class Controller
 	Hashtable requestsRecv;
 	Hashtable reqRecvStatus;
 	Hashtable assocMadeRecv;
-    Hashtable<Integer, Vector> alternatives;
+    Hashtable alternatives;
     boolean success;
 	static int reqCount;
 	static final int MADE = 0;
@@ -168,7 +168,7 @@ class Controller
         return preds;
     }
 
-    void addSrcDstToFile(String src, String dest)
+    void addSrcToFile(String src)
     throws Exception
     {
         Vector preds = getPredicatesFromFile(localPolicy);
@@ -195,7 +195,25 @@ class Controller
             preds = npreds;
             flag = true;
         }
-        qr = pEngine.queryResult(localPolicy,"negotiator(S)");
+        if(flag)
+        {
+            FileWriter fw = new FileWriter(localPolicy);
+            for(int i=0;i<preds.size();i++)
+                if(i == preds.size()-1)
+                    fw.write((preds.elementAt(i)).toString());
+                else
+                    fw.write((preds.elementAt(i)).toString() + "\n");
+            fw.close();
+        }
+    }
+
+    void addDstToFile(String dest)
+    throws Exception
+    {
+        Vector preds = getPredicatesFromFile(localPolicy);
+        QueryResult qr = pEngine.queryResult(localPolicy,"negotiator(S)");
+        boolean mark[];
+        boolean flag = false;
         if(!(qr.count == 1 && ((qr.result[0].get("S")).toString()).equals(dest)))
         {
             preds.insertElementAt("negotiator(" + dest + ").",0);
