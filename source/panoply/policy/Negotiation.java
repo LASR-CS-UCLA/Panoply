@@ -50,6 +50,7 @@ class Negotiation extends Thread
                 Debug.println("Policy Manager: Initializing Requests for Negotiation");
             lp1.createNewFile();
         }
+        controller.addSrcToFile("'" + Sphere.getSpherename() + "'");
     }
 	
 	/* Starts a new thread (state machine) and starts negotiation.
