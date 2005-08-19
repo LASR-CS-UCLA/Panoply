@@ -135,6 +135,7 @@ public class Doorman extends EventReceiver implements Runnable {
                                 //sif.getNif().
                                 
                                 //if wireless, config wireless settings
+                                if(je.getNetwork().networkName().equals("none")) break;
                                 if(Debug.on) Debug.println("Doorman: setting wireless SSID to " + je.getNetwork().networkName());
                                 WiFiController wf = new WiFiController(sif.getNif().getDisplayName());
                                 wf.SetWiFiParameters(je.getNetwork().networkName());
