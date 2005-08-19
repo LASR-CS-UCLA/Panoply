@@ -79,6 +79,7 @@ class Negotiation extends Thread
 		initiatorFlag = false;
 		JPL.setDTMMode(false);
         initDatabase();
+        controller.addDstToFile("'" + nm.getSrc() + "'");
         //create message queue
         mQueue = new PriorityBlockingQueue<NegotiationMessage>(100);
         mQueue.offer(nm);
@@ -94,6 +95,7 @@ class Negotiation extends Thread
         initiatorFlag = false;
         JPL.setDTMMode(false);
         initDatabase();
+        controller.addDstToFile("'" + nm.getSrc() + "'");
         //create message queue
         mQueue = new PriorityBlockingQueue<NegotiationMessage>(100);
         mQueue.offer(nm);
