@@ -47,7 +47,7 @@ class Negotiation extends Thread
         if(!lp1.exists())
         {
             if(Debug.on)
-                Debug.println("Policy Manager: Initializing Policy Database for Negotiation");
+                Debug.println("Policy Manager: Initializing Requests for Negotiation");
             lp1.createNewFile();
         }
     }

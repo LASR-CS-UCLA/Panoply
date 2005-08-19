@@ -70,7 +70,6 @@ public class PolicyManager extends EventReceiver implements Runnable {
 	                    {
 	                        if(Debug.on)
 	                            Debug.println("Policy Manager: Source IDs unmatched. Dropping event: "+esrc + "," + nmsrc);
-	                        ((ISISession)pevt.attachment).setNegotiationResult(true);
 	                        continue;
 	                    }
                     }
