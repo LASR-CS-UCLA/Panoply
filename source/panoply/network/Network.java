@@ -78,7 +78,7 @@ public class Network implements Serializable {
             e.printStackTrace();
         } 
         networktype = Nettype.SPHERE;
-        networkname = netstr;
+        networkname = "none"; //don't rely on this for ESSID configuration
         
     }
     

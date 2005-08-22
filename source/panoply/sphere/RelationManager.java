@@ -116,15 +116,18 @@ public class RelationManager extends EventReceiver implements Runnable {
                 SphereID destID = sh.getSphereid();
                 StringTokenizer st = new StringTokenizer(destID.toString(),":");
                 String dest = st.nextToken();
+                if(Debug.on) Debug.println("RelationManager: preparing");
                 try {
                     je_query = sm.policymanager.prepare(je_query,dest);
                 } catch(Exception e) {e.printStackTrace();}
-                
+                if(Debug.on) Debug.println("RelationManager: finished preparing");
                 // Sending JOIN request
                 oos.writeObject(je_query);
-
+                
+                if(Debug.on) Debug.println("RelationManager: wrote out join object");
                 // Receiving JOIN reply in the form of a working sphere handle
                 je_resp = (JoinEvent) ois.readObject();
+                if(Debug.on) Debug.println("RelationManager: read join response");
                 sh.sphereid = (SphereID) je_resp.getAttachment();
 
                 // Finalize Policy Manager state after successful join
@@ -294,12 +297,12 @@ public class RelationManager extends EventReceiver implements Runnable {
 
                                 String[] keys = sm.selectInverseSphereInterest(newParent);
 
-                                if (Debug.on) {
+                            /*    if (Debug.on) {
                                     for (int i = 0; i < keys.length; i++) {
                                         Debug.println("RelationManager: AppInterest in "
                                                         + keys[i]);
                                     }
-                                }
+                                }*/
                                 newParent.queueEvent(new EventInterest(keys));
                                 continue;
                             }
@@ -318,12 +321,12 @@ public class RelationManager extends EventReceiver implements Runnable {
                                 children.add((EventReceiver) childsh);
                                 String[] keys = sm
                                         .selectInverseSphereInterest(childsh);
-                                if (Debug.on) {
+                                /*if (Debug.on) {
                                     for (int i = 0; i < keys.length; i++) {
                                         Debug.println("RelationManager: AppInterest in "
                                                         + keys[i]);
                                     }
-                                }
+                                }*/
                                 childsh.queueEvent(new EventInterest(keys));
                                 // submit event registrations to child
                                 continue;
@@ -381,29 +384,29 @@ public class RelationManager extends EventReceiver implements Runnable {
                     de.dumpAddress();
                     // reverse source routing by explicit path
 
-                    if (Debug.on) {
-                        Debug.println("RelationManager: dumping event path");
-                        de.dumpPath();
-                    }
+                    //if (Debug.on) {
+                    //    Debug.println("RelationManager: dumping event path");
+                    //    de.dumpPath();
+                    //}
 
                     if (de.hasNextSphere()) {
                         SphereID next = de.getNextSphere();
-                        if (Debug.on)
-                            Debug.println("RelationManager: next hop is " + next);
+                        //if (Debug.on)
+                        //    Debug.println("RelationManager: next hop is " + next);
 
                         while (de.hasNextSphere() && sm.sid.equals(next)) {
                             next = de.getNextSphere();
                         }
                         if (sm.sid.equals(next)) {
-                            if (Debug.on)
-                                Debug.println("RelationManager: routing to me1");
+                            //if (Debug.on)
+                            //    Debug.println("RelationManager: routing to me1");
                             de.resetVisit();// sm.sid);
-                            if (Debug.on)
-                                Debug.println("RelationManager: dumping reset event path");
-                            de.dumpPath();
+                            //if (Debug.on)
+                            //    Debug.println("RelationManager: dumping reset event path");
+                            //de.dumpPath();
 
                             if (!de.hasNextSphere()) {
-                                System.out.println("RelationManager: extracting event from DirEvt");
+                              //  System.out.println("RelationManager: extracting event from DirEvt");
                                 sm.queueEvent(de.extractEvent());
                             } else
                                 sm.queueEvent(de);
@@ -414,9 +417,9 @@ public class RelationManager extends EventReceiver implements Runnable {
                             SphereHandle shandle = (SphereHandle) handles
                                     .nextElement();
                             if (shandle.sphereid.equals(next)) {
-                                if (Debug.on)
-                                    Debug.println("RelationManager: routing to "
-                                                    + shandle.sphereid.readablename);
+                                //if (Debug.on)
+                                 //   Debug.println("RelationManager: routing to "
+                                 //                   + shandle.sphereid.readablename);
                                 shandle.queueEvent(evt);
                                 continue;
                             }

@@ -134,12 +134,17 @@ public class Doorman extends EventReceiver implements Runnable {
                                 //Check interface class
                                 //sif.getNif().
                                 
-                                //if wireless, config wireless settings
+                                
                                 if(je.getNetwork().networkName().equals("none")) break;
-                                if(Debug.on) Debug.println("Doorman: setting wireless SSID to " + je.getNetwork().networkName());
-                                WiFiController wf = new WiFiController(sif.getNif().getDisplayName());
-                                wf.SetWiFiParameters(je.getNetwork().networkName());
-                               
+                                
+                                //if wireless, config wireless settings
+                                if(sif.isWireless) {
+                                    if(Debug.on) Debug.println("Doorman: setting wireless SSID to " + je.getNetwork().networkName());
+                                    
+                                    WiFiController wf = new WiFiController(sif.getNif().getDisplayName());
+                                    wf.SetWiFiParameters(je.getNetwork().networkName());
+                                }
+                                
                                 //get or set address
                                 IfController ic = new IfController(sif.getNif().getDisplayName());
                                 if(Debug.on) Debug.println("Doorman: starting DHCP");

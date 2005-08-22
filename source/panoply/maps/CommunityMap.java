@@ -7,6 +7,10 @@ import java.io.Serializable;
 
 public class CommunityMap implements Serializable {
     
+    /**
+     * 
+     */
+    private static final long serialVersionUID = 8259826617412228528L;
     Vector referencePoints = null;
     Network community = null;
     Vector neighbors = null;
@@ -47,20 +51,32 @@ public class CommunityMap implements Serializable {
         return score;
     }
     
+    public boolean isNeighbor(CommunityMap othercommunity) {
+        Iterator refpts = referencePoints.iterator();
+        while(refpts.hasNext()) {
+            Network net = (Network) refpts.next();
+            if(othercommunity.referencePoints.contains(net))
+                return true;
+        }
+        return false;
+    }
     
+
+    public void setNeighbor(CommunityMap othercommunity) {
+        neighbors.add(othercommunity);
+    }
     
     public long getCommunitySize() {
         return referencePoints.size();
     }
     
     public void coalesce() {
-            Vector w = new Vector();      // make an empty Vector
+            Vector w = new Vector();
             Iterator i = referencePoints.iterator();    // we iterate over elements of v
-            while (i.hasNext())
-                {
+            while (i.hasNext()) {
                     Object y = i.next();
-                    if(!w.contains(y)) {
-                            w.add(y);     // add it!
+                    if(!w.contains(y)) { //looking for unique entries
+                            w.add(y);     // if we find one, add it
                         }
                 }
            referencePoints = w;

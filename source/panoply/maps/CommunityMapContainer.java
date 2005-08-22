@@ -2,6 +2,7 @@ package panoply.maps;
 
 import java.io.*;
 import java.util.Enumeration;
+import java.util.Iterator;
 import java.util.Vector;
 
 import panoply.network.Network;
@@ -9,6 +10,10 @@ import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.*;
 
 public class CommunityMapContainer implements Serializable {
+    /**
+     * 
+     */
+    private static final long serialVersionUID = -8723955250174298153L;
     Vector maps;
     
     public CommunityMapContainer() {
@@ -25,6 +30,20 @@ public class CommunityMapContainer implements Serializable {
         String filename = SpherePrefs.getProperty("CommunityMapFile","CommunityMaps");
         maps.add(map);
         writeToFile(filename);
+    }
+    
+    
+    public void calcNeighborhoodNsquared() {
+        Iterator mapiterator = maps.iterator();
+        while(mapiterator.hasNext()) {
+            CommunityMap map = (CommunityMap) mapiterator.next();
+                for(int i = 0; i<maps.size();i++) {
+                CommunityMap comparemap = (CommunityMap) maps.elementAt(i);
+                if(comparemap.equals(map)) continue;
+                System.out.println("CommunityMapContainer: comparing " + map.community + " to " + comparemap.community);
+                if(map.isNeighbor(comparemap)) map.setNeighbor(comparemap);
+            }
+        }
     }
     
     public CommunityMap findBestCommunity(Network nets[]) {
@@ -48,6 +67,8 @@ public class CommunityMapContainer implements Serializable {
     }
     
     
+    
+    
     public static CommunityMapContainer readFromFile(String filename) {
         CommunityMapContainer mapcontainer = null;
         FileInputStream fis = null;
@@ -61,6 +82,7 @@ public class CommunityMapContainer implements Serializable {
             try {
                 mapcontainer = (CommunityMapContainer) ois.readObject();
             } catch (IOException e) {
+                e.printStackTrace();
                 return null;
             } catch (ClassNotFoundException e) {
                 // TODO Auto-generated catch block

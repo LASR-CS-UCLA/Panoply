@@ -16,15 +16,11 @@ import panoply.network.Network;
 public class JoinEvent extends DoormanEvent {
     
     Network netconf = null; //network config
-    //SphereID sid;
     
-
     public JoinEvent() {
         super();
         this.type.val = EventType.DOORMAN;
-    
     }
-
     
     public JoinEvent(Network net) {
         super();

@@ -22,6 +22,8 @@ public class SphereInterface {
     public InetAddress gateway = null;
     protected NetworkInterface nif = null;
     protected int recvBytes = 0;
+    public boolean isWireless = false;
+    
     public SphereInterface(String strnif) {
         try {
             nif = NetworkInterface.getByName(strnif);
@@ -42,6 +44,8 @@ public class SphereInterface {
             if(Debug.on) Debug.println( ((InetAddress) netenum.nextElement()) + " is bound to " + strnif );
             }
         }
+
+        isWireless = checkWireless();
     }
     public SphereInterface(NetworkInterface nif) {
         this.nif = nif;
@@ -50,6 +54,7 @@ public class SphereInterface {
             //if the enum has any elements, there is at least one bound IP
             if(netenum.hasMoreElements()) isBound = true;
         }
+        isWireless = checkWireless();
     }
     
     public void update() {
@@ -120,8 +125,8 @@ public class SphereInterface {
             ifinfo = br.readLine();
             if(ifinfo.contains(nif.getDisplayName().trim())) {
                 tokenizer = new StringTokenizer(ifinfo);
-                tokenizer.nextToken();
-                recvbytes = Integer.parseInt(tokenizer.nextToken());
+                tokenizer.nextToken(); //interface name
+                recvbytes = Integer.parseInt(tokenizer.nextToken()); //rx'ed bytes
             }
            }
         } catch (IOException ie) { ie.printStackTrace(); }
@@ -167,7 +172,7 @@ public class SphereInterface {
                 
             ifinfo = br.readLine();
             if(ifinfo.contains(nif.getDisplayName().trim())) {
-                tokenizer = new StringTokenizer(ifinfo);
+                tokenizer = new StringTokenizer(ifinfo," .\r\n\t",false);
                 tokenizer.nextToken();
                 tokenizer.nextToken();
                 linkquality = Integer.parseInt(tokenizer.nextToken());
@@ -180,6 +185,39 @@ public class SphereInterface {
         
     }
     
+    public boolean checkWireless() {
+        StringTokenizer tokenizer;
+        String dest;
+        String gw;
+        String ifinfo;
+        int linkquality = 100;
+        
+        File devfile = new File("/proc/net/wireless");
+        if(!devfile.canRead()) System.out.println("SphereIf: can't read " + devfile.getPath());
+        FileInputStream fis;
+        try {
+            fis = new FileInputStream(devfile);
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+            System.err.println("**ERROR** SphereInterface: Linux specific interface called");
+            //umm -- not running Linux?
+            return true;
+        }
+        InputStreamReader isr = new InputStreamReader(fis);
+        BufferedReader br = new BufferedReader(isr);
+        
+        try {
+            br.readLine();
+            while(br.ready()) {
+                
+            ifinfo = br.readLine();
+            if(ifinfo.contains(nif.getDisplayName().trim())) 
+                return true;
+           }
+        } catch (IOException ie) { ie.printStackTrace(); }
+        
+        return false;
+    }
     
     //Platform dependent getRoute
     public void getRoute() {
