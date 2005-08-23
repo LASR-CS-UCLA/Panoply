@@ -70,6 +70,30 @@ public class CommunityMap implements Serializable {
         return referencePoints.size();
     }
     
+    
+    /*
+     * Return value:
+     * -2 if they do not overlap (null intersection)
+     * -1 if othercommunity is a subset 
+     * 0 if they are equivalent 
+     * 1 if othercommunity is a superset
+     * 2 if they partially overlap (non-null intersection, non-subset, non-superset)
+     */
+    public int overlap(CommunityMap othercommunity) {
+        long othersize = othercommunity.getCommunitySize();
+        long oursize = getCommunitySize();
+        if(othersize > oursize) { //we're smaller
+            Iterator refpts = referencePoints.iterator();
+            
+        } else if(oursize>othersize) { //other is smaller
+            
+        }  else if(oursize == othersize) { //we are same size
+            
+        }
+        
+        return 0; //THIS IS NOT THE RETURN VALUE -- FIX
+    }
+    
     public void coalesce() {
             Vector w = new Vector();
             Iterator i = referencePoints.iterator();    // we iterate over elements of v
