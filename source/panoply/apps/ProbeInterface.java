@@ -64,7 +64,7 @@ public class ProbeInterface extends Interface {
               String rest = s.substring(5);
               StringTokenizer st = new StringTokenizer(rest," ");
               Network spherenet = new Network(st.nextToken());
-              spherenet.setNetworkdesc(st.nextToken());
+              spherenet.setNetworkDesc(st.nextToken());
               spherenet.setNetworkName(st.nextToken());
               Event e = new Event(new EventType(EventType.APPLICATION), new EventSubType(EventSubType.START));
               e.setSupplemental("CommunityProbeStart");

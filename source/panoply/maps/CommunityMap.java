@@ -3,6 +3,8 @@ package panoply.maps;
 import java.util.Iterator;
 import java.util.Vector;
 import panoply.network.Network;
+import panoply.utils.debug.Debug;
+
 import java.io.Serializable;
 
 public class CommunityMap implements Serializable {
@@ -105,5 +107,14 @@ public class CommunityMap implements Serializable {
                 }
            referencePoints = w;
         }
+
+    public boolean equals(Object o) {
+        
+        CommunityMap other = (CommunityMap) o;
+        if(other.community.equals(community)) return true;
+        else return false;
+    }
+    
+    
 }
 

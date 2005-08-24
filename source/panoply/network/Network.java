@@ -8,13 +8,16 @@ import panoply.network.NetworkUtils;
 
 public class Network implements Serializable {
 	
-	public enum Nettype {SPHERE, IEEE80211 }
+	
+    private static final long serialVersionUID =  -6000884686092700986L;
+
+    public enum Nettype {SPHERE, IEEE80211 }
 	
     Nettype networktype = Nettype.SPHERE; 
     int channel = 0;
     int port = 0;//port used to access Sphere
-    String networkname = null;
-    String networkdesc = null;
+    String networkname = "";
+    String networkdesc = "";
     boolean isInfrastructure = false;
     boolean wepEnabled = false;
     boolean answersDHCP = false;
@@ -114,23 +117,33 @@ public class Network implements Serializable {
 
     public boolean equals(Object o) {
 	Network n = (Network) o;
-    /* 
-     if(networkname.equals(n.networkname)) {
-    System.out.println("This: " + "nettype: " + networktype + " port: " + port + " channel: " + channel
+    boolean macaddrsequal = false;
+   /*
+    if(networkname.equals(n.networkname)) {
+   System.out.println(networkdesc + ": " + "nettype: " + networktype + " port: " + port + " channel: " + channel
             + " networkname: " + networkname + " isInfrastructure: " + isInfrastructure + 
             " macaddr: " + macaddr + " wepEnabled: " + wepEnabled);
-    System.out.println("That: " + "nettype: " + n.networktype + " port: " + n.port + " channel: " + n.channel
+    System.out.println(n.networkdesc+": " + "nettype: " + n.networktype + " port: " + n.port + " channel: " + n.channel
             + " networkname: " + n.networkname + " isInfrastructure: " + n.isInfrastructure + 
             " macaddr: " + n.macaddr + " wepEnabled: " + n.wepEnabled);
-    }
-    */
-    if(n.networktype==networktype && 
+  }  */
+     
+    if(n.macaddr != null) {
+        if(macaddr != null) {
+            if(n.macaddr.equals(macaddr)) macaddrsequal = true;
+        } 
+    } else if (macaddr == null) macaddrsequal = true;
+    
+   //if(n.networkdesc == null) n.networkdesc = "";
+   // if(networkdesc == null) networkdesc = "";
+    
+    if(n.networkdesc.equals(networkdesc) &&
+       n.networktype==networktype && 
 	   n.port==port &&
 	   n.channel==channel &&
 	   n.networkname.equals(networkname) &&
 	   n.isInfrastructure == isInfrastructure &&
-	   n.macaddr.equals(macaddr)) return true;
-	
+	   macaddrsequal) return true;
 	return false;
 
     }
@@ -255,11 +268,11 @@ public class Network implements Serializable {
         this.port = port;
     }
 
-    public String getNetworkdesc() {
+    public String getNetworkDesc() {
         return networkdesc;
     }
 
-    public void setNetworkdesc(String networkdesc) {
+    public void setNetworkDesc(String networkdesc) {
         this.networkdesc = networkdesc;
     }
 }

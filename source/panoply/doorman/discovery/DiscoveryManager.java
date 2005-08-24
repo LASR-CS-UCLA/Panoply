@@ -78,8 +78,8 @@ public class DiscoveryManager implements Runnable {
         boolean hasroute = false;
         boolean routeavail = false;
         boolean islinked = false;
-        while(!killed) {
-            while(dm.findconnections && !killed) {
+        while(!killed ) {
+            while(discoveryifs.size()>0 && dm.findconnections && !killed) {
                 recvpkts = dm.sif.receivingPackets();
                 hasroute = dm.sif.hasRoute();
                 routeavail = dm.sif.routeAvailable();

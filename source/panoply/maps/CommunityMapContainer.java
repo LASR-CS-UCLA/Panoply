@@ -29,9 +29,16 @@ public class CommunityMapContainer implements Serializable {
     public void addCommunity(CommunityMap map) {
         String filename = SpherePrefs.getProperty("CommunityMapFile","CommunityMaps");
         maps.add(map);
-        writeToFile(filename);
+        if(filename != null) writeToFile(filename);
     }
     
+    public void removeCommunity(CommunityMap map) {
+        String filename = SpherePrefs.getProperty("CommunityMapFile","CommunityMaps");
+        if(maps.remove(map)) System.out.println("Removed specified map.");
+        else System.out.println("Specified map not found.");
+        if(filename != null) writeToFile(filename);
+    }
+   
     
     public void calcNeighborhoodNsquared() {
         Iterator mapiterator = maps.iterator();
@@ -40,7 +47,7 @@ public class CommunityMapContainer implements Serializable {
                 for(int i = 0; i<maps.size();i++) {
                 CommunityMap comparemap = (CommunityMap) maps.elementAt(i);
                 if(comparemap.equals(map)) continue;
-                System.out.println("CommunityMapContainer: comparing " + map.community + " to " + comparemap.community);
+                //System.out.println("CommunityMapContainer: comparing " + map.community + " to " + comparemap.community);
                 if(map.isNeighbor(comparemap)) map.setNeighbor(comparemap);
             }
         }
@@ -114,4 +121,18 @@ public class CommunityMapContainer implements Serializable {
            
             }
     }
+    
+    public static void main(String args[]) {
+        String filename = args[0];
+        CommunityMapContainer cmc = readFromFile(filename);
+        
+        if(args[1].equals("remove")) {
+            Network remove = new Network(args[2]);
+            remove.setNetworkDesc(args[3]);
+            remove.setNetworkName(args[4]);
+            cmc.removeCommunity(new CommunityMap(null,remove));
+            cmc.writeToFile(filename);
+        } 
+    }
+
 }

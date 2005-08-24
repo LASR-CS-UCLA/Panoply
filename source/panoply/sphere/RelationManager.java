@@ -369,7 +369,7 @@ public class RelationManager extends EventReceiver implements Runnable {
                                     .elementAt(c);
                         }
                         if (evt.getPath().size() > 1)
-                            evt.resetVisit();// more than 1 hop, reset the
+                            evt.resetVisit();   // more than 1 hop, reset the
                                                 // last hop so we route properly
                         sm.queueEvent(new DirectedEvent(evt, new MembershipQueryResponse(relations)));
                         continue;

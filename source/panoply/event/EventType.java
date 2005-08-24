@@ -4,6 +4,10 @@ import java.io.Serializable;
 
 public class EventType implements Serializable{
 
+    /**
+     * 
+     */
+    private static final long serialVersionUID =  -5656743116826990414L;
     public final static String[] EventTypeNames = {"SECURITY", "DOORMAN", "POLICY", "MEMBERSHIP", "EXTERNAL", "EVENT", "APPLICATION", "DIRECTED"};
     public final static int UNDEFINED = -1;
     public final static int SECURITY = 0;
@@ -14,7 +18,8 @@ public class EventType implements Serializable{
     public final static int EVENT = 5;
     public final static int APPLICATION = 6;
     public final static int DIRECTED = 7;
-    public final static int VALUES = 8;
+    public final static int STATE = 8;
+    public final static int VALUES = 9;
     
     public int val;
     

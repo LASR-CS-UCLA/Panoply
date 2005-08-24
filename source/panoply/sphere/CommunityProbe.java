@@ -24,6 +24,7 @@ public class CommunityProbe extends EventReceiver implements Runnable{
     String appinterest[] = new String[] {"CommunityProbeStart", "CommunityProbeStop"};
     
     
+    
     public CommunityProbe(SphereManager sm) {
         this.sm = sm;
         eventQueue = new PriorityBlockingQueue(100);
@@ -84,12 +85,12 @@ public class CommunityProbe extends EventReceiver implements Runnable{
                         if(best != null) {
                             if(bestnet == null) bestnet = best.getCommunityNetwork(); 
                             else if(bestnet != best.getCommunityNetwork()) {
-                                if(Debug.on) Debug.println("CommunityProbe: found network " + best.getCommunityNetwork().getNetworkdesc());
+                                if(Debug.on) Debug.println("CommunityProbe: found network " + best.getCommunityNetwork().getNetworkDesc());
                                 if(Debug.on) Debug.println("CommunityProbe: network gateway is " + best.getCommunityNetwork().gwString());
                                 bestnet = best.getCommunityNetwork();
                             }
                             if(joining) {
-                                if(Debug.on) Debug.println("CommunityProbe: joining "+best.getCommunityNetwork().getNetworkdesc()+" sphere.");
+                                if(Debug.on) Debug.println("CommunityProbe: joining "+best.getCommunityNetwork().getNetworkDesc()+" sphere.");
                                 JoinEvent je = new JoinEvent(best.getCommunityNetwork());
                                 sm.queueEvent(je);
                                 joining = false;

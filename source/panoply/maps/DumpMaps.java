@@ -22,7 +22,8 @@ public class DumpMaps extends SpherePrefs {
         System.out.println("Total Community Entries: " + cmc.maps.size());
         while(maps.hasNext()) {
             CommunityMap map = (CommunityMap) maps.next();
-            System.out.println("Map: " + map.community.getNetworkdesc());
+            System.out.println("Map: " + map.community.getNetworkDesc());
+            System.out.println("Gateway: " + map.community.getGateway()+":"+map.community.getPort());
             System.out.println("Preferred network: " + map.community.networkName());
             System.out.println("Reference Points:");
             Iterator refpts = map.referencePoints.iterator();
@@ -34,7 +35,7 @@ public class DumpMaps extends SpherePrefs {
             Iterator hood = map.neighbors.iterator();
             while(hood.hasNext()) {
                 CommunityMap comm = (CommunityMap) hood.next();
-                System.out.println("     " + comm.community.getNetworkdesc());
+                System.out.println("     " + comm.community.getNetworkDesc());
             }
   
             
