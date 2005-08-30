@@ -136,7 +136,7 @@ public class EventProcessor implements Runnable {
             //make sure there are valid userType keys
             if(supplemental != null) {
                 for(int i = 0; i<supplemental.length; i++)  { 
-                	if(Debug.on) Debug.println("EventProducer: REGISTERING userType key: " + supplemental[i]);
+                	//if(Debug.on) Debug.println("EventProducer: REGISTERING userType key: " + supplemental[i]);
                     //see if we've got an existing interest vector for this key 
                     if(supplementalReceivers.containsKey(supplemental[i])) {
                         //if so, grab it and update it
@@ -221,17 +221,17 @@ public class EventProcessor implements Runnable {
                     }
                     else //haven't seen this event, mark it visited
                         event.visitedSphere(sm.sid);
-                  //if(Debug.on) Debug.println("EventProcessor: Processing queued event " + event.hashCode());
-                    //if(Debug.on) Debug.println("EventProcessor: Processing queued event " + event.getType() +"," +event.getSubType());
+                  if(Debug.on) Debug.println("EventProcessor: Processing queued event " + event.hashCode());
+                   if(Debug.on) Debug.println("EventProcessor: Processing queued event " + event.getType() +"," +event.getSubType());
                         if(event.userType != null) {
-                            //if(Debug.on) Debug.println("EventProcessor: supp event is of type " + event.supplemental);
+                            if(Debug.on) Debug.println("EventProcessor: supp event is of type " + event.userType);
                             receivers = (Vector) supplementalReceivers.get(event.userType);
                             if(receivers !=null) {
-                                //if(Debug.on) Debug.println("EventProcessor: dispatching supp event");
+                                if(Debug.on) Debug.println("EventProcessor: dispatching supp event");
                                 Iterator rcvriterator = receivers.iterator();
                                 while(rcvriterator.hasNext()) {
                                     EventReceiver er = (EventReceiver) rcvriterator.next();
-                                    //if(Debug.on) Debug.println("EventProcessor: Dispatching event " + event.hashCode() + " of type " + event.getType() +"," +event.getSubType() +" to " + er + ", active: " + er.isActive());
+                                    if(Debug.on) Debug.println("EventProcessor: Dispatching event " + event.hashCode() + " of type " + event.getType() +"," +event.getSubType() +" to " + er + ", active: " + er.isActive());
                                     if(er == event.producingobject) {
                                         if(Debug.on) Debug.println("EventProcessor: Producer is consumer, skipping.");    
                                         continue;

@@ -20,7 +20,7 @@ public class DirectedEvent extends Event {
         attachment = newevent;
         setType(EventType.DIRECTED); //mark us as directed
         
-        if(origevent.paired) setUserType(origevent.getUniqueID().toString());
+        if(origevent.paired) newevent.setUserType(origevent.getUniqueID().toString());
         
         //if this event is a response, set the userType flag to the UID of the original
         
@@ -71,7 +71,7 @@ public class DirectedEvent extends Event {
         Event evt = (Event) attachment;
         if(Debug.on) Debug.println("DirectedEvent:  Extracting "  + evt.getType() +"," +evt.getSubType());
         evt.visitedSpheres = this.visitedSpheres; //copy the event path to the extract event
-        evt.setUserType(userType);//set userType so we look for userType receivers
+        //evt.setUserType(userType);//set userType so we look for userType receivers
         return evt;
     }
 }

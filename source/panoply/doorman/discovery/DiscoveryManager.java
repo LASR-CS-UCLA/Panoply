@@ -101,6 +101,10 @@ public class DiscoveryManager implements Runnable {
                     hasconnection = false;
                     if(Debug.on) {
                         Debug.println("DiscoveryManager: Lost connectivity");
+                        Debug.println("recvpkts : " + recvpkts);
+                        Debug.println("dm.sif.isWireless: " + dm.sif.isWireless);
+                        Debug.println("islinked: " + islinked);
+                        Debug.println("paused: " + paused);
                         Debug.println("DiscoveryManager: hasRoute() is " + hasroute);
                         if(hasroute)
                             Debug.println("DiscoveryManager: routeAvailable () is " + routeavail);

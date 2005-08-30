@@ -126,7 +126,9 @@ public class RelationManager extends EventReceiver implements Runnable {
                 
                 if(Debug.on) Debug.println("RelationManager: wrote out join object");
                 // Receiving JOIN reply in the form of a working sphere handle
+                
                 je_resp = (JoinEvent) ois.readObject();
+                
                 if(Debug.on) Debug.println("RelationManager: read join response");
                 sh.sphereid = (SphereID) je_resp.getAttachment();
 
@@ -393,29 +395,29 @@ public class RelationManager extends EventReceiver implements Runnable {
                     de.dumpAddress();
                     // reverse source routing by explicit path
 
-                    //if (Debug.on) {
-                    //    Debug.println("RelationManager: dumping event path");
-                    //    de.dumpPath();
-                    //}
+                    if (Debug.on) {
+                        Debug.println("RelationManager: dumping event path");
+                        de.dumpPath();
+                    }
 
                     if (de.hasNextSphere()) {
                         SphereID next = de.getNextSphere();
-                        //if (Debug.on)
-                        //    Debug.println("RelationManager: next hop is " + next);
+                        if (Debug.on)
+                            Debug.println("RelationManager: next hop is " + next);
 
                         while (de.hasNextSphere() && sm.sid.equals(next)) {
                             next = de.getNextSphere();
                         }
                         if (sm.sid.equals(next)) {
-                            //if (Debug.on)
-                            //    Debug.println("RelationManager: routing to me1");
+                            if (Debug.on)
+                                Debug.println("RelationManager: routing to me1");
                             de.resetVisit();// sm.sid);
-                            //if (Debug.on)
-                            //    Debug.println("RelationManager: dumping reset event path");
-                            //de.dumpPath();
+                            if (Debug.on)
+                                Debug.println("RelationManager: dumping reset event path");
+                            de.dumpPath();
 
                             if (!de.hasNextSphere()) {
-                              //  System.out.println("RelationManager: extracting event from DirEvt");
+                                System.out.println("RelationManager: extracting event from DirEvt");
                                 sm.queueEvent(de.extractEvent());
                             } else
                                 sm.queueEvent(de);
