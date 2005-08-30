@@ -43,12 +43,14 @@ public class Event implements Comparable, Serializable {
 
     EventType type;
     EventSubType subType;
-    String supplemental;
-    public SphereID eventproducer; //who created this event?
+    String userType;
+    public SphereID eventproducer; //what sphere created this event?
+    public transient Object producingobject = null;
     //EventSignature signature; //signature over the serialized event
     
     long eventID;
     public Object attachment;
+    
     protected Vector visitedSpheres = new Vector(5);
     protected UniqueID uid;
     public boolean paired = false;
@@ -67,7 +69,7 @@ public class Event implements Comparable, Serializable {
         eventproducer = new SphereID(Sphere.getSpherename());
         type = et;
         subType = est;
-        supplemental = null;
+        userType = null;
 
     };
 
@@ -75,7 +77,7 @@ public class Event implements Comparable, Serializable {
         super();
         eventproducer = new SphereID(Sphere.getSpherename());
         type = et;
-        supplemental = supp;
+        userType = supp;
 
     }
     
@@ -118,12 +120,12 @@ public class Event implements Comparable, Serializable {
         this.subType.val = value;
     }
 
-    public String getSupplemental() {
-        return supplemental;
+    public String getUserType() {
+        return userType;
     }
 
-    public void setSupplemental(String supplemental) {
-        this.supplemental = supplemental;
+    public void setUserType(String supplemental) {
+        this.userType = supplemental;
     }
 
     public EventType getType() {

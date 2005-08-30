@@ -123,7 +123,6 @@ public class Doorman extends EventReceiver implements Runnable {
                             if (Debug.on)
                                 Debug.println("Doorman: got join request for "
                                         + je.getNetwork());
-                            try {
                                 //are we connected and configured?
                                 if(!(sif.hasRoute() && sif.routeAvailable())) {  
                                     discmgr.pause();
@@ -158,28 +157,13 @@ public class Doorman extends EventReceiver implements Runnable {
                                 }
                                 discmgr.unpause();
                                 //attempt to join to the specified sphere
-                                Debug.println("Doorman: joining network********");
+                                Debug.println("Doorman: spawning JoinThread");
 
                                 //TODO: refactor this into a queueEvent call to the join manager
-                                joinmgr.join(new SphereHandle(je.getNetwork()));
+                                JoinThread jt = new JoinThread(joinmgr, new SphereHandle(je.getNetwork()));
+                                jt.start();
                                 
-                                Debug.println("Doorman: finished join***********");
-                            } catch (UnknownHostException uhe) {
-                                sm.queueEvent(new DoormanEvent(
-                                        new EventSubType(EventSubType.ERROR)));
-
-                                // we can't resolve the specified
-                                // sphere, generate an error
-                                // TODO: include a reference to the
-                                // original event
-                            } catch (SocketException se) {
-                                if(Debug.on) Debug.println("Doorman: network exception, resetting network");
-                                //network is down, attempt to fix
-                                
-                                //resubmit event
-                            }
-                            Debug.println("Doorman: finished join***********");
-                            if(Debug.on) Debug.println("Doorman: continuing");
+                      
                             continue;
                         }
                         continue;

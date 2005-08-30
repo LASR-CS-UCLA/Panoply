@@ -336,15 +336,24 @@ public class RelationManager extends EventReceiver implements Runnable {
                     else if (evt.getSubTypeVal() == EventSubType.UNREGISTER) {
                         SphereHandle sh = (SphereHandle) evt.attachment;
                         if(Debug.on) Debug.println("RelationManager: unregistering " + sh.sphereid.readablename);
+                        if(Debug.on) Debug.println("RelationManager: checking children");
                         for(int i = children.indexOf(sh,0);i>0; i = children.indexOf(sh,i)) {
                             if( !((SphereHandle) children.elementAt(i)).isActive())
                                     children.remove((EventReceiver) sh);
+                            else i++;
                         }
+                        if(Debug.on) Debug.println("RelationManager: checking parents");
                         for(int i = parents.indexOf(sh,0);i>0; i = parents.indexOf(sh,i)) {
+                            if(Debug.on) Debug.println("RelationManager: i is " + i + " and SphereHandle is active: " + ((SphereHandle) parents.elementAt(i)).isActive());
                             if( !((SphereHandle) parents.elementAt(i)).isActive())
                                     parents.remove((EventReceiver) sh);
+                            else i++;
+                           
                         }
+                        if(Debug.on) Debug.println("RelationManager: queuing update to wake registry sweeper");
+                        
                         sm.queueEvent(new Event(new EventType(EventType.EVENT), new EventSubType(EventSubType.UPDATE)));
+                        if(Debug.on) Debug.println("RelationManager: returning to run loop");
                         continue;
                     } else if (evt.getSubTypeVal() == EventSubType.REQUEST) {
                         // we've got a membership request

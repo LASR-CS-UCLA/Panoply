@@ -77,8 +77,7 @@ public class Sphere extends SpherePrefs {
         mySM = new SphereManager(spherename, args[0], password);
         Thread smThread = new Thread(mySM);
 		smThread.start();
-        
-		
+        SphereState ss = new SphereState(mySM);
 	}
 	
     public void queueEvent(Event event) {

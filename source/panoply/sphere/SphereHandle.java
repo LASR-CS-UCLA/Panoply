@@ -162,9 +162,10 @@ public class SphereHandle extends EventReceiver implements Serializable, Runnabl
                         }
                         
                         if (event != null) {
+                            event.producingobject = this;
                             if (Debug.on)
                                 Debug
-                                .println("SphereHandle " + sphereid.readablename + " (" + ((EventReceiver) this) +  ") received an event from remote sphere");
+                                .println("SphereHandle " + sphereid.readablename + " (" + ((EventReceiver) this) +  ") received an event from remote sphere " + event.hashCode());
                             
                             if(event.getTypeVal() == EventType.EVENT && event.getSubTypeVal() == EventSubType.REGISTER) {
                             	//TODO: allow more general event registration

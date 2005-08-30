@@ -9,6 +9,7 @@ import panoply.utils.debug.Debug;
 
 public class SphereState extends EventReceiver implements Serializable, Runnable {
 
+    
     Hashtable state = new Hashtable();
     SphereManager sphereMgr;
     int[] eventinterest = new int[] { EventType.STATE }; 
@@ -16,30 +17,64 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
     PriorityBlockingQueue eventQueue;
     boolean killed = false;
     
+    
     public SphereState(SphereManager sm) {
         super();
         sphereMgr = sm;
         eventQueue = new PriorityBlockingQueue();
+        if(Debug.on) Debug.println("SphereState: Starting");
+        sphereMgr.queueEvent(new RegistryEvent(this));
         t = new Thread(this);
         t.start();
     }
     
     public void run() {
         Event evt;
+        
+        if(Debug.on) Debug.println("SphereState: running");
         while(!killed) {    
                 evt = (Event) eventQueue.poll();
                 if (evt == null) {
                     try {
                         synchronized(eventQueue) {
-                        eventQueue.wait();  
-                        }
+                            eventQueue.wait();  
+                            }
                         } catch (InterruptedException e) {
-                        if (Debug.on) Debug.println("SphereState: waking up");
-                        continue;
+                            if (Debug.on) Debug.println("SphereState: waking up");
+                            continue;
                         }
-                }
-                else if(evt.getSubType().val == EventSubType.REQUEST) {
+                } else if(evt.getSubType().val == EventSubType.REQUEST) {
+                    String key = null;
+                    String val = null;
+                    try {
+                         key = (String) evt.attachment;
+                         if(Debug.on) Debug.println("SphereState: request for " + key);
+                    } catch (ClassCastException cce) { 
+                        if(Debug.on) Debug.println("SphereState: request not a string key");
+                        continue; //attachment not a String--
+                    }
+                    val = (String) state.get(key);
+                    if(Debug.on) Debug.println("SphereState: request for " + key + ":" + val);
+                    if(val == null) { //return "no such state"
+                        continue;
+                    } else { //we found the state, return it to the requester
+                        sphereMgr.queueEvent(new StateEvent(evt,new String[]{key,val}));
+                        continue;
+                    }
+                } else if(evt.getSubType().val == EventSubType.UPDATE) {
                     
+                    String key = null;
+                    String val = null;
+                    try {
+                         key = ((String []) evt.attachment)[0];
+                         val = ((String []) evt.attachment)[1];
+                    } catch (ClassCastException cce) { 
+                        if(Debug.on) Debug.println("SphereState: update improperly formatted");
+                        continue; //attachment not a String--
+                    }
+                    if(Debug.on) Debug.println("SphereState: updating " + key + " to " + val );
+                    //TODO: check if update is allowed
+                    state.put(key,val);
                 }
             
         } //killed
@@ -56,6 +91,7 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
     public int[] getEventInterest() {
         return eventinterest;
     }
+    
 
     @Override
     public String[] getSupplementalEventInterest() {

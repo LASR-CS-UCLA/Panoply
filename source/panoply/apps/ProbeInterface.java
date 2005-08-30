@@ -67,12 +67,12 @@ public class ProbeInterface extends Interface {
               spherenet.setNetworkDesc(st.nextToken());
               spherenet.setNetworkName(st.nextToken());
               Event e = new Event(new EventType(EventType.APPLICATION), new EventSubType(EventSubType.START));
-              e.setSupplemental("CommunityProbeStart");
+              e.setUserType("CommunityProbeStart");
               e.setAttachment(spherenet);      
               sa.queueEvent(e);
           }  else if(s.startsWith("stopprobe")) {
               Event e = new Event(new EventType(EventType.APPLICATION), new EventSubType(EventSubType.START));
-              e.setSupplemental("CommunityProbeStop");
+              e.setUserType("CommunityProbeStop");
               sa.queueEvent(e);
           }
 

@@ -20,7 +20,7 @@ public class BlockingPairedEvent extends PairedEvent {
     }
     
     public void queueEvent(Event event) {
-        if(event.supplemental == supplemental) receivedResponse = true;
+        if(event.userType == userType) receivedResponse = true;
     }
 
     public boolean isLive() {

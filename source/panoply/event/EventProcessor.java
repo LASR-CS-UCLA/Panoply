@@ -52,7 +52,9 @@ public class EventProcessor implements Runnable {
                     try {
                         registerEventRecipient((EventReceiver) evt.attachment); 
                     } catch(ClassCastException cce) {
-                        System.err.println("Got an invalid event registration.");
+                        System.err.println("Got an invalid event registration w/attach " + evt.attachment);
+                        cce.printStackTrace();
+                        
                     }
                 }
             }
@@ -96,7 +98,7 @@ public class EventProcessor implements Runnable {
             Vector foo = (Vector) iter.next();
             while(foo.contains(er)) { 
                 foo.remove(er);
-                if(Debug.on) Debug.println("EventProcessor: Removing value from supplemental rcvrs");
+                if(Debug.on) Debug.println("EventProcessor: Removing value from userType rcvrs");
             }
             
         }
@@ -112,29 +114,29 @@ public class EventProcessor implements Runnable {
         int [] interesttypes = null;
         Vector ver = null;
         boolean added = false;
-        if(Debug.on) Debug.println("EventProcessor: Registering event interest for ER " + er );
+        //if(Debug.on) Debug.println("EventProcessor: Registering event interest for ER " + er );
         
         interesttypes = er.getEventInterest();
         if(interesttypes == null) { 
-            if(Debug.on) Debug.println("EventProcessor: null interest types"); 
+           // if(Debug.on) Debug.println("EventProcessor: null interest types"); 
         } else {
         
         int eventtype;
             for(int k = 0; k<interesttypes.length;k++) {
                 eventtype = interesttypes[k];
-                if(Debug.on) Debug.println("EventProcessor: Registered for type: " + EventType.getName(eventtype));
+                //if(Debug.on) Debug.println("EventProcessor: Registered for type: " + EventType.getName(eventtype));
                 baseEventReceivers[eventtype].add(er);
                 added = true;
             }
         }
-        /*Recipient registered for supplemental events,
-         * hash supplemental key into hashtable with recipient data
+        /*Recipient registered for userType events,
+         * hash userType key into hashtable with recipient data
          */
             supplemental = er.getSupplementalEventInterest();
-            //make sure there are valid supplemental keys
+            //make sure there are valid userType keys
             if(supplemental != null) {
                 for(int i = 0; i<supplemental.length; i++)  { 
-                	if(Debug.on) Debug.println("Registering supplemental key: " + supplemental[i]);
+                	if(Debug.on) Debug.println("EventProducer: REGISTERING userType key: " + supplemental[i]);
                     //see if we've got an existing interest vector for this key 
                     if(supplementalReceivers.containsKey(supplemental[i])) {
                         //if so, grab it and update it
@@ -219,19 +221,24 @@ public class EventProcessor implements Runnable {
                     }
                     else //haven't seen this event, mark it visited
                         event.visitedSphere(sm.sid);
+                  //if(Debug.on) Debug.println("EventProcessor: Processing queued event " + event.hashCode());
                     //if(Debug.on) Debug.println("EventProcessor: Processing queued event " + event.getType() +"," +event.getSubType());
-                        if(event.supplemental != null) {
+                        if(event.userType != null) {
                             //if(Debug.on) Debug.println("EventProcessor: supp event is of type " + event.supplemental);
-                            receivers = (Vector) supplementalReceivers.get(event.supplemental);
+                            receivers = (Vector) supplementalReceivers.get(event.userType);
                             if(receivers !=null) {
                                 //if(Debug.on) Debug.println("EventProcessor: dispatching supp event");
                                 Iterator rcvriterator = receivers.iterator();
                                 while(rcvriterator.hasNext()) {
                                     EventReceiver er = (EventReceiver) rcvriterator.next();
-                                   // if(Debug.on) Debug.println("EventProcessor: Dispatching event " + event.hashCode() + " of type " + event.getType() +"," +event.getSubType() +" to " + er + ", active: " + er.isActive());
+                                    //if(Debug.on) Debug.println("EventProcessor: Dispatching event " + event.hashCode() + " of type " + event.getType() +"," +event.getSubType() +" to " + er + ", active: " + er.isActive());
+                                    if(er == event.producingobject) {
+                                        if(Debug.on) Debug.println("EventProcessor: Producer is consumer, skipping.");    
+                                        continue;
+                                    }
                                     er.queueEvent(event);
                                     continue;
-                                }
+                                }  
                             } else {
                                 if(Debug.on) Debug.println("EventProcessor: no receivers for supp event");
                             }
@@ -243,7 +250,14 @@ public class EventProcessor implements Runnable {
                                 Iterator rcvriterator = receivers.iterator();
                                 while(rcvriterator.hasNext()) {
                                     EventReceiver er = (EventReceiver) rcvriterator.next();
-                                    //if(Debug.on) Debug.println("EventProcessor: dispatching control event");
+                                    //if(Debug.on) Debug.println("EventProcessor: dispatching event of type " + EventType.getName(event.type.val));
+                                    //if(event.producingobject != null) {
+                                    //    if(Debug.on) Debug.println("EventProcessor: Producer is " + event.producingobject.hashCode());
+                                    //}
+                                    if(er == event.producingobject) {
+                                        if(Debug.on) Debug.println("EventProcessor: Producer is consumer, skipping.");    
+                                        continue;
+                                    }
                                     er.queueEvent(event);
                                     continue;
                                 }

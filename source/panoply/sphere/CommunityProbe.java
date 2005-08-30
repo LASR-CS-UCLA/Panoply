@@ -107,14 +107,14 @@ public class CommunityProbe extends EventReceiver implements Runnable{
                         //we're looking, so find a network
                         else if(((EventSubType)evt.attachment).val == EventSubType.REQUEST) joining = true;
                     }
-                    else if(evt.getTypeVal() == EventType.APPLICATION && evt.getSupplemental().equals(appinterest[0])) {
+                    else if(evt.getTypeVal() == EventType.APPLICATION && evt.getUserType().equals(appinterest[0])) {
                         System.out.println("Starting to probe");
                         probing = true;
                         map.setCommunityNetwork((Network) evt.getAttachment());
                         continue;
                     }
                 } else { //we are probing
-                        if(evt.getTypeVal() == EventType.APPLICATION && evt.getSupplemental().equals(appinterest[1])) {
+                        if(evt.getTypeVal() == EventType.APPLICATION && evt.getUserType().equals(appinterest[1])) {
                         //we got a stop message
                         probing = false;
                         map.coalesce();

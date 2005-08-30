@@ -12,7 +12,7 @@ public class PairedEvent extends Event {
     public PairedEvent(PairedEvent ping) {
         super();
         paired = true;
-        setSupplemental(ping.getUniqueID().toString());
+        setUserType(ping.getUniqueID().toString());
         //was the event local?
     }
  

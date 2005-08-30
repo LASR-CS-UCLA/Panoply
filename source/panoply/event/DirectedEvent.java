@@ -20,12 +20,12 @@ public class DirectedEvent extends Event {
         attachment = newevent;
         setType(EventType.DIRECTED); //mark us as directed
         
-        if(origevent.paired) setSupplemental(origevent.getUniqueID().toString());
+        if(origevent.paired) setUserType(origevent.getUniqueID().toString());
         
-        //if this event is a response, set the supplemental flag to the UID of the original
+        //if this event is a response, set the userType flag to the UID of the original
         
         address = (Vector) origevent.visitedSpheres.clone();
-        System.out.println(supplemental);
+        System.out.println(userType);
         //get the return address from the original event
     }
     public DirectedEvent(Event evt, SphereID[] path) {
@@ -71,7 +71,7 @@ public class DirectedEvent extends Event {
         Event evt = (Event) attachment;
         if(Debug.on) Debug.println("DirectedEvent:  Extracting "  + evt.getType() +"," +evt.getSubType());
         evt.visitedSpheres = this.visitedSpheres; //copy the event path to the extract event
-        evt.setSupplemental(supplemental);//set supplemental so we look for supplemental receivers
+        evt.setUserType(userType);//set userType so we look for userType receivers
         return evt;
     }
 }
