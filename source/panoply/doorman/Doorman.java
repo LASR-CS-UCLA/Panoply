@@ -124,37 +124,37 @@ public class Doorman extends EventReceiver implements Runnable {
                                 Debug.println("Doorman: got join request for "
                                         + je.getNetwork());
                                 //are we connected and configured?
-                                if(!(sif.hasRoute() && sif.routeAvailable())) {  
-                                    discmgr.pause();
-                                    //queueEvent(new ConnectivityUpdate(EventSubType.PAUSE));
-                                    Debug.println("Doorman: configuring interface");
-                                //configure interface
-
-                                //Check interface class
-                                //sif.getNif().
-                                
-                                
-                                if(je.getNetwork().networkName().equals("none")) break;
-                                
-                                //if wireless, config wireless settings
-                                if(sif.isWireless) {
-                                    if(Debug.on) Debug.println("Doorman: setting wireless SSID to " + je.getNetwork().networkName());
+                            if(!je.getNetwork().networkName().equals("none")) {    
+                                if(!(sif.hasRoute() && sif.routeAvailable())) {
+                                        Debug.println("Doorman: iface not connected.");
+                                        
                                     
-                                    WiFiController wf = new WiFiController(sif.getNif().getDisplayName());
-                                    wf.SetWiFiParameters(je.getNetwork().networkName());
-                                }
-                                
-                                //get or set address
-                                IfController ic = new IfController(sif.getNif().getDisplayName());
-                                if(Debug.on) Debug.println("Doorman: starting DHCP");
-                                ic.startDHCP();
-                                if(!sif.hasRoute() || !sif.routeAvailable()) {
-                                    Debug.println("Doorman: can't get address!");
-                                    discmgr.unpause();
-                                    continue;
+                                        discmgr.pause(); //pause discovery since we're attempting to join a network
+                                        
+                                        Debug.println("Doorman: configuring interface");
+                                    //configure interface
+                                    
+                                    //if wireless, config wireless settings
+                                    if(sif.isWireless) {
+                                        if(Debug.on) Debug.println("Doorman: setting wireless SSID to " + je.getNetwork().networkName());
+                                        
+                                        WiFiController wf = new WiFiController(sif.getNif().getDisplayName());
+                                        wf.SetWiFiParameters(je.getNetwork().networkName());
                                     }
-                                if(Debug.on) Debug.println("Doorman: DHCP succeeded");
+                                    
+                                    //get or set address
+                                    IfController ic = new IfController(sif.getNif().getDisplayName());
+                                    if(Debug.on) Debug.println("Doorman: starting DHCP");
+                                    ic.startDHCP();
+                                    if(!sif.hasRoute() || !sif.routeAvailable()) {
+                                        Debug.println("Doorman: can't get address!");
+                                        discmgr.unpause();
+                                        continue;
+                                        }
+                                    if(Debug.on) Debug.println("Doorman: DHCP succeeded");
+                                    }
                                 }
+                                System.out.println("Unpausing disc mgr");
                                 discmgr.unpause();
                                 //attempt to join to the specified sphere
                                 Debug.println("Doorman: spawning JoinThread");

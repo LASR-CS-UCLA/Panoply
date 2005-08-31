@@ -32,7 +32,7 @@ public class MemberEvent extends Event {
      *  of unregister events. 
      */
     
-    public MemberEvent(int status, SphereHandle sh, int relationship) {
+    public MemberEvent(int status, EventReceiver sh, int relationship) {
         this.type.val = EventType.MEMBERSHIP; //Doorman event
 	    if(status == REGISTER) this.subType.val = EventSubType.REGISTER;  //incoming candidacy
         else this.subType.val = EventSubType.UNREGISTER;

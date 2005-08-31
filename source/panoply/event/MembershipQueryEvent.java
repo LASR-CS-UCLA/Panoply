@@ -15,9 +15,6 @@ public class MembershipQueryEvent extends BlockingPairedEvent {
         super();
         this.type.val = EventType.MEMBERSHIP;
         this.subType.val = EventSubType.REQUEST;
-        //userType = uid.toString();
-        //suppinterest = new String[1];
-        //suppinterest[0] = uid.toString();
         eventinterest = new int[] {EventType.MEMBERSHIP};
         }
 
