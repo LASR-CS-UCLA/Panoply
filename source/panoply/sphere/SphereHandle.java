@@ -323,17 +323,19 @@ class HeartBeatMonitor implements Runnable {
         handle = sh;
     }
     public void run() {
+        long currtime;
         while(!killed) {
-            long currtime = System.currentTimeMillis();
-            if(handle.heartbeattime < (currtime-HEARTBEATINTERVAL)) {
                 handle.queueEvent(new Event(new EventType(EventType.HEARTBEAT),new EventSubType(EventSubType.UPDATE)));
-                handle.heartbeattime = currtime;
+                try {
+                Thread.sleep(HEARTBEATINTERVAL);
+                } catch (InterruptedException ie) {
+                  
             }
-            try {
-            Thread.sleep(HEARTBEATINTERVAL);
-            } catch (InterruptedException ie) {
-                
-            }
+         currtime = System.currentTimeMillis();
+         if(currtime-handle.heartbeattime > HEARTBEATINTERVAL) { //we've been disconnected
+             handle.disconnect();
+             kill();
+             }
         }
     }
     public void kill() {
