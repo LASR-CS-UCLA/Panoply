@@ -54,17 +54,8 @@ public class SphereHandle extends EventReceiver implements Serializable, Runnabl
     public void queueEvent(Event event) {
         if(active && oos!=null) {
             if (event != null) {
-                if (Debug.on)
-                    Debug
-                    .println("SphereHandle " + sphereid.readablename + ": sending event to remote sphere");
                 try {
                     oos.writeObject(event);
-                    //oos.flush();
-                    //sock.getOutputStream().flush();
-                    //sock.getOutputStream().flush();
-                    if (Debug.on)
-                        Debug
-                        .println("SphereHandle " + sphereid.readablename + ": sent event to remote sphere");
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
@@ -318,7 +309,7 @@ class HeartBeatMonitor implements Runnable {
     SphereHandle handle;
     boolean killed = false;
     long HEARTBEATINTERVAL = 5000;
-    
+    double FUDGEFACTOR = 1.2; 
     public HeartBeatMonitor(SphereHandle sh) {
         handle = sh;
     }
@@ -332,8 +323,9 @@ class HeartBeatMonitor implements Runnable {
                   
             }
          currtime = System.currentTimeMillis();
-         if(currtime-handle.heartbeattime > HEARTBEATINTERVAL) { //we've been disconnected
+         if((currtime-handle.heartbeattime) > (FUDGEFACTOR*HEARTBEATINTERVAL)) { //we've been disconnected
              handle.disconnect();
+             handle.unregister();
              kill();
              }
         }
