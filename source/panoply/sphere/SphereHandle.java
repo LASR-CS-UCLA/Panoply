@@ -25,6 +25,7 @@ public class SphereHandle extends EventReceiver implements Serializable, Runnabl
     protected boolean killed = false;
     protected boolean unregistered = false;
     protected boolean active = false;
+    
     transient public boolean justdisconnected = false;
     
     transient ObjectOutputStream oos = null;
@@ -32,6 +33,9 @@ public class SphereHandle extends EventReceiver implements Serializable, Runnabl
     transient ObjectInputStream ois = null;
     
     public transient Thread shthread;
+    transient Thread hbthread; //heartbeat thread
+    transient protected HeartBeatMonitor hbmonitor; //monitor
+    transient public long heartbeattime = 0;
     
     public SphereHandle(Network netdesc) {
         external = netdesc;
@@ -118,7 +122,12 @@ public class SphereHandle extends EventReceiver implements Serializable, Runnabl
         Event event = null;
         while (!killed) {
             if (active) {
-                if (Debug.on)
+                if(hbthread == null) {
+                    hbmonitor = new HeartBeatMonitor(this);
+                    hbthread = new Thread(hbmonitor);
+                    hbthread.start();
+                }
+               if (Debug.on)
                     Debug.println("SphereHandle " + sphereid.readablename + " thread is running");
                 try {
                     
@@ -162,6 +171,8 @@ public class SphereHandle extends EventReceiver implements Serializable, Runnabl
                         }
                         
                         if (event != null) {
+                            heartbeattime = System.currentTimeMillis();
+                            if(event.getType().val == EventType.HEARTBEAT) continue;
                             event.producingobject = this;
                             if (Debug.on)
                                 Debug
@@ -300,5 +311,32 @@ public class SphereHandle extends EventReceiver implements Serializable, Runnabl
 
     public void setSphereid(SphereID sid) {
         this.sphereid = sid;
+    }
+}
+
+class HeartBeatMonitor implements Runnable {
+    SphereHandle handle;
+    boolean killed = false;
+    long HEARTBEATINTERVAL = 5000;
+    
+    public HeartBeatMonitor(SphereHandle sh) {
+        handle = sh;
+    }
+    public void run() {
+        while(!killed) {
+            long currtime = System.currentTimeMillis();
+            if(handle.heartbeattime < (currtime-HEARTBEATINTERVAL)) {
+                handle.queueEvent(new Event(new EventType(EventType.HEARTBEAT),new EventSubType(EventSubType.UPDATE)));
+                handle.heartbeattime = currtime;
+            }
+            try {
+            Thread.sleep(HEARTBEATINTERVAL);
+            } catch (InterruptedException ie) {
+                
+            }
+        }
+    }
+    public void kill() {
+        this.killed = true;
     }
 }
