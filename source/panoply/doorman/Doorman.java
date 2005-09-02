@@ -63,7 +63,12 @@ public class Doorman extends EventReceiver implements Runnable {
         // structure
 
         // start the discovery and advertisement managers
+        
+        
+
         discmgr = new DiscoveryManager(this);	
+
+        
         // AdvertManager advertmgr = new AdvertManager(this);
 
         // Start the join manager so we don't have to do lots of extra crypto

@@ -102,7 +102,7 @@ public class SphereInterface {
         String dest;
         String gw;
         String ifinfo;
-        int recvbytes = 0;
+        int rxbytes = 0;
         
         File devfile = new File("/proc/net/dev");
         if(!devfile.canRead()) System.out.println("SphereIf: can't read " + devfile.getPath());
@@ -124,18 +124,19 @@ public class SphereInterface {
                 
             ifinfo = br.readLine();
             if(ifinfo.contains(nif.getDisplayName().trim())) {
-                tokenizer = new StringTokenizer(ifinfo);
+                tokenizer = new StringTokenizer(ifinfo," :\t"); //TODO: fix -- colon parsing will break subfields!!
                 tokenizer.nextToken(); //interface name
-                recvbytes = Integer.parseInt(tokenizer.nextToken()); //rx'ed bytes
+                rxbytes = Integer.parseInt(tokenizer.nextToken()); //rx'ed bytes
             }
            }
         } catch (IOException ie) { ie.printStackTrace(); }
         
-        if(recvbytes > this.recvBytes) {
-            this.recvBytes = recvbytes;
+        //if(Debug.on) Debug.println("receivingBytes: old: " + this.recvBytes + " new: " + rxbytes); 
+        if(rxbytes > this.recvBytes) {
+            this.recvBytes = rxbytes;
             return true;
-        } else if (recvbytes < this.recvBytes && (recvbytes != 0)) {
-            this.recvBytes = recvbytes;
+        } else if (rxbytes < this.recvBytes && (rxbytes != 0)) {
+            this.recvBytes = rxbytes;
             return true;
         }
         else {

@@ -79,10 +79,13 @@ public class DiscoveryManager implements Runnable {
         boolean routeavail = false;
         boolean islinked = false;
         while(!killed ) {
+            if(Debug.on) Debug.println("DiscoveryManager: not looking for connection");
             while(discoveryifs.size()>0 && dm.findconnections && !killed) {
+                
                 recvpkts = dm.sif.receivingPackets();
                 hasroute = dm.sif.hasRoute();
                 routeavail = dm.sif.routeAvailable();
+                //Debug.println("recvpkts : " + recvpkts + ", dm.sif.isWireless: " + dm.sif.isWireless + ", islinked: " + islinked +", paused: " + paused +  ", hasRoute() is " + hasroute); 
                 if(dm.sif.isWireless) islinked = dm.sif.isLinked();
                 if( (recvpkts || (dm.sif.isWireless && islinked) || (hasroute && routeavail)) && !paused) {
                     if(!hasconnection) { //transition from disconnected to connected
@@ -119,7 +122,9 @@ public class DiscoveryManager implements Runnable {
                     }
                     try {Thread.sleep(5000);}catch (InterruptedException e){}
                 }
+                
             }
+            try {Thread.sleep(5000);}catch (InterruptedException e){}
         }
         
     }

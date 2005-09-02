@@ -260,10 +260,13 @@ public class RelationManager extends EventReceiver implements Runnable {
     public void run() {
         Event evt;
         while (true) {
+          
             evt = eventQueue.poll();
             if (evt == null) { // nothing in the queue
                 try {
-                    Thread.sleep(1000); // yield to other threads
+                    synchronized(eventQueue) {
+                    eventQueue.wait(); // yield to other threads
+                    }
                 } catch (InterruptedException e) {
 
                 }
@@ -472,7 +475,10 @@ public class RelationManager extends EventReceiver implements Runnable {
     // EventReceiver interface
 
     public void queueEvent(Event evt) {
+        synchronized(eventQueue) {
         eventQueue.offer(evt);
+        eventQueue.notifyAll();
+        }
     }
 
     public int[] getEventInterest() {

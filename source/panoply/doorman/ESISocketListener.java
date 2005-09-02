@@ -35,7 +35,8 @@ public class ESISocketListener implements Runnable {
 		ESISession session;
 		Thread t;
 		while (true) {
-			try {
+			System.out.println("ESI looping");
+            try {
 				sock = (SSLSocket) ssock.accept();
 
 				session = new ESISession(sock, dm);

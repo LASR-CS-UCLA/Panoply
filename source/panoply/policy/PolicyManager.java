@@ -51,7 +51,9 @@ public class PolicyManager extends EventReceiver implements Runnable {
             if(evt == null)
             { //nothing in the queue
                 try {
-                    Thread.sleep(1000); //yield to other threads
+                    synchronized(eventQueue) {
+                        eventQueue.wait();
+                    }
                 } catch (InterruptedException e) {} 
                 continue; 
             } else
@@ -162,7 +164,10 @@ public class PolicyManager extends EventReceiver implements Runnable {
     
     public void queueEvent(Event evt)
     {
+        synchronized(eventQueue) {
         eventQueue.offer(evt);
+        eventQueue.notifyAll();
+        }
     }
     
     public int [] getEventInterest()

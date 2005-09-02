@@ -36,7 +36,7 @@ public class ESISession implements Runnable {
     }
     
     public void run() {
-       InetAddress addr;
+        InetAddress addr;
         try {
             sock.startHandshake();
         } catch (SSLHandshakeException she) {

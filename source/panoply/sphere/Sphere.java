@@ -77,6 +77,8 @@ public class Sphere extends SpherePrefs {
         mySM = new SphereManager(spherename, args[0], password);
         Thread smThread = new Thread(mySM);
 		smThread.start();
+        
+       
         SphereState ss = new SphereState(mySM);
 	}
 	
@@ -98,14 +100,14 @@ public class Sphere extends SpherePrefs {
             try {
 
             //if(settings.exists() && keystore.exists())
-                //password  = "panoply".toCharArray();
+           //     password  = "kevinid".toCharArray();
 
                 password = PasswordField.getPassword(new BufferedInputStream(System.in),"Enter sphere password: ");
                 if(password == null) { 
                     System.out.println("No password entered."); 
                     password = new char[0]; 
                     }
-
+                System.out.println(password);
             try {            
                 ks = KeyStore.getInstance(KeyStore.getDefaultType());
                 try {

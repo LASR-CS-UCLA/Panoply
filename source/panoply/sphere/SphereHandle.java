@@ -308,8 +308,8 @@ public class SphereHandle extends EventReceiver implements Serializable, Runnabl
 class HeartBeatMonitor implements Runnable {
     SphereHandle handle;
     boolean killed = false;
-    long HEARTBEATINTERVAL = 5000;
-    double FUDGEFACTOR = 1.2; 
+    long HEARTBEATINTERVAL = 2500;
+    double FUDGEFACTOR = 4; 
     public HeartBeatMonitor(SphereHandle sh) {
         handle = sh;
     }
@@ -323,6 +323,7 @@ class HeartBeatMonitor implements Runnable {
                   
             }
          currtime = System.currentTimeMillis();
+         if(Debug.on) Debug.println("HeartBeat: idle time is " + (currtime-handle.heartbeattime));
          if((currtime-handle.heartbeattime) > (FUDGEFACTOR*HEARTBEATINTERVAL)) { //we've been disconnected
              handle.disconnect();
              handle.unregister();
