@@ -16,6 +16,7 @@ public class DirectedEvent extends Event {
     //Simple directed event  - reverse source routing using the visited path of the first event, send the new event
     public DirectedEvent(Event origevent, Event newevent) { 
         super();
+        
         directed = true;
         attachment = newevent;
         setType(EventType.DIRECTED); //mark us as directed
@@ -25,7 +26,7 @@ public class DirectedEvent extends Event {
         //if this event is a response, set the userType flag to the UID of the original
         
         address = (Vector) origevent.visitedSpheres.clone();
-        System.out.println(userType);
+        
         //get the return address from the original event
     }
     public DirectedEvent(Event evt, SphereID[] path) {
@@ -39,14 +40,11 @@ public class DirectedEvent extends Event {
         this.uid = evt.uid;
         
         }
-        this.dumpAddress();
-        if(Debug.on)
+        //this.dumpAddress();
+        //if(Debug.on)
         for(int i = 0; i<path.length; i++) {
             address.add(i,path[path.length-i-1]);
-//            System.out.println("DE: " + path[i]);
-//            
         }
-//        System.out.println("");
     }
     
     public boolean hasNextSphere() {
@@ -62,14 +60,14 @@ public class DirectedEvent extends Event {
     }
     
     public void dumpAddress() {
-        if(Debug.on) Debug.println("Address:");
-        for(int i = 0;i < address.size();i++)
-            System.out.println("Sphere: " + (SphereID) address.elementAt(i));
+        //if(Debug.on) Debug.println("Address is of length " + address.size());
+        //for(int i = 0;i < address.size();i++)
+        //    System.out.println("Sphere: " + (SphereID) address.elementAt(i));
     }
     
     public Event extractEvent() {
         Event evt = (Event) attachment;
-        if(Debug.on) Debug.println("DirectedEvent:  Extracting "  + evt.getType() +"," +evt.getSubType());
+        //if(Debug.on) Debug.println("DirectedEvent:  Extracting "  + evt.getType() +"," +evt.getSubType());
         evt.visitedSpheres = this.visitedSpheres; //copy the event path to the extract event
         //evt.setUserType(userType);//set userType so we look for userType receivers
         return evt;

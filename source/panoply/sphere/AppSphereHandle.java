@@ -17,6 +17,7 @@ import java.io.*;
 import java.net.ConnectException;
 import java.net.Socket;
 
+
 import javax.net.SocketFactory;
 import java.util.concurrent.*;
 
@@ -33,9 +34,12 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
     OutputStream os = null;
     ObjectOutputStream oos = null;
     ObjectInputStream ois = null;
+    BufferedOutputStream bos = null;
+    BufferedInputStream  bis = null;
     EventReceiver er;
     public volatile Thread ashthread;
     boolean killed = false;
+    int rxevents = 0;
     
     public AppSphereHandle(Network netdesc, EventReceiver recvr) {
         super(netdesc);
@@ -44,22 +48,24 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
         internal = netdesc;
         queuedevents = new PriorityBlockingQueue();
         while(!connected) {
-            
-                try { sock = connectInternal(SocketFactory.getDefault());
-                
-                connected = true;
-                
-                os = sock.getOutputStream();
-                oos = new ObjectOutputStream(os);
-                oos.flush();
-                sock.getOutputStream().flush();
-                is = sock.getInputStream();
-                ois = new ObjectInputStream(is);
-                ashthread = new Thread(this);
-                ashthread.start();
-            } catch(ConnectException ie) { 
-                continue;     
-            } catch(IOException ie) {
+                try { 
+                    sock = connectInternal(SocketFactory.getDefault());
+                    
+                    connected = true;
+                    
+                    os = sock.getOutputStream();
+                    bos = new BufferedOutputStream(os, 50*1024);
+                    oos = new ObjectOutputStream(bos);
+                    oos.flush();
+                    //sock.getOutputStream().flush();
+                    is = sock.getInputStream();
+                    bis = new BufferedInputStream(is, 50*1024);
+                    ois = new ObjectInputStream(bis);
+                    ashthread = new Thread(this);
+                    ashthread.start();
+                } catch(ConnectException ie) { 
+                    continue;     
+                } catch(IOException ie) {
                 ie.printStackTrace();
                 }
         }
@@ -73,6 +79,7 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
     
     //inbound event for the application
     public void queueEvent(Event event) {
+        rxevents++;
         if(er == null) {System.err.println("AppSphereHandle: called queueEvent with null handler specified"); return;}
         er.queueEvent(event);
         
@@ -91,8 +98,11 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
                 try {
                     oos.writeObject(evt);
                     oos.flush();
-                    sock.getOutputStream().flush();
-                } catch (IOException e) {
+                    bos.flush();
+                    //sock.getOutputStream().flush();
+
+                    try { Thread.sleep(1); } catch (Exception e) {}
+                    } catch (IOException e) {
                     e.printStackTrace();
                 }
             }
@@ -106,8 +116,9 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
         Event evt = null;
         while (!killed) {
             try {
-                while (!killed && is.available() > 0) {
+                while (!killed) {
                     try {
+                        oos.flush();
                         evt = (Event) ois.readObject();
                     } catch (ClassNotFoundException cnfe) {
                         cnfe.printStackTrace();
@@ -125,12 +136,7 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
             } catch (IOException ie) {
                 ie.printStackTrace();
             }
-            try {
-                Thread.sleep(500);
-            } catch (InterruptedException e) {
-                
-            }
-        }
+       }
     }
 
     public void shutdown() {

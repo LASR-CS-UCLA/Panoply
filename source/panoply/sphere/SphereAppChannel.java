@@ -1,5 +1,7 @@
 package panoply.sphere;
 
+import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
 import java.io.EOFException;
 import java.io.IOException;
 import java.io.ObjectInputStream;
@@ -24,10 +26,14 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
     SphereAppInterface localSphere = null;
     ObjectInputStream ois = null;
     ObjectOutputStream oos = null;
+    BufferedOutputStream bos = null;
+    BufferedInputStream  bis = null;
     Vector attachedEventDispatchers = null;
     boolean killed = false;
     long lastsentevent = 0;
-    
+    int txevents = 0;
+    SphereID appsid = null;
+    boolean setappsid = false;
     SphereAppChannel(Socket s, SphereAppInterface caller) {
         sock = s;
         localSphere = caller;
@@ -37,8 +43,10 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
     public void run() {
           
         try {   
-            ois = new ObjectInputStream(sock.getInputStream());
-            oos = new ObjectOutputStream(sock.getOutputStream());
+            bis = new BufferedInputStream(sock.getInputStream(), 100*1024);
+            ois = new ObjectInputStream(bis);
+            bos = new BufferedOutputStream(sock.getOutputStream(), 100*1024);
+            oos = new ObjectOutputStream(bos);
             oos.flush();
             sock.getOutputStream().flush();
             
@@ -46,8 +54,11 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
         try {
             while(!killed) {
                 try {
+                    oos.flush();
                     event = (Event) ois.readObject();
+                   
                 } catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();}
+                  //catch (ClassCastException cce) { Debug.println("SphereAppChannel: Event class cast problem"); } //umm.... not an event?
                   catch (EOFException eof) {
                       oos.close(); 
                       ois.close(); 
@@ -61,6 +72,13 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
                 
                 if(event !=null) {
                     //if(Debug.on) Debug.println("SphereAppChannel: Got event from application");
+                    
+                    if(!setappsid) {
+                        appsid = event.eventproducer;
+                        
+                        setappsid = true;
+                    }
+                    event.producingobject = this;
                     if(event.paired) { 
                         final String eventuid = event.getUniqueID().toString(); 
                         //got a paired event
@@ -95,17 +113,30 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
         
     //Events for this application are written out over our ObjectOutputStream
     public void queueEvent(Event evt) {
+        
+        
+        if(evt.eventproducer.equals(appsid)) {
+            return;
+        }
+        
         long eventhash = evt.hashCode();
+        
         if(eventhash == lastsentevent) {
+            
+//            if(Debug.on) Debug.println("SphereAppChannel: Got duplicate event " + evt.hashCode() + " of type " + evt.getType() +","+evt.getSubType()+","+evt.getUserType());
             return;
         } else lastsentevent = eventhash;
         
-        if(Debug.on) Debug.println("SphereAppInterface: writing out event " + evt.hashCode() + " of type " + evt.getType() +","+evt.getSubType()+","+evt.getUserType());
+        
+        
+        //if(Debug.on) Debug.println("SphereAppInterface: writing out event " + evt.hashCode() + " of type " + evt.getType() +","+evt.getSubType()+","+evt.getUserType());
       try{
           try { 
             oos.writeObject(evt);
             oos.flush();
-            sock.getOutputStream().flush();
+            
+            txevents++;
+            if(txevents % 10 == 0) Debug.println("SphereAppChannel: tx events  " + txevents);
         } catch(SocketException se) {
             oos.close(); 
             ois.close(); 

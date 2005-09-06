@@ -222,9 +222,12 @@ public class SphereHandle extends EventReceiver implements Serializable, Runnabl
     };
     
     public void unregister() {
+        
         if(!unregistered) {
-            localrcvr.queueEvent(new MemberEvent(MemberEvent.UNREGISTER,this,0));
             unregistered = true;
+            //if(Debug.on) Debug.println("SphereHandle " +  sphereid.readablename + " unregistering...");
+            localrcvr.queueEvent(new MemberEvent(MemberEvent.UNREGISTER,this,0));
+            
         }
     }
     
@@ -242,6 +245,7 @@ public class SphereHandle extends EventReceiver implements Serializable, Runnabl
             return false;
         if (!(o instanceof SphereHandle))
             return false;
+        //if(Debug.on) Debug.println(this + " does " + ((this.sphereid.equals(((SphereHandle) o).sphereid)) ? "" : " not ") +" equal " + o); 
         return (this.sphereid.equals(((SphereHandle) o).sphereid));
     }
     
@@ -323,8 +327,10 @@ class HeartBeatMonitor implements Runnable {
                   
             }
          currtime = System.currentTimeMillis();
-         if(Debug.on) Debug.println("HeartBeat: idle time is " + (currtime-handle.heartbeattime));
+         long hbtime = currtime-handle.heartbeattime;
+         if(Debug.on && hbtime > HEARTBEATINTERVAL) Debug.println("HeartBeat: idle time is " + hbtime);
          if((currtime-handle.heartbeattime) > (FUDGEFACTOR*HEARTBEATINTERVAL)) { //we've been disconnected
+             //if(Debug.on) Debug.println("HeartBeat: disconnection has occured");
              handle.disconnect();
              handle.unregister();
              kill();

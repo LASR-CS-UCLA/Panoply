@@ -107,7 +107,7 @@ public class Sphere extends SpherePrefs {
                     System.out.println("No password entered."); 
                     password = new char[0]; 
                     }
-                System.out.println(password);
+                
             try {            
                 ks = KeyStore.getInstance(KeyStore.getDefaultType());
                 try {
@@ -197,7 +197,6 @@ public class Sphere extends SpherePrefs {
                     Class appclass = Class.forName(st.nextToken());
                     Constructor appconstructor = appclass.getConstructor(params);
                     SphereApp sa = (SphereApp) appconstructor.newInstance(fargs);
-                    new Thread(sa).start();
                     
             	} catch(NoSuchMethodException nsme) {
             		nsme.printStackTrace(); 
@@ -215,6 +214,7 @@ public class Sphere extends SpherePrefs {
                     }
                  
             }
+            Interface.createAndStart();
         }
 
         while(sphere.mySM.dmlaunched != true) { 

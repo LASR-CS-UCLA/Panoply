@@ -17,15 +17,18 @@ public class SphereID implements Serializable {
    
     protected String readablename;
     protected String sphereclass = null;
+    protected String fullname;
     protected long   guid;
+   
     String sphereVMID = Sphere.getProperty("SphereVMID");
-      
+     
     public SphereID(String name) {
         readablename = name;
         if(sphereVMID == null) {
             sphereVMID = new VMID().toString();
             Sphere.setProperty("SphereVMID",sphereVMID);
         }
+        fullname = name + ":" + sphereVMID;
     }
     
     public SphereID(String name, String sclass) {
@@ -35,6 +38,7 @@ public class SphereID implements Serializable {
             sphereVMID = new VMID().toString();
             Sphere.setProperty("SphereVMID",sphereVMID);
         }
+        fullname = name + ":" + sphereVMID;
     }
     
     public String toString() {

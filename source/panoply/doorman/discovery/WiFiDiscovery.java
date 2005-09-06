@@ -102,7 +102,7 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
                     lastreport = m;
                 }
 				try {
-                    Thread.sleep(1000);
+                    Thread.sleep(2000);
                 } catch (InterruptedException e) {
                 }
                 

@@ -79,7 +79,7 @@ public class DiscoveryManager implements Runnable {
         boolean routeavail = false;
         boolean islinked = false;
         while(!killed ) {
-            if(Debug.on) Debug.println("DiscoveryManager: not looking for connection");
+            
             while(discoveryifs.size()>0 && dm.findconnections && !killed) {
                 
                 recvpkts = dm.sif.receivingPackets();

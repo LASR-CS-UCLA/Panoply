@@ -89,6 +89,7 @@ public class CommunityProbe extends EventReceiver implements Runnable{
                                 if(Debug.on) Debug.println("CommunityProbe: network gateway is " + best.getCommunityNetwork().gwString());
                                 bestnet = best.getCommunityNetwork();
                             }
+                            
                             if(joining) {
                                 if(Debug.on) Debug.println("CommunityProbe: joining "+best.getCommunityNetwork().getNetworkDesc()+" sphere.");
                                 JoinEvent je = new JoinEvent(best.getCommunityNetwork());
