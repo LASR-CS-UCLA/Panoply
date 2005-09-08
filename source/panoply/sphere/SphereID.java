@@ -53,7 +53,7 @@ public class SphereID implements Serializable {
       
     	SphereID test = (SphereID) o;
     	
-        if(test.readablename.equals(this.readablename)) return true;
+        if(test.fullname.equals(this.fullname)) return true;
             return false;   
         
         
