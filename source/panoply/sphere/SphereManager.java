@@ -12,6 +12,7 @@ import panoply.doorman.Doorman;
 import panoply.event.*;
 import panoply.network.Network;
 import panoply.policy.PolicyManager;
+import panoply.utils.debug.Debug;
 
 
 /**
@@ -87,5 +88,16 @@ public class SphereManager implements Runnable {
 	public void run() {
 		//event handling loop
 	}
+
+    public void sendNegotiationEvent(Event evt) {
+        if(evt.attachment == null)
+            relationmanager.negEventQueue.offer(evt);
+        else
+        {
+            ISISession isis = (ISISession)(evt.attachment);
+            evt.attachment = null;
+            isis.negEventQueue.offer(evt);
+        }
+    }
 	
 }
