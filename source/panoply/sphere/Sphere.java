@@ -215,7 +215,7 @@ public class Sphere extends SpherePrefs {
                     }
                  
             }
-            Interface.createAndStart();
+        
         }
 
         while(sphere.mySM.dmlaunched != true) { 
@@ -226,7 +226,9 @@ public class Sphere extends SpherePrefs {
              
             } 
         }
+        System.out.println("Autojoining parents");
         String parents = SpherePrefs.getProperty("ParentSpheres");
+        
         if(parents!=null) {
             StringTokenizer st = new StringTokenizer(parents,",");
             while(st.hasMoreTokens()) {
@@ -236,7 +238,7 @@ public class Sphere extends SpherePrefs {
             }
         }
    
-	
+        Interface.createAndStart();
     }
 
     public static String getSpherename() {
