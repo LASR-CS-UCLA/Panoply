@@ -55,7 +55,7 @@ public class Sphere extends SpherePrefs {
 	static SphereManager mySM = null;
     
 	String args[] = null;
-    static char password[] = null;
+    static char password[] = new char[0];
     public static Sphere mainsphere;
     
     static String spherename = null;
@@ -79,7 +79,7 @@ public class Sphere extends SpherePrefs {
 		smThread.start();
         
        
-        SphereState ss = new SphereState(mySM);
+        SphereState ss = new SphereState(mySM, this);
 	}
 	
     public void queueEvent(Event event) {
@@ -102,6 +102,7 @@ public class Sphere extends SpherePrefs {
             //if(settings.exists() && keystore.exists())
            //     password  = "kevinid".toCharArray();
 
+                
                 password = PasswordField.getPassword(new BufferedInputStream(System.in),"Enter sphere password: ");
                 if(password == null) { 
                     System.out.println("No password entered."); 

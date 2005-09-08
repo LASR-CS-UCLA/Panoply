@@ -71,7 +71,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
                   }
                 
                 if(event !=null) {
-                    //if(Debug.on) Debug.println("SphereAppChannel: Got event from application");
+                    if(Debug.on) Debug.println("SphereAppChannel: Got event from application");
                     
                     if(!setappsid) {
                         appsid = event.eventproducer;
@@ -88,7 +88,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
                             public String[] getSupplementalEventInterest() { 
                                 String sei[] = new String[1];
                                 sei[0] = eventuid;
-                                //if(Debug.on) Debug.println("EventProcessor: Checking UID on supplementary: " + sei[0]);
+                                //if(Debug.on) Debug.println("(SphereAppChannel) EventProcessor: Checking UID on supplementary: " + sei[0]);
                                 return sei;
                                 }
                         };
@@ -105,7 +105,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
                 localSphere.sm.queueEvent(new Event(new EventType(EventType.EVENT), new EventSubType(EventSubType.UPDATE)));
             }
             oos.close(); ois.close(); sock.close();
-        } catch (IOException ie) { }
+        } catch (IOException ie) { ie.printStackTrace();}
         }
     }
         
@@ -149,6 +149,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
         } 
     } catch (IOException ie) {
         if(!killed) {
+            ie.printStackTrace();
             killed = true;
             localSphere.sm.queueEvent(new Event(new EventType(EventType.EVENT), new EventSubType(EventSubType.UPDATE)));
         }

@@ -12,6 +12,7 @@ public class StateEvent extends Event {
         type =    new EventType(EventType.STATE);
         subType = new EventSubType(EventSubType.REQUEST);
         attachment = key;
+        paired = true;
     }
     
     public StateEvent(Event evt, String[] attrvalpair) {
@@ -19,6 +20,7 @@ public class StateEvent extends Event {
         type =    new EventType(EventType.STATE);
         subType = new EventSubType(EventSubType.RESPONSE);
         attachment = attrvalpair;
+        paired = true;
         //responding to Event evt
     }
     
@@ -30,12 +32,12 @@ public class StateEvent extends Event {
     }
 
     
-    public static StateEvent generateStateResponse(Event evt, String val) {
-        StateEvent se = new StateEvent();
-        se.subType = new EventSubType(EventSubType.UPDATE);
+    public static Event generateStateResponse(Event evt, String[] resp) {
+        StateEvent se = new StateEvent(evt, resp); //response event
+        
         if(evt.getPath().size()>1) { //event made multiple hops
-            
+            evt.resetVisit();
         }
-        return se;
+            return new DirectedEvent(evt,se);
     }
 }

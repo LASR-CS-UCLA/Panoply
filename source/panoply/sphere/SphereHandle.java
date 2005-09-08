@@ -218,6 +218,7 @@ public class SphereHandle extends EventReceiver implements Serializable, Runnabl
         //localrcvr.queueEvent(new MemberEvent(MemberEvent.UNREGISTER,this,0));
         } catch (Exception e) {e.printStackTrace();}
         killed = true;
+        hbmonitor.kill();
         setActive(false);
     };
     
@@ -314,6 +315,7 @@ class HeartBeatMonitor implements Runnable {
     boolean killed = false;
     long HEARTBEATINTERVAL = 2500;
     double FUDGEFACTOR = 4; 
+    boolean timingout = false;
     public HeartBeatMonitor(SphereHandle sh) {
         handle = sh;
     }
@@ -330,11 +332,19 @@ class HeartBeatMonitor implements Runnable {
          long hbtime = currtime-handle.heartbeattime;
          if(Debug.on && hbtime > HEARTBEATINTERVAL) Debug.println("HeartBeat: idle time is " + hbtime);
          if((currtime-handle.heartbeattime) > (FUDGEFACTOR*HEARTBEATINTERVAL)) { //we've been disconnected
-             //if(Debug.on) Debug.println("HeartBeat: disconnection has occured");
-             handle.disconnect();
-             handle.unregister();
-             kill();
-             }
+             if(timingout && !killed) {
+                 //if(Debug.on) Debug.println("HeartBeat: disconnection has occured");
+                 handle.disconnect();
+                 handle.unregister();
+                 kill();
+                 }
+             else {
+                     if(!killed) {
+                     timingout = true;
+                     if(Debug.on) Debug.println("HeartBeat: timing out.... (one more interval)");
+                     }
+                 }
+             } else timingout = false;
         }
     }
     public void kill() {

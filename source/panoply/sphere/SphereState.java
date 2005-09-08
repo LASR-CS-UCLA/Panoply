@@ -12,26 +12,36 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
     
     Hashtable state = new Hashtable();
     SphereManager sphereMgr;
+    Sphere localSphere;
     int[] eventinterest = new int[] { EventType.STATE }; 
     Thread t;
     PriorityBlockingQueue eventQueue;
     boolean killed = false;
     
     
-    public SphereState(SphereManager sm) {
+    public SphereState(SphereManager sm, Sphere sphere) {
         super();
         sphereMgr = sm;
+        localSphere = sphere;
         eventQueue = new PriorityBlockingQueue();
         if(Debug.on) Debug.println("SphereState: Starting");
         sphereMgr.queueEvent(new RegistryEvent(this));
         t = new Thread(this);
         t.start();
+        
     }
     
     public void run() {
-        Event evt;
-        
         if(Debug.on) Debug.println("SphereState: running");
+        Event evt;
+        //inject local info
+        String sphereClass = localSphere.getProperty("SphereClass","undefined");
+        if(Debug.on) Debug.println("SphereState: setting SphereClass to " + sphereClass);
+        state.put("SphereClass",sphereClass);
+        if(Debug.on) Debug.println("SphereState: setting SphereName to " + localSphere.spherename);
+        state.put("SphereName",localSphere.spherename);
+        
+        
         while(!killed) {    
                 evt = (Event) eventQueue.poll();
                 if (evt == null) {
@@ -54,11 +64,12 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
                         continue; //attachment not a String--
                     }
                     val = (String) state.get(key);
-                    if(Debug.on) Debug.println("SphereState: request for " + key + ":" + val);
+                    
                     if(val == null) { //return "no such state"
                         continue;
                     } else { //we found the state, return it to the requester
-                        sphereMgr.queueEvent(new StateEvent(evt,new String[]{key,val}));
+                        if(Debug.on) Debug.println("SphereState: Asnwering request for " + key + ":" + val);    
+                        sphereMgr.queueEvent(StateEvent.generateStateResponse(evt,new String[]{key,val}));
                         continue;
                     }
                 } else if(evt.getSubType().val == EventSubType.UPDATE) {

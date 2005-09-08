@@ -29,7 +29,8 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
     boolean running = false;
     LinkedList<BeaconMeasurement> observednets;
     BeaconMeasurement lastreport;
-    long windowsize; 
+    long windowsize;
+    long scanfreq;
     Thread wfthread;
     public WiFiDiscovery() {
         super();
@@ -39,6 +40,10 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
         
         //how much history to keep, in milliseconds
         windowsize = SpherePrefs.getIntProperty("WifiDiscoveryWindow", 2500);
+        
+        //scan frequency in milliseconds
+        scanfreq = SpherePrefs.getIntProperty("WifiScanFrequency", 2000);
+        
         wfthread.start();
     }
     
@@ -102,7 +107,7 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
                     lastreport = m;
                 }
 				try {
-                    Thread.sleep(2000);
+                    Thread.sleep(scanfreq);
                 } catch (InterruptedException e) {
                 }
                 

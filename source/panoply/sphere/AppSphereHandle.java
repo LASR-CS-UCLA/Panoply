@@ -92,18 +92,18 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
     public void flushEvents() {
         Event evt = null;
         do {
-
         	evt = queuedevents.poll();
             if(evt!=null) {
                 try {
                     oos.writeObject(evt);
                     oos.flush();
-                    bos.flush();
+                    //bos.flush();
                     //sock.getOutputStream().flush();
-
-                    try { Thread.sleep(1); } catch (Exception e) {}
+                    
+                    try { Thread.sleep(2); } catch (Exception e) {}
                     } catch (IOException e) {
-                    e.printStackTrace();
+                        System.out.println("Exception in flush.");
+                        e.printStackTrace();
                 }
             }
         } while (evt!=null);
@@ -118,7 +118,7 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
             try {
                 while (!killed) {
                     try {
-                        oos.flush();
+                        bos.flush();
                         evt = (Event) ois.readObject();
                     } catch (ClassNotFoundException cnfe) {
                         cnfe.printStackTrace();
@@ -134,7 +134,10 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
                     }
                 }
             } catch (IOException ie) {
+                System.out.println("Exception in read : " + ie.getMessage());
                 ie.printStackTrace();
+                System.exit(0);
+                //continue;
             }
        }
     }

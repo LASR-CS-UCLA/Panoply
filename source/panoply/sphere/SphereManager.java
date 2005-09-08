@@ -48,9 +48,6 @@ public class SphereManager implements Runnable {
         netif = new SphereInterface(sphereif);
 	    sid = new SphereID(name);
         
-
-        
-        
         eventprocessor = new EventProcessor(this);
 	    
         isi = new InternalSphereInterface(this); //ISI launches own listener
