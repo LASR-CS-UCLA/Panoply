@@ -51,7 +51,7 @@ public class sphereManager
 		localAddr = InetAddress.getLocalHost();
 	
 		pm = new PolicyManager_old();
-		pm.start(args[0]);
+		pm.start(args[0], Integer.parseInt(args[1]));
 		//pm.prepareForNegotiation();
 	}
 }

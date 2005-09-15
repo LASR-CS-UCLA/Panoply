@@ -30,28 +30,6 @@ class Negotiation extends Thread
 	
 	int state;
 	Controller controller;
-    
-    private void initDatabase()
-    throws Exception
-    {
-        controller.localPolicy = (String)(Sphere.getProperty("HomeDirectory")) + "source/panoply/policy/database/policy.pl";
-        File lp = new File(controller.localPolicy);
-        if(!lp.exists())
-        {
-            if(Debug.on)
-                Debug.println("Policy Manager: Initializing Policy Database for Negotiation");
-            lp.createNewFile();
-        }
-        controller.reqFile = (String)(Sphere.getProperty("HomeDirectory")) + "source/panoply/policy/database/requests.pl";
-        File lp1 = new File(controller.reqFile);
-        if(!lp1.exists())
-        {
-            if(Debug.on)
-                Debug.println("Policy Manager: Initializing Requests for Negotiation");
-            lp1.createNewFile();
-        }
-        controller.addSrcToFile("'" + Sphere.getSpherename() + "'");
-    }
 	
 	/* Starts a new thread (state machine) and starts negotiation.
 	 */
@@ -59,11 +37,11 @@ class Negotiation extends Thread
 	throws Exception
 	{
 	    localPM = pm;
-		controller = new Controller();
+		controller = new Controller(getName(), localPM.localSphereManager.sid.toString());
 		state = PolicyManagerState.START;
 		initiatorFlag = true;
+        // Set "don't-tell-me" to false, so that we get bindings of system (underscored) variables in our queries
 		JPL.setDTMMode(false);
-        initDatabase();
         //create message queue
         mQueue = new PriorityBlockingQueue<NegotiationMessage>(100);
 	}
@@ -74,12 +52,12 @@ class Negotiation extends Thread
 	throws Exception
 	{
 	    localPM = pm;
-		controller = new Controller();
+		controller = new Controller(getName(), localPM.localSphereManager.sid.toString());
 		state = PolicyManagerState.START;
 		initiatorFlag = false;
+        // Set "don't-tell-me" to false, so that we get bindings of system (underscored) variables in our queries
 		JPL.setDTMMode(false);
-        initDatabase();
-        controller.addDstToFile("'" + nm.getSrc() + "'");
+        controller.addDstToFile(nm.getSrc());
         //create message queue
         mQueue = new PriorityBlockingQueue<NegotiationMessage>(100);
         mQueue.offer(nm);
@@ -90,12 +68,12 @@ class Negotiation extends Thread
     {
         localPM = pm;
         isi = (ISISession)attachment;
-        controller = new Controller();
+        controller = new Controller(getName(), localPM.localSphereManager.sid.toString());
         state = PolicyManagerState.START;
         initiatorFlag = false;
+        // Set "don't-tell-me" to false, so that we get bindings of system (underscored) variables in our queries
         JPL.setDTMMode(false);
-        initDatabase();
-        controller.addDstToFile("'" + nm.getSrc() + "'");
+        controller.addDstToFile(nm.getSrc());
         //create message queue
         mQueue = new PriorityBlockingQueue<NegotiationMessage>(100);
         mQueue.offer(nm);
@@ -122,7 +100,13 @@ class Negotiation extends Thread
 	{
 	    // Do something to verify that the source and destination fields in the parameter are set correctly.
 	    PolicyEvent pevt = new PolicyEvent(mesg);
-	    localPM.sendEvent(pevt);
+        if(isi == null)
+            pevt.setAttachment(null);
+        else
+            pevt.setAttachment(isi);
+        try{
+	    localPM.sendEvent(this, pevt);
+        } catch(Exception e) {e.printStackTrace();}
 	}
 	
 	public void run()
@@ -149,11 +133,10 @@ class Negotiation extends Thread
             } else
             {
                 if(Debug.on)
-                    Debug.println("Policy Manager: Processing Negotiation Message from " + mrecv.getSrc());
+                   Debug.println("Policy Manager: Message received: " + mrecv);
     			if(mrecv.getType() == NegotiationMessageType.TERMINATE)
     				break;
                 msend = processMessage(mrecv);
-    			//msend = new NegotiationMessage(Sphere.getSpherename(), mrecv.getSrc(), 0);
                 if(Debug.on)
                     Debug.println("Policy Manager: Sending Negotiation Message to " + mrecv.getSrc());
                 negSend(msend);

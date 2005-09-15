@@ -32,7 +32,7 @@ class thr extends Thread
     
     public void run()
     {
-        try{
+        /*try{
         String type = KeyStore.getDefaultType();
         System.out.println("TYPE: " + type);
         KeyStore ks = KeyStore.getInstance(type);
@@ -48,7 +48,9 @@ class thr extends Thread
             System.out.println("Certificate alias: " + cert);
             System.out.println("After : Before :: "+ cert.getNotAfter() + " : " + cert.getNotBefore());
         }
-        }catch(Exception e) {e.printStackTrace();}
+        }catch(Exception e) {e.printStackTrace();}*/
+        Query q = new Query("consult('database/PolicyTest.pl')");
+        System.out.println("Consultation resulted in: " + q.hasSolution());
     }
 }
 
@@ -57,7 +59,7 @@ class PolicyTest
 	public static void main(String args[])
     throws Exception
 	{
-		PolicyEngine peng = new PolicyEngine();
+		PolicyEngine peng = new PolicyEngine("");
 		JPL.setDTMMode(false);
 		Hashtable uni = new Hashtable();
 		uni.put("X","cat");
@@ -148,5 +150,8 @@ class PolicyTest
                 System.out.println("After : Before :: "+ cert.getNotAfter() + " : " + cert.getNotBefore());
             }
         }
+        thr t = new thr();
+        while(t.isAlive());
+        thr t1 = new thr();
 	}
 }

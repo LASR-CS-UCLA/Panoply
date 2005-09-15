@@ -14,6 +14,7 @@ import java.util.*;
 import java.lang.*;
 import java.net.*;
 import jpl.*;
+import jpl.fli.*;
 
 class Negotiation_old extends Thread
 {
@@ -34,13 +35,24 @@ class Negotiation_old extends Thread
 	public Negotiation_old(Socket s, boolean initiator)
 	throws Exception
 	{
-		controller = new Controller();
+		controller = new Controller(getName(), "");
 		state = PolicyManagerState.START;
 		conn = s;
 		initiatorFlag = initiator;
-		JPL.setDTMMode(false);
+        /*String argv[] = new String[6];
+        argv[0] = "pl";
+        argv[1] = "-nosignals";
+        argv[2] = "-nodebug";
+        argv[3] = "-q";
+        argv[4] = "-g";
+        argv[5] = "true";
+		Prolog.set_default_init_args(argv);
+		JPL.setDTMMode(false);*/
         controller.reqFile = "database/requests.pl";
 		
+        if(s == null)
+            return;
+        
 		if(initiator)
 		{
 			outConn = new ObjectOutputStream(conn.getOutputStream());

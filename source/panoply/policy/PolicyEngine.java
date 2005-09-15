@@ -16,12 +16,17 @@ import java.util.*;
 import java.lang.*;
 import java.lang.reflect.Array;
 import java.io.*;
+
+import panoply.utils.debug.Debug;
 import jpl.*;
 
 class PolicyEngine
 {
+    // Investigate whether the following need to be static.
 	static String knowledgeBase = ""; //Prolog file containing facts and rules
-	static QueryResult tempQueryResult;
+	QueryResult tempQueryResult;
+    String negThreadName;
+    
 
 	public void setKB(String filename)
 	{
@@ -53,7 +58,12 @@ class PolicyEngine
 	    pred = pred + ")";
 	    return pred;
 	}
-	
+
+    /* Adds a predicate definition to the database; some predicates might
+     * be defined statically, so we first have to delete all those and re-assert them,
+     * this time as dynamic predicates. This is the penalty we have to pay for being
+     * able to 'consult' policy database files.
+     */
 	public boolean addStatement(String fact)
 	{
 	    String qfa = "predicate_property((" + fact + "),dynamic)";
@@ -96,7 +106,7 @@ class PolicyEngine
 	        }
 		    qfa = "assert((" + fact + "))";
 		    QueryResult qd = queryResult("",qfa);
-		    if(qd.count < 0)
+            if(qd.count < 0)
 		        return false;
 		    else
 		        return true;
@@ -108,21 +118,54 @@ class PolicyEngine
 		return true;
 	}
 
+    /* To be used only when 'fact' is a single predicate definition, 
+     * because we are first going to delete all existing definitions of fact
+     * and add this definition. For example, 'localSphereID' or 'negotiator',
+     * which can have only one assertion in the database.
+     */
+    public boolean replaceStatement(String fact)
+    {
+        String qfa = "functor(" + fact + ",F,A)";
+        QueryResult qfar = queryResult("",qfa);
+        if(qfar.count != 1)
+            return false;
+        String func = ((qfar.result[0]).get("F")).toString();
+        String arity = ((qfar.result[0]).get("A")).toString();
+        queryResult("", "abolish((" + func + "),(" + arity + "))");
+        qfa = "assert((" + fact + "))";
+        QueryResult qd = queryResult("",qfa);
+        if(qd.count < 0)
+            return false;
+        return true;
+    }
+
 	public QueryResult queryResult(String knBase, String query)
 	{
-		if(!knBase.equals(""))
+		if(!(knBase.equals("") || knBase.equals(getKB())))
 		{
 			Query kbq = new Query("consult('" + knBase + "')");
-			if(!kbq.hasSolution())
+            boolean hasSoln = kbq.hasSolution();
+            kbq.close();
+			if(!hasSoln)
 				return new QueryResult(null,-1);
-			setKB(knBase);
+            /* The first file we set as KB must remain the KB. This is essentially a hack to
+             * let 'localPolicy' remain as KB and guard against other consulted files such
+             * as 'reqFile' becoming the KB.
+             */
+            if((getKB()).equals(""))
+                setKB(knBase);
 		}
-		if((getKB()).equals(""))
-		    return new QueryResult(null,-1);
+		/*if((getKB()).equals(""))
+		    return new QueryResult(null,-1);*/
+        
+        // Query is empty because this funtion was called only for the purpose of 'consult'ing a database.
+        if(query.equals(""))
+            return new QueryResult(null,0);
 		
         // First check if the clause that is being queried for exists (or is defined)
         Query funct = new Query("functor((" + query + "),Functor,Arity)");
         String functor = (funct.oneSolution().get("Functor")).toString();   // There'll always be exactly one solution
+        funct.close();
         if(!functor.equals("','") && !functor.equals("=") && !functor.equals("clause") && !functor.equals("functor")
                 && !functor.equals("predicate_property") && !functor.equals("term_variables")
                 && !functor.equals("abolish") && !functor.equals("assert")
@@ -130,6 +173,7 @@ class PolicyEngine
         {
             Query check = new Query("clause((" + query + "),Body)");
             Hashtable[] checkSol = check.allSolutions();
+            check.close();
             if(checkSol.length == 0)
                 return new QueryResult(checkSol, -1);
         }
@@ -146,6 +190,7 @@ class PolicyEngine
 		// For now, use goal processing to test each case;
 		// later on, write a function to parse query string to extract variables, if any.
 		Hashtable[] qResult = q.allSolutions();
+        q.close();
 		
 		// Failed
 		if(qResult.length == 0)
@@ -177,7 +222,9 @@ class PolicyEngine
 		if(!kb.equals("") && !kb.equals(getKB()))
 		{
 			Query kbq = new Query("consult('" + kb + "')");
-			if(!kbq.hasSolution())
+            boolean hasSoln = kbq.hasSolution();
+            kbq.close();
+			if(!hasSoln)
 				return null;
 			setKB(kb);
 		}
@@ -360,7 +407,9 @@ class PolicyEngine
 		if(!kb.equals("") && !kb.equals(getKB()))
 		{
 			Query kbq = new Query("consult('" + kb + "')");
-			if(!kbq.hasSolution())
+            boolean hasSoln = kbq.hasSolution();
+            kbq.close();
+			if(!hasSoln)
 				return null;
 			setKB(kb);
 		}
@@ -453,7 +502,7 @@ class PolicyEngine
 	{
 	    // For now, assume that the first argument of the predicate is the ID.
 	    String pre = pred.substring(0,pred.indexOf('(')+1);
-		QueryResult res = queryResult("","negotiator(P)");
+		QueryResult res = queryResult("","negotiator('" + negThreadName + "',P)");
 		String dst = "";
 		if(res.count == 1)
 			dst = (res.result[0].get("P")).toString();
@@ -497,7 +546,9 @@ class PolicyEngine
 		if(!kb.equals("") && !kb.equals(getKB()))
 		{
 			Query kbq = new Query("consult('" + kb + "')");
-			if(!kbq.hasSolution())
+            boolean hasSoln = kbq.hasSolution();
+            kbq.close();
+			if(!hasSoln)
 				return null;
 			setKB(kb);
 		}
@@ -880,7 +931,9 @@ class PolicyEngine
 		if(!kb.equals("") && !kb.equals(getKB()))
 		{
 			Query kbq = new Query("consult('" + kb + "')");
-			if(!kbq.hasSolution())
+            boolean hasSoln = kbq.hasSolution();
+            kbq.close();
+			if(!hasSoln)
 				return null;
 			setKB(kb);
 		}
@@ -960,12 +1013,14 @@ class PolicyEngine
 		return true;
 	}
 
-	public PolicyEngine()
+	public PolicyEngine(String parentName)
 	{
+        negThreadName = parentName;
 	}
 	
-	public PolicyEngine(String kb)
+	public PolicyEngine(String kb, String parentName)
 	{
 		knowledgeBase = kb;
+        negThreadName = parentName;
 	}
 }

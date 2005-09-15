@@ -17,6 +17,7 @@ import java.lang.*;
 import java.net.*;
 import java.util.*;
 import jpl.*;
+import jpl.fli.Prolog;
 
 import panoply.network.*;
 import panoply.sphere.*;
@@ -49,7 +50,7 @@ public class PolicyManager_old
 	{
 	}
 	
-	public void reset(Negotiation_old n)
+	/*public void reset(Negotiation_old n)
 	{
 		n.interrupt();
 		n.destroy();
@@ -62,7 +63,7 @@ public class PolicyManager_old
 			connections[i].interrupt();
 			connections[i].destroy();
 		}
-	}
+	}*/
 	
 	public PolicyManager_old()
 	{
@@ -70,40 +71,57 @@ public class PolicyManager_old
 		connections = new Negotiation_old[MAX_QUEUE_LENGTH];
 	}
 	
-	public void start(String arg)
+	public void start(String arg, int port)
 	throws Exception
 	{
 		ServerSocket sphereManager;
 		Socket sphereConnection;
+        
+        // RAMA -- Random query for testing JPL robustness with threading
+        //Query q = new Query("consult('database/requests.pl')");
+        //q.hasSolution();
+        String argv[] = new String[6];
+        argv[0] = "pl";
+        argv[1] = "-nosignals";
+        argv[2] = "-nodebug";
+        argv[3] = "-q";
+        argv[4] = "-g";
+        argv[5] = "true";
+        Prolog.set_default_init_args(argv);
+        JPL.setDTMMode(false);
+        (new Negotiation_old(null,false)).controller.pEngine.queryResult("database/requests.pl","");
 		
 		if(arg.equals("host"))
 		{
 			//sphereManager=new DatagramSocket(5555,localAddr);
 			System.out.println("Starting POLICY Manager: Listening for events on port 5555");
-			sphereManager = new ServerSocket(5555, MAX_QUEUE_LENGTH);
+			sphereManager = new ServerSocket(port, MAX_QUEUE_LENGTH);
 			
 			while(true)
 			{
 				sphereConnection = sphereManager.accept();
 				connections[qlen++] = new Negotiation_old(sphereConnection,false);
                 (connections[qlen-1]).start();
+                //(connections[qlen-1]).run();
 			}
 		}
 		else
 		{
 			//sphereManager=new DatagramSocket(5556,localAddr);
 			System.out.println("Starting POLICY Manager: Listening for events on port 5556");
-			sphereManager = new ServerSocket(5556, MAX_QUEUE_LENGTH);
+			sphereManager = new ServerSocket(port, MAX_QUEUE_LENGTH);
 			sphereConnection = new Socket(InetAddress.getByName("131.179.192.156"),5555);
 
 			System.out.println("Initiating POLICY Negotiation");
 			connections[qlen++] = new Negotiation_old(sphereConnection,true);
             (connections[qlen-1]).start();
+            //(connections[qlen-1]).run();
 			while(true)
 			{
 				sphereConnection = sphereManager.accept();
 				connections[qlen++] = new Negotiation_old(sphereConnection,false);
                 (connections[qlen-1]).start();
+                //(connections[qlen-1]).run();
 			}
 		}
 	}
