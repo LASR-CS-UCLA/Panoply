@@ -14,8 +14,6 @@ import panoply.network.Network;
  * Window - Preferences - Java - Code Style - Code Templates
  */
 public class JoinEvent extends DoormanEvent {
-    public static final int ACCEPT = 0;
-    public static final int REJECT = 1;
     
     Network netconf = null; //network config
     
