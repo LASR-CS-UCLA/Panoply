@@ -31,7 +31,7 @@ class Negotiation extends Thread
 	int state;
 	Controller controller;
 	
-	/* Starts a new thread (state machine) and starts negotiation.
+	/* Constructors for creating new threads (state machine).
 	 */
 	public Negotiation(PolicyManager pm)
 	throws Exception
@@ -46,8 +46,20 @@ class Negotiation extends Thread
         mQueue = new PriorityBlockingQueue<NegotiationMessage>(100);
 	}
 
-    /* Starts a new thread (state machine) and starts negotiation.
-	 */
+    public Negotiation(PolicyManager pm, String sid, boolean init)
+    throws Exception
+    {
+        localPM = pm;
+        controller = new Controller(getName(), localPM.localSphereManager.sid.toString());
+        state = PolicyManagerState.START;
+        initiatorFlag = init;
+        // Set "don't-tell-me" to false, so that we get bindings of system (underscored) variables in our queries
+        JPL.setDTMMode(false);
+        controller.addDstToFile("'" + sid.toString() + "'");
+        //create message queue
+        mQueue = new PriorityBlockingQueue<NegotiationMessage>(100);
+    }
+    
 	public Negotiation(PolicyManager pm, NegotiationMessage nm)
 	throws Exception
 	{
@@ -150,7 +162,7 @@ class Negotiation extends Thread
         // and communicate result to local ISISession.
         if(isi != null)
             isi.setNegotiationResult(controller.success);
-		}catch(Exception e) {System.out.println(e.getMessage());}
+		}catch(Exception e) {if(Debug.on) Debug.println(e.getMessage());}
 	}
 	
 	public void handleMessage(NegotiationMessage nme)

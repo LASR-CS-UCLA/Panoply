@@ -66,6 +66,10 @@ class PolicyEngine
      */
 	public boolean addStatement(String fact)
 	{
+        // Test if 'fact' is already present
+        QueryResult pres = queryResult("","clause(" + fact + ",P)");
+        if(pres.count >= 0)
+            return true;
 	    String qfa = "predicate_property((" + fact + "),dynamic)";
 	    QueryResult qfar = queryResult("",qfa);
 	    if(qfar.count < 0)
@@ -139,6 +143,67 @@ class PolicyEngine
         return true;
     }
 
+    /* Remove an assertion of 'fact'. If there are other assertions of the same predicate,
+     * we reassert them if they are static and have to be abolished.
+     */
+    public boolean removeStatement(String fact)
+    {
+        // If 'fact' is not present, return without doing anything
+        QueryResult pres = queryResult("","clause(" + fact + ",P)");
+        if(pres.count < 0)
+            return true;
+        String qfa = "predicate_property((" + fact + "),dynamic)";
+        QueryResult qfar = queryResult("",qfa);
+        if(qfar.count < 0)
+        {
+            qfa = "functor(" + fact + ",F,A)";
+            qfar = queryResult("",qfa);
+            if(qfar.count != 1)
+                return false;
+            String func = ((qfar.result[0]).get("F")).toString();
+            String arity = ((qfar.result[0]).get("A")).toString();
+            String qfa1 = "clause(";
+            int ar = java.lang.Integer.parseInt(arity);
+            qfa = func;
+            if(ar > 0)
+                qfa = qfa + "(";
+            for(int i=0;i<ar;i++)
+            {
+                qfa = qfa + "Arg" + i;
+                if(i < ar-1)
+                    qfa = qfa + ",";
+                else
+                    qfa = qfa + ")";
+            }
+            qfa1 = qfa1 + qfa + ",B)";
+            qfar = queryResult("",qfa1);
+            if(qfar.count > 0)
+            {
+                QueryResult abol = queryResult("", "abolish((" + func + "),(" + arity + "))");
+                for(int i=0;i<qfar.count;i++)
+                {
+                    String body = ((qfar.result[i]).get("B")).toString();
+                    String head = subst(qfa,(qfar.result[i]));
+                    if(body.equals("true"))
+                        abol = queryResult("", "assert((" + head + "))");
+                    else
+                        abol = queryResult("", "assert((" + head + ") :- (" + body + "))");
+                }
+            }
+            qfa = "retract((" + fact + "))";
+            QueryResult qd = queryResult("",qfa);
+            if(qd.count < 0)
+                return false;
+            else
+                return true;
+        }
+        qfa = "retract((" + fact + "))";
+        QueryResult qd = queryResult("",qfa);
+        if(qd.count < 0)
+            return false;
+        return true;
+    }
+
 	public QueryResult queryResult(String knBase, String query)
 	{
 		if(!(knBase.equals("") || knBase.equals(getKB())))
@@ -168,7 +233,7 @@ class PolicyEngine
         funct.close();
         if(!functor.equals("','") && !functor.equals("=") && !functor.equals("clause") && !functor.equals("functor")
                 && !functor.equals("predicate_property") && !functor.equals("term_variables")
-                && !functor.equals("abolish") && !functor.equals("assert")
+                && !functor.equals("abolish") && !functor.equals("assert") && !functor.equals("retract")
                 && !functor.equals("Unipred") && !functor.equals("unify_with_occurs_check"))
         {
             Query check = new Query("clause((" + query + "),Body)");
@@ -200,7 +265,7 @@ class PolicyEngine
 		}
 		
 		// Succeeded
-		if(qResult.length == 1)
+		//if(qResult.length == 1)
 			if(qResult[0].size() == 0)
 			{
 			    tempQueryResult = new QueryResult(qResult, 0);
@@ -485,7 +550,7 @@ class PolicyEngine
                     boolean rflag = true;
 					for(int j=0;j<v.size();j++)
                     {
-						System.out.println("Element " + j + ": " + (v.elementAt(j)).toString());
+						//System.out.println("Element " + j + ": " + (v.elementAt(j)).toString());
                         if(!requestable((v.elementAt(j)).toString(),""))
                             rflag = false;
                     }
@@ -697,7 +762,7 @@ class PolicyEngine
 				{
 					for(int j=0;j<v.size();j++)
 					{
-						System.out.println("Element " + j + ": " + (v.elementAt(j)).toString());
+						//System.out.println("Element " + j + ": " + (v.elementAt(j)).toString());
 						clause.addElement((Vector)(v.elementAt(j)));
 					}
 				}
@@ -978,8 +1043,8 @@ class PolicyEngine
 			}
 			if(v != null)
 			{
-				for(int j=0;j<v.size();j++)
-					System.out.println("Element " + j + ": " + (v.elementAt(j)).toString());
+				//for(int j=0;j<v.size();j++)
+					//System.out.println("Element " + j + ": " + (v.elementAt(j)).toString());
 				clause.addElement(v);
 			}
 		}

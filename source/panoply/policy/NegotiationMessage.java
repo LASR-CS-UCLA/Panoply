@@ -173,19 +173,21 @@ public class NegotiationMessage implements Serializable
 	
 	public String toString()
 	{
-		String s = "From " + (sourceID == null ? "(unknown)":sourceID);
-		s = s + " to " + (destinationID == null ? "(unknown)":destinationID);
+        String s = "\n--------------------------\n";
+		s = s + "From: " + (sourceID == null ? "(unknown)":sourceID);
+		s = s + "\nTo: " + (destinationID == null ? "(unknown)":destinationID);
 		if(messageType == NegotiationMessageType.REQUEST)
-			s = s + " : REQUEST"; 
+			s = s + "\nType: REQUEST"; 
 		if(messageType == NegotiationMessageType.OFFER)
-			s = s + " : OFFER";
+			s = s + "\nType: OFFER";
 		if(messageType == NegotiationMessageType.POLICY)
-			s = s + " : POLICY";
+			s = s + "\nType: POLICY";
 		if(messageType == NegotiationMessageType.TERMINATE)
-			s = s + " : TERMINATE";
-		s = s + "\n" + numEntries;
+			s = s + "\nType: TERMINATE";
+		s = s + "\nNumber of Entries: " + numEntries;
 		for(int i=0;i<numEntries;i++)
 			s = s + "\n" + entryID[i] + ": "+ entry[i];
+        s = s + "\n--------------------------\n";
 		return s;
 	}
 

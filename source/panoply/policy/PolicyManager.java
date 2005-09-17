@@ -111,19 +111,22 @@ public class PolicyManager extends EventReceiver implements Runnable {
                             connectionMap.remove(esrc);
                             n = null;
                         }
+                        Object atch = pevt.getAttachment();
                         if(n == null)
                         {
                             //if(esrc.equals(Sphere.getSpherename()) && nme == null)
                             if(esrc.equals(localSphereManager.sid.toString()) && nme == null)
                             {	// Trigger event sent by our own Sphere Manager
-                                n = new Negotiation(this);
-                                connectionMap.put(esrc,n);
+                                // Assume that the attachment in the event is the ID of the negotiator
+                                SphereID neg = (SphereID) atch;
+                                n = new Negotiation(this, neg.toString(), true);
+                                connectionMap.put(neg.toString(),n);
                                 n.start();
                             }
                             else
                             {   // The only reason we have the attachment right now is for a handle to the ISISession
-                                if(pevt.attachment != null)
-                                    n = new Negotiation(this, nme, pevt.attachment);
+                                if(atch != null)
+                                    n = new Negotiation(this, nme, atch);
                                 else
                                     n = new Negotiation(this, nme);
 	                            connectionMap.put(esrc,n);
@@ -133,14 +136,33 @@ public class PolicyManager extends EventReceiver implements Runnable {
                         else
                         {
                             n = connectionMap.get(esrc);
+                            if(n.isi == null)
+                                if(atch != null)
+                                    n.isi = (ISISession) atch;
                             if(nme != null)
                                 n.handleMessage(nme);
                         }
                     }
                 }
+                else if(evt instanceof CandidateEvent)
+                {
+                    CandidateEvent cevt = (CandidateEvent) evt;
+                    Object att = cevt.getAttachment();
+                    if(att != null && cevt.getSubType().val == EventSubType.IN)
+                    {
+                        JoinEvent cje = (JoinEvent)att;
+                        if(Debug.on)
+                            Debug.println("Policy Manager: Recording new candidate sphere: " + cje.eventproducer);
+                        // Create negotiation thread here
+                        Negotiation n = new Negotiation(this, cje.eventproducer.toString(), false); // Handle the constructor
+                        connectionMap.put(cje.eventproducer.toString(),n);
+                        // Assert candidacy in the database through that thread
+                        n.controller.assertCandidacy("'" + cje.eventproducer.toString() + "'");
+                    }
+                }
                 else
                     if(Debug.on)
-                        Debug.println("Policy Manager: Not a POLICY event. Discarding.");
+                        Debug.println("Policy Manager: Don't know what to do with this event! Discarding.");
                 }catch(Exception e){}
             }
         }
@@ -152,14 +174,12 @@ public class PolicyManager extends EventReceiver implements Runnable {
         /*StringTokenizer st = new StringTokenizer(destID.toString(),":");
         String dest = st.nextToken();*/
         String dest = destID.toString();
-        Negotiation n = new Negotiation(this);
+        Negotiation n = new Negotiation(this, dest, false);
         connectionMap.put(dest,n);
         //Add correct source, destination and request fields in the local policy database.
         //Vector preds = n.controller.getPredicatesFromFile(n.controller.localPolicy);
-        n.controller.addDstToFile("'" + dest + "'");
         n.controller.addMemberRequestToFile();
         NegotiationMessage nm = n.startNegotiation();
-        n.initiatorFlag = false;
         n.start();
         je.eventproducer = (SphereID)(je.getAttachment());
         je.setAttachment(nm);
@@ -208,11 +228,18 @@ public class PolicyManager extends EventReceiver implements Runnable {
     
     public int [] getEventInterest()
     {
-        return new int[] {EventType.POLICY};
+        return new int[] {EventType.POLICY, EventType.DOORMAN};
     }
     
     public String[] getSupplementalEventInterest()
     {
         return null;
+    }
+
+    public void failureMessage(SphereID sphereid)
+    {
+        Negotiation n = (Negotiation) connectionMap.get(sphereid.toString());
+        String message = "Policy Manager: Membership request was rejected because ....";
+        //localSphereManager.queueEvent(_create_suitable_event_)
     }
 }

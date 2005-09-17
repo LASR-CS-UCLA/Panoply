@@ -40,7 +40,8 @@ class Controller
 	Hashtable assocMadeRecv;
     Hashtable alternatives;
     boolean success;        // Currently used to indicate whether or not a membership request succeeded
-    String negThreadName;   // Name of the negotiation thread that calls this instance of Controller
+    String negThreadName;   // Name of the negotiation thread that calls this instance of Controller;
+                            // Use quotation marks around it when calling a Query
 	static int reqCount;
 	static final int MADE = 0;
 	static final int RECV = 1;
@@ -302,6 +303,11 @@ class Controller
         }*/
     }
 
+    void assertCandidacy(String sid)
+    {
+        pEngine.addStatement("candidateSphere(" + sid + ")");
+    }
+    
     void addMemberRequestToFile()
     throws Exception
     {
@@ -896,5 +902,10 @@ class Controller
             pEngine.addStatement("childSphere(" + dst + ")");
         if(relType == MemberEvent.PARENT)
             pEngine.addStatement("parentSphere(" + dst + ")");
+        Query q = new Query("listing");
+        q.oneSolution();
+        pEngine.removeStatement("candidateSphere(" + dst + ")");
+        q = new Query("listing");
+        q.oneSolution();
     }
 }
