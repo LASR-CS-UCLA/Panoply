@@ -28,5 +28,15 @@ public abstract class EventDispatcher implements  Serializable {
 
     public abstract int [] getEventInterest() ;
     public abstract String[] getSupplementalEventInterest();
+    public static EventDispatcher createEventDispatcher(final int []types, final String[] suppl) {
+        return new EventDispatcher() {
+            public int [] getEventInterest() {
+                return types;
+            }
 
+            public String[] getSupplementalEventInterest() {
+                return suppl;
+            }
+    };
+    }
 }

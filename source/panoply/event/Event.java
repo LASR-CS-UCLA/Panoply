@@ -155,8 +155,9 @@ public class Event implements Comparable, Serializable {
     }
     
     public void dumpPath() {
-        //for(int i = 0;i < visitedSpheres.size();i++)
-        //    System.out.println("Sphere: " + (SphereID) visitedSpheres.elementAt(i));
+        System.out.println("Path is length: " + visitedSpheres.size());
+        for(int i = 0;i < visitedSpheres.size();i++)
+            System.out.println("Sphere: " + (SphereID) visitedSpheres.elementAt(i));
     }
     
     public SphereID[] getVisitedSpheres() {

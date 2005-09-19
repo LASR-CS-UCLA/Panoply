@@ -41,11 +41,11 @@ public class SphereAppInterface implements Runnable {
         //so the EventProcessor can talk back to the app
         
         if(evt.getTypeVal() == EventType.EVENT && evt.getSubTypeVal() == EventSubType.REGISTER) {
-            /*
+            
             if (Debug.on) {
                 Debug.println("Attaching application channel to event");
             }
-            */
+            
             channel.attachedEventDispatchers.add(evt.attachment);
 
             evt.attachment = channel;

@@ -1,7 +1,15 @@
 package panoply.sphere;
 
+import java.io.BufferedInputStream;
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.io.InputStreamReader;
 import java.io.Serializable;
 import java.util.Hashtable;
+import java.util.StringTokenizer;
 import java.util.concurrent.PriorityBlockingQueue;
 
 import panoply.event.*;
@@ -40,8 +48,40 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
         state.put("SphereClass",sphereClass);
         if(Debug.on) Debug.println("SphereState: setting SphereName to " + localSphere.spherename);
         state.put("SphereName",localSphere.spherename);
+        String statevars = localSphere.getProperty("SphereState", "");
+        if(statevars.length() > 0) { //we have defined state variables
+            StringTokenizer st = new StringTokenizer(statevars,",;");
+            while(st.hasMoreTokens()) {
+                state.put(st.nextToken(),st.nextToken());
+            }
+        }
+        String statevarfiles = localSphere.getProperty("SphereStateFiles", "");
         
-        
+        if(statevarfiles.length() > 0) { //we have defined state variables
+            System.out.println("Parsing Sphere State Files");
+            StringTokenizer st = new StringTokenizer(statevarfiles,",;");
+            while(st.hasMoreTokens()) {
+                
+                String key = st.nextToken();
+                String filename = st.nextToken();
+                System.out.println("Parsing Sphere State File " + filename + " for key " + key );
+                BufferedReader br;
+                try {
+
+                br = new BufferedReader(new InputStreamReader(new FileInputStream(new File(filename))));
+                } catch (FileNotFoundException fnfe) {
+                    System.err.println("Can't open " + filename + " for reading.");
+                    continue;
+                }
+                StringBuffer sb = new StringBuffer();
+                try {
+                    while(br.ready()) { 
+                        sb.append(br.readLine()); 
+                        }
+                } catch (IOException ie) { ie.printStackTrace(); }    
+                state.put(key, sb.toString().trim());
+            }
+        }
         while(!killed) {    
                 evt = (Event) eventQueue.poll();
                 if (evt == null) {

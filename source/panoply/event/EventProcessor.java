@@ -270,7 +270,7 @@ public class EventProcessor implements Runnable {
                                     Iterator rcvriterator = receivers.iterator();
                                     while(rcvriterator.hasNext()) {
                                         EventReceiver er = (EventReceiver) rcvriterator.next();
-                                        //if(Debug.on) Debug.println("EventProcessor: dispatching event of type " + EventType.getName(event.type.val));
+                                        //if(Debug.on) Debug.println("EventProcessor: dispatching event of type " + EventType.getName(event.type.val) + " to " + er);
                                         //if(event.producingobject != null) {
                                         //    if(Debug.on) Debug.println("EventProcessor: Producer is " + event.producingobject.hashCode());
                                         //}

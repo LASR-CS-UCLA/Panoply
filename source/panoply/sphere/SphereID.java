@@ -19,7 +19,8 @@ public class SphereID implements Serializable {
     protected String sphereclass = null;
     protected String fullname;
     protected long   guid;
-   
+    transient SphereID []path; //path to a given Sphere, not serializable 
+    
     String sphereVMID = Sphere.getProperty("SphereVMID");
      
     public SphereID(String name) {
@@ -58,5 +59,59 @@ public class SphereID implements Serializable {
         
         
     	}
+
+    public String getFullname() {
+        return fullname;
+    }
+
+
+    public String getReadablename() {
+        return readablename;
+    }
+
+    public static long getSerialVersionUID() {
+        return serialVersionUID;
+    }
+
+    public long getGuid() {
+        return guid;
+    }
+
+    public SphereID[] getPath() {
+        return path;
+    }
+
+    public String getSphereclass() {
+        return sphereclass;
+    }
+
+    public String getSphereVMID() {
+        return sphereVMID;
+    }
+
+
+    public void setFullname(String fullname) {
+        this.fullname = fullname;
+    }
+
+    public void setGuid(long guid) {
+        this.guid = guid;
+    }
+
+    public void setPath(SphereID[] path) {
+        this.path = path;
+    }
+
+    public void setReadablename(String readablename) {
+        this.readablename = readablename;
+    }
+
+    public void setSphereclass(String sphereclass) {
+        this.sphereclass = sphereclass;
+    }
+
+    public void setSphereVMID(String sphereVMID) {
+        this.sphereVMID = sphereVMID;
+    }
     
 }

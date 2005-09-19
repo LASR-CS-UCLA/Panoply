@@ -17,11 +17,8 @@ import panoply.utils.debug.Debug;
 
 /**
  * @author kfe
- *
- * TODO To change the template for this generated type comment go to
- * Window - Preferences - Java - Code Style - Code Templates
  */
-public class SphereManager implements Runnable {
+public class SphereManager extends EventReceiver implements Runnable {
 	InternalSphereInterface isi;
 	EventProcessor eventprocessor;
 	RelationManager relationmanager;
@@ -88,13 +85,26 @@ public class SphereManager implements Runnable {
 
     public void sendNegotiationEvent(Event evt) {
         if(evt.attachment == null)
-            relationmanager.negEventQueue.offer(evt);
+            evt.attachment = null;
+            //relationmanager.negEventQueue.offer(evt);
         else
         {
             ISISession isis = (ISISession)(evt.attachment);
             evt.attachment = null;
-            isis.negEventQueue.offer(evt);
+            //isis.negEventQueue.offer(evt);
         }
+    }
+
+    @Override
+    public int[] getEventInterest() {
+        // TODO Auto-generated method stub
+        return null;
+    }
+
+    @Override
+    public String[] getSupplementalEventInterest() {
+        // TODO Auto-generated method stub
+        return null;
     }
 	
 }
