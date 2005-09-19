@@ -118,7 +118,7 @@ public class RelationManager extends EventReceiver implements Runnable {
                 String dest = st.nextToken();
                 
                 try {
-                    je_query = sm.policymanager.prepare(je_query,dest);
+                    je_query = sm.policymanager.prepare(je_query,destID);
                 } catch(Exception e) {e.printStackTrace();}
                 if(Debug.on) Debug.println("RelationManager: finished preparing");
                 // Sending JOIN request
@@ -137,7 +137,7 @@ public class RelationManager extends EventReceiver implements Runnable {
                 // TODO - This point in code is never reached is Join Reply does
                 // not arrive; possible indication
                 // of join failure could be a timeout
-                sm.policymanager.commitRelation(je_resp, dest);
+                sm.policymanager.commitRelation(destID,MemberEvent.PARENT);
                 // NEGOTIATION end
 
                 if (Debug.on)
