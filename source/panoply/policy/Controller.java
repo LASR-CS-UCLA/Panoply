@@ -902,10 +902,6 @@ class Controller
             pEngine.addStatement("childSphere(" + dst + ")");
         if(relType == MemberEvent.PARENT)
             pEngine.addStatement("parentSphere(" + dst + ")");
-        Query q = new Query("listing");
-        q.oneSolution();
         pEngine.removeStatement("candidateSphere(" + dst + ")");
-        q = new Query("listing");
-        q.oneSolution();
     }
 }
