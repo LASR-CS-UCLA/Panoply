@@ -8,7 +8,7 @@ public class EventType implements Serializable{
      * 
      */
     private static final long serialVersionUID =  -5656743116826990414L;
-    public final static String[] EventTypeNames = {"SECURITY", "DOORMAN", "POLICY", "MEMBERSHIP", "EXTERNAL", "EVENT", "APPLICATION", "DIRECTED", "STATE", "HEARTBEAT"};
+    public final static String[] EventTypeNames = {"SECURITY", "DOORMAN", "POLICY", "MEMBERSHIP", "EXTERNAL", "EVENT", "APPLICATION", "DIRECTED", "STATE", "HEARTBEAT", "CONTEXT"};
     
     /*
      * If Event types are added here, add the string representation to EventTypeNames
@@ -24,7 +24,8 @@ public class EventType implements Serializable{
     public final static int DIRECTED = 7;
     public final static int STATE = 8;
     public final static int HEARTBEAT = 9;
-    public final static int VALUES = 10;
+    public final static int CONTEXT = 10;
+    public final static int VALUES = 11;
     
     public int val;
     
