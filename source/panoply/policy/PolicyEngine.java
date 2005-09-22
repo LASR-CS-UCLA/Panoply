@@ -226,7 +226,7 @@ class PolicyEngine
         // Query is empty because this funtion was called only for the purpose of 'consult'ing a database.
         if(query.equals(""))
             return new QueryResult(null,0);
-		
+        
         // First check if the clause that is being queried for exists (or is defined)
         Query funct = new Query("functor((" + query + "),Functor,Arity)");
         String functor = (funct.oneSolution().get("Functor")).toString();   // There'll always be exactly one solution
@@ -243,6 +243,33 @@ class PolicyEngine
                 return new QueryResult(checkSol, -1);
         }
         
+        // Check if functor is a compound (conjunct) term; If yes, check each conjunct.
+        if(functor.equals("','"))
+        {
+            Compound com = (Compound)(Util.textToTerm(query));
+            Vector tok = getTokens(com);
+            for(int i=0;i<tok.size();i++)
+            {
+                String term = (tok.elementAt(i)).toString();
+                Query fterm = new Query("functor((" + term + "),Functor,Arity)");
+                String fname = (fterm.oneSolution().get("Functor")).toString();   // There'll always be exactly one solution
+                fterm.close();
+                if(!fname.equals("=") && !fname.equals("clause") && !fname.equals("functor")
+                        && !fname.equals("predicate_property") && !fname.equals("term_variables")
+                        && !fname.equals("abolish") && !fname.equals("assert") && !fname.equals("retract")
+                        && !fname.equals("Unipred") && !fname.equals("unify_with_occurs_check"))
+                {
+                    Query check = new Query("clause((" + term + "),Body)");
+                    Hashtable[] checkSol = check.allSolutions();
+                    check.close();
+                    if(checkSol.length == 0)
+                        return new QueryResult(checkSol, -1);
+                }
+            }
+        }
+        
+        // Error catching
+        query = "catch((" + query + "),ErrorTrap,fail)";
 		Query q = new Query(query);
 		
 		/** TYPES OF QUERY RESULTS:
@@ -265,12 +292,15 @@ class PolicyEngine
 		}
 		
 		// Succeeded
-		//if(qResult.length == 1)
-			if(qResult[0].size() == 0)
-			{
-			    tempQueryResult = new QueryResult(qResult, 0);
-				return new QueryResult(qResult, 0);
-			}
+        for(int i=0;i<qResult.length;i++)       // Remove the error trapping variable
+            qResult[i].remove("ErrorTrap");
+		
+        //if(qResult.length == 1)
+		if(qResult[0].size() == 0)
+		{
+		    tempQueryResult = new QueryResult(qResult, 0);
+			return new QueryResult(qResult, 0);
+		}
 		
 		// Result is set of bindings
 	    tempQueryResult = new QueryResult(qResult, qResult.length);
