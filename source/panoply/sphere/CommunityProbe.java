@@ -80,6 +80,7 @@ public class CommunityProbe extends EventReceiver implements Runnable{
             else {
                 if(!probing) {
                     if(evt.getTypeVal() == EventType.EXTERNAL && evt.getSubTypeVal() == EventSubType.DISCOVERY) {
+                        if(Debug.on) Debug.println("CommunityProbe: got discovery event");
                         best = cmc.findBestCommunity((Network[]) evt.getAttachment());
                         
                         if(best != null) {

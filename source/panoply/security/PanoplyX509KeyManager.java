@@ -38,7 +38,7 @@ public class PanoplyX509KeyManager implements X509KeyManager {
     /* 
      * set the PKM password.
      */
-    public void setPassword(char []pass) {
+      public void setPassword(char []pass) {
         this.password = pass;
         reloadKeyStore();
         }

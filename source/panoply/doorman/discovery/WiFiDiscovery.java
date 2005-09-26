@@ -98,6 +98,7 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
                 if(lastreport == null || !sameMeasurement(m,lastreport)) {
                     BeaconReading readings[] = m.getReadings();
                     if(readings == null) continue;
+                    
                      // for(BeaconReading wfr : readings)
                      //     System.out.println(((WiFiReading) wfr).toLogString());
                     evt = new Event(new EventType(EventType.EXTERNAL),new EventSubType(EventSubType.DISCOVERY));

@@ -362,7 +362,7 @@ public class CertCreator
         return cert;
     }
 
-public CertCreator(KeyStore ks, String certname, char[] password) 
+    public CertCreator(KeyStore ks, String certname, char[] password) 
 
     {
         Security.addProvider(new BouncyCastleProvider());

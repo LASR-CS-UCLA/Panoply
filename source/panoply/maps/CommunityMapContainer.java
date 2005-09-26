@@ -62,7 +62,7 @@ public class CommunityMapContainer implements Serializable {
         Vector hits = new Vector();
         while(mapenum.hasMoreElements()) {
             map = (CommunityMap) mapenum.nextElement();
-            //if(Debug.on) Debug.println("Matches: " +map.getCommunityNetwork().getNetworkdesc() + " with score of "+ map.communityRawScore(nets) +" in " + map.getCommunitySize());
+            //if(Debug.on) Debug.println("Matches: " +map.getCommunityNetwork().getNetworkDesc() + " with score of "+ map.communityRawScore(nets) +" in " + map.getCommunitySize());
             tempscore = (((float) map.communityRawScore(nets))/map.getCommunitySize());
             if(tempscore > 0) hits.add(map);
             if(tempscore > score) {
