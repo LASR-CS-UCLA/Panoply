@@ -170,7 +170,7 @@ public class SphereHandle extends EventReceiver implements Serializable, Runnabl
                         if (event != null) {
                             heartbeattime = System.currentTimeMillis();
                             if(event.getType().val == EventType.HEARTBEAT)  {
-                                hbmonitor.reportMeasurement();
+                                hbmonitor.reportMeasurementWithLowerThreshold(HeartBeatMonitor.HEARTBEATINTERVAL);
                                 continue;
                             }
                             event.producingobject = this;
@@ -322,7 +322,7 @@ public class SphereHandle extends EventReceiver implements Serializable, Runnabl
 class HeartBeatMonitor implements Runnable {
     SphereHandle handle;
     boolean killed = false;
-    long HEARTBEATINTERVAL = 2500;
+    public static long HEARTBEATINTERVAL = 2500;
     long lastmeasurement = 0;
     double FUDGEFACTOR = 4; 
     boolean timingout = false;
@@ -344,7 +344,8 @@ class HeartBeatMonitor implements Runnable {
          currtime = System.currentTimeMillis();
          long hbtime = currtime-handle.heartbeattime;
          if(Debug.on && hbtime > HEARTBEATINTERVAL) Debug.println("HeartBeat: idle time is " + hbtime);
-         if((currtime-handle.heartbeattime) > (FUDGEFACTOR*HEARTBEATINTERVAL)) { //we've been disconnected
+         try {
+         if((currtime-handle.heartbeattime) > (FUDGEFACTOR*(stats.average()+stats.stdev()))) { //we've been disconnected
              if(timingout && !killed) {
                  //if(Debug.on) Debug.println("HeartBeat: disconnection has occured");
                  handle.disconnect();
@@ -358,6 +359,7 @@ class HeartBeatMonitor implements Runnable {
                      }
                  }
              } else timingout = false;
+         } catch (StatisticsException se) {}
         }
     }
     public void kill() {
@@ -371,11 +373,20 @@ class HeartBeatMonitor implements Runnable {
             return;
         } else {
             stats.add(newmeasurement-lastmeasurement);
-            try {
-                System.out.println("Avg: " + stats.average() + ", StDev: " + stats.stdev());
-            } catch (StatisticsException se) {
-                if(Debug.on) Debug.println(se.getMessage());
-            }
+          
+            lastmeasurement = newmeasurement;
+        }
+    }
+    
+    public void reportMeasurementWithLowerThreshold(long threshold) {
+        long newmeasurement = System.currentTimeMillis();
+        if(lastmeasurement == 0) {
+            lastmeasurement = newmeasurement;
+            return;
+        } else {
+            if( (newmeasurement-lastmeasurement) < threshold) return;
+            stats.add(newmeasurement-lastmeasurement);
+          
             lastmeasurement = newmeasurement;
         }
     }
