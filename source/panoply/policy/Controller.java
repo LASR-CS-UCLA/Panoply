@@ -17,6 +17,7 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
+import java.security.cert.X509Certificate;
 import java.util.Enumeration;
 import java.util.Hashtable;
 import java.util.StringTokenizer;
@@ -330,6 +331,39 @@ class Controller
             fw.close();*/
         }
     }
+    
+    void recordCredentials(String name, Object cred)
+    {
+        if(cred instanceof X509Certificate)
+        {
+            X509Certificate xc = (X509Certificate) cred;
+            String issuer = xc.getIssuerX500Principal().toString();
+            pEngine.addStatement("certificate('" + name + "')");
+            pEngine.addStatement("certificateIssuer('" + name + "','" + issuer + "')");
+            pEngine.addStatement("possess('" + name + "')");
+        }
+        else if (cred instanceof X509Certificate[])
+        {   // CHeck whether these assertions are consistent with certificate chain definitions
+            X509Certificate[] xc = (X509Certificate[]) cred;
+            String root = xc[xc.length - 1].getIssuerX500Principal().toString();
+            pEngine.addStatement("certificate('" + name + "')");
+            pEngine.addStatement("possess('" + name + "')");
+            if(xc.length > 0)
+            {
+                pEngine.addStatement("certificateChain('" + name + "')");
+                pEngine.addStatement("certificateChainRoot('" + name + "','" + root + "')");
+            }
+            for(int i=0;i<xc.length;i++)
+            {
+                String issuer = xc[i].getIssuerX500Principal().toString();
+                String subject = xc[i].getSubjectX500Principal().toString();
+                if(i == 0)
+                    pEngine.addStatement("certificateIssuer('" + name + "','" + issuer + "')");
+                else
+                    pEngine.addStatement("certificateIssuer('" + name + "','" + issuer + "','" + subject + "')");
+            }
+        }
+    }
     	
 	/* If initiating negotiation, figure out what to send
 	 * (i.e. requests, queries, etc.); might require parameters
@@ -381,8 +415,8 @@ class Controller
 		return pred.substring(0,pred.indexOf('(')+1) + name + "," + pred.substring(pred.indexOf('(')+1);
 	}
 	
-	String generateLocalQuery(NegotiationMessage recv, int id)
-	{
+	String generateLocalQuery(NegotiationMessage recv, int id) 
+	{   // 'id' is the array index of the entry we are interested in within the message 'recv'
 		String query = "";
 		int num = recv.numberOfEntries();
 		String ent[] = recv.entries();

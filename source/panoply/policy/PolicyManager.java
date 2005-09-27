@@ -7,13 +7,21 @@
 package panoply.policy;
 
 import java.io.*;
+import java.security.KeyStore;
+import java.security.KeyStoreException;
+import java.security.NoSuchAlgorithmException;
+import java.security.UnrecoverableKeyException;
+import java.security.cert.X509Certificate;
 import java.util.*;
 import java.lang.Runtime;
+import java.lang.reflect.Array;
 import java.util.concurrent.*;
 
 import jpl.JPL;
 import jpl.fli.Prolog;
 
+import panoply.security.PanoplyX509KeyManager;
+import panoply.security.PanoplyX509TrustManager;
 import panoply.sphere.*;
 import panoply.event.*;
 import panoply.utils.debug.*;
@@ -38,15 +46,14 @@ public class PolicyManager extends EventReceiver implements Runnable {
   
     void initialize()
     {
+        KeyStore ks = null;
+        FileInputStream fis = null;
+        PanoplyX509KeyManager pkm = null;
         localSphereManager.queueEvent(new RegistryEvent(this));
 		connectionMap = new Hashtable<String, Negotiation>();
         //create event queue
         eventQueue = new PriorityBlockingQueue<Event>(100);
-    }
-    
-    //Runnable interface
-    public void run()
-    {
+        
         // Initialize policy engine parameters
         String argv[] = new String[6];
         argv[0] = "pl";
@@ -56,6 +63,67 @@ public class PolicyManager extends EventReceiver implements Runnable {
         argv[4] = "-g";
         argv[5] = "true";
         Prolog.set_default_init_args(argv);
+        Helper.spherePassword = localSphereManager.password;
+        
+        // Record certificates we have and assert in our database
+        try {
+            ks = KeyStore.getInstance(KeyStore.getDefaultType());
+            try {
+                try {
+                    fis = new FileInputStream("PanoplyKeyStore");
+                    ks.load(fis, localSphereManager.password);
+                } catch (FileNotFoundException fnfe) {
+                        try {
+                            ks.load(null, null);
+                        } catch (IOException ie) {
+                            ie.printStackTrace();
+                        }
+                    }
+                } catch (java.security.cert.CertificateException ce) {
+                    ce.printStackTrace();
+                } finally {
+                    if (fis != null)
+                        fis.close();
+                }
+                
+            pkm = new PanoplyX509KeyManager(ks, localSphereManager.password); // create PKM
+        } catch (NoSuchAlgorithmException NSAE) {
+            if(Debug.on) Debug.println("SSLContext cannot find JSSE protocols!");
+            NSAE.printStackTrace();
+        } catch (KeyStoreException kse) {
+            kse.printStackTrace();
+        } catch (UnrecoverableKeyException uke) {
+            uke.printStackTrace();
+        } catch (IOException ioe) {
+            ioe.printStackTrace();
+        }
+        
+        String aliases[] = pkm.getServerAliases("RSA", null);
+        if (aliases != null)
+        {
+            for(int i=0;i<aliases.length;i++)
+            {
+                X509Certificate[] certChain = pkm.getCertificateChain(aliases[i]);
+                // Assume for now that the chain has length 1, and assert the first certificate with the alias
+                try{
+                    if(certChain.length == 1)
+                    {
+                        Negotiation n = new Negotiation(this);
+                        n.controller.recordCredentials(aliases[i], certChain[0]);
+                    }
+                    if(certChain.length > 1)
+                    {
+                        Negotiation n = new Negotiation(this);
+                        n.controller.recordCredentials(aliases[i], certChain);
+                    }
+                } catch(Exception e) {e.printStackTrace();}
+            }
+        }
+    }
+    
+    //Runnable interface
+    public void run()
+    {
         Event evt;
         while(true)
         {
@@ -160,6 +228,17 @@ public class PolicyManager extends EventReceiver implements Runnable {
                         n.controller.assertCandidacy("'" + cje.eventproducer.toString() + "'");
                     }
                 }
+                else if(evt instanceof ContextEvent)
+                {
+                    if(evt instanceof LocationContextEvent)
+                    {
+                        LocationContextEvent lce = (LocationContextEvent) evt;
+                        // Do something with this event
+                    }
+                    else
+                        if(Debug.on)
+                            Debug.println("Policy Manager: Unknown ContextEvent! Discarding.");
+                }
                 else
                     if(Debug.on)
                         Debug.println("Policy Manager: Don't know what to do with this event! Discarding.");
@@ -228,7 +307,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
     
     public int [] getEventInterest()
     {
-        return new int[] {EventType.POLICY, EventType.DOORMAN};
+        return new int[] {EventType.POLICY, EventType.DOORMAN, EventType.CONTEXT};
     }
     
     public String[] getSupplementalEventInterest()

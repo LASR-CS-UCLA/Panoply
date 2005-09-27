@@ -186,7 +186,18 @@ public class NegotiationMessage implements Serializable
 			s = s + "\nType: TERMINATE";
 		s = s + "\nNumber of Entries: " + numEntries;
 		for(int i=0;i<numEntries;i++)
+        {
 			s = s + "\n" + entryID[i] + ": "+ entry[i];
+            Object op = getOption(entryID[i]);
+            if(op instanceof String)
+                s = s + ":" + op.toString();
+            if(op instanceof Hashtable[])
+            {
+                Hashtable hta[] = (Hashtable[])op;
+                for(int j=0;j<hta.length;j++)
+                    s = s + ":" + hta[j];
+            }
+        }
         s = s + "\n--------------------------\n";
 		return s;
 	}

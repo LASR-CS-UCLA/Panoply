@@ -82,13 +82,16 @@ class PolicyTest
 		    System.out.println("Equal");*/
 		
 		// Testing the recursive request generating function in the PolicyEngine class (getValidOptionsRecursively)
-        String cstring = "','(bum(A),','(dum(F),gum(G)))";
+        //String cstring = "','(bum(A),','(dum(F),gum(G)))";
+        String cstring = "','(bum(A),','(dum(F),','(bum(tom),fum(Mum)),gum(G)))";
         Compound com = (Compound)(Util.textToTerm(cstring));
-        System.out.println(com.name() + " ; " + com.arity());
+        System.out.println("Compound INFO: " + com.name() + " ; " + com.arity());
         peng.setKB("database/client_policy.pl");
         Vector tok = peng.getTokens(com);
+        System.out.println("-----------------");
         for(int i=0;i<tok.size();i++)
             System.out.println(tok.elementAt(i));
+        System.out.println("-----------------");
 		Hashtable unifier = new Hashtable();
 		unifier.put("S","tool");
 		String head = "mem(S)";
@@ -117,7 +120,8 @@ class PolicyTest
         FileInputStream fis = new FileInputStream("../../../PanoplyKeyStore");
         ks.load(fis,password);
         fis.close();
-        CertCreator cc = new CertCreator(ks, "clientsphere", password);
+        //CertCreator cc = new CertCreator(ks, "clientsphere", password);
+        //CertCreator cc1 = new CertCreator(ks, "pompomsphere", password);
         {
             /*Security.addProvider(new BouncyCastleProvider());
             KeyPairGenerator kpg = null;
@@ -145,13 +149,39 @@ class PolicyTest
             Enumeration e = ks.aliases();
             while(e.hasMoreElements())
             {
-                X509Certificate cert = (X509Certificate) (ks.getCertificateChain((e.nextElement()).toString()))[0];
-                System.out.println("Certificate alias: " + cert);
+                String ali = (e.nextElement()).toString();
+                System.out.println("Certificate alias: " + ali);
+                X509Certificate cert = (X509Certificate) (ks.getCertificateChain(ali))[0];
+                System.out.println("Certificate: " + cert);
+                System.out.println("Certificate Subject Principal: " + cert.getSubjectX500Principal().toString());
+                //System.out.println("Certificate Subject Principal: " + cert.getSubjectX500Principal().getName("CANONICAL"));
                 System.out.println("After : Before :: "+ cert.getNotAfter() + " : " + cert.getNotBefore());
             }
         }
+        PanoplyX509KeyManager pkm = new PanoplyX509KeyManager(ks, password);
+        X509Certificate[] x5c = pkm.getCertificateChain("localsphere");
+        String[] als = pkm.getServerAliases("RSA",null);
+        for(int i=0;i<als.length;i++)
+            System.out.println("Alias " + i + ": " + als[i]);
+        for(int i=0;i<x5c.length;i++)
+            System.out.println("New Certificate Subject Principal: " + x5c[i].getSubjectX500Principal().toString());
         thr t = new thr();
         while(t.isAlive());
         thr t1 = new thr();
+        Hashtable unf = new Hashtable();
+        unf.put("S","dummySphere");
+        System.out.println("Second Order request processing\n--------------------------------");
+        requests = peng.getValidOptionsRecursively("","member(S)",unf);
+        for(int j=0;j<requests.size();j++)
+        {
+            System.out.print("Option "+j+": ");
+            v = (Vector)(requests.elementAt(j));
+            for(int i=0;i<v.size();i++)
+                System.out.print((v.elementAt(i)).toString() + " ; ");
+            System.out.println("");
+        }
+        unf.remove("S");
+        unf.put("Y","ucla");
+        System.out.println("Unified: " + peng.unify("possess(s,certificate(Y))",unf,null));
 	}
 }

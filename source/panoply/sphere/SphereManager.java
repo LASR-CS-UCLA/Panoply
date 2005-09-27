@@ -85,13 +85,12 @@ public class SphereManager extends EventReceiver implements Runnable {
 
     public void sendNegotiationEvent(Event evt) {
         if(evt.attachment == null)
-            evt.attachment = null;
-            //relationmanager.negEventQueue.offer(evt);
+            relationmanager.negEventQueue.offer(evt);
         else
         {
             ISISession isis = (ISISession)(evt.attachment);
             evt.attachment = null;
-            //isis.negEventQueue.offer(evt);
+            isis.negEventQueue.offer(evt);
         }
     }
 

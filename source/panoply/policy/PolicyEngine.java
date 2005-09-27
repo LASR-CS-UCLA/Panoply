@@ -224,6 +224,7 @@ class PolicyEngine
 		    return new QueryResult(null,-1);*/
         
         // Query is empty because this funtion was called only for the purpose of 'consult'ing a database.
+        // Return true for an empty query.
         if(query.equals(""))
             return new QueryResult(null,0);
         
@@ -234,7 +235,8 @@ class PolicyEngine
         if(!functor.equals("','") && !functor.equals("=") && !functor.equals("clause") && !functor.equals("functor")
                 && !functor.equals("predicate_property") && !functor.equals("term_variables")
                 && !functor.equals("abolish") && !functor.equals("assert") && !functor.equals("retract")
-                && !functor.equals("Unipred") && !functor.equals("unify_with_occurs_check"))
+                && !functor.equals("Unipred") && !functor.equals("unify_with_occurs_check")
+                && !functor.equals("true") && !functor.equals("false"))
         {
             Query check = new Query("clause((" + query + "),Body)");
             Hashtable[] checkSol = check.allSolutions();
@@ -257,7 +259,8 @@ class PolicyEngine
                 if(!fname.equals("=") && !fname.equals("clause") && !fname.equals("functor")
                         && !fname.equals("predicate_property") && !fname.equals("term_variables")
                         && !fname.equals("abolish") && !fname.equals("assert") && !fname.equals("retract")
-                        && !fname.equals("Unipred") && !fname.equals("unify_with_occurs_check"))
+                        && !fname.equals("Unipred") && !fname.equals("unify_with_occurs_check")
+                        && !functor.equals("true") && !functor.equals("false"))
                 {
                     Query check = new Query("clause((" + term + "),Body)");
                     Hashtable[] checkSol = check.allSolutions();
@@ -268,7 +271,8 @@ class PolicyEngine
             }
         }
         
-        // Error catching
+        // Error catching: especially when a conjunct clause is queried, one or more of whose components may
+        // be an undefined predicate
         query = "catch((" + query + "),ErrorTrap,fail)";
 		Query q = new Query(query);
 		

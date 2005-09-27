@@ -3,7 +3,24 @@
  */
 package panoply.policy;
 
-import java.security.cert.Certificate;
+import java.io.BufferedInputStream;
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.security.KeyStore;
+import java.security.KeyStoreException;
+import java.security.NoSuchAlgorithmException;
+import java.security.UnrecoverableKeyException;
+import java.security.cert.*;
+
+import panoply.security.PanoplyX509KeyManager;
+import panoply.security.PanoplyX509TrustManager;
+import panoply.security.PasswordField;
+import panoply.sphere.Sphere;
+import panoply.utils.debug.Debug;
 
 /**
  * @author vrama
@@ -11,6 +28,8 @@ import java.security.cert.Certificate;
  */
 class Helper
 {
+    static char[] spherePassword;
+    
     public Helper()
     {
     }
@@ -45,8 +64,51 @@ class Helper
         return true;
     }
     
-    static boolean verifyCertificate(Certificate c)
-    {
+    static boolean validCertificate(Certificate c)
+    {   // Do we really want this method to be static?
+        FileInputStream fis = null;
+        KeyStore ks = null;
+        PanoplyX509TrustManager ptm = null;
+        
+        try {            
+            if(c instanceof X509Certificate)
+            {
+                X509Certificate xc = (X509Certificate) c;
+                xc.checkValidity();
+            }
+            ks = KeyStore.getInstance(KeyStore.getDefaultType());
+            try {
+                try {
+                    fis = new FileInputStream("PanoplyKeyStore");
+                    ks.load(fis, spherePassword);
+                } catch (FileNotFoundException fnfe) {
+                        try {
+                            ks.load(null, null);
+                        } catch (IOException ie) {
+                            ie.printStackTrace();
+                        }
+                    }
+                } catch (java.security.cert.CertificateException ce) {
+                    ce.printStackTrace();
+                } finally {
+                    if (fis != null)
+                        fis.close();
+                }
+            
+            ptm = new PanoplyX509TrustManager(ks); //create PTM
+            X509Certificate x5c[] = new X509Certificate[1];
+            x5c[0] = (X509Certificate) c;
+            ptm.checkServerTrusted(x5c,"");     // Use this only for single certificates, not for certificate chains
+        } catch (NoSuchAlgorithmException NSAE) {
+            return false;
+        } catch (KeyStoreException kse) {
+            return false;
+        } catch (IOException ioe) {
+            return false;
+        } catch(CertificateException ce) {
+            return false;
+        }
+
         return true;
     }
     
