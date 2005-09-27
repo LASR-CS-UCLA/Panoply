@@ -22,6 +22,7 @@ import panoply.sphere.*;
 import panoply.utils.debug.Debug;
 import panoply.network.*;
 import panoply.event.*;
+import panoply.policy.*;
 
 /**
  * RelationManager
@@ -56,6 +57,8 @@ public class RelationManager extends EventReceiver implements Runnable {
 
     PriorityBlockingQueue<Event> eventQueue;
 
+    PriorityBlockingQueue<Event> negEventQueue;
+
     Vector parents;
 
     Vector children;
@@ -73,6 +76,9 @@ public class RelationManager extends EventReceiver implements Runnable {
         }
         // create event queue
         eventQueue = new PriorityBlockingQueue<Event>(100);
+        
+        // create negotiation event queue
+        negEventQueue = new PriorityBlockingQueue<Event>(100);
 
         sm.queueEvent(new RegistryEvent(this));
         parents = new Vector(10);
@@ -81,6 +87,23 @@ public class RelationManager extends EventReceiver implements Runnable {
         rmthread.start();
     }
 
+    SphereHandle[][] relations()
+    {
+        SphereHandle[][] relations = new SphereHandle[2][];
+        relations[0] = new SphereHandle[parents.size()];
+        relations[1] = new SphereHandle[children.size()];
+
+        // pack up our relations
+        for (int c = 0; c < parents.size(); c++) {
+            relations[0][c] = (SphereHandle) parents.elementAt(c);
+        }
+
+        for (int c = 0; c < children.size(); c++) {
+            relations[1][c] = (SphereHandle) children.elementAt(c);
+        }
+        return relations;
+    }
+    
     /***************************************************************************
      * connect
      * 
@@ -109,35 +132,50 @@ public class RelationManager extends EventReceiver implements Runnable {
             try {
                 // TODO: put some useful info in the JoinEvent
                 je_query = new JoinEvent();
-                je_query.setAttachment(sm.sid);
+                je_query.setAttachment(sm.sid);     // Will transfer 'sid' to eventproducer later in order to put something
+                                                    // else in the attachment field
 
                 // NEGOTIATION start
                 // Adding policy (negotiation) info to the Join Event
                 SphereID destID = sh.getSphereid();
-                StringTokenizer st = new StringTokenizer(destID.toString(),":");
-                String dest = st.nextToken();
-                
                 try {
                     je_query = sm.policymanager.prepare(je_query,destID);
                 } catch(Exception e) {e.printStackTrace();}
-                if(Debug.on) Debug.println("RelationManager: finished preparing");
+                
                 // Sending JOIN request
                 oos.writeObject(je_query);
                 
-                if(Debug.on) Debug.println("RelationManager: wrote out join object");
+                Event ob = (Event) ois.readObject();
+            
                 // Receiving JOIN reply in the form of a working sphere handle
-                
-                je_resp = (JoinEvent) ois.readObject();
-                
-                if(Debug.on) Debug.println("RelationManager: read join response");
+                if(ob instanceof JoinEvent)
+                    je_resp = (JoinEvent) ob;
+                else
+                {
+                    try{
+                        negotiate(ob, ois, oos);
+                    } catch(Exception e) {e.printStackTrace();}
+                    je_resp = (JoinEvent) ois.readObject();
+                }
                 sh.sphereid = (SphereID) je_resp.getAttachment();
+                if(je_resp.getSubTypeVal() == EventSubType.FAILURE)
+                {
+                    if(Debug.on)
+                        Debug.println("RelationManager: Join REJECT from sphere " + sh.sphereid);
+                    sm.policymanager.failureMessage(sh.sphereid);
+                    // Send out an event indicating reason for failure that interested applications
+                    // and components can catch
+                    return;
+                }
+                if(Debug.on)
+                    Debug.println("RelationManager: Join APPROVAL from sphere " + sh.sphereid);
 
                 // Finalize Policy Manager state after successful join
 
-                // TODO - This point in code is never reached is Join Reply does
+                // TODO - This point in code is never reached if Join Reply does
                 // not arrive; possible indication
                 // of join failure could be a timeout
-                sm.policymanager.commitRelation(destID,MemberEvent.PARENT);
+                sm.policymanager.commitRelation(destID, MemberEvent.PARENT);
                 // NEGOTIATION end
 
                 if (Debug.on)
@@ -170,6 +208,48 @@ public class RelationManager extends EventReceiver implements Runnable {
         } catch (IOException ioe) {
             ioe.printStackTrace();
         }
+    }
+
+    private void negotiate(Event ob, ObjectInputStream ois, ObjectOutputStream oos)
+    throws Exception
+    {
+        if(ob instanceof PolicyEvent)
+        {
+            sm.policymanager.queueEvent(ob);
+            if(((PolicyEvent)ob).coreMessage().getType() != NegotiationMessageType.TERMINATE)
+            {
+                // Negotiation loop
+                Event evt;
+                while(true)
+                {
+                    evt = negEventQueue.poll();
+                    if(evt == null)
+                    { //nothing in the queue
+                        try {
+                            Thread.sleep(1000); //yield to other threads
+                        } catch (InterruptedException e) {} 
+                        continue; 
+                    } else
+                    {
+                        if(evt instanceof PolicyEvent)
+                        {
+                            PolicyEvent pevt = (PolicyEvent) evt;
+                            oos.writeObject(pevt);
+                            if(pevt.coreMessage().getType() == NegotiationMessageType.TERMINATE)
+                                break;
+                            Event obj = (Event) ois.readObject();
+                            if(obj instanceof PolicyEvent)
+                            {
+                                sm.policymanager.queueEvent(obj);
+                                if(((PolicyEvent)obj).coreMessage().getType() == NegotiationMessageType.TERMINATE)
+                                    break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return;
     }
 
     // once we are approved as a candidate
