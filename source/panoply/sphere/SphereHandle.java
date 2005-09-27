@@ -1,6 +1,9 @@
 package panoply.sphere;
 
 import panoply.network.*;
+import panoply.utils.Statistics;
+import panoply.utils.StatisticsException;
+import panoply.utils.TimeWindowedList;
 import panoply.utils.debug.Debug;
 
 import java.io.*;
@@ -56,6 +59,7 @@ public class SphereHandle extends EventReceiver implements Serializable, Runnabl
             if (event != null) {
                 try {
                     oos.writeObject(event);
+                    oos.flush();
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
@@ -116,6 +120,7 @@ public class SphereHandle extends EventReceiver implements Serializable, Runnabl
                 if(hbthread == null) {
                     hbmonitor = new HeartBeatMonitor(this);
                     hbthread = new Thread(hbmonitor);
+                    heartbeattime = System.currentTimeMillis();
                     hbthread.start();
                 }
                if (Debug.on)
@@ -145,7 +150,8 @@ public class SphereHandle extends EventReceiver implements Serializable, Runnabl
 //                        .println("SphereHandle checking for incoming events from socket");
 //                    
                     if (!killed) {// && is.available() > 0) {
-                        try {                                
+                        try {                  
+                            oos.flush();
                             event = (Event) ois.readObject();
                         } catch (ClassNotFoundException cnfe) {
                             cnfe.printStackTrace();
@@ -163,7 +169,10 @@ public class SphereHandle extends EventReceiver implements Serializable, Runnabl
                         
                         if (event != null) {
                             heartbeattime = System.currentTimeMillis();
-                            if(event.getType().val == EventType.HEARTBEAT) continue;
+                            if(event.getType().val == EventType.HEARTBEAT)  {
+                                hbmonitor.reportMeasurement();
+                                continue;
+                            }
                             event.producingobject = this;
                             if (Debug.on)
                                 Debug
@@ -314,10 +323,14 @@ class HeartBeatMonitor implements Runnable {
     SphereHandle handle;
     boolean killed = false;
     long HEARTBEATINTERVAL = 2500;
+    long lastmeasurement = 0;
     double FUDGEFACTOR = 4; 
     boolean timingout = false;
+    Statistics stats = new Statistics(new TimeWindowedList(60000));
+    
     public HeartBeatMonitor(SphereHandle sh) {
         handle = sh;
+        
     }
     public void run() {
         long currtime;
@@ -349,5 +362,21 @@ class HeartBeatMonitor implements Runnable {
     }
     public void kill() {
         this.killed = true;
+    }
+    
+    public void reportMeasurement() {
+        long newmeasurement = System.currentTimeMillis();
+        if(lastmeasurement == 0) {
+            lastmeasurement = newmeasurement;
+            return;
+        } else {
+            stats.add(newmeasurement-lastmeasurement);
+            try {
+                System.out.println("Avg: " + stats.average() + ", StDev: " + stats.stdev());
+            } catch (StatisticsException se) {
+                if(Debug.on) Debug.println(se.getMessage());
+            }
+            lastmeasurement = newmeasurement;
+        }
     }
 }

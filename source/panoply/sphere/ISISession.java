@@ -7,6 +7,8 @@
 package panoply.sphere;
 
 
+import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -33,6 +35,8 @@ public class ISISession implements Runnable {
 	SSLSocket sock;
 	SphereManager sm;
 	BufferedReader br;
+    BufferedOutputStream bos = null;
+    BufferedInputStream bis = null;
 	ObjectOutputStream oos = null;
 	ObjectInputStream ois = null;
 	JoinEvent je_query = null;
@@ -62,12 +66,15 @@ public class ISISession implements Runnable {
 		//sm.deliverEvent(new CandidateEvent(sock.getInetAddress()));
         
         try {
-            oos = new ObjectOutputStream(sock.getOutputStream());
-            ois = new ObjectInputStream(sock.getInputStream());
+            bos = new BufferedOutputStream(sock.getOutputStream(),50*1024);
+            oos = new ObjectOutputStream(bos);
+            bis = new BufferedInputStream(sock.getInputStream(),50*1024);
+            ois = new ObjectInputStream(bis);
             
         } catch (IOException ioe) {ioe.printStackTrace();}
         try {
             try {
+                oos.flush();
                 je_query = (JoinEvent) ois.readObject();
                 SphereID sid = je_query.eventproducer;
                 //SphereID sid = (SphereID) je_query.getAttachment();
@@ -90,6 +97,7 @@ public class ISISession implements Runnable {
                     
                     //push event out to the supplicant
                     oos.writeObject(je_resp);
+                    oos.flush();
                     //generate child message, send SphereHandle over to RelationManager
                     
                     sm.queueEvent(new MemberEvent(MemberEvent.REGISTER, new SphereHandle(sid, sock, ois, oos), MemberEvent.CHILD));
@@ -141,6 +149,7 @@ public class ISISession implements Runnable {
                 {
                     PolicyEvent pevt = (PolicyEvent) evt;
                     oos.writeObject(pevt);
+                    oos.flush();
                     if(pevt.coreMessage().getType() == NegotiationMessageType.TERMINATE)
                         break;
                     Event obj = (Event) ois.readObject();

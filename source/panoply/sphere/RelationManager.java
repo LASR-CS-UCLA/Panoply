@@ -117,14 +117,20 @@ public class RelationManager extends EventReceiver implements Runnable {
         JoinEvent je_query = null;
         JoinEvent je_resp = null;
         SSLSocket sock = null;
+        BufferedInputStream bis = null;
+        BufferedOutputStream bos = null;
+        System.out.println("RelationManager: connecting");
         try {
             sock = (SSLSocket) sh.connectInternal(sf);
             sock.setUseClientMode(true);
             sock.startHandshake();
-            oos = new ObjectOutputStream(sock.getOutputStream());
-            ois = new ObjectInputStream(sock.getInputStream());
+            bos = new BufferedOutputStream(sock.getOutputStream(),50*1024);
+            oos = new ObjectOutputStream(bos);
+            oos.flush();
+            bis = new BufferedInputStream(sock.getInputStream(),50*1024);
+            ois = new ObjectInputStream(bis);
             sh.setEventReceiver(sm);
-
+            System.out.println("RelationManager: connected");
         } catch (IOException ioe) {
             ioe.printStackTrace();
         }
@@ -144,6 +150,8 @@ public class RelationManager extends EventReceiver implements Runnable {
                 
                 // Sending JOIN request
                 oos.writeObject(je_query);
+                oos.flush();
+                if(Debug.on) Debug.println("RelationManager: wrote out join object");
                 
                 Event ob = (Event) ois.readObject();
             
@@ -155,6 +163,7 @@ public class RelationManager extends EventReceiver implements Runnable {
                     try{
                         negotiate(ob, ois, oos);
                     } catch(Exception e) {e.printStackTrace();}
+                    oos.flush();
                     je_resp = (JoinEvent) ois.readObject();
                 }
                 sh.sphereid = (SphereID) je_resp.getAttachment();
@@ -235,6 +244,7 @@ public class RelationManager extends EventReceiver implements Runnable {
                         {
                             PolicyEvent pevt = (PolicyEvent) evt;
                             oos.writeObject(pevt);
+                            oos.flush();
                             if(pevt.coreMessage().getType() == NegotiationMessageType.TERMINATE)
                                 break;
                             Event obj = (Event) ois.readObject();
