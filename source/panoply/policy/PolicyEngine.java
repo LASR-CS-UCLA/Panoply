@@ -17,6 +17,7 @@ import java.lang.*;
 import java.lang.reflect.Array;
 import java.io.*;
 
+import panoply.utils.StringUtils;
 import panoply.utils.debug.Debug;
 import jpl.*;
 
@@ -474,10 +475,10 @@ class PolicyEngine
 	    if(ret.equals(ns))
 	        return os;
         // Consider all cases where variaqbles might appear based on string structure
-        ret = ret.replace("("+ns+")","("+os+")");
-        ret = ret.replace("("+ns+",","("+os+",");
-        ret = ret.replace(","+ns+")",","+os+")");
-        ret = ret.replace(","+ns+",",","+os+",");
+        ret = StringUtils.replace(ret, "("+ns+")","("+os+")");
+        ret = StringUtils.replace(ret, "("+ns+",","("+os+",");
+        ret = StringUtils.replace(ret, ","+ns+")",","+os+")");
+        ret = StringUtils.replace(ret, ","+ns+",",","+os+",");
         return ret;
 	}
 	
