@@ -111,6 +111,7 @@ public class ISISession implements Runnable {
                     
                     //push event out to the supplicant
                     oos.writeObject(je_resp);
+                    oos.flush();
                 }
 
             } catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();}
