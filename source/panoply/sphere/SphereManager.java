@@ -52,10 +52,12 @@ public class SphereManager extends EventReceiver implements Runnable {
         
         sphereclass = Sphere.getProperty("SphereClass");
         if(sphereclass == null) throw new SphereConfigurationException("No SphereClass specified!");
-        if(sphereclass.equals("device") || sphereclass.equals("physical")) sai = new SphereAppInterface(this);
+        //if(sphereclass.equals("device") || sphereclass.equals("physical")) {
+            sai = new SphereAppInterface(this);
 	    
 	    Thread saithread = new Thread(sai);
 	    saithread.start();
+        //}
         
         //Create and start RelationManager
         relationmanager = new RelationManager(this);
