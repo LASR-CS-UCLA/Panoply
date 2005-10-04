@@ -12,28 +12,37 @@ import java.util.List;
 
 public class Statistics {
     List vallist;
+    Object array[];
     
+    /** 
+     *  The list constructor takes an arbitrary List and uses it as the storage container for the data samples. 
+     *  Combined with Lists such as the TimeWindowedList, the Statistics object can be used to calculate moving
+     *  statistical values over time.  
+     * 
+     **/
     public Statistics(List l) {
         vallist = l;
     }
+   
+    
+    /** 
+     *  Base constructor uses a simple ArrayList to store values.
+     **/
     
     public Statistics() {
         vallist = new ArrayList();
     }
     
-    Object array[];
+    
     public void add(double d) {
-        System.out.println("Statistics: registering double value " + d);
         vallist.add(new Double(d));
     }
     
     public void add(int i) {
-        System.out.println("Statistics: registering int value " + i);
         vallist.add(new Double(i));
     }
     
     public void add(long l) {
-       System.out.println("Statistics: registering long value " + l);
        vallist.add(new Double(l));
     }
     
@@ -56,11 +65,11 @@ public class Statistics {
         double mean = average();
         double diffSquared = 0d;
         double totalDiffSquared = 0d;
-        int size = vallist.size();
+        
         array = vallist.toArray();
+        int size = array.length;
         
         if(size<=1) {
-            System.out.println("Statistics: throwing exception");
             throw new StatisticsException("Standard Deviation undefined for one or fewer samples");
         }
         for(int i = 0; i<size; i++) {
@@ -73,4 +82,8 @@ public class Statistics {
         return result;
     }
    
+    public int samples() {
+        int size = vallist.toArray().length;
+        return size;
+    }
 }
