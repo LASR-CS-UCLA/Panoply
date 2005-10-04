@@ -141,6 +141,8 @@ public class PolicyManager extends EventReceiver implements Runnable {
                 try{
                 if(evt instanceof PolicyEvent)
                 {
+                    if(Debug.on)
+                        Debug.println("Policy Manager: Received POLICY negotiation event");
                     PolicyEvent pevt = (PolicyEvent)evt;
                     NegotiationMessage nme = pevt.coreMessage();
                     /*StringTokenizer st = new StringTokenizer(pevt.eventproducer.toString(),":");
@@ -203,6 +205,8 @@ public class PolicyManager extends EventReceiver implements Runnable {
                         }
                         else
                         {
+                            if(Debug.on)
+                                Debug.println("Policy Manager: Getting negotiation thread");
                             n = connectionMap.get(esrc);
                             if(n.isi == null)
                                 if(atch != null)
@@ -226,6 +230,8 @@ public class PolicyManager extends EventReceiver implements Runnable {
                         connectionMap.put(cje.eventproducer.toString(),n);
                         // Assert candidacy in the database through that thread
                         n.controller.assertCandidacy("'" + cje.eventproducer.toString() + "'");
+                        if(Debug.on)
+                            Debug.println("Policy Manager: Recorded new candidate sphere: " + cje.eventproducer);
                     }
                 }
                 else if(evt instanceof ContextEvent)
@@ -252,6 +258,8 @@ public class PolicyManager extends EventReceiver implements Runnable {
     {
         /*StringTokenizer st = new StringTokenizer(destID.toString(),":");
         String dest = st.nextToken();*/
+        if(Debug.on)
+            Debug.println("Policy Manager: Preparing to negotiate with " + destID);
         String dest = destID.toString();
         Negotiation n = new Negotiation(this, dest, false);
         connectionMap.put(dest,n);
@@ -262,6 +270,8 @@ public class PolicyManager extends EventReceiver implements Runnable {
         n.start();
         je.eventproducer = (SphereID)(je.getAttachment());
         je.setAttachment(nm);
+        if(Debug.on)
+            Debug.println("Policy Manager: Preparation complete");
         return je;
     }
 
@@ -286,6 +296,8 @@ public class PolicyManager extends EventReceiver implements Runnable {
         {
             PolicyEvent pevt = (PolicyEvent)evt;
             boolean rel = caller.controller.isRelation(pevt.coreMessage().getDst());
+            if(Debug.on)
+                Debug.println("Policy Manager: Sending off negotiation manager ; " + rel);
             if(rel)
                 localSphereManager.queueEvent(evt);
             else
