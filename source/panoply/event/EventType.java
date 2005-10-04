@@ -25,7 +25,8 @@ public class EventType implements Serializable{
     public final static int STATE = 8;
     public final static int HEARTBEAT = 9;
     public final static int CONTEXT = 10;
-    public final static int VALUES = 11;
+    public final static int LOCATION = 11;
+    public final static int VALUES = 12;
     
     public int val;
     

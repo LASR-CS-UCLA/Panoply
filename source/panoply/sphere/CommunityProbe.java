@@ -13,7 +13,7 @@ import panoply.utils.debug.*;
 
 public class CommunityProbe extends EventReceiver implements Runnable{
     Thread myThread;
-    PriorityBlockingQueue eventQueue;
+    PriorityBlockingQueue<Event> eventQueue;
     boolean shutdown = false;
     boolean probing = false;
     
@@ -27,9 +27,10 @@ public class CommunityProbe extends EventReceiver implements Runnable{
     
     public CommunityProbe(SphereManager sm) {
         this.sm = sm;
-        eventQueue = new PriorityBlockingQueue(100);
+        eventQueue = new PriorityBlockingQueue<Event>(100);
         myThread = new Thread(this);
-        Debug.println("Starting CommunityProbe");
+	if(Debug.on)
+	    Debug.println("Starting CommunityProbe");
         myThread.start();
         
     }

@@ -1,0 +1,289 @@
+package panoply.location;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileReader;
+import java.io.StreamTokenizer;
+
+import java.lang.Exception;
+import java.lang.Float;
+import java.lang.Math;
+import java.lang.String;
+
+import java.util.concurrent.PriorityBlockingQueue;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Set;
+import java.util.Vector;
+
+import org.placelab.core.BeaconReading;
+import org.placelab.core.WiFiReading;
+
+import panoply.event.*;
+import panoply.sphere.*;
+import panoply.utils.debug.*;
+
+public class SemanticLocationMapper implements Runnable {
+    HashMap<String,HashMap<String,Vector<Float>>> macLocs;
+    HashMap<String,Vector<Float>> locSigVectors;
+    HashMap<String,Float> locVotes;
+    HashMap<String,Float> candidates;
+
+    public final static String TheVoid = "TheVoid";
+
+    SphereManager sm;
+    Thread slmThread;
+    PriorityBlockingQueue<Event> eventQueue;
+
+    long windowSize;
+
+    public void init() {
+	macLocs = new HashMap<String,HashMap<String,Vector<Float>>>();
+	locVotes = new HashMap<String,Float>();
+	candidates = new HashMap<String,Float>();
+
+	eventQueue = new PriorityBlockingQueue<Event>(100);
+        slmThread = new Thread(this);
+
+	SpherePrefs.getIntProperty("SemanticLocationMapperWindow", 8000);
+    }
+
+    public SemanticLocationMapper(SphereManager sm) {
+	init();
+	this.sm = sm;
+    }
+
+    public SemanticLocationMapper(SphereManager sm,
+				  Vector<File> locationFiles) {
+	init();
+	this.sm = sm;
+	loadLocationFiles(locationFiles);
+
+	if(Debug.on) 
+	    Debug.println("Starting SemanticLocationMapper");
+	slmThread.start();
+    }
+
+    public SemanticLocationMapper(Vector<File> locationFiles) {
+	init();
+	loadLocationFiles(locationFiles);
+    }
+    
+    public int[] getEventInterest() {
+        return new int[] {EventType.EXTERNAL}; 
+    }
+    
+    public String[] getSupplementalEventInterest() {
+        return null;
+    }
+
+    public void queueEvent(Event evt) {
+        if((evt.getSubTypeVal() != EventSubType.DISCOVERY))
+            return;
+        else { 
+            synchronized(eventQueue) {
+		eventQueue.offer(evt);
+		eventQueue.notifyAll();
+            }
+        }
+    }
+
+    public void run() {
+	Event evt;
+	BeaconReading[] brs;
+	String result;
+	
+	while(true) {
+	    synchronized(eventQueue) {
+		evt = (Event) eventQueue.poll();
+		if(evt == null) {
+		    try {
+			eventQueue.wait();
+		    } catch (InterruptedException e) {
+			e.printStackTrace();
+		    }
+		    continue;
+		} else {
+		    brs = (BeaconReading[]) evt.getAttachment();
+		    result = estimateLocation(brs);
+		    System.err.println(result);
+		}
+	    }
+	}
+    }
+
+    public void loadLocationFiles(Vector<File> locationFiles) {
+	String location = null;
+
+	Float signalStrength = null;
+
+	Iterator<File> i;
+	File f = null;
+
+	StreamTokenizer st = null;
+
+	for(i = locationFiles.iterator(); i.hasNext();) {
+	    f = i.next();
+	    
+	    if(!macLocs.containsKey(f.getName())){
+		locSigVectors = new HashMap<String,Vector<Float>>();
+		macLocs.put(f.getName(), locSigVectors);
+	    } else {
+		locSigVectors = macLocs.get(f.getName());
+	    }
+
+	    try {
+		st = new StreamTokenizer(new FileReader(f));
+		
+		while(st.nextToken() != st.TT_EOF) {
+		    assert(st.ttype == st.TT_WORD);
+		    location = st.sval;
+		    
+		    st.nextToken();
+		    assert(st.ttype == st.TT_NUMBER);
+		    signalStrength = new Float(st.nval);
+		    
+		    //System.err.println(location);
+		    if(!locSigVectors.containsKey(location)) {
+			locSigVectors.put(location, new Vector<Float>());
+		    }
+		    locSigVectors.get(location).add(signalStrength);
+		}
+
+	    } catch(Exception e) {
+		e.printStackTrace();
+	    }
+
+	}
+	//	for(Object so : macLocs.keySet()) {
+	    //System.err.println("Database: " + so);
+	//	}
+    }
+
+    public String estimateLocation(BeaconReading[] brs) {
+	WiFiReading wfr;
+
+	String mac;
+	String location;
+	int signalStrength;
+	Set locations;
+	    
+	float magnitude;
+	float proximity;
+	float totalProx;
+	int exactMatches;
+	float maxProximity;
+
+	float weightedVote;
+	float maxVotes;
+	float votes;
+
+	Vector<String> winners = new Vector<String>();
+	String result = "";
+
+	locVotes.clear();
+	locVotes.put(TheVoid, new Float(0));
+
+	for(BeaconReading br : brs) {
+	    magnitude = 0;
+	    proximity = 0;
+	    totalProx = 0;
+	    exactMatches = 0;
+	    maxProximity = 0;
+	    candidates.clear();
+
+	    wfr = (WiFiReading) br;
+
+	    mac = wfr.getBssid().toUpperCase();
+	    signalStrength = wfr.getNormalizedSignalStrength();
+	    
+	    if(Debug.on)
+		Debug.println("Checking reading for MAC: " + mac);
+
+	    if(macLocs.containsKey(mac)) {
+		locSigVectors = macLocs.get(mac);
+		
+		for(Object loc : locSigVectors.keySet()) {
+		    location = (String) loc;
+		    maxProximity = 0;
+
+		    for(float sig: locSigVectors.get(location)) {
+			magnitude = Math.abs(signalStrength - sig);
+
+			if(magnitude == 0) {
+			    proximity = Float.POSITIVE_INFINITY;
+			    exactMatches++;
+			    break;
+			}
+			
+			proximity = 1 / magnitude;
+			if(maxProximity < proximity) {
+			    maxProximity = proximity;
+			}
+		    }
+		    candidates.put(location, proximity);
+		}
+		totalProx += maxProximity;
+	    } else if(Debug.on)
+		Debug.println("MAC not found in training data.");
+
+	    for(Object loc : candidates.keySet()) {
+		location = (String) loc;
+		weightedVote = 0;	
+		
+		if(locVotes.containsKey(location)) {
+		    weightedVote = locVotes.get(location);
+		}
+		
+		if(exactMatches == 0) {
+		    weightedVote += candidates.get(location) / totalProx;
+		} else {
+		    if(candidates.get(location) == Float.POSITIVE_INFINITY) {
+			weightedVote += 1 / exactMatches;
+		    }
+		}
+		locVotes.put(location, weightedVote);
+	    }
+	    if(candidates.isEmpty()) {
+		locVotes.put(TheVoid, locVotes.get(TheVoid) + 1);
+	    }
+	}
+
+	maxVotes = 0;
+
+	for(Object loc : locVotes.keySet()) {
+	    location = (String) loc;
+	    votes = locVotes.get(location);
+	    
+	    if(Debug.on)
+		Debug.println("Tallying votes: " + votes + "\t" + location);
+	    
+	    if(maxVotes < votes) {
+		maxVotes = votes;
+		winners.clear();
+		winners.add(location);
+	    } else if(maxVotes == votes){
+		winners.add(location);
+	    }
+	}
+
+	for(String winner : winners) {
+	    result += winner + " has " + locVotes.get(winner) + " votes\n";
+	}
+
+	return result;
+    }
+
+    //    public void clearVotes() {
+    //	locVotes = new HashMap<String,Float>();
+    //    }
+    
+    //    public void vote(String location, float vote) {
+    //if(locVotes.containsKey(location)) {
+    //	    locVotes.put(location, locVotes.get(location) + vote);
+    //	} else {
+    //    locVotes.put(location, vote);
+    //	}
+	
+    //    }
+}
