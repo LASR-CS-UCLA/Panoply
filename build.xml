@@ -32,51 +32,10 @@ Any modifications will be overwritten.
 <target depends="init" name="build">
 <echo message="${ant.project.name}: ${ant.file}"/>
 <javac destdir="bin">
+<compilerarg value="-Xlint:unchecked"/>
 <src path="source"/>
 <exclude name="panoply/policy/"/>
 <classpath refid="project.classpath"/>
 </javac>
-</target>
-<target name="Doorman">
-<java classname="panoply.doorman.Doorman" failonerror="true" fork="yes">
-<classpath refid="project.classpath"/>
-</java>
-</target>
-<target name="Sphere">
-<java classname="panoply.sphere.Sphere" failonerror="true" fork="yes">
-<arg value="yeager_laptop"/>
-<arg value="eth1"/>
-<classpath refid="project.classpath"/>
-</java>
-</target>
-<target name="JoinManager">
-<java classname="panoply.doorman.JoinManager" failonerror="true" fork="yes">
-<classpath refid="project.classpath"/>
-</java>
-</target>
-<target name="TestApp">
-<java classname="panoply.test.TestApp" failonerror="true" fork="yes">
-<classpath refid="project.classpath"/>
-</java>
-</target>
-<target name="TestApp2">
-<java classname="panoply.test.TestApp2" failonerror="true" fork="yes">
-<classpath refid="project.classpath"/>
-</java>
-</target>
-<target name="MediaRemote">
-<java classname="panoply.test.MediaRemote" failonerror="true" fork="yes">
-<classpath refid="project.classpath"/>
-</java>
-</target>
-<target name="XmmsController">
-<java classname="panoply.test.XmmsController" failonerror="true" fork="yes">
-<classpath refid="project.classpath"/>
-</java>
-</target>
-<target name="Connector">
-<java classname="panoply.test.Connector" failonerror="true" fork="yes">
-<classpath refid="project.classpath"/>
-</java>
 </target>
 </project>
