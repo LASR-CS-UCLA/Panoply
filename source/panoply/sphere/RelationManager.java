@@ -151,7 +151,7 @@ public class RelationManager extends EventReceiver implements Runnable {
                 // Sending JOIN request
                 oos.writeObject(je_query);
                 oos.flush();
-                if(Debug.on) Debug.println("RelationManager: wrote out join object");
+                if(Debug.on) Debug.println("RelationManager: Written out join object");
                 
                 Event ob = (Event) ois.readObject();
             
@@ -178,13 +178,6 @@ public class RelationManager extends EventReceiver implements Runnable {
                 }
                 if(Debug.on)
                     Debug.println("RelationManager: Join APPROVAL from sphere " + sh.sphereid);
-
-                // Finalize Policy Manager state after successful join
-
-                // TODO - This point in code is never reached if Join Reply does
-                // not arrive; possible indication
-                // of join failure could be a timeout
-                sm.policymanager.commitRelation(destID, MemberEvent.PARENT);
                 // NEGOTIATION end
 
                 if (Debug.on)
@@ -203,6 +196,8 @@ public class RelationManager extends EventReceiver implements Runnable {
                     oldparent.disconnect();
                     parents.remove(idx);
                 }
+                else    // Finalize Policy Manager state after successful join
+                    sm.policymanager.updateRelation(destID, MemberEvent.PARENT, 0);
                 parents.add((EventReceiver) sh);
                 if (Debug.on)
                     Debug.println("RelationManager: added parent "
