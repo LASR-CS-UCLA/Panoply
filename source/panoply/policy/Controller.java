@@ -17,13 +17,16 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
+import java.security.cert.Certificate;
 import java.security.cert.X509Certificate;
 import java.util.Enumeration;
 import java.util.Hashtable;
 import java.util.StringTokenizer;
 import java.util.Vector;
 
+import jpl.Compound;
 import jpl.Query;
+import jpl.Util;
 
 import panoply.event.MemberEvent;
 import panoply.sphere.Sphere;
@@ -121,22 +124,6 @@ class Controller
 		}
 	}
 	
-	Object getReqStatus(int key, int flag)
-	{
-		if(flag == MADE)
-		{
-			if(reqMadeStatus == null)
-				return "";
-			return reqMadeStatus.get(java.lang.Integer.toString(key));
-		}
-		else
-		{
-			if(reqRecvStatus == null)
-				return "";
-			return reqRecvStatus.get(java.lang.Integer.toString(key));
-		}
-	}
-	
 	boolean setReqStatus(int key, Object val, int flag)
 	{
 		if(flag == MADE)
@@ -158,6 +145,22 @@ class Controller
 			return true;
 		}
 	}
+    
+    Object getReqStatus(int key, int flag)
+    {
+        if(flag == MADE)
+        {
+            if(reqMadeStatus == null)
+                return "";
+            return reqMadeStatus.get(java.lang.Integer.toString(key));
+        }
+        else
+        {
+            if(reqRecvStatus == null)
+                return "";
+            return reqRecvStatus.get(java.lang.Integer.toString(key));
+        }
+    }
 	
 	int uniqueReqID(String req)
 	{
@@ -445,7 +448,19 @@ class Controller
 						query = query + "," + format(ent[id],recv.getSrc());
 				}
 				else if(op.equals("q"))
+                {
 					query = query + "," + ent[id];
+                    Vector qelems = pEngine.getTokens((Compound)(Util.textToTerm(ent[id])));
+                    for(int i=0;i<qelems.size();i++)
+                        query = query + "," + format("accessInfo(" + (qelems.elementAt(i)).toString() + ")",recv.getSrc());
+                }
+                Vector vp = recv.extras(eid[id]);
+                for(int i=0;i<vp.size();i++)
+                {
+                    Object oi = vp.elementAt(i);
+                    if(oi instanceof String)
+                        query = query + "," + oi.toString();
+                }
 				return query;
 			}
 			// Cycle through all requests
@@ -466,8 +481,19 @@ class Controller
 						query = query + "," + format(ent[i],recv.getSrc());
 				}
 				else if(op.equals("q"))
+                {
 					query = query + "," + ent[i];
-					//query = query + "," + format(ent[i],recv.getSrc());
+                    Vector qelems = pEngine.getTokens((Compound)(Util.textToTerm(ent[i])));
+                    for(int j=0;j<qelems.size();j++)
+                        query = query + "," + format("accessInfo(" + (qelems.elementAt(j)).toString() + ")",recv.getSrc());
+                }
+                Vector vp = recv.extras(eid[i]);
+                for(int j=0;j<vp.size();j++)
+                {
+                    Object oi = vp.elementAt(j);
+                    if(oi instanceof String)
+                        query = query + "," + oi.toString();
+                }
 			}
 			return query;
 		}
@@ -494,7 +520,7 @@ class Controller
 	}
 
 	private String stripID(String s)
-	{
+	{  // Note: (If we change this code) 's' will be a clause followed by other clauses separated by a ":"
 	    String pre,post;
 	    pre = s.substring(0,s.indexOf('(') + 1);
 	    post = s.substring(s.indexOf(',',s.indexOf('(')) + 1);
@@ -528,7 +554,7 @@ class Controller
 		 * that can be globally understood; select a set of items that are 
 		 * functionally complete in terms of satisfying the request. 
 		 */
-		v = pEngine.getValidOptionsRecursively(localPolicy,pol,unif);
+		v = pEngine.getValidOptionsRecursively(localPolicy,pol,unif,null,null,null);
         int marker = 0;
 		for(int j=0;j<v.size();j++)
 		{
@@ -536,7 +562,9 @@ class Controller
 			for(int k=0;k<arg.size();k++)
 			{
 				String s = (arg.elementAt(k)).toString();
-				boolean rtest = pEngine.requestable(s,destID);
+                String st = (new StringTokenizer(s,":")).nextToken();
+                //boolean rtest = pEngine.requestable(s,destID);
+				boolean rtest = pEngine.requestable(st,destID);
 				if(rtest)
 				{	// Maybe there are some requests that don't invove IDs;
 				    // If we discover such later on, add code to handle them.
@@ -565,7 +593,8 @@ class Controller
                 }
                 vv.setElementAt(arg,i);
             }
-            alternatives.put(Integer.toString(ref),vv);
+            if(vv.size() > 0)
+                alternatives.put(Integer.toString(ref),vv);
         }
 		return res;
 	}
@@ -602,14 +631,16 @@ class Controller
 	}
 	
 	NegotiationMessage clearOffersToMessage(NegotiationMessage reply)
-	{
+	{  // Assume 'reply' is of type OFFER
 		Enumeration keys = requestsRecv.keys();
 		Vector markedForRemoval = new Vector(0,1);
 		for(int i=0;i<requestsRecv.size();i++)
 		{
 			String ind = (keys.nextElement()).toString();
 		    int index = java.lang.Integer.parseInt(ind);
-		    String off = getStoredRequest(index,RECV);
+		    String offer = getStoredRequest(index,RECV);
+            StringTokenizer offst = new StringTokenizer(offer,":");
+            String off = offst.nextToken();
 			Object st = getReqStatus(java.lang.Integer.parseInt(ind),RECV);
 			if(st.getClass() == (new String("")).getClass())
 			{
@@ -619,7 +650,14 @@ class Controller
 					reply.addEntry(sts,index);
 					markedForRemoval.add(ind);
                     if(sts.equals("true"))
+                    {
                         checkMemberRequest(off);
+                        while(offst.hasMoreTokens())
+                        {
+                            String ofex = offst.nextToken();
+                            reply = handleExtra(reply,index,ofex);
+                        }
+                    }
 				}
 			}
 			else
@@ -641,6 +679,7 @@ class Controller
 	
 	private void checkMemberRequest(String reqName)
     {
+        // REMEMBER: 'reqName' might have support strings following it separated by colons.
         if((reqName.trim()).startsWith("member"))
             success = true;
     }
@@ -657,7 +696,16 @@ class Controller
 			String rqent[] = req.entries();
 			for(int i=0;i<req.numberOfEntries();i++)
 			{
-				queueRequest((req.entries())[i],ids[i],-1,RECV);
+                Vector rex = req.extras(ids[i]);
+                String rq = rqent[i];
+                for(int j=0;j<rex.size();j++)
+                {
+                    Object re = rex.elementAt(j);
+                    if(re instanceof String)
+                        rq = rq + ":" + re.toString();
+                }
+				queueRequest(rq,ids[i],-1,RECV);
+                // Parse 'extra'; check for strings and append them with colon delimiters
 				setReqStatus(ids[i],"",RECV);
 			}
 			Hashtable ht = new Hashtable();
@@ -682,6 +730,30 @@ class Controller
 						 */
 						String reqStr = makeQuery(rqent[i]);
 						Vector st = new Vector(0,1);
+                        
+                        /* First check if we know enough about this request and can satisfy it before trying to satisfy it.
+                         * Use extras from the received message to make this judgement.
+                         */
+                        Vector rex = req.extras(ids[i]);
+                        String support = "";
+                        for(int j=0;j<rex.size();j++)
+                        {
+                            Object re = rex.elementAt(j);
+                            if(re instanceof String)
+                            {
+                                if(support.equals(""))
+                                    support = re.toString();
+                                else
+                                    support = support + ":" + re.toString();
+                            }
+                        }
+                        QueryResult supq = pEngine.queryResult("",support);
+                        if(supq.count < 0)
+                        {
+                            setReqStatus(ids[i],"false",RECV);
+                            continue;
+                        }
+                        
 						if(!privacyReq())
 						{	// Send policy
 							reply.setType(NegotiationMessageType.POLICY);
@@ -712,10 +784,15 @@ class Controller
 						}
 						for(int j=0;j<st.size();j++)
 						{
+                            // Extract support string and put it as extra; change rmade to be the first token
 							String rmade = (st.elementAt(j)).toString();
-							int rnum = uniqueReqID(rmade);
-							reply.addEntry(rmade, rnum);
+                            StringTokenizer rst = new StringTokenizer(rmade,":");
+                            String reqmade = rst.nextToken();
+							int rnum = uniqueReqID(reqmade);
+							reply.addEntry(reqmade, rnum);
 							reply.setOption("r", rnum);
+                            while(rst.hasMoreTokens())
+                                reply.attachExtra(rnum, rst.nextToken());
 							queueRequest(rmade,rnum,ids[i],MADE);
 							setReqStatus(rnum,"",MADE);
 						}
@@ -743,6 +820,16 @@ class Controller
                 {
 					reply.addEntry("true", ids[i]);
                     checkMemberRequest((req.entries())[i]);
+                    Vector v = req.extras(ids[i]);
+                    for(int j=0;j<v.size();j++)
+                    {
+                        Object o = v.elementAt(j);
+                        if(o instanceof String)
+                        {
+                            String s = o.toString();
+                            reply = handleExtra(reply,ids[i],s);
+                        }
+                    }
                 }
 				else if(((String)(req.getOption(ids[i]))).equals("q"))
 				{
@@ -758,7 +845,20 @@ class Controller
 		}
 		return reply;
 	}
-	
+
+    public NegotiationMessage handleExtra(NegotiationMessage nm, int id, String ext)
+    {
+        String pred = pEngine.getPredName(ext);
+        if(pred.equals("certificate"))
+        {
+            Certificate c = Helper.getCert(pEngine.getArgument(ext,1));
+            nm = Helper.attachCertToMessage(nm,id,c);
+        }
+        return nm;
+    }
+    	
+    // Update status of requests received only with "true" or variable bindings. Any rejects ("false") will be declared in
+    // the 'processOffer' method.
 	void updateReqsRecv()
 	{
 		/* Maybe we need to associate request made with a request received
@@ -781,8 +881,12 @@ class Controller
 			if(st.getClass() == (new String("")).getClass() && st.equals(""))
 			{
 			    stub.flush();
-			    stub.addEntry(req,index);
+                StringTokenizer rst = new StringTokenizer(req,":");
+                String reqrecv = rst.nextToken();
+                stub.addEntry(reqrecv,index);
 			    stub.setOption("r",index);
+                while(rst.hasMoreTokens())
+                    stub.attachExtra(index, rst.nextToken());
 			    String query = generateLocalQuery(stub,0);
 			    qr = pEngine.queryResult("",query);
                 
@@ -817,8 +921,48 @@ class Controller
 		{
 			int id = offID[i];
 			String offer = offEnt[i];
-			String request = new String(getStoredRequest(id,MADE));
-			requestsMade.remove(java.lang.Integer.toString(id));
+			String requested = new String(getStoredRequest(id,MADE));
+            StringTokenizer reqst = new StringTokenizer(requested,":");
+            String request = reqst.nextToken();
+            Vector offext = new Vector(0,1);
+            offext = off.extras(id);
+            Vector rex = new Vector(0,1);
+            while(reqst.hasMoreTokens())
+            {
+                String roff = reqst.nextToken();
+                rex.addElement(roff);
+                /*if(Debug.on)
+                {
+                    if(offer.equals("true"))
+                    {
+                        Debug.println("Controller: Received offer: " + roff);
+                        Vector v = off.extras(id);
+                        Debug.println("Controller: Number of Extras: " + v.size());
+                        for(int exi=0;exi<v.size();exi++)
+                        {
+                            Object exx = v.elementAt(exi);
+                            if(exx instanceof Certificate)
+                                Debug.println("Controller: Certificate: " + (Certificate)exx);
+                        }
+                    }
+                }*/
+            }
+
+            requestsMade.remove(java.lang.Integer.toString(id));
+
+            // For each request support predicate, check if a satisfying Object exists in 'offext'
+            boolean supportFlag = true;
+            for(int j=0;j<rex.size();j++)
+            {
+                if(!checkProof(rex.elementAt(j).toString(),offext))
+                {
+                    supportFlag = false;
+                    break;
+                }
+            }
+            if(!supportFlag)
+                offer = "false";
+            
 			if(offer.equals("true"))
 			{
 				// Extract info from packet, and proof of compliance.
@@ -854,10 +998,15 @@ class Controller
                         NegotiationMessage mreq = createMessage(NegotiationMessageType.REQUEST);
                         for(int j=0;j<altReq.size();j++)
                         {
+                            // Extract support string and put it as extra; change rmade to be the first token
                             String rmade = (altReq.elementAt(j)).toString();
-                            int rnum = uniqueReqID(rmade);
-                            mreq.addEntry(rmade, rnum);
+                            StringTokenizer rst = new StringTokenizer(rmade,":");
+                            String reqmade = rst.nextToken();
+                            int rnum = uniqueReqID(reqmade);
+                            mreq.addEntry(reqmade, rnum);
                             mreq.setOption("r", rnum);
+                            while(rst.hasMoreTokens())
+                                mreq.attachExtra(rnum, rst.nextToken());
                             queueRequest(rmade,rnum,assoc,MADE);
                             setReqStatus(rnum,"",MADE);
                         }
@@ -889,19 +1038,53 @@ class Controller
 			return createMessage(NegotiationMessageType.TERMINATE);
 		
 	    // We still have requests to satisfy. Clear backlog and send offer as reply.
+        
 		NegotiationMessage moff = createMessage(NegotiationMessageType.OFFER);
 		updateReqsRecv();
 		moff = clearOffersToMessage(moff);
 		return moff;
 	}
 	
-	private Vector nextAlternativeRequests(int ref)
+    // For request support predicate, check if a satisfying Object exists in 'plist'
+	private boolean checkProof(String req, Vector plist)
+    {
+        String pred = pEngine.getPredName(req);
+        if(pred.equals("certificate"))
+        {
+            String cname = pEngine.getArgument(req,1);
+            // HACK-HACK-HACK (just for testing). Commented out in the general case.
+            /*if(cname.equals("boelter"))
+                return true;*/
+            // END of HACK
+            for(int i=0;i<plist.size();i++)
+            {
+                Object pel = plist.elementAt(i);
+                if(pel instanceof Certificate)
+                {
+                    Certificate c = (Certificate) pel;
+                    boolean ret = Helper.validCertificate(c);
+                    if(ret)
+                        return true;
+                }
+            }
+        }
+        
+        /* We can also deal with predicates that deal with multiple arguments.
+         * We must then scan the list for the presence of multiple objects and check the proof through a Helper method.
+         */
+        
+        return false;
+    }
+
+    private Vector nextAlternativeRequests(int ref)
     {
         Object alt = alternatives.get(Integer.toString(ref));
         if(alt == null)
             return null;
         Vector valt = (Vector)alt;
-        Vector ret = (Vector)(valt.remove(0));
+        Vector ret = null;
+        if(valt.size() > 0)
+            ret = (Vector)(valt.remove(0));
         if(valt.size() == 0)
             alternatives.remove(Integer.toString(ref));
         return ret;
@@ -926,16 +1109,42 @@ class Controller
             return true;
     }
     
-    public void updateRelationship(int relType)
+    public void updateRelationship(int relType, int status)
     {
+        // 'status' = 0 if we want to update or add a relationship, and 1 if we want to remove a relationship
+        
+        // Testing location query
+        /*QueryResult qr = pEngine.queryResult("","location(X)");
+        if(Debug.on)
+            Debug.println("Controller: My location = " + qr.count);
+        if(Debug.on && qr.count > 0)
+            Debug.println("Controller: My location = " + qr.result[0].get("X"));*/
+        
         String dst = "";
         QueryResult res = pEngine.queryResult("","negotiator('" + negThreadName + "',P)");
         if(res.count == 1)
             dst = (res.result[0].get("P")).toString();
-        if(relType == MemberEvent.CHILD)
-            pEngine.addStatement("childSphere(" + dst + ")");
-        if(relType == MemberEvent.PARENT)
-            pEngine.addStatement("parentSphere(" + dst + ")");
-        pEngine.removeStatement("candidateSphere(" + dst + ")");
+        if(status == 0)
+        {
+            if(relType == MemberEvent.CHILD)
+                pEngine.addStatement("childSphere(" + dst + ")");
+            if(relType == MemberEvent.PARENT)
+                pEngine.addStatement("parentSphere(" + dst + ")");
+            pEngine.removeStatement("candidateSphere(" + dst + ")");
+            /*Query q = new Query("catch((listing(childSphere)),ErrotTrap,fail)");
+            q.oneSolution();
+            q = new Query("catch((listing(parentSphere)),ErrotTrap,fail)");
+            q.oneSolution();*/
+        }
+        if(status == 1)
+        {
+            pEngine.removeStatement("childSphere(" + dst + ")");
+            pEngine.removeStatement("parentSphere(" + dst + ")");
+            pEngine.removeStatement("negotiator('" + negThreadName + "'," + dst + ")");
+            /*Query q = new Query("catch((listing(childSphere)),ErrotTrap,fail)");
+            q.oneSolution();
+            q = new Query("catch((listing(parentSphere)),ErrotTrap,fail)");
+            q.oneSolution();*/
+        }
     }
 }
