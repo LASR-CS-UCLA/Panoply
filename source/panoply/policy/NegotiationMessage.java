@@ -15,6 +15,8 @@ import java.io.*;
 import java.security.cert.Certificate;
 import java.util.*;
 
+import panoply.utils.debug.Debug;
+
 public class NegotiationMessage implements Serializable
 {
 	public static final long serialVersionUID = 17299271;
@@ -48,7 +50,7 @@ public class NegotiationMessage implements Serializable
 	String entry[] = new String[MAX_ENTRIES];
 	int entryID[] = new int[MAX_ENTRIES];
 
-	// Additional supporting policy statements and caveats
+	// Additional supporting policy statements and caveats. Each value is a Vector
 	Hashtable extra = new Hashtable(MAX_SUPPORT);
 
 	// Any extra information (to interpret entries above,
@@ -197,6 +199,20 @@ public class NegotiationMessage implements Serializable
                 for(int j=0;j<hta.length;j++)
                     s = s + ":" + hta[j];
             }
+            Vector vp = extras(entryID[i]);
+            String ext = "";
+            for(int j=0;j<vp.size();j++)
+            {
+                Object ob = vp.elementAt(j);
+                if(ob instanceof String)
+                {
+                    if(ext.equals(""))
+                        ext = ob.toString();
+                    else
+                        ext = ext + "," + ob.toString();
+                }
+            }
+            s = s + ":" + ext;
         }
         s = s + "\n--------------------------\n";
 		return s;
@@ -206,9 +222,8 @@ public class NegotiationMessage implements Serializable
     {
         if(!extra.containsKey(java.lang.Integer.toString(ID)) && extra.size() == MAX_SUPPORT)
             return false;
-        Object store = extra.get(ID);
         Vector v;
-        if(store == null)
+        if(!(extra.containsKey(java.lang.Integer.toString(ID))))
         {
             v = new Vector(0,1);
             v.addElement(o);
@@ -216,9 +231,22 @@ public class NegotiationMessage implements Serializable
         }
         else
         {
-            v = (Vector)store;
+            v = (Vector) (extra.get(ID));
             v.addElement(o);
         }
         return true;
+    }
+    
+    public Vector extras(int ID)
+    {
+        if(extra.isEmpty())
+            return new Vector(0,1);
+        Object o = extra.get(java.lang.Integer.toString(ID));
+        if(o == null)
+            return new Vector(0,1);
+        if(o instanceof Vector)
+            return (Vector) o;
+        else
+            return new Vector(0,1);
     }
 }
