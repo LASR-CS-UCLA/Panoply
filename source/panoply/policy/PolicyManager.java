@@ -64,6 +64,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
         argv[5] = "true";
         Prolog.set_default_init_args(argv);
         Helper.spherePassword = localSphereManager.password;
+        Helper.smObject = localSphereManager; 
         
         // Record certificates we have and assert in our database
         try {
@@ -141,8 +142,6 @@ public class PolicyManager extends EventReceiver implements Runnable {
                 try{
                 if(evt.getType().val == EventType.POLICY)
                 {
-                    if(Debug.on)
-                        Debug.println("Policy Manager: Received POLICY negotiation event");
                     PolicyEvent pevt = (PolicyEvent)evt;
                     NegotiationMessage nme = pevt.coreMessage();
                     /*StringTokenizer st = new StringTokenizer(pevt.eventproducer.toString(),":");
@@ -205,8 +204,6 @@ public class PolicyManager extends EventReceiver implements Runnable {
                         }
                         else
                         {
-                            if(Debug.on)
-                                Debug.println("Policy Manager: Getting negotiation thread");
                             n = connectionMap.get(esrc);
                             if(n.isi == null)
                                 if(atch != null)
@@ -223,15 +220,11 @@ public class PolicyManager extends EventReceiver implements Runnable {
                     if(att != null && cevt.getSubType().val == EventSubType.IN)
                     {
                         JoinEvent cje = (JoinEvent)att;
-                        if(Debug.on)
-                            Debug.println("Policy Manager: Recording new candidate sphere: " + cje.eventproducer);
                         // Create negotiation thread here
                         Negotiation n = new Negotiation(this, cje.eventproducer.toString(), false); // Handle the constructor
                         connectionMap.put(cje.eventproducer.toString(),n);
                         // Assert candidacy in the database through that thread
                         n.controller.assertCandidacy("'" + cje.eventproducer.toString() + "'");
-                        if(Debug.on)
-                            Debug.println("Policy Manager: Recorded new candidate sphere: " + cje.eventproducer);
                     }
                 }
                 else if(evt instanceof ContextEvent)
@@ -244,6 +237,24 @@ public class PolicyManager extends EventReceiver implements Runnable {
                     else
                         if(Debug.on)
                             Debug.println("Policy Manager: Unknown ContextEvent! Discarding.");
+                }
+                else if(evt instanceof StateEvent)
+                {
+                    StateEvent seresp = (StateEvent) evt;
+                    String[] map = (String[]) seresp.attachment;
+                    Helper.stateMap.put(map[0],map[1]);
+                    Helper.semaphore = false;
+                }
+                else if(evt instanceof MemberEvent)
+                {
+                    MemberEvent me = (MemberEvent) evt;
+                    if(me.getSubTypeVal() == EventSubType.UNREGISTER)
+                    {
+                        SphereHandle mesh = (SphereHandle)(me.getAttachment());
+                        if(Debug.on)
+                            Debug.println("Policy Manager: Observed the leaving of sphere " + mesh.getSphereid());
+                        updateRelation(mesh.getSphereid(),-1,1);
+                    }
                 }
                 else
                     if(Debug.on)
@@ -258,8 +269,6 @@ public class PolicyManager extends EventReceiver implements Runnable {
     {
         /*StringTokenizer st = new StringTokenizer(destID.toString(),":");
         String dest = st.nextToken();*/
-        if(Debug.on)
-            Debug.println("Policy Manager: Preparing to negotiate with " + destID);
         String dest = destID.toString();
         Negotiation n = new Negotiation(this, dest, false);
         connectionMap.put(dest,n);
@@ -270,20 +279,25 @@ public class PolicyManager extends EventReceiver implements Runnable {
         n.start();
         je.eventproducer = (SphereID)(je.getAttachment());
         je.setAttachment(nm);
-        if(Debug.on)
-            Debug.println("Policy Manager: Preparation complete");
         return je;
     }
 
-    public void commitRelation(SphereID destID, int relationType)
+    public void updateRelation(SphereID destID, int relationType, int status)
     {
         /* Add relationship information to the database of facts and policies
          * The same will be reflected in the RelationManager database.
          * 'relationType' refers to fields of class MemberEvent, such as 'CHILD' or 'PARENT'
+         * 'status' = 0 if JOIN, and 1 if LEAVE
          */
         
         Negotiation n = (Negotiation) connectionMap.get(destID.toString());
-        n.controller.updateRelationship(relationType);
+        if(status == 0)
+            n.controller.updateRelationship(relationType, 0);
+        if(status == 1)
+        {
+            n.controller.updateRelationship(relationType, 1);
+            connectionMap.remove(destID.toString());
+        }
 
         if(Debug.on)
             Debug.println("Policy Manager: Observed Relationship change");
@@ -296,8 +310,6 @@ public class PolicyManager extends EventReceiver implements Runnable {
         {
             PolicyEvent pevt = (PolicyEvent)evt;
             boolean rel = caller.controller.isRelation(pevt.coreMessage().getDst());
-            if(Debug.on)
-                Debug.println("Policy Manager: Sending off negotiation manager ; " + rel);
             if(rel)
                 localSphereManager.queueEvent(evt);
             else
@@ -319,7 +331,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
     
     public int [] getEventInterest()
     {
-        return new int[] {EventType.POLICY, EventType.DOORMAN, EventType.CONTEXT};
+        return new int[] {EventType.POLICY, EventType.DOORMAN, EventType.CONTEXT, EventType.STATE, EventType.MEMBERSHIP};
     }
     
     public String[] getSupplementalEventInterest()
