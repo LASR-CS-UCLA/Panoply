@@ -59,7 +59,7 @@ class PolicyTest
 	public static void main(String args[])
     throws Exception
 	{
-		PolicyEngine peng = new PolicyEngine("");
+		PolicyEngine peng = new PolicyEngine("sph");
 		JPL.setDTMMode(false);
 		Hashtable uni = new Hashtable();
 		uni.put("X","cat");
@@ -96,7 +96,7 @@ class PolicyTest
 		unifier.put("S","tool");
 		String head = "mem(S)";
         System.out.println(peng.replaceVar("bum(_2,_3)","S","_2"));
-		Vector requests = peng.getValidOptionsRecursively("database/PolicyTest.pl", head, unifier);
+		Vector requests = peng.getValidOptionsRecursively("database/PolicyTest.pl", head, unifier, null, null, null);
 		//Vector requests = peng.getValidOptions("database/PolicyTest.pl", head, unifier);
 		System.out.println("REQ: "+requests.size());
 		Vector v = new Vector(0,1);
@@ -150,28 +150,39 @@ class PolicyTest
             while(e.hasMoreElements())
             {
                 String ali = (e.nextElement()).toString();
-                System.out.println("Certificate alias: " + ali);
+                NegotiationMessage nm = new NegotiationMessage(NegotiationMessageType.OFFER);
+                System.out.println("Created message: " + nm);
+                nm.attachExtra(1,(X509Certificate) (ks.getCertificateChain(ali))[0]);
+                System.out.println("Updated message: " + nm);
+                System.out.println("Hashtable extra: " + nm.extra);
+                Vector nmv = (Vector) nm.extra.get("1");
+                for(int vi=0;vi<nmv.size();vi++)
+                {
+                    System.out.println("Vector element : " + vi);
+                    System.out.println("Cert in message: " + (Certificate)nmv.elementAt(vi));
+                }
+                /*System.out.println("Certificate alias: " + ali);
                 X509Certificate cert = (X509Certificate) (ks.getCertificateChain(ali))[0];
                 System.out.println("Certificate: " + cert);
                 System.out.println("Certificate Subject Principal: " + cert.getSubjectX500Principal().toString());
                 //System.out.println("Certificate Subject Principal: " + cert.getSubjectX500Principal().getName("CANONICAL"));
-                System.out.println("After : Before :: "+ cert.getNotAfter() + " : " + cert.getNotBefore());
+                System.out.println("After : Before :: "+ cert.getNotAfter() + " : " + cert.getNotBefore());*/
             }
         }
         PanoplyX509KeyManager pkm = new PanoplyX509KeyManager(ks, password);
         X509Certificate[] x5c = pkm.getCertificateChain("localsphere");
         String[] als = pkm.getServerAliases("RSA",null);
-        for(int i=0;i<als.length;i++)
+        /*for(int i=0;i<als.length;i++)
             System.out.println("Alias " + i + ": " + als[i]);
         for(int i=0;i<x5c.length;i++)
-            System.out.println("New Certificate Subject Principal: " + x5c[i].getSubjectX500Principal().toString());
+            System.out.println("New Certificate Subject Principal: " + x5c[i].getSubjectX500Principal().toString());*/
         thr t = new thr();
         while(t.isAlive());
         thr t1 = new thr();
         Hashtable unf = new Hashtable();
         unf.put("S","dummySphere");
         System.out.println("Second Order request processing\n--------------------------------");
-        requests = peng.getValidOptionsRecursively("","member(S)",unf);
+        requests = peng.getValidOptionsRecursively("","member(S)",unf, null, null, null);
         for(int j=0;j<requests.size();j++)
         {
             System.out.print("Option "+j+": ");
