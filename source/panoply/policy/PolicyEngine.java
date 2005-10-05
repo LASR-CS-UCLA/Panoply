@@ -494,7 +494,7 @@ class PolicyEngine
 	}
 	
 	// Replace variable 'ns' with variable 'os'. Assume no white spaces.
-	String replaceVar(String pred, String os, String ns)
+	synchronized String replaceVar(String pred, String os, String ns)
 	{
 	    String ret = new String(pred);
 	    if(ret.equals(ns))
