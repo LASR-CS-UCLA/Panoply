@@ -210,6 +210,14 @@ class PolicyEngine
         if(
            pred.equals("','") ||
            pred.equals("=") ||
+           pred.equals(">") ||
+           pred.equals("<") ||
+           pred.equals("=<") ||
+           pred.equals(">=") ||
+           pred.equals("=\\=") ||   // Note: Escape character used here. Might not work as desired. Use 'not' instead
+           pred.equals("=:=") ||
+           pred.equals("is") ||
+           pred.equals("not") ||
            pred.equals("clause") ||
            pred.equals("functor") ||
            pred.equals("predicate_property") ||
@@ -504,6 +512,10 @@ class PolicyEngine
         ret = StringUtils.replace(ret, "("+ns+",","("+os+",");
         ret = StringUtils.replace(ret, ","+ns+")",","+os+")");
         ret = StringUtils.replace(ret, ","+ns+",",","+os+",");
+        if(ret.startsWith(ns+","))
+            ret = os + "," + ret.substring(ns.length()+1,ret.length());
+        if(ret.endsWith(","+ns))
+            ret = ret.substring(0,ret.length()-ns.length()-1) + "," + os;
         return ret;
 	}
 	
