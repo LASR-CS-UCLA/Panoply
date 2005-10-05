@@ -139,7 +139,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
             } else
             {
                 try{
-                if(evt instanceof PolicyEvent)
+                if(evt.getType().val == EventType.POLICY)
                 {
                     if(Debug.on)
                         Debug.println("Policy Manager: Received POLICY negotiation event");
