@@ -23,13 +23,18 @@ import panoply.event.*;
 import panoply.sphere.*;
 import panoply.utils.debug.*;
 
-public class SemanticLocationMapper implements Runnable {
+public class SemanticLocationMapper extends EventReceiver implements Runnable {
     HashMap<String,HashMap<String,Vector<Float>>> macLocs;
     HashMap<String,Vector<Float>> locSigVectors;
     HashMap<String,Float> locVotes;
     HashMap<String,Float> candidates;
 
-    public final static String TheVoid = "TheVoid";
+    final static String TheVoid = "TheVoid";
+
+    static Vector<File> locationFiles = new Vector<File>();
+    static String defaultDatabaseDirName = "/home/matt/wifi-test/MAC-Database";
+    static String databaseDirName;
+    static File databaseDir;
 
     SphereManager sm;
     Thread slmThread;
@@ -51,6 +56,11 @@ public class SemanticLocationMapper implements Runnable {
     public SemanticLocationMapper(SphereManager sm) {
 	init();
 	this.sm = sm;
+	loadLocationFiles(getLocationFiles());
+	
+	if(Debug.on)
+	    Debug.println("Starting SemanticLocationMapper");
+	slmThread.start();
     }
 
     public SemanticLocationMapper(SphereManager sm,
@@ -94,6 +104,8 @@ public class SemanticLocationMapper implements Runnable {
 	String result;
 	
 	while(true) {
+	    if(Debug.on)
+		Debug.println("SemanticLocationMapper Run Loop...");
 	    synchronized(eventQueue) {
 		evt = (Event) eventQueue.poll();
 		if(evt == null) {
@@ -272,6 +284,18 @@ public class SemanticLocationMapper implements Runnable {
 	}
 
 	return result;
+    }
+
+    public Vector<File> getLocationFiles() {
+	databaseDirName = SpherePrefs.getProperty("LocationMapperTestAppDBdir",
+						  defaultDatabaseDirName);
+	databaseDir = new File(databaseDirName);
+	
+	for(File f : databaseDir.listFiles()) {
+	    locationFiles.add(f.getAbsoluteFile());
+	}
+	
+	return locationFiles;
     }
 
     //    public void clearVotes() {
