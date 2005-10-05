@@ -68,7 +68,7 @@ class PolicyEngine
 	public boolean addStatement(String fact)
 	{
         // Test if 'fact' is already present
-        QueryResult pres = queryResult("","clause(" + fact + ",P)");
+        QueryResult pres = queryResult("","clause(" + fact + ",P,Ref),clause_property(Ref, fact)");
         if(pres.count >= 0)
             return true;
 	    String qfa = "predicate_property((" + fact + "),dynamic)";
@@ -150,7 +150,7 @@ class PolicyEngine
     public boolean removeStatement(String fact)
     {
         // If 'fact' is not present, return without doing anything
-        QueryResult pres = queryResult("","clause(" + fact + ",P)");
+        QueryResult pres = queryResult("","clause(" + fact + ",P,Ref),clause_property(Ref, fact)");
         if(pres.count < 0)
             return true;
         String qfa = "predicate_property((" + fact + "),dynamic)";
@@ -205,6 +205,29 @@ class PolicyEngine
         return true;
     }
 
+    private boolean builtInPredicate(String pred)
+    {
+        if(
+           pred.equals("','") ||
+           pred.equals("=") ||
+           pred.equals("clause") ||
+           pred.equals("functor") ||
+           pred.equals("predicate_property") ||
+           pred.equals("term_variables") ||
+           pred.equals("abolish") ||
+           pred.equals("assert") ||
+           pred.equals("retract") ||
+           pred.equals("Unipred") ||
+           pred.equals("unify_with_occurs_check") ||
+           pred.equals("true") ||
+           pred.equals("false") ||
+           pred.equals("arg")
+           )
+            return true;
+        else
+            return false;
+    }
+    
 	public QueryResult queryResult(String knBase, String query)
 	{
 		if(!(knBase.equals("") || knBase.equals(getKB())))
@@ -233,11 +256,12 @@ class PolicyEngine
         Query funct = new Query("functor((" + query + "),Functor,Arity)");
         String functor = (funct.oneSolution().get("Functor")).toString();   // There'll always be exactly one solution
         funct.close();
-        if(!functor.equals("','") && !functor.equals("=") && !functor.equals("clause") && !functor.equals("functor")
+        /*if(!functor.equals("','") && !functor.equals("=") && !functor.equals("clause") && !functor.equals("functor")
                 && !functor.equals("predicate_property") && !functor.equals("term_variables")
                 && !functor.equals("abolish") && !functor.equals("assert") && !functor.equals("retract")
                 && !functor.equals("Unipred") && !functor.equals("unify_with_occurs_check")
-                && !functor.equals("true") && !functor.equals("false"))
+                && !functor.equals("true") && !functor.equals("false") && !functor.equals("arg"))*/
+        if(!builtInPredicate(functor))
         {
             Query check = new Query("clause((" + query + "),Body)");
             Hashtable[] checkSol = check.allSolutions();
@@ -257,11 +281,12 @@ class PolicyEngine
                 Query fterm = new Query("functor((" + term + "),Functor,Arity)");
                 String fname = (fterm.oneSolution().get("Functor")).toString();   // There'll always be exactly one solution
                 fterm.close();
-                if(!fname.equals("=") && !fname.equals("clause") && !fname.equals("functor")
+                /*if(!fname.equals("=") && !fname.equals("clause") && !fname.equals("functor")
                         && !fname.equals("predicate_property") && !fname.equals("term_variables")
                         && !fname.equals("abolish") && !fname.equals("assert") && !fname.equals("retract")
                         && !fname.equals("Unipred") && !fname.equals("unify_with_occurs_check")
-                        && !functor.equals("true") && !functor.equals("false"))
+                        && !functor.equals("true") && !functor.equals("false") && !functor.equals("arg"))*/
+                if(!builtInPredicate(fname))
                 {
                     Query check = new Query("clause((" + term + "),Body)");
                     Hashtable[] checkSol = check.allSolutions();
@@ -469,13 +494,12 @@ class PolicyEngine
 	}
 	
 	// Replace variable 'ns' with variable 'os'. Assume no white spaces.
-	synchronized String replaceVar(String pred, String os, String ns)
+	String replaceVar(String pred, String os, String ns)
 	{
 	    String ret = new String(pred);
 	    if(ret.equals(ns))
 	        return os;
-        // Consider all cases where variaqbles might appear based on string structure
-        
+        // Consider all cases where variables might appear based on string structure
         ret = StringUtils.replace(ret, "("+ns+")","("+os+")");
         ret = StringUtils.replace(ret, "("+ns+",","("+os+",");
         ret = StringUtils.replace(ret, ","+ns+")",","+os+")");
@@ -635,13 +659,73 @@ class PolicyEngine
 	    return ret;
 	}
 	
+    String getGlobals(String pred, Hashtable unifier)
+    {   // If all of the variables in 'pred' are 'unifier' keys, and 'pred' is global,
+        // return unified 'pred', else recurse on 'pred' till leaf clauses.
+        String sq = "term_variables(("+pred+"),List)";
+        QueryResult qr = queryResult("",sq);
+        if(qr.count <= 0)
+            return null;
+        if(qr.result[0].size() == 1)    // 'pred' doesn't contain any variables
+            return null;
+        Enumeration e = (qr.result[0]).keys();
+        while(e.hasMoreElements())
+        {
+            String key = (e.nextElement()).toString();
+            if(key.equals("List"))
+                continue;
+            if(!(unifier.containsKey(key)))
+                return null;
+        }
+        if(global(pred,""))
+            return unify(pred,unifier,null);
+        // Get clauses for pred, replace variables and recurse.
+        sq = "clause((" + pred + "),B)";
+        qr = queryResult("",sq);
+        String ret = "";
+        for(int i=0;i<qr.count;i++)
+        {
+            Object body = qr.result[i].get("B");
+            
+            // Replacing changed variable names with old ones
+            Vector vs = new Vector(0,1);
+            Enumeration hk = qr.result[i].keys();
+            while(hk.hasMoreElements())
+            {
+                String s = (hk.nextElement()).toString();
+                if(!s.equals("B"))
+                    vs.add(s);
+            }
+            
+            if(body.getClass() != (new Compound("",new Term[1])).getClass())
+                continue;
+            String ostring = replaceVars(body.toString(),qr.result[i],vs);
+            body = Util.textToTerm(ostring);
+            Vector tok = getTokens((Compound)body);
+            for(int j=0;j<tok.size();j++)
+            {
+                String rv = getGlobals((tok.elementAt(j)).toString(),unifier);
+                if(rv != null)
+                    if(ret.equals(""))
+                        ret = rv;
+                    else
+                        ret = ret + ":" + rv;
+            }
+        }
+        if(ret.equals(""))
+            return null;
+        else
+            return ret;
+    }
+    
 	/* Examines the policy for satisfaction of a request (specified as a predicate
 	 * with request as the clause head), figures out which clauses in the body are
 	 * yet to be satisfied, and if appropriate, adds them to a list that can be sent
 	 * as a response to the request. This function chains recursively and does not stop
-	 * at one level.
+	 * at one level, in order to figure out the correct (or leaf) requests).
 	 */
-	public Vector getValidOptionsRecursively(String kb, String head, Hashtable unifier)
+	public Vector getValidOptionsRecursively(String kb, String head, Hashtable unifier, String parent,
+            Vector pSupport, Hashtable pVars)
 	{
 		// unifier key is always a variable, and data is always a logical constant
 		if(!kb.equals("") && !kb.equals(getKB()))
@@ -684,6 +768,7 @@ class PolicyEngine
 			o = Util.textToTerm(ostring);
             temp = getTokens((Compound)o);
 			String altPred = "";
+            Vector altTokens = new Vector(0,1);
 			for(int j=0;j<temp.size();j++)
 			{
 				String pred = (temp.elementAt(j)).toString();
@@ -695,6 +780,7 @@ class PolicyEngine
 						altPred = pred;
 					else
 						altPred = altPred + "," + pred;
+                    altTokens.addElement(pred);
 				}
 			}
             //System.out.println(altPred);
@@ -741,6 +827,62 @@ class PolicyEngine
 						String testQuery = substID(uPred);
 						//System.out.println(uPred+" : "+testQuery);
 						Vector child = null;
+                        
+                        // Get list of variables in 'pred' AND in 'altPred'
+                        Hashtable rem = new Hashtable();
+                        Enumeration hq = qres.keys();
+                        while(hq.hasMoreElements())
+                        {
+                            String k = (hq.nextElement()).toString();
+                            // Retain only those variables from qres that appear in pred
+                            // 'k' can't be in 'unifier' since altPred already excluded those.
+                            Hashtable h = new Hashtable();
+                            h.put(k,"");
+                            if(containsVars(pred,h,null))
+                                rem.put(k,qres.get(k));
+                        }
+                        Vector pass = new Vector(0,1);
+                        if(pSupport != null)
+                            pass.addAll(pSupport);
+                        pass.addAll(altTokens);
+                        // Add vars to 'rem' as necessary, based on relevent variables from 'parent'
+                        if(parent != null)
+                        {
+                            QueryResult pqr = queryResult("","clause((" + parent + "),Body)");
+                            for(int pqri=0;pqri<pqr.count;pqri++)
+                            {
+                                Object po = (pqr.result[pqri]).get("Body");
+                                if(po.getClass() != (new Compound("",new Term[1])).getClass())
+                                    continue;
+                                QueryResult peq = queryResult("","(" + o.toString() + ")=(" + po.toString() + ")");
+                                if(peq.count >= 0)
+                                {
+                                    // Replacing changed variable names with old ones
+                                    Vector pvs = new Vector(0,1);
+                                    Enumeration phk = (pqr.result[pqri]).keys();
+                                    while(phk.hasMoreElements())
+                                    {
+                                        String s = (phk.nextElement()).toString();
+                                        if(!s.equals("Body"))
+                                            pvs.add(s);
+                                    }
+                                    String postring = replaceVars(po.toString(),pqr.result[pqri],pvs);
+                                    Vector pch = getTokens((Compound)(Util.textToTerm(postring)));
+                                    String newPred = (pch.elementAt(j)).toString();
+                                    // Find vars in pVars that occur in newPred, add them to rem.
+                                    Enumeration pve = pVars.keys();
+                                    while(pve.hasMoreElements())
+                                    {
+                                        String var = (pve.nextElement()).toString();
+                                        Hashtable pvh = new Hashtable();
+                                        pvh.put(var,"");
+                                        if(containsVars(newPred,pvh,null))
+                                            rem.put(var,pVars.get(var));
+                                    }
+                                }
+                            }
+                        }
+                        
 						if(testQuery != null)
 						{
 							QueryResult test = queryResult("",testQuery);
@@ -749,9 +891,10 @@ class PolicyEngine
                             //System.out.println(uPred + " ;; " + tcomp);
 							if(!requestable(uPred,""))
 							    //child = getValidOptionsRecursively(kb,uPred,tcomp);
-                                child = getValidOptionsRecursively(kb,uPred,unifier);
+                                child = getValidOptionsRecursively(kb,uPred,unifier,pred,pass,rem);
 						}
-						if(v == null)
+
+                        if(v == null)
 							v = new Vector(0,1);
 						if(child == null || child.size() == 0)
 						{
@@ -759,8 +902,29 @@ class PolicyEngine
                                 child = new Vector(0,1);
                             if(requestable(uPred,""))
                             {
+                                //System.out.println("Supporting: " + parent + " ; " + pVars + " ; " + rem + " ; " + uPred);
+                                // Get the remaining part of the body of the clause and extract the description predicates
+                                /*String rest = unify(altPred,qres,null);
+                                System.out.println("Inferred preds: " + pred + " ;; " + uPred + " ;; " + altPred + " ;; " + rest);*/
+                                String support = "";
+                                for(int tok=0;tok<pass.size();tok++)
+                                {
+                                    String token = (pass.elementAt(tok)).toString();
+                                    //System.out.println("Token "+tok+": "+token);
+                                    // Accumulate support strings for each token, and recurse till leaves if it is not global.
+                                    String rv = getGlobals(token, rem);
+                                    if(rv != null)
+                                    {
+                                        if(support.equals(""))
+                                            support = rv;
+                                        else
+                                            support = support + ":" + rv;
+                                    }
+                                }
+                                //System.out.println("SUPPORT: " + support);
+                                
                                 Vector ch = new Vector(0,1);
-    						    ch.addElement(uPred);
+    						    ch.addElement(uPred + ":" + support);
     							child.addElement(ch);
                             }
 						}
@@ -877,7 +1041,10 @@ class PolicyEngine
             for(int j=0;j<v2.size();j++)
             {
                 String s2 = (v2.elementAt(i)).toString();
-                if(dominatesTerm(s1,s2))
+                String st1 = (new StringTokenizer(s1,":")).nextToken();
+                String st2 = (new StringTokenizer(s2,":")).nextToken();
+                //if(dominatesTerm(s1,s2))
+                if(dominatesTerm(st1,st2))
                 {
                     flag = true;
                     break;
@@ -901,7 +1068,10 @@ class PolicyEngine
                 String s1 = (v.elementAt(j)).toString();
                 String s2 = (v.elementAt(j+1)).toString();
                 String temp;
-                if(s1.compareTo(s2) > 0)
+                String st1 = (new StringTokenizer(s1,":")).nextToken();
+                String st2 = (new StringTokenizer(s2,":")).nextToken();
+                //if(s1.compareTo(s2) > 0)
+                if(st1.compareTo(st2) > 0)
                 {
                     temp = s1;
                     v.set(j,s2);
@@ -945,8 +1115,10 @@ class PolicyEngine
     }
 
     // Return true is s1 dominates s2 (i.e. s1 is more general than s2)
-    boolean dominatesTerm(String s1, String s2)
+    boolean dominatesTerm(String st1, String st2)
     {
+        String s1 = (new StringTokenizer(st1,":")).nextToken();
+        String s2 = (new StringTokenizer(st2,":")).nextToken();
         if(s1.equals(s2))
             return true;
         String sq = "unify_with_occurs_check((" + s1 + "),(" + s2 + "))";
@@ -998,8 +1170,10 @@ class PolicyEngine
     }
 
     // Check whether two requests are identical modulo variable names
-    boolean identicalTerms(String s1, String s2)
+    boolean identicalTerms(String st1, String st2)
     {
+        String s1 = (new StringTokenizer(st1,":")).nextToken();
+        String s2 = (new StringTokenizer(st2,":")).nextToken();
         if(s1.equals(s2))
             return true;
         String sq = "unify_with_occurs_check((" + s1 + "),(" + s2 + "))";
@@ -1104,7 +1278,41 @@ class PolicyEngine
 		else
 			return false;
 	}
-	
+	    
+    public boolean global(String s, String id)
+    {
+        // Get predicate string (functor)
+        String qfunc = "functor((" + s + "),F,A)";
+        QueryResult qr = queryResult("",qfunc);
+        if(qr.count <= 0)
+            return false;
+        // Check whether id is an empty string whenever we handle global/2
+        String query = "global(" + ((qr.result[0]).get("F")).toString() + ")";
+        qr = queryResult("",query);
+        if(qr.count >= 0)
+            // Check if query can be sent to sphere 'id'
+            return true;
+        else
+            return false;
+    }
+
+    public String getPredName(String clause)
+    {
+        String qfunc = "functor((" + clause + "),F,A)";
+        QueryResult qr = queryResult("",qfunc);
+        if(qr.count <= 0)
+            return null;
+        return ((qr.result[0]).get("F")).toString();
+    }
+    
+    public String getArgument(String clause, int ind)
+    {   // 'ind' starts from 1: argument number in the predicate
+        QueryResult qr = queryResult("","arg(" + ind + "," + clause + ",Arg)");
+        if(qr.count <= 0)
+            return "";
+        return (qr.result[0].get("Arg")).toString();
+    }
+    
 	public boolean checkConsistency(String kb, String s1, String s2)
 	{
 		// Check whether or not s1 and s2 are consistent with one another
