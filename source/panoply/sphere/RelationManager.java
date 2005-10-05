@@ -222,7 +222,7 @@ public class RelationManager extends EventReceiver implements Runnable {
     private void negotiate(Event ob, ObjectInputStream ois, ObjectOutputStream oos)
     throws Exception
     {
-        if(ob instanceof PolicyEvent)
+        if(ob.getType().val == EventType.POLICY)
         {
             sm.policymanager.queueEvent(ob);
             if(((PolicyEvent)ob).coreMessage().getType() != NegotiationMessageType.TERMINATE)
@@ -240,7 +240,7 @@ public class RelationManager extends EventReceiver implements Runnable {
                         continue; 
                     } else
                     {
-                        if(evt instanceof PolicyEvent)
+                        if(evt.getType().val == EventType.POLICY)
                         {
                             PolicyEvent pevt = (PolicyEvent) evt;
                             oos.writeObject(pevt);
@@ -551,6 +551,32 @@ public class RelationManager extends EventReceiver implements Runnable {
         }
     }
 
+    /**
+     * 
+     */
+    
+    public boolean hasActiveHandle(Network net) {
+        Enumeration elems = parents.elements();
+        while(elems.hasMoreElements()) {
+            SphereHandle sh = (SphereHandle) elems.nextElement();
+            if(sh.getExternal().equals(net) || sh.getInternal().equals(net))  {
+                System.out.println("----");
+                System.out.println(net.gwString() + " is matched by one of:");
+                System.out.println(sh.getSphereid());
+       
+                System.out.println(sh.getExternal().gwString());
+                System.out.println(sh.getInternal().gwString()+"\n----");
+                return true;
+            }
+        }
+        elems = children.elements();
+        while(elems.hasMoreElements()) {
+            SphereHandle sh = (SphereHandle) elems.nextElement();
+            if(sh.getExternal().equals(net) || sh.getInternal().equals(net)) return true;
+        }
+        return false;
+    }
+    
     // EventReceiver interface
 
     public void queueEvent(Event evt) {
