@@ -102,7 +102,7 @@ public class ISISession implements Runnable {
                     
                     sm.queueEvent(new MemberEvent(MemberEvent.REGISTER, new SphereHandle(sid, sock, ois, oos), MemberEvent.CHILD));
                     // Signal Policy Manager to update relation info
-                    sm.policymanager.commitRelation(sid, MemberEvent.CHILD);
+                    sm.policymanager.updateRelation(sid, MemberEvent.CHILD, 0);
                 }
                 else
                 {
