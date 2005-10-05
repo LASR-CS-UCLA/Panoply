@@ -11,30 +11,24 @@ import panoply.maps.*;
 import panoply.network.Network;
 import panoply.utils.debug.*;
 
-public class CommunityProbe extends EventReceiver implements Runnable{
+public class CommunityProbe extends EventReceiver implements Runnable {
     Thread myThread;
     PriorityBlockingQueue<Event> eventQueue;
     boolean shutdown = false;
     boolean probing = false;
-    
-    
-    
     boolean joining = true;
     SphereManager sm;
     String appinterest[] = new String[] {"CommunityProbeStart", "CommunityProbeStop"};
     
-    
-    
     public CommunityProbe(SphereManager sm) {
         this.sm = sm;
-        eventQueue = new PriorityBlockingQueue<Event>(100);
+        eventQueue = new PriorityBlockingQueue(100);
         myThread = new Thread(this);
 	if(Debug.on)
 	    Debug.println("Starting CommunityProbe");
         myThread.start();
         
     }
-    
     
     public int[] getEventInterest() {
         return new int[] {EventType.EXTERNAL, EventType.APPLICATION}; 
@@ -67,6 +61,7 @@ public class CommunityProbe extends EventReceiver implements Runnable{
         CommunityMap map = new CommunityMap();
         CommunityMap best = null;
         Network bestnet = null;
+        sm.queueEvent(new RegistryEvent(this));
         while (!shutdown) {
             synchronized(eventQueue) {
             evt = (Event) eventQueue.poll();
@@ -125,7 +120,7 @@ public class CommunityProbe extends EventReceiver implements Runnable{
                         System.out.println("Added a community with " + map.getCommunitySize());
                         map = new CommunityMap(); //reset for next community
                         continue;
-//                      end probe stop
+                        //end probe stop
                         }  else if (evt.getTypeVal() == EventType.EXTERNAL && evt.getSubTypeVal() == EventSubType.DISCOVERY) {
                             System.out.println("Adding reference points to map");
                             //got discovery events
