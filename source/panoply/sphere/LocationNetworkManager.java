@@ -58,7 +58,7 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
             }
             else {
                 
-                    if(evt.getTypeVal() == EventType.LOCATION && evt.getSubType().val == EventSubType.UPDATE) {
+                    if(evt.getTypeVal() == EventType.LOCATION) {
                         String locinfo[] = (String []) evt.attachment;
                         if(Debug.on) Debug.println("LocationNetworkManager: Got Location Update: " + locinfo[0]);
                         if(joining) {
@@ -66,17 +66,22 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
                                 //if(hasMapping(net, locinfo[0]) net.setNetworkType(Network.Nettype.SPHERE);
                                 JoinEvent je = new JoinEvent(net);
                                 sm.queueEvent(je);
+                                if(Debug.on) Debug.println("LocationNetworkManager: submitting join request for " + locinfo[0]);
                                 joining = false;
                             }
                          } else if(evt.getTypeVal() == EventType.EXTERNAL && evt.getSubTypeVal() == EventSubType.UPDATE) {
                             //respond to Connectivity Updates
                             
                             if(!(evt instanceof ConnectivityUpdate)) continue;
-                            if(Debug.on) Debug.println("LocationNetworkManager: got a connectivity update");
+                            
                             //we got a SUCCESS, so stop join attempts
-                            if(((EventSubType) evt.attachment).val == EventSubType.SUCCESS) joining = false;
+                            if(((EventSubType) evt.attachment).val == EventSubType.SUCCESS) { joining = false;
+                            if(Debug.on) Debug.println("LocationNetworkManager: got a SUCCESS connectivity update");
+                            }
                             //we're looking, so find a network
-                            else if(((EventSubType)evt.attachment).val == EventSubType.REQUEST) joining = true;
+                            else if(((EventSubType)evt.attachment).val == EventSubType.REQUEST) { joining = true;
+                                if(Debug.on) Debug.println("LocationNetworkManager: got a REQUEST connectivity update");
+                            }
                         }
             
                     
