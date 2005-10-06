@@ -2,6 +2,10 @@ package panoply.event;
 import java.io.Serializable;
 
 public class EventSubType implements Serializable {
+    /**
+     * 
+     */
+    private static final long serialVersionUID = 3257290218804556595L;
     public final static String[] EventSubTypeNames = {"START", "STOP", "PAUSE", "BACK", "FORWARD", "SET", "GET", "UPDATE", "DISCOVERY",
                                                       "REGISTER", "UNREGISTER", "REQUEST", "RESPONSE", "IN", "OUT", "ERROR", "SUCCESS", "FAILURE"
     };
