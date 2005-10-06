@@ -83,7 +83,10 @@ public class ExternalSphereInterface implements Runnable {
         
     }
     
+    
+    //TODO: Implement
     void rebind() {
+        System.err.println("ESI: rebind() not yet implemented.");
         synchronized(sr) {
             if(!addrbound) {
                 sr.notifyAll();

@@ -79,7 +79,6 @@ public class JoinManager {
             throw se;
         } catch (IOException ie) {
             ie.printStackTrace();
-           
         }
 
         sock.setUseClientMode(true);

@@ -15,13 +15,16 @@ public class JoinThread extends Thread {
     }
     public void run() {
        try {
+       // joinmgr.addOutstandingJoin(handle);
         joinmgr.join(handle);
-    } catch (UnknownHostException e) {
-        if(Debug.on) Debug.println("JoinThread: UnknownHostException");
-        e.printStackTrace();
-    } catch (SocketException e) {
-        if(Debug.on) Debug.println("JoinThread: SocketException");
-        e.printStackTrace();
+        } catch (UnknownHostException e) {
+            if(Debug.on) Debug.println("JoinThread: UnknownHostException");
+            e.printStackTrace();
+        } catch (SocketException e) {
+            if(Debug.on) Debug.println("JoinThread: SocketException");
+            e.printStackTrace();
+        } finally {
+            //joinmgr.removeOutstandingJoin(handle);
     }
     }
 
