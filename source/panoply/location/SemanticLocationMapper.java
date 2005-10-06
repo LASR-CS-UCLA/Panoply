@@ -125,6 +125,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	Event evt;
 	String location;
 	String[] results = new String[2];
+	BeaconReading[] temp;
 
 	while(true) {
 	    //	    if(Debug.on)
@@ -141,10 +142,15 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		} else {
 		    brb.add((BeaconReading[]) evt.getAttachment());
 
-		    System.err.println("BeaconReadingBuffer Size: " +
-				       (brb.toArray()).length);
+		    assert(brb != null);
 
-		    results[0] = estimateLocation(brb.toArray());
+		    temp = brb.toArray();
+		    assert(temp != null);
+
+		    System.err.println("BeaconReadingBuffer Size: " +
+				       temp.length);
+
+		    results[0] = estimateLocation(temp);
 		    results[1] = lookupSSID(results[0]);
 		    
 		    publishUpdate(results);
@@ -161,16 +167,19 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	Iterator<File> i;
 	File f = null;
 
+	String mac;
+
 	StreamTokenizer st = null;
 
 	for(i = locationFiles.iterator(); i.hasNext();) {
 	    f = i.next();
-	    
-	    if(!macLocs.containsKey(f.getName())){
+	    mac = f.getName().toLowerCase();
+
+	    if(!macLocs.containsKey(mac)) {
 		locSigVectors = new HashMap<String,Vector<Float>>();
-		macLocs.put(f.getName(), locSigVectors);
+		macLocs.put(mac, locSigVectors);
 	    } else {
-		locSigVectors = macLocs.get(f.getName());
+		locSigVectors = macLocs.get(mac);
 	    }
 
 	    try {
@@ -234,7 +243,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 
 	    wfr = (WiFiReading) br;
 
-	    mac = wfr.getBssid().toUpperCase();
+	    mac = wfr.getBssid();
 	    //signalStrength = wfr.getNormalizedSignalStrength();
 	    signalStrength = wfr.getRssi();
 	    
