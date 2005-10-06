@@ -24,7 +24,6 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
         eventQueue = new PriorityBlockingQueue(100);
         myThread = new Thread(this);
         myThread.start();
-        LinkedList
     }
     
     public int[] getEventInterest() {
