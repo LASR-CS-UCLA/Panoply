@@ -28,14 +28,14 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
     Doorman dm; //handle to external interface
     boolean running = false;
     LinkedList<BeaconMeasurement> observednets;
-    BeaconMeasurement lastreport;
+    BeaconMeasurement lastMeasurement;
     long windowsize;
     long scanfreq;
     Thread wfthread;
     public WiFiDiscovery() {
         super();
         wfthread = new Thread(this);
-        lastreport = null;
+        lastMeasurement = null;
         observednets = new LinkedList();
         
         //how much history to keep, in milliseconds
@@ -55,7 +55,7 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
         if(Debug.on) Debug.println("WiFiDiscovery: starting discovery");
         try {
             observednets = new LinkedList();
-            lastreport = null;
+            lastMeasurement = null;
             open();
             running = true;
             synchronized(wfthread) {
@@ -73,7 +73,7 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
     public void stopDiscovery() {
         running = false;
         //observednets = null;
-        lastreport = null;
+        lastMeasurement = null;
         //close();
     }
 
@@ -84,30 +84,26 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
     
             while(running) {
                 try {
-                    //if(Debug.on) Debug.println("WiFiDiscovery: Getting measurements");
+		    //if(Debug.on) Debug.println("WiFiDiscovery: Getting measurements");
                     m = (BeaconMeasurement) this.getMeasurement();
                 } catch (SpotterException e) {
                     e.printStackTrace();
                 }
-                //System.out.println(m.toLogString());
-                if(m == null) continue;
-                observednets.addFirst(m); //add to history
-                m = foldMeasurements(observednets,windowsize); 
-                // fold recent observations into a single measurement
-                if(!running) continue;
-                if(lastreport == null || !sameMeasurement(m,lastreport)) {
-                    BeaconReading readings[] = m.getReadings();
-                    if(readings == null) continue;
-                    
-                     // for(BeaconReading wfr : readings)
-                     //     System.out.println(((WiFiReading) wfr).toLogString());
-                    evt = new Event(new EventType(EventType.EXTERNAL),new EventSubType(EventSubType.DISCOVERY));
-                    evt.setAttachment(createNetworks(readings));
-                    if(!running) continue;
-                    dm.queueEvent(evt);
-                    lastreport = m;
-                }
-				try {
+
+		assert(m != null);
+		if(m.numberOfReadings() == 0 &&
+		   lastMeasurement != null && 
+		   lastMeasurement.numberOfReadings() == 0) continue;
+		
+		evt = new Event(new EventType(EventType.EXTERNAL),
+				new EventSubType(EventSubType.DISCOVERY));
+		evt.setAttachment(m.getReadings());
+
+		dm.queueEvent(evt);
+		
+		lastMeasurement = m;
+		
+		try {
                     Thread.sleep(scanfreq);
                 } catch (InterruptedException e) {
                 }
