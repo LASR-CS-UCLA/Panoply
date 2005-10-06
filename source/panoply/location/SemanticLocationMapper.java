@@ -53,6 +53,8 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	candidates = new HashMap<String,Float>();
 	locSSIDs = new HashMap<String,String>();
 
+	incumbent = TheVoid;
+
 	eventQueue = new PriorityBlockingQueue<Event>(100);
         slmThread = new Thread(this);
 
@@ -82,7 +84,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	if(Debug.on)
 	    Debug.println("Starting SemanticLocationMapper");
 	slmThread.start();
-    sm.queueEvent(new RegistryEvent(this));
+	sm.queueEvent(new RegistryEvent(this));
     }
 
     public SemanticLocationMapper(SphereManager sm,
@@ -94,7 +96,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	if(Debug.on) 
 	    Debug.println("Starting SemanticLocationMapper");
 	slmThread.start();
-    sm.queueEvent(new RegistryEvent(this));
+	sm.queueEvent(new RegistryEvent(this));
     }
 
     public SemanticLocationMapper(Vector<File> locationFiles) {
@@ -123,9 +125,9 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 
     public void run() {
 	Event evt;
-	String location;
-	String[] results = new String[2];
-	BeaconReading[] temp;
+	String winner;
+	String[] result;
+	BeaconReading[] brs;
 
 	while(true) {
 	    //	    if(Debug.on)
@@ -140,20 +142,45 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		    }
 		    continue;
 		} else {
+		    brs = (BeaconReading[]) evt.getAttachment();
+		    if(Debug.on && brs == null) {
+			Debug.println("SemanticLocationMapper: " +
+				      "Event attachment is null! " + 
+				      "Inserting anyway.");
+		    }
+			
+
 		    brb.add((BeaconReading[]) evt.getAttachment());
 
+		    if(Debug.on) Debug.println("Asserting: brb != null");
 		    assert(brb != null);
 
-		    temp = brb.toArray();
-		    assert(temp != null);
-
-		    System.err.println("BeaconReadingBuffer Size: " +
-				       temp.length);
-
-		    results[0] = estimateLocation(temp);
-		    results[1] = lookupSSID(results[0]);
+		    brs = brb.toArray();
+		    if(brs == null) {
+			if(Debug.on)
+			    Debug.println("SemanticLocationMapper: " +
+					  "BeaconReadingBuffer is empty. " +
+					  "Cannot estimate location. " +
+					  "Continuing...");
+			continue;
+		    }
+		    		    
+		    if(Debug.on) Debug.println("BeaconReadingBuffer Size: " +
+					       brs.length);
 		    
-		    publishUpdate(results);
+		    winner = estimateLocation(brs);
+
+		    result = new String[2];
+
+		    result[0] = winner;
+		    result[1] = lookupSSID(winner);
+		    
+		    if(winner == incumbent) {
+			publishRefresh(result);
+		    } else {
+			publishUpdate(result);
+			incumbent = winner;
+		    }
 		}
 	    }
 	}
@@ -327,6 +354,9 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	    Debug.print(result);
 	}
 
+	if(Debug.on) Debug.println("Asserting: incumbent != null");
+	assert(incumbent != null);
+	if(Debug.on) Debug.println("Asserting: winners.size() > 0");
 	assert(winners.size() > 0);
 
 	if(winners.size() == 1)
@@ -350,6 +380,10 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 
     public void publishUpdate(String[] result) {
 	sm.queueEvent(new LocationEvent(EventSubType.UPDATE, result));
+    }
+    
+    public void publishRefresh(String[] result) {
+	sm.queueEvent(new LocationEvent(EventSubType.REFRESH, result));
     }
 
     public Vector<File> getLocationFiles() {
