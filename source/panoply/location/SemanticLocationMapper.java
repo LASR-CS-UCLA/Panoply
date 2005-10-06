@@ -321,8 +321,11 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	if(winners.size() == 1)
 	    return winners.firstElement();
 	
-	if(winners.contains(incumbent)) 
+	if(winners.contains(incumbent)) {
+	    if(Debug.on)
+		Debug.print("Resolved tie.  Incumbent wins.");
 	    return incumbent;
+	}
 	
 	if(Debug.on)
 	    Debug.print("Unresolved tie.  Picking arbitrarily.");

@@ -30,3 +30,4 @@ Panoply.properties*
 .classpath
 PanoplyKeyStore*
 bin
+build.xml*
