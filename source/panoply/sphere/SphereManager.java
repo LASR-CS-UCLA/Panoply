@@ -10,6 +10,7 @@ import java.net.NetworkInterface;
 
 import panoply.doorman.Doorman;
 import panoply.event.*;
+import panoply.location.SemanticLocationMapper;
 import panoply.network.Network;
 import panoply.policy.PolicyManager;
 import panoply.utils.debug.Debug;
@@ -23,6 +24,7 @@ public class SphereManager extends EventReceiver implements Runnable {
 	EventProcessor eventprocessor;
 	RelationManager relationmanager;
 	PolicyManager policymanager;
+    SemanticLocationMapper semanticlocationmapper;
     SphereAppInterface sai;
     Thread eventprocessorthread;
 	Thread saithread;
@@ -64,7 +66,12 @@ public class SphereManager extends EventReceiver implements Runnable {
         
         //Create and start PolicyManager
 	    policymanager = new PolicyManager(this);
-	}
+
+        if(Debug.on)
+	    Debug.println("Creating SemanticLocationMapper");
+	semanticlocationmapper = new SemanticLocationMapper(this);
+	queueEvent(new RegistryEvent(semanticlocationmapper));
+    }
 	
     public String[] selectInverseSphereInterest(SphereHandle sh) {
         return eventprocessor.selectInverseSphereInterest(sh);

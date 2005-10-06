@@ -104,8 +104,8 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	String result;
 	
 	while(true) {
-	    if(Debug.on)
-		Debug.println("SemanticLocationMapper Run Loop...");
+	    //	    if(Debug.on)
+	    //	Debug.println("SemanticLocationMapper Run Loop...");
 	    synchronized(eventQueue) {
 		evt = (Event) eventQueue.poll();
 		if(evt == null) {
@@ -209,8 +209,8 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	    mac = wfr.getBssid().toUpperCase();
 	    signalStrength = wfr.getNormalizedSignalStrength();
 	    
-	    if(Debug.on)
-		Debug.println("Checking reading for MAC: " + mac);
+	    //if(Debug.on)
+		//Debug.println("Checking reading for MAC: " + mac);
 
 	    if(macLocs.containsKey(mac)) {
 		locSigVectors = macLocs.get(mac);
@@ -236,8 +236,8 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		    candidates.put(location, proximity);
 		}
 		totalProx += maxProximity;
-	    } else if(Debug.on)
-		Debug.println("MAC not found in training data.");
+	    }// else if(Debug.on)
+	    //Debug.println("MAC not found in training data.");
 
 	    for(Object loc : candidates.keySet()) {
 		location = (String) loc;
@@ -282,6 +282,11 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	for(String winner : winners) {
 	    result += winner + " has " + locVotes.get(winner) + " votes\n";
 	}
+
+	if(Debug.on)
+	    Debug.println("SemanticLocationMapper: " + result);
+
+	
 
 	return result;
     }
