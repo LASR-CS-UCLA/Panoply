@@ -52,7 +52,7 @@ public class InternalSphereInterface {
             isinet = new Network(sm.spherename, "lo");
         }
         
- 		isinet.setPort(1195); // ISI port
+ 		isinet.setPort(1067); // ISI port
 		try {
 			initializeSSL();
 		} catch (IOException ie) {
