@@ -22,79 +22,76 @@ import panoply.utils.debug.*;
 
 public class Doorman extends EventReceiver implements Runnable {
     SphereManager sm;
-
+    ExternalSphereInterface esi = null;
+    JoinManager joinmgr;
+    DiscoveryManager discmgr;
+    Thread dmthread;
+    PriorityBlockingQueue eventQueue;
     Network isinet;
-
+    public SphereInterface sif;
+    
     protected String spherename;
-
     protected String sphereif;
 
     public boolean esistarted = false;
     public boolean findconnections = true;
+   
     
-    JoinManager joinmgr;
-
-    PriorityBlockingQueue eventQueue;
-
-    DiscoveryManager discmgr;
-
-    ExternalSphereInterface esi = null;
-
-    Thread dmthread;
-    public SphereInterface sif;
+    /**
+     * Doorman() starts the Doorman, and associated modules including the JoinManager and DiscoveryManagers.
+     * If the specified network interface in the sphere manager is bound, we start the ESI on the interface.
+     * 
+     * @param spheremgr Reference to the local sphere manager. Used to communicate with the sphere.
+     */
     
     public Doorman(SphereManager spheremgr) {
-        Event registryevent = new Event(); // create registry event so we get
-        // our events
-        eventQueue = new PriorityBlockingQueue(100); // thread safe queue
-        // for events
-
-        registryevent.setType(EventType.EVENT);
-        registryevent.setSubType(EventSubType.REGISTER);
-        registryevent.setAttachment(this);
-        sm = spheremgr;
+        eventQueue = new PriorityBlockingQueue(100); // thread safe event queue
+        sm = spheremgr; //setup sphere manager reference
+        Event registryevent = new Event(); // create registry event so we get our events
+            registryevent.setType(EventType.EVENT);
+            registryevent.setSubType(EventSubType.REGISTER);
+            registryevent.setAttachment(this);
         sm.queueEvent(registryevent);
+
         spherename = sm.spherename;
         sphereif = sm.sphereif;
         sif = sm.netif; //grab a local copy of the SphereInterface
         
         // TODO: isinet might be null?? coordinate ESI/ISI
-        isinet = sm.getISInet(); // Get the external SphereManager network
-        // structure
+        isinet = sm.getISInet(); // Get the external SphereManager network structure
 
         // start the discovery and advertisement managers
-        
-        
-
-        discmgr = new DiscoveryManager(this);	
-
-        
+        discmgr = new DiscoveryManager(this);	        
         // AdvertManager advertmgr = new AdvertManager(this);
 
-        // Start the join manager so we don't have to do lots of extra crypto
-        // init work.
+        // Start the join manager so we don't have to do lots of extra crypto later
         joinmgr = new JoinManager(this, sm);
 
         // TODO: this needs better management
         // if the selected network interface for the DM is bound, start the ESI
-        // QUESTION: multiple ESIs?
         if (sm.netif.isBound)// && sm.netif.hasRoute() && sm.netif.routeAvailable())
             this.startESI();
 
         dmthread = new Thread(this);
         dmthread.start();
-        sm.dmlaunched = true; // set the flag to let apps know the doorman is
-        // launched
-
+        sm.dmlaunched = true; // set the flag to let apps know the doorman is launched
     }
 
+    /**
+     * startESI() starts the exernal interface
+     *
+     */
     protected void startESI() {
-        // start our external Sphere Interface
-
         esi = new ExternalSphereInterface(this, sm);
         esistarted = true;
     }
 
+    /**
+     * rebindESI() 
+     * 
+     * Rebind to the network interface. Useful if our external address changes.
+     *
+     */
     public void rebindESI() {
         esi.rebind();
     }
@@ -102,17 +99,13 @@ public class Doorman extends EventReceiver implements Runnable {
     public void run() {
         Event evt;
         while (true) {
-            
                 evt = (Event) eventQueue.poll();
                 if (evt == null) {
-
                     try {
                         synchronized(eventQueue) {
-                        eventQueue.wait();  
+                            eventQueue.wait();
                         }
                         } catch (InterruptedException e) {
-                        if (Debug.on)
-                            Debug.println("Doorman: waking up");
                         continue;
                     }
                 
@@ -125,6 +118,10 @@ public class Doorman extends EventReceiver implements Runnable {
                     if (evt.getSubTypeVal() == EventSubType.REQUEST) {
                         if (evt instanceof JoinEvent) {
                             JoinEvent je = (JoinEvent) evt;
+                            if(sm.hasActiveHandle(je.getNetwork())) { 
+                                if(Debug.on) Debug.println("Doorman: Squelching JOIN request for existing network handle.");
+                                continue;
+                            }
                             if (Debug.on)
                                 Debug.println("Doorman: got join request for "
                                         + je.getNetwork());
@@ -165,6 +162,9 @@ public class Doorman extends EventReceiver implements Runnable {
                                 Debug.println("Doorman: spawning JoinThread");
 
                                 //TODO: refactor this into a queueEvent call to the join manager
+                                //if the network is not a sphere supporting network, don't go any further
+                                if(je.getNetwork().networkType()==Network.Nettype.IEEE80211) continue;
+                                //otherwise, attempt to join the sphere
                                 JoinThread jt = new JoinThread(joinmgr, new SphereHandle(je.getNetwork()));
                                 jt.start();
                                 
