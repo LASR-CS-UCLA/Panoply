@@ -1,6 +1,7 @@
 package panoply.sphere;
 
 import java.util.EnumSet;
+import java.util.Queue;
 import java.util.StringTokenizer;
 import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
@@ -23,6 +24,7 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
         eventQueue = new PriorityBlockingQueue(100);
         myThread = new Thread(this);
         myThread.start();
+        LinkedList
     }
     
     public int[] getEventInterest() {
