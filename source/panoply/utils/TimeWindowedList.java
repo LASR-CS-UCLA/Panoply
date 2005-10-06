@@ -4,6 +4,11 @@ import java.util.ArrayList;
 
 public class TimeWindowedList extends ArrayList {
     long timewindow;
+
+    public TimeWindowedList() {
+	timewindow = 0;
+    }
+
     public TimeWindowedList(long window) {
         timewindow = window;
     }
