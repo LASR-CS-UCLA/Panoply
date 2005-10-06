@@ -168,4 +168,7 @@ public class Event implements Comparable, Serializable {
         }
         return path;
     }
+    public String toString() {
+        return type.toString() + "," + subType.toString();
+    }
 }

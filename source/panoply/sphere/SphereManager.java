@@ -66,12 +66,14 @@ public class SphereManager extends EventReceiver implements Runnable {
         
         //Create and start PolicyManager
 	    policymanager = new PolicyManager(this);
-
-        if(Debug.on)
-	    Debug.println("Creating SemanticLocationMapper");
-	semanticlocationmapper = new SemanticLocationMapper(this);
-	queueEvent(new RegistryEvent(semanticlocationmapper));
-    }
+        
+        //Create LocationNetwork Manager
+        LocationNetworkManager lnm = new LocationNetworkManager(this);
+        
+        //Create SemanticLocationMapper
+        
+        SemanticLocationMapper slm = new SemanticLocationMapper(this);
+	}
 	
     public String[] selectInverseSphereInterest(SphereHandle sh) {
         return eventprocessor.selectInverseSphereInterest(sh);
@@ -87,6 +89,10 @@ public class SphereManager extends EventReceiver implements Runnable {
 	public Network getISInet() {
 	    return isi.getISInet();
 	}
+    
+    public boolean hasActiveHandle(Network net) {
+        return relationmanager.hasActiveHandle(net);
+    }
 	
 	public void run() {
 		//event handling loop

@@ -71,6 +71,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	locSSIDs.put("RoyceSteps", "UCLAWLAN");
 	locSSIDs.put("JerrysOffice", "CSD");
 	locSSIDs.put("BombShelter", "UCLAWLAN");
+    
     }
 
     public SemanticLocationMapper(SphereManager sm) {
@@ -81,6 +82,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	if(Debug.on)
 	    Debug.println("Starting SemanticLocationMapper");
 	slmThread.start();
+    sm.queueEvent(new RegistryEvent(this));
     }
 
     public SemanticLocationMapper(SphereManager sm,
@@ -92,6 +94,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	if(Debug.on) 
 	    Debug.println("Starting SemanticLocationMapper");
 	slmThread.start();
+    sm.queueEvent(new RegistryEvent(this));
     }
 
     public SemanticLocationMapper(Vector<File> locationFiles) {

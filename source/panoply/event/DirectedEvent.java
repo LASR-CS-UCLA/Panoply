@@ -60,9 +60,9 @@ public class DirectedEvent extends Event {
     }
     
     public void dumpAddress() {
-        //if(Debug.on) Debug.println("Address is of length " + address.size());
-        //for(int i = 0;i < address.size();i++)
-        //    System.out.println("Sphere: " + (SphereID) address.elementAt(i));
+        if(Debug.on) Debug.println("Address is of length " + address.size());
+            for(int i = 0;i < address.size();i++)
+          System.out.println("Sphere: " + (SphereID) address.elementAt(i));
     }
     
     public Event extractEvent() {

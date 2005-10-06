@@ -177,10 +177,8 @@ public class Sphere extends SpherePrefs {
                 System.exit(0);
             }
         //PreferredJoinPolicy pjp = new PreferredJoinPolicy();
-        CommunityProbe cb = new CommunityProbe(mySM);
-        mySM.queueEvent(new RegistryEvent(cb));
-        Thread cbThread = new Thread(cb);
-        cbThread.start();
+        //CommunityProbe cb = new CommunityProbe(mySM);
+        
         
         String strarr[] = new String[1];
         

@@ -484,6 +484,11 @@ public class RelationManager extends EventReceiver implements Runnable {
                         de.dumpPath();
                     }
 
+                    if (Debug.on) {
+                        Debug.println("RelationManager: dumping address");
+                        de.dumpAddress();
+                    }
+                    
                     if (de.hasNextSphere()) {
                         SphereID next = de.getNextSphere();
                         if (Debug.on) Debug.println("RelationManager: next hop is " + next);

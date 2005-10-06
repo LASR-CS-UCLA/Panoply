@@ -229,7 +229,7 @@ public class SphereHandle extends EventReceiver implements Serializable, Runnabl
         killed = true;
         hbmonitor.kill();
         setActive(false);
-    };
+    }
     
     public void unregister() {
         
@@ -323,10 +323,11 @@ class HeartBeatMonitor implements Runnable {
     SphereHandle handle;
     boolean killed = false;
     public static long HEARTBEATINTERVAL = 2500;
+    public static long TIMEWINDOW = 60000; //one minute timing window for stats
     long lastmeasurement = 0;
     double FUDGEFACTOR = 4; 
     boolean timingout = false;
-    Statistics stats = new Statistics(new TimeWindowedList(60000));
+    Statistics stats = new Statistics(new TimeWindowedList(TIMEWINDOW));
     
     public HeartBeatMonitor(SphereHandle sh) {
         handle = sh;
@@ -345,21 +346,30 @@ class HeartBeatMonitor implements Runnable {
          long hbtime = currtime-handle.heartbeattime;
          if(Debug.on && hbtime > HEARTBEATINTERVAL) Debug.println("HeartBeat: idle time is " + hbtime);
          try {
-         if((currtime-handle.heartbeattime) > (FUDGEFACTOR*(stats.average()+stats.stdev()))) { //we've been disconnected
-             if(timingout && !killed) {
-                 //if(Debug.on) Debug.println("HeartBeat: disconnection has occured");
+             if((hbtime > ((stats.average()+(FUDGEFACTOR*stats.stdev()))))) { 
+                 //we've been disconnected
+                 if(timingout && !killed) {
+                     if(Debug.on) Debug.println("HeartBeat: disconnection has occured");
+                     handle.disconnect();
+                     handle.unregister();
+                     kill();
+                     }
+                 else {
+                         if(!killed) {
+                         timingout = true;
+                         if(Debug.on) Debug.println("HeartBeat: timing out.... (one more interval)");
+                         }
+                     }
+             } else timingout = false;
+         } catch (StatisticsException se) {
+             //we may get a StatisticsException if we're using a time-windowed Stats object and we've emptied it.
+             //because of a large timeout (such as a sleep event)
+             if(hbtime>FUDGEFACTOR*HEARTBEATINTERVAL) {
                  handle.disconnect();
                  handle.unregister();
                  kill();
-                 }
-             else {
-                     if(!killed) {
-                     timingout = true;
-                     if(Debug.on) Debug.println("HeartBeat: timing out.... (one more interval)");
-                     }
-                 }
-             } else timingout = false;
-         } catch (StatisticsException se) {}
+             }
+         }
         }
     }
     public void kill() {

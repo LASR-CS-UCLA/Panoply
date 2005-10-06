@@ -175,38 +175,43 @@ public class EventProcessor implements Runnable {
     
     //return all application interest keys
     public String[] getAppInterest() {
-        Set keys = supplementalReceivers.keySet();
-        String keystring[] = new String[keys.size()];
-        int i = 0;
-        Iterator keyiterator = keys.iterator();
-        while(keyiterator.hasNext())
-            keystring[i++] = (String) keyiterator.next();
-        return keystring;
+        synchronized(supplementalReceivers) {
+            Set keys = supplementalReceivers.keySet();
+            String keystring[] = new String[keys.size()];
+            int i = 0;
+            Iterator keyiterator = keys.iterator();
+            while(keyiterator.hasNext())
+                keystring[i++] = (String) keyiterator.next();
+            return keystring;
+        }
     }
     
     //return all application event keys
     //that are not uniquely registered with the specified sphere handle
     public String[] selectInverseSphereInterest(SphereHandle sh) {
-        Set keys = supplementalReceivers.keySet();
-        String keystring[] = new String[keys.size()];
+        String keystring[];
         int i = 0;
-        Iterator keyiterator = keys.iterator();
-        while(keyiterator.hasNext()) {
-            String k = (String) keyiterator.next();
-            boolean hasdifferentkey = false;
-            Vector receivers = (Vector) supplementalReceivers.get(k);
-            Enumeration elements = receivers.elements();
+        synchronized (supplementalReceivers) {
+            Set keys = supplementalReceivers.keySet();
+            keystring = new String[keys.size()];
             
-            while(elements.hasMoreElements()) {
-                EventReceiver er = (EventReceiver) elements.nextElement();
-                if(!sh.equals(er)) hasdifferentkey = true;
-                else {
-                    if(Debug.on) Debug.print(Debug.DETAIL,"EventProcessor: selectInverseSphereInterest found entry for selected SphereHandle, ignoring");
-                }
+            Iterator keyiterator = keys.iterator();
+            while(keyiterator.hasNext()) {
+                String k = (String) keyiterator.next();
+                boolean hasdifferentkey = false;
+                Vector receivers = (Vector) supplementalReceivers.get(k);
+                Enumeration elements = receivers.elements();
+                
+                while(elements.hasMoreElements()) {
+                    EventReceiver er = (EventReceiver) elements.nextElement();
+                    if(!sh.equals(er)) hasdifferentkey = true;
+                    else {
+                        if(Debug.on) Debug.print(Debug.DETAIL,"EventProcessor: selectInverseSphereInterest found entry for selected SphereHandle, ignoring");
                     }
-                if(hasdifferentkey) keystring[i++] = k;
+                        }
+                    if(hasdifferentkey) keystring[i++] = k;
+            }
         }
-        
         String retarray[] = new String[i];
         System.arraycopy(keystring,0, retarray, 0, i);
         return retarray;

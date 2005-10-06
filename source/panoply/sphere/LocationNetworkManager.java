@@ -1,0 +1,86 @@
+package panoply.sphere;
+
+import java.util.EnumSet;
+import java.util.StringTokenizer;
+import java.util.Vector;
+import java.util.concurrent.PriorityBlockingQueue;
+
+import panoply.event.*;
+import panoply.event.EventType;
+import panoply.maps.*;
+import panoply.network.Network;
+import panoply.utils.debug.*;
+
+public class LocationNetworkManager extends EventReceiver implements Runnable {
+    Thread myThread;
+    PriorityBlockingQueue<Event> eventQueue;
+    boolean shutdown = false;
+    boolean joining = true;
+    SphereManager sm;
+    
+    public LocationNetworkManager(SphereManager sm) {
+        this.sm = sm;
+        eventQueue = new PriorityBlockingQueue(100);
+        myThread = new Thread(this);
+        myThread.start();
+    }
+    
+    public int[] getEventInterest() {
+        return new int[] {EventType.LOCATION, EventType.EXTERNAL}; 
+    }
+    
+    public String[] getSupplementalEventInterest() {
+        return null;
+    }
+    
+    public void queueEvent(Event evt) {
+            synchronized(eventQueue) {
+            eventQueue.offer(evt);
+            eventQueue.notifyAll();
+            }
+    }
+
+    public void run() {
+        Event evt;
+        sm.queueEvent(new RegistryEvent(this));
+        if(Debug.on) Debug.println("LocationNetworkManager starting");
+        while (!shutdown) {
+            synchronized(eventQueue) {
+            evt = (Event) eventQueue.poll();
+            if (evt == null) {
+                try {
+                    eventQueue.wait();
+                } catch (InterruptedException e) {
+                
+                }
+                continue;
+            }
+            else {
+                
+                    if(evt.getTypeVal() == EventType.LOCATION && evt.getSubType().val == EventSubType.UPDATE) {
+                        String locinfo[] = (String []) evt.attachment;
+                        if(Debug.on) Debug.println("LocationNetworkManager: Got Location Update: " + locinfo[0]);
+                        if(joining) {
+                                Network net = new Network(Network.Nettype.IEEE80211,locinfo[1]);
+                                //if(hasMapping(net, locinfo[0]) net.setNetworkType(Network.Nettype.SPHERE);
+                                JoinEvent je = new JoinEvent(net);
+                                sm.queueEvent(je);
+                                joining = false;
+                            }
+                         } else if(evt.getTypeVal() == EventType.EXTERNAL && evt.getSubTypeVal() == EventSubType.UPDATE) {
+                            //respond to Connectivity Updates
+                            
+                            if(!(evt instanceof ConnectivityUpdate)) continue;
+                            if(Debug.on) Debug.println("LocationNetworkManager: got a connectivity update");
+                            //we got a SUCCESS, so stop join attempts
+                            if(((EventSubType) evt.attachment).val == EventSubType.SUCCESS) joining = false;
+                            //we're looking, so find a network
+                            else if(((EventSubType)evt.attachment).val == EventSubType.REQUEST) joining = true;
+                        }
+            
+                    
+            }//event wasn't null
+            } //synchronization
+        } //not killed
+    } //end of run
+}

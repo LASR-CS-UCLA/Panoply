@@ -111,7 +111,7 @@ public class Network implements Serializable {
 	    return gateway.equals(n.gateway);
 	if(n.gateway!=null && gateway==null) return false;
 	if(n.gateway==null && gateway!=null) return false;
-	else if(n.networkname != null && n.networkname.equals(networkname)) return true;
+	else if(n.networkname != null && networkname != null && n.networkname.equals(networkname)) return true;
 	else return false;
     }
 
@@ -143,7 +143,7 @@ public class Network implements Serializable {
 	   n.channel==channel &&
 	   n.networkname.equals(networkname) &&
 	   n.isInfrastructure == isInfrastructure &&
-	   macaddrsequal) return true;
+	   macaddrsequal && networkEquals(n)) return true;
 	return false;
 
     }
@@ -173,6 +173,9 @@ public class Network implements Serializable {
 	else return false;
     }
     
+    public void setNetworkType(Nettype type) {
+        networktype = type;
+    }
 
     public Nettype networkType() { 
 		return networktype;
