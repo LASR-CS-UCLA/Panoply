@@ -21,6 +21,7 @@ import org.placelab.core.WiFiReading;
 
 import panoply.event.*;
 import panoply.sphere.*;
+import panoply.utils.BeaconReadingBuffer;
 import panoply.utils.debug.*;
 
 public class SemanticLocationMapper extends EventReceiver implements Runnable {
@@ -28,8 +29,10 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
     HashMap<String,Vector<Float>> locSigVectors;
     HashMap<String,Float> locVotes;
     HashMap<String,Float> candidates;
+    HashMap<String,String> locSSIDs;
 
     final static String TheVoid = "TheVoid";
+    String incumbent;
 
     static Vector<File> locationFiles = new Vector<File>();
     static String defaultDatabaseDirName = "/home/matt/wifi-test/MAC-Database";
@@ -41,16 +44,33 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
     PriorityBlockingQueue<Event> eventQueue;
 
     long windowSize;
+    boolean mergeDuplicates;
+    BeaconReadingBuffer brb;
 
     public void init() {
 	macLocs = new HashMap<String,HashMap<String,Vector<Float>>>();
 	locVotes = new HashMap<String,Float>();
 	candidates = new HashMap<String,Float>();
+	locSSIDs = new HashMap<String,String>();
 
 	eventQueue = new PriorityBlockingQueue<Event>(100);
         slmThread = new Thread(this);
 
-	SpherePrefs.getIntProperty("SemanticLocationMapperWindow", 8000);
+	windowSize = SpherePrefs.getIntProperty("SemanticLocationMapperWindow",
+						8000);
+	mergeDuplicates = SpherePrefs.getBooleanProperty("BeaconReadingBufferMergeDuplicates", false);
+
+	brb = new BeaconReadingBuffer(windowSize, mergeDuplicates);
+
+	locSSIDs.put("TheVoid", "UCLAWLAN");
+	locSSIDs.put("BoelterGarden", "CSD");
+	locSSIDs.put("InvertedFountain", "UCLAWLAN");
+	locSSIDs.put("JanssSteps", "UCLAWLAN");
+	locSSIDs.put("LASR", "panoply");
+	locSSIDs.put("Powell", "UCLAWLAN");
+	locSSIDs.put("RoyceSteps", "UCLAWLAN");
+	locSSIDs.put("JerrysOffice", "CSD");
+	locSSIDs.put("BombShelter", "UCLAWLAN");
     }
 
     public SemanticLocationMapper(SphereManager sm) {
@@ -100,9 +120,9 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 
     public void run() {
 	Event evt;
-	BeaconReading[] brs;
-	String result;
-	
+	String location;
+	String[] results = new String[2];
+
 	while(true) {
 	    //	    if(Debug.on)
 	    //	Debug.println("SemanticLocationMapper Run Loop...");
@@ -116,9 +136,14 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		    }
 		    continue;
 		} else {
-		    brs = (BeaconReading[]) evt.getAttachment();
-		    result = estimateLocation(brs);
-		    System.err.println(result);
+		    brb.add((BeaconReading[]) evt.getAttachment());
+
+		    System.err.println("Size: " + (brb.toArray()).length);
+
+		    results[0] = estimateLocation(brb.toArray());
+		    results[1] = lookupSSID(results[0]);
+		    
+		    publishUpdate(results);
 		}
 	    }
 	}
@@ -191,7 +216,6 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	float votes;
 
 	Vector<String> winners = new Vector<String>();
-	String result = "";
 
 	locVotes.clear();
 	locVotes.put(TheVoid, new Float(0));
@@ -279,16 +303,36 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	    }
 	}
 
-	for(String winner : winners) {
-	    result += winner + " has " + locVotes.get(winner) + " votes\n";
+	if(Debug.on) {
+	    String result = "";
+	    for(String winner : winners) {
+		result += 
+		    "SemanticLocationMapper: " + 
+		    winner + " has " + locVotes.get(winner) + " votes\n";
+	    }
+	    Debug.print(result);
 	}
 
-	if(Debug.on)
-	    Debug.println("SemanticLocationMapper: " + result);
+	assert(winners.size() > 0);
 
+	if(winners.size() == 1)
+	    return winners.firstElement();
 	
+	if(winners.contains(incumbent)) 
+	    return incumbent;
+	
+	if(Debug.on)
+	    Debug.print("Unresolved tie.  Picking arbitrarily.");
 
-	return result;
+	return winners.firstElement();
+    }
+
+    public String lookupSSID(String location) {
+	return locSSIDs.get(location);
+    }
+
+    public void publishUpdate(String[] result) {
+	sm.queueEvent(new LocationEvent(EventSubType.UPDATE, result));
     }
 
     public Vector<File> getLocationFiles() {
