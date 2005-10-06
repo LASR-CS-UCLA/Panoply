@@ -14,19 +14,22 @@ import panoply.sphere.*;
 public class LocationEvent extends Event {
     
     public LocationEvent() {
+        super();
         type.val = EventType.LOCATION;
     }
     
     public LocationEvent(int subType) {
-	type.val = EventType.LOCATION;
-	this.subType.val = subType;
+        super();
+        type.val = EventType.LOCATION;
+        this.subType.val = subType;
     }
     
     public LocationEvent(int subType, String[] location) {
-	type.val = EventType.LOCATION;
-	this.subType.val = subType;
+        super();
+        type.val = EventType.LOCATION;
+        this.subType.val = subType;
 
-	setAttachment(location);
+        setAttachment(location);
     }
 
 }
