@@ -141,7 +141,8 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		} else {
 		    brb.add((BeaconReading[]) evt.getAttachment());
 
-		    System.err.println("Size: " + (brb.toArray()).length);
+		    System.err.println("BeaconReadingBuffer Size: " +
+				       (brb.toArray()).length);
 
 		    results[0] = estimateLocation(brb.toArray());
 		    results[1] = lookupSSID(results[0]);
@@ -234,7 +235,8 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	    wfr = (WiFiReading) br;
 
 	    mac = wfr.getBssid().toUpperCase();
-	    signalStrength = wfr.getNormalizedSignalStrength();
+	    //signalStrength = wfr.getNormalizedSignalStrength();
+	    signalStrength = wfr.getRssi();
 	    
 	    //if(Debug.on)
 		//Debug.println("Checking reading for MAC: " + mac);
