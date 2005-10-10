@@ -11,9 +11,10 @@ public class Network implements Serializable {
 	
     private static final long serialVersionUID =  -6000884686092700986L;
 
-    public enum Nettype {SPHERE, IEEE80211 }
+    public static int SPHERE;
+    public static int IEEE80211;
 	
-    Nettype networktype = Nettype.SPHERE; 
+    int networktype = SPHERE; 
     int channel = 0;
     int port = 0;//port used to access Sphere
     String networkname = "";
@@ -29,7 +30,7 @@ public class Network implements Serializable {
     public Network() {}
     
     public Network(String name, String iface) throws NoSuchElementException {  
-        	networktype=Nettype.SPHERE;
+        	networktype=SPHERE;
         	networkname = name;
             //try {
             gateway = NetworkUtils.getBoundAddress(iface);
@@ -38,20 +39,20 @@ public class Network implements Serializable {
             //}
     }	
 
-    public Network(Nettype type, String name) {
+    public Network(int type, String name) {
 	networktype=type;
 	networkname=name;
 	touch();
     }
 
-    public Network(Nettype type, String name, int chan) {
+    public Network(int type, String name, int chan) {
 	networktype=type;
 	networkname=name;
 	channel=chan;
 	touch();
     }
 
-    public Network(Nettype type, String name, int chan, String addr) {
+    public Network(int type, String name, int chan, String addr) {
 	networktype=type;
 	networkname=name;
 	channel=chan;
@@ -59,7 +60,7 @@ public class Network implements Serializable {
 	touch();
     }
   
-    public Network(Nettype type, String name, String macaddr, boolean isInfrastructure, boolean wepEnabled) {
+    public Network(int type, String name, String macaddr, boolean isInfrastructure, boolean wepEnabled) {
         this.networktype=type;
         this.networkname=name;
         this.macaddr = macaddr;
@@ -80,7 +81,7 @@ public class Network implements Serializable {
             // TODO Auto-generated catch block
             e.printStackTrace();
         } 
-        networktype = Nettype.SPHERE;
+        networktype = Network.SPHERE;
         networkname = "none"; //don't rely on this for ESSID configuration
         
     }
@@ -173,11 +174,11 @@ public class Network implements Serializable {
 	else return false;
     }
     
-    public void setNetworkType(Nettype type) {
+    public void setNetworkType(int type) {
         networktype = type;
     }
 
-    public Nettype networkType() { 
+    public int networkType() { 
 		return networktype;
 	} 
     public String networkName() { 
