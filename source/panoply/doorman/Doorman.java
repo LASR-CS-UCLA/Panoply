@@ -29,7 +29,7 @@ public class Doorman extends EventReceiver implements Runnable {
     PriorityBlockingQueue eventQueue;
     Network isinet;
     public SphereInterface sif;
-    
+    boolean configure = true;
     protected String spherename;
     protected String sphereif;
 
@@ -53,6 +53,7 @@ public class Doorman extends EventReceiver implements Runnable {
             registryevent.setAttachment(this);
         sm.queueEvent(registryevent);
 
+        configure = SpherePrefs.getBooleanProperty("ConfigureNetwork", true);
         spherename = sm.spherename;
         sphereif = sm.sphereif;
         sif = sm.netif; //grab a local copy of the SphereInterface
@@ -138,21 +139,30 @@ public class Doorman extends EventReceiver implements Runnable {
                                     
                                     //if wireless, config wireless settings
                                     if(sif.isWireless) {
-                                        if(Debug.on) Debug.println("Doorman: setting wireless SSID to " + je.getNetwork().networkName());
                                         
-                                        WiFiController wf = new WiFiController(sif.getNif().getDisplayName());
-                                        wf.SetWiFiParameters(je.getNetwork().networkName());
+                                        if(configure) {
+                                            if(Debug.on) Debug.println("Doorman: setting wireless SSID to " + je.getNetwork().networkName());
+                                            WiFiController wf = new WiFiController(sif.getNif().getDisplayName());
+                                            wf.SetWiFiParameters(je.getNetwork().networkName());
+                                        }
+                                        else 
+                                            if(Debug.on) Debug.println("Doorman: would have set wireless SSID to " + je.getNetwork().networkName());
                                     }
                                     
                                     //get or set address
                                     IfController ic = new IfController(sif.getNif().getDisplayName());
-                                    if(Debug.on) Debug.println("Doorman: starting DHCP");
-                                    ic.startDHCP();
-                                    if(!sif.hasRoute() || !sif.routeAvailable()) {
-                                        Debug.println("Doorman: can't get address!");
-                                        discmgr.unpause();
-                                        continue;
-                                        }
+                                    if(configure) {
+                                        if(Debug.on) Debug.println("Doorman: starting DHCP");
+                                        ic.startDHCP();
+                                    
+                                        if(!sif.hasRoute() || !sif.routeAvailable()) {
+                                            Debug.println("Doorman: can't get address!");
+                                            discmgr.unpause();
+                                            continue;
+                                            }
+                                    } else {
+                                        if(Debug.on) Debug.println("Doorman: would have started DHCP");
+                                    }
                                     if(Debug.on) Debug.println("Doorman: DHCP succeeded");
                                     }
                                 }
