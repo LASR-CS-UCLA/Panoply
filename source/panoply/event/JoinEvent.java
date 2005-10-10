@@ -15,6 +15,10 @@ import panoply.network.Network;
  */
 public class JoinEvent extends DoormanEvent {
     
+    /**
+     * 
+     */
+    private static final long serialVersionUID = 3617013065720148275L;
     Network netconf = null; //network config
     
     public JoinEvent() {
