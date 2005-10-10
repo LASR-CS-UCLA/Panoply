@@ -115,7 +115,7 @@ public class JoinManager {
 
     public static void main(String args[]) throws IOException {
         JoinManager jm = new JoinManager(null, null);
-        Network testnet = new Network(Network.Nettype.SPHERE, "testnet");
+        Network testnet = new Network(Network.SPHERE, "testnet");
         testnet.setGateway(InetAddress.getByName("dover.cs.ucla.edu"));
         testnet.setPort(1066);
 

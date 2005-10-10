@@ -186,7 +186,7 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
         WiFiReading wfr;
         for(int i = 0; i<readings.length; i++) {
             wfr = (WiFiReading) readings[i];
-            networks[i] = new Network(Network.Nettype.IEEE80211, wfr.getSsid(), wfr.getBssid(), wfr.getIsInfrastructure(), wfr.getWepEnabled());
+            networks[i] = new Network(Network.IEEE80211, wfr.getSsid(), wfr.getBssid(), wfr.getIsInfrastructure(), wfr.getWepEnabled());
         }
         return networks;
     }

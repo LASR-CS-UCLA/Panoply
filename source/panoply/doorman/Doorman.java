@@ -173,7 +173,7 @@ public class Doorman extends EventReceiver implements Runnable {
 
                                 //TODO: refactor this into a queueEvent call to the join manager
                                 //if the network is not a sphere supporting network, don't go any further
-                                if(je.getNetwork().networkType()==Network.Nettype.IEEE80211) continue;
+                                if(je.getNetwork().networkType()==Network.IEEE80211) continue;
                                 //otherwise, attempt to join the sphere
                                 JoinThread jt = new JoinThread(joinmgr, new SphereHandle(je.getNetwork()));
                                 jt.start();
