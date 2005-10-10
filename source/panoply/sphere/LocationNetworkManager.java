@@ -62,7 +62,7 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
                         String locinfo[] = (String []) evt.attachment;
                         if(Debug.on) Debug.println("LocationNetworkManager: Got Location Update: " + locinfo[0]);
                         if(joining) {
-                                Network net = new Network(Network.Nettype.IEEE80211,locinfo[1]);
+                                Network net = new Network(Network.IEEE80211,locinfo[1]);
                                 //if(hasMapping(net, locinfo[0]) net.setNetworkType(Network.Nettype.SPHERE);
                                 JoinEvent je = new JoinEvent(net);
                                 sm.queueEvent(je);
