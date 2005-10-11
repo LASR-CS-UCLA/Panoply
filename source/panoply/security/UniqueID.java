@@ -1,6 +1,6 @@
 package panoply.security;
 
-public class  implements java.io.Serializable {
+public class UniqueID implements java.io.Serializable {
         /**
      * 
      */
