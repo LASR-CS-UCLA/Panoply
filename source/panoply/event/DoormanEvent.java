@@ -13,7 +13,11 @@ package panoply.event;
  * Window - Preferences - Java - Code Style - Code Templates
  */
 public class DoormanEvent extends Event {
-	public DoormanEvent() {
+	/**
+     * 
+     */
+    private static final long serialVersionUID = 3546366140872734264L;
+    public DoormanEvent() {
         super();
         this.type.val = EventType.DOORMAN;
         

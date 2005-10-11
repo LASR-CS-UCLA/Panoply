@@ -11,8 +11,8 @@ public class Network implements Serializable {
 	
     private static final long serialVersionUID =  -6000884686092700986L;
 
-    public static int SPHERE;
-    public static int IEEE80211;
+    public static final int SPHERE = 0;
+    public static final int IEEE80211 = 1;
 	
     int networktype = SPHERE; 
     int channel = 0;
