@@ -1,10 +1,14 @@
 package panoply.event;
 
-import java.util.EnumSet;
+
 import panoply.policy.NegotiationMessage;
 
 public class PolicyEvent extends Event
 {
+    /**
+     * 
+     */
+    private static final long serialVersionUID = 3258125851903341111L;
     NegotiationMessage core;
     private boolean receivedResponse = false;
     
