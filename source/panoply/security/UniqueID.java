@@ -1,6 +1,11 @@
 package panoply.security;
 
-public class UniqueID implements java.io.Serializable {
+public class  implements java.io.Serializable {
+        /**
+     * 
+     */
+    private static final long serialVersionUID = 3617851975912272177L;
+
         private java.rmi.dgc.VMID vmID = null;
 
         //create a sphere VMID when the class is loaded
