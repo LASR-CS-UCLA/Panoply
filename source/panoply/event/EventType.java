@@ -18,7 +18,8 @@ public class EventType implements Serializable{
                                                    "DIRECTED", 
                                                    "STATE", 
                                                    "HEARTBEAT", 
-                                                   "CONTEXT" };
+                                                   "CONTEXT",
+                                                   "LOCATION"};
     
     /*
      * If Event types are added here, add the string representation to EventTypeNames
