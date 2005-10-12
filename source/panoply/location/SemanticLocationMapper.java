@@ -146,6 +146,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
     }
 
     public void stop() {
+	if(Debug.on) Debug.println("Stopping SemanticLocationMapper");
 	slmThread = null;
     }
 

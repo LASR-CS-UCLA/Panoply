@@ -53,6 +53,7 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
     }
 
     public void stop() {
+	if(Debug.on) Debug.println("Stopping SemanticLocationScanner");
 	slsThread = null;
     }
 
