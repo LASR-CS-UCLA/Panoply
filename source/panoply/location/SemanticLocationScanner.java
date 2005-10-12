@@ -22,6 +22,8 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
     Thread slsThread;
     PriorityBlockingQueue<Event> eventQueue;
 
+    long timeout;
+
     public void init() {
 	assertionsEnabled = false;
 	assert assertionsEnabled = true;
@@ -31,20 +33,23 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 			  "you can enable them with java -ea");
 	
 	eventQueue = new PriorityBlockingQueue<Event>(100);
+
+	timeout = SpherePrefs.getIntProperty("SemanticLocationScannerTimeout",
+					     5000);
     }
 
     public SemanticLocationScanner(SphereManager sm) {
 	init();
 	this.sm = sm;
-	
 	sm.queueEvent(new RegistryEvent(this));
+	
 	start();
     }
 
     public void start() {
-	if(Debug.on) 
-	    Debug.println("Starting SemanticLocationScanner");
+	if(Debug.on) Debug.println("Starting SemanticLocationScanner");
 	slsThread = new Thread(this, "SemanticLocationScanner Thread");
+	slsThread.start();
     }
 
     public void stop() {
@@ -60,9 +65,7 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
     }
 
     public void queueEvent(Event event) {
-        if((event.getSubTypeVal() != EventSubType.DISCOVERY))
-            return;
-        else { 
+        if(event.getSubTypeVal() == EventSubType.DISCOVERY) {
             synchronized(eventQueue) {
 		eventQueue.offer(event);
 		eventQueue.notifyAll();
@@ -76,10 +79,10 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 	while(slsThread == Thread.currentThread()) {
 	    synchronized(eventQueue) {
 		for(event = (Event) eventQueue.poll();
-		    event == null;
+		    event == null && slsThread == Thread.currentThread();
 		    event = (Event) eventQueue.poll()) {
 		    try {
-			eventQueue.wait();
+			eventQueue.wait(timeout);
 		    } catch (InterruptedException e) {
 			e.printStackTrace();
 		    }
@@ -87,6 +90,8 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 	    }
 	    assert event != null : "event != null";
 
+	    
 	}
+	if(Debug.on) Debug.println("SemanticLocationScanner stopped");
     }
 }

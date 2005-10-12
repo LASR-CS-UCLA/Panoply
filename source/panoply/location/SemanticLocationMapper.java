@@ -52,6 +52,8 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
     boolean mergeDuplicates;
     BeaconReadingBuffer brb;
 
+    long timeout;
+
     public void init() {
 	assertionsEnabled = false;
 	assert assertionsEnabled = true;
@@ -68,12 +70,14 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	incumbent = TheVoid;
 
 	eventQueue = new PriorityBlockingQueue<Event>(100);
-        slmThread = new Thread(this, "SemanticLocationMapper Thread");
 
 	windowSize = SpherePrefs.getIntProperty("SemanticLocationMapperWindow",
 						8000);
 	mergeDuplicates = SpherePrefs.getBooleanProperty("BeaconReadingBufferMergeDuplicates", false);
 	brb = new BeaconReadingBuffer(windowSize, mergeDuplicates);
+
+	timeout = SpherePrefs.getIntProperty("SemanticLocationMapperTimeout",
+					     (int) windowSize);
 
 	version = SpherePrefs.getIntProperty("SemanticLocationMapperVersion",
 					     0);
@@ -92,26 +96,24 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
     public SemanticLocationMapper(SphereManager sm) {
 	init();
 	this.sm = sm;
+	sm.queueEvent(new RegistryEvent(this));
+
 	loadLocationFiles(getLocationFiles());
 	loadSignalRanges();
 
-	if(Debug.on)
-	    Debug.println("Starting SemanticLocationMapper");
-	slmThread.start();
-	sm.queueEvent(new RegistryEvent(this));
+	start();
     }
 
     public SemanticLocationMapper(SphereManager sm,
 				  Vector<File> locationFiles) {
 	init();
 	this.sm = sm;
+	sm.queueEvent(new RegistryEvent(this));
+
 	loadLocationFiles(locationFiles);
 	loadSignalRanges();
 
-	if(Debug.on) 
-	    Debug.println("Starting SemanticLocationMapper");
-	slmThread.start();
-	sm.queueEvent(new RegistryEvent(this));
+	start();
     }
 
     public SemanticLocationMapper(Vector<File> locationFiles) {
@@ -129,14 +131,22 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
     }
 
     public void queueEvent(Event event) {
-        if((event.getSubTypeVal() != EventSubType.DISCOVERY))
-            return;
-        else { 
+        if(event.getSubTypeVal() == EventSubType.DISCOVERY) {
             synchronized(eventQueue) {
 		eventQueue.offer(event);
 		eventQueue.notifyAll();
             }
-        }
+	}
+    }
+
+    public void start() {
+	if(Debug.on) Debug.println("Starting SemanticLocationMapper");
+	slmThread = new Thread(this, "SemanticLocationMapper Thread");
+	slmThread.start();
+    }
+
+    public void stop() {
+	slmThread = null;
     }
 
     public void run() {
@@ -145,13 +155,13 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	String[] result = null;
 	BeaconReading[] brs = null;
 
-	while(true) {
+	while(slmThread == Thread.currentThread()) {
 	    synchronized(eventQueue) {
 		for(event = (Event) eventQueue.poll();
-		    event == null;
+		    event == null && slmThread == Thread.currentThread();
 		    event = (Event) eventQueue.poll()) {
 		    try {
-			eventQueue.wait();
+			eventQueue.wait(timeout);
 		    } catch (InterruptedException e) {
 			e.printStackTrace();
 		    }
@@ -211,6 +221,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		incumbent = winner;
 	    }
 	}
+	if(Debug.on) Debug.println("SemanticLocationMapper stopped");
     }
 
     public void loadLocationFiles(Vector<File> locationFiles) {
