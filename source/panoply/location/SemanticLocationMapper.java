@@ -29,6 +29,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
     boolean assertionsEnabled;
 
     HashMap<String,HashMap<String,Vector<Double>>> macLocs;
+    HashMap<String,Vector<String>> locMacs;
     HashMap<String,SemanticSignalRange> sigRanges;
     HashMap<String,Double> candidates;
     HashMap<String,String> locSSIDs;
@@ -63,6 +64,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 			  "you can enable them with java -ea");
 	
 	macLocs = new HashMap<String,HashMap<String,Vector<Double>>>();
+	locMacs = new HashMap<String,Vector<String>>();
 	sigRanges = new HashMap<String,SemanticSignalRange>();
 	candidates = new HashMap<String,Double>();
 	locSSIDs = new HashMap<String,String>();
@@ -73,7 +75,9 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 
 	windowSize = SpherePrefs.getIntProperty("SemanticLocationMapperWindow",
 						8000);
-	mergeDuplicates = SpherePrefs.getBooleanProperty("BeaconReadingBufferMergeDuplicates", false);
+	mergeDuplicates = 
+	    SpherePrefs.getBooleanProperty("BeaconReadingBufferMergeDuplicates"
+					   , false);
 	brb = new BeaconReadingBuffer(windowSize, mergeDuplicates);
 
 	timeout = SpherePrefs.getIntProperty("SemanticLocationMapperTimeout",
@@ -215,12 +219,12 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	    result[0] = winner;
 	    result[1] = lookupSSID(winner);
 	    
-	    if(winner == incumbent) {
+	    if(winner == incumbent)
 		publishRefresh(result);
-	    } else {
+	    else
 		publishUpdate(result);
-		incumbent = winner;
-	    }
+
+	    incumbent = winner;
 	}
 	if(Debug.on) Debug.println("SemanticLocationMapper stopped");
     }
@@ -287,6 +291,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 
 	    for(Object loc : locSigVectors.keySet()) {
 		location = (String) loc;
+
 		sigVector = locSigVectors.get(location);
 
 		if(!sigRanges.containsKey(mac + location)) 
@@ -295,6 +300,10 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		
 		for(double sig : sigVector)
 		    sigRanges.get(mac + location).addReading(sig);
+
+		if(!locMacs.containsKey(location))
+		    locMacs.put(location, new Vector<String>());
+		locMacs.get(location).add(mac);
 	    }
 	}
     }
@@ -308,7 +317,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	SemanticSignalRange sigRange;
 
 	HashMap<String,Double> locVotes = new HashMap<String,Double>();
-	locVotes.put(TheVoid, new Double(0));
+	locVotes.put(TheVoid, new Double(0.1));
 	double vote;
 
 	Vector<String> winners;
@@ -321,21 +330,19 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	    signalStrength = wfr.getRssi();
 	    
 	    if(macLocs.containsKey(mac)) {
-		for(Object loc : macLocs.get(mac).keySet()) {
+		for(Object loc : locMacs.keySet()) {
 		    location = (String) loc;
-		    
-		    assert sigRanges.containsKey(mac + location) :
-			"sigRanges.containsKey(mac + location)";
+		    vote = -1;
 
-		    vote = sigRanges.get(mac+location).voteOn(signalStrength);
+		    if(macLocs.get(mac).containsKey(location)) {
+			sigRange = sigRanges.get(mac + location);
+			assert sigRange != null : "sigRange != null";
 
-		    //		    if(Debug.on) Debug.println("Vote: " + vote);
-		    
+			vote = sigRange.voteOn(signalStrength);
+		    }
+			
 		    if(locVotes.containsKey(location))
-			vote *= locVotes.get(location);
-		    
-		    //		    if(Debug.on) Debug.println("Running Vote: " + vote);
-
+			vote += locVotes.get(location);
 		    locVotes.put(location, vote);
 		}
 	    }

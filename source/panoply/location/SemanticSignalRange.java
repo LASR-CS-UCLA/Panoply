@@ -41,7 +41,7 @@ public class SemanticSignalRange {
 
 	if(signalStrength < rangeMin || signalStrength > rangeMax) {
 	    //  if(Debug.on) Debug.println("Returning -1");
-	    return 0.1;
+	    return -1;
 	}
 	
 	//	if(Debug.on) Debug.println("Returning 1");
