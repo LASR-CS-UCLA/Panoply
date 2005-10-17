@@ -24,40 +24,38 @@ public class Network implements Serializable {
     boolean answersDHCP = false;
     long timeseen = 0;
     InetAddress gateway = null;
+    
     String macaddr = null;
     Vector members = new Vector();
     
     public Network() {}
     
     public Network(String name, String iface) throws NoSuchElementException {  
-        	networktype=SPHERE;
+            networktype=SPHERE;
         	networkname = name;
-            //try {
             gateway = NetworkUtils.getBoundAddress(iface);
-            //} catch (NoSuchElementException nsee) {
-            //    nsee.printStackTrace();
-            //}
-    }	
+            touch();
+        }	
 
     public Network(int type, String name) {
-	networktype=type;
-	networkname=name;
-	touch();
+    	networktype=type;
+    	networkname=name;
+    	touch();
     }
 
     public Network(int type, String name, int chan) {
-	networktype=type;
-	networkname=name;
-	channel=chan;
-	touch();
+    	networktype=type;
+    	networkname=name;
+    	channel=chan;
+    	touch();
     }
 
     public Network(int type, String name, int chan, String addr) {
-	networktype=type;
-	networkname=name;
-	channel=chan;
-	macaddr = addr;
-	touch();
+    	networktype=type;
+    	networkname=name;
+    	channel=chan;
+    	macaddr = addr;
+    	touch();
     }
   
     public Network(int type, String name, String macaddr, boolean isInfrastructure, boolean wepEnabled) {
@@ -67,7 +65,7 @@ public class Network implements Serializable {
         this.isInfrastructure = isInfrastructure;
         this.wepEnabled = wepEnabled;
         touch();
-        }
+    }
 
     public Network(String netstr) {
         String gwstring;
@@ -78,28 +76,27 @@ public class Network implements Serializable {
         try {
             gateway = InetAddress.getByName(gwstring);
         } catch (UnknownHostException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
         } 
         networktype = Network.SPHERE;
         networkname = "none"; //don't rely on this for ESSID configuration
-        
+        touch();
     }
     
     public void touch() {
-	timeseen = (new Date()).getTime();
+        timeseen = (new Date()).getTime();
     }
 
     public long getTime() {
-	return timeseen;
+        return timeseen;
     }
    
     public String getMAC() {
-	return macaddr;
+        return macaddr;
      } 
  
     public InetAddress getGateway() {
-	return gateway;
+        return gateway;
     }
     
     public int getPort() {
@@ -107,46 +104,32 @@ public class Network implements Serializable {
     }
     
     public boolean networkEquals(Object o) {
-	Network n = (Network) o;
-	if(n.gateway!=null && gateway!=null)
-	    return gateway.equals(n.gateway);
-	if(n.gateway!=null && gateway==null) return false;
-	if(n.gateway==null && gateway!=null) return false;
-	else if(n.networkname != null && networkname != null && n.networkname.equals(networkname)) return true;
-	else return false;
+    	Network n = (Network) o;
+    	if(n.gateway!=null && gateway!=null)
+    	    return gateway.equals(n.gateway); //TODO: if gateway is a meta-sphere, this will yield false positives
+    	if(n.gateway!=null && gateway==null) return false;
+    	if(n.gateway==null && gateway!=null) return false;
+    	else if(n.networkname != null && networkname != null && n.networkname.equals(networkname)) return true;
+    	else return false;
     }
 
     public boolean equals(Object o) {
-	Network n = (Network) o;
-    boolean macaddrsequal = false;
-   /*
-    if(networkname.equals(n.networkname)) {
-   System.out.println(networkdesc + ": " + "nettype: " + networktype + " port: " + port + " channel: " + channel
-            + " networkname: " + networkname + " isInfrastructure: " + isInfrastructure + 
-            " macaddr: " + macaddr + " wepEnabled: " + wepEnabled);
-    System.out.println(n.networkdesc+": " + "nettype: " + n.networktype + " port: " + n.port + " channel: " + n.channel
-            + " networkname: " + n.networkname + " isInfrastructure: " + n.isInfrastructure + 
-            " macaddr: " + n.macaddr + " wepEnabled: " + n.wepEnabled);
-  }  */
-     
-    if(n.macaddr != null) {
-        if(macaddr != null) {
-            if(n.macaddr.equals(macaddr)) macaddrsequal = true;
-        } 
-    } else if (macaddr == null) macaddrsequal = true;
-    
-   //if(n.networkdesc == null) n.networkdesc = "";
-   // if(networkdesc == null) networkdesc = "";
-    
-    if(n.networkdesc.equals(networkdesc) &&
-       n.networktype==networktype && 
-	   n.port==port &&
-	   n.channel==channel &&
-	   n.networkname.equals(networkname) &&
-	   n.isInfrastructure == isInfrastructure &&
-	   macaddrsequal && networkEquals(n)) return true;
-	return false;
-
+    	Network n = (Network) o;
+        boolean macaddrsequal = false;
+        if(n.macaddr != null) {
+            if(macaddr != null) {
+                if(n.macaddr.equals(macaddr)) macaddrsequal = true;
+            } 
+        } else if (macaddr == null) macaddrsequal = true;
+        
+        if(n.networkdesc.equals(networkdesc) &&
+           n.networktype==networktype && 
+    	   n.port==port &&
+    	   n.channel==channel &&
+    	   n.networkname.equals(networkname) &&
+    	   n.isInfrastructure == isInfrastructure &&
+    	   macaddrsequal && networkEquals(n)) return true;
+    	return false;
     }
     
     public void setisInfrastructure(boolean isisInfrastructure) {

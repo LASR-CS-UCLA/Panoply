@@ -1,5 +1,7 @@
 package panoply.sphere;
 
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.util.EnumSet;
 import java.util.Queue;
 import java.util.StringTokenizer;
@@ -62,8 +64,11 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
                         String locinfo[] = (String []) evt.attachment;
                         if(Debug.on) Debug.println("LocationNetworkManager: Got Location Update: " + locinfo[0]);
                         if(joining) {
-                                Network net = new Network(Network.IEEE80211,locinfo[1]);
-                                //if(hasMapping(net, locinfo[0]) net.setNetworkType(Network.Nettype.SPHERE);
+                                Network net;
+                                net = setMapping(locinfo);
+                                if(net==null)
+                                    net = new Network(Network.IEEE80211,locinfo[1]);
+                                
                                 JoinEvent je = new JoinEvent(net);
                                 sm.queueEvent(je);
                                 if(Debug.on) Debug.println("LocationNetworkManager: submitting join request for " + locinfo[0]);
@@ -89,4 +94,24 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
             } //synchronization
         } //not killed
     } //end of run
+
+    Network setMapping(String []locinfo) {
+        Network net = new Network(Network.SPHERE, locinfo[1]);
+        try {
+            if(locinfo[0].equals("LASR")) {
+                net.setGateway(InetAddress.getByName("hwaet.cs.ucla.edu"));
+                net.setPort(1066);
+                return net;
+            } else if(locinfo[0].equals("BoelterGarden")) {
+                net.setGateway(InetAddress.getByName("hwaet.cs.ucla.edu"));
+                net.setPort(1068);
+                return net;
+            }
+        else return null;
+        } catch (UnknownHostException uhe) {
+            uhe.printStackTrace();
+            return null;
+        }
+    }
+    
 }

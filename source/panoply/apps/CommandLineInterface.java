@@ -56,11 +56,17 @@ public class CommandLineInterface extends Interface {
                 
                 else if(s.startsWith("connect")) {
                     String sphereaddr = s.replaceAll("connect","");
-                    Network spherenet = new Network(sphereaddr);
-                    JoinEvent je = new JoinEvent(spherenet);
+                    try {
+                        Network spherenet = new Network(sphereaddr);
+                        JoinEvent je = new JoinEvent(spherenet);
+                    
                     //assert(sa != null);
                     //assert(je != null);
                     sa.queueEvent(je);
+                    continue;
+                    } catch (StringIndexOutOfBoundsException sibe) {
+                        System.err.println("Improperly formatted connect.");
+                    }
                 }
                 StringTokenizer tokenizer = new StringTokenizer(s);
                 if(tokenizer.hasMoreTokens()) {

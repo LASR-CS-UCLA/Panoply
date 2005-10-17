@@ -15,7 +15,7 @@ import java.rmi.server.*;
 import java.rmi.dgc.*;
 import panoply.sphere.Sphere;
 
-public class Event implements Comparable, Serializable {
+public class Event implements Comparable, Serializable, Cloneable {
     
     /**
      * Set Serialization UID so we can modify Event w/o causing serialization issues.
@@ -171,4 +171,6 @@ public class Event implements Comparable, Serializable {
     public String toString() {
         return type.toString() + "," + subType.toString();
     }
+    
+    
 }
