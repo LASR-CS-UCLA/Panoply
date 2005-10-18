@@ -180,8 +180,8 @@ public class SphereHandle extends EventReceiver implements Serializable, Runnabl
                             
                             if(event.getTypeVal() == EventType.EVENT && event.getSubTypeVal() == EventSubType.REGISTER) {
                             	//TODO: allow more general event registration
-                            	eventInterest = new int[] {EventType.APPLICATION};
-                            	supplementalInterest = (String []) event.getAttachment();
+                            	eventInterest = EventInterest.extractEventInterest((String [])event.getAttachment());
+                            	supplementalInterest = EventInterest.extractSuppInterest((String []) event.getAttachment());
                                 localrcvr.queueEvent(new RegistryEvent(this));
                             } else {
                             localrcvr.queueEvent(event);

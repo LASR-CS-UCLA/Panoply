@@ -386,7 +386,7 @@ public class RelationManager extends EventReceiver implements Runnable {
                                     Debug.println("RelationManager: Submitting events to parent");
                                 SphereHandle newParent = (SphereHandle) me.attachment;
 
-                                String[] keys = sm.selectInverseSphereInterest(newParent);
+                                String[] keys = sm.extractSphereInterest(newParent);
 
                             /*    if (Debug.on) {
                                     for (int i = 0; i < keys.length; i++) {
@@ -411,7 +411,7 @@ public class RelationManager extends EventReceiver implements Runnable {
                                     children.remove((EventReceiver) childsh);
                                 children.add((EventReceiver) childsh);
                                 String[] keys = sm
-                                        .selectInverseSphereInterest(childsh);
+                                        .extractSphereInterest(childsh);
                                 /*if (Debug.on) {
                                     for (int i = 0; i < keys.length; i++) {
                                         Debug.println("RelationManager: AppInterest in "

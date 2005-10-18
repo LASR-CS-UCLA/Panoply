@@ -133,7 +133,7 @@ public class EventProcessor implements Runnable {
         int eventtype;
             for(int k = 0; k<interesttypes.length;k++) {
                 eventtype = interesttypes[k];
-                //if(Debug.on) Debug.println("EventProcessor: Registered for type: " + EventType.getName(eventtype));
+                if(Debug.on) Debug.println("EventProcessor: Registered for type: " + EventType.getName(eventtype));
                 synchronized(baseEventReceivers) {
                     baseEventReceivers[eventtype].add(er);
                 }
@@ -148,7 +148,7 @@ public class EventProcessor implements Runnable {
                 //make sure there are valid userType keys
                 if(supplemental != null) {
                     for(int i = 0; i<supplemental.length; i++)  { 
-                    	//if(Debug.on) Debug.println("EventProducer: REGISTERING userType key: " + supplemental[i]);
+                    	if(Debug.on) Debug.println("EventProducer: REGISTERING userType key: " + supplemental[i]);
                         //see if we've got an existing interest vector for this key 
                         if(supplementalReceivers.containsKey(supplemental[i])) {
                             //if so, grab it and update it
@@ -186,14 +186,20 @@ public class EventProcessor implements Runnable {
         }
     }
     
-    //return all application event keys
-    //that are not uniquely registered with the specified sphere handle
-    public String[] selectInverseSphereInterest(SphereHandle sh) {
+/** Generates the set of local event interest keys, not including those that are uniquely desired
+ * by the specified SphereHandle.
+ * @param sh
+ * @return
+ */
+    public String[] extractSphereInterest(SphereHandle sh) {
         String keystring[];
         int i = 0;
+        
+        //pull out all the application keys
         synchronized (supplementalReceivers) {
             Set keys = supplementalReceivers.keySet();
-            keystring = new String[keys.size()];
+            keystring = new String[keys.size()+EventType.VALUES]; //max size to hold all app 
+                                                                  //keys and all base event types
             
             Iterator keyiterator = keys.iterator();
             while(keyiterator.hasNext()) {
@@ -211,6 +217,29 @@ public class EventProcessor implements Runnable {
                         }
                     if(hasdifferentkey) keystring[i++] = k;
             }
+        }
+        //pull out main interest keys that we propagate
+        synchronized(baseEventReceivers) {
+            int selectedBERs[] = new int[EventType.VALUES];
+            for(int k = 0;k<EventType.VALUES;k++) {
+                selectedBERs[k] = 0; //zero out array just to be safe
+            }
+            int berlen = baseEventReceivers.length;
+            for(int j = 0; j<berlen; j++) {
+                Vector ber = baseEventReceivers[j];
+                Enumeration berelems = ber.elements();
+                while(berelems.hasMoreElements()) {
+                    if(selectedBERs[j]!=0) break;
+                    EventReceiver er = (EventReceiver) berelems.nextElement();
+                    if(!sh.equals(er)) {
+                        if(Debug.on) Debug.println("EventProcessor: selecting " + EventType.getName(j));
+                        selectedBERs[j]=1;
+                        break;
+                    }
+                }
+            }
+        for(int l = 0;l<selectedBERs.length;l++)
+            if(selectedBERs[l]!=0) keystring[i++] = "event:" + EventType.getName(l);
         }
         String retarray[] = new String[i];
         System.arraycopy(keystring,0, retarray, 0, i);

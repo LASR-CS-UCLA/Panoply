@@ -75,8 +75,8 @@ public class SphereManager extends EventReceiver implements Runnable {
         SemanticLocationMapper slm = new SemanticLocationMapper(this);
 	}
 	
-    public String[] selectInverseSphereInterest(SphereHandle sh) {
-        return eventprocessor.selectInverseSphereInterest(sh);
+    public String[] extractSphereInterest(SphereHandle sh) {
+        return eventprocessor.extractSphereInterest(sh);
     }
     public String[] getSphereInterest() {
         return eventprocessor.getAppInterest();
@@ -95,7 +95,7 @@ public class SphereManager extends EventReceiver implements Runnable {
     }
 	
 	public void run() {
-		//event handling loop
+		
 	}
 
     public void sendNegotiationEvent(Event evt) {

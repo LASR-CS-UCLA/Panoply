@@ -62,5 +62,10 @@ public class EventType implements Serializable{
         if(val<0) return "UNDEFINED";
         else return EventTypeNames[val];
     }
-        
+ 
+    public static int parseEventType(String etype) {
+        for(int i = 0; i<VALUES; i++)
+            if(EventTypeNames[i].equals(etype)) return i;
+        return -1;
+    }
 }
