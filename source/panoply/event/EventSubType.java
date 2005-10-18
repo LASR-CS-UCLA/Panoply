@@ -6,9 +6,26 @@ public class EventSubType implements Serializable {
      * 
      */
     private static final long serialVersionUID = 3257290218804556595L;
-    public final static String[] EventSubTypeNames = {"START", "STOP", "PAUSE", "BACK", "FORWARD", "SET", "GET", "UPDATE", "DISCOVERY",
-                                                      "REGISTER", "UNREGISTER", "REQUEST", "RESPONSE", "IN", "OUT", "ERROR", "SUCCESS", "FAILURE"
-    };
+    public final static String[] EventSubTypeNames = {"START", 
+                                                      "STOP", 
+                                                      "PAUSE", 
+                                                      "BACK", 
+                                                      "FORWARD", 
+                                                      "SET", 
+                                                      "GET", 
+                                                      "UPDATE", 
+                                                      "DISCOVERY",
+                                                      "REGISTER", 
+                                                      "UNREGISTER", 
+                                                      "REQUEST", 
+                                                      "RESPONSE", 
+                                                      "IN",
+                                                      "OUT",
+                                                      "ERROR",
+                                                      "SUCCESS",
+                                                      "FAILURE",
+                                                      "REFRESH"
+                                                        };
     public final static int UNDEFINED = -1;
     public final static int START = 0;
     public final static int STOP = 1;

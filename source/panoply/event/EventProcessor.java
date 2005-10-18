@@ -49,15 +49,6 @@ public class EventProcessor implements Runnable {
                 if(evt.subType.val == EventSubType.UPDATE) {
                     regsweeper.wake();
                 }
-                else if(evt.subType.val == EventSubType.REGISTER) { 
-                    try {
-                        registerEventRecipient((EventReceiver) evt.attachment); 
-                    } catch(ClassCastException cce) {
-                        System.err.println("Got an invalid event registration w/attach " + evt.attachment);
-                        cce.printStackTrace();
-                        
-                    }
-                }
             }
             
             public int[] getEventInterest() {
@@ -123,23 +114,23 @@ public class EventProcessor implements Runnable {
         synchronized(eventQueue) {
         if(er instanceof SphereAppChannel) removeRecipient(er); //prevent duplication
             }
-        //if(Debug.on) Debug.println("EventProcessor: Registering event interest for ER " + er );
+        if(Debug.on) Debug.println("EventProcessor: Registering event interest for ER " + er );
         
         interesttypes = er.getEventInterest();
         if(interesttypes == null) { 
            // if(Debug.on) Debug.println("EventProcessor: null interest types"); 
         } else {
         
-        int eventtype;
+            int eventtype;
             for(int k = 0; k<interesttypes.length;k++) {
                 eventtype = interesttypes[k];
-                if(Debug.on) Debug.println("EventProcessor: Registered for type: " + EventType.getName(eventtype));
+                if(Debug.on) Debug.println("EventProcessor: Registering for type: " + EventType.getName(eventtype));
                 synchronized(baseEventReceivers) {
                     baseEventReceivers[eventtype].add(er);
-                }
+                    }
                 added = true;
+                }
             }
-        }
         /*Recipient registered for userType events,
          * hash userType key into hashtable with recipient data
          */
@@ -272,8 +263,8 @@ public class EventProcessor implements Runnable {
                     }
                     else //haven't seen this event, mark it visited
                         event.visitedSphere(sm.sid);
-                  //if(Debug.on) Debug.println("EventProcessor: Processing queued event " + event.hashCode());
-                   //if(Debug.on) Debug.println("EventProcessor: Processing queued event " + event.getType() +"," +event.getSubType());
+                  if(Debug.on) Debug.println("EventProcessor: Processing queued event " + event.hashCode());
+                  if(Debug.on) Debug.println("EventProcessor: Processing queued event " + event.getType() +"," +event.getSubType());
                         if(event.userType != null) {
                             
                             synchronized(supplementalReceivers) {
@@ -298,17 +289,31 @@ public class EventProcessor implements Runnable {
                             }
                         }
                         //if(Debug.on) Debug.println("EventProcessor: checking for receivers");
-                        if(event.type.val !=EventType.APPLICATION) {
+                        if(event.type.val == EventType.EVENT && event.subType.val == EventSubType.REGISTER) {
+                            try {
+                                registerEventRecipient((EventReceiver) event.attachment); 
+                            } catch(ClassCastException cce) {
+                                System.err.println("Got an invalid event registration w/attach " + event.attachment);
+                                cce.printStackTrace();
+                                
+                            }
+                            continue;
+                        }
+                        if(event.type.val !=EventType.APPLICATION ) {
                             synchronized(baseEventReceivers) {
+                            
                                 receivers = baseEventReceivers[event.type.val];
+                                
                                 if(receivers != null) {
                                     Iterator rcvriterator = receivers.iterator();
                                     while(rcvriterator.hasNext()) {
+                                        if(Debug.on) Debug.println("EventProcessor: touching iterator for " + event.getType() +","+event.getSubType() + " with event " + event.getUniqueID());
+
                                         EventReceiver er = (EventReceiver) rcvriterator.next();
-                                        //if(Debug.on) Debug.println("EventProcessor: dispatching event of type " + EventType.getName(event.type.val) + " to " + er);
-                                        //if(event.producingobject != null) {
-                                        //    if(Debug.on) Debug.println("EventProcessor: Producer is " + event.producingobject.hashCode());
-                                        //}
+                                        if(Debug.on) Debug.println("EventProcessor: dispatching event of type " + EventType.getName(event.type.val) + " to " + er);
+                                        if(event.producingobject != null) {
+                                            if(Debug.on) Debug.println("EventProcessor: Producer is " + event.producingobject.hashCode());
+                                        }
                                         if(er == event.producingobject) {
                                             //if(Debug.on) Debug.println("EventProcessor: Producer is consumer, skipping.");    
                                             continue;

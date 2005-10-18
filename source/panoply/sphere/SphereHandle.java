@@ -179,9 +179,18 @@ public class SphereHandle extends EventReceiver implements Serializable, Runnabl
                                 .println("SphereHandle " + sphereid.readablename + " (" + ((EventReceiver) this) +  ") received an event from remote sphere " + event.hashCode());
                             
                             if(event.getTypeVal() == EventType.EVENT && event.getSubTypeVal() == EventSubType.REGISTER) {
-                            	//TODO: allow more general event registration
-                            	eventInterest = EventInterest.extractEventInterest((String [])event.getAttachment());
+                            	
+                                eventInterest = EventInterest.extractEventInterest((String [])event.getAttachment());
+                                //eventInterest = new int[100];
+                                System.out.println("SphereHandle: eventInterest is : ");
+                                for(int i = 0;i<eventInterest.length;i++)
+                                    System.out.println(EventType.getName(eventInterest[i]));
                             	supplementalInterest = EventInterest.extractSuppInterest((String []) event.getAttachment());
+                                System.out.println("SphereHandle: suppl. EventInterest is : ");
+
+                                for(int i = 0;i<supplementalInterest.length;i++)
+                                    System.out.println(supplementalInterest[i]);
+
                                 localrcvr.queueEvent(new RegistryEvent(this));
                             } else {
                             localrcvr.queueEvent(event);

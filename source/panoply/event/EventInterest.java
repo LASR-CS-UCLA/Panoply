@@ -19,6 +19,7 @@ package panoply.event;
  */
 public class EventInterest extends Event{
     public EventInterest(String[] keys) {
+        super();
         type.val=EventType.EVENT;
         subType.val=EventSubType.REGISTER;
         this.attachment=keys;
@@ -30,7 +31,7 @@ public class EventInterest extends Event{
         for(int j = 0; j<interest.length; j++) {
             if(interest[j].startsWith("event:")) {
                 int colonidx = interest[j].indexOf(":");
-                int evtval = EventType.parseEventType(interest[j].substring(colonidx));
+                int evtval = EventType.parseEventType(interest[j].substring(colonidx+1));
                 if(evtval>-1) evtvals[evtval] = 1;
             }
         }
