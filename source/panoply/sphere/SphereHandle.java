@@ -58,8 +58,14 @@ public class SphereHandle extends EventReceiver implements Serializable, Runnabl
         if(active && oos!=null) {
             if (event != null) {
                 try {
+                    if(!(event instanceof Serializable)) {
+                        Debug.println("SphereHandle: not serializable event!");
+                        return;
+                    }
                     oos.writeObject(event);
                     oos.flush();
+                } catch (NotSerializableException nse) {
+                    Debug.println("SphereHandle: tried to serialize a non-serializable object\n " + nse.getMessage());
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
@@ -181,16 +187,7 @@ public class SphereHandle extends EventReceiver implements Serializable, Runnabl
                             if(event.getTypeVal() == EventType.EVENT && event.getSubTypeVal() == EventSubType.REGISTER) {
                             	
                                 eventInterest = EventInterest.extractEventInterest((String [])event.getAttachment());
-                                //eventInterest = new int[100];
-                                System.out.println("SphereHandle: eventInterest is : ");
-                                for(int i = 0;i<eventInterest.length;i++)
-                                    System.out.println(EventType.getName(eventInterest[i]));
-                            	supplementalInterest = EventInterest.extractSuppInterest((String []) event.getAttachment());
-                                System.out.println("SphereHandle: suppl. EventInterest is : ");
-
-                                for(int i = 0;i<supplementalInterest.length;i++)
-                                    System.out.println(supplementalInterest[i]);
-
+                                supplementalInterest = EventInterest.extractSuppInterest((String []) event.getAttachment());
                                 localrcvr.queueEvent(new RegistryEvent(this));
                             } else {
                             localrcvr.queueEvent(event);

@@ -28,6 +28,11 @@ public class EventInterest extends Event{
     public static int [] extractEventInterest(String []interest) {
         int evtvals[] = new int[EventType.VALUES];
         
+        
+        //SHORT CIRCUT OUT
+        if(true) return new int[0];
+        //
+        
         for(int j = 0; j<interest.length; j++) {
             if(interest[j].startsWith("event:")) {
                 int colonidx = interest[j].indexOf(":");
