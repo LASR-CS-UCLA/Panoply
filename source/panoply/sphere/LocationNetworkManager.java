@@ -10,13 +10,12 @@ import java.util.concurrent.PriorityBlockingQueue;
 
 import panoply.event.*;
 import panoply.event.EventType;
-import panoply.maps.*;
 import panoply.network.Network;
 import panoply.utils.debug.*;
 
 public class LocationNetworkManager extends EventReceiver implements Runnable {
     Thread myThread;
-    PriorityBlockingQueue<Event> eventQueue;
+    PriorityBlockingQueue eventQueue;
     boolean shutdown = false;
     boolean joining = true;
     SphereManager sm;
