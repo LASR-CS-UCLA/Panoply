@@ -16,34 +16,79 @@ import java.security.NoSuchAlgorithmException;
 import java.security.UnrecoverableKeyException;
 import java.security.cert.*;
 import java.util.Hashtable;
+import java.util.StringTokenizer;
+import java.util.Vector;
 
 import jpl.Query;
 
 import panoply.event.DirectedEvent;
+import panoply.event.EventReceiver;
+import panoply.event.MembershipQueryResponse;
 import panoply.event.StateEvent;
+import panoply.event.MembershipQueryEvent;
 import panoply.security.PanoplyX509KeyManager;
 import panoply.security.PanoplyX509TrustManager;
 import panoply.security.PasswordField;
 import panoply.sphere.Sphere;
+import panoply.sphere.SphereHandle;
 import panoply.sphere.SphereID;
 import panoply.sphere.SphereManager;
 import panoply.utils.debug.Debug;
+import sun.security.krb5.internal.crypto.l;
 
 /**
  * @author vrama
  *
  */
+class Queue
+{
+    Vector list;
+    
+    public Queue()
+    {
+        list = new Vector(0,1);
+    }
+    
+    public boolean empty()
+    {
+        if(list.size() == 0)
+            return true;
+        else
+            return false;
+    }
+    
+    public void enqueue(Object o)
+    {
+        list.addElement(list.elementAt(list.size()-1));
+        for(int i=list.size()-1;i>0;i--)
+            list.setElementAt(list.elementAt(i-1),i);
+    }
+    
+    public Object dequeue()
+    {
+        return list.remove(list.elementAt(list.size()-1));
+    }
+}
+
 class Helper
 {
     static char[] spherePassword;
     static SphereManager smObject;
     static Hashtable stateMap;
-    static boolean semaphore;
+    static boolean relSemaphore;
+    static boolean stateSemaphore;
     static {
         stateMap = new Hashtable();
     }
+        
     public Helper()
     {
+    }
+    
+    public static String sphereName(String sid)
+    {
+        StringTokenizer st = new StringTokenizer(sid,":");
+        return st.nextToken();
     }
     
     public static int countFacts(String term)
@@ -57,16 +102,14 @@ class Helper
         return h.length;
     }
     
-    static String getStateParameter(String var)
+    static String getStateParameter(EventReceiver sh, SphereID[] path, String var)
     {
-        SphereID[] path = new SphereID[1];
-        path[0] = smObject.sid;
-        semaphore = true;
         DirectedEvent de = new DirectedEvent(new StateEvent(var),path);
-        smObject.queueEvent(de);
+        stateSemaphore = true;
+        sh.queueEvent(de);
         // Wait on flag
         System.out.println("Helper: Waiting for flag");
-        while(semaphore)
+        while(stateSemaphore)
         {
             try {
                 Thread.sleep(1000); //yield to other threads
@@ -78,8 +121,58 @@ class Helper
     
     public static String getLocation()
     {
-        System.out.println("Helper: Fetching location.");
-        return getStateParameter("SphereClass");
+        SphereID[] path = new SphereID[1];
+        path[0] = smObject.sid;
+        String val = getStateParameter(smObject, path, "SphereClass");
+        if(val.equals("location"))
+            return smObject.sid.toString();
+        else
+        {
+            Queue handles = new Queue();
+            Queue paths = new Queue();
+            // Find parents and add to q
+            MembershipQueryEvent mqe = new MembershipQueryEvent();
+            relSemaphore = true;
+            smObject.queueEvent(mqe);
+            while(relSemaphore)
+            {
+                try {
+                    Thread.sleep(1000); //yield to other threads
+                } catch (InterruptedException e) {}
+            }
+            MembershipQueryResponse mqr = (MembershipQueryResponse) stateMap.get("relations");
+            SphereHandle[][] sh = (SphereHandle[][]) mqr.getAttachment();
+            path = mqr.getVisitedSpheres();
+            for(int i=0;i<sh[0].length;i++)
+            {
+                handles.enqueue(sh[0][i]);
+                paths.enqueue(path.clone());
+            }
+            while(!handles.empty())
+            {
+                SphereHandle qh = (SphereHandle) handles.dequeue();
+                SphereID[] qp = (SphereID[]) paths.dequeue();
+                val = getStateParameter(qh, qp, "SphereClass");
+                if(val.equals("location"))
+                    return qh.getSphereid().toString();
+                qh.queueEvent(mqe);
+                while(relSemaphore)
+                {
+                    try {
+                        Thread.sleep(1000); //yield to other threads
+                    } catch (InterruptedException e) {}
+                }
+                mqr = (MembershipQueryResponse) stateMap.get("relations");
+                sh = (SphereHandle[][]) mqr.getAttachment();
+                path = mqr.getVisitedSpheres();
+                for(int i=0;i<sh[0].length;i++)
+                {
+                    handles.enqueue(sh[0][i]);
+                    paths.enqueue(path.clone());
+                }
+            }
+        }
+        return "unknown";
     }
     
     static Certificate getCert(String cname)

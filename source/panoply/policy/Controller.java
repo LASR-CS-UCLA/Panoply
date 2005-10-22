@@ -547,6 +547,13 @@ class Controller
 	 */
 	public Vector generateRequests(String pol, Hashtable unif, String destID, int ref)
 	{
+        // Testing location query
+        /*QueryResult qr = pEngine.queryResult("","location(X)");
+        if(Debug.on)
+            Debug.println("Controller: My location = " + qr.count);
+        if(Debug.on && qr.count > 0)
+            Debug.println("Controller: My location = " + qr.result[0].get("X"));*/
+        
 		Vector v,res,newres;
 		res = new Vector(0,1);
 		newres = new Vector(0,1);
@@ -1112,13 +1119,6 @@ class Controller
     public void updateRelationship(int relType, int status)
     {
         // 'status' = 0 if we want to update or add a relationship, and 1 if we want to remove a relationship
-        
-        // Testing location query
-        /*QueryResult qr = pEngine.queryResult("","location(X)");
-        if(Debug.on)
-            Debug.println("Controller: My location = " + qr.count);
-        if(Debug.on && qr.count > 0)
-            Debug.println("Controller: My location = " + qr.result[0].get("X"));*/
         
         String dst = "";
         QueryResult res = pEngine.queryResult("","negotiator('" + negThreadName + "',P)");

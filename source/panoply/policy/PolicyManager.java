@@ -241,9 +241,9 @@ public class PolicyManager extends EventReceiver implements Runnable {
                 else if(evt instanceof StateEvent)
                 {
                     StateEvent seresp = (StateEvent) evt;
-                    String[] map = (String[]) seresp.attachment;
+                    String[] map = (String[]) seresp.getAttachment();
                     Helper.stateMap.put(map[0],map[1]);
-                    Helper.semaphore = false;
+                    Helper.stateSemaphore = false;
                 }
                 else if(evt instanceof MemberEvent)
                 {
@@ -256,9 +256,17 @@ public class PolicyManager extends EventReceiver implements Runnable {
                         updateRelation(mesh.getSphereid(),-1,1);
                     }
                 }
+                else if(evt instanceof MembershipQueryResponse)
+                {
+                    MembershipQueryResponse mqresp = (MembershipQueryResponse) evt;
+                    Helper.stateMap.put("relations",mqresp);
+                    Helper.relSemaphore = false;
+                }
+                else if(evt instanceof DirectedEvent)
+                    queueEvent(((DirectedEvent) evt).extractEvent());
                 else
                     if(Debug.on)
-                        Debug.println("Policy Manager: Don't know what to do with this event! Discarding.");
+                        Debug.println("Policy Manager: Don't know what to do with this event! Discarding. ");
                 }catch(Exception e){}
             }
         }
@@ -331,7 +339,13 @@ public class PolicyManager extends EventReceiver implements Runnable {
     
     public int [] getEventInterest()
     {
-        return new int[] {EventType.POLICY, EventType.DOORMAN, EventType.CONTEXT, EventType.STATE, EventType.MEMBERSHIP};
+        return new int[]
+                       {EventType.POLICY,
+                        EventType.DOORMAN,
+                        EventType.CONTEXT,
+                        EventType.STATE,
+                        EventType.DIRECTED,
+                        EventType.MEMBERSHIP};
     }
     
     public String[] getSupplementalEventInterest()
