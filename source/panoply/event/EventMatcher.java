@@ -11,25 +11,23 @@ import java.io.Serializable;
 
 
 /**
- * @author kfe
- *
- * TODO To change the template for this generated type comment go to
- * Window - Preferences - Java - Code Style - Code Templates
+ * EventMatcher is an abstract class that encodes an event pattern.
+ * 
  */
-public abstract class EventDispatcher implements  Serializable {
+public abstract class EventMatcher implements  Serializable {
 
     /**
      * 
      */
-    public EventDispatcher() {
+    public EventMatcher() {
         super();
         // TODO Auto-generated constructor stub
     }
 
     public abstract int [] getEventInterest() ;
     public abstract String[] getSupplementalEventInterest();
-    public static EventDispatcher createEventDispatcher(final int []types, final String[] suppl) {
-        return new EventDispatcher() {
+    public static EventMatcher createEventMatcher(final int []types, final String[] suppl) {
+        return new EventMatcher() {
             public int [] getEventInterest() {
                 return types;
             }

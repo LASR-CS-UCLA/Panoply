@@ -126,15 +126,16 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 	public void processEvent(Event evt) {
 		if(evt.getTypeVal() == EventType.EVENT && evt.getSubTypeVal() == EventSubType.REGISTER) {
          
-         if (Debug.on) {
-             Debug.println("Attaching application channel to event");
-         }
-         
-         attachedEventDispatchers.add(evt.attachment);
+	         if (Debug.on) {
+	             Debug.println("Attaching application channel to event");
+	         }
+	         
+	         attachedEventDispatchers.add(evt.attachment);
 
          evt.attachment = this;
 		}
-		 localSphere.receivedAppEvent(evt);
+		 
+		localSphere.receivedAppEvent(evt);
 		
      }
 	

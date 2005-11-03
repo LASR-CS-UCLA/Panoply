@@ -9,7 +9,7 @@ import panoply.network.*;
 import panoply.utils.*;
 import panoply.utils.debug.*;
 
-public abstract class SpherePrefs extends EventReceiver implements  Runnable {
+public class SpherePrefs  implements  Runnable {
 
     /** The default name for the properties file. */
     private static final String DEFAULT_PROPERTIES_FILE = "Panoply.properties";
@@ -20,17 +20,12 @@ public abstract class SpherePrefs extends EventReceiver implements  Runnable {
     private static String hostname;
     private Interface clientinterface;
     public Network nc;
-    public static Sphere mainsphere;
-    public static SphereApp sphereapp;
-    
+    protected static Sphere mainsphere;
+	protected static SphereApp sphereapp;
+    protected static SpherePrefs instance;
     
     Vector cmds = new Vector();
     Vector cmdrcvrs = new Vector();
-    
-    public SpherePrefs() {
-    	
-    }
-    
     
     public SpherePrefs(String[] args) {
         try {
@@ -39,6 +34,7 @@ public abstract class SpherePrefs extends EventReceiver implements  Runnable {
             e.printStackTrace();
             System.exit(1);
         }
+		instance = this;
     }
     
     /**
@@ -248,6 +244,11 @@ public void localSetup(String[] args) {
       }
    }
 
+	public static SpherePrefs getInstance() {
+		if(instance !=null) return instance;
+		else return new SpherePrefs(new String[] {});
+	}
+	
     public static EventReceiver getEventReceiver() {
         if(mainsphere != null)  {
             return mainsphere;
@@ -273,5 +274,25 @@ public void localSetup(String[] args) {
         else return null;
     }
     
-    public void run() { };
+    public void run() { }
+
+
+	public static Sphere getMainSphere() {
+		return mainsphere;
+	}
+
+
+	public static void setMainSphere(Sphere mainsphere) {
+		SpherePrefs.mainsphere = mainsphere;
+	}
+
+
+	public static SphereApp getSphereApp() {
+		return sphereapp;
+	}
+
+
+	public static void setSphereApp(SphereApp sphereapp) {
+		SpherePrefs.sphereapp = sphereapp;
+	};
 }

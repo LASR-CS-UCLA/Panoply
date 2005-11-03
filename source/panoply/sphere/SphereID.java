@@ -21,13 +21,13 @@ public class SphereID implements Serializable {
     protected long   guid;
     transient SphereID []path; //path to a given Sphere, not serializable 
     
-    String sphereVMID = Sphere.getProperty("SphereVMID");
+    String sphereVMID = SpherePrefs.getProperty("SphereVMID");
      
     public SphereID(String name) {
         readablename = name;
         if(sphereVMID == null) {
             sphereVMID = new VMID().toString();
-            Sphere.setProperty("SphereVMID",sphereVMID);
+            SpherePrefs.setProperty("SphereVMID",sphereVMID);
         }
         fullname = name + ":" + sphereVMID;
     }
@@ -37,7 +37,7 @@ public class SphereID implements Serializable {
         sphereclass = sclass;
         if(sphereVMID == null) {
             sphereVMID = new VMID().toString();
-            Sphere.setProperty("SphereVMID",sphereVMID);
+            SpherePrefs.setProperty("SphereVMID",sphereVMID);
         }
         fullname = name + ":" + sphereVMID;
     }

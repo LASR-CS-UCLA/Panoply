@@ -42,7 +42,7 @@ public class EventProcessor implements Runnable {
 
 
         this.registerEventRecipient(new EventReceiver() {
-            //this basic EventDispatcher registers for events of type EVENT
+            //this basic EventMatcher registers for events of type EVENT
             //and if they are REGISTER subevents, we register the attachment
             //which should be an EventReceiver
             
@@ -72,9 +72,9 @@ public class EventProcessor implements Runnable {
      * Event are queued to the EventProcessors queue through this method.
      */
     public void queueEvent(Event event) {
-		System.out.println("EventProcessor: queueEvent trying to get eventQueue lock");
+		
 		synchronized(eventQueue) {
-			System.out.println("EventProcessor: queueEvent got eventQueue lock");
+		
             eventQueue.offer(event); //add the incoming event into the queue
             eventQueue.notifyAll(); //notify any waiting threads
         }
@@ -275,12 +275,10 @@ public class EventProcessor implements Runnable {
                         event.visitedSphere(sm.sid);
 						if(Debug.on) Debug.print("EventProcessor",Debug.INFO, "Processing queued event " + event.getType() +"," +event.getSubType() + ","+event.hashCode());
                         if(event.userType != null) {
-							if(Debug.on) Debug.print("EventProcessor",Debug.DETAIL, "run ()trying to lock supplemental receivers");          
-                            synchronized(supplementalReceivers) {
-								if(Debug.on) Debug.print("EventProcessor",Debug.DETAIL, "run () locked supplemental receivers");
-                                receivers = (Vector) supplementalReceivers.get(event.userType);
+						    synchronized(supplementalReceivers) {
+						        receivers = (Vector) supplementalReceivers.get(event.userType);
                                 if(receivers !=null) {
-                                    if(Debug.on) Debug.print("EventProcessor", Debug.DETAIL," dispatching supp event");
+                                    if(Debug.on) Debug.print("EventProcessor", Debug.DETAIL," looking for supp event consumer");
                                     Iterator rcvriterator = receivers.iterator();
                                     while(rcvriterator.hasNext()) {
                                         EventReceiver er = (EventReceiver) rcvriterator.next();
@@ -310,9 +308,9 @@ public class EventProcessor implements Runnable {
                             continue;
                         }
                         if(event.type.val !=EventType.APPLICATION ) {
-							if(Debug.on) Debug.println("EventProcessor: run ()trying to lock primitve receivers");
+							
 							synchronized(primitiveEventReceivers) {
-								if(Debug.on) Debug.println("EventProcessor: run () got lock on primtive receivers");
+							
                                 receivers = primitiveEventReceivers[event.type.val];
                                 
                                 if(receivers != null) {

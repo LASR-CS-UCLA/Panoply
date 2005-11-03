@@ -14,7 +14,8 @@ public class CommandLineInterface extends Interface {
     protected BufferedReader in;
     protected PrintStream out;
     protected SpherePrefs sp;
-    
+    protected EventReceiver er;
+	
     public CommandLineInterface() {
         this(System.in, System.out);
     }
@@ -22,7 +23,8 @@ public class CommandLineInterface extends Interface {
     public CommandLineInterface(InputStream in, PrintStream out) {
         this.in = new BufferedReader(new InputStreamReader(in));
         this.out = out;
-        sp = (SpherePrefs) SpherePrefs.getEventReceiver();
+		
+        sp = SpherePrefs.getInstance();
     }
     
     private void setupThread(Thread myThread) {
@@ -32,7 +34,6 @@ public class CommandLineInterface extends Interface {
     
     protected Interface runInterface() {
         EventReceiver sa = SpherePrefs.getEventReceiver();
-        sp = (SpherePrefs) sa; //cast to SpherePrefs so we can access the interfaces
         setupThread(Thread.currentThread());
         try {
             while(true) {

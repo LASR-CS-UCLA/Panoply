@@ -39,7 +39,7 @@ import panoply.apps.*;
  */
 
 
-public class Sphere extends SpherePrefs {
+public class Sphere extends EventReceiver {
 
     Thread smThread;
 	Thread dmThread;
@@ -50,14 +50,16 @@ public class Sphere extends SpherePrefs {
     public static Sphere mainsphere;
     
     static String spherename = null;
-
+	SpherePrefs sp;
+	
 	public Sphere(String[] args) throws SphereConfigurationException {
-        super(args);
-		//Debug.setLevel(Debug.WARNING);
+        super();
+		sp = new SpherePrefs(args);
+		Debug.setLevel(Debug.WARNING);
         this.args = args;
         //sa = new SphereApp();
         //this.localSetup(args);
-        spherename = getProperty("SphereName");
+        spherename = SpherePrefs.getProperty("SphereName");
         if(spherename == null) {
             throw new SphereConfigurationException("No SphereName specified in properties!");
         }

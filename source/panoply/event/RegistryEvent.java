@@ -20,7 +20,7 @@ public class RegistryEvent extends Event {
         this.attachment = er;
 	}
     
-    public RegistryEvent(EventDispatcher er) {
+    public RegistryEvent(EventMatcher er) {
         super();
         this.type.val = EventType.EVENT;
         this.subType.val = EventSubType.REGISTER;

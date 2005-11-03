@@ -41,21 +41,5 @@ public class DumpMaps extends SpherePrefs {
         
     }
 
-    @Override
-    public void queueEvent(Event evt) {
-        // TODO Auto-generated method stub
-        
-    }
-
-    @Override
-    public int[] getEventInterest() {
-        // TODO Auto-generated method stub
-        return null;
-    }
-
-    @Override
-    public String[] getSupplementalEventInterest() {
-        // TODO Auto-generated method stub
-        return null;
-    }
+  
 }

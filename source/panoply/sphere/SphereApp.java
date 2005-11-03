@@ -3,16 +3,18 @@ package panoply.sphere;
 import panoply.event.EventReceiver;
 import panoply.network.Network;
 
-public abstract class SphereApp extends SpherePrefs {
+public abstract class SphereApp extends EventReceiver {
 
     public static AppSphereHandle localsphere;
     public static SphereApp sphereapp;
-    
+    SpherePrefs sp;
+	
     public SphereApp() {
     	
     }
     public SphereApp(String [] args) {
-        super(args);
+    	super();
+		sp = new SpherePrefs(args);
     }
     // static method to return the current instance of the SphereApplication
     public static SphereApp getSphereApp() {
@@ -22,7 +24,7 @@ public abstract class SphereApp extends SpherePrefs {
     //set the sphereApp instance
     public static void setSphereApp(SphereApp sa) {
         sphereapp = sa;
-        SpherePrefs.sphereapp = sa;
+        SpherePrefs.setSphereApp(sa);
     }
  
     //initialize the new Sphere Application, setting up the AppSphereHandle and network
@@ -37,6 +39,7 @@ public abstract class SphereApp extends SpherePrefs {
         localsphere.shutdown();
     }
 
+	
     //Applications register their interface with SpherePrefs
     //The interface calls executeCommand on the app when a matching command is delivered to the interface.
     public void executeCommand(String cmd) {

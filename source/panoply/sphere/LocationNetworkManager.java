@@ -34,9 +34,9 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
     }
     
     public void queueEvent(Event evt) {
-		if(Debug.on) Debug.println("LocationNetManager: queueEvent() trying to get eventQueue lock");
+		
 		synchronized(eventQueue) {
-			if(Debug.on) Debug.println("LocationNetManager: queueEvent() got eventQueue lock");
+		
             eventQueue.offer(evt);
             eventQueue.notifyAll();
             }
@@ -71,9 +71,9 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
                                     net = new Network(Network.IEEE80211,locinfo[1]);
                                 
                                 JoinEvent je = new JoinEvent(net);
-								if(Debug.on) Debug.println("LocationNetworkManager: queueing join event");
+								
                                 sm.queueEvent(je);
-                                if(Debug.on) Debug.println("LocationNetworkManager: submitting join request for " + locinfo[0]);
+                                
 								//  if(locinfo[1].equals("UCLAWLAN")) new UCLAWLANAuthenticator();
 								//	if(locinfo[1].equals("CSD")) new CSDAuthenticator();
 								joining = false;

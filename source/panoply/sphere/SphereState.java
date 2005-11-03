@@ -43,19 +43,19 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
         if(Debug.on) Debug.println("SphereState: running");
         Event evt;
         //inject local info
-        String sphereClass = localSphere.getProperty("SphereClass","undefined");
+        String sphereClass = SpherePrefs.getProperty("SphereClass","undefined");
         if(Debug.on) Debug.println("SphereState: setting SphereClass to " + sphereClass);
         state.put("SphereClass",sphereClass);
         if(Debug.on) Debug.println("SphereState: setting SphereName to " + localSphere.spherename);
         state.put("SphereName",localSphere.spherename);
-        String statevars = localSphere.getProperty("SphereState", "");
+        String statevars = SpherePrefs.getProperty("SphereState", "");
         if(statevars.length() > 0) { //we have defined state variables
             StringTokenizer st = new StringTokenizer(statevars,",;");
             while(st.hasMoreTokens()) {
                 state.put(st.nextToken(),st.nextToken());
             }
         }
-        String statevarfiles = localSphere.getProperty("SphereStateFiles", "");
+        String statevarfiles = SpherePrefs.getProperty("SphereStateFiles", "");
         
         if(statevarfiles.length() > 0) { //we have defined state variables
             System.out.println("Parsing Sphere State Files");
