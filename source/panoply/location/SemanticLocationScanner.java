@@ -109,10 +109,11 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 	    }
 	    assert event != null : "event != null";
 
-	    if(event.getUserType() == "SLSControl")
+	    if(event.getUserType() == "SLSControl") {
 		System.err.println("Processing command.");
 		processCommand((String) event.getAttachment());
-	    if(scanning) {
+	    }
+	    if(scanning && event.getSubTypeVal() == EventSubType.DISCOVERY) {
 		System.err.println("Processing readings");
 		processReadings((BeaconReading[]) event.getAttachment());
 	    }
