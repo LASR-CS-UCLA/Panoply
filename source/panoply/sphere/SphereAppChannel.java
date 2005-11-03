@@ -12,7 +12,7 @@ import java.util.Enumeration;
 import java.util.Vector;
 
 import panoply.event.Event;
-import panoply.event.EventDispatcher;
+import panoply.event.EventMatcher;
 import panoply.event.EventReceiver;
 import panoply.event.EventSubType;
 import panoply.event.EventType;
@@ -85,11 +85,12 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 						setappsid = true;
 					}
 					event.producingobject = this;
+
+					//If the event is paired, we need to tell the EventProcessor to watch for the paired partner
 					if(event.paired) { 
 						final String eventuid = event.getUniqueID().toString(); 
-						//got a paired event
-						//if(Debug.on) Debug.println("SphereAppChannel: UID: " + event.getUniqueID());
-						EventDispatcher ed = new EventDispatcher() {
+						//create the EventMatcher that matches our event
+						EventMatcher ed = new EventMatcher() {
 							public int [] getEventInterest() { return null; };
 							public String[] getSupplementalEventInterest() { 
 								String sei[] = new String[1];
@@ -98,10 +99,11 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 								return sei;
 							}
 						};
+						//create a new reg event that registers for our pair
 						RegistryEvent re = new RegistryEvent(ed);
-						processEvent(re);
+						processEvent(re); //send the new reg event out
 					}
-					processEvent(event);
+					processEvent(event); //send the event out
 				}
 			}
 		} catch (IOException ie) { }
@@ -131,8 +133,9 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
          attachedEventDispatchers.add(evt.attachment);
 
          evt.attachment = this;
-		 localSphere.receivedAppEvent(evt);
 		}
+		 localSphere.receivedAppEvent(evt);
+		
      }
 	
 	
@@ -178,7 +181,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 		Vector supplEventInterest = new Vector();
 		Enumeration attached = attachedEventDispatchers.elements();
 		while(attached.hasMoreElements()) {
-			EventDispatcher ed = (EventDispatcher) attached.nextElement();
+			EventMatcher ed = (EventMatcher) attached.nextElement();
 			supplEventInterest.add(ed.getEventInterest());
 		}
 		Enumeration ints = supplEventInterest.elements();
@@ -211,7 +214,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 		Vector supplEventInterest = new Vector();
 		Enumeration attached = attachedEventDispatchers.elements();
 		while(attached.hasMoreElements()) {
-			EventDispatcher ed = (EventDispatcher) attached.nextElement();
+			EventMatcher ed = (EventMatcher) attached.nextElement();
 			supplEventInterest.add(ed.getSupplementalEventInterest());
 		}
 		Enumeration strings = supplEventInterest.elements();
