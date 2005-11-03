@@ -89,7 +89,7 @@ public class EventProcessor implements Runnable {
 	 * @param er
 	 */
     public void removeRecipient(EventReceiver er) { //pointer based removal (uses exact object)
-        if(Debug.on) Debug.println("EventProcessor: removing event receiver " + er);
+        if(Debug.on) Debug.print("EventProcessor",Debug.DETAIL, " removing event receiver " + er);
         //search primitive receivers
 		synchronized(primitiveEventReceivers) { 
             for(int i = 0; i<numOfEventTypes; i++) {
@@ -130,7 +130,7 @@ public class EventProcessor implements Runnable {
             int eventtype;
             for(int k = 0; k<interesttypes.length;k++) {
                 eventtype = interesttypes[k];
-				if(Debug.on) Debug.println("EventProcessor: Registering for type: " + EventType.getName(eventtype));
+				if(Debug.on) Debug.print("EventProcessor", Debug.DETAIL, "Registering for type: " + EventType.getName(eventtype));
                 synchronized(primitiveEventReceivers) {
                     primitiveEventReceivers[eventtype].add(er);
                     }
@@ -145,7 +145,7 @@ public class EventProcessor implements Runnable {
                 //make sure there are valid userType keys
                 if(supplemental != null) {
                     for(int i = 0; i<supplemental.length; i++)  { 
-                    	if(Debug.on) Debug.println("EventProducer: REGISTERING userType key: " + supplemental[i]);
+                    	if(Debug.on) Debug.print("EventProducer", Debug.DETAIL, "REGISTERING userType key: " + supplemental[i]);
                         //see if we've got an existing interest vector for this key 
                         if(supplementalReceivers.containsKey(supplemental[i])) {
                             //if so, grab it and update it
@@ -250,7 +250,7 @@ public class EventProcessor implements Runnable {
         Event event;
         Vector receivers;
         while(true) {
-			if(Debug.on) Debug.println("EventProcessor",Debug.INFO, "Polling queue.");
+			if(Debug.on) Debug.print("EventProcessor",Debug.INFO, "Polling queue.");
             synchronized(eventQueue) {
                 event = (Event) eventQueue.poll();
             }
@@ -303,7 +303,7 @@ public class EventProcessor implements Runnable {
                             try {
                                 registerEventRecipient((EventReceiver) event.attachment); 
                             } catch(ClassCastException cce) {
-                                System.err.println("Got an invalid event registration w/attach " + event.attachment);
+                                if(Debug.on) Debug.println("EventProcessor",Debug.WARNING,"Got an invalid event registration w/attach " + event.attachment);
                                 cce.printStackTrace();
                                 
                             }
@@ -321,7 +321,7 @@ public class EventProcessor implements Runnable {
                                         //if(Debug.on) Debug.println("EventProcessor: touching iterator for " + event.getType() +","+event.getSubType() + " with event " + event.getUniqueID());
 
                                         EventReceiver er = (EventReceiver) rcvriterator.next();
-                                        if(Debug.on) Debug.println("EventProcessor: dispatching event of type " + EventType.getName(event.type.val) + " to " + er);
+                                        if(Debug.on) Debug.print("EventProcessor",Debug.DETAIL, "Dispatching event of type " + EventType.getName(event.type.val) + " to " + er);
                                        //if(event.producingobject != null) {
                                          //   if(Debug.on) Debug.println("EventProcessor: Producer is " + event.producingobject.hashCode());
                                         //}

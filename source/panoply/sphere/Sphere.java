@@ -55,7 +55,7 @@ public class Sphere extends EventReceiver {
 	public Sphere(String[] args) throws SphereConfigurationException {
         super();
 		sp = new SpherePrefs(args);
-		Debug.setLevel(Debug.DETAIL);
+		Debug.setLevel(Debug.WARNING);
         this.args = args;
         //sa = new SphereApp();
         //this.localSetup(args);

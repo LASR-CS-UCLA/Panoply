@@ -99,7 +99,7 @@ public class Doorman extends EventReceiver implements Runnable {
     public void run() {
         Event evt;
         while (true) {
-			if(Debug.on) Debug.println("Doorman: polling queue");
+			if(Debug.on) Debug.print("Doorman",Debug.DETAIL, "polling queue");
 			evt = (Event) eventQueue.poll();
 				
                 if (evt == null) {
@@ -114,11 +114,11 @@ public class Doorman extends EventReceiver implements Runnable {
 
                 continue;
             } else {
-				if(Debug.on) Debug.println("Doorman: processing event " + evt.getType() + "," + evt.getSubType());
+				if(Debug.on) Debug.println("Doorman",Debug.DETAIL,"Processing event " + evt.getType() + "," + evt.getSubType());
                 if(evt.getTypeVal() != EventType.DOORMAN) { 
-				if(Debug.on) Debug.println("Doorman: passing event up to SphereManager");
+				if(Debug.on) Debug.println("Doorman", Debug.DETAIL,"Passing event up to SphereManager");
 				sm.queueEvent(evt); // pass the event up
-				if(Debug.on) Debug.println("Doorman: event passed up");
+				if(Debug.on) Debug.println("Doorman",Debug.DETAIL,"Event passed up");
                 }
                 else { // DOORMAN
                     // events stop
@@ -127,56 +127,55 @@ public class Doorman extends EventReceiver implements Runnable {
                         if (evt instanceof JoinEvent) {
                             JoinEvent je = (JoinEvent) evt;
                             if(sm.hasActiveHandle(je.getNetwork())) { 
-                                if(Debug.on) Debug.println("Doorman: Squelching JOIN request for existing network handle.");
+                                if(Debug.on) Debug.println("Doorman",Debug.DETAIL, "Squelching JOIN request for existing network handle.");
                                 continue;
                             }
                             if (Debug.on)
-                                Debug.println("Doorman: got join request for "
+                                Debug.println("Doorman",Debug.DETAIL," Got join request for "
                                         + je.getNetwork());
                                 //are we connected and configured?
                             if(!je.getNetwork().networkName().equals("none")) {    
                                 if(!(sif.hasRoute() && sif.routeAvailable())) {
-                                        Debug.println("Doorman: iface not connected.");
+                                        Debug.println("Doorman",Debug.WARNING,"Interface not connected.");
                                         
                                     
                                         discmgr.pause(); //pause discovery since we're attempting to join a network
                                         
-                                        Debug.println("Doorman: configuring interface");
+                                        Debug.println("Doorman",Debug.WARNING,"Configuring interface");
                                     //configure interface
                                     
                                     //if wireless, config wireless settings
                                     if(sif.isWireless) {
                                         
                                         if(configure) {
-                                            if(Debug.on) Debug.println("Doorman: setting wireless SSID to " + je.getNetwork().networkName());
+                                            if(Debug.on) Debug.println("Doorman",Debug.WARNING,"Setting wireless SSID to " + je.getNetwork().networkName());
                                             WiFiController wf = new WiFiController(sif.getNif().getDisplayName());
                                             wf.SetWiFiParameters(je.getNetwork().networkName());
                                         }
                                         else 
-                                            if(Debug.on) Debug.println("Doorman: would have set wireless SSID to " + je.getNetwork().networkName());
+                                            if(Debug.on) Debug.println("Doorman",Debug.WARNING,"Would have set wireless SSID to " + je.getNetwork().networkName());
                                     }
                                     
                                     //get or set address
                                     IfController ic = new IfController(sif.getNif().getDisplayName());
                                     if(configure) {
-                                        if(Debug.on) Debug.println("Doorman: starting DHCP");
+                                        if(Debug.on) Debug.println("Doorman",Debug.WARNING,"Starting DHCP");
                                         ic.startDHCP();
                                     
                                         if(!sif.hasRoute() || !sif.routeAvailable()) {
-                                            Debug.println("Doorman: can't get address!");
+                                            Debug.println("Doorman",Debug.WARNING,"Can't get address!");
                                             discmgr.unpause();
                                             continue;
                                             }
                                     } else {
-                                        if(Debug.on) Debug.println("Doorman: would have started DHCP");
+                                        if(Debug.on) Debug.println("Doorman",Debug.DETAIL,"Would have started DHCP");
                                     }
-                                    if(Debug.on) Debug.println("Doorman: DHCP succeeded");
+                                    if(Debug.on) Debug.println("Doorman",Debug.WARNING,"DHCP succeeded");
                                     }
                                 }
-                                System.out.println("Unpausing disc mgr");
                                 discmgr.unpause();
                                 //attempt to join to the specified sphere
-                                Debug.println("Doorman: spawning JoinThread");
+                                
 
                                 //TODO: refactor this into a queueEvent call to the join manager
                                 //if the network is not a sphere supporting network, don't go any further
@@ -191,7 +190,7 @@ public class Doorman extends EventReceiver implements Runnable {
                         continue;
                     } else if (evt.getSubTypeVal() == EventSubType.DISCOVERY) {
                         if (evt instanceof DiscoveryControl) {
-                            if(Debug.on) Debug.println("Got DISCOVERY event of type " + (EventSubType) evt.getAttachment());
+                            if(Debug.on) Debug.println("Doorman",Debug.DETAIL,"Got DISCOVERY event of type " + (EventSubType) evt.getAttachment());
                             if (((EventSubType) evt.attachment).val == EventSubType.STOP)
                                 discmgr.stop();
                             else if (((EventSubType) evt.attachment).val == EventSubType.START)
@@ -222,7 +221,7 @@ public class Doorman extends EventReceiver implements Runnable {
     }
 
     public  void queueEvent(Event evt) {
-		  if(Debug.on) Debug.println("Doorman: queueing event " + evt.getType() + "," + evt.getSubType());
+		  if(Debug.on) Debug.println("Doorman",Debug.DETAIL,"queueing event " + evt.getType() + "," + evt.getSubType());
 		synchronized(eventQueue) {
         eventQueue.offer(evt);
         eventQueue.notifyAll();
