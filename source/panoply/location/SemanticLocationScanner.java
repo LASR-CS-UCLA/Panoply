@@ -1,9 +1,15 @@
 package panoply.location;
 
 import java.io.File;
+import java.io.BufferedWriter;
+import java.io.FileWriter;
 
+import java.util.HashMap;
 import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
+
+import org.placelab.core.BeaconReading;
+import org.placelab.core.WiFiReading;
 
 import panoply.event.*;
 import panoply.sphere.*;
@@ -18,17 +24,20 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
     static String databaseDirName;
     static File databaseDir;
 
-    SphereManager sm;
     Thread slsThread;
     PriorityBlockingQueue<Event> eventQueue;
 
     long timeout;
 
+    boolean scanning;
+    String currentLocation;
+    HashMap<String,Vector<String>> macEntrys;
+    
     public void init() {
 	assertionsEnabled = false;
 	assert assertionsEnabled = true;
 	if(Debug.on && !assertionsEnabled)
-	    Debug.println("Warning: SemanticLocationMapper contains " +
+	    Debug.println("Warning: SemanticLocationScanner contains " +
 			  "assertions, but assertions are not\nenabled.  " +
 			  "you can enable them with java -ea");
 	
@@ -36,13 +45,19 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 
 	timeout = SpherePrefs.getIntProperty("SemanticLocationScannerTimeout",
 					     5000);
+	databaseDirName = SpherePrefs.getProperty("LocationMapperTestAppDBdir",
+						  defaultDatabaseDirName);
+
+	databaseDir = new File(databaseDirName);
+	assert databaseDir.isDirectory() : "databaseDir.isDirectory()";
+
+	macEntrys = new HashMap<String,Vector<String>>();
+	scanning = false;
     }
 
     public SemanticLocationScanner(SphereManager sm) {
 	init();
-	this.sm = sm;
 	sm.queueEvent(new RegistryEvent(this));
-	
 	start();
     }
 
@@ -55,6 +70,7 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
     public void stop() {
 	if(Debug.on) Debug.println("Stopping SemanticLocationScanner");
 	slsThread = null;
+	//eventQueue.notifyAll();
     }
 
     public int[] getEventInterest() {
@@ -62,11 +78,12 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
     }
     
     public String[] getSupplementalEventInterest() {
-        return null;
+        return new String[] {"SLSControl"};
     }
 
     public void queueEvent(Event event) {
-        if(event.getSubTypeVal() == EventSubType.DISCOVERY) {
+        if(event.getSubTypeVal() == EventSubType.DISCOVERY || 
+	   event.getUserType() == "SLSControl" ) {
             synchronized(eventQueue) {
 		eventQueue.offer(event);
 		eventQueue.notifyAll();
@@ -82,6 +99,7 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 		for(event = (Event) eventQueue.poll();
 		    event == null && slsThread == Thread.currentThread();
 		    event = (Event) eventQueue.poll()) {
+		    System.err.println("Looping...");
 		    try {
 			eventQueue.wait(timeout);
 		    } catch (InterruptedException e) {
@@ -91,8 +109,87 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 	    }
 	    assert event != null : "event != null";
 
-	    
+	    System.err.println("Checking to see if we're scanning...");
+
+	    if(scanning) {
+		System.err.println("Processing readings");
+		processReadings((BeaconReading[]) event.getAttachment());
+	    }
 	}
 	if(Debug.on) Debug.println("SemanticLocationScanner stopped");
+    }
+
+    public void processReadings(BeaconReading[] brs) {
+	WiFiReading wfr;
+	String mac;
+	Vector<String> readings;
+
+	for(BeaconReading br : brs) {
+	    wfr = (WiFiReading) br;
+	    mac = wfr.getBssid();
+
+	    if(!macEntrys.containsKey(mac)) {
+		macEntrys.put(mac, new Vector<String>());
+	    }
+	    
+	    readings = macEntrys.get(mac);
+	    readings.add(wfr.getNormalizedSignalStrength() + "\t" + 
+			 wfr.getRssi() + "\n");
+	}
+    }
+    
+    public void beginScan(String location) {
+	System.err.println("Beginning scan for: \"" + location + "\"");
+	currentLocation = location;
+	macEntrys.clear();
+	scanning = true;
+    }
+
+    public void beginAntiScan(String location) {
+	beginAntiScan("Anti-" + location);
+    }
+
+    public void endScan() {
+	System.err.println("Ending scan.");
+	String mac;
+	File f;
+	BufferedWriter bw;
+	
+	for(Object obj : macEntrys.keySet()) {
+	    mac = (String) obj;
+	    f = new File(databaseDir, mac);
+	    System.err.println("Writing file:" + f.getAbsoluteFile());
+	    try {
+		bw = new BufferedWriter(new FileWriter(f, true));
+
+		for(String entry : macEntrys.get(mac)) {
+		    bw.write(entry);
+		}
+
+		bw.close();
+	    } catch (Exception e) {
+		e.printStackTrace();
+	    }
+	}
+
+	macEntrys.clear();
+	scanning = false;
+	System.err.println("Scan ended.");
+    }
+
+    public void pauseScan() {
+	scanning = false;
+	if(Debug.on) Debug.println("Scan paused.");
+    }
+
+    public void resumeScan() {
+	if(Debug.on) Debug.println("Resuming scan.");
+	scanning = true;
+    }
+
+    public void abortScan() {
+	macEntrys.clear();
+	scanning = false;
+	if(Debug.on) Debug.println("Scan aborted.");
     }
 }

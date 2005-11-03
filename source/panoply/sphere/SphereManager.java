@@ -10,7 +10,7 @@ import javax.net.ssl.SSLContext;
 
 import panoply.doorman.Doorman;
 import panoply.event.*;
-import panoply.location.SemanticLocationMapper;
+import panoply.location.*;
 import panoply.network.Network;
 import panoply.policy.PolicyManager;
 
@@ -67,7 +67,10 @@ public class SphereManager extends EventReceiver implements Runnable {
         
         //Create and start PolicyManager
 	    policymanager = new PolicyManager(this);
-        
+       
+	//Create semantic location scanner
+	SemanticLocationScanner sls = new SemanticLocationScanner(this);
+
         //Create LocationNetwork Manager
         LocationNetworkManager lnm = new LocationNetworkManager(this);
         
