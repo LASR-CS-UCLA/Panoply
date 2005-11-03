@@ -57,7 +57,7 @@ public class EventProcessor implements Runnable {
                 return interestset;
             }
             
-            public String[] getSupplementalEventInterest() {
+            public String[] getUserInterest() {
                 return null;
             }
         }
@@ -130,7 +130,7 @@ public class EventProcessor implements Runnable {
             int eventtype;
             for(int k = 0; k<interesttypes.length;k++) {
                 eventtype = interesttypes[k];
-				//if(Debug.on) Debug.println("EventProcessor: Registering for type: " + EventType.getName(eventtype));
+				if(Debug.on) Debug.println("EventProcessor: Registering for type: " + EventType.getName(eventtype));
                 synchronized(primitiveEventReceivers) {
                     primitiveEventReceivers[eventtype].add(er);
                     }
@@ -141,11 +141,11 @@ public class EventProcessor implements Runnable {
          * hash userType key into hashtable with recipient data
          */
      synchronized(supplementalReceivers) {
-            supplemental = er.getSupplementalEventInterest();
+            supplemental = er.getUserInterest();
                 //make sure there are valid userType keys
                 if(supplemental != null) {
                     for(int i = 0; i<supplemental.length; i++)  { 
-                    	//if(Debug.on) Debug.println("EventProducer: REGISTERING userType key: " + supplemental[i]);
+                    	if(Debug.on) Debug.println("EventProducer: REGISTERING userType key: " + supplemental[i]);
                         //see if we've got an existing interest vector for this key 
                         if(supplementalReceivers.containsKey(supplemental[i])) {
                             //if so, grab it and update it
@@ -295,6 +295,8 @@ public class EventProcessor implements Runnable {
                                     if(Debug.on) Debug.print("EventProcessor", Debug.INFO, "EventProcessor: no receivers for supp event");
                                 }
                             }
+                        } else {
+							if(Debug.on) Debug.print("EventProcessor", Debug.DETAIL,"User type was null");
                         }
                         //if(Debug.on) Debug.println("EventProcessor: checking for receivers");
                         if(event.type.val == EventType.EVENT && event.subType.val == EventSubType.REGISTER) {

@@ -127,7 +127,7 @@ public class SphereManager extends EventReceiver implements Runnable {
     }
 
     @Override
-    public String[] getSupplementalEventInterest() {
+    public String[] getUserInterest() {
         // TODO Auto-generated method stub
         return null;
     }

@@ -589,7 +589,7 @@ public class RelationManager extends EventReceiver implements Runnable {
         return new int[] { EventType.DOORMAN, EventType.MEMBERSHIP, EventType.DIRECTED };
     }
 
-    public String[] getSupplementalEventInterest() {
+    public String[] getUserInterest() {
         // TODO Auto-generated method stub
         return null;
     }

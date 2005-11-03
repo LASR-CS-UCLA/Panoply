@@ -145,6 +145,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 		
 		//this event was created by the application, don't queue it to the app
 		if(evt.eventproducer.equals(appsid)) {
+			if(Debug.on) Debug.print("SphereAppChannel", Debug.INFO, "Dropping event produced by app " + appsid);
 			return;
 		}
 		
@@ -209,7 +210,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 	/* (non-Javadoc)
 	 * @see panoply.event.EventReceiver#getSupplementalEventInterest()
 	 */
-	public String[] getSupplementalEventInterest() {
+	public String[] getUserInterest() {
 		//if(Debug.on) Debug.println("SphereAppChannel: called aggregate getSupplEventInterest");
 		int numstrings=0;
 		Vector supplEventInterest = new Vector();
@@ -241,4 +242,8 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 	public boolean isActive() {
 		return !killed;
 	}
+		
+
+	    
+	 
 }

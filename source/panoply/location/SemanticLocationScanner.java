@@ -77,7 +77,7 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
         return new int[] {EventType.EXTERNAL}; 
     }
     
-    public String[] getSupplementalEventInterest() {
+    public String[] getUserInterest() {
         return new String[] {"SLSControl"};
     }
 

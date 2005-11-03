@@ -77,7 +77,7 @@ public class SphereHandle extends EventReceiver implements Serializable, Runnabl
         return eventInterest;
     }
     
-    public String[] getSupplementalEventInterest() {
+    public String[] getUserInterest() {
         return supplementalInterest;
     }
     

@@ -52,7 +52,10 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
         if(statevars.length() > 0) { //we have defined state variables
             StringTokenizer st = new StringTokenizer(statevars,",;");
             while(st.hasMoreTokens()) {
-                state.put(st.nextToken(),st.nextToken());
+				String key = st.nextToken().trim();
+				String val = st.nextToken().trim();
+				if(Debug.on) Debug.println("SphereState", Debug.INFO, "inserting " + key +","+val);
+                state.put(key,val);
             }
         }
         String statevarfiles = SpherePrefs.getProperty("SphereStateFiles", "");
@@ -145,7 +148,7 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
     
 
     @Override
-    public String[] getSupplementalEventInterest() {
+    public String[] getUserInterest() {
         return null;
     }
 

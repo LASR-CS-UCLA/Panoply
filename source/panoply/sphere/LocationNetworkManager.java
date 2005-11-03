@@ -29,7 +29,7 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
         return new int[] {EventType.LOCATION, EventType.EXTERNAL}; 
     }
     
-    public String[] getSupplementalEventInterest() {
+    public String[] getUserInterest() {
         return null;
     }
     

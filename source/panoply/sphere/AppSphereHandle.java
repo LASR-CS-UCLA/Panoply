@@ -12,6 +12,7 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 
 import panoply.network.Network;
+import panoply.utils.debug.Debug;
 import panoply.event.*;
 import java.io.*;
 import java.net.ConnectException;
@@ -68,9 +69,16 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
                 } catch(IOException ie) {
                 ie.printStackTrace();
                 }
+				try {
+					if(Debug.on) Debug.println("AppSphereHandle: can't connect to local sphere... will retry in 1 sec");
+					Thread.sleep(1000);
+				} catch (InterruptedException ie) {
+					ie.printStackTrace();
+				}
         }
     }
     
+	
     //Queue an outbound event for this sphere
     public void deliverEvent(Event event) {  
         assert(queuedevents!=null);

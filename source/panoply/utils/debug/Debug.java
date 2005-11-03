@@ -16,7 +16,7 @@ import java.util.Hashtable;
  * create the debugging output.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
 
 public final class Debug {
@@ -207,7 +207,7 @@ public final class Debug {
    public static final void print(String module, int threshold, 
                                   String msg,
                                   boolean newline, boolean timestamp) {
-      if (getLevel(module) > threshold) {
+      if (getLevel(module) >= threshold) {
          print(module+": " + msg, newline, timestamp);
       }
    }

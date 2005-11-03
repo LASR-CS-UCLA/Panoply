@@ -342,7 +342,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
                         EventType.MEMBERSHIP};
     }
     
-    public String[] getSupplementalEventInterest()
+    public String[] getUserInterest()
     {
         return null;
     }

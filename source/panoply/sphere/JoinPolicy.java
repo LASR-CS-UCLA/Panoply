@@ -13,7 +13,7 @@ public class JoinPolicy extends EventReceiver {
         return new int[] {EventType.EXTERNAL}; 
     }
     
-    public String[] getSupplementalEventInterest() {
+    public String[] getUserInterest() {
         return null;
     }
     

@@ -31,7 +31,7 @@ public class CommunityProbe extends EventReceiver implements Runnable {
         return new int[] {EventType.EXTERNAL, EventType.APPLICATION}; 
     }
     
-    public String[] getSupplementalEventInterest() {
+    public String[] getUserInterest() {
         return appinterest;
     }
     

@@ -130,7 +130,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	return new int[] {EventType.EXTERNAL}; 
     }
 	
-    public String[] getSupplementalEventInterest() {
+    public String[] getUserInterest() {
 	return null;
     }
 	

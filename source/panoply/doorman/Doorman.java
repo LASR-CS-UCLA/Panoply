@@ -240,7 +240,7 @@ public class Doorman extends EventReceiver implements Runnable {
      * 
      * @see panoply.event.EventReceiver#getSupplementalEventInterest()
      */
-    public String[] getSupplementalEventInterest() {
+    public String[] getUserInterest() {
         // TODO Auto-generated method stub
         return null;
     }
