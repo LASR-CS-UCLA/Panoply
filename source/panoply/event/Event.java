@@ -67,15 +67,16 @@ public class Event implements Comparable, Serializable, Cloneable {
         super();
         eventproducer = new SphereID(Sphere.getSpherename());
         type = et;
-        subType = est;
-        userType = null;
+        subType = est;        
+		userType = null;
 
     };
 
     public Event(EventType et, String supp) {
         super();
         eventproducer = new SphereID(Sphere.getSpherename());
-        type = et;
+        if(et!=null)
+			type = et;
         userType = supp;
 
     }
@@ -123,8 +124,8 @@ public class Event implements Comparable, Serializable, Cloneable {
         return userType;
     }
 
-    public void setUserType(String supplemental) {
-        this.userType = supplemental;
+    public void setUserType(String usertype) {
+        this.userType = usertype;
     }
 
     public EventType getType() {
@@ -168,7 +169,8 @@ public class Event implements Comparable, Serializable, Cloneable {
         return path;
     }
     public String toString() {
-        return type.toString() + "," + subType.toString();
+
+		return type.toString() + "," + subType.toString();
     }
     
     
