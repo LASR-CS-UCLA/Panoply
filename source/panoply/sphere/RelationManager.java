@@ -11,14 +11,11 @@ import java.net.*;
 
 import javax.net.ssl.*;
 import java.security.*;
-import java.util.EnumSet;
 import java.util.Enumeration;
-import java.util.StringTokenizer;
 import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 
 import panoply.security.*;
-import panoply.sphere.*;
 import panoply.utils.debug.Debug;
 import panoply.network.*;
 import panoply.event.*;
@@ -314,6 +311,8 @@ public class RelationManager extends EventReceiver implements Runnable {
         if (Debug.on)
             Debug.println("SSLContext initialized!");
 
+		sm.sslctx = sslctx; //store the SSLContext so other components can access it
+		
         String aliases[] = pkm.getServerAliases("RSA", null);
         if (aliases == null) {
             if (Debug.on)

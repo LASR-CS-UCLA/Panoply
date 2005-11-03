@@ -29,9 +29,9 @@ public class EventInterest extends Event{
         int evtvals[] = new int[EventType.VALUES];
         
         
-        //SHORT CIRCUT OUT
+        //KFE SHORT CIRCUIT OUT
         if(true) return new int[0];
-        //
+        //KFE
         
         for(int j = 0; j<interest.length; j++) {
             if(interest[j].startsWith("event:")) {

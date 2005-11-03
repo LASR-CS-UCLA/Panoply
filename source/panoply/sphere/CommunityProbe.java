@@ -1,8 +1,5 @@
 package panoply.sphere;
 
-import java.util.EnumSet;
-import java.util.StringTokenizer;
-import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 
 import panoply.event.*;

@@ -5,7 +5,6 @@
 package panoply.doorman;
 
 import java.net.*;
-import java.util.EnumSet;
 import java.util.concurrent.PriorityBlockingQueue;
 
 import panoply.doorman.discovery.*;
@@ -100,7 +99,9 @@ public class Doorman extends EventReceiver implements Runnable {
     public void run() {
         Event evt;
         while (true) {
-                evt = (Event) eventQueue.poll();
+			if(Debug.on) Debug.println("Doorman: polling queue");
+			evt = (Event) eventQueue.poll();
+				
                 if (evt == null) {
                     try {
                         synchronized(eventQueue) {
@@ -113,7 +114,13 @@ public class Doorman extends EventReceiver implements Runnable {
 
                 continue;
             } else {
-                if (evt.getTypeVal() == EventType.DOORMAN) { // DOORMAN
+				if(Debug.on) Debug.println("Doorman: processing event " + evt.getType() + "," + evt.getSubType());
+                if(evt.getTypeVal() != EventType.DOORMAN) { 
+				if(Debug.on) Debug.println("Doorman: passing event up to SphereManager");
+				sm.queueEvent(evt); // pass the event up
+				if(Debug.on) Debug.println("Doorman: event passed up");
+                }
+                else { // DOORMAN
                     // events stop
                     // here
                     if (evt.getSubTypeVal() == EventSubType.REQUEST) {
@@ -196,7 +203,7 @@ public class Doorman extends EventReceiver implements Runnable {
                     continue; // DOORMAN event stop at DOORMAN, do not
                     // propagate
                 }
-                sm.queueEvent(evt); // pass the event up
+                
             }
         }
     }
@@ -215,7 +222,8 @@ public class Doorman extends EventReceiver implements Runnable {
     }
 
     public  void queueEvent(Event evt) {
-        synchronized(eventQueue) {
+		  if(Debug.on) Debug.println("Doorman: queueing event " + evt.getType() + "," + evt.getSubType());
+		synchronized(eventQueue) {
         eventQueue.offer(evt);
         eventQueue.notifyAll();
         }

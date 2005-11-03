@@ -10,7 +10,6 @@ import java.io.*;
 import java.net.*;
 import javax.net.ssl.*;
 import java.security.*;
-import java.security.cert.*;
 import java.util.NoSuchElementException;
 
 import panoply.security.*;

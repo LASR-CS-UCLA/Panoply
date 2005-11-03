@@ -13,12 +13,7 @@
 package panoply.policy;
 
 import java.util.*;
-import java.lang.*;
-import java.lang.reflect.Array;
-import java.io.*;
-
 import panoply.utils.StringUtils;
-import panoply.utils.debug.Debug;
 import jpl.*;
 
 class PolicyEngine

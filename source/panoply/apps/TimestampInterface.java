@@ -79,7 +79,6 @@ public class TimestampInterface extends Interface {
 
    protected void runTimer() {
       long msecInterval = INTERVAL * 1000;
-      Thread myThread = Thread.currentThread();
 
       while (true) {
          Debug.println("======= " + getTimeString() + " =======");

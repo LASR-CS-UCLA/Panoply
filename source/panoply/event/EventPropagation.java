@@ -4,7 +4,11 @@ import java.io.Serializable;
 
 public class EventPropagation implements Serializable {
    
-    //Propagation rules
+    /**
+	 * 
+	 */
+	private static final long serialVersionUID = 3256728364067729715L;
+	//Propagation rules
     public static long NOPROPAGATE = 0x00000000;
     public static long BROADCAST   = 0x00000001;
     

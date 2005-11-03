@@ -7,9 +7,7 @@ import java.util.StringTokenizer;
 
 import panoply.event.*;
 import panoply.network.*;
-import panoply.sphere.SphereApp;
 import panoply.sphere.SpherePrefs;
-import panoply.test.*;
 
 public class ProbeInterface extends Interface {
    protected BufferedReader in;

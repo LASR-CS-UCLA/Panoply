@@ -1,18 +1,10 @@
 package panoply.sphere;
 
 import java.net.*;
-import java.util.*;
-import java.io.*;
-
 import panoply.event.*;
-import panoply.network.*;
 import panoply.utils.debug.*;
 
 public class SphereAppInterface implements Runnable {
-
-    
-    
-    
     static final public int APP_INCOMING_PORT = 2010;
     private String iface = new String("lo"); //read from properties
     static private ServerSocket extSrvSock = null;                           
@@ -20,7 +12,6 @@ public class SphereAppInterface implements Runnable {
 
     public SphereAppInterface(SphereManager spheremgr) {
         sm = spheremgr;
-        //register for API events?
     }
 
     
@@ -33,29 +24,7 @@ public class SphereAppInterface implements Runnable {
  ** Event Registration and Notification **
  ************************************************************************
  **/
-	
-    
-
-    public void receivedAppEvent(Event evt, SphereAppChannel channel) {
-        //find out if this is a registration event, if so, attach the channel
-        //so the EventProcessor can talk back to the app
-        
-        if(evt.getTypeVal() == EventType.EVENT && evt.getSubTypeVal() == EventSubType.REGISTER) {
-            
-            if (Debug.on) {
-                Debug.println("Attaching application channel to event");
-            }
-            
-            channel.attachedEventDispatchers.add(evt.attachment);
-
-            evt.attachment = channel;
-        }
-        //if(Debug.on) Debug.println("EventProcessor: Processing queued event " + evt.getType() +"," +evt.getSubType() + " with UID: " + evt.getUniqueID());
-        /*
-         if (Debug.on) {
-            Debug.println("SphereAppInterface: queuing app event to SphereManager ");
-        }
-        */
+	    public void receivedAppEvent(Event evt) {
         sm.queueEvent(evt);
     }
 

@@ -6,14 +6,13 @@
  */
 package panoply.sphere;
 
-import java.net.NetworkInterface;
+import javax.net.ssl.SSLContext;
 
 import panoply.doorman.Doorman;
 import panoply.event.*;
 import panoply.location.SemanticLocationMapper;
 import panoply.network.Network;
 import panoply.policy.PolicyManager;
-import panoply.utils.debug.Debug;
 
 
 /**
@@ -26,7 +25,8 @@ public class SphereManager extends EventReceiver implements Runnable {
 	PolicyManager policymanager;
     SemanticLocationMapper semanticlocationmapper;
     SphereAppInterface sai;
-    Thread eventprocessorthread;
+    static SphereManager spheremanager; //my handle to myself
+	Thread eventprocessorthread;
 	Thread saithread;
     
 	public String spherename; //store the sphere's name
@@ -39,6 +39,7 @@ public class SphereManager extends EventReceiver implements Runnable {
     String sphereclass = null;
     Doorman doorman = null;
     public boolean dmlaunched = false;
+	public SSLContext sslctx = null;
     
     public SphereManager(String name, String iface, char[] pass) throws SphereConfigurationException{
 	    password = pass;
@@ -73,6 +74,9 @@ public class SphereManager extends EventReceiver implements Runnable {
         //Create SemanticLocationMapper
         
         SemanticLocationMapper slm = new SemanticLocationMapper(this);
+		
+		//set up my local handle
+		spheremanager = this;
 	}
 	
     public String[] extractSphereInterest(SphereHandle sh) {
@@ -109,6 +113,10 @@ public class SphereManager extends EventReceiver implements Runnable {
         }
     }
 
+	//get a handle to the current sphere manager
+	public static SphereManager getSphereManager() {
+		return spheremanager;
+	}
     @Override
     public int[] getEventInterest() {
         // TODO Auto-generated method stub

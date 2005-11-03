@@ -18,7 +18,11 @@ import panoply.sphere.*;
  * Window - Preferences - Java - Code Style - Code Templates
  */
 public class CandidateEvent extends DoormanEvent {
-	    InetAddress ia;
+	    /**
+	 * 
+	 */
+	private static final long serialVersionUID = 3258411750645905465L;
+		InetAddress ia;
     public CandidateEvent(InetAddress addr, JoinEvent je) {
         super();    // Added by RAMA
         this.type = new EventType(EventType.DOORMAN); //Doorman event

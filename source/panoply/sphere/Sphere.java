@@ -14,23 +14,14 @@ import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.io.PushbackInputStream;
-import java.io.Reader;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
-import java.security.KeyManagementException;
 import java.security.KeyStore;
 import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
 import java.security.UnrecoverableKeyException;
-import java.util.EnumSet;
 import java.util.StringTokenizer;
 
-import javax.net.ssl.KeyManager;
-import javax.net.ssl.SSLContext;
-import javax.net.ssl.TrustManager;
-
-import panoply.doorman.*;
 import panoply.event.*;
 import panoply.network.Network;
 import panoply.security.CertCreator;
@@ -62,6 +53,7 @@ public class Sphere extends SpherePrefs {
 
 	public Sphere(String[] args) throws SphereConfigurationException {
         super(args);
+		//Debug.setLevel(Debug.WARNING);
         this.args = args;
         //sa = new SphereApp();
         //this.localSetup(args);

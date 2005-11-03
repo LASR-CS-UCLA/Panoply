@@ -2,7 +2,6 @@ package panoply.event;
 
 import java.util.Vector;
 
-import panoply.sphere.SphereHandle;
 import panoply.sphere.SphereID;
 import panoply.utils.debug.Debug;
 

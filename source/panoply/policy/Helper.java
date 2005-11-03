@@ -3,13 +3,9 @@
  */
 package panoply.policy;
 
-import java.io.BufferedInputStream;
-import java.io.BufferedReader;
-import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.security.KeyStore;
 import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
@@ -28,8 +24,6 @@ import panoply.event.StateEvent;
 import panoply.event.MembershipQueryEvent;
 import panoply.security.PanoplyX509KeyManager;
 import panoply.security.PanoplyX509TrustManager;
-import panoply.security.PasswordField;
-import panoply.sphere.Sphere;
 import panoply.sphere.SphereHandle;
 import panoply.sphere.SphereID;
 import panoply.sphere.SphereManager;

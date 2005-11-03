@@ -1,7 +1,5 @@
 package panoply.sphere;
 
-import java.util.EnumSet;
-
 import panoply.event.*;
 import panoply.event.EventType;
 

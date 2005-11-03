@@ -5,7 +5,6 @@ import java.net.*;
 
 import panoply.apps.Interface;
 import panoply.event.*;
-import panoply.sphere.*;
 import panoply.network.*;
 import panoply.utils.*;
 import panoply.utils.debug.*;

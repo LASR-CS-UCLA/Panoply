@@ -10,11 +10,8 @@
 package panoply.policy;
 
 import java.io.*;
-import java.util.*;
-import java.lang.*;
 import java.net.*;
-import jpl.*;
-import jpl.fli.*;
+
 
 class Negotiation_old extends Thread
 {

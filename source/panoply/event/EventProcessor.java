@@ -4,7 +4,6 @@
  */
 package panoply.event;
 
-import java.lang.reflect.Array;
 import java.util.*;
 import java.util.concurrent.*;
 
@@ -20,25 +19,28 @@ public class EventProcessor implements Runnable {
     PriorityBlockingQueue eventQueue; //incoming event queue 
     int[] eventTypes = EventType.values(); //principal event types
     int numOfEventTypes = eventTypes.length; 
-    Vector []baseEventReceivers = new Vector[numOfEventTypes]; //event receivers for principal types
+    Vector []primitiveEventReceivers = new Vector[numOfEventTypes]; //event receivers for principal types
     Hashtable supplementalReceivers = new Hashtable(10); //application specific receivers
     public Vector eventReceivers = new Vector(); //all event receivers
     Thread epthread;
     RegistrySweeper regsweeper;
-    /* EventProcessor constructor
-     * 
-     */    
-    public EventProcessor(SphereManager sm) {
-        //initialize the EventProcessor
-        this.sm = sm;
+    
+	/**
+	 * EventProcessor constructor. This does three things,:
+	 * 	-initializes the event queue
+	 *  -starts the registry sweeper.
+	 *  -registers an event receiver to trigger the sweeper
+	 * @param sm The local SphereManager
+	 */
+	public EventProcessor(SphereManager sm) {
+        this.sm = sm; //save a handle to the SphereManager
         eventQueue = new PriorityBlockingQueue(100); //thread safe queue
         for(int i = 0;i < numOfEventTypes; i++)
-            baseEventReceivers[i] = new Vector(10); //initialize the receivers
-        
-        //start the sweeper
-        regsweeper = new RegistrySweeper(this);
+            primitiveEventReceivers[i] = new Vector(10); //initialize the receivers
 
-        //register for event registrations
+        regsweeper = new RegistrySweeper(this);         //start the sweeper
+
+
         this.registerEventRecipient(new EventReceiver() {
             //this basic EventDispatcher registers for events of type EVENT
             //and if they are REGISTER subevents, we register the attachment
@@ -59,33 +61,44 @@ public class EventProcessor implements Runnable {
                 return null;
             }
         }
-        );
-        epthread = new Thread(this);
+        );         //register for event registrations
+        epthread = new Thread(this); //create and start our thread
         epthread.start();
     }
     
-    /* queueEvent
-     * Called by SphereManager as new events are generated or delivered
+    /**
+     * queueEvent
+     * 
+     * Event are queued to the EventProcessors queue through this method.
      */
     public void queueEvent(Event event) {
-        synchronized(eventQueue) {
-            eventQueue.offer(event); //insert the incoming event into the queue
-            eventQueue.notifyAll();
+		System.out.println("EventProcessor: queueEvent trying to get eventQueue lock");
+		synchronized(eventQueue) {
+			System.out.println("EventProcessor: queueEvent got eventQueue lock");
+            eventQueue.offer(event); //add the incoming event into the queue
+            eventQueue.notifyAll(); //notify any waiting threads
         }
     }
     
-    public void removeRecipient(EventReceiver er) { //pointer based removal (use exact object)
-        //if(Debug.on) Debug.println("EventProcessor: removing event receiver " + er);
-        //iterate through baseEventReceivers;
-        synchronized(baseEventReceivers) {
+	/**
+	 * removeRecipient 
+	 * 
+	 * Unregisters a specified EventReceiver. It is removed from both the 
+	 * primitive event receivers data structure and the supplemental receivers data structure.
+	 * Finally, we remove it from the list of all event receivers.
+	 * @param er
+	 */
+    public void removeRecipient(EventReceiver er) { //pointer based removal (uses exact object)
+        if(Debug.on) Debug.println("EventProcessor: removing event receiver " + er);
+        //search primitive receivers
+		synchronized(primitiveEventReceivers) { 
             for(int i = 0; i<numOfEventTypes; i++) {
-                    if(baseEventReceivers[i].contains(er)) {
-                        baseEventReceivers[i].remove(er);
-                        //if(Debug.on) Debug.println("EventProcessor: removing event receiver from base receivers" + er);
+					if(primitiveEventReceivers[i].contains(er)) {
+                        primitiveEventReceivers[i].remove(er);
                     }
-            }
-        }
-       //search supplementalReceivers
+            	}
+        	}
+		//search supplementalReceivers
         synchronized(supplementalReceivers) {
             Collection supprecvrs = supplementalReceivers.values();
             Iterator iter = supprecvrs.iterator();
@@ -93,7 +106,6 @@ public class EventProcessor implements Runnable {
                 Vector foo = (Vector) iter.next();
                 while(foo.contains(er)) { 
                     foo.remove(er);
-                    //if(Debug.on) Debug.println("EventProcessor: Removing value from userType rcvrs");
                 }
                 
             }
@@ -102,9 +114,7 @@ public class EventProcessor implements Runnable {
             if(eventReceivers.contains(er)) eventReceivers.remove(er);
         }
     }
-                    
-        
-    
+       
     
     public void registerEventRecipient(EventReceiver er) {
         String[] supplemental = null;
@@ -114,19 +124,15 @@ public class EventProcessor implements Runnable {
         synchronized(eventQueue) {
         if(er instanceof SphereAppChannel) removeRecipient(er); //prevent duplication
             }
-        //if(Debug.on) Debug.println("EventProcessor: Registering event interest for ER " + er );
         
         interesttypes = er.getEventInterest();
-        if(interesttypes == null) { 
-           // if(Debug.on) Debug.println("EventProcessor: null interest types"); 
-        } else {
-        
+        if(interesttypes != null) {
             int eventtype;
             for(int k = 0; k<interesttypes.length;k++) {
                 eventtype = interesttypes[k];
-          //      if(Debug.on) Debug.println("EventProcessor: Registering for type: " + EventType.getName(eventtype));
-                synchronized(baseEventReceivers) {
-                    baseEventReceivers[eventtype].add(er);
+				//if(Debug.on) Debug.println("EventProcessor: Registering for type: " + EventType.getName(eventtype));
+                synchronized(primitiveEventReceivers) {
+                    primitiveEventReceivers[eventtype].add(er);
                     }
                 added = true;
                 }
@@ -190,7 +196,7 @@ public class EventProcessor implements Runnable {
         synchronized (supplementalReceivers) {
             Set keys = supplementalReceivers.keySet();
             keystring = new String[keys.size()+EventType.VALUES]; //max size to hold all app 
-                                                                  //keys and all base event types
+                                                                  //keys and all primitive event types
             
             Iterator keyiterator = keys.iterator();
             while(keyiterator.hasNext()) {
@@ -210,27 +216,27 @@ public class EventProcessor implements Runnable {
             }
         }
         //pull out main interest keys that we propagate
-        synchronized(baseEventReceivers) {
-            int selectedBERs[] = new int[EventType.VALUES];
+        synchronized(primitiveEventReceivers) {
+            int selectedPERs[] = new int[EventType.VALUES];
             for(int k = 0;k<EventType.VALUES;k++) {
-                selectedBERs[k] = 0; //zero out array just to be safe
+                selectedPERs[k] = 0; //zero out array just to be safe
             }
-            int berlen = baseEventReceivers.length;
-            for(int j = 0; j<berlen; j++) {
-                Vector ber = baseEventReceivers[j];
-                Enumeration berelems = ber.elements();
-                while(berelems.hasMoreElements()) {
-                    if(selectedBERs[j]!=0) break;
-                    EventReceiver er = (EventReceiver) berelems.nextElement();
+            int perlen = primitiveEventReceivers.length;
+            for(int j = 0; j<perlen; j++) {
+                Vector per = primitiveEventReceivers[j];
+                Enumeration perelems = per.elements();
+                while(perelems.hasMoreElements()) {
+                    if(selectedPERs[j]!=0) break;
+                    EventReceiver er = (EventReceiver) perelems.nextElement();
                     if(!sh.equals(er)) {
                         //if(Debug.on) Debug.println("EventProcessor: selecting " + EventType.getName(j));
-                        selectedBERs[j]=1;
+                        selectedPERs[j]=1;
                         break;
                     }
                 }
             }
-        for(int l = 0;l<selectedBERs.length;l++)
-            if(selectedBERs[l]!=0) keystring[i++] = "event:" + EventType.getName(l);
+        for(int l = 0;l<selectedPERs.length;l++)
+            if(selectedPERs[l]!=0) keystring[i++] = "event:" + EventType.getName(l);
         }
         String retarray[] = new String[i];
         System.arraycopy(keystring,0, retarray, 0, i);
@@ -243,40 +249,44 @@ public class EventProcessor implements Runnable {
     public void run() {
         Event event;
         Vector receivers;
-        while(true) {             
+        while(true) {
+			if(Debug.on) Debug.println("EventProcessor",Debug.INFO, "Polling queue.");
             synchronized(eventQueue) {
                 event = (Event) eventQueue.poll();
+            }
                 if(event == null) {
-                    try {
-                        eventQueue.wait();
-                    } catch (InterruptedException e) {
-                     continue;
-                    } 
+                    synchronized(eventQueue) {
+						try {
+							eventQueue.wait();
+	                    } catch (InterruptedException e) {
+	                     continue;
+	                    } 
+                    }
                     continue; 
                 }
                 else { 
                     //break loops by setting a sphereID history for the event
                     if(event.checkVisit(sm.sid)) {
                         event.dumpPath();
-                        //System.out.println("Tossing event.");
+                        if(Debug.on) Debug.println("EventProcessor",Debug.INFO,"Tossing event.");
                     	continue;
                     }
                     else //haven't seen this event, mark it visited
                         event.visitedSphere(sm.sid);
-                  //if(Debug.on) Debug.println("EventProcessor: Processing queued event " + event.hashCode());
-                  //if(Debug.on) Debug.println("EventProcessor: Processing queued event " + event.getType() +"," +event.getSubType());
+						if(Debug.on) Debug.print("EventProcessor",Debug.INFO, "Processing queued event " + event.getType() +"," +event.getSubType() + ","+event.hashCode());
                         if(event.userType != null) {
-                            
+							if(Debug.on) Debug.print("EventProcessor",Debug.DETAIL, "run ()trying to lock supplemental receivers");          
                             synchronized(supplementalReceivers) {
+								if(Debug.on) Debug.print("EventProcessor",Debug.DETAIL, "run () locked supplemental receivers");
                                 receivers = (Vector) supplementalReceivers.get(event.userType);
                                 if(receivers !=null) {
-                                    //if(Debug.on) Debug.println("EventProcessor: dispatching supp event");
+                                    if(Debug.on) Debug.print("EventProcessor", Debug.DETAIL," dispatching supp event");
                                     Iterator rcvriterator = receivers.iterator();
                                     while(rcvriterator.hasNext()) {
                                         EventReceiver er = (EventReceiver) rcvriterator.next();
-                                        //if(Debug.on) Debug.println("EventProcessor: Dispatching event " + event.hashCode() + " of type " + event.getType() +"," +event.getSubType() +" to " + er + ", active: " + er.isActive());
+                                        if(Debug.on) Debug.print("EventProcessor", Debug.DETAIL,"Dispatching event " + event.hashCode() + " of type " + event.getType() +"," +event.getSubType() +" to " + er + ", active: " + er.isActive());
                                         if(er == event.producingobject ) {
-                                            //if(Debug.on) Debug.println("EventProcessor: Producer is consumer, skipping.");    
+                                            if(Debug.on) Debug.print("EventProcessor", Debug.INFO, "Producer is consumer, skipping.");    
                                             continue;
                                         }
                                     
@@ -284,7 +294,7 @@ public class EventProcessor implements Runnable {
                                         continue;
                                     }  
                                 } else {
-                                    if(Debug.on) Debug.println("EventProcessor: no receivers for supp event");
+                                    if(Debug.on) Debug.print("EventProcessor", Debug.INFO, "EventProcessor: no receivers for supp event");
                                 }
                             }
                         }
@@ -300,9 +310,10 @@ public class EventProcessor implements Runnable {
                             continue;
                         }
                         if(event.type.val !=EventType.APPLICATION ) {
-                            synchronized(baseEventReceivers) {
-                            
-                                receivers = baseEventReceivers[event.type.val];
+							if(Debug.on) Debug.println("EventProcessor: run ()trying to lock primitve receivers");
+							synchronized(primitiveEventReceivers) {
+								if(Debug.on) Debug.println("EventProcessor: run () got lock on primtive receivers");
+                                receivers = primitiveEventReceivers[event.type.val];
                                 
                                 if(receivers != null) {
                                     Iterator rcvriterator = receivers.iterator();
@@ -310,8 +321,8 @@ public class EventProcessor implements Runnable {
                                         //if(Debug.on) Debug.println("EventProcessor: touching iterator for " + event.getType() +","+event.getSubType() + " with event " + event.getUniqueID());
 
                                         EventReceiver er = (EventReceiver) rcvriterator.next();
-                                        //if(Debug.on) Debug.println("EventProcessor: dispatching event of type " + EventType.getName(event.type.val) + " to " + er);
-                                        //if(event.producingobject != null) {
+                                        if(Debug.on) Debug.println("EventProcessor: dispatching event of type " + EventType.getName(event.type.val) + " to " + er);
+                                       //if(event.producingobject != null) {
                                          //   if(Debug.on) Debug.println("EventProcessor: Producer is " + event.producingobject.hashCode());
                                         //}
                                         if(er == event.producingobject) {
@@ -324,7 +335,7 @@ public class EventProcessor implements Runnable {
                                 }
                             }
                         }
-                }
+                
             }
         }
     }

@@ -6,14 +6,10 @@
  */
 package panoply.security;
 
-import java.io.FileInputStream;
-import java.io.IOException;
+
 import java.security.*;
 import java.security.cert.*;
-import javax.net.ssl.KeyManagerFactory;
-import javax.net.ssl.SSLContext;
 import javax.net.ssl.TrustManagerFactory;
-import javax.net.ssl.X509ExtendedKeyManager;
 import javax.net.ssl.X509TrustManager;
 import panoply.utils.debug.*;
 

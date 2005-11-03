@@ -6,11 +6,9 @@ import java.util.StringTokenizer;
 
 import panoply.event.*;
 import panoply.network.*;
-import panoply.sphere.Sphere;
 import panoply.sphere.SphereApp;
 import panoply.sphere.SpherePrefs;
-import panoply.test.*;
-import panoply.utils.debug.*;
+
 
 public class CommandLineInterface extends Interface {
     protected BufferedReader in;

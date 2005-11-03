@@ -13,15 +13,9 @@ import java.security.NoSuchAlgorithmException;
 import java.security.UnrecoverableKeyException;
 import java.security.cert.X509Certificate;
 import java.util.*;
-import java.lang.Runtime;
-import java.lang.reflect.Array;
 import java.util.concurrent.*;
-
-import jpl.JPL;
 import jpl.fli.Prolog;
-
 import panoply.security.PanoplyX509KeyManager;
-import panoply.security.PanoplyX509TrustManager;
 import panoply.sphere.*;
 import panoply.event.*;
 import panoply.utils.debug.*;

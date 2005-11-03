@@ -1,8 +1,9 @@
-/*
+/**
+ * Event.java
  * Created on Feb 11, 2005
  *
- * TODO To change the template for this generated file go to
- * Window - Preferences - Java - Code Style - Code Templates
+ * Superclass of all events.
+ *
  */
 package panoply.event;
 
@@ -11,8 +12,6 @@ import java.util.Vector;
 
 import panoply.sphere.SphereID;
 import panoply.security.UniqueID;
-import java.rmi.server.*;
-import java.rmi.dgc.*;
 import panoply.sphere.Sphere;
 
 public class Event implements Comparable, Serializable, Cloneable {
@@ -157,7 +156,7 @@ public class Event implements Comparable, Serializable, Cloneable {
     public void dumpPath() {
         System.out.println("Path is length: " + visitedSpheres.size());
         for(int i = 0;i < visitedSpheres.size();i++)
-            System.out.println("Sphere: " + (SphereID) visitedSpheres.elementAt(i));
+            System.out.println("Sphere: " + visitedSpheres.elementAt(i));
     }
     
     public SphereID[] getVisitedSpheres() {

@@ -1,6 +1,6 @@
 package panoply.event;
 
-import panoply.sphere.*;
+
 
 /*
  * Created on Oct 05, 2005

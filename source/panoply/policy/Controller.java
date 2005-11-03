@@ -16,7 +16,6 @@ package panoply.policy;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
-import java.io.FileWriter;
 import java.security.cert.Certificate;
 import java.security.cert.X509Certificate;
 import java.util.Enumeration;
@@ -25,7 +24,6 @@ import java.util.StringTokenizer;
 import java.util.Vector;
 
 import jpl.Compound;
-import jpl.Query;
 import jpl.Util;
 
 import panoply.event.MemberEvent;

@@ -10,10 +10,7 @@
 package panoply.policy;
 
 import java.io.*;
-import java.util.*;
 import java.util.concurrent.*;
-import java.lang.*;
-import java.net.*;
 import jpl.*;
 
 import panoply.sphere.*;

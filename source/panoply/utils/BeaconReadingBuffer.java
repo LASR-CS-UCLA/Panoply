@@ -1,6 +1,6 @@
 package panoply.utils;
 
-import panoply.sphere.SpherePrefs;
+
 import panoply.utils.TimeWindowedList;
 import panoply.utils.TimeIndexedElement;
 
@@ -8,7 +8,11 @@ import org.placelab.core.BeaconMeasurement;
 import org.placelab.core.BeaconReading;
 
 public class BeaconReadingBuffer extends TimeWindowedList {
-    boolean mergeDuplicates;
+    /**
+	 * 
+	 */
+	private static final long serialVersionUID = 3257847696919244856L;
+	boolean mergeDuplicates;
 
     public BeaconReadingBuffer(long windowSize, boolean mergeDuplicates) {
     	timewindow = windowSize;

@@ -7,7 +7,6 @@ import java.util.Vector;
 
 import panoply.network.Network;
 import panoply.sphere.SpherePrefs;
-import panoply.utils.debug.*;
 
 public class CommunityMapContainer implements Serializable {
     /**

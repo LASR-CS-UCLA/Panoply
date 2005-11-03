@@ -12,18 +12,9 @@
 
 package panoply.policy;
 
-import java.io.*;
-import java.lang.*;
 import java.net.*;
-import java.util.*;
 import jpl.*;
 import jpl.fli.Prolog;
-
-import panoply.network.*;
-import panoply.sphere.*;
-import panoply.utils.debug.Debug;
-import panoply.apps.*;
-import panoply.event.*;
 
 public class PolicyManager_old
 {

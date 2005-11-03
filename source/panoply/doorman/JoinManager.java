@@ -59,9 +59,6 @@ public class JoinManager {
      **************************************************************************/
 
     public void join(SphereHandle sh) throws UnknownHostException, SocketException {
-        BufferedReader br = null;
-        BufferedWriter bw = null;
-        String result;
         ObjectInputStream ois = null;
         ObjectOutputStream oos = null;
         JoinEvent je_resp = null;
@@ -152,13 +149,13 @@ public class JoinManager {
             // panoply
             // trust
             // manager
-            trustmgrs[0] = (TrustManager) ptm;
+            trustmgrs[0] = ptm;
 
             pkm = new PanoplyX509KeyManager(ks, password); // create
             // panoply
             // key
             // manager
-            keymgrs[0] = (KeyManager) pkm;
+            keymgrs[0] =  pkm;
 
         } catch (NoSuchAlgorithmException NSAE) {
             if(Debug.on) Debug.println("SSLContext cannot find JSSE protocols!");

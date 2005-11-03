@@ -6,7 +6,6 @@
  */
 package panoply.doorman;
 
-import java.io.BufferedReader;
 import java.io.IOException;
 import java.net.ServerSocket;
 
@@ -31,7 +30,6 @@ public class ESISocketListener implements Runnable {
 
 	public void run() {
 		SSLSocket sock;
-		BufferedReader br;
 		ESISession session;
 		Thread t;
 		while (true) {

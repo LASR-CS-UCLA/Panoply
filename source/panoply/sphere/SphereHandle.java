@@ -7,7 +7,7 @@ import panoply.utils.TimeWindowedList;
 import panoply.utils.debug.Debug;
 
 import java.io.*;
-import java.util.*;
+
 import java.util.concurrent.PriorityBlockingQueue;
 import java.net.*;
 import javax.net.*;
@@ -15,7 +15,11 @@ import javax.net.*;
 import panoply.event.*;
 
 public class SphereHandle extends EventReceiver implements Serializable, Runnable {
-    protected Network external;
+    /**
+	 * 
+	 */
+	private static final long serialVersionUID = 4050763797301900084L;
+	protected Network external;
     protected Network internal;
     protected SphereID sphereid; // we need a way to name the sphere
     protected transient Socket sock;
@@ -58,10 +62,6 @@ public class SphereHandle extends EventReceiver implements Serializable, Runnabl
         if(active && oos!=null) {
             if (event != null) {
                 try {
-                    if(!(event instanceof Serializable)) {
-                        Debug.println("SphereHandle: not serializable event!");
-                        return;
-                    }
                     oos.writeObject(event);
                     oos.flush();
                 } catch (NotSerializableException nse) {

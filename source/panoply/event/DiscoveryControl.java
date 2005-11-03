@@ -13,6 +13,11 @@ package panoply.event;
  * Window - Preferences - Java - Code Style - Code Templates
  */
 public class DiscoveryControl extends DoormanEvent {
+	/**
+	 * 
+	 */
+	private static final long serialVersionUID = 3257853160134423604L;
+
 	public DiscoveryControl(EventSubType subType) {
         super();
         this.type.val = EventType.DOORMAN;

@@ -1,6 +1,5 @@
 package panoply.security;
 
-import java.io.*;
 
     /**
      * This class attempts to erase characters echoed to the console.

@@ -15,7 +15,6 @@ import panoply.event.ConnectivityUpdate;
 import panoply.event.*;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
-import panoply.apps.*;
 
 /**
  * @author kfe
@@ -89,7 +88,7 @@ public class DiscoveryManager implements Runnable {
                 if(dm.sif.isWireless) islinked = dm.sif.isLinked();
                 if( (recvpkts || (dm.sif.isWireless && islinked) || (hasroute && routeavail)) && !paused) {
                     if(!hasconnection) { //transition from disconnected to connected
-                        Debug.println("DiscoveryManager: Acquired connectivity.");
+						if(Debug.on) Debug.println("DiscoveryManager: Acquired connectivity.");
                         dm.queueEvent(new ConnectivityUpdate(new EventSubType(EventSubType.SUCCESS)));
                         hasconnection = true;
                         //stop();

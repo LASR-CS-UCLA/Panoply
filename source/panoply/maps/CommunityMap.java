@@ -3,7 +3,6 @@ package panoply.maps;
 import java.util.Iterator;
 import java.util.Vector;
 import panoply.network.Network;
-import panoply.utils.debug.Debug;
 
 import java.io.Serializable;
 

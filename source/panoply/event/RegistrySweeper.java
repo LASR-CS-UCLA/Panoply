@@ -2,9 +2,7 @@ package panoply.event;
 
 //The RegistrySweeper maintains the EventReceivers registered with the EventProcessor, looking for disconnected 
 //or dead receivers it can remove from the active receivers.
-import java.util.Collection;
 import java.util.Enumeration;
-import java.util.Hashtable;
 import java.util.Vector;
 
 import panoply.utils.debug.Debug;

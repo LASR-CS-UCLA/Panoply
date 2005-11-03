@@ -10,12 +10,9 @@
 
 package panoply.policy;
 
-import java.lang.*;
-import java.io.*;
-import java.security.cert.Certificate;
-import java.util.*;
 
-import panoply.utils.debug.Debug;
+import java.io.*;
+import java.util.*;
 
 public class NegotiationMessage implements Serializable
 {

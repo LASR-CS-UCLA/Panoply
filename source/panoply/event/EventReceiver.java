@@ -2,10 +2,9 @@
  */
 package panoply.event;
 
-import java.util.EnumSet;
+
 import java.util.EventListener;
 
-import panoply.sphere.SphereHandle;
 
 /**
  */

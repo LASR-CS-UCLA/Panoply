@@ -10,8 +10,6 @@
 package panoply.policy;
 
 import java.util.Hashtable;
-import java.lang.*;
-import java.io.*;
 
 class QueryResult
 {

@@ -2,7 +2,11 @@ package panoply.event;
 ;
 
 public class BlockingPairedEvent extends PairedEvent {
-    int [] eventinterest;
+    /**
+	 * 
+	 */
+	private static final long serialVersionUID = 4051326734320285494L;
+	int [] eventinterest;
     String []suppinterest;
     boolean receivedResponse = false;
     

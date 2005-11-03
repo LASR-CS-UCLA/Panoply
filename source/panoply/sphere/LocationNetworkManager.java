@@ -2,15 +2,13 @@ package panoply.sphere;
 
 import java.net.InetAddress;
 import java.net.UnknownHostException;
-import java.util.EnumSet;
-import java.util.Queue;
-import java.util.StringTokenizer;
-import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 
 import panoply.event.*;
 import panoply.event.EventType;
 import panoply.network.Network;
+import panoply.security.CSDAuthenticator;
+import panoply.security.UCLAWLANAuthenticator;
 import panoply.utils.debug.*;
 
 public class LocationNetworkManager extends EventReceiver implements Runnable {
@@ -36,7 +34,9 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
     }
     
     public void queueEvent(Event evt) {
-            synchronized(eventQueue) {
+		if(Debug.on) Debug.println("LocationNetManager: queueEvent() trying to get eventQueue lock");
+		synchronized(eventQueue) {
+			if(Debug.on) Debug.println("LocationNetManager: queueEvent() got eventQueue lock");
             eventQueue.offer(evt);
             eventQueue.notifyAll();
             }
@@ -61,17 +61,22 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
                 
                     if(evt.getTypeVal() == EventType.LOCATION) {
                         String locinfo[] = (String []) evt.attachment;
-                        if(Debug.on) Debug.println("LocationNetworkManager: Got Location Update: " + locinfo[0]);
+                        if(Debug.on) Debug.println("LocationNetworkManager: Got Location Update: " + locinfo[0]+","+locinfo[1]);
                         if(joining) {
+							if(Debug.on) Debug.println("LocationNetworkManager: Constructing join event");
                                 Network net;
                                 net = setMapping(locinfo);
-                                if(net==null)
+								if(Debug.on) Debug.println("LocationNetworkManager: set sphere mapping");
+								if(net==null)
                                     net = new Network(Network.IEEE80211,locinfo[1]);
                                 
                                 JoinEvent je = new JoinEvent(net);
+								if(Debug.on) Debug.println("LocationNetworkManager: queueing join event");
                                 sm.queueEvent(je);
                                 if(Debug.on) Debug.println("LocationNetworkManager: submitting join request for " + locinfo[0]);
-                                joining = false;
+								//  if(locinfo[1].equals("UCLAWLAN")) new UCLAWLANAuthenticator();
+								//	if(locinfo[1].equals("CSD")) new CSDAuthenticator();
+								joining = false;
                             }
                          } else if(evt.getTypeVal() == EventType.EXTERNAL && evt.getSubTypeVal() == EventSubType.UPDATE) {
                             //respond to Connectivity Updates
@@ -98,11 +103,11 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
         Network net = new Network(Network.SPHERE, locinfo[1]);
         try {
             if(locinfo[0].equals("LASR")) {
-                net.setGateway(InetAddress.getByName("hwaet.cs.ucla.edu"));
+                net.setGateway(InetAddress.getByName("131.179.192.27"));
                 net.setPort(1066);
                 return net;
             } else if(locinfo[0].equals("BoelterGarden")) {
-                net.setGateway(InetAddress.getByName("hwaet.cs.ucla.edu"));
+                net.setGateway(InetAddress.getByName("131.179.192.27"));
                 net.setPort(1068);
                 return net;
             }

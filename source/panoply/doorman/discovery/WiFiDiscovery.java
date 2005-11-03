@@ -1,6 +1,5 @@
     package panoply.doorman.discovery;
 
-import java.util.EnumSet;
 
 import java.util.LinkedList;
 
@@ -52,21 +51,23 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
     }
     
     public void startDiscovery() {
-        if(Debug.on) Debug.println("WiFiDiscovery: starting discovery");
-        try {
-            observednets = new LinkedList();
-            lastMeasurement = null;
-            open();
-            running = true;
-            synchronized(wfthread) {
-                wfthread.notifyAll();
-            }
-            
-        } catch (SpotterException e) {
-            // TODO Auto-generated catch block
-            e.printStackTrace();
-        }
-            
+		if(!running)  {
+			if(Debug.on) Debug.println("WiFiDiscovery: starting discovery");
+			
+			try {
+	            observednets = new LinkedList();
+	            lastMeasurement = null;
+	            open();
+	            running = true;
+	            synchronized(wfthread) {
+	                wfthread.notifyAll();
+	            }
+	            
+	        } catch (SpotterException e) {
+	            // TODO Auto-generated catch block
+	            e.printStackTrace();
+	        }
+		}
         
     }
 
@@ -84,7 +85,7 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
     
             while(running) {
                 try {
-		    //if(Debug.on) Debug.println("WiFiDiscovery: Getting measurements");
+		    if(Debug.on) Debug.println("WiFiDiscovery: Getting measurements");
                     m = (BeaconMeasurement) this.getMeasurement();
                 } catch (SpotterException e) {
                     e.printStackTrace();
@@ -93,12 +94,16 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
 		assert(m != null);
 		if(m.numberOfReadings() == 0 &&
 		   lastMeasurement != null && 
-		   lastMeasurement.numberOfReadings() == 0) continue;
+		   lastMeasurement.numberOfReadings() == 0) { 
+			if(Debug.on) Debug.println("WiFiDiscovery: Dropping measurement");
+			continue;
+		}
 		
 		evt = new Event(new EventType(EventType.EXTERNAL),
 				new EventSubType(EventSubType.DISCOVERY));
 		evt.setAttachment(m.getReadings());
-
+	    
+		if(Debug.on) Debug.println("WiFiDiscovery: Queueing measurements");
 		dm.queueEvent(evt);
 		
 		lastMeasurement = m;

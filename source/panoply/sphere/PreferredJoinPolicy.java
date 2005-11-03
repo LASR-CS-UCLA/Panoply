@@ -1,6 +1,6 @@
 package panoply.sphere;
 
-import java.util.EnumSet;
+
 import java.util.StringTokenizer;
 import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
@@ -8,7 +8,6 @@ import java.util.concurrent.PriorityBlockingQueue;
 import panoply.event.*;
 import panoply.event.EventType;
 import panoply.network.Network;
-import panoply.utils.debug.*;
 
 public class PreferredJoinPolicy extends EventReceiver implements Runnable{
     String preferredSpheres;

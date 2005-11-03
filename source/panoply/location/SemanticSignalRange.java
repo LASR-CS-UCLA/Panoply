@@ -2,10 +2,7 @@ package panoply.location;
 
 import java.lang.Boolean;
 import java.lang.Integer;
-
 import java.util.HashMap;
-
-import panoply.utils.debug.*;
 
 public class SemanticSignalRange {
     double rangeMax;

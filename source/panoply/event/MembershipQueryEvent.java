@@ -1,9 +1,5 @@
 package panoply.event;
 
-import java.util.EnumSet;
-
-import panoply.sphere.SphereHandle;
-import panoply.utils.debug.Debug;
 
 
 public class MembershipQueryEvent extends BlockingPairedEvent {
