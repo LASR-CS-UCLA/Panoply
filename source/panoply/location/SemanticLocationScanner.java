@@ -6,6 +6,7 @@ import java.io.FileWriter;
 
 import java.util.HashMap;
 import java.util.Vector;
+import java.util.StringTokenizer;
 import java.util.concurrent.PriorityBlockingQueue;
 
 import org.placelab.core.BeaconReading;
@@ -99,7 +100,6 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 		for(event = (Event) eventQueue.poll();
 		    event == null && slsThread == Thread.currentThread();
 		    event = (Event) eventQueue.poll()) {
-		    System.err.println("Looping...");
 		    try {
 			eventQueue.wait(timeout);
 		    } catch (InterruptedException e) {
@@ -109,8 +109,9 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 	    }
 	    assert event != null : "event != null";
 
-	    System.err.println("Checking to see if we're scanning...");
-
+	    if(event.getUserType() == "SLSControl")
+		System.err.println("Processing command.");
+		processCommand((String) event.getAttachment());
 	    if(scanning) {
 		System.err.println("Processing readings");
 		processReadings((BeaconReading[]) event.getAttachment());
@@ -191,5 +192,33 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 	macEntrys.clear();
 	scanning = false;
 	if(Debug.on) Debug.println("Scan aborted.");
+    }
+
+    public void processCommand(String s) {
+	StringTokenizer st = new StringTokenizer(s);
+	String cmd;
+
+	if(st.hasMoreTokens()) {
+	    cmd = st.nextToken();
+	    
+	    if(cmd.equalsIgnoreCase("beginScan")) {
+		beginScan(st.nextToken());
+	    } else if(cmd.equalsIgnoreCase("beginAntiScan")) {
+		beginAntiScan(st.nextToken());
+	    } else if(cmd.equalsIgnoreCase("endScan")) {
+		endScan();
+	    } else if(cmd.equalsIgnoreCase("pauseScan")) {
+		pauseScan();
+	    } else if(cmd.equalsIgnoreCase("resumeScan")) {
+		resumeScan();
+	    } else if(cmd.equalsIgnoreCase("abortScan")) {
+		abortScan();
+	    } else {
+		System.out.println("Unrecognized command: \"" + cmd + "\""); 
+	    }
+	    
+	} else {
+	    System.out.println("Null command: \"" + s + "\"");
+	}
     }
 }
