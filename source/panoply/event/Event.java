@@ -128,7 +128,9 @@ public class Event implements Comparable, Serializable, Cloneable {
     }
 
     public String getUserType() {
-        return userType;
+        if(userType !=null)
+			return userType;
+        else return "";
     }
 
     public void setUserType(String usertype) {
