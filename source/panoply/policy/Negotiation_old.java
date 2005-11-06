@@ -18,12 +18,13 @@ class Negotiation_old extends Thread
 	Socket conn = null;
 	ObjectOutputStream outConn = null;
 	ObjectInputStream inConn = null;
+    long currTime;
 	
 	public boolean TERMINATE_NEG;
 	boolean initiatorFlag;
 	
 	int state;
-	Controller controller;
+	Controller_old controller;
 	
 	/* This constructor is used only if the Policy Manager works independent of the Sphere.
 	 * Each thread listens on a ServerSocket and establishes a TCP channel to another Policy
@@ -32,7 +33,7 @@ class Negotiation_old extends Thread
 	public Negotiation_old(Socket s, boolean initiator)
 	throws Exception
 	{
-		controller = new Controller(getName(), "");
+		controller = new Controller_old(getName(), "");
 		state = PolicyManagerState.START;
 		conn = s;
 		initiatorFlag = initiator;
@@ -62,6 +63,10 @@ class Negotiation_old extends Thread
 			outConn = new ObjectOutputStream(conn.getOutputStream());
 			controller.localPolicy = "database/server_policy.pl";
 		}
+        
+        //Legacy code, extract negotiator and then reassert it with different parameters
+        String dst = ((controller.pEngine.queryResult(controller.localPolicy,"negotiator(P)")).result[0].get("P")).toString();
+        controller.addDstToFile(dst);
 	}
 	
 	// Temporary placeholder for getting Policy Manager
@@ -75,7 +80,7 @@ class Negotiation_old extends Thread
 	{
 		state = PolicyManagerState.INITIATE;
 		NegotiationMessage outMesg = controller.initNegMesg();
-        System.out.println(outMesg);
+        //System.out.println(outMesg);
 		state = PolicyManagerState.EXPECT;
 		return outMesg;
 	}
@@ -97,27 +102,48 @@ class Negotiation_old extends Thread
 	{
 		NegotiationMessage msend = null;
 		NegotiationMessage mrecv = null;
-		
+		long time;
+        String timeLogString = "";
+        
 		try{
 		prepareForNegotiation();
+        currTime = System.currentTimeMillis();
 		if(initiatorFlag)
 		{
 			msend = startNegotiation();
+            time = System.currentTimeMillis();
+            //System.out.println("PROCESS Time: " + (time-currTime));
+            timeLogString = timeLogString + "P:" + (time-currTime) + "\n";
+            currTime = time;
 			negSend(msend);
 		}
 		while(true)
 		{
 			mrecv = negRecv();
-			System.out.println("RECEIVED:\n---------\n" + mrecv);
+			//System.out.println("RECEIVED:\n---------\n" + mrecv);
+            time = System.currentTimeMillis();
+            //System.out.println("TRANSIT Time = " + (time-currTime));
+            timeLogString = timeLogString + "T:" + (time-currTime) + "\n";
+            currTime = time;
 			msend = processMessage(mrecv);
+            time = System.currentTimeMillis();
+            //System.out.println("PROCESS Time: " + (time-currTime));
+            timeLogString = timeLogString + "P:" + (time-currTime) + "\n";
+            currTime = time;
 			if(mrecv.getType() == NegotiationMessageType.TERMINATE)
 				break;
 			negSend(msend);
-		    System.out.println("SENT:\n----------\n" + msend);
 			if(msend.getType() == NegotiationMessageType.TERMINATE)
 				break;
 		}
 		System.out.println("Protocol terminated");
+        FileWriter fw;
+        if(initiatorFlag)
+            fw = new FileWriter("client_Negotiation.log");
+        else
+            fw = new FileWriter("server_Negotiation.log");
+        fw.write(timeLogString);
+        fw.close();
 		}catch(Exception e) {System.out.println(e.getMessage());}
 	}
 	
