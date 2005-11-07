@@ -84,7 +84,8 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 
     public void queueEvent(Event event) {
         if(event.getSubTypeVal() == EventSubType.DISCOVERY || 
-	   event.getUserType() == "SLSControl" ) {
+	   event.getUserType() != null &&
+	   event.getUserType().equals("SLSControl") ) {
             synchronized(eventQueue) {
 		eventQueue.offer(event);
 		eventQueue.notifyAll();
@@ -109,14 +110,16 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 	    }
 	    assert event != null : "event != null";
 
-	    if(event.getUserType() == "SLSControl") {
-		System.err.println("Processing command.");
+	    if(scanning && event.getSubTypeVal() == EventSubType.DISCOVERY) {
+		if(Debug.on) Debug.println("Processing readings");
+		processReadings((BeaconReading[]) event.getAttachment());
+	    } else if(event.getUserType() != null &&
+		      event.getUserType().equals("SLSControl")) {
+		if(Debug.on) Debug.println("Processing command.");
 		processCommand((String) event.getAttachment());
 	    }
-	    if(scanning && event.getSubTypeVal() == EventSubType.DISCOVERY) {
-		System.err.println("Processing readings");
-		processReadings((BeaconReading[]) event.getAttachment());
-	    }
+
+
 	}
 	if(Debug.on) Debug.println("SemanticLocationScanner stopped");
     }
@@ -141,18 +144,18 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
     }
     
     public void beginScan(String location) {
-	System.err.println("Beginning scan for: \"" + location + "\"");
+	if(Debug.on) Debug.println("Beginning scan for: \"" + location + "\"");
 	currentLocation = location;
 	macEntrys.clear();
 	scanning = true;
     }
 
     public void beginAntiScan(String location) {
-	beginAntiScan("Anti-" + location);
+	beginScan("Anti-" + location);
     }
 
     public void endScan() {
-	System.err.println("Ending scan.");
+	if(Debug.on) Debug.println("Ending scan.");
 	String mac;
 	File f;
 	BufferedWriter bw;
@@ -160,12 +163,12 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 	for(Object obj : macEntrys.keySet()) {
 	    mac = (String) obj;
 	    f = new File(databaseDir, mac);
-	    System.err.println("Writing file:" + f.getAbsoluteFile());
+	    if(Debug.on) Debug.println("Writing file:" + f.getAbsoluteFile());
 	    try {
 		bw = new BufferedWriter(new FileWriter(f, true));
 
 		for(String entry : macEntrys.get(mac)) {
-		    bw.write(entry);
+		    bw.write(currentLocation + "\t" + entry);
 		}
 
 		bw.close();
@@ -176,7 +179,7 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 
 	macEntrys.clear();
 	scanning = false;
-	System.err.println("Scan ended.");
+	if(Debug.on) Debug.println("Scan ended.");
     }
 
     public void pauseScan() {
@@ -196,6 +199,7 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
     }
 
     public void processCommand(String s) {
+	assert s != null : "s != null";
 	StringTokenizer st = new StringTokenizer(s);
 	String cmd;
 
