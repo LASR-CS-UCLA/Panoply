@@ -35,6 +35,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
     HashMap<String,String> locSSIDs;
     
     final static String TheVoid = "TheVoid";
+    double voidThreshold;
     final static String Anti = "Anti-";
     String incumbent;
     
@@ -71,7 +72,8 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	locSSIDs = new HashMap<String,String>();
 	
 	incumbent = TheVoid;
-	
+	voidThreshold = 8;
+
 	eventQueue = new PriorityBlockingQueue<Event>(100);
 	
 	windowSize = SpherePrefs.getIntProperty("SemanticLocationMapperWindow",
@@ -226,11 +228,11 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	    result[0] = winner;
 	    result[1] = lookupSSID(winner);
 			
-	    if(winner == incumbent)
+	    if(winner.equals(incumbent))
 		publishRefresh(result);
 	    else
 		publishUpdate(result);
-			
+
 	    incumbent = winner;
 	}
 	if(Debug.on) Debug.println("SemanticLocationMapper stopped");
@@ -330,10 +332,11 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	SemanticSignalRange antiSigRange;
 
 	HashMap<String,Double> locVotes = new HashMap<String,Double>();
-	locVotes.put(TheVoid, new Double(10));
+	locVotes.put(TheVoid, voidThreshold);
 	double vote;
 
 	Vector<String> winners;
+	String winner;
 
 	for(BeaconReading br : brs) {
 	    wfr = (WiFiReading) br;
@@ -384,18 +387,24 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	assert incumbent != null : "incumbent != null";
 	assert winners != null : "winners != null";
 	assert winners.size() > 0 : "winners.size() > 0";
-		
-	if(winners.size() == 1)
-	    return winners.firstElement();
-		
-	if(winners.contains(incumbent)) {
+
+	if(winners.size() == 1) {
+	    winner = winners.firstElement();
+	} else if(winners.contains(incumbent)) {
 	    if(Debug.on) Debug.print("Resolved tie.  Incumbent wins.");
-	    return incumbent;
+	    winner = incumbent;
+	} else {
+	    if(Debug.on) Debug.print("Unresolved tie.  Picking arbitrarily.");
+	    winner = winners.firstElement();
 	}
-		
-	if(Debug.on) Debug.print("Unresolved tie.  Picking arbitrarily.");
-		
-	return winners.firstElement();
+	
+	if(winner.equals(TheVoid)) {
+	    voidThreshold = 13;
+	} else {
+	    voidThreshold = 3;
+	}
+
+	return winner;
     }
 
     public String estimateLocation02(BeaconReading[] brs) {
