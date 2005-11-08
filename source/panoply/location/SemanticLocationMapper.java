@@ -401,7 +401,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	if(winner.equals(TheVoid)) {
 	    voidThreshold = 10;
 	} else {
-	    voidThreshold = 0;
+	    voidThreshold = 5;
 	}
 
 	return winner;
