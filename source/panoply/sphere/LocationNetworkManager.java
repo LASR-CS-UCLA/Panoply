@@ -61,22 +61,23 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
                 
                     if(evt.getTypeVal() == EventType.LOCATION) {
                         String locinfo[] = (String []) evt.attachment;
-                        if(Debug.on) Debug.println("LocationNetworkManager: Got Location Update: " + locinfo[0]+","+locinfo[1]);
+                        if(Debug.on) Debug.println("LocationNetworkManager",Debug.INFO,"Got Location Update: " + locinfo[0]+","+locinfo[1]);
                         if(joining) {
-							if(Debug.on) Debug.println("LocationNetworkManager: Constructing join event");
+							if(Debug.on) Debug.println("LocationNetworkManager",Debug.INFO, "Constructing join event");
                                 Network net;
                                 net = setMapping(locinfo);
 								if(Debug.on) Debug.println("LocationNetworkManager: set sphere mapping");
-								if(net==null)
+								if(net==null && locinfo.length>1 && locinfo[1] !=null) {
                                     net = new Network(Network.IEEE80211,locinfo[1]);
-                                
-                                JoinEvent je = new JoinEvent(net);
-								
-                                sm.queueEvent(je);
+								}
+                                if(net!=null) { 
+									JoinEvent je = new JoinEvent(net);
+									sm.queueEvent(je);
                                 
 								//  if(locinfo[1].equals("UCLAWLAN")) new UCLAWLANAuthenticator();
 								//	if(locinfo[1].equals("CSD")) new CSDAuthenticator();
-								joining = false;
+									joining = false;
+                                }
                             }
                          } else if(evt.getTypeVal() == EventType.EXTERNAL && evt.getSubTypeVal() == EventSubType.UPDATE) {
                             //respond to Connectivity Updates
@@ -100,6 +101,7 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
     } //end of run
 
     Network setMapping(String []locinfo) {
+		if(locinfo.length<1  || locinfo[1]==null) return null;
         Network net = new Network(Network.SPHERE, locinfo[1]);
         try {
             if(locinfo[0].equals("LASR")) {

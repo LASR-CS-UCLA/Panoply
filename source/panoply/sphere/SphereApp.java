@@ -26,7 +26,7 @@ public abstract class SphereApp extends EventReceiver {
 		sphereappname = name;
 	}
 	
-	public static String getAppName() {
+	public String getAppName() {
 		return sphereappname;
 	}
     //set the sphereApp instance

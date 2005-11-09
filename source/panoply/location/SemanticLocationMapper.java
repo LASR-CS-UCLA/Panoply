@@ -101,6 +101,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	locSSIDs.put("JerrysOffice", "CSD");
 	locSSIDs.put("BombShelter", "UCLAWLAN");
 	locSSIDs.put("Kleinrock", "CSD");
+	locSSIDs.put("KevinsApartment", "saltair");
     }
     
     public SemanticLocationMapper(SphereManager sm) {

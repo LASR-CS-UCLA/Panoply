@@ -13,33 +13,11 @@ import java.util.Vector;
 import panoply.sphere.SphereID;
 import panoply.security.UniqueID;
 import panoply.sphere.Sphere;
+import panoply.utils.debug.Debug;
 
 public class Event implements Comparable, Serializable, Cloneable {
     
-    /**
-     * Set Serialization UID so we can modify Event w/o causing serialization issues.
-     */
     private static final long serialVersionUID = 3835159454009405750L;
-
-   // public enum EventType { SECURITY, DOORMAN, POLICY, MEMBERSHIP, 
-      //  				    EXTERNAL, EVENT, APPLICATION, DIRECTED }
-    //SECURITY -- security updates, firewall changes, alerts, etc.
-    //DOORMAN  -- control events to the doorman
-    //POLICY   -- negotiation, policy updates, etc.
-    //MEMBERSHIP -- changes in membership structure
-    //EXTERNAL -- external observances, mobility events, beacons, etc.
-    //EVENT -- event registration, etc
-    //APPLICATION -- application-level events
-
-    //MEMBERSHIP
-    //SECURITY
-    
-    //public enum EventSubTypeType { START, STOP, PAUSE, BACK, FORWARD, 
-    //                           SET, GET, UPDATE, DISCOVERY, REGISTER,  
-    //                           UNREGISTER, REQUEST, RESPONSE, IN, OUT, 
-    //                           ERROR, SUCCESS}
-   
-
     EventType type;
     EventSubType subType;
     String userType;
@@ -100,7 +78,8 @@ public class Event implements Comparable, Serializable, Cloneable {
         if(type.val == event.type.val) return 0;
         else return 1; 
         } catch (ClassCastException ce) {
-            return 0; //objects are incomparable
+			Debug.print("Event", Debug.WARNING, "Can't compare " + evt + " to " + this);
+			return -1; //objects are incomparable, so this isn't really valid
         }
     }
 
