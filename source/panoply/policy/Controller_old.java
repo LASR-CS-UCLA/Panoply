@@ -30,6 +30,7 @@ import jpl.Util;
 
 import panoply.event.MemberEvent;
 import panoply.sphere.Sphere;
+import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
 
 class Controller_old
@@ -69,7 +70,7 @@ class Controller_old
     private void initDatabase(String sphereName)
     throws Exception
     {
-        localPolicy = (String)(Sphere.getProperty("HomeDirectory")) + "source/panoply/policy/database/policy.pl";
+        localPolicy = (String)(SpherePrefs.getProperty("HomeDirectory")) + "source/panoply/policy/database/policy.pl";
         File lp = new File(localPolicy);
         if(!lp.exists())
         {
@@ -79,7 +80,7 @@ class Controller_old
         }
         // Initializing local policy. May remove this later.
         pEngine.queryResult(localPolicy,"");
-        reqFile = (String)(Sphere.getProperty("HomeDirectory")) + "source/panoply/policy/database/requests.pl";
+        reqFile = (String)(SpherePrefs.getProperty("HomeDirectory")) + "source/panoply/policy/database/requests.pl";
         File lp1 = new File(reqFile);
         if(!lp1.exists())
         {
