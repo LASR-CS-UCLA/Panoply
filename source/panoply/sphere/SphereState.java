@@ -117,6 +117,7 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
 							String []params = (String[]) evt.attachment;
 							key = params[0];
 							ns = params[1];
+							if(Debug.on) Debug.println("SphereState: using NS " + ns);
 						} else
 						key = (String) evt.attachment;
                          if(Debug.on) Debug.println("SphereState: request for " + key);
@@ -125,7 +126,7 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
                         continue; //attachment not a String--
                     }
 					if(ns==null)
-                    val = (String) state.get(key);
+						val = (String) state.get(key);
 					else {
 						Hashtable nshash = (Hashtable) namespaces.get(ns);
 						if(nshash!=null) val = (String) nshash.get(key);
