@@ -62,8 +62,10 @@ public class SphereHandle extends EventReceiver implements Serializable, Runnabl
         if(active && oos!=null) {
             if (event != null) {
                 try {
+					if(Debug.on) Debug.println("SphereHandle: writing out object");
                     oos.writeObject(event);
                     oos.flush();
+					if(Debug.on) Debug.println("SphereHandle: written and flushed");
                 } catch (NotSerializableException nse) {
                     Debug.println("SphereHandle: tried to serialize a non-serializable object\n " + nse.getMessage());
                 } catch (IOException e) {
