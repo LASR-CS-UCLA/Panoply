@@ -8,6 +8,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Serializable;
+import java.util.Enumeration;
 import java.util.Hashtable;
 import java.util.StringTokenizer;
 import java.util.concurrent.PriorityBlockingQueue;
@@ -86,12 +87,15 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
                 int nsindex = key.indexOf(':');
 				if(nsindex >=0) {
 					String nsname = key.substring(0,nsindex);
-					Hashtable ns = (Hashtable) state.get(nsname);
+					String newkey = key.substring(nsindex+1,key.length());
+					if(Debug.on) Debug.println("SphereState: inserting " + newkey + " into ns " + nsname);
+					Hashtable ns = (Hashtable) namespaces.get(nsname);
 					if(ns==null) {
+						if(Debug.on) Debug.println("SphereState: ns doesn't exist, creating");
 						ns = new Hashtable();
-						ns.put(key.substring(nsindex+1,key.length()-1),sb.toString().trim());
-						state.put(nsname,ns);
-					} else ns.put(key.substring(nsindex+1,key.length()-1),sb.toString().trim());
+						ns.put(newkey,sb.toString().trim());
+						namespaces.put(nsname,ns);
+					} else ns.put(newkey,sb.toString().trim());
 				} else
 				state.put(key, sb.toString().trim());
             }
@@ -128,13 +132,30 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
 					if(ns==null)
 						val = (String) state.get(key);
 					else {
+						
 						Hashtable nshash = (Hashtable) namespaces.get(ns);
-						if(nshash!=null) val = (String) nshash.get(key);
+						if(nshash==null) if(Debug.on) Debug.println("SphereState: request specified NS but none exists");
+						if(nshash!=null) {
+							if(!key.equals("*"))
+								val = (String) nshash.get(key);
+							else {
+								Enumeration allkeys = nshash.keys();
+								String []avpairs = new String[2*nshash.size()];
+								int ctr = 0;
+								while(allkeys.hasMoreElements()) {
+									avpairs[ctr] = (String) allkeys.nextElement();
+									avpairs[ctr+1] = (String) nshash.get(avpairs[ctr]);
+									ctr+=2;
+								}
+								sphereMgr.queueEvent(StateEvent.generateStateResponse(evt,avpairs));
+								continue;
+							}
+						}
+						
 					}
                     if(val == null) { //return "no such state"
-                        continue;
+						continue;
                     } else { //we found the state, return it to the requester
-                        if(Debug.on) Debug.println("SphereState: Asnwering request for " + key + ":" + val);    
                         sphereMgr.queueEvent(StateEvent.generateStateResponse(evt,new String[]{key,val}));
                         continue;
                     }
@@ -154,10 +175,10 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
                     if(Debug.on) Debug.println("SphereState: updating " + key + " to " + val );
                     //TODO: check if update is allowed
 					if(params.length>2) { //we have a specified variable NS
-						Hashtable ns = (Hashtable) namespaces.get(params[3]); //lookup the namespace
+						Hashtable ns = (Hashtable) namespaces.get(params[2]); //lookup the namespace
 						if(ns == null) { //if it doesn't exist, create it
 							ns = new Hashtable();
-							namespaces.put(params[3],ns);
+							namespaces.put(params[2],ns);
 						}
 						else ns.put(key,val); //put the key into the namespace
 					} else state.put(key,val); //no namespace, put into sphere state
