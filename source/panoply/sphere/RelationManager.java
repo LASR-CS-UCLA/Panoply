@@ -121,10 +121,10 @@ public class RelationManager extends EventReceiver implements Runnable {
             sock = (SSLSocket) sh.connectInternal(sf);
             sock.setUseClientMode(true);
             sock.startHandshake();
-            bos = new BufferedOutputStream(sock.getOutputStream(),50*1024);
+            bos = new BufferedOutputStream(sock.getOutputStream(),100*1024);
             oos = new ObjectOutputStream(bos);
             oos.flush();
-            bis = new BufferedInputStream(sock.getInputStream(),50*1024);
+            bis = new BufferedInputStream(sock.getInputStream(),100*1024);
             ois = new ObjectInputStream(bis);
             sh.setEventReceiver(sm);
             System.out.println("RelationManager: connected");

@@ -63,9 +63,9 @@ public class ISISession implements Runnable {
 		//sm.deliverEvent(new CandidateEvent(sock.getInetAddress()));
         
         try {
-            bos = new BufferedOutputStream(sock.getOutputStream(),50*1024);
+            bos = new BufferedOutputStream(sock.getOutputStream(),100*1024);
             oos = new ObjectOutputStream(bos);
-            bis = new BufferedInputStream(sock.getInputStream(),50*1024);
+            bis = new BufferedInputStream(sock.getInputStream(),100*1024);
             ois = new ObjectInputStream(bis);
             
         } catch (IOException ioe) {ioe.printStackTrace();}

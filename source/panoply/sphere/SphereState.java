@@ -145,6 +145,7 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
 								while(allkeys.hasMoreElements()) {
 									avpairs[ctr] = (String) allkeys.nextElement();
 									avpairs[ctr+1] = (String) nshash.get(avpairs[ctr]);
+									System.out.println("SphereState: storing " + avpairs[ctr]+","+avpairs[ctr+1]);
 									ctr+=2;
 								}
 								sphereMgr.queueEvent(StateEvent.generateStateResponse(evt,avpairs));
