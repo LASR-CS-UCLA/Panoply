@@ -179,6 +179,7 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
 					if(params.length>2) { //we have a specified variable NS
 						Hashtable ns = (Hashtable) namespaces.get(params[2]); //lookup the namespace
 						if(ns == null) { //if it doesn't exist, create it
+							if(Debug.on) Debug.println("SphereState: namespace " + params[2] + " does not exist, creating" );;
 							ns = new Hashtable();
 							ns.put(key,val);
 							namespaces.put(params[2],ns);
