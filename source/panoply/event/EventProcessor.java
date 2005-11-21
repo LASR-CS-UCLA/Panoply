@@ -250,7 +250,7 @@ public class EventProcessor implements Runnable {
         Event event;
         Vector receivers;
         while(true) {
-			if(Debug.on) Debug.print("EventProcessor",Debug.INFO, "Polling queue.");
+			//if(Debug.on) Debug.print("EventProcessor",Debug.INFO, "Polling queue.");
             synchronized(eventQueue) {
                 event = (Event) eventQueue.poll();
             }
@@ -273,7 +273,7 @@ public class EventProcessor implements Runnable {
                     }
                     else //haven't seen this event, mark it visited
                         event.visitedSphere(sm.sid);
-						if(Debug.on) Debug.print("EventProcessor",Debug.INFO, "Processing queued event " + event.getType() +"," +event.getSubType() + ","+event.hashCode());
+						//if(Debug.on) Debug.print("EventProcessor",Debug.INFO, "Processing queued event " + event.getType() +"," +event.getSubType() + ","+event.hashCode());
                         if(event.userType != null) {
 						    synchronized(supplementalReceivers) {
 						        receivers = (Vector) supplementalReceivers.get(event.userType);
