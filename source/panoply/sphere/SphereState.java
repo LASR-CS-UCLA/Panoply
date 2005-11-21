@@ -180,6 +180,7 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
 						Hashtable ns = (Hashtable) namespaces.get(params[2]); //lookup the namespace
 						if(ns == null) { //if it doesn't exist, create it
 							ns = new Hashtable();
+							ns.put(key,val);
 							namespaces.put(params[2],ns);
 						}
 						else ns.put(key,val); //put the key into the namespace
