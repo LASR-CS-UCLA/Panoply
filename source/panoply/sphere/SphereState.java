@@ -140,6 +140,7 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
 								val = (String) nshash.get(key);
 							else {
 								Enumeration allkeys = nshash.keys();
+								if(Debug.on) Debug.println("Sphere namespace: " + ns + " has " + nshash.size() + " keys");
 								String []avpairs = new String[2*nshash.size()];
 								int ctr = 0;
 								while(allkeys.hasMoreElements()) {
