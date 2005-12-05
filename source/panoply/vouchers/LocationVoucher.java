@@ -1,0 +1,161 @@
+package panoply.vouchers;
+import java.util.Date;
+import java.util.Random; //just for randomizing demo
+
+
+/**
+ * 
+ * @author Jason Karuza
+ *
+ * This class extends the Voucher base class.  An object of type 
+ * LocationVoucher should be created by a sphere server when a client
+ * sphere is close enough to request enrollment directly.
+ */
+
+class LocationVoucher extends Voucher
+{
+	private short Type = (short) VoucherOptions.LOCATIONAL;
+	  /*  Constructors  */
+	
+	/**
+	 * default constructor
+	 */
+	LocationVoucher()
+	{
+		super();
+		initialize();
+	}//end LocationVoucher default constructor
+	
+	/**
+	 * byte array constructor
+	 * @param data
+	 */
+	LocationVoucher(byte[] data)
+	{
+		super(data);
+		initialize();
+	}//end LocationVoucher byte array constructor
+	
+	/**
+	 * data structure constructor
+	 * @param start
+	 * @param end
+	 * @param voucher
+	 * @param vouchee
+	 * @param opaque
+	 */
+    LocationVoucher(Date start, Date end, String voucher,
+    		String vouchee, String opaque)
+    {
+        super((short) VoucherOptions.LOCATIONAL, 
+        		start, end, voucher, vouchee, opaque);
+    }//end LocationVoucher data structure constructor
+    
+    /**
+     * data structure constructor without Date values
+     * @param voucher
+     * @param vouchee
+     * @param opaque
+     */
+    LocationVoucher(String voucher,	String vouchee, String opaque)
+    {
+        super((short) VoucherOptions.LOCATIONAL, 
+        		new Date(), new Date(), voucher, vouchee, opaque);
+        initialize();
+    }//end LocationVoucher data structure constructor without times
+    
+    /**
+     * basic types constructor
+     * @param start
+     * @param end
+     * @param voucher
+     * @param vouchee
+     * @param opaque
+     */
+    LocationVoucher(long start, long end, byte[] voucher,
+    		byte[] vouchee, byte[] opaque)
+    {
+    	super((short) VoucherOptions.LOCATIONAL, 
+    			start, end, voucher, vouchee, opaque);
+    }//end LocationVoucher basic type constructor
+    
+    /**
+     * basic types constructor without Date values
+     * @param voucher
+     * @param vouchee
+     * @param opaque
+     */
+    LocationVoucher(byte[] voucher,	byte[] vouchee, byte[] opaque)
+    {
+    	super((short) VoucherOptions.LOCATIONAL, 
+    			(long) 0, (long) 0, voucher, vouchee, opaque);
+    	initialize();
+    }//end LocationVoucher basic type constructor without times
+    
+    /**
+     * data structure constructor with names only 
+     * @param voucher
+     * @param vouchee
+     */
+    LocationVoucher(String voucher,	String vouchee)
+    {
+        super((short) VoucherOptions.LOCATIONAL, 
+        		new Date(), new Date(), voucher, vouchee, new String());
+        initialize();
+    }//end LocationVoucher data structure constructor only names
+    
+    /**
+     * basic types constructor with names only
+     * @param voucher
+     * @param vouchee
+     */
+    LocationVoucher(byte[] voucher,	byte[] vouchee)
+    {
+    	super((short) VoucherOptions.LOCATIONAL, 
+    			(long) 0, (long) 0, voucher, vouchee, 
+    			new String().getBytes());
+    	initialize();
+    }//end LocationVoucher basic type constructor only names
+	
+    /*  Public methods  */
+    
+    /**
+     * initialize function sets the Start time, End time
+     */
+    public void initialize()
+    {
+    	long locationDuration = 360000; //one hour
+		setStart();
+		setEnd(locationDuration);
+		if(new Random().nextBoolean())
+		{
+			appendSubField(VoucherOptions.FULL_RIGHTS, null);
+		}
+		else
+		{
+			appendSubField(VoucherOptions.RIGHTS,	
+					new String("FILES:Read-Write+NETWORK:Full").getBytes());
+		}
+    }//end initialize function
+    
+    /**
+     * sets the start time and date of the voucher
+     **/
+	private void setStart()
+	{
+		Date d = new Date();
+		setStartDateAndTimeAsDate(d);
+	}//end setStart
+	
+	/**
+	 * sets the end time and date of the voucher
+	 * @param duration
+	 **/
+	private void setEnd(long duration)
+	{
+		setEndDateAndTimeAsLong(getStartDateAndTimeAsLong() 
+				+ duration);
+	}//end setEnd
+	
+}//end LocationVoucher class
+
