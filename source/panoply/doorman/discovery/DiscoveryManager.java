@@ -34,7 +34,7 @@ public class DiscoveryManager implements Runnable {
         discoveryifs = new ArrayList();         
 
         String ifacestr = SpherePrefs.getProperty("DiscoveryInterface");
-        System.out.println(ifacestr);
+        if(Debug.on) Debug.println("DiscoveryInterface: " + ifacestr);
         String ifaces[] = null;
         DiscoveryInterface iface = null;
         if(ifacestr !=null) {
