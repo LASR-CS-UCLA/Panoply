@@ -224,7 +224,9 @@ class PolicyEngine
            pred.equals("unify_with_occurs_check") ||
            pred.equals("true") ||
            pred.equals("false") ||
-           pred.equals("arg")
+           pred.equals("arg") ||
+           pred.equals("jpl_new") ||
+           pred.equals("jpl_call")
            )
             return true;
         else
@@ -896,7 +898,7 @@ class PolicyEngine
 							if(test.count >= 0)
 							    continue;
                             //System.out.println(uPred + " ;; " + tcomp);
-							if(!requestable(uPred,""))
+							if(!requestable(uPred,"") && !builtInPredicate(getPredName(uPred)))
 							    //child = getValidOptionsRecursively(kb,uPred,tcomp);
                                 child = getValidOptionsRecursively(kb,uPred,unifier,pred,pass,rem);
 						}
