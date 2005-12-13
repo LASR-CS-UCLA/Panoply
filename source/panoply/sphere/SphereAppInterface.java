@@ -55,7 +55,12 @@ class SphereAppMgr extends Thread {
 	}
 	
 	catch(Exception e) {
-	    e.printStackTrace();
+        if(e instanceof BindException) {
+            if(Debug.on)
+                Debug.println("Local sphere already exists! No need to create a new one.");
+        }
+        else
+            e.printStackTrace();
 	}
 	
 	
