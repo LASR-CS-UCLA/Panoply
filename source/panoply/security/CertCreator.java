@@ -380,8 +380,11 @@ public class CertCreator
         try {
         chain[0] = createMasterCert(pubKey, privKey);
         } catch(Exception e) {e.printStackTrace();}
-
-
+		System.out.println(certname);
+		System.out.println(privKey);
+		System.out.println(password);
+		System.out.println(chain[0]);
+		
         try {
          ks.setKeyEntry(certname, privKey, password, chain);
         } catch (KeyStoreException kse) {kse.printStackTrace();
