@@ -12,7 +12,7 @@ import java.util.Random; //just for randomizing demo
  * sphere is close enough to request enrollment directly.
  */
 
-class LocationVoucher extends Voucher
+public class LocationVoucher extends Voucher
 {
 	private short Type = (short) VoucherOptions.LOCATIONAL;
 	  /*  Constructors  */
@@ -20,7 +20,7 @@ class LocationVoucher extends Voucher
 	/**
 	 * default constructor
 	 */
-	LocationVoucher()
+	public LocationVoucher()
 	{
 		super();
 		initialize();
@@ -30,7 +30,7 @@ class LocationVoucher extends Voucher
 	 * byte array constructor
 	 * @param data
 	 */
-	LocationVoucher(byte[] data)
+	public LocationVoucher(byte[] data)
 	{
 		super(data);
 		initialize();
@@ -57,7 +57,7 @@ class LocationVoucher extends Voucher
      * @param vouchee
      * @param opaque
      */
-    LocationVoucher(String voucher,	String vouchee, String opaque)
+    public LocationVoucher(String voucher,	String vouchee, String opaque)
     {
         super((short) VoucherOptions.LOCATIONAL, 
         		new Date(), new Date(), voucher, vouchee, opaque);

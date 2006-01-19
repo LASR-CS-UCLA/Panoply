@@ -21,6 +21,7 @@ public class VoucherOptions
 	public static final byte EXTENDED = 0;
 	public static final byte FULL_RIGHTS = 1;
 	public static final byte RIGHTS = 2;
+    public static final byte CERTIFICATE = 3;
 	
 	//Locational Opaque Field Values
 	

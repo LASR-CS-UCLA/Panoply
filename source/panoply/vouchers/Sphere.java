@@ -3,6 +3,7 @@ package panoply.vouchers;
 import java.io.*;
 import java.util.*;
 import java.security.*;
+import java.security.cert.X509Certificate;
 
 
 //import javax.crypto.*;
@@ -113,12 +114,12 @@ public class Sphere
 				while(true)
 				{
 					PrivateKey key = (PrivateKey) keystore.getKey(args[0], args[4].toCharArray());
-					java.security.cert.Certificate cert = keystore.getCertificate(args[0]);
-					PublicKey publickey = cert.getPublicKey();  // Get the public key from it
-					LocationVoucher lv = new LocationVoucher(args[0], args[1]);
+					java.security.cert.Certificate cert[] = keystore.getCertificateChain(args[0]);
+					PublicKey publickey = cert[0].getPublicKey();  // Get the public key from it
+                    LocationVoucher lv = new LocationVoucher(args[0], args[1]);
 					System.out.println("**Location Voucher Created");
 					lv.sign(key);
-					System.out.println("**Location Voucher Signed");
+                    lv.getSubField(VoucherOptions.SIGNATURE);
 					if(lv.verify(publickey))
 					{
 						System.out.println("Voucher Verification Succeeded.\n");

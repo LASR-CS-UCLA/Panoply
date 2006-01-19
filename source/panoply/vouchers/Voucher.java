@@ -477,11 +477,12 @@ public class Voucher
 					index += subfield_length + 2;
 					byte[] temp = new byte[subfield.length];
 					System.arraycopy(subfield, 0, 
-							temp, 0, subfield_length); //copy subfield into temp
+							temp, 0, subfield.length); //copy subfield into temp
 					subfield_length = (short) (opaque_field[index + 1] & 0x00FF);
 					subfield = new byte[temp.length + subfield_length]; //expand
-					System.arraycopy(opaque_field, index + 2, 
-							subfield, 0, subfield_length);	
+                    System.arraycopy(temp, 0, subfield, 0, temp.length);
+                    System.arraycopy(opaque_field, index + 2, 
+                            subfield, temp.length, subfield_length);
 				}
 				done = 1;
 			}//end if
@@ -522,6 +523,8 @@ public class Voucher
 		int index = 0, done = 0;
 		byte[] subfield = null; 
 		short subfield_length = 0;
+        int total_length = 0;
+        int start_index = 0;
 		
 		//This while loop parses through the opaque field to
 		//segregate the subfield from the rest of the opaque
@@ -533,7 +536,9 @@ public class Voucher
 				subfield_length = (short) (opaque_field[index + 1] & 0x00FF);
 				subfield = new byte[subfield_length];
 				System.arraycopy(opaque_field, index + 2, 
-						subfield, 0, subfield_length);	
+						subfield, 0, subfield_length);
+                total_length = subfield_length;
+                start_index = index;
 				while((index + subfield_length + 2) < len &&
 						opaque_field[index + subfield_length + 2] 
 				                   == VoucherOptions.EXTENDED)
@@ -541,11 +546,13 @@ public class Voucher
 					index += subfield_length + 2;
 					byte[] temp = new byte[subfield.length];
 					System.arraycopy(subfield, 0, 
-							temp, 0, subfield_length); //copy subfield into temp
+							temp, 0, subfield.length); //copy subfield into temp
 					subfield_length = (short) (opaque_field[index + 1] & 0x00FF);
 					subfield = new byte[temp.length + subfield_length]; //expand
-					System.arraycopy(opaque_field, index + 2, 
-							subfield, 0, subfield_length);	
+					System.arraycopy(temp, 0, subfield, 0, temp.length);
+                    System.arraycopy(opaque_field, index + 2, 
+							subfield, temp.length, subfield_length);
+                    total_length += subfield_length + 2;
 				}
 				done = 1;
 			}//end if
@@ -559,10 +566,15 @@ public class Voucher
 			System.out.println("Could not find subfield with type " + code);
 			return null;
 		}
-		byte[] copy = new byte[len - subfield_length - 2];
-		System.arraycopy(opaque_field, 0, copy, 0, index);
-		System.arraycopy(opaque_field, index + subfield_length + 2, 
-				copy, index, copy.length - index);
+		//byte[] copy = new byte[len - subfield_length - 2];
+        byte[] copy = new byte[len - total_length - 2];
+		//System.arraycopy(opaque_field, 0, copy, 0, index);
+        System.arraycopy(opaque_field, 0, copy, 0, start_index);
+		/*System.arraycopy(opaque_field, index + subfield_length + 2, 
+				copy, index, copy.length - index);*/
+        if(index + subfield_length + 2 < len)
+            System.arraycopy(opaque_field, index + subfield_length + 2, 
+                copy, start_index, len - index - subfield_length - 2);
 		setOpaqueField(copy);
 		System.out.print("Extracted subfield of type " + code + " with value: ");
     	printBytes(subfield);
