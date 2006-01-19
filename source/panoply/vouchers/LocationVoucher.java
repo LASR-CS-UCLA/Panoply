@@ -36,6 +36,17 @@ public class LocationVoucher extends Voucher
 		initialize();
 	}//end LocationVoucher byte array constructor
 	
+    /**
+     * byte array constructor
+     * @param data
+     * @param noInit
+     */
+    public LocationVoucher(byte[] data, boolean noInit)
+    {
+        super(data);
+        //initialize();
+    }//end LocationVoucher byte array constructor
+    
 	/**
 	 * data structure constructor
 	 * @param start
