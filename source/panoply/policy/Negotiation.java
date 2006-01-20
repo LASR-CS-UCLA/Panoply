@@ -266,7 +266,7 @@ class Negotiation extends Thread
 			
 			reply = controller.processOffer(mesg);
 		}
-		else if (mesg.getType() == NegotiationMessageType.POLICY)
+		else if(mesg.getType() == NegotiationMessageType.POLICY)
 		{
 			// Extract info from message
 			// Process policy in proper
@@ -274,7 +274,7 @@ class Negotiation extends Thread
 			
 			reply = controller.processPolicy(mesg);
 		}
-		else if (mesg.getType() == NegotiationMessageType.TERMINATE)
+		else if(mesg.getType() == NegotiationMessageType.TERMINATE)
 		{
 			// Extract info from message
 			// Process termination
