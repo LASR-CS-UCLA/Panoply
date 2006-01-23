@@ -24,7 +24,8 @@ public class EventSubType implements Serializable {
                                                       "ERROR",
                                                       "SUCCESS",
                                                       "FAILURE",
-                                                      "REFRESH"
+                                                      "REFRESH",
+                                                      "CACHE"
                                                         };
     public final static int UNDEFINED = -1;
     public final static int START = 0;
@@ -46,8 +47,9 @@ public class EventSubType implements Serializable {
     public final static int SUCCESS = 16;
     public final static int FAILURE = 17;
     public final static int REFRESH = 18;
+    public final static int CACHE = 19;
     
-    public final static int VALUES = 19; //number of subtypes in use -- increment when new values are added
+    public final static int VALUES = 20; //number of subtypes in use -- increment when new values are added
     
     public int val;
     //START, STOP, PAUSE, BACK, FORWARD, 
