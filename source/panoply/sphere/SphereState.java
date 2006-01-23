@@ -164,8 +164,8 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
                                     int cindex = ckey.indexOf(':');
                                     if(cindex >= 0)
                                     {
-                                        String cns = key.substring(0,cindex);
-                                        String cnkey = key.substring(cindex+1,ckey.length());
+                                        String cns = ckey.substring(0,cindex);
+                                        String cnkey = ckey.substring(cindex+1,ckey.length());
                                         Hashtable chns = (Hashtable) namespaces.get(cns);
                                         capairs[0] = cnkey;
                                         capairs[1] = (String) chns.get(cnkey);
@@ -203,8 +203,8 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
                         int cindex = ckey.indexOf(':');
                         if(cindex >= 0)
                         {
-                            String cns = key.substring(0,cindex);
-                            String cnkey = key.substring(cindex+1,ckey.length());
+                            String cns = ckey.substring(0,cindex);
+                            String cnkey = ckey.substring(cindex+1,ckey.length());
                             Hashtable chns = (Hashtable) namespaces.get(cns);
                             capairs[0] = cnkey;
                             capairs[1] = (String) chns.get(cnkey);
