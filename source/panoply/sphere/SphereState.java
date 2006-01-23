@@ -162,7 +162,7 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
                                     StringTokenizer cst = new StringTokenizer(cacstat,",");
                                     String ckey = cst.nextToken();
                                     int cindex = ckey.indexOf(':');
-                                    if(cindex > 0)
+                                    if(cindex >= 0)
                                     {
                                         String cns = key.substring(0,cindex);
                                         String cnkey = key.substring(cindex+1,ckey.length());
@@ -201,7 +201,7 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
                         StringTokenizer cst = new StringTokenizer(cacstat,",");
                         String ckey = cst.nextToken();
                         int cindex = ckey.indexOf(':');
-                        if(cindex > 0)
+                        if(cindex >= 0)
                         {
                             String cns = key.substring(0,cindex);
                             String cnkey = key.substring(cindex+1,ckey.length());
