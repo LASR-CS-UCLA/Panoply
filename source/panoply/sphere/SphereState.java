@@ -21,6 +21,8 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
     
     Hashtable state = new Hashtable();
 	Hashtable namespaces = new Hashtable();
+    Hashtable spherecachestatus = new Hashtable();  //RAMA -- maps sphereID to true or false, depending on whether 
+                                                    //pre-cached content has been send to that sphere.
     SphereManager sphereMgr;
     Sphere localSphere;
     int[] eventinterest = new int[] { EventType.STATE }; 
@@ -150,17 +152,74 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
 									ctr+=2;
 								}
 								sphereMgr.queueEvent(StateEvent.generateStateResponse(evt,avpairs));
+                                String cacstat = SpherePrefs.getProperty("PreCacheFiles");
+                                if(Debug.on)
+                                    Debug.println("SphereState: Cache String property value = " + cacstat);
+                                if(cacstat != null)
+                                {
+                                    String[] capairs = new String[2];
+                                    StateEvent creq;
+                                    StringTokenizer cst = new StringTokenizer(cacstat,",");
+                                    String ckey = cst.nextToken();
+                                    int cindex = ckey.indexOf(':');
+                                    if(cindex > 0)
+                                    {
+                                        String cns = key.substring(0,cindex);
+                                        String cnkey = key.substring(cindex+1,ckey.length());
+                                        Hashtable chns = (Hashtable) namespaces.get(cns);
+                                        capairs[0] = cnkey;
+                                        capairs[1] = (String) chns.get(cnkey);
+                                        creq = new StateEvent(cnkey,cns);
+                                    }
+                                    else
+                                    {
+                                        capairs[0] = ckey;
+                                        capairs[1] = (String) state.get(ckey);
+                                        creq = new StateEvent(ckey);
+                                    }
+                                    StateEvent sc = new StateEvent(creq,capairs);
+                                    sphereMgr.queueEvent(new DirectedEvent(evt,new StateEvent(sc)));
+                                }
 								continue;
 							}
 						}
 						
 					}
                     if(val == null) { //return "no such state"
-						continue;
+						//continue;
                     } else { //we found the state, return it to the requester
                         sphereMgr.queueEvent(StateEvent.generateStateResponse(evt,new String[]{key,val}));
-                        continue;
+                        //continue;
                     }
+                    String cacstat = SpherePrefs.getProperty("PreCacheFiles");
+                    if(Debug.on)
+                        Debug.println("SphereState: Cache String property value = " + cacstat);
+                    if(cacstat != null)
+                    {
+                        String[] capairs = new String[2];
+                        StateEvent creq;
+                        StringTokenizer cst = new StringTokenizer(cacstat,",");
+                        String ckey = cst.nextToken();
+                        int cindex = ckey.indexOf(':');
+                        if(cindex > 0)
+                        {
+                            String cns = key.substring(0,cindex);
+                            String cnkey = key.substring(cindex+1,ckey.length());
+                            Hashtable chns = (Hashtable) namespaces.get(cns);
+                            capairs[0] = cnkey;
+                            capairs[1] = (String) chns.get(cnkey);
+                            creq = new StateEvent(cnkey,cns);
+                        }
+                        else
+                        {
+                            capairs[0] = ckey;
+                            capairs[1] = (String) state.get(ckey);
+                            creq = new StateEvent(ckey);
+                        }
+                        StateEvent sc = new StateEvent(creq,capairs);
+                        sphereMgr.queueEvent(new DirectedEvent(evt,new StateEvent(sc)));
+                    }
+                    continue;
                 } else if(evt.getSubType().val == EventSubType.UPDATE) {
                     
                     String key = null;
