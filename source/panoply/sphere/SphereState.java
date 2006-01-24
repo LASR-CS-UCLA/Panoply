@@ -152,7 +152,7 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
 									ctr+=2;
 								}
 								sphereMgr.queueEvent(StateEvent.generateStateResponse(evt,avpairs));
-                                Object stat = spherecachestatus.get(evt.eventproducer);
+                                Object stat = spherecachestatus.get(evt.eventproducer.toString());
                                 if(Debug.on) Debug.println("SphereState: Cache status: " + evt.eventproducer + " ; " + stat);
                                 if(stat == null || (stat.toString()).equals("false"))
                                 {
@@ -183,7 +183,7 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
                                         }
                                         StateEvent sc = new StateEvent(creq,capairs);
                                         sphereMgr.queueEvent(new DirectedEvent(evt,new CacheEvent(sc)));
-                                        spherecachestatus.put(evt.eventproducer,"true");
+                                        spherecachestatus.put(evt.eventproducer.toString(),"true");
                                     }
                                 }
 								continue;
@@ -197,7 +197,7 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
                         sphereMgr.queueEvent(StateEvent.generateStateResponse(evt,new String[]{key,val}));
                         //continue;
                     }
-                    Object stat = spherecachestatus.get(evt.eventproducer);
+                    Object stat = spherecachestatus.get(evt.eventproducer.toString());
                     if(Debug.on) Debug.println("SphereState: Cache status: " + evt.eventproducer + " ; " + stat);
                     if(stat == null || (stat.toString()).equals("false"))
                     {
@@ -228,7 +228,7 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
                             }
                             StateEvent sc = new StateEvent(creq,capairs);
                             sphereMgr.queueEvent(new DirectedEvent(evt,new CacheEvent(sc)));
-                            spherecachestatus.put(evt.eventproducer,"true");
+                            spherecachestatus.put(evt.eventproducer.toString(),"true");
                         }
                     }
                     continue;
