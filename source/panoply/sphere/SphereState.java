@@ -11,6 +11,7 @@ import java.io.Serializable;
 import java.util.Enumeration;
 import java.util.Hashtable;
 import java.util.StringTokenizer;
+import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 
 import panoply.event.*;
@@ -181,7 +182,10 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
                                             creq = new StateEvent(ckey);
                                         }
                                         StateEvent sc = new StateEvent(creq,capairs);
-                                        sphereMgr.queueEvent(new DirectedEvent(evt,new CacheEvent(sc)));
+                                        Vector vat = new Vector(0,1);
+                                        vat.addElement(evt.eventproducer);
+                                        vat.addElement(sc);
+                                        sphereMgr.queueEvent(new DirectedEvent(evt,new CacheEvent(vat)));
                                         spherecachestatus.put(evt.eventproducer.toString(),"true");
                                     }
                                 }
@@ -225,7 +229,10 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
                                 creq = new StateEvent(ckey);
                             }
                             StateEvent sc = new StateEvent(creq,capairs);
-                            sphereMgr.queueEvent(new DirectedEvent(evt,new CacheEvent(sc)));
+                            Vector vat = new Vector(0,1);
+                            vat.addElement(evt.eventproducer);
+                            vat.addElement(sc);
+                            sphereMgr.queueEvent(new DirectedEvent(evt,new CacheEvent(vat)));
                             spherecachestatus.put(evt.eventproducer.toString(),"true");
                         }
                     }

@@ -4,7 +4,9 @@
 package panoply.sphere;
 
 import java.io.Serializable;
+import java.util.Enumeration;
 import java.util.Hashtable;
+import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 
 import panoply.event.CacheEvent;
@@ -25,7 +27,7 @@ public class SphereCache extends EventReceiver implements Runnable {
     Thread scthread;
     SphereManager localSM;
     PriorityBlockingQueue<Event> eventQueue;
-    Hashtable<SphereID,Event> store = new Hashtable<SphereID,Event>();
+    Hashtable<Hashtable<SphereID,SphereID>,Event> store;
     
     /**
      * 
@@ -35,8 +37,9 @@ public class SphereCache extends EventReceiver implements Runnable {
         this.localSM = sm;
         localSM.queueEvent(new RegistryEvent(this));
         eventQueue = new PriorityBlockingQueue<Event>();
+        store = new Hashtable<Hashtable<SphereID,SphereID>,Event>();
         scthread = new Thread(this);
-        if(Debug.on)    Debug.println("Sphere Cache Initialized");
+        if(Debug.on) Debug.println("Sphere Cache Initialized");
         scthread.start();
     }
 
@@ -91,7 +94,10 @@ public class SphereCache extends EventReceiver implements Runnable {
                     if(Debug.on)
                         Debug.println("SphereCache: Storing content sent by " + evt.eventproducer);
                     CacheEvent cev = (CacheEvent) evt;
-                    store.put(evt.eventproducer,(Event) cev.getAttachment());
+                    Vector vat = (Vector) cev.getAttachment();
+                    Hashtable appMap = new Hashtable();
+                    appMap.put((SphereID)vat.elementAt(0),evt.eventproducer);
+                    store.put(appMap,(Event) vat.elementAt(1));
                 }
                 else if(evt instanceof DirectedEvent)
                 {
@@ -126,9 +132,16 @@ public class SphereCache extends EventReceiver implements Runnable {
         return sid;
     }
 
-    public boolean hit(SphereID sid) {
-        if(store.get(sid) != null)
-            return true;
+    public boolean hit(SphereID lsid, SphereID rsid) {
+        Enumeration e = store.keys();
+        while(e.hasMoreElements())
+        {
+            Hashtable h = (Hashtable) e.nextElement();
+            if(h.containsKey(lsid))
+            {
+                
+            }
+        }
         return false;
     }
 

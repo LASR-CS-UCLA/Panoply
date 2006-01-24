@@ -1,5 +1,7 @@
 package panoply.event;
 
+import java.util.Vector;
+
 public class CacheEvent extends Event {
 
     public CacheEvent() {
@@ -7,7 +9,7 @@ public class CacheEvent extends Event {
         this.type.val = EventType.CACHE;
     }
 
-    public CacheEvent(Event evt) {
+    public CacheEvent(Vector evt) {
         super();
         this.type.val = EventType.CACHE;
         this.setAttachment(evt);
