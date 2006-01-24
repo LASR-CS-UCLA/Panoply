@@ -32,9 +32,9 @@ public class SphereCache extends EventReceiver implements Runnable {
      */
     public SphereCache(SphereManager sm) {
         super();
-        localSM = sm;
-        eventQueue = new PriorityBlockingQueue<Event>();
+        this.localSM = sm;
         localSM.queueEvent(new RegistryEvent(this));
+        eventQueue = new PriorityBlockingQueue<Event>();
         scthread = new Thread(this);
         if(Debug.on)    Debug.println("Sphere Cache Initialized");
         scthread.start();
