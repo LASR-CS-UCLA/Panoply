@@ -70,7 +70,7 @@ public class SphereManager extends EventReceiver implements Runnable {
 	    policymanager = new PolicyManager(this);
         
         //Create and start SphereCache
-        spherecache = new SphereCache(this);
+        //spherecache = new SphereCache(this);
        
 	//Create semantic location scanner
 	SemanticLocationScanner sls = new SemanticLocationScanner(this);
