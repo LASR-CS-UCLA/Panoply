@@ -126,5 +126,11 @@ public class SphereCache extends EventReceiver implements Runnable {
         return sid;
     }
 
+    public boolean hit(SphereID sid) {
+        if(store.get(sid) != null)
+            return true;
+        return false;
+    }
+
     
 }

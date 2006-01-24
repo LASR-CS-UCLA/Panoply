@@ -153,12 +153,11 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
 								}
 								sphereMgr.queueEvent(StateEvent.generateStateResponse(evt,avpairs));
                                 Object stat = spherecachestatus.get(evt.eventproducer.toString());
-                                if(Debug.on) Debug.println("SphereState: Cache status: " + evt.eventproducer + " ; " + stat);
+                                //if(Debug.on) Debug.println("SphereState: Cache status: " + evt.eventproducer + " ; " + stat);
                                 if(stat == null || (stat.toString()).equals("false"))
                                 {
                                     String cacstat = SpherePrefs.getProperty("PreCacheFiles");
-                                    if(Debug.on)
-                                        Debug.println("SphereState: Cache String property value = " + cacstat);
+                                    //if(Debug.on) Debug.println("SphereState: Cache String property value = " + cacstat);
                                     if(cacstat != null)
                                     {
                                         String[] capairs = new String[2];
@@ -198,12 +197,11 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
                         //continue;
                     }
                     Object stat = spherecachestatus.get(evt.eventproducer.toString());
-                    if(Debug.on) Debug.println("SphereState: Cache status: " + evt.eventproducer + " ; " + stat);
+                    //if(Debug.on) Debug.println("SphereState: Cache status: " + evt.eventproducer + " ; " + stat);
                     if(stat == null || (stat.toString()).equals("false"))
                     {
                         String cacstat = SpherePrefs.getProperty("PreCacheFiles");
-                        if(Debug.on)
-                            Debug.println("SphereState: Cache String property value = " + cacstat);
+                        //if(Debug.on) Debug.println("SphereState: Cache String property value = " + cacstat);
                         if(cacstat != null)
                         {
                             String[] capairs = new String[2];

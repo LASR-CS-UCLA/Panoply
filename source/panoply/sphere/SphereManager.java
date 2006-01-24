@@ -26,7 +26,7 @@ public class SphereManager extends EventReceiver implements Runnable {
 	EventProcessor eventprocessor;
 	RelationManager relationmanager;
 	PolicyManager policymanager;
-    SphereCache spherecache;
+    public SphereCache spherecache;
     SemanticLocationMapper semanticlocationmapper;
     SphereAppInterface sai;
     static SphereManager spheremanager; //my handle to myself
