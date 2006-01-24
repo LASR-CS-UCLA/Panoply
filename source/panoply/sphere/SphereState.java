@@ -152,7 +152,7 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
 									ctr+=2;
 								}
 								sphereMgr.queueEvent(StateEvent.generateStateResponse(evt,avpairs));
-                                String cacstat = SpherePrefs.getProperty("PreCacheFiles");
+                                /*String cacstat = SpherePrefs.getProperty("PreCacheFiles");
                                 if(Debug.on)
                                     Debug.println("SphereState: Cache String property value = " + cacstat);
                                 if(cacstat != null)
@@ -179,7 +179,7 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
                                     }
                                     StateEvent sc = new StateEvent(creq,capairs);
                                     sphereMgr.queueEvent(new DirectedEvent(evt,new CacheEvent(sc)));
-                                }
+                                }*/
 								continue;
 							}
 						}
@@ -191,7 +191,7 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
                         sphereMgr.queueEvent(StateEvent.generateStateResponse(evt,new String[]{key,val}));
                         //continue;
                     }
-                    String cacstat = SpherePrefs.getProperty("PreCacheFiles");
+                    /*String cacstat = SpherePrefs.getProperty("PreCacheFiles");
                     if(Debug.on)
                         Debug.println("SphereState: Cache String property value = " + cacstat);
                     if(cacstat != null)
@@ -218,7 +218,7 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
                         }
                         StateEvent sc = new StateEvent(creq,capairs);
                         sphereMgr.queueEvent(new DirectedEvent(evt,new CacheEvent(sc)));
-                    }
+                    }*/
                     continue;
                 } else if(evt.getSubType().val == EventSubType.UPDATE) {
                     
