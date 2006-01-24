@@ -61,17 +61,6 @@ public class StateEvent extends Event {
 		if(attrvalpair.length>2) usesnamespace = true;
     }
 
-    /**
-     * Set an AV pair, in an optional namespace
-     * @param attrvalpair
-     */
-    public StateEvent(StateEvent st) {
-        super();
-        type =    new EventType(EventType.STATE);
-        subType = new EventSubType(EventSubType.CACHE);
-        attachment = st;
-}
-
 	/**
 	 * Does this StateEvent reference a namespace?
 	 * If so, requests/updates are relative to the specified NS
