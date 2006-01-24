@@ -114,6 +114,7 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
                             continue;
                         }
                 } else if(evt.getSubType().val == EventSubType.REQUEST) {
+                    System.out.println("SphereState: Event source is " + evt.eventproducer);
                     StateEvent se = (StateEvent) evt;
 					String key = null;
                     String val = null;
