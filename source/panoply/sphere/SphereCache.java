@@ -83,6 +83,8 @@ public class SphereCache extends EventReceiver implements Runnable {
             {
                 if(evt instanceof CacheEvent)
                 {
+                    if(Debug.on)
+                        Debug.println("SphereCache: Storing content sent by " + evt.eventproducer);
                     CacheEvent cev = (CacheEvent) evt;
                     store.put(evt.eventproducer,(Event) cev.getAttachment());
                 }

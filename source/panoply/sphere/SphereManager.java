@@ -23,6 +23,7 @@ public class SphereManager extends EventReceiver implements Runnable {
 	EventProcessor eventprocessor;
 	RelationManager relationmanager;
 	PolicyManager policymanager;
+    SphereCache spherecache;
     SemanticLocationMapper semanticlocationmapper;
     SphereAppInterface sai;
     static SphereManager spheremanager; //my handle to myself
@@ -67,6 +68,9 @@ public class SphereManager extends EventReceiver implements Runnable {
         
         //Create and start PolicyManager
 	    policymanager = new PolicyManager(this);
+        
+        //Create and start SphereCache
+        spherecache = new SphereCache(this);
        
 	//Create semantic location scanner
 	SemanticLocationScanner sls = new SemanticLocationScanner(this);
