@@ -12,6 +12,7 @@ import panoply.event.DirectedEvent;
 import panoply.event.Event;
 import panoply.event.EventReceiver;
 import panoply.event.EventType;
+import panoply.event.RegistryEvent;
 import panoply.event.StateEvent;
 import panoply.utils.debug.Debug;
 
@@ -21,6 +22,7 @@ import panoply.utils.debug.Debug;
  */
 public class SphereCache extends EventReceiver implements Runnable {
 
+    Thread scthread;
     SphereManager localSM;
     PriorityBlockingQueue<Event> eventQueue;
     Hashtable<SphereID,Event> store = new Hashtable<SphereID,Event>();
@@ -32,7 +34,10 @@ public class SphereCache extends EventReceiver implements Runnable {
         super();
         localSM = sm;
         eventQueue = new PriorityBlockingQueue<Event>();
-        if(Debug.on) Debug.println("SphereCache: Initialized");
+        localSM.queueEvent(new RegistryEvent(this));
+        scthread = new Thread(this);
+        if(Debug.on)    Debug.println("Sphere Cache Initialized");
+        scthread.start();
     }
 
     /* (non-Javadoc)
