@@ -12,7 +12,7 @@ package panoply.vouchers;
 public class VoucherOptions
 {
 	//Type Field Values
-	public static final short LOCATIONAL = 1;
+	public static final short LOCATION = 1;
 	public static final short SOCIAL = 2;
 	public static final short OTHER = 3;
 	

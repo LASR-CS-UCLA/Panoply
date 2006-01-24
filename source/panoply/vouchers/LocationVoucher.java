@@ -14,7 +14,7 @@ import java.util.Random; //just for randomizing demo
 
 public class LocationVoucher extends Voucher
 {
-	private short Type = (short) VoucherOptions.LOCATIONAL;
+	private short Type = (short) VoucherOptions.LOCATION;
 	  /*  Constructors  */
 	
 	/**
@@ -58,7 +58,7 @@ public class LocationVoucher extends Voucher
     LocationVoucher(Date start, Date end, String voucher,
     		String vouchee, String opaque)
     {
-        super((short) VoucherOptions.LOCATIONAL, 
+        super((short) VoucherOptions.LOCATION, 
         		start, end, voucher, vouchee, opaque);
     }//end LocationVoucher data structure constructor
     
@@ -70,7 +70,7 @@ public class LocationVoucher extends Voucher
      */
     public LocationVoucher(String voucher,	String vouchee, String opaque)
     {
-        super((short) VoucherOptions.LOCATIONAL, 
+        super((short) VoucherOptions.LOCATION, 
         		new Date(), new Date(), voucher, vouchee, opaque);
         initialize();
     }//end LocationVoucher data structure constructor without times
@@ -86,7 +86,7 @@ public class LocationVoucher extends Voucher
     LocationVoucher(long start, long end, byte[] voucher,
     		byte[] vouchee, byte[] opaque)
     {
-    	super((short) VoucherOptions.LOCATIONAL, 
+    	super((short) VoucherOptions.LOCATION, 
     			start, end, voucher, vouchee, opaque);
     }//end LocationVoucher basic type constructor
     
@@ -98,7 +98,7 @@ public class LocationVoucher extends Voucher
      */
     LocationVoucher(byte[] voucher,	byte[] vouchee, byte[] opaque)
     {
-    	super((short) VoucherOptions.LOCATIONAL, 
+    	super((short) VoucherOptions.LOCATION, 
     			(long) 0, (long) 0, voucher, vouchee, opaque);
     	initialize();
     }//end LocationVoucher basic type constructor without times
@@ -110,7 +110,7 @@ public class LocationVoucher extends Voucher
      */
     LocationVoucher(String voucher,	String vouchee)
     {
-        super((short) VoucherOptions.LOCATIONAL, 
+        super((short) VoucherOptions.LOCATION, 
         		new Date(), new Date(), voucher, vouchee, new String());
         initialize();
     }//end LocationVoucher data structure constructor only names
@@ -122,7 +122,7 @@ public class LocationVoucher extends Voucher
      */
     LocationVoucher(byte[] voucher,	byte[] vouchee)
     {
-    	super((short) VoucherOptions.LOCATIONAL, 
+    	super((short) VoucherOptions.LOCATION, 
     			(long) 0, (long) 0, voucher, vouchee, 
     			new String().getBytes());
     	initialize();

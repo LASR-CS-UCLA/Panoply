@@ -246,7 +246,7 @@ public class Network implements Serializable {
     
   
     public String toString() {
-	return (new String(networkname+"/"+channel+"/"+macaddr+"/"+timeseen));
+	return (new String(gateway+"/"+networkname+"/"+channel+"/"+macaddr+"/"+timeseen));
     }	
     /**
      * @param port The port to set.

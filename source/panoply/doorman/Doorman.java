@@ -126,10 +126,12 @@ public class Doorman extends EventReceiver implements Runnable {
                     if (evt.getSubTypeVal() == EventSubType.REQUEST) {
                         if (evt instanceof JoinEvent) {
                             JoinEvent je = (JoinEvent) evt;
-                            if(sm.hasActiveHandle(je.getNetwork())) { 
-                                if(Debug.on) Debug.println("Doorman",Debug.DETAIL, "Squelching JOIN request for existing network handle.");
+							
+                            if(sm.hasActiveHandle(je.getNetwork()) || joinmgr.isOutstanding(je.getNetwork())) { 
+                                if(Debug.on) Debug.println("Doorman",Debug.DETAIL, "Squelching duplicate JOIN request");
                                 continue;
                             }
+							
                             if (Debug.on)
                                 Debug.println("Doorman",Debug.DETAIL," Got join request for "
                                         + je.getNetwork());
@@ -137,10 +139,7 @@ public class Doorman extends EventReceiver implements Runnable {
                             if(!je.getNetwork().networkName().equals("none")) {    
                                 if(!(sif.hasRoute() && sif.routeAvailable())) {
                                         Debug.println("Doorman",Debug.WARNING,"Interface not connected.");
-                                        
-                                    
                                         discmgr.pause(); //pause discovery since we're attempting to join a network
-                                        
                                         Debug.println("Doorman",Debug.WARNING,"Configuring interface");
                                     //configure interface
                                     
@@ -181,7 +180,10 @@ public class Doorman extends EventReceiver implements Runnable {
                                 //if the network is not a sphere supporting network, don't go any further
                                 if(je.getNetwork().networkType()==Network.IEEE80211) continue;
                                 //otherwise, attempt to join the sphere
-                                JoinThread jt = new JoinThread(joinmgr, new SphereHandle(je.getNetwork()));
+								
+								joinmgr.addOutstandingJoin(je.getNetwork()); //register the join attempt
+								
+								JoinThread jt = new JoinThread(joinmgr, new SphereHandle(je.getNetwork()));
                                 jt.start();
                                 
                       
@@ -198,6 +200,10 @@ public class Doorman extends EventReceiver implements Runnable {
                         }
 
                         continue;
+                    } else if(evt.getSubTypeVal() == EventSubType.SUCCESS) {
+						if (evt instanceof JoinEvent) {
+							joinmgr.removeOutstandingJoin(((JoinEvent) evt).getNetwork());
+						}
                     }
                     continue; // DOORMAN event stop at DOORMAN, do not
                     // propagate
@@ -229,16 +235,15 @@ public class Doorman extends EventReceiver implements Runnable {
         
     }
 
+	public boolean hasConnection() {
+		return discmgr.hasConnection();
+	}
+	
     public int[] getEventInterest() {
         // TODO Auto-generated method stub
         return new int[] {EventType.DOORMAN};
     }
 
-    /*
-     * (non-Javadoc)
-     * 
-     * @see panoply.event.EventReceiver#getSupplementalEventInterest()
-     */
     public String[] getUserInterest() {
         // TODO Auto-generated method stub
         return null;

@@ -89,12 +89,12 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	version = SpherePrefs.getIntProperty("SemanticLocationMapperVersion",
 					     0);
 	
-	locSSIDs.put("TheVoid", "UCLAWLAN");
+	locSSIDs.put("TheVoid", "any");
 	locSSIDs.put("BoelterGarden", "CSD");
 	locSSIDs.put("InvertedFountain", "UCLAWLAN");
 	locSSIDs.put("JanssSteps", "UCLAWLAN");
-	//locSSIDs.put("LASR", "panoply");
-	locSSIDs.put("LASR", "CSD");
+	locSSIDs.put("LASR", "panoply");
+	//locSSIDs.put("LASR", "CSD");
 	//locSSIDs.put("LASR", "UCLAWLAN");
 	locSSIDs.put("Powell", "UCLAWLAN");
 	locSSIDs.put("RoyceSteps", "UCLAWLAN");
@@ -102,6 +102,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	locSSIDs.put("BombShelter", "UCLAWLAN");
 	locSSIDs.put("Kleinrock", "CSD");
 	locSSIDs.put("KevinsApartment", "saltair");
+	locSSIDs.put("KevinsBedroom", "saltair");
     }
     
     public SemanticLocationMapper(SphereManager sm) {
@@ -365,7 +366,8 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 			    //Debug.println(mac+" also contains key "+Anti+location);
 			    antiSigRange = sigRanges.get(mac + Anti +location);
 			    assert antiSigRange != null:"antiSigRange != null";
-			    vote -= 0.5 * antiSigRange.voteOn(signalStrength);
+			    //vote -= 0.5 * antiSigRange.voteOn(signalStrength);
+			    vote -= 0.75 * antiSigRange.voteOn(signalStrength);
 			}
 		    } else if(macLocs.get(mac).containsKey(Anti + location)){
 			//		if(Debug.on)
@@ -389,18 +391,23 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	assert winners != null : "winners != null";
 	assert winners.size() > 0 : "winners.size() > 0";
 
+	if(winners.size()>1 && winners.contains(TheVoid)) { //don't pick the void if we have
+														  //an alternative
+		winners.remove(TheVoid);
+	}
+	
 	if(winners.size() == 1) {
 	    winner = winners.firstElement();
 	} else if(winners.contains(incumbent)) {
 	    if(Debug.on) Debug.print("Resolved tie.  Incumbent wins.");
 	    winner = incumbent;
-	} else {
+	} else{
 	    if(Debug.on) Debug.print("Unresolved tie.  Picking arbitrarily.");
 	    winner = winners.firstElement();
 	}
 	
 	if(winner.equals(TheVoid)) {
-	    voidThreshold = 10;
+	    voidThreshold = 8;
 	} else {
 	    voidThreshold = 5;
 	}

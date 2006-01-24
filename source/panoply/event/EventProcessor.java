@@ -273,7 +273,7 @@ public class EventProcessor implements Runnable {
                     }
                     else //haven't seen this event, mark it visited
                         event.visitedSphere(sm.sid);
-						//if(Debug.on) Debug.print("EventProcessor",Debug.INFO, "Processing queued event " + event.getType() +"," +event.getSubType() + ","+event.hashCode());
+						if(Debug.on) Debug.print("EventProcessor",Debug.DETAIL, "Processing queued event " + event.getType() +"," +event.getSubType() + ","+event.hashCode());
                         if(event.userType != null) {
 						    synchronized(supplementalReceivers) {
 						        receivers = (Vector) supplementalReceivers.get(event.userType);

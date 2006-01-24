@@ -6,6 +6,8 @@
  */
 package panoply.sphere;
 
+import java.util.Vector;
+
 import javax.net.ssl.SSLContext;
 
 import panoply.doorman.Doorman;
@@ -13,6 +15,7 @@ import panoply.event.*;
 import panoply.location.*;
 import panoply.network.Network;
 import panoply.policy.PolicyManager;
+import panoply.utils.debug.Debug;
 
 
 /**
@@ -29,20 +32,22 @@ public class SphereManager extends EventReceiver implements Runnable {
     static SphereManager spheremanager; //my handle to myself
 	Thread eventprocessorthread;
 	Thread saithread;
-    
+	Thread smthread; 
 	public String spherename; //store the sphere's name
 	public String sphereif;   //assuming single interface initially
-    
-    public SphereInterface netif;
-    
-    public SphereID sid; //my SphereID
-    public char[] password = null;
-    String sphereclass = null;
-    Doorman doorman = null;
-    public boolean dmlaunched = false;
+	
+	public SphereInterface netif;
+	
+	public SphereID sid; //my SphereID
+	public char[] password = null;
+	String sphereclass = null;
+	Doorman doorman = null;
+	public boolean dmlaunched = false;
 	public SSLContext sslctx = null;
-    
-    public SphereManager(String name, String iface, char[] pass) throws SphereConfigurationException{
+	
+	protected Vector maintainedConnections = new Vector(10);
+
+	public SphereManager(String name, String iface, char[] pass) throws SphereConfigurationException{
 	    password = pass;
         spherename = name;
 	    sphereif = iface;
@@ -72,8 +77,8 @@ public class SphereManager extends EventReceiver implements Runnable {
         //Create and start SphereCache
         spherecache = new SphereCache(this);
        
-	//Create semantic location scanner
-	SemanticLocationScanner sls = new SemanticLocationScanner(this);
+		//Create semantic location scanner
+		SemanticLocationScanner sls = new SemanticLocationScanner(this);
 
         //Create LocationNetwork Manager
         LocationNetworkManager lnm = new LocationNetworkManager(this);
@@ -81,59 +86,109 @@ public class SphereManager extends EventReceiver implements Runnable {
         //Create SemanticLocationMapper
         
         SemanticLocationMapper slm = new SemanticLocationMapper(this);
+
 		
 		//set up my local handle
 		spheremanager = this;
 	}
 	
-    public String[] extractSphereInterest(SphereHandle sh) {
-        return eventprocessor.extractSphereInterest(sh);
-    }
-    public String[] getSphereInterest() {
-        return eventprocessor.getAppInterest();
-    }
-    
+	public String[] extractSphereInterest(SphereHandle sh) {
+		return eventprocessor.extractSphereInterest(sh);
+	}
+	
+	public String[] getSphereInterest() {
+		return eventprocessor.getAppInterest();
+	}
+	
 	public void queueEvent(Event evt) {
 		eventprocessor.queueEvent(evt);
 	}
-
+	
 	public Network getISInet() {
-	    return isi.getISInet();
+		return isi.getISInet();
 	}
-    
-    public boolean hasActiveHandle(Network net) {
-        return relationmanager.hasActiveHandle(net);
-    }
+	
+	public boolean hasActiveHandle(Network net) {
+		return relationmanager.hasActiveHandle(net);
+	}
 	
 	public void run() {
+		if(Debug.on) Debug.println("SphereManager running");
+		Vector relations;
+		Vector outstandingjoins = new Vector(10);
+		while(true) {
+			//check with the Doorman to see if we have connectivity
+			if(doorman.hasConnection()) {
+				if(Debug.on) Debug.println("SphereManager",Debug.DETAIL,"Doorman says we are connected");
+				//if so, check our current connections
+				//against our "maintained" connections
+				relations = relationmanager.getParents();
+
+				//special case -- relation size is zero!
+				if(relations.size() == 0 && maintainedConnections.size()>0) { //need to add all maintained connections!
+
+					if(Debug.on) Debug.println("SphereManager",Debug.DETAIL," (relations are zero) maintained connection disconnected");
+					for(int i = 0;i<maintainedConnections.size();i++)  {
+						queueEvent(new JoinEvent((Network) maintainedConnections.elementAt(i)));
+					
+					}
+				} else
+					for(int i  = 0;i<maintainedConnections.size();i++) {
+
+						for(int j = 0;j<relations.size();j++) {
+							SphereHandle sh = (SphereHandle) relations.elementAt(j);
+							Network net = (Network) maintainedConnections.elementAt(i);
+							if(sh.getExternal().equals(net)) {
+								continue;
+							}
+							
+							if(j == (relations.size()-1)) {
+								if(Debug.on) Debug.println("SphereManager",Debug.INFO," maintained connection disconnected, reconnecting " + ((Network) maintainedConnections.elementAt(i)));
+								queueEvent(new JoinEvent((Network) maintainedConnections.elementAt(i)));
+							}
+						}
+					}
+				
+			} else {
+				if(Debug.on) Debug.println("SphereManager",Debug.DETAIL," Doorman indicates not connected.");
+			}
+			//if not, wait until we have connectivity
+			try {
+				Thread.sleep(3000); 
+			} catch (InterruptedException ie) { ie.printStackTrace(); }
+		}
 		
 	}
-
-    public void sendNegotiationEvent(Event evt) {
-        if(evt.attachment == null)
-            relationmanager.negEventQueue.offer(evt);
-        else
-        {
-            ISISession isis = (ISISession)(evt.attachment);
-            evt.attachment = null;
-            isis.negEventQueue.offer(evt);
-        }
-    }
-
+	
+	public void sendNegotiationEvent(Event evt) {
+		if(evt.attachment == null)
+			relationmanager.negEventQueue.offer(evt);
+		else
+		{
+			ISISession isis = (ISISession)(evt.attachment);
+			evt.attachment = null;
+			isis.negEventQueue.offer(evt);
+		}
+	}
+	
+	public void addMaintainedConnection(Network net) {
+		maintainedConnections.add(net);
+	}
+	
 	//get a handle to the current sphere manager
 	public static SphereManager getSphereManager() {
 		return spheremanager;
 	}
-    @Override
-    public int[] getEventInterest() {
-        // TODO Auto-generated method stub
-        return null;
-    }
-
-    @Override
-    public String[] getUserInterest() {
-        // TODO Auto-generated method stub
-        return null;
-    }
+	@Override
+	public int[] getEventInterest() {
+		// TODO Auto-generated method stub
+		return null;
+	}
+	
+	@Override
+	public String[] getUserInterest() {
+		// TODO Auto-generated method stub
+		return null;
+	}
 	
 }

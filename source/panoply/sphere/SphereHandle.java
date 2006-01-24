@@ -99,12 +99,15 @@ public class SphereHandle extends EventReceiver implements Serializable, Runnabl
     
     // connect to the referenced sphere's external interface
     public Socket connectExternal(SocketFactory sf) throws IOException {
-        sock = sf.createSocket(external.getGateway(), external.getPort());
+		int timeout = 3500; //KFE this should be configurable somewhere
+		sock = sf.createSocket();
+		sock.connect(new InetSocketAddress(external.getGateway(), external.getPort()), timeout); 
         return sock;
     }
     
     // connect to the referenced sphere's internal interface
     public Socket connectInternal(SocketFactory sf) throws IOException {
+		//do we need a timeout here (ala connectExternal?)
         sock = sf.createSocket(internal.getGateway(), internal.getPort());
         return sock;
     }

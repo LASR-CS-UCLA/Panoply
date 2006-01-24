@@ -10,6 +10,7 @@ import java.io.*;
 import java.net.*;
 import javax.net.ssl.*;
 import java.security.*;
+import java.util.Vector;
 
 import panoply.security.*;
 import panoply.sphere.*;
@@ -37,7 +38,8 @@ public class JoinManager {
     SSLSocketFactory sf;
     SSLContext sslctx;
     SphereManager sm;
-    
+    Vector outstandingJoins = new Vector(10);
+	
     public JoinManager(Doorman dm, SphereManager sm) {
         this.dm = dm;
         this.sm = sm;
@@ -58,7 +60,7 @@ public class JoinManager {
      * internal manager, and we pass back to our SphereManager.
      **************************************************************************/
 
-    public void join(SphereHandle sh) throws UnknownHostException, SocketException {
+    public void join(SphereHandle sh) throws UnknownHostException, SocketException, SocketTimeoutException {
         ObjectInputStream ois = null;
         ObjectOutputStream oos = null;
         JoinEvent je_resp = null;
@@ -68,16 +70,18 @@ public class JoinManager {
 
         je_query = new JoinEvent();
         SSLSocket sock = null;
-                
-        
+		if(Debug.on) Debug.println("JoinThread: trying to connect");
         try {
             sock = (SSLSocket) sh.connectExternal(sf);
         } catch (SocketException se) {
             throw se;
-        } catch (IOException ie) {
-            ie.printStackTrace();
+        } catch (SocketTimeoutException ste) {
+			throw ste;
         }
-
+		catch (IOException ie) {
+            ie.printStackTrace();
+        } 
+		if(Debug.on) Debug.println("JoinThread: connected");
         sock.setUseClientMode(true);
         try {
         sock.startHandshake();
@@ -193,5 +197,26 @@ public class JoinManager {
         sf = sslctx.getSocketFactory();
 
     }
-
+	
+	public void addOutstandingJoin(Network net) {
+		synchronized(outstandingJoins) {
+			outstandingJoins.add(net); //register the network as an outstanding join
+		}
+	}
+	
+	public void removeOutstandingJoin(Network net) {
+		synchronized(outstandingJoins) {
+			if(Debug.on) Debug.println("JoinManager: removing outstanding join for " + net);
+			if(outstandingJoins.remove(net))
+				if(Debug.on) Debug.println("JoinManager: remove succeeded");
+				else if(Debug.on) Debug.println("JoinManager: remove failed");
+		}
+		
+	}
+	
+	public boolean isOutstanding(Network net) {
+		synchronized(outstandingJoins) {
+			return (outstandingJoins.contains(net));
+		}
+	}
 }

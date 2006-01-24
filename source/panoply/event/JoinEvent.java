@@ -34,10 +34,18 @@ public class JoinEvent extends DoormanEvent {
     
     public JoinEvent(Network net) {
         super();
+		System.out.println("JoinEvent*********** for " + net);
         this.type.val = EventType.DOORMAN;
         this.subType.val = EventSubType.REQUEST;
         netconf = net;
     }
+	
+	public JoinEvent(Network net, int type) {
+		super();
+		this.type.val = EventType.DOORMAN;
+        this.subType.val = type;
+        netconf = net;
+	}
 
     public Network getNetwork() {
         return netconf;
@@ -53,5 +61,11 @@ public class JoinEvent extends DoormanEvent {
         // TODO Auto-generated method stub
         return 0;
     }
+	
+	public boolean equals(JoinEvent e) {
+		if(e.subType.val == subType.val)
+			return (e.netconf.equals(netconf));
+		else return false;
+	}
 
 }

@@ -1,6 +1,7 @@
 package panoply.doorman;
 
 import java.net.SocketException;
+import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
 
 import panoply.sphere.SphereHandle;
@@ -19,13 +20,17 @@ public class JoinThread extends Thread {
         joinmgr.join(handle);
         } catch (UnknownHostException e) {
             if(Debug.on) Debug.println("JoinThread: UnknownHostException");
-            e.printStackTrace();
+			joinmgr.removeOutstandingJoin(handle.getExternal());
+			e.printStackTrace();
         } catch (SocketException e) {
             if(Debug.on) Debug.println("JoinThread: SocketException");
-            e.printStackTrace();
-        } finally {
-            //joinmgr.removeOutstandingJoin(handle);
-    }
+			joinmgr.removeOutstandingJoin(handle.getExternal());
+			e.printStackTrace();
+        } catch (SocketTimeoutException e) {
+            if(Debug.on) Debug.println("JoinThread: SocketTimeoutException");
+			joinmgr.removeOutstandingJoin(handle.getExternal());
+			//e.printStackTrace();
+        } 
     }
 
 }

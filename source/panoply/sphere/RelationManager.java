@@ -56,9 +56,9 @@ public class RelationManager extends EventReceiver implements Runnable {
 
 	PriorityBlockingQueue<Event> negEventQueue;
 
-	Vector parents;
+	protected Vector parents;
 
-	Vector children;
+	protected Vector children;
 
 	Thread rmthread;
 
@@ -217,10 +217,12 @@ public class RelationManager extends EventReceiver implements Runnable {
 				if (Debug.on)
 					Debug.println("RelationManager: added parent "
 							+ sh.sphereid);
-
+				
 				sm.queueEvent(new MemberEvent(MemberEvent.REGISTER, sh,
 						MemberEvent.PARENT));
-
+				
+				//report success to the Doorman
+				sm.queueEvent(new JoinEvent(sh.getExternal(),EventSubType.SUCCESS));
 			} catch (ClassNotFoundException cnfe) {
 				cnfe.printStackTrace();
 			}
@@ -613,8 +615,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 			if (sh.getExternal().equals(net) || sh.getInternal().equals(net)) {
 				System.out.println("----");
 				System.out.println(net.gwString() + " is matched by one of:");
-				System.out.println(sh.getSphereid());
-
+				System.out.println(sh.getSphereid() + " is active: " + sh.isActive());
 				System.out.println(sh.getExternal().gwString());
 				System.out.println(sh.getInternal().gwString() + "\n----");
 				return true;
@@ -646,6 +647,14 @@ public class RelationManager extends EventReceiver implements Runnable {
 	public String[] getUserInterest() {
 		// TODO Auto-generated method stub
 		return null;
+	}
+
+	public Vector getChildren() {
+		return children;
+	}
+
+	public Vector getParents() {
+		return parents;
 	}
 
 }

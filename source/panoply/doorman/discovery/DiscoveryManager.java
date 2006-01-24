@@ -28,7 +28,8 @@ public class DiscoveryManager implements Runnable {
     Thread discmgr;
     protected boolean killed;
     protected boolean paused;
-    
+    protected boolean hasconnection = false;
+	
     public DiscoveryManager(Doorman dm) {
         this.dm = dm;
         discoveryifs = new ArrayList();         
@@ -72,7 +73,7 @@ public class DiscoveryManager implements Runnable {
     }
     
     public void run() {
-        boolean hasconnection = false;
+        
         boolean recvpkts = false;
         boolean hasroute = false;
         boolean routeavail = false;
@@ -172,4 +173,7 @@ public class DiscoveryManager implements Runnable {
         discmodule.startDiscovery();
     }
     
+	public boolean hasConnection() {
+		return hasconnection;
+	}
 }
