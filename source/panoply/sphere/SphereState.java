@@ -185,7 +185,9 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
                                         Vector vat = new Vector(0,1);
                                         vat.addElement(evt.eventproducer);
                                         vat.addElement(sc);
-                                        sphereMgr.queueEvent(new DirectedEvent(evt,new CacheEvent(vat)));
+                                        CacheEvent ce = new CacheEvent(vat);
+                                        ce.setSubType(EventSubType.RESPONSE);
+                                        sphereMgr.queueEvent(new DirectedEvent(evt,ce));
                                         spherecachestatus.put(evt.eventproducer.toString(),"true");
                                     }
                                 }
@@ -232,7 +234,9 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
                             Vector vat = new Vector(0,1);
                             vat.addElement(evt.eventproducer);
                             vat.addElement(sc);
-                            sphereMgr.queueEvent(new DirectedEvent(evt,new CacheEvent(vat)));
+                            CacheEvent ce = new CacheEvent(vat);
+                            ce.setSubType(EventSubType.RESPONSE);
+                            sphereMgr.queueEvent(new DirectedEvent(evt,ce));
                             spherecachestatus.put(evt.eventproducer.toString(),"true");
                         }
                     }
