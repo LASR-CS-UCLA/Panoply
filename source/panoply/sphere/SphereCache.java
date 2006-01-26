@@ -24,6 +24,37 @@ import panoply.utils.debug.Debug;
  * @author vrama
  *
  */
+
+class idRec{
+    SphereID lsid;
+    SphereID rsid;
+    
+    public idRec(SphereID l, SphereID r)
+    {
+        lsid = l;
+        rsid = r;
+    }
+
+    public int hashCode()
+    {
+        return (new String(lsid.toString() + rsid.toString())).hashCode();
+    }
+    
+    public boolean equals(Object o)
+    {
+        if(o instanceof idRec)
+        {
+            idRec io = (idRec) o;
+            if(lsid.equals(io.lsid) && rsid.equals(io.rsid))
+                return true;
+            else
+                return false;
+        }
+        else
+            return false;
+    }
+}
+
 public class SphereCache extends EventReceiver implements Runnable {
 
     class keyRec{
@@ -34,12 +65,26 @@ public class SphereCache extends EventReceiver implements Runnable {
         public keyRec()
         {
         }
+        
+        public boolean equals(Object o)
+        {
+            if(o instanceof keyRec)
+            {
+                keyRec io = (keyRec) o;
+                if(lsid.equals(io.lsid) && rsid.equals(io.rsid) && req.equals(io.req))
+                    return true;
+                else
+                    return false;
+            }
+            else
+                return false;
+        }
     }
     Thread scthread;
     SphereManager localSM;
     PriorityBlockingQueue<Event> eventQueue;
     static Hashtable<keyRec,Event> store;
-    static Hashtable<Vector,keyRec> pointers;
+    static Hashtable<idRec,keyRec> pointers;
     //static Hashtable<Hashtable<SphereID,SphereID>,Event> store;
     
     /**
@@ -52,7 +97,7 @@ public class SphereCache extends EventReceiver implements Runnable {
         eventQueue = new PriorityBlockingQueue<Event>();
         //store = new Hashtable<Hashtable<SphereID,SphereID>,Event>();
         store = new Hashtable<keyRec,Event>();
-        pointers = new Hashtable<Vector,keyRec>();
+        pointers = new Hashtable<idRec,keyRec>();
         scthread = new Thread(this);
         if(Debug.on) Debug.println("Sphere Cache Initialized");
         scthread.start();
@@ -124,9 +169,7 @@ public class SphereCache extends EventReceiver implements Runnable {
                             Debug.println("SphereCache: Storing content sent by " + evt.eventproducer + " for " + (SphereID)vat.elementAt(0));
                         //store.put(appMap,(Event) vat.elementAt(1));
                         store.put(kr,rc);
-                        Vector map = new Vector(0,1);
-                        map.addElement(kr.lsid);
-                        map.addElement(kr.rsid);
+                        idRec map = new idRec(kr.lsid,kr.rsid);
                         pointers.put(map,kr);
                         continue;
                     }
@@ -155,9 +198,10 @@ public class SphereCache extends EventReceiver implements Runnable {
     }
 
     public static boolean hit(SphereID lsid, SphereID rsid) {
-        Vector v = new Vector(0,1);
-        v.addElement(lsid);
-        v.addElement(rsid);
+        idRec v = new idRec(lsid,rsid);
+        System.out.println("Pointers: " + pointers);
+        System.out.println("Parameter: " + v);
+        System.out.println("KeyVal = " + pointers.get(v));
         if(pointers.containsKey(v))
             return true;
         else

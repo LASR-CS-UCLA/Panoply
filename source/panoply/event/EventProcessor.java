@@ -287,7 +287,7 @@ public class EventProcessor implements Runnable {
                                             if(Debug.on) Debug.print("EventProcessor", Debug.INFO, "Producer is consumer, skipping.");    
                                             continue;
                                         }
-                                    
+                                        
                                         er.queueEvent(event);
                                         continue;
                                     }  
@@ -329,6 +329,7 @@ public class EventProcessor implements Runnable {
                                             //if(Debug.on) Debug.println("EventProcessor: Producer is consumer, skipping.");    
                                             continue;
                                         }
+                                        
                                         er.queueEvent(event);
                                         continue;
                                     }
