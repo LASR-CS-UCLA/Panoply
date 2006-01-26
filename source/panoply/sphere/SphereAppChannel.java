@@ -9,13 +9,17 @@ import java.io.ObjectOutputStream;
 import java.net.Socket;
 import java.net.SocketException;
 import java.util.Enumeration;
+import java.util.Hashtable;
 import java.util.Vector;
 
+import panoply.event.CacheEvent;
+import panoply.event.DirectedEvent;
 import panoply.event.Event;
 import panoply.event.EventMatcher;
 import panoply.event.EventReceiver;
 import panoply.event.EventSubType;
 import panoply.event.EventType;
+import panoply.event.JoinEvent;
 import panoply.event.RegistryEvent;
 import panoply.utils.debug.Debug;
 
@@ -32,7 +36,9 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 	long lastsentevent = 0;
 	SphereID appsid = null;
 	boolean setappsid = false;
-	/**
+    Vector expired = new Vector(0,1);
+
+    /**
 	 * Non-public constructor can only be used by panoply.sphere.*
 	 * Creates a SphereAppChannel over a specified socket, 
 	 * with the specified appl. interface.
@@ -134,7 +140,24 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 
          evt.attachment = this;
 		}
-		 
+		
+        if(evt instanceof DirectedEvent && !expired.isEmpty())
+        {
+            DirectedEvent de = (DirectedEvent) evt;
+            SphereID sid = null;
+            while(de.hasNextSphere())
+                sid = de.getNextSphere();
+            if(sid != null && expired.contains(sid))
+            {
+                Vector vat = new Vector(0,1);
+                vat.addElement(sid);
+                vat.addElement(de.extractEvent());
+                CacheEvent ce = new CacheEvent(vat);
+                ce.setSubType(EventSubType.REQUEST);
+                localSphere.receivedAppEvent(ce);
+                return;
+            }
+        }
 		localSphere.receivedAppEvent(evt);
 		
      }
@@ -157,6 +180,30 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 		
 		try{
 			try { 
+                // Trap Member UNREGISTER Event; checked for pre-cached content; if present, don't let app know.
+                if(evt.getType().val == EventType.MEMBERSHIP && evt.getSubType().val == EventSubType.UNREGISTER)
+                {
+                    if((evt.getAttachment()) instanceof SphereHandle)
+                    {
+                        SphereHandle sh = (SphereHandle)evt.getAttachment();
+                        //System.out.println("SphereAppChannel: " + appsid + " ; " + sh.getSphereid());
+                        boolean chit = SphereCache.hit(appsid,sh.getSphereid());
+                        if(chit)
+                        {
+                            expired.addElement(sh.getSphereid());
+                            return;
+                        }
+                    }
+                }
+                if(evt.getType().val == EventType.MEMBERSHIP && evt.getSubType().val == EventSubType.REGISTER)
+                {
+                    if((evt.getAttachment()) instanceof SphereHandle)
+                    {
+                        SphereHandle sh = (SphereHandle)evt.getAttachment();
+                        if(expired.contains(sh.getSphereid()))
+                            expired.remove(sh.getSphereid());
+                    }
+                }
 				oos.writeObject(evt);
 				oos.flush();
 			} catch(SocketException se) {

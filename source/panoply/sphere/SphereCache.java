@@ -175,7 +175,7 @@ public class SphereCache extends EventReceiver implements Runnable {
                     }
                     if(evt.getSubTypeVal() == EventSubType.REQUEST)
                     {
-                        System.out.println("SphereCache: Received REQUEST from " + evt.eventproducer);
+                        if(Debug.on) Debug.println("SphereCache: Received REQUEST from " + evt.eventproducer);
                         CacheEvent cev = (CacheEvent) evt;
                         Vector vat = (Vector) cev.getAttachment();
                         SphereID rsid = (SphereID) vat.elementAt(0);
@@ -199,10 +199,7 @@ public class SphereCache extends EventReceiver implements Runnable {
 
     public static boolean hit(SphereID lsid, SphereID rsid) {
         idRec v = new idRec(lsid,rsid);
-        System.out.println("Pointers: " + pointers);
-        System.out.println("Parameter: " + v);
-        System.out.println("KeyVal = " + pointers.get(v));
-        if(pointers.containsKey(v))
+       if(pointers.containsKey(v))
             return true;
         else
             return false;
@@ -226,6 +223,13 @@ public class SphereCache extends EventReceiver implements Runnable {
         kr.lsid = lsid;
         kr.req = req;
         kr.rsid = rsid;
+        Enumeration e = store.keys();
+        while(e.hasMoreElements())
+        {
+            keyRec ke = (keyRec) e.nextElement();
+            if(kr.lsid.equals(ke.lsid) && kr.rsid.equals(ke.rsid) && kr.req.equals(ke.req))
+                return store.get(ke);
+        }
         Object val = store.get(kr);
         if(val == null)
             return null;
