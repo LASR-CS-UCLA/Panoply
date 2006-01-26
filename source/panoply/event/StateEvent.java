@@ -78,4 +78,20 @@ public class StateEvent extends Event {
         }
             return new DirectedEvent(evt,se);
     }
+    
+    public int hashCode()
+    {
+        String s = new String(type.toString() + subType.toString());
+        s = eventproducer.getFullname() + s;
+        s = s + usesnamespace;
+        if(attachment instanceof String)
+            s = s + (String) attachment;
+        if(attachment instanceof String[])
+        {
+            String[] arr = (String[]) attachment;
+            for(int i=0;i<arr.length;i++)
+                s = s + arr[i];
+        }
+        return s.hashCode();
+    }
 }

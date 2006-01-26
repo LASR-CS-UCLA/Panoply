@@ -162,10 +162,11 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
                                     if(cacstat != null)
                                     {
                                         String[] capairs = new String[2];
-                                        StateEvent creq;
+                                        StateEvent cresp;
                                         StringTokenizer cst = new StringTokenizer(cacstat,",");
                                         String ckey = cst.nextToken();
                                         int cindex = ckey.indexOf(':');
+                                        StateEvent creq = null;
                                         if(cindex >= 0)
                                         {
                                             String cns = ckey.substring(0,cindex);
@@ -173,18 +174,22 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
                                             Hashtable chns = (Hashtable) namespaces.get(cns);
                                             capairs[0] = cnkey;
                                             capairs[1] = (String) chns.get(cnkey);
+                                            cresp = new StateEvent(cnkey,cns);
                                             creq = new StateEvent(cnkey,cns);
                                         }
                                         else
                                         {
                                             capairs[0] = ckey;
                                             capairs[1] = (String) state.get(ckey);
-                                            creq = new StateEvent(ckey);
+                                            cresp = new StateEvent(ckey);
+                                            creq = new StateEvent(ckey,null);
                                         }
-                                        StateEvent sc = new StateEvent(creq,capairs);
+                                        StateEvent sc = new StateEvent(cresp,capairs);
                                         Vector vat = new Vector(0,1);
                                         vat.addElement(evt.eventproducer);
                                         vat.addElement(sc);
+                                        creq.eventproducer = evt.eventproducer;
+                                        vat.addElement(creq);
                                         CacheEvent ce = new CacheEvent(vat);
                                         ce.setSubType(EventSubType.RESPONSE);
                                         sphereMgr.queueEvent(new DirectedEvent(evt,ce));
@@ -211,10 +216,11 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
                         if(cacstat != null)
                         {
                             String[] capairs = new String[2];
-                            StateEvent creq;
+                            StateEvent cresp;
                             StringTokenizer cst = new StringTokenizer(cacstat,",");
                             String ckey = cst.nextToken();
                             int cindex = ckey.indexOf(':');
+                            StateEvent creq = null;
                             if(cindex >= 0)
                             {
                                 String cns = ckey.substring(0,cindex);
@@ -222,18 +228,22 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
                                 Hashtable chns = (Hashtable) namespaces.get(cns);
                                 capairs[0] = cnkey;
                                 capairs[1] = (String) chns.get(cnkey);
+                                cresp = new StateEvent(cnkey,cns);
                                 creq = new StateEvent(cnkey,cns);
                             }
                             else
                             {
                                 capairs[0] = ckey;
                                 capairs[1] = (String) state.get(ckey);
-                                creq = new StateEvent(ckey);
+                                cresp = new StateEvent(ckey);
+                                creq = new StateEvent(ckey,null);
                             }
-                            StateEvent sc = new StateEvent(creq,capairs);
+                            StateEvent sc = new StateEvent(cresp,capairs);
                             Vector vat = new Vector(0,1);
                             vat.addElement(evt.eventproducer);
                             vat.addElement(sc);
+                            creq.eventproducer = evt.eventproducer;
+                            vat.addElement(creq);
                             CacheEvent ce = new CacheEvent(vat);
                             ce.setSubType(EventSubType.RESPONSE);
                             sphereMgr.queueEvent(new DirectedEvent(evt,ce));
