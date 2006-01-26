@@ -119,7 +119,7 @@ public class SphereManager extends EventReceiver implements Runnable {
 		while(true) {
 			//check with the Doorman to see if we have connectivity
 			if(doorman.hasConnection()) {
-				if(Debug.on) Debug.println("SphereManager",Debug.DETAIL,"Doorman says we are connected");
+				
 				//if so, check our current connections
 				//against our "maintained" connections
 				relations = relationmanager.getParents();
@@ -149,9 +149,7 @@ public class SphereManager extends EventReceiver implements Runnable {
 						}
 					}
 				
-			} else {
-				if(Debug.on) Debug.println("SphereManager",Debug.DETAIL," Doorman indicates not connected.");
-			}
+			} 
 			//if not, wait until we have connectivity
 			try {
 				Thread.sleep(3000); 
