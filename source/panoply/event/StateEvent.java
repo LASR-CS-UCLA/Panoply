@@ -92,6 +92,7 @@ public class StateEvent extends Event {
             for(int i=0;i<arr.length;i++)
                 s = s + arr[i];
         }
+        System.out.println("Hashcode: " + s.hashCode());
         return s.hashCode();
     }
     
@@ -99,16 +100,21 @@ public class StateEvent extends Event {
     {
         if(o instanceof StateEvent)
         {
+            System.out.println("StateEvent: HERE 1");
             StateEvent se = (StateEvent) o;
             if(subType.val != se.getSubTypeVal())
                 return false;
+            System.out.println("StateEvent: HERE 2");
             if(!eventproducer.equals(se.eventproducer))
                 return false;
+            System.out.println("StateEvent: HERE 3");
             if(attachment.getClass() != se.getAttachment().getClass())
                 return false;
+            System.out.println("StateEvent: HERE 4");
             if(attachment instanceof String)
                 if(!(attachment.toString()).equals((se.getAttachment()).toString()))
                     return false;
+            System.out.println("StateEvent: HERE 5");
             if(attachment instanceof String[])
             {
                 String[] arr1 = (String[])attachment;
@@ -119,6 +125,7 @@ public class StateEvent extends Event {
                     if(arr1[i] != arr2[i])
                         return false;
             }
+            System.out.println("StateEvent: HERE 6");
             return true;
         }
         else
