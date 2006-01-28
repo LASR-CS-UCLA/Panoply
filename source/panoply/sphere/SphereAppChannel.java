@@ -144,10 +144,17 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
         if(evt instanceof DirectedEvent && !expired.isEmpty())
         {
             DirectedEvent de = (DirectedEvent) evt;
-            SphereID sid = null;
+            Vector path = new Vector(0,1);
             while(de.hasNextSphere())
-                sid = de.getNextSphere();
-            if(sid != null && expired.contains(sid))
+                path.addElement(de.getNextSphere());
+            SphereID[] sid;
+            if(path.size() == 0)
+                sid = null;
+            else
+                sid = new SphereID[path.size()];
+            for(int i=0;i<path.size();i++)
+                sid[i] = (SphereID) path.elementAt(i);
+            if(sid != null && expired.contains(sid[sid.length -1]))
             {
                 Vector vat = new Vector(0,1);
                 vat.addElement(sid);

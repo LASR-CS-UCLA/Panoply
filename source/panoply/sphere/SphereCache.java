@@ -16,6 +16,7 @@ import panoply.event.Event;
 import panoply.event.EventReceiver;
 import panoply.event.EventSubType;
 import panoply.event.EventType;
+import panoply.event.MemberEvent;
 import panoply.event.RegistryEvent;
 import panoply.event.StateEvent;
 import panoply.utils.debug.Debug;
@@ -83,6 +84,7 @@ public class SphereCache extends EventReceiver implements Runnable {
     Thread scthread;
     SphereManager localSM;
     PriorityBlockingQueue<Event> eventQueue;
+    Hashtable<idRec, Event> serve;
     static Hashtable<keyRec,Event> store;
     static Hashtable<idRec,keyRec> pointers;
     //static Hashtable<Hashtable<SphereID,SphereID>,Event> store;
@@ -96,6 +98,7 @@ public class SphereCache extends EventReceiver implements Runnable {
         localSM.queueEvent(new RegistryEvent(this));
         eventQueue = new PriorityBlockingQueue<Event>();
         //store = new Hashtable<Hashtable<SphereID,SphereID>,Event>();
+        serve = new Hashtable<idRec,Event>();
         store = new Hashtable<keyRec,Event>();
         pointers = new Hashtable<idRec,keyRec>();
         scthread = new Thread(this);
@@ -119,7 +122,7 @@ public class SphereCache extends EventReceiver implements Runnable {
      */
     @Override
     public int[] getEventInterest() {
-        return new int[] {EventType.CACHE};
+        return new int[] {EventType.CACHE, EventType.MEMBERSHIP};
     }
 
     /* (non-Javadoc)
@@ -178,17 +181,31 @@ public class SphereCache extends EventReceiver implements Runnable {
                         if(Debug.on) Debug.println("SphereCache: Received REQUEST from " + evt.eventproducer);
                         CacheEvent cev = (CacheEvent) evt;
                         Vector vat = (Vector) cev.getAttachment();
-                        SphereID rsid = (SphereID) vat.elementAt(0);
+                        SphereID[] path = (SphereID[]) vat.elementAt(0);
+                        SphereID rsid = path[path.length - 1];
                         Event req = (Event) vat.elementAt(1);
                         SphereID lsid = req.eventproducer;
-                        Event resp = pick(lsid,rsid,req);
-                        if(resp != null)
+                        if(req.getSubTypeVal() == EventSubType.UPDATE)
                         {
-                            DirectedEvent de = new DirectedEvent(req,resp);
-                            localSM.queueEvent(de);
+                            DirectedEvent de = new DirectedEvent(req,path);
+                            idRec map = new idRec(lsid,rsid);
+                            serve.put(map,de);
+                        }
+                        else
+                        {
+                            Event resp = pick(lsid,rsid,req);
+                            if(resp != null)
+                            {
+                                DirectedEvent de = new DirectedEvent(req,resp);
+                                localSM.queueEvent(de);
+                            }
                         }
                         continue;
                     }
+                }
+                else if(evt instanceof MemberEvent)
+                {
+                    
                 }
                 else
                     if(Debug.on)
