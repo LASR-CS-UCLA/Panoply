@@ -205,7 +205,20 @@ public class SphereCache extends EventReceiver implements Runnable {
                 }
                 else if(evt instanceof MemberEvent)
                 {
-                    
+                    MemberEvent me = (MemberEvent) evt;
+                    SphereHandle sh = (SphereHandle) evt.attachment;
+                    SphereID id = sh.getSphereid();
+                    if(me.getSubTypeVal() == EventSubType.REGISTER)
+                    {
+                        Enumeration e = serve.keys();
+                        while(e.hasMoreElements())
+                        {
+                            idRec ir = (idRec) e.nextElement();
+                            if(id.equals(ir.rsid))
+                                localSM.queueEvent((DirectedEvent)serve.get(ir));
+                        }
+                    }
+                    continue;
                 }
                 else
                     if(Debug.on)
