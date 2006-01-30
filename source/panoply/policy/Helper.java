@@ -9,8 +9,11 @@ import java.io.IOException;
 import java.security.KeyStore;
 import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
+import java.security.PrivateKey;
+import java.security.PublicKey;
 import java.security.UnrecoverableKeyException;
 import java.security.cert.*;
+import java.util.Enumeration;
 import java.util.Hashtable;
 import java.util.StringTokenizer;
 import java.util.Vector;
@@ -28,6 +31,11 @@ import panoply.sphere.SphereHandle;
 import panoply.sphere.SphereID;
 import panoply.sphere.SphereManager;
 import panoply.utils.debug.Debug;
+
+import panoply.vouchers.LocationVoucher;
+import panoply.vouchers.Voucher;
+import panoply.vouchers.VoucherOptions;
+
 
 
 /**
@@ -102,18 +110,18 @@ class Helper
         stateSemaphore = true;
         sh.queueEvent(de);
         // Wait on flag
-        System.out.println("Helper: Waiting for flag");
+        if(Debug.on) Debug.println("Helper: Waiting for flag");
         while(stateSemaphore)
         {
             try {
                 Thread.sleep(1000); //yield to other threads
             } catch (InterruptedException e) {}
         }
-        System.out.println("Helper: Returning param flag");
+        if(Debug.on) Debug.println("Helper: Returning param flag");
         return stateMap.get(var).toString();
     }
     
-    public static String getLocation()
+    public static String getLocationSphere()
     {
         SphereID[] path = new SphereID[1];
         path[0] = smObject.sid;
@@ -292,6 +300,98 @@ class Helper
         }
 
         return true;
+    }
+
+    static boolean validVoucher(Voucher v, String loc, String neg)
+    {
+        String vsrc = new String(v.getVoucherID());
+        String vdst = new String(v.getVoucheeID());
+        PublicKey puk = null;
+        KeyStore ks = null;
+        FileInputStream fis = null;
+        String als = "";
+        try {
+            ks = KeyStore.getInstance(KeyStore.getDefaultType());
+            try {
+                try {
+                    fis = new FileInputStream("PanoplyKeyStore");
+                    ks.load(fis, spherePassword);
+                } catch (FileNotFoundException fnfe) {
+                        try {
+                            ks.load(null, null);
+                        } catch (IOException ie) {
+                            ie.printStackTrace();
+                        }
+                    }
+                } catch (java.security.cert.CertificateException ce) {
+                    ce.printStackTrace();
+                } finally {
+                    if (fis != null)
+                        fis.close();
+                }
+                Enumeration e = ks.aliases();
+                if(e.hasMoreElements())
+                    als = (e.nextElement()).toString();
+                Certificate[] cert = ks.getCertificateChain(als);
+                puk = cert[0].getPublicKey();
+        } catch (NoSuchAlgorithmException NSAE) {
+            if(Debug.on) Debug.println("SSLContext cannot find JSSE protocols!");
+            NSAE.printStackTrace();
+        } catch (KeyStoreException kse) {
+            kse.printStackTrace();
+        } catch (IOException ioe) {
+            ioe.printStackTrace();
+        }
+        if(vsrc.equals(neg) && vdst.equals(loc) && v.verify(puk))
+            return true;
+        else
+            return false;
+    }
+    
+    static NegotiationMessage attachLocVoucher(NegotiationMessage nm, int reqID, String src, String dst, String loc)
+    {
+        String locs = getLocationSphere();  
+        LocationVoucher lv = new LocationVoucher(src,dst,"");
+        lv.appendSubField(VoucherOptions.CERTIFICATE,(new String("locationSphere('" + locs + "')")).getBytes());
+        KeyStore ks = null;
+        FileInputStream fis = null;
+        try {
+            ks = KeyStore.getInstance(KeyStore.getDefaultType());
+            try {
+                try {
+                    fis = new FileInputStream("PanoplyKeyStore");
+                    ks.load(fis, spherePassword);
+                } catch (FileNotFoundException fnfe) {
+                        try {
+                            ks.load(null, null);
+                        } catch (IOException ie) {
+                            ie.printStackTrace();
+                        }
+                    }
+                } catch (java.security.cert.CertificateException ce) {
+                    ce.printStackTrace();
+                } finally {
+                    if (fis != null)
+                        fis.close();
+                }
+                Enumeration e = ks.aliases();
+                String als = "";
+                if(e.hasMoreElements())
+                    als = (e.nextElement()).toString();
+                PrivateKey prk = (PrivateKey)(ks.getKey(als,spherePassword));
+                lv.sign(prk);
+        } catch (NoSuchAlgorithmException NSAE) {
+            if(Debug.on) Debug.println("SSLContext cannot find JSSE protocols!");
+            NSAE.printStackTrace();
+        } catch (KeyStoreException kse) {
+            kse.printStackTrace();
+        } catch (UnrecoverableKeyException uke) {
+            uke.printStackTrace();
+        } catch (IOException ioe) {
+            ioe.printStackTrace();
+        }
+        nm.attachExtra(reqID,lv.getData());
+        return nm;
     }
     
 }
