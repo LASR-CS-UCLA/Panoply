@@ -115,6 +115,7 @@ public class SphereManager extends EventReceiver implements Runnable {
 	public void run() {
 		if(Debug.on) Debug.println("SphereManager running");
 		Vector relations;
+		Vector implicitMaintained;
 		Vector outstandingjoins = new Vector(10);
 		while(true) {
 			//check with the Doorman to see if we have connectivity
@@ -122,6 +123,8 @@ public class SphereManager extends EventReceiver implements Runnable {
 				
 				//if so, check our current connections
 				//against our "maintained" connections
+				
+				//first, check explicitly maintained connections
 				relations = relationmanager.getParents();
 
 				//special case -- relation size is zero!
@@ -139,15 +142,27 @@ public class SphereManager extends EventReceiver implements Runnable {
 							SphereHandle sh = (SphereHandle) relations.elementAt(j);
 							Network net = (Network) maintainedConnections.elementAt(i);
 							if(sh.getExternal().equals(net)) {
-								continue;
+								break;
 							}
 							
 							if(j == (relations.size()-1)) {
 								if(Debug.on) Debug.println("SphereManager",Debug.INFO," maintained connection disconnected, reconnecting " + ((Network) maintainedConnections.elementAt(i)));
 								queueEvent(new JoinEvent((Network) maintainedConnections.elementAt(i)));
+								for(int k = 0;k<relations.size();k++) {
+									SphereHandle sha = (SphereHandle) relations.elementAt(k);
+									Network netw = (Network) maintainedConnections.elementAt(i);
+									if(Debug.on)  { Debug.println("Relation : " + sha.getExternal());
+											Debug.println(" 	does not match : " + netw);
+									}
+								}
+									
+
 							}
 						}
 					}
+				//and then those corresponding to observables
+				//location -- based on maps/beacons/etc			
+				{}
 				
 			} 
 			//if not, wait until we have connectivity
@@ -188,5 +203,8 @@ public class SphereManager extends EventReceiver implements Runnable {
 		// TODO Auto-generated method stub
 		return null;
 	}
-	
+
+	public boolean hasConnection() {
+		return doorman.hasConnection();
+	}
 }
