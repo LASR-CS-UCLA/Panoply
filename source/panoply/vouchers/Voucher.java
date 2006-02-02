@@ -842,8 +842,7 @@ public class Voucher
 			byte[] signature = extractSubField((byte) VoucherOptions.SIGNATURE);
 			if(signature == null)
 			{
-				System.out.println("This Voucher was not signed. It cannot be" +
-						"verified.");
+				System.out.println("This Voucher was not signed. It cannot be verified");
 				return false;		
 			}
 			byte[] data = digest();

@@ -20,6 +20,7 @@ class PolicyEngine
 {
     // Investigate whether the following need to be static.
 	static String knowledgeBase = ""; //Prolog file containing facts and rules
+    public static final String DELIM = ";";
 	QueryResult tempQueryResult;
     String negThreadName;
     
@@ -413,7 +414,7 @@ class PolicyEngine
 		if(soln == null)	// No need to unify 'uni' and 'soln'
 		{
 			Enumeration e = uni.keys();
-			String uniquer = "Unipred=" + pred; 
+			String uniquer = "Unipred=(" + pred + ")";
 			for(int i=0;i<uni.size();i++)
 			{
 				String skey = (e.nextElement()).toString();
@@ -428,7 +429,7 @@ class PolicyEngine
 		else
 		{
 			Enumeration e = uni.keys();
-			String uniquer = "Unipred=" + pred; 
+            String uniquer = "Unipred=(" + pred + ")";
 			for(int i=0;i<uni.size();i++)
 			{
 				String skey = (e.nextElement()).toString();
@@ -671,6 +672,7 @@ class PolicyEngine
     String getGlobals(String pred, Hashtable unifier)
     {   // If all of the variables in 'pred' are 'unifier' keys, and 'pred' is global,
         // return unified 'pred', else recurse on 'pred' till leaf clauses.
+        //System.out.println("PolicyEngine: getGlobals: " + pred + " ;; " + unifier);
         String sq = "term_variables(("+pred+"),List)";
         QueryResult qr = queryResult("",sq);
         if(qr.count <= 0)
@@ -718,7 +720,7 @@ class PolicyEngine
                     if(ret.equals(""))
                         ret = rv;
                     else
-                        ret = ret + ":" + rv;
+                        ret = ret + DELIM + rv;
             }
         }
         if(ret.equals(""))
@@ -921,19 +923,41 @@ class PolicyEngine
                                     String token = (pass.elementAt(tok)).toString();
                                     //System.out.println("Token "+tok+": "+token);
                                     // Accumulate support strings for each token, and recurse till leaves if it is not global.
+                                    // **** Add bindings to 'rem' for all variables in 'token' that can be bound. ***
+                                    Enumeration reme = qres.keys();
+                                    Hashtable hrem = new Hashtable();
+                                    while(reme.hasMoreElements())
+                                    {
+                                        String rk = (reme.nextElement()).toString();
+                                        Hashtable rkh = new Hashtable();
+                                        rkh.put(rk,"");
+                                        if(containsVars(token,rkh,null) && !rem.containsKey(rk))
+                                            hrem.put(rk,qres.get(rk));
+                                    }
+                                    token = unify(token,hrem,null);
+                                    Vector vqres = new Vector(0,1);
+                                    Enumeration eqres = (tempQueryResult.result[0]).keys();
+                                    while(eqres.hasMoreElements())
+                                    {
+                                        String s = (eqres.nextElement()).toString();
+                                        String sv = ((tempQueryResult.result[0]).get(s)).toString();
+                                        if(!s.equals("Unipred") && (Util.textToTerm(sv)).isVariable())
+                                            vqres.add(s);
+                                    }
+                                    token = replaceVars(token,tempQueryResult.result[0],vqres);
                                     String rv = getGlobals(token, rem);
                                     if(rv != null)
                                     {
                                         if(support.equals(""))
                                             support = rv;
                                         else
-                                            support = support + ":" + rv;
+                                            support = support + DELIM + rv;
                                     }
                                 }
                                 //System.out.println("SUPPORT: " + support);
                                 
                                 Vector ch = new Vector(0,1);
-    						    ch.addElement(uPred + ":" + support);
+    						    ch.addElement(uPred + DELIM + support);
     							child.addElement(ch);
                             }
 						}
@@ -1050,8 +1074,8 @@ class PolicyEngine
             for(int j=0;j<v2.size();j++)
             {
                 String s2 = (v2.elementAt(i)).toString();
-                String st1 = (new StringTokenizer(s1,":")).nextToken();
-                String st2 = (new StringTokenizer(s2,":")).nextToken();
+                String st1 = (new StringTokenizer(s1,DELIM)).nextToken();
+                String st2 = (new StringTokenizer(s2,DELIM)).nextToken();
                 //if(dominatesTerm(s1,s2))
                 if(dominatesTerm(st1,st2))
                 {
@@ -1077,8 +1101,8 @@ class PolicyEngine
                 String s1 = (v.elementAt(j)).toString();
                 String s2 = (v.elementAt(j+1)).toString();
                 String temp;
-                String st1 = (new StringTokenizer(s1,":")).nextToken();
-                String st2 = (new StringTokenizer(s2,":")).nextToken();
+                String st1 = (new StringTokenizer(s1,DELIM)).nextToken();
+                String st2 = (new StringTokenizer(s2,DELIM)).nextToken();
                 //if(s1.compareTo(s2) > 0)
                 if(st1.compareTo(st2) > 0)
                 {
@@ -1126,8 +1150,8 @@ class PolicyEngine
     // Return true is s1 dominates s2 (i.e. s1 is more general than s2)
     boolean dominatesTerm(String st1, String st2)
     {
-        String s1 = (new StringTokenizer(st1,":")).nextToken();
-        String s2 = (new StringTokenizer(st2,":")).nextToken();
+        String s1 = (new StringTokenizer(st1,DELIM)).nextToken();
+        String s2 = (new StringTokenizer(st2,DELIM)).nextToken();
         if(s1.equals(s2))
             return true;
         String sq = "unify_with_occurs_check((" + s1 + "),(" + s2 + "))";
@@ -1181,8 +1205,8 @@ class PolicyEngine
     // Check whether two requests are identical modulo variable names
     boolean identicalTerms(String st1, String st2)
     {
-        String s1 = (new StringTokenizer(st1,":")).nextToken();
-        String s2 = (new StringTokenizer(st2,":")).nextToken();
+        String s1 = (new StringTokenizer(st1,DELIM)).nextToken();
+        String s2 = (new StringTokenizer(st2,DELIM)).nextToken();
         if(s1.equals(s2))
             return true;
         String sq = "unify_with_occurs_check((" + s1 + "),(" + s2 + "))";
@@ -1341,4 +1365,21 @@ class PolicyEngine
 		knowledgeBase = kb;
         negThreadName = parentName;
 	}
+
+    /* If the argument Term contains one or more variables,
+     * return 'true',
+     * otherwise return 'false.
+     */
+    public boolean containsVariables(String term)
+    {
+        String q = "term_variables((" + term + "),List)";
+        QueryResult qr = queryResult("",q);
+        if(qr.count <= 0)
+            return false;
+        Hashtable h = qr.result[0];
+        if(h.size() == 1)
+            return false;
+        else
+            return true;
+    }
 }

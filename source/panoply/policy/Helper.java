@@ -77,6 +77,7 @@ class Helper
     static char[] spherePassword;
     static SphereManager smObject;
     static Hashtable stateMap;
+    static Hashtable<String,Voucher> vouchRep = new Hashtable<String,Voucher>();
     static boolean relSemaphore;
     static boolean stateSemaphore;
     static {
@@ -350,7 +351,7 @@ class Helper
     
     static NegotiationMessage attachLocVoucher(NegotiationMessage nm, int reqID, String src, String dst, String loc)
     {
-        String locs = getLocationSphere();  
+        String locs = getLocationSphere();
         LocationVoucher lv = new LocationVoucher(src,dst,"");
         lv.appendSubField(VoucherOptions.CERTIFICATE,(new String("locationSphere('" + locs + "')")).getBytes());
         KeyStore ks = null;
@@ -394,4 +395,13 @@ class Helper
         return nm;
     }
     
+    static void storeVoucher(String name, Voucher v)
+    {
+        vouchRep.put(name,v);
+    }
+    
+    static Voucher retreiveVoucher(String name)
+    {
+        return vouchRep.get(name);
+    }
 }
