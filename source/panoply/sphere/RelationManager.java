@@ -89,149 +89,23 @@ public class RelationManager extends EventReceiver implements Runnable {
 		relations[0] = new SphereHandle[parents.size()];
 		relations[1] = new SphereHandle[children.size()];
 
-		// pack up our relations
-		for (int c = 0; c < parents.size(); c++) {
-			relations[0][c] = (SphereHandle) parents.elementAt(c);
+		synchronized(parents) {
+			// pack up our relations
+			for (int c = 0; c < parents.size(); c++) {
+				relations[0][c] = (SphereHandle) parents.elementAt(c);
+			}
 		}
-
-		for (int c = 0; c < children.size(); c++) {
-			relations[1][c] = (SphereHandle) children.elementAt(c);
+		synchronized(children) {
+			for (int c = 0; c < children.size(); c++) {
+				relations[1][c] = (SphereHandle) children.elementAt(c);
+			}
 		}
 		return relations;
 	}
 
-	/***************************************************************************
-	 * connect
-	 * 
-	 * This method connects to specified Sphere's internal interface and
-	 * initiates a TLS connection.
-	 **************************************************************************/
 
-	public void connect(SphereHandle sh) throws UnknownHostException {
-		ObjectOutputStream oos = null;
-		ObjectInputStream ois = null;
-		JoinEvent je_query = null;
-		JoinEvent je_resp = null;
-		SSLSocket sock = null;
-		BufferedInputStream bis = null;
-		BufferedOutputStream bos = null;
-		System.out.println("RelationManager: connecting");
-		try {
-			sock = (SSLSocket) sh.connectInternal(sf);
-			sock.setUseClientMode(true);
-			sock.startHandshake();
-			// TODO: these buffered streams need to be more dynamic
-			// and watch the proffered event traffic
-			// if an event is too large for the buffer, we need to deal with
-			// that
-
-			bos = new BufferedOutputStream(sock.getOutputStream(), 100 * 1024);
-			oos = new ObjectOutputStream(bos);
-			oos.flush();
-			bis = new BufferedInputStream(sock.getInputStream(), 100 * 1024);
-			ois = new ObjectInputStream(bis);
-			sh.setEventReceiver(sm);
-			System.out.println("RelationManager: connected");
-		} catch (IOException ioe) {
-			ioe.printStackTrace();
-		}
-		try {
-			try {
-				// TODO: put some useful info in the JoinEvent
-				je_query = new JoinEvent();
-				je_query.setAttachment(sm.sid); // Will transfer 'sid' to
-												// eventproducer later in order
-												// to put something
-				// else in the attachment field
-
-				// NEGOTIATION start
-				// Adding policy (negotiation) info to the Join Event
-				SphereID destID = sh.getSphereid();
-				try {
-					je_query = sm.policymanager.prepare(je_query, destID);
-				} catch (Exception e) {
-					e.printStackTrace();
-				}
-
-				// Sending JOIN request
-				oos.writeObject(je_query);
-				oos.flush();
-				if (Debug.on)
-					Debug.println("RelationManager: Written out join object");
-
-				Event ob = (Event) ois.readObject();
-
-				// Receiving JOIN reply in the form of a working sphere handle
-				if (ob instanceof JoinEvent)
-					je_resp = (JoinEvent) ob;
-				else {
-					try {
-						negotiate(ob, ois, oos);
-					} catch (Exception e) {
-						e.printStackTrace();
-					}
-					oos.flush();
-					je_resp = (JoinEvent) ois.readObject();
-				}
-				sh.sphereid = (SphereID) je_resp.getAttachment();
-				if (je_resp.getSubTypeVal() == EventSubType.FAILURE) {
-					if (Debug.on)
-						Debug
-								.println("RelationManager: Join REJECT from sphere "
-										+ sh.sphereid);
-					sm.policymanager.failureMessage(sh.sphereid);
-					// Send out an event indicating reason for failure that
-					// interested applications
-					// and components can catch
-					return;
-				}
-				if (Debug.on)
-					Debug.println("RelationManager: Join APPROVAL from sphere "
-							+ sh.sphereid);
-				// NEGOTIATION end
-
-				if (Debug.on)
-					Debug
-							.println("RelationManager: completed SSL handshake with ISI.");
-
-				// send an event to our sphere manager indicating a successful
-				// sphere
-				// connection.
-				// TODO: replace the sphere handle with a sphere ID
-				sh.setObjectStreams(ois, oos);
-				sh.setActive(true);
-				sh.start();
-				if (parents.contains((EventReceiver) sh)) { // we already have
-															// an entry for this
-															// SH
-					int idx = parents.indexOf(sh);
-					SphereHandle oldparent = (SphereHandle) parents
-							.elementAt(idx);
-					oldparent.disconnect();
-					parents.remove(idx);
-				} else
-					// Finalize Policy Manager state after successful join
-					sm.policymanager.updateRelation(destID, MemberEvent.PARENT,
-							0);
-				parents.add((EventReceiver) sh);
-				if (Debug.on)
-					Debug.println("RelationManager: added parent "
-							+ sh.sphereid);
-				
-				sm.queueEvent(new MemberEvent(MemberEvent.REGISTER, sh,
-						MemberEvent.PARENT));
-				
-				//report success to the Doorman
-				sm.queueEvent(new JoinEvent(sh.getExternal(),EventSubType.SUCCESS));
-			} catch (ClassNotFoundException cnfe) {
-				cnfe.printStackTrace();
-			}
-		} catch (IOException ioe) {
-			ioe.printStackTrace();
-		}
-	}
-
-	private void negotiate(Event ob, ObjectInputStream ois,
+	
+	void negotiate(Event ob, ObjectInputStream ois,
 			ObjectOutputStream oos) throws Exception {
 		if (ob.getType().val == EventType.POLICY) {
 			sm.policymanager.queueEvent(ob);
@@ -377,15 +251,10 @@ public class RelationManager extends EventReceiver implements Runnable {
 							// connection
 							// formed
 							if (Debug.on)
-								Debug
-										.println("RelationManager: Got outgoing candidacy event");
-							try {
-								connect((SphereHandle) evt.attachment);
-							} catch (UnknownHostException uhe) {
-								System.err
-										.println("RelationManager: Cannot connect to "
-												+ ((SphereHandle) evt.attachment));
-							}
+							 Debug.println("RelationManager: " + 
+									 " Got outgoing candidacy event");
+								(new ConnectThread((SphereHandle) evt.attachment,this)).run();
+							
 							continue;
 						}
 					}
@@ -425,9 +294,11 @@ public class RelationManager extends EventReceiver implements Runnable {
 								childsh.setEventReceiver(sm);
 								childsh.setActive(true);
 								childsh.start();
-								if (children.contains((EventReceiver) childsh))
-									children.remove((EventReceiver) childsh);
-								children.add((EventReceiver) childsh);
+								synchronized(children) {
+									if (children.contains((EventReceiver) childsh))
+										children.remove((EventReceiver) childsh);
+									children.add((EventReceiver) childsh);
+								}
 								String[] keys = sm
 										.extractSphereInterest(childsh);
 								/*
@@ -444,67 +315,37 @@ public class RelationManager extends EventReceiver implements Runnable {
 					} // register event
 					else if (evt.getSubTypeVal() == EventSubType.UNREGISTER) {
 						SphereHandle sh = (SphereHandle) evt.attachment;
-						// if(Debug.on) Debug.println("RelationManager:
-						// unregistering " + sh.sphereid.readablename);
-						// if(Debug.on) Debug.println("RelationManager: checking
-						// children");
-						for (int i = children.indexOf(sh, 0); i >= 0; i = children
-								.indexOf(sh, i)) {
-							if (!((SphereHandle) children.elementAt(i))
-									.isActive())
-								children.remove((EventReceiver) sh);
-							else
-								i++;
+						synchronized(children) {
+							for (int i = children.indexOf(sh, 0); i >= 0; i = children
+									.indexOf(sh, i)) {
+								if (!((SphereHandle) children.elementAt(i))
+										.isActive())
+									children.remove((EventReceiver) sh);
+								else
+									i++;
+							}
 						}
-						// if(Debug.on) Debug.println("RelationManager: checking
-						// parents");
-						for (int i = parents.indexOf(sh, 0); i >= 0; i = parents
-								.indexOf(sh, i)) {
-							// if(Debug.on) Debug.println("RelationManager: i is
-							// " + i + " and SphereHandle is active: " +
-							// ((SphereHandle)
-							// parents.elementAt(i)).isActive());
-							if (!((SphereHandle) parents.elementAt(i))
-									.isActive())
-								parents.remove((EventReceiver) sh);
-							else
-								i++;
-
+						synchronized(parents) {
+							for (int i = parents.indexOf(sh, 0); i >= 0; 
+								 i = parents.indexOf(sh, i)) {
+								if (!((SphereHandle) parents.elementAt(i))
+										.isActive())
+									parents.remove((EventReceiver) sh);
+								else
+									i++;
+	
+							}
 						}
-						if (Debug.on)
-							Debug
-									.println("RelationManager: queuing update to wake registry sweeper");
-
 						sm.queueEvent(new Event(new EventType(EventType.EVENT),
 								new EventSubType(EventSubType.UPDATE)));
-						if (Debug.on)
-							Debug
-									.println("RelationManager: returning to run loop");
 						continue;
 					} else if (evt.getSubTypeVal() == EventSubType.REQUEST) {
 						// we've got a membership request
-						if (Debug.on)
-							Debug.println("RelationManager: got request from "
-									+ evt.eventproducer);
-						SphereHandle[][] relations = new SphereHandle[2][];
-						relations[0] = new SphereHandle[parents.size()];
-						relations[1] = new SphereHandle[children.size()];
-
-						// pack up our relations
-						for (int c = 0; c < parents.size(); c++) {
-							relations[0][c] = (SphereHandle) parents
-									.elementAt(c);
-						}
-
-						for (int c = 0; c < children.size(); c++) {
-							relations[1][c] = (SphereHandle) children
-									.elementAt(c);
-						}
 						if (evt.getPath().size() > 1)
 							evt.resetVisit(); // more than 1 hop, reset the
 						// last hop so we route properly
 						DirectedEvent de = new DirectedEvent(evt,
-								new MembershipQueryResponse(relations));
+								new MembershipQueryResponse(relations()));
 						sm.queueEvent(de);
 
 						continue;
@@ -537,13 +378,12 @@ public class RelationManager extends EventReceiver implements Runnable {
 						}
 						if (sm.sid.equals(next)) {
 							//if (Debug.on)
-							//	Debug
-							//			.println("RelationManager: routing to me1");
+							//	Debug.println("RelationManager: routing to me1");
 							de.resetVisit();// sm.sid);
-							//if (Debug.on)
-							//	Debug
-							//			.println("RelationManager: dumping reset event path");
-							// de.dumpPath();
+							//if (Debug.on) {
+							//	Debug.println("RelationManager: dumping reset event path");
+							//  de.dumpPath();
+							//  }	
 
 							if (!de.hasNextSphere()) {
 								//if (Debug.on)
@@ -554,44 +394,46 @@ public class RelationManager extends EventReceiver implements Runnable {
 								sm.queueEvent(de);
 							continue;
 						}
-						Enumeration handles = parents.elements();
-						while (handles.hasMoreElements()) {
-							SphereHandle shandle = (SphereHandle) handles
-									.nextElement();
-							if (shandle.sphereid.equals(next)) {
-								//if (Debug.on)
-								//	Debug
-								//			.println("RelationManager: routing to "
-								//					+ shandle.sphereid.readablename);
-								shandle.queueEvent(evt);
-								continue;
+						Enumeration handles;
+						synchronized(parents) {
+							handles = parents.elements();
+							while (handles.hasMoreElements()) {
+								SphereHandle shandle = (SphereHandle) handles
+										.nextElement();
+								if (shandle.sphereid.equals(next)) {
+									//if (Debug.on)
+									//	Debug
+									//			.println("RelationManager: routing to "
+									//					+ shandle.sphereid.readablename);
+									shandle.queueEvent(evt);
+									continue;
+								}
 							}
 						}
-
-						handles = children.elements();
-						while (handles.hasMoreElements()) {
-							SphereHandle shandle = (SphereHandle) handles
-									.nextElement();
-							if (shandle.sphereid.equals(next)) {
-								if (Debug.on)
-									Debug
-											.println("RelationManager: routing to "
-													+ shandle.sphereid.readablename);
-								shandle.queueEvent(evt);
-								continue;
+						synchronized(children) {
+							handles = children.elements();
+							while (handles.hasMoreElements()) {
+								SphereHandle shandle = (SphereHandle) handles
+										.nextElement();
+								if (shandle.sphereid.equals(next)) {
+									if (Debug.on)
+										Debug
+												.println("RelationManager: routing to "
+														+ shandle.sphereid.readablename);
+									shandle.queueEvent(evt);
+									continue;
+								}
 							}
 						}
-
 					} else {
-						if (Debug.on)
-							Debug.println("RelationManager: routing to me2");
+						//if (Debug.on)
+						//	Debug.println("RelationManager: routing to me2");
 						de.resetVisit();
 
-						if (Debug.on)
-							Debug
-									.println("RelationManager: dumping reset event path");
+						//if (Debug.on)
+						//	Debug.println("RelationManager: dumping reset event path");
+						
 						de.dumpPath();
-
 						sm.queueEvent(de.extractEvent());
 						continue;
 					}
@@ -609,23 +451,29 @@ public class RelationManager extends EventReceiver implements Runnable {
 	 */
 
 	public boolean hasActiveHandle(Network net) {
-		Enumeration elems = parents.elements();
-		while (elems.hasMoreElements()) {
-			SphereHandle sh = (SphereHandle) elems.nextElement();
-			if (sh.getExternal().equals(net) || sh.getInternal().equals(net)) {
-				System.out.println("----");
-				System.out.println(net.gwString() + " is matched by one of:");
-				System.out.println(sh.getSphereid() + " is active: " + sh.isActive());
-				System.out.println(sh.getExternal().gwString());
-				System.out.println(sh.getInternal().gwString() + "\n----");
-				return true;
+		Enumeration elems;
+		synchronized (parents) {
+			elems = parents.elements();
+			while (elems.hasMoreElements()) {
+				SphereHandle sh = (SphereHandle) elems.nextElement();
+				if (sh.getExternal().equals(net) || sh.getInternal().equals(net)) {
+					System.out.println("----");
+					System.out.println(net.gwString() + " is matched by one of:");
+					System.out.println(sh.getSphereid() + " is active: " + sh.isActive());
+					System.out.println(sh.getExternal().gwString());
+					System.out.println(sh.getInternal().gwString() + "\n----");
+					return true;
+				}
 			}
 		}
-		elems = children.elements();
-		while (elems.hasMoreElements()) {
-			SphereHandle sh = (SphereHandle) elems.nextElement();
-			if (sh.getExternal().equals(net) || sh.getInternal().equals(net))
-				return true;
+		synchronized (children) {
+			elems = children.elements();
+		
+			while (elems.hasMoreElements()) {
+				SphereHandle sh = (SphereHandle) elems.nextElement();
+				if (sh.getExternal().equals(net) || sh.getInternal().equals(net))
+					return true;
+			}
 		}
 		return false;
 	}
@@ -657,4 +505,148 @@ public class RelationManager extends EventReceiver implements Runnable {
 		return parents;
 	}
 
+}
+/** *************************************************************************
+ ** ConnectThread **
+ *******************
+ ** This thread manages connecting to specified Sphere's internal interface 
+ ** and initiates a TLS connection.
+ **************************************************************************/
+
+
+class ConnectThread implements Runnable {
+	SphereHandle sh;
+	RelationManager rm;
+	public ConnectThread(SphereHandle shandle, RelationManager rm) {
+		sh = shandle;
+		this.rm = rm;
+	}
+	
+	public void run() {
+			ObjectOutputStream oos = null;
+			ObjectInputStream ois = null;
+			JoinEvent je_query = null;
+			JoinEvent je_resp = null;
+			SSLSocket sock = null;
+			BufferedInputStream bis = null;
+			BufferedOutputStream bos = null;
+			System.out.println("RelationManager: connecting");
+			try {
+				sock = (SSLSocket) sh.connectInternal(rm.sf);
+				sock.setUseClientMode(true);
+				sock.startHandshake();
+				// TODO: these buffered streams need to be more dynamic
+				// and watch the proffered event traffic
+				// if an event is too large for the buffer, we need to deal with
+				// that
+
+				bos = new BufferedOutputStream(sock.getOutputStream(), 100 * 1024);
+				oos = new ObjectOutputStream(bos);
+				oos.flush();
+				bis = new BufferedInputStream(sock.getInputStream(), 100 * 1024);
+				ois = new ObjectInputStream(bis);
+				sh.setEventReceiver(rm.sm);
+				System.out.println("RelationManager: connected");
+			} catch (IOException ioe) {
+				ioe.printStackTrace();
+			}
+			try {
+				try {
+					// TODO: put some useful info in the JoinEvent
+					je_query = new JoinEvent();
+					je_query.setAttachment(rm.sm.sid); // Will transfer 'sid' to
+													// eventproducer later in order
+													// to put something
+					// else in the attachment field
+
+					// NEGOTIATION start
+					// Adding policy (negotiation) info to the Join Event
+					SphereID destID = sh.getSphereid();
+					try {
+						je_query = rm.sm.policymanager.prepare(je_query, destID);
+					} catch (Exception e) {
+						e.printStackTrace();
+					}
+
+					// Sending JOIN request
+					oos.writeObject(je_query);
+					oos.flush();
+					if (Debug.on)
+						Debug.println("RelationManager: Written out join object");
+
+					Event ob = (Event) ois.readObject();
+
+					// Receiving JOIN reply in the form of a working sphere handle
+					if (ob instanceof JoinEvent)
+						je_resp = (JoinEvent) ob;
+					else {
+						try {
+							rm.negotiate(ob, ois, oos);
+						} catch (Exception e) {
+							e.printStackTrace();
+						}
+						oos.flush();
+						je_resp = (JoinEvent) ois.readObject();
+					}
+					sh.sphereid = (SphereID) je_resp.getAttachment();
+					if (je_resp.getSubTypeVal() == EventSubType.FAILURE) {
+						if (Debug.on)
+							Debug
+									.println("RelationManager: Join REJECT from sphere "
+											+ sh.sphereid);
+						rm.sm.policymanager.failureMessage(sh.sphereid);
+						// Send out an event indicating reason for failure that
+						// interested applications
+						// and components can catch
+						return;
+					}
+					if (Debug.on)
+						Debug.println("RelationManager: Join APPROVAL from sphere "
+								+ sh.sphereid);
+					// NEGOTIATION end
+
+					if (Debug.on)
+						Debug
+								.println("RelationManager: completed SSL handshake with ISI.");
+
+					// send an event to our sphere manager indicating a successful
+					// sphere
+					// connection.
+					// TODO: replace the sphere handle with a sphere ID
+					sh.setObjectStreams(ois, oos);
+					sh.setActive(true);
+					sh.start();
+					if (rm.parents.contains((EventReceiver) sh)) { // we already have
+																// an entry for this
+																// SH
+						synchronized (rm.parents) {
+							int idx = rm.parents.indexOf(sh);
+							SphereHandle oldparent = (SphereHandle) rm.parents
+									.elementAt(idx);
+							oldparent.disconnect();
+							rm.parents.remove(idx);
+						}
+					} else
+						// Finalize Policy Manager state after successful join
+						rm.sm.policymanager.updateRelation(destID, MemberEvent.PARENT,
+								0);
+					synchronized (rm.parents) {
+						rm.parents.add((EventReceiver) sh);
+					}
+					if (Debug.on)
+						Debug.println("RelationManager: added parent "
+								+ sh.sphereid);
+					
+					rm.sm.queueEvent(new MemberEvent(MemberEvent.REGISTER, sh,
+							MemberEvent.PARENT));
+					
+					//report success to the Doorman
+					rm.sm.queueEvent(new JoinEvent(sh.getExternal(),EventSubType.SUCCESS));
+				} catch (ClassNotFoundException cnfe) {
+					cnfe.printStackTrace();
+				}
+			} catch (IOException ioe) {
+				ioe.printStackTrace();
+			}
+		}
 }
