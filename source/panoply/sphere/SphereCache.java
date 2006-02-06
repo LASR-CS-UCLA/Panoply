@@ -215,7 +215,10 @@ public class SphereCache extends EventReceiver implements Runnable {
                         {
                             idRec ir = (idRec) e.nextElement();
                             if(id.equals(ir.rsid))
+                            {
                                 localSM.queueEvent((DirectedEvent)serve.get(ir));
+                                if(Debug.on) Debug.println("SphereCache: Sending updates to " + ir.rsid);
+                            }
                         }
                     }
                     continue;
