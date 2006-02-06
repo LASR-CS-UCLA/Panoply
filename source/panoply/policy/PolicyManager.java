@@ -24,6 +24,11 @@ public class PolicyManager extends EventReceiver implements Runnable {
     SphereManager localSphereManager;
     Thread pmthread;
     PriorityBlockingQueue<Event> eventQueue;
+    long currTime;
+    String timeLogString  = "";
+    long timeLogProcess = 0;
+    long timeLogTransit = 0;
+    boolean locationKnown = false;
     
 	static final int MAX_QUEUE_LENGTH = 100;	           // Number of entities we can simultaneously negotiate with
 	static Hashtable<String, Negotiation> connectionMap;   // <Sphere ID -- Negotiation thread> mapping
@@ -119,6 +124,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
     //Runnable interface
     public void run()
     {
+        currTime = System.currentTimeMillis();
         Event evt;
         while(true)
         {
@@ -136,7 +142,27 @@ public class PolicyManager extends EventReceiver implements Runnable {
                 try{
                 if(evt.getType().val == EventType.POLICY)
                 {
+                    long time = System.currentTimeMillis();
+                    //if(Debug.on)
+                    //    Debug.println("PolicyManager: IDLE (Transit) Time = " + (time-currTime));
+                    timeLogString = timeLogString + "T:" + (time-currTime) + "\n";
+                    timeLogTransit = timeLogTransit + (time-currTime);
+                    currTime = time;
                     PolicyEvent pevt = (PolicyEvent)evt;
+                    //DEBUG -- START
+                    if(pevt.coreMessage().getType() == NegotiationMessageType.TERMINATE)
+                    {
+                        String negLog = SpherePrefs.getProperty("NegotiationLogFile");
+                        if(negLog != null)
+                        {
+                            FileWriter fw = new FileWriter("Negotiation.log");
+                            timeLogString = timeLogString + "TotalT: " + timeLogTransit + "\n";
+                            timeLogString = timeLogString + "TotalP: " + timeLogProcess;
+                            fw.write(timeLogString);
+                            fw.close();
+                        }
+                    }
+                    //DEBUG -- END
                     NegotiationMessage nme = pevt.coreMessage();
                     /*StringTokenizer st = new StringTokenizer(pevt.eventproducer.toString(),":");
                     String esrc = st.nextToken();*/
@@ -235,9 +261,43 @@ public class PolicyManager extends EventReceiver implements Runnable {
                 else if(evt instanceof StateEvent)
                 {
                     StateEvent seresp = (StateEvent) evt;
+                    if(seresp.getSubTypeVal() == EventSubType.REQUEST)
+                        //Later on, we will see how PolicyManager can mediate state requests too.
+                        continue;
                     String[] map = (String[]) seresp.getAttachment();
                     Helper.stateMap.put(map[0],map[1]);
                     Helper.stateSemaphore = false;
+                }
+                else if(evt instanceof LocationEvent)
+                {
+                    LocationEvent le = (LocationEvent) evt;
+                    if(le.getSubTypeVal() == EventSubType.UPDATE)
+                    {
+                        String[] loc = (String[])(le.getAttachment());
+                        if(Debug.on)
+                            Debug.println("PolicyManager: New Location is " + loc[0] + " in the " + loc[1] + " network");
+                        Collection<Negotiation> negs = connectionMap.values();
+                        if(negs.isEmpty())
+                            (new Negotiation(this)).controller.updateLocation(loc);
+                        else
+                            negs.iterator().next().controller.updateLocation(loc);
+                        locationKnown = true;
+                    }
+                    if(le.getSubTypeVal() == EventSubType.REFRESH)
+                    {
+                        if(!locationKnown)
+                        {
+                            String[] loc = (String[])(le.getAttachment());
+                            if(Debug.on)
+                                Debug.println("PolicyManager: New Location is " + loc[0] + " in the " + loc[1] + " network");
+                            Collection<Negotiation> negs = connectionMap.values();
+                            if(negs.isEmpty())
+                                (new Negotiation(this)).controller.updateLocation(loc);
+                            else
+                                negs.iterator().next().controller.updateLocation(loc);
+                            locationKnown = true;
+                        }
+                    }
                 }
                 else if(evt instanceof MemberEvent)
                 {
@@ -277,7 +337,14 @@ public class PolicyManager extends EventReceiver implements Runnable {
         //Add correct source, destination and request fields in the local policy database.
         //Vector preds = n.controller.getPredicatesFromFile(n.controller.localPolicy);
         n.controller.addMemberRequestToFile();
+        currTime = System.currentTimeMillis();
         NegotiationMessage nm = n.startNegotiation();
+        long time = System.currentTimeMillis();
+        //if(Debug.on)
+        //    Debug.println("Policy Manager: PROCESS Time = " + (time-currTime));
+        timeLogString = timeLogString + "P:" + (time-currTime) + "\n";
+        timeLogProcess = timeLogProcess + (time-currTime);
+        currTime = time;
         n.start();
         je.eventproducer = (SphereID)(je.getAttachment());
         je.setAttachment(nm);
@@ -310,8 +377,28 @@ public class PolicyManager extends EventReceiver implements Runnable {
     {
         if(evt instanceof PolicyEvent)
         {
+            long time = System.currentTimeMillis();
+            //if(Debug.on)
+            //    Debug.println("PolicyManager: PROCESS Time = " + (time-currTime));
+            timeLogString = timeLogString + "P:" + (time-currTime) + "\n";
+            timeLogProcess = timeLogProcess + (time-currTime);
+            currTime = time;
             PolicyEvent pevt = (PolicyEvent)evt;
             boolean rel = caller.controller.isRelation(pevt.coreMessage().getDst());
+            //DEBUG -- START
+            if(pevt.coreMessage().getType() == NegotiationMessageType.TERMINATE)
+            {
+                String negLog = SpherePrefs.getProperty("NegotiationLogFile");
+                if(negLog != null)
+                {
+                    FileWriter fw = new FileWriter("Negotiation.log");
+                    timeLogString = timeLogString + "TotalT: " + timeLogTransit + "\n";
+                    timeLogString = timeLogString + "TotalP: " + timeLogProcess;
+                    fw.write(timeLogString);
+                    fw.close();
+                }
+            }
+            //DEBUG -- END
             if(rel)
                 localSphereManager.queueEvent(evt);
             else
@@ -339,7 +426,8 @@ public class PolicyManager extends EventReceiver implements Runnable {
                         EventType.CONTEXT,
                         EventType.STATE,
                         EventType.DIRECTED,
-                        EventType.MEMBERSHIP};
+                        EventType.MEMBERSHIP,
+                        EventType.LOCATION};
     }
     
     public String[] getUserInterest()
