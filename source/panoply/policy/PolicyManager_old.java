@@ -101,7 +101,9 @@ public class PolicyManager_old
 			//sphereManager=new DatagramSocket(5556,localAddr);
 			System.out.println("Starting POLICY Manager: Listening for events on port 5556");
 			sphereManager = new ServerSocket(port, MAX_QUEUE_LENGTH);
-			sphereConnection = new Socket(InetAddress.getByName("131.179.192.156"),5555);
+            sphereConnection = new Socket(InetAddress.getByName("131.179.187.11"),5555);
+			//sphereConnection = new Socket(InetAddress.getByName("131.179.192.156"),5555);
+            //sphereConnection = new Socket(InetAddress.getLocalHost(),5555);
 
 			System.out.println("Initiating POLICY Negotiation");
 			connections[qlen++] = new Negotiation_old(sphereConnection,true);

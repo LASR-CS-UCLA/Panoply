@@ -55,13 +55,13 @@ class Negotiation_old extends Thread
 		{
 			outConn = new ObjectOutputStream(conn.getOutputStream());
 			inConn = new ObjectInputStream(conn.getInputStream());
-			controller.localPolicy = "database/client_policy.pl";
+			controller.localPolicy = "database/test/client_policy.pl";
 		}
 		else
 		{
 			inConn = new ObjectInputStream(conn.getInputStream());
 			outConn = new ObjectOutputStream(conn.getOutputStream());
-			controller.localPolicy = "database/server_policy.pl";
+			controller.localPolicy = "database/test/server_policy.pl";
 		}
         
         //Legacy code, extract negotiator and then reassert it with different parameters
