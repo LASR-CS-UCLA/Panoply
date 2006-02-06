@@ -811,7 +811,9 @@ class Controller
 			for(int i=0;i<req.numberOfEntries();i++)
 			{
 				query = generateLocalQuery(req,i);
+                System.out.println("Controller: BEFORE Query");
 				res = pEngine.queryResult("",query);
+                System.out.println("Controller: query=" + query + " ; " + res.count);
 				if(res.count == -1)
 				{
 				    if(((String)req.getOption(ids[i])).equals("q"))
@@ -1300,33 +1302,6 @@ class Controller
         return false;
     }
 
-    /*private void addToStore(String req, Vector plist)
-    {
-        String pred = pEngine.getPredName(req);
-        if(pred.equals("locationVoucher"))
-        {
-            for(int i=0;i<plist.size();i++)
-            {
-                Object pel = plist.elementAt(i);
-                if(pel instanceof byte[])
-                {
-                    LocationVoucher lv = new LocationVoucher((byte[])pel, true);
-                    QueryResult qr = pEngine.queryResult("","negotiator('" + negThreadName + "',P)");
-                    String negID = qr.result[0].get("P").toString();
-                    qr = pEngine.queryResult("","localSphereID(P)");
-                    String locID = qr.result[0].get("P").toString();
-                    boolean ret = Helper.validVoucher(lv,locID,negID);
-                    if(ret)
-                    {
-                        String vname = pEngine.getArgument(req,1);
-                        if(!pEngine.containsVariables(vname))
-                            Helper.storeVoucher(vname,lv);
-                    }
-                }
-            }
-        }
-    }*/
-    
     private Vector nextAlternativeRequests(int ref)
     {
         Object alt = alternatives.get(Integer.toString(ref));
