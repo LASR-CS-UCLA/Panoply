@@ -104,6 +104,19 @@ public class NegotiationMessage implements Serializable
 		return true;
 	}
 	
+    public boolean setEntry(String s, int id)
+    {
+        for(int i=0;i<numEntries;i++)
+        {
+            if(entryID[i] == id)
+            {
+                entry[i] = s;
+                return true;
+            }
+        }
+        return false;
+    }
+    
 	// Add parameters later to convert the IDs to proper format
 	// (like IP address, etc.) and return appropriate value.
 	public String getSrc()
@@ -189,12 +202,12 @@ public class NegotiationMessage implements Serializable
 			s = s + "\n" + entryID[i] + ": "+ entry[i];
             Object op = getOption(entryID[i]);
             if(op instanceof String)
-                s = s + ":" + op.toString();
+                s = s + ":Option=" + op.toString();
             if(op instanceof Hashtable[])
             {
                 Hashtable hta[] = (Hashtable[])op;
                 for(int j=0;j<hta.length;j++)
-                    s = s + ":" + hta[j];
+                    s = s + ":Option=" + hta[j];
             }
             Vector vp = extras(entryID[i]);
             String ext = "";
@@ -209,7 +222,7 @@ public class NegotiationMessage implements Serializable
                         ext = ext + "," + ob.toString();
                 }
             }
-            s = s + ":" + ext;
+            s = s + ":Extras=" + ext;
         }
         s = s + "\n--------------------------\n";
 		return s;
