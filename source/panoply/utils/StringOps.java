@@ -34,14 +34,14 @@
 
 package panoply.utils;
 
-import java.util.*;
+import java.util.StringTokenizer;
 
 /**
  * The StringOps class provides some basic routines for string manipulation
  * that are not provided by the String class.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 
 public abstract class StringOps {
