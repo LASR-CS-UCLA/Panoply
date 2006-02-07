@@ -67,6 +67,14 @@ public class SphereCache extends EventReceiver implements Runnable {
         {
         }
         
+        public int hashCode()
+        {
+            String s = new String(lsid.toString() + rsid.toString());
+            if(req instanceof StateEvent)
+                s = s + ((StateEvent)req).hashString();
+            return s.hashCode();
+        }
+        
         public boolean equals(Object o)
         {
             if(o instanceof keyRec)
@@ -232,23 +240,10 @@ public class SphereCache extends EventReceiver implements Runnable {
 
     public static boolean hit(SphereID lsid, SphereID rsid) {
         idRec v = new idRec(lsid,rsid);
-       if(pointers.containsKey(v))
+        if(pointers.containsKey(v))
             return true;
         else
             return false;
-        /*Enumeration e = store.keys();
-        while(e.hasMoreElements())
-        {
-            Hashtable h = (Hashtable) e.nextElement();
-            Enumeration ee = h.keys();
-            while(ee.hasMoreElements())
-            {
-                SphereID esid = (SphereID) ee.nextElement();
-                if(esid.equals(lsid) && ((SphereID)h.get(esid)).equals(rsid))
-                    return true;
-            }
-        }
-        return false;*/
     }
 
     public Event pick(SphereID lsid, SphereID rsid, Event req) {
@@ -256,30 +251,17 @@ public class SphereCache extends EventReceiver implements Runnable {
         kr.lsid = lsid;
         kr.req = req;
         kr.rsid = rsid;
-        Enumeration e = store.keys();
+        /*Enumeration e = store.keys();
         while(e.hasMoreElements())
         {
             keyRec ke = (keyRec) e.nextElement();
             if(kr.lsid.equals(ke.lsid) && kr.rsid.equals(ke.rsid) && kr.req.equals(ke.req))
                 return store.get(ke);
-        }
+        }*/
         Object val = store.get(kr);
         if(val == null)
             return null;
         else
             return (Event) val;
-        /*Enumeration e = store.keys();
-        while(e.hasMoreElements())
-        {
-            Hashtable h = (Hashtable) e.nextElement();
-            Enumeration ee = h.keys();
-            while(ee.hasMoreElements())
-            {
-                SphereID esid = (SphereID) ee.nextElement();
-                if(esid.equals(lsid) && ((SphereID)h.get(esid)).equals(rsid))
-                    return (Event) store.get(h);
-            }
-        }
-        return null;*/
     }
 }
