@@ -95,6 +95,22 @@ public class StateEvent extends Event {
         return s.hashCode();
     }
     
+    public String hashString()
+    {
+        String s = new String(type.toString() + subType.toString());
+        s = eventproducer.getFullname() + s;
+        s = s + usesnamespace;
+        if(attachment instanceof String)
+            s = s + (String) attachment;
+        if(attachment instanceof String[])
+        {
+            String[] arr = (String[]) attachment;
+            for(int i=0;i<arr.length;i++)
+                s = s + arr[i];
+        }
+        return s;
+    }
+    
     public boolean equals(Object o)
     {
         if(o instanceof StateEvent)
