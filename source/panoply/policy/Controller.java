@@ -811,9 +811,8 @@ class Controller
 			for(int i=0;i<req.numberOfEntries();i++)
 			{
 				query = generateLocalQuery(req,i);
-                //System.out.println("Controller: BEFORE Query");
 				res = pEngine.queryResult("",query);
-                //System.out.println("Controller: query=" + query + " ; " + res.count);
+                //System.out.println("Controller: Service request query=" + query + " ; " + res.count);
 				if(res.count == -1)
 				{
 				    if(((String)req.getOption(ids[i])).equals("q"))
