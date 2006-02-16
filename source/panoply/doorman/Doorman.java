@@ -8,6 +8,7 @@ import java.net.*;
 import java.util.concurrent.PriorityBlockingQueue;
 
 import panoply.doorman.discovery.*;
+import panoply.doorman.advertising.*;
 import panoply.event.*;
 import panoply.sphere.*;
 import panoply.network.*;
@@ -62,7 +63,7 @@ public class Doorman extends EventReceiver implements Runnable {
 
         // start the discovery and advertisement managers
         discmgr = new DiscoveryManager(this);	        
-        // AdvertManager advertmgr = new AdvertManager(this);
+        AdvertisementManager advertmgr = new AdvertisementManager(this);
 
         // Start the join manager so we don't have to do lots of extra crypto later
         joinmgr = new JoinManager(this, sm);
@@ -126,7 +127,11 @@ public class Doorman extends EventReceiver implements Runnable {
                     if (evt.getSubTypeVal() == EventSubType.REQUEST) {
                         if (evt instanceof JoinEvent) {
                             JoinEvent je = (JoinEvent) evt;
-							
+							if(je instanceof MaintainedJoinEvent) {
+								sm.addMaintainedConnection(je.getNetwork());
+								if(Debug.on) Debug.println("Doorman",Debug.INFO,"Added maintained connection");
+							}
+
                             if(sm.hasActiveHandle(je.getNetwork()) || joinmgr.isOutstanding(je.getNetwork())) { 
                                 if(Debug.on) Debug.println("Doorman",Debug.DETAIL, "Squelching duplicate JOIN request");
                                 continue;
@@ -136,7 +141,7 @@ public class Doorman extends EventReceiver implements Runnable {
                                 Debug.println("Doorman",Debug.DETAIL," Got join request for "
                                         + je.getNetwork());
                                 //are we connected and configured?
-                            if(!je.getNetwork().networkName().equals("none")) {    
+                            if(!je.getNetwork().networkName().equals("none") && !je.getNetwork().networkName().equals("")) {    
                                 if(!(sif.hasRoute() && sif.routeAvailable())) {
                                         Debug.println("Doorman",Debug.WARNING,"Interface not connected.");
                                         discmgr.pause(); //pause discovery since we're attempting to join a network
@@ -182,10 +187,9 @@ public class Doorman extends EventReceiver implements Runnable {
                                 //otherwise, attempt to join the sphere
 								
 								joinmgr.addOutstandingJoin(je.getNetwork()); //register the join attempt
-								
 								JoinThread jt = new JoinThread(joinmgr, new SphereHandle(je.getNetwork()));
                                 jt.start();
-                                
+								
                       
                             continue;
                         }
