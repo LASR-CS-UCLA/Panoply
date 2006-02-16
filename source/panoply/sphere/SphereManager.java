@@ -26,8 +26,11 @@ public class SphereManager extends EventReceiver implements Runnable {
 	EventProcessor eventprocessor;
 	RelationManager relationmanager;
 	PolicyManager policymanager;
-    public SphereCache spherecache;
+    SphereCache spherecache;
+	MembershipManager membershipmanager;
+	
     SemanticLocationMapper semanticlocationmapper;
+	LocationNetworkManager lnm;
     SphereAppInterface sai;
     static SphereManager spheremanager; //my handle to myself
 	Thread eventprocessorthread;
@@ -73,6 +76,9 @@ public class SphereManager extends EventReceiver implements Runnable {
         
         //Create and start PolicyManager
 	    policymanager = new PolicyManager(this);
+		
+		//Create and start MembershipManager
+		membershipmanager = new MembershipManager(this,relationmanager);
         
         //Create and start SphereCache
         spherecache = new SphereCache(this);
@@ -81,7 +87,7 @@ public class SphereManager extends EventReceiver implements Runnable {
 		SemanticLocationScanner sls = new SemanticLocationScanner(this);
 
         //Create LocationNetwork Manager
-        LocationNetworkManager lnm = new LocationNetworkManager(this);
+        lnm = new LocationNetworkManager(this);
         
         //Create SemanticLocationMapper
         

@@ -13,7 +13,7 @@ public class TimeWindowedList extends ArrayList {
         timewindow = window;
     }
     @Override
-    public boolean add(Object o) {
+    public synchronized boolean add(Object o) {
         return super.add(new TimeIndexedElement(o));
     }
 
