@@ -472,7 +472,16 @@ public class RelationManager extends EventReceiver implements Runnable {
 			while (elems.hasMoreElements()) {
 				SphereHandle sh = (SphereHandle) elems.nextElement();
 				if (sh.getExternal().equals(net) || sh.getInternal().equals(net))
+					if (sh.getExternal().equals(net) || sh.getInternal().equals(net)) {
+						if(Debug.on) {
+						Debug.print("----");
+						Debug.print(net.gwString() + " is matched by one of:");
+						Debug.print(sh.getSphereid() + " is active: " + sh.isActive());
+						Debug.print(sh.getExternal().gwString());
+						Debug.print(sh.getInternal().gwString() + "\n----");
+						}
 					return true;
+					}
 			}
 		}
 		return false;

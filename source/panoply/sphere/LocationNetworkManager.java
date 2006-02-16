@@ -74,7 +74,7 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
 									JoinEvent je = new JoinEvent(net);
 									sm.queueEvent(je);
                                 
-								//  if(locinfo[1].equals("UCLAWLAN")) new UCLAWLANAuthenticator();
+									if(locinfo[1].equals("UCLAWLAN")) new UCLAWLANAuthenticator(sm);
 								//	if(locinfo[1].equals("CSD")) new CSDAuthenticator();
 									joining = false;
                                 }
