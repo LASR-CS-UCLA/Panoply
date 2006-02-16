@@ -216,7 +216,14 @@ public class JoinManager {
 	
 	public boolean isOutstanding(Network net) {
 		synchronized(outstandingJoins) {
-			return (outstandingJoins.contains(net));
+			
+			if(outstandingJoins.contains(net)) {
+				int idx = outstandingJoins.indexOf(net);
+				Network joinnet = (Network) outstandingJoins.elementAt(idx);
+				if(Debug.on) Debug.print("JoinManager",Debug.DETAIL, net.gwString() + " is equal to outstanding join request for " + joinnet.gwString()); 
+				return true;
+			}
+			else return false;
 		}
 	}
 }
