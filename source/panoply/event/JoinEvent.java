@@ -7,6 +7,7 @@
 package panoply.event;
 
 import panoply.network.Network;
+import panoply.utils.debug.Debug;
 /**
  * @author kfe
  *
@@ -34,7 +35,7 @@ public class JoinEvent extends DoormanEvent {
     
     public JoinEvent(Network net) {
         super();
-		System.out.println("JoinEvent*********** for " + net);
+		Debug.print("JoinEvent*********** for " + net);
         this.type.val = EventType.DOORMAN;
         this.subType.val = EventSubType.REQUEST;
         netconf = net;
