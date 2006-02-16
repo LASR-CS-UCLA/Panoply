@@ -1,5 +1,7 @@
 package panoply.sphere;
 
+import java.io.Serializable;
+
 /** ****************************************************************************
  ** SphereMembership **
  **********************
@@ -12,7 +14,7 @@ package panoply.sphere;
  **
  **/
 
-public class SphereMembership {
+public class SphereMembership implements Serializable {
 	SphereID sphereid;
 	String sharedsecret;
 	SphereHandle shandle;
