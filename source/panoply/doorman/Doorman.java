@@ -144,7 +144,7 @@ public class Doorman extends EventReceiver implements Runnable {
                             if(!je.getNetwork().networkName().equals("none") && !je.getNetwork().networkName().equals("")) {    
                                 if(!(sif.hasRoute() && sif.routeAvailable())) {
                                         Debug.println("Doorman",Debug.WARNING,"Interface not connected.");
-                                        discmgr.pause(); //pause discovery since we're attempting to join a network
+                                        discmgr.pause(DiscoveryControl.PHY); //pause discovery since we're attempting to join a network
                                         Debug.println("Doorman",Debug.WARNING,"Configuring interface");
                                     //configure interface
                                     
@@ -168,7 +168,7 @@ public class Doorman extends EventReceiver implements Runnable {
                                     
                                         if(!sif.hasRoute() || !sif.routeAvailable()) {
                                             Debug.println("Doorman",Debug.WARNING,"Can't get address!");
-                                            discmgr.unpause();
+                                            discmgr.unpause(DiscoveryControl.PHY);
                                             continue;
                                             }
                                     } else {
@@ -177,7 +177,7 @@ public class Doorman extends EventReceiver implements Runnable {
                                     if(Debug.on) Debug.println("Doorman",Debug.WARNING,"DHCP succeeded");
                                     }
                                 }
-                                discmgr.unpause();
+                                discmgr.unpause(DiscoveryControl.PHY);
                                 //attempt to join to the specified sphere
                                 
 
@@ -196,11 +196,12 @@ public class Doorman extends EventReceiver implements Runnable {
                         continue;
                     } else if (evt.getSubTypeVal() == EventSubType.DISCOVERY) {
                         if (evt instanceof DiscoveryControl) {
+							DiscoveryControl dc = (DiscoveryControl) evt;
                             if(Debug.on) Debug.println("Doorman",Debug.DETAIL,"Got DISCOVERY event of type " + (EventSubType) evt.getAttachment());
                             if (((EventSubType) evt.attachment).val == EventSubType.STOP)
-                                discmgr.stop();
+                                discmgr.stop(dc.getFlags());
                             else if (((EventSubType) evt.attachment).val == EventSubType.START)
-                                discmgr.start();
+                                discmgr.start(dc.getFlags());
                         }
 
                         continue;
@@ -209,7 +210,7 @@ public class Doorman extends EventReceiver implements Runnable {
 							joinmgr.removeOutstandingJoin(((JoinEvent) evt).getNetwork());
 						}
                     }
-                    continue; // DOORMAN event stop at DOORMAN, do not
+                    continue; // DOORMAN events stop at DOORMAN, do not
                     // propagate
                 }
                 
