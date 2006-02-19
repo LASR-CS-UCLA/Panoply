@@ -48,8 +48,11 @@ public class UDPDiscovery implements DiscoveryInterface {
                 try  {
 					s.setSoTimeout(3500);
                     s.receive(recv);
+                } catch (java.net.SocketTimeoutException ste) {
+					continue;
                 } catch (IOException e)  {
                     System.out.println("BroadcastBeaconReceiver:" + e.toString());
+					continue;
                 }
                 msg = new String(recv.getData(), recv.getOffset(), recv.getLength()); 
                 System.out.println(c++ + ": " +msg);
