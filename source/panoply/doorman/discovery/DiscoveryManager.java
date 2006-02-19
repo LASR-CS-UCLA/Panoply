@@ -118,7 +118,7 @@ public class DiscoveryManager implements Runnable {
                         
                         if(Debug.on) Debug.println("DiscoveryManager: requesting connectivity update");
                         dm.queueEvent(new ConnectivityUpdate(new EventSubType(EventSubType.REQUEST)));
-                        start();
+                        start(DiscoveryControl.PHY);
                     }
                     try {Thread.sleep(5000);}catch (InterruptedException e){}
                 }
@@ -130,27 +130,26 @@ public class DiscoveryManager implements Runnable {
     }
     
     
-    public void pause() {
+    public void pause(int flags) {
         paused = true;
-        stop();
+        stop(flags);
     }
     
-    public void unpause() {
+    public void unpause(int flags) {
         paused = false;
-        start();
+        start(flags);
         
     }
-    /******************************************************************
-     * start -- this method starts all configured discovery interfaces. 
-     *
-     *****************************************************************/
+
     
-    public void start() {
-        System.out.println("Starting discovery....");
+    public void start(int flags) {
+        Debug.print("DiscoveryManager",Debug.INFO,"Starting discovery....");
         DiscoveryInterface iface;
         for(int i = 0; i<discoveryifs.size();i++) {
-            iface = (DiscoveryInterface) discoveryifs.get(i);
-            iface.startDiscovery();
+			iface = (DiscoveryInterface) discoveryifs.get(i);
+			if((iface.getFlags() & flags) == flags) {
+	            iface.startDiscovery();
+			}
             
         }
     }
@@ -160,17 +159,20 @@ public class DiscoveryManager implements Runnable {
      *
      *****************************************************************/
     
-    public void stop() {
-        DiscoveryInterface iface;
+    public void stop(int flags) {
+		DiscoveryInterface iface;
         for(int i = 0; i<discoveryifs.size();i++) {
             iface = (DiscoveryInterface) discoveryifs.get(i);
-            iface.stopDiscovery();
+			if((iface.getFlags() & flags) == flags) {
+				iface.stopDiscovery();
+			}
         }
     }
 
     public void addAndStartDiscoveryInterface(DiscoveryInterface discmodule) {
         discoveryifs.add(discmodule);
-        discmodule.startDiscovery();
+        if(discmodule.getAutoStart())
+			discmodule.startDiscovery();
     }
     
 	public boolean hasConnection() {

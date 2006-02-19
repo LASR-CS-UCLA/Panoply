@@ -12,5 +12,6 @@ public interface DiscoveryInterface extends Runnable {
     abstract public void setDoorman(Doorman dm);
     abstract public void startDiscovery();
 	abstract public void stopDiscovery();
-    
+    abstract public int getFlags();
+	abstract public boolean getAutoStart();
 }

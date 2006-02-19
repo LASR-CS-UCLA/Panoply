@@ -222,4 +222,6 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
         return true;
     }
 
+	public boolean getAutoStart() { return true; }
+	public int getFlags() { return DiscoveryControl.PHY; }
 }
