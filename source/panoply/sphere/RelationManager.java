@@ -565,7 +565,7 @@ class ConnectThread implements Runnable {
 					je_query = new JoinEvent();
 					je_query.setAttachment(rm.sm.sid); // Will transfer 'sid' to
 													// eventproducer later in order
-													// to put something
+													// to set a PolicyEvent as attachment
 					// else in the attachment field
 
 					// NEGOTIATION start
