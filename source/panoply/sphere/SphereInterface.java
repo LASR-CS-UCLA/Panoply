@@ -20,7 +20,7 @@ public class SphereInterface {
     public boolean isBound = false;
     public InetAddress gateway = null;
     protected NetworkInterface nif = null;
-    protected int recvBytes = 0;
+    protected double recvBytes = 0;
     public boolean isWireless = false;
     
     public SphereInterface(String strnif) {
@@ -101,7 +101,7 @@ public class SphereInterface {
         String dest;
         String gw;
         String ifinfo;
-        int rxbytes = 0;
+        double rxbytes = 0;
         
         File devfile = new File("/proc/net/dev");
         if(!devfile.canRead()) System.out.println("SphereIf: can't read " + devfile.getPath());
@@ -125,7 +125,9 @@ public class SphereInterface {
             if(ifinfo.contains(nif.getDisplayName().trim())) {
                 tokenizer = new StringTokenizer(ifinfo," :\t"); //TODO: fix -- colon parsing will break subfields!!
                 tokenizer.nextToken(); //interface name
-                rxbytes = Integer.parseInt(tokenizer.nextToken()); //rx'ed bytes
+                rxbytes = Double.parseDouble(tokenizer.nextToken()); //rx'ed bytes
+				
+			
             }
            }
         } catch (IOException ie) { ie.printStackTrace(); }
