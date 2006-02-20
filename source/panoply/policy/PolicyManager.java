@@ -7,6 +7,7 @@
 package panoply.policy;
 
 import java.io.*;
+import java.lang.reflect.Constructor;
 import java.security.KeyStore;
 import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
@@ -14,6 +15,9 @@ import java.security.UnrecoverableKeyException;
 import java.security.cert.X509Certificate;
 import java.util.*;
 import java.util.concurrent.*;
+
+import jpl.Compound;
+import jpl.Util;
 import jpl.fli.Prolog;
 import panoply.security.PanoplyX509KeyManager;
 import panoply.sphere.*;
@@ -41,6 +45,15 @@ public class PolicyManager extends EventReceiver implements Runnable {
         if(Debug.on)
             Debug.println("Policy Manager Initialized");
         pmthread.start();
+        String pb = SpherePrefs.getProperty("PolicyBrowser");
+        if(!(pb == null) && pb.equals("yes"))
+        {
+            try{
+                Negotiation n = new Negotiation(this);
+                Vector plist = n.controller.pEngine.getPolicyList("");
+                (new Thread(new PolicyBrowser(plist))).start();
+            } catch(Exception e) {e.printStackTrace();}
+        }
     }
   
     void initialize()
@@ -142,6 +155,42 @@ public class PolicyManager extends EventReceiver implements Runnable {
                 try{
                 if(evt.getType().val == EventType.POLICY)
                 {
+                    if(evt.getSubTypeVal() == EventSubType.REQUEST && (evt.eventproducer.equals(localSphereManager.sid)))
+                    {
+                        Negotiation n;
+                        if(!connectionMap.isEmpty())
+                            n = (Negotiation) (connectionMap.get(connectionMap.keys().nextElement()));
+                        else
+                            n = new Negotiation(this);
+                        Object ratt = evt.getAttachment();
+                        Vector plist;
+                        if(ratt == null)
+                            plist = n.controller.pEngine.getPolicyList("");
+                        else
+                            plist = n.controller.pEngine.getPolicyList(ratt.toString());
+                        PolicyEvent presp = new PolicyEvent(new EventSubType(EventSubType.RESPONSE));
+                        presp.setAttachment(plist);
+                        localSphereManager.queueEvent(presp);
+                        continue;
+                    }
+                    if(evt.getSubTypeVal() == EventSubType.RESPONSE)
+                        continue;
+                    if(evt.getSubTypeVal() == EventSubType.UPDATE)
+                    {
+                        Vector ulist = (Vector)((PolicyEvent)evt).getAttachment();
+                        Vector add = (Vector) ulist.elementAt(0);
+                        Vector rem = (Vector) ulist.elementAt(1);
+                        Negotiation n;
+                        if(!connectionMap.isEmpty())
+                            n = (Negotiation) (connectionMap.get(connectionMap.keys().nextElement()));
+                        else
+                            n = new Negotiation(this);
+                        for(int i=0;i<rem.size();i++)
+                            n.controller.pEngine.removeStatement(rem.elementAt(i).toString());
+                        for(int i=0;i<add.size();i++)
+                            n.controller.pEngine.addStatement(add.elementAt(i).toString());
+                        continue;
+                    }
                     long time = System.currentTimeMillis();
                     //if(Debug.on)
                     //    Debug.println("PolicyManager: IDLE (Transit) Time = " + (time-currTime));
@@ -224,7 +273,6 @@ public class PolicyManager extends EventReceiver implements Runnable {
                         }
                         else
                         {
-                            n = connectionMap.get(esrc);
                             if(n.isi == null)
                                 if(atch != null)
                                     n.isi = (ISISession) atch;
@@ -245,6 +293,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
                         connectionMap.put(cje.eventproducer.toString(),n);
                         // Assert candidacy in the database through that thread
                         n.controller.assertCandidacy("'" + cje.eventproducer.toString() + "'");
+                        n.start();
                     }
                 }
                 else if(evt instanceof ContextEvent)
@@ -326,6 +375,8 @@ public class PolicyManager extends EventReceiver implements Runnable {
         }
     }
     
+    /* Append a Policy Event (for initiating negotiation) to the received Join Event
+     */
     public JoinEvent prepare(JoinEvent je, SphereID destID)
     throws Exception
     {
@@ -333,32 +384,31 @@ public class PolicyManager extends EventReceiver implements Runnable {
         String dest = st.nextToken();*/
         String dest = destID.toString();
         Negotiation n = new Negotiation(this, dest, false);
-        connectionMap.put(dest,n);
-        //Add correct source, destination and request fields in the local policy database.
-        //Vector preds = n.controller.getPredicatesFromFile(n.controller.localPolicy);
-        n.controller.addMemberRequestToFile();
-        currTime = System.currentTimeMillis();
+        connectionMap.put(dest,n);                          // Add a negotiation thread plus index entry
+
+        n.controller.assertCandidacyIn("'" + dest + "'");   // I am a candidate in sphere 'dest'
+        n.controller.addMemberRequestToFile();              // Add a membership request to the database if not already present
+
+        currTime = System.currentTimeMillis();              // Mark processing start time
         NegotiationMessage nm = n.startNegotiation();
-        long time = System.currentTimeMillis();
-        //if(Debug.on)
-        //    Debug.println("Policy Manager: PROCESS Time = " + (time-currTime));
+        long time = System.currentTimeMillis();             // Mark processing end time
         timeLogString = timeLogString + "P:" + (time-currTime) + "\n";
         timeLogProcess = timeLogProcess + (time-currTime);
         currTime = time;
+        
         n.start();
         je.eventproducer = (SphereID)(je.getAttachment());
         je.setAttachment(nm);
         return je;
     }
 
+    /* Add relationship information to the database of facts and policies
+     * The same will be reflected in the RelationManager database.
+     * 'relationType' refers to fields of class MemberEvent, such as 'CHILD' or 'PARENT'
+     * 'status' = 0 if JOIN, and 1 if LEAVE
+     */
     public void updateRelation(SphereID destID, int relationType, int status)
     {
-        /* Add relationship information to the database of facts and policies
-         * The same will be reflected in the RelationManager database.
-         * 'relationType' refers to fields of class MemberEvent, such as 'CHILD' or 'PARENT'
-         * 'status' = 0 if JOIN, and 1 if LEAVE
-         */
-        
         Negotiation n = (Negotiation) connectionMap.get(destID.toString());
         if(status == 0)
             n.controller.updateRelationship(relationType, 0);
