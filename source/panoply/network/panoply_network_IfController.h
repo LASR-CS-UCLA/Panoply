@@ -15,6 +15,14 @@ extern "C" {
 JNIEXPORT void JNICALL Java_panoply_network_IfController_ConfigureInterface
   (JNIEnv *, jobject, jstring, jstring);
 
+/*
+ * Class:     panoply_network_IfController
+ * Method:    getBroadcastAddress
+ * Signature: (Ljava/lang/String;)[B
+ */
+JNIEXPORT jbyteArray JNICALL Java_panoply_network_IfController_getBroadcastAddress
+  (JNIEnv *, jobject, jstring);
+
 #ifdef __cplusplus
 }
 #endif

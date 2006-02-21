@@ -20,6 +20,38 @@
 
 void configureIfSettings( const char *, const char *);
 
+JNIEXPORT jbyteArray  JNICALL Java_panoply_network_IfController_getBroadcastAddress
+(JNIEnv *env, jobject obj, jstring device) {
+  struct iwreq ireq;
+  struct ifreq ifr;
+  int fd = 0;
+  int result = -1;
+  jbyte *octets;
+  jarray ret_octets;
+  fd = socket(AF_INET, SOCK_STREAM, 0);
+  if (fd == -1) //file descriptor is invalid
+    return (jobject) NULL;
+  const char *iface;
+  iface = (*env)->GetStringUTFChars(env, device, 0);
+  
+  strcpy(ifr.ifr_name,iface);
+  result = ioctl(fd, SIOCGIFBRDADDR, &ifr);
+  struct sockaddr_in *bcsock =  (struct sockaddr_in *)&ifr.ifr_broadaddr;
+  struct in_addr bcaddr = bcsock->sin_addr;
+
+
+  jint sysaddr = bcaddr.s_addr;
+  
+  ret_octets = (*env)->NewByteArray(env, 4);
+  octets = (*env)->GetByteArrayElements(env, ret_octets, 0);
+  octets[3] = (sysaddr >> 24) & 0xff;
+  octets[2] = (sysaddr >> 16) & 0xff;
+  octets[1] = (sysaddr >> 8) & 0xff;
+  octets[0] = sysaddr & 0xff;
+  (*env)->ReleaseByteArrayElements(env, ret_octets, octets, 0);
+  return ret_octets;
+}
+
 JNIEXPORT void JNICALL Java_panoply_network_IfController_ConfigureInterface
   (JNIEnv *env, jobject obj, jstring device, jstring command) {
   const char *dev = (*env)->GetStringUTFChars(env,device,0);
