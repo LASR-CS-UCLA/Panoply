@@ -12,7 +12,13 @@
 
 package panoply.policy;
 
+import java.io.BufferedReader;
+import java.io.FileNotFoundException;
+import java.io.FileReader;
+import java.io.IOException;
 import java.util.*;
+
+import panoply.sphere.SpherePrefs;
 import panoply.utils.StringUtils;
 import jpl.*;
 
@@ -28,6 +34,19 @@ class PolicyEngine
 	public void setKB(String filename)
 	{
 		knowledgeBase = filename;
+        Query q = new Query("clause(init,Body)");
+        if(q.hasSolution())
+        {
+            q = new Query("init");
+            q.oneSolution();
+            q = new Query("clause(initialize,Body)");
+            while(q.hasMoreSolutions())
+            {
+                Hashtable h = q.nextSolution();
+                String s = h.get("Body").toString();
+                queryResult("",s);
+            }
+        }
 	}
 	
 	public String getKB()
@@ -38,6 +57,12 @@ class PolicyEngine
 	// Substitute occurrences of Hashtable keys in predicate arg with Hashtable values
 	String subst(String arg, Hashtable map)
 	{
+        QueryResult qr = queryResult("","functor((" + arg + "),F,A)");
+        if(qr.count > 0)
+        {
+            if((qr.result[0].get("A").toString()).equals("0"))
+                return arg;
+        }
 	    String pred = arg.substring(0,arg.indexOf('(')+1);
 	    String args = arg.substring(arg.indexOf('(')+1,arg.length()-1);
 	    StringTokenizer argt = new StringTokenizer(args,",");
@@ -56,6 +81,39 @@ class PolicyEngine
 	    return pred;
 	}
 
+    boolean present(String stmt)
+    {
+        Compound c = (Compound) Util.textToTerm(getTokens(Util.textToTerm("(" + stmt + ")")).elementAt(0).toString());
+        if(c.name().equals(":-"))
+        {
+            String head = c.arg(1).toString();
+            String body = c.arg(2).toString();
+            QueryResult pres = queryResult("","clause((" + head + "),P,Ref)");
+            for(int i=0;i<pres.count;i++)
+            {
+                String bod = pres.result[0].get("P").toString();
+                if(identicalTerms(body,bod))
+                    return true;
+            }
+        }
+        else
+        {
+            QueryResult pres = queryResult("","clause((" + stmt + "),P,Ref),clause_property(Ref, fact)");
+            if(pres.count >= 0)
+                return true;
+        }
+        return false;
+    }
+    
+    String headOfClause(String stmt)
+    {
+        Compound c = (Compound) Util.textToTerm(getTokens(Util.textToTerm("(" + stmt + ")")).elementAt(0).toString());
+        if(c.name().equals(":-"))
+            return c.arg(1).toString();
+        else
+            return stmt;
+    }
+    
     /* Adds a predicate definition to the database; some predicates might
      * be defined statically, so we first have to delete all those and re-assert them,
      * this time as dynamic predicates. This is the penalty we have to pay for being
@@ -63,15 +121,25 @@ class PolicyEngine
      */
 	public boolean addStatement(String fact)
 	{
-        // Test if 'fact' is already present
-        QueryResult pres = queryResult("","clause(" + fact + ",P,Ref),clause_property(Ref, fact)");
-        if(pres.count >= 0)
+        // Test if 'fact' is already present; clause_property(..., fact) checks whether 'fact' is a clause with no body
+        if(present(fact))
             return true;
-	    String qfa = "predicate_property((" + fact + "),dynamic)";
+        /*QueryResult pres = queryResult("","clause((" + fact + "),P,Ref),clause_property(Ref, fact)");
+        if(pres.count >= 0)
+            return true;*/
+        String headf = headOfClause(fact);
+        String qfa = "";
+        if(headf.equals(fact))
+            qfa = "predicate_property((" + fact + "),dynamic)";
+        else
+            qfa = "predicate_property((" + headf + "),dynamic)";
 	    QueryResult qfar = queryResult("",qfa);
 	    if(qfar.count < 0)
 	    {
-	        qfa = "functor(" + fact + ",F,A)";
+            if(headf.equals(fact))
+                qfa = "functor((" + fact + "),F,A)";
+            else
+                qfa = "functor((" + headf + "),F,A)";
 	        qfar = queryResult("",qfa);
 	        if(qfar.count != 1)
 	            return false;
@@ -110,12 +178,16 @@ class PolicyEngine
             if(qd.count < 0)
 		        return false;
 		    else
+            {
+                chainEventAction(fact);
 		        return true;
+            }
 	    }
 	    qfa = "assert((" + fact + "))";
 	    QueryResult qd = queryResult("",qfa);
 	    if(qd.count < 0)
 	        return false;
+        chainEventAction(fact);
 		return true;
 	}
 
@@ -126,7 +198,7 @@ class PolicyEngine
      */
     public boolean replaceStatement(String fact)
     {
-        String qfa = "functor(" + fact + ",F,A)";
+        String qfa = "functor((" + fact + "),F,A)";
         QueryResult qfar = queryResult("",qfa);
         if(qfar.count != 1)
             return false;
@@ -137,6 +209,7 @@ class PolicyEngine
         QueryResult qd = queryResult("",qfa);
         if(qd.count < 0)
             return false;
+        chainEventAction(fact);
         return true;
     }
 
@@ -146,14 +219,24 @@ class PolicyEngine
     public boolean removeStatement(String fact)
     {
         // If 'fact' is not present, return without doing anything
-        QueryResult pres = queryResult("","clause(" + fact + ",P,Ref),clause_property(Ref, fact)");
-        if(pres.count < 0)
+        if(!present(fact))
             return true;
-        String qfa = "predicate_property((" + fact + "),dynamic)";
+        /*QueryResult pres = queryResult("","clause((" + fact + "),P,Ref),clause_property(Ref, fact)");
+        if(pres.count < 0)
+            return true;*/
+        String headf = headOfClause(fact);
+        String qfa = "";
+        if(headf.equals(fact))
+            qfa = "predicate_property((" + fact + "),dynamic)";
+        else
+            qfa = "predicate_property((" + headf + "),dynamic)";
         QueryResult qfar = queryResult("",qfa);
         if(qfar.count < 0)
         {
-            qfa = "functor(" + fact + ",F,A)";
+            if(headf.equals(fact))
+                qfa = "functor((" + fact + "),F,A)";
+            else
+                qfa = "functor((" + headf + "),F,A)";
             qfar = queryResult("",qfa);
             if(qfar.count != 1)
                 return false;
@@ -192,12 +275,16 @@ class PolicyEngine
             if(qd.count < 0)
                 return false;
             else
+            {
+                chainEventAction(fact);
                 return true;
+            }
         }
         qfa = "retract((" + fact + "))";
         QueryResult qd = queryResult("",qfa);
         if(qd.count < 0)
             return false;
+        chainEventAction(fact);
         return true;
     }
 
@@ -206,6 +293,7 @@ class PolicyEngine
         if(
            pred.equals("','") ||
            pred.equals("=") ||
+           pred.equals("->") ||
            pred.equals(">") ||
            pred.equals("<") ||
            pred.equals("=<") ||
@@ -234,8 +322,34 @@ class PolicyEngine
             return false;
     }
     
+    private boolean identicalMappings(Hashtable h1, Hashtable h2)
+    {
+        if(h1.equals(h2))
+            return true;
+        
+        // Assume sequence of keys in h1 and h2 are identical
+        Enumeration e1 = h1.keys();
+        Enumeration e2 = h2.keys();
+        String k1,k2,v1,v2;
+        while(e1.hasMoreElements())
+        {
+            k1 = (e1.nextElement()).toString();
+            k2 = (e2.nextElement()).toString();
+            v1 = (h1.get(k1)).toString();
+            v2 = (h2.get(k2)).toString();
+            if(!identicalTerms(v1,v2))
+                return false;
+        }
+        
+        return true;
+    }
+    
 	public QueryResult queryResult(String knBase, String query)
 	{
+        /* Even if no database or repository has been set, facts and rules may have been instantiated dynamically.
+         * Only if a database source has been explicitly passed do we set the KB value. Since all queries are run
+         * on compiled or dynamic predicates, the presence of a KB value or the lack of it doesn't really matter.
+         */
 		if(!(knBase.equals("") || knBase.equals(getKB())))
 		{
 			Query kbq = new Query("consult('" + knBase + "')");
@@ -269,6 +383,8 @@ class PolicyEngine
                 && !functor.equals("true") && !functor.equals("false") && !functor.equals("arg"))*/
         if(!builtInPredicate(functor))
         {
+            if(Util.textToTerm(query) instanceof Variable)
+                return new QueryResult(null, -1);
             Query check = new Query("clause((" + query + "),Body)");
             Hashtable[] checkSol = check.allSolutions();
             check.close();
@@ -284,21 +400,24 @@ class PolicyEngine
             for(int i=0;i<tok.size();i++)
             {
                 String term = (tok.elementAt(i)).toString();
-                Query fterm = new Query("functor((" + term + "),Functor,Arity)");
-                String fname = (fterm.oneSolution().get("Functor")).toString();   // There'll always be exactly one solution
-                fterm.close();
-                /*if(!fname.equals("=") && !fname.equals("clause") && !fname.equals("functor")
-                        && !fname.equals("predicate_property") && !fname.equals("term_variables")
-                        && !fname.equals("abolish") && !fname.equals("assert") && !fname.equals("retract")
-                        && !fname.equals("Unipred") && !fname.equals("unify_with_occurs_check")
-                        && !functor.equals("true") && !functor.equals("false") && !functor.equals("arg"))*/
-                if(!builtInPredicate(fname))
+                if(!(Util.textToTerm(term) instanceof Variable))
                 {
-                    Query check = new Query("clause((" + term + "),Body)");
-                    Hashtable[] checkSol = check.allSolutions();
-                    check.close();
-                    if(checkSol.length == 0)
-                        return new QueryResult(checkSol, -1);
+                    Query fterm = new Query("functor((" + term + "),Functor,Arity)");
+                    String fname = (fterm.oneSolution().get("Functor")).toString();   // There'll always be exactly one solution
+                    fterm.close();
+                    /*if(!fname.equals("=") && !fname.equals("clause") && !fname.equals("functor")
+                            && !fname.equals("predicate_property") && !fname.equals("term_variables")
+                            && !fname.equals("abolish") && !fname.equals("assert") && !fname.equals("retract")
+                            && !fname.equals("Unipred") && !fname.equals("unify_with_occurs_check")
+                            && !functor.equals("true") && !functor.equals("false") && !functor.equals("arg"))*/
+                    if(!builtInPredicate(fname))
+                    {
+                        Query check = new Query("clause((" + term + "),Body)");
+                        Hashtable[] checkSol = check.allSolutions();
+                        check.close();
+                        if(checkSol.length == 0)
+                            return new QueryResult(checkSol, -1);
+                    }
                 }
             }
         }
@@ -331,6 +450,29 @@ class PolicyEngine
         for(int i=0;i<qResult.length;i++)       // Remove the error trapping variable
             qResult[i].remove("ErrorTrap");
 		
+        //Check for duplicate entries. Suppress duplicates if found.
+        Vector newQ = new Vector(0,1);
+        newQ.addElement(qResult[0].clone());
+        for(int i=1;i<qResult.length;i++)
+        {
+            Hashtable nextI = qResult[i];
+            boolean flag = true;
+            for(int j=0;j<i;j++)
+            {
+                if(identicalMappings(nextI,qResult[j]))
+                {
+                    flag = false;
+                    break;
+                }
+            }
+            if(flag)
+                newQ.addElement(nextI.clone());
+        }
+        
+        qResult = new Hashtable[newQ.size()];
+        for(int i=0;i<newQ.size();i++)
+            qResult[i] = (Hashtable) newQ.elementAt(i);
+        
         //if(qResult.length == 1)
 		if(qResult[0].size() == 0)
 		{
@@ -357,7 +499,8 @@ class PolicyEngine
             kbq.close();
 			if(!hasSoln)
 				return null;
-			setKB(kb);
+            if((getKB()).equals(""))
+                setKB(kb);
 		}
 		
 		Vector clause;
@@ -463,11 +606,14 @@ class PolicyEngine
 	 * 
 	 * Here every compound must be of the form AND(X,Y), so get individual tokens recursively.
 	 */
-	protected Vector getTokens(Compound c)
+	protected Vector getTokens(Term c)
 	{
 		Vector v = new Vector(0,1);
-		Term t[] = new Term[1];
-		int ar = c.arity();
+        if(!(c instanceof Compound))
+        {
+            v.addElement(c);
+            return v;
+        }
 		String q = "functor((" + c.toString() + "),Functor,Arity)"; 
 		QueryResult qr = queryResult("",q);
 		String functor = (qr.result[0].get("Functor")).toString();
@@ -476,8 +622,18 @@ class PolicyEngine
 			Vector v1;
 			for(int i=0;i<c.arity();i++)
 			{
-				v1 = (Vector)((getTokens((Compound)(c.arg(i+1)))).clone());
-				v.addAll(v1);
+                Object o = c.arg(i+1);
+                if(o instanceof Compound)
+                {
+    				v1 = (Vector)((getTokens((Compound)(c.arg(i+1)))).clone());
+    				v.addAll(v1);
+                }
+                else
+                {
+                    Vector v2 = new Vector(0,1);
+                    v2.addElement(o);
+                    v.addAll(v2);
+                }
 			}
 		}
 		else
@@ -546,7 +702,8 @@ class PolicyEngine
             kbq.close();
 			if(!hasSoln)
 				return null;
-			setKB(kb);
+            if((getKB()).equals(""))
+                setKB(kb);
 		}
 		
 		Vector clause;
@@ -746,7 +903,8 @@ class PolicyEngine
             kbq.close();
 			if(!hasSoln)
 				return null;
-			setKB(kb);
+            if((getKB()).equals(""))
+                setKB(kb);
 		}
 		
 		Vector clause;
@@ -1243,7 +1401,8 @@ class PolicyEngine
             kbq.close();
 			if(!hasSoln)
 				return null;
-			setKB(kb);
+            if((getKB()).equals(""))
+                setKB(kb);
 		}
 		
 		Vector clause;
@@ -1346,26 +1505,6 @@ class PolicyEngine
         return (qr.result[0].get("Arg")).toString();
     }
     
-	public boolean checkConsistency(String kb, String s1, String s2)
-	{
-		// Check whether or not s1 and s2 are consistent with one another
-		// within my local database and policy 'kb'; meant to check whether
-		// offers are consistent with requests, if not consistent, return
-		// policies that have yet to be satisfied.
-		return true;
-	}
-
-	public PolicyEngine(String parentName)
-	{
-        negThreadName = parentName;
-	}
-	
-	public PolicyEngine(String kb, String parentName)
-	{
-		knowledgeBase = kb;
-        negThreadName = parentName;
-	}
-
     /* If the argument Term contains one or more variables,
      * return 'true',
      * otherwise return 'false.
@@ -1381,5 +1520,162 @@ class PolicyEngine
             return false;
         else
             return true;
+    }
+
+    /* This method will be used to perform functions similar to forward chaining,
+     * though the result may not (and need not) be complete. It will make use of ECA
+     * (Event-Condition-Action) policies to add or remove statement(s) from the database.
+     */
+    public void chainEventAction(String stmt)
+    {
+        QueryResult body = queryResult("","clause(update,Body)");
+        for(int i=0;i<body.count;i++)
+            queryResult("",body.result[i].get("Body").toString());
+        return;
+    }
+    
+    public boolean checkConsistency(String kb, String s1, String s2)
+    {
+        // Check whether or not s1 and s2 are consistent with one another
+        // within my local database and policy 'kb'; meant to check whether
+        // offers are consistent with requests, if not consistent, return
+        // policies that have yet to be satisfied.
+        return true;
+    }
+
+	public PolicyEngine(String parentName)
+	{
+        negThreadName = parentName;
+	}
+	
+	public PolicyEngine(String kb, String parentName)
+	{
+		knowledgeBase = kb;
+        negThreadName = parentName;
+	}
+
+    /*
+     * Return a Vector of policy statements.
+     * Each element in the Vector is either a String (fact) or a Vector (head, clause).
+     * Assume filename contains the absolute path.
+     */
+    public Vector getPolicyList(String filename) throws FileNotFoundException,IOException
+    {
+        String cfile = SpherePrefs.getProperty("PolicyConsole");
+        Query ql = new Query("tell('" + cfile + "'),listing,told");
+        if(!(ql.hasSolution()))
+            return null;
+        if(!filename.equals(""))
+        {
+            queryResult(filename,"");
+            ql = new Query("tell('" + cfile + ".1'),listing,told");
+            if(!(ql.hasSolution()))
+                return null;
+        }
+        FileReader fr = new FileReader(cfile);
+        BufferedReader br = new BufferedReader(fr);
+        Vector preds = new Vector(0,1);
+        String pred = "";
+        String s;
+        String head = "";
+        
+        /* Assume that every new clause begins on a new line, which is how 'listing' prints it currently.
+         * Assume head of a clause is printed on a separate line, ending with a ":-".
+         */
+        if(filename.equals(""))
+        {
+            while(true)
+            {
+                s = br.readLine();
+                if(s == null)
+                    break;
+                s = s.trim();
+                if(!s.startsWith("%"))
+                    pred = pred + s;
+                if(pred.endsWith(":-"))
+                {
+                    head = pred.substring(0,pred.length()-2);
+                    pred = "";
+                    continue;
+                }
+                if(pred.endsWith("."))
+                {
+                    if(!pred.startsWith(":-"))
+                    {
+                        if(!head.equals(""))
+                        {
+                            Vector v = new Vector(2,0);
+                            v.addElement(head);
+                            v.addElement(pred.substring(0,pred.length()-1));
+                            preds.addElement(v);
+                            head = "";
+                        }
+                        else
+                            preds.addElement(pred.substring(0,pred.length()-1));
+                    }
+                    pred = "";
+                }
+            }
+            br.close();
+            fr.close();
+        }
+        else
+        {
+            fr = new FileReader(cfile + ".1");
+            br = new BufferedReader(fr);
+            while(true)
+            {
+                s = br.readLine();
+                if(s == null)
+                    break;
+                s = s.trim();
+                if(!s.startsWith("%"))
+                    pred = pred + s;
+                if(pred.endsWith(":-"))
+                {
+                    head = pred.substring(0,pred.length()-2);
+                    pred = "";
+                    continue;
+                }
+                if(pred.endsWith("."))
+                {
+                    if(!pred.startsWith(":-"))
+                    {
+                        if(!head.equals(""))
+                        {
+                            Vector v = new Vector(2,0);
+                            v.addElement(head);
+                            v.addElement(pred.substring(0,pred.length()-1));
+                            pred = head + " :- " + pred.substring(0,pred.length()-1);
+                            QueryResult qr = queryResult("","predicate_property((" + pred + "),file(File))");
+                            if(qr.count > 0)
+                            {
+                                String fname = qr.result[0].get("File").toString();
+                                if(fname.equals("'" + filename + "'"))
+                                    preds.addElement(v);
+                            }
+                            head = "";
+                        }
+                        else
+                        {
+                            pred = pred.substring(0,pred.length()-1);
+                            QueryResult qr = queryResult("","predicate_property((" + pred + "),file(File))");
+                            if(qr.count > 0)
+                            {
+                                String fname = qr.result[0].get("File").toString();
+                                if(fname.equals("'" + filename + "'"))
+                                    preds.addElement(pred);
+                            }
+                        }
+                        removeStatement(pred);
+                    }
+                    pred = "";
+                }
+            }
+            br.close();
+            fr.close();
+            queryResult(cfile,"");
+        }
+        return preds;
     }
 }
