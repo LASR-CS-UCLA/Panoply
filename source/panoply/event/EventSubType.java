@@ -15,6 +15,7 @@ public class EventSubType implements Serializable {
                                                       "GET", 
                                                       "UPDATE", 
                                                       "DISCOVERY",
+                                                      "ADVERTISING",
                                                       "REGISTER", 
                                                       "UNREGISTER", 
                                                       "REQUEST", 
@@ -36,18 +37,19 @@ public class EventSubType implements Serializable {
     public final static int GET = 6;
     public final static int UPDATE = 7;
     public final static int DISCOVERY = 8;
-    public final static int REGISTER = 9;
-    public final static int UNREGISTER = 10;
-    public final static int REQUEST = 11;
-    public final static int RESPONSE = 12;
-    public final static int IN = 13;
-    public final static int OUT = 14;
-    public final static int ERROR = 15;
-    public final static int SUCCESS = 16;
-    public final static int FAILURE = 17;
-    public final static int REFRESH = 18;
+	public final static int ADVERTISING = 9;
+    public final static int REGISTER = 10;
+    public final static int UNREGISTER = 11;
+    public final static int REQUEST = 12;
+    public final static int RESPONSE = 13;
+    public final static int IN = 14;
+    public final static int OUT = 15;
+    public final static int ERROR = 16;
+    public final static int SUCCESS = 17;
+    public final static int FAILURE = 19;
+    public final static int REFRESH = 19;
     
-    public final static int VALUES = 19; //number of subtypes in use -- increment when new values are added
+    public final static int VALUES = 20; //number of subtypes in use -- increment when new values are added
     
     public int val;
     //START, STOP, PAUSE, BACK, FORWARD, 
