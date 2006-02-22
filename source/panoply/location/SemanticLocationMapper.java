@@ -89,13 +89,13 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	version = SpherePrefs.getIntProperty("SemanticLocationMapperVersion",
 					     0);
 	
-	locSSIDs.put("TheVoid", "any");
+	locSSIDs.put("TheVoid", "");
 	locSSIDs.put("BoelterGarden", "CSD");
 	locSSIDs.put("InvertedFountain", "UCLAWLAN");
 	locSSIDs.put("JanssSteps", "UCLAWLAN");
-	locSSIDs.put("LASR", "panoply");
+	locSSIDs.put("LASR", "UCLAWLAN");
 	//locSSIDs.put("LASR", "CSD");
-	//locSSIDs.put("LASR", "UCLAWLAN");
+	//locSSIDs.put("LASR", "panoply");
 	locSSIDs.put("Powell", "UCLAWLAN");
 	locSSIDs.put("RoyceSteps", "UCLAWLAN");
 	locSSIDs.put("JerrysOffice", "CSD");
@@ -103,6 +103,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	locSSIDs.put("Kleinrock", "CSD");
 	locSSIDs.put("KevinsApartment", "saltair");
 	locSSIDs.put("KevinsBedroom", "saltair");
+	locSSIDs.put("Boelter4750", "CSD");
     }
     
     public SemanticLocationMapper(SphereManager sm) {
@@ -594,7 +595,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	    votes = locVotes.get(location);
 			
 	    if(Debug.on)
-		Debug.println("Tallying votes: " + votes + "\t" + location);
+		Debug.println("SemanticLocationMapper",Debug.DETAIL,"Tallying votes: " + votes + "\t" + location);
 			
 	    if(maxVotes < votes) {
 		maxVotes = votes;
@@ -612,7 +613,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		    "SemanticLocationMapper: " + 
 		    winner + " has " + locVotes.get(winner) + " votes\n";
 	    }
-	    Debug.print(result);
+	    Debug.print("SemanticLocationMapper",Debug.DETAIL,result);
 	}
 		
 	return winners;

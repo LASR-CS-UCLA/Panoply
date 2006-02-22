@@ -59,7 +59,6 @@ public class MembershipManager extends EventReceiver implements Runnable{
 		Event evt;
 		SphereMembership sm;
 		while(!killed) {
-			if(Debug.on) Debug.println("MembershipManager",Debug.INFO,"Polling queue");
 			evt = eventQueue.poll();
 			if(evt == null) {
 				synchronized(memberships) {
@@ -190,7 +189,6 @@ public class MembershipManager extends EventReceiver implements Runnable{
 
 	@Override
 	public void queueEvent(Event evt) {
-		if(Debug.on) Debug.println("MembershipManager got an event");
 		eventQueue.add(evt);
 		
 		if(mmthread!=null) mmthread.interrupt();
