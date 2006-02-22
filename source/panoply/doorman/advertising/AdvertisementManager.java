@@ -34,7 +34,7 @@ public class AdvertisementManager implements Runnable {
         this.dm = dm;
         adifs = new ArrayList();         
 
-        String ifacestr = SpherePrefs.getProperty("AdvertisementInterface","");
+        String ifacestr = SpherePrefs.getProperty("AdvertisementInterface");
         //if(Debug.on) Debug.println("AdvertisementInterface: " + ifacestr + "********************************************************************************************************");
         String ifaces[] = null;
         AdvertisementInterface iface = null;
