@@ -52,7 +52,8 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
     
     public void startDiscovery() {
 		if(!running)  {
-			if(Debug.on) Debug.println("WiFiDiscovery: starting discovery");
+			if(Debug.on) Debug.println("WiFiDiscovery", Debug.DETAIL, 
+					"starting discovery");
 			
 			try {
 	            observednets = new LinkedList();
@@ -85,7 +86,7 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
     
             while(running) {
                 try {
-		    if(Debug.on) Debug.println("WiFiDiscovery: Getting measurements");
+		    if(Debug.on) Debug.println("WiFiDiscovery", Debug.DETAIL,"Getting measurements");
                     m = (BeaconMeasurement) this.getMeasurement();
                 } catch (SpotterException e) {
                     e.printStackTrace();
@@ -95,7 +96,7 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
 		if(m.numberOfReadings() == 0 &&
 		   lastMeasurement != null && 
 		   lastMeasurement.numberOfReadings() == 0) { 
-			if(Debug.on) Debug.println("WiFiDiscovery: Dropping measurement");
+			if(Debug.on) Debug.println("WiFiDiscovery", Debug.DETAIL, "Dropping measurement");
 			continue;
 		}
 		
@@ -103,7 +104,7 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
 				new EventSubType(EventSubType.DISCOVERY));
 		evt.setAttachment(m.getReadings());
 	    
-		if(Debug.on) Debug.println("WiFiDiscovery: Queueing measurements");
+		if(Debug.on) Debug.println("WiFiDiscovery", Debug.DETAIL,"Queueing measurements");
 		dm.queueEvent(evt);
 		
 		lastMeasurement = m;
@@ -116,9 +117,9 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
             }
             try {
                 synchronized(wfthread) {
-                    if(Debug.on) Debug.println("WiFiDiscovery: waiting");
+                 
                     wfthread.wait();
-                    if(Debug.on) Debug.println("WiFiDiscovery: awoke");
+                 
                 }
             } catch (InterruptedException e) {
              
