@@ -9,6 +9,8 @@ import java.net.SocketException;
 
 import panoply.doorman.Doorman;
 import panoply.event.DiscoveryControl;
+import panoply.event.DiscoveryEvent;
+import panoply.utils.debug.Debug;
 
 public class UDPDiscovery implements DiscoveryInterface {
 	Doorman dm;
@@ -38,25 +40,31 @@ public class UDPDiscovery implements DiscoveryInterface {
         NetworkInterface eth = NetworkInterface.getByName(iface);
 		} catch (SocketException se) {se.printStackTrace(); }
 		
-		byte buf[] = new byte[1500];
+		byte buf[];
         String msg = null;
-        DatagramPacket recv = new DatagramPacket(buf, buf.length);
+        DatagramPacket recv;
         long c = 0;
+		DiscoveryEvent de;
         while(!killed) {
             
             while(running) {
                 try  {
 					s.setSoTimeout(3500);
+					buf = new byte[1500];
+			        recv = new DatagramPacket(buf, buf.length);
                     s.receive(recv);
 					msg = new String(recv.getData(), recv.getOffset(), recv.getLength()); 
-	                System.out.println(c++ + ": " +msg);
+					//create a DiscoveryEvent (MEMBERSHIP, DISCOVERY)
+					de = new DiscoveryEvent();
+					de.setAttachment(recv);
+					dm.queueEvent(de);
+
                 } catch (java.net.SocketTimeoutException ste) {
 					continue;
                 } catch (IOException e)  {
-                    System.out.println("BroadcastBeaconReceiver:" + e.toString());
+                    Debug.println("BroadcastBeaconReceiver",Debug.INFO,e.toString());
 					continue;
-                }
-                
+                } 
             }
            try { Thread.sleep(2500); } catch (InterruptedException ie) {};
         }
