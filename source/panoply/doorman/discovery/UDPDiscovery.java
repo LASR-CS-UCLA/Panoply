@@ -55,6 +55,7 @@ public class UDPDiscovery implements DiscoveryInterface {
                     s.receive(recv);
 					msg = new String(recv.getData(), recv.getOffset(), recv.getLength()); 
 					//create a DiscoveryEvent (MEMBERSHIP, DISCOVERY)
+					  Debug.println("BroadcastBeaconReceiver",Debug.INFO,"Found " + msg);
 					de = new DiscoveryEvent();
 					de.setAttachment(recv);
 					dm.queueEvent(de);
