@@ -8,7 +8,7 @@ import java.util.EventListener;
 
 /**
  */
-public abstract class EventReceiver implements EventListener {
+public abstract class EventReceiver  {
     
     public abstract void queueEvent(Event evt);
     public abstract int[] getEventInterest();

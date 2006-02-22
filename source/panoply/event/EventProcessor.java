@@ -268,7 +268,7 @@ public class EventProcessor implements Runnable {
                     //break loops by setting a sphereID history for the event
                     if(event.checkVisit(sm.sid)) {
                         event.dumpPath();
-                        if(Debug.on) Debug.println("EventProcessor",Debug.INFO,"Tossing event.");
+                        if(Debug.on) Debug.println("EventProcessor",Debug.INFO,"Tossing looping event.");
                     	continue;
                     }
                     else //haven't seen this event, mark it visited
@@ -278,13 +278,13 @@ public class EventProcessor implements Runnable {
 						    synchronized(supplementalReceivers) {
 						        receivers = (Vector) supplementalReceivers.get(event.userType);
                                 if(receivers !=null) {
-                                    if(Debug.on) Debug.print("EventProcessor", Debug.INFO," looking for supp event consumer for type " + event.getUserType()); 
+                                    if(Debug.on) Debug.print("EventProcessor", Debug.DETAIL," looking for supp event consumer for type " + event.getUserType()); 
                                     Iterator rcvriterator = receivers.iterator();
                                     while(rcvriterator.hasNext()) {
                                         EventReceiver er = (EventReceiver) rcvriterator.next();
-                                        if(Debug.on) Debug.print("EventProcessor", Debug.INFO,"Dispatching event " + event.hashCode() + " of type " + event.getType() +"," +event.getSubType() +" to " + er + ", active: " + er.isActive());
+                                        if(Debug.on) Debug.print("EventProcessor", Debug.DETAIL,"Dispatching event " + event.hashCode() + " of type " + event.getType() +"," +event.getSubType() +" to " + er + ", active: " + er.isActive());
                                         if(er == event.producingobject ) {
-                                            if(Debug.on) Debug.print("EventProcessor", Debug.INFO, "Producer is consumer, skipping.");    
+                                            if(Debug.on) Debug.print("EventProcessor", Debug.DETAIL, "Producer is consumer, skipping.");    
                                             continue;
                                         }
                                         

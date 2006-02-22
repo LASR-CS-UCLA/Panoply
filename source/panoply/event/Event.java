@@ -24,8 +24,7 @@ public class Event implements Comparable, Serializable, Cloneable {
     public SphereID eventproducer; //what sphere created this event?
     public transient Object producingobject = null;
     //EventSignature signature; //signature over the serialized event
-    
-    long eventID;
+   
     public Object attachment;
     
     protected Vector visitedSpheres = new Vector(5);
@@ -70,6 +69,14 @@ public class Event implements Comparable, Serializable, Cloneable {
         return uid;   
     }
 
+	/** genNewUID() 
+	 * 
+	 * Reset the unique ID for the event.
+	 * 
+	 */
+	public void genNewUID() {
+		uid = new UniqueID();
+	}
     
     public int compareTo(Object evt) {
         try {
@@ -139,11 +146,19 @@ public class Event implements Comparable, Serializable, Cloneable {
         return visitedSpheres;
     }
     public void resetVisit() {
-        visitedSpheres.remove(0);
+        if(visitedSpheres.size()>0)
+			visitedSpheres.remove(0);
     }
     
+	public void reset() {
+		resetVisit();
+		genNewUID();
+		if(Debug.on) Debug.println("Event", Debug.DETAIL,"Event is reset.");
+		if(Debug.on) dumpPath();
+	}
+	
     public void dumpPath() {
-        System.out.println("Path is length: " + visitedSpheres.size());
+        Debug.println("Path is length: " + visitedSpheres.size());
         for(int i = 0;i < visitedSpheres.size();i++)
             System.out.println("Sphere: " + visitedSpheres.elementAt(i));
     }

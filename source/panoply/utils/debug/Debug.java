@@ -9,14 +9,14 @@ import java.util.Hashtable;
  * "level".  In addition, each "module" can also have its own debuggin 
  * "level."  A module is simply defined as a unique text string passed to
  * the debug methods.  Several constants are provided for large pieces of the
- * Conductor code.  Arbitrary modules can also be specified for any 
+ * Panoply code.  Arbitrary modules can also be specified for any 
  * granularity of debugging.  A number of constant values are specified 
  * which determin what level of verbosity is needed before triggering debug 
  * output on particular types of events.  Methods are then provided to help 
  * create the debugging output.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  */
 
 public final class Debug {
@@ -155,8 +155,8 @@ public final class Debug {
     * @return No return value
     */
    public static final void print(String msg) {
-      System.out.print(msg);
-      System.out.flush();
+      System.err.print(msg);
+      System.err.flush();
    }
 
    /**
@@ -188,7 +188,7 @@ public final class Debug {
     * @return No return value
     */
    public static void println(String msg) {
-      System.out.println(msg);
+      System.err.println(msg);
    }
 
    /**
@@ -224,15 +224,15 @@ public final class Debug {
    public static final void print(String msg,
                                   boolean newline, boolean timestamp) {
       if (timestamp) {
-         System.out.print("%% ");
-         System.out.print(System.currentTimeMillis());
-         System.out.print(": ");
+         System.err.print("%% ");
+         System.err.print(System.currentTimeMillis());
+         System.err.print(": ");
       }
       if (newline) {
-         System.out.println(msg);
+         System.err.println(msg);
       } else {
-         System.out.print(msg);
-         System.out.flush();
+         System.err.print(msg);
+         System.err.flush();
       }
    }
 
