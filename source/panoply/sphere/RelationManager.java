@@ -598,9 +598,7 @@ class ConnectThread implements Runnable {
 					sh.sphereid = (SphereID) je_resp.getAttachment();
 					if (je_resp.getSubTypeVal() == EventSubType.FAILURE) {
 						if (Debug.on)
-							Debug
-									.println("RelationManager: Join REJECT from sphere "
-											+ sh.sphereid);
+							Debug.println("RelationManager: Join REJECT from sphere " + sh.sphereid);
 						rm.sm.policymanager.failureMessage(sh.sphereid);
 						// Send out an event indicating reason for failure that
 						// interested applications
@@ -608,13 +606,11 @@ class ConnectThread implements Runnable {
 						return;
 					}
 					if (Debug.on)
-						Debug.println("RelationManager: Join APPROVAL from sphere "
-								+ sh.sphereid);
+						Debug.println("RelationManager: Join APPROVAL from sphere " + sh.sphereid);
 					// NEGOTIATION end
 
 					if (Debug.on)
-						Debug
-								.println("RelationManager: completed SSL handshake with ISI.");
+						Debug.println("RelationManager: completed SSL handshake with ISI.");
 
 					// send an event to our sphere manager indicating a successful
 					// sphere
@@ -628,24 +624,20 @@ class ConnectThread implements Runnable {
 																// SH
 						synchronized (rm.parents) {
 							int idx = rm.parents.indexOf(sh);
-							SphereHandle oldparent = (SphereHandle) rm.parents
-									.elementAt(idx);
+							SphereHandle oldparent = (SphereHandle) rm.parents.elementAt(idx);
 							oldparent.disconnect();
 							rm.parents.remove(idx);
 						}
 					} else
 						// Finalize Policy Manager state after successful join
-						rm.sm.policymanager.updateRelation(destID, MemberEvent.PARENT,
-								0);
+						rm.sm.policymanager.updateRelation(destID, MemberEvent.PARENT,0);
 					synchronized (rm.parents) {
 						rm.parents.add((EventReceiver) sh);
 					}
 					if (Debug.on)
-						Debug.println("RelationManager: added parent "
-								+ sh.sphereid);
+						Debug.println("RelationManager: added parent " + sh.sphereid);
 					
-					rm.sm.queueEvent(new MemberEvent(MemberEvent.REGISTER, sh,
-							MemberEvent.PARENT));
+					rm.sm.queueEvent(new MemberEvent(MemberEvent.REGISTER, sh, MemberEvent.PARENT));
 					
 					//report success to the Doorman
 					rm.sm.queueEvent(new JoinEvent(sh.getExternal(),EventSubType.SUCCESS));
