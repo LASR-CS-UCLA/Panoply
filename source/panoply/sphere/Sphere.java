@@ -74,7 +74,7 @@ public class Sphere extends EventReceiver {
 	}
 
 	public static void main(String args[]) {
-		Debug.setLevel(5);
+		
 		if (args.length < 1) {
 			System.err.println("Usage: java panoply.sphere.Sphere <networkif>");
 			System.exit(1);
@@ -170,7 +170,7 @@ public class Sphere extends EventReceiver {
 		}
 		// PreferredJoinPolicy pjp = new PreferredJoinPolicy();
 		// CommunityProbe cb = new CommunityProbe(mySM);
-
+		Debug.setLevel(SpherePrefs.getIntProperty("DebugLevel",0));
 		String strarr[] = new String[1];
 
 		String defaultapps = SpherePrefs.getProperty("DefaultApps");

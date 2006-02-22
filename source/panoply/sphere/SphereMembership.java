@@ -46,6 +46,7 @@ public class SphereMembership implements Serializable {
 		SphereMembership membership = new SphereMembership();
 		membership.sphereid = new SphereID("COMM");
 		membership.iscomm = true; 
+		membership.discover = true;
 		return membership;
 	}
 	

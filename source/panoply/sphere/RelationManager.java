@@ -539,7 +539,6 @@ class ConnectThread implements Runnable {
 			SSLSocket sock = null;
 			BufferedInputStream bis = null;
 			BufferedOutputStream bos = null;
-			System.out.println("RelationManager: connecting");
 			try {
 				sock = (SSLSocket) sh.connectInternal(rm.sf);
 				sock.setUseClientMode(true);
@@ -555,7 +554,6 @@ class ConnectThread implements Runnable {
 				bis = new BufferedInputStream(sock.getInputStream(), 100 * 1024);
 				ois = new ObjectInputStream(bis);
 				sh.setEventReceiver(rm.sm);
-				System.out.println("RelationManager: connected");
 			} catch (IOException ioe) {
 				ioe.printStackTrace();
 			}

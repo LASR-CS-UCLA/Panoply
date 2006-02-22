@@ -131,7 +131,7 @@ public class SphereInterface {
             }
            }
         } catch (IOException ie) { ie.printStackTrace(); }
-        
+		finally { try { fis.close(); } catch (IOException ie) {} }
         //if(Debug.on) Debug.println("receivingBytes: old: " + this.recvBytes + " new: " + rxbytes); 
         if(rxbytes > this.recvBytes) {
             this.recvBytes = rxbytes;
@@ -181,7 +181,7 @@ public class SphereInterface {
             }
            }
         } catch (IOException ie) { ie.printStackTrace(); }
-        
+		finally { try { fis.close(); } catch (IOException ie) {} }
         if(linkquality>0) return true;
         else return false;
         
@@ -217,7 +217,7 @@ public class SphereInterface {
                 return true;
            }
         } catch (IOException ie) { ie.printStackTrace(); }
-        
+		finally { try { fis.close(); } catch (IOException ie) {} }
         return false;
     }
     
@@ -273,7 +273,8 @@ public class SphereInterface {
             }
         }
         } catch (IOException ie) { ie.printStackTrace();}
-        gateway = null;
+		finally { try { fis.close(); } catch (IOException ie) {} }
+		gateway = null;
     }
     
 }

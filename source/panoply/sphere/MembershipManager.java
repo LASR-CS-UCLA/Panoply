@@ -5,6 +5,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
+import java.net.DatagramPacket;
 import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 
@@ -49,34 +50,54 @@ public class MembershipManager extends EventReceiver implements Runnable{
 		this.sm = sm;
 		this.rm = rm;
 		sm.queueEvent(new RegistryEvent(this));
+		mmthread = new Thread(this);
+		mmthread.start();
 	}
 
 	public void run() {
-		mmthread = Thread.currentThread();
 		int membersize = 0;
 		Event evt;
+		SphereMembership sm;
 		while(!killed) {
 			evt = eventQueue.poll();
 			if(evt == null) {
-			synchronized(memberships) {
-				membersize = memberships.size();
-			}
-			for(int j = 0; j<membersize; j++) {
-				SphereMembership membership = memberships.elementAt(j);
-				//transition from INITIAL --> DISCOVERY (if discovery is on)
-				if(membership.state == SphereMembership.INITIAL &&
-							 	       membership.discover) {
-					membership.state = SphereMembership.DISCOVERY;
-					runDiscovery(membership);
+				synchronized(memberships) {
+					membersize = memberships.size();
 				}
+				for(int j = 0; j<membersize; j++) {
+					SphereMembership membership = memberships.elementAt(j);
+					//transition from INITIAL --> DISCOVERY (if discovery is on)
+			
+					if(membership.state == SphereMembership.INITIAL &&
+								 	       membership.discover) {
+						membership.state = SphereMembership.DISCOVERY;
+						runDiscovery(membership);
+					}
+				}
+				try { Thread.sleep(1000); } catch (InterruptedException ie) { continue;}
+			} else { //handle incoming events
+				if(evt.getSubTypeVal() == EventSubType.DISCOVERY) {
+					DatagramPacket dp = (DatagramPacket) evt.getAttachment();
+					dp.getAddress();
+					if((sm = getMembership(new String(dp.getData(),dp.getOffset(),dp.getLength()))) !=null) {
+						if(Debug.on) Debug.print("MembershipManager", Debug.INFO, "Discovered a sphere (" + sm.sphereid.readablename + ") at " + dp.getAddress());
+						
+					}
+				}
+				else continue;
 			}
-			try { Thread.sleep(1000); } catch (InterruptedException ie) {}
-			} else {
-				
-				
-				
+		
+		}
+	}
+	
+	SphereMembership getMembership(String membershipID) {
+		for(SphereMembership sm : memberships) {
+			if(sm.sphereid.readablename.startsWith(membershipID)) {
+					return sm;
 			}
 		}
+		
+		return null;
 	}
 	
 	void initMemberships() {
@@ -123,10 +144,26 @@ public class MembershipManager extends EventReceiver implements Runnable{
 	}
 	
 	void runDiscovery(SphereMembership membership) {
-		//sm.queueEvent(new Discovery
+		
 		//tickle the Doorman with the appropriate event
 		//how frequently do we send out discovery packets?
 		
+		//start listening for broadcast UDP packets if we're not already
+		//queue a Discovery event for the DiscoveryManager
+	
+		DiscoveryControl dc = new DiscoveryControl(new EventSubType(EventSubType.START));
+		dc.setFlags(DiscoveryControl.UDP);
+		sm.queueEvent(dc);
+		
+		//start sending out our group identifier for this membership
+		//queue an Advertisement event for the AdvertisementManager
+		//to send a message to the UDP beacon module
+		AdvertisingControl ac = new AdvertisingControl(new EventSubType(EventSubType.START));
+		ac.setFlags(AdvertisingControl.UDP);
+		ac.setGid(membership.sphereid.getReadablename());
+		ac.setInterval(3500);
+		ac.setRepeat(true);
+		sm.queueEvent(ac);
 	}
 	
 	void runFollower() {
@@ -152,7 +189,9 @@ public class MembershipManager extends EventReceiver implements Runnable{
 
 	@Override
 	public void queueEvent(Event evt) {
+		if(Debug.on) Debug.println("MembershipManager got an event");
 		eventQueue.add(evt);
+		
 		if(mmthread!=null) mmthread.interrupt();
 	}
 
