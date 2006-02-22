@@ -251,8 +251,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 							// connection
 							// formed
 							if (Debug.on)
-							 Debug.println("RelationManager: " + 
-									 " Got outgoing candidacy event");
+							 Debug.println("RelationManager: " + " Got outgoing candidacy event");
 								(new ConnectThread((SphereHandle) evt.attachment,this)).run();
 							
 							continue;
@@ -267,8 +266,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 							if (me.relationship == MemberEvent.PARENT) {
 
 								if (Debug.on)
-									Debug
-											.println("RelationManager: Submitting events to parent");
+									Debug.println("RelationManager: Submitting events to parent");
 								SphereHandle newParent = (SphereHandle) me.attachment;
 
 								String[] keys = sm
@@ -287,10 +285,8 @@ public class RelationManager extends EventReceiver implements Runnable {
 
 								if (Debug.on)
 									Debug
-											.println("RelationManager: added child "
-													+ ((SphereHandle) me.attachment).sphereid);
-								SphereHandle childsh = (SphereHandle) me
-										.getAttachment();
+											.println("RelationManager: added child " + ((SphereHandle) me.attachment).sphereid);
+								SphereHandle childsh = (SphereHandle) me.getAttachment();
 								childsh.setEventReceiver(sm);
 								childsh.setActive(true);
 								childsh.start();
@@ -299,8 +295,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 										children.remove((EventReceiver) childsh);
 									children.add((EventReceiver) childsh);
 								}
-								String[] keys = sm
-										.extractSphereInterest(childsh);
+								String[] keys = sm.extractSphereInterest(childsh);
 								/*
 								 * if (Debug.on) { for (int i = 0; i <
 								 * keys.length; i++) {
@@ -316,10 +311,8 @@ public class RelationManager extends EventReceiver implements Runnable {
 					else if (evt.getSubTypeVal() == EventSubType.UNREGISTER) {
 						SphereHandle sh = (SphereHandle) evt.attachment;
 						synchronized(children) {
-							for (int i = children.indexOf(sh, 0); i >= 0; i = children
-									.indexOf(sh, i)) {
-								if (!((SphereHandle) children.elementAt(i))
-										.isActive())
+							for (int i = children.indexOf(sh, 0); i >= 0; i = children.indexOf(sh, i)) {
+								if (!((SphereHandle) children.elementAt(i)).isActive())
 									children.remove((EventReceiver) sh);
 								else
 									i++;
@@ -328,24 +321,21 @@ public class RelationManager extends EventReceiver implements Runnable {
 						synchronized(parents) {
 							for (int i = parents.indexOf(sh, 0); i >= 0; 
 								 i = parents.indexOf(sh, i)) {
-								if (!((SphereHandle) parents.elementAt(i))
-										.isActive())
+								if (!((SphereHandle) parents.elementAt(i)).isActive())
 									parents.remove((EventReceiver) sh);
 								else
 									i++;
 	
 							}
 						}
-						sm.queueEvent(new Event(new EventType(EventType.EVENT),
-								new EventSubType(EventSubType.UPDATE)));
+						sm.queueEvent(new Event(new EventType(EventType.EVENT), new EventSubType(EventSubType.UPDATE)));
 						continue;
 					} else if (evt.getSubTypeVal() == EventSubType.REQUEST) {
 						// we've got a membership request
 						if (evt.getPath().size() > 1)
 							evt.resetVisit(); // more than 1 hop, reset the
 						// last hop so we route properly
-						DirectedEvent de = new DirectedEvent(evt,
-								new MembershipQueryResponse(relations()));
+						DirectedEvent de = new DirectedEvent(evt, new MembershipQueryResponse(relations()));
 						sm.queueEvent(de);
 
 						continue;
@@ -398,8 +388,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 						synchronized(parents) {
 							handles = parents.elements();
 							while (handles.hasMoreElements()) {
-								SphereHandle shandle = (SphereHandle) handles
-										.nextElement();
+								SphereHandle shandle = (SphereHandle) handles.nextElement();
 								if (shandle.sphereid.equals(next)) {
 									//if (Debug.on)
 									//	Debug
@@ -413,13 +402,10 @@ public class RelationManager extends EventReceiver implements Runnable {
 						synchronized(children) {
 							handles = children.elements();
 							while (handles.hasMoreElements()) {
-								SphereHandle shandle = (SphereHandle) handles
-										.nextElement();
+								SphereHandle shandle = (SphereHandle) handles.nextElement();
 								if (shandle.sphereid.equals(next)) {
 									if (Debug.on)
-										Debug
-												.println("RelationManager: routing to "
-														+ shandle.sphereid.readablename);
+										Debug.println("RelationManager: routing to " + shandle.sphereid.readablename);
 									shandle.queueEvent(evt);
 									continue;
 								}
