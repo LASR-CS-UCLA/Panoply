@@ -21,6 +21,9 @@
 int errno;
 static int sockfd = -1;
 
+static inline int iw_set_ext(int, const char *, int, struct iwreq *);
+
+
 #define ERR_SET_EXT(rname, request) \
         fprintf(stderr, "Error for wireless request \"%s\" (%X) :\n", \
                 rname, request)

@@ -16,7 +16,7 @@ import java.util.Hashtable;
  * create the debugging output.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.5 $
+ * @version $Revision: 1.6 $
  */
 
 public final class Debug {
@@ -37,29 +37,11 @@ public final class Debug {
     * Module names.
     */
 
-   /** The name of the planning module */
-   public static final String PLANNING="Planning";
+   
+   public static final String EVENTS = "Events";
+   public static final String POLICY = "Policy";
+   
 
-   /** The name of the dataflow module */
-   public static final String DATAFLOW="Dataflow";
-
-   /** The name to use for reliability-related events */
-   public static final String RELIABILITY="Reliability";
-
-   /** The name of the dataflow module */
-   public static final String DATA="Data";
-
-   /** The name of the recycling module */
-   public static final String RECYCLER="Recycler";
-
-   /** The name of the module for adaptors */
-   public static final String ADAPTOR="Adaptor";
-
-   /** The name of the security module */
-   public static final String SECURITY="Security";
-
-   /** The name to use for socket-related operations */
-   public static final String SOCKET="Socket";
 
    /*
     * Debug levels.
