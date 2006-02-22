@@ -37,8 +37,6 @@ import panoply.vouchers.*;
 class Controller
 {
 	PolicyEngine pEngine;
-	String reqFile;
-    static boolean refReqFile = false;
 	String localPolicy;
 	Hashtable requestsMade;
 	Hashtable reqMadeStatus;
@@ -72,7 +70,7 @@ class Controller
     private void initDatabase(String sphereName)
     throws Exception
     {
-        localPolicy = (String)(SpherePrefs.getProperty("HomeDirectory")) + "source/panoply/policy/database/policy.pl";
+        localPolicy = (String)(SpherePrefs.getProperty("DefaultPolicyDatabase"));
         File lp = new File(localPolicy);
         if(!lp.exists())
         {
@@ -82,14 +80,6 @@ class Controller
         }
         // Initializing local policy. May remove this later.
         pEngine.queryResult(localPolicy,"");
-        reqFile = (String)(SpherePrefs.getProperty("HomeDirectory")) + "source/panoply/policy/database/requests.pl";
-        File lp1 = new File(reqFile);
-        if(!lp1.exists())
-        {
-            if(Debug.on)
-                Debug.println("Policy Manager: Initializing Requests for Negotiation");
-            lp1.createNewFile();
-        }
         //controller.addSrcToFile("'" + Sphere.getSpherename() + "'");
         addSrcToFile("'" + sphereName + "'");
     }
@@ -319,13 +309,7 @@ class Controller
     throws Exception
     {
         QueryResult qr = null;
-        if(!refReqFile)
-        {
-            qr = pEngine.queryResult(reqFile,"request(R,T)");
-            refReqFile = true;
-        }
-        else
-            qr = pEngine.queryResult("","request(R,T)");
+        qr = pEngine.queryResult(localPolicy,"request(R,T)");
         boolean entryExists = false;
         for(int i=0;i<qr.count;i++)
         {
@@ -337,12 +321,7 @@ class Controller
             }
         }
         if(!entryExists)
-        {
             pEngine.addStatement("request(member,r)");
-            /*FileWriter fw = new FileWriter(reqFile,true);
-            fw.write("request(member,r).");
-            fw.close();*/
-        }
     }
     
     String removeApostrophes(String s)
@@ -439,13 +418,7 @@ class Controller
 		int id;
 		NegotiationMessage init = createMessage(NegotiationMessageType.REQUEST);
         QueryResult res = null;
-        if(!refReqFile)
-        {
-            res = pEngine.queryResult(reqFile,"request(R,T)");
-            refReqFile = true;
-        }
-        else
-            res = pEngine.queryResult("","request(R,T)");
+        res = pEngine.queryResult(localPolicy,"request(R,T)");
 		if(res.count < 1)
 			return null;
 		init.entry = new String[res.count];
@@ -1118,8 +1091,8 @@ class Controller
 					statement = "permitted(" + off.getSrc() + "," + request + ")";
 					pEngine.addStatement(statement);
 				}
-                pEngine.removeStatement("request(" + reqSt + ",r)");
-                pEngine.removeStatement("request(" + reqSt + ",q)");
+                pEngine.removeStatement("request((" + reqSt + "),r)");
+                pEngine.removeStatement("request((" + reqSt + "),q)");
 			}
 			else if(offer.equals("false"))
 			{
@@ -1190,8 +1163,8 @@ class Controller
                             addToStore(unSupStr,offext);
                         }*/
                     }
-                    pEngine.removeStatement("request(" + reqSt + ",r)");
-                    pEngine.removeStatement("request(" + reqSt + ",q)");
+                    pEngine.removeStatement("request((" + reqSt + "),r)");
+                    pEngine.removeStatement("request((" + reqSt + "),q)");
 			    }
 			    else if(op.getClass() == (new String()).getClass())
 			    {
@@ -1414,5 +1387,10 @@ class Controller
     {
         pEngine.replaceStatement("location('" + loc[0] + "')");
         pEngine.replaceStatement("networkEssid('" + loc[1] + "')");
+    }
+
+    void assertCandidacyIn(String dest)
+    {
+        pEngine.addStatement("candidateInSphere(" + dest + ")");
     }
 }
