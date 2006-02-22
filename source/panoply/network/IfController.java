@@ -1,8 +1,11 @@
 package panoply.network;
 
 
+import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
+
+import sun.security.krb5.internal.crypto.n;
 
 public class IfController {
     private static boolean library_loaded = false;
@@ -60,17 +63,21 @@ public class IfController {
         
     }
 
-    protected native void ConfigureInterface(String dev, String cmd);
+    public InetAddress getBroadcastAddress()  {
+		try {
+			return Inet4Address.getByAddress(getBroadcastAddress(device));
+		} catch (UnknownHostException uhe) { return null; }
+    }
+	
+	protected native void ConfigureInterface(String dev, String cmd);
     
+    protected native byte[] getBroadcastAddress(String dev);
     public static void main(String args[]) {
         IfController iface = new IfController(args[0]);
-        try {
-            iface.SetIfParameters(InetAddress.getByName(args[1]), InetAddress
-                    .getByName(args[2]), InetAddress.getByName(args[3]),
-                    InetAddress.getByName(args[4]));
-        } catch (UnknownHostException e) {
-            // TODO Auto-generated catch block
-            e.printStackTrace();
-        }
-    }
+		byte bcbytes[] = iface.getBroadcastAddress(args[0]);
+		try {
+		InetAddress bc = Inet4Address.getByAddress(bcbytes);
+		System.out.println(bc.toString());
+		} catch (UnknownHostException uhe) { }
+	}
 }

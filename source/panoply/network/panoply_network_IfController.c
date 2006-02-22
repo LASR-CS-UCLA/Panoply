@@ -36,6 +36,7 @@ JNIEXPORT jbyteArray  JNICALL Java_panoply_network_IfController_getBroadcastAddr
   
   strcpy(ifr.ifr_name,iface);
   result = ioctl(fd, SIOCGIFBRDADDR, &ifr);
+  close(fd);
   struct sockaddr_in *bcsock =  (struct sockaddr_in *)&ifr.ifr_broadaddr;
   struct in_addr bcaddr = bcsock->sin_addr;
 
