@@ -25,6 +25,7 @@ public class Doorman extends EventReceiver implements Runnable {
     ExternalSphereInterface esi = null;
     JoinManager joinmgr;
     DiscoveryManager discmgr;
+	AdvertisementManager admgr;
     Thread dmthread;
     PriorityBlockingQueue eventQueue;
     Network isinet;
@@ -63,7 +64,7 @@ public class Doorman extends EventReceiver implements Runnable {
 
         // start the discovery and advertisement managers
         discmgr = new DiscoveryManager(this);	        
-        AdvertisementManager advertmgr = new AdvertisementManager(this);
+        admgr = new AdvertisementManager(this);
 
         // Start the join manager so we don't have to do lots of extra crypto later
         joinmgr = new JoinManager(this, sm);
@@ -205,6 +206,15 @@ public class Doorman extends EventReceiver implements Runnable {
                         }
 
                         continue;
+                    } else if (evt.getSubTypeVal() == EventSubType.ADVERTISING) {
+						if(evt instanceof AdvertisingControl) {
+							AdvertisingControl ac = (AdvertisingControl) evt;
+							if (((EventSubType) evt.attachment).val == EventSubType.STOP)
+                                admgr.stop(ac.getFlags());
+                            else if (((EventSubType) evt.attachment).val == EventSubType.START)
+                                admgr.start(ac.getFlags(), ac.getGid(), ac.getInterval(), ac.isRepeat());
+						}
+						continue;
                     } else if(evt.getSubTypeVal() == EventSubType.SUCCESS) {
 						if (evt instanceof JoinEvent) {
 							joinmgr.removeOutstandingJoin(((JoinEvent) evt).getNetwork());
