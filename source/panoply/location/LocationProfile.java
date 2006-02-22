@@ -3,7 +3,7 @@ package panoply.location;
 import panoply.utils.SortedNumericVector;
 
 public class LocationProfile {
-    SortedNumericVector distribution;
+    SortedNumericVector<Double> distribution;
 
     String locationName;
     double medianRssi;
