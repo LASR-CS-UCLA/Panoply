@@ -24,4 +24,5 @@ public interface AdvertisementInterface extends Runnable {
 	public void publishAdvertisement();
 	public void scheduleAdvertisement(long time, boolean repeat);
 	public void stopAdvertising();
+	public long getFlags();
 }
