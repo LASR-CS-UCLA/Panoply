@@ -46,7 +46,7 @@ public class EventSubType implements Serializable {
     public final static int OUT = 15;
     public final static int ERROR = 16;
     public final static int SUCCESS = 17;
-    public final static int FAILURE = 19;
+    public final static int FAILURE = 18;
     public final static int REFRESH = 19;
     
     public final static int VALUES = 20; //number of subtypes in use -- increment when new values are added
