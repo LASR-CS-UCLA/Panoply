@@ -16,7 +16,7 @@ import java.util.Hashtable;
  * create the debugging output.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.6 $
+ * @version $Revision: 1.7 $
  */
 
 public final class Debug {
@@ -86,7 +86,7 @@ public final class Debug {
 
    /**
     * Obtain the global debugging level of Conductor.
-    * @return The global debuggin level of Conductor.
+    * @return The global debugging level of Conductor.
     */
    public static final int getLevel() {
       return globalLevel;
@@ -95,7 +95,7 @@ public final class Debug {
    /**
     * Obtain the debugging level of a particular module.
     * @param module The name of the module.
-    * @return The debuggin level of the named module.
+    * @return The debugging level of the named module.
     */
    public static final int getLevel(String module) {
       if (module == null) {
@@ -115,7 +115,7 @@ public final class Debug {
     * exceeds the given level.
     * @param module The module in question.
     * @param threshold The threshold over which to print the message.
-    * @param msg The mssage to print.
+    * @param msg The message to print.
     */
    public static final void print(String module, int threshold, String msg) {
       print(module, threshold, msg, true, false);
@@ -146,7 +146,7 @@ public final class Debug {
     * exceeds the given level.  A newline is printed after the message.
     * @param module The module in question.
     * @param threshold The threshold over which to print the message.
-    * @param msg The mssage to print.
+    * @param msg The message to print.
     * @return No return value.
     */
    public static final void println(String module, int threshold, String msg) {
@@ -181,7 +181,7 @@ public final class Debug {
     * used.
     * @param module The module in question.
     * @param threshold The threshold over which to print the message.
-    * @param msg The mssage to print.
+    * @param msg The message to print.
     * @param newline Should a newline be printed?
     * @param timestamp Should a timestamp be printed?
     * @return No return value.
@@ -198,7 +198,7 @@ public final class Debug {
     * Unconditionally print the given debugging message.
     * A newline is optionally printed after the 
     * message.  A timestamp can optionally preceed the message.
-    * @param msg The mssage to print.
+    * @param msg The message to print.
     * @param newline Should a newline be printed?
     * @param timestamp Should a timestamp be printed?
     * @return No return value.

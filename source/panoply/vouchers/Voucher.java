@@ -76,6 +76,8 @@ import java.util.*;
 import java.io.*; //for ByteArray___Streams and Data___Streams
 import java.security.*;
 
+import panoply.utils.debug.Debug;
+
 //import javax.crypto.*;
 
 
@@ -493,10 +495,10 @@ public class Voucher
 		}//end while
 		if(done == 0) //not found
 		{
-			System.out.println("Could not find subfield with type " + code);
+            if(Debug.on) Debug.println("Could not find subfield with type " + code);
 			return null;
 		}
-		System.out.print("Found subfield of type " + code + " with value: ");
+        if(Debug.on) Debug.print(4,"Found subfield of type " + code + " with value: ");
     	printBytes(subfield);
 		return subfield;
     }//end getSubField method
@@ -518,7 +520,7 @@ public class Voucher
     {
     	int len = getOpaqueFieldSize();
 		byte[] opaque_field = getOpaqueField();
-		System.out.print("Opaque_Field before extract: ");
+        if(Debug.on) Debug.print(4,"Opaque_Field before extract: ");
 		printBytes(opaque_field);
 		int index = 0, done = 0;
 		byte[] subfield = null; 
@@ -563,7 +565,7 @@ public class Voucher
 		}//end while
 		if(done == 0) //not found
 		{
-			System.out.println("Could not find subfield with type " + code);
+            if(Debug.on) Debug.println("Could not find subfield with type " + code);
 			return null;
 		}
 		//byte[] copy = new byte[len - subfield_length - 2];
@@ -576,7 +578,7 @@ public class Voucher
             System.arraycopy(opaque_field, index + subfield_length + 2, 
                 copy, start_index, len - index - subfield_length - 2);
 		setOpaqueField(copy);
-		System.out.print("Extracted subfield of type " + code + " with value: ");
+        if(Debug.on) Debug.print(4,"Extracted subfield of type " + code + " with value: ");
     	printBytes(subfield);
 		return subfield;
     }//end extractSubField method
@@ -595,7 +597,7 @@ public class Voucher
     	{
     		value = new byte[0];
     	}
-    	System.out.print("Appending subfield of type " + code + " with value: ");
+        if(Debug.on) Debug.print(4,"Appending subfield of type " + code + " with value: ");
     	printBytes(value);
     	if(value.length > 255)
     	{
@@ -651,11 +653,11 @@ public class Voucher
 			data_out.close();
 		}catch(IOException io)
 		{
-			System.out.println("IOException getData "+ io);
+            if(Debug.on) Debug.println("IOException getData "+ io);
 		}//end catch
 		catch(Exception e)
 		{
-			System.out.println("Exception getData " + e);
+            if(Debug.on) Debug.println("Exception getData " + e);
 		}		
     	return byte_out.toByteArray();
     }//end getData method
@@ -702,11 +704,11 @@ public class Voucher
 			data_in.close();
 		}catch(IOException io)
 		{
-			System.out.println("IOException setData "+ io);
+            if(Debug.on) Debug.println("IOException setData "+ io);
 		}//end catch
 		catch(Exception e)
 		{
-			System.out.println("Exception setData " + e);
+            if(Debug.on) Debug.println("Exception setData " + e);
 		}
 		
 	}//end setData method
@@ -723,11 +725,11 @@ public class Voucher
     	{
     		if(a % 4 == 3)
     		{
-    			System.out.println(data[a]);
+                if(Debug.on) Debug.print(null,4,data[a] + "",false,false);
     		}//end if
     		else
     		{
-    			System.out.print(data[a] + " ");
+                if(Debug.on) Debug.print(null,4,data[a] + " ",false,false);
     		}//end else
     	}//end for
     }//end printData method
@@ -738,17 +740,17 @@ public class Voucher
     **/ 
     public void printFields()
     {
-//    	System.out.println("\n\n");
-    	System.out.println("Type: " + getType());
-    	System.out.println("Version: " + getVersion());
-    	System.out.println("Voucher_ID_Size: " + getVoucherIDSize());
-    	System.out.println("Voucher_ID: " + getVoucherID());
-    	System.out.println("Vouchee_ID_Size: " + getVoucheeIDSize());
-    	System.out.println("Vouchee_ID: " + getVoucheeID());
-    	System.out.println("Start: " + getStartDateAndTimeAsLong());
-    	System.out.println("End: " + getEndDateAndTimeAsLong());
-    	System.out.println("Opaque_Size: " + getOpaqueFieldSize());
-    	System.out.println("Opaque_Field: " + getOpaqueField());
+//    	if(Debug.on) Debug.println("\n\n");
+        if(Debug.on) Debug.println("Type: " + getType());
+        if(Debug.on) Debug.println("Version: " + getVersion());
+        if(Debug.on) Debug.println("Voucher_ID_Size: " + getVoucherIDSize());
+        if(Debug.on) Debug.println("Voucher_ID: " + getVoucherID());
+        if(Debug.on) Debug.println("Vouchee_ID_Size: " + getVoucheeIDSize());
+        if(Debug.on) Debug.println("Vouchee_ID: " + getVoucheeID());
+        if(Debug.on) Debug.println("Start: " + getStartDateAndTimeAsLong());
+        if(Debug.on) Debug.println("End: " + getEndDateAndTimeAsLong());
+        if(Debug.on) Debug.println("Opaque_Size: " + getOpaqueFieldSize());
+        if(Debug.on) Debug.println("Opaque_Field: " + getOpaqueField());
     }//end printFields method
     
     
@@ -760,9 +762,9 @@ public class Voucher
     {
     	for(int a = 0; a < value.length; a++)
     	{
-    		System.out.print(value[a] + ",");
+            if(Debug.on) Debug.print(null,4,value[a] + ",",false,false);
     	}//end for
-    	System.out.println();
+        if(Debug.on) Debug.println(4,"");
     }//end printBytes method
     
     
@@ -779,16 +781,16 @@ public class Voucher
 			MessageDigest md = MessageDigest.getInstance("MD5");
 			md.update(data);
 			digest = md.digest();
-			System.out.print("created digest:");
+            if(Debug.on) Debug.print(4,"created digest:");
 			Voucher.printBytes(digest);
 		}
 		catch(NoSuchAlgorithmException nsae)
 		{
-			System.out.println("digest error: " + nsae);
+            if(Debug.on) Debug.println("digest error: " + nsae);
 		}
 		catch(Exception e)
 		{
-			System.out.println("digest error: " + e);
+            if(Debug.on) Debug.println("digest error: " + e);
 		}
 		return digest;
 		
@@ -810,17 +812,17 @@ public class Voucher
 			s.update(digest);              // Data to sign; can throw SignatureException			
 			byte[] signature = s.sign();
 			
-			System.out.print("Signed digest: ");
+            if(Debug.on) Debug.print(4,"Signed digest: ");
 			printBytes(signature);
 			
 			appendSubField((byte) VoucherOptions.SIGNATURE, signature);
 		}catch(SignatureException se)
 		{
-			System.out.println("In sign(): " + se);
+            if(Debug.on) Debug.println("In sign(): " + se);
 		}
 		catch(Exception e)
 		{
-			System.out.println("In sign(): " + e);
+            if(Debug.on) Debug.println("In sign(): " + e);
 		}
 	}//end sign method
 	
@@ -842,7 +844,7 @@ public class Voucher
 			byte[] signature = extractSubField((byte) VoucherOptions.SIGNATURE);
 			if(signature == null)
 			{
-				System.out.println("This Voucher was not signed. It cannot be verified");
+                if(Debug.on) Debug.println("This Voucher was not signed. It cannot be verified");
 				return false;		
 			}
 			byte[] data = digest();
@@ -851,19 +853,19 @@ public class Voucher
 			check = s.verify(signature);       // Verify signature data
 		}catch(SignatureException se)
 		{
-			System.out.println("In verify(): " + se);
+            if(Debug.on) Debug.println("In verify(): " + se);
 		}
 		catch(Exception e)
 		{
-			System.out.println("In verify(): " + e);
+            if(Debug.on) Debug.println("In verify(): " + e);
 		}
 		if(check == true)
 		{
-			System.out.println("Voucher Verification Succeeded.\n");
+            if(Debug.on) Debug.println("Voucher Verification Succeeded.\n");
 		}//end if
 		else
 		{
-			System.out.println("Voucher Verification Failed.");
+            if(Debug.on) Debug.println("Voucher Verification Failed.");
 		}//end else
 		return check;
 	}//end verify method
@@ -879,14 +881,14 @@ public class Voucher
 		{
 			field = new byte[1];
 			field[0] = VoucherOptions.FULL_RIGHTS;
-			System.out.println("This Voucher Grants Full Rights");
+            if(Debug.on) Debug.println("This Voucher Grants Full Rights");
 		}
 		else
 		{
 			field = getSubField(VoucherOptions.RIGHTS);
 			if(field == null)
 			{
-				System.out.println("This Voucher Grants No Rights");
+                if(Debug.on) Debug.println("This Voucher Grants No Rights");
 			}
 		}
 		return (field);
