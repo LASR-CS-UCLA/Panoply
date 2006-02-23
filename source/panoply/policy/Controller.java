@@ -730,7 +730,8 @@ class Controller
 		        reply.addEntry("",index);
 		        reply.setOption(st,index);
 				markedForRemoval.add(ind);
-                // MODIFY this while loop.
+                // No need to unify the request (plus extras) strings with the binding (from hashtable 'st'),
+                // because we do that while processing the offer
                 while(offst.hasMoreTokens())
                 {
                     String ofex = offst.nextToken();
@@ -738,8 +739,6 @@ class Controller
                 }
 		    }
 		}
-        Vector recv = new Vector(0,1);
-        Vector recvs = new Vector(0,1);
 		for(int i=0;i<markedForRemoval.size();i++)
 		{
 			requestsRecv.remove(markedForRemoval.elementAt(i));
@@ -759,11 +758,13 @@ class Controller
 	{
 		NegotiationMessage reply = createMessage(NegotiationMessageType.OFFER);
 
-		String query = generateLocalQuery(req,-1);
-		QueryResult res = pEngine.queryResult("",query);
+		String query;
+        QueryResult res;
+        //query = generateLocalQuery(req,-1);
+		//res = pEngine.queryResult("",query);
         int[] ids = req.entryIDs();
-		if(res.count == -1)
-		{
+		//if(res.count == -1)
+		//{
 			String rqent[] = req.entries();
 			for(int i=0;i<req.numberOfEntries();i++)
 			{
@@ -874,7 +875,7 @@ class Controller
 					}
 				}
 				// Can always queue these up since there is going to be at least one unsatisfiable request
-				if(res.count == 0)
+                if(res.count == 0)
 					setReqStatus(ids[i],"true",RECV);
 				if(res.count > 0)
 					setReqStatus(ids[i],res.result,RECV);
@@ -885,10 +886,11 @@ class Controller
 				reply = clearOffersToMessage(reply);
 			}
 			return reply;
-		}
+		//}
 		// Effectively else condition below, since there is a 'return' at the end of the 'if' above.
-		if(res.count >= 0)
+		/*if(res.count >= 0)
 		{
+            System.out.println("REQUEST RECV: " + query + res);
 			for(int i=0;i<req.numberOfEntries();i++)
 			{
 				if(req.getOption(ids[i]) == null || (req.getOption(ids[i])).equals("r"))
@@ -918,7 +920,7 @@ class Controller
 			}
 			reply = clearOffersToMessage(reply);
 		}
-		return reply;
+		return reply;*/
 	}
 
     public NegotiationMessage handleExtra(NegotiationMessage nm, int id, String ext)
