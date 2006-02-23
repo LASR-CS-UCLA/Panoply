@@ -19,6 +19,8 @@ import panoply.utils.debug.*;
 
 
 public class SemanticLocationScanner extends EventReceiver implements Runnable {
+    final static String ModuleName = "SemanticLocationScanner";
+
     boolean assertionsEnabled;
 
     static Vector<File> locationFiles = new Vector<File>();
@@ -80,13 +82,13 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
     }
 
     public void start() {
-	if(Debug.on) Debug.println("Starting SemanticLocationScanner");
+	if(Debug.on) Debug.println(ModuleName, Debug.INFO, "Starting...");
 	slsThread = new Thread(this, "SemanticLocationScanner Thread");
 	slsThread.start();
     }
 
     public void stop() {
-	if(Debug.on) Debug.println("Stopping SemanticLocationScanner");
+	if(Debug.on) Debug.println(ModuleName, Debug.INFO, "Stopping..");
 	slsThread = null;
 	//eventQueue.notifyAll();
     }
@@ -128,34 +130,42 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 	    assert event != null : "event != null";
 
 	    if(scanning && event.getSubTypeVal() == EventSubType.DISCOVERY) {
-		if(Debug.on) Debug.println("Processing measurement");
-		processMeasurement((BeaconMeasurement)event.getAttachment());
+		if(Debug.on) Debug.println(ModuleName, Debug.MOREINFO,
+					   "Processing measurement");
+		recordMeasurement((BeaconMeasurement)event.getAttachment());
 	    } else if(event.getUserType() != null &&
 		      event.getUserType().equals("SLSControl")) {
-		if(Debug.on) Debug.println("Processing command.");
+		if(Debug.on) Debug.println(ModuleName, Debug.MOREINFO,
+					   "Processing command.");
 		processCommand((String) event.getAttachment());
 	    }
 
 	}
-	if(Debug.on) Debug.println("SemanticLocationScanner stopped");
+	if(Debug.on) Debug.println(ModuleName, Debug.INFO, "stopped");
     }
-
-    public void processMeasurement(BeaconMeasurement bm) {
+    
+    public void recordMeasurement(BeaconMeasurement bm) {
 	WiFiReading wfr;
 	
 	try {
 	    for(BeaconReading br : bm.getReadings()) {
 		wfr = (WiFiReading) br;
 		
-		bufferedWriter.write(bm.getTimestamp() + "\t" +
-				     wfr.getBssid() + "\t" +
-				     wfr.getNormalizedSignalStrength() + "\t" +
-				     wfr.getRssi() + "\t" + 
-				     wfr.getSsid() + "\t" +
-				     tag + "\n");
+		if(wfr.isInfrastructureMode()) {
+		    bufferedWriter.write(bm.getTimestamp() + "\t" +
+					 wfr.getBssid() + "\t" +
+					 wfr.getNormalizedSignalStrength() +
+					 "\t" +
+					 wfr.getRssi() + "\t" + 
+					 wfr.getSsid() + "\t" +
+					 tag + "\n");
+		    bufferedWriter.flush();
+		} else if(Debug.on)
+		    Debug.println(ModuleName, Debug.MOREINFO,
+				  "Reading is not infrastructure mode. " +
+				  "Skipping...");
 	    }
-	    bufferedWriter.flush();
-
+	    
 	} catch (Exception e) {
 	    e.printStackTrace();
 	}
@@ -181,12 +191,14 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
     }
     
     public void beginScan(String location) {
-	if(Debug.on) Debug.println("Beginning scan for: \"" + location + "\"");
+	if(Debug.on) Debug.println(ModuleName, Debug.INFO,
+				   "Beginning scan for: \"" + location + "\"");
 	currentLocation = location;
 	macEntrys.clear();
 
 	file = new File(traceDir, location + ".trace");
-	if(Debug.on) Debug.println("Writing to: " + file.getAbsoluteFile());
+	if(Debug.on) Debug.println(ModuleName, Debug.INFO, 
+				   "Writing to: " + file.getAbsoluteFile());
 	try {
 	    bufferedWriter = new BufferedWriter(new FileWriter(file, true));
 	} catch (Exception e) {
@@ -201,7 +213,7 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
     }
 
     public void endScan() {
-	if(Debug.on) Debug.println("Ending scan.");
+	if(Debug.on) Debug.println(ModuleName, Debug.INFO, "Ending scan.");
 	String mac;
 	File f;
 	BufferedWriter bw;
@@ -225,16 +237,16 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 
 	macEntrys.clear();
 	scanning = false;
-	if(Debug.on) Debug.println("Scan ended.");
+	if(Debug.on) Debug.println(ModuleName, Debug.INFO, "Scan ended.");
     }
 
     public void pauseScan() {
 	scanning = false;
-	if(Debug.on) Debug.println("Scan paused.");
+	if(Debug.on) Debug.println(ModuleName, Debug.INFO, "Scan paused.");
     }
 
     public void resumeScan() {
-	if(Debug.on) Debug.println("Resuming scan.");
+	if(Debug.on) Debug.println(ModuleName, Debug.INFO, "Resuming scan.");
 	scanning = true;
     }
 
@@ -246,7 +258,7 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 
     public void beginTag(String tag) {
 	if(tagging && Debug.on)
-	    Debug.println("SemanticLocationScanner", Debug.WARNING,
+	    Debug.println(ModuleName, Debug.WARNING,
 			  "Warning: Already tagging with \"" + tag + "\""); 
 	tagging = true;
 	this.tag = tag;
