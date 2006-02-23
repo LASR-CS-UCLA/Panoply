@@ -28,8 +28,7 @@ public class UCLAWLANAuthenticator implements Runnable {
 		 mySM = sm;
 		 username = SpherePrefs.getProperty("UCLAWLAN.username", "username");
 		 password = SpherePrefs.getProperty("UCLAWLAN.password", "password");
-		 username = "kfe";
-		 password = "tur1ng";
+		 
 		 
 		 if(username !=null && password !=null)
 			 command  = new String[] {"/usr/local/bin/vpnclient", "connect", "UCLAVPN","user",username,"pwd",password};
@@ -53,12 +52,12 @@ public class UCLAWLANAuthenticator implements Runnable {
 		    br = new BufferedReader(new InputStreamReader(is));
 			bw = new BufferedWriter(new OutputStreamWriter(os));
 			tmp = br.readLine();
-			System.out.println(tmp);
+			//System.out.println(tmp);
 			bw.write("y\n");
 	        while(true) {
 			while(br.ready()){
 	                tmp = br.readLine();
-					System.out.println(tmp);
+					if(Debug.on) Debug.print("UCLAWLANAuthenticator",Debug.INFO,tmp);
 	            }
 			
 			

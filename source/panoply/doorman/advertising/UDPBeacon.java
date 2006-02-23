@@ -1,8 +1,9 @@
 package panoply.doorman.advertising;
-
 import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
+
+
 
 import panoply.doorman.Doorman;
 import panoply.event.AdvertisingControl;
@@ -18,7 +19,7 @@ public class UDPBeacon implements AdvertisementInterface {
 	public static int    BC_SPHERE_PORT = 5570;
 	boolean killthread = false;
 	DatagramSocket s;
-	
+
 	public UDPBeacon() {
 		try  {
 	            s = new DatagramSocket();
