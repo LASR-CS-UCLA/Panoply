@@ -50,7 +50,9 @@ public class LocationProfile {
     }
 
     public double voteOn(double rssi) {
-	return Math.abs(rssi - medianRssi) / standardDeviationRssi;
+	if(standardDeviationRssi == 0)
+	    return rssi == medianRssi ? 1 : 0;
+	return 1 / Math.exp(Math.abs(rssi-medianRssi) / standardDeviationRssi);
     }
 
     public double getMedian() {
