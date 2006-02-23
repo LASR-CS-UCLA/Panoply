@@ -69,7 +69,7 @@ class Negotiation extends Thread
         controller.addDstToFile(nm.getSrc());
         //create message queue
         mQueue = new PriorityBlockingQueue<NegotiationMessage>(100);
-        mQueue.offer(nm);
+        handleMessage(nm);
 	}
 	
 	public Negotiation(PolicyManager pm, NegotiationMessage nm, Object attachment)
@@ -85,7 +85,7 @@ class Negotiation extends Thread
         controller.addDstToFile(nm.getSrc());
         //create message queue
         mQueue = new PriorityBlockingQueue<NegotiationMessage>(100);
-        mQueue.offer(nm);
+        handleMessage(nm);
     }
 
     // Temporary placeholder for getting Policy Manager
@@ -136,7 +136,9 @@ class Negotiation extends Thread
             if(mrecv == null)
             { //nothing in the queue
                 try {
-                    Thread.sleep(1000); //yield to other threads
+                    synchronized(mQueue) {
+                        mQueue.wait();
+                    }
                 } catch (InterruptedException e) {} 
                 continue; 
             } else
@@ -164,7 +166,10 @@ class Negotiation extends Thread
 	
 	public void handleMessage(NegotiationMessage nme)
 	{
-	    mQueue.offer(nme);
+        synchronized(mQueue) {
+            mQueue.offer(nme);
+            mQueue.notifyAll();
+        }
 	}
 	
 	public NegotiationMessage processMessage(NegotiationMessage mesg)

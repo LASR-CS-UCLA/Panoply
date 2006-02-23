@@ -369,7 +369,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
                     queueEvent(((DirectedEvent) evt).extractEvent());
                 else
                     if(Debug.on)
-                        Debug.println("Policy Manager: Don't know what to do with this event! Discarding. ");
+                        Debug.println(4,"Policy Manager: Don't know what to do with a <" + evt + "> event! Discarding.");
                 }catch(Exception e){}
             }
         }
@@ -463,8 +463,8 @@ public class PolicyManager extends EventReceiver implements Runnable {
     public void queueEvent(Event evt)
     {
         synchronized(eventQueue) {
-        eventQueue.offer(evt);
-        eventQueue.notifyAll();
+            eventQueue.offer(evt);
+            eventQueue.notifyAll();
         }
     }
     
