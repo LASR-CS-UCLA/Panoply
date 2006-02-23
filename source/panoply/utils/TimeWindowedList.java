@@ -40,13 +40,3 @@ public class TimeWindowedList extends ArrayList {
         return retobjs;
     }
 }
-    class TimeIndexedElement { 
-        long time = 0;
-        Object obj;
-        public TimeIndexedElement(Object o) {
-            time = System.currentTimeMillis();
-            obj = o;
-        }
-        
-    }
-

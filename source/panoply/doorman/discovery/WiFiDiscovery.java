@@ -102,7 +102,7 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
 		
 		evt = new Event(new EventType(EventType.EXTERNAL),
 				new EventSubType(EventSubType.DISCOVERY));
-		evt.setAttachment(m.getReadings());
+		evt.setAttachment(m);
 	    
 		if(Debug.on) Debug.println("WiFiDiscovery", Debug.DETAIL,"Queueing measurements");
 		dm.queueEvent(evt);

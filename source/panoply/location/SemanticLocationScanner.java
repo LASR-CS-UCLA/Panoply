@@ -9,6 +9,7 @@ import java.util.Vector;
 import java.util.StringTokenizer;
 import java.util.concurrent.PriorityBlockingQueue;
 
+import org.placelab.core.BeaconMeasurement;
 import org.placelab.core.BeaconReading;
 import org.placelab.core.WiFiReading;
 
@@ -21,9 +22,10 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
     boolean assertionsEnabled;
 
     static Vector<File> locationFiles = new Vector<File>();
-    static String defaultDatabaseDirName = "/home/matt/wifi-test/MAC-Database";
+    static String defaultDatabaseDirName = "/home/matt/wifi-test/LocationDB";
     static String databaseDirName;
     static File databaseDir;
+    static File traceDir;
 
     Thread slsThread;
     PriorityBlockingQueue<Event> eventQueue;
@@ -33,6 +35,11 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
     boolean scanning;
     String currentLocation;
     HashMap<String,Vector<String>> macEntrys;
+    boolean tagging;
+    String tag;
+
+    File file;
+    BufferedWriter bufferedWriter;
     
     public void init() {
 	assertionsEnabled = false;
@@ -50,10 +57,20 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 						  defaultDatabaseDirName);
 
 	databaseDir = new File(databaseDirName);
-	assert databaseDir.isDirectory() : "databaseDir.isDirectory()";
+	assert databaseDir != null: "databaseDir != null";
+	assert databaseDir.isDirectory(): "databaseDir.isDirectory()";
+	assert databaseDir.canWrite(): "databaseDir.canWrite()";
+	
+	traceDir = new File(databaseDir, "NewTraces");
+	assert traceDir.isDirectory() || traceDir.mkdir():
+	    "traceDir.isDirectory() || traceDir.mkdir()";
+	assert traceDir.canWrite(): "traceDir.canWrite()";
 
 	macEntrys = new HashMap<String,Vector<String>>();
 	scanning = false;
+
+	tag = "NoTag";
+	tagging = false;
     }
 
     public SemanticLocationScanner(SphereManager sm) {
@@ -111,17 +128,37 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 	    assert event != null : "event != null";
 
 	    if(scanning && event.getSubTypeVal() == EventSubType.DISCOVERY) {
-		if(Debug.on) Debug.println("Processing readings");
-		processReadings((BeaconReading[]) event.getAttachment());
+		if(Debug.on) Debug.println("Processing measurement");
+		processMeasurement((BeaconMeasurement)event.getAttachment());
 	    } else if(event.getUserType() != null &&
 		      event.getUserType().equals("SLSControl")) {
 		if(Debug.on) Debug.println("Processing command.");
 		processCommand((String) event.getAttachment());
 	    }
 
-
 	}
 	if(Debug.on) Debug.println("SemanticLocationScanner stopped");
+    }
+
+    public void processMeasurement(BeaconMeasurement bm) {
+	WiFiReading wfr;
+	
+	try {
+	    for(BeaconReading br : bm.getReadings()) {
+		wfr = (WiFiReading) br;
+		
+		bufferedWriter.write(bm.getTimestamp() + "\t" +
+				     wfr.getBssid() + "\t" +
+				     wfr.getNormalizedSignalStrength() + "\t" +
+				     wfr.getRssi() + "\t" + 
+				     wfr.getSsid() + "\t" +
+				     tag + "\n");
+	    }
+	    bufferedWriter.flush();
+
+	} catch (Exception e) {
+	    e.printStackTrace();
+	}
     }
 
     public void processReadings(BeaconReading[] brs) {
@@ -147,6 +184,15 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 	if(Debug.on) Debug.println("Beginning scan for: \"" + location + "\"");
 	currentLocation = location;
 	macEntrys.clear();
+
+	file = new File(traceDir, location + ".trace");
+	if(Debug.on) Debug.println("Writing to: " + file.getAbsoluteFile());
+	try {
+	    bufferedWriter = new BufferedWriter(new FileWriter(file, true));
+	} catch (Exception e) {
+	    e.printStackTrace();
+	}
+
 	scanning = true;
     }
 
@@ -162,7 +208,7 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 	
 	for(Object obj : macEntrys.keySet()) {
 	    mac = (String) obj;
-	    f = new File(databaseDir, mac);
+	    f = new File(traceDir, mac);
 	    if(Debug.on) Debug.println("Writing file:" + f.getAbsoluteFile());
 	    try {
 		bw = new BufferedWriter(new FileWriter(f, true));
@@ -198,6 +244,22 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 	if(Debug.on) Debug.println("Scan aborted.");
     }
 
+    public void beginTag(String tag) {
+	if(tagging && Debug.on)
+	    Debug.println("Warning: Already tagging with \"" + tag + "\""); 
+	tagging = true;
+	this.tag = tag;
+    }
+
+    public void endTag() {
+	tag = "NoTag";
+	tagging = false;
+    }
+
+    public void processTraces() {
+	new TraceProcessor(databaseDirName);
+    }
+
     public void processCommand(String s) {
 	assert s != null : "s != null";
 	StringTokenizer st = new StringTokenizer(s);
@@ -218,6 +280,12 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 		resumeScan();
 	    } else if(cmd.equalsIgnoreCase("abortScan")) {
 		abortScan();
+	    } else if(cmd.equalsIgnoreCase("beginTag")) {
+		beginTag(st.nextToken());
+	    } else if(cmd.equalsIgnoreCase("endTag")) {
+		endTag();
+	    } else if(cmd.equalsIgnoreCase("processTraces")) {
+		processTraces();
 	    } else {
 		System.out.println("Unrecognized command: \"" + cmd + "\""); 
 	    }

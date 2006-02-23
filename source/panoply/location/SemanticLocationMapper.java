@@ -17,6 +17,7 @@ import java.util.Iterator;
 import java.util.Set;
 import java.util.Vector;
 
+import org.placelab.core.BeaconMeasurement;
 import org.placelab.core.BeaconReading;
 import org.placelab.core.WiFiReading;
 
@@ -28,10 +29,12 @@ import panoply.utils.debug.*;
 public class SemanticLocationMapper extends EventReceiver implements Runnable {
     boolean assertionsEnabled;
     
-    HashMap<String,HashMap<String,Vector<Double>>> macLocs;
-    HashMap<String,Vector<String>> locMacs;
-    HashMap<String,SemanticSignalRange> sigRanges;
-    HashMap<String,Double> candidates;
+    Database db;
+    
+    //    HashMap<String,HashMap<String,Vector<Double>>> macLocs;
+    //    HashMap<String,Vector<String>> locMacs;
+    //HashMap<String,SemanticSignalRange> sigRanges;
+    //    HashMap<String,Double> candidates;
     HashMap<String,String> locSSIDs;
     
     final static String TheVoid = "TheVoid";
@@ -40,9 +43,9 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
     String incumbent;
     
     static Vector<File> locationFiles = new Vector<File>();
-    static String defaultDatabaseDirName = "/home/matt/wifi-test/MAC-Database";
+    static String defaultDatabaseDirName = "LocationDB";
     String databaseDirName;
-    File databaseDir;
+    //    File databaseDir;
     
     static int defaultVersion = 1;
     int version; 
@@ -61,14 +64,15 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	assertionsEnabled = false;
 	assert assertionsEnabled = true;
 	if(Debug.on && !assertionsEnabled)
-	    Debug.println("Warning: SemanticLocationMapper contains " +
+	    Debug.println(Debug.WARNING, 
+			  "Warning: SemanticLocationMapper contains " +
 			  "assertions, but assertions are not\nenabled.  " +
 			  "you can enable them with java -ea");
 	
-	macLocs = new HashMap<String,HashMap<String,Vector<Double>>>();
-	locMacs = new HashMap<String,Vector<String>>();
-	sigRanges = new HashMap<String,SemanticSignalRange>();
-	candidates = new HashMap<String,Double>();
+	//macLocs = new HashMap<String,HashMap<String,Vector<Double>>>();
+	//locMacs = new HashMap<String,Vector<String>>();
+	//sigRanges = new HashMap<String,SemanticSignalRange>();
+	//candidates = new HashMap<String,Double>();
 	locSSIDs = new HashMap<String,String>();
 	
 	incumbent = TheVoid;
@@ -85,10 +89,14 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	
 	timeout = SpherePrefs.getIntProperty("SemanticLocationMapperTimeout",
 					     (int) windowSize);
+
+	databaseDirName = SpherePrefs.getProperty("LocationMapperTestAppDBdir",
+						  defaultDatabaseDirName);
 	
 	version = SpherePrefs.getIntProperty("SemanticLocationMapperVersion",
 					     0);
 	
+	locSSIDs.put("TheVoid", "UCLAWLAN");
 	locSSIDs.put("TheVoid", "");
 	locSSIDs.put("BoelterGarden", "CSD");
 	locSSIDs.put("InvertedFountain", "UCLAWLAN");
@@ -102,6 +110,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	locSSIDs.put("BombShelter", "UCLAWLAN");
 	locSSIDs.put("Kleinrock", "CSD");
 	locSSIDs.put("KevinsApartment", "saltair");
+
 	locSSIDs.put("KevinsBedroom", "saltair");
 	locSSIDs.put("Boelter4750", "CSD");
     }
@@ -111,30 +120,16 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	this.sm = sm;
 	sm.queueEvent(new RegistryEvent(this));
 	
-	loadLocationFiles(getLocationFiles());
-	loadSignalRanges();
+
+	db = new Database();
+	db.importDB(databaseDirName);
+
+	    //loadLocationFiles(getLocationFiles());
+	    //loadSignalRanges();
 	
 	start();
     }
     
-    public SemanticLocationMapper(SphereManager sm,
-				  Vector<File> locationFiles) {
-	init();
-	this.sm = sm;
-	sm.queueEvent(new RegistryEvent(this));
-	
-	loadLocationFiles(locationFiles);
-	loadSignalRanges();
-	
-	start();
-    }
-    
-    public SemanticLocationMapper(Vector<File> locationFiles) {
-	init();
-	loadLocationFiles(locationFiles);
-	loadSignalRanges();
-    }
-	
     public int[] getEventInterest() {
 	return new int[] {EventType.EXTERNAL}; 
     }
@@ -153,13 +148,15 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
     }
 	
     public void start() {
-	if(Debug.on) Debug.println("Starting SemanticLocationMapper");
+	if(Debug.on)
+	    Debug.println(Debug.INFO, "Starting SemanticLocationMapper");
 	slmThread = new Thread(this, "SemanticLocationMapper Thread");
 	slmThread.start();
     }
 	
     public void stop() {
-	if(Debug.on) Debug.println("Stopping SemanticLocationMapper");
+	if(Debug.on)
+	    Debug.println(Debug.INFO, "Stopping SemanticLocationMapper");
 	slmThread = null;
     }
 	
@@ -168,6 +165,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	String winner = null;
 	String[] result = null;
 	BeaconReading[] brs = null;
+	BeaconMeasurement bm = null;
 		
 	while(slmThread == Thread.currentThread()) {
 	    synchronized(eventQueue) {
@@ -179,14 +177,21 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		    } catch (InterruptedException e) {
 			e.printStackTrace();
 		    }
+		    if(Debug.on)
+			Debug.println("SemanticLocationMapper", Debug.DETAIL,
+				      "event queue polling...");
 		}
+		if(Debug.on)
+		    Debug.println("SemanticLocationMapper", Debug.DETAIL,
+				  "Got Event");
 	    }
 	    assert event != null : "event != null";
 			
-	    brs = (BeaconReading[]) event.getAttachment();
+	    bm = (BeaconMeasurement) event.getAttachment();
+	    brs = bm.getReadings();
 			
 	    if(Debug.on && brs == null) {
-		Debug.println("SemanticLocationMapper: " +
+		Debug.println("SemanticLocationMapper", Debug.WARNING,
 			      "Event attachment is null! " + 
 			      "Inserting anyway.");
 	    }
@@ -197,35 +202,39 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	    brs = brb.toArray();
 	    if(brs == null) {
 		if(Debug.on)
-		    Debug.println("SemanticLocationMapper: " +
+		    Debug.println("SemanticLocationMapper", Debug.WARNING,
 				  "BeaconReadingBuffer is empty. " +
 				  "Cannot estimate location. " +
 				  "Continuing...");
 		continue;
 	    }
 			
-	    if(Debug.on) Debug.println("BeaconReadingBuffer Size: " +
+	    if(Debug.on) Debug.println("SemanticLocationMapper", Debug.INFO,
+				       "BeaconReadingBuffer Size: " +
 				       brs.length);
 			
 	    switch(version) {
 	    case 0:
-		Debug.println("No version specified in Panoply.properties\n" +
+		Debug.println("SemanticLocationMapper", Debug.WARNING,
+			      "No version specified in Panoply.properties\n" +
 			      "Please set SemanticLocationMapperVersion\n" + 
 			      "Using version 1");
 	    case 1:
-		winner = estimateLocation01(brs);
+		//winner = estimateLocation01(brs);
 		break;
 	    case 2:
 		winner = estimateLocation02(brs);
 		break;
 	    case 3:
 		winner = estimateLocation03(brs);
+	    case 4:
+		winner = estimateLocation03(brs);
 		break;
 	    default:
 		assert false : "version is valid";
 	    }
 	    assert winner != null : "winner != null";
-			
+	    
 	    result = new String[2];
 			
 	    result[0] = winner;
@@ -238,10 +247,12 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 
 	    incumbent = winner;
 	}
-	if(Debug.on) Debug.println("SemanticLocationMapper stopped");
+	if(Debug.on)
+	    Debug.println(Debug.INFO, "SemanticLocationMapper stopped");
     }
 	
-    public void loadLocationFiles(Vector<File> locationFiles) {
+    /*    public void loadLocationFiles(Vector<File> locationFiles) {
+	Long timestamp;
 	String location = null;
 	HashMap<String,Vector<Double>> locSigVectors;
 	Double signalStrength = null;
@@ -267,8 +278,16 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 			
 	    try {
 		st = new StreamTokenizer(new FileReader(f));
-				
+		st.wordChars(':',':');
+
 		while(st.nextToken() != StreamTokenizer.TT_EOF) {
+		    if(version >= 4) {
+			assert st.ttype == st.TT_NUMBER :
+			"st.ttype == TT_NUMBER";
+			timestamp = (long)st.nval;
+			st.nextToken();
+		    }
+
 		    assert st.ttype == st.TT_WORD : "st.ttype == TT_WORD";
 		    location = st.sval;
 					
@@ -290,9 +309,9 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		e.printStackTrace();
 	    }
 	}
-    }
+	}*/
 	
-    public void loadSignalRanges() {
+    /*    public void loadSignalRanges() {
 	String mac;
 	HashMap locationSet;
 	String location = null;
@@ -323,16 +342,20 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		locMacs.get(location).add(mac);
 	    }
 	}
-    }
+	}*/
     
     public String estimateLocation03(BeaconReading[] brs) {
 	WiFiReading wfr;
 	String mac;
-	String location;
+	//	String location;
 	int signalStrength;
 
-	SemanticSignalRange sigRange;
-	SemanticSignalRange antiSigRange;
+	LocationProfile lp;
+	double median;
+	double standardDeviation;
+
+	//	SemanticSignalRange sigRange;
+	//	SemanticSignalRange antiSigRange;
 
 	HashMap<String,Double> locVotes = new HashMap<String,Double>();
 	locVotes.put(TheVoid, voidThreshold);
@@ -347,43 +370,49 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	    mac = wfr.getBssid();
 	    signalStrength = wfr.getRssi();
 
-	    if(macLocs.containsKey(mac)) {
-		for(Object loc : locMacs.keySet()) {
-		    location = (String) loc;
+	    if(db.containsMac(mac)) {
+		for(String location : db.listLocations()) {
+		    //    location = (String) loc;
 		    if(location.startsWith(Anti)) continue;
 
 		    vote = 0;
 
-		    if(macLocs.get(mac).containsKey(location)) {
+		    if(db.containsMacLocation(mac,location)) {
 			//			if (Debug.on)
 			//  Debug.println(mac+" contains key "+location);
-			sigRange = sigRanges.get(mac + location);
-			assert sigRange != null : "sigRange != null";
+			lp = db.getLocationProfile(mac, location);
+			//sigRange = sigRanges.get(mac + location);
+			//assert sigRange != null : "sigRange != null";
 			
-			vote = sigRange.voteOn(signalStrength);
-			
-			if(macLocs.get(mac).containsKey(Anti + location)) {
+			//vote = sigRange.voteOn(signalStrength);
+			vote = lp.voteOn(signalStrength);
+
+			if(db.containsMacLocation(mac, Anti+location)) {
 			    //  if(Debug.on)
 			    //Debug.println(mac+" also contains key "+Anti+location);
-			    antiSigRange = sigRanges.get(mac + Anti +location);
-			    assert antiSigRange != null:"antiSigRange != null";
+			    lp = db.getLocationProfile(mac, Anti+location);
+			    //antiSigRange = sigRanges.get(mac + Anti +location);
+			    //			    assert antiSigRange != null:"antiSigRange != null";
+			    vote -= lp.voteOn(signalStrength);
 			    //vote -= 0.5 * antiSigRange.voteOn(signalStrength);
-			    vote -= 0.75 * antiSigRange.voteOn(signalStrength);
 			}
-		    } else if(macLocs.get(mac).containsKey(Anti + location)){
+		    } else if(db.containsMacLocation(mac, Anti+location)){
 			//		if(Debug.on)
 			//  Debug.println(mac+" only contains key "+Anti+location);
-			antiSigRange = sigRanges.get(mac + Anti + location);
-			assert antiSigRange != null : "sigRange != null";
+			//			antiSigRange = sigRanges.get(mac + Anti + location);
+			//assert antiSigRange != null : "sigRange != null";
+			lp = db.getLocationProfile(mac, Anti+location);
 			
-			vote -= antiSigRange.voteOn(signalStrength);
+			vote -= lp.voteOn(signalStrength);
 		    }
 		    
 		    if(locVotes.containsKey(location))
 			vote += locVotes.get(location);
 		    locVotes.put(location, vote);
 		}
-	    } else if(Debug.on) Debug.println("MAC: "+ mac+" not in database");
+	    } else if(Debug.on)
+		Debug.println("SemanticLocationMapper", Debug.EXTRAINFO,
+			      "MAC: "+ mac+" not in database");
 	}
 
 	winners = tallyVotes(locVotes);
@@ -392,23 +421,21 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	assert winners != null : "winners != null";
 	assert winners.size() > 0 : "winners.size() > 0";
 
-	if(winners.size()>1 && winners.contains(TheVoid)) { //don't pick the void if we have
-														  //an alternative
-		winners.remove(TheVoid);
-	}
-	
 	if(winners.size() == 1) {
 	    winner = winners.firstElement();
 	} else if(winners.contains(incumbent)) {
-	    if(Debug.on) Debug.print("Resolved tie.  Incumbent wins.");
+	    if(Debug.on)
+		Debug.print(Debug.INFO, "Resolved tie.  Incumbent wins.");
 	    winner = incumbent;
-	} else{
-	    if(Debug.on) Debug.print("Unresolved tie.  Picking arbitrarily.");
+	} else {
+	    if(Debug.on)
+		Debug.print(Debug.INFO, 
+			    "Unresolved tie.  Picking arbitrarily.");
 	    winner = winners.firstElement();
 	}
 	
 	if(winner.equals(TheVoid)) {
-	    voidThreshold = 8;
+	    voidThreshold = 10;
 	} else {
 	    voidThreshold = 5;
 	}
@@ -419,11 +446,12 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
     public String estimateLocation02(BeaconReading[] brs) {
 	WiFiReading wfr;
 	String mac;
-	String location;
+	//	String location;
 	int signalStrength;
 		
-	SemanticSignalRange sigRange;
-		
+	//	SemanticSignalRange sigRange;
+	LocationProfile lp;
+
 	HashMap<String,Double> locVotes = new HashMap<String,Double>();
 	locVotes.put(TheVoid, new Double(0.1));
 	double vote;
@@ -437,23 +465,27 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	    //	    signalStrength = wfr.getNormalizedSignalStrength();
 	    signalStrength = wfr.getRssi();
 			
-	    if(macLocs.containsKey(mac)) {
-		for(Object loc : locMacs.keySet()) {
-		    location = (String) loc;
+	    if(db.containsMac(mac)) {
+		for(String location : db.listLocations()) {
+		    //location = (String) loc;
 		    vote = -1;
 					
-		    if(macLocs.get(mac).containsKey(location)) {
-			sigRange = sigRanges.get(mac + location);
-			assert sigRange != null : "sigRange != null";
-						
-			vote = sigRange.voteOn(signalStrength);
+		    if(db.containsMacLocation(mac, location)) {
+			//sigRange = sigRanges.get(mac + location);
+			//assert sigRange != null : "sigRange != null";
+				
+			lp = db.getLocationProfile(mac, location);
+			//			vote = sigRange.voteOn(signalStrength);
+			vote = lp.voteOn(signalStrength);
 		    }
 					
 		    if(locVotes.containsKey(location))
 			vote += locVotes.get(location);
 		    locVotes.put(location, vote);
 		}
-	    } else if(Debug.on) Debug.println("MAC: "+ mac+" not in database");
+	    } else if(Debug.on)
+		Debug.println("SemanticLocationMapper", Debug.EXTRAINFO, 
+			      "MAC: "+ mac +" not in database");
 	}	
 		
 	winners = tallyVotes(locVotes);
@@ -466,16 +498,18 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	    return winners.firstElement();
 		
 	if(winners.contains(incumbent)) {
-	    if(Debug.on) Debug.print("Resolved tie.  Incumbent wins.");
+	    if(Debug.on)
+		Debug.print(Debug.INFO, "Resolved tie.  Incumbent wins.");
 	    return incumbent;
 	}
 		
-	if(Debug.on) Debug.print("Unresolved tie.  Picking arbitrarily.");
+	if(Debug.on) Debug.print(Debug.INFO, 
+				 "Unresolved tie.  Picking arbitrarily.");
 		
 	return winners.firstElement();
     }
 	
-    public String estimateLocation01(BeaconReading[] brs) {
+    /*    public String estimateLocation01(BeaconReading[] brs) {
 	WiFiReading wfr;
 		
 	String mac;
@@ -514,7 +548,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	    //if(Debug.on)
 	    //Debug.println("Checking reading for MAC: " + mac);
 			
-	    if(macLocs.containsKey(mac)) {
+	    if(db.containsMac(mac)) {
 		locSigVectors = macLocs.get(mac);
 				
 		for(Object loc : locSigVectors.keySet()) {
@@ -582,7 +616,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	    Debug.print("Unresolved tie.  Picking arbitrarily.");
 		
 	return winners.firstElement();
-    }
+	}*/
 	
     public Vector<String> tallyVotes(HashMap<String,Double> locVotes) {
 	double maxVotes = 0;
@@ -613,7 +647,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		    "SemanticLocationMapper: " + 
 		    winner + " has " + locVotes.get(winner) + " votes\n";
 	    }
-	    Debug.print("SemanticLocationMapper",Debug.DETAIL,result);
+	    Debug.print("SemanticLocationMapper",Debug.INFO,result);
 	}
 		
 	return winners;
@@ -639,7 +673,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	sm.queueEvent(new LocationEvent(EventSubType.REFRESH, result));
     }
 	
-    public Vector<File> getLocationFiles() {
+    /*    public Vector<File> getLocationFiles() {
 	databaseDirName = SpherePrefs.getProperty("LocationMapperTestAppDBdir",
 						  defaultDatabaseDirName);
 	databaseDir = new File(databaseDirName);
@@ -655,7 +689,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 			  "No locations loaded.");
 		
 	return locationFiles;
-    }
+	}*/
 	
     //    public void vote(String location, double vote) {
     //if(locVotes.containsKey(location)) {

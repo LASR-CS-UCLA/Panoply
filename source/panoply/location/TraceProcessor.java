@@ -7,42 +7,53 @@ import java.io.StreamTokenizer;
 import java.util.HashMap;
 import java.util.Vector;
 
+import panoply.location.Database;
 import panoply.utils.debug.*;
 
 public class TraceProcessor {
     boolean assertionsEnabled;
 
-    File locationTraceDirectory;
-    HashMap<String,File> locationTraceFiles;
-    
+    File newTraceDir;
+    File oldTraceDir;
+    Database db;
+
     HashMap<String,HashMap<String,Vector<Double>>> macLocs;
     HashMap<String,Vector<String>> locMacs;
     HashMap<String,SemanticSignalRange> sigRanges;
     HashMap<String,Double> candidates;
     HashMap<String,String> locSSIDs;    
 
-    TraceProcessor(File locationTraceDirectory) {
-	if(locationTraceDirectory.isDirectory()) {
-	    for(File f : locationTraceDirectory.listFiles()) {
+    TraceProcessor(String databaseDirName) {
+	db = new Database();
+	db.importDB(databaseDirName);
+
+	newTraceDir = new File(databaseDirName, "NewTraces");
+	oldTraceDir = new File(databaseDirName, "OldTraces");
+
+	if(newTraceDir.isDirectory() && newTraceDir.canWrite() &&
+	   oldTraceDir.isDirectory() && oldTraceDir.canWrite() ||
+	   oldTraceDir.mkdir()) {
+	    for(File f : newTraceDir.listFiles()) {
 		int index = f.getName().lastIndexOf(".trace");
 		if(index >=0) {
-		    locationTraceFiles.put(f.getName().substring(0,index), f);
+		    //traceFiles.put(f.getName().substring(0,index), f);
+		    processTrace(f.getName().substring(0, index), f);
+		}
+		if(!f.renameTo(new File(oldTraceDir, f.getName()))
+		   && Debug.on) {
+		    Debug.println("TraceProcessor", Debug.WARNING,
+				  "Could not move trace file:" + f.getName());
 		}
 	    }
+	    exportDatabase();
 	} else if(Debug.on){
-	    Debug.println("TraceProcessor: Warning: \"" +
-			  locationTraceDirectory +
-			  "\" is not a directory.");
+	    Debug.println("TraceProcessor", Debug.WARNING, 
+			  "Error: Trace Directory Problems.");
 	}
     }
     
-    void importDatabase() {
-	
-    }
-
-    void processLocation(String locationName) {
+    void processTrace(String location, File f) {
 	StreamTokenizer st = null;
-	File f = locationTraceFiles.get(locationName);
 
 	long timestamp;
 	String mac;
@@ -55,38 +66,83 @@ public class TraceProcessor {
 	
 	try {
 	    st = new StreamTokenizer(new FileReader(f));
-	    st.wordChars(':',':');
-	    st.ordinaryChar(' ');
+	    //	    st.wordChars(':',':');
+	    //st.ordinaryChar(' ');
+	    //st.wordChars(' ',' ');
+	    //st.ordinaryChars('0');
+	    //st.wordChars('0','0');
+	    //st.ordinaryChars('<','>');
+	    //st.wordChars('<','>');
+	    
+	    st.ordinaryChars(' ','~');
+	    st.wordChars(' ','~');
 
 	    while(st.nextToken() != StreamTokenizer.TT_EOF) {
-		assert st.ttype == st.TT_NUMBER: "st.ttype == st.TT_NUMBER";
-		timestamp = (long)st.nval;
+		if(Debug.on) 
+		    Debug.println("TraceProcessor", Debug.DETAIL,
+				  "Processing: " + location +
+				  " line: " + st.lineno());
+		if(Debug.on)
+		    Debug.println("TraceProcessor", Debug.DETAIL,
+				  "sval: " + st.sval);
+		assert st.ttype == st.TT_WORD: "st.ttype == st.TT_WORD";
+		timestamp = Long.parseLong(st.sval);
 
 		st.nextToken();
+		if(Debug.on)
+		    Debug.println("TraceProcessor", Debug.DETAIL,
+				  "sval: " + st.sval);
 		assert st.ttype == st.TT_WORD: "st.ttype == st.TT_WORD";
 		mac = st.sval;
 
 		st.nextToken();
-		assert st.ttype == st.TT_NUMBER: "st.ttype == st.TT_NUMBER";
-		normSigStrength = (double)st.nval;
+		if(Debug.on)
+		    Debug.println("TraceProcessor", Debug.DETAIL,
+				  "sval: " + st.sval);
+		assert st.ttype == st.TT_WORD: "st.ttype == st.TT_WORD";
+		normSigStrength = Double.parseDouble(st.sval);
 
 		st.nextToken();
-		assert st.ttype == st.TT_NUMBER: "st.ttype == st.TT_NUMBER";
-		rssi = (double)st.nval;
+		if(Debug.on)
+		    Debug.println("TraceProcessor", Debug.DETAIL,
+				  "sval: " + st.sval);
+		assert st.ttype == st.TT_WORD: "st.ttype == st.TT_WORD";
+		rssi = Double.parseDouble(st.sval);
 
 		st.nextToken();
+		if(Debug.on)
+		    Debug.println("TraceProcessor", Debug.DETAIL,
+				  "sval: " + st.sval);
 		// the ssid
 		
 		st.nextToken();
+		if(Debug.on)
+		    Debug.println("TraceProcessor", Debug.DETAIL,
+				  "sval: " + st.sval);
 		// the tag
+
+		db.addReading(timestamp, mac, rssi, location);
 	    }
+	    
+	    //	    f.close();
 	} catch(Exception e) {
 	    e.printStackTrace();
 	}
-	
     }
 
-    void exportDatabase() {
-	
+    public void exportDatabase() {
+	db.exportDB(false);
+    }
+
+    public void exportDatabase(boolean append) {
+	db.exportDB(append);
+    }
+
+    public void exportDatabase(String databaseDirName, boolean append) {
+	db.exportDB(databaseDirName, append);
+    }
+
+    public void exportDatabase(File databaseDir, boolean append) {
+	db.exportDB(databaseDir, append);
     }
 }

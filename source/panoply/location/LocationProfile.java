@@ -1,9 +1,14 @@
 package panoply.location;
 
+import java.io.BufferedWriter;
+
+import java.util.HashMap;
+
 import panoply.utils.SortedNumericVector;
 
 public class LocationProfile {
     SortedNumericVector<Double> distribution;
+    HashMap<Long,Double> measurements;
 
     String locationName;
     double medianRssi;
@@ -12,10 +17,12 @@ public class LocationProfile {
     LocationProfile(String locationName) {
 	this.locationName = locationName;
 	distribution = new SortedNumericVector<Double>();
+	measurements = new HashMap<Long,Double>();
     }
     
     public void addReading(long timestamp, Double rssi) {
 	distribution.insert(rssi);
+	measurements.put(timestamp,rssi);
     }
 
     public void refreshProfile() {
@@ -23,7 +30,30 @@ public class LocationProfile {
 	standardDeviationRssi = distribution.standardDeviation();
     }
 
+    public void toFile(BufferedWriter bw) {
+	assert distribution.size() == measurements.size();
+
+	for(Long timestamp : measurements.keySet()) {
+	    try {
+		bw.write(timestamp + "\t" +
+			 measurements.get(timestamp) + "\t" +
+			 locationName + "\n");
+	    } catch(Exception e) {
+		e.printStackTrace();
+	    }
+	}
+
+    }
+
     public String toString() {
 	return distribution.toString();
+    }
+
+    public double voteOn(double rssi) {
+	return Math.abs(rssi - medianRssi) / standardDeviationRssi;
+    }
+
+    public double getMedian() {
+	return distribution.meanOfMedian();
     }
 }

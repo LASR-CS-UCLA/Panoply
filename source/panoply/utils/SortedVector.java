@@ -1,5 +1,6 @@
 package panoply.utils;
 
+import java.util.Iterator;
 import java.util.Vector;
 
 public class SortedVector<E extends Comparable<E>> extends Vector<E> {
@@ -11,5 +12,18 @@ public class SortedVector<E extends Comparable<E>> extends Vector<E> {
 	while(i < size() && o.compareTo(elementAt(i)) <= 0) {++i;}
 	add(i, o);
 	return i;
+    }
+
+    public String toString() {
+	StringBuffer sb = new StringBuffer();
+        Iterator<E> i = iterator();
+	
+        while (i.hasNext()) {
+	    E o = i.next();
+	    
+	    if(o != this)
+		sb.append(String.valueOf(o) + "\n");
+	}
+	return sb.toString();
     }
 }

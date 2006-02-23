@@ -11,7 +11,8 @@ import panoply.sphere.*;
 
 public class SemanticLocationScannerApp extends SphereApp {
     String[] commands = {"beginScan", "endScan", "beginAntiScan", 
-			 "pauseScan", "resumeScan", "abortScan"};
+			 "pauseScan", "resumeScan", "abortScan",
+			 "beginTag", "endTag", "processTraces"};
 
     SpherePrefs sp;
 

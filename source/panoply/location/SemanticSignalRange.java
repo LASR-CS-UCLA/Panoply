@@ -7,8 +7,8 @@ import java.util.HashMap;
 public class SemanticSignalRange {
     double rangeMax;
     double rangeMin;
-    int rangeMedian;
-    int rangeMean;
+    double rangeMedian;
+    double rangeMean;
     
     HashMap<Double,Integer> distribution;
     HashMap<Double,Boolean> inSemanticRange;

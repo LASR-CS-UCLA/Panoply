@@ -9,6 +9,7 @@ import java.io.StreamTokenizer;
 import java.lang.Double;
 
 import java.util.HashMap;
+import java.util.Set;
 import java.util.Vector;
 
 import panoply.utils.debug.*;
@@ -18,6 +19,7 @@ public class Database {
     String databaseDirName;
 
     HashMap<String,AccessPoint> accessPoints;
+    HashMap<String,LocationScene> locationScenes;
 
     Database() {
 	boolean assertionsEnabled = false;
@@ -30,6 +32,7 @@ public class Database {
 	}
 
 	accessPoints = new HashMap<String,AccessPoint>();
+	locationScenes = new HashMap<String,LocationScene>();
     }
 
     void addReading(long timestamp, String mac, Double rssi, String location) {
@@ -41,12 +44,15 @@ public class Database {
 	}
 	
 	ap.addReading(timestamp, rssi, location);
+	updateLocationScene(location, mac, ap);
     }
 
-    void exportDB() {
-	HashMap<String,BufferedWriter> bufferedWriters = getBufferedWriters();
+    void exportDB(boolean append) {
+	HashMap<String,BufferedWriter> bufferedWriters;
 	String mac;
 	BufferedWriter bw;
+
+	bufferedWriters = getBufferedWriters(append);
 
 	for(Object o : accessPoints.keySet()) {
 	    mac = (String) o;
@@ -61,14 +67,14 @@ public class Database {
 	}
     }
 
-    void exportDB(File databaseDir) {
+    void exportDB(File databaseDir, boolean append) {
 	this.databaseDir = databaseDir;
-	exportDB();
+	exportDB(append);
     }
     
-    void exportDB(String databaseDirName) {
+    void exportDB(String databaseDirName, boolean append) {
 	this.databaseDirName = databaseDirName;
-	exportDB(new File(databaseDirName));
+	exportDB(new File(databaseDirName), append);
     }
 
 
@@ -110,6 +116,7 @@ public class Database {
 		    location = st.sval;
 		    
 		    ap.addReading(timestamp, rssi, location);
+		    updateLocationScene(location, mac, ap);
 		}
 	    } catch(Exception e) {
 		e.printStackTrace();
@@ -119,20 +126,30 @@ public class Database {
 
     void importDB(File databaseDir) {
 	this.databaseDir = databaseDir;
+	assert databaseDir != null : "databaseDir != null";
+
+	try {
+	    databaseDirName = databaseDir.getCanonicalPath();
+	} catch (Exception e) {
+	    e.printStackTrace();
+	}
 	importDB();
     }
     
     void importDB(String databaseDirName) {
 	this.databaseDirName = databaseDirName;
-	importDB(new File(databaseDirName));
+	databaseDir = new File(databaseDirName);
+	assert databaseDir != null : "databaseDir != null";
+
+	importDB();
     }
 
-    public HashMap<String,File> getLocationFiles() {
+    HashMap<String,File> getLocationFiles() {
 	HashMap<String,File> dbFiles = new HashMap<String,File>();
 	checkDirectory();
 	
 	for(File f : databaseDir.listFiles()) {
-	    int index = f.getName().lastIndexOf(".db");
+	    int index = f.getName().lastIndexOf(".db1");
 	    if(index >=0) {
 		dbFiles.put(f.getName().substring(0,index), f);
 	    }
@@ -142,6 +159,7 @@ public class Database {
     }
     
     void checkDirectory() {
+	assert databaseDir != null : "databaseDir != null";
 	try {
 	    databaseDirName = databaseDir.getCanonicalPath();
 	} catch(Exception e) {
@@ -158,7 +176,7 @@ public class Database {
 	    "databaseDir.isDirectory() && databaseDir.canWrite()";
     }
 
-    public HashMap<String,BufferedWriter> getBufferedWriters() {
+    public HashMap<String,BufferedWriter> getBufferedWriters(boolean append) {
 	checkDirectory();
 	HashMap<String,BufferedWriter> bufferedWriters = new HashMap();
 	String mac;
@@ -167,10 +185,10 @@ public class Database {
 
 	for(Object o : accessPoints.keySet()) {
 	    mac = (String) o;
-	    f = new File(databaseDir, mac + ".db");
+	    f = new File(databaseDir, mac + ".db1");
 	    
 	    try{
-		bw = new BufferedWriter(new FileWriter(f,true));
+		bw = new BufferedWriter(new FileWriter(f,append));
 	    } catch (Exception e) {
 		e.printStackTrace();
 	    }
@@ -179,5 +197,41 @@ public class Database {
 	}
 	
 	return bufferedWriters;
+    }
+
+    public boolean containsMac(String mac) {
+	return accessPoints.containsKey(mac);
+    }
+
+    public boolean containsMacLocation(String mac, String location) {
+	AccessPoint ap = accessPoints.get(mac);
+	if(ap == null)
+	    return false;
+	else
+	    return ap.containsLocation(location);
+    }
+    
+    public void updateLocationScene(String loc, String mac, AccessPoint ap) {
+	assert loc != null: "loc != null";
+	assert mac != null: "mac != null";
+	assert ap != null: "ap != null";
+
+	LocationScene ls = locationScenes.get(loc);
+	if(ls == null) {
+	    ls = new LocationScene(loc);
+	}
+	ls.put(mac, ap);
+    }
+
+    public Set<String> listLocations() {
+	return locationScenes.keySet();
+    }
+
+    public LocationProfile getLocationProfile(String mac, String location) {
+	return accessPoints.get(mac).getLocationProfile(location);
+    }
+ 
+    public double getMedian(String mac, String location) {
+	return accessPoints.get(mac).getMedian(location);
     }
 }

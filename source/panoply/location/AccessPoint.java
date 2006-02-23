@@ -28,9 +28,20 @@ public class AccessPoint {
 
     void toFile(BufferedWriter bw) throws IOException {
 	for(LocationProfile lp : locations.values()) {
-	    bw.write(lp.toString());
+	    lp.toFile(bw);
 	}
-
 	bw.close();
+    }
+
+    public boolean containsLocation(String location) {
+	return locations.containsKey(location);
+    }
+
+    public LocationProfile getLocationProfile(String location) {
+	return locations.get(location);
+    }
+
+    public double getMedian(String location) {
+	return locations.get(location).getMedian();
     }
 }
