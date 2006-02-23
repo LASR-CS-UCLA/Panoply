@@ -233,7 +233,7 @@ public class SphereCache extends EventReceiver implements Runnable {
                 }
                 else
                     if(Debug.on)
-                        Debug.println("SphereCache: Don't know what to do with this event! Discarding. ");
+                        Debug.println(4,"SphereCache: Don't know what to do with a <" + evt + "> event! Discarding.");
             }
         }
     }
