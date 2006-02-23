@@ -246,7 +246,8 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 
     public void beginTag(String tag) {
 	if(tagging && Debug.on)
-	    Debug.println("Warning: Already tagging with \"" + tag + "\""); 
+	    Debug.println("SemanticLocationScanner", Debug.WARNING,
+			  "Warning: Already tagging with \"" + tag + "\""); 
 	tagging = true;
 	this.tag = tag;
     }
