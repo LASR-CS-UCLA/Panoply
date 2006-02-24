@@ -4,9 +4,12 @@ import java.io.BufferedWriter;
 
 import java.util.HashMap;
 
+import panoply.utils.debug.Debug;
 import panoply.utils.SortedNumericVector;
 
 public class LocationProfile {
+    final static String ModuleName = "LocationProfile";
+
     SortedNumericVector<Double> distribution;
     HashMap<Long,Double> measurements;
 
@@ -50,9 +53,16 @@ public class LocationProfile {
     }
 
     public double voteOn(double rssi) {
-	if(standardDeviationRssi == 0)
+	if(standardDeviationRssi == 0) {
+	    if(Debug.on) Debug.println(ModuleName, Debug.EXTRAINFO,
+				       "Standard Deviation is zero.\n" +
+				       "\trssi:\t" + rssi +
+				       "\n\tmedian:\t" + medianRssi);
 	    return rssi == medianRssi ? 1 : 0;
-	return 1 / Math.exp(Math.abs(rssi-medianRssi) / standardDeviationRssi);
+	}
+	if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,
+				   "");
+	return 1.0 / Math.exp(Math.abs(rssi-medianRssi) / standardDeviationRssi);
     }
 
     public double getMedian() {
