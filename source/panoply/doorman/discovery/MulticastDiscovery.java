@@ -1,0 +1,103 @@
+package panoply.doorman.discovery;
+
+import java.net.*;
+import java.io.*;
+
+import panoply.doorman.Doorman;
+import panoply.event.DiscoveryControl;
+import panoply.event.DiscoveryEvent;
+import panoply.utils.debug.Debug;
+
+public class MulticastDiscovery implements DiscoveryInterface {
+	Doorman dm;
+    String iface;
+	Thread discthread;
+
+	MulticastSocket s = null;
+    public static String MC_SPHERE_GROUP = "225.1.1.1";
+    public static int    MC_SPHERE_PORT = 5560;
+    InetAddress group = null;
+    boolean running = true;
+    boolean killed = false;
+    
+    public MulticastDiscovery() {
+        try  {
+            group = InetAddress.getByName(MC_SPHERE_GROUP);
+            s = new MulticastSocket(MC_SPHERE_PORT);
+            s.joinGroup(group);
+
+        } catch (UnknownHostException e)  {
+            e.printStackTrace();
+        } catch (IOException e)  {
+            e.printStackTrace();
+        }
+		   discthread = new Thread(this);
+		   discthread.start();
+
+	}
+
+    
+    
+    public void run() {
+		iface = dm.sif.getNif().getName();
+		byte buf[];
+        String msg = null;
+        DatagramPacket recv;
+		DiscoveryEvent de;
+        while(!killed) {
+            
+            while(running) {
+                try  {
+					s.setSoTimeout(3500);
+					buf = new byte[1500];
+			        recv = new DatagramPacket(buf, buf.length);
+					s.joinGroup(group);
+                    s.receive(recv);
+					msg = new String(recv.getData(), recv.getOffset(), recv.getLength()); 
+					if(dm.sif.isMyAddress(recv.getAddress())) {
+						if(Debug.on) Debug.print("MulticastDiscovery, Debug.INFO, "Heard my own beacon, dropping...");
+						continue;
+					}
+					//create a DiscoveryEvent (MEMBERSHIP, DISCOVERY)
+					  Debug.println("MulticastDiscovery",Debug.INFO,"Found " + msg);
+					de = new DiscoveryEvent();
+					de.setAttachment(recv);
+					dm.queueEvent(de);
+
+                } catch (java.net.SocketTimeoutException ste) {
+					continue;
+                } catch (SocketException se) {
+					Debug.println("MulticastDiscovery",Debug.INFO,"SocketException  - delaying 2 seconds.");
+					try { Thread.sleep(2000); } catch (InterruptedException ie) { ie.printStackTrace(); }
+					continue;
+                } catch (IOException e)  {
+                    Debug.println("MulticastDiscovery",Debug.INFO,e.toString());
+					continue;
+                } 
+            }
+           try { Thread.sleep(2500); } catch (InterruptedException ie) {};
+        }
+    }
+
+	public void setDoorman(Doorman dm) {
+		this.dm = dm;
+	}
+
+	public void startDiscovery() {
+		// TODO Auto-generated method stub
+		
+	}
+
+	public void stopDiscovery() {
+		// TODO Auto-generated method stub
+		
+	}
+
+	public boolean getAutoStart() { 
+		return false;
+	}
+	
+	public int getFlags() { return DiscoveryControl.UDP; }
+
+}
+

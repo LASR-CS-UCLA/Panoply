@@ -4,9 +4,6 @@ import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
-import java.net.NetworkInterface;
-import java.net.SocketException;
-
 import panoply.doorman.Doorman;
 import panoply.event.DiscoveryControl;
 import panoply.event.DiscoveryEvent;
@@ -36,14 +33,9 @@ public class UDPDiscovery implements DiscoveryInterface {
     
     public void run() {
 		iface = dm.sif.getNif().getName();
-		try {
-        NetworkInterface eth = NetworkInterface.getByName(iface);
-		} catch (SocketException se) {se.printStackTrace(); }
-		
 		byte buf[];
         String msg = null;
         DatagramPacket recv;
-        long c = 0;
 		DiscoveryEvent de;
         while(!killed) {
             
@@ -54,8 +46,11 @@ public class UDPDiscovery implements DiscoveryInterface {
 			        recv = new DatagramPacket(buf, buf.length);
                     s.receive(recv);
 					msg = new String(recv.getData(), recv.getOffset(), recv.getLength()); 
+					if(dm.sif.isMyAddress(recv.getAddress())) {
+						if(Debug.on) Debug.println("UDPDiscovery", Debug.INFO, "Heard my own beacon, dropping...");
+						continue;
+					}
 					//create a DiscoveryEvent (MEMBERSHIP, DISCOVERY)
-					  Debug.println("BroadcastBeaconReceiver",Debug.INFO,"Found " + msg);
 					de = new DiscoveryEvent();
 					de.setAttachment(recv);
 					dm.queueEvent(de);
@@ -63,7 +58,7 @@ public class UDPDiscovery implements DiscoveryInterface {
                 } catch (java.net.SocketTimeoutException ste) {
 					continue;
                 } catch (IOException e)  {
-                    Debug.println("BroadcastBeaconReceiver",Debug.INFO,e.toString());
+                    Debug.println("UDPDiscovery",Debug.INFO,e.toString());
 					continue;
                 } 
             }
