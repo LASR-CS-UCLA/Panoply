@@ -86,7 +86,7 @@ public class Database {
 	    Debug.println(ModuleName, Debug.INFO, "Loading Database");
 	HashMap<String,File> dbFiles = getLocationFiles();
 	File f = null;
-	String mac;
+	//	String mac;
 	AccessPoint ap;
 
 	boolean inSet;
@@ -96,8 +96,9 @@ public class Database {
 	Double rssi;
 	String location;
 
-	for(Object o : dbFiles.keySet()) {
-	    mac = (String) o;
+	for(String mac : dbFiles.keySet()) {
+	    if(Debug.on) Debug.println(ModuleName, Debug.MOREINFO,
+				       "Loading mac: " + mac);
 	    ap = new AccessPoint(mac);
 
 	    inSet = accessPoints.containsKey(mac);
@@ -123,6 +124,8 @@ public class Database {
 		    ap.addReading(timestamp, rssi, location);
 		    updateLocationScene(location, mac, ap);
 		}
+		if(Debug.on) Debug.println(ModuleName, Debug.MOREINFO,
+					   "ap has " + accessPoints.size() + " aps");
 	    } catch(Exception e) {
 		e.printStackTrace();
 	    }
@@ -229,6 +232,7 @@ public class Database {
 	LocationScene ls = locationScenes.get(loc);
 	if(ls == null) {
 	    ls = new LocationScene(loc);
+	    locationScenes.put(loc, ls);
 	}
 	ls.put(mac, ap);
     }

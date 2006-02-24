@@ -77,7 +77,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	locSSIDs = new HashMap<String,String>();
 	
 	incumbent = TheVoid;
-	voidThreshold = 8;
+	voidThreshold = 0.5;
 
 	eventQueue = new PriorityBlockingQueue<Event>(100);
 	
@@ -345,12 +345,11 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	    winner = winners.firstElement();
 	}
 	
-	if(winner.equals(TheVoid)) {
-	    voidThreshold = 10;
-	} else {
-	    voidThreshold = 5;
-	}
-
+	if(winner.equals(TheVoid))
+	    voidThreshold = 1;	
+	else
+	    voidThreshold = 0.5;
+	
 	return winner;
     }
 
