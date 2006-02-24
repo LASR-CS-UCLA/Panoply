@@ -35,7 +35,6 @@ public class JoinEvent extends DoormanEvent {
     
     public JoinEvent(Network net) {
         super();
-		Debug.print("JoinEvent*********** for " + net);
         this.type.val = EventType.DOORMAN;
         this.subType.val = EventSubType.REQUEST;
         netconf = net;
