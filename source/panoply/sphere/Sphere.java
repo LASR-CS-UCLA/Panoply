@@ -63,7 +63,7 @@ public class Sphere extends EventReceiver {
 
 		mainsphere = this;
 		SpherePrefs.mainsphere = this;
-		Debug.setLevel(SpherePrefs.getIntProperty("DebugLevel",0));
+		
 		mySM = new SphereManager(spherename, args[0], password);
 		Thread smThread = new Thread(mySM);
 		smThread.start();
