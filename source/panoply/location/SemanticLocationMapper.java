@@ -65,7 +65,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	assertionsEnabled = false;
 	assert assertionsEnabled = true;
 	if(Debug.on && !assertionsEnabled)
-	    Debug.println(Debug.WARNING, 
+	    Debug.println(ModuleName, Debug.WARNING, 
 			  "Warning: SemanticLocationMapper contains " +
 			  "assertions, but assertions are not\nenabled.  " +
 			  "you can enable them with java -ea");
@@ -117,16 +117,18 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
     }
     
     public SemanticLocationMapper(SphereManager sm) {
+	if(Debug.on) Debug.println(ModuleName, Debug.DETAIL, "in Constructor");
 	init();
 	this.sm = sm;
 	sm.queueEvent(new RegistryEvent(this));
 	
-
+	if(Debug.on)
+	    Debug.println(ModuleName, Debug.DETAIL, "declaring database");
 	db = new Database();
 	db.importDB(databaseDirName);
-
-	    //loadLocationFiles(getLocationFiles());
-	    //loadSignalRanges();
+	
+	//loadLocationFiles(getLocationFiles());
+	//loadSignalRanges();
 	
 	start();
     }

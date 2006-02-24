@@ -15,6 +15,8 @@ import java.util.Vector;
 import panoply.utils.debug.*;
 
 public class Database {
+    final static String ModuleName = "Database";
+
     File databaseDir;
     String databaseDirName;
 
@@ -25,7 +27,8 @@ public class Database {
 	boolean assertionsEnabled = false;
 	assert assertionsEnabled = true;
 	if(Debug.on && !assertionsEnabled) {
-	    Debug.println("Error: Database contains " +
+	    Debug.println(ModuleName, Debug.WARNING, 
+			  "Error: Database contains " +
 			  "assertions, but assertions are not\nenabled.  " +
 			  "you must enable them with java -ea");
 	    System.exit(-1);
@@ -79,6 +82,8 @@ public class Database {
 
 
     void importDB() {
+	if(Debug.on)
+	    Debug.println(ModuleName, Debug.INFO, "Loading Database");
 	HashMap<String,File> dbFiles = getLocationFiles();
 	File f = null;
 	String mac;
@@ -151,10 +156,15 @@ public class Database {
 	for(File f : databaseDir.listFiles()) {
 	    int index = f.getName().lastIndexOf(".db1");
 	    if(index >=0) {
+		if(Debug.on)
+		    Debug.println(ModuleName, Debug.DETAIL, 
+				  "Adding file: " + f.getName());
 		dbFiles.put(f.getName().substring(0,index), f);
 	    }
 	}
-	
+	if(Debug.on)
+	    Debug.println(ModuleName, Debug.EXTRAINFO,
+			  "got " + dbFiles.size() + "db files");
 	return dbFiles;
     }
     
