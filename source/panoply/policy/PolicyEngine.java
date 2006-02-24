@@ -1023,6 +1023,7 @@ class PolicyEngine
                                 Object po = (pqr.result[pqri]).get("Body");
                                 if(po.getClass() != (new Compound("",new Term[1])).getClass())
                                     continue;
+                                // Just testing to see if the clause bodies unify, which SHOULD be the case.
                                 QueryResult peq = queryResult("","(" + o.toString() + ")=(" + po.toString() + ")");
                                 if(peq.count >= 0)
                                 {

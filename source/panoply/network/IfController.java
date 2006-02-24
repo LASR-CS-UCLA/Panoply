@@ -5,8 +5,6 @@ import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 
-import sun.security.krb5.internal.crypto.n;
-
 public class IfController {
     private static boolean library_loaded = false;
     private String      device = null;
