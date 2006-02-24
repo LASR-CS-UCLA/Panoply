@@ -57,7 +57,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 	public void run() {
 		int membersize = 0;
 		Event evt;
-		SphereMembership sm;
+		SphereMembership smember;
 		while(!killed) {
 			evt = eventQueue.poll();
 			if(evt == null) {
@@ -77,12 +77,22 @@ public class MembershipManager extends EventReceiver implements Runnable{
 				try { Thread.sleep(1000); } catch (InterruptedException ie) { continue;}
 			} else { //handle incoming events
 				if(evt.getSubTypeVal() == EventSubType.DISCOVERY) {
+					//we found something
 					DatagramPacket dp = (DatagramPacket) evt.getAttachment();
-					dp.getAddress();
-					if((sm = getMembership(new String(dp.getData(),dp.getOffset(),dp.getLength()))) !=null) {
-						if(Debug.on) Debug.print("MembershipManager", Debug.INFO, "Discovered a sphere (" + sm.sphereid.readablename + ") at " + dp.getAddress());
-						
+					if(sm.netif.isMyAddress(dp.getAddress())) {
+						if(Debug.on) Debug.print("MembershipManager", Debug.INFO, "Heard my own beacon, dropping...");
+						continue;
 					}
+					
+					//is it in one of our relations?
+					if((smember = getMembership(new String(dp.getData(),dp.getOffset(),dp.getLength()))) !=null) {
+						//looks like it is...
+						if(Debug.on) Debug.print("MembershipManager", Debug.INFO, "Discovered a sphere (" + smember.sphereid.readablename + ") at " + dp.getAddress());
+						
+					} else { // it's not one of our relatives
+						if(Debug.on) Debug.print("MembershipManager", Debug.INFO, "Discovered a foreign sphere (" +new String(dp.getData(),dp.getOffset(),dp.getLength()) + ") at " + dp.getAddress());
+					}
+					continue;
 				}
 				else continue;
 			}
