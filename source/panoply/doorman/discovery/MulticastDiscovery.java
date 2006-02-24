@@ -55,7 +55,7 @@ public class MulticastDiscovery implements DiscoveryInterface {
                     s.receive(recv);
 					msg = new String(recv.getData(), recv.getOffset(), recv.getLength()); 
 					if(dm.sif.isMyAddress(recv.getAddress())) {
-						if(Debug.on) Debug.print("MulticastDiscovery, Debug.INFO, "Heard my own beacon, dropping...");
+						if(Debug.on) Debug.print("MulticastDiscovery", Debug.INFO, "Heard my own beacon, dropping...");
 						continue;
 					}
 					//create a DiscoveryEvent (MEMBERSHIP, DISCOVERY)
