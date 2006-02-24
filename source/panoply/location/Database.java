@@ -129,8 +129,8 @@ public class Database {
 	    } catch(Exception e) {
 		e.printStackTrace();
 	    }
+	}	
 	}
-    }
 
     void importDB(File databaseDir) {
 	this.databaseDir = databaseDir;
@@ -228,7 +228,7 @@ public class Database {
 	assert loc != null: "loc != null";
 	assert mac != null: "mac != null";
 	assert ap != null: "ap != null";
-
+	
 	LocationScene ls = locationScenes.get(loc);
 	if(ls == null) {
 	    ls = new LocationScene(loc);
