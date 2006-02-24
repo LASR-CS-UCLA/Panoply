@@ -63,6 +63,7 @@ public class Sphere extends EventReceiver {
 
 		mainsphere = this;
 		SpherePrefs.mainsphere = this;
+		Debug.setLevel(SpherePrefs.getIntProperty("DebugLevel",0));
 		mySM = new SphereManager(spherename, args[0], password);
 		Thread smThread = new Thread(mySM);
 		smThread.start();
@@ -84,7 +85,7 @@ public class Sphere extends EventReceiver {
 		BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
 		File settings = new File("Panoply.settings");
 		File keystore = new File("PanoplyKeyStore");
-
+		
 		PanoplyX509TrustManager ptm = null;
 		PanoplyX509KeyManager pkm = null;
 		Sphere sphere = null;
@@ -170,7 +171,7 @@ public class Sphere extends EventReceiver {
 		}
 		// PreferredJoinPolicy pjp = new PreferredJoinPolicy();
 		// CommunityProbe cb = new CommunityProbe(mySM);
-		Debug.setLevel(SpherePrefs.getIntProperty("DebugLevel",0));
+
 		String strarr[] = new String[1];
 
 		String defaultapps = SpherePrefs.getProperty("DefaultApps");
