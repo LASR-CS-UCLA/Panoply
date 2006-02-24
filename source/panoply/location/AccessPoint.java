@@ -44,4 +44,10 @@ public class AccessPoint {
     public double getMedian(String location) {
 	return locations.get(location).getMedian();
     }
+
+    public void refreshProfiles() {
+	for(LocationProfile lp : locations.values()) {
+	    lp.refreshProfile();
+	}
+    }
 }

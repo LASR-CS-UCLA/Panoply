@@ -88,19 +88,19 @@ public class Database {
 	File f = null;
 	//	String mac;
 	AccessPoint ap;
-
+	
 	boolean inSet;
 	StreamTokenizer st;
-
+	
 	long timestamp;
 	Double rssi;
 	String location;
-
+	
 	for(String mac : dbFiles.keySet()) {
 	    if(Debug.on) Debug.println(ModuleName, Debug.MOREINFO,
 				       "Loading mac: " + mac);
 	    ap = new AccessPoint(mac);
-
+	    
 	    inSet = accessPoints.containsKey(mac);
 	    assert !inSet : "!inSet";
 	    accessPoints.put(mac, ap);
@@ -108,7 +108,7 @@ public class Database {
 	    try {
 		st = new StreamTokenizer(new FileReader(dbFiles.get(mac)));
 		st.wordChars(':',':');
-
+		
 		while(st.nextToken() != st.TT_EOF) {
 		    assert st.ttype == st.TT_NUMBER: "st.ttype == TT_NUMBER";
 		    timestamp = (long) st.nval;
@@ -125,12 +125,14 @@ public class Database {
 		    updateLocationScene(location, mac, ap);
 		}
 		if(Debug.on) Debug.println(ModuleName, Debug.MOREINFO,
-					   "ap has " + accessPoints.size() + " aps");
+					   "ap has " +
+					   accessPoints.size() + " aps");
 	    } catch(Exception e) {
 		e.printStackTrace();
 	    }
-	}	
+	    ap.refreshProfiles();
 	}
+    }
 
     void importDB(File databaseDir) {
 	this.databaseDir = databaseDir;

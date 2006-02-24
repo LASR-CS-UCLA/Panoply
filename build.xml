@@ -34,7 +34,7 @@ Any modifications will be overwritten.
 <javac destdir="bin">
 <!--compilerarg value="-Xlint:unchecked"/-->
 <src path="source"/>
-<exclude name="panoply/policy/"/>
+<!--exclude name="panoply/policy/"/-->
 <classpath refid="project.classpath"/>
 </javac>
 </target>

@@ -24,7 +24,15 @@ public class LocationProfile {
     }
     
     public void addReading(long timestamp, Double rssi) {
-	distribution.insert(rssi);
+	int position;
+
+	position = distribution.insert(rssi);
+
+	if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,
+				   "Inserted into position: " + position +
+				   ".  distribution contains: " +
+				   distribution.size() + " elements.");
+
 	measurements.put(timestamp,rssi);
     }
 
