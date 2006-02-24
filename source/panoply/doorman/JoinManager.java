@@ -70,7 +70,7 @@ public class JoinManager {
 
         je_query = new JoinEvent();
         SSLSocket sock = null;
-		if(Debug.on) Debug.println("JoinThread: trying to connect");
+		if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"JoinThread - trying to connect");
         try {
             sock = (SSLSocket) sh.connectExternal(sf);
         } catch (SocketException se) {
@@ -81,7 +81,7 @@ public class JoinManager {
 		catch (IOException ie) {
             ie.printStackTrace();
         } 
-		if(Debug.on) Debug.println("JoinThread: connected");
+		if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"JoinThread: connected");
         sock.setUseClientMode(true);
         try {
         sock.startHandshake();
@@ -93,7 +93,7 @@ public class JoinManager {
                 try {
                         oos.writeObject(je_query);
                         je_resp = (JoinEvent) ois.readObject();
-                        if(Debug.on) Debug.println("JoinManager: completed SSL handshake with ESI.");
+                        if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"completed SSL handshake with ESI.");
 
                         //send an event to our sphere manager indicating a successful sphere connection
                         sh.setInternal(je_resp.getNetwork());
@@ -162,7 +162,7 @@ public class JoinManager {
             keymgrs[0] =  pkm;
 
         } catch (NoSuchAlgorithmException NSAE) {
-            if(Debug.on) Debug.println("SSLContext cannot find JSSE protocols!");
+            if(Debug.on) Debug.println("JoinManager",Debug.WARNING,"SSLContext cannot find JSSE protocols!");
             NSAE.printStackTrace();
         } catch (KeyStoreException kse) {
             kse.printStackTrace();
@@ -179,7 +179,7 @@ public class JoinManager {
 
         String aliases[] = pkm.getServerAliases("RSA", null);
         if (aliases == null) {
-            if(Debug.on) Debug.println ("ClientAliases are null.");
+            if(Debug.on) Debug.println ("JoinManager",Debug.DETAIL,"ClientAliases are null.");
 //            CertCreator cc = new CertCreator(ks, "clientsphere");
             ptm.reloadKeyStore();
             pkm.reloadKeyStore();
@@ -192,7 +192,7 @@ public class JoinManager {
             //				}
             //				fos.close();
         }
-        if(Debug.on) Debug.println("JoinManager: Found cert " + aliases[0]);
+        if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"Found cert " + aliases[0]);
 
         sf = sslctx.getSocketFactory();
 
@@ -206,10 +206,10 @@ public class JoinManager {
 	
 	public void removeOutstandingJoin(Network net) {
 		synchronized(outstandingJoins) {
-			if(Debug.on) Debug.println("JoinManager: removing outstanding join for " + net);
+			if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"removing outstanding join for " + net);
 			if(outstandingJoins.remove(net))
-				if(Debug.on) Debug.println("JoinManager: remove succeeded");
-				else if(Debug.on) Debug.println("JoinManager: remove failed");
+				if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"remove succeeded");
+				else if(Debug.on) Debug.println("JoinManager",Debug.INFO,"remove failed");
 		}
 		
 	}
