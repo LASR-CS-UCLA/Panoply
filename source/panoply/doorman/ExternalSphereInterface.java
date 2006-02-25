@@ -145,7 +145,7 @@ public class ExternalSphereInterface implements Runnable {
         
         String aliases[] = pkm.getServerAliases("RSA", null);
         if (aliases == null) {
-            if(Debug.on) Debug.println("ClientAliases are null.");
+            //if(Debug.on) Debug.println("ClientAliases are null.");
             //CertCreator cc = new CertCreator(ks, "localsphere");
             ptm.reloadKeyStore();
             pkm.reloadKeyStore();
@@ -158,12 +158,12 @@ public class ExternalSphereInterface implements Runnable {
             }
             fos.close();
         }
-        if(Debug.on) Debug.println("ESI: Found cert " + aliases[0]);
+		//        if(Debug.on) Debug.println("ESI: Found cert " + aliases[0]);
         
         ssfactory = sslctx.getServerSocketFactory();    
 		ss = bindServerSocket(ssfactory, esinet.getPort(),10,esinet.getGateway());
 		esinet.setPort(ss.getLocalPort());
-        if(Debug.on) Debug.println("ESI is at  " + esinet.getGateway() +":"+esinet.getPort());
+        //if(Debug.on) Debug.println("ESI is at  " + esinet.getGateway() +":"+esinet.getPort());
 	
 		ss.setReuseAddress(true);
 		((SSLServerSocket) ss).setNeedClientAuth(true);
