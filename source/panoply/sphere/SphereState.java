@@ -153,7 +153,8 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
 									ctr+=2;
 								}
 								sphereMgr.queueEvent(StateEvent.generateStateResponse(evt,avpairs));
-                                checkCacheAndSend(evt);
+                                if(!(evt.eventproducer.toString()).equals(sphereMgr.sid.toString()))
+                                    checkCacheAndSend(evt);
 								continue;
 							}
 						}
@@ -165,7 +166,8 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
                         sphereMgr.queueEvent(StateEvent.generateStateResponse(evt,new String[]{key,val}));
                         //continue;
                     }
-                    checkCacheAndSend(evt);
+                    if(!(evt.eventproducer.toString()).equals(sphereMgr.sid.toString()))
+                        checkCacheAndSend(evt);
                     continue;
                 } else if(evt.getSubType().val == EventSubType.UPDATE) {
                     
