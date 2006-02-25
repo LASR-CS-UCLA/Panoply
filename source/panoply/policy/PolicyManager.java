@@ -204,7 +204,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
                         String negLog = SpherePrefs.getProperty("NegotiationLogFile");
                         if(negLog != null)
                         {
-                            FileWriter fw = new FileWriter("Negotiation.log");
+                            FileWriter fw = new FileWriter(negLog);
                             timeLogString = timeLogString + "TotalT: " + timeLogTransit + "\n";
                             timeLogString = timeLogString + "TotalP: " + timeLogProcess;
                             fw.write(timeLogString);
@@ -441,7 +441,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
                 String negLog = SpherePrefs.getProperty("NegotiationLogFile");
                 if(negLog != null)
                 {
-                    FileWriter fw = new FileWriter("Negotiation.log");
+                    FileWriter fw = new FileWriter(negLog);
                     timeLogString = timeLogString + "TotalT: " + timeLogTransit + "\n";
                     timeLogString = timeLogString + "TotalP: " + timeLogProcess;
                     fw.write(timeLogString);
