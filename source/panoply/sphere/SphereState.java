@@ -206,6 +206,8 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
             //if(Debug.on) Debug.println("SphereState: Cache String property value = " + cacstat);
             if(cacstat != null)
             {
+                Vector vat = new Vector(0,1);
+                vat.addElement(evt.eventproducer);
                 StringTokenizer cst = new StringTokenizer(cacstat,",");
                 while(cst.hasMoreTokens())
                 {
@@ -232,16 +234,19 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
                         creq = new StateEvent(ckey,null);
                     }
                     StateEvent sc = new StateEvent(cresp,capairs);
-                    Vector vat = new Vector(0,1);
-                    vat.addElement(evt.eventproducer);
-                    vat.addElement(sc);
+                    Vector epair = new Vector(2,0);
+                    epair.addElement(sc);
                     creq.eventproducer = evt.eventproducer;
-                    vat.addElement(creq);
+                    epair.addElement(creq);
+                    vat.addElement(epair);
+                }
+                if(vat.size() > 1)
+                {
                     CacheEvent ce = new CacheEvent(vat);
                     ce.setSubType(EventSubType.RESPONSE);
                     sphereMgr.queueEvent(new DirectedEvent(evt,ce));
+                    spherecachestatus.put(evt.eventproducer.toString(),"true");
                 }
-                spherecachestatus.put(evt.eventproducer.toString(),"true");
             }
         }
     }
