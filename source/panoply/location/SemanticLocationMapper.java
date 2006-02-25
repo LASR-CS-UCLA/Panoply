@@ -77,7 +77,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	locSSIDs = new HashMap<String,String>();
 	
 	incumbent = TheVoid;
-	voidThreshold = 0.5;
+	voidThreshold = 0.36;
 
 	eventQueue = new PriorityBlockingQueue<Event>(100);
 	
@@ -268,6 +268,8 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	HashMap<String,Double> locVotes = new HashMap<String,Double>();
 	locVotes.put(TheVoid, voidThreshold);
 	double vote;
+	HashMap<String,Double> numVotes = new HashMap<String,Double>();
+	numVotes.put(TheVoid, 1d);
 
 	Vector<String> winners;
 	String winner;
@@ -287,6 +289,8 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		    if(location.startsWith(Anti)) continue;
 
 		    vote = 0;
+		    if(!numVotes.containsKey(location))
+			numVotes.put(location, 0d);
 
 		    if(db.containsMacLocation(mac,location)) {
 			if (Debug.on)
@@ -295,6 +299,9 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 			lp = db.getLocationProfile(mac, location);
 			assert lp != null: "lp != null";
 			vote = lp.voteOn(signalStrength);
+
+			numVotes.put(location,
+				     numVotes.get(location) + 1);
 
 			if(db.containsMacLocation(mac, Anti+location)) {
 			    if(Debug.on)
@@ -325,7 +332,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 			      "MAC: "+ mac+" not in database");
 	}
 
-	winners = tallyVotes(locVotes);
+	winners = tallyVotes(locVotes, numVotes);
 		
 	assert incumbent != null : "incumbent != null";
 	assert winners != null : "winners != null";
@@ -346,26 +353,27 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	}
 	
 	if(winner.equals(TheVoid))
-	    voidThreshold = 1;	
+	    voidThreshold = 0.36;	
 	else
-	    voidThreshold = 0.5;
+	    voidThreshold = 0.05;
 	
 	return winner;
     }
 
-    public Vector<String> tallyVotes(HashMap<String,Double> locVotes) {
+    public Vector<String> tallyVotes(HashMap<String,Double> locVotes,
+				     HashMap<String,Double> numVotes) {
 	double maxVotes = 0;
-	String location;
 	double votes;
 	Vector<String> winners = new Vector<String>();
 		
-	for(Object loc : locVotes.keySet()) {
-	    location = (String) loc;
-	    votes = locVotes.get(location);
+	
+
+	for(String location : locVotes.keySet()) {
+	    votes = locVotes.get(location) / numVotes.get(location);
 			
-	    if(Debug.on)
-		Debug.println(ModuleName, Debug.DETAIL,
-			      "Tallying votes: " + votes + "\t" + location);
+	    if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,
+				       "Tallying votes: " + votes +
+				       "\t" + location);
 			
 	    if(maxVotes < votes) {
 		maxVotes = votes;
@@ -380,7 +388,8 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	    String result = "";
 	    for(String winner : winners) {
 		result += "\t" + winner + " has ";
-		result += locVotes.get(winner) + " votes\n";
+		result += locVotes.get(winner) / numVotes.get(winner) +
+		    " votes\n";
 	    }
 	    Debug.print(ModuleName, Debug.INFO, result);
 	}
