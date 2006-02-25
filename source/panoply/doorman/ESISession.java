@@ -44,7 +44,7 @@ public class ESISession implements Runnable {
         } catch(IOException ie) {
             ie.printStackTrace();
         }
-        if(Debug.on) Debug.println("ESISession: SSL handshake completed.");
+        //if(Debug.on) Debug.println("ESISession: SSL handshake completed.");
         
         
         
