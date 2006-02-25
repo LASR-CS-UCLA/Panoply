@@ -92,10 +92,9 @@ public class SphereCache extends EventReceiver implements Runnable {
     Thread scthread;
     SphereManager localSM;
     PriorityBlockingQueue<Event> eventQueue;
-    Hashtable<idRec, Event> serve;
+    Hashtable<idRec, Vector> serve;
     static Hashtable<keyRec,Event> store;
     static Hashtable<idRec,keyRec> pointers;
-    //static Hashtable<Hashtable<SphereID,SphereID>,Event> store;
     
     /**
      * 
@@ -105,8 +104,7 @@ public class SphereCache extends EventReceiver implements Runnable {
         this.localSM = sm;
         localSM.queueEvent(new RegistryEvent(this));
         eventQueue = new PriorityBlockingQueue<Event>();
-        //store = new Hashtable<Hashtable<SphereID,SphereID>,Event>();
-        serve = new Hashtable<idRec,Event>();
+        serve = new Hashtable<idRec,Vector>();
         store = new Hashtable<keyRec,Event>();
         pointers = new Hashtable<idRec,keyRec>();
         scthread = new Thread(this);
@@ -166,22 +164,29 @@ public class SphereCache extends EventReceiver implements Runnable {
                     {
                         CacheEvent cev = (CacheEvent) evt;
                         Vector vat = (Vector) cev.getAttachment();
-                        /*Hashtable appMap = new Hashtable();
-                        appMap.put((SphereID)vat.elementAt(0),evt.eventproducer);*/
-                        keyRec kr = new keyRec();
-                        kr.lsid = (SphereID) vat.elementAt(0);
-                        kr.rsid = evt.eventproducer;
-                        Event rc = (Event) vat.elementAt(1);
-                        if(vat.size() == 3)
-                            kr.req = vat.elementAt(2);
-                        else
-                            kr.req = new String("");
+                        for(int i=1;i<vat.size();i++)
+                        {
+                            keyRec kr = new keyRec();
+                            kr.lsid = (SphereID) vat.elementAt(0);
+                            kr.rsid = evt.eventproducer;
+                            Vector epair = (Vector) vat.elementAt(i);
+                            Event rc = (Event) epair.elementAt(0);
+                            if(epair.size() == 2)
+                                kr.req = epair.elementAt(1);
+                            else
+                                kr.req = new String("");
+                            store.put(kr,rc);
+                            if(i==1)
+                            {
+                                // Knowing that at least one entry exists in 'store' for a connection pair is enough,
+                                // since we will check 'pointers' only for a hit.
+                                idRec map = new idRec(kr.lsid,kr.rsid);
+                                pointers.put(map,kr);
+                            }
+                        }
                         if(Debug.on)
-                            Debug.println("SphereCache: Storing content sent by " + evt.eventproducer + " for " + (SphereID)vat.elementAt(0));
-                        //store.put(appMap,(Event) vat.elementAt(1));
-                        store.put(kr,rc);
-                        idRec map = new idRec(kr.lsid,kr.rsid);
-                        pointers.put(map,kr);
+                            Debug.println("SphereCache: Storing content sent by " + evt.eventproducer + 
+                                    " for " + (SphereID)vat.elementAt(0));
                         continue;
                     }
                     if(evt.getSubTypeVal() == EventSubType.REQUEST)
@@ -197,7 +202,11 @@ public class SphereCache extends EventReceiver implements Runnable {
                         {
                             DirectedEvent de = new DirectedEvent(req,path);
                             idRec map = new idRec(lsid,rsid);
-                            serve.put(map,de);
+                            Vector supd = serve.get(map);
+                            if(supd == null)
+                                supd = new Vector(0,1);
+                            supd.addElement(de);
+                            serve.put(map,supd);
                         }
                         else
                         {
@@ -224,8 +233,11 @@ public class SphereCache extends EventReceiver implements Runnable {
                             idRec ir = (idRec) e.nextElement();
                             if(id.equals(ir.rsid))
                             {
-                                localSM.queueEvent((DirectedEvent)serve.get(ir));
+                                Vector supd = serve.get(ir);
+                                for(int i=0;i<supd.size();i++)
+                                    localSM.queueEvent((DirectedEvent)supd.elementAt(i));
                                 if(Debug.on) Debug.println("SphereCache: Sending updates to " + ir.rsid);
+                                serve.remove(ir);
                             }
                         }
                     }
