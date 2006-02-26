@@ -50,6 +50,8 @@ public class TraceProcessor {
 			if(!append(movedFile, f) && Debug.on) {
 				Debug.println("TraceProcessor", Debug.WARNING,
 						  "Could not append trace file:" + f.getName());
+			} else { //we successfully appended file, so delete it.
+				f.delete();
 			}
 		} else if(!f.renameTo(movedFile) && Debug.on) {
 		    Debug.println("TraceProcessor", Debug.WARNING,
@@ -144,10 +146,10 @@ public class TraceProcessor {
 	/**
 	 * append
 	 * 
-	 * Appends src to dest.
-	 * @param dest
-	 * @param src
-	 * @return
+	 * Appends src file to dest file.
+	 * @param dest File to which we are appending.
+	 * @param src File which gets appended to dest.
+	 * @return true if the append succeeds, false otherwise.
 	 */
 	public boolean append(File dest, File src) {
 		if(!src.canRead() || !dest.canWrite()) return false;
