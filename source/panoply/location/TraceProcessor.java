@@ -1,7 +1,13 @@
 package panoply.location;
 
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
 import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.io.StreamTokenizer;
 
 import java.util.HashMap;
@@ -39,8 +45,13 @@ public class TraceProcessor {
 		    //traceFiles.put(f.getName().substring(0,index), f);
 		    processTrace(f.getName().substring(0, index), f);
 		}
-		if(!f.renameTo(new File(oldTraceDir, f.getName()))
-		   && Debug.on) {
+		File movedFile = new File(oldTraceDir, f.getName());
+		if(movedFile.exists()) {
+			if(!append(movedFile, f) && Debug.on) {
+				Debug.println("TraceProcessor", Debug.WARNING,
+						  "Could not append trace file:" + f.getName());
+			}
+		} else if(!f.renameTo(movedFile) && Debug.on) {
 		    Debug.println("TraceProcessor", Debug.WARNING,
 				  "Could not move trace file:" + f.getName());
 		}
@@ -129,6 +140,34 @@ public class TraceProcessor {
 	    e.printStackTrace();
 	}
     }
+	
+	/**
+	 * append
+	 * 
+	 * Appends src to dest.
+	 * @param dest
+	 * @param src
+	 * @return
+	 */
+	public boolean append(File dest, File src) {
+		if(!src.canRead() || !dest.canWrite()) return false;
+		FileReader fr = null;
+		FileWriter fw = null;
+		try {
+			fr = new FileReader(src);
+			fw = new FileWriter(dest,true);
+			while(fr.ready()) 
+				fw.write(fr.read());
+		} catch (FileNotFoundException fnfe) { return false; }
+		  catch (IOException ie) { return false; }
+		finally {
+			try {
+				if(fr!=null) fr.close();
+				if(fw!=null) fw.close();
+			} catch (IOException ie) { }
+		}
+		return true;
+	}
 
     public void exportDatabase() {
 	db.exportDB(false);
