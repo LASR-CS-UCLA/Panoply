@@ -33,6 +33,10 @@ public class LocationProfile {
 				   ".  distribution contains: " +
 				   distribution.size() + " elements.");
 
+	if(Debug.on && measurements.containsKey(timestamp))
+	    Debug.println(ModuleName, Debug.INFO,
+			  "Measurements already contains an entry for time " +
+			  timestamp + ". Clobbering...");
 	measurements.put(timestamp,rssi);
     }
 
@@ -42,7 +46,11 @@ public class LocationProfile {
     }
 
     public void toFile(BufferedWriter bw) {
-	assert distribution.size() == measurements.size();
+	if(Debug.on && distribution.size() == measurements.size())
+	    Debug.println(ModuleName, Debug.WARNING,
+			  "Distribution size does not match number of " +
+			  "measurements.  Some measurements have been " +
+			  "clobbered.");
 
 	for(Long timestamp : measurements.keySet()) {
 	    try {
