@@ -488,7 +488,13 @@ public class PolicyManager extends EventReceiver implements Runnable {
     public void failureMessage(SphereID sphereid)
     {
         Negotiation n = (Negotiation) connectionMap.get(sphereid.toString());
-        String message = "Policy Manager: Membership request was rejected because ....";
-        //localSphereManager.queueEvent(_create_suitable_event_)
+        String fmg = n.controller.failureMessage;
+        String message = "Policy Manager: " + sphereid.toString() + " says MEMBERSHIP request was rejected ";
+        if(fmg.equals(""))
+            message = message + "for UNKNOWN reasons";
+        else
+            message = message + "because -- " + fmg;
+        if(Debug.on)
+            Debug.println(message);
     }
 }

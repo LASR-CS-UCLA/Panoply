@@ -43,9 +43,11 @@ class Controller
 	Hashtable requestsRecv;
 	Hashtable reqRecvStatus;
 	Hashtable assocMadeRecv;
+    Hashtable reqDeclineMesg;
     Hashtable alternatives;
     boolean success;        // Currently used to indicate whether or not a membership request succeeded
     String negThreadName;   // Name of the negotiation thread that calls this instance of Controller;
+    String failureMessage;
                             // Use quotation marks around it when calling a Query
 	static int reqCount;
 	static final int MADE = 0;
@@ -62,8 +64,10 @@ class Controller
 		reqRecvStatus = new Hashtable();
 		assocMadeRecv = new Hashtable();
         alternatives = new Hashtable();
+        reqDeclineMesg = new Hashtable();
 		reqCount = 0;
         success = false;
+        failureMessage = "";
         initDatabase(sphereName);
 	}
     
@@ -116,6 +120,21 @@ class Controller
 			return (requestsRecv.get(java.lang.Integer.toString(key))).toString();
 		}
 	}
+    
+    void appendMessage(int key, String mesg, int flag)
+    {
+        if(flag == RECV)
+        {
+            if(reqDeclineMesg == null)
+                reqDeclineMesg = new Hashtable();
+            Object curr = reqDeclineMesg.get(java.lang.Integer.toString(key));
+            Vector v = new Vector(0,1);
+            if(curr != null)
+                v = (Vector) curr;
+            v.addElement(mesg);
+            reqDeclineMesg.put(java.lang.Integer.toString(key),v);
+        }
+    }
 	
 	boolean setReqStatus(int key, Object val, int flag)
 	{
@@ -723,6 +742,12 @@ class Controller
                             reply = handleExtra(reply,index,ofex);
                         }
                     }
+                    if(sts.equals("false"))
+                    {
+                        String mesg = setExplanatoryMessage(index);
+                        if(!mesg.equals(""))
+                            reply.attachExtra(index,mesg);
+                    }
 				}
 			}
 			else
@@ -752,6 +777,26 @@ class Controller
         // REMEMBER: 'reqName' might have support strings following it separated by colons.
         if((reqName.trim()).startsWith("member"))
             success = true;
+    }
+    
+    private String setExplanatoryMessage(int reqID)
+    {
+        Object mlist = reqDeclineMesg.get(java.lang.Integer.toString(reqID));
+        Vector vlist = new Vector(0,1);
+        if(mlist != null)
+            vlist = (Vector) mlist;
+        String mesg = "";
+        for(int i=0;i<vlist.size();i++)
+        {
+            if(i==0)
+                mesg = vlist.elementAt(i).toString();
+            else
+                mesg = mesg + " AND " + vlist.elementAt(i).toString();
+        }
+        if(mesg.equals(""))
+            return "";
+        else
+            return new String(mesg);
     }
 
     public NegotiationMessage serviceRequest(NegotiationMessage req)
@@ -824,6 +869,7 @@ class Controller
                         if(supq.count < 0)
                         {
                             setReqStatus(ids[i],"false",RECV);
+                            appendMessage(ids[i],"It cannot satisfy " + support,RECV);
                             continue;
                         }
                         
@@ -840,9 +886,14 @@ class Controller
 							if((pre = possession(rqent[i])) != null)
 							{
 								String poss = "possess("+pre+")";
+                                if(!support.equals(""))
+                                    poss = poss + "," + support;
 								QueryResult preq = pEngine.queryResult("",poss);
 								if(preq.count < 0)
+                                {
 									setReqStatus(ids[i],"false",RECV);
+                                    appendMessage(ids[i],"It cannot satisfy " + getStoredRequest(ids[i],RECV),RECV);
+                                }
 								else if(preq.count == 0)
 									st = generateRequests(reqStr, ht, reply.getDst(), ids[i]);
 									//st = pEngine.unsatisfiedPolicies(localPolicy, reqStr, ht);
@@ -853,6 +904,7 @@ class Controller
 						if(st.size() == 0)
 						{
 							setReqStatus(ids[i],"false",RECV);
+                            appendMessage(ids[i],"It cannot satisfy " + getStoredRequest(ids[i],RECV),RECV);
 							continue;
 						}
 						for(int j=0;j<st.size();j++)
@@ -944,7 +996,10 @@ class Controller
                     nm.attachExtra(id,lv.getData());
                 }
                 else
+                {
                     nm.setEntry("false",id);
+                    nm.attachExtra(id,"It cannot send valid " + pred);
+                }
             }
             if(tv.arity() == 1)
             {
@@ -1104,7 +1159,10 @@ class Controller
                 {
                     Vector altReq = nextAlternativeRequests(assoc);
                     if(altReq == null)
+                    {
                         setReqStatus(assoc,"false",RECV);
+                        appendMessage(assoc,"I cannot satisfy " + reqm,RECV);
+                    }
                     else
                     {
                         // Form a REQUEST message and return it.
@@ -1125,6 +1183,12 @@ class Controller
                         }
                         return mreq;
                     }
+                }
+                if(reqm.equals("member"))
+                {
+                    Vector ext = (Vector) off.extras(id);
+                    if(!ext.isEmpty())
+                        failureMessage = ext.elementAt(0).toString();
                 }
 			}
 			else
@@ -1174,6 +1238,7 @@ class Controller
 					// and either accept it or send some other offer that can satisfy the request.
 			    }
 			}
+            assocMadeRecv.remove(java.lang.Integer.toString(id));
 		}
 		
         // At this point, there can't be pending requests MADE if there are no pending requests RECEIVED
