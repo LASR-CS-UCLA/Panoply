@@ -20,6 +20,14 @@ import panoply.utils.debug.Debug;
  * the sphere leader or another member of the sphere, we are in a DISCOVERY mode
  * for that sphere. 
  * 
+ * DISCOVERY phase:
+ * listen for beacons, send beacons on our broadcast/multicast channels
+ * If we discover another peer, if we do not already have a connection to them 
+ * (check with RelationManager), we want to establish a connection. Both 
+ * participants may simultaneously attempt to establish a connection, so we'll
+ * have the participant with the lower IP address (lexicographic ordering) 
+ * initiate the connection.
+ * 
  * If we have relatives in sphere and we do not yet know of a leader, and there 
  * has not yet been an election, we need to have an ELECTION. 
  * 
@@ -72,6 +80,9 @@ public class MembershipManager extends EventReceiver implements Runnable{
 								 	       membership.discover) {
 						membership.state = SphereMembership.DISCOVERY;
 						runDiscovery(membership);
+					} else if(membership.state == SphereMembership.DISCOVERY &&
+							membership.hasNewContacts) {
+						//membership.processNewCo
 					}
 				}
 				try { Thread.sleep(1000); } catch (InterruptedException ie) { continue;}
@@ -88,6 +99,10 @@ public class MembershipManager extends EventReceiver implements Runnable{
 					if((smember = getMembership(new String(dp.getData(),dp.getOffset(),dp.getLength()))) !=null) {
 						//looks like it is...
 						if(Debug.on) Debug.print("MembershipManager", Debug.INFO, "Discovered a sphere (" + smember.sphereid.readablename + ") at " + dp.getAddress());
+						//now what? we can add it to the membership structure
+						//and flag that there is a new known member
+						smember.addContact(dp.getAddress(),((DiscoveryEvent) evt).getFlags());
+						
 						
 					} else { // it's not one of our relatives
 						if(Debug.on) Debug.print("MembershipManager", Debug.INFO, "Discovered a foreign sphere (" +new String(dp.getData(),dp.getOffset(),dp.getLength()) + ") at " + dp.getAddress());
@@ -161,19 +176,38 @@ public class MembershipManager extends EventReceiver implements Runnable{
 		//start listening for broadcast UDP packets if we're not already
 		//queue a Discovery event for the DiscoveryManager
 	
-		DiscoveryControl dc = new DiscoveryControl(new EventSubType(EventSubType.START));
-		dc.setFlags(DiscoveryControl.UDP);
-		sm.queueEvent(dc);
+		DiscoveryControl dcbc = new DiscoveryControl(new EventSubType(EventSubType.START));
+		dcbc.setFlags(DiscoveryControl.UDPBC);
+		sm.queueEvent(dcbc);
+		
+		//start listening for multicast UDP packets if we're not already
+		//queue a Discovery event for the DiscoveryManager
+	
+		DiscoveryControl dcmc = new DiscoveryControl(new EventSubType(EventSubType.START));
+		dcmc.setFlags(DiscoveryControl.UDPMC);
+		sm.queueEvent(dcmc);
+
 		
 		//start sending out our group identifier for this membership
 		//queue an Advertisement event for the AdvertisementManager
-		//to send a message to the UDP beacon module
+		//to send a message to the UDP broadcast beacon module
 		AdvertisingControl ac = new AdvertisingControl(new EventSubType(EventSubType.START));
-		ac.setFlags(AdvertisingControl.UDP);
+		ac.setFlags(AdvertisingControl.UDPBC);
 		ac.setGid(membership.sphereid.getReadablename());
 		ac.setInterval(3500);
 		ac.setRepeat(true);
 		sm.queueEvent(ac);
+
+		//start sending out our group identifier for this membership
+		//queue an Advertisement event for the AdvertisementManager
+		//to send a message to the multicast beacon module
+		
+		AdvertisingControl acmc = new AdvertisingControl(new EventSubType(EventSubType.START));
+		acmc.setFlags(AdvertisingControl.UDPMC);
+		acmc.setGid(membership.sphereid.getReadablename());
+		acmc.setInterval(3500);
+		acmc.setRepeat(true);
+		sm.queueEvent(acmc);
 	}
 	
 	void runFollower() {
