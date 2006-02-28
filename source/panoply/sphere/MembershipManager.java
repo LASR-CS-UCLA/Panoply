@@ -1,4 +1,5 @@
 package panoply.sphere;
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
@@ -141,7 +142,20 @@ public class MembershipManager extends EventReceiver implements Runnable{
 					"SphereMemberships could not be parsed");
 		}
 		catch (IOException ie) {
-			ie.printStackTrace();
+			//ie.printStackTrace();
+			if(Debug.on) Debug.println("MembershipManager",Debug.WARNING,
+					"Error reading PanoplyMemberships -- recreating");
+			File pm = new File("PanoplyMemberships");
+			if(pm.exists()) {
+				int i = 0;
+				File nm = new File("PanoplyMemberships."+i);
+				while(nm.exists()) {
+					nm = new File("PanoplyMemberships."+ (++i));
+				}
+				pm.renameTo(nm);
+				if(Debug.on) Debug.println("MembershipManager",Debug.WARNING,
+				"Old Memberships file saved as " + nm.getName());
+			}
 		} 
 		
 		memberships = mships;
