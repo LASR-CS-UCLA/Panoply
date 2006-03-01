@@ -24,7 +24,7 @@ public class MulticastDiscovery implements DiscoveryInterface {
         try  {
             group = InetAddress.getByName(MC_SPHERE_GROUP);
             s = new MulticastSocket(MC_SPHERE_PORT);
-            s.joinGroup(group);
+            //s.joinGroup(group);
 
         } catch (UnknownHostException e)  {
             e.printStackTrace();
@@ -55,23 +55,24 @@ public class MulticastDiscovery implements DiscoveryInterface {
                     s.receive(recv);
 					msg = new String(recv.getData(), recv.getOffset(), recv.getLength()); 
 					if(dm.sif.isMyAddress(recv.getAddress())) {
-						if(Debug.on) Debug.print("MulticastDiscovery", Debug.INFO, "Heard my own beacon, dropping...");
+						if(Debug.on) Debug.print("MulticastDiscovery", Debug.DETAIL, "Heard my own beacon, dropping...");
 						continue;
 					}
 					//create a DiscoveryEvent (MEMBERSHIP, DISCOVERY)
 					  Debug.println("MulticastDiscovery",Debug.INFO,"Found " + msg);
 					de = new DiscoveryEvent();
 					de.setAttachment(recv);
+					de.setFlags(getFlags());
 					dm.queueEvent(de);
 
                 } catch (java.net.SocketTimeoutException ste) {
 					continue;
                 } catch (SocketException se) {
-					Debug.println("MulticastDiscovery",Debug.INFO,"SocketException  - delaying 2 seconds.");
+					Debug.println("MulticastDiscovery",Debug.EXTRAINFO,"SocketException  - delaying 2 seconds.");
 					try { Thread.sleep(2000); } catch (InterruptedException ie) { ie.printStackTrace(); }
 					continue;
                 } catch (IOException e)  {
-                    Debug.println("MulticastDiscovery",Debug.INFO,e.toString());
+                    Debug.println("MulticastDiscovery",Debug.WARNING,e.toString());
 					continue;
                 } 
             }
@@ -97,7 +98,7 @@ public class MulticastDiscovery implements DiscoveryInterface {
 		return false;
 	}
 	
-	public int getFlags() { return DiscoveryControl.UDP; }
+	public int getFlags() { return DiscoveryControl.UDPMC; }
 
 }
 

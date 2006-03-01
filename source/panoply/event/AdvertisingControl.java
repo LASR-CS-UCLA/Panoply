@@ -19,8 +19,8 @@ public class AdvertisingControl extends DoormanEvent {
 
 		
 	public static final int PHY = 0x00000001;
-	public static final int UDP  = 0x00000010;
-	
+	public static final int UDPBC  = 0x00000010;
+	public static final int UDPMC  = 0x00000100;
 	int flags;
 	String gid = null;
 	long interval;

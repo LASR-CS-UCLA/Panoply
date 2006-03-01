@@ -25,7 +25,7 @@ public class MulticastBeacon implements AdvertisementInterface {
 		try  {
 			 	group = InetAddress.getByName(MC_SPHERE_GROUP);
 	            s = new MulticastSocket(MC_SPHERE_PORT);
-	            s.joinGroup(group);
+	            //s.joinGroup(group);
 	       } catch (IOException e)  {
 	            e.printStackTrace();
 	        }
@@ -72,6 +72,7 @@ public class MulticastBeacon implements AdvertisementInterface {
 		byte buf[] = beaconcontents.getBytes();
 		device = dm.sif.getNif().getDisplayName();
 		IfController ifcontrol = new IfController(device);
+		Debug.println("MulticastBeacon",Debug.DETAIL,"Emitting advertisement");
         DatagramPacket send = new DatagramPacket(buf, buf.length, group, MC_SPHERE_PORT);
 		try  {
 			s.joinGroup(group);
@@ -101,7 +102,7 @@ public class MulticastBeacon implements AdvertisementInterface {
 	}
 
 	public long getFlags() {
-		return AdvertisingControl.UDP;
+		return AdvertisingControl.UDPMC;
 	}
 	
 }

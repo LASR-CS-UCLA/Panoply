@@ -18,8 +18,9 @@ public class DiscoveryControl extends DoormanEvent {
 	 */
 	private static final long serialVersionUID = 3257853160134423604L;
 		
-	public static final int PHY = 0x00000001;
-	public static final int UDP  = 0x00000010;
+	public static final int PHY = 0x00000001;    //Physical-layer beacon
+	public static final int UDPBC  = 0x00000010; //Broadcast UDP
+	public static final int UDPMC  = 0x00000100; //Multicast UDP
 	
 	int flags;
 	

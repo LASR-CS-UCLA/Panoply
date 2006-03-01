@@ -51,8 +51,10 @@ public class UDPDiscovery implements DiscoveryInterface {
 						continue;
 					}
 					//create a DiscoveryEvent (MEMBERSHIP, DISCOVERY)
+					Debug.println("UDPDiscovery",Debug.INFO,"Found " + msg);
 					de = new DiscoveryEvent();
 					de.setAttachment(recv);
+					de.setFlags(getFlags());
 					dm.queueEvent(de);
 
                 } catch (java.net.SocketTimeoutException ste) {
@@ -84,6 +86,6 @@ public class UDPDiscovery implements DiscoveryInterface {
 		return false;
 	}
 	
-	public int getFlags() { return DiscoveryControl.UDP; }
+	public int getFlags() { return DiscoveryControl.UDPBC; }
 
 }

@@ -100,7 +100,7 @@ public class UDPBeacon implements AdvertisementInterface {
 	}
 
 	public long getFlags() {
-		return AdvertisingControl.UDP;
+		return AdvertisingControl.UDPBC;
 	}
 	
 }
