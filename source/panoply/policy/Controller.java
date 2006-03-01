@@ -191,7 +191,7 @@ class Controller
 		if(res.count == 1)
 			dst = (res.result[0].get("P")).toString();
 		NegotiationMessage mesg = new NegotiationMessage(src, dst, type);
-		mesg.sidType = IDType.SPHERE;
+		mesg.sidType = Constants.SPHERE;
 		return mesg;
 	}
     
@@ -208,7 +208,7 @@ class Controller
         if(res.count == 1)
             dst = (res.result[0].get("P")).toString();
         NegotiationMessage mesg = new NegotiationMessage(dst, src, type);
-        mesg.sidType = IDType.SPHERE;
+        mesg.sidType = Constants.SPHERE;
         return mesg;
     }
     
@@ -366,7 +366,7 @@ class Controller
             pEngine.addStatement("possess('" + name + "')");
         }
         else if (cred instanceof X509Certificate[])
-        {   // CHeck whether these assertions are consistent with certificate chain definitions
+        {   // Check whether these assertions are consistent with certificate chain definitions
             X509Certificate[] xc = (X509Certificate[]) cred;
             String root = xc[xc.length - 1].getIssuerX500Principal().toString();
             root = removeApostrophes(root);
@@ -453,7 +453,7 @@ class Controller
             for(int j=1;j<rst.size();j++)
             {
                 init.attachExtra(id,(rst.elementAt(j)).toString());
-                rs = rs + pEngine.DELIM + (rst.elementAt(j)).toString();
+                rs = rs + Constants.DELIM + (rst.elementAt(j)).toString();
             }
 			init.setOption((res.result[i].get("T")).toString(), id);
 			//queueRequest(req,id,-1,MADE);
@@ -502,7 +502,7 @@ class Controller
 		String ent[] = recv.entries();
 		
 		if(recv.getSrc() != null)
-			if(recv.sidType == IDType.SPHERE)
+			if(recv.sidType == Constants.SPHERE)
 				query = format("sphere", recv.getSrc());
 		
 		if(recv.getType() == NegotiationMessageType.REQUEST)
@@ -646,7 +646,7 @@ class Controller
 			for(int k=0;k<arg.size();k++)
 			{
 				String s = (arg.elementAt(k)).toString();
-                String st = (new StringTokenizer(s,pEngine.DELIM)).nextToken();
+                String st = (new StringTokenizer(s,Constants.DELIM)).nextToken();
                 //boolean rtest = pEngine.requestable(s,destID);
 				boolean rtest = pEngine.requestable(st,destID);
 				if(rtest)
@@ -723,7 +723,7 @@ class Controller
 			String ind = (keys.nextElement()).toString();
 		    int index = java.lang.Integer.parseInt(ind);
 		    String offer = getStoredRequest(index,RECV);
-            StringTokenizer offst = new StringTokenizer(offer,pEngine.DELIM);
+            StringTokenizer offst = new StringTokenizer(offer,Constants.DELIM);
             String off = offst.nextToken();
 			Object st = getReqStatus(java.lang.Integer.parseInt(ind),RECV);
 			if(st.getClass() == (new String("")).getClass())
@@ -820,7 +820,7 @@ class Controller
                 {
                     Object re = rex.elementAt(j);
                     if(re instanceof String)
-                        rq = rq + pEngine.DELIM + re.toString();
+                        rq = rq + Constants.DELIM + re.toString();
                 }
 				queueRequest(rq,ids[i],-1,RECV);
 				setReqStatus(ids[i],"",RECV);
@@ -892,7 +892,7 @@ class Controller
 								if(preq.count < 0)
                                 {
 									setReqStatus(ids[i],"false",RECV);
-                                    appendMessage(ids[i],"It cannot satisfy " + getStoredRequest(ids[i],RECV),RECV);
+                                    //appendMessage(ids[i],"It cannot satisfy " + getStoredRequest(ids[i],RECV),RECV);
                                 }
 								else if(preq.count == 0)
 									st = generateRequests(reqStr, ht, reply.getDst(), ids[i]);
@@ -911,7 +911,7 @@ class Controller
 						{
                             // Extract support string and put it as extra; change rmade to be the first token
 							String rmade = (st.elementAt(j)).toString();
-                            StringTokenizer rst = new StringTokenizer(rmade,pEngine.DELIM);
+                            StringTokenizer rst = new StringTokenizer(rmade,Constants.DELIM);
                             String reqmade = rst.nextToken();
 							int rnum = uniqueReqID(reqmade);
 							reply.addEntry(reqmade, rnum);
@@ -1041,7 +1041,7 @@ class Controller
 			if(st.getClass() == (new String("")).getClass() && st.equals(""))
 			{
 			    stub.flush();
-                StringTokenizer rst = new StringTokenizer(req,pEngine.DELIM);
+                StringTokenizer rst = new StringTokenizer(req,Constants.DELIM);
                 String reqrecv = rst.nextToken();
                 stub.addEntry(reqrecv,index);
 			    stub.setOption("r",index);
@@ -1082,7 +1082,7 @@ class Controller
 			int id = offID[i];
 			String offer = offEnt[i];
 			String requested = new String(getStoredRequest(id,MADE));
-            StringTokenizer reqst = new StringTokenizer(requested,pEngine.DELIM);
+            StringTokenizer reqst = new StringTokenizer(requested,Constants.DELIM);
             String request = reqst.nextToken();
             Vector offext = new Vector(0,1);
             offext = off.extras(id);
@@ -1109,7 +1109,7 @@ class Controller
             }
 
             String reqm = (String) requestsMade.remove(java.lang.Integer.toString(id));
-            StringTokenizer reqmST = new StringTokenizer(reqm,pEngine.DELIM);
+            StringTokenizer reqmST = new StringTokenizer(reqm,Constants.DELIM);
             String reqSt = "(" + reqmST.nextToken();
             while(reqmST.hasMoreTokens())
                 reqSt = reqSt + "," + reqmST.nextToken();
@@ -1171,7 +1171,7 @@ class Controller
                         {
                             // Extract support string and put it as extra; change rmade to be the first token
                             String rmade = (altReq.elementAt(j)).toString();
-                            StringTokenizer rst = new StringTokenizer(rmade,pEngine.DELIM);
+                            StringTokenizer rst = new StringTokenizer(rmade,Constants.DELIM);
                             String reqmade = rst.nextToken();
                             int rnum = uniqueReqID(reqmade);
                             mreq.addEntry(reqmade, rnum);
