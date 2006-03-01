@@ -180,7 +180,7 @@ class Controller_old
 		if(res.count == 1)
 			dst = (res.result[0].get("P")).toString();
 		NegotiationMessage mesg = new NegotiationMessage(src, dst, type);
-		mesg.sidType = IDType.SPHERE;
+		mesg.sidType = Constants.SPHERE;
 		return mesg;
 	}
     
@@ -197,7 +197,7 @@ class Controller_old
         if(res.count == 1)
             dst = (res.result[0].get("P")).toString();
         NegotiationMessage mesg = new NegotiationMessage(dst, src, type);
-        mesg.sidType = IDType.SPHERE;
+        mesg.sidType = Constants.SPHERE;
         return mesg;
     }
     
@@ -426,7 +426,7 @@ class Controller_old
 		String ent[] = recv.entries();
 		
 		if(recv.getSrc() != null)
-			if(recv.sidType == IDType.SPHERE)
+			if(recv.sidType == Constants.SPHERE)
 				query = format("sphere", recv.getSrc());
 		
 		if(recv.getType() == NegotiationMessageType.REQUEST)
