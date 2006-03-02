@@ -18,9 +18,6 @@ import panoply.utils.debug.Debug;
 
 /**
  * @author kfe
- *
- * TODO To change the template for this generated type comment go to
- * Window - Preferences - Java - Code Style - Code Templates
  */
 public class DiscoveryManager implements Runnable {
     Doorman dm;
@@ -56,13 +53,10 @@ public class DiscoveryManager implements Runnable {
                     this.addAndStartDiscoveryInterface(iface);
                     
                 } catch (ClassNotFoundException e) {
-                    // TODO Auto-generated catch block
                     e.printStackTrace();
                 } catch (InstantiationException e) {
-                    // TODO Auto-generated catch block
                     e.printStackTrace();
                 } catch (IllegalAccessException e) {
-                    // TODO Auto-generated catch block
                     e.printStackTrace();
                 }
             }
@@ -96,9 +90,8 @@ public class DiscoveryManager implements Runnable {
                     }
                     
                     try {
-                        Thread.sleep(5000);
+                        Thread.sleep(5000); //TODO: make this configurable
                     } catch (InterruptedException e) {
-                        // TODO Auto-generated catch block
                         e.printStackTrace();
                     }
                 } else { //we're looking for connectivity

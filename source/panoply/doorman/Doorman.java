@@ -10,6 +10,7 @@ import java.util.concurrent.PriorityBlockingQueue;
 import panoply.doorman.discovery.*;
 import panoply.doorman.advertising.*;
 import panoply.event.*;
+import panoply.security.UCLAWLANAuthenticator;
 import panoply.sphere.*;
 import panoply.network.*;
 import panoply.utils.debug.*;
@@ -167,7 +168,10 @@ public class Doorman extends EventReceiver implements Runnable {
                                     IfController ic = new IfController(sif.getNif().getDisplayName());
                                     if(configure) {
                                         if(Debug.on) Debug.println("Doorman",Debug.WARNING,"Starting DHCP");
-                                        ic.startDHCP();
+										//If there is an assocatiated network authenticator, execute it.
+										Runnable auth = je.getAuthenticator();
+										if(auth!=null) (new Thread(auth)).start();
+										ic.startDHCP();
                                     
                                         if(!sif.hasRoute() || !sif.routeAvailable()) {
                                             Debug.println("Doorman",Debug.WARNING,"Can't get address!");
@@ -178,6 +182,7 @@ public class Doorman extends EventReceiver implements Runnable {
                                         if(Debug.on) Debug.println("Doorman",Debug.DETAIL,"Would have started DHCP");
                                     }
                                     if(Debug.on) Debug.println("Doorman",Debug.WARNING,"DHCP succeeded");
+									
                                     }
                                 }
                                 discmgr.unpause(DiscoveryControl.PHY);

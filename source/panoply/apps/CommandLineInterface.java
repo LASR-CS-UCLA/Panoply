@@ -66,6 +66,10 @@ public class CommandLineInterface extends Interface {
                     } catch (StringIndexOutOfBoundsException sibe) {
                         System.err.println("Improperly formatted connect.");
                     }
+                } else if (s.startsWith("addrelation")) {
+					String relation = s.replaceAll("addrelation","");
+					
+					continue;
                 }
                 StringTokenizer tokenizer = new StringTokenizer(s);
                 if(tokenizer.hasMoreTokens()) {

@@ -13,7 +13,7 @@ import panoply.sphere.SphereAppChannel;
 import panoply.sphere.SphereHandle;
 import panoply.sphere.SphereManager;
 import panoply.utils.debug.*;
-
+			
 public class EventProcessor implements Runnable {
     SphereManager sm; //handle on the sphere manager 
     PriorityBlockingQueue eventQueue; //incoming event queue 

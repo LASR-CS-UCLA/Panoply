@@ -15,7 +15,7 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
     Thread myThread;
     PriorityBlockingQueue eventQueue;
     boolean shutdown = false;
-    boolean joining = true;
+    boolean joining = false;
     SphereManager sm;
     
     public LocationNetworkManager(SphereManager sm) {
@@ -71,9 +71,8 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
 								}
                                 if(net!=null) { 
 									JoinEvent je = new JoinEvent(net);
+									if(locinfo[1].equals("UCLAWLAN")) je.setAuthenticator(new UCLAWLANAuthenticator(sm));
 									sm.queueEvent(je);
-                                
-									if(locinfo[1].equals("UCLAWLAN")) new UCLAWLANAuthenticator(sm);
 								//	if(locinfo[1].equals("CSD")) new CSDAuthenticator();
 									joining = false;
                                 }

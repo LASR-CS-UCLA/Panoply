@@ -115,6 +115,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 		
 		}
 	}
+
 	
 	SphereMembership getMembership(String membershipID) {
 		for(SphereMembership sm : memberships) {
@@ -165,11 +166,16 @@ public class MembershipManager extends EventReceiver implements Runnable{
 		}
 	}
 
-	public void addMembership(SphereMembership membership) {
+	public void addMembership(SphereMembership membership		, boolean temporary) {
 		synchronized(memberships) {
-		memberships.add(membership);
-		updateMemberships();
-		}
+			memberships.add(membership);
+			updateMemberships();
+			}	
+	}
+	
+	
+	public void addMembership(SphereMembership membership) {
+		addMembership(membership, false);
 	}
 	
 	public void updateMemberships() {

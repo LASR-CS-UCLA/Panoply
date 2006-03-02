@@ -32,8 +32,6 @@ public class UCLAWLANAuthenticator implements Runnable {
 		 
 		 if(username !=null && password !=null)
 			 command  = new String[] {"/usr/local/bin/vpnclient", "connect", "UCLAVPN","user",username,"pwd",password};
-		 Thread t = new Thread(this);
-		 t.start();
 	 }
 	 
 	 public void run() {

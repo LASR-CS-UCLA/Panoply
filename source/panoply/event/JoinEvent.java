@@ -46,7 +46,14 @@ public class JoinEvent extends DoormanEvent {
         this.subType.val = type;
         netconf = net;
 	}
-
+	
+	public void setAuthenticator(Runnable auth) {
+		attachment = auth;
+	}
+	
+	public Runnable getAuthenticator() {
+		return (Runnable) attachment;
+	}
     public Network getNetwork() {
         return netconf;
     }
