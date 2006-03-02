@@ -22,6 +22,7 @@ public class MulticastBeacon implements AdvertisementInterface {
     public static int    MC_SPHERE_PORT = 5560;
     
 	public MulticastBeacon() {
+		
 		try  {
 			 	group = InetAddress.getByName(MC_SPHERE_GROUP);
 	            s = new MulticastSocket(MC_SPHERE_PORT);

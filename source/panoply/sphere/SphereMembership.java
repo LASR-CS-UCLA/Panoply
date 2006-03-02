@@ -34,7 +34,7 @@ public class SphereMembership implements Serializable {
 	transient boolean isConnectedToPrincipal = false;
 	transient boolean isPrincipal = false;
 	transient boolean hasNewContacts = false;
-	transient boolean discover = true;
+	boolean discover = true;
 	boolean iscomm = false; //special: is this a communication sphere?
 	
 	static int INITIAL = 0;

@@ -78,7 +78,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 				for(int j = 0; j<membersize; j++) {
 					SphereMembership membership = memberships.elementAt(j);
 					//transition from INITIAL --> DISCOVERY (if discovery is on)
-			
+				
 					if(membership.state == SphereMembership.INITIAL &&
 								 	       membership.discover) {
 						membership.state = SphereMembership.DISCOVERY;
@@ -88,7 +88,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 							String ouraddr = sm.netif.ourip.toString(); 
 							//we've got new contacts
 							for(InetAddress contact : membership.newcontacts) {
-								if(ouraddr.compareTo(contact.toString())<0) {
+								if(ouraddr.compareTo(contact.toString())>0) {
 									if(Debug.on) Debug.println(
 											"MembershipManager",Debug.INFO,
 											"Contacting discovered contact");

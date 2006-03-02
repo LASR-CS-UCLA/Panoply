@@ -215,6 +215,7 @@ public class Doorman extends EventReceiver implements Runnable {
                         continue;
                     } else if (evt.getSubTypeVal() == EventSubType.ADVERTISING) {
 						if(evt instanceof AdvertisingControl) {
+							
 							AdvertisingControl ac = (AdvertisingControl) evt;
 							if (((EventSubType) evt.attachment).val == EventSubType.STOP)
                                 admgr.stop(ac.getFlags());

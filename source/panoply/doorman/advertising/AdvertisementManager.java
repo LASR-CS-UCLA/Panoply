@@ -98,7 +98,9 @@ public class AdvertisementManager implements Runnable {
         AdvertisementInterface iface;
         for(int i = 0; i<adifs.size();i++) {
             iface = (AdvertisementInterface) adifs.get(i);
+			
 			if((iface.getFlags() & flags) == flags) {
+			
 				iface.registerAdvertisement(gid); //push the advertisement string
 											     //to the interface
 				iface.scheduleAdvertisement(timer, repeat); //setup the timer for the 
