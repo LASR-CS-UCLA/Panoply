@@ -19,7 +19,8 @@ import panoply.utils.debug.Debug;
 public class SphereInterface {
     public boolean isBound = false;
     public InetAddress gateway = null;
-    protected NetworkInterface nif = null;
+    public InetAddress ourip = null;
+	protected NetworkInterface nif = null;
     protected double recvBytes = 0;
     public boolean isWireless = false;
     public String ifname;
@@ -38,10 +39,11 @@ public class SphereInterface {
         }
 		ifname = strnif;
 		if(nif != null) {
-            Enumeration netenum = nif.getInetAddresses();
+            Enumeration<InetAddress> netenum = nif.getInetAddresses();
             //if the enum has any elements, there is at least one bound IP
             if(netenum.hasMoreElements()) { isBound = true;
-            if(Debug.on) Debug.println( ((InetAddress) netenum.nextElement()) + " is bound to " + strnif );
+				ourip = netenum.nextElement();
+            if(Debug.on) Debug.println( ourip + " is bound to " + strnif );
             }
         }
 
@@ -51,7 +53,16 @@ public class SphereInterface {
 	public void updateNif() {
 		try {
 		 nif = NetworkInterface.getByName(ifname);
-		} catch (SocketException se) {
+		 if(nif != null) {
+	            Enumeration<InetAddress> netenum = nif.getInetAddresses();
+	            //if the enum has any elements, there is at least one bound IP
+	            if(netenum.hasMoreElements()) { isBound = true;
+					ourip = netenum.nextElement();
+	            //if(Debug.on) Debug.println("SphereInterface",Debug.DETAIL, ourip + " is bound to " + strnif );
+	            } else isBound = false;
+		} else
+			isBound = false;
+		}catch (SocketException se) {
 			if(Debug.on) Debug.println("SphereInterface",Debug.WARNING,"SocketException in updateNif()");
 		}
 	}
@@ -73,7 +84,8 @@ public class SphereInterface {
             Enumeration netenum = nif.getInetAddresses();
             //if the enum has any elements, there is at least one bound IP
             if(netenum.hasMoreElements()) isBound = true;
-        }
+            else isBound = false;
+        } else isBound = false;
         isWireless = checkWireless();
     }
     
@@ -83,7 +95,8 @@ public class SphereInterface {
             Enumeration netenum = nif.getInetAddresses();
             //if the enum has any elements, there is at least one bound IP
             if(netenum.hasMoreElements()) isBound = true;
-        }
+            else isBound = false;
+        } else isBound = false;
     }
     
     public NetworkInterface getNif() {

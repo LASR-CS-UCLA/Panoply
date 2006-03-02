@@ -84,13 +84,9 @@ public class SphereMembership implements Serializable {
 		}
 	}
 	
-	
-}
-
-class ProcessNewContacts implements Runnable {
-	
-	public void run() {
+	public void processNewContacts() {
 		
 	}
 	
 }
+

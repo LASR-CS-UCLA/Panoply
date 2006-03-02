@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.DatagramPacket;
+import java.net.InetAddress;
 import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 
@@ -26,8 +27,8 @@ import panoply.utils.debug.Debug;
  * If we discover another peer, if we do not already have a connection to them 
  * (check with RelationManager), we want to establish a connection. Both 
  * participants may simultaneously attempt to establish a connection, so we'll
- * have the participant with the lower IP address (lexicographic ordering) 
- * initiate the connection.
+ * initially have the participant with the lower IP address (w/lexicographic 
+ * ordering) initiate the connection (simple bully algorithm). 
  * 
  * If we have relatives in sphere and we do not yet know of a leader, and there 
  * has not yet been an election, we need to have an ELECTION. 
@@ -50,6 +51,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 	PriorityBlockingQueue<Event> eventQueue;
 	boolean killed = false;
 	static Thread mmthread = null;
+	
 	//EventQueue
 	
 	public MembershipManager(SphereManager sm, RelationManager rm) {
@@ -83,8 +85,16 @@ public class MembershipManager extends EventReceiver implements Runnable{
 						runDiscovery(membership);
 					} else if(membership.state == SphereMembership.DISCOVERY &&
 							membership.hasNewContacts) {
-						//membership.processNewCo
-					}
+							String ouraddr = sm.netif.ourip.toString(); 
+							//we've got new contacts
+							for(InetAddress contact : membership.newcontacts) {
+								if(ouraddr.compareTo(contact.toString())<0) {
+									if(Debug.on) Debug.println(
+											"MembershipManager",Debug.INFO,
+											"Contacting discovered contact");
+								}
+							}
+						}
 				}
 				try { Thread.sleep(1000); } catch (InterruptedException ie) { continue;}
 			} else { //handle incoming events
