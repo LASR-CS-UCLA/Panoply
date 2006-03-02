@@ -12,4 +12,5 @@ class Constants
 {
 	public static final int SPHERE = 1;
     public static final String DELIM = ";";
+    public static final String SPHEREVAR = "SphereName";
 }
