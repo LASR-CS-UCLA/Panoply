@@ -88,6 +88,11 @@ class Helper
     {
     }
     
+    public static void suppressPrologWarnings()
+    {
+        (new Query("assert((user:message_hook(_,warning,_) :- !))")).oneSolution();
+    }
+    
     public static String sphereName(String sid)
     {
         StringTokenizer st = new StringTokenizer(sid,":");
