@@ -26,7 +26,6 @@ class PolicyEngine
 {
     // Investigate whether the following need to be static.
 	static String knowledgeBase = ""; //Prolog file containing facts and rules
-    public static final String DELIM = ";";
 	QueryResult tempQueryResult;
     String negThreadName;
     
@@ -877,7 +876,7 @@ class PolicyEngine
                     if(ret.equals(""))
                         ret = rv;
                     else
-                        ret = ret + DELIM + rv;
+                        ret = ret + Constants.DELIM + rv;
             }
         }
         if(ret.equals(""))
@@ -1110,13 +1109,13 @@ class PolicyEngine
                                         if(support.equals(""))
                                             support = rv;
                                         else
-                                            support = support + DELIM + rv;
+                                            support = support + Constants.DELIM + rv;
                                     }
                                 }
                                 //System.out.println("SUPPORT: " + support);
                                 
                                 Vector ch = new Vector(0,1);
-    						    ch.addElement(uPred + DELIM + support);
+    						    ch.addElement(uPred + Constants.DELIM + support);
     							child.addElement(ch);
                             }
 						}
@@ -1233,8 +1232,8 @@ class PolicyEngine
             for(int j=0;j<v2.size();j++)
             {
                 String s2 = (v2.elementAt(i)).toString();
-                String st1 = (new StringTokenizer(s1,DELIM)).nextToken();
-                String st2 = (new StringTokenizer(s2,DELIM)).nextToken();
+                String st1 = (new StringTokenizer(s1,Constants.DELIM)).nextToken();
+                String st2 = (new StringTokenizer(s2,Constants.DELIM)).nextToken();
                 //if(dominatesTerm(s1,s2))
                 if(dominatesTerm(st1,st2))
                 {
@@ -1260,8 +1259,8 @@ class PolicyEngine
                 String s1 = (v.elementAt(j)).toString();
                 String s2 = (v.elementAt(j+1)).toString();
                 String temp;
-                String st1 = (new StringTokenizer(s1,DELIM)).nextToken();
-                String st2 = (new StringTokenizer(s2,DELIM)).nextToken();
+                String st1 = (new StringTokenizer(s1,Constants.DELIM)).nextToken();
+                String st2 = (new StringTokenizer(s2,Constants.DELIM)).nextToken();
                 //if(s1.compareTo(s2) > 0)
                 if(st1.compareTo(st2) > 0)
                 {
@@ -1309,8 +1308,8 @@ class PolicyEngine
     // Return true is s1 dominates s2 (i.e. s1 is more general than s2)
     boolean dominatesTerm(String st1, String st2)
     {
-        String s1 = (new StringTokenizer(st1,DELIM)).nextToken();
-        String s2 = (new StringTokenizer(st2,DELIM)).nextToken();
+        String s1 = (new StringTokenizer(st1,Constants.DELIM)).nextToken();
+        String s2 = (new StringTokenizer(st2,Constants.DELIM)).nextToken();
         if(s1.equals(s2))
             return true;
         String sq = "unify_with_occurs_check((" + s1 + "),(" + s2 + "))";
@@ -1364,8 +1363,8 @@ class PolicyEngine
     // Check whether two requests are identical modulo variable names
     boolean identicalTerms(String st1, String st2)
     {
-        String s1 = (new StringTokenizer(st1,DELIM)).nextToken();
-        String s2 = (new StringTokenizer(st2,DELIM)).nextToken();
+        String s1 = (new StringTokenizer(st1,Constants.DELIM)).nextToken();
+        String s2 = (new StringTokenizer(st2,Constants.DELIM)).nextToken();
         if(s1.equals(s2))
             return true;
         String sq = "unify_with_occurs_check((" + s1 + "),(" + s2 + "))";
@@ -1462,14 +1461,25 @@ class PolicyEngine
 	    QueryResult qr = queryResult("",qfunc);
 	    if(qr.count <= 0)
 	        return false;
-	    // Check whether id is an empty string whenever we handle requestable/2
-		String query = "requestable(" + ((qr.result[0]).get("F")).toString() + ")";
+        String func = ((qr.result[0]).get("F")).toString();
+		String query = "requestable((" + func + "))";
 		qr = queryResult("",query);
 		if(qr.count >= 0)
-			// Check if query can be sent to sphere 'id'
+			// predicate 's' is globally requestable
 			return true;
 		else
-			return false;
+        {
+            // Check whether id is an empty string
+            if(id == null || id.equals(""))
+                return false;
+            query = "requestable((" + func + ")," + id + ")";
+            qr = queryResult("",query);
+            if(qr.count >= 0)
+                // entity 'id' is aware of predicate 's'
+                return true;
+            else
+                return false;
+        }
 	}
 	    
     public boolean global(String s, String id)
