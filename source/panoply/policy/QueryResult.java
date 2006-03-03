@@ -33,6 +33,15 @@ class QueryResult
 		count = c;
 	}
 	
+    public Hashtable[] first()
+    {
+        if(count <= 0)
+            return null;
+        Hashtable h[] = new Hashtable[1];
+        h[0] = result[0];
+        return h;
+    }
+    
 	public String toString()
 	{
 		String s = "";
