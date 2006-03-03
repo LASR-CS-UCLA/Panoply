@@ -75,7 +75,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
         argv[4] = "-g";
         argv[5] = "true";
         Prolog.set_default_init_args(argv);
-        Helper.suppressPrologWarnings();
+        Helper.initProlog();
         Helper.spherePassword = localSphereManager.password;
         Helper.smObject = localSphereManager; 
         

@@ -88,8 +88,9 @@ class Helper
     {
     }
     
-    public static void suppressPrologWarnings()
+    public static void initProlog()
     {
+        (new Query("set_prolog_flag(unknown,warning)")).oneSolution();
         (new Query("assert((user:message_hook(_,warning,_) :- !))")).oneSolution();
     }
     
