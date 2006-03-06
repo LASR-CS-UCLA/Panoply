@@ -36,13 +36,11 @@ public class MulticastBeacon implements AdvertisementInterface {
 		beaconcontents = advertisement;
 	}
 
-	//publish a beacon right now
-	public void publishAdvertisement() {
-		scheduleAdvertisement(0, false);
-	}
+
 
 	//schedule an advertisement into the future, optionally repeat
-	public void scheduleAdvertisement(long time, boolean repeat) {
+	public void scheduleAdvertisement(String beaconmsg, long time, boolean repeat) {
+		final String beacon = new String(beaconmsg);
 		final long timetoemit = time;
 		if(repeat == true) {
 			if(beaconthread == null) {
@@ -51,7 +49,7 @@ public class MulticastBeacon implements AdvertisementInterface {
 						while(!killthread) {
 							try {
 								Thread.sleep(timetoemit);
-								emitAdvertisement();
+								emitAdvertisement(beacon);
 							} catch(InterruptedException ie) {} ;
 						}
 						beaconthread = null;
@@ -64,18 +62,18 @@ public class MulticastBeacon implements AdvertisementInterface {
 		} else {
 			try {
 				Thread.sleep(time);
-				emitAdvertisement();
+				emitAdvertisement(beacon);
 			} catch (InterruptedException ie) { };
 		}
 	}
 
-	public void emitAdvertisement() {
-		byte buf[] = beaconcontents.getBytes();
+	public void emitAdvertisement(String beacon) {
+		byte buf[] = beacon.getBytes();
 		NetworkInterface nif = dm.sif.getNif();
 		if(nif!=null) device = nif.getDisplayName();
 		else return;
 		IfController ifcontrol = new IfController(device);
-		Debug.println("MulticastBeacon",Debug.DETAIL,"Emitting advertisement");
+		
         DatagramPacket send = new DatagramPacket(buf, buf.length, group, MC_SPHERE_PORT);
 		try  {
 			s.joinGroup(group);

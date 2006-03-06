@@ -21,8 +21,7 @@ public interface AdvertisementInterface extends Runnable {
 
 	public void setDoorman(Doorman dm);
 	public void registerAdvertisement(String advertisement);
-	public void publishAdvertisement();
-	public void scheduleAdvertisement(long time, boolean repeat);
+	public void scheduleAdvertisement(String beacon, long time, boolean repeat);
 	public void stopAdvertising();
 	public long getFlags();
 }

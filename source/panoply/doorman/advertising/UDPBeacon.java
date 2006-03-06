@@ -35,14 +35,11 @@ public class UDPBeacon implements AdvertisementInterface {
 		beaconcontents = advertisement;
 	}
 
-	//publish a beacon right now
-	public void publishAdvertisement() {
-		scheduleAdvertisement(0, false);
-	}
 
 	//schedule an advertisement into the future, optionally repeat
-	public void scheduleAdvertisement(long time, boolean repeat) {
+	public void scheduleAdvertisement(String beacon, long time, boolean repeat) {
 		final long timetoemit = time;
+		final String beaconmsg = new String(beacon);
 		if(repeat == true) {
 			if(beaconthread == null) {
 				new Thread() {
@@ -50,7 +47,7 @@ public class UDPBeacon implements AdvertisementInterface {
 						while(!killthread) {
 							try {
 								Thread.sleep(timetoemit);
-								emitAdvertisement();
+								emitAdvertisement(beaconmsg);
 							} catch(InterruptedException ie) {} ;
 						}
 						beaconthread = null;
@@ -63,13 +60,13 @@ public class UDPBeacon implements AdvertisementInterface {
 		} else {
 			try {
 				Thread.sleep(time);
-				emitAdvertisement();
+				emitAdvertisement(beaconmsg);
 			} catch (InterruptedException ie) { };
 		}
 	}
 
-	public void emitAdvertisement() {
-		byte buf[] = beaconcontents.getBytes();
+	public void emitAdvertisement(String beacon) {
+		byte buf[] = beacon.getBytes();
 		NetworkInterface nif = dm.sif.getNif();
 		if(nif!=null) device = nif.getDisplayName();
 		else return;

@@ -41,7 +41,14 @@ import panoply.utils.debug.Debug;
  * can be used later if the node moves to reestablish a connection with this
  * portion of the sphere.
  * 
- *
+ * Picking a broadcast zone leader
+ * 
+ * Picking a locality leader
+ * 
+ * 
+ * If we detect a contact who participates in our of our SphereMemberships, we
+ * should forward them to either the broadcast leader (if they are in our
+ * broadcast zone), or to the locality leader. 
  *
  * If we have a connection and there has been an election, we are either in the
  * role of a FOLLOWER or a LEADER for that relationship. 
@@ -232,7 +239,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 		}
 	}
 
-	public void addMembership(SphereMembership membership		, boolean temporary) {
+	public void addMembership(SphereMembership membership, boolean temporary) {
 		synchronized(memberships) {
 			memberships.add(membership);
 			updateMemberships();

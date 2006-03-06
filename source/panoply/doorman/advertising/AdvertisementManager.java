@@ -101,9 +101,7 @@ public class AdvertisementManager implements Runnable {
 			
 			if((iface.getFlags() & flags) == flags) {
 			
-				iface.registerAdvertisement(gid); //push the advertisement string
-											     //to the interface
-				iface.scheduleAdvertisement(timer, repeat); //setup the timer for the 
+				iface.scheduleAdvertisement(gid, timer, repeat); //setup the timer for the 
 											     //event
 			}
             
