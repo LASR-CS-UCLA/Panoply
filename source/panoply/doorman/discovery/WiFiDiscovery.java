@@ -117,9 +117,9 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
             }
             try {
                 synchronized(wfthread) {
-                 
+					
                     wfthread.wait();
-                 
+				
                 }
             } catch (InterruptedException e) {
              

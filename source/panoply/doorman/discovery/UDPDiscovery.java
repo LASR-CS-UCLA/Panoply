@@ -47,11 +47,11 @@ public class UDPDiscovery implements DiscoveryInterface {
                     s.receive(recv);
 					msg = new String(recv.getData(), recv.getOffset(), recv.getLength()); 
 					if(dm.sif.isMyAddress(recv.getAddress())) {
-						if(Debug.on) Debug.println("UDPDiscovery", Debug.INFO, "Heard my own beacon, dropping...");
+						//if(Debug.on) Debug.println("UDPDiscovery", Debug.INFO, "Heard my own beacon, dropping...");
 						continue;
 					}
 					//create a DiscoveryEvent (MEMBERSHIP, DISCOVERY)
-					Debug.println("UDPDiscovery",Debug.INFO,"Found " + msg);
+					//Debug.println("UDPDiscovery",Debug.INFO,"Found " + msg);
 					de = new DiscoveryEvent();
 					de.setAttachment(recv);
 					de.setFlags(getFlags());

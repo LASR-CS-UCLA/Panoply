@@ -71,7 +71,9 @@ public class MulticastBeacon implements AdvertisementInterface {
 
 	public void emitAdvertisement() {
 		byte buf[] = beaconcontents.getBytes();
-		device = dm.sif.getNif().getDisplayName();
+		NetworkInterface nif = dm.sif.getNif();
+		if(nif!=null) device = nif.getDisplayName();
+		else return;
 		IfController ifcontrol = new IfController(device);
 		Debug.println("MulticastBeacon",Debug.DETAIL,"Emitting advertisement");
         DatagramPacket send = new DatagramPacket(buf, buf.length, group, MC_SPHERE_PORT);

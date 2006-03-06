@@ -68,7 +68,11 @@ public class CommandLineInterface extends Interface {
                     }
                 } else if (s.startsWith("addrelation")) {
 					String relation = s.replaceAll("addrelation","");
-					
+					 Event evt = new Event(new EventType(EventType.MEMBERSHIP), 
+							  new EventSubType(EventSubType.SET));
+					 evt.setAttachment(relation);
+		
+					 sa.queueEvent(evt);
 					continue;
                 }
                 StringTokenizer tokenizer = new StringTokenizer(s);

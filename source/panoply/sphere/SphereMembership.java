@@ -2,10 +2,12 @@ package panoply.sphere;
 
 import java.io.Serializable;
 import java.net.InetAddress;
+import java.util.Random;
 import java.util.Vector;
 
 import panoply.event.DiscoveryControl;
 import panoply.event.DiscoveryEvent;
+import panoply.event.JoinEvent;
 import panoply.network.Network;
 
 /** ****************************************************************************
@@ -35,6 +37,7 @@ public class SphereMembership implements Serializable {
 	transient boolean isPrincipal = false;
 	transient boolean hasNewContacts = false;
 	boolean discover = true;
+	transient boolean advertising = false;
 	boolean iscomm = false; //special: is this a communication sphere?
 	
 	static int INITIAL = 0;
@@ -43,6 +46,8 @@ public class SphereMembership implements Serializable {
 	static int FOLLOWER = 3;
 	static int ELECTION = 4;
 	
+	static int SLEEP_VARIANCE = 5000; //milliseconds we might wait
+
 	//MembershipThread
 	
 	public SphereMembership(SphereHandle shandle) {
@@ -68,25 +73,54 @@ public class SphereMembership implements Serializable {
 		return membership;
 	}
 	
+	public static SphereMembership createMembership(String sID) {
+		SphereMembership membership = new SphereMembership();
+		membership.sphereid = new SphereID(sID);
+		membership.iscomm = false; 
+		membership.discover = true;
+		return membership;
+	}
+	
+	
 	//we've found a new contact
 	public void addContact(InetAddress contact, long flags) {
 		if(newcontacts==null) newcontacts = new Vector<InetAddress>();
 		if(contacts==null) contacts = new Vector<InetAddress>();
 		
-		synchronized(newcontacts) { 
-			newcontacts.add(contact); 
-			if(((flags & DiscoveryControl.UDPBC) == DiscoveryControl.UDPBC) ||
-			   ((flags & DiscoveryControl.UDPMC) == DiscoveryControl.UDPMC)) {
+		if(!contacts.contains(contact) && !newcontacts.contains(contact)) {
+			synchronized(newcontacts) { 
+				newcontacts.add(contact); 
+				if(((flags & DiscoveryControl.UDPBC) == DiscoveryControl.UDPBC) ||
+				   ((flags & DiscoveryControl.UDPMC) == DiscoveryControl.UDPMC)) {
+					//Discovered via BC or MC
+					
+				   }
 				   
-			   }
-			   
 			hasNewContacts = true;
+			}
 		}
 	}
 	
-	public void processNewContacts() {
+	public void removeContact(InetAddress contact) {
+		if(newcontacts==null) newcontacts = new Vector<InetAddress>();
+		if(contacts==null) contacts = new Vector<InetAddress>();
+		synchronized(contacts) {
+			while(contacts.contains(contact)) {
+				
+				contacts.remove(contact);
+			}
+		}
+		synchronized(newcontacts) { 
+			while(newcontacts.contains(contact)) {
+				System.out.println("Removing contact " + contact.getHostAddress());
+				newcontacts.remove(contact); 
+			}
+			if(newcontacts.size()==0)
+			hasNewContacts = false;
+		}
 		
 	}
+	
 	
 }
 

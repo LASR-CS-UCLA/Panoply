@@ -2,6 +2,7 @@ package panoply.doorman.advertising;
 import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
+import java.net.NetworkInterface;
 
 
 
@@ -69,7 +70,9 @@ public class UDPBeacon implements AdvertisementInterface {
 
 	public void emitAdvertisement() {
 		byte buf[] = beaconcontents.getBytes();
-		device = dm.sif.getNif().getDisplayName();
+		NetworkInterface nif = dm.sif.getNif();
+		if(nif!=null) device = nif.getDisplayName();
+		else return;
 		IfController ifcontrol = new IfController(device);
 		DatagramPacket sendpkt = null;
 		sendpkt = new DatagramPacket(buf, buf.length, ifcontrol.getBroadcastAddress(), BC_SPHERE_PORT);

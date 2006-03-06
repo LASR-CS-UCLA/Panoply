@@ -42,8 +42,13 @@ public class SphereInterface {
             Enumeration<InetAddress> netenum = nif.getInetAddresses();
             //if the enum has any elements, there is at least one bound IP
             if(netenum.hasMoreElements()) { isBound = true;
+				
 				ourip = netenum.nextElement();
-            if(Debug.on) Debug.println( ourip + " is bound to " + strnif );
+				while(netenum.hasMoreElements() && ourip.toString().lastIndexOf(':')>-1) {
+					ourip = netenum.nextElement();
+				}
+				
+				if(Debug.on) Debug.println( ourip + " is bound to " + strnif );
             }
         }
 
@@ -58,6 +63,10 @@ public class SphereInterface {
 	            //if the enum has any elements, there is at least one bound IP
 	            if(netenum.hasMoreElements()) { isBound = true;
 					ourip = netenum.nextElement();
+					while(netenum.hasMoreElements() && ourip.toString().lastIndexOf(':')>-1) {
+						ourip = netenum.nextElement() ;
+					}
+//					
 	            //if(Debug.on) Debug.println("SphereInterface",Debug.DETAIL, ourip + " is bound to " + strnif );
 	            } else isBound = false;
 		} else
@@ -158,6 +167,7 @@ public class SphereInterface {
             while(br.ready()) {
                 
             ifinfo = br.readLine();
+			if(nif == null) return false;
             if(ifinfo.contains(nif.getDisplayName().trim())) {
                 tokenizer = new StringTokenizer(ifinfo," :\t"); //TODO: fix -- colon parsing will break subfields!!
                 tokenizer.nextToken(); //interface name
@@ -209,7 +219,8 @@ public class SphereInterface {
             while(br.ready()) {
                 
             ifinfo = br.readLine();
-            if(ifinfo.contains(nif.getDisplayName().trim())) {
+			if(nif==null) return false;
+			else if(ifinfo.contains(nif.getDisplayName().trim())) {
                 tokenizer = new StringTokenizer(ifinfo," .\r\n\t",false);
                 tokenizer.nextToken();
                 tokenizer.nextToken();

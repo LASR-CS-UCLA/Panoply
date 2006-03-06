@@ -40,10 +40,14 @@ public class Doorman extends EventReceiver implements Runnable {
    
     
     /**
-     * Doorman() starts the Doorman, and associated modules including the JoinManager and DiscoveryManagers.
-     * If the specified network interface in the sphere manager is bound, we start the ESI on the interface.
+     * Doorman() starts the Doorman, and associated modules including the 
+     * JoinManager and DiscoveryManagers.
      * 
-     * @param spheremgr Reference to the local sphere manager. Used to communicate with the sphere.
+     * If the specified network interface in the sphere manager is bound, we 
+     * start the ESI on the interface.
+     * 
+     * @param spheremgr Reference to the local sphere manager. Used to
+     *  	            communicate with the sphere.
      */
     
     public Doorman(SphereManager spheremgr) {
@@ -146,7 +150,8 @@ public class Doorman extends EventReceiver implements Runnable {
                             if(!je.getNetwork().networkName().equals("none") && !je.getNetwork().networkName().equals("")) {    
                                 if(!(sif.hasRoute() && sif.routeAvailable())) {
                                         Debug.println("Doorman",Debug.WARNING,"Interface not connected.");
-                                        discmgr.pause(DiscoveryControl.PHY); //pause discovery since we're attempting to join a network
+                                        //System.out.println("Pausing discovery in Doorman");
+										discmgr.pause(DiscoveryControl.PHY); //pause discovery since we're attempting to join a network
                                         Debug.println("Doorman",Debug.WARNING,"Configuring interface");
                                     //configure interface
                                     
@@ -154,9 +159,14 @@ public class Doorman extends EventReceiver implements Runnable {
                                     if(sif.isWireless) {
                                         
                                         if(configure) {
-                                            if(Debug.on) Debug.println("Doorman",Debug.WARNING,"Setting wireless SSID to " + je.getNetwork().networkName());
+											//System.out.println("Doorman: Setting wireless SSID to " + je.getNetwork().networkName());
+											if(Debug.on) Debug.println("Doorman",Debug.WARNING,"Setting wireless SSID to " + je.getNetwork().networkName());
                                             NetworkInterface nif = sif.getNif();
-											if(nif == null) continue;
+											if(nif == null) { 
+												//System.out.println("Unpausing discovery in Doorman, interface was null");
+				                                discmgr.unpause(DiscoveryControl.PHY);
+												continue; 
+												}
 											WiFiController wf = new WiFiController(nif.getDisplayName());
                                             wf.SetWiFiParameters(je.getNetwork().networkName());
                                         }
@@ -167,6 +177,7 @@ public class Doorman extends EventReceiver implements Runnable {
                                     //get or set address
                                     IfController ic = new IfController(sif.getNif().getDisplayName());
                                     if(configure) {
+										//System.out.println("Doorman: Starting DHCP");
                                         if(Debug.on) Debug.println("Doorman",Debug.WARNING,"Starting DHCP");
 										//If there is an assocatiated network authenticator, execute it.
 										Runnable auth = je.getAuthenticator();
@@ -175,16 +186,20 @@ public class Doorman extends EventReceiver implements Runnable {
                                     
                                         if(!sif.hasRoute() || !sif.routeAvailable()) {
                                             Debug.println("Doorman",Debug.WARNING,"Can't get address!");
+											//System.out.println("Doorman: Can't get address");
                                             discmgr.unpause(DiscoveryControl.PHY);
                                             continue;
                                             }
                                     } else {
-                                        if(Debug.on) Debug.println("Doorman",Debug.DETAIL,"Would have started DHCP");
+										//System.out.println("Doorman: Would have started DHCP");
+										if(Debug.on) Debug.println("Doorman",Debug.DETAIL,"Would have started DHCP");
                                     }
-                                    if(Debug.on) Debug.println("Doorman",Debug.WARNING,"DHCP succeeded");
+									//System.out.println("Doorman: DHCP succeeded");
+									if(Debug.on) Debug.println("Doorman",Debug.WARNING,"DHCP succeeded");
 									
                                     }
                                 }
+								//System.out.println("Unpausing discovery in Doorman");
                                 discmgr.unpause(DiscoveryControl.PHY);
                                 //attempt to join to the specified sphere
                                 

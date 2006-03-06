@@ -1,3 +1,4 @@
+
 package panoply.sphere;
 import java.io.File;
 import java.io.FileInputStream;
@@ -8,10 +9,12 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.DatagramPacket;
 import java.net.InetAddress;
+import java.util.Random;
 import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 
 import panoply.event.*;
+import panoply.network.Network;
 import panoply.utils.debug.Debug;
 
 //Look at our membership information
@@ -27,12 +30,19 @@ import panoply.utils.debug.Debug;
  * If we discover another peer, if we do not already have a connection to them 
  * (check with RelationManager), we want to establish a connection. Both 
  * participants may simultaneously attempt to establish a connection, so we'll
- * initially have the participant with the lower IP address (w/lexicographic 
- * ordering) initiate the connection (simple bully algorithm). 
+ * Initially have the participant with the higher IP address (w/lexicographic 
+ * ordering) initiate (simple bully algorithm), or if the local sphere hearing
+ * the beacon is not advertising, they shall initiate a join.
  * 
- * If we have relatives in sphere and we do not yet know of a leader, and there 
- * has not yet been an election, we need to have an ELECTION. 
+ * Once we have found other spheres in our broadcast zone, we need to select 
+ * a leader, and stop advertising (or reduce the frequency, reduce the number
+ * of nodes broadcasting, etc.)  Each sphere in the broadcast zone needs to 
+ * keep track of some number of active relations in the broadcast zone; these 
+ * can be used later if the node moves to reestablish a connection with this
+ * portion of the sphere.
  * 
+ *
+ *
  * If we have a connection and there has been an election, we are either in the
  * role of a FOLLOWER or a LEADER for that relationship. 
  * 
@@ -44,7 +54,6 @@ import panoply.utils.debug.Debug;
  */
 
 public class MembershipManager extends EventReceiver implements Runnable{
-
 	Vector<SphereMembership> memberships; //our known membership info
 	SphereManager sm;
 	RelationManager rm;
@@ -60,7 +69,8 @@ public class MembershipManager extends EventReceiver implements Runnable{
 		eventQueue = new PriorityBlockingQueue<Event>();
 		this.sm = sm;
 		this.rm = rm;
-		sm.queueEvent(new RegistryEvent(this));
+		if(sm!=null)
+			sm.queueEvent(new RegistryEvent(this));
 		mmthread = new Thread(this);
 		mmthread.start();
 	}
@@ -85,15 +95,20 @@ public class MembershipManager extends EventReceiver implements Runnable{
 						runDiscovery(membership);
 					} else if(membership.state == SphereMembership.DISCOVERY &&
 							membership.hasNewContacts) {
-							String ouraddr = sm.netif.ourip.toString(); 
-							//we've got new contacts
-							for(InetAddress contact : membership.newcontacts) {
-								if(ouraddr.compareTo(contact.toString())>0) {
-									if(Debug.on) Debug.println(
-											"MembershipManager",Debug.INFO,
-											"Contacting discovered contact");
-								}
+						String ouraddr = sm.netif.ourip.toString(); 
+						//we've got new contacts
+						for(InetAddress contact : membership.newcontacts) {
+							//if we're not advertising, or our IP is greater, 
+							//contact the discovered entity
+							if(!membership.advertising || ouraddr.compareTo(contact.toString())>0) {
+								if(Debug.on) Debug.println(
+										"MembershipManager",Debug.INFO,
+										"Contacting discovered contact");
+								sm.queueEvent(new JoinEvent(new Network(contact.getHostAddress()+":1066")));
+								membership.hasNewContacts = false;
 							}
+						}
+						
 						}
 				}
 				try { Thread.sleep(1000); } catch (InterruptedException ie) { continue;}
@@ -107,7 +122,8 @@ public class MembershipManager extends EventReceiver implements Runnable{
 					}
 					
 					//is it in one of our relations?
-					if((smember = getMembership(new String(dp.getData(),dp.getOffset(),dp.getLength()))) !=null) {
+					smember = getMembership(new String(dp.getData(),dp.getOffset(),dp.getLength()));
+					if(smember!=null) {
 						//looks like it is...
 						if(Debug.on) Debug.print("MembershipManager", Debug.INFO, "Discovered a sphere (" + smember.sphereid.readablename + ") at " + dp.getAddress());
 						//now what? we can add it to the membership structure
@@ -119,6 +135,33 @@ public class MembershipManager extends EventReceiver implements Runnable{
 						if(Debug.on) Debug.print("MembershipManager", Debug.INFO, "Discovered a foreign sphere (" +new String(dp.getData(),dp.getOffset(),dp.getLength()) + ") at " + dp.getAddress());
 					}
 					continue;
+				} else if(evt.getSubTypeVal() == EventSubType.SET) { 
+					//Create a new membership
+					Object attach = evt.getAttachment();
+					if(attach!=null) {
+						System.out.println("Added relationship " + (String) attach);
+						memberships.add(SphereMembership.createMembership((String) attach));
+						updateMemberships();
+					}
+				}else if(evt.getSubTypeVal() == EventSubType.UNREGISTER) {
+					//a member has left, update appropriate contact sets
+					SphereHandle sh = (SphereHandle) evt.getAttachment();
+					for(SphereMembership membership : memberships)
+						membership.removeContact(sh.getExternal().getGateway());
+				
+				} else if (evt.getSubTypeVal() == EventSubType.REGISTER) {
+					//we've connected with another sphere, see if they're 
+					//related
+
+					//possibilities
+					//they are related
+						//they are within our broadcast zone
+						
+						//they are not within our broadcast zone, but are "local"
+					
+						//they are not "local"
+					
+					//they are not related
 				}
 				else continue;
 			}
@@ -126,6 +169,19 @@ public class MembershipManager extends EventReceiver implements Runnable{
 		}
 	}
 
+	/** getMembership 
+	 * Look at an incoming membership ID in a beacon, determine if it 
+	 * potentially corresponds to one of our known memberships.
+	 * 
+	 * If it does, return the pertinent membership.
+	 * 
+	 * Otherwise, return null.
+	 * 
+	 * 
+	 * 
+	 * @param membershipID
+	 * @return
+	 */
 	
 	SphereMembership getMembership(String membershipID) {
 		for(SphereMembership sm : memberships) {
@@ -238,6 +294,8 @@ public class MembershipManager extends EventReceiver implements Runnable{
 		acmc.setInterval(3500);
 		acmc.setRepeat(true);
 		sm.queueEvent(acmc);
+		
+		membership.advertising = true;
 	}
 	
 	void runFollower() {
