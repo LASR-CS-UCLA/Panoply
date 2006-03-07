@@ -8,6 +8,7 @@ import panoply.utils.debug.Debug;
 
 import java.io.*;
 
+import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 import java.net.*;
 import javax.net.*;
@@ -32,7 +33,9 @@ public class SphereHandle extends EventReceiver implements Serializable, Runnabl
     protected boolean killed = false;
     protected boolean unregistered = false;
     protected boolean active = false;
-    
+    Vector<SphereMembership> memberships = new Vector<SphereMembership>();
+	
+	
     transient public boolean justdisconnected = false;
     
     transient ObjectOutputStream oos = null;
@@ -113,7 +116,10 @@ public class SphereHandle extends EventReceiver implements Serializable, Runnabl
     }
 
     public void start() {
-        shthread = new Thread(this);
+        if(sphereid !=null)
+			shthread = new Thread(this,sphereid.readablename);
+        else
+			shthread = new Thread(this,"Unnamed SphereHandle");
         shthread.start();
     }
     

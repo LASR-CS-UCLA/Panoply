@@ -9,6 +9,7 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.DatagramPacket;
 import java.net.InetAddress;
+import java.util.Map;
 import java.util.Random;
 import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
@@ -16,6 +17,8 @@ import java.util.concurrent.PriorityBlockingQueue;
 import panoply.event.*;
 import panoply.network.Network;
 import panoply.utils.debug.Debug;
+
+
 
 //Look at our membership information
 //Look at our current relations
@@ -42,6 +45,14 @@ import panoply.utils.debug.Debug;
  * portion of the sphere.
  * 
  * Picking a broadcast zone leader
+ * 
+ * As we grow the set of discovered spheres in the broadcast zone, we want to 
+ * shrink the set of maintained connections of any one sphere. Ideally, in the
+ * local area, we maintain a connection only to our broadcast sphere leader. 
+ * 
+ * 
+ * 
+ * 
  * 
  * Picking a locality leader
  * 
@@ -105,9 +116,10 @@ public class MembershipManager extends EventReceiver implements Runnable{
 						String ouraddr = sm.netif.ourip.toString(); 
 						//we've got new contacts
 						for(InetAddress contact : membership.newcontacts) {
+							//if we're discovering AND
 							//if we're not advertising, or our IP is greater, 
 							//contact the discovered entity
-							if(!membership.advertising || ouraddr.compareTo(contact.toString())>0) {
+							if(membership.discover && (!membership.advertising || ouraddr.compareTo(contact.toString())>0)) {
 								if(Debug.on) Debug.println(
 										"MembershipManager",Debug.INFO,
 										"Contacting discovered contact");
@@ -157,11 +169,17 @@ public class MembershipManager extends EventReceiver implements Runnable{
 						membership.removeContact(sh.getExternal().getGateway());
 				
 				} else if (evt.getSubTypeVal() == EventSubType.REGISTER) {
+					System.out.println("Got a registration, attachment is " + 
+							evt.getAttachment().getClass().getCanonicalName());
+					SphereHandle sh = (SphereHandle) evt.getAttachment();
+					System.out.println(sh.sphereid);
+					System.out.println(sh.sphereid.memberships);
 					//we've connected with another sphere, see if they're 
-					//related
+					//related by some membership
 
 					//possibilities
 					//they are related
+						
 						//they are within our broadcast zone
 						
 						//they are not within our broadcast zone, but are "local"
@@ -237,6 +255,13 @@ public class MembershipManager extends EventReceiver implements Runnable{
 			mships.add(SphereMembership.createCommMembership());
 			updateMemberships();
 		}
+		int membersize = memberships.size();
+		String []membershiparray = new String[membersize];
+		
+		//TODO we use readable name here--want to replace with full SphereID?
+		for(int i = 0;i < membersize; i++)
+			membershiparray[i] = memberships.elementAt(i).sphereid.readablename;
+		SphereID.getLocalSID().setMemberships(membershiparray);
 	}
 
 	public void addMembership(SphereMembership membership, boolean temporary) {

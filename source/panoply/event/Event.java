@@ -34,7 +34,7 @@ public class Event implements Comparable, Serializable, Cloneable {
     
     public Event() {
         super();
-        eventproducer = new SphereID(Sphere.getSpherename());
+        eventproducer = SphereID.getLocalSID();
         uid = new UniqueID();
         type = new EventType(EventType.UNDEFINED);
         subType = new EventSubType(EventSubType.UNDEFINED);
@@ -45,7 +45,7 @@ public class Event implements Comparable, Serializable, Cloneable {
 		uid = new UniqueID();
         type = new EventType(EventType.UNDEFINED);
         subType = new EventSubType(EventSubType.UNDEFINED);
-		eventproducer = new SphereID(Sphere.getSpherename());
+		eventproducer = SphereID.getLocalSID();
         if(et!=null)
 			type = et;
         if(est!=null)
@@ -59,7 +59,7 @@ public class Event implements Comparable, Serializable, Cloneable {
 		uid = new UniqueID();
         type = new EventType(EventType.UNDEFINED);
         subType = new EventSubType(EventSubType.UNDEFINED);
-        eventproducer = new SphereID(Sphere.getSpherename());
+        eventproducer = SphereID.getLocalSID();;
         if(et!=null)
 			type = et;
         userType = supp;

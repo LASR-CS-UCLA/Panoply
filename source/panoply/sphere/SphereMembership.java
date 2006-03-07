@@ -29,6 +29,7 @@ public class SphereMembership implements Serializable {
 	transient int state = 0;
 	transient Vector<InetAddress> contacts; 
 	transient Vector<InetAddress> newcontacts;
+	transient Vector<SphereHandle> members;
 	transient boolean isLocalLeader = false;
 	transient boolean hasLocalLeader = false;
 	transient boolean hasZoneLeader = false;
@@ -55,6 +56,7 @@ public class SphereMembership implements Serializable {
 		sphereid = shandle.getSphereid();
 		newcontacts = new Vector<InetAddress>();
 		contacts = new Vector<InetAddress>();
+		members = new Vector<SphereHandle>();
 	}
 	
 	SphereMembership() {
@@ -80,13 +82,26 @@ public class SphereMembership implements Serializable {
 		membership.discover = true;
 		return membership;
 	}
-	
+
+	//we've found a new member
+	public void addMember(SphereHandle sh, long flags) {
+		if(newcontacts==null) newcontacts = new Vector<InetAddress>();
+		if(contacts==null) contacts = new Vector<InetAddress>();
+		if(members==null) members = new Vector<SphereHandle>();
+		
+		if(!members.contains(sh)){
+			synchronized(members) { 
+				members.add(sh); 
+			}
+		}
+	}
+
 	
 	//we've found a new contact
 	public void addContact(InetAddress contact, long flags) {
 		if(newcontacts==null) newcontacts = new Vector<InetAddress>();
 		if(contacts==null) contacts = new Vector<InetAddress>();
-		
+		if(members==null) members = new Vector<SphereHandle>();
 		if(!contacts.contains(contact) && !newcontacts.contains(contact)) {
 			synchronized(newcontacts) { 
 				newcontacts.add(contact); 
@@ -104,6 +119,7 @@ public class SphereMembership implements Serializable {
 	public void removeContact(InetAddress contact) {
 		if(newcontacts==null) newcontacts = new Vector<InetAddress>();
 		if(contacts==null) contacts = new Vector<InetAddress>();
+		if(members==null) members = new Vector<SphereHandle>();
 		synchronized(contacts) {
 			while(contacts.contains(contact)) {
 				

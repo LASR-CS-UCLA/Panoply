@@ -81,7 +81,7 @@ public class DiscoveryManager implements Runnable {
                 routeavail = dm.sif.routeAvailable();
                 Debug.println("DiscoveryManager", Debug.DETAIL,"recvpkts : " + recvpkts + ", dm.sif.isWireless: " + dm.sif.isWireless + ", islinked: " + islinked +", paused: " + paused +  ", hasRoute() is " + hasroute); 
                 if(dm.sif.isWireless) islinked = dm.sif.isLinked();
-                if( (recvpkts || (dm.sif.isWireless && islinked) || (hasroute && routeavail)) && !paused) {
+                if(dm.sif.isBound && (recvpkts || (dm.sif.isWireless && islinked) || (hasroute && routeavail)) && !paused) {
                     if(!hasconnection) { //transition from disconnected to connected
 						if(Debug.on) Debug.println("DiscoveryManager: Acquired connectivity.");
                         dm.queueEvent(new ConnectivityUpdate(new EventSubType(EventSubType.SUCCESS)));

@@ -20,7 +20,9 @@ public class SphereID implements Serializable {
     protected String fullname;
     protected long   guid;
     transient SphereID []path; //path to a given Sphere, not serializable 
-    
+	protected String memberships[];
+	protected transient static SphereID localSID = null;
+	
     String sphereVMID = SpherePrefs.getProperty("SphereVMID");
      
     public SphereID(String name) {
@@ -113,5 +115,22 @@ public class SphereID implements Serializable {
     public void setSphereVMID(String sphereVMID) {
         this.sphereVMID = sphereVMID;
     }
+
+	public static SphereID getLocalSID() {
+		if(localSID == null) return new SphereID(Sphere.getSpherename());
+		else return localSID;
+	}
+
+	public static void setLocalSID(SphereID localSID) {
+		SphereID.localSID = localSID;
+	}
+
+	public String[] getMemberships() {
+		return memberships;
+	}
+
+	public void setMemberships(String[] memberships) {
+		this.memberships = memberships;
+	}
     
 }

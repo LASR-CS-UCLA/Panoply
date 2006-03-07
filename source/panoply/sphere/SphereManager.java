@@ -56,7 +56,8 @@ public class SphereManager extends EventReceiver implements Runnable {
 	    sphereif = iface;
         netif = new SphereInterface(sphereif);
 	    sid = new SphereID(name);
-        
+        SphereID.setLocalSID(sid);
+		
         eventprocessor = new EventProcessor(this);
 	    
         isi = new InternalSphereInterface(this); //ISI launches own listener
