@@ -70,7 +70,7 @@ public class CommandLineInterface extends Interface {
 					String relation = s.replaceAll("addrelation","");
 					 Event evt = new Event(new EventType(EventType.MEMBERSHIP), 
 							  new EventSubType(EventSubType.SET));
-					 evt.setAttachment(relation);
+					 evt.setAttachment(relation.trim());
 		
 					 sa.queueEvent(evt);
 					continue;
