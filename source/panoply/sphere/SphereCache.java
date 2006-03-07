@@ -57,6 +57,7 @@ class idRec{
 }
 
 public class SphereCache extends EventReceiver implements Runnable {
+    static final String ModuleName = "SphereCache";
 
     class keyRec{
         SphereID lsid;
@@ -108,7 +109,7 @@ public class SphereCache extends EventReceiver implements Runnable {
         store = new Hashtable<keyRec,Event>();
         pointers = new Hashtable<idRec,keyRec>();
         scthread = new Thread(this);
-        if(Debug.on) Debug.println("Sphere Cache Initialized");
+        if(Debug.on) Debug.println(ModuleName, Debug.INFO, "Sphere Cache Initialized");
         scthread.start();
     }
 
@@ -185,13 +186,13 @@ public class SphereCache extends EventReceiver implements Runnable {
                             }
                         }
                         if(Debug.on)
-                            Debug.println("SphereCache: Storing content sent by " + evt.eventproducer + 
+                            Debug.println(ModuleName, Debug.MOREINFO, "SphereCache: Storing content sent by " + evt.eventproducer + 
                                     " for " + (SphereID)vat.elementAt(0));
                         continue;
                     }
                     if(evt.getSubTypeVal() == EventSubType.REQUEST)
                     {
-                        if(Debug.on) Debug.println("SphereCache: Received REQUEST from " + evt.eventproducer);
+                        if(Debug.on) Debug.println(ModuleName, Debug.MOREINFO, "SphereCache: Received REQUEST from " + evt.eventproducer);
                         CacheEvent cev = (CacheEvent) evt;
                         Vector vat = (Vector) cev.getAttachment();
                         SphereID[] path = (SphereID[]) vat.elementAt(0);
@@ -236,7 +237,7 @@ public class SphereCache extends EventReceiver implements Runnable {
                                 Vector supd = serve.get(ir);
                                 for(int i=0;i<supd.size();i++)
                                     localSM.queueEvent((DirectedEvent)supd.elementAt(i));
-                                if(Debug.on) Debug.println("SphereCache: Sending updates to " + ir.rsid);
+                                if(Debug.on) Debug.println(ModuleName, Debug.MOREINFO, "SphereCache: Sending updates to " + ir.rsid);
                                 serve.remove(ir);
                             }
                         }
@@ -245,7 +246,7 @@ public class SphereCache extends EventReceiver implements Runnable {
                 }
                 else
                     if(Debug.on)
-                        Debug.println(4,"SphereCache: Don't know what to do with a <" + evt + "> event! Discarding.");
+                        Debug.println(ModuleName, Debug.DETAIL, "SphereCache: Don't know what to do with a <" + evt + "> event! Discarding.");
             }
         }
     }

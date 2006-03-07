@@ -77,7 +77,7 @@ public class SpherePrefs implements Runnable {
 	 *            The name of the property to fetch.
 	 * @param defaultValue
 	 *            The default value to return if the property is not defined.
-	 * @return If the property is defined, it's integer value is returned. If
+	 * @return If the property is defined, its integer value is returned. If
 	 *         the property is not defined, the value passed /* as defaultValue
 	 *         is returned.
 	 */
@@ -91,6 +91,30 @@ public class SpherePrefs implements Runnable {
 			return defaultValue;
 		} else {
 			return Integer.parseInt(value);
+		}
+	}
+
+	/**
+	 * Returns the double value of a property from the Panoply property file.
+	 * 
+	 * @param name
+	 *            The name of the property to fetch.
+	 * @param defaultValue
+	 *            The default value to return if the property is not defined.
+	 * @return If the property is defined, its double value is returned. If
+	 *         the property is not defined, the value passed /* as defaultValue
+	 *         is returned.
+	 */
+	public static double getDoubleProperty(String name, double defaultValue) {
+		if (props == null) {
+			return defaultValue;
+		}
+
+		String value = props.getProperty(name);
+		if (value == null) {
+			return defaultValue;
+		} else {
+			return Double.parseDouble(value);
 		}
 	}
 
