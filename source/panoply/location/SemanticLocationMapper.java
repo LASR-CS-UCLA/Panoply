@@ -40,6 +40,9 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
     
     final static String TheVoid = "TheVoid";
     double voidThreshold;
+    double voidEntryThreshold;
+    double voidExitThreshold;
+
     final static String Anti = "Anti-";
     String incumbent;
     
@@ -77,7 +80,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	locSSIDs = new HashMap<String,String>();
 	
 	incumbent = TheVoid;
-	voidThreshold = 0.36;
+	voidThreshold = voidExitThreshold;
 
 	eventQueue = new PriorityBlockingQueue<Event>(100);
 	
@@ -96,6 +99,12 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	
 	version = SpherePrefs.getIntProperty("SemanticLocationMapperVersion",
 					     0);
+
+	voidEntryThreshold = SpherePrefs.getDoubleProperty("VoidEntryThreshold"
+							   , 0.05);
+	voidExitThreshold = SpherePrefs.getDoubleProperty("VoidExitThreshold",
+							  0.36);
+ 
 	
 	locSSIDs.put("TheVoid", "UCLAWLAN");
 	locSSIDs.put("TheVoid", "");
@@ -355,9 +364,9 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	}
 	
 	if(winner.equals(TheVoid))
-	    voidThreshold = 0.36;	
+	    voidThreshold = voidExitThreshold;	
 	else
-	    voidThreshold = 0.05;
+	    voidThreshold = voidEntryThreshold;
 	
 	return winner;
     }

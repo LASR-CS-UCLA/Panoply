@@ -5,7 +5,10 @@ import java.io.IOException;
 
 import java.util.HashMap;
 
+import panoply.utils.debug.*;
+
 public class AccessPoint {
+    final static String ModuleName = "AccessPoint";
     String mac;
     
     HashMap<String,LocationProfile> locations;
@@ -24,6 +27,23 @@ public class AccessPoint {
 	}
 	
 	lp.addReading(timestamp, rssi);
+    }
+
+    double checkReading(long timestamp, Double rssi, String location) {
+	//	if(Debug.on)
+	//  Debug.println(ModuleName, Debug.DETAIL,
+	//	  "Checking " + mac + " for " + location);
+
+	if(locations.containsKey(location)){
+	    assert false;
+	    return locations.get(location).stdDevsFromMedian(rssi);
+	}
+	if(Debug.on)
+	    Debug.println(ModuleName, Debug.WARNING,
+			  "Mac " + mac + " was not associated with location " +
+			  location);
+	//assert false;
+	return -1;
     }
 
     void toFile(BufferedWriter bw) throws IOException {

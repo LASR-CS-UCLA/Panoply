@@ -68,7 +68,7 @@ public class LocationProfile {
 	return distribution.toString();
     }
 
-    public double voteOn(double rssi) {
+    public double stdDevsFromMedian(double rssi) {
 	if(standardDeviationRssi == 0) {
 	    if(Debug.on) Debug.println(ModuleName, Debug.EXTRAINFO,
 				       "Standard Deviation is zero.\n" +
@@ -76,9 +76,24 @@ public class LocationProfile {
 				       "\n\tmedian:\t" + medianRssi);
 	    return rssi == medianRssi ? 1 : 0;
 	}
-	if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,
-				   "");
-	return 1.0 / Math.exp(Math.abs(rssi-medianRssi) / standardDeviationRssi);
+	
+	return Math.abs(rssi-medianRssi) / standardDeviationRssi;
+    }
+
+    /*    public double stdDevsFromMean(double rssi) {
+	if(standardDeviationRssi == 0) {
+	    if(Debug.on) Debug.println(ModuleName, Debug.EXTRAINFO,
+				       "Standard Deviation is zero.\n" +
+				       "\trssi:\t" + rssi +
+				       "\n\tmedian:\t" + medianRssi);
+	    return rssi == meanRssi ? 1 : 0;
+	}
+	
+	return Math.abs(rssi-meanRssi) / standardDeviationRssi;
+	}*/
+
+    public double voteOn(double rssi) {
+	return 1.0 / Math.exp(stdDevsFromMedian(rssi));
     }
 
     public double getMedian() {

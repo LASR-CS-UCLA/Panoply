@@ -23,7 +23,7 @@ public class Database {
     HashMap<String,AccessPoint> accessPoints;
     HashMap<String,LocationScene> locationScenes;
 
-    Database() {
+    public Database() {
 	boolean assertionsEnabled = false;
 	assert assertionsEnabled = true;
 	if(Debug.on && !assertionsEnabled) {
@@ -48,6 +48,16 @@ public class Database {
 	
 	ap.addReading(timestamp, rssi, location);
 	updateLocationScene(location, mac, ap);
+    }
+    
+    double checkReading(long timestamp, String mac, Double rssi, String location) {
+	if(accessPoints.containsKey(mac))
+	    return accessPoints.get(mac).checkReading(timestamp, rssi, location);
+	if(Debug.on)
+	    Debug.println(ModuleName, Debug.INFO,
+			  "Mac: " + mac + " not in database.");
+	assert false;
+	return -1;
     }
 
     void exportDB(boolean append) {
@@ -81,7 +91,7 @@ public class Database {
     }
 
 
-    void importDB() {
+    public void importDB() {
 	if(Debug.on)
 	    Debug.println(ModuleName, Debug.INFO, "Loading Database");
 	HashMap<String,File> dbFiles = getLocationFiles();
@@ -97,7 +107,7 @@ public class Database {
 	String location;
 	
 	for(String mac : dbFiles.keySet()) {
-	    if(Debug.on) Debug.println(ModuleName, Debug.MOREINFO,
+	    if(Debug.on) Debug.println(ModuleName, Debug.EXTRAINFO,
 				       "Loading mac: " + mac);
 	    ap = new AccessPoint(mac);
 	    
@@ -124,7 +134,7 @@ public class Database {
 		    ap.addReading(timestamp, rssi, location);
 		    updateLocationScene(location, mac, ap);
 		}
-		if(Debug.on) Debug.println(ModuleName, Debug.MOREINFO,
+		if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,
 					   "ap has " +
 					   accessPoints.size() + " aps");
 	    } catch(Exception e) {
@@ -134,7 +144,7 @@ public class Database {
 	}
     }
 
-    void importDB(File databaseDir) {
+    public void importDB(File databaseDir) {
 	this.databaseDir = databaseDir;
 	assert databaseDir != null : "databaseDir != null";
 
@@ -146,7 +156,7 @@ public class Database {
 	importDB();
     }
     
-    void importDB(String databaseDirName) {
+    public void importDB(String databaseDirName) {
 	this.databaseDirName = databaseDirName;
 	databaseDir = new File(databaseDirName);
 	assert databaseDir != null : "databaseDir != null";

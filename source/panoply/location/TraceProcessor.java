@@ -11,16 +11,22 @@ import java.io.IOException;
 import java.io.StreamTokenizer;
 
 import java.util.HashMap;
+import java.util.Map;
 import java.util.Vector;
 
 import panoply.location.Database;
 import panoply.utils.debug.*;
+import panoply.utils.NumericDistribution;
 
 public class TraceProcessor {
+    final static String ModuleName = "TraceProcessor";
+
     boolean assertionsEnabled;
 
     File newTraceDir;
     File oldTraceDir;
+    HashMap<String,File> newTraceFiles;
+    HashMap<String,File> oldTraceFiles;
     Database db;
 
     HashMap<String,HashMap<String,Vector<Double>>> macLocs;
@@ -29,56 +35,77 @@ public class TraceProcessor {
     HashMap<String,Double> candidates;
     HashMap<String,String> locSSIDs;    
 
-    TraceProcessor(String databaseDirName) {
+
+    StreamTokenizer st;
+
+    long timestamp;
+    String mac;
+    double normSigStrength;
+    double rssi;
+    String ssid;
+    String tag;
+    
+    public TraceProcessor(String databaseDirName) {
 	db = new Database();
 	db.importDB(databaseDirName);
 
 	newTraceDir = new File(databaseDirName, "NewTraces");
 	oldTraceDir = new File(databaseDirName, "OldTraces");
-
+	newTraceFiles = new HashMap<String,File>();
+	oldTraceFiles = new HashMap<String,File>();
+	
 	if(newTraceDir.isDirectory() && newTraceDir.canWrite() &&
 	   oldTraceDir.isDirectory() && oldTraceDir.canWrite() ||
 	   oldTraceDir.mkdir()) {
 	    for(File f : newTraceDir.listFiles()) {
-		int index = f.getName().lastIndexOf(".trace");
-		if(index >=0) {
-		    //traceFiles.put(f.getName().substring(0,index), f);
-		    processTrace(f.getName().substring(0, index), f);
-		}
-		File movedFile = new File(oldTraceDir, f.getName());
-		if(movedFile.exists()) {
-			if(!append(movedFile, f) && Debug.on) {
-				Debug.println("TraceProcessor", Debug.WARNING,
-						  "Could not append trace file:" + f.getName());
-			} else { //we successfully appended file, so delete it.
-				f.delete();
-			}
-		} else if(!f.renameTo(movedFile) && Debug.on) {
-		    Debug.println("TraceProcessor", Debug.WARNING,
-				  "Could not move trace file:" + f.getName());
-		}
+		String name = f.getName();
+		if(name.endsWith(".trace"))
+		    newTraceFiles.put(name.substring(0, name.length() - 
+						     "trace".length()), f);
 	    }
-	    exportDatabase();
-	} else if(Debug.on){
-	    Debug.println("TraceProcessor", Debug.WARNING, 
+	    for(File f: oldTraceDir.listFiles()) {
+		String name = f.getName();
+		if(name.endsWith(".trace"))
+		    oldTraceFiles.put(name.substring(0, name.length() -
+						     "trace".length()), f);
+	    }
+	} else if(Debug.on)
+	    Debug.println(ModuleName, Debug.WARNING, 
 			  "Error: Trace Directory Problems.");
-	}
     }
-    
+
+    public void processTraces() {
+	for(Map.Entry<String,File> entry : newTraceFiles.entrySet()) {
+	    File f = entry.getValue();
+	    String location = entry.getKey();
+
+	    processTrace(location, f);
+
+	    File movedFile = new File(oldTraceDir, f.getName());
+	    //assert movedFile.isFile() : movedFile.isFile();
+	
+	    if(movedFile.exists()) {
+		if(append(movedFile, f))
+		    f.delete(); //we successfully appended, so delete it.
+		else if(Debug.on)
+		    Debug.println(ModuleName, Debug.WARNING,
+				  "Could not append trace file:" +
+				  f.getName());
+	    } else if(!f.renameTo(movedFile) && Debug.on)
+		Debug.println(ModuleName, Debug.WARNING,
+			      "Could not move trace file:" + f.getName());
+	}
+	exportDatabase();
+    }
+
     void processTrace(String location, File f) {
-	StreamTokenizer st = null;
-
-	long timestamp;
-	String mac;
-	double normSigStrength;
-	double rssi;
-	String ssid;
-	String tag;
-
 	assert f != null: "f != null";
 	
 	try {
 	    st = new StreamTokenizer(new FileReader(f));
+	    st.ordinaryChars(' ','~');
+	    st.wordChars(' ','~');
+	    
 	    //	    st.wordChars(':',':');
 	    //st.ordinaryChar(' ');
 	    //st.wordChars(' ',' ');
@@ -86,95 +113,136 @@ public class TraceProcessor {
 	    //st.wordChars('0','0');
 	    //st.ordinaryChars('<','>');
 	    //st.wordChars('<','>');
-	    
-	    st.ordinaryChars(' ','~');
-	    st.wordChars(' ','~');
 
 	    while(st.nextToken() != StreamTokenizer.TT_EOF) {
 		if(Debug.on) 
 		    Debug.println("TraceProcessor", Debug.DETAIL,
 				  "Processing: " + location +
 				  " line: " + st.lineno());
-		if(Debug.on)
-		    Debug.println("TraceProcessor", Debug.DETAIL,
-				  "sval: " + st.sval);
-		assert st.ttype == st.TT_WORD: "st.ttype == st.TT_WORD";
-		timestamp = Long.parseLong(st.sval);
-
-		st.nextToken();
-		if(Debug.on)
-		    Debug.println("TraceProcessor", Debug.DETAIL,
-				  "sval: " + st.sval);
-		assert st.ttype == st.TT_WORD: "st.ttype == st.TT_WORD";
-		mac = st.sval;
-
-		st.nextToken();
-		if(Debug.on)
-		    Debug.println("TraceProcessor", Debug.DETAIL,
-				  "sval: " + st.sval);
-		assert st.ttype == st.TT_WORD: "st.ttype == st.TT_WORD";
-		normSigStrength = Double.parseDouble(st.sval);
-
-		st.nextToken();
-		if(Debug.on)
-		    Debug.println("TraceProcessor", Debug.DETAIL,
-				  "sval: " + st.sval);
-		assert st.ttype == st.TT_WORD: "st.ttype == st.TT_WORD";
-		rssi = Double.parseDouble(st.sval);
-
-		st.nextToken();
-		if(Debug.on)
-		    Debug.println("TraceProcessor", Debug.DETAIL,
-				  "sval: " + st.sval);
-		// the ssid
-		
-		st.nextToken();
-		if(Debug.on)
-		    Debug.println("TraceProcessor", Debug.DETAIL,
-				  "sval: " + st.sval);
-		// the tag
-
+		parseLine();
 		db.addReading(timestamp, mac, rssi, location);
 	    }
 	    
-	    //	    f.close();
 	} catch(Exception e) {
 	    e.printStackTrace();
 	}
     }
 	
-	/**
-	 * append
-	 * 
-	 * Appends src file to dest file.
-	 * @param dest File to which we are appending.
-	 * @param src File which gets appended to dest.
-	 * @return true if the append succeeds, false otherwise.
-	 */
-	public boolean append(File dest, File src) {
-		if(!src.canRead() || !dest.canWrite()) return false;
-		FileReader fr = null;
-		FileWriter fw = null;
-		try {
-			fr = new FileReader(src);
-			fw = new FileWriter(dest,true);
-			while(fr.ready()) 
-				fw.write(fr.read());
-		} catch (FileNotFoundException fnfe) { return false; }
-		  catch (IOException ie) { return false; }
-		finally {
-			try {
-				if(fr!=null) fr.close();
-				if(fw!=null) fw.close();
-			} catch (IOException ie) { }
-		}
-		return true;
-	}
+    public void parseLine() throws IOException {
+	if(Debug.on)
+	    Debug.println("TraceProcessor", Debug.DETAIL,
+			  "sval: " + st.sval);
+	assert st.ttype == st.TT_WORD: "st.ttype == st.TT_WORD";
+	timestamp = Long.parseLong(st.sval);
+	
+	st.nextToken();
+	if(Debug.on)
+	    Debug.println("TraceProcessor", Debug.DETAIL,
+			  "sval: " + st.sval);
+	assert st.ttype == st.TT_WORD: "st.ttype == st.TT_WORD";
+	mac = st.sval;
 
+	st.nextToken();
+	if(Debug.on)
+	    Debug.println("TraceProcessor", Debug.DETAIL,
+			  "sval: " + st.sval);
+	assert st.ttype == st.TT_WORD: "st.ttype == st.TT_WORD";
+	normSigStrength = Double.parseDouble(st.sval);
+	
+	st.nextToken();
+	if(Debug.on)
+	    Debug.println("TraceProcessor", Debug.DETAIL,
+			  "sval: " + st.sval);
+	assert st.ttype == st.TT_WORD: "st.ttype == st.TT_WORD";
+	rssi = Double.parseDouble(st.sval);
+	
+	st.nextToken();
+	if(Debug.on)
+		    Debug.println("TraceProcessor", Debug.DETAIL,
+				  "sval: " + st.sval);
+	ssid = st.sval;
+	
+	st.nextToken();
+	if(Debug.on)
+	    Debug.println("TraceProcessor", Debug.DETAIL,
+			  "sval: " + st.sval);
+	tag = st.sval;
+    }
+
+    public void checkTraces() {
+	for(Map.Entry<String,File> entry : oldTraceFiles.entrySet()) {
+	    File f = entry.getValue();
+	    String location = entry.getKey();
+	    
+	    if(Debug.on)
+		Debug.println(ModuleName, Debug.INFO,
+			      "Checking trace file for: " + location);
+
+	    checkTrace(location, f);
+	}
+    }
+
+    public void checkTrace(String location, File f) {
+	assert f != null: "f != null";
+
+	NumericDistribution<Double> distribution;
+	distribution = new NumericDistribution<Double>();
+
+	try {
+	    st = new StreamTokenizer(new FileReader(f));
+	    st.ordinaryChars(' ','~');
+	    st.wordChars(' ','~');
+	    
+	    while(st.nextToken() != StreamTokenizer.TT_EOF) {
+		if(Debug.on) 
+		    Debug.println("TraceProcessor", Debug.EXTRAINFO,
+				  "Processing: " + location +
+				  " line: " + st.lineno());
+		parseLine();
+		distribution.insert(new Double (Math.ceil(db.checkReading(timestamp,
+									  mac,
+									  rssi,
+									  location))));
+	    }
+	    
+	} catch(Exception e) {
+	    e.printStackTrace();
+	}
+	System.out.println(distribution.toString());
+    }
+
+    /**
+     * append
+     * 
+     * Appends src file to dest file.
+     * @param dest File to which we are appending.
+     * @param src File which gets appended to dest.
+     * @return true if the append succeeds, false otherwise.
+     */
+    public boolean append(File dest, File src) {
+	if(!src.canRead() || !dest.canWrite()) return false;
+	FileReader fr = null;
+	FileWriter fw = null;
+	try {
+	    fr = new FileReader(src);
+	    fw = new FileWriter(dest,true);
+	    while(fr.ready()) 
+		fw.write(fr.read());
+	} catch (FileNotFoundException fnfe) { return false; }
+	catch (IOException ie) { return false; }
+	finally {
+	    try {
+		if(fr!=null) fr.close();
+		if(fw!=null) fw.close();
+	    } catch (IOException ie) { }
+	}
+	return true;
+    }
+    
     public void exportDatabase() {
 	db.exportDB(false);
     }
-
+    
     public void exportDatabase(boolean append) {
 	db.exportDB(append);
     }
@@ -186,4 +254,11 @@ public class TraceProcessor {
     public void exportDatabase(File databaseDir, boolean append) {
 	db.exportDB(databaseDir, append);
     }
+
+    public long getTimestamp() { return timestamp; }
+    public String getMac() { return mac; }
+    public double getNormSigStrength() { return normSigStrength; }
+    public double getRssi() { return rssi; }
+    public String getSsid() { return ssid; }
+    public String getTag() { return tag; }
 }

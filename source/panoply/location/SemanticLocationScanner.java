@@ -270,7 +270,7 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
     }
 
     public void processTraces() {
-	new TraceProcessor(databaseDirName);
+	new TraceProcessor(databaseDirName).processTraces();
     }
 
     public void processCommand(String s) {
