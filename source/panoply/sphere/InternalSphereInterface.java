@@ -35,11 +35,13 @@ public class InternalSphereInterface {
 	TrustManager trustmgrs[] = new TrustManager[1];
 	Network isinet;
 	SphereManager sm;
+	int port;
     
 	public InternalSphereInterface(SphereManager sm) {
 		ISISocketListener isl;
         this.sm = sm;
         password = sm.password;
+		port = SpherePrefs.getIntProperty("ISIPort",1067);
         if(password == null) System.out.println("ISI: SM password is null!!!");
         try {
         isinet = new Network(sm.spherename, sm.sphereif);
@@ -51,7 +53,7 @@ public class InternalSphereInterface {
             isinet = new Network(sm.spherename, "lo");
         }
         
- 		isinet.setPort(1067); // ISI port
+ 		isinet.setPort(port); // ISI port
 		try {
 			initializeSSL();
 		} catch (IOException ie) {

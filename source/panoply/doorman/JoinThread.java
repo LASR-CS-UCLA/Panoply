@@ -19,11 +19,11 @@ public class JoinThread extends Thread {
        // joinmgr.addOutstandingJoin(handle);
         joinmgr.join(handle);
         } catch (UnknownHostException e) {
-            if(Debug.on) Debug.println("JoinThread",Debug.WARNING,"UnknownHostException");
+            if(Debug.on) Debug.println("JoinThread",Debug.WARNING,"UnknownHostException attempting to join " + handle);
 			joinmgr.removeOutstandingJoin(handle.getExternal());
 			//e.printStackTrace();
         } catch (SocketException e) {
-            if(Debug.on) Debug.println("JoinThread",Debug.INFO, "SocketException");
+            if(Debug.on) Debug.println("JoinThread",Debug.WARNING, "SocketException attempting to join " + handle);
 			joinmgr.removeOutstandingJoin(handle.getExternal());
 			//e.printStackTrace();
         } catch (SocketTimeoutException e) {

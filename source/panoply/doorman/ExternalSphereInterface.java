@@ -15,6 +15,7 @@ import java.security.*;
 import panoply.network.Network;
 import panoply.security.*;
 import panoply.sphere.SphereManager;
+import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
 
 /**
@@ -39,11 +40,13 @@ public class ExternalSphereInterface implements Runnable {
     Doorman dm;
     protected boolean addrbound = false;
     Thread esithread; 
-    
+    int port;
+	
     public ExternalSphereInterface(Doorman dm, SphereManager sm) {
         try {
-            esinet = new Network(dm.spherename, dm.sphereif);
-            esinet.setPort(1066); // ESI port
+			port = SpherePrefs.getIntProperty("ESIPort",1066);
+			esinet = new Network(dm.spherename, dm.sphereif);
+            esinet.setPort(port); // ESI port
             addrbound = true;
         } catch (NoSuchElementException nsee) {
             //Interface is not yet bound to an address

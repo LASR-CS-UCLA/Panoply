@@ -149,10 +149,10 @@ public class Doorman extends EventReceiver implements Runnable {
                                 //are we connected and configured?
                             if(!je.getNetwork().networkName().equals("none") && !je.getNetwork().networkName().equals("")) {    
                                 if(!(sif.hasRoute() && sif.routeAvailable())) {
-                                        Debug.println("Doorman",Debug.WARNING,"Interface not connected.");
+                                        Debug.println("Doorman",Debug.INFO,"Interface not connected.");
                                         //System.out.println("Pausing discovery in Doorman");
 										discmgr.pause(DiscoveryControl.PHY); //pause discovery since we're attempting to join a network
-                                        Debug.println("Doorman",Debug.WARNING,"Configuring interface");
+                                        Debug.println("Doorman",Debug.INFO,"Configuring interface");
                                     //configure interface
                                     
                                     //if wireless, config wireless settings
@@ -160,7 +160,7 @@ public class Doorman extends EventReceiver implements Runnable {
                                         
                                         if(configure) {
 											//System.out.println("Doorman: Setting wireless SSID to " + je.getNetwork().networkName());
-											if(Debug.on) Debug.println("Doorman",Debug.WARNING,"Setting wireless SSID to " + je.getNetwork().networkName());
+											if(Debug.on) Debug.println("Doorman",Debug.INFO,"Setting wireless SSID to " + je.getNetwork().networkName());
                                             NetworkInterface nif = sif.getNif();
 											if(nif == null) { 
 												//System.out.println("Unpausing discovery in Doorman, interface was null");
@@ -171,21 +171,21 @@ public class Doorman extends EventReceiver implements Runnable {
                                             wf.SetWiFiParameters(je.getNetwork().networkName());
                                         }
                                         else 
-                                            if(Debug.on) Debug.println("Doorman",Debug.WARNING,"Would have set wireless SSID to " + je.getNetwork().networkName());
+                                            if(Debug.on) Debug.println("Doorman",Debug.INFO,"Would have set wireless SSID to " + je.getNetwork().networkName());
                                     }
                                     
                                     //get or set address
                                     IfController ic = new IfController(sif.getNif().getDisplayName());
                                     if(configure) {
 										//System.out.println("Doorman: Starting DHCP");
-                                        if(Debug.on) Debug.println("Doorman",Debug.WARNING,"Starting DHCP");
+                                        if(Debug.on) Debug.println("Doorman",Debug.INFO,"Starting DHCP");
 										//If there is an assocatiated network authenticator, execute it.
 										Runnable auth = je.getAuthenticator();
 										if(auth!=null) (new Thread(auth)).start();
 										ic.startDHCP();
                                     
                                         if(!sif.hasRoute() || !sif.routeAvailable()) {
-                                            Debug.println("Doorman",Debug.WARNING,"Can't get address!");
+                                            Debug.println("Doorman",Debug.WARNING,"Can't get DHCP address!");
 											//System.out.println("Doorman: Can't get address");
                                             discmgr.unpause(DiscoveryControl.PHY);
                                             continue;
@@ -195,7 +195,7 @@ public class Doorman extends EventReceiver implements Runnable {
 										if(Debug.on) Debug.println("Doorman",Debug.DETAIL,"Would have started DHCP");
                                     }
 									//System.out.println("Doorman: DHCP succeeded");
-									if(Debug.on) Debug.println("Doorman",Debug.WARNING,"DHCP succeeded");
+									if(Debug.on) Debug.println("Doorman",Debug.INFO,"DHCP succeeded");
 									
                                     }
                                 }
