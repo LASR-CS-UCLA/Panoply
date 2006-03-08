@@ -30,19 +30,17 @@ public class AccessPoint {
     }
 
     double checkReading(long timestamp, Double rssi, String location) {
-	//	if(Debug.on)
-	//  Debug.println(ModuleName, Debug.DETAIL,
-	//	  "Checking " + mac + " for " + location);
+	if(Debug.on)
+	    Debug.println(ModuleName, Debug.DETAIL,
+			  "Checking " + mac + " for " + location);
 
 	if(locations.containsKey(location)){
-	    assert false;
 	    return locations.get(location).stdDevsFromMedian(rssi);
 	}
 	if(Debug.on)
 	    Debug.println(ModuleName, Debug.WARNING,
-			  "Mac " + mac + " was not associated with location " +
-			  location);
-	//assert false;
+			  "Mac " + mac +
+			  " was not associated with location " + location);
 	return -1;
     }
 

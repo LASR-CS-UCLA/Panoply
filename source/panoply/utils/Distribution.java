@@ -5,6 +5,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 
+import panoply.utils.debug.*;
+
 public class Distribution<K extends Comparable<K>> extends TreeMap<K,Integer> {
     final static String ModuleName = "Distribution";
     private int numInserts;
@@ -23,13 +25,14 @@ public class Distribution<K extends Comparable<K>> extends TreeMap<K,Integer> {
     }
 
     public void insert(K item) {
+	++numInserts;
+
 	if(containsKey(item))
 	    put(item, 1 + get(item));
-	put(item, 1);
-
-	++numInserts;
+        else
+	    put(item, 1);
     }
-
+    
     public K itemAt(int position) {
 	Iterator<Map.Entry<K,Integer>> i = entrySet().iterator();
 

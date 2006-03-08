@@ -195,20 +195,36 @@ public class TraceProcessor {
 	    
 	    while(st.nextToken() != StreamTokenizer.TT_EOF) {
 		if(Debug.on) 
-		    Debug.println("TraceProcessor", Debug.EXTRAINFO,
+		    Debug.println("TraceProcessor", Debug.DETAIL,
 				  "Processing: " + location +
 				  " line: " + st.lineno());
 		parseLine();
-		distribution.insert(new Double (Math.ceil(db.checkReading(timestamp,
-									  mac,
-									  rssi,
-									  location))));
-	    }
+		distribution.insert(Math.ceil(db.checkReading(timestamp,
+							      mac,
+							      rssi,
+							      location)));
+	}
 	    
 	} catch(Exception e) {
 	    e.printStackTrace();
 	}
 	System.out.println(distribution.toString());
+
+	int truePositives = 0;
+	int falseNegatives = 0;
+	double percentFalseNegatives = 0;
+
+	for(double d = 0; d <= 3; ++d)
+	    if(distribution.containsKey(d))
+		truePositives += distribution.get(d);
+
+	falseNegatives = distribution.size() - truePositives;
+	percentFalseNegatives = 100.0 * falseNegatives /
+	    (double) distribution.size();
+
+	System.out.println("\tDistribution size: " + distribution.size());
+	System.out.println("\tFalse negatives: " + falseNegatives);
+	System.out.println("\tPercent false negatives: "+ percentFalseNegatives);
     }
 
     /**
