@@ -61,13 +61,13 @@ public class TraceProcessor {
 		String name = f.getName();
 		if(name.endsWith(".trace"))
 		    newTraceFiles.put(name.substring(0, name.length() - 
-						     "trace".length()), f);
+						     ".trace".length()), f);
 	    }
 	    for(File f: oldTraceDir.listFiles()) {
 		String name = f.getName();
 		if(name.endsWith(".trace"))
 		    oldTraceFiles.put(name.substring(0, name.length() -
-						     "trace".length()), f);
+						     ".trace".length()), f);
 	    }
 	} else if(Debug.on)
 	    Debug.println(ModuleName, Debug.WARNING, 

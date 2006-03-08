@@ -223,7 +223,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		continue;
 	    }
 			
-	    if(Debug.on) Debug.println(ModuleName, Debug.INFO,
+	    if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,
 				       "BeaconReadingBuffer Size: " +
 				       brs.length);
 			
@@ -293,7 +293,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 
 	    if(db.containsMac(mac)) {
 		if(Debug.on)
-		    Debug.println("SemanticLocationMapper", Debug.DETAIL,
+		    Debug.println(ModuleName, Debug.DETAIL,
 				  "Searching " + db.listLocations().size() +
 				  " locations for MAC: " + mac);
 		for(String location : db.listLocations()) {
@@ -382,7 +382,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	for(String location : locVotes.keySet()) {
 	    votes = locVotes.get(location) / numVotes.get(location);
 			
-	    if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,
+	    if(Debug.on) Debug.println(ModuleName, Debug.EXTRAINFO,
 				       "Tallying votes: " + votes +
 				       "\t" + location);
 			
