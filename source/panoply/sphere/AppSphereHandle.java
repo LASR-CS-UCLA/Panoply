@@ -65,15 +65,18 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
                     ashthread = new Thread(this);
                     ashthread.start();
                 } catch(ConnectException ie) { 
-                    continue;     
+                    
+					continue;     
                 } catch(IOException ie) {
                 ie.printStackTrace();
                 }
-				try {
-					if(Debug.on) Debug.println("AppSphereHandle: can't connect to local sphere... will retry in 1 sec");
-					Thread.sleep(1000);
-				} catch (InterruptedException ie) {
-					ie.printStackTrace();
+				if(!connected) {
+					try {
+						if(Debug.on) Debug.println("AppSphereHandle",Debug.WARNING,"Can't connect to local sphere... will retry in 1 sec");
+						Thread.sleep(1000);
+					} catch (InterruptedException ie) {
+						ie.printStackTrace();
+					}
 				}
         }
     }
