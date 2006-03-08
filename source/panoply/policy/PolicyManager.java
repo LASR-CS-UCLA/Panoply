@@ -105,7 +105,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
             pkm = new PanoplyX509KeyManager(ks, localSphereManager.password); // create PKM
         } catch (NoSuchAlgorithmException NSAE) {
             if(Debug.on)
-		Debug.println(ModuleName, Debug.WARNING, "SSLContext cannot find JSSE protocols!");
+                Debug.println(ModuleName, Debug.WARNING, "SSLContext cannot find JSSE protocols!");
             NSAE.printStackTrace();
         } catch (KeyStoreException kse) {
             kse.printStackTrace();
