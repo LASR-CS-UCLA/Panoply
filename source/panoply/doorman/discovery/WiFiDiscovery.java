@@ -1,5 +1,4 @@
-    package panoply.doorman.discovery;
-
+package panoply.doorman.discovery;
 
 import java.util.LinkedList;
 
@@ -22,7 +21,8 @@ import panoply.utils.debug.Debug;
 import org.placelab.core.*;
 
 public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
-    
+    static final String ModuleName = "WiFiDiscovery";
+
     PriorityBlockingQueue<Event> eventQueue;
     Doorman dm; //handle to external interface
     boolean running = false;
@@ -51,25 +51,23 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
     }
     
     public void startDiscovery() {
-		if(!running)  {
-			if(Debug.on) Debug.println("WiFiDiscovery", Debug.DETAIL, 
-					"starting discovery");
-			
-			try {
-	            observednets = new LinkedList();
-	            lastMeasurement = null;
-	            open();
-	            running = true;
-	            synchronized(wfthread) {
-	                wfthread.notifyAll();
-	            }
-	            
-	        } catch (SpotterException e) {
-	            // TODO Auto-generated catch block
-	            e.printStackTrace();
-	        }
+	if(!running) {
+	    if(Debug.on) Debug.println(ModuleName, Debug.WARNING, 
+				       "starting discovery");
+	    try {
+		observednets = new LinkedList();
+		lastMeasurement = null;
+		open();
+		running = true;
+		synchronized(wfthread) {
+		    wfthread.notifyAll();
 		}
-        
+	        
+	    } catch (SpotterException e) {
+		// TODO Auto-generated catch block
+		e.printStackTrace();
+	    }
+	}
     }
 
     public void stopDiscovery() {
@@ -86,7 +84,7 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
     
             while(running) {
                 try {
-		    if(Debug.on) Debug.println("WiFiDiscovery", Debug.DETAIL,"Getting measurements");
+		    if(Debug.on) Debug.println(ModuleName, Debug.DETAIL, "Getting measurements");
                     m = (BeaconMeasurement) this.getMeasurement();
                 } catch (SpotterException e) {
                     e.printStackTrace();
@@ -96,7 +94,7 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
 		if(m.numberOfReadings() == 0 &&
 		   lastMeasurement != null && 
 		   lastMeasurement.numberOfReadings() == 0) { 
-			if(Debug.on) Debug.println("WiFiDiscovery", Debug.DETAIL, "Dropping measurement");
+			if(Debug.on) Debug.println(ModuleName, Debug.INFO, "Dropping empty measurement");
 			continue;
 		}
 		
@@ -104,7 +102,7 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
 				new EventSubType(EventSubType.DISCOVERY));
 		evt.setAttachment(m);
 	    
-		if(Debug.on) Debug.println("WiFiDiscovery", Debug.DETAIL,"Queueing measurements");
+		if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,"Queueing measurements");
 		dm.queueEvent(evt);
 		
 		lastMeasurement = m;
