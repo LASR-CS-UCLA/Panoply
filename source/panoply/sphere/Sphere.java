@@ -98,9 +98,11 @@ public class Sphere extends EventReceiver {
 					System.in), "Enter sphere password: ");
 			if (password == null) {
 				System.out.println("No password entered.");
-				password = new char[0];
-			}
-
+				password = new char [] {'d','e','f','a','u','l','t'};
+				}
+			
+			
+			
 			try {
 				ks = KeyStore.getInstance(KeyStore.getDefaultType());
 				try {
