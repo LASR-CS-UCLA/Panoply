@@ -37,11 +37,14 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface {
     public WiFiDiscovery() {
 	super();
 	wfs = new WiFiSpotter();
-
+	
         lastMeasurement = null;
         
         //scan frequency in milliseconds
         scanfreq = SpherePrefs.getIntProperty("WifiScanFrequency", 2000);
+	
+	wfdTimer = new Timer("WiFiTimer", true);
+	wfdTimer.scheduleAtFixedRate(this, 0, scanfreq);
     }
     
     public void setDoorman(Doorman dm) {
@@ -49,82 +52,80 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface {
     }
     
     public void startDiscovery() {
-	if(!running) {
-	    if(Debug.on) Debug.println(ModuleName, Debug.INFO, 
-				       "starting discovery");
-	    try {
-		lastMeasurement = null;
-		wfs.open();
-		running = true;
-
-		if(wfdTimer != null)   //if a timer already exists
-		    wfdTimer.cancel(); //make sure its tasks have been canceled
-		
-		
-		wfdTimer = new Timer("WiFiTimer", true);
-		
-		wfdTimer.scheduleAtFixedRate(this, 0, scanfreq);
-	    } catch (SpotterException e) {
-		if(Debug.on) Debug.println(ModuleName, Debug.WARNING,
-					   "Failed to open spotter.");
-		e.printStackTrace();
+	synchronized(wfs) {
+	    if(!running) {
+		if(Debug.on) Debug.println(ModuleName, Debug.INFO, 
+					   "starting discovery");
+		try {
+		    lastMeasurement = null;
+		    wfs.open();
+		    running = true;
+		    
+		    // these lines don't do what we want them to.
+		    //if(wfdTimer != null)
+		    //wfdTimer.cancel();
+		} catch (SpotterException e) {
+		    if(Debug.on) Debug.println(ModuleName, Debug.WARNING,
+					       "Failed to open spotter.");
+		    e.printStackTrace();
+		}
 	    }
 	}
     }
-
+    
     public void stopDiscovery() {
-	    if(Debug.on) Debug.println(ModuleName, Debug.INFO, 
-	       "stopping discovery");
-
-		wfdTimer. cancel();
-		wfdTimer = null;
-
-        running = false;
-        lastMeasurement = null;
-
-        wfs.close();
-		if(Debug.on) Debug.println(ModuleName, Debug.INFO, 
-	       "stopped discovery");
-
+	// these lines don't do what we want them to.
+	//	wfdTimer.cancel();
+	//	wfdTimer = null;
+	
+	synchronized(wfs) {
+	    running = false;
+	    lastMeasurement = null;
+	    
+	    wfs.close();
+	}
     }
 
     public void run() {
-	if(!running) return;
+	synchronized(wfs) {
+	    if(!running) return;
 
-        BeaconMeasurement m = null;
-        Event evt = null;
-	
-	try {
+	    BeaconMeasurement m = null;
+	    Event evt = null;
+	    
+	    try {
+		if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,
+					   "Getting measurements");
+		m = (BeaconMeasurement) wfs.getMeasurement();
+	    } catch (SpotterException e) {
+		e.printStackTrace();
+		return;
+	    }
+	    
+	    assert(m != null);
+	    if(m.numberOfReadings() == 0 &&
+	       lastMeasurement != null && 
+	       lastMeasurement.numberOfReadings() == 0) { 
+		if(Debug.on) Debug.println(ModuleName, Debug.INFO,
+					   "Dropping empty measurement");
+		return;
+	    }
+	    
+	    evt = new Event(new EventType(EventType.EXTERNAL),
+			    new EventSubType(EventSubType.DISCOVERY));
+	    evt.setAttachment(m);
+	    
 	    if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,
-				       "Getting measurements");
-	    m = (BeaconMeasurement) wfs.getMeasurement();
-	} catch (SpotterException e) {
-	    e.printStackTrace();
+				       "Queueing measurements");
+	    dm.queueEvent(evt);
+	    
+	    lastMeasurement = m;
 	}
-
-	assert(m != null);
-	if(m.numberOfReadings() == 0 &&
-	   lastMeasurement != null && 
-	   lastMeasurement.numberOfReadings() == 0) { 
-	    if(Debug.on) Debug.println(ModuleName, Debug.INFO,
-				       "Dropping empty measurement");
-	    return;
-	}
-		
-	evt = new Event(new EventType(EventType.EXTERNAL),
-			new EventSubType(EventSubType.DISCOVERY));
-	evt.setAttachment(m);
-	
-	if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,
-				   "Queueing measurements");
-	dm.queueEvent(evt);
-	
-	lastMeasurement = m;
     }
-
+	
     public void queueEvent(Event evt) {
         // TODO Auto-generated method stub
-
+	
     }
 
     public int[] getEventInterest() {
@@ -142,7 +143,7 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface {
                 sb.append(" ");
         }
         return sb.toString();
-}
+    }
 
     public boolean isLive() {
         // TODO Auto-generated method stub
