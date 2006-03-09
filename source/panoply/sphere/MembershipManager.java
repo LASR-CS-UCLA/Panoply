@@ -78,6 +78,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 	PriorityBlockingQueue<Event> eventQueue;
 	boolean killed = false;
 	static Thread mmthread = null;
+	RelationManager relationmgr = null; //will get set by RelationManager
 	
 	//EventQueue
 	
@@ -169,33 +170,6 @@ public class MembershipManager extends EventReceiver implements Runnable{
 						membership.removeContact(sh.getExternal().getGateway());
 				
 				} else if (evt.getSubTypeVal() == EventSubType.REGISTER) {
-					SphereHandle sh = (SphereHandle) evt.getAttachment();
-					
-					if(sh.sphereid == null) { 
-						if(Debug.on) Debug.println("MembershipManager", Debug.WARNING,
-								"Received SphereHandle does not have a sphereID");
-						continue;
-					}
-					
-					for(int i = 0;i<sh.sphereid.memberships.length;i++) {
-						
-						//Look up the membership info
-						
-						smember = getMembership(sh.sphereid.memberships[i]);
-
-						
-						if(smember!=null) { 
-							//If this sphere participates in one of our known
-							//memberships, add it to the membership structure
-							smember.addMember(sh,0);
-							if(Debug.on) Debug.println("MembershipManager",
-										  Debug.DETAIL,"Added " + sh.sphereid.readablename +
-										  " to " + smember.sphereid.readablename);
-							//also add the membership to the SphereHandle
-							sh.addMembership(smember);
-						}
-					}
-					
 					//we've connected with another sphere, see if they're 
 					//related by some membership
 
@@ -209,6 +183,39 @@ public class MembershipManager extends EventReceiver implements Runnable{
 						//they are not "local"
 					
 					//they are not related
+
+					
+					SphereHandle sh = (SphereHandle) evt.getAttachment();
+					
+					if(sh.sphereid == null) { 
+						if(Debug.on) Debug.println("MembershipManager", Debug.WARNING,
+								"Received SphereHandle does not have a sphereID");
+						continue;
+					}
+					
+					boolean added = false;
+					for(int i = 0;i<sh.sphereid.memberships.length;i++) {
+						
+						//Look up the membership info
+						
+						smember = getMembership(sh.sphereid.memberships[i]);
+
+						
+						if(smember!=null) { 
+							//If this sphere participates in one of our known
+							//memberships, add it to the membership structure
+							added = true;
+							smember.addMember(sh,0);
+							if(Debug.on) Debug.println("MembershipManager",
+										  Debug.DETAIL,"Added " + sh.sphereid.readablename +
+										  " to " + smember.sphereid.readablename);
+							//also add the membership to the SphereHandle
+							sh.addMembership(smember);
+						}
+					}
+					
+					if(added) relationmgr.addSibling(sh);
+					
 				}
 				else continue;
 			}
@@ -238,6 +245,26 @@ public class MembershipManager extends EventReceiver implements Runnable{
 		}
 		
 		return null;
+	}
+	
+	/** isSibling
+	 * 
+	 *
+	 */
+	public boolean isSibling(SphereHandle sh) {
+		if(sh.sphereid == null) { 
+			if(Debug.on) Debug.println("MembershipManager", Debug.WARNING,
+					"Received SphereHandle does not have a sphereID");
+			return false;
+		}
+		
+		for(int i = 0;i<sh.sphereid.memberships.length;i++) {
+			//Look up the membership info
+			SphereMembership smember = getMembership(sh.sphereid.memberships[i]);
+			if(smember!=null)  
+				return true;
+			}	
+		return false;
 	}
 	
 	void initMemberships() {

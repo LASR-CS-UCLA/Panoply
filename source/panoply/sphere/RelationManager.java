@@ -33,6 +33,7 @@ import panoply.policy.*;
 
 public class RelationManager extends EventReceiver implements Runnable {
 	SphereManager sm; 
+	MembershipManager membermgr;
 	KeyManager keymgrs[] = new KeyManager[1];
 	TrustManager trustmgrs[] = new TrustManager[1];
 	char[] password = null;
@@ -44,9 +45,9 @@ public class RelationManager extends EventReceiver implements Runnable {
 	SSLContext sslctx;
 	PriorityBlockingQueue<Event> eventQueue;
 	PriorityBlockingQueue<Event> negEventQueue;
-	protected Vector parents;
-	protected Vector children;
-	protected Vector siblings;
+	protected Vector<EventReceiver> parents;
+	protected Vector<EventReceiver> children;
+	protected Vector<EventReceiver> siblings;
 	
 	protected Vector<SphereHandle> relations;
 	
@@ -58,6 +59,8 @@ public class RelationManager extends EventReceiver implements Runnable {
 
 	public RelationManager(SphereManager sm) {
 		this.sm = sm;
+		this.membermgr = sm.membershipmanager;
+		this.membermgr.relationmgr = this;
 		this.password = sm.password;
 		try {
 			initializeSSLClient();
@@ -74,6 +77,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 		sm.queueEvent(new RegistryEvent(this));
 		parents = new Vector(10);
 		children = new Vector(10);
+		siblings = new Vector(10);
 		rmthread = new Thread(this);
 		rmthread.start();
 	}
@@ -92,6 +96,11 @@ public class RelationManager extends EventReceiver implements Runnable {
 		synchronized(children) {
 			for (int c = 0; c < children.size(); c++) {
 				relations[1][c] = (SphereHandle) children.elementAt(c);
+			}
+		}
+		synchronized(siblings) {
+			for (int c = 0; c < siblings.size(); c++) {
+				relations[1][c] = (SphereHandle) siblings.elementAt(c);
 			}
 		}
 		return relations;
@@ -256,8 +265,6 @@ public class RelationManager extends EventReceiver implements Runnable {
 				else if (evt.getTypeVal() == EventType.MEMBERSHIP) {
 					if (evt.getSubTypeVal() == EventSubType.REGISTER) {
 						if (evt instanceof MemberEvent) {
-							//Check if the incoming SphereHandle belongs in 
-							//the sibling set
 							
 							MemberEvent me = (MemberEvent) evt;
 							if (me.relationship == MemberEvent.PARENT) {
@@ -319,6 +326,16 @@ public class RelationManager extends EventReceiver implements Runnable {
 								 i = parents.indexOf(sh, i)) {
 								if (!((SphereHandle) parents.elementAt(i)).isActive())
 									parents.remove((EventReceiver) sh);
+								else
+									i++;
+	
+							}
+						}
+						synchronized(siblings) {
+							for (int i = siblings.indexOf(sh, 0); i >= 0; 
+								 i = siblings.indexOf(sh, i)) {
+								if (!((SphereHandle) siblings.elementAt(i)).isActive())
+									siblings.remove((EventReceiver) sh);
 								else
 									i++;
 	
@@ -498,6 +515,35 @@ public class RelationManager extends EventReceiver implements Runnable {
 		return parents;
 	}
 
+	public void updateInterestRegistration() {
+		synchronized(parents) {
+			for(EventReceiver sh : parents) {
+				String[] keys = sm.extractSphereInterest((SphereHandle) sh);
+				sh.queueEvent(new EventInterest(keys));
+			}
+		}
+		synchronized(children) {
+			for(EventReceiver sh : children) {
+				String[] keys = sm.extractSphereInterest((SphereHandle) sh);
+				sh.queueEvent(new EventInterest(keys));
+			}
+		}
+	
+		
+	}
+	
+	public void addSibling(SphereHandle sh) {
+		synchronized(siblings) {
+			if (!siblings.contains(sh)) {
+				if(Debug.on) Debug.println("RelationManager",Debug.INFO,"Added "
+						+ sh.toString() + " to sibling set");
+				siblings.add(sh);
+			}
+			else
+				if(Debug.on) Debug.println("RelationManager",Debug.WARNING,"Sibling set"+
+						"already contained sphere handle " + sh.toString());
+		}
+	}
 }
 /** *************************************************************************
  ** ConnectThread **

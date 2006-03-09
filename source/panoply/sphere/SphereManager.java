@@ -24,7 +24,7 @@ import panoply.utils.debug.Debug;
 public class SphereManager extends EventReceiver implements Runnable {
 	InternalSphereInterface isi;
 	EventProcessor eventprocessor;
-	RelationManager relationmanager;
+	public RelationManager relationmanager;
 	PolicyManager policymanager;
     SphereCache spherecache;
 	MembershipManager membershipmanager;
@@ -72,14 +72,16 @@ public class SphereManager extends EventReceiver implements Runnable {
 	    saithread.start();
         //}
         
+		
+		//Create and start MembershipManager
+		membershipmanager = new MembershipManager(this,relationmanager);
+		
         //Create and start RelationManager
         relationmanager = new RelationManager(this);
         
         //Create and start PolicyManager
 	    policymanager = new PolicyManager(this);
-		
-		//Create and start MembershipManager
-		membershipmanager = new MembershipManager(this,relationmanager);
+
         
         //Create and start SphereCache
         spherecache = new SphereCache(this);

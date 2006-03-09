@@ -122,7 +122,8 @@ public class EventProcessor implements Runnable {
         Vector ver = null;
         boolean added = false;
         synchronized(eventQueue) {
-        if(er instanceof SphereAppChannel) removeRecipient(er); //prevent duplication
+        //if(er instanceof SphereAppChannel) 
+			removeRecipient(er); //prevent duplication
             }
         
         interesttypes = er.getEventInterest();
@@ -302,6 +303,7 @@ public class EventProcessor implements Runnable {
                         if(event.type.val == EventType.EVENT && event.subType.val == EventSubType.REGISTER) {
                             try {
                                 registerEventRecipient((EventReceiver) event.attachment); 
+								sm.relationmanager.updateInterestRegistration();
                             } catch(ClassCastException cce) {
                                 if(Debug.on) Debug.println("EventProcessor",Debug.WARNING,"Got an invalid event registration w/attach " + event.attachment);
                                 cce.printStackTrace();
