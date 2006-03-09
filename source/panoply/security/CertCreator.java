@@ -366,7 +366,7 @@ public class CertCreator
         Security.addProvider(new BouncyCastleProvider());
         KeyPairGenerator kpg = null;
         try {
-         kpg = KeyPairGenerator.getInstance("RSA");
+         kpg = KeyPairGenerator.getInstance("DSA");
         } catch (NoSuchAlgorithmException nsae) {nsae.printStackTrace();}
         SecureRandom sr = new SecureRandom();
         sr.nextInt();
