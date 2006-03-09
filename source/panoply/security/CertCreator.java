@@ -366,7 +366,7 @@ public class CertCreator
         Security.addProvider(new BouncyCastleProvider());
         KeyPairGenerator kpg = null;
         try {
-         kpg = KeyPairGenerator.getInstance("DSA");
+         kpg = KeyPairGenerator.getInstance("RSA");
         } catch (NoSuchAlgorithmException nsae) {nsae.printStackTrace();}
         SecureRandom sr = new SecureRandom();
         sr.nextInt();
@@ -380,10 +380,7 @@ public class CertCreator
         try {
         chain[0] = createMasterCert(pubKey, privKey);
         } catch(Exception e) {e.printStackTrace();}
-		System.out.println("certname: " + certname);
-		System.out.println("privKey: " + privKey);
-		System.out.println("password: " + new String(password));
-		System.out.println("chain[0]: " + chain[0]);
+	
 		
         try {
          ks.setKeyEntry(certname, privKey, password, chain);
