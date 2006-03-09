@@ -83,10 +83,10 @@ public class RelationManager extends EventReceiver implements Runnable {
 	}
 
 	SphereHandle[][] relations() {
-		SphereHandle[][] relations = new SphereHandle[2][];
+		SphereHandle[][] relations = new SphereHandle[3][];
 		relations[0] = new SphereHandle[parents.size()];
 		relations[1] = new SphereHandle[children.size()];
-
+		relations[2] = new SphereHandle[siblings.size()];
 		synchronized(parents) {
 			// pack up our relations
 			for (int c = 0; c < parents.size(); c++) {
@@ -100,7 +100,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 		}
 		synchronized(siblings) {
 			for (int c = 0; c < siblings.size(); c++) {
-				relations[1][c] = (SphereHandle) siblings.elementAt(c);
+				relations[2][c] = (SphereHandle) siblings.elementAt(c);
 			}
 		}
 		return relations;
@@ -515,6 +515,15 @@ public class RelationManager extends EventReceiver implements Runnable {
 		return parents;
 	}
 
+	/** updateInterestRegistration
+	 * 
+	 * We've received an update from an entity, and need to propagate it
+	 * to our relations.
+	 * 
+	 * TODO: we need to check how if/how far we propagate to a given spherehandle
+	 * 
+	 * @param er
+	 */
 	public void updateInterestRegistration(EventReceiver er) {
 		synchronized(parents) {
 			for(EventReceiver sh : parents) {
