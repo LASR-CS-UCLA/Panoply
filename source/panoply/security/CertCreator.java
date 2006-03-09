@@ -370,7 +370,7 @@ public class CertCreator
         } catch (NoSuchAlgorithmException nsae) {nsae.printStackTrace();}
         SecureRandom sr = new SecureRandom();
         sr.nextInt();
-        kpg.initialize(2048,sr);
+        kpg.initialize(1024,sr);
         KeyPair kp = kpg.genKeyPair();
         PrivateKey privKey = kp.getPrivate();
         PublicKey pubKey = kp.getPublic();
