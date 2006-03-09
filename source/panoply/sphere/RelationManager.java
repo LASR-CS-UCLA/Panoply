@@ -32,34 +32,28 @@ import panoply.policy.*;
  */
 
 public class RelationManager extends EventReceiver implements Runnable {
-	SphereManager sm; // my parent doorman
-
+	SphereManager sm; 
 	KeyManager keymgrs[] = new KeyManager[1];
-
 	TrustManager trustmgrs[] = new TrustManager[1];
-
 	char[] password = null;
-
 	KeyStore ks;
-
 	PanoplyX509KeyManager pkm = null;
-
 	PanoplyX509TrustManager ptm = null;
-
 	SecureRandom sr = new SecureRandom();
-
 	SSLSocketFactory sf;
-
 	SSLContext sslctx;
-
 	PriorityBlockingQueue<Event> eventQueue;
-
 	PriorityBlockingQueue<Event> negEventQueue;
-
 	protected Vector parents;
-
 	protected Vector children;
-
+	protected Vector siblings;
+	
+	protected Vector<SphereHandle> relations;
+	
+	static int PARENT = 0;
+	static int CHILD = 1;
+	static int SIBLING = 2;
+	
 	Thread rmthread;
 
 	public RelationManager(SphereManager sm) {
@@ -262,6 +256,9 @@ public class RelationManager extends EventReceiver implements Runnable {
 				else if (evt.getTypeVal() == EventType.MEMBERSHIP) {
 					if (evt.getSubTypeVal() == EventSubType.REGISTER) {
 						if (evt instanceof MemberEvent) {
+							//Check if the incoming SphereHandle belongs in 
+							//the sibling set
+							
 							MemberEvent me = (MemberEvent) evt;
 							if (me.relationship == MemberEvent.PARENT) {
 
@@ -269,8 +266,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 									Debug.println("RelationManager: Submitting events to parent");
 								SphereHandle newParent = (SphereHandle) me.attachment;
 
-								String[] keys = sm
-										.extractSphereInterest(newParent);
+								String[] keys = sm.extractSphereInterest(newParent);
 
 								/*
 								 * if (Debug.on) { for (int i = 0; i <
@@ -443,11 +439,13 @@ public class RelationManager extends EventReceiver implements Runnable {
 			while (elems.hasMoreElements()) {
 				SphereHandle sh = (SphereHandle) elems.nextElement();
 				if (sh.getExternal().equals(net) || sh.getInternal().equals(net)) {
-					System.out.println("----");
-					System.out.println(net.gwString() + " is matched by one of:");
-					System.out.println(sh.getSphereid() + " is active: " + sh.isActive());
-					System.out.println(sh.getExternal().gwString());
-					System.out.println(sh.getInternal().gwString() + "\n----");
+					if(Debug.on) {
+					Debug.println("RelationManager",Debug.INFO,"----");
+					Debug.println("RelationManager",Debug.INFO,net.gwString() + " is matched by one of:");
+					Debug.println("RelationManager",Debug.INFO,sh.getSphereid() + " is active: " + sh.isActive());
+					Debug.println("RelationManager",Debug.INFO,sh.getExternal().gwString());
+					Debug.println("RelationManager",Debug.INFO,sh.getInternal().gwString() + "\n----");
+					}
 					return true;
 				}
 			}

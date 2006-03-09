@@ -158,22 +158,44 @@ public class MembershipManager extends EventReceiver implements Runnable{
 					//Create a new membership
 					Object attach = evt.getAttachment();
 					if(attach!=null) {
-						System.out.println("Added relationship " + (String) attach);
 						memberships.add(SphereMembership.createMembership((String) attach));
 						updateMemberships();
 					}
 				}else if(evt.getSubTypeVal() == EventSubType.UNREGISTER) {
 					//a member has left, update appropriate contact sets
 					SphereHandle sh = (SphereHandle) evt.getAttachment();
+					assert(memberships!=null);
 					for(SphereMembership membership : memberships)
 						membership.removeContact(sh.getExternal().getGateway());
 				
 				} else if (evt.getSubTypeVal() == EventSubType.REGISTER) {
-					System.out.println("Got a registration, attachment is " + 
-							evt.getAttachment().getClass().getCanonicalName());
 					SphereHandle sh = (SphereHandle) evt.getAttachment();
-					System.out.println(sh.sphereid);
-					System.out.println(sh.sphereid.memberships);
+					
+					if(sh.sphereid == null) { 
+						if(Debug.on) Debug.println("MembershipManager", Debug.WARNING,
+								"Received SphereHandle does not have a sphereID");
+						continue;
+					}
+					
+					for(int i = 0;i<sh.sphereid.memberships.length;i++) {
+						
+						//Look up the membership info
+						
+						smember = getMembership(sh.sphereid.memberships[i]);
+
+						
+						if(smember!=null) { 
+							//If this sphere participates in one of our known
+							//memberships, add it to the membership structure
+							smember.addMember(sh,0);
+							if(Debug.on) Debug.println("MembershipManager",
+										  Debug.DETAIL,"Added " + sh.sphereid.readablename +
+										  " to " + smember.sphereid.readablename);
+							//also add the membership to the SphereHandle
+							sh.addMembership(smember);
+						}
+					}
+					
 					//we've connected with another sphere, see if they're 
 					//related by some membership
 

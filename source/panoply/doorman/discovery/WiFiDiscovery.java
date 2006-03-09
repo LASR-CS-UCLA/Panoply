@@ -52,7 +52,7 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
     
     public void startDiscovery() {
 	if(!running) {
-	    if(Debug.on) Debug.println(ModuleName, Debug.WARNING, 
+	    if(Debug.on) Debug.println(ModuleName, Debug.INFO, 
 				       "starting discovery");
 	    try {
 		observednets = new LinkedList();

@@ -158,9 +158,9 @@ public class Event implements Comparable, Serializable, Cloneable {
 	}
 	
     public void dumpPath() {
-        Debug.println("Path is length: " + visitedSpheres.size());
+        Debug.println("Event",Debug.DETAIL,"Path is length: " + visitedSpheres.size());
         for(int i = 0;i < visitedSpheres.size();i++)
-            System.out.println("Sphere: " + visitedSpheres.elementAt(i));
+            Debug.println("Event",Debug.DETAIL,"Sphere: " + visitedSpheres.elementAt(i));
     }
     
     public SphereID[] getVisitedSpheres() {

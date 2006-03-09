@@ -112,6 +112,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	locSSIDs.put("InvertedFountain", "UCLAWLAN");
 	locSSIDs.put("JanssSteps", "UCLAWLAN");
 	locSSIDs.put("LASR", "UCLAWLAN");
+	locSSIDs.put("LASR-B", "UCLAWLAN");
 	//locSSIDs.put("LASR", "CSD");
 	//locSSIDs.put("LASR", "panoply");
 	locSSIDs.put("Powell", "UCLAWLAN");
@@ -125,6 +126,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 
 	locSSIDs.put("KevinsBedroom", "saltair");
 	locSSIDs.put("Boelter4750", "CSD");
+	locSSIDs.put("Cacao","cacao");
     }
     
     public SemanticLocationMapper(SphereManager sm) {

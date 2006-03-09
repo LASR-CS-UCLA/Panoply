@@ -66,13 +66,13 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
         String statevarfiles = SpherePrefs.getProperty("SphereStateFiles", "");
         
         if(statevarfiles.length() > 0) { //we have defined state variables
-            System.out.println("Parsing Sphere State Files");
+            //System.out.println("Parsing Sphere State Files");
             StringTokenizer st = new StringTokenizer(statevarfiles,",;");
             while(st.hasMoreTokens()) {
                 
                 String key = st.nextToken();
                 String filename = st.nextToken();
-                System.out.println("Parsing Sphere State File " + filename + " for key " + key );
+              //  System.out.println("Parsing Sphere State File " + filename + " for key " + key );
                 BufferedReader br;
                 try {
 
@@ -149,7 +149,7 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
 								while(allkeys.hasMoreElements()) {
 									avpairs[ctr] = (String) allkeys.nextElement();
 									avpairs[ctr+1] = (String) nshash.get(avpairs[ctr]);
-									System.out.println("SphereState: storing " + avpairs[ctr]+","+avpairs[ctr+1]);
+									//System.out.println("SphereState: storing " + avpairs[ctr]+","+avpairs[ctr+1]);
 									ctr+=2;
 								}
 								sphereMgr.queueEvent(StateEvent.generateStateResponse(evt,avpairs));

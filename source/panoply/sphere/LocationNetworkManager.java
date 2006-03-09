@@ -110,7 +110,16 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
                 net.setGateway(InetAddress.getByName("131.179.192.27"));
                 net.setPort(1068);
                 return net;
+            } else if(locinfo[0].equals("Office")) {
+                net.setGateway(InetAddress.getByName("131.179.192.27"));
+                net.setPort(1070);
+                return net;
+			} else if(locinfo[0].equals("BombShelter")) {
+                net.setGateway(InetAddress.getByName("131.179.192.27"));
+                net.setPort(1072);
+                return net;
             }
+
         else return null;
         } catch (UnknownHostException uhe) {
             uhe.printStackTrace();

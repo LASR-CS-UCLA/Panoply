@@ -306,7 +306,7 @@ public void localSetup(String[] args) {
 	}
 
 	public SphereApp findApp(String cmd) {
-		System.out.println("Finding app");
+		
 		// for(int j = 0; j<cmds.size(); j++)
 		// System.out.println(cmds.elementAt(j));
 		int i = cmds.indexOf(cmd.trim());

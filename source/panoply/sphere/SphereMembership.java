@@ -128,7 +128,6 @@ public class SphereMembership implements Serializable {
 		}
 		synchronized(newcontacts) { 
 			while(newcontacts.contains(contact)) {
-				System.out.println("Removing contact " + contact.getHostAddress());
 				newcontacts.remove(contact); 
 			}
 			if(newcontacts.size()==0)

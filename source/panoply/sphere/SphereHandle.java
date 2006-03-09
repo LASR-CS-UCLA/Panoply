@@ -334,6 +334,15 @@ public class SphereHandle extends EventReceiver implements Serializable, Runnabl
     public void setSphereid(SphereID sid) {
         this.sphereid = sid;
     }
+
+	public Vector<SphereMembership> getMemberships() {
+		return memberships;
+	}
+
+	public void addMembership(SphereMembership membership) {
+		memberships.add(membership);
+	}
+	
 }
 
 class HeartBeatMonitor implements Runnable {
