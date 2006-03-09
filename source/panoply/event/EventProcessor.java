@@ -267,8 +267,9 @@ public class EventProcessor implements Runnable {
                 }
                 else { 
                     //break loops by setting a sphereID history for the event
-                    if(event.checkVisit(sm.sid)) {
-                        event.dumpPath();
+					event.dumpPath();
+					if(event.checkVisit(sm.sid)) {
+                        
                         if(Debug.on) Debug.println("EventProcessor",Debug.INFO,"Tossing looping event.");
                     	continue;
                     }

@@ -526,7 +526,12 @@ public class RelationManager extends EventReceiver implements Runnable {
 	 */
 	public void updateInterestRegistration(EventReceiver er, Event evt) {
 		boolean eventinterest = false;
-		if(evt instanceof EventInterest) eventinterest = true; 
+		if(evt instanceof RegistryEvent) { eventinterest = true;
+		if(Debug.on) Debug.println("RelationManager", Debug.INFO,"event is an" +
+				" instance of RegistryEvent");
+		} else
+			if(Debug.on) Debug.println("RelationManager", Debug.INFO,"alt. event is an" +
+			" instance of " + evt.getClass().getCanonicalName());
 		synchronized(parents) {
 			for(EventReceiver sh : parents) {
 				if(er == sh) continue;
