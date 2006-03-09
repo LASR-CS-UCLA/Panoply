@@ -155,27 +155,30 @@ public class Doorman extends EventReceiver implements Runnable {
                                         Debug.println("Doorman",Debug.INFO,"Configuring interface");
                                     //configure interface
                                     
+									NetworkInterface nif = sif.getNif();
+									if(nif == null) { 
+										//System.out.println("Unpausing discovery in Doorman, interface was null");
+		                                discmgr.unpause(DiscoveryControl.PHY);
+										continue; 
+										}
+
                                     //if wireless, config wireless settings
                                     if(sif.isWireless) {
                                         
                                         if(configure) {
 											//System.out.println("Doorman: Setting wireless SSID to " + je.getNetwork().networkName());
 											if(Debug.on) Debug.println("Doorman",Debug.INFO,"Setting wireless SSID to " + je.getNetwork().networkName());
-                                            NetworkInterface nif = sif.getNif();
-											if(nif == null) { 
-												//System.out.println("Unpausing discovery in Doorman, interface was null");
-				                                discmgr.unpause(DiscoveryControl.PHY);
-												continue; 
-												}
-											WiFiController wf = new WiFiController(nif.getDisplayName());
+                                            											WiFiController wf = new WiFiController(nif.getDisplayName());
                                             wf.SetWiFiParameters(je.getNetwork().networkName());
                                         }
                                         else 
                                             if(Debug.on) Debug.println("Doorman",Debug.INFO,"Would have set wireless SSID to " + je.getNetwork().networkName());
                                     }
                                     
-                                    //get or set address
-                                    IfController ic = new IfController(sif.getNif().getDisplayName());
+									 
+									//get or set address
+									
+                                    IfController ic = new IfController(nif.getDisplayName());
                                     if(configure) {
 										//System.out.println("Doorman: Starting DHCP");
                                         if(Debug.on) Debug.println("Doorman",Debug.INFO,"Starting DHCP");
