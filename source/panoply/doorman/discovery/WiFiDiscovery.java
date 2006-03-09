@@ -29,9 +29,7 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface {
     PriorityBlockingQueue<Event> eventQueue;
     Doorman dm; //handle to external interface
     boolean running = false;
-    //    LinkedList<BeaconMeasurement> observednets;
     BeaconMeasurement lastMeasurement;
-    //    long windowsize;
     long scanfreq;
     Timer wfdTimer;
     WiFiSpotter wfs;
@@ -40,17 +38,10 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface {
 	super();
 	wfs = new WiFiSpotter();
 
-        //wfthread = new Thread(this);
         lastMeasurement = null;
-	//        observednets = new LinkedList();
-        
-        //how much history to keep, in milliseconds
-        //windowsize = SpherePrefs.getIntProperty("WifiDiscoveryWindow", 2500);
         
         //scan frequency in milliseconds
         scanfreq = SpherePrefs.getIntProperty("WifiScanFrequency", 2000);
-        
-	//        wfthread.start();
     }
     
     public void setDoorman(Doorman dm) {
@@ -62,7 +53,6 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface {
 	    if(Debug.on) Debug.println(ModuleName, Debug.INFO, 
 				       "starting discovery");
 	    try {
-		//		observednets = new LinkedList();
 		lastMeasurement = null;
 		wfs.open();
 		running = true;
@@ -84,7 +74,6 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface {
 	wfdTimer = null;
 
         running = false;
-        //observednets = null;
         lastMeasurement = null;
 
         wfs.close();
@@ -124,74 +113,6 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface {
 	lastMeasurement = m;
     }
 
-    
-    /*    boolean sameMeasurement(BeaconMeasurement m, BeaconMeasurement n) {
-        
-        BeaconReading mreadings[] = m.getReadings();
-        BeaconReading nreadings[] = n.getReadings();
-
-        if(mreadings == null || nreadings == null) return false;
-        //if obviously different, exit early
-        if(nreadings.length != mreadings.length) return false;
-        Vector mstrings = new Vector(mreadings.length);
-        
-        
-        for(int i = 0; i<mreadings.length; i++) { 
-            mstrings.add(mreadings[i].toShortString());
-            //System.out.println(mreadings[i].toShortString());
-        }
-        for(int i = 0; i<nreadings.length; i++) 
-            if(!mstrings.contains(nreadings[i].toShortString())) {
-                //System.out.println("Reading does not contain " + nreadings[i].toShortString());
-                return false;
-            }
-        return true;
-	} */
-    
-    /*    BeaconMeasurement foldMeasurements(LinkedList list, long timewindow) {
-        int lastrelevant = 0;
-        BeaconReading readings[];
-        BeaconMeasurement result;
-        BeaconMeasurement temp;
-        Object measurements[] = list.toArray();
-        temp = (BeaconMeasurement) measurements[0];
-        long current = temp.getTimestamp();
-        
-        for(int i = 1; i < measurements.length; i++) {
-            temp = (BeaconMeasurement) measurements[i];    
-            lastrelevant = i-1; //the last observation is relevant
-            if((current- temp.getTimestamp())>timewindow) {
-                break;
-            }
-        }
-
-        //clean up linked list, removing old and irrelevant entries
-        
-        for(int i = lastrelevant+1; i<measurements.length; i++) {
-            list.removeLast();
-        }
-        
-        result = (BeaconMeasurement) measurements[0];
-        for(int i = 1; i<=lastrelevant; i++) {
-            temp = (BeaconMeasurement) measurements[i];
-            readings = temp.getReadings();
-            if(readings == null) break;
-            for(BeaconReading r : readings) {
-                result.addReading(r);
-            }
-        }
-        return result;
-	}*/
-    
-    /*    protected Network[] createNetworks(BeaconReading[] readings) {
-        Network networks[] = new Network[readings.length];
-        WiFiReading wfr;
-        for(int i = 0; i<readings.length; i++) {
-            wfr = (WiFiReading) readings[i];
-            networks[i] = new Network(Network.IEEE80211, wfr.getSsid(), wfr.getBssid(), wfr.getIsInfrastructure(), wfr.getWepEnabled());
-        }
-        return networks;
-	} */
     public void queueEvent(Event evt) {
         // TODO Auto-generated method stub
 
