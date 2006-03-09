@@ -6,6 +6,8 @@
  */
 package panoply.event;
 
+import java.util.Vector;
+
 
 
 
@@ -18,13 +20,23 @@ package panoply.event;
  inside an EventReceiver.
  */
 public class EventInterest extends Event{
-    public EventInterest(String[] keys) {
+	
+	public EventInterest(String[] keys) {
         super();
         type.val=EventType.EVENT;
         subType.val=EventSubType.REGISTER;
         this.attachment=keys;
+	
     }
     
+	public EventInterest(String[] keys, Event evt) {
+        super();
+        type.val=EventType.EVENT;
+        subType.val=EventSubType.REGISTER;
+        this.attachment=keys;
+		this.visitedSpheres = evt.visitedSpheres;
+		
+    }
     public static int [] extractEventInterest(String []interest) {
         int evtvals[] = new int[EventType.VALUES];
         
