@@ -382,7 +382,7 @@ public class CertCreator
         } catch(Exception e) {e.printStackTrace();}
 		System.out.println("certname: " + certname);
 		System.out.println("privKey: " + privKey);
-		System.out.println("password: " + password);
+		System.out.println("password: " + new String(password));
 		System.out.println("chain[0]: " + chain[0]);
 		
         try {
