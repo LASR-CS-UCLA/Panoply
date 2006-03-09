@@ -53,7 +53,7 @@ public class SphereID implements Serializable {
     }
     
     public boolean equals(Object o) {
-      
+		
     	SphereID test = (SphereID) o;
     	
         if(test.fullname.equals(this.fullname)) return true;
@@ -61,6 +61,7 @@ public class SphereID implements Serializable {
         
         
     	}
+	
 
     public String getFullname() {
         return fullname;

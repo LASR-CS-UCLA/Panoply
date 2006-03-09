@@ -59,7 +59,10 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface {
 
 		if(wfdTimer != null)   //if a timer already exists
 		    wfdTimer.cancel(); //make sure its tasks have been canceled
+		
+		
 		wfdTimer = new Timer("WiFiTimer", true);
+		
 		wfdTimer.scheduleAtFixedRate(this, 0, scanfreq);
 	    } catch (SpotterException e) {
 		if(Debug.on) Debug.println(ModuleName, Debug.WARNING,
@@ -70,13 +73,19 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface {
     }
 
     public void stopDiscovery() {
-	wfdTimer.cancel();
-	wfdTimer = null;
+	    if(Debug.on) Debug.println(ModuleName, Debug.INFO, 
+	       "stopping discovery");
+
+		wfdTimer. cancel();
+		wfdTimer = null;
 
         running = false;
         lastMeasurement = null;
 
         wfs.close();
+		if(Debug.on) Debug.println(ModuleName, Debug.INFO, 
+	       "stopped discovery");
+
     }
 
     public void run() {
