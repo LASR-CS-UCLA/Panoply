@@ -515,17 +515,21 @@ public class RelationManager extends EventReceiver implements Runnable {
 		return parents;
 	}
 
-	public void updateInterestRegistration() {
+	public void updateInterestRegistration(EventReceiver er) {
 		synchronized(parents) {
 			for(EventReceiver sh : parents) {
+				if(er == sh) continue;
 				String[] keys = sm.extractSphereInterest((SphereHandle) sh);
-				sh.queueEvent(new EventInterest(keys));
+				if(keys.length>0)
+					sh.queueEvent(new EventInterest(keys));
 			}
 		}
 		synchronized(children) {
 			for(EventReceiver sh : children) {
+				if(er == sh) continue;
 				String[] keys = sm.extractSphereInterest((SphereHandle) sh);
-				sh.queueEvent(new EventInterest(keys));
+				if(keys.length>0)
+					sh.queueEvent(new EventInterest(keys));
 			}
 		}
 	
