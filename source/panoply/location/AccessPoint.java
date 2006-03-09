@@ -44,6 +44,15 @@ public class AccessPoint {
 	return -1;
     }
 
+    void printStats(String location) {
+	System.out.println("Stats for " + mac);
+	if(locations.containsKey(location))
+	    locations.get(location).printStats();
+	else if(Debug.on) Debug.println(ModuleName, Debug.WARNING,
+					"Mac " + mac +
+					"was not associated with " + location);
+    }
+    
     void toFile(BufferedWriter bw) throws IOException {
 	for(LocationProfile lp : locations.values()) {
 	    lp.toFile(bw);

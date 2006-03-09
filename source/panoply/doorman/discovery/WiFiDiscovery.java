@@ -5,6 +5,9 @@ import java.util.LinkedList;
 import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 
+import java.util.Timer;
+import java.util.TimerTask;
+
 import org.placelab.spotter.SpotterException;
 import org.placelab.spotter.WiFiSpotter;
 import org.placelab.core.WiFiReading;
@@ -20,30 +23,34 @@ import panoply.utils.debug.Debug;
 
 import org.placelab.core.*;
 
-public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
+public class WiFiDiscovery extends TimerTask implements DiscoveryInterface {
     static final String ModuleName = "WiFiDiscovery";
 
     PriorityBlockingQueue<Event> eventQueue;
     Doorman dm; //handle to external interface
     boolean running = false;
-    LinkedList<BeaconMeasurement> observednets;
+    //    LinkedList<BeaconMeasurement> observednets;
     BeaconMeasurement lastMeasurement;
-    long windowsize;
+    //    long windowsize;
     long scanfreq;
-    Thread wfthread;
+    Timer wfdTimer;
+    WiFiSpotter wfs;
+
     public WiFiDiscovery() {
-        super();
-        wfthread = new Thread(this);
+	super();
+	wfs = new WiFiSpotter();
+
+        //wfthread = new Thread(this);
         lastMeasurement = null;
-        observednets = new LinkedList();
+	//        observednets = new LinkedList();
         
         //how much history to keep, in milliseconds
-        windowsize = SpherePrefs.getIntProperty("WifiDiscoveryWindow", 2500);
+        //windowsize = SpherePrefs.getIntProperty("WifiDiscoveryWindow", 2500);
         
         //scan frequency in milliseconds
         scanfreq = SpherePrefs.getIntProperty("WifiScanFrequency", 2000);
         
-        wfthread.start();
+	//        wfthread.start();
     }
     
     public void setDoorman(Doorman dm) {
@@ -55,79 +62,70 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
 	    if(Debug.on) Debug.println(ModuleName, Debug.INFO, 
 				       "starting discovery");
 	    try {
-		observednets = new LinkedList();
+		//		observednets = new LinkedList();
 		lastMeasurement = null;
-		open();
+		wfs.open();
 		running = true;
-		synchronized(wfthread) {
-		    wfthread.notifyAll();
-		}
-	        
+
+		if(wfdTimer != null)   //if a timer already exists
+		    wfdTimer.cancel(); //make sure its tasks have been canceled
+		wfdTimer = new Timer("WiFiTimer", true);
+		wfdTimer.scheduleAtFixedRate(this, 0, scanfreq);
 	    } catch (SpotterException e) {
-		// TODO Auto-generated catch block
+		if(Debug.on) Debug.println(ModuleName, Debug.WARNING,
+					   "Failed to open spotter.");
 		e.printStackTrace();
 	    }
 	}
     }
 
     public void stopDiscovery() {
+	wfdTimer.cancel();
+	wfdTimer = null;
+
         running = false;
         //observednets = null;
         lastMeasurement = null;
-        //close();
+
+        wfs.close();
     }
 
     public void run() {
+	if(!running) return;
+
         BeaconMeasurement m = null;
         Event evt = null;
-        while(true) {
-    
-            while(running) {
-                try {
-		    if(Debug.on) Debug.println(ModuleName, Debug.DETAIL, "Getting measurements");
-                    m = (BeaconMeasurement) this.getMeasurement();
-                } catch (SpotterException e) {
-                    e.printStackTrace();
-                }
+	
+	try {
+	    if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,
+				       "Getting measurements");
+	    m = (BeaconMeasurement) wfs.getMeasurement();
+	} catch (SpotterException e) {
+	    e.printStackTrace();
+	}
 
-		assert(m != null);
-		if(m.numberOfReadings() == 0 &&
-		   lastMeasurement != null && 
-		   lastMeasurement.numberOfReadings() == 0) { 
-			if(Debug.on) Debug.println(ModuleName, Debug.INFO, "Dropping empty measurement");
-			continue;
-		}
+	assert(m != null);
+	if(m.numberOfReadings() == 0 &&
+	   lastMeasurement != null && 
+	   lastMeasurement.numberOfReadings() == 0) { 
+	    if(Debug.on) Debug.println(ModuleName, Debug.INFO,
+				       "Dropping empty measurement");
+	    return;
+	}
 		
-		evt = new Event(new EventType(EventType.EXTERNAL),
-				new EventSubType(EventSubType.DISCOVERY));
-		evt.setAttachment(m);
-	    
-		if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,"Queueing measurements");
-		dm.queueEvent(evt);
-		
-		lastMeasurement = m;
-		
-		try {
-                    Thread.sleep(scanfreq);
-                } catch (InterruptedException e) {
-                }
-                
-            }
-            try {
-                synchronized(wfthread) {
-					
-                    wfthread.wait();
-				
-                }
-            } catch (InterruptedException e) {
-             
-            }
-          
-        }
-        
+	evt = new Event(new EventType(EventType.EXTERNAL),
+			new EventSubType(EventSubType.DISCOVERY));
+	evt.setAttachment(m);
+	
+	if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,
+				   "Queueing measurements");
+	dm.queueEvent(evt);
+	
+	lastMeasurement = m;
     }
+
     
-    boolean sameMeasurement(BeaconMeasurement m, BeaconMeasurement n) {
+    /*    boolean sameMeasurement(BeaconMeasurement m, BeaconMeasurement n) {
         
         BeaconReading mreadings[] = m.getReadings();
         BeaconReading nreadings[] = n.getReadings();
@@ -148,9 +146,9 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
                 return false;
             }
         return true;
-    }
+	} */
     
-    BeaconMeasurement foldMeasurements(LinkedList list, long timewindow) {
+    /*    BeaconMeasurement foldMeasurements(LinkedList list, long timewindow) {
         int lastrelevant = 0;
         BeaconReading readings[];
         BeaconMeasurement result;
@@ -183,9 +181,9 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
             }
         }
         return result;
-    }
+	}*/
     
-    protected Network[] createNetworks(BeaconReading[] readings) {
+    /*    protected Network[] createNetworks(BeaconReading[] readings) {
         Network networks[] = new Network[readings.length];
         WiFiReading wfr;
         for(int i = 0; i<readings.length; i++) {
@@ -193,7 +191,7 @@ public class WiFiDiscovery extends WiFiSpotter implements DiscoveryInterface{
             networks[i] = new Network(Network.IEEE80211, wfr.getSsid(), wfr.getBssid(), wfr.getIsInfrastructure(), wfr.getWepEnabled());
         }
         return networks;
-    }
+	} */
     public void queueEvent(Event evt) {
         // TODO Auto-generated method stub
 

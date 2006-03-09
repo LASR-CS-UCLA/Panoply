@@ -80,6 +80,17 @@ public class LocationProfile {
 	return Math.abs(rssi-medianRssi) / standardDeviationRssi;
     }
 
+    void printStats() {
+	System.out.println("Median: " + distribution.median() +
+			   "\tMean: " +
+			   Math.round(distribution.mean()*100)/100.0 +
+			   "\tMOfM: " + distribution.meanOfMedian() +
+			   "\tSize: " +
+			   Math.round(distribution.size()*100)/100.0 + 
+			   "\tStdDev: " +
+			   Math.round(distribution.standardDeviation()*100)/100.0);
+    }
+
     /*    public double stdDevsFromMean(double rssi) {
 	if(standardDeviationRssi == 0) {
 	    if(Debug.on) Debug.println(ModuleName, Debug.EXTRAINFO,

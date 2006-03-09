@@ -54,24 +54,53 @@ public class TraceProcessor {
 	newTraceFiles = new HashMap<String,File>();
 	oldTraceFiles = new HashMap<String,File>();
 	
-	if(newTraceDir.isDirectory() && newTraceDir.canWrite() &&
-	   oldTraceDir.isDirectory() && oldTraceDir.canWrite() ||
-	   oldTraceDir.mkdir()) {
-	    for(File f : newTraceDir.listFiles()) {
-		String name = f.getName();
-		if(name.endsWith(".trace"))
-		    newTraceFiles.put(name.substring(0, name.length() - 
-						     ".trace".length()), f);
+	if(newTraceDir == null || !newTraceDir.isDirectory()) {
+	    if(Debug.on) Debug.println(ModuleName, Debug.WARNING,
+				       "Error: " + databaseDirName +
+				       "/NewTraces does not exist " + 
+				       "or is not a directory. " +
+				       "Setting newTraceDir to null");
+	    newTraceDir = null;
+	    return;
+	}
+	if(!newTraceDir.canWrite()) {
+	    if(Debug.on) Debug.println(ModuleName, Debug.WARNING,
+				       "Error: " +
+				       newTraceDir.getAbsolutePath() + 
+				       " is not writable by you. " + 
+				       "Setting newTraceDir to null");
+	    newTraceDir = null;
+	    return;
+	}
+	if(oldTraceDir == null || !oldTraceDir.isDirectory()) {
+	    if(Debug.on) Debug.println(ModuleName, Debug.WARNING,
+				       "Error: " + databaseDirName +
+				       "/OldTraces does not exist " +
+				       "or is not a directory. " +
+				       "Attepmting to create...");
+	    if(!oldTraceDir.mkdir() && Debug.on) {
+		Debug.println(ModuleName, Debug.WARNING,
+			      "Failed to create " + databaseDirName +
+			      "/OldTraces.  Setting oldTraceDir to null");
+		oldTraceDir = null;
+		return;
 	    }
-	    for(File f: oldTraceDir.listFiles()) {
-		String name = f.getName();
-		if(name.endsWith(".trace"))
-		    oldTraceFiles.put(name.substring(0, name.length() -
-						     ".trace".length()), f);
-	    }
-	} else if(Debug.on)
-	    Debug.println(ModuleName, Debug.WARNING, 
-			  "Error: Trace Directory Problems.");
+	    if(Debug.on)
+		Debug.println(ModuleName, Debug.WARNING,
+			      "Created " + oldTraceDir.getAbsolutePath());
+	}
+	for(File f : newTraceDir.listFiles()) {
+	    String name = f.getName();
+	    if(name.endsWith(".trace"))
+		newTraceFiles.put(name.substring(0, name.length() - 
+						 ".trace".length()), f);
+	}
+	for(File f: oldTraceDir.listFiles()) {
+	    String name = f.getName();
+	    if(name.endsWith(".trace"))
+		oldTraceFiles.put(name.substring(0, name.length() -
+						 ".trace".length()), f);
+	}
     }
 
     public void processTraces() {
@@ -203,7 +232,7 @@ public class TraceProcessor {
 							      mac,
 							      rssi,
 							      location)));
-	}
+	    }
 	    
 	} catch(Exception e) {
 	    e.printStackTrace();
@@ -211,20 +240,23 @@ public class TraceProcessor {
 	System.out.println(distribution.toString());
 
 	int truePositives = 0;
-	int falseNegatives = 0;
-	double percentFalseNegatives = 0;
-
+	
 	for(double d = 0; d <= 3; ++d)
 	    if(distribution.containsKey(d))
 		truePositives += distribution.get(d);
 
-	falseNegatives = distribution.size() - truePositives;
-	percentFalseNegatives = 100.0 * falseNegatives /
+	int falseNegatives = distribution.size() - truePositives;
+	double percentFalseNegatives = 100.0 * falseNegatives /
 	    (double) distribution.size();
 
 	System.out.println("\tDistribution size: " + distribution.size());
 	System.out.println("\tFalse negatives: " + falseNegatives);
 	System.out.println("\tPercent false negatives: "+ percentFalseNegatives);
+
+	/* statistical information about the distributions that make up
+	   the database entries for each ap */
+
+	db.printStats(location);
     }
 
     /**

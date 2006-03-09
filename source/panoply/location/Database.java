@@ -60,6 +60,11 @@ public class Database {
 	return -1;
     }
 
+    void printStats(String location) {
+	assert locationScenes.containsKey(location);
+	locationScenes.get(location).printStats();
+    }
+
     void exportDB(boolean append) {
 	HashMap<String,BufferedWriter> bufferedWriters;
 	String mac;
