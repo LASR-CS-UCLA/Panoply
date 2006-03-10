@@ -19,6 +19,7 @@ import panoply.utils.debug.*;
 
 class Negotiation extends Thread
 {
+    static final String ModuleName = "PolicyManager";
 	public boolean TERMINATE_NEG;
 	boolean initiatorFlag;
     PriorityBlockingQueue<NegotiationMessage> mQueue;
@@ -144,24 +145,24 @@ class Negotiation extends Thread
             } else
             {
                 if(Debug.on)
-                   Debug.println("Policy Manager: Message received: " + mrecv);
+                   Debug.println(ModuleName,Debug.INFO,"Policy Manager: Message received: " + mrecv);
     			if(mrecv.getType() == NegotiationMessageType.TERMINATE)
     				break;
                 msend = processMessage(mrecv);
                 if(Debug.on)
-                    Debug.println("Policy Manager: Sending Negotiation Message to " + mrecv.getSrc());
+                    Debug.println(ModuleName,Debug.INFO,"Policy Manager: Sending Negotiation Message to " + mrecv.getSrc());
                 negSend(msend);
     			if(msend.getType() == NegotiationMessageType.TERMINATE)
     				break;
             }
 		}
         if(Debug.on)
-            Debug.println("Policy Manager: Negotiation Protocol terminated");
+            Debug.println(ModuleName,Debug.MOREINFO,"Policy Manager: Negotiation Protocol terminated");
         // If the negotiation was for join, set the argument based on result
         // and communicate result to local ISISession.
         if(isi != null)
             isi.setNegotiationResult(controller.success);
-		}catch(Exception e) {if(Debug.on) Debug.println(e.getMessage());}
+		}catch(Exception e) {if(Debug.on) Debug.println(ModuleName,Debug.WARNING,e.getMessage());}
 	}
 	
 	public void handleMessage(NegotiationMessage nme)
