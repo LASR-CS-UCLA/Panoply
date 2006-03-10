@@ -32,6 +32,8 @@ import panoply.policy.*;
  */
 
 public class RelationManager extends EventReceiver implements Runnable {
+    static final String ModuleName = "RelationManager";
+    
 	SphereManager sm; 
 	MembershipManager membermgr;
 	KeyManager keymgrs[] = new KeyManager[1];
@@ -183,7 +185,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 
 		} catch (NoSuchAlgorithmException NSAE) {
 			if (Debug.on)
-				Debug.println("SSLContext cannot find JSSE protocols!");
+			    Debug.println(ModuleName, Debug.WARNING, "SSLContext cannot find JSSE protocols!");
 			NSAE.printStackTrace();
 		} catch (KeyStoreException kse) {
 			kse.printStackTrace();
@@ -199,7 +201,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 		}
 
 		if (Debug.on)
-			Debug.println("SSLContext initialized!");
+		    Debug.println(ModuleName, Debug.INFO, "SSLContext initialized!");
 
 		sm.sslctx = sslctx; // store the SSLContext so other components can
 							// access it
@@ -207,7 +209,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 		String aliases[] = pkm.getServerAliases("RSA", null);
 		if (aliases == null) {
 			if (Debug.on)
-				Debug.println("ClientAliases are null.");
+			    Debug.println(ModuleName, Debug.INFO, "ClientAliases are null.");
 			// CertCreator cc = new CertCreator(ks, "clientsphere", password);
 			ptm.reloadKeyStore();
 			pkm.reloadKeyStore();
@@ -221,7 +223,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 			// fos.close();
 		}
 		if (Debug.on)
-			Debug.println("Found cert " + aliases[0]);
+		    Debug.println(ModuleName, Debug.INFO, "Found cert " + aliases[0]);
 
 		sf = sslctx.getSocketFactory();
 
@@ -254,7 +256,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 							// connection
 							// formed
 							if (Debug.on)
-							 Debug.println("RelationManager: " + " Got outgoing candidacy event");
+							    Debug.println(ModuleName, Debug.MOREINFO, "RelationManager: " + " Got outgoing candidacy event");
 								(new ConnectThread((SphereHandle) evt.attachment,this)).run();
 							
 							continue;
@@ -270,7 +272,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 							if (me.relationship == MemberEvent.PARENT) {
 
 								if (Debug.on)
-									Debug.println("RelationManager: Submitting events to parent");
+								    Debug.println(ModuleName, Debug.MOREINFO, "RelationManager: Submitting events to parent");
 								SphereHandle newParent = (SphereHandle) me.attachment;
 
 								String[] keys = sm.extractSphereInterest(newParent);
@@ -288,7 +290,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 
 								if (Debug.on)
 									Debug
-											.println("RelationManager: added child " + ((SphereHandle) me.attachment).sphereid);
+									    .println(ModuleName, Debug.INFO, "RelationManager: added child " + ((SphereHandle) me.attachment).sphereid);
 								SphereHandle childsh = (SphereHandle) me.getAttachment();
 								childsh.setEventReceiver(sm);
 								childsh.setActive(true);
@@ -418,7 +420,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 								SphereHandle shandle = (SphereHandle) handles.nextElement();
 								if (shandle.sphereid.equals(next)) {
 									if (Debug.on)
-										Debug.println("RelationManager: routing to " + shandle.sphereid.readablename);
+									    Debug.println(ModuleName, Debug.MOREINFO, "RelationManager: routing to " + shandle.sphereid.readablename);
 									shandle.queueEvent(evt);
 									continue;
 								}
@@ -527,10 +529,10 @@ public class RelationManager extends EventReceiver implements Runnable {
 	public void updateInterestRegistration(EventReceiver er, Event evt) {
 		boolean eventinterest = false;
 		if(evt instanceof RegistryEvent) { eventinterest = true;
-		if(Debug.on) Debug.println("RelationManager", Debug.INFO,"event is an" +
+		if(Debug.on) Debug.println(ModuleName, Debug.INFO,"event is an" +
 				" instance of RegistryEvent");
 		} else
-			if(Debug.on) Debug.println("RelationManager", Debug.INFO,"alt. event is an" +
+			if(Debug.on) Debug.println(ModuleName, Debug.INFO,"alt. event is an" +
 			" instance of " + evt.getClass().getCanonicalName());
 		synchronized(parents) {
 			for(EventReceiver sh : parents) {
