@@ -637,7 +637,7 @@ class ConnectThread implements Runnable {
 					oos.writeObject(je_query);
 					oos.flush();
 					if (Debug.on)
-						Debug.println("RelationManager: Written out join object");
+						Debug.println(rm.ModuleName,Debug.EXTRAINFO,"Written out join object");
 
 					Event ob = (Event) ois.readObject();
 
@@ -656,7 +656,7 @@ class ConnectThread implements Runnable {
 					sh.sphereid = (SphereID) je_resp.getAttachment();
 					if (je_resp.getSubTypeVal() == EventSubType.FAILURE) {
 						if (Debug.on)
-							Debug.println("RelationManager: Join REJECT from sphere " + sh.sphereid);
+							Debug.println(rm.ModuleName,Debug.WARNING,"Join REJECT from sphere " + sh.sphereid);
 						rm.sm.policymanager.failureMessage(sh.sphereid);
 						// Send out an event indicating reason for failure that
 						// interested applications
@@ -664,11 +664,11 @@ class ConnectThread implements Runnable {
 						return;
 					}
 					if (Debug.on)
-						Debug.println("RelationManager: Join APPROVAL from sphere " + sh.sphereid);
+						Debug.println(rm.ModuleName,Debug.MOREINFO,"Join APPROVAL from sphere " + sh.sphereid);
 					// NEGOTIATION end
 
 					if (Debug.on)
-						Debug.println("RelationManager: completed SSL handshake with ISI.");
+						Debug.println(rm.ModuleName,Debug.WARNING,"completed SSL handshake with ISI.");
 
 					// send an event to our sphere manager indicating a successful
 					// sphere
@@ -693,7 +693,7 @@ class ConnectThread implements Runnable {
 						rm.parents.add((EventReceiver) sh);
 					}
 					if (Debug.on)
-						Debug.println("RelationManager: added parent " + sh.sphereid);
+						Debug.println(rm.ModuleName,Debug.EXTRAINFO,"added parent " + sh.sphereid);
 					
 					rm.sm.queueEvent(new MemberEvent(MemberEvent.REGISTER, sh, MemberEvent.PARENT));
 					
