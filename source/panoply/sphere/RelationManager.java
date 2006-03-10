@@ -469,12 +469,16 @@ public class RelationManager extends EventReceiver implements Runnable {
 				}
 			}
 		}
+		
+		//TODO: Fix Children active handle checks
+		/*
 		synchronized (children) {
 			elems = children.elements();
 		
 			while (elems.hasMoreElements()) {
 				SphereHandle sh = (SphereHandle) elems.nextElement();
-				if (sh.getExternal().equals(net) || sh.getInternal().equals(net))
+				assert(sh.getExternal()!=null);
+				assert(sh.getInternal()!=null);
 					if (sh.getExternal().equals(net) || sh.getInternal().equals(net)) {
 						if(Debug.on) {
 						Debug.print("----");
@@ -487,6 +491,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 					}
 			}
 		}
+		*/
 		return false;
 	}
 
@@ -668,7 +673,7 @@ class ConnectThread implements Runnable {
 					// NEGOTIATION end
 
 					if (Debug.on)
-						Debug.println(rm.ModuleName,Debug.WARNING,"completed SSL handshake with ISI.");
+						Debug.println(rm.ModuleName,Debug.DETAIL,"Completed SSL handshake with ISI.");
 
 					// send an event to our sphere manager indicating a successful
 					// sphere

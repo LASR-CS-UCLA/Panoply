@@ -31,7 +31,7 @@ public class RegistrySweeper implements Runnable {
                 // iterate through receivers looking for event recipients that have expired
                 er = elems.nextElement();
                 if(!er.isActive()) {
-                    if(Debug.on) Debug.println("Removing receiver " + er.toString());
+                    if(Debug.on) Debug.println("RegistrySweeper",Debug.DETAIL,"Removing receiver " + er.toString());
                     ep.removeRecipient(er);
                     //remove expired receivers
                 }
