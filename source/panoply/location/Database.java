@@ -208,7 +208,8 @@ public class Database {
 
     public HashMap<String,BufferedWriter> getBufferedWriters(boolean append) {
 	checkDirectory();
-	HashMap<String,BufferedWriter> bufferedWriters = new HashMap();
+	HashMap<String,BufferedWriter> bufferedWriters;
+	bufferedWriters = new HashMap<String,BufferedWriter>();
 	String mac;
 	File f;
 	BufferedWriter bw = null;

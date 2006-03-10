@@ -59,7 +59,7 @@ public class CommandLineInterface extends Interface {
                 }
                 
                 else if(s.startsWith("connect")) {
-                    String sphereaddr = s.replaceAll("connect","");
+                    String sphereaddr = s.replaceFirst("connect","");
                     try {
                         Network spherenet = new Network(sphereaddr);
                         JoinEvent je = new JoinEvent(spherenet);
@@ -83,9 +83,13 @@ public class CommandLineInterface extends Interface {
 					if(Debug.on) Debug.resetLevels();
 					SpherePrefs.getInstance().localSetup(new String [0]);
 					continue;
-				} else if (s.startsWith("reloaddb")) {
-					SpherePrefs.getMainSphere().getSpheremgr().semanticlocationmapper.getClass();
-					continue;
+		} else if (s.startsWith("reloaddb")) {
+		    String databaseDirName = s.replaceFirst("reloaddb","").trim();
+		    if(databaseDirName.equals(""))
+			SpherePrefs.getMainSphere().getSpheremgr().semanticlocationmapper.reloadDB();
+		    else
+			SpherePrefs.getMainSphere().getSpheremgr().semanticlocationmapper.reloadDB(databaseDirName);
+		    continue;
                  	}	
                 StringTokenizer tokenizer = new StringTokenizer(s);
                 if(tokenizer.hasMoreTokens()) {

@@ -176,6 +176,16 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	    Debug.println(ModuleName, Debug.INFO, "Stopping...");
 	slmThread = null;
     }
+
+    public void reloadDB() {
+	db = new Database();
+	db.importDB(databaseDirName);
+    }
+
+    public void reloadDB(String databaseDirName) {
+	this.databaseDirName = databaseDirName;
+	reloadDB();
+    }
 	
     public void run() {
 	Event event = null;
