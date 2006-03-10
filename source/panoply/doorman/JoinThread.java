@@ -23,7 +23,7 @@ public class JoinThread extends Thread {
 			joinmgr.removeOutstandingJoin(handle.getExternal());
 			//e.printStackTrace();
         } catch (SocketException e) {
-            if(Debug.on) Debug.println("JoinThread",Debug.WARNING, "SocketException attempting to join " + handle);
+            if(Debug.on) Debug.println("JoinThread",Debug.WARNING, "SocketException attempting to join " + handle.getExternal());
 			joinmgr.removeOutstandingJoin(handle.getExternal());
 			//e.printStackTrace();
         } catch (SocketTimeoutException e) {
