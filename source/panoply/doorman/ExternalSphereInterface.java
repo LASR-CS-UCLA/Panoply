@@ -14,6 +14,7 @@ import java.security.*;
 
 import panoply.network.Network;
 import panoply.security.*;
+import panoply.sphere.SphereID;
 import panoply.sphere.SphereManager;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
@@ -70,7 +71,7 @@ public class ExternalSphereInterface implements Runnable {
             }
             try {
                 esinet = new Network(dm.spherename, dm.sphereif);
-                esinet.setPort(1066); // ESI port
+                esinet.setPort(port); // ESI port
                 addrbound = true;
             } catch (NoSuchElementException nsee) {
                 //Interface is not yet bound to an address
@@ -166,6 +167,11 @@ public class ExternalSphereInterface implements Runnable {
         ssfactory = sslctx.getServerSocketFactory();    
 		ss = bindServerSocket(ssfactory, esinet.getPort(),10,esinet.getGateway());
 		esinet.setPort(ss.getLocalPort());
+		port = ss.getLocalPort();
+		sm.setEsi(this);
+		sm.esibound = true;
+		
+		//SpherePrefs.setProperty("ESIPort",new String(port+""));
         //if(Debug.on) Debug.println("ESI is at  " + esinet.getGateway() +":"+esinet.getPort());
 	
 		ss.setReuseAddress(true);
@@ -174,12 +180,16 @@ public class ExternalSphereInterface implements Runnable {
 
 	public ServerSocket bindServerSocket(SSLServerSocketFactory ssf, int port, int backlog, InetAddress ip) throws IOException {
 	    ServerSocket ssock = null;
+		
 	    try {
 	    ssock = ssf.createServerSocket(port,backlog,ip);
 	    } catch (BindException be) {
 	        ssock = bindServerSocket(ssf, port+1, backlog, ip);
 	    }
 	    return ssock;
+	}
+	public int getPort() {
+		return port;
 	}
     
     

@@ -1,8 +1,10 @@
 package panoply.sphere;
 
+import panoply.network.Network;
 import panoply.utils.debug.*;
 import java.io.Serializable;
 
+import java.net.InetAddress;
 import java.rmi.dgc.*;
 
 public class SphereID implements Serializable {
@@ -21,6 +23,8 @@ public class SphereID implements Serializable {
     protected long   guid;
     transient SphereID []path; //path to a given Sphere, not serializable 
 	protected String memberships[];
+	protected InetAddress ip;
+	protected int port;
 	protected transient static SphereID localSID = null;
 	
     String sphereVMID = SpherePrefs.getProperty("SphereVMID");

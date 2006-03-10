@@ -40,7 +40,7 @@ import panoply.apps.*;
 
 public class Sphere extends EventReceiver {
 
-	static SphereManager mySM = null;
+	static SphereManager spheremgr = null;
 
 	static char password[] = new char[0];
 
@@ -64,14 +64,14 @@ public class Sphere extends EventReceiver {
 		mainsphere = this;
 		SpherePrefs.mainsphere = this;
 		
-		mySM = new SphereManager(spherename, args[0], password);
-		Thread smThread = new Thread(mySM,"SphereManager");
+		spheremgr = new SphereManager(spherename, args[0], password);
+		Thread smThread = new Thread(spheremgr,"SphereManager");
 		smThread.start();
-		SphereState ss = new SphereState(mySM, this);
+		SphereState ss = new SphereState(spheremgr, this);
 	}
 
 	public void queueEvent(Event event) {
-		mySM.queueEvent(event);
+		spheremgr.queueEvent(event);
 	}
 
 	public static void main(String args[]) {
@@ -172,7 +172,7 @@ public class Sphere extends EventReceiver {
 			System.exit(0);
 		}
 		// PreferredJoinPolicy pjp = new PreferredJoinPolicy();
-		// CommunityProbe cb = new CommunityProbe(mySM);
+		// CommunityProbe cb = new CommunityProbe(spheremgr);
 
 		String strarr[] = new String[1];
 
@@ -212,7 +212,7 @@ public class Sphere extends EventReceiver {
 
 		}
 
-		while (sphere.mySM.dmlaunched != true) {
+		while (sphere.spheremgr.dmlaunched != true) {
 
 			try {
 				Thread.sleep(500); // wait for DM to come up
@@ -227,7 +227,7 @@ public class Sphere extends EventReceiver {
 			StringTokenizer st = new StringTokenizer(parents, ",");
 			while (st.hasMoreTokens()) {
 				Network newnet = new Network(st.nextToken());
-				mySM.addMaintainedConnection(newnet);
+				spheremgr.addMaintainedConnection(newnet);
 				JoinEvent je = new JoinEvent(newnet);
 				sphere.queueEvent(je);
 				if (Debug.on)
@@ -254,6 +254,10 @@ public class Sphere extends EventReceiver {
 
 	public String[] getUserInterest() {
 		return null;
+	}
+
+	public static SphereManager getSpheremgr() {
+		return spheremgr;
 	}
 
 }

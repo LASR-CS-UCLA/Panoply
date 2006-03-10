@@ -6,6 +6,7 @@ import java.io.*;
 import panoply.doorman.Doorman;
 import panoply.event.DiscoveryControl;
 import panoply.event.DiscoveryEvent;
+import panoply.utils.NetworkMessage;
 import panoply.utils.debug.Debug;
 
 public class MulticastDiscovery implements DiscoveryInterface {
@@ -61,7 +62,7 @@ public class MulticastDiscovery implements DiscoveryInterface {
 					//create a DiscoveryEvent (MEMBERSHIP, DISCOVERY)
 					  //Debug.println("MulticastDiscovery",Debug.INFO,"Found " + msg);
 					de = new DiscoveryEvent();
-					de.setAttachment(recv);
+					de.setAttachment(new NetworkMessage(recv));
 					de.setFlags(getFlags());
 					dm.queueEvent(de);
 

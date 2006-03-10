@@ -6,8 +6,11 @@ import java.util.StringTokenizer;
 
 
 import panoply.event.*;
+import panoply.location.SemanticLocationMapper;
 import panoply.network.*;
+import panoply.sphere.Sphere;
 import panoply.sphere.SphereApp;
+import panoply.sphere.SphereManager;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
 
@@ -80,7 +83,10 @@ public class CommandLineInterface extends Interface {
 					if(Debug.on) Debug.resetLevels();
 					SpherePrefs.getInstance().localSetup(new String [0]);
 					continue;
-                }
+				} else if (s.startsWith("reloaddb")) {
+					SpherePrefs.getMainSphere().getSpheremgr().semanticlocationmapper.getClass();
+					continue;
+                 	}	
                 StringTokenizer tokenizer = new StringTokenizer(s);
                 if(tokenizer.hasMoreTokens()) {
                     SphereApp app = sp.findApp(tokenizer.nextToken());

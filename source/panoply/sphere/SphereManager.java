@@ -11,6 +11,7 @@ import java.util.Vector;
 import javax.net.ssl.SSLContext;
 
 import panoply.doorman.Doorman;
+import panoply.doorman.ExternalSphereInterface;
 import panoply.event.*;
 import panoply.location.*;
 import panoply.network.Network;
@@ -23,13 +24,14 @@ import panoply.utils.debug.Debug;
  */
 public class SphereManager extends EventReceiver implements Runnable {
 	InternalSphereInterface isi;
+	ExternalSphereInterface esi;
 	EventProcessor eventprocessor;
 	public RelationManager relationmanager;
 	PolicyManager policymanager;
     SphereCache spherecache;
 	MembershipManager membershipmanager;
 	
-    SemanticLocationMapper semanticlocationmapper;
+    public SemanticLocationMapper semanticlocationmapper;
 	LocationNetworkManager lnm;
     SphereAppInterface sai;
     static SphereManager spheremanager; //my handle to myself
@@ -46,6 +48,7 @@ public class SphereManager extends EventReceiver implements Runnable {
 	String sphereclass = null;
 	Doorman doorman = null;
 	public boolean dmlaunched = false;
+	public boolean esibound = false;
 	public SSLContext sslctx = null;
 	
 	protected Vector maintainedConnections = new Vector(10);
@@ -56,13 +59,14 @@ public class SphereManager extends EventReceiver implements Runnable {
 	    sphereif = iface;
         netif = new SphereInterface(sphereif);
 	    sid = new SphereID(name);
+		
         SphereID.setLocalSID(sid);
 		
         eventprocessor = new EventProcessor(this);
 	    
         isi = new InternalSphereInterface(this); //ISI launches own listener
         doorman = new Doorman(this); //DM launches own listeners
-        
+		
         sphereclass = SpherePrefs.getProperty("SphereClass");
         if(sphereclass == null) throw new SphereConfigurationException("No SphereClass specified!");
         //if(sphereclass.equals("device") || sphereclass.equals("physical")) {
@@ -71,8 +75,10 @@ public class SphereManager extends EventReceiver implements Runnable {
 	    Thread saithread = new Thread(sai,"SphereAppInterface");
 	    saithread.start();
         //}
-        
-		
+		while(!esibound) try {Thread.sleep(250); } catch (InterruptedException ie) {}
+		sid.ip = netif.ourip;
+		sid.port = esi.getPort();
+		System.out.println("Setting SID IP to " + sid.ip.getHostAddress() +":"+sid.port);
 		//Create and start MembershipManager
 		membershipmanager = new MembershipManager(this,relationmanager);
 		
@@ -94,7 +100,7 @@ public class SphereManager extends EventReceiver implements Runnable {
         
         //Create SemanticLocationMapper
         
-        SemanticLocationMapper slm = new SemanticLocationMapper(this);
+        semanticlocationmapper = new SemanticLocationMapper(this);
 
 		
 		//set up my local handle
@@ -215,5 +221,9 @@ public class SphereManager extends EventReceiver implements Runnable {
 
 	public boolean hasConnection() {
 		return doorman.hasConnection();
+	}
+
+	public void setEsi(ExternalSphereInterface esi) {
+		this.esi = esi;
 	}
 }

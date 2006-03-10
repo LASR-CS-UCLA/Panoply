@@ -70,6 +70,7 @@ public class SphereHandle extends EventReceiver implements Serializable,
 			ObjectOutputStream oos) {
 		this.sock = sock;
 		this.sphereid = sid;
+		this.external = new Network(sid.ip.getHostAddress()+":"+sid.port);
 		this.oos = oos;
 		this.ois = ois;
 		queuedevents = new PriorityBlockingQueue(20);

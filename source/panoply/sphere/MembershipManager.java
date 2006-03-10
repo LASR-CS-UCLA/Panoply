@@ -16,6 +16,7 @@ import java.util.concurrent.PriorityBlockingQueue;
 
 import panoply.event.*;
 import panoply.network.Network;
+import panoply.utils.NetworkMessage;
 import panoply.utils.debug.Debug;
 
 
@@ -24,7 +25,20 @@ import panoply.utils.debug.Debug;
 //Look at our current relations
 //Figure out if we need to be looking for our groups
 
-/* Select a sphere membership. If we don't currently have a connection to either
+/**
+ * Initially, look through our memberships and create a virtual parent 
+ * SphereHandle for each membership. These SphereHandles represent our long term
+ * memberships. When we are connected to the leader of the Sphere, the 
+ * Spherehandle should be a socket to that leader. Otherwise, it points at:
+ * a) nothing -- we are a local/broadcast leader and cannot connect to the SL, 
+ * 				 or are not connected to any other member
+ * b) the broadcast leader of our broadcast zone instance
+ * *c) the local leader of our locality instance
+ * 
+ * 
+ *  
+ * 
+ * Select a sphere membership. If we don't currently have a connection to either
  * the sphere leader or another member of the sphere, we are in a DISCOVERY mode
  * for that sphere. 
  * 
@@ -135,14 +149,14 @@ public class MembershipManager extends EventReceiver implements Runnable{
 			} else { //handle incoming events
 				if(evt.getSubTypeVal() == EventSubType.DISCOVERY) {
 					//we found something
-					DatagramPacket dp = (DatagramPacket) evt.getAttachment();
+					NetworkMessage dp = (NetworkMessage) evt.getAttachment();
 					if(sm.netif.isMyAddress(dp.getAddress())) {
 						if(Debug.on) Debug.print("MembershipManager", Debug.INFO, "Heard my own beacon, dropping...");
 						continue;
 					}
 					
 					//is it in one of our relations?
-					smember = getMembership(new String(dp.getData(),dp.getOffset(),dp.getLength()));
+					smember = getMembership(dp.getMsg());
 					if(smember!=null) {
 						//looks like it is...
 						if(Debug.on) Debug.print("MembershipManager", Debug.INFO, "Discovered a sphere (" + smember.sphereid.readablename + ") at " + dp.getAddress());
@@ -152,7 +166,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 						
 						
 					} else { // it's not one of our relatives
-						if(Debug.on) Debug.print("MembershipManager", Debug.INFO, "Discovered a foreign sphere (" +new String(dp.getData(),dp.getOffset(),dp.getLength()) + ") at " + dp.getAddress());
+						if(Debug.on) Debug.print("MembershipManager", Debug.INFO, "Discovered a foreign sphere (" +dp.getMsg() + ") at " + dp.getAddress());
 					}
 					continue;
 				} else if(evt.getSubTypeVal() == EventSubType.SET) { 

@@ -7,6 +7,7 @@ import java.net.InetAddress;
 import panoply.doorman.Doorman;
 import panoply.event.DiscoveryControl;
 import panoply.event.DiscoveryEvent;
+import panoply.utils.NetworkMessage;
 import panoply.utils.debug.Debug;
 
 public class UDPDiscovery implements DiscoveryInterface {
@@ -53,7 +54,7 @@ public class UDPDiscovery implements DiscoveryInterface {
 					//create a DiscoveryEvent (MEMBERSHIP, DISCOVERY)
 					//Debug.println("UDPDiscovery",Debug.INFO,"Found " + msg);
 					de = new DiscoveryEvent();
-					de.setAttachment(recv);
+					de.setAttachment(new NetworkMessage(recv));
 					de.setFlags(getFlags());
 					dm.queueEvent(de);
 
