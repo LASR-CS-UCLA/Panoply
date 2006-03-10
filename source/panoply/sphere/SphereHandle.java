@@ -87,7 +87,7 @@ public class SphereHandle extends EventReceiver implements Serializable,
 
 				} catch (NotSerializableException nse) {
 					Debug
-							.println("SphereHandle: tried to serialize a non-serializable object\n "
+							.println("SphereHandle",Debug.WARNING," tried to serialize a non-serializable object\n "
 									+ nse.getMessage());
 				} catch (IOException e) {
 					e.printStackTrace();
@@ -160,7 +160,7 @@ public class SphereHandle extends EventReceiver implements Serializable,
 					hbthread.start();
 				}
 				if (Debug.on)
-					Debug.println("SphereHandle " + sphereid.readablename
+					Debug.println("SphereHandle",Debug.DETAIL,sphereid.readablename
 							+ " thread is running");
 				try {
 
@@ -173,8 +173,8 @@ public class SphereHandle extends EventReceiver implements Serializable,
 
 						ois = new ObjectInputStream(is);
 						if (Debug.on)
-							Debug.println("SphereHandle "
-									+ sphereid.readablename
+							Debug.println("SphereHandle",Debug.DETAIL,
+									sphereid.readablename
 									+ ": init'ted oos/ois");
 					}
 				} catch (IOException ioe) {
@@ -197,16 +197,16 @@ public class SphereHandle extends EventReceiver implements Serializable,
 						} catch (ClassNotFoundException cnfe) {
 							cnfe.printStackTrace();
 						} catch (EOFException eof) {
-							Debug.println("SphereHandle "
-									+ sphereid.readablename + " ("
+							Debug.println("SphereHandle",Debug.DETAIL,
+									sphereid.readablename + " ("
 									+ ((EventReceiver) this)
 									+ ") in EOFException");
 							disconnect();
 							unregister();
 							break;
 						} catch (SocketException se) {
-							Debug.println("SphereHandle "
-									+ sphereid.readablename + " ("
+							Debug.println("SphereHandle",Debug.DETAIL,
+									sphereid.readablename + " ("
 									+ ((EventReceiver) this)
 									+ ") in SocketException");
 							disconnect();
@@ -224,8 +224,8 @@ public class SphereHandle extends EventReceiver implements Serializable,
 							event.producingobject = this;
 							if (Debug.on)
 								Debug
-										.println("SphereHandle "
-												+ sphereid.readablename
+										.println("SphereHandle",Debug.DETAIL,
+												sphereid.readablename
 												+ " ("
 												+ ((EventReceiver) this)
 												+ ") received an event from remote sphere "
@@ -246,8 +246,8 @@ public class SphereHandle extends EventReceiver implements Serializable,
 							}
 						} else {
 							if (Debug.on)
-								Debug.println("SphereHandle "
-										+ sphereid.readablename + " ("
+								Debug.println("SphereHandle",Debug.DETAIL,
+										sphereid.readablename + " ("
 										+ ((EventReceiver) this)
 										+ "): received a null event?");
 						}
@@ -285,7 +285,7 @@ public class SphereHandle extends EventReceiver implements Serializable,
 			sock.close();
 			this.justdisconnected = true;
 			if (Debug.on)
-				Debug.println("SphereHandle " + sphereid.readablename
+				Debug.println("SphereHandle",Debug.INFO,sphereid.readablename
 						+ " was just disconnected");
 			// localrcvr.queueEvent(new
 			// MemberEvent(MemberEvent.UNREGISTER,this,0));
@@ -434,14 +434,14 @@ class HeartBeatMonitor implements Runnable {
 			currtime = System.currentTimeMillis();
 			long hbtime = currtime - handle.heartbeattime;
 			if (Debug.on && hbtime > HEARTBEATINTERVAL)
-				Debug.println("HeartBeat: idle time is " + hbtime);
+				Debug.println("HeartBeat",Debug.INFO,handle.toString() + " idle time is " + hbtime);
 			try {
 				if ((hbtime > ((stats.average() + (FUDGEFACTOR * stats.stdev()))))) {
 					// we've been disconnected
 					if (timingout && !killed) {
 						if (Debug.on)
 							Debug
-									.println("HeartBeat: disconnection has occured");
+									.println("HeartBeat",Debug.WARNING,handle.toString() +" disconnection has occured");
 						handle.disconnect();
 						handle.unregister();
 						kill();
@@ -450,7 +450,7 @@ class HeartBeatMonitor implements Runnable {
 							timingout = true;
 							if (Debug.on)
 								Debug
-										.println("HeartBeat: timing out.... (one more interval)");
+										.println("HeartBeat",Debug.INFO, handle.toString() + " timing out.... (one more interval)");
 						}
 					}
 				} else
