@@ -55,7 +55,7 @@ public class ExternalSphereInterface implements Runnable {
         this.sm = sm;
         this.password = sm.password;
        
-        esithread = new Thread(this);
+        esithread = new Thread(this,"ESI");
         esithread.start();
     }
     public void run() {

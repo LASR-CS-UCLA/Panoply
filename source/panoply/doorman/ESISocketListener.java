@@ -24,7 +24,7 @@ public class ESISocketListener implements Runnable {
     public ESISocketListener(ServerSocket ss, Doorman doorman) {
 		ssock = ss;
 		dm = doorman;
-        eslthread = new Thread(this);
+        eslthread = new Thread(this,"ESISocketListener");
         eslthread.start();
     }
 

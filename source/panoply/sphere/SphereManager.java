@@ -68,7 +68,7 @@ public class SphereManager extends EventReceiver implements Runnable {
         //if(sphereclass.equals("device") || sphereclass.equals("physical")) {
             sai = new SphereAppInterface(this);
 	    
-	    Thread saithread = new Thread(sai);
+	    Thread saithread = new Thread(sai,"SphereAppInterface");
 	    saithread.start();
         //}
         

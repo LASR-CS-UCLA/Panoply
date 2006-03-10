@@ -62,7 +62,7 @@ public class EventProcessor implements Runnable {
             }
         }
         );         //register for event registrations
-        epthread = new Thread(this); //create and start our thread
+        epthread = new Thread(this,"EventProcessor"); //create and start our thread
         epthread.start();
     }
     
@@ -267,9 +267,9 @@ public class EventProcessor implements Runnable {
                 }
                 else { 
                     //break loops by setting a sphereID history for the event
-					event.dumpPath();
+					
 					if(event.checkVisit(sm.sid)) {
-                        
+						event.dumpPath();    
                         if(Debug.on) Debug.println("EventProcessor",Debug.INFO,"Tossing looping event.");
                     	continue;
                     }

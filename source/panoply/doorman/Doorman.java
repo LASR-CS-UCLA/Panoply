@@ -79,7 +79,7 @@ public class Doorman extends EventReceiver implements Runnable {
         if (sm.netif.isBound)// && sm.netif.hasRoute() && sm.netif.routeAvailable())
             this.startESI();
 
-        dmthread = new Thread(this);
+        dmthread = new Thread(this,"Doorman");
         dmthread.start();
         sm.dmlaunched = true; // set the flag to let apps know the doorman is launched
     }
@@ -184,7 +184,7 @@ public class Doorman extends EventReceiver implements Runnable {
                                         if(Debug.on) Debug.println("Doorman",Debug.INFO,"Starting DHCP");
 										//If there is an assocatiated network authenticator, execute it.
 										Runnable auth = je.getAuthenticator();
-										if(auth!=null) (new Thread(auth)).start();
+										if(auth!=null) (new Thread(auth,auth.getClass().getCanonicalName())).start();
 										ic.startDHCP();
                                     
                                         if(!sif.hasRoute() || !sif.routeAvailable()) {

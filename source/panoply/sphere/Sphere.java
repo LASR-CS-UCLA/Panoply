@@ -65,7 +65,7 @@ public class Sphere extends EventReceiver {
 		SpherePrefs.mainsphere = this;
 		
 		mySM = new SphereManager(spherename, args[0], password);
-		Thread smThread = new Thread(mySM);
+		Thread smThread = new Thread(mySM,"SphereManager");
 		smThread.start();
 		SphereState ss = new SphereState(mySM, this);
 	}

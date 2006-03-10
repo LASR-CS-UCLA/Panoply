@@ -166,9 +166,22 @@ public class MembershipManager extends EventReceiver implements Runnable{
 					//a member has left, update appropriate contact sets
 					SphereHandle sh = (SphereHandle) evt.getAttachment();
 					assert(memberships!=null);
-					for(SphereMembership membership : memberships)
+					if(sh==null) {
+						Debug.println("MembershipManager",Debug.WARNING," SphereHandle "+
+								"is null");
+						continue;
+					}
+						if(sh.getExternal() ==null) {
+						Debug.println("MembershipManager",Debug.WARNING," SphereHandle"+
+								sh.toString()+ " does not have an external network");
+						continue;
+					}
+							
+			
+					for(SphereMembership membership : memberships) {
 						membership.removeContact(sh.getExternal().getGateway());
 				
+					}
 				} else if (evt.getSubTypeVal() == EventSubType.REGISTER) {
 					//we've connected with another sphere, see if they're 
 					//related by some membership
