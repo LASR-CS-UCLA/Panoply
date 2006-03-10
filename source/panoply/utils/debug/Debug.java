@@ -18,7 +18,7 @@ import java.util.Hashtable;
  * 
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
  * @author Kevin Eustice (kfe@cs.ucla.edu)
- * @version $Revision: 1.9 $
+ * @version $Revision: 1.10 $
  */
 
 public final class Debug {
@@ -92,6 +92,14 @@ public final class Debug {
 		levels.put(module, new Integer(newLevel));
 	}
 
+	
+	/**
+	 * Reset the module debug levels hashtable.
+	 */
+	public static void resetLevels() {
+		levels = new Hashtable();
+	}
+	
 	/**
 	 * Obtain the global debugging level of Conductor.
 	 * 

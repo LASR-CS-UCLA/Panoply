@@ -4,10 +4,12 @@ package panoply.apps;
 import java.io.*;
 import java.util.StringTokenizer;
 
+
 import panoply.event.*;
 import panoply.network.*;
 import panoply.sphere.SphereApp;
 import panoply.sphere.SpherePrefs;
+import panoply.utils.debug.Debug;
 
 
 public class CommandLineInterface extends Interface {
@@ -73,6 +75,10 @@ public class CommandLineInterface extends Interface {
 					 evt.setAttachment(relation.trim());
 		
 					 sa.queueEvent(evt);
+					continue;
+                } else if (s.startsWith("reloadprefs")) {
+					if(Debug.on) Debug.resetLevels();
+					SpherePrefs.getInstance().localSetup(new String [0]);
 					continue;
                 }
                 StringTokenizer tokenizer = new StringTokenizer(s);
