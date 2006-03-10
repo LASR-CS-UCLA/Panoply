@@ -145,19 +145,19 @@ class Negotiation extends Thread
             } else
             {
                 if(Debug.on)
-                   Debug.println(ModuleName,Debug.INFO,"Policy Manager: Message received: " + mrecv);
+                   Debug.println(ModuleName,Debug.MOREINFO,"Policy Manager: Message received: " + mrecv);
     			if(mrecv.getType() == NegotiationMessageType.TERMINATE)
     				break;
                 msend = processMessage(mrecv);
                 if(Debug.on)
-                    Debug.println(ModuleName,Debug.INFO,"Policy Manager: Sending Negotiation Message to " + mrecv.getSrc());
+                    Debug.println(ModuleName,Debug.MOREINFO,"Policy Manager: Sending Negotiation Message to " + mrecv.getSrc());
                 negSend(msend);
     			if(msend.getType() == NegotiationMessageType.TERMINATE)
     				break;
             }
 		}
         if(Debug.on)
-            Debug.println(ModuleName,Debug.MOREINFO,"Policy Manager: Negotiation Protocol terminated");
+            Debug.println(ModuleName,Debug.EXTRAINFO,"Policy Manager: Negotiation Protocol terminated");
         // If the negotiation was for join, set the argument based on result
         // and communicate result to local ISISession.
         if(isi != null)
