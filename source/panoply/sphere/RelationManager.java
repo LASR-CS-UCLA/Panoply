@@ -80,7 +80,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 		parents = new Vector(10);
 		children = new Vector(10);
 		siblings = new Vector(10);
-		rmthread = new Thread(this);
+		rmthread = new Thread(this,"RelationManager");
 		rmthread.start();
 	}
 
