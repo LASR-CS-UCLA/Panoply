@@ -264,14 +264,14 @@ public void localSetup(String[] args) {
       
       readPropertiesFile(getPropsFilename(args));
 	  debugLevel = (SpherePrefs.getIntProperty("DebugLevel",0));
-      if (debugLevel > 0) {
+	  
          if (Debug.on) {
             Debug.setLevel(debugLevel);
             Debug.println("Verbosity level: " + debugLevel);
          } else {
             System.out.println("Debugging not enabled, verbosity not set!");
          }
-      }
+      
 	  String moduleDebugLevels = SpherePrefs.getProperty("ModuleDebugLevels");
 	  if(moduleDebugLevels !=null) {
 		  panoply.utils.StringTokenizer st = new panoply.utils.StringTokenizer(moduleDebugLevels, ",");
