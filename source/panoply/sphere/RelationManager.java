@@ -678,13 +678,12 @@ class ConnectThread implements Runnable {
 					// send an event to our sphere manager indicating a successful
 					// sphere
 					// connection.
-					// TODO: replace the sphere handle with a sphere ID
+					//TODO: replace the sphere handle with a sphere ID
 					sh.setObjectStreams(ois, oos);
 					sh.setActive(true);
 					sh.start();
 					if (rm.parents.contains((EventReceiver) sh)) { // we already have
 																// an entry for this
-																// SH
 						synchronized (rm.parents) {
 							int idx = rm.parents.indexOf(sh);
 							SphereHandle oldparent = (SphereHandle) rm.parents.elementAt(idx);
