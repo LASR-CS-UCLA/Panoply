@@ -133,13 +133,14 @@ implements Serializable, Runnable {
 		} catch (IOException ie) {
 			ie.printStackTrace();
 		}
-		
+		SphereHandleQueueService shqs = null;
 		Event event = null;
 		while (!killed) {
 			if (active) {
-				SphereHandleQueueService shqs = 
+				shqs = 
 					new SphereHandleQueueService(this,oos,queuedevents);
-				
+				Thread shqsthread = new Thread(shqs);
+				shqsthread.start();
 				if (hbthread == null) {
 					hbmonitor = new HeartBeatMonitor(this);
 					hbthread = new Thread(hbmonitor,"HeartbeatMonitor for " + sphereid.readablename);
@@ -221,6 +222,7 @@ implements Serializable, Runnable {
 			} catch (InterruptedException e) {
 			}
 		}// running loop
+		if(shqs!=null) shqs.kill();
 	}
 	
 	public void disconnect() {
@@ -448,7 +450,9 @@ class SphereHandleQueueService implements Runnable {
 	public void run() {
 		while(true && !killed) {
 		synchronized(eventQueue) {
-            event = eventQueue.poll();
+            if(Debug.on) Debug.println("SphereHandleQueueService",Debug.DETAIL,
+					"Polling queue");
+			event = eventQueue.poll();
         }
 			
             if(event == null) {
@@ -462,10 +466,14 @@ class SphereHandleQueueService implements Runnable {
                 continue; 
             }
             else {
+				if(Debug.on) Debug.println("SphereHandleQueueService",Debug.DETAIL,
+				"Sending event");
 		if (sh.active && oos != null) {
 				try {
 					oos.writeObject(event);
 					oos.flush();
+					if(Debug.on) Debug.println("SphereHandleQueueService",Debug.DETAIL,
+					"Event sent");
 				} catch (NotSerializableException nse) {
 					Debug.println("SphereHandle",Debug.WARNING,
 							" tried to serialize a non-serializable object\n "
