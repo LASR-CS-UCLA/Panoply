@@ -41,7 +41,7 @@ import java.util.StringTokenizer;
  * that are not provided by the String class.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
 
 public abstract class StringOps {
@@ -69,27 +69,35 @@ public abstract class StringOps {
 
    /**
     * Perform substring substitutions in a string.
-    * @param s The string to operation on.
-    * @param oldSubStr The substring to be replaced.
-    * @param newSubStr The substring to replace oldSubStr with.
-    * @return A new String object with all instances of oldSubStr replaced
-    * by newSubStr.
+    * @param src The string to operation on.
+    * @param olds The substring to be replaced.
+    * @param news The substring to replace oldSubStr with.
+    * @return A new String object with all instances of olds replaced
+    * by news.
     */   
-   public static String replace(String s, String oldSubStr, String newSubStr) {
-      if (s == null) {
-         return null;
-      }
-
-      int index = s.indexOf(oldSubStr);
-                               
-      if (index == -1) {       
-         return s;
-      } else {
-         String updated = s.substring(0, index) + newSubStr +
-                          s.substring(index + oldSubStr.length(), s.length());
-         // call recursively in case oldSubStr occurs more than once
-         return replace(updated, oldSubStr, newSubStr);
-      }
-   }  
+   public static String replace(String src, String olds, String news) {
+       if(src == null || olds == null || news == null)
+           return null;
+       if(olds.equals(""))
+           return src;
+       // 'news' can be empty but not not 'olds'
+       int olen = olds.length();
+       int nlen = news.length();
+       String csub,pre,post;
+       for(int i=0;i<src.length();i++)
+       {
+           if(i+olen > src.length())
+               break;
+           csub = src.substring(i,i+olen);
+           if(csub.equals(olds))
+           {
+               pre = src.substring(0,i);
+               post = src.substring(i+olen, src.length());
+               src = pre + news + post;
+               i = i + nlen;
+           }
+       }
+       return src;
+   }
 
 }
