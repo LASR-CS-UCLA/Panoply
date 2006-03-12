@@ -19,7 +19,7 @@ import java.io.IOException;
 import java.util.*;
 
 import panoply.sphere.SpherePrefs;
-import panoply.utils.StringUtils;
+import panoply.utils.StringOps;
 import jpl.*;
 
 class PolicyEngine
@@ -80,6 +80,9 @@ class PolicyEngine
 	    return pred;
 	}
 
+    /* Check whether or not 'stmt', which may be a fact (clause without body) or a rule (clause with body)
+     * is defined in our database
+     */
     boolean present(String stmt)
     {
         Compound c = (Compound) Util.textToTerm(getTokens(Util.textToTerm("(" + stmt + ")")).elementAt(0).toString());
@@ -104,6 +107,8 @@ class PolicyEngine
         return false;
     }
     
+    /* Return the head of a clause
+     */
     String headOfClause(String stmt)
     {
         Compound c = (Compound) Util.textToTerm(getTokens(Util.textToTerm("(" + stmt + ")")).elementAt(0).toString());
@@ -661,10 +666,10 @@ class PolicyEngine
 	    if(ret.equals(ns))
 	        return os;
         // Consider all cases where variables might appear based on string structure
-        ret = StringUtils.replace(ret, "("+ns+")","("+os+")");
-        ret = StringUtils.replace(ret, "("+ns+",","("+os+",");
-        ret = StringUtils.replace(ret, ","+ns+")",","+os+")");
-        ret = StringUtils.replace(ret, ","+ns+",",","+os+",");
+        ret = StringOps.replace(ret, "("+ns+")","("+os+")");
+        ret = StringOps.replace(ret, "("+ns+",","("+os+",");
+        ret = StringOps.replace(ret, ","+ns+")",","+os+")");
+        ret = StringOps.replace(ret, ","+ns+",",","+os+",");
         if(ret.startsWith(ns+","))
             ret = os + "," + ret.substring(ns.length()+1,ret.length());
         if(ret.endsWith(","+ns))
@@ -754,7 +759,8 @@ class PolicyEngine
 					if(vars)
 					{	// Fix this so that we only add options that can't currently be satisfied (using queries)
 						String uPred = unify(pred,qres,null);
-						String testQuery = substID(uPred);
+						//String testQuery = substID(uPred);
+                        String testQuery = unify(uPred,unifier,null);
 						Vector child = null;
 						if(testQuery != null)
 						{
@@ -789,7 +795,7 @@ class PolicyEngine
 		return clause;
 	}
 	
-	String substID(String pred)
+	/*String substID(String pred)
 	{
 	    // For now, assume that the first argument of the predicate is the ID.
 	    String pre = pred.substring(0,pred.indexOf('(')+1);
@@ -807,7 +813,7 @@ class PolicyEngine
 		    post = pred.substring(pos);
 		pre = pre + dst + post;
 		return pre;
-	}
+	}*/
 	
 	Hashtable compose(Hashtable h1, Hashtable h2)
 	{
@@ -963,7 +969,19 @@ class PolicyEngine
 				//int qrcount = 0;
 				Hashtable qres = (Hashtable)((qr.result[qrcount]).clone());
 				//Hashtable tcomp = new Hashtable();
-				for(int j=0;j<temp.size();j++)
+                
+                // A more general unifier of 'qres' that does not contain local names for values
+                Hashtable mgqres = new Hashtable();
+                Enumeration mge = qres.keys();
+                while(mge.hasMoreElements())
+                {
+                    String mkey = mge.nextElement().toString();
+                    String mval = qres.get(mkey).toString();
+                    if(global(mval,""))
+                        mgqres.put(mkey,mval);
+                }
+
+                for(int j=0;j<temp.size();j++)
 				{
 					String pred = (temp.elementAt(j)).toString();
 					/* We comment the following out for the same reason as in the other (basic) function
@@ -990,9 +1008,23 @@ class PolicyEngine
                                 vvar.add(s);
                         }
                         uPred = replaceVars(uPred,tempQueryResult.result[0],vvar);
+
+                        // Predicate without local or temporary constants 
+                        String reqPred = unify(pred,mgqres,null);
+                        vvar = new Vector(0,1);
+                        hkvar = (tempQueryResult.result[0]).keys();
+                        while(hkvar.hasMoreElements())
+                        {
+                            String s = (hkvar.nextElement()).toString();
+                            String sv = ((tempQueryResult.result[0]).get(s)).toString();
+                            if(!s.equals("Unipred") && (Util.textToTerm(sv)).isVariable())
+                                vvar.add(s);
+                        }
+                        reqPred = replaceVars(reqPred,tempQueryResult.result[0],vvar);
                         
 						//tcomp = compose(tempQueryResult.result[0],comp);
-						String testQuery = substID(uPred);
+						//String testQuery = substID(uPred);
+                        String testQuery = unify(uPred,unifier,null);
 						//System.out.println(uPred+" : "+testQuery);
 						Vector child = null;
                         
@@ -1116,6 +1148,8 @@ class PolicyEngine
                                 
                                 Vector ch = new Vector(0,1);
     						    ch.addElement(uPred + Constants.DELIM + support);
+                                // FIX the support strings so that they don't have local names
+                                //ch.addElement(reqPred + Constants.DELIM + support);
     							child.addElement(ch);
                             }
 						}
@@ -1482,21 +1516,37 @@ class PolicyEngine
         }
 	}
 	    
-    public boolean global(String s, String id)
+    public boolean global(String s, String sid)
     {
-        // Get predicate string (functor)
-        String qfunc = "functor((" + s + "),F,A)";
-        QueryResult qr = queryResult("",qfunc);
-        if(qr.count <= 0)
-            return false;
-        // Check whether id is an empty string whenever we handle global/2
-        String query = "global(" + ((qr.result[0]).get("F")).toString() + ")";
-        qr = queryResult("",query);
-        if(qr.count >= 0)
-            // Check if query can be sent to sphere 'id'
-            return true;
+        Term ts = Util.textToTerm(s);
+        if(ts.isAtom())
+        {
+            String query = "global(" + s + ")";
+            QueryResult qr = queryResult("",query);
+            if(qr.count >= 0)
+                // Check if query can be sent to sphere 'sid'
+                return true;
+            else
+                return false;
+        }
+        else if(ts.isCompound())
+        {
+            // Get predicate string (functor)
+            String qfunc = "functor((" + s + "),F,A)";
+            QueryResult qr = queryResult("",qfunc);
+            if(qr.count <= 0)
+                return false;
+            // Check whether id is an empty string whenever we handle global/2
+            String query = "global(" + ((qr.result[0]).get("F")).toString() + ")";
+            qr = queryResult("",query);
+            if(qr.count >= 0)
+                // Check if query can be sent to sphere 'sid'
+                return true;
+            else
+                return false;
+        }
         else
-            return false;
+            return true;
     }
 
     public String getPredName(String clause)
@@ -1516,9 +1566,8 @@ class PolicyEngine
         return (qr.result[0].get("Arg")).toString();
     }
     
-    /* If the argument Term contains one or more variables,
-     * return 'true',
-     * otherwise return 'false.
+    /* If the argument Term contains one or more variables, return 'true',
+     * otherwise return 'false'.
      */
     public boolean containsVariables(String term)
     {
