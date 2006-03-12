@@ -228,10 +228,12 @@ implements Serializable, Runnable {
 	public void disconnect() {
 		setActive(false);
 		try {
+			/*
 			if(Debug.on) {Debug.println("SphereHandle",Debug.DETAIL,"Closing oos");}
 			oos.close();
 			if(Debug.on) {Debug.println("SphereHandle",Debug.DETAIL,"Closing ois");}
 			ois.close();
+			*/
 			if(Debug.on) {Debug.println("SphereHandle",Debug.DETAIL,"Closing sock");}
 			sock.close();
 			
@@ -444,7 +446,6 @@ class SphereHandleQueueService implements Runnable {
 	
 	public void kill() {
 		killed = true;
-		eventQueue.notifyAll();
 	}
 	
 	public void run() {
@@ -458,7 +459,7 @@ class SphereHandleQueueService implements Runnable {
             if(event == null) {
                 synchronized(eventQueue) {
 					try {
-						eventQueue.wait();
+						eventQueue.wait(5000);
                     } catch (InterruptedException e) {
                      continue;
                     } 
