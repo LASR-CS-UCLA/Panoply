@@ -159,6 +159,20 @@ public class PolicyManager extends EventReceiver implements Runnable {
                 try{
                 if(evt.getType().val == EventType.POLICY)
                 {
+                    if(evt.getSubTypeVal() == EventSubType.QUERY && (evt.eventproducer.equals(localSphereManager.sid)))
+                    {
+                        Object att = evt.getAttachment();
+                        if(att instanceof String)
+                        {
+                            
+                        }
+                        else if (att instanceof Event)
+                        {
+                            // A generic question: can this event be sent to the stated recipient?
+                            // If not, is there a replacement to be sent?
+                        }
+                        continue;
+                    }
                     if(evt.getSubTypeVal() == EventSubType.REQUEST && (evt.eventproducer.equals(localSphereManager.sid)))
                     {
                         Negotiation n;
