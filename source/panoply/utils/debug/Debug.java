@@ -18,7 +18,7 @@ import java.util.Hashtable;
  * 
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
  * @author Kevin Eustice (kfe@cs.ucla.edu)
- * @version $Revision: 1.10 $
+ * @version $Revision: 1.11 $
  */
 
 public final class Debug {
@@ -117,7 +117,9 @@ public final class Debug {
 	 * @return The debugging level of the named module.
 	 */
 	public static final int getLevel(String module) {
+		
 		if (module == null) {
+			
 			return globalLevel;
 		}
 
@@ -231,6 +233,7 @@ public final class Debug {
 	 */
 	public static final void print(String module, int threshold, String msg,
 			boolean newline, boolean timestamp) {
+		
 		if (getLevel(module) >= threshold) {
 			if (module != null)
 				print(module + ": " + msg, newline, timestamp);

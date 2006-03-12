@@ -47,7 +47,7 @@ import panoply.utils.debug.Debug;
  * If we discover another peer, if we do not already have a connection to them 
  * (check with RelationManager), we want to establish a connection. Both 
  * participants may simultaneously attempt to establish a connection, so we'll
- * Initially have the participant with the higher IP address (w/lexicographic 
+ * initially have the participant with the higher IP address (w/lexicographic 
  * ordering) initiate (simple bully algorithm), or if the local sphere hearing
  * the beacon is not advertising, they shall initiate a join.
  * 
@@ -338,6 +338,8 @@ public class MembershipManager extends EventReceiver implements Runnable{
 		for(int i = 0;i < membersize; i++)
 			membershiparray[i] = memberships.elementAt(i).sphereid.readablename;
 		SphereID.getLocalSID().setMemberships(membershiparray);
+		
+		createVirtualHandles();
 	}
 
 	public void addMembership(SphereMembership membership, boolean temporary) {
@@ -360,6 +362,12 @@ public class MembershipManager extends EventReceiver implements Runnable{
 		} catch (IOException ie) {
 			ie.printStackTrace();
 		}
+	}
+	
+	void createVirtualHandles() {
+		//RelationManager rm = sm.relationmanager;
+		
+		
 	}
 	
 	void runDiscovery(SphereMembership membership) {

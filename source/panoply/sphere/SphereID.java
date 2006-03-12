@@ -77,8 +77,16 @@ public class SphereID implements Serializable {
     public String getReadablename() {
         return readablename;
     }
+	
+	public InetAddress getIP() {
+		return ip;
+	}
 
-    public static long getSerialVersionUID() {
+	public int getPort() {
+		return port;
+	}
+
+	public static long getSerialVersionUID() {
         return serialVersionUID;
     }
 

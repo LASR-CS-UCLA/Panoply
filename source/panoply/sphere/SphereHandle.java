@@ -15,57 +15,40 @@ import javax.net.*;
 
 import panoply.event.*;
 
-public class SphereHandle extends EventReceiver implements Serializable,
-		Runnable {
-	/**
-	 * 
-	 */
+public class SphereHandle 	extends EventReceiver 
+implements Serializable, Runnable {
 	private static final long serialVersionUID = 4050763797301900084L;
-
 	protected Network external;
-
 	protected Network internal;
-
 	protected SphereID sphereid; // we need a way to name the sphere
-
 	protected transient Socket sock;
-
 	protected transient PriorityBlockingQueue<Event> queuedevents;
-
-	protected transient EventReceiver localrcvr; // our local point of
-													// contact
-
+	protected transient EventReceiver localrcvr; // the local point of contact, 
+	//typically the EventProcessor
 	protected transient int[] eventInterest;
-
 	protected transient String[] supplementalInterest;
-
 	protected boolean killed = false;
-
 	protected boolean unregistered = false;
-
 	protected boolean active = false;
-
-	Vector<SphereMembership> memberships = new Vector<SphereMembership>();
-
-	transient public boolean justdisconnected = false;
-
 	transient ObjectOutputStream oos = null;
-
 	transient ObjectInputStream ois = null;
-
 	public transient Thread shthread;
-
 	transient Thread hbthread; // heartbeat thread
-
 	transient protected HeartBeatMonitor hbmonitor; // monitor
-
 	transient public long heartbeattime = 0;
-
+	
+	Vector<SphereMembership> memberships = new Vector<SphereMembership>();
+	
+	public SphereHandle(SphereID sid) {
+		queuedevents = new PriorityBlockingQueue(20);
+		sphereid = sid;
+	}
+	
 	public SphereHandle(Network netdesc) {
 		external = netdesc;
 		queuedevents = new PriorityBlockingQueue(20);
 	}
-
+	
 	public SphereHandle(SphereID sid, Socket sock, ObjectInputStream ois,
 			ObjectOutputStream oos) {
 		this.sock = sock;
@@ -75,65 +58,65 @@ public class SphereHandle extends EventReceiver implements Serializable,
 		this.ois = ois;
 		queuedevents = new PriorityBlockingQueue(20);
 	}
-
-	// Queue an event for this sphere
+	
+	/** Queue an outbound event for the sphere this
+	 * handle represents.
+	 * 
+	 */
 	public void queueEvent(Event event) {
-		if (active && oos != null) {
-			if (event != null) {
-				try {
-
-					oos.writeObject(event);
-					oos.flush();
-
-				} catch (NotSerializableException nse) {
-					Debug
-							.println("SphereHandle",Debug.WARNING," tried to serialize a non-serializable object\n "
-									+ nse.getMessage());
-				} catch (IOException e) {
-					e.printStackTrace();
-				}
-			}
-		}
+		synchronized(queuedevents) {
+			
+	            queuedevents.offer(event); //add the incoming event into the queue
+	            queuedevents.notifyAll(); //notify any waiting threads
+	        }
 	}
-
+	
 	public int[] getEventInterest() {
 		return eventInterest;
 	}
-
+	
 	public String[] getUserInterest() {
 		return supplementalInterest;
 	}
-
+	
 	public void setEventReceiver(EventReceiver er) {
 		this.localrcvr = er;
 	}
-
+	
 	public void setObjectStreams(ObjectInputStream ois, ObjectOutputStream oos) {
 		this.ois = ois;
 		this.oos = oos;
 	}
-
-	// Do we have any current queued events?
+	
+	/** Do we have any current queued events?
+	 * 
+	 * @return true if there are queued events, false otherwise
+	 */
+	
 	boolean hasQueuedEvents() {
 		return !queuedevents.isEmpty();
 	}
-
+	
 	// connect to the referenced sphere's external interface
 	public Socket connectExternal(SocketFactory sf) throws IOException {
 		int timeout = 3500; // KFE this should be configurable somewhere
+		if(external == null) return null;
 		sock = sf.createSocket();
 		sock.connect(new InetSocketAddress(external.getGateway(), external
 				.getPort()), timeout);
 		return sock;
 	}
-
+	
 	// connect to the referenced sphere's internal interface
 	public Socket connectInternal(SocketFactory sf) throws IOException {
+		int timeout = 3500;
+		if(internal == null) return null;
 		// do we need a timeout here (ala connectExternal?)
-		sock = sf.createSocket(internal.getGateway(), internal.getPort());
+		sock = sf.createSocket();
+		sock.connect(new InetSocketAddress(internal.getGateway(), internal.getPort()), timeout);
 		return sock;
 	}
-
+	
 	public void start() {
 		if (sphereid != null)
 			shthread = new Thread(this, sphereid.readablename);
@@ -141,105 +124,81 @@ public class SphereHandle extends EventReceiver implements Serializable,
 			shthread = new Thread(this, "Unnamed SphereHandle");
 		shthread.start();
 	}
-
+	
 	public void run() {
+		
 		InputStream is = null;
 		try {
 			is = sock.getInputStream();
 		} catch (IOException ie) {
 			ie.printStackTrace();
 		}
-
+		
 		Event event = null;
 		while (!killed) {
 			if (active) {
+				SphereHandleQueueService shqs = 
+					new SphereHandleQueueService(this,oos,queuedevents);
+				
 				if (hbthread == null) {
 					hbmonitor = new HeartBeatMonitor(this);
-					hbthread = new Thread(hbmonitor);
+					hbthread = new Thread(hbmonitor,"HeartbeatMonitor for " + sphereid.readablename);
 					heartbeattime = System.currentTimeMillis();
 					hbthread.start();
 				}
 				if (Debug.on)
-					Debug.println("SphereHandle",Debug.DETAIL,sphereid.readablename
-							+ " thread is running");
+					Debug.println("SphereHandle",Debug.DETAIL,sphereid.readablename+" running.");
 				try {
-
+					//initialize object streams if necessary
 					if (ois == null || oos == null) {
 						oos = new ObjectOutputStream(sock.getOutputStream());
-
 						oos.flush();
-
 						sock.getOutputStream().flush();
-
 						ois = new ObjectInputStream(is);
-						if (Debug.on)
-							Debug.println("SphereHandle",Debug.DETAIL,
-									sphereid.readablename
-									+ ": init'ted oos/ois");
 					}
 				} catch (IOException ioe) {
 					ioe.printStackTrace();
 				}
 			}
-
+			
 			while (active && !killed) {
 				try {
-					// check for incoming events
-					// if (Debug.on)
-					// Debug
-					// .println("SphereHandle checking for incoming events from
-					// socket");
-					//                    
-					if (!killed) {// && is.available() > 0) {
+					//look for incoming events
+					if (!killed) {
 						try {
 							oos.flush();
 							event = (Event) ois.readObject();
 						} catch (ClassNotFoundException cnfe) {
 							cnfe.printStackTrace();
 						} catch (EOFException eof) {
-							Debug.println("SphereHandle",Debug.DETAIL,
-									sphereid.readablename + " ("
-									+ ((EventReceiver) this)
-									+ ") in EOFException");
+							Debug.println("SphereHandle",Debug.WARNING,
+									sphereid.readablename + ":EOFException");
 							disconnect();
 							unregister();
 							break;
 						} catch (SocketException se) {
-							Debug.println("SphereHandle",Debug.DETAIL,
-									sphereid.readablename + " ("
-									+ ((EventReceiver) this)
-									+ ") in SocketException");
+							Debug.println("SphereHandle",Debug.WARNING,
+									sphereid.readablename +":SocketException");
 							disconnect();
 							unregister();
 							break;
 						}
-
+						
 						if (event != null) {
 							heartbeattime = System.currentTimeMillis();
 							if (event.getType().val == EventType.HEARTBEAT) {
-								hbmonitor
-										.reportMeasurementWithLowerThreshold(HeartBeatMonitor.HEARTBEATINTERVAL);
+								//report heartbeat, ignoring heartbeats that
+								//are below the threshold
+								hbmonitor.reportMeasurementWithLowerThreshold();
 								continue;
 							}
 							event.producingobject = this;
-							if (Debug.on)
-								Debug
-										.println("SphereHandle",Debug.DETAIL,
-												sphereid.readablename
-												+ " ("
-												+ ((EventReceiver) this)
-												+ ") received an event from remote sphere "
-												+ event.hashCode());
-
 							if (event.getTypeVal() == EventType.EVENT
 									&& event.getSubTypeVal() == EventSubType.REGISTER) {
-
-								eventInterest = EventInterest
-										.extractEventInterest((String[]) event
-												.getAttachment());
-								supplementalInterest = EventInterest
-										.extractSuppInterest((String[]) event
-												.getAttachment());
+								eventInterest = 
+									EventInterest.extractEventInterest((String[]) event.getAttachment());
+								supplementalInterest = 
+									EventInterest.extractSuppInterest((String[]) event.getAttachment());
 								localrcvr.queueEvent(new RegistryEvent(this,event));
 							} else {
 								localrcvr.queueEvent(event);
@@ -247,17 +206,13 @@ public class SphereHandle extends EventReceiver implements Serializable,
 						} else {
 							if (Debug.on)
 								Debug.println("SphereHandle",Debug.DETAIL,
-										sphereid.readablename + " ("
-										+ ((EventReceiver) this)
-										+ "): received a null event?");
+										sphereid.readablename + 
+										" received a null event?");
 						}
 					} // end of incoming event
 				} catch (IOException ie) {
 					disconnect();
 					unregister();
-					// localrcvr.queueEvent(new
-					// MemberEvent(MemberEvent.UNREGISTER,this,0));
-					// ie.printStackTrace();
 				}
 				Thread.yield();
 			} // end of active loop
@@ -267,25 +222,19 @@ public class SphereHandle extends EventReceiver implements Serializable,
 			}
 		}// running loop
 	}
-
-	public void join() {
-	};
-
-	public void leave() {
-	}; // Leave this sphere
-
-	public void reconnect() {
-	};
-
+	
 	public void disconnect() {
-		justdisconnected = true;
+		setActive(false);
 		try {
+			if(Debug.on) {Debug.println("SphereHandle",Debug.DETAIL,"Closing oos");}
 			oos.close();
+			if(Debug.on) {Debug.println("SphereHandle",Debug.DETAIL,"Closing ois");}
 			ois.close();
+			if(Debug.on) {Debug.println("SphereHandle",Debug.DETAIL,"Closing sock");}
 			sock.close();
-			this.justdisconnected = true;
+			
 			if (Debug.on)
-				Debug.println("SphereHandle",Debug.INFO,sphereid.readablename
+				Debug.println("SphereHandle",Debug.WARNING,sphereid.readablename
 						+ " was just disconnected");
 			// localrcvr.queueEvent(new
 			// MemberEvent(MemberEvent.UNREGISTER,this,0));
@@ -294,133 +243,111 @@ public class SphereHandle extends EventReceiver implements Serializable,
 		}
 		killed = true;
 		hbmonitor.kill();
-		setActive(false);
+	
 	}
-
+	
 	public void unregister() {
-
+		
 		if (!unregistered) {
 			unregistered = true;
-			// if(Debug.on) Debug.println("SphereHandle " +
-			// sphereid.readablename + " unregistering...");
-			localrcvr.queueEvent(new MemberEvent(MemberEvent.UNREGISTER, this,
-					0));
-
+			localrcvr.queueEvent(new MemberEvent(MemberEvent.UNREGISTER, this,0));
 		}
 	}
-
-	public void getServices() {
-	};
-
-	public void requestService() {
-	};
-
-	// Equality currently defined as network equality
-	// Update to use SphereID
-	//
+	
 	public boolean equals(Object o) {
 		if (o == null)
 			return false;
 		if (!(o instanceof SphereHandle))
 			return false;
-		// if(Debug.on) Debug.println(this + " does " +
-		// ((this.sphereid.equals(((SphereHandle) o).sphereid)) ? "" : " not ")
-		// +" equal " + o);
 		return (this.sphereid.equals(((SphereHandle) o).sphereid));
 	}
-
+	
 	public void touch() {
+		if(external !=null)
 		external.touch();
 	}
-
+	
 	/**
 	 * @return Returns the external network.
 	 */
 	public Network getExternal() {
 		return external;
 	}
-
+	
 	/**
 	 * @param external
-	 *            The network to set.
+	 * The network to set.
 	 */
 	public void setExternal(Network external) {
 		this.external = external;
 	}
-
+	
 	/**
 	 * @return Returns the internal network.
 	 */
 	public Network getInternal() {
 		return internal;
 	}
-
+	
 	/**
 	 * @param internal
-	 *            The internal network to set.
+	 * The internal network to set.
 	 */
 	public void setInternal(Network internal) {
 		this.internal = internal;
 	}
-
+	
 	public boolean isActive() {
 		return active;
 	}
-
+	
 	public void setActive(boolean active) {
 		this.active = active;
-
+		
 	}
-
-	public PriorityBlockingQueue<Event> getQueuedevents() {
-		return queuedevents;
-	}
-
-	public void setQueuedevents(PriorityBlockingQueue<Event> queuedevents) {
-		this.queuedevents = queuedevents;
-	}
-
+	
+	
 	public SphereID getSphereid() {
 		return sphereid;
 	}
-
+	
 	public void setSphereid(SphereID sid) {
 		this.sphereid = sid;
 	}
-
+	
 	public Vector<SphereMembership> getMemberships() {
 		return memberships;
 	}
-
+	
 	public void addMembership(SphereMembership membership) {
 		memberships.add(membership);
 	}
-
+	
 }
 
 class HeartBeatMonitor implements Runnable {
 	SphereHandle handle;
-
+	
 	boolean killed = false;
-
+	
 	public static long HEARTBEATINTERVAL = 2500;
-
+	
 	public static long TIMEWINDOW = 60000; // one minute timing window for
-											// stats
-
+	// stats
+	
 	long lastmeasurement = 0;
-
+	
 	double FUDGEFACTOR = 4;
-
+	
 	boolean timingout = false;
-
+	
 	Statistics stats = new Statistics(new TimeWindowedList(TIMEWINDOW));
-
+	
 	public HeartBeatMonitor(SphereHandle sh) {
 		handle = sh;
-
+		
 	}
-
+	
 	public void run() {
 		long currtime;
 		while (!killed) {
@@ -429,7 +356,7 @@ class HeartBeatMonitor implements Runnable {
 			try {
 				Thread.sleep(HEARTBEATINTERVAL);
 			} catch (InterruptedException ie) {
-
+				
 			}
 			currtime = System.currentTimeMillis();
 			long hbtime = currtime - handle.heartbeattime;
@@ -441,7 +368,7 @@ class HeartBeatMonitor implements Runnable {
 					if (timingout && !killed) {
 						if (Debug.on)
 							Debug
-									.println("HeartBeat",Debug.WARNING,handle.toString() +" disconnection has occured");
+							.println("HeartBeat",Debug.WARNING,handle.toString() +" disconnection has occured");
 						handle.disconnect();
 						handle.unregister();
 						kill();
@@ -450,7 +377,7 @@ class HeartBeatMonitor implements Runnable {
 							timingout = true;
 							if (Debug.on)
 								Debug
-										.println("HeartBeat",Debug.INFO, handle.toString() + " timing out.... (one more interval)");
+								.println("HeartBeat",Debug.INFO, handle.toString() + " timing out.... (one more interval)");
 						}
 					}
 				} else
@@ -467,11 +394,11 @@ class HeartBeatMonitor implements Runnable {
 			}
 		}
 	}
-
+	
 	public void kill() {
 		this.killed = true;
 	}
-
+	
 	public void reportMeasurement() {
 		long newmeasurement = System.currentTimeMillis();
 		if (lastmeasurement == 0) {
@@ -479,12 +406,13 @@ class HeartBeatMonitor implements Runnable {
 			return;
 		} else {
 			stats.add(newmeasurement - lastmeasurement);
-
+			
 			lastmeasurement = newmeasurement;
 		}
 	}
-
-	public void reportMeasurementWithLowerThreshold(long threshold) {
+	
+	public void reportMeasurementWithLowerThreshold() {
+		long threshold = HEARTBEATINTERVAL;
 		long newmeasurement = System.currentTimeMillis();
 		if (lastmeasurement == 0) {
 			lastmeasurement = newmeasurement;
@@ -493,8 +421,64 @@ class HeartBeatMonitor implements Runnable {
 			if ((newmeasurement - lastmeasurement) < threshold)
 				return;
 			stats.add(newmeasurement - lastmeasurement);
-
+			
 			lastmeasurement = newmeasurement;
 		}
 	}
+}
+
+class SphereHandleQueueService implements Runnable {
+	ObjectOutputStream oos;
+	SphereHandle sh;
+	PriorityBlockingQueue<Event> eventQueue;
+	Event event;
+	boolean killed;
+	public SphereHandleQueueService(SphereHandle sh, ObjectOutputStream oos, 
+			PriorityBlockingQueue<Event> eventQueue) {
+		this.oos = oos;
+		this.sh = sh;
+		this.eventQueue = eventQueue;
+	}
+	
+	public void kill() {
+		killed = true;
+		eventQueue.notifyAll();
+	}
+	
+	public void run() {
+		while(true && !killed) {
+		synchronized(eventQueue) {
+            event = eventQueue.poll();
+        }
+			
+            if(event == null) {
+                synchronized(eventQueue) {
+					try {
+						eventQueue.wait();
+                    } catch (InterruptedException e) {
+                     continue;
+                    } 
+                }
+                continue; 
+            }
+            else {
+		if (sh.active && oos != null) {
+				try {
+					oos.writeObject(event);
+					oos.flush();
+				} catch (NotSerializableException nse) {
+					Debug.println("SphereHandle",Debug.WARNING,
+							" tried to serialize a non-serializable object\n "
+							+ nse.getMessage());
+				} catch (IOException e) {
+					e.printStackTrace();
+				}
+			} else {
+				eventQueue.offer(event);
+				//TODO: trigger later delivery
+			}
+		}
+	}
+	}
+	
 }

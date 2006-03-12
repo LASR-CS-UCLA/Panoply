@@ -218,7 +218,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	    brs = bm.getReadings();
 			
 	    if(Debug.on && brs == null) {
-		Debug.println(ModuleName, Debug.WARNING,
+		Debug.println(ModuleName, Debug.INFO,
 			      "Event attachment is null! " + 
 			      "Inserting anyway.");
 	    }

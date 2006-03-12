@@ -1,5 +1,5 @@
 /**
- * EventProcessor
+pdate * EventProcessor
  * The EventProcessor handles event processing and dispatch for the sphere. 
  */
 package panoply.event;
@@ -121,6 +121,7 @@ public class EventProcessor implements Runnable {
         int [] interesttypes = null;
         Vector ver = null;
         boolean added = false;
+		if(Debug.on) Debug.println("EventProcessor",Debug.DETAIL,"in registerEventRecipient");
         synchronized(eventQueue) {
         //if(er instanceof SphereAppChannel) 
 			removeRecipient(er); //prevent duplication

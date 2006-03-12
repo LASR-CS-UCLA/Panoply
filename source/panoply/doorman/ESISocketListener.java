@@ -8,8 +8,11 @@ package panoply.doorman;
 
 import java.io.IOException;
 import java.net.ServerSocket;
+import java.net.SocketException;
 
 import javax.net.ssl.SSLSocket;
+
+import panoply.utils.debug.Debug;
 
 /**
  * @author kfe
@@ -21,6 +24,7 @@ public class ESISocketListener implements Runnable {
 	ServerSocket ssock;
 	Doorman dm;
     Thread eslthread;
+	protected boolean killed = false;
     public ESISocketListener(ServerSocket ss, Doorman doorman) {
 		ssock = ss;
 		dm = doorman;
@@ -32,19 +36,26 @@ public class ESISocketListener implements Runnable {
 		SSLSocket sock;
 		ESISession session;
 		Thread t;
-		while (true) {
+		try {
+			ssock.setSoTimeout(3500);
+		} catch (SocketException e) {			
+		}
+		while (!killed) {
 			//System.out.println("ESI looping");
             try {
-				sock = (SSLSocket) ssock.accept();
+				sock = (SSLSocket) ssock.  accept();
 
 				session = new ESISession(sock, dm);
 				t = new Thread(session);
 				t.start();
 			} catch (IOException ie) {
-				ie.printStackTrace();
 			}
             Thread.yield();
 		}
 
+	}
+
+	public void kill() {
+		this.killed = true;
 	}
 }

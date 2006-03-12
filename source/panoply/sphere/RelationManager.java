@@ -603,6 +603,8 @@ class ConnectThread implements Runnable {
 			BufferedInputStream bis = null;
 			BufferedOutputStream bos = null;
 			try {
+				if(Debug.on) Debug.println("ConnectThread",Debug.INFO,
+						"Attempting to connect to " + sh.getInternal().gwString());
 				sock = (SSLSocket) sh.connectInternal(rm.sf);
 				sock.setUseClientMode(true);
 				sock.startHandshake();

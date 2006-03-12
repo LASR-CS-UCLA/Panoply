@@ -42,7 +42,7 @@ public class ExternalSphereInterface implements Runnable {
     protected boolean addrbound = false;
     Thread esithread; 
     int port;
-	
+	ESISocketListener esl;
     public ExternalSphereInterface(Doorman dm, SphereManager sm) {
         try {
 			port = SpherePrefs.getIntProperty("ESIPort",1066);
@@ -60,7 +60,6 @@ public class ExternalSphereInterface implements Runnable {
         esithread.start();
     }
     public void run() {
-        ESISocketListener esl;
         if(!addrbound) {
             synchronized(sr) {
                 try {
@@ -71,7 +70,7 @@ public class ExternalSphereInterface implements Runnable {
             }
             try {
                 esinet = new Network(dm.spherename, dm.sphereif);
-                esinet.setPort(port); // ESI port
+                esinet .setPort(port); // ESI port
                 addrbound = true;
             } catch (NoSuchElementException nsee) {
                 //Interface is not yet bound to an address
@@ -88,14 +87,36 @@ public class ExternalSphereInterface implements Runnable {
     }
     
     
-    //TODO: Implement
     void rebind() {
-        System.err.println("ESI: rebind() not yet implemented.");
         synchronized(sr) {
             if(!addrbound) {
                 sr.notifyAll();
             } else {
-                
+				System.out.println("ESI: rebind");
+                esl.kill();
+				try {
+					sm.netif.updateNif();
+					esinet.setGateway(sm.netif.ourip);
+					esinet.setPort(SpherePrefs.getIntProperty("ESIPort",1066));
+					System.out.println("Rebinding to " + esinet.getGateway()+":"+esinet.getPort());
+					ss = bindServerSocket(ssfactory, esinet.getPort(),10,esinet.getGateway());
+						esinet.setPort(ss.getLocalPort());
+						port = ss.getLocalPort();
+						//sm.setEsi(this);
+						sm.esibound = true;
+						
+						//SpherePrefs.setProperty("ESIPort",new String(port+""));
+				        //if(Debug.on) Debug.println("ESI is at  " + esinet.getGateway() +":"+esinet.getPort());
+					
+						ss.setReuseAddress(true);
+						((SSLServerSocket) ss).setNeedClientAuth(true);
+				} catch (IOException e) {
+					// TODO Auto-generated catch block
+					e.printStackTrace();
+				}
+		
+				esl = new ESISocketListener(ss, dm);
+		        new Thread(esl).start();
             }
         }
         
@@ -165,6 +186,7 @@ public class ExternalSphereInterface implements Runnable {
 		//        if(Debug.on) Debug.println("ESI: Found cert " + aliases[0]);
         
         ssfactory = sslctx.getServerSocketFactory();    
+		
 		ss = bindServerSocket(ssfactory, esinet.getPort(),10,esinet.getGateway());
 		esinet.setPort(ss.getLocalPort());
 		port = ss.getLocalPort();

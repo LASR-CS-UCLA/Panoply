@@ -10,6 +10,7 @@ import panoply.location.SemanticLocationMapper;
 import panoply.network.*;
 import panoply.sphere.Sphere;
 import panoply.sphere.SphereApp;
+import panoply.sphere.SphereID;
 import panoply.sphere.SphereManager;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
@@ -83,14 +84,16 @@ public class CommandLineInterface extends Interface {
 					if(Debug.on) Debug.resetLevels();
 					SpherePrefs.getInstance().localSetup(new String [0]);
 					continue;
-		} else if (s.startsWith("reloaddb")) {
-		    String databaseDirName = s.replaceFirst("reloaddb","").trim();
-		    if(databaseDirName.equals(""))
-			SpherePrefs.getMainSphere().getSpheremgr().semanticlocationmapper.reloadDB();
-		    else
-			SpherePrefs.getMainSphere().getSpheremgr().semanticlocationmapper.reloadDB(databaseDirName);
-		    continue;
-                 	}	
+				} else if(s.startsWith("ip")) {
+					System.out.println("IP: " + SphereID.getLocalSID().getIP().getHostName() + ":"+ SphereID.getLocalSID().getPort());
+				} else if (s.startsWith("reloaddb")) {
+				    String databaseDirName = s.replaceFirst("reloaddb","").trim();
+				    if(databaseDirName.equals(""))
+					SpherePrefs.getMainSphere().getSpheremgr().semanticlocationmapper.reloadDB();
+				    else
+					SpherePrefs.getMainSphere().getSpheremgr().semanticlocationmapper.reloadDB(databaseDirName);
+				    continue;
+             	}		
                 StringTokenizer tokenizer = new StringTokenizer(s);
                 if(tokenizer.hasMoreTokens()) {
                     SphereApp app = sp.findApp(tokenizer.nextToken());

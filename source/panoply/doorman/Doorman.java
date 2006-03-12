@@ -157,7 +157,7 @@ public class Doorman extends EventReceiver implements Runnable {
                                     
 									NetworkInterface nif = sif.getNif();
 									if(nif == null) { 
-										//System.out.println("Unpausing discovery in Doorman, interface was null");
+										Debug.println("Doorman",Debug.INFO,"Unpausing discovery in Doorman, interface was null");
 		                                discmgr.unpause(DiscoveryControl.PHY);
 										continue; 
 										}
@@ -187,8 +187,10 @@ public class Doorman extends EventReceiver implements Runnable {
 										if(auth!=null) (new Thread(auth,auth.getClass().getCanonicalName())).start();
 										ic.startDHCP();
                                     
-                                        if(!sif.hasRoute() || !sif.routeAvailable()) {
-                                            Debug.println("Doorman",Debug.WARNING,"Can't get DHCP address!");
+                                        //if(!sif.hasRoute() || !sif.routeAvailable()) {
+										
+	                                        if(!sif.hasRoute()) {
+											Debug.println("Doorman",Debug.WARNING,"Can't get DHCP address!");
 											//System.out.println("Doorman: Can't get address");
                                             discmgr.unpause(DiscoveryControl.PHY);
                                             continue;
@@ -199,6 +201,7 @@ public class Doorman extends EventReceiver implements Runnable {
                                     }
 									//System.out.println("Doorman: DHCP succeeded");
 									if(Debug.on) Debug.println("Doorman",Debug.INFO,"DHCP succeeded");
+									esi.rebind();
 									
                                     }
                                 }

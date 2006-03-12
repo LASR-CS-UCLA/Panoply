@@ -285,18 +285,20 @@ public class SphereInterface {
         } catch (FileNotFoundException e) {
             e.printStackTrace();
             System.err.println("**ERROR** SphereInterface: Linux specific interface called");
-            //umm -- not running Linux?
+            //error -- not called under Linux
             return;
         }
         InputStreamReader isr = new InputStreamReader(fis);
         BufferedReader br = new BufferedReader(isr);
-        
+		update();
         try {
             br.readLine();
             while(br.ready()) {
                 
             routinginfo = br.readLine();
-            if(routinginfo.contains(nif.getDisplayName().trim())) {
+            update();
+			if(nif == null) return;
+			if(routinginfo.contains(nif.getDisplayName().trim())) {
                 tokenizer = new StringTokenizer(routinginfo);
                 tokenizer.nextToken();
                 dest = tokenizer.nextToken();
