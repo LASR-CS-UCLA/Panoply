@@ -111,6 +111,11 @@ class Helper
         return h.length;
     }
     
+    public static boolean execAction(String name, String param)
+    {
+        return true;
+    }
+    
     static String getStateParameter(EventReceiver sh, SphereID[] path, String var)
     {
         DirectedEvent de = new DirectedEvent(new StateEvent(var),path);
