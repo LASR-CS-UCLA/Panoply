@@ -30,17 +30,18 @@ public class ViewPoint {
 	//	weight = new TreeMap<SortedVector<String>,Double>();
 	
 	for(SortedVector<String> pair : allPairs(macs))
-	    matrices.put(pair, new SparseMatrix<TreeMap<String,Integer>>());
+	    matrices.put(pair, new SparseMatrix<TreeMap<String,Integer>>(new TreeMap<String,Integer>()));
     }
     
-    void addReadingSet(long timestamp, TreeMap readingSet, String location) {
+    void addReadingSet(long timestamp, TreeMap<String,Double> readingSet,
+		       String location) {
 	timestamps.add(timestamp);
 	int row, col;
 
 	// assert macs.size() == readingSet.size();
 	for(SortedVector<String> sv : matrices.keySet()) {
-	    row = (Integer) readingSet.get(sv.get(0));
-	    col = (Integer) readingSet.get(sv.get(1));
+	    row = readingSet.get(sv.get(0)).intValue();
+	    col = readingSet.get(sv.get(1)).intValue();
 	    
 	    updateMatrix(sv, row, col, location);
 	    //	    updateWeight(sv);
@@ -107,8 +108,10 @@ public class ViewPoint {
 	SortedVector<String> macs = new SortedVector<String>();
 	TreeMap<String,Double> pair = new TreeMap<String,Double>();
 
-	for(String mac : readingSet.keySet())
+	for(String mac : readingSet.keySet()) {
 	    macs.insert(mac);
+	    //	    probabilties.put(mac,0.0);
+	}
 	
 	double total = 0;
 	for(SortedVector<String> sv : allPairs(macs)) {
@@ -116,28 +119,41 @@ public class ViewPoint {
 	    for(String mac : sv)
 		pair.put(mac, readingSet.get(mac));
 	    			   
-	    probabilties = addProbs(probabilties, getPairProbs(pair));
+	    incrementProbs(probabilties, getPairProbs(pair));
 	    ++total;
 	}
 	
 	return avgProbs(probabilties, total);
     }
 
-    TreeMap<String,Double> addProbs(TreeMap<String,Double> probs1,
-				    TreeMap<String,Double> probs2) {
-	TreeMap<String,Double> probs = new TreeMap<String,Double>();
-	
-	assert probs1.keySet().equals(probs2.keySet());
+    void incrementProbs(TreeMap<String,Double> oldProbs,
+					  TreeMap<String,Double> newProbs) {
+	/*if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,
+				   "probs1 has keySet size: " +
+				   probs1.keySet().size() + 
+				   " and probs2 has keySet size: " +
+				   probs2.keySet().size());
 
-	for(String location : probs1.keySet()) {
-	    probs.put(location, probs1.get(location) + probs2.get(location));
+	assert (probs1.keySet().equals(probs2.keySet()) ||
+		probs1.keySet().size() == 0 ||
+		(probs1.keySet().size() == probs2.keySet().size()+1 &&
+		 !probs1.containsKey("TheVoid") && 
+		 probs2.containsKey("TheVoid")) ||
+		(probs2.keySet().size() == probs1.keySet().size()+1 &&
+		 probs1.containsKey("TheVoid") &&
+		 !probs2.containsKey("TheVoid")));*/
+
+	for(String location : newProbs.keySet()) {
+	    double oldProb = 0;
+	    if(oldProbs.containsKey(location))
+		oldProb = oldProbs.get(location);
+	    
 	    if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,
-				       "Adding " + probs1.get(location) +
-				       " and " + probs2.get(location) + 
-				       "for location: " + location);
+				       "Adding " + oldProb +
+				       " and " + newProbs.get(location) + 
+				       " for location: " + location);
+	    oldProbs.put(location, oldProb + newProbs.get(location));
 	}
-	
-	return probs;
     }
 
     TreeMap<String,Double> avgProbs(TreeMap<String,Double> probs, double total) {

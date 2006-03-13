@@ -2,11 +2,17 @@ package panoply.utils;
 
 import java.util.Vector;
 
+import panoply.utils.debug.*;
+
 public class SparseMatrix<E> {
+    final static String ModuleName = "SparseMatrix";
+
     Vector<Vector<E>> rows;
     Vector<E> row;
-    
-    public SparseMatrix() {
+    E emptyCell;
+
+    public SparseMatrix(E emptyCell) {
+	this.emptyCell = emptyCell;
 	rows = new Vector<Vector<E>>();
     }
     
@@ -14,24 +20,57 @@ public class SparseMatrix<E> {
 	r = Math.abs(r);
 	c = Math.abs(c);
 
-	row = rows.get(r);
-	if(row == null) {
-	    row = new Vector<E>();
-	    rows.set(r, row);
+	try {
+	    row = rows.get(r);
+	    if(row == null) {
+		row = new Vector<E>();
+		rows.set(r, row);
+	    }
+	} catch (ArrayIndexOutOfBoundsException aioobe) {
+	    rows.setSize(r+1);
+	    set(r, c, e);
+	    return;
 	}
-
-	row.set(c, e);
+	
+	try {
+	    row.set(c, e);
+	} catch (ArrayIndexOutOfBoundsException aioobe) {
+	    //if(Debug.on) Debug.println(ModuleName, Debug.EXTRAINFO,
+	    //		       "Ensuring Col Capacity " + c+1);
+	    row.setSize(c+1);
+	    row.set(c, e);
+	}
     }
 
     public E get(int r, int c) {
 	r = Math.abs(r);
 	c = Math.abs(c);
 
-	row = rows.get(r);
-	if(row == null)
-	    return null;
-	
-	return row.get(c);
+	try {
+	    row = rows.get(r);
+	    if(row == null)
+		return null;
+	} catch (ArrayIndexOutOfBoundsException aioobe) {
+	    assert r >= 0 : "r >= 0";
+	    
+	    //	    System.err.println(aioobe.toString());
+	    // aioobe.printStackTrace();
+	    //if(Debug.on) Debug.println(ModuleName, Debug.EXTRAINFO,
+	    //		       "Ensuring Row Capacity " + (r+1));
+	    rows.setSize(r+1);
+	    //if(Debug.on) Debug.println(ModuleName, Debug.EXTRAINFO,
+	    //			       "Capacity is now " + rows.capacity());
+	    return get(r, c);
+	}
+
+	try {
+	    return row.get(c);
+	} catch (ArrayIndexOutOfBoundsException aioobe) {
+	    //	    if(Debug.on) Debug.println(ModuleName, Debug.EXTRAINFO,
+	    //			       "Ensuring Col Capacity " + c+1);
+	    row.setSize(c+1);
+	    return row.get(c);
+	}
     }
 
     public E modify(int r, int c) {
@@ -43,7 +82,7 @@ public class SparseMatrix<E> {
 	
 	if(e == null) {
 	    try {
-		e = (E) e.getClass().newInstance();
+		e = (E) emptyCell.getClass().newInstance();
 	    } catch (Exception exception) {
 		exception.printStackTrace();
 	    }

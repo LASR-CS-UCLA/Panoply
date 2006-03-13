@@ -177,8 +177,12 @@ public class Database {
 	    }
 	    ap.refreshProfiles();
 	}
-	for(Measurement measurement : measurements.values())
+	for(Measurement measurement : measurements.values()) {
+	    if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,
+				       "Adding Measurement: " +
+				       measurement.toString());
 	    viewPoints.add(measurement);
+	}
     }
 
     public void importDB(File databaseDir) {
@@ -287,11 +291,15 @@ public class Database {
 	ls.put(mac, ap);
     }
 
-    public void updateMeasurements(String mac, Long timestamp,
+    public void updateMeasurements(String mac, long timestamp,
 				   double rssi, String location) {
-	if(measurements.containsKey(timestamp)) {
-	    //	    measurements.
+	Measurement measurement = measurements.get(timestamp);
+	if(measurement == null) {
+	    measurement = new Measurement(timestamp, location);
+	    measurements.put(timestamp, measurement);
 	}
+	
+	measurement.addReading(mac, rssi, location);
     }
 
 
