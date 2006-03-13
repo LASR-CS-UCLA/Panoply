@@ -475,11 +475,11 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	    winner = winners.firstElement();
 	}
 	
-	if(winner.equals(TheVoid))
-	    voidThreshold = voidExitThreshold;	
-	else
-	    voidThreshold = voidEntryThreshold;
-	
+	/*	if(winner.equals(TheVoid))
+	  voidThreshold = voidExitThreshold;	
+	  else
+	  voidThreshold = voidEntryThreshold;
+	*/	
 	return winner;
     }
 
@@ -518,7 +518,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	return winners;
     }
 	
-    public Vector<String> tallyVotes(TreeMap<String,Double> locVotes) {
+    public static Vector<String> tallyVotes(TreeMap<String,Double> locVotes) {
 	double maxVotes = 0;
 	double votes;
 	Vector<String> winners = new Vector<String>();

@@ -12,11 +12,14 @@ import java.io.StreamTokenizer;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.Vector;
 
 import panoply.location.Database;
+import panoply.utils.Distribution;
 import panoply.utils.debug.*;
 import panoply.utils.NumericDistribution;
+import panoply.utils.SortedVector;
 
 public class TraceProcessor {
     final static String ModuleName = "TraceProcessor";
@@ -34,7 +37,6 @@ public class TraceProcessor {
     HashMap<String,SemanticSignalRange> sigRanges;
     HashMap<String,Double> candidates;
     HashMap<String,String> locSSIDs;    
-
 
     StreamTokenizer st;
 
@@ -257,6 +259,55 @@ public class TraceProcessor {
 	   the database entries for each ap */
 
 	db.printStats(location);
+    }
+
+    public void playTrace(String location) {
+	File f = oldTraceFiles.get(location);
+	if(f == null || !f.exists() || !f.isFile()) {
+	    System.out.println("Can't open location: " + location);
+	    return;
+	}
+
+	Distribution<String> distribution;
+	distribution = new Distribution<String>();
+
+	ViewPoint viewPoint;
+	SortedVector<String> macSet = null;
+	TreeMap<String,Double> readingSet = null;
+	TreeMap<String,Double> votes;
+	Vector<String> winners;
+
+	try {
+	    st = new StreamTokenizer(new FileReader(f));
+	    st.ordinaryChars(' ','~');
+	    st.wordChars(' ','~');
+	    
+	    while(st.nextToken() != StreamTokenizer.TT_EOF) {
+		if(Debug.on) 
+		    Debug.println("TraceProcessor", Debug.DETAIL,
+				  "Playing: " + location +
+				  " line: " + st.lineno());
+		parseLine();
+		
+		
+		viewPoint = db.getClosestMatchingViewPoint(macSet);
+		votes = viewPoint.checkReadingSet(readingSet);
+		winners = SemanticLocationMapper.tallyVotes(votes);
+		
+		
+		/*tallyVotes.db.checkReading(timestamp,
+					   mac,
+					   rssi,
+					   location);*/
+
+		for(String winner : winners) {
+		    distribution.insert(winner);
+		}
+	    }
+	    
+	} catch(Exception e) {
+	    e.printStackTrace();
+	}
     }
 
     /**

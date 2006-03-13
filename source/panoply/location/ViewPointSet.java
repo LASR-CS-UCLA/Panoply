@@ -51,29 +51,66 @@ public class ViewPointSet {
 
 	ViewPoint match = viewPoints.get(macSet);
  	
-	SortedVector<String> lastsv = null;
-	if(match == null) {
+	if(match != null) {
 	    if(Debug.on)
 		Debug.println(ModuleName, Debug.EXTRAINFO,
-			      "Can't find exact match");
-
-	    for(SortedVector<String> sv : viewPoints.keySet()) {
-		if(sv.compareTo(macSet) > 0) {
-		    if(Debug.on)
-			Debug.println(ModuleName, Debug.EXTRAINFO,
-				      "Following macSet: " + sv.toString());
-		}
-	    lastsv = sv;
-	    }
+			      "Found exact match: ");// + match.toString());
+	    return match;
 	}
-	if(Debug.on && lastsv != null)
+	
+	if(Debug.on)
 	    Debug.println(ModuleName, Debug.EXTRAINFO,
-			  "Preceeding macSet: " +
-			  lastsv.toString());
+			  "Can't find exact match.");
+	match = getSubset(macSet, 1);
+	
+	if(match != null) {
+	    if(Debug.on)
+		Debug.println(ModuleName, Debug.EXTRAINFO,
+			      "Found subset match: ");// + match.toString());
+	    return match;
+	}
+	
+	match = getSuperset(macSet, 1);
+	if(match != null) {
+	    if(Debug.on)
+		Debug.println(ModuleName, Debug.EXTRAINFO,
+			      "Found superset match: ");// + match.toString());
+	    return match;
+	}
+	
+	match = getSubstitution(macSet, 1, 0);
+		
 	if(Debug.on && match != null)
 	    Debug.println(ModuleName, Debug.EXTRAINFO,
-			  "Found exact match: " + match.toString());
+			  "Found substitution match: ");// + match.toString());
 	return match;
+    }
+
+
+    ViewPoint getSubset(SortedVector<String> macSet, int maxDiff) {
+	for(SortedVector<String> sv : viewPoints.keySet()) {
+	    if(sv.size() < macSet.size() - maxDiff)
+		continue;
+	    if(sv.isSubset(macSet))
+		return viewPoints.get(sv);
+	}
+	return null;
+    }
+
+    ViewPoint getSuperset(SortedVector<String> macSet, int maxDiff) {
+	for(SortedVector<String> sv : viewPoints.keySet()) {
+	    if(sv.size() > macSet.size() + maxDiff)
+		continue;
+	    if(sv.isSuperset(macSet))
+		return viewPoints.get(sv);
+	}
+	return null;
+    }
+
+    ViewPoint getSubstitution(SortedVector<String> macSet, 
+			      int maxSubs,
+			      int maxDiff) {
+	return null;
     }
 }
 

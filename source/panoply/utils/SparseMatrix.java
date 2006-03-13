@@ -27,6 +27,7 @@ public class SparseMatrix<E> {
 		rows.set(r, row);
 	    }
 	} catch (ArrayIndexOutOfBoundsException aioobe) {
+	    assert r >= 0 : "r >= 0";
 	    rows.setSize(r+1);
 	    set(r, c, e);
 	    return;
@@ -35,8 +36,7 @@ public class SparseMatrix<E> {
 	try {
 	    row.set(c, e);
 	} catch (ArrayIndexOutOfBoundsException aioobe) {
-	    //if(Debug.on) Debug.println(ModuleName, Debug.EXTRAINFO,
-	    //		       "Ensuring Col Capacity " + c+1);
+	    assert c >= 0 : "c >= 0";
 	    row.setSize(c+1);
 	    row.set(c, e);
 	}
@@ -52,22 +52,14 @@ public class SparseMatrix<E> {
 		return null;
 	} catch (ArrayIndexOutOfBoundsException aioobe) {
 	    assert r >= 0 : "r >= 0";
-	    
-	    //	    System.err.println(aioobe.toString());
-	    // aioobe.printStackTrace();
-	    //if(Debug.on) Debug.println(ModuleName, Debug.EXTRAINFO,
-	    //		       "Ensuring Row Capacity " + (r+1));
 	    rows.setSize(r+1);
-	    //if(Debug.on) Debug.println(ModuleName, Debug.EXTRAINFO,
-	    //			       "Capacity is now " + rows.capacity());
 	    return get(r, c);
 	}
 
 	try {
 	    return row.get(c);
 	} catch (ArrayIndexOutOfBoundsException aioobe) {
-	    //	    if(Debug.on) Debug.println(ModuleName, Debug.EXTRAINFO,
-	    //			       "Ensuring Col Capacity " + c+1);
+	    assert c >= 0: "c >= 0";
 	    row.setSize(c+1);
 	    return row.get(c);
 	}
@@ -90,6 +82,30 @@ public class SparseMatrix<E> {
 
 	set(r, c, e);
 	
+	return e;
+    }
+
+    public E fuzzyGet(int r, int c) {
+	r = Math.abs(r);
+	c = Math.abs(c);
+
+	E e = get(r, c);
+	if(e == null && r > 0)
+	    e = get(r-1, c);
+	if(e == null && c > 0)
+	    e = get(r, c-1);
+	if(e == null)
+	    e = get(r+1, c);
+	if(e == null)
+	    e = get(r, c+1);
+	if(e == null && r > 0 && c > 0)
+	    e = get(r-1, c-1);
+	if(e == null && r > 0)
+	    e = get(r-1, c+1);
+	if(e == null && c > 0)
+	    e = get(r+1, c-1);
+	if(e == null)
+	    e = get(r+1, c+1);
 	return e;
     }
 }

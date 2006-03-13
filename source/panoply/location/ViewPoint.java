@@ -86,9 +86,13 @@ public class ViewPoint {
 	int row = readings.get(sv.get(0)).intValue();
 	int col = readings.get(sv.get(1)).intValue();
 	
-	TreeMap<String,Integer> entry = matrices.get(sv).get(row, col);
+	TreeMap<String,Integer> entry = matrices.get(sv).fuzzyGet(row, col);
 	
 	if(entry == null) {
+	    if(Debug.on)
+		Debug.println(ModuleName, Debug.EXTRAINFO,
+			      "(" + row + ", " + col + ") not in matrix. " + 
+			      "TheVoid gets a point.");
 	    probabilties.put("TheVoid", 1.0);
 	    return probabilties;
 	}
@@ -97,8 +101,17 @@ public class ViewPoint {
 	for(Integer i : entry.values())
 	    totalReadings += i;
 	
-	for(String location : entry.keySet())
+	for(String location : entry.keySet()) {
 	    probabilties.put(location, entry.get(location) / totalReadings);
+	    if(Debug.on)
+		Debug.println(ModuleName, Debug.DETAIL,
+			      "Found (" + row + ", " + col + ") in matrix. " +
+			      "magnituge is: " + entry.get(location));
+	}
+
+	if(Debug.on) 
+	    Debug.println(ModuleName, Debug.DETAIL,
+			  "Total readings : " + totalReadings);
 	
 	return probabilties;
     }
@@ -110,11 +123,12 @@ public class ViewPoint {
 
 	for(String mac : readingSet.keySet()) {
 	    macs.insert(mac);
-	    //	    probabilties.put(mac,0.0);
 	}
 	
+	SortedVector<String> intersection = macs.intersection(this.macs);
+
 	double total = 0;
-	for(SortedVector<String> sv : allPairs(macs)) {
+	for(SortedVector<String> sv : allPairs(intersection)) {
 	    pair.clear();
 	    for(String mac : sv)
 		pair.put(mac, readingSet.get(mac));
@@ -163,5 +177,9 @@ public class ViewPoint {
 	    avgProbs.put(location, probs.get(location) / total);
 
 	return avgProbs;
+    }
+
+    public String toString() {
+	return "(" + timestamps + ", " + macs + ", timestamps: " + timestamps.size() + ", macs: " + macs.size() + ")";
     }
 }
