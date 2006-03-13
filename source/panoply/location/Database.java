@@ -13,6 +13,8 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.Vector;
 
+import panoply.location.Measurement;
+
 import panoply.utils.debug.*;
 import panoply.utils.SortedVector;
 
@@ -26,6 +28,7 @@ public class Database {
     HashMap<String,LocationScene> locationScenes;
 
     ViewPointSet viewPoints;
+    TreeMap<Long,Measurement> measurements;
 
     public Database() {
 	boolean assertionsEnabled = false;
@@ -41,6 +44,7 @@ public class Database {
 	accessPoints = new HashMap<String,AccessPoint>();
 	locationScenes = new HashMap<String,LocationScene>();
 	viewPoints = new ViewPointSet();
+	measurements = new TreeMap<Long,Measurement>();
     }
 
     void addReading(long timestamp, String mac, Double rssi, String location) {
@@ -65,8 +69,8 @@ public class Database {
 	return -1;
     }
 
-    ViewPoint getClosestMatchingViewPoint(TreeMap<String,Double> readingSet) {
-	return null;
+    ViewPoint getClosestMatchingViewPoint(SortedVector<String> macSet) {
+	return viewPoints.getClosestMatchingViewPoint(macSet);
     }
 
     void printStats(String location) {
@@ -122,7 +126,7 @@ public class Database {
 
 	long lastTimestamp = 0;
 	SortedVector<String> macs = null;
-	TreeMap<String,Double> readingSet = null;
+	TreeMap<String,Double> readingSet = new TreeMap<String,Double>();
 	
 	for(String mac : dbFiles.keySet()) {
 	    if(Debug.on) Debug.println(ModuleName, Debug.EXTRAINFO,
@@ -152,16 +156,18 @@ public class Database {
 		    ap.addReading(timestamp, rssi, location);
 		    updateLocationScene(location, mac, ap);
 
-		    if(lastTimestamp != timestamp) {
-			viewPoints.add(macs, lastTimestamp,
-				       readingSet, location);
-			macs = new SortedVector<String>();
-			readingSet = new TreeMap<String,Double>();
-			lastTimestamp = timestamp;
-		    }
-		    macs.insert(mac);
-		    assert !readingSet.containsKey(mac);
-		    readingSet.put(mac, rssi);
+		    updateMeasurements(mac, timestamp, rssi, location);
+
+		    //if(lastTimestamp != timestamp) {
+		    //	viewPoints.add(macs, lastTimestamp,
+		    //readingSet, location);
+		    //	macs = new SortedVector<String>();
+		    //	readingSet.clear();
+		    //	lastTimestamp = timestamp;
+		    //}
+		    //macs.insert(mac);
+		    //assert !readingSet.containsKey(mac);
+		    //readingSet.put(mac, rssi);
 		}
 		if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,
 					   "ap has " +
@@ -171,6 +177,8 @@ public class Database {
 	    }
 	    ap.refreshProfiles();
 	}
+	for(Measurement measurement : measurements.values())
+	    viewPoints.add(measurement);
     }
 
     public void importDB(File databaseDir) {
@@ -278,6 +286,14 @@ public class Database {
 	}
 	ls.put(mac, ap);
     }
+
+    public void updateMeasurements(String mac, Long timestamp,
+				   double rssi, String location) {
+	if(measurements.containsKey(timestamp)) {
+	    //	    measurements.
+	}
+    }
+
 
     public Set<String> listLocations() {
 	return locationScenes.keySet();

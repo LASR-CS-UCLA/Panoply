@@ -5,12 +5,17 @@ import java.util.Vector;
 
 import panoply.location.ViewPoint;
 import panoply.utils.SortedVector;
+import panoply.utils.debug.*;
 
 public class ViewPointSet {
-    TreeMap<SortedVector<String>,ViewPoint> viewPoints;
+    final static String ModuleName = "ViewPointSet";
+
+    TreeMap<SortedVector<String>,ViewPoint> viewPointsByMacSet;
+    TreeMap<Long,ViewPoint> viewPointsByTimestamp;
 
     ViewPointSet() {
-	viewPoints = new TreeMap<SortedVector<String>,ViewPoint>();
+	viewPointsByMacSet = new TreeMap<SortedVector<String>,ViewPoint>();
+	viewPointsByTimestamp = new TreeMap<Long,ViewPoint>();
     }
     
     void add(SortedVector<String> macs, long timestamp, TreeMap readingSet,
@@ -18,12 +23,39 @@ public class ViewPointSet {
 	if(macs == null) return;
 
 	ViewPoint vp;
-	if(viewPoints.containsKey(macs)) {
-	    vp = viewPoints.get(macs);
+	if(viewPointsByMacSet.containsKey(macs)) {
+	    vp = viewPointsByMacSet.get(macs);
 	} else {
 	    vp = new ViewPoint(macs);
-	    viewPoints.put(macs, vp);
+	    viewPointsByMacSet.put(macs, vp);
 	}
 	vp.addReadingSet(timestamp, readingSet, location);
     }
+
+    void add(Measurement measurement) {
+	
+    }
+
+    ViewPoint getClosestMatchingViewPoint(SortedVector<String> macSet) {
+	if(Debug.on) Debug.println(ModuleName, Debug.WARNING,
+				   "Getting closest match...");
+
+	ViewPoint match = viewPointsByMacSet.get(macSet);
+ 	
+	if(match == null) {
+	    for(SortedVector<String> sv : viewPointsByMacSet.keySet())
+		if(sv.compareTo(macSet) < 0) {
+		    if(Debug.on)
+			Debug.println(ModuleName, Debug.WARNING,
+				      "Following macSet: " + sv.toString());
+		}
+	}
+
+	return match;
+    }
+
+    void indexByMacSet() {
+	
+    }
 }
+
