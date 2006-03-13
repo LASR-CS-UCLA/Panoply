@@ -232,8 +232,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 			
 	    assert brb != null : "brb != null";
 			
-	    brs = brb.toArray();
-	    if(brs == null) {
+	    if(brb.toArray() == null) {
 		if(Debug.on)
 		    Debug.println(ModuleName, Debug.WARNING,
 				  "BeaconReadingBuffer is empty. " +
@@ -242,18 +241,23 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		continue;
 	    }
 			
-	    if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,
-				       "BeaconReadingBuffer Size: " +
-				       brs.length);
 	    
 	    switch(version) {
 	    case 0:
-		Debug.println(ModuleName, Debug.WARNING,
-			      "No version specified in Panoply.properties\n" +
-			      "Please set SemanticLocationMapperVersion\n" + 
-			      "Using version 4");
+		if(Debug.on) {
+		    Debug.println(ModuleName, Debug.WARNING,
+				  "No version specified in " + 
+				  "Panoply.properties");
+		    Debug.println(ModuleName, Debug.WARNING,
+				  "Please set SemanticLocationMapperVersion");
+		    Debug.println(ModuleName, Debug.WARNING,
+				  "Using version 4");
+		}
 	    case 4:
-		winner = estimateLocation04(brs);
+		if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,
+					   "BeaconReadingBuffer Size: " +
+					   brb.toArray().length);
+		winner = estimateLocation04(brb.toArray());
 		break;
 	    case 5:
 		winner = estimateLocation05(brs);
@@ -400,8 +404,9 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	//HashMap<String,Double> numVotes = new HashMap<String,Double>();
 	//numVotes.put(TheVoid, 1d);
 
+	ViewPoint viewPoint;
 	TreeMap<String,Double> readingSet = new TreeMap<String,Double>();
-
+	
 	Vector<String> winners;
 	String winner;
 
@@ -427,9 +432,20 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	//	  "Searching " + db.listLocations().size() +
 	//	  " locations for MAC: " + mac);
 	
-		
+	viewPoint = db.getClosestMatchingViewPoint(readingSet);
+	if(viewPoint == null) {
+	    if(Debug.on) {
+		Debug.println(ModuleName, Debug.DETAIL,
+			      "Considering readingSet: " +
+			      readingSet.toString());
+		Debug.println(ModuleName, Debug.MOREINFO,
+			      "No acceptable match found. " + 
+			      "Location is TheVoid.");
+	    }
+	    return TheVoid;
+	}
 
-	winners = tallyVotes(readingSet);
+	winners = tallyVotes(viewPoint.checkReadingSet(readingSet));
 		
 	assert incumbent != null : "incumbent != null";
 	assert winners != null : "winners != null";

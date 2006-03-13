@@ -11,6 +11,9 @@ public class SparseMatrix<E> {
     }
     
     void set(int r, int c, E e) {
+	r = Math.abs(r);
+	c = Math.abs(c);
+
 	row = rows.get(r);
 	if(row == null) {
 	    row = new Vector<E>();
@@ -21,6 +24,9 @@ public class SparseMatrix<E> {
     }
 
     public E get(int r, int c) {
+	r = Math.abs(r);
+	c = Math.abs(c);
+
 	row = rows.get(r);
 	if(row == null)
 	    return null;
@@ -29,6 +35,9 @@ public class SparseMatrix<E> {
     }
 
     public E modify(int r, int c) {
+	r = Math.abs(r);
+	c = Math.abs(c);
+
 	E e;
 	e = get(r, c);
 	

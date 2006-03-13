@@ -65,6 +65,10 @@ public class Database {
 	return -1;
     }
 
+    ViewPoint getClosestMatchingViewPoint(TreeMap<String,Double> readingSet) {
+	return null;
+    }
+
     void printStats(String location) {
 	assert locationScenes.containsKey(location);
 	locationScenes.get(location).printStats();

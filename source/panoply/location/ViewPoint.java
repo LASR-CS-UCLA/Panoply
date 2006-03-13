@@ -7,7 +7,11 @@ import java.util.Vector;
 import panoply.utils.SortedVector;
 import panoply.utils.SparseMatrix;
 
+import panoply.utils.debug.*;
+
 public class ViewPoint {
+    final static String ModuleName = "ViewPoint";
+
     Vector<Long> timestamps;
     SortedVector<String> macs;
 
@@ -125,9 +129,14 @@ public class ViewPoint {
 	
 	assert probs1.keySet().equals(probs2.keySet());
 
-	for(String location : probs1.keySet())
+	for(String location : probs1.keySet()) {
 	    probs.put(location, probs1.get(location) + probs2.get(location));
-
+	    if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,
+				       "Adding " + probs1.get(location) +
+				       " and " + probs2.get(location) + 
+				       "for location: " + location);
+	}
+	
 	return probs;
     }
 
