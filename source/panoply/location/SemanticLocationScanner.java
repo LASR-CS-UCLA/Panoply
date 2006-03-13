@@ -147,6 +147,13 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
     public void recordMeasurement(BeaconMeasurement bm) {
 	WiFiReading wfr;
 	
+	if(bm == null) {
+	    if(Debug.on)
+		Debug.println(ModuleName, Debug.INFO,
+			      "BeaconMeasurement is null. Nothing to record.");
+	    return;
+	}
+
 	try {
 	    for(BeaconReading br : bm.getReadings()) {
 		wfr = (WiFiReading) br;
