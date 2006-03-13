@@ -27,6 +27,7 @@ import panoply.event.*;
 import panoply.sphere.*;
 import panoply.utils.BeaconReadingBuffer;
 import panoply.utils.debug.*;
+import panoply.utils.SortedVector;
 
 public class SemanticLocationMapper extends EventReceiver implements Runnable {
     final static String ModuleName = "SemanticLocationMapper";
@@ -260,6 +261,13 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		winner = estimateLocation04(brb.toArray());
 		break;
 	    case 5:
+		if(brs == null) {
+		    if(Debug.on) Debug.println(ModuleName, Debug.WARNING,
+					       "brs == null. " +
+					       "Cannot estimate location. " +
+					       "Continuing...");
+		    continue;
+		}
 		winner = estimateLocation05(brs);
 		break;
 	    default:
@@ -406,7 +414,8 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 
 	ViewPoint viewPoint;
 	TreeMap<String,Double> readingSet = new TreeMap<String,Double>();
-	
+	SortedVector<String> macSet = new SortedVector<String>();
+
 	Vector<String> winners;
 	String winner;
 
@@ -426,13 +435,14 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		Debug.println(ModuleName, Debug.WARNING,
 			      "Clobbering readingSet entry for " + mac);
 	    readingSet.put(mac, rssi);
+	    macSet.insert(mac);
 	}
 	//	if(Debug.on)
 	//  Debug.println(ModuleName, Debug.DETAIL,
 	//	  "Searching " + db.listLocations().size() +
 	//	  " locations for MAC: " + mac);
 	
-	viewPoint = db.getClosestMatchingViewPoint(readingSet);
+	viewPoint = db.getClosestMatchingViewPoint(macSet);
 	if(viewPoint == null) {
 	    if(Debug.on) {
 		Debug.println(ModuleName, Debug.DETAIL,
