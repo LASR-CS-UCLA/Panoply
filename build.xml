@@ -32,7 +32,9 @@ Any modifications will be overwritten.
 <target depends="init" name="build">
 <echo message="${ant.project.name}: ${ant.file}"/>
 <javac destdir="bin">
-<!--compilerarg value="-Xlint:unchecked"/-->
+<!--
+<compilerarg value="-Xlint:unchecked"/>
+-->
 <compilerarg value="-g:source,lines,vars"/>
 <src path="source"/>
 <!--exclude name="panoply/policy/"/-->
