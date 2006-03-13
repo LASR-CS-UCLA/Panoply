@@ -272,42 +272,57 @@ public class TraceProcessor {
 	distribution = new Distribution<String>();
 
 	ViewPoint viewPoint;
-	SortedVector<String> macSet = null;
-	TreeMap<String,Double> readingSet = null;
+	SortedVector<String> macSet = new SortedVector<String>();
+	TreeMap<String,Double> readingSet = new TreeMap<String,Double>();
 	TreeMap<String,Double> votes;
 	Vector<String> winners;
+
+	long lastTimestamp = 0;
 
 	try {
 	    st = new StreamTokenizer(new FileReader(f));
 	    st.ordinaryChars(' ','~');
 	    st.wordChars(' ','~');
-	    
-	    while(st.nextToken() != StreamTokenizer.TT_EOF) {
+	    st.nextToken();
+
+	    while(st.ttype != StreamTokenizer.TT_EOF) {
 		if(Debug.on) 
 		    Debug.println("TraceProcessor", Debug.DETAIL,
 				  "Playing: " + location +
 				  " line: " + st.lineno());
-		parseLine();
+
+		macSet.clear();
+		readingSet.clear();
 		
+		do{
+		    parseLine();
+		    macSet.insert(mac);
+		    readingSet.put(mac, rssi);
+		    lastTimestamp = timestamp;
+		} while(st.nextToken() != StreamTokenizer.TT_EOF &&
+			lastTimestamp == Long.parseLong(st.sval));
+					
 		
 		viewPoint = db.getClosestMatchingViewPoint(macSet);
-		votes = viewPoint.checkReadingSet(readingSet);
-		winners = SemanticLocationMapper.tallyVotes(votes);
-		
-		
-		/*tallyVotes.db.checkReading(timestamp,
-					   mac,
-					   rssi,
-					   location);*/
-
-		for(String winner : winners) {
-		    distribution.insert(winner);
+		if(viewPoint == null) {
+		    if(Debug.on)
+			Debug.println(ModuleName, Debug.WARNING,
+				      "Couldn't find acceptable match.");
+		    distribution.insert("TheVoid");
+		} else {
+		    votes = viewPoint.checkReadingSet(readingSet);
+		    winners = SemanticLocationMapper.tallyVotes(votes);
+		    
+		    for(String winner : winners) {
+			distribution.insert(winner);
+		    }
 		}
 	    }
 	    
 	} catch(Exception e) {
 	    e.printStackTrace();
 	}
+	System.out.println(distribution.toString());
     }
 
     /**

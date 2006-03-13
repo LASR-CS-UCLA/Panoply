@@ -12,7 +12,7 @@ import panoply.sphere.*;
 public class SemanticLocationScannerApp extends SphereApp {
     String[] commands = {"beginScan", "endScan", "beginAntiScan", 
 			 "pauseScan", "resumeScan", "abortScan",
-			 "beginTag", "endTag", "processTraces"};
+			 "beginTag", "endTag", "processTraces", "playTrace"};
 
     SpherePrefs sp;
 

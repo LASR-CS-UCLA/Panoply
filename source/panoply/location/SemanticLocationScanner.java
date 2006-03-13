@@ -282,6 +282,10 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 	new TraceProcessor(databaseDirName).processTraces();
     }
 
+    public void playTrace(String trace) {
+	new TraceProcessor(databaseDirName).playTrace(trace);
+    }
+
     public void processCommand(String s) {
 	assert s != null : "s != null";
 	StringTokenizer st = new StringTokenizer(s);
@@ -308,6 +312,8 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 		endTag();
 	    } else if(cmd.equalsIgnoreCase("processTraces")) {
 		processTraces();
+	    } else if(cmd.equalsIgnoreCase("playTrace")) {
+		playTrace(st.nextToken());
 	    } else {
 		System.out.println("Unrecognized command: \"" + cmd + "\""); 
 	    }
