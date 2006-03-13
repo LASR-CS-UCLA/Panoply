@@ -20,7 +20,7 @@ public class SparseMatrix<E> {
 	row.set(c, e);
     }
 
-    E get(int r, int c) {
+    public E get(int r, int c) {
 	row = rows.get(r);
 	if(row == null)
 	    return null;

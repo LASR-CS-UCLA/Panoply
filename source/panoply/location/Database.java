@@ -10,9 +10,11 @@ import java.lang.Double;
 
 import java.util.HashMap;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.Vector;
 
 import panoply.utils.debug.*;
+import panoply.utils.SortedVector;
 
 public class Database {
     final static String ModuleName = "Database";
@@ -22,6 +24,8 @@ public class Database {
 
     HashMap<String,AccessPoint> accessPoints;
     HashMap<String,LocationScene> locationScenes;
+
+    ViewPointSet viewPoints;
 
     public Database() {
 	boolean assertionsEnabled = false;
@@ -36,6 +40,7 @@ public class Database {
 
 	accessPoints = new HashMap<String,AccessPoint>();
 	locationScenes = new HashMap<String,LocationScene>();
+	viewPoints = new ViewPointSet();
     }
 
     void addReading(long timestamp, String mac, Double rssi, String location) {
@@ -110,6 +115,10 @@ public class Database {
 	long timestamp;
 	Double rssi;
 	String location;
+
+	long lastTimestamp = 0;
+	SortedVector<String> macs = null;
+	TreeMap<String,Double> readingSet = null;
 	
 	for(String mac : dbFiles.keySet()) {
 	    if(Debug.on) Debug.println(ModuleName, Debug.EXTRAINFO,
@@ -138,6 +147,17 @@ public class Database {
 		    
 		    ap.addReading(timestamp, rssi, location);
 		    updateLocationScene(location, mac, ap);
+
+		    if(lastTimestamp != timestamp) {
+			viewPoints.add(macs, lastTimestamp,
+				       readingSet, location);
+			macs = new SortedVector<String>();
+			readingSet = new TreeMap<String,Double>();
+			lastTimestamp = timestamp;
+		    }
+		    macs.insert(mac);
+		    assert !readingSet.containsKey(mac);
+		    readingSet.put(mac, rssi);
 		}
 		if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,
 					   "ap has " +

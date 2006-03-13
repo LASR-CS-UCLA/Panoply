@@ -12,9 +12,11 @@ import java.lang.String;
 import java.net.URL;
 
 import java.util.concurrent.PriorityBlockingQueue;
+import java.util.AbstractMap;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.Vector;
 
 import org.placelab.core.BeaconMeasurement;
@@ -243,29 +245,24 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	    if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,
 				       "BeaconReadingBuffer Size: " +
 				       brs.length);
-			
-	    /*	    switch(version) {
+	    
+	    switch(version) {
 	    case 0:
 		Debug.println(ModuleName, Debug.WARNING,
 			      "No version specified in Panoply.properties\n" +
 			      "Please set SemanticLocationMapperVersion\n" + 
-			      "Using version 1");
-	    case 1:
-		//winner = estimateLocation01(brs);
-		break;
-	    case 2:
-		winner = estimateLocation02(brs);
-		break;
-	    case 3:
-		winner = estimateLocation03(brs);
+			      "Using version 4");
 	    case 4:
-		winner = estimateLocation03(brs);
+		winner = estimateLocation04(brs);
+		break;
+	    case 5:
+		winner = estimateLocation05(brs);
 		break;
 	    default:
 		assert false : "version is valid";
-		}*/
+	    }
 
-	    winner = estimateLocation(brs);
+	    //	    winner = estimateLocation(brs);
 	    assert winner != null : "winner != null";
 	    
 	    result = new String[2];
@@ -284,7 +281,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	    Debug.println(ModuleName, Debug.INFO, ModuleName + " stopped");
     }
 	
-    public String estimateLocation(BeaconReading[] brs) {
+    public String estimateLocation04(BeaconReading[] brs) {
 	WiFiReading wfr;
 	String mac;
 	int signalStrength;
@@ -388,13 +385,83 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	return winner;
     }
 
-    public Vector<String> tallyVotes(HashMap<String,Double> locVotes,
-				     HashMap<String,Double> numVotes) {
+    public String estimateLocation05(BeaconReading[] brs) {
+	WiFiReading wfr;
+	String mac;
+	double rssi;
+
+	//LocationProfile lp;
+	//double median;
+	//double standardDeviation;
+
+	//HashMap<String,Double> locVotes = new HashMap<String,Double>();
+	//locVotes.put(TheVoid, voidThreshold);
+	//double vote;
+	//HashMap<String,Double> numVotes = new HashMap<String,Double>();
+	//numVotes.put(TheVoid, 1d);
+
+	TreeMap<String,Double> readingSet = new TreeMap<String,Double>();
+
+	Vector<String> winners;
+	String winner;
+
+	for(BeaconReading br : brs) {
+	    wfr = (WiFiReading) br;
+
+	    mac = wfr.getBssid();
+	    rssi = wfr.getRssi();
+
+	    if(!db.containsMac(mac)) {
+		if(Debug.on)
+		    Debug.println(ModuleName, Debug.EXTRAINFO,
+				  "MAC: "+ mac+" not in database");
+	    }
+	    
+	    if(Debug.on && readingSet.containsKey(mac))
+		Debug.println(ModuleName, Debug.WARNING,
+			      "Clobbering readingSet entry for " + mac);
+	    readingSet.put(mac, rssi);
+	}
+	//	if(Debug.on)
+	//  Debug.println(ModuleName, Debug.DETAIL,
+	//	  "Searching " + db.listLocations().size() +
+	//	  " locations for MAC: " + mac);
+	
+		
+
+	winners = tallyVotes(readingSet);
+		
+	assert incumbent != null : "incumbent != null";
+	assert winners != null : "winners != null";
+	assert winners.size() > 0 : "winners.size() > 0";
+
+	if(winners.size() == 1) {
+	    winner = winners.firstElement();
+	} else if(winners.contains(incumbent)) {
+	    if(Debug.on)
+		Debug.print(ModuleName, Debug.INFO,
+			    "Resolved tie.  Incumbent wins.");
+	    winner = incumbent;
+	} else {
+	    if(Debug.on)
+		Debug.print(ModuleName, Debug.INFO, 
+			    "Unresolved tie.  Picking arbitrarily.");
+	    winner = winners.firstElement();
+	}
+	
+	if(winner.equals(TheVoid))
+	    voidThreshold = voidExitThreshold;	
+	else
+	    voidThreshold = voidEntryThreshold;
+	
+	return winner;
+    }
+
+    public Vector<String> tallyVotes(AbstractMap<String,Double> locVotes,
+				     AbstractMap<String,Double> numVotes) {
 	double maxVotes = 0;
 	double votes;
 	Vector<String> winners = new Vector<String>();
-		
-	
 
 	for(String location : locVotes.keySet()) {
 	    votes = locVotes.get(location) / numVotes.get(location);
@@ -425,6 +492,39 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	return winners;
     }
 	
+    public Vector<String> tallyVotes(TreeMap<String,Double> locVotes) {
+	double maxVotes = 0;
+	double votes;
+	Vector<String> winners = new Vector<String>();
+	
+	for(String location : locVotes.keySet()) {
+	    votes = locVotes.get(location);
+			
+	    if(Debug.on) Debug.println(ModuleName, Debug.EXTRAINFO,
+				       "Tallying votes: " + votes +
+				       "\t" + location);
+			
+	    if(maxVotes < votes) {
+		maxVotes = votes;
+		winners.clear();
+		winners.add(location);
+	    } else if(maxVotes == votes){
+		winners.add(location);
+	    }
+	}
+		
+	if(Debug.on) {
+	    String result = "";
+	    for(String winner : winners) {
+		result += "\t" + winner + " has ";
+		result += locVotes.get(winner) + " votes\n";
+	    }
+	    Debug.print(ModuleName, Debug.INFO, result);
+	}
+		
+	return winners;
+    }
+
     public String lookupSSID(String location) {
 	return locSSIDs.get(location);
     }
