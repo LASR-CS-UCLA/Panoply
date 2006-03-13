@@ -149,9 +149,11 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 	
 	if(bm == null) {
 	    if(Debug.on)
-		Debug.println(ModuleName, Debug.INFO,
-			      "BeaconMeasurement is null. Nothing to record.");
-	    return;
+		Debug.println(ModuleName, Debug.WARNING,
+			      "BeaconMeasurement is null. " +
+			      "THIS SHOULDN'T EVER HAPPEN.");
+	    System.exit(-1);
+	    //return;
 	}
 
 	try {

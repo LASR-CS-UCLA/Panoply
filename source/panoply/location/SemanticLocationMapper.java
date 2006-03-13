@@ -215,6 +215,10 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	    assert event != null : "event != null";
 			
 	    bm = (BeaconMeasurement) event.getAttachment();
+	    if(Debug.on && bm == null)
+		Debug.println(ModuleName, Debug.WARNING,
+			      "BeaconMeasurement is null. " +
+			      "THIS SHOULDN'T EVER HAPPEN.");
 	    brs = bm.getReadings();
 			
 	    if(Debug.on && brs == null) {
