@@ -3,7 +3,7 @@ package panoply.utils;
 import java.util.Iterator;
 import java.util.Vector;
 
-public class SortedVector<E extends Comparable<E>> extends Vector<E> {
+public class SortedVector<E extends Comparable<E>> extends Vector<E> implements Comparable {
     // inserts an object in sorted order, sorted by its compareTo method
     // object is inserted before the first object greater than itself
     // returns the index of the insertion point
@@ -14,6 +14,16 @@ public class SortedVector<E extends Comparable<E>> extends Vector<E> {
 	return i;
     }
 
+    public int compareTo(Object o) {
+	Vector v = (Vector) o;
+	int c = v.size() - size();
+	
+	for(int i = 0; c == 0 && i < size(); ++i)
+	    c = get(i).compareTo((E)v.get(i));
+
+	return c;
+    }
+    
     public String toString() {
 	StringBuffer sb = new StringBuffer();
         Iterator<E> i = iterator();
