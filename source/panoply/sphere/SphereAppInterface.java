@@ -16,7 +16,7 @@ public class SphereAppInterface implements Runnable {
 
     
     public void run() {
-        Thread t = new Thread(new SphereAppMgr(this));
+        Thread t = new Thread(new SphereAppMgr(this),"SphereAppMgr");
     	t.start();
     }
 
@@ -42,7 +42,8 @@ class SphereAppMgr extends Thread {
     }
     
     public void run() {
-        Thread t;
+        System.out.println("SphereAppMgr starting");
+		Thread t;
 	//Open a server socket and wait for incoming connections
 	
 	try {
@@ -55,15 +56,11 @@ class SphereAppMgr extends Thread {
 	}
 	
 	catch(Exception e) {
-        if(e instanceof BindException) {
-            if(Debug.on)
-                Debug.println("Local sphere already exists! No need to create a new one.");
-        }
-        else
-            e.printStackTrace();
+		e.printStackTrace();
+            
 	}
 	
-	
+	System.out.println("SphereAppMgr exiting");
     }
 
     protected void finalize() {

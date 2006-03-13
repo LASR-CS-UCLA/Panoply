@@ -28,9 +28,10 @@ public class SortedVector<E extends Comparable<E>> extends Vector<E> implements 
 	if(size() > biggerSet.size())
 	    return false;
 
-	for(E e : this)
+	for(E e : this) {
 	    if(!biggerSet.contains(e))
 		return false;
+		}	
 	return true;
     }
 

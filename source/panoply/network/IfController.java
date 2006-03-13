@@ -37,9 +37,23 @@ public class IfController {
         this.bc = bc;
         this.nm = nm;
         
-        ConfigureInterface(device, "i," + ip.getHostAddress() + ",g,"
-                + gw.getHostAddress() + ",b," + bc.getHostAddress() + ",n,"
-                + nm.getHostAddress() + ",|");
+		StringBuffer args = new StringBuffer();
+		if(ip!=null) args.append("i,"+ip.getHostAddress());
+		if(gw!=null) {
+			if(ip!=null) args.append(",");
+			args.append("g,"+gw.getHostAddress());
+		}
+		if(bc!=null) {
+			if(gw!=null||ip!=null) args.append(",");
+			args.append("b,"+bc.getHostAddress());
+		}
+		if(nm!=null) {
+			if(bc!=null||gw!=null||ip!=null) args.append(",");
+			args.append("n,"+nm.getHostAddress());
+		}
+		
+		args.append(",|");
+        ConfigureInterface(device, args.toString());
         
     }
     

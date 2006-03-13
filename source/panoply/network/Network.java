@@ -4,6 +4,7 @@ import java.io.*;
 import java.net.*;
 import java.util.*;
 import panoply.network.NetworkUtils;
+import panoply.utils.debug.Debug;
 
 
 public class Network implements Serializable {
@@ -33,7 +34,16 @@ public class Network implements Serializable {
     public Network(String name, String iface) throws NoSuchElementException {  
             networktype=SPHERE;
         	networkname = name;
-            gateway = NetworkUtils.getBoundAddress(iface);
+            try {
+				gateway = NetworkUtils.getBoundAddress(iface);
+            } catch (NoSuchElementException nsee) {
+				IfController ifcon = new IfController(iface);
+				try {
+					ifcon.SetIfParameters(InetAddress.getByName("169.254.1.1"),null,null,null);
+				} catch (UnknownHostException e) {
+					if(Debug.on) Debug.print("IfController",Debug.WARNING,"Can't assign link local address");
+				}
+            }
             touch();
         }	
 
@@ -241,7 +251,10 @@ public class Network implements Serializable {
     }
     
     public String gwString() {
-        return new String(gateway.toString() + ":"+port);
+		final String empty = "";
+		if(gateway!=null)
+		return new String(gateway.toString() + ":"+port);
+		else return empty;
     }
     
   

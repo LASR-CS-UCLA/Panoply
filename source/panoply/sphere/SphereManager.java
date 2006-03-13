@@ -70,11 +70,13 @@ public class SphereManager extends EventReceiver implements Runnable {
         sphereclass = SpherePrefs.getProperty("SphereClass");
         if(sphereclass == null) throw new SphereConfigurationException("No SphereClass specified!");
         //if(sphereclass.equals("device") || sphereclass.equals("physical")) {
-            sai = new SphereAppInterface(this);
+        
+		System.out.println("Starting SphereAppInterface");
+		sai = new SphereAppInterface(this);
 	    
 	    Thread saithread = new Thread(sai,"SphereAppInterface");
 	    saithread.start();
-        //}
+        
 		while(!esibound) try {Thread.sleep(250); } catch (InterruptedException ie) {}
 		sid.ip = netif.ourip;
 		sid.port = esi.getPort();

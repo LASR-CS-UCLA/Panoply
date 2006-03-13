@@ -81,7 +81,8 @@ public class DiscoveryManager implements Runnable {
                 routeavail = dm.sif.routeAvailable();
                 Debug.println("DiscoveryManager", Debug.DETAIL,"recvpkts : " + recvpkts + ", dm.sif.isWireless: " + dm.sif.isWireless + ", islinked: " + islinked +", paused: " + paused +  ", hasRoute() is " + hasroute); 
                 if(dm.sif.isWireless) islinked = dm.sif.isLinked();
-                if(dm.sif.isBound && (recvpkts || (dm.sif.isWireless && islinked) || (hasroute && routeavail)) && !paused) {
+                //if(dm.sif.isBound && (recvpkts || (dm.sif.isWireless && islinked) || (hasroute && routeavail)) && !paused) {
+				if(dm.sif.isBound &&  (hasroute && routeavail) && !paused) {
                     if(!hasconnection) { //transition from disconnected to connected
 						if(Debug.on) Debug.println("DiscoveryManager: Acquired connectivity.");
                         dm.queueEvent(new ConnectivityUpdate(new EventSubType(EventSubType.SUCCESS)));
@@ -90,7 +91,7 @@ public class DiscoveryManager implements Runnable {
                     }
                     
                     try {
-                        Thread.sleep(5000); //TODO: make this configurable
+                        Thread.sleep(2000); //TODO: make this configurable
                     } catch (InterruptedException e) {
                         e.printStackTrace();
                     }
@@ -114,7 +115,7 @@ public class DiscoveryManager implements Runnable {
                         start(DiscoveryControl.PHY);
                     }
                     try {Thread.sleep(5000);}catch (InterruptedException e){}
-                }
+                } //end of looking for connectivity
                 
             }
             try {Thread.sleep(5000);}catch (InterruptedException e){}

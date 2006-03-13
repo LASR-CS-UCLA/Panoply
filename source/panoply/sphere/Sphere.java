@@ -59,7 +59,6 @@ public class Sphere extends EventReceiver {
 					"No SphereName specified in properties!");
 		}
 
-		System.out.println("Starting Sphere " + spherename);
 
 		mainsphere = this;
 		SpherePrefs.mainsphere = this;
@@ -175,6 +174,7 @@ public class Sphere extends EventReceiver {
 		// CommunityProbe cb = new CommunityProbe(spheremgr);
 
 		String strarr[] = new String[1];
+		System.out.println("Launching default apps");
 
 		String defaultapps = SpherePrefs.getProperty("DefaultApps");
 		if (defaultapps != null) {
@@ -211,7 +211,7 @@ public class Sphere extends EventReceiver {
 			}
 
 		}
-
+		System.out.println("Waiting for Doorman to launch...");
 		while (sphere.spheremgr.dmlaunched != true) {
 
 			try {
@@ -220,6 +220,7 @@ public class Sphere extends EventReceiver {
 
 			}
 		}
+		System.out.println("Doorman launched.");
 		System.out.println("Autojoining parents");
 		String parents = SpherePrefs.getProperty("ParentSpheres");
 

@@ -483,7 +483,9 @@ class SphereHandleQueueService implements Runnable {
 					e.printStackTrace();
 				}
 			} else {
-				eventQueue.offer(event);
+				if(Debug.on) Debug.println("SphereHandleQueueService",Debug.DETAIL,
+				"Event not sent--tossed");
+				//eventQueue.offer(event);
 				//TODO: trigger later delivery
 			}
 		}

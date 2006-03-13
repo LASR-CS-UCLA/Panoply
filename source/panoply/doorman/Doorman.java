@@ -168,8 +168,9 @@ public class Doorman extends EventReceiver implements Runnable {
                                         if(configure) {
 											//System.out.println("Doorman: Setting wireless SSID to " + je.getNetwork().networkName());
 											if(Debug.on) Debug.println("Doorman",Debug.INFO,"Setting wireless SSID to " + je.getNetwork().networkName());
-                                            											WiFiController wf = new WiFiController(nif.getDisplayName());
-                                            wf.SetWiFiParameters(je.getNetwork().networkName());
+											WiFiController wf = new WiFiController(nif.getDisplayName());
+                                            wf.SetWiFiParameters("foo");
+											wf.SetWiFiParameters(je.getNetwork().networkName());
                                         }
                                         else 
                                             if(Debug.on) Debug.println("Doorman",Debug.INFO,"Would have set wireless SSID to " + je.getNetwork().networkName());

@@ -117,7 +117,7 @@ public class ViewPoint {
     }
 
     TreeMap<String,Double> checkReadingSet(TreeMap<String,Double> readingSet) {
-	TreeMap<String,Double> probabilties = new TreeMap<String,Double>();
+	TreeMap<String,Double> probabilities = new TreeMap<String,Double>();
 	SortedVector<String> macs = new SortedVector<String>();
 	TreeMap<String,Double> pair = new TreeMap<String,Double>();
 
@@ -128,16 +128,19 @@ public class ViewPoint {
 	SortedVector<String> intersection = macs.intersection(this.macs);
 
 	double total = 0;
+
 	for(SortedVector<String> sv : allPairs(intersection)) {
 	    pair.clear();
 	    for(String mac : sv)
 		pair.put(mac, readingSet.get(mac));
 	    			   
-	    incrementProbs(probabilties, getPairProbs(pair));
+	    incrementProbs(probabilities, getPairProbs(pair));
 	    ++total;
 	}
-	
-	return avgProbs(probabilties, total);
+
+	TreeMap<String,Double> retval = avgProbs(probabilities,total);
+
+	return retval;
     }
 
     void incrementProbs(TreeMap<String,Double> oldProbs,

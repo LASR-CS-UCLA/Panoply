@@ -7,13 +7,17 @@ import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
 import java.net.SocketException;
+import java.net.UnknownHostException;
 import java.util.Enumeration;
+import java.util.NoSuchElementException;
 import java.util.StringTokenizer;
 import java.util.Vector;
 
+import panoply.network.IfController;
 import panoply.utils.debug.Debug;
 
 public class SphereInterface {
@@ -49,6 +53,9 @@ public class SphereInterface {
 				}
 				
 				if(Debug.on) Debug.println( ourip + " is bound to " + strnif );
+			
+            } else { //Assign a link local IP
+				
             }
         }
 
@@ -56,21 +63,28 @@ public class SphereInterface {
     }
 	
 	public void updateNif() {
+		InetAddress localadd = null;
 		try {
 		 nif = NetworkInterface.getByName(ifname);
 		 if(nif != null) {
 	            Enumeration<InetAddress> netenum = nif.getInetAddresses();
-	            //if the enum has any elements, there is at least one bound IP
-	            if(netenum.hasMoreElements()) { isBound = true;
-					ourip = netenum.nextElement();
-					while(netenum.hasMoreElements() && ourip.toString().lastIndexOf(':')>-1) {
-						ourip = netenum.nextElement() ;
+				try {
+					while(!(localadd instanceof Inet4Address)) {
+					localadd = netenum.nextElement();
 					}
-//					
-	            //if(Debug.on) Debug.println("SphereInterface",Debug.DETAIL, ourip + " is bound to " + strnif );
-	            } else isBound = false;
-		} else
-			isBound = false;
+					ourip = localadd;
+				} catch (NoSuchElementException nsee){
+					IfController ifcon = new IfController(ifname);
+					try {
+						ourip = InetAddress.getByName("169.254.1.1");
+						ifcon.SetIfParameters(ourip,null,null,null);
+					} catch (UnknownHostException e) {
+						if(Debug.on) Debug.print("IfController",Debug.WARNING,"Can't assign link local address");
+					}
+					
+				} 
+				isBound = true;
+		 }  else isBound = false;
 		}catch (SocketException se) {
 			if(Debug.on) Debug.println("SphereInterface",Debug.WARNING,"SocketException in updateNif()");
 		}
@@ -129,7 +143,7 @@ public class SphereInterface {
     public boolean routeAvailable() {
         if(gateway == null) return false;
         try {
-            if(gateway.isReachable(1000)) {
+            if(gateway.isReachable(2000)) {
                 return true;
             }
         } catch (IOException e) {

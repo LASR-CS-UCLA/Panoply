@@ -110,8 +110,8 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
  
 	
 	locSSIDs.put("TheVoid", "UCLAWLAN");
-	locSSIDs.put("TheVoid", "");
-	locSSIDs.put("BoelterGarden", "CSD");
+	//locSSIDs.put("TheVoid", "");
+	locSSIDs.put("BoelterGarden", "UCLAWLAN");
 	locSSIDs.put("InvertedFountain", "UCLAWLAN");
 	locSSIDs.put("JanssSteps", "UCLAWLAN");
 	//locSSIDs.put("LASR", "UCLAWLAN");
@@ -120,16 +120,18 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	locSSIDs.put("LASR", "panoply");
 	locSSIDs.put("LASR-B", "panoply");
 	locSSIDs.put("Powell", "UCLAWLAN");
+	locSSIDs.put("Janss", "UCLAWLAN");
+	locSSIDs.put("Royce", "UCLAWLAN");
 	locSSIDs.put("RoyceSteps", "UCLAWLAN");
 	locSSIDs.put("JerrysOffice", "CSD");
 	locSSIDs.put("BombShelter", "UCLAWLAN");
-	locSSIDs.put("Kleinrock", "CSD");
+	locSSIDs.put("Kleinrock", "UCLAWLAN");
 	locSSIDs.put("KevinsApartment", "saltair");
 	locSSIDs.put("KevinsLivingRoom", "saltair");
 	locSSIDs.put("KevinsDiningRoom", "saltair");
 
 	locSSIDs.put("KevinsBedroom", "saltair");
-	locSSIDs.put("Boelter4750", "CSD");
+	//locSSIDs.put("Boelter4750", "CSD");
 	locSSIDs.put("Cacao","cacao");
     }
     
@@ -242,7 +244,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		continue;
 	    }
 			
-	    
+
 	    switch(version) {
 	    case 0:
 		if(Debug.on) {
@@ -437,6 +439,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	    readingSet.put(mac, rssi);
 	    macSet.insert(mac);
 	}
+
 	//	if(Debug.on)
 	//  Debug.println(ModuleName, Debug.DETAIL,
 	//	  "Searching " + db.listLocations().size() +

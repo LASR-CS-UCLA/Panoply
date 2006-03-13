@@ -88,8 +88,10 @@ public class CommandLineInterface extends Interface {
 					System.out.println("IP: " + SphereID.getLocalSID().getIP().getHostName() + ":"+ SphereID.getLocalSID().getPort());
 				} else if (s.startsWith("reloaddb")) {
 				    String databaseDirName = s.replaceFirst("reloaddb","").trim();
-				    if(databaseDirName.equals(""))
-					SpherePrefs.getMainSphere().getSpheremgr().semanticlocationmapper.reloadDB();
+				    if(databaseDirName.equals("")) {
+						assert(SpherePrefs.getMainSphere().getSpheremgr().semanticlocationmapper!=null);
+						SpherePrefs.getMainSphere().getSpheremgr().semanticlocationmapper.reloadDB();
+				    }
 				    else
 					SpherePrefs.getMainSphere().getSpheremgr().semanticlocationmapper.reloadDB(databaseDirName);
 				    continue;

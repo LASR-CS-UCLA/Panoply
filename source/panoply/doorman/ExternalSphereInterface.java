@@ -35,7 +35,6 @@ public class ExternalSphereInterface implements Runnable {
     ServerSocket ss;
     SSLServerSocketFactory ssfactory;
     SSLContext sslctx;
-    ServerSocket ssock;
     Network esinet;
     SphereManager sm;
     Doorman dm;
@@ -50,7 +49,8 @@ public class ExternalSphereInterface implements Runnable {
             esinet.setPort(port); // ESI port
             addrbound = true;
         } catch (NoSuchElementException nsee) {
-            //Interface is not yet bound to an address
+			nsee.printStackTrace();
+			//Interface is not yet bound to an address
         }
         this.dm = dm;
         this.sm = sm;
@@ -94,6 +94,18 @@ public class ExternalSphereInterface implements Runnable {
             } else {
 				System.out.println("ESI: rebind");
                 esl.kill();
+				
+				while (esl.eslthread.isAlive()) {
+					try {
+						Thread.sleep(250);
+					} catch (InterruptedException ie) {}
+				}
+				try {
+				ss.close();
+				} catch (IOException ie) {
+					if(Debug.on) Debug.println("ExternalSphereInterface",Debug.INFO,
+							"Error closing server socket in rebind()");
+				}
 				try {
 					sm.netif.updateNif();
 					esinet.setGateway(sm.netif.ourip);

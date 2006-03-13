@@ -110,7 +110,14 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface {
 					   "Dropping empty measurement");
 		return;
 	    }
-	    
+		
+		if(m.numberOfReadings() == 1) { 
+			if(Debug.on) Debug.println(ModuleName, Debug.WARNING,
+						   "Dropping singleton measurement");
+			return;
+	    }
+		
+		
 	    evt = new Event(new EventType(EventType.EXTERNAL),
 			    new EventSubType(EventSubType.DISCOVERY));
 	    evt.setAttachment(m);
