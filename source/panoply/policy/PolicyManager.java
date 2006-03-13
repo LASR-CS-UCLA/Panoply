@@ -164,7 +164,18 @@ public class PolicyManager extends EventReceiver implements Runnable {
                         Object att = evt.getAttachment();
                         if(att instanceof String)
                         {
-                            
+                            PolicyEngine peng;
+                            if(!connectionMap.isEmpty())
+                                peng = ((Negotiation) (connectionMap.get(connectionMap.keys().nextElement()))).controller.pEngine;
+                            else
+                                peng = new PolicyEngine("");
+                            String query = att.toString();
+                            QueryResult qr;
+                            if(peng.getKB().equals(""))
+                                qr = peng.queryResult(SpherePrefs.getProperty("DefaultPolicyDatabase"),query);
+                            else
+                                qr = peng.queryResult("",query);
+                            // Send a PolicyEvent back to the requestor
                         }
                         else if (att instanceof Event)
                         {
