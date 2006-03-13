@@ -12,6 +12,8 @@ import panoply.utils.debug.*;
 public class ViewPoint {
     final static String ModuleName = "ViewPoint";
 
+    final static int chunkiness = 10;
+
     Vector<Long> timestamps;
     SortedVector<String> macs;
 
@@ -40,8 +42,8 @@ public class ViewPoint {
 
 	// assert macs.size() == readingSet.size();
 	for(SortedVector<String> sv : matrices.keySet()) {
-	    row = readingSet.get(sv.get(0)).intValue();
-	    col = readingSet.get(sv.get(1)).intValue();
+	    row = readingSet.get(sv.get(0)).intValue()/chunkiness;
+	    col = readingSet.get(sv.get(1)).intValue()/chunkiness;
 	    
 	    updateMatrix(sv, row, col, location);
 	    //	    updateWeight(sv);
@@ -83,8 +85,8 @@ public class ViewPoint {
 	for(String mac : readings.keySet())
 	    sv.insert(mac);
 
-	int row = readings.get(sv.get(0)).intValue();
-	int col = readings.get(sv.get(1)).intValue();
+	int row = readings.get(sv.get(0)).intValue()/chunkiness;
+	int col = readings.get(sv.get(1)).intValue()/chunkiness;
 	
 	TreeMap<String,Integer> entry = matrices.get(sv).fuzzyGet(row, col);
 	

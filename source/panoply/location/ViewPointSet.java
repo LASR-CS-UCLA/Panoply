@@ -61,7 +61,7 @@ public class ViewPointSet {
 	if(Debug.on)
 	    Debug.println(ModuleName, Debug.EXTRAINFO,
 			  "Can't find exact match.");
-	match = getSubset(macSet, 1);
+	match = getSubset(macSet, 2);
 	
 	if(match != null) {
 	    if(Debug.on)
@@ -70,7 +70,7 @@ public class ViewPointSet {
 	    return match;
 	}
 	
-	match = getSuperset(macSet, 1);
+	match = getSuperset(macSet, 2);
 	if(match != null) {
 	    if(Debug.on)
 		Debug.println(ModuleName, Debug.EXTRAINFO,
@@ -78,11 +78,14 @@ public class ViewPointSet {
 	    return match;
 	}
 	
-	match = getSubstitution(macSet, 1, 0);
+	match = getSubstitution(macSet, 3, 2);
 		
 	if(Debug.on && match != null)
 	    Debug.println(ModuleName, Debug.EXTRAINFO,
 			  "Found substitution match: ");// + match.toString());
+	else if(Debug.on)
+	    Debug.println(ModuleName, Debug.EXTRAINFO,
+			  "Didn't end up finding any match.");
 	return match;
     }
 
@@ -110,6 +113,19 @@ public class ViewPointSet {
     ViewPoint getSubstitution(SortedVector<String> macSet, 
 			      int maxSubs,
 			      int maxDiff) {
+	SortedVector<String> intersection;
+
+	for(SortedVector<String> sv : viewPoints.keySet()) {
+	    if(sv.size() < macSet.size() - maxDiff ||
+	       sv.size() > macSet.size() + maxDiff)
+		continue;
+	    intersection = sv.intersection(macSet);	
+	    
+	    if(intersection.size() < macSet.size() - maxSubs)
+		continue;
+	    return viewPoints.get(sv);
+	}
+	    
 	return null;
     }
 }

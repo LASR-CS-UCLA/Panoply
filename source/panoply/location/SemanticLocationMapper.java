@@ -459,6 +459,9 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	}
 
 	winners = tallyVotes(viewPoint.checkReadingSet(readingSet));
+	if(winners.size() == 0)
+	    winners.add(0, incumbent);
+
 		
 	assert incumbent != null : "incumbent != null";
 	assert winners != null : "winners != null";
