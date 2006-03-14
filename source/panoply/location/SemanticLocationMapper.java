@@ -14,6 +14,7 @@ import java.net.URL;
 import java.util.concurrent.PriorityBlockingQueue;
 import java.util.AbstractMap;
 import java.util.HashMap;
+import java.util.Hashtable;
 import java.util.Iterator;
 import java.util.Set;
 import java.util.TreeMap;
@@ -53,7 +54,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
     static String defaultDatabaseDirName = "LocationDB";
     String databaseDirName;
     //    File databaseDir;
-    
+    static String[] winnerSet = new String[SpherePrefs.getIntProperty("SemanticLocationMapperWinnerSetSize",5)]; 
     static int defaultVersion = 1;
     int version; 
     
@@ -148,6 +149,9 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	
 	//loadLocationFiles(getLocationFiles());
 	//loadSignalRanges();
+	
+	for(int c = 0; c<winnerSet.length; c++)
+		winnerSet[c] = "TheVoid";
 	
 	start();
     }
@@ -280,10 +284,14 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	    assert winner != null : "winner != null";
 	    
 	    result = new String[2];
-			
+		
+		rotateInWinner(winner);
+		winner = getWinner(incumbent);
+		
 	    result[0] = winner;
 	    result[1] = lookupSSID(winner);
-			
+		
+		
 	    if(winner.equals(incumbent))
 		publishRefresh(result);
 	    else
@@ -557,6 +565,57 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	return winners;
     }
 
+	public void rotateInWinner(String winner) {
+		for(int c = 0;c<(winnerSet.length-1);c++)
+			winnerSet[c] = winnerSet[c+1];
+		winnerSet[winnerSet.length-1] = winner;
+	}
+	
+	public String getWinner(String incumbent) {
+		boolean incumbentIsInSet = false;
+		int incumbentVotes = 0;
+		String candidates[] = new String[winnerSet.length];
+		int candidatevotes[] = new int[winnerSet.length];
+		int lastused = -1;
+		for(int i = 0 ; i<candidates.length; i++) candidates[i] = "";
+		Integer freq;
+		for(int c = 0; c<winnerSet.length; c++) {
+			if(!incumbentIsInSet) if(winnerSet[c].equals(incumbent)) incumbentIsInSet = true;
+			int candidateNumber = lookupCandidate(winnerSet[c],candidates);
+			if(candidateNumber<0) { 
+				candidates[++lastused] = winnerSet[c];
+				candidatevotes[lastused]++;
+			}
+			else {
+				candidatevotes[candidateNumber]++;
+			}
+		}
+		int winner = 0, currentmax = 0;
+		for(int j=0;j<candidatevotes.length;j++) {
+			if(candidatevotes[j]>currentmax) { 
+				winner = j;
+				currentmax = candidatevotes[j];
+			}
+		}
+		if(candidates[winner].equals("TheVoid") && incumbentIsInSet) {
+			int incumbentVal = lookupCandidate(incumbent,candidates);
+			System.out.println("Winner is (incumbent)" + incumbent + " with " + 
+					candidatevotes[incumbentVal] + " votes.");
+			return incumbent;
+		}
+		System.out.println("Winner is " + candidates[winner] + " with " + 
+				candidatevotes[winner] + " votes.");
+		return candidates[winner];
+	
+	}
+	
+	public int lookupCandidate(String candidate, String[]candidateSet) {
+		for(int c = 0; c<candidateSet.length; c++) {
+			if(candidateSet[c].equals(candidate)) return c;
+		}
+		return -1;
+	}
+	
     public String lookupSSID(String location) {
 	return locSSIDs.get(location);
     }
