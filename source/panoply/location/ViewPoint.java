@@ -7,13 +7,15 @@ import java.util.Vector;
 import panoply.utils.SortedVector;
 import panoply.utils.SparseMatrix;
 
+import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.*;
 
 public class ViewPoint {
     final static String ModuleName = "ViewPoint";
 
-    final static int chunkiness = 10;
-
+    static int chunkiness = SpherePrefs.getIntProperty("ViewPointChunkiness",20);
+    static boolean useFuzzyGet = SpherePrefs.getBooleanProperty("ViewPointUseFuzzyGet",false);
+    
     Vector<Long> timestamps;
     SortedVector<String> macs;
 
@@ -88,7 +90,9 @@ public class ViewPoint {
 	int row = readings.get(sv.get(0)).intValue()/chunkiness;
 	int col = readings.get(sv.get(1)).intValue()/chunkiness;
 	
-	TreeMap<String,Integer> entry = matrices.get(sv).fuzzyGet(row, col);
+	TreeMap<String,Integer> entry = useFuzzyGet ? 
+	    matrices.get(sv).fuzzyGet(row, col) :
+	    matrices.get(sv).get(row, col);
 	
 	if(entry == null) {
 	    if(Debug.on)

@@ -4,12 +4,18 @@ import java.util.TreeMap;
 import java.util.Vector;
 
 import panoply.location.ViewPoint;
+import panoply.sphere.SpherePrefs;
 import panoply.utils.SortedVector;
 import panoply.utils.debug.*;
 
 public class ViewPointSet {
     final static String ModuleName = "ViewPointSet";
 
+    static int subSetMaxDiff = SpherePrefs.getIntProperty("ViewPointSetSubSetMaxDiff",2);
+    static int superSetMaxDiff = SpherePrefs.getIntProperty("ViewPointSetSuperSetMaxDiff",2);
+    static int substitutionMaxDiff = SpherePrefs.getIntProperty("ViewPointSetSubstitutionMaxDiff",2);
+    static int substitutionMaxSubs = SpherePrefs.getIntProperty("ViewPointSetSubstitutionMaxSubs",3);
+    
     TreeMap<SortedVector<String>,ViewPoint> viewPoints;
 
     ViewPointSet() {
@@ -61,7 +67,7 @@ public class ViewPointSet {
 	if(Debug.on)
 	    Debug.println(ModuleName, Debug.EXTRAINFO,
 			  "Can't find exact match.");
-	match = getSubset(macSet, 2);
+	match = getSubset(macSet, subSetMaxDiff);
 	
 	if(match != null) {
 	    if(Debug.on)
@@ -70,7 +76,7 @@ public class ViewPointSet {
 	    return match;
 	}
 	
-	match = getSuperset(macSet, 2);
+	match = getSuperset(macSet, superSetMaxDiff);
 	if(match != null) {
 	    if(Debug.on)
 		Debug.println(ModuleName, Debug.EXTRAINFO,
@@ -78,7 +84,9 @@ public class ViewPointSet {
 	    return match;
 	}
 	
-	match = getSubstitution(macSet, 3, 2);
+	match = getSubstitution(macSet,
+				substitutionMaxSubs,
+				substitutionMaxDiff);
 		
 	if(Debug.on && match != null)
 	    Debug.println(ModuleName, Debug.EXTRAINFO,
