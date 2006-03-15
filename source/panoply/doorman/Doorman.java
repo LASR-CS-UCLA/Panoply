@@ -196,13 +196,14 @@ public class Doorman extends EventReceiver implements Runnable {
                                             discmgr.unpause(DiscoveryControl.PHY);
                                             continue;
                                             }
-                                    } else {
+//											System.out.println("Doorman: DHCP succeeded");
+											if(Debug.on) Debug.println("Doorman",Debug.INFO,"DHCP succeeded");
+											esi.rebind();
+											
+									} else {
 										//System.out.println("Doorman: Would have started DHCP");
 										if(Debug.on) Debug.println("Doorman",Debug.DETAIL,"Would have started DHCP");
                                     }
-									//System.out.println("Doorman: DHCP succeeded");
-									if(Debug.on) Debug.println("Doorman",Debug.INFO,"DHCP succeeded");
-									esi.rebind();
 									
                                     }
                                 }
