@@ -22,7 +22,7 @@ public class CommunityProbe extends EventReceiver implements Runnable {
         eventQueue = new PriorityBlockingQueue(100);
         myThread = new Thread(this);
 	if(Debug.on)
-	    Debug.println("Starting CommunityProbe");
+	    //Debug.println("Starting CommunityProbe");
         myThread.start();
         
     }

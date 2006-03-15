@@ -35,7 +35,7 @@ public class UCLAWLANAuthenticator implements Runnable {
 	 }
 	 
 	 public void run() {
-		 Debug.println("Running UCLAWLAN authenticator");
+		 Debug.println("UCLAWLANAuthenticator",Debug.INFO,"Running UCLAWLAN authenticator");
 		 if(mySM!=null) {
 			 while(!mySM.hasConnection())
 				 try {

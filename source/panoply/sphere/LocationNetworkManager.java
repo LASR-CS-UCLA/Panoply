@@ -45,7 +45,7 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
     public void run() {
         Event evt;
         sm.queueEvent(new RegistryEvent(this));
-        if(Debug.on) Debug.println("LocationNetworkManager starting");
+        if(Debug.on) Debug.println("LocationNetworkManager",Debug.INFO,"Starting");
         while (!shutdown) {
             synchronized(eventQueue) {
             evt = (Event) eventQueue.poll();
@@ -84,11 +84,11 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
                             
                             //we got a SUCCESS, so stop join attempts
                             if(((EventSubType) evt.attachment).val == EventSubType.SUCCESS) { joining = false;
-                            if(Debug.on) Debug.println("LocationNetworkManager: got a SUCCESS connectivity update");
+                            if(Debug.on) Debug.println("LocationNetworkManager",Debug.INFO,"Got a SUCCESS connectivity update");
                             }
                             //we're looking, so find a network
                             else if(((EventSubType)evt.attachment).val == EventSubType.REQUEST) { joining = true;
-                                if(Debug.on) Debug.println("LocationNetworkManager: got a REQUEST connectivity update");
+                                if(Debug.on) Debug.println("LocationNetworkManager",Debug.INFO,"Got a REQUEST connectivity update");
                             }
                         }
             

@@ -58,7 +58,7 @@ public class ISISession implements Runnable {
 		} catch(IOException ie) {
 			ie.printStackTrace();
 		}
-        if(Debug.on) Debug.println("ISISession: SSL handshake completed.");
+        if(Debug.on) Debug.println("ISISession",Debug.INFO,"SSL handshake completed.");
 		
 		//sm.deliverEvent(new CandidateEvent(sock.getInetAddress()));
         

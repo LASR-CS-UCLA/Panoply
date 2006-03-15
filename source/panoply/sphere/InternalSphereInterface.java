@@ -95,7 +95,7 @@ public class InternalSphereInterface {
     		pkm = new PanoplyX509KeyManager(ks, password); // create panoply key manager
     		keymgrs[0] = (KeyManager) pkm;
     	} catch (NoSuchAlgorithmException NSAE) {
-            if(Debug.on) Debug.println("SSLContext cannot find JSSE protocols!");
+            if(Debug.on) Debug.println("InternalSphereInterface",Debug.WARNING,"SSLContext cannot find JSSE protocols!");
     		NSAE.printStackTrace();
     	} catch (KeyStoreException kse) {
     		kse.printStackTrace();

@@ -45,13 +45,13 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
     }
     
     public void run() {
-        if(Debug.on) Debug.println("SphereState: running");
+        if(Debug.on) Debug.println("SphereState",Debug.INFO,"running");
         Event evt;
         //inject local info
         String sphereClass = SpherePrefs.getProperty("SphereClass","undefined");
-        if(Debug.on) Debug.println("SphereState: setting SphereClass to " + sphereClass);
+        if(Debug.on) Debug.println("SphereState",Debug.INFO,"setting SphereClass to " + sphereClass);
         state.put("SphereClass",sphereClass);
-        if(Debug.on) Debug.println("SphereState: setting SphereName to " + localSphere.spherename);
+        if(Debug.on) Debug.println("SphereState",Debug.INFO,"setting SphereName to " + localSphere.spherename);
         state.put("SphereName",localSphere.spherename);
         String statevars = SpherePrefs.getProperty("SphereState", "");
         if(statevars.length() > 0) { //we have defined state variables
@@ -91,10 +91,10 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
 				if(nsindex >=0) {
 					String nsname = key.substring(0,nsindex);
 					String newkey = key.substring(nsindex+1,key.length());
-					if(Debug.on) Debug.println("SphereState: inserting " + newkey + " into ns " + nsname);
+					if(Debug.on) Debug.println("SphereState",Debug.INFO,"inserting " + newkey + " into ns " + nsname);
 					Hashtable ns = (Hashtable) namespaces.get(nsname);
 					if(ns==null) {
-						if(Debug.on) Debug.println("SphereState: ns doesn't exist, creating");
+						if(Debug.on) Debug.println("SphereState",Debug.INFO,"ns doesn't exist, creating");
 						ns = new Hashtable();
 						ns.put(newkey,sb.toString().trim());
 						namespaces.put(nsname,ns);
@@ -111,7 +111,7 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
                             eventQueue.wait();  
                             }
                         } catch (InterruptedException e) {
-                            if (Debug.on) Debug.println("SphereState: waking up");
+                            if (Debug.on) Debug.println("SphereState",Debug.INFO,"waking up");
                             continue;
                         }
                 } else if(evt.getSubType().val == EventSubType.REQUEST) {
@@ -124,12 +124,12 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
 							String []params = (String[]) evt.attachment;
 							key = params[0];
 							ns = params[1];
-							if(Debug.on) Debug.println("SphereState: using NS " + ns);
+							if(Debug.on) Debug.println("SphereState",Debug.INFO,"using NS " + ns);
 						} else
 						key = (String) evt.attachment;
-                         if(Debug.on) Debug.println("SphereState: request for " + key);
+                         if(Debug.on) Debug.println("SphereState",Debug.INFO,"request for " + key);
                     } catch (ClassCastException cce) { 
-                        if(Debug.on) Debug.println("SphereState: request not a string key");
+                        if(Debug.on) Debug.println("SphereState",Debug.INFO," request not a string key");
                         continue; //attachment not a String--
                     }
 					if(ns==null)
@@ -137,13 +137,13 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
 					else {
 						
 						Hashtable nshash = (Hashtable) namespaces.get(ns);
-						if(nshash==null) if(Debug.on) Debug.println("SphereState: request specified NS but none exists");
+						if(nshash==null) if(Debug.on) Debug.println("SphereState",Debug.INFO,"request specified NS but none exists");
 						if(nshash!=null) {
 							if(!key.equals("*"))
 								val = (String) nshash.get(key);
 							else {
 								Enumeration allkeys = nshash.keys();
-								if(Debug.on) Debug.println("Sphere namespace: " + ns + " has " + nshash.size() + " keys");
+								if(Debug.on) Debug.println("SphereState",Debug.INFO, ns + " has " + nshash.size() + " keys");
 								String []avpairs = new String[2*nshash.size()];
 								int ctr = 0;
 								while(allkeys.hasMoreElements()) {
@@ -179,15 +179,15 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
                          key = params[0];
                          val = params[1];
                     } catch (ClassCastException cce) { 
-                        if(Debug.on) Debug.println("SphereState: update improperly formatted");
+                        if(Debug.on) Debug.println("SphereState",Debug.WARNING," update improperly formatted");
                         continue; //attachment not a String--
                     }
-                    if(Debug.on) Debug.println("SphereState: updating " + key + " to " + val );
+                    if(Debug.on) Debug.println("SphereState",Debug.INFO,"updating " + key + " to " + val );
                     //TODO: check if update is allowed
 					if(params.length>2) { //we have a specified variable NS
 						Hashtable ns = (Hashtable) namespaces.get(params[2]); //lookup the namespace
 						if(ns == null) { //if it doesn't exist, create it
-							if(Debug.on) Debug.println("SphereState: namespace " + params[2] + " does not exist, creating" );;
+							if(Debug.on) Debug.println("SphereState",Debug.INFO,"namespace " + params[2] + " does not exist, creating" );;
 							ns = new Hashtable();
 							ns.put(key,val);
 							namespaces.put(params[2],ns);

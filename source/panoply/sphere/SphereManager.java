@@ -130,7 +130,7 @@ public class SphereManager extends EventReceiver implements Runnable {
 	}
 	
 	public void run() {
-		if(Debug.on) Debug.println("SphereManager running");
+		if(Debug.on) Debug.println("SphereManager",Debug.INFO,"running");
 		Vector relations;
 		Vector implicitMaintained;
 		Vector outstandingjoins = new Vector(10);
@@ -168,9 +168,10 @@ public class SphereManager extends EventReceiver implements Runnable {
 								for(int k = 0;k<relations.size();k++) {
 									SphereHandle sha = (SphereHandle) relations.elementAt(k);
 									Network netw = (Network) maintainedConnections.elementAt(i);
-									if(Debug.on)  { Debug.println("Relation : " + sha.getExternal());
+									/*
+									 if(Debug.on)  { Debug.println("Relation : " + sha.getExternal());
 											Debug.println(" 	does not match : " + netw);
-									}
+									}*/
 								}
 									
 

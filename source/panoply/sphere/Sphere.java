@@ -127,7 +127,7 @@ public class Sphere extends EventReceiver {
 
 			} catch (NoSuchAlgorithmException NSAE) {
 				if (Debug.on)
-					Debug.println("SSLContext cannot find JSSE protocols!");
+					Debug.println("Sphere",Debug.WARNING,"SSLContext cannot find JSSE protocols!");
 				NSAE.printStackTrace();
 			} catch (KeyStoreException kse) {
 				kse.printStackTrace();
@@ -138,7 +138,7 @@ public class Sphere extends EventReceiver {
 			String aliases[] = pkm.getServerAliases("RSA", null);
 			if (aliases == null) {
 				if (Debug.on)
-					Debug.println("ClientAliases are null, creating Cert");
+					Debug.println("Sphere",Debug.INFO,"Creating new certificate");
 				CertCreator cc = new CertCreator(ks, "clientsphere", password);
 				ptm.reloadKeyStore();
 				pkm.reloadKeyStore();
@@ -232,7 +232,7 @@ public class Sphere extends EventReceiver {
 				JoinEvent je = new JoinEvent(newnet);
 				sphere.queueEvent(je);
 				if (Debug.on)
-					Debug.println("Queued auto-join event for parent");
+					Debug.println("Sphere",Debug.INFO,"Queued auto-join event for parent");
 			}
 		}
 

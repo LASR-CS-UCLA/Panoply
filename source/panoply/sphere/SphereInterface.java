@@ -52,7 +52,7 @@ public class SphereInterface {
 					ourip = netenum.nextElement();
 				}
 				
-				if(Debug.on) Debug.println( ourip + " is bound to " + strnif );
+				if(Debug.on) Debug.println("SphereInterface",Debug.INFO,ourip + " is bound to " + strnif );
 			
             } else { //Assign a link local IP
 				

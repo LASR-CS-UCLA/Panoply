@@ -67,7 +67,7 @@ public class AdvertisementManager implements Runnable {
                 }
             }
         }
-        if(Debug.on) Debug.println("AdvertisementManager: starting thread");
+        if(Debug.on) Debug.println("AdvertisementManager",Debug.INFO,"Starting thread");
     admgr = new Thread(this);
     admgr.start();
     }

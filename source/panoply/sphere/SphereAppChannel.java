@@ -83,7 +83,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 				
 				if(event !=null) {
 					
-					if(Debug.on) Debug.println("SphereAppChannel: Got event from application "  + event.toString());
+					if(Debug.on) Debug.println("SphereAppChannel",Debug.INFO,"Got event from application "  + event.toString());
 					
 					if(!setappsid) {
 						appsid = event.eventproducer;
@@ -133,7 +133,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 		if(evt.getTypeVal() == EventType.EVENT && evt.getSubTypeVal() == EventSubType.REGISTER) {
          
 	         if (Debug.on) {
-	             Debug.println("Attaching application channel to event");
+	             Debug.println("SphereAppChannel",Debug.INFO,"Attaching application channel to event");
 	         }
 	         
 	         attachedEventDispatchers.add(evt.attachment);
@@ -193,8 +193,9 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
                     if((evt.getAttachment()) instanceof SphereHandle)
                     {
                         SphereHandle sh = (SphereHandle)evt.getAttachment();
-                        //System.out.println("SphereAppChannel: " + appsid + " ; " + sh.getSphereid());
+                        System.out.println("SphereAppChannel: " + appsid + " ; " + sh.getSphereid());
                         boolean chit = SphereCache.hit(appsid,sh.getSphereid());
+						System.out.println("SphereAppChannel: " + appsid + " ; " + sh.getSphereid());
                         if(chit)
                         {
                             expired.addElement(sh.getSphereid());

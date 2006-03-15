@@ -92,7 +92,7 @@ public class ExternalSphereInterface implements Runnable {
             if(!addrbound) {
                 sr.notifyAll();
             } else {
-				System.out.println("ESI: rebind");
+				
                 esl.kill();
 				
 				while (esl.eslthread.isAlive()) {
@@ -110,7 +110,7 @@ public class ExternalSphereInterface implements Runnable {
 					sm.netif.updateNif();
 					esinet.setGateway(sm.netif.ourip);
 					esinet.setPort(SpherePrefs.getIntProperty("ESIPort",1066));
-					System.out.println("Rebinding to " + esinet.getGateway()+":"+esinet.getPort());
+					if(Debug.on) Debug.println("ExternalSphereInterface",Debug.INFO,"Rebinding to " + esinet.getGateway()+":"+esinet.getPort());
 					ss = bindServerSocket(ssfactory, esinet.getPort(),10,esinet.getGateway());
 						esinet.setPort(ss.getLocalPort());
 						port = ss.getLocalPort();
@@ -166,7 +166,7 @@ public class ExternalSphereInterface implements Runnable {
             keymgrs[0] = pkm;
             
         } catch (NoSuchAlgorithmException NSAE) {
-            if(Debug.on) Debug.println("SSLContext cannot find JSSE protocols!");
+            if(Debug.on) Debug.println("ExternalSphereInterface",Debug.WARNING,"SSLContext cannot find JSSE protocols!");
             NSAE.printStackTrace();
         } catch (KeyStoreException kse) {
             kse.printStackTrace();
