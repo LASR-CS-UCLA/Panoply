@@ -124,29 +124,48 @@ public class ViewPoint {
 
     TreeMap<String,Double> checkReadingSet(TreeMap<String,Double> readingSet) {
 	TreeMap<String,Double> probabilities = new TreeMap<String,Double>();
+	
+	if(readingSet == null) {
+	    if(Debug.on) Debug.println(ModuleName, Debug.WARNING,
+				       "readingSet is null! returning null!");
+	    return null;
+	}
+	if(readingSet.size() == 0) {
+	    if(Debug.on)
+		Debug.println(ModuleName, Debug.INFO,
+			      "Got empty reading set. Returning TheVoid.");
+	    probabilities.put("TheVoid", 1.0);
+	    return probabilities;
+	}
+
 	SortedVector<String> macs = new SortedVector<String>();
 	TreeMap<String,Double> pair = new TreeMap<String,Double>();
-
-	for(String mac : readingSet.keySet()) {
-	    macs.insert(mac);
-	}
-	
-	SortedVector<String> intersection = macs.intersection(this.macs);
-
 	double total = 0;
 
-	for(SortedVector<String> sv : allPairs(intersection)) {
-	    pair.clear();
-	    for(String mac : sv)
-		pair.put(mac, readingSet.get(mac));
-	    			   
-	    incrementProbs(probabilities, getPairProbs(pair));
-	    ++total;
+	for(String mac : readingSet.keySet())
+	    macs.insert(mac);
+	
+	SortedVector<String> intersection = macs.intersection(this.macs);
+	TreeSet<SortedVector<String>> pairs = allPairs(intersection);
+	    
+	if(pairs.size() > 0) {
+	    for(SortedVector<String> sv : pairs) {
+		pair.clear();
+		for(String mac : sv)
+		    pair.put(mac, readingSet.get(mac));
+		
+		incrementProbs(probabilities, getPairProbs(pair));
+		++total;
+	    }
+	} else {
+	    if(Debug.on)
+		Debug.println(ModuleName, Debug.MOREINFO,
+			      "Reading intersection produced no pairs... ");
+	    if(Debug.on) Debug.println(ModuleName, Debug.WARNING,
+				       "TODO: retrieve singleton readings");
 	}
 
-	TreeMap<String,Double> retval = avgProbs(probabilities,total);
-
-	return retval;
+	return avgProbs(probabilities,total);
     }
 
     void incrementProbs(TreeMap<String,Double> oldProbs,
@@ -193,6 +212,8 @@ public class ViewPoint {
     }
 
     public String toString() {
-	return "(" + timestamps + ", " + macs + ", timestamps: " + timestamps.size() + ", macs: " + macs.size() + ")";
+	return "(" + timestamps + ", " + macs + 
+	    ", timestamps: " + timestamps.size() +
+	    ", macs: " + macs.size() + ")";
     }
 }
