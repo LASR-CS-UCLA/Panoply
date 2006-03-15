@@ -188,6 +188,10 @@ public class ViewPoint {
 	return avgProbs;
     }
 
+    public int numMacs() {
+	return macs.size();
+    }
+
     public String toString() {
 	return "(" + timestamps + ", " + macs + ", timestamps: " + timestamps.size() + ", macs: " + macs.size() + ")";
     }
