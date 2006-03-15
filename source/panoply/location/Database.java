@@ -233,7 +233,8 @@ public class Database {
 	}
 
 	if(Debug.on && !databaseDir.isDirectory())
-	    Debug.println("Warning: " + databaseDirName + 
+	    Debug.println(ModuleName, Debug.WARNING,
+			  "Warning: " + databaseDirName + 
 			  " is not a directory.\n  Please set " +
 			  "LocationMapperTestAppDBdir in Panoply.properties\n"+
 			  "No locations loaded.");

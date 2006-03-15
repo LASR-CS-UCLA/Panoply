@@ -47,7 +47,8 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 	assertionsEnabled = false;
 	assert assertionsEnabled = true;
 	if(Debug.on && !assertionsEnabled)
-	    Debug.println("Warning: SemanticLocationScanner contains " +
+	    Debug.println(ModuleName, Debug.INFO,
+			  "Warning: SemanticLocationScanner contains " +
 			  "assertions, but assertions are not\nenabled.  " +
 			  "you can enable them with java -ea");
 	
@@ -230,7 +231,9 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 	for(Object obj : macEntrys.keySet()) {
 	    mac = (String) obj;
 	    f = new File(traceDir, mac);
-	    if(Debug.on) Debug.println("Writing file:" + f.getAbsoluteFile());
+	    if(Debug.on)
+		Debug.println(ModuleName, Debug.INFO,
+			      "Writing file:" + f.getAbsoluteFile());
 	    try {
 		bw = new BufferedWriter(new FileWriter(f, true));
 
@@ -262,7 +265,8 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
     public void abortScan() {
 	macEntrys.clear();
 	scanning = false;
-	if(Debug.on) Debug.println("Scan aborted.");
+	if(Debug.on)
+	    Debug.println(ModuleName, Debug.INFO, "Scan aborted.");
     }
 
     public void beginTag(String tag) {
