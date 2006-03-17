@@ -146,15 +146,15 @@ public class Database {
 						Debug.println(ModuleName, Debug.DETAIL,
 									  "Parsing line: " + st.lineno());
 
-					assert st.ttype == st.TT_NUMBER: "st.ttype == TT_NUMBER";
+					assert st.ttype == st.TT_NUMBER: st + " is type NUMBER";
 					timestamp = (long) st.nval;
 
 					st.nextToken();
-					assert st.ttype == st.TT_NUMBER: "st.ttype == TT_NUMBER";
+					assert st.ttype == st.TT_NUMBER: st + " is type NUMBER";
 					rssi = new Double(st.nval);
 
 					st.nextToken();
-					assert st.ttype == st.TT_WORD: "st.ttype == TT_WORD";
+					assert st.ttype == st.TT_WORD: st + " is type WORD";
 					location = st.sval;
 
 					ap.addReading(timestamp, rssi, location);
