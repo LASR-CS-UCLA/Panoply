@@ -6,49 +6,49 @@ import panoply.utils.debug.*;
 import panoply.utils.SortedVector;
 
 public class Measurement {
-    final static String ModuleName = "Measurement";
+	final static String ModuleName = "Measurement";
 
-    long timestamp;
-    String location;
-    TreeMap<String,Double> readingSet;
-    SortedVector<String> macSet;
+	long timestamp;
+	String location;
+	TreeMap<String,Double> readingSet;
+	SortedVector<String> macSet;
 
-    Measurement(long timestamp, String location) {
-	this.timestamp = timestamp;
-	this.location = location;
+	Measurement(long timestamp, String location) {
+		this.timestamp = timestamp;
+		this.location = location;
 
-	readingSet = new TreeMap<String,Double>();
-	macSet = new SortedVector<String>();
-    }
-    
-    void addReading(String mac, double rssi, String location) {
-	assert this.location.equals(location) : this.location + ".equals(" + location + ")";
-	
-	if(Debug.on && readingSet.containsKey(mac))
-	    Debug.println(ModuleName, Debug.WARNING,
-			  "Clobbering readingSet entry for " + mac);
-	
-	readingSet.put(mac, rssi);
-	macSet.insert(mac);
-    }
+		readingSet = new TreeMap<String,Double>();
+		macSet = new SortedVector<String>();
+	}
 
-    SortedVector<String> getMacSet() {
-	return macSet;
-    }
+	void addReading(String mac, double rssi, String location) {
+		assert this.location.equals(location) : this.location + ".equals(" + location + ")";
 
-    TreeMap<String,Double> getReadingSet() {
-	return readingSet;
-    }
+			if(Debug.on && readingSet.containsKey(mac))
+				Debug.println(ModuleName, Debug.WARNING,
+							  "Clobbering readingSet entry for " + mac);
 
-    long getTimestamp() {
-	return timestamp;
-    }
+			readingSet.put(mac, rssi);
+			macSet.insert(mac);
+	}
 
-    String getLocation() {
-	return location;
-    }
+	SortedVector<String> getMacSet() {
+		return macSet;
+	}
 
-    public String toString() {
-	return "(" + timestamp + ", " + location + ", " + readingSet.toString() + macSet.toString() + ")";
-    }
+	TreeMap<String,Double> getReadingSet() {
+		return readingSet;
+	}
+
+	long getTimestamp() {
+		return timestamp;
+	}
+
+	String getLocation() {
+		return location;
+	}
+
+	public String toString() {
+		return "(" + timestamp + ", " + location + ", " + readingSet.toString() + macSet.toString() + ")";
+	}
 }
