@@ -41,15 +41,17 @@ public class ViewPointSet {
 	}
 
 	ViewPoint getClosestMatchingViewPoint(SortedVector<String> macSet) {
-		if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,
+		if(Debug.on) Debug.println(ModuleName, Debug.EXTRAINFO,
 								   "Getting closest match...");
 
 		ViewPoint match = viewPoints.get(macSet);
 
 		if(match != null) {
-			if(Debug.on)
-				Debug.println(ModuleName, Debug.EXTRAINFO,
-							  "Found exact match: " + match.toString());
+			if(Debug.on) {
+				Debug.println(ModuleName, Debug.MOREINFO,
+							  "Found exact match: ");
+				Debug.println(ModuleName, Debug.EXTRAINFO, match.toString());
+			}
 			if(match.numMacs() < minMatchMacs) {
 				if(Debug.on)
 					Debug.println(ModuleName, Debug.WARNING,
@@ -61,14 +63,14 @@ public class ViewPointSet {
 		}
 		if(Debug.on) Debug.println(ModuleName, Debug.EXTRAINFO,
 								   "Can't find exact match.");
-
+		
 		match = getSubset(macSet, subSetMaxDiff, minMatchMacs);
 
 		if(match != null) {
 			if(Debug.on) {
-				Debug.println(ModuleName, Debug.EXTRAINFO, 
+				Debug.println(ModuleName, Debug.MOREINFO, 
 							  "Found subset match: ");
-				Debug.println(ModuleName, Debug.DETAIL, match.toString());
+				Debug.println(ModuleName, Debug.EXTRAINFO, match.toString());
 			}
 			return match;
 		}
@@ -77,7 +79,7 @@ public class ViewPointSet {
 
 		if(match != null) {
 			if(Debug.on) {
-				Debug.println(ModuleName, Debug.EXTRAINFO,
+				Debug.println(ModuleName, Debug.MOREINFO,
 							  "Found superset match: ");
 				Debug.println(ModuleName, Debug.EXTRAINFO, match.toString());
 			}
@@ -91,7 +93,7 @@ public class ViewPointSet {
 
 		if(match != null) {
 			if(Debug.on) {
-				Debug.println(ModuleName, Debug.EXTRAINFO,
+				Debug.println(ModuleName, Debug.MOREINFO,
 							  "Found substitution match: ");
 				Debug.println(ModuleName, Debug.EXTRAINFO, match.toString());
 			}
@@ -99,7 +101,7 @@ public class ViewPointSet {
 		}
 
 		if(Debug.on)
-			Debug.println(ModuleName, Debug.EXTRAINFO,
+			Debug.println(ModuleName, Debug.INFO,
 						  "Didn't end up finding any acceptable match.");
 		return null;
 	}
@@ -116,7 +118,7 @@ public class ViewPointSet {
 				if(sv.intersection(macSet).size() >= minMatchMacs)
 					return viewPoints.get(sv);
 				if(Debug.on)
-					Debug.println(ModuleName, Debug.EXTRAINFO,
+					Debug.println(ModuleName, Debug.DETAIL,
 								  "Intersection is smaller than " +
 								  minMatchMacs +
 								  ". Skipping...");
@@ -131,11 +133,11 @@ public class ViewPointSet {
 		for(SortedVector<String> sv : viewPoints.keySet()) {
 			if(sv.size() > macSet.size() + maxDiff)
 				continue;
-			if(sv.isSuperset(macSet)) {	
+			if(sv.isSuperset(macSet)) { 
 				if(sv.intersection(macSet).size() >= minMatchMacs)
 					return viewPoints.get(sv);
 				if(Debug.on)
-					Debug.println(ModuleName, Debug.EXTRAINFO,
+					Debug.println(ModuleName, Debug.DETAIL,
 								  "Intersection is smaller than " +
 								  minMatchMacs +
 								  ". Skipping...");
@@ -152,7 +154,7 @@ public class ViewPointSet {
 		int intersectionSize;
 
 		for(SortedVector<String> sv : viewPoints.keySet()) {
-			intersection = sv.intersection(macSet);	
+			intersection = sv.intersection(macSet); 
 			intersectionSize = intersection.size();
 
 			if(intersectionSize < macSet.size() - maxDeletes) {
@@ -181,12 +183,12 @@ public class ViewPointSet {
 			return viewPoints.get(sv);
 		}
 		if(Debug.on)
-			Debug.println(ModuleName, Debug.DETAIL,
+			Debug.println(ModuleName, Debug.MOREINFO,
 						  "Too many substitutions required, giving up...");
 		return null;
 	}
 
-	/*    ViewPoint getSubstitution(SortedVector<String> macSet, 
+	/*	  ViewPoint getSubstitution(SortedVector<String> macSet, 
 		  int maxSubs,
 		  int maxDiff,
 		  int minMatchMacs) {
@@ -194,7 +196,6 @@ public class ViewPointSet {
 		  int minIntersectionSize;
 
 		  minIntersectionSize = Math.max(macSet.size() - maxSubs, minMatchMacs);
-
 
 		  for(SortedVector<String> sv : viewPoints.keySet()) {
 		  if(sv.size() < macSet.size() - maxDiff ||
