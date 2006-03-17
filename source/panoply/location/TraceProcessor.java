@@ -160,31 +160,31 @@ public class TraceProcessor {
 	}
 
 	public void parseLine() throws IOException {
-		if(Debug.on) Debug.println("TraceProcessor", Debug.DETAIL, st);
+		if(Debug.on) Debug.println("TraceProcessor", Debug.DETAIL, st + "");
 		assert st.ttype == st.TT_WORD: st + " is type WORD";
 		timestamp = Long.parseLong(st.sval);
 
 		st.nextToken();
-		if(Debug.on) Debug.println("TraceProcessor", Debug.DETAIL, st);
+		if(Debug.on) Debug.println("TraceProcessor", Debug.DETAIL, st + "");
 		assert st.ttype == st.TT_WORD: st + " is type WORD";
 		mac = st.sval;
 
 		st.nextToken();
-		if(Debug.on) Debug.println("TraceProcessor", Debug.DETAIL, st);
+		if(Debug.on) Debug.println("TraceProcessor", Debug.DETAIL, st + "");
 		assert st.ttype == st.TT_WORD: st + " is type WORD";
 		normSigStrength = Double.parseDouble(st.sval);
 
 		st.nextToken();
-		if(Debug.on) Debug.println("TraceProcessor", Debug.DETAIL, st);
+		if(Debug.on) Debug.println("TraceProcessor", Debug.DETAIL, st + "");
 		assert st.ttype == st.TT_WORD: st + " is type WORD";
 		rssi = Double.parseDouble(st.sval);
 
 		st.nextToken();
-		if(Debug.on) Debug.println("TraceProcessor", Debug.DETAIL, st);
+		if(Debug.on) Debug.println("TraceProcessor", Debug.DETAIL, st + "");
 		ssid = st.sval;
 
 		st.nextToken();
-		if(Debug.on) Debug.println("TraceProcessor", Debug.DETAIL, st);
+		if(Debug.on) Debug.println("TraceProcessor", Debug.DETAIL, st + "");
 		tag = st.sval;
 	}
 
