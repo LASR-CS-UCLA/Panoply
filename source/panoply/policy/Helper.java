@@ -229,6 +229,8 @@ class Helper
         X509Certificate[] cert = pkm.getCertificateChain(cname);
         if(cert == null)
             return null;
+        if(Debug.on)
+            Debug.println(PolicyManager.ModuleName,Debug.MOREINFO,"Certificate " + cname + " available");
         return cert[0];
     }
 
@@ -311,6 +313,8 @@ class Helper
             return false;
         }
 
+        if(Debug.on)
+            Debug.println(PolicyManager.ModuleName,Debug.MOREINFO,"Certificate validated");
         return true;
     }
 
