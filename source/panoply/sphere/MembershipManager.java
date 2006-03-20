@@ -393,9 +393,9 @@ public class MembershipManager extends EventReceiver implements Runnable{
 	void createVirtualHandles() {
 		for(SphereMembership membership : memberships) {
 			if(Debug.on) Debug.println("MembershipManager",Debug.INFO,"Adding handle for " + membership.sphereid);
-			
-			
-			rm.addParent(new SphereHandle(membership.sphereid));
+			SphereHandle sh = new SphereHandle(membership.sphereid);
+			System.out.println("Created new SphereHandle " + sh + " for id " + sh.sphereid);
+			rm.addParent(sh);
 		}
 	}
 	

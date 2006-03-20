@@ -39,7 +39,7 @@ implements Serializable, Runnable {
 	transient public long heartbeattime = 0;
 	
 	Vector<SphereMembership> memberships = new Vector<SphereMembership>();
-	Vector<SphereHandle> members = new Vector<SphereHandle>();
+	transient Vector<SphereHandle> members = new Vector<SphereHandle>();
 	
 	public SphereHandle(SphereID sid) {
 		queuedevents = new PriorityBlockingQueue(20);

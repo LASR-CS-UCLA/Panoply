@@ -234,8 +234,16 @@ public class RelationManager extends EventReceiver implements Runnable {
 										Debug.MOREINFO,
 										"RelationManager: "
 										+ " Got outgoing candidacy event");
-							(new ConnectThread((SphereHandle) evt.attachment,
-									this)).run();
+							SphereHandle handle = (SphereHandle) evt.attachment;
+							ConnectThread connthread;
+							SphereHandle target = findHandle(handle);
+							//if(target!=null) {
+							//	System.out.println("Can merge " + handle + " with " + target);
+							//	target.addIncomingLeader(handle);
+							//} else {
+								connthread = new ConnectThread(handle,this);
+								connthread.run();
+							//}
 							continue;
 						}
 					}
@@ -548,14 +556,44 @@ public class RelationManager extends EventReceiver implements Runnable {
 	 * @param sh
 	 */
 	public void addMember(SphereMembership membership, SphereHandle sh) {
-		
+		System.out.println("Finding membership " + membership.sphereid);
 		SphereHandle target = findHandle(membership);
+		System.out.println("Found sphere " + target.sphereid);
 		if (target == null) {
 			System.out.println("Can't find virtual handle with membership "
 					+ membership.sphereid);
 		} else
 			target.associate(sh);
 	}
+
+	SphereHandle findHandle(SphereHandle sh) {
+		Enumeration handles;
+		synchronized (parents) {
+			handles = parents.elements();
+			while (handles.hasMoreElements()) {
+				SphereHandle shandle = (SphereHandle) handles.nextElement();
+				String first = shandle.sphereid.toString().substring(0,shandle.sphereid.toString().indexOf(':'));
+				String second = sh.sphereid.toString().substring(0,sh.sphereid.toString().indexOf(':'));
+				System.out.println("Comparing " + first + " to " + second);
+				if (first.equals(second))
+					return shandle;
+			}
+		}
+		synchronized (children) {
+			handles = children.elements();
+			while (handles.hasMoreElements()) {
+				SphereHandle shandle = (SphereHandle) handles.nextElement();
+				String first = shandle.sphereid.toString().substring(0,shandle.sphereid.toString().indexOf(':'));
+				String second = sh.sphereid.toString().substring(0,sh.sphereid.toString().indexOf(':'));
+				System.out.println("Comparing " + first + " to " + second);
+				if (first.equals(second))
+					return shandle;
+			}
+		}
+		return null;
+	}
+
+
 	
 	SphereHandle findHandle(SphereMembership membership) {
 		Enumeration handles;
@@ -563,8 +601,8 @@ public class RelationManager extends EventReceiver implements Runnable {
 			handles = parents.elements();
 			while (handles.hasMoreElements()) {
 				SphereHandle shandle = (SphereHandle) handles.nextElement();
-				if (shandle.sphereid.toString().equals(membership.toString()))
-					;
+				System.out.println("Comparing " + shandle.sphereid + " to " + membership.sphereid.toString());
+				if (shandle.sphereid.toString().equals(membership.sphereid.toString()))
 				return shandle;
 			}
 		}
@@ -573,7 +611,6 @@ public class RelationManager extends EventReceiver implements Runnable {
 			while (handles.hasMoreElements()) {
 				SphereHandle shandle = (SphereHandle) handles.nextElement();
 				if (shandle.sphereid.toString().equals(membership.toString()))
-					;
 				return shandle;
 			}
 		}
