@@ -87,28 +87,39 @@ import panoply.utils.debug.Debug;
 
 public class MembershipManager extends EventReceiver implements Runnable{
 	Vector<SphereMembership> memberships; //our known membership info
-	SphereManager sm;
-	RelationManager rm;
+	SphereManager sm = null;
+	RelationManager rm = null;
 	PriorityBlockingQueue<Event> eventQueue;
 	boolean killed = false;
 	static Thread mmthread = null;
-	RelationManager relationmgr = null; //will get set by RelationManager
+	
 	
 	//EventQueue
 	
 	public MembershipManager(SphereManager sm, RelationManager rm) {
+		mmthread = new Thread(this);
+		mmthread.start();
+		this.sm = sm;
+		this.rm = rm;
+	}
+	
+		
+	
+
+	public void run() {
+		while(sm == null || rm == null) try {
+			Thread.sleep(500);
+		} catch (InterruptedException ie) {ie.printStackTrace();}
+		
 		//initialize membership information
 		initMemberships();
 		eventQueue = new PriorityBlockingQueue<Event>();
-		this.sm = sm;
-		this.rm = rm;
+		
+		
 		if(sm!=null)
 			sm.queueEvent(new RegistryEvent(this));
-		mmthread = new Thread(this);
-		mmthread.start();
-	}
-
-	public void run() {
+		else 
+			System.out.println("SM is null in MembershipManager");
 		int membersize = 0;
 		Event evt;
 		SphereMembership smember;
@@ -228,20 +239,32 @@ public class MembershipManager extends EventReceiver implements Runnable{
 						smember = getMembership(sh.sphereid.memberships[i]);
 
 						
-						if(smember!=null) { 
+						if(smember!=null) {
+							
+							//only add COMM handles if they actually are in our 
+							//COMM contacts
+							if(smember.iscomm && !smember.isContact(sh.external)) {
+								if(Debug.on) Debug.println("MembershipManager",Debug.INFO,
+										"Not adding non-local member to COMM");
+								continue;
+							}
+							//Add the membership to the SphereHandle
+							sh.addMembership(smember);
+							
 							//If this sphere participates in one of our known
 							//memberships, add it to the membership structure
 							added = true;
 							smember.addMember(sh,0);
+							rm.addMember(smember,sh);
 							if(Debug.on) Debug.println("MembershipManager",
 										  Debug.DETAIL,"Added " + sh.sphereid.readablename +
 										  " to " + smember.sphereid.readablename);
-							//also add the membership to the SphereHandle
-							sh.addMembership(smember);
+							
 						}
 					}
+										
 					
-					if(added) relationmgr.addSibling(sh);
+					if(added) rm.addSibling(sh);
 					
 				}
 				else continue;
@@ -339,6 +362,9 @@ public class MembershipManager extends EventReceiver implements Runnable{
 			membershiparray[i] = memberships.elementAt(i).sphereid.readablename;
 		SphereID.getLocalSID().setMemberships(membershiparray);
 		
+		//Now we need to go out and create the SphereHandles
+		//for our memberships. These will attach to the relatives 
+		//in a given membership, as well as the actual leader when possible.
 		createVirtualHandles();
 	}
 
@@ -365,9 +391,12 @@ public class MembershipManager extends EventReceiver implements Runnable{
 	}
 	
 	void createVirtualHandles() {
-		//RelationManager rm = sm.relationmanager;
-		
-		
+		for(SphereMembership membership : memberships) {
+			if(Debug.on) Debug.println("MembershipManager",Debug.INFO,"Adding handle for " + membership.sphereid);
+			
+			
+			rm.addParent(new SphereHandle(membership.sphereid));
+		}
 	}
 	
 	void runDiscovery(SphereMembership membership) {

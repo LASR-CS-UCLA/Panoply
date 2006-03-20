@@ -30,6 +30,7 @@ implements Serializable, Runnable {
 	protected boolean killed = false;
 	protected boolean unregistered = false;
 	protected boolean active = false;
+	protected boolean virtual = false;
 	transient ObjectOutputStream oos = null;
 	transient ObjectInputStream ois = null;
 	public transient Thread shthread;
@@ -38,6 +39,7 @@ implements Serializable, Runnable {
 	transient public long heartbeattime = 0;
 	
 	Vector<SphereMembership> memberships = new Vector<SphereMembership>();
+	Vector<SphereHandle> members = new Vector<SphereHandle>();
 	
 	public SphereHandle(SphereID sid) {
 		queuedevents = new PriorityBlockingQueue(20);
@@ -125,21 +127,28 @@ implements Serializable, Runnable {
 		shthread.start();
 	}
 	
+	
+	//TODO: add support for handling event queuing to the peerset in
+	//virtual spheres
 	public void run() {
-		
-		InputStream is = null;
-		try {
-			is = sock.getInputStream();
-		} catch (IOException ie) {
-			ie.printStackTrace();
-		}
 		SphereHandleQueueService shqs = null;
 		Event event = null;
+		InputStream is = null;
+		
+		//if we have an active connection
+		if(active) {
+			try {
+				is = sock.getInputStream();
+			} catch (IOException ie) {
+				ie.printStackTrace();
+			}
+		}
+		
 		while (!killed) {
 			if (active) {
 				shqs = 
 					new SphereHandleQueueService(this,oos,queuedevents);
-				Thread shqsthread = new Thread(shqs);
+				Thread shqsthread = new Thread(shqs,"SphereHandleQueueService for " + sphereid.readablename);
 				shqsthread.start();
 				if (hbthread == null) {
 					hbmonitor = new HeartBeatMonitor(this);
@@ -217,6 +226,13 @@ implements Serializable, Runnable {
 				}
 				Thread.yield();
 			} // end of active loop
+			while(virtual && !killed) {
+				
+				try {
+					Thread.sleep(5000);
+				} catch (InterruptedException e) {
+				}	
+			}
 			try {
 				Thread.sleep(5000);
 			} catch (InterruptedException e) {
@@ -265,6 +281,25 @@ implements Serializable, Runnable {
 			return false;
 		return (this.sphereid.equals(((SphereHandle) o).sphereid));
 	}
+	
+	public void associate(SphereHandle sh) {
+		if(Debug.on) Debug.println("SphereHandle",Debug.INFO,sh + " is associated with " + this);
+		members.add(sh);
+		if(shthread == null) {
+			killed = false;
+			virtual = true;
+			
+			this.start();
+		}
+	}
+	
+	public void dissociate(SphereHandle sh) {
+		if(!members.contains(sh)) return;
+		if(Debug.on) Debug.println("SphereHandle",Debug.INFO,sh + " is dissociated with " + this);
+		while(members.contains(sh))
+			members.remove(sh);
+	}
+	
 	
 	public void touch() {
 		if(external !=null)

@@ -81,11 +81,13 @@ public class SphereManager extends EventReceiver implements Runnable {
 		sid.ip = netif.ourip;
 		sid.port = esi.getPort();
 		System.out.println("Setting SID IP to " + sid.ip.getHostAddress() +":"+sid.port);
+		
+		//Create and start RelationManager
+        relationmanager = new RelationManager(this);
+        
 		//Create and start MembershipManager
 		membershipmanager = new MembershipManager(this,relationmanager);
 		
-        //Create and start RelationManager
-        relationmanager = new RelationManager(this);
         
         //Create and start PolicyManager
 	    policymanager = new PolicyManager(this);

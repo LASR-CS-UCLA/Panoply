@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.net.InetAddress;
 import java.util.Random;
 import java.util.Vector;
+import panoply.utils.debug.Debug;
 
 import panoply.event.DiscoveryControl;
 import panoply.event.DiscoveryEvent;
@@ -116,6 +117,14 @@ public class SphereMembership implements Serializable {
 		}
 	}
 	
+	public boolean isContact(Network candidate) {
+		InetAddress caddr = candidate.getGateway();
+		if(Debug.on) Debug.println("SphereMembership",Debug.INFO,"Contact is " + caddr.toString());
+		if(contacts.contains(caddr) || newcontacts.contains(caddr))
+			return true;
+		return false;
+		
+	}
 	public void removeContact(InetAddress contact) {
 		if(newcontacts==null) newcontacts = new Vector<InetAddress>();
 		if(contacts==null) contacts = new Vector<InetAddress>();
