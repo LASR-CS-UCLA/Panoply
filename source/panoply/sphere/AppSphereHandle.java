@@ -41,7 +41,7 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
     public volatile Thread ashthread;
     boolean killed = false;
     int rxevents = 0;
-    
+    SphereID localsphereid = null;
     public AppSphereHandle(Network netdesc, EventReceiver recvr) {
         super(netdesc);
         boolean connected = false;
@@ -62,6 +62,11 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
                     is = sock.getInputStream();
                     bis = new BufferedInputStream(is, 50*1024);
                     ois = new ObjectInputStream(bis);
+					try {
+						localsphereid = (SphereID) ois.readObject();
+					} catch (ClassNotFoundException cnfe) {
+						cnfe.printStackTrace();
+					}
                     ashthread = new Thread(this);
                     ashthread.start();
                 } catch(ConnectException ie) { 
@@ -157,5 +162,10 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
         killed = true;
         ashthread.interrupt();
     }
+
+
+	public SphereID getLocalsphereid() {
+		return localsphereid;
+	}
     
 }

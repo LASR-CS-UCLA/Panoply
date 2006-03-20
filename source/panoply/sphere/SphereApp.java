@@ -35,6 +35,11 @@ public abstract class SphereApp extends EventReceiver {
         SpherePrefs.setSphereApp(sa);
     }
  
+	//get the local SphereID
+	
+	public SphereID getLocalSphereID() {
+		return localsphere.getLocalsphereid();
+	}
     //initialize the new Sphere Application, setting up the AppSphereHandle and network
     protected void initialize(EventReceiver er) {
         if(er instanceof SphereApp) setSphereApp((SphereApp) er);

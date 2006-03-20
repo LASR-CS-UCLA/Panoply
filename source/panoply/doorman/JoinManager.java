@@ -97,7 +97,9 @@ public class JoinManager {
 
                         //send an event to our sphere manager indicating a successful sphere connection
                         sh.setInternal(je_resp.getNetwork());
+						if(Debug.on) Debug.println("JoinManager",Debug.INFO,"Got network info " + je_resp.getNetwork());
                         sh.setSphereid(je_resp.eventproducer);
+						if(Debug.on) Debug.println("JoinManager",Debug.INFO,"Got sphere ID " + je_resp.eventproducer);
         	            dm.achievedCandidateStatus(sh,je_resp);
                     
                     } catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();} 
