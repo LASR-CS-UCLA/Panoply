@@ -160,6 +160,7 @@ public class SphereManager extends EventReceiver implements Runnable {
 						for(int j = 0;j<relations.size();j++) {
 							SphereHandle sh = (SphereHandle) relations.elementAt(j);
 							Network net = (Network) maintainedConnections.elementAt(i);
+							if(sh.getExternal()==null) continue;
 							if(sh.getExternal().equals(net)) {
 								break;
 							}
