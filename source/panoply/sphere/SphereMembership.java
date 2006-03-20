@@ -118,6 +118,8 @@ public class SphereMembership implements Serializable {
 	}
 	
 	public boolean isContact(Network candidate) {
+		if(newcontacts==null) newcontacts = new Vector<InetAddress>();
+		if(contacts==null) contacts = new Vector<InetAddress>();
 		InetAddress caddr = candidate.getGateway();
 		if(Debug.on) Debug.println("SphereMembership",Debug.INFO,"Contact is " + caddr.toString());
 		if(contacts.contains(caddr) || newcontacts.contains(caddr))
