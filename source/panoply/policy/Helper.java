@@ -64,13 +64,21 @@ class Queue
     
     public void enqueue(Object o)
     {
+        if(empty())
+        {
+            list.addElement(o);
+            return;
+        }
         list.addElement(list.elementAt(list.size()-1));
-        for(int i=list.size()-1;i>0;i--)
+        for(int i=list.size()-2;i>0;i--)
             list.setElementAt(list.elementAt(i-1),i);
+        list.setElementAt(o,0);
     }
     
     public Object dequeue()
     {
+        if(empty())
+            return null;
         return list.remove(list.elementAt(list.size()-1));
     }
 }
