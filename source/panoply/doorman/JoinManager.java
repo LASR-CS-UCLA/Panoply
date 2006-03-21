@@ -85,7 +85,6 @@ public class JoinManager {
         sock.setUseClientMode(true);
         try {
         sock.startHandshake();
-            
             try {
                 ois = new ObjectInputStream(sock.getInputStream());
                 oos = new ObjectOutputStream(sock.getOutputStream());
