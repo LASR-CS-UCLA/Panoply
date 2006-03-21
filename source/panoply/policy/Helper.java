@@ -407,6 +407,8 @@ class Helper
             ioe.printStackTrace();
         }
         nm.attachExtra(reqID,lv.getData());
+        if(Debug.on)
+            Debug.println(PolicyManager.ModuleName,Debug.MOREINFO,"Found a suitable location voucher");
         return nm;
     }
     
