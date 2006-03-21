@@ -19,7 +19,7 @@ import panoply.utils.debug.*;
 
 class Negotiation extends Thread
 {
-    static final String ModuleName = "PolicyManager";
+    static final String ModuleName = "PolicyManagerNegotiator";
 	public boolean TERMINATE_NEG;
 	boolean initiatorFlag;
     PriorityBlockingQueue<NegotiationMessage> mQueue;

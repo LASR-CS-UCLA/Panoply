@@ -77,6 +77,7 @@ class Queue
 
 class Helper
 {
+    static final String ModuleName = "PolicyManagerHelper";
     static char[] spherePassword;
     static SphereManager smObject;
     static Hashtable stateMap;
@@ -137,14 +138,14 @@ class Helper
         stateSemaphore = true;
         sh.queueEvent(de);
         // Wait on flag
-        if(Debug.on) Debug.println("Helper: Waiting for flag");
+        if(Debug.on) Debug.println(ModuleName,Debug.EXTRAINFO,"Waiting for flag");
         while(stateSemaphore)
         {
             try {
                 Thread.sleep(1000); //yield to other threads
             } catch (InterruptedException e) {}
         }
-        if(Debug.on) Debug.println("Helper: Returning param flag");
+        if(Debug.on) Debug.println(ModuleName,Debug.EXTRAINFO,"Returning param flag");
         return stateMap.get(var).toString();
     }
     
@@ -232,7 +233,7 @@ class Helper
                 }
                 pkm = new PanoplyX509KeyManager(ks, spherePassword);    // create PKM
         } catch (NoSuchAlgorithmException NSAE) {
-            if(Debug.on) Debug.println("SSLContext cannot find JSSE protocols!");
+            if(Debug.on) Debug.println(ModuleName,Debug.WARNING,"SSLContext cannot find JSSE protocols!");
             NSAE.printStackTrace();
         } catch (KeyStoreException kse) {
             kse.printStackTrace();
@@ -245,7 +246,7 @@ class Helper
         if(cert == null)
             return null;
         if(Debug.on)
-            Debug.println(PolicyManager.ModuleName,Debug.MOREINFO,"Certificate " + cname + " available");
+            Debug.println(ModuleName,Debug.MOREINFO,"Certificate " + cname + " available");
         return cert[0];
     }
 
@@ -329,7 +330,7 @@ class Helper
         }
 
         if(Debug.on)
-            Debug.println(PolicyManager.ModuleName,Debug.MOREINFO,"Certificate validated");
+            Debug.println(ModuleName,Debug.MOREINFO,"Certificate validated");
         return true;
     }
 
@@ -366,7 +367,7 @@ class Helper
                 Certificate[] cert = ks.getCertificateChain(als);
                 puk = cert[0].getPublicKey();
         } catch (NoSuchAlgorithmException NSAE) {
-            if(Debug.on) Debug.println("SSLContext cannot find JSSE protocols!");
+            if(Debug.on) Debug.println(ModuleName,Debug.WARNING,"SSLContext cannot find JSSE protocols!");
             NSAE.printStackTrace();
         } catch (KeyStoreException kse) {
             kse.printStackTrace();
@@ -412,7 +413,7 @@ class Helper
                 PrivateKey prk = (PrivateKey)(ks.getKey(als,spherePassword));
                 lv.sign(prk);
         } catch (NoSuchAlgorithmException NSAE) {
-            if(Debug.on) Debug.println("SSLContext cannot find JSSE protocols!");
+            if(Debug.on) Debug.println(ModuleName,Debug.WARNING,"SSLContext cannot find JSSE protocols!");
             NSAE.printStackTrace();
         } catch (KeyStoreException kse) {
             kse.printStackTrace();
@@ -423,7 +424,7 @@ class Helper
         }
         nm.attachExtra(reqID,lv.getData());
         if(Debug.on)
-            Debug.println(PolicyManager.ModuleName,Debug.MOREINFO,"Found a suitable location voucher");
+            Debug.println(ModuleName,Debug.MOREINFO,"Found a suitable location voucher");
         return nm;
     }
     
