@@ -20,8 +20,11 @@ import java.util.Vector;
 
 import jpl.Query;
 
+import panoply.event.CacheEvent;
 import panoply.event.DirectedEvent;
+import panoply.event.Event;
 import panoply.event.EventReceiver;
+import panoply.event.EventSubType;
 import panoply.event.MembershipQueryResponse;
 import panoply.event.StateEvent;
 import panoply.event.MembershipQueryEvent;
@@ -113,6 +116,18 @@ class Helper
     
     public static boolean execAction(String name, String param)
     {
+        if(name.equals("CacheEvent"))
+        {
+            CacheEvent ce = new CacheEvent(new Vector(0,1));
+            ce.setSubType(EventSubType.RESPONSE);
+            Event evt = new Event();
+            StringTokenizer ptok = new StringTokenizer(param,":");
+            SphereID sid = new SphereID(ptok.nextToken());
+            sid.setSphereVMID(ptok.nextToken());
+            evt.eventproducer = sid;
+            smObject.queueEvent(new DirectedEvent(evt,ce));
+
+        }
         return true;
     }
     
