@@ -14,8 +14,8 @@ import panoply.utils.debug.*;
 public class ViewPoint {
 	final static String ModuleName = "ViewPoint";
 
-	static int chunkiness = SpherePrefs.getIntProperty("ViewPointChunkiness",20);
-	static boolean useFuzzyGet = SpherePrefs.getBooleanProperty("ViewPointUseFuzzyGet",false);
+	static int chunkiness = SpherePrefs.getIntProperty("ViewPointChunkiness",
+													   20);
 	static int fuzziness = SpherePrefs.getIntProperty("ViewPointFuzziness",0);
 	
 	Vector<Long> timestamps;
@@ -100,46 +100,22 @@ public class ViewPoint {
 		int col = readings.get(sv.get(1)).intValue()/chunkiness;
 
 		TreeMap<String,Integer> entry;
-
-		if(useFuzzyGet) {
+		entry = mergeTreeMaps(matrices.get(sv).fuzzyGet(row, col, fuzziness));
+		
+		if(entry == null || entry.isEmpty()) {
 			if(Debug.on)
-				Debug.println(ModuleName, Debug.EXTRAINFO, 
-							  "Using fuzzyGet");
-			Vector<TreeMap<String,Integer>> entrySet =
-				matrices.get(sv).fuzzyGet(row, col, fuzziness);
-			
-			entry = mergeTreeMaps(entrySet);
-
-			if(entry == null || entry.isEmpty()) {
-				if(Debug.on)
-					Debug.println(ModuleName, Debug.EXTRAINFO,
-								  "(" + row + ", " + col + ") not found " + 
-								  "in fuzzyGet with fuzziness " + fuzziness + 
-								  "TheVoid gets a point.");
-				probabilties.put("TheVoid", 1.0);
-				return probabilties;
-			}
-		} else {
-			if(Debug.on)
-				Debug.println(ModuleName, Debug.EXTRAINFO, "Using exact get.");
-			
-			entry = matrices.get(sv).get(row, col);
-			
-			if(entry == null || entry.isEmpty()) {
-				if(Debug.on)
-					Debug.println(ModuleName, Debug.EXTRAINFO,
-								  "(" + row + ", " + col + ") " + 
-								  "not in matrix. " + 
-								  "TheVoid gets a point.");
-				probabilties.put("TheVoid", 1.0);
-				return probabilties;
-			}
+				Debug.println(ModuleName, Debug.EXTRAINFO,
+							  "(" + row + ", " + col + ") not found " + 
+							  "in fuzzyGet with fuzziness " + fuzziness + 
+							  "TheVoid gets a point.");
+			probabilties.put("TheVoid", 1.0);
+			return probabilties;
 		}
-
+		
 		double totalReadings = 0;
 		for(Integer i : entry.values())
 			totalReadings += i;
-
+		
 		for(String location : entry.keySet()) {
 			probabilties.put(location, entry.get(location) / totalReadings);
 			if(Debug.on)
@@ -147,11 +123,11 @@ public class ViewPoint {
 							  "Found (" + row + ", " + col + ") in matrix. " +
 							  "magnituge is: " + entry.get(location));
 		}
-
+		
 		if(Debug.on) 
 			Debug.println(ModuleName, Debug.DETAIL,
 						  "Total readings : " + totalReadings);
-
+		
 		return probabilties;
 	}
 
