@@ -342,7 +342,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
                     if(seresp.getSubTypeVal() == EventSubType.REQUEST)
                     {
                         //Later on, we will see how PolicyManager can mediate state requests too.
-                        Negotiation n;
+                        /*Negotiation n;
                         if(!connectionMap.isEmpty())
                             n = (Negotiation) (connectionMap.get(connectionMap.keys().nextElement()));
                         else
@@ -351,7 +351,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
                         NegotiationMessage nm = n.controller.initNegMesg();
                         PolicyEvent pquery = new PolicyEvent(nm);
                         DirectedEvent de = new DirectedEvent(evt,pquery);
-                        localSphereManager.queueEvent(de);
+                        localSphereManager.queueEvent(de);*/
                         continue;
                     }
                     String[] map = (String[]) seresp.getAttachment();
