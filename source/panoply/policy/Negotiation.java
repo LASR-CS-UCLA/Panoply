@@ -157,12 +157,18 @@ class Negotiation extends Thread
             }
 		}
         if(Debug.on)
-            Debug.println(ModuleName,Debug.EXTRAINFO,"Policy Manager: Negotiation Protocol terminated");
+            Debug.println(ModuleName,Debug.MOREINFO,"Policy Manager: Negotiation Protocol terminated");
         // If the negotiation was for join, set the argument based on result
         // and communicate result to local ISISession.
         if(isi != null)
             isi.setNegotiationResult(controller.success);
-		}catch(Exception e) {if(Debug.on) Debug.println(ModuleName,Debug.WARNING,e.getMessage());}
+		} catch(Exception e) {
+                if(Debug.on)
+                {
+                    Debug.println(ModuleName,Debug.WARNING,e.getMessage());
+                    e.printStackTrace();
+                }
+            }
 	}
 	
 	public void handleMessage(NegotiationMessage nme)
