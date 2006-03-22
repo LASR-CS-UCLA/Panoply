@@ -79,7 +79,7 @@ class Queue
     {
         if(empty())
             return null;
-        return list.remove(list.elementAt(list.size()-1));
+        return list.remove(list.size()-1);
     }
 }
 
@@ -166,7 +166,8 @@ class Helper
             return smObject.sid.toString();
         else
         {
-            Queue handles = new Queue();
+            // Shelved for the time being
+            /*Queue handles = new Queue();
             Queue paths = new Queue();
             // Find parents and add to q
             MembershipQueryEvent mqe = new MembershipQueryEvent();
@@ -188,7 +189,8 @@ class Helper
             }
             while(!handles.empty())
             {
-                SphereHandle qh = (SphereHandle) handles.dequeue();
+                Object hdeq = handles.dequeue();
+                SphereHandle qh = (SphereHandle) hdeq;
                 SphereID[] qp = (SphereID[]) paths.dequeue();
                 val = getStateParameter(qh, qp, "SphereClass");
                 if(val.equals("location"))
@@ -208,7 +210,7 @@ class Helper
                     handles.enqueue(sh[0][i]);
                     paths.enqueue(path.clone());
                 }
-            }
+            }*/
         }
         return "unknown";
     }
@@ -391,6 +393,8 @@ class Helper
     static NegotiationMessage attachLocVoucher(NegotiationMessage nm, int reqID, String src, String dst, String loc)
     {
         String locs = getLocationSphere();
+        if(locs.equals("unknown"))
+            locs = loc;
         LocationVoucher lv = new LocationVoucher(src,dst,"");
         lv.appendSubField(VoucherOptions.CERTIFICATE,(new String("locationSphere('" + locs + "')")).getBytes());
         KeyStore ks = null;
