@@ -13,8 +13,6 @@ public class ViewPointSet {
 
 	static int subSetMaxDiff = SpherePrefs.getIntProperty("ViewPointSetSubSetMaxDiff",2);
 	static int superSetMaxDiff = SpherePrefs.getIntProperty("ViewPointSetSuperSetMaxDiff",2);
-	//static int substitutionMaxDiff = SpherePrefs.getIntProperty("ViewPointSetSubstitutionMaxDiff",2);
-	//static int substitutionMaxSubs = SpherePrefs.getIntProperty("ViewPointSetSubstitutionMaxSubs",3);
 	static int substitutionMaxInserts = SpherePrefs.getIntProperty("ViewPointSetSubstitutionMaxInserts",2);
 	static int substitutionMaxDeletes = SpherePrefs.getIntProperty("ViewPointSetSubstitutionMaxDeletes",3);
 	static int minMatchMacs = SpherePrefs.getIntProperty("ViewPointSetMinMatchMacs",2);
@@ -187,36 +185,4 @@ public class ViewPointSet {
 						  "Too many substitutions required, giving up...");
 		return null;
 	}
-
-	/*	  ViewPoint getSubstitution(SortedVector<String> macSet, 
-	  int maxSubs,
-	  int maxDiff,
-	  int minMatchMacs) {
-	  SortedVector<String> intersection;
-	  int minIntersectionSize;
-
-	  minIntersectionSize = Math.max(macSet.size() - maxSubs, minMatchMacs);
-
-	  for(SortedVector<String> sv : viewPoints.keySet()) {
-	  if(sv.size() < macSet.size() - maxDiff ||
-	  sv.size() > macSet.size() + maxDiff)
-	  continue;
-
-	  intersection = sv.intersection(macSet);	
-	  if(intersection.size() >= minIntersectionSize)
-	  return viewPoints.get(sv);
-
-	  if(Debug.on)
-	  if(intersection.size() < minMatchMacs) {
-	  Debug.println(ModuleName, Debug.EXTRAINFO,
-	  "Match is smaller than " +
-	  minMatchMacs +
-	  ". Skipping...");
-	  } else {
-	  Debug.println(ModuleName, Debug.DETAIL,
-	  "Too many substitutions, giving up...");
-	  }
-	  }
-	  return null;
-	  }*/
 }

@@ -1,5 +1,6 @@
 package panoply.location;
 
+import java.util.Map;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.Vector;
@@ -15,12 +16,13 @@ public class ViewPoint {
 
 	static int chunkiness = SpherePrefs.getIntProperty("ViewPointChunkiness",20);
 	static boolean useFuzzyGet = SpherePrefs.getBooleanProperty("ViewPointUseFuzzyGet",false);
-
+	static int fuzziness = SpherePrefs.getIntProperty("ViewPointFuzziness",0);
+	
 	Vector<Long> timestamps;
 	SortedVector<String> macs;
 
 	TreeMap<SortedVector<String>,SparseMatrix<TreeMap<String,Integer>>> matrices;
-	//    TreeMap<SortedVector<String>,Double> weight;
+	TreeMap<SortedVector<String>,Integer> weights;
 
 	ViewPoint() {
 		timestamps = new Vector<Long>();
@@ -31,7 +33,7 @@ public class ViewPoint {
 		timestamps = new Vector<Long>();
 
 		matrices = new TreeMap<SortedVector<String>,SparseMatrix<TreeMap<String,Integer>>>();
-		//	weight = new TreeMap<SortedVector<String>,Double>();
+		weights = new TreeMap<SortedVector<String>,Integer>();
 
 		for(SortedVector<String> pair : allPairs(macs))
 			matrices.put(pair, new SparseMatrix<TreeMap<String,Integer>>(new TreeMap<String,Integer>()));
@@ -48,7 +50,7 @@ public class ViewPoint {
 			col = readingSet.get(sv.get(1)).intValue()/chunkiness;
 
 			updateMatrix(sv, row, col, location);
-			//	    updateWeight(sv);
+			updateWeight(sv);
 		}
 	}
 
@@ -74,10 +76,17 @@ public class ViewPoint {
 		TreeMap<String,Integer> entry = matrices.get(sv).modify(row, col);
 		int magnituge = 1;
 
-		if(entry.containsKey(location)) {
+		if(entry.containsKey(location))
 			magnituge += entry.get(location);
-		}
 		entry.put(location, magnituge);
+	}
+
+	void updateWeight(SortedVector<String> sv) {
+		int weight = 1;
+
+		if(weights.containsKey(sv))
+			weight += weights.get(sv);
+		weights.put(sv, weight);
 	}
 
 	TreeMap<String,Double> getPairProbs(TreeMap<String,Double> readings) {
@@ -90,17 +99,41 @@ public class ViewPoint {
 		int row = readings.get(sv.get(0)).intValue()/chunkiness;
 		int col = readings.get(sv.get(1)).intValue()/chunkiness;
 
-		TreeMap<String,Integer> entry = useFuzzyGet ? 
-			matrices.get(sv).fuzzyGet(row, col) :
-			matrices.get(sv).get(row, col);
+		TreeMap<String,Integer> entry;
 
-		if(entry == null) {
+		if(useFuzzyGet) {
 			if(Debug.on)
-				Debug.println(ModuleName, Debug.EXTRAINFO,
-							  "(" + row + ", " + col + ") not in matrix. " + 
-							  "TheVoid gets a point.");
-			probabilties.put("TheVoid", 1.0);
-			return probabilties;
+				Debug.println(ModuleName, Debug.EXTRAINFO, 
+							  "Using fuzzyGet");
+			Vector<TreeMap<String,Integer>> entrySet =
+				matrices.get(sv).fuzzyGet(row, col, fuzziness);
+			
+			entry = mergeTreeMaps(entrySet);
+
+			if(entry == null || entry.isEmpty()) {
+				if(Debug.on)
+					Debug.println(ModuleName, Debug.EXTRAINFO,
+								  "(" + row + ", " + col + ") not found " + 
+								  "in fuzzyGet with fuzziness " + fuzziness + 
+								  "TheVoid gets a point.");
+				probabilties.put("TheVoid", 1.0);
+				return probabilties;
+			}
+		} else {
+			if(Debug.on)
+				Debug.println(ModuleName, Debug.EXTRAINFO, "Using exact get.");
+			
+			entry = matrices.get(sv).get(row, col);
+			
+			if(entry == null || entry.isEmpty()) {
+				if(Debug.on)
+					Debug.println(ModuleName, Debug.EXTRAINFO,
+								  "(" + row + ", " + col + ") " + 
+								  "not in matrix. " + 
+								  "TheVoid gets a point.");
+				probabilties.put("TheVoid", 1.0);
+				return probabilties;
+			}
 		}
 
 		double totalReadings = 0;
@@ -215,5 +248,19 @@ public class ViewPoint {
 		return "(" + timestamps + ", " + macs + 
 			", timestamps: " + timestamps.size() +
 			", macs: " + macs.size() + ")";
+	}
+
+	TreeMap<String,Integer> mergeTreeMaps(Vector<TreeMap<String,Integer>> v) {
+		TreeMap<String,Integer> mergedMap = new TreeMap<String,Integer>();
+		for(TreeMap<String,Integer> t : v)
+			for(Map.Entry<String,Integer> e : t.entrySet()) {
+				String key = e.getKey();
+				int value = e.getValue();
+				
+				if(mergedMap.containsKey(key))
+					value += mergedMap.get(key);
+				mergedMap.put(key, value);
+			}
+		return mergedMap;
 	}
 }
