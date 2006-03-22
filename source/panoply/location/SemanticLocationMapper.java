@@ -428,24 +428,49 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		Vector<String> winners;
 		String winner;
 
-		for (BeaconReading br : brs) {
+		for(BeaconReading br : brs) {
 			wfr = (WiFiReading) br;
 
 			mac = wfr.getBssid();
 			rssi = wfr.getRssi();
 
-			if (!db.containsMac(mac)) {
-				if (Debug.on)
+			if(!db.containsMac(mac)) {
+				if(Debug.on)
 					Debug.println(ModuleName, Debug.EXTRAINFO,
 								  "MAC: " + mac + " not in database");
 			}
 
-			if (Debug.on && readingSet.containsKey(mac))
+			if(!wfr.isInfrastructureMode()) {
+				if(Debug.on)
+					Debug.println(ModuleName, Debug.MOREINFO,
+								  "MAC: " + mac + 
+								  " is not in infrastructure mode");
+				
+			} else {
+				if(Debug.on)
+					Debug.println(ModuleName, Debug.MOREINFO,
+								  "MAC: " + mac + 
+								  " IS in infrastructure mac");
+			}
+			
+			if(wfr.getBssid().toLowerCase().equals("de:8d:33:22:9b:11")) {
+				if(Debug.on)
+					Debug.println(ModuleName, Debug.MOREINFO,
+								  "dropping de:8d:33:22:9b:11");
+				continue;
+			}
+
+
+			if(Debug.on && readingSet.containsKey(mac))
 				Debug.println(ModuleName, Debug.WARNING,
 							  "Clobbering readingSet entry for " + mac);
 			readingSet.put(mac, rssi);
 			macSet.insert(mac);
 		}
+
+		if(Debug.on)
+			Debug.println(ModuleName, Debug.MOREINFO,
+						  "Reading now contains " + macSet.size() + " macs");
 
 		// if(Debug.on)
 		// Debug.println(ModuleName, Debug.DETAIL,
