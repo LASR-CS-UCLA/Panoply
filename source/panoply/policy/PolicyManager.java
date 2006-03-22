@@ -491,7 +491,14 @@ public class PolicyManager extends EventReceiver implements Runnable {
             }
             //DEBUG -- END
             if(rel)
-                localSphereManager.queueEvent(evt);
+            {
+                SphereID[] path = new SphereID[1];
+                StringTokenizer pst = new StringTokenizer(pevt.coreMessage().getDst(),":");
+                path[0] = new SphereID(pst.nextToken());
+                path[0].setSphereVMID(pst.nextToken());
+                DirectedEvent devt = new DirectedEvent(evt,path);
+                localSphereManager.queueEvent(devt);
+            }
             else
                 localSphereManager.sendNegotiationEvent(evt);
         }
