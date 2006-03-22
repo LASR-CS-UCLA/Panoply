@@ -127,7 +127,6 @@ class Helper
     {
         if(name.equals("CacheEvent"))
         {
-            System.out.println("Action: " + name + " ; " + param);
             CacheEvent ce = new CacheEvent(new Vector(0,1));
             ce.setSubType(EventSubType.RESPONSE);
             Event evt = new Event();
@@ -135,6 +134,7 @@ class Helper
             SphereID sid = new SphereID(ptok.nextToken());
             sid.setSphereVMID(ptok.nextToken());
             evt.eventproducer = sid;
+            evt.visitedSphere(sid);
             smObject.queueEvent(new DirectedEvent(evt,ce));
 
         }
