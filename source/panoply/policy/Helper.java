@@ -127,6 +127,7 @@ class Helper
     {
         if(name.equals("CacheEvent"))
         {
+            System.out.println("Action: " + name + " ; " + param);
             CacheEvent ce = new CacheEvent(new Vector(0,1));
             ce.setSubType(EventSubType.RESPONSE);
             Event evt = new Event();
