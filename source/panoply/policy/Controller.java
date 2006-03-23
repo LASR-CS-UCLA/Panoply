@@ -36,6 +36,7 @@ import panoply.vouchers.*;
 
 class Controller
 {
+    static final String ModuleName = "PolicyManagerController";
 	PolicyEngine pEngine;
 	String localPolicy;
 	Hashtable requestsMade;
@@ -74,12 +75,12 @@ class Controller
     private void initDatabase(String sphereName)
     throws Exception
     {
-        localPolicy = (String)(SpherePrefs.getProperty("DefaultPolicyDatabase"));
+        localPolicy = SpherePrefs.getProperty("DefaultPolicyDatabase");
         File lp = new File(localPolicy);
         if(!lp.exists())
         {
             if(Debug.on)
-                Debug.println("Policy Manager: Initializing Policy Database for Negotiation");
+                Debug.println(ModuleName,Debug.MOREINFO,"Initializing Policy Database for Negotiation");
             lp.createNewFile();
         }
         // Initializing local policy. May remove this later.
@@ -465,21 +466,60 @@ class Controller
 
 	public String action(String s)
 	{
-		if(s.startsWith("action"))
-			return s.substring(7,s.length()-1);
+        Compound c = (Compound) Util.textToTerm(s);
+        if((pEngine.getPredName(s)).equals("action"))
+        {
+            String ret = "";
+            for(int i=0;i<c.arity();i++)
+            {
+                if(i==0)
+                    ret = c.arg(1).toString();
+                else
+                    ret = ret + "," + c.arg(i+1);
+            }
+            return ret;
+        }
+		/*if(s.startsWith("action"))
+			return s.substring(7,s.length()-1);*/
 		return null;
 	}
 	
 	public String possession(String s)
 	{
-		if(s.startsWith("possess"))
-			return s.substring(8,s.length()-1);
+        Compound c = (Compound) Util.textToTerm(s);
+        if((pEngine.getPredName(s)).equals("possess"))
+        {
+            String ret = "";
+            for(int i=0;i<c.arity();i++)
+            {
+                if(i==0)
+                    ret = c.arg(1).toString();
+                else
+                    ret = ret + "," + c.arg(i+1);
+            }
+            return ret;
+        }
+		/*if(s.startsWith("possess"))
+			return s.substring(8,s.length()-1);*/
 		return null;
 	}
 	
-    public boolean queryPred(String s)
+    public boolean stateRequest(String s)
     {
-        if(s.startsWith("possess") || s.startsWith("action"))
+        QueryResult qr = pEngine.queryResult("","statePred((" + s + "))");
+        if(qr.count < 0)
+            return false;
+        else
+            return true;
+    }
+    
+    public boolean queryPred(String s)
+    {   // This is sort of a hack. We may need to modify this later.
+        if(possession(s) != null)
+            return false;
+        if(action(s) != null)
+            return false;
+        if(stateRequest(s))
             return false;
         else
             return true;
@@ -487,12 +527,47 @@ class Controller
     
 	String format(String pred, String name)
 	{
-		if(pred.equals(""))
+		/*if(pred.equals(""))
 			return "true";
 		// Convention is that 'sphere ID' will always be the first argument in a predicate
 		if(pred.indexOf('(') == -1)
 			return pred + "(" + name + ")";
-		return pred.substring(0,pred.indexOf('(')+1) + name + "," + pred.substring(pred.indexOf('(')+1);
+		return pred.substring(0,pred.indexOf('(')+1) + name + "," + pred.substring(pred.indexOf('(')+1);*/
+        if(name == null || name.equals(""))
+            return pred;
+        Compound c = (Compound) Util.textToTerm(pred);
+        if((pEngine.getPredName(pred)).equals("action"))
+        {
+            String ret = "";
+            for(int i=0;i<c.arity();i++)
+            {
+                if(i==0)
+                {
+                    String s = c.arg(1).toString();
+                    if(s.equals("permission"))
+                        ret = name;
+                }
+                else
+                {
+                    if(ret.equals(""))
+                        ret = c.arg(i+1).toString();
+                    else
+                        ret = ret + "," + c.arg(i+1);
+                }
+            }
+            if(ret.equals(""))
+                return pred;    // This should never happen
+            ret = c.name() + "(" + ret + ")";
+            return ret;
+        }
+        else
+        {
+            String ret = name;
+            for(int i=0;i<c.arity();i++)
+                ret = ret + "," + c.arg(i+1);
+            ret = c.name() + "(" + ret + ")";
+            return ret;
+        }
 	}
 	
 	String generateLocalQuery(NegotiationMessage recv, int id) 
@@ -596,12 +671,40 @@ class Controller
 		return null;
 	}
 
-	private String stripID(String s)
-	{  // Note: (If we change this code) 's' will be a clause followed by other clauses separated by a ":"
-	    String pre,post;
+	private String convertToRequest(String s)
+	{   // Note: (If we change this code) 's' will be a clause followed by other clauses separated by a Constants.DELIM
+        /* Only the first token is the request string, and that may contain more than one argument
+         * If the request is for a possession or action, typically the first argument of 's' will be
+         * a variable representing a sphere name, intended to map to the negotiator, which will be followed
+         * by one or more variables representing the actual requests.
+         */
+	    /*String pre,post;
 	    pre = s.substring(0,s.indexOf('(') + 1);
 	    post = s.substring(s.indexOf(',',s.indexOf('(')) + 1);
-	    return pre + post;
+	    return pre + post;*/
+        StringTokenizer st = new StringTokenizer(s,Constants.DELIM);
+        String main = st.nextToken();
+        String rest = "";
+        while(st.hasMoreTokens())
+            rest = rest + Constants.DELIM + st.nextToken();
+        String cmain = pEngine.getPredName(main);
+        // Get the equivalent request string if different from 'cmain'
+        // No reason why there shouldn't be exactly one solution
+        QueryResult qr = pEngine.queryResult("","stateToRequest((" + cmain + "),Req)");
+        if(qr.count > 0)
+            cmain = qr.result[0].get("Req").toString();
+        Compound c = (Compound) Util.textToTerm(main);
+        String args = "";
+        for(int i=1;i<c.arity();i++)
+        {
+            if(i==1)
+                args = c.arg(2).toString();
+            else
+                args = args + "," + c.arg(i+1);
+        }
+        if(!args.equals(""))
+            cmain = cmain + "(" + args + ")";
+        return cmain + rest;
 	}
 	
 	private boolean privacyReq()	// For now, just a hack and a placeholder for real logic
@@ -622,27 +725,41 @@ class Controller
 	 * and generates a set of requests that can be communicated to
 	 * the negotiating entity in a NegotiationMessage.
 	 */
-	public Vector generateRequests(String pol, Hashtable unif, String destID, int ref)
+	public Vector generateRequests(String pol, Hashtable unif, QueryResult support, String destID, int ref)
 	{
-        // Testing location query
-        /*QueryResult qr = pEngine.queryResult("","location(X)");
-        if(Debug.on)
-            Debug.println("Controller: My location = " + qr.count);
-        if(Debug.on && qr.count > 0)
-            Debug.println("Controller: My location = " + qr.result[0].get("X"));*/
-        
-		Vector v,res,newres;
+		Vector reqList,res,newres;
 		res = new Vector(0,1);
 		newres = new Vector(0,1);
+        reqList = new Vector(0,1);
 		/* Get the valid options. Then check which of them are public items
 		 * that can be globally understood; select a set of items that are 
 		 * functionally complete in terms of satisfying the request. 
 		 */
-		v = pEngine.getValidOptionsRecursively(localPolicy,pol,unif,null,null,null);
+        int iterations = support.count;
+        if(iterations <= 0)
+            iterations = 1;
+        //System.out.println("GEN REQ: " + iterations + " ; " + support + " ; " + pol);
+        for(int supb=0;supb<iterations;supb++)
+        {
+            String unipol = pol;
+            if(support.count > 0)
+            {
+                unipol = pEngine.unify(pol,support.result[supb],null);
+                Vector tempbind = new Vector(0,1);
+                Enumeration tempe = unif.keys();
+                while(tempe.hasMoreElements())
+                    tempbind.addElement(tempe.nextElement());
+                unipol = pEngine.replaceVars(unipol,pEngine.tempQueryResult.result[0],tempbind);
+            }
+            //System.out.println("COUNTER-REQ for: " + supb + " ; " + unipol);
+    		//reqList = pEngine.getValidOptionsRecursively(localPolicy,pol,unif,null,null,null);
+            reqList.addAll(pEngine.getValidOptionsRecursively(localPolicy,unipol,unif,null,null,null));
+        }
+        reqList = pEngine.minimize(reqList);
         int marker = 0;
-		for(int j=0;j<v.size();j++)
+		for(int j=0;j<reqList.size();j++)
 		{
-			Vector arg = (Vector)(v.elementAt(j));
+			Vector arg = (Vector)(reqList.elementAt(j));
 			for(int k=0;k<arg.size();k++)
 			{
 				String s = (arg.elementAt(k)).toString();
@@ -652,7 +769,7 @@ class Controller
 				if(rtest)
 				{	// Maybe there are some requests that don't invove IDs;
 				    // If we discover such later on, add code to handle them.
-				    String fs = stripID(s);
+				    String fs = convertToRequest(s);
 					newres.addElement(fs);
 				}
 			}
@@ -662,9 +779,9 @@ class Controller
                 marker = j;
             }
 		}
-        if(v.size() > 0)
+        if(reqList.size() > 0)
         {
-            Vector vv = (Vector)(v.clone());
+            Vector vv = (Vector)(reqList.clone());
             vv.removeElementAt(marker);
             for(int i=0;i<vv.size();i++)
             {
@@ -672,7 +789,7 @@ class Controller
                 for(int j=0;j<arg.size();j++)
                 {
                     String s = (String) (arg.elementAt(j));
-                    String vvs = stripID(s);
+                    String vvs = convertToRequest(s);
                     arg.setElementAt(vvs,j);
                 }
                 vv.setElementAt(arg,i);
@@ -680,7 +797,7 @@ class Controller
             if(vv.size() > 0)
                 alternatives.put(Integer.toString(ref),vv);
         }
-		return res;
+        return res;
 	}
     
 	
@@ -707,11 +824,11 @@ class Controller
 	{
 		String s = "";
 		if((s = action(sr)) != null)
-			return format("action(" + s + ")","S");
+			return format("action(" + s + ")",Constants.SPHEREVAR);
 		else if((s = possession(sr)) != null)
-			return format("access(" + s + ")","S");
+			return format("access(" + s + ")",Constants.SPHEREVAR);
 		else
-			return format(sr,"S");
+			return format(sr,Constants.SPHEREVAR);
 	}
 	
 	NegotiationMessage clearOffersToMessage(NegotiationMessage reply)
@@ -760,7 +877,14 @@ class Controller
                 while(offst.hasMoreTokens())
                 {
                     String ofex = offst.nextToken();
-                    reply = handleExtra(reply,index,ofex);
+                    if(st instanceof Hashtable[])
+                    {
+                        Hashtable[] hst = (Hashtable[])st;
+                        if(hst.length > 0)
+                            reply = handleExtra(reply,index,pEngine.unify(ofex,hst[0],null));
+                    }
+                    else
+                        reply = handleExtra(reply,index,ofex);
                 }
 		    }
 		}
@@ -793,6 +917,7 @@ class Controller
             else
                 mesg = mesg + " AND " + vlist.elementAt(i).toString();
         }
+        reqDeclineMesg.remove(java.lang.Integer.toString(reqID));
         if(mesg.equals(""))
             return "";
         else
@@ -826,7 +951,8 @@ class Controller
 				setReqStatus(ids[i],"",RECV);
 			}
 			Hashtable ht = new Hashtable();
-			ht.put("S", req.getSrc());
+			//ht.put(Constants.SPHEREVAR, req.getSrc());
+            ht.put(Constants.SPHEREVAR, reply.getDst());
 			for(int i=0;i<req.numberOfEntries();i++)
 			{
 				query = generateLocalQuery(req,i);
@@ -864,6 +990,17 @@ class Controller
                                 else
                                     support = support + "," + re.toString();
                             }
+                            if(re instanceof Vector)
+                            {
+                                String desc = ((Vector) re).elementAt(0).toString();
+                                Object obj = ((Vector) re).elementAt(1);
+                                if(!checkSupportObject(desc,obj))
+                                {
+                                    setReqStatus(ids[i],"false",RECV);
+                                    appendMessage(ids[i],"It cannot satisfy " + desc,RECV);
+                                    continue;
+                                }
+                            }
                         }
                         QueryResult supq = pEngine.queryResult("",support);
                         if(supq.count < 0)
@@ -894,12 +1031,13 @@ class Controller
 									setReqStatus(ids[i],"false",RECV);
                                     //appendMessage(ids[i],"It cannot satisfy " + getStoredRequest(ids[i],RECV),RECV);
                                 }
-								else if(preq.count == 0)
-									st = generateRequests(reqStr, ht, reply.getDst(), ids[i]);
+                                //else if(preq.count == 0)
+								else
+									st = generateRequests(reqStr, ht, supq, reply.getDst(), ids[i]);
 									//st = pEngine.unsatisfiedPolicies(localPolicy, reqStr, ht);
 							}
 							else
-								st = generateRequests(reqStr, ht, reply.getDst(), ids[i]);
+								st = generateRequests(reqStr, ht, supq, reply.getDst(), ids[i]);
 						}
 						if(st.size() == 0)
 						{
@@ -981,6 +1119,16 @@ class Controller
         if(pred.equals("certificate"))
         {
             Certificate c = Helper.getCert(pEngine.getArgument(ext,1));
+
+            // Just select one option because we are sending only one object
+            // If the name means anything, the Helper method should appropriately deal with it
+            Object opt = nm.getOption(id);
+            if(opt instanceof Hashtable[])
+            {
+                Hashtable hopt[] = new Hashtable[1];
+                hopt[0] = (Hashtable)(((Hashtable[])opt)[0]).clone();
+                nm.setOption(hopt,id);
+            }
             nm = Helper.attachCertToMessage(nm,id,c);
         }
         else if(pred.equals("locationVoucher"))
@@ -1011,6 +1159,16 @@ class Controller
                     loc = "unknown";
                 else
                     loc = (qr.result[0].get("L")).toString();
+
+                // Just select one option because we are sending only one object
+                // If the name means anything, the Helper method should appropriately deal with it
+                Object opt = nm.getOption(id);
+                if(opt instanceof Hashtable[])
+                {
+                    Hashtable hopt[] = new Hashtable[1];
+                    hopt[0] = (Hashtable)(((Hashtable[])opt)[0]).clone();
+                    nm.setOption(hopt,id);
+                }
                 nm = Helper.attachLocVoucher(nm,id,src,nm.getDst(),loc);
             }
         }
@@ -1044,11 +1202,15 @@ class Controller
                 StringTokenizer rst = new StringTokenizer(req,Constants.DELIM);
                 String reqrecv = rst.nextToken();
                 stub.addEntry(reqrecv,index);
-			    stub.setOption("r",index);
+                if(queryPred(reqrecv))
+                    stub.setOption("q", index);
+                else
+                    stub.setOption("r",index);
                 while(rst.hasMoreTokens())
                     stub.attachExtra(index, rst.nextToken());
 			    String query = generateLocalQuery(stub,0);
 			    qr = pEngine.queryResult("",query);
+                //System.out.println("UPDATE REQRECV: " + query + " ; " + qr);
                 
                 /* POINT to think about:
                  * What happens if state changes by the time I receive a positive offer to my counter-request,
@@ -1081,7 +1243,13 @@ class Controller
 		{
 			int id = offID[i];
 			String offer = offEnt[i];
-			String requested = new String(getStoredRequest(id,MADE));
+            String stelem = getStoredRequest(id,MADE);
+            if(stelem == null)
+            {
+                // A gratuitous offer
+                continue;
+            }
+			String requested = new String(stelem);
             StringTokenizer reqst = new StringTokenizer(requested,Constants.DELIM);
             String request = reqst.nextToken();
             Vector offext = new Vector(0,1);
@@ -1134,8 +1302,24 @@ class Controller
 				String statement = "";
 				if((statement = action(request)) != null)
 				{
-					statement = "permitted(" + off.getSrc() + ",action(" + statement + "))";
-					pEngine.addStatement(statement);
+					//statement = "permitted(" + off.getSrc() + ",action(" + statement + "))";
+                    Compound c = (Compound) Util.textToTerm("action(" + statement + ")");
+                    if(c.arity() > 0)
+                    {
+                        String mode = c.arg(1).toString();
+                        if(mode.equals("order"))
+                        {
+                            statement = "action(" + off.getSrc() + "," + statement + ")";
+                            pEngine.addStatement(statement);
+                        }
+                        if(mode.equals("permission"))
+                        {
+                            statement = "permitted(" + off.getSrc() + ",action(" + statement + "))";
+                            pEngine.addStatement(statement);
+                        }
+                    }
+                    //statement = format("action(" + statement + ")", off.getSrc());
+					//pEngine.addStatement(statement);
 				}
 				else if((statement = possession(request)) != null)
 				{
@@ -1175,7 +1359,10 @@ class Controller
                             String reqmade = rst.nextToken();
                             int rnum = uniqueReqID(reqmade);
                             mreq.addEntry(reqmade, rnum);
-                            mreq.setOption("r", rnum);
+                            if(queryPred(reqmade))
+                                mreq.setOption("q", rnum);
+                            else
+                                mreq.setOption("r", rnum);
                             while(rst.hasMoreTokens())
                                 mreq.attachExtra(rnum, rst.nextToken());
                             queueRequest(rmade,rnum,assoc,MADE);
@@ -1253,6 +1440,70 @@ class Controller
 		NegotiationMessage moff = createMessage(NegotiationMessageType.OFFER);
 		updateReqsRecv();
         moff = clearOffersToMessage(moff);
+        if(moff.numberOfEntries() == 0)
+        {
+            // Check if we have any alternative requests pending. If we do, send them,
+            // otherwise set status of all received requests to false and send a negative offer message.
+            NegotiationMessage mreq = createMessage(NegotiationMessageType.REQUEST);
+            Enumeration rmid = requestsMade.keys();
+            while(rmid.hasMoreElements())
+            {
+                Object nid = rmid.nextElement();
+                String reqm = (String) requestsMade.get(nid);
+                int assoc = java.lang.Integer.parseInt((assocMadeRecv.get(nid)).toString());
+                if(assoc != -1)      // Not a reference to initial requests made
+                {
+                    requestsMade.remove(nid);
+                    Vector altReq = nextAlternativeRequests(assoc);
+                    if(altReq == null)
+                    {
+                        setReqStatus(assoc,"false",RECV);
+                        appendMessage(assoc,"I cannot satisfy " + reqm,RECV);
+                    }
+                    else
+                    {
+                        for(int j=0;j<altReq.size();j++)
+                        {
+                            // Extract support string and put it as extra; change rmade to be the first token
+                            String rmade = (altReq.elementAt(j)).toString();
+                            StringTokenizer rst = new StringTokenizer(rmade,Constants.DELIM);
+                            String reqmade = rst.nextToken();
+                            int rnum = uniqueReqID(reqmade);
+                            mreq.addEntry(reqmade, rnum);
+                            if(queryPred(reqmade))
+                                mreq.setOption("q", rnum);
+                            else
+                                mreq.setOption("r", rnum);
+                            while(rst.hasMoreTokens())
+                                mreq.attachExtra(rnum, rst.nextToken());
+                            queueRequest(rmade,rnum,assoc,MADE);
+                            setReqStatus(rnum,"",MADE);
+                        }
+                    }
+                }
+                if(reqm.equals("member"))
+                {
+                    Vector ext = (Vector) off.extras(Integer.parseInt(nid.toString()));
+                    if(!ext.isEmpty())
+                        failureMessage = ext.elementAt(0).toString();
+                }
+            }
+            if(mreq.numberOfEntries() > 0)
+                return mreq;
+            else
+            {
+                moff = clearOffersToMessage(moff);
+                if(moff.numberOfEntries() == 0)
+                {
+                    Enumeration rrid = requestsRecv.keys();
+                    while(rrid.hasMoreElements())
+                        setReqStatus(Integer.parseInt(rrid.nextElement().toString()),"false",RECV);
+                    moff = clearOffersToMessage(moff);
+                    if(moff.numberOfEntries() == 0)
+                        return createMessage(NegotiationMessageType.TERMINATE);
+                }
+            }
+        }
         return moff;
 	}
 	
@@ -1307,7 +1558,7 @@ class Controller
                         {
                             String opq = new String(lv1.getSubField(VoucherOptions.CERTIFICATE));
                             if(Debug.on)
-                                Debug.println("Controller: Received certification '" + opq + "'");
+                                Debug.println(ModuleName,Debug.EXTRAINFO,"Received certification '" + opq + "'");
                             /*String arg = "lv";
                             if(pEngine.getPredName(opq).equals("locationSphere"))
                                 arg = pEngine.getArgument(opq,1);*/
@@ -1328,11 +1579,39 @@ class Controller
                     {
                         String verID = pEngine.getArgument(req,2);
                         boolean ret = Helper.validVoucher(lv,negID,verID);
+                        if(ret)
+                        {
+                            String vname = pEngine.getArgument(req,1);
+                            if(pEngine.containsVariables(vname))
+                            {
+                                Hashtable qres[] = (Hashtable[])recvOpt;
+                                // Assuem that only one variable binding exists or is useful.
+                                String unist = pEngine.unify(req,qres[0],null);
+                                vname = pEngine.getArgument(unist,1);
+                            }
+                            recordCredentials(vname,lv);
+                        }
                         return ret;
                     }
                 }
             }
         }
+        else if(pred.equals("socialVoucher"))
+        {
+            String vname = pEngine.getArgument(req,1);
+            String unist = pred;
+            if(pEngine.containsVariables(vname))
+            {
+                Hashtable qres[] = (Hashtable[])recvOpt;
+                // Assuem that only one variable binding exists or is useful.
+                unist = pEngine.unify(req,qres[0],null);
+                vname = pEngine.getArgument(unist,1);
+            }
+            pEngine.addStatement(unist);
+            return true;
+        }
+        else if(pred.equals("location"))
+            return true;
         
         /* We can also deal with predicates that deal with multiple arguments.
          * We must then scan the list for the presence of multiple objects and check the proof through a Helper method.
@@ -1341,6 +1620,45 @@ class Controller
         return false;
     }
 
+    private Object getSupportObject(String desc)
+    {
+        String pred = pEngine.getPredName(desc);
+        if(pred.equals("text") || pred.equals("file"))
+        {
+            String filename = pEngine.getArgument(desc,1);
+            File f = new File(filename);
+            if(f.exists())
+                return f;
+            else
+                return null;
+        }
+        return null;
+    }
+    
+    private boolean checkSupportObject(String desc, Object obj)
+    {
+        String pred = pEngine.getPredName(desc);
+        if(pred.equals("text") || pred.equals("file"))
+        {
+            if(!(obj instanceof File))
+                return false;
+            else
+            {
+                String filename = pEngine.getArgument(desc,1);
+                File file = (File)obj;
+                if(file.getName().equals(filename))
+                {
+                    pEngine.addStatement(desc);
+                    return true;
+                }
+                else
+                    return false;
+            }
+                
+        }
+        return false;
+    }
+    
     private Vector nextAlternativeRequests(int ref)
     {
         Object alt = alternatives.get(Integer.toString(ref));
