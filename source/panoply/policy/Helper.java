@@ -123,20 +123,33 @@ class Helper
         return h.length;
     }
     
-    public static boolean execAction(String name, String param)
+    public static boolean execAction(String name, String param1, String param2)
     {
         if(name.equals("CacheEvent"))
         {
             CacheEvent ce = new CacheEvent(new Vector(0,1));
             ce.setSubType(EventSubType.RESPONSE);
             Event evt = new Event();
-            StringTokenizer ptok = new StringTokenizer(param,":");
+            StringTokenizer ptok = new StringTokenizer(param1,":");
             SphereID sid = new SphereID(ptok.nextToken());
             sid.setSphereVMID(ptok.nextToken());
             evt.eventproducer = sid;
             evt.visitedSphere(sid);
             smObject.queueEvent(new DirectedEvent(evt,ce));
-
+        }
+        else if(name.equals("Hint"))
+        {
+            String s[] = new String[2];
+            s[0] = "hint";
+            s[1] = param2;
+            StateEvent se = new StateEvent(s);
+            Event evt = new Event();
+            StringTokenizer ptok = new StringTokenizer(param1,":");
+            SphereID sid = new SphereID(ptok.nextToken());
+            sid.setSphereVMID(ptok.nextToken());
+            evt.eventproducer = sid;
+            evt.visitedSphere(sid);
+            smObject.queueEvent(new DirectedEvent(evt,se));
         }
         return true;
     }
