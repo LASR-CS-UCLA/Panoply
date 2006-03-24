@@ -359,7 +359,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
                             String locst = "location('" + seresp.eventproducer + "',Loc)";
                             QueryResult qr = n.controller.pEngine.queryResult("",locst);
                             if(qr.count > 0)
-                                locst = "location('" + seresp.eventproducer + "','" + qr.result[0].get("Loc") + "')";
+                                locst = "location('" + seresp.eventproducer + "',(" + qr.result[0].get("Loc") + "))";
                             n.controller.pEngine.removeStatement(locst);
                             n.controller.pEngine.addStatement("location('" + seresp.eventproducer + "','" + newloc + "')");
                             //System.out.println("location('" + seresp.eventproducer + "','" + newloc + "')");
