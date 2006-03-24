@@ -354,6 +354,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
                             StringTokenizer lst = new StringTokenizer(pair[0],"-");
                             lst.nextToken();
                             String newloc = lst.nextToken();
+                            Helper.returnEvent = evt;
                             n.controller.pEngine.addStatement("remoteApp('" + seresp.eventproducer + "')");
                             n.controller.pEngine.addStatement("location('" + seresp.eventproducer + "','" + newloc + "')");
                             //System.out.println("location('" + seresp.eventproducer + "','" + newloc + "')");

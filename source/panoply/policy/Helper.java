@@ -92,6 +92,7 @@ class Helper
     static Hashtable<String,Voucher> vouchRep = new Hashtable<String,Voucher>();
     static boolean relSemaphore;
     static boolean stateSemaphore;
+    static Event returnEvent;
     static {
         stateMap = new Hashtable();
     }
@@ -149,7 +150,8 @@ class Helper
             sid.setSphereVMID(ptok.nextToken());
             evt.eventproducer = sid;
             evt.visitedSphere(sid);
-            smObject.queueEvent(new DirectedEvent(evt,se));
+            //smObject.queueEvent(new DirectedEvent(evt,se));
+            smObject.queueEvent(new DirectedEvent(returnEvent,se));
             if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Sending hint to " + param1 + " : " + param2);
         }
         return true;
