@@ -355,6 +355,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
                             lst.nextToken();
                             String newloc = lst.nextToken();
                             n.controller.pEngine.addStatement("location('" + seresp.eventproducer + "','" + newloc + "')");
+                            System.out.println("location('" + seresp.eventproducer + "','" + newloc + "')");
                         }
                         /*n.controller.pEngine.addStatement("request(location(L),q)");
                         NegotiationMessage nm = n.controller.initNegMesg();
