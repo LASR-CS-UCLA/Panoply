@@ -348,21 +348,25 @@ public class PolicyManager extends EventReceiver implements Runnable {
                         else
                             n = new Negotiation(this);
                         // THIS is a HACK. Only for testing purposes.
-                        String[] pair = (String[]) seresp.getAttachment();
-                        if(pair[0].startsWith("loc:"))
+                        Object opair = seresp.getAttachment();
+                        if(opair instanceof String[])
                         {
-                            StringTokenizer lst = new StringTokenizer(pair[0],"-");
-                            lst.nextToken();
-                            String newloc = lst.nextToken();
-                            Helper.returnEvent = evt;
-                            n.controller.pEngine.addStatement("remoteApp('" + seresp.eventproducer + "')");
-                            String locst = "location('" + seresp.eventproducer + "',Loc)";
-                            QueryResult qr = n.controller.pEngine.queryResult("",locst);
-                            if(qr.count > 0)
-                                locst = "location('" + seresp.eventproducer + "',(" + qr.result[0].get("Loc") + "))";
-                            n.controller.pEngine.removeStatement(locst);
-                            n.controller.pEngine.addStatement("location('" + seresp.eventproducer + "','" + newloc + "')");
-                            //System.out.println("location('" + seresp.eventproducer + "','" + newloc + "')");
+                            String[] pair = (String[]) opair;
+                            if(pair[0].startsWith("loc:"))
+                            {
+                                StringTokenizer lst = new StringTokenizer(pair[0],"-");
+                                lst.nextToken();
+                                String newloc = lst.nextToken();
+                                Helper.returnEvent = evt;
+                                n.controller.pEngine.addStatement("remoteApp('" + seresp.eventproducer + "')");
+                                String locst = "location('" + seresp.eventproducer + "',Loc)";
+                                QueryResult qr = n.controller.pEngine.queryResult("",locst);
+                                if(qr.count > 0)
+                                    locst = "location('" + seresp.eventproducer + "',(" + qr.result[0].get("Loc") + "))";
+                                n.controller.pEngine.removeStatement(locst);
+                                n.controller.pEngine.addStatement("location('" + seresp.eventproducer + "','" + newloc + "')");
+                                //System.out.println("location('" + seresp.eventproducer + "','" + newloc + "')");
+                            }
                         }
                         /*n.controller.pEngine.addStatement("request(location(L),q)");
                         NegotiationMessage nm = n.controller.initNegMesg();
