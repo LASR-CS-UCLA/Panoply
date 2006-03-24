@@ -150,6 +150,7 @@ class Helper
             evt.eventproducer = sid;
             evt.visitedSphere(sid);
             smObject.queueEvent(new DirectedEvent(evt,se));
+            if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Sending hint to " + param1 + " : " + param2);
         }
         return true;
     }
