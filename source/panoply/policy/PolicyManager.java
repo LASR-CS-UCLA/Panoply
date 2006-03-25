@@ -365,6 +365,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
                                     locst = "location('" + seresp.eventproducer + "',(" + qr.result[0].get("Loc") + "))";
                                 n.controller.pEngine.removeStatement(locst);
                                 n.controller.pEngine.addStatement("location('" + seresp.eventproducer + "','" + newloc + "')");
+                                n.controller.pEngine.addStatement("visited('" + seresp.eventproducer + "','" + newloc + "')");
                                 //System.out.println("location('" + seresp.eventproducer + "','" + newloc + "')");
                             }
                         }
