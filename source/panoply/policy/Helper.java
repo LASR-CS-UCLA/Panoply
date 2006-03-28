@@ -154,6 +154,22 @@ class Helper
             smObject.queueEvent(new DirectedEvent(returnEvent,se));
             if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Sending hint to " + param1 + " : " + param2);
         }
+        else if(name.equals("Alert"))
+        {
+            String s[] = new String[2];
+            s[0] = "alert";
+            s[1] = param2;
+            StateEvent se = new StateEvent(s);
+            Event evt = new Event();
+            StringTokenizer ptok = new StringTokenizer(param1,":");
+            SphereID sid = new SphereID(ptok.nextToken());
+            sid.setSphereVMID(ptok.nextToken());
+            evt.eventproducer = sid;
+            evt.visitedSphere(sid);
+            //smObject.queueEvent(new DirectedEvent(evt,se));
+            smObject.queueEvent(new DirectedEvent(returnEvent,se));
+            if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Sending alert to " + param1 + " : " + param2);
+        }
         return true;
     }
     
