@@ -63,9 +63,8 @@ public class PolicyManager extends EventReceiver implements Runnable {
         KeyStore ks = null;
         FileInputStream fis = null;
         PanoplyX509KeyManager pkm = null;
-//		create event queue
+        // create event queue
         eventQueue = new PriorityBlockingQueue<Event>(100);
-		
 		localSphereManager.queueEvent(new RegistryEvent(this));
 		connectionMap = new Hashtable<String, Negotiation>();
         
