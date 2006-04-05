@@ -640,6 +640,7 @@ class ConnectThread implements Runnable {
 		BufferedInputStream bis = null;
 		BufferedOutputStream bos = null;
 		try {
+			System.out.println(sh);
 			assert(sh.getInternal()!=null);
 			assert(sh.getInternal().gwString()!=null);
 			if (Debug.on) {
