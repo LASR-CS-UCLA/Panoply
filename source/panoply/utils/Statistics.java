@@ -46,6 +46,19 @@ public class Statistics {
        vallist.add(new Double(l));
     }
     
+    public static double average(float []farray) throws StatisticsException { 
+        double result = 0;
+        double total = 0;
+        int size = farray.length;
+        if(size<1) throw new StatisticsException("Average undefined for zero samples");
+        for(int i = 0; i<size; i++) 
+            total += (farray[i]);
+        
+        result = total/size;
+        return result;
+    }
+
+	
     public double average() throws StatisticsException { 
         double result = 0;
         double total = 0;
@@ -60,6 +73,28 @@ public class Statistics {
     }
     
     //returns -1 when standard deviation is undefined
+    public static double stdev(float []farray) throws StatisticsException {
+        double result = 0d;
+        double mean = average(farray);
+        double diffSquared = 0d;
+        double totalDiffSquared = 0d;
+        
+        int size = farray.length;
+        
+        if(size<=1) {
+            throw new StatisticsException("Standard Deviation undefined for one or fewer samples");
+        }
+        for(int i = 0; i<size; i++) {
+            diffSquared = farray[i] - mean;
+            diffSquared *= diffSquared;
+            totalDiffSquared += diffSquared;
+        }
+        result = totalDiffSquared / (size-1);
+        result = Math.sqrt(result);
+        return result;
+    }
+
+	//returns -1 when standard deviation is undefined
     public double stdev() throws StatisticsException {
         double result = 0d;
         double mean = average();
