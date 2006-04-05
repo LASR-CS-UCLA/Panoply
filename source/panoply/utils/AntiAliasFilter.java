@@ -7,7 +7,7 @@ public class AntiAliasFilter {
    40 dB stopband attenuation and 0.1 dB passband ripple
   */
 
-  double[] a = {
+  static double[] a = {
    3.5742351e-003, -2.4838233e-003, -1.9313679e-003, -1.5051885e-003,
   -1.0625298e-003, -5.4471089e-004,  1.9503208e-005,  5.3403711e-004,
    8.7524507e-004,  9.4153199e-004,  6.9692728e-004,  1.9507372e-004,
@@ -63,11 +63,11 @@ public class AntiAliasFilter {
   public AntiAliasFilter() {
   }
 
-  public int getFilterTaps() {
+  public static int getFilterTaps() {
     return a.length;
   }
 
-  float[] filter(float[] ip) {
+  public static float[] filter(float[] ip) {
     int taps = a.length;
     int nSamples = ip.length;
     float[] x = new float[taps];

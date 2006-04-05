@@ -1,6 +1,7 @@
 package panoply.utils;
 
 
+import panoply.test.AcousticDoorRemote;
 import ptolemy.plot.*;
 import java.awt.*;
 
@@ -12,10 +13,11 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import javax.swing.JFrame;
 
-public class Plotter extends Frame { 
-	static int numreadings = 1024;
-   /** We use a constructor here so that we can call methods
+public class Plotter extends JFrame { 
+	static int numreadings = AcousticDoorRemote.numreadings/2;
+   /** We use .a constructor here so that we can call methods
     *  directly on the Frame.  The main method is static
     *  so getting at the Frame is a little trickier.
     */
@@ -30,12 +32,18 @@ public class Plotter extends Frame {
 	   
        leftPlot.setButtons(true);
        leftPlot.setTitle("Plot");
-       leftPlot.setYRange(0,numreadings);
-	   leftPlot.setXRange(127,128);
+       leftPlot.setYRange(0,1);
+	   leftPlot.setXRange(0,numreadings);
+	   leftPlot.addXTick(".5 Khz",.5*.2558593750*numreadings);
+	   leftPlot.addXTick("1 Khz",.2558593750*numreadings);
+	   leftPlot.addXTick("2 Khz",2*.2558593750*numreadings);
+	   leftPlot.addXTick("4 Khz",4*.2558593750*numreadings);
        leftPlot.addYTick("0",0);
+	   leftPlot.addYTick("0.5",0.5);
+	   leftPlot.addYTick("1",1);
 	   leftPlot.addYTick(String.valueOf(numreadings),numreadings);
 	   leftPlot.setMarksStyle("points");
-	   
+	   leftPlot.setImpulses(true);
 	   // Layout the two plots
        GridBagLayout gridbag = new GridBagLayout();
        GridBagConstraints c = new GridBagConstraints();
@@ -51,7 +59,7 @@ public class Plotter extends Frame {
 	   
    }
 	
-public void plotData(float far[]) {
+public void plotData(float far[],int dataset) {
 		float points[] = far; //new float[numreadings];
 		boolean first = true;
 		
@@ -66,8 +74,8 @@ public void plotData(float far[]) {
 				//}
 			
 		
-			leftPlot.setXRange(0,1);
-			leftPlot.setYRange(0,numreadings);
+			//leftPlot.setYRange(0,1);
+			//leftPlot.setXRange(0,numreadings);
 			leftPlot.clear(false);
 			leftPlot.repaint();
 			
@@ -75,12 +83,14 @@ public void plotData(float far[]) {
 		
 	       for (int i=0; i < numreadings; i++) {
 			   //leftPlot.addPoint(3,points[i],0,!first);
-	           leftPlot.addPoint(3,points[i],i, !first);
+	           if(points[i]>2) continue;
+			   leftPlot.addPoint(dataset,i,points[i],!first);
 			   //System.out.println(points[i]);
+			   
 		   }
 		   //getGraphics().drawImage()
 		   //leftPlot.printAll(getGraphics());
-		   setVisible(true);
+		   //setVisible(true);
 		
 		}
 		
