@@ -77,7 +77,7 @@ public class ESISession implements Runnable {
                 //assume yes, create response with embedded ISI info
                 
                 je_resp = new JoinEvent();
-                je_resp.setNetwork(dm.isinet);
+                je_resp.setNetwork(dm.getISInet());
                 
                 //tell DM
                 dm.acquiredCandidate(addr, je_query);

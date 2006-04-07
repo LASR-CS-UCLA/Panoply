@@ -82,7 +82,6 @@ public class ExternalSphereInterface implements Runnable {
             ie.printStackTrace();
         }
         esl = new ESISocketListener(ss, dm);
-        new Thread(esl).start();
         
     }
     
@@ -128,7 +127,6 @@ public class ExternalSphereInterface implements Runnable {
 				}
 		
 				esl = new ESISocketListener(ss, dm);
-		        new Thread(esl).start();
             }
         }
         
@@ -212,16 +210,20 @@ public class ExternalSphereInterface implements Runnable {
 		((SSLServerSocket) ss).setNeedClientAuth(true);
 		}
 
-	public ServerSocket bindServerSocket(SSLServerSocketFactory ssf, int port, int backlog, InetAddress ip) throws IOException {
+	public ServerSocket bindServerSocket(SSLServerSocketFactory ssf, int myport, int backlog, InetAddress ip) throws IOException {
 	    ServerSocket ssock = null;
-		
-	    try {
-	    ssock = ssf.createServerSocket(port,backlog,ip);
-	    } catch (BindException be) {
-	        ssock = bindServerSocket(ssf, port+1, backlog, ip);
-	    }
+		boolean notbound = true;
+		while(notbound) {
+		    try {
+				ssock = ssf.createServerSocket(myport,backlog,ip);
+				notbound = false;
+			} catch (BindException be) {
+		        myport+=1;
+		    }
+		}
 	    return ssock;
 	}
+	
 	public int getPort() {
 		return port;
 	}

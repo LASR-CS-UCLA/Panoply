@@ -161,7 +161,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	}
 
 	public int[] getEventInterest() {
-		return new int[] { EventType.EXTERNAL };
+		return new int[] { EventType.EXTERNAL, EventType.TIMEWARP };
 	}
 
 	public String[] getUserInterest() {
@@ -169,7 +169,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	}
 
 	public void queueEvent(Event event) {
-		if (event.getSubTypeVal() == EventSubType.DISCOVERY) {
+		if (event.getSubTypeVal() == EventSubType.DISCOVERY || event.getTypeVal() == EventType.TIMEWARP) {
 			synchronized (eventQueue) {
 				eventQueue.offer(event);
 				eventQueue.notifyAll();
@@ -226,88 +226,93 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 									  "event queue polling...");
 				}
 				if (Debug.on)
-					Debug.println(ModuleName, Debug.DETAIL, "Got Event");
+					Debug.println(ModuleName, Debug.DETAIL, "Got Event of type " + EventType.getName(event.getTypeVal()));
 			}
 			assert event != null : "event != null";
-
-			bm = (BeaconMeasurement) event.getAttachment();
-			if (Debug.on && bm == null)
-				Debug.println(ModuleName, Debug.WARNING,
-							  "BeaconMeasurement is null. "
-							  + "THIS SHOULDN'T EVER HAPPEN.");
-			brs = bm.getReadings();
-
-			if (Debug.on && brs == null) {
-				Debug.println(ModuleName, Debug.INFO,
-							  "Event attachment is null! " + 
-							  "Inserting anyway.");
-			}
-			brb.add(brs);
-
-			assert brb != null : "brb != null";
-
-			if (brb.toArray() == null) {
-				if (Debug.on)
+			if(event.getTypeVal() == EventType.EXTERNAL) {
+				bm = (BeaconMeasurement) event.getAttachment();
+				if (Debug.on && bm == null)
 					Debug.println(ModuleName, Debug.WARNING,
-								  "BeaconReadingBuffer is empty. "
-								  + "Cannot estimate location. "
-								  + "Continuing...");
-				continue;
-			}
-
-			switch (version) {
-			case 0:
-				if (Debug.on) {
-					Debug.println(ModuleName, Debug.WARNING,
-								  "No version specified in " + 
-								  "Panoply.properties");
-					Debug.println(ModuleName, Debug.WARNING,
-								  "Please set SemanticLocationMapperVersion");
-					Debug.println(ModuleName, Debug.WARNING,
-								  "Using version 4");
+								  "BeaconMeasurement is null. "
+								  + "THIS SHOULDN'T EVER HAPPEN.");
+				brs = bm.getReadings();
+	
+				if (Debug.on && brs == null) {
+					Debug.println(ModuleName, Debug.INFO,
+								  "Event attachment is null! " + 
+								  "Inserting anyway.");
 				}
-			case 4:
-				if (Debug.on)
-					Debug.println(ModuleName, Debug.DETAIL,
-								  "BeaconReadingBuffer Size: " +
-								  brb.toArray().length);
-				synchronized(dbLock) {
-					winner = estimateLocation04(brb.toArray());
-				}
-				break;
-			case 5:
-				if (brs == null) {
+				brb.add(brs);
+	
+				assert brb != null : "brb != null";
+	
+				if (brb.toArray() == null) {
 					if (Debug.on)
 						Debug.println(ModuleName, Debug.WARNING,
-									  "brs == null. " +
-									  "Cannot estimate location. "
+									  "BeaconReadingBuffer is empty. "
+									  + "Cannot estimate location. "
 									  + "Continuing...");
 					continue;
 				}
-				synchronized(dbLock) {
-					winner = estimateLocation05(brs);
+	
+				switch (version) {
+				case 0:
+					if (Debug.on) {
+						Debug.println(ModuleName, Debug.WARNING,
+									  "No version specified in " + 
+									  "Panoply.properties");
+						Debug.println(ModuleName, Debug.WARNING,
+									  "Please set SemanticLocationMapperVersion");
+						Debug.println(ModuleName, Debug.WARNING,
+									  "Using version 4");
+					}
+				case 4:
+					if (Debug.on)
+						Debug.println(ModuleName, Debug.DETAIL,
+									  "BeaconReadingBuffer Size: " +
+									  brb.toArray().length);
+					synchronized(dbLock) {
+						winner = estimateLocation04(brb.toArray());
+					}
+					break;
+				case 5:
+					if (brs == null) {
+						if (Debug.on)
+							Debug.println(ModuleName, Debug.WARNING,
+										  "brs == null. " +
+										  "Cannot estimate location. "
+										  + "Continuing...");
+						continue;
+					}
+					synchronized(dbLock) {
+						winner = estimateLocation05(brs);
+					}
+					break;
+				default:
+					assert false : "version is valid";
 				}
-				break;
-			default:
-				assert false : "version is valid";
+	
+				assert winner != null : "winner != null";
+	
+				result = new String[2];
+	
+				rotateInWinner(winner);
+				winner = getWinner(incumbent);
+	
+				result[0] = winner;
+				result[1] = lookupSSID(winner);
+	
+				if (winner.equals(incumbent))
+					publishRefresh(result);
+				else
+					publishUpdate(result);
+	
+				incumbent = winner;
+			} else if(event.getTypeVal() == EventType.TIMEWARP) {
+				if(Debug.on) Debug.println("SemanticLocationMapper", Debug.DETAIL,"Resetting winner set (timewarp)");
+				for (int c = 0; c < winnerSet.length; c++)
+					winnerSet[c] = "<init>";
 			}
-
-			assert winner != null : "winner != null";
-
-			result = new String[2];
-
-			rotateInWinner(winner);
-			winner = getWinner(incumbent);
-
-			result[0] = winner;
-			result[1] = lookupSSID(winner);
-
-			if (winner.equals(incumbent))
-				publishRefresh(result);
-			else
-				publishUpdate(result);
-
-			incumbent = winner;
 		}
 		if (Debug.on)
 			Debug.println(ModuleName, Debug.INFO, ModuleName + " stopped");
@@ -445,6 +450,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 					Debug.println(ModuleName, Debug.MOREINFO,
 								  "MAC: " + mac + 
 								  " is not in infrastructure mode");
+				continue;
 				
 			} else {
 				if(Debug.on)

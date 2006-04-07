@@ -37,8 +37,10 @@ public class Doorman extends EventReceiver implements Runnable {
 
     public boolean esistarted = false;
     public boolean findconnections = true;
-   
-    
+	boolean dhcpsuccessful = true;
+    long dhcptries = 0;
+	static long DHCPTRYTHRESHOLD = 5;
+	
     /**
      * Doorman() starts the Doorman, and associated modules including the 
      * JoinManager and DiscoveryManagers.
@@ -65,7 +67,7 @@ public class Doorman extends EventReceiver implements Runnable {
         sif = sm.netif; //grab a local copy of the SphereInterface
         
         // TODO: isinet might be null?? coordinate ESI/ISI
-        isinet = sm.getISInet(); // Get the external SphereManager network structure
+        //isinet = sm.getISInet(); // Get the external SphereManager network structure
 
         // start the discovery and advertisement managers
         discmgr = new DiscoveryManager(this);	        
@@ -181,24 +183,34 @@ public class Doorman extends EventReceiver implements Runnable {
 									
                                     IfController ic = new IfController(nif.getDisplayName());
                                     if(configure) {
-										//System.out.println("Doorman: Starting DHCP");
-                                        if(Debug.on) Debug.println("Doorman",Debug.INFO,"Starting DHCP");
+									    if(Debug.on) Debug.println("Doorman",Debug.INFO,"Starting DHCP");
+										
 										//If there is an assocatiated network authenticator, execute it.
 										Runnable auth = je.getAuthenticator();
 										if(auth!=null) (new Thread(auth,auth.getClass().getCanonicalName())).start();
-										ic.startDHCP();
-                                    
-                                        //if(!sif.hasRoute() || !sif.routeAvailable()) {
 										
-	                                        if(!sif.hasRoute()) {
+										//try to get an address
+										dhcpsuccessful = false;
+										dhcptries++;
+										ic.startDHCP();
+										
+                                        if(!sif.hasRoute()) {
 											Debug.println("Doorman",Debug.WARNING,"Can't get DHCP address!");
-											//System.out.println("Doorman: Can't get address");
-                                            discmgr.unpause(DiscoveryControl.PHY);
+											if(dhcptries>DHCPTRYTHRESHOLD) discmgr.changeToLessAggressive();
+											//TODO: go into adhoc mode, to discovery local peers?
+											
+		
+											//
+											discmgr.unpause(DiscoveryControl.PHY);
                                             continue;
                                             }
-//											System.out.println("Doorman: DHCP succeeded");
+
 											if(Debug.on) Debug.println("Doorman",Debug.INFO,"DHCP succeeded");
+											dhcpsuccessful = true;
+											dhcptries = 0;
+											discmgr.changeToAggressive();
 											esi.rebind();
+											sm.rebind();
 											
 									} else {
 										//System.out.println("Doorman: Would have started DHCP");
@@ -295,10 +307,16 @@ public class Doorman extends EventReceiver implements Runnable {
         return null;
     }
 
-    public String getISIgwString() {
+/*
+     public String getISIgwString() {
         return isinet.gwString();
     }
+    */
 
+	public Network getISInet() {
+		return sm.getISInet();
+	}
+	
     public boolean isLive() {
         // local components will return true
         return true;

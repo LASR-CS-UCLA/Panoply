@@ -4,6 +4,7 @@ package panoply.network;
 import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
+import panoply.utils.debug.Debug;
 
 public class IfController {
     private static boolean library_loaded = false;
@@ -13,7 +14,7 @@ public class IfController {
     private InetAddress bc = null; //Broadcast address
     private InetAddress nm = null; //Netmask
     private boolean useDHCP = false; 
-    
+    static long DHCPTIMEOUT = 10000;
     
     public IfController(String device) {
         this.device = device;
@@ -61,18 +62,23 @@ public class IfController {
         useDHCP = usage;
     }
 
-    //poke DHCP and grab an IP address
+    //run DHCP with a timeout
+	//blocks until DHCP completes or timeout is reached
     public void startDHCP() {
-
-        Runtime rt = Runtime.getRuntime();
-        String clientapp = "/sbin/dhclient";
-
-        try {
-            (rt.exec("rm /var/state/dhcp/dhclient.leases")).waitFor();
-            (rt.exec(clientapp + " " + device)).waitFor();
-            (rt.exec("killall " + clientapp)).waitFor();
-             } catch (Exception ioe) {ioe.printStackTrace();}
-        
+	        Runtime rt = Runtime.getRuntime();
+	        String clientapp = "/sbin/dhclient";
+			long dhcpstart = System.currentTimeMillis();
+	        try {
+	            (rt.exec("rm /var/state/dhcp/dhclient.leases")).waitFor();
+	            //if(Debug.on) Debug.println("IfController",Debug.DETAIL,"Running dhclient at " + dhcpstart);
+				Process dhcpprocess = (rt.exec(clientapp + " " + device));
+				synchronized (dhcpprocess) {
+					dhcpprocess.wait(DHCPTIMEOUT);
+				}
+				if(Debug.on) Debug.println("IfController",Debug.DETAIL,"DHCP took " + (System.currentTimeMillis()-dhcpstart));			
+				dhcpprocess.destroy();
+				 } catch (Exception ioe) {ioe.printStackTrace();}
+				
     }
 
     public InetAddress getBroadcastAddress()  {

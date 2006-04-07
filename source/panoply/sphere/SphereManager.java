@@ -30,6 +30,7 @@ public class SphereManager extends EventReceiver implements Runnable {
 	PolicyManager policymanager;
     SphereCache spherecache;
 	MembershipManager membershipmanager;
+	TimeWarpMonitor twmonitor;
 	
     public SemanticLocationMapper semanticlocationmapper;
 	LocationNetworkManager lnm;
@@ -106,6 +107,8 @@ public class SphereManager extends EventReceiver implements Runnable {
         
         semanticlocationmapper = new SemanticLocationMapper(this);
 
+		//Create TimeWarpMonitor
+		twmonitor = new TimeWarpMonitor(this);
 		
 		//set up my local handle
 		spheremanager = this;
@@ -229,6 +232,10 @@ public class SphereManager extends EventReceiver implements Runnable {
 		return doorman.hasConnection();
 	}
 
+	public void rebind() {
+		isi.rebind();
+	}
+	
 	public void setEsi(ExternalSphereInterface esi) {
 		this.esi = esi;
 	}

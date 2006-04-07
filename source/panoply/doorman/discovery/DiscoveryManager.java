@@ -26,6 +26,7 @@ public class DiscoveryManager implements Runnable {
     protected boolean killed;
     protected boolean paused;
     protected boolean hasconnection = false;
+	protected long timeToDiscover = 5000;
 	
     public DiscoveryManager(Doorman dm) {
         this.dm = dm;
@@ -66,6 +67,14 @@ public class DiscoveryManager implements Runnable {
     discmgr.start();
     }
     
+	public void changeToAggressive() {
+		timeToDiscover = 5000;
+	}
+	
+	public void changeToLessAggressive() {
+		timeToDiscover = 60000;
+	}
+	
     public void run() {
         
         boolean recvpkts = false;
@@ -91,6 +100,7 @@ public class DiscoveryManager implements Runnable {
                     }
                     
                     try {
+						//we're connected, but check again in a bit
                         Thread.sleep(2000); //TODO: make this configurable
                     } catch (InterruptedException e) {
                         e.printStackTrace();
@@ -99,15 +109,6 @@ public class DiscoveryManager implements Runnable {
                     hasconnection = false;
                     if(Debug.on) {
                         Debug.println("DiscoveryManager",Debug.INFO,"Lost connectivity");
-                        /*
-                        Debug.println("recvpkts : " + recvpkts);
-                        Debug.println("dm.sif.isWireless: " + dm.sif.isWireless);
-                        Debug.println("islinked: " + islinked);
-                        Debug.println("paused: " + paused);
-                        Debug.println("DiscoveryManager: hasRoute() is " + hasroute);
-                        if(hasroute)
-                            Debug.println("DiscoveryManager: routeAvailable () is " + routeavail);
-                            */
                     }
                  
                     if(dm.findconnections && !paused) { 
@@ -116,10 +117,11 @@ public class DiscoveryManager implements Runnable {
                         dm.queueEvent(new ConnectivityUpdate(new EventSubType(EventSubType.REQUEST)));
                         start(DiscoveryControl.PHY);
                     }
-                    try {Thread.sleep(5000);}catch (InterruptedException e){}
-                } //end of looking for connectivity
+					
+                    try {Thread.sleep(timeToDiscover);}catch (InterruptedException e){}
+                } //no connectivity and seeking it
                 
-            }
+            } //maintaining connectivity
             try {Thread.sleep(5000);}catch (InterruptedException e){}
         }
         

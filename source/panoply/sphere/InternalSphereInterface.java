@@ -14,6 +14,7 @@ import java.util.NoSuchElementException;
 
 import panoply.security.*;
 import panoply.utils.debug.Debug;
+import panoply.doorman.ESISocketListener;
 import panoply.network.*;
 /**
  * @author kfe
@@ -21,7 +22,7 @@ import panoply.network.*;
  * TODO To change the template for this generated type comment go to
  * Window - Preferences - Java - Code Style - Code Templates
  */
-public class InternalSphereInterface {
+public class InternalSphereInterface implements Runnable {
 
 	KeyManager keymgrs[] = new KeyManager[1];
 	KeyStore ks;
@@ -36,35 +37,55 @@ public class InternalSphereInterface {
 	Network isinet;
 	SphereManager sm;
 	int port;
-    
+	ISISocketListener isl;
+	Thread isithread;
+    protected boolean addrbound = false;
+	
 	public InternalSphereInterface(SphereManager sm) {
-		ISISocketListener isl;
         this.sm = sm;
         password = sm.password;
 		port = SpherePrefs.getIntProperty("ISIPort",1067);
         if(password == null) System.out.println("ISI: SM password is null!!!");
         try {
-        isinet = new Network(sm.spherename, sm.sphereif);
+	        isinet = new Network(sm.spherename, sm.sphereif);
+			isinet.setPort(port);
+			addrbound = true;
         } catch (NoSuchElementException nsee) {
             //we don't have an address on the specified interface
-            
-            
             //so bring up the internal sphere interface on loopback
             isinet = new Network(sm.spherename, "lo");
         }
         
- 		isinet.setPort(port); // ISI port
-		try {
-			initializeSSL();
-		} catch (IOException ie) {
-			ie.printStackTrace();
-		}
-
-		isl = new ISISocketListener(ss, sm);
-		new Thread(isl).start();
+		isithread = new Thread(this, "ISI");
+		isithread.start();
+		
 	}
 
-
+	 public void run() {
+	        if(!addrbound) {
+	            synchronized(sr) {
+	                try {
+	                    sr.wait();
+	                } catch (InterruptedException ie) {
+	                    
+	                }
+	            }
+	            try {
+	                isinet = new Network(sm.spherename, sm.sphereif);
+	                isinet .setPort(port); // ESI port
+	                addrbound = true;
+	            } catch (NoSuchElementException nsee) {
+	                //Interface is not yet bound to an address
+	            }
+	        }
+	        try {
+	            initializeSSL();
+	        } catch (IOException ie) {
+	            ie.printStackTrace();
+	        }
+	        isl = new ISISocketListener(ss, sm);
+	    }
+	
 	void initializeSSL() throws IOException {
     	boolean boundport = false; 
     	FileInputStream fis = null;
@@ -135,17 +156,20 @@ public class InternalSphereInterface {
     	((SSLServerSocket) ss).setNeedClientAuth(true);
 	}
 
-	public ServerSocket bindServerSocket(SSLServerSocketFactory ssf, int port, int backlog, InetAddress ip) throws IOException {
+	public ServerSocket bindServerSocket(SSLServerSocketFactory ssf, int myport, int backlog, InetAddress ip) throws IOException {
 	    ServerSocket ssock = null;
-	    try {
-	    ssock = ssf.createServerSocket(port,backlog,ip);
-	    } catch (BindException be) {
-	        ssock = bindServerSocket(ssf, port+1, backlog, ip);
-	    }
+		boolean notbound = true;
+		while(notbound) {
+		    try {
+				ssock = ssf.createServerSocket(myport,backlog,ip);
+				notbound = false;
+			} catch (BindException be) {
+		        myport+=1;
+		    }
+		}
 	    return ssock;
 	}
-	    
-	
+		
 
 
 	
@@ -162,7 +186,52 @@ public class InternalSphereInterface {
         this.isinet = isinet;
     }
     
-    public void rebind() {
-        //TODO: implement
+    
+    void rebind() {
+        synchronized(sr) {
+            if(!addrbound) {
+                sr.notifyAll();
+            } else {
+				
+                isl.kill();
+				
+				while (isl.islthread.isAlive()) {
+					try {
+						Thread.sleep(250);
+					} catch (InterruptedException ie) {}
+				}
+				try {
+				ss.close();
+				} catch (IOException ie) {
+					if(Debug.on) Debug.println("InternalSphereInterface",Debug.INFO,
+							"Error closing server socket in rebind()");
+				}
+				try {
+					sm.netif.updateNif();
+					isinet.setGateway(sm.netif.ourip);
+					isinet.setPort(SpherePrefs.getIntProperty("ISIPort",1067));
+					if(Debug.on) Debug.println("InternalSphereInterface",Debug.INFO,"Rebinding to " + isinet.getGateway()+":"+isinet.getPort());
+					ss = bindServerSocket(ssfactory, isinet.getPort(),10,isinet.getGateway());
+						isinet.setPort(ss.getLocalPort());
+						port = ss.getLocalPort();
+						//sm.setEsi(this);
+						//sm.esibound = true;
+						
+						//SpherePrefs.setProperty("ESIPort",new String(port+""));
+				        //if(Debug.on) Debug.println("ESI is at  " + esinet.getGateway() +":"+esinet.getPort());
+					
+						ss.setReuseAddress(true);
+						((SSLServerSocket) ss).setNeedClientAuth(true);
+				} catch (IOException e) {
+					// TODO Auto-generated catch block
+					e.printStackTrace();
+				}
+		
+				isl = new ISISocketListener(ss, sm);
+		        //new Thread(isl).start();
+            }
+        }
+        
     }
+
 }

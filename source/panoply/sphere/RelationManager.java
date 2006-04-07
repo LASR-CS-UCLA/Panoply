@@ -639,8 +639,8 @@ class ConnectThread implements Runnable {
 		SSLSocket sock = null;
 		BufferedInputStream bis = null;
 		BufferedOutputStream bos = null;
-		try {
-			System.out.println(sh);
+		try { 
+			System.out.println(sh); //KFE
 			assert(sh.getInternal()!=null);
 			assert(sh.getInternal().gwString()!=null);
 			if (Debug.on) {

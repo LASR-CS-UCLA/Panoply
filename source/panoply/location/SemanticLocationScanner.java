@@ -39,7 +39,7 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 	HashMap<String,Vector<String>> macEntrys;
 	boolean tagging;
 	String tag;
-
+	 
 	File file;
 	BufferedWriter bufferedWriter;
 
