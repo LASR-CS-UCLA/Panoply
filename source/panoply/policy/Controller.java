@@ -753,7 +753,7 @@ class Controller
             }
             //System.out.println("COUNTER-REQ for: " + supb + " ; " + unipol);
     		//reqList = pEngine.getValidOptionsRecursively(localPolicy,pol,unif,null,null,null);
-            reqList.addAll(pEngine.getValidOptionsRecursively(localPolicy,unipol,unif,null,null,null));
+            reqList.addAll(pEngine.getValidOptionsRecursively(localPolicy,unipol,unif,null,null,null,null));
         }
         reqList = pEngine.minimize(reqList);
         int marker = 0;

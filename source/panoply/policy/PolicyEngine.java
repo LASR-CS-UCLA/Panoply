@@ -1213,7 +1213,7 @@ class PolicyEngine
 		return clause;
 	}
 
-    public Vector getValidOptionsRecursively(String kb, String head, Hashtable unifier, String parent,
+    public Vector getValidOptionsRecursively(String kb, String head, Hashtable unifier, Hashtable realBind, String parent,
             Vector pSupport, Hashtable pVars)
     {
         // unifier key is always a variable, and data is always a logical constant
@@ -1284,11 +1284,34 @@ class PolicyEngine
                 Vector v = null;
                 //int qrcount = 0;
                 Hashtable qres = (Hashtable)((qr.result[qrcount]).clone());
+                if(realBind!=null)
+                {
+                    Enumeration rbkeys = realBind.keys();
+                    boolean rbflag = true;
+                    while(rbkeys.hasMoreElements())
+                    {
+                        String rbkey = (rbkeys.nextElement()).toString();
+                        //System.out.println("KEY = " + rbkey);
+                        if(!(qres.containsKey(rbkey)))
+                            continue;
+                        String v1 = (qres.get(rbkey)).toString();
+                        //System.out.println("V1 = " + v1);
+                        String v2 = (realBind.get(rbkey)).toString();
+                        if(!(v1.equals(v2)))
+                        {
+                            rbflag = false;
+                            break;
+                        }
+                    }
+                    if(!rbflag)
+                        continue;
+                }
                 //Hashtable tcomp = new Hashtable();
                 
                 // A more general unifier of 'qres' that does not contain local names for values
                 Hashtable mgqres = new Hashtable();
                 Enumeration mge = qres.keys();
+                Hashtable realBinding = new Hashtable();
                 while(mge.hasMoreElements())
                 {
                     String mkey = mge.nextElement().toString();
@@ -1296,7 +1319,10 @@ class PolicyEngine
                     if(global(mval,""))
                         mgqres.put(mkey,mval);
                     else
+                    {
                         mgqres.put(mkey,mkey);
+                        realBinding.put(mkey,mval);
+                    }
                 }
                 qres = (Hashtable) mgqres.clone();
 
@@ -1417,7 +1443,7 @@ class PolicyEngine
                             //System.out.println(uPred + " ;; " + tcomp);
                             if(!requestable(uPred,"") && !builtInPredicate(getPredName(uPred)))
                                 //child = getValidOptionsRecursively(kb,uPred,tcomp);
-                                child = getValidOptionsRecursively(kb,uPred,unifier,pred,pass,rem);
+                                child = getValidOptionsRecursively(kb,uPred,unifier,realBinding,pred,pass,rem);
                         }
 
                         if(v == null)

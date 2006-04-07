@@ -85,7 +85,7 @@ class PolicyTest
 		unifier.put("S","tool");
 		String head = "mem(S)";
         System.out.println(peng.replaceVar("bum(_2,_3)","S","_2"));
-		Vector requests = peng.getValidOptionsRecursively("database/PolicyTest.pl", head, unifier, null, null, null);
+		Vector requests = peng.getValidOptionsRecursively("database/PolicyTest.pl", head, unifier, null, null, null, null);
 		//Vector requests = peng.getValidOptions("database/PolicyTest.pl", head, unifier);
 		System.out.println("REQ: "+requests.size());
 		Vector v = new Vector(0,1);
@@ -171,7 +171,7 @@ class PolicyTest
         Hashtable unf = new Hashtable();
         unf.put("S","dummySphere");
         System.out.println("Second Order request processing\n--------------------------------");
-        requests = peng.getValidOptionsRecursively("","member(S)",unf, null, null, null);
+        requests = peng.getValidOptionsRecursively("","member(S)",unf, null, null, null, null);
         for(int j=0;j<requests.size();j++)
         {
             System.out.print("Option "+j+": ");
