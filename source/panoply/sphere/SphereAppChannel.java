@@ -24,6 +24,7 @@ import panoply.event.RegistryEvent;
 import panoply.utils.debug.Debug;
 
 public class SphereAppChannel extends EventReceiver implements Runnable {
+    static final String ModuleName = "SphereAppChannel";
 	Socket sock = null;
 	Event event = null;
 	SphereAppInterface localSphere = null;
@@ -83,7 +84,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 				
 				if(event !=null) {
 					
-					if(Debug.on) Debug.println("SphereAppChannel",Debug.INFO,"Got event from application "  + event.toString());
+					if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Got event from application "  + event.toString());
 					
 					if(!setappsid) {
 						appsid = event.eventproducer;
@@ -133,7 +134,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 		if(evt.getTypeVal() == EventType.EVENT && evt.getSubTypeVal() == EventSubType.REGISTER) {
          
 	         if (Debug.on) {
-	             Debug.println("SphereAppChannel",Debug.INFO,"Attaching application channel to event");
+	             Debug.println(ModuleName,Debug.INFO,"Attaching application channel to event");
 	         }
 	         
 	         attachedEventDispatchers.add(evt.attachment);
@@ -175,7 +176,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 		
 		//this event was created by the application, don't queue it to the app
 		if(evt.eventproducer.equals(appsid)) {
-			if(Debug.on) Debug.print("SphereAppChannel", Debug.INFO, "Dropping event produced by app " + appsid);
+			if(Debug.on) Debug.print(ModuleName, Debug.INFO, "Dropping event produced by app " + appsid);
 			return;
 		}
 		
@@ -193,9 +194,9 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
                     if((evt.getAttachment()) instanceof SphereHandle)
                     {
                         SphereHandle sh = (SphereHandle)evt.getAttachment();
-                        System.out.println("SphereAppChannel: " + appsid + " ; " + sh.getSphereid());
+                        if(Debug.on) Debug.println(ModuleName, Debug.EXTRAINFO, appsid + " ; " + sh.getSphereid());
                         boolean chit = SphereCache.hit(appsid,sh.getSphereid());
-						System.out.println("SphereAppChannel: " + appsid + " ; " + sh.getSphereid());
+                        if(Debug.on) Debug.println(ModuleName, Debug.EXTRAINFO, appsid + " ; " + sh.getSphereid());
                         if(chit)
                         {
                             expired.addElement(sh.getSphereid());
