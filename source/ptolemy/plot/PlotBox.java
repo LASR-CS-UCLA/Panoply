@@ -39,6 +39,7 @@ import java.io.*;
 import java.net.*;
 import java.text.*;
 import java.util.*;
+import javax.swing.JPanel;
 
 // TO DO:
 //   - create a write() method that writes ASCII or binary
@@ -143,16 +144,16 @@ import java.util.*;
  * it can only be viewed by a browser that supports JDK 1.1.
  *
  * @author Edward A. Lee, Christopher Hylands
- * @version $Id: PlotBox.java,v 1.1 2006/04/05 22:05:07 kfe Exp $
+ * @version $Id: PlotBox.java,v 1.2 2006/04/09 22:21:03 kfe Exp $
  */
-public class PlotBox extends Panel {
+public class PlotBox extends JPanel {
 
     ///////////////////////////////////////////////////////////////////
     ////                         constructor                              ////
 
     public PlotBox() {
         setLayout(new FlowLayout(FlowLayout.RIGHT));
-        addMouseListener(new ZoomListener());
+		addMouseListener(new ZoomListener());
         addMouseMotionListener(new DragListener());
         // This is something we want to do only once...
         _measureFonts();

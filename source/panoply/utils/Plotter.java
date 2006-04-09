@@ -17,19 +17,22 @@ import javax.swing.JFrame;
 
 public class Plotter extends JFrame { 
 	static int numreadings = AcousticDoorRemote.numreadings/2;
-   /** We use .a constructor here so that we can call methods
+   /** We use a constructor here so that we can call methods
     *  directly on the Frame.  The main method is static
     *  so getting at the Frame is a little trickier.
     */
 	Plot leftPlot;
 	Plot offscreenPlot;
+	GridBagLayout gridbag;
+    GridBagConstraints c;
+	int lastplotx = 0;
+	int lastploty = 0;
 	public Plotter() {
-       // Instantiate the two plots.
        leftPlot = new Plot();
-
        // Set the size of the toplevel window.
-       setSize(600,600);
-	   
+       setSize(500,500);
+	   leftPlot.setMinimumSize(new Dimension(200,200));
+	   leftPlot.setSize(new Dimension(200,200));
        leftPlot.setButtons(true);
        leftPlot.setTitle("Plot");
        leftPlot.setYRange(0,1);
@@ -43,10 +46,10 @@ public class Plotter extends JFrame {
 	   leftPlot.addYTick("1",1);
 	   leftPlot.addYTick(String.valueOf(numreadings),numreadings);
 	   leftPlot.setMarksStyle("points");
-	   leftPlot.setImpulses(true);
+	   //leftPlot.setImpulses(true);
 	   // Layout the two plots
-       GridBagLayout gridbag = new GridBagLayout();
-       GridBagConstraints c = new GridBagConstraints();
+       gridbag = new GridBagLayout();
+       c = new GridBagConstraints();
        setLayout(gridbag);
 
        // Handle the leftPlot
@@ -54,46 +57,74 @@ public class Plotter extends JFrame {
        c.gridy = 0;
        c.gridwidth = 1;
        gridbag.setConstraints(leftPlot,c);
+	   //pack();
+	   
        add(leftPlot);
 	   setVisible(true);
 	   
    }
 	
-public void plotData(float far[],int dataset) {
+public void plotData(float far[],int dataset, boolean clear) {
 		float points[] = far; //new float[numreadings];
 		boolean first = true;
-		
-			//while(br.ready()) {
-				//for(int i = 0; i < numreadings;i++) {
-					//System.out.println("in for loop");
-					//String fl = br.readLine();
-					//System.out.println("read data");
-					
-					//points[i] = Float.parseFloat(fl);
-					
-				//}
-			
-		
-			//leftPlot.setYRange(0,1);
-			//leftPlot.setXRange(0,numreadings);
-			leftPlot.clear(false);
+			if(clear) leftPlot.clearDataset(dataset);
 			leftPlot.repaint();
-			
-			//update(getGraphics());
-		
-	       for (int i=0; i < numreadings; i++) {
-			   //leftPlot.addPoint(3,points[i],0,!first);
-	           if(points[i]>2) continue;
+		   for (int i=0; i < numreadings; i++) {
+		       if(points[i]>2) continue;
 			   leftPlot.addPoint(dataset,i,points[i],!first);
-			   //System.out.println(points[i]);
-			   
+			   first = false;
 		   }
-		   //getGraphics().drawImage()
-		   //leftPlot.printAll(getGraphics());
-		   //setVisible(true);
-		
 		}
+
+public void plotData(Plot plot, float far[],int dataset, boolean clear) {
+	float points[] = far; //new float[numreadings];
+	boolean first = true;
+		if(clear) plot.clearDataset(dataset);
+		plot.repaint();
+	   for (int i=0; i < numreadings; i++) {
+	       if(points[i]>2) continue;
+		   plot.addPoint(dataset,i,points[i],!first);
+		   first = false;
+	   }
+	}
+
+public void shiftNewPlot(float data[], boolean clear, int dataset) {
+		Plot newPlot = new Plot();
 		
+		newPlot.setMinimumSize(new Dimension(200,200));
+		newPlot.setSize(new Dimension(200,200));
+		newPlot.setYRange(0,1);
+		newPlot.setXRange(0,numreadings);
+		newPlot.addXTick(".5 Khz",.5*.2558593750*numreadings);
+		newPlot.addXTick("1 Khz",.2558593750*numreadings);
+		newPlot.addXTick("2 Khz",2*.2558593750*numreadings);
+		newPlot.addXTick("4 Khz",4*.2558593750*numreadings);
+		newPlot.addYTick("0",0);
+		newPlot.addYTick("0.5",0.5);
+		newPlot.addYTick("1",1);
+		newPlot.addYTick(String.valueOf(numreadings),numreadings);
+		newPlot.setMarksStyle("points");
+		int plotlocx = (lastplotx >= 3) ? 0 : lastplotx+1;
+		int plotlocy = (plotlocx == 0) ? lastploty+1 : lastploty;
+		lastplotx = plotlocx;
+		lastploty = plotlocy;
+		c.gridx  = plotlocx;
+		c.gridy = plotlocy;
+		gridbag.setConstraints(newPlot,c);
+		add(newPlot);
+		
+		setSize(gridbag.minimumLayoutSize(this));
+		pack();
+		//newPlot.setVisible(true);
+		newPlot.repaint();
+		System.out.println("added new plot");
+
+		//newPlot.setVisible(true);
+		
+		
+		plotData(newPlot, data, dataset, clear);
+		
+	}
 
 
     /** main method called in a standalone java application.

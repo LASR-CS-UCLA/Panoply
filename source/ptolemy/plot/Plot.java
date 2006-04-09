@@ -192,7 +192,7 @@ import java.net.*;
  * </ul>
  *
  * @author Edward A. Lee, Christopher Hylands
- * @version $Id: Plot.java,v 1.1 2006/04/05 22:05:07 kfe Exp $
+ * @version $Id: Plot.java,v 1.2 2006/04/09 22:21:03 kfe Exp $
  */
 public class Plot extends PlotBox {
 
@@ -295,6 +295,33 @@ public class Plot extends PlotBox {
                 yLowEB, yHighEB, connected, true);
     }
 
+	public void clearDataset(int dataset) {
+		_checkDatasetIndex(dataset);
+		Vector points = (Vector)_points.elementAt(dataset);  
+		if (isShowing() && points!=null) {
+	         for(int i = 0;i<points.size();i++)
+				 _erasePoint(getGraphics(), dataset, i);
+	        }
+	        
+	        if (points != null) {
+	            // If this point is at the maximum or minimum x or y boundary,
+	            // then flag that boundary needs to be recalculated next time
+	            // fillPlot() is called.
+				while(points.size()>0) {
+					PlotPoint pt = (PlotPoint)points.elementAt(0);
+		            if (pt != null) {
+		                if (pt.x == _xBottom || pt.x == _xTop ||
+		                        pt.y == _yBottom || pt.y == _yTop) {
+		                    _xyInvalid = true;
+		                }
+	
+	                points.removeElementAt(0);
+	            	}
+	            }
+	        }
+		
+	}
+	
     /** Clear the plot of all data points.  If the argument is true, then
      *  reset all parameters to their initial conditions, including
      *  the persistence, plotting format, and axes formats.
@@ -2002,7 +2029,9 @@ public class Plot extends PlotBox {
             graphics.setPaintMode();
         }
     }
+	
 
+	
     /* Erase the point at the given index in the given dataset.  If
      * lines are being drawn, also erase the line to the next points
      * (note: not to the previous point).
