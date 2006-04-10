@@ -17,7 +17,7 @@ public class UDPDiscovery implements DiscoveryInterface {
     InetAddress group = null;
     boolean running = true;
     boolean killed = false;
-    String iface;
+    
 	Thread discthread;
     public UDPDiscovery() {
         try  {
@@ -33,7 +33,7 @@ public class UDPDiscovery implements DiscoveryInterface {
 
     
     public void run() {
-		iface = dm.sif.getNif().getName();
+		
 		byte buf[];
         String msg = null;
         DatagramPacket recv;

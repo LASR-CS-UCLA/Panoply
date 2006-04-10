@@ -26,7 +26,7 @@ public class DiscoveryManager implements Runnable {
     protected boolean killed;
     protected boolean paused;
     protected boolean hasconnection = false;
-	protected long timeToDiscover = 5000;
+	protected long timeToDiscover = 2000;
 	
     public DiscoveryManager(Doorman dm) {
         this.dm = dm;
@@ -68,10 +68,12 @@ public class DiscoveryManager implements Runnable {
     }
     
 	public void changeToAggressive() {
-		timeToDiscover = 5000;
+        Debug.println("DiscoveryManager",Debug.INFO,"Changing to agressive discovery mode");
+		timeToDiscover = 2000;
 	}
 	
 	public void changeToLessAggressive() {
+		Debug.println("DiscoveryManager",Debug.INFO,"Changing to less agressive discovery mode");
 		timeToDiscover = 60000;
 	}
 	

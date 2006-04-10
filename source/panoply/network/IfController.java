@@ -3,7 +3,12 @@ package panoply.network;
 
 import java.net.Inet4Address;
 import java.net.InetAddress;
+import java.net.SocketException;
 import java.net.UnknownHostException;
+import edu.bucknell.net.jdhcp.DHCPMessage;
+import edu.bucknell.net.jdhcp.DHCPOptions;
+import edu.bucknell.net.jdhcp.DHCPSocket;
+import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
 
 public class IfController {
@@ -14,7 +19,7 @@ public class IfController {
     private InetAddress bc = null; //Broadcast address
     private InetAddress nm = null; //Netmask
     private boolean useDHCP = false; 
-    static long DHCPTIMEOUT = 10000;
+
     
     public IfController(String device) {
         this.device = device;
@@ -64,21 +69,70 @@ public class IfController {
 
     //run DHCP with a timeout
 	//blocks until DHCP completes or timeout is reached
-    public void startDHCP() {
-	        Runtime rt = Runtime.getRuntime();
+    public void startDHCP(long timeout) {
+		long dhcpstart = System.currentTimeMillis();
+		/*
+		 boolean gotaddress = false;
+		DHCPSocket mySocket = null;
+		try {
+            mySocket = 
+		new DHCPSocket(DHCPMessage.CLIENT_PORT); // create socket
+            String hwaddr = SpherePrefs.getProperty("NetworkHardwareAddress",null);
+			if(hwaddr == null) { 
+				System.out.println("Need to specify NetworkHardwareAddress in panoply.properties");
+				System.exit(1);
+			}
+			
+			Client dhcpClient = new Client(mySocket, hwaddr);
+			System.out.println("Sending a DHCPDISCOVER");
+			DHCPMessage response = dhcpClient.sendDiscover();
+			while(!gotaddress) {
+				if(response == null) continue;
+				switch(response.getOption(53)[0]) {
+					case DHCPMessage.OFFER:
+					    System.out.print("Received a DHCPOFFER for ");
+					    System.out.println(Client.bytesToString(response.getYiaddr()));
+						
+					    //messageIn.printMessage();
+					    response = dhcpClient.SendRequest(response);
+					    break;
+					case DHCPMessage.ACK:
+					    System.out.print
+						("Received an DHCPACK, router is ");
+						System.out.println(Client.bytesToString(response.getOption(3)));
+						gotaddress = true;
+					    break;
+					case DHCPMessage.NAK:
+					    System.out.println("Received DHCPNAK... ");
+					    //messageIn = SendDiscover();
+					    break;
+						}
+			}
+        } catch (java.net.BindException e1) {
+		System.err.println("Socket Bind Error: ");
+		System.err.print("Another process is bound to this port\n");
+		System.err.print("or you do not have access to bind a process ");
+		System.err.println("to this port");
+        } catch (SocketException se) {
+			se.printStackTrace();
+        }
+		if(mySocket!=null) mySocket.close();
+		*/
+		Runtime rt = Runtime.getRuntime();
 	        String clientapp = "/sbin/dhclient";
-			long dhcpstart = System.currentTimeMillis();
+			
 	        try {
 	            (rt.exec("rm /var/state/dhcp/dhclient.leases")).waitFor();
 	            //if(Debug.on) Debug.println("IfController",Debug.DETAIL,"Running dhclient at " + dhcpstart);
 				Process dhcpprocess = (rt.exec(clientapp + " " + device));
 				synchronized (dhcpprocess) {
-					dhcpprocess.wait(DHCPTIMEOUT);
+					dhcpprocess.wait(timeout);
 				}
 				if(Debug.on) Debug.println("IfController",Debug.DETAIL,"DHCP took " + (System.currentTimeMillis()-dhcpstart));			
 				dhcpprocess.destroy();
 				 } catch (Exception ioe) {ioe.printStackTrace();}
-				
+				 
+		if(Debug.on) Debug.println("IfController",Debug.DETAIL,"DHCP took " + (System.currentTimeMillis()-dhcpstart));		
     }
 
     public InetAddress getBroadcastAddress()  {

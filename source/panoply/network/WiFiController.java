@@ -29,7 +29,7 @@ public class WiFiController {
     public void SetWiFiParameters(String essid) {
         ConfigureWiFiInterface(device,"e,"+essid+",|");
     }
-    
+
     
 
     protected native void ConfigureWiFiInterface(String device, String params);
@@ -39,6 +39,7 @@ public class WiFiController {
     }
 
     public void setChan(int chan) {
+        ConfigureWiFiInterface(device,"c,"+chan+",|");
         this.chan = chan;
     }
 
@@ -63,7 +64,8 @@ public class WiFiController {
     }
 
     public void setMode(int mode) {
-        this.mode = mode;
+        ConfigureWiFiInterface(device,"m,"+mode+",|");
+		this.mode = mode;
     }
 
     public String getWep() {

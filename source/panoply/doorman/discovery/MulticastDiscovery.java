@@ -11,7 +11,6 @@ import panoply.utils.debug.Debug;
 
 public class MulticastDiscovery implements DiscoveryInterface {
 	Doorman dm;
-    String iface;
 	Thread discthread;
 
 	MulticastSocket s = null;
@@ -40,7 +39,6 @@ public class MulticastDiscovery implements DiscoveryInterface {
     
     
     public void run() {
-		iface = dm.sif.getNif().getName();
 		byte buf[];
         String msg = null;
         DatagramPacket recv;

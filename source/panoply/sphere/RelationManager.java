@@ -205,8 +205,6 @@ public class RelationManager extends EventReceiver implements Runnable {
 		sf = sslctx.getSocketFactory();
 	}
 	
-	public void pingParent() {
-	}
 	
 	// Runnable interface
 	public void run() {
@@ -723,6 +721,8 @@ class ConnectThread implements Runnable {
 				// sphere
 				// connection.
 				// TODO: replace the sphere handle with a sphere ID
+
+				//TODO -- hook up to virtual handle if there is one...
 				sh.setObjectStreams(ois, oos);
 				sh.setActive(true);
 				sh.start();

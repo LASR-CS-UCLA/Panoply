@@ -4,6 +4,7 @@ import java.io.*;
 import java.net.*;
 import java.util.*;
 import panoply.network.NetworkUtils;
+import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
 
 
@@ -39,7 +40,21 @@ public class Network implements Serializable {
             } catch (NoSuchElementException nsee) {
 				IfController ifcon = new IfController(iface);
 				try {
-					ifcon.SetIfParameters(InetAddress.getByName("169.254.1.1"),null,null,null);
+					String hwaddr = SpherePrefs.getProperty("NetworkHardwareAddress",null);
+					if(hwaddr==null) {
+						System.out.println("NetworkHardwareAddress needs to be configured in Panoply.properties");
+						System.exit(1);
+					}
+					int addr = hwaddr.hashCode();
+					int second =  ((0xFF) & addr);
+					if(second<0) second = 256+second;  
+					int third =   ((0xFF) & (addr>>8));
+					if(third<0) third = 256+third;
+					int fourth = ((0XFF) & (addr>>16));
+					if(fourth<0) fourth = 256+fourth;
+					String ip = "169" + "." + second + "." +  third + "." +  fourth;
+					System.out.println("using ip " + ip);
+					ifcon.SetIfParameters(InetAddress.getByName(ip),null,null,null);
 				} catch (UnknownHostException e) {
 					if(Debug.on) Debug.print("IfController",Debug.WARNING,"Can't assign link local address");
 				}
