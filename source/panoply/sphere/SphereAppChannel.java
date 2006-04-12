@@ -20,6 +20,7 @@ import panoply.event.EventReceiver;
 import panoply.event.EventSubType;
 import panoply.event.EventType;
 import panoply.event.JoinEvent;
+import panoply.event.PolicyEvent;
 import panoply.event.RegistryEvent;
 import panoply.utils.debug.Debug;
 
@@ -180,6 +181,12 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 			return;
 		}
 		
+        // Intercept events for policy mediation
+        PolicyEvent pe = new PolicyEvent(new EventSubType(EventSubType.QUERY));
+        pe.setAttachment(evt);
+        localSphere.sm.policymanager.queueEvent(evt);
+        // Add something here to force it to wait for approval.
+        
 		long eventhash = evt.hashCode();
 		//this event is a duplicate, ignore
 		if(eventhash == lastsentevent) {
