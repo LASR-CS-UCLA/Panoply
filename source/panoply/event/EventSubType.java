@@ -75,4 +75,10 @@ public class EventSubType implements Serializable {
         if(val < 0) return "UNDEFINED";
         else return EventSubTypeNames[val];
     }
+    
+    public static int parseEventSubType(String esubtype) {
+        for(int i = 0; i<VALUES; i++)
+            if(EventSubTypeNames[i].equals(esubtype)) return i;
+        return -1;
+    }
 }
