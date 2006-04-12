@@ -224,14 +224,16 @@ public class Doorman extends EventReceiver implements Runnable {
 											Debug.println("Doorman",
 													Debug.WARNING,
 													"Can't get DHCP address!");
-											if (dhcptries > DHCPTRYTHRESHOLD)
+											if (dhcptries > DHCPTRYTHRESHOLD) 
 												discmgr.changeToLessAggressive();
 											// TODO: go into adhoc mode, to
 											// discovery local peers?
 											WiFiController wf = new WiFiController(
 													nif.getDisplayName());
 											wf.setMode(WiFiController.ADHOC);
+											wf.setChan(1);
 											wf.SetWiFiParameters("panoply");
+											
 											// discmgr.unpause(DiscoveryControl.PHY);
 											tryingToConnect = false;
 											continue;
