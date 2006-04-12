@@ -135,7 +135,8 @@ public class SphereMembership implements Serializable {
 		return false;
 		
 	}
-	public void removeContact(InetAddress contact) {
+	public void removeContact(SphereHandle handle) {
+		InetAddress contact = handle.getExternal().getGateway();
 		if(newcontacts==null) newcontacts = new Vector<InetAddress>();
 		if(contacts==null) contacts = new Vector<InetAddress>();
 		if(members==null) members = new Vector<SphereHandle>();
@@ -148,11 +149,18 @@ public class SphereMembership implements Serializable {
 		}
 		synchronized(newcontacts) { 
 			while(newcontacts.contains(contact)) {
-				Debug.println("SphereMembership", Debug.INFO,"Contact exists, removing contact");
+				Debug.println("SphereMembership", Debug.INFO,"New contact exists, removing contact");
 				newcontacts.remove(contact); 
 			}
 			if(newcontacts.size()==0)
 			hasNewContacts = false;
+		}
+		synchronized(members) { 
+			while(members.contains(handle)) {
+				Debug.println("SphereMembership", Debug.INFO,"Member exists, removing contact");
+				members.remove(handle); 
+			}
+			
 		}
 		
 	}

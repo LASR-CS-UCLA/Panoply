@@ -244,15 +244,7 @@ implements Serializable, Runnable {
 	public void disconnect() {
 		setActive(false);
 		try {
-			/*
-			if(Debug.on) {Debug.println("SphereHandle",Debug.DETAIL,"Closing oos");}
-			oos.close();
-			if(Debug.on) {Debug.println("SphereHandle",Debug.DETAIL,"Closing ois");}
-			ois.close();
-			*/
-			if(Debug.on) {Debug.println("SphereHandle",Debug.DETAIL,"Closing sock");}
 			sock.close();
-			
 			if (Debug.on)
 				Debug.println("SphereHandle",Debug.WARNING,sphereid.readablename
 						+ " was just disconnected");

@@ -627,8 +627,12 @@ public class RelationManager extends EventReceiver implements Runnable {
 				SphereHandle shandle = (SphereHandle) handles.nextElement();
 				//System.out.println("Comparing " + shandle.sphereid + " to " + membership.sphereid.toString());
 				if (shandle.sphereid.readablename.equals(target)) {
+					if(shandle.virtual) {
+						
+					} else {
 					shandle.disconnect();
 					shandle.unregister();
+					}
 				}
 			}
 		}

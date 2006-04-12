@@ -206,7 +206,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 							
 			
 					for(SphereMembership membership : memberships) {
-						membership.removeContact(sh.getExternal().getGateway());
+						membership.removeContact(sh);
 				
 					}
 				} else if (evt.getSubTypeVal() == EventSubType.REGISTER) {
