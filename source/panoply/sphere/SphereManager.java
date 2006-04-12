@@ -29,7 +29,7 @@ public class SphereManager extends EventReceiver implements Runnable {
 	public RelationManager relationmanager;
 	PolicyManager policymanager;
     SphereCache spherecache;
-	MembershipManager membershipmanager;
+	public MembershipManager membershipmanager;
 	TimeWarpMonitor twmonitor;
 	
     public SemanticLocationMapper semanticlocationmapper;

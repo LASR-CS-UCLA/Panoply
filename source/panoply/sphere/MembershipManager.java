@@ -29,7 +29,7 @@ import panoply.utils.debug.Debug;
  * Initially, look through our memberships and create a virtual parent 
  * SphereHandle for each membership. These SphereHandles represent our long term
  * memberships. When we are connected to the leader of the Sphere, the 
- * Spherehandle should be a socket to that leader. Otherwise, it points at:
+ * SphereHandle should be a socket to that leader. Otherwise, it points at:
  * a) nothing -- we are a local/broadcast leader and cannot connect to the SL, 
  * 				 or are not connected to any other member
  * b) the broadcast leader of our broadcast zone instance
@@ -139,6 +139,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 						runDiscovery(membership);
 					} else if(membership.state == SphereMembership.DISCOVERY &&
 							membership.hasNewContacts) {
+						
 						String ouraddr = sm.netif.ourip.toString(); 
 						//we've got new contacts
 						for(InetAddress contact : membership.newcontacts) {
@@ -173,6 +174,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 						if(Debug.on) Debug.print("MembershipManager", Debug.INFO, "Discovered a sphere (" + smember.sphereid.readablename + ") at " + dp.getAddress());
 						//now what? we can add it to the membership structure
 						//and flag that there is a new known member
+
 						smember.addContact(dp.getAddress(),((DiscoveryEvent) evt).getFlags());
 						
 						
@@ -272,7 +274,24 @@ public class MembershipManager extends EventReceiver implements Runnable{
 		
 		}
 	}
-
+	/** printMemberships
+	 * print the current membership set.
+	 */
+	
+	public void printMemberships() {
+		for(SphereMembership sm : memberships) {
+			System.out.println(sm.sphereid.readablename + " (" + sm.members.size() + ")");
+			}
+	}
+	
+	public void printMembership(String membership) {
+		for(SphereMembership sm : memberships) {
+			if(membership.equals(sm.sphereid.readablename)) {
+				for(int i = 0; i<sm.members.size();i++)
+					System.out.println(sm.members.elementAt(i).sphereid.readablename);
+			}
+		}
+	}
 	/** getMembership 
 	 * Look at an incoming membership ID in a beacon, determine if it 
 	 * potentially corresponds to one of our known memberships.
@@ -353,6 +372,9 @@ public class MembershipManager extends EventReceiver implements Runnable{
 		if(mships.isEmpty()) {
 			mships.add(SphereMembership.createCommMembership());
 			updateMemberships();
+		} else {
+			for(int i = 0 ; i<memberships.size();i++)
+				memberships.elementAt(i).init();
 		}
 		int membersize = memberships.size();
 		String []membershiparray = new String[membersize];
@@ -394,7 +416,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 		for(SphereMembership membership : memberships) {
 			if(Debug.on) Debug.println("MembershipManager",Debug.INFO,"Adding handle for " + membership.sphereid);
 			SphereHandle sh = new SphereHandle(membership.sphereid);
-			System.out.println("Created new SphereHandle " + sh + " for id " + sh.sphereid);
+			//System.out.println("Created new SphereHandle " + sh + " for id " + sh.sphereid);
 			rm.addParent(sh);
 		}
 	}

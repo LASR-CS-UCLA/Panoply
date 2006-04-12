@@ -47,12 +47,13 @@ public class Sphere extends EventReceiver {
 	public static Sphere mainsphere;
 
 	static String spherename = null;
-
+	static public boolean usesJessie = false;
 	SpherePrefs sp;
 
 	public Sphere(String[] args) throws SphereConfigurationException {
 		super();
 		sp = new SpherePrefs(args);
+		usesJessie = SpherePrefs.getBooleanProperty("UsesJessie",false);
 		spherename = SpherePrefs.getProperty("SphereName");
 		if (spherename == null) {
 			throw new SphereConfigurationException(
@@ -103,7 +104,8 @@ public class Sphere extends EventReceiver {
 			
 			
 			try {
-				ks = KeyStore.getInstance(KeyStore.getDefaultType());
+				if(Sphere.usesJessie) ks = KeyStore.getInstance("PKCS12");
+				else ks = KeyStore.getInstance(KeyStore.getDefaultType());
 				try {
 					try {
 						fis = new FileInputStream("PanoplyKeyStore");

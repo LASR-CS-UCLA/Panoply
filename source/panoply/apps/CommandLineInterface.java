@@ -8,6 +8,7 @@ import java.util.StringTokenizer;
 import panoply.event.*;
 import panoply.location.SemanticLocationMapper;
 import panoply.network.*;
+import panoply.sphere.RelationManager;
 import panoply.sphere.Sphere;
 import panoply.sphere.SphereApp;
 import panoply.sphere.SphereID;
@@ -95,7 +96,19 @@ public class CommandLineInterface extends Interface {
 				    else
 					SpherePrefs.getMainSphere().getSpheremgr().semanticlocationmapper.reloadDB(databaseDirName);
 				    continue;
-             	}		
+             	} else if (s.startsWith("relations")) {
+					String relative = s.replaceFirst("relations","").trim();
+					if(relative.length()==0) {
+						SpherePrefs.getMainSphere().getSpheremgr().membershipmanager.printMemberships();
+					} else 
+						SpherePrefs.getMainSphere().getSpheremgr().membershipmanager.printMembership(relative);
+             	} else if (s.startsWith("disconnect")) {
+						String target = s.replaceFirst("disconnect","").trim();
+						if(target.length()==0) {
+							
+						} else 
+							SpherePrefs.getMainSphere().getSpheremgr().relationmanager.disconnectHandle(target);
+	             	}  
                 StringTokenizer tokenizer = new StringTokenizer(s);
                 if(tokenizer.hasMoreTokens()) {
                     SphereApp app = sp.findApp(tokenizer.nextToken());

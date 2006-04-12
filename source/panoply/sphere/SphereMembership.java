@@ -63,6 +63,12 @@ public class SphereMembership implements Serializable {
 	SphereMembership() {
 		newcontacts = new Vector<InetAddress>();
 		contacts = new Vector<InetAddress>();
+		members = new Vector<SphereHandle>();
+	}
+	public void init() {
+		if(newcontacts==null) newcontacts = new Vector<InetAddress>();
+		if(contacts==null) contacts = new Vector<InetAddress>();
+		if(members==null) members = new Vector<SphereHandle>();
 	}
 	
 	//create a SphereMembership that describes the sphere consisting
@@ -92,6 +98,7 @@ public class SphereMembership implements Serializable {
 		
 		if(!members.contains(sh)){
 			synchronized(members) { 
+				//System.out.println("SphereMembership adding member to vector");
 				members.add(sh); 
 			}
 		}
@@ -104,6 +111,7 @@ public class SphereMembership implements Serializable {
 		if(contacts==null) contacts = new Vector<InetAddress>();
 		if(members==null) members = new Vector<SphereHandle>();
 		if(!contacts.contains(contact) && !newcontacts.contains(contact)) {
+			Debug.println("SphereMembership", Debug.INFO,"Contact is new!");
 			synchronized(newcontacts) { 
 				newcontacts.add(contact); 
 				if(((flags & DiscoveryControl.UDPBC) == DiscoveryControl.UDPBC) ||
@@ -132,13 +140,15 @@ public class SphereMembership implements Serializable {
 		if(contacts==null) contacts = new Vector<InetAddress>();
 		if(members==null) members = new Vector<SphereHandle>();
 		synchronized(contacts) {
+			
 			while(contacts.contains(contact)) {
-				
+				Debug.println("SphereMembership", Debug.INFO,"Contact exists, removing contact");
 				contacts.remove(contact);
 			}
 		}
 		synchronized(newcontacts) { 
 			while(newcontacts.contains(contact)) {
+				Debug.println("SphereMembership", Debug.INFO,"Contact exists, removing contact");
 				newcontacts.remove(contact); 
 			}
 			if(newcontacts.size()==0)
