@@ -182,6 +182,23 @@ public class PolicyManager extends EventReceiver implements Runnable {
                         {
                             // A generic question: can this event be sent to the stated recipient?
                             // If not, is there a replacement to be sent?
+                            Event evatt = (Event) att;
+                            if(evatt.getUserType().equals("DoorControl"))
+                                if(evatt.getTypeVal() == EventType.APPLICATION &&
+                                        evatt.getSubTypeVal() == EventSubType.START)
+                                {
+                                    Negotiation n;
+                                    if(!connectionMap.isEmpty())
+                                        n = (Negotiation) (connectionMap.get(connectionMap.keys().nextElement()));
+                                    else
+                                        n = new Negotiation(this);
+                                    QueryResult qr = n.controller.pEngine.queryResult("","door(D)");
+                                    if(qr.count > 0)
+                                    {
+                                        n.controller.pEngine.addStatement("openD('" + qr.result[0].get("D") + "')");
+                                        if(Debug.on) Debug.println(ModuleName,Debug.INFO,"openD('" + qr.result[0].get("D") + "')");
+                                    }
+                                }
                         }
                         continue;
                     }
