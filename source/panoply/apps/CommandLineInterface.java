@@ -3,6 +3,10 @@ package panoply.apps;
 
 import java.io.*;
 import java.util.StringTokenizer;
+import javax.security.auth.Destroyable;
+import org.gnu.readline.Readline;
+import org.gnu.readline.ReadlineLibrary;
+import org.gnu.readline.ReadlineReader;
 
 
 import panoply.event.*;
@@ -23,105 +27,133 @@ public class CommandLineInterface extends Interface {
     protected SpherePrefs sp;
     protected EventReceiver er;
 	
+	String cmds[] = new String [] { "shutdown", "threads", "connect", "addrelation", "reloadprefs",
+			"reloaddb", "relations", "disconnect", "location", "interests" };
+	
     public CommandLineInterface() {
         this(System.in, System.out);
     }
     
     public CommandLineInterface(InputStream in, PrintStream out) {
         this.in = new BufferedReader(new InputStreamReader(in));
+		//this.in = new BufferedReader(new ReadlineReader(SpherePrefs.getMainSphere().getSpherename()+"> ",ReadlineLibrary.GnuReadline));
         this.out = out;
 		
         sp = SpherePrefs.getInstance();
     }
     
-    private void setupThread(Thread myThread) {
+    protected void setupThread(Thread myThread) {
         myThread.setPriority(Thread.MIN_PRIORITY);
     }
     
     
     protected Interface runInterface() {
-        EventReceiver sa = SpherePrefs.getEventReceiver();
         setupThread(Thread.currentThread());
         try {
             while(true) {
-                
-                out.print("Sphere Client> ");
-                out.flush();
+				out.print(SpherePrefs.getMainSphere().getSpherename() + "> ");
                 String s = in.readLine();
-                
-                if (s.equals("shutdown")) System.exit(0);
-                
-                else if (s.equals("threads")) {
-                    Thread[] tarray = new Thread[100];
-                    int numThreads = Thread.enumerate(tarray);
-                    
-                    for (int i=0; i<numThreads; i++) {
-                        out.println(">>>>> " + tarray[i].toString());
-                    }
-                }
-                
-                else if(s.startsWith("connect")) {
-                    String sphereaddr = s.replaceFirst("connect","");
-                    try {
-                        Network spherenet = new Network(sphereaddr);
-                        JoinEvent je = new JoinEvent(spherenet);
-                    
-                    //assert(sa != null);
-                    //assert(je != null);
-                    sa.queueEvent(je);
-                    continue;
-                    } catch (StringIndexOutOfBoundsException sibe) {
-                        System.err.println("Improperly formatted connect.");
-                    }
-                } else if (s.startsWith("addrelation")) {
-					String relation = s.replaceAll("addrelation","");
-					 Event evt = new Event(new EventType(EventType.MEMBERSHIP), 
-							  new EventSubType(EventSubType.SET));
-					 evt.setAttachment(relation.trim());
-		
-					 sa.queueEvent(evt);
-					continue;
-                } else if (s.startsWith("reloadprefs")) {
-					if(Debug.on) Debug.resetLevels();
-					SpherePrefs.getInstance().localSetup(new String [0]);
-					continue;
-				} else if(s.startsWith("ip")) {
-					System.out.println("IP: " + SphereID.getLocalSID().getIP().getHostName() + ":"+ SphereID.getLocalSID().getPort());
-				} else if (s.startsWith("reloaddb")) {
-				    String databaseDirName = s.replaceFirst("reloaddb","").trim();
-				    if(databaseDirName.equals("")) {
-						assert(SpherePrefs.getMainSphere().getSpheremgr().semanticlocationmapper!=null);
-						SpherePrefs.getMainSphere().getSpheremgr().semanticlocationmapper.reloadDB();
-				    }
-				    else
-					SpherePrefs.getMainSphere().getSpheremgr().semanticlocationmapper.reloadDB(databaseDirName);
-				    continue;
-             	} else if (s.startsWith("relations")) {
-					String relative = s.replaceFirst("relations","").trim();
-					if(relative.length()==0) {
-						SpherePrefs.getMainSphere().getSpheremgr().membershipmanager.printMemberships();
-					} else 
-						SpherePrefs.getMainSphere().getSpheremgr().membershipmanager.printMembership(relative);
-             	} else if (s.startsWith("disconnect")) {
-						String target = s.replaceFirst("disconnect","").trim();
-						if(target.length()==0) {
-							
-						} else 
-							SpherePrefs.getMainSphere().getSpheremgr().relationmanager.disconnectHandle(target);
-	             	}  
-                StringTokenizer tokenizer = new StringTokenizer(s);
-                if(tokenizer.hasMoreTokens()) {
-                    SphereApp app = sp.findApp(tokenizer.nextToken());
-                    if(app!=null) {
-                        System.out.println("Found app.");
-                        app.executeCommand(s.trim());
-                    }
-                }
+                processCommand(s);
             }
             
-        } catch(Exception e){e.printStackTrace();}		
+        } catch(Exception e){
+			e.printStackTrace();
+		} 
         return this; 
     }
     
+	void processCommand(String s) {
+		EventReceiver sa = SpherePrefs.getEventReceiver();
+		if (s.equals("shutdown")) { 
+			System.exit(0);
+        }
+        
+        else if (s.equals("threads")) {
+            Thread[] tarray = new Thread[100];
+            int numThreads = Thread.enumerate(tarray);
+            
+            for (int i=0; i<numThreads; i++) {
+                out.println(">>>>> " + tarray[i].toString());
+            }
+        }
+        
+        else if(s.startsWith("connect")) {
+            String sphereaddr = s.replaceFirst("connect","");
+            try {
+                Network spherenet = new Network(sphereaddr);
+                JoinEvent je = new JoinEvent(spherenet);
+            
+            //assert(sa != null);
+            //assert(je != null);
+            sa.queueEvent(je);
+            return;
+            } catch (StringIndexOutOfBoundsException sibe) {
+                System.err.println("Improperly formatted connect.");
+            }
+        } else if (s.startsWith("addrelation")) {
+			String relation = s.replaceAll("addrelation","");
+			 Event evt = new Event(new EventType(EventType.MEMBERSHIP), 
+					  new EventSubType(EventSubType.SET));
+			 evt.setAttachment(relation.trim());
+
+			 sa.queueEvent(evt);
+			 return;
+        } else if (s.startsWith("reloadprefs")) {
+			if(Debug.on) Debug.resetLevels();
+			SpherePrefs.getInstance().localSetup(new String [0]);
+			return;
+		} else if(s.startsWith("ip")) {
+			System.out.println("IP: " + SphereID.getLocalSID().getIP().getHostName() + ":"+ SphereID.getLocalSID().getPort());
+			return;
+		} else if (s.startsWith("reloaddb")) {
+		    String databaseDirName = s.replaceFirst("reloaddb","").trim();
+		    if(databaseDirName.equals("")) {
+				assert(SpherePrefs.getMainSphere().getSpheremgr().semanticlocationmapper!=null);
+				SpherePrefs.getMainSphere().getSpheremgr().semanticlocationmapper.reloadDB();
+				return;
+		    }
+		    else
+				SpherePrefs.getMainSphere().getSpheremgr().semanticlocationmapper.reloadDB(databaseDirName);
+		    return;
+     	} else if (s.startsWith("relations")) {
+			String relative = s.replaceFirst("relations","").trim();
+			if(relative.length()==0) {
+				SpherePrefs.getMainSphere().getSpheremgr().membershipmanager.printMemberships();
+				return;
+			} else  {
+				SpherePrefs.getMainSphere().getSpheremgr().membershipmanager.printMembership(relative);
+				return;
+			}
+     	} else if (s.startsWith("disconnect")) {
+				String target = s.replaceFirst("disconnect","").trim();
+				if(target.length()==0) {
+					return;
+				} else {
+					SpherePrefs.getMainSphere().getSpheremgr().relationmanager.disconnectHandle(target);
+					return;
+				}
+     	} else if(s.startsWith("location")) {
+			String loc = (String) SpherePrefs.getMainSphere().ss.get("Location");
+			if(loc!=null) System.out.println(loc);
+			return;
+     	} else if(s.startsWith("interests")) {
+			String target = s.replaceFirst("interests","").trim();
+			if(target.length()==0) {
+				return;
+			} else {
+				SpherePrefs.getMainSphere().getSpheremgr().relationmanager.printInterests(target);
+				return;
+			}
+     	}
+        StringTokenizer tokenizer = new StringTokenizer(s);
+        if(tokenizer.hasMoreTokens()) {
+            SphereApp app = sp.findApp(tokenizer.nextToken());
+            if(app!=null) {
+                System.out.println("Found app.");
+                app.executeCommand(s.trim());
+            }
+        }
+	}
+	
     
 }
