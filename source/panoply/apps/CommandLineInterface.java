@@ -25,7 +25,7 @@ public class CommandLineInterface extends Interface {
     protected EventReceiver er;
 	
 	String cmds[] = new String [] { "shutdown", "threads", "connect", "addrelation", "reloadprefs",
-			"reloaddb", "relations", "disconnect", "location", "interests" };
+			"reloaddb", "relations", "disconnect", "location", "interests" , "policy"};
 	
     public CommandLineInterface() {
         this(System.in, System.out);
@@ -141,7 +141,10 @@ public class CommandLineInterface extends Interface {
 				SpherePrefs.getMainSphere().getSpheremgr().relationmanager.printInterests(target);
 				return;
 			}
-     	}
+     	} else if (s.startsWith("policy")) {
+            PolicyEvent pe = new PolicyEvent(new EventSubType(EventSubType.START));
+            SpherePrefs.getMainSphere().getSpheremgr().queueEvent(pe);
+        }
         StringTokenizer tokenizer = new StringTokenizer(s);
         if(tokenizer.hasMoreTokens()) {
             SphereApp app = sp.findApp(tokenizer.nextToken());

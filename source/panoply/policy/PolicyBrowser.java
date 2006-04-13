@@ -106,6 +106,7 @@ public class PolicyBrowser extends SphereApp implements Runnable {
                     public void windowClosing(WindowEvent e) {}
                     public void windowClosed(WindowEvent e) {
                         frame.setVisible(false);                // Equivalent to "Cancel"
+                        announceClosing();
                         localsphere.shutdown();
                     }
                     public void windowIconified(WindowEvent e) {}
@@ -121,6 +122,7 @@ public class PolicyBrowser extends SphereApp implements Runnable {
                        commitChanges();                         // Equivalent to "Update"
                        jpm.setVisible(false);
                        frame.setVisible(false);
+                       announceClosing();
                        localsphere.shutdown();
                    }
                 });
@@ -130,6 +132,7 @@ public class PolicyBrowser extends SphereApp implements Runnable {
                     {
                         jpm.setVisible(false);
                         frame.setVisible(false);
+                        announceClosing();
                         localsphere.shutdown();
                     }
                  });
@@ -207,6 +210,7 @@ public class PolicyBrowser extends SphereApp implements Runnable {
             {
                 commitChanges();
                 frame.setVisible(false);
+                announceClosing();
                 localsphere.shutdown();
             }
         });
@@ -215,6 +219,7 @@ public class PolicyBrowser extends SphereApp implements Runnable {
             public void mouseClicked(MouseEvent me)
             {
                 frame.setVisible(false);
+                announceClosing();
                 localsphere.shutdown();
             }
         });
@@ -462,6 +467,13 @@ public class PolicyBrowser extends SphereApp implements Runnable {
         }
     }
 
+    private void announceClosing()
+    {
+        PolicyEvent pe = new PolicyEvent(new EventSubType(EventSubType.STOP));
+        localsphere.deliverEvent(pe);
+        localsphere.flushEvents();
+    }
+    
     public String getAppName() {
         return "PolicyBrowser";
     }

@@ -35,6 +35,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
     long timeLogProcess = 0;
     long timeLogTransit = 0;
     boolean locationKnown = false;
+    boolean browserRunning = false;
     
 	static final int MAX_QUEUE_LENGTH = 100;	           // Number of entities we can simultaneously negotiate with
 	static Hashtable<String, Negotiation> connectionMap;   // <Sphere ID -- Negotiation thread> mapping
@@ -54,6 +55,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
                 Negotiation n = new Negotiation(this);
                 Vector plist = n.controller.pEngine.getPolicyList("");
                 (new Thread(new PolicyBrowser(plist))).start();
+                browserRunning = true;
             } catch(Exception e) {e.printStackTrace();}
         }
     }
@@ -139,6 +141,16 @@ public class PolicyManager extends EventReceiver implements Runnable {
         }
     }
     
+    Negotiation oneNegThread() throws Exception
+    {
+        Negotiation n;
+        if(!connectionMap.isEmpty())
+            n = (Negotiation) (connectionMap.get(connectionMap.keys().nextElement()));
+        else
+            n = new Negotiation(this);
+        return n;
+    }
+    
     //Runnable interface
     public void run()
     {
@@ -160,6 +172,22 @@ public class PolicyManager extends EventReceiver implements Runnable {
                 try{
                 if(evt.getType().val == EventType.POLICY)
                 {
+                    if(evt.getSubTypeVal() == EventSubType.START && evt.eventproducer.equals(localSphereManager.sid))
+                    {
+                        if(!browserRunning)
+                        {
+                            try{
+                                Negotiation n = oneNegThread();
+                                Vector plist = n.controller.pEngine.getPolicyList("");
+                                (new Thread(new PolicyBrowser(plist))).start();
+                                browserRunning = true;
+                            } catch(Exception e) {e.printStackTrace();}
+                        }
+                    }
+                    if(evt.getSubTypeVal() == EventSubType.STOP && evt.eventproducer.equals(localSphereManager.sid))
+                    {
+                        browserRunning = false;
+                    }
                     if(evt.getSubTypeVal() == EventSubType.QUERY && evt.eventproducer.equals(localSphereManager.sid))
                     {
                         Object att = evt.getAttachment();
