@@ -184,19 +184,35 @@ public class PolicyManager extends EventReceiver implements Runnable {
                             // If not, is there a replacement to be sent?
                             Event evatt = (Event) att;
                             if(evatt.getUserType().equals("DoorControl"))
-                                if(evatt.getTypeVal() == EventType.APPLICATION &&
-                                        evatt.getSubTypeVal() == EventSubType.START)
+                                if(evatt.getTypeVal() == EventType.APPLICATION)
                                 {
-                                    Negotiation n;
-                                    if(!connectionMap.isEmpty())
-                                        n = (Negotiation) (connectionMap.get(connectionMap.keys().nextElement()));
-                                    else
-                                        n = new Negotiation(this);
-                                    QueryResult qr = n.controller.pEngine.queryResult("","door(D)");
-                                    if(qr.count > 0)
+                                    if(evatt.getSubTypeVal() == EventSubType.START)
                                     {
-                                        n.controller.pEngine.addStatement("openD('" + qr.result[0].get("D") + "')");
-                                        if(Debug.on) Debug.println(ModuleName,Debug.INFO,"openD('" + qr.result[0].get("D") + "')");
+                                        Negotiation n;
+                                        if(!connectionMap.isEmpty())
+                                            n = (Negotiation) (connectionMap.get(connectionMap.keys().nextElement()));
+                                        else
+                                            n = new Negotiation(this);
+                                        QueryResult qr = n.controller.pEngine.queryResult("","door(D)");
+                                        if(qr.count > 0)
+                                        {
+                                            n.controller.pEngine.addStatement("openD('" + qr.result[0].get("D") + "')");
+                                            if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Door '" + qr.result[0].get("D") + "' opened");
+                                        }
+                                    }
+                                    else if(evatt.getSubTypeVal() == EventSubType.STOP)
+                                    {
+                                        Negotiation n;
+                                        if(!connectionMap.isEmpty())
+                                            n = (Negotiation) (connectionMap.get(connectionMap.keys().nextElement()));
+                                        else
+                                            n = new Negotiation(this);
+                                        QueryResult qr = n.controller.pEngine.queryResult("","door(D)");
+                                        if(qr.count > 0)
+                                        {
+                                            n.controller.pEngine.removeStatement("openD('" + qr.result[0].get("D") + "')");
+                                            if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Door '" + qr.result[0].get("D") + "' closed");
+                                        }
                                     }
                                 }
                         }
