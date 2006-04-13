@@ -184,7 +184,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
         // Intercept events for policy mediation
         PolicyEvent pe = new PolicyEvent(new EventSubType(EventSubType.QUERY));
         pe.setAttachment(evt);
-        localSphere.sm.policymanager.queueEvent(evt);
+        localSphere.sm.policymanager.queueEvent(pe);
         // Add something here to force it to wait for approval.
         
 		long eventhash = evt.hashCode();

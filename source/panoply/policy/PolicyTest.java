@@ -183,5 +183,30 @@ class PolicyTest
         unf.remove("S");
         unf.put("Y","ucla");
         System.out.println("Unified: " + peng.unify("possess(s,certificate(Y))",unf,null));
+        
+        // Checking event-action update policies
+        (new Query("consult('database/door.pl')")).oneSolution();
+        (new Query("assert(openD(door3564))")).oneSolution();
+        //peng.addStatement("openD(door3564)");
+        System.out.println("Asserted");
+        //(new Query("update")).allSolutions();
+        Query upd = new Query("clause(update,Body)");
+        Hashtable updh[] = upd.allSolutions();
+        for(int i=0;i<updh.length;i++)
+        {
+            String ups = updh[i].get("Body").toString();
+            System.out.println(ups);
+            /*if(s.contains("openDuration"))
+            {
+                System.out.println("RUNNING: " + s);
+                (new Query(s)).oneSolution();
+            }
+            else*/
+            (new Query(ups)).oneSolution();
+            //Query upsd = new Query("write('Opening the Door')");
+            //upsd.oneSolution();
+            //Query upsd = new Query("listing(door)");
+            //upsd.oneSolution();
+        }
 	}
 }

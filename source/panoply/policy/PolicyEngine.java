@@ -2009,6 +2009,11 @@ class PolicyEngine
                 }
                 if(pred.endsWith("."))
                 {
+                    if((head.trim()).equals("initialize"))
+                    {
+                        pred = "";
+                        continue;
+                    }
                     if(!pred.startsWith(":-"))
                     {
                         if(!head.equals(""))
@@ -2048,6 +2053,11 @@ class PolicyEngine
                 }
                 if(pred.endsWith("."))
                 {
+                    if((head.trim()).equals("initialize"))
+                    {
+                        pred = "";
+                        continue;
+                    }
                     if(!pred.startsWith(":-"))
                     {
                         if(!head.equals(""))
