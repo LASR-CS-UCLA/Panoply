@@ -246,6 +246,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 							//only add COMM handles if they actually are in our 
 							//COMM contacts
 							if(smember.iscomm && !smember.isContact(sh.external)) {
+								
 								if(Debug.on) Debug.println("MembershipManager",Debug.INFO,
 										"Not adding non-local member to COMM");
 								continue;
@@ -288,8 +289,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 		for(SphereMembership sm : memberships) {
 			if(membership.equals(sm.sphereid.readablename)) {
 				for(int i = 0; i<sm.members.size();i++)
-					System.out.println(sm.members.elementAt(i).sphereid.readablename);
-			}
+					System.out.println(sm.members.elementAt(i).sphereid.readablename + " ("+sm.members.elementAt(i).getExternal().getGateway().getHostAddress()+")");		}
 		}
 	}
 	/** getMembership 

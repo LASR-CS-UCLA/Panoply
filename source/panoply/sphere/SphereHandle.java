@@ -81,6 +81,19 @@ implements Serializable, Runnable {
 		return supplementalInterest;
 	}
 	
+	public String getUserInterestStr() {
+		StringBuffer buff = new StringBuffer();
+		if(supplementalInterest == null) return "null";
+		if(supplementalInterest.length>0)
+			buff.append(supplementalInterest[0]);
+		for(int i = 1;i<supplementalInterest.length;i++) {
+			buff.append(", ");
+			buff.append(supplementalInterest[i]);
+			
+		}
+		return buff.toString();
+	}
+	
 	public void setEventReceiver(EventReceiver er) {
 		this.localrcvr = er;
 	}

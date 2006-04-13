@@ -45,7 +45,7 @@ public class Sphere extends EventReceiver {
 	static char password[] = new char[0];
 
 	public static Sphere mainsphere;
-
+	public SphereState ss;
 	static String spherename = null;
 	static public boolean usesJessie = false;
 	SpherePrefs sp;
@@ -67,7 +67,7 @@ public class Sphere extends EventReceiver {
 		spheremgr = new SphereManager(spherename, args[0], password);
 		Thread smThread = new Thread(spheremgr,"SphereManager");
 		smThread.start();
-		SphereState ss = new SphereState(spheremgr, this);
+		 ss = new SphereState(spheremgr, this);
 	}
 
 	public void queueEvent(Event event) {

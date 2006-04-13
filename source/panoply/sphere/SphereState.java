@@ -44,6 +44,12 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
         
     }
     
+	public Object get(String key) {
+		if(state.containsKey(key)) 
+			return state.get(key);
+		else return null;
+	}
+	
     public void run() {
         if(Debug.on) Debug.println("SphereState",Debug.INFO,"running");
         Event evt;

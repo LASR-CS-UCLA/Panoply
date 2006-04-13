@@ -301,6 +301,8 @@ public class RelationManager extends EventReceiver implements Runnable {
 					} // register event
 					else if (evt.getSubTypeVal() == EventSubType.UNREGISTER) {
 						SphereHandle sh = (SphereHandle) evt.attachment;
+						for(int i = 0; i<sh.memberships.size();i++)
+							sh.memberships.elementAt(i).removeContact(sh);
 						synchronized (children) {
 							for (int i = children.indexOf(sh, 0); i >= 0; i = children.indexOf(
 									sh, i)) {
@@ -619,6 +621,44 @@ public class RelationManager extends EventReceiver implements Runnable {
 		return null;
 	}
 	
+	public void printInterests(String target) {
+		
+		Enumeration<EventReceiver> handles;
+		synchronized (parents) {
+			handles = parents.elements();
+			while (handles.hasMoreElements()) {
+				EventReceiver er = handles.nextElement();
+				if(!(er instanceof SphereHandle)) continue;
+				SphereHandle shandle = (SphereHandle) er;
+				if (shandle.sphereid.readablename.equals(target)) {
+					if(shandle.virtual) {
+						System.out.println("Printing virtual handle");
+						Enumeration<SphereHandle> mbers = shandle.members.elements();
+						while(mbers.hasMoreElements()) {
+							SphereHandle handle = mbers.nextElement();
+							System.out.println(shandle.sphereid.readablename + "--> " + handle.sphereid.readablename + " : " + handle.getUserInterestStr() + " (" + handle.isActive()+")");
+						}
+						
+					} else {
+						System.out.println("P: " + shandle.sphereid.readablename + " : " + shandle.getUserInterestStr());
+					}
+				}
+			}
+		}
+		synchronized (children) {
+			handles = children.elements();
+			while (handles.hasMoreElements()) {
+				EventReceiver er = handles.nextElement();
+				if(!(er instanceof SphereHandle)) continue;
+				SphereHandle shandle = (SphereHandle) er;
+				if (shandle.sphereid.readablename.equals(target)) { 
+					System.out.println("C: " + shandle.sphereid.readablename + " : " + shandle.getUserInterestStr());
+					}
+			}
+		}
+		
+	}
+	
 	public void disconnectHandle(String target) {
 		Enumeration handles;
 		synchronized (parents) {
@@ -628,6 +668,9 @@ public class RelationManager extends EventReceiver implements Runnable {
 				//System.out.println("Comparing " + shandle.sphereid + " to " + membership.sphereid.toString());
 				if (shandle.sphereid.readablename.equals(target)) {
 					if(shandle.virtual) {
+						Enumeration<SphereHandle> mbers = shandle.members.elements();
+						while(mbers.hasMoreElements())
+							mbers.nextElement().disconnect();
 						
 					} else {
 					shandle.disconnect();

@@ -316,6 +316,9 @@ public void localSetup(String[] args) {
 			return null;
 	}
 
+	public Vector getCmds() {
+		return cmds;
+	}
 	public void run() {
 	}
 

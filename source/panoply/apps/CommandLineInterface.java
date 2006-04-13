@@ -3,10 +3,7 @@ package panoply.apps;
 
 import java.io.*;
 import java.util.StringTokenizer;
-import javax.security.auth.Destroyable;
-import org.gnu.readline.Readline;
-import org.gnu.readline.ReadlineLibrary;
-import org.gnu.readline.ReadlineReader;
+
 
 
 import panoply.event.*;
