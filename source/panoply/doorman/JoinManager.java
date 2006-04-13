@@ -69,6 +69,7 @@ public class JoinManager {
         // provide any necessary credentials
 
         je_query = new JoinEvent();
+		je_query.setAttachment(sh);
         SSLSocket sock = null;
 		if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"JoinThread - trying to connect");
         try {

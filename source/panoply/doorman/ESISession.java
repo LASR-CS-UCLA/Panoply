@@ -13,6 +13,8 @@ import javax.net.ssl.SSLHandshakeException;
 import javax.net.ssl.SSLSocket;
 
 import panoply.event.*;
+import panoply.network.Network;
+import panoply.sphere.SphereHandle;
 import panoply.utils.debug.Debug;
 
 /**
@@ -56,7 +58,7 @@ public class ESISession implements Runnable {
         try {
             try {
                 je_query = (JoinEvent) ois.readObject(); 
-                
+                SphereHandle us = (SphereHandle) je_query.getAttachment();
                 //TODO: determine if incoming supplicant will be allowed to
                 //advance to candidacy in the sphere
                 //
@@ -76,8 +78,19 @@ public class ESISession implements Runnable {
                 
                 //assume yes, create response with embedded ISI info
                 
+				Network myNet = dm.getISInet();
+				Network extNet = us.getExternal();
+				Network response;
+				//if our externally viewed IP is different, use that one
+				//but keep the ISInet's port
+				if(myNet.getGateway()!=us.getExternal().getGateway()) {
+					response = us.getExternal();
+					response.setPort(dm.getISInet().getPort());
+				} else
+					response = dm.getISInet();
+				
                 je_resp = new JoinEvent();
-                je_resp.setNetwork(dm.getISInet());
+                je_resp.setNetwork(response);
                 
                 //tell DM
                 dm.acquiredCandidate(addr, je_query);
