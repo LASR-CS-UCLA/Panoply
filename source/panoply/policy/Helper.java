@@ -25,6 +25,7 @@ import panoply.event.DirectedEvent;
 import panoply.event.Event;
 import panoply.event.EventReceiver;
 import panoply.event.EventSubType;
+import panoply.event.EventType;
 import panoply.event.MembershipQueryResponse;
 import panoply.event.StateEvent;
 import panoply.event.MembershipQueryEvent;
@@ -169,6 +170,26 @@ class Helper
             //smObject.queueEvent(new DirectedEvent(evt,se));
             smObject.queueEvent(new DirectedEvent(returnEvent,se));
             if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Sending alert to " + param1 + " : " + param2);
+        }
+        else if(name.equals("Event"))
+        {
+            StringTokenizer st = new StringTokenizer(param1,":");
+            String type = st.nextToken();
+            String subtype = st.nextToken();
+            String usertype = st.nextToken();
+            int t = Integer.parseInt(param2);
+            if(t >= 0)
+            {
+                if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Must send an Event after " + t + " seconds");
+                try {
+                    Thread.sleep(1000*t);
+                } catch (InterruptedException e) {}
+                EventType et = new EventType(EventType.parseEventType(type));
+                EventSubType est = new EventSubType(EventSubType.parseEventSubType(subtype));
+                Event evt = new Event(et,est);
+                evt.setUserType(new String(usertype));
+                smObject.queueEvent(evt);
+            }
         }
         return true;
     }
