@@ -16,6 +16,7 @@ import java.lang.System;
 import java.io.BufferedReader;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.util.*;
 
@@ -1963,6 +1964,18 @@ class PolicyEngine
         negThreadName = parentName;
 	}
 
+    /* Returns true if the argument indicates the head of a user-understandable predicate, else false.
+     */
+    private boolean userPred(String head)
+    {
+        if(head.equals(""))
+            return true;
+        String fct = getPredName(head);
+        if(fct.equals("initialize"))
+            return false;
+        return true;
+    }
+    
     /*
      * Return a Vector of policy statements.
      * Each element in the Vector is either a String (fact) or a Vector (head, clause).
@@ -2009,7 +2022,7 @@ class PolicyEngine
                 }
                 if(pred.endsWith("."))
                 {
-                    if((head.trim()).equals("initialize"))
+                    if(!userPred(head.trim()))
                     {
                         pred = "";
                         continue;
@@ -2037,6 +2050,7 @@ class PolicyEngine
         {
             fr = new FileReader(cfile + ".1");
             br = new BufferedReader(fr);
+            String list = "";
             while(true)
             {
                 s = br.readLine();
@@ -2053,7 +2067,7 @@ class PolicyEngine
                 }
                 if(pred.endsWith("."))
                 {
-                    if((head.trim()).equals("initialize"))
+                    if(!userPred(head.trim()))
                     {
                         pred = "";
                         continue;
@@ -2086,6 +2100,7 @@ class PolicyEngine
                                     preds.addElement(pred);
                             }
                         }
+                        list = list + pred + ".\n";
                         removeStatement(pred);
                     }
                     pred = "";
@@ -2093,6 +2108,9 @@ class PolicyEngine
             }
             br.close();
             fr.close();
+            FileWriter fw = new FileWriter(cfile);
+            fw.write(list);
+            fw.close();
             queryResult(cfile,"");
         }
         return preds;
