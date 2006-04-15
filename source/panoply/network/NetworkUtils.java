@@ -9,10 +9,10 @@ public class NetworkUtils {
 
     public static InetAddress getBoundAddress(String dev) {
 	InetAddress localadd = null;
-	NetworkInterface nic = null;
-	try {
-	    nic = NetworkInterface.getByName(dev);
-	} catch (SocketException se) {se.printStackTrace();}
+	PanoplyNetworkInterface nic = null;
+	
+    nic = PanoplyNetworkInterface.getByName(dev);
+	
 	Enumeration addresses = nic.getInetAddresses();
 	while(!(localadd instanceof Inet4Address)) {
 	localadd = (InetAddress) addresses.nextElement();

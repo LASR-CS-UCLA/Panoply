@@ -26,7 +26,8 @@ public class Network implements Serializable {
     boolean answersDHCP = false;
     long timeseen = 0;
     InetAddress gateway = null;
-    
+    byte gwbytes[] = null;
+	
     String macaddr = null;
     Vector members = new Vector();
     
@@ -36,7 +37,11 @@ public class Network implements Serializable {
             networktype=SPHERE;
         	networkname = name;
             try {
-				gateway = NetworkUtils.getBoundAddress(iface);
+				//gateway = NetworkUtils.getBoundAddress(iface);
+				IfController ifc = new IfController(iface);
+				gateway = InetAddress.getByAddress(ifc.getIfAddress(iface));
+				gwbytes = gateway.getAddress();
+				//System.out.println(gateway.toString());
             } catch (NoSuchElementException nsee) {
 				IfController ifcon = new IfController(iface);
 				try {
@@ -53,11 +58,13 @@ public class Network implements Serializable {
 					int fourth = ((0XFF) & (addr>>16));
 					if(fourth<0) fourth = 256+fourth;
 					String ip = "169" + "." + second + "." +  third + "." +  fourth;
-					System.out.println("using ip " + ip);
-					ifcon.SetIfParameters(InetAddress.getByName(ip),null,null,null);
+					//System.out.println("using ip " + ip);
+					ifcon.SetIfParameters(InetAddress.getByName(ip),null,InetAddress.getByName("169.255.255.255"),InetAddress.getByName("255.0.0.0"));
 				} catch (UnknownHostException e) {
 					if(Debug.on) Debug.print("IfController",Debug.WARNING,"Can't assign link local address");
 				}
+            } catch (UnknownHostException uhe) {
+				uhe.printStackTrace();
             }
             touch();
         }	
@@ -100,6 +107,7 @@ public class Network implements Serializable {
         port = Integer.parseInt(netstr.substring(index+1));
         try {
             gateway = InetAddress.getByName(gwstring);
+			gwbytes = gateway.getAddress();
         } catch (UnknownHostException e) {
             e.printStackTrace();
         } 
@@ -121,7 +129,11 @@ public class Network implements Serializable {
      } 
  
     public InetAddress getGateway() {
-        return gateway;
+        if(gateway == null && gwbytes!=null)
+			try {
+				gateway = InetAddress.getByAddress(gwbytes);
+			} catch (UnknownHostException uhe) {}
+		return gateway;
     }
     
     public int getPort() {
@@ -130,6 +142,12 @@ public class Network implements Serializable {
     
     public boolean networkEquals(Object o) {
     	Network n = (Network) o;
+		try {
+		if(gateway==null && gwbytes!=null) 
+			gateway = InetAddress.getByAddress(gwbytes);
+		if(n.gateway==null && n.gwbytes!=null)
+			n.gateway = InetAddress.getByAddress(n.gwbytes);
+		}catch (UnknownHostException uhe) {}
     	if(n.gateway!=null && gateway!=null)
     	    return gateway.equals(n.gateway); //TODO: if gateway is a meta-sphere, this will yield false positives
     	if(n.gateway!=null && gateway==null) return false;
@@ -167,6 +185,8 @@ public class Network implements Serializable {
 		
     public void setGateway(InetAddress gw) {
 	gateway = gw;
+	gwbytes = gateway.getAddress();
+	
     }
    
     public void setDHCP(boolean dhcp) {
@@ -210,7 +230,14 @@ public class Network implements Serializable {
 	sb.append("<network name=\""+networkname);
 	sb.append("\" channel=\""+channel);
 	sb.append("\" isInfrastructure=\""+isInfrastructure);
-	sb.append("\" gw=\""+gateway.toString());
+	if(gateway!=null)
+		sb.append("\" gw=\""+gateway.toString());
+	else
+		if(gwbytes!=null) try {
+			sb.append("\" gw=\""+InetAddress.getByAddress(gwbytes).toString());
+		} catch (UnknownHostException uhe) {}
+		else
+		sb.append("\" gw=\"null");
 	sb.append("\" answersDHCP=\""+answersDHCP);
 	sb.append("\">");
 	return new String(sb);
@@ -243,6 +270,7 @@ public class Network implements Serializable {
 	    try {
 		value = value.substring(1,value.length());
 		gateway=InetAddress.getByName(value);
+		gwbytes = gateway.getAddress();
 	    } catch (UnknownHostException uhe) {uhe.printStackTrace();}
 
 	if(attr.equals("answersDHCP")) answersDHCP=(value.equals("true") ? true : false);
@@ -269,7 +297,10 @@ public class Network implements Serializable {
 		final String empty = "";
 		if(gateway!=null)
 		return new String(gateway.toString() + ":"+port);
-		else return empty;
+		if(gwbytes!=null) try {
+			return new String(InetAddress.getByAddress(gwbytes).toString() + ":"+port);
+		} catch (UnknownHostException uhe) { }
+		return empty;
     }
     
   

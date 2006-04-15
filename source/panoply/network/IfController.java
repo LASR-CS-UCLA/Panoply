@@ -5,6 +5,7 @@ import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.SocketException;
 import java.net.UnknownHostException;
+import java.util.Vector;
 import edu.bucknell.net.jdhcp.DHCPMessage;
 import edu.bucknell.net.jdhcp.DHCPOptions;
 import edu.bucknell.net.jdhcp.DHCPSocket;
@@ -36,7 +37,8 @@ public class IfController {
         }
         
     }
-    
+   
+     
     public void SetIfParameters(InetAddress ip, InetAddress gw, InetAddress bc, InetAddress nm) {
         this.bc = ip;
         this.gw = gw;
@@ -142,14 +144,23 @@ public class IfController {
     }
 	
 	protected native void ConfigureInterface(String dev, String cmd);
-    
-    protected native byte[] getBroadcastAddress(String dev);
+   	
+	public static native boolean isIfUp(String dev);
+	
+	protected static native String[] getInterfaces();
+	
+	protected static native byte[] getIfAddress(String dev); 	
+	
+    protected static native byte[] getBroadcastAddress(String dev);
+	
     public static void main(String args[]) {
         IfController iface = new IfController(args[0]);
-		byte bcbytes[] = iface.getBroadcastAddress(args[0]);
+		System.out.println("isIfUp: " + isIfUp(args[0]));
 		try {
-		InetAddress bc = Inet4Address.getByAddress(bcbytes);
-		System.out.println(bc.toString());
-		} catch (UnknownHostException uhe) { }
-	}
+		System.out.println("ifAddress: " + InetAddress.getByAddress(iface.getIfAddress(args[0])));
+		} catch (Exception e) {}
+		String []ifs = iface.getInterfaces();
+		for(int i = 0;i<ifs.length;i++)
+			System.out.println("iface:" + ifs[i]);
+    }
 }

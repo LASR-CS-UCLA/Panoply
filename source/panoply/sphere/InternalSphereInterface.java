@@ -91,7 +91,10 @@ public class InternalSphereInterface implements Runnable {
     	FileInputStream fis = null;
     	try {
     		sslctx = SSLContext.getInstance("TLS");
-    		ks = KeyStore.getInstance(KeyStore.getDefaultType());
+			if(Sphere.usesJessie)
+				ks = KeyStore.getInstance("PKCS12");
+			else
+				ks = KeyStore.getInstance(KeyStore.getDefaultType());
     		try {
     			try {
     				fis = new FileInputStream("PanoplyKeyStore");
@@ -149,6 +152,7 @@ public class InternalSphereInterface implements Runnable {
         if(Debug.on) Debug.println("ISI: Found cert " + aliases[0]);
     
     	ssfactory = sslctx.getServerSocketFactory();
+		System.out.println("ISIport: " + isinet.getPort());
     	ss = bindServerSocket(ssfactory, isinet.getPort(),10,isinet.getGateway());
     	isinet.setPort(ss.getLocalPort());
     
@@ -177,7 +181,8 @@ public class InternalSphereInterface implements Runnable {
      * @return Returns the isinet.
      */
     public Network getISInet() {
-        return isinet;
+		//TODO: verify that this is correct, check our local IP and port bindings
+		return isinet;
     }
     /**
      * @param isinet The isinet to set.

@@ -37,7 +37,13 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface {
 	public WiFiDiscovery() {
 		super();
 		wfs = new WiFiSpotter();
-
+		
+		try {
+			wfs.open();
+		} catch(SpotterException se) {
+			se.printStackTrace();
+		}
+		wfs.close();
 		lastMeasurement = null;
 
 		//scan frequency in milliseconds

@@ -14,6 +14,7 @@ import java.security.*;
 
 import panoply.network.Network;
 import panoply.security.*;
+import panoply.sphere.Sphere;
 import panoply.sphere.SphereID;
 import panoply.sphere.SphereManager;
 import panoply.sphere.SpherePrefs;
@@ -136,7 +137,10 @@ public class ExternalSphereInterface implements Runnable {
         FileInputStream fis = null;
         try {
             sslctx = SSLContext.getInstance("TLS");
-            ks = KeyStore.getInstance(KeyStore.getDefaultType());
+			if(Sphere.usesJessie) 
+				ks = KeyStore.getInstance("PKCS12");
+			else
+				ks = KeyStore.getInstance(KeyStore.getDefaultType());
             try {
                 try {
                     fis = new FileInputStream("PanoplyKeyStore");

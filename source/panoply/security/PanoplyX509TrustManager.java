@@ -11,6 +11,7 @@ import java.security.*;
 import java.security.cert.*;
 import javax.net.ssl.TrustManagerFactory;
 import javax.net.ssl.X509TrustManager;
+import panoply.sphere.Sphere;
 import panoply.utils.debug.*;
 
 /**
@@ -29,7 +30,8 @@ public class PanoplyX509TrustManager implements X509TrustManager {
 	    	keystore = ks;	    	
 	        
 	    	try { 
-	    		tmf = TrustManagerFactory.getInstance("SunX509");
+	    		if(Sphere.usesJessie) tmf = TrustManagerFactory.getInstance("JessieX509");
+	    		else tmf = TrustManagerFactory.getInstance("SunX509");
 	    	} catch (NoSuchAlgorithmException nsae) {
 	    		nsae.printStackTrace();
 	    	}
@@ -60,7 +62,8 @@ public void 	checkServerTrusted(X509Certificate[] chain, String authType)  throw
               X509Certificate certificate = chain[0];
               
               try {
-              certificate.verify(certificate.getPublicKey(),"SunJSSE");
+              if(Sphere.usesJessie) certificate.verify(certificate.getPublicKey(),"Jessie");
+              else certificate.verify(certificate.getPublicKey(),"SunJSSE");
               } catch(NoSuchAlgorithmException nsae) {
               	nsae.printStackTrace();
               	throw new CertificateException();

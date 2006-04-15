@@ -23,6 +23,7 @@ import java.security.UnrecoverableKeyException;
 import java.util.StringTokenizer;
 
 import panoply.event.*;
+import panoply.network.IfController;
 import panoply.network.Network;
 import panoply.security.CertCreator;
 import panoply.security.PanoplyX509KeyManager;
@@ -48,12 +49,12 @@ public class Sphere extends EventReceiver {
 	public SphereState ss;
 	static String spherename = null;
 	static public boolean usesJessie = false;
-	SpherePrefs sp;
+	static SpherePrefs sp;
 
 	public Sphere(String[] args) throws SphereConfigurationException {
 		super();
-		sp = new SpherePrefs(args);
-		usesJessie = SpherePrefs.getBooleanProperty("UsesJessie",false);
+		
+		
 		spherename = SpherePrefs.getProperty("SphereName");
 		if (spherename == null) {
 			throw new SphereConfigurationException(
@@ -80,6 +81,10 @@ public class Sphere extends EventReceiver {
 			System.err.println("Usage: java panoply.sphere.Sphere <networkif>");
 			System.exit(1);
 		}
+		
+		Sphere.sp = new SpherePrefs(args);
+		Sphere.usesJessie = SpherePrefs.getBooleanProperty("UsesJessie",false);
+		System.out.println("Uses Jessie is " + Sphere.usesJessie);
 		FileInputStream fis = null;
 		KeyStore ks = null;
 		BufferedReader br = new BufferedReader(new InputStreamReader(System.in));

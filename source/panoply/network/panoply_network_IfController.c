@@ -10,7 +10,7 @@
 #include <arpa/inet.h>
 #include <netinet/in.h>
 #include <pthread.h>
-
+#include <net/if.h>
 
 #include <jni.h>
 #include <linux/jni_md.h>
@@ -19,6 +19,129 @@
 #include "panoply_network_IfController.h"
 
 void configureIfSettings( const char *, const char *);
+
+JNIEXPORT jboolean JNICALL Java_panoply_network_IfController_isIfUp
+(JNIEnv *env , jclass obj, jstring device) {
+ struct iwreq ireq;
+  struct ifreq ifr;
+  struct ifreq *ifr2;
+  struct ifconf ifc;
+  int fd = 0;
+  int n = 0;
+  int j =0;
+  int result = -1;
+  jbyte *octets;
+  jarray ret_octets;
+  int numreqs = 30;
+  fd = socket(AF_INET, SOCK_STREAM, 0);
+  if (fd == -1) //file descriptor is invalid
+    return (jobject) NULL;
+  const char *iface;
+  iface = (*env)->GetStringUTFChars(env, device, 0);
+  
+  strcpy(ifr.ifr_name,iface);
+  result = ioctl(fd, SIOCGIFFLAGS,&ifr);
+  close(fd);
+  (*env)->ReleaseStringUTFChars(env,device,iface);
+  if(ifr.ifr_flags & IFF_UP) return JNI_TRUE;
+  else return JNI_FALSE;
+  }
+
+JNIEXPORT jobjectArray JNICALL Java_panoply_network_IfController_getInterfaces
+(JNIEnv *env, jclass obj) {
+ struct iwreq ireq;
+  struct ifreq ifr;
+  struct ifreq *ifr2;
+  struct ifconf ifc;
+  int fd = 0;
+  int n = 0;
+  int j =0;
+  int result = -1;
+  jarray retifarr;
+  jobject *retifarrelems;
+  jstring ifname;
+  
+  int numreqs = 30;
+  fd = socket(AF_INET, SOCK_STREAM, 0);
+  if (fd == -1) //file descriptor is invalid
+    return (jobject) NULL;
+  const char *iface;
+
+  
+   ifc.ifc_buf = NULL;
+
+   for(;;) {
+     if(ifc.ifc_buf) free(ifc.ifc_buf);
+    ifc.ifc_len = sizeof(struct ifreq) * numreqs;
+    ifc.ifc_buf = malloc(ifc.ifc_len);
+    
+    result = ioctl(fd, SIOCGIFCONF,&ifc);
+    if(result<0) break;
+
+    if(ifc.ifc_len == sizeof(struct ifreq) * numreqs) {
+      numreqs *=2;
+      continue;
+    }
+    break;
+   }
+
+   char name[IFNAMSIZ+1];
+   ifr2 = ifc.ifc_req;
+   n = ifc.ifc_len / sizeof(struct ifreq);
+   retifarr = (*env)->NewObjectArray(env, n,(*env)->FindClass(env,"java/lang/String"),(jobject) NULL);
+   
+   for (j = n = 0; n < ifc.ifc_len; n += sizeof(struct ifreq),j++) {
+     
+     strncpy(name,ifr2->ifr_name,IFNAMSIZ);
+     name[IFNAMSIZ] = '\0';
+     ifname = (*env)->NewStringUTF(env, name);
+     (*env)->SetObjectArrayElement(env,retifarr,j,ifname);
+     ifr2++;
+    }
+   
+   close(fd);
+   return retifarr;
+  
+}
+
+
+
+JNIEXPORT jbyteArray JNICALL Java_panoply_network_IfController_getIfAddress
+(JNIEnv *env, jobject obj, jstring device) {
+ struct iwreq ireq;
+  struct ifreq ifr;
+    struct ifconf ifc;
+  int fd = 0;
+  int n = 0;
+  int j =0;
+  int result = -1;
+  jbyte *octets;
+  jarray ret_octets;
+  
+  fd = socket(AF_INET, SOCK_STREAM, 0);
+  if (fd == -1) //file descriptor is invalid
+    return (jobject) NULL;
+  const char *iface;
+  iface = (*env)->GetStringUTFChars(env, device, 0);
+  strcpy(ifr.ifr_name,iface);
+
+  result = ioctl(fd, SIOCGIFADDR, &ifr);
+  close(fd);
+
+  struct sockaddr_in *bcsock =  (struct sockaddr_in *)&ifr.ifr_addr;
+  struct in_addr bcaddr = bcsock->sin_addr;
+  jint sysaddr = bcaddr.s_addr;
+  
+  ret_octets = (*env)->NewByteArray(env, 4);
+  octets = (*env)->GetByteArrayElements(env, ret_octets, 0);
+  octets[3] = (sysaddr >> 24) & 0xff;
+  octets[2] = (sysaddr >> 16) & 0xff;
+  octets[1] = (sysaddr >> 8) & 0xff;
+  octets[0] = sysaddr & 0xff;
+  (*env)->ReleaseByteArrayElements(env, ret_octets, octets, 0);
+  (*env)->ReleaseStringUTFChars(env,device,iface);
+  return ret_octets;
+}
 
 JNIEXPORT jbyteArray  JNICALL Java_panoply_network_IfController_getBroadcastAddress
 (JNIEnv *env, jobject obj, jstring device) {
@@ -50,6 +173,7 @@ JNIEXPORT jbyteArray  JNICALL Java_panoply_network_IfController_getBroadcastAddr
   octets[1] = (sysaddr >> 8) & 0xff;
   octets[0] = sysaddr & 0xff;
   (*env)->ReleaseByteArrayElements(env, ret_octets, octets, 0);
+  (*env)->ReleaseStringUTFChars(env,device,iface);
   return ret_octets;
 }
 
@@ -248,7 +372,7 @@ void configureIfSettings(const char *device, const char *args) {
     free(gw);
  }
     
-  
+  close(fd);
   return;
   
 }

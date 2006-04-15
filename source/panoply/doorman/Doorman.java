@@ -169,7 +169,7 @@ public class Doorman extends EventReceiver implements Runnable {
 									Debug.println("Doorman", Debug.INFO,
 											"Configuring interface");
 									// configure interface
-									NetworkInterface nif = sif.getNif();
+									PanoplyNetworkInterface nif = sif.getNif();
 									if (nif == null) {
 										Debug.println("Doorman", Debug.INFO,
 												"Unpausing discovery in Doorman, interface was null");

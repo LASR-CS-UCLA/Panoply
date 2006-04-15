@@ -97,7 +97,9 @@ public class JoinManager {
 
                         //send an event to our sphere manager indicating a successful sphere connection
                         sh.setInternal(je_resp.getNetwork());
-						if(Debug.on) Debug.println("JoinManager",Debug.INFO,"Got network info " + je_resp.getNetwork());
+						System.out.println("net hashcode: " + je_resp.getNetwork().hashCode());
+						System.out.println(je_resp.getNetwork().writeOut());
+						if(Debug.on) Debug.println("JoinManager",Debug.INFO,"	 info " + je_resp.getNetwork());
                         sh.setSphereid(je_resp.eventproducer);
 						if(Debug.on) Debug.println("JoinManager",Debug.INFO,"Got sphere ID " + je_resp.eventproducer);
         	            dm.achievedCandidateStatus(sh,je_resp);
@@ -130,7 +132,10 @@ public class JoinManager {
         FileInputStream fis = null;
         try {
             sslctx = SSLContext.getInstance("TLS");
-            ks = KeyStore.getInstance(KeyStore.getDefaultType());
+            if(Sphere.usesJessie)
+				ks = KeyStore.getInstance("PKCS12");	
+            else
+				ks = KeyStore.getInstance(KeyStore.getDefaultType());
             try {
                 try {
                     fis = new FileInputStream("PanoplyKeyStore");

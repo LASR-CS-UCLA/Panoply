@@ -138,7 +138,10 @@ public class RelationManager extends EventReceiver implements Runnable {
 		FileInputStream fis = null;
 		try {
 			sslctx = SSLContext.getInstance("TLS");
-			ks = KeyStore.getInstance(KeyStore.getDefaultType());
+			if(Sphere.usesJessie)
+				ks = KeyStore.getInstance("PKCS12");
+			else
+				ks = KeyStore.getInstance(KeyStore.getDefaultType());
 			try {
 				try {
 					fis = new FileInputStream("PanoplyKeyStore");

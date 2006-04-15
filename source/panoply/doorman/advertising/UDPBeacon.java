@@ -2,13 +2,13 @@ package panoply.doorman.advertising;
 import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
-import java.net.NetworkInterface;
 
 
 
 import panoply.doorman.Doorman;
 import panoply.event.AdvertisingControl;
 import panoply.network.IfController;
+import panoply.network.PanoplyNetworkInterface;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
 
@@ -67,7 +67,7 @@ public class UDPBeacon implements AdvertisementInterface {
 
 	public void emitAdvertisement(String beacon) {
 		byte buf[] = beacon.getBytes();
-		NetworkInterface nif = dm.sif.getNif();
+		PanoplyNetworkInterface nif = dm.sif.getNif();
 		if(nif!=null) device = nif.getDisplayName();
 		else return;
 		IfController ifcontrol = new IfController(device);

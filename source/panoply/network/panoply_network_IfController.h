@@ -17,11 +17,35 @@ JNIEXPORT void JNICALL Java_panoply_network_IfController_ConfigureInterface
 
 /*
  * Class:     panoply_network_IfController
+ * Method:    isIfUp
+ * Signature: (Ljava/lang/String;)Z
+ */
+JNIEXPORT jboolean JNICALL Java_panoply_network_IfController_isIfUp
+  (JNIEnv *, jclass, jstring);
+
+/*
+ * Class:     panoply_network_IfController
+ * Method:    getInterfaces
+ * Signature: ()[Ljava/lang/String;
+ */
+JNIEXPORT jobjectArray JNICALL Java_panoply_network_IfController_getInterfaces
+  (JNIEnv *, jclass);
+
+/*
+ * Class:     panoply_network_IfController
+ * Method:    getIfAddress
+ * Signature: (Ljava/lang/String;)[B
+ */
+JNIEXPORT jbyteArray JNICALL Java_panoply_network_IfController_getIfAddress
+  (JNIEnv *, jclass, jstring);
+
+/*
+ * Class:     panoply_network_IfController
  * Method:    getBroadcastAddress
  * Signature: (Ljava/lang/String;)[B
  */
 JNIEXPORT jbyteArray JNICALL Java_panoply_network_IfController_getBroadcastAddress
-  (JNIEnv *, jobject, jstring);
+  (JNIEnv *, jclass, jstring);
 
 #ifdef __cplusplus
 }

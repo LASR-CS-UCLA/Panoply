@@ -1,9 +1,12 @@
 package panoply.security;
 
 import java.io.ByteArrayInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.math.BigInteger;
 import java.security.*;
 import java.security.cert.Certificate;
+import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
 import java.util.Date;
 import java.util.Hashtable;
@@ -40,7 +43,7 @@ import org.bouncycastle.jce.provider.BouncyCastleProvider;
  */
 public class CertCreator
 {
-    static char[]   passwd = { 'h', 'e', 'l', 'l', 'o', ' ', 'w', 'o', 'r', 'l', 'd' };
+
 
     //
     // create the subject key identifier.
@@ -387,4 +390,31 @@ public class CertCreator
         } catch (KeyStoreException kse) {kse.printStackTrace();
         }
     }
+	
+	public static void main(String args[]) throws IOException {
+		KeyStore ks = null;
+		char[] password = new char[] {'d','e','f','a','u','l','t'};
+		Security.addProvider(new BouncyCastleProvider());
+		try {
+			ks = KeyStore.getInstance("PKCS12");
+			ks.load(null,null);
+		} catch (KeyStoreException kse) {
+			kse.printStackTrace();
+		} catch (NoSuchAlgorithmException nsae) {
+			nsae.printStackTrace();
+		} catch (CertificateException ce) {
+			ce.printStackTrace();
+		}
+		
+		CertCreator cc = new CertCreator(ks,"BC-client",password);
+		FileOutputStream fos = null;
+		try {
+			 fos = new FileOutputStream("PanoplyKeyStore");
+			ks.store(fos, password);
+		} catch (Exception e) {
+			e.printStackTrace();
+		} finally {
+			if(fos!=null) fos.close();
+		}
+	}
 }

@@ -9,7 +9,6 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.Inet4Address;
 import java.net.InetAddress;
-import java.net.NetworkInterface;
 import java.net.SocketException;
 import java.net.UnknownHostException;
 import java.util.Enumeration;
@@ -18,35 +17,43 @@ import java.util.StringTokenizer;
 import java.util.Vector;
 
 import panoply.network.IfController;
+import panoply.network.PanoplyNetworkInterface;
 import panoply.utils.debug.Debug;
 
 public class SphereInterface {
     public boolean isBound = false;
     public InetAddress gateway = null;
     public InetAddress ourip = null;
-	protected NetworkInterface nif = null;
+	protected PanoplyNetworkInterface nif = null;
     protected double recvBytes = 0;
     public boolean isWireless = false;
     public String ifname;
 	
     public SphereInterface(String strnif) {
         try {
-            nif = NetworkInterface.getByName(strnif);
-            if(nif==null) {
-                System.err.println("Panoply System Error: Please up interface " + strnif);
-                System.exit(0);
+            nif = PanoplyNetworkInterface.getByName(strnif);
+			//PanoplyNetworkInterface.compare(strnif);
+            if(nif==null)  {
+				System.out.println("nif is null");
+				if(PanoplyNetworkInterface.isUp(strnif)) {
+					System.out.println("interface is up, setting link-local");
+					setLinkLocal(strnif);
+					nif = PanoplyNetworkInterface.getByName(strnif);
+					//PanoplyNetworkInterface.compare(strnif);
+				} else {
+	                System.err.println("Panoply System Error: Cannot configure " + strnif);
+	                System.exit(0);
+				}
             }
         } catch (NullPointerException npe) { 
             npe.printStackTrace();
-        } catch (SocketException se) {
-            se.printStackTrace();
-        }
+        } 
 		ifname = strnif;
 		if(nif != null) {
             Enumeration<InetAddress> netenum = nif.getInetAddresses();
             //if the enum has any elements, there is at least one bound IP
             if(netenum.hasMoreElements()) { isBound = true;
-				
+
 				ourip = netenum.nextElement();
 				while(netenum.hasMoreElements() && ourip.toString().lastIndexOf(':')>-1) {
 					ourip = netenum.nextElement();
@@ -55,7 +62,7 @@ public class SphereInterface {
 				if(Debug.on) Debug.println("SphereInterface",Debug.INFO,ourip + " is bound to " + strnif );
 			
             } else { //Assign a link local IP
-				
+				setLinkLocal(ifname);
             }
         }
 
@@ -64,45 +71,59 @@ public class SphereInterface {
 	
 	public void updateNif() {
 		InetAddress localadd = null;
-		try {
-		 nif = NetworkInterface.getByName(ifname);
+	
+			
+			nif = PanoplyNetworkInterface.getByName(ifname);
+			//PanoplyNetworkInterface.compare(ifname);
 		 if(nif != null) {
 	            Enumeration<InetAddress> netenum = nif.getInetAddresses();
 				try {
 					while(!(localadd instanceof Inet4Address)) {
-					localadd = netenum.nextElement();
+						localadd = netenum.nextElement();
 					}
 					ourip = localadd;
-				} catch (NoSuchElementException nsee){
-					IfController ifcon = new IfController(ifname);
-					try {
-						String hwaddr = SpherePrefs.getProperty("NetworkHardwareAddress",null);
-						if(hwaddr==null) {
-							System.out.println("NetworkHardwareAddress needs to be configured in Panoply.properties");
-							System.exit(1);
-						}
-						hwaddr = hwaddr.toLowerCase();
-						int addr = hwaddr.hashCode();
-						int second =  ((0xFF) & addr);
-						if(second<0) second = 256+second;  
-						int third =   ((0xFF) & (addr>>8));
-						if(third<0) third = 256+third;
-						int fourth = ((0XFF) & (addr>>16));
-						if(fourth<0) fourth = 256+fourth;
-						String ip = "169" + "." + second + "." +  third + "." +  fourth;
-						System.out.println("using ip " + ip);
-						ourip = InetAddress.getByName(ip);
-						ifcon.SetIfParameters(ourip,null,null,null);
-					} catch (UnknownHostException e) {
-						if(Debug.on) Debug.print("IfController",Debug.WARNING,"Can't assign link local address");
-					}
-					
+				} catch (NoSuchElementException nsee){ 
+					setLinkLocal(ifname);
 				} 
 				isBound = true;
-		 }  else isBound = false;
-		}catch (SocketException se) {
-			if(Debug.on) Debug.println("SphereInterface",Debug.WARNING,"SocketException in updateNif()");
-		}
+		 }  else if(PanoplyNetworkInterface.isUp(ifname)) {
+			 setLinkLocal(ifname);
+				nif = PanoplyNetworkInterface.getByName(ifname);
+				//PanoplyNetworkInterface.compare(ifname);
+				if(nif!=null) isBound = true;
+				else isBound = false;
+		 }
+		 else 
+			 isBound = false;
+	}
+	
+	public void setLinkLocal(String ifname) {
+		System.out.println("Getting ifcontroller");
+		IfController ifcon = new IfController(ifname);
+		try {
+			System.out.println("Getting hwaddr");
+			String hwaddr = SpherePrefs.getProperty("NetworkHardwareAddress",null);
+			if(hwaddr==null) {
+				System.out.println("NetworkHardwareAddress needs to be configured in Panoply.properties");
+				System.exit(1);
+			}
+			hwaddr = hwaddr.toLowerCase();
+			int addr = hwaddr.hashCode();
+			int second =  ((0xFF) & addr);
+			if(second<0) second = 256+second;  
+			int third =   ((0xFF) & (addr>>8));
+			if(third<0) third = 256+third;
+			int fourth = ((0XFF) & (addr>>16));
+			if(fourth<0) fourth = 256+fourth;
+			String ip = "169" + "." + second + "." +  third + "." +  fourth;
+			System.out.println("Creating IP addr " + ip);
+			ourip = InetAddress.getByName(ip);
+			System.out.println("Setting IP addr");
+			ifcon.SetIfParameters(ourip,null,InetAddress.getByName("169.255.255.255"),InetAddress.getByName("255.0.0.0"));
+			//ifcon.SetIfParameters(ourip,null,null,null);
+		} catch (UnknownHostException e) {
+			if(Debug.on) Debug.print("IfController",Debug.WARNING,"Can't assign link local address");
+		}			
 	}
 	
 	public boolean isMyAddress(InetAddress addr) {
@@ -116,7 +137,7 @@ public class SphereInterface {
         } 
 		return false;
 	}
-    public SphereInterface(NetworkInterface nif) {
+    public SphereInterface(PanoplyNetworkInterface nif) {
         this.nif = nif;
         if(nif != null) {
             Enumeration netenum = nif.getInetAddresses();
@@ -137,11 +158,11 @@ public class SphereInterface {
         } else isBound = false;
     }
     
-    public NetworkInterface getNif() {
+    public PanoplyNetworkInterface getNif() {
         updateNif();
 		return nif;
     }
-    public void setNif(NetworkInterface nif) {
+    public void setNif(PanoplyNetworkInterface nif) {
         this.nif = nif;
     }
     
@@ -197,7 +218,12 @@ public class SphereInterface {
                 
             ifinfo = br.readLine();
 			if(nif == null) return false;
-            if(ifinfo.contains(nif.getDisplayName().trim())) {
+			String trimmednif = nif.getDisplayName().trim();
+			if(ifinfo == null) {
+				System.err.println("Got null line reading from /proc/net/dev");
+				return true;
+			}
+            if(ifinfo.trim().startsWith(trimmednif)) {
                 tokenizer = new StringTokenizer(ifinfo," :\t"); //TODO: fix -- colon parsing will break subfields!!
                 tokenizer.nextToken(); //interface name
                 rxbytes = Double.parseDouble(tokenizer.nextToken()); //rx'ed bytes
@@ -289,7 +315,8 @@ public class SphereInterface {
             while(br.ready()) {
                 
             ifinfo = br.readLine();
-            if(ifinfo.contains(nif.getDisplayName().trim())) 
+            //if(ifinfo.contains(nif.getDisplayName().trim()))
+			if(ifinfo.trim().startsWith(nif.getDisplayName().trim()))
                 return true;
            }
         } catch (IOException ie) { ie.printStackTrace(); }
@@ -320,14 +347,14 @@ public class SphereInterface {
         InputStreamReader isr = new InputStreamReader(fis);
         BufferedReader br = new BufferedReader(isr);
 		update();
-        try {
-            br.readLine();
+		try {
+		    br.readLine();
             while(br.ready()) {
                 
             routinginfo = br.readLine();
             update();
 			if(nif == null) return;
-			if(routinginfo.contains(nif.getDisplayName().trim())) {
+			if(routinginfo.trim().startsWith(nif.getDisplayName().trim())) {
                 tokenizer = new StringTokenizer(routinginfo);
                 tokenizer.nextToken();
                 dest = tokenizer.nextToken();

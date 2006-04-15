@@ -6,12 +6,14 @@
  */
 package panoply.security;
 
+import java.io.FileInputStream;
 import java.net.Socket;
 import java.security.*;
 import java.security.cert.X509Certificate;
 import javax.net.ssl.KeyManagerFactory;
-import javax.net.ssl.X509ExtendedKeyManager;
 import javax.net.ssl.X509KeyManager;
+import org.metastatic.jessie.*;
+import panoply.sphere.Sphere;
 
 /**
  * @author kfe
@@ -26,11 +28,19 @@ public class PanoplyX509KeyManager implements X509KeyManager {
 	char []password;
 	public PanoplyX509KeyManager(KeyStore ks, char[] pass) throws NoSuchAlgorithmException, KeyStoreException, UnrecoverableKeyException{
 		keystore = ks;
-		kmf = KeyManagerFactory.getInstance("SunX509");
+		if(Sphere.usesJessie) kmf = KeyManagerFactory.getInstance("JessieX509");
+		else kmf = KeyManagerFactory.getInstance("SunX509");
         password = pass;
-		//if(password !=null) {
+		if(password !=null) {
             kmf.init(ks,password);
-            xkm =(X509ExtendedKeyManager) kmf.getKeyManagers()[0];
+		}
+			/*PrivateCredentials cred = new PrivateCredentials();
+			try {
+				cred.add(new FileInputStream("ca.der"),new FileInputStream("ca.key"));
+			
+			kmf.init(cred);
+			} catch(Exception e) {e.printStackTrace();}*/
+			xkm = (X509KeyManager) kmf.getKeyManagers()[0];
         //}
 	}
     
@@ -102,12 +112,18 @@ public class PanoplyX509KeyManager implements X509KeyManager {
 		return xkm.getPrivateKey(arg0);
 	}
 	public void reloadKeyStore() {
+		PrivateCredentials cred = new PrivateCredentials();
+	/*	try {
+			cred.add(new FileInputStream("ca.der"),new FileInputStream("ca.key"));
+		
+		kmf.init(cred);
+		} catch(Exception e) {e.printStackTrace();} */
 		try {
 	    	kmf.init(keystore, password);
 	    	} catch (KeyStoreException kse) {kse.printStackTrace();}
 	    	 catch (NoSuchAlgorithmException nsae) {nsae.printStackTrace();}
 	    	 catch(UnrecoverableKeyException uke) {uke.printStackTrace();}
 	    	 
-			xkm =(X509ExtendedKeyManager) kmf.getKeyManagers()[0];
+			xkm =(X509KeyManager) kmf.getKeyManagers()[0];
 	}
 }

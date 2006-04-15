@@ -86,7 +86,10 @@ public class PolicyManager extends EventReceiver implements Runnable {
         
         // Record certificates we have and assert in our database
         try {
-            ks = KeyStore.getInstance(KeyStore.getDefaultType());
+			if(Sphere.usesJessie) 
+				ks = KeyStore.getInstance("PKCS12");
+			else
+				ks = KeyStore.getInstance(KeyStore.getDefaultType());
             try {
                 try {
                     fis = new FileInputStream("PanoplyKeyStore");

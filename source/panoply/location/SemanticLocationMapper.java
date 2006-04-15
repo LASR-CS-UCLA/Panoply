@@ -113,7 +113,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		voidExitThreshold = SpherePrefs.getDoubleProperty("VoidExitThreshold",
 														  0.36);
 
-		locSSIDs.put("TheVoid", "UCLAWLAN");
+		//locSSIDs.put("TheVoid", "UCLAWLAN");
 		// locSSIDs.put("TheVoid", "");
 		locSSIDs.put("BoelterGarden", "UCLAWLAN");
 		locSSIDs.put("InvertedFountain", "UCLAWLAN");
@@ -135,7 +135,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		locSSIDs.put("KevinsDiningRoom", "saltair");
 
 		locSSIDs.put("KevinsBedroom", "saltair");
-		// locSSIDs.put("Boelter4750", "CSD");
+		locSSIDs.put("Boelter4750", "UCLAWLAN");
 		locSSIDs.put("Cacao", "cacao");
 	}
 
@@ -658,7 +658,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 
 	public void publishUpdate(String[] result) {
 		sm.queueEvent(new LocationEvent(EventSubType.UPDATE, result));
-
+		sm.queueEvent(new StateEvent(new String[] {"Location",result[0]}));
 		if(!Debug.on) return;
 
 		try {
