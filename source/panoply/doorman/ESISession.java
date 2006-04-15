@@ -84,19 +84,19 @@ public class ESISession implements Runnable {
 				//if our externally viewed IP is different, use that one
 				//but keep the ISInet's port
 				if(!myNet.getGateway().equals(us.getExternal().getGateway())) {
-					System.out.println(myNet.getGateway());
-					System.out.println(us.getExternal().getGateway());
-					System.out.println("my network doesn't match supplicant's target, using supplicants");
+					//System.out.println(myNet.getGateway());
+					//System.out.println(us.getExternal().getGateway());
+					//System.out.println("my network doesn't match supplicant's target, using supplicants");
 					response = us.getExternal();
 					response.setPort(dm.getISInet().getPort());
-					System.out.println(response.toString());
-					System.out.println("using net : " + response.gwString());
+					//System.out.println(response.toString());
+					//System.out.println("using net : " + response.gwString());
 				} else {
 					response = dm.getISInet();
-					System.out.println("using my net : " + response.gwString());
+					//System.out.println("using my net : " + response.gwString());
 					}
-				System.out.println("net hashcode: " + response.hashCode());
-				System.out.println(response.writeOut());
+				//System.out.println("net hashcode: " + response.hashCode());
+				//System.out.println(response.writeOut());
                 je_resp = new JoinEvent();
                 je_resp.setNetwork(response);
                 

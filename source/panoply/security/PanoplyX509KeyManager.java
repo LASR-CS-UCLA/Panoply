@@ -112,7 +112,7 @@ public class PanoplyX509KeyManager implements X509KeyManager {
 		return xkm.getPrivateKey(arg0);
 	}
 	public void reloadKeyStore() {
-		PrivateCredentials cred = new PrivateCredentials();
+
 	/*	try {
 			cred.add(new FileInputStream("ca.der"),new FileInputStream("ca.key"));
 		
