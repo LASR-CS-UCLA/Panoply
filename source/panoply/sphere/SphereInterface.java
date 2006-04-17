@@ -25,11 +25,13 @@ public class SphereInterface {
     public InetAddress gateway = null;
     public InetAddress ourip = null;
 	protected PanoplyNetworkInterface nif = null;
+	private Object nifLock = new Object();
     protected double recvBytes = 0;
     public boolean isWireless = false;
     public String ifname;
-	
-    public SphereInterface(String strnif) {
+	static boolean settingLinkLocal = false;
+	static boolean updatingNif = false;
+	public SphereInterface(String strnif) {
         try {
             nif = PanoplyNetworkInterface.getByName(strnif);
 			//PanoplyNetworkInterface.compare(strnif);
@@ -70,34 +72,45 @@ public class SphereInterface {
     }
 	
 	public void updateNif() {
+		if(!updatingNif) {
+			updatingNif = true;
+		}
+		else return;
+		
 		InetAddress localadd = null;
-	
-			
+
+		synchronized(nifLock) {	
 			nif = PanoplyNetworkInterface.getByName(ifname);
-			//PanoplyNetworkInterface.compare(ifname);
-		 if(nif != null) {
-	            Enumeration<InetAddress> netenum = nif.getInetAddresses();
-				try {
-					while(!(localadd instanceof Inet4Address)) {
-						localadd = netenum.nextElement();
-					}
-					ourip = localadd;
-				} catch (NoSuchElementException nsee){ 
-					setLinkLocal(ifname);
-				} 
-				isBound = true;
-		 }  else if(PanoplyNetworkInterface.isUp(ifname)) {
-			 setLinkLocal(ifname);
-				nif = PanoplyNetworkInterface.getByName(ifname);
 				//PanoplyNetworkInterface.compare(ifname);
-				if(nif!=null) isBound = true;
-				else isBound = false;
-		 }
-		 else 
-			 isBound = false;
+			if(nif != null) {
+		            Enumeration<InetAddress> netenum = nif.getInetAddresses();
+					try {
+						while(!(localadd instanceof Inet4Address)) {
+							localadd = netenum.nextElement();
+						}
+						ourip = localadd;
+					} catch (NoSuchElementException nsee){ 
+						setLinkLocal(ifname);
+					} 
+					isBound = true;
+			 }  else if(PanoplyNetworkInterface.isUp(ifname)) {
+				 	setLinkLocal(ifname);
+					nif = PanoplyNetworkInterface.getByName(ifname);
+					//PanoplyNetworkInterface.compare(ifname);
+					if(nif!=null) isBound = true;
+					else isBound = false;
+			 }
+			 else 
+				 isBound = false;
+		}
+			updatingNif = false;
 	}
 	
-	public void setLinkLocal(String ifname) {
+	public synchronized void setLinkLocal(String ifname) {
+		if(!settingLinkLocal) {
+			settingLinkLocal = true;
+		} else
+			return;
 		System.out.println("Getting ifcontroller");
 		IfController ifcon = new IfController(ifname);
 		try {
@@ -119,22 +132,28 @@ public class SphereInterface {
 			System.out.println("Creating IP addr " + ip);
 			ourip = InetAddress.getByName(ip);
 			System.out.println("Setting IP addr");
+			
 			ifcon.SetIfParameters(ourip,null,InetAddress.getByName("169.255.255.255"),InetAddress.getByName("255.0.0.0"));
+			System.out.println("Set IP addr");
+			
 			//ifcon.SetIfParameters(ourip,null,null,null);
 		} catch (UnknownHostException e) {
 			if(Debug.on) Debug.print("IfController",Debug.WARNING,"Can't assign link local address");
 		}			
+		settingLinkLocal = false;
 	}
 	
 	public boolean isMyAddress(InetAddress addr) {
 		updateNif();
-		if(nif != null) {
-            Enumeration netenum = nif.getInetAddresses();
-            //if the enum has any elements, there is at least one bound IP
-            while(netenum.hasMoreElements()) { 
-				if(netenum.nextElement().equals(addr)) return true;
-            }
-        } 
+		synchronized(nifLock) {
+			if(nif != null) {
+	            Enumeration netenum = nif.getInetAddresses();
+	            //if the enum has any elements, there is at least one bound IP
+	            while(netenum.hasMoreElements()) { 
+					if(netenum.nextElement().equals(addr)) return true;
+	            }
+	        } 
+		}
 		return false;
 	}
     public SphereInterface(PanoplyNetworkInterface nif) {
@@ -150,21 +169,23 @@ public class SphereInterface {
     
     public void update() {
         updateNif();
-		if(nif != null) {
-            Enumeration netenum = nif.getInetAddresses();
-            //if the enum has any elements, there is at least one bound IP
-            if(netenum.hasMoreElements()) isBound = true;
-            else isBound = false;
-        } else isBound = false;
+		synchronized(nifLock) {
+			if(nif != null) {
+	            Enumeration netenum = nif.getInetAddresses();
+	            //if the enum has any elements, there is at least one bound IP
+	            if(netenum.hasMoreElements()) isBound = true;
+	            else isBound = false;
+	        } else isBound = false;
+		}
     }
     
     public PanoplyNetworkInterface getNif() {
         updateNif();
-		return nif;
+		synchronized(nifLock) {
+			return nif;
+		}
     }
-    public void setNif(PanoplyNetworkInterface nif) {
-        this.nif = nif;
-    }
+	
     
     
     public boolean hasRoute() {
@@ -182,10 +203,12 @@ public class SphereInterface {
             if(gateway.isReachable(2000)) {
                 return true;
             }
-        } catch (IOException e) {
+        }	catch (SocketException se) {
+				
+		} catch (IOException e) {
             // TODO Auto-generated catch block
             e.printStackTrace();
-        }
+        } 
         return false;
         }
         

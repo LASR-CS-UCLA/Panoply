@@ -12,7 +12,6 @@ import java.security.*;
 import java.security.cert.X509Certificate;
 import javax.net.ssl.KeyManagerFactory;
 import javax.net.ssl.X509KeyManager;
-import org.metastatic.jessie.*;
 import panoply.sphere.Sphere;
 
 /**
