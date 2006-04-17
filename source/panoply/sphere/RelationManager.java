@@ -243,7 +243,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 							//	target.addIncomingLeader(handle);
 							//} else {
 								connthread = new ConnectThread(handle,this);
-								connthread.run();
+								((new Thread(connthread))).start();
 							//}
 							continue;
 						}
@@ -742,6 +742,8 @@ class ConnectThread implements Runnable {
 			sh.setEventReceiver(rm.sm);
 		} catch (IOException ioe) {
 			ioe.printStackTrace();
+			if(Debug.on) Debug.println("RelationManager",Debug.INFO,"Error in ConnectThread connecting to " +sh.getInternal().gwString());
+			return;
 		}
 		try {
 			try {
