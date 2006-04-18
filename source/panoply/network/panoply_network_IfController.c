@@ -10,7 +10,7 @@
 #include <arpa/inet.h>
 #include <netinet/in.h>
 #include <pthread.h>
-#include <net/if.h>
+
 
 #include <jni.h>
 #include <linux/jni_md.h>

@@ -143,6 +143,49 @@ public class IfController {
 		} catch (UnknownHostException uhe) { return null; }
     }
 	
+	 public InetAddress getNetmask()  {
+			try {
+				return Inet4Address.getByAddress(getNetmask(device));
+			} catch (UnknownHostException uhe) { return null; }
+	    }
+	
+	 
+	 public InetAddress getNetwork()  {
+			try {
+				return Inet4Address.getByAddress(getNetwork(device));
+			} catch (UnknownHostException uhe) { return null; }
+	    }
+	 
+	 public boolean addressInNetwork(InetAddress addr) {
+		 return isInNetwork(addr.getAddress(),device);
+	 }
+
+	protected static byte[] getNetwork(String dev) {
+		byte ipaddr[] = getIfAddress(dev);
+		byte nm[] = getNetmask(dev);
+		byte result[] = applyMask(ipaddr,nm);
+		return result;
+	}
+	 
+	protected static byte[] applyMask(byte target[], byte mask[]) {
+		byte result[] = new byte[4];
+		result[0] = (byte) (target[0] & mask[0]);
+		result[1] = (byte) (target[1] & mask[1]);
+		result[2] = (byte) (target[2] & mask[2]);
+		result[3] = (byte) (target[3] & mask[3]);
+		return result;
+	}
+	protected static boolean isInNetwork(byte addr[],String dev) {
+		byte network[] = getNetwork(dev);
+		byte netmask[] = getNetmask(dev);
+		byte result[] = applyMask(addr,netmask);
+		
+		for(int i = 0;i<result.length;i++) {
+			if(result[i]!=network[i]) return false;
+		}
+
+		return true;
+	}
 	protected native void ConfigureInterface(String dev, String cmd);
    	
 	public static native boolean isIfUp(String dev);
@@ -152,12 +195,18 @@ public class IfController {
 	protected static native byte[] getIfAddress(String dev); 	
 	
     protected static native byte[] getBroadcastAddress(String dev);
+
+    protected static native byte[] getNetmask(String dev);
+
 	
     public static void main(String args[]) {
         IfController iface = new IfController(args[0]);
 		System.out.println("isIfUp: " + isIfUp(args[0]));
 		try {
+		
 		System.out.println("ifAddress: " + InetAddress.getByAddress(iface.getIfAddress(args[0])));
+		System.out.println("Netmask: " + InetAddress.getByAddress(iface.getNetmask(args[0])));
+		System.out.println("Network: " + InetAddress.getByAddress(iface.getNetwork(args[0])));
 		} catch (Exception e) {}
 		String []ifs = iface.getInterfaces();
 		for(int i = 0;i<ifs.length;i++)

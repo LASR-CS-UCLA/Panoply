@@ -82,7 +82,7 @@ void configureWiFiSettings(char *device, char *args) {
   //i.e. eth0, eth1, wlan0, etc.
   //strcpy(ireq.ifr_ifrn.ifrn_name, device);
   strcpy(ireq.ifr_name,device);
-  printf("WiFiControllerNative: Starting to configure interface with cmd %s.\n",args);  
+  //printf("WiFiControllerNative: Starting to configure interface with cmd %s.\n",args);  
   fflush(stdout);
   //Parse each arguments
   for(i=0;i<1024;i++) { //get attribute
@@ -177,7 +177,7 @@ void configureWiFiSettings(char *device, char *args) {
 	          if(result!=-1) break;
 	          usleep(10000);
     }
-	printf("WiFiControllerNative: Result is %d\n",result);
+	//printf("WiFiControllerNative: Result is %d\n",result);
 
   }
 

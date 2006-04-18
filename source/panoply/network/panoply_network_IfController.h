@@ -47,6 +47,14 @@ JNIEXPORT jbyteArray JNICALL Java_panoply_network_IfController_getIfAddress
 JNIEXPORT jbyteArray JNICALL Java_panoply_network_IfController_getBroadcastAddress
   (JNIEnv *, jclass, jstring);
 
+/*
+ * Class:     panoply_network_IfController
+ * Method:    getNetmask
+ * Signature: (Ljava/lang/String;)[B
+ */
+JNIEXPORT jbyteArray JNICALL Java_panoply_network_IfController_getNetmask
+  (JNIEnv *, jclass, jstring);
+
 #ifdef __cplusplus
 }
 #endif
