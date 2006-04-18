@@ -1751,6 +1751,8 @@ class Controller
             if(relType == MemberEvent.PARENT)
                 pEngine.addStatement("parentSphere(" + dst + ")");
             pEngine.removeStatement("candidateSphere(" + dst + ")");
+            pEngine.removeStatement("candidateInSphere(" + dst + ")");
+            pEngine.removeStatement("negotiator('" + negThreadName + "'," + dst + ")");
             /*Query q = new Query("catch((listing(childSphere)),ErrotTrap,fail)");
             q.oneSolution();
             q = new Query("catch((listing(parentSphere)),ErrotTrap,fail)");
