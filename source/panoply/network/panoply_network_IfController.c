@@ -71,7 +71,7 @@ JNIEXPORT jobjectArray JNICALL Java_panoply_network_IfController_getInterfaces
    ifc.ifc_buf = NULL;
 
    for(;;) {
-     if(ifc.ifc_buf) free(ifc.ifc_buf);
+    if(ifc.ifc_buf) free(ifc.ifc_buf);
     ifc.ifc_len = sizeof(struct ifreq) * numreqs;
     ifc.ifc_buf = malloc(ifc.ifc_len);
     
@@ -99,6 +99,7 @@ JNIEXPORT jobjectArray JNICALL Java_panoply_network_IfController_getInterfaces
      ifr2++;
     }
    
+   free(ifc.ifc_buf);
    close(fd);
    return retifarr;
   
@@ -177,6 +178,40 @@ JNIEXPORT jbyteArray  JNICALL Java_panoply_network_IfController_getBroadcastAddr
   return ret_octets;
 }
 
+JNIEXPORT jbyteArray  JNICALL Java_panoply_network_IfController_getNetmask
+(JNIEnv *env, jobject obj, jstring device) {
+  struct iwreq ireq;
+  struct ifreq ifr;
+  int fd = 0;
+  int result = -1;
+  jbyte *octets;
+  jarray ret_octets;
+  fd = socket(AF_INET, SOCK_STREAM, 0);
+  if (fd == -1) //file descriptor is invalid
+    return (jobject) NULL;
+  const char *iface;
+  iface = (*env)->GetStringUTFChars(env, device, 0);
+  
+  strcpy(ifr.ifr_name,iface);
+  result = ioctl(fd, SIOCGIFNETMASK, &ifr);
+  close(fd);
+  struct sockaddr_in *nmsock =  (struct sockaddr_in *)&ifr.ifr_netmask;
+  struct in_addr nmaddr = nmsock->sin_addr;
+
+
+  jint sysaddr = nmaddr.s_addr;
+  
+  ret_octets = (*env)->NewByteArray(env, 4);
+  octets = (*env)->GetByteArrayElements(env, ret_octets, 0);
+  octets[3] = (sysaddr >> 24) & 0xff;
+  octets[2] = (sysaddr >> 16) & 0xff;
+  octets[1] = (sysaddr >> 8) & 0xff;
+  octets[0] = sysaddr & 0xff;
+  (*env)->ReleaseByteArrayElements(env, ret_octets, octets, 0);
+  (*env)->ReleaseStringUTFChars(env,device,iface);
+  return ret_octets;
+}
+
 JNIEXPORT void JNICALL Java_panoply_network_IfController_ConfigureInterface
   (JNIEnv *env, jobject obj, jstring device, jstring command) {
   const char *dev = (*env)->GetStringUTFChars(env,device,0);
@@ -190,7 +225,7 @@ JNIEXPORT void JNICALL Java_panoply_network_IfController_ConfigureInterface
 
 void configureIfSettings(const char *device, const char *args) {
   int result = 0;
-  static int fd = -1;
+  int fd = -1;
   struct iwreq ireq;
   struct ifreq ifr;
   struct sockaddr_in* addr=NULL;
