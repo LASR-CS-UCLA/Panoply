@@ -1736,14 +1736,14 @@ class Controller
             return true;
     }
     
-    public void updateRelationship(int relType, int status)
+    public void updateRelationship(String dst, int relType, int status)
     {
         // 'status' = 0 if we want to update or add a relationship, and 1 if we want to remove a relationship
         
-        String dst = "";
+        /*String dst = "";
         QueryResult res = pEngine.queryResult("","negotiator('" + negThreadName + "',P)");
         if(res.count == 1)
-            dst = (res.result[0].get("P")).toString();
+            dst = (res.result[0].get("P")).toString();*/
         if(status == 0)
         {
             if(relType == MemberEvent.CHILD)

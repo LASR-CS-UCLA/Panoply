@@ -539,10 +539,10 @@ public class PolicyManager extends EventReceiver implements Runnable {
     {
         Negotiation n = (Negotiation) connectionMap.get(destID.toString());
         if(status == 0)
-            n.controller.updateRelationship(relationType, 0);
+            n.controller.updateRelationship("'" + destID.toString() + "'", relationType, 0);
         if(status == 1)
         {
-            n.controller.updateRelationship(relationType, 1);
+            n.controller.updateRelationship("'" + destID.toString() + "'", relationType, 1);
             connectionMap.remove(destID.toString());
         }
 
