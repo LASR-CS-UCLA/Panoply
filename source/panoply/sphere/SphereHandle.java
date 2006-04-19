@@ -35,7 +35,7 @@ implements Serializable, Runnable {
 	transient ObjectInputStream ois = null;
 	public transient Thread shthread;
 	transient Thread hbthread; // heartbeat thread
-	transient protected HeartBeatMonitor hbmonitor; // monitor
+	transient protected HeartBeatMonitor hbmonitor = null; // monitor
 	transient public long heartbeattime = 0;
 	
 	Vector<SphereMembership> memberships = new Vector<SphereMembership>();
@@ -164,6 +164,7 @@ implements Serializable, Runnable {
 				Thread shqsthread = new Thread(shqs,"SphereHandleQueueService for " + sphereid.readablename);
 				shqsthread.start();
 				if(SpherePrefs.getBooleanProperty("SphereHeartbeats",true)) {
+					System.out.println("Starting heartbeats");
 					if (hbthread == null) {
 						hbmonitor = new HeartBeatMonitor(this);
 						hbthread = new Thread(hbmonitor,"HeartbeatMonitor for " + sphereid.readablename);
@@ -214,7 +215,8 @@ implements Serializable, Runnable {
 							if (event.getType().val == EventType.HEARTBEAT) {
 								//report heartbeat, ignoring heartbeats that
 								//are below the threshold
-								hbmonitor.reportMeasurementWithLowerThreshold();
+								if(hbmonitor!=null)
+									hbmonitor.reportMeasurementWithLowerThreshold();
 								continue;
 							}
 							event.producingobject = this;
@@ -269,7 +271,7 @@ implements Serializable, Runnable {
 			e.printStackTrace();
 		}
 		killed = true;
-		hbmonitor.kill();
+		if(hbmonitor!=null) hbmonitor.kill();
 	
 	}
 	
