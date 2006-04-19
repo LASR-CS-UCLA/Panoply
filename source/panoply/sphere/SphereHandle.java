@@ -217,6 +217,13 @@ implements Serializable, Runnable {
 								//are below the threshold
 								if(hbmonitor!=null)
 									hbmonitor.reportMeasurementWithLowerThreshold();
+								else if(event.getSubType().val != EventSubType.RESPONSE) { 
+									//we're not running a heartbeat
+									//and this isn't a response (it shouldn't be!)
+									//so we need to respond
+									queueEvent(new Event(new EventType(EventType.HEARTBEAT),
+											new EventSubType(EventSubType.RESPONSE)));
+								}
 								continue;
 							}
 							event.producingobject = this;
