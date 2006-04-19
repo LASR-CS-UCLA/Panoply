@@ -163,11 +163,13 @@ implements Serializable, Runnable {
 					new SphereHandleQueueService(this,oos,queuedevents);
 				Thread shqsthread = new Thread(shqs,"SphereHandleQueueService for " + sphereid.readablename);
 				shqsthread.start();
-				if (hbthread == null) {
-					hbmonitor = new HeartBeatMonitor(this);
-					hbthread = new Thread(hbmonitor,"HeartbeatMonitor for " + sphereid.readablename);
-					heartbeattime = System.currentTimeMillis();
-					hbthread.start();
+				if(SpherePrefs.getBooleanProperty("SphereHeartbeats",true)) {
+					if (hbthread == null) {
+						hbmonitor = new HeartBeatMonitor(this);
+						hbthread = new Thread(hbmonitor,"HeartbeatMonitor for " + sphereid.readablename);
+						heartbeattime = System.currentTimeMillis();
+						hbthread.start();
+					}
 				}
 				if (Debug.on)
 					Debug.println("SphereHandle",Debug.DETAIL,sphereid.readablename+" running.");
