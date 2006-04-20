@@ -35,6 +35,7 @@ public class SphereManager extends EventReceiver implements Runnable {
     public SemanticLocationMapper semanticlocationmapper;
 	LocationNetworkManager lnm;
     SphereAppInterface sai;
+	public SphereState ss;
     static SphereManager spheremanager; //my handle to myself
 	Thread eventprocessorthread;
 	Thread saithread;
@@ -64,9 +65,11 @@ public class SphereManager extends EventReceiver implements Runnable {
         SphereID.setLocalSID(sid);
 		
         eventprocessor = new EventProcessor(this);
-	    
+		//Start SphereState
+		ss = new SphereState(this,SpherePrefs.getMainSphere());
+		
         isi = new InternalSphereInterface(this); //ISI launches own listener
-        doorman = new Doorman(this); //DM launches own listeners
+        doorman = new Doorman(this); //DM launches own listeners, ESI
 		
         sphereclass = SpherePrefs.getProperty("SphereClass");
         if(sphereclass == null) throw new SphereConfigurationException("No SphereClass specified!");
@@ -109,6 +112,8 @@ public class SphereManager extends EventReceiver implements Runnable {
 
 		//Create TimeWarpMonitor
 		twmonitor = new TimeWarpMonitor(this);
+		
+		
 		
 		//set up my local handle
 		spheremanager = this;

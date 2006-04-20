@@ -9,6 +9,7 @@ import panoply.utils.debug.Debug;
 import panoply.event.DiscoveryControl;
 import panoply.event.DiscoveryEvent;
 import panoply.event.JoinEvent;
+import panoply.network.IfController;
 import panoply.network.Network;
 
 /** ****************************************************************************
@@ -31,10 +32,17 @@ public class SphereMembership implements Serializable {
 	transient Vector<InetAddress> contacts; 
 	transient Vector<InetAddress> newcontacts;
 	transient Vector<SphereHandle> members;
+	
+	transient SphereHandle localLeader = null;
 	transient boolean isLocalLeader = false;
 	transient boolean hasLocalLeader = false;
-	transient boolean hasZoneLeader = false;
+	transient boolean hasLocalBully = false;
+	
+	transient SphereHandle zoneLeader = null;
 	transient boolean isZoneLeader = false;
+	transient boolean hasZoneLeader = false;
+	transient boolean hasZoneBully = false;
+	
 	transient boolean isConnectedToPrincipal = false;
 	transient boolean isPrincipal = false;
 	transient boolean hasNewContacts = false;
@@ -164,6 +172,7 @@ public class SphereMembership implements Serializable {
 		}
 		
 	}
+	
 	
 	
 }

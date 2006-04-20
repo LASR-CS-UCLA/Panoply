@@ -43,11 +43,13 @@ public class ExternalSphereInterface implements Runnable {
     Thread esithread; 
     int port;
 	ESISocketListener esl;
+	long lastBindTime = 0;
     public ExternalSphereInterface(Doorman dm, SphereManager sm) {
         try {
 			port = SpherePrefs.getIntProperty("ESIPort",1066);
 			esinet = new Network(dm.spherename, dm.sphereif);
             esinet.setPort(port); // ESI port
+			lastBindTime = System.currentTimeMillis();
             addrbound = true;
         } catch (NoSuchElementException nsee) {
 			nsee.printStackTrace();
@@ -61,6 +63,7 @@ public class ExternalSphereInterface implements Runnable {
         esithread.start();
     }
     public void run() {
+		sm.ss.put("RebindTime",Long.toString(lastBindTime));
         if(!addrbound) {
             synchronized(sr) {
                 try {
@@ -116,14 +119,11 @@ public class ExternalSphereInterface implements Runnable {
 						port = ss.getLocalPort();
 						//sm.setEsi(this);
 						sm.esibound = true;
-						
-						//SpherePrefs.setProperty("ESIPort",new String(port+""));
-				        //if(Debug.on) Debug.println("ESI is at  " + esinet.getGateway() +":"+esinet.getPort());
-					
+						lastBindTime = System.currentTimeMillis();		
+						sm.ss.put("RebindTime",Long.toString(lastBindTime));
 						ss.setReuseAddress(true);
 						((SSLServerSocket) ss).setNeedClientAuth(true);
 				} catch (IOException e) {
-					// TODO Auto-generated catch block
 					e.printStackTrace();
 				}
 		

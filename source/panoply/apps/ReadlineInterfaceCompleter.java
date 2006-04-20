@@ -1,0 +1,30 @@
+package panoply.apps;
+
+import java.util.Vector;
+import org.gnu.readline.ReadlineCompleter;
+import panoply.sphere.SpherePrefs;
+import panoply.utils.SortedVector;
+
+public class ReadlineInterfaceCompleter implements ReadlineCompleter {
+	SortedVector<String> commands;
+	public ReadlineInterfaceCompleter(SpherePrefs sp, String []cmds) {
+		Vector<String> v = sp.getCmds(); 
+		commands = new SortedVector();
+		for(int j = 0;j<v.size();j++)
+			commands.insert((String) v.elementAt(j));
+		for(int i = 0;i<cmds.length;i++) 
+			commands.insert(cmds[i]);
+	}
+	
+	public String completer(String arg0, int arg1) {
+		
+		for(int i = 0; i<commands.size(); i++) {
+			String candidate = commands.elementAt(i);
+			if(candidate.startsWith(arg0)) {
+				if(arg1 == 0) return candidate;
+				else arg1--;
+			}
+		}
+		return null;	
+	}
+}

@@ -13,6 +13,7 @@ import java.net.SocketException;
 import java.net.UnknownHostException;
 import java.util.Enumeration;
 import java.util.NoSuchElementException;
+import java.util.Random;
 import java.util.StringTokenizer;
 import java.util.Vector;
 
@@ -122,18 +123,32 @@ public class SphereInterface {
 			}
 			hwaddr = hwaddr.toLowerCase();
 			int addr = hwaddr.hashCode();
-			int second =  ((0xFF) & addr);
+			int tmp;
+			int first = ((0xFF) & (addr));
+			if(first<0) first = 256+first;
+			int second =  ((0xFF) & (addr>>8));
 			if(second<0) second = 256+second;  
-			int third =   ((0xFF) & (addr>>8));
+			int third =   ((0xFF) & (addr>>16));
 			if(third<0) third = 256+third;
-			int fourth = ((0XFF) & (addr>>16));
+			int fourth = ((0XFF) & (addr>>24));
 			if(fourth<0) fourth = 256+fourth;
-			String ip = "169" + "." + second + "." +  third + "." +  fourth;
+			
+			
+			
+			if(third==0 || third==255) //1 in 128  
+				third = second;
+			if(third==0 || third==255) //1 in 128
+				third = first;
+			if(third==0 || third==255) { //1 in 128
+				third = ((new Random(System.currentTimeMillis()).nextInt())%254)+1; //between 1 and 254 inclusive
+				if(Debug.on) Debug.println("SphereInterface", Debug.WARNING,"Would have picked address in illegal range, assigning randomly.");
+			}
+			String ip = "169.254." +  third + "." +  fourth;
 			System.out.println("Creating IP addr " + ip);
 			ourip = InetAddress.getByName(ip);
 			System.out.println("Setting IP addr");
 			
-			ifcon.SetIfParameters(ourip,null,InetAddress.getByName("169.255.255.255"),InetAddress.getByName("255.0.0.0"));
+			ifcon.SetIfParameters(ourip,null,InetAddress.getByName("169.254.255.255"),InetAddress.getByName("255.255.0.0"));
 			System.out.println("Set IP addr");
 			
 			//ifcon.SetIfParameters(ourip,null,null,null);
@@ -404,5 +419,34 @@ public class SphereInterface {
 		finally { try { fis.close(); } catch (IOException ie) {} }
 		gateway = null;
     }
-    
+ 
+	public boolean isInMyNet(InetAddress addr) {
+		IfController ifc = new IfController(ifname);
+		String addrstr = addr.getHostAddress();
+		String bcaddrstr = ifc.getBroadcastAddress().getHostAddress();
+		String nwipstr = ifc.getNetwork().getHostAddress();
+		if(addrstr.compareTo(nwipstr)>=0 && addrstr.compareTo(bcaddrstr)<=0)
+			return true;
+		return false;
+		
+	}
+	
+	/*
+	 * Check if the contacts are in our local subnet. If so, stick them in result.
+	 * Return true if we have multiple local contacts, otherwise return false.
+	 */
+	public boolean hasMultipleBcastContacts(Vector<SphereHandle> contacts, Vector result) {
+		int count = 0;
+		IfController ifc = new IfController(ifname);
+		for(SphereHandle contact : contacts) {
+			if(ifc.addressInNetwork(contact.getExternal().getGateway())) {
+				result.add(contact);
+				count++;
+			}
+			
+		}
+		if(count>=2) 
+			return true;
+		return false;
+	}
 }

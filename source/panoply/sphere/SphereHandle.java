@@ -59,6 +59,7 @@ implements Serializable, Runnable {
 		this.oos = oos;
 		this.ois = ois;
 		queuedevents = new PriorityBlockingQueue(20);
+		
 	}
 	
 	/** Queue an outbound event for the sphere this
@@ -102,6 +103,8 @@ implements Serializable, Runnable {
 		this.ois = ois;
 		this.oos = oos;
 	}
+	
+	
 	
 	/** Do we have any current queued events?
 	 * 
@@ -164,7 +167,6 @@ implements Serializable, Runnable {
 				Thread shqsthread = new Thread(shqs,"SphereHandleQueueService for " + sphereid.readablename);
 				shqsthread.start();
 				if(SpherePrefs.getBooleanProperty("SphereHeartbeats",true)) {
-					System.out.println("Starting heartbeats");
 					if (hbthread == null) {
 						hbmonitor = new HeartBeatMonitor(this);
 						hbthread = new Thread(hbmonitor,"HeartbeatMonitor for " + sphereid.readablename);
@@ -522,10 +524,10 @@ class SphereHandleQueueService implements Runnable {
 				"Sending event");
 		if (sh.active && oos != null) {
 				try {
+					
 					oos.writeObject(event);
 					oos.flush();
-					if(Debug.on) Debug.println("SphereHandleQueueService",Debug.DETAIL,
-					"Event sent");
+					if(Debug.on) Debug.println("SphereHandleQueueService",Debug.DETAIL,"Event sent");
 				} catch (NotSerializableException nse) {
 					Debug.println("SphereHandle",Debug.WARNING,
 							" tried to serialize a non-serializable object\n "

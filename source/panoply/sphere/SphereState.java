@@ -44,6 +44,12 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
         
     }
     
+	public void put(Object key, Object val) {
+		synchronized(state) {
+			state.put(key,val);
+		}
+	}
+	
 	public Object get(String key) {
 		if(state.containsKey(key)) 
 			return state.get(key);
@@ -56,9 +62,11 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
         //inject local info
         String sphereClass = SpherePrefs.getProperty("SphereClass","undefined");
         if(Debug.on) Debug.println("SphereState",Debug.INFO,"setting SphereClass to " + sphereClass);
-        state.put("SphereClass",sphereClass);
+		synchronized(state) {
+		state.put("SphereClass",sphereClass);
         if(Debug.on) Debug.println("SphereState",Debug.INFO,"setting SphereName to " + localSphere.spherename);
         state.put("SphereName",localSphere.spherename);
+		
         String statevars = SpherePrefs.getProperty("SphereState", "");
         if(statevars.length() > 0) { //we have defined state variables
             StringTokenizer st = new StringTokenizer(statevars,",;");
@@ -107,7 +115,8 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
 					} else ns.put(newkey,sb.toString().trim());
 				} else
 				state.put(key, sb.toString().trim());
-            }
+            	}
+			}
         }
         while(!killed) {    
                 evt = (Event) eventQueue.poll();
@@ -195,11 +204,22 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
 						if(ns == null) { //if it doesn't exist, create it
 							if(Debug.on) Debug.println("SphereState",Debug.INFO,"namespace " + params[2] + " does not exist, creating" );;
 							ns = new Hashtable();
+				
 							ns.put(key,val);
-							namespaces.put(params[2],ns);
+							synchronized(namespaces) {
+								namespaces.put(params[2],ns);
+							}
 						}
-						else ns.put(key,val); //put the key into the namespace
-					} else state.put(key,val); //no namespace, put into sphere state
+						else {
+							synchronized(ns) {
+							ns.put(key,val); //put the key into the namespace
+							}
+						}
+					} else {
+						synchronized(state) {
+							state.put(key,val); //no namespace, put into sphere state
+						}
+					}
                 }
         } //killed
     }

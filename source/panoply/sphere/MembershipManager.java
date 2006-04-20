@@ -57,13 +57,28 @@ import panoply.utils.debug.Debug;
  * keep track of some number of active relations in the broadcast zone; these 
  * can be used later if the node moves to reestablish a connection with this
  * portion of the sphere.
- * 
- * Picking a broadcast zone leader
- * 
+ *  	
  * As we grow the set of discovered spheres in the broadcast zone, we want to 
  * shrink the set of maintained connections of any one sphere. Ideally, in the
  * local area, we maintain a connection only to our broadcast sphere leader. 
  * 
+ * How do we know if a sphere is in our broadcast zone?
+ *	-IP address is in our subnet 
+ *	-Possibly via nonces included in our advertisement beacon.
+ *	-we heard their advertisement beacon.
+ *
+ * If we have two or more connections to spheres in a common relationship, and
+ * both are in our broadcast zone, we can reduce this to one connection, by 
+ * keeping only the connection to the sphere with the highest IP address, and
+ * push the IP address of that "broadcast leader" to the others. When each of 
+ * the other spheres forms a connection with the broadcast leader, they ACK 
+ * and disconnect from the local sphere.
+ * 
+ * 
+ * If we are not the local broadcast leader, discontinue advertisement beacons.
+ * Note: If we're in ad hoc mode, we may be ordered back into advertising mode later... 
+ * 
+ * Store the IP address of the broadcast leader.
  * 
  * 
  * 
@@ -71,7 +86,7 @@ import panoply.utils.debug.Debug;
  * Picking a locality leader
  * 
  * 
- * If we detect a contact who participates in our of our SphereMemberships, we
+ * If we detect a contact who participates in one of our SphereMemberships, we
  * should forward them to either the broadcast leader (if they are in our
  * broadcast zone), or to the locality leader. 
  *
@@ -123,9 +138,11 @@ public class MembershipManager extends EventReceiver implements Runnable{
 		int membersize = 0;
 		Event evt;
 		SphereMembership smember;
+		Vector result = new Vector();
 		while(!killed) {
 			evt = eventQueue.poll();
 			if(evt == null) {
+				result.clear(); //empty out the vector in case we need it
 				synchronized(memberships) {
 					membersize = memberships.size();
 				}
@@ -146,133 +163,167 @@ public class MembershipManager extends EventReceiver implements Runnable{
 							//if we're discovering AND
 							//if we're not advertising, or our IP is greater, 
 							//contact the discovered entity
-							if(membership.discover && (!membership.advertising || ouraddr.compareTo(contact.toString())>0)) {
+							if(membership.discover && 
+									(!membership.advertising || ouraddr.compareTo(contact.toString())>0)) {
 								if(Debug.on) Debug.println(
 										"MembershipManager",Debug.INFO,
 										"Contacting discovered contact");
+								//TODO: port isn't guaranteed to be 1066, needs to be included in beacon
 								sm.queueEvent(new JoinEvent(new Network(contact.getHostAddress()+":1066")));
 								membership.hasNewContacts = false;
 							}
 						}
 						
 						}
+					
+					if(membership.state == SphereMembership.DISCOVERY && 
+				       membership.members.size()>1 &&
+				       sm.netif.hasMultipleBcastContacts(membership.members,result)) {
+						//Okay, we know of two or more members in the subnet
+						//time for an election
+						if(!membership.hasZoneLeader) {
+							//push our stability metric, or the best metric
+							//we are aware of to our peers
+							long lastRebindTime = 0;
+							Object val = (String) sm.ss.get("RebindTime");
+							if(val!=null) {
+								lastRebindTime = Long.parseLong((String) val);
+								for(int m = 0;m<membership.members.size();m++) {
+									membership.members.elementAt(m).queueEvent(
+											new MembershipManagementEvent(sm.sid,membership.sphereid, lastRebindTime,MembershipManagementEvent.LEADERPROPOSAL));
+								}
+								//System.out.println("Last rebind time: " + lastRebindTime);
+								membership.state = SphereMembership.ELECTION;
+							}
+						} else if(membership.hasZoneLeader) {
+							
+						}
+												
+					}
 				}
 				try { Thread.sleep(1000); } catch (InterruptedException ie) { continue;}
 			} else { //handle incoming events
-				if(evt.getSubTypeVal() == EventSubType.DISCOVERY) {
-					//we found something
-					NetworkMessage dp = (NetworkMessage) evt.getAttachment();
-					if(sm.netif.isMyAddress(dp.getAddress())) {
-						if(Debug.on) Debug.print("MembershipManager", Debug.INFO, "Heard my own beacon, dropping...");
-						continue;
-					}
+				if(evt.getTypeVal() == EventType.SPHEREMANAGEMENT) {
 					
-					//is it in one of our relations?
-					smember = getMembership(dp.getMsg());
-					if(smember!=null) {
-						//looks like it is...
-						if(Debug.on) Debug.print("MembershipManager", Debug.INFO, "Discovered a sphere (" + smember.sphereid.readablename + ") at " + dp.getAddress());
-						//now what? we can add it to the membership structure
-						//and flag that there is a new known member
-
-						smember.addContact(dp.getAddress(),((DiscoveryEvent) evt).getFlags());
-						
-						
-					} else { // it's not one of our relatives
-						if(Debug.on) Debug.print("MembershipManager", Debug.INFO, "Discovered a foreign sphere (" +dp.getMsg() + ") at " + dp.getAddress());
-					}
-					continue;
-				} else if(evt.getSubTypeVal() == EventSubType.SET) { 
-					//Create a new membership
-					Object attach = evt.getAttachment();
-					if(attach!=null) {
-						memberships.add(SphereMembership.createMembership((String) attach));
-						updateMemberships();
-					}
-				}else if(evt.getSubTypeVal() == EventSubType.UNREGISTER) {
-					//a member has left, update appropriate contact sets
-					SphereHandle sh = (SphereHandle) evt.getAttachment();
-					assert(memberships!=null);
-					if(sh==null) {
-						Debug.println("MembershipManager",Debug.WARNING," SphereHandle "+
-								"is null");
-						continue;
-					}
-						if(sh.getExternal() ==null) {
-						Debug.println("MembershipManager",Debug.WARNING," SphereHandle"+
-								sh.toString()+ " does not have an external network");
-						continue;
-					}
-							
-			
-					for(SphereMembership membership : memberships) {
-						membership.removeContact(sh);
-				
-					}
-				} else if (evt.getSubTypeVal() == EventSubType.REGISTER) {
-					//we've connected with another sphere, see if they're 
-					//related by some membership
-
-					//possibilities
-					//they are related
-						
-						//they are within our broadcast zone
-						
-						//they are not within our broadcast zone, but are "local"
+					MembershipManagementEvent mme = (MembershipManagementEvent) evt;
+					System.out.println("Sphere " +evt.eventproducer.readablename + " suggests that " + mme.getLeaderID().readablename + " should be leader for " +
+							mme.getMembershipID().readablename + " with bind time of " + mme.getLeaderBindTime());
 					
-						//they are not "local"
-					
-					//they are not related
-
-					
-					SphereHandle sh = (SphereHandle) evt.getAttachment();
-					
-					if(sh.sphereid == null) { 
-						if(Debug.on) Debug.println("MembershipManager", Debug.WARNING,
-								"Received SphereHandle does not have a sphereID");
-						continue;
-					}
-					
-					boolean added = false;
-					for(int i = 0;i<sh.sphereid.memberships.length;i++) {
-						
-						//Look up the membership info
-						
-						smember = getMembership(sh.sphereid.memberships[i]);
-
-						
-						if(smember!=null) {
-							
-							//only add COMM handles if they actually are in our 
-							//COMM contacts
-							if(smember.iscomm && !smember.isContact(sh.external)) {
-								
-								if(Debug.on) Debug.println("MembershipManager",Debug.INFO,
-										"Not adding non-local member to COMM");
-								continue;
-							}
-							//Add the membership to the SphereHandle
-							sh.addMembership(smember);
-							
-							//If this sphere participates in one of our known
-							//memberships, add it to the membership structure
-							added = true;
-							smember.addMember(sh,0);
-							rm.addMember(smember,sh);
-							if(Debug.on) Debug.println("MembershipManager",
-										  Debug.DETAIL,"Added " + sh.sphereid.readablename +
-										  " to " + smember.sphereid.readablename);
-							
+				} else if(evt.getTypeVal() == EventType.MEMBERSHIP) {
+					if(evt.getSubTypeVal() == EventSubType.DISCOVERY) {
+						//we found something
+						NetworkMessage dp = (NetworkMessage) evt.getAttachment();
+						if(sm.netif.isMyAddress(dp.getAddress())) {
+							if(Debug.on) Debug.print("MembershipManager", Debug.INFO, "Heard my own beacon, dropping...");
+							continue;
 						}
+						
+						//is it in one of our relations?
+						smember = getMembership(dp.getMsg());
+						if(smember!=null) {
+							//looks like it is...
+							if(Debug.on) Debug.print("MembershipManager", Debug.INFO, "Discovered a sphere (" + smember.sphereid.readablename + ") at " + dp.getAddress());
+							//now what? we can add it to the membership structure
+							//and flag that there is a new known member
+	
+							smember.addContact(dp.getAddress(),((DiscoveryEvent) evt).getFlags());
+							
+							
+						} else { // it's not one of our relatives
+							if(Debug.on) Debug.print("MembershipManager", Debug.INFO, "Discovered a foreign sphere (" +dp.getMsg() + ") at " + dp.getAddress());
+						}
+						continue;
+					} else if(evt.getSubTypeVal() == EventSubType.SET) { 
+						//Create a new membership
+						Object attach = evt.getAttachment();
+						if(attach!=null) {
+							memberships.add(SphereMembership.createMembership((String) attach));
+							updateMemberships();
+						}
+					}else if(evt.getSubTypeVal() == EventSubType.UNREGISTER) {
+						//a member has left, update appropriate contact sets
+						SphereHandle sh = (SphereHandle) evt.getAttachment();
+						assert(memberships!=null);
+						if(sh==null) {
+							Debug.println("MembershipManager",Debug.WARNING," SphereHandle "+
+									"is null");
+							continue;
+						}
+							if(sh.getExternal() ==null) {
+							Debug.println("MembershipManager",Debug.WARNING," SphereHandle"+
+									sh.toString()+ " does not have an external network");
+							continue;
+						}
+								
+				
+						for(SphereMembership membership : memberships) {
+							membership.removeContact(sh);
+					
+						}
+					} else if (evt.getSubTypeVal() == EventSubType.REGISTER) {
+						//we've connected with another sphere, see if they're 
+						//related by some membership
+	
+						//possibilities
+						//they are related
+							
+							//they are within our broadcast zone
+							
+							//they are not within our broadcast zone, but are "local"
+						
+							//they are not "local"
+						
+						//they are not related
+	
+						
+						SphereHandle sh = (SphereHandle) evt.getAttachment();
+						
+						if(sh.sphereid == null) { 
+							if(Debug.on) Debug.println("MembershipManager", Debug.WARNING,
+									"Received SphereHandle does not have a sphereID");
+							continue;
+						}
+						
+						boolean added = false;
+						for(int i = 0;i<sh.sphereid.memberships.length;i++) {
+							
+							//Look up the membership info
+							
+							smember = getMembership(sh.sphereid.memberships[i]);
+	
+							
+							if(smember!=null) {
+								
+								//only add COMM handles if they actually are in our 
+								//COMM contacts
+								if(smember.iscomm && !smember.isContact(sh.external)) {
+									
+									if(Debug.on) Debug.println("MembershipManager",Debug.INFO,
+											"Not adding non-local member to COMM");
+									continue;
+								}
+								//Add the membership to the SphereHandle
+								sh.addMembership(smember);
+								
+								//If this sphere participates in one of our known
+								//memberships, add it to the membership structure
+								added = true;
+								smember.addMember(sh,0);
+								rm.addMember(smember,sh);
+								if(Debug.on) Debug.println("MembershipManager",
+											  Debug.DETAIL,"Added " + sh.sphereid.readablename +
+											  " to " + smember.sphereid.readablename);
+								
+							}
+						}
+											
+						
+						if(added) rm.addSibling(sh);
+						
 					}
-										
-					
-					if(added) rm.addSibling(sh);
-					
+					else continue;
 				}
-				else continue;
 			}
-		
 		}
 	}
 	/** printMemberships
@@ -315,6 +366,31 @@ public class MembershipManager extends EventReceiver implements Runnable{
 		
 		return null;
 	}
+	
+	/** getMembership 
+	 * Look at an incoming membership ID in a beacon, determine if it 
+	 * potentially corresponds to one of our known memberships.
+	 * 
+	 * If it does, return the pertinent membership.
+	 * 
+	 * Otherwise, return null.
+	 * 
+	 * 
+	 * 
+	 * @param membershipID
+	 * @return
+	 */
+	
+	SphereMembership getMembership(SphereID membershipID) {
+		for(SphereMembership sm : memberships) {
+			if(sm.sphereid.readablename.equals(membershipID.readablename)) {
+					return sm;
+			}
+		}
+		
+		return null;
+	}
+	
 	
 	/** isSibling
 	 * 
@@ -495,7 +571,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 
 	@Override
 	public int[] getEventInterest() {
-			return new int[] { EventType.MEMBERSHIP};
+			return new int[] { EventType.MEMBERSHIP, EventType.SPHEREMANAGEMENT};
 	}
 
 	@Override

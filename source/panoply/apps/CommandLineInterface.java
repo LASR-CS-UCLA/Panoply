@@ -130,7 +130,7 @@ public class CommandLineInterface extends Interface {
 					return;
 				}
      	} else if(s.startsWith("location")) {
-			String loc = (String) SpherePrefs.getMainSphere().ss.get("Location");
+			String loc = (String) SpherePrefs.getMainSphere().getSpheremgr().ss.get("Location");
 			if(loc!=null) System.out.println(loc);
 			return;
      	} else if(s.startsWith("interests")) {
