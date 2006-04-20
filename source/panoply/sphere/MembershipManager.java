@@ -193,7 +193,12 @@ public class MembershipManager extends EventReceiver implements Runnable{
 											new MembershipManagementEvent(sm.sid,membership.sphereid, lastRebindTime,MembershipManagementEvent.LEADERPROPOSAL));
 								}
 								//System.out.println("Last rebind time: " + lastRebindTime);
-								membership.state = SphereMembership.ELECTION;
+								//membership.state = SphereMembership.ELECTION;
+								membership.hasZoneLeader = true;
+								membership.zoneLeader = sm.sid;
+								membership.isZoneLeader = true;
+								membership.bindTime = lastRebindTime;
+								membership.bindTimeRef = System.currentTimeMillis();
 							}
 						} else if(membership.hasZoneLeader) {
 							
@@ -208,7 +213,19 @@ public class MembershipManager extends EventReceiver implements Runnable{
 					MembershipManagementEvent mme = (MembershipManagementEvent) evt;
 					System.out.println("Sphere " +evt.eventproducer.readablename + " suggests that " + mme.getLeaderID().readablename + " should be leader for " +
 							mme.getMembershipID().readablename + " with bind time of " + mme.getLeaderBindTime());
-					
+					SphereMembership membership = getMembership(mme.getMembershipID());
+					long lastRebindTime = membership.bindTime + (System.currentTimeMillis() - membership.bindTimeRef);
+					if((mme.getLeaderBindTime() > lastRebindTime) && !mme.getLeaderID().equals(membership.zoneLeader)) {
+						membership.zoneLeader = mme.getLeaderID();
+						membership.bindTime = mme.getLeaderBindTime();
+						membership.bindTimeRef = System.currentTimeMillis();
+						membership.hasZoneLeader = true;
+						System.out.println("Proposing new leader: " + membership.zoneLeader.readablename);
+						for(int m = 0;m<membership.members.size();m++) {
+								membership.members.elementAt(m).queueEvent(
+										new MembershipManagementEvent(membership.zoneLeader,membership.sphereid, membership.bindTime,MembershipManagementEvent.LEADERPROPOSAL));
+							}
+					}
 				} else if(evt.getTypeVal() == EventType.MEMBERSHIP) {
 					if(evt.getSubTypeVal() == EventSubType.DISCOVERY) {
 						//we found something

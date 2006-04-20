@@ -33,12 +33,12 @@ public class SphereMembership implements Serializable {
 	transient Vector<InetAddress> newcontacts;
 	transient Vector<SphereHandle> members;
 	
-	transient SphereHandle localLeader = null;
+	transient SphereID localLeader = null;
 	transient boolean isLocalLeader = false;
 	transient boolean hasLocalLeader = false;
 	transient boolean hasLocalBully = false;
 	
-	transient SphereHandle zoneLeader = null;
+	transient SphereID zoneLeader = null;
 	transient boolean isZoneLeader = false;
 	transient boolean hasZoneLeader = false;
 	transient boolean hasZoneBully = false;
@@ -49,6 +49,11 @@ public class SphereMembership implements Serializable {
 	boolean discover = true;
 	transient boolean advertising = false;
 	boolean iscomm = false; //special: is this a communication sphere?
+	
+	
+	transient long bindTime = 0;
+	transient long bindTimeRef = 0;
+	
 	
 	static int INITIAL = 0;
 	static int DISCOVERY = 1;
