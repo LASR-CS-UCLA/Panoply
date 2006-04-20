@@ -16,7 +16,10 @@ import panoply.utils.debug.Debug;
  */
 public class JoinEvent extends DoormanEvent {
     
-    /**
+	Runnable authenticator;
+	//JoinCallback callback;
+    
+	/**
      * 
      */
     private static final long serialVersionUID = 3617013065720148275L;
