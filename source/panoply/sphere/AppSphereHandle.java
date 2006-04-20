@@ -151,7 +151,15 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
                 }
             } catch (IOException ie) {
                 if(Debug.on) Debug.println("AppSphereHandle",Debug.WARNING,"Exception in read : " + ie.getMessage() + ", app shutdown");
-                //continue;
+                shutdown();
+                boolean hassm = false;
+                Thread []threads = new Thread[Thread.activeCount()];
+                Thread.enumerate(threads); 
+                for(int i=0;i<threads.length;i++) {
+                    if(threads[i].getName().equals("SphereManager"))
+                        hassm = true;
+                }
+                if(!hassm) System.exit(0);
             }
        }
     }
