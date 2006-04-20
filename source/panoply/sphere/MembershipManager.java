@@ -187,7 +187,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 							long lastRebindTime = 0;
 							Object val = (String) sm.ss.get("RebindTime");
 							if(val!=null) {
-								lastRebindTime = Long.parseLong((String) val);
+								lastRebindTime = System.currentTimeMillis() - Long.parseLong((String) val);
 								for(int m = 0;m<membership.members.size();m++) {
 									membership.members.elementAt(m).queueEvent(
 											new MembershipManagementEvent(sm.sid,membership.sphereid, lastRebindTime,MembershipManagementEvent.LEADERPROPOSAL));
