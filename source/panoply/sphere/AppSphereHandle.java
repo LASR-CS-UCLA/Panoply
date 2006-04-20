@@ -150,9 +150,7 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
                     }
                 }
             } catch (IOException ie) {
-                System.out.println("Exception in read : " + ie.getMessage());
-                ie.printStackTrace();
-                System.exit(0);
+                if(Debug.on) Debug.println("AppSphereHandle",Debug.WARNING,"Exception in read : " + ie.getMessage() + ", app shutdown");
                 //continue;
             }
        }
