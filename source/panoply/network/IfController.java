@@ -121,12 +121,12 @@ public class IfController {
 		if(mySocket!=null) mySocket.close();
 		*/
 		Runtime rt = Runtime.getRuntime();
-	        String clientapp = "/sbin/dhclient";
+	        String clientexec[] = new String[] {"/sbin/dhclient","-d",device};
 			
 	        try {
 	            (rt.exec("rm /var/state/dhcp/dhclient.leases")).waitFor();
 	            //if(Debug.on) Debug.println("IfController",Debug.DETAIL,"Running dhclient at " + dhcpstart);
-				Process dhcpprocess = (rt.exec(clientapp + " " + device));
+				Process dhcpprocess = rt.exec(clientexec);
 				synchronized (dhcpprocess) {
 					dhcpprocess.wait(timeout);
 				}
