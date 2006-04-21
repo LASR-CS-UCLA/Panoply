@@ -176,37 +176,39 @@ public class MembershipManager extends EventReceiver implements Runnable{
 						
 						}
 					
-					if(membership.state == SphereMembership.DISCOVERY && 
-				       membership.members.size()>1 &&
-				       sm.netif.hasMultipleBcastContacts(membership.members,result)) {
-						//Okay, we know of two or more members in the subnet
-						//time for an election
-						if(!membership.hasZoneLeader) {
-							//push our stability metric, or the best metric
-							//we are aware of to our peers
-							long lastRebindTime = 0;
-							Object val = (String) sm.ss.get("RebindTime");
-							if(val!=null) {
-								lastRebindTime = System.currentTimeMillis() - Long.parseLong((String) val);
-								SphereHandle me = new SphereHandle();
-								me.setSphereid(sm.sid);
-								me.setExternal(sm.esi.getEsinet());
-								for(int m = 0;m<membership.members.size();m++) {
-									membership.members.elementAt(m).queueEvent(
-											new MembershipManagementEvent(me, membership.sphereid, lastRebindTime,MembershipManagementEvent.LEADERPROPOSAL));
+					synchronized(membership) {
+						if(membership.state == SphereMembership.DISCOVERY && 
+					       membership.members.size()>1 &&
+					       sm.netif.hasMultipleBcastContacts(membership.members,result)) {
+							//Okay, we know of two or more members in the subnet
+							//time for an election
+							if(!membership.hasZoneLeader) {
+								//push our stability metric, or the best metric
+								//we are aware of to our peers
+								long lastRebindTime = 0;
+								Object val = (String) sm.ss.get("RebindTime");
+								if(val!=null) {
+									lastRebindTime = System.currentTimeMillis() - Long.parseLong((String) val);
+									SphereHandle me = new SphereHandle();
+									me.setSphereid(sm.sid);
+									me.setExternal(sm.esi.getEsinet());
+									for(int m = 0;m<membership.members.size();m++) {
+										membership.members.elementAt(m).queueEvent(
+												new MembershipManagementEvent(me, membership.sphereid, lastRebindTime,MembershipManagementEvent.LEADERPROPOSAL));
+									}
+									//System.out.println("Last rebind time: " + lastRebindTime);
+									//membership.state = SphereMembership.ELECTION;
+									membership.hasZoneLeader = true;
+									membership.zoneLeader = me;
+									membership.isZoneLeader = true;
+									membership.bindTime = lastRebindTime;
+									membership.bindTimeRef = System.currentTimeMillis();
 								}
-								//System.out.println("Last rebind time: " + lastRebindTime);
-								//membership.state = SphereMembership.ELECTION;
-								membership.hasZoneLeader = true;
-								membership.zoneLeader = me;
-								membership.isZoneLeader = true;
-								membership.bindTime = lastRebindTime;
-								membership.bindTimeRef = System.currentTimeMillis();
+							} else if(membership.hasZoneLeader) {
+								
 							}
-						} else if(membership.hasZoneLeader) {
-							
+													
 						}
-												
 					}
 				}
 				try { Thread.sleep(1000); } catch (InterruptedException ie) { continue;}

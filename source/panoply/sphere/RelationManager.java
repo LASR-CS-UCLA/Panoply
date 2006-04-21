@@ -304,8 +304,12 @@ public class RelationManager extends EventReceiver implements Runnable {
 					} // register event
 					else if (evt.getSubTypeVal() == EventSubType.UNREGISTER) {
 						SphereHandle sh = (SphereHandle) evt.attachment;
-						for(int i = 0; i<sh.memberships.size();i++)
-							sh.memberships.elementAt(i).removeContact(sh);
+						
+							for(int i = 0; i<sh.memberships.size();i++) {
+								synchronized(sh.memberships.elementAt(i)) {
+									sh.memberships.elementAt(i).removeContact(sh);
+								}
+							}
 						synchronized (children) {
 							for (int i = children.indexOf(sh, 0); i >= 0; i = children.indexOf(
 									sh, i)) {

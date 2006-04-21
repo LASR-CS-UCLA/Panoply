@@ -105,6 +105,7 @@ public class SphereMembership implements Serializable {
 
 	//we've found a new member
 	public void addMember(SphereHandle sh, long flags) {
+		synchronized(this) {
 		if(newcontacts==null) newcontacts = new Vector<InetAddress>();
 		if(contacts==null) contacts = new Vector<InetAddress>();
 		if(members==null) members = new Vector<SphereHandle>();
@@ -115,11 +116,13 @@ public class SphereMembership implements Serializable {
 				members.add(sh); 
 			}
 		}
+		}
 	}
 
 	
 	//we've found a new contact
 	public void addContact(InetAddress contact, long flags) {
+		synchronized(this) {
 		if(newcontacts==null) newcontacts = new Vector<InetAddress>();
 		if(contacts==null) contacts = new Vector<InetAddress>();
 		if(members==null) members = new Vector<SphereHandle>();
@@ -136,6 +139,7 @@ public class SphereMembership implements Serializable {
 			hasNewContacts = true;
 			}
 		}
+		}
 	}
 	
 	public boolean isContact(Network candidate) {
@@ -149,6 +153,7 @@ public class SphereMembership implements Serializable {
 		
 	}
 	public void removeContact(SphereHandle handle) {
+		synchronized(this) {
 		InetAddress contact = handle.getExternal().getGateway();
 		if(newcontacts==null) newcontacts = new Vector<InetAddress>();
 		if(contacts==null) contacts = new Vector<InetAddress>();
@@ -177,7 +182,7 @@ public class SphereMembership implements Serializable {
 		}
 		
 	}
-	
+	}
 	
 	
 }
