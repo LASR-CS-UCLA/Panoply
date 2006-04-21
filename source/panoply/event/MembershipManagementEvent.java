@@ -1,16 +1,17 @@
 package panoply.event;
 
+import panoply.sphere.SphereHandle;
 import panoply.sphere.SphereID;
 
 public class MembershipManagementEvent extends Event {
 	public static int LEADERPROPOSAL = 0;
 	public static int LEADERACK = 1;
 	protected int zmtype;
-	SphereID candidate;
+	SphereHandle candidate;
 	long bindtime;
 	SphereID membership;
 	
-	public MembershipManagementEvent(SphereID sid, SphereID membershipid, long bindingtime, int type ) {
+	public MembershipManagementEvent(SphereHandle sid, SphereID membershipid, long bindingtime, int type ) {
 		this.type = new EventType(EventType.SPHEREMANAGEMENT);
 		this.subType = new EventSubType(EventSubType.UPDATE);
 		this.zmtype = type;
@@ -19,7 +20,7 @@ public class MembershipManagementEvent extends Event {
 		membership = membershipid;
 	}
 	
-	public SphereID getLeaderID() {
+	public SphereHandle getLeader() {
 		return candidate;
 	}
 	

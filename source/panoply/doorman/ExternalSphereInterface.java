@@ -231,6 +231,9 @@ public class ExternalSphereInterface implements Runnable {
 	public int getPort() {
 		return port;
 	}
+	public Network getEsinet() {
+		return esinet;
+	}
     
     
     

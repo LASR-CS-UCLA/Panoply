@@ -41,6 +41,9 @@ implements Serializable, Runnable {
 	Vector<SphereMembership> memberships = new Vector<SphereMembership>();
 	transient Vector<SphereHandle> members = new Vector<SphereHandle>();
 	
+	public SphereHandle() {
+		
+	}
 	public SphereHandle(SphereID sid) {
 		queuedevents = new PriorityBlockingQueue(20);
 		sphereid = sid;

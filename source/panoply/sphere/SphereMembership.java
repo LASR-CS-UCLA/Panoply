@@ -38,7 +38,7 @@ public class SphereMembership implements Serializable {
 	transient boolean hasLocalLeader = false;
 	transient boolean hasLocalBully = false;
 	
-	transient SphereID zoneLeader = null;
+	transient SphereHandle zoneLeader = null;
 	transient boolean isZoneLeader = false;
 	transient boolean hasZoneLeader = false;
 	transient boolean hasZoneBully = false;
