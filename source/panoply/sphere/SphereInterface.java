@@ -427,7 +427,8 @@ public class SphereInterface {
 		gateway = null;
     }
  
-	public boolean isInMyNet(InetAddress addr) {
+/*
+ 	public boolean isInMyNet(InetAddress addr) {
 		IfController ifc = new IfController(ifname);
 		String addrstr = addr.getHostAddress();
 		String bcaddrstr = ifc.getBroadcastAddress().getHostAddress();
@@ -436,7 +437,8 @@ public class SphereInterface {
 			return true;
 		return false;
 		
-	}
+	}*/
+	
 	
 	/*
 	 * Check if the contacts are in our local subnet. If so, stick them in result.
@@ -456,4 +458,12 @@ public class SphereInterface {
 			return true;
 		return false;
 	}
+
+	public boolean isInSubnet(InetAddress addr) {
+		IfController ifc = new IfController(ifname);
+		if(ifc.addressInNetwork(addr))
+			return true;
+		return false;
+	}
+
 }

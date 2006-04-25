@@ -18,6 +18,7 @@ import panoply.event.*;
 import panoply.network.Network;
 import panoply.utils.NetworkMessage;
 import panoply.utils.debug.Debug;
+import sun.security.krb5.internal.s;
 
 
 
@@ -59,8 +60,12 @@ import panoply.utils.debug.Debug;
  * portion of the sphere.
  *  	
  * As we grow the set of discovered spheres in the broadcast zone, we want to 
- * shrink the set of maintained connections of any one sphere. Ideally, in the
- * local area, we maintain a connection only to our broadcast sphere leader. 
+ * shrink the set of maintained connections of any one sphere.
+ * 
+ *  Ideally, in the local area, we maintain a connection only to our broadcast 
+ *  sphere leader--unless there's a lot of instability, or security/robustness 
+ *  needs require multiple connections. 
+ * 
  * 
  * How do we know if a sphere is in our broadcast zone?
  *	-IP address is in our subnet 
@@ -191,10 +196,10 @@ public class MembershipManager extends EventReceiver implements Runnable{
 									lastRebindTime = System.currentTimeMillis() - Long.parseLong((String) val);
 									SphereHandle me = new SphereHandle();
 									me.setSphereid(sm.sid);
-									me.setExternal(sm.esi.getEsinet());
+	 								me.setExternal(sm.esi.getEsinet());
 									for(int m = 0;m<membership.members.size();m++) {
 										membership.members.elementAt(m).queueEvent(
-												new MembershipManagementEvent(me, membership.sphereid, lastRebindTime,MembershipManagementEvent.LEADERPROPOSAL));
+												new MembershipManagementEvent(me, membership.sphereid, lastRebindTime,MembershipManagementEvent.ZONELEADERPROPOSAL));
 									}
 									//System.out.println("Last rebind time: " + lastRebindTime);
 									//membership.state = SphereMembership.ELECTION;
@@ -213,73 +218,77 @@ public class MembershipManager extends EventReceiver implements Runnable{
 				}
 				try { Thread.sleep(1000); } catch (InterruptedException ie) { continue;}
 			} else { //handle incoming events
-				if(evt.getTypeVal() == EventType.SPHEREMANAGEMENT) {
+				if(evt.getTypeVal() == EventType.SPHEREMANAGEMENT && evt instanceof MembershipManagementEvent) {
 					
 					MembershipManagementEvent mme = (MembershipManagementEvent) evt;
-					
-					System.out.println("Sphere " +evt.eventproducer.readablename + " suggests that " + mme.getLeader().sphereid.readablename + " should be leader for " +
-							mme.getMembershipID().readablename + " with bind time of " + mme.getLeaderBindTime());
-					
-					SphereMembership membership = getMembership(mme.getMembershipID());
-					
-					
-					if(membership.hasZoneLeader) {
-						long lastRebindTime = membership.bindTime + (System.currentTimeMillis() - membership.bindTimeRef);
-						if((mme.getLeaderBindTime() > lastRebindTime) && !mme.getLeader().equals(membership.zoneLeader)) {
-							membership.zoneLeader = mme.getLeader();
-							membership.bindTime = mme.getLeaderBindTime();
-							membership.bindTimeRef = System.currentTimeMillis();
-							membership.hasZoneLeader = true;
-							System.out.println("Accepting new leader, relaying: " + membership.zoneLeader.sphereid.readablename);
-							SphereHandle member = getMember(membership,evt.eventproducer);
-							for(int m = 0;m<membership.members.size();m++) {
-									if(membership.members.elementAt(m).equals(member)) continue;
-									membership.members.elementAt(m).queueEvent(
-											new MembershipManagementEvent(membership.zoneLeader,membership.sphereid, membership.bindTime,MembershipManagementEvent.LEADERPROPOSAL));
-								}
-						} else if(!mme.getLeader().equals(membership.zoneLeader)) { //our leader is better
-								System.out.println("Rejecting leadership suggestion, our leader is better");
-								SphereHandle member = getMember(membership,evt.eventproducer);
-								member.queueEvent(
-											new MembershipManagementEvent(membership.zoneLeader,membership.sphereid, lastRebindTime,MembershipManagementEvent.LEADERPROPOSAL));
-						}
-					} 
-					
-					else { //we don't have a zone leader
-						long lastRebindTime = 0;
-						Object val = (String) sm.ss.get("RebindTime");
-						if(val!=null) {
-							lastRebindTime = System.currentTimeMillis() - Long.parseLong((String) val);
-							membership.hasZoneLeader = true;
-							SphereHandle me = new SphereHandle();
-							me.setSphereid(sm.sid);
-							me.setExternal(sm.isi.getISInet());
-							membership.zoneLeader = me;
-							membership.isZoneLeader = true;
-							membership.bindTime = lastRebindTime;
-							membership.bindTimeRef = System.currentTimeMillis();
-							if((mme.getLeaderBindTime() >= (5000+lastRebindTime)) && !mme.getLeader().equals(membership.zoneLeader)) {
+					if(mme.getManagementType() == MembershipManagementEvent.ZONELEADERPROPOSAL) {
+						System.out.println("Sphere " +evt.eventproducer.readablename + " suggests that " + mme.getLeader().sphereid.readablename + " should be leader for " +
+								mme.getMembershipID().readablename + " with bind time of " + mme.getLeaderBindTime());
+						
+						SphereMembership membership = getMembership(mme.getMembershipID());
+						
+						
+						if(membership.hasZoneLeader) {
+							long lastRebindTime = membership.bindTime + (System.currentTimeMillis() - membership.bindTimeRef);
+							if((mme.getLeaderBindTime() > lastRebindTime) && !mme.getLeader().equals(membership.zoneLeader)) {
+	
+								//Check if the suggested leader is indeed in our subnet
+								//if(mme.getLeader().external.getGateway())
 								membership.zoneLeader = mme.getLeader();
 								membership.bindTime = mme.getLeaderBindTime();
 								membership.bindTimeRef = System.currentTimeMillis();
 								membership.hasZoneLeader = true;
-								System.out.println("Accepting proposal, relaying new leader: " + membership.zoneLeader.sphereid.readablename);
+								System.out.println("Accepting new leader, relaying: " + membership.zoneLeader.sphereid.readablename);
 								SphereHandle member = getMember(membership,evt.eventproducer);
 								for(int m = 0;m<membership.members.size();m++) {
-										if(membership.members.equals(member)) continue;
+										if(membership.members.elementAt(m).equals(member)) continue;
 										membership.members.elementAt(m).queueEvent(
-												new MembershipManagementEvent(membership.zoneLeader,membership.sphereid, membership.bindTime,MembershipManagementEvent.LEADERPROPOSAL));
+												new MembershipManagementEvent(membership.zoneLeader,membership.sphereid, membership.bindTime,MembershipManagementEvent.ZONELEADERPROPOSAL));
 									}
 							} else if(!mme.getLeader().equals(membership.zoneLeader)) { //our leader is better
-								System.out.println("Rejecting leadership suggestion, our leader is better");
-								for(int m = 0;m<membership.members.size();m++) {
-									membership.members.elementAt(m).queueEvent(
-											new MembershipManagementEvent(membership.zoneLeader,membership.sphereid, membership.bindTime,MembershipManagementEvent.LEADERPROPOSAL));
-								}
-						}
+									System.out.println("Rejecting leadership suggestion, our leader is better");
+									SphereHandle member = getMember(membership,evt.eventproducer);
+									member.queueEvent(
+												new MembershipManagementEvent(membership.zoneLeader,membership.sphereid, lastRebindTime,MembershipManagementEvent.ZONELEADERPROPOSAL));
+							}
+						} 
 						
-						}
-					}
+						else { //we don't have a zone leader
+							long lastRebindTime = 0;
+							Object val = (String) sm.ss.get("RebindTime");
+							if(val!=null) {
+								lastRebindTime = System.currentTimeMillis() - Long.parseLong((String) val);
+								membership.hasZoneLeader = true;
+								SphereHandle me = new SphereHandle();
+								me.setSphereid(sm.sid);
+								me.setExternal(sm.isi.getISInet());
+								membership.zoneLeader = me;
+								membership.isZoneLeader = true;
+								membership.bindTime = lastRebindTime;
+								membership.bindTimeRef = System.currentTimeMillis();
+								if((mme.getLeaderBindTime() >= (5000+lastRebindTime)) && !mme.getLeader().equals(membership.zoneLeader)) {
+									membership.zoneLeader = mme.getLeader();
+									membership.bindTime = mme.getLeaderBindTime();
+									membership.bindTimeRef = System.currentTimeMillis();
+									membership.hasZoneLeader = true;
+									System.out.println("Accepting proposal, relaying new leader: " + membership.zoneLeader.sphereid.readablename);
+									SphereHandle member = getMember(membership,evt.eventproducer);
+									for(int m = 0;m<membership.members.size();m++) {
+											if(membership.members.equals(member)) continue;
+											membership.members.elementAt(m).queueEvent(
+													new MembershipManagementEvent(membership.zoneLeader,membership.sphereid, membership.bindTime,MembershipManagementEvent.ZONELEADERPROPOSAL));
+										}
+								} else if(!mme.getLeader().equals(membership.zoneLeader)) { //our leader is better
+									System.out.println("Rejecting leadership suggestion, our leader is better");
+									for(int m = 0;m<membership.members.size();m++) {
+										membership.members.elementAt(m).queueEvent(
+												new MembershipManagementEvent(membership.zoneLeader,membership.sphereid, membership.bindTime,MembershipManagementEvent.ZONELEADERPROPOSAL));
+									}
+							}
+							
+							}
+						} //Zone Leader proposal
+					} 
 				} else if(evt.getTypeVal() == EventType.MEMBERSHIP) {
 					if(evt.getSubTypeVal() == EventSubType.DISCOVERY) {
 						//we found something
@@ -367,7 +376,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 								
 								//only add COMM handles if they actually are in our 
 								//COMM contacts
-								if(smember.iscomm && !smember.isContact(sh.external)) {
+								if(smember.iscomm && !sm.netif.isInSubnet(sh.external.getGateway())) {
 									
 									if(Debug.on) Debug.println("MembershipManager",Debug.INFO,
 											"Not adding non-local member to COMM");
@@ -408,10 +417,16 @@ public class MembershipManager extends EventReceiver implements Runnable{
 	}
 	
 	public void printMembership(String membership) {
+		boolean isleader = false;
 		for(SphereMembership sm : memberships) {
 			if(membership.equals(sm.sphereid.readablename)) {
-				for(int i = 0; i<sm.members.size();i++)
-					System.out.println(sm.members.elementAt(i).sphereid.readablename + " ("+sm.members.elementAt(i).getExternal().getGateway().getHostAddress()+")");		}
+				for(int i = 0; i<sm.members.size();i++) {
+					if(sm.hasZoneLeader && sm.zoneLeader.sphereid.equals(sm.members.elementAt(i).sphereid)) isleader = true;
+					System.out.println(sm.members.elementAt(i).sphereid.readablename + " ("+sm.members.elementAt(i).getExternal().getGateway().getHostAddress()+")" + (isleader ? "*" : ""));		
+					if(isleader) isleader=false;
+					}
+				
+			}
 		}
 	}
 	/** getMembership 

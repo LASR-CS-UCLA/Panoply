@@ -4,8 +4,10 @@ import panoply.sphere.SphereHandle;
 import panoply.sphere.SphereID;
 
 public class MembershipManagementEvent extends Event {
-	public static int LEADERPROPOSAL = 0;
-	public static int LEADERACK = 1;
+	public static int ZONELEADERPROPOSAL = 0;
+	public static int ZONELEADERACK = 1;
+	public static int LOCLEADERPROPOSAL = 2;
+	public static int LOCLEADERACK = 2;
 	protected int zmtype;
 	SphereHandle candidate;
 	long bindtime;
