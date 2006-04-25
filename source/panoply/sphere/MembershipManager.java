@@ -198,7 +198,9 @@ public class MembershipManager extends EventReceiver implements Runnable{
 									me.setSphereid(sm.sid);
 	 								me.setExternal(sm.esi.getEsinet());
 									for(int m = 0;m<membership.members.size();m++) {
-										membership.members.elementAt(m).queueEvent(
+										SphereHandle memberhandle = membership.members.elementAt(m);
+										if(sm.netif.isInSubnet(memberhandle.external.getGateway()))
+											memberhandle.queueEvent(
 												new MembershipManagementEvent(me, membership.sphereid, lastRebindTime,MembershipManagementEvent.ZONELEADERPROPOSAL));
 									}
 									//System.out.println("Last rebind time: " + lastRebindTime);
@@ -241,8 +243,10 @@ public class MembershipManager extends EventReceiver implements Runnable{
 								System.out.println("Accepting new leader, relaying: " + membership.zoneLeader.sphereid.readablename);
 								SphereHandle member = getMember(membership,evt.eventproducer);
 								for(int m = 0;m<membership.members.size();m++) {
-										if(membership.members.elementAt(m).equals(member)) continue;
-										membership.members.elementAt(m).queueEvent(
+									SphereHandle memberhandle = membership.members.elementAt(m);	
+									if(memberhandle.equals(member)) continue;
+									if(sm.netif.isInSubnet(memberhandle.external.getGateway()))
+										memberhandle.queueEvent(
 												new MembershipManagementEvent(membership.zoneLeader,membership.sphereid, membership.bindTime,MembershipManagementEvent.ZONELEADERPROPOSAL));
 									}
 							} else if(!mme.getLeader().equals(membership.zoneLeader)) { //our leader is better
