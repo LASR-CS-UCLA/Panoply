@@ -43,7 +43,7 @@ public class Sphere extends EventReceiver {
 
 	static SphereManager spheremgr = null;
 
-	static char password[] = new char[0];
+	static char password[] = null;
 
 	public static Sphere mainsphere;
 	
@@ -98,11 +98,11 @@ public class Sphere extends EventReceiver {
 
 			// if(settings.exists() && keystore.exists())
 			// password = "kevinid".toCharArray();
-
+			if(!SpherePrefs.getBooleanProperty("NoPassword",false)) {
 			password = PasswordField.getPassword(new BufferedInputStream(
 					System.in), "Enter sphere password: ");
+			}
 			if (password == null) {
-				System.out.println("No password entered.");
 				password = new char [] {'d','e','f','a','u','l','t'};
 				}
 			

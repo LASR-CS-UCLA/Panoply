@@ -120,6 +120,9 @@ public class ExternalSphereInterface implements Runnable {
 						//sm.setEsi(this);
 						sm.esibound = true;
 						lastBindTime = System.currentTimeMillis();		
+						
+						SphereID.getLocalSID().setIp(sm.netif.ourip);
+						
 						sm.ss.put("RebindTime",Long.toString(lastBindTime));
 						ss.setReuseAddress(true);
 						((SSLServerSocket) ss).setNeedClientAuth(true);

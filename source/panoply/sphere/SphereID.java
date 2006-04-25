@@ -147,5 +147,9 @@ public class SphereID implements Serializable {
 	public void setMemberships(String[] memberships) {
 		this.memberships = memberships;
 	}
+
+	public void setIp(InetAddress ip) {
+		this.ip = ip;
+	}
     
 }

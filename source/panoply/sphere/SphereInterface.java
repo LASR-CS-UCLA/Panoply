@@ -44,8 +44,15 @@ public class SphereInterface {
 					nif = PanoplyNetworkInterface.getByName(strnif);
 					//PanoplyNetworkInterface.compare(strnif);
 				} else {
+					if(!PanoplyNetworkInterface.upInterface(strnif)) {
 	                System.err.println("Panoply System Error: Cannot configure " + strnif);
 	                System.exit(0);
+					} else {
+						System.out.println("Brought interface up, setting link-local");
+						setLinkLocal(strnif);
+						nif = PanoplyNetworkInterface.getByName(strnif);
+						
+					}
 				}
             }
         } catch (NullPointerException npe) { 

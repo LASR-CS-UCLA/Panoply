@@ -25,6 +25,14 @@ JNIEXPORT jboolean JNICALL Java_panoply_network_IfController_isIfUp
 
 /*
  * Class:     panoply_network_IfController
+ * Method:    setIfUp
+ * Signature: (Ljava/lang/String;)Z
+ */
+JNIEXPORT jboolean JNICALL Java_panoply_network_IfController_setIfUp
+  (JNIEnv *, jclass, jstring);
+
+/*
+ * Class:     panoply_network_IfController
  * Method:    getInterfaces
  * Signature: ()[Ljava/lang/String;
  */

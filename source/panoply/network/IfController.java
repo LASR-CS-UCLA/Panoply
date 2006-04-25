@@ -121,20 +121,22 @@ public class IfController {
 		if(mySocket!=null) mySocket.close();
 		*/
 		Runtime rt = Runtime.getRuntime();
-	        String clientexec[] = new String[] {"/sbin/dhclient","-d",device};
+	    String clientexec[] = new String[] {"/sbin/dhclient",device};
 			
 	        try {
 	            (rt.exec("rm /var/state/dhcp/dhclient.leases")).waitFor();
 	            //if(Debug.on) Debug.println("IfController",Debug.DETAIL,"Running dhclient at " + dhcpstart);
 				Process dhcpprocess = rt.exec(clientexec);
+				
 				synchronized (dhcpprocess) {
 					dhcpprocess.wait(timeout);
 				}
 				if(Debug.on) Debug.println("IfController",Debug.DETAIL,"DHCP took " + (System.currentTimeMillis()-dhcpstart));			
 				dhcpprocess.destroy();
+				(rt.exec("killall dhclient")).waitFor();
 				 } catch (Exception ioe) {ioe.printStackTrace();}
 				 
-		if(Debug.on) Debug.println("IfController",Debug.DETAIL,"DHCP took " + (System.currentTimeMillis()-dhcpstart));		
+				
     }
 
     public InetAddress getBroadcastAddress()  {
@@ -189,6 +191,8 @@ public class IfController {
 	protected native void ConfigureInterface(String dev, String cmd);
    	
 	public static native boolean isIfUp(String dev);
+	
+	public static native boolean setIfUp(String dev);
 	
 	protected static native String[] getInterfaces();
 	

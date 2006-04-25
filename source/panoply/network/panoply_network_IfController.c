@@ -47,6 +47,41 @@ JNIEXPORT jboolean JNICALL Java_panoply_network_IfController_isIfUp
   else return JNI_FALSE;
   }
 
+JNIEXPORT jboolean JNICALL Java_panoply_network_IfController_setIfUp
+(JNIEnv *env , jclass obj, jstring device) {
+ struct iwreq ireq;
+  struct ifreq ifr;
+  struct ifreq *ifr2;
+  struct ifconf ifc;
+  int fd = 0;
+  int n = 0;
+  int j =0;
+  int result = -1;
+  jbyte *octets;
+  jarray ret_octets;
+  int numreqs = 30;
+  fd = socket(AF_INET, SOCK_STREAM, 0);
+  if (fd == -1) //file descriptor is invalid
+    return (jobject) NULL;
+  const char *iface;
+  iface = (*env)->GetStringUTFChars(env, device, 0);
+  
+  strcpy(ifr.ifr_name,iface);
+  result = ioctl(fd, SIOCGIFFLAGS,&ifr);
+
+  strcpy(ifr.ifr_name,iface);
+  ifr.ifr_flags |= (IFF_UP | IFF_RUNNING);  
+  result = ioctl(fd, SIOCSIFFLAGS,&ifr);
+
+  strcpy(ifr.ifr_name,iface);
+  result = ioctl(fd, SIOCGIFFLAGS,&ifr);
+
+  close(fd);
+  (*env)->ReleaseStringUTFChars(env,device,iface);
+  if(ifr.ifr_flags & IFF_UP) return JNI_TRUE;
+  else return JNI_FALSE;
+  }
+
 JNIEXPORT jobjectArray JNICALL Java_panoply_network_IfController_getInterfaces
 (JNIEnv *env, jclass obj) {
  struct iwreq ireq;

@@ -173,6 +173,8 @@ public class Doorman extends EventReceiver implements Runnable {
 									if (nif == null) {
 										Debug.println("Doorman", Debug.INFO,
 												"Unpausing discovery in Doorman, interface was null");
+										Debug.println("Doorman", Debug.INFO,"Trying to bring interface up.");
+										PanoplyNetworkInterface.upInterface(sif.ifname);
 										// discmgr.unpause(DiscoveryControl.PHY);
 										tryingToConnect = false;
 										continue;
