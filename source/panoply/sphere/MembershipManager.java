@@ -176,7 +176,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 								 	       membership.discover) {
 						membership.state = SphereMembership.DISCOVERY;
 						runDiscovery(membership);
-					} else if(membership.state == SphereMembership.DISCOVERY &&
+					} else if((membership.state == SphereMembership.DISCOVERY || membership.state == SphereMembership.LEADER) &&
 							membership.hasNewContacts) {
 						
 						String ouraddr = sm.netif.ourip.toString(); 
