@@ -27,61 +27,82 @@ import panoply.utils.debug.Debug;
 //Figure out if we need to be looking for our groups
 
 /**
- * Initially, look through our memberships and create a virtual parent 
+ * Initially, look through our memberships and create a virtual parent
  * SphereHandle for each membership. These SphereHandles represent our long term
- * memberships. When we are connected to the leader of the Sphere, the 
- * SphereHandle should be a socket to that leader. Otherwise, it points at:
- * a) nothing -- we are a local/broadcast leader and cannot connect to the SL, 
- * 				 or are not connected to any other member
- * b) the broadcast leader of our broadcast zone instance
- * *c) the local leader of our locality instance
+ * memberships. When we are connected to the leader of the Sphere, the
+ * SphereHandle should be a socket to that leader. Otherwise, it points at: a)
+ * nothing -- we are a local/broadcast leader and cannot connect to the SL, or
+ * are not connected to any other member b) the broadcast leader of our
+ * broadcast zone instance *c) the local leader of our locality instance
  * 
  * 
- *  
+ * 
  * 
  * Select a sphere membership. If we don't currently have a connection to either
  * the sphere leader or another member of the sphere, we are in a DISCOVERY mode
- * for that sphere. 
+ * for that sphere.
  * 
- * DISCOVERY phase:
- * listen for beacons, send beacons on our broadcast/multicast channels
- * If we discover another peer, if we do not already have a connection to them 
- * (check with RelationManager), we want to establish a connection. Both 
+ * DISCOVERY phase: listen for beacons, send beacons on our broadcast/multicast
+ * channels If we discover another peer, if we do not already have a connection
+ * to them (check with RelationManager), we want to establish a connection. Both
  * participants may simultaneously attempt to establish a connection, so we'll
- * initially have the participant with the higher IP address (w/lexicographic 
+ * initially have the participant with the higher IP address (w/lexicographic
  * ordering) initiate (simple bully algorithm), or if the local sphere hearing
  * the beacon is not advertising, they shall initiate a join.
  * 
- * Once we have found other spheres in our broadcast zone, we need to select 
- * a leader, and stop advertising (or reduce the frequency, reduce the number
- * of nodes broadcasting, etc.)  Each sphere in the broadcast zone needs to 
- * keep track of some number of active relations in the broadcast zone; these 
- * can be used later if the node moves to reestablish a connection with this
- * portion of the sphere.
- *  	
- * As we grow the set of discovered spheres in the broadcast zone, we want to 
+ * Once we have found other spheres in our broadcast zone, we need to select a
+ * leader, and stop advertising (or reduce the frequency, reduce the number of
+ * nodes broadcasting, etc.) Each sphere in the broadcast zone needs to keep
+ * track of some number of active relations in the broadcast zone; these can be
+ * used later if the node moves to reestablish a connection with this portion of
+ * the sphere.
+ * 
+ * As we grow the set of discovered spheres in the broadcast zone, we want to
  * shrink the set of maintained connections of any one sphere.
  * 
- *  Ideally, in the local area, we maintain a connection only to our broadcast 
- *  sphere leader--unless there's a lot of instability, or security/robustness 
- *  needs require multiple connections. 
+ * Ideally, in the local area, we maintain a connection only to our broadcast
+ * sphere leader--unless there's a lot of instability, or security/robustness
+ * needs require multiple connections.
  * 
  * 
- * How do we know if a sphere is in our broadcast zone?
- *	-IP address is in our subnet 
- *	-Possibly via nonces included in our advertisement beacon.
- *	-we heard their advertisement beacon.
- *
+ * How do we know if a sphere is in our broadcast zone? -IP address is in our
+ * subnet -Possibly via nonces included in our advertisement beacon. -we heard
+ * their advertisement beacon.
+ * 
  * If we have two or more connections to spheres in a common relationship, and
- * both are in our broadcast zone, we can reduce this to one connection, by 
- * keeping only the connection to the sphere with the highest IP address, and
- * push the IP address of that "broadcast leader" to the others. When each of 
- * the other spheres forms a connection with the broadcast leader, they ACK 
- * and disconnect from the local sphere.
+ * both are in our broadcast zone, we can optimize these connections.
+ * 
+ * Ideally we want to pick the most stable and most trustworthy member to be the
+ * local zone leader. Stability is important as we want to minimize thrashing if
+ * the leader frequently changes; trust is important as we expect the leader to
+ * route our messages properly.
+ * 
+ * Current election scheme: when we discover that we have multiple broadcast
+ * connections, we nominate ourselves leader and indicate the current time minus
+ * our our last address rebind time (how long we've had the current external
+ * address.) If the receiving sphere knows of a node that's been bound longer,
+ * it rejects the nomination and responds back with a proposal nominating that
+ * node. Otherwise, it accepts our nomination silently.
+ * 
+ * This technique is flawed in that anyone can take control by broadcasting a a
+ * very distant rebind time.
+ * 
+ * How can we address this? Everyone commits to their own rebind time, and a
+ * threshold that states the value range that is acceptable (need a session
+ * nonce to prevent duplication/clone army attacks), the electing group commits
+ * to a set of thresholds, then the group reveals the thresholds and selects the
+ * median value rebind time, then applies that to the previously committed
+ * rebind times and picks a leader.
  * 
  * 
- * If we are not the local broadcast leader, discontinue advertisement beacons.
- * Note: If we're in ad hoc mode, we may be ordered back into advertising mode later... 
+ * Restructuring connections based on election results: After some time
+ * threshold has been passed and there have been no new election messages, we
+ * check to see if we're connect to the zone leader. If not, we try to establish
+ * that connection. If we are, we see if we have any broadcast relations that
+ * are not necessary
+ *  -- If we are not the local broadcast leader, discontinue advertisement
+ * beacons. Note: If we're in ad hoc mode, we may be ordered back into
+ * advertising mode later...
  * 
  * Store the IP address of the broadcast leader.
  * 
@@ -93,16 +114,13 @@ import panoply.utils.debug.Debug;
  * 
  * If we detect a contact who participates in one of our SphereMemberships, we
  * should forward them to either the broadcast leader (if they are in our
- * broadcast zone), or to the locality leader. 
- *
+ * broadcast zone), or to the locality leader.
+ * 
  * If we have a connection and there has been an election, we are either in the
- * role of a FOLLOWER or a LEADER for that relationship. 
+ * role of a FOLLOWER or a LEADER for that relationship.
  * 
  * 
- * DISCOVERY
- * FOLLOWER
- * LEADER
- * ELECTION
+ * DISCOVERY FOLLOWER LEADER ELECTION
  */
 
 public class MembershipManager extends EventReceiver implements Runnable{
@@ -113,6 +131,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 	boolean killed = false;
 	static Thread mmthread = null;
 	
+	static long ELECTIONTHRESHOLD = 5000;
 	
 	//EventQueue
 	
@@ -135,11 +154,9 @@ public class MembershipManager extends EventReceiver implements Runnable{
 		initMemberships();
 		eventQueue = new PriorityBlockingQueue<Event>();
 		
+		assert(sm!=null);
+		sm.queueEvent(new RegistryEvent(this));
 		
-		if(sm!=null)
-			sm.queueEvent(new RegistryEvent(this));
-		else 
-			System.out.println("SM is null in MembershipManager");
 		int membersize = 0;
 		Event evt;
 		SphereMembership smember;
@@ -187,6 +204,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 					       sm.netif.hasMultipleBcastContacts(membership.members,result)) {
 							//Okay, we know of two or more members in the subnet
 							//time for an election
+							membership.state = SphereMembership.ELECTION;
 							if(!membership.hasZoneLeader) {
 								//push our stability metric, or the best metric
 								//we are aware of to our peers
@@ -210,13 +228,25 @@ public class MembershipManager extends EventReceiver implements Runnable{
 									membership.isZoneLeader = true;
 									membership.bindTime = lastRebindTime;
 									membership.bindTimeRef = System.currentTimeMillis();
+								
 								}
 							} else if(membership.hasZoneLeader) {
 								
 							}
 													
 						}
-					}
+						if(membership.state == SphereMembership.ELECTION && System.currentTimeMillis() > (membership.bindTimeRef+ELECTIONTHRESHOLD)) {
+							if(membership.zoneLeader.sphereid == sm.sid) { 
+								membership.state = SphereMembership.LEADER;
+								Debug.println("MembershipManager",Debug.INFO,"We are a leader for membership " + membership.sphereid.readablename);
+							}
+							else {
+								membership.state = SphereMembership.FOLLOWER;
+								Debug.println("MembershipManager",Debug.INFO,"We are a follower for membership " + membership.sphereid.readablename);
+							}
+							
+						}
+					}//end of synchronized (membership)
 				}
 				try { Thread.sleep(1000); } catch (InterruptedException ie) { continue;}
 			} else { //handle incoming events
@@ -228,7 +258,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 								mme.getMembershipID().readablename + " with bind time of " + mme.getLeaderBindTime());
 						
 						SphereMembership membership = getMembership(mme.getMembershipID());
-						
+						if(membership.state == SphereMembership.DISCOVERY) membership.state = SphereMembership.ELECTION;	
 						
 						if(membership.hasZoneLeader) {
 							long lastRebindTime = membership.bindTime + (System.currentTimeMillis() - membership.bindTimeRef);
@@ -240,6 +270,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 								membership.bindTime = mme.getLeaderBindTime();
 								membership.bindTimeRef = System.currentTimeMillis();
 								membership.hasZoneLeader = true;
+								
 								System.out.println("Accepting new leader, relaying: " + membership.zoneLeader.sphereid.readablename);
 								SphereHandle member = getMember(membership,evt.eventproducer);
 								for(int m = 0;m<membership.members.size();m++) {
