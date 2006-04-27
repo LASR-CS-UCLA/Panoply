@@ -183,9 +183,30 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 		
         // Intercept events for policy mediation
         PolicyEvent pe = new PolicyEvent(new EventSubType(EventSubType.QUERY));
+        SphereID eprod = evt.eventproducer;
+        evt.eventproducer = appsid;
         pe.setAttachment(evt);
         localSphere.sm.policymanager.queueEvent(pe);
         // Add something here to force it to wait for approval.
+        String approve = "";
+        try{
+            while(true)
+            {
+                synchronized(localSphere.sm.policymanager.evtPermit)
+                {
+                    localSphere.sm.policymanager.evtPermit.wait();
+                    approve = localSphere.sm.policymanager.evtPermit.get(appsid);
+                    if(approve != null)
+                        break;
+                }
+            }
+        } catch(InterruptedException ie) {ie.printStackTrace();}
+        if(!approve.equals("yes"))
+        {
+            if(Debug.on) Debug.print(ModuleName, Debug.INFO, "Policy forced dropping event intended for app " + appsid);
+            return;
+        }
+        evt.eventproducer = eprod;
         
 		long eventhash = evt.hashCode();
 		//this event is a duplicate, ignore
