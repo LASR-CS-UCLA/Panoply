@@ -30,6 +30,14 @@ public class SpherePrefs implements Runnable {
 
 	protected static SpherePrefs instance;
 
+	public boolean usesJessie = false;
+	
+	public String storedPassword = null;
+	
+	public boolean hasStoredPassword = false;
+	
+	public boolean noPassword = false;
+	
 	Vector cmds = new Vector();
 
 	Vector cmdrcvrs = new Vector();
@@ -282,6 +290,11 @@ public void localSetup(String[] args) {
 			}
 	  }
 
+	  usesJessie = getBooleanProperty("UsesJessie",false);
+	  noPassword = SpherePrefs.getBooleanProperty("NoPassword",false);
+	  storedPassword = SpherePrefs.getProperty("Password");
+	  hasStoredPassword = (storedPassword == null ? false : true);
+	  
 }
 	public static SpherePrefs getInstance() {
 		if (instance != null)

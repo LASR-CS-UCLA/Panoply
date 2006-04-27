@@ -48,7 +48,6 @@ public class Sphere extends EventReceiver {
 	public static Sphere mainsphere;
 	
 	static String spherename = null;
-	static public boolean usesJessie = false;
 	static SpherePrefs sp;
 
 	public Sphere(String[] args) throws SphereConfigurationException {
@@ -83,8 +82,9 @@ public class Sphere extends EventReceiver {
 		}
 		
 		Sphere.sp = new SpherePrefs(args);
-		Sphere.usesJessie = SpherePrefs.getBooleanProperty("UsesJessie",false);
-		System.out.println("Uses Jessie is " + Sphere.usesJessie);
+		SpherePrefs props = Sphere.sp;
+		
+		System.out.println("Uses Jessie is " + props.usesJessie);
 		FileInputStream fis = null;
 		KeyStore ks = null;
 		BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
@@ -95,12 +95,14 @@ public class Sphere extends EventReceiver {
 		PanoplyX509KeyManager pkm = null;
 		Sphere sphere = null;
 		try {
-
 			// if(settings.exists() && keystore.exists())
 			// password = "kevinid".toCharArray();
-			if(!SpherePrefs.getBooleanProperty("NoPassword",false)) {
-			password = PasswordField.getPassword(new BufferedInputStream(
-					System.in), "Enter sphere password: ");
+			if(!props.noPassword) {
+				if(props.hasStoredPassword)
+					password  = props.storedPassword.toCharArray();
+				else
+					password = PasswordField.getPassword(new BufferedInputStream(
+							System.in), "Enter sphere password: ");
 			}
 			if (password == null) {
 				password = new char [] {'d','e','f','a','u','l','t'};
@@ -109,7 +111,7 @@ public class Sphere extends EventReceiver {
 			
 			
 			try {
-				if(Sphere.usesJessie) ks = KeyStore.getInstance("PKCS12");
+				if(Sphere.getProps().usesJessie) ks = KeyStore.getInstance("PKCS12");
 				else ks = KeyStore.getInstance(KeyStore.getDefaultType());
 				try {
 					try {
@@ -266,6 +268,10 @@ public class Sphere extends EventReceiver {
 
 	public static SphereManager getSpheremgr() {
 		return spheremgr;
+	}
+
+	public static SpherePrefs getProps() {
+		return sp;
 	}
 
 }

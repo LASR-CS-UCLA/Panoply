@@ -30,7 +30,7 @@ public class PanoplyX509TrustManager implements X509TrustManager {
 	    	keystore = ks;	    	
 	        
 	    	try { 
-	    		if(Sphere.usesJessie) tmf = TrustManagerFactory.getInstance("JessieX509");
+	    		if(Sphere.getProps().usesJessie) tmf = TrustManagerFactory.getInstance("JessieX509");
 	    		else tmf = TrustManagerFactory.getInstance("SunX509");
 	    	} catch (NoSuchAlgorithmException nsae) {
 	    		nsae.printStackTrace();
@@ -62,7 +62,7 @@ public void 	checkServerTrusted(X509Certificate[] chain, String authType)  throw
               X509Certificate certificate = chain[0];
               
               try {
-              if(Sphere.usesJessie) certificate.verify(certificate.getPublicKey(),"Jessie");
+              if(Sphere.getProps().usesJessie) certificate.verify(certificate.getPublicKey(),"Jessie");
               else certificate.verify(certificate.getPublicKey(),"SunJSSE");
               } catch(NoSuchAlgorithmException nsae) {
               	nsae.printStackTrace();

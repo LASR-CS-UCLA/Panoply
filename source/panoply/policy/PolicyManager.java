@@ -88,7 +88,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
         
         // Record certificates we have and assert in our database
         try {
-			if(Sphere.usesJessie) 
+			if(Sphere.getProps().usesJessie) 
 				ks = KeyStore.getInstance("PKCS12");
 			else
 				ks = KeyStore.getInstance(KeyStore.getDefaultType());

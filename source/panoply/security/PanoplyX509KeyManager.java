@@ -27,7 +27,7 @@ public class PanoplyX509KeyManager implements X509KeyManager {
 	char []password;
 	public PanoplyX509KeyManager(KeyStore ks, char[] pass) throws NoSuchAlgorithmException, KeyStoreException, UnrecoverableKeyException{
 		keystore = ks;
-		if(Sphere.usesJessie) kmf = KeyManagerFactory.getInstance("JessieX509");
+		if(Sphere.getProps().usesJessie) kmf = KeyManagerFactory.getInstance("JessieX509");
 		else kmf = KeyManagerFactory.getInstance("SunX509");
         password = pass;
 		if(password !=null) {

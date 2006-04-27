@@ -91,7 +91,7 @@ public class InternalSphereInterface implements Runnable {
     	FileInputStream fis = null;
     	try {
     		sslctx = SSLContext.getInstance("TLS");
-			if(Sphere.usesJessie)
+			if(Sphere.getProps().usesJessie)
 				ks = KeyStore.getInstance("PKCS12");
 			else
 				ks = KeyStore.getInstance(KeyStore.getDefaultType());

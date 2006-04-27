@@ -36,11 +36,13 @@ public class SphereMembership implements Serializable {
 	transient SphereID localLeader = null;
 	transient boolean isLocalLeader = false;
 	transient boolean hasLocalLeader = false;
+	transient long timeLastChangedLocationLeader = 0;
 	transient boolean hasLocalBully = false;
 	
 	transient SphereHandle zoneLeader = null;
 	transient boolean isZoneLeader = false;
 	transient boolean hasZoneLeader = false;
+	transient long timeLastChangedZoneLeader = 0;
 	transient boolean hasZoneBully = false;
 	
 	transient boolean isConnectedToPrincipal = false;
