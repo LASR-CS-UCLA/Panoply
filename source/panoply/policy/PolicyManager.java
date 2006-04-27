@@ -36,9 +36,11 @@ public class PolicyManager extends EventReceiver implements Runnable {
     long timeLogTransit = 0;
     boolean locationKnown = false;
     boolean browserRunning = false;
+    static Negotiation nthread;
     
 	static final int MAX_QUEUE_LENGTH = 100;	           // Number of entities we can simultaneously negotiate with
 	static Hashtable<String, Negotiation> connectionMap;   // <Sphere ID -- Negotiation thread> mapping
+    public Hashtable<SphereID, String> evtPermit;          // Indicates decision to allow event to be delivered to app 'SphereID'
     
     public PolicyManager(SphereManager sm)
     {
@@ -52,7 +54,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
         if(!(pb == null) && pb.equals("yes"))
         {
             try{
-                Negotiation n = new Negotiation(this);
+                Negotiation n = oneNegThread();
                 Vector plist = n.controller.pEngine.getPolicyList("");
                 (new Thread(new PolicyBrowser(plist))).start();
                 browserRunning = true;
@@ -69,7 +71,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
         eventQueue = new PriorityBlockingQueue<Event>(100);
 		localSphereManager.queueEvent(new RegistryEvent(this));
 		connectionMap = new Hashtable<String, Negotiation>();
-        
+        evtPermit = new Hashtable<SphereID, String>();
         
         // Initialize policy engine parameters
         String argv[] = new String[6];
@@ -131,12 +133,12 @@ public class PolicyManager extends EventReceiver implements Runnable {
                 try{
                     if(certChain.length == 1)
                     {
-                        Negotiation n = new Negotiation(this);
+                        Negotiation n = oneNegThread();
                         n.controller.recordCredentials(aliases[i], certChain[0]);
                     }
                     if(certChain.length > 1)
                     {
-                        Negotiation n = new Negotiation(this);
+                        Negotiation n = oneNegThread();
                         n.controller.recordCredentials(aliases[i], certChain);
                     }
                 } catch(Exception e) {e.printStackTrace();}
@@ -147,10 +149,16 @@ public class PolicyManager extends EventReceiver implements Runnable {
     Negotiation oneNegThread() throws Exception
     {
         Negotiation n;
-        if(!connectionMap.isEmpty())
-            n = (Negotiation) (connectionMap.get(connectionMap.keys().nextElement()));
+        if(nthread == null)
+        {
+            if(!connectionMap.isEmpty())
+                n = (Negotiation) (connectionMap.get(connectionMap.keys().nextElement()));
+            else
+                n = new Negotiation(this);
+            nthread = n;
+        }
         else
-            n = new Negotiation(this);
+            n = nthread;
         return n;
     }
     
@@ -196,17 +204,18 @@ public class PolicyManager extends EventReceiver implements Runnable {
                         Object att = evt.getAttachment();
                         if(att instanceof String)
                         {
-                            PolicyEngine peng;
+                            /*PolicyEngine peng;
                             if(!connectionMap.isEmpty())
                                 peng = ((Negotiation) (connectionMap.get(connectionMap.keys().nextElement()))).controller.pEngine;
                             else
-                                peng = new PolicyEngine("");
+                                peng = new PolicyEngine("");*/
+                            Negotiation n = oneNegThread();
                             String query = att.toString();
                             QueryResult qr;
-                            if(peng.getKB().equals(""))
-                                qr = peng.queryResult(SpherePrefs.getProperty("DefaultPolicyDatabase"),query);
+                            if(n.controller.pEngine.getKB().equals(""))
+                                qr = n.controller.pEngine.queryResult(SpherePrefs.getProperty("DefaultPolicyDatabase"),query);
                             else
-                                qr = peng.queryResult("",query);
+                                qr = n.controller.pEngine.queryResult("",query);
                             // Send a PolicyEvent back to the requestor
                         }
                         else if (att instanceof Event)
@@ -214,48 +223,17 @@ public class PolicyManager extends EventReceiver implements Runnable {
                             // A generic question: can this event be sent to the stated recipient?
                             // If not, is there a replacement to be sent?
                             Event evatt = (Event) att;
-                            if(evatt.getUserType().equals("DoorControl"))
-                                if(evatt.getTypeVal() == EventType.APPLICATION)
-                                {
-                                    if(evatt.getSubTypeVal() == EventSubType.START)
-                                    {
-                                        Negotiation n;
-                                        if(!connectionMap.isEmpty())
-                                            n = (Negotiation) (connectionMap.get(connectionMap.keys().nextElement()));
-                                        else
-                                            n = new Negotiation(this);
-                                        QueryResult qr = n.controller.pEngine.queryResult("","door(D)");
-                                        if(qr.count > 0)
-                                        {
-                                            n.controller.pEngine.addStatement("openD('" + qr.result[0].get("D") + "')");
-                                            if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Door '" + qr.result[0].get("D") + "' opened");
-                                        }
-                                    }
-                                    else if(evatt.getSubTypeVal() == EventSubType.STOP)
-                                    {
-                                        Negotiation n;
-                                        if(!connectionMap.isEmpty())
-                                            n = (Negotiation) (connectionMap.get(connectionMap.keys().nextElement()));
-                                        else
-                                            n = new Negotiation(this);
-                                        QueryResult qr = n.controller.pEngine.queryResult("","door(D)");
-                                        if(qr.count > 0)
-                                        {
-                                            n.controller.pEngine.removeStatement("openD('" + qr.result[0].get("D") + "')");
-                                            if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Door '" + qr.result[0].get("D") + "' closed");
-                                        }
-                                    }
-                                }
+                            (new EventPolicyMediator(evatt,this)).start();
                         }
                         continue;
                     }
                     if(evt.getSubTypeVal() == EventSubType.REQUEST && (evt.eventproducer.equals(localSphereManager.sid)))
                     {
-                        Negotiation n;
-                        if(!connectionMap.isEmpty())
+                        Negotiation n = oneNegThread();
+                        /*if(!connectionMap.isEmpty())
                             n = (Negotiation) (connectionMap.get(connectionMap.keys().nextElement()));
                         else
-                            n = new Negotiation(this);
+                            n = new Negotiation(this);*/
                         Object ratt = evt.getAttachment();
                         Vector plist;
                         if(ratt == null)
@@ -274,11 +252,11 @@ public class PolicyManager extends EventReceiver implements Runnable {
                         Vector ulist = (Vector)((PolicyEvent)evt).getAttachment();
                         Vector add = (Vector) ulist.elementAt(0);
                         Vector rem = (Vector) ulist.elementAt(1);
-                        Negotiation n;
-                        if(!connectionMap.isEmpty())
+                        Negotiation n = oneNegThread();
+                        /*if(!connectionMap.isEmpty())
                             n = (Negotiation) (connectionMap.get(connectionMap.keys().nextElement()));
                         else
-                            n = new Negotiation(this);
+                            n = new Negotiation(this);*/
                         for(int i=0;i<rem.size();i++)
                             n.controller.pEngine.removeStatement(rem.elementAt(i).toString());
                         for(int i=0;i<add.size();i++)
@@ -407,11 +385,11 @@ public class PolicyManager extends EventReceiver implements Runnable {
                     if(seresp.getSubTypeVal() == EventSubType.REQUEST)
                     {
                         //Later on, we will see how PolicyManager can mediate state requests too.
-                        Negotiation n;
-                        if(!connectionMap.isEmpty())
+                        Negotiation n = oneNegThread();
+                        /*if(!connectionMap.isEmpty())
                             n = (Negotiation) (connectionMap.get(connectionMap.keys().nextElement()));
                         else
-                            n = new Negotiation(this);
+                            n = new Negotiation(this);*/
                         // THIS is a HACK. Only for testing purposes.
                         Object opair = seresp.getAttachment();
                         if(opair instanceof String[])
@@ -453,11 +431,13 @@ public class PolicyManager extends EventReceiver implements Runnable {
                         String[] loc = (String[])(le.getAttachment());
                         if(Debug.on)
                             Debug.println(ModuleName, Debug.INFO, "New Location is " + loc[0] + " in the " + loc[1] + " network");
-                        Collection<Negotiation> negs = connectionMap.values();
+                        Negotiation n = oneNegThread();
+                        n.controller.updateLocation(loc);
+                        /*Collection<Negotiation> negs = connectionMap.values();
                         if(negs.isEmpty())
                             (new Negotiation(this)).controller.updateLocation(loc);
                         else
-                            negs.iterator().next().controller.updateLocation(loc);
+                            negs.iterator().next().controller.updateLocation(loc);*/
                         locationKnown = true;
                     }
                     if(le.getSubTypeVal() == EventSubType.REFRESH)
@@ -467,11 +447,13 @@ public class PolicyManager extends EventReceiver implements Runnable {
                             String[] loc = (String[])(le.getAttachment());
                             if(Debug.on)
                                 Debug.println(ModuleName, Debug.MOREINFO, "New Location is " + loc[0] + " in the " + loc[1] + " network");
-                            Collection<Negotiation> negs = connectionMap.values();
+                            Negotiation n = oneNegThread();
+                            n.controller.updateLocation(loc);
+                            /*Collection<Negotiation> negs = connectionMap.values();
                             if(negs.isEmpty())
                                 (new Negotiation(this)).controller.updateLocation(loc);
                             else
-                                negs.iterator().next().controller.updateLocation(loc);
+                                negs.iterator().next().controller.updateLocation(loc);*/
                             locationKnown = true;
                         }
                     }
