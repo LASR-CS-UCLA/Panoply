@@ -204,6 +204,9 @@ class PolicyEngine
      */
     public boolean replaceStatement(String fact)
     {
+        // Test if 'fact' is already present; clause_property(..., fact) checks whether 'fact' is a clause with no body
+        if(present(fact))
+            return true;
         String qfa = "functor((" + fact + "),F,A)";
         QueryResult qfar = queryResult("",qfa);
         if(qfar.count != 1)
@@ -1946,10 +1949,19 @@ class PolicyEngine
     
     public boolean checkConsistency(String kb, String s1, String s2)
     {
-        // Check whether or not s1 and s2 are consistent with one another
-        // within my local database and policy 'kb'; meant to check whether
-        // offers are consistent with requests, if not consistent, return
-        // policies that have yet to be satisfied.
+        /* Check whether or not s1 and s2 are consistent with one another
+         * within my local database and policy 'kb'; meant to check whether
+         * offers are consistent with requests, if not consistent, return
+         * policies that have yet to be satisfied.
+         */
+        if(!kb.equals(""))
+        {
+            String currkb = getKB();
+            if(!currkb.equals(kb))
+                queryResult(kb,"");
+        }
+        
+        
         return true;
     }
 

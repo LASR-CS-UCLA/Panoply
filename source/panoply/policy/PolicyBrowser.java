@@ -163,6 +163,7 @@ public class PolicyBrowser extends SphereApp implements Runnable {
         list.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
         list.setOpaque(true);
         list.setPreferredSize(new Dimension(700,400));
+        //list.setSize(new Dimension(700,400));
         dtm.addColumn("Policy Goal");
         dtm.addColumn("");
         dtm.addColumn("Policy Conditions");
@@ -325,6 +326,7 @@ public class PolicyBrowser extends SphereApp implements Runnable {
         change.add(reset);
         
         frame.setPreferredSize(new Dimension(700,480));
+        //frame.setSize(new Dimension(700,480));
         frame.setLayout(new BorderLayout());
         frame.add(list, BorderLayout.CENTER);
         frame.add(action, BorderLayout.PAGE_END);
