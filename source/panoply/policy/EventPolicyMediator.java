@@ -19,14 +19,16 @@ public class EventPolicyMediator extends Thread
 {
     static final String ModuleName = "EventPolicyMediator";
     static Event currEvent;
+    static SphereID currEventRecipient;
     PolicyManager pm;
     
     /**
      * 
      */
-    public EventPolicyMediator(Event evt, PolicyManager polm)
+    public EventPolicyMediator(SphereID id, Event evt, PolicyManager polm)
     {
         super();
+        currEventRecipient = id;
         currEvent = evt;
         pm = polm;
     }
@@ -47,7 +49,7 @@ public class EventPolicyMediator extends Thread
             {
                 synchronized(evtPermit)
                 {
-                    evtPermit.put(currEvent.eventproducer,"yes");
+                    evtPermit.put(currEventRecipient,"yes");
                     evtPermit.notifyAll();
                 }
             }
@@ -55,7 +57,7 @@ public class EventPolicyMediator extends Thread
             {
                 synchronized(evtPermit)
                 {
-                    evtPermit.put(currEvent.eventproducer,"no");
+                    evtPermit.put(currEventRecipient,"no");
                     evtPermit.notifyAll();
                 }
                 return;
