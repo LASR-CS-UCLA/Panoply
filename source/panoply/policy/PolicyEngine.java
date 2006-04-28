@@ -95,7 +95,7 @@ class PolicyEngine
             QueryResult pres = queryResult("","clause((" + head + "),P,Ref)");
             for(int i=0;i<pres.count;i++)
             {
-                String bod = pres.result[0].get("P").toString();
+                String bod = pres.result[i].get("P").toString();
                 if(identicalTerms(body,bod))
                     return true;
             }
@@ -1960,7 +1960,12 @@ class PolicyEngine
             if(!currkb.equals(kb))
                 queryResult(kb,"");
         }
+        // Check if s1 and s2 together return one or more solutions.
+        // If s2 is empty or null, check if s2 is consistent with the database so far.
         
+        // How can two statements be inconsistent?
+        // One must prove the negative of the other. Therefore, we need a way to assert of derive negatives
+        // rather than just use negation by failure.
         
         return true;
     }
