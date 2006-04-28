@@ -194,10 +194,12 @@ public class PolicyManager extends EventReceiver implements Runnable {
                                 browserRunning = true;
                             } catch(Exception e) {e.printStackTrace();}
                         }
+                        continue;
                     }
                     if(evt.getSubTypeVal() == EventSubType.STOP && evt.eventproducer.equals(localSphereManager.sid))
                     {
                         browserRunning = false;
+                        continue;
                     }
                     if(evt.getSubTypeVal() == EventSubType.QUERY && evt.eventproducer.equals(localSphereManager.sid))
                     {

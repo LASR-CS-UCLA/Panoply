@@ -165,6 +165,13 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
     }
 
     public void shutdown() {
+        try {
+        if(ois!=null) { ois.close(); ois = null; }
+        if(oos!=null) { oos.close(); oos = null; }
+        } catch (IOException ie) {
+            ie.printStackTrace();
+            
+        }
         killed = true;
         ashthread.interrupt();
     }
