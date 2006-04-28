@@ -220,12 +220,14 @@ public class PolicyManager extends EventReceiver implements Runnable {
                                 qr = n.controller.pEngine.queryResult("",query);
                             // Send a PolicyEvent back to the requestor
                         }
-                        else if (att instanceof Event)
+                        else if (att instanceof Vector)
                         {
                             // A generic question: can this event be sent to the stated recipient?
                             // If not, is there a replacement to be sent?
-                            Event evatt = (Event) att;
-                            (new EventPolicyMediator(evatt,this)).start();
+                            Vector atv = (Vector) att;
+                            SphereID id = (SphereID) atv.elementAt(0);
+                            Event evatt = (Event) atv.elementAt(1);
+                            (new EventPolicyMediator(id,evatt,this)).start();
                         }
                         continue;
                     }
