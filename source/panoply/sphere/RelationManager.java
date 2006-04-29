@@ -420,11 +420,11 @@ public class RelationManager extends EventReceiver implements Runnable {
 			elems = parents.elements();
 			while (elems.hasMoreElements()) {
 				SphereHandle sh = (SphereHandle) elems.nextElement();
-				// TODO: protect virtual handles
+				
 				if (sh.getExternal() == null)
 					continue;
-				if (sh.getExternal().equals(net)
-						|| sh.getInternal().equals(net)) {
+				if (   sh.getExternal().equals(net)
+			        || sh.getInternal().equals(net)) {
 					if (Debug.on) {
 						Debug.println("RelationManager", Debug.INFO, "----");
 						Debug.println("RelationManager", Debug.INFO,
@@ -436,23 +436,33 @@ public class RelationManager extends EventReceiver implements Runnable {
 								sh.getExternal().gwString());
 						Debug.println("RelationManager", Debug.INFO,
 								sh.getInternal().gwString() + "\n----");
-					}
+					} 
 					return true;
+				} else {
+					if(Debug.on) Debug.println("RelationManager",Debug.INFO,
+							net.gwString() + " does not equal " + sh.getExternal().gwString());
+					
+					
 				}
 			}
 		}
 		// TODO: Fix Children active handle checks
+		//What's wrong with them?
+		//Exception in thread "Thread-8" java.lang.AssertionError
+		//at panoply.sphere.RelationManager.hasActiveHandle(RelationManager.java:454)
+		//at panoply.sphere.MembershipManager.run(MembershipManager.java:249)
+		//at java.lang.Thread.run(Thread.java:595)
 		/*
-		 * synchronized (children) { elems = children.elements();
-		 * 
-		 * while (elems.hasMoreElements()) { SphereHandle sh = (SphereHandle)
-		 * elems.nextElement(); assert(sh.getExternal()!=null);
-		 * assert(sh.getInternal()!=null); if (sh.getExternal().equals(net) ||
-		 * sh.getInternal().equals(net)) { if(Debug.on) { Debug.print("----");
-		 * Debug.print(net.gwString() + " is matched by one of:");
-		 * Debug.print(sh.getSphereid() + " is active: " + sh.isActive());
-		 * Debug.print(sh.getExternal().gwString());
-		 * Debug.print(sh.getInternal().gwString() + "\n----"); } return true } } }
+		  synchronized (children) { elems = children.elements();
+		  
+		  while (elems.hasMoreElements()) { SphereHandle sh = (SphereHandle)
+		  elems.nextElement(); assert(sh.getExternal()!=null);
+		  assert(sh.getInternal()!=null); if (sh.getExternal().equals(net) ||
+		  sh.getInternal().equals(net)) { if(Debug.on) { Debug.print("----");
+		  Debug.print(net.gwString() + " is matched by one of:");
+		  Debug.print(sh.getSphereid() + " is active: " + sh.isActive());
+		  Debug.print(sh.getExternal().gwString());
+		  Debug.print(sh.getInternal().gwString() + "\n----"); } return true; } } }
 		 */
 		return false;
 	}
@@ -628,6 +638,26 @@ public class RelationManager extends EventReceiver implements Runnable {
 		return null;
 	}
 	
+	SphereHandle findExactHandle(SphereID sid) {
+		Enumeration handles;
+		synchronized (parents) {
+			handles = parents.elements();
+			while (handles.hasMoreElements()) {
+				SphereHandle shandle = (SphereHandle) handles.nextElement();
+				if(shandle.sphereid.equals(sid))
+					return shandle;
+			}
+		}
+		synchronized (children) {
+			handles = children.elements();
+			while (handles.hasMoreElements()) {
+				SphereHandle shandle = (SphereHandle) handles.nextElement();
+				if(shandle.sphereid.equals(sid))
+					return shandle;
+			}
+		}
+		return null;
+	}
 	public void printInterests(String target) {
 		
 		Enumeration<EventReceiver> handles;

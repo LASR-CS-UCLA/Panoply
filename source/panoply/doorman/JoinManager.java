@@ -97,6 +97,11 @@ public class JoinManager {
 
                         //send an event to our sphere manager indicating a successful sphere connection
                         sh.setInternal(je_resp.getNetwork());
+						
+						//make sure these are consistent
+						//TODO: clean this up - kfe
+						sh.getExternal().setNetworkName(je_resp.getNetwork().networkName());
+						
 						if(Debug.on) Debug.println("JoinManager",Debug.INFO,"	 info " + je_resp.getNetwork());
                         sh.setSphereid(je_resp.eventproducer);
 						if(Debug.on) Debug.println("JoinManager",Debug.INFO,"Got sphere ID " + je_resp.eventproducer);

@@ -327,7 +327,6 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 		return !killed;
 	}
 		
-
-	    
+	
 	 
 }

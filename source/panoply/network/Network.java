@@ -172,7 +172,19 @@ public class Network implements Serializable {
     	   n.networkname.equals(networkname) &&
     	   n.isInfrastructure == isInfrastructure &&
     	   macaddrsequal && networkEquals(n)) return true;
-    	return false;
+		
+		/*
+		System.out.println(n.networkdesc + "," + networkdesc);
+		System.out.println(n.networktype + "," + networktype);
+		System.out.println(n.port + "," + port);
+		System.out.println(n.channel + "," + channel);
+		System.out.println(n.networkname + "," + networkname);
+		System.out.println(n.isInfrastructure + "," + isInfrastructure);
+		System.out.println(n.macaddr + "," + macaddr);
+		//System.out.println(n.getGateway().toString() + "," + getGateway().toString());
+		*/
+		
+		return false;
     }
     
     public void setisInfrastructure(boolean isisInfrastructure) {

@@ -99,7 +99,14 @@ import panoply.utils.debug.Debug;
  * threshold has been passed and there have been no new election messages, we
  * check to see if we're connect to the zone leader. If not, we try to establish
  * that connection. If we are, we see if we have any broadcast relations that
- * are not necessary
+ * are not necessary. That is, we want to identify the set of relatives that
+ * - only participate in common memberships with elected leaders
+ * - are in the local broadcast zone
+ * - and are not the leader
+ * - are not interesting for some other reason? (maintained connection, etc.) 
+ *		-maintained connections
+ * 		
+ * 
  *  -- If we are not the local broadcast leader, discontinue advertisement
  * beacons. Note: If we're in ad hoc mode, we may be ordered back into
  * advertising mode later...
@@ -131,7 +138,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 	boolean killed = false;
 	static Thread mmthread = null;
 	
-	static long ELECTIONTHRESHOLD = 5000;
+	static long ELECTIONTHRESHOLD = 3000;
 	
 	//EventQueue
 	
@@ -142,9 +149,6 @@ public class MembershipManager extends EventReceiver implements Runnable{
 		this.rm = rm;
 	}
 	
-		
-	
-
 	public void run() {
 		while(sm == null || rm == null) try {
 			Thread.sleep(500);
@@ -165,6 +169,8 @@ public class MembershipManager extends EventReceiver implements Runnable{
 			evt = eventQueue.poll();
 			if(evt == null) {
 				result.clear(); //empty out the vector in case we need it
+				
+				//MEMBERSHIP MAINTENANCE
 				synchronized(memberships) {
 					membersize = memberships.size();
 				}
@@ -203,7 +209,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 					       membership.members.size()>1 &&
 					       sm.netif.hasMultipleBcastContacts(membership.members,result)) {
 							//Okay, we know of two or more members in the subnet
-							//time for an election
+							//DISCOVERY ----> ELECTION
 							membership.state = SphereMembership.ELECTION;
 							if(!membership.hasZoneLeader) {
 								//push our stability metric, or the best metric
@@ -242,7 +248,36 @@ public class MembershipManager extends EventReceiver implements Runnable{
 							}
 							else {
 								membership.state = SphereMembership.FOLLOWER;
+								
 								Debug.println("MembershipManager",Debug.INFO,"We are a follower for membership " + membership.sphereid.readablename);
+								//Make sure we're connected to the new leader 
+								System.out.println(membership.zoneLeader.getExternal());
+								if(rm.hasActiveHandle(membership.zoneLeader.getExternal())) {
+										Debug.println("MembershipManager",Debug.INFO,"We are connected to leader " + membership.zoneLeader.sphereid.readablename);
+										for(int m=0;m<membership.members.size();m++)
+											if(!membership.members.elementAt(m).equals(membership.zoneLeader))
+												membership.members.elementAt(m).decrementValue();
+											}	
+								else  {
+									Debug.println("MembershipManager",Debug.INFO,"We are not connected to leader " + membership.zoneLeader.sphereid.readablename);
+									//queue a JoinEvent for the leader
+									System.out.println("Trying to join " + membership.zoneLeader.getExternal().gwString());
+									sm.queueEvent(new JoinEvent(membership.zoneLeader.getExternal()));
+								}
+							}
+						continue; //continue membership management
+						} //end of election timeout
+						
+						if(membership.state == SphereMembership.FOLLOWER) {
+							//if we're connected to our zone leader
+							SphereHandle lhandle = rm.findExactHandle(membership.zoneLeader.sphereid);
+							
+							if(lhandle!=null) { //we are connected
+								//result = membership.members;
+								for(int m=0;m<membership.members.size();m++)
+									if(membership.members.elementAt(m).getValue()==0) {
+										membership.members.elementAt(m).disconnect();
+									}
 							}
 							
 						}
@@ -258,6 +293,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 								mme.getMembershipID().readablename + " with bind time of " + mme.getLeaderBindTime());
 						
 						SphereMembership membership = getMembership(mme.getMembershipID());
+						
 						if(membership.state == SphereMembership.DISCOVERY) membership.state = SphereMembership.ELECTION;	
 						
 						if(membership.hasZoneLeader) {
@@ -273,6 +309,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 								
 								System.out.println("Accepting new leader, relaying: " + membership.zoneLeader.sphereid.readablename);
 								SphereHandle member = getMember(membership,evt.eventproducer);
+								synchronized(membership) {
 								for(int m = 0;m<membership.members.size();m++) {
 									SphereHandle memberhandle = membership.members.elementAt(m);	
 									if(memberhandle.equals(member)) continue;
@@ -280,11 +317,12 @@ public class MembershipManager extends EventReceiver implements Runnable{
 										memberhandle.queueEvent(
 												new MembershipManagementEvent(membership.zoneLeader,membership.sphereid, membership.bindTime,MembershipManagementEvent.ZONELEADERPROPOSAL));
 									}
+								}
 							} else if(!mme.getLeader().equals(membership.zoneLeader)) { //our leader is better
 									System.out.println("Rejecting leadership suggestion, our leader is better");
 									SphereHandle member = getMember(membership,evt.eventproducer);
 									member.queueEvent(
-												new MembershipManagementEvent(membership.zoneLeader,membership.sphereid, lastRebindTime,MembershipManagementEvent.ZONELEADERPROPOSAL));
+											new MembershipManagementEvent(membership.zoneLeader,membership.sphereid, lastRebindTime,MembershipManagementEvent.ZONELEADERPROPOSAL));
 							}
 						} 
 						
@@ -296,7 +334,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 								membership.hasZoneLeader = true;
 								SphereHandle me = new SphereHandle();
 								me.setSphereid(sm.sid);
-								me.setExternal(sm.isi.getISInet());
+								me.setExternal(sm.esi.getEsinet());
 								membership.zoneLeader = me;
 								membership.isZoneLeader = true;
 								membership.bindTime = lastRebindTime;
@@ -393,6 +431,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 						
 						SphereHandle sh = (SphereHandle) evt.getAttachment();
 						
+						
 						if(sh.sphereid == null) { 
 							if(Debug.on) Debug.println("MembershipManager", Debug.WARNING,
 									"Received SphereHandle does not have a sphereID");
@@ -400,13 +439,17 @@ public class MembershipManager extends EventReceiver implements Runnable{
 						}
 						
 						boolean added = false;
+						
+						if(!sm.netif.isInSubnet(sh.external.getGateway())) sh.incrementValue();
+						
 						for(int i = 0;i<sh.sphereid.memberships.length;i++) {
 							
-							//Look up the membership info
+							//See if we know anything about the advertised 
+							//memberships
 							
 							smember = getMembership(sh.sphereid.memberships[i]);
 	
-							
+							//if we do...
 							if(smember!=null) {
 								
 								//only add COMM handles if they actually are in our 
@@ -419,9 +462,29 @@ public class MembershipManager extends EventReceiver implements Runnable{
 								}
 								//Add the membership to the SphereHandle
 								sh.addMembership(smember);
+								if(smember.state == SphereMembership.DISCOVERY) sh.incrementValue();
 								
-								//If this sphere participates in one of our known
-								//memberships, add it to the membership structure
+								//Ongoing election
+								else if(smember.state == SphereMembership.ELECTION) {
+									sh.incrementValue();
+								}
+								
+								else if(smember.state == SphereMembership.FOLLOWER) {
+										if(smember.zoneLeader.sphereid.equals(sh.sphereid)) { 
+											sh.incrementValue();
+											synchronized(smember) {
+												//our leader has arrived, decrement follower value
+												for(int m = 0;m<smember.members.size();m++)
+													smember.members.elementAt(m).decrementValue();
+										}
+									} //incoming is the leader
+										else {
+											//respond back with leader info?
+											
+										}
+								} //end of follower
+								
+								//add handle to membership structure
 								added = true;
 								smember.addMember(sh,0);
 								rm.addMember(smember,sh);

@@ -37,6 +37,7 @@ implements Serializable, Runnable {
 	transient Thread hbthread; // heartbeat thread
 	transient protected HeartBeatMonitor hbmonitor = null; // monitor
 	transient public long heartbeattime = 0;
+	transient int value = 0;
 	
 	Vector<SphereMembership> memberships = new Vector<SphereMembership>();
 	transient Vector<SphereHandle> members = new Vector<SphereHandle>();
@@ -381,6 +382,20 @@ implements Serializable, Runnable {
 	
 	public void addMembership(SphereMembership membership) {
 		memberships.add(membership);
+	}
+	
+	public int getValue() {
+		return value;
+	}
+	
+	public int incrementValue() {
+		value++;
+		return value;
+	}
+	
+	public int decrementValue() {
+		value--;
+		return value;
 	}
 	
 }
