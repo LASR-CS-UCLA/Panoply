@@ -26,7 +26,7 @@ public class SphereID implements Serializable {
 	protected InetAddress ip;
 	protected int port;
 	protected transient static SphereID localSID = null;
-	
+	private int code = 0;
     String sphereVMID = SpherePrefs.getProperty("SphereVMID");
      
     public SphereID(String name) {
@@ -36,6 +36,7 @@ public class SphereID implements Serializable {
             SpherePrefs.setProperty("SphereVMID",sphereVMID);
         }
         fullname = name + ":" + sphereVMID;
+		code = fullname.hashCode();
     }
     
     public SphereID(String name, String sclass) {
@@ -46,6 +47,7 @@ public class SphereID implements Serializable {
             SpherePrefs.setProperty("SphereVMID",sphereVMID);
         }
         fullname = name + ":" + sphereVMID;
+		code = fullname.hashCode();
     }
     
     public String toString() {
@@ -59,12 +61,16 @@ public class SphereID implements Serializable {
     public boolean equals(Object o) {
 		
     	SphereID test = (SphereID) o;
-    	assert(test!=null);
+    	if(test.code == code) return true;
+		return false;
+		/*
+		assert(test!=null);
 		assert(test.fullname!=null);
-		assert(this.fullname!=null);
+		assert(this.fullname!=null)
+		;
         if(test.fullname.equals(this.fullname)) return true;
             return false;   
-        
+        */
         
     	}
 	

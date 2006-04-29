@@ -63,7 +63,7 @@ public class SphereMembership implements Serializable {
 	static int FOLLOWER = 3;
 	static int ELECTION = 4;
 	
-	static int SLEEP_VARIANCE = 5000; //milliseconds we might wait
+//	static int SLEEP_VARIANCE = 5000; //milliseconds we might wait
 
 	//MembershipThread
 	
