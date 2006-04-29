@@ -462,7 +462,12 @@ public class MembershipManager extends EventReceiver implements Runnable{
 								}
 								//Add the membership to the SphereHandle
 								sh.addMembership(smember);
-								if(smember.state == SphereMembership.DISCOVERY) sh.incrementValue();
+								
+								//if we are either the leader, or in discovery
+								//increase the value of this connection
+								if(	   smember.state == SphereMembership.DISCOVERY 
+									|| smember.state == SphereMembership.LEADER) 
+									sh.incrementValue();
 								
 								//Ongoing election
 								else if(smember.state == SphereMembership.ELECTION) {
