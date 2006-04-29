@@ -268,6 +268,8 @@ public class MembershipManager extends EventReceiver implements Runnable{
 						continue; //continue membership management
 						} //end of election timeout
 						
+						
+						//PRUNE ZERO WEIGHT CONNECTIONS
 						if(membership.state == SphereMembership.FOLLOWER) {
 							//if we're connected to our zone leader
 							SphereHandle lhandle = rm.findExactHandle(membership.zoneLeader.sphereid);
@@ -276,6 +278,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 								//result = membership.members;
 								for(int m=0;m<membership.members.size();m++)
 									if(membership.members.elementAt(m).getValue()==0) {
+										System.out.println("Disconnecting " + membership.members.elementAt(m).sphereid.toString());
 										membership.members.elementAt(m).disconnect();
 									}
 							}

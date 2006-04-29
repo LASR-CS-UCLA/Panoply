@@ -398,6 +398,10 @@ implements Serializable, Runnable {
 		return value;
 	}
 	
+	public String toString() {
+		return sphereid.toString() + " (" + value + ")";
+	}
+	
 }
 
 class HeartBeatMonitor implements Runnable {
