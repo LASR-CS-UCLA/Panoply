@@ -1259,21 +1259,6 @@ class Controller
             {
                 String roff = reqst.nextToken();
                 rex.addElement(roff);
-                /*if(Debug.on)
-                {
-                    if(offer.equals("true"))
-                    {
-                        Debug.println("Controller: Received offer: " + roff);
-                        Vector v = off.extras(id);
-                        Debug.println("Controller: Number of Extras: " + v.size());
-                        for(int exi=0;exi<v.size();exi++)
-                        {
-                            Object exx = v.elementAt(exi);
-                            if(exx instanceof Certificate)
-                                Debug.println("Controller: Certificate: " + (Certificate)exx);
-                        }
-                    }
-                }*/
             }
 
             String reqm = (String) requestsMade.remove(java.lang.Integer.toString(id));
