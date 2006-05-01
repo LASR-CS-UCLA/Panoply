@@ -22,10 +22,12 @@ import java.util.*;
 
 import panoply.sphere.SpherePrefs;
 import panoply.utils.StringOps;
+import panoply.utils.debug.Debug;
 import jpl.*;
 
 class PolicyEngine
 {
+    static final String ModuleName = "PolicyManagerEngine";
     // Investigate whether the following need to be static.
 	static String knowledgeBase = ""; //Prolog file containing facts and rules
 	QueryResult tempQueryResult;
@@ -35,7 +37,23 @@ class PolicyEngine
 	public void setKB(String filename)
 	{
 		knowledgeBase = filename;
-        Query q = new Query("clause(init,Body)");
+        String initFile = SpherePrefs.getProperty("PolicyInitDatabase");
+        if(initFile == null || initFile.equals(""))
+        {
+            if(Debug.on)
+                Debug.println(ModuleName,Debug.WARNING,"No initialization files found for policy");
+            return;
+        }
+        Query q = new Query("consult('" + initFile + "')");
+        q.oneSolution();
+        q = new Query("clause(initialize,Body)");
+        while(q.hasMoreSolutions())
+        {
+            Hashtable h = q.nextSolution();
+            String s = h.get("Body").toString();
+            queryResult("",s);
+        }
+        /*Query q = new Query("clause(init,Body)");
         if(q.hasSolution())
         {
             q = new Query("init");
@@ -47,7 +65,7 @@ class PolicyEngine
                 String s = h.get("Body").toString();
                 queryResult("",s);
             }
-        }
+        }*/
 	}
 	
 	public String getKB()
@@ -1962,9 +1980,21 @@ class PolicyEngine
         }
         // Check if s1 and s2 together return one or more solutions.
         // If s2 is empty or null, check if s2 is consistent with the database so far.
+        if(s2 == null || s2.equals(""))
+        {
+            
+        }
+        else
+        {
+            String query = "(" + s1 + "),(" + s2 + ")";
+            QueryResult qr = queryResult("",query);
+            if(qr.count < 0)
+                return false;
+            
+        }
         
         // How can two statements be inconsistent?
-        // One must prove the negative of the other. Therefore, we need a way to assert of derive negatives
+        // One must prove the negative of the other. Therefore, we need a way to assert or derive negatives
         // rather than just use negation by failure.
         
         return true;
