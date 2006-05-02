@@ -24,6 +24,7 @@ public class ISISocketListener implements Runnable {
 	SphereManager sm;
 	protected boolean killed = false;
 	Thread islthread;
+	static int counter = 0 ;
 	
 	public ISISocketListener(ServerSocket ss, SphereManager spheremgr) {
 		ssock = ss;
@@ -45,7 +46,7 @@ public class ISISocketListener implements Runnable {
 			try {
 				sock = (SSLSocket) ssock.accept();
 				session = new ISISession(sock, sm);
-				t = new Thread(session);
+				t = new Thread(session,"ISISession " + sock.getInetAddress().getHostAddress() + " - " + (counter++));
 				t.start();
 			} catch (SocketTimeoutException ste) {
 					

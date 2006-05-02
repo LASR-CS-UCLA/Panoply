@@ -82,11 +82,14 @@ public class ISISession implements Runnable {
                 // Received message triggers NEGOTIATION as the host
                 try{
                     joinApprove = negotiate(ois, oos, je_query);
-                    //joinApprove = true;
+	                
+					//joinApprove = true;
                 } catch(Exception e) {e.printStackTrace();}
 
                 if(joinApprove)
                 {
+					if(Debug.on)
+	                    Debug.println("ISISession",Debug.INFO,"Negotiation succeeded");
                     //create response with embedded ISI info
                     je_resp = new JoinEvent(EventSubType.SUCCESS);
                     je_resp.setAttachment(sm.sid);
@@ -103,7 +106,9 @@ public class ISISession implements Runnable {
                 }
                 else
                 {
-                    je_resp = new JoinEvent(EventSubType.FAILURE);
+					if(Debug.on)
+	                    Debug.println("ISISession",Debug.INFO,"Negotiation failed");
+					je_resp = new JoinEvent(EventSubType.FAILURE);
                     je_resp.setAttachment(sm.sid);
                     
                     //push event out to the supplicant

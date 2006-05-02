@@ -791,6 +791,9 @@ class ConnectThread implements Runnable {
 				// Adding policy (negotiation) info to the Join Event
 				SphereID destID = sh.getSphereid();
 				try {
+					assert(rm!=null);
+					assert(rm.sm!=null);
+					assert(rm.sm.policymanager!=null);
 					je_query = rm.sm.policymanager.prepare(je_query, destID);
 				} catch (Exception e) {
 					e.printStackTrace();
@@ -850,8 +853,7 @@ class ConnectThread implements Runnable {
 						oldparent.disconnect();
 						rm.parents.remove(idx);
 					}
-				} else
-					// Finalize Policy Manager state after successful join
+				} else // Finalize Policy Manager state after successful join
 					rm.sm.policymanager.updateRelation(destID,
 							MemberEvent.PARENT, 0);
 				synchronized (rm.parents) {
