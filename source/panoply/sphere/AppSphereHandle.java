@@ -111,7 +111,8 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
         	evt = queuedevents.poll();
             if(evt!=null) {
                 try {
-                    oos.writeObject(evt);
+                    assert(oos!=null);
+					oos.writeObject(evt);
                     oos.flush();
                     //bos.flush();
                     //sock.getOutputStream().flush();
@@ -122,7 +123,7 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
                         e.printStackTrace();
                 }
             }
-        } while (evt!=null);
+        } while (evt!=null && oos!=null);
     }
     
     //watch the input stream for any incoming objects

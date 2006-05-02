@@ -804,7 +804,17 @@ class ConnectThread implements Runnable {
 				if (Debug.on)
 					Debug.println(rm.ModuleName, Debug.EXTRAINFO,
 					"Written out join object");
-				Event ob = (Event) ois.readObject();
+				Event ob = null;
+				try { 
+					ob = (Event) ois.readObject();
+				} catch (EOFException ee) { 
+					//The stream died
+					if(Debug.on) Debug.println("RelationManager",Debug.WARNING,
+							"Exception connecting to " + destID.readablename);
+					ee.printStackTrace();
+					
+					
+				}
 				// Receiving JOIN reply in the form of a working sphere handle
 				if (ob instanceof JoinEvent)
 					je_resp = (JoinEvent) ob;
