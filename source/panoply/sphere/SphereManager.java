@@ -86,6 +86,10 @@ public class SphereManager extends EventReceiver implements Runnable {
 		sid.port = esi.getPort();
 		System.out.println("Setting SID IP to " + sid.ip.getHostAddress() +":"+sid.port);
 		
+		//		Create and start PolicyManager
+	    policymanager = new PolicyManager(this);
+
+		
 		//Create and start RelationManager
         relationmanager = new RelationManager(this);
         
@@ -93,9 +97,7 @@ public class SphereManager extends EventReceiver implements Runnable {
 		membershipmanager = new MembershipManager(this,relationmanager);
 		
         
-        //Create and start PolicyManager
-	    policymanager = new PolicyManager(this);
-
+        
         
         //Create and start SphereCache
         spherecache = new SphereCache(this);
