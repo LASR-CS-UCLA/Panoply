@@ -19,9 +19,6 @@ import panoply.network.Network;
 import panoply.utils.NetworkMessage;
 import panoply.utils.debug.Debug;
 
-
-
-
 //Look at our membership information
 //Look at our current relations
 //Figure out if we need to be looking for our groups
@@ -193,6 +190,8 @@ public class MembershipManager extends EventReceiver implements Runnable{
 							//contact the discovered entity
 							if(membership.discover && 
 									(!membership.advertising || ouraddr.compareTo(contact.toString())>0)) {
+								
+								
 								if(Debug.on) Debug.println(
 										"MembershipManager",Debug.INFO,
 										"Contacting discovered contact");
@@ -273,13 +272,14 @@ public class MembershipManager extends EventReceiver implements Runnable{
 						if(membership.state == SphereMembership.FOLLOWER) {
 							//if we're connected to our zone leader
 							SphereHandle lhandle = rm.findExactHandle(membership.zoneLeader.sphereid);
-							
+							SphereHandle thandle = null;
 							if(lhandle!=null) { //we are connected
 								//result = membership.members;
 								for(int m=0;m<membership.members.size();m++)
-									if(membership.members.elementAt(m).getValue()==0) {
-										System.out.println("Disconnecting " + membership.members.elementAt(m).sphereid.toString());
-										membership.members.elementAt(m).disconnect();
+									thandle = membership.members.elementAt(m);
+									if(thandle.getValue()==0 && thandle.active) {
+										System.out.println("Disconnecting " + thandle.toString());
+										thandle.disconnect();
 									}
 							}
 							
@@ -399,6 +399,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 					}else if(evt.getSubTypeVal() == EventSubType.UNREGISTER) {
 						//a member has left, update appropriate contact sets
 						SphereHandle sh = (SphereHandle) evt.getAttachment();
+						if(Debug.on) Debug.println("MembershipManager",Debug.INFO,"Unregistering IP " + sh.getExternal().getGateway().getHostAddress());
 						assert(memberships!=null);
 						if(sh==null) {
 							Debug.println("MembershipManager",Debug.WARNING," SphereHandle "+
