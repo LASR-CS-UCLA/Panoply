@@ -2031,6 +2031,12 @@ class PolicyEngine
     public Vector getPolicyList(String filename) throws FileNotFoundException,IOException
     {
         String cfile = SpherePrefs.getProperty("PolicyConsole");
+        if(cfile == null || cfile.equals(""))
+        {
+            if(Debug.on)
+                Debug.println(ModuleName,Debug.WARNING,"No Console specified. Trying to create one in CWD: 'console.pl'");
+            cfile = "console.pl";
+        }
         Query ql = new Query("tell('" + cfile + "'),listing,told");
         if(!(ql.hasSolution()))
             return null;
