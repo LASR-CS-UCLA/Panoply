@@ -158,9 +158,9 @@ public class SphereMembership implements Serializable {
 	public void ageNewContacts() {
 		synchronized(this) {
 			for(InetAddress addr: newcontacts) {
-				newcontacts.remove(addr);
 				contacts.add(addr);
 			}
+			newcontacts.clear();
 		}
 	}
 	

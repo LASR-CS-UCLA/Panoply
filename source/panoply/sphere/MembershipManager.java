@@ -197,12 +197,13 @@ public class MembershipManager extends EventReceiver implements Runnable{
 											"Contacting discovered contact " + contact.getHostAddress());
 									//TODO: port isn't guaranteed to be 1066, needs to be included in beacon
 									sm.queueEvent(new JoinEvent(new Network(contact.getHostAddress()+":1066")));
-									membership.ageNewContacts();
+								
 									membership.hasNewContacts = false;
 								}
 							}
+							membership.ageNewContacts();
 						}
-						}
+					}
 					
 					synchronized(membership) {
 						if(membership.state == SphereMembership.DISCOVERY && 
