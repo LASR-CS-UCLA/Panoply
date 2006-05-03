@@ -174,7 +174,8 @@ public class MembershipManager extends EventReceiver implements Runnable{
 				for(int j = 0; j<membersize; j++) {
 					SphereMembership membership = memberships.elementAt(j);
 					//transition from INITIAL --> DISCOVERY (if discovery is on)
-				
+					
+					
 					if(membership.state == SphereMembership.INITIAL &&
 								 	       membership.discover) {
 						membership.state = SphereMembership.DISCOVERY;
@@ -189,8 +190,8 @@ public class MembershipManager extends EventReceiver implements Runnable{
 								//if we're discovering AND
 								//if we're not advertising, or our IP is greater, 
 								//contact the discovered entity
-								if(membership.discover && 
-										(!membership.advertising || ouraddr.compareTo(contact.toString())>0)) {
+								if(membership.state == SphereMembership.LEADER || (membership.discover && 
+										(!membership.advertising || ouraddr.compareTo(contact.toString())>0))) {
 									
 									if(Debug.on) Debug.println(
 											"MembershipManager",Debug.INFO,
