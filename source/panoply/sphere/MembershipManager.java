@@ -184,22 +184,24 @@ public class MembershipManager extends EventReceiver implements Runnable{
 						
 						String ouraddr = sm.netif.ourip.toString(); 
 						//we've got new contacts
-						for(InetAddress contact : membership.newcontacts) {
-							//if we're discovering AND
-							//if we're not advertising, or our IP is greater, 
-							//contact the discovered entity
-							if(membership.discover && 
-									(!membership.advertising || ouraddr.compareTo(contact.toString())>0)) {
-								
-								if(Debug.on) Debug.println(
-										"MembershipManager",Debug.INFO,
-										"Contacting discovered contact " + contact.getHostAddress());
-								//TODO: port isn't guaranteed to be 1066, needs to be included in beacon
-								sm.queueEvent(new JoinEvent(new Network(contact.getHostAddress()+":1066")));
-								membership.hasNewContacts = false;
+						synchronized(membership) {
+							for(InetAddress contact : membership.newcontacts) {
+								//if we're discovering AND
+								//if we're not advertising, or our IP is greater, 
+								//contact the discovered entity
+								if(membership.discover && 
+										(!membership.advertising || ouraddr.compareTo(contact.toString())>0)) {
+									
+									if(Debug.on) Debug.println(
+											"MembershipManager",Debug.INFO,
+											"Contacting discovered contact " + contact.getHostAddress());
+									//TODO: port isn't guaranteed to be 1066, needs to be included in beacon
+									sm.queueEvent(new JoinEvent(new Network(contact.getHostAddress()+":1066")));
+									membership.ageNewContacts();
+									membership.hasNewContacts = false;
+								}
 							}
 						}
-						
 						}
 					
 					synchronized(membership) {

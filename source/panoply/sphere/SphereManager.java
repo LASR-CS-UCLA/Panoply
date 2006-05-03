@@ -6,6 +6,7 @@
  */
 package panoply.sphere;
 
+import java.net.InetAddress;
 import java.util.Vector;
 
 import javax.net.ssl.SSLContext;
@@ -215,6 +216,12 @@ public class SphereManager extends EventReceiver implements Runnable {
 		}
 	}
 	
+	public boolean hasConnection(InetAddress addr) {
+		
+		return false;
+	}
+	
+	
 	public void addMaintainedConnection(Network net) {
 		maintainedConnections.add(net);
 	}
@@ -246,4 +253,7 @@ public class SphereManager extends EventReceiver implements Runnable {
 	public void setEsi(ExternalSphereInterface esi) {
 		this.esi = esi;
 	}
+	
+
+	
 }
