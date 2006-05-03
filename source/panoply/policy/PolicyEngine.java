@@ -143,7 +143,7 @@ class PolicyEngine
      * this time as dynamic predicates. This is the penalty we have to pay for being
      * able to 'consult' policy database files.
      */
-	public boolean addStatement(String fact)
+	public synchronized boolean addStatement(String fact)
 	{
         // Test if 'fact' is already present; clause_property(..., fact) checks whether 'fact' is a clause with no body
         if(present(fact))
@@ -220,7 +220,7 @@ class PolicyEngine
      * and add this definition. For example, 'localSphereID' or 'negotiator',
      * which can have only one assertion in the database.
      */
-    public boolean replaceStatement(String fact)
+    public synchronized boolean replaceStatement(String fact)
     {
         // Test if 'fact' is already present; clause_property(..., fact) checks whether 'fact' is a clause with no body
         if(present(fact))
@@ -243,7 +243,7 @@ class PolicyEngine
     /* Remove an assertion of 'fact'. If there are other assertions of the same predicate,
      * we reassert them if they are static and have to be abolished.
      */
-    public boolean removeStatement(String fact)
+    public synchronized boolean removeStatement(String fact)
     {
         // If 'fact' is not present, return without doing anything
         if(!present(fact))
@@ -1957,7 +1957,7 @@ class PolicyEngine
      * though the result may not (and need not) be complete. It will make use of ECA
      * (Event-Condition-Action) policies to add or remove statement(s) from the database.
      */
-    public void chainEventAction(String stmt)
+    public synchronized void chainEventAction(String stmt)
     {
         QueryResult body = queryResult("","clause(update,Body)");
         for(int i=0;i<body.count;i++)
