@@ -103,7 +103,7 @@ class PolicyEngine
     /* Check whether or not 'stmt', which may be a fact (clause without body) or a rule (clause with body)
      * is defined in our database
      */
-    boolean present(String stmt)
+    synchronized boolean present(String stmt)
     {
         Compound c = (Compound) Util.textToTerm(getTokens(Util.textToTerm("(" + stmt + ")")).elementAt(0).toString());
         if(c.name().equals(":-"))
@@ -129,7 +129,7 @@ class PolicyEngine
     
     /* Return the head of a clause
      */
-    String headOfClause(String stmt)
+    synchronized String headOfClause(String stmt)
     {
         Compound c = (Compound) Util.textToTerm(getTokens(Util.textToTerm("(" + stmt + ")")).elementAt(0).toString());
         if(c.name().equals(":-"))
@@ -371,7 +371,7 @@ class PolicyEngine
         return true;
     }
     
-	public QueryResult queryResult(String knBase, String query)
+	public synchronized QueryResult queryResult(String knBase, String query)
 	{
         /* Even if no database or repository has been set, facts and rules may have been instantiated dynamically.
          * Only if a database source has been explicitly passed do we set the KB value. Since all queries are run
@@ -1887,7 +1887,11 @@ class PolicyEngine
         }
 	}
 	    
-    public boolean global(String s, String sid)
+    /* 'sid' represents a SphereID.
+     * This method tries to find out if 's' is global in general (if 'sid' is blank),
+     * or if 's' is recognizable to 'sid' (shared namespace).
+     */ 
+    public synchronized boolean global(String s, String sid)
     {
         Term ts = Util.textToTerm(s);
         if(ts.isAtom())
@@ -2028,7 +2032,7 @@ class PolicyEngine
      * Each element in the Vector is either a String (fact) or a Vector (head, clause).
      * Assume filename contains the absolute path.
      */
-    public Vector getPolicyList(String filename) throws FileNotFoundException,IOException
+    public synchronized Vector getPolicyList(String filename) throws FileNotFoundException,IOException
     {
         String cfile = SpherePrefs.getProperty("PolicyConsole");
         if(cfile == null || cfile.equals(""))
