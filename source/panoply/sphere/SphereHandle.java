@@ -442,12 +442,15 @@ class HeartBeatMonitor implements Runnable {
 			if (Debug.on && hbtime > HEARTBEATINTERVAL)
 				Debug.println("HeartBeat",Debug.INFO,handle.toString() + " idle time is " + hbtime);
 			try {
-				if ((hbtime > ((stats.average() + (FUDGEFACTOR * stats.stdev()))))) {
+				if ((hbtime > ((stats.average() + Math.max(FUDGEFACTOR * stats.stdev(),5000))))) {
 					// we've been disconnected
 					if (timingout && !killed) {
 						if (Debug.on)
 							Debug
 							.println("HeartBeat",Debug.WARNING,handle.toString() +" disconnection has occured");
+						if (Debug.on)
+							Debug
+							.println("HeartBeat",Debug.WARNING,"Avg HB: " + stats.average() + ", fudging: " + FUDGEFACTOR*stats.stdev() + " or 5000");
 						handle.disconnect();
 						handle.unregister();
 						kill();
@@ -457,6 +460,9 @@ class HeartBeatMonitor implements Runnable {
 							if (Debug.on)
 								Debug
 								.println("HeartBeat",Debug.INFO, handle.toString() + " timing out.... (one more interval)");
+							if (Debug.on)
+								Debug
+							.println("HeartBeat",Debug.WARNING,"Avg HB: " + stats.average() + ", fudging: " + FUDGEFACTOR*stats.stdev() + " or 5000");
 						}
 					}
 				} else
