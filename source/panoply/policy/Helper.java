@@ -84,6 +84,30 @@ class Queue
     }
 }
 
+class EventTimer extends Thread
+{
+    static final String ModuleName = "EventTimer";
+    long time;
+    EventReceiver erobj;
+    Event evt;
+    
+    public EventTimer(long t, EventReceiver er, Event e)
+    {
+        time = t;
+        erobj = er;
+        evt = e;
+    }
+    
+    public void run()
+    {
+        if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Must send an Event after " + time + " seconds");
+        try{
+            sleep(1000*time);
+        } catch(InterruptedException ie) {}
+        erobj.queueEvent(evt);
+    }
+}
+
 class Helper
 {
     static final String ModuleName = "PolicyManagerHelper";
@@ -178,18 +202,21 @@ class Helper
             String subtype = st.nextToken();
             String usertype = st.nextToken();
             int t = Integer.parseInt(param2);
-            if(t >= 0)
+            /*if(t > 0)
             {
                 if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Must send an Event after " + t + " seconds");
                 try {
                     Thread.sleep(1000*t);
                 } catch (InterruptedException e) {}
-                EventType et = new EventType(EventType.parseEventType(type));
-                EventSubType est = new EventSubType(EventSubType.parseEventSubType(subtype));
-                Event evt = new Event(et,est);
-                evt.setUserType(new String(usertype));
+            }*/
+            EventType et = new EventType(EventType.parseEventType(type));
+            EventSubType est = new EventSubType(EventSubType.parseEventSubType(subtype));
+            Event evt = new Event(et,est);
+            evt.setUserType(new String(usertype));
+            if(t > 0)
+                (new EventTimer(t,smObject,evt)).start();
+            else
                 smObject.queueEvent(evt);
-            }
         }
         return true;
     }
