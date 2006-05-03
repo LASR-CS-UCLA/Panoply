@@ -43,7 +43,8 @@ public class EventPolicyMediator extends Thread
         Hashtable<SphereID,String> evtPermit = pm.evtPermit;
         String passQuery = "action(pass,event)";
         try{
-            Negotiation nthr = pm.oneNegThread();
+            //Negotiation nthr = pm.oneNegThread();
+            Negotiation nthr = new Negotiation(pm);
             QueryResult pqr = nthr.controller.pEngine.queryResult("",passQuery);
             if(pqr.count >= 0)
             {
@@ -70,7 +71,8 @@ public class EventPolicyMediator extends Thread
                 if(currEvent.getSubTypeVal() == EventSubType.START)
                 {
                     try{
-                        Negotiation n = pm.oneNegThread();
+                        //Negotiation n = pm.oneNegThread();
+                        Negotiation n = new Negotiation(pm);
                         QueryResult qr = n.controller.pEngine.queryResult("","door(D)");
                         if(qr.count > 0)
                         {
@@ -83,7 +85,8 @@ public class EventPolicyMediator extends Thread
                 else if(currEvent.getSubTypeVal() == EventSubType.STOP)
                 {
                     try{
-                        Negotiation n = pm.oneNegThread();
+                        //Negotiation n = pm.oneNegThread();
+                        Negotiation n = new Negotiation(pm);
                         QueryResult qr = n.controller.pEngine.queryResult("","door(D)");
                         if(qr.count > 0)
                         {
