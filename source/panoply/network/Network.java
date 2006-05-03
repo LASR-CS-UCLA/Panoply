@@ -148,8 +148,12 @@ public class Network implements Serializable {
 		if(n.gateway==null && n.gwbytes!=null)
 			n.gateway = InetAddress.getByAddress(n.gwbytes);
 		}catch (UnknownHostException uhe) {}
-    	if(n.gateway!=null && gateway!=null)
-    	    return gateway.equals(n.gateway); //TODO: if gateway is a meta-sphere, this will yield false positives
+    	if(n.gateway!=null && gateway!=null) {
+			//System.out.println("Comparing " + gateway.getHostAddress() + " to " + n.gateway.getHostAddress() + " : " + gateway.equals(n.gateway));
+			return gateway.equals(n.gateway); 
+			
+			//TODO: if gateway is a meta-sphere, this will yield false positives
+    	}
     	if(n.gateway!=null && gateway==null) return false;
     	if(n.gateway==null && gateway!=null) return false;
     	else if(n.networkname != null && networkname != null && n.networkname.equals(networkname)) return true;
@@ -169,11 +173,11 @@ public class Network implements Serializable {
            n.networktype==networktype && 
     	   n.port==port &&
     	   n.channel==channel &&
-    	   n.networkname.equals(networkname) &&
+    	   //n.networkname.equals(networkname) &&
     	   n.isInfrastructure == isInfrastructure &&
     	   macaddrsequal && networkEquals(n)) return true;
 		
-		/*
+	/*
 		System.out.println(n.networkdesc + "," + networkdesc);
 		System.out.println(n.networktype + "," + networktype);
 		System.out.println(n.port + "," + port);
