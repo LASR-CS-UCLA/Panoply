@@ -194,7 +194,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 								
 								if(Debug.on) Debug.println(
 										"MembershipManager",Debug.INFO,
-										"Contacting discovered contact");
+										"Contacting discovered contact " + contact.getHostAddress());
 								//TODO: port isn't guaranteed to be 1066, needs to be included in beacon
 								sm.queueEvent(new JoinEvent(new Network(contact.getHostAddress()+":1066")));
 								membership.hasNewContacts = false;
