@@ -221,11 +221,13 @@ public class MembershipManager extends EventReceiver implements Runnable{
 									me.setSphereid(sm.sid);
 	 								me.setExternal(sm.esi.getEsinet());
 									if(Debug.on) System.out.println("Proposing myself as new zone leader");
-									for(int m = 0;m<membership.members.size();m++) {
-										SphereHandle memberhandle = membership.members.elementAt(m);
-										if(sm.netif.isInSubnet(memberhandle.external.getGateway()))
-											memberhandle.queueEvent(
-												new MembershipManagementEvent(me, membership.sphereid, lastRebindTime,MembershipManagementEvent.ZONELEADERPROPOSAL));
+									synchronized(membership.members) {
+										for(int m = 0;m<membership.members.size();m++) {
+											SphereHandle memberhandle = membership.members.elementAt(m);
+											if(sm.netif.isInSubnet(memberhandle.external.getGateway()))
+												memberhandle.queueEvent(
+													new MembershipManagementEvent(me, membership.sphereid, lastRebindTime,MembershipManagementEvent.ZONELEADERPROPOSAL));
+										}
 									}
 									//System.out.println("Last rebind time: " + lastRebindTime);
 									//membership.state = SphereMembership.ELECTION;
@@ -254,10 +256,12 @@ public class MembershipManager extends EventReceiver implements Runnable{
 								System.out.println(membership.zoneLeader.getExternal());
 								if(rm.hasActiveHandle(membership.zoneLeader.getExternal())) {
 										Debug.println("MembershipManager",Debug.INFO,"We are connected to leader " + membership.zoneLeader.sphereid.readablename);
-										for(int m=0;m<membership.members.size();m++)
-											if(!membership.members.elementAt(m).equals(membership.zoneLeader))
-												membership.members.elementAt(m).decrementValue();
-											}	
+										synchronized(membership.members) {
+											for(int m=0;m<membership.members.size();m++)
+												if(!membership.members.elementAt(m).equals(membership.zoneLeader))
+													membership.members.elementAt(m).decrementValue();
+												}	
+									}
 								else  {
 									Debug.println("MembershipManager",Debug.INFO,"We are not connected to leader " + membership.zoneLeader.sphereid.readablename);
 									//queue a JoinEvent for the leader
@@ -275,13 +279,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 							SphereHandle lhandle = rm.findExactHandle(membership.zoneLeader.sphereid);
 							SphereHandle thandle = null;
 							if(lhandle!=null) { //we are connected
-								//result = membership.members;
-								for(int m=0;m<membership.members.size();m++)
-									thandle = membership.members.elementAt(m);
-									if(thandle.getValue()==0 && thandle.active) {
-										System.out.println("Disconnecting " + thandle.toString());
-										thandle.disconnect();
-									}
+								membership.disconnectMembersBelowThreshold(1);
 							}
 							
 						}
@@ -350,16 +348,20 @@ public class MembershipManager extends EventReceiver implements Runnable{
 									membership.hasZoneLeader = true;
 									System.out.println("Accepting proposal, relaying new leader: " + membership.zoneLeader.sphereid.readablename);
 									SphereHandle member = getMember(membership,evt.eventproducer);
-									for(int m = 0;m<membership.members.size();m++) {
-											if(membership.members.equals(member)) continue;
+									synchronized(membership.members) {
+										for(int m = 0;m<membership.members.size();m++) {
+												if(membership.members.equals(member)) continue;
+												membership.members.elementAt(m).queueEvent(
+														new MembershipManagementEvent(membership.zoneLeader,membership.sphereid, membership.bindTime,MembershipManagementEvent.ZONELEADERPROPOSAL));
+											}
+									}
+								} else if(!mme.getLeader().equals(membership.zoneLeader)) { //our leader is better
+									System.out.println("Rejecting leadership suggestion, our leader is better");
+									synchronized(membership.members) {
+										for(int m = 0;m<membership.members.size();m++) {
 											membership.members.elementAt(m).queueEvent(
 													new MembershipManagementEvent(membership.zoneLeader,membership.sphereid, membership.bindTime,MembershipManagementEvent.ZONELEADERPROPOSAL));
 										}
-								} else if(!mme.getLeader().equals(membership.zoneLeader)) { //our leader is better
-									System.out.println("Rejecting leadership suggestion, our leader is better");
-									for(int m = 0;m<membership.members.size();m++) {
-										membership.members.elementAt(m).queueEvent(
-												new MembershipManagementEvent(membership.zoneLeader,membership.sphereid, membership.bindTime,MembershipManagementEvent.ZONELEADERPROPOSAL));
 									}
 							}
 							
@@ -483,10 +485,12 @@ public class MembershipManager extends EventReceiver implements Runnable{
 										if(smember.zoneLeader.sphereid.equals(sh.sphereid)) { 
 											sh.incrementValue();
 											synchronized(smember) {
+												synchronized(smember.members) {
 												//our leader has arrived, decrement follower value
 												for(int m = 0;m<smember.members.size();m++)
 													smember.members.elementAt(m).decrementValue();
 										}
+											}
 									} //incoming is the leader
 										else {
 											//respond back with leader info?
@@ -528,11 +532,13 @@ public class MembershipManager extends EventReceiver implements Runnable{
 		boolean isleader = false;
 		for(SphereMembership sm : memberships) {
 			if(membership.equals(sm.sphereid.readablename)) {
-				for(int i = 0; i<sm.members.size();i++) {
-					if(sm.hasZoneLeader && sm.zoneLeader.sphereid.equals(sm.members.elementAt(i).sphereid)) isleader = true;
-					System.out.println(sm.members.elementAt(i).sphereid.readablename + " ("+sm.members.elementAt(i).getExternal().getGateway().getHostAddress()+")" + (isleader ? "*" : ""));		
-					if(isleader) isleader=false;
-					}
+				synchronized(sm.members) {
+					for(int i = 0; i<sm.members.size();i++) {
+						if(sm.hasZoneLeader && sm.zoneLeader.sphereid.equals(sm.members.elementAt(i).sphereid)) isleader = true;
+						System.out.println(sm.members.elementAt(i).sphereid.readablename + " ("+sm.members.elementAt(i).getExternal().getGateway().getHostAddress()+")" + (isleader ? "*" : ""));		
+						if(isleader) isleader=false;
+						}
+				}
 				
 			}
 		}
