@@ -191,7 +191,6 @@ public class MembershipManager extends EventReceiver implements Runnable{
 							if(membership.discover && 
 									(!membership.advertising || ouraddr.compareTo(contact.toString())>0)) {
 								
-								
 								if(Debug.on) Debug.println(
 										"MembershipManager",Debug.INFO,
 										"Contacting discovered contact " + contact.getHostAddress());
@@ -209,6 +208,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 					       sm.netif.hasMultipleBcastContacts(membership.members,result)) {
 							//Okay, we know of two or more members in the subnet
 							//DISCOVERY ----> ELECTION
+							if(Debug.on) System.out.println("Initiating election");
 							membership.state = SphereMembership.ELECTION;
 							if(!membership.hasZoneLeader) {
 								//push our stability metric, or the best metric
@@ -220,6 +220,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 									SphereHandle me = new SphereHandle();
 									me.setSphereid(sm.sid);
 	 								me.setExternal(sm.esi.getEsinet());
+									if(Debug.on) System.out.println("Proposing myself as new zone leader");
 									for(int m = 0;m<membership.members.size();m++) {
 										SphereHandle memberhandle = membership.members.elementAt(m);
 										if(sm.netif.isInSubnet(memberhandle.external.getGateway()))
@@ -301,10 +302,10 @@ public class MembershipManager extends EventReceiver implements Runnable{
 						
 						if(membership.hasZoneLeader) {
 							long lastRebindTime = membership.bindTime + (System.currentTimeMillis() - membership.bindTimeRef);
-							if((mme.getLeaderBindTime() > lastRebindTime) && !mme.getLeader().equals(membership.zoneLeader)) {
+							if((mme.getLeaderBindTime() > lastRebindTime) && !mme.getLeader().equals(membership.zoneLeader) && 
+									sm.netif.isInSubnet(mme.getLeader().external.getGateway())) {
 	
 								//Check if the suggested leader is indeed in our subnet
-								//if(mme.getLeader().external.getGateway())
 								membership.zoneLeader = mme.getLeader();
 								membership.bindTime = mme.getLeaderBindTime();
 								membership.bindTimeRef = System.currentTimeMillis();
@@ -322,7 +323,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 									}
 								}
 							} else if(!mme.getLeader().equals(membership.zoneLeader)) { //our leader is better
-									System.out.println("Rejecting leadership suggestion, our leader is better");
+									System.out.println("Rejecting leadership suggestion, our leader " + "("+membership.zoneLeader.sphereid.readablename+") is better");
 									SphereHandle member = getMember(membership,evt.eventproducer);
 									member.queueEvent(
 											new MembershipManagementEvent(membership.zoneLeader,membership.sphereid, lastRebindTime,MembershipManagementEvent.ZONELEADERPROPOSAL));
@@ -342,7 +343,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 								membership.isZoneLeader = true;
 								membership.bindTime = lastRebindTime;
 								membership.bindTimeRef = System.currentTimeMillis();
-								if((mme.getLeaderBindTime() >= (5000+lastRebindTime)) && !mme.getLeader().equals(membership.zoneLeader)) {
+								if((mme.getLeaderBindTime() >= (lastRebindTime)) && !mme.getLeader().equals(membership.zoneLeader)) {
 									membership.zoneLeader = mme.getLeader();
 									membership.bindTime = mme.getLeaderBindTime();
 									membership.bindTimeRef = System.currentTimeMillis();
