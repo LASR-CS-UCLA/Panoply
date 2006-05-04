@@ -11,6 +11,7 @@ import java.net.SocketException;
 import java.util.Enumeration;
 import java.util.Hashtable;
 import java.util.Vector;
+import java.util.concurrent.PriorityBlockingQueue;
 
 import panoply.event.CacheEvent;
 import panoply.event.DirectedEvent;
@@ -39,6 +40,117 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 	SphereID appsid = null;
 	boolean setappsid = false;
     Vector expired = new Vector(0,1);
+    PriorityBlockingQueue<Event> eventQueue;
+    class qSAC extends Thread {
+        public qSAC()
+        {
+        }
+        
+        public void run() {
+            Event evt;
+            while(true)
+            {
+                evt = eventQueue.poll();
+                if(evt == null)
+                { //nothing in the queue
+                    try {
+                        synchronized(eventQueue) {
+                            eventQueue.wait();
+                        }
+                    } catch (InterruptedException e) {} 
+                    continue; 
+                } else
+                {
+                    //this event was created by the application, don't queue it to the app
+                    if(evt.eventproducer.equals(appsid)) {
+                        if(Debug.on) Debug.print(ModuleName, Debug.INFO, "Dropping event produced by app " + appsid);
+                        return;
+                    }
+                    
+                    // Intercept events for policy mediation
+                    PolicyEvent pe = new PolicyEvent(new EventSubType(EventSubType.QUERY));
+                    Vector pq = new Vector(2,0);
+                    pq.addElement(appsid);
+                    pq.addElement(evt);
+                    pe.setAttachment(pq);
+                    localSphere.sm.policymanager.queueEvent(pe);
+                    // Add something here to force it to wait for approval.
+                    String approve = "";
+                    try{
+                        while(true)
+                        {
+                            synchronized(localSphere.sm.policymanager.evtPermit)
+                            {
+                                localSphere.sm.policymanager.evtPermit.wait();
+                                approve = localSphere.sm.policymanager.evtPermit.get(appsid);
+                                if(approve != null)
+                                    break;
+                            }
+                        }
+                    } catch(InterruptedException ie) {ie.printStackTrace();}
+                    if(!approve.equals("yes"))
+                    {
+                        if(Debug.on) Debug.print(ModuleName, Debug.INFO, "Policy forced dropping event intended for app " + appsid);
+                        return;
+                    }
+                    
+                    long eventhash = evt.hashCode();
+                    //this event is a duplicate, ignore
+                    if(eventhash == lastsentevent) {
+                        return;
+                    } else lastsentevent = eventhash;
+                    
+                    try{
+                        try { 
+                            // Trap Member UNREGISTER Event; checked for pre-cached content; if present, don't let app know.
+                            if(evt.getType().val == EventType.MEMBERSHIP && evt.getSubType().val == EventSubType.UNREGISTER)
+                            {
+                                if((evt.getAttachment()) instanceof SphereHandle)
+                                {
+                                    SphereHandle sh = (SphereHandle)evt.getAttachment();
+                                    if(Debug.on) Debug.println(ModuleName, Debug.EXTRAINFO, appsid + " ; " + sh.getSphereid());
+                                    boolean chit = SphereCache.hit(appsid,sh.getSphereid());
+                                    if(Debug.on) Debug.println(ModuleName, Debug.EXTRAINFO, appsid + " ; " + sh.getSphereid());
+                                    if(chit)
+                                    {
+                                        expired.addElement(sh.getSphereid());
+                                        return;
+                                    }
+                                }
+                            }
+                            if(evt.getType().val == EventType.MEMBERSHIP && evt.getSubType().val == EventSubType.REGISTER)
+                            {
+                                if((evt.getAttachment()) instanceof SphereHandle)
+                                {
+                                    SphereHandle sh = (SphereHandle)evt.getAttachment();
+                                    if(expired.contains(sh.getSphereid()))
+                                        expired.remove(sh.getSphereid());
+                                }
+                            }
+                            oos.writeObject(evt);
+                            oos.flush();
+                        } catch(SocketException se) {
+                            oos.close(); 
+                            ois.close(); 
+                            sock.close(); 
+                            if(!killed) {
+                                killed = true;
+                                localSphere.sm.queueEvent(new Event(new EventType(EventType.EVENT), new EventSubType(EventSubType.UPDATE)));
+                            }
+                            
+                        } 
+                    } catch (IOException ie) {
+                        if(!killed) {
+                            ie.printStackTrace();
+                            killed = true;
+                            localSphere.sm.queueEvent(new Event(new EventType(EventType.EVENT), new EventSubType(EventSubType.UPDATE)));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    qSAC qthread;
 
     /**
 	 * Non-public constructor can only be used by panoply.sphere.*
@@ -52,6 +164,9 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 		sock = s;
 		localSphere = caller;
 		attachedEventDispatchers = new Vector();
+        eventQueue = new PriorityBlockingQueue<Event>(100);
+        qthread = new qSAC();
+        qthread.start();
 	}
 	
 	public void run() {
@@ -170,10 +285,17 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 		localSphere.receivedAppEvent(evt);
 		
      }
-	
+    
+    public void queueEvent(Event evt)
+    {
+        synchronized(eventQueue) {
+            eventQueue.offer(evt);
+            eventQueue.notifyAll();
+        }
+    }
 	
 	//Events for this application are written out over our ObjectOutputStream
-	public void queueEvent(Event evt) {
+	/*public void queueEvent(Event evt) {
 		
 		//this event was created by the application, don't queue it to the app
 		if(evt.eventproducer.equals(appsid)) {
@@ -260,7 +382,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 				localSphere.sm.queueEvent(new Event(new EventType(EventType.EVENT), new EventSubType(EventSubType.UPDATE)));
 			}
 		}
-	}
+	}*/
 	public int [] getEventInterest() {
 		//if(Debug.on) Debug.println("SphereAppChannel: called aggregate getEventInterest");
 		int numints=0;
