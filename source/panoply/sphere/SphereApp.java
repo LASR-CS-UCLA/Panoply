@@ -15,7 +15,7 @@ public abstract class SphereApp extends EventReceiver {
     }
     public SphereApp(String [] args) {
     	super();
-		sp = new SpherePrefs(args);
+		sp = SpherePrefs.getInstance();
     }
     // static method to return the current instance of the SphereApplication
     public static SphereApp getSphereApp() {

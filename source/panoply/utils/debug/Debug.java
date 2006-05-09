@@ -18,14 +18,14 @@ import java.util.Hashtable;
  * 
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
  * @author Kevin Eustice (kfe@cs.ucla.edu)
- * @version $Revision: 1.11 $
+ * @version $Revision: 1.12 $
  */
 
 public final class Debug {
 	/**
 	 * Is debugging enabled (is it compiled in)?
 	 */
-	public static final boolean on = true;
+	public static final boolean on = true;//false;
 
 	/**
 	 * The current global debug level of the system.

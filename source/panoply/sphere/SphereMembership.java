@@ -199,13 +199,14 @@ public class SphereMembership implements Serializable {
 	public void disconnectMembersBelowThreshold(int threshold) {
 		SphereHandle thandle = null;
 		synchronized(members) {
-			for(int m=0;m<this.members.size();m++)
+			for(int m=0;m<this.members.size();m++) {
 				thandle = members.elementAt(m);
 				if(thandle.getValue()<threshold && thandle.active) {
 					if(Debug.on) Debug.println("SphereMembership",Debug.INFO,sphereid + " : disconnecting " + thandle.sphereid + " below threshold " + threshold);
 					thandle.disconnect();
 				}
 			}
+		}
 	}
 	
 		

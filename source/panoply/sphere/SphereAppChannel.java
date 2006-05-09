@@ -42,8 +42,9 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
     Vector expired = new Vector(0,1);
     PriorityBlockingQueue<Event> eventQueue;
     class qSAC extends Thread {
-        public qSAC()
+        public qSAC(String name)
         {
+			super(name);
         }
         
         public void run() {
@@ -166,7 +167,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 		localSphere = caller;
 		attachedEventDispatchers = new Vector();
         eventQueue = new PriorityBlockingQueue<Event>(100);
-        qthread = new qSAC();
+        qthread = new qSAC("SphereAppChannel QueueHandler");
         qthread.start();
 	}
 	

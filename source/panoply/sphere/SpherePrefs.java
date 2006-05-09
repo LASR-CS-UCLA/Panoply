@@ -297,10 +297,11 @@ public void localSetup(String[] args) {
 	  
 }
 	public static SpherePrefs getInstance() {
-		if (instance != null)
-			return instance;
-		else
-			return new SpherePrefs(new String[] {});
+		if (SpherePrefs.instance == null) {
+			SpherePrefs.instance = new SpherePrefs(new String[] {});
+			if(Debug.on) Debug.println("SpherePrefs",Debug.WARNING,"Sphere preferences instance was null, returning new SpherePrefs");
+		}
+		return SpherePrefs.instance;
 	}
 
 	public static EventReceiver getEventReceiver() {
@@ -312,9 +313,11 @@ public void localSetup(String[] args) {
 	}
 
 	public void registerAppInterface(String[] cmd, SphereApp er) {
-		for (int i = 0; i < cmd.length; i++) {
-			cmds.add(cmd[i].trim());
-			cmdrcvrs.add(er);
+		synchronized(cmds) {
+			for (int i = 0; i < cmd.length; i++) {
+				cmds.add(cmd[i].trim());
+				cmdrcvrs.add(er);
+			}
 		}
 	}
 
