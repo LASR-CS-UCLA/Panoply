@@ -33,10 +33,8 @@ class PolicyEngine
 	QueryResult tempQueryResult;
     String negThreadName;
     
-
-	public void setKB(String filename)
-	{
-		knowledgeBase = filename;
+    public synchronized void initialize()
+    {
         String initFile = SpherePrefs.getProperty("PolicyInitDatabase");
         if(initFile == null || initFile.equals(""))
         {
@@ -53,6 +51,11 @@ class PolicyEngine
             String s = h.get("Body").toString();
             queryResult("",s);
         }
+    }
+
+	public void setKB(String filename)
+	{
+		knowledgeBase = filename;
         /*Query q = new Query("clause(init,Body)");
         if(q.hasSolution())
         {
