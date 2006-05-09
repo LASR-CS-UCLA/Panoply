@@ -57,14 +57,14 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
                         synchronized(eventQueue) {
                             eventQueue.wait();
                         }
-                    } catch (InterruptedException e) {} 
+                    } catch (InterruptedException e) {e.printStackTrace();} 
                     continue; 
                 } else
                 {
                     //this event was created by the application, don't queue it to the app
                     if(evt.eventproducer.equals(appsid)) {
                         if(Debug.on) Debug.print(ModuleName, Debug.INFO, "Dropping event produced by app " + appsid);
-                        return;
+                        continue;
                     }
                     
                     // Intercept events for policy mediation
@@ -83,21 +83,22 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
                             {
                                 localSphere.sm.policymanager.evtPermit.wait();
                                 approve = localSphere.sm.policymanager.evtPermit.get(appsid);
-                                if(approve != null)
+                                if(approve != null) {
                                     break;
+                                }
                             }
                         }
                     } catch(InterruptedException ie) {ie.printStackTrace();}
-                    if(!approve.equals("yes"))
-                    {
+                    if(!approve.equals("yes")) { 
                         if(Debug.on) Debug.print(ModuleName, Debug.INFO, "Policy forced dropping event intended for app " + appsid);
-                        return;
+                        continue;
                     }
                     
                     long eventhash = evt.hashCode();
                     //this event is a duplicate, ignore
                     if(eventhash == lastsentevent) {
-                        return;
+                        if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Event is last seen, dropping");
+                        continue;
                     } else lastsentevent = eventhash;
                     
                     try{
@@ -114,7 +115,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
                                     if(chit)
                                     {
                                         expired.addElement(sh.getSphereid());
-                                        return;
+                                        continue;
                                     }
                                 }
                             }
