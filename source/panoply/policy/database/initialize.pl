@@ -21,6 +21,7 @@ relation(R) :-
 requestable(possess).
 requestable(action).
 requestable(member).
+requestable(location).
 requestable(Pred) :-
 	stateToRequest(Pred,OtherPred),
 	requestable(OtherPred).
@@ -28,6 +29,11 @@ requestable(Pred) :-
 stateToRequest(memberIn,member).
 statePred(member).
 
+global(locationVoucher).
+global(socialVoucher).
+global(voucher).
+global(location).
+global(printer).
 global(S) :-
 	sphere(S).
 
