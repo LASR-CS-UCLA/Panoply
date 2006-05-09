@@ -1588,7 +1588,7 @@ class Controller
             if(pEngine.containsVariables(vname))
             {
                 Hashtable qres[] = (Hashtable[])recvOpt;
-                // Assuem that only one variable binding exists or is useful.
+                // Assume that only one variable binding exists or is useful.
                 unist = pEngine.unify(req,qres[0],null);
                 vname = pEngine.getArgument(unist,1);
             }
