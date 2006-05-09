@@ -453,7 +453,7 @@ class PolicyEngine
         // be an undefined predicate
         query = "catch((" + query + "),ErrorTrap,fail)";
 		Query q = new Query(query);
-		
+        
 		/** TYPES OF QUERY RESULTS:
 		 * no: return table size is 0
 		 * yes: return table size is 1, entry is empty
@@ -1933,6 +1933,19 @@ class PolicyEngine
         return ((qr.result[0]).get("F")).toString();
     }
     
+    public String getNegativePredName(String clause)
+    {
+        String qfunc = "functor((" + clause + "),F,A)";
+        QueryResult qr = queryResult("",qfunc);
+        if(qr.count <= 0)
+            return null;
+        String cname = ((qr.result[0]).get("F")).toString();
+        qr = queryResult("","negative((" + cname + "),N)");
+        if(qr.count <= 0)
+            return null;
+        return ((qr.result[0]).get("N")).toString();
+    }
+    
     public String getArgument(String clause, int ind)
     {   // 'ind' starts from 1: argument number in the predicate
         QueryResult qr = queryResult("","arg(" + ind + "," + clause + ",Arg)");
@@ -1986,7 +1999,7 @@ class PolicyEngine
         // If s2 is empty or null, check if s2 is consistent with the database so far.
         if(s2 == null || s2.equals(""))
         {
-            
+            // Find out the 'negative' of the predicates using the 'negative' predicate
         }
         else
         {
