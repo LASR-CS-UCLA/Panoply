@@ -12,7 +12,7 @@ import java.util.Date;
  * have to vote in some manner to allow in new members.
  */
 
-class SocialVoucher extends Voucher
+public class SocialVoucher extends Voucher
 {
 	private short Type = (short) VoucherOptions.SOCIAL;
 	  /*  Constructors  */
