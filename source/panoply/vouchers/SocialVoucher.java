@@ -20,7 +20,7 @@ public class SocialVoucher extends Voucher
 	/**
 	 * default constructor
 	 */
-	SocialVoucher()
+	public SocialVoucher()
 	{
 		super();
 		initialize();
@@ -30,7 +30,7 @@ public class SocialVoucher extends Voucher
 	 * byte array constructor
 	 * @param data
 	 */
-	SocialVoucher(byte[] data)
+	public SocialVoucher(byte[] data)
 	{
 		super(data);
 		initialize();
@@ -44,7 +44,7 @@ public class SocialVoucher extends Voucher
 	 * @param vouchee
 	 * @param opaque
 	 */
-    SocialVoucher(Date start, Date end, String voucher,
+    public SocialVoucher(Date start, Date end, String voucher,
     		String vouchee, String opaque)
     {
         super((short) VoucherOptions.SOCIAL, 
@@ -57,7 +57,7 @@ public class SocialVoucher extends Voucher
      * @param vouchee
      * @param opaque
      */
-    SocialVoucher(String voucher, String vouchee, String opaque)
+    public SocialVoucher(String voucher, String vouchee, String opaque)
     {
         super((short) VoucherOptions.SOCIAL, 
         		new Date(), new Date(), voucher, vouchee, opaque);
@@ -72,7 +72,7 @@ public class SocialVoucher extends Voucher
      * @param vouchee
      * @param opaque
      */
-    SocialVoucher(long start, long end, byte[] voucher,
+    public SocialVoucher(long start, long end, byte[] voucher,
     		byte[] vouchee, byte[] opaque)
     {
     	super((short) VoucherOptions.SOCIAL, 
@@ -85,7 +85,7 @@ public class SocialVoucher extends Voucher
      * @param vouchee
      * @param opaque
      */
-    SocialVoucher(byte[] voucher, byte[] vouchee, byte[] opaque)
+    public SocialVoucher(byte[] voucher, byte[] vouchee, byte[] opaque)
     {
     	super((short) VoucherOptions.SOCIAL, 
     			(long) 0, (long) 0, voucher, vouchee, opaque);
@@ -97,7 +97,7 @@ public class SocialVoucher extends Voucher
      * @param voucher
      * @param vouchee
      */
-    SocialVoucher(String voucher, String vouchee)
+    public SocialVoucher(String voucher, String vouchee)
     {
         super((short) VoucherOptions.SOCIAL, 
         		new Date(), new Date(), voucher, vouchee, new String());
@@ -109,7 +109,7 @@ public class SocialVoucher extends Voucher
      * @param voucher
      * @param vouchee
      */
-    SocialVoucher(byte[] voucher, byte[] vouchee)
+    public SocialVoucher(byte[] voucher, byte[] vouchee)
     {
     	super((short) VoucherOptions.SOCIAL, 
     			(long) 0, (long) 0, voucher, vouchee, 
