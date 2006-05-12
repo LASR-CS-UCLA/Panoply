@@ -83,9 +83,6 @@ public class PolicyManager extends EventReceiver implements Runnable {
         argv[5] = "true";
         Prolog.set_default_init_args(argv);
         Helper.initProlog();
-        try{
-            (oneNegThread()).controller.pEngine.initialize();
-        } catch(Exception e) {e.printStackTrace();}
         Helper.spherePassword = localSphereManager.password;
         Helper.smObject = localSphereManager; 
         
@@ -223,7 +220,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
                                 qr = n.controller.pEngine.queryResult("",query);
                             // Send a PolicyEvent back to the requestor
                         }
-                        else if (att instanceof Vector)
+                        else if(att instanceof Vector)
                         {
                             // A generic question: can this event be sent to the stated recipient?
                             // If not, is there a replacement to be sent?
