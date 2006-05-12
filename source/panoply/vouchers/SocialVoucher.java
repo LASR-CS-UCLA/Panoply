@@ -36,6 +36,17 @@ public class SocialVoucher extends Voucher
 		initialize();
 	}//end SocialVoucher byte array constructor
 	
+    /**
+     * byte array constructor
+     * @param data
+     * @param noInit
+     */
+    public SocialVoucher(byte[] data, boolean noInit)
+    {
+        super(data);
+        //initialize();
+    }//end SocialVoucher byte array constructor
+    
 	/**
 	 * data structure constructor
 	 * @param start

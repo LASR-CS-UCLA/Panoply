@@ -861,11 +861,11 @@ public class Voucher
 		}
 		if(check == true)
 		{
-            if(Debug.on) Debug.println("Voucher Verification Succeeded.\n");
+            if(Debug.on) Debug.println("Voucher Verification SUCCEEDED");
 		}//end if
 		else
 		{
-            if(Debug.on) Debug.println("Voucher Verification Failed.");
+            if(Debug.on) Debug.println("Voucher Verification FAILED");
 		}//end else
 		return check;
 	}//end verify method
