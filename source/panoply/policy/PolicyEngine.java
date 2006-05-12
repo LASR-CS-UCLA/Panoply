@@ -30,26 +30,31 @@ class PolicyEngine
     static final String ModuleName = "PolicyManagerEngine";
     // Investigate whether the following need to be static.
 	static String knowledgeBase = ""; //Prolog file containing facts and rules
+    static boolean initialized = false;
 	QueryResult tempQueryResult;
     String negThreadName;
     
     public synchronized void initialize()
     {
-        String initFile = SpherePrefs.getProperty("PolicyInitDatabase");
-        if(initFile == null || initFile.equals(""))
+        if(!initialized)
         {
-            if(Debug.on)
-                Debug.println(ModuleName,Debug.WARNING,"No initialization files found for policy");
-            return;
-        }
-        Query q = new Query("consult('" + initFile + "')");
-        q.oneSolution();
-        q = new Query("clause(initialize,Body)");
-        while(q.hasMoreSolutions())
-        {
-            Hashtable h = q.nextSolution();
-            String s = h.get("Body").toString();
-            queryResult("",s);
+            String initFile = SpherePrefs.getProperty("PolicyInitDatabase");
+            if(initFile == null || initFile.equals(""))
+            {
+                if(Debug.on)
+                    Debug.println(ModuleName,Debug.WARNING,"No initialization files found for policy");
+                return;
+            }
+            Query q = new Query("consult('" + initFile + "')");
+            q.oneSolution();
+            q = new Query("clause(initialize,Body)");
+            while(q.hasMoreSolutions())
+            {
+                Hashtable h = q.nextSolution();
+                String s = h.get("Body").toString();
+                queryResult("",s);
+            }
+            initialized = true;
         }
     }
 
@@ -318,6 +323,43 @@ class PolicyEngine
         return true;
     }
 
+    /* This method is a hack for customized 'consult'ing of extra Prolog files.
+     * Parsing is rudimentary; every clause definition is supposed to end with a period followd by a newline.
+     * Every such clause is selected one by oen and asserted as dynamic predicates using 'addStatement'.
+     * Need to FIX: parsing; possibly doing more efficient compilation and indexing of predicates.
+     */
+    public boolean consultAndExpand(String filename)
+    {
+        try{
+            FileReader fr = new FileReader(filename);
+            BufferedReader br = new BufferedReader(fr);
+            String stmt = "";
+            while(true)
+            {
+                String line = br.readLine();
+                if(line == null)
+                    break;
+                if(line.startsWith("%"))
+                    continue;
+                line = line.trim();
+                stmt = stmt + line;
+                if(line.endsWith("."))
+                {
+                    addStatement(stmt.substring(0,stmt.length()-1));
+                    stmt = "";
+                }
+            }
+            br.close();
+            fr.close();
+        } catch(FileNotFoundException fnfe) {
+            return false;
+        } catch(IOException ioe) {
+            ioe.printStackTrace();
+            return false;
+        }
+        return true;
+    }
+    
     private boolean builtInPredicate(String pred)
     {
         if(
@@ -382,11 +424,15 @@ class PolicyEngine
          */
 		if(!(knBase.equals("") || knBase.equals(getKB())))
 		{
-			Query kbq = new Query("consult('" + knBase + "')");
+			/*Query kbq = new Query("consult('" + knBase + "')");
             boolean hasSoln = kbq.hasSolution();
             kbq.close();
 			if(!hasSoln)
-				return new QueryResult(null,-1);
+				return new QueryResult(null,-1);*/
+            try{
+                if(!(consultAndExpand(knBase)))
+                    return new QueryResult(null,-1);
+            } catch(Exception e) {e.printStackTrace();}
             /* The first file we set as KB must remain the KB. This is essentially a hack to
              * let 'localPolicy' remain as KB and guard against other consulted files such
              * as 'reqFile' becoming the KB.
@@ -524,11 +570,15 @@ class PolicyEngine
 	{
 		if(!kb.equals("") && !kb.equals(getKB()))
 		{
-			Query kbq = new Query("consult('" + kb + "')");
+			/*Query kbq = new Query("consult('" + kb + "')");
             boolean hasSoln = kbq.hasSolution();
             kbq.close();
 			if(!hasSoln)
-				return null;
+				return null;*/
+            try{
+                if(!(consultAndExpand(kb)))
+                        return null;
+            } catch(Exception e) {e.printStackTrace();}
             if((getKB()).equals(""))
                 setKB(kb);
 		}
@@ -749,11 +799,15 @@ class PolicyEngine
 		// unifier key is always a variable, and data is always a logical constant
 		if(!kb.equals("") && !kb.equals(getKB()))
 		{
-			Query kbq = new Query("consult('" + kb + "')");
+			/*Query kbq = new Query("consult('" + kb + "')");
             boolean hasSoln = kbq.hasSolution();
             kbq.close();
 			if(!hasSoln)
-				return null;
+				return null;*/
+            try{
+                if(!(consultAndExpand(kb)))
+                    return null;
+            } catch(Exception e) {e.printStackTrace();}
             if((getKB()).equals(""))
                 setKB(kb);
 		}
@@ -951,11 +1005,15 @@ class PolicyEngine
 		// unifier key is always a variable, and data is always a logical constant
 		if(!kb.equals("") && !kb.equals(getKB()))
 		{
-			Query kbq = new Query("consult('" + kb + "')");
+			/*Query kbq = new Query("consult('" + kb + "')");
             boolean hasSoln = kbq.hasSolution();
             kbq.close();
 			if(!hasSoln)
-				return null;
+				return null;*/
+            try{
+                if(!(consultAndExpand(kb)))
+                    return null;
+            } catch(Exception e) {e.printStackTrace();}
             if((getKB()).equals(""))
                 setKB(kb);
 		}
@@ -1244,11 +1302,15 @@ class PolicyEngine
         // unifier key is always a variable, and data is always a logical constant
         if(!kb.equals("") && !kb.equals(getKB()))
         {
-            Query kbq = new Query("consult('" + kb + "')");
+            /*Query kbq = new Query("consult('" + kb + "')");
             boolean hasSoln = kbq.hasSolution();
             kbq.close();
             if(!hasSoln)
-                return null;
+                return null;*/
+            try{
+                if(!(consultAndExpand(kb)))
+                    return null;
+            } catch(Exception e) {e.printStackTrace();}
             if((getKB()).equals(""))
                 setKB(kb);
         }
@@ -1804,11 +1866,15 @@ class PolicyEngine
 		// unifier key is always a variable, and data is always a logical constant
 		if(!kb.equals("") && !kb.equals(getKB()))
 		{
-			Query kbq = new Query("consult('" + kb + "')");
+			/*Query kbq = new Query("consult('" + kb + "')");
             boolean hasSoln = kbq.hasSolution();
             kbq.close();
 			if(!hasSoln)
-				return null;
+				return null;*/
+            try{
+                if(!(consultAndExpand(kb)))
+                    return null;
+            } catch(Exception e) {e.printStackTrace();}
             if((getKB()).equals(""))
                 setKB(kb);
 		}
