@@ -75,6 +75,7 @@ class Controller
     private void initDatabase(String sphereName)
     throws Exception
     {
+        //pEngine.initialize();
         localPolicy = SpherePrefs.getProperty("DefaultPolicyDatabase");
         File lp = new File(localPolicy);
         if(!lp.exists())
@@ -406,6 +407,8 @@ class Controller
                 {
                     if(cred instanceof LocationVoucher)
                         pEngine.addStatement("locationVoucher('" + name + "','" + ver + "')");
+                    else if(cred instanceof SocialVoucher)
+                        pEngine.addStatement("socialVoucher('" + name + "','" + ver + "')");
                     else
                         pEngine.addStatement("voucher('" + name + "','" + ver + "')");
                 }
@@ -413,6 +416,8 @@ class Controller
                 {
                     if(cred instanceof LocationVoucher)
                         pEngine.addStatement("locationVoucher('" + name + "','" + ver + "','" + vee + "')");
+                    else if(cred instanceof SocialVoucher)
+                        pEngine.addStatement("socialVoucher('" + name + "','" + ver + "','" + vee + "')");
                     else
                         pEngine.addStatement("voucher('" + name + "','" + ver + "','" + vee + "')");
                 }
@@ -421,6 +426,8 @@ class Controller
             {
                 if(cred instanceof LocationVoucher)
                     pEngine.addStatement("locationVoucher('" + name + "','" + ver + "','" + vee + "')");
+                else if(cred instanceof SocialVoucher)
+                    pEngine.addStatement("socialVoucher('" + name + "','" + ver + "','" + vee + "')");
                 else
                     pEngine.addStatement("voucher('" + name + "','" + ver + "','" + vee + "')");
             }
@@ -1140,11 +1147,22 @@ class Controller
                 Voucher v = Helper.retreiveVoucher(vname);
                 if(v != null)
                 {
+                    // Just select one option because we are sending only one object
+                    // If the name means anything, the Helper method should appropriately deal with it
+                    Object opt = nm.getOption(id);
+                    if(opt instanceof Hashtable[])
+                    {
+                        Hashtable hopt[] = new Hashtable[1];
+                        hopt[0] = (Hashtable)(((Hashtable[])opt)[0]).clone();
+                        nm.setOption(hopt,id);
+                    }
+                    
                     LocationVoucher lv = (LocationVoucher) v;
                     nm.attachExtra(id,lv.getData());
                 }
                 else
                 {
+                    nm.setOption("",id);
                     nm.setEntry("false",id);
                     nm.attachExtra(id,"It cannot send valid " + pred);
                 }
@@ -1170,6 +1188,26 @@ class Controller
                     nm.setOption(hopt,id);
                 }
                 nm = Helper.attachLocVoucher(nm,id,src,nm.getDst(),loc);
+            }
+        }
+        else if(pred.equals("socialVoucher"))
+        {
+            QueryResult qr = pEngine.queryResult("","localSphereID(S)");
+            String src = (qr.result[0].get("S")).toString();
+            Term tv = Util.textToTerm(ext);
+            if(tv.arity() == 2)
+            {
+                String gname = pEngine.getArgument(ext,2);
+                nm = Helper.attachSocVoucher(nm,id,src,nm.getDst(),gname);
+            }
+            // Just select one option because we are sending only one object
+            // If the name means anything, the Helper method should appropriately deal with it
+            Object opt = nm.getOption(id);
+            if(opt instanceof Hashtable[])
+            {
+                Hashtable hopt[] = new Hashtable[1];
+                hopt[0] = (Hashtable)(((Hashtable[])opt)[0]).clone();
+                nm.setOption(hopt,id);
             }
         }
         return nm;
@@ -1239,6 +1277,7 @@ class Controller
 		 */
 		String offEnt[] = off.entries();
 		int offID[] = off.entryIDs();
+        Vector satisfiedReqRecv = new Vector(0,1);
 		for(int i=0;i<off.numberOfEntries();i++)
 		{
 			int id = offID[i];
@@ -1252,8 +1291,7 @@ class Controller
 			String requested = new String(stelem);
             StringTokenizer reqst = new StringTokenizer(requested,Constants.DELIM);
             String request = reqst.nextToken();
-            Vector offext = new Vector(0,1);
-            offext = off.extras(id);
+            Vector offext = off.extras(id);
             Vector rex = new Vector(0,1);
             while(reqst.hasMoreTokens())
             {
@@ -1268,7 +1306,12 @@ class Controller
                 reqSt = reqSt + "," + reqmST.nextToken();
             reqSt = reqSt + ")";
 
-            // For each request support predicate, check if a satisfying Object exists in 'offext'
+            /* For each request support predicate, check if a satisfying proof exists in 'offext'.
+             * It is not necessary that every request support predicate must have a corresponding
+             * proof object in the offer; some might just be predicates meant to interpret or provide
+             * proper context to the things that are being negotiated. In the latter cases, 'checkProof'
+             * should return 'true'.
+             */
             boolean supportFlag = true;
             for(int j=0;j<rex.size();j++)
             {
@@ -1410,13 +1453,14 @@ class Controller
 					// and either accept it or send some other offer that can satisfy the request.
 			    }
 			}
-            assocMadeRecv.remove(java.lang.Integer.toString(id));
+            satisfiedReqRecv.addElement(assocMadeRecv.remove(java.lang.Integer.toString(id)));
 		}
 		
-        // At this point, there can't be pending requests MADE if there are no pending requests RECEIVED
-        // because while servicing requests, we send a counter-request for every unsatisfied request RECEIVED
-        // until we are able to make an offer one way or another. Therefore, at this point in the code,
-        // the other side must have already sent me offers for my requests MADE, if I don't have pending RECEIVED.
+        /* At this point, there can't be pending requests MADE if there are no pending requests RECEIVED
+         * because while servicing requests, we send a counter-request for every unsatisfied request RECEIVED
+         * until we are able to make an offer one way or another. Therefore, at this point in the code,
+         * the other side must have already sent me offers for my requests MADE, if I don't have pending RECEIVED.
+         */
 	    if(requestsRecv.size() == 0)
 			return createMessage(NegotiationMessageType.TERMINATE);
 		
@@ -1424,6 +1468,12 @@ class Controller
         
 		NegotiationMessage moff = createMessage(NegotiationMessageType.OFFER);
 		updateReqsRecv();
+        for(int i=0;i<satisfiedReqRecv.size();i++)
+        {
+            Object srrStatus = getReqStatus(java.lang.Integer.parseInt(satisfiedReqRecv.elementAt(i).toString()),RECV);
+            if(srrStatus.equals(""))
+                setReqStatus(java.lang.Integer.parseInt(satisfiedReqRecv.elementAt(i).toString()),"false",RECV);
+        }
         moff = clearOffersToMessage(moff);
         if(moff.numberOfEntries() == 0)
         {
@@ -1584,7 +1634,7 @@ class Controller
         else if(pred.equals("socialVoucher"))
         {
             String vname = pEngine.getArgument(req,1);
-            String unist = pred;
+            String unist = req;
             if(pEngine.containsVariables(vname))
             {
                 Hashtable qres[] = (Hashtable[])recvOpt;
@@ -1594,6 +1644,63 @@ class Controller
             }
             pEngine.addStatement(unist);
             return true;
+            /*Term tv = Util.textToTerm(req);
+            int art = tv.arity();
+            for(int i=0;i<plist.size();i++)
+            {
+                Object pel = plist.elementAt(i);
+                if(pel instanceof byte[])
+                {
+                    SocialVoucher sv = new SocialVoucher((byte[])pel, true);
+                    QueryResult qr = pEngine.queryResult("","negotiator('" + negThreadName + "',P)");
+                    String negID = qr.result[0].get("P").toString();
+                    if(art == 2)
+                    {
+                        qr = pEngine.queryResult("","localSphereID(P)");
+                        String locID = qr.result[0].get("P").toString();
+                        byte[] svbytes = new byte[((byte[])pel).length];
+                        for(int j=0;j<((byte[])pel).length;j++)
+                            svbytes[j] = ((byte[])pel)[j];
+                        SocialVoucher sv1 = new SocialVoucher(svbytes,true);
+                        boolean ret = Helper.validVoucher(sv1,locID,negID);
+                        if(ret)
+                        {
+                            String opq = new String(sv1.getSubField(VoucherOptions.CERTIFICATE));
+                            if(Debug.on)
+                                Debug.println(ModuleName,Debug.EXTRAINFO,"Received certification '" + opq + "'");
+                            String vname = pEngine.getArgument(req,1);
+                            if(pEngine.containsVariables(vname))
+                            {
+                                Hashtable qres[] = (Hashtable[])recvOpt;
+                                // Assuem that only one variable binding exists or is useful.
+                                String unist = pEngine.unify(req,qres[0],null);
+                                vname = pEngine.getArgument(unist,1);
+                            }
+                            recordCredentials(vname,sv);
+                            Helper.storeVoucher(vname,sv);
+                            return true;
+                        }
+                    }
+                    if(art == 3)
+                    {
+                        String verID = pEngine.getArgument(req,2);
+                        boolean ret = Helper.validVoucher(sv,negID,verID);
+                        if(ret)
+                        {
+                            String vname = pEngine.getArgument(req,1);
+                            if(pEngine.containsVariables(vname))
+                            {
+                                Hashtable qres[] = (Hashtable[])recvOpt;
+                                // Assuem that only one variable binding exists or is useful.
+                                String unist = pEngine.unify(req,qres[0],null);
+                                vname = pEngine.getArgument(unist,1);
+                            }
+                            recordCredentials(vname,sv);
+                        }
+                        return ret;
+                    }
+                }
+            }*/
         }
         else if(pred.equals("location"))
             return true;
@@ -1684,6 +1791,8 @@ class Controller
                 {
                     // Find out what the suitable response should be.
                     // Differentiate between policy rule that dictates choices, and those that dictate obligations on my part.
+                    // Run a method similar to 'generateRequests', which calls 'generateValidOptions', which should
+                    // be modified to compute both policy predicates and requests.
                 }
                 else
                     // At least one policy is unsatisfiable. Therefore, we can queue this up.
