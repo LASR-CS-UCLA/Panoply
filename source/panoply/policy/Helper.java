@@ -37,6 +37,7 @@ import panoply.sphere.SphereManager;
 import panoply.utils.debug.Debug;
 
 import panoply.vouchers.LocationVoucher;
+import panoply.vouchers.SocialVoucher;
 import panoply.vouchers.Voucher;
 import panoply.vouchers.VoucherOptions;
 
@@ -518,6 +519,53 @@ class Helper
         nm.attachExtra(reqID,lv.getData());
         if(Debug.on)
             Debug.println(ModuleName,Debug.MOREINFO,"Found a suitable location voucher");
+        return nm;
+    }
+    
+    static NegotiationMessage attachSocVoucher(NegotiationMessage nm, int reqID, String src, String dst, String group)
+    {
+        SocialVoucher sv = new SocialVoucher(src,dst,"");
+        sv.appendSubField(VoucherOptions.CERTIFICATE,(new String("socialSphere('" + group + "')")).getBytes());
+        KeyStore ks = null;
+        FileInputStream fis = null;
+        try {
+            ks = KeyStore.getInstance(KeyStore.getDefaultType());
+            try {
+                try {
+                    fis = new FileInputStream("PanoplyKeyStore");
+                    ks.load(fis, spherePassword);
+                } catch (FileNotFoundException fnfe) {
+                        try {
+                            ks.load(null, null);
+                        } catch (IOException ie) {
+                            ie.printStackTrace();
+                        }
+                    }
+                } catch (java.security.cert.CertificateException ce) {
+                    ce.printStackTrace();
+                } finally {
+                    if (fis != null)
+                        fis.close();
+                }
+                Enumeration e = ks.aliases();
+                String als = "";
+                if(e.hasMoreElements())
+                    als = (e.nextElement()).toString();
+                PrivateKey prk = (PrivateKey)(ks.getKey(als,spherePassword));
+                sv.sign(prk);
+        } catch (NoSuchAlgorithmException NSAE) {
+            if(Debug.on) Debug.println(ModuleName,Debug.WARNING,"SSLContext cannot find JSSE protocols!");
+            NSAE.printStackTrace();
+        } catch (KeyStoreException kse) {
+            kse.printStackTrace();
+        } catch (UnrecoverableKeyException uke) {
+            uke.printStackTrace();
+        } catch (IOException ioe) {
+            ioe.printStackTrace();
+        }
+        nm.attachExtra(reqID,sv.getData());
+        if(Debug.on)
+            Debug.println(ModuleName,Debug.MOREINFO,"Found a suitable social voucher");
         return nm;
     }
     
