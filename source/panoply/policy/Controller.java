@@ -75,7 +75,7 @@ class Controller
     private void initDatabase(String sphereName)
     throws Exception
     {
-        //pEngine.initialize();
+        pEngine.initialize();
         localPolicy = SpherePrefs.getProperty("DefaultPolicyDatabase");
         File lp = new File(localPolicy);
         if(!lp.exists())
