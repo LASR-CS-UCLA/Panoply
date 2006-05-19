@@ -349,6 +349,20 @@ public class Voucher
 
 
     /**
+     * function sets the Start time, End time
+     */
+    public void setTime(long startTime, long duration)
+    {
+        Date d = new Date();
+        if(startTime > 0)
+            d = new Date(startTime);
+        setStartDateAndTimeAsDate(d);
+        if(duration > 0)
+            setEndDateAndTimeAsLong(getStartDateAndTimeAsLong() + duration);
+    }
+    
+
+    /**
      * public int getOpaqueFieldSize() returns the value of the 
      * Opaque_Field_Size field as a long
      * @return int
