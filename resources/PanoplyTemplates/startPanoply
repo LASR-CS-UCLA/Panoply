@@ -1,0 +1,10 @@
+#!/bin/bash
+export LD_LIBRARY_PATH=/usr/local/lib/pl-5.6.6/lib/i686-linux/:/usr/local/lib
+java -ea \
+-server \
+panoply.sphere.Sphere 2> panoply.err
+#reset
+
+
+#-Xrunjmp:nomethods,nomonitors,filter=panoply \
+#-Xrunjdwp:transport=dt_socket,server=y,suspend=n \

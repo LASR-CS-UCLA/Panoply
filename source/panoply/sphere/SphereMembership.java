@@ -55,7 +55,7 @@ public class SphereMembership implements Serializable {
 	
 	transient long bindTime = 0;
 	transient long bindTimeRef = 0;
-	
+	transient long activeRelationTime = 0;
 	
 	static int INITIAL = 0;
 	static int DISCOVERY = 1;
@@ -196,12 +196,17 @@ public class SphereMembership implements Serializable {
 	}
 	}
 	
+	public void resetLeader() {
+		//synchronized() //protect the leader from synchronization issues
+		
+	}
+	
 	public void disconnectMembersBelowThreshold(int threshold) {
 		SphereHandle thandle = null;
 		synchronized(members) {
 			for(int m=0;m<this.members.size();m++) {
 				thandle = members.elementAt(m);
-				if(thandle.getValue()<threshold && thandle.active) {
+				if(thandle.getValue()<threshold && thandle.active && thandle.running) {
 					if(Debug.on) Debug.println("SphereMembership",Debug.INFO,sphereid + " : disconnecting " + thandle.sphereid + " below threshold " + threshold);
 					thandle.disconnect();
 				}
@@ -210,5 +215,17 @@ public class SphereMembership implements Serializable {
 	}
 	
 		
+	public void updateRelationTime() {
+		activeRelationTime = System.currentTimeMillis();
+	}
+	
+	public long getRelationTime() {
+		return activeRelationTime;
+	}
+	
+	public void resetZoneLeader() {
+		
+		
+	}
 }
 

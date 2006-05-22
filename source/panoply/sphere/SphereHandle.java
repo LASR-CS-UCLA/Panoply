@@ -30,6 +30,7 @@ implements Serializable, Runnable {
 	protected boolean killed = false;
 	protected boolean unregistered = false;
 	protected boolean active = false;
+	protected boolean running = false;
 	protected boolean virtual = false;
 	transient ObjectOutputStream oos = null;
 	transient ObjectInputStream ois = null;
@@ -192,7 +193,7 @@ implements Serializable, Runnable {
 					ioe.printStackTrace();
 				}
 			}
-			
+			if(ois!=null && oos!=null) running = true;
 			while (active && !killed) {
 				try {
 					//look for incoming events
@@ -272,9 +273,10 @@ implements Serializable, Runnable {
 	}
 	
 	public void disconnect() {
+		
 		setActive(false);
 		try {
-			sock.close();
+			if(sock!=null) sock.close();
 			if (Debug.on)
 				Debug.println("SphereHandle",Debug.WARNING,sphereid.readablename
 						+ " was just disconnected");
@@ -283,7 +285,9 @@ implements Serializable, Runnable {
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
+		running = false;
 		killed = true;
+		
 		if(hbmonitor!=null) hbmonitor.kill();
 	
 	}
@@ -292,7 +296,7 @@ implements Serializable, Runnable {
 		
 		if (!unregistered) {
 			unregistered = true;
-			localrcvr.queueEvent(new MemberEvent(MemberEvent.UNREGISTER, this,0));
+			if(localrcvr!=null) localrcvr.queueEvent(new MemberEvent(MemberEvent.UNREGISTER, this,0));
 		}
 	}
 	
@@ -434,11 +438,10 @@ class HeartBeatMonitor implements Runnable {
 					new EventSubType(EventSubType.UPDATE)));
 			try {
 				Thread.sleep(HEARTBEATINTERVAL);
-			} catch (InterruptedException ie) {
-				
-			}
+			} catch (InterruptedException ie) { }
 			currtime = System.currentTimeMillis();
 			long hbtime = currtime - handle.heartbeattime;
+			if(killed) return;
 			if (Debug.on && hbtime > HEARTBEATINTERVAL)
 				Debug.println("HeartBeat",Debug.INFO,handle.toString() + " idle time is " + hbtime);
 			try {
@@ -471,7 +474,7 @@ class HeartBeatMonitor implements Runnable {
 				// we may get a StatisticsException if we're using a
 				// time-windowed Stats object and we've emptied it.
 				// because of a large timeout (such as a sleep event)
-				if (hbtime > FUDGEFACTOR * HEARTBEATINTERVAL) {
+				if (!killed && (hbtime > FUDGEFACTOR * HEARTBEATINTERVAL)) {
 					handle.disconnect();
 					handle.unregister();
 					kill();
@@ -481,6 +484,7 @@ class HeartBeatMonitor implements Runnable {
 	}
 	
 	public void kill() {
+		if(Debug.on) Debug.println("HeartBeat",Debug.INFO,"Monitor killed");
 		this.killed = true;
 	}
 	

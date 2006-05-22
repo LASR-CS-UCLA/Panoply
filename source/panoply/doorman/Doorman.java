@@ -307,7 +307,7 @@ public class Doorman extends EventReceiver implements Runnable {
 										ac.getInterval(), ac.isRepeat());
 						}
 						continue;
-					} else if (evt.getSubTypeVal() == EventSubType.SUCCESS) {
+					} else if ((evt.getSubTypeVal() == EventSubType.SUCCESS) || (evt.getSubTypeVal() == EventSubType.FAILURE)) {
 						if (evt instanceof JoinEvent) {
 							joinmgr.removeOutstandingJoin(((JoinEvent) evt).getNetwork());
 						}

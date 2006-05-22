@@ -587,6 +587,28 @@ public class RelationManager extends EventReceiver implements Runnable {
 			target.associate(sh);
 	}
 
+	/**
+	 * removeMember
+	 * 
+	 * Given an SphereHandle associated with a membership, see if we
+	 * have a local SphereHandle that is in charge of this membership. If so,
+	 * remove the SphereHandle from the relations set in that handle.
+	 * 
+	 * @param membership
+	 * @param sh
+	 */
+	public void removeMember(SphereMembership membership, SphereHandle sh) {
+		
+		SphereHandle target = findHandle(membership);
+		
+		if (target == null) {
+			System.out.println("Can't find virtual handle with membership "
+					+ membership.sphereid);
+		} else
+			target.dissociate(sh);
+	}
+
+	
 	SphereHandle findHandle(SphereHandle sh) {
 		Enumeration handles;
 		synchronized (parents) {
@@ -812,8 +834,9 @@ class ConnectThread implements Runnable {
 					if(Debug.on) Debug.println("RelationManager",Debug.WARNING,
 							"Exception connecting to " + destID.readablename);
 					ee.printStackTrace();
-					
-					
+					rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
+							EventSubType.FAILURE));
+					return;
 				}
 				// Receiving JOIN reply in the form of a working sphere handle
 				if (ob instanceof JoinEvent)
@@ -879,9 +902,13 @@ class ConnectThread implements Runnable {
 						EventSubType.SUCCESS));
 			} catch (ClassNotFoundException cnfe) {
 				cnfe.printStackTrace();
+				rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
+						EventSubType.FAILURE));
 			}
 		} catch (IOException ioe) {
 			ioe.printStackTrace();
+			rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
+					EventSubType.FAILURE));
 		}
 	}
 }

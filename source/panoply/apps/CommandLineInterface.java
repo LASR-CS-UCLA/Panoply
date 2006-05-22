@@ -2,6 +2,8 @@ package panoply.apps;
 
 
 import java.io.*;
+import java.net.InetAddress;
+import java.util.Random;
 import java.util.StringTokenizer;
 
 
@@ -15,6 +17,7 @@ import panoply.sphere.SphereApp;
 import panoply.sphere.SphereID;
 import panoply.sphere.SphereManager;
 import panoply.sphere.SpherePrefs;
+import panoply.spherecrafter.SphereCrafter;
 import panoply.utils.debug.Debug;
 
 
@@ -23,9 +26,9 @@ public class CommandLineInterface extends Interface {
     protected PrintStream out;
     protected SpherePrefs sp;
     protected EventReceiver er;
-	
+	int n = 0;
 	String cmds[] = new String [] { "shutdown", "threads", "connect", "addrelation", "reloadprefs",
-			"reloaddb", "relations", "disconnect", "location", "interests" , "policy"};
+			"reloaddb", "relations", "disconnect", "location", "interests" , "policy", "createsphere"};
 	
     public CommandLineInterface() {
         this(System.in, System.out);
@@ -45,6 +48,7 @@ public class CommandLineInterface extends Interface {
     
     
     protected Interface runInterface() {
+		
         setupThread(Thread.currentThread());
         try {
             while(true) {
@@ -144,6 +148,10 @@ public class CommandLineInterface extends Interface {
      	} else if (s.startsWith("policy")) {
             PolicyEvent pe = new PolicyEvent(new EventSubType(EventSubType.START));
             SpherePrefs.getMainSphere().getSpheremgr().queueEvent(pe);
+			return;
+        } else if (s.startsWith("createsphere")) {
+			Network esi = SpherePrefs.getMainSphere().getSpheremgr().getESInet();
+			SphereCrafter.createNewSphere("testSphere"+(n++),"location",null,null,null,null,null,new String[] {esi.getGateway().getHostAddress()+":"+esi.getPort()},null);
         }
         StringTokenizer tokenizer = new StringTokenizer(s);
         if(tokenizer.hasMoreTokens()) {

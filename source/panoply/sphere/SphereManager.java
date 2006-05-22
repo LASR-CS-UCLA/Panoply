@@ -103,20 +103,18 @@ public class SphereManager extends EventReceiver implements Runnable {
         //Create and start SphereCache
         spherecache = new SphereCache(this);
        
-		//Create semantic location scanner
-		SemanticLocationScanner sls = new SemanticLocationScanner(this);
-
-        //Create LocationNetwork Manager
-        lnm = new LocationNetworkManager(this);
-        
-        //Create SemanticLocationMapper
-        
-        semanticlocationmapper = new SemanticLocationMapper(this);
-
+		
+		if(SpherePrefs.getProperty("LocationMapperTestAppDBdir") !=null) {
+			//Create semantic location scanner
+			SemanticLocationScanner sls = new SemanticLocationScanner(this);
+	        //Create SemanticLocationMapper
+	        semanticlocationmapper = new SemanticLocationMapper(this);
+		    //Create LocationNetwork Manager
+	        lnm = new LocationNetworkManager(this);
+		}
+		
 		//Create TimeWarpMonitor
 		twmonitor = new TimeWarpMonitor(this);
-		
-		
 		
 		//set up my local handle
 		spheremanager = this;
@@ -132,6 +130,10 @@ public class SphereManager extends EventReceiver implements Runnable {
 	
 	public void queueEvent(Event evt) {
 		eventprocessor.queueEvent(evt);
+	}
+
+	public Network getESInet() {
+		return esi.getEsinet();
 	}
 	
 	public Network getISInet() {
@@ -253,7 +255,4 @@ public class SphereManager extends EventReceiver implements Runnable {
 	public void setEsi(ExternalSphereInterface esi) {
 		this.esi = esi;
 	}
-	
-
-	
 }

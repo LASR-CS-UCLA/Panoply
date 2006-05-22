@@ -50,7 +50,7 @@ public class Sphere extends EventReceiver {
 	static String spherename = null;
 	static SpherePrefs sp;
 
-	public Sphere(String[] args) throws SphereConfigurationException {
+	public Sphere(String netif) throws SphereConfigurationException {
 		super();
 		
 		
@@ -64,7 +64,7 @@ public class Sphere extends EventReceiver {
 		mainsphere = this;
 		SpherePrefs.mainsphere = this;
 		
-		spheremgr = new SphereManager(spherename, args[0], password);
+		spheremgr = new SphereManager(spherename, netif, password);
 		Thread smThread = new Thread(spheremgr,"SphereManager");
 		smThread.start();
 		 
@@ -75,13 +75,15 @@ public class Sphere extends EventReceiver {
 	}
 
 	public static void main(String args[]) {
-		
-		if (args.length < 1) {
-			System.err.println("Usage: java panoply.sphere.Sphere <networkif>");
-			System.exit(1);
-		}
-		
 		Sphere.sp = new SpherePrefs(args);
+		String netif = sp.getProperty("NetworkInterface");
+		if(netif == null)
+			if (args.length < 1) {
+				System.err.println("Usage: java panoply.sphere.Sphere <networkif>");
+				System.exit(1);
+			} else
+				netif = args[0];
+		
 		SpherePrefs props = Sphere.sp;
 		
 		System.out.println("Uses Jessie is " + props.usesJessie);
@@ -171,7 +173,7 @@ public class Sphere extends EventReceiver {
 		// basic capabilities
 		// password
 		try {
-			sphere = new Sphere(args);
+			sphere = new Sphere(netif);
 		} catch (SphereConfigurationException sce) {
 			System.out
 					.println("Panoply.properties is not properly configured: "
