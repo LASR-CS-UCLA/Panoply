@@ -209,6 +209,7 @@ public class SphereMembership implements Serializable {
 				if(thandle.getValue()<threshold && thandle.active && thandle.running) {
 					if(Debug.on) Debug.println("SphereMembership",Debug.INFO,sphereid + " : disconnecting " + thandle.sphereid + " below threshold " + threshold);
 					thandle.disconnect();
+					thandle.unregister();
 				}
 			}
 		}

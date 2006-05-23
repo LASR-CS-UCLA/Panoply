@@ -150,6 +150,7 @@ public class SphereManager extends EventReceiver implements Runnable {
 		Vector implicitMaintained;
 		Vector outstandingjoins = new Vector(10);
 		while(true) {
+			
 			//check with the Doorman to see if we have connectivity
 			if(doorman.hasConnection()) {
 				
@@ -158,25 +159,27 @@ public class SphereManager extends EventReceiver implements Runnable {
 				
 				//first, check explicitly maintained connections
 				relations = relationmanager.getParents();
-
+				
+				
+				
 				//special case -- relation size is zero!
 				if(relations.size() == 0 && maintainedConnections.size()>0) { //need to add all maintained connections!
 
 					if(Debug.on) Debug.println("SphereManager",Debug.DETAIL," (relations are zero) maintained connection disconnected");
 					for(int i = 0;i<maintainedConnections.size();i++)  {
+						System.out.println("Queuing JE for " +(Network) maintainedConnections.elementAt(i));
 						queueEvent(new JoinEvent((Network) maintainedConnections.elementAt(i)));
 					
 					}
 				} else
 					for(int i  = 0;i<maintainedConnections.size();i++) {
-
 						for(int j = 0;j<relations.size();j++) {
 							SphereHandle sh = (SphereHandle) relations.elementAt(j);
 							Network net = (Network) maintainedConnections.elementAt(i);
-							if(sh.getExternal()==null) continue;
-							if(sh.getExternal().equals(net)) {
-								break;
-							}
+							if(sh.getExternal()!=null) 
+								if(sh.getExternal().equals(net)) {
+									break;
+								}
 							
 							if(j == (relations.size()-1)) {
 								if(Debug.on) Debug.println("SphereManager",Debug.INFO," maintained connection disconnected, reconnecting " + ((Network) maintainedConnections.elementAt(i)));
@@ -226,6 +229,16 @@ public class SphereManager extends EventReceiver implements Runnable {
 	
 	public void addMaintainedConnection(Network net) {
 		maintainedConnections.add(net);
+		
+	}
+	
+	public void removeMaintainedConnection(Network net) {
+		if(maintainedConnections.contains(net)) {
+			boolean removed = maintainedConnections.remove(net);
+			if(Debug.on) Debug.println("SphereManager",Debug.INFO,"Removing maintained connection " + net + "-->" + removed);
+		} else {
+			if(Debug.on) Debug.println("SphereManager",Debug.INFO,"Tried to remove maintained connection " + net + ", but not present in vector");
+		}
 	}
 	
 	//get a handle to the current sphere manager

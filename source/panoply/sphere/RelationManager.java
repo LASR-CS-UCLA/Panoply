@@ -313,6 +313,8 @@ public class RelationManager extends EventReceiver implements Runnable {
 						synchronized (children) {
 							for (int i = children.indexOf(sh, 0); i >= 0; i = children.indexOf(
 									sh, i)) {
+								/*while(children.contains(sh))
+									children.remove(sh) */
 								if (!((SphereHandle) children.elementAt(i)).isActive())
 									children.remove((EventReceiver) sh);
 								else
@@ -884,7 +886,8 @@ class ConnectThread implements Runnable {
 						int idx = rm.parents.indexOf(sh);
 						SphereHandle oldparent = (SphereHandle) rm.parents.elementAt(idx);
 						oldparent.disconnect();
-						rm.parents.remove(idx);
+						oldparent.unregister();
+						//rm.parents.remove(idx);
 					}
 				} else // Finalize Policy Manager state after successful join
 					rm.sm.policymanager.updateRelation(destID,
