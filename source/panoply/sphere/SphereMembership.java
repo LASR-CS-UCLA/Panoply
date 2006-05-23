@@ -225,7 +225,7 @@ public class SphereMembership implements Serializable {
 	}
 	
 	public void resetZoneLeader() {
-		
+		hasZoneLeader = false;
 		
 	}
 }
