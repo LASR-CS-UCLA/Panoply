@@ -151,7 +151,7 @@ public class CommandLineInterface extends Interface {
 			return;
         } else if (s.startsWith("createsphere")) {
 			Network esi = SpherePrefs.getMainSphere().getSpheremgr().getESInet();
-			SphereCrafter.createNewSphere("testSphere"+(n++),"location",null,null,null,null,null,new String[] {esi.getGateway().getHostAddress()+":"+esi.getPort()},null);
+			SphereCrafter.createNewSphere("testSphere"+(n++),"location",null,null,null,null,new String[] {esi.getGateway().getHostAddress()+":"+esi.getPort()},null);
         }
         StringTokenizer tokenizer = new StringTokenizer(s);
         if(tokenizer.hasMoreTokens()) {

@@ -36,7 +36,6 @@ public class SphereCrafter {
 									   String []discoverIfs,
 									   String []advertisingIfs,
 									   String []defaultApps,
-									   String policyDb,
 									   String[] defaultParents,
 									   Serializable[]vouchers
 	) {
@@ -63,7 +62,11 @@ public class SphereCrafter {
 			bw.write("\nPolicyInitDatabase="+prefs.getProperty("PolicyInitDatabase"));
 			bw.write("\nNetworkHardwareAddress="+prefs.getProperty("NetworkHardwareAddress"));
 			bw.write("\nPolicyConsole="+prefs.getProperty("PolicyConsole"));
-			bw.write("\nDefaultPolicyDatabase="+prefs.getProperty("DefaultPolicyDatabase"));
+			if(policyFile == null)
+				bw.write("\nDefaultPolicyDatabase="+prefs.getProperty("DefaultPolicyDatabase"));
+			else
+				bw.write("\nDefaultPolicyDatabase="+policyFile);
+			bw.write("\nDebugLevel="+5); //for now, debug +5 
 			bw.write("\nSphereName="+sphereName);
 			bw.write("\nSphereClass="+sphereClass);
 			if(defaultParents.length>0)bw.write("\nParentSpheres=");
@@ -119,7 +122,7 @@ public class SphereCrafter {
 
 	
 	public static void main(String args[]) {
-		createNewSphere("loc1","location",null,null,null,null,null,null,null);
+		createNewSphere("loc1","location",null,null,null,null,null,null);
 	}
 	
 }
