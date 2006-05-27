@@ -42,6 +42,15 @@ public class UDPDiscovery implements DiscoveryInterface {
             
             while(running) {
                 try  {
+					if(s==null)
+						try  {
+				            s = new DatagramSocket(BC_SPHERE_PORT);
+				            s.setBroadcast(true);
+
+				       } catch (IOException e)  {
+				            e.printStackTrace();
+				        }
+						
 					s.setSoTimeout(3500);
 					buf = new byte[1500];
 			        recv = new DatagramPacket(buf, buf.length);
