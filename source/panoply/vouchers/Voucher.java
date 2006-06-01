@@ -81,7 +81,7 @@ import panoply.utils.debug.Debug;
 //import javax.crypto.*;
 
 
-public class Voucher
+public class Voucher implements Serializable
 {
     /*  Global fields  */
     private short Type;               //contains Voucher Type value
@@ -101,7 +101,7 @@ public class Voucher
     /**
      * default constructor
      **/
-    Voucher()
+    public Voucher()
     {
         Type = 0;
         Version = 1;
@@ -169,7 +169,7 @@ public class Voucher
      * byte array constructor
      * @param data
      */
-    Voucher(byte[] data)
+    public Voucher(byte[] data)
 	{
     	setData(data);
 	}//end byte array constructor
@@ -758,9 +758,9 @@ public class Voucher
         if(Debug.on) Debug.println("Type: " + getType());
         if(Debug.on) Debug.println("Version: " + getVersion());
         if(Debug.on) Debug.println("Voucher_ID_Size: " + getVoucherIDSize());
-        if(Debug.on) Debug.println("Voucher_ID: " + getVoucherID());
+        if(Debug.on) Debug.println("Voucher_ID: " + new String(getVoucherID()));
         if(Debug.on) Debug.println("Vouchee_ID_Size: " + getVoucheeIDSize());
-        if(Debug.on) Debug.println("Vouchee_ID: " + getVoucheeID());
+        if(Debug.on) Debug.println("Vouchee_ID: " + new String(getVoucheeID()));
         if(Debug.on) Debug.println("Start: " + getStartDateAndTimeAsLong());
         if(Debug.on) Debug.println("End: " + getEndDateAndTimeAsLong());
         if(Debug.on) Debug.println("Opaque_Size: " + getOpaqueFieldSize());
