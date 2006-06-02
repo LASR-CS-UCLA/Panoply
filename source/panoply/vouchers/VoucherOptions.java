@@ -22,7 +22,7 @@ public class VoucherOptions
 	public static final byte FULL_RIGHTS = 1;
 	public static final byte RIGHTS = 2;
     public static final byte CERTIFICATE = 6;
-    public static final byte NETWORK = 6;
+    public static final byte NETWORK = 7;
 	
 	//Locational Opaque Field Values
 	
