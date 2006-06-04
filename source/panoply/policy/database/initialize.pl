@@ -37,6 +37,9 @@ global(printer).
 global(S) :-
 	sphere(S).
 
+locationVoucherDuration(360000).
+socialVoucherDuration(259200000).
+
 eventType(E,T) :-
 	jpl_call(E,'getTypeVal',[],V),
 	jpl_call('panoply.event.EventType','getName',[V],T).
