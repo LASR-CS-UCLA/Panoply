@@ -17,7 +17,7 @@ import panoply.sphere.*;
 import panoply.event.*;
 import panoply.utils.debug.*;
 
-class Negotiation extends Thread
+public class Negotiation extends Thread
 {
     static final String ModuleName = "PolicyManagerNegotiator";
 	public boolean TERMINATE_NEG;
@@ -27,7 +27,7 @@ class Negotiation extends Thread
     ISISession isi;
 	
 	int state;
-	Controller controller;
+	public Controller controller;
 	
 	/* Constructors for creating new threads (state machine).
 	 */

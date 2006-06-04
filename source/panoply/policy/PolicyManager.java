@@ -146,7 +146,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
         }
     }
     
-    Negotiation oneNegThread() throws Exception
+    public Negotiation oneNegThread() throws Exception
     {
         Negotiation n;
         if(nthread == null)

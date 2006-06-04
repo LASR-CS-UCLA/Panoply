@@ -1633,6 +1633,343 @@ class PolicyEngine
         return clause;
     }
     
+    public Vector getRelevantPoliciesRecursively(String kb, String head, Hashtable unifier, Hashtable realBind, String parent,
+            Vector pSupport, Hashtable pVars)
+    {
+        // unifier key is always a variable, and data is always a logical constant
+        if(!kb.equals("") && !kb.equals(getKB()))
+        {
+            /*Query kbq = new Query("consult('" + kb + "')");
+            boolean hasSoln = kbq.hasSolution();
+            kbq.close();
+            if(!hasSoln)
+                return null;*/
+            try{
+                if(!(consultAndExpand(kb)))
+                    return null;
+            } catch(Exception e) {e.printStackTrace();}
+            if((getKB()).equals(""))
+                setKB(kb);
+        }
+        
+        Vector clause;
+        Vector temp;
+        //Hashtable comp = new Hashtable();
+        String sq = "clause((" + head + "),B)";
+        /*Query q = new Query(sq);
+        Hashtable[] ht = q.allSolutions();*/
+        Hashtable ht[] = (queryResult("",sq)).result;
+        clause = new Vector(0,1);
+        // Implicit assumption that tail is CNF of ground terms; modify this later
+        for(int i=0;i<ht.length;i++)
+        {
+            //comp = compose(ht[i],unifier);
+            Object o = ht[i].get("B");
+            
+            // Replacing changed variable names with old ones
+            Vector vs = new Vector(0,1);
+            Enumeration hk = ht[i].keys();
+            while(hk.hasMoreElements())
+            {
+                String s = (hk.nextElement()).toString();
+                if(!s.equals("B"))
+                    vs.add(s);
+            }
+            
+            if(o.getClass() != (new Compound("",new Term[1])).getClass())
+                continue;
+            String ostring = replaceVars(o.toString(),ht[i],vs);
+            o = Util.textToTerm(ostring);
+            temp = getTokens((Compound)o);
+            String altPred = "";
+            Vector altTokens = new Vector(0,1);
+            for(int j=0;j<temp.size();j++)
+            {
+                String pred = (temp.elementAt(j)).toString();
+                //boolean vars = containsVars(pred,unifier,ht[i]);
+                boolean vars = containsVars(pred,unifier,null);
+                if(!vars)
+                {
+                    if(altPred.equals(""))
+                        altPred = pred;
+                    else
+                        altPred = altPred + "," + pred;
+                    altTokens.addElement(pred);
+                }
+            }
+            //System.out.println(altPred);
+            if(altPred.equals(""))
+                altPred = "true";
+            QueryResult qr = queryResult("",altPred);
+            if(qr.count < 0)
+                continue;
+            for(int qrcount=0;qrcount < qr.count || ((qr.count == 0) && (qrcount == 0));qrcount++)
+            {
+                Vector v = null;
+                //int qrcount = 0;
+                Hashtable qres = (Hashtable)((qr.result[qrcount]).clone());
+                if(realBind!=null)
+                {
+                    Enumeration rbkeys = realBind.keys();
+                    boolean rbflag = true;
+                    while(rbkeys.hasMoreElements())
+                    {
+                        String rbkey = (rbkeys.nextElement()).toString();
+                        //System.out.println("KEY = " + rbkey);
+                        if(!(qres.containsKey(rbkey)))
+                            continue;
+                        String v1 = (qres.get(rbkey)).toString();
+                        //System.out.println("V1 = " + v1);
+                        String v2 = (realBind.get(rbkey)).toString();
+                        if(!(v1.equals(v2)))
+                        {
+                            rbflag = false;
+                            break;
+                        }
+                    }
+                    if(!rbflag)
+                        continue;
+                }
+                //Hashtable tcomp = new Hashtable();
+                
+                // A more general unifier of 'qres' that does not contain local names for values
+                Hashtable mgqres = new Hashtable();
+                Enumeration mge = qres.keys();
+                Hashtable realBinding = new Hashtable();
+                while(mge.hasMoreElements())
+                {
+                    String mkey = mge.nextElement().toString();
+                    String mval = qres.get(mkey).toString();
+                    if(global(mval,""))
+                        mgqres.put(mkey,mval);
+                    else
+                    {
+                        mgqres.put(mkey,mkey);
+                        realBinding.put(mkey,mval);
+                    }
+                }
+                qres = (Hashtable) mgqres.clone();
+
+                for(int j=0;j<temp.size();j++)
+                {
+                    String pred = (temp.elementAt(j)).toString();
+                    /* We comment the following out for the same reason as in the other (basic) function
+                     * 
+                     * if(!containsVars(pred,qres,null))
+                     *    continue;
+                     */
+                    //boolean vars = containsVars(pred,unifier,ht[i]);
+                    boolean vars = containsVars(pred,unifier,null);
+                    if(vars)
+                    {
+                        String uPred = unify(pred,qres,null);
+                        //System.out.println("P:U: " + pred + " ; " + uPred + " ; "
+                        //        + qres + " ; " + tempQueryResult.result[0]);
+                        
+                        // Replacing changed variable names with old ones
+                        Vector vvar = new Vector(0,1);
+                        Enumeration hkvar = (tempQueryResult.result[0]).keys();
+                        while(hkvar.hasMoreElements())
+                        {
+                            String s = (hkvar.nextElement()).toString();
+                            String sv = ((tempQueryResult.result[0]).get(s)).toString();
+                            if(!s.equals("Unipred") && (Util.textToTerm(sv)).isVariable())
+                                vvar.add(s);
+                        }
+                        uPred = replaceVars(uPred,tempQueryResult.result[0],vvar);
+
+                        //tcomp = compose(tempQueryResult.result[0],comp);
+                        //String testQuery = substID(uPred);
+                        String testQuery = unify(uPred,unifier,null);
+                        //System.out.println(uPred+" : "+testQuery);
+                        Vector child = null;
+                        
+                        // Get list of variables in 'pred' AND in 'altPred'
+                        Hashtable rem = new Hashtable();
+                        Hashtable complement_rem = new Hashtable();
+                        Enumeration hq = qres.keys();
+                        while(hq.hasMoreElements())
+                        {
+                            String k = (hq.nextElement()).toString();
+                            // Retain only those variables from qres that appear in pred
+                            // 'k' can't be in 'unifier' since altPred already excluded those.
+                            Hashtable h = new Hashtable();
+                            h.put(k,"");
+                            if(containsVars(pred,h,null))
+                                rem.put(k,qres.get(k));
+                            else
+                                complement_rem.put(k,qres.get(k));
+                        }
+                        Vector pass = new Vector(0,1);
+                        if(pSupport != null)
+                            pass.addAll(pSupport);
+                        for(int ai=0;ai<altTokens.size();ai++)
+                        {
+                            String salt = altTokens.elementAt(ai).toString();
+                            salt = unify(salt,complement_rem,null);
+                            vvar = new Vector(0,1);
+                            hkvar = (tempQueryResult.result[0]).keys();
+                            while(hkvar.hasMoreElements())
+                            {
+                                String s = (hkvar.nextElement()).toString();
+                                String sv = ((tempQueryResult.result[0]).get(s)).toString();
+                                if(!s.equals("Unipred") && (Util.textToTerm(sv)).isVariable())
+                                    vvar.add(s);
+                            }
+                            salt = replaceVars(salt,tempQueryResult.result[0],vvar);
+                            pass.addElement(salt);
+                            //pass.addAll(altTokens);
+                        }
+                        // Add vars to 'rem' as necessary, based on relevent variables from 'parent'
+                        if(parent != null)
+                        {
+                            QueryResult pqr = queryResult("","clause((" + parent + "),Body)");
+                            for(int pqri=0;pqri<pqr.count;pqri++)
+                            {
+                                Object po = (pqr.result[pqri]).get("Body");
+                                if(po.getClass() != (new Compound("",new Term[1])).getClass())
+                                    continue;
+                                // Just testing to see if the clause bodies unify, which SHOULD be the case.
+                                QueryResult peq = queryResult("","(" + o.toString() + ")=(" + po.toString() + ")");
+                                if(peq.count >= 0)
+                                {
+                                    // Replacing changed variable names with old ones
+                                    Vector pvs = new Vector(0,1);
+                                    Enumeration phk = (pqr.result[pqri]).keys();
+                                    while(phk.hasMoreElements())
+                                    {
+                                        String s = (phk.nextElement()).toString();
+                                        if(!s.equals("Body"))
+                                            pvs.add(s);
+                                    }
+                                    String postring = replaceVars(po.toString(),pqr.result[pqri],pvs);
+                                    Vector pch = getTokens((Compound)(Util.textToTerm(postring)));
+                                    String newPred = (pch.elementAt(j)).toString();
+                                    // Find vars in pVars that occur in newPred, add them to rem.
+                                    Enumeration pve = pVars.keys();
+                                    while(pve.hasMoreElements())
+                                    {
+                                        String var = (pve.nextElement()).toString();
+                                        Hashtable pvh = new Hashtable();
+                                        pvh.put(var,"");
+                                        if(containsVars(newPred,pvh,null))
+                                            rem.put(var,pVars.get(var));
+                                    }
+                                }
+                            }
+                        }
+                        
+                        if(testQuery != null)
+                        {
+                            QueryResult test = queryResult("",testQuery);
+                            if(test.count >= 0)
+                                continue;
+                            //System.out.println(uPred + " ;; " + tcomp);
+                            if(!requestable(uPred,"") && !builtInPredicate(getPredName(uPred)))
+                                //child = getValidOptionsRecursively(kb,uPred,tcomp);
+                                child = getValidOptionsRecursively(kb,uPred,unifier,realBinding,pred,pass,rem);
+                        }
+
+                        if(v == null)
+                            v = new Vector(0,1);
+                        if(child == null || child.size() == 0)
+                        {
+                            if(child == null)
+                                child = new Vector(0,1);
+                            if(requestable(uPred,""))
+                            {
+                                //System.out.println("Supporting: " + parent + " ; " + pVars + " ; " + rem + " ; " + uPred);
+                                // Get the remaining part of the body of the clause and extract the description predicates
+                                /*String rest = unify(altPred,qres,null);
+                                System.out.println("Inferred preds: " + pred + " ;; " + uPred + " ;; " + altPred + " ;; " + rest);*/
+                                String support = "";
+                                for(int tok=0;tok<pass.size();tok++)
+                                {
+                                    String token = (pass.elementAt(tok)).toString();
+                                    //System.out.println("Token "+tok+": "+token);
+                                    // Accumulate support strings for each token, and recurse till leaves if it is not global.
+                                    // **** Add bindings to 'rem' for all variables in 'token' that can be bound. ***
+                                    Enumeration reme = qres.keys();
+                                    Hashtable hrem = new Hashtable();
+                                    while(reme.hasMoreElements())
+                                    {
+                                        String rk = (reme.nextElement()).toString();
+                                        Hashtable rkh = new Hashtable();
+                                        rkh.put(rk,"");
+                                        if(containsVars(token,rkh,null) && !rem.containsKey(rk))
+                                            hrem.put(rk,qres.get(rk));
+                                    }
+                                    token = unify(token,hrem,null);
+                                    Vector vqres = new Vector(0,1);
+                                    Enumeration eqres = (tempQueryResult.result[0]).keys();
+                                    while(eqres.hasMoreElements())
+                                    {
+                                        String s = (eqres.nextElement()).toString();
+                                        String sv = ((tempQueryResult.result[0]).get(s)).toString();
+                                        if(!s.equals("Unipred") && (Util.textToTerm(sv)).isVariable())
+                                            vqres.add(s);
+                                    }
+                                    token = replaceVars(token,tempQueryResult.result[0],vqres);
+                                    String rv = getGlobals(token, rem);
+                                    if(rv != null)
+                                    {
+                                        if(support.equals(""))
+                                            support = rv;
+                                        else
+                                            support = support + Constants.DELIM + rv;
+                                    }
+                                }
+                                //System.out.println("SUPPORT: " + support);
+                                
+                                Vector ch = new Vector(0,1);
+                                ch.addElement(uPred + Constants.DELIM + support);
+                                child.addElement(ch);
+                            }
+                        }
+                        if(child == null || child.size() == 0)
+                        {
+                            v = null;
+                            break;
+                        }
+                        if(v.size() == 0)
+                        {
+                            for(int k=0;k<child.size();k++)
+                            {
+                                Vector build = new Vector((Vector)(child.elementAt(k)));
+                                v.addElement(build);
+                            }
+                        }
+                        else
+                        {
+                            for(int k=0;k<v.size();k++)
+                                for(int l=0;l<child.size();l++)
+                                {
+                                    if(l == 0)
+                                        ((Vector)(v.elementAt(k))).addAll((Vector)(child.elementAt(l)));
+                                    else
+                                    {
+                                        Vector build = new Vector((Vector)(v.elementAt(k)));
+                                        build.addAll((Vector)(child.elementAt(l)));
+                                        v.addElement(build);
+                                    }
+                                }
+                        }
+                    }
+                }
+                if(v != null)
+                {
+                    for(int j=0;j<v.size();j++)
+                    {
+                        //System.out.println("Element " + j + ": " + (v.elementAt(j)).toString());
+                        clause.addElement((Vector)(v.elementAt(j)));
+                    }
+                }
+            }
+        }
+        clause = minimize(clause);
+        return clause;
+    }
+    
 	Vector minimize(Vector set)
     {
         // 1. Eliminate duplicates within each element of the Vector (i.e. each set of requests)
