@@ -115,7 +115,6 @@ class Helper
     static char[] spherePassword;
     static SphereManager smObject;
     static Hashtable stateMap;
-    static Hashtable<String,Voucher> vouchRep = new Hashtable<String,Voucher>();
     static boolean relSemaphore;
     static boolean stateSemaphore;
     static Event returnEvent;
@@ -374,7 +373,7 @@ class Helper
         KeyStore ks = null;
         PanoplyX509TrustManager ptm = null;
         
-        try {            
+        try {
             if(c instanceof X509Certificate)
             {
                 X509Certificate xc = (X509Certificate) c;
@@ -426,59 +425,28 @@ class Helper
         return true;
     }
 
-    static boolean validVoucher(Voucher v, String loc, String neg)
+    static NegotiationMessage attachVoucher(NegotiationMessage nm, int reqID, String src, String dst,
+            String opaq, short type, long duration)
     {
-        String vsrc = new String(v.getVoucherID());
-        String vdst = new String(v.getVoucheeID());
-        PublicKey puk = null;
-        KeyStore ks = null;
-        FileInputStream fis = null;
-        String als = "";
-        try {
-            ks = KeyStore.getInstance(KeyStore.getDefaultType());
-            try {
-                try {
-                    fis = new FileInputStream("PanoplyKeyStore");
-                    ks.load(fis, spherePassword);
-                } catch (FileNotFoundException fnfe) {
-                        try {
-                            ks.load(null, null);
-                        } catch (IOException ie) {
-                            ie.printStackTrace();
-                        }
-                    }
-                } catch (java.security.cert.CertificateException ce) {
-                    ce.printStackTrace();
-                } finally {
-                    if (fis != null)
-                        fis.close();
-                }
-                Enumeration e = ks.aliases();
-                if(e.hasMoreElements())
-                    als = (e.nextElement()).toString();
-                Certificate[] cert = ks.getCertificateChain(als);
-                puk = cert[0].getPublicKey();
-        } catch (NoSuchAlgorithmException NSAE) {
-            if(Debug.on) Debug.println(ModuleName,Debug.WARNING,"SSLContext cannot find JSSE protocols!");
-            NSAE.printStackTrace();
-        } catch (KeyStoreException kse) {
-            kse.printStackTrace();
-        } catch (IOException ioe) {
-            ioe.printStackTrace();
+        Voucher v = null;
+        if(type == VoucherOptions.LOCATION)
+        {
+            String locs = getLocationSphere();
+            if(locs.equals("unknown"))
+                locs = opaq;
+            LocationVoucher lv = new LocationVoucher(src,dst,"");
+            lv.appendSubField(VoucherOptions.CERTIFICATE,(new String("locationSphere('" + locs + "')")).getBytes());
+            v = lv;
         }
-        if(vsrc.equals(neg) && vdst.equals(loc) && v.verify(puk))
-            return true;
-        else
-            return false;
-    }
-    
-    static NegotiationMessage attachLocVoucher(NegotiationMessage nm, int reqID, String src, String dst, String loc)
-    {
-        String locs = getLocationSphere();
-        if(locs.equals("unknown"))
-            locs = loc;
-        LocationVoucher lv = new LocationVoucher(src,dst,"");
-        lv.appendSubField(VoucherOptions.CERTIFICATE,(new String("locationSphere('" + locs + "')")).getBytes());
+        else if(type == VoucherOptions.SOCIAL)
+        {
+            SocialVoucher sv = new SocialVoucher(src,dst,"");
+            sv.appendSubField(VoucherOptions.CERTIFICATE,(new String("socialSphere('" + opaq + "')")).getBytes());
+            v = sv;
+        }
+        if(v == null)
+            return nm;
+        v.setTime(-1,duration);
         KeyStore ks = null;
         FileInputStream fis = null;
         try {
@@ -505,7 +473,7 @@ class Helper
                 if(e.hasMoreElements())
                     als = (e.nextElement()).toString();
                 PrivateKey prk = (PrivateKey)(ks.getKey(als,spherePassword));
-                lv.sign(prk);
+                v.sign(prk);
         } catch (NoSuchAlgorithmException NSAE) {
             if(Debug.on) Debug.println(ModuleName,Debug.WARNING,"SSLContext cannot find JSSE protocols!");
             NSAE.printStackTrace();
@@ -516,66 +484,14 @@ class Helper
         } catch (IOException ioe) {
             ioe.printStackTrace();
         }
-        nm.attachExtra(reqID,lv.getData());
+        nm.attachExtra(reqID,v.getData());
         if(Debug.on)
-            Debug.println(ModuleName,Debug.MOREINFO,"Found a suitable location voucher");
-        return nm;
-    }
-    
-    static NegotiationMessage attachSocVoucher(NegotiationMessage nm, int reqID, String src, String dst, String group)
-    {
-        SocialVoucher sv = new SocialVoucher(src,dst,"");
-        sv.appendSubField(VoucherOptions.CERTIFICATE,(new String("socialSphere('" + group + "')")).getBytes());
-        KeyStore ks = null;
-        FileInputStream fis = null;
-        try {
-            ks = KeyStore.getInstance(KeyStore.getDefaultType());
-            try {
-                try {
-                    fis = new FileInputStream("PanoplyKeyStore");
-                    ks.load(fis, spherePassword);
-                } catch (FileNotFoundException fnfe) {
-                        try {
-                            ks.load(null, null);
-                        } catch (IOException ie) {
-                            ie.printStackTrace();
-                        }
-                    }
-                } catch (java.security.cert.CertificateException ce) {
-                    ce.printStackTrace();
-                } finally {
-                    if (fis != null)
-                        fis.close();
-                }
-                Enumeration e = ks.aliases();
-                String als = "";
-                if(e.hasMoreElements())
-                    als = (e.nextElement()).toString();
-                PrivateKey prk = (PrivateKey)(ks.getKey(als,spherePassword));
-                sv.sign(prk);
-        } catch (NoSuchAlgorithmException NSAE) {
-            if(Debug.on) Debug.println(ModuleName,Debug.WARNING,"SSLContext cannot find JSSE protocols!");
-            NSAE.printStackTrace();
-        } catch (KeyStoreException kse) {
-            kse.printStackTrace();
-        } catch (UnrecoverableKeyException uke) {
-            uke.printStackTrace();
-        } catch (IOException ioe) {
-            ioe.printStackTrace();
+        {
+            if(type == VoucherOptions.LOCATION)
+                Debug.println(ModuleName,Debug.MOREINFO,"Generating a suitable location voucher");
+            else if(type == VoucherOptions.SOCIAL)
+                Debug.println(ModuleName,Debug.MOREINFO,"Generating a suitable social voucher");
         }
-        nm.attachExtra(reqID,sv.getData());
-        if(Debug.on)
-            Debug.println(ModuleName,Debug.MOREINFO,"Found a suitable social voucher");
         return nm;
-    }
-    
-    static void storeVoucher(String name, Voucher v)
-    {
-        vouchRep.put(name,v);
-    }
-    
-    static Voucher retreiveVoucher(String name)
-    {
-        return vouchRep.get(name);
     }
 }

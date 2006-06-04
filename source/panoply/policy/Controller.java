@@ -34,7 +34,7 @@ import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
 import panoply.vouchers.*;
 
-class Controller
+public class Controller
 {
     static final String ModuleName = "PolicyManagerController";
 	PolicyEngine pEngine;
@@ -355,7 +355,7 @@ class Controller
         return s;
     }
     
-    void recordCredentials(String name, Object cred)
+    public void recordCredentials(String name, Object cred)
     {
         name = removeApostrophes(name);
         if(cred instanceof X509Certificate)
@@ -398,42 +398,94 @@ class Controller
             ver = removeApostrophes(ver);
             String vee = new String(v.getVoucheeID());
             vee = removeApostrophes(vee);
-            QueryResult lq = pEngine.queryResult("","localSphereID(S)");
             pEngine.addStatement("possess('" + name + "')");
+            QueryResult lq = pEngine.queryResult("","localSphereID(S)");
+            String localID = "";
             if(lq.count == 1)
+                localID = lq.result[0].get("S").toString();
+            if(cred instanceof LocationVoucher)
             {
-                String localID = lq.result[0].get("S").toString();
-                if(localID.equals("'" + vee + "'"))
-                {
-                    if(cred instanceof LocationVoucher)
-                        pEngine.addStatement("locationVoucher('" + name + "','" + ver + "')");
-                    else if(cred instanceof SocialVoucher)
-                        pEngine.addStatement("socialVoucher('" + name + "','" + ver + "')");
-                    else
-                        pEngine.addStatement("voucher('" + name + "','" + ver + "')");
-                }
+                if(localID.equals("") || !(localID.equals("'" + vee + "'")))
+                    pEngine.addStatement("locationVoucher('" + name + "','" + ver + "','" + vee + "')");
                 else
+                    pEngine.addStatement("locationVoucher('" + name + "','" + ver + "')");
+                String locert = new String(((LocationVoucher) cred).getSubField(VoucherOptions.CERTIFICATE));
+                String vloc = pEngine.getArgument(locert,1);
+                vloc = removeApostrophes(vloc);
+                pEngine.addStatement("locationCertification('" + name + "','" + vloc + "')");
+            }
+            else if(cred instanceof SocialVoucher)
+            {
+                String grcert = new String(((SocialVoucher) cred).getSubField(VoucherOptions.CERTIFICATE));
+                pEngine.addStatement(grcert);
+                String vgrp = pEngine.getArgument(grcert,1);
+                vgrp = removeApostrophes(vgrp);
+                pEngine.addStatement("socialVoucher('" + name + "','" + vgrp + "')");
+                if(localID.equals("") || !(localID.equals("'" + vee + "'")))
+                    pEngine.addStatement("socialVoucher('" + name + "','" + vgrp + "','" + ver + "','" + vee + "')");
+                else
+                    pEngine.addStatement("socialVoucher('" + name + "','" + vgrp + "','" + ver + "')");
+            }
+            else
+            {
+                if(localID.equals("") || !(localID.equals("'" + vee + "'")))
+                    pEngine.addStatement("voucher('" + name + "','" + ver + "','" + vee + "')");
+                else
+                    pEngine.addStatement("voucher('" + name + "','" + ver + "')");
+            }
+        }
+    }
+    
+    public void expungeCredentials(String name, Object cred)
+    {
+        if(cred instanceof Voucher)
+        {
+            Voucher v = (Voucher) cred;
+            String ver = new String(v.getVoucherID());
+            ver = removeApostrophes(ver);
+            String vee = new String(v.getVoucheeID());
+            vee = removeApostrophes(vee);
+            pEngine.removeStatement("possess('" + name + "')");
+            if(cred instanceof LocationVoucher)
+            {
+                pEngine.removeStatement("locationVoucher('" + name + "','" + ver + "','" + vee + "')");
+                pEngine.removeStatement("locationVoucher('" + name + "','" + ver + "')");
+                QueryResult qloc = pEngine.queryResult("","locationCertification('" + name + "',L)");
+                if(qloc.count > 0)
                 {
-                    if(cred instanceof LocationVoucher)
-                        pEngine.addStatement("locationVoucher('" + name + "','" + ver + "','" + vee + "')");
-                    else if(cred instanceof SocialVoucher)
-                        pEngine.addStatement("socialVoucher('" + name + "','" + ver + "','" + vee + "')");
-                    else
-                        pEngine.addStatement("voucher('" + name + "','" + ver + "','" + vee + "')");
+                    String vloc = removeApostrophes(qloc.result[0].get("G").toString());
+                    pEngine.removeStatement("locationCertification('" + name + "','" + vloc + "')");
+                }
+            }
+            else if(cred instanceof SocialVoucher)
+            {
+                QueryResult qgrp = pEngine.queryResult("","socialVoucher('" + name + "',G)");
+                if(qgrp.count > 0)
+                {
+                    String grp = removeApostrophes(qgrp.result[0].get("G").toString());
+                    pEngine.removeStatement("socialVoucher('" + name + "','" + grp + "')");
+                }
+                qgrp = pEngine.queryResult("","socialVoucher('" + name + "',G,'" + ver + "')");
+                if(qgrp.count > 0)
+                {
+                    String grp = removeApostrophes(qgrp.result[0].get("G").toString());
+                    pEngine.removeStatement("socialVoucher('" + name + "','" + grp + "','" + ver + "')");
+                }
+                qgrp = pEngine.queryResult("","socialVoucher('" + name + "',G,'" + ver + "','" + vee + "')");
+                if(qgrp.count > 0)
+                {
+                    String grp = removeApostrophes(qgrp.result[0].get("G").toString());
+                    pEngine.removeStatement("socialVoucher('" + name + "','" + grp + "','" + ver + "','" + vee + "')");
                 }
             }
             else
             {
-                if(cred instanceof LocationVoucher)
-                    pEngine.addStatement("locationVoucher('" + name + "','" + ver + "','" + vee + "')");
-                else if(cred instanceof SocialVoucher)
-                    pEngine.addStatement("socialVoucher('" + name + "','" + ver + "','" + vee + "')");
-                else
-                    pEngine.addStatement("voucher('" + name + "','" + ver + "','" + vee + "')");
+                pEngine.removeStatement("voucher('" + name + "','" + ver + "','" + vee + "')");
+                pEngine.removeStatement("voucher('" + name + "','" + ver + "')");
             }
         }
     }
-    	
+    
 	/* If initiating negotiation, figure out what to send
 	 * (i.e. requests, queries, etc.); might require parameters
 	 * like identity of the opposite party to be passed, which
@@ -812,8 +864,27 @@ class Controller
 	 * and generates policy rules that could be communicated to the
 	 * negotiating entity.
 	 */
-	public Vector generatePolicies()
+	public Vector generatePolicies(String stmt, Hashtable unif, QueryResult support, String destID, int ref)
 	{
+        Vector polList = null;
+        int iterations = support.count;
+        if(iterations <= 0)
+            iterations = 1;
+        for(int supb=0;supb<iterations;supb++)
+        {
+            String unipol = stmt;
+            if(support.count > 0)
+            {
+                unipol = pEngine.unify(stmt,support.result[supb],null);
+                Vector tempbind = new Vector(0,1);
+                Enumeration tempe = unif.keys();
+                while(tempe.hasMoreElements())
+                    tempbind.addElement(tempe.nextElement());
+                unipol = pEngine.replaceVars(unipol,pEngine.tempQueryResult.result[0],tempbind);
+            }
+            polList.addAll(pEngine.getRelevantPoliciesRecursively(localPolicy,unipol,unif,null,null,null,null));
+        }
+        polList = pEngine.minimize(polList);
 		return null;
 	}
 	
@@ -1140,23 +1211,88 @@ class Controller
         }
         else if(pred.equals("locationVoucher"))
         {
+            // Just select one option because we are sending only one object
+            // If the name means anything, the Helper method should appropriately deal with it
+            Object opt = nm.getOption(id);
+            if(opt instanceof Hashtable[])
+            {
+                Hashtable hopt[] = new Hashtable[1];
+                hopt[0] = (Hashtable)(((Hashtable[])opt)[0]).clone();
+                nm.setOption(hopt,id);
+            }
+            
             Term tv = Util.textToTerm(ext);
+            /* Either generate voucher, or see if my store has existing voucher (based on name).
+             * If I already have a name (a Prolog constant), then policy has already figured out that I have a voucher
+             * of that name which corresponds to the voucher name, vouchee name, and duration.
+             * Arity=1: Only <name> of the voucher (request for creation)
+             * Arity=2: <name> <voucher-name> || <name> <duration> (request for creation) || <name> <vouchee-name>
+             * Arity=3: <name> <voucher-name> <duration> || <name> <voucher-name> <vouchee-name> || <name> <vouchee-name>
+             *          <duration>
+             * Arity=4: <name> <voucher-name> <vouchee-name> <duration>
+             */
+            if(tv.arity() == 1)
+            {   // <name>
+                QueryResult qr = pEngine.queryResult("","localSphereID(S)");
+                String src = (qr.result[0].get("S")).toString();
+                qr = pEngine.queryResult("","location(L)");
+                String loc = "";
+                if(qr.count < 0)
+                    loc = "unknown";
+                else
+                    loc = (qr.result[0].get("L")).toString();
+
+                long time = -1;
+                QueryResult qdur = pEngine.queryResult("","locationVoucherDuration(LV)");
+                if(qdur.count > 0)
+                    time = Long.parseLong(qdur.result[0].get("LV").toString());
+                nm = Helper.attachVoucher(nm,id,src,nm.getDst(),loc,VoucherOptions.LOCATION,time);
+            }
             if(tv.arity() == 2)
             {
                 String vname = pEngine.getArgument(ext,1);
-                Voucher v = Helper.retreiveVoucher(vname);
+                String arg2 = pEngine.getArgument(ext,2);
+                long larg2 = 0;
+                try{
+                    larg2 = Long.parseLong(arg2);
+                } catch(NumberFormatException nfe) {larg2 = -1;}
+                if(larg2 >= 0)
+                {   // <name> <duration>
+                    QueryResult qr = pEngine.queryResult("","localSphereID(S)");
+                    String src = (qr.result[0].get("S")).toString();
+                    qr = pEngine.queryResult("","location(L)");
+                    String loc = "";
+                    if(qr.count < 0)
+                        loc = "unknown";
+                    else
+                        loc = (qr.result[0].get("L")).toString();
+
+                    nm = Helper.attachVoucher(nm,id,src,nm.getDst(),loc,VoucherOptions.LOCATION,larg2);
+                }
+                else
+                {   // <name> <voucher-name> || <name> <vouchee-name> (<name> determined by PolicyEngine query)
+                    Voucher v = VoucherManager.retreiveVoucher(vname);
+                    if(v != null)
+                    {
+                        LocationVoucher lv = (LocationVoucher) v;
+                        nm.attachExtra(id,lv.getData());
+                    }
+                    else
+                    {
+                        nm.setOption("",id);
+                        nm.setEntry("false",id);
+                        nm.attachExtra(id,"It cannot send valid " + pred);
+                    }
+                }
+            }
+            if(tv.arity() == 3 || tv.arity() == 4)
+            {   // 3:<name> <voucher-name> <duration> || <name> <voucher-name> <vouchee-name> || <name> <vouchee-name> <duration>
+                // 4:<name> <voucher-name> <vouchee-name> <duration>
+                // (<name> determined by PolicyEngine query)
+                String vname = pEngine.getArgument(ext,1);
+                Voucher v = VoucherManager.retreiveVoucher(vname);
                 if(v != null)
                 {
-                    // Just select one option because we are sending only one object
-                    // If the name means anything, the Helper method should appropriately deal with it
-                    Object opt = nm.getOption(id);
-                    if(opt instanceof Hashtable[])
-                    {
-                        Hashtable hopt[] = new Hashtable[1];
-                        hopt[0] = (Hashtable)(((Hashtable[])opt)[0]).clone();
-                        nm.setOption(hopt,id);
-                    }
-                    
                     LocationVoucher lv = (LocationVoucher) v;
                     nm.attachExtra(id,lv.getData());
                 }
@@ -1167,39 +1303,9 @@ class Controller
                     nm.attachExtra(id,"It cannot send valid " + pred);
                 }
             }
-            if(tv.arity() == 1)
-            {
-                QueryResult qr = pEngine.queryResult("","localSphereID(S)");
-                String src = (qr.result[0].get("S")).toString();
-                qr = pEngine.queryResult("","location(L)");
-                String loc = "";
-                if(qr.count < 0)
-                    loc = "unknown";
-                else
-                    loc = (qr.result[0].get("L")).toString();
-
-                // Just select one option because we are sending only one object
-                // If the name means anything, the Helper method should appropriately deal with it
-                Object opt = nm.getOption(id);
-                if(opt instanceof Hashtable[])
-                {
-                    Hashtable hopt[] = new Hashtable[1];
-                    hopt[0] = (Hashtable)(((Hashtable[])opt)[0]).clone();
-                    nm.setOption(hopt,id);
-                }
-                nm = Helper.attachLocVoucher(nm,id,src,nm.getDst(),loc);
-            }
         }
         else if(pred.equals("socialVoucher"))
         {
-            QueryResult qr = pEngine.queryResult("","localSphereID(S)");
-            String src = (qr.result[0].get("S")).toString();
-            Term tv = Util.textToTerm(ext);
-            if(tv.arity() == 2)
-            {
-                String gname = pEngine.getArgument(ext,2);
-                nm = Helper.attachSocVoucher(nm,id,src,nm.getDst(),gname);
-            }
             // Just select one option because we are sending only one object
             // If the name means anything, the Helper method should appropriately deal with it
             Object opt = nm.getOption(id);
@@ -1208,6 +1314,69 @@ class Controller
                 Hashtable hopt[] = new Hashtable[1];
                 hopt[0] = (Hashtable)(((Hashtable[])opt)[0]).clone();
                 nm.setOption(hopt,id);
+            }
+            Term tv = Util.textToTerm(ext);
+            if(tv.arity() == 2)
+            {   // <name> <group-name>
+                QueryResult qr = pEngine.queryResult("","localSphereID(S)");
+                String src = (qr.result[0].get("S")).toString();
+                String gname = pEngine.getArgument(ext,2);
+                long time = -1;
+                QueryResult qdur = pEngine.queryResult("","socialVoucherDuration(SV)");
+                if(qdur.count > 0)
+                    time = Long.parseLong(qdur.result[0].get("SV").toString());
+                nm = Helper.attachVoucher(nm,id,src,nm.getDst(),gname,VoucherOptions.SOCIAL,time);
+            }
+            if(tv.arity() == 3)
+            {
+                String vname = pEngine.getArgument(ext,1);
+                String gname = pEngine.getArgument(ext,2);
+                String arg2 = pEngine.getArgument(ext,3);
+                long larg2 = 0;
+                try{
+                    larg2 = Long.parseLong(arg2);
+                } catch(NumberFormatException nfe) {larg2 = -1;}
+                if(larg2 >= 0)
+                {   // <name> <group-name> <duration>
+                    QueryResult qr = pEngine.queryResult("","localSphereID(S)");
+                    String src = (qr.result[0].get("S")).toString();
+                    nm = Helper.attachVoucher(nm,id,src,nm.getDst(),gname,VoucherOptions.SOCIAL,larg2);
+                }
+                else
+                {   // <name> <group-name <voucher-name> || <name> <group-name> <vouchee-name>
+                    // (<name> determined by PolicyEngine query)
+                    Voucher v = VoucherManager.retreiveVoucher(vname);
+                    if(v != null)
+                    {
+                        SocialVoucher sv = (SocialVoucher) v;
+                        nm.attachExtra(id,sv.getData());
+                    }
+                    else
+                    {
+                        nm.setOption("",id);
+                        nm.setEntry("false",id);
+                        nm.attachExtra(id,"It cannot send valid " + pred);
+                    }
+                }
+            }
+            if(tv.arity() == 4 || tv.arity() == 5)
+            {   // 4: <name> <group-name> <voucher-name> <duration> || <name> <group-name> <voucher-name> <vouchee-name> ||
+                //    <name> <group-name> <vouchee-name> <duration>
+                // 5:<name> <group-name> <voucher-name> <vouchee-name> <duration>
+                // (<name> determined by PolicyEngine query)
+                String vname = pEngine.getArgument(ext,1);
+                Voucher v = VoucherManager.retreiveVoucher(vname);
+                if(v != null)
+                {
+                    SocialVoucher sv = (SocialVoucher) v;
+                    nm.attachExtra(id,sv.getData());
+                }
+                else
+                {
+                    nm.setOption("",id);
+                    nm.setEntry("false",id);
+                    nm.attachExtra(id,"It cannot send valid " + pred);
+                }
             }
         }
         return nm;
@@ -1574,21 +1743,18 @@ class Controller
                 Object pel = plist.elementAt(i);
                 if(pel instanceof byte[])
                 {
-                    /*if(Debug.on)
-                        Debug.println("Controller: Obtained Location Voucher:: ");
-                    (new LocationVoucher((byte[])pel)).printFields();*/
                     LocationVoucher lv = new LocationVoucher((byte[])pel, true);
                     QueryResult qr = pEngine.queryResult("","negotiator('" + negThreadName + "',P)");
                     String negID = qr.result[0].get("P").toString();
                     if(art == 1)
-                    {
+                    {   // <name>
                         qr = pEngine.queryResult("","localSphereID(P)");
                         String locID = qr.result[0].get("P").toString();
                         byte[] lvbytes = new byte[((byte[])pel).length];
                         for(int j=0;j<((byte[])pel).length;j++)
                             lvbytes[j] = ((byte[])pel)[j];
                         LocationVoucher lv1 = new LocationVoucher(lvbytes,true);
-                        boolean ret = Helper.validVoucher(lv1,locID,negID);
+                        boolean ret = VoucherManager.validVoucher(lv1,locID,negID);
                         if(ret)
                         {
                             String opq = new String(lv1.getSubField(VoucherOptions.CERTIFICATE));
@@ -1601,26 +1767,138 @@ class Controller
                             if(pEngine.containsVariables(vname))
                             {
                                 Hashtable qres[] = (Hashtable[])recvOpt;
-                                // Assuem that only one variable binding exists or is useful.
+                                // Assume that only one variable binding exists or is useful.
                                 String unist = pEngine.unify(req,qres[0],null);
                                 vname = pEngine.getArgument(unist,1);
                             }
                             recordCredentials(vname,lv);
-                            Helper.storeVoucher(vname,lv);
+                            VoucherManager.storeVoucher(vname,lv);
                             return true;
                         }
                     }
-                    if(art == 2)
+                    else if(art == 2)
                     {
                         String verID = pEngine.getArgument(req,2);
-                        boolean ret = Helper.validVoucher(lv,negID,verID);
+                        String lver = new String(lv.getVoucherID());
+                        String lvee = new String(lv.getVoucheeID());
+                        boolean ret = false;
+                        if(lvee.equals(negID))              // <name> <voucher-name>
+                            ret = VoucherManager.validVoucher(lv,negID,verID);
+                        else if(lver.equals(negID))         // <name> <vouchee-name>
+                            ret = VoucherManager.validVoucher(lv,verID,negID);
                         if(ret)
                         {
                             String vname = pEngine.getArgument(req,1);
                             if(pEngine.containsVariables(vname))
                             {
                                 Hashtable qres[] = (Hashtable[])recvOpt;
-                                // Assuem that only one variable binding exists or is useful.
+                                // Assume that only one variable binding exists or is useful.
+                                String unist = pEngine.unify(req,qres[0],null);
+                                vname = pEngine.getArgument(unist,1);
+                            }
+                            recordCredentials(vname,lv);
+                        }
+                        else
+                        {
+                            long dur = 0;
+                            try{
+                                dur = Long.parseLong(verID);
+                            } catch(NumberFormatException nfe) {return false;}
+                            // <name> <duration>
+                            qr = pEngine.queryResult("","localSphereID(P)");
+                            String locID = qr.result[0].get("P").toString();
+                            byte[] lvbytes = new byte[((byte[])pel).length];
+                            for(int j=0;j<((byte[])pel).length;j++)
+                                lvbytes[j] = ((byte[])pel)[j];
+                            LocationVoucher lv1 = new LocationVoucher(lvbytes,true);
+                            ret = VoucherManager.validVoucher(lv1,locID,negID);
+                            long vdur = lv1.getEndDateAndTimeAsLong() - lv1.getStartDateAndTimeAsLong();
+                            if(vdur < dur)
+                                return false;
+                            if(ret)
+                            {
+                                String opq = new String(lv1.getSubField(VoucherOptions.CERTIFICATE));
+                                if(Debug.on)
+                                    Debug.println(ModuleName,Debug.EXTRAINFO,"Received certification '" + opq + "'");
+                                String vname = pEngine.getArgument(req,1);
+                                if(pEngine.containsVariables(vname))
+                                {
+                                    Hashtable qres[] = (Hashtable[])recvOpt;
+                                    // Assume that only one variable binding exists or is useful.
+                                    String unist = pEngine.unify(req,qres[0],null);
+                                    vname = pEngine.getArgument(unist,1);
+                                }
+                                recordCredentials(vname,lv);
+                                VoucherManager.storeVoucher(vname,lv);
+                                return true;
+                            }
+                        }
+                        return ret;
+                    }
+                    else if(art == 3)
+                    {
+                        String third = pEngine.getArgument(req,3);
+                        boolean ret = false;
+                        long dur = 0;
+                        try{
+                            dur = Long.parseLong(third);
+                        } catch(NumberFormatException nfe)
+                        {   // <name> <voucher-name> <vouchee-name>
+                            ret = VoucherManager.validVoucher(lv,third,pEngine.getArgument(req,2));
+                            if(ret)
+                            {
+                                String vname = pEngine.getArgument(req,1);
+                                if(pEngine.containsVariables(vname))
+                                {
+                                    Hashtable qres[] = (Hashtable[])recvOpt;
+                                    // Assume that only one variable binding exists or is useful.
+                                    String unist = pEngine.unify(req,qres[0],null);
+                                    vname = pEngine.getArgument(unist,1);
+                                }
+                                recordCredentials(vname,lv);
+                            }
+                            return ret;
+                        }
+                        String verID = pEngine.getArgument(req,2);
+                        String lver = new String(lv.getVoucherID());
+                        String lvee = new String(lv.getVoucheeID());
+                        if(lvee.equals(negID))              // <name> <voucher-name> <duration>
+                            ret = VoucherManager.validVoucher(lv,negID,verID);
+                        else if(lver.equals(negID))         // <name> <vouchee-name> <duration>
+                            ret = VoucherManager.validVoucher(lv,verID,negID);
+                        long vdur = lv.getEndDateAndTimeAsLong() - lv.getStartDateAndTimeAsLong();
+                        if(vdur < dur)
+                            return false;
+                        if(ret)
+                        {
+                            String vname = pEngine.getArgument(req,1);
+                            if(pEngine.containsVariables(vname))
+                            {
+                                Hashtable qres[] = (Hashtable[])recvOpt;
+                                // Assume that only one variable binding exists or is useful.
+                                String unist = pEngine.unify(req,qres[0],null);
+                                vname = pEngine.getArgument(unist,1);
+                            }
+                            recordCredentials(vname,lv);
+                        }
+                        return ret;
+                    }
+                    else if(art == 4)
+                    {   // <name> <voucher-name> <vouchee-name> <duration>
+                        String verID = pEngine.getArgument(req,2);
+                        String veeID = pEngine.getArgument(req,3);
+                        boolean ret = VoucherManager.validVoucher(lv,veeID,verID);
+                        long vdur = lv.getEndDateAndTimeAsLong() - lv.getStartDateAndTimeAsLong();
+                        long dur = Long.parseLong(pEngine.getArgument(req,4));
+                        if(vdur < dur)
+                            return false;
+                        if(ret)
+                        {
+                            String vname = pEngine.getArgument(req,1);
+                            if(pEngine.containsVariables(vname))
+                            {
+                                Hashtable qres[] = (Hashtable[])recvOpt;
+                                // Assume that only one variable binding exists or is useful.
                                 String unist = pEngine.unify(req,qres[0],null);
                                 vname = pEngine.getArgument(unist,1);
                             }
@@ -1633,18 +1911,7 @@ class Controller
         }
         else if(pred.equals("socialVoucher"))
         {
-            String vname = pEngine.getArgument(req,1);
-            String unist = req;
-            if(pEngine.containsVariables(vname))
-            {
-                Hashtable qres[] = (Hashtable[])recvOpt;
-                // Assume that only one variable binding exists or is useful.
-                unist = pEngine.unify(req,qres[0],null);
-                vname = pEngine.getArgument(unist,1);
-            }
-            pEngine.addStatement(unist);
-            return true;
-            /*Term tv = Util.textToTerm(req);
+            Term tv = Util.textToTerm(req);
             int art = tv.arity();
             for(int i=0;i<plist.size();i++)
             {
@@ -1655,43 +1922,175 @@ class Controller
                     QueryResult qr = pEngine.queryResult("","negotiator('" + negThreadName + "',P)");
                     String negID = qr.result[0].get("P").toString();
                     if(art == 2)
-                    {
+                    {   // <name>
                         qr = pEngine.queryResult("","localSphereID(P)");
                         String locID = qr.result[0].get("P").toString();
                         byte[] svbytes = new byte[((byte[])pel).length];
                         for(int j=0;j<((byte[])pel).length;j++)
                             svbytes[j] = ((byte[])pel)[j];
                         SocialVoucher sv1 = new SocialVoucher(svbytes,true);
-                        boolean ret = Helper.validVoucher(sv1,locID,negID);
+                        boolean ret = VoucherManager.validVoucher(sv1,locID,negID);
                         if(ret)
                         {
                             String opq = new String(sv1.getSubField(VoucherOptions.CERTIFICATE));
+                            if((pEngine.getPredName(opq)).equals("socialSphere"))
+                                if(!((pEngine.getArgument(opq,1)).equals(pEngine.getArgument(req,2))))
+                                    return false;
                             if(Debug.on)
                                 Debug.println(ModuleName,Debug.EXTRAINFO,"Received certification '" + opq + "'");
                             String vname = pEngine.getArgument(req,1);
                             if(pEngine.containsVariables(vname))
                             {
                                 Hashtable qres[] = (Hashtable[])recvOpt;
-                                // Assuem that only one variable binding exists or is useful.
+                                // Assume that only one variable binding exists or is useful.
                                 String unist = pEngine.unify(req,qres[0],null);
                                 vname = pEngine.getArgument(unist,1);
                             }
                             recordCredentials(vname,sv);
-                            Helper.storeVoucher(vname,sv);
+                            VoucherManager.storeVoucher(vname,sv);
                             return true;
                         }
                     }
                     if(art == 3)
                     {
-                        String verID = pEngine.getArgument(req,2);
-                        boolean ret = Helper.validVoucher(sv,negID,verID);
+                        String verID = pEngine.getArgument(req,3);
+                        String lver = new String(sv.getVoucherID());
+                        String lvee = new String(sv.getVoucheeID());
+                        boolean ret = false;
+                        if(lvee.equals(negID))              // <name> <group-name> <voucher-name>
+                            ret = VoucherManager.validVoucher(sv,negID,verID);
+                        else if(lver.equals(negID))         // <name> <group-name> <vouchee-name>
+                            ret = VoucherManager.validVoucher(sv,verID,negID);
+                        String opq = new String(sv.getSubField(VoucherOptions.CERTIFICATE));
+                        if((pEngine.getPredName(opq)).equals("socialSphere"))
+                            if(!((pEngine.getArgument(opq,1)).equals(pEngine.getArgument(req,2))))
+                                return false;
                         if(ret)
                         {
                             String vname = pEngine.getArgument(req,1);
                             if(pEngine.containsVariables(vname))
                             {
                                 Hashtable qres[] = (Hashtable[])recvOpt;
-                                // Assuem that only one variable binding exists or is useful.
+                                // Assume that only one variable binding exists or is useful.
+                                String unist = pEngine.unify(req,qres[0],null);
+                                vname = pEngine.getArgument(unist,1);
+                            }
+                            recordCredentials(vname,sv);
+                            /*String socSphName = pEngine.queryResult("","socialSphere(S)").result[0].get("S").toString();
+                            pEngine.addStatement("socialVoucher('" + vname + "','" + socSphName + "')");*/
+                        }
+                        else
+                        {
+                            long dur = 0;
+                            try{
+                                dur = Long.parseLong(verID);
+                            } catch(NumberFormatException nfe) {return false;}
+                            // <name> <group> <duration>
+                            qr = pEngine.queryResult("","localSphereID(P)");
+                            String locID = qr.result[0].get("P").toString();
+                            byte[] svbytes = new byte[((byte[])pel).length];
+                            for(int j=0;j<((byte[])pel).length;j++)
+                                svbytes[j] = ((byte[])pel)[j];
+                            SocialVoucher sv1 = new SocialVoucher(svbytes,true);
+                            ret = VoucherManager.validVoucher(sv1,locID,negID);
+                            long vdur = sv1.getEndDateAndTimeAsLong() - sv1.getStartDateAndTimeAsLong();
+                            if(vdur < dur)
+                                return false;
+                            if(ret)
+                            {
+                                opq = new String(sv1.getSubField(VoucherOptions.CERTIFICATE));
+                                if((pEngine.getPredName(opq)).equals("socialSphere"))
+                                    if(!((pEngine.getArgument(opq,1)).equals(pEngine.getArgument(req,2))))
+                                        return false;
+                                if(Debug.on)
+                                    Debug.println(ModuleName,Debug.EXTRAINFO,"Received certification '" + opq + "'");
+                                String vname = pEngine.getArgument(req,1);
+                                if(pEngine.containsVariables(vname))
+                                {
+                                    Hashtable qres[] = (Hashtable[])recvOpt;
+                                    // Assume that only one variable binding exists or is useful.
+                                    String unist = pEngine.unify(req,qres[0],null);
+                                    vname = pEngine.getArgument(unist,1);
+                                }
+                                recordCredentials(vname,sv);
+                                VoucherManager.storeVoucher(vname,sv);
+                                return true;
+                            }
+                        }
+                        return ret;
+                    }
+                    else if(art == 4)
+                    {
+                        String third = pEngine.getArgument(req,4);
+                        boolean ret = false;
+                        long dur = 0;
+                        try{
+                            dur = Long.parseLong(third);
+                        } catch(NumberFormatException nfe)
+                        {   // <name> <group-name> <voucher-name> <vouchee-name>
+                            String opq = new String(sv.getSubField(VoucherOptions.CERTIFICATE));
+                            if((pEngine.getPredName(opq)).equals("socialSphere"))
+                                if(!((pEngine.getArgument(opq,1)).equals(pEngine.getArgument(req,2))))
+                                    return false;
+                            ret = VoucherManager.validVoucher(sv,third,pEngine.getArgument(req,3));
+                            if(ret)
+                            {
+                                String vname = pEngine.getArgument(req,1);
+                                if(pEngine.containsVariables(vname))
+                                {
+                                    Hashtable qres[] = (Hashtable[])recvOpt;
+                                    // Assume that only one variable binding exists or is useful.
+                                    String unist = pEngine.unify(req,qres[0],null);
+                                    vname = pEngine.getArgument(unist,1);
+                                }
+                                recordCredentials(vname,sv);
+                            }
+                            return ret;
+                        }
+                        String verID = pEngine.getArgument(req,3);
+                        String lver = new String(sv.getVoucherID());
+                        String lvee = new String(sv.getVoucheeID());
+                        if(lvee.equals(negID))              // <name> <group-name> <voucher-name> <duration>
+                            ret = VoucherManager.validVoucher(sv,negID,verID);
+                        else if(lver.equals(negID))         // <name> <group-name> <vouchee-name> <duration>
+                            ret = VoucherManager.validVoucher(sv,verID,negID);
+                        long vdur = sv.getEndDateAndTimeAsLong() - sv.getStartDateAndTimeAsLong();
+                        if(vdur < dur)
+                            return false;
+                        if(ret)
+                        {
+                            String vname = pEngine.getArgument(req,1);
+                            if(pEngine.containsVariables(vname))
+                            {
+                                Hashtable qres[] = (Hashtable[])recvOpt;
+                                // Assume that only one variable binding exists or is useful.
+                                String unist = pEngine.unify(req,qres[0],null);
+                                vname = pEngine.getArgument(unist,1);
+                            }
+                            recordCredentials(vname,sv);
+                        }
+                        return ret;
+                    }
+                    else if(art == 5)
+                    {   // <name> <group-name> <voucher-name> <vouchee-name> <duration>
+                        String verID = pEngine.getArgument(req,3);
+                        String veeID = pEngine.getArgument(req,4);
+                        boolean ret = VoucherManager.validVoucher(sv,veeID,verID);
+                        long vdur = sv.getEndDateAndTimeAsLong() - sv.getStartDateAndTimeAsLong();
+                        long dur = Long.parseLong(pEngine.getArgument(req,5));
+                        if(vdur < dur)
+                            return false;
+                        String opq = new String(sv.getSubField(VoucherOptions.CERTIFICATE));
+                        if((pEngine.getPredName(opq)).equals("socialSphere"))
+                            if(!((pEngine.getArgument(opq,1)).equals(pEngine.getArgument(req,2))))
+                                return false;
+                        if(ret)
+                        {
+                            String vname = pEngine.getArgument(req,1);
+                            if(pEngine.containsVariables(vname))
+                            {
+                                Hashtable qres[] = (Hashtable[])recvOpt;
+                                // Assume that only one variable binding exists or is useful.
                                 String unist = pEngine.unify(req,qres[0],null);
                                 vname = pEngine.getArgument(unist,1);
                             }
@@ -1700,7 +2099,7 @@ class Controller
                         return ret;
                     }
                 }
-            }*/
+            }
         }
         else if(pred.equals("location"))
             return true;
