@@ -18,6 +18,7 @@ import panoply.location.*;
 import panoply.network.Network;
 import panoply.policy.PolicyManager;
 import panoply.utils.debug.Debug;
+import panoply.vouchers.VoucherManager;
 
 
 /**
@@ -29,6 +30,7 @@ public class SphereManager extends EventReceiver implements Runnable {
 	EventProcessor eventprocessor;
 	public RelationManager relationmanager;
 	PolicyManager policymanager;
+    VoucherManager vouchermanager;
     SphereCache spherecache;
 	public MembershipManager membershipmanager;
 	TimeWarpMonitor twmonitor;
@@ -97,8 +99,8 @@ public class SphereManager extends EventReceiver implements Runnable {
 		//Create and start MembershipManager
 		membershipmanager = new MembershipManager(this,relationmanager);
 		
-        
-        
+        //Create and start VoucherManager
+        vouchermanager = new VoucherManager(this,policymanager);
         
         //Create and start SphereCache
         spherecache = new SphereCache(this);
