@@ -264,6 +264,8 @@ public class VoucherManager implements Runnable
                         vouchRep.put(vname,v);
                         pmHandle.oneNegThread().controller.recordCredentials(vname,v);
                     }
+                    else
+                        destroyVoucher(vname,v);
                 }
             }
         } catch(FileNotFoundException fnfe)
@@ -302,13 +304,35 @@ public class VoucherManager implements Runnable
         if((currDate < vSDate) ||(currDate > vEDate))
         {
             Voucher exp = vouchRep.remove(name);
-            // Remove from file and save file to persistent storage
-            try{
-                pmHandle.oneNegThread().controller.expungeCredentials(name,exp);
-            } catch(Exception e) {e.printStackTrace();}
+            destroyVoucher(name,exp);
             return null;
         }
         return retv;
+    }
+    
+    public static void destroyVoucher(String name, Voucher v)
+    {
+        File f = new File("vouchers/" + v.getClass().getSimpleName() + ":" + name);
+        f.delete();
+        Enumeration<String> macs = networkSphereMap.keys();
+        while(macs.hasMoreElements())
+        {
+            Vector spheres = networkSphereMap.get(macs.nextElement());
+            for(int i=0;i<spheres.size();i++)
+            {
+                String sphere = spheres.elementAt(i).toString();
+                Vector vouchers = sphereVoucherMap.get(sphere);
+                if(vouchers.contains(name))
+                {
+                    vouchers.removeElementAt(vouchers.indexOf(name));
+                    if(vouchers.isEmpty())
+                        sphereVoucherMap.remove(sphere);
+                }
+            }
+        }
+        try{
+            pmHandle.oneNegThread().controller.expungeCredentials(name,v);
+        } catch(Exception e) {e.printStackTrace();}
     }
     
     public void run()
