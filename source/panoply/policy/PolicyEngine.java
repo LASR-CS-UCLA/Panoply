@@ -1865,9 +1865,14 @@ class PolicyEngine
                             if(test.count >= 0)
                                 continue;
                             //System.out.println(uPred + " ;; " + tcomp);
-                            if(!requestable(uPred,"") && !builtInPredicate(getPredName(uPred)))
-                                //child = getValidOptionsRecursively(kb,uPred,tcomp);
-                                child = getValidOptionsRecursively(kb,uPred,unifier,realBinding,pred,pass,rem);
+                            String pname = getPredName(uPred);
+                            if(pname.equals("not"))
+                            {
+                                if(!global(getPredName(getArgument(uPred,1)),""))
+                                    child = getRelevantPoliciesRecursively(kb,uPred,unifier,realBinding,pred,pass,rem);
+                            }
+                            else if(!global(uPred,""))
+                                child = getRelevantPoliciesRecursively(kb,uPred,unifier,realBinding,pred,pass,rem);
                         }
 
                         if(v == null)
@@ -1876,7 +1881,7 @@ class PolicyEngine
                         {
                             if(child == null)
                                 child = new Vector(0,1);
-                            if(requestable(uPred,""))
+                            if(global(uPred,""))
                             {
                                 //System.out.println("Supporting: " + parent + " ; " + pVars + " ; " + rem + " ; " + uPred);
                                 // Get the remaining part of the body of the clause and extract the description predicates
