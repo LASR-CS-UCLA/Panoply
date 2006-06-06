@@ -1,4 +1,4 @@
-package panoply.apps;
+package panoply.iface;
 
 import java.util.*;
 
@@ -14,7 +14,7 @@ import panoply.sphere.SpherePrefs;
  * Interface class and over-riding the <code>runInterface</code> method.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.1 $
  */
 
 public class Interface implements EventListener {

@@ -150,6 +150,7 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface {
 		// TODO Auto-generated method stub
 		return null;
 	}
+
 	public static String pad(String str, int len) {
 		StringBuffer sb = new StringBuffer(str);
 		for (int i=str.length(); i < len; i++) {

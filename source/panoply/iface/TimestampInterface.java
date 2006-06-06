@@ -1,4 +1,4 @@
-package panoply.apps;
+package panoply.iface;
 
 import java.util.*;
 import panoply.utils.debug.*;

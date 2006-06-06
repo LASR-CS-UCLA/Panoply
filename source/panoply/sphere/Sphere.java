@@ -23,6 +23,7 @@ import java.security.UnrecoverableKeyException;
 import java.util.StringTokenizer;
 
 import panoply.event.*;
+import panoply.iface.*;
 import panoply.network.IfController;
 import panoply.network.Network;
 import panoply.security.CertCreator;
@@ -30,7 +31,6 @@ import panoply.security.PanoplyX509KeyManager;
 import panoply.security.PanoplyX509TrustManager;
 import panoply.security.PasswordField;
 import panoply.utils.debug.Debug;
-import panoply.apps.*;
 
 /**
  * @author kfe

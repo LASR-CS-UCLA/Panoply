@@ -1,7 +1,7 @@
 package panoply.utils;
 
 
-import panoply.test.AcousticDoorRemote;
+import panoply.apps.AcousticDoorRemote;
 import ptolemy.plot.*;
 import java.awt.*;
 

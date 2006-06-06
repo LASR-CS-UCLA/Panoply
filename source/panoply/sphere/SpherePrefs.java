@@ -4,8 +4,8 @@ import java.util.*;
 import java.lang.reflect.Constructor;
 import java.net.*;
 
-import panoply.apps.Interface;
 import panoply.event.*;
+import panoply.iface.Interface;
 import panoply.network.*;
 import panoply.utils.*;
 import panoply.utils.debug.*;

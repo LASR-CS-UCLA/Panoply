@@ -2,9 +2,9 @@ package panoply.location;
 
 import java.util.StringTokenizer;
 
-import panoply.apps.*;
 import panoply.utils.debug.*;
 import panoply.event.*;
+import panoply.iface.*;
 import panoply.sphere.*;
 
 public class SemanticLocationScannerApp extends SphereApp {

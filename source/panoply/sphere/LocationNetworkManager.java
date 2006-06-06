@@ -36,7 +36,6 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
     public void queueEvent(Event evt) {
 		
 		synchronized(eventQueue) {
-		
             eventQueue.offer(evt);
             eventQueue.notifyAll();
             }

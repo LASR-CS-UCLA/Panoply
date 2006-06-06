@@ -81,8 +81,7 @@ import panoply.utils.debug.Debug;
 //import javax.crypto.*;
 
 
-public class Voucher implements Serializable
-{
+public class Voucher implements Serializable {
     /*  Global fields  */
     private short Type;               //contains Voucher Type value
     private short Version;            //contains Voucher Version value
@@ -101,8 +100,7 @@ public class Voucher implements Serializable
     /**
      * default constructor
      **/
-    public Voucher()
-    {
+    public Voucher() {
         Type = 0;
         Version = 1;
         Voucher_ID_Size = 0;
@@ -126,8 +124,7 @@ public class Voucher implements Serializable
      * @param opaque
      */
     Voucher(short type, Date start, Date end, String voucher,
-    		String vouchee, String opaque)
-    {
+    		String vouchee, String opaque) {
         Type = type;
         Version = 1;
         Voucher_ID = voucher.getBytes();

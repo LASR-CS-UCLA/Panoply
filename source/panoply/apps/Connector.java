@@ -8,8 +8,8 @@ package panoply.apps;
 
 
 
-import panoply.apps.*;
 import panoply.event.*;
+import panoply.iface.*;
 import panoply.sphere.*;
 
 /**
@@ -18,9 +18,9 @@ import panoply.sphere.*;
  * TODO To change the template for this generated type comment go to
  * Window - Preferences - Java - Code Style - Code Templates
  */
-public class AddMembership extends SphereApp {
+public class Connector extends SphereApp {
 
-    public AddMembership(String args[]) {
+    public Connector(String args[]) {
         super(args);
         initialize(this);
         //setSphereApp(this);
@@ -34,14 +34,12 @@ public class AddMembership extends SphereApp {
     public int [] getEventInterest() { return null; }
     public String[] getUserInterest() { return null; }
     public static void main(String args[]) {
-        AddMembership am = new AddMembership(args);
-        Event evt = new Event(new EventType(EventType.MEMBERSHIP), 
-							  new EventSubType(EventSubType.SET));
-		if(args.length>0) {
-			evt.setAttachment(args[0]);
-		}
-		am.queueEvent(evt);
-		System.exit(0);
+        Connector ta = new Connector(args);
+        
+        Event evt = new Event();
+        
+        
+        Interface.createAndStart();
     }
     
 }
