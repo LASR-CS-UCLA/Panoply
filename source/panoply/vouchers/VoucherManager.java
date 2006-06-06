@@ -2,6 +2,7 @@ package panoply.vouchers;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.EOFException;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
@@ -25,7 +26,7 @@ import panoply.sphere.SphereID;
 import panoply.sphere.SphereManager;
 import panoply.utils.debug.Debug;
 
-public class VoucherManager implements Runnable
+public class VoucherManager
 {
     static final String ModuleName = "VoucherManager";
     static char[] spherePassword;
@@ -197,52 +198,75 @@ public class VoucherManager implements Runnable
                 if(find.exists())
                 {
                     FileInputStream ind = new FileInputStream("vouchers/index");
-                    ObjectInputStream oind = new ObjectInputStream(ind);
-                    while(true)
+                    ObjectInputStream oind = null;
+                    try{
+                    oind = new ObjectInputStream(ind);
+                    } catch(EOFException eofe) {
+                        if(Debug.on) Debug.println(ModuleName,Debug.EXTRAINFO,"Empty index file");
+                    }
+                    if(oind != null)
                     {
-                        Object o = oind.readLine();
-                        if(o == null)
-                            break;
-                        String mac = o.toString().trim();
-                        Vector spnames = networkSphereMap.get(mac);
-                        if(spnames == null)
-                            spnames = new Vector(0,1);
                         while(true)
                         {
-                            o = oind.readLine();
-                            if(o == null || o.toString().trim().equals("<SEP"))
+                            boolean flag1 = false;
+                            Object o = null;
+                            try{
+                                o = oind.readObject();
+                            } catch(EOFException eofe) {
                                 break;
-                            String spname = new String(o.toString().trim());
-                            spnames.addElement(spname);
-                            Vector vnames = sphereVoucherMap.get(spname);
-                            if(vnames == null)
-                                vnames = new Vector(0,1);
+                            }
+                            String mac = o.toString().trim();
+                            Vector spnames = networkSphereMap.get(mac);
+                            if(spnames == null)
+                                spnames = new Vector(0,1);
                             while(true)
                             {
-                                o = oind.readLine();
-                                if(o == null || o.toString().trim().equals("<SUB-SEP>") || o.toString().trim().equals("<SEP"))
+                                boolean flag2 = false;
+                                try{
+                                    o = oind.readObject();
+                                } catch(EOFException eofe) {
+                                    flag1 = true;
                                     break;
-                                String vname = new String(o.toString().trim());
-                                vnames.addElement(vname);
+                                }
+                                if(o.toString().trim().equals("<SEP"))
+                                    break;
+                                String spname = new String(o.toString().trim());
+                                spnames.addElement(spname);
+                                Vector vnames = sphereVoucherMap.get(spname);
+                                if(vnames == null)
+                                    vnames = new Vector(0,1);
+                                while(true)
+                                {
+                                    try{
+                                        o = oind.readObject();
+                                    } catch(EOFException eofe) {
+                                        flag2 = true;
+                                        break;
+                                    }
+                                    if(o.toString().trim().equals("<SUB-SEP>") || o.toString().trim().equals("<SEP"))
+                                        break;
+                                    String vname = new String(o.toString().trim());
+                                    vnames.addElement(vname);
+                                }
+                                sphereVoucherMap.put(spname,vnames);
+                                if(flag2 || o.toString().trim().equals("<SEP>"))
+                                    break;
                             }
-                            sphereVoucherMap.put(spname,vnames);
-                            if(o == null || o.toString().trim().equals("<SEP>"))
+                            networkSphereMap.put(mac,spnames);
+                            if(flag1)
                                 break;
                         }
-                        networkSphereMap.put(mac,spnames);
-                        if(o == null)
-                            break;
+                        oind.close();
                     }
-                    oind.close();
                     ind.close();
                 }
                 else
                 {
                     find.createNewFile();
                     FileOutputStream fos = new FileOutputStream("vouchers/index");
-                    ObjectOutputStream oos = new ObjectOutputStream(fos);
+                    /*ObjectOutputStream oos = new ObjectOutputStream(fos);
                     oos.write(("").getBytes());
-                    oos.close();
+                    oos.close();*/
                     fos.close();
                 }
                 String[] vlist = vdir.list();
@@ -335,27 +359,13 @@ public class VoucherManager implements Runnable
         } catch(Exception e) {e.printStackTrace();}
     }
     
-    public void run()
-    {
-        loadVouchers();
-        while(true)
-        {
-			try {
-				Thread.sleep(10000);
-			} catch (InterruptedException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
-			}
-        }
-    }
-    
     public VoucherManager(SphereManager sm, PolicyManager pm)
     {
         spherePassword = sm.password;
         pmHandle = pm;
-        (new Thread(this)).start();
         if(Debug.on)
             Debug.println(ModuleName,Debug.INFO, "Initialized");
+        loadVouchers();
     }
 
 }
