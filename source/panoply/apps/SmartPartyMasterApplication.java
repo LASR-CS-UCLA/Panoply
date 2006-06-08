@@ -1,5 +1,6 @@
 package panoply.apps;
 
+import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 import panoply.event.Event;
 import panoply.event.EventMatcher;
@@ -57,6 +58,10 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 		boolean receivedMQR = false;
 		String locations[] = StringOps.parseSerialArray(SpherePrefs.getProperty("PartyLocations",""));
 		
+		Vector partyLocations = new Vector();
+		for(int i = 0;i<locations.length;i++)
+			partyLocations.add(locations[i]);
+		
 		MembershipQueryEvent mqe = new MembershipQueryEvent();
 		localsphere.deliverEvent(mqe);
 		
@@ -76,9 +81,12 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 							
 								SphereHandle [][]relations = (SphereHandle[][]) evt.attachment;
 								
-								for(int i = 0; i<relations.length; i++)									
-									for(int j = 0; j<relations[i].length; j++)
-										System.out.println("Relation ("+i+","+j+"): "+relations[i][j]);
+									for(int j = 0; j<relations[1].length; j++) {
+										//System.out.println("Relation ("+i+","+j+"): "+relations[1][j]);
+										if(partyLocations.contains(relations[1][j]))
+											System.out.println("Found party location " + relations[1][j]);
+									}
+								
 								}
 						}
 					
@@ -92,6 +100,9 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 		 * 		-provide map
 		 * 		-maintain cxn
 		 * 
+		 *  -- also wait for new incoming locations that are 
+		 *     participating in the party
+		 *     
 		 * Fair queuing of MediaResponses? How to handle?
 		 */ 
 
