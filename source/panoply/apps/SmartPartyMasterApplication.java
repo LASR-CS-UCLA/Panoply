@@ -59,8 +59,10 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 		String locations[] = StringOps.parseSerialArray(SpherePrefs.getProperty("PartyLocations",""));
 		
 		Vector partyLocations = new Vector();
-		for(int i = 0;i<locations.length;i++)
+		for(int i = 0;i<locations.length;i++) {
+			System.out.println("Looking for " + locations[i]);
 			partyLocations.add(locations[i]);
+		}
 		
 		MembershipQueryEvent mqe = new MembershipQueryEvent();
 		localsphere.deliverEvent(mqe);
@@ -85,6 +87,8 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 										//System.out.println("Relation ("+i+","+j+"): "+relations[1][j]);
 										if(partyLocations.contains(relations[1][j]))
 											System.out.println("Found party location " + relations[1][j]);
+										else
+											System.out.println("Location " + relations[1][j] + " not a party location.");
 									}
 								
 								}
