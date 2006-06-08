@@ -2,6 +2,7 @@ package panoply.apps;
 
 import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
+import panoply.event.DirectedEvent;
 import panoply.event.Event;
 import panoply.event.EventMatcher;
 import panoply.event.EventSubType;
@@ -12,6 +13,7 @@ import panoply.event.RegistryEvent;
 import panoply.iface.Interface;
 import panoply.sphere.SphereApp;
 import panoply.sphere.SphereHandle;
+import panoply.sphere.SphereID;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.StringOps;
 
@@ -85,8 +87,11 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 								
 									for(int j = 0; j<relations[1].length; j++) {
 										//System.out.println("Relation ("+i+","+j+"): "+relations[1][j]);
-										if(partyLocations.contains(relations[1][j].getSphereid().getReadablename()))
+										if(partyLocations.contains(relations[1][j].getSphereid().getReadablename())) {
 											System.out.println("Found party location " + relations[1][j].getSphereid().getReadablename());
+											DirectedEvent de = new DirectedEvent(new Event(),new SphereID[] {relations[1][j].getSphereid()});
+											localsphere.deliverEvent(de);
+										}
 										else
 											System.out.println("Location " + relations[1][j].getSphereid().getReadablename() + " not a party location.");
 									}
