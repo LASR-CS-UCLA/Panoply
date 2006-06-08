@@ -85,10 +85,10 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 								
 									for(int j = 0; j<relations[1].length; j++) {
 										//System.out.println("Relation ("+i+","+j+"): "+relations[1][j]);
-										if(partyLocations.contains(relations[1][j]))
-											System.out.println("Found party location " + relations[1][j]);
+										if(partyLocations.contains(relations[1][j].getSphereid().getReadablename()))
+											System.out.println("Found party location " + relations[1][j].getSphereid().getReadablename());
 										else
-											System.out.println("Location " + relations[1][j] + " not a party location.");
+											System.out.println("Location " + relations[1][j].getSphereid().getReadablename() + " not a party location.");
 									}
 								
 								}
