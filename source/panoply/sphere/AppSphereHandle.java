@@ -42,35 +42,59 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
     boolean killed = false;
     int rxevents = 0;
     SphereID localsphereid = null;
+	boolean connected = false;
+	
     public AppSphereHandle(Network netdesc, EventReceiver recvr) {
         super(netdesc);
-        boolean connected = false;
-        er = recvr; //application event receiver to pass events down
+		er = recvr; //application event receiver to pass events down
         internal = netdesc;
-        queuedevents = new PriorityBlockingQueue();
+		queuedevents = new PriorityBlockingQueue();
+		connect();
+        ashthread = new Thread(this);
+        ashthread.start();
+    }
+    
+	public void connect() {
+		
+		connected = false;
+        
         while(!connected) {
                 try { 
-                    sock = connectInternal(SocketFactory.getDefault());
+					if(sock!=null) sock.close();
+					sock = connectInternal(SocketFactory.getDefault());
+                    //System.out.println(sock);
                     
-                    connected = true;
-                    
+                    //try {
+					
+                    //} catch (InterruptedException ie) {} 
                     os = sock.getOutputStream();
-                    bos = new BufferedOutputStream(os, 50*1024);
+                    bos = new BufferedOutputStream(os, 100*1024);
                     oos = new ObjectOutputStream(bos);
                     oos.flush();
+					//bos.flush();
+					//os.flush();
                     //sock.getOutputStream().flush();
                     is = sock.getInputStream();
-                    bis = new BufferedInputStream(is, 50*1024);
+                    bis = new BufferedInputStream(is, 100*1024);
                     ois = new ObjectInputStream(bis);
+					while(bis.available()<=0) try { Thread.sleep(500); } catch (InterruptedException ie) {}
+					/*
+					 System.out.println(sock.isConnected());
+					System.out.println(sock.isBound());
+					System.out.println(sock.isInputShutdown());
+					System.out.println(sock.isOutputShutdown()); */
+					
 					try {
 						localsphereid = (SphereID) ois.readObject();
+						System.out.println("Connected to " + localsphereid);
 					} catch (ClassNotFoundException cnfe) {
 						cnfe.printStackTrace();
 					}
-                    ashthread = new Thread(this);
-                    ashthread.start();
+                    //ashthread = new Thread(this);
+                    //ashthread.start();
+					connected = true;
                 } catch(ConnectException ie) { 
-                    
+					
 					continue;     
                 } catch(IOException ie) {
                 ie.printStackTrace();
@@ -84,13 +108,15 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
 					}
 				}
         }
-    }
-    
+	}
+	
+	
 	
     //Queue an outbound event for this sphere
     public void deliverEvent(Event event) {  
         assert(queuedevents!=null);
         queuedevents.offer(event);
+		flushEvents();
     }
     
     //inbound event for the application
@@ -107,23 +133,26 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
     
     public void flushEvents() {
         Event evt = null;
-        do {
-        	evt = queuedevents.poll();
-            if(evt!=null) {
-                try {
-                    assert(oos!=null);
-					oos.writeObject(evt);
-                    oos.flush();
-                    //bos.flush();
-                    //sock.getOutputStream().flush();
-                    
-                    try { Thread.sleep(2); } catch (Exception e) {}
-                    } catch (IOException e) {
-                        System.out.println("Exception in flush.");
-                        e.printStackTrace();
-                }
-            }
-        } while (evt!=null && oos!=null);
+		synchronized(oos) {
+	        do {
+	        	evt = queuedevents.poll();
+	            if(evt!=null) {
+	                try {
+						
+	                    assert(oos!=null);
+						oos.writeObject(evt);
+	                    oos.flush();
+	                    //bos.flush();
+	                    //sock.getOutputStream().flush();
+	                    
+	                    try { Thread.sleep(2); } catch (Exception e) {}
+	                    } catch (IOException e) {
+	                        System.out.println("Exception in flush.");
+	                        e.printStackTrace();
+	                }
+	            }
+	        } while (evt!=null && oos!=null);
+		}
     }
     
     //watch the input stream for any incoming objects
@@ -131,12 +160,14 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
     
     public void run() {
         Event evt = null;
+		boolean first = true;
         while (!killed) {
             try {
-                while (!killed) {
+                while (!killed && connected) {
                     try {
-                        bos.flush();
+						bos.flush();
                         evt = (Event) ois.readObject();
+						first = false;
                     } catch (ClassNotFoundException cnfe) {
                         cnfe.printStackTrace();
                     } catch (EOFException eof) {
@@ -147,11 +178,20 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
                     }
 
                     if (evt != null) {
-                        queueEvent(evt);
+						if(Debug.on) Debug.println("AppSphereHandle",Debug.DETAIL,"Got an event for app : " + evt);
+						queueEvent(evt);
                     }
                 }
             } catch (IOException ie) {
-                if(Debug.on) Debug.println("AppSphereHandle",Debug.WARNING,"Exception in read : " + ie.getMessage() + ", app shutdown");
+                //ie.printStackTrace();
+				if(first) {
+					
+					System.out.println("...reconnecting....");
+					connect();
+					continue;
+				}
+				
+				if(Debug.on) Debug.println("AppSphereHandle",Debug.WARNING,"Exception in read : " + ie.getMessage() + ", app shutdown");
                 shutdown();
                 boolean hassm = false;
                 Thread []threads = new Thread[Thread.activeCount()];
@@ -162,6 +202,9 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
                 }
                 if(!hassm) System.exit(0);
             }
+			try {
+				Thread.sleep(250);
+			} catch (InterruptedException ie) {}
        }
     }
 

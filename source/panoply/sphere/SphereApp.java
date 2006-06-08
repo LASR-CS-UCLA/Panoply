@@ -11,8 +11,11 @@ public abstract class SphereApp extends EventReceiver {
     SpherePrefs sp;
 	
     public SphereApp() {
-    	
+		super();
+		sp = SpherePrefs.getInstance();
     }
+	
+	
     public SphereApp(String [] args) {
     	super();
 		sp = SpherePrefs.getInstance();

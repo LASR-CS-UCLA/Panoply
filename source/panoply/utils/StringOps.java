@@ -35,13 +35,17 @@
 package panoply.utils;
 
 import java.util.StringTokenizer;
+import java.util.Vector;
+import panoply.event.JoinEvent;
+import panoply.network.Network;
+import panoply.utils.debug.Debug;
 
 /**
  * The StringOps class provides some basic routines for string manipulation
  * that are not provided by the String class.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  */
 
 public abstract class StringOps {
@@ -67,6 +71,17 @@ public abstract class StringOps {
       return tokens;
    }
 
+   public static String [] parseSerialArray(String serArray) {
+	   Vector<String> items = new Vector<String>();
+	   StringTokenizer st = new StringTokenizer(serArray, ",");
+		while (st.hasMoreTokens()) {
+			items.add(st.nextToken());
+		}
+		String retArray[] = new String[items.size()];
+		for(int i = 0;i<retArray.length;i++)
+			retArray[i] = items.elementAt(i);
+		return retArray;
+   }
    /**
     * Perform substring substitutions in a string.
     * @param src The string to operation on.
