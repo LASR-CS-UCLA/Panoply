@@ -15,10 +15,8 @@ public class ApplicationLoader {
 			foo[0] = ""; // create empty args
 			fargs[0] = foo; // empty string array
 			Class appclass = Class.forName(appName);
-			Constructor appconstructor = appclass
-					.getConstructor(params);
-			SphereApp sa = (SphereApp) appconstructor
-					.newInstance(fargs);
+			Constructor appconstructor = appclass.getConstructor(params);
+			SphereApp sa = (SphereApp) appconstructor.newInstance(null);
 	
 		} catch (NoSuchMethodException nsme) {
 			nsme.printStackTrace();

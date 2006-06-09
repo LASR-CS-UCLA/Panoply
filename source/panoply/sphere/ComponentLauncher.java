@@ -8,6 +8,7 @@ import panoply.event.Event;
 import panoply.event.EventReceiver;
 import panoply.event.EventSubType;
 import panoply.event.EventType;
+import panoply.event.RegistryEvent;
 import panoply.utils.ApplicationLoader;
 import panoply.utils.debug.Debug;
 
@@ -24,6 +25,7 @@ public class ComponentLauncher extends EventReceiver implements Runnable {
 	public ComponentLauncher(SphereManager sm) {
 		this.sm = sm;
 		queue = new PriorityBlockingQueue();
+		sm.queueEvent(new RegistryEvent(this));
 		myThread = new Thread(this);
 		myThread.start();
 	}
