@@ -17,7 +17,7 @@ public class ComponentLauncher extends EventReceiver implements Runnable {
 	PriorityBlockingQueue queue;
 	static String moduleName = "ComponentLauncher";
 	
-	static int eventinterest[] = new int[] {EventType.COMPONENT};
+	//static int eventinterest[] = 
 	
 	Thread myThread;
 	
@@ -38,7 +38,7 @@ public class ComponentLauncher extends EventReceiver implements Runnable {
 
 	@Override
 	public int[] getEventInterest() {
-		return eventinterest;
+		return new int[] {EventType.COMPONENT};
 	}
 
 	@Override
