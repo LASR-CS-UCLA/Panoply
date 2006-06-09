@@ -4,6 +4,7 @@ import panoply.event.Event;
 import panoply.sphere.SphereApp;
 
 public class SmartPartyLocationApplication extends SphereApp {
+	
 	/*
 	 * Wait for Users 
 	 * If # of users > 0:
@@ -26,6 +27,9 @@ public class SmartPartyLocationApplication extends SphereApp {
 	 * 
 	 */
 	
+	public SmartPartyLocationApplication() {
+		System.out.println("SPLA starting...");
+	}
 	
 	@Override
 	public void queueEvent(Event evt) {

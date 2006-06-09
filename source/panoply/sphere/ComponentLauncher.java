@@ -51,16 +51,18 @@ public class ComponentLauncher extends EventReceiver implements Runnable {
 		while(true) {
 			synchronized(queue) {
 				Event evt = (Event) queue.poll();
-				if(evt == null)
+				if(evt == null) {
 					try {
 					queue.wait();
 					} catch (InterruptedException ie) { }
-				else {
+				} else {
 					if(evt.getTypeVal() == EventType.COMPONENT) {
 						if(evt.getSubTypeVal() == EventSubType.START) {
 							//launch component
 							if(evt instanceof ApplicationLaunchEvent) {
+								
 								String appName = (String) evt.attachment;
+								System.out.println("launching " + appName);
 								ApplicationLoader.launchApplication(appName);
 							}
 						}
