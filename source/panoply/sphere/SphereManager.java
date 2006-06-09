@@ -37,6 +37,8 @@ public class SphereManager extends EventReceiver implements Runnable {
 	
     public SemanticLocationMapper semanticlocationmapper;
 	LocationNetworkManager lnm;
+	ComponentLauncher componentlauncher;
+	
     SphereAppInterface sai;
 	public SphereState ss;
     static SphereManager spheremanager; //my handle to myself
@@ -117,6 +119,9 @@ public class SphereManager extends EventReceiver implements Runnable {
 		
 		//Create TimeWarpMonitor
 		twmonitor = new TimeWarpMonitor(this);
+		
+		//Create ComponentLauncher
+		componentlauncher = new ComponentLauncher(this);
 		
 		//set up my local handle
 		spheremanager = this;

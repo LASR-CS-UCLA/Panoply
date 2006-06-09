@@ -22,7 +22,8 @@ public class EventType implements Serializable{
                                                    "LOCATION",
                                                    "CACHE",
                                                    "TIMEWARP",
-                                                   "SPHEREMANAGEMENT"
+                                                   "SPHEREMANAGEMENT",
+                                                   "COMPONENT"
                                                    };
     
     /*
@@ -44,7 +45,8 @@ public class EventType implements Serializable{
     public final static int CACHE = 12;
 	public final static int TIMEWARP = 13;
 	public final static int SPHEREMANAGEMENT = 14; 
-    public final static int VALUES = 15; //total number of values -- update when new entries are added
+	public final static int COMPONENT = 15;
+    public final static int VALUES = 16; //total number of values -- update when new entries are added
     
     public int val;
     

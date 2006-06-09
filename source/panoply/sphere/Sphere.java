@@ -21,6 +21,7 @@ import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
 import java.security.UnrecoverableKeyException;
 import java.util.StringTokenizer;
+import diva.gui.Application;
 
 import panoply.event.*;
 import panoply.iface.*;
@@ -30,6 +31,7 @@ import panoply.security.CertCreator;
 import panoply.security.PanoplyX509KeyManager;
 import panoply.security.PanoplyX509TrustManager;
 import panoply.security.PasswordField;
+import panoply.utils.ApplicationLoader;
 import panoply.utils.debug.Debug;
 
 /**
@@ -191,34 +193,7 @@ public class Sphere extends EventReceiver {
 		if (defaultapps != null) {
 			StringTokenizer st = new StringTokenizer(defaultapps, ",");
 			while (st.hasMoreTokens()) {
-				try {
-					Class[] params = new Class[1];
-					params[0] = strarr.getClass();
-					Object fargs[] = new Object[1];
-					String foo[] = new String[1];
-					foo[0] = ""; // create empty args
-					fargs[0] = foo; // empty string array
-					Class appclass = Class.forName(st.nextToken());
-					Constructor appconstructor = appclass
-							.getConstructor(params);
-					SphereApp sa = (SphereApp) appconstructor
-							.newInstance(fargs);
-
-				} catch (NoSuchMethodException nsme) {
-					nsme.printStackTrace();
-				} catch (InvocationTargetException ite) {
-					ite.printStackTrace();
-				} catch (ClassNotFoundException e) {
-					// TODO Auto-generated catch block
-					e.printStackTrace();
-				} catch (InstantiationException e) {
-					// TODO Auto-generated catch block
-					e.printStackTrace();
-				} catch (IllegalAccessException e) {
-					// TODO Auto-generated catch block
-					e.printStackTrace();
-				}
-
+				ApplicationLoader.launchApplication(st.nextToken());
 			}
 
 		}

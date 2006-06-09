@@ -268,6 +268,10 @@ public class EventProcessor implements Runnable {
                 }
                 else { 
                     //break loops by setting a sphereID history for the event
+					if(event.getTypeVal()<0)  {
+						if(Debug.on) Debug.println("EventProcessor",Debug.WARNING,"Recvd. UNDEFINED event!!! Tossing.");
+						continue;
+					}
 					
 					if(event.checkVisit(sm.sid)) {
 						event.dumpPath();    

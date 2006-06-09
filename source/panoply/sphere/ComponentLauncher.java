@@ -19,9 +19,13 @@ public class ComponentLauncher extends EventReceiver implements Runnable {
 	
 	static int eventinterest[] = new int[] {EventType.COMPONENT};
 	
+	Thread myThread;
+	
 	public ComponentLauncher(SphereManager sm) {
 		this.sm = sm;
 		queue = new PriorityBlockingQueue();
+		myThread = new Thread(this);
+		myThread.start();
 	}
 	
 	@Override
