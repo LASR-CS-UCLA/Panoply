@@ -5,7 +5,7 @@ import java.lang.reflect.InvocationTargetException;
 import panoply.sphere.SphereApp;
 
 public class ApplicationLoader {	
-	public static void launchApplication(String appName) {
+	public static SphereApp launchApplication(String appName) {
 		String strarr[] = new String[1];
 		try {
 			Class[] params = new Class[1];
@@ -15,13 +15,15 @@ public class ApplicationLoader {
 			foo[0] = ""; // create empty args
 			fargs[0] = foo; // empty string array
 			Class appclass = Class.forName(appName);
-			Constructor appconstructor = appclass.getConstructor(params);
-			SphereApp sa = (SphereApp) appconstructor.newInstance(null);
-	
-		} catch (NoSuchMethodException nsme) {
+			SphereApp sa = (SphereApp) appclass.newInstance();
+			//Constructor appconstructor = appclass.getConstructor;params);
+			 //appconstructor.newInstance(null);
+			return sa;
+		/*} catch (NoSuchMethodException nsme) {
 			nsme.printStackTrace();
 		} catch (InvocationTargetException ite) {
 			ite.printStackTrace();
+			*/
 		} catch (ClassNotFoundException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
@@ -32,6 +34,6 @@ public class ApplicationLoader {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
-	
+		return null;
 	}
 }
