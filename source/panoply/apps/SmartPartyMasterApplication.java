@@ -21,7 +21,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 		Thread interfaceThread = new Thread(sphereappname + ": InterfaceThread") {
 			public void run() {
 				EventMatcher ed = EventMatcher.createEventMatcher(new int[] {EventType.MEMBERSHIP}, new String[] {"MediaControl"});            
-				localsphere.deliverEvent(new RegistryEvent(ed));
+				localsphere.queueEvent(new RegistryEvent(ed));
 				//localsphere.flushEvents();
 		        Interface.createAndStart();
 			}
@@ -57,7 +57,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 		}
 		
 		MembershipQueryEvent mqe = new MembershipQueryEvent();
-		localsphere.deliverEvent(mqe);
+		localsphere.queueEvent(mqe);
 		
 		
 		while(!receivedMQR) {
@@ -83,7 +83,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 											//launch new SmartPartyLocationApp at each relevant location
 											DirectedEvent de = new DirectedEvent(new ApplicationLaunchEvent("panoply.apps.SmartPartyLocationApplication"),new SphereID[] {relations[1][j].getSphereid()});
 
-											localsphere.deliverEvent(de);
+											localsphere.queueEvent(de);
 										}
 										else
 											System.out.println("Location " + relations[1][j].getSphereid().getReadablename() + " not a party location.");

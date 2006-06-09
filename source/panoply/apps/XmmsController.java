@@ -23,7 +23,7 @@ public class XmmsController extends SphereApp implements Serializable, Runnable 
     static Runtime rt = null;
     static XmmsController xc = null;
     public XmmsController(String args[]) {
-        super(args);
+        super();
         initialize(this);
         setSphereApp(this);
 		rt = Runtime.getRuntime();
@@ -87,7 +87,7 @@ public class XmmsController extends SphereApp implements Serializable, Runnable 
     
     public void run() {
     	    EventMatcher ed = EventMatcher.createEventMatcher(null, new String[] {"MediaControl"});            
-			localsphere.deliverEvent(new RegistryEvent(ed));
+			localsphere.queueEvent(new RegistryEvent(ed));
             localsphere.flushEvents();
             Interface.createAndStart();
     }

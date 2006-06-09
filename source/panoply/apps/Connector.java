@@ -21,13 +21,13 @@ import panoply.sphere.*;
 public class Connector extends SphereApp {
 
     public Connector(String args[]) {
-        super(args);
+        super();
         initialize(this);
         //setSphereApp(this);
     }
     
     public void queueEvent(Event evt) {
-        localsphere.deliverEvent(evt);
+        localsphere.queueEvent(evt);
         localsphere.flushEvents();
     }
     

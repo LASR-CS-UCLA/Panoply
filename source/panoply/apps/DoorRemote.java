@@ -23,7 +23,7 @@ public class DoorRemote extends SphereApp  {
     SpherePrefs sp;
     
     public DoorRemote(String args[]) {
-        super(args);
+        super();
         initialize(this);
         setAppName("DoorRemote");
         sp =  SpherePrefs.getInstance();
@@ -48,7 +48,7 @@ public class DoorRemote extends SphereApp  {
         evt.setType(EventType.APPLICATION);
         evt.setSubType(EventSubType.START);
         evt.setUserType(new String("DoorControl"));
-        localsphere.deliverEvent(evt);
+        localsphere.queueEvent(evt);
         
         localsphere.flushEvents();
     }
@@ -58,7 +58,7 @@ public class DoorRemote extends SphereApp  {
         evt.setType(EventType.APPLICATION);
         evt.setSubType(EventSubType.STOP);
         evt.setUserType(new String("DoorControl"));
-        localsphere.deliverEvent(evt);
+        localsphere.queueEvent(evt);
         localsphere.flushEvents();
     }
 

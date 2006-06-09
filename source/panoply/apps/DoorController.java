@@ -26,7 +26,7 @@ public class DoorController extends SphereApp implements Runnable {
     static SerialPort serial = null;
     
     public DoorController(String args[]) {
-        super(args);
+        super();
         initialize(this);
         setSphereApp(this);
 		setAppName("DoorController");
@@ -90,7 +90,7 @@ public class DoorController extends SphereApp implements Runnable {
 	    RegistryEvent re = new RegistryEvent(ed);
         re.eventproducer = new SphereID(sphereappname);
 	    System.out.println("DoorController: registering as " + re.eventproducer);
-	    localsphere.deliverEvent(re);
+	    localsphere.queueEvent(re);
          localsphere.flushEvents();
          Interface.createAndStart();
  }

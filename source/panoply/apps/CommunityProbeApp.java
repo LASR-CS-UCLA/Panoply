@@ -19,7 +19,7 @@ public class CommunityProbeApp extends SphereApp {
     SpherePrefs sp;
     
     public CommunityProbeApp(String args[]) {
-        super(args);
+        super();
         initialize(this);
         System.out.println("CommunityProbeApp: registering interface");
         sp = SpherePrefs.getInstance();
@@ -37,13 +37,13 @@ public class CommunityProbeApp extends SphereApp {
             Event e = new Event(new EventType(EventType.APPLICATION), new EventSubType(EventSubType.START));
             e.setUserType("CommunityProbeStart");
             e.setAttachment(spherenet);      
-            localsphere.deliverEvent(e);
+            localsphere.queueEvent(e);
 			localsphere.flushEvents();
         } 
         else if(s.startsWith("stopprobe")) {
             Event e = new Event(new EventType(EventType.APPLICATION), new EventSubType(EventSubType.START));
             e.setUserType("CommunityProbeStop");
-            localsphere.deliverEvent(e);
+            localsphere.queueEvent(e);
 			localsphere.flushEvents();
         }
     }

@@ -21,7 +21,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		setAppName("SmartPartyLocationApplication");
 		queue = new PriorityBlockingQueue();
 		EventMatcher ed = EventMatcher.createEventMatcher(new int[] {EventType.MEMBERSHIP}, new String[] {"SPLASuggestion","SPLAVote","SPLAMediaPush"});            
-		localsphere.deliverEvent(new RegistryEvent(ed));
+		localsphere.queueEvent(new RegistryEvent(ed));
 		queue = new PriorityBlockingQueue();
 		new Thread(this).start();
 	}
@@ -57,7 +57,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		
 		boolean receivedMQR = false;
 		MembershipQueryEvent mqe = new MembershipQueryEvent();
-		localsphere.deliverEvent(mqe);
+		localsphere.queueEvent(mqe);
 		
 		while(!receivedMQR) {
 			synchronized(queue) {

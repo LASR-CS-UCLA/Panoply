@@ -16,7 +16,7 @@ public class RamaApp extends SphereApp
     
     public RamaApp(String args[])
     {
-        super(args);
+        super();
         initialize(this);
         setAppName("RamaTest");
     }
@@ -56,11 +56,11 @@ public class RamaApp extends SphereApp
         //MembershipQueryEvent me = new MembershipQueryEvent();
         
         System.out.println("Going to deliver REG EVENT");
-        localsphere.deliverEvent(evt);
+        localsphere.queueEvent(evt);
         localsphere.flushEvents();
         //me.setType(EventType.APPLICATION);
         //me.setSupplemental(new String("PolicyEvent"));
-        localsphere.deliverEvent(me);
+        localsphere.queueEvent(me);
         System.out.println("Going to FLUSH EVENTS");
         localsphere.flushEvents();
         System.out.println("Local SPHERE Name: " + Sphere.getSpherename());

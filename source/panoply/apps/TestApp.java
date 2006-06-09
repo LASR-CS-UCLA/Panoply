@@ -30,7 +30,7 @@ public class TestApp extends SphereApp  {
     static int rxreq = 0;
     static long begintime = 0;
     public TestApp(String args[]) {
-        super(args);
+        super();
         initialize(this);
 
         
@@ -59,14 +59,14 @@ public class TestApp extends SphereApp  {
             }
         });
         
-            localsphere.deliverEvent(evt);
+            localsphere.queueEvent(evt);
             localsphere.flushEvents();
         
             mqe = new MembershipQueryEvent();
-            localsphere.deliverEvent(mqe);
+            localsphere.queueEvent(mqe);
             localsphere.flushEvents();
             StateEvent se = new StateEvent("SphereClass");
-            localsphere.deliverEvent(se);
+            localsphere.queueEvent(se);
             localsphere.flushEvents();
     }
     
@@ -117,10 +117,10 @@ public class TestApp extends SphereApp  {
                             
                            
                             visited.add(relations[0][i].getSphereid());
-                            localsphere.deliverEvent(de);
+                            localsphere.queueEvent(de);
                             localsphere.flushEvents();
                             de = new DirectedEvent(new StateEvent("SphereClass"),newpath);
-                            localsphere.deliverEvent(de);
+                            localsphere.queueEvent(de);
                             localsphere.flushEvents();
                             txreq++;
                         }

@@ -48,7 +48,7 @@ public class AcousticDoorRemote extends SphereApp implements Runnable  {
 	OutputStream fos;
 	Plotter plotter;
 	public AcousticDoorRemote(InputStream is,Plotter plotter) {
-        super(new String[0]);
+        super();
         initialize(this);
 		fis = is;
 		this.plotter = plotter;
@@ -210,7 +210,7 @@ public class AcousticDoorRemote extends SphereApp implements Runnable  {
         evt.setType(EventType.APPLICATION);
         evt.setSubType(EventSubType.START);
         evt.setUserType(new String("DoorControl"));
-        localsphere.deliverEvent(evt);
+        localsphere.queueEvent(evt);
         
         localsphere.flushEvents();
     }
@@ -220,7 +220,7 @@ public class AcousticDoorRemote extends SphereApp implements Runnable  {
         evt.setType(EventType.APPLICATION);
         evt.setSubType(EventSubType.STOP);
         evt.setUserType(new String("DoorControl"));
-        localsphere.deliverEvent(evt);
+        localsphere.queueEvent(evt);
         localsphere.flushEvents();
     }
 

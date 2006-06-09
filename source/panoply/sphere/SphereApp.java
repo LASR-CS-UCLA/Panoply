@@ -14,12 +14,8 @@ public abstract class SphereApp extends EventReceiver {
 		super();
 		sp = SpherePrefs.getInstance();
     }
+
 	
-	
-    public SphereApp(String [] args) {
-    	super();
-		sp = SpherePrefs.getInstance();
-    }
     // static method to return the current instance of the SphereApplication
     public static SphereApp getSphereApp() {
         return sphereapp;
@@ -32,23 +28,25 @@ public abstract class SphereApp extends EventReceiver {
 	public String getAppName() {
 		return sphereappname;
 	}
-    //set the sphereApp instance
+    
+	//set the sphereApp instance
     public static void setSphereApp(SphereApp sa) {
         sphereapp = sa;
-        SpherePrefs.setSphereApp(sa);
+        SpherePrefs.setSphereApp(sa); //what happens if running in a sphere
+									  //and we have multiple sphere applications?
     }
  
 	//get the local SphereID
-	
 	public SphereID getLocalSphereID() {
-		return localsphere.getLocalsphereid();
+			return localsphere.getLocalsphereid();
 	}
+	
     //initialize the new Sphere Application, setting up the AppSphereHandle and network
-    protected void initialize(EventReceiver er) {
-        if(er instanceof SphereApp) setSphereApp((SphereApp) er);
-        Network localnet = new Network("local", "lo");
-        localnet.setPort(SphereAppInterface.APP_INCOMING_PORT);
-        localsphere = new AppSphereHandle(localnet, er);
+    protected void initialize(SphereApp er) {
+			setSphereApp(er);       
+	        Network localnet = new Network("local", "lo");
+	        localnet.setPort(SphereAppInterface.APP_INCOMING_PORT);
+	        localsphere = new AppSphereHandle(localnet, er);
     }
     
     protected void close() {

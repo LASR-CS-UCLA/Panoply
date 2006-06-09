@@ -18,7 +18,7 @@ import panoply.sphere.SphereApp;
 public class StopDiscovery extends SphereApp {
 
     public StopDiscovery(String args[]) {
-        super(args);
+        super();
         initialize(this);
     }
     
@@ -27,7 +27,7 @@ public class StopDiscovery extends SphereApp {
         DiscoveryControl dce = new DiscoveryControl(new EventSubType(EventSubType.STOP));
         //ta.initialize(args,null);
         
-        localsphere.deliverEvent(dce);
+        localsphere.queueEvent(dce);
         
         localsphere.flushEvents();
         ta.close();

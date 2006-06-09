@@ -26,7 +26,7 @@ public class MediaRemote extends SphereApp {
     SpherePrefs sp;
     
     public MediaRemote(String args[]) {
-        super(args);
+        super();
         initialize(this);
         System.out.println("MediaRemote: registering interface");
 		sp = SpherePrefs.getInstance();
@@ -40,7 +40,7 @@ public class MediaRemote extends SphereApp {
         evt.setType(EventType.APPLICATION);
         evt.setSubType(EventSubType.START);
         evt.setUserType(new String("MediaControl"));
-        localsphere.deliverEvent(evt);
+        localsphere.queueEvent(evt);
         
         localsphere.flushEvents();
     }
@@ -50,7 +50,7 @@ public class MediaRemote extends SphereApp {
         evt.setType(EventType.APPLICATION);
         evt.setSubType(EventSubType.STOP);
         evt.setUserType(new String("MediaControl"));
-        localsphere.deliverEvent(evt);
+        localsphere.queueEvent(evt);
         localsphere.flushEvents();
     }
     public void back() {
@@ -58,7 +58,7 @@ public class MediaRemote extends SphereApp {
         evt.setType(EventType.APPLICATION);
         evt.setSubType(EventSubType.BACK);
         evt.setUserType(new String("MediaControl"));
-        localsphere.deliverEvent(evt);
+        localsphere.queueEvent(evt);
         
         localsphere.flushEvents();
     }
@@ -68,7 +68,7 @@ public class MediaRemote extends SphereApp {
         evt.setType(EventType.APPLICATION);
         evt.setSubType(EventSubType.FORWARD);
         evt.setUserType(new String("MediaControl"));
-        localsphere.deliverEvent(evt);
+        localsphere.queueEvent(evt);
         
         localsphere.flushEvents();
     }

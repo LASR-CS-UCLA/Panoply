@@ -1,11 +1,12 @@
 package panoply.sphere;
 
+import java.io.IOException;
 import java.net.*;
 import panoply.event.*;
 import panoply.utils.debug.*;
 
 public class SphereAppInterface implements Runnable {
-    static final public int APP_INCOMING_PORT = 2010;
+    static public int APP_INCOMING_PORT = 2010;
     private String iface = new String("lo"); //read from properties
     static private ServerSocket extSrvSock = null;                           
     public SphereManager sm = null;
@@ -45,21 +46,29 @@ class SphereAppMgr extends Thread {
         System.out.println("SphereAppMgr starting");
 		Thread t;
 	//Open a server socket and wait for incoming connections
-	
-	try {
-	    extSrvSock = new ServerSocket(SphereAppInterface.APP_INCOMING_PORT, 10, InetAddress.getByName("127.0.0.1"));
-	    while(true) {
-		Socket connection = extSrvSock.accept();
-		t = new Thread(new SphereAppChannel(connection,localSphere));
-		t.start();
-	    }
-	}
-	
-	catch(Exception e) {
-		e.printStackTrace();
-            
-	}
-	
+
+		boolean notbound = true;
+		while(notbound) {
+		    try {
+				extSrvSock = new ServerSocket(SphereAppInterface.APP_INCOMING_PORT, 10, InetAddress.getByName("127.0.0.1"));		
+				notbound = false;
+				try {
+				    while(true) {
+						Socket connection = extSrvSock.accept();
+						t = new Thread(new SphereAppChannel(connection,localSphere));
+						t.start();
+				    }
+				} catch(Exception e) {
+					e.printStackTrace();
+				}
+			} catch (BindException be) {
+		        SphereAppInterface.APP_INCOMING_PORT+=1;
+		    } 
+			catch (IOException ie) {
+				if(Debug.on) Debug.println("SphereAppInterface",Debug.WARNING,"IOException binding to application port");
+		    }
+		}
+		
 	System.out.println("SphereAppMgr exiting");
     }
 

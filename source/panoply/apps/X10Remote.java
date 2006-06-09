@@ -23,7 +23,7 @@ public class X10Remote extends SphereApp  {
     SpherePrefs sp;
     
     public X10Remote(String args[]) {
-        super(args);
+        super();
         initialize(this);
 		System.out.println("Registering X10 controller");
         setAppName("X10Remote");
@@ -51,7 +51,7 @@ public class X10Remote extends SphereApp  {
         evt.setUserType(new String("BottleRocketControl"));
 		
 		evt.setAttachment(code);
-        localsphere.deliverEvent(evt);
+        localsphere.queueEvent(evt);
         
         localsphere.flushEvents();
     }
@@ -62,7 +62,7 @@ public class X10Remote extends SphereApp  {
         evt.setSubType(BottleRocketController.OFF);
         evt.setUserType(new String("BottleRocketControl"));
 		evt.setAttachment(code);
-        localsphere.deliverEvent(evt);
+        localsphere.queueEvent(evt);
         localsphere.flushEvents();
     }
 

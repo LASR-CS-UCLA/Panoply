@@ -23,7 +23,7 @@ import panoply.sphere.SphereApp;
 public class LocativeMediaServer extends SphereApp implements Serializable, Runnable {
     
     public LocativeMediaServer(String args[]) {
-        super(args);
+        super();
         initialize(this);
         Thread lmthread = new Thread(this);
         lmthread.start();
@@ -72,7 +72,7 @@ public class LocativeMediaServer extends SphereApp implements Serializable, Runn
         } else {
             String stateinfo[] = (String []) evt.attachment;
             System.out.println("LMS***: StateUpdate: " + stateinfo[0] + ":" + stateinfo[1]);
-			localsphere.deliverEvent(new StateEvent());
+			localsphere.queueEvent(new StateEvent());
 					}
     }
     
@@ -82,7 +82,7 @@ public class LocativeMediaServer extends SphereApp implements Serializable, Runn
         evt.setType(EventType.EVENT);
         evt.setSubType(EventSubType.REGISTER);
         evt.setAttachment(EventMatcher.createEventMatcher(new int[]{EventType.MEMBERSHIP,EventType.STATE}, null));
-        localsphere.deliverEvent(evt);
+        localsphere.queueEvent(evt);
         localsphere.flushEvents();
         
         //Query the local device sphere for current membership info

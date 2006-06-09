@@ -28,7 +28,7 @@ public class BottleRocketController extends SphereApp implements Runnable {
 	static int DIM = 0;
     
     public BottleRocketController(String args[]) {
-        super(args);
+        super();
         initialize(this);
         setSphereApp(this);
 		setAppName("BottleRocketController");
@@ -74,7 +74,7 @@ public class BottleRocketController extends SphereApp implements Runnable {
  	    EventMatcher ed = EventMatcher.createEventMatcher(null, new String[] {"BottleRocketControl"});            
 	    RegistryEvent re = new RegistryEvent(ed);
         re.eventproducer = new SphereID(sphereappname);
-	    localsphere.deliverEvent(re);
+	    localsphere.queueEvent(re);
          localsphere.flushEvents();
          //Interface.createAndStart();
  }

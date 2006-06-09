@@ -113,14 +113,14 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
 	
 	
     //Queue an outbound event for this sphere
-    public void deliverEvent(Event event) {  
+    public void queueEvent(Event event) {  
         assert(queuedevents!=null);
         queuedevents.offer(event);
 		flushEvents();
     }
     
     //inbound event for the application
-    public void queueEvent(Event event) {
+    public void queueToApp(Event event) {
         rxevents++;
         if(er == null) {System.err.println("AppSphereHandle: called queueEvent with null handler specified"); return;}
         er.queueEvent(event);
@@ -179,7 +179,7 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
 
                     if (evt != null) {
 						if(Debug.on) Debug.println("AppSphereHandle",Debug.DETAIL,"Got an event for app : " + evt);
-						queueEvent(evt);
+						queueToApp(evt);
                     }
                 }
             } catch (IOException ie) {

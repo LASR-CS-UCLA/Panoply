@@ -19,7 +19,7 @@ import panoply.sphere.SphereApp;
 public class StartDiscovery extends SphereApp {
 
     public StartDiscovery(String args[]) {
-        super(args);
+        super();
         initialize(this);
         setSphereApp(this);
     }
@@ -28,7 +28,7 @@ public class StartDiscovery extends SphereApp {
         StartDiscovery ta = new StartDiscovery(args);
         DiscoveryControl dce = new DiscoveryControl(new EventSubType(EventSubType.START));
         
-        localsphere.deliverEvent(dce);
+        localsphere.queueEvent(dce);
         
         localsphere.flushEvents();
         ta.close();
