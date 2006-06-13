@@ -22,7 +22,16 @@ public class DoorRemote extends SphereApp  {
     String []commands = {"open", "close"};
     SpherePrefs sp;
     
-    public DoorRemote(String args[]) {
+    public DoorRemote() {
+        super();
+        initialize(this);
+        setAppName("DoorRemote");
+        sp =  SpherePrefs.getInstance();
+        sp.registerAppInterface(commands, this);
+    }
+
+	
+	public DoorRemote(String args[]) {
         super();
         initialize(this);
         setAppName("DoorRemote");
@@ -73,7 +82,7 @@ public class DoorRemote extends SphereApp  {
     
     
     public static void main(String args[]) {
-        DoorRemote ta = new DoorRemote(args);
+        DoorRemote ta = new DoorRemote();
         
         
         Interface.createAndStart();

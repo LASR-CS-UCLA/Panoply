@@ -27,7 +27,7 @@ public class BottleRocketController extends SphereApp implements Runnable {
 	static int OFF = 1;
 	static int DIM = 0;
     
-    public BottleRocketController(String args[]) {
+    public BottleRocketController() {
         super();
         initialize(this);
         setSphereApp(this);
@@ -66,7 +66,7 @@ public class BottleRocketController extends SphereApp implements Runnable {
 	}
 
     public static void main(String args[]) {
-        dc = new BottleRocketController(args);
+        dc = new BottleRocketController();
 	}
     
 	 public void run() {

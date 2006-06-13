@@ -25,7 +25,7 @@ public class DoorController extends SphereApp implements Runnable {
     static DoorController dc = null;
     static SerialPort serial = null;
     
-    public DoorController(String args[]) {
+    public DoorController() {
         super();
         initialize(this);
         setSphereApp(this);
@@ -80,7 +80,7 @@ public class DoorController extends SphereApp implements Runnable {
          }
 
     public static void main(String args[]) {
-        dc = new DoorController(args);
+        dc = new DoorController();
         
 	}
     

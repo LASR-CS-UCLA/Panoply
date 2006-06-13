@@ -22,6 +22,17 @@ public class X10Remote extends SphereApp  {
     String []commands = {"on", "off","dim"};
     SpherePrefs sp;
     
+	public X10Remote() {
+        super();
+        initialize(this);
+		System.out.println("Registering X10 controller");
+        setAppName("X10Remote");
+		sp = SpherePrefs.getInstance();
+		sp.registerAppInterface(commands, this);
+		
+    }
+    
+	
     public X10Remote(String args[]) {
         super();
         initialize(this);

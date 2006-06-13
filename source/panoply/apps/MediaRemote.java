@@ -25,7 +25,7 @@ public class MediaRemote extends SphereApp {
     String []commands = {"play", "pause", "back", "forward" };
     SpherePrefs sp;
     
-    public MediaRemote(String args[]) {
+    public MediaRemote() {
         super();
         initialize(this);
         System.out.println("MediaRemote: registering interface");
@@ -34,7 +34,16 @@ public class MediaRemote extends SphereApp {
 		setAppName("MediaRemote");
         
     }
-    
+	
+	 public MediaRemote(String args[]) {
+	        super();
+	        initialize(this);
+	        System.out.println("MediaRemote: registering interface");
+			sp = SpherePrefs.getInstance();
+	        sp.registerAppInterface(commands, this);
+			setAppName("MediaRemote");
+	        
+	    }
     public void start() {
         Event evt = new Event();
         evt.setType(EventType.APPLICATION);
