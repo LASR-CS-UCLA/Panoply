@@ -60,7 +60,7 @@ public class JoinManager {
      * internal manager, and we pass back to our SphereManager.
      **************************************************************************/
 
-    public void join(SphereHandle sh) throws UnknownHostException, SocketException, SocketTimeoutException {
+    public void join(SphereHandle sh) throws IOException, UnknownHostException, SocketException, SocketTimeoutException {
         ObjectInputStream ois = null;
         ObjectOutputStream oos = null;
         JoinEvent je_resp = null;
@@ -84,12 +84,12 @@ public class JoinManager {
         } 
 		if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"JoinThread: connected");
         sock.setUseClientMode(true);
-        try {
+        
         sock.startHandshake();
-            try {
+            
                 ois = new ObjectInputStream(sock.getInputStream());
                 oos = new ObjectOutputStream(sock.getOutputStream());
-                } catch (IOException ioe) {ioe.printStackTrace();}
+                
                 try {
                         oos.writeObject(je_query);
                         je_resp = (JoinEvent) ois.readObject();
@@ -108,11 +108,9 @@ public class JoinManager {
         	            dm.achievedCandidateStatus(sh,je_resp);
                     
                     } catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();} 
-        } catch (IOException ie) {ie.printStackTrace();}
+         
                     finally {
-                    try {
                         sock.close();
-                    } catch (IOException ie) {ie.printStackTrace();}
                  }
 	        
 }
