@@ -21,7 +21,7 @@ import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
 import java.security.UnrecoverableKeyException;
 import java.util.StringTokenizer;
-import diva.gui.Application;
+
 
 import panoply.event.*;
 import panoply.iface.*;

@@ -59,15 +59,15 @@ public class TestApp extends SphereApp  {
             }
         });
         
-            localsphere.queueEvent(evt);
-            localsphere.flushEvents();
+            ta.queueEvent(evt);
+            
         
             mqe = new MembershipQueryEvent();
-            localsphere.queueEvent(mqe);
-            localsphere.flushEvents();
+            ta.queueEvent(mqe);
+            
             StateEvent se = new StateEvent("SphereClass");
-            localsphere.queueEvent(se);
-            localsphere.flushEvents();
+            ta.queueEvent(se);
+            
     }
     
 

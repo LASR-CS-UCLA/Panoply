@@ -28,9 +28,9 @@ public class StartDiscovery extends SphereApp {
         StartDiscovery ta = new StartDiscovery(args);
         DiscoveryControl dce = new DiscoveryControl(new EventSubType(EventSubType.START));
         
-        localsphere.queueEvent(dce);
+        ta.queueEvent(dce);
         
-        localsphere.flushEvents();
+        
         ta.close();
     }
     public int [] getEventInterest() { return null; }

@@ -4,6 +4,7 @@ import java.net.SocketException;
 import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
 
+import panoply.event.MemberEvent;
 import panoply.sphere.SphereHandle;
 import panoply.utils.debug.Debug;
 
@@ -24,6 +25,12 @@ public class JoinThread extends Thread {
 			//e.printStackTrace();
         } catch (SocketException e) {
             if(Debug.on) Debug.println("JoinThread",Debug.WARNING, "SocketException attempting to join " + handle.getExternal());
+			//TODO: KFE: should we have a more generic "join failure" event? 
+			//This will propagate to everyone interested in membership changes
+			
+			joinmgr.sm.queueEvent(new MemberEvent(MemberEvent.FAILURE,handle,MemberEvent.PARENT));
+			
+			
 			joinmgr.removeOutstandingJoin(handle.getExternal());
 			//e.printStackTrace();
         } catch (SocketTimeoutException e) {

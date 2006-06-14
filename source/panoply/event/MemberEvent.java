@@ -19,7 +19,7 @@ public class MemberEvent extends Event {
     public static final int CHILD = 1;
     public static final int REGISTER = 0;
     public static final int UNREGISTER = 1;
-    
+    public static final int FAILURE = 2;
     public int relationship = 0;
     
     /* 
@@ -34,7 +34,8 @@ public class MemberEvent extends Event {
     public MemberEvent(int status, EventReceiver sh, int relationship) {
         this.type.val = EventType.MEMBERSHIP; //Doorman event
 	    if(status == REGISTER) this.subType.val = EventSubType.REGISTER;  //incoming candidacy
-        else this.subType.val = EventSubType.UNREGISTER;
+        else if(status == UNREGISTER) this.subType.val = EventSubType.UNREGISTER;
+        else if(status == FAILURE) this.subType.val = EventSubType.FAILURE;
         if(status == REGISTER) this.relationship = relationship;
         attachment = sh;
     }

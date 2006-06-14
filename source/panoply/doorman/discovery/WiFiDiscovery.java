@@ -19,6 +19,7 @@ import panoply.event.EventType;
 import panoply.network.*;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
+import sun.security.provider.SystemSigner;
 
 
 import org.placelab.core.*;
@@ -36,6 +37,7 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface {
 
 	public WiFiDiscovery() {
 		super();
+		System.setProperty("placelab.wifi_device",SpherePrefs.getProperty("NetworkInterface","eth1"));
 		wfs = new WiFiSpotter();
 		
 		try {
@@ -108,6 +110,7 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface {
 				return;
 			}
 
+			//System.out.println(m.numberOfReadings());
 			assert(m != null);
 			if(m.numberOfReadings() == 0 &&
 			   lastMeasurement != null && 

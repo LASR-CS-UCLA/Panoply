@@ -304,6 +304,18 @@ public void localSetup(String[] args) {
 		return SpherePrefs.instance;
 	}
 
+	/*
+	 * getEventReceiver
+	 * 
+	 * Returns the "main" event receiver inside the current JVM.
+	 * 
+	 * This should only be used for the CLI to determine if the entity it 
+	 * is attached to is a sphere, or only an application running in it's own
+	 * JVM. This method cannot distinguish between multiple SphereApps running 
+	 * inside the same JVM, so do not use it for anything else. 
+	 * 
+	 */
+	
 	public static EventReceiver getEventReceiver() {
 		if (mainsphere != null) {
 			return mainsphere;
@@ -347,8 +359,9 @@ public void localSetup(String[] args) {
 	}
 
 	public static SphereApp getSphereApp() {
-		return sphereapp;
+		return SpherePrefs.sphereapp;
 	}
+	
 
 	public static void setSphereApp(SphereApp sphereapp) {
 		SpherePrefs.sphereapp = sphereapp;

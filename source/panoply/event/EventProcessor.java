@@ -6,6 +6,9 @@ package panoply.event;
 
 import java.util.*;
 import java.util.concurrent.*;
+import analyzer.event.AnalyzerEvent;
+import analyzer.trace.PanoplyTraceLogger;
+import analyzer.utils.StackOps;
 
 
 
@@ -294,8 +297,8 @@ public class EventProcessor implements Runnable {
                                             if(Debug.on) Debug.print("EventProcessor", Debug.DETAIL, "Producer is consumer, skipping.");    
                                             continue;
                                         }
-                                        
-                                        er.queueEvent(event);
+                                        PanoplyTraceLogger.logPanoplyEvent(event,"EventProcessor",er.toString(),AnalyzerEvent.EVENTSTATUS_SEND);
+										er.queueEvent(event);
                                         continue;
                                     }  
                                 } else {
@@ -337,7 +340,7 @@ public class EventProcessor implements Runnable {
                                             //if(Debug.on) Debug.println("EventProcessor: Producer is consumer, skipping.");    
                                             continue;
                                         }
-                                        
+										PanoplyTraceLogger.logPanoplyEvent(event,StackOps.getCurrentFrame().toString(),er.toString(),AnalyzerEvent.EVENTSTATUS_SEND);
                                         er.queueEvent(event);
                                         continue;
                                     }

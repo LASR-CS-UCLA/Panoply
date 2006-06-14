@@ -27,9 +27,9 @@ public class StopDiscovery extends SphereApp {
         DiscoveryControl dce = new DiscoveryControl(new EventSubType(EventSubType.STOP));
         //ta.initialize(args,null);
         
-        localsphere.queueEvent(dce);
+        ta.queueEvent(dce);
         
-        localsphere.flushEvents();
+        
         ta.close();
     }
     

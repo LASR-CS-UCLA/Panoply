@@ -41,12 +41,17 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
     public volatile Thread ashthread;
     boolean killed = false;
     int rxevents = 0;
+	//SphereID appid = null;
     SphereID localsphereid = null;
 	boolean connected = false;
+	SphereApp app;
 	
-    public AppSphereHandle(Network netdesc, EventReceiver recvr) {
+    public AppSphereHandle(Network netdesc, SphereApp recvr) {
         super(netdesc);
-		er = recvr; //application event receiver to pass events down
+		//appid = recvr.getLocalSphereID(); 
+		//kfe: NOT INITIALIZED YET
+		er = (EventReceiver) recvr; //application event receiver to pass events down
+		app = recvr;
         internal = netdesc;
 		queuedevents = new PriorityBlockingQueue();
 		connect();
@@ -115,6 +120,7 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
     //Queue an outbound event for this sphere
     public void queueEvent(Event event) {  
         assert(queuedevents!=null);
+		event.eventproducer = app.getAppID();  
         queuedevents.offer(event);
 		flushEvents();
     }

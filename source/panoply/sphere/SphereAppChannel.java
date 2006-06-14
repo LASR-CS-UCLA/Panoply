@@ -209,8 +209,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 					if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Got event from application "  + event.eventproducer + ": " + event.toString());
 					
 					if(!setappsid) {
-						appsid = event.eventproducer;
-						
+						appsid = event.eventproducer; //
 						setappsid = true;
 					}
 					event.producingobject = this;

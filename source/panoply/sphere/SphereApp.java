@@ -1,28 +1,35 @@
 package panoply.sphere;
 
+import panoply.event.Event;
 import panoply.event.EventReceiver;
 import panoply.network.Network;
 
 public abstract class SphereApp extends EventReceiver {
 
-    public static AppSphereHandle localsphere;
-    public static SphereApp sphereapp;
-	public static String sphereappname = null;
+    public AppSphereHandle localsphere;
+    public SphereApp sphereapp;
+	public String sphereappname = null;
     SpherePrefs sp;
+	SphereID appID;
 	
     public SphereApp() {
 		super();
 		sp = SpherePrefs.getInstance();
+		
     }
 
+	public void queueEvent(Event evt) {
+		localsphere.queueEvent(evt);
+	}
 	
     // static method to return the current instance of the SphereApplication
-    public static SphereApp getSphereApp() {
+    public SphereApp getSphereApp() {
         return sphereapp;
     }
     
-	public static void setAppName(String name) {
+	public void setAppName(String name) {
 		sphereappname = name;
+		appID = new SphereID(sphereappname);
 	}
 	
 	public String getAppName() {
@@ -30,11 +37,13 @@ public abstract class SphereApp extends EventReceiver {
 	}
     
 	//set the sphereApp instance
-    public static void setSphereApp(SphereApp sa) {
+    public void setSphereApp(SphereApp sa) {
         sphereapp = sa;
         SpherePrefs.setSphereApp(sa); //what happens if running in a sphere
 									  //and we have multiple sphere applications?
-    }
+		
+	
+	}
  
 	//get the local SphereID
 	public SphereID getLocalSphereID() {
@@ -59,6 +68,11 @@ public abstract class SphereApp extends EventReceiver {
         
     }
 	
+	public SphereID getAppID() {
+		assert(sphereappname!=null);
+		assert(appID!=null);
+		return appID;
+	}
 	 //provide default implementations to satisfy EventReceiver interface
 	 //these should not be called
 	 public int [] getEventInterest() { return null; }

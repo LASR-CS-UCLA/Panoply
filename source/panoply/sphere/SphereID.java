@@ -138,8 +138,9 @@ public class SphereID implements Serializable {
     }
 
 	public static SphereID getLocalSID() {
-		if(localSID == null) return new SphereID(Sphere.getSpherename());
-		else return localSID;
+		if(localSID == null) 
+			localSID = new SphereID(Sphere.getSpherename());
+		return localSID;
 	}
 
 	public static void setLocalSID(SphereID localSID) {

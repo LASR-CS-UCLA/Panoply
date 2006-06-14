@@ -302,7 +302,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 							} // got a new child
 						} // member event
 					} // register event
-					else if (evt.getSubTypeVal() == EventSubType.UNREGISTER) {
+					else if (evt.getSubTypeVal() == EventSubType.UNREGISTER || evt.getSubTypeVal() == EventSubType.FAILURE) {
 						SphereHandle sh = (SphereHandle) evt.attachment;
 						
 							for(int i = 0; i<sh.memberships.size();i++) {

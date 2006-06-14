@@ -56,17 +56,16 @@ public class RamaApp extends SphereApp
         //MembershipQueryEvent me = new MembershipQueryEvent();
         
         System.out.println("Going to deliver REG EVENT");
-        localsphere.queueEvent(evt);
-        localsphere.flushEvents();
+        ra.queueEvent(evt);
+        
         //me.setType(EventType.APPLICATION);
         //me.setSupplemental(new String("PolicyEvent"));
-        localsphere.queueEvent(me);
-        System.out.println("Going to FLUSH EVENTS");
-        localsphere.flushEvents();
+        ra.queueEvent(me);
+        
         System.out.println("Local SPHERE Name: " + Sphere.getSpherename());
         while(!eventReceived);
 
-        localsphere.shutdown();
+        ra.localsphere.shutdown();
    }
     
     public void queueEvent(Event evt)
