@@ -22,14 +22,14 @@ public class WiFiTestApp extends SphereApp implements Runnable {
 		Thread interfaceThread = new Thread(sphereappname + ": InterfaceThread") {
 			public void run() {
 				EventMatcher ed = EventMatcher.createEventMatcher(new int[] {EventType.LOCATION}, null);            
-				localsphere.queueEvent(new RegistryEvent(ed));
+				queueEvent(new RegistryEvent(ed));
 				
 				//localsphere.flushEvents();
-		        Interface.createAndStart();
+		       // Interface.createAndStart();
 			}
 			
 		};
-		interfaceThread.start();
+		//interfaceThread.start();
 		
 		new Thread(this).start();
 	}

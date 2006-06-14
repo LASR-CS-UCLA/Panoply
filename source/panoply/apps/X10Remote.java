@@ -62,6 +62,7 @@ public class X10Remote extends SphereApp  {
         evt.setUserType(new String("BottleRocketControl"));
 		
 		evt.setAttachment(code);
+		evt.setScope(new TtlEventScope(1));
         localsphere.queueEvent(evt);
         
         localsphere.flushEvents();

@@ -31,14 +31,16 @@ public class Event implements Comparable, Serializable, Cloneable {
     protected UniqueID uid;
     public boolean paired = false;
     public boolean directed = false;
-    
+    EventScope scope;
+	
     public Event() {
         super();
         eventproducer = SphereID.getLocalSID();
         uid = new UniqueID();
         type = new EventType(EventType.UNDEFINED);
         subType = new EventSubType(EventSubType.UNDEFINED);
-    };
+		scope = new EventScope();
+    }
     
     public Event(EventType et, EventSubType est) {
         super();
@@ -51,7 +53,7 @@ public class Event implements Comparable, Serializable, Cloneable {
         if(est!=null)
 			subType = est;        
 		userType = null;
-		
+		scope = new EventScope();	
     };
 
     public Event(EventType et, String supp) {
@@ -63,6 +65,7 @@ public class Event implements Comparable, Serializable, Cloneable {
         if(et!=null)
 			type = et;
         userType = supp;
+		scope = new EventScope();
     }
     
     public UniqueID getUniqueID() {
@@ -177,5 +180,11 @@ public class Event implements Comparable, Serializable, Cloneable {
 		+ subType.toString();
     }
     
+	public void process() {
+		scope.process();
+	}
     
+	public void setScope(EventScope s) {
+		scope = s;
+	}
 }

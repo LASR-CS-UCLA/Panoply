@@ -283,6 +283,7 @@ public class EventProcessor implements Runnable {
                     }
                     else //haven't seen this event, mark it visited
                         event.visitedSphere(sm.sid);
+						event.process();
 						if(Debug.on) Debug.print("EventProcessor",Debug.DETAIL, "Processing queued event " + event.getType() +"," +event.getSubType() + ","+event.hashCode());
                         if(event.userType != null) {
 						    synchronized(supplementalReceivers) {
@@ -297,8 +298,11 @@ public class EventProcessor implements Runnable {
                                             if(Debug.on) Debug.print("EventProcessor", Debug.DETAIL, "Producer is consumer, skipping.");    
                                             continue;
                                         }
-                                        PanoplyTraceLogger.logPanoplyEvent(event,"EventProcessor",er.toString(),AnalyzerEvent.EVENTSTATUS_SEND);
-										er.queueEvent(event);
+                                        
+										if(event.scope.withinScope(er)) {
+											PanoplyTraceLogger.logPanoplyEvent(event,"EventProcessor",er.toString(),AnalyzerEvent.EVENTSTATUS_SEND);
+											er.queueEvent(event);
+										}
                                         continue;
                                     }  
                                 } else {
@@ -340,8 +344,11 @@ public class EventProcessor implements Runnable {
                                             //if(Debug.on) Debug.println("EventProcessor: Producer is consumer, skipping.");    
                                             continue;
                                         }
-										PanoplyTraceLogger.logPanoplyEvent(event,StackOps.getCurrentFrame().toString(),er.toString(),AnalyzerEvent.EVENTSTATUS_SEND);
-                                        er.queueEvent(event);
+										
+										if(event.scope.withinScope(er)) {
+											PanoplyTraceLogger.logPanoplyEvent(event,StackOps.getCurrentFrame().toString(),er.toString(),AnalyzerEvent.EVENTSTATUS_SEND);
+											er.queueEvent(event);
+										}
                                         continue;
                                     }
                                 }
