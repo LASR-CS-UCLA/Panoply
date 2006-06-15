@@ -8,6 +8,7 @@ package panoply.apps;
 
 
 import panoply.event.*;
+import panoply.event.scopes.OnlyOnePathScope;
 import panoply.iface.*;
 import panoply.sphere.SphereApp;
 import panoply.sphere.SpherePrefs;
@@ -57,6 +58,7 @@ public class DoorRemote extends SphereApp  {
         evt.setType(EventType.APPLICATION);
         evt.setSubType(EventSubType.START);
         evt.setUserType(new String("DoorControl"));
+		evt.setScope(new OnlyOnePathScope());
         localsphere.queueEvent(evt);
         
         localsphere.flushEvents();
@@ -67,6 +69,7 @@ public class DoorRemote extends SphereApp  {
         evt.setType(EventType.APPLICATION);
         evt.setSubType(EventSubType.STOP);
         evt.setUserType(new String("DoorControl"));
+		evt.setScope(new OnlyOnePathScope());
         localsphere.queueEvent(evt);
         localsphere.flushEvents();
     }

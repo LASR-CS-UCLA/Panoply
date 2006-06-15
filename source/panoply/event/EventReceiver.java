@@ -12,6 +12,7 @@ import panoply.sphere.SphereID;
  */
 public abstract class EventReceiver  {
     
+	public static int UNDEFINED_SPHERE = -1;
 	public static int LOCATION_SPHERE = 0;
 	public static int DEVICE_SPHERE = 1;
 	public static int SOCIAL_SPHERE = 2;

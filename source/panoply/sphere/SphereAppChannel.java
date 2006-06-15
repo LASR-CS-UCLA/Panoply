@@ -4,8 +4,10 @@ import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.EOFException;
 import java.io.IOException;
+import java.io.NotSerializableException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
+import java.io.Serializable;
 import java.net.Socket;
 import java.net.SocketException;
 import java.util.Enumeration;
@@ -129,9 +131,16 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
                                         expired.remove(sh.getSphereid());
                                 }
                             }
-                            oos.writeObject(evt);
-                            oos.flush();
-                        } catch(SocketException se) {
+							/*
+							if(!(evt.attachment instanceof Serializable))
+									System.out.println("Event attachment not serializable!");
+							else {*/
+								oos.writeObject(evt);
+                            	oos.flush();
+							//}
+                        } catch(NotSerializableException nse) {
+							if(Debug.on) Debug.println("SphereAppChannel",Debug.WARNING,"Tried to send non-serializable event " + evt);
+						} catch(SocketException se) {
                             oos.close(); 
                             ois.close(); 
                             sock.close(); 

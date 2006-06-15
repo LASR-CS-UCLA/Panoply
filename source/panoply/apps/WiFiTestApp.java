@@ -21,15 +21,15 @@ public class WiFiTestApp extends SphereApp implements Runnable {
 		//try { Thread.sleep(2000); } catch (InterruptedException ie) {}
 		Thread interfaceThread = new Thread(sphereappname + ": InterfaceThread") {
 			public void run() {
-				EventMatcher ed = EventMatcher.createEventMatcher(new int[] {EventType.LOCATION}, null);            
-				queueEvent(new RegistryEvent(ed));
+				EventMatcher ed = EventMatcher.createEventMatcher(new int[] {EventType.EXTERNAL}, null);            
+				localsphere.queueEvent(new RegistryEvent(ed));
 				
 				//localsphere.flushEvents();
 		       // Interface.createAndStart();
 			}
 			
 		};
-		//interfaceThread.start();
+		interfaceThread.start();
 		
 		new Thread(this).start();
 	}
@@ -45,7 +45,7 @@ public class WiFiTestApp extends SphereApp implements Runnable {
 	}
 	
 	public void run() {
-
+		System.out.println("WiFiTestApp running");
 		while(true) {
 			synchronized(queue) {
 				Event evt = (Event) queue.poll();
@@ -55,8 +55,8 @@ public class WiFiTestApp extends SphereApp implements Runnable {
 					} catch(InterruptedException ie) {}
 				} else {
 					
-					if(evt.getTypeVal() == EventType.LOCATION) {
-						//System.out.println(evt);
+					if(evt.getTypeVal() == EventType.EXTERNAL) {
+						System.out.println(evt);
 						//PanoplyTraceLogger.logPanoplyEvent(evt,0);	
 					}
 				}

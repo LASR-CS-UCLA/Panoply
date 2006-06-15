@@ -76,8 +76,8 @@ public class SphereManager extends EventReceiver implements Runnable {
         isi = new InternalSphereInterface(this); //ISI launches own listener
         doorman = new Doorman(this); //DM launches own listeners, ESI
 		
-        sphereclass = SpherePrefs.getProperty("SphereClass");
-        if(sphereclass == null) throw new SphereConfigurationException("No SphereClass specified!");
+        sphereclass = SpherePrefs.getProperty("SphereType");
+        if(sphereclass == null) throw new SphereConfigurationException("No SphereType specified!");
         //if(sphereclass.equals("device") || sphereclass.equals("physical")) {
         
 		System.out.println("Starting SphereAppInterface");

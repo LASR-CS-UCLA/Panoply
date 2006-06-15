@@ -408,8 +408,9 @@ implements Serializable, Runnable {
 	
 	@Override
 	public int getType() {
-		//TODO: KFE - we need to get the actual type from the remote sphere 
-		return EventReceiver.DEVICE_SPHERE;
+		 
+		return sphereid.getSphereType();
+		
 	}
 }
 

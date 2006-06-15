@@ -60,8 +60,8 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
         if(Debug.on) Debug.println("SphereState",Debug.INFO,"running");
         Event evt;
         //inject local info
-        String sphereClass = SpherePrefs.getProperty("SphereClass","undefined");
-        if(Debug.on) Debug.println("SphereState",Debug.INFO,"setting SphereClass to " + sphereClass);
+        String sphereClass = SpherePrefs.getProperty("SphereType","undefined");
+        if(Debug.on) Debug.println("SphereState",Debug.INFO,"setting SphereType to " + sphereClass);
 		synchronized(state) {
 		state.put("SphereClass",sphereClass);
         if(Debug.on) Debug.println("SphereState",Debug.INFO,"setting SphereName to " + localSphere.spherename);

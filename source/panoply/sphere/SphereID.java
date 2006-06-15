@@ -1,5 +1,6 @@
 package panoply.sphere;
 
+import panoply.event.EventReceiver;
 import panoply.network.Network;
 import panoply.utils.debug.*;
 import java.io.Serializable;
@@ -18,7 +19,7 @@ public class SphereID implements Serializable {
      */
    
     protected String readablename;
-    protected String sphereclass = null;
+    
     protected String fullname;
     protected long   guid;
     transient SphereID []path; //path to a given Sphere, not serializable 
@@ -28,7 +29,9 @@ public class SphereID implements Serializable {
 	protected transient static SphereID localSID = null;
 	private int code = 0;
     String sphereVMID = SpherePrefs.getProperty("SphereVMID");
-     
+    String sphereType = SpherePrefs.getProperty("SphereType","undefined");
+	int sphereTypeInt = -1;
+	
     public SphereID(String name) {
         readablename = name;
         if(sphereVMID == null) {
@@ -37,8 +40,13 @@ public class SphereID implements Serializable {
         }
         fullname = name + ":" + sphereVMID;
 		code = fullname.hashCode();
+		if(sphereType.toLowerCase().equals("location")) sphereTypeInt = EventReceiver.LOCATION_SPHERE;
+		else if(sphereType.toLowerCase().equals("device")) sphereTypeInt = EventReceiver.DEVICE_SPHERE;
+		else if(sphereType.toLowerCase().equals("social")) sphereTypeInt = EventReceiver.SOCIAL_SPHERE;
+		else sphereTypeInt = EventReceiver.UNDEFINED_SPHERE;
     }
-    
+ 
+	/*
     public SphereID(String name, String sclass) {
         readablename = name;
         sphereclass = sclass;
@@ -48,7 +56,7 @@ public class SphereID implements Serializable {
         }
         fullname = name + ":" + sphereVMID;
 		code = fullname.hashCode();
-    }
+    }*/
     
     public String toString() {
         StringBuffer result = new StringBuffer();
@@ -104,10 +112,6 @@ public class SphereID implements Serializable {
         return path;
     }
 
-    public String getSphereclass() {
-        return sphereclass;
-    }
-
     public String getSphereVMID() {
         return sphereVMID;
     }
@@ -127,10 +131,6 @@ public class SphereID implements Serializable {
 
     public void setReadablename(String readablename) {
         this.readablename = readablename;
-    }
-
-    public void setSphereclass(String sphereclass) {
-        this.sphereclass = sphereclass;
     }
 
     public void setSphereVMID(String sphereVMID) {
@@ -157,6 +157,10 @@ public class SphereID implements Serializable {
 
 	public void setIp(InetAddress ip) {
 		this.ip = ip;
+	}
+
+	public int getSphereType() {
+		return sphereTypeInt;
 	}
     
 }
