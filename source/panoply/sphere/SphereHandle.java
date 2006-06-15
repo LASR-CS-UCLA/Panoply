@@ -406,6 +406,11 @@ implements Serializable, Runnable {
 		return sphereid.toString() + " (" + value + ")";
 	}
 	
+	@Override
+	public int getType() {
+		//TODO: KFE - we need to get the actual type from the remote sphere 
+		return EventReceiver.DEVICE_SPHERE;
+	}
 }
 
 class HeartBeatMonitor implements Runnable {

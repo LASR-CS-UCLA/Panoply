@@ -1,6 +1,7 @@
-package panoply.event;
+package panoply.event.scopes;
 
 import java.io.Serializable;
+import panoply.event.EventReceiver;
 
 public class EventScope implements Serializable {
 	
@@ -30,11 +31,11 @@ public class EventScope implements Serializable {
 		
 	}
 	
-	public void process() {
-		
+	public boolean checkForProcessing() {
+		return true;
 	}
 	
-	public boolean withinScope(EventReceiver er) {	
+	public boolean checkForDelivery(EventReceiver er) {	
 		return true;
 	}
 	

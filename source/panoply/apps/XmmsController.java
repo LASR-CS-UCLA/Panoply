@@ -22,7 +22,7 @@ import panoply.utils.debug.Debug;
 public class XmmsController extends SphereApp implements Serializable, Runnable {
     static Runtime rt = null;
     static XmmsController xc = null;
-    public XmmsController(String args[]) {
+    public XmmsController() {
         super();
         initialize(this);
         setSphereApp(this);
@@ -31,7 +31,8 @@ public class XmmsController extends SphereApp implements Serializable, Runnable 
 		new Thread(this).start();
 		
     }
-    
+	
+	
     public void handleEvent(Event evt) {
         if(evt.getSubTypeVal() == EventSubType.START)  
             start();
@@ -82,7 +83,7 @@ public class XmmsController extends SphereApp implements Serializable, Runnable 
 
     
     public static void main(String args[]) {
-        xc = new XmmsController(args);
+        xc = new XmmsController();
     }
     
     public void run() {

@@ -12,6 +12,13 @@ import panoply.sphere.SphereID;
  */
 public abstract class EventReceiver  {
     
+	public static int LOCATION_SPHERE = 0;
+	public static int DEVICE_SPHERE = 1;
+	public static int SOCIAL_SPHERE = 2;
+	public static int APPLICATION = 3;
+	public static int SPHERE_COMPONENT = 4;
+	
+	public int getType() { return SPHERE_COMPONENT; } 
     public abstract void queueEvent(Event evt);
     public abstract int[] getEventInterest();
     public abstract String[] getUserInterest();

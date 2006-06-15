@@ -8,6 +8,7 @@ package panoply.apps;
 
 
 import panoply.event.*;
+import panoply.event.scopes.TtlEventScope;
 import panoply.iface.*;
 import panoply.sphere.SphereApp;
 import panoply.sphere.SpherePrefs;
@@ -62,7 +63,7 @@ public class X10Remote extends SphereApp  {
         evt.setUserType(new String("BottleRocketControl"));
 		
 		evt.setAttachment(code);
-		evt.setScope(new TtlEventScope(1));
+		evt.setScope(new TtlEventScope(3));
         localsphere.queueEvent(evt);
         
         localsphere.flushEvents();

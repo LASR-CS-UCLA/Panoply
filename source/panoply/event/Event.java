@@ -10,6 +10,7 @@ package panoply.event;
 import java.io.Serializable;
 import java.util.Vector;
 
+import panoply.event.scopes.EventScope;
 import panoply.sphere.SphereID;
 import panoply.security.UniqueID;
 import panoply.sphere.Sphere;
@@ -181,7 +182,7 @@ public class Event implements Comparable, Serializable, Cloneable {
     }
     
 	public void process() {
-		scope.process();
+		scope.checkForProcessing();
 	}
     
 	public void setScope(EventScope s) {
