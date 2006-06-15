@@ -19,7 +19,7 @@ public class StackOps {
 	 * @return the current stack frame of the caller
 	 */
 	public static StackTraceElement getCurrentFrame() {
-		int c =0;
+		int c = 0;
 		//Get the current Thread's stack
 		StackTraceElement ste[] = Thread.currentThread().getStackTrace();
 		
