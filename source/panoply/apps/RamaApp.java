@@ -29,7 +29,7 @@ public class RamaApp extends SphereApp
         Event evt = new Event();
         evt.setType(EventType.EVENT);
         evt.setSubType(EventSubType.REGISTER);
-        EventMatcher ed = EventMatcher.createEventMatcher(null, new String[] {"DoorControl"});            
+        EventMatcher ed = EventMatcher.createEventMatcher(ra.getEventInterest(), null);//new String[] {"DoorControl"});            
         /*EventMatcher ed = new EventMatcher() {
             public void queueEvent(Event evt) {
                 ra.queueEvent(evt);
@@ -92,7 +92,7 @@ public class RamaApp extends SphereApp
     
     public int [] getEventInterest()
     {
-        return new int[] {EventType.POLICY, EventType.APPLICATION};
+        return new int[] {EventType.POLICY, EventType.APPLICATION, EventType.EXTERNAL};
     }
 
     public String[] getUserInterest()
