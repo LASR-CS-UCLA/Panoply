@@ -444,7 +444,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 							memberships.add(SphereMembership.createMembership((String) attach));
 							updateMemberships();
 						}
-					}else if(evt.getSubTypeVal() == EventSubType.UNREGISTER) {
+					}else if(evt.getSubTypeVal() == EventSubType.UNREGISTER || evt.getSubTypeVal() == EventSubType.FAILURE) {
 						//a member has left, update appropriate contact sets
 						SphereHandle sh = (SphereHandle) evt.getAttachment();
 						if(Debug.on) Debug.println("MembershipManager",Debug.INFO,"Unregistering IP " + sh.getExternal().getGateway().getHostAddress());
