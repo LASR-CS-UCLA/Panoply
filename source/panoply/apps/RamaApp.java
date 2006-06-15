@@ -29,7 +29,7 @@ public class RamaApp extends SphereApp
         Event evt = new Event();
         evt.setType(EventType.EVENT);
         evt.setSubType(EventSubType.REGISTER);
-        EventMatcher ed = EventMatcher.createEventMatcher(ra.getEventInterest(), null);//new String[] {"DoorControl"});            
+        EventMatcher ed = EventMatcher.createEventMatcher(ra.getEventInterest(), new String[] {"DoorControl"});            
         /*EventMatcher ed = new EventMatcher() {
             public void queueEvent(Event evt) {
                 ra.queueEvent(evt);
@@ -56,11 +56,11 @@ public class RamaApp extends SphereApp
         //MembershipQueryEvent me = new MembershipQueryEvent();
         
         System.out.println("Going to deliver REG EVENT");
-        ra.queueEvent(evt);
+        ra.localsphere.queueEvent(evt);
         
         //me.setType(EventType.APPLICATION);
         //me.setSupplemental(new String("PolicyEvent"));
-        ra.queueEvent(me);
+        ra.localsphere.queueEvent(me);
         
         System.out.println("Local SPHERE Name: " + Sphere.getSpherename());
         while(!eventReceived);
