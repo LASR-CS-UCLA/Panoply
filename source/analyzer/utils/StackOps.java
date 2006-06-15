@@ -1,4 +1,12 @@
 package analyzer.utils;
+/**
+ * StackOps
+ * 
+ * Initial implementation of basic stack operations utility.
+ * 
+ * @author kfe
+ *
+ */
 
 public class StackOps {
 	/**
