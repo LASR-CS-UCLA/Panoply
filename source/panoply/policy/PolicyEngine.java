@@ -2407,7 +2407,14 @@ class PolicyEngine
             Debug.println(ModuleName,Debug.DETAIL,"In method 'void chainEventAction(String)");
         QueryResult body = queryResult("","clause(update,Body)");
         for(int i=0;i<body.count;i++)
-            queryResult("",body.result[i].get("Body").toString());
+        {
+            String s = body.result[i].get("Body").toString();
+            if(Debug.on)
+                Debug.println(ModuleName,Debug.DETAIL,"In method chainEventAction: Updating chain: " + s);
+            queryResult("",s);
+        }
+        if(Debug.on)
+            Debug.println(ModuleName,Debug.DETAIL,"Leaving method 'void chainEventAction(String)");
         return;
     }
     
