@@ -70,6 +70,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
                         continue;
                     }
                     
+					/*
                     // Intercept events for policy mediation
                     PolicyEvent pe = new PolicyEvent(new EventSubType(EventSubType.QUERY));
                     Vector pq = new Vector(2,0);
@@ -96,7 +97,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
                         if(Debug.on) Debug.print(ModuleName, Debug.INFO, "Policy forced dropping event intended for app " + appsid);
                         continue;
                     }
-                    
+                    */
                     long eventhash = evt.hashCode();
                     //this event is a duplicate, ignore
                     if(eventhash == lastsentevent) {

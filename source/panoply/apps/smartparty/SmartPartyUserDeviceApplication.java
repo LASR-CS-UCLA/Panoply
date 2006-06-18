@@ -1,4 +1,4 @@
-package panoply.apps;
+package panoply.apps.smartparty;
 
 import panoply.event.Event;
 

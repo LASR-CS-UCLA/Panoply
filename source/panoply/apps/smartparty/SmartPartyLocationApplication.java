@@ -1,4 +1,4 @@
-package panoply.apps;
+package panoply.apps.smartparty;
 
 import java.util.concurrent.PriorityBlockingQueue;
 import panoply.event.Event;

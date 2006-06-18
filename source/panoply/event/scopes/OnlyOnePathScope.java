@@ -14,7 +14,7 @@ public class OnlyOnePathScope extends EventScope {
 	
 	@Override
 	public boolean checkForDelivery(EventReceiver er) {	
-		System.out.println("Sphere type is : " + er.getType());
+		
 		if(!delivered) {
 			delivered = true;
 			return true;

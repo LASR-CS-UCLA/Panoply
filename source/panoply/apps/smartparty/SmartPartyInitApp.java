@@ -1,7 +1,7 @@
 /**
  * 
  */
-package panoply.apps;
+package panoply.apps.smartparty;
 
 import java.io.DataInputStream;
 import java.io.IOException;
