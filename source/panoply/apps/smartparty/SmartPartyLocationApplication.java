@@ -54,11 +54,12 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		 * 
 		 * 
 		 */
-		
+
+		//determine if we have any users
 		boolean receivedMQR = false;
 		MembershipQueryEvent mqe = new MembershipQueryEvent();
 		localsphere.queueEvent(mqe);
-		
+
 		while(!receivedMQR) {
 			synchronized(queue) {
 				Event evt = (Event) queue.poll();
@@ -84,5 +85,6 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 			}
 			
 		}
+		System.out.println("SPULA exiting");
 	}
 }
