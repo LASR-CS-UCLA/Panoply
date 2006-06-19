@@ -26,7 +26,8 @@ public class EventSubType implements Serializable {
                                                       "SUCCESS",
                                                       "FAILURE",
                                                       "REFRESH",
-                                                      "QUERY"
+                                                      "QUERY",
+                                                      "ADDLOCDB"
                                                         };
     public final static int UNDEFINED = -1;
     public final static int START = 0;
@@ -50,8 +51,9 @@ public class EventSubType implements Serializable {
     public final static int FAILURE = 18;
     public final static int REFRESH = 19;
     public final static int QUERY = 20;
+    public final static int ADDLOCDB = 21;
     
-    public final static int VALUES = 21; //number of subtypes in use -- increment when new values are added
+    public final static int VALUES = 22; //number of subtypes in use -- increment when new values are added
     
     public int val;
     //START, STOP, PAUSE, BACK, FORWARD, 
