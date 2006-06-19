@@ -27,6 +27,7 @@ public class Network implements Serializable {
     long timeseen = 0;
     InetAddress gateway = null;
     byte gwbytes[] = null;
+    byte key[] = null; //WEP or WPA key; array size will indicate the difference
 	
     String macaddr = null;
     Vector members = new Vector();
