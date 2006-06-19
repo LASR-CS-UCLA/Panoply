@@ -63,20 +63,20 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
                         if(Debug.on) Debug.println("LocationNetworkManager",Debug.INFO,"Got Location Update: " + locinfo[0]+","+locinfo[1]);
                         if(joining) {
 							if(Debug.on) Debug.println("LocationNetworkManager",Debug.DETAIL, "Constructing join event");
-                                Network net;
-                                net = setMapping(locinfo);
-								if(net==null && locinfo.length>1 && locinfo[1] !=null) {
-                                    net = new Network(Network.IEEE80211,locinfo[1]);
-								}
-                                if(net!=null) { 
-									JoinEvent je = new JoinEvent(net);
-									if(locinfo[1].equals("UCLAWLAN")) je.setAuthenticator(new UCLAWLANAuthenticator(sm));
-									sm.queueEvent(je);
+                            Network net;
+                            net = setMapping(locinfo);
+							if(net==null && locinfo.length>1 && locinfo[1] !=null) {
+                                net = new Network(Network.IEEE80211,locinfo[1]);
+							}
+                            if(net!=null) { 
+                            	JoinEvent je = new JoinEvent(net);
+								if(locinfo[1].equals("UCLAWLAN")) je.setAuthenticator(new UCLAWLANAuthenticator(sm));
+								sm.queueEvent(je);
 								//	if(locinfo[1].equals("CSD")) new CSDAuthenticator();
-									joining = false;
-                                }
+								joining = false;
                             }
-                         } else if(evt.getTypeVal() == EventType.EXTERNAL && evt.getSubTypeVal() == EventSubType.UPDATE) {
+                        }
+                    } else if(evt.getTypeVal() == EventType.EXTERNAL && evt.getSubTypeVal() == EventSubType.UPDATE) {
                             //respond to Connectivity Updates
                             
                             if(!(evt instanceof ConnectivityUpdate)) continue;
