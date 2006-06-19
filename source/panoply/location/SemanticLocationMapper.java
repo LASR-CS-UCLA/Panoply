@@ -657,7 +657,15 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	}
 
 	public void publishUpdate(String[] result) {
-		sm.queueEvent(new LocationEvent(EventSubType.UPDATE, result));
+        WiFiReading wfr;
+        Hashtable macSsid = new Hashtable();
+        
+        for (BeaconReading br : brb.toArray()) {
+            wfr = (WiFiReading) br;
+            macSsid.put(wfr.getBssid(), wfr.getSsid());
+        }
+        sm.queueEvent(new LocationEvent(EventSubType.UPDATE, macSsid, result));
+		//sm.queueEvent(new LocationEvent(EventSubType.UPDATE, result));
 		sm.queueEvent(new StateEvent(new String[] {"Location",result[0]}));
 		if(!Debug.on) return;
 
@@ -671,7 +679,15 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	}
 
 	public void publishRefresh(String[] result) {
-		sm.queueEvent(new LocationEvent(EventSubType.REFRESH, result));
+        WiFiReading wfr;
+        Hashtable macSsid = new Hashtable();
+        
+        for (BeaconReading br : brb.toArray()) {
+            wfr = (WiFiReading) br;
+            macSsid.put(wfr.getBssid(), wfr.getSsid());
+        }
+        sm.queueEvent(new LocationEvent(EventSubType.REFRESH, macSsid, result));
+		//sm.queueEvent(new LocationEvent(EventSubType.REFRESH, result));
 	}
 
 }
