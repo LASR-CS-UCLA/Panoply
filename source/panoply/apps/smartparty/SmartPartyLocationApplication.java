@@ -64,7 +64,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		MembershipQueryEvent mqe = new MembershipQueryEvent();
 		localsphere.queueEvent(mqe);
 
-		
+		while(true) {
 			synchronized(queue) {
 				Event evt = (Event) queue.poll();
 				if(evt == null) {
@@ -99,7 +99,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 
 				}
 			}
-		
-		System.out.println("SPULA exiting");
+		}
+//		System.out.println("SPULA exiting");
 	}
 }
