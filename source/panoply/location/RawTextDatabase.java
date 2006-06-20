@@ -1,0 +1,204 @@
+/**
+ * 
+ * A raw copy of a Database from files, can be use as an attachment
+ * for an event: Pushing DB from one sphere to another.
+ * 
+ */
+package panoply.location;
+
+import java.io.*;
+import java.util.Vector;
+
+import panoply.utils.debug.Debug;
+
+public class RawTextDatabase implements Serializable {
+	/**
+	 * 
+	 */
+	private static final long serialVersionUID = -8506580100315410717L;
+	final static String ModuleName = "RawTextDatabase";
+	final static String DefaultDBName = "UnknownDB";
+	
+	Vector MACAddressList;	// filenames (in the database dir)
+	Vector MACTraceList;	// content of each file (in the database dir)
+	
+	protected String databaseDirName;	// directory contains all the DB
+	protected String databaseName;	// unique name for this database, to distinguishe between different DB
+	
+	/*
+	 * For serializable
+	 */
+	private void writeObject(java.io.ObjectOutputStream out) 
+		throws IOException {
+		out.writeObject(databaseDirName);
+		out.writeObject(databaseName);
+		int numMAC = getNumberOfMAC(); 
+		out.writeInt(numMAC);
+		for (int i=0; i<getNumberOfMAC(); i++) {
+			out.writeObject(MACAddressList.get(i));
+		}
+		for (int i=0; i<getNumberOfMAC(); i++) {
+			out.writeObject(MACTraceList.get(i));
+		}
+	}
+
+	private void readObject(java.io.ObjectInputStream in) 
+		throws IOException, ClassNotFoundException {
+		
+		MACAddressList = new Vector();
+		MACTraceList = new Vector();
+		
+		databaseDirName = (String) in.readObject();
+		databaseName = (String) in.readObject();
+		int numMAC = in.readInt();
+
+		for (int i=0; i<numMAC; i++) {
+			MACAddressList.add(i,in.readObject());
+		}
+		for (int i=0; i<numMAC; i++) {
+			MACTraceList.add(i,in.readObject());
+		}
+	}
+	
+	public RawTextDatabase () {
+		init("", DefaultDBName);
+	}
+	
+	public RawTextDatabase (String dbdir, String dbname) {
+		init(dbdir, dbname);
+	}
+
+	public void init (String dbdir, String dbname) {
+		MACAddressList = new Vector ();
+		MACTraceList = new Vector ();
+		databaseDirName = dbdir;
+		databaseName = dbname;
+	}
+	
+	public void addMAC (String macaddress, String mactrace) {
+		MACAddressList.add(MACAddressList.size(), macaddress);
+		MACTraceList.add(MACTraceList.size(),mactrace);
+	}
+	
+	public void addMAC (File file) {
+		if (file==null) {
+			if (Debug.on) 
+				Debug.println(ModuleName, Debug.DETAIL, 
+						  "Null file");
+			return;
+		} 
+		try {
+			BufferedReader inputfile = new BufferedReader (new FileReader(file));
+			StringBuffer mactrace = new StringBuffer ();
+			for (;;) {
+				String entry = inputfile.readLine();
+				if (entry == null) break;
+				mactrace.append(entry);
+				mactrace.append("\r\n");
+			}
+			addMAC (file.getName(),mactrace.toString());
+		} catch (IOException e) {
+			if (Debug.on) 
+				Debug.println(ModuleName, Debug.DETAIL, 
+						  "Cannot open file to read "+file.getAbsolutePath());
+		}
+	}
+	
+	public int getNumberOfMAC () {
+		return MACAddressList.size();
+	}
+	
+	public String getMACAddressAt (int i) {
+		if (i>=getNumberOfMAC()) return null;
+		else return (String) MACAddressList.get(i);
+	}
+	
+	public String getMACTraceAt (int i){
+		if (i>=getNumberOfMAC()) return null;
+		else return (String) MACTraceList.get(i);
+	}
+
+	/*
+	 * Not thread safe
+	 */
+	public void importDB() {		
+		File dbDir = new File (databaseDirName + "/" + databaseName);
+		assert dbDir != null : "databaseDir != null";
+
+		importDB(dbDir);
+	}
+	
+	/*
+	 * Not thread safe
+	 */
+	public void importDB (File dbDir) {
+		if (Debug.on) 
+			Debug.println(ModuleName, Debug.DETAIL, 
+					  dbDir.getAbsolutePath());
+		if (dbDir==null) {
+			if (Debug.on) 
+				Debug.println(ModuleName, Debug.DETAIL, 
+						  "Null dbDir");
+			return;
+		} else {
+			for(File f : dbDir.listFiles()) {
+				int index = f.getName().lastIndexOf(".db1");
+				if(index >=0) {
+					addMAC(f);
+				}
+			} // for
+		} // else	
+	}
+
+	/*
+	 * Not thread safe
+	 */
+	public void exportDB(String dbDirName, String dbname) {
+		databaseDirName = dbDirName;
+		databaseName = dbname;
+
+		System.out.println("FUCK");
+		
+		File dbDir = new File (databaseDirName + "/" + databaseName);
+		assert dbDir != null : "databaseDir != null";
+		
+		if (!dbDir.exists()) {
+			dbDir.mkdir();
+		}
+		
+		if (!dbDir.isDirectory()) {
+			if (Debug.on) 
+				Debug.println(ModuleName, Debug.DETAIL, 
+						  "Cannot create DB directory "+dbDir.getAbsolutePath());
+			
+		} else {
+			for (int i=0; i<getNumberOfMAC(); i++) {
+				exportDB (i);
+			}	// for
+		} // else
+	}
+	
+	/*
+	 * Not thread safe
+	 * 
+	 */
+	protected void exportDB (int macindex) {
+		if (macindex >= getNumberOfMAC()) return;
+		String filename = this.getMACAddressAt(macindex);
+		if (filename==null) return;
+		String trace = this.getMACTraceAt(macindex);
+		if (trace==null) return;
+		File file = new File (databaseDirName + "/" + databaseName 
+						+ "/" + filename);
+		try {
+			PrintWriter outputfile = new PrintWriter(new BufferedWriter (new FileWriter(file)));
+			outputfile.print(trace);
+			outputfile.flush();
+			outputfile.close();
+		} catch (IOException e) {
+			if (Debug.on) 
+				Debug.println(ModuleName, Debug.DETAIL, 
+						  "Cannot create DB file "+file.getAbsolutePath());
+		}
+	}
+}
