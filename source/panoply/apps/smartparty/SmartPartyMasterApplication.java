@@ -81,7 +81,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 											System.out.println("Found party location " + relations[1][j].getSphereid().getReadablename());
 											
 											//launch new SmartPartyLocationApp at each relevant location
-											DirectedEvent de = new DirectedEvent(new ApplicationLaunchEvent("panoply.apps.SmartPartyLocationApplication"),new SphereID[] {relations[1][j].getSphereid()});
+											DirectedEvent de = new DirectedEvent(new ApplicationLaunchEvent("panoply.apps.smartparty.SmartPartyLocationApplication"),new SphereID[] {relations[1][j].getSphereid()});
 
 											localsphere.queueEvent(de);
 										}
