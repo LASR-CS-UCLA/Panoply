@@ -1,6 +1,6 @@
 package panoply.apps.smartparty;
 
-import gnu.crypto.Properties;
+
 import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 import panoply.event.Event;
