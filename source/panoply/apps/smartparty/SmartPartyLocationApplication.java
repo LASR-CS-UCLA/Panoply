@@ -70,9 +70,11 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				if(evt == null) {
 					try {
 						queue.wait(5000);
-					} catch(InterruptedException ie) {}
+					} catch(InterruptedException ie) {
+						System.out.println("Wait interrupted");
+					}
 				} else {
-					
+					System.out.println("Got an event");
 					if(evt.getTypeVal() == EventType.MEMBERSHIP) {
 						if(evt.getSubTypeVal() == EventSubType.RESPONSE) {
 							receivedMQR = true;
@@ -80,7 +82,8 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 							SphereHandle [][]relations = (SphereHandle[][]) evt.attachment;
 							for(int i = 0;i<relations.length;i++)
 							for(int j = 0; j<relations[1].length; j++) { 
-								members.add(relations[1][j]);
+								if(!members.contains(relations[1][j]))
+									members.add(relations[1][j]);
 								System.out.println("Members : " + members.size());
 								//System.out.println("Relation ("+i+","+j+"): "+relations[i][j]);
 							}
