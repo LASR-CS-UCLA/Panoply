@@ -32,7 +32,10 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	
 	@Override
 	public void queueEvent(Event evt) {
-		
+		synchronized(queue) {
+			queue.offer(evt);
+			queue.notifyAll();
+		}
 	}
 	
 	public void run() {
