@@ -1,5 +1,7 @@
 package panoply.apps.smartparty;
 
+import gnu.crypto.Properties;
+import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 import panoply.event.Event;
 import panoply.event.EventMatcher;
@@ -10,6 +12,7 @@ import panoply.event.RegistryEvent;
 import panoply.iface.Interface;
 import panoply.sphere.SphereApp;
 import panoply.sphere.SphereHandle;
+import panoply.sphere.SpherePrefs;
 
 public class SmartPartyLocationApplication extends SphereApp implements Runnable {
 	PriorityBlockingQueue queue;
@@ -33,6 +36,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	}
 	
 	public void run() {
+		Vector members = new Vector();
 		/*
 		 * Wait for Users 
 		 * If # of users > 0:
@@ -60,12 +64,12 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		MembershipQueryEvent mqe = new MembershipQueryEvent();
 		localsphere.queueEvent(mqe);
 
-		while(!receivedMQR) {
+		
 			synchronized(queue) {
 				Event evt = (Event) queue.poll();
 				if(evt == null) {
 					try {
-						queue.wait();
+						queue.wait(5000);
 					} catch(InterruptedException ie) {}
 				} else {
 					
@@ -75,16 +79,27 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 							
 							SphereHandle [][]relations = (SphereHandle[][]) evt.attachment;
 							for(int i = 0;i<relations.length;i++)
-							for(int j = 0; j<relations[1].length; j++) {
-								System.out.println("Relation ("+i+","+j+"): "+relations[i][j]);
+							for(int j = 0; j<relations[1].length; j++) { 
+								members.add(relations[1][j]);
+								System.out.println("Members : " + members.size());
+								//System.out.println("Relation ("+i+","+j+"): "+relations[i][j]);
 							}
+						} else if(evt.getSubTypeVal() == EventSubType.REGISTER) {
+							System.out.println("Found a member");
+							members.add(evt.getAttachment());
+							System.out.println("Members : " + members.size());
+						}
+						else if (evt.getSubTypeVal() == EventSubType.UNREGISTER) {
+							members.remove(evt.getAttachment());
+							System.out.println("Members : " + members.size());
 						}
 					}
+					if(members.size()>0)
+						SmartPartyUtils.playRemoteAudio("/mnt/*mp3",SpherePrefs.getProperty("AudioOutputDevice"));
+
 				}
-				
 			}
-			
-		}
+		
 		System.out.println("SPULA exiting");
 	}
 }
