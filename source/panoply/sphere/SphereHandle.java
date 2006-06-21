@@ -18,6 +18,7 @@ import panoply.event.*;
 public class SphereHandle 	extends EventReceiver 
 implements Serializable, Runnable {
 	private static final long serialVersionUID = 4050763797301900084L;
+	static String moduleName = "SphereHandle";
 	protected Network external;
 	protected Network internal;
 	protected SphereID sphereid; // we need a way to name the sphere
@@ -301,11 +302,20 @@ implements Serializable, Runnable {
 	}
 	
 	public boolean equals(Object o) {
+		
 		if (o == null)
 			return false;
 		if (!(o instanceof SphereHandle))
 			return false;
-		return (this.sphereid.equals(((SphereHandle) o).sphereid));
+		SphereHandle other = (SphereHandle) o;
+		if(this.sphereid!=null && other.sphereid!=null)
+			return (this.sphereid.equals(other.sphereid));
+		else if(this.external!=null && other.external!=null)
+			return(this.external.networkEquals(other.external));
+		else {
+			if(Debug.on) Debug.println(moduleName,Debug.WARNING,"Cannot determine equality of SphereHandles");
+			return false;
+		}
 	}
 	
 	public void associate(SphereHandle sh) {
