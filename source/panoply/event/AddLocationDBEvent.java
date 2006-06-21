@@ -7,9 +7,8 @@ package panoply.event;
 import panoply.location.*;
 
 public class AddLocationDBEvent extends LocationEvent {
-	public AddLocationDBEvent (String dbname, Database db) {
+	public AddLocationDBEvent (RawTextDatabase db) {
 		super (EventSubType.ADDLOCDB);
-		userType = dbname;
 		attachment = db; 
 	}
 }
