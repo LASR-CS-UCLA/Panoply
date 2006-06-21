@@ -259,7 +259,8 @@ public class Doorman extends EventReceiver implements Runnable {
 									}
 								
 								}
-							}
+							} //end of 802.11 connectivity management
+							
 							// System.out.println("Unpausing discovery in
 							// Doorman");
 							// discmgr.unpause(DiscoveryControl.PHY);
