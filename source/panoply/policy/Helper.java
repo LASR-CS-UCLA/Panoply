@@ -242,7 +242,7 @@ class Helper
     {
         SphereID[] path = new SphereID[1];
         path[0] = smObject.sid;
-        String val = getStateParameter(smObject, path, "SphereClass");
+        String val = getStateParameter(smObject, path, "SphereType");
         if(val.equals("location"))
             return smObject.sid.toString();
         else
@@ -273,7 +273,7 @@ class Helper
                 Object hdeq = handles.dequeue();
                 SphereHandle qh = (SphereHandle) hdeq;
                 SphereID[] qp = (SphereID[]) paths.dequeue();
-                val = getStateParameter(qh, qp, "SphereClass");
+                val = getStateParameter(qh, qp, "SphereType");
                 if(val.equals("location"))
                     return qh.getSphereid().toString();
                 qh.queueEvent(mqe);
