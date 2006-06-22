@@ -136,17 +136,18 @@ public class CommandLineInterface extends Interface {
 	    	assert (slm!=null);
      		String[] dblist = slm.getLoadedDatabases ();
      		if ((dblist==null) || (dblist.length<=0)) 
-     			out.println("No DB loaded");
+     			out.println("** No DB loaded");
      		else {
      			for (int i=0; i<dblist.length; i++) {
-     				out.println (dblist[i]);
+     				if (slm.isDefaultDB(dblist[i])) out.println(dblist[i]+ " (default)");
+     				else out.println (dblist[i]);
      			}	// for
      		}	// else
 			String option = s.replaceFirst("listdb","").trim();
 			if (option.startsWith("-a")) {
 				dblist = slm.getAllDatabases();
 				if ((dblist!=null) && (dblist.length>0)) {
-					out.println("Not loaded DB:");
+					out.println("** Not loaded DB:");
 					for (int i=0; i<dblist.length; i++)
 						out.println(dblist[i]);
 				}
