@@ -40,6 +40,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
     
 	static final int MAX_QUEUE_LENGTH = 100;	           // Number of entities we can simultaneously negotiate with
 	static Hashtable<String, Negotiation> connectionMap;   // <Sphere ID -- Negotiation thread> mapping
+    static Vector<SphereID> currentNegotiations;   // <Sphere ID -- Negotiation thread> mapping
     public Hashtable<SphereID, String> evtPermit;          // Indicates decision to allow event to be delivered to app 'SphereID'
     
     public PolicyManager(SphereManager sm)
@@ -71,6 +72,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
         eventQueue = new PriorityBlockingQueue<Event>(100);
 		localSphereManager.queueEvent(new RegistryEvent(this));
 		connectionMap = new Hashtable<String, Negotiation>();
+        currentNegotiations = new Vector<SphereID>(0,1);
         evtPermit = new Hashtable<SphereID, String>();
         
         // Initialize policy engine parameters
@@ -160,6 +162,14 @@ public class PolicyManager extends EventReceiver implements Runnable {
         else
             n = nthread;
         return n;
+    }
+    
+    public static boolean currentlyNegotiatingWith(SphereID sid)
+    {
+        if(currentNegotiations.contains(sid))
+            return true;
+        else
+            return false;
     }
     
     //Runnable interface
@@ -323,6 +333,8 @@ public class PolicyManager extends EventReceiver implements Runnable {
                         if(n != null && !n.isAlive())
                         {
                             connectionMap.remove(esrc);
+                            if(currentlyNegotiatingWith(pevt.eventproducer))
+                                currentNegotiations.removeElement(pevt.eventproducer);
                             n = null;
                         }
                         Object atch = pevt.getAttachment();
@@ -335,6 +347,8 @@ public class PolicyManager extends EventReceiver implements Runnable {
                                 SphereID neg = (SphereID) atch;
                                 n = new Negotiation(this, neg.toString(), true);
                                 connectionMap.put(neg.toString(),n);
+                                if(!currentlyNegotiatingWith(pevt.eventproducer))
+                                    currentNegotiations.addElement(pevt.eventproducer);
                                 n.start();
                             }
                             else
@@ -344,6 +358,8 @@ public class PolicyManager extends EventReceiver implements Runnable {
                                 else
                                     n = new Negotiation(this, nme);
 	                            connectionMap.put(esrc,n);
+                                if(!currentlyNegotiatingWith(pevt.eventproducer))
+                                    currentNegotiations.addElement(pevt.eventproducer);
 	                            n.start();
                             }
                         }
@@ -366,6 +382,8 @@ public class PolicyManager extends EventReceiver implements Runnable {
                         JoinEvent cje = (JoinEvent)att;
                         // Create negotiation thread here
                         Negotiation n = new Negotiation(this, cje.eventproducer.toString(), false); // Handle the constructor
+                        if(!currentlyNegotiatingWith(cje.eventproducer))
+                            currentNegotiations.addElement(cje.eventproducer);
                         connectionMap.put(cje.eventproducer.toString(),n);
                         // Assert candidacy in the database through that thread
                         n.controller.assertCandidacy("'" + cje.eventproducer.toString() + "'");
@@ -499,6 +517,8 @@ public class PolicyManager extends EventReceiver implements Runnable {
         String dest = destID.toString();
         Negotiation n = new Negotiation(this, dest, false);
         connectionMap.put(dest,n);                          // Add a negotiation thread plus index entry
+        if(!currentlyNegotiatingWith(destID))
+            currentNegotiations.addElement(destID);
 
         n.controller.assertCandidacyIn("'" + dest + "'");   // I am a candidate in sphere 'dest'
         n.controller.addMemberRequestToFile();              // Add a membership request to the database if not already present
@@ -530,6 +550,8 @@ public class PolicyManager extends EventReceiver implements Runnable {
         {
             n.controller.updateRelationship("'" + destID.toString() + "'", relationType, 1);
             connectionMap.remove(destID.toString());
+            if(currentlyNegotiatingWith(destID))
+                currentNegotiations.removeElement(destID);
         }
 
         if(Debug.on)
