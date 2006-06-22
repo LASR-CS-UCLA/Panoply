@@ -27,8 +27,9 @@ public class CommandLineInterface extends Interface {
     protected SpherePrefs sp;
     protected EventReceiver er;
 	int n = 0;
-	String cmds[] = new String [] { "shutdown", "threads", "connect", "addrelation", "reloadprefs",
-			"reloaddb", "relations", "disconnect", "location", "interests" , "policy", "createsphere"};
+	String cmds[] = new String [] { "shutdown", "threads", "connect", "addrelation", 
+			"reloadprefs", "reloaddb", "listdb", "removedb", "relations", "disconnect", 
+			"location", "interests" , "policy", "createsphere"};
 	
     public CommandLineInterface() {
         this(System.in, System.out);
@@ -107,15 +108,50 @@ public class CommandLineInterface extends Interface {
 			System.out.println("IP: " + SphereID.getLocalSID().getIP().getHostName() + ":"+ SphereID.getLocalSID().getPort());
 			return;
 		} else if (s.startsWith("reloaddb")) {
-		    String databaseDirName = s.replaceFirst("reloaddb","").trim();
-		    if(databaseDirName.equals("")) {
+			String databaseName = s.replaceFirst("reloaddb","").trim();
+			if (databaseName.equals("")) {
+				out.println("Reloading default DB map.  To reload/add other DB, type 'reloaddb otherdbname'");
 				assert(SpherePrefs.getMainSphere().getSpheremgr().semanticlocationmapper!=null);
 				SpherePrefs.getMainSphere().getSpheremgr().semanticlocationmapper.reloadDB();
-				return;
+		    } else {
+		    	SemanticLocationMapper slm =SpherePrefs.getMainSphere().getSpheremgr().semanticlocationmapper;
+		    	assert (slm!=null);
+		    	out.println("Reloading DB "+databaseName);
+				slm.reloadDB(slm.getDatabaseDirName(), databaseName);	// use default dirname and new db name
 		    }
-		    else
-				SpherePrefs.getMainSphere().getSpheremgr().semanticlocationmapper.reloadDB(databaseDirName);
 		    return;
+     	} else if (s.startsWith("removedb")) {
+     		String databaseName = s.replaceFirst("removedb","").trim();
+			if (databaseName.equals("")) {
+				out.println("Please specify DB name to be removed");
+		    } else {
+		    	SemanticLocationMapper slm =SpherePrefs.getMainSphere().getSpheremgr().semanticlocationmapper;
+		    	assert (slm!=null);
+		    	out.println("Removing DB "+databaseName);
+				slm.removeDB(slm.getDatabaseDirName(), databaseName);	// use default dirname and new db name
+		    }
+			return;
+     	} else if (s.startsWith("listdb")) {
+	    	SemanticLocationMapper slm =SpherePrefs.getMainSphere().getSpheremgr().semanticlocationmapper;
+	    	assert (slm!=null);
+     		String[] dblist = slm.getLoadedDatabases ();
+     		if ((dblist==null) || (dblist.length<=0)) 
+     			out.println("No DB loaded");
+     		else {
+     			for (int i=0; i<dblist.length; i++) {
+     				out.println (dblist[i]);
+     			}	// for
+     		}	// else
+			String option = s.replaceFirst("listdb","").trim();
+			if (option.startsWith("-a")) {
+				dblist = slm.getAllDatabases();
+				if ((dblist!=null) && (dblist.length>0)) {
+					out.println("Not loaded DB:");
+					for (int i=0; i<dblist.length; i++)
+						out.println(dblist[i]);
+				}
+			} else out.println("To see other DB map in the DB dir, type 'listdb -a'");
+			return;
      	} else if (s.startsWith("relations")) {
 			String relative = s.replaceFirst("relations","").trim();
 			if(relative.length()==0) {
