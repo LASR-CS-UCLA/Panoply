@@ -1,3 +1,6 @@
+/*
+ * NOT thread-safe
+ */
 package panoply.location;
 
 import java.io.BufferedWriter;
@@ -23,6 +26,7 @@ public class Database {
 
 	File databaseDir;
 	String databaseDirName;
+	String databaseName;
 
 	HashMap<String,AccessPoint> accessPoints;
 	HashMap<String,LocationScene> locationScenes;
@@ -45,6 +49,11 @@ public class Database {
 		locationScenes = new HashMap<String,LocationScene>();
 		viewPoints = new ViewPointSet();
 		measurements = new TreeMap<Long,Measurement>();
+	}
+	
+	public boolean isSameDB (String dbname) {
+		if (dbname==null) return false;
+		return dbname.equals(databaseName);
 	}
 
 	void addReading(long timestamp, String mac, Double rssi, String location) {
@@ -78,7 +87,11 @@ public class Database {
 		locationScenes.get(location).printStats();
 	}
 
-	void exportDB(boolean append) {
+
+	/*
+	 * databaseDir MUST be valid (never call this directly)
+	 */
+	protected void exportDB(boolean append) {
 		HashMap<String,BufferedWriter> bufferedWriters;
 		String mac;
 		BufferedWriter bw;
@@ -98,18 +111,34 @@ public class Database {
 		}
 	}
 
-	void exportDB(File databaseDir, boolean append) {
+	/*
+	 * databaseDir MUST be valid
+	 */
+	protected void exportDB(File databaseDir, boolean append) {
 		this.databaseDir = databaseDir;
 		exportDB(append);
 	}
 
-	void exportDB(String databaseDirName, boolean append) {
+	void exportDB(String databaseDirName, String dbname, boolean append) {
 		this.databaseDirName = databaseDirName;
-		exportDB(new File(databaseDirName), append);
+		this.databaseName = dbname;
+		
+		File parentDBDir = new File (databaseDirName);
+		assert parentDBDir != null: "parentDBDir != null";
+		assert parentDBDir.isDirectory(): "parentDBDir.isDirectory()";
+		assert parentDBDir.canWrite(): "parentDBDir.canWrite()";
+
+		File subDBDir = new File(parentDBDir, dbname);
+		assert subDBDir != null: "subDBDir != null";
+		assert subDBDir.isDirectory() || subDBDir.mkdir():
+					"subDBDir.isDirectory() || subDBDir.mkdir()";
+		assert subDBDir.canWrite(): "subDBDir.canWrite()";
+					
+		exportDB(subDBDir, append);
 	}
 
 
-	public void importDB() {
+	protected void importDB() {
 		if(Debug.on)
 			Debug.println(ModuleName, Debug.INFO, "Loading Database");
 		HashMap<String,File> dbFiles = getLocationFiles();
@@ -181,6 +210,7 @@ public class Database {
 		}
 	}
 
+	/*
 	public void importDB(File databaseDir) {
 		this.databaseDir = databaseDir;
 		assert databaseDir != null : "databaseDir != null";
@@ -192,11 +222,23 @@ public class Database {
 		}
 		importDB();
 	}
+	*/
 
-	public void importDB(String databaseDirName) {
+	public void importDB(String databaseDirName, String dbName) {
 		this.databaseDirName = databaseDirName;
-		databaseDir = new File(databaseDirName);
-		assert databaseDir != null : "databaseDir != null";
+		this.databaseName = dbName;
+		
+		File parentDBDir = new File (databaseDirName);
+		assert parentDBDir != null: "parentDBDir != null";
+		assert parentDBDir.isDirectory(): "parentDBDir.isDirectory()";
+		assert parentDBDir.canRead(): "parentDBDir.canRead()";
+
+		File subDBDir = new File(parentDBDir, dbName);
+		assert subDBDir != null: "subDBDir != null";
+		assert subDBDir.isDirectory() :	"subDBDir.isDirectory()";
+		assert subDBDir.canRead(): "subDBDir.canRead()";
+		
+		databaseDir = subDBDir;
 
 		importDB();
 	}
