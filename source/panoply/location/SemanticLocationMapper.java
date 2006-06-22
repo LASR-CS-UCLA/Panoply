@@ -190,6 +190,15 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	}
 	
 	/*
+	 * Thread safe
+	 */
+	public void setDefaultDB (String dbname) {
+		synchronized (dbLock) {
+			defaultDBName = dbname;
+		}
+	}
+	
+	/*
 	 * Thread-safe
 	 * Get a list of loaded database's names
 	 * 
