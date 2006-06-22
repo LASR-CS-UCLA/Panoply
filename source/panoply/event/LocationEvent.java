@@ -52,4 +52,9 @@ public class LocationEvent extends Event {
         return WiFiObservations;
     }
 
+    public Hashtable getModes()
+    {
+        return WiFiModes;
+    }
+
 }
