@@ -93,7 +93,7 @@ public class DoorController extends SphereApp implements Runnable {
 	    localsphere.queueEvent(re);
          localsphere.flushEvents();
          Interface.createAndStart();
- }
+	 }
 	
 	 
     public void queueEvent(Event evt)  {
