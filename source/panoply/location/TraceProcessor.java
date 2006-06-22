@@ -49,7 +49,7 @@ public class TraceProcessor {
 
 	public TraceProcessor(String databaseDirName) {
 		db = new Database();
-		db.importDB(databaseDirName);
+//		db.importDB(databaseDirName);	// NAM NGUYEN TO DO
 
 		newTraceDir = new File(databaseDirName, "NewTraces");
 		oldTraceDir = new File(databaseDirName, "OldTraces");
@@ -105,7 +105,13 @@ public class TraceProcessor {
 		}
 	}
 
-	public void processTraces() {
+	public void processTraces(String dbdirname, String dbname) {
+		if ((dbdirname==null) || (dbname==null)) {
+			if(Debug.on)
+				Debug.println(ModuleName, Debug.WARNING,
+							  "No DB (map) name specified");
+			return;
+		}
 		for(Map.Entry<String,File> entry : newTraceFiles.entrySet()) {
 			File f = entry.getValue();
 			String location = entry.getKey();
@@ -126,7 +132,7 @@ public class TraceProcessor {
 				Debug.println(ModuleName, Debug.WARNING,
 							  "Could not move trace file:" + f.getName());
 		}
-		exportDatabase();
+		exportDatabase(dbdirname, dbname, false);
 	}
 
 	void processTrace(String location, File f) {
@@ -340,23 +346,23 @@ public class TraceProcessor {
 		}
 		return true;
 	}
-
-	public void exportDatabase() {
-		db.exportDB(false);
+/*
+	public void exportDatabase(String dbname) {
+		db.exportDB(dbname, false);
 	}
 
-	public void exportDatabase(boolean append) {
-		db.exportDB(append);
+	public void exportDatabase(String dbname, boolean append) {
+		db.exportDB(dbname, append);
 	}
-
-	public void exportDatabase(String databaseDirName, boolean append) {
-		db.exportDB(databaseDirName, append);
+*/
+	public void exportDatabase(String databaseDirName, String dbname, boolean append) {
+		db.exportDB(databaseDirName, dbname, append);
 	}
-
+/*
 	public void exportDatabase(File databaseDir, boolean append) {
 		db.exportDB(databaseDir, append);
 	}
-
+*/
 	public long getTimestamp() { return timestamp; }
 	public String getMac() { return mac; }
 	public double getNormSigStrength() { return normSigStrength; }
