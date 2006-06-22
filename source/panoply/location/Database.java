@@ -169,6 +169,8 @@ public class Database {
 			try {
 				st = new StreamTokenizer(new FileReader(dbFiles.get(mac)));
 				st.wordChars(':',':');
+				st.wordChars('_','_');
+				
 
 				while(st.nextToken() != st.TT_EOF) {
 					if(Debug.on)
@@ -176,17 +178,17 @@ public class Database {
 									  "Parsing line: " + st.lineno());
 
 					assert st.ttype == st.TT_NUMBER
-						: st + " is type NUMBER for mac: " + mac;
+						: st + " (1) is type NUMBER for mac: " + mac;
 					timestamp = (long) st.nval;
 
 					st.nextToken();
 					assert st.ttype == st.TT_NUMBER
-						: st + " is type NUMBER for mac: " + mac;
+						: st + " (2) is type NUMBER for mac: " + mac;
 					rssi = new Double(st.nval);
 
 					st.nextToken();
 					assert st.ttype == st.TT_WORD
-						: st + " is type WORD for mac: " + mac;
+						: st + " (3) is type WORD for mac: " + mac;
 					location = st.sval;
 
 					ap.addReading(timestamp, rssi, location);
