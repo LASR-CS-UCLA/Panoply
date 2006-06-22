@@ -501,7 +501,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
                     queueEvent(((DirectedEvent) evt).extractEvent());
                 else
                     if(Debug.on)
-                        Debug.println(ModuleName, Debug.EXTRAINFO, "Don't know what to do with a <" + evt + "> event! Discarding.");
+                        Debug.println(ModuleName, Debug.DETAIL, "Don't know what to do with a <" + evt + "> event! Discarding.");
                 }catch(Exception e){}
             }
         }
