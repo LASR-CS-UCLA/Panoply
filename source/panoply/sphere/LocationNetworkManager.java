@@ -60,8 +60,11 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
                 
                     if(evt.getTypeVal() == EventType.LOCATION) {
                         String locinfo[] = (String []) evt.attachment;
-                        if(Debug.on) Debug.println("LocationNetworkManager",Debug.INFO,"Got Location Update: " + locinfo[0]+","+locinfo[1]);
-                        if(joining) {
+                        boolean defaultdb = (sm!=null) && (sm.semanticlocationmapper!=null)
+                    	&& sm.semanticlocationmapper.isDefaultDB(locinfo[2]);
+                        if(Debug.on) Debug.println("LocationNetworkManager",Debug.INFO,"Got Location Update: " 
+                        		+ locinfo[0]+","+locinfo[1]+",defaultdb="+defaultdb);
+                        if(joining && defaultdb) {
 							if(Debug.on) Debug.println("LocationNetworkManager",Debug.DETAIL, "Constructing join event");
                             Network net;
                             net = setMapping(locinfo);

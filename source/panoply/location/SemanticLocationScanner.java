@@ -26,6 +26,7 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 	static Vector<File> locationFiles = new Vector<File>();
 	static String defaultDatabaseDirName = "/home/matt/wifi-test/LocationDB";
 	static String databaseDirName;
+	static String databaseName;
 	static File databaseDir;
 	static File traceDir;
 
@@ -58,6 +59,8 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 											 5000);
 		databaseDirName = SpherePrefs.getProperty("LocationMapperTestAppDBdir",
 												  defaultDatabaseDirName);
+		databaseName = SpherePrefs.getProperty(SemanticLocationMapper.DefaultDBStringTag,
+				  null);
 
 		databaseDir = new File(databaseDirName);
 		assert databaseDir != null: "databaseDir != null";
@@ -282,8 +285,32 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 		tagging = false;
 	}
 
-	public void processTraces() {
-		new TraceProcessor(databaseDirName).processTraces();
+	protected void processTraces(String cmdline, StringTokenizer st) {
+		if ((cmdline==null) || (st==null)) {
+			if (Debug.on)
+				Debug.println(ModuleName, Debug.DETAIL,
+						  "Passing null pointer in processTraces");
+			return;
+		}
+		String dbname = null;
+		if (st.hasMoreTokens()) dbname = st.nextToken();
+		if (dbname==null) {
+			if (Debug.on)
+				Debug.println(ModuleName, Debug.DETAIL,
+						  "Please specify DB (map) name or '-d' to overwrite the default db "+databaseName);
+			return;
+		}
+		if (dbname.equalsIgnoreCase("-d")) {
+			if (databaseName==null) {
+				if (Debug.on)
+					Debug.println(ModuleName, Debug.DETAIL,
+							  SemanticLocationMapper.ERROR_MSG_NO_DEFINED_DB);
+				return;				
+			}			
+		} else {
+			databaseName = dbname;
+		}
+		new TraceProcessor(databaseDirName).processTraces(databaseDirName, databaseName);
 	}
 
 	public void playTrace(String trace) {
@@ -314,8 +341,8 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 				beginTag(st.nextToken());
 			} else if(cmd.equalsIgnoreCase("endTag")) {
 				endTag();
-			} else if(cmd.equalsIgnoreCase("processTraces")) {
-				processTraces();
+			} else if(cmd.startsWith ("processTraces")) {
+				processTraces(s, st);
 			} else if(cmd.equalsIgnoreCase("playTrace")) {
 				playTrace(st.nextToken());
 			} else {

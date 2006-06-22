@@ -32,10 +32,14 @@ import panoply.utils.SortedVector;
 
 public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	final static String ModuleName = "SemanticLocationMapper";
+	final static String DefaultDBStringTag = "LocationMapperDefaultDBName";
+	final static String ERROR_MSG_NO_DEFINED_DB = "Pleade define a default DB name in the property file "+DefaultDBStringTag;
+	final static String ERROR_MSG_NO_DEFINED_DBDIR = "Pleade define a default DB Dir name in the property file";
 
 	boolean assertionsEnabled;
 
-	Database db;
+	// Database db;
+	Vector dbList;
 	static Object dbLock = new Object();
 
 	HashMap<String, String> locSSIDs;
@@ -52,11 +56,13 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 
 	String incumbent;
 
-	static Vector<File> locationFiles = new Vector<File>();
+	// static Vector<File> locationFiles = new Vector<File>();
 
 	static String defaultDatabaseDirName = "LocationDB";
 
 	String databaseDirName;
+	String defaultDBName;
+	static int defaultDatabaseIndex = -1;
 
 	// File databaseDir;
 	static String[] winnerSet = new String[SpherePrefs.getIntProperty("SemanticLocationMapperWinnerSetSize", 5)];
@@ -123,6 +129,8 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		// locSSIDs.put("LASR", "CSD");
 		locSSIDs.put("LASR", "panoply");
 		locSSIDs.put("LASR-B", "panoply");
+		locSSIDs.put("LASR-A", "panoply");
+		locSSIDs.put("NamsDesk", "panoply");
 		locSSIDs.put("Powell", "UCLAWLAN");
 		locSSIDs.put("Janss", "UCLAWLAN");
 		locSSIDs.put("Royce", "UCLAWLAN");
@@ -149,9 +157,20 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		if (Debug.on)
 			Debug.println(ModuleName, Debug.DETAIL, "declaring database");
 
-		synchronized(dbLock) {	
-			db = new Database();
-			db.importDB(databaseDirName);
+		defaultDBName = SpherePrefs.getProperty(DefaultDBStringTag);
+		
+		synchronized(dbLock) {
+			dbList = new Vector();
+			if (defaultDBName == null) {
+				defaultDatabaseIndex = -1;
+				if (Debug.on)
+					Debug.println(ModuleName, Debug.DETAIL, ERROR_MSG_NO_DEFINED_DB);
+			} else {
+				Database adb = new Database();
+				adb.importDB(databaseDirName, defaultDBName);
+				defaultDatabaseIndex = 0;
+				dbList.add(defaultDatabaseIndex,adb);
+			}
 		}
 
 		for (int c = 0; c < winnerSet.length; c++)
@@ -159,7 +178,82 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 
 		start();
 	}
+	
+	/*
+	 * Thread safe
+	 */
+	public boolean isDefaultDB (String dbname) {
+		synchronized (dbLock) {
+			if (dbname==null) return false;
+			else return dbname.equals(defaultDBName);
+		}
+	}
+	
+	/*
+	 * Thread-safe
+	 * Get a list of loaded database's names
+	 * 
+	 */
+	public String[] getLoadedDatabases () {
+		String[] res;
+		synchronized (dbLock) {
+			if (dbList.size()==0) return null;
+			res = new String[dbList.size()];
+			for (int i=0; i<dbList.size(); i++){ 
+				Database db = (Database) dbList.get(i);
+				if (db==null) res[i] = null;
+				else res[i] = db.databaseName; 
+			}	// for
+		}	// sync
+		return res;
+	}
+	
+	/*
+	 * Thread-safe
+	 * Get a list of loaded database's names
+	 * 
+	 */
+	public String[] getAllDatabases () {
+		String[] res;
+		
+		File dbDir = new File (databaseDirName);
+		if ((dbDir==null) || (!dbDir.isDirectory()) || (!dbDir.canRead())) {
+			if (Debug.on)
+				Debug.println(ModuleName, Debug.DETAIL, "Invalid DB Dir");
+			return null;
+		}
 
+		File[] files = dbDir.listFiles(); 
+		if ((files==null) || (files.length<=0)) return null;
+		res = new String[files.length];
+		for(int i=0; i<files.length; i++) {
+			res[i] = files[i].getName();
+		}
+		return res;
+	}
+	
+	/*
+	 * Not thread-safe for dbList
+	 */
+	protected int getDatabaseIndex (String dbname) {
+		if (dbname==null) return -1;
+		for (int i=0; i<dbList.size(); i++) {
+			Database adb = (Database) dbList.get(i);
+			if (adb==null) continue;
+			synchronized (adb) {
+				if (adb.isSameDB(dbname)) return i;
+			}
+		}
+		return -1;
+	}
+
+	/*
+	 * Need sync?
+	 */
+	public String getDatabaseDirName () {
+		return databaseDirName;
+	}
+	
 	public int[] getEventInterest() {
 		return new int[] { EventType.EXTERNAL, EventType.TIMEWARP };
 	}
@@ -190,24 +284,92 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		slmThread = null;
 	}
 
+	/*
+	 * Thread safe
+	 */
 	public void reloadDB() {
 		synchronized(dbLock) {
-			db = new Database();
-			db.importDB(databaseDirName);
+			if (defaultDBName == null) {
+				if (Debug.on)
+					Debug.println(ModuleName, Debug.DETAIL, ERROR_MSG_NO_DEFINED_DB);
+				return;
+			}
+			if (databaseDirName == null) {
+				if (Debug.on)
+					Debug.println(ModuleName, Debug.DETAIL, ERROR_MSG_NO_DEFINED_DBDIR);
+				return;
+			}
+			if (defaultDatabaseIndex>=0) {
+				dbList.remove(defaultDatabaseIndex);
+			}
+			Database adb = new Database();
+			adb.importDB(databaseDirName, defaultDBName);
+			defaultDatabaseIndex = dbList.size();
+			dbList.add(defaultDatabaseIndex, adb);
 		}
 	}
 
-	public void reloadDB(String databaseDirName) {
+	/*
+	 * Thread safe
+	 */
+	public void reloadDB(String databaseDirName, String databaseName) {
+		if (databaseName == null) {
+			if (Debug.on)
+				Debug.println(ModuleName, Debug.DETAIL, "Need to specify db name");
+			return;
+		}
+		if (databaseDirName == null) {
+			if (Debug.on)
+				Debug.println(ModuleName, Debug.DETAIL, "Need to specify db dir");
+			return;
+		}
 		synchronized(dbLock) {
-			this.databaseDirName = databaseDirName;
-			reloadDB();
+			boolean isdefaultdb = false;
+			int dbidx = getDatabaseIndex (databaseName);
+			if (dbidx>=0) {
+				dbList.remove(dbidx);
+				if (defaultDatabaseIndex==dbidx) {
+					defaultDatabaseIndex = -1;
+					isdefaultdb = true;
+				}
+			}
+			Database adb = new Database();
+			adb.importDB(databaseDirName, databaseName);
+			dbidx = dbList.size();
+			dbList.add(dbidx, adb);
+			if (isdefaultdb) defaultDatabaseIndex = dbidx;
+		}
+	}
+
+	/*
+	 * Thread safe
+	 */
+	public void removeDB(String databaseDirName, String databaseName) {
+		if (databaseName == null) {
+			if (Debug.on)
+				Debug.println(ModuleName, Debug.DETAIL, "Need to specify db name");
+			return;
+		}
+		if (databaseDirName == null) {
+			if (Debug.on)
+				Debug.println(ModuleName, Debug.DETAIL, "Need to specify db dir");
+			return;
+		}
+		synchronized(dbLock) {
+			boolean isdefaultdb = false;
+			int dbidx = getDatabaseIndex (databaseName);
+			if (dbidx>=0) {
+				dbList.remove(dbidx);
+				if (defaultDatabaseIndex==dbidx) {
+					defaultDatabaseIndex = -1;
+					isdefaultdb = true;
+				}
+			}
 		}
 	}
 
 	public void run() {
 		Event event = null;
-		String winner = null;
-		String[] result = null;
 		BeaconReading[] brs = null;
 		BeaconMeasurement bm = null;
 
@@ -254,71 +416,86 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 									  + "Continuing...");
 					continue;
 				}
-	
-				switch (version) {
-				case 0:
-					if (Debug.on) {
-						Debug.println(ModuleName, Debug.WARNING,
-									  "No version specified in " + 
-									  "Panoply.properties");
-						Debug.println(ModuleName, Debug.WARNING,
-									  "Please set SemanticLocationMapperVersion");
-						Debug.println(ModuleName, Debug.WARNING,
-									  "Using version 4");
+				synchronized (dbLock) {
+					for (int i=0; i<dbList.size();i++) {
+						boolean spherestate = (defaultDatabaseIndex==i);
+						estimateLocationAndSendEvent ((Database) dbList.get(i), brs, spherestate);
 					}
-				case 4:
-					if (Debug.on)
-						Debug.println(ModuleName, Debug.DETAIL,
-									  "BeaconReadingBuffer Size: " +
-									  brb.toArray().length);
-					synchronized(dbLock) {
-						winner = estimateLocation04(brb.toArray());
-					}
-					break;
-				case 5:
-					if (brs == null) {
-						if (Debug.on)
-							Debug.println(ModuleName, Debug.WARNING,
-										  "brs == null. " +
-										  "Cannot estimate location. "
-										  + "Continuing...");
-						continue;
-					}
-					synchronized(dbLock) {
-						winner = estimateLocation05(brs);
-					}
-					break;
-				default:
-					assert false : "version is valid";
 				}
-	
-				assert winner != null : "winner != null";
-	
-				result = new String[2];
-	
-				rotateInWinner(winner);
-				winner = getWinner(incumbent);
-	
-				result[0] = winner;
-				result[1] = lookupSSID(winner);
-	
-				if (winner.equals(incumbent))
-					publishRefresh(result);
-				else
-					publishUpdate(result);
-	
-				incumbent = winner;
 			} else if(event.getTypeVal() == EventType.TIMEWARP) {
 				if(Debug.on) Debug.println("SemanticLocationMapper", Debug.DETAIL,"Resetting winner set (timewarp)");
 				for (int c = 0; c < winnerSet.length; c++)
 					winnerSet[c] = "<init>";
 			}
-		}
+		} // while
 		if (Debug.on)
 			Debug.println(ModuleName, Debug.INFO, ModuleName + " stopped");
 	}
+	
+	/*
+	 * Not thread-safe
+	 */
+	protected void estimateLocationAndSendEvent (Database adb, BeaconReading[] brs, boolean spherestate){
+		String winner = null;
+		String[] result = null;
 
-	public String estimateLocation04(BeaconReading[] brs) {
+		switch (version) {
+		case 0:
+			if (Debug.on) {
+				Debug.println(ModuleName, Debug.WARNING,
+							  "No version specified in " + 
+							  "Panoply.properties");
+				Debug.println(ModuleName, Debug.WARNING,
+							  "Please set SemanticLocationMapperVersion");
+				Debug.println(ModuleName, Debug.WARNING,
+							  "Using version 4");
+			}
+		case 4:
+			if (Debug.on)
+				Debug.println(ModuleName, Debug.DETAIL,
+							  "BeaconReadingBuffer Size: " +
+							  brb.toArray().length);
+			synchronized(adb) {
+				winner = estimateLocation04(adb, brb.toArray());
+			}
+			break;
+		case 5:
+			if (brs == null) {
+				if (Debug.on)
+					Debug.println(ModuleName, Debug.WARNING,
+								  "brs == null. " +
+								  "Cannot estimate location. "
+								  + "Continuing...");
+				return;
+			}
+			synchronized(adb) {
+				winner = estimateLocation05(adb, brs);
+			}
+			break;
+		default:
+			assert false : "version is valid";
+		}
+
+		assert winner != null : "winner != null";
+
+		result = new String[3];
+
+		rotateInWinner(winner);
+		winner = getWinner(incumbent);
+
+		result[0] = winner;
+		result[1] = lookupSSID(winner);
+		result[2] = adb.databaseName;
+
+		if (winner.equals(incumbent))
+			publishRefresh(result);
+		else
+			publishUpdate(result, spherestate);
+
+		incumbent = winner;
+	}
+
+	public String estimateLocation04(Database db, BeaconReading[] brs) {
 		WiFiReading wfr;
 		String mac;
 		int signalStrength;
@@ -421,7 +598,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		return winner;
 	}
 
-	public String estimateLocation05(BeaconReading[] brs) {
+	public String estimateLocation05(Database db, BeaconReading[] brs) {
 		WiFiReading wfr;
 		String mac;
 		double rssi;
@@ -656,7 +833,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		return locSSIDs.get(location);
 	}
 
-	public void publishUpdate(String[] result) {
+	public void publishUpdate(String[] result, boolean spherestate) {
         WiFiReading wfr;
         Hashtable macSsid = new Hashtable();
         Hashtable macMode = new Hashtable();
@@ -668,7 +845,8 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
         }
         sm.queueEvent(new LocationEvent(EventSubType.UPDATE, macSsid, macMode, result));
 		//sm.queueEvent(new LocationEvent(EventSubType.UPDATE, result));
-		sm.queueEvent(new StateEvent(new String[] {"Location",result[0]}));
+        if (spherestate) 
+        	sm.queueEvent(new StateEvent(new String[] {"Location",result[0]}));
 		if(!Debug.on) return;
 
 		try {
