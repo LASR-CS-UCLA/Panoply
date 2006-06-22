@@ -28,7 +28,8 @@ public class CommandLineInterface extends Interface {
     protected EventReceiver er;
 	int n = 0;
 	String cmds[] = new String [] { "shutdown", "threads", "connect", "addrelation", 
-			"reloadprefs", "reloaddb", "listdb", "removedb", "relations", "disconnect", 
+			"reloadprefs", "reloaddb", "listdb", "removedb", "defaultdb", 
+			"relations", "disconnect", 
 			"location", "interests" , "policy", "createsphere"};
 	
     public CommandLineInterface() {
@@ -129,6 +130,17 @@ public class CommandLineInterface extends Interface {
 		    	assert (slm!=null);
 		    	out.println("Removing DB "+databaseName);
 				slm.removeDB(slm.getDatabaseDirName(), databaseName);	// use default dirname and new db name
+		    }
+			return;
+     	} else if (s.startsWith("defaultdb")) {
+     		String databaseName = s.replaceFirst("defaultdb","").trim();
+			if (databaseName.equals("")) {
+				out.println("Please specify DB name");
+		    } else {
+		    	SemanticLocationMapper slm =SpherePrefs.getMainSphere().getSpheremgr().semanticlocationmapper;
+		    	assert (slm!=null);
+		    	out.println("Setting default DB "+databaseName);
+				slm.setDefaultDB(databaseName);	// set default db name
 		    }
 			return;
      	} else if (s.startsWith("listdb")) {
