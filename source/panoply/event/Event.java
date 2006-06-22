@@ -9,6 +9,7 @@ package panoply.event;
 
 import java.io.Serializable;
 import java.util.Vector;
+import jpl.fli.module_t;
 
 import panoply.event.scopes.EventScope;
 import panoply.sphere.SphereID;
@@ -19,6 +20,7 @@ import panoply.utils.debug.Debug;
 public class Event implements Comparable, Serializable, Cloneable {
     
     private static final long serialVersionUID = 3835159454009405750L;
+	private static String moduleName = "Event";
     EventType type;
     EventSubType subType;
     String userType;
@@ -89,7 +91,7 @@ public class Event implements Comparable, Serializable, Cloneable {
         if(type.val == event.type.val) return 0;
         else return 1; 
         } catch (ClassCastException ce) {
-			Debug.print("Event", Debug.WARNING, "Can't compare " + evt + " to " + this);
+			Debug.print(moduleName, Debug.WARNING, "Can't compare " + evt + " to " + this);
 			return -1; //objects are incomparable, so this isn't really valid
         }
     }
@@ -157,14 +159,14 @@ public class Event implements Comparable, Serializable, Cloneable {
 	public void reset() {
 		resetVisit();
 		genNewUID();
-		if(Debug.on) Debug.println("Event", Debug.DETAIL,"Event is reset.");
+		if(Debug.on) Debug.println(moduleName, Debug.DETAIL,"Event is reset.");
 		if(Debug.on) dumpPath();
 	}
 	
     public void dumpPath() {
-        Debug.println("Event",Debug.DETAIL,"Path is length: " + visitedSpheres.size());
+        Debug.println(moduleName,Debug.DETAIL,"Path is length: " + visitedSpheres.size());
         for(int i = 0;i < visitedSpheres.size();i++)
-            Debug.println("Event",Debug.DETAIL,"Sphere: " + visitedSpheres.elementAt(i));
+            Debug.println(moduleName,Debug.DETAIL,"Sphere: " + visitedSpheres.elementAt(i));
     }
     
     public SphereID[] getVisitedSpheres() {
@@ -182,6 +184,10 @@ public class Event implements Comparable, Serializable, Cloneable {
     }
     
 	public void process() {
+		if(scope == null) {
+			if(Debug.on) Debug.println(moduleName,Debug.WARNING,"Scope is null in event " + toString());
+			return;
+		}
 		scope.checkForProcessing();
 	}
     
