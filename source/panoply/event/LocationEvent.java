@@ -16,6 +16,7 @@ import java.util.Hashtable;
 public class LocationEvent extends Event {
     
     Hashtable WiFiObservations;
+    Hashtable WiFiModes;
     
     public LocationEvent() {
         super();
@@ -36,12 +37,13 @@ public class LocationEvent extends Event {
         setAttachment(location);
     }
 
-    public LocationEvent(int subType, Hashtable wifi, String[] location) {
+    public LocationEvent(int subType, Hashtable wifiobs, Hashtable wifimod, String[] location) {
         super();
         type.val = EventType.LOCATION;
         this.subType.val = subType;
 
-        WiFiObservations = (Hashtable) wifi.clone();
+        WiFiObservations = (Hashtable) wifiobs.clone();
+        WiFiModes = (Hashtable) wifimod.clone();
         setAttachment(location);
     }
     
