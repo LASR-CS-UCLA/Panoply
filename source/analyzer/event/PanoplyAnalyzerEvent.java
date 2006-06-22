@@ -62,6 +62,11 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 			return;
 		}
 		
+		if (panoplyEvent.eventproducer==null){
+			if (Debug.on) Debug.print("AnalyzerEvent",Debug.DETAIL, "*** panoplyEvent.eventproducer is null");
+			return;
+		}
+		
 		init (panoplyEvent.eventproducer.toString(),// panoplyEvent.eventproducer = SphereID (unique across VM?)
 				sender,
 				receiver, 								// no receiver (subcribe model)  
