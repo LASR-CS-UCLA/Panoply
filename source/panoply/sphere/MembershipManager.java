@@ -367,6 +367,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 								} else if(!mme.getLeader().equals(membership.zoneLeader)) { //our leader is better
 										System.out.println("Rejecting leadership suggestion, our leader " + "("+membership.zoneLeader.sphereid.readablename+") is better");
 										SphereHandle member = getMember(membership,evt.eventproducer);
+										assert(member!=null);
 										member.queueEvent(
 												new MembershipManagementEvent(membership.zoneLeader,membership.sphereid, lastRebindTime,MembershipManagementEvent.ZONELEADERPROPOSAL));
 								}
@@ -466,6 +467,11 @@ public class MembershipManager extends EventReceiver implements Runnable{
 							rm.removeMember(membership,sh);
 						}
 					} else if (evt.getSubTypeVal() == EventSubType.REGISTER) {
+						
+						SphereHandle sh = (SphereHandle) evt.getAttachment();
+						
+						if(Debug.on) Debug.println("MembershipManager", Debug.WARNING,
+								"Got member registration event regarding " + sh.getSphereid().readablename); 
 						//we've connected with another sphere, see if they're 
 						//related by some membership
 	
@@ -481,7 +487,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 						//they are not related
 	
 						
-						SphereHandle sh = (SphereHandle) evt.getAttachment();
+						
 						
 						
 						if(sh.sphereid == null) { 
@@ -509,9 +515,15 @@ public class MembershipManager extends EventReceiver implements Runnable{
 								if(smember.iscomm && !sm.netif.isInSubnet(sh.external.getGateway())) {
 									
 									if(Debug.on) Debug.println("MembershipManager",Debug.INFO,
-											"Not adding non-local member to COMM");
+											"Not adding non-local member (" + sh.external.getGateway() + ") to COMM");
 									continue;
 								}
+								
+								
+								/*
+								if(Debug.on) Debug.println("MembershipManager",Debug.INFO, 
+										"Adding " + sh.toString() + " to " + smember.toString()); 
+									*/	
 								//Add the membership to the SphereHandle
 								sh.addMembership(smember);
 								

@@ -29,6 +29,7 @@ import panoply.utils.debug.Debug;
  * Window - Preferences - Java - Code Style - Code Templates
  */
 public class ISISession implements Runnable {
+	private static String moduleName = "ISISession";
 	SSLSocket sock;
 	SphereManager sm;
 	BufferedReader br;
@@ -58,7 +59,7 @@ public class ISISession implements Runnable {
 		} catch(IOException ie) {
 			ie.printStackTrace();
 		}
-        if(Debug.on) Debug.println("ISISession",Debug.INFO,"SSL handshake completed.");
+        if(Debug.on) Debug.println(moduleName,Debug.INFO,"SSL handshake completed with " + sock.getInetAddress().getHostAddress());
 		
 		//sm.deliverEvent(new CandidateEvent(sock.getInetAddress()));
         
@@ -76,20 +77,21 @@ public class ISISession implements Runnable {
                 SphereID sid = je_query.eventproducer;
                 //SphereID sid = (SphereID) je_query.getAttachment();
                 if(Debug.on)
-                    Debug.println("ISISession: Got join event query");
+					Debug.println(moduleName,Debug.INFO,"Got Join Event from " + sock.getInetAddress().getHostAddress());                    Debug.println("ISISession: Got join event query");
                 //examine query, determine if we want this member
 
+				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Starting negotiation with " + sock.getInetAddress().getHostAddress());
                 // Received message triggers NEGOTIATION as the host
                 try{
                     joinApprove = negotiate(ois, oos, je_query);
-	                
+					if(Debug.on) Debug.println(moduleName,Debug.INFO,"Negotiation completed with " + sock.getInetAddress().getHostAddress());    
 					//joinApprove = true;
                 } catch(Exception e) {e.printStackTrace();}
 
                 if(joinApprove)
                 {
 					if(Debug.on)
-	                    Debug.println("ISISession",Debug.INFO,"Negotiation succeeded");
+	                    Debug.println("ISISession",Debug.INFO,"Negotiation succeeded with " + sock.getInetAddress().getHostAddress());
                     //create response with embedded ISI info
                     je_resp = new JoinEvent(EventSubType.SUCCESS);
                     je_resp.setAttachment(sm.sid);
@@ -99,22 +101,34 @@ public class ISISession implements Runnable {
                     oos.writeObject(je_resp);
                     oos.flush();
                     //generate child message, send SphereHandle over to RelationManager
-                    
+
+					if(Debug.on)
+	                    Debug.println("ISISession",Debug.INFO,"Sent JoinEvent SUCCESS msg to " + sock.getInetAddress().getHostAddress());
+
+					
                     sm.queueEvent(new MemberEvent(MemberEvent.REGISTER, new SphereHandle(sid, sock, ois, oos), MemberEvent.CHILD));
-                    // Signal Policy Manager to update relation info
+                    
+					if(Debug.on)
+	                    Debug.println("ISISession",Debug.INFO,"Updating relation " + sock.getInetAddress().getHostAddress());
+					// Signal Policy Manager to update relation info
                     sm.policymanager.updateRelation(sid, MemberEvent.CHILD, 0);
+					Debug.println("ISISession",Debug.INFO,"Finished " + sock.getInetAddress().getHostAddress());
                 }
                 else
                 {
 					if(Debug.on)
-	                    Debug.println("ISISession",Debug.INFO,"Negotiation failed");
+	                    Debug.println(moduleName,Debug.INFO,"Negotiation failed with " + sock.getInetAddress().getHostAddress());
 					je_resp = new JoinEvent(EventSubType.FAILURE);
                     je_resp.setAttachment(sm.sid);
                     
                     //push event out to the supplicant
                     oos.writeObject(je_resp);
                     oos.flush();
+					if(Debug.on)
+	                    Debug.println(moduleName,Debug.INFO,"Sent JoinEvent FAILURE to "  + sock.getInetAddress().getHostAddress());
+
                 }
+				Debug.println("ISISession",Debug.INFO,"Finished " + sock.getInetAddress().getHostAddress());
 
             } catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();}
         }       catch (IOException ioe) {ioe.printStackTrace();}

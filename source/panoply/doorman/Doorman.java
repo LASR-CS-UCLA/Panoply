@@ -279,7 +279,7 @@ public class Doorman extends EventReceiver implements Runnable {
 																			// attempt
 							JoinThread jt = new JoinThread(joinmgr,
 									new SphereHandle(je.getNetwork()));
-							jt.start();
+							new Thread(jt,"JoinThread " + je.getNetwork().getGateway().getHostAddress()).start();
 							continue;
 						}
 						continue;

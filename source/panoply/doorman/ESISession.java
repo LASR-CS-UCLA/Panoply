@@ -24,7 +24,8 @@ import panoply.utils.debug.Debug;
  * Window - Preferences - Java - Code Style - Code Templates
  */
 public class ESISession implements Runnable {
-    SSLSocket sock;
+    private static String moduleName = "ESISession";
+	SSLSocket sock;
     Doorman dm;
     
     ObjectInputStream ois = null;
@@ -35,6 +36,7 @@ public class ESISession implements Runnable {
     public ESISession (SSLSocket ss, Doorman doorman) {
         sock = ss;	
         dm = doorman;
+		if(Debug.on) Debug.println(moduleName,Debug.INFO,"Got connection from " + sock.getInetAddress().getHostAddress());
     }
     
     public void run() {
@@ -104,7 +106,7 @@ public class ESISession implements Runnable {
                 dm.acquiredCandidate(addr, je_query);
                 //push event out to the supplicant
                 oos.writeObject(je_resp);
-                
+				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Transferring to ISI -- " + sock.getInetAddress().getHostAddress());        
             } catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();}
             finally {
                 sock.close();

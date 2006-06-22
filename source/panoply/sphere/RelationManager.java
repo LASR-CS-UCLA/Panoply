@@ -243,7 +243,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 							//	target.addIncomingLeader(handle);
 							//} else {
 								connthread = new ConnectThread(handle,this);
-								((new Thread(connthread,"ConnectThread -- " + target.getInternal().getGateway().getHostAddress()))).start();
+								((new Thread(connthread,"ConnectThread -- " + handle.getInternal().getGateway().getHostAddress()))).start();
 							//}
 							continue;
 						}

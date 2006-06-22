@@ -9,7 +9,7 @@ import panoply.event.MemberEvent;
 import panoply.sphere.SphereHandle;
 import panoply.utils.debug.Debug;
 
-public class JoinThread extends Thread {
+public class JoinThread implements Runnable  {
     JoinManager joinmgr;
     SphereHandle handle;
     public JoinThread(JoinManager jm, SphereHandle sh) {
