@@ -35,8 +35,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 		//try { Thread.sleep(2000); } catch (InterruptedException ie) {}
 		Thread interfaceThread = new Thread(sphereappname + ": InterfaceThread") {
 			public void run() {
-				EventMatcher ed = EventMatcher.createEventMatcher(new int[] {EventType.MEMBERSHIP}, new String[] {"MediaControl"});            
-				localsphere.queueEvent(new RegistryEvent(ed));
+				
 				//localsphere.flushEvents();
 		        Interface.createAndStart();
 			}
@@ -58,7 +57,12 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 	}
 	
 	public void run() {
-		 /* -Find specified Location spheres
+		
+		/* Create our EventMatcher to register for events we're interested in */
+		EventMatcher ed = EventMatcher.createEventMatcher(new int[] {EventType.MEMBERSHIP}, new String[] {"MediaControl"});            
+		localsphere.queueEvent(new RegistryEvent(ed)); 
+		
+		/* -Find specified Location spheres
 		  * -Verify that they have appropriate media services
 		  * -launch new instances of SPULA in each sphere*/
 		
