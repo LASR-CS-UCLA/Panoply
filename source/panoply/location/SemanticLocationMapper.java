@@ -42,8 +42,6 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	Vector dbList;
 	static Object dbLock = new Object();
 
-	HashMap<String, String> locSSIDs;
-
 	final static String TheVoid = "TheVoid";
 
 	double voidThreshold;
@@ -94,8 +92,6 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 						  + "assertions, but assertions are not\nenabled. "
 						  + "you can enable them with java -ea");
 
-		locSSIDs = new HashMap<String, String>();
-
 		incumbent = TheVoid;
 		voidThreshold = voidExitThreshold;
 
@@ -118,33 +114,6 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		voidEntryThreshold = SpherePrefs.getDoubleProperty("VoidEntryThreshold", 0.05);
 		voidExitThreshold = SpherePrefs.getDoubleProperty("VoidExitThreshold",
 														  0.36);
-
-		//locSSIDs.put("TheVoid", "UCLAWLAN");
-		// locSSIDs.put("TheVoid", "");
-		locSSIDs.put("BoelterGarden", "UCLAWLAN");
-		locSSIDs.put("InvertedFountain", "UCLAWLAN");
-		locSSIDs.put("JanssSteps", "UCLAWLAN");
-		// locSSIDs.put("LASR", "UCLAWLAN");
-		// locSSIDs.put("LASR-B", "UCLAWLAN");
-		// locSSIDs.put("LASR", "CSD");
-		locSSIDs.put("LASR", "panoply");
-		locSSIDs.put("LASR-B", "panoply");
-		locSSIDs.put("LASR-A", "panoply");
-		locSSIDs.put("NamsDesk", "panoply");
-		locSSIDs.put("Powell", "UCLAWLAN");
-		locSSIDs.put("Janss", "UCLAWLAN");
-		locSSIDs.put("Royce", "UCLAWLAN");
-		locSSIDs.put("RoyceSteps", "UCLAWLAN");
-		locSSIDs.put("JerrysOffice", "CSD");
-		locSSIDs.put("BombShelter", "UCLAWLAN");
-		locSSIDs.put("Kleinrock", "UCLAWLAN");
-		locSSIDs.put("KevinsApartment", "saltair");
-		locSSIDs.put("KevinsLivingRoom", "saltair");
-		locSSIDs.put("KevinsDiningRoom", "saltair");
-
-		locSSIDs.put("KevinsBedroom", "saltair");
-		locSSIDs.put("Boelter4750", "UCLAWLAN");
-		locSSIDs.put("Cacao", "cacao");
 	}
 
 	public SemanticLocationMapper(SphereManager sm) {
@@ -511,7 +480,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		winner = getWinner(incumbent);
 
 		result[0] = winner;
-		result[1] = lookupSSID(winner);
+		result[1] = adb.lookupSSID(winner);
 		result[2] = adb.databaseName;
 
 		if (winner.equals(incumbent))
@@ -854,10 +823,6 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 				return c;
 		}
 		return -1;
-	}
-
-	public String lookupSSID(String location) {
-		return locSSIDs.get(location);
 	}
 
 	public void publishUpdate(String[] result, boolean spherestate) {

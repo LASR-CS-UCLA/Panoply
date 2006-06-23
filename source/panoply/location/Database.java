@@ -4,10 +4,12 @@
 package panoply.location;
 
 import java.io.BufferedWriter;
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.StreamTokenizer;
+
 
 import java.lang.Double;
 
@@ -15,6 +17,7 @@ import java.util.HashMap;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.Vector;
+import java.util.StringTokenizer;
 
 import panoply.location.Measurement;
 
@@ -23,16 +26,19 @@ import panoply.utils.SortedVector;
 
 public class Database {
 	final static String ModuleName = "Database";
+	public static String locSSIDFileName = "locssids"; 
 
 	File databaseDir;
 	String databaseDirName;
-	String databaseName;
+	protected String databaseName;
 
+	HashMap<String, String> locSSIDs;
 	HashMap<String,AccessPoint> accessPoints;
 	HashMap<String,LocationScene> locationScenes;
 
 	ViewPointSet viewPoints;
 	TreeMap<Long,Measurement> measurements;
+	
 
 	public Database() {
 		boolean assertionsEnabled = false;
@@ -45,6 +51,7 @@ public class Database {
 			System.exit(-1);
 		}
 
+		locSSIDs = new HashMap<String, String>();
 		accessPoints = new HashMap<String,AccessPoint>();
 		locationScenes = new HashMap<String,LocationScene>();
 		viewPoints = new ViewPointSet();
@@ -54,6 +61,10 @@ public class Database {
 	public boolean isSameDB (String dbname) {
 		if (dbname==null) return false;
 		return dbname.equals(databaseName);
+	}
+
+	public String lookupSSID(String location) {
+		return locSSIDs.get(location);
 	}
 
 	void addReading(long timestamp, String mac, Double rssi, String location) {
@@ -98,6 +109,7 @@ public class Database {
 
 		bufferedWriters = getBufferedWriters(append);
 
+		// export the MAC DB
 		for(Object o : accessPoints.keySet()) {
 			mac = (String) o;
 			bw = bufferedWriters.get(mac);
@@ -108,6 +120,22 @@ public class Database {
 			} catch(Exception e) {
 				e.printStackTrace();
 			}
+		}
+		
+		// export the locESSIDs
+		File locESSIDFile = new File (databaseDir, locSSIDFileName);
+		try{
+			bw = new BufferedWriter(new FileWriter(locESSIDFile,append));
+			for (String loc : locSSIDs.keySet()) {
+				bw.write(loc + " " + locSSIDs.get(loc) + "\n");
+			}
+			bw.flush();
+			bw.close();
+		} catch (Exception e) {
+			if(Debug.on)
+				Debug.println(ModuleName, Debug.WARNING,
+							  "Can't export locESSID to file " + locESSIDFile);
+			e.printStackTrace();
 		}
 	}
 
@@ -138,6 +166,11 @@ public class Database {
 	}
 
 
+	/*
+	 * Never called this directly
+	 * PRE: databaseDir MUST be valid
+	 * 
+	 */
 	protected void importDB() {
 		if(Debug.on)
 			Debug.println(ModuleName, Debug.INFO, "Loading Database");
@@ -157,6 +190,7 @@ public class Database {
 		SortedVector<String> macs = null;
 		TreeMap<String,Double> readingSet = new TreeMap<String,Double>();
 
+		// import MAC DB
 		for(String mac : dbFiles.keySet()) {
 			if(Debug.on) Debug.println(ModuleName, Debug.EXTRAINFO,
 									   "Loading mac: " + mac);
@@ -209,6 +243,39 @@ public class Database {
 									   "Adding Measurement: " +
 									   measurement.toString());
 			viewPoints.add(measurement);
+		}
+				
+		// import the locESSIDs
+		File locESSIDFile = new File (databaseDir, locSSIDFileName);
+		try{
+			BufferedReader br = new BufferedReader(new FileReader(locESSIDFile));
+			while (true) {
+				String line = br.readLine();
+				String loc, essid;
+				if (line == null) break;
+				line = line.trim();
+				if (line.startsWith("#")) continue;
+				StringTokenizer stn = new StringTokenizer (line);
+				if (stn.hasMoreTokens()) loc = stn.nextToken();
+				else {
+					if(Debug.on) Debug.println(ModuleName, Debug.WARNING, 
+											   "Parsing error in " + locESSIDFile);
+					continue;
+				}
+				if (stn.hasMoreTokens()) essid = stn.nextToken();
+				else {
+					if(Debug.on) Debug.println(ModuleName, Debug.WARNING, 
+											   "Parsing error in " + locESSIDFile);
+					continue;
+				}
+				locSSIDs.put(loc, essid);
+			}
+			br.close();
+		} catch (Exception e) {
+			if(Debug.on)
+				Debug.println(ModuleName, Debug.WARNING,
+							  "Can't export locESSID to file " + locESSIDFile);
+			e.printStackTrace();
 		}
 	}
 
