@@ -4,11 +4,21 @@ import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 import panoply.event.*;
 import panoply.iface.Interface;
+import panoply.location.RawTextDatabase;
+import panoply.location.SemanticLocationMapper;
 import panoply.sphere.*;
 import panoply.utils.*;
+import panoply.utils.debug.Debug;
 
 public class SmartPartyMasterApplication extends SphereApp implements Runnable {
+	static String ModuleName = "SmartPartyMasterApplication";
 	
+	// location and map name for the SmartParty
+	static String SmartPartyDBStringTag = "LocationMapperSmartPartyDBName";
+	private static String DefaultDatabaseName = "spdb";
+	private static String DefaultDatabaseDirName = "./";
+	protected String databaseDirName;
+	protected String databaseName; 
 	
 	PriorityBlockingQueue queue = new PriorityBlockingQueue();
 	
@@ -17,6 +27,11 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
         initialize(this);
         setSphereApp(this);
 		setAppName("SmartPartyMasterApplication");
+
+		databaseDirName = SpherePrefs.getProperty(SemanticLocationMapper.DefaultDBDirStringTag,
+												  DefaultDatabaseDirName);
+		databaseName = SpherePrefs.getProperty(SmartPartyDBStringTag, DefaultDatabaseName);
+		
 		//try { Thread.sleep(2000); } catch (InterruptedException ie) {}
 		Thread interfaceThread = new Thread(sphereappname + ": InterfaceThread") {
 			public void run() {
@@ -116,15 +131,46 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 						queue.wait();
 					} catch(InterruptedException ie) {}
 				} else {
-					
 					if(evt.getTypeVal() == EventType.MEMBERSHIP) {
-						System.out.println("Received a MEMBERSHIP event");
+						handleClientMembershipEvent (evt);
 					}
 				}
 			}
 		
 		}
 		//check queue for incoming events
+	}
+	
+	/*
+	 * 
+	 * Handle all Membership event from client (SPUDA)
+	 * 
+	 */
+	protected void handleClientMembershipEvent (Event event) {
+		System.out.println("Received a MEMBERSHIP event");
+		if (event.getSubTypeVal() == EventSubType.REGISTER) {
+			//first time user
+			provideMapToClient ((MemberEvent) event);	// push the map to the new member
+		}
+	}
+	
+	/*
+	 * Provide map to client SPUDA by sending map as an AddLocationDBEvent
+	 * wraped inside a directed event to that client
+	 */
+	protected void provideMapToClient (MemberEvent event) {
+		// load the SP DB
+	    RawTextDatabase rawDB = new RawTextDatabase (databaseDirName,databaseName);
+		rawDB.importDB();
+		AddLocationDBEvent newEvent = new AddLocationDBEvent (rawDB);
+
+		// set up the path 
+        SphereID[] path = new SphereID[1];
+        path[0] = event.getSphereHandle().getSphereid();	// the source of the membership
+        DirectedEvent newDirectedEvent = new DirectedEvent(newEvent,path);        
+		localsphere.queueEvent(newDirectedEvent);
+		if(Debug.on)
+			Debug.println(ModuleName, Debug.DETAIL, "Provided map to client");
 	}
 	
 	public static void main(String args[]) {
