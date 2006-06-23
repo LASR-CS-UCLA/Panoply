@@ -6,6 +6,7 @@ package panoply.apps.smartparty;
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.text.DateFormat;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.concurrent.PriorityBlockingQueue;
 
@@ -14,8 +15,11 @@ import panoply.event.EventMatcher;
 import panoply.event.EventType;
 import panoply.event.RegistryEvent;
 import panoply.iface.Interface;
+import panoply.sphere.Sphere;
 import panoply.sphere.SphereApp;
 import panoply.sphere.SphereID;
+import panoply.vouchers.Voucher;
+import panoply.vouchers.VoucherManager;
 
 /**
  * @author vrama
@@ -29,6 +33,7 @@ import panoply.sphere.SphereID;
 public class SmartPartyInitApp extends SphereApp {
     
     PriorityBlockingQueue queue = new PriorityBlockingQueue();
+    static SmartPartyInitApp spia;
 
     /**
      * 
@@ -54,6 +59,22 @@ public class SmartPartyInitApp extends SphereApp {
         }
     }
 
+    private void createInvitationVoucher(SphereID destid, Date sdate, Date edate, String name)
+    {
+        String mac = "00:13:D4:68:D5:A6";
+        String essid = "panoply";
+        String inetaddr = "I:192.168.1.1:1066";
+        Voucher v = null;
+        try{
+            VoucherManager.spherePassword = ("panoply").toCharArray();
+            v = VoucherManager.createVoucherWithNetworkInfo(spia.localsphere.getLocalsphereid(), destid, sdate, edate,
+                    spia.localsphere.getLocalsphereid().getReadablename(), mac, essid, null, inetaddr, name);
+            VoucherManager.storeVoucher(name, v);
+            VoucherManager.updateIndex(name,v);
+        } catch(IOException ioe) {ioe.printStackTrace();}
+          catch(ClassNotFoundException cnfe) {cnfe.printStackTrace();}
+    }
+    
     private static byte[] readLine()
     throws IOException
     {
@@ -73,19 +94,26 @@ public class SmartPartyInitApp extends SphereApp {
     public static void main(String args[])
     throws IOException
     {
+        Calendar c = Calendar.getInstance();
+        spia = new SmartPartyInitApp();
         System.out.print("Enter Start Date (mm/dd/yyyy): " );
         String sDate = new String(readLine());
         Date startDate = new Date(); 
         System.out.print("Enter End Date (mm/dd/yyyy): " );
-        String endDate = new String(readLine());
+        String eDate = new String(readLine());
+        Date endDate = new Date(startDate.getTime() + 1000000000); 
         System.out.print("Enter number of guests: ");
-        int nguests = Integer.parseInt(new String(readLine()));
-        SphereID[] gids = new SphereID[nguests];
-        for(int i=0;i<nguests;i++)
+        int nguests = Integer.parseInt((new String(readLine())).trim());
+        if(nguests > 0)
         {
-            System.out.print("Enter Guest " + i + " Sphere Name: ");
-            gids[i] = new SphereID(new String(readLine()));
+            SphereID[] gids = new SphereID[nguests];
+            for(int i=0;i<nguests;i++)
+            {
+                System.out.print("Enter Guest " + i + " Sphere Name: ");
+                gids[i] = new SphereID(new String(readLine()));
+                spia.createInvitationVoucher(gids[i],startDate,endDate, "LASR Party " + i);
+            }
         }
-        
+        spia.localsphere.shutdown();
     }
 }

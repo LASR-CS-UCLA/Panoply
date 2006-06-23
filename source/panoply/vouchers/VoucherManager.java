@@ -13,7 +13,9 @@ import java.io.ObjectOutputStream;
 import java.security.KeyStore;
 import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
+import java.security.PrivateKey;
 import java.security.PublicKey;
+import java.security.UnrecoverableKeyException;
 import java.security.cert.Certificate;
 import java.util.Date;
 import java.util.Enumeration;
@@ -29,12 +31,55 @@ import panoply.utils.debug.Debug;
 public class VoucherManager
 {
     static final String ModuleName = "VoucherManager";
-    static char[] spherePassword;
+    public static char[] spherePassword;
     static SphereManager smObject;
     static PolicyManager pmHandle;
     static Hashtable<String,Voucher> vouchRep = new Hashtable<String,Voucher>();
     static Hashtable<String,Vector> networkSphereMap = new Hashtable<String,Vector>();
     static Hashtable<String,Vector> sphereVoucherMap = new Hashtable<String,Vector>();
+    
+    private static Voucher signVoucher(Voucher v)
+    {
+        KeyStore ks = null;
+        FileInputStream fis = null;
+        try {
+            ks = KeyStore.getInstance(KeyStore.getDefaultType());
+            try {
+                try {
+                    fis = new FileInputStream("PanoplyKeyStore");
+                    ks.load(fis, spherePassword);
+                } catch (FileNotFoundException fnfe) {
+                        try {
+                            ks.load(null, null);
+                        } catch (IOException ie) {
+                            ie.printStackTrace();
+                        }
+                    }
+                } catch (java.security.cert.CertificateException ce) {
+                    ce.printStackTrace();
+                } finally {
+                    if (fis != null)
+                        fis.close();
+                }
+                Enumeration e = ks.aliases();
+                String als = "";
+                if(e.hasMoreElements())
+                    als = (e.nextElement()).toString();
+                PrivateKey prk = (PrivateKey)(ks.getKey(als,spherePassword));
+                v.sign(prk);
+        } catch (NoSuchAlgorithmException NSAE) {
+            if(Debug.on) Debug.println(ModuleName,Debug.WARNING,"SSLContext cannot find JSSE protocols!");
+            NSAE.printStackTrace();
+        } catch (KeyStoreException kse) {
+            kse.printStackTrace();
+        } catch (UnrecoverableKeyException uke) {
+            uke.printStackTrace();
+        } catch (IOException ioe) {
+            ioe.printStackTrace();
+        }
+        
+        return v;
+    }
     
     public static boolean validVoucher(Voucher v, String loc, String neg)
     {
@@ -90,49 +135,103 @@ public class VoucherManager
             return false;
     }
     
-    // wpaKey: Typically 256 bit key, or 32 bytes
-    public static void addNetworkInfoToVoucher(Voucher v, String spname, String mac, String essid, byte[] wpaKey)
+    // wpaKey: Typically 256 bit key, or 32 bytes; joinid: Either G:sphereGroupID or I:InetAddrAndPort
+    public static void addNetworkInfoToVoucher(Voucher v, String spname, String mac, String essid, byte[] wpaKey,
+            String joinid, String usertext)
     throws IOException, ClassNotFoundException
     {
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         ObjectOutputStream oos = new ObjectOutputStream (baos);
-        oos.writeObject(spname);
-        oos.writeObject(mac);
-        oos.writeObject(essid);
-        oos.writeObject(wpaKey);
+        oos.writeObject(new Integer(1));
+        if(spname == null)
+            oos.writeObject("");
+        else
+            oos.writeObject(spname);
+        if(mac == null)
+            oos.writeObject("");
+        else
+            oos.writeObject(mac);
+        if(essid == null)
+            oos.writeObject("");
+        else
+            oos.writeObject(essid);
+        if(wpaKey == null)
+        {
+            byte[] b = new byte[0];
+            oos.writeObject(b);
+        }
+        else
+            oos.writeObject(wpaKey);
+        if(joinid == null)
+            oos.writeObject("");
+        else
+            oos.writeObject(joinid);
+        if(usertext == null)
+            oos.writeObject("");
+        else
+            oos.writeObject(usertext);
         v.appendSubField(VoucherOptions.NETWORK,baos.toByteArray());
     }
     
-    public static void addNetworkInfoToVoucher(Voucher v, String spname[], String mac[], String essid[], byte[][] wpaKey)
+    public static void addNetworkInfoToVoucher(Voucher v, String spname[], String mac[], String essid[], byte[][] wpaKey,
+            String joinid[], String usertext[])
     throws IOException, ClassNotFoundException
     {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        ObjectOutputStream oos = new ObjectOutputStream (baos);
+        oos.writeObject(new Integer(spname.length));
         for(int i=0;i<spname.length;i++)
         {
-            ByteArrayOutputStream baos = new ByteArrayOutputStream();
-            ObjectOutputStream oos = new ObjectOutputStream (baos);
-            oos.writeObject(spname);
-            oos.writeObject(mac);
-            oos.writeObject(essid);
-            oos.writeObject(wpaKey);
-            v.appendSubField(VoucherOptions.NETWORK,baos.toByteArray());
+            if(spname == null || spname[i] == null)
+                oos.writeObject("");
+            else
+                oos.writeObject(spname[i]);
+            if(mac == null || mac[i] == null)
+                oos.writeObject("");
+            else
+                oos.writeObject(mac[i]);
+            if(essid == null || essid[i] == null)
+                oos.writeObject("");
+            else
+                oos.writeObject(essid[i]);
+            if(wpaKey == null || wpaKey[i] == null)
+            {
+                byte[] b = new byte[0];
+                oos.writeObject(b);
+            }
+            else
+                oos.writeObject(wpaKey[i]);
+            if(joinid == null || joinid[i] == null)
+                oos.writeObject("");
+            else
+                oos.writeObject(joinid[i]);
+            if(usertext == null || usertext[i] == null)
+                oos.writeObject("");
+            else
+                oos.writeObject(usertext[i]);
         }
+        v.appendSubField(VoucherOptions.NETWORK,baos.toByteArray());
     }
     
     public static SocialVoucher createVoucherWithNetworkInfo(SphereID ver, SphereID vee, Date start, Date end,
-            String spname, String mac, String essid, byte[] wpaKey)
+            String spname, String mac, String essid, byte[] wpaKey, String joinid, String usertext)
     throws IOException, ClassNotFoundException
     {
         SocialVoucher sv = new SocialVoucher(start,end,ver.toString(),vee.toString(),"");
-        addNetworkInfoToVoucher(sv,spname,mac,essid,wpaKey);
+        addNetworkInfoToVoucher(sv,spname,mac,essid,wpaKey,joinid,usertext);
+        sv.appendSubField(VoucherOptions.CERTIFICATE,new String("socialSphere('" + joinid + "')").getBytes());
+        sv = (SocialVoucher) signVoucher(sv);
         return sv;
     }
     
     public static SocialVoucher createVoucherWithNetworkInfo(SphereID ver, SphereID vee, Date start, Date end,
-            String spname[], String mac[], String essid[], byte[][] wpaKey)
+            String spname[], String mac[], String essid[], byte[][] wpaKey, String joinid[], String usertext[])
     throws IOException, ClassNotFoundException
     {
         SocialVoucher sv = new SocialVoucher(start,end,ver.toString(),vee.toString(),"");
-        addNetworkInfoToVoucher(sv,spname,mac,essid,wpaKey);
+        addNetworkInfoToVoucher(sv,spname,mac,essid,wpaKey,joinid,usertext);
+        sv.appendSubField(VoucherOptions.CERTIFICATE,new String("socialSphere('" + joinid[0] + "')").getBytes());
+        sv = (SocialVoucher) signVoucher(sv);
         return sv;
     }
     
@@ -140,34 +239,45 @@ public class VoucherManager
     {
         Vector ret = new Vector(0,1);
         Vector spnames = networkSphereMap.get(mac);
+        if(spnames == null)
+            return ret;
         for(int i=0;i<spnames.size();i++)
         {
             Vector vnames = sphereVoucherMap.get(spnames.elementAt(i));
             for(int j=0;j<vnames.size();j++)
             {
-                StringTokenizer st = new StringTokenizer(vnames.elementAt(j).toString(),":");
-                st.nextToken();
+                //StringTokenizer st = new StringTokenizer(vnames.elementAt(j).toString(),":");
+                //st.nextToken();
                 try{
-                    FileInputStream fis = new FileInputStream("vouchers/" + st.nextToken());
+                    /*FileInputStream fis = new FileInputStream("vouchers/" + st.nextToken());
                     ObjectInputStream ois = new ObjectInputStream(fis);
                     Voucher v = (Voucher) ois.readObject();
                     ois.close();
-                    fis.close();
+                    fis.close();*/
+                    Voucher v = vouchRep.get(vnames.elementAt(j).toString());
                     byte[] netInfo = v.getSubField(VoucherOptions.NETWORK);
                     if(netInfo == null)
                         continue;
                     ByteArrayInputStream bais = new ByteArrayInputStream(netInfo);
-                    ois = new ObjectInputStream(bais);
-                    String spname = ois.readObject().toString();
-                    String macadd = ois.readObject().toString();
-                    String essid = ois.readObject().toString();
-                    byte[] wpaKey = (byte[]) ois.readObject();
-                    if(spname.equals(spnames.elementAt(i)))
+                    ObjectInputStream ois = new ObjectInputStream(bais);
+                    int num = ((Integer) ois.readObject()).intValue();
+                    for(int k=0;k<num;k++)
                     {
-                        Vector vec = new Vector(2,0);
-                        vec.addElement(essid);
-                        vec.addElement(wpaKey);
-                        ret.addElement(vec);
+                        String spname = ois.readObject().toString();
+                        String macadd = ois.readObject().toString();
+                        String essid = ois.readObject().toString();
+                        byte[] wpaKey = (byte[]) ois.readObject();
+                        String joinid = ois.readObject().toString();
+                        String usertext = ois.readObject().toString();
+                        if(spname.equals(spnames.elementAt(i)) && macadd.equals(mac))
+                        {
+                            Vector vec = new Vector(2,0);
+                            vec.addElement(essid);
+                            vec.addElement(wpaKey);
+                            vec.addElement(joinid);
+                            vec.addElement(usertext);
+                            ret.addElement(vec);
+                        }
                     }
                 } catch(FileNotFoundException fnfe)
                 {
@@ -192,7 +302,7 @@ public class VoucherManager
             {
                 /* INDEX file contains the following:
                  * A hash table mapping network (MAC) address to relevant spheres and voucher names (mapped to file names)
-                 * format :- {<MAC><nl>{<SN><nl><sub-separator>{<VN><nl>}*}*<separator>}*
+                 * format :- {<MAC><nl>{<SN><nl>{<VN><nl>}*<sub-separator>}*<separator>}*
                  */
                 File find = new File("vouchers/index");
                 if(find.exists())
@@ -228,7 +338,7 @@ public class VoucherManager
                                     flag1 = true;
                                     break;
                                 }
-                                if(o.toString().trim().equals("<SEP"))
+                                if(o.toString().trim().equals("<SEP>"))
                                     break;
                                 String spname = new String(o.toString().trim());
                                 spnames.addElement(spname);
@@ -243,7 +353,7 @@ public class VoucherManager
                                         flag2 = true;
                                         break;
                                     }
-                                    if(o.toString().trim().equals("<SUB-SEP>") || o.toString().trim().equals("<SEP"))
+                                    if(o.toString().trim().equals("<SUB-SEP>") || o.toString().trim().equals("<SEP>"))
                                         break;
                                     String vname = new String(o.toString().trim());
                                     vnames.addElement(vname);
@@ -272,7 +382,7 @@ public class VoucherManager
                 String[] vlist = vdir.list();
                 for(int i=0;i<vlist.length;i++)
                 {
-                    if((vlist[i]).equals("index"))
+                    if((vlist[i]).equals("index") || (new File(vlist[i])).isDirectory())
                         continue;
                     FileInputStream fis = new FileInputStream("vouchers/" + vlist[i]);
                     ObjectInputStream ois = new ObjectInputStream(fis);
@@ -319,6 +429,81 @@ public class VoucherManager
         } catch(IOException ioe) {ioe.printStackTrace();}
     }
     
+    public static void updateIndex(String name, Voucher v)
+    throws IOException, ClassNotFoundException
+    {
+        byte[] netInfo = v.getSubField(VoucherOptions.NETWORK);
+        if(netInfo == null)
+            return;
+        ByteArrayInputStream bais = new ByteArrayInputStream(netInfo);
+        ObjectInputStream ois = new ObjectInputStream(bais);
+        int num = ((Integer) ois.readObject()).intValue();
+        for(int k=0;k<num;k++)
+        {
+            String spname = ois.readObject().toString();
+            String macadd = ois.readObject().toString();
+            Vector vlist = sphereVoucherMap.get(spname);
+            if(vlist == null)
+                vlist = new Vector(0,1);
+            vlist.addElement(name);
+            sphereVoucherMap.put(spname,vlist);
+            Vector slist = networkSphereMap.get(macadd);
+            if(slist == null)
+                slist = new Vector(0,1);
+            slist.addElement(spname);
+            networkSphereMap.put(macadd,slist);
+        }
+        ois.close();
+        bais.close();
+        saveIndexToFile();
+    }
+    
+    public static void saveIndexToFile()
+    throws IOException, ClassNotFoundException
+    {
+        File vdir = new File("vouchers");
+        if(!(vdir.exists()))
+            vdir.mkdirs();
+        FileOutputStream fos = new FileOutputStream("vouchers/index");
+        ObjectOutputStream oos = new ObjectOutputStream(fos);
+        Enumeration e = networkSphereMap.keys();
+        while(e.hasMoreElements())
+        {
+            String mac = e.nextElement().toString();
+            oos.writeObject(mac);
+            Vector spnames = networkSphereMap.get(mac);
+            if(spnames == null)
+            {
+                oos.writeObject("<SEP>");
+                continue;
+            }
+            for(int i=0;i<spnames.size();i++)
+            {
+                String spname = spnames.elementAt(i).toString();
+                oos.writeObject(spname);
+                Vector vnames = sphereVoucherMap.get(spname);
+                if(vnames == null)
+                {
+                    if(i == spnames.size() -1)
+                        oos.writeObject("<SEP>");
+                    else
+                        oos.writeObject("<SUB-SEP>");
+                    continue;
+                }
+                for(int j=0;j<vnames.size();j++)
+                {
+                    String vname = vnames.elementAt(j).toString();
+                    oos.writeObject(vname);
+                }
+                if(i == spnames.size() -1)
+                    oos.writeObject("<SEP>");
+                else
+                    oos.writeObject("<SUB-SEP>");
+            }
+        }
+        oos.close();
+        fos.close();
+    }
     public static Voucher retreiveVoucher(String name)
     {
         Voucher retv = vouchRep.get(name);
