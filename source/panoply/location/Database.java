@@ -25,7 +25,7 @@ import panoply.utils.SortedVector;
 
 public class Database {
 	final static String ModuleName = "Database";
-	public static String locSSIDFileName = "locssids"; 
+	public static String LocSSIDFileName = "locssids"; 
 
 	File databaseDir;
 	String databaseDirName;
@@ -122,11 +122,18 @@ public class Database {
 		}
 		
 		// export the locESSIDs
-		File locESSIDFile = new File (databaseDir, locSSIDFileName);
+		File locESSIDFile = new File (databaseDir, LocSSIDFileName);
+		exportLocESSIDs (locESSIDFile, append, locSSIDs);
+	}
+	
+	/*
+	 * Export locESSID from HashTable locssid to file
+	 */
+	public static void exportLocESSIDs (File locESSIDFile, boolean append, HashMap<String, String> locssid) {
 		try{
-			bw = new BufferedWriter(new FileWriter(locESSIDFile,append));
-			for (String loc : locSSIDs.keySet()) {
-				bw.write(loc + " " + locSSIDs.get(loc) + "\n");
+			BufferedWriter bw = new BufferedWriter(new FileWriter(locESSIDFile,append));
+			for (String loc : locssid.keySet()) {
+				bw.write(loc + " " + locssid.get(loc) + "\n");
 			}
 			bw.flush();
 			bw.close();
@@ -137,6 +144,7 @@ public class Database {
 			e.printStackTrace();
 		}
 	}
+		
 
 	/*
 	 * databaseDir MUST be valid
@@ -245,7 +253,14 @@ public class Database {
 		}
 				
 		// import the locESSIDs
-		File locESSIDFile = new File (databaseDir, locSSIDFileName);
+		File locESSIDFile = new File (databaseDir, LocSSIDFileName);
+		importLocESSIDs (locESSIDFile, locSSIDs);
+	}
+	
+	/*
+	 * Import locESSID from files to the HashTable locssid
+	 */
+	public static void importLocESSIDs (File locESSIDFile, HashMap<String, String> locssid) {
 		try{
 			BufferedReader br = new BufferedReader(new FileReader(locESSIDFile));
 			while (true) {
@@ -267,13 +282,13 @@ public class Database {
 											   "Parsing error in " + locESSIDFile);
 					continue;
 				}
-				locSSIDs.put(loc, essid);
+				locssid.put(loc, essid);
 			}
 			br.close();
 		} catch (Exception e) {
 			if(Debug.on)
 				Debug.println(ModuleName, Debug.WARNING,
-							  "Can't export locESSID to file " + locESSIDFile);
+							  "Can't import locESSID from file " + locESSIDFile);
 			e.printStackTrace();
 		}
 	}
@@ -408,7 +423,6 @@ public class Database {
 
 		measurement.addReading(mac, rssi, location);
 	}
-
 
 	public Set<String> listLocations() {
 		return locationScenes.keySet();

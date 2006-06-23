@@ -7,20 +7,19 @@
 package panoply.location;
 
 import java.io.*;
+import java.util.HashMap;
 import java.util.Vector;
 
 import panoply.utils.debug.Debug;
 
 public class RawTextDatabase implements Serializable {
-	/**
-	 * 
-	 */
 	private static final long serialVersionUID = -8506580100315410717L;
 	final static String ModuleName = "RawTextDatabase";
 	final static String DefaultDBName = "UnknownDB";
 	
 	Vector MACAddressList;	// filenames (in the database dir)
 	Vector MACTraceList;	// content of each file (in the database dir)
+	HashMap<String, String> locSSIDs;
 	
 	protected String databaseDirName;	// directory contains all the DB
 	protected String databaseName;	// unique name for this database, to distinguishe between different DB
@@ -40,6 +39,13 @@ public class RawTextDatabase implements Serializable {
 		for (int i=0; i<getNumberOfMAC(); i++) {
 			out.writeObject(MACTraceList.get(i));
 		}
+		
+		int numLoc = locSSIDs.size();
+		out.writeInt(numLoc);
+		for (String loc : locSSIDs.keySet()) {
+			out.writeObject(loc);
+			out.writeObject(locSSIDs.get(loc));
+		}
 	}
 
 	private void readObject(java.io.ObjectInputStream in) 
@@ -58,6 +64,13 @@ public class RawTextDatabase implements Serializable {
 		for (int i=0; i<numMAC; i++) {
 			MACTraceList.add(i,in.readObject());
 		}
+		
+		int numLoc = in.readInt();
+		for (int i=0; i<numLoc; i++) {
+			String loc = (String) in.readObject();
+			String essid = (String) in.readObject();
+			locSSIDs.put(loc, essid);
+		}
 	}
 	
 	public RawTextDatabase () {
@@ -71,6 +84,7 @@ public class RawTextDatabase implements Serializable {
 	public void init (String dbdir, String dbname) {
 		MACAddressList = new Vector ();
 		MACTraceList = new Vector ();
+		locSSIDs = new HashMap<String, String>();
 		databaseDirName = dbdir;
 		databaseName = dbname;
 	}
@@ -126,14 +140,22 @@ public class RawTextDatabase implements Serializable {
 	 * Not thread safe
 	 */
 	public void importDB() {		
-		File dbDir = new File (databaseDirName + "/" + databaseName);
-		assert dbDir != null : "databaseDir != null";
+		File parentDBDir = new File (databaseDirName);
+		assert parentDBDir != null: "parentDBDir != null";
+		assert parentDBDir.isDirectory(): "parentDBDir.isDirectory()";
+		assert parentDBDir.canRead(): "parentDBDir.canRead()";
 
-		importDB(dbDir);
+		File subDBDir = new File(parentDBDir, databaseName);
+		assert subDBDir != null: "subDBDir != null";
+		assert subDBDir.isDirectory() :	"subDBDir.isDirectory()";
+		assert subDBDir.canRead(): "subDBDir.canRead()";
+		
+		importDB(subDBDir);
 	}
 	
 	/*
 	 * Not thread safe
+	 * PRE: dbDir MUST be correct
 	 */
 	public void importDB (File dbDir) {
 		if (Debug.on) 
@@ -145,12 +167,17 @@ public class RawTextDatabase implements Serializable {
 						  "Null dbDir");
 			return;
 		} else {
+			// import DB files
 			for(File f : dbDir.listFiles()) {
 				int index = f.getName().lastIndexOf(".db1");
 				if(index >=0) {
 					addMAC(f);
 				}
-			} // for
+			} // for			
+
+			// import the locESSIDs
+			File locESSIDFile = new File (dbDir, Database.LocSSIDFileName);
+			Database.importLocESSIDs (locESSIDFile, locSSIDs);
 		} // else	
 	}
 
@@ -172,9 +199,14 @@ public class RawTextDatabase implements Serializable {
 					"subDBDir.isDirectory() || subDBDir.mkdir()";
 		assert subDBDir.canWrite(): "subDBDir.canWrite()";
 
+		// export to DB files
 		for (int i=0; i<getNumberOfMAC(); i++) {
 			exportDB (subDBDir, i);
 		}	// for
+		
+		// export locESSID
+		File locESSIDFile = new File (subDBDir, Database.LocSSIDFileName);
+		Database.exportLocESSIDs (locESSIDFile, false, locSSIDs);
 	}
 	
 	/*
