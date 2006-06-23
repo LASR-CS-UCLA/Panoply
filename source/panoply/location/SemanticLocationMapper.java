@@ -32,7 +32,8 @@ import panoply.utils.SortedVector;
 
 public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	final static String ModuleName = "SemanticLocationMapper";
-	final static String DefaultDBStringTag = "LocationMapperDefaultDBName";
+	public final static String DefaultDBStringTag = "LocationMapperDefaultDBName";
+	public final static String DefaultDBDirStringTag = "LocationMapperTestAppDBdir";
 	final static String ERROR_MSG_NO_DEFINED_DB = "Pleade define a default DB name in the property file "+DefaultDBStringTag;
 	final static String ERROR_MSG_NO_DEFINED_DBDIR = "Pleade define a default DB Dir name in the property file";
 
@@ -105,8 +106,9 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		timeout = SpherePrefs.getIntProperty("SemanticLocationMapperTimeout",
 											 (int) windowSize);
 
-		databaseDirName = SpherePrefs.getProperty("LocationMapperTestAppDBdir",
+		databaseDirName = SpherePrefs.getProperty(DefaultDBDirStringTag,
 												  defaultDatabaseDirName);
+		defaultDBName = SpherePrefs.getProperty(DefaultDBStringTag, null);
 
 		version = SpherePrefs.getIntProperty("SemanticLocationMapperVersion",
 											 0);
@@ -126,8 +128,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		if (Debug.on)
 			Debug.println(ModuleName, Debug.DETAIL, "declaring database");
 
-		defaultDBName = SpherePrefs.getProperty(DefaultDBStringTag);
-		
+		// following code must be executed only after calling the init()
 		synchronized(dbLock) {
 			dbList = new Vector();
 			if (defaultDBName == null) {
