@@ -58,7 +58,8 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
             }
             else {
                 
-                    if(evt.getTypeVal() == EventType.LOCATION) {
+                    if(evt.getTypeVal() == EventType.LOCATION && 
+                    		((evt.getSubTypeVal()==EventSubType.UPDATE) || (evt.getSubTypeVal()==EventSubType.REFRESH))) {
                         String locinfo[] = (String []) evt.attachment;
                         boolean defaultdb = (sm!=null) && (sm.semanticlocationmapper!=null)
                     	&& sm.semanticlocationmapper.isDefaultDB(locinfo[2]);

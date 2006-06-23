@@ -75,6 +75,10 @@ public class RawTextDatabase implements Serializable {
 		databaseName = dbname;
 	}
 	
+	public void setDatabaseName (String dbname) {
+		databaseName = dbname;
+	}
+	
 	public void addMAC (String macaddress, String mactrace) {
 		MACAddressList.add(MACAddressList.size(), macaddress);
 		MACTraceList.add(MACTraceList.size(),mactrace);
@@ -156,40 +160,35 @@ public class RawTextDatabase implements Serializable {
 	public void exportDB(String dbDirName, String dbname) {
 		databaseDirName = dbDirName;
 		databaseName = dbname;
+		
+		File parentDBDir = new File (databaseDirName);
+		assert parentDBDir != null: "parentDBDir != null";
+		assert parentDBDir.isDirectory(): "parentDBDir.isDirectory()";
+		assert parentDBDir.canWrite(): "parentDBDir.canWrite()";
 
-		System.out.println("FUCK");
-		
-		File dbDir = new File (databaseDirName + "/" + databaseName);
-		assert dbDir != null : "databaseDir != null";
-		
-		if (!dbDir.exists()) {
-			dbDir.mkdir();
-		}
-		
-		if (!dbDir.isDirectory()) {
-			if (Debug.on) 
-				Debug.println(ModuleName, Debug.DETAIL, 
-						  "Cannot create DB directory "+dbDir.getAbsolutePath());
-			
-		} else {
-			for (int i=0; i<getNumberOfMAC(); i++) {
-				exportDB (i);
-			}	// for
-		} // else
+		File subDBDir = new File(parentDBDir, databaseName);
+		assert subDBDir != null: "subDBDir != null";
+		assert subDBDir.isDirectory() || subDBDir.mkdir():
+					"subDBDir.isDirectory() || subDBDir.mkdir()";
+		assert subDBDir.canWrite(): "subDBDir.canWrite()";
+
+		for (int i=0; i<getNumberOfMAC(); i++) {
+			exportDB (subDBDir, i);
+		}	// for
 	}
 	
 	/*
 	 * Not thread safe
+	 * PRE: subDBDir MUST be valid (called from other exportDB method)
 	 * 
 	 */
-	protected void exportDB (int macindex) {
+	protected void exportDB (File subDBDir, int macindex) {
 		if (macindex >= getNumberOfMAC()) return;
 		String filename = this.getMACAddressAt(macindex);
 		if (filename==null) return;
 		String trace = this.getMACTraceAt(macindex);
 		if (trace==null) return;
-		File file = new File (databaseDirName + "/" + databaseName 
-						+ "/" + filename);
+		File file = new File (subDBDir, filename);
 		try {
 			PrintWriter outputfile = new PrintWriter(new BufferedWriter (new FileWriter(file)));
 			outputfile.print(trace);

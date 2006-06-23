@@ -11,4 +11,8 @@ public class AddLocationDBEvent extends LocationEvent {
 		super (EventSubType.ADDLOCDB);
 		attachment = db; 
 	}
+	
+	public RawTextDatabase getRawDatabase () {
+		return (RawTextDatabase) attachment;
+	}
 }

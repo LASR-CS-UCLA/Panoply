@@ -10,7 +10,8 @@ import analyzer.event.AnalyzerEvent;
 import analyzer.trace.PanoplyTraceLogger;
 import analyzer.utils.StackOps;
 
-
+import analyzer.trace.*;
+import analyzer.event.*;
 
 import panoply.sphere.SphereAppChannel;
 import panoply.sphere.SphereHandle;
@@ -74,10 +75,10 @@ public class EventProcessor implements Runnable {
      * 
      * Event are queued to the EventProcessors queue through this method.
      */
-    public void queueEvent(Event event) {
-		
+    public void queueEvent(Event event) {		
 		synchronized(eventQueue) {
-		
+			// added by NAM
+			// if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEvent(event, null, null, AnalyzerEvent.EVENTSTATUS_QUEUE);
             eventQueue.offer(event); //add the incoming event into the queue
             eventQueue.notifyAll(); //notify any waiting threads
         }
@@ -336,12 +337,12 @@ public class EventProcessor implements Runnable {
                                         //if(Debug.on) Debug.println("EventProcessor: touching iterator for " + event.getType() +","+event.getSubType() + " with event " + event.getUniqueID());
 
                                         EventReceiver er = (EventReceiver) rcvriterator.next();
-                                        if(Debug.on) Debug.print("EventProcessor",Debug.DETAIL, "Dispatching event of type " + EventType.getName(event.type.val) + " to " + er);
+                                        if(Debug.on) Debug.print("EventProcessor",Debug.DETAIL, "Dispatching event of type " + EventType.getName(event.type.val)+","+event.getSubType()  + " to " + er);
                                        //if(event.producingobject != null) {
                                          //   if(Debug.on) Debug.println("EventProcessor: Producer is " + event.producingobject.hashCode());
                                         //}
                                         if(er == event.producingobject) {
-                                            //if(Debug.on) Debug.println("EventProcessor: Producer is consumer, skipping.");    
+                                            // if(Debug.on) Debug.println("EventProcessor: Producer is consumer, skipping.");    
                                             continue;
                                         }
 										

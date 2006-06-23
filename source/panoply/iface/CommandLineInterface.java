@@ -18,6 +18,8 @@ import panoply.sphere.SphereID;
 import panoply.sphere.SphereManager;
 import panoply.sphere.SpherePrefs;
 import panoply.spherecrafter.SphereCrafter;
+import panoply.location.RawTextDatabase;
+import panoply.event.scopes.TtlEventScope;
 import panoply.utils.debug.Debug;
 
 
@@ -28,7 +30,8 @@ public class CommandLineInterface extends Interface {
     protected EventReceiver er;
 	int n = 0;
 	String cmds[] = new String [] { "shutdown", "threads", "connect", "addrelation", 
-			"reloadprefs", "reloaddb", "listdb", "removedb", "defaultdb", 
+			"reloadprefs", 
+			"reloaddb", "listdb", "removedb", "defaultdb", "renamedb", 
 			"relations", "disconnect", 
 			"location", "interests" , "policy", "createsphere"};
 	
@@ -131,6 +134,26 @@ public class CommandLineInterface extends Interface {
 		    	out.println("Removing DB "+databaseName);
 				slm.removeDB(slm.getDatabaseDirName(), databaseName);	// use default dirname and new db name
 		    }
+			return;
+     	} else if (s.startsWith("copydb")) {
+     		StringTokenizer st = new StringTokenizer (s);
+     		if (st.hasMoreTokens()) st.nextToken();
+     		else return;
+     		String databaseName1, databaseName2;
+     		if (st.hasMoreTokens()) databaseName1 = st.nextToken();
+     		else return;
+     		if (st.hasMoreTokens()) databaseName2 = st.nextToken();
+     		else return;
+		    SemanticLocationMapper slm =SpherePrefs.getMainSphere().getSpheremgr().semanticlocationmapper;
+		    assert (slm!=null);
+		    out.println("Copying "+databaseName1+" to "+databaseName2);
+		    RawTextDatabase rawDB = new RawTextDatabase (slm.getDatabaseDirName(),databaseName1);
+			rawDB.importDB();
+			rawDB.setDatabaseName(databaseName2);
+			AddLocationDBEvent event = new AddLocationDBEvent (rawDB);
+			// event.setScope(new TtlEventScope (1));
+			sa.queueEvent(event);
+			out.println (event);
 			return;
      	} else if (s.startsWith("defaultdb")) {
      		String databaseName = s.replaceFirst("defaultdb","").trim();

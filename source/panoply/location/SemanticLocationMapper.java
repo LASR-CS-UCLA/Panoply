@@ -264,7 +264,8 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	}
 	
 	public int[] getEventInterest() {
-		return new int[] { EventType.EXTERNAL, EventType.TIMEWARP };
+		return new int[] { EventType.EXTERNAL, EventType.TIMEWARP,
+				EventType.LOCATION};
 	}
 
 	public String[] getUserInterest() {
@@ -272,7 +273,8 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	}
 
 	public void queueEvent(Event event) {
-		if (event.getSubTypeVal() == EventSubType.DISCOVERY || event.getTypeVal() == EventType.TIMEWARP) {
+		if (event.getSubTypeVal() == EventSubType.DISCOVERY || event.getTypeVal() == EventType.TIMEWARP
+				|| event.getTypeVal() == EventType.LOCATION) {
 			synchronized (eventQueue) {
 				eventQueue.offer(event);
 				eventQueue.notifyAll();
@@ -397,7 +399,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 									  "event queue polling...");
 				}
 				if (Debug.on)
-					Debug.println(ModuleName, Debug.DETAIL, "Got Event of type " + EventType.getName(event.getTypeVal()));
+					Debug.println(ModuleName, Debug.DETAIL, "Got Event of type " + EventType.getName(event.getTypeVal()) + event.getSubTypeVal());
 			}
 			assert event != null : "event != null";
 			if(event.getTypeVal() == EventType.EXTERNAL) {
@@ -432,13 +434,29 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 					}
 				}
 			} else if(event.getTypeVal() == EventType.TIMEWARP) {
-				if(Debug.on) Debug.println("SemanticLocationMapper", Debug.DETAIL,"Resetting winner set (timewarp)");
+				if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,"Resetting winner set (timewarp)");
 				for (int c = 0; c < winnerSet.length; c++)
 					winnerSet[c] = "<init>";
+			} else if(event.getTypeVal() == EventType.LOCATION) {
+				processLocationEvent ((LocationEvent) event);
 			}
 		} // while
 		if (Debug.on)
 			Debug.println(ModuleName, Debug.INFO, ModuleName + " stopped");
+	}
+	
+	public void processLocationEvent (LocationEvent event) {
+		if (event.getSubTypeVal() == EventSubType.ADDLOCDB) {
+			AddLocationDBEvent e = (AddLocationDBEvent) event;
+			RawTextDatabase rawDB = e.getRawDatabase();
+			
+			// right now if the database name is existed in local
+			// machine, it will be overwritten
+			if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,"Receiving new DB map");
+			rawDB.exportDB(databaseDirName, rawDB.databaseName);
+		} else {
+			if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,"Receiving "+event);
+		}
 	}
 	
 	/*
