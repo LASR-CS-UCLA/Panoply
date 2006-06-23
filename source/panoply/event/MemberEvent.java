@@ -1,5 +1,6 @@
 package panoply.event;
 
+import panoply.sphere.SphereHandle;
 
 /*
  * Created on Feb 13, 2005
@@ -38,6 +39,10 @@ public class MemberEvent extends Event {
         else if(status == FAILURE) this.subType.val = EventSubType.FAILURE;
         if(status == REGISTER) this.relationship = relationship;
         attachment = sh;
+    }
+    
+    public SphereHandle getSphereHandle () {
+    	return (SphereHandle) attachment;
     }
 	
 }
