@@ -151,9 +151,8 @@ public class CommandLineInterface extends Interface {
 			rawDB.importDB();
 			rawDB.setDatabaseName(databaseName2);
 			AddLocationDBEvent event = new AddLocationDBEvent (rawDB);
-			// event.setScope(new TtlEventScope (1));
+			event.setScope(new TtlEventScope (1));
 			sa.queueEvent(event);
-			out.println (event);
 			return;
      	} else if (s.startsWith("defaultdb")) {
      		String databaseName = s.replaceFirst("defaultdb","").trim();
