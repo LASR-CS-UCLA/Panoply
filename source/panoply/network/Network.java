@@ -15,6 +15,8 @@ public class Network implements Serializable {
 
     public static final int SPHERE = 0;
     public static final int IEEE80211 = 1;
+
+    public static final int DEFAULT_CHANNEL = 1;    // Temporary placeholder for channel to associate with in an ad hoc network
 	
     int networktype = SPHERE; 
     int channel = 0;
@@ -84,11 +86,35 @@ public class Network implements Serializable {
     }
 
     public Network(int type, String name, int chan, String addr) {
+        networktype=type;
+        networkname=name;
+        channel=chan;
+        macaddr = addr;
+        isInfrastructure = false;
+        touch();
+    }
+  
+    // This constructor is (currently) used by LNM after consulting the VoucherManager
+    public Network(int type, String name, int chan, String addr, byte[] keyb) {
     	networktype=type;
     	networkname=name;
     	channel=chan;
     	macaddr = addr;
+        key = new byte[keyb.length];
+        System.arraycopy(keyb,0,key,0,keyb.length);
+        isInfrastructure = false;
     	touch();
+    }
+  
+    // This constructor is (currently) used by LNM after consulting the VoucherManager
+    public Network(int type, String name, String addr, byte[] keyb) {
+        networktype=type;
+        networkname=name;
+        macaddr = addr;
+        key = new byte[keyb.length];
+        System.arraycopy(keyb,0,key,0,keyb.length);
+        isInfrastructure = true;
+        touch();
     }
   
     public Network(int type, String name, String macaddr, boolean isInfrastructure, boolean wepEnabled) {
