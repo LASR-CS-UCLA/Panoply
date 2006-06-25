@@ -445,13 +445,19 @@ public class VoucherManager
             Vector vlist = sphereVoucherMap.get(spname);
             if(vlist == null)
                 vlist = new Vector(0,1);
-            vlist.addElement(name);
-            sphereVoucherMap.put(spname,vlist);
+            if(!(vlist.contains(name)))
+            {
+                vlist.addElement(name);
+                sphereVoucherMap.put(spname,vlist);
+            }
             Vector slist = networkSphereMap.get(macadd);
             if(slist == null)
                 slist = new Vector(0,1);
-            slist.addElement(spname);
-            networkSphereMap.put(macadd,slist);
+            if(!(slist.contains(spname)))
+            {
+                slist.addElement(spname);
+                networkSphereMap.put(macadd,slist);
+            }
         }
         ois.close();
         bais.close();

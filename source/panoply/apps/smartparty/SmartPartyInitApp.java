@@ -62,13 +62,17 @@ public class SmartPartyInitApp extends SphereApp {
     private void createInvitationVoucher(SphereID destid, Date sdate, Date edate, String name)
     {
         String mac = "00:13:D4:68:D5:A6";
+        //String mac = "00:06:25:78:4F:87";
         String essid = "panoply";
+        //String essid = "studboyz";
         String inetaddr = "I:192.168.1.1:1066";
+        byte b[] = null;
+        //b = (new String("A1753FF0C373AC5F2C856B0E7E")).getBytes();
         Voucher v = null;
         try{
             VoucherManager.spherePassword = ("panoply").toCharArray();
             v = VoucherManager.createVoucherWithNetworkInfo(spia.localsphere.getLocalsphereid(), destid, sdate, edate,
-                    spia.localsphere.getLocalsphereid().getReadablename(), mac, essid, null, inetaddr, name);
+                    spia.localsphere.getLocalsphereid().getReadablename(), mac, essid, b, inetaddr, name);
             VoucherManager.storeVoucher(name, v);
             VoucherManager.updateIndex(name,v);
         } catch(IOException ioe) {ioe.printStackTrace();}
