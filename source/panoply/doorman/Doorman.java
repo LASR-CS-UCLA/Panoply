@@ -5,6 +5,7 @@
 package panoply.doorman;
 
 import java.net.*;
+import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 import panoply.doorman.discovery.*;
 import panoply.doorman.advertising.*;
@@ -261,6 +262,14 @@ public class Doorman extends EventReceiver implements Runnable {
 								}
 							} //end of 802.11 connectivity management
 							
+                            // Add group memberships affiliated with current network joined
+                            Vector memgroups = je.getNetwork().getGroup();
+                            for(int i=0;i<memgroups.size();i++)
+                            {
+                                SphereMembership smem = SphereMembership.createMembership(memgroups.elementAt(i).toString());
+                                sm.membershipmanager.addMembership(smem,true);
+                            }
+                            
 							// System.out.println("Unpausing discovery in
 							// Doorman");
 							// discmgr.unpause(DiscoveryControl.PHY);
