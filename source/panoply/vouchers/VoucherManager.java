@@ -81,6 +81,15 @@ public class VoucherManager
         return v;
     }
     
+    public static boolean voucherExpired(Voucher v)
+    {
+        long currDate = (new Date()).getTime();
+        long vEDate = v.getEndDateAndTimeAsLong();
+        if(currDate > vEDate)
+            return false;
+        return true;
+    }
+    
     public static boolean validVoucher(Voucher v, String loc, String neg)
     {
         String vsrc = new String(v.getVoucherID());
@@ -88,7 +97,7 @@ public class VoucherManager
         long currDate = (new Date()).getTime();
         long vSDate = v.getStartDateAndTimeAsLong();
         long vEDate = v.getEndDateAndTimeAsLong();
-        if((currDate < vSDate) ||(currDate > vEDate))
+        if((currDate < vSDate) || (currDate > vEDate))
             return false;
         PublicKey puk = null;
         KeyStore ks = null;
@@ -219,7 +228,12 @@ public class VoucherManager
     {
         SocialVoucher sv = new SocialVoucher(start,end,ver.toString(),vee.toString(),"");
         addNetworkInfoToVoucher(sv,spname,mac,essid,wpaKey,joinid,usertext);
-        sv.appendSubField(VoucherOptions.CERTIFICATE,new String("socialSphere('" + joinid + "')").getBytes());
+        if(joinid.startsWith("G:"))
+        {
+            StringTokenizer st = new StringTokenizer(joinid);
+            st.nextToken();
+            sv.appendSubField(VoucherOptions.CERTIFICATE,new String("socialSphere('" + st.nextToken() + "')").getBytes());
+        }
         sv = (SocialVoucher) signVoucher(sv);
         return sv;
     }
@@ -230,7 +244,12 @@ public class VoucherManager
     {
         SocialVoucher sv = new SocialVoucher(start,end,ver.toString(),vee.toString(),"");
         addNetworkInfoToVoucher(sv,spname,mac,essid,wpaKey,joinid,usertext);
-        sv.appendSubField(VoucherOptions.CERTIFICATE,new String("socialSphere('" + joinid[0] + "')").getBytes());
+        if(joinid[0].startsWith("G:"))
+        {
+            StringTokenizer st = new StringTokenizer(joinid[0]);
+            st.nextToken();
+            sv.appendSubField(VoucherOptions.CERTIFICATE,new String("socialSphere('" + st.nextToken() + "')").getBytes());
+        }
         sv = (SocialVoucher) signVoucher(sv);
         return sv;
     }
@@ -398,7 +417,7 @@ public class VoucherManager
                         vouchRep.put(vname,v);
                         pmHandle.oneNegThread().controller.recordCredentials(vname,v);
                     }
-                    else
+                    else if(voucherExpired(v))
                         destroyVoucher(vname,v);
                 }
             }
@@ -516,10 +535,11 @@ public class VoucherManager
         long currDate = (new Date()).getTime();
         long vSDate = retv.getStartDateAndTimeAsLong();
         long vEDate = retv.getEndDateAndTimeAsLong();
-        if((currDate < vSDate) ||(currDate > vEDate))
+        if((currDate < vSDate) || (currDate > vEDate))
         {
             Voucher exp = vouchRep.remove(name);
-            destroyVoucher(name,exp);
+            if(currDate > vEDate)
+                destroyVoucher(name,exp);
             return null;
         }
         return retv;
