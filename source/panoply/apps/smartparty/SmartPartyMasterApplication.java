@@ -155,7 +155,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 		System.out.println("Received a MEMBERSHIP event");
 		if (event.getSubTypeVal() == EventSubType.REGISTER) {
 			//first time user
-			provideMapToClient ((MemberEvent) event);	// push the map to the new member
+			provideMapToClient (((MemberEvent) event).getSphereHandle().getSphereid());	// push the map to the new member
 		}
 	}
 	
@@ -163,15 +163,18 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 	 * Provide map to client SPUDA by sending map as an AddLocationDBEvent
 	 * wraped inside a directed event to that client
 	 */
-	protected void provideMapToClient (MemberEvent event) {
+	protected void provideMapToClient (SphereID clientSphereID) {
 		// load the SP DB
 	    RawTextDatabase rawDB = new RawTextDatabase (databaseDirName,databaseName);
 		rawDB.importDB();
-		AddLocationDBEvent newEvent = new AddLocationDBEvent (rawDB);
-
+		Event newEvent = new Event ();
+		newEvent.setType(EventType.APPLICATION);
+        // newEvent.setSubType(EventSubType.START);
+        newEvent.setUserType(UPDATEDB_EVENT);
+		
 		// set up the path 
         SphereID[] path = new SphereID[1];
-        path[0] = event.getSphereHandle().getSphereid();	// the source of the membership
+        path[0] = clientSphereID;	// the source of the membership
         DirectedEvent newDirectedEvent = new DirectedEvent(newEvent,path);        
 		localsphere.queueEvent(newDirectedEvent);
 		if(Debug.on)

@@ -93,6 +93,10 @@ public class RawTextDatabase implements Serializable {
 		databaseName = dbname;
 	}
 	
+	public String getDatabaseName () {
+		return databaseName;
+	}
+	
 	public void addMAC (String macaddress, String mactrace) {
 		MACAddressList.add(MACAddressList.size(), macaddress);
 		MACTraceList.add(MACTraceList.size(),mactrace);
