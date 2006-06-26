@@ -1,10 +1,13 @@
 package panoply.apps.smartparty;
 
 import panoply.event.Event;
+import panoply.event.EventMatcher;
+import panoply.event.EventType;
+import panoply.event.RegistryEvent;
 
 
 
-public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp {
+public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp implements Runnable{
 	
 	/*
 	 * Observe WiFi Beacons 				(VM?)
@@ -43,4 +46,23 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp {
 		// TODO Auto-generated method stub
 		
 	}
+	
+	public void run() {
+		
+		/* Create our EventMatcher to register for events we're interested in */
+		EventMatcher ed = EventMatcher.createEventMatcher(null, new String[] {
+				SmartPartyMasterApplication.UPDATEDB_EVENT
+				});            
+		localsphere.queueEvent(new RegistryEvent(ed)); 
+	}
+	
+    public int [] getEventInterest() { 
+        return new int[] {EventType.APPLICATION};
+    }
+    public String[] getUserInterest() { 
+        String interest[] = new String[1];
+        interest[0] = new String(SmartPartyMasterApplication.UPDATEDB_EVENT);
+        return interest;
+        
+    }
 }
