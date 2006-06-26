@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.text.DateFormat;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.StringTokenizer;
 import java.util.concurrent.PriorityBlockingQueue;
 
 import panoply.event.Event;
@@ -43,7 +44,7 @@ public class SmartPartyInitApp extends SphereApp {
         initialize(this);
         setSphereApp(this);
         setAppName("SmartPartyInitApplication");
-        EventMatcher ed = EventMatcher.createEventMatcher(new int[] {EventType.MEMBERSHIP}, new String[] {"MediaControl"});            
+        EventMatcher ed = EventMatcher.createEventMatcher(null, null);            
         localsphere.queueEvent(new RegistryEvent(ed));
         //localsphere.flushEvents();
     }
@@ -71,8 +72,8 @@ public class SmartPartyInitApp extends SphereApp {
         Voucher v = null;
         try{
             VoucherManager.spherePassword = ("panoply").toCharArray();
-            v = VoucherManager.createVoucherWithNetworkInfo(spia.localsphere.getLocalsphereid(), destid, sdate, edate,
-                    spia.localsphere.getLocalsphereid().getReadablename(), mac, essid, b, inetaddr, name);
+            v = VoucherManager.createVoucherWithNetworkInfo(spia.getLocalSphereID(), destid, sdate, edate,
+                    spia.getLocalSphereID().getReadablename(), mac, essid, b, inetaddr, name);
             VoucherManager.storeVoucher(name, v);
             VoucherManager.updateIndex(name,v);
         } catch(IOException ioe) {ioe.printStackTrace();}
@@ -100,12 +101,27 @@ public class SmartPartyInitApp extends SphereApp {
     {
         Calendar c = Calendar.getInstance();
         spia = new SmartPartyInitApp();
-        System.out.print("Enter Start Date (mm/dd/yyyy): " );
+        System.out.print("Enter Start Date (yyyy/mm/dd/hh/<min><min>): " );
         String sDate = new String(readLine());
-        Date startDate = new Date(); 
-        System.out.print("Enter End Date (mm/dd/yyyy): " );
+        StringTokenizer st = new StringTokenizer(sDate,"/");
+        int year = Integer.parseInt(st.nextToken());
+        int month = Integer.parseInt(st.nextToken());
+        int day = Integer.parseInt(st.nextToken());
+        int hour = Integer.parseInt(st.nextToken());
+        int minute = Integer.parseInt(st.nextToken());
+        c.set(year,month,day,hour,minute);
+        Date startDate = new Date(c.getTimeInMillis()); 
+        System.out.print("Enter End Date (yyyy/mm/dd/hh/<min><min>): " );
         String eDate = new String(readLine());
-        Date endDate = new Date(startDate.getTime() + 1000000000); 
+        st = new StringTokenizer(sDate,"/");
+        year = Integer.parseInt(st.nextToken());
+        month = Integer.parseInt(st.nextToken());
+        day = Integer.parseInt(st.nextToken());
+        hour = Integer.parseInt(st.nextToken());
+        minute = Integer.parseInt(st.nextToken());
+        c.set(year,month,day,hour,minute);
+        //Date endDate = new Date(startDate.getTime() + 1000000000); 
+        Date endDate = new Date(c.getTimeInMillis()); 
         System.out.print("Enter number of guests: ");
         int nguests = Integer.parseInt((new String(readLine())).trim());
         if(nguests > 0)
@@ -115,7 +131,9 @@ public class SmartPartyInitApp extends SphereApp {
             {
                 System.out.print("Enter Guest " + i + " Sphere Name: ");
                 gids[i] = new SphereID(new String(readLine()));
-                spia.createInvitationVoucher(gids[i],startDate,endDate, "LASR Party " + i);
+                System.out.println("Enter Voucher Description: ");
+                String descString =  new String(readLine());
+                spia.createInvitationVoucher(gids[i],startDate,endDate, descString);
             }
         }
         spia.localsphere.shutdown();
