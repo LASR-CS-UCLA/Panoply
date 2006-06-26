@@ -1,15 +1,28 @@
 package panoply.sphere;
 
+import java.awt.BorderLayout;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
+import java.util.Enumeration;
+import java.util.Hashtable;
+import java.util.StringTokenizer;
+import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JList;
+import javax.swing.JPanel;
+import javax.swing.ListSelectionModel;
+
 import panoply.event.*;
-import panoply.event.EventType;
 import panoply.network.Network;
 import panoply.security.CSDAuthenticator;
 import panoply.security.UCLAWLANAuthenticator;
 import panoply.utils.debug.*;
+import panoply.vouchers.VoucherManager;
 
 public class LocationNetworkManager extends EventReceiver implements Runnable {
     Thread myThread;
@@ -17,6 +30,9 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
     boolean shutdown = false;
     boolean joining = false;
     SphereManager sm;
+
+    public int netnum = -1;
+    JList jl;
     
     public LocationNetworkManager(SphereManager sm) {
         this.sm = sm;
@@ -67,17 +83,21 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
                         		+ locinfo[0]+","+locinfo[1]+",defaultdb="+defaultdb);
                         if(joining && defaultdb) {
 							if(Debug.on) Debug.println("LocationNetworkManager",Debug.DETAIL, "Constructing join event");
-                            Network net;
-                            net = setMapping(locinfo);
-							if(net==null && locinfo.length>1 && locinfo[1] !=null) {
-                                net = new Network(Network.IEEE80211,locinfo[1]);
-							}
-                            if(net!=null) { 
-                            	JoinEvent je = new JoinEvent(net);
-								if(locinfo[1].equals("UCLAWLAN")) je.setAuthenticator(new UCLAWLANAuthenticator(sm));
-								sm.queueEvent(je);
-								//	if(locinfo[1].equals("CSD")) new CSDAuthenticator();
-								joining = false;
+                                Network net;
+                                net = checkVouchersForNetwork(((LocationEvent)evt).getObservations(),
+                                        ((LocationEvent)evt).getModes());
+                                if(net == null)
+                                    net = setMapping(locinfo);
+								if(net==null && locinfo.length>1 && locinfo[1] !=null) {
+                                    net = new Network(Network.IEEE80211,locinfo[1]);
+								}
+                                if(net!=null) { 
+									JoinEvent je = new JoinEvent(net);
+									if(locinfo[1] != null && locinfo[1].equals("UCLAWLAN"))
+                                        je.setAuthenticator(new UCLAWLANAuthenticator(sm));
+									sm.queueEvent(je);
+    								//	if(locinfo[1].equals("CSD")) new CSDAuthenticator();
+    								joining = false;
                             }
                         }
                     } else if(evt.getTypeVal() == EventType.EXTERNAL && evt.getSubTypeVal() == EventSubType.UPDATE) {
@@ -101,6 +121,94 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
         } //not killed
     } //end of run
 
+    Network checkVouchersForNetwork(Hashtable observations, Hashtable modes) {
+        Enumeration macs = observations.keys();
+        Vector<Network> nets = new Vector<Network>(0,1);
+        Vector<String> usertexts = new Vector<String>(0,1);
+        while(macs.hasMoreElements())
+        {
+            String mac = macs.nextElement().toString();
+            String ess = observations.get(mac).toString();
+            boolean mode = (Boolean) modes.get(mac);
+            Vector netlist = VoucherManager.lookupNetworkInfoFromVoucher(mac.toLowerCase());
+            if(netlist == null || netlist.size() == 0)
+                netlist = VoucherManager.lookupNetworkInfoFromVoucher(mac.toUpperCase());
+            for(int i=0;i<netlist.size();i++)
+            {
+                Vector netinfo = (Vector)(netlist.elementAt(i));
+                String essid = (netinfo.elementAt(0)).toString();
+                if(!(essid.equals(ess)))
+                    continue;
+                byte[] nkey = (byte[])(netinfo.elementAt(1));
+                String joinid = (netinfo.elementAt(2)).toString();
+                String usertext = (netinfo.elementAt(3)).toString();
+                Network n = null;
+                if(mode)
+                    n = new Network(Network.SPHERE, essid, mac, nkey);
+                else
+                    // Temporary placeholder; get channel info in the future
+                    n = new Network(Network.SPHERE, essid, Network.DEFAULT_CHANNEL, mac, nkey);
+                StringTokenizer st = new StringTokenizer(joinid,":");
+                String prefix = st.nextToken();
+                if(prefix.equals("I"))
+                {
+                    try{
+                        n.setGateway(InetAddress.getByName(st.nextToken()));
+                        n.setPort(Integer.parseInt(st.nextToken()));
+                    } catch(UnknownHostException uhe) {uhe.printStackTrace();}
+                }
+                else if(prefix.equals("G"))
+                {
+                    n.setNetworkType(Network.IEEE80211);
+                    n.addGroup(st.nextToken());
+                }
+                // Also handle the case when prefix is "G"
+                nets.addElement(n);
+                if(usertext.equals(""))
+                    usertext = "ESSID=" + essid + " ; MAC=" + mac;
+                usertexts.addElement(usertext);
+            }
+        }
+        if(nets.size() == 0)
+            return null;
+        else if(nets.size() == 1)
+            return nets.elementAt(0);
+        else
+        {
+            JFrame jf = new JFrame("Select an Association");
+            jf.setLayout(new BorderLayout());
+            JPanel choice = new JPanel();
+            jl = new JList(usertexts);
+            jl.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+            choice.add(jl);
+            jf.add(choice,BorderLayout.CENTER);
+            JPanel select = new JPanel();
+            JButton sel = new JButton("Select");
+            sel.addMouseListener(new MouseAdapter() {
+                public void mouseClicked(MouseEvent me)
+                {
+                    netnum = jl.getSelectedIndex();
+                }
+            });
+            JButton def = new JButton("Default");
+            def.addMouseListener(new MouseAdapter() {
+                public void mouseClicked(MouseEvent me)
+                {
+                    netnum = 0;
+                }
+            });
+            select.add(sel);
+            select.add(def);
+            jf.add(select,BorderLayout.PAGE_END);
+            jf.pack();
+            jf.setVisible(true);
+            while(netnum < 0);
+            int retnum = netnum;
+            netnum = -1;
+            return nets.elementAt(retnum);
+        }
+    }
+   
     Network setMapping(String []locinfo) {
 		if(locinfo.length<1  || locinfo[1]==null) return null;
         Network net = new Network(Network.SPHERE, locinfo[1]);
