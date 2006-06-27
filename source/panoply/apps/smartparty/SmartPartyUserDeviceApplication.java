@@ -6,7 +6,9 @@ import panoply.event.AddLocationDBEvent;
 import panoply.event.Event;
 import panoply.event.EventMatcher;
 import panoply.event.EventReceiver;
+import panoply.event.EventSubType;
 import panoply.event.EventType;
+import panoply.event.LocationEvent;
 import panoply.event.RegistryEvent;
 import panoply.event.scopes.TtlEventScope;
 import panoply.location.RawTextDatabase;
@@ -58,9 +60,14 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         databaseDirName = SpherePrefs.getProperty(SemanticLocationMapper.DefaultDBDirStringTag,
                   DefaultDatabaseDirName);
         /* Create our EventMatcher to register for events we're interested in */
-        EventMatcher ed = EventMatcher.createEventMatcher(null, new String[] {
-        SmartPartyMasterApplication.UPDATEDB_EVENT
-        });            
+        EventMatcher ed = EventMatcher.createEventMatcher(
+        		new int[] {
+        				EventType.LOCATION
+        		}, 
+        		new String[] {
+        			SmartPartyMasterApplication.UPDATEDB_EVENT
+        		}
+        );            
         localsphere.queueEvent(new RegistryEvent(ed)); 
 	}
 	
@@ -83,9 +90,8 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 						queue.wait();
 					} catch(InterruptedException ie) {}
 				} else {
-					if(SmartPartyMasterApplication.UPDATEDB_EVENT.equals(evt.getUserType())) {
-						handleUpdateMapEvent (evt);
-					}
+					if (evt.getTypeVal() == EventType.LOCATION) handleLocationEvent((LocationEvent) evt);
+					else if (evt.getTypeVal() == EventType.APPLICATION) handleApplicationEvent(evt);
 				}
 			}
 		
@@ -102,14 +108,50 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 	}
 	
 	/*
-	 * Handle update DB event from the master, forward it to my own sphere
-	 * PRE: event is a UpdateDBEvent from SPMA
+	 * Handle location events sending by the sphere
+	 * When location changes, register with new SPLA
+	 * 
+	 */
+	protected void handleLocationEvent(LocationEvent event) {
+		if (databaseName==null) return;	// i haven't request for any DB
+		
+		if ((event.getSubTypeVal()==EventSubType.UPDATE) || 
+				(event.getSubTypeVal()==EventSubType.REFRESH)) {
+			String locinfo[] = (String []) event.attachment;
+			if (databaseName.equals(locinfo[2])) {
+				// this location event is for my application map
+				if (event.getSubTypeVal()==EventSubType.UPDATE) handleNewLocation (event);
+			}
+		}
+	}
+	
+	/*
+	 * Detected a new location, register with SPLA
+	 * PRE: event is a LOCATION.Update
+	 */
+	protected void handleNewLocation (LocationEvent event) {
+		// register with SPLA???
+	}
+	
+
+	/*
+	 * Handles all SmartParty Application events 
+	 */
+	protected void handleApplicationEvent (Event event) {
+		if (SmartPartyMasterApplication.UPDATEDB_EVENT.equals(event.getUserType())) handleUpdateMapEvent (event);
+	}
+	
+	
+	/*
+	 * Handle update DB event from the SPMA, forward it to my own sphere
+	 * PRE: appEvent is a UpdateDBEvent from SPMA
 	 */
 	protected void handleUpdateMapEvent (Event appEvent) {
 		EventReceiver sa = SpherePrefs.getEventReceiver();
 		
 		// extract the new DB
-	    RawTextDatabase rawDB = (RawTextDatabase) appEvent.getAttachment(); 
+	    RawTextDatabase rawDB = (RawTextDatabase) appEvent.getAttachment();
+	    databaseName = rawDB.getDatabaseName();
 
 	    // forward it to the sphere
 		AddLocationDBEvent sphereEvent = new AddLocationDBEvent (rawDB);
