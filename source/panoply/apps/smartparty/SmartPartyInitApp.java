@@ -69,11 +69,12 @@ public class SmartPartyInitApp extends SphereApp {
         String inetaddr = "I:192.168.1.1:1066";
         byte b[] = null;
         //b = (new String("A1753FF0C373AC5F2C856B0E7E")).getBytes();
+        String apps = "SmartPartyUserDeviceApplication";
         Voucher v = null;
         try{
             VoucherManager.spherePassword = ("panoply").toCharArray();
             v = VoucherManager.createVoucherWithNetworkInfo(spia.getLocalSphereID(), destid, sdate, edate,
-                    spia.getLocalSphereID().getReadablename(), mac, essid, b, inetaddr, name);
+                    spia.getLocalSphereID().getReadablename(), mac, essid, b, inetaddr, apps, name);
             VoucherManager.storeVoucher(name, v);
             VoucherManager.updateIndex(name,v);
         } catch(IOException ioe) {ioe.printStackTrace();}

@@ -141,7 +141,8 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
                     continue;
                 byte[] nkey = (byte[])(netinfo.elementAt(1));
                 String joinid = (netinfo.elementAt(2)).toString();
-                String usertext = (netinfo.elementAt(3)).toString();
+                Vector apps = (Vector)(netinfo.elementAt(3));
+                String usertext = (netinfo.elementAt(4)).toString();
                 Network n = null;
                 if(mode)
                     n = new Network(Network.SPHERE, essid, mac, nkey);
@@ -162,7 +163,7 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
                     n.setNetworkType(Network.IEEE80211);
                     n.addGroup(st.nextToken());
                 }
-                // Also handle the case when prefix is "G"
+                n.setApps(apps);
                 nets.addElement(n);
                 if(usertext.equals(""))
                     usertext = "ESSID=" + essid + " ; MAC=" + mac;
