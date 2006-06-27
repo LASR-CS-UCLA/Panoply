@@ -188,11 +188,17 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		}
 		
 		public synchronized void handleMediaSuggestions(Event mediaSuggestionEvent) {
-			
+			String mediaTitle = "foo";
+			if(mediaSuggestionEvent == null) { //we've been pinged, timer has completed				
+				//pick a suggestion
+				
+				//request media
+				requestMediaSearch(mediaTitle);
+			}
 			
 		}
 		
-		public void requestMediaSearch() {
+		public void requestMediaSearch(String mediaTitle) {
 			
 			//Schedule a timer task to ping us when timer has elapsed
 			waitingForSearchResults = true;
