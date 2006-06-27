@@ -32,6 +32,7 @@ public class Database {
 	protected String databaseName;
 
 	HashMap<String, String> locSSIDs;
+	HashMap<String, String> locGWs;
 	HashMap<String,AccessPoint> accessPoints;
 	HashMap<String,LocationScene> locationScenes;
 
@@ -51,6 +52,7 @@ public class Database {
 		}
 
 		locSSIDs = new HashMap<String, String>();
+		locGWs = new HashMap<String, String>();
 		accessPoints = new HashMap<String,AccessPoint>();
 		locationScenes = new HashMap<String,LocationScene>();
 		viewPoints = new ViewPointSet();
@@ -64,6 +66,10 @@ public class Database {
 
 	public String lookupSSID(String location) {
 		return locSSIDs.get(location);
+	}
+	
+	public String lookupGW(String location) {
+		return locGWs.get(location);
 	}
 
 	void addReading(long timestamp, String mac, Double rssi, String location) {
@@ -123,17 +129,22 @@ public class Database {
 		
 		// export the locESSIDs
 		File locESSIDFile = new File (databaseDir, LocSSIDFileName);
-		exportLocESSIDs (locESSIDFile, append, locSSIDs);
+		exportLocESSIDs (locESSIDFile, append, locSSIDs, locGWs);
 	}
 	
 	/*
 	 * Export locESSID from HashTable locssid to file
 	 */
-	public static void exportLocESSIDs (File locESSIDFile, boolean append, HashMap<String, String> locssid) {
+	public static void exportLocESSIDs (File locESSIDFile, boolean append, 
+			HashMap<String, String> locssid,
+			HashMap<String, String> locgw) {
 		try{
 			BufferedWriter bw = new BufferedWriter(new FileWriter(locESSIDFile,append));
 			for (String loc : locssid.keySet()) {
-				bw.write(loc + " " + locssid.get(loc) + "\n");
+				bw.write(loc + " " + locssid.get(loc));
+				String gw = locgw.get(loc); 
+				if (gw!=null) bw.write (" " + gw);
+				bw.write("\n");
 			}
 			bw.flush();
 			bw.close();
@@ -254,13 +265,15 @@ public class Database {
 				
 		// import the locESSIDs
 		File locESSIDFile = new File (databaseDir, LocSSIDFileName);
-		importLocESSIDs (locESSIDFile, locSSIDs);
+		importLocESSIDs (locESSIDFile, locSSIDs, locGWs);
 	}
 	
 	/*
 	 * Import locESSID from files to the HashTable locssid
 	 */
-	public static void importLocESSIDs (File locESSIDFile, HashMap<String, String> locssid) {
+	public static void importLocESSIDs (File locESSIDFile, 
+			HashMap<String, String> locssid,
+			HashMap<String, String> locgw) {
 		try{
 			BufferedReader br = new BufferedReader(new FileReader(locESSIDFile));
 			while (true) {
@@ -283,6 +296,7 @@ public class Database {
 					continue;
 				}
 				locssid.put(loc, essid);
+				if (stn.hasMoreTokens()) locgw.put (loc, stn.nextToken());
 			}
 			br.close();
 		} catch (Exception e) {

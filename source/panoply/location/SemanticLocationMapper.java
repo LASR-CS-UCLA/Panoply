@@ -475,7 +475,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 
 		assert winner != null : "winner != null";
 
-		result = new String[3];
+		result = new String[4];
 
 		rotateInWinner(winner);
 		winner = getWinner(incumbent);
@@ -483,6 +483,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		result[0] = winner;
 		result[1] = adb.lookupSSID(winner);
 		result[2] = adb.databaseName;
+		result[3] = adb.lookupGW(winner);
 
 		if (winner.equals(incumbent))
 			publishRefresh(result);
