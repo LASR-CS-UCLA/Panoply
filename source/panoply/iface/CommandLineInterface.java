@@ -118,10 +118,9 @@ public class CommandLineInterface extends Interface {
 				assert(SpherePrefs.getMainSphere().getSpheremgr().semanticlocationmapper!=null);
 				SpherePrefs.getMainSphere().getSpheremgr().semanticlocationmapper.reloadDB();
 		    } else {
-		    	SemanticLocationMapper slm =SpherePrefs.getMainSphere().getSpheremgr().semanticlocationmapper;
-		    	assert (slm!=null);
-		    	out.println("Reloading DB "+databaseName);
-				slm.reloadDB(slm.getDatabaseDirName(), databaseName);	// use default dirname and new db name
+				ReloadLocationDBEvent event = new ReloadLocationDBEvent (databaseName);
+				event.setScope(new TtlEventScope (1));
+				sa.queueEvent(event);
 		    }
 		    return;
      	} else if (s.startsWith("removedb")) {

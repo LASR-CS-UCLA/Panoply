@@ -25,6 +25,10 @@ public class RawTextDatabase implements Serializable {
 	protected String databaseDirName;	// directory contains all the DB
 	protected String databaseName;	// unique name for this database, to distinguishe between different DB
 	
+	// the following is used when this class is sent inside an event
+	public boolean isDefaultDB;
+	public boolean doReloadDB;
+	
 	/*
 	 * For serializable
 	 */
@@ -102,6 +106,9 @@ public class RawTextDatabase implements Serializable {
 		locGWs = new HashMap<String, String>();
 		databaseDirName = dbdir;
 		databaseName = dbname;
+		
+		isDefaultDB = false;
+		doReloadDB = false;
 	}
 	
 	public void setDatabaseName (String dbname) {
