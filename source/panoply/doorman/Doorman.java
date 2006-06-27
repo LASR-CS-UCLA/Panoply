@@ -262,6 +262,14 @@ public class Doorman extends EventReceiver implements Runnable {
 								}
 							} //end of 802.11 connectivity management
 							
+                            // Send an event to launch applications in the context of the current network
+                            Vector appstolaunch = je.getNetwork().getApps();
+                            for(int i=0;i<appstolaunch.size();i++)
+                            {
+                                ApplicationLaunchEvent ale = new ApplicationLaunchEvent(appstolaunch.elementAt(i).toString());
+                                sm.queueEvent(ale);
+                            }
+                            
                             // Add group memberships affiliated with current network joined
                             Vector memgroups = je.getNetwork().getGroup();
                             for(int i=0;i<memgroups.size();i++)
