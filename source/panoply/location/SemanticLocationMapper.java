@@ -830,12 +830,12 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
         WiFiReading wfr;
         Hashtable macSsid = new Hashtable();
         Hashtable macMode = new Hashtable();
-        
-        for (BeaconReading br : brb.toArray()) {
-            wfr = (WiFiReading) br;
-            macSsid.put(wfr.getBssid(), wfr.getSsid());
-            macMode.put(wfr.getBssid(), wfr.isInfrastructureMode());
-        }
+        if(brb!=null)
+	        for (BeaconReading br : brb.toArray()) {
+	            wfr = (WiFiReading) br;
+	            macSsid.put(wfr.getBssid(), wfr.getSsid());
+	            macMode.put(wfr.getBssid(), wfr.isInfrastructureMode());
+	        }
         sm.queueEvent(new LocationEvent(EventSubType.UPDATE, macSsid, macMode, result));
 		//sm.queueEvent(new LocationEvent(EventSubType.UPDATE, result));
         if (spherestate) 
@@ -855,12 +855,12 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
         WiFiReading wfr;
         Hashtable macSsid = new Hashtable();
         Hashtable macMode = new Hashtable();
-        
-        for (BeaconReading br : brb.toArray()) {
-            wfr = (WiFiReading) br;
-            macSsid.put(wfr.getBssid(), wfr.getSsid());
-            macMode.put(wfr.getBssid(), wfr.isInfrastructureMode());
-        }
+        if(brb!=null)
+	        for (BeaconReading br : brb.toArray()) {
+	            wfr = (WiFiReading) br;
+	            macSsid.put(wfr.getBssid(), wfr.getSsid());
+	            macMode.put(wfr.getBssid(), wfr.isInfrastructureMode());
+	        }
         sm.queueEvent(new LocationEvent(EventSubType.REFRESH, macSsid, macMode, result));
 		//sm.queueEvent(new LocationEvent(EventSubType.REFRESH, result));
 	}
