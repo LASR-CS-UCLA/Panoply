@@ -10,6 +10,11 @@ import analyzer.trace.TraceLogger;
 
 public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 	
+	/**
+	 * 
+	 */
+	private static final long serialVersionUID = -3630225727450832047L;
+
 	/*
 	 * 
 	 * Shortcut Constructor for "Panoply Event"
@@ -33,12 +38,18 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 		}
 		
 		init (panoplyEvent.eventproducer.toString(),// panoplyEvent.eventproducer = SphereID (unique across VM?)
-				null,
+				null,								// unknown current hop
+				null,								// unknown next hop
 				null, 								// no receiver (subcribe model)  
 				TraceLogger.date.getTime(),			// current physical timestamp (ms)  
 				0,									// not used now
 				eventstatus,						// status
-				new AnalyzerEventType("panoplyevent", panoplyEvent.getType().toString(), panoplyEvent.getSubType().toString()),	// globally unique analyzer event type for Panoply
+				new AnalyzerEventType(new String[] {
+						"panoplyevent", 
+						panoplyEvent.getType().toString(),
+						panoplyEvent.getSubType().toString(),
+						panoplyEvent.getUserType()
+				}),	// globally unique analyzer event type for Panoply
 				panoplyEvent.getUniqueID().toString(), 		// unique in the context of panoply event
 				panoplyEvent.getTypeVal(), 			// type of event (in context of panoply event)
 				panoplyEvent.getSubTypeVal()		// type of sub event (in context of panoply event)
@@ -73,12 +84,18 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 		}
 		
 		init (panoplyEvent.eventproducer.toString(),// panoplyEvent.eventproducer = SphereID (unique across VM?)
-				sender,
-				receiver, 								// no receiver (subcribe model)  
+				sender,								// curent hop
+				receiver, 							// next hop
+				null,								// no final receiver (subcribe model)
 				TraceLogger.date.getTime(),			// current physical timestamp (ms)  
 				0,									// not used now
 				eventstatus,						// status
-				new AnalyzerEventType("panoplyevent", panoplyEvent.getType().toString(), panoplyEvent.getSubType().toString()),	// globally unique analyzer event type for Panoply
+				new AnalyzerEventType(new String[] {
+						"panoplyevent", 
+						panoplyEvent.getType().toString(),
+						panoplyEvent.getSubType().toString(),
+						panoplyEvent.getUserType()
+				}),	// globally unique analyzer event type for Panoply
 				panoplyEvent.getUniqueID().toString(), 		// unique in the context of panoply event
 				panoplyEvent.getTypeVal(), 			// type of event (in context of panoply event)
 				panoplyEvent.getSubTypeVal()		// type of sub event (in context of panoply event)

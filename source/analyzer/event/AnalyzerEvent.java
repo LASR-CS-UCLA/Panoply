@@ -29,8 +29,9 @@ public class AnalyzerEvent implements Serializable {
 	
 	// the following need to be defined by the caller
 	public String eventProducer;		// who created this event
-	public String eventSender;			// who sent this event
-	public String eventReceiver;		// who received this event
+	public String eventSender;			// who sent this event (hop-hop)
+	public String eventReceiver;		// who receive this event (hop-hop)
+	public String eventFinalReceiver;	// who is the final receiver
 	public long physicalTimestamp;		// when the event is created using Java VM clock
 	public long logicalTimestamp;		// when the event is created, refered to Lamport paper
 	public AnalyzerEventType analyzerEventType;	// globally unique eventType 
@@ -63,12 +64,12 @@ public class AnalyzerEvent implements Serializable {
 	 * For params that not defined or not related, it can be either "?" or null string object
 	 * 
 	 */
-	public AnalyzerEvent (String eProducer, String eSender, String eReceiver, 
+	public AnalyzerEvent (String eProducer, String eSender, String eReceiver, String eFinalReceiver,
 			long phyTS, long logTS,
 			long eventstatus,
 			AnalyzerEventType analyzereventtype, String eID, 
 			long eventtype, long subeventtype) {
-		init (eProducer, eSender, eReceiver, phyTS, logTS, eventstatus, analyzereventtype, eID, eventtype, subeventtype);
+		init (eProducer, eSender, eReceiver, eFinalReceiver, phyTS, logTS, eventstatus, analyzereventtype, eID, eventtype, subeventtype);
 	}
 	
 	/*
@@ -99,7 +100,8 @@ public class AnalyzerEvent implements Serializable {
 	 * Equivalent to complete constructor
 	 * 
 	 */
-	public void init (String eProducer, String eSender, String eReceiver, long phyTS, long logTS,
+	public void init (String eProducer, String eSender, String eReceiver, String eFinalReceiver, 
+			long phyTS, long logTS,
 			long eventstatus,
 			AnalyzerEventType analyzereventtype, String eID, long eventtype, 
 			long subeventtype) {
@@ -109,6 +111,7 @@ public class AnalyzerEvent implements Serializable {
 		eventProducer = eProducer;
 		eventSender = eSender;
 		eventReceiver = eReceiver;
+		eventFinalReceiver = eFinalReceiver;
 		physicalTimestamp = phyTS;
 		logicalTimestamp = logTS;
 		eventStatus = eventstatus;
@@ -147,6 +150,10 @@ public class AnalyzerEvent implements Serializable {
 		writer.print(" ^er^");
 		if (eventReceiver==null) writer.print("?");
 		else writer.print(eventReceiver);
+
+		writer.print(" ^efr^");
+		if (eventFinalReceiver==null) writer.print("?");
+		else writer.print(eventFinalReceiver);
 		
 		writer.print(" ^estat^");
 		writer.print(eventStatus);
