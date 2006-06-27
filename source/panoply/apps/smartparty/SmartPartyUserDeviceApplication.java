@@ -50,8 +50,18 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 	/**
 	 * @param args
 	 */
-	public static void main(String[] args) {
-		// TODO Auto-generated method stub
+	public SmartPartyUserDeviceApplication() {
+		super();
+        initialize(this);
+        setSphereApp(this);
+        setAppName("SmartPartyInitApplication");
+        databaseDirName = SpherePrefs.getProperty(SemanticLocationMapper.DefaultDBDirStringTag,
+                  DefaultDatabaseDirName);
+        /* Create our EventMatcher to register for events we're interested in */
+        EventMatcher ed = EventMatcher.createEventMatcher(null, new String[] {
+        SmartPartyMasterApplication.UPDATEDB_EVENT
+        });            
+        localsphere.queueEvent(new RegistryEvent(ed)); 
 	}
 	
     public int [] getEventInterest() { 
@@ -65,16 +75,6 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
     }
 	
 	public void run() {
-		databaseDirName = SpherePrefs.getProperty(SemanticLocationMapper.DefaultDBDirStringTag,
-												  DefaultDatabaseDirName);
-		
-		/* Create our EventMatcher to register for events we're interested in */
-		EventMatcher ed = EventMatcher.createEventMatcher(null, new String[] {
-				SmartPartyMasterApplication.UPDATEDB_EVENT
-				});            
-		localsphere.queueEvent(new RegistryEvent(ed)); 
-		
-
 		while(true) {
 			synchronized(queue) {
 				Event evt = (Event) queue.poll();
