@@ -164,7 +164,7 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 			for(BeaconReading br : bm.getReadings()) {
 				wfr = (WiFiReading) br;
 
-				//		if(wfr.getIsInfrastructure()) {
+				if(wfr.getIsInfrastructure()) {
 				bufferedWriter.write(bm.getTimestamp() + "\t" +
 									 wfr.getBssid() + "\t" +
 									 wfr.getNormalizedSignalStrength() +
@@ -173,10 +173,10 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 									 wfr.getSsid() + "\t" +
 									 tag + "\n");
 				bufferedWriter.flush();
-				//		} else if(Debug.on)
-				//  Debug.println(ModuleName, Debug.MOREINFO,
-				//		  "Reading is not infrastructure mode. " +
-				//		  "Skipping...");
+				} else if(Debug.on)
+				  Debug.println(ModuleName, Debug.MOREINFO,
+						  "Reading is not infrastructure mode. " +
+						  "Skipping...");
 			}
 
 		} catch (Exception e) {

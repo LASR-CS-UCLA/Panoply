@@ -329,7 +329,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 						
 					}//end of synchronized (membership)
 				}
-				try { Thread.sleep(1000); } catch (InterruptedException ie) { continue;}
+				try { Thread.sleep(500); } catch (InterruptedException ie) { continue;}
 			} else { //handle incoming events
 				if(evt.getTypeVal() == EventType.SPHEREMANAGEMENT && evt instanceof MembershipManagementEvent) {
 					
@@ -414,6 +414,35 @@ public class MembershipManager extends EventReceiver implements Runnable{
 							} //Zone Leader proposal
 						}
 					}
+					
+					
+					//DOORMAN failure indicates a JoinEvent failed, either due 
+					//to a socket exception, or negotiation failure
+					//TODO: if negotiation failed, we need to to mark the event
+					//and not retry until we can satisfy the negotiation...
+					
+				} else if(evt.getTypeVal() == EventType.DOORMAN && evt.getSubTypeVal() == EventSubType.FAILURE) {
+					//a member has left, update appropriate contact sets
+					SphereHandle sh = (SphereHandle) evt.getAttachment();
+					if(Debug.on) Debug.println("MembershipManager",Debug.INFO,"Unregistering IP " + sh.getExternal().getGateway().getHostAddress());
+					assert(memberships!=null);
+					if(sh==null) {
+						Debug.println("MembershipManager",Debug.WARNING," SphereHandle "+
+								"is null");
+						continue;
+					}
+						if(sh.getExternal() ==null) {
+						Debug.println("MembershipManager",Debug.WARNING," SphereHandle"+
+								sh.toString()+ " does not have an external network");
+						continue;
+					}
+							
+			
+					for(SphereMembership membership : memberships) {
+						membership.removeContact(sh);
+						rm.removeMember(membership,sh);
+					}
+					
 				} else if(evt.getTypeVal() == EventType.MEMBERSHIP) {
 					if(evt.getSubTypeVal() == EventSubType.DISCOVERY) {
 						//we found something
@@ -841,7 +870,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 
 	@Override
 	public int[] getEventInterest() {
-			return new int[] { EventType.MEMBERSHIP, EventType.SPHEREMANAGEMENT};
+			return new int[] { EventType.MEMBERSHIP, EventType.DOORMAN, EventType.SPHEREMANAGEMENT};
 	}
 
 	@Override

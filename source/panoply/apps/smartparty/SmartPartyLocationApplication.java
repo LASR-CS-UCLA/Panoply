@@ -3,6 +3,8 @@ package panoply.apps.smartparty;
 
 import java.util.LinkedList;
 import java.util.Queue;
+import java.util.Timer;
+import java.util.TimerTask;
 import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 import panoply.event.Event;
@@ -15,10 +17,18 @@ import panoply.iface.Interface;
 import panoply.sphere.SphereApp;
 import panoply.sphere.SphereHandle;
 import panoply.sphere.SpherePrefs;
+import panoply.utils.WakeUpTimer;
+import panoply.utils.WakeableTask;
+import panoply.utils.debug.Debug;
 
 public class SmartPartyLocationApplication extends SphereApp implements Runnable {
 	PriorityBlockingQueue queue;
 	public static int QUEUESIZE = 2;//keep two songs in the queue
+	public static int SUGGESTIONTIMEOUT = 10000; //time to wait for suggestions
+	static String moduleName = "SmartPartyLocationApplication";
+	static String mediaSuggestion = "MediaSuggestion";
+	static String mediaDelivery = "MediaDelivery";
+	static String mediaSearch = "MediaSearch";
 	LinkedList songs = new LinkedList();
 	long time = 0;
 	boolean waitingForSuggestions = false;
@@ -26,14 +36,15 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	boolean waitingForDeliveryResponse = false;
 	boolean needsNewSong = false;
 	Vector members = new Vector();
+	Timer timer = new Timer("SPLA Timer",true);
 	
 	public SmartPartyLocationApplication() {
 		super();
 		initialize(this);
 		setSphereApp(this);
-		setAppName("SmartPartyLocationApplication");
+		setAppName(moduleName);
 		queue = new PriorityBlockingQueue();
-		EventMatcher ed = EventMatcher.createEventMatcher(new int[] {EventType.MEMBERSHIP}, new String[] {"SPLASuggestion","SPLAVote","SPLAMediaPush"});            
+		EventMatcher ed = EventMatcher.createEventMatcher(new int[] {EventType.MEMBERSHIP}, new String[] {"MediaSuggestion","MediaSearch","MediaDelivery", "MediaControl"});            
 		localsphere.queueEvent(new RegistryEvent(ed));
 		queue = new PriorityBlockingQueue();
 		AudioPlayingThread apt = new AudioPlayingThread(this);
@@ -97,18 +108,32 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 			synchronized(queue) {
 				Event evt = (Event) queue.poll();
 				if(evt == null) {
+					//See what needs handling
+					
+					if(needsNewSong)
+						requestMediaSuggestions();
+					
+					
+					
 					try {
-						queue.wait(5000);
+						queue.wait();
 					} catch(InterruptedException ie) {
-						System.out.println("Wait interrupted");
+						if(Debug.on) Debug.println(moduleName,Debug.INFO,"Woken from wait");
 					}
 				} else {
-					System.out.println("Got an event");
 					if(evt.getTypeVal() == EventType.MEMBERSHIP) {
 						if(evt.getSubTypeVal() == EventSubType.RESPONSE) {
 							receivedMQR = true;
 						}
 						handleMembershipEvent(evt);
+					} else if(evt.getTypeVal() == EventType.APPLICATION) {
+						String userType = evt.getUserType();
+						assert(userType!=null);
+						if(userType.equals(mediaSuggestion)) handleMediaSuggestions(evt);
+						else if(userType.equals(mediaSearch)) handleMediaSearchResponse(evt);
+					    else if(userType.equals(mediaDelivery)) handleMediaDeliveryResponse(evt);
+					    else if (Debug.on)
+							Debug.println(moduleName,Debug.WARNING,"Received unhandled event " + evt);
 					}
 				}
 			}
@@ -142,30 +167,53 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		}
 	
 		public void requestMediaSuggestions() {
-			
+			if(needsNewSong) {
+				Event msr = new Event();
+				msr.setType(EventType.APPLICATION);
+				msr.setSubType(EventSubType.REQUEST);
+				msr.setUserType(mediaSuggestion);
+				localsphere.queueEvent(msr);
+				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Requesting suggestions for playlist");
+				
+				//create a wakeup task that pings handleMediaSuggestions
+				WakeUpTimer wt = new WakeUpTimer(new WakeableTask() {
+					public void waken() {
+						handleMediaSuggestions(null);
+						}
+					});
+				//Schedule a timer task to ping us when timer has elapsed
+				timer.schedule(wt,SUGGESTIONTIMEOUT);
+				waitingForSuggestions = true;
+			}
 		}
 		
-		public void handleMediaSuggestions(Event mediaSuggestionEvent) {
+		public synchronized void handleMediaSuggestions(Event mediaSuggestionEvent) {
 			
 			
 		}
 		
 		public void requestMediaSearch() {
-				
+			
+			//Schedule a timer task to ping us when timer has elapsed
+			waitingForSearchResults = true;
 		}
 		
-		public void handleMediaSearchResponse(Event mediaSearchResponse) {
+		public synchronized void handleMediaSearchResponse(Event mediaSearchResponse) {
 			
 		}
 		
 		public void requestMediaDelivery() {
 			
+			//Schedule a timer task to ping us when timer has elapsed
+			waitingForDeliveryResponse = true;
 		}
 		
-		public void handleMediaDeliveryResponse(Event mediaDeliveryResponse) {
+		public synchronized void handleMediaDeliveryResponse(Event mediaDeliveryResponse) {
 			
 		}
 }
+
+
 
 class AudioPlayingThread implements Runnable {
 	SmartPartyLocationApplication spla;

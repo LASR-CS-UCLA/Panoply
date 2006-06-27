@@ -21,7 +21,7 @@ public class TtlEventScope extends EventScope {
 	
 	@Override
 	public boolean checkForDelivery(EventReceiver er) {
-		if(ttl>0 || er.getType() == EventReceiver.APPLICATION)
+		if(ttl>0 || er.getType() == EventReceiver.APPLICATION || er.getType() == EventReceiver.SPHERE_COMPONENT) 
 			return true;
 		else return false;
 	}

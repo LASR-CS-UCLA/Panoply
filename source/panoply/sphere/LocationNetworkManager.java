@@ -83,6 +83,7 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
                         		+ locinfo[0]+","+locinfo[1]+",defaultdb="+defaultdb);
                         if(joining && defaultdb) {
 							if(Debug.on) Debug.println("LocationNetworkManager",Debug.DETAIL, "Constructing join event");
+
                                 Network net;
                                 net = checkVouchersForNetwork(((LocationEvent)evt).getObservations(),
                                         ((LocationEvent)evt).getModes());
@@ -93,6 +94,7 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
 								}
                                 if(net!=null) { 
 									JoinEvent je = new JoinEvent(net);
+									if(Debug.on) Debug.println("LocationNetworkManager", Debug.DETAIL, "Generating Join Event for " + net);
 									if(locinfo[1] != null && locinfo[1].equals("UCLAWLAN"))
                                         je.setAuthenticator(new UCLAWLANAuthenticator(sm));
 									sm.queueEvent(je);

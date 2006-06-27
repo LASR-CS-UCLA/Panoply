@@ -9,6 +9,7 @@ package panoply.apps;
 
 
 import panoply.event.*;
+import panoply.event.scopes.TtlEventScope;
 import panoply.iface.*;
 import panoply.sphere.SphereApp;
 import panoply.sphere.SpherePrefs;

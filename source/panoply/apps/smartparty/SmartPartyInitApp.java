@@ -73,7 +73,7 @@ public class SmartPartyInitApp extends SphereApp {
         Voucher v = null;
         try{
             VoucherManager.spherePassword = ("panoply").toCharArray();
-            v = VoucherManager.createVoucherWithNetworkInfo(spia.getLocalSphereID(), destid, sdate, edate,
+            v = VoucherManager.createVoucherWithNetworkInfo( spia.getLocalSphereID(), destid, sdate, edate,
                     spia.getLocalSphereID().getReadablename(), mac, essid, b, inetaddr, apps, name);
             VoucherManager.storeVoucher(name, v);
             VoucherManager.updateIndex(name,v);
