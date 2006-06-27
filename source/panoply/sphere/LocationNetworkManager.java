@@ -80,15 +80,14 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
                         boolean defaultdb = (sm!=null) && (sm.semanticlocationmapper!=null)
                     	&& sm.semanticlocationmapper.isDefaultDB(locinfo[2]);
                         if(Debug.on) Debug.println("LocationNetworkManager",Debug.INFO,"Got Location Update: " 
-                        		+ locinfo[0]+","+locinfo[1]+",defaultdb="+defaultdb);
-                        if(joining && defaultdb) {
+                        		+ locinfo[0]+","+locinfo[1]+","+locinfo[3]+",defaultdb="+defaultdb);
+                        if(joining) {
 							if(Debug.on) Debug.println("LocationNetworkManager",Debug.DETAIL, "Constructing join event");
 
                                 Network net;
                                 net = checkVouchersForNetwork(((LocationEvent)evt).getObservations(),
                                         ((LocationEvent)evt).getModes());
-                                if(net == null)
-                                    net = setMapping(locinfo);
+                                if ((net == null) && defaultdb) net = setMapping(locinfo);
 								if(net==null && locinfo.length>1 && locinfo[1] !=null) {
                                     net = new Network(Network.IEEE80211,locinfo[1]);
 								}
@@ -216,25 +215,20 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
 		if(locinfo.length<1  || locinfo[1]==null) return null;
         Network net = new Network(Network.SPHERE, locinfo[1]);
         try {
-            if(locinfo[0].equals("LASR")) {
-                net.setGateway(InetAddress.getByName("131.179.192.27"));
-                net.setPort(1066);
+        	if (locinfo[3]!=null) {
+        		StringTokenizer st = new StringTokenizer (locinfo[3]);
+        		if (!st.hasMoreTokens()) return null;
+        		String ip = st.nextToken(":");
+        		String portstr = null;
+        		if (st.hasMoreTokens()) portstr = st.nextToken();
+        		
+                net.setGateway(InetAddress.getByName(ip));
+                if (portstr != null) {
+                	int port = Integer.parseInt(portstr);
+                	net.setPort(port);
+                }
                 return net;
-            } else if(locinfo[0].equals("BoelterGarden")) {
-                net.setGateway(InetAddress.getByName("131.179.192.27"));
-                net.setPort(1068);
-                return net;
-            } else if(locinfo[0].equals("Office")) {
-                net.setGateway(InetAddress.getByName("131.179.192.27"));
-                net.setPort(1070);
-                return net;
-			} else if(locinfo[0].equals("BombShelter")) {
-                net.setGateway(InetAddress.getByName("131.179.192.27"));
-                net.setPort(1072);
-                return net;
-            }
-
-        else return null;
+            } else return null;
         } catch (UnknownHostException uhe) {
             uhe.printStackTrace();
             return null;
