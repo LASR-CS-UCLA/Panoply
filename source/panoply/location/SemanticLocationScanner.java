@@ -5,6 +5,7 @@ import java.io.BufferedWriter;
 import java.io.FileWriter;
 
 import java.util.HashMap;
+import java.util.Hashtable;
 import java.util.Vector;
 import java.util.StringTokenizer;
 import java.util.concurrent.PriorityBlockingQueue;
@@ -15,6 +16,9 @@ import org.placelab.core.WiFiReading;
 
 import panoply.event.*;
 import panoply.sphere.*;
+import panoply.utils.SortedVector;
+import panoply.utils.TimeIndexedElement;
+import panoply.utils.TimeWindowedList;
 import panoply.utils.debug.*;
 
 
@@ -43,6 +47,7 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 	 
 	File file;
 	BufferedWriter bufferedWriter;
+	EntropyReporter er;
 
 	public void init() {
 		assertionsEnabled = false;
@@ -77,11 +82,15 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 
 						tag = "NoTag";
 						tagging = false;
+
 	}
 
 	public SemanticLocationScanner(SphereManager sm) {
 		init();
 		sm.queueEvent(new RegistryEvent(this));
+		er = new EntropyReporter();
+		Thread ert = new Thread(er);
+		ert.start();
 		start();
 	}
 
@@ -151,6 +160,7 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 	public void recordMeasurement(BeaconMeasurement bm) {
 		WiFiReading wfr;
 
+		er.report(bm);
 		if(bm == null) {
 			if(Debug.on)
 				Debug.println(ModuleName, Debug.WARNING,
@@ -217,7 +227,7 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-
+		er.reset();
 		scanning = true;
 	}
 
@@ -352,5 +362,107 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 		} else {
 			System.out.println("Null command: \"" + s + "\"");
 		}
+	}
+}
+
+class EntropyReporter implements Runnable {
+	PriorityBlockingQueue queue;
+	Hashtable hash;
+	long time;
+	Long diffsyms =new Long(0);
+	Long wordsyms =new Long(0);
+	TimeWindowedList twl = new TimeWindowedList(10000);
+	TimeWindowedList symlist = new TimeWindowedList(10000);
+
+	
+	public EntropyReporter() {
+		hash = new Hashtable();
+		queue = new PriorityBlockingQueue();	
+	}
+	
+	public void report(BeaconMeasurement m) {
+		System.out.println("offering measurement");
+		synchronized(queue) {
+			if(m==null) return;
+			queue.offer(m);
+			queue.notifyAll();
+		}
+		
+	}
+	
+	public void reset() {
+		time = System.currentTimeMillis();
+		
+	}
+	
+	public void run() {
+		System.out.println("Starting ERT");
+		BeaconMeasurement m;
+		WiFiReading wr;
+		Long first = new Long(0);
+		Long last = new Long(0);
+		Long sfirst = new Long(0);
+		Long slast = new Long(0);
+		while(true) {
+			synchronized(queue) {
+				m = (BeaconMeasurement) queue.poll();
+				if(m==null) {
+					try {
+						System.out.println("ERT: waiting on queue");				
+						queue.wait();
+					}catch (InterruptedException ie) {}
+				} else {
+					for(int i = 0;i<m.numberOfReadings();i++) {
+						 wr = (WiFiReading) m.getReading(i);
+						 
+						 if(hash.get(wr.getBssid() + ":" +  wr.getRssi())==null) { 
+							 diffsyms = diffsyms+1;
+							 symlist.add(diffsyms);
+							 hash.put(wr.getBssid() + ":" +  wr.getRssi(),1);
+							 symlist.toArray();
+							 sfirst = (Long) ((TimeIndexedElement) symlist.get(0)).getObj();
+							 slast = (Long) ((TimeIndexedElement) symlist.get(symlist.size()-1)).getObj();
+						 }
+					}
+					
+					String flatRep = flattenMeasurements(m);	
+					if(hash.get(flatRep) == null) {
+							 wordsyms = wordsyms+1;
+							 twl.add(wordsyms);
+							 
+							 hash.put(flatRep,1);
+							 //float symrate = ((float) diffsyms) / (System.currentTimeMillis() - time);
+							 twl.toArray();
+							 first = (Long) ((TimeIndexedElement) twl.get(0)).getObj();
+							 last = (Long) ((TimeIndexedElement) twl.get(twl.size()-1)).getObj();
+							 
+							 }
+						 
+					
+					if(Debug.on) Debug.println("EntropyReporter",Debug.INFO,"Symbol Rate: " + (slast-sfirst));
+					if(Debug.on) Debug.println("EntropyReporter",Debug.INFO,"TotalS: " + slast);
+					if(Debug.on) Debug.println("EntropyReporter",Debug.INFO,"Word Rate: " + (last-first));	
+					if(Debug.on) Debug.println("EntropyReporter",Debug.INFO,"TotalW: " + last);
+				}
+			}
+		}
+			
+		}
+		
+	
+
+	public String flattenMeasurements(BeaconMeasurement bm) {
+		SortedVector<String> sv = new SortedVector();
+		WiFiReading wr;
+		for(int i = 0;i<bm.numberOfReadings();i++) {
+			wr = (WiFiReading) bm.getReading(i);
+			//sv.insert(wr.getBssid() + ":" +  wr.getRssi());
+			sv.insert(wr.getBssid());
+		}
+		StringBuffer ret = new StringBuffer();
+		for(int j = 0;j<sv.size();j++) {
+			ret.append((String) sv.get(j));
+		}
+		return new String(ret);
 	}
 }
