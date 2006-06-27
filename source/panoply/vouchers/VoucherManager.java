@@ -31,6 +31,7 @@ import panoply.utils.debug.Debug;
 public class VoucherManager
 {
     static final String ModuleName = "VoucherManager";
+    static final String APPDELIM = ":";
     public static char[] spherePassword;
     static SphereManager smObject;
     static PolicyManager pmHandle;
@@ -146,7 +147,7 @@ public class VoucherManager
     
     // wpaKey: Typically 256 bit key, or 32 bytes; joinid: Either G:sphereGroupID or I:InetAddrAndPort
     public static void addNetworkInfoToVoucher(Voucher v, String spname, String mac, String essid, byte[] wpaKey,
-            String joinid, String usertext)
+            String joinid, String relevantapps, String usertext)
     throws IOException, ClassNotFoundException
     {
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
@@ -175,6 +176,10 @@ public class VoucherManager
             oos.writeObject("");
         else
             oos.writeObject(joinid);
+        if(relevantapps == null)        // A series of Strings separated by a delimited (":")
+            oos.writeObject("");
+        else
+            oos.writeObject(relevantapps);
         if(usertext == null)
             oos.writeObject("");
         else
@@ -183,7 +188,7 @@ public class VoucherManager
     }
     
     public static void addNetworkInfoToVoucher(Voucher v, String spname[], String mac[], String essid[], byte[][] wpaKey,
-            String joinid[], String usertext[])
+            String joinid[], String relevantapps[], String usertext[])
     throws IOException, ClassNotFoundException
     {
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
@@ -214,6 +219,10 @@ public class VoucherManager
                 oos.writeObject("");
             else
                 oos.writeObject(joinid[i]);
+            if(relevantapps == null || relevantapps[i] == null)     // A series of Strings separated by a delimited (":")
+                oos.writeObject("");
+            else
+                oos.writeObject(relevantapps);
             if(usertext == null || usertext[i] == null)
                 oos.writeObject("");
             else
@@ -223,11 +232,11 @@ public class VoucherManager
     }
     
     public static SocialVoucher createVoucherWithNetworkInfo(SphereID ver, SphereID vee, Date start, Date end,
-            String spname, String mac, String essid, byte[] wpaKey, String joinid, String usertext)
+            String spname, String mac, String essid, byte[] wpaKey, String joinid, String relevantapps, String usertext)
     throws IOException, ClassNotFoundException
     {
         SocialVoucher sv = new SocialVoucher(start,end,ver.toString(),vee.toString(),"");
-        addNetworkInfoToVoucher(sv,spname,mac,essid,wpaKey,joinid,usertext);
+        addNetworkInfoToVoucher(sv,spname,mac,essid,wpaKey,joinid,relevantapps,usertext);
         if(joinid.startsWith("G:"))
         {
             StringTokenizer st = new StringTokenizer(joinid);
@@ -238,12 +247,12 @@ public class VoucherManager
         return sv;
     }
     
-    public static SocialVoucher createVoucherWithNetworkInfo(SphereID ver, SphereID vee, Date start, Date end,
-            String spname[], String mac[], String essid[], byte[][] wpaKey, String joinid[], String usertext[])
+    public static SocialVoucher createVoucherWithNetworkInfo(SphereID ver, SphereID vee, Date start, Date end, String spname[],
+            String mac[], String essid[], byte[][] wpaKey, String joinid[], String relevantapps[], String usertext[])
     throws IOException, ClassNotFoundException
     {
         SocialVoucher sv = new SocialVoucher(start,end,ver.toString(),vee.toString(),"");
-        addNetworkInfoToVoucher(sv,spname,mac,essid,wpaKey,joinid,usertext);
+        addNetworkInfoToVoucher(sv,spname,mac,essid,wpaKey,joinid,relevantapps,usertext);
         if(joinid[0].startsWith("G:"))
         {
             StringTokenizer st = new StringTokenizer(joinid[0]);
@@ -287,6 +296,7 @@ public class VoucherManager
                         String essid = ois.readObject().toString();
                         byte[] wpaKey = (byte[]) ois.readObject();
                         String joinid = ois.readObject().toString();
+                        String apps = ois.readObject().toString();
                         String usertext = ois.readObject().toString();
                         if(spname.equals(spnames.elementAt(i)) && macadd.equals(mac))
                         {
@@ -294,6 +304,11 @@ public class VoucherManager
                             vec.addElement(essid);
                             vec.addElement(wpaKey);
                             vec.addElement(joinid);
+                            StringTokenizer st = new StringTokenizer(apps,APPDELIM);
+                            Vector<String> applist = new Vector(0,1);
+                            while(st.hasMoreTokens())
+                                applist.addElement(st.nextToken());
+                            vec.addElement(applist);
                             vec.addElement(usertext);
                             ret.addElement(vec);
                         }
