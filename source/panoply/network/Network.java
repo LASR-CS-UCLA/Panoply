@@ -30,7 +30,8 @@ public class Network implements Serializable {
     InetAddress gateway = null;
     byte gwbytes[] = null;
     byte key[] = null; //WEP or WPA key; array size will indicate the difference
-    Vector<String> groupAffiliation = new Vector<String>(0,1);   //The group or sphere to join when associated with this network
+    Vector<String> groupAffiliation = new Vector<String>(0,1);   //The groups to join when associated with this network
+    Vector<String> relevantApps = new Vector<String>(0,1);   //The apps to launch when associated with this network
 	
     String macaddr = null;
     Vector members = new Vector();
@@ -270,6 +271,22 @@ public class Network implements Serializable {
     public Vector getGroup()
     {
         return groupAffiliation;
+    }
+    
+    public void setApps(Vector apps)
+    {
+        relevantApps = (Vector)(apps.clone());
+    }
+    
+    public void addApp(String appname)
+    {
+        if(!(relevantApps.contains(appname)))
+            relevantApps.addElement(appname);
+    }
+    
+    public Vector getApps()
+    {
+        return relevantApps;
     }
     
 	public int networkChannel() {
