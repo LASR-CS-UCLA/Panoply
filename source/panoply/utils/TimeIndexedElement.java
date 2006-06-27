@@ -7,4 +7,8 @@ public class TimeIndexedElement {
 	time = System.currentTimeMillis();
 	obj = o;
     }
+	
+	public Object getObj() {
+		return obj;
+	}
 }

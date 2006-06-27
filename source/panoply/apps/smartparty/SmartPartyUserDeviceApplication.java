@@ -60,14 +60,15 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         databaseDirName = SpherePrefs.getProperty(SemanticLocationMapper.DefaultDBDirStringTag,
                   DefaultDatabaseDirName);
         /* Create our EventMatcher to register for events we're interested in */
-        EventMatcher ed = EventMatcher.createEventMatcher(
-        		new int[] {
-        				EventType.LOCATION
-        		}, 
-        		new String[] {
-        			SmartPartyMasterApplication.UPDATEDB_EVENT
-        		}
-        );            
+
+        EventMatcher ed = EventMatcher.createEventMatcher(new int[] {
+				EventType.LOCATION
+		}, new String[] {
+        SmartPartyMasterApplication.UPDATEDB_EVENT,
+        SmartPartyLocationApplication.mediaDelivery,
+        SmartPartyLocationApplication.mediaSearch,
+        SmartPartyLocationApplication.mediaSuggestion
+        });            
         localsphere.queueEvent(new RegistryEvent(ed)); 
 	}
 	
@@ -90,8 +91,19 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 						queue.wait();
 					} catch(InterruptedException ie) {}
 				} else {
+
 					if (evt.getTypeVal() == EventType.LOCATION) handleLocationEvent((LocationEvent) evt);
-					else if (evt.getTypeVal() == EventType.APPLICATION) handleApplicationEvent(evt);
+					if(evt.getTypeVal() == EventType.APPLICATION) {
+						if(SmartPartyMasterApplication.UPDATEDB_EVENT.equals(evt.getUserType())) {
+							handleUpdateMapEvent (evt);
+						} else if(SmartPartyLocationApplication.mediaDelivery.equals(evt.getUserType())) {
+							handleMediaDeliveryEvent(evt);
+						} else if(SmartPartyLocationApplication.mediaSearch.equals(evt.getUserType())) {
+							handleMediaSearchEvent(evt);
+						} else if(SmartPartyLocationApplication.mediaSuggestion.equals(evt.getUserType())) {
+							handleMediaSuggestionEvent(evt);
+						}
+					}
 				}
 			}
 		
@@ -158,4 +170,17 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 		sphereEvent.setScope(new TtlEventScope (1));
 		sa.queueEvent(sphereEvent);	    
 	}
+	
+	protected void handleMediaSuggestionEvent(Event evt) {
+		
+	}
+	
+	protected void handleMediaDeliveryEvent(Event evt) {
+		
+	}
+	
+	protected void handleMediaSearchEvent(Event evt) {
+		
+	}
+	
 }

@@ -5,6 +5,7 @@ import java.util.LinkedList;
 import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 
+import java.util.Hashtable;
 import java.util.Timer;
 import java.util.TimerTask;
 
@@ -34,7 +35,8 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface {
 	long scanfreq;
 	Timer wfdTimer;
 	WiFiSpotter wfs;
-
+	
+	
 	public WiFiDiscovery() {
 		super();
 		System.setProperty("placelab.wifi_device",SpherePrefs.getProperty("NetworkInterface","eth1"));
@@ -53,6 +55,10 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface {
 
 		wfdTimer = new Timer("WiFiTimer", true);
 		wfdTimer.scheduleAtFixedRate(this, 0, scanfreq);
+		
+		
+		
+		
 	}
 
 	public void setDoorman(Doorman dm) {
@@ -126,7 +132,7 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface {
 				//return;
 			}
 
-
+	
 			evt = new Event(new EventType(EventType.EXTERNAL),
 							new EventSubType(EventSubType.DISCOVERY));
 			evt.setAttachment(m);
@@ -170,3 +176,4 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface {
 	public boolean getAutoStart() { return true; }
 	public int getFlags() { return DiscoveryControl.PHY; }
 }
+

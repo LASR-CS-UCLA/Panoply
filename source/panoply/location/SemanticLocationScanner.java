@@ -381,7 +381,6 @@ class EntropyReporter implements Runnable {
 	}
 	
 	public void report(BeaconMeasurement m) {
-		System.out.println("offering measurement");
 		synchronized(queue) {
 			if(m==null) return;
 			queue.offer(m);
@@ -396,7 +395,7 @@ class EntropyReporter implements Runnable {
 	}
 	
 	public void run() {
-		System.out.println("Starting ERT");
+		
 		BeaconMeasurement m;
 		WiFiReading wr;
 		Long first = new Long(0);
@@ -408,7 +407,7 @@ class EntropyReporter implements Runnable {
 				m = (BeaconMeasurement) queue.poll();
 				if(m==null) {
 					try {
-						System.out.println("ERT: waiting on queue");				
+									
 						queue.wait();
 					}catch (InterruptedException ie) {}
 				} else {
