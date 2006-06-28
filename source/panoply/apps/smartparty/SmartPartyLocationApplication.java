@@ -212,7 +212,13 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		}
 		
 		public synchronized void handleMediaSuggestions(Event mediaSuggestionEvent) {
+			
+			//we don't handle REQUESTs
+			if(mediaSuggestionEvent.getSubTypeVal() !=EventSubType.RESPONSE) return;
+			System.out.println(localsphere.getLocalsphereid() + " got a suggestion response!");
 			String mediaTitle = "foo";
+			
+			
 			if(mediaSuggestionEvent == null) { //we've been pinged, timer has completed				
 				//pick a suggestion
 				
