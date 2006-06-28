@@ -185,7 +185,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 	}
 	
 	protected void handleMediaSuggestionEvent(Event evt) {
-		System.out.println("Got media suggestion " + evt);
+		System.out.println("Got media suggestion request from " + evt.eventproducer);
 		Vector history = new Vector();
 		int numSuggestions = 1;
 		MediaSuggestion ms = new MediaSuggestion(mprefs.getSuggestions(history,numSuggestions),localsphere.getLocalsphereid());
