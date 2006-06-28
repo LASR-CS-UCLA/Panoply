@@ -22,6 +22,7 @@ public class JoinThread implements Runnable  {
         joinmgr.join(handle);
         } catch (UnknownHostException e) {
             if(Debug.on) Debug.println("JoinThread",Debug.WARNING,"UnknownHostException attempting to join " + handle);
+			joinmgr.sm.queueEvent(new MemberEvent(MemberEvent.FAILURE,handle,MemberEvent.PARENT));
 			joinmgr.removeOutstandingJoin(handle.getExternal());
 			//e.printStackTrace();
         } catch (SocketException e) {
@@ -31,11 +32,11 @@ public class JoinThread implements Runnable  {
 			//e.printStackTrace();
         } catch (SocketTimeoutException e) {
             if(Debug.on) Debug.println("JoinThread",Debug.INFO,"SocketTimeoutException");
+			joinmgr.sm.queueEvent(new MemberEvent(MemberEvent.FAILURE,handle,MemberEvent.PARENT));
 			joinmgr.removeOutstandingJoin(handle.getExternal());
 			//e.printStackTrace();
         }  catch (IOException ioe) {
 			if(Debug.on) Debug.println("JoinThread",Debug.WARNING, "IOException attempting to join " + handle.getExternal());
-			
 			joinmgr.sm.queueEvent(new MemberEvent(MemberEvent.FAILURE,handle,MemberEvent.PARENT));
 			joinmgr.removeOutstandingJoin(handle.getExternal());
         }

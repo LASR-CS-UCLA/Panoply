@@ -82,7 +82,7 @@ public class JoinManager {
 		catch (IOException ie) {
             ie.printStackTrace();
         } 
-		if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"JoinThread: connected");
+		if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"JoinThread: connected to " + sh.getExternal());
         sock.setUseClientMode(true);
         
         sock.startHandshake();
@@ -93,7 +93,7 @@ public class JoinManager {
                 try {
                         oos.writeObject(je_query);
                         je_resp = (JoinEvent) ois.readObject();
-                        if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"completed SSL handshake with ESI.");
+                        if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"completed SSL handshake with ESI @ " + sh.getExternal());
 
                         //send an event to our sphere manager indicating a successful sphere connection
                         sh.setInternal(je_resp.getNetwork());
