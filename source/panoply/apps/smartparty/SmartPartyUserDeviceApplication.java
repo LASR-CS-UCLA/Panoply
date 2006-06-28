@@ -123,7 +123,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 
 	@Override
 	public void queueEvent(Event evt) {
-		// TODO Auto-generated method stub
+		super.queueEvent(evt);	// logging trace
 		synchronized(queue) {
 			queue.offer(evt);
 			queue.notifyAll();
