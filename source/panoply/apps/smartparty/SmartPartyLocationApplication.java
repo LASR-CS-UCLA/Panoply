@@ -216,6 +216,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 			String mediaTitle = "foo";
 			
 			if(mediaSuggestionEvent == null) { //we've been pinged, timer has completed				
+				System.out.println("Time to pick song");
 				//pick a suggestion
 				
 				
