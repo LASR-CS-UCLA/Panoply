@@ -29,6 +29,7 @@ import panoply.sphere.*;
 import panoply.utils.BeaconReadingBuffer;
 import panoply.utils.debug.*;
 import panoply.utils.SortedVector;
+import analyzer.trace.*;
 
 public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	final static String ModuleName = "SemanticLocationMapper";
@@ -373,6 +374,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 			}
 			assert event != null : "event != null";
 			if(event.getTypeVal() == EventType.EXTERNAL) {
+				if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventProcess (event, this);
 				bm = (BeaconMeasurement) event.getAttachment();
 				if (Debug.on && bm == null)
 					Debug.println(ModuleName, Debug.WARNING,
@@ -404,10 +406,12 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 					}
 				}
 			} else if(event.getTypeVal() == EventType.TIMEWARP) {
+				if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventProcess (event, this);
 				if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,"Resetting winner set (timewarp)");
 				for (int c = 0; c < winnerSet.length; c++)
 					winnerSet[c] = "<init>";
 			} else if(event.getTypeVal() == EventType.LOCATION) {
+				if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventProcess (event, this);
 				processLocationEvent ((LocationEvent) event);
 			}
 		} // while

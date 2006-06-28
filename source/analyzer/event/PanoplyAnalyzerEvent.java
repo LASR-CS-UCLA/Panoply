@@ -14,6 +14,8 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 	 * 
 	 */
 	private static final long serialVersionUID = -3630225727450832047L;
+	
+	public static String PANOPLY_EVENT = "panoplyevent";
 
 	/*
 	 * 
@@ -32,20 +34,23 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 			return;
 		}
 		
-		if (panoplyEvent.eventproducer==null){
-			if (Debug.on) Debug.print("AnalyzerEvent",Debug.DETAIL, "*** panoplyEvent.eventproducer is null");
-			return;
+		String eventpro = null;
+		AnalyzerEventType eventprotyp = null;
+		
+		if (panoplyEvent.eventproducer!=null){
+			eventpro = panoplyEvent.eventproducer.toString();
+			eventprotyp = new AnalyzerEventType (panoplyEvent.eventproducer.getClass().getName()); 
 		}
 		
-		init (panoplyEvent.eventproducer.toString(),// panoplyEvent.eventproducer = SphereID (unique across VM?)
-				null,								// unknown current hop
-				null,								// unknown next hop
-				null, 								// no receiver (subcribe model)  
+		init (eventpro, eventprotyp,				// panoplyEvent.eventproducer = SphereID (unique across VM?)
+				null, null,							// unknown current hop
+				null, null,							// unknown next hop
+				null, null,							// no final receiver (subcribe model)  
 				TraceLogger.date.getTime(),			// current physical timestamp (ms)  
 				0,									// not used now
 				eventstatus,						// status
 				new AnalyzerEventType(new String[] {
-						"panoplyevent", 
+						PANOPLY_EVENT, 
 						panoplyEvent.getType().toString(),
 						panoplyEvent.getSubType().toString(),
 						panoplyEvent.getUserType()
@@ -70,7 +75,10 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
      * 		eventstatus: (send/receive/queue, ...) those constants defined in AnalyzerEvent
 	 * 
 	 */
-	public PanoplyAnalyzerEvent(panoply.event.Event panoplyEvent, String sender, String receiver, long eventstatus) {
+	public PanoplyAnalyzerEvent(panoply.event.Event panoplyEvent, 
+			String sender, AnalyzerEventType senderType,
+			String receiver, AnalyzerEventType receiverType,
+			long eventstatus) {
 		super ();
 		
 		if (panoplyEvent==null){
@@ -78,20 +86,86 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 			return;
 		}
 		
-		if (panoplyEvent.eventproducer==null){
-			if (Debug.on) Debug.print("AnalyzerEvent",Debug.DETAIL, "*** panoplyEvent.eventproducer is null");
-			return;
+		String eventpro = null;
+		AnalyzerEventType eventprotyp = null;
+		
+		if (panoplyEvent.eventproducer!=null){
+			eventpro = panoplyEvent.eventproducer.toString();
+			eventprotyp = new AnalyzerEventType (panoplyEvent.eventproducer.getClass().getName()); 
 		}
 		
-		init (panoplyEvent.eventproducer.toString(),// panoplyEvent.eventproducer = SphereID (unique across VM?)
-				sender,								// curent hop
-				receiver, 							// next hop
-				null,								// no final receiver (subcribe model)
+		init (eventpro, eventprotyp, // panoplyEvent.eventproducer = SphereID (unique across VM?)
+				sender, senderType,					// curent hop
+				receiver, receiverType, 			// next hop
+				null, null,							// no final receiver (subcribe model)
 				TraceLogger.date.getTime(),			// current physical timestamp (ms)  
 				0,									// not used now
 				eventstatus,						// status
 				new AnalyzerEventType(new String[] {
-						"panoplyevent", 
+						PANOPLY_EVENT, 
+						panoplyEvent.getType().toString(),
+						panoplyEvent.getSubType().toString(),
+						panoplyEvent.getUserType()
+				}),	// globally unique analyzer event type for Panoply
+				panoplyEvent.getUniqueID().toString(), 		// unique in the context of panoply event
+				panoplyEvent.getTypeVal(), 			// type of event (in context of panoply event)
+				panoplyEvent.getSubTypeVal()		// type of sub event (in context of panoply event)
+				);
+	}
+	
+	/*
+	 * 
+	 * Shortcut Constructor for "Panoply Event"
+	 * NOTE:
+	 * 		panoplyEvent cannot be null;
+     * 		sender: uniqueID of who (the immediate upstream along the path) sending this event 
+     * 				(for ex: sphere, spheremanager, policy manager) (more like hop-hop in network)
+     * 				null if unknown
+     * 		receiver: uniqueID of who (the immediate downstream along the path) receiving this event 
+     * 				(for ex: sphere, spheremanager, policy manager) (more like hop-hop in network)
+     * 				null if unknown
+     * 		eventstatus: (send/receive/queue, ...) those constants defined in AnalyzerEvent
+	 * 
+	 */
+	public PanoplyAnalyzerEvent(panoply.event.Event panoplyEvent, 
+			Object sender, Object receiver,	long eventstatus) {
+		super ();
+		
+		if (panoplyEvent==null){
+			if (Debug.on) Debug.print("AnalyzerEvent",Debug.DETAIL, "*** Can NOT accept NULL panoply event as param");
+			return;
+		}
+		
+		String eventpro = null;
+		AnalyzerEventType eventprotyp = null;
+		if (panoplyEvent.eventproducer!=null){
+			eventpro = panoplyEvent.eventproducer.toString();
+			eventprotyp = new AnalyzerEventType (panoplyEvent.eventproducer.getClass().getName()); 
+		}
+		
+    	String senderstr = null;
+    	AnalyzerEventType sendertyp = null;
+    	if (sender!=null) {
+    		senderstr = sender.toString();
+    		sendertyp = new AnalyzerEventType (sender.getClass().getName());
+    	}
+    	
+    	String receiverstr = null;
+    	AnalyzerEventType receivertyp = null;
+    	if (receiver!=null) {
+    		receiverstr = receiver.toString();
+    		receivertyp = new AnalyzerEventType (receiver.getClass().getName());
+    	}
+		
+		init (eventpro, eventprotyp, 				// panoplyEvent.eventproducer = SphereID (unique across VM?)
+				senderstr, sendertyp,				// curent hop
+				receiverstr, receivertyp, 			// next hop
+				null, null,							// no final receiver (subcribe model)
+				TraceLogger.date.getTime(),			// current physical timestamp (ms)  
+				0,									// not used now
+				eventstatus,						// status
+				new AnalyzerEventType(new String[] {
+						PANOPLY_EVENT, 
 						panoplyEvent.getType().toString(),
 						panoplyEvent.getSubType().toString(),
 						panoplyEvent.getUserType()
