@@ -220,6 +220,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				//request media
 				requestMediaSearch(mediaTitle);
 			} else { //add the suggestions
+				assert(mediaSuggestionEvent.attachment!=null);
 				MediaSuggestion ms = (MediaSuggestion) mediaSuggestionEvent.attachment;
 				System.out.println("Got suggestion " + ms);
 				suggestions.add(ms);

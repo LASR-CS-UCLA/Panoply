@@ -58,7 +58,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 		super();
         initialize(this);
         setSphereApp(this);
-        setAppName("SmartPartyInitApplication");
+        setAppName("SmartPartyUserDeviceApplication");
         databaseDirName = SpherePrefs.getProperty(SemanticLocationMapper.DefaultDBDirStringTag,
                   DefaultDatabaseDirName);
         /* Create our EventMatcher to register for events we're interested in */
@@ -190,12 +190,15 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 		int numSuggestions = 1;
 		MediaSuggestion ms = new MediaSuggestion(mprefs.getSuggestions(history,numSuggestions),localsphere.getLocalsphereid());
 		Event msresponse = new Event();
+		System.out.println("Creating response event");
 		msresponse.setType(EventType.APPLICATION);
 		msresponse.setSubType(EventSubType.RESPONSE);
 		msresponse.setUserType(SmartPartyLocationApplication.mediaSuggestion);
 		//msresponse.setScope
 		msresponse.setAttachment(ms);
+		assert(msresponse.attachment!=null);
 		localsphere.queueEvent(msresponse);
+		System.out.println("Submitted suggestion response event");
 	}
 	
 	protected void handleMediaDeliveryEvent(Event evt) {
