@@ -301,7 +301,7 @@ public class EventProcessor implements Runnable {
                                         }
                                         
 										if(event.scope.checkForDelivery(er)) {
-											PanoplyTraceLogger.logPanoplyEvent(event,"EventProcessor",er.toString(),AnalyzerEvent.EVENTSTATUS_SEND);
+											if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventSend(event, this, er);
 											er.queueEvent(event);
 										}
                                         continue;
@@ -347,7 +347,7 @@ public class EventProcessor implements Runnable {
                                         }
 										
 										if(event.scope.checkForDelivery(er)) {
-											PanoplyTraceLogger.logPanoplyEvent(event,StackOps.getCurrentFrame().toString(),er.toString(),AnalyzerEvent.EVENTSTATUS_SEND);
+											if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventSend(event, this, er);
 											er.queueEvent(event);
 										}
                                         continue;

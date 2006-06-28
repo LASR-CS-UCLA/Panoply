@@ -128,7 +128,7 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 	 * 
 	 */
 	public PanoplyAnalyzerEvent(panoply.event.Event panoplyEvent, 
-			Object sender, Object receiver,	long eventstatus) {
+			Object creator, Object sender, Object receiver,	long eventstatus) {
 		super ();
 		
 		if (panoplyEvent==null){
@@ -138,7 +138,10 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 		
 		String eventpro = null;
 		AnalyzerEventType eventprotyp = null;
-		if (panoplyEvent.eventproducer!=null){
+		if (creator!=null) {
+			eventpro = creator.toString();
+			eventprotyp = new AnalyzerEventType (creator.getClass().getName());
+		} else if (panoplyEvent.eventproducer!=null){
 			eventpro = panoplyEvent.eventproducer.toString();
 			eventprotyp = new AnalyzerEventType (panoplyEvent.eventproducer.getClass().getName()); 
 		}
