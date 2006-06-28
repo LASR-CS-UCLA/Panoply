@@ -17,10 +17,6 @@ public abstract class SphereApp extends EventReceiver {
 		sp = SpherePrefs.getInstance();
 		
     }
-
-	public void queueEvent(Event evt) {
-		localsphere.queueEvent(evt);
-	}
 	
     // static method to return the current instance of the SphereApplication
     public SphereApp getSphereApp() {
