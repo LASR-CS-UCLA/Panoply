@@ -244,6 +244,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	}
 
 	public void queueEvent(Event event) {
+		super.queueEvent(event);
 		if (event.getSubTypeVal() == EventSubType.DISCOVERY || event.getTypeVal() == EventType.TIMEWARP
 				|| event.getTypeVal() == EventType.LOCATION) {
 			synchronized (eventQueue) {
@@ -251,6 +252,16 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 				eventQueue.notifyAll();
 			}
 		}
+	}
+	
+	public void sendEvent (Event event) {
+		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventSend(event, this, sm);
+		sm.queueEvent(event);
+	}
+	
+	public void createAndSendEvent (Event event) {
+		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventCreateAndSend(event, this, sm);
+		sm.queueEvent(event);
 	}
 
 	public void start() {
@@ -852,10 +863,10 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	            macSsid.put(wfr.getBssid(), wfr.getSsid());
 	            macMode.put(wfr.getBssid(), wfr.isInfrastructureMode());
 	        }
-        sm.queueEvent(new LocationEvent(EventSubType.UPDATE, macSsid, macMode, result));
+        createAndSendEvent(new LocationEvent(EventSubType.UPDATE, macSsid, macMode, result));
 		//sm.queueEvent(new LocationEvent(EventSubType.UPDATE, result));
         if (spherestate) 
-        	sm.queueEvent(new StateEvent(new String[] {"Location",result[0]}));
+        	createAndSendEvent (new StateEvent(new String[] {"Location",result[0]}));
 		if(!Debug.on) return;
 
 		try {
@@ -877,7 +888,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	            macSsid.put(wfr.getBssid(), wfr.getSsid());
 	            macMode.put(wfr.getBssid(), wfr.isInfrastructureMode());
 	        }
-        sm.queueEvent(new LocationEvent(EventSubType.REFRESH, macSsid, macMode, result));
+        createAndSendEvent(new LocationEvent(EventSubType.REFRESH, macSsid, macMode, result));
 		//sm.queueEvent(new LocationEvent(EventSubType.REFRESH, result));
 	}
 
