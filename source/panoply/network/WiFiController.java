@@ -30,7 +30,10 @@ public class WiFiController {
         ConfigureWiFiInterface(device,"e,"+essid+",|");
     }
 
-    
+	//Key is specified in Hex characters
+	public void SetWiFiParameters(String essid, String key) {
+		ConfigureWiFiInterface(device,"e,"+essid+",w,"+key+",|");
+	}
 
     protected native void ConfigureWiFiInterface(String device, String params);
 
@@ -72,8 +75,9 @@ public class WiFiController {
         return wep;
     }
 
-    public void setWep(String wep) {
-        this.wep = wep;
+    public void setWep(String key) {
+        this.wep = key;
+		ConfigureWiFiInterface(device,"w,"+key+",|");
     }
     
     public static void main(String args[]) {

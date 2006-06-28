@@ -1,5 +1,6 @@
 package panoply.apps.smartparty;
 
+import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 
 import panoply.event.AddLocationDBEvent;
@@ -48,6 +49,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 	private static String DefaultDatabaseDirName = "./";
 	
 	PriorityBlockingQueue queue = new PriorityBlockingQueue();
+	MediaPrefs mprefs;
 	
 	/**
 	 * @param args
@@ -61,6 +63,8 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                   DefaultDatabaseDirName);
         /* Create our EventMatcher to register for events we're interested in */
 
+		mprefs = new MediaPrefs();
+		
         EventMatcher ed = EventMatcher.createEventMatcher(new int[] {
 				EventType.LOCATION
 		}, new String[] {
@@ -70,6 +74,13 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         SmartPartyLocationApplication.mediaSuggestion
         });            
         localsphere.queueEvent(new RegistryEvent(ed)); 
+	}
+	
+	public static void main(String args[]) {
+		SmartPartyUserDeviceApplication spuda = new SmartPartyUserDeviceApplication();
+		Thread t = new Thread(spuda);
+		t.start();
+		
 	}
 	
     public int [] getEventInterest() { 
@@ -174,7 +185,17 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 	}
 	
 	protected void handleMediaSuggestionEvent(Event evt) {
-		
+		System.out.println("Got media suggestion " + evt);
+		Vector history = new Vector();
+		int numSuggestions = 1;
+		MediaSuggestion ms = new MediaSuggestion(mprefs.getSuggestions(history,numSuggestions),localsphere.getLocalsphereid());
+		Event msresponse = new Event();
+		msresponse.setType(EventType.APPLICATION);
+		msresponse.setSubType(EventSubType.RESPONSE);
+		msresponse.setUserType(SmartPartyLocationApplication.mediaSuggestion);
+		//msresponse.setScope
+		msresponse.setAttachment(ms);
+		localsphere.queueEvent(msresponse);
 	}
 	
 	protected void handleMediaDeliveryEvent(Event evt) {

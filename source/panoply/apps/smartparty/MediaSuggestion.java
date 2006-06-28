@@ -1,0 +1,22 @@
+package panoply.apps.smartparty;
+
+import java.io.Serializable;
+import java.util.Vector;
+import panoply.sphere.SphereID;
+
+public class MediaSuggestion implements Serializable {
+	Vector<String> suggestion;
+	SphereID producerid;
+	
+	public MediaSuggestion(Vector sugg, SphereID pid) {
+		suggestion = sugg;
+		producerid = pid;
+	}
+	
+	public String toString() {
+		StringBuffer sb = new StringBuffer();
+		for(int i = 0; i<suggestion.size();i++)
+			sb.append(suggestion.elementAt(i).toString());
+		return new String(sb);
+	}
+}

@@ -30,10 +30,15 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	static String mediaDelivery = "MediaDelivery";
 	static String mediaSearch = "MediaSearch";
 	LinkedList songs = new LinkedList();
+	Vector suggestions = new Vector();
+	Vector searchResults = new Vector();
 	long time = 0;
 	boolean waitingForSuggestions = false;
+	boolean suggestionsReady = false;
 	boolean waitingForSearchResults = false;
+	boolean searchResultsReady = false;
 	boolean waitingForDeliveryResponse = false;
+	boolean deliveryResponseReady = false;
 	boolean needsNewSong = false;
 	Vector members = new Vector();
 	Timer timer = new Timer("SPLA Timer",true);
@@ -110,13 +115,28 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				if(evt == null) {
 					//See what needs handling
 					
-					if(needsNewSong)
+					if(needsNewSong && !waitingForSuggestions && !waitingForSearchResults && !waitingForDeliveryResponse) {
 						requestMediaSuggestions();
+						continue;
+					}
+					if(waitingForSuggestions && suggestionsReady) {
+						handleMediaSuggestions(null);
+						continue;
+					}
 					
+					if(waitingForSearchResults && searchResultsReady) {
+						handleMediaSearchResponse(null);
+						continue;
+					}
+					
+					if(waitingForDeliveryResponse && deliveryResponseReady) {
+						handleMediaDeliveryResponse(null);
+						continue;
+					}
 					
 					
 					try {
-						queue.wait();
+						queue.wait(500);
 					} catch(InterruptedException ie) {
 						if(Debug.on) Debug.println(moduleName,Debug.INFO,"Woken from wait");
 					}
@@ -167,7 +187,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		}
 	
 		public void requestMediaSuggestions() {
-			if(needsNewSong) {
+			if(needsNewSong && !waitingForSuggestions) {
 				Event msr = new Event();
 				msr.setType(EventType.APPLICATION);
 				msr.setSubType(EventSubType.REQUEST);
@@ -176,10 +196,13 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				localsphere.queueEvent(msr);
 				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Requesting suggestions for playlist");
 				
-				//create a wakeup task that pings handleMediaSuggestions
+				//create a wakeup task that sets the suggestions ready flag and pings the queue
 				WakeUpTimer wt = new WakeUpTimer(new WakeableTask() {
 					public void waken() {
-						handleMediaSuggestions(null);
+						suggestionsReady = true;
+						synchronized(queue) {
+							queue.notifyAll(); //wake the queue
+							}
 						}
 					});
 				//Schedule a timer task to ping us when timer has elapsed
@@ -193,8 +216,13 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 			if(mediaSuggestionEvent == null) { //we've been pinged, timer has completed				
 				//pick a suggestion
 				
+				
 				//request media
 				requestMediaSearch(mediaTitle);
+			} else { //add the suggestions
+				MediaSuggestion ms = (MediaSuggestion) mediaSuggestionEvent.attachment;
+				System.out.println("Got suggestion " + ms);
+				suggestions.add(ms);
 			}
 			
 		}

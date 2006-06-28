@@ -103,6 +103,7 @@ public class Network implements Serializable {
     	channel=chan;
     	macaddr = addr;
         key = new byte[keyb.length];
+		wepEnabled = true;
         System.arraycopy(keyb,0,key,0,keyb.length);
         isInfrastructure = false;
     	touch();
@@ -114,6 +115,7 @@ public class Network implements Serializable {
         networkname=name;
         macaddr = addr;
         key = new byte[keyb.length];
+		wepEnabled = true;
         System.arraycopy(keyb,0,key,0,keyb.length);
         isInfrastructure = true;
         touch();
