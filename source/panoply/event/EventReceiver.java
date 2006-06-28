@@ -6,6 +6,7 @@ package panoply.event;
 import java.util.EventListener;
 
 import panoply.sphere.SphereID;
+import analyzer.trace.*;
 
 
 /**
@@ -20,7 +21,9 @@ public abstract class EventReceiver  {
 	public static int SPHERE_COMPONENT = 4;
 	
 	public int getType() { return SPHERE_COMPONENT; } 
-    public abstract void queueEvent(Event evt);
+    public void queueEvent(Event evt) {
+    	if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventRecv (evt, null, this);
+    }
     public abstract int[] getEventInterest();
     public abstract String[] getUserInterest();
     public boolean isActive() { return true; } 
