@@ -69,6 +69,7 @@ public class CommandLineInterface extends Interface {
     }
     
 	void processCommand(String s) {
+		if(s==null) return;
 		EventReceiver sa = SpherePrefs.getEventReceiver();
 		if (s.equals("shutdown")) { 
 			System.exit(0);
