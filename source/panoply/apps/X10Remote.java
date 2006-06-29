@@ -65,9 +65,7 @@ public class X10Remote extends SphereApp  {
 		
 		evt.setAttachment(code);
 		evt.setScope(new OnlyOnePathScope());
-        localsphere.queueEvent(evt);
-        
-        localsphere.flushEvents();
+        sendMyEventAndFlush (evt);
     }
 
     public void stop(String code) {
@@ -76,8 +74,7 @@ public class X10Remote extends SphereApp  {
         evt.setSubType(BottleRocketController.OFF);
         evt.setUserType(new String("BottleRocketControl"));
 		evt.setAttachment(code);
-        localsphere.queueEvent(evt);
-        localsphere.flushEvents();
+        sendMyEventAndFlush (evt);
     }
 
     public void executeCommand(String s) {

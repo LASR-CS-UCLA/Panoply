@@ -117,11 +117,9 @@ public class TestApp extends SphereApp  {
                             
                            
                             visited.add(relations[0][i].getSphereid());
-                            localsphere.queueEvent(de);
-                            localsphere.flushEvents();
+                            sendMyEventAndFlush (de);
                             de = new DirectedEvent(new StateEvent("SphereClass"),newpath);
-                            localsphere.queueEvent(de);
-                            localsphere.flushEvents();
+                            sendMyEventAndFlush (de);
                             txreq++;
                         }
                     }

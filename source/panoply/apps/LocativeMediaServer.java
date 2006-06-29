@@ -72,8 +72,8 @@ public class LocativeMediaServer extends SphereApp implements Serializable, Runn
         } else {
             String stateinfo[] = (String []) evt.attachment;
             System.out.println("LMS***: StateUpdate: " + stateinfo[0] + ":" + stateinfo[1]);
-			localsphere.queueEvent(new StateEvent());
-					}
+            sendMyEvent (new StateEvent());
+		}
     }
     
     public void run() {
@@ -82,8 +82,7 @@ public class LocativeMediaServer extends SphereApp implements Serializable, Runn
         evt.setType(EventType.EVENT);
         evt.setSubType(EventSubType.REGISTER);
         evt.setAttachment(EventMatcher.createEventMatcher(new int[]{EventType.MEMBERSHIP,EventType.STATE}, null));
-        localsphere.queueEvent(evt);
-        localsphere.flushEvents();
+        sendMyEventAndFlush (evt);
         
         //Query the local device sphere for current membership info
         //MembershipQueryEvent mqe = new MembershipQueryEvent();

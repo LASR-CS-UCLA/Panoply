@@ -739,8 +739,7 @@ public class LocativeMedia extends SphereApp implements Runnable {
            
             DirectedEvent de = new DirectedEvent(new StateEvent("SphereClass"),
                     id.getPath());
-            localsphere.queueEvent(de);
-            localsphere.flushEvents();
+            sendMyEventAndFlush (de);
 
 		
 		} else if (evt.getSubTypeVal() == EventSubType.UNREGISTER) {
@@ -828,8 +827,7 @@ public class LocativeMedia extends SphereApp implements Runnable {
                     knownspheres.add(sid);
                     de = new DirectedEvent(new StateEvent("SphereClass"),
                             newpath);
-                    localsphere.queueEvent(de);
-                    localsphere.flushEvents();
+                    sendMyEventAndFlush (de);
 
                 }
             }
@@ -903,8 +901,7 @@ public class LocativeMedia extends SphereApp implements Runnable {
 					justgotmediaserver = true;
                     SphereID temp = knownspheres.elementAt(knownspheres.indexOf(evt.eventproducer));
                     de = new DirectedEvent(new StateEvent("*","LMV"), temp.getPath());
-                    localsphere.queueEvent(de);
-                    localsphere.flushEvents();
+                    sendMyEventAndFlush (de);
                 }
                 // refresh location info
                 if ((justgotmediaserver || !haslocinfo) && currloc != null) {
@@ -917,8 +914,7 @@ public class LocativeMedia extends SphereApp implements Runnable {
                         System.out.println(temp.getPath()[i].getFullname());
                     de = new DirectedEvent(new StateEvent("loc:"
                             + currloc.getFullname(),"LM"), temp.getPath());
-                    localsphere.queueEvent(de);
-                    localsphere.flushEvents();
+                    sendMyEventAndFlush (de);
                     // }
                 }
             }
@@ -996,11 +992,9 @@ public class LocativeMedia extends SphereApp implements Runnable {
         try {
 			 MaintainedJoinEvent je = new MaintainedJoinEvent(new Network(
                      SpherePrefs.getProperty("LocativeMediaServer")));
-             localsphere.queueEvent(je);
-             localsphere.flushEvents();
+			 sendMyEventAndFlush (je);
 			 StateEvent se = new StateEvent(new String[] {"PlayerName",(String) variables.get("actor.name"),"LMV"});
-			 localsphere.queueEvent(se);
-			 localsphere.flushEvents();
+	        sendMyEventAndFlush (se);
             while (!killed) {
                 Thread.sleep(5000);
             }
@@ -1264,9 +1258,8 @@ public class LocativeMedia extends SphereApp implements Runnable {
 			if(mediasphere.size()>=1)
 			if(var.charAt(0)>'A') { //FIX: if variable starts with a cap, it's a social variable
 				SphereID[] path = ((SphereID) (knownspheres.elementAt(knownspheres.indexOf(mediasphere.elementAt(0))))).getPath();
-				localsphere.queueEvent(new DirectedEvent(new StateEvent(new String[] {var, val, "LMV"}), path));
-				localsphere.flushEvents();
-				}
+		        sendMyEventAndFlush (new DirectedEvent(new StateEvent(new String[] {var, val, "LMV"}), path));	
+			}
 			variables.put(var, val);
             System.out.println("Setting " + var + " to " + val);
         }
