@@ -740,7 +740,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 		} 
 		
 		memberships = mships;
-		if(mships.isEmpty()) {
+		if(mships.isEmpty() && !SpherePrefs.getBooleanProperty("NoComm",false)) {
 			mships.add(SphereMembership.createCommMembership());
 			updateMemberships();
 		} else {

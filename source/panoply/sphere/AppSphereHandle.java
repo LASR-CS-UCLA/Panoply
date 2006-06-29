@@ -230,5 +230,12 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
 	public SphereID getLocalsphereid() {
 		return localsphereid;
 	}
+	
+
+	public String toString() {
+		if(localsphereid!=null)
+			return localsphereid.toString();
+		else return "<disconnected local sphere>";
+	}
     
 }
