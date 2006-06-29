@@ -73,14 +73,14 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
 					
                     //} catch (InterruptedException ie) {} 
                     os = sock.getOutputStream();
-                    bos = new BufferedOutputStream(os, 10000*1024);
+                    bos = new BufferedOutputStream(os, 100*1024);
                     oos = new ObjectOutputStream(bos);
                     oos.flush();
 					//bos.flush();
 					//os.flush();
                     //sock.getOutputStream().flush();
                     is = sock.getInputStream();
-                    bis = new BufferedInputStream(is, 10000*1024);
+                    bis = new BufferedInputStream(is, 100*1024);
                     ois = new ObjectInputStream(bis);
 					while(bis.available()<=0) try { Thread.sleep(500); } catch (InterruptedException ie) {}
 					/*
