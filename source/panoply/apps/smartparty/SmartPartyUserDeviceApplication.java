@@ -305,7 +305,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 		
 		String files[] = mediaDirFile.list();
 		for(int i = 0;i<files.length;i++)
-			mediaMap.put(files[i],files[i]);		
+			mediaMap.put(files[i],mediaDir+File.separatorChar +files[i]);		
 		
 	}
 }
