@@ -38,7 +38,6 @@ public class SemanticLocationScannerApp extends SphereApp {
 	public void executeCommand(String s) {
 		Event e = new Event(new EventType(EventType.APPLICATION),"SLSControl");
 		e.setAttachment(s);
-		localsphere.queueEvent(e);
-		localsphere.flushEvents();
+        sendMyEventAndFlush (e);
 	}
 }

@@ -64,7 +64,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 		
 		/* Create our EventMatcher to register for events we're interested in */
 		EventMatcher ed = EventMatcher.createEventMatcher(new int[] {EventType.MEMBERSHIP}, new String[] {"MediaControl"});            
-		localsphere.queueEvent(new RegistryEvent(ed)); 
+        sendMyEvent (new RegistryEvent(ed)); 
 		
 		/* -Find specified Location spheres
 		  * -Verify that they have appropriate media services
@@ -80,7 +80,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 		}
 		
 		MembershipQueryEvent mqe = new MembershipQueryEvent();
-		localsphere.queueEvent(mqe);
+        sendMyEventAndFlush (mqe);
 		
 		
 		while(!receivedMQR) {
@@ -105,8 +105,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 											
 											//launch new SmartPartyLocationApp at each relevant location
 											DirectedEvent de = new DirectedEvent(new ApplicationLaunchEvent("panoply.apps.smartparty.SmartPartyLocationApplication"),new SphereID[] {relations[1][j].getSphereid()});
-
-											localsphere.queueEvent(de);
+									        sendMyEvent (de);
 										}
 										else
 											System.out.println("Location " + relations[1][j].getSphereid().getReadablename() + " not a party location.");
@@ -179,7 +178,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
         SphereID[] path = new SphereID[1];
         path[0] = clientSphereID;	// the source of the membership
         DirectedEvent newDirectedEvent = new DirectedEvent(newEvent,path);        
-		localsphere.queueEvent(newDirectedEvent);
+        sendMyEvent (newDirectedEvent);
 		if(Debug.on)
 			Debug.println(ModuleName, Debug.DETAIL, "Provided map to client");
 	}

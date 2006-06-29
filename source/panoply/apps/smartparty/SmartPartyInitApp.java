@@ -44,9 +44,8 @@ public class SmartPartyInitApp extends SphereApp {
         initialize(this);
         setSphereApp(this);
         setAppName("SmartPartyInitApplication");
-        EventMatcher ed = EventMatcher.createEventMatcher(null, null);            
-        localsphere.queueEvent(new RegistryEvent(ed));
-        //localsphere.flushEvents();
+        EventMatcher ed = EventMatcher.createEventMatcher(null, null);
+        sendMyEvent (new RegistryEvent(ed));
     }
 
     /* (non-Javadoc)
