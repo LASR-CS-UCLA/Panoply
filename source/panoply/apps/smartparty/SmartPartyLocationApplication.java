@@ -345,26 +345,15 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		        sendMyEvent (de);
 				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Requesting" + mediaTitle);
 				
-				//create a wakeup task that sets the suggestions ready flag and pings the queue
-				WakeUpTimer wt = new WakeUpTimer(new WakeableTask() {
-					public void waken() {
-						deliveryResponseReady = true;
-						synchronized(queue) {
-							queue.notifyAll(); //wake the queue
-							}
-						}
-					});
-				//Schedule a timer task to ping us when timer has elapsed
-				timer.schedule(wt,DELIVERYTIMEOUT);
 			}
-			//Schedule a timer task to ping us when timer has elapsed
 			
 		}
 		
 		public synchronized void handleMediaDeliveryResponse(Event mediaDeliveryResponse) {
 			if(mediaDeliveryResponse.getSubTypeVal() == EventSubType.RESPONSE)
             {
-			    Object atch = mediaDeliveryResponse.getAttachment();
+				waitingForDeliveryResponse = false;
+				Object atch = mediaDeliveryResponse.getAttachment();
                 if(atch == null)
                 {
                     // Change state back to 'search'
@@ -386,7 +375,9 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                             oos.close();
                             fos.close();
                             String hostIP = getLocation(mediaDeliveryResponse.eventproducer);
-                            SmartPartyUtils.cacheAudioFile(hostIP,"media/" + filename);
+                            SmartPartyUtils.cacheAudioFile(SpherePrefs.getProperty("AudioOutputDevice"),"media/" + filename);
+							queue.add(filename);
+							needsNewSong=false;
                         } catch(FileNotFoundException fnfe) {
                             fnfe.printStackTrace();
                         } catch(IOException ioe) {
@@ -448,7 +439,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 
 class AudioPlayingThread implements Runnable {
 	SmartPartyLocationApplication spla;
-	
+	//Queue 
 	public AudioPlayingThread(SmartPartyLocationApplication spla) {
 		this.spla = spla;	
 	}

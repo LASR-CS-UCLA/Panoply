@@ -184,7 +184,7 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
                     }
 
                     if (evt != null) {
-						if(Debug.on) Debug.println("AppSphereHandle",Debug.DETAIL,"Got an event for app : " + evt);
+						//if(Debug.on) Debug.println("AppSphereHandle",Debug.DETAIL,"Got an event for app : " + evt);
 						queueToApp(evt);
                     }
                 }
