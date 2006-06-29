@@ -1,6 +1,11 @@
 package panoply.apps.smartparty;
 
 
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.ObjectOutputStream;
 import java.util.Hashtable;
 import java.util.LinkedList;
 import java.util.Queue;
@@ -17,6 +22,7 @@ import panoply.event.RegistryEvent;
 import panoply.iface.Interface;
 import panoply.sphere.SphereApp;
 import panoply.sphere.SphereHandle;
+import panoply.sphere.SphereID;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.WakeUpTimer;
 import panoply.utils.WakeableTask;
@@ -265,9 +271,51 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		}
 		
 		public synchronized void handleMediaDeliveryResponse(Event mediaDeliveryResponse) {
-			
+			if(mediaDeliveryResponse.getSubTypeVal() == EventSubType.RESPONSE)
+            {
+			    Object atch = mediaDeliveryResponse.getAttachment();
+                if(atch == null)
+                {
+                    // Change state back to 'search'
+                }
+                else
+                {
+                    if(atch instanceof Vector)
+                    {
+                        Vector v = (Vector) atch;
+                        String filename = v.elementAt(0).toString();
+                        byte[] media = (byte[]) v.elementAt(1);
+                        File f= new File("media/");
+                        if(!(f.exists()))
+                            f.mkdir();
+                        try {
+                            FileOutputStream fos = new FileOutputStream("media/" + filename);
+                            ObjectOutputStream oos = new ObjectOutputStream(fos);
+                            oos.write(media);
+                            oos.close();
+                            fos.close();
+                            String hostIP = getLocation(mediaDeliveryResponse.eventproducer);
+                            SmartPartyUtils.cacheAudioFile(hostIP,"media/" + filename);
+                        } catch(FileNotFoundException fnfe) {
+                            fnfe.printStackTrace();
+                        } catch(IOException ioe) {
+                            ioe.printStackTrace();
+                        }
+                    }
+                    else if(atch instanceof String)
+                    {
+                        // Probably rtsp
+                    }
+                }
+            }
 		}
 		
+        //TODO: Add code here to retrun the location of the user device sphere
+        private String getLocation(SphereID sid)
+        {
+            return "";
+        }
+        
 		public MediaSuggestion pickFairly(Vector<MediaSuggestion> suggestions)  {
 			MediaSuggestion res = null;
 			MediaSuggestion candidate = null;

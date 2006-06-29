@@ -1,5 +1,11 @@
 package panoply.apps.smartparty;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.util.Hashtable;
 import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 
@@ -50,6 +56,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 	
 	PriorityBlockingQueue queue = new PriorityBlockingQueue();
 	MediaPrefs mprefs;
+    Hashtable<String,String> mediaMap = new Hashtable<String,String>();
 	
 	/**
 	 * @param args
@@ -201,10 +208,55 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 		System.out.println("Submitted suggestion response event");
 	}
 	
+    /* Extract attachment from the event, which is a string containing a description of the requested media,
+     * most likely the suggestion response sent by me in the previous state. Map this descriptor to the actual media
+     * content, set as attachment to an event, and push it out.
+     */
 	protected void handleMediaDeliveryEvent(Event evt) {
-		
+		if(evt.getSubTypeVal() == EventSubType.REQUEST)
+        {
+            Event outEvt = new Event(new EventType(EventType.APPLICATION),new EventSubType(EventSubType.RESPONSE));
+            outEvt.setUserType(SmartPartyLocationApplication.mediaDelivery);
+		    String mediaDescriptor = evt.getAttachment().toString();
+            String media = mapDescToMedia(mediaDescriptor);
+            if(media == null)
+                outEvt.setAttachment(null);
+            else
+            {
+                if(media.startsWith("rtsp"))
+                    outEvt.setAttachment(media);
+                else
+                {
+                    try{
+                        FileInputStream fis = new FileInputStream(media);
+                        ObjectInputStream oind = new ObjectInputStream(fis);
+                        byte[] mediaBytes = new byte[(int)((new File(media)).length())];
+                        oind.readFully(mediaBytes);
+                        Vector v = new Vector(2,0);
+                        v.addElement(media);
+                        v.addElement(mediaBytes);
+                        outEvt.setAttachment(v);
+                        oind.close();
+                        fis.close();
+                    } catch(FileNotFoundException fnfe) {
+                        fnfe.printStackTrace();
+                    } catch(IOException ioe) {
+                        ioe.printStackTrace();
+                    }
+                }
+            }
+            sendMyEvent(outEvt);
+        }
 	}
 	
+    private String mapDescToMedia(String desc)
+    {
+        Object omed = mediaMap.get(desc);
+        if(omed == null)
+            return null;
+        return omed.toString();
+    }
+    
 	protected void handleMediaSearchEvent(Event evt) {
 		
 	}
