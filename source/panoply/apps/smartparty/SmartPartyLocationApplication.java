@@ -31,7 +31,8 @@ import panoply.utils.debug.Debug;
 public class SmartPartyLocationApplication extends SphereApp implements Runnable {
 	PriorityBlockingQueue queue;
 	public static int QUEUESIZE = 2;//keep two songs in the queue
-	public static int SUGGESTIONTIMEOUT = 10000; //time to wait for suggestions
+	public static int SUGGESTIONTIMEOUT = 5000; //time to wait for suggestions
+	public static int SEARCHTIMEOUT = 5000;
 	static String moduleName = "SmartPartyLocationApplication";
 	static String mediaSuggestion = "MediaSuggestion";
 	static String mediaDelivery = "MediaDelivery";
@@ -200,6 +201,8 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	
 		public void requestMediaSuggestions() {
 			if(needsNewSong && !waitingForSuggestions) {
+				suggestions = new Vector();
+				searchResults = new Vector();
 				Event msr = new Event();
 				msr.setType(EventType.APPLICATION);
 				msr.setSubType(EventSubType.REQUEST);
@@ -236,11 +239,10 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				
 				System.out.println("Picked " + mediaTitle);
 				
+				suggestionsReady = false;
 				//request media
 				requestMediaSearch(mediaTitle);
 				
-				suggestionsReady = false;
-				waitingForSearchResults = true;
 			} else { //add the suggestions
 				//we don't handle REQUESTs
 				if(mediaSuggestionEvent.getSubTypeVal() !=EventSubType.RESPONSE) return;
@@ -256,16 +258,65 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		}
 		
 		public void requestMediaSearch(MediaSuggestion mediaTitle) {
-			
-			//Schedule a timer task to ping us when timer has elapsed
-			waitingForSearchResults = true;
+			if(needsNewSong && !waitingForSearchResults) {
+				waitingForSearchResults = true;
+				Event msr = new Event();
+				msr.setType(EventType.APPLICATION);
+				msr.setSubType(EventSubType.REQUEST);
+				msr.setUserType(mediaSearch);
+				//msr.setScope(new
+				msr.setAttachment(mediaTitle);
+		        sendMyEvent (msr);
+				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Searching for " + mediaTitle);
+				
+				//create a wakeup task that sets the suggestions ready flag and pings the queue
+				WakeUpTimer wt = new WakeUpTimer(new WakeableTask() {
+					public void waken() {
+						searchResultsReady = true;
+						synchronized(queue) {
+							queue.notifyAll(); //wake the queue
+							}
+						}
+					});
+				//Schedule a timer task to ping us when timer has elapsed
+				timer.schedule(wt,SEARCHTIMEOUT);
+			}
+
 		}
 		
 		public synchronized void handleMediaSearchResponse(Event mediaSearchResponse) {
 			
+			String mediaTitle;
+			SphereID[] mediaSource;
+			if(mediaSearchResponse == null) { //we've been pinged, timer has completed				
+
+				//pick someone to deliver content
+
+				//mediaTitle = pickFairly(suggestions);
+				
+				//System.out.println("Picked " + mediaTitle);
+				mediaTitle = new String();
+				mediaSource = new SphereID[0];
+				
+				searchResultsReady = false;
+				//request media
+				requestMediaDelivery(mediaTitle, mediaSource);
+				
+			} else { //add the suggestions
+				//we don't handle REQUESTs
+				if(mediaSearchResponse.getSubTypeVal() !=EventSubType.RESPONSE) return;
+				System.out.println(this.getLocalSphereID() + " got a search response!");
+				
+		
+				assert(mediaSearchResponse.attachment!=null);
+				//mediaSearchResponse.attachment;
+				//System.out.println("Got search response " + ms);
+				searchResults.add(mediaSearchResponse.attachment);
+			}
+			
 		}
 		
-		public void requestMediaDelivery() {
+		public void requestMediaDelivery(String mediaTitle, SphereID[] mediaSource) {
 			
 			//Schedule a timer task to ping us when timer has elapsed
 			waitingForDeliveryResponse = true;

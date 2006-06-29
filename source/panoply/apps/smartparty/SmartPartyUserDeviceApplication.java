@@ -265,6 +265,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
     }
     
 	protected void handleMediaSearchEvent(Event evt) {
+		System.out.println("handleMediaSearchEvent : got " + evt);
 		
 	}
 	
