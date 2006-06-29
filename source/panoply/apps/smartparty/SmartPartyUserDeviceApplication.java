@@ -240,6 +240,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                         Vector v = new Vector(2,0);
                         v.addElement(media);
                         v.addElement(mediaBytes);
+						System.out.println("Media is length " + mediaBytes.length);
                         outEvt.setAttachment(v);
                         oind.close();
                         fis.close();
@@ -250,6 +251,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                     }
                 }
             }
+			System.out.println("Sending media");
             sendMyEvent(outEvt);
         }
 	}

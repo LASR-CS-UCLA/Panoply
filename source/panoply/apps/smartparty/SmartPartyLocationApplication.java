@@ -353,6 +353,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		public synchronized void handleMediaDeliveryResponse(Event mediaDeliveryResponse) {
 			if(mediaDeliveryResponse.getSubTypeVal() == EventSubType.RESPONSE)
             {
+				System.out.println("Got delivery response");
 				waitingForDeliveryResponse = false;
 				Object atch = mediaDeliveryResponse.getAttachment();
                 if(atch == null)
@@ -361,8 +362,10 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                 }
                 else
                 {
+					System.out.println("Delivery attachment is not null");
                     if(atch instanceof Vector)
                     {
+						System.out.println("Extracting file from vector");
                         Vector v = (Vector) atch;
                         String filename = v.elementAt(0).toString();
                         byte[] media = (byte[]) v.elementAt(1);
@@ -370,13 +373,17 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                         if(!(f.exists()))
                             f.mkdir();
                         try {
+							System.out.println("Trying to write file of length " + media.length);
                             FileOutputStream fos = new FileOutputStream("media/" + filename);
                             DataOutputStream oos = new DataOutputStream(fos);
                             oos.write(media);
+							System.out.println("wrote file to media/"+filename);
                             oos.close();
                             fos.close();
                             String hostIP = getLocation(mediaDeliveryResponse.eventproducer);
+							System.out.println("Caching file to " + SpherePrefs.getProperty("AudioOutputDevice"));
                             SmartPartyUtils.cacheAudioFile(SpherePrefs.getProperty("AudioOutputDevice"),"media/" + filename);
+							System.out.println("Adding file to queue");
 							queue.add(filename);
 							needsNewSong=false;
                         } catch(FileNotFoundException fnfe) {
@@ -387,7 +394,8 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                     }
                     else if(atch instanceof String)
                     {
-                        // Probably rtsp
+                        System.out.println("Delivery attachment is string " + atch);
+						// Probably rtsp
                     }
                 }
             }
