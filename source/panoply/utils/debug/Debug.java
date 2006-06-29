@@ -18,7 +18,7 @@ import java.util.Hashtable;
  * 
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
  * @author Kevin Eustice (kfe@cs.ucla.edu)
- * @version $Revision: 1.12 $
+ * @version $Revision: 1.13 $
  */
 
 public final class Debug {
@@ -67,6 +67,9 @@ public final class Debug {
 
 	/** The level above which warning messages are produced */
 	public static final int WARNING = 0;
+	
+	/** The level above which error messages are produced */
+	public static final int ERROR = 0;
 
 	/**
 	 * Sets the default debugging level of the system.
@@ -235,6 +238,13 @@ public final class Debug {
 			boolean newline, boolean timestamp) {
 		
 		if (getLevel(module) >= threshold) {
+			switch (threshold) {
+			case WARNING: print("** WARNING ** ");break;
+			case INFO: print("-INFO "); break;
+			case MOREINFO: print("-MOREINFO "); break;
+			case EXTRAINFO: print("-XINFO "); break;
+			case DETAIL: print("-DETAIL "); break;
+			}
 			if (module != null)
 				print(module + ": " + msg, newline, timestamp);
 			else
