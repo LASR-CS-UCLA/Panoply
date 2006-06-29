@@ -54,10 +54,8 @@ public class SmartPartyUtils {
 
 	public static void main(String args[]) {
 		System.out.println("Starting to play song " + args[0] + " at host " + args[1]);
+		cacheAudioFile(args[1],args[0]);
 		playRemoteAudio(args[0],args[1]);
-		System.out.println("Done playing song 1");
-		playRemoteAudio(args[0],args[1]);
-		System.out.println("Done playing song 2");
 		
 	}
 	
