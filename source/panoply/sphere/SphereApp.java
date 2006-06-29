@@ -1,5 +1,6 @@
 package panoply.sphere;
 
+import analyzer.trace.PanoplyTraceLogger;
 import panoply.event.Event;
 import panoply.event.EventReceiver;
 import panoply.network.Network;
@@ -17,6 +18,36 @@ public abstract class SphereApp extends EventReceiver {
 		sp = SpherePrefs.getInstance();
 		
     }
+	
+	/**
+	 * Send an event (that is NOT created by this class) out/up to the sphere and log it
+	 * @param event	the event to be sent
+	 */
+    /*
+	public void forwardEvent (Event event) {
+		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventSend(event, this, localsphere);
+		localsphere.queueEvent(event);
+	}
+	*/
+	
+	/**
+	 * Send an event (that IS created by this class) out/up to the sphere and log it
+	 * @param event the newly created event to be send out/up
+	 */
+	public void sendMyEvent (Event event) {
+		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventCreateAndSend(event, this, localsphere);
+		localsphere.queueEvent(event);
+	}
+	
+	/**
+	 * Send an event (that IS created by this class) out/up to the sphere and log it
+	 * @param event the newly created event to be send out/up
+	 */
+	public void sendMyEventAndFlush (Event event) {
+		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventCreateAndSend(event, this, localsphere);
+		localsphere.queueEvent(event);
+		localsphere.flushEvents();
+	}
 	
     // static method to return the current instance of the SphereApplication
     public SphereApp getSphereApp() {
