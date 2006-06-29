@@ -50,7 +50,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		setAppName(moduleName);
 		queue = new PriorityBlockingQueue();
 		EventMatcher ed = EventMatcher.createEventMatcher(new int[] {EventType.MEMBERSHIP}, new String[] {"MediaSuggestion","MediaSearch","MediaDelivery", "MediaControl"});            
-		localsphere.queueEvent(new RegistryEvent(ed));
+        sendMyEvent (new RegistryEvent(ed));
 		queue = new PriorityBlockingQueue();
 		AudioPlayingThread apt = new AudioPlayingThread(this);
 		new Thread(apt).start();
@@ -108,7 +108,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		//determine if we have any users
 
 		MembershipQueryEvent mqe = new MembershipQueryEvent();
-		localsphere.queueEvent(mqe);
+        sendMyEvent(mqe);
 
 		while(true) {
 			synchronized(queue) {
@@ -194,7 +194,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				msr.setSubType(EventSubType.REQUEST);
 				msr.setUserType(mediaSuggestion);
 				//msr.setScope(new 
-				localsphere.queueEvent(msr);
+		        sendMyEvent (msr);
 				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Requesting suggestions for playlist");
 				
 				//create a wakeup task that sets the suggestions ready flag and pings the queue
@@ -226,7 +226,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 			} else { //add the suggestions
 				//we don't handle REQUESTs
 				if(mediaSuggestionEvent.getSubTypeVal() !=EventSubType.RESPONSE) return;
-				System.out.println(localsphere.getLocalsphereid() + " got a suggestion response!");
+				System.out.println(this.getLocalSphereID() + " got a suggestion response!");
 				
 		
 				assert(mediaSuggestionEvent.attachment!=null);

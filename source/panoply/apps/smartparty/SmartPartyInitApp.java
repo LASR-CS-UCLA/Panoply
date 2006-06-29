@@ -136,6 +136,6 @@ public class SmartPartyInitApp extends SphereApp {
                 spia.createInvitationVoucher(gids[i],startDate,endDate, descString);
             }
         }
-        spia.localsphere.shutdown();
+        spia.shutdownSphere();
     }
 }

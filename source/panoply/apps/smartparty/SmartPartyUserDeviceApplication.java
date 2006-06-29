@@ -73,7 +73,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         SmartPartyLocationApplication.mediaSearch,
         SmartPartyLocationApplication.mediaSuggestion
         });            
-        localsphere.queueEvent(new RegistryEvent(ed)); 
+        sendMyEvent (new RegistryEvent(ed)); 
 	}
 	
 	public static void main(String args[]) {
@@ -188,7 +188,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 		System.out.println("Got media suggestion request from " + evt.eventproducer);
 		Vector history = new Vector();
 		int numSuggestions = 1;
-		MediaSuggestion ms = new MediaSuggestion(mprefs.getSuggestions(history,numSuggestions),localsphere.getLocalsphereid());
+		MediaSuggestion ms = new MediaSuggestion(mprefs.getSuggestions(history,numSuggestions),getLocalSphereID());
 		Event msresponse = new Event();
 		System.out.println("Creating response event");
 		msresponse.setType(EventType.APPLICATION);
@@ -197,7 +197,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 		//msresponse.setScope
 		msresponse.setAttachment(ms);
 		assert(msresponse.attachment!=null);
-		localsphere.queueEvent(msresponse);
+        sendMyEvent (msresponse);
 		System.out.println("Submitted suggestion response event");
 	}
 	

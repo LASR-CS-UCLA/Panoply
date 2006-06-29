@@ -90,8 +90,7 @@ public class PolicyBrowser extends SphereApp implements Runnable {
         evt.setType(EventType.EVENT);
         evt.setSubType(EventSubType.REGISTER);
         evt.setAttachment(EventMatcher.createEventMatcher(new int[] {EventType.POLICY}, null));
-        localsphere.queueEvent(evt);
-        localsphere.flushEvents();
+        sendMyEventAndFlush (evt);
     }
     
     private void setupUI()
@@ -107,7 +106,7 @@ public class PolicyBrowser extends SphereApp implements Runnable {
                     public void windowClosed(WindowEvent e) {
                         frame.setVisible(false);                // Equivalent to "Cancel"
                         announceClosing();
-                        localsphere.shutdown();
+                        shutdownSphere();
                     }
                     public void windowIconified(WindowEvent e) {}
                     public void windowDeiconified(WindowEvent e) {}
@@ -123,7 +122,7 @@ public class PolicyBrowser extends SphereApp implements Runnable {
                        jpm.setVisible(false);
                        frame.setVisible(false);
                        announceClosing();
-                       localsphere.shutdown();
+                       shutdownSphere();
                    }
                 });
                 JButton cancel = new JButton("Cancel");
@@ -133,7 +132,7 @@ public class PolicyBrowser extends SphereApp implements Runnable {
                         jpm.setVisible(false);
                         frame.setVisible(false);
                         announceClosing();
-                        localsphere.shutdown();
+                        shutdownSphere();
                     }
                  });
                 jpm.setLayout(new BorderLayout());
@@ -192,10 +191,8 @@ public class PolicyBrowser extends SphereApp implements Runnable {
         //action.setPreferredSize(new Dimension(700,80));
         JButton refresh = new JButton("Refresh");
         refresh.addMouseListener(new MouseAdapter() {
-            public void mouseClicked(MouseEvent me)
-            {
-                localsphere.queueEvent(new PolicyEvent(new EventSubType(EventSubType.REQUEST)));
-                localsphere.flushEvents();
+            public void mouseClicked(MouseEvent me) {
+                sendMyEvent (new PolicyEvent(new EventSubType(EventSubType.REQUEST)));
             }
         });
         JButton update = new JButton("Update");
@@ -212,7 +209,7 @@ public class PolicyBrowser extends SphereApp implements Runnable {
                 commitChanges();
                 frame.setVisible(false);
                 announceClosing();
-                localsphere.shutdown();
+                shutdownSphere();
             }
         });
         JButton exit = new JButton("Exit without saving");
@@ -221,7 +218,7 @@ public class PolicyBrowser extends SphereApp implements Runnable {
             {
                 frame.setVisible(false);
                 announceClosing();
-                localsphere.shutdown();
+                shutdownSphere();
             }
         });
 
@@ -271,8 +268,7 @@ public class PolicyBrowser extends SphereApp implements Runnable {
                     String selFile = jfc.getSelectedFile().getAbsolutePath();
                     PolicyEvent pevt = new PolicyEvent(new EventSubType(EventSubType.REQUEST));
                     pevt.setAttachment(selFile);
-                    localsphere.queueEvent(pevt);
-                    localsphere.flushEvents();
+                    sendMyEventAndFlush (pevt);
                     append = true;
                 }
             }
@@ -298,8 +294,7 @@ public class PolicyBrowser extends SphereApp implements Runnable {
                     String selFile = jfc.getSelectedFile().getAbsolutePath();
                     PolicyEvent pevt = new PolicyEvent(new EventSubType(EventSubType.REQUEST));
                     pevt.setAttachment(selFile);
-                    localsphere.queueEvent(pevt);
-                    localsphere.flushEvents();
+                    sendMyEventAndFlush (pevt);
                 }
             }
         });
@@ -416,8 +411,7 @@ public class PolicyBrowser extends SphereApp implements Runnable {
         {
             PolicyEvent pupd = new PolicyEvent(new EventSubType(EventSubType.UPDATE));
             pupd.setAttachment(updateList);
-            localsphere.queueEvent(pupd);
-            localsphere.flushEvents();
+            sendMyEventAndFlush (pupd);
         }
         removedPolList = new Vector(0,1);
         currPolList = (Vector) newList.clone();
@@ -472,8 +466,7 @@ public class PolicyBrowser extends SphereApp implements Runnable {
     private void announceClosing()
     {
         PolicyEvent pe = new PolicyEvent(new EventSubType(EventSubType.STOP));
-        localsphere.queueEvent(pe);
-        localsphere.flushEvents();
+        sendMyEventAndFlush (pe);
     }
     
     public String getAppName() {

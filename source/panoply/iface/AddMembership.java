@@ -27,8 +27,6 @@ public class AddMembership extends SphereApp {
     }
     
     public void queueEvent(Event evt) {
-        localsphere.queueEvent(evt);
-        localsphere.flushEvents();
     }
     
     public int [] getEventInterest() { return null; }
