@@ -74,7 +74,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         /* Create our EventMatcher to register for events we're interested in */
 
 		mprefs = new MediaPrefs();
-		
+		initializeMediaMap();
         EventMatcher ed = EventMatcher.createEventMatcher(new int[] {
 				EventType.LOCATION
 		}, new String[] {
@@ -208,9 +208,6 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 		msresponse.setAttachment(ms);
 		evt.resetVisit(); //reset the event
 		DirectedEvent de =  new DirectedEvent(msresponse,SphereID.extractPath(evt.getPath()));
-		
-		
-		assert(msresponse.attachment!=null);
         sendMyEvent (de);
 		System.out.println("Submitted suggestion response event");
 	}
@@ -267,6 +264,47 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 	protected void handleMediaSearchEvent(Event evt) {
 		System.out.println("handleMediaSearchEvent : got " + evt);
 		
+		Event response = processMediaSearch(evt);
+
+		//if we have a response, package it up in a directed event
+		//and send back to the searcher
+		if(response!=null) {
+			System.out.println("Submitting search result for " + evt.attachment);
+			evt.resetVisit();
+			DirectedEvent de = new DirectedEvent(response,SphereID.extractPath(evt.getPath()));
+			
+			sendMyEvent(de);
+		}
+			
 	}
 	
+	Event processMediaSearch(Event evt) {
+		Event response;
+		String mediaTitle = (String) evt.attachment;
+		if(mediaMap.contains(mediaTitle)) {
+			response = new Event();
+			response.setType(EventType.APPLICATION);
+			response.setSubType(EventSubType.RESPONSE);
+			response.setUserType(SmartPartyLocationApplication.mediaSearch);
+			response.setAttachment(mediaTitle);
+			response.setScope(new TtlEventScope(1));
+			return response;
+		}
+		
+		return null;
+	}
+	
+	void initializeMediaMap() {
+		String mediaDir = SpherePrefs.getProperty("MediaDir","MediaDir");
+		File mediaDirFile = new File(mediaDir);
+		if(!mediaDirFile.isDirectory()) {
+			System.err.println(mediaDirFile + " is not a directory! Exiting...");
+			System.exit(1);
+		}
+		
+		String files[] = mediaDirFile.list();
+		for(int i = 0;i<files.length;i++)
+			mediaMap.put(files[i],files[i]);		
+		
+	}
 }

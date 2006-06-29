@@ -265,7 +265,8 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				msr.setSubType(EventSubType.REQUEST);
 				msr.setUserType(mediaSearch);
 				//msr.setScope(new
-				msr.setAttachment(mediaTitle);
+				//TODO: we're picking the first song right now out of the suggestions
+				msr.setAttachment(mediaTitle.suggestion.elementAt(0));
 		        sendMyEvent (msr);
 				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Searching for " + mediaTitle);
 				
