@@ -16,7 +16,8 @@ public class MediaSuggestion implements Serializable {
 	public String toString() {
 		StringBuffer sb = new StringBuffer();
 		for(int i = 0; i<suggestion.size();i++)
-			sb.append(suggestion.elementAt(i).toString());
+			sb.append(suggestion.elementAt(i).toString()+", ");
+		sb.append(" from " + producerid);
 		return new String(sb);
 	}
 }

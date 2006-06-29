@@ -1,6 +1,7 @@
 package panoply.apps.smartparty;
 
 
+import java.util.Hashtable;
 import java.util.LinkedList;
 import java.util.Queue;
 import java.util.Timer;
@@ -40,6 +41,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	boolean waitingForDeliveryResponse = false;
 	boolean deliveryResponseReady = false;
 	boolean needsNewSong = false;
+	Hashtable lastPicks = new Hashtable();
 	Vector members = new Vector();
 	Timer timer = new Timer("SPLA Timer",true);
 	
@@ -214,15 +216,22 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		
 		public synchronized void handleMediaSuggestions(Event mediaSuggestionEvent) {
 			
-			String mediaTitle = "foo";
+			MediaSuggestion mediaTitle;
+			
 			
 			if(mediaSuggestionEvent == null) { //we've been pinged, timer has completed				
-				System.out.println("Time to pick song");
+
 				//pick a suggestion
+
+				mediaTitle = pickFairly(suggestions);
 				
+				System.out.println("Picked " + mediaTitle);
 				
 				//request media
-				//requestMediaSearch(mediaTitle);
+				requestMediaSearch(mediaTitle);
+				
+				suggestionsReady = false;
+				waitingForSearchResults = true;
 			} else { //add the suggestions
 				//we don't handle REQUESTs
 				if(mediaSuggestionEvent.getSubTypeVal() !=EventSubType.RESPONSE) return;
@@ -237,7 +246,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 			
 		}
 		
-		public void requestMediaSearch(String mediaTitle) {
+		public void requestMediaSearch(MediaSuggestion mediaTitle) {
 			
 			//Schedule a timer task to ping us when timer has elapsed
 			waitingForSearchResults = true;
@@ -255,6 +264,42 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		
 		public synchronized void handleMediaDeliveryResponse(Event mediaDeliveryResponse) {
 			
+		}
+		
+		public MediaSuggestion pickFairly(Vector<MediaSuggestion> suggestions)  {
+			MediaSuggestion res = null;
+			MediaSuggestion candidate = null;
+			Integer candidatePicks = 0;
+			MediaSuggestion currentWinner;
+			Integer currentScore = 9999999;
+
+			if(suggestions==null || suggestions.size()==0) {
+				System.out.println("No suggestions!");
+				return null;
+			}
+
+			//res = getClearWinner(suggestions);
+			
+			if(res!=null)
+				return res;
+			
+			currentWinner = suggestions.elementAt(0);
+			
+			//No clear winner, pick the top suggestion, taking turns
+			for(int i = 0;i<suggestions.size();i++) {
+				candidate = suggestions.elementAt(i);
+				candidatePicks = (Integer) lastPicks.get(candidate.producerid);
+				if(candidatePicks == null) {
+					lastPicks.put(candidate.producerid,new Integer(1));
+					currentWinner = candidate;
+					break;
+				}
+				//Find the candidate with the lowest score
+				if(candidatePicks<currentScore)
+					currentWinner = candidate;
+			}
+			res = currentWinner;
+			return res;
 		}
 }
 
