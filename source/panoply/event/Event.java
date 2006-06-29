@@ -26,6 +26,7 @@ public class Event implements Comparable, Serializable, Cloneable {
     String userType;
     public SphereID eventproducer; //what sphere created this event?
     public transient Object producingobject = null;
+    String appName = null; 
     //EventSignature signature; //signature over the serialized event
    
     public Object attachment;
@@ -135,6 +136,14 @@ public class Event implements Comparable, Serializable, Cloneable {
 
     public void setType(int value) {
         this.type.val = value;
+    }
+    
+    public String getAppName() {
+    	return appName;
+    }
+    
+    public void setAppName(String appname) {
+    	appName = appname;
     }
 
     public void visitedSphere(SphereID sid) {

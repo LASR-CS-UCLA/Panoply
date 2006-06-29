@@ -35,6 +35,10 @@ public abstract class SphereApp extends EventReceiver {
 	 * @param event the newly created event to be send out/up
 	 */
 	public void sendMyEvent (Event event) {
+		// fixing the eventProducer
+		if (event!=null) {
+			event.setAppName (getAppName());
+		}
 		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventCreateAndSend(event, this, localsphere);
 		localsphere.queueEvent(event);
 	}
