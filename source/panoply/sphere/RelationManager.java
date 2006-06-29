@@ -795,10 +795,10 @@ class ConnectThread implements Runnable {
 			// and watch the proffered event traffic
 			// if an event is too large for the buffer, we need to deal with
 			// that
-			bos = new BufferedOutputStream(sock.getOutputStream(), 100 * 1024);
+			bos = new BufferedOutputStream(sock.getOutputStream(), 10000 * 1024);
 			oos = new ObjectOutputStream(bos);
 			oos.flush();
-			bis = new BufferedInputStream(sock.getInputStream(), 100 * 1024);
+			bis = new BufferedInputStream(sock.getInputStream(), 10000 * 1024);
 			ois = new ObjectInputStream(bis);
 			sh.setEventReceiver(rm.sm);
 		} catch (IOException ioe) {

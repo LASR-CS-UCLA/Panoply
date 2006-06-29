@@ -183,10 +183,10 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 	
 	public void run() {
 		try {   
-			bis = new BufferedInputStream(sock.getInputStream(), 100*1024);
+			bis = new BufferedInputStream(sock.getInputStream(), 10000*1024);
 			ois = new ObjectInputStream(bis);
 			
-			bos = new BufferedOutputStream(sock.getOutputStream(), 100*1024);
+			bos = new BufferedOutputStream(sock.getOutputStream(), 10000*1024);
 			oos = new ObjectOutputStream(bos);
 			oos.flush();
 			//bos.flush();
