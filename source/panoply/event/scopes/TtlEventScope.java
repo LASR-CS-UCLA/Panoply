@@ -15,7 +15,7 @@ public class TtlEventScope extends EventScope {
 		ttl--;
 		processed = true;
 		
-		if(ttl>0) return true;
+		if(ttl>=0) return true;
 		else return false;
 	}
 	

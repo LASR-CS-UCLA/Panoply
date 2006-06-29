@@ -29,7 +29,7 @@ import panoply.policy.*;
  * 
  */
 public class RelationManager extends EventReceiver implements Runnable {
-	static final String ModuleName = "RelationManager";
+	static final String moduleName = "RelationManager";
 	SphereManager sm;
 	MembershipManager membermgr;
 	KeyManager keymgrs[] = new KeyManager[1];
@@ -169,7 +169,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 			keymgrs[0] = (KeyManager) pkm;
 		} catch (NoSuchAlgorithmException NSAE) {
 			if (Debug.on)
-				Debug.println(ModuleName, Debug.WARNING,
+				Debug.println(moduleName, Debug.WARNING,
 				"SSLContext cannot find JSSE protocols!");
 			NSAE.printStackTrace();
 		} catch (KeyStoreException kse) {
@@ -184,13 +184,13 @@ public class RelationManager extends EventReceiver implements Runnable {
 			kme.printStackTrace();
 		}
 		if (Debug.on)
-			Debug.println(ModuleName, Debug.INFO, "SSLContext initialized!");
+			Debug.println(moduleName, Debug.INFO, "SSLContext initialized!");
 		sm.sslctx = sslctx; // store the SSLContext so other components can
 		// access it
 		String aliases[] = pkm.getServerAliases("RSA", null);
 		if (aliases == null) {
 			if (Debug.on)
-				Debug.println(ModuleName, Debug.INFO, "ClientAliases are null.");
+				Debug.println(moduleName, Debug.INFO, "ClientAliases are null.");
 			// CertCreator cc = new CertCreator(ks, "clientsphere", password);
 			ptm.reloadKeyStore();
 			pkm.reloadKeyStore();
@@ -204,7 +204,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 			// fos.close();
 		}
 		if (Debug.on)
-			Debug.println(ModuleName, Debug.INFO, "Found cert " + aliases[0]);
+			Debug.println(moduleName, Debug.INFO, "Found cert " + aliases[0]);
 		sf = sslctx.getSocketFactory();
 	}
 	
@@ -231,7 +231,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 							// formed
 							if (Debug.on)
 								Debug.println(
-										ModuleName,
+										moduleName,
 										Debug.MOREINFO,
 										"RelationManager: "
 										+ " Got outgoing candidacy event");
@@ -256,7 +256,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 							MemberEvent me = (MemberEvent) evt;
 							if (me.relationship == MemberEvent.PARENT) {
 								if (Debug.on)
-									Debug.println(ModuleName, Debug.MOREINFO,
+									Debug.println(moduleName, Debug.MOREINFO,
 									"RelationManager: Submitting events to parent");
 								SphereHandle newParent = (SphereHandle) me.attachment;
 								String[] keys = sm.extractSphereInterest(newParent);
@@ -272,7 +272,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 							if (me.relationship == MemberEvent.CHILD) {
 								if (Debug.on)
 									Debug.println(
-											ModuleName,
+											moduleName,
 											Debug.INFO,
 											"RelationManager: added child "
 											+ ((SphereHandle) me.attachment).sphereid);
@@ -358,15 +358,18 @@ public class RelationManager extends EventReceiver implements Runnable {
 				}// membership event
 				else if (evt.getTypeVal() == EventType.DIRECTED) {
 					DirectedEvent de = (DirectedEvent) evt;
-					de.dumpAddress();
 					// reverse source routing by explicit path
 					if (Debug.on) {
 						de.dumpPath();
 						de.dumpAddress();
 					}
+					
+					
 					if (de.hasNextSphere()) {
+						if(Debug.on) Debug.println(moduleName,Debug.INFO,"DE path has next sphere");
 						SphereID next = de.getNextSphere();
 						while (de.hasNextSphere() && sm.sid.equals(next)) {
+					
 							next = de.getNextSphere();
 						}
 						if (sm.sid.equals(next)) {
@@ -510,10 +513,10 @@ public class RelationManager extends EventReceiver implements Runnable {
 		if (evt instanceof RegistryEvent) {
 			eventinterest = true;
 			if (Debug.on)
-				Debug.println(ModuleName, Debug.INFO, "event is an"
+				Debug.println(moduleName, Debug.INFO, "event is an"
 						+ " instance of RegistryEvent");
 		} else if (Debug.on)
-			Debug.println(ModuleName, Debug.INFO, "alt. event is an"
+			Debug.println(moduleName, Debug.INFO, "alt. event is an"
 					+ " instance of " + evt.getClass().getCanonicalName());
 		synchronized (parents) {
 			for (EventReceiver sh : parents) {
@@ -826,7 +829,7 @@ class ConnectThread implements Runnable {
 				oos.writeObject(je_query);
 				oos.flush();
 				if (Debug.on)
-					Debug.println(rm.ModuleName, Debug.EXTRAINFO,
+					Debug.println(rm.moduleName, Debug.EXTRAINFO,
 					"Written out join object");
 				Event ob = null;
 				try { 
@@ -855,7 +858,7 @@ class ConnectThread implements Runnable {
 				sh.sphereid = (SphereID) je_resp.getAttachment();
 				if (je_resp.getSubTypeVal() == EventSubType.FAILURE) {
 					if (Debug.on)
-						Debug.println(rm.ModuleName, Debug.WARNING,
+						Debug.println(rm.moduleName, Debug.WARNING,
 								"Join REJECT from sphere " + sh.sphereid);
 					rm.sm.policymanager.failureMessage(sh.sphereid);
 					// Send out an event indicating reason for failure that
@@ -864,11 +867,11 @@ class ConnectThread implements Runnable {
 					return;
 				}
 				if (Debug.on)
-					Debug.println(rm.ModuleName, Debug.MOREINFO,
+					Debug.println(rm.moduleName, Debug.MOREINFO,
 							"Join APPROVAL from sphere " + sh.sphereid);
 				// NEGOTIATION end
 				if (Debug.on)
-					Debug.println(rm.ModuleName, Debug.DETAIL,
+					Debug.println(rm.moduleName, Debug.DETAIL,
 					"Completed SSL handshake with ISI.");
 				// send an event to our sphere manager indicating a successful
 				// sphere
@@ -896,7 +899,7 @@ class ConnectThread implements Runnable {
 					rm.parents.add((EventReceiver) sh);
 				}
 				if (Debug.on)
-					Debug.println(rm.ModuleName, Debug.EXTRAINFO,
+					Debug.println(rm.moduleName, Debug.EXTRAINFO,
 							"added parent " + sh.sphereid);
 				rm.sm.queueEvent(new MemberEvent(MemberEvent.REGISTER, sh,
 						MemberEvent.PARENT));

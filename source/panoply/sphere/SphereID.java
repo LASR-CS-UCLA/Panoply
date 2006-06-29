@@ -7,6 +7,7 @@ import java.io.Serializable;
 
 import java.net.InetAddress;
 import java.rmi.dgc.*;
+import java.util.Vector;
 
 public class SphereID implements Serializable {
 
@@ -161,6 +162,26 @@ public class SphereID implements Serializable {
 
 	public int getSphereType() {
 		return sphereTypeInt;
+	}
+	
+	public static SphereID[] extractPath(Vector path) {
+		int len = path.size();
+		SphereID[] newpath = new SphereID[len];
+		
+		for(int i = 0;i<len;i++) {
+			newpath[i] = (SphereID) path.elementAt(i);
+		}
+		return newpath;
+	}
+	
+	public static SphereID[] invertPath(Vector path) {
+		int len = path.size();
+		SphereID[] revpath = new SphereID[len];
+		
+		for(int i = 0;i<len;i++) {
+			revpath[(len-1)-i] = (SphereID) path.elementAt(i);
+		}
+		return revpath;
 	}
     
 }

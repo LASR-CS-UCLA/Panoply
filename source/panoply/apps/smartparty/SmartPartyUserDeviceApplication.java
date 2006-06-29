@@ -10,16 +10,19 @@ import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 
 import panoply.event.AddLocationDBEvent;
+import panoply.event.DirectedEvent;
 import panoply.event.Event;
 import panoply.event.EventMatcher;
 import panoply.event.EventReceiver;
 import panoply.event.EventSubType;
 import panoply.event.EventType;
 import panoply.event.LocationEvent;
+import panoply.event.PairedEvent;
 import panoply.event.RegistryEvent;
 import panoply.event.scopes.TtlEventScope;
 import panoply.location.RawTextDatabase;
 import panoply.location.SemanticLocationMapper;
+import panoply.sphere.SphereID;
 import panoply.sphere.SpherePrefs;
 
 
@@ -201,10 +204,14 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 		msresponse.setType(EventType.APPLICATION);
 		msresponse.setSubType(EventSubType.RESPONSE);
 		msresponse.setUserType(SmartPartyLocationApplication.mediaSuggestion);
-		//msresponse.setScope
+		msresponse.setScope(new TtlEventScope(1));
 		msresponse.setAttachment(ms);
+		evt.resetVisit(); //reset the event
+		DirectedEvent de =  new DirectedEvent(msresponse,SphereID.extractPath(evt.getPath()));
+		
+		
 		assert(msresponse.attachment!=null);
-        sendMyEvent (msresponse);
+        sendMyEvent (de);
 		System.out.println("Submitted suggestion response event");
 	}
 	
