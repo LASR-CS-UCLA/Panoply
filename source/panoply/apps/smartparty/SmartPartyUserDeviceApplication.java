@@ -281,7 +281,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 	Event processMediaSearch(Event evt) {
 		Event response;
 		String mediaTitle = (String) evt.attachment;
-		if(mediaMap.contains(mediaTitle)) {
+		if(mediaMap.get(mediaTitle)!=null) {
 			response = new Event();
 			response.setType(EventType.APPLICATION);
 			response.setSubType(EventSubType.RESPONSE);

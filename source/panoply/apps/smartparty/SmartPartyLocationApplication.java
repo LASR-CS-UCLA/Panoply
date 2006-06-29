@@ -238,22 +238,28 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 			
 			if(mediaSuggestionEvent == null) { //we've been pinged, timer has completed				
 
-				//pick a suggestion
-
-				mediaTitle = pickFairly(suggestions);
+				if(suggestions.size()==0) {
+					suggestionsReady = false;
+					waitingForSuggestions = false;
+					return;
+				}
 				
+				//pick a suggestion
+				mediaTitle = pickFairly(suggestions);
 				System.out.println("Picked " + mediaTitle);
 				
+				//reset state vars
 				suggestionsReady = false;
+				waitingForSuggestions = false;
 				//request media
 				requestMediaSearch(mediaTitle);
 				
 			} else { //add the suggestions
 				//we don't handle REQUESTs
 				if(mediaSuggestionEvent.getSubTypeVal() !=EventSubType.RESPONSE) return;
-				System.out.println(this.getLocalSphereID() + " got a suggestion response!");
-				
 		
+				//Must be a response
+				System.out.println(this.getLocalSphereID() + " got a suggestion response!");
 				assert(mediaSuggestionEvent.attachment!=null);
 				MediaSuggestion ms = (MediaSuggestion) mediaSuggestionEvent.attachment;
 				System.out.println("Got suggestion " + ms);
@@ -300,12 +306,15 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				if(searchResults.size()>0) {
 					SphereID[] path = (SphereID[]) searchResults.get(0);
 				
-				
+				waitingForSearchResults = false;
 				searchResultsReady = false;
 				//request media
 				requestMediaDelivery(currentSearchTitle, path);
 				} else {
+					searchResultsReady = false;
+					waitingForSearchResults = false;
 					System.out.println("No results from search for " + currentSearchTitle);
+					
 				}
 				
 			} else { //add the suggestions
