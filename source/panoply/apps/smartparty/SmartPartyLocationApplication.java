@@ -151,6 +151,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 						handleMembershipEvent(evt);
 					} else if(evt.getTypeVal() == EventType.APPLICATION) {
 						System.out.println("Received APP event " + evt);
+						evt.dumpPath();
 						String userType = evt.getUserType();
 						assert(userType!=null);
 						if(userType.equals(mediaSuggestion)) handleMediaSuggestions(evt);
