@@ -7,7 +7,7 @@ import panoply.network.Network;
 
 public abstract class SphereApp extends EventReceiver {
 
-    public AppSphereHandle localsphere;
+    private AppSphereHandle localsphere;	// private so that noone use it to call queueEvent directly
     public SphereApp sphereapp;
 	public String sphereappname = null;
     SpherePrefs sp;
@@ -49,6 +49,10 @@ public abstract class SphereApp extends EventReceiver {
 		localsphere.flushEvents();
 	}
 	
+	public void shutdownSphere () {
+		localsphere.shutdown();
+	}
+	
     // static method to return the current instance of the SphereApplication
     public SphereApp getSphereApp() {
         return sphereapp;
@@ -68,8 +72,6 @@ public abstract class SphereApp extends EventReceiver {
         sphereapp = sa;
         SpherePrefs.setSphereApp(sa); //what happens if running in a sphere
 									  //and we have multiple sphere applications?
-		
-	
 	}
  
 	//get the local SphereID
