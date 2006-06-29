@@ -16,7 +16,7 @@ public class SmartPartyUtils {
         Runtime rt = Runtime.getRuntime();
         Process p = null;
         try {
-                p = rt.exec("scp " + filename + targetHost + ":/mnt/");
+                p = rt.exec("scp " + filename +" "+ targetHost + ":/mnt/");
                 p.waitFor();
                 InputStream is = p.getInputStream();
                 BufferedReader br = new BufferedReader(new InputStreamReader(is));

@@ -33,6 +33,7 @@ import panoply.utils.debug.Debug;
 
 public class SmartPartyLocationApplication extends SphereApp implements Runnable {
 	PriorityBlockingQueue queue;
+	
 	public static int QUEUESIZE = 2;//keep two songs in the queue
 	public static int SUGGESTIONTIMEOUT = 5000; //time to wait for suggestions
 	public static int SEARCHTIMEOUT = 5000;
@@ -384,7 +385,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 							System.out.println("Caching file to " + SpherePrefs.getProperty("AudioOutputDevice"));
                             SmartPartyUtils.cacheAudioFile(SpherePrefs.getProperty("AudioOutputDevice"),"media/" + filename);
 							System.out.println("Adding file to queue");
-							queue.add(filename);
+							songs.add(filename);
 							needsNewSong=false;
                         } catch(FileNotFoundException fnfe) {
                             fnfe.printStackTrace();

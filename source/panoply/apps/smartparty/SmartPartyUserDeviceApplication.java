@@ -238,7 +238,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                         byte[] mediaBytes = new byte[(int)((new File(media)).length())];
                         oind.readFully(mediaBytes);
                         Vector v = new Vector(2,0);
-                        v.addElement(media);
+                        v.addElement(mediaDescriptor);
                         v.addElement(mediaBytes);
 						System.out.println("Media is length " + mediaBytes.length);
                         outEvt.setAttachment(v);
