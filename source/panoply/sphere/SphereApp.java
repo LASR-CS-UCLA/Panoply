@@ -41,6 +41,7 @@ public abstract class SphereApp extends EventReceiver {
 	
 	/**
 	 * Send an event (that IS created by this class) out/up to the sphere and log it
+	 * Right now it acts exactly same way as sendMyEvent since both will flush anyway
 	 * @param event the newly created event to be send out/up
 	 */
 	public void sendMyEventAndFlush (Event event) {
