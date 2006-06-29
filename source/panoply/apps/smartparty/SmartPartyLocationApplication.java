@@ -1,6 +1,7 @@
 package panoply.apps.smartparty;
 
 
+import java.io.DataOutputStream;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
@@ -370,7 +371,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                             f.mkdir();
                         try {
                             FileOutputStream fos = new FileOutputStream("media/" + filename);
-                            ObjectOutputStream oos = new ObjectOutputStream(fos);
+                            DataOutputStream oos = new DataOutputStream(fos);
                             oos.write(media);
                             oos.close();
                             fos.close();

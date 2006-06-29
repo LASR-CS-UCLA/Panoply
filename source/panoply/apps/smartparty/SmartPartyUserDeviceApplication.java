@@ -1,5 +1,6 @@
 package panoply.apps.smartparty;
 
+import java.io.DataInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
@@ -233,7 +234,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                 {
                     try{
                         FileInputStream fis = new FileInputStream(media);
-                        ObjectInputStream oind = new ObjectInputStream(fis);
+                        DataInputStream oind = new DataInputStream(fis);
                         byte[] mediaBytes = new byte[(int)((new File(media)).length())];
                         oind.readFully(mediaBytes);
                         Vector v = new Vector(2,0);
