@@ -158,8 +158,7 @@ public class LocativeMedia extends SphereApp implements Runnable {
         evt.setSubType(EventSubType.REGISTER);
         evt.setAttachment(EventMatcher.createEventMatcher(new int[] {
                 EventType.MEMBERSHIP, EventType.LOCATION }, null));
-        localsphere.queueEvent(evt);
-        localsphere.flushEvents();
+        sendMyEventAndFlush (evt);
         
         // Setting up a log for the story
         try{
@@ -178,8 +177,7 @@ public class LocativeMedia extends SphereApp implements Runnable {
 
         // Query the local device sphere for current membership info
         MembershipQueryEvent mqe = new MembershipQueryEvent();
-        localsphere.queueEvent(mqe);
-        localsphere.flushEvents();
+        sendMyEventAndFlush (mqe);
         Thread lmthread = new Thread(this);
         lmthread.start();
 
@@ -689,12 +687,10 @@ public class LocativeMedia extends SphereApp implements Runnable {
             actionpanel.repaint();
             physlocationname = locinfo[0];
             SphereID temp = knownspheres.elementAt(idx);
-            localsphere.queueEvent(new DirectedEvent(new StateEvent("*","LMV"), temp.getPath()));
-            localsphere.flushEvents();
+            sendMyEventAndFlush (new DirectedEvent(new StateEvent("*","LMV"), temp.getPath()));
             DirectedEvent de = new DirectedEvent(new StateEvent("loc:" + path
                     + locinfo[0],"LM"), temp.getPath());
-            localsphere.queueEvent(de);
-            localsphere.flushEvents();
+            sendMyEventAndFlush (de);
 			
         }
     }
@@ -735,8 +731,7 @@ public class LocativeMedia extends SphereApp implements Runnable {
 				if(Debug.on) Debug.println(id + " is a team member!");
 				DirectedEvent de = new DirectedEvent(new StateEvent("PlayerName","LMV"),
 						id.getPath());
-	            localsphere.queueEvent(de);
-	            localsphere.flushEvents();
+		        sendMyEventAndFlush (de);
 				}
 			}
 			

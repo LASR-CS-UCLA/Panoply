@@ -36,15 +36,13 @@ public class CommunityProbeApp extends SphereApp {
             spherenet.setNetworkName(st.nextToken());
             Event e = new Event(new EventType(EventType.APPLICATION), new EventSubType(EventSubType.START));
             e.setUserType("CommunityProbeStart");
-            e.setAttachment(spherenet);      
-            localsphere.queueEvent(e);
-			localsphere.flushEvents();
+            e.setAttachment(spherenet);  
+            sendMyEventAndFlush (e);
         } 
         else if(s.startsWith("stopprobe")) {
             Event e = new Event(new EventType(EventType.APPLICATION), new EventSubType(EventSubType.START));
             e.setUserType("CommunityProbeStop");
-            localsphere.queueEvent(e);
-			localsphere.flushEvents();
+            sendMyEventAndFlush (e);
         }
     }
 	

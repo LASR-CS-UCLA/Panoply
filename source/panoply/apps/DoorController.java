@@ -90,8 +90,7 @@ public class DoorController extends SphereApp implements Runnable {
 	    RegistryEvent re = new RegistryEvent(ed);
         re.eventproducer = new SphereID(sphereappname);
 	    System.out.println("DoorController: registering as " + re.eventproducer);
-	    localsphere.queueEvent(re);
-         localsphere.flushEvents();
+        sendMyEventAndFlush (re);
          Interface.createAndStart();
 	 }
 	

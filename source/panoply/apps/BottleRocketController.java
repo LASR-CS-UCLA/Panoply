@@ -74,8 +74,7 @@ public class BottleRocketController extends SphereApp implements Runnable {
  	    EventMatcher ed = EventMatcher.createEventMatcher(null, new String[] {"BottleRocketControl"});            
 	    RegistryEvent re = new RegistryEvent(ed);
         re.eventproducer = new SphereID(sphereappname);
-	    localsphere.queueEvent(re);
-         localsphere.flushEvents();
+        sendMyEventAndFlush (re);
          //Interface.createAndStart();
  }
 	

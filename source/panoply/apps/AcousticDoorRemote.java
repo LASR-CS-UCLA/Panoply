@@ -210,9 +210,7 @@ public class AcousticDoorRemote extends SphereApp implements Runnable  {
         evt.setType(EventType.APPLICATION);
         evt.setSubType(EventSubType.START);
         evt.setUserType(new String("DoorControl"));
-        localsphere.queueEvent(evt);
-        
-        localsphere.flushEvents();
+        sendMyEventAndFlush (evt);
     }
 
     public void stop() {
@@ -220,8 +218,7 @@ public class AcousticDoorRemote extends SphereApp implements Runnable  {
         evt.setType(EventType.APPLICATION);
         evt.setSubType(EventSubType.STOP);
         evt.setUserType(new String("DoorControl"));
-        localsphere.queueEvent(evt);
-        localsphere.flushEvents();
+        sendMyEventAndFlush (evt);
     }
 
     public void executeCommand(String s) {

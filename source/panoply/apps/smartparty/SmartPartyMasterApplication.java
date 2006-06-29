@@ -2,6 +2,8 @@ package panoply.apps.smartparty;
 
 import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
+
+import analyzer.trace.PanoplyTraceLogger;
 import panoply.event.*;
 import panoply.iface.Interface;
 import panoply.location.RawTextDatabase;
