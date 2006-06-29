@@ -30,7 +30,7 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 		super ();
 		
 		if (panoplyEvent==null){
-			if (Debug.on) Debug.print("AnalyzerEvent",Debug.DETAIL, "*** Can NOT accept NULL panoply event as param");
+			if (Debug.on) Debug.print("AnalyzerEvent",Debug.WARNING, "*** Can NOT accept NULL panoply event as param");
 			return;
 		}
 		
@@ -82,7 +82,7 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 		super ();
 		
 		if (panoplyEvent==null){
-			if (Debug.on) Debug.print("AnalyzerEvent",Debug.DETAIL, "*** Can NOT accept NULL panoply event as param");
+			if (Debug.on) Debug.print("AnalyzerEvent",Debug.WARNING, "*** Can NOT accept NULL panoply event as param");
 			return;
 		}
 		
@@ -132,7 +132,7 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 		super ();
 		
 		if (panoplyEvent==null){
-			if (Debug.on) Debug.print("AnalyzerEvent",Debug.DETAIL, "*** Can NOT accept NULL panoply event as param");
+			if (Debug.on) Debug.print("AnalyzerEvent",Debug.WARNING, "*** Can NOT accept NULL panoply event as param");
 			return;
 		}
 		
@@ -188,7 +188,7 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 	 */
 	public void addPreCondPanoplyEvent (panoply.event.Event panoplyEvent) {
 		if (panoplyEvent==null){
-			if (Debug.on) Debug.print("AnalyzerEvent",Debug.DETAIL, "*** Can NOT accept NULL panoply event as param for addPreCondPanoplyEvent");
+			if (Debug.on) Debug.print("AnalyzerEvent",Debug.WARNING, "*** Can NOT accept NULL panoply event as param for addPreCondPanoplyEvent");
 			return;
 		}
 
