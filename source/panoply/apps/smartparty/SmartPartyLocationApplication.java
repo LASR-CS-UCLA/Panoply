@@ -13,12 +13,14 @@ import java.util.Timer;
 import java.util.TimerTask;
 import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
+import panoply.event.DirectedEvent;
 import panoply.event.Event;
 import panoply.event.EventMatcher;
 import panoply.event.EventSubType;
 import panoply.event.EventType;
 import panoply.event.MembershipQueryEvent;
 import panoply.event.RegistryEvent;
+import panoply.event.scopes.TtlEventScope;
 import panoply.iface.Interface;
 import panoply.sphere.SphereApp;
 import panoply.sphere.SphereHandle;
@@ -33,6 +35,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	public static int QUEUESIZE = 2;//keep two songs in the queue
 	public static int SUGGESTIONTIMEOUT = 5000; //time to wait for suggestions
 	public static int SEARCHTIMEOUT = 5000;
+	public static int DELIVERYTIMEOUT = 5000;
 	static String moduleName = "SmartPartyLocationApplication";
 	static String mediaSuggestion = "MediaSuggestion";
 	static String mediaDelivery = "MediaDelivery";
@@ -48,6 +51,8 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	boolean waitingForDeliveryResponse = false;
 	boolean deliveryResponseReady = false;
 	boolean needsNewSong = false;
+	
+	static String currentSearchTitle;
 	Hashtable lastPicks = new Hashtable();
 	Vector members = new Vector();
 	Timer timer = new Timer("SPLA Timer",true);
@@ -264,9 +269,10 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				msr.setType(EventType.APPLICATION);
 				msr.setSubType(EventSubType.REQUEST);
 				msr.setUserType(mediaSearch);
-				//msr.setScope(new
+				
 				//TODO: we're picking the first song right now out of the suggestions
-				msr.setAttachment(mediaTitle.suggestion.elementAt(0));
+				currentSearchTitle = mediaTitle.suggestion.elementAt(0);
+				msr.setAttachment(currentSearchTitle);
 		        sendMyEvent (msr);
 				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Searching for " + mediaTitle);
 				
@@ -291,36 +297,59 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 			SphereID[] mediaSource;
 			if(mediaSearchResponse == null) { //we've been pinged, timer has completed				
 
-				//pick someone to deliver content
-
-				//mediaTitle = pickFairly(suggestions);
+				if(searchResults.size()>0) {
+					SphereID[] path = (SphereID[]) searchResults.get(0);
 				
-				//System.out.println("Picked " + mediaTitle);
-				mediaTitle = new String();
-				mediaSource = new SphereID[0];
 				
 				searchResultsReady = false;
 				//request media
-				requestMediaDelivery(mediaTitle, mediaSource);
+				requestMediaDelivery(currentSearchTitle, path);
+				} else {
+					System.out.println("No results from search for " + currentSearchTitle);
+				}
 				
 			} else { //add the suggestions
 				//we don't handle REQUESTs
 				if(mediaSearchResponse.getSubTypeVal() !=EventSubType.RESPONSE) return;
 				System.out.println(this.getLocalSphereID() + " got a search response!");
+				if(mediaSearchResponse.attachment.equals(currentSearchTitle)) {
+					System.out.println("Result is relevant, adding to search results.");
+					mediaSearchResponse.resetVisit();
+					searchResults.add(SphereID.extractPath(mediaSearchResponse.getPath()));	
+				}
+	
 				
-		
-				assert(mediaSearchResponse.attachment!=null);
-				//mediaSearchResponse.attachment;
-				//System.out.println("Got search response " + ms);
-				searchResults.add(mediaSearchResponse.attachment);
 			}
 			
 		}
 		
 		public void requestMediaDelivery(String mediaTitle, SphereID[] mediaSource) {
-			
+			if(needsNewSong && !waitingForDeliveryResponse) {
+				waitingForDeliveryResponse = true;
+				Event msr = new Event();
+				msr.setType(EventType.APPLICATION);
+				msr.setSubType(EventSubType.REQUEST);
+				msr.setUserType(mediaDelivery);
+				msr.setAttachment(mediaTitle);
+				msr.setScope(new TtlEventScope(1));
+				DirectedEvent de = new DirectedEvent(msr,mediaSource);
+		        sendMyEvent (de);
+				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Requesting" + mediaTitle);
+				
+				//create a wakeup task that sets the suggestions ready flag and pings the queue
+				WakeUpTimer wt = new WakeUpTimer(new WakeableTask() {
+					public void waken() {
+						deliveryResponseReady = true;
+						synchronized(queue) {
+							queue.notifyAll(); //wake the queue
+							}
+						}
+					});
+				//Schedule a timer task to ping us when timer has elapsed
+				timer.schedule(wt,DELIVERYTIMEOUT);
+			}
 			//Schedule a timer task to ping us when timer has elapsed
-			waitingForDeliveryResponse = true;
+			
 		}
 		
 		public synchronized void handleMediaDeliveryResponse(Event mediaDeliveryResponse) {
