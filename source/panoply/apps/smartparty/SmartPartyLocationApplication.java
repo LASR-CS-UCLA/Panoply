@@ -460,6 +460,7 @@ class AudioPlayingThread implements Runnable {
 				Thread.sleep(1000);
 			} catch (InterruptedException ie) { }
 			if(spla.members.size()>0 && spla.songs.size()<SmartPartyLocationApplication.QUEUESIZE) {
+				System.out.println("AudioThread needs a new song");
 				spla.needsNewSong = true;
 				//Alert the SPLA that we need songs in the queue
 				synchronized(spla.queue) {
@@ -468,6 +469,7 @@ class AudioPlayingThread implements Runnable {
 			}
 			if(spla.members.size()>0 && !spla.songs.isEmpty()) {
 				String nextSong = (String) spla.songs.getFirst();
+				System.out.println("AudioThread playing " + nextSong);
 				SmartPartyUtils.playRemoteAudio(nextSong,SpherePrefs.getProperty("AudioOutputDevice"));
 			}
 		}
