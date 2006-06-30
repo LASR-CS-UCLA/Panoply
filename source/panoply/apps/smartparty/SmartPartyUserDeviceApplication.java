@@ -57,6 +57,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 	protected String databaseDirName;
 	protected String databaseName; 
 	private static String DefaultDatabaseDirName = "./";
+    private static final long MAXMEDIASIZE = 500;    // Maximum number of bytes of media that can be set as an event attachment
 	
 	PriorityBlockingQueue queue = new PriorityBlockingQueue();
 	MediaPrefs mprefs;
@@ -225,25 +226,65 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 		    String mediaDescriptor = evt.getAttachment().toString();
             String media = mapDescToMedia(mediaDescriptor);
             if(media == null)
+            {
                 outEvt.setAttachment(null);
+                sendMyEvent(outEvt);
+            }
             else
             {
                 if(media.startsWith("rtsp"))
+                {
                     outEvt.setAttachment(media);
+                    sendMyEvent(outEvt);
+                }
                 else
                 {
                     try{
                         FileInputStream fis = new FileInputStream(media);
                         DataInputStream oind = new DataInputStream(fis);
-                        byte[] mediaBytes = new byte[(int)((new File(media)).length())];
+                        int mediaLength = (int)((new File(media)).length());
+                        double ratio = ((double)mediaLength)/((double)MAXMEDIASIZE);
+                        int numEvents = (int)ratio;
+                        int lastRem = (int)(mediaLength % MAXMEDIASIZE);
+                        if(lastRem > 0)
+                            numEvents++;
+                        byte[] mediaBytes = new byte[mediaLength];
+                        System.out.println("Media is length " + mediaBytes.length);
                         oind.readFully(mediaBytes);
-                        Vector v = new Vector(2,0);
-                        v.addElement(mediaDescriptor);
-                        v.addElement(mediaBytes);
-						System.out.println("Media is length " + mediaBytes.length);
-                        outEvt.setAttachment(v);
                         oind.close();
                         fis.close();
+                        outEvt.setSubType(EventSubType.START);
+                        Vector v = new Vector(3,0);
+                        v.addElement(mediaDescriptor);
+                        v.addElement(media);
+                        v.addElement(numEvents);
+                        outEvt.setAttachment(v);
+                        System.out.println("Sending media");
+                        sendMyEvent(outEvt);
+                        int pos = 0;
+                        for(int i=0;i<numEvents;i++)
+                        {
+                            byte[] outp;
+                            if(i == numEvents-1 && lastRem != 0)
+                            {
+                                outp = new byte[lastRem];
+                                System.arraycopy(mediaBytes,pos,outp,0,lastRem);
+                            }
+                            else
+                            {
+                                outp = new byte[(int)MAXMEDIASIZE];
+                                System.arraycopy(mediaBytes,pos,outp,0,(int)MAXMEDIASIZE);
+                            }
+                            v = new Vector(3,0);
+                            v.addElement(mediaDescriptor);
+                            v.addElement(media);
+                            v.addElement(outp);
+                            outEvt = new Event(new EventType(EventType.APPLICATION),new EventSubType(EventSubType.RESPONSE));
+                            outEvt.setUserType(SmartPartyLocationApplication.mediaDelivery);
+                            outEvt.setAttachment(v);
+                            sendMyEvent(outEvt);
+                            pos = pos + (int)MAXMEDIASIZE;
+                        }
                     } catch(FileNotFoundException fnfe) {
                         fnfe.printStackTrace();
                     } catch(IOException ioe) {
@@ -251,8 +292,6 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                     }
                 }
             }
-			System.out.println("Sending media");
-            sendMyEvent(outEvt);
         }
 	}
 	

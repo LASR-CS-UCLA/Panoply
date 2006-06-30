@@ -58,6 +58,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	Hashtable lastPicks = new Hashtable();
 	Vector members = new Vector();
 	Timer timer = new Timer("SPLA Timer",true);
+    static Hashtable mediaContentMap = new Hashtable();
 	
 	public SmartPartyLocationApplication() {
 		super();
@@ -352,7 +353,22 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		}
 		
 		public synchronized void handleMediaDeliveryResponse(Event mediaDeliveryResponse) {
-			if(mediaDeliveryResponse.getSubTypeVal() == EventSubType.RESPONSE)
+            if(mediaDeliveryResponse.getSubTypeVal() == EventSubType.START)
+            {
+                Object atch = mediaDeliveryResponse.getAttachment();
+                if(atch instanceof Vector)
+                {
+                    Vector v = (Vector) atch;
+                    String mediaDescriptor = v.elementAt(0).toString();
+                    String filename = v.elementAt(1).toString();
+                    int numEvents = Integer.parseInt(v.elementAt(2).toString());
+                    Vector vv = new Vector(2,0);
+                    vv.addElement(numEvents);
+                    vv.addElement(null);
+                    mediaContentMap.put(mediaDescriptor + ":" + filename,vv);
+                }
+            }
+            else if(mediaDeliveryResponse.getSubTypeVal() == EventSubType.RESPONSE)
             {
 				System.out.println("Got delivery response");
 				waitingForDeliveryResponse = false;
@@ -360,6 +376,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                 if(atch == null)
                 {
                     // Change state back to 'search'
+                    // The sphere that sent this response was not able to send any media content
                 }
                 else
                 {
@@ -368,29 +385,60 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                     {
 						System.out.println("Extracting file from vector");
                         Vector v = (Vector) atch;
-                        String filename = v.elementAt(0).toString();
-                        byte[] media = (byte[]) v.elementAt(1);
-                        File f= new File("media/");
-                        if(!(f.exists()))
-                            f.mkdir();
-                        try {
-							System.out.println("Trying to write file of length " + media.length);
-                            FileOutputStream fos = new FileOutputStream("media/" + filename);
-                            DataOutputStream oos = new DataOutputStream(fos);
-                            oos.write(media);
-							System.out.println("wrote file to media/"+filename);
-                            oos.close();
-                            fos.close();
-                            String hostIP = getLocation(mediaDeliveryResponse.eventproducer);
-							System.out.println("Caching file to " + SpherePrefs.getProperty("AudioOutputDevice"));
-                            SmartPartyUtils.cacheAudioFile(SpherePrefs.getProperty("AudioOutputDevice"),"media/" + filename);
-							System.out.println("Adding file to queue");
-							songs.add(filename);
-							needsNewSong=false;
-                        } catch(FileNotFoundException fnfe) {
-                            fnfe.printStackTrace();
-                        } catch(IOException ioe) {
-                            ioe.printStackTrace();
+                        String mediaDescriptor = v.elementAt(0).toString();
+                        String filename = v.elementAt(1).toString();
+                        byte[] media = (byte[]) v.elementAt(2);
+                        Vector info = (Vector) mediaContentMap.get(mediaDescriptor + ":" + filename);
+                        int numEventsLeft = Integer.parseInt(info.elementAt(0).toString());
+                        numEventsLeft--;
+                        Object elem1 = info.elementAt(1);
+                        byte[] oldData;
+                        byte[] newData;
+                        if(elem1 != null)
+                        {
+                            oldData = (byte[])elem1;
+                            newData = new byte[oldData.length + media.length];
+                            System.arraycopy(oldData,0,newData,0,oldData.length);
+                            System.arraycopy(media,0,newData,oldData.length,media.length);
+                        }
+                        else
+                        {
+                            newData = new byte[media.length];
+                            System.arraycopy(media,0,newData,0,media.length);
+                        }
+                        if(numEventsLeft == 0)
+                        {
+                            filename = mediaDescriptor + ":" + filename;
+                            File f= new File("media/");
+                            if(!(f.exists()))
+                                f.mkdir();
+                            try {
+    							System.out.println("Trying to write file of length " + newData.length);
+                                FileOutputStream fos = new FileOutputStream("media/" + filename);
+                                DataOutputStream oos = new DataOutputStream(fos);
+                                oos.write(newData);
+    							System.out.println("wrote file to media/"+filename);
+                                oos.close();
+                                fos.close();
+                                String hostIP = getLocation(mediaDeliveryResponse.eventproducer);
+    							System.out.println("Caching file to " + SpherePrefs.getProperty("AudioOutputDevice"));
+                                SmartPartyUtils.cacheAudioFile(SpherePrefs.getProperty("AudioOutputDevice"),"media/" + filename);
+    							System.out.println("Adding file to queue");
+    							songs.add(filename);
+    							needsNewSong=false;
+                            } catch(FileNotFoundException fnfe) {
+                                fnfe.printStackTrace();
+                            } catch(IOException ioe) {
+                                ioe.printStackTrace();
+                            }
+                            mediaContentMap.remove(filename);
+                        }
+                        else
+                        {
+                            Vector mediaDump = new Vector(2,0);
+                            mediaDump.addElement(numEventsLeft);
+                            mediaDump.addElement(newData);
+                            mediaContentMap.put(mediaDescriptor + ":" + filename,mediaDump);
                         }
                     }
                     else if(atch instanceof String)
@@ -402,7 +450,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
             }
 		}
 		
-        //TODO: Add code here to retrun the location of the user device sphere
+        //TODO: Add code here to return the location of the user device sphere
         private String getLocation(SphereID sid)
         {
             return "";
