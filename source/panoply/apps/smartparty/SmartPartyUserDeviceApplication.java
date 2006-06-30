@@ -57,7 +57,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 	protected String databaseDirName;
 	protected String databaseName; 
 	private static String DefaultDatabaseDirName = "./";
-    private static final long MAXMEDIASIZE = 500;    // Maximum number of bytes of media that can be set as an event attachment
+    private static final long MAXMEDIASIZE = 10*1024;    // Maximum number of bytes of media that can be set as an event attachment
 	
 	PriorityBlockingQueue queue = new PriorityBlockingQueue();
 	MediaPrefs mprefs;
@@ -243,6 +243,9 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                         FileInputStream fis = new FileInputStream(media);
                         DataInputStream oind = new DataInputStream(fis);
                         int mediaLength = (int)((new File(media)).length());
+						evt.resetVisit();
+						//evt.dumpPath();
+						SphereID[] returnPath = SphereID.extractPath(evt.getPath());
                         double ratio = ((double)mediaLength)/((double)MAXMEDIASIZE);
                         int numEvents = (int)ratio;
                         int lastRem = (int)(mediaLength % MAXMEDIASIZE);
@@ -264,7 +267,8 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                         int pos = 0;
                         for(int i=0;i<numEvents;i++)
                         {
-                            byte[] outp;
+							System.out.println("Sending media delivery event " +i + " of " + numEvents);
+							byte[] outp;
                             if(i == numEvents-1 && lastRem != 0)
                             {
                                 outp = new byte[lastRem];
@@ -282,7 +286,9 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                             outEvt = new Event(new EventType(EventType.APPLICATION),new EventSubType(EventSubType.RESPONSE));
                             outEvt.setUserType(SmartPartyLocationApplication.mediaDelivery);
                             outEvt.setAttachment(v);
-                            sendMyEvent(outEvt);
+							outEvt.setScope(new TtlEventScope(1));
+							DirectedEvent de = new DirectedEvent(outEvt,returnPath);
+                            sendMyEvent(de);
                             pos = pos + (int)MAXMEDIASIZE;
                         }
                     } catch(FileNotFoundException fnfe) {

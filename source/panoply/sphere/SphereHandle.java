@@ -168,10 +168,6 @@ implements Serializable, Runnable {
 		
 		while (!killed) {
 			if (active) {
-				shqs = 
-					new SphereHandleQueueService(this,oos,queuedevents);
-				Thread shqsthread = new Thread(shqs,"SphereHandleQueueService for " + sphereid.readablename);
-				shqsthread.start();
 				if(SpherePrefs.getBooleanProperty("SphereHeartbeats",true)) {
 					if (hbthread == null) {
 						hbmonitor = new HeartBeatMonitor(this);
@@ -180,6 +176,10 @@ implements Serializable, Runnable {
 						hbthread.start();
 					}
 				}
+				shqs = new SphereHandleQueueService(this,oos,queuedevents,hbmonitor);
+				Thread shqsthread = new Thread(shqs,"SphereHandleQueueService for " + sphereid.readablename);
+				shqsthread.start();
+
 				if (Debug.on)
 					Debug.println("SphereHandle",Debug.DETAIL,sphereid.readablename+" running.");
 				try {
@@ -499,6 +499,10 @@ class HeartBeatMonitor implements Runnable {
 		}
 	}
 	
+	void update() {
+		handle.heartbeattime = System.currentTimeMillis();
+	}
+	
 	public void kill() {
 		if(Debug.on) Debug.println("HeartBeat",Debug.INFO,"Monitor killed");
 		this.killed = true;
@@ -538,11 +542,14 @@ class SphereHandleQueueService implements Runnable {
 	PriorityBlockingQueue<Event> eventQueue;
 	Event event;
 	boolean killed;
+	HeartBeatMonitor hb;
+	
 	public SphereHandleQueueService(SphereHandle sh, ObjectOutputStream oos, 
-			PriorityBlockingQueue<Event> eventQueue) {
+			PriorityBlockingQueue<Event> eventQueue,HeartBeatMonitor hb) {
 		this.oos = oos;
 		this.sh = sh;
 		this.eventQueue = eventQueue;
+		this.hb = hb;
 	}
 	
 	public void kill() {
@@ -576,6 +583,7 @@ class SphereHandleQueueService implements Runnable {
 					oos.writeObject(event);
 					oos.flush();
 					if(Debug.on) Debug.println("SphereHandleQueueService",Debug.DETAIL,"Event sent");
+					if(hb!=null) hb.update(); //succesfully sent an event, as good as a heartbeat
 				} catch (NotSerializableException nse) {
 					Debug.println("SphereHandle",Debug.WARNING,
 							" tried to serialize a non-serializable object\n "
