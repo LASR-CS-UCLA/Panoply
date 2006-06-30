@@ -200,7 +200,7 @@ implements Serializable, Runnable {
 					//look for incoming events
 					if (!killed) {
 						try {
-							oos.flush();
+							//oos.flush();
 							event = (Event) ois.readObject();
 						} catch (ClassNotFoundException cnfe) {
 							cnfe.printStackTrace();
@@ -581,7 +581,7 @@ class SphereHandleQueueService implements Runnable {
 				try {
 					
 					oos.writeObject(event);
-					oos.flush();
+					//oos.flush();
 					if(Debug.on) Debug.println("SphereHandleQueueService",Debug.DETAIL,"Event sent");
 					if(hb!=null) hb.update(); //succesfully sent an event, as good as a heartbeat
 				} catch (NotSerializableException nse) {
