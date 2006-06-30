@@ -205,6 +205,8 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 	        newEvent.setSubType(EventSubType.UPDATE);
 	        newEvent.setUserType(UPDATEDB_EVENT);
 	        sendMyEvent (newEvent);
+			if(Debug.on)
+				Debug.println(ModuleName, Debug.DETAIL, "Provided map to client per request");
 		}
 	}
 	
