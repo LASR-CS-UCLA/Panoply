@@ -470,7 +470,7 @@ class AudioPlayingThread implements Runnable {
 				}
 			}
 			if(spla.members.size()>0 && !spla.songs.isEmpty()) {
-				String nextSong = (String) spla.songs.getFirst();
+				String nextSong = (String) spla.songs.poll();
 				System.out.println("AudioThread playing " + nextSong);
 				SmartPartyUtils.playRemoteAudio(nextSong,SpherePrefs.getProperty("AudioOutputDevice"));
 			}
