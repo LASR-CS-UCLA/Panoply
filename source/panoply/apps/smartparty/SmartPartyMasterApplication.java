@@ -63,7 +63,12 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 	public void run() {
 		
 		/* Create our EventMatcher to register for events we're interested in */
-		EventMatcher ed = EventMatcher.createEventMatcher(new int[] {EventType.MEMBERSHIP}, new String[] {"MediaControl"});            
+		EventMatcher ed = EventMatcher.createEventMatcher(
+				new int[] {EventType.MEMBERSHIP}, 
+				new String[] {
+						"MediaControl",
+				        UPDATEDB_EVENT
+						});            
         sendMyEvent (new RegistryEvent(ed)); 
 		
 		/* -Find specified Location spheres
@@ -140,6 +145,10 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 				} else {
 					if(evt.getTypeVal() == EventType.MEMBERSHIP) {
 						handleClientMembershipEvent (evt);
+					} else if(evt.getTypeVal() == EventType.APPLICATION) {
+						if(SmartPartyMasterApplication.UPDATEDB_EVENT.equals(evt.getUserType())) {
+							handleUpdateMapEvent (evt);
+						}
 					}
 				}
 			}
@@ -171,7 +180,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 		rawDB.importDB();
 		Event newEvent = new Event ();
 		newEvent.setType(EventType.APPLICATION);
-        // newEvent.setSubType(EventSubType.START);
+        newEvent.setSubType(EventSubType.UPDATE);
         newEvent.setUserType(UPDATEDB_EVENT);
 		
 		// set up the path 
@@ -181,6 +190,22 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
         sendMyEvent (newDirectedEvent);
 		if(Debug.on)
 			Debug.println(ModuleName, Debug.DETAIL, "Provided map to client");
+	}
+	
+	/**
+	 * @param event MUST be APPLICATION, UPDATEDB_EVENT
+	 */
+	protected void handleUpdateMapEvent(Event event){
+		if (event.getSubTypeVal()==EventSubType.QUERY) {
+			// load the SP DB
+		    RawTextDatabase rawDB = new RawTextDatabase (databaseDirName,databaseName);
+			rawDB.importDB();
+			Event newEvent = new Event ();
+			newEvent.setType(EventType.APPLICATION);
+	        newEvent.setSubType(EventSubType.UPDATE);
+	        newEvent.setUserType(UPDATEDB_EVENT);
+	        sendMyEvent (newEvent);
+		}
 	}
 	
 	public static void main(String args[]) {

@@ -25,6 +25,7 @@ import panoply.location.RawTextDatabase;
 import panoply.location.SemanticLocationMapper;
 import panoply.sphere.SphereID;
 import panoply.sphere.SpherePrefs;
+import panoply.utils.debug.*;
 
 
 
@@ -54,6 +55,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 	 *  	If MediaResponse is acked, send media
 	 */
 
+	static String ModuleName = "SmartPartyUserDeviceApplication";
 	protected String databaseDirName;
 	protected String databaseName; 
 	private static String DefaultDatabaseDirName = "./";
@@ -70,9 +72,10 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 		super();
         initialize(this);
         setSphereApp(this);
-        setAppName("SmartPartyUserDeviceApplication");
+        setAppName(ModuleName);
         databaseDirName = SpherePrefs.getProperty(SemanticLocationMapper.DefaultDBDirStringTag,
                   DefaultDatabaseDirName);
+        databaseName = null;
         /* Create our EventMatcher to register for events we're interested in */
 
 		mprefs = new MediaPrefs();
@@ -106,6 +109,8 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
     }
 	
 	public void run() {
+		if (databaseName==null) requestMap ();
+		
 		while(true) {
 			synchronized(queue) {
 				Event evt = (Event) queue.poll();
@@ -142,6 +147,18 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 		}
 	}
 	
+	public void requestMap() {
+		Event newEvent = new Event ();
+		newEvent.setType(EventType.APPLICATION);
+		newEvent.setSubType(EventSubType.QUERY);
+        newEvent.setUserType(SmartPartyMasterApplication.UPDATEDB_EVENT);
+		        
+        sendMyEvent (newEvent);
+		if(Debug.on) {
+			Debug.println(ModuleName, Debug.INFO, "Requesting map from master");
+		}
+	}
+	
 	/*
 	 * Handle location events sending by the sphere
 	 * When location changes, register with new SPLA
@@ -173,7 +190,8 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 	 * Handles all SmartParty Application events 
 	 */
 	protected void handleApplicationEvent (Event event) {
-		if (SmartPartyMasterApplication.UPDATEDB_EVENT.equals(event.getUserType())) handleUpdateMapEvent (event);
+		if (SmartPartyMasterApplication.UPDATEDB_EVENT.equals(event.getUserType())
+				&& event.getSubTypeVal()==EventSubType.UPDATE) handleUpdateMapEvent (event);
 	}
 	
 	
@@ -186,6 +204,11 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 		
 		// extract the new DB
 	    RawTextDatabase rawDB = (RawTextDatabase) appEvent.getAttachment();
+	    if (rawDB==null) {
+	    	// bad request
+	    	if (Debug.on) Debug.print(ModuleName, Debug.WARNING, "Receiving empty map from master, please check SPUMA");
+	    	return;
+	    }
 	    databaseName = rawDB.getDatabaseName();
 
 	    // forward it to the sphere
@@ -194,6 +217,8 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 		AddLocationDBEvent sphereEvent = new AddLocationDBEvent (rawDB);
 		sphereEvent.setScope(new TtlEventScope (1));
 		sa.queueEvent(sphereEvent);	    
+
+    	if (Debug.on) Debug.print(ModuleName, Debug.INFO, "Receiving map from master SPUMA, forwarded it to sphere");
 	}
 	
 	protected void handleMediaSuggestionEvent(Event evt) {
