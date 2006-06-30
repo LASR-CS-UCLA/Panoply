@@ -409,7 +409,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                         }
                         if(numEventsLeft == 0)
                         {
-                            filename = mediaDescriptor + ":" + filename;
+                            filename = mediaDescriptor;
                             File f= new File("media/");
                             if(!(f.exists()))
                                 f.mkdir();
