@@ -457,7 +457,9 @@ class AudioPlayingThread implements Runnable {
 	public void run() {
 		while(true) {
 			try {
+				System.out.println("AudioThread sleeping");
 				Thread.sleep(1000);
+				System.out.println("AudioThread waking");
 			} catch (InterruptedException ie) { }
 			if(spla.members.size()>0 && spla.songs.size()<SmartPartyLocationApplication.QUEUESIZE) {
 				System.out.println("AudioThread needs a new song");
