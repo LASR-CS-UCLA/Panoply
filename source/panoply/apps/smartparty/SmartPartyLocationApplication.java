@@ -371,7 +371,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
             else if(mediaDeliveryResponse.getSubTypeVal() == EventSubType.RESPONSE)
             {
 				System.out.println("Got delivery response");
-				waitingForDeliveryResponse = false;
+				
 				Object atch = mediaDeliveryResponse.getAttachment();
                 if(atch == null)
                 {
@@ -383,14 +383,15 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 					System.out.println("Delivery attachment is not null");
                     if(atch instanceof Vector)
                     {
-						System.out.println("Extracting file from vector");
+						//System.out.println("Extracting file from vector");
                         Vector v = (Vector) atch;
                         String mediaDescriptor = v.elementAt(0).toString();
                         String filename = v.elementAt(1).toString();
                         byte[] media = (byte[]) v.elementAt(2);
                         Vector info = (Vector) mediaContentMap.get(mediaDescriptor + ":" + filename);
                         int numEventsLeft = Integer.parseInt(info.elementAt(0).toString());
-                        numEventsLeft--;
+                        System.out.println("Got event piece " + numEventsLeft);
+						numEventsLeft--;
                         Object elem1 = info.elementAt(1);
                         byte[] oldData;
                         byte[] newData;
@@ -426,7 +427,8 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
     							System.out.println("Adding file to queue");
     							songs.add(filename);
     							needsNewSong=false;
-                            } catch(FileNotFoundException fnfe) {
+								waitingForDeliveryResponse = false;
+							} catch(FileNotFoundException fnfe) {
                                 fnfe.printStackTrace();
                             } catch(IOException ioe) {
                                 ioe.printStackTrace();
@@ -505,12 +507,12 @@ class AudioPlayingThread implements Runnable {
 	public void run() {
 		while(true) {
 			try {
-				System.out.println("AudioThread sleeping");
+				//System.out.println("AudioThread sleeping");
 				Thread.sleep(1000);
-				System.out.println("AudioThread waking");
+				//System.out.println("AudioThread waking");
 			} catch (InterruptedException ie) { }
 			if(spla.members.size()>0 && spla.songs.size()<SmartPartyLocationApplication.QUEUESIZE) {
-				System.out.println("AudioThread needs a new song");
+				//System.out.println("AudioThread needs a new song");
 				spla.needsNewSong = true;
 				//Alert the SPLA that we need songs in the queue
 				synchronized(spla.queue) {
