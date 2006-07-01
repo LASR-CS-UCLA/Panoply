@@ -199,9 +199,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 	 * Handle update DB event from the SPMA, forward it to my own sphere
 	 * PRE: appEvent is a UpdateDBEvent from SPMA
 	 */
-	protected void handleUpdateMapEvent (Event appEvent) {
-		EventReceiver sa = SpherePrefs.getEventReceiver();
-		
+	protected void handleUpdateMapEvent (Event appEvent) {		
 		// extract the new DB
 	    RawTextDatabase rawDB = (RawTextDatabase) appEvent.getAttachment();
 	    if (rawDB==null) {
@@ -216,7 +214,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 	    rawDB.doReloadDB = true;	// load it to the SemanticLocationMapper as well
 		AddLocationDBEvent sphereEvent = new AddLocationDBEvent (rawDB);
 		sphereEvent.setScope(new TtlEventScope (1));
-		sa.queueEvent(sphereEvent);	    
+		sendMyEvent(sphereEvent);	    
 
     	if (Debug.on) Debug.print(ModuleName, Debug.INFO, "Receiving map from master SPUMA, forwarded it to sphere");
 	}
