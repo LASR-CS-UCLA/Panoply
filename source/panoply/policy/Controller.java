@@ -1772,7 +1772,7 @@ public class Controller
                                 vname = pEngine.getArgument(unist,1);
                             }
                             recordCredentials(vname,lv);
-                            VoucherManager.storeVoucher(vname,lv);
+                            VoucherManager.storeVoucher(vname,lv,true);
                             return true;
                         }
                     }
@@ -1829,7 +1829,7 @@ public class Controller
                                     vname = pEngine.getArgument(unist,1);
                                 }
                                 recordCredentials(vname,lv);
-                                VoucherManager.storeVoucher(vname,lv);
+                                VoucherManager.storeVoucher(vname,lv,true);
                                 return true;
                             }
                         }
@@ -1947,7 +1947,7 @@ public class Controller
                                 vname = pEngine.getArgument(unist,1);
                             }
                             recordCredentials(vname,sv);
-                            VoucherManager.storeVoucher(vname,sv);
+                            VoucherManager.storeVoucher(vname,sv,true);
                             return true;
                         }
                     }
@@ -2013,7 +2013,7 @@ public class Controller
                                     vname = pEngine.getArgument(unist,1);
                                 }
                                 recordCredentials(vname,sv);
-                                VoucherManager.storeVoucher(vname,sv);
+                                VoucherManager.storeVoucher(vname,sv,true);
                                 return true;
                             }
                         }

@@ -75,8 +75,15 @@ public class SmartPartyInitApp extends SphereApp {
             VoucherManager.spherePassword = ("panoply").toCharArray();
             v = VoucherManager.createVoucherWithNetworkInfo( spia.getLocalSphereID(), destid, sdate, edate,
                     spia.getLocalSphereID().getReadablename(), mac, essid, key, joinInfo, apps, name);
-            VoucherManager.storeVoucher(name, v);
-            VoucherManager.updateIndex(name,v);
+            System.out.println("Store voucher for local use, or to distribute to other spheres? [L/D]: ");
+            String mode = new String(readLine());
+            if(mode.equals("L"))
+            {
+                VoucherManager.storeVoucher(name, v, true);
+                VoucherManager.updateIndex(name,v);
+            }
+            else
+                VoucherManager.storeVoucher(name, v, false);
         } catch(IOException ioe) {ioe.printStackTrace();}
           catch(ClassNotFoundException cnfe) {cnfe.printStackTrace();}
     }

@@ -448,14 +448,19 @@ public class VoucherManager
         }
     }
     
-    public static void storeVoucher(String name, Voucher v)
+    public static void storeVoucher(String name, Voucher v, boolean local)
     {
-        vouchRep.put(name,v);
         try{
-            File f = new File("vouchers/");
+            vouchRep.put(name,v);
+            String dir = "";
+            if(local)
+                dir = "vouchers/";
+            else
+                dir = "vouchers/foreign/";
+            File f = new File(dir);
             if(!f.exists())
                 f.mkdirs();
-            FileOutputStream fos = new FileOutputStream("vouchers/" + v.getClass().getSimpleName() + ":" + name,true);
+            FileOutputStream fos = new FileOutputStream(dir + v.getClass().getSimpleName() + ":" + name,true);
             ObjectOutputStream oos = new ObjectOutputStream(fos);
             oos.writeObject(v);
             oos.close();
