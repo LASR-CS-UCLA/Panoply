@@ -36,6 +36,9 @@ public class RawTextDatabase implements Serializable {
 		throws IOException {
 		out.writeObject(databaseDirName);
 		out.writeObject(databaseName);
+		out.writeBoolean(isDefaultDB);
+		out.writeBoolean(doReloadDB);
+		
 		int numMAC = getNumberOfMAC(); 
 		out.writeInt(numMAC);
 		for (int i=0; i<getNumberOfMAC(); i++) {
@@ -69,6 +72,9 @@ public class RawTextDatabase implements Serializable {
 		
 		databaseDirName = (String) in.readObject();
 		databaseName = (String) in.readObject();
+		isDefaultDB = in.readBoolean();
+		doReloadDB = in.readBoolean();
+		
 		int numMAC = in.readInt();
 
 		for (int i=0; i<numMAC; i++) {
