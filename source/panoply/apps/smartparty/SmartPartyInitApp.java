@@ -59,21 +59,22 @@ public class SmartPartyInitApp extends SphereApp {
         }
     }
 
-    private void createInvitationVoucher(SphereID destid, Date sdate, Date edate, String name)
+    private void createInvitationVoucher(String mac, String essid, String joinInfo, byte[] key, SphereID destid, Date sdate,
+            Date edate, String name)
     {
-        String mac = "00:13:D4:68:D5:A6";
+        //String mac = "00:13:D4:68:D5:A6";
         //String mac = "00:06:25:78:4F:87";
-        String essid = "panoply";
+        //String essid = "panoply";
         //String essid = "studboyz";
-        String inetaddr = "I:192.168.1.1:1066";
-        byte b[] = null;
-        //b = (new String("A1753FF0C373AC5F2C856B0E7E")).getBytes();
+        //String inetaddr = "I:192.168.1.1:1066";
+        //byte key[] = null;
+        //key = (new String("A1753FF0C373AC5F2C856B0E7E")).getBytes();
         String apps = "SmartPartyUserDeviceApplication";
         Voucher v = null;
         try{
             VoucherManager.spherePassword = ("panoply").toCharArray();
             v = VoucherManager.createVoucherWithNetworkInfo( spia.getLocalSphereID(), destid, sdate, edate,
-                    spia.getLocalSphereID().getReadablename(), mac, essid, b, inetaddr, apps, name);
+                    spia.getLocalSphereID().getReadablename(), mac, essid, key, joinInfo, apps, name);
             VoucherManager.storeVoucher(name, v);
             VoucherManager.updateIndex(name,v);
         } catch(IOException ioe) {ioe.printStackTrace();}
@@ -121,7 +122,32 @@ public class SmartPartyInitApp extends SphereApp {
         minute = Integer.parseInt(st.nextToken());
         c.set(year,month,day,hour,minute);
         //Date endDate = new Date(startDate.getTime() + 1000000000); 
-        Date endDate = new Date(c.getTimeInMillis()); 
+        Date endDate = new Date(c.getTimeInMillis());
+        System.out.println("Enter local MAC address: ");
+        String mac = new String(readLine());
+        System.out.println("Enter local network ESSID: ");
+        String essid = new String(readLine());
+        System.out.println("Enter Guest join info, IP or sphere group? [I/G]: ");
+        String joinChoice = new String(readLine());
+        String joinInfo = "";
+        if(joinChoice.equals("I"))
+        {
+            System.out.println("Enter IP info [<IP-address>:<Port>]: ");
+            joinInfo = "I:" + new String(readLine());
+        }
+        else if(joinChoice.equals("G"))
+        {
+            System.out.println("Enter Group name: ");
+            joinInfo = "G:" + new String(readLine());
+        }
+        System.out.println("Enter network key? [Y/N]: ");
+        String keyChoice = new String(readLine());
+        byte[] key = null;
+        if(keyChoice.equals("Y"))
+        {
+            System.out.println("Enter key: ");
+            key = (new String(readLine())).getBytes();
+        }
         System.out.print("Enter number of guests: ");
         int nguests = Integer.parseInt((new String(readLine())).trim());
         if(nguests > 0)
@@ -133,7 +159,7 @@ public class SmartPartyInitApp extends SphereApp {
                 gids[i] = new SphereID(new String(readLine()));
                 System.out.println("Enter Voucher Description: ");
                 String descString =  new String(readLine());
-                spia.createInvitationVoucher(gids[i],startDate,endDate, descString);
+                spia.createInvitationVoucher(mac,essid,joinInfo,key,gids[i],startDate,endDate, descString);
             }
         }
         spia.shutdownSphere();
