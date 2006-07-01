@@ -437,11 +437,17 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 			
 			// right now if the database name is existed in local
 			// machine, it will be overwritten
-			if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,"Receiving new DB map");
+			if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,"Receiving new DB map "+rawDB.databaseName);
 			rawDB.exportDB(databaseDirName, rawDB.databaseName);
 			
-			if (rawDB.doReloadDB) reloadDB (databaseDirName, rawDB.databaseName);
-			if (rawDB.isDefaultDB) setDefaultDB(rawDB.databaseName);
+			if (rawDB.doReloadDB) {
+				if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,"Application request reload new DB map "+rawDB.databaseName);
+				reloadDB (databaseDirName, rawDB.databaseName);
+			}
+			if (rawDB.isDefaultDB) {
+				if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,"Application request change default DB map to "+rawDB.databaseName);
+				setDefaultDB(rawDB.databaseName);
+			}
 		} else if (event.getSubTypeVal() == EventSubType.RELOADDB) {
 			ReloadLocationDBEvent e = (ReloadLocationDBEvent) event;
 			String dbname = e.getDatabaseName();
