@@ -64,6 +64,8 @@ public class RawTextDatabase implements Serializable {
 		
 		MACAddressList = new Vector();
 		MACTraceList = new Vector();
+		locSSIDs = new HashMap<String, String>();
+		locGWs = new HashMap<String, String>();
 		
 		databaseDirName = (String) in.readObject();
 		databaseName = (String) in.readObject();
