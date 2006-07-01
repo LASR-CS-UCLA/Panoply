@@ -353,19 +353,27 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		}
 		
 		public synchronized void handleMediaDeliveryResponse(Event mediaDeliveryResponse) {
+            try {
             if(mediaDeliveryResponse.getSubTypeVal() == EventSubType.START)
             {
                 Object atch = mediaDeliveryResponse.getAttachment();
                 if(atch instanceof Vector)
                 {
                     Vector v = (Vector) atch;
-                    String mediaDescriptor = v.elementAt(0).toString();
-                    String filename = v.elementAt(1).toString();
-                    int numEvents = Integer.parseInt(v.elementAt(2).toString());
-                    Vector vv = new Vector(2,0);
+                    String filename = v.elementAt(0).toString();
+                    int numEvents = Integer.parseInt(v.elementAt(1).toString());
+                    Vector vv = new Vector(3,0);
                     vv.addElement(numEvents);
+                    File f= new File("media/");
+                    if(!(f.exists()))
+                        f.mkdir();
+                    FileOutputStream fos = new FileOutputStream("media/" + filename);
+                    DataOutputStream oos = new DataOutputStream(fos);
+                    vv.addElement(fos);
+                    vv.addElement(oos);
+                    vv.addElement(-1);  // Sequence number of last chunk received (initialization)
                     vv.addElement(null);
-                    mediaContentMap.put(mediaDescriptor + ":" + filename,vv);
+                    mediaContentMap.put(filename,vv);
                 }
             }
             else if(mediaDeliveryResponse.getSubTypeVal() == EventSubType.RESPONSE)
@@ -383,43 +391,92 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 					System.out.println("Delivery attachment is not null");
                     if(atch instanceof Vector)
                     {
-						//System.out.println("Extracting file from vector");
-                        Vector v = (Vector) atch;
-                        String mediaDescriptor = v.elementAt(0).toString();
-                        String filename = v.elementAt(1).toString();
-                        byte[] media = (byte[]) v.elementAt(2);
-                        Vector info = (Vector) mediaContentMap.get(mediaDescriptor + ":" + filename);
-                        int numEventsLeft = Integer.parseInt(info.elementAt(0).toString());
-                        System.out.println("Got event piece " + numEventsLeft);
-						numEventsLeft--;
-                        Object elem1 = info.elementAt(1);
-                        byte[] oldData;
-                        byte[] newData;
-                        if(elem1 != null)
-                        {
-                            oldData = (byte[])elem1;
-                            newData = new byte[oldData.length + media.length];
-                            System.arraycopy(oldData,0,newData,0,oldData.length);
-                            System.arraycopy(media,0,newData,oldData.length,media.length);
-                        }
-                        else
-                        {
-                            newData = new byte[media.length];
-                            System.arraycopy(media,0,newData,0,media.length);
-                        }
-                        if(numEventsLeft == 0)
-                        {
-                            filename = mediaDescriptor;
-                            File f= new File("media/");
-                            if(!(f.exists()))
-                                f.mkdir();
-                            try {
-    							System.out.println("Trying to write file of length " + newData.length);
-                                FileOutputStream fos = new FileOutputStream("media/" + filename);
-                                DataOutputStream oos = new DataOutputStream(fos);
-                                oos.write(newData);
+    						System.out.println("Extracting file from vector");
+                            Vector v = (Vector) atch;
+                            String filename = v.elementAt(0).toString();
+                            int seqnum = Integer.parseInt(v.elementAt(1).toString());
+                            byte[] media = (byte[]) v.elementAt(2);
+                            Vector info = (Vector) mediaContentMap.get(filename);
+                            int numEventsLeft = Integer.parseInt(info.elementAt(0).toString());
+                            System.out.println("Got event piece " + numEventsLeft);
+    						numEventsLeft--;
+                            //System.out.println("Trying to write file of length " + newData.length);
+                            DataOutputStream oos = (DataOutputStream) info.elementAt(2);
+                            int lastseqnumreceived = Integer.parseInt(info.elementAt(3).toString());
+                            if(lastseqnumreceived == seqnum - 1)
+                            {
+                                oos.write(media);
+                                Object queue = info.elementAt(4);
+                                if(queue != null)
+                                {
+                                    Vector chunks = new Vector(0,1);
+                                    chunks = (Vector) queue;
+                                    int pos = 0;
+                                    int nextexpected = seqnum + 1;
+                                    while(true)
+                                    {
+                                        if(chunks.isEmpty())
+                                            break;
+                                        Vector currchunk = (Vector) chunks.elementAt(pos);
+                                        int currseq = Integer.parseInt(currchunk.elementAt(0).toString());
+                                        if(currseq == nextexpected)
+                                        {
+                                            oos.write((byte[])currchunk.elementAt(1));
+                                            chunks.removeElementAt(pos);
+                                            nextexpected++;
+                                            pos++;
+                                        }
+                                        else
+                                            break;
+                                    }
+                                    info.setElementAt(nextexpected-1,3);
+                                }
+                                else
+                                    info.setElementAt(seqnum,3);
+                            }
+                            else
+                            {
+                                Object queue = info.elementAt(4);
+                                Vector chunks = new Vector(0,1);
+                                if(queue != null)
+                                    chunks = (Vector) queue;
+                                int targetindex = 0;
+                                for(int i=0;i<chunks.size();i++)
+                                {
+                                    Vector curr = (Vector) chunks.elementAt(i);
+                                    int currseq = Integer.parseInt(curr.elementAt(0).toString());
+                                    if(i == chunks.size() -1)
+                                    {
+                                        if(i == 0)
+                                        {
+                                            if(seqnum > currseq)
+                                                targetindex = i+1;
+                                            else
+                                                targetindex = i;
+                                        }
+                                        else
+                                            targetindex = i+1;
+                                        break;
+                                    }
+                                    Vector next = (Vector) chunks.elementAt(i+1);
+                                    int nextseq = Integer.parseInt(next.elementAt(0).toString());
+                                    if(seqnum > currseq && seqnum < nextseq)
+                                    {
+                                        targetindex = i+1;
+                                        break;
+                                    }
+                                }
+                                Vector ins = new Vector(2,0);
+                                ins.addElement(seqnum);
+                                ins.addElement(media);
+                                chunks.insertElementAt(ins,targetindex);
+                            }
+                            if(numEventsLeft == 0)
+                            {
+                                assert(info.elementAt(4) == null || ((Vector)info.elementAt(4)).isEmpty());
     							System.out.println("wrote file to media/"+filename);
                                 oos.close();
+                                FileOutputStream fos = (FileOutputStream) info.elementAt(1);
                                 fos.close();
                                 String hostIP = getLocation(mediaDeliveryResponse.eventproducer);
     							System.out.println("Caching file to " + SpherePrefs.getProperty("AudioOutputDevice"));
@@ -428,20 +485,13 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
     							songs.add(filename);
     							needsNewSong=false;
 								waitingForDeliveryResponse = false;
-							} catch(FileNotFoundException fnfe) {
-                                fnfe.printStackTrace();
-                            } catch(IOException ioe) {
-                                ioe.printStackTrace();
+                                mediaContentMap.remove(filename);
                             }
-                            mediaContentMap.remove(filename);
-                        }
-                        else
-                        {
-                            Vector mediaDump = new Vector(2,0);
-                            mediaDump.addElement(numEventsLeft);
-                            mediaDump.addElement(newData);
-                            mediaContentMap.put(mediaDescriptor + ":" + filename,mediaDump);
-                        }
+                            else
+                            {
+                                info.setElementAt(numEventsLeft,0);
+                                mediaContentMap.put(filename,info);
+                            }
                     }
                     else if(atch instanceof String)
                     {
@@ -449,6 +499,11 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 						// Probably rtsp
                     }
                 }
+            }
+            } catch(FileNotFoundException fnfe) {
+                fnfe.printStackTrace();
+            } catch(IOException ioe) {
+                ioe.printStackTrace();
             }
 		}
 		

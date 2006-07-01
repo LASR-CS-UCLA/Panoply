@@ -274,15 +274,11 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                         int lastRem = (int)(mediaLength % MAXMEDIASIZE);
                         if(lastRem > 0)
                             numEvents++;
-                        byte[] mediaBytes = new byte[mediaLength];
-                        System.out.println("Media is length " + mediaBytes.length);
-                        oind.readFully(mediaBytes);
-                        oind.close();
-                        fis.close();
+                        byte[] mediaBytes;
+                        System.out.println("Media is length " + mediaLength);
                         outEvt.setSubType(EventSubType.START);
-                        Vector v = new Vector(3,0);
+                        Vector v = new Vector(2,0);
                         v.addElement(mediaDescriptor);
-                        v.addElement(media);
                         v.addElement(numEvents);
                         outEvt.setAttachment(v);
                         System.out.println("Sending media");
@@ -291,21 +287,20 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                         for(int i=0;i<numEvents;i++)
                         {
 							System.out.println("Sending media delivery event " +i + " of " + numEvents);
-							byte[] outp;
                             if(i == numEvents-1 && lastRem != 0)
                             {
-                                outp = new byte[lastRem];
-                                System.arraycopy(mediaBytes,pos,outp,0,lastRem);
+                                mediaBytes = new byte[lastRem];
+                                oind.readFully(mediaBytes);
                             }
                             else
                             {
-                                outp = new byte[(int)MAXMEDIASIZE];
-                                System.arraycopy(mediaBytes,pos,outp,0,(int)MAXMEDIASIZE);
+                                mediaBytes = new byte[(int)MAXMEDIASIZE];
+                                oind.read(mediaBytes,0,(int)MAXMEDIASIZE);
                             }
                             v = new Vector(3,0);
                             v.addElement(mediaDescriptor);
-                            v.addElement(media);
-                            v.addElement(outp);
+                            v.addElement(i);    // Sequence number
+                            v.addElement(mediaBytes);
                             outEvt = new Event(new EventType(EventType.APPLICATION),new EventSubType(EventSubType.RESPONSE));
                             outEvt.setUserType(SmartPartyLocationApplication.mediaDelivery);
                             outEvt.setAttachment(v);
@@ -314,6 +309,8 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                             sendMyEvent(de);
                             pos = pos + (int)MAXMEDIASIZE;
                         }
+                        oind.close();
+                        fis.close();
                     } catch(FileNotFoundException fnfe) {
                         fnfe.printStackTrace();
                     } catch(IOException ioe) {
