@@ -182,6 +182,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 		newEvent.setType(EventType.APPLICATION);
         newEvent.setSubType(EventSubType.UPDATE);
         newEvent.setUserType(UPDATEDB_EVENT);
+        newEvent.setAttachment(rawDB);
 		
 		// set up the path 
         SphereID[] path = new SphereID[1];
@@ -204,6 +205,8 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 			newEvent.setType(EventType.APPLICATION);
 	        newEvent.setSubType(EventSubType.UPDATE);
 	        newEvent.setUserType(UPDATEDB_EVENT);
+	        newEvent.setAttachment(rawDB);
+	        
 	        sendMyEvent (newEvent);
 			if(Debug.on)
 				Debug.println(ModuleName, Debug.DETAIL, "Provided map to client per request");
