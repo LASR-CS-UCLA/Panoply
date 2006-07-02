@@ -75,7 +75,7 @@ public class SmartPartyInitApp extends SphereApp {
             VoucherManager.spherePassword = ("panoply").toCharArray();
             v = VoucherManager.createVoucherWithNetworkInfo( spia.getLocalSphereID(), destid, sdate, edate,
                     spia.getLocalSphereID().getReadablename(), mac, essid, key, joinInfo, apps, name);
-            System.out.println("Store voucher for local use, or to distribute to other spheres? [L/D]: ");
+            System.out.print("Store voucher for local use, or to distribute to other spheres? [L/D]: ");
             String mode = new String(readLine());
             if(mode.equals("L"))
             {
@@ -92,7 +92,7 @@ public class SmartPartyInitApp extends SphereApp {
     throws IOException
     {
         DataInputStream dis = new DataInputStream(System.in);
-        byte arr[] = new byte[20];
+        byte arr[] = new byte[100];
         int count =0;
         while(true)
         {
@@ -110,18 +110,18 @@ public class SmartPartyInitApp extends SphereApp {
         Calendar c = Calendar.getInstance();
         spia = new SmartPartyInitApp();
         System.out.print("Enter Start Date (yyyy/mm/dd/hh/<min><min>): " );
-        String sDate = new String(readLine());
+        String sDate = (new String(readLine())).trim();
         StringTokenizer st = new StringTokenizer(sDate,"/");
         int year = Integer.parseInt(st.nextToken());
         int month = Integer.parseInt(st.nextToken());
         int day = Integer.parseInt(st.nextToken());
         int hour = Integer.parseInt(st.nextToken());
-        int minute = Integer.parseInt(st.nextToken());
+        int minute = Integer.parseInt(st.nextToken().trim());
         c.set(year,month,day,hour,minute);
         Date startDate = new Date(c.getTimeInMillis()); 
         System.out.print("Enter End Date (yyyy/mm/dd/hh/<min><min>): " );
-        String eDate = new String(readLine());
-        st = new StringTokenizer(sDate,"/");
+        String eDate = (new String(readLine())).trim();
+        st = new StringTokenizer(eDate,"/");
         year = Integer.parseInt(st.nextToken());
         month = Integer.parseInt(st.nextToken());
         day = Integer.parseInt(st.nextToken());
@@ -130,30 +130,30 @@ public class SmartPartyInitApp extends SphereApp {
         c.set(year,month,day,hour,minute);
         //Date endDate = new Date(startDate.getTime() + 1000000000); 
         Date endDate = new Date(c.getTimeInMillis());
-        System.out.println("Enter local MAC address: ");
-        String mac = new String(readLine());
-        System.out.println("Enter local network ESSID: ");
-        String essid = new String(readLine());
-        System.out.println("Enter Guest join info, IP or sphere group? [I/G]: ");
-        String joinChoice = new String(readLine());
+        System.out.print("Enter local MAC address: ");
+        String mac = (new String(readLine())).trim();
+        System.out.print("Enter local network ESSID: ");
+        String essid = (new String(readLine())).trim();
+        System.out.print("Enter Guest join info, IP or sphere group? [I/G]: ");
+        String joinChoice = (new String(readLine())).trim();
         String joinInfo = "";
         if(joinChoice.equals("I"))
         {
-            System.out.println("Enter IP info [<IP-address>:<Port>]: ");
-            joinInfo = "I:" + new String(readLine());
+            System.out.print("Enter IP info [<IP-address>:<Port>]: ");
+            joinInfo = "I:" + (new String(readLine())).trim();
         }
         else if(joinChoice.equals("G"))
         {
-            System.out.println("Enter Group name: ");
-            joinInfo = "G:" + new String(readLine());
+            System.out.print("Enter Group name: ");
+            joinInfo = "G:" + (new String(readLine())).trim();
         }
-        System.out.println("Enter network key? [Y/N]: ");
-        String keyChoice = new String(readLine());
+        System.out.print("Enter network key? [Y/N]: ");
+        String keyChoice = (new String(readLine())).trim();
         byte[] key = null;
         if(keyChoice.equals("Y"))
         {
-            System.out.println("Enter key: ");
-            key = (new String(readLine())).getBytes();
+            System.out.print("Enter key: ");
+            key = ((new String(readLine())).trim()).getBytes();
         }
         System.out.print("Enter number of guests: ");
         int nguests = Integer.parseInt((new String(readLine())).trim());
@@ -163,9 +163,9 @@ public class SmartPartyInitApp extends SphereApp {
             for(int i=0;i<nguests;i++)
             {
                 System.out.print("Enter Guest " + i + " Sphere Name: ");
-                gids[i] = new SphereID(new String(readLine()));
-                System.out.println("Enter Voucher Description: ");
-                String descString =  new String(readLine());
+                gids[i] = new SphereID((new String(readLine())).trim());
+                System.out.print("Enter Voucher Description: ");
+                String descString =  (new String(readLine())).trim();
                 spia.createInvitationVoucher(mac,essid,joinInfo,key,gids[i],startDate,endDate, descString);
             }
         }
