@@ -32,7 +32,7 @@ import panoply.utils.WakeableTask;
 import panoply.utils.debug.Debug;
 
 public class SmartPartyLocationApplication extends SphereApp implements Runnable {
-	PriorityBlockingQueue queue;
+	PriorityBlockingQueue eventQueue;
 	
 	public static int QUEUESIZE = 2;//keep two songs in the queue
 	public static int SUGGESTIONTIMEOUT = 5000; //time to wait for suggestions
@@ -67,10 +67,9 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		initialize(this);
 		setSphereApp(this);
 		setAppName(moduleName);
-		queue = new PriorityBlockingQueue();
+		eventQueue = new PriorityBlockingQueue();
 		EventMatcher ed = EventMatcher.createEventMatcher(new int[] {EventType.MEMBERSHIP}, new String[] {"MediaSuggestion","MediaSearch","MediaDelivery", "MediaControl"});            
         sendMyEvent (new RegistryEvent(ed));
-		queue = new PriorityBlockingQueue();
 		AudioPlayingThread apt = new AudioPlayingThread(this);
 		AudioQueueThread aqt = new AudioQueueThread(this);
 		new Thread(apt).start();
@@ -82,9 +81,9 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	@Override
 	public void queueEvent(Event evt) {
 		super.queueEvent(evt);	// logging trace
-		synchronized(queue) {
-			queue.offer(evt);
-			queue.notifyAll();
+		synchronized(eventQueue) {
+			eventQueue.offer(evt);
+			eventQueue.notifyAll();
 		}
 	}
 	
@@ -132,8 +131,8 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
         sendMyEvent(mqe);
 
 		while(true) {
-			synchronized(queue) {
-				Event evt = (Event) queue.poll();
+			synchronized(eventQueue) {
+				Event evt = (Event) eventQueue.poll();
 				if(evt == null) {
 					//See what needs handling
 					
@@ -158,7 +157,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 					
 					
 					try {
-						queue.wait(500);
+						eventQueue.wait(500);
 					} catch(InterruptedException ie) {
 						if(Debug.on) Debug.println(moduleName,Debug.INFO,"Woken from wait");
 					}
@@ -170,7 +169,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 						handleMembershipEvent(evt);
 					} else if(evt.getTypeVal() == EventType.APPLICATION) {
 						System.out.println("Received APP event " + evt);
-						evt.dumpPath();
+						//evt.dumpPath();
 						String userType = evt.getUserType();
 						assert(userType!=null);
 						if(userType.equals(mediaSuggestion)) handleMediaSuggestions(evt);
@@ -227,8 +226,8 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				WakeUpTimer wt = new WakeUpTimer(new WakeableTask() {
 					public void waken() {
 						suggestionsReady = true;
-						synchronized(queue) {
-							queue.notifyAll(); //wake the queue
+						synchronized(eventQueue) {
+							eventQueue.notifyAll(); //wake the queue
 							}
 						}
 					});
@@ -293,8 +292,8 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				WakeUpTimer wt = new WakeUpTimer(new WakeableTask() {
 					public void waken() {
 						searchResultsReady = true;
-						synchronized(queue) {
-							queue.notifyAll(); //wake the queue
+						synchronized(eventQueue) {
+							eventQueue.notifyAll(); //wake the queue
 							}
 						}
 					});
@@ -576,8 +575,8 @@ class AudioQueueThread implements Runnable {
 			} catch (InterruptedException ie) { }
 			if(spla.members.size()>0 && spla.songs.size()<SmartPartyLocationApplication.QUEUESIZE) {
 				spla.needsNewSong = true;
-				synchronized(spla.queue) {
-					spla.queue.notifyAll();
+				synchronized(spla.eventQueue) {
+					spla.eventQueue.notifyAll();
 				}
 			}
 		}
