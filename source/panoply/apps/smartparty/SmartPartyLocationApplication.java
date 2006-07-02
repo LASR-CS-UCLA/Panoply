@@ -399,7 +399,8 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                             Vector v = (Vector) atch;
                             String filename = v.elementAt(0).toString();
                             int seqnum = Integer.parseInt(v.elementAt(1).toString());
-                            byte[] media = (byte[]) v.elementAt(2);
+                            System.out.println("Received " + seqnum);
+							byte[] media = (byte[]) v.elementAt(2);
                             Vector info = (Vector) mediaContentMap.get(filename);
                             int numEventsLeft = Integer.parseInt(info.elementAt(0).toString());
                             System.out.println("Got event piece " + numEventsLeft);
@@ -410,6 +411,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                             if(lastseqnumreceived == seqnum - 1)
                             {
                                 oos.write(media);
+								System.out.println("Recorded seqnum " + seqnum);
                                 Object queue = info.elementAt(4);
                                 if(queue != null)
                                 {
