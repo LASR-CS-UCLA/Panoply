@@ -183,6 +183,9 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 	 */
 	protected void handleNewLocation (LocationEvent event) {
 		// register with SPLA???
+		//disconnect from last party location 
+		//connect to new party location, as specified by map
+		
 	}
 	
 

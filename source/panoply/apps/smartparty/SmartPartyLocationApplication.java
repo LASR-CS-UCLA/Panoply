@@ -45,6 +45,8 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	LinkedList songs = new LinkedList();
 	Vector suggestions = new Vector();
 	Vector searchResults = new Vector();
+	Hashtable history = new Hashtable();
+	
 	long time = 0;
 	boolean waitingForSuggestions = false;
 	boolean suggestionsReady = false;
@@ -70,7 +72,9 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
         sendMyEvent (new RegistryEvent(ed));
 		queue = new PriorityBlockingQueue();
 		AudioPlayingThread apt = new AudioPlayingThread(this);
+		AudioQueueThread aqt = new AudioQueueThread(this);
 		new Thread(apt).start();
+		new Thread(aqt).start();
 		new Thread(this).start();
 	}
 	
@@ -483,6 +487,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                                 SmartPartyUtils.cacheAudioFile(SpherePrefs.getProperty("AudioOutputDevice"),"media/" + filename);
     							System.out.println("Adding file to queue");
     							songs.add(filename);
+								history.put(filename,1);
     							needsNewSong=false;
 								waitingForDeliveryResponse = false;
                                 mediaContentMap.remove(filename);
@@ -550,30 +555,51 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		}
 }
 
+class AudioQueueThread implements Runnable {
+	SmartPartyLocationApplication spla;
+	boolean running = true;
+	//Queue 
+	public AudioQueueThread(SmartPartyLocationApplication spla) {
+		this.spla = spla;	
+	}
+	public void run() {
+		while(running) {
+			try {
+				Thread.sleep(1000);
+			} catch (InterruptedException ie) { }
+			if(spla.members.size()>0 && spla.songs.size()<SmartPartyLocationApplication.QUEUESIZE) {
+				spla.needsNewSong = true;
+				synchronized(spla.queue) {
+					spla.queue.notifyAll();
+				}
+			}
+		}
+	}
+	
+	public void kill() {
+		running = false;
+	}
+	
+	
+}
 
 
 class AudioPlayingThread implements Runnable {
 	SmartPartyLocationApplication spla;
+	boolean running = true;
 	//Queue 
 	public AudioPlayingThread(SmartPartyLocationApplication spla) {
 		this.spla = spla;	
 	}
 	
 	public void run() {
-		while(true) {
+		while(running) {
 			try {
 				//System.out.println("AudioThread sleeping");
 				Thread.sleep(1000);
 				//System.out.println("AudioThread waking");
 			} catch (InterruptedException ie) { }
-			if(spla.members.size()>0 && spla.songs.size()<SmartPartyLocationApplication.QUEUESIZE) {
-				//System.out.println("AudioThread needs a new song");
-				spla.needsNewSong = true;
-				//Alert the SPLA that we need songs in the queue
-				synchronized(spla.queue) {
-					spla.queue.notifyAll();
-				}
-			}
+			
 			if(spla.members.size()>0 && !spla.songs.isEmpty()) {
 				String nextSong = (String) spla.songs.poll();
 				System.out.println("AudioThread playing " + nextSong);
