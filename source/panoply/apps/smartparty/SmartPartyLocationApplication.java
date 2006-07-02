@@ -436,6 +436,10 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                                             break;
                                     }
                                     info.setElementAt(nextexpected-1,3);
+                                    if(chunks.isEmpty())
+                                        info.setElementAt(null,4);
+                                    else
+                                        info.setElementAt(chunks,4);
                                 }
                                 else
                                     info.setElementAt(seqnum,3);
@@ -476,6 +480,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                                 ins.addElement(seqnum);
                                 ins.addElement(media);
                                 chunks.insertElementAt(ins,targetindex);
+                                info.setElementAt(chunks,4);
                             }
                             if(numEventsLeft == 0)
                             {
