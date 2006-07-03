@@ -580,12 +580,7 @@ class SphereHandleQueueService implements Runnable {
 				"Sending event");
 		if (sh.active && oos != null) {
 				try {
-					//TODO: remove this
 					
-					if(event.getUserType()!=null && event.getUserType().equals("MediaDelivery") && event.getSubTypeVal()==EventSubType.RESPONSE) {
-						Vector v = (Vector) event.attachment;
-						System.out.println("MediaDelivery contents: "  + v);
-					}
 						
 					//
 					oos.writeObject(event);

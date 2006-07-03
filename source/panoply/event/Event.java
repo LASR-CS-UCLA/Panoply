@@ -169,13 +169,13 @@ public class Event implements Comparable, Serializable, Cloneable {
 		resetVisit();
 		genNewUID();
 		if(Debug.on) Debug.println(moduleName, Debug.DETAIL,"Event is reset.");
-		if(Debug.on) dumpPath();
+		//if(Debug.on) dumpPath();
 	}
 	
     public void dumpPath() {
-        System.out.println(moduleName + " Path is length: " + visitedSpheres.size());
-        for(int i = 0;i < visitedSpheres.size();i++)
-            System.out.println(moduleName+ " Sphere: " + visitedSpheres.elementAt(i));
+        //System.out.println(moduleName + " Path is length: " + visitedSpheres.size());
+        //for(int i = 0;i < visitedSpheres.size();i++)
+         //   System.out.println(moduleName+ " Sphere: " + visitedSpheres.elementAt(i));
     }
     
     public SphereID[] getVisitedSpheres() {

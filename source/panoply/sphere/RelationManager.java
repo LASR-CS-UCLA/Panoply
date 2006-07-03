@@ -363,7 +363,14 @@ public class RelationManager extends EventReceiver implements Runnable {
 						de.dumpPath();
 						de.dumpAddress();
 					}
+//					TODO: remove this
 					
+					//TODO debugging - remove later
+					Event event = (Event) de.getAttachment();
+					if(event.getUserType()!=null && event.getUserType().equals("MediaDelivery") && event.getSubTypeVal()==EventSubType.RESPONSE) {
+						Vector v = (Vector) event.attachment;
+						System.out.println("MediaDelivery contents: "  + v);
+					}
 					
 					if (de.hasNextSphere()) {
 						if(Debug.on) Debug.println(moduleName,Debug.INFO,"DE path has next sphere");
