@@ -157,7 +157,8 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	public boolean isDefaultDB (String dbname) {
 		synchronized (dbLock) {
 			if (dbname==null) return false;
-			else return dbname.equals(defaultDBName);
+			int dbidx = getDatabaseIndex (dbname);
+			return ((dbidx>=0) && (dbidx == defaultDatabaseIndex));
 		}
 	}
 	
@@ -166,7 +167,10 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	 */
 	public void setDefaultDB (String dbname) {
 		synchronized (dbLock) {
-			defaultDBName = dbname;
+			if (dbname==null) return;
+			int dbidx = getDatabaseIndex (dbname);
+			if (dbidx < 0) return;
+			defaultDatabaseIndex = dbidx;
 		}
 	}
 	
