@@ -169,6 +169,19 @@ public class RawTextDatabase implements Serializable {
 		if (i>=getNumberOfMAC()) return null;
 		else return (String) MACTraceList.get(i);
 	}
+	
+	public static long lastModified(String dbDir, String dbName) {		
+		File parentDBDir = new File (dbDir);
+		assert parentDBDir != null: "parentDBDir != null";
+		assert parentDBDir.isDirectory(): "parentDBDir.isDirectory()";
+		assert parentDBDir.canRead(): "parentDBDir.canRead()";
+
+		File subDBDir = new File(parentDBDir, dbName);
+		assert subDBDir != null: "subDBDir != null";
+		assert subDBDir.isDirectory() :	"subDBDir.isDirectory()";
+		assert subDBDir.canRead(): "subDBDir.canRead()";
+		return subDBDir.lastModified();
+	}
 
 	/*
 	 * Not thread safe
