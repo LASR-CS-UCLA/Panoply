@@ -13,7 +13,7 @@ import java.util.Queue;
 import java.util.Timer;
 import java.util.TimerTask;
 import java.util.Vector;
-import java.util.concurrent.PriorityBlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
 import panoply.event.DirectedEvent;
 import panoply.event.Event;
 import panoply.event.EventMatcher;
@@ -32,7 +32,7 @@ import panoply.utils.WakeableTask;
 import panoply.utils.debug.Debug;
 
 public class SmartPartyLocationApplication extends SphereApp implements Runnable {
-	PriorityBlockingQueue eventQueue;
+	LinkedBlockingQueue eventQueue;
 	
 	public static int QUEUESIZE = 2;//keep two songs in the queue
 	public static int SUGGESTIONTIMEOUT = 5000; //time to wait for suggestions
@@ -67,7 +67,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		initialize(this);
 		setSphereApp(this);
 		setAppName(moduleName);
-		eventQueue = new PriorityBlockingQueue();
+		eventQueue = new LinkedBlockingQueue();
 		EventMatcher ed = EventMatcher.createEventMatcher(new int[] {EventType.MEMBERSHIP}, new String[] {"MediaSuggestion","MediaSearch","MediaDelivery", "MediaControl"});            
         sendMyEvent (new RegistryEvent(ed));
 		AudioPlayingThread apt = new AudioPlayingThread(this);

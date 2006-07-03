@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.Hashtable;
 import java.util.Vector;
 import java.util.StringTokenizer;
+import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.PriorityBlockingQueue;
 
 import org.placelab.core.BeaconMeasurement;
@@ -35,7 +36,7 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 	static File traceDir;
 
 	Thread slsThread;
-	PriorityBlockingQueue<Event> eventQueue;
+	LinkedBlockingQueue eventQueue;
 
 	long timeout;
 
@@ -58,7 +59,7 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 						  "assertions, but assertions are not\nenabled.  " +
 						  "you can enable them with java -ea");
 
-		eventQueue = new PriorityBlockingQueue<Event>(100);
+		eventQueue = new LinkedBlockingQueue();
 
 		timeout = SpherePrefs.getIntProperty("SemanticLocationScannerTimeout",
 											 5000);

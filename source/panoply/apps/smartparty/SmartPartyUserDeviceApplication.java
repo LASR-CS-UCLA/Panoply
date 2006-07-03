@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.util.Hashtable;
 import java.util.Vector;
+import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.PriorityBlockingQueue;
 
 import panoply.event.AddLocationDBEvent;
@@ -61,7 +62,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 	private static String DefaultDatabaseDirName = "./";
     private static final long MAXMEDIASIZE = 10*1024;    // Maximum number of bytes of media that can be set as an event attachment
 	
-	PriorityBlockingQueue queue = new PriorityBlockingQueue();
+	LinkedBlockingQueue queue = new LinkedBlockingQueue();
 	MediaPrefs mprefs;
     Hashtable<String,String> mediaMap = new Hashtable<String,String>();
 	

@@ -1,6 +1,7 @@
 package panoply.apps.smartparty;
 
 import java.util.Vector;
+import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.PriorityBlockingQueue;
 
 import analyzer.trace.PanoplyTraceLogger;
@@ -23,7 +24,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 	protected String databaseDirName;
 	protected String databaseName; 
 	
-	PriorityBlockingQueue queue = new PriorityBlockingQueue();
+	LinkedBlockingQueue queue = new LinkedBlockingQueue();
 	
 	public SmartPartyMasterApplication() {
 	    super();

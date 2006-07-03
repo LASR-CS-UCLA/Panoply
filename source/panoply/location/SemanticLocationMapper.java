@@ -11,6 +11,7 @@ import java.lang.String;
 
 import java.net.URL;
 
+import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.PriorityBlockingQueue;
 import java.util.AbstractMap;
 import java.util.HashMap;
@@ -75,7 +76,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 
 	Thread slmThread;
 
-	PriorityBlockingQueue<Event> eventQueue;
+	LinkedBlockingQueue eventQueue;
 
 	long windowSize;
 
@@ -97,7 +98,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		incumbent = TheVoid;
 		voidThreshold = voidExitThreshold;
 
-		eventQueue = new PriorityBlockingQueue<Event>(100);
+		eventQueue = new LinkedBlockingQueue();
 
 		windowSize = SpherePrefs.getIntProperty("SemanticLocationMapperWindow",
 												8000);
