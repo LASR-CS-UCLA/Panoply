@@ -20,7 +20,7 @@ import panoply.utils.debug.*;
 			
 public class EventProcessor implements Runnable {
     SphereManager sm; //handle on the sphere manager 
-    PriorityBlockingQueue eventQueue; //incoming event queue 
+    LinkedBlockingQueue eventQueue; //incoming event queue 
     int[] eventTypes = EventType.values(); //principal event types
     int numOfEventTypes = eventTypes.length; 
     Vector []primitiveEventReceivers = new Vector[numOfEventTypes]; //event receivers for principal types
@@ -38,7 +38,7 @@ public class EventProcessor implements Runnable {
 	 */
 	public EventProcessor(SphereManager sm) {
         this.sm = sm; //save a handle to the SphereManager
-        eventQueue = new PriorityBlockingQueue(100); //thread safe queue
+        eventQueue = new LinkedBlockingQueue(); //thread safe queue
         for(int i = 0;i < numOfEventTypes; i++)
             primitiveEventReceivers[i] = new Vector(10); //initialize the receivers
 

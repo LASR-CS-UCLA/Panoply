@@ -9,6 +9,7 @@ import panoply.utils.debug.Debug;
 import java.io.*;
 
 import java.util.Vector;
+import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.PriorityBlockingQueue;
 import java.net.*;
 import javax.net.*;
@@ -23,7 +24,7 @@ implements Serializable, Runnable {
 	protected Network internal;
 	protected SphereID sphereid; // we need a way to name the sphere
 	protected transient Socket sock;
-	protected transient PriorityBlockingQueue<Event> queuedevents;
+	protected transient LinkedBlockingQueue<Event> queuedevents;
 	protected transient EventReceiver localrcvr; // the local point of contact, 
 	//typically the EventProcessor
 	protected transient int[] eventInterest;
@@ -48,13 +49,13 @@ implements Serializable, Runnable {
 		
 	}
 	public SphereHandle(SphereID sid) {
-		queuedevents = new PriorityBlockingQueue(20);
+		queuedevents = new LinkedBlockingQueue();
 		sphereid = sid;
 	}
 	
 	public SphereHandle(Network netdesc) {
 		external = netdesc;
-		queuedevents = new PriorityBlockingQueue(20);
+		queuedevents = new LinkedBlockingQueue();
 	}
 	
 	public SphereHandle(SphereID sid, Socket sock, ObjectInputStream ois,
@@ -64,7 +65,7 @@ implements Serializable, Runnable {
 		this.external = new Network(sid.ip.getHostAddress()+":"+sid.port);
 		this.oos = oos;
 		this.ois = ois;
-		queuedevents = new PriorityBlockingQueue(20);
+		queuedevents = new LinkedBlockingQueue();
 		
 	}
 	
@@ -539,13 +540,13 @@ class HeartBeatMonitor implements Runnable {
 class SphereHandleQueueService implements Runnable {
 	ObjectOutputStream oos;
 	SphereHandle sh;
-	PriorityBlockingQueue<Event> eventQueue;
+	LinkedBlockingQueue eventQueue;
 	Event event;
 	boolean killed;
 	HeartBeatMonitor hb;
 	
 	public SphereHandleQueueService(SphereHandle sh, ObjectOutputStream oos, 
-			PriorityBlockingQueue<Event> eventQueue,HeartBeatMonitor hb) {
+			LinkedBlockingQueue eventQueue,HeartBeatMonitor hb) {
 		this.oos = oos;
 		this.sh = sh;
 		this.eventQueue = eventQueue;
@@ -561,7 +562,7 @@ class SphereHandleQueueService implements Runnable {
 		synchronized(eventQueue) {
             if(Debug.on) Debug.println("SphereHandleQueueService",Debug.DETAIL,
 					"Polling queue");
-			event = eventQueue.poll();
+			event = (Event) eventQueue.poll();
         }
 			
             if(event == null) {

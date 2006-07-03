@@ -53,7 +53,7 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
 		er = (EventReceiver) recvr; //application event receiver to pass events down
 		app = recvr;
         internal = netdesc;
-		queuedevents = new PriorityBlockingQueue();
+		queuedevents = new LinkedBlockingQueue();
 		connect();
         ashthread = new Thread(this);
         ashthread.start();
@@ -141,7 +141,7 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
         Event evt = null;
 		synchronized(oos) {
 	        do {
-	        	evt = queuedevents.poll();
+	        	evt = (Event) queuedevents.poll();
 	            if(evt!=null) {
 	                try {
 						

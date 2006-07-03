@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<classpath>
+	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>
+	<classpathentry excluding="panoply/policy/Misc/|panoply/policy/old/|panoply/policy/prolog_source/" kind="src" path="source"/>
+	<classpathentry kind="lib" path="/home/kfe/crypto-125/jars/bcprov-jdk15-125.jar"/>
+	<classpathentry kind="lib" path="/home/kfe/placelab-linux/lib/RXTXcomm.jar"/>
+	<classpathentry kind="lib" path="/home/kfe/jars/jpl.jar"/>
+	<classpathentry kind="lib" path="/home/kfe/jars/jessie.jar"/>
+	<classpathentry kind="lib" path="/home/kfe/jars/gnu-crypto.jar"/>
+	<classpathentry kind="lib" path="/home/kfe/jars/libreadline.jar"/>
+	<classpathentry sourcepath="/home/kfe/pl-cvs/placelab/src/" kind="lib" path="/home/kfe/pl-cvs/placelab/placelab.jar"/>
+	<classpathentry kind="output" path="bin"/>
+</classpath>

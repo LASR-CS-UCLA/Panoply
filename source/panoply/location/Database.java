@@ -6,8 +6,10 @@ package panoply.location;
 import java.io.BufferedWriter;
 import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileReader;
 import java.io.FileWriter;
+import java.io.InputStreamReader;
 import java.io.StreamTokenizer;
 
 
@@ -198,7 +200,7 @@ public class Database {
 		AccessPoint ap;
 
 		boolean inSet;
-		StreamTokenizer st;
+		StringTokenizer st;
 
 		long timestamp;
 		Double rssi;
@@ -219,29 +221,38 @@ public class Database {
 			accessPoints.put(mac, ap);
 
 			try {
-				st = new StreamTokenizer(new FileReader(dbFiles.get(mac)));
-				st.wordChars(':',':');
-				st.wordChars('_','_');
-				
-
-				while(st.nextToken() != st.TT_EOF) {
-					if(Debug.on)
+				BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(dbFiles.get(mac))));
+				//st = new StreamTokenizer(new FileReader(dbFiles.get(mac)));
+				/*st.wordChars(':',':');
+				st.wordChars('_','_');*/
+				int lineno = 0;
+				long lastparsetime = System.currentTimeMillis();
+				while(br.ready()) {
+					st = new StringTokenizer(br.readLine());
+					if(Debug.on) {
 						Debug.println(ModuleName, Debug.DETAIL,
-									  "Parsing line: " + st.lineno());
+									  "Parsing line: " + lineno++);
 
-					assert st.ttype == st.TT_NUMBER
-						: st + " (1) is type NUMBER for mac: " + mac;
-					timestamp = (long) st.nval;
+						if(lineno%100==0) {
+							Debug.println(ModuleName,Debug.DETAIL,
+									"Parsing speed : " + (System.currentTimeMillis()-lastparsetime)/100.0);
+							lastparsetime = System.currentTimeMillis();
+						}
+					}
+					
+					/*assert st.ttype == st.TT_NUMBER
+						: st + " (1) is type NUMBER for mac: " + mac;*/
+					timestamp = Long.parseLong(st.nextToken());
 
-					st.nextToken();
-					assert st.ttype == st.TT_NUMBER
-						: st + " (2) is type NUMBER for mac: " + mac;
-					rssi = new Double(st.nval);
+					//st.nextToken();
+					//assert st.ttype == st.TT_NUMBER
+					//	: st + " (2) is type NUMBER for mac: " + mac;
+					rssi = Double.parseDouble(st.nextToken());
 
-					st.nextToken();
-					assert st.ttype == st.TT_WORD
-						: st + " (3) is type WORD for mac: " + mac;
-					location = st.sval;
+					//st.nextToken();
+					//assert st.ttype == st.TT_WORD
+					//	: st + " (3) is type WORD for mac: " + mac;
+					location = st.nextToken();
 
 					ap.addReading(timestamp, rssi, location);
 					updateLocationScene(location, mac, ap);

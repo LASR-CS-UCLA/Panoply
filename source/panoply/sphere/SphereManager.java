@@ -85,20 +85,26 @@ public class SphereManager extends EventReceiver implements Runnable {
 	    
 	    Thread saithread = new Thread(sai,"SphereAppInterface");
 	    saithread.start();
+		
         
 		while(!esibound) try {Thread.sleep(250); } catch (InterruptedException ie) {}
 		sid.ip = netif.ourip;
 		sid.port = esi.getPort();
+		
 		System.out.println("Setting SID IP to " + sid.ip.getHostAddress() +":"+sid.port);
 		
 		//		Create and start PolicyManager
-	    policymanager = new PolicyManager(this);
+		System.out.println("Starting Policy Manager");
+        
+		policymanager = new PolicyManager(this);
 
 		
 		//Create and start RelationManager
-        relationmanager = new RelationManager(this);
+		System.out.println("Starting Relation Manager");
+		relationmanager = new RelationManager(this);
         
 		//Create and start MembershipManager
+		System.out.println("Starting Membership Manager");
 		membershipmanager = new MembershipManager(this,relationmanager);
 		
         //Create and start VoucherManager
@@ -110,10 +116,13 @@ public class SphereManager extends EventReceiver implements Runnable {
 		
 		if(SpherePrefs.getProperty("LocationMapperTestAppDBdir") !=null) {
 			//Create semantic location scanner
+			System.out.println("Starting Location Scanner");
 			SemanticLocationScanner sls = new SemanticLocationScanner(this);
 	        //Create SemanticLocationMapper
+			System.out.println("Starting Location Mapper");
 	        semanticlocationmapper = new SemanticLocationMapper(this);
 		    //Create LocationNetwork Manager
+			System.out.println("Starting Location Network Manager");
 	        lnm = new LocationNetworkManager(this);
 		}
 		

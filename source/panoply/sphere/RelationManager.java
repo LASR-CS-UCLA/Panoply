@@ -791,16 +791,7 @@ class ConnectThread implements Runnable {
 			sock = (SSLSocket) sh.connectInternal(rm.sf);
 			sock.setUseClientMode(true);
 			sock.startHandshake();
-			// TODO: these buffered streams need to be more dynamic
-			// and watch the proffered event traffic
-			// if an event is too large for the buffer, we need to deal with
-			// that
-		/*	bos = new BufferedOutputStream(sock.getOutputStream(), 100 * 1024);
-			oos = new ObjectOutputStream(bos);
-			oos.flush();
-			bis = new BufferedInputStream(sock.getInputStream(), 100 * 1024);
-			ois = new ObjectInputStream(bis);
-			*/
+			
 			oos = new ObjectOutputStream(sock.getOutputStream());
 			ois = new ObjectInputStream(sock.getInputStream());
 
