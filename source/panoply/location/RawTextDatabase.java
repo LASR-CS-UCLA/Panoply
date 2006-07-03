@@ -237,7 +237,8 @@ public class RawTextDatabase implements Serializable {
 		
 		File parentDBDir = new File (databaseDirName);
 		assert parentDBDir != null: "parentDBDir != null";
-		assert parentDBDir.isDirectory(): "parentDBDir.isDirectory()";
+		assert parentDBDir.isDirectory() || parentDBDir.mkdir(): 
+					"parentDBDir.isDirectory() || parentDBDir.mkdir()";
 		assert parentDBDir.canWrite(): "parentDBDir.canWrite()";
 
 		File subDBDir = new File(parentDBDir, databaseName);
