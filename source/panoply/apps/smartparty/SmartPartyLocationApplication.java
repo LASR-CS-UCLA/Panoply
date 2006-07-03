@@ -451,7 +451,8 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                                 int i=0;
                                 while(true)
                                 {
-                                    Vector curr = (Vector) chunks.elementAt(i);
+                                    if(i==chunks.size()-1) break;
+									Vector curr = (Vector) chunks.elementAt(i);
                                     int currseq = Integer.parseInt(curr.elementAt(0).toString());
                                     if(seqnum < currseq)
                                     {
