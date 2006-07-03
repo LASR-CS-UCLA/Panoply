@@ -481,6 +481,8 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                             }
                             if(numEventsLeft == 0)
                             {
+								if(Debug.on) Debug.println(moduleName,Debug.INFO,"Seqnum: " + seqnum);
+								if(Debug.on) Debug.println(moduleName,Debug.INFO,""+"Vector: "+((Vector) info.elementAt(4)));
                                 assert(info.elementAt(4) == null || ((Vector)info.elementAt(4)).isEmpty());
     							System.out.println("wrote file to media/"+filename);
                                 oos.close();

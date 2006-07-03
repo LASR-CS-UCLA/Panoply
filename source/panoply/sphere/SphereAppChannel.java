@@ -13,6 +13,7 @@ import java.net.SocketException;
 import java.util.Enumeration;
 import java.util.Hashtable;
 import java.util.Vector;
+import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.PriorityBlockingQueue;
 
 import panoply.event.CacheEvent;
@@ -42,7 +43,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 	SphereID appsid = null;
 	boolean setappsid = false;
     Vector expired = new Vector(0,1);
-    PriorityBlockingQueue<Event> eventQueue;
+    LinkedBlockingQueue eventQueue;
     class qSAC extends Thread {
         public qSAC(String name)
         {
@@ -53,7 +54,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
             Event evt;
             while(true)
             {
-                evt = eventQueue.poll();
+                evt = (Event) eventQueue.poll();
                 if(evt == null)
                 { //nothing in the queue
                     try {
@@ -178,7 +179,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 		sock = s;
 		localSphere = caller;
 		attachedEventDispatchers = new Vector();
-        eventQueue = new PriorityBlockingQueue<Event>(100);
+        eventQueue = new LinkedBlockingQueue();
         qthread = new qSAC("SphereAppChannel QueueHandler");
         qthread.start();
 	}
