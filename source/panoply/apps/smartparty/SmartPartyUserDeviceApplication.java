@@ -192,7 +192,8 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 		// register with SPLA???
 		//disconnect from last party location 
 		//connect to new party location, as specified by map
-		
+		String locinfo[] = (String []) event.attachment;
+		if (Debug.on) Debug.print(ModuleName, Debug.DETAIL, "Receiving new location "+locinfo[0]+" "+locinfo[1]);
 	}
 	
 
