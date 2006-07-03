@@ -22,8 +22,15 @@ import java.util.Enumeration;
 import java.util.Hashtable;
 import java.util.StringTokenizer;
 import java.util.Vector;
+import java.util.concurrent.PriorityBlockingQueue;
 
+import panoply.event.DirectedEvent;
+import panoply.event.Event;
+import panoply.event.EventSubType;
+import panoply.event.EventType;
+import panoply.event.PolicyEvent;
 import panoply.policy.PolicyManager;
+import panoply.sphere.SphereHandle;
 import panoply.sphere.SphereID;
 import panoply.sphere.SphereManager;
 import panoply.utils.debug.Debug;
@@ -38,6 +45,73 @@ public class VoucherManager
     static Hashtable<String,Voucher> vouchRep = new Hashtable<String,Voucher>();
     static Hashtable<String,Vector> networkSphereMap = new Hashtable<String,Vector>();
     static Hashtable<String,Vector> sphereVoucherMap = new Hashtable<String,Vector>();
+    
+    PriorityBlockingQueue eventQueue = new PriorityBlockingQueue(100);
+    
+    public void run()
+    {
+        while(true)
+        {
+            Event evt = (Event) eventQueue.poll();
+            if(evt == null)
+            {
+                synchronized(eventQueue)
+                {
+                    try {
+                        synchronized(eventQueue) {
+                            eventQueue.wait();
+                        }
+                    } catch (InterruptedException e) {} 
+                    continue; 
+                }
+            }
+            else
+            {
+                if(evt.getTypeVal() == EventType.MEMBERSHIP && evt.getSubTypeVal() == EventSubType.REGISTER)
+                {
+                    SphereHandle sh = (SphereHandle) evt.getAttachment();
+                    SphereID shsid = sh.getSphereid();
+                    File dir = new File("vouchers/foreign/");
+                    if(!dir.exists())
+                        continue;
+                    String[] vouchers = dir.list();
+                    for(int i=0;i<vouchers.length;i++)
+                    {
+                        String vname = "vouchers/foreign/" + vouchers[i];
+                        File fname = new File(vname);
+                        if(!fname.isDirectory())
+                        {
+                            try{
+                                FileInputStream fis = new FileInputStream(vname);
+                                ObjectInputStream ois = new ObjectInputStream(fis);
+                                Voucher v = (Voucher) ois.readObject();
+                                ois.close();
+                                fis.close();
+                                String destid = new String(v.getVoucheeID());
+                                SphereID destsid = new SphereID(destid,true);
+                                if(destsid.equals(shsid) || destsid.getReadablename().equals(shsid.getReadablename()))
+                                {
+                                    if(validVoucher(v,"",""))
+                                    {
+                                        PolicyEvent pe = new PolicyEvent(new EventSubType(EventSubType.REGISTER));
+                                        DirectedEvent de = new DirectedEvent(pe,new SphereID[]{shsid});
+                                        smObject.queueEvent(de);
+                                    }
+                                    fname.delete();
+                                }
+                            } catch(FileNotFoundException fnfe) {
+                                fnfe.printStackTrace();
+                            } catch(ClassNotFoundException cnfe) {
+                                cnfe.printStackTrace();
+                            } catch(IOException ioe) {
+                                ioe.printStackTrace();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
     
     private static Voucher signVoucher(Voucher v)
     {
@@ -591,6 +665,7 @@ public class VoucherManager
         }
         try{
             pmHandle.oneNegThread().controller.expungeCredentials(name,v);
+            saveIndexToFile();
         } catch(Exception e) {e.printStackTrace();}
     }
     

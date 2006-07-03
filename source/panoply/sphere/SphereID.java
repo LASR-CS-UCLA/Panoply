@@ -4,6 +4,7 @@ import panoply.event.EventReceiver;
 import panoply.network.Network;
 import panoply.utils.debug.*;
 import java.io.Serializable;
+import java.util.StringTokenizer;
 
 import java.net.InetAddress;
 import java.rmi.dgc.*;
@@ -45,6 +46,22 @@ public class SphereID implements Serializable {
 		else if(sphereType.toLowerCase().equals("device")) sphereTypeInt = EventReceiver.DEVICE_SPHERE;
 		else if(sphereType.toLowerCase().equals("social")) sphereTypeInt = EventReceiver.SOCIAL_SPHERE;
 		else sphereTypeInt = EventReceiver.UNDEFINED_SPHERE;
+    }
+ 
+    public SphereID(String name, boolean full) {
+        StringTokenizer st = new StringTokenizer(name,":");
+        readablename = st.nextToken();
+        if(full)
+            sphereVMID = st.nextToken();
+        else
+        {
+            if(sphereVMID == null) {
+                sphereVMID = new VMID().toString();
+            }
+        }
+        fullname = name + ":" + sphereVMID;
+        code = fullname.hashCode();
+        sphereTypeInt = EventReceiver.UNDEFINED_SPHERE;
     }
  
 	/*
