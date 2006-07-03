@@ -416,20 +416,18 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                                 {
                                     Vector chunks = new Vector(0,1);
                                     chunks = (Vector) queue;
-                                    int pos = 0;
                                     int nextexpected = seqnum + 1;
                                     while(true)
                                     {
                                         if(chunks.isEmpty())
                                             break;
-                                        Vector currchunk = (Vector) chunks.elementAt(pos);
+                                        Vector currchunk = (Vector) chunks.elementAt(0);
                                         int currseq = Integer.parseInt(currchunk.elementAt(0).toString());
                                         if(currseq == nextexpected)
                                         {
                                             oos.write((byte[])currchunk.elementAt(1));
-                                            chunks.removeElementAt(pos);
+                                            chunks.removeElementAt(0);
                                             nextexpected++;
-                                            pos++;
                                         }
                                         else
                                             break;
