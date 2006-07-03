@@ -416,7 +416,7 @@ public class VoucherManager
                 String[] vlist = vdir.list();
                 for(int i=0;i<vlist.length;i++)
                 {
-                    if((vlist[i]).equals("index") || (new File(vlist[i])).isDirectory())
+                    if((vlist[i]).equals("index") || (new File("vouchers/" + vlist[i])).isDirectory())
                         continue;
                     FileInputStream fis = new FileInputStream("vouchers/" + vlist[i]);
                     ObjectInputStream ois = new ObjectInputStream(fis);
@@ -465,6 +465,10 @@ public class VoucherManager
             oos.writeObject(v);
             oos.close();
             fos.close();
+            try{
+                if(local)
+                    pmHandle.oneNegThread().controller.recordCredentials(name,v);
+            } catch(Exception e) {e.printStackTrace();}
         } catch(IOException ioe) {ioe.printStackTrace();}
     }
     
@@ -597,6 +601,38 @@ public class VoucherManager
         if(Debug.on)
             Debug.println(ModuleName,Debug.INFO, "Initialized");
         loadVouchers();
+    }
+
+    public static String generateName(Voucher v)
+    {
+        String name = "";
+        if(v instanceof LocationVoucher || v instanceof SocialVoucher)
+            name = new String(v.getSubField(VoucherOptions.CERTIFICATE));
+        else
+            name = "miscVoucher";
+        boolean first = true;
+        int count = 0;
+        while(true)
+        {
+            if(vouchRep.containsKey(name))
+            {
+                if(first)
+                {
+                    name = name + "_" + count;
+                    first = false;
+                    count++;
+                }
+                else
+                {
+                    int occ = name.lastIndexOf('_');
+                    name = name.substring(0,occ) + "_" + count;
+                    count++;
+                }
+            }
+            else
+                break;
+        }
+        return name;
     }
 
 }

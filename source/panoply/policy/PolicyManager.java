@@ -23,6 +23,8 @@ import panoply.security.PanoplyX509KeyManager;
 import panoply.sphere.*;
 import panoply.event.*;
 import panoply.utils.debug.*;
+import panoply.vouchers.Voucher;
+import panoply.vouchers.VoucherManager;
 
 public class PolicyManager extends EventReceiver implements Runnable {
     static final String ModuleName = "PolicyManager";
@@ -275,6 +277,18 @@ public class PolicyManager extends EventReceiver implements Runnable {
                             n.controller.pEngine.removeStatement(rem.elementAt(i).toString());
                         for(int i=0;i<add.size();i++)
                             n.controller.pEngine.addStatement(add.elementAt(i).toString());
+                        continue;
+                    }
+                    if(evt.getSubTypeVal() == EventSubType.REGISTER)
+                    {
+                        Object atch = evt.getAttachment();
+                        if(atch instanceof Voucher)
+                        {
+                            Voucher v = (Voucher) atch;
+                            String vname = VoucherManager.generateName(v);
+                            VoucherManager.storeVoucher(vname,v,true);
+                            VoucherManager.updateIndex(vname,v);
+                        }
                         continue;
                     }
                     long time = System.currentTimeMillis();
