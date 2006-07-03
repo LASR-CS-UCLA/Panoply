@@ -448,30 +448,22 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                                 if(queue != null)
                                     chunks = (Vector) queue;
                                 int targetindex = 0;
-                                for(int i=0;i<chunks.size();i++)
+                                int i=0;
+                                while(true)
                                 {
                                     Vector curr = (Vector) chunks.elementAt(i);
                                     int currseq = Integer.parseInt(curr.elementAt(0).toString());
+                                    if(seqnum < currseq)
+                                    {
+                                        targetindex = i;
+                                        break;
+                                    }
                                     if(i == chunks.size() -1)
                                     {
-                                        if(i == 0)
-                                        {
-                                            if(seqnum > currseq)
-                                                targetindex = i+1;
-                                            else
-                                                targetindex = i;
-                                        }
-                                        else
-                                            targetindex = i+1;
+                                        targetindex = chunks.size();
                                         break;
                                     }
-                                    Vector next = (Vector) chunks.elementAt(i+1);
-                                    int nextseq = Integer.parseInt(next.elementAt(0).toString());
-                                    if(seqnum > currseq && seqnum < nextseq)
-                                    {
-                                        targetindex = i+1;
-                                        break;
-                                    }
+                                    i++;
                                 }
                                 Vector ins = new Vector(2,0);
                                 ins.addElement(seqnum);
