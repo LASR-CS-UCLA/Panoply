@@ -47,8 +47,9 @@ public class TraceProcessor {
 	String ssid;
 	String tag;
 
-	public TraceProcessor(String databaseDirName) {
+	public TraceProcessor(String databaseDirName, String databaseName) {
 		db = new Database();
+		if (databaseName!=null) db.importDB(databaseDirName, databaseName);
 //		db.importDB(databaseDirName);	// NAM NGUYEN TO DO
 
 		newTraceDir = new File(databaseDirName, "NewTraces");

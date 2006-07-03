@@ -30,7 +30,7 @@ public class LocationMapperTestApp {
 	//	Database db = new Database();
 	//	db.importDB(databaseDirName);
 	
-	TraceProcessor tp = new TraceProcessor(databaseDirName);
+	TraceProcessor tp = new TraceProcessor(databaseDirName,null);
 	tp.checkTraces();
 
 	//	for(File f : databaseDir.listFiles()) {

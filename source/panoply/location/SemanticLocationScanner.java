@@ -321,11 +321,11 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 		} else {
 			databaseName = dbname;
 		}
-		new TraceProcessor(databaseDirName).processTraces(databaseDirName, databaseName);
+		new TraceProcessor(databaseDirName, databaseName).processTraces(databaseDirName, databaseName);
 	}
 
 	public void playTrace(String trace) {
-		new TraceProcessor(databaseDirName).playTrace(trace);
+		new TraceProcessor(databaseDirName, null).playTrace(trace);
 	}
 
 	public void processCommand(String s) {
