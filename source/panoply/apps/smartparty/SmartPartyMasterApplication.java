@@ -172,7 +172,25 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 	}
 	
 	/*
-	 * Provide map to client SPUDA by sending map as an AddLocationDBEvent
+	 * Provide map to all client SPUDA by sending map as an UPDATEDB_EVENT
+	 */
+	protected void provideMapToClients () {
+		// load the SP DB
+	    RawTextDatabase rawDB = new RawTextDatabase (databaseDirName,databaseName);
+		rawDB.importDB();
+		Event newEvent = new Event ();
+		newEvent.setType(EventType.APPLICATION);
+        newEvent.setSubType(EventSubType.UPDATE);
+        newEvent.setUserType(UPDATEDB_EVENT);
+        newEvent.setAttachment(rawDB);
+		        
+        sendMyEvent (newEvent);
+		if(Debug.on)
+			Debug.println(ModuleName, Debug.DETAIL, "Provided map to client");
+	}
+	
+	/*
+	 * Provide map to a client SPUDA by sending map as an UPDATEDB_EVENT
 	 * wraped inside a directed event to that client
 	 */
 	protected void provideMapToClient (SphereID clientSphereID) {
