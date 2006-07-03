@@ -12,6 +12,7 @@ import javax.net.ssl.*;
 import java.security.*;
 import java.util.Enumeration;
 import java.util.Vector;
+import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.PriorityBlockingQueue;
 import panoply.security.*;
 import panoply.utils.debug.Debug;
@@ -41,7 +42,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 	SecureRandom sr = new SecureRandom();
 	SSLSocketFactory sf;
 	SSLContext sslctx;
-	PriorityBlockingQueue<Event> eventQueue;
+	LinkedBlockingQueue eventQueue;
 	PriorityBlockingQueue<Event> negEventQueue;
 	protected Vector<EventReceiver> parents;
 	protected Vector<EventReceiver> children;
@@ -61,7 +62,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 			e.printStackTrace();
 		}
 		// create event queue
-		eventQueue = new PriorityBlockingQueue<Event>(100);
+		eventQueue = new LinkedBlockingQueue();
 		// create negotiation event queue
 		negEventQueue = new PriorityBlockingQueue<Event>(100);
 		sm.queueEvent(new RegistryEvent(this));
@@ -214,7 +215,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 		this.membermgr = sm.membershipmanager;
 		Event evt;
 		while (true) {
-			evt = eventQueue.poll();
+			evt = (Event) eventQueue.poll();
 			if (evt == null) { // nothing in the queue
 				try {
 					synchronized (eventQueue) {
