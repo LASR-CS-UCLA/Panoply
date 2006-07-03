@@ -15,7 +15,7 @@ import panoply.utils.debug.Debug;
 
 public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 	static String ModuleName = "SmartPartyMasterApplication";
-	
+
 	// location and map name for the SmartParty
 	final static String UPDATEDB_EVENT = "SPUpdateDB";
 	static String SmartPartyDBStringTag = "LocationMapperSmartPartyDBName";
