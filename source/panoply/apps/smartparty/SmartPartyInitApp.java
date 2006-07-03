@@ -11,13 +11,18 @@ import java.util.Date;
 import java.util.StringTokenizer;
 import java.util.concurrent.PriorityBlockingQueue;
 
+import panoply.event.DirectedEvent;
 import panoply.event.Event;
 import panoply.event.EventMatcher;
+import panoply.event.EventSubType;
 import panoply.event.EventType;
+import panoply.event.MembershipQueryEvent;
+import panoply.event.PolicyEvent;
 import panoply.event.RegistryEvent;
 import panoply.iface.Interface;
 import panoply.sphere.Sphere;
 import panoply.sphere.SphereApp;
+import panoply.sphere.SphereHandle;
 import panoply.sphere.SphereID;
 import panoply.vouchers.Voucher;
 import panoply.vouchers.VoucherManager;
@@ -33,7 +38,7 @@ import panoply.vouchers.VoucherManager;
  */
 public class SmartPartyInitApp extends SphereApp {
     
-    PriorityBlockingQueue queue = new PriorityBlockingQueue();
+    PriorityBlockingQueue eventQueue = new PriorityBlockingQueue(100);
     static SmartPartyInitApp spia;
 
     /**
@@ -49,13 +54,13 @@ public class SmartPartyInitApp extends SphereApp {
     }
 
     /* (non-Javadoc)
-     * @see panoply.event.EventReceiver#queueEvent(panoply.event.Event)
+     * @see panoply.event.EventReceiver#eventQueueEvent(panoply.event.Event)
      */
     @Override
     public void queueEvent(Event evt) {
-        synchronized(queue) {
-            queue.offer(evt);
-            queue.notifyAll();
+        synchronized(eventQueue) {
+            eventQueue.offer(evt);
+            eventQueue.notifyAll();
         }
     }
 
@@ -83,7 +88,57 @@ public class SmartPartyInitApp extends SphereApp {
                 VoucherManager.updateIndex(name,v);
             }
             else
-                VoucherManager.storeVoucher(name, v, false);
+            {
+                boolean sentEvent = false;
+                MembershipQueryEvent mqe = new MembershipQueryEvent();
+                sendMyEvent(mqe);
+                while(true)
+                {
+                    Event evt = (Event) eventQueue.poll();
+                    if(evt == null)
+                    {
+                        synchronized(eventQueue)
+                        {
+                            try {
+                                synchronized(eventQueue) {
+                                    eventQueue.wait();
+                                }
+                            } catch (InterruptedException e) {} 
+                            continue; 
+                        }
+                    }
+                    else
+                    {
+                        if(evt.getTypeVal() == EventType.MEMBERSHIP && evt.getSubTypeVal() == EventSubType.RESPONSE)
+                        {
+                            SphereHandle[][] relatives = (SphereHandle[][])evt.getAttachment();
+                            for(int j=0;j<3;j++)
+                            {
+                                boolean flag = false;
+                                for(int i=0;i<relatives[j].length;i++)
+                                {
+                                    SphereHandle sh = relatives[j][i];
+                                    SphereID shsid = sh.getSphereid();
+                                    if(destid.equals(shsid) || destid.getReadablename().equals(shsid.getReadablename()))
+                                    {
+                                        PolicyEvent pe = new PolicyEvent(new EventSubType(EventSubType.REGISTER));
+                                        DirectedEvent de = new DirectedEvent(pe,new SphereID[]{shsid});
+                                        sendMyEvent(de);
+                                        sentEvent = true;
+                                        flag = true;
+                                        break;
+                                    }
+                                }
+                                if(flag)
+                                    break;
+                            }
+                            break;
+                        }
+                    }
+                }
+                if(!sentEvent)
+                    VoucherManager.storeVoucher(name, v, false);
+            }
         } catch(IOException ioe) {ioe.printStackTrace();}
           catch(ClassNotFoundException cnfe) {cnfe.printStackTrace();}
     }
