@@ -57,6 +57,8 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 	 */
 
 	static String ModuleName = "SmartPartyUserDeviceApplication";
+	static long REQUEST_MAP_QUERRY_PERIOD = 8000;	// if no map existed, querry the master every 5sec
+	long lastMapQuerry = 0;
 	protected String databaseDirName;
 	protected String databaseName; 
 	private static String DefaultDatabaseDirName = "./";
@@ -110,14 +112,17 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
     }
 	
 	public void run() {
-		if (databaseName==null) requestMap ();
 		
 		while(true) {
+			if ((databaseName==null) && (System.currentTimeMillis() - lastMapQuerry > REQUEST_MAP_QUERRY_PERIOD)) {
+				this.requestMap();
+			}
 			synchronized(queue) {
 				Event evt = (Event) queue.poll();
 				if(evt == null) {
 					try {
-						queue.wait();
+						if (databaseName==null) queue.wait (REQUEST_MAP_QUERRY_PERIOD - (System.currentTimeMillis() - lastMapQuerry));
+						else queue.wait();
 					} catch(InterruptedException ie) {}
 				} else {
 
@@ -155,13 +160,14 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         newEvent.setUserType(SmartPartyMasterApplication.UPDATEDB_EVENT);
 		        
         sendMyEvent (newEvent);
+        lastMapQuerry = System.currentTimeMillis();
 		if(Debug.on) {
 			Debug.println(ModuleName, Debug.INFO, "Requesting map from master");
 		}
 	}
 	
 	/*
-	 * Handle location events sending by the sphere
+	 * Handle location events sending by the sphere (semantic location mapper)
 	 * When location changes, register with new SPLA
 	 * 
 	 */
