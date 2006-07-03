@@ -282,6 +282,12 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				msr.setSubType(EventSubType.REQUEST);
 				msr.setUserType(mediaSearch);
 				
+				//Suggestions are empty (presumably, due to history conflict?)
+				if(mediaTitle.suggestion.size()==0) { 
+					waitingForSearchResults = false; 
+					return; 
+					}
+				
 				//TODO: we're picking the first song right now out of the suggestions
 				currentSearchTitle = mediaTitle.suggestion.elementAt(0);
 				msr.setAttachment(currentSearchTitle);
