@@ -536,8 +536,12 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 			
 			currentWinner = suggestions.elementAt(0);
 			
+			
+			
 			//No clear winner, pick the top suggestion, taking turns
 			for(int i = 0;i<suggestions.size();i++) {
+				removeDuplicates(suggestions.elementAt(i));
+				if(suggestions.size()==0) continue;
 				candidate = suggestions.elementAt(i);
 				candidatePicks = (Integer) lastPicks.get(candidate.producerid);
 				if(candidatePicks == null) {
@@ -551,6 +555,15 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 			}
 			res = currentWinner;
 			return res;
+		}
+
+		public void removeDuplicates(MediaSuggestion medsugg) {
+			for(int i = 0; i<medsugg.suggestion.size();i++) {
+				if(history.containsKey(medsugg.suggestion.elementAt(i))) {
+					medsugg.suggestion.remove(i);
+					i--;
+				}
+			}
 		}
 }
 

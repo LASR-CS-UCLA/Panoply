@@ -60,7 +60,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 	protected String databaseDirName;
 	protected String databaseName; 
 	private static String DefaultDatabaseDirName = "./";
-    private static final long MAXMEDIASIZE = 10*1024;    // Maximum number of bytes of media that can be set as an event attachment
+    private static final long MAXMEDIASIZE = 1024*1024;    // Maximum number of bytes of media that can be set as an event attachment
 	
 	LinkedBlockingQueue queue = new LinkedBlockingQueue();
 	MediaPrefs mprefs;
