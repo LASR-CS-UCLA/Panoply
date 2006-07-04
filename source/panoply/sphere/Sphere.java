@@ -191,9 +191,13 @@ public class Sphere extends EventReceiver {
 
 		String defaultapps = SpherePrefs.getProperty("DefaultApps");
 		if (defaultapps != null) {
+			
+			
 			StringTokenizer st = new StringTokenizer(defaultapps, ",");
 			while (st.hasMoreTokens()) {
-				ApplicationLoader.launchApplication(st.nextToken());
+				String app = st.nextToken();
+				System.out.println("Launching " + app);
+				ApplicationLoader.launchApplication(app);
 			}
 
 		}

@@ -21,6 +21,7 @@ import panoply.utils.SortedVector;
 import panoply.utils.TimeIndexedElement;
 import panoply.utils.TimeWindowedList;
 import panoply.utils.debug.*;
+import sun.security.krb5.internal.crypto.e;
 
 
 public class SemanticLocationScanner extends EventReceiver implements Runnable {
@@ -219,7 +220,8 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 								   "Beginning scan for: \"" + location + "\"");
 		currentLocation = location;
 		macEntrys.clear();
-
+		er.reset();
+		
 		file = new File(traceDir, location + ".trace");
 		if(Debug.on) Debug.println(ModuleName, Debug.INFO, 
 								   "Writing to: " + file.getAbsoluteFile());
@@ -392,7 +394,8 @@ class EntropyReporter implements Runnable {
 	
 	public void reset() {
 		time = System.currentTimeMillis();
-		
+		hash = new Hashtable();
+		//queue = new PriorityBlockingQueue();	
 	}
 	
 	public void run() {
