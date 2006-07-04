@@ -148,6 +148,7 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
 	                    assert(oos!=null);
 						oos.writeObject(evt);
 	                    oos.flush();
+						oos.reset();
 	                    //bos.flush();
 	                    //sock.getOutputStream().flush();
 	                    
