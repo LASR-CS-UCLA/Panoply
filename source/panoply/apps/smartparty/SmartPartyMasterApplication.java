@@ -3,6 +3,7 @@ package panoply.apps.smartparty;
 import java.util.Vector;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.PriorityBlockingQueue;
+import com.sun.org.apache.xalan.internal.xsltc.runtime.Hashtable;
 
 import analyzer.trace.PanoplyTraceLogger;
 import panoply.event.*;
@@ -23,6 +24,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 	private static String DefaultDatabaseDirName = "./";
 	protected String databaseDirName;
 	protected String databaseName; 
+	protected Hashtable launchedLocations = new Hashtable();
 	
 	LinkedBlockingQueue queue = new LinkedBlockingQueue();
 	
@@ -106,9 +108,10 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 								
 									for(int j = 0; j<relations[1].length; j++) {
 										//System.out.println("Relation ("+i+","+j+"): "+relations[1][j]);
-										if(partyLocations.contains(relations[1][j].getSphereid().getReadablename())) {
-											System.out.println("Found party location " + relations[1][j].getSphereid().getReadablename());
-											
+										String locName = relations[1][j].getSphereid().getReadablename();
+										if(partyLocations.contains(locName) && !launchedLocations.containsKey(locName)) {
+											System.out.println("Found party location " + locName);
+											launchedLocations.put(locName,1);
 											//launch new SmartPartyLocationApp at each relevant location
 											DirectedEvent de = new DirectedEvent(new ApplicationLaunchEvent("panoply.apps.smartparty.SmartPartyLocationApplication"),new SphereID[] {relations[1][j].getSphereid()});
 									        sendMyEvent (de);
@@ -117,7 +120,26 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 											System.out.println("Location " + relations[1][j].getSphereid().getReadablename() + " not a party location.");
 									}
 								
-								}
+								} else if(evt.getSubTypeVal() == EventSubType.REGISTER) {
+									receivedMQR = true;
+									
+										SphereHandle relation = (SphereHandle) evt.attachment;
+										
+											
+												//System.out.println("Relation ("+i+","+j+"): "+relations[1][j]);
+												String locName = relation.getSphereid().getReadablename();
+												if(partyLocations.contains(locName) && !launchedLocations.containsKey(locName)) {
+													System.out.println("Found party location " + locName);
+													launchedLocations.put(locName,1);
+													//launch new SmartPartyLocationApp at each relevant location
+													DirectedEvent de = new DirectedEvent(new ApplicationLaunchEvent("panoply.apps.smartparty.SmartPartyLocationApplication"),new SphereID[] {relation.getSphereid()});
+											        sendMyEvent (de);
+												}
+												else
+													System.out.println(relation.getSphereid().getReadablename() + " not a party location.");
+											
+										
+										}
 						}
 					
 					}
