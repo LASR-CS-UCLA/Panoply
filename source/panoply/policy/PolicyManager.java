@@ -286,6 +286,9 @@ public class PolicyManager extends EventReceiver implements Runnable {
                         {
                             Voucher v = (Voucher) atch;
                             String vname = VoucherManager.generateName(v);
+                            if(Debug.on)
+                                Debug.println(ModuleName,Debug.MOREINFO,"Storing voucher " + vname + " received from sphere " +
+                                        evt.eventproducer);
                             VoucherManager.storeVoucher(vname,v,true);
                             VoucherManager.updateIndex(vname,v);
                         }
@@ -603,8 +606,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
             {
                 SphereID[] path = new SphereID[1];
                 StringTokenizer pst = new StringTokenizer(pevt.coreMessage().getDst(),":");
-                path[0] = new SphereID(pst.nextToken());
-                path[0].setSphereVMID(pst.nextToken());
+                path[0] = new SphereID(pst.nextToken(),true);
                 DirectedEvent devt = new DirectedEvent(evt,path);
                 localSphereManager.queueEvent(devt);
             }
