@@ -638,7 +638,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		String mac;
 		double rssi;
 
-		ViewPoint viewPoint;
+		Vector<ViewPoint> viewPoints;
 		TreeMap<String, Double> readingSet = new TreeMap<String, Double>();
 		SortedVector<String> macSet = new SortedVector<String>();
 
@@ -695,8 +695,8 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		// "Searching " + db.listLocations().size() +
 		// " locations for MAC: " + mac);
 
-		viewPoint = db.getClosestMatchingViewPoint(macSet);
-		if (viewPoint == null) {
+		viewPoints = db.getClosestMatchingViewPoints(macSet);
+		if (viewPoints.size() == 0) {
 			if (Debug.on) {
 				Debug.println(ModuleName, Debug.DETAIL,
 							  "Considering readingSet: " +
@@ -708,7 +708,8 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 			return TheVoid;
 		}
 
-		winners = tallyVotes(viewPoint.checkReadingSet(readingSet));
+		//winners = tallyVotes(viewPoint.checkReadingSet(readingSet));
+		winners = tallyVotes(viewPoints,readingSet);
 		if (winners.size() == 0)
 			winners.add(0, incumbent);
 
@@ -737,6 +738,67 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		return winner;
 	}
 
+	public Vector<String> tallyVotes(Vector<ViewPoint>matches, TreeMap<String,Double> readingSet) {
+		Vector<String> winners = new Vector<String>();
+		TreeMap<String,Double> voteScore = new TreeMap<String,Double>();
+		Hashtable<String,Integer> numVotes = new Hashtable<String,Integer>();
+		for(int i = 0;i<matches.size();i++) {
+			TreeMap<String,Double> reading = (matches.elementAt(i).checkReadingSet(readingSet));
+			
+			for(String location : reading.keySet()) {
+				Double votes = reading.get(location);
+				if(location.equals("TheVoid")) {
+					if(reading.size()==1) break;
+					location+=canonicalRep(reading);
+				}
+				//System.out.println("Location: " + location + " , Votes: " + votes);
+				if(voteScore.get(location)==null) {					
+					voteScore.put(location,votes);
+					numVotes.put(location,new Integer(1));
+				} else {
+					Integer nVotes = numVotes.get(location);
+					voteScore.put(location,((voteScore.get(location) * nVotes) + votes)/(nVotes+1));
+					//System.out.println(location +((voteScore.get(location) * nVotes) + votes)/(nVotes+1)); 
+					numVotes.put(location,nVotes+1);
+				}
+			}
+			
+		}
+		
+		
+		Double winningVote = new Double(0);
+
+		for(String loc : voteScore.keySet()) {
+			Double votes = voteScore.get(loc);
+			
+			if(votes>winningVote) { 
+				if(loc.startsWith("TheVoid")) {
+					boolean voidIncludesWinner = false;
+						for(int i = 0 ; i <winners.size();i++) {
+							if(loc.contains(winners.elementAt(i)))
+								voidIncludesWinner = true;
+						}
+						if(voidIncludesWinner) {
+							winningVote = votes;
+							winners.clear();
+							winners.add(loc);
+							//System.out.println("Void Winner: " + loc + "," + winningVote);
+						}
+				} else {
+					winningVote = votes;
+					winners.clear();
+					winners.add(loc);
+					//System.out.println("Non-void Winner: " + loc + "," + winningVote);
+				}
+			} else if (votes == winningVote) {
+			//	winners.add(loc);
+			}
+		}
+		
+		
+		return winners;
+	}
+	
 	public Vector<String> tallyVotes(AbstractMap<String, Double> locVotes,
 									 AbstractMap<String, Double> numVotes) {
 		double maxVotes = 0;
@@ -903,4 +965,12 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		//sm.queueEvent(new LocationEvent(EventSubType.REFRESH, result));
 	}
 
+	public String canonicalRep(TreeMap<String,Double> reading) {
+		StringBuffer sb = new StringBuffer();
+		for(String loc : reading.keySet()) {
+			if(!loc.equals("TheVoid"))
+				sb.append(loc);
+		}
+		return new String(sb);
+	}
 }

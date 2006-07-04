@@ -18,7 +18,7 @@ import java.util.Hashtable;
  * 
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
  * @author Kevin Eustice (kfe@cs.ucla.edu)
- * @version $Revision: 1.13 $
+ * @version $Revision: 1.14 $
  */
 
 public final class Debug {
@@ -234,9 +234,8 @@ public final class Debug {
 	 *            Should a timestamp be printed?
 	 * @return No return value.
 	 */
-	public static final void print(String module, int threshold, String msg,
+	public synchronized static final void print(String module, int threshold, String msg,
 			boolean newline, boolean timestamp) {
-		
 		if (getLevel(module) >= threshold) {
 			switch (threshold) {
 			case WARNING: print("** WARNING ** ");break;
@@ -247,8 +246,9 @@ public final class Debug {
 			}
 			if (module != null)
 				print(module + ": " + msg, newline, timestamp);
-			else
+			else {			
 				print(msg, newline, timestamp);
+			}
 			if (getLevel(module) == Debug.FILE) {
 				try {
 					String filename = (module == null ? "Debug.log"

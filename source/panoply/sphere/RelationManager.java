@@ -355,7 +355,11 @@ public class RelationManager extends EventReceiver implements Runnable {
 								new MembershipQueryResponse(relations()));
 						sm.queueEvent(de);
 						continue;
-					} // membership request
+					} // membership request 
+					else if(evt.getSubTypeVal() == EventSubType.STOP) {
+						System.out.println("Disconnecting " + (String) evt.attachment);
+						disconnectHandle((String) evt.attachment); 
+					}
 				}// membership event
 				else if (evt.getTypeVal() == EventType.DIRECTED) {
 					DirectedEvent de = (DirectedEvent) evt;
@@ -745,6 +749,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 							mbers.nextElement().disconnect();
 						
 					} else {
+						System.out.println("Disconnecting handle");
 					shandle.disconnect();
 					shandle.unregister();
 					}
@@ -756,6 +761,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 			while (handles.hasMoreElements()) {
 				SphereHandle shandle = (SphereHandle) handles.nextElement();
 				if (shandle.sphereid.readablename.equals(target)) { 
+					System.out.println("Disconnecting handle");
 					shandle.disconnect();
 					shandle.unregister();
 					}

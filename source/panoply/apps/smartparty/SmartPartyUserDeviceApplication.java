@@ -18,12 +18,15 @@ import panoply.event.EventMatcher;
 import panoply.event.EventReceiver;
 import panoply.event.EventSubType;
 import panoply.event.EventType;
+import panoply.event.JoinEvent;
 import panoply.event.LocationEvent;
 import panoply.event.PairedEvent;
 import panoply.event.RegistryEvent;
 import panoply.event.scopes.TtlEventScope;
 import panoply.location.RawTextDatabase;
 import panoply.location.SemanticLocationMapper;
+import panoply.network.Network;
+import panoply.sphere.SphereHandle;
 import panoply.sphere.SphereID;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.*;
@@ -63,7 +66,8 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 	protected String databaseName; 
 	private static String DefaultDatabaseDirName = "./";
     private static final long MAXMEDIASIZE = 1024*1024;    // Maximum number of bytes of media that can be set as an event attachment
-	
+	String currentLocation = null;
+	String targetLocation = null;
 	LinkedBlockingQueue queue = new LinkedBlockingQueue();
 	MediaPrefs mprefs;
     Hashtable<String,String> mediaMap = new Hashtable<String,String>();
@@ -84,7 +88,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 		mprefs = new MediaPrefs();
 		initializeMediaMap();
         EventMatcher ed = EventMatcher.createEventMatcher(new int[] {
-				EventType.LOCATION
+				EventType.LOCATION,EventType.MEMBERSHIP
 		}, new String[] {
         SmartPartyMasterApplication.UPDATEDB_EVENT,
         SmartPartyLocationApplication.mediaDelivery,
@@ -125,7 +129,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 						else queue.wait();
 					} catch(InterruptedException ie) {}
 				} else {
-
+					if(evt.getTypeVal() == EventType.MEMBERSHIP && evt.getSubTypeVal() == EventSubType.REGISTER) handleMembershipRegistryEvent(evt);
 					if (evt.getTypeVal() == EventType.LOCATION) handleLocationEvent((LocationEvent) evt);
 					if(evt.getTypeVal() == EventType.APPLICATION) {
 						if(SmartPartyMasterApplication.UPDATEDB_EVENT.equals(evt.getUserType())) {
@@ -151,6 +155,27 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 			queue.offer(evt);
 			queue.notifyAll();
 		}
+	}
+	
+	public void handleMembershipRegistryEvent(Event evt) {
+		SphereHandle sh = (SphereHandle) evt.attachment;
+		
+		if(sh.getType()==EventReceiver.LOCATION_SPHERE) {
+			String candidate = (sh.getExternal().getGateway().getHostName()) +":"+ (sh.getExternal().getPort());
+		
+			if(candidate.equals(targetLocation)) {
+				Event disconnect = new Event();
+				disconnect.setType(EventType.MEMBERSHIP);
+				disconnect.setSubType(EventSubType.STOP);
+				disconnect.setAttachment(currentLocation);
+				sendMyEvent(disconnect);
+				System.out.println("Requesting disconnect from " + currentLocation);
+				currentLocation = sh.getSphereid().getReadablename();
+			} else {
+				System.out.println(candidate + " does not equals " + targetLocation);
+			}
+		}
+		
 	}
 	
 	public void requestMap() {
@@ -184,6 +209,8 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 		}
 	}
 	
+	//TODO: handle two new locations in quick succession
+	
 	/*
 	 * Detected a new location, register with SPLA
 	 * PRE: event is a LOCATION.Update
@@ -193,7 +220,13 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 		//disconnect from last party location 
 		//connect to new party location, as specified by map
 		String locinfo[] = (String []) event.attachment;
-		if (Debug.on) Debug.print(ModuleName, Debug.DETAIL, "Receiving new location "+locinfo[0]+" "+locinfo[1]);
+		if (Debug.on) Debug.print(ModuleName, Debug.DETAIL, "Receiving new location "+locinfo[0]+" "+locinfo[1]+" " +locinfo[2] + " " +locinfo[3]);	
+		if(locinfo[3]==null) return; //NO location
+		//TODO: fix this to do something more intelligent
+		
+		
+		sendMyEvent(new JoinEvent(new Network(locinfo[3])));
+		targetLocation = locinfo[3];
 	}
 	
 

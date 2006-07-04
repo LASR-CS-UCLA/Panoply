@@ -21,7 +21,7 @@ import panoply.utils.SortedVector;
 import panoply.utils.TimeIndexedElement;
 import panoply.utils.TimeWindowedList;
 import panoply.utils.debug.*;
-import sun.security.krb5.internal.crypto.e;
+
 
 
 public class SemanticLocationScanner extends EventReceiver implements Runnable {

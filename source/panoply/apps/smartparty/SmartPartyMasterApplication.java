@@ -25,6 +25,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 	protected String databaseDirName;
 	protected String databaseName; 
 	protected Hashtable launchedLocations = new Hashtable();
+	protected Vector partyLocations;
 	
 	LinkedBlockingQueue queue = new LinkedBlockingQueue();
 	
@@ -81,7 +82,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 		boolean receivedMQR = false;
 		String locations[] = StringOps.parseSerialArray(SpherePrefs.getProperty("PartyLocations",""));
 		
-		Vector partyLocations = new Vector();
+		partyLocations = new Vector();
 		for(int i = 0;i<locations.length;i++) {
 			System.out.println("Looking for " + locations[i]);
 			partyLocations.add(locations[i]);
@@ -120,26 +121,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 											System.out.println("Location " + relations[1][j].getSphereid().getReadablename() + " not a party location.");
 									}
 								
-								} else if(evt.getSubTypeVal() == EventSubType.REGISTER) {
-									receivedMQR = true;
-									
-										SphereHandle relation = (SphereHandle) evt.attachment;
-										
-											
-												//System.out.println("Relation ("+i+","+j+"): "+relations[1][j]);
-												String locName = relation.getSphereid().getReadablename();
-												if(partyLocations.contains(locName) && !launchedLocations.containsKey(locName)) {
-													System.out.println("Found party location " + locName);
-													launchedLocations.put(locName,1);
-													//launch new SmartPartyLocationApp at each relevant location
-													DirectedEvent de = new DirectedEvent(new ApplicationLaunchEvent("panoply.apps.smartparty.SmartPartyLocationApplication"),new SphereID[] {relation.getSphereid()});
-											        sendMyEvent (de);
-												}
-												else
-													System.out.println(relation.getSphereid().getReadablename() + " not a party location.");
-											
-										
-										}
+								} 
 						}
 					
 					}
@@ -185,12 +167,32 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 	 * Handle all Membership event from client (SPUDA)
 	 * 
 	 */
-	protected void handleClientMembershipEvent (Event event) {
+	protected void handleClientMembershipEvent (Event evt) {
 		System.out.println("Received a MEMBERSHIP event");
-		if (event.getSubTypeVal() == EventSubType.REGISTER) {
-			//first time user
-			provideMapToClient (((MemberEvent) event).getSphereHandle().getSphereid());	// push the map to the new member
+		if (evt.getSubTypeVal() == EventSubType.REGISTER) {
+			SphereHandle sh = (SphereHandle) evt.getAttachment();
+			if(sh.getType() == DEVICE_SPHERE)
+				provideMapToClient (((MemberEvent) evt).getSphereHandle().getSphereid());	// push the map to the new member
+			
+			else if(sh.getType() == LOCATION_SPHERE) {
+					SphereHandle relation = (SphereHandle) evt.attachment;
+					
+					//System.out.println("Relation ("+i+","+j+"): "+relations[1][j]);
+					String locName = relation.getSphereid().getReadablename();
+					if(partyLocations.contains(locName) && !launchedLocations.containsKey(locName)) {
+						System.out.println("Found party location " + locName);
+						launchedLocations.put(locName,1);
+						//launch new SmartPartyLocationApp at each relevant location
+						DirectedEvent de = new DirectedEvent(new ApplicationLaunchEvent("panoply.apps.smartparty.SmartPartyLocationApplication"),new SphereID[] {relation.getSphereid()});
+						sendMyEvent (de);
+					}
+					else
+						System.out.println(relation.getSphereid().getReadablename() + " not a party location.");
+					
+					
+			}
 		}
+		
 	}
 	
 	/*

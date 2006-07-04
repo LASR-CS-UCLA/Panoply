@@ -19,6 +19,7 @@ import java.util.HashMap;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.StringTokenizer;
+import java.util.Vector;
 
 import panoply.location.Measurement;
 
@@ -96,6 +97,11 @@ public class Database {
 		return -1;
 	}
 
+	Vector<ViewPoint> getClosestMatchingViewPoints(SortedVector<String> macSet) {
+		return viewPoints.getClosestMatchingViewPoints(macSet);
+	}
+
+	
 	ViewPoint getClosestMatchingViewPoint(SortedVector<String> macSet) {
 		return viewPoints.getClosestMatchingViewPoint(macSet);
 	}
