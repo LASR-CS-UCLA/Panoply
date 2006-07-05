@@ -598,6 +598,7 @@ class AudioCachingThread implements Runnable {
 	SmartPartyLocationApplication spla;
 	String filename;
 	boolean first;
+	
 	public AudioCachingThread(SmartPartyLocationApplication spla, String filename, boolean first) {
 		this.spla = spla;
 		this.filename = filename;
@@ -605,6 +606,7 @@ class AudioCachingThread implements Runnable {
 	}
 	
 	public void run() {
+		System.out.println("Caching " + filename + " at " + SpherePrefs.getProperty("AudioOutputDevice"));
 		SmartPartyUtils.cacheAudioFile(SpherePrefs.getProperty("AudioOutputDevice"),filename,first);
 		spla.songs.add(filename);
 	}
