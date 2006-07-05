@@ -511,7 +511,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                                 fos.close();
                                 String hostIP = getLocation(mediaDeliveryResponse.eventproducer);
     							
-								new Thread(new AudioCachingThread(this,"media/" + filename,!hasPlayedSong)).start();
+								new Thread(new AudioCachingThread(this,"media/", filename,!hasPlayedSong)).start();
 								history.put(filename,1);
 								hasPlayedSong = true;
 								needsNewSong=false;
@@ -598,16 +598,17 @@ class AudioCachingThread implements Runnable {
 	SmartPartyLocationApplication spla;
 	String filename;
 	boolean first;
-	
-	public AudioCachingThread(SmartPartyLocationApplication spla, String filename, boolean first) {
+	String path;
+	public AudioCachingThread(SmartPartyLocationApplication spla, String path, String filename, boolean first) {
 		this.spla = spla;
 		this.filename = filename;
 		this.first = first;
+		this.path = path;
 	}
 	
 	public void run() {
 		System.out.println("Caching " + filename + " at " + SpherePrefs.getProperty("AudioOutputDevice"));
-		SmartPartyUtils.cacheAudioFile(SpherePrefs.getProperty("AudioOutputDevice"),filename,first);
+		SmartPartyUtils.cacheAudioFile(SpherePrefs.getProperty("AudioOutputDevice"),path+filename,first);
 		spla.songs.add(filename);
 	}
 	
