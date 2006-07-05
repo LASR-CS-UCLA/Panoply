@@ -511,9 +511,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                                 fos.close();
                                 String hostIP = getLocation(mediaDeliveryResponse.eventproducer);
     							
-                                SmartPartyUtils.cacheAudioFile(SpherePrefs.getProperty("AudioOutputDevice"),"media/" + filename,!hasPlayedSong);
-								
-    							songs.add(filename);
+								new Thread(new AudioCachingThread(this,"media/" + filename,!hasPlayedSong)).start();
 								history.put(filename,1);
 								hasPlayedSong = true;
 								needsNewSong=false;
@@ -596,6 +594,22 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		}
 }
 
+class AudioCachingThread implements Runnable {
+	SmartPartyLocationApplication spla;
+	String filename;
+	boolean first;
+	public AudioCachingThread(SmartPartyLocationApplication spla, String filename, boolean first) {
+		this.spla = spla;
+		this.filename = filename;
+		this.first = first;
+	}
+	
+	public void run() {
+		SmartPartyUtils.cacheAudioFile(SpherePrefs.getProperty("AudioOutputDevice"),filename,first);
+		spla.songs.add(filename);
+	}
+	
+}
 class AudioQueueThread implements Runnable {
 	SmartPartyLocationApplication spla;
 	boolean running = true;
@@ -606,7 +620,7 @@ class AudioQueueThread implements Runnable {
 	public void run() {
 		while(running) {
 			try {
-				Thread.sleep(1000);
+				Thread.sleep(5000);
 			} catch (InterruptedException ie) { }
 			if(spla.members.size()>0 && spla.songs.size()<SmartPartyLocationApplication.QUEUESIZE) {
 				spla.needsNewSong = true;
