@@ -85,8 +85,7 @@ public class TraceCollector extends SphereApp implements Runnable{
 	
 	protected void sendDiscoveryEvent () {
 		Event e = new Event();
-		e.setType(EventType.APPLICATION);
-		e.setUserType(ANALYZER_LOG_EVENT);
+		e.setType(EventType.ANALYZERLOGCOLLECT);
 		e.setSubType(EventSubType.DISCOVERY);
 		sendMyEvent(e);
 	}
