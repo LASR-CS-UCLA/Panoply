@@ -66,8 +66,8 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	static int defaultDatabaseIndex = -1;
 
 	// File databaseDir;
-	static String[] winnerSet = new String[SpherePrefs.getIntProperty("SemanticLocationMapperWinnerSetSize", 5)];
-
+	//static String[] winnerSet = new String[SpherePrefs.getIntProperty("SemanticLocationMapperWinnerSetSize", 5)];
+	Hashtable<String,String[]> recentWinners = new Hashtable<String,String[]>();
 	static int defaultVersion = 1;
 
 	int version;
@@ -142,11 +142,13 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 				adb.importDB(databaseDirName, defaultDBName);
 				defaultDatabaseIndex = 0;
 				dbList.add(defaultDatabaseIndex,adb);
+				String winnerSet[] = new String[SpherePrefs.getIntProperty("SemanticLocationMapperWinnerSetSize", 5)];
+				for (int c = 0; c < winnerSet.length; c++)
+					winnerSet[c] = "<init>";
+				recentWinners.put(adb.databaseName,winnerSet);
 			}
 		}
 
-		for (int c = 0; c < winnerSet.length; c++)
-			winnerSet[c] = "<init>";
 
 		start();
 	}
@@ -303,7 +305,15 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 			Database adb = new Database();
 			adb.importDB(databaseDirName, defaultDBName);
 			defaultDatabaseIndex = dbList.size();
+			if(recentWinners.containsKey(adb.databaseName)) recentWinners.remove(adb.databaseName);
+			
+			String winnerSet[] = new String[SpherePrefs.getIntProperty("SemanticLocationMapperWinnerSetSize", 5)];
+			for (int c = 0; c < winnerSet.length; c++)
+				winnerSet[c] = "<init>";
+			
+			recentWinners.put(adb.databaseName,winnerSet);
 			dbList.add(defaultDatabaseIndex, adb);
+			
 		}
 	}
 
@@ -335,6 +345,15 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 			adb.importDB(databaseDirName, databaseName);
 			dbidx = dbList.size();
 			dbList.add(dbidx, adb);
+			
+			if(recentWinners.containsKey(adb.databaseName)) recentWinners.remove(adb.databaseName);
+			
+			String winnerSet[] = new String[SpherePrefs.getIntProperty("SemanticLocationMapperWinnerSetSize", 5)];
+			for (int c = 0; c < winnerSet.length; c++)
+				winnerSet[c] = "<init>";
+			
+			recentWinners.put(adb.databaseName,winnerSet);
+			
 			if (isdefaultdb) defaultDatabaseIndex = dbidx;
 		}
 	}
@@ -424,8 +443,8 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 			} else if(event.getTypeVal() == EventType.TIMEWARP) {
 				if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventProcess (event, this);
 				if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,"Resetting winner set (timewarp)");
-				for (int c = 0; c < winnerSet.length; c++)
-					winnerSet[c] = "<init>";
+				resetWinnerSets();
+
 			} else if(event.getTypeVal() == EventType.LOCATION) {
 				if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventProcess (event, this);
 				processLocationEvent ((LocationEvent) event);
@@ -433,6 +452,16 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		} // while
 		if (Debug.on)
 			Debug.println(ModuleName, Debug.INFO, ModuleName + " stopped");
+	}
+
+	public void resetWinnerSets() {
+		String winnerSet[];
+		for(String loc : recentWinners.keySet()) {
+			winnerSet = recentWinners.get(loc);
+		
+			for (int c = 0; c < winnerSet.length; c++)
+				winnerSet[c] = "<init>";
+		}
 	}
 	
 	public void processLocationEvent (LocationEvent event) {
@@ -514,8 +543,8 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 
 		result = new String[4];
 
-		rotateInWinner(winner);
-		winner = getWinner(incumbent);
+		rotateInWinner(winner,adb);
+		winner = getWinner(incumbent,adb);
 
 		result[0] = winner;
 		result[1] = adb.lookupSSID(winner);
@@ -747,7 +776,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 			
 			for(String location : reading.keySet()) {
 				Double votes = reading.get(location);
-				if(location.equals("TheVoid")) {
+				if(location.equals(TheVoid)) {
 					if(reading.size()==1) break;
 					location+=canonicalRep(reading);
 				}
@@ -772,7 +801,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 			Double votes = voteScore.get(loc);
 			
 			if(votes>winningVote) { 
-				if(loc.startsWith("TheVoid")) {
+				if(loc.startsWith(TheVoid)) {
 					boolean voidIncludesWinner = false;
 						for(int i = 0 ; i <winners.size();i++) {
 							if(loc.contains(winners.elementAt(i)))
@@ -781,17 +810,17 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 						if(voidIncludesWinner) {
 							winningVote = votes;
 							winners.clear();
-							winners.add(loc);
-							//System.out.println("Void Winner: " + loc + "," + winningVote);
+							winners.add(TheVoid);
+							System.out.println("Void Winner: " + loc + "," + winningVote);
 						}
 				} else {
 					winningVote = votes;
 					winners.clear();
 					winners.add(loc);
-					//System.out.println("Non-void Winner: " + loc + "," + winningVote);
+					System.out.println("Non-void Winner: " + loc + "," + winningVote);
 				}
 			} else if (votes == winningVote) {
-			//	winners.add(loc);
+				winners.add(loc);
 			}
 		}
 		
@@ -867,13 +896,15 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		return winners;
 	}
 
-	public void rotateInWinner(String winner) {
+	public void rotateInWinner(String winner, Database adb) {
+		String[] winnerSet = recentWinners.get(adb.databaseName);
 		for (int c = 0; c < (winnerSet.length - 1); c++)
 			winnerSet[c] = winnerSet[c + 1];
 		winnerSet[winnerSet.length - 1] = winner;
 	}
 
-	public String getWinner(String incumbent) {
+	public String getWinner(String incumbent, Database adb) {
+		String winnerSet[] = recentWinners.get(adb.databaseName);
 		boolean incumbentIsInSet = false;
 		int incumbentVotes = 0;
 		String candidates[] = new String[winnerSet.length];
@@ -902,20 +933,34 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 			}
 		}
 
+		//if (candidates[winner].equals("TheVoid") && incumbentIsInSet) {
 		if (candidates[winner].equals("TheVoid") && incumbentIsInSet) {
 			int incumbentVal = lookupCandidate(incumbent, candidates);
 			if (Debug.on)
 				Debug.println(ModuleName, Debug.INFO,
-							  "Winner is (incumbent)" + incumbent +
+							  adb.databaseName + ": Winner is (incumbent)" + incumbent +
 							  " with " + candidatevotes[incumbentVal]
 							  + " votes.");
 			return incumbent;
 		}
-		if (Debug.on)
-			Debug.println(ModuleName, Debug.INFO,
-						  "Winner is " + candidates[winner] +
-						  " with " + candidatevotes[winner] + " votes.");
-		return candidates[winner];
+
+		
+		if(candidatevotes[winner] >= Math.ceil(winnerSet.length/2)) { 
+			if (Debug.on)
+				Debug.println(ModuleName, Debug.INFO,
+							  adb.databaseName +": Winner is " + candidates[winner] +
+							  " with " + candidatevotes[winner] + " votes.");
+
+			return candidates[winner];
+		} else  if(incumbentIsInSet) { 
+			if (Debug.on)
+				Debug.println(ModuleName, Debug.INFO,
+							  adb.databaseName +": Winner is " + incumbent +
+							  " but " + candidates[winner] +" has " + candidatevotes[winner] + " votes.");
+
+			return incumbent;
+		} else return TheVoid;
+
 	}
 
 	public int lookupCandidate(String candidate, String[] candidateSet) {
