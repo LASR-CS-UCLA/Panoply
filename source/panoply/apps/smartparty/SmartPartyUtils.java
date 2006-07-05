@@ -56,13 +56,21 @@ public class SmartPartyUtils {
 	}
 
 	public static void fadeOutAudio(String targetHost) {
-		Runtime rt = Runtime.getRuntime();
+		final String host = targetHost; 
+		new Thread() {
+			public void run() {
+				Runtime rt = Runtime.getRuntime();
+				
+				try {
+					Process p =rt.exec("ssh " + host + "/mnt/fadeOut");
+					p.waitFor();
+				} catch (IOException e) {
+					e.printStackTrace();
+				} catch (InterruptedException ie) {
+					ie.printStackTrace();
+				}
+			}}.start();	
 		
-		try {
-			rt.exec("ssh " + targetHost + "/mnt/fadeOut");
-		} catch (IOException e) {
-			e.printStackTrace();
-		}
 	}
 	
 	public static void main(String args[]) {
