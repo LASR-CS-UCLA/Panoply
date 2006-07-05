@@ -165,7 +165,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 					try {
 						eventQueue.wait(500);
 					} catch(InterruptedException ie) {
-						if(Debug.on) Debug.println(moduleName,Debug.INFO,"Woken from wait");
+						//if(Debug.on) Debug.println(moduleName,Debug.INFO,"Woken from wait");
 					}
 				} else {
 					if(evt.getTypeVal() == EventType.MEMBERSHIP) {
@@ -215,9 +215,9 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				members.remove(evt.getAttachment());
 				System.out.println(getLocalSphereID() + " Members : " + members.size());
 				if(members.size() == 0 && !membersWasEmpty) { //last member left
-					System.out.println("Fading out");				
+					System.out.println(getLocalSphereID()+ ": Fading out");				
 					apt.fadeOut();
-					System.out.println("Faded out");
+					//System.out.println("Faded out");
 					hasPlayedSong = false;
 				}
 				
@@ -239,7 +239,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				msr.setAttachment(history);
 				//msr.setScope(new 
 		        sendMyEvent (msr);
-				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Requesting suggestions for playlist");
+			//	if(Debug.on) Debug.println(moduleName,Debug.INFO,"Requesting suggestions for playlist");
 				
 				//create a wakeup task that sets the suggestions ready flag and pings the queue
 				WakeUpTimer wt = new WakeUpTimer(new WakeableTask() {
@@ -264,6 +264,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 			if(mediaSuggestionEvent == null) { //we've been pinged, timer has completed				
 
 				if(suggestions.size()==0) {
+					System.out.println(getLocalSphereID() + ": can't pick any media");
 					suggestionsReady = false;
 					waitingForSuggestions = false;
 					return;
@@ -271,7 +272,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				
 				//pick a suggestion
 				mediaTitle = pickFairly(suggestions);
-				System.out.println("Picked " + mediaTitle);
+				System.out.println(getLocalSphereID() + ": Picked " + mediaTitle);
 				
 				//reset state vars
 				suggestionsReady = false;
@@ -284,10 +285,10 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				if(mediaSuggestionEvent.getSubTypeVal() !=EventSubType.RESPONSE) return;
 		
 				//Must be a response
-				System.out.println(this.getLocalSphereID() + " got a suggestion response!");
+				//System.out.println(this.getLocalSphereID() + " got a suggestion response!");
 				assert(mediaSuggestionEvent.attachment!=null);
 				MediaSuggestion ms = (MediaSuggestion) mediaSuggestionEvent.attachment;
-				System.out.println("Got suggestion " + ms);
+				//System.out.println("Got suggestion " + ms);
 				suggestions.add(ms);
 			}
 			
@@ -344,16 +345,16 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				} else {
 					searchResultsReady = false;
 					waitingForSearchResults = false;
-					System.out.println("No results from search for " + currentSearchTitle);
+				
 					
 				}
 				
 			} else { //add the suggestions
 				//we don't handle REQUESTs
 				if(mediaSearchResponse.getSubTypeVal() !=EventSubType.RESPONSE) return;
-				System.out.println(this.getLocalSphereID() + " got a search response!");
+				
 				if(mediaSearchResponse.attachment.equals(currentSearchTitle)) {
-					System.out.println("Result is relevant, adding to search results.");
+					
 					mediaSearchResponse.resetVisit();
 					mediaDeliveryNodes = mediaSearchResponse.getPath();
 					searchResults.add(SphereID.extractPath(mediaSearchResponse.getPath()));	
@@ -383,14 +384,15 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		
 		public synchronized void handleMediaDeliveryResponse(Event mediaDeliveryResponse) {
             try {
-            if(mediaDeliveryResponse.getSubTypeVal() == EventSubType.START)
-            {
+            if(mediaDeliveryResponse.getSubTypeVal() == EventSubType.START) {
+				
                 Object atch = mediaDeliveryResponse.getAttachment();
                 if(atch instanceof Vector)
                 {
                     Vector v = (Vector) atch;
                     String filename = v.elementAt(0).toString();
-                    int numEvents = Integer.parseInt(v.elementAt(1).toString());
+					System.out.println(getLocalSphereID() + ": starting media receipt of " + filename);
+					int numEvents = Integer.parseInt(v.elementAt(1).toString());
                     Vector vv = new Vector(3,0);
                     vv.addElement(numEvents);
                     File f= new File("media/");
@@ -407,7 +409,6 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
             }
             else if(mediaDeliveryResponse.getSubTypeVal() == EventSubType.RESPONSE)
             {
-				System.out.println("Got delivery response");
 				
 				Object atch = mediaDeliveryResponse.getAttachment();
                 if(atch == null)
@@ -417,18 +418,18 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                 }
                 else
                 {
-					System.out.println("Delivery attachment is not null");
+					//System.out.println("Delivery attachment is not null");
                     if(atch instanceof Vector)
                     {
-    						System.out.println("Extracting file from vector");
+    						//System.out.println("Extracting file from vector");
                             Vector v = (Vector) atch;
                             String filename = v.elementAt(0).toString();
                             int seqnum = Integer.parseInt(v.elementAt(1).toString());
-                            System.out.println("Received " + seqnum);
+                            //System.out.println("Received " + seqnum);
 							byte[] media = (byte[]) v.elementAt(2);
                             Vector info = (Vector) mediaContentMap.get(filename);
                             int numEventsLeft = Integer.parseInt(info.elementAt(0).toString());
-                            System.out.println("Got event piece " + numEventsLeft);
+                            //System.out.println("Got event piece " + numEventsLeft);
     						numEventsLeft--;
                             //System.out.println("Trying to write file of length " + newData.length);
                             DataOutputStream oos = (DataOutputStream) info.elementAt(2);
@@ -436,7 +437,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                             if(lastseqnumreceived == seqnum - 1)
                             {
                                 oos.write(media);
-								System.out.println("Recorded seqnum " + seqnum);
+								
                                 Object queue = info.elementAt(4);
                                 if(queue != null)
                                 {
@@ -503,14 +504,15 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 								if(Debug.on) Debug.println(moduleName,Debug.INFO,"Seqnum: " + seqnum);
 								if(Debug.on) Debug.println(moduleName,Debug.INFO,""+"Vector: "+((Vector) info.elementAt(4)));
                                 assert(info.elementAt(4) == null || ((Vector)info.elementAt(4)).isEmpty());
-    							System.out.println("wrote file to media/"+filename);
+								System.out.println(getLocalSphereID() + ": finished receiving " + filename);
+								
                                 oos.close();
                                 FileOutputStream fos = (FileOutputStream) info.elementAt(1);
                                 fos.close();
                                 String hostIP = getLocation(mediaDeliveryResponse.eventproducer);
-    							System.out.println("Caching file to " + SpherePrefs.getProperty("AudioOutputDevice"));
+    							
                                 SmartPartyUtils.cacheAudioFile(SpherePrefs.getProperty("AudioOutputDevice"),"media/" + filename,!hasPlayedSong);
-								System.out.println("Adding file to queue");
+								
     							songs.add(filename);
 								history.put(filename,1);
 								hasPlayedSong = true;

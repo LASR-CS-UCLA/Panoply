@@ -166,15 +166,15 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 		if(sh.getType()==EventReceiver.LOCATION_SPHERE) {
 			String candidate = (sh.getExternal().getGateway().getHostName()) +":"+ (sh.getExternal().getPort());
 		
-			System.out.println("Received membership event regarding location " + candidate);
-			System.out.println("CurrentLocAddr " + currentLocationAddr);
+			System.out.print(getLocalSphereID() + ": Just attached to location " + candidate);
+			System.out.println(", currentLocAddr " + currentLocationAddr);
 			if(candidate.equals(targetLocation) && !candidate.equals(currentLocationAddr)) {
 				Event disconnect = new Event();
 				disconnect.setType(EventType.MEMBERSHIP);
 				disconnect.setSubType(EventSubType.STOP);
 				disconnect.setAttachment(currentLocation);
 				sendMyEvent(disconnect);
-				System.out.println("Requesting disconnect from " + currentLocation);
+				System.out.println(getLocalSphereID() + ": Requesting disconnect from " + currentLocation);
 				currentLocation = sh.getSphereid().getReadablename();
 				currentLocationAddr = candidate;
 			} 
@@ -229,7 +229,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 		//TODO: fix this to do something more intelligent
 		
 		if(!locinfo[3].equals(currentLocationAddr) && !locinfo[3].equals(targetLocation)) {
-			System.out.println("Submitting Join Event " + locinfo[3] + "," + currentLocationAddr + ","+targetLocation);
+			System.out.println(getLocalSphereID() + ": Submitting Join Event " + locinfo[3] + "," + currentLocationAddr + ","+targetLocation);
 			sendMyEvent(new JoinEvent(new Network(locinfo[3])));
 			targetLocation = locinfo[3];
 		}
@@ -270,12 +270,10 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 	}
 	
 	protected void handleMediaSuggestionEvent(Event evt) {
-		System.out.println("Got media suggestion request from " + evt.eventproducer);
 		Hashtable history = (Hashtable) evt.getAttachment();
 		int numSuggestions = 3;
 		MediaSuggestion ms = new MediaSuggestion(mprefs.getSuggestions(history,numSuggestions),getLocalSphereID());
 		Event msresponse = new Event();
-		System.out.println("Creating response event");
 		msresponse.setType(EventType.APPLICATION);
 		msresponse.setSubType(EventSubType.RESPONSE);
 		msresponse.setUserType(SmartPartyLocationApplication.mediaSuggestion);
@@ -284,7 +282,6 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 		evt.resetVisit(); //reset the event
 		DirectedEvent de =  new DirectedEvent(msresponse,SphereID.extractPath(evt.getPath()));
         sendMyEvent (de);
-		System.out.println("Submitted suggestion response event");
 	}
 	
     /* Extract attachment from the event, which is a string containing a description of the requested media,
@@ -325,18 +322,18 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                         if(lastRem > 0)
                             numEvents++;
                         byte[] mediaBytes;
-                        System.out.println("Media is length " + mediaLength);
+                        
                         outEvt.setSubType(EventSubType.START);
                         Vector v = new Vector(2,0);
                         v.addElement(mediaDescriptor);
                         v.addElement(numEvents);
                         outEvt.setAttachment(v);
-                        System.out.println("Sending media");
+                        
                         sendMyEvent(outEvt);
                         int pos = 0;
                         for(int i=0;i<numEvents;i++)
                         {
-							System.out.println("Sending media delivery event " +i + " of " + numEvents);
+						
                             if(i == numEvents-1 && lastRem != 0)
                             {
                                 mediaBytes = new byte[lastRem];
@@ -380,14 +377,14 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
     }
     
 	protected void handleMediaSearchEvent(Event evt) {
-		System.out.println("handleMediaSearchEvent : got " + evt);
+		
 		
 		Event response = processMediaSearch(evt);
 
 		//if we have a response, package it up in a directed event
 		//and send back to the searcher
 		if(response!=null) {
-			System.out.println("Submitting search result for " + evt.attachment);
+		
 			evt.resetVisit();
 			DirectedEvent de = new DirectedEvent(response,SphereID.extractPath(evt.getPath()));
 			
