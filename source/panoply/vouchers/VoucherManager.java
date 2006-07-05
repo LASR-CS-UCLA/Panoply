@@ -570,12 +570,12 @@ public class VoucherManager extends EventReceiver implements Runnable
                     while(vst.hasMoreTokens())
                         vname = vname + ":" + vst.nextToken();
                     if(Debug.on) Debug.println(ModuleName,Debug.MOREINFO,"LOADED Voucher: " + vname);
-                    if(validVoucher(v,"",""))
+                    if(validSignVoucher(v,"","") && !voucherExpired(v))
                     {
                         vouchRep.put(vname,v);
                         pmHandle.oneNegThread().controller.recordCredentials(vname,v);
                     }
-                    else if(voucherExpired(v))
+                    else
                         destroyVoucher(vname,v);
                 }
             }
@@ -594,7 +594,6 @@ public class VoucherManager extends EventReceiver implements Runnable
     public static void storeVoucher(String name, Voucher v, boolean local)
     {
         try{
-            vouchRep.put(name,v);
             String dir = "";
             if(local)
                 dir = "vouchers/";
@@ -610,7 +609,10 @@ public class VoucherManager extends EventReceiver implements Runnable
             fos.close();
             try{
                 if(local)
+                {
+                    vouchRep.put(name,v);
                     pmHandle.oneNegThread().controller.recordCredentials(name,v);
+                }
             } catch(Exception e) {e.printStackTrace();}
         } catch(IOException ioe) {ioe.printStackTrace();}
     }
@@ -704,9 +706,11 @@ public class VoucherManager extends EventReceiver implements Runnable
         long vEDate = retv.getEndDateAndTimeAsLong();
         if((currDate < vSDate) || (currDate > vEDate))
         {
-            Voucher exp = vouchRep.remove(name);
             if(currDate > vEDate)
+            {
+                Voucher exp = vouchRep.remove(name);
                 destroyVoucher(name,exp);
+            }
             return null;
         }
         return retv;
