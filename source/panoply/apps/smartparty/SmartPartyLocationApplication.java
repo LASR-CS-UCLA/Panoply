@@ -14,6 +14,7 @@ import java.util.Timer;
 import java.util.TimerTask;
 import java.util.Vector;
 import java.util.concurrent.LinkedBlockingQueue;
+import jpl.fli.module_t;
 import panoply.event.DirectedEvent;
 import panoply.event.Event;
 import panoply.event.EventMatcher;
@@ -55,12 +56,16 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	boolean waitingForDeliveryResponse = false;
 	boolean deliveryResponseReady = false;
 	boolean needsNewSong = false;
+	boolean hasPlayedSong = false;
 	
 	static String currentSearchTitle;
 	Hashtable lastPicks = new Hashtable();
 	Vector members = new Vector();
 	Timer timer = new Timer("SPLA Timer",true);
     static Hashtable mediaContentMap = new Hashtable();
+	
+	AudioPlayingThread apt;
+	AudioQueueThread aqt;
 	
 	public SmartPartyLocationApplication() {
 		super();
@@ -70,8 +75,8 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		eventQueue = new LinkedBlockingQueue();
 		EventMatcher ed = EventMatcher.createEventMatcher(new int[] {EventType.MEMBERSHIP}, new String[] {"MediaSuggestion","MediaSearch","MediaDelivery", "MediaControl"});            
         sendMyEvent (new RegistryEvent(ed));
-		AudioPlayingThread apt = new AudioPlayingThread(this);
-		AudioQueueThread aqt = new AudioQueueThread(this);
+		apt = new AudioPlayingThread(this);
+		aqt = new AudioQueueThread(this);
 		new Thread(apt).start();
 		new Thread(aqt).start();
 		new Thread(this).start();
@@ -204,9 +209,14 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				System.out.println(getLocalSphereID()+ " Members : " + members.size());
 			}
 			else if (evt.getSubTypeVal() == EventSubType.UNREGISTER) {
+				boolean membersWasEmpty = members.size() == 0 ? true : false;
 				System.out.println(getLocalSphereID() + " unregistering " + evt.getAttachment());
 				members.remove(evt.getAttachment());
 				System.out.println(getLocalSphereID() + " Members : " + members.size());
+				if(members.size() == 0 && !membersWasEmpty) { //last member left
+					apt.fadeOut();
+					hasPlayedSong = false;
+				}
 			}
 		}
 	
@@ -489,11 +499,12 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                                 fos.close();
                                 String hostIP = getLocation(mediaDeliveryResponse.eventproducer);
     							System.out.println("Caching file to " + SpherePrefs.getProperty("AudioOutputDevice"));
-                                SmartPartyUtils.cacheAudioFile(SpherePrefs.getProperty("AudioOutputDevice"),"media/" + filename);
-    							System.out.println("Adding file to queue");
+                                SmartPartyUtils.cacheAudioFile(SpherePrefs.getProperty("AudioOutputDevice"),"media/" + filename,!hasPlayedSong);
+								System.out.println("Adding file to queue");
     							songs.add(filename);
 								history.put(filename,1);
-    							needsNewSong=false;
+								hasPlayedSong = true;
+								needsNewSong=false;
 								waitingForDeliveryResponse = false;
                                 mediaContentMap.remove(filename);
                             }
@@ -605,6 +616,7 @@ class AudioQueueThread implements Runnable {
 class AudioPlayingThread implements Runnable {
 	SmartPartyLocationApplication spla;
 	boolean running = true;
+	boolean isPlaying = false;
 	//Queue 
 	public AudioPlayingThread(SmartPartyLocationApplication spla) {
 		this.spla = spla;	
@@ -620,8 +632,21 @@ class AudioPlayingThread implements Runnable {
 			
 			if(spla.members.size()>0 && !spla.songs.isEmpty()) {
 				String nextSong = (String) spla.songs.poll();
-				System.out.println("AudioThread playing " + nextSong);
+			synchronized(this) {
+				isPlaying = true;
+			}
 				SmartPartyUtils.playRemoteAudio(nextSong,SpherePrefs.getProperty("AudioOutputDevice"));
+				isPlaying = false;
+			}
+		}
+	}
+	
+	public void fadeOut() {
+		
+		synchronized(this) {
+			if(isPlaying) {
+				if(Debug.on) Debug.println("AudioPlayingThread", Debug.INFO,"Fading out audio");
+				SmartPartyUtils.fadeOutAudio(SpherePrefs.getProperty("AudioOutputDevice"));
 			}
 		}
 	}

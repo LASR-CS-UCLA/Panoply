@@ -10,13 +10,16 @@ import java.io.OutputStream;
 public class SmartPartyUtils {
 
 
-    public static void cacheAudioFile(String targetHost, String filename)
+    public static void cacheAudioFile(String targetHost, String filename, boolean first)
     {
         String mediaPath = "";
         Runtime rt = Runtime.getRuntime();
         Process p = null;
         try {
-                p = rt.exec("scp " + filename +" "+ targetHost + ":/mnt/");
+				if(first)
+					p = rt.exec("scp -c arcfour " + filename +" "+ targetHost + ":/mnt/");
+				else
+					p = rt.exec("scp -c 3des " + filename +" "+ targetHost + ":/mnt/");
                 p.waitFor();
                 InputStream is = p.getInputStream();
                 BufferedReader br = new BufferedReader(new InputStreamReader(is));
@@ -52,9 +55,19 @@ public class SmartPartyUtils {
 		
 	}
 
+	public static void fadeOutAudio(String targetHost) {
+		Runtime rt = Runtime.getRuntime();
+		
+		try {
+			rt.exec("ssh " + targetHost + "/mnt/fadeOut");
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+	}
+	
 	public static void main(String args[]) {
 		System.out.println("Starting to play song " + args[0] + " at host " + args[1]);
-		cacheAudioFile(args[1],args[0]);
+		cacheAudioFile(args[1],args[0],true);
 		playRemoteAudio(args[0],args[1]);
 		
 	}
