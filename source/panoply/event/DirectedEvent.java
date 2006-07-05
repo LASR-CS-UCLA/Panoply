@@ -58,6 +58,10 @@ public class DirectedEvent extends Event {
         return next;
     }
     
+    public SphereID destination() {
+        return (SphereID) address.elementAt(0);
+    }
+    
     public void dumpAddress() {
         if(Debug.on) Debug.println("DirectedEvent",Debug.DETAIL,"Address is of length " + address.size());
             for(int i = 0;i < address.size();i++)
