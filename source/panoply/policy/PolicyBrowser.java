@@ -83,6 +83,7 @@ public class PolicyBrowser extends SphereApp implements Runnable {
 
     private void init()
     {
+        setAppName(getAppName());
         initialize(this);
         // register for policy events
         Event evt = new Event();
