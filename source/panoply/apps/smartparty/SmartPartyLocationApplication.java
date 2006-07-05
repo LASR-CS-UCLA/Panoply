@@ -47,6 +47,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	Vector suggestions = new Vector();
 	Vector searchResults = new Vector();
 	Hashtable history = new Hashtable();
+	Vector mediaDeliveryNodes;
 	
 	long time = 0;
 	boolean waitingForSuggestions = false;
@@ -219,6 +220,11 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 					System.out.println("Faded out");
 					hasPlayedSong = false;
 				}
+				
+				if(mediaDeliveryNodes!=null && mediaDeliveryNodes.contains(((SphereHandle) evt.getAttachment()).getSphereid()) && waitingForDeliveryResponse) {
+					//our media provider left, reset delivery response flag
+					waitingForDeliveryResponse = false;
+				}
 			}
 		}
 	
@@ -349,6 +355,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				if(mediaSearchResponse.attachment.equals(currentSearchTitle)) {
 					System.out.println("Result is relevant, adding to search results.");
 					mediaSearchResponse.resetVisit();
+					mediaDeliveryNodes = mediaSearchResponse.getPath();
 					searchResults.add(SphereID.extractPath(mediaSearchResponse.getPath()));	
 				}
 	
