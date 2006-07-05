@@ -52,7 +52,12 @@ public class SphereID implements Serializable {
         StringTokenizer st = new StringTokenizer(name,":");
         readablename = st.nextToken();
         if(full)
-            sphereVMID = st.nextToken();
+        {
+            String vmid = st.nextToken();
+            while(st.hasMoreTokens())
+                vmid = vmid + ":" + st.nextToken();
+            sphereVMID = vmid;
+        }
         else
         {
             if(sphereVMID == null) {

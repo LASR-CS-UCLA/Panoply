@@ -122,6 +122,7 @@ public class SmartPartyInitApp extends SphereApp {
                                     if(destid.equals(shsid) || destid.getReadablename().equals(shsid.getReadablename()))
                                     {
                                         PolicyEvent pe = new PolicyEvent(new EventSubType(EventSubType.REGISTER));
+                                        pe.setAttachment(v);
                                         DirectedEvent de = new DirectedEvent(pe,new SphereID[]{shsid});
                                         sendMyEvent(de);
                                         sentEvent = true;
@@ -168,7 +169,7 @@ public class SmartPartyInitApp extends SphereApp {
         String sDate = (new String(readLine())).trim();
         StringTokenizer st = new StringTokenizer(sDate,"/");
         int year = Integer.parseInt(st.nextToken());
-        int month = Integer.parseInt(st.nextToken());
+        int month = Integer.parseInt(st.nextToken()) - 1;
         int day = Integer.parseInt(st.nextToken());
         int hour = Integer.parseInt(st.nextToken());
         int minute = Integer.parseInt(st.nextToken().trim());
@@ -178,7 +179,7 @@ public class SmartPartyInitApp extends SphereApp {
         String eDate = (new String(readLine())).trim();
         st = new StringTokenizer(eDate,"/");
         year = Integer.parseInt(st.nextToken());
-        month = Integer.parseInt(st.nextToken());
+        month = Integer.parseInt(st.nextToken()) - 1;
         day = Integer.parseInt(st.nextToken());
         hour = Integer.parseInt(st.nextToken());
         minute = Integer.parseInt(st.nextToken());
@@ -218,7 +219,7 @@ public class SmartPartyInitApp extends SphereApp {
             for(int i=0;i<nguests;i++)
             {
                 System.out.print("Enter Guest " + i + " Sphere Name: ");
-                gids[i] = new SphereID((new String(readLine())).trim());
+                gids[i] = new SphereID((new String(readLine())).trim(),true);
                 System.out.print("Enter Voucher Description: ");
                 String descString =  (new String(readLine())).trim();
                 spia.createInvitationVoucher(mac,essid,joinInfo,key,gids[i],startDate,endDate, descString);

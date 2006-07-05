@@ -162,7 +162,10 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
                 else if(prefix.equals("G"))
                 {
                     n.setNetworkType(Network.IEEE80211);
-                    n.addGroup(st.nextToken());
+                    String gname = st.nextToken();
+                    while(st.hasMoreTokens())
+                        gname = gname + ":" + st.nextToken();
+                    n.addGroup(gname);
                 }
                 n.setApps(apps);
                 nets.addElement(n);
