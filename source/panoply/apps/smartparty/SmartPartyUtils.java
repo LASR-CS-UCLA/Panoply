@@ -62,7 +62,7 @@ public class SmartPartyUtils {
 				Runtime rt = Runtime.getRuntime();
 				
 				try {
-					Process p =rt.exec("ssh " + host + "/mnt/fadeOut");
+					Process p =rt.exec("ssh " + host + " /mnt/fadeOut");
 					p.waitFor();
 				} catch (IOException e) {
 					e.printStackTrace();
