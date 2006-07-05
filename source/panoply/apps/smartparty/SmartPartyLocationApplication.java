@@ -173,7 +173,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 						}
 						handleMembershipEvent(evt);
 					} else if(evt.getTypeVal() == EventType.APPLICATION) {
-						System.out.println("Received APP event " + evt);
+						//System.out.println("Received APP event " + evt);
 						//evt.dumpPath();
 						String userType = evt.getUserType();
 						assert(userType!=null);
@@ -200,21 +200,23 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 					for(int j = 0; j<relations[1].length; j++) { 
 						if(!members.contains(relations[1][j]))
 							members.add(relations[1][j]);
-						System.out.println("Members : " + members.size());
+						//System.out.println("Members : " + members.size());
 						//System.out.println("Relation ("+i+","+j+"): "+relations[i][j]);
 					}
 			} else if(evt.getSubTypeVal() == EventSubType.REGISTER) {
-				System.out.println(getLocalSphereID()+ " found a member " + evt.getAttachment());
+				//System.out.println(getLocalSphereID()+ " found a member " + evt.getAttachment());
 				members.add(evt.getAttachment());
 				System.out.println(getLocalSphereID()+ " Members : " + members.size());
 			}
 			else if (evt.getSubTypeVal() == EventSubType.UNREGISTER) {
 				boolean membersWasEmpty = members.size() == 0 ? true : false;
-				System.out.println(getLocalSphereID() + " unregistering " + evt.getAttachment());
+				//System.out.println(getLocalSphereID() + " unregistering " + evt.getAttachment());
 				members.remove(evt.getAttachment());
 				System.out.println(getLocalSphereID() + " Members : " + members.size());
 				if(members.size() == 0 && !membersWasEmpty) { //last member left
+					System.out.println("Fading out");				
 					apt.fadeOut();
+					System.out.println("Faded out");
 					hasPlayedSong = false;
 				}
 			}
@@ -636,7 +638,9 @@ class AudioPlayingThread implements Runnable {
 			synchronized(this) {
 				isPlaying = true;
 			}
+				System.out.println("Playing song");
 				SmartPartyUtils.playRemoteAudio(nextSong,SpherePrefs.getProperty("AudioOutputDevice"));
+				System.out.println("Done playing song");
 				isPlaying = false;
 			}
 		}

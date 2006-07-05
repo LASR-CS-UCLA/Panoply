@@ -67,7 +67,9 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 	private static String DefaultDatabaseDirName = "./";
     private static final long MAXMEDIASIZE = 1024*1024;    // Maximum number of bytes of media that can be set as an event attachment
 	String currentLocation = null;
+	String currentLocationAddr = null;
 	String targetLocation = null;
+	
 	LinkedBlockingQueue queue = new LinkedBlockingQueue();
 	MediaPrefs mprefs;
     Hashtable<String,String> mediaMap = new Hashtable<String,String>();
@@ -163,7 +165,9 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 		if(sh.getType()==EventReceiver.LOCATION_SPHERE) {
 			String candidate = (sh.getExternal().getGateway().getHostName()) +":"+ (sh.getExternal().getPort());
 		
-			if(candidate.equals(targetLocation)) {
+			System.out.println("Received membership event regarding location " + candidate);
+			System.out.println("CurrentLocAddr " + currentLocationAddr);
+			if(candidate.equals(targetLocation) && !candidate.equals(currentLocationAddr)) {
 				Event disconnect = new Event();
 				disconnect.setType(EventType.MEMBERSHIP);
 				disconnect.setSubType(EventSubType.STOP);
@@ -171,9 +175,8 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 				sendMyEvent(disconnect);
 				System.out.println("Requesting disconnect from " + currentLocation);
 				currentLocation = sh.getSphereid().getReadablename();
-			} else {
-				System.out.println(candidate + " does not equals " + targetLocation);
-			}
+				currentLocationAddr = candidate;
+			} 
 		}
 		
 	}
@@ -224,9 +227,11 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 		if(locinfo[3]==null) return; //NO location
 		//TODO: fix this to do something more intelligent
 		
-		
-		sendMyEvent(new JoinEvent(new Network(locinfo[3])));
-		targetLocation = locinfo[3];
+		if(locinfo[3]!=currentLocationAddr && locinfo[3]!=targetLocation) {
+			System.out.println("Submitting Join Event " + locinfo[3] + "," + currentLocationAddr + ","+targetLocation);
+			sendMyEvent(new JoinEvent(new Network(locinfo[3])));
+			targetLocation = locinfo[3];
+		}
 	}
 	
 

@@ -811,13 +811,13 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 							winningVote = votes;
 							winners.clear();
 							winners.add(TheVoid);
-							System.out.println("Void Winner: " + loc + "," + winningVote);
+							if(Debug.on) Debug.print(ModuleName,Debug.INFO,"Void Winner: " + loc + "," + winningVote);
 						}
 				} else {
 					winningVote = votes;
 					winners.clear();
 					winners.add(loc);
-					System.out.println("Non-void Winner: " + loc + "," + winningVote);
+					if(Debug.on) Debug.print(ModuleName,Debug.INFO,"Non-void Winner: " + loc + "," + winningVote);
 				}
 			} else if (votes == winningVote) {
 				winners.add(loc);
