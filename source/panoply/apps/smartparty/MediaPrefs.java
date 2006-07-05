@@ -5,6 +5,7 @@ import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.util.Hashtable;
 import java.util.Vector;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.SortedVector;
@@ -42,12 +43,12 @@ public class MediaPrefs {
 		} catch (IOException ie) { ie.printStackTrace(); }
 	}
 	
-	Vector<String> getSuggestions(Vector<String> history, int numSuggestions) {
+	Vector<String> getSuggestions(Hashtable history, int numSuggestions) {
 		int ourSuggestions = 0;
 		int ctr = 0;
 		Vector<String> suggestions = new Vector();
 		while(ourSuggestions<numSuggestions && ctr < prefs.size()) {
-			if(!history.contains(prefs.elementAt(ctr).name)) {
+			if(!history.containsKey(prefs.elementAt(ctr).name)) {
 				suggestions.add(prefs.elementAt(ctr).name);
 				System.out.println("Suggesting " + prefs.elementAt(ctr).name);
 				ourSuggestions++;
