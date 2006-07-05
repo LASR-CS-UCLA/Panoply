@@ -560,7 +560,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 			
 			//No clear winner, pick the top suggestion, taking turns
 			for(int i = 0;i<suggestions.size();i++) {
-				removeDuplicates(suggestions.elementAt(i));
+				//removeDuplicates(suggestions.elementAt(i));
 				if(suggestions.size()==0) continue;
 				candidate = suggestions.elementAt(i);
 				candidatePicks = (Integer) lastPicks.get(candidate.producerid);

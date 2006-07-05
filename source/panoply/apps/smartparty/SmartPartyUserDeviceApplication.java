@@ -162,6 +162,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 	public void handleMembershipRegistryEvent(Event evt) {
 		SphereHandle sh = (SphereHandle) evt.attachment;
 		
+		//TODO: verify that this is a smart party location
 		if(sh.getType()==EventReceiver.LOCATION_SPHERE) {
 			String candidate = (sh.getExternal().getGateway().getHostName()) +":"+ (sh.getExternal().getPort());
 		
@@ -227,7 +228,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 		if(locinfo[3]==null) return; //NO location
 		//TODO: fix this to do something more intelligent
 		
-		if(locinfo[3]!=currentLocationAddr && locinfo[3]!=targetLocation) {
+		if(!locinfo[3].equals(currentLocationAddr) && !locinfo[3].equals(targetLocation)) {
 			System.out.println("Submitting Join Event " + locinfo[3] + "," + currentLocationAddr + ","+targetLocation);
 			sendMyEvent(new JoinEvent(new Network(locinfo[3])));
 			targetLocation = locinfo[3];
