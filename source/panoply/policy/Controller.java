@@ -345,14 +345,26 @@ public class Controller
             pEngine.addStatement("request(member,r)");
     }
     
-    String removeApostrophes(String s)
+    String removeApostrophes(String ss)
     {
+        String s = new String(ss);
         if(s.startsWith("'"))
             s = s.substring(1);
         int len = s.length() - 1;
         if(s.endsWith("'"))
             s = s.substring(0,len);
         return s;
+    }
+    
+    public String voucherCertificate(Voucher v)
+    {
+        byte[] carr = v.getSubField(VoucherOptions.CERTIFICATE);
+        if(carr == null)
+            return null;
+        String cert = new String(carr);
+        cert = pEngine.getArgument(cert,1);
+        cert = removeApostrophes(cert);
+        return cert;
     }
     
     public void recordCredentials(String name, Object cred)
@@ -438,6 +450,7 @@ public class Controller
     
     public void expungeCredentials(String name, Object cred)
     {
+        name = removeApostrophes(name);
         if(cred instanceof Voucher)
         {
             Voucher v = (Voucher) cred;
@@ -1271,7 +1284,7 @@ public class Controller
                 }
                 else
                 {   // <name> <voucher-name> || <name> <vouchee-name> (<name> determined by PolicyEngine query)
-                    Voucher v = VoucherManager.retreiveVoucher(vname);
+                    Voucher v = VoucherManager.retreiveVoucher(removeApostrophes(vname));
                     if(v != null)
                     {
                         LocationVoucher lv = (LocationVoucher) v;
@@ -1290,7 +1303,7 @@ public class Controller
                 // 4:<name> <voucher-name> <vouchee-name> <duration>
                 // (<name> determined by PolicyEngine query)
                 String vname = pEngine.getArgument(ext,1);
-                Voucher v = VoucherManager.retreiveVoucher(vname);
+                Voucher v = VoucherManager.retreiveVoucher(removeApostrophes(vname));
                 if(v != null)
                 {
                     LocationVoucher lv = (LocationVoucher) v;
@@ -1345,7 +1358,7 @@ public class Controller
                 else
                 {   // <name> <group-name <voucher-name> || <name> <group-name> <vouchee-name>
                     // (<name> determined by PolicyEngine query)
-                    Voucher v = VoucherManager.retreiveVoucher(vname);
+                    Voucher v = VoucherManager.retreiveVoucher(removeApostrophes(vname));
                     if(v != null)
                     {
                         SocialVoucher sv = (SocialVoucher) v;
@@ -1365,7 +1378,7 @@ public class Controller
                 // 5:<name> <group-name> <voucher-name> <vouchee-name> <duration>
                 // (<name> determined by PolicyEngine query)
                 String vname = pEngine.getArgument(ext,1);
-                Voucher v = VoucherManager.retreiveVoucher(vname);
+                Voucher v = VoucherManager.retreiveVoucher(removeApostrophes(vname));
                 if(v != null)
                 {
                     SocialVoucher sv = (SocialVoucher) v;
@@ -1745,11 +1758,11 @@ public class Controller
                 {
                     LocationVoucher lv = new LocationVoucher((byte[])pel, true);
                     QueryResult qr = pEngine.queryResult("","negotiator('" + negThreadName + "',P)");
-                    String negID = qr.result[0].get("P").toString();
+                    String negID = removeApostrophes(qr.result[0].get("P").toString());
                     if(art == 1)
                     {   // <name>
                         qr = pEngine.queryResult("","localSphereID(P)");
-                        String locID = qr.result[0].get("P").toString();
+                        String locID = removeApostrophes(qr.result[0].get("P").toString());
                         byte[] lvbytes = new byte[((byte[])pel).length];
                         for(int j=0;j<((byte[])pel).length;j++)
                             lvbytes[j] = ((byte[])pel)[j];
@@ -1772,13 +1785,13 @@ public class Controller
                                 vname = pEngine.getArgument(unist,1);
                             }
                             recordCredentials(vname,lv);
-                            VoucherManager.storeVoucher(vname,lv,true);
+                            VoucherManager.storeVoucher(removeApostrophes(vname),lv,true);
                             return true;
                         }
                     }
                     else if(art == 2)
                     {
-                        String verID = pEngine.getArgument(req,2);
+                        String verID = removeApostrophes(pEngine.getArgument(req,2));
                         String lver = new String(lv.getVoucherID());
                         String lvee = new String(lv.getVoucheeID());
                         boolean ret = false;
@@ -1806,7 +1819,7 @@ public class Controller
                             } catch(NumberFormatException nfe) {return false;}
                             // <name> <duration>
                             qr = pEngine.queryResult("","localSphereID(P)");
-                            String locID = qr.result[0].get("P").toString();
+                            String locID = removeApostrophes(qr.result[0].get("P").toString());
                             byte[] lvbytes = new byte[((byte[])pel).length];
                             for(int j=0;j<((byte[])pel).length;j++)
                                 lvbytes[j] = ((byte[])pel)[j];
@@ -1829,7 +1842,7 @@ public class Controller
                                     vname = pEngine.getArgument(unist,1);
                                 }
                                 recordCredentials(vname,lv);
-                                VoucherManager.storeVoucher(vname,lv,true);
+                                VoucherManager.storeVoucher(removeApostrophes(vname),lv,true);
                                 return true;
                             }
                         }
@@ -1844,7 +1857,8 @@ public class Controller
                             dur = Long.parseLong(third);
                         } catch(NumberFormatException nfe)
                         {   // <name> <voucher-name> <vouchee-name>
-                            ret = VoucherManager.validVoucher(lv,third,pEngine.getArgument(req,2));
+                            ret = VoucherManager.validVoucher(lv,removeApostrophes(third),
+                                    removeApostrophes(pEngine.getArgument(req,2)));
                             if(ret)
                             {
                                 String vname = pEngine.getArgument(req,1);
@@ -1859,7 +1873,7 @@ public class Controller
                             }
                             return ret;
                         }
-                        String verID = pEngine.getArgument(req,2);
+                        String verID = removeApostrophes(pEngine.getArgument(req,2));
                         String lver = new String(lv.getVoucherID());
                         String lvee = new String(lv.getVoucheeID());
                         if(lvee.equals(negID))              // <name> <voucher-name> <duration>
@@ -1885,8 +1899,8 @@ public class Controller
                     }
                     else if(art == 4)
                     {   // <name> <voucher-name> <vouchee-name> <duration>
-                        String verID = pEngine.getArgument(req,2);
-                        String veeID = pEngine.getArgument(req,3);
+                        String verID = removeApostrophes(pEngine.getArgument(req,2));
+                        String veeID = removeApostrophes(pEngine.getArgument(req,3));
                         boolean ret = VoucherManager.validVoucher(lv,veeID,verID);
                         long vdur = lv.getEndDateAndTimeAsLong() - lv.getStartDateAndTimeAsLong();
                         long dur = Long.parseLong(pEngine.getArgument(req,4));
@@ -1920,11 +1934,11 @@ public class Controller
                 {
                     SocialVoucher sv = new SocialVoucher((byte[])pel, true);
                     QueryResult qr = pEngine.queryResult("","negotiator('" + negThreadName + "',P)");
-                    String negID = qr.result[0].get("P").toString();
+                    String negID = removeApostrophes(qr.result[0].get("P").toString());
                     if(art == 2)
                     {   // <name>
                         qr = pEngine.queryResult("","localSphereID(P)");
-                        String locID = qr.result[0].get("P").toString();
+                        String locID = removeApostrophes(qr.result[0].get("P").toString());
                         byte[] svbytes = new byte[((byte[])pel).length];
                         for(int j=0;j<((byte[])pel).length;j++)
                             svbytes[j] = ((byte[])pel)[j];
@@ -1947,13 +1961,13 @@ public class Controller
                                 vname = pEngine.getArgument(unist,1);
                             }
                             recordCredentials(vname,sv);
-                            VoucherManager.storeVoucher(vname,sv,true);
+                            VoucherManager.storeVoucher(removeApostrophes(vname),sv,true);
                             return true;
                         }
                     }
                     if(art == 3)
                     {
-                        String verID = pEngine.getArgument(req,3);
+                        String verID = removeApostrophes(pEngine.getArgument(req,3));
                         String lver = new String(sv.getVoucherID());
                         String lvee = new String(sv.getVoucheeID());
                         boolean ret = false;
@@ -1987,7 +2001,7 @@ public class Controller
                             } catch(NumberFormatException nfe) {return false;}
                             // <name> <group> <duration>
                             qr = pEngine.queryResult("","localSphereID(P)");
-                            String locID = qr.result[0].get("P").toString();
+                            String locID = removeApostrophes(qr.result[0].get("P").toString());
                             byte[] svbytes = new byte[((byte[])pel).length];
                             for(int j=0;j<((byte[])pel).length;j++)
                                 svbytes[j] = ((byte[])pel)[j];
@@ -2013,7 +2027,7 @@ public class Controller
                                     vname = pEngine.getArgument(unist,1);
                                 }
                                 recordCredentials(vname,sv);
-                                VoucherManager.storeVoucher(vname,sv,true);
+                                VoucherManager.storeVoucher(removeApostrophes(vname),sv,true);
                                 return true;
                             }
                         }
@@ -2032,7 +2046,8 @@ public class Controller
                             if((pEngine.getPredName(opq)).equals("socialSphere"))
                                 if(!((pEngine.getArgument(opq,1)).equals(pEngine.getArgument(req,2))))
                                     return false;
-                            ret = VoucherManager.validVoucher(sv,third,pEngine.getArgument(req,3));
+                            ret = VoucherManager.validVoucher(sv,removeApostrophes(third),
+                                    removeApostrophes(pEngine.getArgument(req,3)));
                             if(ret)
                             {
                                 String vname = pEngine.getArgument(req,1);
@@ -2047,7 +2062,7 @@ public class Controller
                             }
                             return ret;
                         }
-                        String verID = pEngine.getArgument(req,3);
+                        String verID = removeApostrophes(pEngine.getArgument(req,3));
                         String lver = new String(sv.getVoucherID());
                         String lvee = new String(sv.getVoucheeID());
                         if(lvee.equals(negID))              // <name> <group-name> <voucher-name> <duration>
@@ -2073,8 +2088,8 @@ public class Controller
                     }
                     else if(art == 5)
                     {   // <name> <group-name> <voucher-name> <vouchee-name> <duration>
-                        String verID = pEngine.getArgument(req,3);
-                        String veeID = pEngine.getArgument(req,4);
+                        String verID = removeApostrophes(pEngine.getArgument(req,3));
+                        String veeID = removeApostrophes(pEngine.getArgument(req,4));
                         boolean ret = VoucherManager.validVoucher(sv,veeID,verID);
                         long vdur = sv.getEndDateAndTimeAsLong() - sv.getStartDateAndTimeAsLong();
                         long dur = Long.parseLong(pEngine.getArgument(req,5));
