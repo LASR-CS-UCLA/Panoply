@@ -177,6 +177,10 @@ public class VoucherManager extends EventReceiver implements Runnable
     {
         String vsrc = new String(v.getVoucherID());
         String vdst = new String(v.getVoucheeID());
+        SphereID localsphereid = smObject.sid;
+        // Temporary placeholder for the situation when I don't possess the public key of the voucher signer 
+        if(!(localsphereid.getFullname().equals(vsrc)))
+            return true;
         PublicKey puk = null;
         KeyStore ks = null;
         FileInputStream fis = null;
@@ -231,6 +235,10 @@ public class VoucherManager extends EventReceiver implements Runnable
         long vEDate = v.getEndDateAndTimeAsLong();
         if((currDate < vSDate) || (currDate > vEDate))
             return false;
+        SphereID localsphereid = smObject.sid;
+        // Temporary placeholder for the situation when I don't possess the public key of the voucher signer 
+        if(!(localsphereid.getFullname().equals(vsrc)))
+            return true;
         PublicKey puk = null;
         KeyStore ks = null;
         FileInputStream fis = null;

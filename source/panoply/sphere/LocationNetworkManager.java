@@ -138,8 +138,10 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
             {
                 Vector netinfo = (Vector)(netlist.elementAt(i));
                 String essid = (netinfo.elementAt(0)).toString();
-                if(!(essid.equals(ess)))
-                    continue;
+                // Observed essid need not be the one we want to connect to.
+                // The intended network SSID is specified in the voucher.
+                /*if(!(essid.equals(ess)))
+                    continue;*/
                 byte[] nkey = (byte[])(netinfo.elementAt(1));
                 String joinid = (netinfo.elementAt(2)).toString();
                 Vector apps = (Vector)(netinfo.elementAt(3));
