@@ -26,16 +26,18 @@ import java.util.concurrent.PriorityBlockingQueue;
 
 import panoply.event.DirectedEvent;
 import panoply.event.Event;
+import panoply.event.EventReceiver;
 import panoply.event.EventSubType;
 import panoply.event.EventType;
 import panoply.event.PolicyEvent;
+import panoply.event.RegistryEvent;
 import panoply.policy.PolicyManager;
 import panoply.sphere.SphereHandle;
 import panoply.sphere.SphereID;
 import panoply.sphere.SphereManager;
 import panoply.utils.debug.Debug;
 
-public class VoucherManager
+public class VoucherManager extends EventReceiver implements Runnable
 {
     static final String ModuleName = "VoucherManager";
     static final String APPDELIM = ":";
@@ -91,10 +93,16 @@ public class VoucherManager
                                 SphereID destsid = new SphereID(destid,true);
                                 if(destsid.equals(shsid) || destsid.getReadablename().equals(shsid.getReadablename()))
                                 {
-                                    if(validVoucher(v,"",""))
+                                    boolean validity = validSignVoucher(v,"","");
+                                    validity = validity && !voucherExpired(v);
+                                    if(validity)
                                     {
                                         PolicyEvent pe = new PolicyEvent(new EventSubType(EventSubType.REGISTER));
+                                        pe.setAttachment(v);
                                         DirectedEvent de = new DirectedEvent(pe,new SphereID[]{shsid});
+                                        if(Debug.on)
+                                            Debug.println(ModuleName, Debug.MOREINFO, "Delivering voucher " + vouchers[i] +
+                                                    "to " + shsid);
                                         smObject.queueEvent(de);
                                     }
                                     fname.delete();
@@ -161,8 +169,57 @@ public class VoucherManager
         long currDate = (new Date()).getTime();
         long vEDate = v.getEndDateAndTimeAsLong();
         if(currDate > vEDate)
+            return true;
+        return false;
+    }
+    
+    public static boolean validSignVoucher(Voucher v, String loc, String neg)
+    {
+        String vsrc = new String(v.getVoucherID());
+        String vdst = new String(v.getVoucheeID());
+        PublicKey puk = null;
+        KeyStore ks = null;
+        FileInputStream fis = null;
+        String als = "";
+        try {
+            ks = KeyStore.getInstance(KeyStore.getDefaultType());
+            try {
+                try {
+                    fis = new FileInputStream("PanoplyKeyStore");
+                    ks.load(fis, spherePassword);
+                } catch (FileNotFoundException fnfe) {
+                        try {
+                            ks.load(null, null);
+                        } catch (IOException ie) {
+                            ie.printStackTrace();
+                        }
+                    }
+                } catch (java.security.cert.CertificateException ce) {
+                    ce.printStackTrace();
+                } finally {
+                    if (fis != null)
+                        fis.close();
+                }
+                Enumeration e = ks.aliases();
+                if(e.hasMoreElements())
+                    als = (e.nextElement()).toString();
+                Certificate[] cert = ks.getCertificateChain(als);
+                puk = cert[0].getPublicKey();
+        } catch (NoSuchAlgorithmException NSAE) {
+            if(Debug.on) Debug.println(ModuleName,Debug.WARNING,"SSLContext cannot find JSSE protocols!");
+            NSAE.printStackTrace();
+        } catch (KeyStoreException kse) {
+            kse.printStackTrace();
+        } catch (IOException ioe) {
+            ioe.printStackTrace();
+        }
+        if(loc.equals("") && neg.equals(""))
+            if(v.verify(puk))
+                return true;
+        if(vsrc.equals(neg) && vdst.equals(loc) && v.verify(puk))
+            return true;
+        else
             return false;
-        return true;
     }
     
     public static boolean validVoucher(Voucher v, String loc, String neg)
@@ -313,10 +370,15 @@ public class VoucherManager
         addNetworkInfoToVoucher(sv,spname,mac,essid,wpaKey,joinid,relevantapps,usertext);
         if(joinid.startsWith("G:"))
         {
-            StringTokenizer st = new StringTokenizer(joinid);
+            StringTokenizer st = new StringTokenizer(joinid,":");
             st.nextToken();
-            sv.appendSubField(VoucherOptions.CERTIFICATE,new String("socialSphere('" + st.nextToken() + "')").getBytes());
+            String gname = st.nextToken();
+            while(st.hasMoreTokens())
+                gname = gname + ":" + st.nextToken();
+            sv.appendSubField(VoucherOptions.CERTIFICATE,new String("socialSphere('" + gname + "')").getBytes());
         }
+        else
+            sv.appendSubField(VoucherOptions.CERTIFICATE,new String("socialSphere('" + ver.toString() + "')").getBytes());
         sv = (SocialVoucher) signVoucher(sv);
         return sv;
     }
@@ -329,10 +391,15 @@ public class VoucherManager
         addNetworkInfoToVoucher(sv,spname,mac,essid,wpaKey,joinid,relevantapps,usertext);
         if(joinid[0].startsWith("G:"))
         {
-            StringTokenizer st = new StringTokenizer(joinid[0]);
+            StringTokenizer st = new StringTokenizer(joinid[0],":");
             st.nextToken();
-            sv.appendSubField(VoucherOptions.CERTIFICATE,new String("socialSphere('" + st.nextToken() + "')").getBytes());
+            String gname = st.nextToken();
+            while(st.hasMoreTokens())
+                gname = gname + ":" + st.nextToken();
+            sv.appendSubField(VoucherOptions.CERTIFICATE,new String("socialSphere('" + gname + "')").getBytes());
         }
+        else
+            sv.appendSubField(VoucherOptions.CERTIFICATE,new String("socialSphere('" + ver.toString() + "')").getBytes());
         sv = (SocialVoucher) signVoucher(sv);
         return sv;
     }
@@ -500,6 +567,8 @@ public class VoucherManager
                     StringTokenizer vst = new StringTokenizer(vlist[i],":");
                     vst.nextToken();
                     String vname = vst.nextToken();
+                    while(vst.hasMoreTokens())
+                        vname = vname + ":" + vst.nextToken();
                     if(Debug.on) Debug.println(ModuleName,Debug.MOREINFO,"LOADED Voucher: " + vname);
                     if(validVoucher(v,"",""))
                     {
@@ -671,18 +740,34 @@ public class VoucherManager
     
     public VoucherManager(SphereManager sm, PolicyManager pm)
     {
+        smObject = sm;
         spherePassword = sm.password;
         pmHandle = pm;
+        smObject.queueEvent(new RegistryEvent(this));
         if(Debug.on)
             Debug.println(ModuleName,Debug.INFO, "Initialized");
         loadVouchers();
+        (new Thread(this)).start();
     }
 
     public static String generateName(Voucher v)
     {
         String name = "";
         if(v instanceof LocationVoucher || v instanceof SocialVoucher)
-            name = new String(v.getSubField(VoucherOptions.CERTIFICATE));
+        {
+            try{
+                name = pmHandle.oneNegThread().controller.voucherCertificate(v);
+                if(name == null || name.equals(""))
+                {
+                    if(v instanceof LocationVoucher)
+                        name = "miscLocationVoucher";
+                    else if(v instanceof SocialVoucher)
+                        name = "miscSocialVoucher";
+                    else
+                        name = "miscVoucher";
+                }
+            } catch(Exception e) {e.printStackTrace();}
+        }
         else
             name = "miscVoucher";
         boolean first = true;
@@ -708,6 +793,24 @@ public class VoucherManager
                 break;
         }
         return name;
+    }
+    
+    public void queueEvent(Event evt)
+    {
+        synchronized(eventQueue) {
+            eventQueue.offer(evt);
+            eventQueue.notifyAll();
+        }
+    }
+    
+    public int [] getEventInterest()
+    {
+        return new int[] {EventType.MEMBERSHIP};
+    }
+    
+    public String[] getUserInterest()
+    {
+        return null;
     }
 
 }

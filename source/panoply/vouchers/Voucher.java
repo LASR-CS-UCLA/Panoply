@@ -862,6 +862,7 @@ public class Voucher implements Serializable {
 			
 			s.update(data);                               // Specify signed data
 			check = s.verify(signature);       // Verify signature data
+            appendSubField((byte) VoucherOptions.SIGNATURE, signature);
 		}catch(SignatureException se)
 		{
             if(Debug.on) Debug.println("In verify(): " + se);
