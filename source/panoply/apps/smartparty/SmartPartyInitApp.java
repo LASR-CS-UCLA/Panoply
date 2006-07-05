@@ -77,7 +77,7 @@ public class SmartPartyInitApp extends SphereApp {
         String apps = "SmartPartyUserDeviceApplication";
         Voucher v = null;
         try{
-            VoucherManager.spherePassword = ("panoply").toCharArray();
+            VoucherManager.spherePassword = ("default").toCharArray();
             v = VoucherManager.createVoucherWithNetworkInfo( spia.getLocalSphereID(), destid, sdate, edate,
                     spia.getLocalSphereID().getReadablename(), mac, essid, key, joinInfo, apps, name);
             System.out.print("Store voucher for local use, or to distribute to other spheres? [L/D]: ");

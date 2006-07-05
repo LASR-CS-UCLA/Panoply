@@ -746,6 +746,7 @@ public class VoucherManager extends EventReceiver implements Runnable
     {
         smObject = sm;
         spherePassword = sm.password;
+		System.out.println("Password is " + spherePassword);
         pmHandle = pm;
         smObject.queueEvent(new RegistryEvent(this));
         if(Debug.on)
