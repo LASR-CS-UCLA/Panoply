@@ -578,14 +578,17 @@ public class VoucherManager extends EventReceiver implements Runnable
                     String vname = vst.nextToken();
                     while(vst.hasMoreTokens())
                         vname = vname + ":" + vst.nextToken();
-                    if(Debug.on) Debug.println(ModuleName,Debug.MOREINFO,"LOADED Voucher: " + vname);
+                    if(Debug.on) Debug.println(ModuleName,Debug.MOREINFO,"Trying to load Voucher: " + vname);
                     if(validSignVoucher(v,"","") && !voucherExpired(v))
                     {
                         vouchRep.put(vname,v);
                         pmHandle.oneNegThread().controller.recordCredentials(vname,v);
+						if(Debug.on) Debug.println(ModuleName,Debug.MOREINFO,"Loaded Voucher: " + vname);
                     }
-                    else
-                        destroyVoucher(vname,v);
+                    else {
+						if(Debug.on) Debug.println(ModuleName,Debug.MOREINFO,"Destroyed Voucher with prejudice: " + vname);
+						destroyVoucher(vname,v);
+                    }
                 }
             }
         } catch(FileNotFoundException fnfe)

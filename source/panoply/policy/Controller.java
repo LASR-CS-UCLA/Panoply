@@ -434,9 +434,15 @@ public class Controller
                 vgrp = removeApostrophes(vgrp);
                 pEngine.addStatement("socialVoucher('" + name + "','" + vgrp + "')");
                 if(localID.equals("") || !(localID.equals("'" + vee + "'")))
+				{
                     pEngine.addStatement("socialVoucher('" + name + "','" + vgrp + "','" + ver + "','" + vee + "')");
+					if(Debug.on) Debug.println("socialVoucher('" + name + "','" + vgrp + "','" + ver + "','" + vee + "')");
+				}
                 else
+				{
                     pEngine.addStatement("socialVoucher('" + name + "','" + vgrp + "','" + ver + "')");
+					if(Debug.on) Debug.println("socialVoucher('" + name + "','" + vgrp + "','" + ver + "')");
+				}
             }
             else
             {
