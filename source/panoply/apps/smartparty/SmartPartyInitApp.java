@@ -9,6 +9,7 @@ import java.text.DateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.StringTokenizer;
+import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 
 import panoply.event.DirectedEvent;
@@ -75,22 +76,40 @@ public class SmartPartyInitApp extends SphereApp {
         //byte key[] = null;
         //key = (new String("A1753FF0C373AC5F2C856B0E7E")).getBytes();
         String apps = "panoply.apps.smartparty.SmartPartyUserDeviceApplication";
-		
-        Voucher v = null;
+        //Voucher v = null;
         try{
-            VoucherManager.spherePassword = ("default").toCharArray();
+            /*VoucherManager.spherePassword = ("panoply").toCharArray();
             v = VoucherManager.createVoucherWithNetworkInfo( spia.getLocalSphereID(), destid, sdate, edate,
-                    spia.getLocalSphereID().getReadablename(), mac, essid, key, joinInfo, apps, name);
+                    spia.getLocalSphereID().getReadablename(), mac, essid, key, joinInfo, apps, name);*/
             System.out.print("Store voucher for local use, or to distribute to other spheres? [L/D]: ");
             String mode = new String(readLine());
+            Vector vec = new Vector(12,0);
+            vec.addElement("true");
+            vec.addElement(spia.getLocalSphereID());
+            vec.addElement(destid);
+            vec.addElement(sdate);
+            vec.addElement(edate);
+            vec.addElement(spia.getLocalSphereID().getReadablename());
+            vec.addElement(mac);
+            vec.addElement(essid);
+            vec.addElement(key);
+            vec.addElement(joinInfo);
+            vec.addElement(apps);
+            vec.addElement(name);
             if(mode.equals("L"))
             {
-                VoucherManager.storeVoucher(name, v, true);
-                VoucherManager.updateIndex(name,v);
+                /*VoucherManager.storeVoucher(name, v, true);
+                VoucherManager.updateIndex(name,v);*/
+                Event credevt = new Event(new EventType(EventType.CREDENTIAL), new EventSubType(EventSubType.IN));
+                credevt.setAttachment(vec);
+                sendMyEvent(credevt);
             }
             else
             {
-                boolean sentEvent = false;
+                Event credevt = new Event(new EventType(EventType.CREDENTIAL), new EventSubType(EventSubType.OUT));
+                credevt.setAttachment(vec);
+                sendMyEvent(credevt);
+                /*boolean sentEvent = false;
                 MembershipQueryEvent mqe = new MembershipQueryEvent();
                 sendMyEvent(mqe);
                 while(true)
@@ -139,10 +158,10 @@ public class SmartPartyInitApp extends SphereApp {
                     }
                 }
                 if(!sentEvent)
-                    VoucherManager.storeVoucher(name, v, false);
+                    VoucherManager.storeVoucher(name, v, false);*/
             }
         } catch(IOException ioe) {ioe.printStackTrace();}
-          catch(ClassNotFoundException cnfe) {cnfe.printStackTrace();}
+          //catch(ClassNotFoundException cnfe) {cnfe.printStackTrace();}
     }
     
     private static byte[] readLine()
