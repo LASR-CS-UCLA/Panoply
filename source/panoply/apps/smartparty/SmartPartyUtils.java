@@ -17,9 +17,9 @@ public class SmartPartyUtils {
         Process p = null;
         try {
 				if(first)
-					p = rt.exec("scp -c arcfour " + filename +" "+ targetHost + ":/mnt/");
+					p = rt.exec("scp -c arcfour \"" + filename +"\" "+ targetHost + ":/mnt/");
 				else
-					p = rt.exec("scp -c 3des " + filename +" "+ targetHost + ":/mnt/");
+					p = rt.exec("scp -c 3des \"" + filename +"\" "+ targetHost + ":/mnt/");
                 p.waitFor();
                 InputStream is = p.getInputStream();
                 BufferedReader br = new BufferedReader(new InputStreamReader(is));
