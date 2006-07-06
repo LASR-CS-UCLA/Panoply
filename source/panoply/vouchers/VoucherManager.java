@@ -29,6 +29,7 @@ import panoply.event.Event;
 import panoply.event.EventReceiver;
 import panoply.event.EventSubType;
 import panoply.event.EventType;
+import panoply.event.MembershipQueryEvent;
 import panoply.event.PolicyEvent;
 import panoply.event.RegistryEvent;
 import panoply.policy.PolicyManager;
@@ -73,54 +74,151 @@ public class VoucherManager extends EventReceiver implements Runnable
                 {
                     SphereHandle sh = (SphereHandle) evt.getAttachment();
                     SphereID shsid = sh.getSphereid();
-                    File dir = new File("vouchers/foreign/");
-                    if(!dir.exists())
-                        continue;
-                    String[] vouchers = dir.list();
-                    for(int i=0;i<vouchers.length;i++)
+                    trySendingVouchersTo(shsid);
+                    continue;
+                }
+                else if(evt.getTypeVal() == EventType.MEMBERSHIP && evt.getSubTypeVal() == EventSubType.RESPONSE)
+                {
+                    SphereHandle[][] relatives = (SphereHandle[][])evt.getAttachment();
+                    for(int j=0;j<3;j++)
                     {
-                        String vname = "vouchers/foreign/" + vouchers[i];
-                        File fname = new File(vname);
-                        if(!fname.isDirectory())
+                        for(int i=0;i<relatives[j].length;i++)
                         {
-                            try{
-                                FileInputStream fis = new FileInputStream(vname);
-                                ObjectInputStream ois = new ObjectInputStream(fis);
-                                Voucher v = (Voucher) ois.readObject();
-                                ois.close();
-                                fis.close();
-                                String destid = new String(v.getVoucheeID());
-                                SphereID destsid = new SphereID(destid,true);
-                                if(destsid.equals(shsid) || destsid.getReadablename().equals(shsid.getReadablename()))
-                                {
-                                    boolean validity = validSignVoucher(v,"","");
-                                    validity = validity && !voucherExpired(v);
-                                    if(validity)
-                                    {
-                                        PolicyEvent pe = new PolicyEvent(new EventSubType(EventSubType.REGISTER));
-                                        pe.setAttachment(v);
-                                        DirectedEvent de = new DirectedEvent(pe,new SphereID[]{shsid});
-                                        if(Debug.on)
-                                            Debug.println(ModuleName, Debug.MOREINFO, "Delivering voucher " + vouchers[i] +
-                                                    "to " + shsid);
-                                        smObject.queueEvent(de);
-                                    }
-                                    fname.delete();
-                                }
-                            } catch(FileNotFoundException fnfe) {
-                                fnfe.printStackTrace();
-                            } catch(ClassNotFoundException cnfe) {
-                                cnfe.printStackTrace();
-                            } catch(IOException ioe) {
-                                ioe.printStackTrace();
-                            }
+                            SphereHandle sh = relatives[j][i];
+                            SphereID shsid = sh.getSphereid();
+                            trySendingVouchersTo(shsid);
                         }
+                    }
+                    continue;
+                }
+                else if(evt.getTypeVal() == EventType.CREDENTIAL)
+                {
+                    Object atch = evt.getAttachment();
+                    if(!(atch instanceof Vector))
+                        continue;
+                    Vector info = (Vector) atch;
+                    Voucher v = null;
+                    String vname = "";
+                    String single = info.elementAt(0).toString();
+                    if(single.equals("true"))
+                    {
+                        SphereID sid = (SphereID) info.elementAt(1);
+                        SphereID did = (SphereID) info.elementAt(2);
+                        Date sdate = (Date) info.elementAt(3);
+                        Date edate = (Date) info.elementAt(4);
+                        String spname = info.elementAt(5).toString();
+                        String mac = info.elementAt(6).toString();
+                        String essid = info.elementAt(7).toString();
+                        byte[] key = null;
+                        Object okey = info.elementAt(8);
+                        if(okey != null)
+                            key = (byte[]) okey;
+                        String joinid = info.elementAt(9).toString();
+                        String apps = info.elementAt(10).toString();
+                        String name = info.elementAt(11).toString();
+                        vname = new String(name);
+                        try{
+                            v = createVoucherWithNetworkInfo(sid, did, sdate, edate, spname, mac, essid, key,
+                                    joinid, apps, name);
+                        }
+                        catch(FileNotFoundException fnfe) {fnfe.printStackTrace();}
+                        catch(ClassNotFoundException cnfe) {cnfe.printStackTrace();}
+                        catch(IOException ioe) {ioe.printStackTrace();}
+                    }
+                    else
+                    {
+                        SphereID sid = (SphereID) info.elementAt(1);
+                        SphereID did = (SphereID) info.elementAt(2);
+                        Date sdate = (Date) info.elementAt(3);
+                        Date edate = (Date) info.elementAt(4);
+                        String[] spname = (String[]) info.elementAt(5);
+                        String[] mac = (String[]) info.elementAt(6);
+                        String[] essid = (String[]) info.elementAt(7);
+                        byte[][] key = null;
+                        Object okey = info.elementAt(8);
+                        if(okey != null)
+                            key = (byte[][]) okey;
+                        String[] joinid = (String[]) info.elementAt(9);
+                        String[] apps = (String[]) info.elementAt(10);
+                        String[] name = (String[]) info.elementAt(11);
+                        vname = new String(name[0]);
+                        try{
+                            v = createVoucherWithNetworkInfo(sid, did, sdate, edate, spname, mac, essid, key,
+                                    joinid, apps, name);
+                        }
+                        catch(FileNotFoundException fnfe) {fnfe.printStackTrace();}
+                        catch(ClassNotFoundException cnfe) {cnfe.printStackTrace();}
+                        catch(IOException ioe) {ioe.printStackTrace();}
+                    }
+                    if(vname == null || vname.equals(""))
+                        vname = generateName(v);
+                    if(evt.getSubTypeVal() == EventSubType.IN)
+                    {
+                        storeVoucher(vname, v, true);
+                        try{
+                            updateIndex(vname,v);
+                        }
+                        catch(ClassNotFoundException cnfe) {cnfe.printStackTrace();}
+                        catch(IOException ioe) {ioe.printStackTrace();}
+                    }
+                    else if(evt.getSubTypeVal() == EventSubType.OUT)
+                    {
+                        storeVoucher(vname,v,false);
+                        MembershipQueryEvent mqe = new MembershipQueryEvent();
+                        smObject.queueEvent(mqe);
                     }
                 }
             }
         }
     }
     
+    private void trySendingVouchersTo(SphereID shsid)
+    {
+        File dir = new File("vouchers/foreign/");
+        if(!dir.exists())
+            return;
+        String[] vouchers = dir.list();
+        for(int i=0;i<vouchers.length;i++)
+        {
+            String vname = "vouchers/foreign/" + vouchers[i];
+            File fname = new File(vname);
+            if(!fname.isDirectory())
+            {
+                try{
+                    FileInputStream fis = new FileInputStream(vname);
+                    ObjectInputStream ois = new ObjectInputStream(fis);
+                    Voucher v = (Voucher) ois.readObject();
+                    ois.close();
+                    fis.close();
+                    String destid = new String(v.getVoucheeID());
+                    SphereID destsid = new SphereID(destid,true);
+                    if(destsid.equals(shsid) || destsid.getReadablename().equals(shsid.getReadablename()))
+                    {
+                        boolean validity = validSignVoucher(v,"","");
+                        validity = validity && !voucherExpired(v);
+                        if(validity)
+                        {
+                            PolicyEvent pe = new PolicyEvent(new EventSubType(EventSubType.REGISTER));
+                            pe.setAttachment(v);
+                            DirectedEvent de = new DirectedEvent(pe,new SphereID[]{shsid});
+                            if(Debug.on)
+                                Debug.println(ModuleName, Debug.MOREINFO, "Delivering voucher " + vouchers[i] +
+                                        "to " + shsid);
+                            smObject.queueEvent(de);
+                        }
+                        fname.delete();
+                    }
+                } catch(FileNotFoundException fnfe) {
+                    fnfe.printStackTrace();
+                } catch(ClassNotFoundException cnfe) {
+                    cnfe.printStackTrace();
+                } catch(IOException ioe) {
+                    ioe.printStackTrace();
+                }
+            }
+        }
+    }
+
     private static Voucher signVoucher(Voucher v)
     {
         KeyStore ks = null;
@@ -432,7 +530,6 @@ public class VoucherManager extends EventReceiver implements Runnable
                     ois.close();
                     fis.close();*/
                     Voucher v = vouchRep.get(vnames.elementAt(j).toString());
-					
                     byte[] netInfo = v.getSubField(VoucherOptions.NETWORK);
                     if(netInfo == null)
                         continue;
@@ -578,15 +675,15 @@ public class VoucherManager extends EventReceiver implements Runnable
                     String vname = vst.nextToken();
                     while(vst.hasMoreTokens())
                         vname = vname + ":" + vst.nextToken();
-                    if(Debug.on) Debug.println(ModuleName,Debug.MOREINFO,"Trying to load Voucher: " + vname);
+                    if(Debug.on) Debug.println(ModuleName,Debug.MOREINFO,"Trying to LOAD voucher: " + vname);
                     if(validSignVoucher(v,"","") && !voucherExpired(v))
                     {
                         vouchRep.put(vname,v);
                         pmHandle.oneNegThread().controller.recordCredentials(vname,v);
-						if(Debug.on) Debug.println(ModuleName,Debug.MOREINFO,"Loaded Voucher: " + vname);
+						if(Debug.on) Debug.println(ModuleName,Debug.MOREINFO,"LOADED Voucher: " + vname);
                     }
                     else {
-						if(Debug.on) Debug.println(ModuleName,Debug.MOREINFO,"Destroyed Voucher with prejudice: " + vname);
+						if(Debug.on) Debug.println(ModuleName,Debug.MOREINFO,"DESTROYED voucher: " + vname);
 						destroyVoucher(vname,v);
                     }
                 }
@@ -822,7 +919,7 @@ public class VoucherManager extends EventReceiver implements Runnable
     
     public int [] getEventInterest()
     {
-        return new int[] {EventType.MEMBERSHIP};
+        return new int[] {EventType.MEMBERSHIP, EventType.CREDENTIAL};
     }
     
     public String[] getUserInterest()
