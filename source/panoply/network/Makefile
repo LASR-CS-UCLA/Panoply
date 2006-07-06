@@ -11,7 +11,7 @@ TARGETS = libwificontroller.so libifcontroller.so
 INCLUDES =  -I $(JAVA_HOME)/include -I $(JAVA_HOME)/include/linux
 LIBS = -L/usr/local/lib -lpcap  -lpthread 
 CCOPT=  -O2  -Wall #-ggdb -g3 # -DDEBUG #-Weffc++
-CFLAGS = $(CCOPT) $(GLIBCFIX) $(INCLUDES)
+CFLAGS = $(CCOPT) $(GLIBCFIX) $(INCLUDES) -include /usr/include/errno.h
 LDFLAGS =
 VERSION = 0.0000001
 
@@ -19,8 +19,8 @@ VERSION = 0.0000001
 all:: $(TARGETS)
 
 install: $(TARGETS)
-	cp libwificontroller.so $(JAVA_HOME)/jre/lib/i386
-	cp libifcontroller.so $(JAVA_HOME)/jre/lib/i386
+	cp libwificontroller.so $(JAVA_HOME)/jre/lib/amd64
+	cp libifcontroller.so $(JAVA_HOME)/jre/lib/amd64
 
 libwificontroller.so : wificontroller.o
 	$(CC) -shared -o $@ $<

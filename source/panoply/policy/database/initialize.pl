@@ -52,10 +52,10 @@ eventUserType(E,UT) :-
 	jpl_call(E,'getUserType',[],UT).
 
 action(pass,event) :-
-	jpl_call('panoply.policy.EventPolicyMediator','currentEvent',[],E),
-	eventType(E,T),
-	eventSubType(E,ST),
-	eventUserType(E,UT),
+%	jpl_call('panoply.policy.EventPolicyMediator','currentEvent',[],E),
+%	eventType(E,T),
+%	eventSubType(E,ST),
+%	eventUserType(E,UT),
 	condition(T,ST,UT).
 
 send_event(EventType,EventSubType,UserType) :-
