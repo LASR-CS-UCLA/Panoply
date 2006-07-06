@@ -7,11 +7,14 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 
-public class SmartPartyUtils {
 
+
+public class SmartPartyUtils {
+	static String lock = new String("mylock");
 
     public static void cacheAudioFile(String targetHost, String filename, boolean first)
-    {
+    { 
+		synchronized(lock) {
         String mediaPath = "";
         Runtime rt = Runtime.getRuntime();
         Process p = null;
@@ -32,6 +35,7 @@ public class SmartPartyUtils {
             
                 e.printStackTrace();
             }
+		}
     }
 	
 	public static void playRemoteAudio(String songTitle, String targetHost) {
