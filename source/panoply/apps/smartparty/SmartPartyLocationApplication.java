@@ -405,7 +405,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                     if(oldinfo != null)
                     {
                         Vector oldv = (Vector) oldinfo;
-                        ((ObjectOutputStream) oldv.elementAt(2)).close();
+                        ((DataOutputStream) oldv.elementAt(2)).close();
                         ((FileOutputStream) oldv.elementAt(1)).close();
                         (new File("media/" + filename)).delete();
                         mediaContentMap.remove(filename);
