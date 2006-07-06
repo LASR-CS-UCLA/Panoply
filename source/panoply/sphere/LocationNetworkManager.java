@@ -209,7 +209,11 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
             jf.add(select,BorderLayout.PAGE_END);
             jf.pack();
             jf.setVisible(true);
-            while(netnum < 0);
+            while(netnum < 0) {
+				try {
+				Thread.sleep(250);
+				} catch (InterruptedException ie) {}
+            }
             int retnum = netnum;
             netnum = -1;
             return nets.elementAt(retnum);
