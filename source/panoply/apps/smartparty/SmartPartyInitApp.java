@@ -75,6 +75,7 @@ public class SmartPartyInitApp extends SphereApp {
         //byte key[] = null;
         //key = (new String("A1753FF0C373AC5F2C856B0E7E")).getBytes();
         String apps = "panoply.apps.smartparty.SmartPartyUserDeviceApplication";
+		
         Voucher v = null;
         try{
             VoucherManager.spherePassword = ("default").toCharArray();

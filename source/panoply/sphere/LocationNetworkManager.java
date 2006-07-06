@@ -182,7 +182,7 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
             return nets.elementAt(0);
         else
         {
-            JFrame jf = new JFrame("Select an Association");
+            final JFrame jf = new JFrame("Select an Association");
             jf.setLayout(new BorderLayout());
             JPanel choice = new JPanel();
             jl = new JList(usertexts);
@@ -195,6 +195,7 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
                 public void mouseClicked(MouseEvent me)
                 {
                     netnum = jl.getSelectedIndex();
+					jf.setVisible(false);
                 }
             });
             JButton def = new JButton("Default");
@@ -202,6 +203,7 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
                 public void mouseClicked(MouseEvent me)
                 {
                     netnum = 0;
+					jf.setVisible(false);
                 }
             });
             select.add(sel);

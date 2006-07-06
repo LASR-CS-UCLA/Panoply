@@ -432,6 +432,7 @@ public class VoucherManager extends EventReceiver implements Runnable
                     ois.close();
                     fis.close();*/
                     Voucher v = vouchRep.get(vnames.elementAt(j).toString());
+					
                     byte[] netInfo = v.getSubField(VoucherOptions.NETWORK);
                     if(netInfo == null)
                         continue;
