@@ -7,8 +7,12 @@ import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.ObjectOutputStream;
+import java.lang.reflect.Array;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Hashtable;
 import java.util.LinkedList;
+import java.util.List;
 import java.util.Queue;
 import java.util.Timer;
 import java.util.TimerTask;
@@ -47,7 +51,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	Vector suggestions = new Vector();
 	Vector searchResults = new Vector();
 	Hashtable history = new Hashtable();
-	Vector mediaDeliveryNodes;
+	SphereID[] mediaDeliveryNodes;
 	
 	long time = 0;
 	boolean waitingForSuggestions = false;
@@ -208,12 +212,14 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				//System.out.println(getLocalSphereID()+ " found a member " + evt.getAttachment());
 				members.add(evt.getAttachment());
 				System.out.println(getLocalSphereID()+ " Members : " + members.size());
+				System.out.println(getLocalSphereID() + ": waitingForSuggestions: " + waitingForSuggestions + ": waitingForSearchResults: " + waitingForSearchResults + ": waitingForDeliveryResponses: " +waitingForDeliveryResponse);
 			}
 			else if (evt.getSubTypeVal() == EventSubType.UNREGISTER) {
 				boolean membersWasEmpty = members.size() == 0 ? true : false;
 				//System.out.println(getLocalSphereID() + " unregistering " + evt.getAttachment());
 				members.remove(evt.getAttachment());
 				System.out.println(getLocalSphereID() + " Members : " + members.size());
+				System.out.println(getLocalSphereID() + ": waitingForSuggestions: " + waitingForSuggestions + ": waitingForSearchResults: " + waitingForSearchResults + ": waitingForDeliveryResponses: " +waitingForDeliveryResponse);
 				if(members.size() == 0 && !membersWasEmpty) { //last member left
 					System.out.println(getLocalSphereID()+ ": Fading out");				
 					apt.fadeOut();
@@ -221,9 +227,13 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 					hasPlayedSong = false;
 				}
 				
-				if(mediaDeliveryNodes!=null && mediaDeliveryNodes.contains(((SphereHandle) evt.getAttachment()).getSphereid()) && waitingForDeliveryResponse) {
+				List al = Arrays.asList(mediaDeliveryNodes);
+				
+				if(mediaDeliveryNodes!=null && al.contains(((SphereHandle) evt.getAttachment()).getSphereid()) && waitingForDeliveryResponse) {
+					System.out.println(getLocalSphereID() + ": media provider left, restting delivery flag");
 					//our media provider left, reset delivery response flag
 					waitingForDeliveryResponse = false;
+					
 				}
 			}
 		}
@@ -337,7 +347,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 
 				if(searchResults.size()>0) {
 					SphereID[] path = (SphereID[]) searchResults.get(0);
-				
+					mediaDeliveryNodes = path;
 				waitingForSearchResults = false;
 				searchResultsReady = false;
 				//request media
@@ -356,7 +366,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				if(mediaSearchResponse.attachment.equals(currentSearchTitle)) {
 					
 					mediaSearchResponse.resetVisit();
-					mediaDeliveryNodes = mediaSearchResponse.getPath();
+					
 					searchResults.add(SphereID.extractPath(mediaSearchResponse.getPath()));	
 				}
 	

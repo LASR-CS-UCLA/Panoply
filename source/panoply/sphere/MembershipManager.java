@@ -424,6 +424,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 				} else if(evt.getTypeVal() == EventType.DOORMAN && evt.getSubTypeVal() == EventSubType.FAILURE) {
 					//a member has left, update appropriate contact sets
 					SphereHandle sh = (SphereHandle) evt.getAttachment();
+					//TODO : what if sh.getExternal().... is null? check..
 					if(Debug.on) Debug.println("MembershipManager",Debug.INFO,"Unregistering IP " + sh.getExternal().getGateway().getHostAddress());
 					assert(memberships!=null);
 					if(sh==null) {

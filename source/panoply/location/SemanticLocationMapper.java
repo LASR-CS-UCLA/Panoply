@@ -55,7 +55,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 
 	final static String Anti = "Anti-";
 
-	String incumbent;
+	
 
 	// static Vector<File> locationFiles = new Vector<File>();
 
@@ -63,6 +63,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 
 	String databaseDirName;
 	String defaultDBName;
+	Hashtable<String,String> incumbents = new Hashtable<String,String>();
 	static int defaultDatabaseIndex = -1;
 
 	// File databaseDir;
@@ -95,7 +96,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 						  + "assertions, but assertions are not\nenabled. "
 						  + "you can enable them with java -ea");
 
-		incumbent = TheVoid;
+		//incumbent = TheVoid;
 		voidThreshold = voidExitThreshold;
 
 		eventQueue = new LinkedBlockingQueue();
@@ -142,10 +143,11 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 				adb.importDB(databaseDirName, defaultDBName);
 				defaultDatabaseIndex = 0;
 				dbList.add(defaultDatabaseIndex,adb);
-				String winnerSet[] = new String[SpherePrefs.getIntProperty("SemanticLocationMapperWinnerSetSize", 5)];
+				String winnerSet[] = new String[SpherePrefs.getIntProperty("SemanticLocationMapperWinnerSetSize", 7)];
 				for (int c = 0; c < winnerSet.length; c++)
 					winnerSet[c] = "<init>";
 				recentWinners.put(adb.databaseName,winnerSet);
+				incumbents.put(adb.databaseName,"<init>");
 			}
 		}
 
@@ -307,11 +309,12 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 			defaultDatabaseIndex = dbList.size();
 			if(recentWinners.containsKey(adb.databaseName)) recentWinners.remove(adb.databaseName);
 			
-			String winnerSet[] = new String[SpherePrefs.getIntProperty("SemanticLocationMapperWinnerSetSize", 5)];
+			String winnerSet[] = new String[SpherePrefs.getIntProperty("SemanticLocationMapperWinnerSetSize", 7)];
 			for (int c = 0; c < winnerSet.length; c++)
 				winnerSet[c] = "<init>";
 			
 			recentWinners.put(adb.databaseName,winnerSet);
+			incumbents.put(adb.databaseName,"<init>");
 			dbList.add(defaultDatabaseIndex, adb);
 			
 		}
@@ -348,12 +351,12 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 			
 			if(recentWinners.containsKey(adb.databaseName)) recentWinners.remove(adb.databaseName);
 			
-			String winnerSet[] = new String[SpherePrefs.getIntProperty("SemanticLocationMapperWinnerSetSize", 5)];
+			String winnerSet[] = new String[SpherePrefs.getIntProperty("SemanticLocationMapperWinnerSetSize", 7)];
 			for (int c = 0; c < winnerSet.length; c++)
 				winnerSet[c] = "<init>";
 			
 			recentWinners.put(adb.databaseName,winnerSet);
-			
+			incumbents.put(adb.databaseName,"<init>");
 			if (isdefaultdb) defaultDatabaseIndex = dbidx;
 		}
 	}
@@ -544,19 +547,21 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		result = new String[4];
 
 		rotateInWinner(winner,adb);
-		winner = getWinner(incumbent,adb);
+		winner = getWinner((String) incumbents.get(adb.databaseName),adb);
 
 		result[0] = winner;
 		result[1] = adb.lookupSSID(winner);
 		result[2] = adb.databaseName;
 		result[3] = adb.lookupGW(winner);
 
-		if (winner.equals(incumbent))
+		
+		if (((String) (incumbents.get(adb.databaseName))).equals(winner))
 			publishRefresh(result);
-		else
+		else {
 			publishUpdate(result, spherestate);
-
-		incumbent = winner;
+			incumbents.put(adb.databaseName,winner);
+		}
+		
 	}
 
 	public String estimateLocation04(Database db, BeaconReading[] brs) {
@@ -636,17 +641,17 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 
 		winners = tallyVotes(locVotes, numVotes);
 
-		assert incumbent != null : "incumbent != null";
+		//assert incumbent != null : "incumbent != null";
 		assert winners != null : "winners != null";
 		assert winners.size() > 0 : "winners.size() > 0";
 
 		if (winners.size() == 1) {
 			winner = winners.firstElement();
-		} else if (winners.contains(incumbent)) {
+		} else if (winners.contains(incumbents.get(db.databaseName))) {
 			if (Debug.on)
 				Debug.print(ModuleName, Debug.INFO,
 							"Resolved tie.	Incumbent wins.");
-			winner = incumbent;
+			winner = incumbents.get(db.databaseName);
 		} else {
 			if (Debug.on)
 				Debug.print(ModuleName, Debug.INFO,
@@ -740,19 +745,19 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		//winners = tallyVotes(viewPoint.checkReadingSet(readingSet));
 		winners = tallyVotes(viewPoints,readingSet);
 		if (winners.size() == 0)
-			winners.add(0, incumbent);
+			winners.add(0, (String)incumbents.get(db.databaseName));
 
-		assert incumbent != null : "incumbent != null";
+		//assert incumbent != null : "incumbent != null";
 		assert winners != null : "winners != null";
 		assert winners.size() > 0 : "winners.size() > 0";
 
 		if (winners.size() == 1) {
 			winner = winners.firstElement();
-		} else if (winners.contains(incumbent)) {
+		} else if (winners.contains(incumbents.get(db.databaseName))) {
 			if (Debug.on)
 				Debug.print(ModuleName, Debug.INFO,
 							"Resolved tie.	Incumbent wins.");
-			winner = incumbent;
+			winner = incumbents.get(db.databaseName);
 		} else {
 			if (Debug.on)
 				Debug.print(ModuleName, Debug.INFO,
