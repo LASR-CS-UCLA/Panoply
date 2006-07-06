@@ -38,7 +38,7 @@ public class SmartPartyUtils {
 		Runtime rt = Runtime.getRuntime();
 		Process p = null;
 		try {
-			p = rt.exec("ssh " + targetHost + " madplay /mnt/" + songTitle);
+			p = rt.exec(new String[]{"ssh",targetHost,"madplay", "/mnt/" + songTitle});
 				p.waitFor();
 				InputStream is = p.getInputStream();
 				BufferedReader br = new BufferedReader(new InputStreamReader(is));
