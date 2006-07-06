@@ -391,9 +391,18 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                 {
                     Vector v = (Vector) atch;
                     String filename = v.elementAt(0).toString();
+                    Object oldinfo = mediaContentMap.get(filename);
+                    if(oldinfo != null)
+                    {
+                        Vector oldv = (Vector) oldinfo;
+                        ((ObjectOutputStream) oldv.elementAt(2)).close();
+                        ((FileOutputStream) oldv.elementAt(1)).close();
+                        (new File("media/" + filename)).delete();
+                        mediaContentMap.remove(filename);
+                    }
 					System.out.println(getLocalSphereID() + ": starting media receipt of " + filename);
 					int numEvents = Integer.parseInt(v.elementAt(1).toString());
-                    Vector vv = new Vector(3,0);
+                    Vector vv = new Vector(5,0);
                     vv.addElement(numEvents);
                     File f= new File("media/");
                     if(!(f.exists()))
