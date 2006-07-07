@@ -33,6 +33,7 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
 
     public int netnum = -1;
     JList jl;
+    static JFrame jf;
     
     public LocationNetworkManager(SphereManager sm) {
         this.sm = sm;
@@ -99,7 +100,7 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
 									sm.queueEvent(je);
     								//	if(locinfo[1].equals("CSD")) new CSDAuthenticator();
     								joining = false;
-                            }
+                                }
                         }
                     } else if(evt.getTypeVal() == EventType.EXTERNAL && evt.getSubTypeVal() == EventSubType.UPDATE) {
                             //respond to Connectivity Updates
@@ -182,7 +183,7 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
             return nets.elementAt(0);
         else
         {
-            final JFrame jf = new JFrame("Select an Association");
+            jf = new JFrame("Select an Association");
             jf.setLayout(new BorderLayout());
             JPanel choice = new JPanel();
             jl = new JList(usertexts);
@@ -196,6 +197,7 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
                 {
                     netnum = jl.getSelectedIndex();
 					jf.setVisible(false);
+                    jf.dispose();
                 }
             });
             JButton def = new JButton("Default");
@@ -204,6 +206,7 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
                 {
                     netnum = 0;
 					jf.setVisible(false);
+                    jf.dispose();
                 }
             });
             select.add(sel);
