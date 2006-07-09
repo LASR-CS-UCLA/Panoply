@@ -203,7 +203,7 @@ public class VoucherManager extends EventReceiver implements Runnable
                             DirectedEvent de = new DirectedEvent(pe,new SphereID[]{shsid});
                             if(Debug.on)
                                 Debug.println(ModuleName, Debug.MOREINFO, "Delivering voucher " + vouchers[i] +
-                                        "to " + shsid);
+                                        " to " + shsid);
                             smObject.queueEvent(de);
                         }
                         fname.delete();
@@ -530,6 +530,8 @@ public class VoucherManager extends EventReceiver implements Runnable
                     ois.close();
                     fis.close();*/
                     Voucher v = vouchRep.get(vnames.elementAt(j).toString());
+                    if(v == null)
+                        continue;
                     byte[] netInfo = v.getSubField(VoucherOptions.NETWORK);
                     if(netInfo == null)
                         continue;
@@ -637,7 +639,8 @@ public class VoucherManager extends EventReceiver implements Runnable
                                     if(o.toString().trim().equals("<SUB-SEP>") || o.toString().trim().equals("<SEP>"))
                                         break;
                                     String vname = new String(o.toString().trim());
-                                    vnames.addElement(vname);
+                                    if(!(vnames.contains(vname)))
+                                        vnames.addElement(vname);
                                 }
                                 sphereVoucherMap.put(spname,vnames);
                                 if(flag2 || o.toString().trim().equals("<SEP>"))
@@ -767,6 +770,7 @@ public class VoucherManager extends EventReceiver implements Runnable
         File vdir = new File("vouchers");
         if(!(vdir.exists()))
             vdir.mkdirs();
+        Vector writtenVouchers = new Vector(0,1);
         FileOutputStream fos = new FileOutputStream("vouchers/index");
         ObjectOutputStream oos = new ObjectOutputStream(fos);
         Enumeration e = networkSphereMap.keys();
@@ -775,7 +779,7 @@ public class VoucherManager extends EventReceiver implements Runnable
             String mac = e.nextElement().toString();
             oos.writeObject(mac);
             Vector spnames = networkSphereMap.get(mac);
-            if(spnames == null)
+            if(spnames == null || spnames.size() == 0)
             {
                 oos.writeObject("<SEP>");
                 continue;
@@ -785,7 +789,7 @@ public class VoucherManager extends EventReceiver implements Runnable
                 String spname = spnames.elementAt(i).toString();
                 oos.writeObject(spname);
                 Vector vnames = sphereVoucherMap.get(spname);
-                if(vnames == null)
+                if(vnames == null || vnames.size() == 0)
                 {
                     if(i == spnames.size() -1)
                         oos.writeObject("<SEP>");
@@ -796,7 +800,11 @@ public class VoucherManager extends EventReceiver implements Runnable
                 for(int j=0;j<vnames.size();j++)
                 {
                     String vname = vnames.elementAt(j).toString();
-                    oos.writeObject(vname);
+                    if(!(writtenVouchers.contains(vname)))
+                    {
+                        oos.writeObject(vname);
+                        writtenVouchers.addElement(vname);
+                    }
                 }
                 if(i == spnames.size() -1)
                     oos.writeObject("<SEP>");
@@ -833,10 +841,14 @@ public class VoucherManager extends EventReceiver implements Runnable
         while(macs.hasMoreElements())
         {
             Vector spheres = networkSphereMap.get(macs.nextElement());
+            if(spheres == null)
+                continue;
             for(int i=0;i<spheres.size();i++)
             {
                 String sphere = spheres.elementAt(i).toString();
                 Vector vouchers = sphereVoucherMap.get(sphere);
+                if(vouchers == null)
+                    continue;
                 if(vouchers.contains(name))
                 {
                     vouchers.removeElementAt(vouchers.indexOf(name));
