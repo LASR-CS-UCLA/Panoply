@@ -520,9 +520,6 @@ public class PolicyManager extends EventReceiver implements Runnable {
                     if(de.destination().equals(localSphereManager.sid))
                         queueEvent((de).extractEvent());
                 }
-                else
-                    if(Debug.on)
-                        Debug.println(ModuleName, Debug.DETAIL, "Don't know what to do with a <" + evt + "> event! Discarding.");
                 }catch(Exception e){}
             }
         }
