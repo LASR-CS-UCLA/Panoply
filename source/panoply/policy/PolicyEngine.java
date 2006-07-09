@@ -113,8 +113,6 @@ class PolicyEngine
      */
     synchronized boolean present(String stmt)
     {
-        if(Debug.on)
-            Debug.println(ModuleName,Debug.DETAIL,"In method 'boolean present(String)");
         Compound c = (Compound) Util.textToTerm(getTokens(Util.textToTerm("(" + stmt + ")")).elementAt(0).toString());
         if(c.name().equals(":-"))
         {
@@ -141,8 +139,6 @@ class PolicyEngine
      */
     synchronized String headOfClause(String stmt)
     {
-        if(Debug.on)
-            Debug.println(ModuleName,Debug.DETAIL,"In method 'String headOfClause(String)");
         Compound c = (Compound) Util.textToTerm(getTokens(Util.textToTerm("(" + stmt + ")")).elementAt(0).toString());
         if(c.name().equals(":-"))
             return c.arg(1).toString();
@@ -157,8 +153,6 @@ class PolicyEngine
      */
 	public synchronized boolean addStatement(String fact)
 	{
-        if(Debug.on)
-            Debug.println(ModuleName,Debug.DETAIL,"In method 'boolean addStatement(String)");
         // Test if 'fact' is already present; clause_property(..., fact) checks whether 'fact' is a clause with no body
         if(present(fact))
             return true;
@@ -236,8 +230,6 @@ class PolicyEngine
      */
     public synchronized boolean replaceStatement(String fact)
     {
-        if(Debug.on)
-            Debug.println(ModuleName,Debug.DETAIL,"In method 'boolean replaceStatement(String)");
         // Test if 'fact' is already present; clause_property(..., fact) checks whether 'fact' is a clause with no body
         if(present(fact))
             return true;
@@ -261,8 +253,6 @@ class PolicyEngine
      */
     public synchronized boolean removeStatement(String fact)
     {
-        if(Debug.on)
-            Debug.println(ModuleName,Debug.DETAIL,"In method 'boolean removeStatement(String)");
         // If 'fact' is not present, return without doing anything
         if(!present(fact))
             return true;
@@ -428,8 +418,6 @@ class PolicyEngine
     
 	public synchronized QueryResult queryResult(String knBase, String query)
 	{
-        if(Debug.on)
-            Debug.println(ModuleName,Debug.DETAIL,"In method 'QueryResult queryResult(String)");
         /* Even if no database or repository has been set, facts and rules may have been instantiated dynamically.
          * Only if a database source has been explicitly passed do we set the KB value. Since all queries are run
          * on compiled or dynamic predicates, the presence of a KB value or the lack of it doesn't really matter.
@@ -772,8 +760,6 @@ class PolicyEngine
 	// Replace variable 'ns' with variable 'os'. Assume no white spaces.
 	synchronized String replaceVar(String pred, String os, String ns)
 	{
-        if(Debug.on)
-            Debug.println(ModuleName,Debug.DETAIL,"In method 'String replaceVar(String)");
 	    String ret = new String(pred);
 	    if(ret.equals(ns))
 	        return os;
@@ -2318,8 +2304,6 @@ class PolicyEngine
      */ 
     public synchronized boolean global(String s, String sid)
     {
-        if(Debug.on)
-            Debug.println(ModuleName,Debug.DETAIL,"In method 'boolean global(String)");
         Term ts = Util.textToTerm(s);
         if(ts.isAtom())
         {
@@ -2403,18 +2387,12 @@ class PolicyEngine
      */
     public synchronized void chainEventAction(String stmt)
     {
-        if(Debug.on)
-            Debug.println(ModuleName,Debug.DETAIL,"In method 'void chainEventAction(String)");
         QueryResult body = queryResult("","clause(update,Body)");
         for(int i=0;i<body.count;i++)
         {
             String s = body.result[i].get("Body").toString();
-            if(Debug.on)
-                Debug.println(ModuleName,Debug.DETAIL,"In method chainEventAction: Updating chain: " + s);
             queryResult("",s);
         }
-        if(Debug.on)
-            Debug.println(ModuleName,Debug.DETAIL,"Leaving method 'void chainEventAction(String)");
         return;
     }
     
@@ -2483,8 +2461,6 @@ class PolicyEngine
      */
     public synchronized Vector getPolicyList(String filename) throws FileNotFoundException,IOException
     {
-        if(Debug.on)
-            Debug.println(ModuleName,Debug.DETAIL,"In method 'Vector getPolicyList(String)");
         String cfile = SpherePrefs.getProperty("PolicyConsole");
         if(cfile == null || cfile.equals(""))
         {
