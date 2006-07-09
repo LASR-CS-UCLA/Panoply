@@ -5,6 +5,7 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
+import java.util.Date;
 import java.util.Enumeration;
 import java.util.Hashtable;
 import java.util.StringTokenizer;
@@ -34,6 +35,10 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
     public int netnum = -1;
     JList jl;
     static JFrame jf;
+    Network selectedNetwork = null;
+    final long timeFromLastNetworkSelection = 20000;    // Time window within which a user selected network will be active,
+                                                        // and the user will not be promted for another choice.
+    long lastNetworkSelectionTime = 0;
     
     public LocationNetworkManager(SphereManager sm) {
         this.sm = sm;
@@ -85,13 +90,24 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
                         if(joining) {
 							if(Debug.on) Debug.println("LocationNetworkManager",Debug.DETAIL, "Constructing join event");
 
-                                Network net;
-                                net = checkVouchersForNetwork(((LocationEvent)evt).getObservations(),
-                                        ((LocationEvent)evt).getModes());
-                                if ((net == null) && defaultdb) net = setMapping(locinfo);
-								if(net==null && locinfo.length>1 && locinfo[1] !=null) {
-                                    net = new Network(Network.IEEE80211,locinfo[1]);
-								}
+                                Network net = null;
+                                long elapsedTime = (new Date()).getTime() - lastNetworkSelectionTime;
+                                if(elapsedTime > timeFromLastNetworkSelection) selectedNetwork = null;
+                                if(selectedNetwork == null) {
+                                    net = checkVouchersForNetwork(((LocationEvent)evt).getObservations(),
+                                            ((LocationEvent)evt).getModes());
+                                    if ((net == null) && defaultdb) net = setMapping(locinfo);
+    								if(net==null && locinfo.length>1 && locinfo[1] !=null) {
+                                        net = new Network(Network.IEEE80211,locinfo[1]);
+    								}
+                                    if(net != null)
+                                    {
+                                        selectedNetwork = net;
+                                        lastNetworkSelectionTime = (new Date()).getTime();
+                                    }
+                                }
+                                else
+                                    net = selectedNetwork;
                                 if(net!=null) { 
 									JoinEvent je = new JoinEvent(net);
 									if(Debug.on) Debug.println("LocationNetworkManager", Debug.DETAIL, "Generating Join Event for " + net);
@@ -216,7 +232,7 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
             jf.setVisible(true);
             while(netnum < 0) {
 				try {
-				Thread.sleep(250);
+				Thread.sleep(500);
 				} catch (InterruptedException ie) {}
             }
             int retnum = netnum;
