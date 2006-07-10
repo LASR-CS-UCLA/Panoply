@@ -1005,8 +1005,9 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
         WiFiReading wfr;
         Hashtable macSsid = new Hashtable();
         Hashtable macMode = new Hashtable();
-        if(brb!=null)
-	        for (BeaconReading br : brb.toArray()) {
+		BeaconReadingBuffer brb2 = brb;
+		if(brb2!=null)
+	        for (BeaconReading br : brb2.toArray()) {
 	            wfr = (WiFiReading) br;
 	            macSsid.put(wfr.getBssid(), wfr.getSsid());
 	            macMode.put(wfr.getBssid(), wfr.isInfrastructureMode());

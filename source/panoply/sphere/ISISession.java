@@ -120,6 +120,10 @@ public class ISISession implements Runnable {
                 {
 					if(Debug.on)
 	                    Debug.println(moduleName,Debug.INFO,"Negotiation failed with " + sock.getInetAddress().getHostAddress());
+					//TODO: this failure event is different from others, since 
+					//it indicates a Policy failure, not a connectivity problem
+					//Currently, this does not set a Network, so we won't 
+					//reset info that depends on networks elsewhere...
 					je_resp = new JoinEvent(EventSubType.FAILURE);
                     je_resp.setAttachment(sm.sid);
                     

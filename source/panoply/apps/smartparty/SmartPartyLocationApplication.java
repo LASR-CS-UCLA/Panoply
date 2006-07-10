@@ -201,7 +201,6 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		public void handleMembershipEvent(Event evt) {
 			if(evt.getSubTypeVal() == EventSubType.RESPONSE) {	
 				SphereHandle [][]relations = (SphereHandle[][]) evt.attachment;
-				for(int i = 0;i<relations.length;i++)
 					for(int j = 0; j<relations[1].length; j++) { 
 						if(!members.contains(relations[1][j]))
 							members.add(relations[1][j]);

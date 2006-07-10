@@ -423,25 +423,25 @@ public class MembershipManager extends EventReceiver implements Runnable{
 					
 				} else if(evt.getTypeVal() == EventType.DOORMAN && evt.getSubTypeVal() == EventSubType.FAILURE) {
 					//a member has left, update appropriate contact sets
-					SphereHandle sh = (SphereHandle) evt.getAttachment();
+					Network extNet = ((JoinEvent) evt).getNetwork();
+					SphereHandle sh = new SphereHandle(extNet);
 					//TODO : what if sh.getExternal().... is null? check..
-					if(Debug.on) Debug.println("MembershipManager",Debug.INFO,"Unregistering IP " + sh.getExternal().getGateway().getHostAddress());
-					assert(memberships!=null);
-					if(sh==null) {
-						Debug.println("MembershipManager",Debug.WARNING," SphereHandle "+
+					//System.out.println("MM:" + sh);
+					//System.out.println("MM:" + sh.getExternal());
+					//System.out.println("MM:" + sh.getExternal().getGateway());
+					if(extNet==null) {
+						Debug.println("MembershipManager",Debug.WARNING," Network "+
 								"is null");
 						continue;
 					}
-						if(sh.getExternal() ==null) {
-						Debug.println("MembershipManager",Debug.WARNING," SphereHandle"+
-								sh.toString()+ " does not have an external network");
-						continue;
-					}
+					
+					if(Debug.on) Debug.println("MembershipManager",Debug.INFO,"Unregistering IP " + extNet.getGateway().getHostAddress());
+					assert(memberships!=null);
 							
 			
 					for(SphereMembership membership : memberships) {
 						membership.removeContact(sh);
-						rm.removeMember(membership,sh);
+						//rm.removeMember(membership,sh); 
 					}
 					
 				} else if(evt.getTypeVal() == EventType.MEMBERSHIP) {
