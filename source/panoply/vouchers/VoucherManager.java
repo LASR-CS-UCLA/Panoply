@@ -114,7 +114,11 @@ public class VoucherManager extends EventReceiver implements Runnable
                         if(okey != null)
                             key = (byte[]) okey;
                         String joinid = info.elementAt(9).toString();
-                        String apps = info.elementAt(10).toString();
+                        //TODO: verify that Apps is not null!!
+						String apps = null;
+						if(info.elementAt(10)!=null)
+							apps = info.elementAt(10).toString();
+						
                         String name = info.elementAt(11).toString();
                         vname = new String(name);
                         try{
