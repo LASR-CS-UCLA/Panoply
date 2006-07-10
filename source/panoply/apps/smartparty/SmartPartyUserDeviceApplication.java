@@ -128,7 +128,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 				Event evt = (Event) queue.poll();
 				if(evt == null) {
 					try {
-						if (databaseName==null) queue.wait (REQUEST_MAP_QUERRY_PERIOD - (System.currentTimeMillis() - lastMapQuerry));
+						if (databaseName==null) queue.wait (Math.abs(REQUEST_MAP_QUERRY_PERIOD - (System.currentTimeMillis() - lastMapQuerry)) );
 						else queue.wait();
 					} catch(InterruptedException ie) {}
 				} else {

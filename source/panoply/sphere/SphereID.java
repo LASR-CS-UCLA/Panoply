@@ -51,7 +51,7 @@ public class SphereID implements Serializable {
     public SphereID(String name, boolean full) {
         StringTokenizer st = new StringTokenizer(name,":");
         readablename = st.nextToken();
-        if(full)
+        if(full && st.hasMoreTokens())
         {
             String vmid = st.nextToken();
             while(st.hasMoreTokens())
