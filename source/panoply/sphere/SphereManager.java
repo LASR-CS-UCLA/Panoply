@@ -20,7 +20,6 @@ import panoply.policy.PolicyManager;
 import panoply.utils.debug.Debug;
 import panoply.vouchers.VoucherManager;
 
-import panoply.analyzer.*;
 
 
 /**
@@ -38,7 +37,6 @@ public class SphereManager extends EventReceiver implements Runnable {
 	TimeWarpMonitor twmonitor;
 	
     public SemanticLocationMapper semanticlocationmapper;
-    public LogProvider logprovider;	
 	LocationNetworkManager lnm;
 	ComponentLauncher componentlauncher;
 	
@@ -127,13 +125,6 @@ public class SphereManager extends EventReceiver implements Runnable {
 		    //Create LocationNetwork Manager
 			System.out.println("Starting Location Network Manager");
 	        lnm = new LocationNetworkManager(this);
-		}
-		
-		if(SpherePrefs.getProperty(LogProvider.ANALYZER_LOG_PROVIDER_TAG,"OFF").equals("ON")) {
-			logprovider = new LogProvider(this);
-		} else {
-			if (Debug.on) Debug.print(LogProvider.ModuleName, Debug.INFO, " is turned OFF, check property file to turn it on");
-			logprovider = null;
 		}
 		
 		//Create TimeWarpMonitor

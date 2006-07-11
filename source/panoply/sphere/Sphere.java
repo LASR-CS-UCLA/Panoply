@@ -34,6 +34,8 @@ import panoply.security.PasswordField;
 import panoply.utils.ApplicationLoader;
 import panoply.utils.debug.Debug;
 
+import panoply.apps.analyzer.*;
+
 /**
  * @author kfe
  * 
@@ -201,6 +203,14 @@ public class Sphere extends EventReceiver {
 			}
 
 		}
+		
+		if(SpherePrefs.getProperty(LogProvider.ANALYZER_LOG_PROVIDER_TAG,"OFF").equals("ON")) {
+			System.out.println("Launching "+LogProvider.class.getCanonicalName()+" app");
+			ApplicationLoader.launchApplication(LogProvider.class.getCanonicalName());
+		} else {
+			if (Debug.on) Debug.print("Sphere", Debug.INFO, "LogProvider is turned OFF, check property file to turn it on");
+		}
+		
 		System.out.println("Waiting for Doorman to launch...");
 		while (sphere.spheremgr.dmlaunched != true) {
 

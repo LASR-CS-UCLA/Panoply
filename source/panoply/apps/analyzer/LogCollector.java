@@ -1,6 +1,6 @@
 package panoply.apps.analyzer;
 
-import java.util.concurrent.PriorityBlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
 
 import panoply.event.*;
 
@@ -8,27 +8,28 @@ import panoply.event.RegistryEvent;
 import panoply.iface.Interface;
 import panoply.sphere.*;
 
-public class TraceCollector extends SphereApp implements Runnable{
+public class LogCollector extends SphereApp implements Runnable{
 	static String ModuleName = "TraceCollector";
 
     String []commands = {"open", "close"};
     
 	public final static String ANALYZER_LOG_EVENT = "analyzer-log-event";
 	public final static String COLLECTED_LOG_DIR_STRING_TAG = "CollectedLogDir";
+	public final static String ANALYZER_LOG_COLLECTOR_ADDRESS_TAG = "AnalyzerLogCollectorAddress";
 	public final static String DEFAULT_COLLECTED_LOG_DIR = "Log";
 	
 	String collectedLogDirName;
-	PriorityBlockingQueue queue;	// event queue
+	LinkedBlockingQueue queue;	// event queue
 	
 	/**
 	 * @param args
 	 */
-	public TraceCollector() {
+	public LogCollector() {
 		super();
         initialize(this);
         setSphereApp(this);
         setAppName(ModuleName);
-        queue = new PriorityBlockingQueue();
+        queue = new LinkedBlockingQueue();
         collectedLogDirName = SpherePrefs.getProperty(COLLECTED_LOG_DIR_STRING_TAG,
                   DEFAULT_COLLECTED_LOG_DIR);
 		
@@ -41,7 +42,7 @@ public class TraceCollector extends SphereApp implements Runnable{
 	}
 	
 	public static void main(String args[]) {
-		TraceCollector traceCollector = new TraceCollector ();
+		LogCollector traceCollector = new LogCollector ();
 		Thread t = new Thread(traceCollector);
 		t.start();
 
@@ -90,7 +91,8 @@ public class TraceCollector extends SphereApp implements Runnable{
 	
 	protected void sendDiscoveryEvent () {
 		Event e = new Event();
-		e.setType(EventType.ANALYZERLOGCOLLECT);
+		e.setType(EventType.APPLICATION);
+		e.setUserType(ANALYZER_LOG_EVENT);
 		e.setSubType(EventSubType.DISCOVERY);
 		sendMyEvent(e);
 	}
