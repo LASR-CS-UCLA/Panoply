@@ -13,7 +13,7 @@ public class LogCollector extends SphereApp implements Runnable{
 
     String []commands = {"open", "close"};
     
-	public final static String ANALYZER_LOG_EVENT = "analyzer-log-event";
+	public final static String ANALYZER_LOG_COLLECTOR_EVENT = "analyzer-log-collector";
 	public final static String COLLECTED_LOG_DIR_STRING_TAG = "CollectedLogDir";
 	public final static String ANALYZER_LOG_COLLECTOR_ADDRESS_TAG = "AnalyzerLogCollectorAddress";
 	public final static String DEFAULT_COLLECTED_LOG_DIR = "Log";
@@ -35,7 +35,7 @@ public class LogCollector extends SphereApp implements Runnable{
 		
         EventMatcher ed = EventMatcher.createEventMatcher(null, 
         		new String[] {
-        ANALYZER_LOG_EVENT
+        		ANALYZER_LOG_COLLECTOR_EVENT
         });            
         sendMyEvent (new RegistryEvent(ed)); 
         SpherePrefs.getInstance().registerAppInterface(commands, this);
@@ -55,7 +55,7 @@ public class LogCollector extends SphereApp implements Runnable{
     
     public String[] getUserInterest() { 
         return new String[] {
-        	ANALYZER_LOG_EVENT
+        		ANALYZER_LOG_COLLECTOR_EVENT
         };        
     }
 	
@@ -71,7 +71,7 @@ public class LogCollector extends SphereApp implements Runnable{
 					} catch(InterruptedException ie) {}
 				} else {
 					if(event.getTypeVal() == EventType.APPLICATION) {
-						if(ANALYZER_LOG_EVENT.equals(event.getUserType())) {
+						if(ANALYZER_LOG_COLLECTOR_EVENT.equals(event.getUserType())) {
 							handleAnalyzerLogEvent (event);
 						}
 					}	// if event type = app
@@ -92,12 +92,17 @@ public class LogCollector extends SphereApp implements Runnable{
 	protected void sendDiscoveryEvent () {
 		Event e = new Event();
 		e.setType(EventType.APPLICATION);
-		e.setUserType(ANALYZER_LOG_EVENT);
-		e.setSubType(EventSubType.DISCOVERY);
+		e.setUserType(ANALYZER_LOG_COLLECTOR_EVENT);
+		e.setSubType(EventSubType.ADVERTISING);
 		sendMyEvent(e);
 	}
 	
+	/**
+	 * @param event is a AnalyzerLogEvent
+	 */
 	protected void handleAnalyzerLogEvent(Event event) {
-		System.out.println("RECV");
+		if (event.getSubTypeVal()==EventSubType.REGISTER) {
+			System.out.println ("Receiving register from sphere "+event.getAttachment());
+		}
 	}
 }

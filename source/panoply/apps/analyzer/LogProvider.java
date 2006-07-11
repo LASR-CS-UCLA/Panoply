@@ -5,6 +5,7 @@ import analyzer.trace.PanoplyTraceLogger;
 import panoply.event.Event;
 import panoply.event.EventMatcher;
 import panoply.event.EventReceiver;
+import panoply.event.EventSubType;
 import panoply.event.EventType;
 import panoply.event.JoinEvent;
 import panoply.event.RegistryEvent;
@@ -36,7 +37,6 @@ public class LogProvider extends SphereApp implements Runnable {
         setSphereApp(this);
         setAppName(ModuleName);
 		init();
-		
 		logCollectorAddress = SpherePrefs.getProperty(LogCollector.ANALYZER_LOG_COLLECTOR_ADDRESS_TAG,
 				DEFAULT_LOG_COLLECTER_ADDRESS);
 		if (logCollectorAddress!=null) {
@@ -49,7 +49,7 @@ public class LogProvider extends SphereApp implements Runnable {
 		
         EventMatcher ed = EventMatcher.createEventMatcher(null, 
         		new String[] {
-        			LogCollector.ANALYZER_LOG_EVENT
+        			LogCollector.ANALYZER_LOG_COLLECTOR_EVENT
         });            
         sendMyEvent (new RegistryEvent(ed)); 
 		Thread t = new Thread(this, ModuleName);
@@ -94,8 +94,23 @@ public class LogProvider extends SphereApp implements Runnable {
 	}
 	
 	protected void handleApplicationEvent(Event event){
-		if (LogCollector.ANALYZER_LOG_EVENT.equals(event.getUserType())) {
-			System.out.println("Receiving "+event);
+		if (LogCollector.ANALYZER_LOG_COLLECTOR_EVENT.equals(event.getUserType())) {
+			if (event.getSubTypeVal()==EventSubType.ADVERTISING) {
+				// receiving advertising from collector
+				sendRegisterEvent();
+			}
 		}
+	}
+		
+	/**
+	 * Send register event to the collector
+	 */
+	protected void sendRegisterEvent(){
+		Event e = new Event();
+		e.setType(EventType.APPLICATION);
+		e.setUserType(LogCollector.ANALYZER_LOG_COLLECTOR_EVENT);
+		e.setSubType(EventSubType.REGISTER);
+		e.setAttachment(PanoplyTraceLogger.vmIDStr + " " + PanoplyTraceLogger.getLogDir());
+		sendMyEvent(e);
 	}
 }
