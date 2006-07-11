@@ -2237,6 +2237,12 @@ public class Controller
          *                  relation(X,Y), childSphere(Y).'
          *                  to the database
          */
+        if(dst == null || dst.equals(""))
+        {
+            dst = "''";
+            if(Debug.on)
+                Debug.println(ModuleName, Debug.WARNING, "isRelation(String) received blank destination parameter");
+        }
         QueryResult rel = pEngine.queryResult("","relation(" + dst + ")");
         if(rel.count < 0)
             return false;
@@ -2252,6 +2258,13 @@ public class Controller
         QueryResult res = pEngine.queryResult("","negotiator('" + negThreadName + "',P)");
         if(res.count == 1)
             dst = (res.result[0].get("P")).toString();*/
+        if(dst == null || dst.equals(""))
+        {
+            dst = "''";
+            if(Debug.on)
+                Debug.println(ModuleName, Debug.WARNING, "updateRelationShip(String,int,int)" +
+                        "received blank destination parameter");
+        }
         if(status == 0)
         {
             if(relType == MemberEvent.CHILD)
