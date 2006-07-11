@@ -97,7 +97,7 @@ public class LogCollector extends SphereApp implements Runnable{
 	 */
 	protected void handleAnalyzerLogEvent(Event event) {
 		if (event.getSubTypeVal()==EventSubType.REGISTER) {
-			System.out.println ("Receiving register from sphere "+event.getAttachment());
+			System.out.println ("Receiving register from Log provider sphere "+event.getAttachment());
 		}
 	}
 }
