@@ -60,8 +60,8 @@ public class LogCollector extends SphereApp implements Runnable{
     }
 	
 	public void run() {
+		sendDiscoveryEvent ();
 		while(true) {
-			sendDiscoveryEvent ();
 			
 			synchronized(queue) {
 				Event event = (Event) queue.poll();
