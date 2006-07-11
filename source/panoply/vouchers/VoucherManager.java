@@ -694,6 +694,61 @@ public class VoucherManager extends EventReceiver implements Runnable
 						destroyVoucher(vname,v);
                     }
                 }
+                
+                // Reconcile the index to the voucher
+                Enumeration e = sphereVoucherMap.keys();
+                Vector spRemList = new Vector(0,1);
+                while(e.hasMoreElements())
+                {
+                    Object key = e.nextElement();
+                    Vector vnames = sphereVoucherMap.get(key);
+                    if(vnames == null)
+                    {
+                        spRemList.addElement(key);
+                        continue;
+                    }
+                    int count = 0;
+                    while(count < vnames.size())
+                    {
+                        String vname = vnames.elementAt(count).toString();
+                        if(!(vouchRep.containsKey(vname)))
+                            vnames.remove(count);
+                        else
+                            count++;
+                    }
+                    if(vnames.isEmpty())
+                        spRemList.addElement(key);
+                    sphereVoucherMap.put(key.toString(),vnames);
+                }
+                for(int i=0;i<spRemList.size();i++)
+                    sphereVoucherMap.remove(spRemList.elementAt(i));
+                Vector macRemList = new Vector(0,1);
+                e = networkSphereMap.keys();
+                while(e.hasMoreElements())
+                {
+                    Object key = e.nextElement();
+                    Vector spnames = networkSphereMap.get(key);
+                    if(spnames == null)
+                    {
+                        macRemList.addElement(key);
+                        continue;
+                    }
+                    int count = 0;
+                    while(count < spnames.size())
+                    {
+                        String spname = spnames.elementAt(count).toString();
+                        if(!(sphereVoucherMap.containsKey(spname)))
+                            spnames.remove(count);
+                        else
+                            count++;
+                    }
+                    if(spnames.isEmpty())
+                        macRemList.addElement(key);
+                    networkSphereMap.put(key.toString(),spnames);
+                }
+                for(int i=0;i<macRemList.size();i++)
+                    networkSphereMap.remove(macRemList.elementAt(i));
+                saveIndexToFile();
             }
         } catch(FileNotFoundException fnfe)
         {
@@ -852,7 +907,11 @@ public class VoucherManager extends EventReceiver implements Runnable
                 String sphere = spheres.elementAt(i).toString();
                 Vector vouchers = sphereVoucherMap.get(sphere);
                 if(vouchers == null)
+                {
+                    if(sphereVoucherMap.containsKey(sphere))
+                        sphereVoucherMap.remove(sphere);
                     continue;
+                }
                 if(vouchers.contains(name))
                 {
                     vouchers.removeElementAt(vouchers.indexOf(name));
@@ -861,10 +920,36 @@ public class VoucherManager extends EventReceiver implements Runnable
                 }
             }
         }
+        Vector macRemList = new Vector(0,1);
+        Enumeration e = networkSphereMap.keys();
+        while(e.hasMoreElements())
+        {
+            Object key = e.nextElement();
+            Vector spnames = networkSphereMap.get(key);
+            if(spnames == null)
+            {
+                macRemList.addElement(key);
+                continue;
+            }
+            int count = 0;
+            while(count < spnames.size())
+            {
+                String spname = spnames.elementAt(count).toString();
+                if(!(sphereVoucherMap.containsKey(spname)))
+                    spnames.remove(count);
+                else
+                    count++;
+            }
+            if(spnames.isEmpty())
+                macRemList.addElement(key);
+            networkSphereMap.put(key.toString(),spnames);
+        }
+        for(int i=0;i<macRemList.size();i++)
+            networkSphereMap.remove(macRemList.elementAt(i));
         try{
             pmHandle.oneNegThread().controller.expungeCredentials(name,v);
             saveIndexToFile();
-        } catch(Exception e) {e.printStackTrace();}
+        } catch(Exception ex) {ex.printStackTrace();}
     }
     
     public VoucherManager(SphereManager sm, PolicyManager pm)
