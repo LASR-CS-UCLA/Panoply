@@ -125,7 +125,7 @@ public class LogProvider extends SphereApp implements Runnable {
 	protected void probeCollector() {
 		if (Debug.on) 
 			Debug.print(ModuleName, Debug.INFO, getLocalSphereID() + ": probe LogCollector ");
-		sendMyEvent(new JoinEvent(new Network(logCollectorAddress)));
+		// sendMyEvent(new JoinEvent(new Network(logCollectorAddress)));
 		lastCollectorBeacon = System.currentTimeMillis();
 	}
 }
