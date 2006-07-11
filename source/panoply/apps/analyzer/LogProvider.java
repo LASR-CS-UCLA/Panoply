@@ -107,11 +107,14 @@ public class LogProvider extends SphereApp implements Runnable {
 	 * Send register event to the collector
 	 */
 	protected void sendRegisterEvent(){
+		LogFileStatus lfs = PanoplyTraceLogger.getLogFileStatus();
+		lfs.sphereID = getLocalSphereID();
+		
 		Event e = new Event();
 		e.setType(EventType.APPLICATION);
 		e.setUserType(LogCollector.ANALYZER_LOG_COLLECTOR_EVENT);
 		e.setSubType(EventSubType.REGISTER);
-		e.setAttachment(getLocalSphereID() + " " + PanoplyTraceLogger.getLogDir());
+		e.setAttachment(lfs);
 		sendMyEvent(e);
 	}
 	
