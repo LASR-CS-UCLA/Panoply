@@ -76,13 +76,13 @@ public class LogProvider extends SphereApp implements Runnable {
 
 	public void run() {
 		while(true) {
-			if (System.currentTimeMillis() - lastCollectorBeacon > LogCollector.COLLECTOR_BEACON_TIMEOUT)
+			if (System.currentTimeMillis() - lastCollectorBeacon > LogCollector.COLLECTOR_BEACON_TIMEOUT+5000)
 				probeCollector();
 			synchronized(eventQueue) {
 				Event evt = (Event) eventQueue.poll();
 				if(evt == null) {
 					try {
-						eventQueue.wait();
+						eventQueue.wait(1000);
 					} catch(InterruptedException ie) {}
 				} else {
 					if (evt.getTypeVal() == EventType.APPLICATION) handleApplicationEvent(evt);
