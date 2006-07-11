@@ -115,6 +115,7 @@ public class LogProvider extends SphereApp implements Runnable {
 		e.setUserType(LogCollector.ANALYZER_LOG_COLLECTOR_EVENT);
 		e.setSubType(EventSubType.REGISTER);
 		e.setAttachment(lfs);
+		e.setAttachment(null);
 		sendMyEvent(e);
 	}
 	
