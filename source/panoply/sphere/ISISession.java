@@ -77,6 +77,14 @@ public class ISISession implements Runnable {
                 oos.flush();
                 je_query = (JoinEvent) ois.readObject();
                 SphereID sid = je_query.eventproducer;
+				if(PolicyManager.currentlyNegotiatingWith(sid)) {
+					if(Debug.on)
+						Debug.println(moduleName,Debug.INFO,"Discontinuing ISI Session with " + sid + " due to competing negotiation session");
+					oos.close();
+					ois.close();
+					sock.close();
+					return;
+				}
                 //SphereID sid = (SphereID) je_query.getAttachment();
                 if(Debug.on)
 					Debug.println(moduleName,Debug.INFO,"Got Join Event from " + sock.getInetAddress().getHostAddress());                    Debug.println("ISISession: Got join event query");

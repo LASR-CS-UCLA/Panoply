@@ -826,6 +826,16 @@ class ConnectThread implements Runnable {
 				// NEGOTIATION start
 				// Adding policy (negotiation) info to the Join Event
 				SphereID destID = sh.getSphereid();
+				if(Debug.on) Debug.println("RelationManager", Debug.INFO, "target SID is " + destID);
+				if(PolicyManager.currentlyNegotiatingWith(destID)) {
+					Debug.println("RelationManager",Debug.INFO,"Discontinuing ConnecThread to " + destID + " due to competing negotiation session");
+					rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
+							EventSubType.FAILURE));
+					oos.close();
+					ois.close();
+					sock.close();
+					return;
+				}
 				try {
 					assert(rm!=null);
 					assert(rm.sm!=null);
