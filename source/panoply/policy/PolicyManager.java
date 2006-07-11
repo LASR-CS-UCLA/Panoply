@@ -561,7 +561,16 @@ public class PolicyManager extends EventReceiver implements Runnable {
      */
     public void updateRelation(SphereID destID, int relationType, int status)
     {
-        Negotiation n = (Negotiation) connectionMap.get(destID.toString());
+        Negotiation n = connectionMap.get(destID.toString());
+        if(n == null)
+        {
+            try{
+                n = oneNegThread();
+            } catch(Exception e) {e.printStackTrace();}
+            if(Debug.on)
+                Debug.println(ModuleName, Debug.WARNING, "Updating relationship status for '" + destID +
+                        "' that is not a current negotiator");
+        }
         if(status == 0)
             n.controller.updateRelationship("'" + destID.toString() + "'", relationType, 0);
         if(status == 1)
