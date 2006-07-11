@@ -21,12 +21,23 @@ public class LogProvider extends SphereApp implements Runnable {
 	public final static String ANALYZER_LOG_PROVIDER_TAG = "AnalyzerLogProvider";
 	public static String DEFAULT_LOG_COLLECTER_ADDRESS = "131.179.192.115:1066";
 	public String logCollectorAddress;
+	protected long lastCollectorBeacon;
 	
 	LinkedBlockingQueue eventQueue;
 
 
 	public void init() {
 		eventQueue = new LinkedBlockingQueue();
+		lastCollectorBeacon = 0;
+		
+		logCollectorAddress = SpherePrefs.getProperty(LogCollector.ANALYZER_LOG_COLLECTOR_ADDRESS_TAG,
+				DEFAULT_LOG_COLLECTER_ADDRESS);
+		if (logCollectorAddress!=null) {
+			// sendMyEvent(new JoinEvent(new Network(logCollectorAddress)));
+		} else {
+			if (Debug.on)
+				Debug.println(ModuleName, Debug.WARNING, "Log Collector Address is null");
+		}
 	}
 
 	public LogProvider() {
@@ -37,17 +48,10 @@ public class LogProvider extends SphereApp implements Runnable {
         setSphereApp(this);
         setAppName(ModuleName);
 		init();
-		logCollectorAddress = SpherePrefs.getProperty(LogCollector.ANALYZER_LOG_COLLECTOR_ADDRESS_TAG,
-				DEFAULT_LOG_COLLECTER_ADDRESS);
-		if (logCollectorAddress!=null) {
-			// sendMyEvent(new JoinEvent(new Network(logCollectorAddress)));
-		} else {
-			if (Debug.on)
-				Debug.println(ModuleName, Debug.WARNING, "Log Collector Address is null");
-		}
 
 		
-        EventMatcher ed = EventMatcher.createEventMatcher(null, 
+        EventMatcher ed = EventMatcher.createEventMatcher(
+        		new int[] {EventType.MEMBERSHIP}, 
         		new String[] {
         			LogCollector.ANALYZER_LOG_COLLECTOR_EVENT
         });            
@@ -61,14 +65,6 @@ public class LogProvider extends SphereApp implements Runnable {
 
         // Interface.createAndStart();
 	}
-	
-	public int[] getEventInterest() {
-		return new int[] {EventType.ANALYZERLOGCOLLECT};
-	}
-
-	public String[] getUserInterest() {
-		return null;
-	}
 
 	public void queueEvent(Event event) {
 		super.queueEvent(event);
@@ -80,6 +76,8 @@ public class LogProvider extends SphereApp implements Runnable {
 
 	public void run() {
 		while(true) {
+			if (System.currentTimeMillis() - lastCollectorBeacon > LogCollector.COLLECTOR_BEACON_TIMEOUT)
+				probeCollector();
 			synchronized(eventQueue) {
 				Event evt = (Event) eventQueue.poll();
 				if(evt == null) {
@@ -87,7 +85,8 @@ public class LogProvider extends SphereApp implements Runnable {
 						eventQueue.wait();
 					} catch(InterruptedException ie) {}
 				} else {
-					if(evt.getTypeVal() == EventType.APPLICATION) handleApplicationEvent (evt);
+					if (evt.getTypeVal() == EventType.APPLICATION) handleApplicationEvent(evt);
+					else if (evt.getTypeVal() == EventType.MEMBERSHIP) handleMembershipEvent(evt);
 				}	// else
 			}	// sync		
 		}	// while
@@ -111,7 +110,17 @@ public class LogProvider extends SphereApp implements Runnable {
 		e.setType(EventType.APPLICATION);
 		e.setUserType(LogCollector.ANALYZER_LOG_COLLECTOR_EVENT);
 		e.setSubType(EventSubType.REGISTER);
-		e.setAttachment(PanoplyTraceLogger.vmIDStr + " " + PanoplyTraceLogger.getLogDir());
+		e.setAttachment(getLocalSphereID() + " " + PanoplyTraceLogger.getLogDir());
 		sendMyEvent(e);
+	}
+	
+	protected void handleMembershipEvent(Event event){
+		System.out.println("Receiving "+event);
+	}
+	
+	protected void probeCollector() {
+		System.out.println(getLocalSphereID() + ": probe LogCollector ");
+		sendMyEvent(new JoinEvent(new Network(logCollectorAddress)));
+		lastCollectorBeacon = System.currentTimeMillis();
 	}
 }

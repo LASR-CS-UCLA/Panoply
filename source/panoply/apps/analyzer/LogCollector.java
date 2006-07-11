@@ -17,6 +17,7 @@ public class LogCollector extends SphereApp implements Runnable{
 	public final static String COLLECTED_LOG_DIR_STRING_TAG = "CollectedLogDir";
 	public final static String ANALYZER_LOG_COLLECTOR_ADDRESS_TAG = "AnalyzerLogCollectorAddress";
 	public final static String DEFAULT_COLLECTED_LOG_DIR = "Log";
+	public static long COLLECTOR_BEACON_TIMEOUT = 10000;
 	
 	String collectedLogDirName;
 	LinkedBlockingQueue queue;	// event queue
