@@ -11,7 +11,7 @@ import panoply.sphere.*;
 import panoply.utils.debug.*;
 
 public class LogCollector extends SphereApp implements Runnable{
-	static String ModuleName = "TraceCollector";
+	static String ModuleName = "LogCollector";
 
     String []commands = {"list", "close"};
     
