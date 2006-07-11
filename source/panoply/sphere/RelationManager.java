@@ -812,7 +812,7 @@ class ConnectThread implements Runnable {
 			sh.setEventReceiver(rm.sm);
 		} catch (IOException ioe) {
 			ioe.printStackTrace();
-			if(Debug.on) Debug.println("RelationManager",Debug.INFO,"Error in ConnectThread connecting to " +sh.getInternal().gwString());
+			if(Debug.on) Debug.println("ConnectThread",Debug.INFO,"Error in ConnectThread connecting to " +sh.getInternal().gwString());
 			return;
 		}
 		try {
@@ -826,9 +826,9 @@ class ConnectThread implements Runnable {
 				// NEGOTIATION start
 				// Adding policy (negotiation) info to the Join Event
 				SphereID destID = sh.getSphereid();
-				if(Debug.on) Debug.println("RelationManager", Debug.INFO, "target SID is " + destID);
+				if(Debug.on) Debug.println("ConnectThread", Debug.INFO, "target SID is " + destID);
 				if(PolicyManager.currentlyNegotiatingWith(destID)) {
-					Debug.println("RelationManager",Debug.INFO,"Discontinuing ConnecThread to " + destID + " due to competing negotiation session");
+					Debug.println("ConnectThread",Debug.INFO,"Discontinuing ConnectThread to " + destID + " due to competing negotiation session");
 					rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
 							EventSubType.FAILURE));
 					oos.close();
@@ -848,14 +848,14 @@ class ConnectThread implements Runnable {
 				oos.writeObject(je_query);
 				oos.flush();
 				if (Debug.on)
-					Debug.println(rm.moduleName, Debug.EXTRAINFO,
+					Debug.println("ConnectThread", Debug.EXTRAINFO,
 					"Written out join object");
 				Event ob = null;
 				try { 
 					ob = (Event) ois.readObject();
 				} catch (EOFException ee) { 
 					//The stream died
-					if(Debug.on) Debug.println("RelationManager",Debug.WARNING,
+					if(Debug.on) Debug.println("ConnectThread",Debug.WARNING,
 							"Exception connecting to " + destID.readablename);
 					ee.printStackTrace();
 					rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
@@ -877,7 +877,7 @@ class ConnectThread implements Runnable {
 				sh.sphereid = (SphereID) je_resp.getAttachment();
 				if (je_resp.getSubTypeVal() == EventSubType.FAILURE) {
 					if (Debug.on)
-						Debug.println(rm.moduleName, Debug.WARNING,
+						Debug.println("ConnectThread", Debug.WARNING,
 								"Join REJECT from sphere " + sh.sphereid);
 					rm.sm.policymanager.failureMessage(sh.sphereid);
 					// Send out an event indicating reason for failure that
@@ -886,11 +886,11 @@ class ConnectThread implements Runnable {
 					return;
 				}
 				if (Debug.on)
-					Debug.println(rm.moduleName, Debug.MOREINFO,
+					Debug.println("ConnectThread", Debug.MOREINFO,
 							"Join APPROVAL from sphere " + sh.sphereid);
 				// NEGOTIATION end
 				if (Debug.on)
-					Debug.println(rm.moduleName, Debug.DETAIL,
+					Debug.println("ConnectThread", Debug.DETAIL,
 					"Completed SSL handshake with ISI.");
 				// send an event to our sphere manager indicating a successful
 				// sphere
@@ -918,7 +918,7 @@ class ConnectThread implements Runnable {
 					rm.parents.add((EventReceiver) sh);
 				}
 				if (Debug.on)
-					Debug.println(rm.moduleName, Debug.EXTRAINFO,
+					Debug.println("ConnectThread", Debug.EXTRAINFO,
 							"added parent " + sh.sphereid);
 				rm.sm.queueEvent(new MemberEvent(MemberEvent.REGISTER, sh,
 						MemberEvent.PARENT));
