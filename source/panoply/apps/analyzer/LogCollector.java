@@ -52,16 +52,6 @@ public class LogCollector extends SphereApp implements Runnable{
         Interface.createAndStart();
 	}
 	
-    public int [] getEventInterest() { 
-        return new int[] {EventType.APPLICATION};
-    }
-    
-    public String[] getUserInterest() { 
-        return new String[] {
-        		ANALYZER_LOG_COLLECTOR_EVENT
-        };        
-    }
-	
 	public void run() {
 		while(true) {
 			if (System.currentTimeMillis() - lastCollectorBeacon > LogCollector.COLLECTOR_BEACON_TIMEOUT)
