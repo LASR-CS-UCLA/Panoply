@@ -18,6 +18,7 @@ public class LogCollector extends SphereApp implements Runnable{
 	public final static String ANALYZER_LOG_COLLECTOR_ADDRESS_TAG = "AnalyzerLogCollectorAddress";
 	public final static String DEFAULT_COLLECTED_LOG_DIR = "Log";
 	public static long COLLECTOR_BEACON_TIMEOUT = 10000;
+	protected long lastCollectorBeacon;
 	
 	String collectedLogDirName;
 	LinkedBlockingQueue queue;	// event queue
@@ -30,6 +31,7 @@ public class LogCollector extends SphereApp implements Runnable{
         initialize(this);
         setSphereApp(this);
         setAppName(ModuleName);
+        lastCollectorBeacon = 0;
         queue = new LinkedBlockingQueue();
         collectedLogDirName = SpherePrefs.getProperty(COLLECTED_LOG_DIR_STRING_TAG,
                   DEFAULT_COLLECTED_LOG_DIR);
@@ -61,14 +63,15 @@ public class LogCollector extends SphereApp implements Runnable{
     }
 	
 	public void run() {
-		sendDiscoveryEvent ();
 		while(true) {
+			if (System.currentTimeMillis() - lastCollectorBeacon > LogCollector.COLLECTOR_BEACON_TIMEOUT)
+				sendDiscoveryEvent ();
 			
 			synchronized(queue) {
 				Event event = (Event) queue.poll();
 				if(event == null) {
 					try {
-						queue.wait();
+						queue.wait(1000);
 					} catch(InterruptedException ie) {}
 				} else {
 					if(event.getTypeVal() == EventType.APPLICATION) {
@@ -96,6 +99,7 @@ public class LogCollector extends SphereApp implements Runnable{
 		e.setUserType(ANALYZER_LOG_COLLECTOR_EVENT);
 		e.setSubType(EventSubType.ADVERTISING);
 		sendMyEvent(e);
+		lastCollectorBeacon = System.currentTimeMillis();
 	}
 	
 	/**

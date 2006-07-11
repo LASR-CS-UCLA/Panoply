@@ -97,6 +97,7 @@ public class LogProvider extends SphereApp implements Runnable {
 		if (LogCollector.ANALYZER_LOG_COLLECTOR_EVENT.equals(event.getUserType())) {
 			if (event.getSubTypeVal()==EventSubType.ADVERTISING) {
 				// receiving advertising from collector
+				lastCollectorBeacon = System.currentTimeMillis();
 				sendRegisterEvent();
 			}
 		}
