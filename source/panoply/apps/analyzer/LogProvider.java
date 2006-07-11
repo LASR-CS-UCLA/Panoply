@@ -93,7 +93,7 @@ public class LogProvider extends SphereApp implements Runnable {
 	}
 	
 	protected void handleApplicationEvent(Event event){
-		// System.out.println(event);
+		System.out.println(event);
 		if (LogCollector.ANALYZER_LOG_COLLECTOR_EVENT.equals(event.getUserType())) {
 			if (event.getSubTypeVal()==EventSubType.ADVERTISING) {
 				// receiving advertising from collector
