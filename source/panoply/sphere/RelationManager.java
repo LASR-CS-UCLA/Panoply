@@ -837,6 +837,9 @@ class ConnectThread implements Runnable {
 						sock.close();
 						return;
 					}
+                    else
+                        PolicyManager.setNegotiationIntent(destID);
+                }//end of synchronized portion
 					try {
 						assert(rm!=null);
 						assert(rm.sm!=null);
@@ -926,7 +929,7 @@ class ConnectThread implements Runnable {
 					// report success to the Doorman
 					rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
 							EventSubType.SUCCESS));
-				}//end of synchronized portion
+				//}//end of synchronized portion
 			} catch (ClassNotFoundException cnfe) {
 				cnfe.printStackTrace();
 				rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
