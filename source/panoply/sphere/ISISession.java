@@ -78,6 +78,7 @@ public class ISISession implements Runnable {
 				oos.flush();
 				je_query = (JoinEvent) ois.readObject();
 				SphereID sid = je_query.eventproducer;
+				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Remote sphere is " + sid);
 				synchronized(negLock) {
 					if(PolicyManager.currentlyNegotiatingWith(sid)) {
 						if(Debug.on)
