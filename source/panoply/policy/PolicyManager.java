@@ -28,7 +28,7 @@ import panoply.vouchers.VoucherManager;
 
 public class PolicyManager extends EventReceiver implements Runnable {
     static final String ModuleName = "PolicyManager";
-
+	static long negotiationCounter = 0;
     SphereManager localSphereManager;
     Thread pmthread;
     PriorityBlockingQueue<Event> eventQueue;

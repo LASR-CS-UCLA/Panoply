@@ -34,7 +34,7 @@ public class Negotiation extends Thread
 	public Negotiation(PolicyManager pm)
 	throws Exception
 	{
-		super("Negotiation");
+		super("Negotiation " + pm.negotiationCounter++);
 	    localPM = pm;
 		controller = new Controller(getName(), localPM.localSphereManager.sid.toString());
 		state = PolicyManagerState.START;
@@ -48,7 +48,7 @@ public class Negotiation extends Thread
     public Negotiation(PolicyManager pm, String sid, boolean init)
     throws Exception
     {
-		super("Negotiation");
+		super("Negotiation " + pm.negotiationCounter++);
         localPM = pm;
         controller = new Controller(getName(), localPM.localSphereManager.sid.toString());
         state = PolicyManagerState.START;
@@ -63,7 +63,7 @@ public class Negotiation extends Thread
 	public Negotiation(PolicyManager pm, NegotiationMessage nm)
 	throws Exception
 	{
-		super("Negotiation");
+		super("Negotiation " + pm.negotiationCounter++);
 	    localPM = pm;
 		controller = new Controller(getName(), localPM.localSphereManager.sid.toString());
 		state = PolicyManagerState.START;
@@ -79,7 +79,7 @@ public class Negotiation extends Thread
 	public Negotiation(PolicyManager pm, NegotiationMessage nm, Object attachment)
     throws Exception
     {
-		super("Negotiation");
+		super("Negotiation " + pm.negotiationCounter++);
         localPM = pm;
         isi = (ISISession)attachment;
         controller = new Controller(getName(), localPM.localSphereManager.sid.toString());
