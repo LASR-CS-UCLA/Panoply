@@ -114,13 +114,12 @@ public class LogCollector extends SphereApp implements Runnable{
 	
 	protected void processLogFileStatus(LogFileStatus lfs){
 		if (lfs==null) return;
-		if ((lfs.logFileName!=null) && (lfs.logFileName.size()>0)) {
-			for (int i=0; i<lfs.logFileName.size(); i++){
-				LogFileDes lfd = new LogFileDes();
-				lfd.fileName = lfs.logFileName.get(i);
+		if ((lfs.logFileDes != null) && (lfs.logFileDes.size()>0)) {
+			for (int i=0; i<lfs.logFileDes.size(); i++){
+				LogFileDes lfd = lfs.logFileDes.get(i);
 				lfd.sphereOwner = lfs.sphereID;
 				synchronized (logFileDesMap) {
-					logFileDesMap.put(lfs.logFileName.get(i), lfd);
+					logFileDesMap.put(lfd.fileName, lfd);
 				}	// sync
 			} // for
 		} // if

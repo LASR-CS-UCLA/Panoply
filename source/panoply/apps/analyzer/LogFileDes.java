@@ -9,6 +9,7 @@ public class LogFileDes implements Serializable{
 	 * 
 	 */
 	private static final long serialVersionUID = -946612015049637642L;
-	public String fileName;
-	public SphereID sphereOwner;
+	public String fileName = null;
+	public SphereID sphereOwner = null;
+	public long numEntryWritten = 0;
 }
