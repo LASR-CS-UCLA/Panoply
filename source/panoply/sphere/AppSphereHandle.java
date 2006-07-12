@@ -55,7 +55,7 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
         internal = netdesc;
 		queuedevents = new LinkedBlockingQueue();
 		connect();
-        ashthread = new Thread(this);
+        ashthread = new Thread(this,"AppSphereHandle");
         ashthread.start();
     }
     

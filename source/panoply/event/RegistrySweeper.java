@@ -15,7 +15,7 @@ public class RegistrySweeper implements Runnable {
     
     public RegistrySweeper(EventProcessor ep) {
         this.ep = ep;
-        t = new Thread(this);
+        t = new Thread(this,"RegistrySweeper");
         t.start();
         t.setPriority(Thread.NORM_PRIORITY-1); //reduce priority of thread
         

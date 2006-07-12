@@ -91,7 +91,7 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 		init();
 		sm.queueEvent(new RegistryEvent(this));
 		er = new EntropyReporter();
-		Thread ert = new Thread(er);
+		Thread ert = new Thread(er,"EntropyReporter for SemanticLocationScanner");
 		ert.start();
 		start();
 	}

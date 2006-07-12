@@ -31,7 +31,7 @@ public class PreferredJoinPolicy extends EventReceiver implements Runnable{
         while(tokenizer.hasMoreTokens()) {
             preferred.add(tokenizer.nextToken());
         }
-        myThread = new Thread(this);
+        myThread = new Thread(this,"PreferredJoinPolicy");
         
         myThread.start();
         seekingHostingSphere = true;

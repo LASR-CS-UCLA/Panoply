@@ -61,7 +61,7 @@ public class SmartPartyUtils {
 
 	public static void fadeOutAudio(String targetHost) {
 		final String host = targetHost; 
-		new Thread() {
+		new Thread("FadeOutAudio") {
 			public void run() {
 				Runtime rt = Runtime.getRuntime();
 				

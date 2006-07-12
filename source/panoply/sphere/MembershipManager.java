@@ -138,7 +138,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 	//EventQueue
 	
 	public MembershipManager(SphereManager sm, RelationManager rm) {
-		mmthread = new Thread(this);
+		mmthread = new Thread(this,"MembershipManager");
 		mmthread.start();
 		this.sm = sm;
 		this.rm = rm;

@@ -39,7 +39,7 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
         eventQueue = new PriorityBlockingQueue();
         if(Debug.on) Debug.println("SphereState: Starting");
         sphereMgr.queueEvent(new RegistryEvent(this));
-        t = new Thread(this);
+        t = new Thread(this,"SphereState");
         t.start();
         
     }

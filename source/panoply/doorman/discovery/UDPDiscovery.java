@@ -27,7 +27,7 @@ public class UDPDiscovery implements DiscoveryInterface {
        } catch (IOException e)  {
             e.printStackTrace();
         }
-	   discthread = new Thread(this);
+	   discthread = new Thread(this,"UDPDiscovery");
 	   discthread.start();
     }
 

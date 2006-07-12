@@ -50,7 +50,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 		};
 		interfaceThread.start();
 		
-		new Thread(this).start();
+		new Thread(this,"SmartPartyMasterApplication").start();
 	}
 	
 	

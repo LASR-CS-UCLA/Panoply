@@ -45,7 +45,7 @@ public class MulticastBeacon implements AdvertisementInterface {
 		final long timetoemit = time;
 		if(repeat == true) {
 			if(beaconthread == null) {
-				new Thread() {
+				new Thread("Scheduled Multicast Advertisement") {
 					public void run() {
 						while(!killthread) {
 							try {

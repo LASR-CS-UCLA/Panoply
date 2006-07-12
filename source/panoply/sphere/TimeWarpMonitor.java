@@ -10,7 +10,7 @@ public class TimeWarpMonitor implements Runnable {
 	Thread twthread;
 	public TimeWarpMonitor(SphereManager sm) {
 		this.sm = sm;
-		twthread = new Thread(this);
+		twthread = new Thread(this,"TimeWarpMonitor");
 		twthread.start();
 	}
 	

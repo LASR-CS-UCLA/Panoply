@@ -82,9 +82,9 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
         sendMyEvent (new RegistryEvent(ed));
 		apt = new AudioPlayingThread(this);
 		aqt = new AudioQueueThread(this);
-		new Thread(apt).start();
-		new Thread(aqt).start();
-		new Thread(this).start();
+		new Thread(apt,"AudioPlayingThread").start();
+		new Thread(aqt,"AudioQueueThread").start();
+		new Thread(this,"SmartPartyLocationApplication").start();
 	}
 	
 	
@@ -529,7 +529,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                                 fos.close();
                                 String hostIP = getLocation(mediaDeliveryResponse.eventproducer);
     							
-								new Thread(new AudioCachingThread(this,"media/", filename,!hasPlayedSong)).start();
+								new Thread(new AudioCachingThread(this,"media/", filename,!hasPlayedSong),"AudioCachingThread").start();
 								history.put(filename,1);
 								hasPlayedSong = true;
 								needsNewSong=false;

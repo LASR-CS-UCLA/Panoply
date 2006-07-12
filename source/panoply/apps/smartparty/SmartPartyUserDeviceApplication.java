@@ -98,7 +98,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         SmartPartyLocationApplication.mediaSuggestion
         });            
         sendMyEvent (new RegistryEvent(ed)); 
-		Thread t = new Thread(this);
+		Thread t = new Thread(this,"SmartPartyUserDeviceApplication");
 		t.start();
 	}
 	

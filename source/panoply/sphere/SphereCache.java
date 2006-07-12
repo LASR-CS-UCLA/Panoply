@@ -108,7 +108,7 @@ public class SphereCache extends EventReceiver implements Runnable {
         serve = new Hashtable<idRec,Vector>();
         store = new Hashtable<keyRec,Event>();
         pointers = new Hashtable<idRec,keyRec>();
-        scthread = new Thread(this);
+        scthread = new Thread(this,"SphereCache");
         if(Debug.on) Debug.println(ModuleName, Debug.INFO, "Initialized");
         scthread.start();
     }

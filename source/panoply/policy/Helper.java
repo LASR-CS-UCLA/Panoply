@@ -94,7 +94,8 @@ class EventTimer extends Thread
     
     public EventTimer(long t, EventReceiver er, Event e)
     {
-        time = t;
+		super("EventTimer");
+		time = t;
         erobj = er;
         evt = e;
     }

@@ -43,7 +43,7 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
     public LocationNetworkManager(SphereManager sm) {
         this.sm = sm;
         eventQueue = new PriorityBlockingQueue(100);
-        myThread = new Thread(this);
+        myThread = new Thread(this,"LocationNetworkManager");
         myThread.start();
     }
     

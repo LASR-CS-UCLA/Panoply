@@ -49,7 +49,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
     {
         this.localSphereManager = sm;
         initialize();
-        pmthread = new Thread(this);
+        pmthread = new Thread(this,"PolicyManager");
         if(Debug.on)
             Debug.println(ModuleName,Debug.INFO, "Initialized");
         pmthread.start();
@@ -59,7 +59,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
             try{
                 Negotiation n = oneNegThread();
                 Vector plist = n.controller.pEngine.getPolicyList("");
-                (new Thread(new PolicyBrowser(plist))).start();
+                new Thread(new PolicyBrowser(plist),"PolicyBrowser").start();
                 browserRunning = true;
             } catch(Exception e) {e.printStackTrace();}
         }
@@ -208,7 +208,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
                             try{
                                 Negotiation n = oneNegThread();
                                 Vector plist = n.controller.pEngine.getPolicyList("");
-                                (new Thread(new PolicyBrowser(plist))).start();
+                                (new Thread(new PolicyBrowser(plist),"PolicyBrowser")).start();
                                 browserRunning = true;
                             } catch(Exception e) {e.printStackTrace();}
                         }

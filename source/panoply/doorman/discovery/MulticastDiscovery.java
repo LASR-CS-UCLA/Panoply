@@ -31,7 +31,7 @@ public class MulticastDiscovery implements DiscoveryInterface {
         } catch (IOException e)  {
             e.printStackTrace();
         }
-		   discthread = new Thread(this);
+		   discthread = new Thread(this,"MulticastDiscovery");
 		   discthread.start();
 
 	}

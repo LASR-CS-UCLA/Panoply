@@ -27,7 +27,7 @@ public class EventPolicyMediator extends Thread
      */
     public EventPolicyMediator(SphereID id, Event evt, PolicyManager polm)
     {
-        super();
+        super("EventPolicyMediator");
         currEventRecipient = id;
         currEvent = evt;
         pm = polm;

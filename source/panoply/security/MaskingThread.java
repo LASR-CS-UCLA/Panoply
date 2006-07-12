@@ -12,7 +12,8 @@ package panoply.security;
        *@param prompt The prompt displayed to the user
        */
        public MaskingThread(String prompt) {
-          System.out.print(prompt);
+		   super("MaskingThread");
+		   System.out.print(prompt);
        }
 
       /**

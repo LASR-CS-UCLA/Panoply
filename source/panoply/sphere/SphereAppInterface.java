@@ -39,7 +39,8 @@ class SphereAppMgr extends Thread {
     
     
     public SphereAppMgr(SphereAppInterface local) { 
-	localSphere = local; //get a handle back to the local sphere
+		super("SphereAppMgr");
+		localSphere = local; //get a handle back to the local sphere
     }
     
     public void run() {
@@ -55,7 +56,7 @@ class SphereAppMgr extends Thread {
 				try {
 				    while(true) {
 						Socket connection = extSrvSock.accept();
-						t = new Thread(new SphereAppChannel(connection,localSphere));
+						t = new Thread(new SphereAppChannel(connection,localSphere),"SphereAppChannel");
 						t.start();
 				    }
 				} catch(Exception e) {

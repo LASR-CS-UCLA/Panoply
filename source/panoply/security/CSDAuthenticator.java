@@ -43,7 +43,7 @@ public class CSDAuthenticator implements Runnable {
 	 
 	 public CSDAuthenticator() {
 		 initializeSSL();
-		 Thread t = new Thread(this);
+		 Thread t = new Thread(this,"CSDAuthenticator");
 		 t.start();
 	 }
 	 

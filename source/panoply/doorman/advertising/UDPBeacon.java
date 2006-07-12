@@ -42,7 +42,7 @@ public class UDPBeacon implements AdvertisementInterface {
 		final String beaconmsg = new String(beacon);
 		if(repeat == true) {
 			if(beaconthread == null) {
-				new Thread() {
+				new Thread("Scheduled UDP Advertisement") {
 					public void run() {
 						while(!killthread) {
 							try {

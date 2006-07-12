@@ -962,7 +962,7 @@ public class VoucherManager extends EventReceiver implements Runnable
         if(Debug.on)
             Debug.println(ModuleName,Debug.INFO, "Initialized");
         loadVouchers();
-        (new Thread(this)).start();
+        (new Thread(this,"VoucherManager")).start();
     }
 
     public static String generateName(Voucher v)

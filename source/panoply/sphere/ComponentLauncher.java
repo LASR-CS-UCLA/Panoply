@@ -26,7 +26,7 @@ public class ComponentLauncher extends EventReceiver implements Runnable {
 		this.sm = sm;
 		queue = new PriorityBlockingQueue();
 		sm.queueEvent(new RegistryEvent(this));
-		myThread = new Thread(this);
+		myThread = new Thread(this,"ComponentLauncher");
 		myThread.start();
 	}
 	

@@ -20,7 +20,7 @@ public class CommunityProbe extends EventReceiver implements Runnable {
     public CommunityProbe(SphereManager sm) {
         this.sm = sm;
         eventQueue = new PriorityBlockingQueue(100);
-        myThread = new Thread(this);
+        myThread = new Thread(this,"CommunityProbe");
 	if(Debug.on)
 	    //Debug.println("Starting CommunityProbe");
         myThread.start();

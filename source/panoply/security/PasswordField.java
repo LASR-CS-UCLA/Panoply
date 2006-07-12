@@ -17,7 +17,7 @@ public class PasswordField {
 
    public static final char[] getPassword(InputStream in, String prompt) throws IOException {
       MaskingThread maskingthread = new MaskingThread(prompt);
-      Thread thread = new Thread(maskingthread);
+      Thread thread = new Thread(maskingthread,"PasswordMaskingThread");
       thread.start();
       boolean activatedmasker = false;
       char[] lineBuffer;

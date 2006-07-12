@@ -63,7 +63,7 @@ public class DiscoveryManager implements Runnable {
             }
         }
         if(Debug.on) Debug.println("DiscoveryManager: starting thread");
-    discmgr = new Thread(this);
+    discmgr = new Thread(this,"DiscoveryManager");
     discmgr.start();
     }
     
