@@ -99,7 +99,11 @@ public class LogProvider extends SphereApp implements Runnable {
 				// receiving advertising from collector
 				lastCollectorBeacon = System.currentTimeMillis();
 				sendRegisterEvent();
-			}
+			} else if (event.getSubTypeVal()==EventSubType.REMOVE) {
+				// receiving remove file request from collector
+				//lastCollectorBeacon = System.currentTimeMillis();
+				handleRemoveLogFileEvent(event);
+			}  
 		}
 	}
 		
@@ -116,6 +120,21 @@ public class LogProvider extends SphereApp implements Runnable {
 		e.setSubType(EventSubType.REGISTER);
 		e.setAttachment(lfs);
 		sendMyEvent(e);
+	}
+	
+	/**
+	 * @param event MUST be a remove Log File Event
+	 */
+	protected void handleRemoveLogFileEvent (Event event){
+		LogFileDes lfd = (LogFileDes) event.getAttachment();
+		if (lfd==null) {
+			if (Debug.on)
+				Debug.print(ModuleName, Debug.WARNING, "Null pointer in remove log file event");
+			return;
+		} else {
+			if (Debug.on)
+				Debug.print(ModuleName, Debug.INFO, "Remove Log file "+lfd.fileName+" "+lfd.numEntryWritten+" "+lfd.sphereOwner);
+		}	// else
 	}
 	
 	protected void handleMembershipEvent(Event event){

@@ -1,5 +1,6 @@
 package panoply.apps.analyzer;
 
+import java.io.File;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.HashMap;
 
@@ -9,16 +10,18 @@ import panoply.event.RegistryEvent;
 import panoply.iface.Interface;
 import panoply.sphere.*;
 import panoply.utils.debug.*;
+import analyzer.trace.*;
 
 public class LogCollector extends SphereApp implements Runnable{
 	static String ModuleName = "LogCollector";
 
-    String []commands = {"list", "close"};
+    String []commands = {"listremote", "close"};
     
 	public final static String ANALYZER_LOG_COLLECTOR_EVENT = "analyzer-log-collector";
 	public final static String COLLECTED_LOG_DIR_STRING_TAG = "CollectedLogDir";
 	public final static String ANALYZER_LOG_COLLECTOR_ADDRESS_TAG = "AnalyzerLogCollectorAddress";
-	public final static String DEFAULT_COLLECTED_LOG_DIR = "Log";
+	public final static String DEFAULT_COLLECTED_LOG_DIR = "LogCenter";
+	public final static String DEFAULT_COLLECTED_LOG_DIR_FILE_MARKER_NAME = "log-donoterase";
 	public static long COLLECTOR_BEACON_PERIOD = 10000;
 	public static long COLLECTOR_BEACON_TIMEOUT = COLLECTOR_BEACON_PERIOD + 5000;
 	protected long lastCollectorBeacon;
@@ -26,7 +29,8 @@ public class LogCollector extends SphereApp implements Runnable{
 	String collectedLogDirName;
 	LinkedBlockingQueue queue;	// event queue
 	
-	HashMap<String, LogFileDes> logFileDesMap;
+	HashMap<String, LogFileDes> remoteLogFileDesMap;
+	HashMap<String, LogFileDes> localLogFileDesMap;
 	
 	/**
 	 * @param args
@@ -36,11 +40,33 @@ public class LogCollector extends SphereApp implements Runnable{
         initialize(this);
         setSphereApp(this);
         setAppName(ModuleName);
-        logFileDesMap = new HashMap<String, LogFileDes>();
-        lastCollectorBeacon = 0;
-        queue = new LinkedBlockingQueue();
+
         collectedLogDirName = SpherePrefs.getProperty(COLLECTED_LOG_DIR_STRING_TAG,
                   DEFAULT_COLLECTED_LOG_DIR);
+        
+		File parentDBDir = new File (collectedLogDirName);
+		if ((parentDBDir==null) || !(parentDBDir.isDirectory() ||
+				parentDBDir.mkdir()) || !parentDBDir.canWrite()) {
+			System.out.println("Invalid Dir Name "+collectedLogDirName+". Abort");
+			System.exit(0);
+		}
+		
+		File markerFile = new File(parentDBDir, DEFAULT_COLLECTED_LOG_DIR_FILE_MARKER_NAME);
+		if (!markerFile.exists()) {
+			try {
+				markerFile.createNewFile();
+			} catch (Exception e) {
+				System.out.println("Cannot create marker file "+markerFile.getName()+", abort.");
+				System.exit(0);
+			}
+		}
+        
+        remoteLogFileDesMap = new HashMap<String, LogFileDes>();
+        localLogFileDesMap = new HashMap<String, LogFileDes>();
+        PanoplyTraceLogger.updateLogFileStatus(collectedLogDirName, localLogFileDesMap);
+        
+        lastCollectorBeacon = 0;
+        queue = new LinkedBlockingQueue();
 		
         EventMatcher ed = EventMatcher.createEventMatcher(null, 
         		new String[] {
@@ -118,15 +144,47 @@ public class LogCollector extends SphereApp implements Runnable{
 			for (int i=0; i<lfs.logFileDes.size(); i++){
 				LogFileDes lfd = lfs.logFileDes.get(i);
 				lfd.sphereOwner = lfs.sphereID;
-				synchronized (logFileDesMap) {
-					logFileDesMap.put(lfd.fileName, lfd);
-				}	// sync
+				if (isLogFileCollected(lfd, localLogFileDesMap)) {
+					// already collected
+					removeRemoteLogFile(lfd);
+				} else {
+					synchronized (remoteLogFileDesMap) {
+						remoteLogFileDesMap.put(lfd.fileName, lfd);
+					}	// sync
+				}	// else
 			} // for
 		} // if
 	}
+	
+	/**
+	 * thread-safe
+	 * @param lfd MUST not be null
+	 * @param localLog
+	 * @return
+	 */
+	protected boolean isLogFileCollected (LogFileDes lfd, HashMap<String, LogFileDes> localLog){
+		if (localLog==null) return false;
+		synchronized (localLog) {
+			LogFileDes localcopy = localLog.get(lfd.fileName);
+			if (localcopy==null) return false;
+			if (localcopy.numEntryWritten < lfd.numEntryWritten) return false;
+			return true;
+		}
+	}
+	
+	protected void removeRemoteLogFile(LogFileDes lfd){
+		if (lfd==null) return;
+		Event e = new Event();
+		e.setType(EventType.APPLICATION);
+		e.setUserType(ANALYZER_LOG_COLLECTOR_EVENT);
+		e.setSubType(EventSubType.REMOVE);
+		e.setAttachment(lfd);
+		sendMyEvent(e);
+		// lastCollectorBeacon = System.currentTimeMillis();
+	}
 
     public void executeCommand(String s) {
-        if(s.equals("list")) {
+        if(s.equals("listremote")) {
         	printLogFileDesMap();
         } else if(s.equals("close")) {
             //stop();
@@ -134,13 +192,14 @@ public class LogCollector extends SphereApp implements Runnable{
     }
     
     public void printLogFileDesMap(){
-    	synchronized (logFileDesMap) {
-    		for (String filename : logFileDesMap.keySet()) {
+    	synchronized (remoteLogFileDesMap) {
+    		for (String filename : remoteLogFileDesMap.keySet()) {
     			System.out.print(filename + " ");
-    			LogFileDes lfd = logFileDesMap.get(filename);
+    			LogFileDes lfd = remoteLogFileDesMap.get(filename);
+    			System.out.print(lfd.numEntryWritten + " ");
     			System.out.println(lfd.sphereOwner);
     		}
-    		System.out.println("Total "+logFileDesMap.size());
+    		System.out.println("Total "+remoteLogFileDesMap.size());
     	}	// sync
     }
 }
