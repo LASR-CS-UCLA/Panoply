@@ -87,6 +87,9 @@ public class ISISession implements Runnable {
 						sock.close();
 						return;
 					}
+                    else
+                        PolicyManager.setNegotiationIntent(sid);
+                } //end of synchronized portion
 					//SphereID sid = (SphereID) je_query.getAttachment();
 					if(Debug.on)
 						Debug.println(moduleName,Debug.INFO,"Got Join Event from " + sock.getInetAddress().getHostAddress());                    Debug.println("ISISession: Got join event query");
@@ -145,7 +148,7 @@ public class ISISession implements Runnable {
 							
 						}
 						Debug.println("ISISession",Debug.INFO,"Finished " + sock.getInetAddress().getHostAddress());
-				} //end of synchronized portion
+				//} //end of synchronized portion
 			} catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();}
 		}       catch (IOException ioe) {ioe.printStackTrace();}
 		

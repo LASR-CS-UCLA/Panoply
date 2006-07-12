@@ -174,6 +174,12 @@ public class PolicyManager extends EventReceiver implements Runnable {
             return false;
     }
     
+    public static void setNegotiationIntent(SphereID sid)
+    {
+        if(!currentlyNegotiatingWith(sid))
+            currentNegotiations.addElement(sid);
+    }
+    
     //Runnable interface
     public void run()
     {
@@ -382,6 +388,8 @@ public class PolicyManager extends EventReceiver implements Runnable {
                         }
                         else
                         {
+                            if(!currentlyNegotiatingWith(pevt.eventproducer))
+                                currentNegotiations.addElement(pevt.eventproducer);
                             if(n.isi == null)
                                 if(atch != null)
                                     n.isi = (ISISession) atch;
@@ -398,13 +406,16 @@ public class PolicyManager extends EventReceiver implements Runnable {
                     {
                         JoinEvent cje = (JoinEvent)att;
                         // Create negotiation thread here
-                        Negotiation n = new Negotiation(this, cje.eventproducer.toString(), false); // Handle the constructor
-                        if(!currentlyNegotiatingWith(cje.eventproducer))
-                            currentNegotiations.addElement(cje.eventproducer);
-                        connectionMap.put(cje.eventproducer.toString(),n);
-                        // Assert candidacy in the database through that thread
-                        n.controller.assertCandidacy("'" + cje.eventproducer.toString() + "'");
-                        n.start();
+                        if(connectionMap.get(cje.eventproducer) == null)
+                        {
+                            Negotiation n = new Negotiation(this, cje.eventproducer.toString(), false); // Handle the constructor
+                            /*if(!currentlyNegotiatingWith(cje.eventproducer))
+                                currentNegotiations.addElement(cje.eventproducer);*/
+                            connectionMap.put(cje.eventproducer.toString(),n);
+                            // Assert candidacy in the database through that thread
+                            n.controller.assertCandidacy("'" + cje.eventproducer.toString() + "'");
+                            n.start();
+                        }
                     }
                 }
                 else if(evt instanceof ContextEvent)
