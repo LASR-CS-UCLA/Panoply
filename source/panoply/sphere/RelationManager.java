@@ -830,8 +830,8 @@ class ConnectThread implements Runnable {
 				synchronized(rm) {
 					if(PolicyManager.currentlyNegotiatingWith(destID)) {
 						Debug.println("ConnectThread",Debug.INFO,"Discontinuing ConnectThread to " + destID + " due to competing negotiation session");
-						rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
-								EventSubType.FAILURE));
+						//rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
+						//		EventSubType.FAILURE));
 						oos.close();
 						ois.close();
 						sock.close();
