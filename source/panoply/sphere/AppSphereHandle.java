@@ -154,7 +154,8 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
 	                    
 	                    try { Thread.sleep(2); } catch (Exception e) {}
 	                    } catch (IOException e) {
-	                        System.out.println("Exception in flush.");
+	                        if(sock.isClosed()) connect();
+							
 	                        e.printStackTrace();
 	                }
 	            }

@@ -745,9 +745,11 @@ public class RelationManager extends EventReceiver implements Runnable {
 				if (shandle.sphereid.readablename.equals(target)) {
 					if(shandle.virtual) {
 						Enumeration<SphereHandle> mbers = shandle.members.elements();
-						while(mbers.hasMoreElements())
-							mbers.nextElement().disconnect();
-						
+						while(mbers.hasMoreElements()) {
+							SphereHandle targ = mbers.nextElement();
+							targ.disconnect();
+							targ.unregister();
+						}
 					} else {
 						System.out.println("Disconnecting handle");
 						shandle.disconnect();

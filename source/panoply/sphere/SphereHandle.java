@@ -41,7 +41,7 @@ implements Serializable, Runnable {
 	transient protected HeartBeatMonitor hbmonitor = null; // monitor
 	transient public long heartbeattime = 0;
 	transient int value = 0;
-	protected static Runnable ccloser = null;
+	protected Runnable ccloser = null;
 	Vector<SphereMembership> memberships = new Vector<SphereMembership>();
 	transient Vector<SphereHandle> members = new Vector<SphereHandle>();
 	
@@ -138,7 +138,7 @@ implements Serializable, Runnable {
 		if(internal == null) return null;
 		// do we need a timeout here (ala connectExternal?)
 		sock = sf.createSocket();
-		sock.setSoLinger(true,0);
+		//sock.setSoLinger(true,0);
 		sock.connect(new InetSocketAddress(internal.getGateway(), internal.getPort()), timeout);
 		return sock;
 	}
@@ -442,7 +442,7 @@ class ConnectionCloser implements Runnable {
 	}
 	public void run() {
 		try {
-			
+			oos.flush();
 			if(ois!=null)
 				ois.close();
 			

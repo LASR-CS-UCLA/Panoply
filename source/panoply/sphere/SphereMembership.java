@@ -173,7 +173,7 @@ public class SphereMembership implements Serializable {
 		synchronized(contacts) {
 			
 			while(contacts.contains(contact)) {
-				Debug.println("SphereMembership", Debug.INFO,"Contact exists, removing contact");
+				Debug.println("SphereMembership", Debug.INFO,"Contact exists in " + sphereid.readablename +", removing contact");
 				contacts.remove(contact);
 			}
 		}
@@ -187,7 +187,7 @@ public class SphereMembership implements Serializable {
 		}
 		synchronized(members) { 
 			while(members.contains(handle)) {
-				Debug.println("SphereMembership", Debug.INFO,"Member exists, removing contact");
+				Debug.println("SphereMembership", Debug.INFO,"Member exists in " +sphereid.readablename +", removing contact");
 				members.remove(handle); 
 			}
 			

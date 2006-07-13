@@ -57,7 +57,7 @@ public class ISISession implements Runnable {
 	public void run() {
 		boolean negotiationCompleted = false;
 		try {
-			sock.setSoLinger(true,0);
+			//sock.setSoLinger(true,0);
 			sock.startHandshake();
 		} catch (SSLHandshakeException she) {
 			she.printStackTrace();
