@@ -135,6 +135,10 @@ public class LogCollector extends SphereApp implements Runnable{
 					Debug.print(ModuleName, Debug.EXTRAINFO, "Receiving register from Log provider sphere "+lfs.logDirName+" "+lfs.sphereID);
 				processLogFileStatus(lfs);
 			}
+			pullRemoteLogFile();
+		} else if (event.getSubTypeVal()==EventSubType.RESPONSE) {
+			if (Debug.on)
+				Debug.print(ModuleName, Debug.EXTRAINFO, "Receiving Log file from Log provider");
 		}
 	}
 	
@@ -181,6 +185,36 @@ public class LogCollector extends SphereApp implements Runnable{
 		e.setAttachment(lfd);
 		sendMyEvent(e);
 		// lastCollectorBeacon = System.currentTimeMillis();
+	}
+	
+	protected void requestRemoteLogFile(LogFileDes lfd){
+		if (lfd==null) return;
+		Event e = new Event();
+		e.setType(EventType.APPLICATION);
+		e.setUserType(ANALYZER_LOG_COLLECTOR_EVENT);
+		e.setSubType(EventSubType.REQUEST);
+		e.setAttachment(lfd);
+		sendMyEvent(e);
+	}
+	
+	protected void pullRemoteLogFile(){
+		synchronized (remoteLogFileDesMap){
+			for (String filename : remoteLogFileDesMap.keySet()) {
+				LogFileDes remotelfd = remoteLogFileDesMap.get(filename);
+				LogFileDes requestlfd = new LogFileDes();
+				requestlfd.dirName = remotelfd.dirName;
+				requestlfd.fileName = remotelfd.fileName;
+				requestlfd.sphereOwner = remotelfd.sphereOwner;
+				requestlfd.numEntryWritten = 0;
+				synchronized (localLogFileDesMap) {
+					LogFileDes localcopy = localLogFileDesMap.get(filename);
+					if (localcopy!=null) {
+						requestlfd.numEntryWritten = localcopy.numEntryWritten;
+					}
+					requestRemoteLogFile(requestlfd);
+				}	// sync
+			}	// for
+		}	// sync
 	}
 
     public void executeCommand(String s) {

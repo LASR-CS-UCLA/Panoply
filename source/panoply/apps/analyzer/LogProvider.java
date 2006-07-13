@@ -103,6 +103,10 @@ public class LogProvider extends SphereApp implements Runnable {
 				// receiving remove file request from collector
 				//lastCollectorBeacon = System.currentTimeMillis();
 				handleRemoveLogFileEvent(event);
+			} else if (event.getSubTypeVal()==EventSubType.REQUEST) {
+				// receiving remove file request from collector
+				//lastCollectorBeacon = System.currentTimeMillis();
+				handleRequestLogFileEvent(event);
 			}  
 		}
 	}
@@ -137,6 +141,33 @@ public class LogProvider extends SphereApp implements Runnable {
 				Debug.print(ModuleName, Debug.INFO, "Removing Log file "+lfd.fileName+" "+lfd.numEntryWritten+" "+lfd.sphereOwner);
 			}
 			PanoplyTraceLogger.removeLogFile(lfd.dirName, lfd.fileName);			
+		}	// if
+	}
+	
+	/**
+	 * @param event MUST be a request Log File Event
+	 */
+	protected void handleRequestLogFileEvent (Event event){
+		LogFileDes lfd = (LogFileDes) event.getAttachment();
+		if (lfd==null) {
+			if (Debug.on)
+				Debug.print(ModuleName, Debug.WARNING, "Null pointer in request log file event");
+			return;
+		} 
+		if (getLocalSphereID().equals(lfd.sphereOwner)) {
+			if (Debug.on) {
+				Debug.print(ModuleName, Debug.INFO, "Receive request Log file "+lfd.fileName+" "+lfd.numEntryWritten+" "+lfd.sphereOwner);
+			}
+			LogFileChunk lfc = PanoplyTraceLogger.readLogFile(lfd.dirName, lfd.fileName, lfd.numEntryWritten);
+			if (lfc!=null) {
+				lfc.sphereOwner = getLocalSphereID();
+				Event e = new Event();
+				e.setType(EventType.APPLICATION);
+				e.setUserType(LogCollector.ANALYZER_LOG_COLLECTOR_EVENT);
+				e.setSubType(EventSubType.RESPONSE);
+				e.setAttachment(lfc);
+				sendMyEvent(e);
+			}
 		}	// if
 	}
 	
