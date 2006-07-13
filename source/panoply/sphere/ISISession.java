@@ -109,6 +109,7 @@ public class ISISession implements Runnable {
 					// Received message triggers NEGOTIATION as the host
 					try{
 						joinApprove = negotiate(ois, oos, je_query);
+						PolicyManager.unsetNegotiationIntent(sid);
 						negotiationCompleted = true;
 						if(Debug.on) Debug.println(moduleName,Debug.INFO,"Negotiation completed with " + sock.getInetAddress().getHostAddress());    
 						//joinApprove = true;

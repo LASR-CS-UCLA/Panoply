@@ -626,7 +626,7 @@ class SphereHandleQueueService implements Runnable {
 					oos.writeObject(event);
 					oos.flush();
 					oos.reset();
-					if(Debug.on) Debug.println("SphereHandleQueueService",Debug.DETAIL,"Event sent");
+					if(Debug.on) Debug.println("SphereHandleQueueService",Debug.DETAIL,"Event sent: " + event.toString());
 					if(hb!=null) hb.update(); //succesfully sent an event, as good as a heartbeat
 				} catch (NotSerializableException nse) {
 					Debug.println("SphereHandle",Debug.WARNING,

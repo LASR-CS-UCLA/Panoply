@@ -886,6 +886,7 @@ class ConnectThread implements Runnable {
 						try {
 							rm.negotiate(ob, ois, oos);
 							finishedNegotiation = true;
+							 PolicyManager.unsetNegotiationIntent(destID);
 						} catch (Exception e) {
 							e.printStackTrace();
 							if(!finishedNegotiation)
