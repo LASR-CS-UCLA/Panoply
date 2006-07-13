@@ -19,8 +19,8 @@ VERSION = 0.0000001
 all:: $(TARGETS)
 
 install: $(TARGETS)
-	cp libwificontroller.so $(JAVA_HOME)/jre/lib/amd64
-	cp libifcontroller.so $(JAVA_HOME)/jre/lib/amd64
+	cp libwificontroller.so $(JAVA_HOME)/jre/lib/i386
+	cp libifcontroller.so $(JAVA_HOME)/jre/lib/i386
 
 libwificontroller.so : wificontroller.o
 	$(CC) -shared -o $@ $<

@@ -41,7 +41,7 @@ implements Serializable, Runnable {
 	transient protected HeartBeatMonitor hbmonitor = null; // monitor
 	transient public long heartbeattime = 0;
 	transient int value = 0;
-	
+	protected static Runnable ccloser = null;
 	Vector<SphereMembership> memberships = new Vector<SphereMembership>();
 	transient Vector<SphereHandle> members = new Vector<SphereHandle>();
 	
@@ -138,6 +138,7 @@ implements Serializable, Runnable {
 		if(internal == null) return null;
 		// do we need a timeout here (ala connectExternal?)
 		sock = sf.createSocket();
+		sock.setSoLinger(true,0);
 		sock.connect(new InetSocketAddress(internal.getGateway(), internal.getPort()), timeout);
 		return sock;
 	}
@@ -208,6 +209,7 @@ implements Serializable, Runnable {
 						} catch (EOFException eof) {
 							Debug.println("SphereHandle",Debug.WARNING,
 									sphereid.readablename + ":EOFException");
+							
 							disconnect();
 							unregister();
 							break;
@@ -278,12 +280,15 @@ implements Serializable, Runnable {
 		
 		setActive(false);
 		try {
-			if(sock!=null) sock.close();
+			
+			if(ccloser==null) { //only create one per sphere handle
+				ccloser = new ConnectionCloser(oos,ois,sock);
+				new Thread(ccloser,"ConnectionCloser").start();
+			}
+			//if(sock!=null ) sock.close();
 			if (Debug.on)
 				Debug.println("SphereHandle",Debug.WARNING,sphereid.readablename
 						+ " was just disconnected");
-			// localrcvr.queueEvent(new
-			// MemberEvent(MemberEvent.UNREGISTER,this,0));
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
@@ -425,6 +430,36 @@ implements Serializable, Runnable {
 	}
 }
 
+class ConnectionCloser implements Runnable {
+	ObjectOutputStream oos;
+	ObjectInputStream ois;
+	Socket sock;
+	
+	public ConnectionCloser(ObjectOutputStream oos, ObjectInputStream ois, Socket sock) {
+		this.oos = oos;
+		this.ois = ois;
+		this.sock = sock;
+	}
+	public void run() {
+		try {
+			
+			if(ois!=null)
+				ois.close();
+			
+		} catch (IOException ie) { ie.printStackTrace(); }
+		try {
+			
+			if(oos!=null)
+				oos.close();
+			
+		} catch (IOException ie) { ie.printStackTrace(); }
+		try {
+			if(sock!=null) 
+				sock.close();
+		} catch (IOException ie) { ie.printStackTrace(); }
+	}
+	
+}
 class HeartBeatMonitor implements Runnable {
 	SphereHandle handle;
 	
@@ -471,9 +506,14 @@ class HeartBeatMonitor implements Runnable {
 						if (Debug.on)
 							Debug
 							.println("HeartBeat",Debug.WARNING,"Avg HB: " + stats.average() + ", fudging: " + FUDGEFACTOR*stats.stdev() + " or 5000");
+						System.out.println("SHHB : Disconnecting handle");
 						handle.disconnect();
+						System.out.println("SHHB : Unregistering handle");
 						handle.unregister();
+						System.out.println("SHHB : Killing handle");
 						kill();
+						System.out.println("SHHB : Killed handle");
+						return;
 					} else {
 						if (!killed) {
 							timingout = true;

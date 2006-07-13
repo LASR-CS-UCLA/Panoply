@@ -777,6 +777,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 class ConnectThread implements Runnable {
 	SphereHandle sh;
 	RelationManager rm;
+	static Object negLock = new Object();
 	
 	public ConnectThread(SphereHandle shandle, RelationManager rm) {
 		sh = shandle;
@@ -803,6 +804,7 @@ class ConnectThread implements Runnable {
 				
 			}
 			sock = (SSLSocket) sh.connectInternal(rm.sf);
+			
 			sock.setUseClientMode(true);
 			sock.startHandshake();
 			
@@ -815,8 +817,6 @@ class ConnectThread implements Runnable {
 			if(Debug.on) Debug.println("ConnectThread",Debug.INFO,"Error in ConnectThread connecting to " +sh.getInternal().gwString());
 			return;
 		}
-		try {
-			try {
 				// TODO: put some useful info in the JoinEvent
 				je_query = new JoinEvent();
 				je_query.setAttachment(rm.sm.sid); // Will transfer 'sid' to
@@ -827,20 +827,30 @@ class ConnectThread implements Runnable {
 				// Adding policy (negotiation) info to the Join Event
 				SphereID destID = sh.getSphereid();
 				if(Debug.on) Debug.println("ConnectThread", Debug.INFO, "target SID is " + destID);
-				synchronized(rm) {
+				synchronized(negLock) {
 					if(PolicyManager.currentlyNegotiatingWith(destID)) {
 						Debug.println("ConnectThread",Debug.INFO,"Discontinuing ConnectThread to " + destID + " due to competing negotiation session");
 						//rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
 						//		EventSubType.FAILURE));
+						try {
 						oos.close();
 						ois.close();
 						sock.close();
+						}catch (IOException ie) {
+							ie.printStackTrace();
+						}
 						return;
 					}
                     else
                         PolicyManager.setNegotiationIntent(destID);
                 }//end of synchronized portion
+
+				boolean finishedNegotiation = false;
+
+				try {
 					try {
+				
+				try {
 						assert(rm!=null);
 						assert(rm.sm!=null);
 						assert(rm.sm.policymanager!=null);
@@ -864,6 +874,7 @@ class ConnectThread implements Runnable {
 						ee.printStackTrace();
 						rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
 								EventSubType.FAILURE));
+						PolicyManager.unsetNegotiationIntent(destID);
 						return;
 					}
 					// Receiving JOIN reply in the form of a working sphere handle
@@ -872,8 +883,11 @@ class ConnectThread implements Runnable {
 					else {
 						try {
 							rm.negotiate(ob, ois, oos);
+							finishedNegotiation = true;
 						} catch (Exception e) {
 							e.printStackTrace();
+							if(!finishedNegotiation)
+								PolicyManager.unsetNegotiationIntent(destID);
 						}
 						oos.flush();
 						je_resp = (JoinEvent) ois.readObject();
@@ -931,11 +945,15 @@ class ConnectThread implements Runnable {
 							EventSubType.SUCCESS));
 				//}//end of synchronized portion
 			} catch (ClassNotFoundException cnfe) {
+				if(!finishedNegotiation)
+					PolicyManager.unsetNegotiationIntent(destID);
 				cnfe.printStackTrace();
 				rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
 						EventSubType.FAILURE));
 			}
 		} catch (IOException ioe) {
+			if(!finishedNegotiation)
+				PolicyManager.unsetNegotiationIntent(destID);
 			ioe.printStackTrace();
 			rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
 					EventSubType.FAILURE));

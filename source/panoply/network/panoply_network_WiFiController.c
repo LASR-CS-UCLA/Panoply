@@ -14,7 +14,7 @@
 
 
 #include <jni.h>
-#include "/usr/local/jdk1.5.0_06/include/linux/jni_md.h"
+#include "/usr/local/java/include/linux/jni_md.h"
 #include <linux/wireless.h>
 #include <sys/ioctl.h>
 #include "panoply_network_WiFiController.h"

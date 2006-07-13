@@ -180,6 +180,11 @@ public class PolicyManager extends EventReceiver implements Runnable {
             currentNegotiations.addElement(sid);
     }
     
+	public static void unsetNegotiationIntent(SphereID sid) {
+		   if(currentlyNegotiatingWith(sid))
+	            currentNegotiations.removeElement(sid);
+	}
+	
     //Runnable interface
     public void run()
     {

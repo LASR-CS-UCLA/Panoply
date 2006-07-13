@@ -41,11 +41,13 @@ public class ISISession implements Runnable {
 	JoinEvent je_resp = null;
 	boolean negotiation;        // Flag indicates true when negotiation is going on and is false otherwise
 	boolean joinApprove;        // Flag indicates whether or not join request was approved
+	
 	PriorityBlockingQueue<Event> negEventQueue;
 	static Object negLock = new Object();
 	
 	public ISISession (SSLSocket ss, SphereManager spheremgr) {
 		sock = ss;	
+		
 		sm = spheremgr;
 		
 		// create negotiation event queue
@@ -53,7 +55,9 @@ public class ISISession implements Runnable {
 	}
 	
 	public void run() {
+		boolean negotiationCompleted = false;
 		try {
+			sock.setSoLinger(true,0);
 			sock.startHandshake();
 		} catch (SSLHandshakeException she) {
 			she.printStackTrace();
@@ -73,85 +77,96 @@ public class ISISession implements Runnable {
 			ois = new ObjectInputStream(sock.getInputStream());
 			
 		} catch (IOException ioe) {ioe.printStackTrace();}
+		SphereID sid = null;;
 		try {
 			try {
-				oos.flush();
-				je_query = (JoinEvent) ois.readObject();
-				SphereID sid = je_query.eventproducer;
-				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Remote sphere is " + sid);
-				synchronized(negLock) {
-					if(PolicyManager.currentlyNegotiatingWith(sid)) {
-						if(Debug.on)
-							Debug.println(moduleName,Debug.INFO,"Discontinuing ISI Session with " + sid + " due to competing negotiation session");
-						oos.close();
-						ois.close();
-						sock.close();
-						return;
-					}
-                    else
-                        PolicyManager.setNegotiationIntent(sid);
-                } //end of synchronized portion
-					//SphereID sid = (SphereID) je_query.getAttachment();
-					if(Debug.on)
-						Debug.println(moduleName,Debug.INFO,"Got Join Event from " + sock.getInetAddress().getHostAddress());                    Debug.println("ISISession: Got join event query");
-						//examine query, determine if we want this member
-						
-						if(Debug.on) Debug.println(moduleName,Debug.INFO,"Starting negotiation with " + sock.getInetAddress().getHostAddress());
-						// Received message triggers NEGOTIATION as the host
-						try{
-							joinApprove = negotiate(ois, oos, je_query);
-							if(Debug.on) Debug.println(moduleName,Debug.INFO,"Negotiation completed with " + sock.getInetAddress().getHostAddress());    
-							//joinApprove = true;
-						} catch(Exception e) {e.printStackTrace();}
-						
-						if(joinApprove)
-						{
+				try {
+					oos.flush();
+					je_query = (JoinEvent) ois.readObject();
+					sid = je_query.eventproducer;
+					if(Debug.on) Debug.println(moduleName,Debug.INFO,"Remote sphere is " + sid);
+					synchronized(negLock) {
+						if(PolicyManager.currentlyNegotiatingWith(sid)) {
 							if(Debug.on)
-								Debug.println("ISISession",Debug.INFO,"Negotiation succeeded with " + sock.getInetAddress().getHostAddress());
-							//create response with embedded ISI info
-							je_resp = new JoinEvent(EventSubType.SUCCESS);
-							je_resp.setAttachment(sm.sid);
-							je_resp.setNetwork(sm.getISInet());
+								Debug.println(moduleName,Debug.INFO,"Discontinuing ISI Session with " + sid + " due to competing negotiation session");
 							
-							//push event out to the supplicant
-							oos.writeObject(je_resp);
-							oos.flush();
-							//generate child message, send SphereHandle over to RelationManager
-							
-							if(Debug.on)
-								Debug.println("ISISession",Debug.INFO,"Sent JoinEvent SUCCESS msg to " + sock.getInetAddress().getHostAddress());
-							
-							
-							sm.queueEvent(new MemberEvent(MemberEvent.REGISTER, new SphereHandle(sid, sock, ois, oos), MemberEvent.CHILD));
-							
-							if(Debug.on)
-								Debug.println("ISISession",Debug.INFO,"Updating relation " + sock.getInetAddress().getHostAddress());
-							// Signal Policy Manager to update relation info
-							sm.policymanager.updateRelation(sid, MemberEvent.CHILD, 0);
-							Debug.println("ISISession",Debug.INFO,"Finished " + sock.getInetAddress().getHostAddress());
+							oos.close();
+							ois.close();
+							sock.close();
+							return;
 						}
 						else
-						{
-							if(Debug.on)
-								Debug.println(moduleName,Debug.INFO,"Negotiation failed with " + sock.getInetAddress().getHostAddress());
-							//TODO: this failure event is different from others, since 
-							//it indicates a Policy failure, not a connectivity problem
-							//Currently, this does not set a Network, so we won't 
-							//reset info that depends on networks elsewhere...
-							je_resp = new JoinEvent(EventSubType.FAILURE);
-							je_resp.setAttachment(sm.sid);
-							
-							//push event out to the supplicant
-							oos.writeObject(je_resp);
-							oos.flush();
-							if(Debug.on)
-								Debug.println(moduleName,Debug.INFO,"Sent JoinEvent FAILURE to "  + sock.getInetAddress().getHostAddress());
-							
-						}
+							PolicyManager.setNegotiationIntent(sid);
+					} //end of synchronized portion
+				} catch (IOException ie) { ie.printStackTrace(); return;}
+				
+				//SphereID sid = (SphereID) je_query.getAttachment();
+				if(Debug.on)
+					Debug.println(moduleName,Debug.INFO,"Got Join Event from " + sock.getInetAddress().getHostAddress());                    Debug.println("ISISession: Got join event query");
+					//examine query, determine if we want this member
+					
+					if(Debug.on) Debug.println(moduleName,Debug.INFO,"Starting negotiation with " + sock.getInetAddress().getHostAddress());
+					// Received message triggers NEGOTIATION as the host
+					try{
+						joinApprove = negotiate(ois, oos, je_query);
+						negotiationCompleted = true;
+						if(Debug.on) Debug.println(moduleName,Debug.INFO,"Negotiation completed with " + sock.getInetAddress().getHostAddress());    
+						//joinApprove = true;
+					} catch(Exception e) {
+						if(!negotiationCompleted) PolicyManager.unsetNegotiationIntent(sid);
+						e.printStackTrace();
+					}
+					
+					if(joinApprove)
+					{
+						if(Debug.on)
+							Debug.println("ISISession",Debug.INFO,"Negotiation succeeded with " + sock.getInetAddress().getHostAddress());
+						//create response with embedded ISI info
+						je_resp = new JoinEvent(EventSubType.SUCCESS);
+						je_resp.setAttachment(sm.sid);
+						je_resp.setNetwork(sm.getISInet());
+						
+						//push event out to the supplicant
+						oos.writeObject(je_resp);
+						oos.flush();
+						//generate child message, send SphereHandle over to RelationManager
+						
+						if(Debug.on)
+							Debug.println("ISISession",Debug.INFO,"Sent JoinEvent SUCCESS msg to " + sock.getInetAddress().getHostAddress());
+						
+						
+						sm.queueEvent(new MemberEvent(MemberEvent.REGISTER, new SphereHandle(sid, sock, ois, oos), MemberEvent.CHILD));
+						
+						if(Debug.on)
+							Debug.println("ISISession",Debug.INFO,"Updating relation " + sock.getInetAddress().getHostAddress());
+						// Signal Policy Manager to update relation info
+						sm.policymanager.updateRelation(sid, MemberEvent.CHILD, 0);
 						Debug.println("ISISession",Debug.INFO,"Finished " + sock.getInetAddress().getHostAddress());
-				//} //end of synchronized portion
+					}
+					else
+					{
+						if(Debug.on)
+							Debug.println(moduleName,Debug.INFO,"Negotiation failed with " + sock.getInetAddress().getHostAddress());
+						//TODO: this failure event is different from others, since 
+						//it indicates a Policy failure, not a connectivity problem
+						//Currently, this does not set a Network, so we won't 
+						//reset info that depends on networks elsewhere...
+						je_resp = new JoinEvent(EventSubType.FAILURE);
+						je_resp.setAttachment(sm.sid);
+						
+						//push event out to the supplicant
+						oos.writeObject(je_resp);
+						oos.flush();
+						if(Debug.on)
+							Debug.println(moduleName,Debug.INFO,"Sent JoinEvent FAILURE to "  + sock.getInetAddress().getHostAddress());
+						
+					}
+					Debug.println("ISISession",Debug.INFO,"Finished " + sock.getInetAddress().getHostAddress());
+					//} //end of synchronized portion
 			} catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();}
-		}       catch (IOException ioe) {ioe.printStackTrace();}
+		}       catch (IOException ioe) {
+			if(!negotiationCompleted) PolicyManager.unsetNegotiationIntent(sid);
+			ioe.printStackTrace();}
 		
 	}
 	
