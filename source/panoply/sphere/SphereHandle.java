@@ -41,7 +41,7 @@ implements Serializable, Runnable {
 	transient protected HeartBeatMonitor hbmonitor = null; // monitor
 	transient public long heartbeattime = 0;
 	transient int value = 0;
-	protected Runnable ccloser = null;
+	protected transient ConnectionCloser ccloser = null;
 	Vector<SphereMembership> memberships = new Vector<SphereMembership>();
 	transient Vector<SphereHandle> members = new Vector<SphereHandle>();
 	
@@ -430,7 +430,7 @@ implements Serializable, Runnable {
 	}
 }
 
-class ConnectionCloser implements Runnable {
+class ConnectionCloser implements Runnable, Serializable {
 	ObjectOutputStream oos;
 	ObjectInputStream ois;
 	Socket sock;
