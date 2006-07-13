@@ -131,10 +131,13 @@ public class LogProvider extends SphereApp implements Runnable {
 			if (Debug.on)
 				Debug.print(ModuleName, Debug.WARNING, "Null pointer in remove log file event");
 			return;
-		} else {
-			if (Debug.on)
-				Debug.print(ModuleName, Debug.INFO, "Remove Log file "+lfd.fileName+" "+lfd.numEntryWritten+" "+lfd.sphereOwner);
-		}	// else
+		} 
+		if (getLocalSphereID().equals(lfd.sphereOwner)) {
+			if (Debug.on) {
+				Debug.print(ModuleName, Debug.INFO, "Removing Log file "+lfd.fileName+" "+lfd.numEntryWritten+" "+lfd.sphereOwner);
+			}
+			PanoplyTraceLogger.removeLogFile(lfd.dirName, lfd.fileName);			
+		}	// if
 	}
 	
 	protected void handleMembershipEvent(Event event){
