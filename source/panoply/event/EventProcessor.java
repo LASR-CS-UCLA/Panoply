@@ -294,7 +294,7 @@ public class EventProcessor implements Runnable {
                                     Iterator rcvriterator = receivers.iterator();
                                     while(rcvriterator.hasNext()) {
                                         EventReceiver er = (EventReceiver) rcvriterator.next();
-                                        if(Debug.on) Debug.print("EventProcessor", Debug.DETAIL,"Dispatching event " + event.hashCode() + " of type " + event.getType() +"," +event.getSubType() + (event.getTypeVal() == EventType.APPLICATION ? event.getUserType() : "") + " to " + er + ", active: " + er.isActive());
+                                        
                                         if(er == event.producingobject ) {
                                             if(Debug.on) Debug.print("EventProcessor", Debug.DETAIL, "Producer is consumer, skipping.");    
                                             continue;
@@ -302,6 +302,7 @@ public class EventProcessor implements Runnable {
                                         
 										if(event.scope.checkForDelivery(er)) {
 											if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventSend(event, this, er);
+											if(Debug.on) Debug.print("EventProcessor", Debug.DETAIL,"Dispatching event " + event.hashCode() + " of type " + event.getType() +"," +event.getSubType() + (event.getTypeVal() == EventType.APPLICATION ? event.getUserType() : "") + " to " + er + ", active: " + er.isActive());
 											er.queueEvent(event);
 										}
                                         continue;

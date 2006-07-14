@@ -803,6 +803,7 @@ class ConnectThread implements Runnable {
 		SSLSocket sock = null;
 		BufferedInputStream bis = null;
 		BufferedOutputStream bos = null;
+		boolean addedConnectThread = false;
 		try { 
 			
 			assert(sh.getInternal()!=null);
@@ -838,6 +839,7 @@ class ConnectThread implements Runnable {
 				// Adding policy (negotiation) info to the Join Event
 				SphereID destID = sh.getSphereid();
                 rm.sphereNegThreads.put(sh.getSphereid(),this);
+				addedConnectThread = true;
 				if(Debug.on) Debug.println("ConnectThread", Debug.INFO, "target SID is " + destID);
 				synchronized(negLock) {
 					if(PolicyManager.currentlyNegotiatingWith(destID)) {
@@ -971,7 +973,8 @@ class ConnectThread implements Runnable {
 			rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
 					EventSubType.FAILURE));
 		} finally {
-            rm.sphereNegThreads.remove(sh.getSphereid());
+            if(addedConnectThread)
+				rm.sphereNegThreads.remove(sh.getSphereid());
         }
 	}
 }
