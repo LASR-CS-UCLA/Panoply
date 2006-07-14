@@ -24,12 +24,15 @@ public class LogCollector extends SphereApp implements Runnable{
 	public final static String DEFAULT_COLLECTED_LOG_DIR_FILE_MARKER_NAME = "log-donoterase";
 	public static long COLLECTOR_BEACON_PERIOD = 10000;
 	public static long COLLECTOR_BEACON_TIMEOUT = COLLECTOR_BEACON_PERIOD + 5000;
+	public static long COLLECTOR_PULL_LOG_PERIOD = 9000;
 	protected long lastCollectorBeacon;
+	protected long lastPullRemoteLogFile;
 	
 	String collectedLogDirName;
 	LinkedBlockingQueue queue;	// event queue
 	
 	HashMap<String, LogFileDes> remoteLogFileDesMap;
+	HashMap<String, SphereID[]> remoteLogFilePathMap;
 	HashMap<String, LogFileDes> localLogFileDesMap;
 	
 	/**
@@ -62,10 +65,12 @@ public class LogCollector extends SphereApp implements Runnable{
 		}
         
         remoteLogFileDesMap = new HashMap<String, LogFileDes>();
+        remoteLogFilePathMap = new HashMap<String, SphereID[]>();
         localLogFileDesMap = new HashMap<String, LogFileDes>();
         PanoplyTraceLogger.updateLogFileStatus(collectedLogDirName, localLogFileDesMap);
         
         lastCollectorBeacon = 0;
+        lastPullRemoteLogFile = 0;
         queue = new LinkedBlockingQueue();
 		
         EventMatcher ed = EventMatcher.createEventMatcher(null, 
@@ -88,6 +93,9 @@ public class LogCollector extends SphereApp implements Runnable{
 		while(true) {
 			if (System.currentTimeMillis() - lastCollectorBeacon > COLLECTOR_BEACON_PERIOD)
 				sendDiscoveryEvent ();
+
+			if (System.currentTimeMillis() - lastPullRemoteLogFile > COLLECTOR_PULL_LOG_PERIOD)
+				pullRemoteLogFile();
 			
 			synchronized(queue) {
 				Event event = (Event) queue.poll();
@@ -133,16 +141,48 @@ public class LogCollector extends SphereApp implements Runnable{
 			if (lfs!=null) {
 				if (Debug.on)
 					Debug.print(ModuleName, Debug.EXTRAINFO, "Receiving register from Log provider sphere "+lfs.logDirName+" "+lfs.sphereID);
-				processLogFileStatus(lfs);
+				processLogFileStatus(lfs, event.getVisitedSpheres());
 			}
-			pullRemoteLogFile();
 		} else if (event.getSubTypeVal()==EventSubType.RESPONSE) {
 			if (Debug.on)
 				Debug.print(ModuleName, Debug.EXTRAINFO, "Receiving Log file from Log provider");
+			processLogFileChunk(event);
 		}
 	}
 	
-	protected void processLogFileStatus(LogFileStatus lfs){
+	/**
+	 * @param event MUST be a response containing the log file chunk
+	 */
+	protected void processLogFileChunk(Event event){
+		if (event==null) return;
+		LogFileChunk lfc = (LogFileChunk) event.getAttachment();
+		if (lfc==null) return;
+		if ((lfc.startEntry<0) || (lfc.endEntry<0)) {
+			if (Debug.on)
+				Debug.print(ModuleName, Debug.WARNING, "Invalid start/end entry in log chunk "+lfc.startEntry+" "+lfc.endEntry);
+			return;
+		}
+		synchronized (localLogFileDesMap) {
+			LogFileDes localcopy = localLogFileDesMap.get(lfc.fileName);
+			if (localcopy==null) {
+				// new file
+				if (lfc.startEntry!=0) {
+					// startentry is not 0? something weird
+					if (Debug.on)
+						Debug.print(ModuleName, Debug.WARNING, "Start entry is not 0 for a new log file "+lfc.startEntry);
+				}
+				localcopy = new LogFileDes();
+				localcopy.dirName = collectedLogDirName;
+				localcopy.fileName = lfc.fileName;
+				localcopy.numEntryWritten = 0;
+				localcopy.sphereOwner = lfc.sphereOwner;
+				localLogFileDesMap.put(lfc.fileName, localcopy);
+			}
+			PanoplyTraceLogger.appendLogFile(localcopy, lfc);
+		}	// sync
+	}
+	
+	protected void processLogFileStatus(LogFileStatus lfs, SphereID[] spherePath){
 		if (lfs==null) return;
 		if ((lfs.logFileDes != null) && (lfs.logFileDes.size()>0)) {
 			for (int i=0; i<lfs.logFileDes.size(); i++){
@@ -154,6 +194,7 @@ public class LogCollector extends SphereApp implements Runnable{
 				} else {
 					synchronized (remoteLogFileDesMap) {
 						remoteLogFileDesMap.put(lfd.fileName, lfd);
+						remoteLogFilePathMap.put(lfd.fileName, spherePath);
 					}	// sync
 				}	// else
 			} // for
@@ -187,18 +228,20 @@ public class LogCollector extends SphereApp implements Runnable{
 		// lastCollectorBeacon = System.currentTimeMillis();
 	}
 	
-	protected void requestRemoteLogFile(LogFileDes lfd){
+	protected void requestRemoteLogFile(LogFileDes lfd, SphereID[] spherePath){
 		if (lfd==null) return;
 		Event e = new Event();
 		e.setType(EventType.APPLICATION);
 		e.setUserType(ANALYZER_LOG_COLLECTOR_EVENT);
 		e.setSubType(EventSubType.REQUEST);
 		e.setAttachment(lfd);
-		sendMyEvent(e);
+		sendMyEvent(new DirectedEvent(e,spherePath));
 	}
 	
 	protected void pullRemoteLogFile(){
+		int numrequest = 0;
 		synchronized (remoteLogFileDesMap){
+			lastPullRemoteLogFile = System.currentTimeMillis();
 			for (String filename : remoteLogFileDesMap.keySet()) {
 				LogFileDes remotelfd = remoteLogFileDesMap.get(filename);
 				LogFileDes requestlfd = new LogFileDes();
@@ -211,7 +254,9 @@ public class LogCollector extends SphereApp implements Runnable{
 					if (localcopy!=null) {
 						requestlfd.numEntryWritten = localcopy.numEntryWritten;
 					}
-					requestRemoteLogFile(requestlfd);
+					requestRemoteLogFile(requestlfd, remoteLogFilePathMap.get(filename));
+					numrequest++;
+					if (numrequest>2) return;
 				}	// sync
 			}	// for
 		}	// sync

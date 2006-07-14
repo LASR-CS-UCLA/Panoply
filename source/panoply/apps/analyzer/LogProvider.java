@@ -3,6 +3,7 @@ package panoply.apps.analyzer;
 import java.util.concurrent.LinkedBlockingQueue;
 import analyzer.trace.PanoplyTraceLogger;
 import panoply.event.Event;
+import panoply.event.DirectedEvent;
 import panoply.event.EventMatcher;
 import panoply.event.EventReceiver;
 import panoply.event.EventSubType;
@@ -140,7 +141,7 @@ public class LogProvider extends SphereApp implements Runnable {
 			if (Debug.on) {
 				Debug.print(ModuleName, Debug.INFO, "Removing Log file "+lfd.fileName+" "+lfd.numEntryWritten+" "+lfd.sphereOwner);
 			}
-			PanoplyTraceLogger.removeLogFile(lfd.dirName, lfd.fileName);			
+			PanoplyTraceLogger.removeLogFile(lfd.dirName, lfd.fileName, LogCollector.DEFAULT_COLLECTED_LOG_DIR_FILE_MARKER_NAME);			
 		}	// if
 	}
 	
@@ -156,7 +157,12 @@ public class LogProvider extends SphereApp implements Runnable {
 		} 
 		if (getLocalSphereID().equals(lfd.sphereOwner)) {
 			if (Debug.on) {
-				Debug.print(ModuleName, Debug.INFO, "Receive request Log file "+lfd.fileName+" "+lfd.numEntryWritten+" "+lfd.sphereOwner);
+				String t = "";
+				panoply.sphere.SphereID[] path = event.getVisitedSpheres();
+				for (int i=0;i<path.length;i++){
+					t = t + path[i].getSphereVMID() + " ";
+				}
+				Debug.print(ModuleName, Debug.INFO, "Receive request Log file "+lfd.fileName+" "+lfd.numEntryWritten+" "+lfd.sphereOwner+" "+t);
 			}
 			LogFileChunk lfc = PanoplyTraceLogger.readLogFile(lfd.dirName, lfd.fileName, lfd.numEntryWritten);
 			if (lfc!=null) {
@@ -166,7 +172,11 @@ public class LogProvider extends SphereApp implements Runnable {
 				e.setUserType(LogCollector.ANALYZER_LOG_COLLECTOR_EVENT);
 				e.setSubType(EventSubType.RESPONSE);
 				e.setAttachment(lfc);
-				sendMyEvent(e);
+				// sendMyEvent(new DirectedEvent(e, event.getVisitedSpheres()));
+				sendMyEvent(new DirectedEvent(event,e));
+				// sendMyEvent(e);
+				if (Debug.on)
+					Debug.print(ModuleName, Debug.INFO, "Sending "+(lfc.endEntry-lfc.startEntry+1)+" entries for Log file "+lfd.fileName);
 			}
 		}	// if
 	}
