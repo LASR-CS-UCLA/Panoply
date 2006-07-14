@@ -117,6 +117,8 @@ public class LogProvider extends SphereApp implements Runnable {
 	 */
 	protected void sendRegisterEvent(){
 		LogFileStatus lfs = PanoplyTraceLogger.getLogFileStatus();
+		if (Debug.on)
+			Debug.print(ModuleName, Debug.INFO, "Keep "+lfs.logFileDes.size()+" log files");
 		lfs.sphereID = getLocalSphereID();
 		
 		Event e = new Event();
@@ -164,7 +166,7 @@ public class LogProvider extends SphereApp implements Runnable {
 				}
 				Debug.print(ModuleName, Debug.INFO, "Receive request Log file "+lfd.fileName+" "+lfd.numEntryWritten+" "+lfd.sphereOwner+" "+t);
 			}
-			LogFileChunk lfc = PanoplyTraceLogger.readLogFile(lfd.dirName, lfd.fileName, lfd.numEntryWritten);
+			LogFileChunk lfc = PanoplyTraceLogger.readLogFile(lfd.dirName, lfd.fileName, lfd.numEntryWritten, lfd.maxNumEntryToTransfer);
 			if (lfc!=null) {
 				lfc.sphereOwner = getLocalSphereID();
 				Event e = new Event();

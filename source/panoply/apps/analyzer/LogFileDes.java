@@ -13,4 +13,6 @@ public class LogFileDes implements Serializable{
 	public String fileName = null;
 	public SphereID sphereOwner = null;
 	public long numEntryWritten = 0;
+	public long timestamps = 0;
+	public long maxNumEntryToTransfer = 0;
 }

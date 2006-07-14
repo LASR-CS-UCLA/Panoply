@@ -3,6 +3,8 @@ package panoply.apps.analyzer;
 import java.io.File;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.HashMap;
+import java.util.Vector;
+import java.util.*;
 
 import panoply.event.*;
 
@@ -15,16 +17,20 @@ import analyzer.trace.*;
 public class LogCollector extends SphereApp implements Runnable{
 	static String ModuleName = "LogCollector";
 
-    String []commands = {"listremote", "close"};
+    String []commands = {"listremote", "transferentry", "numlogrequest", "help"};
     
 	public final static String ANALYZER_LOG_COLLECTOR_EVENT = "analyzer-log-collector";
 	public final static String COLLECTED_LOG_DIR_STRING_TAG = "CollectedLogDir";
 	public final static String ANALYZER_LOG_COLLECTOR_ADDRESS_TAG = "AnalyzerLogCollectorAddress";
 	public final static String DEFAULT_COLLECTED_LOG_DIR = "LogCenter";
 	public final static String DEFAULT_COLLECTED_LOG_DIR_FILE_MARKER_NAME = "log-donoterase";
+	public final static long DEFAULT_MAX_NUM_ENTRY_TO_TRANSFER = 1000;
+	public final static long DEFAULT_MAX_NUM_LOG_FILE_REQUEST = 4;
 	public static long COLLECTOR_BEACON_PERIOD = 10000;
 	public static long COLLECTOR_BEACON_TIMEOUT = COLLECTOR_BEACON_PERIOD + 5000;
 	public static long COLLECTOR_PULL_LOG_PERIOD = 9000;
+	protected long maxNumEntryToTransfer = 0;
+	protected long maxNumLogFileRequest = 0;
 	protected long lastCollectorBeacon;
 	protected long lastPullRemoteLogFile;
 	
@@ -34,6 +40,9 @@ public class LogCollector extends SphereApp implements Runnable{
 	HashMap<String, LogFileDes> remoteLogFileDesMap;
 	HashMap<String, SphereID[]> remoteLogFilePathMap;
 	HashMap<String, LogFileDes> localLogFileDesMap;
+	
+	Vector<LogFileDes> lastLogFileRequest;
+	
 	
 	/**
 	 * @param args
@@ -46,6 +55,9 @@ public class LogCollector extends SphereApp implements Runnable{
 
         collectedLogDirName = SpherePrefs.getProperty(COLLECTED_LOG_DIR_STRING_TAG,
                   DEFAULT_COLLECTED_LOG_DIR);
+        
+        maxNumEntryToTransfer = DEFAULT_MAX_NUM_ENTRY_TO_TRANSFER;
+        maxNumLogFileRequest = DEFAULT_MAX_NUM_LOG_FILE_REQUEST;
         
 		File parentDBDir = new File (collectedLogDirName);
 		if ((parentDBDir==null) || !(parentDBDir.isDirectory() ||
@@ -67,7 +79,10 @@ public class LogCollector extends SphereApp implements Runnable{
         remoteLogFileDesMap = new HashMap<String, LogFileDes>();
         remoteLogFilePathMap = new HashMap<String, SphereID[]>();
         localLogFileDesMap = new HashMap<String, LogFileDes>();
+        lastLogFileRequest = new Vector<LogFileDes>();
+        System.out.println("Scanning retrieved log file. Please wait...");
         PanoplyTraceLogger.updateLogFileStatus(collectedLogDirName, localLogFileDesMap);
+        System.out.println("Done scanning retrieved log file!");
         
         lastCollectorBeacon = 0;
         lastPullRemoteLogFile = 0;
@@ -178,13 +193,15 @@ public class LogCollector extends SphereApp implements Runnable{
 				localcopy.sphereOwner = lfc.sphereOwner;
 				localLogFileDesMap.put(lfc.fileName, localcopy);
 			}
-			PanoplyTraceLogger.appendLogFile(localcopy, lfc);
+			PanoplyTraceLogger.appendLogFile(localcopy, lfc);			
 		}	// sync
 	}
 	
 	protected void processLogFileStatus(LogFileStatus lfs, SphereID[] spherePath){
 		if (lfs==null) return;
 		if ((lfs.logFileDes != null) && (lfs.logFileDes.size()>0)) {
+			if (Debug.on)
+				Debug.print(ModuleName, Debug.INFO, "Receiving "+lfs.logFileDes.size()+" descriptor");
 			for (int i=0; i<lfs.logFileDes.size(); i++){
 				LogFileDes lfd = lfs.logFileDes.get(i);
 				lfd.sphereOwner = lfs.sphereID;
@@ -236,6 +253,9 @@ public class LogCollector extends SphereApp implements Runnable{
 		e.setSubType(EventSubType.REQUEST);
 		e.setAttachment(lfd);
 		sendMyEvent(new DirectedEvent(e,spherePath));
+		if (Debug.on) {
+			Debug.print(ModuleName, Debug.INFO, "Requesting entry "+lfd.numEntryWritten+" for "+lfd.fileName);
+		}
 	}
 	
 	protected void pullRemoteLogFile(){
@@ -243,30 +263,82 @@ public class LogCollector extends SphereApp implements Runnable{
 		synchronized (remoteLogFileDesMap){
 			lastPullRemoteLogFile = System.currentTimeMillis();
 			for (String filename : remoteLogFileDesMap.keySet()) {
+				if (numrequest>=this.maxNumLogFileRequest) return;
 				LogFileDes remotelfd = remoteLogFileDesMap.get(filename);
 				LogFileDes requestlfd = new LogFileDes();
 				requestlfd.dirName = remotelfd.dirName;
 				requestlfd.fileName = remotelfd.fileName;
 				requestlfd.sphereOwner = remotelfd.sphereOwner;
 				requestlfd.numEntryWritten = 0;
+				requestlfd.maxNumEntryToTransfer = maxNumEntryToTransfer;
 				synchronized (localLogFileDesMap) {
 					LogFileDes localcopy = localLogFileDesMap.get(filename);
 					if (localcopy!=null) {
 						requestlfd.numEntryWritten = localcopy.numEntryWritten;
+						if (localcopy.numEntryWritten>=remotelfd.numEntryWritten) continue;	// log file not changed since last request
 					}
 					requestRemoteLogFile(requestlfd, remoteLogFilePathMap.get(filename));
 					numrequest++;
-					if (numrequest>2) return;
 				}	// sync
 			}	// for
 		}	// sync
 	}
 
     public void executeCommand(String s) {
-        if(s.equals("listremote")) {
-        	printLogFileDesMap();
-        } else if(s.equals("close")) {
-            //stop();
+        if(s.equals("listremote")) printLogFileDesMap();
+        else if(s.startsWith("transferentry")) cmdTransferEntry(s);
+        else if(s.startsWith("numlogrequest")) cmdNumLogRequest(s);
+        else if(s.startsWith("help")) cmdHelp(s);
+    } 
+    
+    public void cmdHelp(String s){
+    	for (int i=0; i<commands.length; i++)
+    		System.out.println(commands[i]);
+    }
+    
+    public void cmdTransferEntry(String s){
+    	StringTokenizer st = new StringTokenizer(s);
+        st.nextToken();
+        String numstr = null;
+        long num = 0;
+        if (st.hasMoreTokens()) numstr = st.nextToken();
+        else {
+        	System.out.println("Max entry = "+this.maxNumEntryToTransfer);
+        	return;
+        }
+        try {
+        	num = Long.parseLong(numstr);
+        } catch (Exception e){
+        	num = 0;
+        }
+        if ((num>0) && (num<=5000)) {
+	    	this.maxNumEntryToTransfer = num;
+	    	System.out.println("Max entry to transfer set to "+num);
+        } else {
+        	System.out.println("Invalid number");        	
+        }
+    }
+    
+    public void cmdNumLogRequest(String s){
+    	StringTokenizer st = new StringTokenizer(s);
+        st.nextToken();
+        String numstr = null;
+        long num = 0;
+        if (st.hasMoreTokens()) numstr = st.nextToken();
+        else {
+        	System.out.println("Max num log file request = "+this.maxNumLogFileRequest);
+        	return;
+        }
+        try {
+        	num = Long.parseLong(numstr);
+        } catch (Exception e){
+        	num = 0;
+        }
+        if ((num>=0) && (num<=100)) {
+	    	this.maxNumLogFileRequest = num;
+	    	System.out.println("Max num log file request is set to "+num);
+        } else {
+        	System.out.println("Invalid number");        	
         }
     }
     
