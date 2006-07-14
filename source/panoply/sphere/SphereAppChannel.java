@@ -35,8 +35,6 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 	SphereAppInterface localSphere = null;
 	ObjectInputStream ois = null;
 	ObjectOutputStream oos = null;
-	BufferedOutputStream bos = null;
-	BufferedInputStream  bis = null;
 	Vector attachedEventDispatchers = null;
 	boolean killed = false;
 	long lastsentevent = 0;
@@ -188,22 +186,15 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 	
 	public void run() {
 		try {   
-			bis = new BufferedInputStream(sock.getInputStream(), 100*1024);
-			ois = new ObjectInputStream(bis);
-			
-			bos = new BufferedOutputStream(sock.getOutputStream(), 100*1024);
-			oos = new ObjectOutputStream(bos);
-			oos.flush();
-			//bos.flush();
-			//sock.getOutputStream().flush();
-			
+			ois = new ObjectInputStream(sock.getInputStream());
+			oos = new ObjectOutputStream(sock.getOutputStream());
 			oos.writeObject(localSphere.sm.sid);
-			oos.flush();
+			//oos.flush();
 		} catch (IOException ioe) {ioe.printStackTrace();}
 		try {
 			while(!killed) {
 				try {
-					oos.flush();
+					//oos.flush();
 					event = (Event) ois.readObject();
 					
 				} catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();}

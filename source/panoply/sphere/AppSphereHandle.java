@@ -35,8 +35,6 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
     OutputStream os = null;
     ObjectOutputStream oos = null;
     ObjectInputStream ois = null;
-    BufferedOutputStream bos = null;
-    BufferedInputStream  bis = null;
     EventReceiver er;
     public volatile Thread ashthread;
     boolean killed = false;
@@ -67,28 +65,9 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
                 try { 
 					if(sock!=null) sock.close();
 					sock = connectInternal(SocketFactory.getDefault());
-                    //System.out.println(sock);
-                    
-                    //try {
-					
-                    //} catch (InterruptedException ie) {} 
-                    os = sock.getOutputStream();
-                    bos = new BufferedOutputStream(os, 100*1024);
-                    oos = new ObjectOutputStream(bos);
-                    oos.flush();
-					//bos.flush();
-					//os.flush();
-                    //sock.getOutputStream().flush();
-                    is = sock.getInputStream();
-                    bis = new BufferedInputStream(is, 100*1024);
-                    ois = new ObjectInputStream(bis);
-					while(bis.available()<=0) try { Thread.sleep(500); } catch (InterruptedException ie) {}
-					/*
-					 System.out.println(sock.isConnected());
-					System.out.println(sock.isBound());
-					System.out.println(sock.isInputShutdown());
-					System.out.println(sock.isOutputShutdown()); */
-					
+                    oos = new ObjectOutputStream(sock.getOutputStream());
+                    ois = new ObjectInputStream(sock.getInputStream());
+					while(is.available()<=0) try { Thread.sleep(500); } catch (InterruptedException ie) {}
 					try {
 						localsphereid = (SphereID) ois.readObject();
 						System.out.println("Connected to " + localsphereid);
@@ -177,7 +156,6 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
             try {
                 while (!killed && connected) {
                     try {
-						bos.flush();
                         evt = (Event) ois.readObject();
 						first = false;
                     } catch (ClassNotFoundException cnfe) {
