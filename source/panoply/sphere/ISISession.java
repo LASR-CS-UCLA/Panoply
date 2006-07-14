@@ -10,6 +10,7 @@ package panoply.sphere;
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.BufferedReader;
+import java.io.EOFException;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
@@ -98,6 +99,9 @@ public class ISISession implements Runnable {
 						else
 							PolicyManager.setNegotiationIntent(sid);
 					} //end of synchronized portion
+				} catch (EOFException eof) { 
+					System.out.println("ISI: Got EOF...");
+					return;
 				} catch (IOException ie) { ie.printStackTrace(); return;}
 				
 				//SphereID sid = (SphereID) je_query.getAttachment();
