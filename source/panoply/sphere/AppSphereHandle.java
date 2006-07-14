@@ -67,7 +67,7 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
 					sock = connectInternal(SocketFactory.getDefault());
                     oos = new ObjectOutputStream(sock.getOutputStream());
                     ois = new ObjectInputStream(sock.getInputStream());
-					while(is.available()<=0) try { Thread.sleep(500); } catch (InterruptedException ie) {}
+					//while(is.available()<=0) try { Thread.sleep(500); } catch (InterruptedException ie) {}
 					try {
 						localsphereid = (SphereID) ois.readObject();
 						System.out.println("Connected to " + localsphereid);

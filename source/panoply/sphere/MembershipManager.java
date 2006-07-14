@@ -367,6 +367,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 								} else if(!mme.getLeader().equals(membership.zoneLeader)) { //our leader is better
 										System.out.println("Rejecting leadership suggestion, our leader " + "("+membership.zoneLeader.sphereid.readablename+") is better");
 										SphereHandle member = getMember(membership,evt.eventproducer);
+										//TODO: figure out why member might be null
 										assert(member!=null);
 										member.queueEvent(
 												new MembershipManagementEvent(membership.zoneLeader,membership.sphereid, lastRebindTime,MembershipManagementEvent.ZONELEADERPROPOSAL));

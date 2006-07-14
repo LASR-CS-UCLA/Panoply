@@ -189,7 +189,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 			ois = new ObjectInputStream(sock.getInputStream());
 			oos = new ObjectOutputStream(sock.getOutputStream());
 			oos.writeObject(localSphere.sm.sid);
-			//oos.flush();
+			oos.flush();
 		} catch (IOException ioe) {ioe.printStackTrace();}
 		try {
 			while(!killed) {

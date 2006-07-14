@@ -12,7 +12,8 @@ public class DirectedEvent extends Event {
     
     Vector address = null;
 
-    //Simple directed event  - reverse source routing using the visited path of the first event, send the new event
+    //Simple directed event  - reverse source routing using the visited 
+	//path of the first event, send the new event
     public DirectedEvent(Event origevent, Event newevent) { 
         super();
         

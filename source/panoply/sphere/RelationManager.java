@@ -801,8 +801,7 @@ class ConnectThread implements Runnable {
 		JoinEvent je_query = null;
 		JoinEvent je_resp = null;
 		SSLSocket sock = null;
-		BufferedInputStream bis = null;
-		BufferedOutputStream bos = null;
+		
 		boolean addedConnectThread = false;
 		try { 
 			
