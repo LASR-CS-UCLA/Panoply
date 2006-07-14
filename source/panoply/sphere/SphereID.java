@@ -29,7 +29,7 @@ public class SphereID implements Serializable {
 	protected InetAddress ip;
 	protected int port;
 	protected transient static SphereID localSID = null;
-	private int code = 0;
+	public int code = 0;
     String sphereVMID = SpherePrefs.getProperty("SphereVMID");
     String sphereType = SpherePrefs.getProperty("SphereType","undefined");
 	int sphereTypeInt = -1;
@@ -64,7 +64,10 @@ public class SphereID implements Serializable {
                 sphereVMID = new VMID().toString();
             }
         }
-        fullname = name + ":" + sphereVMID;
+        if(full)
+            fullname = readablename + ":" + sphereVMID;
+        else
+            fullname = name + ":" + sphereVMID;
         code = fullname.hashCode();
         sphereTypeInt = EventReceiver.UNDEFINED_SPHERE;
     }
@@ -186,6 +189,10 @@ public class SphereID implements Serializable {
 		return sphereTypeInt;
 	}
 	
+    public int hashCode() {
+        return code;
+    }
+    
 	public static SphereID[] extractPath(Vector path) {
 		int len = path.size();
 		SphereID[] newpath = new SphereID[len];

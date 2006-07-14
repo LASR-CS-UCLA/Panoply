@@ -229,7 +229,12 @@ public class SphereManager extends EventReceiver implements Runnable {
 	
 	public void sendNegotiationEvent(Event evt) {
 		if(evt.attachment == null)
-			relationmanager.negEventQueue.offer(evt);
+        {
+            String dest = ((PolicyEvent)evt).coreMessage().getDst();
+            dest = dest.substring(1,dest.length()-1);
+            SphereID destID = new SphereID(dest.trim(),true);
+			relationmanager.queueNegEvent(destID,evt);
+        }
 		else
 		{
 			ISISession isis = (ISISession)(evt.attachment);

@@ -11,6 +11,7 @@ import java.net.*;
 import javax.net.ssl.*;
 import java.security.*;
 import java.util.Enumeration;
+import java.util.Hashtable;
 import java.util.Vector;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.PriorityBlockingQueue;
@@ -43,7 +44,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 	SSLSocketFactory sf;
 	SSLContext sslctx;
 	LinkedBlockingQueue eventQueue;
-	PriorityBlockingQueue<Event> negEventQueue;
+    Hashtable<SphereID,ConnectThread> sphereNegThreads;
 	protected Vector<EventReceiver> parents;
 	protected Vector<EventReceiver> children;
 	protected Vector<EventReceiver> siblings;
@@ -63,8 +64,8 @@ public class RelationManager extends EventReceiver implements Runnable {
 		}
 		// create event queue
 		eventQueue = new LinkedBlockingQueue();
+        sphereNegThreads = new Hashtable<SphereID,ConnectThread>();
 		// create negotiation event queue
-		negEventQueue = new PriorityBlockingQueue<Event>(100);
 		sm.queueEvent(new RegistryEvent(this));
 		parents = new Vector(10);
 		children = new Vector(10);
@@ -97,7 +98,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 		return relations;
 	}
 	
-	void negotiate(Event ob, ObjectInputStream ois, ObjectOutputStream oos)
+	void negotiate(LinkedBlockingQueue<Event> negEventQueue, Event ob, ObjectInputStream ois, ObjectOutputStream oos)
 	throws Exception {
 		if (ob.getType().val == EventType.POLICY) {
 			sm.policymanager.queueEvent(ob);
@@ -770,6 +771,12 @@ public class RelationManager extends EventReceiver implements Runnable {
 			}
 		}
 	}
+
+    public void queueNegEvent(SphereID destID, Event evt)
+    {
+        ConnectThread ct = sphereNegThreads.get(destID);
+        ct.negEventQueue.offer(evt);
+    }
 }
 
 /*******************************************************************************
@@ -780,10 +787,12 @@ class ConnectThread implements Runnable {
 	SphereHandle sh;
 	RelationManager rm;
 	static Object negLock = new Object();
+    LinkedBlockingQueue<Event> negEventQueue;
 	
 	public ConnectThread(SphereHandle shandle, RelationManager rm) {
 		sh = shandle;
 		this.rm = rm;
+        negEventQueue = new LinkedBlockingQueue<Event>(100);
 	}
 	
 	public void run() {
@@ -828,6 +837,7 @@ class ConnectThread implements Runnable {
 				// NEGOTIATION start
 				// Adding policy (negotiation) info to the Join Event
 				SphereID destID = sh.getSphereid();
+                rm.sphereNegThreads.put(sh.getSphereid(),this);
 				if(Debug.on) Debug.println("ConnectThread", Debug.INFO, "target SID is " + destID);
 				synchronized(negLock) {
 					if(PolicyManager.currentlyNegotiatingWith(destID)) {
@@ -884,7 +894,7 @@ class ConnectThread implements Runnable {
 						je_resp = (JoinEvent) ob;
 					else {
 						try {
-							rm.negotiate(ob, ois, oos);
+							rm.negotiate(negEventQueue, ob, ois, oos);
 							finishedNegotiation = true;
 						} catch (Exception e) {
 							e.printStackTrace();
@@ -960,6 +970,8 @@ class ConnectThread implements Runnable {
 			ioe.printStackTrace();
 			rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
 					EventSubType.FAILURE));
-		}
+		} finally {
+            rm.sphereNegThreads.remove(sh.getSphereid());
+        }
 	}
 }
