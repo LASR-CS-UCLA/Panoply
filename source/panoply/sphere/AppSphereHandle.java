@@ -174,7 +174,10 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
                 }
             } catch (IOException ie) {
                 //ie.printStackTrace();
-				if(first) {
+				if(killed) { 
+                    continue;
+                }
+                if(first) {
 					
 					System.out.println("...reconnecting....");
 					connect();
@@ -201,6 +204,7 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
     }
 
     public void shutdown() {
+        killed = true;
         try {
         if(ois!=null) { ois.close(); ois = null; }
         if(oos!=null) { oos.close(); oos = null; }
@@ -208,7 +212,7 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
             ie.printStackTrace();
             
         }
-        killed = true;
+        
         ashthread.interrupt();
     }
 
