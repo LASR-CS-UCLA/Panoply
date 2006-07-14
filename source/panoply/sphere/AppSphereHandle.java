@@ -139,7 +139,10 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
     
     public void flushEvents() {
         Event evt = null;
-		if(oos == null) if(Debug.on) Debug.println(moduleName,Debug.WARNING,"ObjectOutputStream is NULL, can't flush");
+		if(oos == null) {
+			if(Debug.on) Debug.println(moduleName,Debug.WARNING,"ObjectOutputStream is NULL, can't flush");
+			return;
+		}
 		synchronized(oos) {
 	        do {
 	        	evt = queuedevents.poll();
@@ -201,6 +204,8 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
 				}
 				
 				if(Debug.on) Debug.println("AppSphereHandle",Debug.WARNING,"Exception in read : " + ie.getMessage() + ", app shutdown");
+				ie.printStackTrace();
+				System.out.println(ie);
                 shutdown();
                 boolean hassm = false;
                 Thread []threads = new Thread[Thread.activeCount()];
