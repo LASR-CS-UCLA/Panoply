@@ -519,7 +519,7 @@ public class VoucherManager extends EventReceiver implements Runnable
         Vector ret = new Vector(0,1);
         Vector spnames = networkSphereMap.get(mac);
         if(spnames == null)
-            return ret;
+			return ret;			
         for(int i=0;i<spnames.size();i++)
         {
             Vector vnames = sphereVoucherMap.get(spnames.elementAt(i));
@@ -694,11 +694,20 @@ public class VoucherManager extends EventReceiver implements Runnable
 						destroyVoucher(vname,v);
                     }
                 }
-                
-                // Reconcile the index to the voucher
+
+				//Reconcile voucher directory with index
+				
+				for(String vname : vouchRep.keySet()) {
+					Voucher vouch = vouchRep.get(vname);
+					updateIndex(vname,vouch);
+				}
+				
+                // Reconcile the index to the voucher directory
                 Enumeration e = sphereVoucherMap.keys();
+
                 Vector spRemList = new Vector(0,1);
-                while(e.hasMoreElements())
+
+				while(e.hasMoreElements())
                 {
                     Object key = e.nextElement();
                     Vector vnames = sphereVoucherMap.get(key);
@@ -720,7 +729,10 @@ public class VoucherManager extends EventReceiver implements Runnable
                         spRemList.addElement(key);
                     sphereVoucherMap.put(key.toString(),vnames);
                 }
-                for(int i=0;i<spRemList.size();i++)
+
+				
+				
+				for(int i=0;i<spRemList.size();i++)
                     sphereVoucherMap.remove(spRemList.elementAt(i));
                 Vector macRemList = new Vector(0,1);
                 e = networkSphereMap.keys();
@@ -748,7 +760,7 @@ public class VoucherManager extends EventReceiver implements Runnable
                 }
                 for(int i=0;i<macRemList.size();i++)
                     networkSphereMap.remove(macRemList.elementAt(i));
-                saveIndexToFile();
+				saveIndexToFile();
             }
         } catch(FileNotFoundException fnfe)
         {
@@ -826,14 +838,16 @@ public class VoucherManager extends EventReceiver implements Runnable
     public static void saveIndexToFile()
     throws IOException, ClassNotFoundException
     {
-        File vdir = new File("vouchers");
+		
+		File vdir = new File("vouchers");
         if(!(vdir.exists()))
             vdir.mkdirs();
         Vector writtenVouchers = new Vector(0,1);
         FileOutputStream fos = new FileOutputStream("vouchers/index");
         ObjectOutputStream oos = new ObjectOutputStream(fos);
         Enumeration e = networkSphereMap.keys();
-        while(e.hasMoreElements())
+        
+		while(e.hasMoreElements())
         {
             String mac = e.nextElement().toString();
             oos.writeObject(mac);
