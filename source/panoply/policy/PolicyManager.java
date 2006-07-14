@@ -182,7 +182,10 @@ public class PolicyManager extends EventReceiver implements Runnable {
     
 	public static void unsetNegotiationIntent(SphereID sid) {
 		   if(currentlyNegotiatingWith(sid))
+           {
 	            currentNegotiations.removeElement(sid);
+                connectionMap.remove(sid.toString());
+           }
 	}
 	
     //Runnable interface

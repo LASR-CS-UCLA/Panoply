@@ -886,7 +886,6 @@ class ConnectThread implements Runnable {
 						try {
 							rm.negotiate(ob, ois, oos);
 							finishedNegotiation = true;
-							 PolicyManager.unsetNegotiationIntent(destID);
 						} catch (Exception e) {
 							e.printStackTrace();
 							if(!finishedNegotiation)
@@ -900,6 +899,7 @@ class ConnectThread implements Runnable {
 						if (Debug.on)
 							Debug.println("ConnectThread", Debug.WARNING,
 									"Join REJECT from sphere " + sh.sphereid);
+                        PolicyManager.unsetNegotiationIntent(destID);
 						rm.sm.policymanager.failureMessage(sh.sphereid);
 						// Send out an event indicating reason for failure that
 						// interested applications
