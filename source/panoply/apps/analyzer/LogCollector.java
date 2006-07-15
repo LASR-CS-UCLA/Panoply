@@ -24,8 +24,8 @@ public class LogCollector extends SphereApp implements Runnable{
 	public final static String ANALYZER_LOG_COLLECTOR_ADDRESS_TAG = "AnalyzerLogCollectorAddress";
 	public final static String DEFAULT_COLLECTED_LOG_DIR = "LogCenter";
 	public final static String DEFAULT_COLLECTED_LOG_DIR_FILE_MARKER_NAME = "log-donoterase";
-	public final static long DEFAULT_MAX_NUM_ENTRY_TO_TRANSFER = 1000;
-	public final static long DEFAULT_MAX_NUM_LOG_FILE_REQUEST = 4;
+	public final static long DEFAULT_MAX_NUM_ENTRY_TO_TRANSFER = 2000;
+	public final static long DEFAULT_MAX_NUM_LOG_FILE_REQUEST = 10;
 	public static long COLLECTOR_BEACON_PERIOD = 10000;
 	public static long COLLECTOR_BEACON_TIMEOUT = COLLECTOR_BEACON_PERIOD + 5000;
 	public static long COLLECTOR_PULL_LOG_PERIOD = 9000;
