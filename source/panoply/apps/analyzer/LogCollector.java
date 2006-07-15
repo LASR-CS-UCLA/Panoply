@@ -41,6 +41,10 @@ public class LogCollector extends SphereApp implements Runnable{
 	HashMap<String, SphereID[]> remoteLogFilePathMap;
 	HashMap<String, LogFileDes> localLogFileDesMap;
 	
+	HashMap<String, LogFileDes> remoteRelFileDesMap;
+	HashMap<String, SphereID[]> remoteRelFilePathMap;
+	HashMap<String, LogFileDes> localRelFileDesMap;
+	
 	Vector<LogFileDes> lastLogFileRequest;
 	
 	
@@ -79,9 +83,15 @@ public class LogCollector extends SphereApp implements Runnable{
         remoteLogFileDesMap = new HashMap<String, LogFileDes>();
         remoteLogFilePathMap = new HashMap<String, SphereID[]>();
         localLogFileDesMap = new HashMap<String, LogFileDes>();
+        
+        remoteRelFileDesMap = new HashMap<String, LogFileDes>();
+        remoteRelFilePathMap = new HashMap<String, SphereID[]>();
+        localRelFileDesMap = new HashMap<String, LogFileDes>();
+        
         lastLogFileRequest = new Vector<LogFileDes>();
         System.out.println("Scanning retrieved log file. Please wait...");
-        PanoplyTraceLogger.updateLogFileStatus(collectedLogDirName, localLogFileDesMap);
+        PanoplyTraceLogger.updateLogFileStatus(collectedLogDirName, localLogFileDesMap, TraceLogger.logFileExtension);
+        PanoplyTraceLogger.updateLogFileStatus(collectedLogDirName, localRelFileDesMap, TraceLogger.relationFileExtension);
         System.out.println("Done scanning retrieved log file!");
         
         lastCollectorBeacon = 0;
@@ -109,8 +119,10 @@ public class LogCollector extends SphereApp implements Runnable{
 			if (System.currentTimeMillis() - lastCollectorBeacon > COLLECTOR_BEACON_PERIOD)
 				sendDiscoveryEvent ();
 
-			if (System.currentTimeMillis() - lastPullRemoteLogFile > COLLECTOR_PULL_LOG_PERIOD)
-				pullRemoteLogFile();
+			if (System.currentTimeMillis() - lastPullRemoteLogFile > COLLECTOR_PULL_LOG_PERIOD){
+				pullRemoteFile(localLogFileDesMap, remoteLogFileDesMap, remoteLogFilePathMap);
+				pullRemoteFile(localRelFileDesMap, remoteRelFileDesMap, remoteRelFilePathMap);
+			}
 			
 			synchronized(queue) {
 				Event event = (Event) queue.poll();
@@ -156,7 +168,7 @@ public class LogCollector extends SphereApp implements Runnable{
 			if (lfs!=null) {
 				if (Debug.on)
 					Debug.print(ModuleName, Debug.EXTRAINFO, "Receiving register from Log provider sphere "+lfs.logDirName+" "+lfs.sphereID);
-				processLogFileStatus(lfs, event.getVisitedSpheres());
+				processFileStatus(lfs, event.getVisitedSpheres());
 			}
 		} else if (event.getSubTypeVal()==EventSubType.RESPONSE) {
 			if (Debug.on)
@@ -177,8 +189,13 @@ public class LogCollector extends SphereApp implements Runnable{
 				Debug.print(ModuleName, Debug.WARNING, "Invalid start/end entry in log chunk "+lfc.startEntry+" "+lfc.endEntry);
 			return;
 		}
-		synchronized (localLogFileDesMap) {
-			LogFileDes localcopy = localLogFileDesMap.get(lfc.fileName);
+		if (lfc.isLogFile()) processFileChunk(localLogFileDesMap, lfc);
+		else if (lfc.isRelFile()) processFileChunk(localRelFileDesMap, lfc);
+	}
+	
+	protected void processFileChunk(HashMap<String, LogFileDes> localFileDesMap, LogFileChunk lfc){
+		synchronized (localFileDesMap) {
+			LogFileDes localcopy = localFileDesMap.get(lfc.fileName);
 			if (localcopy==null) {
 				// new file
 				if (lfc.startEntry!=0) {
@@ -191,13 +208,13 @@ public class LogCollector extends SphereApp implements Runnable{
 				localcopy.fileName = lfc.fileName;
 				localcopy.numEntryWritten = 0;
 				localcopy.sphereOwner = lfc.sphereOwner;
-				localLogFileDesMap.put(lfc.fileName, localcopy);
+				localFileDesMap.put(lfc.fileName, localcopy);
 			}
 			PanoplyTraceLogger.appendLogFile(localcopy, lfc);			
 		}	// sync
 	}
 	
-	protected void processLogFileStatus(LogFileStatus lfs, SphereID[] spherePath){
+	protected void processFileStatus(LogFileStatus lfs, SphereID[] spherePath){
 		if (lfs==null) return;
 		if ((lfs.logFileDes != null) && (lfs.logFileDes.size()>0)) {
 			if (Debug.on)
@@ -205,17 +222,25 @@ public class LogCollector extends SphereApp implements Runnable{
 			for (int i=0; i<lfs.logFileDes.size(); i++){
 				LogFileDes lfd = lfs.logFileDes.get(i);
 				lfd.sphereOwner = lfs.sphereID;
-				if (isLogFileCollected(lfd, localLogFileDesMap)) {
-					// already collected
-					removeRemoteLogFile(lfd);
-				} else {
-					synchronized (remoteLogFileDesMap) {
-						remoteLogFileDesMap.put(lfd.fileName, lfd);
-						remoteLogFilePathMap.put(lfd.fileName, spherePath);
-					}	// sync
-				}	// else
+				if (lfd.isLogFile()) processFileStatus(lfd, spherePath, localLogFileDesMap, remoteLogFileDesMap, remoteLogFilePathMap);
+				else if (lfd.isRelFile()) processFileStatus(lfd, spherePath, localRelFileDesMap, remoteRelFileDesMap, remoteRelFilePathMap);
 			} // for
 		} // if
+	}
+	
+	protected void processFileStatus(LogFileDes lfd, SphereID[] spherePath, 
+			HashMap<String, LogFileDes> localFileDesMap, 
+			HashMap<String, LogFileDes> remoteFileDesMap,
+			HashMap<String, SphereID[]> remoteFilePathMap) {
+		if (isFileCollected(lfd, localFileDesMap)) {
+			// already collected
+			removeRemoteFile(lfd);
+		} else {
+			synchronized (remoteFileDesMap) {
+				remoteFileDesMap.put(lfd.fileName, lfd);
+				remoteFilePathMap.put(lfd.fileName, spherePath);
+			}	// sync
+		}	// else
 	}
 	
 	/**
@@ -224,7 +249,7 @@ public class LogCollector extends SphereApp implements Runnable{
 	 * @param localLog
 	 * @return
 	 */
-	protected boolean isLogFileCollected (LogFileDes lfd, HashMap<String, LogFileDes> localLog){
+	protected boolean isFileCollected (LogFileDes lfd, HashMap<String, LogFileDes> localLog){
 		if (localLog==null) return false;
 		synchronized (localLog) {
 			LogFileDes localcopy = localLog.get(lfd.fileName);
@@ -234,7 +259,7 @@ public class LogCollector extends SphereApp implements Runnable{
 		}
 	}
 	
-	protected void removeRemoteLogFile(LogFileDes lfd){
+	protected void removeRemoteFile(LogFileDes lfd){
 		if (lfd==null) return;
 		Event e = new Event();
 		e.setType(EventType.APPLICATION);
@@ -245,7 +270,7 @@ public class LogCollector extends SphereApp implements Runnable{
 		// lastCollectorBeacon = System.currentTimeMillis();
 	}
 	
-	protected void requestRemoteLogFile(LogFileDes lfd, SphereID[] spherePath){
+	protected void requestRemoteFile(LogFileDes lfd, SphereID[] spherePath){
 		if (lfd==null) return;
 		Event e = new Event();
 		e.setType(EventType.APPLICATION);
@@ -258,26 +283,29 @@ public class LogCollector extends SphereApp implements Runnable{
 		}
 	}
 	
-	protected void pullRemoteLogFile(){
+	protected void pullRemoteFile(
+			HashMap<String, LogFileDes> localFileDesMap, 
+			HashMap<String, LogFileDes> remoteFileDesMap,
+			HashMap<String, SphereID[]> remoteFilePathMap){
 		int numrequest = 0;
-		synchronized (remoteLogFileDesMap){
+		synchronized (remoteFileDesMap){
 			lastPullRemoteLogFile = System.currentTimeMillis();
-			for (String filename : remoteLogFileDesMap.keySet()) {
+			for (String filename : remoteFileDesMap.keySet()) {
 				if (numrequest>=this.maxNumLogFileRequest) return;
-				LogFileDes remotelfd = remoteLogFileDesMap.get(filename);
+				LogFileDes remotelfd = remoteFileDesMap.get(filename);
 				LogFileDes requestlfd = new LogFileDes();
 				requestlfd.dirName = remotelfd.dirName;
 				requestlfd.fileName = remotelfd.fileName;
 				requestlfd.sphereOwner = remotelfd.sphereOwner;
 				requestlfd.numEntryWritten = 0;
 				requestlfd.maxNumEntryToTransfer = maxNumEntryToTransfer;
-				synchronized (localLogFileDesMap) {
-					LogFileDes localcopy = localLogFileDesMap.get(filename);
+				synchronized (localFileDesMap) {
+					LogFileDes localcopy = localFileDesMap.get(filename);
 					if (localcopy!=null) {
 						requestlfd.numEntryWritten = localcopy.numEntryWritten;
 						if (localcopy.numEntryWritten>=remotelfd.numEntryWritten) continue;	// log file not changed since last request
 					}
-					requestRemoteLogFile(requestlfd, remoteLogFilePathMap.get(filename));
+					requestRemoteFile(requestlfd, remoteFilePathMap.get(filename));
 					numrequest++;
 				}	// sync
 			}	// for
@@ -285,7 +313,7 @@ public class LogCollector extends SphereApp implements Runnable{
 	}
 
     public void executeCommand(String s) {
-        if(s.equals("listremote")) printLogFileDesMap();
+        if(s.equals("listremote")) printRemoteFileDesMap();
         else if(s.startsWith("transferentry")) cmdTransferEntry(s);
         else if(s.startsWith("numlogrequest")) cmdNumLogRequest(s);
         else if(s.startsWith("help")) cmdHelp(s);
@@ -342,7 +370,7 @@ public class LogCollector extends SphereApp implements Runnable{
         }
     }
     
-    public void printLogFileDesMap(){
+    public void printRemoteFileDesMap(){
     	synchronized (remoteLogFileDesMap) {
     		for (String filename : remoteLogFileDesMap.keySet()) {
     			System.out.print(filename + " ");
@@ -351,6 +379,15 @@ public class LogCollector extends SphereApp implements Runnable{
     			System.out.println(lfd.sphereOwner);
     		}
     		System.out.println("Total "+remoteLogFileDesMap.size());
+    	}	// sync
+    	synchronized (remoteRelFileDesMap) {
+    		for (String filename : remoteRelFileDesMap.keySet()) {
+    			System.out.print(filename + " ");
+    			LogFileDes lfd = remoteRelFileDesMap.get(filename);
+    			System.out.print(lfd.numEntryWritten + " ");
+    			System.out.println(lfd.sphereOwner);
+    		}
+    		System.out.println("Total "+remoteRelFileDesMap.size());
     	}	// sync
     }
 }

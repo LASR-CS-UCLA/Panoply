@@ -1,6 +1,7 @@
 package panoply.apps.analyzer;
 
 import java.io.Serializable;
+import analyzer.trace.TraceLogger;
 import panoply.sphere.SphereID;
 
 public class LogFileDes implements Serializable{
@@ -15,4 +16,12 @@ public class LogFileDes implements Serializable{
 	public long numEntryWritten = 0;
 	public long timestamps = 0;
 	public long maxNumEntryToTransfer = 0;
+	
+	public boolean isLogFile() {
+		return ((fileName!=null) && (fileName.lastIndexOf(TraceLogger.logFileExtension)>=0));
+	}
+	
+	public boolean isRelFile() {
+		return ((fileName!=null) && (fileName.lastIndexOf(TraceLogger.relationFileExtension)>=0));
+	}
 }

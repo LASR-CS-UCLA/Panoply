@@ -103,11 +103,11 @@ public class LogProvider extends SphereApp implements Runnable {
 			} else if (event.getSubTypeVal()==EventSubType.REMOVE) {
 				// receiving remove file request from collector
 				//lastCollectorBeacon = System.currentTimeMillis();
-				handleRemoveLogFileEvent(event);
+				handleRemoveFileEvent(event);
 			} else if (event.getSubTypeVal()==EventSubType.REQUEST) {
 				// receiving remove file request from collector
 				//lastCollectorBeacon = System.currentTimeMillis();
-				handleRequestLogFileEvent(event);
+				handleRequestFileEvent(event);
 			}  
 		}
 	}
@@ -132,7 +132,7 @@ public class LogProvider extends SphereApp implements Runnable {
 	/**
 	 * @param event MUST be a remove Log File Event
 	 */
-	protected void handleRemoveLogFileEvent (Event event){
+	protected void handleRemoveFileEvent (Event event){
 		LogFileDes lfd = (LogFileDes) event.getAttachment();
 		if (lfd==null) {
 			if (Debug.on)
@@ -143,14 +143,14 @@ public class LogProvider extends SphereApp implements Runnable {
 			if (Debug.on) {
 				Debug.print(ModuleName, Debug.INFO, "Removing Log file "+lfd.fileName+" "+lfd.numEntryWritten+" "+lfd.sphereOwner);
 			}
-			PanoplyTraceLogger.removeLogFile(lfd.dirName, lfd.fileName, LogCollector.DEFAULT_COLLECTED_LOG_DIR_FILE_MARKER_NAME);			
+			PanoplyTraceLogger.removeFile(lfd.dirName, lfd.fileName, LogCollector.DEFAULT_COLLECTED_LOG_DIR_FILE_MARKER_NAME);			
 		}	// if
 	}
 	
 	/**
 	 * @param event MUST be a request Log File Event
 	 */
-	protected void handleRequestLogFileEvent (Event event){
+	protected void handleRequestFileEvent (Event event){
 		LogFileDes lfd = (LogFileDes) event.getAttachment();
 		if (lfd==null) {
 			if (Debug.on)
@@ -166,7 +166,7 @@ public class LogProvider extends SphereApp implements Runnable {
 				}
 				Debug.print(ModuleName, Debug.INFO, "Receive request Log file "+lfd.fileName+" "+lfd.numEntryWritten+" "+lfd.sphereOwner+" "+t);
 			}
-			LogFileChunk lfc = PanoplyTraceLogger.readLogFile(lfd.dirName, lfd.fileName, lfd.numEntryWritten, lfd.maxNumEntryToTransfer);
+			LogFileChunk lfc = PanoplyTraceLogger.readFile(lfd.dirName, lfd.fileName, lfd.numEntryWritten, lfd.maxNumEntryToTransfer);
 			if (lfc!=null) {
 				lfc.sphereOwner = getLocalSphereID();
 				Event e = new Event();
