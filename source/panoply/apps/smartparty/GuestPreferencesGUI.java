@@ -3,6 +3,13 @@
  */
 package panoply.apps.smartparty;
 
+import java.awt.GridLayout;
+
+import javax.swing.JFrame;
+import javax.swing.JPanel;
+
+import panoply.event.Event;
+import panoply.event.EventType;
 import panoply.sphere.SphereApp;
 
 /**
@@ -15,14 +22,42 @@ import panoply.sphere.SphereApp;
  * The current status (characteristics of music being played) is also displayed in some suitable form for the guest to
  * inspect, monitor, and observe changes triggered by their preferences.
  */
-public class GuestPreferencesGUI extends SphereApp {
-
+public class GuestPreferencesGUI extends SphereApp implements Runnable
+{
+    JFrame prefIface;
+    
     /**
      * 
      */
-    public GuestPreferencesGUI() {
+    public GuestPreferencesGUI()
+    {
         super();
-        // TODO Auto-generated constructor stub
+        prefIface = new JFrame("Party Music: View and Preferences");
     }
 
+    public int [] getEventInterest()
+    {
+        return new int[] {EventType.APPLICATION};
+    }
+    
+    public String[] getUserInterest()
+    {
+        return new String[]{"MediaView"};   // REQUEST & RESPONSE, for state of the currently playing media.
+    }
+    
+    public void queueEvent(Event evt)
+    {
+        
+    }
+    
+    public void run()
+    {
+        prefIface.setLayout(new GridLayout(2,1));
+        JPanel currMusic = new JPanel();
+        // Set label saying "Currently playing \n Music name, genre \n Most popular genres \n Mood sombre ---- dance (% shaded)
+        prefIface.setVisible(true);
+        // Pick out music characteristics stored locally
+        // Get what the party's main repository has.
+        // Multiple panels indicating options available to the user.
+    }
 }
