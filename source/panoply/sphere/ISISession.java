@@ -100,7 +100,8 @@ public class ISISession implements Runnable {
 							PolicyManager.setNegotiationIntent(sid);
 					} //end of synchronized portion
 				} catch (EOFException eof) { 
-					System.out.println("ISI: Got EOF...");
+					if(Debug.on)
+						Debug.println(moduleName,Debug.INFO,"Discontinuing ISI Session due to EOF Exception");
 					return;
 				} catch (IOException ie) { ie.printStackTrace(); return;}
 				

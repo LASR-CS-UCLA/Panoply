@@ -972,8 +972,13 @@ class ConnectThread implements Runnable {
 			rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
 					EventSubType.FAILURE));
 		} finally {
-            if(addedConnectThread)
+            if(addedConnectThread) {
 				rm.sphereNegThreads.remove(sh.getSphereid());
+				if (Debug.on)
+					Debug.println("ConnectThread", Debug.EXTRAINFO,
+							"Removed connect thread ID" + sh.sphereid);
+			
+            }
         }
 	}
 }
