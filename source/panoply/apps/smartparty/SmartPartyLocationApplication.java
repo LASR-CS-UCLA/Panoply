@@ -47,6 +47,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	static String mediaSuggestion = "MediaSuggestion";
 	static String mediaDelivery = "MediaDelivery";
 	static String mediaSearch = "MediaSearch";
+    static String mediaView = "MediaView";
 	LinkedList songs = new LinkedList();
 	Vector suggestions = new Vector();
 	Vector searchResults = new Vector();
@@ -62,6 +63,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	boolean deliveryResponseReady = false;
 	boolean needsNewSong = false;
 	boolean hasPlayedSong = false;
+    String currentlyPlayingSong = "None";
 	
 	static String currentSearchTitle;
 	Hashtable lastPicks = new Hashtable();
@@ -185,6 +187,12 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 						if(userType.equals(mediaSuggestion)) handleMediaSuggestions(evt);
 						else if(userType.equals(mediaSearch)) handleMediaSearchResponse(evt);
 					    else if(userType.equals(mediaDelivery)) handleMediaDeliveryResponse(evt);
+                        else if(userType.equals(mediaView)) {
+                            Event mevt = new Event(new EventType(EventType.APPLICATION), new EventSubType(EventSubType.UPDATE));
+                            mevt.setUserType("MediaView");
+                            mevt.setAttachment(currentlyPlayingSong);
+                            sendMyEvent(mevt);
+                        }
 					    else if (Debug.on)
 							Debug.println(moduleName,Debug.WARNING,"Received unhandled event " + evt);
 					}
@@ -683,6 +691,11 @@ class AudioPlayingThread implements Runnable {
 				isPlaying = true;
 			}
 				System.out.println("Playing song");
+                spla.currentlyPlayingSong = nextSong;
+                Event mevt = new Event(new EventType(EventType.APPLICATION), new EventSubType(EventSubType.UPDATE));
+                mevt.setUserType("MediaView");
+                mevt.setAttachment(nextSong);
+                spla.sendMyEvent(mevt);
 				SmartPartyUtils.playRemoteAudio(nextSong,SpherePrefs.getProperty("AudioOutputDevice"));
 				System.out.println("Done playing song");
 				isPlaying = false;
