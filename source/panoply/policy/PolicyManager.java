@@ -39,6 +39,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
     boolean locationKnown = false;
     boolean browserRunning = false;
     static Negotiation nthread;
+    String vmid = SpherePrefs.getProperty("SphereVMID");
     
 	static final int MAX_QUEUE_LENGTH = 100;	           // Number of entities we can simultaneously negotiate with
 	static Hashtable<String, Negotiation> connectionMap;   // <Sphere ID -- Negotiation thread> mapping
@@ -209,7 +210,9 @@ public class PolicyManager extends EventReceiver implements Runnable {
                 try{
                 if(evt.getType().val == EventType.POLICY)
                 {
-                    if(evt.getSubTypeVal() == EventSubType.START && evt.eventproducer.equals(localSphereManager.sid))
+                    SphereID eprod = evt.eventproducer;
+                    String eprodvmid = eprod.getSphereVMID();
+                    if(evt.getSubTypeVal() == EventSubType.START && eprod.equals(localSphereManager.sid))
                     {
                         if(!browserRunning)
                         {
@@ -222,12 +225,12 @@ public class PolicyManager extends EventReceiver implements Runnable {
                         }
                         continue;
                     }
-                    if(evt.getSubTypeVal() == EventSubType.STOP && evt.eventproducer.equals(localSphereManager.sid))
+                    if(evt.getSubTypeVal() == EventSubType.STOP && eprodvmid.equals(vmid))
                     {
                         browserRunning = false;
                         continue;
                     }
-                    if(evt.getSubTypeVal() == EventSubType.QUERY && evt.eventproducer.equals(localSphereManager.sid))
+                    if(evt.getSubTypeVal() == EventSubType.QUERY && eprodvmid.equals(vmid))
                     {
                         Object att = evt.getAttachment();
                         if(att instanceof String)
@@ -257,7 +260,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
                         }
                         continue;
                     }
-                    if(evt.getSubTypeVal() == EventSubType.REQUEST && (evt.eventproducer.equals(localSphereManager.sid)))
+                    if(evt.getSubTypeVal() == EventSubType.REQUEST && eprodvmid.equals(vmid))
                     {
                         Negotiation n = oneNegThread();
                         /*if(!connectionMap.isEmpty())
@@ -277,7 +280,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
                     }
                     if(evt.getSubTypeVal() == EventSubType.RESPONSE)
                         continue;
-                    if(evt.getSubTypeVal() == EventSubType.UPDATE)
+                    if(evt.getSubTypeVal() == EventSubType.UPDATE && eprodvmid.equals(vmid))
                     {
                         Vector ulist = (Vector)((PolicyEvent)evt).getAttachment();
                         Vector add = (Vector) ulist.elementAt(0);
