@@ -6,6 +6,7 @@ package panoply.apps.smartparty;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.GridLayout;
+import java.io.File;
 import java.io.IOException;
 import java.io.StringReader;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -50,6 +51,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
     {
         super();
         eventQueue = new LinkedBlockingQueue();
+        setAppName("GuestsPreferencesGUI");
         init();
     }
 
@@ -80,10 +82,25 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         currMusic.setBackground(Color.WHITE);
         currMusic.add(currMusicText);
         prefIface.add(currMusic);
-        prefIface.setVisible(true);
+        
         // Pick out music characteristics stored locally
+        String mediaDir = SpherePrefs.getProperty("MediaDir","MediaDir");
+        File mediaDirFile = new File(mediaDir);
+        if(!mediaDirFile.isDirectory()) {
+            System.err.println(mediaDirFile + " is not a directory! Exiting...");
+            System.exit(1);
+        }
+        String files[] = mediaDirFile.list();
+        JList songChoice = new JList(files);
+        JPanel lowerp = new JPanel();
+        lowerp.setLayout(new GridLayout(1,5));
+        JPanel songp = new JPanel();
+        songp.add(songChoice);
+        lowerp.add(songp);
+        prefIface.add(lowerp);
         // Get what the party's main repository has.
         // Multiple panels indicating options available to the user.
+        prefIface.setVisible(true);
     }
     
     private String viewLabel(String song, String genre, String tone)
@@ -111,6 +128,9 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
     
     public void run()
     {
+        Event mevt = new Event(new EventType(EventType.APPLICATION),new EventSubType(EventSubType.REQUEST));
+        mevt.setUserType(SmartPartyLocationApplication.mediaView);
+        sendMyEvent(mevt);
         while(true)
         {
             Event evt = (Event) eventQueue.poll();
@@ -128,7 +148,10 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
                 {
                     try
                     {
-                        currSong = evt.getAttachment().toString();
+                        MediaMetaData mmd = (MediaMetaData) evt.getAttachment();
+                        currSong = mmd.name;
+                        currGenre = mmd.genre + ":" + mmd.period;
+                        currTone = mmd.tone;
                         view = viewLabel(currSong,currGenre,currTone);
                         StringReader reader = new StringReader(view);
                         cmtkit.read(reader, cmtdoc, 0);

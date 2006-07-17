@@ -187,10 +187,10 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 						if(userType.equals(mediaSuggestion)) handleMediaSuggestions(evt);
 						else if(userType.equals(mediaSearch)) handleMediaSearchResponse(evt);
 					    else if(userType.equals(mediaDelivery)) handleMediaDeliveryResponse(evt);
-                        else if(userType.equals(mediaView)) {
+                        else if(userType.equals(mediaView) && evt.getSubTypeVal() == EventSubType.REQUEST) {
                             Event mevt = new Event(new EventType(EventType.APPLICATION), new EventSubType(EventSubType.UPDATE));
                             mevt.setUserType("MediaView");
-                            mevt.setAttachment(currentlyPlayingSong);
+                            mevt.setAttachment(new MediaMetaData(currentlyPlayingSong));
                             sendMyEvent(mevt);
                         }
 					    else if (Debug.on)
@@ -694,7 +694,7 @@ class AudioPlayingThread implements Runnable {
                 spla.currentlyPlayingSong = nextSong;
                 Event mevt = new Event(new EventType(EventType.APPLICATION), new EventSubType(EventSubType.UPDATE));
                 mevt.setUserType("MediaView");
-                mevt.setAttachment(nextSong);
+                mevt.setAttachment(new MediaMetaData(nextSong));
                 spla.sendMyEvent(mevt);
 				SmartPartyUtils.playRemoteAudio(nextSong,SpherePrefs.getProperty("AudioOutputDevice"));
 				System.out.println("Done playing song");

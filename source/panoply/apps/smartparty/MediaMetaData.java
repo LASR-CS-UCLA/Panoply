@@ -3,11 +3,13 @@
  */
 package panoply.apps.smartparty;
 
+import java.io.Serializable;
+
 /**
  * @author vrama
  *
  */
-public class MediaMetaData
+public class MediaMetaData implements Serializable
 {
     String filename = "";
     String name = "";
