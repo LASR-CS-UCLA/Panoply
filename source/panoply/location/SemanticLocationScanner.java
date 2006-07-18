@@ -26,6 +26,8 @@ import panoply.utils.debug.*;
 
 public class SemanticLocationScanner extends EventReceiver implements Runnable {
 	final static String ModuleName = "SemanticLocationScanner";
+	final static String beginScanCommand = "beginScan";
+	final static String endScanCommand = "endScan";  
 
 	boolean assertionsEnabled;
 
@@ -338,11 +340,11 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 		if(st.hasMoreTokens()) {
 			cmd = st.nextToken();
 
-			if(cmd.equalsIgnoreCase("beginScan")) {
+			if(cmd.equalsIgnoreCase(beginScanCommand)) {
 				beginScan(st.nextToken());
 			} else if(cmd.equalsIgnoreCase("beginAntiScan")) {
 				beginAntiScan(st.nextToken());
-			} else if(cmd.equalsIgnoreCase("endScan")) {
+			} else if(cmd.equalsIgnoreCase(endScanCommand)) {
 				endScan();
 			} else if(cmd.equalsIgnoreCase("pauseScan")) {
 				pauseScan();
@@ -361,7 +363,6 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 			} else {
 				System.out.println("Unrecognized command: \"" + cmd + "\""); 
 			}
-
 		} else {
 			System.out.println("Null command: \"" + s + "\"");
 		}

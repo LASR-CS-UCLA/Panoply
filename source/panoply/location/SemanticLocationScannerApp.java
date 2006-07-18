@@ -8,15 +8,24 @@ import panoply.iface.*;
 import panoply.sphere.*;
 
 public class SemanticLocationScannerApp extends SphereApp {
-	String[] commands = {"beginScan", "endScan", "beginAntiScan", 
+	public final static String scanCommand = "scan";
+	public final static String ModuleName = "SemanticLocationScannerApp"; 
+	public final static int MAXX = 100;
+	public final static int MAXY = 100;
+	public final static long MAX_TIME=3600*24;	// 1 day
+	String[] commands = {SemanticLocationScanner.beginScanCommand, "endScan", "beginAntiScan", 
 						 "pauseScan", "resumeScan", "abortScan",
-						 "beginTag", "endTag", "processTraces", "playTrace"};
+						 "beginTag", "endTag", "processTraces", "playTrace",
+						 scanCommand};
 	SpherePrefs sp;
 
 	public SemanticLocationScannerApp(String args[]) {
 		super();
 
 		initialize(this);
+		
+        setSphereApp(this);
+		setAppName(ModuleName);
 
 		sp = SpherePrefs.getInstance();
 		sp.registerAppInterface(commands, this);
@@ -36,8 +45,104 @@ public class SemanticLocationScannerApp extends SphereApp {
 	}
 
 	public void executeCommand(String s) {
+		if (s.startsWith(scanCommand)) {
+			autoScan(s);
+		} else {
+			Event e = new Event(new EventType(EventType.APPLICATION),"SLSControl");
+			e.setAttachment(s);
+	        sendMyEventAndFlush (e);
+		}
+	}
+	
+	/**
+	 * @param command MUST be a scanCommand
+	 */
+	protected void autoScan(String command){
+		if (command==null) {
+			printInstruction();
+			return;
+		}
+		StringTokenizer st = new StringTokenizer(command);
+		// command = scanCommand
+		if (!st.hasMoreTokens()) {
+			printInstruction();
+			return;			
+		}
+		st.nextToken();
+
+		// get x,y
+		int x,y;
+		if (!st.hasMoreTokens()) {
+			printInstruction();
+			return;			
+		}		
+		String s = st.nextToken();
+		try {
+			x = Integer.parseInt(s);
+		} catch (Exception e){
+			printInstruction();
+			return;						
+		}
+		if (!st.hasMoreTokens()) {
+			printInstruction();
+			return;			
+		}
+		s = st.nextToken();
+		try {
+			y = Integer.parseInt(s);
+		} catch (Exception e){
+			printInstruction();
+			return;						
+		}
+		if ((x<0) || (x>MAXX) || (y<0) || (y>MAXY)) {
+			printInstruction();
+			return;				
+		}
+		
+		// get location name
+		if (!st.hasMoreTokens()) {
+			printInstruction();
+			return;			
+		}
+		String location = st.nextToken();
+		
+		// get timer if specify
+		int timer = 3600;
+		if (st.hasMoreTokens()){
+			s = st.nextToken();
+			try {
+				timer = Integer.parseInt(s);
+			} catch (Exception e){
+				printInstruction();
+				return;						
+			}	// try
+		}	// if
+		if ((timer<=0) || (timer>MAX_TIME)) {
+			printInstruction();
+			return;				
+		}
 		Event e = new Event(new EventType(EventType.APPLICATION),"SLSControl");
-		e.setAttachment(s);
+		e.setAttachment(SemanticLocationScanner.beginScanCommand+" "+x+"-"+y+"-"
+					+location);
         sendMyEventAndFlush (e);
+        long startTime = System.currentTimeMillis();
+		while (true){
+			if (System.currentTimeMillis()-startTime >= timer*1000) break;
+			System.out.print("\rElapsed "+(System.currentTimeMillis()-startTime)/1000+" seconds");
+			try {
+				Thread.sleep(1000);
+			} catch (Exception ex){
+			}
+		}
+		e = new Event(new EventType(EventType.APPLICATION),"SLSControl");
+		e.setAttachment(SemanticLocationScanner.endScanCommand);
+        sendMyEventAndFlush (e);
+        System.out.println("\r\nFinish scanning.");
+	}
+	
+	protected void printInstruction(){
+		System.out.println("scan x y location_name [time]");
+		System.out.println("\t where 0<=x<="+MAXX+" 0<=y<="+MAXY+" 0<time<="+MAX_TIME);
+		System.out.println("\t time in seconds, default time = 3600s (1 hour)");
 	}
 }
