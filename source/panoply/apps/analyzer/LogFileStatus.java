@@ -14,7 +14,7 @@ public class LogFileStatus implements Serializable{
 	public SphereID sphereID = null;
 	public String logDirName = null;
 	public Vector<LogFileDes> logFileDes = null;
-	public Vector<LogFileDes> relationFileName = null;
+	public Vector<LogFileDes> relFileDes = null;
 	
 
 	/*

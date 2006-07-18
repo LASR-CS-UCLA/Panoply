@@ -217,10 +217,18 @@ public class LogCollector extends SphereApp implements Runnable{
 	protected void processFileStatus(LogFileStatus lfs, SphereID[] spherePath){
 		if (lfs==null) return;
 		if ((lfs.logFileDes != null) && (lfs.logFileDes.size()>0)) {
-			if (Debug.on)
-				Debug.print(ModuleName, Debug.INFO, "Receiving "+lfs.logFileDes.size()+" descriptor");
+			if (Debug.on) {
+				Debug.print(ModuleName, Debug.INFO, "Receiving "+lfs.logFileDes.size()+" log descriptor");
+				Debug.print(ModuleName, Debug.INFO, "Receiving "+lfs.relFileDes.size()+" rel descriptor");
+			}
 			for (int i=0; i<lfs.logFileDes.size(); i++){
 				LogFileDes lfd = lfs.logFileDes.get(i);
+				lfd.sphereOwner = lfs.sphereID;
+				if (lfd.isLogFile()) processFileStatus(lfd, spherePath, localLogFileDesMap, remoteLogFileDesMap, remoteLogFilePathMap);
+				else if (lfd.isRelFile()) processFileStatus(lfd, spherePath, localRelFileDesMap, remoteRelFileDesMap, remoteRelFilePathMap);
+			} // for
+			for (int i=0; i<lfs.relFileDes.size(); i++){
+				LogFileDes lfd = lfs.relFileDes.get(i);
 				lfd.sphereOwner = lfs.sphereID;
 				if (lfd.isLogFile()) processFileStatus(lfd, spherePath, localLogFileDesMap, remoteLogFileDesMap, remoteLogFilePathMap);
 				else if (lfd.isRelFile()) processFileStatus(lfd, spherePath, localRelFileDesMap, remoteRelFileDesMap, remoteRelFilePathMap);
@@ -250,6 +258,7 @@ public class LogCollector extends SphereApp implements Runnable{
 	 * @return
 	 */
 	protected boolean isFileCollected (LogFileDes lfd, HashMap<String, LogFileDes> localLog){
+		if (lfd.numEntryWritten==0) return true;
 		if (localLog==null) return false;
 		synchronized (localLog) {
 			LogFileDes localcopy = localLog.get(lfd.fileName);

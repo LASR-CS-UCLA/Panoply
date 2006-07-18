@@ -1,5 +1,6 @@
 package panoply.location;
 
+import java.net.URL;
 import java.util.StringTokenizer;
 
 import panoply.utils.debug.*;
@@ -8,16 +9,20 @@ import panoply.iface.*;
 import panoply.sphere.*;
 
 public class SemanticLocationScannerApp extends SphereApp {
+	public final static String ALARM_FILE_TAG = "AlarmFile";
 	public final static String scanCommand = "scan";
 	public final static String ModuleName = "SemanticLocationScannerApp"; 
 	public final static int MAXX = 100;
 	public final static int MAXY = 100;
 	public final static long MAX_TIME=3600*24;	// 1 day
-	String[] commands = {SemanticLocationScanner.beginScanCommand, "endScan", "beginAntiScan", 
+	String[] commands = {SemanticLocationScanner.beginScanCommand, 
+			SemanticLocationScanner.endScanCommand, 
+			"beginAntiScan", 
 						 "pauseScan", "resumeScan", "abortScan",
 						 "beginTag", "endTag", "processTraces", "playTrace",
 						 scanCommand};
 	SpherePrefs sp;
+	String alarmFile = null;
 
 	public SemanticLocationScannerApp(String args[]) {
 		super();
@@ -29,6 +34,11 @@ public class SemanticLocationScannerApp extends SphereApp {
 
 		sp = SpherePrefs.getInstance();
 		sp.registerAppInterface(commands, this);
+		
+		alarmFile = SpherePrefs.getProperty(ALARM_FILE_TAG, null);
+		if (alarmFile==null) {
+			System.out.println("No alarm file set, please set the tag "+ALARM_FILE_TAG);
+		}
 	}
 
 	public void queueEvent(Event event) { }
@@ -121,10 +131,10 @@ public class SemanticLocationScannerApp extends SphereApp {
 			printInstruction();
 			return;				
 		}
-		Event e = new Event(new EventType(EventType.APPLICATION),"SLSControl");
-		e.setAttachment(SemanticLocationScanner.beginScanCommand+" "+x+"-"+y+"-"
+		Event event = new Event(new EventType(EventType.APPLICATION),"SLSControl");
+		event.setAttachment(SemanticLocationScanner.beginScanCommand+" "+x+"-"+y+"-"
 					+location);
-        sendMyEventAndFlush (e);
+        sendMyEventAndFlush (event);
         long startTime = System.currentTimeMillis();
 		while (true){
 			if (System.currentTimeMillis()-startTime >= timer*1000) break;
@@ -134,10 +144,20 @@ public class SemanticLocationScannerApp extends SphereApp {
 			} catch (Exception ex){
 			}
 		}
-		e = new Event(new EventType(EventType.APPLICATION),"SLSControl");
-		e.setAttachment(SemanticLocationScanner.endScanCommand);
-        sendMyEventAndFlush (e);
+		event = new Event(new EventType(EventType.APPLICATION),"SLSControl");
+		event.setAttachment(SemanticLocationScanner.endScanCommand);
+        sendMyEventAndFlush (event);
         System.out.println("\r\nFinish scanning.");
+
+        if (alarmFile!=null) {
+			try {
+				java.applet.AudioClip clip =
+					java.applet.Applet.newAudioClip(new URL(alarmFile));
+				clip.play();
+			} catch (Exception e) {
+				e.printStackTrace();
+			}
+        }
 	}
 	
 	protected void printInstruction(){
