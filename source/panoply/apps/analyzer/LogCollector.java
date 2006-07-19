@@ -90,8 +90,8 @@ public class LogCollector extends SphereApp implements Runnable{
         
         lastLogFileRequest = new Vector<LogFileDes>();
         System.out.println("Scanning retrieved log file. Please wait...");
-        PanoplyTraceLogger.updateLogFileStatus(collectedLogDirName, localLogFileDesMap, TraceLogger.logFileExtension);
-        PanoplyTraceLogger.updateLogFileStatus(collectedLogDirName, localRelFileDesMap, TraceLogger.relationFileExtension);
+        // PanoplyTraceLogger.updateLogFileStatus(collectedLogDirName, localLogFileDesMap, TraceLogger.logFileExtension);
+        // PanoplyTraceLogger.updateLogFileStatus(collectedLogDirName, localRelFileDesMap, TraceLogger.relationFileExtension);
         System.out.println("Done scanning retrieved log file!");
         
         lastCollectorBeacon = 0;
@@ -240,6 +240,17 @@ public class LogCollector extends SphereApp implements Runnable{
 			HashMap<String, LogFileDes> localFileDesMap, 
 			HashMap<String, LogFileDes> remoteFileDesMap,
 			HashMap<String, SphereID[]> remoteFilePathMap) {
+		
+		LogFileDes localcopy = localFileDesMap.get(lfd.fileName);
+		if (localcopy==null) {
+			// check if we have this file?
+			localcopy = PanoplyTraceLogger.getLogFileStatus(collectedLogDirName, lfd.fileName);
+			if ((localcopy!=null) && (localcopy.numEntryWritten>=0)) {
+				localcopy.dirName = collectedLogDirName;
+				localFileDesMap.put(lfd.fileName, localcopy);
+			}
+		}
+		
 		if (isFileCollected(lfd, localFileDesMap)) {
 			// already collected
 			removeRemoteFile(lfd);
