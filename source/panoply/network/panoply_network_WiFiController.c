@@ -129,9 +129,11 @@ void configureWiFiSettings(char *device, char *args) {
       free(hexkeybyte);
 
       wepkey[(length)/2] = '\0';
-      //printf("wepkey: %s\n",wepkey);
-      setwepkey = 1;
-      
+      if(length/2>1) {
+	      setwepkey = 1;
+      } else {
+	      free(wepkey);
+      }
       i = j+1;
       break;
       
@@ -161,8 +163,8 @@ void configureWiFiSettings(char *device, char *args) {
   
   if(setessid) {
    // ioctl (sockfd,SIOCIWFIRSTPRIV +0x1, &ireq); //reset the card
-
-
+    
+	    
     ireq.u.essid.pointer = (caddr_t) essid;
     ireq.u.essid.length = strlen(essid)+1;
 
@@ -182,12 +184,21 @@ void configureWiFiSettings(char *device, char *args) {
 
   }
 
-  if(!setwepkey) {
+  if(setwepkey && (!strcasecmp(wepkey, "off"))) {
+	setwepkey = 0;
+	}
 
-    ireq.u.encoding.pointer = 0;
-    ireq.u.encoding.length = 0;
-    ireq.u.encoding.flags = IW_ENCODE_DISABLED;
+  if(!setwepkey) {
+    ireq.u.data.pointer = (caddr_t) NULL;
+    ireq.u.data.length = 0;
+    ireq.u.data.flags = 0;
+  //  ireq.u.encoding.pointer = 0;
+  //  ireq.u.encoding.length = 0;
+    ireq.u.data.flags |= IW_ENCODE_DISABLED;
+    ireq.u.data.flags |= IW_ENCODE_NOKEY;
+      result = ioctl(sockfd, SIOCSIWENCODE, &ireq);
   }
+
 if(setwepkey) {
     ireq.u.encoding.pointer = (caddr_t) wepkey;
     ireq.u.encoding.length = strlen(wepkey);

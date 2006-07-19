@@ -395,4 +395,12 @@ public class Network implements Serializable {
     public void setNetworkDesc(String networkdesc) {
         this.networkdesc = networkdesc;
     }
+	
+	public boolean getWepEnabled() {
+		return wepEnabled;
+	}
+	
+	public byte[] getKey() {
+		return key;
+	}
 }
