@@ -1,5 +1,5 @@
 #!/bin/sh
-echo plot [0:] "[0:10]" \"symrate\" with lines smooth bezier
-echo replot \"wordrate\" with lines smooth bezier
+echo plot [0:] "[0:10]" \"symrate\" with lines 
+echo replot \"wordrate\" with lines
 while (true ) ; do grep Symbol panoply.err | cut -d' ' -f5 > symrate.new ; grep Word   panoply.err | cut -d' ' -f5 > wordrate.new ; mv symrate.new symrate ; mv wordrate.new wordrate; sleep 1 ; echo replot ; done
 
