@@ -123,7 +123,7 @@ public class LogCollector extends SphereApp implements Runnable{
 				pullRemoteFile(localLogFileDesMap, remoteLogFileDesMap, remoteLogFilePathMap);
 				pullRemoteFile(localRelFileDesMap, remoteRelFileDesMap, remoteRelFilePathMap);
 			}
-			
+
 			synchronized(queue) {
 				Event event = (Event) queue.poll();
 				if(event == null) {
