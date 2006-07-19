@@ -296,7 +296,7 @@ public class EventProcessor implements Runnable {
                                         EventReceiver er = (EventReceiver) rcvriterator.next();
                                         
                                         if(er == event.producingobject ) {
-                                            if(Debug.on) Debug.print("EventProcessor", Debug.DETAIL, "Producer is consumer, skipping.");    
+                                            if(Debug.on) Debug.print("EventProcessor", Debug.DETAIL, "Producer is consumer, skipping. " + er);    
                                             continue;
                                         }
                                         
