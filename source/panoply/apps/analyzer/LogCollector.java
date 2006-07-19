@@ -245,13 +245,15 @@ public class LogCollector extends SphereApp implements Runnable{
 			HashMap<String, LogFileDes> remoteFileDesMap,
 			HashMap<String, SphereID[]> remoteFilePathMap) {
 		
-		LogFileDes localcopy = localFileDesMap.get(lfd.fileName);
-		if (localcopy==null) {
-			// check if we have this file?
-			localcopy = PanoplyTraceLogger.getLogFileStatus(collectedLogDirName, lfd.fileName);
-			if ((localcopy!=null) && (localcopy.numEntryWritten>=0)) {
-				localcopy.dirName = collectedLogDirName;
-				localFileDesMap.put(lfd.fileName, localcopy);
+		synchronized (localFileDesMap) {
+			LogFileDes localcopy = localFileDesMap.get(lfd.fileName);
+			if (localcopy==null) {
+				// check if we have this file?
+				localcopy = PanoplyTraceLogger.getLogFileStatus(collectedLogDirName, lfd.fileName);
+				if ((localcopy!=null) && (localcopy.numEntryWritten>=0)) {
+					localcopy.dirName = collectedLogDirName;
+					localFileDesMap.put(lfd.fileName, localcopy);
+				}
 			}
 		}
 		
@@ -273,11 +275,11 @@ public class LogCollector extends SphereApp implements Runnable{
 	 * @param localLog
 	 * @return
 	 */
-	protected boolean isFileCollected (LogFileDes lfd, HashMap<String, LogFileDes> localLog){
+	protected boolean isFileCollected (LogFileDes lfd, HashMap<String, LogFileDes> localFileDesMap){
 		if (lfd.numEntryWritten==0) return true;
-		if (localLog==null) return false;
-		synchronized (localLog) {
-			LogFileDes localcopy = localLog.get(lfd.fileName);
+		if (localFileDesMap==null) return false;
+		synchronized (localFileDesMap) {
+			LogFileDes localcopy = localFileDesMap.get(lfd.fileName);
 			if (localcopy==null) return false;
 			if (localcopy.numEntryWritten < lfd.numEntryWritten) return false;
 			return true;
