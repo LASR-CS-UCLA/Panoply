@@ -106,6 +106,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 				// Negotiation loop
 				Event evt;
 				while (true) {
+					
 					evt = negEventQueue.poll();
 					if (evt == null) { // nothing in the queue
 						try {
@@ -837,8 +838,7 @@ class ConnectThread implements Runnable {
 				// NEGOTIATION start
 				// Adding policy (negotiation) info to the Join Event
 				SphereID destID = sh.getSphereid();
-                rm.sphereNegThreads.put(sh.getSphereid(),this);
-				addedConnectThread = true;
+                
 				if(Debug.on) Debug.println("ConnectThread", Debug.INFO, "target SID is " + destID);
 				synchronized(negLock) {
 					if(PolicyManager.currentlyNegotiatingWith(destID)) {
@@ -895,6 +895,8 @@ class ConnectThread implements Runnable {
 						je_resp = (JoinEvent) ob;
 					else {
 						try {
+							rm.sphereNegThreads.put(sh.getSphereid(),this);
+							addedConnectThread = true;
 							rm.negotiate(negEventQueue, ob, ois, oos);
 							finishedNegotiation = true;
 						} catch (Exception e) {
