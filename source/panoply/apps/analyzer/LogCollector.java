@@ -29,6 +29,7 @@ public class LogCollector extends SphereApp implements Runnable{
 	public static long COLLECTOR_BEACON_PERIOD = 10000;
 	public static long COLLECTOR_BEACON_TIMEOUT = COLLECTOR_BEACON_PERIOD + 5000;
 	public static long COLLECTOR_PULL_LOG_PERIOD = 9000;
+	public static long MAX_DES_MAP_LIFETIME = COLLECTOR_BEACON_TIMEOUT * 3;
 	protected long maxNumEntryToTransfer = 0;
 	protected long maxNumLogFileRequest = 0;
 	protected long lastCollectorBeacon;
@@ -123,6 +124,9 @@ public class LogCollector extends SphereApp implements Runnable{
 				pullRemoteFile(localLogFileDesMap, remoteLogFileDesMap, remoteLogFilePathMap);
 				pullRemoteFile(localRelFileDesMap, remoteRelFileDesMap, remoteRelFilePathMap);
 			}
+			
+			discardOldFileDes(remoteLogFileDesMap, remoteLogFilePathMap);
+			discardOldFileDes(remoteRelFileDesMap, remoteRelFilePathMap);
 
 			synchronized(queue) {
 				Event event = (Event) queue.poll();
@@ -256,6 +260,7 @@ public class LogCollector extends SphereApp implements Runnable{
 			removeRemoteFile(lfd);
 		} else {
 			synchronized (remoteFileDesMap) {
+				lfd.timestamps = System.currentTimeMillis();
 				remoteFileDesMap.put(lfd.fileName, lfd);
 				remoteFilePathMap.put(lfd.fileName, spherePath);
 			}	// sync
@@ -307,7 +312,7 @@ public class LogCollector extends SphereApp implements Runnable{
 			HashMap<String, LogFileDes> localFileDesMap, 
 			HashMap<String, LogFileDes> remoteFileDesMap,
 			HashMap<String, SphereID[]> remoteFilePathMap){
-		int numrequest = 0;
+		int numrequest = 0;		
 		synchronized (remoteFileDesMap){
 			lastPullRemoteLogFile = System.currentTimeMillis();
 			for (String filename : remoteFileDesMap.keySet()) {
@@ -328,6 +333,21 @@ public class LogCollector extends SphereApp implements Runnable{
 					requestRemoteFile(requestlfd, remoteFilePathMap.get(filename));
 					numrequest++;
 				}	// sync
+			}	// for
+		}	// sync
+	}
+	
+	protected void discardOldFileDes(
+			HashMap<String, LogFileDes> fileDesMap,
+			HashMap<String, SphereID[]> filePathMap){
+		synchronized (fileDesMap){
+			for (String filename : fileDesMap.keySet()) {
+				LogFileDes lfd = fileDesMap.get(filename);
+				if (lfd==null) continue;
+				if (System.currentTimeMillis()-lfd.timestamps>MAX_DES_MAP_LIFETIME) {
+					fileDesMap.remove(filename);
+					filePathMap.remove(filename);
+				}
 			}	// for
 		}	// sync
 	}

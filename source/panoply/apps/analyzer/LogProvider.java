@@ -175,7 +175,7 @@ public class LogProvider extends SphereApp implements Runnable {
 				e.setSubType(EventSubType.RESPONSE);
 				e.setAttachment(lfc);
 				// sendMyEvent(new DirectedEvent(e, event.getVisitedSpheres()));
-				sendMyEvent(new DirectedEvent(event,e));
+				sendMyEvent(new DirectedEvent(e, event.getVisitedSpheres()));
 				// sendMyEvent(e);
 				if (Debug.on)
 					Debug.print(ModuleName, Debug.INFO, "Sending "+(lfc.endEntry-lfc.startEntry+1)+" entries for Log file "+lfd.fileName);
