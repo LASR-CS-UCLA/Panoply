@@ -1,4 +1,4 @@
-package panoply.sphere;
+ package panoply.sphere;
 
 import analyzer.trace.PanoplyTraceLogger;
 import panoply.event.Event;
@@ -9,7 +9,7 @@ public abstract class SphereApp extends EventReceiver {
 
     private AppSphereHandle localsphere;	// private so that noone use it to call queueEvent directly
     public SphereApp sphereapp;
-	public String sphereappname = null;
+	public String sphereappname = "";
     SpherePrefs sp;
 	SphereID appID;
 	
@@ -37,7 +37,7 @@ public abstract class SphereApp extends EventReceiver {
 	public void sendMyEvent (Event event) {
 		// fixing the eventProducer
 		if (event!=null) {
-			event.setAppName (getAppName());
+			event.setAppName(sphereappname);
 		}
 		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventCreateAndSend(event, this, localsphere);
 		localsphere.queueEvent(event);

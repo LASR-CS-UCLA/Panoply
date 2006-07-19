@@ -64,14 +64,14 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
                 } else
                 {
                     //this event was created by the application, don't queue it to the app
-                    /*
-                	if(evt.eventproducer.equals(appsid)) {
+                	
+					if(evt.eventproducer.equals(appsid)) {
                         if(Debug.on) Debug.print(ModuleName, Debug.INFO, "Dropping event produced by app " + appsid);
                         continue;
                     }
-                    */
                     
-
+                    
+					
                     // Intercept events for policy mediation
                     
                     PolicyEvent pe = new PolicyEvent(new EventSubType(EventSubType.QUERY));
@@ -99,7 +99,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
                         if(Debug.on) Debug.print(ModuleName, Debug.INFO, "Policy forced dropping event intended for app " + appsid);
                         continue;
                     }
-
+                    
                     long eventhash = evt.hashCode();
                     //this event is a duplicate, ignore
                     if(eventhash == lastsentevent) {

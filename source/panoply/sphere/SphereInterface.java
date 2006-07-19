@@ -37,9 +37,9 @@ public class SphereInterface {
             nif = PanoplyNetworkInterface.getByName(strnif);
 			//PanoplyNetworkInterface.compare(strnif);
             if(nif==null)  {
-				System.out.println("nif is null");
+				//System.out.println("nif is null");
 				if(PanoplyNetworkInterface.isUp(strnif)) {
-					System.out.println("interface is up, setting link-local");
+					//System.out.println("interface is up, setting link-local");
 					setLinkLocal(strnif);
 					nif = PanoplyNetworkInterface.getByName(strnif);
 					//PanoplyNetworkInterface.compare(strnif);
@@ -48,7 +48,7 @@ public class SphereInterface {
 	                System.err.println("Panoply System Error: Cannot configure " + strnif);
 	                System.exit(0);
 					} else {
-						System.out.println("Brought interface up, setting link-local");
+						//System.out.println("Brought interface up, setting link-local");
 						setLinkLocal(strnif);
 						nif = PanoplyNetworkInterface.getByName(strnif);
 						
@@ -119,10 +119,8 @@ public class SphereInterface {
 			settingLinkLocal = true;
 		} else
 			return;
-		System.out.println("Getting ifcontroller");
 		IfController ifcon = new IfController(ifname);
 		try {
-			System.out.println("Getting hwaddr");
 			String hwaddr = SpherePrefs.getProperty("NetworkHardwareAddress",null);
 			if(hwaddr==null) {
 				System.out.println("NetworkHardwareAddress needs to be configured in Panoply.properties");
@@ -151,12 +149,11 @@ public class SphereInterface {
 				if(Debug.on) Debug.println("SphereInterface", Debug.WARNING,"Would have picked address in illegal range, assigning randomly.");
 			}
 			String ip = "169.254." +  third + "." +  fourth;
-			System.out.println("Creating IP addr " + ip);
+			
 			ourip = InetAddress.getByName(ip);
-			System.out.println("Setting IP addr");
+			
 			
 			ifcon.SetIfParameters(ourip,null,InetAddress.getByName("169.254.255.255"),InetAddress.getByName("255.255.0.0"));
-			System.out.println("Set IP addr");
 			
 			//ifcon.SetIfParameters(ourip,null,null,null);
 		} catch (UnknownHostException e) {
@@ -222,7 +219,7 @@ public class SphereInterface {
     public boolean routeAvailable() {
         if(gateway == null) return false;
         try {
-            if(gateway.isReachable(2000)) {
+            if(gateway.isReachable(3000)) {
                 return true;
             }
         }	catch (SocketException se) {
