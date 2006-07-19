@@ -223,7 +223,6 @@ public class LogCollector extends SphereApp implements Runnable{
 		if ((lfs.logFileDes != null) && (lfs.logFileDes.size()>0)) {
 			if (Debug.on) {
 				Debug.print(ModuleName, Debug.INFO, "Receiving "+lfs.logFileDes.size()+" log descriptor");
-				Debug.print(ModuleName, Debug.INFO, "Receiving "+lfs.relFileDes.size()+" rel descriptor");
 			}
 			for (int i=0; i<lfs.logFileDes.size(); i++){
 				LogFileDes lfd = lfs.logFileDes.get(i);
@@ -231,13 +230,26 @@ public class LogCollector extends SphereApp implements Runnable{
 				if (lfd.isLogFile()) processFileStatus(lfd, spherePath, localLogFileDesMap, remoteLogFileDesMap, remoteLogFilePathMap);
 				else if (lfd.isRelFile()) processFileStatus(lfd, spherePath, localRelFileDesMap, remoteRelFileDesMap, remoteRelFilePathMap);
 			} // for
+		} else {
+			if (Debug.on) {
+				Debug.print(ModuleName, Debug.WARNING, "Receiving null logFileDes");
+			}
+		}
+		if ((lfs.relFileDes != null) && (lfs.relFileDes.size()>0)) {
+			if (Debug.on) {
+				Debug.print(ModuleName, Debug.INFO, "Receiving "+lfs.relFileDes.size()+" rel descriptor");
+			}
 			for (int i=0; i<lfs.relFileDes.size(); i++){
 				LogFileDes lfd = lfs.relFileDes.get(i);
 				lfd.sphereOwner = lfs.sphereID;
 				if (lfd.isLogFile()) processFileStatus(lfd, spherePath, localLogFileDesMap, remoteLogFileDesMap, remoteLogFilePathMap);
 				else if (lfd.isRelFile()) processFileStatus(lfd, spherePath, localRelFileDesMap, remoteRelFileDesMap, remoteRelFilePathMap);
 			} // for
-		} // if
+		} else {
+			if (Debug.on) {
+				Debug.print(ModuleName, Debug.WARNING, "Receiving null relFileDes");
+			}
+		}
 	}
 	
 	protected void processFileStatus(LogFileDes lfd, SphereID[] spherePath, 
