@@ -104,7 +104,7 @@ public class DiscoveryManager implements Runnable {
                     
                     try {
 						//we're connected, but check again in a bit
-                        Thread.sleep(2000); //TODO: make this configurable
+                        Thread.sleep(4000); //TODO: make this configurable
                     } catch (InterruptedException e) {
                         e.printStackTrace();
                     }
