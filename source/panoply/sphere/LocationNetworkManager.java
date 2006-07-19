@@ -169,6 +169,10 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
                 else
                     // Temporary placeholder; get channel info in the future
                     n = new Network(Network.SPHERE, essid, Network.DEFAULT_CHANNEL, mac, nkey);
+				//Dis/en-able WEP
+				if(nkey.length>0) n.setwepEnabled(true); 
+				else n.setwepEnabled(false);
+				
                 StringTokenizer st = new StringTokenizer(joinid,":");
                 String prefix = st.nextToken();
                 if(prefix.equals("I"))
