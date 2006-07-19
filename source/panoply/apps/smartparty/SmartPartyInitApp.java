@@ -75,9 +75,13 @@ public class SmartPartyInitApp extends SphereApp {
         //String inetaddr = "I:192.168.1.1:1066";
         //byte key[] = null;
         //key = (new String("A1753FF0C373AC5F2C856B0E7E")).getBytes();
-        String apps = "panoply.apps.smartparty.SmartPartyUserDeviceApplication";
+        //String apps = "panoply.apps.smartparty.SmartPartyUserDeviceApplication";
         //Voucher v = null;
         try{
+            System.out.print("Enter apps, separated by a '" + VoucherManager.APPDELIM + "' character, or 'None': ");
+            String apps = new String(readLine());
+            if(apps.trim().equals("None"))
+                apps = "";
             /*VoucherManager.spherePassword = ("panoply").toCharArray();
             v = VoucherManager.createVoucherWithNetworkInfo( spia.getLocalSphereID(), destid, sdate, edate,
                     spia.getLocalSphereID().getReadablename(), mac, essid, key, joinInfo, apps, name);*/

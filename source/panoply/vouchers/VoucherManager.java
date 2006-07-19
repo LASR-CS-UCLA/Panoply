@@ -41,7 +41,7 @@ import panoply.utils.debug.Debug;
 public class VoucherManager extends EventReceiver implements Runnable
 {
     static final String ModuleName = "VoucherManager";
-    static final String APPDELIM = ":";
+    public static final String APPDELIM = ":";
     public static char[] spherePassword;
     static SphereManager smObject;
     static PolicyManager pmHandle;
@@ -557,10 +557,13 @@ public class VoucherManager extends EventReceiver implements Runnable
                             vec.addElement(essid);
                             vec.addElement(wpaKey);
                             vec.addElement(joinid);
-                            StringTokenizer st = new StringTokenizer(apps,APPDELIM);
                             Vector<String> applist = new Vector(0,1);
-                            while(st.hasMoreTokens())
-                                applist.addElement(st.nextToken());
+                            if(!apps.equals(""))
+                            {
+                                StringTokenizer st = new StringTokenizer(apps,APPDELIM);
+                                while(st.hasMoreTokens())
+                                    applist.addElement(st.nextToken());
+                            }
                             vec.addElement(applist);
                             vec.addElement(usertext);
                             ret.addElement(vec);
