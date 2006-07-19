@@ -343,14 +343,20 @@ public class LogCollector extends SphereApp implements Runnable{
 			HashMap<String, LogFileDes> fileDesMap,
 			HashMap<String, SphereID[]> filePathMap){
 		synchronized (fileDesMap){
-			for (String filename : fileDesMap.keySet()) {
-				LogFileDes lfd = fileDesMap.get(filename);
-				if (lfd==null) continue;
-				if (System.currentTimeMillis()-lfd.timestamps>MAX_DES_MAP_LIFETIME) {
-					fileDesMap.remove(filename);
-					filePathMap.remove(filename);
-				}
-			}	// for
+			while (true) {
+				boolean changed = false;
+				for (String filename : fileDesMap.keySet()) {
+					LogFileDes lfd = fileDesMap.get(filename);
+					if (lfd==null) continue;
+					if (System.currentTimeMillis()-lfd.timestamps>MAX_DES_MAP_LIFETIME) {
+						fileDesMap.remove(filename);
+						filePathMap.remove(filename);
+						changed = true;
+						break;		// changed the hash, need to re-iterate
+					}
+				}	// for
+				if (!changed) break;	// nothing changed, exit
+			} // while
 		}	// sync
 	}
 
