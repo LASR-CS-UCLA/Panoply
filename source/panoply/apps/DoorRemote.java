@@ -82,7 +82,7 @@ public class DoorRemote extends SphereApp  {
     
     
     public static void main(String args[]) {
-        DoorRemote ta = new DoorRemote();
+        DoorRemote ta = new DoorRemote(args);
         
         
         Interface.createAndStart();
