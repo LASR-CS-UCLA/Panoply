@@ -681,7 +681,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 
 		for(BeaconReading br : brs) {
 			wfr = (WiFiReading) br;
-
+			//System.out.println("BT: " + wfr.getBeacontime());
 			mac = wfr.getBssid();
 			rssi = wfr.getRssi();
 
@@ -1006,6 +1006,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
         Hashtable macSsid = new Hashtable();
         Hashtable macMode = new Hashtable();
 		BeaconReadingBuffer brb2 = brb;
+		try {
 		if(brb2!=null)
 	        for (BeaconReading br : brb2.toArray()) {
 	            wfr = (WiFiReading) br;
@@ -1014,6 +1015,10 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	        }
         createAndSendEvent(new LocationEvent(EventSubType.REFRESH, macSsid, macMode, result));
 		//sm.queueEvent(new LocationEvent(EventSubType.REFRESH, result));
+		} catch(NullPointerException npe) {
+			if(Debug.on) Debug.println(ModuleName,Debug.WARNING,"Caught NullPointerException in publishRefresh");
+			npe.printStackTrace();
+		}
 	}
 
 	public String canonicalRep(TreeMap<String,Double> reading) {

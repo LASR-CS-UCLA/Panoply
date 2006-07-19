@@ -185,7 +185,7 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 									 "\t" +
 									 wfr.getRssi() + "\t" + 
 									 wfr.getSsid() + "\t" +
-									 tag + "\n");
+									 tag + "\t" + wfr.getBeacontime() + "\n");
 				bufferedWriter.flush();
 				} else if(Debug.on)
 				  Debug.println(ModuleName, Debug.MOREINFO,
@@ -370,7 +370,7 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 }
 
 class EntropyReporter implements Runnable {
-	PriorityBlockingQueue queue;
+	LinkedBlockingQueue queue;
 	Hashtable hash;
 	long time;
 	Long diffsyms =new Long(0);
@@ -381,7 +381,7 @@ class EntropyReporter implements Runnable {
 	
 	public EntropyReporter() {
 		hash = new Hashtable();
-		queue = new PriorityBlockingQueue();	
+		queue = new LinkedBlockingQueue();	
 	}
 	
 	public void report(BeaconMeasurement m) {
@@ -423,9 +423,10 @@ class EntropyReporter implements Runnable {
 							 diffsyms = diffsyms+1;
 							 symlist.add(diffsyms);
 							 hash.put(wr.getBssid() + ":" +  wr.getRssi(),1);
-							 symlist.toArray();
-							 sfirst = (Long) ((TimeIndexedElement) symlist.get(0)).getObj();
-							 slast = (Long) ((TimeIndexedElement) symlist.get(symlist.size()-1)).getObj();
+							 //ymlist.toArray();
+							 //sfirst = (Long) ((TimeIndexedElement) symlist.get(0)).getObj();
+							 //slast = (Long) ((TimeIndexedElement) symlist.get(symlist.size()-1)).getObj();
+							 slast = slast+1;
 						 }
 					}
 					
@@ -436,16 +437,17 @@ class EntropyReporter implements Runnable {
 							 
 							 hash.put(flatRep,1);
 							 //float symrate = ((float) diffsyms) / (System.currentTimeMillis() - time);
-							 twl.toArray();
-							 first = (Long) ((TimeIndexedElement) twl.get(0)).getObj();
-							 last = (Long) ((TimeIndexedElement) twl.get(twl.size()-1)).getObj();
+							 //twl.toArray();
+							 //first = (Long) ((TimeIndexedElement) twl.get(0)).getObj();
+							 last = last+1;
 							 
 							 }
 						 
-					
-					if(Debug.on) Debug.println("EntropyReporter",Debug.INFO,"Symbol Rate: " + (slast-sfirst));
+					symlist.toArray();
+					twl.toArray();
+					if(Debug.on) Debug.println("EntropyReporter",Debug.INFO,"Symbol Rate: " + symlist.size());
 					if(Debug.on) Debug.println("EntropyReporter",Debug.INFO,"TotalS: " + slast);
-					if(Debug.on) Debug.println("EntropyReporter",Debug.INFO,"Word Rate: " + (last-first));	
+					if(Debug.on) Debug.println("EntropyReporter",Debug.INFO,"Word Rate: " + twl.size());	
 					if(Debug.on) Debug.println("EntropyReporter",Debug.INFO,"TotalW: " + last);
 				}
 			}

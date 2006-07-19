@@ -190,9 +190,20 @@ public class TraceProcessor {
 		if(Debug.on) Debug.println("TraceProcessor", Debug.DETAIL, st + "");
 		ssid = st.sval;
 
+		
+		
 		st.nextToken();
 		if(Debug.on) Debug.println("TraceProcessor", Debug.DETAIL, st + "");
 		tag = st.sval;
+		
+		//SKIP LAST BEACON TIME if trace file doesn't include it
+		//Assumes timestamp is longer than 5 digits, and last beacon is 5 digits
+		//or less
+		
+		st.nextToken();
+		if(st.sval.length()>5) st.pushBack();
+
+		
 	}
 
 	public void checkTraces() {
