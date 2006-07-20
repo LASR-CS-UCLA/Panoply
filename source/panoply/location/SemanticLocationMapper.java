@@ -950,7 +950,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		}
 
 		
-		if(candidatevotes[winner] >= Math.ceil(winnerSet.length/2)) { 
+		if(candidatevotes[winner] >= Math.ceil(3*winnerSet.length/4)) { 
 			if (Debug.on)
 				Debug.println(ModuleName, Debug.INFO,
 							  adb.databaseName +": Winner is " + candidates[winner] +
@@ -960,7 +960,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		} else  if(incumbentIsInSet) { 
 			if (Debug.on)
 				Debug.println(ModuleName, Debug.INFO,
-							  adb.databaseName +": Winner is " + incumbent +
+							  adb.databaseName +": Winner is (incumbent) " + incumbent +
 							  " but " + candidates[winner] +" has " + candidatevotes[winner] + " votes.");
 
 			return incumbent;

@@ -13,10 +13,11 @@ import panoply.utils.debug.*;
 
 public class ViewPoint {
 	final static String ModuleName = "ViewPoint";
-
+	static double DISTANCEWEIGHT=0.2;
 	static int chunkiness = SpherePrefs.getIntProperty("ViewPointChunkiness",
 													   20);
 	static int fuzziness = SpherePrefs.getIntProperty("ViewPointFuzziness",0);
+	static int distance;
 	
 	Vector<Long> timestamps;
 	SortedVector<String> macs;
@@ -143,7 +144,7 @@ public class ViewPoint {
 			if(Debug.on)
 				Debug.println(ModuleName, Debug.INFO,
 							  "Got empty reading set. Returning TheVoid.");
-			probabilities.put("TheVoid", 1.0);
+			probabilities.put("TheVoid", 1.0*(1-distance*DISTANCEWEIGHT));
 			return probabilities;
 		}
 
@@ -211,7 +212,7 @@ public class ViewPoint {
 		TreeMap<String,Double> avgProbs = new TreeMap<String,Double>();
 
 		for(String location : probs.keySet())
-			avgProbs.put(location, probs.get(location) / total);
+			avgProbs.put(location, (probs.get(location) / total)*(1-distance*DISTANCEWEIGHT));
 
 		return avgProbs;
 	}
@@ -238,5 +239,13 @@ public class ViewPoint {
 				mergedMap.put(key, value);
 			}
 		return mergedMap;
+	}
+
+	public static int getDistance() {
+		return distance;
+	}
+
+	public static void setDistance(int distance) {
+		ViewPoint.distance = distance;
 	}
 }

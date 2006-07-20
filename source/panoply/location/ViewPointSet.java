@@ -125,6 +125,7 @@ public class ViewPointSet {
 								  minMatchMacs +
 								  ". Returning exact match anyway...");
 			}
+			exactmatch.setDistance(0);
 			matches.add(exactmatch);
 		}
 		if(Debug.on) Debug.println(ModuleName, Debug.EXTRAINFO,
@@ -201,8 +202,10 @@ public class ViewPointSet {
 			if(sv.size() < macSet.size() - maxDiff)
 				continue;
 			if(sv.isSubset(macSet)) {
-				if(sv.intersection(macSet).size() >= minMatchMacs)
+				if(sv.intersection(macSet).size() >= minMatchMacs) {
+					viewPoints.get(sv).setDistance(sv.size()-sv.intersection(macSet).size());
 					matches.add(viewPoints.get(sv));
+				}
 				if(Debug.on)
 					Debug.println(ModuleName, Debug.DETAIL,
 							"Intersection is smaller than " +
@@ -221,8 +224,10 @@ public class ViewPointSet {
 			if(sv.size() > macSet.size() + maxDiff)
 				continue;
 			if(sv.isSuperset(macSet)) { 
-				if(sv.intersection(macSet).size() >= minMatchMacs)
+				if(sv.intersection(macSet).size() >= minMatchMacs) {
+					viewPoints.get(sv).setDistance(sv.size()-sv.intersection(macSet).size());
 					return viewPoints.get(sv);
+				}
 				if(Debug.on)
 					Debug.println(ModuleName, Debug.DETAIL,
 								  "Intersection is smaller than " +
@@ -241,8 +246,10 @@ public class ViewPointSet {
 			if(sv.size() > macSet.size() + maxDiff)
 				continue;
 			if(sv.isSuperset(macSet)) { 
-				if(sv.intersection(macSet).size() >= minMatchMacs)
+				if(sv.intersection(macSet).size() >= minMatchMacs) {
+					viewPoints.get(sv).setDistance(sv.size()-sv.intersection(macSet).size());
 					matches.add(viewPoints.get(sv));
+				}
 				if(Debug.on)
 					Debug.println(ModuleName, Debug.DETAIL,
 							"Intersection is smaller than " +
@@ -329,7 +336,7 @@ public class ViewPointSet {
 					". Skipping...");		
 				continue;
 			}
-			
+			viewPoints.get(sv).setDistance(sv.size()-intersectionSize);
 			matches.add(viewPoints.get(sv));
 		}
 		return matches;

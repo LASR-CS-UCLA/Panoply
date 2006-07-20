@@ -66,13 +66,17 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 	protected String databaseName; 
 	private static String DefaultDatabaseDirName = "./";
     private static final long MAXMEDIASIZE = 1024*1024;    // Maximum number of bytes of media that can be set as an event attachment
-	String currentLocation = null;
-	String currentLocationAddr = null;
-	String targetLocation = null;
 	
 	LinkedBlockingQueue queue = new LinkedBlockingQueue();
 	MediaPrefs mprefs;
     Hashtable<String,String> mediaMap = new Hashtable<String,String>();
+	
+	//Location change state
+	boolean changingLocation = false;
+	String currentLocation = null;
+	String currentLocationAddr = null;
+	String targetLocation = null;
+	Vector<String> wrongLocations = new Vector<String>();
 	
 	/**
 	 * @param args
@@ -169,7 +173,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 		
 			System.out.print(getLocalSphereID() + ": Just attached to location " + candidate);
 			System.out.println(", currentLocAddr " + currentLocationAddr);
-			if(candidate.equals(targetLocation) && !candidate.equals(currentLocationAddr)) {
+			if(candidate.equals(targetLocation) && !candidate.equals(currentLocationAddr)  ) {
 				Event disconnect = new Event();
 				disconnect.setType(EventType.MEMBERSHIP);
 				disconnect.setSubType(EventSubType.STOP);
@@ -178,7 +182,14 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 				System.out.println(getLocalSphereID() + ": Requesting disconnect from " + currentLocation);
 				currentLocation = sh.getSphereid().getReadablename();
 				currentLocationAddr = candidate;
-			} 
+			} else if(wrongLocations.contains(candidate)) {
+				Event disconnect = new Event();
+				disconnect.setType(EventType.MEMBERSHIP);
+				disconnect.setSubType(EventSubType.STOP);
+				disconnect.setAttachment(sh.getSphereid().getReadablename());
+				sendMyEvent(disconnect);
+				System.out.println(getLocalSphereID() + ": Requesting disconnect from " + sh.getSphereid().getReadablename());
+			}
 		}
 		
 	}
@@ -209,6 +220,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 			String locinfo[] = (String []) event.attachment;
 			if (databaseName.equals(locinfo[2])) {
 				// this location event is for my application map
+				//if(!currentLocation.equals(locinfo[3])) handleNewLocation (event);
 				if (event.getSubTypeVal()==EventSubType.UPDATE) handleNewLocation (event);
 			}
 		}
@@ -218,7 +230,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 	
 	/*
 	 * Detected a new location, register with SPLA
-	 * PRE: event is a LOCATION.Update
+	 * PRE: event is a LOCATION event
 	 */
 	protected void handleNewLocation (LocationEvent event) {
 		// register with SPLA???
@@ -230,8 +242,11 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 		//TODO: fix this to do something more intelligent
 		
 		if(!locinfo[3].equals(currentLocationAddr) && !locinfo[3].equals(targetLocation)) {
+			
 			System.out.println(getLocalSphereID() + ": Submitting Join Event " + locinfo[3] + "," + currentLocationAddr + ","+targetLocation);
 			sendMyEvent(new JoinEvent(new Network(locinfo[3])));
+			
+			if(currentLocationAddr!=targetLocation) wrongLocations.add(targetLocation);
 			targetLocation = locinfo[3];
 		}
 	}

@@ -219,7 +219,7 @@ public class SphereInterface {
     public boolean routeAvailable() {
         if(gateway == null) return false;
         try {
-            if(gateway.isReachable(3000)) {
+            if(gateway.isReachable(10000)) {
                 return true;
             }
         }	catch (SocketException se) {
