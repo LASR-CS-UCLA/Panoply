@@ -59,6 +59,27 @@ public class SmartPartyUtils {
 		
 	}
 
+    public static void playAudioOverNFS(String songTitle) {
+        Runtime rt = Runtime.getRuntime();
+        Process p = null;
+        try {
+            p = rt.exec(new String[]{"madplay", "/mnt/orpheus_media/" + songTitle});
+                p.waitFor();
+                InputStream is = p.getInputStream();
+                BufferedReader br = new BufferedReader(new InputStreamReader(is));
+                while(br.ready())
+                    System.out.println(br.readLine());
+            } catch (InterruptedException e) {
+            
+                e.printStackTrace();
+            } catch (IOException e) {
+            
+                e.printStackTrace();
+            }
+        
+        
+    }
+
 	public static void fadeOutAudio(String targetHost) {
 		final String host = targetHost; 
 		new Thread("FadeOutAudio") {
