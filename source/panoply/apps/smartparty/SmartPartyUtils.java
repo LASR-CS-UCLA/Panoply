@@ -59,16 +59,16 @@ public class SmartPartyUtils {
 		
 	}
 
-    public static void playAudioOverNFS(String songTitle) {
+    public static void playAudioOverNFS(String songTitle, String targetHost) {
         Runtime rt = Runtime.getRuntime();
         Process p = null;
         try {
-            p = rt.exec(new String[]{"madplay", "/mnt/orpheus_media/" + songTitle});
+            p = rt.exec(new String[]{"ssh",targetHost,"madplay", "/mnt/orpheus_media/" + songTitle});
                 p.waitFor();
                 InputStream is = p.getInputStream();
                 BufferedReader br = new BufferedReader(new InputStreamReader(is));
                 while(br.ready())
-                    System.out.println(br.readLine());
+                    System.out.println(targetHost+": " + br.readLine());
             } catch (InterruptedException e) {
             
                 e.printStackTrace();

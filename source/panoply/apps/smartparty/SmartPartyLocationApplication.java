@@ -634,7 +634,7 @@ class AudioCachingThread implements Runnable {
 	
 	public void run() {
 		System.out.println("Caching " + filename + " at " + SpherePrefs.getProperty("AudioOutputDevice"));
-		SmartPartyUtils.cacheAudioFile(SpherePrefs.getProperty("AudioOutputDevice"),path+filename,first);
+		//SmartPartyUtils.cacheAudioFile(SpherePrefs.getProperty("AudioOutputDevice"),path+filename,first);
 		spla.songs.add(filename);
 	}
 	
@@ -696,7 +696,8 @@ class AudioPlayingThread implements Runnable {
                 mevt.setUserType("MediaView");
                 mevt.setAttachment(new MediaMetaData(nextSong));
                 spla.sendMyEvent(mevt);
-				SmartPartyUtils.playRemoteAudio(nextSong,SpherePrefs.getProperty("AudioOutputDevice"));
+				//SmartPartyUtils.playRemoteAudio(nextSong,SpherePrefs.getProperty("AudioOutputDevice"));
+				SmartPartyUtils.playAudioOverNFS(nextSong,SpherePrefs.getProperty("AudioOutputDevice"));
 				System.out.println("Done playing song");
 				isPlaying = false;
 			}
