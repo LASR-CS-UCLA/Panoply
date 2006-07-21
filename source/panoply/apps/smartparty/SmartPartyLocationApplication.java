@@ -254,10 +254,10 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				msr.setSubType(EventSubType.REQUEST);
 				msr.setUserType(mediaSuggestion);
 				msr.setAttachment(history);
-				//msr.setScope(new 
+				msr.setScope(new TtlEventScope(1)); 
 		        sendMyEvent (msr);
-			//	if(Debug.on) Debug.println(moduleName,Debug.INFO,"Requesting suggestions for playlist");
-				
+				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Requesting suggestions for playlist");
+				System.out.println(getLocalSphereID() +": Requesting suggestions for playlist");
 				//create a wakeup task that sets the suggestions ready flag and pings the queue
 				WakeUpTimer wt = new WakeUpTimer(new WakeableTask() {
 					public void waken() {
@@ -302,10 +302,10 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				if(mediaSuggestionEvent.getSubTypeVal() !=EventSubType.RESPONSE) return;
 		
 				//Must be a response
-				//System.out.println(this.getLocalSphereID() + " got a suggestion response!");
+				System.out.println(this.getLocalSphereID() + " got a suggestion response!");
 				assert(mediaSuggestionEvent.attachment!=null);
 				MediaSuggestion ms = (MediaSuggestion) mediaSuggestionEvent.attachment;
-				//System.out.println("Got suggestion " + ms);
+				System.out.println(getLocalSphereID() + ": Got suggestion " + ms);
 				suggestions.add(ms);
 			}
 			
