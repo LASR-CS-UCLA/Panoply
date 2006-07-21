@@ -681,17 +681,17 @@ class AudioPlayingThread implements Runnable {
 	public void run() {
 		while(running) {
 			try {
-				
+				if(Debug.on) Debug.println(moduleName,Debug.DETAIL,"Sleeping");
 				Thread.sleep(1000);
 			} catch (InterruptedException ie) { }
-			
+			if(Debug.on) Debug.println(moduleName,Debug.DETAIL,"Checking for members and available songs");
 			if(spla.members.size()>0 && !spla.songs.isEmpty()) {
 				if(Debug.on) Debug.println(moduleName,Debug.DETAIL,"Polling for new song");
 				String nextSong = (String) spla.songs.poll();
-			synchronized(this) {
-				isPlaying = true;
-			}
-			
+				if(Debug.on) Debug.println(moduleName,Debug.DETAIL,"Setting isPlaying to true");
+				synchronized(this) {
+					isPlaying = true;
+				}
                 spla.currentlyPlayingSong = nextSong;
 				if(Debug.on) Debug.println(moduleName,Debug.DETAIL,"Generating media view event");
                 Event mevt = new Event(new EventType(EventType.APPLICATION), new EventSubType(EventSubType.UPDATE));
