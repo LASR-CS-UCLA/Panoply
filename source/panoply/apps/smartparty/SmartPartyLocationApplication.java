@@ -254,7 +254,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				msr.setSubType(EventSubType.REQUEST);
 				msr.setUserType(mediaSuggestion);
 				msr.setAttachment(history);
-				msr.setScope(new TtlEventScope(1)); 
+				//msr.setScope(new TtlEventScope(1)); 
 		        sendMyEvent (msr);
 				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Requesting suggestions for playlist");
 				System.out.println(getLocalSphereID() +": Requesting suggestions for playlist");
