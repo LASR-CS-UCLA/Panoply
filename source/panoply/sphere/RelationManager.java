@@ -827,6 +827,8 @@ class ConnectThread implements Runnable {
 		} catch (IOException ioe) {
 			ioe.printStackTrace();
 			if(Debug.on) Debug.println("ConnectThread",Debug.INFO,"Error in ConnectThread connecting to " +sh.getInternal().gwString());
+			rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
+					EventSubType.FAILURE));
 			return;
 		}
 				// TODO: put some useful info in the JoinEvent
