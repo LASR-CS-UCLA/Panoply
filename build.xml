@@ -5,19 +5,8 @@
 <path id="project.classpath">
 <pathelement location="bin"/>
 <pathelement location="/usr/local/crypto-125/jars/bcprov-jdk15-125.jar"/>
-<pathelement location="/usr/local/placelab-linux/lib/BlueCove.jar"/>
-<pathelement location="/usr/local/placelab-linux/lib/database_enabler.jar"/>
-<pathelement location="/usr/local/placelab-linux/lib/hsqldb.jar"/>
-<pathelement location="/usr/local/placelab-linux/lib/jdbm-0.12.jar"/>
-<pathelement location="/usr/local/placelab-linux/lib/jface.jar"/>
-<pathelement location="/usr/local/placelab-linux/lib/openhash.jar"/>
-<pathelement location="/usr/local/placelab-linux/lib/placelab.jar"/>
-<pathelement location="/usr/local/placelab-linux/lib/runtime.jar"/>
+<pathelement location="/home/panoply/Panoply/jars/placelab.jar"/>
 <pathelement location="/usr/local/placelab-linux/lib/RXTXcomm.jar"/>
-<pathelement location="/usr/local/placelab-linux/lib/series60.zip"/>
-<pathelement location="/usr/local/placelab-linux/lib/swt.jar"/>
-<pathelement location="/usr/local/placelab-linux/lib/swt-mozilla.jar"/>
-<pathelement location="/usr/local/placelab-linux/lib/swt-pi.jar"/>
 </path>
 <target name="init">
 <mkdir dir="bin"/>

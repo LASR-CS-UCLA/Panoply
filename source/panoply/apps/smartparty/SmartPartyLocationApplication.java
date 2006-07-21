@@ -39,7 +39,7 @@ import panoply.utils.debug.Debug;
 public class SmartPartyLocationApplication extends SphereApp implements Runnable {
 	LinkedBlockingQueue eventQueue;
 	
-	public static int QUEUESIZE = 2;//keep two songs in the queue
+	public static int QUEUESIZE = 1;//keep two songs in the queue
 	public static int SUGGESTIONTIMEOUT = 5000; //time to wait for suggestions
 	public static int SEARCHTIMEOUT = 5000;
 	public static int DELIVERYTIMEOUT = 5000;
@@ -149,6 +149,8 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 					//See what needs handling
 					
 					if(needsNewSong && !waitingForSuggestions && !waitingForSearchResults && !waitingForDeliveryResponse) {
+					    if(songs.size()>=QUEUESIZE) { needsNewSong = false; continue; }
+					    System.out.println(getLocalSphereID() + " NeedsNewSong is " +needsNewSong + ", queue size is " + songs.size());
 						requestMediaSuggestions();
 						continue;
 					}
@@ -233,7 +235,10 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 					//System.out.println("Faded out");
 					hasPlayedSong = false;
 				}
-				
+				if(mediaDeliveryNodes==null) {System.out.println("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!Media Delivery Nodes are null, can't properly expire member, proactively resetting Delivery Response flag");
+				waitingForDeliveryResponse = false;
+				}
+				if(mediaDeliveryNodes!=null) {
 				List al = Arrays.asList(mediaDeliveryNodes);
 				
 				if(mediaDeliveryNodes!=null && al.contains(((SphereHandle) evt.getAttachment()).getSphereid()) && waitingForDeliveryResponse) {
@@ -242,6 +247,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 					waitingForDeliveryResponse = false;
 					
 				}
+			}
 			}
 		}
 	
@@ -393,7 +399,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				msr.setScope(new TtlEventScope(1));
 				DirectedEvent de = new DirectedEvent(msr,mediaSource);
 		        sendMyEvent (de);
-				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Requesting" + mediaTitle);
+				if(Debug.on) Debug.println(moduleName,Debug.INFO,getLocalSphereID() + " requesting" + mediaTitle);
 				
 			}
 			
@@ -541,7 +547,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 								history.put(filename,1);
 								hasPlayedSong = true;
 								needsNewSong=false;
-								waitingForDeliveryResponse = false;
+
                                 mediaContentMap.remove(filename);
                             }
                             else
@@ -625,6 +631,7 @@ class AudioCachingThread implements Runnable {
 	String filename;
 	boolean first;
 	String path;
+    public static Object cachingLock = new Object();
 	public AudioCachingThread(SmartPartyLocationApplication spla, String path, String filename, boolean first) {
 		this.spla = spla;
 		this.filename = filename;
@@ -633,9 +640,12 @@ class AudioCachingThread implements Runnable {
 	}
 	
 	public void run() {
+	    synchronized(cachingLock) {
 		System.out.println("Caching " + filename + " at " + SpherePrefs.getProperty("AudioOutputDevice"));
 		//SmartPartyUtils.cacheAudioFile(SpherePrefs.getProperty("AudioOutputDevice"),path+filename,first);
 		spla.songs.add(filename);
+		spla.waitingForDeliveryResponse = false;
+	    }
 	}
 	
 }
@@ -652,6 +662,7 @@ class AudioQueueThread implements Runnable {
 				Thread.sleep(5000);
 			} catch (InterruptedException ie) { }
 			if(spla.members.size()>0 && spla.songs.size()<SmartPartyLocationApplication.QUEUESIZE) {
+			    //System.out.println("Queue size: " + spla.songs.size());
 				spla.needsNewSong = true;
 				synchronized(spla.eventQueue) {
 					spla.eventQueue.notifyAll();
@@ -685,6 +696,7 @@ class AudioPlayingThread implements Runnable {
 				Thread.sleep(1000);
 			} catch (InterruptedException ie) { }
 			if(Debug.on) Debug.println(moduleName,Debug.DETAIL,"Checking for members and available songs");
+
 			if(spla.members.size()>0 && !spla.songs.isEmpty()) {
 				if(Debug.on) Debug.println(moduleName,Debug.DETAIL,"Polling for new song");
 				String nextSong = (String) spla.songs.poll();

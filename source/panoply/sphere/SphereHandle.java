@@ -442,6 +442,7 @@ class ConnectionCloser implements Runnable, Serializable {
 	}
 	public void run() {
 		try {
+			sock.setSoTimeout(500);
 			oos.flush();
 			if(ois!=null)
 				ois.close();
