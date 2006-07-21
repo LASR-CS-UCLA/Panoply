@@ -63,7 +63,6 @@ public class ComponentLauncher extends EventReceiver implements Runnable {
 							//launch component
 							if(evt instanceof ApplicationLaunchEvent) {							
 								String appName = (String) evt.attachment;
-								System.out.println("launching " + appName);
 								ApplicationLoader.launchApplication(appName);
 							}
 						}

@@ -78,6 +78,10 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 	String targetLocation = null;
 	Vector<String> wrongLocations = new Vector<String>();
 	
+	//instance control state
+	static int MAXINST = 1;
+	static int NUMINST = 0;
+	
 	/**
 	 * @param args
 	 */
@@ -439,4 +443,24 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 			mediaMap.put(files[i],mediaDir+File.separatorChar +files[i]);		
 		
 	}
+	
+	/****
+	 * Instance control
+	 */
+	
+	@Override
+	public int getAppLimit() {
+		return MAXINST;
+	}
+	
+	@Override 
+	public int getNumAppInstances() {
+		return NUMINST;
+	}
+	
+	@Override 
+	public void incrementAppInstances() {
+		NUMINST++;
+	}
+	
 }

@@ -1,5 +1,6 @@
  package panoply.sphere;
 
+import java.util.Hashtable;
 import analyzer.trace.PanoplyTraceLogger;
 import panoply.event.Event;
 import panoply.event.EventReceiver;
@@ -13,11 +14,17 @@ public abstract class SphereApp extends EventReceiver {
     SpherePrefs sp;
 	SphereID appID;
 	
+	public static Hashtable<String,int[]> limits =new Hashtable<String,int[]>();
+
+	
     public SphereApp() {
 		super();
 		sp = SpherePrefs.getInstance();
-		
-    }
+		String name = (this.getClass().getName());
+		limits.put(name,new int[] {this.getAppLimit(),this.getNumAppInstances()+1});
+		incrementAppInstances();
+			
+		}
 	
 	/**
 	 * Send an event (that is NOT created by this class) out/up to the sphere and log it
@@ -112,5 +119,26 @@ public abstract class SphereApp extends EventReceiver {
 	 public int [] getEventInterest() { return null; }
 
 	 public String[] getUserInterest() { return null; }
-
+	 
+	 /*******************
+	  * Override this function to limit application creation
+	  * @return
+	  */
+	 public int getAppLimit() {
+		 return 1;
+	 }
+	 
+	 /*******************
+	  * Override this function to limit application creation
+	  * @return
+	  */
+	 public int getNumAppInstances() {
+		 return 0;
+	 }
+	 
+	 /*******************
+	  * Override this function to limit application creation
+	  * @return
+	  */
+	 public void incrementAppInstances() { }
 }
