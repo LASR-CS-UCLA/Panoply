@@ -266,6 +266,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 	 * PRE: appEvent is a UpdateDBEvent from SPMA
 	 */
 	protected void handleUpdateMapEvent (Event appEvent) {		
+		System.out.println("SPUDA: Got map event");
 		// extract the new DB
 	    RawTextDatabase rawDB = (RawTextDatabase) appEvent.getAttachment();
 	    if (rawDB==null) {

@@ -144,6 +144,14 @@ public class Doorman extends EventReceiver implements Runnable {
 									Debug.println("Doorman", Debug.INFO,
 											"Added maintained connection");
 							}
+							
+							
+							/*
+							 * TODO: if we're disconnected, the Join Event contains 
+							 * network configuration information, should we use it to
+							 * attempt to regain connectivity, even if we have an
+							 * active handle? (presumably, that handle will die shortly.)
+							 */
 							if (sm.hasActiveHandle(je.getNetwork())
 									|| joinmgr.isOutstanding(je.getNetwork())) {
 								if (Debug.on)
@@ -370,12 +378,12 @@ public class Doorman extends EventReceiver implements Runnable {
 	}
 
 	public int[] getEventInterest() {
-		// TODO Auto-generated method stub
+
 		return new int[] { EventType.DOORMAN };
 	}
 
 	public String[] getUserInterest() {
-		// TODO Auto-generated method stub
+
 		return null;
 	}
 

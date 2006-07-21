@@ -672,6 +672,7 @@ class AudioPlayingThread implements Runnable {
 	SmartPartyLocationApplication spla;
 	boolean running = true;
 	boolean isPlaying = false;
+	static String moduleName = "AudioPlayingThread";
 	//Queue 
 	public AudioPlayingThread(SmartPartyLocationApplication spla) {
 		this.spla = spla;	
@@ -680,25 +681,28 @@ class AudioPlayingThread implements Runnable {
 	public void run() {
 		while(running) {
 			try {
-				//System.out.println("AudioThread sleeping");
+				
 				Thread.sleep(1000);
-				//System.out.println("AudioThread waking");
 			} catch (InterruptedException ie) { }
 			
 			if(spla.members.size()>0 && !spla.songs.isEmpty()) {
+				if(Debug.on) Debug.println(moduleName,Debug.DETAIL,"Polling for new song");
 				String nextSong = (String) spla.songs.poll();
 			synchronized(this) {
 				isPlaying = true;
 			}
-				System.out.println("Playing song");
+			
                 spla.currentlyPlayingSong = nextSong;
+				if(Debug.on) Debug.println(moduleName,Debug.DETAIL,"Generating media view event");
                 Event mevt = new Event(new EventType(EventType.APPLICATION), new EventSubType(EventSubType.UPDATE));
                 mevt.setUserType("MediaView");
                 mevt.setAttachment(new MediaMetaData(nextSong));
-                spla.sendMyEvent(mevt);
+				if(Debug.on) Debug.println(moduleName,Debug.DETAIL,"Sending media view event");
+				spla.sendMyEvent(mevt);
 				//SmartPartyUtils.playRemoteAudio(nextSong,SpherePrefs.getProperty("AudioOutputDevice"));
+				if(Debug.on) Debug.println(moduleName,Debug.DETAIL,"Playing " + nextSong);
 				SmartPartyUtils.playAudioOverNFS(nextSong,SpherePrefs.getProperty("AudioOutputDevice"));
-				System.out.println("Done playing song");
+				if(Debug.on) Debug.println(moduleName,Debug.DETAIL,"Finished playing " + nextSong);
 				isPlaying = false;
 			}
 		}
