@@ -58,4 +58,15 @@ public class MediaPrefs {
 		
 		return suggestions;
 	}
+	
+	void addMedia(Hashtable<String,String> songs) {
+		for(String song : songs.keySet()) {
+			RatedContent rc = new RatedContent(song,0);
+			if(prefs.contains(rc)) continue;
+			else {
+				prefs.insert(rc);
+				System.out.println("Added " + rc);
+			}
+		}
+	}
 }

@@ -96,7 +96,8 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         /* Create our EventMatcher to register for events we're interested in */
 
 		mprefs = new MediaPrefs();
-		initializeMediaMap();
+		initializeMediaMap(SpherePrefs.getProperty("MediaDir","MediaDir"));
+		mprefs.addMedia(mediaMap);
         EventMatcher ed = EventMatcher.createEventMatcher(new int[] {
 				EventType.LOCATION,EventType.MEMBERSHIP
 		}, new String[] {
@@ -430,17 +431,23 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 		return null;
 	}
 	
-	void initializeMediaMap() {
-		String mediaDir = SpherePrefs.getProperty("MediaDir","MediaDir");
+	void initializeMediaMap(String mediaDir) {
+		
 		File mediaDirFile = new File(mediaDir);
 		if(!mediaDirFile.isDirectory()) {
 			System.err.println(mediaDirFile + " is not a directory! Exiting...");
 			System.exit(1);
 		}
 		
-		String files[] = mediaDirFile.list();
-		for(int i = 0;i<files.length;i++)
-			mediaMap.put(files[i],mediaDir+File.separatorChar +files[i]);		
+		File files[] = mediaDirFile.listFiles();
+		
+		for(int i = 0;i<files.length;i++) {
+			if(files[i].isDirectory()) 
+				initializeMediaMap(files[i].getAbsolutePath());
+			else
+				mediaMap.put(files[i].getName(),mediaDir+File.separatorChar +files[i].getName());
+			
+		}
 		
 	}
 	

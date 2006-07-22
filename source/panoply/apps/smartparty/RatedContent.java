@@ -18,4 +18,11 @@ public class RatedContent implements Comparable<RatedContent> {
 	public String toString() {
 		return name + ";" + rating;
 	}
+	
+	@Override 
+	public boolean equals(Object rc) {
+		
+		if(this.name.equals(((RatedContent) rc).name)) return true;
+		else return false;
+	}
 }

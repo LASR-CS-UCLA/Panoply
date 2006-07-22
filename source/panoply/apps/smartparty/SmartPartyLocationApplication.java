@@ -41,7 +41,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	static String mediaDelivery = "MediaDelivery";
 	static String mediaSearch = "MediaSearch";
     static String mediaView = "MediaView";
-	static String mediaControl = "SPMediaControl";
+	static String mediaControl = "MediaControl";
 	LinkedList songs = new LinkedList();
 	Vector suggestions = new Vector();
 	Vector searchResults = new Vector();
