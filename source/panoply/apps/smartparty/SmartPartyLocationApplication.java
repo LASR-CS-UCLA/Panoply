@@ -64,12 +64,13 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	boolean needsNewSong = false;
 	boolean hasPlayedSong = false;
     String currentlyPlayingSong = "None";
-	
+	boolean useNFS;
 	static String currentSearchTitle;
 	Hashtable lastPicks = new Hashtable();
 	Vector members = new Vector();
 	Timer timer = new Timer("SPLA Timer",true);
     static Hashtable mediaContentMap = new Hashtable();
+	
 	
 	AudioPlayingThread apt;
 	AudioQueueThread aqt;
@@ -84,6 +85,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
         sendMyEvent (new RegistryEvent(ed));
 		apt = new AudioPlayingThread(this);
 		aqt = new AudioQueueThread(this);
+		useNFS = SpherePrefs.getBooleanProperty("SPUseNFS",true);
 		new Thread(apt,"AudioPlayingThread").start();
 		new Thread(aqt,"AudioQueueThread").start();
 		new Thread(this,"SmartPartyLocationApplication").start();
@@ -642,7 +644,7 @@ class AudioCachingThread implements Runnable {
 	public void run() {
 	    synchronized(cachingLock) {
 		System.out.println("Caching " + filename + " at " + SpherePrefs.getProperty("AudioOutputDevice"));
-		//SmartPartyUtils.cacheAudioFile(SpherePrefs.getProperty("AudioOutputDevice"),path+filename,first);
+		if(!spla.useNFS) SmartPartyUtils.cacheAudioFile(SpherePrefs.getProperty("AudioOutputDevice"),path+filename,first);
 		spla.songs.add(filename);
 		spla.waitingForDeliveryResponse = false;
 	    }
@@ -711,9 +713,10 @@ class AudioPlayingThread implements Runnable {
                 mevt.setAttachment(new MediaMetaData(nextSong));
 				if(Debug.on) Debug.println(moduleName,Debug.DETAIL,"Sending media view event");
 				spla.sendMyEvent(mevt);
-				//SmartPartyUtils.playRemoteAudio(nextSong,SpherePrefs.getProperty("AudioOutputDevice"));
+				
 				if(Debug.on) Debug.println(moduleName,Debug.DETAIL,"Playing " + nextSong);
-				SmartPartyUtils.playAudioOverNFS(nextSong,SpherePrefs.getProperty("AudioOutputDevice"));
+				if(!spla.useNFS) SmartPartyUtils.playRemoteAudio(nextSong,SpherePrefs.getProperty("AudioOutputDevice"));
+				else SmartPartyUtils.playAudioOverNFS(nextSong,SpherePrefs.getProperty("AudioOutputDevice"));
 				if(Debug.on) Debug.println(moduleName,Debug.DETAIL,"Finished playing " + nextSong);
 				isPlaying = false;
 			}
