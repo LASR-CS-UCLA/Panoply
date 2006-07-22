@@ -6,19 +6,13 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.ObjectOutputStream;
-import java.lang.reflect.Array;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Hashtable;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.Queue;
 import java.util.Timer;
-import java.util.TimerTask;
 import java.util.Vector;
 import java.util.concurrent.LinkedBlockingQueue;
-import jpl.fli.module_t;
 import panoply.event.DirectedEvent;
 import panoply.event.Event;
 import panoply.event.EventMatcher;
@@ -27,7 +21,6 @@ import panoply.event.EventType;
 import panoply.event.MembershipQueryEvent;
 import panoply.event.RegistryEvent;
 import panoply.event.scopes.TtlEventScope;
-import panoply.iface.Interface;
 import panoply.sphere.SphereApp;
 import panoply.sphere.SphereHandle;
 import panoply.sphere.SphereID;
@@ -48,6 +41,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	static String mediaDelivery = "MediaDelivery";
 	static String mediaSearch = "MediaSearch";
     static String mediaView = "MediaView";
+	static String mediaControl = "SPMediaControl";
 	LinkedList songs = new LinkedList();
 	Vector suggestions = new Vector();
 	Vector searchResults = new Vector();
@@ -135,10 +129,6 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 
 	
 	public void run() {
-		
-		
-		boolean receivedMQR = false;		
-		
 		//determine if we have any users
 
 		MembershipQueryEvent mqe = new MembershipQueryEvent();
@@ -179,9 +169,6 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 					}
 				} else {
 					if(evt.getTypeVal() == EventType.MEMBERSHIP) {
-						if(evt.getSubTypeVal() == EventSubType.RESPONSE) {
-							receivedMQR = true;
-						}
 						handleMembershipEvent(evt);
 					} else if(evt.getTypeVal() == EventType.APPLICATION) {
 						//System.out.println("Received APP event " + evt);
@@ -197,6 +184,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                             mevt.setAttachment(new MediaMetaData(currentlyPlayingSong));
                             sendMyEvent(mevt);
                         }
+                        else if(userType.equals(mediaControl)) handleMediaControlEvent(evt);
 					    else if (Debug.on)
 							Debug.println(moduleName,Debug.WARNING,"Received unhandled event " + evt);
 					}
@@ -205,11 +193,20 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		}
 	}
 
-						//Generate MediaSuggestion request
-						//set a flag indicating we're collecting suggestions
-						//set a timer recording beginning of suggestion gathering
 						
-		
+		public void handleMediaControlEvent(Event evt) {
+			//TODO: make sure event comes from appropriate scope
+			
+			if(evt.getSubTypeVal() ==EventSubType.START) {}
+			else if(evt.getSubTypeVal() ==EventSubType.STOP) {}
+			else if(evt.getSubTypeVal() ==EventSubType.BACK) {}
+			else if(evt.getSubTypeVal() ==EventSubType.FORWARD) {
+				SmartPartyUtils.fadeOutAudio(SpherePrefs.getProperty("AudioOutputDevice"));
+			}
+			
+		}
+
+
 		public void handleMembershipEvent(Event evt) {
 			if(evt.getSubTypeVal() == EventSubType.RESPONSE) {	
 				SphereHandle [][]relations = (SphereHandle[][]) evt.attachment;
@@ -252,6 +249,10 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 			}
 			}
 		}
+
+		//Generate MediaSuggestion request
+		//set a flag indicating we're collecting suggestions
+		//set a timer recording beginning of suggestion gathering
 	
 		public void requestMediaSuggestions() {
 			if(needsNewSong && !waitingForSuggestions) {
