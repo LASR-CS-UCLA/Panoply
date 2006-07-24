@@ -9,6 +9,7 @@ import panoply.event.EventReceiver;
 import panoply.event.EventSubType;
 import panoply.event.EventType;
 import panoply.event.JoinEvent;
+import panoply.event.MembershipQueryEvent;
 import panoply.event.RegistryEvent;
 import panoply.iface.Interface;
 import panoply.network.Network;
@@ -185,6 +186,11 @@ public class LogProvider extends SphereApp implements Runnable {
 	
 	protected void handleMembershipEvent(Event event){
 		// System.out.println("Receiving "+event);
+	}
+	
+	protected void requestMembership(){
+		MembershipQueryEvent mqe = new MembershipQueryEvent();
+        sendMyEventAndFlush (mqe);
 	}
 	
 	protected void probeCollector() {
