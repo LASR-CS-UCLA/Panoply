@@ -254,7 +254,9 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
                 {
                     try
                     {
+						
                         MediaMetaData mmd = (MediaMetaData) evt.getAttachment();
+						if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Got MediaView update: " + mmd);
                         currSong = mmd.name;
                         currGenre = mmd.genre + ":" + mmd.period;
                         currTone = mmd.tone;

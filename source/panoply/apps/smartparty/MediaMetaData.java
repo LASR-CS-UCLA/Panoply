@@ -37,4 +37,8 @@ public class MediaMetaData implements Serializable
         period = p;
         tone = t;
     }
+	
+	public String toString() {
+		return filename+":"+name+":"+singer+":"+genre+":"+period+":"+tone;
+	}
 }
