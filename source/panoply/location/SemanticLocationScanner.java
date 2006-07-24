@@ -73,7 +73,8 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 
 		databaseDir = new File(databaseDirName);
 		assert databaseDir != null: "databaseDir != null";
-		assert databaseDir.isDirectory(): "databaseDir.isDirectory()";
+		assert databaseDir.isDirectory() || databaseDir.mkdir() :
+			"databaseDir.isDirectory()";
 			assert databaseDir.canWrite(): "databaseDir.canWrite()";
 
 				traceDir = new File(databaseDir, "NewTraces");
