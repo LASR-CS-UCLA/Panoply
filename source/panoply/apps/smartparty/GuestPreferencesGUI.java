@@ -73,7 +73,8 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         initialize(this);
         EventMatcher ed = EventMatcher.createEventMatcher(getEventInterest(), getUserInterest());        
         sendMyEvent(new RegistryEvent(ed));
-        init();
+		new Thread(this).start();
+		init();
     }
 
     public void init()
@@ -147,6 +148,8 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         // Multiple panels indicating options available to the user.
         prefIface.pack();
         prefIface.setVisible(true);
+		
+		
     }
     
     private String viewLabel(String song, String genre, String tone)
@@ -169,6 +172,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
     
     public void queueEvent(Event evt)
     {
+		System.out.println("Got event " + evt);
         synchronized(eventQueue)
         {
             eventQueue.offer(evt);
