@@ -349,7 +349,8 @@ public class Database {
 
 		File subDBDir = new File(parentDBDir, dbName);
 		assert subDBDir != null: "subDBDir != null";
-		assert subDBDir.isDirectory() :	"subDBDir.isDirectory()";
+		assert subDBDir.isDirectory() || subDBDir.mkdir() :
+			"subDBDir.isDirectory()";
 		assert subDBDir.canRead(): "subDBDir.canRead()";
 		
 		databaseDir = subDBDir;
