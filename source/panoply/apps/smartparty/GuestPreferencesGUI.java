@@ -6,9 +6,18 @@ package panoply.apps.smartparty;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.GridLayout;
+import java.io.EOFException;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.io.StringReader;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.Vector;
 import java.util.concurrent.LinkedBlockingQueue;
 
 import javax.swing.*;
@@ -16,11 +25,18 @@ import javax.swing.text.BadLocationException;
 import javax.swing.text.html.HTMLDocument;
 import javax.swing.text.html.HTMLEditorKit;
 
+import org.farng.mp3.TagConstant;
+import org.farng.mp3.TagNotFoundException;
+import org.farng.mp3.id3.ID3v1;
+
 import panoply.event.Event;
+import panoply.event.EventMatcher;
 import panoply.event.EventSubType;
 import panoply.event.EventType;
+import panoply.event.RegistryEvent;
 import panoply.sphere.SphereApp;
 import panoply.sphere.SpherePrefs;
+import panoply.utils.debug.Debug;
 
 /**
  * @author vrama
@@ -34,6 +50,7 @@ import panoply.sphere.SpherePrefs;
  */
 public class GuestPreferencesGUI extends SphereApp implements Runnable
 {
+    static String ModuleName = "GuestPreferencesGUI";
     JFrame prefIface;
     String currSong = "UnknownSong";
     String currGenre = "UnknownGenre";
@@ -43,6 +60,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
     HTMLEditorKit cmtkit = null;
     HTMLDocument cmtdoc = null;
     LinkedBlockingQueue eventQueue;
+    Vector<MediaMetaData> metaData = new Vector<MediaMetaData>(0,1);
     
     /**
      * 
@@ -52,6 +70,9 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         super();
         eventQueue = new LinkedBlockingQueue();
         setAppName("GuestsPreferencesGUI");
+        initialize(this);
+        EventMatcher ed = EventMatcher.createEventMatcher(getEventInterest(), getUserInterest());        
+        sendMyEvent(new RegistryEvent(ed));
         init();
     }
 
@@ -84,22 +105,47 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         prefIface.add(currMusic);
         
         // Pick out music characteristics stored locally
-        String mediaDir = SpherePrefs.getProperty("MediaDir","MediaDir");
-        File mediaDirFile = new File(mediaDir);
-        if(!mediaDirFile.isDirectory()) {
-            System.err.println(mediaDirFile + " is not a directory! Exiting...");
-            System.exit(1);
+        loadMetaData();
+        Vector songs = new Vector(0,1);
+        Vector singers = new Vector(0,1);
+        Vector genres = new Vector(0,1);
+        Vector periods = new Vector(0,1);
+        Vector tones = new Vector(0,1);
+        for(int i=0;i<metaData.size();i++)
+        {
+            MediaMetaData mmd = (MediaMetaData) metaData.elementAt(i);
+            songs.addElement(mmd.name);
+            singers.addElement(mmd.singer);
+            genres.addElement(mmd.genre);
+            periods.addElement(mmd.period);
+            tones.addElement(mmd.tone);
         }
-        String files[] = mediaDirFile.list();
-        JList songChoice = new JList(files);
         JPanel lowerp = new JPanel();
         lowerp.setLayout(new GridLayout(1,5));
         JPanel songp = new JPanel();
+        JList songChoice = new JList(songs);
         songp.add(songChoice);
+        JPanel singerp = new JPanel();
+        JList singerChoice = new JList(singers);
+        singerp.add(singerChoice);
+        JPanel genrep = new JPanel();
+        JList genreChoice = new JList(genres);
+        genrep.add(genreChoice);
+        JPanel periodp = new JPanel();
+        JList periodChoice = new JList(periods);
+        periodp.add(periodChoice);
+        JPanel tonep = new JPanel();
+        JList toneChoice = new JList(tones);
+        tonep.add(toneChoice);
         lowerp.add(songp);
+        lowerp.add(singerp);
+        lowerp.add(genrep);
+        lowerp.add(periodp);
+        lowerp.add(tonep);
         prefIface.add(lowerp);
         // Get what the party's main repository has.
         // Multiple panels indicating options available to the user.
+        prefIface.pack();
         prefIface.setVisible(true);
     }
     
@@ -123,7 +169,67 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
     
     public void queueEvent(Event evt)
     {
-        
+        synchronized(eventQueue)
+        {
+            eventQueue.offer(evt);
+            eventQueue.notifyAll();
+        }
+    }
+    
+    private void loadMetaData()
+    {
+        String mediaDir = SpherePrefs.getProperty("MediaDir","MediaDir");
+        File mediaDirFile = new File(mediaDir);
+        if(!mediaDirFile.isDirectory()) {
+            System.err.println(mediaDirFile + " is not a directory! Exiting...");
+            System.exit(1);
+        }
+        String files[] = mediaDirFile.list();
+        for(int i=0;i<files.length;i++)
+        {
+            if(files[i].endsWith(".mp3"))   // Only handling mp3 files for now
+            {
+                MediaMetaData mmd = null;
+                try{
+                    // Only handling ID3v1 tags for now
+                    ID3v1 mid = new ID3v1(new java.io.RandomAccessFile(mediaDir + "/" + files[i],"r"));
+                    String name = mid.getSongTitle();
+                    if(mid.getAlbumTitle() != null || !mid.getAlbumTitle().equals(""))
+                        name = name + " (" + mid.getAlbumTitle() + ")";
+                    if(mid.getSongGenre().equals("-1"))
+                        mid.setSongGenre("7");
+                    String genre = mid.getSongGenre();
+                    if(genre == null || genre.equals("") || genre.equals("-1"))
+                    {
+                        byte[] b = new byte[1];
+                        b[0] = 12;
+                        genre = new String(b);
+                    }
+                    Object gen = TagConstant.genreIdToString.get(genre);
+                    if(gen == null)
+                        genre = "Other";
+                    String singer = mid.getArtist();
+                    System.out.println("Year Released: " + mid.getYearReleased());
+                    String per = mid.getYearReleased();
+                    if(per == null || !(per.length() == 4))
+                        per = Integer.toString(Calendar.getInstance().get(Calendar.YEAR));
+                    String period = per.substring(0,per.length()-1) + "0";
+                    String tone = mid.getComment();
+                    mmd = new MediaMetaData(files[i],name,singer,genre,period,tone);
+                    //System.out.println(i + "\n" + name + "\n" + singer + "\n" + genre + "\n" + period + "\n" + tone);
+                    metaData.addElement(mmd);
+                } catch(TagNotFoundException tnfe) {
+                    if(Debug.on)
+                        Debug.println(ModuleName,Debug.MOREINFO,"No IDv3 tag found in file: " + files[i]);
+                    mmd = new MediaMetaData(files[i]);
+                    metaData.addElement(mmd);
+                } catch(FileNotFoundException fnfe) {
+                    fnfe.printStackTrace();
+                } catch(IOException ioe) {
+                    ioe.printStackTrace();
+                }
+            }
+        }
     }
     
     public void run()
@@ -169,6 +275,5 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
     public static void main(String args[])
     {
         GuestPreferencesGUI gfui = new GuestPreferencesGUI();
-        gfui.run();
     }
 }

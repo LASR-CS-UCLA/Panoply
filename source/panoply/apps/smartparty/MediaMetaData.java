@@ -22,7 +22,10 @@ public class MediaMetaData implements Serializable
     {
         filename = fname;
         int idot = fname.lastIndexOf(".");
-        name = fname.substring(0,idot);
+        if(idot < 0)
+            name = fname;
+        else
+            name = fname.substring(0,idot);
     }
     
     public MediaMetaData(String fname, String n, String s, String g, String p, String t)
