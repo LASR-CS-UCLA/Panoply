@@ -3,8 +3,10 @@
  */
 package panoply.apps.smartparty;
 
+import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.GridLayout;
 import java.io.EOFException;
 import java.io.File;
@@ -90,9 +92,9 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
     public void init()
     {
         prefIface = new JFrame("Party Music: View and Preferences");
-        prefIface.setSize(new Dimension(900,600));
+        prefIface.setPreferredSize(new Dimension(1000,600));
         prefIface.setLayout(new GridLayout(2,1));
-        JPanel currMusic = new JPanel();
+        JPanel currMusic = new JPanel(true);
         currMusicText = new JTextPane();
         currMusicText.setEditable(false);
         currMusicText.setBackground(Color.LIGHT_GRAY);
@@ -124,30 +126,85 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         Vector tones = new Vector(0,1);
         for(int i=0;i<metaData.size();i++)
         {
-            MediaMetaData mmd = (MediaMetaData) metaData.elementAt(i);
-            songs.addElement(mmd.name);
-            singers.addElement(mmd.singer);
-            genres.addElement(mmd.genre);
-            periods.addElement(mmd.period);
-            tones.addElement(mmd.tone);
+            MediaMetaData mmd = metaData.elementAt(i);
+            if(!songs.contains(mmd.name) && !mmd.name.trim().equals(""))
+                songs.addElement(mmd.name);
+            if(!singers.contains(mmd.singer) && !mmd.singer.trim().equals(""))
+                singers.addElement(mmd.singer);
+            if(!genres.contains(mmd.genre) && !mmd.genre.trim().equals(""))
+                genres.addElement(mmd.genre);
+            if(!periods.contains(mmd.period) && !mmd.period.trim().equals(""))
+                periods.addElement(mmd.period);
+            if(!tones.contains(mmd.tone) && !mmd.tone.trim().equals(""))
+                tones.addElement(mmd.tone);
         }
-        JPanel lowerp = new JPanel();
+        JPanel lowerp = new JPanel(true);
         lowerp.setLayout(new GridLayout(1,5));
-        JPanel songp = new JPanel();
+        JPanel songp = new JPanel(true);
+        songp.setBorder(BorderFactory.createEmptyBorder(3, 6, 3, 6));
+        songp.setLayout(new BorderLayout());
+        JLabel songl = new JLabel("Set Song Preferences:");
+        songl.setForeground(new Color(166,42,42));
+        songl.setFont(new Font("",Font.BOLD,15));
+        songl.setBorder(BorderFactory.createEmptyBorder(0,2,5,2));
+        songp.add(songl,BorderLayout.PAGE_START);
         JList songChoice = new JList(songs);
-        songp.add(songChoice);
-        JPanel singerp = new JPanel();
+        JScrollPane songpane = new JScrollPane(songChoice,JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+                JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+        songpane.setBorder(BorderFactory.createBevelBorder(1));
+        songp.add(songpane,BorderLayout.CENTER);
+        JPanel singerp = new JPanel(true);
+        singerp.setBorder(BorderFactory.createEmptyBorder(3, 6, 3, 6));
+        singerp.setLayout(new BorderLayout());
+        JLabel singerl = new JLabel("Set Singer Preferences:");
+        singerl.setForeground(new Color(166,42,42));
+        singerl.setFont(new Font("",Font.BOLD,15));
+        singerl.setBorder(BorderFactory.createEmptyBorder(0,2,5,2));
+        singerp.add(singerl,BorderLayout.PAGE_START);
         JList singerChoice = new JList(singers);
-        singerp.add(singerChoice);
-        JPanel genrep = new JPanel();
+        JScrollPane singerpane = new JScrollPane(singerChoice,JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+                JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+        singerpane.setBorder(BorderFactory.createBevelBorder(1));
+        singerp.add(singerpane,BorderLayout.CENTER);
+        JPanel genrep = new JPanel(true);
+        genrep.setBorder(BorderFactory.createEmptyBorder(3, 6, 3, 6));
+        genrep.setLayout(new BorderLayout());
+        JLabel genrel = new JLabel("Set Genre Preferences:");
+        genrel.setForeground(new Color(166,42,42));
+        genrel.setFont(new Font("",Font.BOLD,15));
+        genrel.setBorder(BorderFactory.createEmptyBorder(0,2,5,2));
+        genrep.add(genrel,BorderLayout.PAGE_START);
         JList genreChoice = new JList(genres);
-        genrep.add(genreChoice);
-        JPanel periodp = new JPanel();
+        JScrollPane genrepane = new JScrollPane(genreChoice,JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+                JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+        genrepane.setBorder(BorderFactory.createBevelBorder(1));
+        genrep.add(genrepane);
+        JPanel periodp = new JPanel(true);
+        periodp.setBorder(BorderFactory.createEmptyBorder(3, 6, 3, 6));
+        periodp.setLayout(new BorderLayout());
+        JLabel periodl = new JLabel("Set Period Preferences:");
+        periodl.setForeground(new Color(166,42,42));
+        periodl.setFont(new Font("",Font.BOLD,15));
+        periodl.setBorder(BorderFactory.createEmptyBorder(0,2,5,2));
+        periodp.add(periodl,BorderLayout.PAGE_START);
         JList periodChoice = new JList(periods);
-        periodp.add(periodChoice);
-        JPanel tonep = new JPanel();
+        JScrollPane periodpane = new JScrollPane(periodChoice,JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+                JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+        periodpane.setBorder(BorderFactory.createBevelBorder(1));
+        periodp.add(periodpane);
+        JPanel tonep = new JPanel(true);
+        tonep.setBorder(BorderFactory.createEmptyBorder(3, 6, 3, 6));
+        tonep.setLayout(new BorderLayout());
+        JLabel tonel = new JLabel("Set Tone Preferences:");
+        tonel.setForeground(new Color(166,42,42));
+        tonel.setFont(new Font("",Font.BOLD,15));
+        tonel.setBorder(BorderFactory.createEmptyBorder(0,2,5,2));
+        tonep.add(tonel,BorderLayout.PAGE_START);
         JList toneChoice = new JList(tones);
-        tonep.add(toneChoice);
+        JScrollPane tonepane = new JScrollPane(toneChoice,JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+                JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+        tonepane.setBorder(BorderFactory.createBevelBorder(1));
+        tonep.add(tonepane);
         lowerp.add(songp);
         lowerp.add(singerp);
         lowerp.add(genrep);
@@ -213,7 +270,8 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
                         mid = new ID3v1(far);
                         if(Debug.on)
                             Debug.println(ModuleName,Debug.MOREINFO,"ID3v1 tag found in file: " + files[i]);
-                    } else if(mp3f.hasID3v2Tag())
+                    }
+                    if(mp3f.hasID3v2Tag())
                     {
                         try{
                             mid = new ID3v2_2(far);
@@ -239,23 +297,34 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
                     String name = mid.getSongTitle();
                     if(mid.getAlbumTitle() != null && !mid.getAlbumTitle().equals(""))
                         name = name + " (" + mid.getAlbumTitle() + ")";
-                    if(mid.getSongGenre().equals("-1"))
-                        mid.setSongGenre("7");
                     String genre = mid.getSongGenre();
                     if(genre == null || genre.equals("") || genre.equals("-1"))
+                        genre = "Unknown";
+                    else
                     {
-                        byte[] b = new byte[1];
-                        b[0] = 12;
-                        genre = new String(b);
+                        if(genre != null)
+                        {
+                            if(genre.startsWith("(") && genre.endsWith(")"))
+                                genre = genre.substring(1,genre.length()-1);
+                            Long gval = (long)-1;
+                            boolean flag = false;
+                            try{
+                                gval = Long.parseLong(genre);
+                            } catch(NumberFormatException nfe) {flag = true;}
+                            Object gen = null;
+                            if(flag)
+                                gen = TagConstant.genreIdToString.get(genre);
+                            else
+                                gen = TagConstant.genreIdToString.get(gval);
+                            if(gen != null)
+                                genre = gen.toString();
+                        }
                     }
-                    Object gen = TagConstant.genreIdToString.get(genre);
-                    if(gen == null)
-                        genre = "Other";
                     String singer = mid.getLeadArtist();
                     String per = mid.getYearReleased();
                     if(per == null || !(per.length() == 4))
                         per = Integer.toString(Calendar.getInstance().get(Calendar.YEAR));
-                    String period = per.substring(0,per.length()-1) + "0";
+                    String period = per.substring(0,per.length()-1) + "0s";
                     String tone = mid.getSongComment();
                     mmd = new MediaMetaData(files[i],name,singer,genre,period,tone);
                     //System.out.println(i + "\n" + name + "\n" + singer + "\n" + genre + "\n" + period + "\n" + tone);

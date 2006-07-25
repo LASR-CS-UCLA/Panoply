@@ -76,23 +76,34 @@ public class MediaMetaData implements Serializable
                 name = mid.getSongTitle();
                 if(mid.getAlbumTitle() != null && !mid.getAlbumTitle().equals(""))
                     name = name + " (" + mid.getAlbumTitle() + ")";
-                if(mid.getSongGenre().equals("-1"))
-                    mid.setSongGenre("7");
                 genre = mid.getSongGenre();
                 if(genre == null || genre.equals("") || genre.equals("-1"))
+                    genre = "Unknown";
+                else
                 {
-                    byte[] b = new byte[1];
-                    b[0] = 12;
-                    genre = new String(b);
+                    if(genre != null)
+                    {
+                        if(genre.startsWith("(") && genre.endsWith(")"))
+                            genre = genre.substring(1,genre.length()-1);
+                        Long gval = (long)-1;
+                        boolean flag = false;
+                        try{
+                            gval = Long.parseLong(genre);
+                        } catch(NumberFormatException nfe) {flag = true;}
+                        Object gen = null;
+                        if(flag)
+                            gen = TagConstant.genreIdToString.get(genre);
+                        else
+                            gen = TagConstant.genreIdToString.get(gval);
+                        if(gen != null)
+                            genre = gen.toString();
+                    }
                 }
-                Object gen = TagConstant.genreIdToString.get(genre);
-                if(gen == null)
-                    genre = "Other";
                 singer = mid.getLeadArtist();
                 String per = mid.getYearReleased();
                 if(per == null || !(per.length() == 4))
                     per = Integer.toString(Calendar.getInstance().get(Calendar.YEAR));
-                period = per.substring(0,per.length()-1) + "0";
+                period = per.substring(0,per.length()-1) + "0s";
                 tone = mid.getSongComment();
             } catch(TagException te) {
                 if(Debug.on)

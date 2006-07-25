@@ -181,7 +181,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                         else if(userType.equals(mediaView) && evt.getSubTypeVal() == EventSubType.REQUEST) {
                             Event mevt = new Event(new EventType(EventType.APPLICATION), new EventSubType(EventSubType.UPDATE));
                             mevt.setUserType("MediaView");
-                            mevt.setAttachment(new MediaMetaData("media/" + currentlyPlayingSong));
+                            mevt.setAttachment(new MediaMetaData("media/" + currentlyPlayingSong, true));
                             sendMyEvent(mevt);
                         }
                         else if(userType.equals(mediaControl)) handleMediaControlEvent(evt);
@@ -711,7 +711,7 @@ class AudioPlayingThread implements Runnable {
 				if(Debug.on) Debug.println(moduleName,Debug.DETAIL,"Generating media view event");
                 Event mevt = new Event(new EventType(EventType.APPLICATION), new EventSubType(EventSubType.UPDATE));
                 mevt.setUserType("MediaView");
-                mevt.setAttachment(new MediaMetaData(nextSong));
+                mevt.setAttachment(new MediaMetaData("media/" + nextSong, true));
 				if(Debug.on) Debug.println(moduleName,Debug.DETAIL,"Sending media view event");
 				spla.sendMyEvent(mevt);
 				

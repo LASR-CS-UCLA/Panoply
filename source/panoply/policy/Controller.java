@@ -113,13 +113,21 @@ public class Controller
 		{
 			if(requestsMade == null)
 				return "";
-			return (requestsMade.get(java.lang.Integer.toString(key))).toString();
+            Object req = requestsMade.get(java.lang.Integer.toString(key));
+            if(req == null)
+                return "";
+            else
+                return req.toString();
 		}
 		else
 		{
 			if(requestsRecv == null)
 				return "";
-			return (requestsRecv.get(java.lang.Integer.toString(key))).toString();
+            Object req = requestsRecv.get(java.lang.Integer.toString(key));
+            if(req == null)
+                return "";
+            else
+                return req.toString();
 		}
 	}
     
