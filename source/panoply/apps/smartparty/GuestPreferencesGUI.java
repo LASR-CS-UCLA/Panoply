@@ -14,6 +14,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
+import java.io.RandomAccessFile;
 import java.io.StringReader;
 import java.util.Calendar;
 import java.util.Date;
@@ -25,9 +26,18 @@ import javax.swing.text.BadLocationException;
 import javax.swing.text.html.HTMLDocument;
 import javax.swing.text.html.HTMLEditorKit;
 
+import org.farng.mp3.MP3File;
 import org.farng.mp3.TagConstant;
+import org.farng.mp3.TagException;
 import org.farng.mp3.TagNotFoundException;
+import org.farng.mp3.filename.FilenameTag;
+import org.farng.mp3.filename.FilenameTagBuilder;
+import org.farng.mp3.id3.AbstractID3;
+import org.farng.mp3.id3.AbstractID3v2;
 import org.farng.mp3.id3.ID3v1;
+import org.farng.mp3.id3.ID3v2_2;
+import org.farng.mp3.id3.ID3v2_3;
+import org.farng.mp3.id3.ID3v2_4;
 
 import panoply.event.Event;
 import panoply.event.EventMatcher;
@@ -195,8 +205,37 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
             {
                 MediaMetaData mmd = null;
                 try{
-                    // Only handling ID3v1 tags for now
-                    ID3v1 mid = new ID3v1(new java.io.RandomAccessFile(mediaDir + "/" + files[i],"r"));
+                    RandomAccessFile far = new RandomAccessFile(mediaDir + "/" + files[i],"r");
+                    MP3File mp3f = new MP3File(mediaDir + "/" + files[i]);
+                    AbstractID3 mid = null;
+                    if(mp3f.hasID3v1Tag())
+                    {
+                        mid = new ID3v1(far);
+                        if(Debug.on)
+                            Debug.println(ModuleName,Debug.MOREINFO,"ID3v1 tag found in file: " + files[i]);
+                    } else if(mp3f.hasID3v2Tag())
+                    {
+                        try{
+                            mid = new ID3v2_2(far);
+                            if(Debug.on)
+                                Debug.println(ModuleName,Debug.MOREINFO,"ID3v2.2 tag found in file: " + files[i]);
+                        } catch(TagNotFoundException tnfe) {
+                            try{
+                                mid = new ID3v2_3(far);
+                                if(Debug.on)
+                                    Debug.println(ModuleName,Debug.MOREINFO,"ID3v2.3 tag found in file: " + files[i]);
+                            } catch(TagNotFoundException tne) {
+                                try{
+                                    mid = new ID3v2_4(far);
+                                    if(Debug.on)
+                                        Debug.println(ModuleName,Debug.MOREINFO,"ID3v2.4 tag found in file: " + files[i]);
+                                } catch(TagNotFoundException tfe) {
+                                }
+                            }
+                        }
+                    } else throw new TagException();
+                    if(mid == null)
+                        throw new TagException();
                     String name = mid.getSongTitle();
                     if(mid.getAlbumTitle() != null && !mid.getAlbumTitle().equals(""))
                         name = name + " (" + mid.getAlbumTitle() + ")";
@@ -212,19 +251,20 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
                     Object gen = TagConstant.genreIdToString.get(genre);
                     if(gen == null)
                         genre = "Other";
-                    String singer = mid.getArtist();
+                    String singer = mid.getLeadArtist();
                     String per = mid.getYearReleased();
                     if(per == null || !(per.length() == 4))
                         per = Integer.toString(Calendar.getInstance().get(Calendar.YEAR));
                     String period = per.substring(0,per.length()-1) + "0";
-                    String tone = mid.getComment();
+                    String tone = mid.getSongComment();
                     mmd = new MediaMetaData(files[i],name,singer,genre,period,tone);
                     //System.out.println(i + "\n" + name + "\n" + singer + "\n" + genre + "\n" + period + "\n" + tone);
                     metaData.addElement(mmd);
-                } catch(TagNotFoundException tnfe) {
+                    far.close();
+                } catch(TagException te) {
                     if(Debug.on)
-                        Debug.println(ModuleName,Debug.MOREINFO,"No IDv3 tag found in file: " + files[i]);
-                    mmd = new MediaMetaData(files[i]);
+                        Debug.println(ModuleName,Debug.MOREINFO,"No valid ID3 tag found in file: " + files[i]);
+                    mmd = new MediaMetaData(files[i],false);
                     metaData.addElement(mmd);
                 } catch(FileNotFoundException fnfe) {
                     fnfe.printStackTrace();
