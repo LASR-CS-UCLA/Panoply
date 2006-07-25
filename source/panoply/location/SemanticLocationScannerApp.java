@@ -10,6 +10,8 @@ import panoply.sphere.*;
 
 public class SemanticLocationScannerApp extends SphereApp {
 	public final static String ALARM_FILE_TAG = "AlarmFile";
+	public final static String ALARM_MAX_REPLAY_TAG = "AlarmMaxReplay";
+	public final static String ALARM_PAUSE_TIME_TAG = "AlarmPauseTime";
 	public final static String scanCommand = "scan";
 	public final static String ModuleName = "SemanticLocationScannerApp"; 
 	public final static int MAXX = 100;
@@ -23,6 +25,8 @@ public class SemanticLocationScannerApp extends SphereApp {
 						 scanCommand};
 	SpherePrefs sp;
 	String alarmFile = null;
+	long alarmMaxReplay = -1;
+	long alarmPauseTime = 10;
 
 	public SemanticLocationScannerApp(String args[]) {
 		super();
@@ -39,6 +43,8 @@ public class SemanticLocationScannerApp extends SphereApp {
 		if (alarmFile==null) {
 			System.out.println("No alarm file set, please set the tag "+ALARM_FILE_TAG);
 		}
+		alarmMaxReplay = SpherePrefs.getIntProperty(ALARM_MAX_REPLAY_TAG, -1);
+		alarmPauseTime = SpherePrefs.getIntProperty(ALARM_PAUSE_TIME_TAG, 10);
 	}
 
 	public void queueEvent(Event event) { }
@@ -147,12 +153,34 @@ public class SemanticLocationScannerApp extends SphereApp {
 		event = new Event(new EventType(EventType.APPLICATION),"SLSControl");
 		event.setAttachment(SemanticLocationScanner.endScanCommand);
         sendMyEventAndFlush (event);
-        System.out.println("\r\nFinish scanning.");
+        System.out.print("\r\nFinish scanning.Press ENTER to continue...");
 
-        if (alarmFile!=null) {
+        alarmLoop(alarmFile, alarmMaxReplay, alarmPauseTime);
+        
+	}
+	
+	protected void alarmLoop(String alarmurl, long maxreplay, long pausetime){
+		long lastplay = 0;
+		while (maxreplay!=0){
+			if (System.currentTimeMillis()-lastplay>=pausetime*1000) {
+				playAlarm(alarmurl);
+				lastplay = System.currentTimeMillis();
+				if (maxreplay>0) maxreplay--;
+			}
+			try {
+				if (System.in.available()>0) break;
+				Thread.sleep(100);
+			} catch (Exception e) {
+				return;
+			}
+		}
+	}
+	
+	protected void playAlarm(String alarmurl){
+		if (alarmurl!=null) {
 			try {
 				java.applet.AudioClip clip =
-					java.applet.Applet.newAudioClip(new URL(alarmFile));
+					java.applet.Applet.newAudioClip(new URL(alarmurl));
 				clip.play();
 			} catch (Exception e) {
 				e.printStackTrace();
