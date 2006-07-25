@@ -198,7 +198,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
                     // Only handling ID3v1 tags for now
                     ID3v1 mid = new ID3v1(new java.io.RandomAccessFile(mediaDir + "/" + files[i],"r"));
                     String name = mid.getSongTitle();
-                    if(mid.getAlbumTitle() != null || !mid.getAlbumTitle().equals(""))
+                    if(mid.getAlbumTitle() != null && !mid.getAlbumTitle().equals(""))
                         name = name + " (" + mid.getAlbumTitle() + ")";
                     if(mid.getSongGenre().equals("-1"))
                         mid.setSongGenre("7");
@@ -213,7 +213,6 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
                     if(gen == null)
                         genre = "Other";
                     String singer = mid.getArtist();
-                    System.out.println("Year Released: " + mid.getYearReleased());
                     String per = mid.getYearReleased();
                     if(per == null || !(per.length() == 4))
                         per = Integer.toString(Calendar.getInstance().get(Calendar.YEAR));
@@ -263,6 +262,11 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
                         currSong = mmd.name;
                         currGenre = mmd.genre + ":" + mmd.period;
                         currTone = mmd.tone;
+                        view = viewLabel(currSong,currGenre,currTone);
+                        currMusicText.setContentType("text/html");
+                        currMusicText.setEditorKit(new HTMLEditorKit());
+                        cmtkit = (HTMLEditorKit) currMusicText.getEditorKit();
+                        cmtdoc = (HTMLDocument) currMusicText.getDocument();
                         view = viewLabel(currSong,currGenre,currTone);
                         StringReader reader = new StringReader(view);
                         cmtkit.read(reader, cmtdoc, 0);
