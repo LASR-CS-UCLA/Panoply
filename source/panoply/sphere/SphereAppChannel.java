@@ -43,6 +43,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
     Vector expired = new Vector(0,1);
     LinkedBlockingQueue eventQueue;
     class qSAC extends Thread {
+		boolean running = true;
         public qSAC(String name)
         {
 			super(name);
@@ -50,7 +51,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
         
         public void run() {
             Event evt;
-            while(true)
+            while(running)
             {
                 evt = (Event) eventQueue.poll();
                 if(evt == null)
@@ -249,6 +250,10 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 				}
 				oos.close(); ois.close(); sock.close();
 			} catch (IOException ie) { ie.printStackTrace();}
+		}
+		qthread.running = false;
+		synchronized(eventQueue) {
+			eventQueue.notifyAll();
 		}
 	}
 	
