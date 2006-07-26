@@ -93,7 +93,8 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
     {
         prefIface = new JFrame("Party Music: View and Preferences");
         prefIface.setPreferredSize(new Dimension(1000,600));
-        prefIface.setLayout(new GridLayout(2,1));
+        //prefIface.setLayout(new GridLayout(2,1));
+        prefIface.setLayout(new BorderLayout());
         JPanel currMusic = new JPanel(true);
         currMusicText = new JTextPane();
         currMusicText.setEditable(false);
@@ -115,7 +116,8 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         }
         currMusic.setBackground(Color.WHITE);
         currMusic.add(currMusicText);
-        prefIface.add(currMusic);
+        currMusic.setBorder(BorderFactory.createEmptyBorder(10,5,20,5));
+        prefIface.add(currMusic,BorderLayout.PAGE_START);
         
         // Pick out music characteristics stored locally
         loadMetaData();
@@ -210,7 +212,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         lowerp.add(genrep);
         lowerp.add(periodp);
         lowerp.add(tonep);
-        prefIface.add(lowerp);
+        prefIface.add(lowerp,BorderLayout.CENTER);
         // Get what the party's main repository has.
         // Multiple panels indicating options available to the user.
         prefIface.pack();
@@ -293,12 +295,15 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
                                     if(flagv1)
                                         mid = new ID3v1(far);
                                     else
+                                    {
+                                        mid = null;
                                         if(Debug.on)
                                             Debug.println(ModuleName,Debug.MOREINFO,"No valid ID3 tag found in file: " + files[i]);
+                                    }
                                 }
                             }
                         }
-                    } else throw new TagException();
+                    }
                     if(mid == null)
                         throw new TagException();
                     String name = mid.getSongTitle();

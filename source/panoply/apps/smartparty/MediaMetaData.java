@@ -73,10 +73,12 @@ public class MediaMetaData implements Serializable
                             } catch(TagNotFoundException tfe) {
                                 if(flagv1)
                                     mid = new ID3v1(far);
+                                else
+                                    mid = null;
                             }
                         }
                     }
-                } else throw new TagException();
+                }
                 if(mid == null)
                     throw new TagException();
                 name = mid.getSongTitle();
