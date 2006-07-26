@@ -54,9 +54,13 @@ public class MediaMetaData implements Serializable
                 RandomAccessFile far = new RandomAccessFile(fname,"r");
                 MP3File mp3f = new MP3File(fname);
                 AbstractID3 mid = null;
+                boolean flagv1 = false;
                 if(mp3f.hasID3v1Tag())
+                {
                     mid = new ID3v1(far);
-                else if(mp3f.hasID3v2Tag())
+                    flagv1 = true;
+                }
+                if(mp3f.hasID3v2Tag())
                 {
                     try{
                         mid = new ID3v2_2(far);
@@ -67,6 +71,8 @@ public class MediaMetaData implements Serializable
                             try{
                                 mid = new ID3v2_4(far);
                             } catch(TagNotFoundException tfe) {
+                                if(flagv1)
+                                    mid = new ID3v1(far);
                             }
                         }
                     }

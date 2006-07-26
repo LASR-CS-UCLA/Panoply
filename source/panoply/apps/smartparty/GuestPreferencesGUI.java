@@ -265,11 +265,13 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
                     RandomAccessFile far = new RandomAccessFile(mediaDir + "/" + files[i],"r");
                     MP3File mp3f = new MP3File(mediaDir + "/" + files[i]);
                     AbstractID3 mid = null;
+                    boolean flagv1 = false;
                     if(mp3f.hasID3v1Tag())
                     {
                         mid = new ID3v1(far);
                         if(Debug.on)
                             Debug.println(ModuleName,Debug.MOREINFO,"ID3v1 tag found in file: " + files[i]);
+                        flagv1 = true;
                     }
                     if(mp3f.hasID3v2Tag())
                     {
@@ -277,17 +279,22 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
                             mid = new ID3v2_2(far);
                             if(Debug.on)
                                 Debug.println(ModuleName,Debug.MOREINFO,"ID3v2.2 tag found in file: " + files[i]);
-                        } catch(TagNotFoundException tnfe) {
+                        } catch(TagException tnfe) {
                             try{
                                 mid = new ID3v2_3(far);
                                 if(Debug.on)
                                     Debug.println(ModuleName,Debug.MOREINFO,"ID3v2.3 tag found in file: " + files[i]);
-                            } catch(TagNotFoundException tne) {
+                            } catch(TagException tne) {
                                 try{
                                     mid = new ID3v2_4(far);
                                     if(Debug.on)
                                         Debug.println(ModuleName,Debug.MOREINFO,"ID3v2.4 tag found in file: " + files[i]);
-                                } catch(TagNotFoundException tfe) {
+                                } catch(TagException tfe) {
+                                    if(flagv1)
+                                        mid = new ID3v1(far);
+                                    else
+                                        if(Debug.on)
+                                            Debug.println(ModuleName,Debug.MOREINFO,"No valid ID3 tag found in file: " + files[i]);
                                 }
                             }
                         }
