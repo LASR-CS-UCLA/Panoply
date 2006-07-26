@@ -145,7 +145,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         songp.setLayout(new BorderLayout());
         JLabel songl = new JLabel("Set Song Preferences:");
         songl.setForeground(new Color(166,42,42));
-        songl.setFont(new Font("",Font.BOLD,15));
+        songl.setFont(new Font(null,Font.BOLD,15));
         songl.setBorder(BorderFactory.createEmptyBorder(0,2,5,2));
         songp.add(songl,BorderLayout.PAGE_START);
         JList songChoice = new JList(songs);
@@ -158,7 +158,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         singerp.setLayout(new BorderLayout());
         JLabel singerl = new JLabel("Set Singer Preferences:");
         singerl.setForeground(new Color(166,42,42));
-        singerl.setFont(new Font("",Font.BOLD,15));
+        singerl.setFont(new Font(null,Font.BOLD,15));
         singerl.setBorder(BorderFactory.createEmptyBorder(0,2,5,2));
         singerp.add(singerl,BorderLayout.PAGE_START);
         JList singerChoice = new JList(singers);
@@ -171,7 +171,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         genrep.setLayout(new BorderLayout());
         JLabel genrel = new JLabel("Set Genre Preferences:");
         genrel.setForeground(new Color(166,42,42));
-        genrel.setFont(new Font("",Font.BOLD,15));
+        genrel.setFont(new Font(null,Font.BOLD,15));
         genrel.setBorder(BorderFactory.createEmptyBorder(0,2,5,2));
         genrep.add(genrel,BorderLayout.PAGE_START);
         JList genreChoice = new JList(genres);
@@ -184,7 +184,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         periodp.setLayout(new BorderLayout());
         JLabel periodl = new JLabel("Set Period Preferences:");
         periodl.setForeground(new Color(166,42,42));
-        periodl.setFont(new Font("",Font.BOLD,15));
+        periodl.setFont(new Font(null,Font.BOLD,15));
         periodl.setBorder(BorderFactory.createEmptyBorder(0,2,5,2));
         periodp.add(periodl,BorderLayout.PAGE_START);
         JList periodChoice = new JList(periods);
@@ -197,7 +197,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         tonep.setLayout(new BorderLayout());
         JLabel tonel = new JLabel("Set Tone Preferences:");
         tonel.setForeground(new Color(166,42,42));
-        tonel.setFont(new Font("",Font.BOLD,15));
+        tonel.setFont(new Font(null,Font.BOLD,15));
         tonel.setBorder(BorderFactory.createEmptyBorder(0,2,5,2));
         tonep.add(tonel,BorderLayout.PAGE_START);
         JList toneChoice = new JList(tones);
