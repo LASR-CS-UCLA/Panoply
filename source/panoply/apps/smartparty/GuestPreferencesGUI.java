@@ -8,6 +8,7 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.awt.event.ActionListener;
 import java.io.EOFException;
 import java.io.File;
 import java.io.FileInputStream;
@@ -20,10 +21,13 @@ import java.io.RandomAccessFile;
 import java.io.StringReader;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.Dictionary;
+import java.util.Hashtable;
 import java.util.Vector;
 import java.util.concurrent.LinkedBlockingQueue;
 
 import javax.swing.*;
+import javax.swing.border.BevelBorder;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.html.HTMLDocument;
 import javax.swing.text.html.HTMLEditorKit;
@@ -202,19 +206,57 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         tonel.setFont(new Font(null,Font.BOLD,15));
         tonel.setBorder(BorderFactory.createEmptyBorder(0,2,5,2));
         tonep.add(tonel,BorderLayout.PAGE_START);
-        JList toneChoice = new JList(tones);
+        /*JList toneChoice = new JList(tones);
         JScrollPane tonepane = new JScrollPane(toneChoice,JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
                 JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
-        tonepane.setBorder(BorderFactory.createBevelBorder(1));
-        tonep.add(tonepane);
+        tonepane.setBorder(BorderFactory.createBevelBorder(1));*/
+        int totval = 0;
+        for(int i=0;i<tones.size();i++)
+        {
+            String ts = tones.elementAt(i).toString();
+            int val = 50;
+            try{
+                Integer ton = Integer.parseInt(ts);
+                totval = totval + ton;
+            } catch(NumberFormatException nfe) {
+                if(ts.equals("Very Fast"))
+                    val = 100;
+                else if(ts.equals("Fast"))
+                    val = 75;
+                else if(ts.equals("Medium"))
+                    val = 50;
+                else if(ts.equals("Slow"))
+                    val = 25;
+                else if(ts.equals("Very Slow"))
+                    val = 0;
+                totval = totval + val;
+            }
+        }
+        JSlider js = new JSlider(JSlider.VERTICAL,0,100,totval/tones.size());
+        js.setOrientation(JSlider.VERTICAL);
+        js.setPaintLabels(true);
+        js.setPaintTicks(true);
+        Hashtable sld = new Hashtable();
+        sld.put(0,new JLabel("Very Slow"));
+        sld.put(25,new JLabel("Slow"));
+        sld.put(50,new JLabel("Medium"));
+        sld.put(75,new JLabel("Fast"));
+        sld.put(100,new JLabel("Very Fast"));
+        js.setLabelTable(sld);
+        js.setLayout(new BorderLayout());
+        js.setBorder(BorderFactory.createEmptyBorder(20,5,20,5));
+        //tonep.add(tonepane);
+        tonep.add(js);
         lowerp.add(songp);
         lowerp.add(singerp);
         lowerp.add(genrep);
         lowerp.add(periodp);
         lowerp.add(tonep);
         prefIface.add(lowerp,BorderLayout.CENTER);
-        // Get what the party's main repository has.
-        // Multiple panels indicating options available to the user.
+        JPanel playp = new JPanel(true);
+        JButton playb = new JButton("Force Play Attempt");
+        playp.add(playb);
+        prefIface.add(playp,BorderLayout.PAGE_END);
         prefIface.pack();
         prefIface.setVisible(true);
 		
