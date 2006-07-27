@@ -100,10 +100,10 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
     int level1 = DEFAULT_L1;
     int level2 = DEFAULT_L2;
     int level3 = DEFAULT_L3;
-    Color color1 = new Color(240,210,210);
-    Color color2 = new Color(220,190,190);
-    Color color3 = new Color(200,170,170);
-    Color color4 = new Color(180,150,150);
+    Color color1 = new Color(250,220,210);
+    Color color2 = new Color(200,180,190);
+    Color color3 = new Color(160,170,130);
+    Color color4 = new Color(110,120,100);
     
     /**
      * 
@@ -141,15 +141,36 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
             {
                 int ind = (Integer) ratings.elementAt(in);
                 if(ind < level1)
-                    setBackground(color1);
-                else if(ind < level2)
-                    setBackground(color2);
-                else if(ind < level3)
-                    setBackground(color3);
-                else
                     setBackground(color4);
+                else if(ind < level2)
+                    setBackground(color3);
+                else if(ind < level3)
+                    setBackground(color2);
+                else
+                    setBackground(color1);
             }
             return this;
+        }
+    }
+    
+    void sortByRatings(Vector md, Vector rt)
+    {
+        if(rt.size() != md.size())
+            return;
+        for(int i=0;i<rt.size()-1;i++)
+        {
+            for(int j=0;j<rt.size()-i-1;j++)
+            {
+                if((Integer)rt.elementAt(j) < (Integer)rt.elementAt(j+1))
+                {
+                    int temp = (Integer)rt.elementAt(j);
+                    rt.set(j,rt.elementAt(j+1));
+                    rt.set(j+1,temp);
+                    String tem = new String(md.elementAt(j).toString());
+                    md.set(j,new String(md.elementAt(j+1).toString()));
+                    md.set(j+1,tem);
+                }
+            }
         }
     }
     
@@ -189,22 +210,22 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         lap1.setForeground(new Color(60,60,60));
         lap1.setFont(new Font(null,Font.BOLD,12));
         JPanel lp1 = new JPanel(true);
-        lp1.setBackground(new Color(180,150,150));
+        lp1.setBackground(color1);
         JLabel lap2 = new JLabel("Like It");
         lap2.setForeground(new Color(60,60,60));
         lap2.setFont(new Font(null,Font.BOLD,12));
         JPanel lp2 = new JPanel(true);
-        lp2.setBackground(new Color(200,170,170));
+        lp2.setBackground(color2);
         JLabel lap3 = new JLabel("No Opinion");
         lap3.setForeground(new Color(60,60,60));
         lap3.setFont(new Font(null,Font.BOLD,12));
         JPanel lp3 = new JPanel(true);
-        lp3.setBackground(new Color(220,190,190));
+        lp3.setBackground(color3);
         JLabel lap4 = new JLabel("Hate It");
         lap4.setForeground(new Color(60,60,60));
         lap4.setFont(new Font(null,Font.BOLD,12));
         JPanel lp4 = new JPanel(true);
-        lp4.setBackground(new Color(240,210,210));
+        lp4.setBackground(color4);
         JPanel labels = new JPanel(true);
         labels.setLayout(new GridLayout(4,1));
         labels.setBorder(BorderFactory.createEmptyBorder(10,10,10,10));
@@ -249,7 +270,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
             if(!tones.contains(mmd.tone) && !mmd.tone.trim().equals(""))
                 tones.addElement(mmd.tone);
         }
-        int avg_rating = (level1+level2)/2;
+        int avg_rating = (level1+level2)/2 + 1;
         Vector chars[] = {songs,singers,genres,periods,tones};
         Vector ratings[] = {songRatings,singerRatings,genreRatings,periodRatings,toneRatings};
         for(int k=0;k<5;k++)
@@ -262,15 +283,15 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
                 {
                     MediaMetaData mmd = metaData.elementAt(j);
                     String val = "";
-                    if(i==0)
+                    if(k==0)
                         val = mmd.name;
-                    if(i==1)
+                    if(k==1)
                         val = mmd.singer;
-                    if(i==2)
+                    if(k==2)
                         val = mmd.genre;
-                    if(i==3)
+                    if(k==3)
                         val = mmd.period;
-                    if(i==4)
+                    if(k==4)
                         val = mmd.tone;
                     if(chars[k].elementAt(i).equals(val))
                     {
@@ -284,6 +305,11 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
                     ratings[k].addElement(tot/count);
             }
         }
+        sortByRatings(songs,songRatings);
+        sortByRatings(singers,singerRatings);
+        sortByRatings(genres,genreRatings);
+        sortByRatings(periods,periodRatings);
+        sortByRatings(tones,toneRatings);
         JPanel lowerp = new JPanel(true);
         lowerp.setLayout(new GridLayout(1,5));
         songp = new JPanel(true);
@@ -504,14 +530,11 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         JPanel playp = new JPanel(true);
         JButton updb = new JButton("Update Preferences");
         playp.add(updb);
-        prefIface.add(updb,BorderLayout.PAGE_END);
         JButton playb = new JButton("Force Play Attempt");
         playp.add(playb);
         prefIface.add(playp,BorderLayout.PAGE_END);
         prefIface.pack();
         prefIface.setVisible(true);
-		
-		
     }
 
     public void updatePreferencesList(String type, String btype)
@@ -540,6 +563,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         }
         else
             return;
+        int[] selIndices = new int[selections.length];
         Vector elements = new Vector(0,1);
         for(int i=0;i<lm.getSize();i++)
         {
@@ -551,12 +575,18 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         {
             int count = 0;
             while(count < selections.length && selections[count] == count)
+            {
+                selIndices[count] = count;
                 count++;
+            }
             if(count == selections.length)
                 newsel = new int[0];
             else
                 for(int i=count;i<selections.length;i++)
+                {
                     newsel[i-count] = selections[i];
+                    selIndices[i] = selections[i]-1;
+                }
         }
         else if(btype.equals("Down"))
         {
@@ -568,6 +598,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
                 {
                     while(count >= 0 && selections[count] == ecount)
                     {
+                        selIndices[count] = ecount;
                         count--;
                         ecount--;
                     }
@@ -577,7 +608,10 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
                 newsel = new int[0];
             else
                 for(int i=0;i<=count;i++)
+                {
                     newsel[i] = selections[i];
+                    selIndices[i] = selections[i]+1;
+                }
         }
         selections = newsel;
         if(btype.equals("Up"))
@@ -606,6 +640,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         {
             songChoice = new JList(elements);
             //songChoice.setCellRenderer(new listRender(songChoice.getModel(),songRatings));
+            songChoice.setSelectedIndices(selIndices);
             songp.remove(songpane);
             songp.setVisible(false);
             songpane = new JScrollPane(songChoice,JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
@@ -617,6 +652,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         else if(type.equals("Singer"))
         {
             singerChoice = new JList(elements);
+            singerChoice.setSelectedIndices(selIndices);
             singerp.remove(singerpane);
             singerp.setVisible(false);
             singerpane = new JScrollPane(singerChoice,JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
@@ -628,6 +664,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         else if(type.equals("Genre"))
         {
             genreChoice = new JList(elements);
+            genreChoice.setSelectedIndices(selIndices);
             genrep.remove(genrepane);
             genrep.setVisible(false);
             genrepane = new JScrollPane(genreChoice,JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
@@ -639,6 +676,8 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         else if(type.equals("Period"))
         {
             periodChoice = new JList(elements);
+            //periodChoice.setCellRenderer(new listRender(periodChoice.getModel(),periodRatings));
+            periodChoice.setSelectedIndices(selIndices);
             periodp.remove(periodpane);
             periodp.setVisible(false);
             periodpane = new JScrollPane(periodChoice,JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
