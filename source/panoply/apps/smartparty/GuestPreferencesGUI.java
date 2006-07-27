@@ -25,6 +25,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.Dictionary;
 import java.util.Hashtable;
+import java.util.StringTokenizer;
 import java.util.Vector;
 import java.util.concurrent.LinkedBlockingQueue;
 
@@ -69,14 +70,22 @@ import panoply.utils.debug.Debug;
 public class GuestPreferencesGUI extends SphereApp implements Runnable
 {
     static String ModuleName = "GuestPreferencesGUI";
+    static final int DEFAULT_L1 = 0;
+    static final int DEFAULT_L2 = 1;
+    static final int DEFAULT_L3 = 2;
     JFrame prefIface;
-    JPanel lowerp;
     JList songChoice;
     JScrollPane songpane;
     JPanel songp;
     JList singerChoice;
+    JScrollPane singerpane;
+    JPanel singerp;
     JList genreChoice;
+    JScrollPane genrepane;
+    JPanel genrep;
     JList periodChoice;
+    JScrollPane periodpane;
+    JPanel periodp;
     JSlider js;
     String currSong = "UnknownSong";
     String currGenre = "UnknownGenre";
@@ -87,6 +96,14 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
     HTMLDocument cmtdoc = null;
     LinkedBlockingQueue eventQueue;
     Vector<MediaMetaData> metaData = new Vector<MediaMetaData>(0,1);
+    Vector prefMap = new Vector(0,1);
+    int level1 = DEFAULT_L1;
+    int level2 = DEFAULT_L2;
+    int level3 = DEFAULT_L3;
+    Color color1 = new Color(240,210,210);
+    Color color2 = new Color(220,190,190);
+    Color color3 = new Color(200,170,170);
+    Color color4 = new Color(180,150,150);
     
     /**
      * 
@@ -103,8 +120,42 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
 		init();
     }
 
+    class listRender extends JLabel implements ListCellRenderer
+    {
+        ListModel mod;
+        Vector ratings;
+        
+        public listRender(ListModel lm, Vector rat)
+        {
+            mod = lm;
+            ratings = rat;
+            setOpaque(true);
+        }
+        
+        public JLabel getListCellRendererComponent(JList l, Object o, int in, boolean sel, boolean foc)
+        {
+            setText(o.toString());
+            if(sel)
+                setBackground(l.getSelectionBackground());
+            else
+            {
+                int ind = (Integer) ratings.elementAt(in);
+                if(ind < level1)
+                    setBackground(color1);
+                else if(ind < level2)
+                    setBackground(color2);
+                else if(ind < level3)
+                    setBackground(color3);
+                else
+                    setBackground(color4);
+            }
+            return this;
+        }
+    }
+    
     public void init()
     {
+        String homeDir = SpherePrefs.getProperty("HomeDirectory");
         prefIface = new JFrame("Party Music: View and Preferences");
         prefIface.setPreferredSize(new Dimension(1250,600));
         //prefIface.setLayout(new GridLayout(2,1));
@@ -175,10 +226,15 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         // Pick out music characteristics stored locally
         loadMetaData();
         Vector songs = new Vector(0,1);
+        Vector songRatings = new Vector(0,1);
         Vector singers = new Vector(0,1);
+        Vector singerRatings = new Vector(0,1);
         Vector genres = new Vector(0,1);
+        Vector genreRatings = new Vector(0,1);
         Vector periods = new Vector(0,1);
+        Vector periodRatings = new Vector(0,1);
         Vector tones = new Vector(0,1);
+        Vector toneRatings = new Vector(0,1);
         for(int i=0;i<metaData.size();i++)
         {
             MediaMetaData mmd = metaData.elementAt(i);
@@ -193,7 +249,42 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
             if(!tones.contains(mmd.tone) && !mmd.tone.trim().equals(""))
                 tones.addElement(mmd.tone);
         }
-        lowerp = new JPanel(true);
+        int avg_rating = (level1+level2)/2;
+        Vector chars[] = {songs,singers,genres,periods,tones};
+        Vector ratings[] = {songRatings,singerRatings,genreRatings,periodRatings,toneRatings};
+        for(int k=0;k<5;k++)
+        {
+            for(int i=0;i<chars[k].size();i++)
+            {
+                int tot = 0;
+                int count = 0;
+                for(int j=0;j<metaData.size();j++)
+                {
+                    MediaMetaData mmd = metaData.elementAt(j);
+                    String val = "";
+                    if(i==0)
+                        val = mmd.name;
+                    if(i==1)
+                        val = mmd.singer;
+                    if(i==2)
+                        val = mmd.genre;
+                    if(i==3)
+                        val = mmd.period;
+                    if(i==4)
+                        val = mmd.tone;
+                    if(chars[k].elementAt(i).equals(val))
+                    {
+                        tot = tot + Integer.parseInt(prefMap.elementAt(j).toString());
+                        count++;
+                    }
+                }
+                if(count == 0)
+                    ratings[k].addElement(avg_rating);
+                else
+                    ratings[k].addElement(tot/count);
+            }
+        }
+        JPanel lowerp = new JPanel(true);
         lowerp.setLayout(new GridLayout(1,5));
         songp = new JPanel(true);
         songp.setBorder(BorderFactory.createEmptyBorder(3, 6, 3, 6));
@@ -204,50 +295,38 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         songl.setBorder(BorderFactory.createEmptyBorder(0,2,5,2));
         songp.add(songl,BorderLayout.PAGE_START);
         songChoice = new JList(songs);
+        songChoice.setCellRenderer(new listRender(songChoice.getModel(),songRatings));
         songpane = new JScrollPane(songChoice,JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
                 JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
         songpane.setBorder(BorderFactory.createBevelBorder(1));
         songp.add(songpane,BorderLayout.CENTER);
         JPanel songButtons = new JPanel(true);
-        JButton songmup = new JButton(new ImageIcon("resources/up_arrow_small.png"));
+        JButton songmup = new JButton(new ImageIcon(homeDir + "/resources/up_arrow_small.png"));
         songmup.setPreferredSize(new Dimension(25,25));
         songmup.addMouseListener(new MouseAdapter() {
             public void mouseClicked(MouseEvent me)
             {
-                int[] selections = songChoice.getSelectedIndices();
-                Vector elements = new Vector(0,1);
-                ListModel lm = songChoice.getModel();
-                for(int i=0;i<lm.getSize();i++)
-                {
-                    Object elem = lm.getElementAt(i);
-                    elements.addElement(elem);
-                }
-                for(int i=0;i<selections.length;i++)
-                {
-                    if(selections[i] > 0)
-                    {
-                        Object selem = elements.remove(selections[i]);
-                        elements.insertElementAt(selem,selections[i]-1);
-                    }
-                }
-                /*songChoice = new JList(elements);
-                songpane = new JScrollPane(songChoice,JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
-                        JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
-                songpane.setBorder(BorderFactory.createBevelBorder(1));*/
+                updatePreferencesList("Song","Up");
             }
         });
-        JButton songmdown = new JButton(new ImageIcon("resources/down_arrow_small.png"));
+        JButton songmdown = new JButton(new ImageIcon(homeDir + "/resources/down_arrow_small.png"));
         songmdown.setPreferredSize(new Dimension(25,25));
-        JButton songlup = new JButton(new ImageIcon("resources/level_up_small.png"));
+        songmdown.addMouseListener(new MouseAdapter() {
+            public void mouseClicked(MouseEvent me)
+            {
+                updatePreferencesList("Song","Down");
+            }
+        });
+        JButton songlup = new JButton(new ImageIcon(homeDir + "/resources/level_up_small.png"));
         songlup.setPreferredSize(new Dimension(25,25));
-        JButton songldown = new JButton(new ImageIcon("resources/level_down_small.png"));
+        JButton songldown = new JButton(new ImageIcon(homeDir + "/resources/level_down_small.png"));
         songldown.setPreferredSize(new Dimension(25,25));
         songButtons.add(songmup);
         songButtons.add(songmdown);
         songButtons.add(songlup);
         songButtons.add(songldown);
         songp.add(songButtons,BorderLayout.PAGE_END);
-        JPanel singerp = new JPanel(true);
+        singerp = new JPanel(true);
         singerp.setBorder(BorderFactory.createEmptyBorder(3, 6, 3, 6));
         singerp.setLayout(new BorderLayout());
         JLabel singerl = new JLabel("Set Singer Preferences:");
@@ -256,25 +335,38 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         singerl.setBorder(BorderFactory.createEmptyBorder(0,2,5,2));
         singerp.add(singerl,BorderLayout.PAGE_START);
         singerChoice = new JList(singers);
-        JScrollPane singerpane = new JScrollPane(singerChoice,JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+        singerChoice.setCellRenderer(new listRender(singerChoice.getModel(),singerRatings));
+        singerpane = new JScrollPane(singerChoice,JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
                 JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
         singerpane.setBorder(BorderFactory.createBevelBorder(1));
         singerp.add(singerpane,BorderLayout.CENTER);
         JPanel singerButtons = new JPanel(true);
-        JButton singermup = new JButton(new ImageIcon("resources/up_arrow_small.png"));
+        JButton singermup = new JButton(new ImageIcon(homeDir + "/resources/up_arrow_small.png"));
         singermup.setPreferredSize(new Dimension(25,25));
-        JButton singermdown = new JButton(new ImageIcon("resources/down_arrow_small.png"));
+        singermup.addMouseListener(new MouseAdapter() {
+            public void mouseClicked(MouseEvent me)
+            {
+                updatePreferencesList("Singer","Up");
+            }
+        });
+        JButton singermdown = new JButton(new ImageIcon(homeDir + "/resources/down_arrow_small.png"));
         singermdown.setPreferredSize(new Dimension(25,25));
-        JButton singerlup = new JButton(new ImageIcon("resources/level_up_small.png"));
+        singermdown.addMouseListener(new MouseAdapter() {
+            public void mouseClicked(MouseEvent me)
+            {
+                updatePreferencesList("Singer","Down");
+            }
+        });
+        JButton singerlup = new JButton(new ImageIcon(homeDir + "/resources/level_up_small.png"));
         singerlup.setPreferredSize(new Dimension(25,25));
-        JButton singerldown = new JButton(new ImageIcon("resources/level_down_small.png"));
+        JButton singerldown = new JButton(new ImageIcon(homeDir + "/resources/level_down_small.png"));
         singerldown.setPreferredSize(new Dimension(25,25));
         singerButtons.add(singermup);
         singerButtons.add(singermdown);
         singerButtons.add(singerlup);
         singerButtons.add(singerldown);
         singerp.add(singerButtons,BorderLayout.PAGE_END);
-        JPanel genrep = new JPanel(true);
+        genrep = new JPanel(true);
         genrep.setBorder(BorderFactory.createEmptyBorder(3, 6, 3, 6));
         genrep.setLayout(new BorderLayout());
         JLabel genrel = new JLabel("Set Genre Preferences:");
@@ -283,25 +375,38 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         genrel.setBorder(BorderFactory.createEmptyBorder(0,2,5,2));
         genrep.add(genrel,BorderLayout.PAGE_START);
         genreChoice = new JList(genres);
-        JScrollPane genrepane = new JScrollPane(genreChoice,JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+        genreChoice.setCellRenderer(new listRender(genreChoice.getModel(),genreRatings));
+        genrepane = new JScrollPane(genreChoice,JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
                 JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
         genrepane.setBorder(BorderFactory.createBevelBorder(1));
         genrep.add(genrepane);
         JPanel genreButtons = new JPanel(true);
-        JButton genremup = new JButton(new ImageIcon("resources/up_arrow_small.png"));
+        JButton genremup = new JButton(new ImageIcon(homeDir + "/resources/up_arrow_small.png"));
         genremup.setPreferredSize(new Dimension(25,25));
-        JButton genremdown = new JButton(new ImageIcon("resources/down_arrow_small.png"));
+        genremup.addMouseListener(new MouseAdapter() {
+            public void mouseClicked(MouseEvent me)
+            {
+                updatePreferencesList("Genre","Up");
+            }
+        });
+        JButton genremdown = new JButton(new ImageIcon(homeDir + "/resources/down_arrow_small.png"));
         genremdown.setPreferredSize(new Dimension(25,25));
-        JButton genrelup = new JButton(new ImageIcon("resources/level_up_small.png"));
+        genremdown.addMouseListener(new MouseAdapter() {
+            public void mouseClicked(MouseEvent me)
+            {
+                updatePreferencesList("Genre","Down");
+            }
+        });
+        JButton genrelup = new JButton(new ImageIcon(homeDir + "/resources/level_up_small.png"));
         genrelup.setPreferredSize(new Dimension(25,25));
-        JButton genreldown = new JButton(new ImageIcon("resources/level_down_small.png"));
+        JButton genreldown = new JButton(new ImageIcon(homeDir + "/resources/level_down_small.png"));
         genreldown.setPreferredSize(new Dimension(25,25));
         genreButtons.add(genremup);
         genreButtons.add(genremdown);
         genreButtons.add(genrelup);
         genreButtons.add(genreldown);
         genrep.add(genreButtons,BorderLayout.PAGE_END);
-        JPanel periodp = new JPanel(true);
+        periodp = new JPanel(true);
         periodp.setBorder(BorderFactory.createEmptyBorder(3, 6, 3, 6));
         periodp.setLayout(new BorderLayout());
         JLabel periodl = new JLabel("Set Period Preferences:");
@@ -310,18 +415,31 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         periodl.setBorder(BorderFactory.createEmptyBorder(0,2,5,2));
         periodp.add(periodl,BorderLayout.PAGE_START);
         periodChoice = new JList(periods);
-        JScrollPane periodpane = new JScrollPane(periodChoice,JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+        periodChoice.setCellRenderer(new listRender(periodChoice.getModel(),periodRatings));
+        periodpane = new JScrollPane(periodChoice,JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
                 JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
         periodpane.setBorder(BorderFactory.createBevelBorder(1));
         periodp.add(periodpane);
         JPanel periodButtons = new JPanel(true);
-        JButton periodmup = new JButton(new ImageIcon("resources/up_arrow_small.png"));
+        JButton periodmup = new JButton(new ImageIcon(homeDir + "/resources/up_arrow_small.png"));
         periodmup.setPreferredSize(new Dimension(25,25));
-        JButton periodmdown = new JButton(new ImageIcon("resources/down_arrow_small.png"));
+        periodmup.addMouseListener(new MouseAdapter() {
+            public void mouseClicked(MouseEvent me)
+            {
+                updatePreferencesList("Period","Up");
+            }
+        });
+        JButton periodmdown = new JButton(new ImageIcon(homeDir + "/resources/down_arrow_small.png"));
         periodmdown.setPreferredSize(new Dimension(25,25));
-        JButton periodlup = new JButton(new ImageIcon("resources/level_up_small.png"));
+        periodmdown.addMouseListener(new MouseAdapter() {
+            public void mouseClicked(MouseEvent me)
+            {
+                updatePreferencesList("Period","Down");
+            }
+        });
+        JButton periodlup = new JButton(new ImageIcon(homeDir + "/resources/level_up_small.png"));
         periodlup.setPreferredSize(new Dimension(25,25));
-        JButton periodldown = new JButton(new ImageIcon("resources/level_down_small.png"));
+        JButton periodldown = new JButton(new ImageIcon(homeDir + "/resources/level_down_small.png"));
         periodldown.setPreferredSize(new Dimension(25,25));
         periodButtons.add(periodmup);
         periodButtons.add(periodmdown);
@@ -384,6 +502,9 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         lowerp.add(tonep);
         prefIface.add(lowerp,BorderLayout.CENTER);
         JPanel playp = new JPanel(true);
+        JButton updb = new JButton("Update Preferences");
+        playp.add(updb);
+        prefIface.add(updb,BorderLayout.PAGE_END);
         JButton playb = new JButton("Force Play Attempt");
         playp.add(playb);
         prefIface.add(playp,BorderLayout.PAGE_END);
@@ -391,6 +512,141 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         prefIface.setVisible(true);
 		
 		
+    }
+
+    public void updatePreferencesList(String type, String btype)
+    {
+        int[] selections;
+        ListModel lm;
+        if(type.equals("Song"))
+        {
+            selections = songChoice.getSelectedIndices();
+            lm = songChoice.getModel();
+        }
+        else if(type.equals("Singer"))
+        {
+            selections = singerChoice.getSelectedIndices();
+            lm = singerChoice.getModel();
+        }
+        else if(type.equals("Genre"))
+        {
+            selections = genreChoice.getSelectedIndices();
+            lm = genreChoice.getModel();
+        }
+        else if(type.equals("Period"))
+        {
+            selections = periodChoice.getSelectedIndices();
+            lm = periodChoice.getModel();
+        }
+        else
+            return;
+        Vector elements = new Vector(0,1);
+        for(int i=0;i<lm.getSize();i++)
+        {
+            Object elem = lm.getElementAt(i);
+            elements.addElement(elem);
+        }
+        int[] newsel = new int[selections.length];
+        if(btype.equals("Up"))
+        {
+            int count = 0;
+            while(count < selections.length && selections[count] == count)
+                count++;
+            if(count == selections.length)
+                newsel = new int[0];
+            else
+                for(int i=count;i<selections.length;i++)
+                    newsel[i-count] = selections[i];
+        }
+        else if(btype.equals("Down"))
+        {
+            int count = selections.length-1;
+            if(count >= 0)
+            {
+                int ecount = elements.size() - 1;
+                if(selections[selections.length-1] == elements.size()-1)
+                {
+                    while(count >= 0 && selections[count] == ecount)
+                    {
+                        count--;
+                        ecount--;
+                    }
+                }
+            }
+            if(count < 0)
+                newsel = new int[0];
+            else
+                for(int i=0;i<=count;i++)
+                    newsel[i] = selections[i];
+        }
+        selections = newsel;
+        if(btype.equals("Up"))
+        {
+            for(int i=0;i<selections.length;i++)
+            {
+                if(selections[i] > 0)
+                {
+                    Object selem = elements.remove(selections[i]);
+                    elements.insertElementAt(selem,selections[i]-1);
+                }
+            }
+        }
+        else if(btype.equals("Down"))
+        {
+            for(int i=selections.length-1;i>=0;i--)
+            {
+                if(selections[i] < elements.size()-1)
+                {
+                    Object selem = elements.remove(selections[i]);
+                    elements.insertElementAt(selem,selections[i]+1);
+                }
+            }
+        }
+        if(type.equals("Song"))
+        {
+            songChoice = new JList(elements);
+            //songChoice.setCellRenderer(new listRender(songChoice.getModel(),songRatings));
+            songp.remove(songpane);
+            songp.setVisible(false);
+            songpane = new JScrollPane(songChoice,JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+                    JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+            songpane.setBorder(BorderFactory.createBevelBorder(1));
+            songp.add(songpane,BorderLayout.CENTER);
+            songp.setVisible(true);
+        }
+        else if(type.equals("Singer"))
+        {
+            singerChoice = new JList(elements);
+            singerp.remove(singerpane);
+            singerp.setVisible(false);
+            singerpane = new JScrollPane(singerChoice,JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+                    JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+            singerpane.setBorder(BorderFactory.createBevelBorder(1));
+            singerp.add(singerpane,BorderLayout.CENTER);
+            singerp.setVisible(true);
+        }
+        else if(type.equals("Genre"))
+        {
+            genreChoice = new JList(elements);
+            genrep.remove(genrepane);
+            genrep.setVisible(false);
+            genrepane = new JScrollPane(genreChoice,JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+                    JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+            genrepane.setBorder(BorderFactory.createBevelBorder(1));
+            genrep.add(genrepane,BorderLayout.CENTER);
+            genrep.setVisible(true);
+        }
+        else if(type.equals("Period"))
+        {
+            periodChoice = new JList(elements);
+            periodp.remove(periodpane);
+            periodp.setVisible(false);
+            periodpane = new JScrollPane(periodChoice,JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+                    JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+            periodpane.setBorder(BorderFactory.createBevelBorder(1));
+            periodp.add(periodpane,BorderLayout.CENTER);
+            periodp.setVisible(true);
+        }
     }
     
     private String viewLabel(String song, String genre, String tone)
@@ -525,6 +781,39 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
                     ioe.printStackTrace();
                 }
             }
+        }
+        loadMediaPrefs();
+    }
+    
+    private void loadMediaPrefs()
+    {
+        String ranges = SpherePrefs.getProperty("MusicPreferenceRanges");
+        if(ranges != null)
+        {
+            StringTokenizer st = new StringTokenizer(ranges,",");
+            assert(st.countTokens() != 3);
+            level1 = Integer.parseInt(st.nextToken());
+            level2 = Integer.parseInt(st.nextToken());
+            level3 = Integer.parseInt(st.nextToken());
+        }
+        MediaPrefs mp = new MediaPrefs();
+        for(int j=0;j<metaData.size();j++)
+        {
+            boolean flag = false;
+            for(int i=0;i<mp.prefs.size();i++)
+            {
+                RatedContent rc = mp.prefs.elementAt(i);
+                String fname = rc.name;
+                int rating = rc.rating;
+                if(fname.equals(metaData.elementAt(j).filename))
+                {
+                    prefMap.addElement(rating);
+                    flag = true;
+                    break;
+                }
+            }
+            if(!flag)
+                prefMap.addElement((level1+level2)/2);
         }
     }
     
