@@ -66,6 +66,11 @@ import panoply.utils.debug.Debug;
  * the guest with a wider selection of choices.
  * The current status (characteristics of music being played) is also displayed in some suitable form for the guest to
  * inspect, monitor, and observe changes triggered by their preferences.
+ * 
+ * TODO
+ * 1. Modify 'updatePreferences(...)' so that colors on list elements are suitably modified.
+ * 2. Add mouse listeners to remaining buttons (+ and -).
+ * 3. Add actions to 'Update Preferences' (possibly also store in the local file) and 'Force Play Attempt' buttons.
  */
 public class GuestPreferencesGUI extends SphereApp implements Runnable
 {
