@@ -102,6 +102,11 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
     LinkedBlockingQueue eventQueue;
     Vector<MediaMetaData> metaData = new Vector<MediaMetaData>(0,1);
     Vector prefMap = new Vector(0,1);
+    Hashtable songRatings = new Hashtable();
+    Hashtable singerRatings = new Hashtable();
+    Hashtable genreRatings = new Hashtable();
+    Hashtable periodRatings = new Hashtable();
+    Hashtable toneRatings = new Hashtable();
     int level1 = DEFAULT_L1;
     int level2 = DEFAULT_L2;
     int level3 = DEFAULT_L3;
@@ -128,9 +133,9 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
     class listRender extends JLabel implements ListCellRenderer
     {
         ListModel mod;
-        Vector ratings;
+        Hashtable ratings;
         
-        public listRender(ListModel lm, Vector rat)
+        public listRender(ListModel lm, Hashtable rat)
         {
             mod = lm;
             ratings = rat;
@@ -144,7 +149,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
                 setBackground(l.getSelectionBackground());
             else
             {
-                int ind = (Integer) ratings.elementAt(in);
+                int ind = (Integer) ratings.get(o);
                 if(ind < level1)
                     setBackground(color4);
                 else if(ind < level2)
@@ -158,7 +163,61 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         }
     }
     
-    void sortByRatings(Vector md, Vector rt)
+    boolean higherLevel(int r1, int r2)
+    {
+        if(r2 < level1)
+        {
+            if(r1 >= level1)
+                return true;
+            else
+                return false;
+        }
+        else if(r2 < level2)
+        {
+            if(r1 >= level2)
+                return true;
+            else
+                return false;
+        }
+        else if(r2 < level3)
+        {
+            if(r1 >= level3)
+                return true;
+            else
+                return false;
+        }
+        else
+            return false;
+    }
+    
+    boolean lowerLevel(int r1, int r2)
+    {
+        if(r2 < level1)
+            return false;
+        else if(r2 < level2)
+        {
+            if(r1 < level1)
+                return true;
+            else
+                return false;
+        }
+        else if(r2 < level3)
+        {
+            if(r1 < level2)
+                return true;
+            else
+                return false;
+        }
+        else
+        {
+            if(r1 < level3)
+                return true;
+            else
+                return false;
+        }
+    }
+    
+    void sortByRatings(Vector md, Hashtable rt)
     {
         if(rt.size() != md.size())
             return;
@@ -166,11 +225,10 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         {
             for(int j=0;j<rt.size()-i-1;j++)
             {
-                if((Integer)rt.elementAt(j) < (Integer)rt.elementAt(j+1))
+                Object o1 = md.elementAt(j);
+                Object o2 = md.elementAt(j+1);
+                if((Integer)rt.get(o1) < (Integer)rt.get(o2))
                 {
-                    int temp = (Integer)rt.elementAt(j);
-                    rt.set(j,rt.elementAt(j+1));
-                    rt.set(j+1,temp);
                     String tem = new String(md.elementAt(j).toString());
                     md.set(j,new String(md.elementAt(j+1).toString()));
                     md.set(j+1,tem);
@@ -252,15 +310,10 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         // Pick out music characteristics stored locally
         loadMetaData();
         Vector songs = new Vector(0,1);
-        Vector songRatings = new Vector(0,1);
         Vector singers = new Vector(0,1);
-        Vector singerRatings = new Vector(0,1);
         Vector genres = new Vector(0,1);
-        Vector genreRatings = new Vector(0,1);
         Vector periods = new Vector(0,1);
-        Vector periodRatings = new Vector(0,1);
         Vector tones = new Vector(0,1);
-        Vector toneRatings = new Vector(0,1);
         for(int i=0;i<metaData.size();i++)
         {
             MediaMetaData mmd = metaData.elementAt(i);
@@ -277,7 +330,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         }
         int avg_rating = (level1+level2)/2 + 1;
         Vector chars[] = {songs,singers,genres,periods,tones};
-        Vector ratings[] = {songRatings,singerRatings,genreRatings,periodRatings,toneRatings};
+        Hashtable ratings[] = {songRatings,singerRatings,genreRatings,periodRatings,toneRatings};
         for(int k=0;k<5;k++)
         {
             for(int i=0;i<chars[k].size();i++)
@@ -305,9 +358,9 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
                     }
                 }
                 if(count == 0)
-                    ratings[k].addElement(avg_rating);
+                    ratings[k].put(chars[k].elementAt(i),avg_rating);
                 else
-                    ratings[k].addElement(tot/count);
+                    ratings[k].put(chars[k].elementAt(i),tot/count);
             }
         }
         sortByRatings(songs,songRatings);
@@ -350,8 +403,20 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         });
         JButton songlup = new JButton(new ImageIcon(homeDir + "/resources/level_up_small.png"));
         songlup.setPreferredSize(new Dimension(25,25));
+        songlup.addMouseListener(new MouseAdapter() {
+            public void mouseClicked(MouseEvent me)
+            {
+                updatePreferencesList("Song","Lup");
+            }
+        });
         JButton songldown = new JButton(new ImageIcon(homeDir + "/resources/level_down_small.png"));
         songldown.setPreferredSize(new Dimension(25,25));
+        songldown.addMouseListener(new MouseAdapter() {
+            public void mouseClicked(MouseEvent me)
+            {
+                updatePreferencesList("Song","Ldown");
+            }
+        });
         songButtons.add(songmup);
         songButtons.add(songmdown);
         songButtons.add(songlup);
@@ -390,8 +455,20 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         });
         JButton singerlup = new JButton(new ImageIcon(homeDir + "/resources/level_up_small.png"));
         singerlup.setPreferredSize(new Dimension(25,25));
+        singerlup.addMouseListener(new MouseAdapter() {
+            public void mouseClicked(MouseEvent me)
+            {
+                updatePreferencesList("Singer","Lup");
+            }
+        });
         JButton singerldown = new JButton(new ImageIcon(homeDir + "/resources/level_down_small.png"));
         singerldown.setPreferredSize(new Dimension(25,25));
+        singerldown.addMouseListener(new MouseAdapter() {
+            public void mouseClicked(MouseEvent me)
+            {
+                updatePreferencesList("Singer","Ldown");
+            }
+        });
         singerButtons.add(singermup);
         singerButtons.add(singermdown);
         singerButtons.add(singerlup);
@@ -430,8 +507,20 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         });
         JButton genrelup = new JButton(new ImageIcon(homeDir + "/resources/level_up_small.png"));
         genrelup.setPreferredSize(new Dimension(25,25));
+        genrelup.addMouseListener(new MouseAdapter() {
+            public void mouseClicked(MouseEvent me)
+            {
+                updatePreferencesList("Genre","Lup");
+            }
+        });
         JButton genreldown = new JButton(new ImageIcon(homeDir + "/resources/level_down_small.png"));
         genreldown.setPreferredSize(new Dimension(25,25));
+        genreldown.addMouseListener(new MouseAdapter() {
+            public void mouseClicked(MouseEvent me)
+            {
+                updatePreferencesList("Genre","Ldown");
+            }
+        });
         genreButtons.add(genremup);
         genreButtons.add(genremdown);
         genreButtons.add(genrelup);
@@ -470,8 +559,20 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         });
         JButton periodlup = new JButton(new ImageIcon(homeDir + "/resources/level_up_small.png"));
         periodlup.setPreferredSize(new Dimension(25,25));
+        periodlup.addMouseListener(new MouseAdapter() {
+            public void mouseClicked(MouseEvent me)
+            {
+                updatePreferencesList("Period","Lup");
+            }
+        });
         JButton periodldown = new JButton(new ImageIcon(homeDir + "/resources/level_down_small.png"));
         periodldown.setPreferredSize(new Dimension(25,25));
+        periodldown.addMouseListener(new MouseAdapter() {
+            public void mouseClicked(MouseEvent me)
+            {
+                updatePreferencesList("Period","Ldown");
+            }
+        });
         periodButtons.add(periodmup);
         periodButtons.add(periodmdown);
         periodButtons.add(periodlup);
@@ -546,25 +647,30 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
     {
         int[] selections;
         ListModel lm;
+        Hashtable newRatings;
         if(type.equals("Song"))
         {
             selections = songChoice.getSelectedIndices();
             lm = songChoice.getModel();
+            newRatings = songRatings;
         }
         else if(type.equals("Singer"))
         {
             selections = singerChoice.getSelectedIndices();
             lm = singerChoice.getModel();
+            newRatings = singerRatings;
         }
         else if(type.equals("Genre"))
         {
             selections = genreChoice.getSelectedIndices();
             lm = genreChoice.getModel();
+            newRatings = genreRatings;
         }
         else if(type.equals("Period"))
         {
             selections = periodChoice.getSelectedIndices();
             lm = periodChoice.getModel();
+            newRatings = periodRatings;
         }
         else
             return;
@@ -627,6 +733,20 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
                 {
                     Object selem = elements.remove(selections[i]);
                     elements.insertElementAt(selem,selections[i]-1);
+                    int rat;
+                    int ratl = (Integer) newRatings.get(elements.elementAt(selections[i]));
+                    int rath;
+                    if(selections[i] == 1)
+                        rath = ratl+1;
+                    else
+                        rath = (Integer) newRatings.get(elements.elementAt(selections[i]-2));
+                    if(rath > ratl)
+                        rat = ratl+1;
+                    else
+                        rat = ratl;
+                    if(higherLevel(rat,ratl))
+                        rat = ratl;
+                    newRatings.put(selem,rat);
                 }
             }
         }
@@ -638,13 +758,27 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
                 {
                     Object selem = elements.remove(selections[i]);
                     elements.insertElementAt(selem,selections[i]+1);
+                    int rat;
+                    int rath = (Integer) newRatings.get(elements.elementAt(selections[i]));
+                    int ratl;
+                    if(selections[i] == elements.size()-1)
+                        ratl = rath-1;
+                    else
+                        ratl = (Integer) newRatings.get(elements.elementAt(selections[i]+2));
+                    if(ratl < rath)
+                        rat = rath-1;
+                    else
+                        rat = rath;
+                    if(lowerLevel(rat,rath))
+                        rat = rath;
+                    newRatings.put(selem,rat);
                 }
             }
         }
         if(type.equals("Song"))
         {
             songChoice = new JList(elements);
-            //songChoice.setCellRenderer(new listRender(songChoice.getModel(),songRatings));
+            songChoice.setCellRenderer(new listRender(songChoice.getModel(),songRatings));
             songChoice.setSelectedIndices(selIndices);
             songp.remove(songpane);
             songp.setVisible(false);
@@ -657,6 +791,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         else if(type.equals("Singer"))
         {
             singerChoice = new JList(elements);
+            singerChoice.setCellRenderer(new listRender(singerChoice.getModel(),singerRatings));
             singerChoice.setSelectedIndices(selIndices);
             singerp.remove(singerpane);
             singerp.setVisible(false);
@@ -669,6 +804,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         else if(type.equals("Genre"))
         {
             genreChoice = new JList(elements);
+            genreChoice.setCellRenderer(new listRender(genreChoice.getModel(),genreRatings));
             genreChoice.setSelectedIndices(selIndices);
             genrep.remove(genrepane);
             genrep.setVisible(false);
@@ -681,7 +817,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         else if(type.equals("Period"))
         {
             periodChoice = new JList(elements);
-            //periodChoice.setCellRenderer(new listRender(periodChoice.getModel(),periodRatings));
+            periodChoice.setCellRenderer(new listRender(periodChoice.getModel(),periodRatings));
             periodChoice.setSelectedIndices(selIndices);
             periodp.remove(periodpane);
             periodp.setVisible(false);
