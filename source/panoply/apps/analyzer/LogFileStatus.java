@@ -11,10 +11,10 @@ public class LogFileStatus implements Serializable{
 	 */
 	private static final long serialVersionUID = 4681399069243862533L;
 	
-	public SphereID sphereID = null;
+	public SphereID ownerSphereID = null;
 	public String logDirName = null;
-	public Vector<LogFileDes> logFileDes = null;
-	public Vector<LogFileDes> relFileDes = null;
+	public Vector<PanoplyLogFragmentDescriptor> logFileDes = null;
+	public Vector<PanoplyLogFragmentDescriptor> relFileDes = null;
 	
 
 	/*
