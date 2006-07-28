@@ -11,6 +11,8 @@ import java.awt.GridLayout;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.event.WindowEvent;
+import java.awt.event.WindowListener;
 import java.io.EOFException;
 import java.io.File;
 import java.io.FileInputStream;
@@ -67,8 +69,7 @@ import panoply.utils.debug.Debug;
  * The current status (characteristics of music being played) is also displayed in some suitable form for the guest to
  * inspect, monitor, and observe changes triggered by their preferences.
  * 
- * TODO
- * Add actions to 'Update Preferences' (possibly also store in the local file) and 'Force Play Attempt' buttons.
+ * TODO: Fill in code in the methods that get triggered through the two bottom buttons (Discuss with others).
  */
 public class GuestPreferencesGUI extends SphereApp implements Runnable
 {
@@ -77,6 +78,8 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
     static final int DEFAULT_L2 = 1;
     static final int DEFAULT_L3 = 2;
     JFrame prefIface;
+    JFrame jpm = new JFrame("Save");
+    JFrame jpu;
     JList songChoice;
     JScrollPane songpane;
     JPanel songp;
@@ -235,12 +238,83 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         }
     }
     
+    void savePreferencesLocally()
+    {
+        
+    }
+    
+    void sendPreferencesToMaster()
+    {
+        
+    }
+    
+    void sendPrioritySuggestion()
+    {
+        
+    }
+    
     public void init()
     {
         String homeDir = SpherePrefs.getProperty("HomeDirectory");
+        JFrame.setDefaultLookAndFeelDecorated(true);
         prefIface = new JFrame("Party Music: View and Preferences");
+        prefIface.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
         prefIface.setPreferredSize(new Dimension(1250,600));
-        //prefIface.setLayout(new GridLayout(2,1));
+        prefIface.addWindowListener(new WindowListener() {
+            public void windowClosing(WindowEvent e)
+            {
+                jpm.addWindowListener(new WindowListener() {
+                    public void windowOpened(WindowEvent e) {}
+                    public void windowClosing(WindowEvent e) {}
+                    public void windowClosed(WindowEvent e) {}
+                    public void windowIconified(WindowEvent e) {}
+                    public void windowDeiconified(WindowEvent e) {}
+                    public void windowActivated(WindowEvent e) {}
+                    public void windowDeactivated(WindowEvent e) {}
+                });
+                JLabel jl = new JLabel("Save Preferences?"); 
+                JButton ok = new JButton("OK");
+                ok.addMouseListener(new MouseAdapter() {
+                   public void mouseClicked(MouseEvent me)
+                   {
+                       savePreferencesLocally();
+                       jpm.setVisible(false);
+                       prefIface.setVisible(false);
+                       shutdownSphere();
+                       System.exit(0);
+                   }
+                });
+                JButton cancel = new JButton("Cancel");
+                cancel.addMouseListener(new MouseAdapter() {
+                    public void mouseClicked(MouseEvent me)
+                    {
+                        jpm.setVisible(false);
+                        prefIface.setVisible(false);
+                        shutdownSphere();
+                        System.exit(0);
+                    }
+                 });
+                jpm.setLayout(new BorderLayout());
+                JPanel top = new JPanel();
+                top.add(jl);
+                jpm.add(top,BorderLayout.CENTER);
+                JPanel bot = new JPanel();
+                bot.add(ok);
+                bot.add(cancel);
+                jpm.add(bot,BorderLayout.PAGE_END);
+                jpm.pack();
+                int posX = (prefIface.getHeight() - 100)/2 + prefIface.getX();
+                int posY = (prefIface.getWidth() - 200)/2 + prefIface.getY();
+                jpm.setBounds(posY, posX, 200, 100);
+                jpm.setVisible(true);
+            }
+            public void windowClosed(WindowEvent e) {}
+            public void windowIconified(WindowEvent e) {}
+            public void windowDeiconified(WindowEvent e) {}
+            public void windowOpened(WindowEvent e) {}
+            public void windowActivated(WindowEvent e) {}
+            public void windowDeactivated(WindowEvent e) {}
+        });
         prefIface.setLayout(new BorderLayout());
         JPanel currMusic = new JPanel(true);
         currMusicText = new JTextPane();
@@ -633,8 +707,63 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         prefIface.add(lowerp,BorderLayout.CENTER);
         JPanel playp = new JPanel(true);
         JButton updb = new JButton("Update Preferences");
+        updb.addMouseListener(new MouseAdapter() {
+           public void mouseClicked(MouseEvent me)
+           {
+               jpu = new JFrame("Save/Send");
+               jpu.addWindowListener(new WindowListener() {
+                   public void windowOpened(WindowEvent e) {}
+                   public void windowClosing(WindowEvent e) {}
+                   public void windowClosed(WindowEvent e) {}
+                   public void windowIconified(WindowEvent e) {}
+                   public void windowDeiconified(WindowEvent e) {}
+                   public void windowActivated(WindowEvent e) {}
+                   public void windowDeactivated(WindowEvent e) {}
+               });
+               JButton save = new JButton("Save Locally");
+               save.addMouseListener(new MouseAdapter() {
+                  public void mouseClicked(MouseEvent me)
+                  {
+                      savePreferencesLocally();
+                      jpu.setVisible(false);
+                  }
+               });
+               JButton send = new JButton("Send to Master");
+               send.addMouseListener(new MouseAdapter() {
+                   public void mouseClicked(MouseEvent me)
+                   {
+                       sendPreferencesToMaster();
+                       jpu.setVisible(false);
+                   }
+                });
+               JButton both = new JButton("Save and Send");
+               both.addMouseListener(new MouseAdapter() {
+                   public void mouseClicked(MouseEvent me)
+                   {
+                       savePreferencesLocally();
+                       sendPreferencesToMaster();
+                       jpu.setVisible(false);
+                   }
+                });
+               jpu.setLayout(new GridLayout(3,1));
+               jpu.add(save);
+               jpu.add(send);
+               jpu.add(both);
+               jpu.pack();
+               int posX = (prefIface.getHeight() - 150)/2 + prefIface.getX();
+               int posY = (prefIface.getWidth() - 150)/2 + prefIface.getY();
+               jpu.setBounds(posY, posX, 150, 150);
+               jpu.setVisible(true);
+           }
+        });
         playp.add(updb);
         JButton playb = new JButton("Force Play Attempt");
+        playb.addMouseListener(new MouseAdapter() {
+           public void mouseClicked(MouseEvent me)
+           {
+               sendPrioritySuggestion();
+           }
+        });
         playp.add(playb);
         prefIface.add(playp,BorderLayout.PAGE_END);
         prefIface.pack();
