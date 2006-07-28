@@ -13,6 +13,7 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
+import java.io.DataOutputStream;
 import java.io.EOFException;
 import java.io.File;
 import java.io.FileInputStream;
@@ -240,7 +241,48 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
     
     void savePreferencesLocally()
     {
-        
+        // One way of saving preferences here is to do an average of the ratings for every metadata item.
+        String prefDump = "";
+        String mediaPrefFile = SpherePrefs.getProperty("MediaPrefs","PanoplyMediaPrefs.new");
+        try{
+            FileOutputStream fos = new FileOutputStream(mediaPrefFile,false);
+            DataOutputStream dos = new DataOutputStream(fos);
+            for(int i=0;i<metaData.size();i++)
+            {
+                MediaMetaData mmd = (MediaMetaData) metaData.elementAt(i);
+                int songRating = (level1 + level2)/2;
+                int singerRating = (level1 + level2)/2;
+                int genreRating = (level1 + level2)/2;
+                int periodRating = (level1 + level2)/2;
+                int toneRating = (level1 + level2)/2;
+                Object oname = songRatings.get(mmd.name);
+                Object osinger = songRatings.get(mmd.name);
+                Object ogenre = songRatings.get(mmd.name);
+                Object operiod = songRatings.get(mmd.name);
+                Object otone = songRatings.get(mmd.name);
+                if(oname != null)
+                    songRating = (Integer) oname;
+                if(osinger != null)
+                    singerRating = (Integer) osinger;
+                if(ogenre != null)
+                    genreRating = (Integer) ogenre;
+                if(operiod != null)
+                    periodRating = (Integer) operiod;
+                if(otone != null)
+                    toneRating = (Integer) otone;
+                int averageRating = (songRating + singerRating + genreRating + periodRating + toneRating)/5;
+                if(oname == null && osinger == null && ogenre == null && operiod == null && otone == null)
+                    averageRating = (Integer) prefMap.elementAt(i);
+                prefDump = mmd.filename + ";" + averageRating;
+                if(i > 0)
+                    prefDump = "\n" + prefDump;
+                dos.write(prefDump.getBytes());
+            }
+        } catch(FileNotFoundException fnfe) {
+            fnfe.printStackTrace();
+        } catch(IOException ioe) {
+            ioe.printStackTrace();
+        }
     }
     
     void sendPreferencesToMaster()
