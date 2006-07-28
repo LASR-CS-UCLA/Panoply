@@ -8,11 +8,14 @@ import panoply.apps.smartparty.GuestPreferencesGUI;
 import panoply.event.EventMatcher;
 import panoply.event.RegistryEvent;
 import panoply.sphere.SphereApp;
+import panoply.sphere.SpherePrefs;
+
+import analyzer.utils.*;
 
 public class LogViewer extends SphereApp implements Runnable{
 	static String ModuleName = "LogViewer";
 	LinkedBlockingQueue eventQueue;
-	JFrame logViewerFrame;
+	LogViewerFrame logViewerFrame;
 
 	public LogViewer(){
         super();
@@ -27,12 +30,10 @@ public class LogViewer extends SphereApp implements Runnable{
         sendMyEvent(new RegistryEvent(ed));
 		new Thread(this).start();
 
-		logViewerFrame = new JFrame("Log Viewer");
-		logViewerFrame.setPreferredSize(new Dimension(1250,600));
-        //prefIface.setLayout(new GridLayout(2,1));
-		logViewerFrame.setLayout(new BorderLayout());
-		logViewerFrame.pack();
-        logViewerFrame.setVisible(true);
+		logViewerFrame = new LogViewerFrame();
+		String defaultLogDirName = SpherePrefs.getProperty(LogCollector.COLLECTED_LOG_DIR_STRING_TAG,
+                LogCollector.DEFAULT_COLLECTED_LOG_DIR);
+		logViewerFrame.setLogDirName(defaultLogDirName);
 	}
 	
 	public void run(){
