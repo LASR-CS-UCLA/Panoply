@@ -68,9 +68,7 @@ import panoply.utils.debug.Debug;
  * inspect, monitor, and observe changes triggered by their preferences.
  * 
  * TODO
- * 1. Modify 'updatePreferences(...)' so that colors on list elements are suitably modified.
- * 2. Add mouse listeners to remaining buttons (+ and -).
- * 3. Add actions to 'Update Preferences' (possibly also store in the local file) and 'Force Play Attempt' buttons.
+ * Add actions to 'Update Preferences' (possibly also store in the local file) and 'Force Play Attempt' buttons.
  */
 public class GuestPreferencesGUI extends SphereApp implements Runnable
 {
@@ -221,9 +219,9 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
     {
         if(rt.size() != md.size())
             return;
-        for(int i=0;i<rt.size()-1;i++)
+        for(int i=0;i<md.size()-1;i++)
         {
-            for(int j=0;j<rt.size()-i-1;j++)
+            for(int j=0;j<md.size()-i-1;j++)
             {
                 Object o1 = md.elementAt(j);
                 Object o2 = md.elementAt(j+1);
@@ -698,6 +696,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
                     newsel[i-count] = selections[i];
                     selIndices[i] = selections[i]-1;
                 }
+            selections = newsel;
         }
         else if(btype.equals("Down"))
         {
@@ -723,8 +722,8 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
                     newsel[i] = selections[i];
                     selIndices[i] = selections[i]+1;
                 }
+            selections = newsel;
         }
-        selections = newsel;
         if(btype.equals("Up"))
         {
             for(int i=0;i<selections.length;i++)
@@ -761,7 +760,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
                     int rat;
                     int rath = (Integer) newRatings.get(elements.elementAt(selections[i]));
                     int ratl;
-                    if(selections[i] == elements.size()-1)
+                    if(selections[i] == elements.size()-2)
                         ratl = rath-1;
                     else
                         ratl = (Integer) newRatings.get(elements.elementAt(selections[i]+2));
@@ -775,6 +774,69 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
                 }
             }
         }
+        else if(btype.equals("Lup"))
+        {
+            for(int i=0;i<selections.length;i++)
+            {
+                Object selem = elements.remove(selections[i]);
+                int rat = (Integer) newRatings.get(selem);
+                int level;
+                if(rat < level1)
+                    level = level1;
+                else if(rat < level2)
+                    level = level2;
+                else if(rat < level3)
+                    level = level3;
+                else
+                    level = level3 + 1;
+                if(level <= level3)
+                {
+                    int count = 0;
+                    while(count < elements.size() && (Integer)newRatings.get(elements.elementAt(count)) >= level)
+                        count++;
+                    elements.insertElementAt(selem,count);
+                    selIndices[i] = count;
+                    newRatings.put(elements.elementAt(count),level);
+                }
+                else
+                {
+                    elements.insertElementAt(selem,selections[i]);
+                    selIndices[i] = selections[i];
+                }
+            }
+        }
+        else if(btype.equals("Ldown"))
+        {
+            for(int i=selections.length-1;i>=0;i--)
+            {
+                Object selem = elements.remove(selections[i]);
+                int rat = (Integer) newRatings.get(selem);
+                int level;
+                if(rat < level1)
+                    level = level1 - 1;
+                else if(rat < level2)
+                    level = level1;
+                else if(rat < level3)
+                    level = level2;
+                else
+                    level = level3;
+                if(level >= level1)
+                {
+                    int count = 0;
+                    while(count < elements.size() && (Integer)newRatings.get(elements.elementAt(count)) >= level)
+                        count++;
+                    elements.insertElementAt(selem,count);
+                    selIndices[i] = count;
+                    newRatings.put(elements.elementAt(count),level-1);
+                }
+                else
+                {
+                    elements.insertElementAt(selem,selections[i]);
+                    selIndices[i] = selections[i];
+                }
+            }
+        }
+        sortByRatings(elements,newRatings);
         if(type.equals("Song"))
         {
             songChoice = new JList(elements);
