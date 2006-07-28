@@ -1204,7 +1204,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         if(ranges != null)
         {
             StringTokenizer st = new StringTokenizer(ranges,",");
-            assert(st.countTokens() != 3);
+            assert(st.countTokens() == 3);
             level1 = Integer.parseInt(st.nextToken());
             level2 = Integer.parseInt(st.nextToken());
             level3 = Integer.parseInt(st.nextToken());
