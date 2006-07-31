@@ -1,0 +1,48 @@
+package panoply.apps.analyzer;
+
+import java.util.Vector;
+
+public class PanoplyLogDescriptor {
+	String vmID;
+	
+	
+	Vector<PanoplyLogFragmentDescriptor> logFragmentDescriptorList;
+	
+	public PanoplyLogDescriptor(String vmid) {
+		logFragmentDescriptorList = new Vector<PanoplyLogFragmentDescriptor>();
+		setVMID(vmid);
+	}
+	
+	public long getFragmentCount() {
+		return logFragmentDescriptorList.size();
+	}
+	
+	public PanoplyLogFragmentDescriptor getFragmentAt(int i){
+		return logFragmentDescriptorList.get(i);
+	}
+	
+	/**
+	 * @param lfd
+	 * 		PRE: this lfd fragement belong to this Log (with same vmid)
+	 * This will add the fragment into sorted order
+	 */
+	public void addFragment(PanoplyLogFragmentDescriptor lfd){
+		if (lfd==null) return;
+		for (int i=0; i<logFragmentDescriptorList.size(); i++){
+			if (logFragmentDescriptorList.get(i).startEntry>lfd.startEntry) {
+				logFragmentDescriptorList.add(i, lfd);
+				return;
+			}
+		}
+		// add to the end
+		logFragmentDescriptorList.add(lfd);
+	}
+	
+	public void setVMID(String vmid){
+		vmID = vmid;
+	}
+	
+	public String getVMID(){
+		return vmID;
+	}
+}

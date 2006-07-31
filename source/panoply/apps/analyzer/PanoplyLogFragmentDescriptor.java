@@ -10,4 +10,18 @@ public class PanoplyLogFragmentDescriptor extends LogFragmentDescriptor{
 	 */
 	private static final long serialVersionUID = 581041405847689589L;
 	public SphereID sphereOwner = null;
+	
+	private String vmID;
+	
+	public PanoplyLogFragmentDescriptor(){
+		vmID = null;
+	}
+	
+	public String getVMID() {
+		return vmID;
+	}
+	
+	public void setVMID(String vmid){
+		vmID = vmid;
+	}
 }
