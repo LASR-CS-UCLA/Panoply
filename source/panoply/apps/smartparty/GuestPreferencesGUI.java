@@ -726,7 +726,10 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
                 totval = totval + val;
             }
         }
-        js = new JSlider(JSlider.VERTICAL,0,100,totval/tones.size());
+        int deftone = 50;
+        if(tones.size() > 0)
+            deftone = totval/tones.size();
+        js = new JSlider(JSlider.VERTICAL,0,100,deftone);
         js.setOrientation(JSlider.VERTICAL);
         js.setPaintLabels(true);
         js.setPaintTicks(true);
