@@ -29,7 +29,7 @@ public class PanoplyLogDescriptor {
 	public void addFragment(PanoplyLogFragmentDescriptor lfd){
 		if (lfd==null) return;
 		for (int i=0; i<logFragmentDescriptorList.size(); i++){
-			if (logFragmentDescriptorList.get(i).startEntry>lfd.startEntry) {
+			if (logFragmentDescriptorList.get(i).headerFile.partIndex>lfd.headerFile.partIndex) {
 				logFragmentDescriptorList.add(i, lfd);
 				return;
 			}

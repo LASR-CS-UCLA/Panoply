@@ -133,7 +133,7 @@ public class LogViewerFrame extends JFrame {
 		logDescriptorTextArea.append("Total Fragement = "+ld.getFragmentCount()+"\n");
 		for (int i=0; i<ld.getFragmentCount(); i++){
 			PanoplyLogFragmentDescriptor lfd = ld.getFragmentAt(i);
-			logDescriptorTextArea.append("Fragment "+i+": "+lfd.startEntry+" to "+lfd.endEntry+"\n");
+			logDescriptorTextArea.append("Fragment "+lfd.headerFile.partIndex+": "+lfd.headerFile.numEntryWrittenBefore+" ("+lfd.startEntry+" to "+lfd.endEntry+")\n");
 		}
 	}
 	
