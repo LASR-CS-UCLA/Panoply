@@ -980,7 +980,7 @@ class ConnectThread implements Runnable {
 				rm.sphereNegThreads.remove(sh.getSphereid());
 				if (Debug.on)
 					Debug.println("ConnectThread", Debug.EXTRAINFO,
-							"Removed connect thread ID" + sh.sphereid);
+							"Removed connect thread ID " + sh.sphereid);
 			
             }
         }
