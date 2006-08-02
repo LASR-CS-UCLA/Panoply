@@ -5,12 +5,17 @@ import java.util.Vector;
 import panoply.sphere.SphereID;
 
 public class MediaSuggestion implements Serializable {
+	
 	Vector<String> suggestion;
 	SphereID producerid;
+	int suggestionType;
 	
-	public MediaSuggestion(Vector sugg, SphereID pid) {
+
+	
+	public MediaSuggestion(Vector sugg, SphereID pid, int type) {
 		suggestion = sugg;
 		producerid = pid;
+		suggestionType = type;
 	}
 	
 	public String toString() {

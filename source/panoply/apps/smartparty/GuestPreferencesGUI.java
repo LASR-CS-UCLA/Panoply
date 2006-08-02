@@ -1236,7 +1236,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
     public void run()
     {
         Event mevt = new Event(new EventType(EventType.APPLICATION),new EventSubType(EventSubType.REQUEST));
-        mevt.setUserType(SmartPartyLocationApplication.mediaView);
+        mevt.setUserType(SmartPartyConstants.mediaView);
         sendMyEvent(mevt);
         while(true)
         {

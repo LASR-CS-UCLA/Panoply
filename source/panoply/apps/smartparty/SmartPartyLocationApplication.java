@@ -16,11 +16,13 @@ import java.util.concurrent.LinkedBlockingQueue;
 import panoply.event.DirectedEvent;
 import panoply.event.Event;
 import panoply.event.EventMatcher;
+import panoply.event.EventReceiver;
 import panoply.event.EventSubType;
 import panoply.event.EventType;
 import panoply.event.MembershipQueryEvent;
 import panoply.event.RegistryEvent;
 import panoply.event.scopes.TtlEventScope;
+import panoply.event.scopes.TypeSeeking;
 import panoply.sphere.SphereApp;
 import panoply.sphere.SphereHandle;
 import panoply.sphere.SphereID;
@@ -37,11 +39,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	public static int SEARCHTIMEOUT = 5000;
 	public static int DELIVERYTIMEOUT = 5000;
 	static String moduleName = "SmartPartyLocationApplication";
-	static String mediaSuggestion = "MediaSuggestion";
-	static String mediaDelivery = "MediaDelivery";
-	static String mediaSearch = "MediaSearch";
-    static String mediaView = "MediaView";
-	static String mediaControl = "MediaControl";
+
 	LinkedList songs = new LinkedList();
 	Vector suggestions = new Vector();
 	Vector searchResults = new Vector();
@@ -97,7 +95,10 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	
 	 /* Wait for Users 
 	 * If # of users > 0:
-	 * 		1: ask users for song sugesstions
+	 * 		1: ask users for song suggestions
+	 * 		"MediaGenreSuggestion"
+	 * 			-REQUEST
+	 * 			-RESPONSE
 	 * 		"MediaSuggestion" Event
 	 * 			-REQUEST
 	 * 			-RESPONSE
@@ -175,16 +176,16 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 						//evt.dumpPath();
 						String userType = evt.getUserType();
 						assert(userType!=null);
-						if(userType.equals(mediaSuggestion)) handleMediaSuggestions(evt);
-						else if(userType.equals(mediaSearch)) handleMediaSearchResponse(evt);
-					    else if(userType.equals(mediaDelivery)) handleMediaDeliveryResponse(evt);
-                        else if(userType.equals(mediaView) && evt.getSubTypeVal() == EventSubType.REQUEST) {
+						if(userType.equals(SmartPartyConstants.mediaSuggestion)) handleMediaSuggestions(evt);
+						else if(userType.equals(SmartPartyConstants.mediaSearch)) handleMediaSearchResponse(evt);
+					    else if(userType.equals(SmartPartyConstants.mediaDelivery)) handleMediaDeliveryResponse(evt);
+                        else if(userType.equals(SmartPartyConstants.mediaView) && evt.getSubTypeVal() == EventSubType.REQUEST) {
                             Event mevt = new Event(new EventType(EventType.APPLICATION), new EventSubType(EventSubType.UPDATE));
                             mevt.setUserType("MediaView");
                             mevt.setAttachment(new MediaMetaData("media/" + currentlyPlayingSong, true));
                             sendMyEvent(mevt);
                         }
-                        else if(userType.equals(mediaControl)) handleMediaControlEvent(evt);
+                        else if(userType.equals(SmartPartyConstants.mediaControl)) handleMediaControlEvent(evt);
 					    else if (Debug.on)
 							Debug.println(moduleName,Debug.WARNING,"Received unhandled event " + evt);
 					}
@@ -258,12 +259,10 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 			if(needsNewSong && !waitingForSuggestions) {
 				suggestions = new Vector();
 				searchResults = new Vector();
-				Event msr = new Event();
-				msr.setType(EventType.APPLICATION);
-				msr.setSubType(EventSubType.REQUEST);
-				msr.setUserType(mediaSuggestion);
-				msr.setAttachment(history);
-				//msr.setScope(new TtlEventScope(1)); 
+				MediaSuggestionEvent msr = new MediaSuggestionEvent(history,SmartPartyConstants.GENRE);
+				
+				//msr.setScope(new TtlEventScope(1));
+				msr.setScope(new TypeSeeking(EventReceiver.DEVICE_SPHERE,new int[]{EventReceiver.LOCATION_SPHERE}));
 		        sendMyEvent (msr);
 				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Requesting suggestions for playlist");
 				System.out.println(getLocalSphereID() +": Requesting suggestions for playlist");
@@ -326,7 +325,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				Event msr = new Event();
 				msr.setType(EventType.APPLICATION);
 				msr.setSubType(EventSubType.REQUEST);
-				msr.setUserType(mediaSearch);
+				msr.setUserType(SmartPartyConstants.mediaSearch);
 				
 				//Suggestions are empty (presumably, due to history conflict?)
 				if(mediaTitle.suggestion.size()==0) { 
@@ -397,7 +396,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				Event msr = new Event();
 				msr.setType(EventType.APPLICATION);
 				msr.setSubType(EventSubType.REQUEST);
-				msr.setUserType(mediaDelivery);
+				msr.setUserType(SmartPartyConstants.mediaDelivery);
 				msr.setAttachment(mediaTitle);
 				msr.setScope(new TtlEventScope(1));
 				DirectedEvent de = new DirectedEvent(msr,mediaSource);

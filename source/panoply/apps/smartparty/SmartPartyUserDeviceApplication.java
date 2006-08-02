@@ -102,9 +102,9 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 				EventType.LOCATION,EventType.MEMBERSHIP
 		}, new String[] {
         SmartPartyMasterApplication.UPDATEDB_EVENT,
-        SmartPartyLocationApplication.mediaDelivery,
-        SmartPartyLocationApplication.mediaSearch,
-        SmartPartyLocationApplication.mediaSuggestion
+        SmartPartyConstants.mediaDelivery,
+        SmartPartyConstants.mediaSearch,
+        SmartPartyConstants.mediaSuggestion
         });            
         sendMyEvent (new RegistryEvent(ed)); 
 		Thread t = new Thread(this,"SmartPartyUserDeviceApplication");
@@ -146,12 +146,14 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 					if(evt.getTypeVal() == EventType.APPLICATION) {
 						if(SmartPartyMasterApplication.UPDATEDB_EVENT.equals(evt.getUserType())) {
 							handleUpdateMapEvent (evt);
-						} else if(SmartPartyLocationApplication.mediaDelivery.equals(evt.getUserType())) {
+						} else if(SmartPartyConstants.mediaDelivery.equals(evt.getUserType())) {
 							handleMediaDeliveryEvent(evt);
-						} else if(SmartPartyLocationApplication.mediaSearch.equals(evt.getUserType())) {
+						} else if(SmartPartyConstants.mediaSearch.equals(evt.getUserType())) {
 							handleMediaSearchEvent(evt);
-						} else if(SmartPartyLocationApplication.mediaSuggestion.equals(evt.getUserType())) {
+						} else if(SmartPartyConstants.mediaSuggestion.equals(evt.getUserType())) {
 							handleMediaSuggestionEvent(evt);
+						} else {
+							System.err.println("Got unknown event " + evt);
 						}
 					}
 				}
@@ -294,11 +296,11 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 	protected void handleMediaSuggestionEvent(Event evt) {
 		Hashtable history = (Hashtable) evt.getAttachment();
 		int numSuggestions = 3;
-		MediaSuggestion ms = new MediaSuggestion(mprefs.getSuggestions(history,numSuggestions),getLocalSphereID());
+		MediaSuggestion ms = new MediaSuggestion(mprefs.getSuggestions(history,numSuggestions),getLocalSphereID(),SmartPartyConstants.GENRE);
 		Event msresponse = new Event();
 		msresponse.setType(EventType.APPLICATION);
 		msresponse.setSubType(EventSubType.RESPONSE);
-		msresponse.setUserType(SmartPartyLocationApplication.mediaSuggestion);
+		msresponse.setUserType(SmartPartyConstants.mediaSuggestion);
 		msresponse.setScope(new TtlEventScope(1));
 		msresponse.setAttachment(ms);
 		evt.resetVisit(); //reset the event
@@ -314,7 +316,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 		if(evt.getSubTypeVal() == EventSubType.REQUEST)
         {
             Event outEvt = new Event(new EventType(EventType.APPLICATION),new EventSubType(EventSubType.RESPONSE));
-            outEvt.setUserType(SmartPartyLocationApplication.mediaDelivery);
+            outEvt.setUserType(SmartPartyConstants.mediaDelivery);
 		    String mediaDescriptor = evt.getAttachment().toString();
             String media = mapDescToMedia(mediaDescriptor);
             if(media == null)
@@ -371,7 +373,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                             v.addElement(i);    // Sequence number
                             v.addElement(mediaBytes);
                             outEvt = new Event(new EventType(EventType.APPLICATION),new EventSubType(EventSubType.RESPONSE));
-                            outEvt.setUserType(SmartPartyLocationApplication.mediaDelivery);
+                            outEvt.setUserType(SmartPartyConstants.mediaDelivery);
                             outEvt.setAttachment(v);
 							outEvt.setScope(new TtlEventScope(1));
 							DirectedEvent de = new DirectedEvent(outEvt,returnPath);
@@ -422,7 +424,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 			response = new Event();
 			response.setType(EventType.APPLICATION);
 			response.setSubType(EventSubType.RESPONSE);
-			response.setUserType(SmartPartyLocationApplication.mediaSearch);
+			response.setUserType(SmartPartyConstants.mediaSearch);
 			response.setAttachment(mediaTitle);
 			response.setScope(new TtlEventScope(1));
 			return response;
