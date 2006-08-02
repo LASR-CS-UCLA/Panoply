@@ -1,7 +1,6 @@
 package panoply.apps.analyzer;
 
 import java.util.concurrent.LinkedBlockingQueue;
-import analyzer.trace.PanoplyTraceLogger;
 import panoply.event.Event;
 import panoply.event.DirectedEvent;
 import panoply.event.EventMatcher;

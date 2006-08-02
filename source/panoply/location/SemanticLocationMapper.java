@@ -25,6 +25,7 @@ import org.placelab.core.BeaconMeasurement;
 import org.placelab.core.BeaconReading;
 import org.placelab.core.WiFiReading;
 
+import panoply.apps.analyzer.PanoplyTraceLogger;
 import panoply.event.*;
 import panoply.sphere.*;
 import panoply.utils.BeaconReadingBuffer;

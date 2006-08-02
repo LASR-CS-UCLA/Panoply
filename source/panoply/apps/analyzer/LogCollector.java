@@ -2,8 +2,6 @@ package panoply.apps.analyzer;
 
 import java.io.File;
 import java.util.concurrent.LinkedBlockingQueue;
-import java.util.HashMap;
-import java.util.Vector;
 import java.util.*;
 
 import panoply.event.*;

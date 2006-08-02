@@ -5,7 +5,7 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.PriorityBlockingQueue;
 import com.sun.org.apache.xalan.internal.xsltc.runtime.Hashtable;
 
-import analyzer.trace.PanoplyTraceLogger;
+import panoply.apps.analyzer.PanoplyTraceLogger;
 import panoply.event.*;
 import panoply.iface.Interface;
 import panoply.location.RawTextDatabase;

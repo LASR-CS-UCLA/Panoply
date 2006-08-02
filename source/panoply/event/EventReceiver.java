@@ -5,6 +5,7 @@ package panoply.event;
 
 import java.util.EventListener;
 
+import panoply.apps.analyzer.PanoplyTraceLogger;
 import panoply.sphere.SphereID;
 import analyzer.trace.*;
 

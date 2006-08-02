@@ -1,7 +1,7 @@
  package panoply.sphere;
 
 import java.util.Hashtable;
-import analyzer.trace.PanoplyTraceLogger;
+import panoply.apps.analyzer.PanoplyTraceLogger;
 import panoply.event.Event;
 import panoply.event.EventReceiver;
 import panoply.network.Network;

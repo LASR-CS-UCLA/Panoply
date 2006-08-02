@@ -2,7 +2,7 @@ package panoply.apps;
 
 import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
-import analyzer.trace.PanoplyTraceLogger;
+import panoply.apps.analyzer.PanoplyTraceLogger;
 import panoply.event.*;
 import panoply.iface.Interface;
 import panoply.sphere.*;

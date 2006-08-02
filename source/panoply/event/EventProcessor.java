@@ -7,12 +7,12 @@ package panoply.event;
 import java.util.*;
 import java.util.concurrent.*;
 import analyzer.event.AnalyzerEvent;
-import analyzer.trace.PanoplyTraceLogger;
 import analyzer.utils.StackOps;
 
 import analyzer.trace.*;
 import analyzer.event.*;
 
+import panoply.apps.analyzer.PanoplyTraceLogger;
 import panoply.sphere.SphereAppChannel;
 import panoply.sphere.SphereHandle;
 import panoply.sphere.SphereManager;

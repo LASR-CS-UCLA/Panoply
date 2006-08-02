@@ -1,8 +1,11 @@
 package analyzer.event;
 
+import java.util.*;
+
 public class AnalyzerEventType {
 	String type;					// type of this event
 	AnalyzerEventType subType;		// subtype
+	public static final String EVENT_SEPERATOR = "~"; 
 	
 	/*
 	 * Constructor
@@ -75,10 +78,20 @@ public class AnalyzerEventType {
 		else sb.append(type);
 		
 		if (subType != null) {
-			sb.append("~~");
+			sb.append(EVENT_SEPERATOR);
 			sb.append(subType.toString());
 		}
 		
 		return sb.toString();
+	}
+	
+	public static AnalyzerEventType parse(String s){
+		if ((s==null) || s.equals("")) return null;
+		StringTokenizer st = new StringTokenizer(s,EVENT_SEPERATOR);
+		while (st.hasMoreTokens()) {
+			AnalyzerEventType et = new AnalyzerEventType(st.nextToken());
+			
+		} 
+		return null;
 	}
 }
