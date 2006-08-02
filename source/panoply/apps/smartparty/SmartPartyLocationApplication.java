@@ -60,6 +60,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	static String currentSearchTitle;
 	Hashtable lastPicks = new Hashtable();
 	Vector members = new Vector();
+	Vector<SphereID> memberIDs = new Vector<SphereID>();
 	Timer timer = new Timer("SPLA Timer",true);
     static Hashtable mediaContentMap = new Hashtable();
 	
@@ -212,14 +213,17 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 			if(evt.getSubTypeVal() == EventSubType.RESPONSE) {	
 				SphereHandle [][]relations = (SphereHandle[][]) evt.attachment;
 					for(int j = 0; j<relations[1].length; j++) { 
-						if(!members.contains(relations[1][j]))
+						if(!members.contains(relations[1][j])) {
 							members.add(relations[1][j]);
+							memberIDs.add(relations[1][j].getSphereid());
+						}
 						//System.out.println("Members : " + members.size());
 						//System.out.println("Relation ("+i+","+j+"): "+relations[i][j]);
 					}
 			} else if(evt.getSubTypeVal() == EventSubType.REGISTER) {
 				//System.out.println(getLocalSphereID()+ " found a member " + evt.getAttachment());
 				members.add(evt.getAttachment());
+				memberIDs.add( ((SphereHandle) evt.getAttachment()).getSphereid());
 				System.out.println(getLocalSphereID()+ " Members : " + members.size());
 				System.out.println(getLocalSphereID() + ": waitingForSuggestions: " + waitingForSuggestions + ": waitingForSearchResults: " + waitingForSearchResults + ": waitingForDeliveryResponses: " +waitingForDeliveryResponse);
 			}
@@ -227,6 +231,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				boolean membersWasEmpty = members.size() == 0 ? true : false;
 				//System.out.println(getLocalSphereID() + " unregistering " + evt.getAttachment());
 				members.remove(evt.getAttachment());
+				memberIDs.remove (((SphereHandle) evt.getAttachment()).getSphereid());
 				System.out.println(getLocalSphereID() + " Members : " + members.size());
 				System.out.println(getLocalSphereID() + ": waitingForSuggestions: " + waitingForSuggestions + ": waitingForSearchResults: " + waitingForSearchResults + ": waitingForDeliveryResponses: " +waitingForDeliveryResponse);
 				if(members.size() == 0 && !membersWasEmpty) { //last member left
@@ -306,7 +311,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				requestMediaSearch(mediaTitle);
 				
 			} else { //add the suggestions
-				if(!members.contains(mediaSuggestionEvent.eventproducer)) {
+				if(!memberIDs.contains(mediaSuggestionEvent.eventproducer)) {
 					if(Debug.on) Debug.println(moduleName,Debug.INFO,"Dropping suggestion from  " + mediaSuggestionEvent.eventproducer + ", not in locale members");
 					return;
 				}
