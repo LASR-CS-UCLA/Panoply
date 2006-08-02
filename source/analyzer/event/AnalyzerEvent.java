@@ -61,7 +61,7 @@ public class AnalyzerEvent implements Serializable {
 	// this is for extra info
 	public long eventType = 0;				// type of this event
 	public long eventSubType = 0;			// subevent
-	Vector preCondEventByUserDefID = new Vector ();
+	Vector<String> preCondEventByUserDefID = new Vector<String>();
 	
 	/*
 	 * Event Status code
@@ -278,6 +278,11 @@ public class AnalyzerEvent implements Serializable {
 		writer.println ();
 	}
 	
+	/**
+	 * @param line
+	 * @param event: the returned value, will not be reset so make sure reset it before calling this method
+	 * @throws EventParsingException
+	 */
 	public static void parseEvent(String line, AnalyzerEvent event)
 				throws EventParsingException{
 		if (line==null) return;
@@ -290,6 +295,32 @@ public class AnalyzerEvent implements Serializable {
 				event.eventProducer = parseString(st);
 			} else if (EVENT_PRODUCER_TYPE_TAG.equals(tagName)){
 				event.eventProducerType = parseEventType(st);
+			} else if (EVENT_SENDER_TAG.equals(tagName)){
+				event.eventSender = parseString(st);
+			} else if (EVENT_SENDER_TYPE_TAG.equals(tagName)){
+				event.eventSenderType = parseEventType(st);
+			} else if (EVENT_RECEIVER_TAG.equals(tagName)){
+				event.eventReceiver = parseString(st);
+			} else if (EVENT_RECEIVER_TYPE_TAG.equals(tagName)){
+				event.eventReceiverType = parseEventType(st);
+			} else if (EVENT_FINAL_RECEIVER_TAG.equals(tagName)){
+				event.eventFinalReceiver = parseString(st);
+			} else if (EVENT_FINAL_RECEIVER_TYPE_TAG.equals(tagName)){
+				event.eventFinalReceiverType = parseEventType(st);
+			} else if (EVENT_STATUS_TAG.equals(tagName)){
+				event.eventStatus = parseLong(st);
+			} else if (ANALYZER_EVENT_TYPE_TAG.equals(tagName)){
+				event.analyzerEventType = parseEventType(st);
+			} else if (USER_DEF_ID_TAG.equals(tagName)){
+				event.userDefEventID = parseString(st);
+			} else if (EVENT_TYPE_TAG.equals(tagName)){
+				event.eventType = parseLong(st);
+			} else if (EVENT_SUB_TYPE_TAG.equals(tagName)){
+				event.eventSubType = parseLong(st);
+			} else if (SELF_GEN_EVENT_ID_TAG.equals(tagName)){
+				event.selfGenEventID = parseString(st);
+			} else if (PRE_COND_TAG.equals(tagName)){
+				event.preCondEventByUserDefID.add(parseString(st));
 			}
 		}
 	}

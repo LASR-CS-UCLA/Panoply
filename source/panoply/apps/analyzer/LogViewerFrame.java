@@ -96,7 +96,6 @@ public class LogViewerFrame extends JFrame {
         		200, 200);
         logFragmentList.setListData(new Vector(0));
         add(logFragmentScrollPane);
-        
 	}
 	
 	public void logDirButtonClicked(ActionEvent event){

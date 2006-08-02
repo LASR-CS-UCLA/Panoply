@@ -14,6 +14,7 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 	 * 
 	 */
 	private static final long serialVersionUID = -3630225727450832047L;
+	private static String ModuleName = "PanoplyAnalyzerEvent";
 	
 	public static String PANOPLY_EVENT = "panoplyevent";
 
@@ -30,7 +31,7 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 		super ();
 		
 		if (panoplyEvent==null){
-			if (Debug.on) Debug.print("AnalyzerEvent",Debug.WARNING, "*** Can NOT accept NULL panoply event as param");
+			if (Debug.on) Debug.print(ModuleName,Debug.WARNING, "*** Can NOT accept NULL panoply event as param");
 			return;
 		}
 		
@@ -82,7 +83,7 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 		super ();
 		
 		if (panoplyEvent==null){
-			if (Debug.on) Debug.print("AnalyzerEvent",Debug.WARNING, "*** Can NOT accept NULL panoply event as param");
+			if (Debug.on) Debug.print(ModuleName ,Debug.WARNING, "*** Can NOT accept NULL panoply event as param");
 			return;
 		}
 		
@@ -132,7 +133,7 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 		super ();
 		
 		if (panoplyEvent==null){
-			if (Debug.on) Debug.print("AnalyzerEvent",Debug.WARNING, "*** Can NOT accept NULL panoply event as param");
+			if (Debug.on) Debug.print(ModuleName, Debug.WARNING, "Can NOT accept NULL panoply event as param");
 			return;
 		}
 		
@@ -188,10 +189,22 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 	 */
 	public void addPreCondPanoplyEvent (panoply.event.Event panoplyEvent) {
 		if (panoplyEvent==null){
-			if (Debug.on) Debug.print("AnalyzerEvent",Debug.WARNING, "*** Can NOT accept NULL panoply event as param for addPreCondPanoplyEvent");
+			if (Debug.on) Debug.print(ModuleName, Debug.WARNING, "Can NOT accept NULL panoply event as param for addPreCondPanoplyEvent");
 			return;
 		}
 
 		preCondEventByUserDefID.add(panoplyEvent.getUniqueID().toString());
+	}
+
+	public static PanoplyAnalyzerEvent parseEvent(String line){
+		PanoplyAnalyzerEvent event = new PanoplyAnalyzerEvent(null, AnalyzerEvent.EVENTSTATUS_UNDEFINED);
+		try {
+			AnalyzerEvent.parseEvent(line, event);
+			return event;
+		} catch (Exception e){
+			if (Debug.on) 
+				Debug.print(ModuleName, Debug.WARNING, "Parse event error "+e+" for "+line);
+			return null;
+		}
 	}
 }
