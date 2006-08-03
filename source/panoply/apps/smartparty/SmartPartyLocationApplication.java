@@ -636,6 +636,18 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				}
 			}
 		}
+
+
+		public Vector getMembers() {
+			assert(members!=null);
+			return members;
+		}
+
+
+		public LinkedList getSongs() {
+			assert(songs!=null);
+			return songs;
+		}
 }
 
 class AudioCachingThread implements Runnable {
@@ -708,8 +720,8 @@ class AudioPlayingThread implements Runnable {
 				Thread.sleep(1000);
 			} catch (InterruptedException ie) { }
 			if(Debug.on) Debug.println(moduleName,Debug.DETAIL,"Checking for members and available songs");
-
-			if(spla.members.size()>0 && !spla.songs.isEmpty()) {
+			
+			if(spla.getMembers().size()>0 && !spla.getSongs().isEmpty()) {
 				if(Debug.on) Debug.println(moduleName,Debug.DETAIL,"Polling for new song");
 				String nextSong = (String) spla.songs.poll();
 				if(Debug.on) Debug.println(moduleName,Debug.DETAIL,"Setting isPlaying to true");

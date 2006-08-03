@@ -141,17 +141,34 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 						else queue.wait();
 					} catch(InterruptedException ie) {}
 				} else {
-					if(evt.getTypeVal() == EventType.MEMBERSHIP && evt.getSubTypeVal() == EventSubType.REGISTER) handleMembershipRegistryEvent(evt);
-					if (evt.getTypeVal() == EventType.LOCATION) handleLocationEvent((LocationEvent) evt);
+					if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Got valid event");
+					if(evt.getTypeVal() == EventType.MEMBERSHIP && evt.getSubTypeVal() == EventSubType.REGISTER) {
+						if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling membership event");
+						handleMembershipRegistryEvent(evt);
+						if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled membership event");
+					}
+					if (evt.getTypeVal() == EventType.LOCATION) {
+						if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling location event");
+						handleLocationEvent((LocationEvent) evt);
+						if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled location event");
+					}
 					if(evt.getTypeVal() == EventType.APPLICATION) {
 						if(SmartPartyMasterApplication.UPDATEDB_EVENT.equals(evt.getUserType())) {
+							if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling map event");
 							handleUpdateMapEvent (evt);
+							if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled map event");
 						} else if(SmartPartyConstants.mediaDelivery.equals(evt.getUserType())) {
+							if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling media delivery event");
 							handleMediaDeliveryEvent(evt);
+							if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled media delivery event");
 						} else if(SmartPartyConstants.mediaSearch.equals(evt.getUserType())) {
+							if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling media search event");
 							handleMediaSearchEvent(evt);
+							if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled media search event");
 						} else if(SmartPartyConstants.mediaSuggestion.equals(evt.getUserType())) {
+							if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling media suggestion event");
 							handleMediaSuggestionEvent(evt);
+							if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled media suggestion event");
 						} else {
 							System.err.println("Got unknown event " + evt);
 						}
@@ -164,7 +181,9 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 
 	@Override
 	public void queueEvent(Event evt) {
+		if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Calling super.queueEvent with event " + evt);
 		super.queueEvent(evt);	// logging trace
+		if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Returned from super.queueEvent with event " + evt);
 		synchronized(queue) {
 			queue.offer(evt);
 			queue.notifyAll();
