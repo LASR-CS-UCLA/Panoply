@@ -20,7 +20,6 @@ import java.security.cert.Certificate;
 import java.security.cert.X509Certificate;
 import java.util.Enumeration;
 import java.util.Hashtable;
-import java.util.StringTokenizer;
 import java.util.Vector;
 
 import jpl.Compound;
@@ -32,6 +31,7 @@ import panoply.event.MemberEvent;
 import panoply.sphere.Sphere;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
+import panoply.utils.StringTokenizer;
 import panoply.vouchers.*;
 
 public class Controller
@@ -51,6 +51,7 @@ public class Controller
     String failureMessage;
                             // Use quotation marks around it when calling a Query
 	static int reqCount;
+    static int offCount;
 	static final int MADE = 0;
 	static final int RECV = 1;
 
@@ -67,6 +68,7 @@ public class Controller
         alternatives = new Hashtable();
         reqDeclineMesg = new Hashtable();
 		reqCount = 0;
+        offCount = 0;
         success = false;
         failureMessage = "";
         initDatabase(sphereName);
@@ -190,6 +192,12 @@ public class Controller
 		return reqCount-1;
 	}
 
+    int uniqueOffID(String req)
+    {
+        offCount--;
+        return offCount;
+    }
+
 	NegotiationMessage createMessage(int type)
 	{
 		QueryResult res = pEngine.queryResult(localPolicy,"localSphereID(S)");
@@ -239,8 +247,8 @@ public class Controller
             predlist = predlist + s;
         }
         StringTokenizer st = new StringTokenizer(predlist,".");
-        while(st.hasMoreElements())
-            preds.addElement((st.nextElement()).toString() + ".");
+        while(st.hasMoreTokens())
+            preds.addElement((st.nextToken()).toString() + ".");
         br.close();
         fr.close();
         return preds;
@@ -541,6 +549,7 @@ public class Controller
             queueRequest(rs,id,-1,MADE);
 			setReqStatus(id,"",MADE);
 		}
+        checkForOffers(init.getDst());
 		return init;
 	}
 
@@ -909,6 +918,76 @@ public class Controller
 		return null;
 	}
 	
+    private void checkForOffers(String sphere)
+    {
+        String req;
+        int id;
+        QueryResult off = pEngine.queryResult("","offer(R,T)");
+        for(int i=0;i<off.count;i++)
+        {
+            req = (off.result[i].get("R")).toString();
+            id = uniqueOffID(req);
+            Vector rst = pEngine.getTokens((Compound)Util.textToTerm(req));
+            String rname = (rst.elementAt(0)).toString();
+            String rs = rname;
+            String reqSt = "(" + rname;
+            for(int j=1;j<rst.size();j++)
+            {
+                rs = rs + Constants.DELIM + (rst.elementAt(j)).toString();
+                reqSt = reqSt + "," + (rst.elementAt(j)).toString();
+            }
+            reqSt = reqSt + ")";
+            queueRequest(rs,id,-1,RECV);
+            String sols = (off.result[i].get("T")).toString();
+            String solSt = "";
+            if(sols.equals("nil"))
+                solSt = "nil";
+            else
+            {
+                Compound solc = (Compound) Util.textToTerm(sols);
+                QueryResult store = new QueryResult();
+                String soln = solc.name();
+                if(soln.equals("="))
+                {
+                    String var = solc.arg(1).toString();
+                    String val = solc.arg(2).toString();
+                    store.add(var,val);
+                    solSt = "(" + var + "=" + val + ")";
+                }
+                else if(soln.equals(","))
+                {
+                    solSt = "(";
+                    for(int j=0;j<solc.arity();j++)
+                    {
+                        Term tsol = solc.arg(j+1);
+                        if(tsol instanceof Compound)
+                        {
+                            Compound csol = (Compound) tsol;
+                            String pred = csol.name();
+                            if(pred.equals("="))
+                            {
+                                String var = csol.arg(1).toString();
+                                String val = csol.arg(2).toString();
+                                store.add(var,val);
+                                solSt = solSt + var + "=" + val;
+                                if(j < solc.arity() - 1)
+                                    solSt = solSt + ",";
+                            }
+                        }
+                    }
+                    solSt = solSt + ")";
+                }
+                setReqStatus(id,store.result,RECV);
+                for(int j=0;j<store.count;j++)
+                {
+                    String stmt = format(pEngine.unify(rname,store.result[j],null),sphere);
+                    pEngine.addStatement(stmt);
+                }
+            }
+            pEngine.removeStatement("offer(" + reqSt + "," + solSt + ")");
+        }
+    }
+    
 	/* This function takes a set of alternative offers if requests
 	 * cannot be completely satisfied; input to the function is a
 	 * set of requests unsatisfied and the policies that prevent them
@@ -932,6 +1011,7 @@ public class Controller
 	
 	NegotiationMessage clearOffersToMessage(NegotiationMessage reply)
 	{  // Assume 'reply' is of type OFFER
+        checkForOffers(reply.getDst());
 		Enumeration keys = requestsRecv.keys();
 		Vector markedForRemoval = new Vector(0,1);
 		for(int i=0;i<requestsRecv.size();i++)
@@ -1473,15 +1553,20 @@ public class Controller
 			int id = offID[i];
 			String offer = offEnt[i];
             String stelem = getStoredRequest(id,MADE);
-            if(stelem == null)
+            Vector offext = off.extras(id);
+            if(stelem == null || stelem.equals(""))
             {
                 // A gratuitous offer
-                continue;
+                if(offext.isEmpty())
+                    continue;
+                Object oreq = offext.remove(0);
+                if(!(oreq.getClass() == (new String("")).getClass()))
+                    continue;
+                stelem = oreq.toString();
             }
 			String requested = new String(stelem);
             StringTokenizer reqst = new StringTokenizer(requested,Constants.DELIM);
             String request = reqst.nextToken();
-            Vector offext = off.extras(id);
             Vector rex = new Vector(0,1);
             while(reqst.hasMoreTokens())
             {

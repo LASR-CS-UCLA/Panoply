@@ -18,10 +18,13 @@ import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.util.*;
+import java.util.Hashtable;
+import java.util.Vector;
+import java.util.Enumeration;
 
 import panoply.sphere.SpherePrefs;
 import panoply.utils.StringOps;
+import panoply.utils.StringTokenizer;
 import panoply.utils.debug.Debug;
 import jpl.*;
 
