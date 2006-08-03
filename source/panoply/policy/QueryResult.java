@@ -18,6 +18,7 @@ class QueryResult
 	
 	public QueryResult()
 	{
+        count = 0;
 	}
 	
 	public QueryResult(Hashtable[] r, int c)
@@ -33,6 +34,45 @@ class QueryResult
 		count = c;
 	}
 	
+    public void add(String key, String val)
+    {
+        if(count == 0)
+        {
+            result = new Hashtable[1];
+            result[0] = new Hashtable();
+            result[0].put(key,val);
+            count = 1;
+        }
+        else
+        {
+            if(!result[0].containsKey(key))
+            {
+                for(int i=0;i<count;i++)
+                    result[i].put(key,val);
+            }
+            else
+            {
+                if(!val.equals(result[0].get(key)))
+                {
+                    Hashtable app[] = new Hashtable[count];
+                    for(int i=0;i<count;i++)
+                    {
+                        app[i] = (Hashtable) result[i].clone();
+                        app[i].remove(key);
+                        app[i].put(key,val);
+                    }
+                    Hashtable[] newres = new Hashtable[2*count];
+                    for(int i=0;i<count;i++)
+                        newres[i] = (Hashtable) result[i].clone();
+                    for(int i=0;i<count;i++)
+                        newres[i+count] = (Hashtable) app[i].clone();
+                    result = newres;
+                    count = 2*count;
+                }
+            }
+        }
+    }
+    
     public Hashtable[] first()
     {
         if(count <= 0)
