@@ -86,6 +86,16 @@ initialize :-
 			dynamic(request/2)).
 
 initialize :-
+	not(predicate_property(offer(V1),number_of_clauses(N))) ->
+		(not(predicate_property(offer(V1),dynamic)) ->
+			dynamic(offer/1)).
+
+initialize :-
+	not(predicate_property(offer(V1,V2),number_of_clauses(N))) ->
+		(not(predicate_property(offer(V1,V2),dynamic)) ->
+			dynamic(offer/2)).
+
+initialize :-
 	not(predicate_property(requestable(V1),number_of_clauses(N))) ->
 		(not(predicate_property(requestable(V1),dynamic)) ->
 			dynamic(requestable/1)).
@@ -144,6 +154,11 @@ initialize :-
 	not(predicate_property(candidateSphere(V1),number_of_clauses(N))) ->
 		(not(predicate_property(candidateSphere(V1),dynamic)) ->
 			dynamic(candidateSphere/1)).
+
+initialize :-
+	not(predicate_property(candidateInSphere(V1),number_of_clauses(N))) ->
+		(not(predicate_property(candidateInSphere(V1),dynamic)) ->
+			dynamic(candidateInSphere/1)).
 
 initialize :-
 	not(predicate_property(parentSphere(V1),number_of_clauses(N))) ->
