@@ -64,7 +64,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	Vector<SphereID> memberIDs = new Vector<SphereID>();
 	Timer timer = new Timer("SPLA Timer",true);
     static Hashtable mediaContentMap = new Hashtable();
-    static Hashtable mediaTimeoutMap = new Hashtable();
+    static Hashtable<String,TimeoutEvent> mediaTimeoutMap = new Hashtable();
 	
 	
 	AudioPlayingThread apt;
@@ -511,12 +511,15 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                             String filename = v.elementAt(0).toString();
                             if(mediaTimeoutMap.contains(filename))
                             {
+								System.out.println(getLocalSphereID() + ": Found timer event for " + filename);
                                 TimeoutEvent te = (TimeoutEvent) mediaTimeoutMap.get(filename);
                                 te.status = false;
                                 te.interrupt();
                             }
                             else {
-								System.out.println(getLocalSphereID() + ": Returning, no TimeoutEvent in map!");
+								System.out.println(getLocalSphereID() + ": Returning, no TimeoutEvent in map for" + filename);
+								for(String foo : mediaTimeoutMap.keySet())
+									System.out.println("mediaTimoutMap contains " + foo);
 								return;
                             }
                             int seqnum = Integer.parseInt(v.elementAt(1).toString());
