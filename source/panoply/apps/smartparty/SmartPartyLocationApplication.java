@@ -466,7 +466,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
             try {
             if(mediaDeliveryResponse.getSubTypeVal() == EventSubType.START) {
 				
-				ctr = 0;
+				//ctr = 0;
                 
 				Object atch = mediaDeliveryResponse.getAttachment();
                 if(atch instanceof Vector)
@@ -496,7 +496,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                     vv.addElement(-1);  // Sequence number of last chunk received (initialization)
                     vv.addElement(null);
                     mediaContentMap.put(filename,vv);
-                    TimeoutEvent te = new TimeoutEvent(filename,ctr);
+                    TimeoutEvent te = new TimeoutEvent(filename,numEvents);
                     mediaTimeoutMap.put(filename, te);
                     te.start();
                 }
@@ -634,7 +634,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                             {
                                 info.setElementAt(numEventsLeft,0);
                                 mediaContentMap.put(filename,info);
-                                TimeoutEvent tee = new TimeoutEvent(filename,ctr++);
+                                TimeoutEvent tee = new TimeoutEvent(filename,numEventsLeft);
                                 mediaTimeoutMap.put(filename, tee);
                                 tee.start();
                             }
