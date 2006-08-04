@@ -82,7 +82,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
         public void run()
         {
             try{
-                sleep(mediaDeliveryTimeout);
+                sleep(mediaDeliveryTimeout*1000);
             }
             catch(InterruptedException ie)
             {
