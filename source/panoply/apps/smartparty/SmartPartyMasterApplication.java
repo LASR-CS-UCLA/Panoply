@@ -7,6 +7,7 @@ import com.sun.org.apache.xalan.internal.xsltc.runtime.Hashtable;
 
 import panoply.apps.analyzer.PanoplyTraceLogger;
 import panoply.event.*;
+import panoply.event.scopes.TtlEventScope;
 import panoply.iface.Interface;
 import panoply.location.RawTextDatabase;
 import panoply.location.SemanticLocationMapper;
@@ -250,7 +251,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 	        newEvent.setSubType(EventSubType.UPDATE);
 	        newEvent.setUserType(UPDATEDB_EVENT);
 	        newEvent.setAttachment(rawDB);
-	        
+	        newEvent.setScope(new TtlEventScope(0));
 			sendMyEvent(new DirectedEvent(newEvent, event.getVisitedSpheres()));
 			if(Debug.on)
 				Debug.println(ModuleName, Debug.DETAIL, "Provided map to client per request");
