@@ -253,8 +253,13 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 	        newEvent.setAttachment(rawDB);
 	        newEvent.setScope(new TtlEventScope(0));
 			sendMyEvent(new DirectedEvent(newEvent, event.getVisitedSpheres()));
-			if(Debug.on)
-				Debug.println(ModuleName, Debug.DETAIL, "Provided map to client per request");
+			if(Debug.on){
+				String s = "";
+				for (int i=0; i<event.getVisitedSpheres().length; i++){
+					s = s + " " + event.getVisitedSpheres()[i];
+				}
+				Debug.println(ModuleName, Debug.DETAIL, "Provided map to client per request "+s);
+			}
 		}
 	}
 	
