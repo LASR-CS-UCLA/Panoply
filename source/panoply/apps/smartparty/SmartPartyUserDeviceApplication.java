@@ -344,7 +344,9 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
             if(media == null)
             {
                 outEvt.setAttachment(null);
-                sendMyEvent(outEvt);
+				evt.resetVisit(); //reset the event
+				DirectedEvent de =  new DirectedEvent(outEvt,SphereID.extractPath(evt.getPath()));
+				sendMyEvent(de);
             }
             else
             {
@@ -361,6 +363,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                         int mediaLength = (int)((new File(media)).length());
 						evt.resetVisit();
 						//evt.dumpPath();
+						
 						SphereID[] returnPath = SphereID.extractPath(evt.getPath());
                         double ratio = ((double)mediaLength)/((double)MAXMEDIASIZE);
                         int numEvents = (int)ratio;
@@ -374,8 +377,9 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                         v.addElement(mediaDescriptor);
                         v.addElement(numEvents);
                         outEvt.setAttachment(v);
-                        
-                        sendMyEvent(outEvt);
+						
+						DirectedEvent de =  new DirectedEvent(outEvt,returnPath);
+                        sendMyEvent(de);
                         int pos = 0;
                         for(int i=0;i<numEvents;i++)
                         {
@@ -398,7 +402,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                             outEvt.setUserType(SmartPartyConstants.mediaDelivery);
                             outEvt.setAttachment(v);
 							outEvt.setScope(new TtlEventScope(1));
-							DirectedEvent de = new DirectedEvent(outEvt,returnPath);
+							de = new DirectedEvent(outEvt,returnPath);
                             sendMyEvent(de);
                             pos = pos + (int)MAXMEDIASIZE;
                         }
