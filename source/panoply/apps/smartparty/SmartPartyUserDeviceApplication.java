@@ -60,7 +60,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 	 */
 
 	static String ModuleName = "SmartPartyUserDeviceApplication";
-	static long REQUEST_MAP_QUERRY_PERIOD = 8000;	// if no map existed, querry the master every 5sec
+	static long REQUEST_MAP_QUERRY_PERIOD = 16000;	// if no map existed, querry the master every 5sec
 	long lastMapQuerry = 0;
 	protected String databaseDirName;
 	protected String databaseName; 
