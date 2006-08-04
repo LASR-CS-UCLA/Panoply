@@ -52,6 +52,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	boolean waitingForSearchResults = false;
 	boolean searchResultsReady = false;
 	boolean waitingForDeliveryResponse = false;
+    long mediaDeliveryTimeout = 10;
 	boolean deliveryResponseReady = false;
 	boolean needsNewSong = false;
 	boolean hasPlayedSong = false;
@@ -63,11 +64,42 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	Vector<SphereID> memberIDs = new Vector<SphereID>();
 	Timer timer = new Timer("SPLA Timer",true);
     static Hashtable mediaContentMap = new Hashtable();
+    static Hashtable mediaTimeoutMap = new Hashtable();
 	
 	
 	AudioPlayingThread apt;
 	AudioQueueThread aqt;
 	
+    public class TimeoutEvent extends Thread {
+        String filename = "";
+        boolean status = true;
+        
+        public TimeoutEvent(String fname)
+        {
+            filename = fname;
+        }
+        
+        public void run()
+        {
+            try{
+                sleep(mediaDeliveryTimeout);
+            }
+            catch(InterruptedException ie)
+            {
+                if(status)
+                {
+                    if(Debug.on)
+                        Debug.println(moduleName,Debug.INFO,"Media delivery timing out!");
+                    waitingForDeliveryResponse = false;
+                    waitingForSuggestions = false;
+                    waitingForSearchResults = false;
+                    mediaContentMap.remove(filename);
+                }
+                mediaTimeoutMap.remove(filename);
+            }
+        }
+    }
+    
 	public SmartPartyLocationApplication() {
 		super();
 		initialize(this);
@@ -449,6 +481,9 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                     vv.addElement(-1);  // Sequence number of last chunk received (initialization)
                     vv.addElement(null);
                     mediaContentMap.put(filename,vv);
+                    TimeoutEvent te = new TimeoutEvent(filename);
+                    mediaTimeoutMap.put(filename, te);
+                    te.start();
                 }
             }
             else if(mediaDeliveryResponse.getSubTypeVal() == EventSubType.RESPONSE)
@@ -468,6 +503,9 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
     						//System.out.println("Extracting file from vector");
                             Vector v = (Vector) atch;
                             String filename = v.elementAt(0).toString();
+                            TimeoutEvent te = (TimeoutEvent) mediaTimeoutMap.get(filename);
+                            te.status = false;
+                            te.interrupt();
                             int seqnum = Integer.parseInt(v.elementAt(1).toString());
                             //System.out.println("Received " + seqnum);
 							byte[] media = (byte[]) v.elementAt(2);
@@ -566,6 +604,9 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                             {
                                 info.setElementAt(numEventsLeft,0);
                                 mediaContentMap.put(filename,info);
+                                TimeoutEvent tee = new TimeoutEvent(filename);
+                                mediaTimeoutMap.put(filename, tee);
+                                tee.start();
                             }
                     }
                     else if(atch instanceof String)
