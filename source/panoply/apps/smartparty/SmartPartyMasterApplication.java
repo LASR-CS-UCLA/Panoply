@@ -171,8 +171,9 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 		System.out.println("Received a MEMBERSHIP event");
 		if (evt.getSubTypeVal() == EventSubType.REGISTER) {
 			SphereHandle sh = (SphereHandle) evt.getAttachment();
-			if(sh.getType() == DEVICE_SPHERE)
-				provideMapToClient (((MemberEvent) evt).getSphereHandle().getSphereid());	// push the map to the new member
+			if(sh.getType() == DEVICE_SPHERE){
+				// provideMapToClient (((MemberEvent) evt).getSphereHandle().getSphereid());	// push the map to the new member
+			}
 			
 			else if(sh.getType() == LOCATION_SPHERE) {
 					SphereHandle relation = (SphereHandle) evt.attachment;
