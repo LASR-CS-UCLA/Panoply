@@ -48,11 +48,9 @@ import java.nio.channels.*;
 
 
 import analyzer.event.*;
-import analyzer.trace.HeaderFile;
-import analyzer.trace.TraceLogger;
+import analyzer.trace.*;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
-import panoply.apps.analyzer.*;
 import panoply.event.EventType;
 
 
@@ -312,19 +310,23 @@ public class PanoplyTraceLogger extends TraceLogger{
 			if (lfd.headerFile==null){
 				return null;
 			}
-			lfd.startEntry = getFirstEntryWrittenInFile(inputLogFile);
-			if (lfd.startEntry<0){
+			
+			// get info of the first entry
+			LogEntry logEntry = new LogEntry();
+			if (!TraceLogger.getNextLogEntry(inputLogFile, logEntry, false)) return null;
+			lfd.startEntryIndex = logEntry.subIndex;
+			if (lfd.startEntryIndex<0){
 				return null;
 			}
 			
-	    	long lastentry = getLastEntryWrittenInFile(inputLogFile, lfd.startEntry);
-	    	// System.out.println(lfd.startEntry + " " + lastentry);
+			// get info of the last entry
+	    	if (!getLastLogEntry(logFile, logEntry, false)) return null;
+	    	lfd.endEntryIndex = logEntry.subIndex;
 	    	
 	    	lfd.dirName = logFile.getPath();
 			lfd.fileName = logFile.getName();
 			lfd.setVMID(PanoplyTraceLogger.getVMIDFromFileName(lfd.fileName));
 			lfd.sphereOwner = null;
-			lfd.endEntry = lastentry;
 			return lfd;
     	} catch (Exception e){
     		return null;
@@ -347,7 +349,7 @@ public class PanoplyTraceLogger extends TraceLogger{
 		for(File f : parentDir.listFiles()) {
 			if (f.getName().endsWith(TraceLogger.traceFileExtension)){
 				PanoplyLogFragmentDescriptor lfd = getLogFileStatus(f);
-				if ((lfd==null) || (lfd.endEntry<0)) {
+				if ((lfd==null) || (lfd.endEntryIndex<0)) {
 					PanoplyTraceLogger.removeFile(pathDir, f.getName(), LogCollector.DEFAULT_COLLECTED_LOG_DIR_FILE_MARKER_NAME);
 					continue;
 				}
@@ -356,7 +358,7 @@ public class PanoplyTraceLogger extends TraceLogger{
 			}
 			if (f.getName().endsWith(TraceLogger.relFileExtension)){
 				PanoplyLogFragmentDescriptor lfd = getLogFileStatus(f);
-				if ((lfd==null) || (lfd.endEntry<0)) {
+				if ((lfd==null) || (lfd.endEntryIndex<0)) {
 					PanoplyTraceLogger.removeFile(pathDir, f.getName(), LogCollector.DEFAULT_COLLECTED_LOG_DIR_FILE_MARKER_NAME);
 					continue;
 				}
@@ -375,7 +377,7 @@ public class PanoplyTraceLogger extends TraceLogger{
 		for(File f : parentDir.listFiles()) {
 			if (f.getName().endsWith(extension)){
 				PanoplyLogFragmentDescriptor lfd = getLogFileStatus(f);
-				if ((lfd==null) || (lfd.endEntry<0)) continue;
+				if ((lfd==null) || (lfd.endEntryIndex<0)) continue;
 				lfd.dirName = pathDir;
 				logFileDesMap.put(lfd.fileName, lfd);
 			}
@@ -392,7 +394,7 @@ public class PanoplyTraceLogger extends TraceLogger{
 		for (File f : pathDir.listFiles()) {
 			if (f.getName().endsWith(TraceLogger.traceFileExtension)){
 				PanoplyLogFragmentDescriptor lfd = getLogFileStatus(f);
-				if ((lfd==null) || (lfd.endEntry<0)) continue;
+				if ((lfd==null) || (lfd.endEntryIndex<0)) continue;
 				lds.addFragment(lfd);				
 			}			
 		}	// for
@@ -428,10 +430,11 @@ public class PanoplyTraceLogger extends TraceLogger{
 	 * 		Number of entries
 	 * 		-1 if no entry (blank file) or failed
 	 */
-	public static long getFirstEntryWrittenInFile(BufferedReader inputLogFile){
+	/*
+	public static long getFirstEntryIndexWrittenInFile(BufferedReader inputLogFile){
 		try {
 			String line;
-			int firstentry = -1;
+			long firstentry = -1;
 			line = inputLogFile.readLine();
 			if (line==null) return -1;
 			
@@ -439,7 +442,7 @@ public class PanoplyTraceLogger extends TraceLogger{
 			if (st.hasMoreTokens()) {
 				String entrystr = st.nextToken("^");
 				try {
-					firstentry = Integer.parseInt(entrystr);
+					firstentry = Long.parseLong(entrystr);
 				} catch (Exception e) {
 					if (Debug.on)
 						Debug.print(ModuleName, Debug.WARNING, "Error at getFirstEntryWrittenInFile "+entrystr+" in "+line);
@@ -452,28 +455,30 @@ public class PanoplyTraceLogger extends TraceLogger{
 			return -1;
 		}
 	}
+	*/
 	
 	/**
 	 * Get number of entry in the file
 	 * @param inputLogFile
 	 * @param prevEntry: if getFirstEntryWrittenInFile is called before this method then
 	 * 			prevEntry = getFirstEntryWrittenInFile, otherwise it is -1
-	 * 		PRE: inputLogFile only contains trace entry (no header file)
-	 * 		(must call getHeaderFile method to skip header if existed prior to calling this method)
+	 * 			This method will automatically skip the header file
 	 * @return:
 	 * 		Number of entries
 	 * 		0 if no entry (blank file)
 	 * 		-1 if failed
 	 */
-	public static long getLastEntryWrittenInFile(File inputFile){
+	/*
+	public static long getLastEntryIndexWrittenInFile(File inputFile){
 		try {
 			BufferedReader inputLogFile = new BufferedReader (new FileReader (inputFile));
 			if (HeaderFile.getHeaderFile(inputLogFile)==null) return -1;
-			return getLastEntryWrittenInFile(inputLogFile, -1);
+			return getLastEntryIndexWrittenInFile(inputLogFile, -1);
 		} catch (Exception e){
 			return -1;
 		}
 	}
+	*/
 	
 	/**
 	 * Get number of entry in the file
@@ -485,7 +490,8 @@ public class PanoplyTraceLogger extends TraceLogger{
 	 * 		0 if no entry (blank file)
 	 * 		-1 if failed
 	 */
-	public static long getLastEntryWrittenInFile(BufferedReader inputLogFile, long prevEntry){
+	/*
+	public static long getLastEntryIndexWrittenInFile(BufferedReader inputLogFile, long prevEntry){
 		try {
 			String line;
 			long lastentry = prevEntry;
@@ -494,7 +500,7 @@ public class PanoplyTraceLogger extends TraceLogger{
 				if (st.hasMoreTokens()) {
 					String entrystr = st.nextToken("^");
 					try {
-						lastentry = Integer.parseInt(entrystr);
+						lastentry = Long.parseLong(entrystr);
 					} catch (Exception e) {
 						if (Debug.on)
 							Debug.print(ModuleName, Debug.WARNING, "Error at getLastEntryWrittenInFile "+entrystr+" in "+line);
@@ -511,6 +517,7 @@ public class PanoplyTraceLogger extends TraceLogger{
 			return -1;
 		}
 	}
+	*/
 	
 	public static PanoplyLogFragmentContent readFile(String path, String filename, long startEntry, long maxNumEntryToRead){
 		if (path==null) return null; 
@@ -532,7 +539,7 @@ public class PanoplyTraceLogger extends TraceLogger{
 		lfc.fileName = filename;
 		readFile(logFile, startEntry, lfc, maxNumEntryToRead);
 		
-		if (lfc.startEntry==-1) return null;
+		if (lfc.startEntryIndex==-1) return null;
 		else return lfc;
 	}
 	
@@ -543,8 +550,8 @@ public class PanoplyTraceLogger extends TraceLogger{
 	protected static void readFile(File logFile, long startEntry, PanoplyLogFragmentContent lfc, long maxNumEntryToRead){
 		try {
 			int numentry = 0;
-			lfc.endEntry = -1;
-			lfc.startEntry = -1;
+			lfc.endEntryIndex = -1;
+			lfc.startEntryIndex = -1;
 			BufferedReader inputLogFile = new BufferedReader (new FileReader (logFile));
 			lfc.headerFile = HeaderFile.getHeaderFile(inputLogFile);
 			if (startEntry==0) {
@@ -565,11 +572,11 @@ public class PanoplyTraceLogger extends TraceLogger{
 					try {
 						numentry = Integer.parseInt(entrystr);
 						if (numentry>=startEntry) {
-							if (lfc.startEntry==-1) lfc.startEntry = numentry;
+							if (lfc.startEntryIndex==-1) lfc.startEntryIndex = numentry;
 							sb.append(line);
 							sb.append("\r\n");
-							lfc.endEntry = numentry;
-							if (lfc.endEntry-lfc.startEntry>maxNumEntryToRead) break;
+							lfc.endEntryIndex = numentry;
+							if (lfc.endEntryIndex-lfc.startEntryIndex>maxNumEntryToRead) break;
 						}
 					} catch (Exception e) {
 						if (Debug.on)
@@ -606,17 +613,16 @@ public class PanoplyTraceLogger extends TraceLogger{
 				Debug.print(ModuleName, Debug.WARNING, "Cannot create log file "+lfd.dirName+" "+lfd.fileName);
 			return;
 		}
-		// lfd.numEntryWritten = getNumEntryWrittenInFile(logFile);
-		if (lfd.endEntry != lfc.startEntry - 1) {
+		if (lfd.endEntryIndex != lfc.startEntryIndex - 1) {
 			if (Debug.on)
-				Debug.print(ModuleName, Debug.WARNING, "Mismatch entry index "+lfd.endEntry+" "+lfc.startEntry);
+				Debug.print(ModuleName, Debug.WARNING, "Mismatch entry index "+lfd.endEntryIndex+" "+lfc.startEntryIndex);
 			return;
 		}
 		StringBuffer sb = lfc.logContent;
 		if (sb==null) return;
 		try {
 			PrintWriter outputLogFile = new PrintWriter(new BufferedWriter (new FileWriter (logFile, true)));
-			if (lfc.startEntry==0){
+			if (lfc.startEntryIndex==0){
 				// first entry, need to generate headerfile
 				if (lfc.headerFile==null){
 					if (Debug.on)
@@ -627,23 +633,24 @@ public class PanoplyTraceLogger extends TraceLogger{
 			}
 			outputLogFile.print(sb.toString());
 			if (Debug.on)
-				Debug.print(ModuleName, Debug.INFO, "Appended "+(lfc.endEntry-lfc.startEntry+1)+" entries from "
-						+lfc.startEntry+" to "+lfc.endEntry+" for log file "+lfd.fileName);
+				Debug.print(ModuleName, Debug.INFO, "Appended "+(lfc.endEntryIndex-lfc.startEntryIndex+1)+" entries from "
+						+lfc.startEntryIndex+" to "+lfc.endEntryIndex+" for log file "+lfd.fileName);
 			outputLogFile.close();
 		} catch (Exception e){
 			if (Debug.on)
-				Debug.print(ModuleName, Debug.WARNING, "Error appending "+(lfc.endEntry-lfc.startEntry)+" entries from "
-						+lfc.startEntry+" to "+lfc.endEntry+" for log file "+lfd.fileName);
+				Debug.print(ModuleName, Debug.WARNING, "Error appending "+(lfc.endEntryIndex-lfc.startEntryIndex)+" entries from "
+						+lfc.startEntryIndex+" to "+lfc.endEntryIndex+" for log file "+lfd.fileName);
 		}
-		lfd.endEntry = getLastEntryWrittenInFile(logFile);
-		if (lfd.endEntry<0){
+		// get the info of the last entry
+		LogEntry logEntry = new LogEntry();
+		if (!getLastLogEntry(logFile, logEntry, false) || (logEntry.subIndex<0)){
 			if (Debug.on)
 				Debug.print(ModuleName, Debug.WARNING, "Invalid entry count in log file "+lfd.fileName);
 			return;
 		}
+		lfd.endEntryIndex = logEntry.subIndex;
 		if (Debug.on)
-			Debug.print(ModuleName, Debug.INFO, "Entry written = "+lfd.endEntry);
-		// lfd.numEntryWritten =  
+			Debug.print(ModuleName, Debug.INFO, "Entry written = "+lfd.endEntryIndex);
 	}
 	
 	public static void removeFile(String path, String filename, String markerFileName){

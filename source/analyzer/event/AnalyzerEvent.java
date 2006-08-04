@@ -17,11 +17,14 @@ package analyzer.event;
 
 import java.io.*;
 import java.util.*;
+import panoply.utils.debug.Debug;
 
 import analyzer.trace.TraceLogger;		// for global clock
+import analyzer.trace.*;
 
-public class AnalyzerEvent implements Serializable {
+public class AnalyzerEvent implements Serializable, LogEntryObject {
 	private static final long serialVersionUID =  -5656343116826990414L;
+	public static String ModuleName = "AnalyzerEvent";
 	
 	public final static String EVENT_SEPERATOR_TOKEN = "^";
 	public final static String EVENT_TIMESTAMP_TAG = "ets";
@@ -61,7 +64,7 @@ public class AnalyzerEvent implements Serializable {
 	// this is for extra info
 	public long eventType = 0;				// type of this event
 	public long eventSubType = 0;			// subevent
-	Vector<String> preCondEventByUserDefID = new Vector<String>();
+	protected Vector<String> preCondEventByUserDefID = new Vector<String>();
 	
 	/*
 	 * Event Status code
@@ -180,7 +183,7 @@ public class AnalyzerEvent implements Serializable {
 	 * Should be called from TraceLogger
 	 * 
 	 */
-	public void out2File (PrintWriter writer) {
+	public void print (PrintWriter writer) {
 		writer.print(EVENT_TIMESTAMP_TAG);
 		writer.print(EVENT_SEPERATOR_TOKEN);
 		writer.print(physicalTimestamp);
@@ -275,7 +278,17 @@ public class AnalyzerEvent implements Serializable {
 			writer.print(preCondEventByUserDefID.elementAt(i));
 			writer.print(EVENT_SEPERATOR_TOKEN);
 		}
-		writer.println ();
+	}
+	
+	public boolean parse(String line){
+		try {
+			parseEvent(line, this);
+			return true;
+		} catch (Exception e){
+			if (Debug.on) 
+				Debug.print(ModuleName, Debug.WARNING, "Parse event error "+e+" for "+line);
+			return false;			
+		}
 	}
 	
 	/**

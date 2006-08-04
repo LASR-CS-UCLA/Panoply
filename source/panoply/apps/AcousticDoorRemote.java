@@ -8,7 +8,6 @@ package panoply.apps;
 
 
 import java.awt.HeadlessException;
-import java.io.BufferedWriter;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.FileInputStream;

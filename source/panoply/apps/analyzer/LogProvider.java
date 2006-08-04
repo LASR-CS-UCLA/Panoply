@@ -141,7 +141,7 @@ public class LogProvider extends SphereApp implements Runnable {
 		} 
 		if (getLocalSphereID().equals(lfd.sphereOwner)) {
 			if (Debug.on) {
-				Debug.print(ModuleName, Debug.INFO, "Removing Log file "+lfd.fileName+" "+lfd.endEntry+" "+lfd.sphereOwner);
+				Debug.print(ModuleName, Debug.INFO, "Removing Log file "+lfd.fileName+" "+lfd.endEntryIndex+" "+lfd.sphereOwner);
 			}
 			PanoplyTraceLogger.removeFile(lfd.dirName, lfd.fileName, LogCollector.DEFAULT_COLLECTED_LOG_DIR_FILE_MARKER_NAME);			
 		}	// if
@@ -164,9 +164,9 @@ public class LogProvider extends SphereApp implements Runnable {
 				for (int i=0;i<path.length;i++){
 					t = t + path[i].getSphereVMID() + " ";
 				}
-				Debug.print(ModuleName, Debug.INFO, "Receive request Log file "+lfd.fileName+" "+lfd.endEntry+" "+lfd.sphereOwner+" "+t);
+				Debug.print(ModuleName, Debug.INFO, "Receive request Log file "+lfd.fileName+" "+lfd.endEntryIndex+" "+lfd.sphereOwner+" "+t);
 			}
-			PanoplyLogFragmentContent lfc = PanoplyTraceLogger.readFile(lfd.dirName, lfd.fileName, lfd.endEntry+1, lfd.maxNumEntryToTransfer);
+			PanoplyLogFragmentContent lfc = PanoplyTraceLogger.readFile(lfd.dirName, lfd.fileName, lfd.endEntryIndex+1, lfd.maxNumEntryToTransfer);
 			if (lfc!=null) {
 				lfc.sphereOwner = getLocalSphereID();
 				Event e = new Event();
@@ -178,7 +178,7 @@ public class LogProvider extends SphereApp implements Runnable {
 				sendMyEvent(new DirectedEvent(e, event.getVisitedSpheres()));
 				// sendMyEvent(e);
 				if (Debug.on)
-					Debug.print(ModuleName, Debug.INFO, "Sending "+(lfc.endEntry-lfc.startEntry+1)+" entries for Log file "+lfd.fileName);
+					Debug.print(ModuleName, Debug.INFO, "Sending "+(lfc.endEntryIndex-lfc.startEntryIndex+1)+" entries for Log file "+lfd.fileName);
 			}
 		}	// if
 	}

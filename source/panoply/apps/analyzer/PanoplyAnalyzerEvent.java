@@ -3,9 +3,11 @@ pdate * TraceLogger
  * Wrapper of AnalyzerEvent for Panoply use
  * 
  */
-package analyzer.event;
+package panoply.apps.analyzer;
 
 import panoply.utils.debug.Debug;
+import analyzer.event.AnalyzerEvent;
+import analyzer.event.AnalyzerEventType;
 import analyzer.trace.TraceLogger;
 
 public class PanoplyAnalyzerEvent extends AnalyzerEvent{
@@ -194,17 +196,5 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 		}
 
 		preCondEventByUserDefID.add(panoplyEvent.getUniqueID().toString());
-	}
-
-	public static PanoplyAnalyzerEvent parseEvent(String line){
-		PanoplyAnalyzerEvent event = new PanoplyAnalyzerEvent(null, AnalyzerEvent.EVENTSTATUS_UNDEFINED);
-		try {
-			AnalyzerEvent.parseEvent(line, event);
-			return event;
-		} catch (Exception e){
-			if (Debug.on) 
-				Debug.print(ModuleName, Debug.WARNING, "Parse event error "+e+" for "+line);
-			return null;
-		}
 	}
 }
