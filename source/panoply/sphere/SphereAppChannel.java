@@ -74,7 +74,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
                     
 					
                     // Intercept events for policy mediation
-                    
+					if(Debug.on) Debug.println("SphereAppChannel",Debug.WARNING,"Sending event to policy for eval " + evt);
                     PolicyEvent pe = new PolicyEvent(new EventSubType(EventSubType.QUERY));
                     Vector pq = new Vector(2,0);
                     pq.addElement(appsid);
@@ -88,7 +88,9 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
                         {
                             synchronized(localSphere.sm.policymanager.evtPermit)
                             {
-                                localSphere.sm.policymanager.evtPermit.wait();
+								if(Debug.on) Debug.println("SphereAppChannel",Debug.WARNING,"Waiting for policy evaluation");
+								localSphere.sm.policymanager.evtPermit.wait();
+								
                                 approve = localSphere.sm.policymanager.evtPermit.get(appsid);
                                 if(approve != null) {
                                     break;
@@ -139,6 +141,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 							if(!(evt.attachment instanceof Serializable))
 									System.out.println("Event attachment not serializable!");
 							else {*/
+							if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Serializing event to application " + evt);
 								oos.writeObject(evt);
                             	oos.flush();
 								oos.reset();
