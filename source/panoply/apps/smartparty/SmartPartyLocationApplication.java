@@ -513,8 +513,10 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                                 te.status = false;
                                 te.interrupt();
                             }
-                            else
-                                return;
+                            else {
+								System.out.println("Returning, no TimeoutEvent in map!");
+								return;
+                            }
                             int seqnum = Integer.parseInt(v.elementAt(1).toString());
                             //System.out.println("Received " + seqnum);
 							byte[] media = (byte[]) v.elementAt(2);
