@@ -101,9 +101,10 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                         waitingForSearchResults = false;
                         mediaContentMap.remove(filename);
                     }
-                    else
+                    else {
                      System.out.println("TimeOutEvent: Media delivery timer interrupted for " + filename+","+ctr + " after " + (System.currentTimeMillis()-time));
-                    if(mediaTimeoutMap.remove(filename)==null) System.out.println("TimeOutEvent: cannot remove " + filename+","+ctr);
+                   // if(mediaTimeoutMap.remove(filename)==null) System.out.println("TimeOutEvent: cannot remove " + filename+","+ctr);
+                    }
                 }
             }
         }
