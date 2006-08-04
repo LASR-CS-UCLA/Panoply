@@ -81,8 +81,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
         
         public void run()
         {
-            if(Debug.on)
-                Debug.println(moduleName,Debug.INFO,"Started a timer thread for: " + filename);
+            System.out.println("TimeoutEvent: Started a timer thread for: " + filename);
             try{
                 sleep(mediaDeliveryTimeout*1000);
             }
@@ -92,17 +91,15 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                 {
                     if(status)
                     {
-                        if(Debug.on)
-                            Debug.println(moduleName,Debug.INFO,"Media delivery timing out!");
+                       System.out.println("TimeOutEvent : Media delivery timing out receipt of " + filename);
                         waitingForDeliveryResponse = false;
                         waitingForSuggestions = false;
                         waitingForSearchResults = false;
                         mediaContentMap.remove(filename);
                     }
                     else
-                        if(Debug.on)
-                            Debug.println(moduleName,Debug.INFO,"Media delivery timer interrupted!");
-                    mediaTimeoutMap.remove(filename);
+                     System.out.println("TimeOutEvent: Media delivery timer interrupted for " + filename);
+                    if(mediaTimeoutMap.remove(filename)==null) System.out.println("TimeOutEvent: cannot remove " + filename);
                 }
             }
         }
