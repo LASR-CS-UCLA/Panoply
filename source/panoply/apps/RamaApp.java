@@ -16,9 +16,11 @@ public class RamaApp extends SphereApp
     
     public RamaApp(String args[])
     {
+		
         super();
         initialize(this);
-        setAppName("RamaTest");
+        setSphereApp(this);
+		setAppName("RamaTest");
     }
     
     public static void main(String args[])
@@ -29,7 +31,7 @@ public class RamaApp extends SphereApp
         Event evt = new Event();
         evt.setType(EventType.EVENT);
         evt.setSubType(EventSubType.REGISTER);
-        EventMatcher ed = EventMatcher.createEventMatcher(ra.getEventInterest(), new String[] {"DoorControl"});            
+        EventMatcher ed = EventMatcher.createEventMatcher(ra.getEventInterest(), new String[] {"DoorControl","FlowTest"});            
         /*EventMatcher ed = new EventMatcher() {
             public void queueEvent(Event evt) {
                 ra.queueEvent(evt);
@@ -60,7 +62,7 @@ public class RamaApp extends SphereApp
         
         //me.setType(EventType.APPLICATION);
         //me.setSupplemental(new String("PolicyEvent"));
-        ra.sendMyEvent(me);
+//        ra.sendMyEvent(me);
         
         System.out.println("Local SPHERE Name: " + Sphere.getSpherename());
         while(!eventReceived);
@@ -71,7 +73,9 @@ public class RamaApp extends SphereApp
     public void queueEvent(Event evt)
     {
         //eventReceived = true;
-        if(Debug.on) Debug.println(sphereappname,Debug.INFO,"Event received from: " + evt.eventproducer + " :: " + evt);
+        //if(Debug.on) Debug.println(sphereappname,Debug.INFO,"Event received from: " + evt.eventproducer + " :: " + evt);
+		ecount++;
+		if(ecount%100 == 0) System.out.println("\rEvents received: " + ecount);
         /*StringTokenizer st = new StringTokenizer(evt.eventproducer.toString(),":");
         String esrc = st.nextToken();
         if(!esrc.equals(Sphere.getSpherename()))
@@ -92,7 +96,7 @@ public class RamaApp extends SphereApp
     
     public int [] getEventInterest()
     {
-        return new int[] {EventType.POLICY, EventType.APPLICATION, EventType.EXTERNAL};
+        return new int[] {EventType.POLICY, EventType.APPLICATION};//, EventType.EXTERNAL};
     }
 
     public String[] getUserInterest()

@@ -32,7 +32,8 @@ public class TestApp extends SphereApp  {
     public TestApp(String args[]) {
         super();
         initialize(this);
-
+		setSphereApp(this);
+		setAppName("TestApp");
         
     }
 
@@ -46,27 +47,15 @@ public class TestApp extends SphereApp  {
         System.out.println(ht);
         
         TestApp ta = new TestApp(args);
-        Event evt = new Event();
-        evt.setType(EventType.EVENT);
-        evt.setSubType(EventSubType.REGISTER);
-        evt.setAttachment(new EventMatcher() {
-            public int [] getEventInterest() {
-                return new int[] {EventType.MEMBERSHIP };
-            }
-
-            public String[] getSupplementalEventInterest() {
-                return null;
-            }
-        });
-        
-            ta.queueEvent(evt);
-            
-        
-            mqe = new MembershipQueryEvent();
-            ta.queueEvent(mqe);
-            
-            StateEvent se = new StateEvent("SphereClass");
-            ta.queueEvent(se);
+		for(int i = 0 ; i<10000;i++) {
+			Event se = new Event();
+			se.setType(EventType.APPLICATION);
+			se.setSubType(EventSubType.QUERY);
+			se.setUserType("FlowTest");
+			ta.sendMyEvent(se);
+			if(i%100==0) System.out.println("\rSent event " +i);
+		}
+		
             
     }
     
