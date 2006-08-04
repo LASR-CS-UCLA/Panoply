@@ -326,6 +326,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 			if(mediaSuggestionEvent == null) { //we've been pinged, timer has completed				
 
 				if(suggestions.size()==0) {
+					if(Debug.on)Debug.println(moduleName,Debug.INFO, getLocalSphereID() + ": can't pick any media");
 					System.out.println(getLocalSphereID() + ": can't pick any media");
 					suggestionsReady = false;
 					waitingForSuggestions = false;
@@ -334,6 +335,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				
 				//pick a suggestion
 				mediaTitle = pickFairly(suggestions);
+				if(Debug.on)Debug.println(moduleName,Debug.INFO, getLocalSphereID() + ": Picked " + mediaTitle);
 				System.out.println(getLocalSphereID() + ": Picked " + mediaTitle);
 				
 				//reset state vars
@@ -352,9 +354,11 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				if(mediaSuggestionEvent.getSubTypeVal() !=EventSubType.RESPONSE) return;
 		
 				//Must be a response
+				
 				System.out.println(this.getLocalSphereID() + " got a suggestion response!");
 				assert(mediaSuggestionEvent.attachment!=null);
 				MediaSuggestion ms = (MediaSuggestion) mediaSuggestionEvent.attachment;
+				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Got suggestion " + ms);
 				System.out.println(getLocalSphereID() + ": Got suggestion " + ms);
 				suggestions.add(ms);
 			}
