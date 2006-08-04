@@ -56,6 +56,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	boolean deliveryResponseReady = false;
 	boolean needsNewSong = false;
 	boolean hasPlayedSong = false;
+	int ctr = 0;
     String currentlyPlayingSong = "None";
 	boolean useNFS;
 	static String currentSearchTitle;
@@ -74,14 +75,16 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
         String filename = "";
         boolean status = true;
         long time = 0;
-        public TimeoutEvent(String fname)
+		int ctr = 0;
+        public TimeoutEvent(String fname, int ctr)
         {
             filename = fname;
+			this.ctr = ctr;
         }
         
         public void run()
         {
-            System.out.println("TimeoutEvent: Started a timer thread for: " + filename);
+            System.out.println("TimeoutEvent: Started a timer thread for: " + filename+","+ctr);
             try{
 				time = System.currentTimeMillis();
                 sleep(mediaDeliveryTimeout*1000);
@@ -92,15 +95,15 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                 {
                     if(status)
                     {
-                       System.out.println("TimeOutEvent : Media delivery timing out receipt of " + filename);
+                       System.out.println("TimeOutEvent : Media delivery timing out receipt of " + filename+","+ctr);
                         waitingForDeliveryResponse = false;
                         waitingForSuggestions = false;
                         waitingForSearchResults = false;
                         mediaContentMap.remove(filename);
                     }
                     else
-                     System.out.println("TimeOutEvent: Media delivery timer interrupted for " + filename + " after " + (System.currentTimeMillis()-time));
-                    if(mediaTimeoutMap.remove(filename)==null) System.out.println("TimeOutEvent: cannot remove " + filename);
+                     System.out.println("TimeOutEvent: Media delivery timer interrupted for " + filename+","+ctr + " after " + (System.currentTimeMillis()-time));
+                    if(mediaTimeoutMap.remove(filename)==null) System.out.println("TimeOutEvent: cannot remove " + filename+","+ctr);
                 }
             }
         }
@@ -463,7 +466,9 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
             try {
             if(mediaDeliveryResponse.getSubTypeVal() == EventSubType.START) {
 				
-                Object atch = mediaDeliveryResponse.getAttachment();
+				ctr = 0;
+                
+				Object atch = mediaDeliveryResponse.getAttachment();
                 if(atch instanceof Vector)
                 {
                     Vector v = (Vector) atch;
@@ -491,7 +496,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                     vv.addElement(-1);  // Sequence number of last chunk received (initialization)
                     vv.addElement(null);
                     mediaContentMap.put(filename,vv);
-                    TimeoutEvent te = new TimeoutEvent(filename);
+                    TimeoutEvent te = new TimeoutEvent(filename,ctr);
                     mediaTimeoutMap.put(filename, te);
                     te.start();
                 }
@@ -519,12 +524,13 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                                 {
     								System.out.println(getLocalSphereID() + ": Found timer event for " + filename);
                                     TimeoutEvent te = (TimeoutEvent) mediaTimeoutMap.get(filename);
+									System.out.println("TimerEvent: count is " + te.ctr);
                                     te.status = false;
                                     if(!te.interrupted())
                                         te.interrupt();
                                 }
                                 else {
-    								System.out.println(getLocalSphereID() + ": Returning, no TimeoutEvent in map for" + filename);
+    								System.out.println(getLocalSphereID() + ": Returning, no TimeoutEvent in map for" + filename + ", count is at " + ctr);
     								for(String foo : mediaTimeoutMap.keySet())
     									System.out.println("mediaTimoutMap contains " + foo);
     								return;
@@ -628,7 +634,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                             {
                                 info.setElementAt(numEventsLeft,0);
                                 mediaContentMap.put(filename,info);
-                                TimeoutEvent tee = new TimeoutEvent(filename);
+                                TimeoutEvent tee = new TimeoutEvent(filename,ctr++);
                                 mediaTimeoutMap.put(filename, tee);
                                 tee.start();
                             }
