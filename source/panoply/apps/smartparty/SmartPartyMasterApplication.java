@@ -233,7 +233,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
         DirectedEvent newDirectedEvent = new DirectedEvent(newEvent,path);        
         sendMyEvent (newDirectedEvent);
 		if(Debug.on)
-			Debug.println(ModuleName, Debug.DETAIL, "Provided map to client");
+			Debug.println(ModuleName, Debug.DETAIL, "Provided map to client "+clientSphereID);
 	}
 	
 	/**

@@ -315,9 +315,7 @@ public class PanoplyTraceLogger extends TraceLogger{
 			LogEntry logEntry = new LogEntry();
 			if (!TraceLogger.getNextLogEntry(inputLogFile, logEntry, false)) return null;
 			lfd.startEntryIndex = logEntry.subIndex;
-			if (lfd.startEntryIndex<0){
-				return null;
-			}
+			if (lfd.startEntryIndex<0) return null;
 			
 			// get info of the last entry
 	    	if (!getLastLogEntry(logFile, logEntry, false)) return null;
@@ -544,8 +542,14 @@ public class PanoplyTraceLogger extends TraceLogger{
 	}
 	
 	/**
-	 * @param logFile MUST be a valid log file
-	 * @param startEntry
+	 * Read entry from a log file starting from a certain index
+	 * 
+	 * @param logFile: MUST be a valid log file
+	 * @param startEntry: starting entry to read 
+	 * @param lfc: return entry
+	 * @param maxNumEntryToRead: maximum number of entry to read
+	 * 
+	 * If no entry is found/satisfied, return lfc.startEntryIndex==-1
 	 */
 	protected static void readFile(File logFile, long startEntry, PanoplyLogFragmentContent lfc, long maxNumEntryToRead){
 		try {
@@ -566,25 +570,22 @@ public class PanoplyTraceLogger extends TraceLogger{
 			StringBuffer sb = new StringBuffer();
 			lfc.logContent = sb;
 			for (line = inputLogFile.readLine(); line != null; line = inputLogFile.readLine()) {
-				StringTokenizer st = new StringTokenizer(line);
-				if (st.hasMoreTokens()) {
-					String entrystr = st.nextToken("^");
-					try {
-						numentry = Integer.parseInt(entrystr);
-						if (numentry>=startEntry) {
-							if (lfc.startEntryIndex==-1) lfc.startEntryIndex = numentry;
-							sb.append(line);
-							sb.append("\r\n");
-							lfc.endEntryIndex = numentry;
-							if (lfc.endEntryIndex-lfc.startEntryIndex>maxNumEntryToRead) break;
-						}
-					} catch (Exception e) {
-						if (Debug.on)
-							Debug.print(ModuleName, Debug.WARNING, "Error at readfile "+entrystr+" in "+line);
-						inputLogFile.close();
-						return;
-					}
-				} else break;
+				// get the entry info
+				LogEntry logEntry = new LogEntry();
+				if (!getNextLogEntry(line, logEntry, false)) {
+					if (Debug.on)
+						Debug.print(ModuleName, Debug.WARNING, "Error at readfile in "+line);
+					inputLogFile.close();
+					return;					
+				}
+				// only process entry starting from startEntry
+				if (logEntry.subIndex>=startEntry) {
+					if (lfc.startEntryIndex==-1) lfc.startEntryIndex = logEntry.subIndex;
+					sb.append(line);
+					sb.append("\r\n");
+					lfc.endEntryIndex = logEntry.subIndex;
+					if (lfc.endEntryIndex-lfc.startEntryIndex>maxNumEntryToRead) break;
+				}
 			}
 			inputLogFile.close();
 			return;
