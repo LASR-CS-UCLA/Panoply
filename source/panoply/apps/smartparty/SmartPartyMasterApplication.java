@@ -1,6 +1,7 @@
 package panoply.apps.smartparty;
 
 import java.util.Vector;
+import java.util.HashMap;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.PriorityBlockingQueue;
 import com.sun.org.apache.xalan.internal.xsltc.runtime.Hashtable;
@@ -29,6 +30,8 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 	protected Vector partyLocations;
 	
 	LinkedBlockingQueue queue = new LinkedBlockingQueue();
+	
+	HashMap<String, Long> lastMapRequestFromSPUDA = new HashMap<String, Long>();
 	
 	public SmartPartyMasterApplication() {
 	    super();
@@ -243,6 +246,11 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 	 */
 	protected void handleUpdateMapEvent(Event event){
 		if (event.getSubTypeVal()==EventSubType.QUERY) {
+			String spudaID = (String) event.getAttachment();
+			Long lastrequest = lastMapRequestFromSPUDA.get(spudaID);
+			if ((lastrequest!=null) && (System.currentTimeMillis()-lastrequest.longValue() < 5000)) return;
+			lastMapRequestFromSPUDA.put(spudaID, new Long(System.currentTimeMillis()));
+			
 			// load the SP DB
 		    RawTextDatabase rawDB = new RawTextDatabase (databaseDirName,databaseName);
 			rawDB.importDB();

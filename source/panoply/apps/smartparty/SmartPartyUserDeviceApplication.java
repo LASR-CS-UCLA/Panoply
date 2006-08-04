@@ -6,6 +6,7 @@ import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.ObjectInputStream;
+import java.rmi.dgc.VMID;
 import java.util.Hashtable;
 import java.util.Vector;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -81,6 +82,8 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 	//instance control state
 	static int MAXINST = 1;
 	static int NUMINST = 0;
+
+	public static VMID spudaID = new VMID();		// unique ID of this Logger run
 	
 	/**
 	 * @param args
@@ -230,6 +233,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 		newEvent.setType(EventType.APPLICATION);
 		newEvent.setSubType(EventSubType.QUERY);
         newEvent.setUserType(SmartPartyMasterApplication.UPDATEDB_EVENT);
+        newEvent.setAttachment(spudaID.toString());
 		        
         sendMyEvent (newEvent);
         lastMapQuerry = System.currentTimeMillis();
