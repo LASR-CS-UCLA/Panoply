@@ -97,6 +97,9 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                     waitingForSearchResults = false;
                     mediaContentMap.remove(filename);
                 }
+                else
+                    if(Debug.on)
+                        Debug.println(moduleName,Debug.INFO,"Media delivery timer interrupted!");
                 mediaTimeoutMap.remove(filename);
             }
         }
