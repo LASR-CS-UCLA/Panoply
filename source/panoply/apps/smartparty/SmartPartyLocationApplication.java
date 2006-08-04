@@ -81,6 +81,8 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
         
         public void run()
         {
+            if(Debug.on)
+                Debug.println(moduleName,Debug.INFO,"Started a timer thread for: " + filename);
             try{
                 sleep(mediaDeliveryTimeout*1000);
             }
@@ -514,7 +516,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                                 te.interrupt();
                             }
                             else {
-								System.out.println("Returning, no TimeoutEvent in map!");
+								System.out.println(getLocalSphereID() + ": Returning, no TimeoutEvent in map!");
 								return;
                             }
                             int seqnum = Integer.parseInt(v.elementAt(1).toString());
