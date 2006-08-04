@@ -1093,6 +1093,37 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         }
     }
     
+    private String[] getFilesRecursively(File dir, String path)
+    {
+        String flist[] = new String[0];
+        if(!dir.isDirectory())
+            return flist;
+        String[] currList = dir.list();
+        for(int i=0;i<currList.length;i++)
+        {
+            File file = new File(path + dir.getName() + "/" + currList[i]);
+            String[] reclist = new String[0];
+            if(file.isDirectory())
+            {
+                reclist = getFilesRecursively(file, path + dir.getName() + "/");
+                for(int j=0;j<reclist.length;j++)
+                    reclist[j] = currList[i] + "/" + reclist[j];
+                String[] newlist = new String[flist.length + reclist.length];
+                System.arraycopy(flist,0,newlist,0,flist.length);
+                System.arraycopy(reclist,0,newlist,flist.length,reclist.length);
+                flist = newlist;
+            }
+            else
+            {
+                String newlist[] = new String[flist.length + 1];
+                System.arraycopy(flist,0,newlist,0,flist.length);
+                newlist[newlist.length-1] = new String(currList[i]);
+                flist = newlist;
+            }
+        }
+        return flist;
+    }
+    
     private void loadMetaData()
     {
         String mediaDir = SpherePrefs.getProperty("MediaDir","MediaDir");
@@ -1101,7 +1132,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
             System.err.println(mediaDirFile + " is not a directory! Exiting...");
             System.exit(1);
         }
-        String files[] = mediaDirFile.list();
+        String files[] = getFilesRecursively(mediaDirFile,"");
         for(int i=0;i<files.length;i++)
         {
             if(files[i].endsWith(".mp3"))   // Only handling mp3 files for now
