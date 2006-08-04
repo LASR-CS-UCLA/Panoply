@@ -35,8 +35,8 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	LinkedBlockingQueue eventQueue;
 	
 	public static int QUEUESIZE = 1;//keep two songs in the queue
-	public static int SUGGESTIONTIMEOUT = 5000; //time to wait for suggestions
-	public static int SEARCHTIMEOUT = 5000;
+	public static int SUGGESTIONTIMEOUT = 2500; //time to wait for suggestions
+	public static int SEARCHTIMEOUT = 2500;
 	public static int DELIVERYTIMEOUT = 5000;
 	static String moduleName = "SmartPartyLocationApplication";
 
