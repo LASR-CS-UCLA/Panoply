@@ -88,7 +88,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
             }
             catch(InterruptedException ie)
             {
-                if(status)
+                /*if(status)
                 {
                     if(Debug.on)
                         Debug.println(moduleName,Debug.INFO,"Media delivery timing out!");
@@ -100,7 +100,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                 else
                     if(Debug.on)
                         Debug.println(moduleName,Debug.INFO,"Media delivery timer interrupted!");
-                mediaTimeoutMap.remove(filename);
+                mediaTimeoutMap.remove(filename);*/
             }
         }
     }
