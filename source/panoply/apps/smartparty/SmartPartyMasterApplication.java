@@ -32,6 +32,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 	LinkedBlockingQueue queue = new LinkedBlockingQueue();
 	
 	HashMap<String, Long> lastMapRequestFromSPUDA = new HashMap<String, Long>();
+	public static long TIME_WAIT_BETWEEN_MAP_REQUEST = 5000;
 	
 	public SmartPartyMasterApplication() {
 	    super();
@@ -248,7 +249,16 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 		if (event.getSubTypeVal()==EventSubType.QUERY) {
 			String spudaID = (String) event.getAttachment();
 			Long lastrequest = lastMapRequestFromSPUDA.get(spudaID);
-			if ((lastrequest!=null) && (System.currentTimeMillis()-lastrequest.longValue() < 5000)) return;
+			if ((lastrequest!=null) && 
+					(System.currentTimeMillis()-lastrequest.longValue() < TIME_WAIT_BETWEEN_MAP_REQUEST)) {
+				String s = "";
+				for (int i=0; i<event.getVisitedSpheres().length; i++){
+					s = s + " " + event.getVisitedSpheres()[i];
+				}
+				if (Debug.on)
+					Debug.print(ModuleName, Debug.DETAIL, "Dropping flooded/duplicated map request " + (System.currentTimeMillis()-lastrequest.longValue()) + " from "+s);
+				return;
+			}
 			lastMapRequestFromSPUDA.put(spudaID, new Long(System.currentTimeMillis()));
 			
 			// load the SP DB
