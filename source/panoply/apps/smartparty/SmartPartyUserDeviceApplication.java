@@ -277,39 +277,32 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 		}
 	}
 	
-
-	/*
-	 * Handles all SmartParty Application events 
-	 */
-	protected void handleApplicationEvent (Event event) {
-		if (SmartPartyMasterApplication.UPDATEDB_EVENT.equals(event.getUserType())
-				&& event.getSubTypeVal()==EventSubType.UPDATE) handleUpdateMapEvent (event);
-	}
-	
 	
 	/*
 	 * Handle update DB event from the SPMA, forward it to my own sphere
 	 * PRE: appEvent is a UpdateDBEvent from SPMA
 	 */
 	protected void handleUpdateMapEvent (Event appEvent) {		
-		System.out.println("SPUDA: Got map event");
-		// extract the new DB
-	    RawTextDatabase rawDB = (RawTextDatabase) appEvent.getAttachment();
-	    if (rawDB==null) {
-	    	// bad request
-	    	if (Debug.on) Debug.print(ModuleName, Debug.WARNING, "Receiving empty map from master, please check SPUMA");
-	    	return;
-	    }
-	    databaseName = rawDB.getDatabaseName();
-
-	    // forward it to the sphere
-	    rawDB.isDefaultDB = true;	// switch this to the default DB
-	    rawDB.doReloadDB = true;	// load it to the SemanticLocationMapper as well
-		AddLocationDBEvent sphereEvent = new AddLocationDBEvent (rawDB);
-		sphereEvent.setScope(new TtlEventScope (1));
-		sendMyEvent(sphereEvent);	    
-
-    	if (Debug.on) Debug.print(ModuleName, Debug.INFO, "Receiving map from master SPUMA, forwarded it to sphere");
+		if (appEvent.getSubTypeVal()==EventSubType.UPDATE) {
+			System.out.println("SPUDA: Got map event");
+			// extract the new DB
+		    RawTextDatabase rawDB = (RawTextDatabase) appEvent.getAttachment();
+		    if (rawDB==null) {
+		    	// bad request
+		    	if (Debug.on) Debug.print(ModuleName, Debug.WARNING, "Receiving empty map from master, please check SPUMA");
+		    	return;
+		    }
+		    databaseName = rawDB.getDatabaseName();
+	
+		    // forward it to the sphere
+		    rawDB.isDefaultDB = true;	// switch this to the default DB
+		    rawDB.doReloadDB = true;	// load it to the SemanticLocationMapper as well
+			AddLocationDBEvent sphereEvent = new AddLocationDBEvent (rawDB);
+			sphereEvent.setScope(new TtlEventScope (1));
+			sendMyEvent(sphereEvent);	    
+	
+	    	if (Debug.on) Debug.print(ModuleName, Debug.INFO, "Receiving map from master SPUMA, forwarded it to sphere");
+		}
 	}
 	
 	protected void handleMediaSuggestionEvent(Event evt) {

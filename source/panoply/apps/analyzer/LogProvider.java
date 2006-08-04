@@ -166,8 +166,10 @@ public class LogProvider extends SphereApp implements Runnable {
 				}
 				Debug.print(ModuleName, Debug.INFO, "Receive request Log file "+lfd.fileName+" "+lfd.endEntryIndex+" "+lfd.sphereOwner+" "+t);
 			}
+			// read the local log file
 			PanoplyLogFragmentContent lfc = PanoplyTraceLogger.readFile(lfd.dirName, lfd.fileName, lfd.endEntryIndex+1, lfd.maxNumEntryToTransfer);
 			if (lfc!=null) {
+				// deliver it
 				lfc.sphereOwner = getLocalSphereID();
 				Event e = new Event();
 				e.setType(EventType.APPLICATION);
