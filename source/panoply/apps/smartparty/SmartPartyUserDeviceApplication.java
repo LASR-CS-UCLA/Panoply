@@ -84,6 +84,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 	static int NUMINST = 0;
 
 	public static VMID spudaID = new VMID();		// unique ID of this Logger run
+	boolean isAttachedWithMaster = false;
 	
 	/**
 	 * @param args
@@ -131,20 +132,20 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
     }
 	
 	public void run() {
-		
 		while(true) {
 			if ((databaseName==null) && (System.currentTimeMillis() - lastMapQuerry > REQUEST_MAP_QUERRY_PERIOD)) {
-				this.requestMap();
+				if (isAttachedWithMaster) this.requestMap();
 			}
 			synchronized(queue) {
 				if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Polling event queue");
 				Event evt = (Event) queue.poll();
 				if(evt == null) {
 					try {
-						
 						if (databaseName==null) {
 							if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Waiting for map query period");
-							queue.wait (Math.abs(REQUEST_MAP_QUERRY_PERIOD - (System.currentTimeMillis() - lastMapQuerry)) );
+							long waittime = System.currentTimeMillis() - lastMapQuerry; 
+							if (waittime >= REQUEST_MAP_QUERRY_PERIOD) queue.wait(100);
+							else queue.wait (REQUEST_MAP_QUERRY_PERIOD - waittime);
 						}
 						else queue.wait();
 					} catch(InterruptedException ie) {}
@@ -207,6 +208,8 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 		
 			System.out.print(getLocalSphereID() + ": Just attached to location " + candidate);
 			System.out.println(", currentLocAddr " + currentLocationAddr);
+			isAttachedWithMaster = true;
+			
 			if(candidate.equals(targetLocation) && !candidate.equals(currentLocationAddr)  ) {
 				Event disconnect = new Event();
 				disconnect.setType(EventType.MEMBERSHIP);
