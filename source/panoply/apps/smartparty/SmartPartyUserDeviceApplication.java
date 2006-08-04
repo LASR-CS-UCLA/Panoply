@@ -377,7 +377,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                         v.addElement(mediaDescriptor);
                         v.addElement(numEvents);
                         outEvt.setAttachment(v);
-						
+						outEvt.setScope(new TtlEventScope(1));
 						DirectedEvent de =  new DirectedEvent(outEvt,returnPath);
                         sendMyEvent(de);
                         int pos = 0;

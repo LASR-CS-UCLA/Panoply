@@ -73,7 +73,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
     public class TimeoutEvent extends Thread {
         String filename = "";
         boolean status = true;
-        
+        long time = 0;
         public TimeoutEvent(String fname)
         {
             filename = fname;
@@ -83,6 +83,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
         {
             System.out.println("TimeoutEvent: Started a timer thread for: " + filename);
             try{
+				time = System.currentTimeMillis();
                 sleep(mediaDeliveryTimeout*1000);
             }
             catch(InterruptedException ie)
@@ -98,7 +99,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                         mediaContentMap.remove(filename);
                     }
                     else
-                     System.out.println("TimeOutEvent: Media delivery timer interrupted for " + filename);
+                     System.out.println("TimeOutEvent: Media delivery timer interrupted for " + filename + " after " + (System.currentTimeMillis()-time));
                     if(mediaTimeoutMap.remove(filename)==null) System.out.println("TimeOutEvent: cannot remove " + filename);
                 }
             }
