@@ -235,6 +235,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         lastMapQuerry = System.currentTimeMillis();
 		if(Debug.on) {
 			Debug.println(ModuleName, Debug.INFO, "Requesting map from master");
+			System.out.println("Requesting map from master");
 		}
 	}
 	
