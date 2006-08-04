@@ -493,11 +493,11 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                     vv.addElement(-1);  // Sequence number of last chunk received (initialization)
                     vv.addElement(null);
                     mediaContentMap.put(filename,vv);
-                    TimeoutEvent te = new TimeoutEvent(filename);
+                    /*TimeoutEvent te = new TimeoutEvent(filename);
                     synchronized(mediaTimeoutMap) {
                         mediaTimeoutMap.put(filename, te);
                         te.start();
-                    }
+                    }*/
                 }
             }
             else if(mediaDeliveryResponse.getSubTypeVal() == EventSubType.RESPONSE)
@@ -517,7 +517,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
     						//System.out.println("Extracting file from vector");
                             Vector v = (Vector) atch;
                             String filename = v.elementAt(0).toString();
-                            synchronized(mediaTimeoutMap)
+                            /*synchronized(mediaTimeoutMap)
                             {
                                 if(mediaTimeoutMap.containsKey(filename))
                                 {
@@ -532,7 +532,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
     									System.out.println("mediaTimoutMap contains " + foo);
     								return;
                                 }
-                            }
+                            }*/
                             int seqnum = Integer.parseInt(v.elementAt(1).toString());
                             //System.out.println("Received " + seqnum);
 							byte[] media = (byte[]) v.elementAt(2);
@@ -631,12 +631,12 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                             {
                                 info.setElementAt(numEventsLeft,0);
                                 mediaContentMap.put(filename,info);
-                                TimeoutEvent tee = new TimeoutEvent(filename);
+                                /*TimeoutEvent tee = new TimeoutEvent(filename);
                                 synchronized(mediaTimeoutMap)
                                 {
                                     mediaTimeoutMap.put(filename, tee);
                                     tee.start();
-                                }
+                                }*/
                             }
                     }
                     else if(atch instanceof String)
