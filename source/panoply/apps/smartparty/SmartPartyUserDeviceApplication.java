@@ -134,10 +134,15 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 				this.requestMap();
 			}
 			synchronized(queue) {
+				if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Polling event queue");
 				Event evt = (Event) queue.poll();
 				if(evt == null) {
 					try {
-						if (databaseName==null) queue.wait (Math.abs(REQUEST_MAP_QUERRY_PERIOD - (System.currentTimeMillis() - lastMapQuerry)) );
+						
+						if (databaseName==null) {
+							if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Waiting for map query period");
+							queue.wait (Math.abs(REQUEST_MAP_QUERRY_PERIOD - (System.currentTimeMillis() - lastMapQuerry)) );
+						}
 						else queue.wait();
 					} catch(InterruptedException ie) {}
 				} else {

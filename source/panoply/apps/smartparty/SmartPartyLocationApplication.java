@@ -509,7 +509,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
     						//System.out.println("Extracting file from vector");
                             Vector v = (Vector) atch;
                             String filename = v.elementAt(0).toString();
-                            if(mediaTimeoutMap.contains(filename))
+                            if(mediaTimeoutMap.containsKey(filename))
                             {
 								System.out.println(getLocalSphereID() + ": Found timer event for " + filename);
                                 TimeoutEvent te = (TimeoutEvent) mediaTimeoutMap.get(filename);
