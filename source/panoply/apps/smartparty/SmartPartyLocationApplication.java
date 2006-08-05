@@ -763,6 +763,9 @@ class AudioQueueThread implements Runnable {
 				synchronized(spla.eventQueue) {
 					spla.eventQueue.notifyAll();
 				}
+			} else {
+				spla.needsNewSong = false;
+				
 			}
 		}
 	}
