@@ -32,7 +32,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 	LinkedBlockingQueue queue = new LinkedBlockingQueue();
 	
 	HashMap<String, Long> lastMapRequestFromSPUDA = new HashMap<String, Long>();
-	public static long TIME_WAIT_BETWEEN_MAP_REQUEST = 5000;
+	public static long TIME_WAIT_BETWEEN_MAP_REQUEST = 3000;
 	
 	public SmartPartyMasterApplication() {
 	    super();
