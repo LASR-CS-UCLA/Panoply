@@ -225,7 +225,10 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                         else if(userType.equals(SmartPartyConstants.mediaView) && evt.getSubTypeVal() == EventSubType.REQUEST) {
                             Event mevt = new Event(new EventType(EventType.APPLICATION), new EventSubType(EventSubType.UPDATE));
                             mevt.setUserType("MediaView");
-                            mevt.setAttachment(new MediaMetaData("media/" + currentlyPlayingSong, true));
+                            Vector atch = new Vector(2,0);
+                            atch.addElement(this.getLocalSphereID().getReadablename());
+                            atch.addElement(new MediaMetaData("media/" + currentlyPlayingSong, true));
+                            mevt.setAttachment(atch);
                             sendMyEvent(mevt);
                         }
                         else if(userType.equals(SmartPartyConstants.mediaControl)) handleMediaControlEvent(evt);

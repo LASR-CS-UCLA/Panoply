@@ -27,6 +27,7 @@ import java.io.StringReader;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Dictionary;
+import java.util.Enumeration;
 import java.util.Hashtable;
 import java.util.StringTokenizer;
 import java.util.Vector;
@@ -98,6 +99,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
     String currGenre = "UnknownGenre";
     String currTone = "UnknownMood";
     String view = "";
+    Hashtable locationViews = new Hashtable();
     JTextPane currMusicText = null;
     HTMLEditorKit cmtkit = null;
     HTMLDocument cmtdoc = null;
@@ -368,7 +370,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
             currMusicText.setEditorKit(new HTMLEditorKit());
             cmtkit = (HTMLEditorKit) currMusicText.getEditorKit();
             cmtdoc = (HTMLDocument) currMusicText.getDocument();
-            view = viewLabel(currSong,currGenre,currTone);
+            view = viewLabel(currSong,currGenre,currTone,"Unknown");
             StringReader reader = new StringReader(view);
             cmtkit.read(reader, cmtdoc, 0);
             currMusicText.repaint();
@@ -1065,12 +1067,12 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         }
     }
     
-    private String viewLabel(String song, String genre, String tone)
+    private String viewLabel(String song, String genre, String tone, String location)
     {
         return "<h2><font color=\"brown\">Currently playing</font> <font color=\"blue\"><i>" + song
         + " </i></font><font color=\"brown\">of </font><font color=\"red\"><i>" + genre +
         " </i></font><font color=\"brown\">genre, in a</font><font color=\"purple\"><i> " + tone +
-        " </i></font><font color=\"brown\">tone</font></h2>";
+        " </i></font><font color=\"brown\">tone, in location </font><font color=\"4673ef\"><i>" + location + "</font></i></h2>";
     }
     
     public int [] getEventInterest()
@@ -1286,18 +1288,29 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
                 {
                     try
                     {
-                        MediaMetaData mmd = (MediaMetaData) evt.getAttachment();
+                        Vector atch = (Vector) evt.getAttachment();
+                        String loc = atch.elementAt(0).toString();
+                        MediaMetaData mmd = (MediaMetaData) atch.elementAt(1);
 						if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Got MediaView update: " + mmd);
                         currSong = mmd.name;
                         currGenre = mmd.genre + ":" + mmd.period;
                         currTone = mmd.tone;
-                        view = viewLabel(currSong,currGenre,currTone);
+                        view = viewLabel(currSong,currGenre,currTone, loc);
+                        locationViews.put(loc,view);
                         currMusicText.setContentType("text/html");
                         currMusicText.setEditorKit(new HTMLEditorKit());
                         cmtkit = (HTMLEditorKit) currMusicText.getEditorKit();
                         cmtdoc = (HTMLDocument) currMusicText.getDocument();
-                        view = viewLabel(currSong,currGenre,currTone);
-                        StringReader reader = new StringReader(view);
+                        //view = viewLabel(currSong,currGenre,currTone, evt.eventproducer.getReadablename());
+                        String dispView = "";
+                        Enumeration e = locationViews.keys();
+                        while(e.hasMoreElements())
+                        {
+                            Object val = locationViews.get(e.nextElement());
+                            if(val != null)
+                                dispView = dispView + "<br>" + val;
+                        }
+                        StringReader reader = new StringReader(dispView);
                         cmtkit.read(reader, cmtdoc, 0);
                         currMusicText.repaint();
                     } catch(BadLocationException ble) {
