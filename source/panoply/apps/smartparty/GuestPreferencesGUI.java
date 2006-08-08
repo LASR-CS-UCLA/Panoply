@@ -814,6 +814,31 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
            }
         });
         playp.add(playb);
+        JButton forwardb = new JButton("Skip to Next Song");
+        forwardb.addMouseListener(new MouseAdapter() {
+           public void mouseClicked(MouseEvent me)
+           {
+               Event evt = new Event();
+               evt.setType(EventType.APPLICATION);
+               evt.setSubType(EventSubType.FORWARD);
+               evt.setUserType(new String("MediaControl"));
+               sendMyEventAndFlush (evt);
+           }
+        });
+        playp.add(forwardb);
+        JButton backb = new JButton("Play Previous Song");
+        backb.addMouseListener(new MouseAdapter() {
+           public void mouseClicked(MouseEvent me)
+           {
+               Event evt = new Event();
+               evt.setType(EventType.APPLICATION);
+               evt.setSubType(EventSubType.BACK);
+               evt.setUserType(new String("MediaControl"));
+               sendMyEventAndFlush (evt);
+           }
+        });
+        backb.setEnabled(false);
+        playp.add(backb);
         prefIface.add(playp,BorderLayout.PAGE_END);
         prefIface.pack();
         prefIface.setVisible(true);
@@ -1331,6 +1356,8 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
                             if(val != null && !val.equals(""))
                                 dispView = dispView + val;
                         }
+                        if(dispView.equals(""))     // No locations are currently playing music
+                            dispView = view;
                         StringReader reader = new StringReader(dispView);
                         cmtkit.read(reader, cmtdoc, 0);
                         currMusicText.repaint();

@@ -58,6 +58,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	boolean hasPlayedSong = false;
 	int ctr = 0;
     String currentlyPlayingSong = "None";
+    String previousSong = "None";
 	boolean useNFS;
 	static String currentSearchTitle;
 	Hashtable lastPicks = new Hashtable();
@@ -250,7 +251,9 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 			else if(evt.getSubTypeVal() ==EventSubType.FORWARD) {
 				SmartPartyUtils.fadeOutAudio(SpherePrefs.getProperty("AudioOutputDevice"));
 			}
-			
+            else if(evt.getSubTypeVal() ==EventSubType.BACK) {
+                
+            }
 		}
 
 
@@ -813,6 +816,7 @@ class AudioPlayingThread implements Runnable {
 				synchronized(this) {
 					isPlaying = true;
 				}
+                spla.previousSong = spla.currentlyPlayingSong;
                 spla.currentlyPlayingSong = nextSong;
 				if(Debug.on) Debug.println(moduleName,Debug.DETAIL,"Generating media view event");
                 Event mevt = new Event(new EventType(EventType.APPLICATION), new EventSubType(EventSubType.UPDATE));
