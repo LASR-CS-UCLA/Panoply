@@ -109,8 +109,7 @@ public class LogViewerFrame extends JFrame {
 	public void setLogDirName(String newLogDirName){
 		Cursor oldCursor = getCursor();
 		setCursor(new Cursor(Cursor.WAIT_CURSOR));
-		logDirFile = new File(newLogDirName);
-		setLogDirName(logDirFile);
+		setLogDirName(new File(newLogDirName));
 		setCursor(oldCursor);
 	}
 	
@@ -163,6 +162,19 @@ public class LogViewerFrame extends JFrame {
 		logFragmentList.setListData(ld.logFragmentDescriptorList);		
 	}
 	
+	protected void parseTraceFile(LogFragmentDescriptor lfd){
+		if (lfd==null) return;
+		Log log = new Log();
+		File logFile = TraceLogger.getFile2Read(lfd.dirName, lfd.fileName, false);
+		if (logFile==null) return;
+		PanoplyLogFragmentContent lfc = new PanoplyLogFragmentContent();
+		if (!PanoplyTraceLogger.parseFile(logFile, 0, log, lfc, -1)) {
+			System.out.println("Parsing error");
+		} else {
+			log.print();
+		}		
+	}
+	
 	class Action implements ActionListener {
 		public void actionPerformed(ActionEvent event){
 			Object obj = event.getSource();
@@ -178,7 +190,13 @@ public class LogViewerFrame extends JFrame {
 				updateLogFileDetail();
 				updateLogFragmentList();
 			}
-			else if (e.getSource()==logFragmentList) {};
+			else if (e.getSource()==logFragmentList) {
+				LogFragmentDescriptor lfd = (LogFragmentDescriptor) logFragmentList.getSelectedValue();
+				Cursor oldCursor = getCursor();
+				setCursor(new Cursor(Cursor.WAIT_CURSOR));
+				parseTraceFile(lfd);
+				setCursor(oldCursor);
+			};
 		}
 	}
 	

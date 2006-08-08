@@ -275,24 +275,8 @@ public class PanoplyTraceLogger extends TraceLogger{
      * Can be used for both trace+rel files
      */
     static public PanoplyLogFragmentDescriptor getLogFileStatus(String pathDir, String filename){
-    	File parentDir = prepareDirToRead(pathDir, false);
-    	if (parentDir==null) return null;
-    	return getLogFileStatus(parentDir, filename);
-    }
-    
-    /**
-     * @param pathDir: directory holding the log file, must be valid
-     * @param filename: log filename
-     * @return
-     * 		Descriptor of that file
-     * 		Null if failed
-     * Can be used for both trace+rel files
-     */
-    static public PanoplyLogFragmentDescriptor getLogFileStatus(File pathDir, String filename){
-		File logFile = new File(pathDir, filename);
-		if ((logFile==null) || !logFile.exists() || !logFile.canRead()) 
-			return null;
-		return getLogFileStatus(logFile);
+    	File logFile = getFile2Read(pathDir, filename, false);
+    	return getLogFileStatus(logFile);
     }
     
     /**
@@ -321,7 +305,7 @@ public class PanoplyTraceLogger extends TraceLogger{
 	    	if (!getLastLogEntry(logFile, logEntry, false)) return null;
 	    	lfd.endEntryIndex = logEntry.subIndex;
 	    	
-	    	lfd.dirName = logFile.getPath();
+	    	lfd.dirName = logFile.getParent();
 			lfd.fileName = logFile.getName();
 			lfd.setVMID(PanoplyTraceLogger.getVMIDFromFileName(lfd.fileName));
 			lfd.sphereOwner = null;
@@ -400,138 +384,10 @@ public class PanoplyTraceLogger extends TraceLogger{
 		return lds;		
 	}
 	
-	/**
-	 * Get index of first entry in the file
-	 * @param file
-	 * @return:
-	 * 		Number of entries
-	 * 		-1 if no entry (blank file) or failed
-	 */
-	/*
-	public static long getFirstEntryWrittenInFile(File file){
-		try {
-			BufferedReader inputLogFile = new BufferedReader (new FileReader (file));
-			// may need to skip any header
-			return getFirstEntryWrittenInFile(inputLogFile);
-		} catch (IOException e) {
-			return -1;
-		}
-	}
-	*/
 	
-	/**
-	 * Get index of first entry in the file
-	 * @param inputLogFile
-	 * 		PRE: inputLogFile only contains trace entry (no header file)
-	 * 		(must call getHeaderFile method to skip header if existed prior to calling this method)
-	 * @return:
-	 * 		Number of entries
-	 * 		-1 if no entry (blank file) or failed
-	 */
-	/*
-	public static long getFirstEntryIndexWrittenInFile(BufferedReader inputLogFile){
-		try {
-			String line;
-			long firstentry = -1;
-			line = inputLogFile.readLine();
-			if (line==null) return -1;
-			
-			StringTokenizer st = new StringTokenizer(line);
-			if (st.hasMoreTokens()) {
-				String entrystr = st.nextToken("^");
-				try {
-					firstentry = Long.parseLong(entrystr);
-				} catch (Exception e) {
-					if (Debug.on)
-						Debug.print(ModuleName, Debug.WARNING, "Error at getFirstEntryWrittenInFile "+entrystr+" in "+line);
-					inputLogFile.close();
-					return -1;
-				}
-			}
-			return firstentry;
-		} catch (IOException e) {
-			return -1;
-		}
-	}
-	*/
-	
-	/**
-	 * Get number of entry in the file
-	 * @param inputLogFile
-	 * @param prevEntry: if getFirstEntryWrittenInFile is called before this method then
-	 * 			prevEntry = getFirstEntryWrittenInFile, otherwise it is -1
-	 * 			This method will automatically skip the header file
-	 * @return:
-	 * 		Number of entries
-	 * 		0 if no entry (blank file)
-	 * 		-1 if failed
-	 */
-	/*
-	public static long getLastEntryIndexWrittenInFile(File inputFile){
-		try {
-			BufferedReader inputLogFile = new BufferedReader (new FileReader (inputFile));
-			if (HeaderFile.getHeaderFile(inputLogFile)==null) return -1;
-			return getLastEntryIndexWrittenInFile(inputLogFile, -1);
-		} catch (Exception e){
-			return -1;
-		}
-	}
-	*/
-	
-	/**
-	 * Get number of entry in the file
-	 * @param inputLogFile
-	 * @param prevEntry: if getFirstEntryWrittenInFile is called before this method then
-	 * 			prevEntry = getFirstEntryWrittenInFile, otherwise it is -1
-	 * @return:
-	 * 		Number of entries
-	 * 		0 if no entry (blank file)
-	 * 		-1 if failed
-	 */
-	/*
-	public static long getLastEntryIndexWrittenInFile(BufferedReader inputLogFile, long prevEntry){
-		try {
-			String line;
-			long lastentry = prevEntry;
-			for (line = inputLogFile.readLine(); line != null; line = inputLogFile.readLine()) {
-				StringTokenizer st = new StringTokenizer(line);
-				if (st.hasMoreTokens()) {
-					String entrystr = st.nextToken("^");
-					try {
-						lastentry = Long.parseLong(entrystr);
-					} catch (Exception e) {
-						if (Debug.on)
-							Debug.print(ModuleName, Debug.WARNING, "Error at getLastEntryWrittenInFile "+entrystr+" in "+line);
-						inputLogFile.close();
-						return -1;
-					}
-				} else break;
-			}
-			inputLogFile.close();
-			return lastentry;
-		} catch (IOException e) {
-			if (Debug.on)
-				Debug.print(ModuleName, Debug.WARNING, "Error when reading last entry"+ e);
-			return -1;
-		}
-	}
-	*/
 	
 	public static PanoplyLogFragmentContent readFile(String path, String filename, long startEntry, long maxNumEntryToRead){
-		if (path==null) return null; 
-		File parentDBDir = new File(path);
-		if ((parentDBDir==null) || !parentDBDir.isDirectory() ||
-				!parentDBDir.canRead()) {
-			if (Debug.on)
-				Debug.print(ModuleName, Debug.WARNING, "Invalid Dir Name "+path+" when performing reading log "+filename);
-			return null;
-		}
-		File logFile = new File(parentDBDir, filename);
-		if ((logFile==null) || !logFile.exists() || !logFile.canRead()) {
-			if (Debug.on)
-				Debug.print(ModuleName, Debug.WARNING, "Cannot read "+logFile.getName()+" when performing reading log ");
-			return null;
-		}
+		File logFile = getFile2Read(path, filename, false);
 		PanoplyLogFragmentContent lfc = new PanoplyLogFragmentContent();
 		lfc.dirName = path;
 		lfc.fileName = filename;
@@ -539,6 +395,57 @@ public class PanoplyTraceLogger extends TraceLogger{
 		
 		if (lfc.startEntryIndex==-1) return null;
 		else return lfc;
+	}
+	
+	/**
+	 * Parse entries from a log file starting from a certain index
+	 * 
+	 * @param logFile: MUST be a valid log file
+	 * @param startEntry: starting entry to read 
+	 * @param lfc: return entry
+	 * @param maxNumEntryToRead: maximum number of entry to read (-1: no limit)
+	 * 
+	 * If no entry is found/satisfied, return lfc.startEntryIndex==-1
+	 */
+	protected static boolean parseFile(File logFile, long startEntry, Log myLog, PanoplyLogFragmentContent lfc, long maxNumEntryToRead){
+		try {
+			int numentry = 0;
+			lfc.endEntryIndex = -1;
+			lfc.startEntryIndex = -1;
+			BufferedReader inputLogFile = new BufferedReader (new FileReader (logFile));
+			lfc.headerFile = HeaderFile.getHeaderFile(inputLogFile);
+			if (startEntry==0) {
+				if (lfc.headerFile==null) {
+					if (Debug.on)
+						Debug.print(ModuleName, Debug.WARNING, "Error when parsing header file "+logFile.getName());
+					inputLogFile.close();
+					return false;
+				}
+			}
+			String line;
+			for (line = inputLogFile.readLine(); line != null; line = inputLogFile.readLine()) {
+				// get the entry info
+				LogEntry logEntry = new LogEntry(new PanoplyAnalyzerEvent());
+				if (!getNextLogEntry(line, logEntry, true)) {
+					if (Debug.on)
+						Debug.print(ModuleName, Debug.WARNING, "Error at readfile in "+line);
+					inputLogFile.close();
+					return false;					
+				}
+				// only process entry starting from startEntry
+				if (logEntry.subIndex>=startEntry) {
+					if (lfc.startEntryIndex==-1) lfc.startEntryIndex = logEntry.subIndex;
+					myLog.addLogEntry(logEntry);
+					lfc.endEntryIndex = logEntry.subIndex;
+					if ((maxNumEntryToRead>=0) && 
+							(lfc.endEntryIndex-lfc.startEntryIndex>maxNumEntryToRead)) break;
+				}
+			}
+			inputLogFile.close();
+			return true;
+		} catch (IOException e) {
+			return false;
+		}		
 	}
 	
 	/**

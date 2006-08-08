@@ -99,4 +99,22 @@ public class AnalyzerEventType {
 			return new AnalyzerEventType(s.substring(0, index), parse(subtypestr));
 		}
 	}
+	
+	public boolean equals(Object obj) {
+		if (!(obj instanceof AnalyzerEventType)) return false;
+		AnalyzerEventType eventType = (AnalyzerEventType) obj;
+		
+		if (eventType==null) return false;
+		if (type==null){
+			if (eventType.type!=null) return false;
+		} else if (!type.equals(eventType.type)) return false;
+		if (subType==null) return (eventType.subType==null);
+		return subType.equals(eventType.subType); 
+	}
+	
+	public int hashCode(){
+		String str = toString();
+		if (str==null) return 0;
+		return str.hashCode();
+	}
 }

@@ -20,6 +20,14 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 	
 	public static String PANOPLY_EVENT = "panoplyevent";
 
+	/**
+	 * NEVER use this contructor
+	 * Only used for the parser (PanoplyTraceLogger)
+	 */
+	public PanoplyAnalyzerEvent(){
+		super();
+	}
+	
 	/*
 	 * 
 	 * Shortcut Constructor for "Panoply Event"
