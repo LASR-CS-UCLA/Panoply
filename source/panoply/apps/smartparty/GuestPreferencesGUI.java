@@ -837,7 +837,6 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
                sendMyEventAndFlush (evt);
            }
         });
-        backb.setEnabled(false);
         playp.add(backb);
         prefIface.add(playp,BorderLayout.PAGE_END);
         prefIface.pack();

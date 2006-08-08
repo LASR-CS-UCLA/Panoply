@@ -252,7 +252,11 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				SmartPartyUtils.fadeOutAudio(SpherePrefs.getProperty("AudioOutputDevice"));
 			}
             else if(evt.getSubTypeVal() ==EventSubType.BACK) {
-                
+                if(!previousSong.equals("None"))
+                {
+                    songs.addFirst(previousSong);
+                    SmartPartyUtils.fadeOutAudio(SpherePrefs.getProperty("AudioOutputDevice"));
+                }
             }
 		}
 
