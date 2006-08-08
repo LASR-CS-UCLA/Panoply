@@ -284,6 +284,13 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 					apt.fadeOut();
 					//System.out.println("Faded out");
 					hasPlayedSong = false;
+                    Event mevt = new Event(new EventType(EventType.APPLICATION), new EventSubType(EventSubType.UPDATE));
+                    mevt.setUserType("MediaView");
+                    Vector atch = new Vector(2,0);
+                    atch.addElement(this.getLocalSphereID().getReadablename());
+                    atch.addElement(null);
+                    mevt.setAttachment(atch);
+                    sendMyEvent(mevt);
 				}
 				if(mediaDeliveryNodes==null) {System.out.println("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!Media Delivery Nodes are null, can't properly expire member, proactively resetting Delivery Response flag");
 				waitingForDeliveryResponse = false;

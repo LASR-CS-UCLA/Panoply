@@ -98,7 +98,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
     String currSong = "UnknownSong";
     String currGenre = "UnknownGenre:UnknownPeriod";
     String currTone = "UnknownTone";
-    String defaultLocation = this.getLocalSphereID().getReadablename();
+    String defaultLocation = "UnknownLocation";
     String view = "";
     Hashtable locationViews = new Hashtable();
     JTextPane currMusicText = null;
@@ -132,6 +132,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         EventMatcher ed = EventMatcher.createEventMatcher(getEventInterest(), getUserInterest());        
         sendMyEvent(new RegistryEvent(ed));
 		new Thread(this).start();
+        defaultLocation = this.getLocalSphereID().getReadablename();
 		init();
     }
 
@@ -1291,7 +1292,11 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
                     {
                         Vector atch = (Vector) evt.getAttachment();
                         String loc = atch.elementAt(0).toString();
-                        MediaMetaData mmd = (MediaMetaData) atch.elementAt(1);
+                        MediaMetaData mmd = null;
+                        if(atch.elementAt(1) == null)
+                            mmd = new MediaMetaData("","","","","","");
+                        else
+                            mmd = (MediaMetaData) atch.elementAt(1);
 						if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Got MediaView update: " + mmd);
                         if(mmd.name.equals(""))
                             currSong = "UnknownSong";
@@ -1310,23 +1315,21 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
                         else
                             currTone = mmd.tone;
                         view = viewLabel(currSong,currGenre,currTone, loc);
-                        locationViews.put(loc,view);
+                        if(atch.elementAt(1) == null)
+                            locationViews.remove(loc);
+                        else
+                            locationViews.put(loc,view);
                         currMusicText.setContentType("text/html");
                         currMusicText.setEditorKit(new HTMLEditorKit());
                         cmtkit = (HTMLEditorKit) currMusicText.getEditorKit();
                         cmtdoc = (HTMLDocument) currMusicText.getDocument();
-                        //view = viewLabel(currSong,currGenre,currTone, evt.eventproducer.getReadablename());
                         String dispView = "";
                         Enumeration e = locationViews.keys();
                         while(e.hasMoreElements())
                         {
                             Object val = locationViews.get(e.nextElement());
                             if(val != null && !val.equals(""))
-                            {
-                                if(!dispView.equals(""))
-                                    dispView = dispView + "<br>";
                                 dispView = dispView + val;
-                            }
                         }
                         StringReader reader = new StringReader(dispView);
                         cmtkit.read(reader, cmtdoc, 0);
