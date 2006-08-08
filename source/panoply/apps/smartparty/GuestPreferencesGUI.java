@@ -96,8 +96,9 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
     JPanel periodp;
     JSlider js;
     String currSong = "UnknownSong";
-    String currGenre = "UnknownGenre";
-    String currTone = "UnknownMood";
+    String currGenre = "UnknownGenre:UnknownPeriod";
+    String currTone = "UnknownTone";
+    String defaultLocation = this.getLocalSphereID().getReadablename();
     String view = "";
     Hashtable locationViews = new Hashtable();
     JTextPane currMusicText = null;
@@ -245,7 +246,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
     {
         // One way of saving preferences here is to do an average of the ratings for every metadata item.
         String prefDump = "";
-        String mediaPrefFile = SpherePrefs.getProperty("MediaPrefs","PanoplyMediaPrefs.new");
+        String mediaPrefFile = SpherePrefs.getProperty("MediaPrefs","PanoplyMediaPrefs");
         try{
             FileOutputStream fos = new FileOutputStream(mediaPrefFile,false);
             DataOutputStream dos = new DataOutputStream(fos);
@@ -370,7 +371,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
             currMusicText.setEditorKit(new HTMLEditorKit());
             cmtkit = (HTMLEditorKit) currMusicText.getEditorKit();
             cmtdoc = (HTMLDocument) currMusicText.getDocument();
-            view = viewLabel(currSong,currGenre,currTone,"Unknown");
+            view = viewLabel(currSong,currGenre,currTone,defaultLocation);
             StringReader reader = new StringReader(view);
             cmtkit.read(reader, cmtdoc, 0);
             currMusicText.repaint();
@@ -1072,7 +1073,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         return "<h2><font color=\"brown\">Currently playing</font> <font color=\"blue\"><i>" + song
         + " </i></font><font color=\"brown\">of </font><font color=\"red\"><i>" + genre +
         " </i></font><font color=\"brown\">genre, in a</font><font color=\"purple\"><i> " + tone +
-        " </i></font><font color=\"brown\">tone, in location </font><font color=\"4673ef\"><i>" + location + "</font></i></h2>";
+        " </i></font><font color=\"brown\">tone, in location </font><font color=\"269f13\"><i>" + location + "</font></i></h2>";
     }
     
     public int [] getEventInterest()
@@ -1292,9 +1293,22 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
                         String loc = atch.elementAt(0).toString();
                         MediaMetaData mmd = (MediaMetaData) atch.elementAt(1);
 						if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Got MediaView update: " + mmd);
-                        currSong = mmd.name;
-                        currGenre = mmd.genre + ":" + mmd.period;
-                        currTone = mmd.tone;
+                        if(mmd.name.equals(""))
+                            currSong = "UnknownSong";
+                        else
+                            currSong = mmd.name;
+                        if(mmd.genre.equals(""))
+                            currGenre = "UnknownGenre:";
+                        else
+                            currGenre = mmd.genre + ":";
+                        if(mmd.period.equals(""))
+                            currGenre = currGenre + "UnknownPeriod";
+                        else
+                            currGenre = currGenre + mmd.period;
+                        if(mmd.tone.equals(""))
+                            currTone = "UnknownTone";
+                        else
+                            currTone = mmd.tone;
                         view = viewLabel(currSong,currGenre,currTone, loc);
                         locationViews.put(loc,view);
                         currMusicText.setContentType("text/html");
@@ -1307,8 +1321,12 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
                         while(e.hasMoreElements())
                         {
                             Object val = locationViews.get(e.nextElement());
-                            if(val != null)
-                                dispView = dispView + "<br>" + val;
+                            if(val != null && !val.equals(""))
+                            {
+                                if(!dispView.equals(""))
+                                    dispView = dispView + "<br>";
+                                dispView = dispView + val;
+                            }
                         }
                         StringReader reader = new StringReader(dispView);
                         cmtkit.read(reader, cmtdoc, 0);

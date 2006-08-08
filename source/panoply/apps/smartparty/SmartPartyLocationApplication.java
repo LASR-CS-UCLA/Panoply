@@ -229,7 +229,6 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                             atch.addElement(this.getLocalSphereID().getReadablename());
                             atch.addElement(new MediaMetaData("media/" + currentlyPlayingSong, true));
                             mevt.setAttachment(atch);
-                            System.out.println("SPLA: Sending out event with attachment of type: " + atch.getClass());
                             sendMyEvent(mevt);
                         }
                         else if(userType.equals(SmartPartyConstants.mediaControl)) handleMediaControlEvent(evt);

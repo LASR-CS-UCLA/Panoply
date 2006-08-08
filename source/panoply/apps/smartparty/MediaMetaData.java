@@ -39,11 +39,12 @@ public class MediaMetaData implements Serializable
     public MediaMetaData(String fname, boolean checkFile)
     {
         filename = fname;
-        int idot = fname.lastIndexOf(".");
+        String lname = (new File(fname)).getName();
+        int idot = lname.lastIndexOf(".");
         if(idot < 0)
-            name = fname;
+            name = lname;
         else
-            name = fname.substring(0,idot);
+            name = lname.substring(0,idot);
         if(checkFile)
         {
             File f = new File(fname);
