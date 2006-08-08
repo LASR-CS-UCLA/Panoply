@@ -811,7 +811,10 @@ class AudioPlayingThread implements Runnable {
 				if(Debug.on) Debug.println(moduleName,Debug.DETAIL,"Generating media view event");
                 Event mevt = new Event(new EventType(EventType.APPLICATION), new EventSubType(EventSubType.UPDATE));
                 mevt.setUserType("MediaView");
-                mevt.setAttachment(new MediaMetaData("media/" + nextSong, true));
+                Vector atch = new Vector(2,0);
+                atch.addElement(spla.getLocalSphereID().getReadablename());
+                atch.addElement(new MediaMetaData("media/" + nextSong, true));
+                mevt.setAttachment(atch);
 				if(Debug.on) Debug.println(moduleName,Debug.DETAIL,"Sending media view event");
 				spla.sendMyEvent(mevt);
 				
