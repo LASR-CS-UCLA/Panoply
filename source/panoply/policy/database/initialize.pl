@@ -9,8 +9,8 @@ numRelatives(D,N) :-
 	numParents(P),
 	N is (C+P).
 
-sphereName(S) :-
-	jpl_call('panoply.policy.Helper','sphereName',[X],Y).
+sphereName(SID,N) :-
+	jpl_call('panoply.policy.Helper','sphereName',[SID],N).
 
 relation(R) :-
 	childSphere(R).
