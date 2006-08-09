@@ -247,7 +247,6 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 			
 			if(evt.getSubTypeVal() ==EventSubType.START) {}
 			else if(evt.getSubTypeVal() ==EventSubType.STOP) {}
-			else if(evt.getSubTypeVal() ==EventSubType.BACK) {}
 			else if(evt.getSubTypeVal() ==EventSubType.FORWARD) {
 				SmartPartyUtils.fadeOutAudio(SpherePrefs.getProperty("AudioOutputDevice"));
 			}
