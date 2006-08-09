@@ -14,12 +14,20 @@ public abstract class MultiColumnListCellRenderer extends JPanel implements List
 	Vector<JLabel> columnLabelList;
 	
 	public MultiColumnListCellRenderer(int numColumn){
-		setLayout(new GridLayout(1, numColumn));
+		GridBagLayout gridbag = new GridBagLayout();
+		GridBagConstraints gridbagconstraints = new GridBagConstraints();
+		setLayout(gridbag);
+		gridbagconstraints.fill = GridBagConstraints.BOTH;
+		gridbagconstraints.weightx = 1.0;
+		gridbagconstraints.insets = new Insets(1,1,1,1);
+		
+		// setLayout(new GridLayout(1, numColumn));
 		columnLabelList = new Vector(numColumn);
 		for (int i=0; i<numColumn; i++){
 			JLabel label = new JLabel();
 			label.setOpaque(true);
 			columnLabelList.add(label);
+			gridbag.setConstraints(label, gridbagconstraints);
 			add(label);
 		}
 	}

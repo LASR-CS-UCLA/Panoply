@@ -70,30 +70,14 @@ public class LogViewerFrame extends JFrame {
         
         logDirButton.addActionListener(new Action());
         logDirFile = null;
-        
-        /*
-        GridBagLayout layout = new GridBagLayout();
-        GridBagConstraints layoutConstraints = new GridBagConstraints();
-        setLayout(layout);
-        layoutConstraints.gridx = 0;
-        layoutConstraints.gridy = 0;
-        layoutConstraints.gridwidth = 1;
-        layoutConstraints.gridheight = 1;
-        layoutConstraints.fill = GridBagConstraints.BOTH;
-        layoutConstraints.insets = new Insets(1,1,1,1);
-        layoutConstraints.anchor = GridBagConstraints.CENTER;
-        layoutConstraints.weightx = 1.0;
-        layoutConstraints.weighty = 1.0;
-        */
-        
+          
         logFileList = new JList();
         logFileList.addListSelectionListener(new LogFileListSelectionListener());
         logFileList.setCellRenderer(new LogViewerCellMultiListRenderer(2));
         JScrollPane logFileScrollPane = new JScrollPane(logFileList, 
         								JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, 
         								JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
-        logFileScrollPane.setBounds(logDirButtonX, logDirButtonY + logDirButtonH + 100, 400, 400);
-        // layout.setConstraints(logFileScrollPane, layoutConstraints);
+        logFileScrollPane.setBounds(logDirButtonX, logDirButtonY + logDirButtonH + 100, 600, 200);
         add(logFileScrollPane);
         
         
@@ -108,11 +92,13 @@ public class LogViewerFrame extends JFrame {
         
         logFragmentList = new JList();
         logFragmentList.addListSelectionListener(new LogFileListSelectionListener());
-        logFragmentList.setCellRenderer(new CellListRenderer());
-        JScrollPane logFragmentScrollPane = new JScrollPane(logFragmentList);
-        logFragmentScrollPane.setBounds(logDescriptorTextArea.getX(), 
-        		logDescriptorTextArea.getY()+logDescriptorTextArea.getHeight()+30,
-        		200, 200);
+        logFragmentList.setCellRenderer(new LogViewerCellMultiListRenderer(3));
+        JScrollPane logFragmentScrollPane = new JScrollPane(logFragmentList, 
+				JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, 
+				JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+        logFragmentScrollPane.setBounds(logFileScrollPane.getX(), 
+        		logFileScrollPane.getY()+logFileScrollPane.getHeight()+30,
+        		500, 200);
         logFragmentList.setListData(new Vector(0));
         add(logFragmentScrollPane);
 	}
@@ -262,7 +248,16 @@ public class LogViewerFrame extends JFrame {
 				PanoplyAnalyzerEvent firstEvent = (PanoplyAnalyzerEvent) ld.getFirstEntry();
 				if (firstEvent!=null) columnLabelList.get(0).setText((new Date(firstEvent.physicalTimestamp)).toString());
 				columnLabelList.get(1).setText(ld.getVMID());				
-			}
+			} else if (value instanceof PanoplyLogFragmentDescriptor) {
+				PanoplyLogFragmentDescriptor lfd = (PanoplyLogFragmentDescriptor) value;
+				columnLabelList.get(0).setText("Fragment "+lfd.headerFile.partIndex);
+				PanoplyAnalyzerEvent firstEvent = (PanoplyAnalyzerEvent) lfd.firstEntry;
+				if (firstEvent!=null) columnLabelList.get(1).setText((new Date(firstEvent.physicalTimestamp)).toString());
+				System.out.println(firstEvent.physicalTimestamp);
+				PanoplyAnalyzerEvent lastEvent = (PanoplyAnalyzerEvent) lfd.lastEntry;
+				if (lastEvent!=null) columnLabelList.get(2).setText((new Date(lastEvent.physicalTimestamp)).toString());
+				System.out.println(lastEvent.physicalTimestamp);
+			} 
 			super.drawCell(list, isSelected);
 			return this;
 		}

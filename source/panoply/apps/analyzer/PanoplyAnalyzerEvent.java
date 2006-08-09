@@ -175,7 +175,7 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 				senderstr, sendertyp,				// curent hop
 				receiverstr, receivertyp, 			// next hop
 				null, null,							// no final receiver (subcribe model)
-				TraceLogger.date.getTime(),			// current physical timestamp (ms)  
+				System.currentTimeMillis(),			// current physical timestamp (ms)  
 				0,									// not used now
 				eventstatus,						// status
 				new AnalyzerEventType(new String[] {
