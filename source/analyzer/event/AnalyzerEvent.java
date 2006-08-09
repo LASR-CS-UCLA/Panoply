@@ -279,6 +279,10 @@ public class AnalyzerEvent implements Serializable, LogEntryObject {
 			writer.print(EVENT_SEPERATOR_TOKEN);
 		}
 	}
+
+	public long getTimestamps(){
+		return physicalTimestamp;
+	}
 	
 	public boolean parse(String line){
 		try {

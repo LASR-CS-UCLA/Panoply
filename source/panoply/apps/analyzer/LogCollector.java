@@ -259,7 +259,10 @@ public class LogCollector extends SphereApp implements Runnable{
 			PanoplyLogFragmentDescriptor localcopy = localFileDesMap.get(lfd.fileName);
 			if (localcopy==null) {
 				// check if we have this file?
-				localcopy = PanoplyTraceLogger.getLogFileStatus(collectedLogDirName, lfd.fileName);
+				localcopy = PanoplyTraceLogger.getLogFileStatus(collectedLogDirName, 
+						lfd.fileName, 
+						false			// not parsing entry
+						);
 				if (localcopy!=null) {
 					localcopy.dirName = collectedLogDirName;
 					localFileDesMap.put(lfd.fileName, localcopy);

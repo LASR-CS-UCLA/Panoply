@@ -71,12 +71,31 @@ public class LogViewerFrame extends JFrame {
         logDirButton.addActionListener(new Action());
         logDirFile = null;
         
+        /*
+        GridBagLayout layout = new GridBagLayout();
+        GridBagConstraints layoutConstraints = new GridBagConstraints();
+        setLayout(layout);
+        layoutConstraints.gridx = 0;
+        layoutConstraints.gridy = 0;
+        layoutConstraints.gridwidth = 1;
+        layoutConstraints.gridheight = 1;
+        layoutConstraints.fill = GridBagConstraints.BOTH;
+        layoutConstraints.insets = new Insets(1,1,1,1);
+        layoutConstraints.anchor = GridBagConstraints.CENTER;
+        layoutConstraints.weightx = 1.0;
+        layoutConstraints.weighty = 1.0;
+        */
+        
         logFileList = new JList();
         logFileList.addListSelectionListener(new LogFileListSelectionListener());
-        logFileList.setCellRenderer(new CellListRenderer());
-        JScrollPane logFileScrollPane = new JScrollPane(logFileList);
+        logFileList.setCellRenderer(new LogViewerCellMultiListRenderer(2));
+        JScrollPane logFileScrollPane = new JScrollPane(logFileList, 
+        								JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, 
+        								JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
         logFileScrollPane.setBounds(logDirButtonX, logDirButtonY + logDirButtonH + 100, 400, 400);
+        // layout.setConstraints(logFileScrollPane, layoutConstraints);
         add(logFileScrollPane);
+        
         
         logDescriptorTextArea = new JTextArea();
         logDescriptorTextArea.setBounds(logFileScrollPane.getX()+logFileScrollPane.getWidth()+30, 
@@ -124,7 +143,7 @@ public class LogViewerFrame extends JFrame {
 	}
 	
 	protected void updateLogFileList(File theLogDirFile, JList theLogFileList){
-		logDescriptorList = PanoplyTraceLogger.getAllLogDescriptor(theLogDirFile);
+		logDescriptorList = PanoplyTraceLogger.getAllLogDescriptor(theLogDirFile, true);
 		updateLogFileList(logDescriptorList, theLogFileList);
 	}
 	
@@ -133,12 +152,7 @@ public class LogViewerFrame extends JFrame {
 			theLogFileList.setListData(new Vector());
 			return;
 		}
-		Vector<PanoplyLogDescriptor> ldv = new Vector<PanoplyLogDescriptor>((int)ldl.getLogCount());
-		for (String vmid : ldl.logDescriptorList.keySet()) {
-			PanoplyLogDescriptor ld = ldl.logDescriptorList.get(vmid);
-			ldv.add(ld);
-		}
-		theLogFileList.setListData(ldv);
+		theLogFileList.setListData(ldl.toVector());
 	}
 	
 	protected void updateLogFileDetail(){
@@ -228,6 +242,28 @@ public class LogViewerFrame extends JFrame {
 			setEnabled(list.isEnabled());
 			setFont(list.getFont());
 			setOpaque(true);
+			return this;
+		}
+	}
+	
+	class LogViewerCellMultiListRenderer extends MultiColumnListCellRenderer {
+		public LogViewerCellMultiListRenderer(int numColumn){
+			super(numColumn);
+		}
+		
+		public Component getListCellRendererComponent(
+				JList list,
+				Object value,
+				int index,
+				boolean isSelected,
+				boolean cellHasFocus){
+			if (value instanceof PanoplyLogDescriptor){
+				PanoplyLogDescriptor ld = (PanoplyLogDescriptor) value;
+				PanoplyAnalyzerEvent firstEvent = (PanoplyAnalyzerEvent) ld.getFirstEntry();
+				if (firstEvent!=null) columnLabelList.get(0).setText((new Date(firstEvent.physicalTimestamp)).toString());
+				columnLabelList.get(1).setText(ld.getVMID());				
+			}
+			super.drawCell(list, isSelected);
 			return this;
 		}
 	}

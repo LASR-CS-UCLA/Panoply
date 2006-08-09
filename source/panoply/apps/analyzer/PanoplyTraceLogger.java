@@ -269,14 +269,16 @@ public class PanoplyTraceLogger extends TraceLogger{
     /**
      * @param pathDir
      * @param filename
+     * @param isParseFirstLastTraceObject: to parse the first and last entry or not
      * @return
      * 		Descriptor of that file
      * 		Null if failed
      * Can be used for both trace+rel files
      */
-    static public PanoplyLogFragmentDescriptor getLogFileStatus(String pathDir, String filename){
+    static public PanoplyLogFragmentDescriptor getLogFileStatus(String pathDir, String filename,
+			boolean isParseFirstLastTraceObject){
     	File logFile = getFile2Read(pathDir, filename, false);
-    	return getLogFileStatus(logFile);
+    	return getLogFileStatus(logFile, isParseFirstLastTraceObject);
     }
     
     /**
@@ -286,7 +288,9 @@ public class PanoplyTraceLogger extends TraceLogger{
      * 		Null if failed
      * Can be used for both trace+rel files
      */
-    static public PanoplyLogFragmentDescriptor getLogFileStatus(File logFile){
+    static public PanoplyLogFragmentDescriptor getLogFileStatus(
+    		File logFile,
+			boolean isParseFirstLastTraceObject){
     	try {
 			BufferedReader inputLogFile = new BufferedReader (new FileReader (logFile));
 			PanoplyLogFragmentDescriptor lfd = new PanoplyLogFragmentDescriptor();
@@ -294,19 +298,27 @@ public class PanoplyTraceLogger extends TraceLogger{
 			if (lfd.headerFile==null){
 				return null;
 			}
-			
-			// get info of the first entry
-			LogEntry logEntry = new LogEntry();
-			if (!TraceLogger.getNextLogEntry(inputLogFile, logEntry, false)) return null;
-			lfd.startEntryIndex = logEntry.subIndex;
-			if (lfd.startEntryIndex<0) return null;
-			
-			// get info of the last entry
-	    	if (!getLastLogEntry(logFile, logEntry, false)) return null;
-	    	lfd.endEntryIndex = logEntry.subIndex;
-	    	
 	    	lfd.dirName = logFile.getParent();
 			lfd.fileName = logFile.getName();
+			LogEntry logEntry = lfd.createLogEntry();
+			if (logEntry==null) {
+				if (Debug.on)
+					Debug.print(Debug.WARNING, "Invalid log file "+logFile.getPath());
+				return null;
+			}
+			
+			// get info of the first entry
+			if (!TraceLogger.getNextLogEntry(inputLogFile, logEntry, isParseFirstLastTraceObject)) return null;
+			lfd.startEntryIndex = logEntry.subIndex;
+			if (lfd.startEntryIndex<0) return null;
+			if (isParseFirstLastTraceObject) lfd.firstEntry = logEntry.getLogEntryObject();
+			
+			// get info of the last entry
+			logEntry = lfd.createLogEntry();
+	    	if (!getLastLogEntry(logFile, logEntry, isParseFirstLastTraceObject)) return null;
+	    	lfd.endEntryIndex = logEntry.subIndex;
+			if (isParseFirstLastTraceObject) lfd.lastEntry = logEntry.getLogEntryObject();
+	    	
 			lfd.setVMID(PanoplyTraceLogger.getVMIDFromFileName(lfd.fileName));
 			lfd.sphereOwner = null;
 			return lfd;
@@ -315,11 +327,12 @@ public class PanoplyTraceLogger extends TraceLogger{
     	}
     }
 	
-	static public LogFileStatus getAllLogFileStatus(){
-		return getAllLogFileStatus(getLogDir());
+	static public LogFileStatus getAllLogFileStatus(boolean isParseFirstLastTraceObject){
+		return getAllLogFileStatus(getLogDir(), isParseFirstLastTraceObject);
 	}
 	
-	static public LogFileStatus getAllLogFileStatus(String pathDir){
+	static public LogFileStatus getAllLogFileStatus(String pathDir,
+			boolean isParseFirstLastTraceObject){
 		if (pathDir==null) return null;
 		File parentDir = new File (pathDir);
 		if (!parentDir.isDirectory() || !parentDir.canRead()) return null;
@@ -330,7 +343,7 @@ public class PanoplyTraceLogger extends TraceLogger{
 
 		for(File f : parentDir.listFiles()) {
 			if (f.getName().endsWith(TraceLogger.traceFileExtension)){
-				PanoplyLogFragmentDescriptor lfd = getLogFileStatus(f);
+				PanoplyLogFragmentDescriptor lfd = getLogFileStatus(f, isParseFirstLastTraceObject);
 				if ((lfd==null) || (lfd.endEntryIndex<0)) {
 					PanoplyTraceLogger.removeFile(pathDir, f.getName(), LogCollector.DEFAULT_COLLECTED_LOG_DIR_FILE_MARKER_NAME);
 					continue;
@@ -339,7 +352,7 @@ public class PanoplyTraceLogger extends TraceLogger{
 				lfs.logFileDes.add(lfd);
 			}
 			if (f.getName().endsWith(TraceLogger.relFileExtension)){
-				PanoplyLogFragmentDescriptor lfd = getLogFileStatus(f);
+				PanoplyLogFragmentDescriptor lfd = getLogFileStatus(f, isParseFirstLastTraceObject);
 				if ((lfd==null) || (lfd.endEntryIndex<0)) {
 					PanoplyTraceLogger.removeFile(pathDir, f.getName(), LogCollector.DEFAULT_COLLECTED_LOG_DIR_FILE_MARKER_NAME);
 					continue;
@@ -358,7 +371,7 @@ public class PanoplyTraceLogger extends TraceLogger{
 
 		for(File f : parentDir.listFiles()) {
 			if (f.getName().endsWith(extension)){
-				PanoplyLogFragmentDescriptor lfd = getLogFileStatus(f);
+				PanoplyLogFragmentDescriptor lfd = getLogFileStatus(f, false);	// no need to parse entry's detail
 				if ((lfd==null) || (lfd.endEntryIndex<0)) continue;
 				lfd.dirName = pathDir;
 				logFileDesMap.put(lfd.fileName, lfd);
@@ -369,13 +382,15 @@ public class PanoplyTraceLogger extends TraceLogger{
 	/**
 	 * @param pathDir must be valid and not null
 	 * @return
+	 * 		Called by LogViewerFrame
 	 */
-	static public PanoplyLogDescriptorList getAllLogDescriptor(File pathDir){
+	static public PanoplyLogDescriptorList getAllLogDescriptor(File pathDir,
+			boolean isParseFirstLastTraceObject){
 		if ((pathDir==null) || !pathDir.isDirectory() || !pathDir.canRead()) return null;
 		PanoplyLogDescriptorList lds = new PanoplyLogDescriptorList();
 		for (File f : pathDir.listFiles()) {
 			if (f.getName().endsWith(TraceLogger.traceFileExtension)){
-				PanoplyLogFragmentDescriptor lfd = getLogFileStatus(f);
+				PanoplyLogFragmentDescriptor lfd = getLogFileStatus(f, isParseFirstLastTraceObject);
 				if ((lfd==null) || (lfd.endEntryIndex<0)) continue;
 				lds.addFragment(lfd);				
 			}			
@@ -407,7 +422,8 @@ public class PanoplyTraceLogger extends TraceLogger{
 	 * 
 	 * If no entry is found/satisfied, return lfc.startEntryIndex==-1
 	 */
-	protected static boolean parseFile(File logFile, long startEntry, Log myLog, PanoplyLogFragmentContent lfc, long maxNumEntryToRead){
+	protected static boolean parseFile(File logFile, long startEntry, Log myLog, 
+			PanoplyLogFragmentContent lfc, long maxNumEntryToRead){
 		try {
 			int numentry = 0;
 			lfc.endEntryIndex = -1;
@@ -426,7 +442,7 @@ public class PanoplyTraceLogger extends TraceLogger{
 			for (line = inputLogFile.readLine(); line != null; line = inputLogFile.readLine()) {
 				// get the entry info
 				LogEntry logEntry = new LogEntry(new PanoplyAnalyzerEvent());
-				if (!getNextLogEntry(line, logEntry, true)) {
+				if (!getLogEntry(line, logEntry, true)) {
 					if (Debug.on)
 						Debug.print(ModuleName, Debug.WARNING, "Error at readfile in "+line);
 					inputLogFile.close();
@@ -458,7 +474,8 @@ public class PanoplyTraceLogger extends TraceLogger{
 	 * 
 	 * If no entry is found/satisfied, return lfc.startEntryIndex==-1
 	 */
-	protected static void readFile(File logFile, long startEntry, PanoplyLogFragmentContent lfc, long maxNumEntryToRead){
+	protected static void readFile(File logFile, long startEntry, PanoplyLogFragmentContent lfc, 
+			long maxNumEntryToRead){
 		try {
 			int numentry = 0;
 			lfc.endEntryIndex = -1;
@@ -479,7 +496,7 @@ public class PanoplyTraceLogger extends TraceLogger{
 			for (line = inputLogFile.readLine(); line != null; line = inputLogFile.readLine()) {
 				// get the entry info
 				LogEntry logEntry = new LogEntry();
-				if (!getNextLogEntry(line, logEntry, false)) {
+				if (!getLogEntry(line, logEntry, false)) {
 					if (Debug.on)
 						Debug.print(ModuleName, Debug.WARNING, "Error at readfile in "+line);
 					inputLogFile.close();

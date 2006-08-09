@@ -116,7 +116,7 @@ public class LogProvider extends SphereApp implements Runnable {
 	 * Send register event to the collector
 	 */
 	protected void sendRegisterEvent(){
-		LogFileStatus lfs = PanoplyTraceLogger.getAllLogFileStatus();
+		LogFileStatus lfs = PanoplyTraceLogger.getAllLogFileStatus(false);	// no need to parse entry detail
 		if (Debug.on)
 			Debug.print(ModuleName, Debug.INFO, "Holding "+lfs.logFileDes.size()+" log files");
 		lfs.ownerSphereID = getLocalSphereID();

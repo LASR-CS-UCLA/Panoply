@@ -1,6 +1,7 @@
 package panoply.apps.analyzer;
 
 import java.util.Vector;
+import analyzer.trace.*;
 
 public class PanoplyLogDescriptor {
 	String vmID;
@@ -36,6 +37,16 @@ public class PanoplyLogDescriptor {
 		}
 		// add to the end
 		logFragmentDescriptorList.add(lfd);
+	}
+	
+	public LogEntryObject getFirstEntry(){
+		if ((logFragmentDescriptorList==null) || (logFragmentDescriptorList.size()==0)) return null;
+		return logFragmentDescriptorList.get(0).firstEntry;
+	}
+	
+	public LogEntryObject getLastEntry(){
+		if ((logFragmentDescriptorList==null) || (logFragmentDescriptorList.size()==0)) return null;
+		return logFragmentDescriptorList.get(logFragmentDescriptorList.size()-1).lastEntry;
 	}
 	
 	public void setVMID(String vmid){

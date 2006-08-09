@@ -22,4 +22,26 @@ public class PanoplyLogDescriptorList {
 	public long getLogCount(){
 		return logDescriptorList.size();
 	}
+	
+	public Vector<PanoplyLogDescriptor> toVector(){
+		Vector<PanoplyLogDescriptor> ldv = new Vector<PanoplyLogDescriptor>((int)getLogCount());
+		for (String vmid : logDescriptorList.keySet()){
+			PanoplyLogDescriptor ld = logDescriptorList.get(vmid);
+			if (ld.getFirstEntry()==null) ldv.add(0, ld);
+			else {
+				boolean isAdded = false;
+				for (int i=0; i<ldv.size(); i++) {
+					PanoplyLogDescriptor theld = ldv.get(i);
+					if (theld.getFirstEntry()==null) continue;
+					if (ld.getFirstEntry().getTimestamps() <= theld.getFirstEntry().getTimestamps()) {
+						ldv.add(i, ld);
+						isAdded = true;
+						break;
+					}
+				}
+				if (!isAdded) ldv.add(ld);
+			}
+		}
+		return ldv;
+	}
 }
