@@ -3,6 +3,7 @@
  */
 package panoply.policy;
 
+import java.io.DataInputStream;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -351,12 +352,32 @@ class Helper
     }
     
     // For now, let us just send a file as URL, and let the recipient download it
-    static boolean attachFileToMessage(NegotiationMessage nm, int reqID, String url)
+    static boolean attachFileToMessage(NegotiationMessage nm, int reqID, String url, boolean download)
     {
         if(url.equals(""))
             return false;
-        // Make sure the permissions on the file are set correctly so that it is accessible 
-        nm.attachExtra(reqID,url);
+        // Make sure the permissions on the file are set correctly so that it is accessible
+        if(download)
+        	nm.attachExtra(reqID,url);
+        else
+        {
+	        try{
+	        	FileInputStream fis = new FileInputStream(url);
+	        	DataInputStream dis = new DataInputStream(fis);
+	        	byte[] fbytes = new byte[dis.available()];
+	        	dis.readFully(fbytes);
+	        	nm.attachExtra(reqID, fbytes);
+	        	dis.close();
+	        	fis.close();
+	        } catch(FileNotFoundException fnfe) {
+	        	if(Debug.on)
+	        		Debug.println(ModuleName, Debug.MOREINFO, "Cannot attach missing file '" + url + "' to the negotiation message");
+	        	return false;
+	        } catch(IOException ioe) {
+	        	ioe.printStackTrace();
+	        	return false;
+	        }
+        }
         return true;
     }
     

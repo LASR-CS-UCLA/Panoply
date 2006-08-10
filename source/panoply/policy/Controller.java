@@ -14,8 +14,14 @@
 package panoply.policy;
 
 import java.io.BufferedReader;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
 import java.io.FileReader;
+import java.io.IOException;
 import java.security.cert.Certificate;
 import java.security.cert.X509Certificate;
 import java.util.Enumeration;
@@ -1480,6 +1486,34 @@ public class Controller
                 }
             }
         }
+        else if(pred.equals("file"))
+        {
+            Object opt = nm.getOption(id);
+            if(opt instanceof Hashtable[])
+            {
+                Hashtable hopt[] = new Hashtable[1];
+                hopt[0] = (Hashtable)(((Hashtable[])opt)[0]).clone();
+                nm.setOption(hopt,id);
+            }
+            String filename = removeApostrophes(pEngine.getArgument(ext, 1));
+            String path = removeApostrophes(pEngine.getArgument(ext, 2));
+            String param = "";
+            if(path == null || path.equals(""))
+            	param = filename;
+            else
+            	param = path + "/" + filename;
+            boolean ret = true;
+            if(path.startsWith("http:") || path.startsWith("ftp:"))
+            	ret = Helper.attachFileToMessage(nm, id, param, true);
+            else
+            	ret = Helper.attachFileToMessage(nm, id, param, false);
+            if(!ret)
+            {
+                nm.setOption("",id);
+                nm.setEntry("false",id);
+                nm.attachExtra(id,"It cannot send valid " + pred);
+            }
+        }
         return nm;
     }
     	
@@ -1557,12 +1591,15 @@ public class Controller
             if(stelem == null || stelem.equals(""))
             {
                 // A gratuitous offer
+            	System.out.println("Offer:  " + offer);
                 if(offext.isEmpty())
                     continue;
                 Object oreq = offext.remove(0);
+                System.out.println("Offer type: " + oreq.getClass());
                 if(!(oreq.getClass() == (new String("")).getClass()))
                     continue;
                 stelem = oreq.toString();
+                System.out.println("Offer string: " + stelem);
             }
 			String requested = new String(stelem);
             StringTokenizer reqst = new StringTokenizer(requested,Constants.DELIM);
@@ -1588,8 +1625,10 @@ public class Controller
              * should return 'true'.
              */
             boolean supportFlag = true;
+            System.out.println("Offer request: " + request);
             for(int j=0;j<rex.size();j++)
             {
+                System.out.println("Offer check proof: " + i + " ; " + rex.elementAt(j).toString());
                 if(!checkProof(rex.elementAt(j).toString(),offext,off.getOption(id)))
                 {
                     supportFlag = false;
@@ -1821,6 +1860,7 @@ public class Controller
 	private boolean checkProof(String req, Vector plist, Object recvOpt)
     {
         String pred = pEngine.getPredName(req);
+        System.out.println("checkProof(): Pred= " + pred + " ; " + req);
         if(pred.equals("certificate"))
         {
             String cname = pEngine.getArgument(req,1);
@@ -2205,6 +2245,29 @@ public class Controller
                             recordCredentials(vname,sv);
                         }
                         return ret;
+                    }
+                }
+            }
+        }
+        else if(pred.equals("file"))
+        {
+        	String filename = pEngine.getArgument(req, 1);
+        	if(Debug.on)
+        		Debug.println(ModuleName,Debug.MOREINFO, "Storing offered file '" + filename + "'");
+            for(int i=0;i<plist.size();i++)
+            {
+                Object pel = plist.elementAt(i);
+                if(pel instanceof byte[])
+                {
+                    byte[] fbytes = (byte[]) pel;
+                    try{
+			        	FileOutputStream fos = new FileOutputStream(filename);
+			        	DataOutputStream dos = new DataOutputStream(fos);
+			        	dos.write(fbytes);
+			        	dos.close();
+			        	fos.close();
+                    } catch(IOException ioe) {
+                    	ioe.printStackTrace();
                     }
                 }
             }
