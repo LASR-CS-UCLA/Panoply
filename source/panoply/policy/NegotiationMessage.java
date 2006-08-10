@@ -241,7 +241,7 @@ public class NegotiationMessage implements Serializable
         }
         else
         {
-            v = (Vector) (extra.get(ID));
+            v = (Vector) (extra.get(java.lang.Integer.toString(ID)));
             v.addElement(o);
         }
         return true;

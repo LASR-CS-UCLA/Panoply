@@ -1027,6 +1027,8 @@ public class Controller
 		    String offer = getStoredRequest(index,RECV);
             StringTokenizer offst = new StringTokenizer(offer,Constants.DELIM);
             String off = offst.nextToken();
+            if(index < 0)
+                reply.attachExtra(index,offer);
 			Object st = getReqStatus(java.lang.Integer.parseInt(ind),RECV);
 			if(st.getClass() == (new String("")).getClass())
 			{
@@ -1591,15 +1593,12 @@ public class Controller
             if(stelem == null || stelem.equals(""))
             {
                 // A gratuitous offer
-            	System.out.println("Offer:  " + offer);
                 if(offext.isEmpty())
                     continue;
                 Object oreq = offext.remove(0);
-                System.out.println("Offer type: " + oreq.getClass());
                 if(!(oreq.getClass() == (new String("")).getClass()))
                     continue;
                 stelem = oreq.toString();
-                System.out.println("Offer string: " + stelem);
             }
 			String requested = new String(stelem);
             StringTokenizer reqst = new StringTokenizer(requested,Constants.DELIM);
@@ -1612,6 +1611,8 @@ public class Controller
             }
 
             String reqm = (String) requestsMade.remove(java.lang.Integer.toString(id));
+            if(id < 0)
+                reqm = requested;
             StringTokenizer reqmST = new StringTokenizer(reqm,Constants.DELIM);
             String reqSt = "(" + reqmST.nextToken();
             while(reqmST.hasMoreTokens())
@@ -1625,10 +1626,8 @@ public class Controller
              * should return 'true'.
              */
             boolean supportFlag = true;
-            System.out.println("Offer request: " + request);
             for(int j=0;j<rex.size();j++)
             {
-                System.out.println("Offer check proof: " + i + " ; " + rex.elementAt(j).toString());
                 if(!checkProof(rex.elementAt(j).toString(),offext,off.getOption(id)))
                 {
                     supportFlag = false;
@@ -1680,7 +1679,9 @@ public class Controller
 			else if(offer.equals("false"))
 			{
 				// Consider an alternate request and replace entry.
-			    int assoc = java.lang.Integer.parseInt((assocMadeRecv.get(java.lang.Integer.toString(id))).toString());
+			    int assoc = -1;
+                if(id >= 0)
+                    assoc = java.lang.Integer.parseInt((assocMadeRecv.get(java.lang.Integer.toString(id))).toString());
 			    if(assoc != -1)      // Not a reference to initial requests made
                 {
                     Vector altReq = nextAlternativeRequests(assoc);
@@ -1715,9 +1716,12 @@ public class Controller
                 }
                 if(reqm.equals("member"))
                 {
-                    Vector ext = (Vector) off.extras(id);
-                    if(!ext.isEmpty())
-                        failureMessage = ext.elementAt(0).toString();
+                    if(id >= 0)
+                    {
+                        Vector ext = (Vector) off.extras(id);
+                        if(!ext.isEmpty())
+                            failureMessage = ext.elementAt(0).toString();
+                    }
                 }
 			}
 			else
@@ -1767,7 +1771,8 @@ public class Controller
 					// and either accept it or send some other offer that can satisfy the request.
 			    }
 			}
-            satisfiedReqRecv.addElement(assocMadeRecv.remove(java.lang.Integer.toString(id)));
+            if(id >= 0)
+                satisfiedReqRecv.addElement(assocMadeRecv.remove(java.lang.Integer.toString(id)));
 		}
 		
         /* At this point, there can't be pending requests MADE if there are no pending requests RECEIVED
@@ -1860,7 +1865,6 @@ public class Controller
 	private boolean checkProof(String req, Vector plist, Object recvOpt)
     {
         String pred = pEngine.getPredName(req);
-        System.out.println("checkProof(): Pred= " + pred + " ; " + req);
         if(pred.equals("certificate"))
         {
             String cname = pEngine.getArgument(req,1);
@@ -2251,9 +2255,15 @@ public class Controller
         }
         else if(pred.equals("file"))
         {
-        	String filename = pEngine.getArgument(req, 1);
-        	if(Debug.on)
-        		Debug.println(ModuleName,Debug.MOREINFO, "Storing offered file '" + filename + "'");
+            String filename = pEngine.getArgument(req, 1);
+            if(pEngine.containsVariables(filename))
+            {
+                Hashtable qres[] = (Hashtable[])recvOpt;
+                // Assume that only one variable binding exists or is useful.
+                String unist = pEngine.unify(req,qres[0],null);
+                filename = pEngine.getArgument(unist,1);
+            }
+            filename = removeApostrophes(filename);
             for(int i=0;i<plist.size();i++)
             {
                 Object pel = plist.elementAt(i);
@@ -2271,6 +2281,10 @@ public class Controller
                     }
                 }
             }
+            pEngine.addStatement("file('" + filename + "','')");
+            pEngine.addStatement("possess('" + filename + "')");
+            if(Debug.on)
+                Debug.println(ModuleName,Debug.MOREINFO, "Stored offered file '" + filename + "'");
         }
         else if(pred.equals("location"))
             return true;
