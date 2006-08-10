@@ -1,4 +1,4 @@
-package panoply.apps.analyzer;
+package analyzer.utils;
 
 import javax.swing.*;
 import java.awt.*;
@@ -30,6 +30,10 @@ public abstract class MultiColumnListCellRenderer extends JPanel implements List
 			gridbag.setConstraints(label, gridbagconstraints);
 			add(label);
 		}
+	}
+	
+	public JLabel getColumnLabel(int i){
+		return columnLabelList.get(i);
 	}
 	
 	public void drawCell(JList list, boolean isSelected){

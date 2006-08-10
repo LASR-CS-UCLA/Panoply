@@ -14,6 +14,7 @@ import javax.swing.JFrame;
 import java.util.*;
 
 import analyzer.trace.*;
+import analyzer.utils.MultiColumnListCellRenderer;
 
 public class LogViewerFrame extends JFrame {
 	/**
@@ -324,16 +325,16 @@ public class LogViewerFrame extends JFrame {
 			if (value instanceof PanoplyLogDescriptor){
 				PanoplyLogDescriptor ld = (PanoplyLogDescriptor) value;
 				PanoplyAnalyzerEvent firstEvent = (PanoplyAnalyzerEvent) ld.getFirstEntry();
-				if (firstEvent!=null) columnLabelList.get(0).setText((new Date(firstEvent.physicalTimestamp)).toString());
-				columnLabelList.get(1).setText(ld.getVMID());				
+				if (firstEvent!=null) getColumnLabel(0).setText((new Date(firstEvent.physicalTimestamp)).toString());
+				getColumnLabel(1).setText(ld.getVMID());				
 			} else if (value instanceof PanoplyLogFragmentDescriptor) {
 				PanoplyLogFragmentDescriptor lfd = (PanoplyLogFragmentDescriptor) value;
-				columnLabelList.get(0).setText("Fragment "+lfd.headerFile.partIndex);
+				getColumnLabel(0).setText("Fragment "+lfd.headerFile.partIndex);
 				PanoplyAnalyzerEvent firstEvent = (PanoplyAnalyzerEvent) lfd.firstEntry;
-				if (firstEvent!=null) columnLabelList.get(1).setText((new Date(firstEvent.physicalTimestamp)).toString());
+				if (firstEvent!=null) getColumnLabel(1).setText((new Date(firstEvent.physicalTimestamp)).toString());
 				// System.out.println(firstEvent.physicalTimestamp);
 				PanoplyAnalyzerEvent lastEvent = (PanoplyAnalyzerEvent) lfd.lastEntry;
-				if (lastEvent!=null) columnLabelList.get(2).setText((new Date(lastEvent.physicalTimestamp)).toString());
+				if (lastEvent!=null) getColumnLabel(2).setText((new Date(lastEvent.physicalTimestamp)).toString());
 				// System.out.println(lastEvent.physicalTimestamp);
 			} 
 			super.drawCell(list, isSelected);
