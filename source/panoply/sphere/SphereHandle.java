@@ -447,7 +447,8 @@ class ConnectionCloser implements Runnable, Serializable {
 			if(ois!=null)
 				ois.close();
 			
-		} catch (IOException ie) { ie.printStackTrace(); }
+		} catch(SocketException se) { System.out.println("CLOSED socket " + sock); }
+		catch (IOException ie) { ie.printStackTrace(); }
 		try {
 			
 			if(oos!=null)
