@@ -23,7 +23,10 @@ public class LogViewerFrame extends JFrame {
 	static String CHANGE_LOG_DIR_CMD = "ChangeLogDirCmd";
 	static String ADD_LOG_FILE_CMD = "AddLogFileCmd";
 	static String ADD_LOG_FRAGMENT_CMD = "AddLogFragCmd";
+	static String REMOVE_SELECTED_LOG_CMD = "RemoveSelectedLogCmd";
+	
 	static String SELECTED_LOG_FILE_ROOT_NODE = "Selected Log";
+	static String EMPTY_SELECTED_LOG_FILE_ROOT_NODE = "Selected Log (Empty)";
 	
 	static String ModuleName = "LogViewerFrame";
 	static String frameName = "Log Viewer";
@@ -46,7 +49,7 @@ public class LogViewerFrame extends JFrame {
 	
 	JTextArea logDescriptorTextArea;
 	
-	JButton addLogFileButton, addLogFragmentButton;
+	JButton addLogFileButton, addLogFragmentButton, removeSelectedLogButton;
 	
 	PanoplyLogDescriptorList selectedLogDescriptorList = null;
 	JTree selectedLogTree = null;
@@ -56,7 +59,7 @@ public class LogViewerFrame extends JFrame {
 	 */
 	public LogViewerFrame(){
 		super(frameName);
-		setPreferredSize(new Dimension(1250,900));
+		setPreferredSize(new Dimension(1300,900));
 		// setLayout(new BorderLayout());
 		setLayout(null);
 		pack();
@@ -128,12 +131,19 @@ public class LogViewerFrame extends JFrame {
         addLogFragmentButton.addActionListener(new Action());
         add(addLogFragmentButton);
         
-        selectedLogTree = new JTree(new DefaultTreeModel(new DefaultMutableTreeNode(SELECTED_LOG_FILE_ROOT_NODE)));
+        removeSelectedLogButton = new JButton("Remove selected");
+        removeSelectedLogButton.setBounds(addLogFragmentButton.getX(),
+        		addLogFragmentButton.getY()+addLogFragmentButton.getHeight()+30, logDirButtonW, logDirButtonH);
+        removeSelectedLogButton.setActionCommand(REMOVE_SELECTED_LOG_CMD);
+        removeSelectedLogButton.addActionListener(new Action());
+        add(removeSelectedLogButton);
+        
+        selectedLogTree = new JTree(new DefaultTreeModel(new DefaultMutableTreeNode(EMPTY_SELECTED_LOG_FILE_ROOT_NODE)));
         JScrollPane selectedLogTreeScrollPane = new JScrollPane(selectedLogTree, 
 				JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, 
 				JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
         selectedLogTreeScrollPane.setBounds(addLogFileButton.getX()+addLogFileButton.getWidth()+30, 
-        		logFileScrollPane.getY(), 400, 300);
+        		logFileScrollPane.getY(), 500, 300);
         add(selectedLogTreeScrollPane);
         
         selectedLogDescriptorList = new PanoplyLogDescriptorList();
@@ -220,12 +230,12 @@ public class LogViewerFrame extends JFrame {
 		Vector<ToStringWrapper> logFragmentDescriptorWrapperList= new Vector<ToStringWrapper>((int)ld.getFragmentCount());
 		for (int i=0; i<ld.getFragmentCount(); i++){
 			PanoplyLogFragmentDescriptor lfd = ld.getFragmentAt(i);
-			String firstEventTimestamp = "Unknown";
-			String lastEventTimestamp = "Unknown";
-			PanoplyAnalyzerEvent firstEvent = (PanoplyAnalyzerEvent) lfd.firstEntry;
-			if (firstEvent!=null) firstEventTimestamp = (new Date(firstEvent.physicalTimestamp)).toString();
-			PanoplyAnalyzerEvent lastEvent = (PanoplyAnalyzerEvent) lfd.lastEntry;
-			if (lastEvent!=null) lastEventTimestamp = (new Date(lastEvent.physicalTimestamp)).toString();
+			
+			String firstEventTimestamp = lfd.getFirstEntryTimestampString();
+			if (firstEventTimestamp==null) firstEventTimestamp="Unknown";
+			String lastEventTimestamp = lfd.getLastEntryTimestampString();
+			if (lastEventTimestamp==null) lastEventTimestamp="Unknown";
+			
 			wrapper = new ToStringWrapper(new String[]{
 					"Fragment "+lfd.headerFile.partIndex,
 					firstEventTimestamp,
@@ -240,19 +250,33 @@ public class LogViewerFrame extends JFrame {
 	
 	protected void updateSelectedLogTree(PanoplyLogDescriptorList ldl){
 		DefaultTreeModel treeModel = (DefaultTreeModel) selectedLogTree.getModel();
+        Vector<PanoplyLogDescriptor> ldv = ldl.toVector();
+        
+		DefaultMutableTreeNode topNode;
+		if ((ldv==null) || (ldv.size()==0)) {
+			topNode = new DefaultMutableTreeNode(EMPTY_SELECTED_LOG_FILE_ROOT_NODE);
+			treeModel.setRoot(topNode);		
+			return;
+		}
 		
-		DefaultMutableTreeNode topNode = new DefaultMutableTreeNode(SELECTED_LOG_FILE_ROOT_NODE);
+		String str = "";
+		if (ldv.get(0).getFirstEntry()!=null) {
+			str = str+(new Date(ldv.get(0).getFirstEntry().getTimestamps()));
+		}
+		 
+		topNode = new DefaultMutableTreeNode(SELECTED_LOG_FILE_ROOT_NODE + " ("+ldv.size()+" logs) "+str); 
 		treeModel.setRoot(topNode);		
 		
-        Vector<PanoplyLogDescriptor> ldv = ldl.toVector();
         if (ldv!=null) {
 	        for (int i=0; i<ldv.size();i++){
 	        	PanoplyLogDescriptor ld = ldv.get(i);
-	        	DefaultMutableTreeNode node = new DefaultMutableTreeNode(new ToStringWrapper(ld.getVMID(), ld));
+	        	DefaultMutableTreeNode node = new DefaultMutableTreeNode(
+	        			new ToStringWrapper(ld.getVMID()+" ("+ld.getFragmentCount()+" - "+ld.getEntryCount()+")", ld));
 	        	treeModel.insertNodeInto(node, topNode, topNode.getChildCount());
 	        	for (int j=0; j<ld.getFragmentCount();j++){
 	        		PanoplyLogFragmentDescriptor lfd = ld.getFragmentAt(j);
-	        		DefaultMutableTreeNode childnode = new DefaultMutableTreeNode(new ToStringWrapper("Fragment "+lfd.headerFile.partIndex, lfd));
+	        		DefaultMutableTreeNode childnode = new DefaultMutableTreeNode(
+	        				new ToStringWrapper("Fragment "+lfd.headerFile.partIndex+" ("+lfd.getEntryCount()+")", lfd));
 	        		treeModel.insertNodeInto(childnode, node, node.getChildCount());
 	        	}
 	        }
@@ -273,21 +297,32 @@ public class LogViewerFrame extends JFrame {
 	}
 	
 	public void addLogFileCommand(ActionEvent event){
-		ToStringWrapper wrapper = (ToStringWrapper) logFileWrapperList.getSelectedValue();
-		if (wrapper==null) return;
-		PanoplyLogDescriptor ld = (PanoplyLogDescriptor) wrapper.getActualObject();
-		if (ld==null) return;
-		selectedLogDescriptorList.addLogDescriptor(ld);
+		Object[] wrapperArray = logFileWrapperList.getSelectedValues();
+		if ((wrapperArray==null) || (wrapperArray.length==0)) return;
+		for (int i=0; i<wrapperArray.length; i++) {
+			PanoplyLogDescriptor ld = (PanoplyLogDescriptor) ((ToStringWrapper) wrapperArray[i]).getActualObject();
+			if (ld==null) continue;
+			selectedLogDescriptorList.addLogDescriptor(ld);
+		}
 		updateSelectedLogTree(selectedLogDescriptorList);
 	}
 	
 	public void addLogFragmentCommand(ActionEvent event){
-		ToStringWrapper wrapper = (ToStringWrapper) logFragmentWrapperList.getSelectedValue();
-		if (wrapper==null) return;
-		PanoplyLogFragmentDescriptor lfd = (PanoplyLogFragmentDescriptor) wrapper.getActualObject();
-		if (lfd==null) return;
-		selectedLogDescriptorList.addFragment(lfd);
+		Object[] wrapperArray = logFragmentWrapperList.getSelectedValues();
+		if ((wrapperArray==null) || (wrapperArray.length==0)) return;
+		for (int i=0; i<wrapperArray.length; i++){
+			PanoplyLogFragmentDescriptor lfd = (PanoplyLogFragmentDescriptor) ((ToStringWrapper)wrapperArray[i]).getActualObject();
+			if (lfd==null) continue;
+			selectedLogDescriptorList.addFragment(lfd);
+		}
 		updateSelectedLogTree(selectedLogDescriptorList);
+	}
+	
+	public void removeSelectedLogCommand(ActionEvent event){
+		/*
+		DefaultTreeModel treeModel = (DefaultTreeModel) selectedLogTree.getSelectionPaths().getModel();
+		ToStringWrapper wrapper = (ToStringWrapper) treeModel.g
+		*/
 	}
 	
 	class Action implements ActionListener {
@@ -298,6 +333,8 @@ public class LogViewerFrame extends JFrame {
 				addLogFileCommand(event);
 			} else if (ADD_LOG_FRAGMENT_CMD.equals(event.getActionCommand())){
 				addLogFragmentCommand(event);
+			} else if (REMOVE_SELECTED_LOG_CMD.equals(event.getActionCommand())){
+				removeSelectedLogCommand(event);
 			}
 		}
 	}

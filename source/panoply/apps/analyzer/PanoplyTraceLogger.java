@@ -311,13 +311,13 @@ public class PanoplyTraceLogger extends TraceLogger{
 			if (!TraceLogger.getNextLogEntry(inputLogFile, logEntry, isParseFirstLastTraceObject)) return null;
 			lfd.startEntryIndex = logEntry.subIndex;
 			if (lfd.startEntryIndex<0) return null;
-			if (isParseFirstLastTraceObject) lfd.firstEntry = logEntry.getLogEntryObject();
+			if (isParseFirstLastTraceObject) lfd.setFirstEntry(logEntry.getLogEntryObject());
 			
 			// get info of the last entry
 			logEntry = lfd.createLogEntry();
 	    	if (!getLastLogEntry(logFile, logEntry, isParseFirstLastTraceObject)) return null;
 	    	lfd.endEntryIndex = logEntry.subIndex;
-			if (isParseFirstLastTraceObject) lfd.lastEntry = logEntry.getLogEntryObject();
+			if (isParseFirstLastTraceObject) lfd.setLastEntry(logEntry.getLogEntryObject());
 	    	
 			lfd.setVMID(PanoplyTraceLogger.getVMIDFromFileName(lfd.fileName));
 			lfd.sphereOwner = null;

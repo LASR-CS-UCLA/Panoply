@@ -32,30 +32,37 @@ public class PanoplyLogDescriptor {
 		
 		// remove the old one if existed
 		for (int i=0; i<logFragmentDescriptorList.size(); i++){
-			if (logFragmentDescriptorList.get(i).headerFile.partIndex==lfd.headerFile.partIndex){
+			if (getFragmentAt(i).headerFile.partIndex==lfd.headerFile.partIndex){
 				logFragmentDescriptorList.remove(i);
 				break;
 			}
 		}
 		
 		for (int i=0; i<logFragmentDescriptorList.size(); i++){
-			if (logFragmentDescriptorList.get(i).headerFile.partIndex>lfd.headerFile.partIndex) {
+			if (getFragmentAt(i).headerFile.partIndex>lfd.headerFile.partIndex) {
 				logFragmentDescriptorList.add(i, lfd);
 				return;
 			}
 		}
 		// add to the end
 		logFragmentDescriptorList.add(lfd);
+	} 
+	
+	public long getEntryCount(){
+		long sum = 0;
+		for (int i=0; i<logFragmentDescriptorList.size(); i++)
+			sum+=getFragmentAt(i).getEntryCount();
+		return sum;
 	}
 	
 	public LogEntryObject getFirstEntry(){
 		if ((logFragmentDescriptorList==null) || (logFragmentDescriptorList.size()==0)) return null;
-		return logFragmentDescriptorList.get(0).firstEntry;
+		return getFragmentAt(0).getFirstEntry();
 	}
 	
 	public LogEntryObject getLastEntry(){
 		if ((logFragmentDescriptorList==null) || (logFragmentDescriptorList.size()==0)) return null;
-		return logFragmentDescriptorList.get(logFragmentDescriptorList.size()-1).lastEntry;
+		return getFragmentAt(logFragmentDescriptorList.size()-1).getLastEntry();
 	}
 	
 	public void setVMID(String vmid){

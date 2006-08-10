@@ -36,6 +36,9 @@ public class PanoplyLogDescriptorList {
 		return logDescriptorList.size();
 	}
 	
+	/**
+	 * @return Vector of PanoplyLogDescriptor, sorted by first event's Timestamp
+	 */
 	public Vector<PanoplyLogDescriptor> toVector(){
 		Vector<PanoplyLogDescriptor> ldv = new Vector<PanoplyLogDescriptor>((int)getLogCount());
 		for (String vmid : logDescriptorList.keySet()){
