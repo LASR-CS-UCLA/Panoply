@@ -1,10 +1,13 @@
 package analyzer.utils;
 
 import javax.swing.*;
+import panoply.apps.analyzer.PanoplyAnalyzerEvent;
+import panoply.apps.analyzer.PanoplyLogDescriptor;
+import panoply.apps.analyzer.PanoplyLogFragmentDescriptor;
 import java.awt.*;
 import java.util.*;
 
-public abstract class MultiColumnListCellRenderer extends JPanel implements ListCellRenderer {
+public class MultiColumnListCellRenderer extends JPanel implements ListCellRenderer {
 
 	/**
 	 * 
@@ -55,6 +58,19 @@ public abstract class MultiColumnListCellRenderer extends JPanel implements List
 		setFont(list.getFont());
 	}
 	
-	public abstract Component getListCellRendererComponent(JList list, Object value, int index, 
-			boolean isSelected, boolean cellHasFocus);
+	public Component getListCellRendererComponent(JList list, Object value, int index, 
+			boolean isSelected, boolean cellHasFocus){
+		if (value instanceof ToStringWrapper){
+			ToStringWrapper wrapper = (ToStringWrapper) value;
+			for (int i=0; i<columnLabelList.size(); i++){
+				getColumnLabel(i).setText(wrapper.toString(i));
+			}
+		} else {
+			for (int i=0; i<columnLabelList.size(); i++){
+				getColumnLabel(i).setText(value.toString());
+			}			
+		} 
+		drawCell(list, isSelected);
+		return this;
+	}
 }
