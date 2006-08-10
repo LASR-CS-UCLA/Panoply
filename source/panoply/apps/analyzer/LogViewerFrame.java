@@ -6,6 +6,7 @@ import java.awt.Dimension;
 import javax.swing.*;
 import javax.swing.filechooser.*;
 import javax.swing.event.*;
+import javax.swing.tree.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -20,57 +21,68 @@ public class LogViewerFrame extends JFrame {
 	 */
 	private static final long serialVersionUID = 4372724351576363462L;
 	
+	static String CHANGE_LOG_DIR_CMD = "ChangeLogDirCmd";
+	static String ADD_LOG_FILE_CMD = "AddLogFileCmd";
+	static String ADD_LOG_FRAGMENT_CMD = "AddLogFragCmd";
+	static String SELECTED_LOG_FILE_ROOT_NODE = "Selected Log";
+	
 	static String ModuleName = "LogViewerFrame";
 	static String frameName = "Log Viewer";
 	
 	String logDirName = "";
 	File logDirFile;
-	
-	JTextField logDirTextField;
-	
+
 	JButton logDirButton;
 	static int logDirButtonX = 10;
 	static int logDirButtonY = 10;
 	static int logDirButtonW = 150;
 	static int logDirButtonH = 25;
+	JTextField logDirTextField;	
 	
 	JFileChooser logDirFileDialog;
 	
 	JList logFileList;
 	PanoplyLogDescriptorList logDescriptorList = null;
-	JTextArea logDescriptorTextArea;
-	
 	JList logFragmentList;
 	
+	JTextArea logDescriptorTextArea;
 	
+	JButton addLogFileButton, addLogFragmentButton;
+	
+	PanoplyLogDescriptorList selectedLogDescriptorList = null;
+	JTree selectedLogTree = null;
 	
 	/**
 	 * Constructor
 	 */
 	public LogViewerFrame(){
 		super(frameName);
-		setPreferredSize(new Dimension(1250,800));
+		setPreferredSize(new Dimension(1250,900));
 		// setLayout(new BorderLayout());
 		setLayout(null);
 		pack();
         setVisible(true);
         
+        // Button for Change directory
         logDirButton = new JButton("Change Log Dir");
         logDirButton.setBounds(logDirButtonX, logDirButtonY, logDirButtonW, logDirButtonH);
+        logDirButton.setActionCommand(CHANGE_LOG_DIR_CMD);
+        logDirButton.addActionListener(new Action());
         add(logDirButton);
         
+        // Textfield to display current directory
         logDirTextField = new JTextField(logDirName);
         logDirTextField.setBounds(logDirButtonX + logDirButtonW + 10, logDirButtonY, logDirButtonW, logDirButtonH);
         logDirTextField.setEditable(false);
         add(logDirTextField);
         
+        // Dialogbox to for user to choose log directory
         logDirFileDialog = new JFileChooser();
         logDirFileDialog.setDialogTitle("Choose directory");
-        logDirFileDialog.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
-        
-        logDirButton.addActionListener(new Action());
+        logDirFileDialog.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);        
         logDirFile = null;
-          
+        
+        // list of log files in the current log dir
         logFileList = new JList();
         logFileList.addListSelectionListener(new LogFileListSelectionListener());
         logFileList.setCellRenderer(new LogViewerCellMultiListRenderer(2));
@@ -80,16 +92,7 @@ public class LogViewerFrame extends JFrame {
         logFileScrollPane.setBounds(logDirButtonX, logDirButtonY + logDirButtonH + 100, 600, 200);
         add(logFileScrollPane);
         
-        
-        logDescriptorTextArea = new JTextArea();
-        logDescriptorTextArea.setBounds(logFileScrollPane.getX()+logFileScrollPane.getWidth()+30, 
-                 		logFileScrollPane.getY(), 200, 200);
-        logDescriptorTextArea.setEditable(false);
-        logDescriptorTextArea.setName("Description");
-        logDescriptorTextArea.setText("");
-        
-        add(logDescriptorTextArea);
-        
+        // list of fragments of the current selected logfile
         logFragmentList = new JList();
         logFragmentList.addListSelectionListener(new LogFileListSelectionListener());
         logFragmentList.setCellRenderer(new LogViewerCellMultiListRenderer(3));
@@ -98,13 +101,51 @@ public class LogViewerFrame extends JFrame {
 				JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
         logFragmentScrollPane.setBounds(logFileScrollPane.getX(), 
         		logFileScrollPane.getY()+logFileScrollPane.getHeight()+30,
-        		500, 200);
+        		600, 200);
         logFragmentList.setListData(new Vector(0));
         add(logFragmentScrollPane);
+        
+        // description of the log file
+        logDescriptorTextArea = new JTextArea();
+        logDescriptorTextArea.setBounds(logFragmentScrollPane.getX(), 
+        		logFragmentScrollPane.getY()+logFragmentScrollPane.getHeight()+10, 600, 200);
+        logDescriptorTextArea.setEditable(false);
+        logDescriptorTextArea.setName("Description");
+        logDescriptorTextArea.setText("");        
+        add(logDescriptorTextArea);
+        
+        // Button for adding log
+        addLogFileButton = new JButton("Add Log");
+        addLogFileButton.setBounds(logFileScrollPane.getX()+logFileScrollPane.getWidth()+20,
+        		200, logDirButtonW, logDirButtonH);
+        addLogFileButton.setActionCommand(ADD_LOG_FILE_CMD);
+        addLogFileButton.addActionListener(new Action());
+        add(addLogFileButton);
+        
+        addLogFragmentButton = new JButton("Add Fragment");
+        addLogFragmentButton.setBounds(addLogFileButton.getX(),
+        		addLogFileButton.getY()+addLogFileButton.getHeight()+30, logDirButtonW, logDirButtonH);
+        addLogFragmentButton.setActionCommand(ADD_LOG_FRAGMENT_CMD);
+        addLogFragmentButton.addActionListener(new Action());
+        add(addLogFragmentButton);
+        
+        selectedLogTree = new JTree(new DefaultTreeModel(new DefaultMutableTreeNode(SELECTED_LOG_FILE_ROOT_NODE)));
+        JScrollPane selectedLogTreeScrollPane = new JScrollPane(selectedLogTree, 
+				JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, 
+				JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+        selectedLogTreeScrollPane.setBounds(addLogFileButton.getX()+addLogFileButton.getWidth()+30, 
+        		logFileScrollPane.getY(), 400, 300);
+        add(selectedLogTreeScrollPane);
+        
+        selectedLogDescriptorList = new PanoplyLogDescriptorList();
+        
+        repaint();
+        
 	}
 	
-	public void logDirButtonClicked(ActionEvent event){
+	public void changeLogDirCommand(ActionEvent event){
 		// int returnVal = logDirFileDialog.showOpenDialog(this);
+		logDirFileDialog.setCurrentDirectory(logDirFile);
 		int returnVal = logDirFileDialog.showDialog(this, "Open");
 		if (returnVal == logDirFileDialog.APPROVE_OPTION) {
 			setLogDirName(logDirFileDialog.getSelectedFile());
@@ -162,6 +203,27 @@ public class LogViewerFrame extends JFrame {
 		logFragmentList.setListData(ld.logFragmentDescriptorList);		
 	}
 	
+	protected void updateSelectedLogTree(PanoplyLogDescriptorList ldl){
+		DefaultTreeModel treeModel = (DefaultTreeModel) selectedLogTree.getModel();
+		
+		DefaultMutableTreeNode topNode = new DefaultMutableTreeNode(SELECTED_LOG_FILE_ROOT_NODE);
+		treeModel.setRoot(topNode);		
+		
+        Vector<PanoplyLogDescriptor> ldv = ldl.toVector();
+        if (ldv!=null) {
+	        for (int i=0; i<ldv.size();i++){
+	        	PanoplyLogDescriptor ld = ldv.get(i);
+	        	DefaultMutableTreeNode node = new DefaultMutableTreeNode(ld.getVMID());
+	        	treeModel.insertNodeInto(node, topNode, topNode.getChildCount());
+	        	for (int j=0; j<ld.getFragmentCount();j++){
+	        		PanoplyLogFragmentDescriptor lfd = ld.getFragmentAt(j);
+	        		DefaultMutableTreeNode childnode = new DefaultMutableTreeNode("Fragment "+lfd.headerFile.partIndex);
+	        		treeModel.insertNodeInto(childnode, node, node.getChildCount());
+	        	}
+	        }
+        }	// if
+	}
+	
 	protected void parseTraceFile(LogFragmentDescriptor lfd){
 		if (lfd==null) return;
 		Log log = new Log();
@@ -175,11 +237,28 @@ public class LogViewerFrame extends JFrame {
 		}		
 	}
 	
+	public void addLogFileCommand(ActionEvent event){
+		PanoplyLogDescriptor ld = (PanoplyLogDescriptor) logFileList.getSelectedValue();
+		if (ld==null) return;
+		selectedLogDescriptorList.addLogDescriptor(ld);
+		updateSelectedLogTree(selectedLogDescriptorList);
+	}
+	
+	public void addLogFragmentCommand(ActionEvent event){
+		PanoplyLogFragmentDescriptor lfd = (PanoplyLogFragmentDescriptor) logFragmentList.getSelectedValue();
+		if (lfd==null) return;
+		selectedLogDescriptorList.addFragment(lfd);
+		updateSelectedLogTree(selectedLogDescriptorList);
+	}
+	
 	class Action implements ActionListener {
 		public void actionPerformed(ActionEvent event){
-			Object obj = event.getSource();
-			if (obj == logDirButton) {
-				logDirButtonClicked(event);
+			if (CHANGE_LOG_DIR_CMD.equals(event.getActionCommand())) {
+				changeLogDirCommand(event);
+			} else if (ADD_LOG_FILE_CMD.equals(event.getActionCommand())){
+				addLogFileCommand(event);
+			} else if (ADD_LOG_FRAGMENT_CMD.equals(event.getActionCommand())){
+				addLogFragmentCommand(event);
 			}
 		}
 	}
@@ -189,14 +268,13 @@ public class LogViewerFrame extends JFrame {
 			if (e.getSource()==logFileList) {
 				updateLogFileDetail();
 				updateLogFragmentList();
-			}
-			else if (e.getSource()==logFragmentList) {
+			} else if (e.getSource()==logFragmentList) {
 				LogFragmentDescriptor lfd = (LogFragmentDescriptor) logFragmentList.getSelectedValue();
 				Cursor oldCursor = getCursor();
 				setCursor(new Cursor(Cursor.WAIT_CURSOR));
 				parseTraceFile(lfd);
 				setCursor(oldCursor);
-			};
+			}
 		}
 	}
 	
@@ -253,10 +331,10 @@ public class LogViewerFrame extends JFrame {
 				columnLabelList.get(0).setText("Fragment "+lfd.headerFile.partIndex);
 				PanoplyAnalyzerEvent firstEvent = (PanoplyAnalyzerEvent) lfd.firstEntry;
 				if (firstEvent!=null) columnLabelList.get(1).setText((new Date(firstEvent.physicalTimestamp)).toString());
-				System.out.println(firstEvent.physicalTimestamp);
+				// System.out.println(firstEvent.physicalTimestamp);
 				PanoplyAnalyzerEvent lastEvent = (PanoplyAnalyzerEvent) lfd.lastEntry;
 				if (lastEvent!=null) columnLabelList.get(2).setText((new Date(lastEvent.physicalTimestamp)).toString());
-				System.out.println(lastEvent.physicalTimestamp);
+				// System.out.println(lastEvent.physicalTimestamp);
 			} 
 			super.drawCell(list, isSelected);
 			return this;

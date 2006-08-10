@@ -29,6 +29,15 @@ public class PanoplyLogDescriptor {
 	 */
 	public void addFragment(PanoplyLogFragmentDescriptor lfd){
 		if (lfd==null) return;
+		
+		// remove the old one if existed
+		for (int i=0; i<logFragmentDescriptorList.size(); i++){
+			if (logFragmentDescriptorList.get(i).headerFile.partIndex==lfd.headerFile.partIndex){
+				logFragmentDescriptorList.remove(i);
+				break;
+			}
+		}
+		
 		for (int i=0; i<logFragmentDescriptorList.size(); i++){
 			if (logFragmentDescriptorList.get(i).headerFile.partIndex>lfd.headerFile.partIndex) {
 				logFragmentDescriptorList.add(i, lfd);

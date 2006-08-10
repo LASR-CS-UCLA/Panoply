@@ -9,6 +9,19 @@ public class PanoplyLogDescriptorList {
 		logDescriptorList = new HashMap<String, PanoplyLogDescriptor>();
 	}
 	
+	public void addLogDescriptor(PanoplyLogDescriptor ld){
+		if (ld==null) return;
+		PanoplyLogDescriptor oldld = logDescriptorList.get(ld.getVMID());
+		if (oldld==null){
+			System.out.println("Got new VMID "+ld.getVMID());
+			oldld = new PanoplyLogDescriptor(ld.getVMID());
+			logDescriptorList.put(ld.getVMID(), oldld);
+		}
+		for (int i=0; i<ld.getFragmentCount(); i++){
+			oldld.addFragment(ld.getFragmentAt(i));
+		}
+	}
+	
 	public void addFragment(PanoplyLogFragmentDescriptor lfd){
 		if (lfd==null) return;
 		PanoplyLogDescriptor ld = logDescriptorList.get(lfd.getVMID());
