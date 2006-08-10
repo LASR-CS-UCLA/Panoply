@@ -22,9 +22,12 @@ requestable(possess).
 requestable(action).
 requestable(member).
 requestable(location).
+requestable(run).
 requestable(Pred) :-
 	stateToRequest(Pred,OtherPred),
 	requestable(OtherPred).
+
+command(run).
 
 stateToRequest(memberIn,member).
 statePred(member).
