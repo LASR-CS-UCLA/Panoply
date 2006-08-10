@@ -914,8 +914,8 @@ class ConnectThread implements Runnable {
 						if (Debug.on)
 							Debug.println("ConnectThread", Debug.WARNING,
 									"Join REJECT from sphere " + sh.sphereid);
-                        PolicyManager.unsetNegotiationIntent(destID);
 						rm.sm.policymanager.failureMessage(sh.sphereid);
+                        PolicyManager.unsetNegotiationIntent(destID);
 						// Send out an event indicating reason for failure that
 						// interested applications
 						// and components can catch
