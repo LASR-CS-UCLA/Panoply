@@ -319,10 +319,25 @@ public class LogViewerFrame extends JFrame {
 	}
 	
 	public void removeSelectedLogCommand(ActionEvent event){
-		/*
-		DefaultTreeModel treeModel = (DefaultTreeModel) selectedLogTree.getSelectionPaths().getModel();
-		ToStringWrapper wrapper = (ToStringWrapper) treeModel.g
-		*/
+		TreePath[] treePath = selectedLogTree.getSelectionPaths();
+		if ((treePath==null) || (treePath.length==0)) return;
+		
+		for (int i=0; i<treePath.length; i++){
+			DefaultMutableTreeNode node = (DefaultMutableTreeNode) treePath[i].getLastPathComponent();
+			if (node.isRoot()) {
+				selectedLogDescriptorList.removeAll();
+				break;
+			}
+			if (node.getUserObject() instanceof ToStringWrapper){
+				Object actualObject = ((ToStringWrapper)node.getUserObject()).getActualObject();
+				if (actualObject instanceof PanoplyLogDescriptor) {
+					selectedLogDescriptorList.remove((PanoplyLogDescriptor)actualObject);
+				} else if(actualObject instanceof PanoplyLogFragmentDescriptor) {
+					selectedLogDescriptorList.remove((PanoplyLogFragmentDescriptor)actualObject);
+				}  
+			}
+		}
+		updateSelectedLogTree(selectedLogDescriptorList);
 	}
 	
 	class Action implements ActionListener {

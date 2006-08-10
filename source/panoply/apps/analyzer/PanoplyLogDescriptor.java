@@ -48,6 +48,15 @@ public class PanoplyLogDescriptor {
 		logFragmentDescriptorList.add(lfd);
 	} 
 	
+	public void remove(PanoplyLogFragmentDescriptor lfd){
+		if (lfd==null) return;
+		for (int i=0; i<logFragmentDescriptorList.size(); i++){
+			if (getFragmentAt(i).headerFile.partIndex==lfd.headerFile.partIndex){
+				logFragmentDescriptorList.remove(i);
+			}
+		}
+	}
+	
 	public long getEntryCount(){
 		long sum = 0;
 		for (int i=0; i<logFragmentDescriptorList.size(); i++)

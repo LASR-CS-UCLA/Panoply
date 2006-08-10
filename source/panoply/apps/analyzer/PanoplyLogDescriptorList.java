@@ -22,6 +22,15 @@ public class PanoplyLogDescriptorList {
 		}
 	}
 	
+	public void remove(PanoplyLogDescriptor ld){
+		if (ld==null) return;
+		logDescriptorList.remove(ld.getVMID());
+	}
+	
+	public void removeAll(){
+		logDescriptorList.clear();
+	}
+	
 	public void addFragment(PanoplyLogFragmentDescriptor lfd){
 		if (lfd==null) return;
 		PanoplyLogDescriptor ld = logDescriptorList.get(lfd.getVMID());
@@ -30,6 +39,14 @@ public class PanoplyLogDescriptorList {
 			logDescriptorList.put(lfd.getVMID(), ld);
 		}
 		ld.addFragment(lfd);
+	}
+	
+	public void remove(PanoplyLogFragmentDescriptor lfd){
+		if (lfd==null) return;
+		PanoplyLogDescriptor ld = logDescriptorList.get(lfd.getVMID());
+		if (ld==null) return;
+		ld.remove(lfd);
+		if (ld.getFragmentCount()==0) logDescriptorList.remove(ld.getVMID());
 	}
 	
 	public long getLogCount(){
