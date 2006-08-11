@@ -3,6 +3,11 @@ package panoply.apps.analyzer;
 import java.util.Vector;
 import analyzer.trace.*;
 
+/**
+ * @author Nam Nguyen
+ * This is trace file, mainly used for analyzer 
+ * 
+ */
 public class PanoplyLogDescriptor {
 	String vmID;
 	

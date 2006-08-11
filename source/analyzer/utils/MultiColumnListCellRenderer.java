@@ -1,9 +1,6 @@
 package analyzer.utils;
 
 import javax.swing.*;
-import panoply.apps.analyzer.PanoplyAnalyzerEvent;
-import panoply.apps.analyzer.PanoplyLogDescriptor;
-import panoply.apps.analyzer.PanoplyLogFragmentDescriptor;
 import java.awt.*;
 import java.util.*;
 
