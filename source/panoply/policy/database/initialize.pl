@@ -58,6 +58,9 @@ action(pass,event) :-
 	eventUserType(E,UT),
 	condition(T,ST,UT).
 
+action(run,Prog) :-
+	shell(Prog,0).
+
 send_event(EventType,EventSubType,UserType) :-
 	string_concat(EventType,':',S1),
 	string_concat(S1,EventSubType,S2),
