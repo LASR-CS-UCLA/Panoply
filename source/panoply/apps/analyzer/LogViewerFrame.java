@@ -24,6 +24,7 @@ public class LogViewerFrame extends JFrame {
 	static String ADD_LOG_FILE_CMD = "AddLogFileCmd";
 	static String ADD_LOG_FRAGMENT_CMD = "AddLogFragCmd";
 	static String REMOVE_SELECTED_LOG_CMD = "RemoveSelectedLogCmd";
+	static String ANALYZE_SELECTED_LOG_CMD = "AnalyzeSelectedLogCmd";
 	
 	static String SELECTED_LOG_FILE_ROOT_NODE = "Selected Log";
 	static String EMPTY_SELECTED_LOG_FILE_ROOT_NODE = "Selected Log (Empty)";
@@ -49,7 +50,7 @@ public class LogViewerFrame extends JFrame {
 	
 	JTextArea logDescriptorTextArea;
 	
-	JButton addLogFileButton, addLogFragmentButton, removeSelectedLogButton;
+	JButton addLogFileButton, addLogFragmentButton, removeSelectedLogButton, analyzeLogButton;
 	
 	PanoplyLogDescriptorList selectedLogDescriptorList = null;
 	JTree selectedLogTree = null;
@@ -65,16 +66,9 @@ public class LogViewerFrame extends JFrame {
 		pack();
         setVisible(true);
         
-        // Button for Change directory
-        logDirButton = new JButton("Change Log Dir");
-        logDirButton.setBounds(logDirButtonX, logDirButtonY, logDirButtonW, logDirButtonH);
-        logDirButton.setActionCommand(CHANGE_LOG_DIR_CMD);
-        logDirButton.addActionListener(new Action());
-        add(logDirButton);
-        
         // Textfield to display current directory
         logDirTextField = new JTextField(logDirName);
-        logDirTextField.setBounds(logDirButtonX + logDirButtonW + 10, logDirButtonY, logDirButtonW, logDirButtonH);
+        logDirTextField.setBounds(logDirButtonX, logDirButtonY, 300, logDirButtonH);
         logDirTextField.setEditable(false);
         add(logDirTextField);
         
@@ -91,7 +85,7 @@ public class LogViewerFrame extends JFrame {
         JScrollPane logFileScrollPane = new JScrollPane(logFileWrapperList, 
         								JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, 
         								JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
-        logFileScrollPane.setBounds(logDirButtonX, logDirButtonY + logDirButtonH + 100, 600, 200);
+        logFileScrollPane.setBounds(logDirButtonX, logDirButtonY + logDirButtonH + 40, 600, 200);
         add(logFileScrollPane);
         
         // list of fragments of the current selected logfile
@@ -116,10 +110,18 @@ public class LogViewerFrame extends JFrame {
         logDescriptorTextArea.setText("");        
         add(logDescriptorTextArea);
         
+        // Button for Change directory
+        logDirButton = new JButton("Change Log Dir");
+        logDirButton.setBounds(logFileScrollPane.getX()+logFileScrollPane.getWidth()+20,
+        		100, logDirButtonW, logDirButtonH);
+        logDirButton.setActionCommand(CHANGE_LOG_DIR_CMD);
+        logDirButton.addActionListener(new Action());
+        add(logDirButton);
+        
         // Button for adding log
         addLogFileButton = new JButton("Add Log");
         addLogFileButton.setBounds(logFileScrollPane.getX()+logFileScrollPane.getWidth()+20,
-        		200, logDirButtonW, logDirButtonH);
+        		logDirButton.getY()+logDirButton.getHeight()+30, logDirButtonW, logDirButtonH);
         addLogFileButton.setActionCommand(ADD_LOG_FILE_CMD);
         addLogFileButton.addActionListener(new Action());
         add(addLogFileButton);
@@ -137,6 +139,13 @@ public class LogViewerFrame extends JFrame {
         removeSelectedLogButton.setActionCommand(REMOVE_SELECTED_LOG_CMD);
         removeSelectedLogButton.addActionListener(new Action());
         add(removeSelectedLogButton);
+        
+        analyzeLogButton = new JButton("Analyze");
+        analyzeLogButton.setBounds(removeSelectedLogButton.getX(),
+        		removeSelectedLogButton.getY()+removeSelectedLogButton.getHeight()+30, logDirButtonW, logDirButtonH);
+        analyzeLogButton.setActionCommand(ANALYZE_SELECTED_LOG_CMD);
+        analyzeLogButton.addActionListener(new Action());
+        add(analyzeLogButton);
         
         selectedLogTree = new JTree(new DefaultTreeModel(new DefaultMutableTreeNode(EMPTY_SELECTED_LOG_FILE_ROOT_NODE)));
         JScrollPane selectedLogTreeScrollPane = new JScrollPane(selectedLogTree, 
@@ -174,7 +183,7 @@ public class LogViewerFrame extends JFrame {
 			logDirFile = logDirFileDialog.getCurrentDirectory();
 		
 		logDirName = logDirFile.getName();
-		logDirTextField.setText(logDirName);
+		logDirTextField.setText("Log Directory: "+logDirName);
 		updateLogFileList(logDirFile, logFileWrapperList);
 	}
 	
@@ -248,8 +257,8 @@ public class LogViewerFrame extends JFrame {
 		logFragmentWrapperList.setListData(logFragmentDescriptorWrapperList);	
 	}
 	
-	protected void updateSelectedLogTree(PanoplyLogDescriptorList ldl){
-		DefaultTreeModel treeModel = (DefaultTreeModel) selectedLogTree.getModel();
+	protected static void updateSelectedLogTree(PanoplyLogDescriptorList ldl, JTree logTree){
+		DefaultTreeModel treeModel = (DefaultTreeModel) logTree.getModel();
         Vector<PanoplyLogDescriptor> ldv = ldl.toVector();
         
 		DefaultMutableTreeNode topNode;
@@ -304,7 +313,7 @@ public class LogViewerFrame extends JFrame {
 			if (ld==null) continue;
 			selectedLogDescriptorList.addLogDescriptor(ld);
 		}
-		updateSelectedLogTree(selectedLogDescriptorList);
+		updateSelectedLogTree(selectedLogDescriptorList, selectedLogTree);
 	}
 	
 	public void addLogFragmentCommand(ActionEvent event){
@@ -315,7 +324,7 @@ public class LogViewerFrame extends JFrame {
 			if (lfd==null) continue;
 			selectedLogDescriptorList.addFragment(lfd);
 		}
-		updateSelectedLogTree(selectedLogDescriptorList);
+		updateSelectedLogTree(selectedLogDescriptorList, selectedLogTree);
 	}
 	
 	public void removeSelectedLogCommand(ActionEvent event){
@@ -337,7 +346,13 @@ public class LogViewerFrame extends JFrame {
 				}  
 			}
 		}
-		updateSelectedLogTree(selectedLogDescriptorList);
+		updateSelectedLogTree(selectedLogDescriptorList, selectedLogTree);
+	}
+	
+	public void analyzeSelectedLogCommand(ActionEvent event){
+		AnalyzerViewer analyzerDialog = new AnalyzerViewer(this, true);
+		analyzerDialog.setLogDescriptorList(selectedLogDescriptorList);
+		analyzerDialog.setVisible(true);
 	}
 	
 	class Action implements ActionListener {
@@ -350,6 +365,8 @@ public class LogViewerFrame extends JFrame {
 				addLogFragmentCommand(event);
 			} else if (REMOVE_SELECTED_LOG_CMD.equals(event.getActionCommand())){
 				removeSelectedLogCommand(event);
+			} else if (ANALYZE_SELECTED_LOG_CMD.equals(event.getActionCommand())){
+				analyzeSelectedLogCommand(event);
 			}
 		}
 	}

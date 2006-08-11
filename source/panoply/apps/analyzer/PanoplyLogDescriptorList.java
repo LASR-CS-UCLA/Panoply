@@ -2,6 +2,11 @@ package panoply.apps.analyzer;
 
 import java.util.*;
 
+/**
+ * @author Nam Nguyen
+ * For trace file, mainly used to Analyzer
+ *
+ */
 public class PanoplyLogDescriptorList {
 	HashMap<String,PanoplyLogDescriptor> logDescriptorList; 
 	
