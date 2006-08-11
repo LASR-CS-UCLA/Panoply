@@ -559,6 +559,15 @@ public class Controller
 		return init;
 	}
 
+	private String actionType(String action)
+	{
+		Compound c = (Compound) Util.textToTerm(action);
+		if(c.arity() >= 2)
+			return c.arg(2).toString();
+		else
+			return "";
+	}
+	
 	public String action(String s)
 	{
         Compound c = (Compound) Util.textToTerm(s);
@@ -688,7 +697,10 @@ public class Controller
 				{
 					String s = "";
 					if((s = action(ent[id])) != null)
+					{
+						query = query + "," + format("obey(" + actionType(ent[id]) + ")",recv.getSrc());
 						query = query + "," + format("action(" + s + ")",recv.getSrc());
+					}
 					else if((s = possession(ent[id])) != null)
 						query = query + ",possess(" + s + "), " + format("access(" + s + ")",recv.getSrc());
 					else
@@ -721,7 +733,10 @@ public class Controller
 				{
 					String s = "";
 					if((s = action(ent[i])) != null)
+					{
+						query = query + "," + format("obey(" + actionType(ent[i]) + ")",recv.getSrc());
 						query = query + "," + format("action(" + s + ")",recv.getSrc());
+					}
 					else if((s = possession(ent[i])) != null)
 						query = query + ",possess(" + s + "), " + format("access(" + s + ")",recv.getSrc());
 					else
@@ -1008,7 +1023,11 @@ public class Controller
 	{
 		String s = "";
 		if((s = action(sr)) != null)
-			return format("action(" + s + ")",Constants.SPHEREVAR);
+		{
+			String ret = format("obey(" + actionType(sr) + ")",Constants.SPHEREVAR);
+			ret = ret + "," + format("action(" + s + ")",Constants.SPHEREVAR);
+			return ret;
+		}
 		else if((s = possession(sr)) != null)
 			return format("access(" + s + ")",Constants.SPHEREVAR);
 		else
@@ -1222,6 +1241,20 @@ public class Controller
 								else
 									st = generateRequests(reqStr, ht, supq, reply.getDst(), ids[i]);
 									//st = pEngine.unsatisfiedPolicies(localPolicy, reqStr, ht);
+							}
+							else if(action(rqent[i]) != null)
+							{
+								int occ = reqStr.indexOf(",action");
+								String obey = reqStr.substring(0, occ);
+								String sobey = pEngine.unify(obey, ht, null);
+								QueryResult oreq = pEngine.queryResult("", sobey);
+								if(oreq.count < 0)
+									st = generateRequests(obey, ht, supq, reply.getDst(), ids[i]);
+								else
+								{
+									String act = reqStr.substring(occ+1);
+									st = generateRequests(act, ht, supq, reply.getDst(), ids[i]);
+								}
 							}
 							else
 								st = generateRequests(reqStr, ht, supq, reply.getDst(), ids[i]);
