@@ -119,6 +119,11 @@ initialize :-
 			dynamic(possess/2)).
 
 initialize :-
+	not(predicate_property(obey(V1,V2),number_of_clauses(N))) ->
+		(not(predicate_property(obey(V1,V2),dynamic)) ->
+			dynamic(obey/2)).
+
+initialize :-
 	not(predicate_property(action(V1),number_of_clauses(N))) ->
 		(not(predicate_property(action(V1),dynamic)) ->
 			dynamic(action/1)).
@@ -127,6 +132,16 @@ initialize :-
 	not(predicate_property(action(V1,V2),number_of_clauses(N))) ->
 		(not(predicate_property(action(V1,V2),dynamic)) ->
 			dynamic(action/2)).
+
+initialize :-
+	not(predicate_property(action(V1,V2,V3),number_of_clauses(N))) ->
+		(not(predicate_property(action(V1,V2,V3),dynamic)) ->
+			dynamic(action/3)).
+
+initialize :-
+	not(predicate_property(action(V1,V2,V3,V4),number_of_clauses(N))) ->
+		(not(predicate_property(action(V1,V2,V3,V4),dynamic)) ->
+			dynamic(action/4)).
 
 initialize :-
 	not(predicate_property(sphere(V1),number_of_clauses(N))) ->
