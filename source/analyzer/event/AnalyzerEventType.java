@@ -112,6 +112,26 @@ public class AnalyzerEventType {
 		return subType.equals(eventType.subType); 
 	}
 	
+	public int compare(AnalyzerEventType typ){
+		if (typ==null) return 1;	// null is smallest
+		if (type!=null){
+			if (typ.type==null) return 1;
+			int result = type.compareTo(typ.type);
+			if (result!=0) return result;
+		} else {
+			if (typ.type!=null) return -1;
+		}
+		
+		// have to check subtype
+		if (subType==null) { 
+			if (typ.subType==null) return 0;
+			else return -1; 
+		}
+		
+		// subType!=null
+		return subType.compare(typ.subType);
+	}
+	
 	public int hashCode(){
 		String str = toString();
 		if (str==null) return 0;

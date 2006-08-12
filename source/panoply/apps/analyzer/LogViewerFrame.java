@@ -168,12 +168,15 @@ public class LogViewerFrame extends JFrame {
 		if (returnVal == logDirFileDialog.APPROVE_OPTION) {
 			setLogDirName(logDirFileDialog.getSelectedFile());
 		}
-	}
+	} 
 	
 	public void setLogDirName(String newLogDirName){
+		// busy cursor
 		Cursor oldCursor = getCursor();
 		setCursor(new Cursor(Cursor.WAIT_CURSOR));
+		
 		setLogDirName(new File(newLogDirName));
+		
 		setCursor(oldCursor);
 	}
 	
@@ -292,19 +295,6 @@ public class LogViewerFrame extends JFrame {
         }	// if
 	}
 	
-	protected void parseTraceFile(LogFragmentDescriptor lfd){
-		if (lfd==null) return;
-		Log log = new Log();
-		File logFile = TraceLogger.getFile2Read(lfd.dirName, lfd.fileName, false);
-		if (logFile==null) return;
-		PanoplyLogFragmentContent lfc = new PanoplyLogFragmentContent();
-		if (!PanoplyTraceLogger.parseFile(logFile, 0, log, lfc, -1)) {
-			System.out.println("Parsing error");
-		} else {
-			log.print();
-		}		
-	}
-	
 	public void addLogFileCommand(ActionEvent event){
 		Object[] wrapperArray = logFileWrapperList.getSelectedValues();
 		if ((wrapperArray==null) || (wrapperArray.length==0)) return;
@@ -350,8 +340,16 @@ public class LogViewerFrame extends JFrame {
 	}
 	
 	public void analyzeSelectedLogCommand(ActionEvent event){
+		// set busy cursor
+		Cursor oldCursor = getCursor();
+		setCursor(new Cursor(Cursor.WAIT_CURSOR));
+		
 		AnalyzerViewer analyzerDialog = new AnalyzerViewer(this, true);
 		analyzerDialog.setLogDescriptorList(selectedLogDescriptorList);
+		
+		// normal cursor
+		setCursor(oldCursor);
+		
 		analyzerDialog.setVisible(true);
 	}
 	

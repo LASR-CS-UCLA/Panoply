@@ -43,7 +43,6 @@ import java.io.*;
 import java.nio.channels.FileChannel;
 import java.util.*;
 
-import java.nio.*;
 import java.nio.channels.*;
 
 
@@ -422,7 +421,7 @@ public class PanoplyTraceLogger extends TraceLogger{
 	 * 
 	 * If no entry is found/satisfied, return lfc.startEntryIndex==-1
 	 */
-	protected static boolean parseFile(File logFile, long startEntry, Log myLog, 
+	protected static boolean parseFile(File logFile, long startEntry, PanoplyLogProcessor myLog, 
 			PanoplyLogFragmentContent lfc, long maxNumEntryToRead){
 		try {
 			int numentry = 0;
