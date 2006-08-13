@@ -221,6 +221,13 @@ public class NegotiationMessage implements Serializable
                     else
                         ext = ext + "," + ob.toString();
                 }
+                else
+                {
+                    if(ext.equals(""))
+                        ext = ob.getClass().toString();
+                    else
+                        ext = ext + "," + ob.getClass().toString();
+                }
             }
             s = s + ":Extras=" + ext;
         }
