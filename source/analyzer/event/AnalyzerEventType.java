@@ -5,6 +5,8 @@ public class AnalyzerEventType {
 	String type;					// type of this event
 	AnalyzerEventType subType;		// subtype
 	public static final String EVENT_SEPERATOR = "~~"; 
+	public static final String APP_NATIVE_EVENT = "AppNativeEvent";
+	public static final String OBJECT_CREATION_EVENT = "ObjectCreationEvent";
 	
 	/*
 	 * Constructor

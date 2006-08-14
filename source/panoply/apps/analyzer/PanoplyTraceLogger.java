@@ -265,6 +265,14 @@ public class PanoplyTraceLogger extends TraceLogger{
     	TraceLogger.logEvent(e);
     }
     
+    static public void logPanoplyObjectCreation(Object createdObject){
+    	if (!isActive) return;
+    	// if (!isPanoplyEventLogAble(panoplyEvent)) return;
+    	
+    	PanoplyAnalyzerEvent e = PanoplyAnalyzerEvent.generateObjectCreationEvent(createdObject);
+    	TraceLogger.logEvent(e);    	
+    }
+    
     /**
      * @param pathDir
      * @param filename

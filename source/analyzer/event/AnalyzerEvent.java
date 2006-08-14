@@ -306,40 +306,70 @@ public class AnalyzerEvent implements Serializable, LogEntryObject {
 		StringTokenizer st = new StringTokenizer(line, EVENT_SEPERATOR_TOKEN);
 		while (st.hasMoreTokens()){
 			String tagName = st.nextToken();
-			if (EVENT_TIMESTAMP_TAG.equals(tagName)) {
-				event.physicalTimestamp = parseLong(st);
-			} else if (EVENT_PRODUCER_TAG.equals(tagName)){
-				event.eventProducer = parseString(st);
-			} else if (EVENT_PRODUCER_TYPE_TAG.equals(tagName)){
-				event.eventProducerType = parseEventType(st);
-			} else if (EVENT_SENDER_TAG.equals(tagName)){
-				event.eventSender = parseString(st);
-			} else if (EVENT_SENDER_TYPE_TAG.equals(tagName)){
-				event.eventSenderType = parseEventType(st);
-			} else if (EVENT_RECEIVER_TAG.equals(tagName)){
-				event.eventReceiver = parseString(st);
-			} else if (EVENT_RECEIVER_TYPE_TAG.equals(tagName)){
-				event.eventReceiverType = parseEventType(st);
-			} else if (EVENT_FINAL_RECEIVER_TAG.equals(tagName)){
-				event.eventFinalReceiver = parseString(st);
-			} else if (EVENT_FINAL_RECEIVER_TYPE_TAG.equals(tagName)){
-				event.eventFinalReceiverType = parseEventType(st);
-			} else if (EVENT_STATUS_TAG.equals(tagName)){
-				event.eventStatus = parseLong(st);
-			} else if (ANALYZER_EVENT_TYPE_TAG.equals(tagName)){
-				event.analyzerEventType = parseEventType(st);
-			} else if (USER_DEF_ID_TAG.equals(tagName)){
-				event.userDefEventID = parseString(st);
-			} else if (EVENT_TYPE_TAG.equals(tagName)){
-				event.eventType = parseLong(st);
-			} else if (EVENT_SUB_TYPE_TAG.equals(tagName)){
-				event.eventSubType = parseLong(st);
-			} else if (SELF_GEN_EVENT_ID_TAG.equals(tagName)){
-				event.selfGenEventID = parseString(st);
-			} else if (PRE_COND_TAG.equals(tagName)){
-				event.preCondEventByUserDefID.add(parseString(st));
-			}
+			event.parseTag(tagName, st);
 		}
+	}
+	
+	/**
+	 * Parse a tag name, can be overwritten by child class
+	 * @param tagName
+	 * @param st
+	 * @throws EventParsingException
+	 * Return true: if this tag element is valid and parsed correctly
+	 */
+	public boolean parseTag(String tagName, StringTokenizer st)
+				throws EventParsingException{
+		if (tagName==null) return false;
+		if (EVENT_TIMESTAMP_TAG.equals(tagName)) {
+			physicalTimestamp = parseLong(st);
+			return true;
+		} else if (EVENT_PRODUCER_TAG.equals(tagName)){
+			eventProducer = parseString(st);
+			return true;
+		} else if (EVENT_PRODUCER_TYPE_TAG.equals(tagName)){
+			eventProducerType = parseEventType(st);
+			return true;
+		} else if (EVENT_SENDER_TAG.equals(tagName)){
+			eventSender = parseString(st);
+			return true;
+		} else if (EVENT_SENDER_TYPE_TAG.equals(tagName)){
+			eventSenderType = parseEventType(st);
+			return true;
+		} else if (EVENT_RECEIVER_TAG.equals(tagName)){
+			eventReceiver = parseString(st);
+			return true;
+		} else if (EVENT_RECEIVER_TYPE_TAG.equals(tagName)){
+			eventReceiverType = parseEventType(st);
+			return true;
+		} else if (EVENT_FINAL_RECEIVER_TAG.equals(tagName)){
+			eventFinalReceiver = parseString(st);
+			return true;
+		} else if (EVENT_FINAL_RECEIVER_TYPE_TAG.equals(tagName)){
+			eventFinalReceiverType = parseEventType(st);
+			return true;
+		} else if (EVENT_STATUS_TAG.equals(tagName)){
+			eventStatus = parseLong(st);
+			return true;
+		} else if (ANALYZER_EVENT_TYPE_TAG.equals(tagName)){
+			analyzerEventType = parseEventType(st);
+			return true;
+		} else if (USER_DEF_ID_TAG.equals(tagName)){
+			userDefEventID = parseString(st);
+			return true;
+		} else if (EVENT_TYPE_TAG.equals(tagName)){
+			eventType = parseLong(st);
+			return true;
+		} else if (EVENT_SUB_TYPE_TAG.equals(tagName)){
+			eventSubType = parseLong(st);
+			return true;
+		} else if (SELF_GEN_EVENT_ID_TAG.equals(tagName)){
+			selfGenEventID = parseString(st);
+			return true;
+		} else if (PRE_COND_TAG.equals(tagName)){
+			preCondEventByUserDefID.add(parseString(st));
+			return true;
+		}
+		return false;
 	}
 	
 	public static long parseLong(StringTokenizer st) throws EventParsingException{

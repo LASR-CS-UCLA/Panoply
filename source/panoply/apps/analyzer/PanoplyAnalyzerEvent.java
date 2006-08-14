@@ -5,9 +5,14 @@ pdate * TraceLogger
  */
 package panoply.apps.analyzer;
 
+import java.io.PrintWriter;
+import java.util.StringTokenizer;
 import panoply.utils.debug.Debug;
+import panoply.event.*;
+import panoply.security.UniqueID;
 import analyzer.event.AnalyzerEvent;
 import analyzer.event.AnalyzerEventType;
+import analyzer.event.EventParsingException;
 import analyzer.trace.TraceLogger;
 
 public class PanoplyAnalyzerEvent extends AnalyzerEvent{
@@ -19,6 +24,9 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 	private static String ModuleName = "PanoplyAnalyzerEvent";
 	
 	public static String PANOPLY_EVENT = "panoplyevent";
+	public boolean isDirectedEvent = false;
+	
+	public static String EVENT_DIRECTED_TAG = "dir";
 
 	/**
 	 * NEVER use this contructor
@@ -45,6 +53,18 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 			return;
 		}
 		
+		String finalReceiverStr = null;
+		AnalyzerEventType finalReceiverType = null;
+		// if directed event, get the real event (as attachment)
+		if (panoplyEvent.directed){
+			DirectedEvent dirEvent = (DirectedEvent) panoplyEvent;
+			finalReceiverStr = dirEvent.destination().toString();
+			finalReceiverType = new AnalyzerEventType (dirEvent.destination().getClass().getName());
+			
+			panoplyEvent = (Event) panoplyEvent.getAttachment();
+			isDirectedEvent = true;
+		}
+		
 		String eventpro = null;
 		AnalyzerEventType eventprotyp = null;
 		
@@ -56,12 +76,13 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 		init (eventpro, eventprotyp,				// panoplyEvent.eventproducer = SphereID (unique across VM?)
 				null, null,							// unknown current hop
 				null, null,							// unknown next hop
-				null, null,							// no final receiver (subcribe model)  
+				finalReceiverStr, finalReceiverType,	// no final receiver (subcribe model)  
 				TraceLogger.date.getTime(),			// current physical timestamp (ms)  
 				0,									// not used now
 				eventstatus,						// status
 				new AnalyzerEventType(new String[] {
 						PANOPLY_EVENT, 
+						AnalyzerEventType.APP_NATIVE_EVENT,
 						panoplyEvent.getType().toString(),
 						panoplyEvent.getSubType().toString(),
 						panoplyEvent.getUserType()
@@ -97,6 +118,18 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 			return;
 		}
 		
+		String finalReceiverStr = null;
+		AnalyzerEventType finalReceiverType = null;
+		// if directed event, get the real event (as attachment)
+		if (panoplyEvent.directed){
+			DirectedEvent dirEvent = (DirectedEvent) panoplyEvent;
+			finalReceiverStr = dirEvent.destination().toString();
+			finalReceiverType = new AnalyzerEventType (dirEvent.destination().getClass().getName());
+			
+			panoplyEvent = (Event) panoplyEvent.getAttachment();
+			isDirectedEvent = true;
+		}
+		
 		String eventpro = null;
 		AnalyzerEventType eventprotyp = null;
 		
@@ -108,12 +141,13 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 		init (eventpro, eventprotyp, // panoplyEvent.eventproducer = SphereID (unique across VM?)
 				sender, senderType,					// curent hop
 				receiver, receiverType, 			// next hop
-				null, null,							// no final receiver (subcribe model)
+				finalReceiverStr, finalReceiverType,	// no final receiver (subcribe model)
 				TraceLogger.date.getTime(),			// current physical timestamp (ms)  
 				0,									// not used now
 				eventstatus,						// status
 				new AnalyzerEventType(new String[] {
 						PANOPLY_EVENT, 
+						AnalyzerEventType.APP_NATIVE_EVENT,
 						panoplyEvent.getType().toString(),
 						panoplyEvent.getSubType().toString(),
 						panoplyEvent.getUserType()
@@ -147,6 +181,18 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 			return;
 		}
 		
+		String finalReceiverStr = null;
+		AnalyzerEventType finalReceiverType = null;
+		// if directed event, get the real event (as attachment)
+		if (panoplyEvent.directed){
+			DirectedEvent dirEvent = (DirectedEvent) panoplyEvent;
+			finalReceiverStr = dirEvent.destination().toString();
+			finalReceiverType = new AnalyzerEventType (dirEvent.destination().getClass().getName());
+			
+			panoplyEvent = (Event) panoplyEvent.getAttachment();
+			isDirectedEvent = true;
+		}
+		
 		String eventpro = null;
 		AnalyzerEventType eventprotyp = null;
 		if (creator!=null) {
@@ -169,17 +215,18 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
     	if (receiver!=null) {
     		receiverstr = receiver.toString();
     		receivertyp = new AnalyzerEventType (receiver.getClass().getName());
-    	}
+    	}    	
 		
 		init (eventpro, eventprotyp, 				// panoplyEvent.eventproducer = SphereID (unique across VM?)
 				senderstr, sendertyp,				// curent hop
 				receiverstr, receivertyp, 			// next hop
-				null, null,							// no final receiver (subcribe model)
+				finalReceiverStr, finalReceiverType,		// no final receiver (subcribe model), except directed event
 				System.currentTimeMillis(),			// current physical timestamp (ms)  
 				0,									// not used now
 				eventstatus,						// status
 				new AnalyzerEventType(new String[] {
 						PANOPLY_EVENT, 
+						AnalyzerEventType.APP_NATIVE_EVENT,
 						panoplyEvent.getType().toString(),
 						panoplyEvent.getSubType().toString(),
 						panoplyEvent.getUserType()
@@ -204,5 +251,72 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 		}
 
 		preCondEventByUserDefID.add(panoplyEvent.getUniqueID().toString());
+	}
+	
+	/**
+	 * This event describes an event where a new object is created
+	 * @param createdObject:	the object is created
+	 * @return:	the event
+	 */
+	public static PanoplyAnalyzerEvent generateObjectCreationEvent(Object createdObject){
+		PanoplyAnalyzerEvent event = new PanoplyAnalyzerEvent();
+		if (createdObject==null){
+			if (Debug.on) Debug.print(ModuleName, Debug.WARNING, "Can NOT accept NULL object as param");
+			return null;
+		}
+		
+		String eventpro = createdObject.toString();
+		AnalyzerEventType eventprotyp = new AnalyzerEventType (createdObject.getClass().getName());
+		
+		event.init (eventpro, eventprotyp, 				// panoplyEvent.eventproducer = SphereID (unique across VM?)
+				null, null,				// curent hop
+				null, null, 			// next hop
+				null, null,							// no final receiver (subcribe model)
+				System.currentTimeMillis(),			// current physical timestamp (ms)  
+				0,									// not used now
+				PanoplyAnalyzerEvent.EVENTSTATUS_CREATE,						// status
+				new AnalyzerEventType(new String[] {
+						PANOPLY_EVENT, AnalyzerEventType.OBJECT_CREATION_EVENT
+				}),	// globally unique analyzer event type for Panoply
+				(new UniqueID()).toString(), 		// unique in the context of panoply event
+				0, 			// N/A type of event (in context of panoply event)
+				0			// N/A type of sub event (in context of panoply event)
+				);
+		return event;
+	}
+	
+
+	
+	/*
+	 * 
+	 * Output the description of this event to file
+	 * Should be called from TraceLogger
+	 * 
+	 */
+	public void print (PrintWriter writer) {
+		super.print(writer);
+		writer.print(EVENT_DIRECTED_TAG);
+		writer.print(EVENT_SEPERATOR_TOKEN);
+	}
+	
+	/**
+	 * Parse a tag name, can be overwritten by child class
+	 * @param tagName
+	 * @param st
+	 * @throws EventParsingException
+	 * Return true: if this tag element is valid and parsed correctly
+	 */
+	public boolean parseTag(String tagName, StringTokenizer st)
+				throws EventParsingException{
+		if (!super.parseTag(tagName, st)) {
+			// unknown tag element
+			if (tagName==null) return false;
+			if (EVENT_DIRECTED_TAG.equals(tagName)) {
+				isDirectedEvent = true;
+				return true;
+			}
+			return false;
+		}
+		return true;
 	}
 }

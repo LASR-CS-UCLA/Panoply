@@ -1,6 +1,7 @@
  package panoply.sphere;
 
 import java.util.Hashtable;
+import analyzer.event.AnalyzerEvent;
 import panoply.apps.analyzer.PanoplyTraceLogger;
 import panoply.event.Event;
 import panoply.event.EventReceiver;
@@ -48,6 +49,17 @@ public abstract class SphereApp extends EventReceiver {
 		}
 		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventCreateAndSend(event, this, localsphere);
 		localsphere.queueEvent(event);
+	}
+	
+	public void sendMyEventDueToCondition(Event sendEvent, Event condEvent){
+		// fixing the eventProducer
+		if (sendEvent!=null) {
+			sendEvent.setAppName(sphereappname);
+		}
+		if (PanoplyTraceLogger.on) 
+			PanoplyTraceLogger.logPanoplyEventWithPreCondition(sendEvent, 
+					this, this, localsphere, AnalyzerEvent.EVENTSTATUS_SEND, condEvent);
+		localsphere.queueEvent(sendEvent);		
 	}
 	
 	/**

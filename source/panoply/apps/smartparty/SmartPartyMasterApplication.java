@@ -40,6 +40,8 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
         setSphereApp(this);
 		setAppName("SmartPartyMasterApplication");
 
+		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreation(this);
+
 		databaseDirName = SpherePrefs.getProperty(SemanticLocationMapper.DefaultDBDirStringTag,
 												  DefaultDatabaseDirName);
 		databaseName = SpherePrefs.getProperty(SmartPartyDBStringTag, DefaultDatabaseName);
@@ -105,6 +107,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 						queue.wait();
 					} catch(InterruptedException ie) {}
 				} else {
+					if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventRecv(evt, this);
 					
 					if(evt.getTypeVal() == EventType.MEMBERSHIP) {
 						if(evt.getSubTypeVal() == EventSubType.RESPONSE) {
@@ -120,7 +123,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 											launchedLocations.put(locName,1);
 											//launch new SmartPartyLocationApp at each relevant location
 											DirectedEvent de = new DirectedEvent(new ApplicationLaunchEvent("panoply.apps.smartparty.SmartPartyLocationApplication"),new SphereID[] {relations[1][j].getSphereid()});
-									        sendMyEvent (de);
+											sendMyEventDueToCondition(de, evt);
 										}
 										else
 											System.out.println("Location " + relations[1][j].getSphereid().getReadablename() + " not a party location.");
@@ -153,6 +156,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 						queue.wait();
 					} catch(InterruptedException ie) {}
 				} else {
+					if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventRecv(evt, this);
 					if(evt.getTypeVal() == EventType.MEMBERSHIP) {
 						handleClientMembershipEvent (evt);
 					} else if(evt.getTypeVal() == EventType.APPLICATION) {
@@ -190,7 +194,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 						launchedLocations.put(locName,1);
 						//launch new SmartPartyLocationApp at each relevant location
 						DirectedEvent de = new DirectedEvent(new ApplicationLaunchEvent("panoply.apps.smartparty.SmartPartyLocationApplication"),new SphereID[] {relation.getSphereid()});
-						sendMyEvent (de);
+						sendMyEventDueToCondition (de, evt);
 					}
 					else
 						System.out.println(relation.getSphereid().getReadablename() + " not a party location.");
@@ -203,7 +207,9 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 	
 	/*
 	 * Provide map to all client SPUDA by sending map as an UPDATEDB_EVENT
+	 * UNUSED now
 	 */
+	/*
 	protected void provideMapToClients () {
 		// load the SP DB
 	    RawTextDatabase rawDB = new RawTextDatabase (databaseDirName,databaseName);
@@ -218,11 +224,14 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 		if(Debug.on)
 			Debug.println(ModuleName, Debug.DETAIL, "Provided map to client");
 	}
+	*/
 	
 	/*
 	 * Provide map to a client SPUDA by sending map as an UPDATEDB_EVENT
 	 * wraped inside a directed event to that client
+	 * UNUSED now
 	 */
+	/*
 	protected void provideMapToClient (SphereID clientSphereID) {
 		// load the SP DB
 	    RawTextDatabase rawDB = new RawTextDatabase (databaseDirName,databaseName);
@@ -241,6 +250,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 		if(Debug.on)
 			Debug.println(ModuleName, Debug.DETAIL, "Provided map to client "+clientSphereID);
 	}
+	*/
 	
 	/**
 	 * @param event MUST be APPLICATION, UPDATEDB_EVENT
@@ -270,7 +280,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 	        newEvent.setUserType(UPDATEDB_EVENT);
 	        newEvent.setAttachment(rawDB);
 	        newEvent.setScope(new TtlEventScope(0));
-			sendMyEvent(new DirectedEvent(newEvent, event.getVisitedSpheres()));
+			sendMyEventDueToCondition(new DirectedEvent(newEvent, event.getVisitedSpheres()), event);
 			if(Debug.on){
 				String s = "";
 				for (int i=0; i<event.getVisitedSpheres().length; i++){
