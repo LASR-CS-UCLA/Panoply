@@ -238,6 +238,29 @@ public class PanoplyTraceLogger extends TraceLogger{
     	if (preCond != null) e.addPreCondPanoplyEvent(preCond);
     	TraceLogger.logEvent(e);
     }
+    
+    /**
+     * An action is done on an event due to receipt of another event (PRE_COND)
+     * Thread-safe
+     * 
+     * @param panoplyEvent the event to be logged
+     * @param sender	the sender of the event
+     * @param receiver	the next-hop receiver of the event
+     * @param eventstatus	status defined in AnalyzerEvent.EVENTSTATUS_????
+     * @param preCond	the event preCond that cause/trigger the panoplyEvent
+     */
+    static public void logPanoplyExtraEvent(String eventname, 
+    		Object creator, Object sender, Object receiver, long eventstatus, 
+    		panoply.event.Event preCond) {
+    	if (!isActive) return;
+    	
+    	checkAndLogRelation(preCond);
+    	PanoplyAnalyzerEvent e = PanoplyAnalyzerEvent.generateExtraEvent(eventname, creator, sender, receiver, eventstatus);
+    	if (preCond != null) e.addPreCondPanoplyEvent(preCond);
+    	TraceLogger.logEvent(e);
+    }
+    
+    
 	
 
     /**
@@ -265,12 +288,13 @@ public class PanoplyTraceLogger extends TraceLogger{
     	TraceLogger.logEvent(e);
     }
     
-    static public void logPanoplyObjectCreation(Object createdObject){
-    	if (!isActive) return;
+    static public PanoplyAnalyzerEvent logPanoplyObjectCreation(Object createdObject){
+    	if (!isActive) return null;
     	// if (!isPanoplyEventLogAble(panoplyEvent)) return;
     	
     	PanoplyAnalyzerEvent e = PanoplyAnalyzerEvent.generateObjectCreationEvent(createdObject);
     	TraceLogger.logEvent(e);    	
+    	return e;
     }
     
     /**

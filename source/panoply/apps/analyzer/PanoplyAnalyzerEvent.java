@@ -259,11 +259,12 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 	 * @return:	the event
 	 */
 	public static PanoplyAnalyzerEvent generateObjectCreationEvent(Object createdObject){
-		PanoplyAnalyzerEvent event = new PanoplyAnalyzerEvent();
 		if (createdObject==null){
 			if (Debug.on) Debug.print(ModuleName, Debug.WARNING, "Can NOT accept NULL object as param");
 			return null;
 		}
+		
+		PanoplyAnalyzerEvent event = new PanoplyAnalyzerEvent();
 		
 		String eventpro = createdObject.toString();
 		AnalyzerEventType eventprotyp = new AnalyzerEventType (createdObject.getClass().getName());
@@ -282,6 +283,55 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 				0, 			// N/A type of event (in context of panoply event)
 				0			// N/A type of sub event (in context of panoply event)
 				);
+		return event;
+	}
+	
+	public static PanoplyAnalyzerEvent generateExtraEvent(String eventname, 
+			Object creator, Object sender, Object receiver,	long eventstatus) {
+		if (eventname==null){
+			if (Debug.on) Debug.print(ModuleName, Debug.WARNING, "Can NOT accept NULL object as event name");
+			return null;
+		}
+		
+		PanoplyAnalyzerEvent event = new PanoplyAnalyzerEvent();
+				
+		String eventpro = null;
+		AnalyzerEventType eventprotyp = null;
+		if (creator!=null) {
+			eventpro = creator.toString();
+			eventprotyp = new AnalyzerEventType (creator.getClass().getName());
+		} 
+		
+    	String senderstr = null;
+    	AnalyzerEventType sendertyp = null;
+    	if (sender!=null) {
+    		senderstr = sender.toString();
+    		sendertyp = new AnalyzerEventType (sender.getClass().getName());
+    	}
+    	
+    	String receiverstr = null;
+    	AnalyzerEventType receivertyp = null;
+    	if (receiver!=null) {
+    		receiverstr = receiver.toString();
+    		receivertyp = new AnalyzerEventType (receiver.getClass().getName());
+    	}    	
+		
+		event.init (eventpro, eventprotyp, 				// panoplyEvent.eventproducer = SphereID (unique across VM?)
+				senderstr, sendertyp,				// curent hop
+				receiverstr, receivertyp, 			// next hop
+				null, null,							// no final receiver (subcribe model), except directed event
+				System.currentTimeMillis(),			// current physical timestamp (ms)  
+				0,									// not used now
+				eventstatus,						// status
+				new AnalyzerEventType(new String[] {
+						PANOPLY_EVENT, 
+						eventname
+				}),	// globally unique analyzer event type for Panoply
+				(new UniqueID()).toString(), 		// unique in the context of panoply event
+				0, 			// N/A type of event (in context of panoply event)
+				0			// N/A type of sub event (in context of panoply event)
+				);
+		
 		return event;
 	}
 	

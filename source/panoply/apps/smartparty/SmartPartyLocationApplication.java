@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Timer;
 import java.util.Vector;
 import java.util.concurrent.LinkedBlockingQueue;
-import panoply.apps.analyzer.PanoplyTraceLogger;
+import panoply.apps.analyzer.*;
 import panoply.event.DirectedEvent;
 import panoply.event.Event;
 import panoply.event.EventMatcher;
@@ -32,6 +32,8 @@ import panoply.utils.WakeUpTimer;
 import panoply.utils.WakeableTask;
 import panoply.utils.debug.Debug;
 
+
+
 public class SmartPartyLocationApplication extends SphereApp implements Runnable {
 	LinkedBlockingQueue eventQueue;
 	
@@ -40,6 +42,8 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	public static int SEARCHTIMEOUT = 2500;
 	public static int DELIVERYTIMEOUT = 5000;
 	static String moduleName = "SmartPartyLocationApplication";
+	
+	public final String FADE_OUT_AUDIO = "FadeOutAudio";
 
 	LinkedList songs = new LinkedList();
 	Vector suggestions = new Vector();
@@ -255,12 +259,24 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 			if(evt.getSubTypeVal() ==EventSubType.START) {}
 			else if(evt.getSubTypeVal() ==EventSubType.STOP) {}
 			else if(evt.getSubTypeVal() ==EventSubType.FORWARD) {
-				SmartPartyUtils.fadeOutAudio(SpherePrefs.getProperty("AudioOutputDevice"));
-			}
-            else if(evt.getSubTypeVal() ==EventSubType.BACK) {
-                if(!previousSong.equals("None"))
-                {
+				if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyExtraEvent(FADE_OUT_AUDIO,
+						this,	// creator
+						this, 	// sender
+						SpherePrefs.getProperty("AudioOutputDevice"),	// receiver
+						PanoplyAnalyzerEvent.EVENTSTATUS_SEND,
+						evt
+						);	
+				SmartPartyUtils.fadeOutAudio(SpherePrefs.getProperty("AudioOutputDevice"));			
+			} else if(evt.getSubTypeVal() ==EventSubType.BACK) {
+                if(!previousSong.equals("None")) {
                     songs.addFirst(previousSong);
+    				if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyExtraEvent(FADE_OUT_AUDIO,
+    						this,	// creator
+    						this, 	// sender
+    						SpherePrefs.getProperty("AudioOutputDevice"),	// receiver
+    						PanoplyAnalyzerEvent.EVENTSTATUS_SEND,
+    						evt
+    						);	
                     SmartPartyUtils.fadeOutAudio(SpherePrefs.getProperty("AudioOutputDevice"));
                 }
             }
