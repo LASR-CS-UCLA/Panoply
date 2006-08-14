@@ -39,7 +39,6 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
         initialize(this);
         setSphereApp(this);
 		setAppName("SmartPartyMasterApplication");
-
 		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreation(this);
 
 		databaseDirName = SpherePrefs.getProperty(SemanticLocationMapper.DefaultDBDirStringTag,

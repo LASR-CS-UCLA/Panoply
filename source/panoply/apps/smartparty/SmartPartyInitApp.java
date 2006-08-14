@@ -12,6 +12,7 @@ import java.util.StringTokenizer;
 import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 
+import panoply.apps.analyzer.PanoplyTraceLogger;
 import panoply.event.DirectedEvent;
 import panoply.event.Event;
 import panoply.event.EventMatcher;
@@ -50,6 +51,8 @@ public class SmartPartyInitApp extends SphereApp {
         initialize(this);
         setSphereApp(this);
         setAppName("SmartPartyInitApplication");
+		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreation(this);
+		
         EventMatcher ed = EventMatcher.createEventMatcher(null, null);
         sendMyEvent (new RegistryEvent(ed));
     }
@@ -59,6 +62,7 @@ public class SmartPartyInitApp extends SphereApp {
      */
     @Override
     public void queueEvent(Event evt) {
+		super.queueEvent(evt);	// logging trace
         synchronized(eventQueue) {
             eventQueue.offer(evt);
             eventQueue.notifyAll();
