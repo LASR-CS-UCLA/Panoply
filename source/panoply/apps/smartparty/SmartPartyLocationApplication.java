@@ -43,7 +43,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	public static int DELIVERYTIMEOUT = 5000;
 	static String moduleName = "SmartPartyLocationApplication";
 	
-	public final String FADE_OUT_AUDIO = "FadeOutAudio";
+	public static final String FADE_OUT_AUDIO = "FadeOutAudio";
 
 	LinkedList songs = new LinkedList();
 	Vector suggestions = new Vector();
@@ -868,6 +868,14 @@ class AudioPlayingThread implements Runnable {
 		synchronized(this) {
 			if(isPlaying) {
 				if(Debug.on) Debug.println("AudioPlayingThread", Debug.INFO,"Fading out audio");
+				if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyExtraEvent(
+						SmartPartyLocationApplication.FADE_OUT_AUDIO,
+						this,	// creator
+						this, 	// sender
+						SpherePrefs.getProperty("AudioOutputDevice"),	// receiver
+						PanoplyAnalyzerEvent.EVENTSTATUS_SEND,
+						null
+						);	
 				SmartPartyUtils.fadeOutAudio(SpherePrefs.getProperty("AudioOutputDevice"));
 			}
 		}
