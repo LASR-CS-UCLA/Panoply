@@ -319,21 +319,21 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                     atch.addElement(this.getLocalSphereID().getReadablename());
                     atch.addElement(null);
                     mevt.setAttachment(atch);
-                    sendMyEvent(mevt);
+                    sendMyEventDueToCondition(mevt, evt);
 				}
 				if(mediaDeliveryNodes==null) {System.out.println("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!Media Delivery Nodes are null, can't properly expire member, proactively resetting Delivery Response flag");
 				waitingForDeliveryResponse = false;
 				}
 				if(mediaDeliveryNodes!=null) {
-				List al = Arrays.asList(mediaDeliveryNodes);
-				
-				if(mediaDeliveryNodes!=null && al.contains(((SphereHandle) evt.getAttachment()).getSphereid()) && waitingForDeliveryResponse) {
-					System.out.println(getLocalSphereID() + ": media provider left, restting delivery flag");
-					//our media provider left, reset delivery response flag
-					waitingForDeliveryResponse = false;
+					List al = Arrays.asList(mediaDeliveryNodes);
 					
+					if(mediaDeliveryNodes!=null && al.contains(((SphereHandle) evt.getAttachment()).getSphereid()) && waitingForDeliveryResponse) {
+						System.out.println(getLocalSphereID() + ": media provider left, restting delivery flag");
+						//our media provider left, reset delivery response flag
+						waitingForDeliveryResponse = false;
+						
+					}
 				}
-			}
 			}
 		}
 
