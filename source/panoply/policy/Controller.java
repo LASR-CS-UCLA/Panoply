@@ -547,7 +547,11 @@ public class Controller
             String rs = rname;
             for(int j=1;j<rst.size();j++)
             {
-                init.attachExtra(id,(rst.elementAt(j)).toString());
+                Object osup = getSupportObject((rst.elementAt(j)).toString());
+                if(osup != null)
+                    init.attachExtra(id, osup);
+                // Try alternatives here in the 'else' part
+                //init.attachExtra(id,(rst.elementAt(j)).toString());
                 rs = rs + Constants.DELIM + (rst.elementAt(j)).toString();
             }
 			init.setOption((res.result[i].get("T")).toString(), id);
@@ -719,6 +723,19 @@ public class Controller
                     Object oi = vp.elementAt(i);
                     if(oi instanceof String)
                         query = query + "," + oi.toString();
+                    if(oi instanceof Vector)
+                    {
+                        String desc = ((Vector) oi).elementAt(0).toString();
+                        Object obj = ((Vector) oi).elementAt(1);
+                        if((desc = checkSupportObject(desc,obj)) == null)
+                        {
+                            setReqStatus(eid[id],"false",RECV);
+                            appendMessage(eid[id],"It cannot satisfy " + desc,RECV);
+                            break;
+                        }
+                        else
+                            query = query + "," + desc;
+                    }
                 }
 				return query;
 			}
@@ -755,6 +772,19 @@ public class Controller
                     Object oi = vp.elementAt(j);
                     if(oi instanceof String)
                         query = query + "," + oi.toString();
+                    if(oi instanceof Vector)
+                    {
+                        String desc = ((Vector) oi).elementAt(0).toString();
+                        Object obj = ((Vector) oi).elementAt(1);
+                        if((desc = checkSupportObject(desc,obj)) == null)
+                        {
+                            setReqStatus(eid[i],"false",RECV);
+                            appendMessage(eid[i],"It cannot satisfy " + desc,RECV);
+                            break;
+                        }
+                        else
+                            query = query + "," + desc;
+                    }
                 }
 			}
 			return query;
@@ -1035,7 +1065,13 @@ public class Controller
 	}
 	
 	NegotiationMessage clearOffersToMessage(NegotiationMessage reply)
-	{  // Assume 'reply' is of type OFFER
+	{
+        if(reply.getType() != NegotiationMessageType.OFFER)
+        {
+            if(Debug.on)
+                Debug.println(ModuleName, Debug.INFO, "clearOffersToMessage(): Passed parameter not of type OFFER");
+            return reply;
+        }
         checkForOffers(reply.getDst());
 		Enumeration keys = requestsRecv.keys();
 		Vector markedForRemoval = new Vector(0,1);
@@ -1062,7 +1098,7 @@ public class Controller
                         while(offst.hasMoreTokens())
                         {
                             String ofex = offst.nextToken();
-                            reply = handleExtra(reply,index,ofex);
+                            reply = handleExtra(reply,index,off,ofex);
                         }
                     }
                     if(sts.equals("false"))
@@ -1087,10 +1123,10 @@ public class Controller
                     {
                         Hashtable[] hst = (Hashtable[])st;
                         if(hst.length > 0)
-                            reply = handleExtra(reply,index,pEngine.unify(ofex,hst[0],null));
+                            reply = handleExtra(reply,index,off,pEngine.unify(ofex,hst[0],null));
                     }
                     else
-                        reply = handleExtra(reply,index,ofex);
+                        reply = handleExtra(reply,index,off,ofex);
                 }
 		    }
 		}
@@ -1200,11 +1236,18 @@ public class Controller
                             {
                                 String desc = ((Vector) re).elementAt(0).toString();
                                 Object obj = ((Vector) re).elementAt(1);
-                                if(!checkSupportObject(desc,obj))
+                                if((desc = checkSupportObject(desc,obj)) == null)
                                 {
                                     setReqStatus(ids[i],"false",RECV);
                                     appendMessage(ids[i],"It cannot satisfy " + desc,RECV);
                                     continue;
+                                }
+                                else
+                                {
+                                    if(support.equals(""))
+                                        support = desc;
+                                    else
+                                        support = support + "," + desc;
                                 }
                             }
                         }
@@ -1278,7 +1321,13 @@ public class Controller
                             else
                                 reply.setOption("r", rnum);
                             while(rst.hasMoreTokens())
-                                reply.attachExtra(rnum, rst.nextToken());
+                            {
+                                Object osup = getSupportObject(rst.nextToken());
+                                if(osup != null)
+                                    reply.attachExtra(rnum, osup);
+                                // Try alternatives here in the 'else' part
+                                //reply.attachExtra(rnum, rst.nextToken());
+                            }
 							queueRequest(rmade,rnum,ids[i],MADE);
 							setReqStatus(rnum,"",MADE);
 						}
@@ -1333,7 +1382,7 @@ public class Controller
 		return reply;*/
 	}
 
-    public NegotiationMessage handleExtra(NegotiationMessage nm, int id, String ext)
+    public NegotiationMessage handleExtra(NegotiationMessage nm, int id, String req, String ext)
     {
         String pred = pEngine.getPredName(ext);
         if(pred.equals("certificate"))
@@ -1523,6 +1572,8 @@ public class Controller
         }
         else if(pred.equals("file"))
         {
+            if(action(req) != null)
+                return nm;
             Object opt = nm.getOption(id);
             if(opt instanceof Hashtable[])
             {
@@ -1547,6 +1598,16 @@ public class Controller
                 nm.setOption("",id);
                 nm.setEntry("false",id);
                 nm.attachExtra(id,"It cannot send valid " + pred);
+            }
+        }
+        else if(pred.equals("mediaFile"))
+        {
+            String filename = removeApostrophes(pEngine.getArgument(ext, 1));
+            QueryResult pq = pEngine.queryResult("","file('" + filename + "',D)");
+            if(pq.count > 0)
+            {
+                String path = removeApostrophes(pq.result[0].get("D").toString());
+                nm = handleExtra(nm, id, req, "file('" + filename + "','" + path + "')");
             }
         }
         return nm;
@@ -1584,7 +1645,13 @@ public class Controller
                 else
                     stub.setOption("r",index);
                 while(rst.hasMoreTokens())
-                    stub.attachExtra(index, rst.nextToken());
+                {
+                    Object osup = getSupportObject(rst.nextToken());
+                    if(osup != null)
+                        stub.attachExtra(index, osup);
+                    // Try alternatives here in the 'else' part
+                    //stub.attachExtra(index, rst.nextToken());
+                }
 			    String query = generateLocalQuery(stub,0);
 			    qr = pEngine.queryResult("",query);
                 //System.out.println("UPDATE REQRECV: " + query + " ; " + qr);
@@ -1661,7 +1728,7 @@ public class Controller
             boolean supportFlag = true;
             for(int j=0;j<rex.size();j++)
             {
-                if(!checkProof(rex.elementAt(j).toString(),offext,off.getOption(id)))
+                if(!checkProof(request,rex.elementAt(j).toString(),offext,off.getOption(id)))
                 {
                     supportFlag = false;
                     break;
@@ -1740,7 +1807,13 @@ public class Controller
                             else
                                 mreq.setOption("r", rnum);
                             while(rst.hasMoreTokens())
-                                mreq.attachExtra(rnum, rst.nextToken());
+                            {
+                                Object osup = getSupportObject(rst.nextToken());
+                                if(osup != null)
+                                    mreq.attachExtra(rnum, osup);
+                                // Try alternatives here in the 'else' part
+                                //mreq.attachExtra(rnum, rst.nextToken());
+                            }
                             queueRequest(rmade,rnum,assoc,MADE);
                             setReqStatus(rnum,"",MADE);
                         }
@@ -1862,7 +1935,13 @@ public class Controller
                             else
                                 mreq.setOption("r", rnum);
                             while(rst.hasMoreTokens())
-                                mreq.attachExtra(rnum, rst.nextToken());
+                            {
+                                Object osup = getSupportObject(rst.nextToken());
+                                if(osup != null)
+                                    mreq.attachExtra(rnum, osup);
+                                // Try alternatives here in the 'else' part
+                                //mreq.attachExtra(rnum, rst.nextToken());
+                            }
                             queueRequest(rmade,rnum,assoc,MADE);
                             setReqStatus(rnum,"",MADE);
                         }
@@ -1895,7 +1974,7 @@ public class Controller
 	}
 	
     // For request support predicate, check if a satisfying Object exists in 'plist'
-	private boolean checkProof(String req, Vector plist, Object recvOpt)
+	private boolean checkProof(String mainreq, String req, Vector plist, Object recvOpt)
     {
         String pred = pEngine.getPredName(req);
         if(pred.equals("certificate"))
@@ -2321,6 +2400,20 @@ public class Controller
         }
         else if(pred.equals("location"))
             return true;
+        else
+        {
+            String stmt = action(mainreq);
+            if(stmt != null)
+            {
+                Compound c = (Compound) Util.textToTerm("action(" + stmt + ")");
+                if(c.arity() > 0)
+                {
+                    String mode = c.arg(1).toString();
+                    if(mode.equals("order"))
+                        return true;
+                }
+            }
+        }
         
         /* We can also deal with predicates that deal with multiple arguments.
          * We must then scan the list for the presence of multiple objects and check the proof through a Helper method.
@@ -2334,38 +2427,92 @@ public class Controller
         String pred = pEngine.getPredName(desc);
         if(pred.equals("text") || pred.equals("file"))
         {
-            String filename = pEngine.getArgument(desc,1);
-            File f = new File(filename);
-            if(f.exists())
-                return f;
+            String filename = pEngine.getArgument(desc, 1);
+            String path = pEngine.getArgument(desc, 2);
+            if(pEngine.containsVariables(filename) || pEngine.containsVariables(path))
+                return desc;
+            filename = removeApostrophes(filename);
+            path = removeApostrophes(path);
+            String param = "";
+            if(path == null || path.equals(""))
+                param = filename;
+            else
+                param = path + "/" + filename;
+            if(path.startsWith("http:") || path.startsWith("ftp:"))
+                return desc;
+            else
+            {
+                try{
+                    FileInputStream fis = new FileInputStream(param);
+                    DataInputStream dis = new DataInputStream(fis);
+                    byte[] fbytes = new byte[dis.available()];
+                    dis.readFully(fbytes);
+                    dis.close();
+                    fis.close();
+                    Vector v = new Vector(2,0);
+                    v.addElement(desc);
+                    v.addElement(fbytes);
+                    return v;
+                } catch(FileNotFoundException fnfe) {
+                    if(Debug.on)
+                        Debug.println(ModuleName, Debug.MOREINFO, "Cannot attach missing file '" + param + "' to the negotiation message");
+                    return null;
+                } catch(IOException ioe) {
+                    ioe.printStackTrace();
+                    return null;
+                }
+            }
+        }
+        else if(pred.equals("mediaFile"))
+        {
+            String filename = removeApostrophes(pEngine.getArgument(desc, 1));
+            QueryResult pq = pEngine.queryResult("","file('" + filename + "',D)");
+            if(pq.count > 0)
+            {
+                String path = removeApostrophes(pq.result[0].get("D").toString());
+                return getSupportObject("file('" + filename + "','" + path + "')");
+            }
             else
                 return null;
         }
-        return null;
+        return desc;
     }
     
-    private boolean checkSupportObject(String desc, Object obj)
+    private String checkSupportObject(String desc, Object obj)
     {
         String pred = pEngine.getPredName(desc);
         if(pred.equals("text") || pred.equals("file"))
         {
-            if(!(obj instanceof File))
-                return false;
-            else
+            if(obj instanceof byte[])
             {
-                String filename = pEngine.getArgument(desc,1);
-                File file = (File)obj;
-                if(file.getName().equals(filename))
-                {
-                    pEngine.addStatement(desc);
-                    return true;
+                String filename = removeApostrophes(pEngine.getArgument(desc,1));
+                try{
+                FileOutputStream fos = new FileOutputStream(filename);
+                DataOutputStream dos = new DataOutputStream(fos);
+                dos.write((byte[]) obj);
+                } catch(FileNotFoundException fnfe) {
+                    fnfe.printStackTrace();
+                } catch(IOException ioe) {
+                    ioe.printStackTrace();
                 }
-                else
-                    return false;
+                pEngine.addStatement("file('" + filename + "','')");
+                return new String("file('" + filename + "','')");
             }
+            return null;
                 
         }
-        return false;
+        else if(pred.equals("mediaFile"))
+        {
+            String pstr = "file('" + removeApostrophes(pEngine.getArgument(desc,1)) + "','')";
+            if(checkSupportObject(pstr,obj) != null)
+            {
+                pEngine.addStatement("mediaFile('" + removeApostrophes(pEngine.getArgument(desc,1)) + "')");
+                return new String("mediaFile('" + removeApostrophes(pEngine.getArgument(desc,1)) + "')");
+            }
+            else
+                return null;
+        }
+        return null;
     }
     
     private Vector nextAlternativeRequests(int ref)
