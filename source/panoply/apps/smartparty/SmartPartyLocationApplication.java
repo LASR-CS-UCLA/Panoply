@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Timer;
 import java.util.Vector;
 import java.util.concurrent.LinkedBlockingQueue;
+import panoply.apps.analyzer.PanoplyTraceLogger;
 import panoply.event.DirectedEvent;
 import panoply.event.Event;
 import panoply.event.EventMatcher;
@@ -116,6 +117,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		initialize(this);
 		setSphereApp(this);
 		setAppName(moduleName);
+		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreation(this);
 		eventQueue = new LinkedBlockingQueue();
 		EventMatcher ed = EventMatcher.createEventMatcher(new int[] {EventType.MEMBERSHIP}, new String[] {"MediaSuggestion","MediaSearch","MediaDelivery", "MediaControl"});            
         sendMyEvent (new RegistryEvent(ed));
@@ -213,6 +215,8 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 						//if(Debug.on) Debug.println(moduleName,Debug.INFO,"Woken from wait");
 					}
 				} else {
+					if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventRecv(evt, this);
+					
 					if(evt.getTypeVal() == EventType.MEMBERSHIP) {
 						handleMembershipEvent(evt);
 					} else if(evt.getTypeVal() == EventType.APPLICATION) {
@@ -223,22 +227,25 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 						if(userType.equals(SmartPartyConstants.mediaSuggestion)) handleMediaSuggestions(evt);
 						else if(userType.equals(SmartPartyConstants.mediaSearch)) handleMediaSearchResponse(evt);
 					    else if(userType.equals(SmartPartyConstants.mediaDelivery)) handleMediaDeliveryResponse(evt);
-                        else if(userType.equals(SmartPartyConstants.mediaView) && evt.getSubTypeVal() == EventSubType.REQUEST) {
-                            Event mevt = new Event(new EventType(EventType.APPLICATION), new EventSubType(EventSubType.UPDATE));
-                            mevt.setUserType("MediaView");
-                            Vector atch = new Vector(2,0);
-                            atch.addElement(this.getLocalSphereID().getReadablename());
-                            atch.addElement(new MediaMetaData("media/" + currentlyPlayingSong, true));
-                            mevt.setAttachment(atch);
-                            sendMyEvent(mevt);
-                        }
-                        else if(userType.equals(SmartPartyConstants.mediaControl)) handleMediaControlEvent(evt);
+                        else if(userType.equals(SmartPartyConstants.mediaView) && evt.getSubTypeVal() == EventSubType.REQUEST) { 
+                        		handleMediaView(evt);
+                        }else if(userType.equals(SmartPartyConstants.mediaControl)) handleMediaControlEvent(evt);
 					    else if (Debug.on)
 							Debug.println(moduleName,Debug.WARNING,"Received unhandled event " + evt);
 					}
 				}
 			}
 		}
+	}
+	
+	public void handleMediaView(Event evt){
+        Event mevt = new Event(new EventType(EventType.APPLICATION), new EventSubType(EventSubType.UPDATE));
+        mevt.setUserType("MediaView");
+        Vector atch = new Vector(2,0);
+        atch.addElement(this.getLocalSphereID().getReadablename());
+        atch.addElement(new MediaMetaData("media/" + currentlyPlayingSong, true));
+        mevt.setAttachment(atch);
+        sendMyEventDueToCondition(mevt, evt);		
 	}
 
 						
