@@ -34,7 +34,7 @@ public class LogProvider extends SphereApp implements Runnable {
 		logCollectorAddress = SpherePrefs.getProperty(LogCollector.ANALYZER_LOG_COLLECTOR_ADDRESS_TAG,
 				DEFAULT_LOG_COLLECTER_ADDRESS);
 		if (logCollectorAddress!=null) {
-			// sendMyEvent(new JoinEvent(new Network(logCollectorAddress)));
+			sendMyEvent(new JoinEvent(new Network(logCollectorAddress)));
 		} else {
 			if (Debug.on)
 				Debug.println(ModuleName, Debug.WARNING, "Log Collector Address is null");
@@ -195,9 +195,11 @@ public class LogProvider extends SphereApp implements Runnable {
 	}
 	
 	protected void probeCollector() {
-		if (Debug.on) 
-			Debug.print(ModuleName, Debug.INFO, getLocalSphereID() + ": probe LogCollector ");
-		sendMyEvent(new JoinEvent(new Network(logCollectorAddress)));
+		if (logCollectorAddress!=null){
+			if (Debug.on) 
+				Debug.print(ModuleName, Debug.INFO, getLocalSphereID() + ": probe LogCollector ");
+			sendMyEvent(new JoinEvent(new Network(logCollectorAddress)));
+		}
 		lastCollectorBeacon = System.currentTimeMillis();
 	}
 }
