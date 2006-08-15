@@ -60,6 +60,7 @@ public class DirectedEvent extends Event {
     }
     
     public SphereID destination() {
+    	if (address.size()==0) return null;
         return (SphereID) address.elementAt(0);
     }
     

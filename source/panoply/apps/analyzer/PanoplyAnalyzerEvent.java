@@ -186,9 +186,10 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 		// if directed event, get the real event (as attachment)
 		if (panoplyEvent.directed){
 			DirectedEvent dirEvent = (DirectedEvent) panoplyEvent;
-			finalReceiverStr = dirEvent.destination().toString();
-			finalReceiverType = new AnalyzerEventType (dirEvent.destination().getClass().getName());
-			
+			if (dirEvent.destination()!=null){
+				finalReceiverStr = dirEvent.destination().toString();
+				finalReceiverType = new AnalyzerEventType (dirEvent.destination().getClass().getName());
+			}
 			panoplyEvent = (Event) panoplyEvent.getAttachment();
 			isDirectedEvent = true;
 		}
