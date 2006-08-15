@@ -18,7 +18,6 @@ public class PanoplyLogDescriptorList {
 		if (ld==null) return;
 		PanoplyLogDescriptor oldld = logDescriptorList.get(ld.getVMID());
 		if (oldld==null){
-			System.out.println("Got new VMID "+ld.getVMID());
 			oldld = new PanoplyLogDescriptor(ld.getVMID());
 			logDescriptorList.put(ld.getVMID(), oldld);
 		}
