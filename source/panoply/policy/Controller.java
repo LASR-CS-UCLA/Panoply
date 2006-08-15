@@ -556,6 +556,7 @@ public class Controller
             }
 			init.setOption((res.result[i].get("T")).toString(), id);
 			//queueRequest(req,id,-1,MADE);
+			// Since we are sending this request, we don't need to store object associations
             queueRequest(rs,id,-1,MADE);
 			setReqStatus(id,"",MADE);
 		}
@@ -982,6 +983,8 @@ public class Controller
             String rname = (rst.elementAt(0)).toString();
             String rs = rname;
             String reqSt = "(" + rname;
+            // Assume no support objects need to be associated with the 'extra' strings,
+            // since we are sending a gratuitous offer
             for(int j=1;j<rst.size();j++)
             {
                 rs = rs + Constants.DELIM + (rst.elementAt(j)).toString();
@@ -1188,6 +1191,8 @@ public class Controller
                     Object re = rex.elementAt(j);
                     if(re instanceof String)
                         rq = rq + Constants.DELIM + re.toString();
+                    else if(re instanceof Vector)
+                    	rq = rq + Constants.DELIM + ((Vector) re).elementAt(0);
                 }
 				queueRequest(rq,ids[i],-1,RECV);
 				setReqStatus(ids[i],"",RECV);
@@ -1328,6 +1333,7 @@ public class Controller
                                 // Try alternatives here in the 'else' part
                                 //reply.attachExtra(rnum, rst.nextToken());
                             }
+                			// Since we are sending this request, we don't need to store object associations
 							queueRequest(rmade,rnum,ids[i],MADE);
 							setReqStatus(rnum,"",MADE);
 						}
@@ -1572,7 +1578,7 @@ public class Controller
         }
         else if(pred.equals("file"))
         {
-            if(action(req) != null)
+            if(action(req) != null)     // Currently just a placeholder; we may have to add code here later
                 return nm;
             Object opt = nm.getOption(id);
             if(opt instanceof Hashtable[])
@@ -1645,14 +1651,10 @@ public class Controller
                 else
                     stub.setOption("r",index);
                 while(rst.hasMoreTokens())
-                {
-                    Object osup = getSupportObject(rst.nextToken());
-                    if(osup != null)
-                        stub.attachExtra(index, osup);
-                    // Try alternatives here in the 'else' part
-                    //stub.attachExtra(index, rst.nextToken());
-                }
-			    String query = generateLocalQuery(stub,0);
+                	// We have already extracted any objects sent with this request and registered them in the policy database
+                	// Therefore, 'checkSupportObject' from 'generateLocalQuery' should typically succeed
+                    stub.attachExtra(index, rst.nextToken());
+    		    String query = generateLocalQuery(stub,0);
 			    qr = pEngine.queryResult("",query);
                 //System.out.println("UPDATE REQRECV: " + query + " ; " + qr);
                 
@@ -1814,6 +1816,7 @@ public class Controller
                                 // Try alternatives here in the 'else' part
                                 //mreq.attachExtra(rnum, rst.nextToken());
                             }
+                			// Since we are sending this request, we don't need to store object associations
                             queueRequest(rmade,rnum,assoc,MADE);
                             setReqStatus(rnum,"",MADE);
                         }
@@ -1942,6 +1945,7 @@ public class Controller
                                 // Try alternatives here in the 'else' part
                                 //mreq.attachExtra(rnum, rst.nextToken());
                             }
+                			// Since we are sending this request, we don't need to store object associations
                             queueRequest(rmade,rnum,assoc,MADE);
                             setReqStatus(rnum,"",MADE);
                         }
