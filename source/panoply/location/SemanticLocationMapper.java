@@ -269,12 +269,12 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	 * @param event
 	 */
 	public void forwardEvent (Event event) {
-		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventSend(event, this, sm);
+		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventForwarding(event, this, sm);
 		sm.queueEvent(event);
 	}
 	
 	public void sendMyEvent (Event event) {
-		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventCreateAndSend(event, this, sm);
+		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventCreateAndSending(event, this, sm);
 		sm.queueEvent(event);
 	}
 
@@ -416,7 +416,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 					Debug.println(ModuleName, Debug.DETAIL, "Got Event of type " + EventType.getName(event.getTypeVal()) + event.getSubTypeVal());
 			}
 			assert event != null : "event != null";
-			if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventProcess (event, this);
+			if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventProcessing(event, this);
 			if(event.getTypeVal() == EventType.EXTERNAL) {
 				bm = (BeaconMeasurement) event.getAttachment();
 				if (Debug.on && bm == null)

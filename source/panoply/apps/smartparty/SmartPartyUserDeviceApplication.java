@@ -96,7 +96,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         initialize(this);
         setSphereApp(this);
         setAppName(ModuleName);
-		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreation(this);
+		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(this);
 		
         databaseDirName = SpherePrefs.getProperty(SemanticLocationMapper.DefaultDBDirStringTag,
                   DefaultDatabaseDirName);
@@ -154,7 +154,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 						else queue.wait();
 					} catch(InterruptedException ie) {}
 				} else {
-					if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventProcess(evt, this);
+					if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventProcessing(evt, this);
 					
 					if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Got valid event");
 					if(evt.getTypeVal() == EventType.MEMBERSHIP && evt.getSubTypeVal() == EventSubType.REGISTER) {

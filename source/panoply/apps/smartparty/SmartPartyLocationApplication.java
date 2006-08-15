@@ -43,7 +43,6 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	public static int DELIVERYTIMEOUT = 5000;
 	static String moduleName = "SmartPartyLocationApplication";
 	
-	public static final String FADE_OUT_AUDIO = "FadeOutAudio";
 
 	LinkedList songs = new LinkedList();
 	Vector suggestions = new Vector();
@@ -121,7 +120,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		initialize(this);
 		setSphereApp(this);
 		setAppName(moduleName);
-		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreation(this);
+		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(this);
 		eventQueue = new LinkedBlockingQueue();
 		EventMatcher ed = EventMatcher.createEventMatcher(new int[] {EventType.MEMBERSHIP}, new String[] {"MediaSuggestion","MediaSearch","MediaDelivery", "MediaControl"});            
         sendMyEvent (new RegistryEvent(ed));
@@ -219,7 +218,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 						//if(Debug.on) Debug.println(moduleName,Debug.INFO,"Woken from wait");
 					}
 				} else {
-					if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventProcess(evt, this);
+					if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventProcessing(evt, this);
 					
 					if(evt.getTypeVal() == EventType.MEMBERSHIP) {
 						handleMembershipEvent(evt);
@@ -259,22 +258,24 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 			if(evt.getSubTypeVal() ==EventSubType.START) {}
 			else if(evt.getSubTypeVal() ==EventSubType.STOP) {}
 			else if(evt.getSubTypeVal() ==EventSubType.FORWARD) {
-				if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyExtraEvent(FADE_OUT_AUDIO,
+				if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyExtraEvent(
+						DefaultPanoplyExtraEventTypes.SMART_PARTY_FADE_OUT_AUDIO,
 						this,	// creator
 						this, 	// sender
 						SpherePrefs.getProperty("AudioOutputDevice"),	// receiver
-						PanoplyAnalyzerEvent.EVENTSTATUS_SEND,
+						PanoplyAnalyzerEvent.EVENTSTATUS_SENDING,
 						evt
 						);	
 				SmartPartyUtils.fadeOutAudio(SpherePrefs.getProperty("AudioOutputDevice"));			
 			} else if(evt.getSubTypeVal() ==EventSubType.BACK) {
                 if(!previousSong.equals("None")) {
                     songs.addFirst(previousSong);
-    				if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyExtraEvent(FADE_OUT_AUDIO,
+    				if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyExtraEvent(
+    						DefaultPanoplyExtraEventTypes.SMART_PARTY_FADE_OUT_AUDIO,
     						this,	// creator
     						this, 	// sender
     						SpherePrefs.getProperty("AudioOutputDevice"),	// receiver
-    						PanoplyAnalyzerEvent.EVENTSTATUS_SEND,
+    						PanoplyAnalyzerEvent.EVENTSTATUS_SENDING,
     						evt
     						);	
                     SmartPartyUtils.fadeOutAudio(SpherePrefs.getProperty("AudioOutputDevice"));
@@ -869,11 +870,11 @@ class AudioPlayingThread implements Runnable {
 			if(isPlaying) {
 				if(Debug.on) Debug.println("AudioPlayingThread", Debug.INFO,"Fading out audio");
 				if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyExtraEvent(
-						SmartPartyLocationApplication.FADE_OUT_AUDIO,
+						DefaultPanoplyExtraEventTypes.SMART_PARTY_FADE_OUT_AUDIO,
 						this,	// creator
 						this, 	// sender
 						SpherePrefs.getProperty("AudioOutputDevice"),	// receiver
-						PanoplyAnalyzerEvent.EVENTSTATUS_SEND,
+						PanoplyAnalyzerEvent.EVENTSTATUS_SENDING,
 						null
 						);	
 				SmartPartyUtils.fadeOutAudio(SpherePrefs.getProperty("AudioOutputDevice"));

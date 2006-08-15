@@ -71,12 +71,17 @@ public class AnalyzerEvent implements Serializable, LogEntryObject {
 	 * 
 	 */
    public final static int EVENTSTATUS_UNDEFINED = -1;
-   public final static int EVENTSTATUS_SEND = 0;
-   public final static int EVENTSTATUS_RECV = 1;
-   public final static int EVENTSTATUS_PROCESS = 2;
-   public final static int EVENTSTATUS_QUEUE = 3;
-   public final static int EVENTSTATUS_CREATE = 4;
-   public final static int EVENTSTATUS_IGNORE = 5;
+   public final static int EVENTSTATUS_SENDING = 0;
+   public final static int EVENTSTATUS_SENT = 1;
+   public final static int EVENTSTATUS_RECVING = 2;
+   public final static int EVENTSTATUS_RECVED = 3;
+   public final static int EVENTSTATUS_PROCESSING = 4;
+   public final static int EVENTSTATUS_PROCESSED = 5;
+   public final static int EVENTSTATUS_QUEUEING = 6;
+   public final static int EVENTSTATUS_QUEUED = 7;
+   public final static int EVENTSTATUS_CREATING = 8;
+   public final static int EVENTSTATUS_CREATED = 9;
+   public final static int EVENTSTATUS_IGNORE = 6;
    
 	
 	/*

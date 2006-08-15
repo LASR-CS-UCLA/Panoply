@@ -51,7 +51,7 @@ public class SmartPartyInitApp extends SphereApp {
         initialize(this);
         setSphereApp(this);
         setAppName("SmartPartyInitApplication");
-		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreation(this);
+		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(this);
 		
         EventMatcher ed = EventMatcher.createEventMatcher(null, null);
         sendMyEvent (new RegistryEvent(ed));

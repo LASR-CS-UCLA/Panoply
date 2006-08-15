@@ -28,7 +28,7 @@ public abstract class SphereApp extends EventReceiver {
 		}
 	
 	/**
-	 * Send an event (that is NOT created by this class) out/up to the sphere and log it
+	 * Forward an event (that is NOT created by this class) out/up to the sphere and log it
 	 * @param event	the event to be sent
 	 */
     /*
@@ -47,7 +47,7 @@ public abstract class SphereApp extends EventReceiver {
 		if (event!=null) {
 			event.setAppName(sphereappname);
 		}
-		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventCreateAndSend(event, this, localsphere);
+		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventCreateAndSending(event, this, localsphere);
 		localsphere.queueEvent(event);
 	}
 	
@@ -58,7 +58,7 @@ public abstract class SphereApp extends EventReceiver {
 		}
 		if (PanoplyTraceLogger.on) 
 			PanoplyTraceLogger.logPanoplyEventWithPreCondition(sendEvent, 
-					this, this, localsphere, AnalyzerEvent.EVENTSTATUS_SEND, condEvent);
+					this, this, localsphere, AnalyzerEvent.EVENTSTATUS_SENDING, condEvent);
 		localsphere.queueEvent(sendEvent);		
 	}
 	
@@ -68,7 +68,7 @@ public abstract class SphereApp extends EventReceiver {
 	 * @param event the newly created event to be send out/up
 	 */
 	public void sendMyEventAndFlush (Event event) {
-		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventCreateAndSend(event, this, localsphere);
+		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventCreateAndSending(event, this, localsphere);
 		localsphere.queueEvent(event);
 		localsphere.flushEvents();
 	}

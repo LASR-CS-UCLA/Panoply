@@ -39,7 +39,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
         initialize(this);
         setSphereApp(this);
 		setAppName("SmartPartyMasterApplication");
-		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreation(this);
+		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(this);
 
 		databaseDirName = SpherePrefs.getProperty(SemanticLocationMapper.DefaultDBDirStringTag,
 												  DefaultDatabaseDirName);
@@ -106,7 +106,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 						queue.wait();
 					} catch(InterruptedException ie) {}
 				} else {
-					if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventProcess(evt, this);
+					if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventProcessing(evt, this);
 					
 					if(evt.getTypeVal() == EventType.MEMBERSHIP) {
 						if(evt.getSubTypeVal() == EventSubType.RESPONSE) {
@@ -155,7 +155,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 						queue.wait();
 					} catch(InterruptedException ie) {}
 				} else {
-					if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventProcess(evt, this);
+					if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventProcessing(evt, this);
 					if(evt.getTypeVal() == EventType.MEMBERSHIP) {
 						handleClientMembershipEvent (evt);
 					} else if(evt.getTypeVal() == EventType.APPLICATION) {

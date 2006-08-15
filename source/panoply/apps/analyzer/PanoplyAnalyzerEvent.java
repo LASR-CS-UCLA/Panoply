@@ -259,7 +259,7 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 	 * @param createdObject:	the object is created
 	 * @return:	the event
 	 */
-	public static PanoplyAnalyzerEvent generateObjectCreationEvent(Object createdObject){
+	public static PanoplyAnalyzerEvent generateObjectCreatedEvent(Object creatorObject, Object createdObject){
 		if (createdObject==null){
 			if (Debug.on) Debug.print(ModuleName, Debug.WARNING, "Can NOT accept NULL object as param");
 			return null;
@@ -267,16 +267,23 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 		
 		PanoplyAnalyzerEvent event = new PanoplyAnalyzerEvent();
 		
-		String eventpro = createdObject.toString();
-		AnalyzerEventType eventprotyp = new AnalyzerEventType (createdObject.getClass().getName());
+		String eventpro = null;
+		AnalyzerEventType eventprotyp = null;
+		if (creatorObject!=null){
+			eventpro = creatorObject.toString();
+			eventprotyp = new AnalyzerEventType (creatorObject.getClass().getName());
+		}
 		
-		event.init (eventpro, eventprotyp, 				// panoplyEvent.eventproducer = SphereID (unique across VM?)
-				null, null,				// curent hop
-				null, null, 			// next hop
-				null, null,							// no final receiver (subcribe model)
+		String finalrecv = createdObject.toString();
+		AnalyzerEventType finalrecvtyp = new AnalyzerEventType (createdObject.getClass().getName());
+		
+		event.init (eventpro, eventprotyp, 			// creator
+				null, null,							// curent hop
+				null, null, 						// next hop
+				finalrecv, finalrecvtyp,			// created
 				System.currentTimeMillis(),			// current physical timestamp (ms)  
 				0,									// not used now
-				PanoplyAnalyzerEvent.EVENTSTATUS_CREATE,						// status
+				PanoplyAnalyzerEvent.EVENTSTATUS_CREATED,						// status
 				new AnalyzerEventType(new String[] {
 						PANOPLY_EVENT, AnalyzerEventType.OBJECT_CREATION_EVENT
 				}),	// globally unique analyzer event type for Panoply
@@ -287,10 +294,10 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 		return event;
 	}
 	
-	public static PanoplyAnalyzerEvent generateExtraEvent(String eventname, 
+	public static PanoplyAnalyzerEvent generateExtraEvent(AnalyzerEventType eventtype, 
 			Object creator, Object sender, Object receiver,	long eventstatus) {
-		if (eventname==null){
-			if (Debug.on) Debug.print(ModuleName, Debug.WARNING, "Can NOT accept NULL object as event name");
+		if (eventtype==null){
+			if (Debug.on) Debug.print(ModuleName, Debug.WARNING, "Can NOT accept NULL object as event type");
 			return null;
 		}
 		
@@ -324,10 +331,7 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 				System.currentTimeMillis(),			// current physical timestamp (ms)  
 				0,									// not used now
 				eventstatus,						// status
-				new AnalyzerEventType(new String[] {
-						PANOPLY_EVENT, 
-						eventname
-				}),	// globally unique analyzer event type for Panoply
+				eventtype,							// globally unique analyzer event type for Panoply
 				(new UniqueID()).toString(), 		// unique in the context of panoply event
 				0, 			// N/A type of event (in context of panoply event)
 				0			// N/A type of sub event (in context of panoply event)
