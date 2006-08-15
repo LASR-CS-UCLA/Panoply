@@ -154,7 +154,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 						else queue.wait();
 					} catch(InterruptedException ie) {}
 				} else {
-					if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventRecv(evt, this);
+					if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventProcess(evt, this);
 					
 					if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Got valid event");
 					if(evt.getTypeVal() == EventType.MEMBERSHIP && evt.getSubTypeVal() == EventSubType.REGISTER) {

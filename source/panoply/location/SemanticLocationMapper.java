@@ -264,12 +264,16 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		}
 	}
 	
-	public void sendEvent (Event event) {
+	/**
+	 * Forward an event not created by me
+	 * @param event
+	 */
+	public void forwardEvent (Event event) {
 		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventSend(event, this, sm);
 		sm.queueEvent(event);
 	}
 	
-	public void createAndSendEvent (Event event) {
+	public void sendMyEvent (Event event) {
 		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventCreateAndSend(event, this, sm);
 		sm.queueEvent(event);
 	}
@@ -412,8 +416,8 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 					Debug.println(ModuleName, Debug.DETAIL, "Got Event of type " + EventType.getName(event.getTypeVal()) + event.getSubTypeVal());
 			}
 			assert event != null : "event != null";
+			if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventProcess (event, this);
 			if(event.getTypeVal() == EventType.EXTERNAL) {
-				if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventProcess (event, this);
 				bm = (BeaconMeasurement) event.getAttachment();
 				if (Debug.on && bm == null)
 					Debug.println(ModuleName, Debug.WARNING,
@@ -445,12 +449,10 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 					}
 				}
 			} else if(event.getTypeVal() == EventType.TIMEWARP) {
-				if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventProcess (event, this);
 				if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,"Resetting winner set (timewarp)");
 				resetWinnerSets();
 
 			} else if(event.getTypeVal() == EventType.LOCATION) {
-				if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventProcess (event, this);
 				processLocationEvent ((LocationEvent) event);
 			}
 		} // while
@@ -987,10 +989,10 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	            macSsid.put(wfr.getBssid(), wfr.getSsid());
 	            macMode.put(wfr.getBssid(), wfr.isInfrastructureMode());
 	        }
-        createAndSendEvent(new LocationEvent(EventSubType.UPDATE, macSsid, macMode, result));
+        sendMyEvent(new LocationEvent(EventSubType.UPDATE, macSsid, macMode, result));
 		//sm.queueEvent(new LocationEvent(EventSubType.UPDATE, result));
         if (spherestate) 
-        	createAndSendEvent (new StateEvent(new String[] {"Location",result[0]}));
+        	sendMyEvent (new StateEvent(new String[] {"Location",result[0]}));
 		if(!Debug.on) return;
 
 		try {
@@ -1014,7 +1016,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	            macSsid.put(wfr.getBssid(), wfr.getSsid());
 	            macMode.put(wfr.getBssid(), wfr.isInfrastructureMode());
 	        }
-        createAndSendEvent(new LocationEvent(EventSubType.REFRESH, macSsid, macMode, result));
+        sendMyEvent(new LocationEvent(EventSubType.REFRESH, macSsid, macMode, result));
 		//sm.queueEvent(new LocationEvent(EventSubType.REFRESH, result));
 		} catch(NullPointerException npe) {
 			if(Debug.on) Debug.println(ModuleName,Debug.WARNING,"Caught NullPointerException in publishRefresh");
