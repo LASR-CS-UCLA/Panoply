@@ -13,6 +13,7 @@ import java.net.SocketException;
 import javax.net.ssl.SSLSocket;
 
 import panoply.utils.debug.Debug;
+import panoply.apps.analyzer.*;
 
 /**
  * @author kfe
@@ -30,6 +31,7 @@ public class ESISocketListener implements Runnable {
 		dm = doorman;
         eslthread = new Thread(this,"ESISocketListener");
         eslthread.start();
+        if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(this);
     }
 
 	public void run() {

@@ -199,7 +199,7 @@ public class Doorman extends EventReceiver implements Runnable {
 												this,						// sender
 												PanoplyNetworkInterface.class,	// receiver
 												PanoplyAnalyzerEvent.EVENTSTATUS_PROCESSED,
-												je
+												je							// condition causer
 												);
 										// discmgr.unpause(DiscoveryControl.PHY);
 										tryingToConnect = false;
@@ -232,7 +232,7 @@ public class Doorman extends EventReceiver implements Runnable {
 													this,						// sender
 													wf,							// receiver
 													PanoplyAnalyzerEvent.EVENTSTATUS_PROCESSED,
-													je
+													je							// condition causer
 													);
 											
 										} else if (Debug.on)
@@ -281,7 +281,7 @@ public class Doorman extends EventReceiver implements Runnable {
 													this,						// sender
 													wf,							// receiver
 													PanoplyAnalyzerEvent.EVENTSTATUS_PROCESSED,
-													je
+													je							// condition causer
 													);
 											
 											// discmgr.unpause(DiscoveryControl.PHY);
@@ -302,9 +302,9 @@ public class Doorman extends EventReceiver implements Runnable {
 												DefaultPanoplyExtraEventTypes.PANOPLY_DHCP_SUCCEED,
 												this,						// creator
 												this,						// sender
-												null,							// receiver
+												null,						// receiver
 												PanoplyAnalyzerEvent.EVENTSTATUS_PROCESSED,
-												je
+												je							// condition causer
 												);
 									} else {
 										// System.out.println("Doorman: Would

@@ -19,6 +19,7 @@ import panoply.sphere.SphereID;
 import panoply.sphere.SphereManager;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
+import panoply.apps.analyzer.*;
 
 /**
  * @author kfe
@@ -58,6 +59,8 @@ public class ExternalSphereInterface implements Runnable {
         this.dm = dm;
         this.sm = sm;
         this.password = sm.password;
+
+        if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(this);        
        
         esithread = new Thread(this,"ESI");
         esithread.start();
@@ -115,6 +118,14 @@ public class ExternalSphereInterface implements Runnable {
 					esinet.setPort(SpherePrefs.getIntProperty("ESIPort",1066));
 					if(Debug.on) Debug.println("ExternalSphereInterface",Debug.INFO,"Rebinding to " + esinet.getGateway()+":"+esinet.getPort());
 					ss = bindServerSocket(ssfactory, esinet.getPort(),10,esinet.getGateway());
+					if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyExtraEvent(
+							DefaultPanoplyExtraEventTypes.PANOPLY_ESI_REBINDED,
+							this,						// creator
+							this,						// sender
+							ss,							// receiver
+							PanoplyAnalyzerEvent.EVENTSTATUS_PROCESSED,
+							null						// condition
+							);
 						esinet.setPort(ss.getLocalPort());
 						port = ss.getLocalPort();
 						//sm.setEsi(this);
@@ -205,6 +216,14 @@ public class ExternalSphereInterface implements Runnable {
         ssfactory = sslctx.getServerSocketFactory();    
 		
 		ss = bindServerSocket(ssfactory, esinet.getPort(),10,esinet.getGateway());
+		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyExtraEvent(
+				DefaultPanoplyExtraEventTypes.PANOPLY_ESI_REBINDED,
+				this,						// creator
+				this,						// sender
+				ss,							// receiver
+				PanoplyAnalyzerEvent.EVENTSTATUS_PROCESSED,
+				null						// condition
+				);
 		esinet.setPort(ss.getLocalPort());
 		port = ss.getLocalPort();
 		sm.setEsi(this);
@@ -215,7 +234,16 @@ public class ExternalSphereInterface implements Runnable {
 	
 		ss.setReuseAddress(true);
 		((SSLServerSocket) ss).setNeedClientAuth(true);
-		}
+        
+		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyExtraEvent(
+				DefaultPanoplyExtraEventTypes.PANOPLY_ESI_SSL_INITIALIZED,
+				this,						// creator
+				null,						// sender
+				null,							// receiver
+				PanoplyAnalyzerEvent.EVENTSTATUS_PROCESSED,
+				null						// condition
+				);
+	}
 
 	public ServerSocket bindServerSocket(SSLServerSocketFactory ssf, int myport, int backlog, InetAddress ip) throws IOException {
 	    ServerSocket ssock = null;

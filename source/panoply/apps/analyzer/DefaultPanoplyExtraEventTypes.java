@@ -32,4 +32,14 @@ public final class DefaultPanoplyExtraEventTypes {
 			PanoplyAnalyzerEvent.PANOPLY_EVENT,
 			"ESISessionSockHandshake"
 			}); 
+	
+	public static final AnalyzerEventType PANOPLY_ESI_REBINDED =  new AnalyzerEventType(new String[]{
+			PanoplyAnalyzerEvent.PANOPLY_EVENT,
+			"ESIRebinded"
+			}); 
+	
+	public static final AnalyzerEventType PANOPLY_ESI_SSL_INITIALIZED =  new AnalyzerEventType(new String[]{
+			PanoplyAnalyzerEvent.PANOPLY_EVENT,
+			"ESISSLInitialized"
+			}); 
 }
