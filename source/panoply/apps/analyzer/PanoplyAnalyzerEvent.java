@@ -115,6 +115,7 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 		
 		if (panoplyEvent==null){
 			if (Debug.on) Debug.print(ModuleName ,Debug.WARNING, "*** Can NOT accept NULL panoply event as param");
+			Thread.dumpStack();
 			return;
 		}
 		
@@ -178,6 +179,7 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 		
 		if (panoplyEvent==null){
 			if (Debug.on) Debug.print(ModuleName, Debug.WARNING, "Can NOT accept NULL panoply event as param");
+			Thread.dumpStack();
 			return;
 		}
 		
@@ -262,6 +264,7 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 	public static PanoplyAnalyzerEvent generateObjectCreatedEvent(Object creatorObject, Object createdObject){
 		if (createdObject==null){
 			if (Debug.on) Debug.print(ModuleName, Debug.WARNING, "Can NOT accept NULL object as param");
+			Thread.dumpStack();
 			return null;
 		}
 		

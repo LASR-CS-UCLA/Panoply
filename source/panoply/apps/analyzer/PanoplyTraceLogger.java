@@ -305,7 +305,7 @@ public class PanoplyTraceLogger extends TraceLogger{
      * @return
      */
     static public PanoplyAnalyzerEvent logPanoplyObjectCreated(Object createdObject){
-    	return logPanoplyObjectCreated(null, createdObject, null);
+    	return logPanoplyObjectCreated(createdObject, null, null);
     }
     
     /**

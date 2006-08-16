@@ -61,6 +61,7 @@ public class Doorman extends EventReceiver implements Runnable {
 		eventQueue = new PriorityBlockingQueue(100); // thread safe event
 														// queue
 		sm = spheremgr; // setup sphere manager reference
+		setOutputEventHandler(sm);
 		Event registryevent = new Event(); // create registry event so we get
 											// our events
 		registryevent.setType(EventType.EVENT);
@@ -89,33 +90,6 @@ public class Doorman extends EventReceiver implements Runnable {
 		dmthread.start();
 		sm.dmlaunched = true; // set the flag to let apps know the doorman is
 								// launched
-	}
-	
-	/**
-	 * Forward an event (that is NOT created by this class) out/up
-	 * @param event	the event to be sent
-	 */
-	public void forwardEvent (Event event) {
-		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventForwarding(event, this, sm);
-		sm.queueEvent(event);
-	}
-	
-	/**
-	 * Send an event (that IS created by this class) out/up
-	 * @param event the newly created event to be send out/up
-	 */
-	public void sendMyEvent (Event event) {
-		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventSending(event, this, sm);
-		sm.queueEvent(event);
-	}
-	
-	/**
-	 * Send an event (that IS created by this class) out/up
-	 * @param event the newly created event to be send out/up
-	 */
-	public void sendMyEvent (Event event, Event conditionEvent) {
-		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventSending(event, this, sm, conditionEvent);
-		sm.queueEvent(event);
 	}
 
 	/**
