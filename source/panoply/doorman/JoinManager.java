@@ -18,6 +18,8 @@ import panoply.utils.debug.Debug;
 import panoply.network.*;
 import panoply.event.*;
 
+import panoply.apps.analyzer.*;
+
 /**
  * @author kfe
  * 
@@ -44,13 +46,15 @@ public class JoinManager {
         this.dm = dm;
         this.sm = sm;
         password = sm.password;
+		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(this);
+		
         try {
             initializeSSLClient();
         } catch (IOException e) {
             // TODO Auto-generated catch block
             e.printStackTrace();
         }
-
+        
     }
 
     /***************************************************************************
@@ -72,6 +76,15 @@ public class JoinManager {
 		je_query.setAttachment(sh);
         SSLSocket sock = null;
 		if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"JoinThread - trying to connect");
+		PanoplyAnalyzerEvent anaEvent  = null; 
+		if (PanoplyTraceLogger.on) anaEvent = PanoplyTraceLogger.logPanoplyExtraEvent(
+				DefaultPanoplyExtraEventTypes.PANOPLY_DOORMAN_JOIN_THREAD,
+				this,						// creator
+				this,						// sender
+				sh,							// receiver
+				PanoplyAnalyzerEvent.EVENTSTATUS_PROCESSING,
+				null							// condition causer
+				);
         try {
             sock = (SSLSocket) sh.connectExternal(sf);
         } catch (SocketException se) {
@@ -82,6 +95,15 @@ public class JoinManager {
 		catch (IOException ie) {
             ie.printStackTrace();
         } 
+		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyExtraEvent(
+				DefaultPanoplyExtraEventTypes.PANOPLY_DOORMAN_JOIN_THREAD,
+				this,						// creator
+				this,						// sender
+				sh,							// receiver
+				PanoplyAnalyzerEvent.EVENTSTATUS_PROCESSED,
+				anaEvent					// condition causer
+				);
+		
 		if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"JoinThread: connected to " + sh.getExternal());
         sock.setUseClientMode(true);
         
