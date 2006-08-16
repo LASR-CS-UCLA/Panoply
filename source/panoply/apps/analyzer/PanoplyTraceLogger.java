@@ -245,9 +245,11 @@ public class PanoplyTraceLogger extends TraceLogger{
     	if (!isPanoplyEventLogAble(panoplyEvent)) return;
     	
     	checkAndLogRelation(panoplyEvent);
-    	checkAndLogRelation(preCond);
     	PanoplyAnalyzerEvent e = new PanoplyAnalyzerEvent (panoplyEvent, creator, sender, receiver, eventstatus);
-    	if (preCond != null) e.addPreCondPanoplyEvent(preCond);
+    	if (preCond != null){
+        	checkAndLogRelation(preCond);
+    		e.addPreCondPanoplyEvent(preCond);
+    	}
     	TraceLogger.logEvent(e);
     }
     
@@ -266,9 +268,11 @@ public class PanoplyTraceLogger extends TraceLogger{
     		panoply.event.Event preCond) {
     	if (!isActive) return;
     	
-    	checkAndLogRelation(preCond);
     	PanoplyAnalyzerEvent e = PanoplyAnalyzerEvent.generateExtraEvent(eventtype, creator, sender, receiver, eventstatus);
-    	if (preCond != null) e.addPreCondPanoplyEvent(preCond);
+    	if (preCond != null) {
+    		checkAndLogRelation(preCond);
+    		e.addPreCondPanoplyEvent(preCond);
+    	}
     	TraceLogger.logEvent(e);
     }
     
@@ -294,8 +298,10 @@ public class PanoplyTraceLogger extends TraceLogger{
     	checkAndLogRelation(panoplyEvent);
     	PanoplyAnalyzerEvent e = new PanoplyAnalyzerEvent (panoplyEvent, creator, sender, receiver, eventstatus);
     	for (int i=0; i<preCond.length; i++) {
-    		e.addPreCondPanoplyEvent(preCond[i]);
-        	checkAndLogRelation(preCond[i]);
+    		if (preCond[i]!=null){
+	    		e.addPreCondPanoplyEvent(preCond[i]);
+	        	checkAndLogRelation(preCond[i]);
+    		}
     	}
     	TraceLogger.logEvent(e);
     }
@@ -320,7 +326,10 @@ public class PanoplyTraceLogger extends TraceLogger{
     	if (!isActive) return null;
     	
     	PanoplyAnalyzerEvent e = PanoplyAnalyzerEvent.generateObjectCreatedEvent(creatorObject, createdObject);
-    	if (conditionEvent!=null) e.addPreCondPanoplyEvent(conditionEvent);
+    	if (conditionEvent!=null) {
+    		checkAndLogRelation(conditionEvent);
+    		e.addPreCondPanoplyEvent(conditionEvent);
+    	}
     	TraceLogger.logEvent(e);    	
     	return e;
     }
