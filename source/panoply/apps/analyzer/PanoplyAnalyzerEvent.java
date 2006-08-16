@@ -13,7 +13,7 @@ import panoply.security.UniqueID;
 import analyzer.event.AnalyzerEvent;
 import analyzer.event.AnalyzerEventType;
 import analyzer.event.EventParsingException;
-import analyzer.trace.TraceLogger;
+import analyzer.*;
 
 public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 	
@@ -27,6 +27,8 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 	public boolean isDirectedEvent = false;
 	
 	public static String EVENT_DIRECTED_TAG = "dir";
+	
+	public static final String COND_EVENT_ID_SEPERATOR = "~~"; 
 
 	/**
 	 * NEVER use this contructor
@@ -77,7 +79,7 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 				null, null,							// unknown current hop
 				null, null,							// unknown next hop
 				finalReceiverStr, finalReceiverType,	// no final receiver (subcribe model)  
-				TraceLogger.date.getTime(),			// current physical timestamp (ms)  
+				System.currentTimeMillis(),			// current physical timestamp (ms)  
 				0,									// not used now
 				eventstatus,						// status
 				new AnalyzerEventType(new String[] {
@@ -143,7 +145,7 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 				sender, senderType,					// curent hop
 				receiver, receiverType, 			// next hop
 				finalReceiverStr, finalReceiverType,	// no final receiver (subcribe model)
-				TraceLogger.date.getTime(),			// current physical timestamp (ms)  
+				System.currentTimeMillis(),			// current physical timestamp (ms)  
 				0,									// not used now
 				eventstatus,						// status
 				new AnalyzerEventType(new String[] {
@@ -247,13 +249,13 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 	 * 		prologevent.addPreCondPanolyEvent (negotiationevent)
 	 * 
 	 */
-	public void addPreCondPanoplyEvent (panoply.event.Event panoplyEvent) {
+	public void addPreCondPanoplyEvent (AnalyzerObject panoplyEvent) {
 		if (panoplyEvent==null){
 			if (Debug.on) Debug.print(ModuleName, Debug.WARNING, "Can NOT accept NULL panoply event as param for addPreCondPanoplyEvent");
 			return;
 		}
 
-		preCondEventByUserDefID.add(panoplyEvent.getUniqueID().toString());
+		preCondEventByUserDefID.add(panoplyEvent.getClass().toString()+COND_EVENT_ID_SEPERATOR+panoplyEvent.getUniqueIDString());
 	}
 	
 	/**
@@ -324,6 +326,7 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
     	AnalyzerEventType receivertyp = null;
     	if (receiver!=null) {
     		receiverstr = receiver.toString();
+    		if (receiverstr==null) receiverstr = receiver.getClass().getName();
     		receivertyp = new AnalyzerEventType (receiver.getClass().getName());
     	}    	
 		
@@ -334,7 +337,7 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 				System.currentTimeMillis(),			// current physical timestamp (ms)  
 				0,									// not used now
 				eventstatus,						// status
-				eventtype,							// globally unique analyzer event type for Panoply
+				eventtype,							// globally unique analyzer-event-type for Panoply
 				(new UniqueID()).toString(), 		// unique in the context of panoply event
 				0, 			// N/A type of event (in context of panoply event)
 				0			// N/A type of sub event (in context of panoply event)

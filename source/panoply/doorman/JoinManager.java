@@ -109,33 +109,32 @@ public class JoinManager {
         
         sock.startHandshake();
             
-                ois = new ObjectInputStream(sock.getInputStream());
-                oos = new ObjectOutputStream(sock.getOutputStream());
-                
-                try {
-                        oos.writeObject(je_query);
-                        je_resp = (JoinEvent) ois.readObject();
-                        if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"completed SSL handshake with ESI @ " + sh.getExternal());
+        ois = new ObjectInputStream(sock.getInputStream());
+        oos = new ObjectOutputStream(sock.getOutputStream());
+        
+        try {
+                oos.writeObject(je_query);
+                je_resp = (JoinEvent) ois.readObject();
+                if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"completed SSL handshake with ESI @ " + sh.getExternal());
 
-                        //send an event to our sphere manager indicating a successful sphere connection
-                        sh.setInternal(je_resp.getNetwork());
-						
-						//make sure these are consistent
-						//TODO: clean this up - kfe
-						sh.getExternal().setNetworkName(je_resp.getNetwork().networkName());
-						
-						if(Debug.on) Debug.println("JoinManager",Debug.INFO,"	 info " + je_resp.getNetwork());
-                        sh.setSphereid(je_resp.eventproducer);
-						if(Debug.on) Debug.println("JoinManager",Debug.INFO,"Got sphere ID " + je_resp.eventproducer);
-        	            dm.achievedCandidateStatus(sh,je_resp);
-                    
-                    } catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();} 
-         
-                    finally {
-                        sock.close();
-                 }
-	        
-}
+                //send an event to our sphere manager indicating a successful sphere connection
+                sh.setInternal(je_resp.getNetwork());
+				
+				//make sure these are consistent
+				//TODO: clean this up - kfe
+				sh.getExternal().setNetworkName(je_resp.getNetwork().networkName());
+				
+				if(Debug.on) Debug.println("JoinManager",Debug.INFO,"	 info " + je_resp.getNetwork());
+                sh.setSphereid(je_resp.eventproducer);
+				if(Debug.on) Debug.println("JoinManager",Debug.INFO,"Got sphere ID " + je_resp.eventproducer);
+	            dm.achievedCandidateStatus(sh,je_resp);
+            
+            } catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();} 
+ 
+            finally {
+                sock.close();
+         }	        
+    }
         
 
     // once we are approved as a candidate

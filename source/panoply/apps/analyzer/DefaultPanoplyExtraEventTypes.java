@@ -42,4 +42,9 @@ public final class DefaultPanoplyExtraEventTypes {
 			PanoplyAnalyzerEvent.PANOPLY_EVENT,
 			"ESISSLInitialized"
 			}); 
+	
+	public static final AnalyzerEventType PANOPLY_DOORMAN_JOIN_THREAD =  new AnalyzerEventType(new String[]{
+			PanoplyAnalyzerEvent.PANOPLY_EVENT,
+			"DoormanJoinThread"
+			}); 
 }

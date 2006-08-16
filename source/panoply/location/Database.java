@@ -282,7 +282,10 @@ public class Database {
 				
 		// import the locESSIDs
 		File locESSIDFile = new File (databaseDir, LocSSIDFileName);
-		importLocESSIDs (locESSIDFile, locSSIDs, locGWs);
+		if (!locESSIDFile.isFile() || !locESSIDFile.canRead()){
+			if(Debug.on) Debug.println(ModuleName, Debug.WARNING, "LocSSID file not existed or can't read "+locESSIDFile.getPath());
+			return;
+		} else importLocESSIDs (locESSIDFile, locSSIDs, locGWs);
 	}
 	
 	/*

@@ -419,6 +419,7 @@ implements Serializable, Runnable {
 	}
 	
 	public String toString() {
+		if (sphereid==null) return null;
 		return sphereid.toString() + " (" + value + ")";
 	}
 	

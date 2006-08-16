@@ -224,7 +224,10 @@ public class RawTextDatabase implements Serializable {
 
 			// import the locESSIDs
 			File locESSIDFile = new File (dbDir, Database.LocSSIDFileName);
-			Database.importLocESSIDs (locESSIDFile, locSSIDs, locGWs);
+			if (!locESSIDFile.isFile() || !locESSIDFile.canRead()){
+				if(Debug.on) Debug.println(ModuleName, Debug.WARNING, "LocSSID file not existed or can't read "+locESSIDFile.getPath());
+				return;
+			} else Database.importLocESSIDs (locESSIDFile, locSSIDs, locGWs);
 		} // else	
 	}
 

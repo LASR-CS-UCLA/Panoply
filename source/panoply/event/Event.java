@@ -17,7 +17,9 @@ import panoply.security.UniqueID;
 import panoply.sphere.Sphere;
 import panoply.utils.debug.Debug;
 
-public class Event implements Comparable, Serializable, Cloneable {
+import analyzer.*;
+
+public class Event implements Comparable, Serializable, Cloneable, AnalyzerObject {
     
     private static final long serialVersionUID = 3835159454009405750L;
 	private static String moduleName = "Event";
@@ -71,6 +73,11 @@ public class Event implements Comparable, Serializable, Cloneable {
         userType = supp;
 		scope = new EventScope();
     }
+	
+	public String getUniqueIDString(){
+		if (uid==null) return null;
+		return uid.toString();
+	}
     
     public UniqueID getUniqueID() {
         return uid;   

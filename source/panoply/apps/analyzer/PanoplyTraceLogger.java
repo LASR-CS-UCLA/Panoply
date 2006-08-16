@@ -46,6 +46,7 @@ import java.util.*;
 import java.nio.channels.*;
 
 
+import analyzer.*;
 import analyzer.event.*;
 import analyzer.trace.*;
 import panoply.sphere.SpherePrefs;
@@ -251,33 +252,7 @@ public class PanoplyTraceLogger extends TraceLogger{
     		e.addPreCondPanoplyEvent(preCond);
     	}
     	TraceLogger.logEvent(e);
-    }
-    
-    /**
-     * An action is done on an event due to receipt of another event (PRE_COND)
-     * Thread-safe
-     * 
-     * @param panoplyEvent the event to be logged
-     * @param sender	the sender of the event
-     * @param receiver	the next-hop receiver of the event
-     * @param eventstatus	status defined in AnalyzerEvent.EVENTSTATUS_????
-     * @param preCond	the event preCond that cause/trigger the panoplyEvent
-     */
-    static public void logPanoplyExtraEvent(AnalyzerEventType eventtype, 
-    		Object creator, Object sender, Object receiver, long eventstatus, 
-    		panoply.event.Event preCond) {
-    	if (!isActive) return;
-    	
-    	PanoplyAnalyzerEvent e = PanoplyAnalyzerEvent.generateExtraEvent(eventtype, creator, sender, receiver, eventstatus);
-    	if (preCond != null) {
-    		checkAndLogRelation(preCond);
-    		e.addPreCondPanoplyEvent(preCond);
-    	}
-    	TraceLogger.logEvent(e);
-    }
-    
-    
-	
+    }	
 
     /**
      * An action is done on an event due to receipt of another event (PRE_COND)
@@ -304,6 +279,32 @@ public class PanoplyTraceLogger extends TraceLogger{
     		}
     	}
     	TraceLogger.logEvent(e);
+    }
+    
+    /**
+     * Log an extra event is done due to a receipt of another event (condEvent)
+     * Thread-safe
+     * 
+     * @param panoplyEvent the event to be logged
+     * @param sender	the sender of the event
+     * @param receiver	the next-hop receiver of the event
+     * @param eventstatus	status defined in AnalyzerEvent.EVENTSTATUS_????
+     * @param condEvent	the event condEvent that cause/trigger this extra event
+     * return the extra event logged
+     * 
+     */
+    static public PanoplyAnalyzerEvent logPanoplyExtraEvent(AnalyzerEventType eventtype, 
+    		Object creator, Object sender, Object receiver, long eventstatus, 
+    		AnalyzerObject condEvent) {
+    	if (!isActive) return null;
+    	
+    	PanoplyAnalyzerEvent e = PanoplyAnalyzerEvent.generateExtraEvent(eventtype, creator, sender, receiver, eventstatus);
+    	if (condEvent != null) {
+    		if (condEvent instanceof panoply.event.Event) checkAndLogRelation((panoply.event.Event) condEvent);
+    		e.addPreCondPanoplyEvent(condEvent);
+    	}
+    	TraceLogger.logEvent(e);
+    	return e;
     }
     
     /**

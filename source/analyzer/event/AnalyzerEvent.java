@@ -19,10 +19,10 @@ import java.io.*;
 import java.util.*;
 import panoply.utils.debug.Debug;
 
-import analyzer.trace.TraceLogger;		// for global clock
+import analyzer.*;		
 import analyzer.trace.*;
 
-public class AnalyzerEvent implements Serializable, LogEntryObject {
+public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObject {
 	private static final long serialVersionUID =  -5656343116826990414L;
 	public static String ModuleName = "AnalyzerEvent";
 	
@@ -150,7 +150,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject {
 			AnalyzerEventType analyzereventtype, String eID, long eventtype, 
 			long subeventtype) {
 		// generated a unique ID for this event, may need to add some random variable?
-		selfGenEventID = this.toString() + TraceLogger.date.getTime();
+		selfGenEventID = (new java.rmi.dgc.VMID()).toString();
 		
 		eventProducer = eProducer;
 		eventProducerType = eProducerType;
@@ -171,6 +171,10 @@ public class AnalyzerEvent implements Serializable, LogEntryObject {
 		userDefEventID = eID;
 		eventType = eventtype;
 		eventSubType = subeventtype;
+	}
+	
+	public String getUniqueIDString(){
+		return selfGenEventID;
 	}
 	
 	/*
