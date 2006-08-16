@@ -38,7 +38,7 @@ public class ESISession extends EventSender implements Runnable {
     public ESISession (SSLSocket ss, Doorman doorman) {
         sock = ss;	
         dm = doorman;
-        setOutputEventHandler(dm);
+        setOutgoingEventHandler(dm);
         if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(this);
 		if(Debug.on) Debug.println(moduleName,Debug.INFO,"Got connection from " + sock.getInetAddress().getHostAddress());
     }
