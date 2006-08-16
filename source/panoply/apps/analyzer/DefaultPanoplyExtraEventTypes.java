@@ -3,13 +3,28 @@ package panoply.apps.analyzer;
 import panoply.network.PanoplyNetworkInterface;
 import analyzer.event.*;
 
-public class DefaultPanoplyExtraEventTypes {
-	public static AnalyzerEventType SMART_PARTY_FADE_OUT_AUDIO = new AnalyzerEventType(new String[]{
+public final class DefaultPanoplyExtraEventTypes {
+	public static final AnalyzerEventType SMART_PARTY_FADE_OUT_AUDIO = new AnalyzerEventType(new String[]{
 			PanoplyAnalyzerEvent.PANOPLY_EVENT,
 			"FadeOutAudio"
 			});
-	public static AnalyzerEventType PANOPLY_NET_IF_UP = new AnalyzerEventType(new String[]{
+	public static final AnalyzerEventType PANOPLY_NET_IF_UP = new AnalyzerEventType(new String[]{
 			PanoplyAnalyzerEvent.PANOPLY_EVENT,
 			"NetInterfaceUp"
+			}); 
+	
+	public static final AnalyzerEventType PANOPLY_WIFI_SETUP_FOO =  new AnalyzerEventType(new String[]{
+			PanoplyAnalyzerEvent.PANOPLY_EVENT,
+			"WifiSetupFoo"
+			}); 
+	
+	public static final AnalyzerEventType PANOPLY_WIFI_SETUP_PANOPLY =  new AnalyzerEventType(new String[]{
+			PanoplyAnalyzerEvent.PANOPLY_EVENT,
+			"WifiSetupPanoply"
+			}); 
+	
+	public static final AnalyzerEventType PANOPLY_DHCP_SUCCEED =  new AnalyzerEventType(new String[]{
+			PanoplyAnalyzerEvent.PANOPLY_EVENT,
+			"DHCPSucceed"
 			}); 
 }
