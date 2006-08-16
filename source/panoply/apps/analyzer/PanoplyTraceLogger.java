@@ -141,16 +141,34 @@ public class PanoplyTraceLogger extends TraceLogger{
     /**
      * Log a PanoplyEvent to be sent - the sender IS the creator
      * 
-     * @param panoplyEvent
-     * @param sender
-     * @param receiver
+     * @param panoplyEvent	the event to be sent
+     * @param sender		the sender
+     * @param receiver		the receiver
      */
     static public void logPanoplyEventSending(
-    		panoply.event.Event panoplyEvent,	// the event
+    		panoply.event.Event panoplyEvent,	// the event to be sent
     		Object sender,						// sender and creator (normally "this") 
     		Object receiver						// receiver (next hop/receiver in the chain)
     		) {
     	logPanoplyEvent(panoplyEvent, sender, sender, receiver, AnalyzerEvent.EVENTSTATUS_SENDING);
+    }
+    
+
+    /**
+     * Log a PanoplyEvent to be sent - the sender IS the creator
+     * 
+     * @param panoplyEvent	the event to be sent
+     * @param sender		the sender
+     * @param receiver		the receiver
+     */
+    static public void logPanoplyEventSending(
+    		panoply.event.Event panoplyEvent,	// the event to be sent
+    		Object sender,						// sender and creator (normally "this") 
+    		Object receiver,						// receiver (next hop/receiver in the chain)
+    		panoply.event.Event conditionEvent	// the event to be sent
+    		) {
+    	logPanoplyEventWithPreCondition(panoplyEvent, sender, sender, receiver, 
+    			AnalyzerEvent.EVENTSTATUS_SENDING, conditionEvent);
     }
 	
     /**

@@ -105,7 +105,7 @@ public class Doorman extends EventReceiver implements Runnable {
 	 * @param event the newly created event to be send out/up
 	 */
 	public void sendMyEvent (Event event) {
-		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventCreateAndSending(event, this, sm);
+		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventSending(event, this, sm);
 		sm.queueEvent(event);
 	}
 

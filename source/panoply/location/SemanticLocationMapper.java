@@ -274,7 +274,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	}
 	
 	public void sendMyEvent (Event event) {
-		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventCreateAndSending(event, this, sm);
+		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventSending(event, this, sm);
 		sm.queueEvent(event);
 	}
 
