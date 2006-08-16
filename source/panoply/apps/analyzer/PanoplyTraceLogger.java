@@ -119,7 +119,7 @@ public class PanoplyTraceLogger extends TraceLogger{
     */
 	
     /**
-     * Log a PanoplyEvent (that will be forward) 
+     * Log a PanoplyEvent to be forwarded - the sender is NOT the creator 
      *
      * @param panoplyEvent the event to be sent
      * @param sender the sender of this event (normally "this")
@@ -138,7 +138,14 @@ public class PanoplyTraceLogger extends TraceLogger{
     }
     
 
-    static public void logPanoplyEventCreateAndSending(
+    /**
+     * Log a PanoplyEvent to be sent - the sender IS the creator
+     * 
+     * @param panoplyEvent
+     * @param sender
+     * @param receiver
+     */
+    static public void logPanoplyEventSending(
     		panoply.event.Event panoplyEvent,	// the event
     		Object sender,						// sender and creator (normally "this") 
     		Object receiver						// receiver (next hop/receiver in the chain)
