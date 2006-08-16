@@ -108,6 +108,15 @@ public class Doorman extends EventReceiver implements Runnable {
 		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventSending(event, this, sm);
 		sm.queueEvent(event);
 	}
+	
+	/**
+	 * Send an event (that IS created by this class) out/up
+	 * @param event the newly created event to be send out/up
+	 */
+	public void sendMyEvent (Event event, Event conditionEvent) {
+		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventSending(event, this, sm, conditionEvent);
+		sm.queueEvent(event);
+	}
 
 	/**
 	 * startESI() starts the exernal interface
@@ -115,7 +124,7 @@ public class Doorman extends EventReceiver implements Runnable {
 	 */
 	protected void startESI() {
 		esi = new ExternalSphereInterface(this, sm);
-		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(this, esi);
+		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(esi, this, null);
 		esistarted = true;
 	}
 
@@ -340,7 +349,7 @@ public class Doorman extends EventReceiver implements Runnable {
                             for(int i=0;i<appstolaunch.size();i++)
                             {
                                 ApplicationLaunchEvent ale = new ApplicationLaunchEvent(appstolaunch.elementAt(i).toString());
-                                sendMyEvent(ale);
+                                sendMyEvent(ale, je);
                             }
                             
                             // Add group memberships affiliated with current network joined
@@ -370,6 +379,8 @@ public class Doorman extends EventReceiver implements Runnable {
 							JoinThread jt = new JoinThread(joinmgr,
 									new SphereHandle(je.getNetwork()));
 							new Thread(jt,"JoinThread " + je.getNetwork().getGateway().getHostAddress()).start();
+							if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(jt, this, je);
+							
 							continue;
 						}
 						continue;

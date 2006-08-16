@@ -50,6 +50,7 @@ import analyzer.event.*;
 import analyzer.trace.*;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
+import panoply.event.Event;
 import panoply.event.EventType;
 
 
@@ -298,14 +299,27 @@ public class PanoplyTraceLogger extends TraceLogger{
     	TraceLogger.logEvent(e);
     }
     
+    /**
+     * Log "an Object is created", when the creator is unknown
+     * @param createdObject		the created object (child) 
+     * @return
+     */
     static public PanoplyAnalyzerEvent logPanoplyObjectCreated(Object createdObject){
-    	return logPanoplyObjectCreated(null, createdObject);
+    	return logPanoplyObjectCreated(null, createdObject, null);
     }
     
-    static public PanoplyAnalyzerEvent logPanoplyObjectCreated(Object creatorObject, Object createdObject){
+    /**
+     * Log "an Object is created"
+     * @param createdObject		the child
+     * @param creatorObject		the creator
+     * @return
+     */
+    static public PanoplyAnalyzerEvent logPanoplyObjectCreated(Object createdObject, Object creatorObject,
+    		panoply.event.Event conditionEvent){
     	if (!isActive) return null;
     	
     	PanoplyAnalyzerEvent e = PanoplyAnalyzerEvent.generateObjectCreatedEvent(creatorObject, createdObject);
+    	if (conditionEvent!=null) e.addPreCondPanoplyEvent(conditionEvent);
     	TraceLogger.logEvent(e);    	
     	return e;
     }

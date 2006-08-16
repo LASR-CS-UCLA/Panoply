@@ -27,4 +27,9 @@ public final class DefaultPanoplyExtraEventTypes {
 			PanoplyAnalyzerEvent.PANOPLY_EVENT,
 			"DHCPSucceed"
 			}); 
+	
+	public static final AnalyzerEventType PANOPLY_JOIN_THREAD_CREATED =  new AnalyzerEventType(new String[]{
+			PanoplyAnalyzerEvent.PANOPLY_EVENT,
+			"JoinThread"
+			}); 
 }
