@@ -161,6 +161,7 @@ public class PanoplyTraceLogger extends TraceLogger{
      * @param panoplyEvent	the event to be sent
      * @param sender		the sender
      * @param receiver		the receiver
+     * @param conditionEvent the previous event that triggered this event
      */
     static public void logPanoplyEventSending(
     		panoply.event.Event panoplyEvent,	// the event to be sent
@@ -709,7 +710,7 @@ public class PanoplyTraceLogger extends TraceLogger{
     protected static void checkAndLogRelation(panoply.event.Event panoplyEvent){ 
     	String eventvmid = getVMID(panoplyEvent);
     	if (eventvmid==null) {
-    		if (Debug.on) Debug.print(ModuleName, Debug.WARNING, "Panoply event unique ID doesn't contain VMID");
+    		if (Debug.on) Debug.print(ModuleName, Debug.WARNING, "Panoply event unique ID doesn't contain VMID "+panoplyEvent.getUniqueID());
     	} else {
 	    	if (!vmIDStr.startsWith(eventvmid)) {
 	    		// other vmid

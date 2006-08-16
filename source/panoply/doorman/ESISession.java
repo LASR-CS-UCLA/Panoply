@@ -25,7 +25,7 @@ import panoply.apps.analyzer.*;
  * TODO To change the template for this generated type comment go to
  * Window - Preferences - Java - Code Style - Code Templates
  */
-public class ESISession implements Runnable {
+public class ESISession extends EventSender implements Runnable {
     private static String moduleName = "ESISession";
 	SSLSocket sock;
     Doorman dm;
@@ -38,6 +38,7 @@ public class ESISession implements Runnable {
     public ESISession (SSLSocket ss, Doorman doorman) {
         sock = ss;	
         dm = doorman;
+        setOutputEventHandler(dm);
         if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(this);
 		if(Debug.on) Debug.println(moduleName,Debug.INFO,"Got connection from " + sock.getInetAddress().getHostAddress());
     }
@@ -66,6 +67,7 @@ public class ESISession implements Runnable {
             try {
                 je_query = (JoinEvent) ois.readObject(); 
                 SphereHandle us = (SphereHandle) je_query.getAttachment();
+                if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventRecved(je_query, this);
                 //TODO: determine if incoming supplicant will be allowed to
                 //advance to candidacy in the sphere
                 //
@@ -81,7 +83,7 @@ public class ESISession implements Runnable {
                 
                 addr = sock.getInetAddress();
                 //TODO: need to send JoinEvent with other info besides IP
-                dm.queueEvent(new SupplicantEvent(sock.getInetAddress()));
+                sendMyEvent(new SupplicantEvent(sock.getInetAddress()), je_query);
                 
                 //assume yes, create response with embedded ISI info
                 
@@ -109,7 +111,9 @@ public class ESISession implements Runnable {
                 
                 //tell DM
                 dm.acquiredCandidate(addr, je_query);
+                
                 //push event out to the supplicant
+                if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventSending(je_resp, this, null);
                 oos.writeObject(je_resp);
 				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Transferring to ISI -- " + sock.getInetAddress().getHostAddress());        
             } catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();}
