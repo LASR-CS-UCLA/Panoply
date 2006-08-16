@@ -167,8 +167,8 @@ public class PanoplyTraceLogger extends TraceLogger{
     static public void logPanoplyEventSending(
     		panoply.event.Event panoplyEvent,	// the event to be sent
     		Object sender,						// sender and creator (normally "this") 
-    		Object receiver,						// receiver (next hop/receiver in the chain)
-    		panoply.event.Event conditionEvent	// the event to be sent
+    		Object receiver,					// receiver (next hop/receiver in the chain)
+    		AnalyzerObject conditionEvent		// the condition event that triggered panoplyEvent
     		) {
     	logPanoplyEventWithPreCondition(panoplyEvent, sender, sender, receiver, 
     			AnalyzerEvent.EVENTSTATUS_SENDING, conditionEvent);
@@ -187,6 +187,26 @@ public class PanoplyTraceLogger extends TraceLogger{
      */
     static public void logPanoplyEventRecved(panoply.event.Event panoplyEvent, Object receiver) {
     	logPanoplyEvent (panoplyEvent, null, null, receiver, AnalyzerEvent.EVENTSTATUS_RECVED);
+    }
+	
+    /**
+     * Log a PanoplyEvent (that is received)
+     * Thread safe 
+     * This action will be logged into file immediately
+     * If you know the sender, please use other logPanoplyEventRecv and provide the sender, if
+     * not, you this method
+     *  
+     * @param panoplyEvent	the event received
+     * @param receiver	the receiver of this event (normally "this")
+     * 
+     */
+    static public void logPanoplyEventRecved(
+    		panoply.event.Event panoplyEvent, 
+    		Object receiver,
+    		AnalyzerObject conditionEvent		// the condition event that triggered panoplyEvent
+    		) {
+    	logPanoplyEventWithPreCondition(panoplyEvent, null, null, receiver, 
+    			AnalyzerEvent.EVENTSTATUS_RECVED, conditionEvent);
     }
 	
     /*
@@ -230,26 +250,26 @@ public class PanoplyTraceLogger extends TraceLogger{
 	
 
     /**
-     * An action is done on an event due to receipt of another event (PRE_COND)
+     * An action is done on an event due to receipt of another event (condEvent)
      * Thread-safe
      * 
      * @param panoplyEvent the event to be logged
      * @param sender	the sender of the event
      * @param receiver	the next-hop receiver of the event
      * @param eventstatus	status defined in AnalyzerEvent.EVENTSTATUS_????
-     * @param preCond	the event preCond that cause/trigger the panoplyEvent
+     * @param condEvent	the event condEvent that cause/trigger the panoplyEvent
      */
     static public void logPanoplyEventWithPreCondition(panoply.event.Event panoplyEvent, 
     		Object creator, Object sender, Object receiver, long eventstatus, 
-    		panoply.event.Event preCond) {
+    		AnalyzerObject condEvent) {
     	if (!isActive) return;
     	if (!isPanoplyEventLogAble(panoplyEvent)) return;
     	
     	checkAndLogRelation(panoplyEvent);
     	PanoplyAnalyzerEvent e = new PanoplyAnalyzerEvent (panoplyEvent, creator, sender, receiver, eventstatus);
-    	if (preCond != null){
-        	checkAndLogRelation(preCond);
-    		e.addPreCondPanoplyEvent(preCond);
+    	if (condEvent!= null){
+        	checkAndLogRelation(condEvent);
+    		e.addPreCondPanoplyEvent(condEvent);
     	}
     	TraceLogger.logEvent(e);
     }	
@@ -300,7 +320,7 @@ public class PanoplyTraceLogger extends TraceLogger{
     	
     	PanoplyAnalyzerEvent e = PanoplyAnalyzerEvent.generateExtraEvent(eventtype, creator, sender, receiver, eventstatus);
     	if (condEvent != null) {
-    		if (condEvent instanceof panoply.event.Event) checkAndLogRelation((panoply.event.Event) condEvent);
+    		checkAndLogRelation(condEvent);
     		e.addPreCondPanoplyEvent(condEvent);
     	}
     	TraceLogger.logEvent(e);
@@ -717,22 +737,24 @@ public class PanoplyTraceLogger extends TraceLogger{
     	return true;
     }
     
-    protected static void checkAndLogRelation(panoply.event.Event panoplyEvent){ 
-    	String eventvmid = getVMID(panoplyEvent);
-    	if (eventvmid==null) {
-    		if (Debug.on) Debug.print(ModuleName, Debug.WARNING, "Panoply event unique ID doesn't contain VMID "+panoplyEvent.getUniqueID());
-    	} else {
-	    	if (!vmIDStr.startsWith(eventvmid)) {
-	    		// other vmid
-	    		synchronized (relatedVMID) {
-	    			if (!relatedVMID.containsKey(eventvmid)) {
-	    				// new relation
-	    				relatedVMID.put(eventvmid, null);
-	    				TraceLogger.logRelation (eventvmid);
-	    			} // if new relation
-	    		} // sync
-	    	}	// if other vmid
-    	} // else
+    protected static void checkAndLogRelation(AnalyzerObject panoplyEvent){ 
+		if (panoplyEvent instanceof panoply.event.Event){			
+	    	String eventvmid = getVMID((panoply.event.Event) panoplyEvent);
+	    	if (eventvmid==null) {
+	    		if (Debug.on) Debug.print(ModuleName, Debug.WARNING, "Panoply event unique ID doesn't contain VMID "+panoplyEvent);
+	    	} else {
+		    	if (!vmIDStr.startsWith(eventvmid)) {
+		    		// other vmid
+		    		synchronized (relatedVMID) {
+		    			if (!relatedVMID.containsKey(eventvmid)) {
+		    				// new relation
+		    				relatedVMID.put(eventvmid, null);
+		    				TraceLogger.logRelation (eventvmid);
+		    			} // if new relation
+		    		} // sync
+		    	}	// if other vmid
+	    	} // else
+		}
     }
     
     public static String getVMID(panoply.event.Event panoplyEvent) {

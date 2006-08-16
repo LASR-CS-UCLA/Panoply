@@ -95,7 +95,9 @@ public class JoinManager {
 		catch (IOException ie) {
             ie.printStackTrace();
         } 
-		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyExtraEvent(
+		
+		anaEvent = null;		
+		if (PanoplyTraceLogger.on) anaEvent = PanoplyTraceLogger.logPanoplyExtraEvent(
 				DefaultPanoplyExtraEventTypes.PANOPLY_DOORMAN_JOIN_THREAD,
 				this,						// creator
 				this,						// sender
@@ -113,8 +115,12 @@ public class JoinManager {
         oos = new ObjectOutputStream(sock.getOutputStream());
         
         try {
+        		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventSending(je_query, this, null, anaEvent);
                 oos.writeObject(je_query);
+                
                 je_resp = (JoinEvent) ois.readObject();
+                if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventRecved(je_resp, this, je_query);
+                
                 if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"completed SSL handshake with ESI @ " + sh.getExternal());
 
                 //send an event to our sphere manager indicating a successful sphere connection
