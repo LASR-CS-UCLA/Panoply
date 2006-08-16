@@ -28,8 +28,8 @@ public final class DefaultPanoplyExtraEventTypes {
 			"DHCPSucceed"
 			}); 
 	
-	public static final AnalyzerEventType PANOPLY_JOIN_THREAD_CREATED =  new AnalyzerEventType(new String[]{
+	public static final AnalyzerEventType PANOPLY_ESI_SESSION_SOCK_HANDSHAKE =  new AnalyzerEventType(new String[]{
 			PanoplyAnalyzerEvent.PANOPLY_EVENT,
-			"JoinThread"
+			"ESISessionSockHandshake"
 			}); 
 }

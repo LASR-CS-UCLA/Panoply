@@ -17,6 +17,8 @@ import panoply.network.Network;
 import panoply.sphere.SphereHandle;
 import panoply.utils.debug.Debug;
 
+import panoply.apps.analyzer.*;
+
 /**
  * @author kfe
  *
@@ -36,6 +38,7 @@ public class ESISession implements Runnable {
     public ESISession (SSLSocket ss, Doorman doorman) {
         sock = ss;	
         dm = doorman;
+        if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(this);
 		if(Debug.on) Debug.println(moduleName,Debug.INFO,"Got connection from " + sock.getInetAddress().getHostAddress());
     }
     
@@ -50,7 +53,9 @@ public class ESISession implements Runnable {
         }
         //if(Debug.on) Debug.println("ESISession: SSL handshake completed.");
         
-        
+        if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyExtraEvent(
+        		DefaultPanoplyExtraEventTypes.PANOPLY_ESI_SESSION_SOCK_HANDSHAKE, 
+        		this, this, sock, PanoplyAnalyzerEvent.EVENTSTATUS_PROCESSED, null);
         
         try {
             oos = new ObjectOutputStream(sock.getOutputStream());
