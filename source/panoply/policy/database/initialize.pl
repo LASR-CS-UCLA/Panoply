@@ -34,6 +34,10 @@ global(socialVoucher).
 global(voucher).
 global(location).
 global(printer).
+global(file).
+global(mediaFile).
+global(F) :-
+	file(F,P).
 global(S) :-
 	sphere(S).
 
@@ -51,6 +55,15 @@ eventSubType(E,ST) :-
 eventUserType(E,UT) :-
 	jpl_call(E,'getUserType',[],UT).
 
+readFile(S,'') :-
+        at_end_of_stream(S).
+
+readFile(S,R) :-
+        not(at_end_of_stream(S)),
+        get_char(S,C),
+        readFile(S,T),
+        atom_concat(C,T,R).
+
 action(pass,event) :-
 	jpl_call('panoply.policy.EventPolicyMediator','currentEvent',[],E),
 	eventType(E,T),
@@ -60,6 +73,20 @@ action(pass,event) :-
 
 action(run,Prog) :-
 	shell(Prog,0).
+
+action(run,Prog,Result) :-
+	jpl_call('panoply.policy.Helper','generateTemporaryFileName',[],TF),
+	atom_concat(Prog,' 1> ',C1),
+	atom_concat(C1,TF,C),
+	shell(C),
+	open(TF,read,Stream),
+	readFile(Stream,Result),
+	close(Stream),
+	delete_file(TF).
+
+action(play,File) :-
+	atom_concat('mplayer ',F,C),
+	shell(C,0).
 
 send_event(EventType,EventSubType,UserType) :-
 	string_concat(EventType,':',S1),

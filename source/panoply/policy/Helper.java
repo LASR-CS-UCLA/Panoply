@@ -120,6 +120,7 @@ class Helper
     static boolean relSemaphore;
     static boolean stateSemaphore;
     static Event returnEvent;
+    static int tempFileCounter = 0;
     static {
         stateMap = new Hashtable();
     }
@@ -138,6 +139,13 @@ class Helper
     {
         StringTokenizer st = new StringTokenizer(sid,":");
         return st.nextToken();
+    }
+    
+    public static String generateTemporaryFileName()
+    {
+        String fname = "temp_output." + tempFileCounter;
+        tempFileCounter++;
+        return fname;
     }
     
     public static int countFacts(String term)
