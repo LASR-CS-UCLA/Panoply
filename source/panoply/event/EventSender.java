@@ -5,7 +5,7 @@ import panoply.utils.debug.Debug;
 
 public class EventSender {
 	
-	static EventReceiver outgoingEventHandler = null;	//	the component that handles the event sent out by this class
+	EventReceiver outgoingEventHandler = null;	//	the component that handles the event sent out by this class
 	public static String OUTPUT_EVENT_HANDLER_NOT_SET = "outputEventHandler is nul or not set.  Can't send any event.";
 	
 	public void setOutgoingEventHandler(EventReceiver outgoingHandler){
