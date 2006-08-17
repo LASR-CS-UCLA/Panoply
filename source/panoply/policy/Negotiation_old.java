@@ -90,6 +90,7 @@ class Negotiation_old extends Thread
 	{
 		outConn.writeObject(mesg);
 		outConn.flush();
+        outConn.reset();
 	}
 	
 	public NegotiationMessage negRecv()
