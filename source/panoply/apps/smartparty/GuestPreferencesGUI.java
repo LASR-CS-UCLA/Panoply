@@ -1130,6 +1130,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         for(int i=0;i<currList.length;i++)
         {
             File file = new File(path + dir.getName() + "/" + currList[i]);
+			
             String[] reclist = new String[0];
             if(file.isDirectory())
             {
@@ -1163,6 +1164,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         String files[] = getFilesRecursively(mediaDirFile,"");
         for(int i=0;i<files.length;i++)
         {
+			
             if(files[i].endsWith(".mp3"))   // Only handling mp3 files for now
             {
                 MediaMetaData mmd = null;
@@ -1241,14 +1243,15 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
                         per = Integer.toString(Calendar.getInstance().get(Calendar.YEAR));
                     String period = per.substring(0,per.length()-1) + "0s";
                     String tone = mid.getSongComment();
-                    mmd = new MediaMetaData(files[i],name,singer,genre,period,tone);
+					
+                    mmd = new MediaMetaData(new File(mediaDir,files[i]).getName(),name,singer,genre,period,tone);
                     //System.out.println(i + "\n" + name + "\n" + singer + "\n" + genre + "\n" + period + "\n" + tone);
                     metaData.addElement(mmd);
                     far.close();
                 } catch(TagException te) {
                     if(Debug.on)
                         Debug.println(ModuleName,Debug.MOREINFO,"No valid ID3 tag found in file: " + files[i]);
-                    mmd = new MediaMetaData(files[i],false);
+					mmd = new MediaMetaData(new File(mediaDir,files[i]).getName(),false);
                     metaData.addElement(mmd);
                 } catch(FileNotFoundException fnfe) {
                     fnfe.printStackTrace();
