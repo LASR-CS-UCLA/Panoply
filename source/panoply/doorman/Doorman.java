@@ -177,21 +177,23 @@ public class Doorman extends EventReceiver implements Runnable {
 									&& !je.getNetwork().networkName().equals("")) {
 								if (!(sif.hasRoute() && sif.routeAvailable())) {
 									tryingToConnect = true;
-									Debug.println("Doorman", Debug.INFO,
+									if(Debug.on) Debug.println("Doorman", Debug.INFO,
 											"Interface not connected.");
 									// System.out.println("Pausing discovery in
 									// Doorman");
 									// discmgr.pause(DiscoveryControl.PHY);
 									// //pause discovery since we're attempting
 									// to join a network
-									Debug.println("Doorman", Debug.INFO,
+									if(Debug.on) Debug.println("Doorman", Debug.INFO,
 											"Configuring interface");
 									// configure interface
 									PanoplyNetworkInterface nif = sif.getNif();
 									if (nif == null) {
-										Debug.println("Doorman", Debug.INFO,
-												"Unpausing discovery in Doorman, interface was null");
-										Debug.println("Doorman", Debug.INFO,"Trying to bring interface up.");
+										if(Debug.on) {
+											Debug.println("Doorman", Debug.INFO,
+													"Unpausing discovery in Doorman, interface was null");
+											Debug.println("Doorman", Debug.INFO,"Trying to bring interface up.");
+										}
 										PanoplyNetworkInterface.upInterface(sif.ifname);
 										if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyExtraEvent(
 												DefaultPanoplyExtraEventTypes.PANOPLY_NET_IF_UP,
