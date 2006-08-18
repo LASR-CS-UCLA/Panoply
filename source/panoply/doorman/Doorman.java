@@ -11,7 +11,6 @@ import panoply.apps.analyzer.PanoplyTraceLogger;
 import panoply.doorman.discovery.*;
 import panoply.doorman.advertising.*;
 import panoply.event.*;
-import panoply.security.UCLAWLANAuthenticator;
 import panoply.sphere.*;
 import panoply.network.*;
 import panoply.utils.debug.*;

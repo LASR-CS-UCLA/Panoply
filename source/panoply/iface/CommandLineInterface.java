@@ -11,16 +11,15 @@ import java.util.StringTokenizer;
 import panoply.event.*;
 import panoply.location.SemanticLocationMapper;
 import panoply.network.*;
-import panoply.sphere.RelationManager;
-import panoply.sphere.Sphere;
 import panoply.sphere.SphereApp;
 import panoply.sphere.SphereID;
-import panoply.sphere.SphereManager;
 import panoply.sphere.SpherePrefs;
 import panoply.spherecrafter.SphereCrafter;
 import panoply.location.RawTextDatabase;
 import panoply.event.scopes.TtlEventScope;
 import panoply.utils.debug.Debug;
+
+import panoply.apps.analyzer.*;
 
 
 public class CommandLineInterface extends Interface {
@@ -45,6 +44,7 @@ public class CommandLineInterface extends Interface {
         this.out = out;
 		
         sp = SpherePrefs.getInstance();
+		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(this);
     }
     
     protected void setupThread(Thread myThread) {
@@ -90,10 +90,11 @@ public class CommandLineInterface extends Interface {
                 Network spherenet = new Network(sphereaddr);
                 JoinEvent je = new JoinEvent(spherenet);
             
-            //assert(sa != null);
-            //assert(je != null);
-            sa.queueEvent(je);
-            return;
+	            //assert(sa != null);
+	            //assert(je != null);
+                if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventSending(je, this, sa);
+                sa.queueEvent(je);
+                return;
             } catch (StringIndexOutOfBoundsException sibe) {
                 System.err.println("Improperly formatted connect.");
             }
@@ -103,6 +104,7 @@ public class CommandLineInterface extends Interface {
 					  new EventSubType(EventSubType.SET));
 			 evt.setAttachment(relation.trim());
 
+             if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventSending(evt, this, sa);
 			 sa.queueEvent(evt);
 			 return;
         } else if (s.startsWith("reloadprefs")) {
@@ -121,6 +123,7 @@ public class CommandLineInterface extends Interface {
 		    } else {
 				ReloadLocationDBEvent event = new ReloadLocationDBEvent (databaseName);
 				event.setScope(new TtlEventScope (1));
+	            if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventSending(event, this, sa);
 				sa.queueEvent(event);
 		    }
 		    return;
@@ -152,6 +155,7 @@ public class CommandLineInterface extends Interface {
 			rawDB.setDatabaseName(databaseName2);
 			AddLocationDBEvent event = new AddLocationDBEvent (rawDB);
 			event.setScope(new TtlEventScope (1));
+            if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventSending(event, this, sa);
 			sa.queueEvent(event);
 			return;
      	} else if (s.startsWith("defaultdb")) {
@@ -229,6 +233,14 @@ public class CommandLineInterface extends Interface {
             SphereApp app = sp.findApp(tokenizer.nextToken());
             if(app!=null) {
                 System.out.println("Found app.");
+				if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyExtraEvent(
+						DefaultPanoplyExtraEventTypes.PANOPLY_SEND_CMD_LINE_TO_APP,
+						this,						// creator
+						this,						// sender
+						app,						// receiver
+						PanoplyAnalyzerEvent.EVENTSTATUS_SENDING,
+						null						// condition causer
+						);
                 app.executeCommand(s.trim());
             }
         }

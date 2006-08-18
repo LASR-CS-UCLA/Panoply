@@ -72,4 +72,9 @@ public final class DefaultPanoplyExtraEventTypes {
 			PanoplyAnalyzerEvent.PANOPLY_EVENT,
 			"WifiMeasurement"
 			}); 
+	
+	public static final AnalyzerEventType PANOPLY_SEND_CMD_LINE_TO_APP = new AnalyzerEventType(new String[]{
+			PanoplyAnalyzerEvent.PANOPLY_EVENT,
+			"SendCmdLineToApp"
+			}); 
 }
