@@ -47,4 +47,14 @@ public final class DefaultPanoplyExtraEventTypes {
 			PanoplyAnalyzerEvent.PANOPLY_EVENT,
 			"DoormanJoinThread"
 			}); 
+	
+	public static final AnalyzerEventType MULCAST_BEACON_EMIT_AD = new AnalyzerEventType(new String[]{
+			PanoplyAnalyzerEvent.PANOPLY_EVENT,
+			"MulCastBeaconEmitAd"
+			}); 
+	
+	public static final AnalyzerEventType UDP_BEACON_EMIT_AD = new AnalyzerEventType(new String[]{
+			PanoplyAnalyzerEvent.PANOPLY_EVENT,
+			"UDPBeaconEmitAd"
+			}); 
 }

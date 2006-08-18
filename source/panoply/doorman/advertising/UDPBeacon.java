@@ -1,16 +1,16 @@
 package panoply.doorman.advertising;
+
 import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
-
-
 
 import panoply.doorman.Doorman;
 import panoply.event.AdvertisingControl;
 import panoply.network.IfController;
 import panoply.network.PanoplyNetworkInterface;
-import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
+
+import panoply.apps.analyzer.*;
 
 public class UDPBeacon implements AdvertisementInterface {
 	String beaconcontents;
@@ -25,6 +25,7 @@ public class UDPBeacon implements AdvertisementInterface {
 		try  {
 	            s = new DatagramSocket();
 	            s.setBroadcast(true);
+	            if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(this);
 	            
 	       } catch (IOException e)  {
 	            e.printStackTrace();
@@ -48,6 +49,14 @@ public class UDPBeacon implements AdvertisementInterface {
 							try {
 								Thread.sleep(timetoemit);
 								emitAdvertisement(beaconmsg);
+					            if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyExtraEvent(
+										DefaultPanoplyExtraEventTypes.UDP_BEACON_EMIT_AD,
+										this,						// creator
+										this,						// sender
+										null,						// receiver
+										PanoplyAnalyzerEvent.EVENTSTATUS_PROCESSED,
+										null						// condition causer
+										);							
 							} catch(InterruptedException ie) {} ;
 						}
 						beaconthread = null;

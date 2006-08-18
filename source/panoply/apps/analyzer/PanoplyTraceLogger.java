@@ -340,10 +340,11 @@ public class PanoplyTraceLogger extends TraceLogger{
      * Log "an Object is created"
      * @param createdObject		the child
      * @param creatorObject		the creator
+     * @param conditionEvent	the event conditionEvent that cause/trigger this creation
      * @return
      */
     static public PanoplyAnalyzerEvent logPanoplyObjectCreated(Object createdObject, Object creatorObject,
-    		panoply.event.Event conditionEvent){
+    		AnalyzerObject conditionEvent){
     	if (!isActive) return null;
     	
     	PanoplyAnalyzerEvent e = PanoplyAnalyzerEvent.generateObjectCreatedEvent(creatorObject, createdObject);

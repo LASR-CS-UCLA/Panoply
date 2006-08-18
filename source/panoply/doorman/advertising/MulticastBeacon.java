@@ -10,6 +10,8 @@ import panoply.network.PanoplyNetworkInterface;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
 
+import panoply.apps.analyzer.*;
+
 public class MulticastBeacon implements AdvertisementInterface {
 	String beaconcontents;
 	String device;
@@ -27,6 +29,7 @@ public class MulticastBeacon implements AdvertisementInterface {
 		try  {
 			 	group = InetAddress.getByName(MC_SPHERE_GROUP);
 	            s = new MulticastSocket(MC_SPHERE_PORT);
+	            if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(this);
 	            //s.joinGroup(group);
 	       } catch (IOException e)  {
 	            e.printStackTrace();
@@ -51,6 +54,14 @@ public class MulticastBeacon implements AdvertisementInterface {
 							try {
 								Thread.sleep(timetoemit);
 								emitAdvertisement(beacon);
+					            if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyExtraEvent(
+										DefaultPanoplyExtraEventTypes.MULCAST_BEACON_EMIT_AD,
+										this,						// creator
+										this,						// sender
+										null,						// receiver
+										PanoplyAnalyzerEvent.EVENTSTATUS_PROCESSED,
+										null						// condition causer
+										);							
 							} catch(InterruptedException ie) {} ;
 						}
 						beaconthread = null;

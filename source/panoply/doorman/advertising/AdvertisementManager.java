@@ -8,13 +8,13 @@ package panoply.doorman.advertising;
 
 import java.util.*;
 
-
-
 import panoply.doorman.*;
 import panoply.event.ConnectivityUpdate;
 import panoply.event.*;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
+
+import panoply.apps.analyzer.*;
 
 /**
  * @author kfe
@@ -32,7 +32,10 @@ public class AdvertisementManager implements Runnable {
 	
     public AdvertisementManager(Doorman dm) {
         this.dm = dm;
-        adifs = new ArrayList();         
+        adifs = new ArrayList();      
+        
+        PanoplyAnalyzerEvent anaEvent = null;
+        if (PanoplyTraceLogger.on) anaEvent = PanoplyTraceLogger.logPanoplyObjectCreated(this);
 
         String ifacestr = SpherePrefs.getProperty("AdvertisementInterface");
         //if(Debug.on) Debug.println("AdvertisementInterface: " + ifacestr + "********************************************************************************************************");
@@ -54,7 +57,7 @@ public class AdvertisementManager implements Runnable {
                     iface = (AdvertisementInterface) interfaceClass.newInstance();
                     iface.setDoorman(dm);
                     this.addAndStartAdvertisementInterface(iface);
-                    
+                    if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(iface, this, anaEvent);          
                 } catch (ClassNotFoundException e) {
                     // TODO Auto-generated catch block
                     e.printStackTrace();
@@ -68,8 +71,8 @@ public class AdvertisementManager implements Runnable {
             }
         }
         if(Debug.on) Debug.println("AdvertisementManager",Debug.INFO,"Starting thread");
-    admgr = new Thread(this,"AdvertisementManager");
-    admgr.start();
+	    admgr = new Thread(this,"AdvertisementManager");
+	    admgr.start();
     }
     
     public void run() {
@@ -106,7 +109,7 @@ public class AdvertisementManager implements Runnable {
 			}
             
         }
-        }
+	}
         
 
     /***************************************************************************
