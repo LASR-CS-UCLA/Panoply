@@ -819,9 +819,10 @@ class Controller_old
 			}
 			return reply;
 		}
-		
+        // Effectively else condition below, since there is a 'return' at the end of the 'if' above.
 		if(res.count >= 0)
 		{
+            //System.out.println("REQUEST RECV: " + query + res);
 			for(int i=0;i<req.numberOfEntries();i++)
 			{
 				if(req.getOption(ids[i]) == null || (req.getOption(ids[i])).equals("r"))
