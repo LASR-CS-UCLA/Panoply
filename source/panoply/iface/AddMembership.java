@@ -11,6 +11,7 @@ package panoply.iface;
 import panoply.event.*;
 import panoply.iface.*;
 import panoply.sphere.*;
+import panoply.apps.analyzer.*;
 
 /**
  * @author kfe
@@ -23,6 +24,8 @@ public class AddMembership extends SphereApp {
     public AddMembership(String args[]) {
         super();
         initialize(this);
+
+		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(this);
         //setSphereApp(this);
     }
     
