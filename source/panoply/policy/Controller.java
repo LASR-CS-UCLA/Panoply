@@ -1853,8 +1853,23 @@ public class Controller
                             String statement = null;
                             if((statement = action(stmt)) != null)
                             {
-                                statement = "permitted(" + off.getSrc() + ",action(" + statement + "))";
-                                pEngine.addStatement(statement);
+                                //statement = "permitted(" + off.getSrc() + ",action(" + statement + "))";
+                                //pEngine.addStatement(statement);
+                                Compound c = (Compound) Util.textToTerm("action(" + statement + ")");
+                                if(c.arity() > 0)
+                                {
+                                    String mode = c.arg(1).toString();
+                                    if(mode.equals("order"))
+                                    {
+                                        statement = "action(" + off.getSrc() + "," + statement + ")";
+                                        pEngine.addStatement(statement);
+                                    }
+                                    if(mode.equals("permission"))
+                                    {
+                                        statement = "permitted(" + off.getSrc() + ",action(" + statement + "))";
+                                        pEngine.addStatement(statement);
+                                    }
+                                }
                             }
                             else if((statement = possession(stmt)) != null)
                             {
