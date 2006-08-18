@@ -394,18 +394,26 @@ public class VoucherManager extends EventReceiver implements Runnable
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         ObjectOutputStream oos = new ObjectOutputStream (baos);
         oos.writeObject(new Integer(1));
+        oos.flush();
+        oos.reset();
         if(spname == null)
             oos.writeObject("");
         else
             oos.writeObject(spname);
+        oos.flush();
+        oos.reset();
         if(mac == null)
             oos.writeObject("");
         else
             oos.writeObject(mac);
+        oos.flush();
+        oos.reset();
         if(essid == null)
             oos.writeObject("");
         else
             oos.writeObject(essid);
+        oos.flush();
+        oos.reset();
         if(wpaKey == null)
         {
             byte[] b = new byte[0];
@@ -413,18 +421,26 @@ public class VoucherManager extends EventReceiver implements Runnable
         }
         else
             oos.writeObject(wpaKey);
+        oos.flush();
+        oos.reset();
         if(joinid == null)
             oos.writeObject("");
         else
             oos.writeObject(joinid);
+        oos.flush();
+        oos.reset();
         if(relevantapps == null)        // A series of Strings separated by a delimited (":")
             oos.writeObject("");
         else
             oos.writeObject(relevantapps);
+        oos.flush();
+        oos.reset();
         if(usertext == null)
             oos.writeObject("");
         else
             oos.writeObject(usertext);
+        oos.flush();
+        oos.reset();
         v.appendSubField(VoucherOptions.NETWORK,baos.toByteArray());
     }
     
@@ -441,14 +457,20 @@ public class VoucherManager extends EventReceiver implements Runnable
                 oos.writeObject("");
             else
                 oos.writeObject(spname[i]);
+            oos.flush();
+            oos.reset();
             if(mac == null || mac[i] == null)
                 oos.writeObject("");
             else
                 oos.writeObject(mac[i]);
+            oos.flush();
+            oos.reset();
             if(essid == null || essid[i] == null)
                 oos.writeObject("");
             else
                 oos.writeObject(essid[i]);
+            oos.flush();
+            oos.reset();
             if(wpaKey == null || wpaKey[i] == null)
             {
                 byte[] b = new byte[0];
@@ -456,18 +478,26 @@ public class VoucherManager extends EventReceiver implements Runnable
             }
             else
                 oos.writeObject(wpaKey[i]);
+            oos.flush();
+            oos.reset();
             if(joinid == null || joinid[i] == null)
                 oos.writeObject("");
             else
                 oos.writeObject(joinid[i]);
+            oos.flush();
+            oos.reset();
             if(relevantapps == null || relevantapps[i] == null)     // A series of Strings separated by a delimited (":")
                 oos.writeObject("");
             else
                 oos.writeObject(relevantapps);
+            oos.flush();
+            oos.reset();
             if(usertext == null || usertext[i] == null)
                 oos.writeObject("");
             else
                 oos.writeObject(usertext[i]);
+            oos.flush();
+            oos.reset();
         }
         v.appendSubField(VoucherOptions.NETWORK,baos.toByteArray());
     }
@@ -791,6 +821,8 @@ public class VoucherManager extends EventReceiver implements Runnable
             FileOutputStream fos = new FileOutputStream(dir + v.getClass().getSimpleName() + ":" + name,true);
             ObjectOutputStream oos = new ObjectOutputStream(fos);
             oos.writeObject(v);
+            oos.flush();
+            oos.reset();
             oos.close();
             fos.close();
             try{
@@ -854,16 +886,22 @@ public class VoucherManager extends EventReceiver implements Runnable
         {
             String mac = e.nextElement().toString();
             oos.writeObject(mac);
+            oos.flush();
+            oos.reset();
             Vector spnames = networkSphereMap.get(mac);
             if(spnames == null || spnames.size() == 0)
             {
                 oos.writeObject("<SEP>");
+                oos.flush();
+                oos.reset();
                 continue;
             }
             for(int i=0;i<spnames.size();i++)
             {
                 String spname = spnames.elementAt(i).toString();
                 oos.writeObject(spname);
+                oos.flush();
+                oos.reset();
                 Vector vnames = sphereVoucherMap.get(spname);
                 if(vnames == null || vnames.size() == 0)
                 {
@@ -871,6 +909,8 @@ public class VoucherManager extends EventReceiver implements Runnable
                         oos.writeObject("<SEP>");
                     else
                         oos.writeObject("<SUB-SEP>");
+                    oos.flush();
+                    oos.reset();
                     continue;
                 }
                 for(int j=0;j<vnames.size();j++)
@@ -879,6 +919,8 @@ public class VoucherManager extends EventReceiver implements Runnable
                     if(!(writtenVouchers.contains(vname)))
                     {
                         oos.writeObject(vname);
+                        oos.flush();
+                        oos.reset();
                         writtenVouchers.addElement(vname);
                     }
                 }
@@ -886,6 +928,8 @@ public class VoucherManager extends EventReceiver implements Runnable
                     oos.writeObject("<SEP>");
                 else
                     oos.writeObject("<SUB-SEP>");
+                oos.flush();
+                oos.reset();
             }
         }
         oos.close();
