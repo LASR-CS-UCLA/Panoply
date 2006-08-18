@@ -8,8 +8,10 @@ import panoply.event.DiscoveryControl;
 import panoply.event.DiscoveryEvent;
 import panoply.utils.NetworkMessage;
 import panoply.utils.debug.Debug;
+import panoply.event.EventSender;
+import panoply.apps.analyzer.*;
 
-public class MulticastDiscovery implements DiscoveryInterface {
+public class MulticastDiscovery extends EventSender implements DiscoveryInterface {
 	Doorman dm;
 	Thread discthread;
 
@@ -24,6 +26,7 @@ public class MulticastDiscovery implements DiscoveryInterface {
         try  {
             group = InetAddress.getByName(MC_SPHERE_GROUP);
             s = new MulticastSocket(MC_SPHERE_PORT);
+    		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(this);
             //s.joinGroup(group);
 
         } catch (UnknownHostException e)  {
@@ -62,7 +65,7 @@ public class MulticastDiscovery implements DiscoveryInterface {
 					de = new DiscoveryEvent();
 					de.setAttachment(new NetworkMessage(recv));
 					de.setFlags(getFlags());
-					dm.queueEvent(de);
+					sendMyEvent(de);
 
                 } catch (java.net.SocketTimeoutException ste) {
 					continue;
@@ -81,6 +84,7 @@ public class MulticastDiscovery implements DiscoveryInterface {
 
 	public void setDoorman(Doorman dm) {
 		this.dm = dm;
+		setOutgoingEventHandler(dm);
 	}
 
 	public void startDiscovery() {
