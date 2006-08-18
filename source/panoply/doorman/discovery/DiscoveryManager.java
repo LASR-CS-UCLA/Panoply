@@ -8,18 +8,18 @@ package panoply.doorman.discovery;
 
 import java.util.*;
 
-
-
 import panoply.doorman.*;
 import panoply.event.ConnectivityUpdate;
 import panoply.event.*;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
 
+import panoply.apps.analyzer.*;
+
 /**
  * @author kfe
  */
-public class DiscoveryManager implements Runnable {
+public class DiscoveryManager extends EventSender implements Runnable {
     Doorman dm;
     ArrayList discoveryifs;
     Thread discmgr;
@@ -30,7 +30,11 @@ public class DiscoveryManager implements Runnable {
 	
     public DiscoveryManager(Doorman dm) {
         this.dm = dm;
-        discoveryifs = new ArrayList();         
+		setOutgoingEventHandler(dm);		// where all outgoing event will be sent to
+        discoveryifs = new ArrayList();        
+        
+        PanoplyAnalyzerEvent anaEvent = null;
+        if (PanoplyTraceLogger.on) anaEvent = PanoplyTraceLogger.logPanoplyObjectCreated(this); 
 
         String ifacestr = SpherePrefs.getProperty("DiscoveryInterface");
         if(Debug.on) Debug.println("DiscoveryInterface: " + ifacestr);
@@ -52,7 +56,7 @@ public class DiscoveryManager implements Runnable {
                     iface = (DiscoveryInterface) interfaceClass.newInstance();
                     iface.setDoorman(dm);
                     this.addAndStartDiscoveryInterface(iface);
-                    
+                    if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(iface, this, anaEvent);                     
                 } catch (ClassNotFoundException e) {
                     e.printStackTrace();
                 } catch (InstantiationException e) {
@@ -63,8 +67,8 @@ public class DiscoveryManager implements Runnable {
             }
         }
         if(Debug.on) Debug.println("DiscoveryManager: starting thread");
-    discmgr = new Thread(this,"DiscoveryManager");
-    discmgr.start();
+	    discmgr = new Thread(this,"DiscoveryManager");
+	    discmgr.start();
     }
     
 	public void changeToAggressive() {
@@ -99,7 +103,7 @@ public class DiscoveryManager implements Runnable {
 				if(dm.sif.isBound &&  hasroute  && !paused && routeavail) {
                     if(!hasconnection) { //transition from disconnected to connected
 						if(Debug.on) Debug.println("DiscoveryManager: Acquired connectivity.");
-                        dm.queueEvent(new ConnectivityUpdate(new EventSubType(EventSubType.SUCCESS)));
+                        sendMyEvent(new ConnectivityUpdate(new EventSubType(EventSubType.SUCCESS)));
                         hasconnection = true;
                         //stop();
                     }
@@ -119,7 +123,7 @@ public class DiscoveryManager implements Runnable {
                     if(dm.findconnections && !paused) { 
                         
                         if(Debug.on) Debug.println("DiscoveryManager: requesting connectivity update");
-                        dm.queueEvent(new ConnectivityUpdate(new EventSubType(EventSubType.REQUEST)));
+                        sendMyEvent(new ConnectivityUpdate(new EventSubType(EventSubType.REQUEST)));
                         start(DiscoveryControl.PHY);
                     }
 					

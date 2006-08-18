@@ -61,7 +61,7 @@ public class Doorman extends EventReceiver implements Runnable {
 		eventQueue = new PriorityBlockingQueue(100); // thread safe event
 														// queue
 		sm = spheremgr; // setup sphere manager reference
-		setOutgoingEventHandler(sm);
+		setOutgoingEventHandler(sm);				// where all outgoing event will be sent to
 		Event registryevent = new Event(); // create registry event so we get
 											// our events
 		registryevent.setType(EventType.EVENT);
