@@ -25,7 +25,7 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface {
 
 	PriorityBlockingQueue<Event> eventQueue;
 	Doorman dm; //handle to external interface
-	EventSender eventSender;
+	EventSender eventSender = null;
 	boolean running = false;
 	BeaconMeasurement lastMeasurement;
 	long scanfreq;
