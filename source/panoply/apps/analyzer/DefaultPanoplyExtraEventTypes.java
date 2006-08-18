@@ -57,4 +57,19 @@ public final class DefaultPanoplyExtraEventTypes {
 			PanoplyAnalyzerEvent.PANOPLY_EVENT,
 			"UDPBeaconEmitAd"
 			}); 
+	
+	public static final AnalyzerEventType PANOPLY_WIFI_START_DISCOVERY = new AnalyzerEventType(new String[]{
+			PanoplyAnalyzerEvent.PANOPLY_EVENT,
+			"WifiStartDiscovery"
+			}); 
+	
+	public static final AnalyzerEventType PANOPLY_WIFI_STOP_DISCOVERY = new AnalyzerEventType(new String[]{
+			PanoplyAnalyzerEvent.PANOPLY_EVENT,
+			"WifiStartDiscovery"
+			}); 
+	
+	public static final AnalyzerEventType PANOPLY_WIFI_MEASUREMENT = new AnalyzerEventType(new String[]{
+			PanoplyAnalyzerEvent.PANOPLY_EVENT,
+			"WifiMeasurement"
+			}); 
 }
