@@ -85,7 +85,7 @@ action(run,Prog,Result) :-
 	delete_file(TF).
 
 action(play,File) :-
-	atom_concat('mplayer ',F,C),
+	atom_concat('mplayer ',File,C),
 	shell(C,0).
 
 send_event(EventType,EventSubType,UserType) :-

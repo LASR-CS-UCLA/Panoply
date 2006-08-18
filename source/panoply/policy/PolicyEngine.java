@@ -389,6 +389,12 @@ class PolicyEngine
            pred.equals("true") ||
            pred.equals("false") ||
            pred.equals("arg") ||
+           pred.equals("atom_concat") ||
+           pred.equals("open") ||
+           pred.equals("close") ||
+           pred.equals("delete_file") ||
+           pred.equals("get_char") ||
+           pred.equals("shell") ||
            pred.equals("jpl_new") ||
            pred.equals("jpl_call")
            )
