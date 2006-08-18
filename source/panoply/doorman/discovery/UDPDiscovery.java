@@ -9,8 +9,10 @@ import panoply.event.DiscoveryControl;
 import panoply.event.DiscoveryEvent;
 import panoply.utils.NetworkMessage;
 import panoply.utils.debug.Debug;
+import panoply.event.EventSender;
+import panoply.apps.analyzer.*;
 
-public class UDPDiscovery implements DiscoveryInterface {
+public class UDPDiscovery extends EventSender implements DiscoveryInterface {
 	Doorman dm;
 	DatagramSocket s = null;
     public static int BC_SPHERE_PORT = 5570;
@@ -23,6 +25,7 @@ public class UDPDiscovery implements DiscoveryInterface {
         try  {
             s = new DatagramSocket(BC_SPHERE_PORT);
             s.setBroadcast(true);
+    		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(this);
 
        } catch (IOException e)  {
             e.printStackTrace();
@@ -64,7 +67,7 @@ public class UDPDiscovery implements DiscoveryInterface {
 					de = new DiscoveryEvent();
 					de.setAttachment(new NetworkMessage(recv));
 					de.setFlags(getFlags());
-					dm.queueEvent(de);
+					sendMyEvent(de);
 
                 } catch (java.net.SocketTimeoutException ste) {
 					continue;
@@ -79,6 +82,7 @@ public class UDPDiscovery implements DiscoveryInterface {
 
 	public void setDoorman(Doorman dm) {
 		this.dm = dm;
+		setOutgoingEventHandler(dm);
 	}
 
 	public void startDiscovery() {
