@@ -754,14 +754,24 @@ class PolicyEngine
 
 	String removeWhiteSpaces(String s)
 	{
-	    // Check only for spaces and tabs.
+	    // Check only for spaces, tabs, and newlines.
 	    String ret = "";
 	    char c[] = new char[1];
+        char prev = ' ';
+        boolean withinConstant = false;
 	    for(int i=0;i<s.length();i++)
 	    {
 	        c[0] = s.charAt(i);
-	        if(c[0] != ' ' && c[0] != '\t')
+	        if((c[0] != ' ' && c[0] != '\t' && c[0] != '\n') || withinConstant)
 	            ret = ret + new String(c);
+            if(c[0] == '\'' && prev != '\\')
+            {
+                if(withinConstant)
+                    withinConstant = false;
+                else
+                    withinConstant = true;
+            }
+            prev = c[0];
 	    }
 	    return ret;
 	}
