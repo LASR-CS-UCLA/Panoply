@@ -1175,217 +1175,178 @@ public class Controller
 
 		String query;
         QueryResult res;
-        //query = generateLocalQuery(req,-1);
-		//res = pEngine.queryResult("",query);
         int[] ids = req.entryIDs();
-		//if(res.count == -1)
-		//{
-			String rqent[] = req.entries();
-			for(int i=0;i<req.numberOfEntries();i++)
+		String rqent[] = req.entries();
+		for(int i=0;i<req.numberOfEntries();i++)
+		{
+            // Parse 'extra'; check for strings and append them with colon delimiters
+            Vector rex = req.extras(ids[i]);
+            String rq = rqent[i];
+            for(int j=0;j<rex.size();j++)
+            {
+                Object re = rex.elementAt(j);
+                if(re instanceof String)
+                    rq = rq + Constants.DELIM + re.toString();
+                else if(re instanceof Vector)
+                	rq = rq + Constants.DELIM + ((Vector) re).elementAt(0);
+            }
+			queueRequest(rq,ids[i],-1,RECV);
+			setReqStatus(ids[i],"",RECV);
+		}
+		Hashtable ht = new Hashtable();
+		//ht.put(Constants.SPHEREVAR, req.getSrc());
+        ht.put(Constants.SPHEREVAR, reply.getDst());
+		for(int i=0;i<req.numberOfEntries();i++)
+		{
+			query = generateLocalQuery(req,i);
+			res = pEngine.queryResult("",query);
+            //System.out.println("Controller: Service request query=" + query + " ; " + res.count);
+			if(res.count == -1)
 			{
-                // Parse 'extra'; check for strings and append them with colon delimiters
-                Vector rex = req.extras(ids[i]);
-                String rq = rqent[i];
-                for(int j=0;j<rex.size();j++)
-                {
-                    Object re = rex.elementAt(j);
-                    if(re instanceof String)
-                        rq = rq + Constants.DELIM + re.toString();
-                    else if(re instanceof Vector)
-                    	rq = rq + Constants.DELIM + ((Vector) re).elementAt(0);
-                }
-				queueRequest(rq,ids[i],-1,RECV);
-				setReqStatus(ids[i],"",RECV);
-			}
-			Hashtable ht = new Hashtable();
-			//ht.put(Constants.SPHEREVAR, req.getSrc());
-            ht.put(Constants.SPHEREVAR, reply.getDst());
-			for(int i=0;i<req.numberOfEntries();i++)
-			{
-				query = generateLocalQuery(req,i);
-				res = pEngine.queryResult("",query);
-                //System.out.println("Controller: Service request query=" + query + " ; " + res.count);
-				if(res.count == -1)
-				{
-				    if(((String)req.getOption(ids[i])).equals("q"))
-						setReqStatus(ids[i],"false",RECV);
-				    else
-				    {
-						/* Some possibilities; make alternative offer, or
-						 * send what policy caused conflict (reason why request wasn't satisfied), or
-						 * send a request for something that will satisfy the policy, or
-						 * say cannot satisfy.
-						 *   OR
-						 * Offer only when it can completely be satisfied or there is alternative
-						 * else propose counter request or inform about policy, depending on privacy requirements
-						 */
-						String reqStr = makeQuery(rqent[i]);
-						Vector st = new Vector(0,1);
-                        
-                        /* First check if we know enough about this request and can satisfy it before trying to satisfy it.
-                         * Use extras from the received message to make this judgement.
-                         */
-                        Vector rex = req.extras(ids[i]);
-                        String support = "";
-                        for(int j=0;j<rex.size();j++)
+			    if(((String)req.getOption(ids[i])).equals("q"))
+					setReqStatus(ids[i],"false",RECV);
+			    else
+			    {
+					/* Some possibilities; make alternative offer, or
+					 * send what policy caused conflict (reason why request wasn't satisfied), or
+					 * send a request for something that will satisfy the policy, or
+					 * say cannot satisfy.
+					 *   OR
+					 * Offer only when it can completely be satisfied or there is alternative
+					 * else propose counter request or inform about policy, depending on privacy requirements
+					 */
+					String reqStr = makeQuery(rqent[i]);
+					Vector st = new Vector(0,1);
+                    
+                    /* First check if we know enough about this request and can satisfy it before trying to satisfy it.
+                     * Use extras from the received message to make this judgement.
+                     */
+                    Vector rex = req.extras(ids[i]);
+                    String support = "";
+                    for(int j=0;j<rex.size();j++)
+                    {
+                        Object re = rex.elementAt(j);
+                        if(re instanceof String)
                         {
-                            Object re = rex.elementAt(j);
-                            if(re instanceof String)
+                            if(support.equals(""))
+                                support = re.toString();
+                            else
+                                support = support + "," + re.toString();
+                        }
+                        if(re instanceof Vector)
+                        {
+                            String desc = ((Vector) re).elementAt(0).toString();
+                            Object obj = ((Vector) re).elementAt(1);
+                            if((desc = checkSupportObject(desc,obj)) == null)
+                            {
+                                setReqStatus(ids[i],"false",RECV);
+                                appendMessage(ids[i],"It cannot satisfy " + desc,RECV);
+                                continue;
+                            }
+                            else
                             {
                                 if(support.equals(""))
-                                    support = re.toString();
+                                    support = desc;
                                 else
-                                    support = support + "," + re.toString();
+                                    support = support + "," + desc;
                             }
-                            if(re instanceof Vector)
-                            {
-                                String desc = ((Vector) re).elementAt(0).toString();
-                                Object obj = ((Vector) re).elementAt(1);
-                                if((desc = checkSupportObject(desc,obj)) == null)
-                                {
-                                    setReqStatus(ids[i],"false",RECV);
-                                    appendMessage(ids[i],"It cannot satisfy " + desc,RECV);
-                                    continue;
-                                }
-                                else
-                                {
-                                    if(support.equals(""))
-                                        support = desc;
-                                    else
-                                        support = support + "," + desc;
-                                }
-                            }
-                        }
-                        QueryResult supq = pEngine.queryResult("",support);
-                        if(supq.count < 0)
-                        {
-                            setReqStatus(ids[i],"false",RECV);
-                            appendMessage(ids[i],"It cannot satisfy " + support,RECV);
-                            continue;
-                        }
-                        
-						if(!privacyReq())
-						{	// Send policy
-							reply.setType(NegotiationMessageType.POLICY);
-							st = pEngine.computePolicies(localPolicy, reqStr);
-							// Convert 'st' to something ready to put in message and send
-						}
-						else
-						{	// Send counter request
-							reply.setType(NegotiationMessageType.REQUEST);
-							String pre = "";
-							if((pre = possession(rqent[i])) != null)
-							{
-								String poss = "possess("+pre+")";
-                                if(!support.equals(""))
-                                    poss = poss + "," + support;
-								QueryResult preq = pEngine.queryResult("",poss);
-								if(preq.count < 0)
-                                {
-									setReqStatus(ids[i],"false",RECV);
-                                    //appendMessage(ids[i],"It cannot satisfy " + getStoredRequest(ids[i],RECV),RECV);
-                                }
-                                //else if(preq.count == 0)
-								else
-									st = generateRequests(reqStr, ht, supq, reply.getDst(), ids[i]);
-									//st = pEngine.unsatisfiedPolicies(localPolicy, reqStr, ht);
-							}
-							else if(action(rqent[i]) != null)
-							{
-								int occ = reqStr.indexOf(",action");
-								String obey = reqStr.substring(0, occ);
-								String sobey = pEngine.unify(obey, ht, null);
-								QueryResult oreq = pEngine.queryResult("", sobey);
-								if(oreq.count < 0)
-									st = generateRequests(obey, ht, supq, reply.getDst(), ids[i]);
-								else
-								{
-									String act = reqStr.substring(occ+1);
-									st = generateRequests(act, ht, supq, reply.getDst(), ids[i]);
-								}
-							}
-							else
-								st = generateRequests(reqStr, ht, supq, reply.getDst(), ids[i]);
-						}
-						if(st.size() == 0)
-						{
-							setReqStatus(ids[i],"false",RECV);
-                            appendMessage(ids[i],"It cannot satisfy " + getStoredRequest(ids[i],RECV),RECV);
-							continue;
-						}
-						for(int j=0;j<st.size();j++)
-						{
-                            // Extract support string and put it as extra; change rmade to be the first token
-							String rmade = (st.elementAt(j)).toString();
-                            StringTokenizer rst = new StringTokenizer(rmade,Constants.DELIM);
-                            String reqmade = rst.nextToken();
-							int rnum = uniqueReqID(reqmade);
-							reply.addEntry(reqmade, rnum);
-                            if(queryPred(reqmade))
-                                reply.setOption("q", rnum);
-                            else
-                                reply.setOption("r", rnum);
-                            while(rst.hasMoreTokens())
-                            {
-                                Object osup = getSupportObject(rst.nextToken());
-                                if(osup != null)
-                                    reply.attachExtra(rnum, osup);
-                                // Try alternatives here in the 'else' part
-                                //reply.attachExtra(rnum, rst.nextToken());
-                            }
-                			// Since we are sending this request, we don't need to store object associations
-							queueRequest(rmade,rnum,ids[i],MADE);
-							setReqStatus(rnum,"",MADE);
-						}
-					}
-				}
-				// Can always queue these up since there is going to be at least one unsatisfiable request
-                if(res.count == 0)
-					setReqStatus(ids[i],"true",RECV);
-				if(res.count > 0)
-					setReqStatus(ids[i],res.result,RECV);
-			}
-			if(reply.numberOfEntries() == 0)
-			{
-				reply.setType(NegotiationMessageType.OFFER);
-				reply = clearOffersToMessage(reply);
-			}
-			return reply;
-		//}
-		// Effectively else condition below, since there is a 'return' at the end of the 'if' above.
-		/*if(res.count >= 0)
-		{
-            System.out.println("REQUEST RECV: " + query + res);
-			for(int i=0;i<req.numberOfEntries();i++)
-			{
-				if(req.getOption(ids[i]) == null || (req.getOption(ids[i])).equals("r"))
-                {
-					reply.addEntry("true", ids[i]);
-                    checkMemberRequest((req.entries())[i]);
-                    Vector v = req.extras(ids[i]);
-                    for(int j=0;j<v.size();j++)
-                    {
-                        Object o = v.elementAt(j);
-                        if(o instanceof String)
-                        {
-                            String s = o.toString();
-                            reply = handleExtra(reply,ids[i],s);
                         }
                     }
-                }
-				else if(((String)(req.getOption(ids[i]))).equals("q"))
-				{
-					QueryResult qr = pEngine.queryResult("",(req.entries())[i]);
-					// Instead of the following line, unify the result with the query and add as offer
-					reply.addEntry("",ids[i]);
-					reply.setOption(qr.result,ids[i]);
+                    QueryResult supq = pEngine.queryResult("",support);
+                    if(supq.count < 0)
+                    {
+                        setReqStatus(ids[i],"false",RECV);
+                        appendMessage(ids[i],"It cannot satisfy " + support,RECV);
+                        continue;
+                    }
+                    
+					if(!privacyReq())
+					{	// Send policy
+						reply.setType(NegotiationMessageType.POLICY);
+						st = pEngine.computePolicies(localPolicy, reqStr);
+						// Convert 'st' to something ready to put in message and send
+					}
+					else
+					{	// Send counter request
+						reply.setType(NegotiationMessageType.REQUEST);
+						String pre = "";
+						if((pre = possession(rqent[i])) != null)
+						{
+							String poss = "possess("+pre+")";
+                            if(!support.equals(""))
+                                poss = poss + "," + support;
+							QueryResult preq = pEngine.queryResult("",poss);
+							if(preq.count < 0)
+                            {
+								setReqStatus(ids[i],"false",RECV);
+                                //appendMessage(ids[i],"It cannot satisfy " + getStoredRequest(ids[i],RECV),RECV);
+                            }
+                            //else if(preq.count == 0)
+							else
+								st = generateRequests(reqStr, ht, supq, reply.getDst(), ids[i]);
+								//st = pEngine.unsatisfiedPolicies(localPolicy, reqStr, ht);
+						}
+						else if(action(rqent[i]) != null)
+						{
+							int occ = reqStr.indexOf(",action");
+							String obey = reqStr.substring(0, occ);
+							String sobey = pEngine.unify(obey, ht, null);
+							QueryResult oreq = pEngine.queryResult("", sobey);
+							if(oreq.count < 0)
+								st = generateRequests(obey, ht, supq, reply.getDst(), ids[i]);
+							else
+							{
+								String act = reqStr.substring(occ+1);
+								st = generateRequests(act, ht, supq, reply.getDst(), ids[i]);
+							}
+						}
+						else
+							st = generateRequests(reqStr, ht, supq, reply.getDst(), ids[i]);
+					}
+					if(st.size() == 0)
+					{
+						setReqStatus(ids[i],"false",RECV);
+                        appendMessage(ids[i],"It cannot satisfy " + getStoredRequest(ids[i],RECV),RECV);
+						continue;
+					}
+					for(int j=0;j<st.size();j++)
+					{
+                        // Extract support string and put it as extra; change rmade to be the first token
+						String rmade = (st.elementAt(j)).toString();
+                        StringTokenizer rst = new StringTokenizer(rmade,Constants.DELIM);
+                        String reqmade = rst.nextToken();
+						int rnum = uniqueReqID(reqmade);
+						reply.addEntry(reqmade, rnum);
+                        if(queryPred(reqmade))
+                            reply.setOption("q", rnum);
+                        else
+                            reply.setOption("r", rnum);
+                        while(rst.hasMoreTokens())
+                        {
+                            Object osup = getSupportObject(rst.nextToken());
+                            if(osup != null)
+                                reply.attachExtra(rnum, osup);
+                            // Try alternatives here in the 'else' part
+                            //reply.attachExtra(rnum, rst.nextToken());
+                        }
+            			// Since we are sending this request, we don't need to store object associations
+						queueRequest(rmade,rnum,ids[i],MADE);
+						setReqStatus(rnum,"",MADE);
+					}
 				}
-				else
-					reply.addEntry("",ids[i]);
 			}
+			// Can always queue these up since there is going to be at least one unsatisfiable request
+            if(res.count == 0)
+				setReqStatus(ids[i],"true",RECV);
+			if(res.count > 0)
+				setReqStatus(ids[i],res.result,RECV);
+		}
+		if(reply.numberOfEntries() == 0)
+		{
+			reply.setType(NegotiationMessageType.OFFER);
 			reply = clearOffersToMessage(reply);
 		}
-		return reply;*/
+		return reply;
 	}
 
     public NegotiationMessage handleExtra(NegotiationMessage nm, int id, String req, String ext)

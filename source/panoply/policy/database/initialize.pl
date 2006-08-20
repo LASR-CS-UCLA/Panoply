@@ -80,7 +80,13 @@ action(run,Prog,Result) :-
 	atom_concat(C1,TF,C),
 	shell(C),
 	open(TF,read,Stream),
-	readFile(Stream,Result),
+	readFile(Stream,Result1),
+	string_length(Result1,L),
+	((L>0 -> 
+		(L1 is L-1,
+		sub_string(Result1,0,L1,1,Result))) ;
+	 (L==0 -> 
+		(Result=''))),
 	close(Stream),
 	delete_file(TF).
 
