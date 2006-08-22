@@ -67,6 +67,7 @@ public class EventProcessor implements Runnable {
         }
         );         //register for event registrations
         epthread = new Thread(this,"EventProcessor"); //create and start our thread
+		epthread.setPriority(Thread.MAX_PRIORITY);
         epthread.start();
     }
     
