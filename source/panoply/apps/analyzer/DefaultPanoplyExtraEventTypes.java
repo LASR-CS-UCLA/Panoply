@@ -1,6 +1,5 @@
 package panoply.apps.analyzer;
 
-import panoply.network.PanoplyNetworkInterface;
 import analyzer.event.*;
 
 public final class DefaultPanoplyExtraEventTypes {
@@ -73,8 +72,22 @@ public final class DefaultPanoplyExtraEventTypes {
 			"WifiMeasurement"
 			}); 
 	
+	public static final AnalyzerEventType PANOPLY_COMMAND_LINE_IF(String command){
+		if (command==null) command = "";
+		return new AnalyzerEventType(new String[]{
+				PanoplyAnalyzerEvent.PANOPLY_EVENT,
+				"CommandLineIF",
+				command
+				}); 
+	}
+	
 	public static final AnalyzerEventType PANOPLY_SEND_CMD_LINE_TO_APP = new AnalyzerEventType(new String[]{
 			PanoplyAnalyzerEvent.PANOPLY_EVENT,
 			"SendCmdLineToApp"
 			}); 
+	
+	public static final AnalyzerEventType PANOPLY_OBJECT_CREATION = new AnalyzerEventType(new String[] {
+			PanoplyAnalyzerEvent.PANOPLY_EVENT, 
+			AnalyzerEventType.OBJECT_CREATION_EVENT
+			});
 }

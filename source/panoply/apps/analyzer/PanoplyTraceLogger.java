@@ -133,10 +133,34 @@ public class PanoplyTraceLogger extends TraceLogger{
      */
     static public void logPanoplyEventForwarding(
     		panoply.event.Event panoplyEvent,	// the event
-    		Object sender,						// sender (normally "this") 
+    		Object forwarder,					// forwarder of this event 
     		Object receiver						// receiver (next hop/receiver in the chain)
     		) {
-    	logPanoplyEvent(panoplyEvent, null, sender, receiver, AnalyzerEvent.EVENTSTATUS_SENDING);
+    	logPanoplyEvent(panoplyEvent, null, forwarder, receiver, AnalyzerEvent.EVENTSTATUS_SENDING);
+    }
+    
+    /**
+     * Log "a panoply event is received"
+     * Thread safe 
+     *  
+     * @param eventtype			type of the event
+     * @param forwarder			forwarder of this event
+     * @param receiver			receiver of this event
+     * @param conditionEvent	the event that triggered panoplyEvent (null if not known)
+     */
+    static public void logPanoplyEventForwarding(
+    		AnalyzerEventType eventtype,		// the event type
+    		Object forwarder,					// forwarder of this event 
+    		Object receiver,					// receiver (next hop/receiver in the chain)
+    		AnalyzerObject conditionEvent		// the condition event that triggered panoplyEvent
+    		) {
+    	logPanoplyExtraEvent(eventtype,			// event type
+    			null,							// unknown creator
+    			forwarder,						// forwarder of this event
+    			receiver,						// receiver of the event
+    			AnalyzerEvent.EVENTSTATUS_SENDING,
+    			conditionEvent					// the event that triggered panoplyEvent (null if not known)
+    			);
     }
     
 
@@ -175,30 +199,12 @@ public class PanoplyTraceLogger extends TraceLogger{
     }
 	
     /**
-     * Log a PanoplyEvent (that is received)
+     * Log "a panoply event is received"
      * Thread safe 
-     * This action will be logged into file immediately
-     * If you know the sender, please use other logPanoplyEventRecv and provide the sender, if
-     * not, you this method
-     *  
-     * @param panoplyEvent	the event received
-     * @param receiver	the receiver of this event (normally "this")
      * 
-     */
-    static public void logPanoplyEventRecved(panoply.event.Event panoplyEvent, Object receiver) {
-    	logPanoplyEvent (panoplyEvent, null, null, receiver, AnalyzerEvent.EVENTSTATUS_RECVED);
-    }
-	
-    /**
-     * Log a PanoplyEvent (that is received)
-     * Thread safe 
-     * This action will be logged into file immediately
-     * If you know the sender, please use other logPanoplyEventRecv and provide the sender, if
-     * not, you this method
-     *  
-     * @param panoplyEvent	the event received
-     * @param receiver	the receiver of this event (normally "this")
-     * 
+     * @param panoplyEvent:		event of panoply
+     * @param receiver:			receiver of this event
+     * @param conditionEvent:	the event that triggered panoplyEvent (null if not known)
      */
     static public void logPanoplyEventRecved(
     		panoply.event.Event panoplyEvent, 
@@ -207,6 +213,28 @@ public class PanoplyTraceLogger extends TraceLogger{
     		) {
     	logPanoplyEventWithPreCondition(panoplyEvent, null, null, receiver, 
     			AnalyzerEvent.EVENTSTATUS_RECVED, conditionEvent);
+    }
+	
+    /**
+     * Log "an extra event is received"
+     * Thread safe 
+     * 
+     * @param eventtype:		type of this extra event
+     * @param receiver:			receiver of this event
+     * @param conditionEvent:	the event that triggered panoplyEvent (null if not known)
+     */
+    static public void logPanoplyEventRecved(
+    		AnalyzerEventType eventtype, 
+    		Object receiver,
+    		AnalyzerObject conditionEvent		// the condition event that triggered panoplyEvent
+    		) {
+    	logPanoplyExtraEvent(eventtype,			// event type
+    			null,							// unknown creator
+    			null,							// unknown sender
+    			receiver,						// receiver of the event
+    			AnalyzerEvent.EVENTSTATUS_RECVED,
+    			conditionEvent					// the event that triggered panoplyEvent (null if not known)
+    			);
     }
 	
     /*
@@ -226,6 +254,28 @@ public class PanoplyTraceLogger extends TraceLogger{
     static public void logPanoplyEventProcessing(panoply.event.Event panoplyEvent, Object processor) {
     	logPanoplyEvent (panoplyEvent, null, null, processor, AnalyzerEvent.EVENTSTATUS_PROCESSING);
     }
+    
+    /**
+     * Log "an extra event is processing"
+     * Thread safe 
+     * 
+     * @param eventtype:		type of this extra event
+     * @param processor:		who processing this event
+     * @param conditionEvent:	the event that triggered panoplyEvent (null if not known)
+     */
+    static public void logPanoplyEventProcessing(
+    		AnalyzerEventType eventtype, 
+    		Object processor,
+    		AnalyzerObject conditionEvent		// the condition event that triggered panoplyEvent
+    		) {
+    	logPanoplyExtraEvent(eventtype,			// event type
+    			null,							// unknown creator
+    			null,							// unknown sender
+    			processor,						// receiver of the event
+    			AnalyzerEvent.EVENTSTATUS_PROCESSING,
+    			conditionEvent					// the event that triggered panoplyEvent (null if not known)
+    			);
+    }
 	
 
     /**
@@ -240,12 +290,7 @@ public class PanoplyTraceLogger extends TraceLogger{
     static public void logPanoplyEvent(panoply.event.Event panoplyEvent, 
     		Object creator, Object sender, 
     		Object receiver, long eventstatus) {
-    	if (!isActive) return;
-    	if (!isPanoplyEventLogAble(panoplyEvent)) return;
-    	
-    	checkAndLogRelation(panoplyEvent);
-    	PanoplyAnalyzerEvent e = new PanoplyAnalyzerEvent (panoplyEvent, creator, sender, receiver, eventstatus);
-    	TraceLogger.logEvent(e);
+    	logPanoplyEventWithPreCondition(panoplyEvent, creator, sender, receiver, eventstatus, (AnalyzerObject)null);
     }
 	
 

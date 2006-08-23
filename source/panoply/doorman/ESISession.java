@@ -67,7 +67,7 @@ public class ESISession extends EventSender implements Runnable {
             try {
                 je_query = (JoinEvent) ois.readObject(); 
                 SphereHandle us = (SphereHandle) je_query.getAttachment();
-                if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventRecved(je_query, this);
+                if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventRecved(je_query, this, null);
                 //TODO: determine if incoming supplicant will be allowed to
                 //advance to candidacy in the sphere
                 //
