@@ -3,6 +3,7 @@ package panoply.iface;
 import java.util.*;
 
 import panoply.sphere.SpherePrefs;
+import panoply.apps.analyzer.*;
 
 
 /**
@@ -14,7 +15,7 @@ import panoply.sphere.SpherePrefs;
  * Interface class and over-riding the <code>runInterface</code> method.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 
 public class Interface implements EventListener {
@@ -36,6 +37,7 @@ public class Interface implements EventListener {
          try {
             Class interfaceClass = Class.forName(interfaceName);
             iface = (Interface) interfaceClass.newInstance();
+            if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(iface, Thread.currentThread(), null);
          } catch (Exception e) {
             System.out.println("Failure loading interface: " + interfaceName);
             e.printStackTrace();

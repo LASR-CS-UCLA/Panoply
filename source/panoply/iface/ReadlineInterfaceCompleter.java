@@ -4,10 +4,13 @@ import java.util.Vector;
 import org.gnu.readline.ReadlineCompleter;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.SortedVector;
+import panoply.apps.analyzer.*;
 
 public class ReadlineInterfaceCompleter implements ReadlineCompleter {
 	SortedVector<String> commands;
 	public ReadlineInterfaceCompleter(SpherePrefs sp, String []cmds) {
+		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(this);
+		
 		Vector<String> v = sp.getCmds(); 
 		commands = new SortedVector();
 		for(int j = 0;j<v.size();j++)
