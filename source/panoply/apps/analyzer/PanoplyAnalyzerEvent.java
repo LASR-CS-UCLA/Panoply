@@ -160,7 +160,8 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 				}),	// globally unique analyzer event type for Panoply
 				panoplyEvent.getUniqueID().toString(), 		// unique in the context of panoply event
 				panoplyEvent.getTypeVal(), 			// type of event (in context of panoply event)
-				panoplyEvent.getSubTypeVal()		// type of sub event (in context of panoply event)
+				panoplyEvent.getSubTypeVal(),		// type of sub event (in context of panoply event)
+				null								// no content
 				);
 	}
 	
@@ -230,7 +231,8 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 				eventtype,							// globally unique analyzer-event-type for Panoply
 				(new UniqueID()).toString(), 		// unique in the context of panoply event
 				0, 			// N/A type of event (in context of panoply event)
-				0			// N/A type of sub event (in context of panoply event)
+				0,			// N/A type of sub event (in context of panoply event)
+				null
 				);
 		
 		return event;
