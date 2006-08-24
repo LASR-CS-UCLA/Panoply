@@ -20,7 +20,7 @@ public class ProbeInterface extends Interface {
    }
 
 	public ProbeInterface(InputStream in, PrintStream out) {
-		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(this);
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
 		this.in = new BufferedReader(new InputStreamReader(in));
 		this.out = out;
 	}
@@ -42,15 +42,15 @@ public class ProbeInterface extends Interface {
 		      out.flush();
 		      String s = in.readLine();
 		      
-				if (PanoplyTraceLogger.on) 
-					PanoplyTraceLogger.logPanoplyEventRecved(
+				if (PanoplyLogger.on) 
+					PanoplyLogger.logPanoplyEventRecved(
 							DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
 				
 		      if (s.equals("shutdown")) System.exit(0);
 		      
 		      else if (s.equals("threads")) {
-					if (PanoplyTraceLogger.on) 
-						PanoplyTraceLogger.logPanoplyEventProcessing(
+					if (PanoplyLogger.on) 
+						PanoplyLogger.logPanoplyEventProcessing(
 								DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
 			  
 				  Thread[] tarray = new Thread[100];
@@ -62,20 +62,20 @@ public class ProbeInterface extends Interface {
 		      }
 		      
 		      else if(s.startsWith("connect")) {
-					if (PanoplyTraceLogger.on) 
-						PanoplyTraceLogger.logPanoplyEventProcessing(
+					if (PanoplyLogger.on) 
+						PanoplyLogger.logPanoplyEventProcessing(
 								DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
 		          String sphereaddr = s.replaceAll("connect","");
 	              Network spherenet = new Network(sphereaddr);
 	              JoinEvent je = new JoinEvent(spherenet);
 	              assert(sa != null);
 	              assert(je != null);
-	              if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventSending(je, this, sa);
+	              if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(je, this, sa);
 	              sa.queueEvent(je);
 		      }
 	          else if(s.startsWith("probe")) {
-				if (PanoplyTraceLogger.on) 
-					PanoplyTraceLogger.logPanoplyEventProcessing(
+				if (PanoplyLogger.on) 
+					PanoplyLogger.logPanoplyEventProcessing(
 							DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
 	              String rest = s.substring(5);
 	              StringTokenizer st = new StringTokenizer(rest," ");
@@ -85,15 +85,15 @@ public class ProbeInterface extends Interface {
 	              Event e = new Event(new EventType(EventType.APPLICATION), new EventSubType(EventSubType.START));
 	              e.setUserType("CommunityProbeStart");
 	              e.setAttachment(spherenet);      
-	              if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventSending(e, this, sa);
+	              if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(e, this, sa);
 	              sa.queueEvent(e);
 	          }  else if(s.startsWith("stopprobe")) {
-				if (PanoplyTraceLogger.on) 
-					PanoplyTraceLogger.logPanoplyEventProcessing(
+				if (PanoplyLogger.on) 
+					PanoplyLogger.logPanoplyEventProcessing(
 							DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
 	              Event e = new Event(new EventType(EventType.APPLICATION), new EventSubType(EventSubType.START));
 	              e.setUserType("CommunityProbeStop");
-	              if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventSending(e, this, sa);
+	              if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(e, this, sa);
 	              sa.queueEvent(e);
 	          }	
 	      }	  

@@ -3,12 +3,7 @@
 package panoply.event;
 
 
-import java.util.EventListener;
-
-import panoply.apps.analyzer.PanoplyTraceLogger;
-import panoply.sphere.SphereID;
-import panoply.utils.debug.*;
-import analyzer.trace.*;
+import panoply.apps.analyzer.PanoplyLogger;
 
 
 /**
@@ -24,7 +19,7 @@ public abstract class EventReceiver extends EventSender  {
 	
 	public int getType() { return SPHERE_COMPONENT; } 
     public void queueEvent(Event evt) {
-    	if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventRecved (evt, this, null);
+    	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved (evt, this, null);
     }
     public abstract int[] getEventInterest();
     public abstract String[] getUserInterest();

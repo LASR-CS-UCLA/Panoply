@@ -31,7 +31,7 @@ public class ESISocketListener implements Runnable {
 		dm = doorman;
         eslthread = new Thread(this,"ESISocketListener");
         eslthread.start();
-        if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(this);
+        if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
     }
 
 	public void run() {

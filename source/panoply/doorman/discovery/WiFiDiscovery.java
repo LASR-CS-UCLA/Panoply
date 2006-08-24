@@ -38,7 +38,7 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface {
 		System.setProperty("placelab.wifi_device",SpherePrefs.getProperty("NetworkInterface","eth1"));
 		eventSender = new EventSender();
 		PanoplyAnalyzerEvent anaEvent = null;
-		if (PanoplyTraceLogger.on) anaEvent = PanoplyTraceLogger.logPanoplyObjectCreated(this);
+		if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyObjectCreated(this);
 		wfs = new WiFiSpotter();
 		
 		try {
@@ -54,7 +54,7 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface {
 
 		wfdTimer = new Timer("WiFiTimer", true);
 		wfdTimer.scheduleAtFixedRate(this, 0, scanfreq);
-		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(wfdTimer, this, anaEvent);
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(wfdTimer, this, anaEvent);
 	}
 
 	public void setDoorman(Doorman dm) {
@@ -71,7 +71,7 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface {
 					lastMeasurement = null;
 					wfs.open();
 					running = true;
-					if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyExtraEvent(
+					if (PanoplyLogger.on) PanoplyLogger.logPanoplyExtraEvent(
 							DefaultPanoplyExtraEventTypes.PANOPLY_WIFI_START_DISCOVERY,
 							this,						// creator
 							this,						// sender
@@ -102,7 +102,7 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface {
 			lastMeasurement = null;
 
 			wfs.close();
-			if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyExtraEvent(
+			if (PanoplyLogger.on) PanoplyLogger.logPanoplyExtraEvent(
 					DefaultPanoplyExtraEventTypes.PANOPLY_WIFI_STOP_DISCOVERY,
 					this,						// creator
 					this,						// sender
@@ -126,7 +126,7 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface {
 										   "Getting measurements");
 				m = (BeaconMeasurement) wfs.getMeasurement();
 				
-				if (PanoplyTraceLogger.on) anaEvent = PanoplyTraceLogger.logPanoplyExtraEvent(
+				if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyExtraEvent(
 						DefaultPanoplyExtraEventTypes.PANOPLY_WIFI_MEASUREMENT,
 						wfs,						// creator
 						wfs,						// sender
@@ -147,7 +147,7 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface {
 			   lastMeasurement.numberOfReadings() == 0) { 
 				if(Debug.on) Debug.println(ModuleName, Debug.INFO,
 										   "Dropping empty measurement");
-				if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyExtraEvent(
+				if (PanoplyLogger.on) PanoplyLogger.logPanoplyExtraEvent(
 						DefaultPanoplyExtraEventTypes.PANOPLY_WIFI_MEASUREMENT,
 						wfs,						// creator
 						wfs,						// sender
@@ -164,7 +164,7 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface {
 				//return;
 			}
 			
-			if (PanoplyTraceLogger.on) anaEvent = PanoplyTraceLogger.logPanoplyExtraEvent(
+			if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyExtraEvent(
 					DefaultPanoplyExtraEventTypes.PANOPLY_WIFI_MEASUREMENT,
 					wfs,						// creator
 					wfs,						// sender

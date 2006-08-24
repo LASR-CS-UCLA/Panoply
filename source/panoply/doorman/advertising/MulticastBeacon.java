@@ -29,7 +29,7 @@ public class MulticastBeacon implements AdvertisementInterface {
 		try  {
 			 	group = InetAddress.getByName(MC_SPHERE_GROUP);
 	            s = new MulticastSocket(MC_SPHERE_PORT);
-	            if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(this);
+	            if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
 	            //s.joinGroup(group);
 	       } catch (IOException e)  {
 	            e.printStackTrace();
@@ -54,7 +54,7 @@ public class MulticastBeacon implements AdvertisementInterface {
 							try {
 								Thread.sleep(timetoemit);
 								emitAdvertisement(beacon);
-					            if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyExtraEvent(
+					            if (PanoplyLogger.on) PanoplyLogger.logPanoplyExtraEvent(
 										DefaultPanoplyExtraEventTypes.MULCAST_BEACON_EMIT_AD,
 										this,						// creator
 										this,						// sender

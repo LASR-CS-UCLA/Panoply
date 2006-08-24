@@ -25,7 +25,7 @@ public class AddMembership extends SphereApp {
         super();
         initialize(this);
 
-		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(this);
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
         //setSphereApp(this);
     }
     

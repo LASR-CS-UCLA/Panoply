@@ -120,7 +120,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		initialize(this);
 		setSphereApp(this);
 		setAppName(moduleName);
-		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(this);
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
 		eventQueue = new LinkedBlockingQueue();
 		EventMatcher ed = EventMatcher.createEventMatcher(new int[] {EventType.MEMBERSHIP}, new String[] {"MediaSuggestion","MediaSearch","MediaDelivery", "MediaControl"});            
         sendMyEvent (new RegistryEvent(ed));
@@ -218,7 +218,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 						//if(Debug.on) Debug.println(moduleName,Debug.INFO,"Woken from wait");
 					}
 				} else {
-					if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventProcessing(evt, this);
+					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(evt, this);
 					
 					if(evt.getTypeVal() == EventType.MEMBERSHIP) {
 						handleMembershipEvent(evt);
@@ -258,7 +258,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 			if(evt.getSubTypeVal() ==EventSubType.START) {}
 			else if(evt.getSubTypeVal() ==EventSubType.STOP) {}
 			else if(evt.getSubTypeVal() ==EventSubType.FORWARD) {
-				if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyExtraEvent(
+				if (PanoplyLogger.on) PanoplyLogger.logPanoplyExtraEvent(
 						DefaultPanoplyExtraEventTypes.SMART_PARTY_FADE_OUT_AUDIO,
 						this,	// creator
 						this, 	// sender
@@ -270,7 +270,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 			} else if(evt.getSubTypeVal() ==EventSubType.BACK) {
                 if(!previousSong.equals("None")) {
                     songs.addFirst(previousSong);
-    				if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyExtraEvent(
+    				if (PanoplyLogger.on) PanoplyLogger.logPanoplyExtraEvent(
     						DefaultPanoplyExtraEventTypes.SMART_PARTY_FADE_OUT_AUDIO,
     						this,	// creator
     						this, 	// sender
@@ -869,7 +869,7 @@ class AudioPlayingThread implements Runnable {
 		synchronized(this) {
 			if(isPlaying) {
 				if(Debug.on) Debug.println("AudioPlayingThread", Debug.INFO,"Fading out audio");
-				if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyExtraEvent(
+				if (PanoplyLogger.on) PanoplyLogger.logPanoplyExtraEvent(
 						DefaultPanoplyExtraEventTypes.SMART_PARTY_FADE_OUT_AUDIO,
 						this,	// creator
 						this, 	// sender

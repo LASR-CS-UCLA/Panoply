@@ -60,7 +60,7 @@ public class ExternalSphereInterface implements Runnable {
         this.sm = sm;
         this.password = sm.password;
 
-        if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(this);        
+        if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);        
        
         esithread = new Thread(this,"ESI");
         esithread.start();
@@ -118,7 +118,7 @@ public class ExternalSphereInterface implements Runnable {
 					esinet.setPort(SpherePrefs.getIntProperty("ESIPort",1066));
 					if(Debug.on) Debug.println("ExternalSphereInterface",Debug.INFO,"Rebinding to " + esinet.getGateway()+":"+esinet.getPort());
 					ss = bindServerSocket(ssfactory, esinet.getPort(),10,esinet.getGateway());
-					if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyExtraEvent(
+					if (PanoplyLogger.on) PanoplyLogger.logPanoplyExtraEvent(
 							DefaultPanoplyExtraEventTypes.PANOPLY_ESI_REBINDED,
 							this,						// creator
 							this,						// sender
@@ -216,7 +216,7 @@ public class ExternalSphereInterface implements Runnable {
         ssfactory = sslctx.getServerSocketFactory();    
 		
 		ss = bindServerSocket(ssfactory, esinet.getPort(),10,esinet.getGateway());
-		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyExtraEvent(
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyExtraEvent(
 				DefaultPanoplyExtraEventTypes.PANOPLY_ESI_REBINDED,
 				this,						// creator
 				this,						// sender
@@ -235,7 +235,7 @@ public class ExternalSphereInterface implements Runnable {
 		ss.setReuseAddress(true);
 		((SSLServerSocket) ss).setNeedClientAuth(true);
         
-		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyExtraEvent(
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyExtraEvent(
 				DefaultPanoplyExtraEventTypes.PANOPLY_ESI_SSL_INITIALIZED,
 				this,						// creator
 				null,						// sender

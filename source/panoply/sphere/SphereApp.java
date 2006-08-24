@@ -2,7 +2,7 @@
 
 import java.util.Hashtable;
 import analyzer.event.AnalyzerEvent;
-import panoply.apps.analyzer.PanoplyTraceLogger;
+import panoply.apps.analyzer.PanoplyLogger;
 import panoply.event.Event;
 import panoply.event.EventReceiver;
 import panoply.network.Network;
@@ -47,7 +47,7 @@ public abstract class SphereApp extends EventReceiver {
 		if (event!=null) {
 			event.setAppName(sphereappname);
 		}
-		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventSending(event, this, localsphere);
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(event, this, localsphere);
 		localsphere.queueEvent(event);
 	}
 	
@@ -56,8 +56,8 @@ public abstract class SphereApp extends EventReceiver {
 		if (sendEvent!=null) {
 			sendEvent.setAppName(sphereappname);
 		}
-		if (PanoplyTraceLogger.on) 
-			PanoplyTraceLogger.logPanoplyEventWithPreCondition(sendEvent, 
+		if (PanoplyLogger.on) 
+			PanoplyLogger.logPanoplyEventWithPreCondition(sendEvent, 
 					this, this, localsphere, AnalyzerEvent.EVENTSTATUS_SENDING, condEvent);
 		localsphere.queueEvent(sendEvent);		
 	}
@@ -68,7 +68,7 @@ public abstract class SphereApp extends EventReceiver {
 	 * @param event the newly created event to be send out/up
 	 */
 	public void sendMyEventAndFlush (Event event) {
-		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventSending(event, this, localsphere);
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(event, this, localsphere);
 		localsphere.queueEvent(event);
 		localsphere.flushEvents();
 	}

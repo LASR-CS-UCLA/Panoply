@@ -26,16 +26,16 @@ public class ReadlineInterface extends CommandLineInterface {
     
     public ReadlineInterface(InputStream in, PrintStream out) {
     	PanoplyAnalyzerEvent anaEvent = null;
-		if (PanoplyTraceLogger.on) anaEvent = PanoplyTraceLogger.logPanoplyObjectCreated(this);
+		if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyObjectCreated(this);
 		
 		sp = SpherePrefs.getInstance();
 		//this.in = new BufferedReader(nrenew InputStreamReader(in));
 		ReadlineInterfaceCompleter ric = new ReadlineInterfaceCompleter(sp,cmds);
-		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(ric, this, anaEvent);
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(ric, this, anaEvent);
 		
 		this.in = new BufferedReader(new ReadlineReader(SpherePrefs.getMainSphere().getSpherename()+"> ",ReadlineLibrary.GnuReadline));
 
-		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(this.in, this, anaEvent);
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this.in, this, anaEvent);
 		Readline.setCompleter(ric);
 		
 		this.out = out;

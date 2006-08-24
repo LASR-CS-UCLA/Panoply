@@ -7,7 +7,6 @@ package panoply.doorman;
 import java.net.*;
 import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
-import panoply.apps.analyzer.PanoplyTraceLogger;
 import panoply.doorman.discovery.*;
 import panoply.doorman.advertising.*;
 import panoply.event.*;
@@ -55,7 +54,7 @@ public class Doorman extends EventReceiver implements Runnable {
 	 *            with the sphere.
 	 */
 	public Doorman(SphereManager spheremgr) {
-		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(this);
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
 		
 		eventQueue = new PriorityBlockingQueue(100); // thread safe event
 														// queue
@@ -97,7 +96,7 @@ public class Doorman extends EventReceiver implements Runnable {
 	 */
 	protected void startESI() {
 		esi = new ExternalSphereInterface(this, sm);
-		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(esi, this, null);
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(esi, this, null);
 		esistarted = true;
 	}
 
@@ -127,7 +126,7 @@ public class Doorman extends EventReceiver implements Runnable {
 				}
 				continue;
 			} else {
-				if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventProcessing(evt, this);
+				if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(evt, this);
 				
 				if (Debug.on)
 					Debug.println("Doorman", Debug.DETAIL, "Processing event "
@@ -194,7 +193,7 @@ public class Doorman extends EventReceiver implements Runnable {
 											Debug.println("Doorman", Debug.INFO,"Trying to bring interface up.");
 										}
 										PanoplyNetworkInterface.upInterface(sif.ifname);
-										if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyExtraEvent(
+										if (PanoplyLogger.on) PanoplyLogger.logPanoplyExtraEvent(
 												DefaultPanoplyExtraEventTypes.PANOPLY_NET_IF_UP,
 												this,						// creator
 												this,						// sender
@@ -227,7 +226,7 @@ public class Doorman extends EventReceiver implements Runnable {
 											} else {
 												wf.SetWiFiParameters(je.getNetwork().networkName(),"");
 											}
-											if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyExtraEvent(
+											if (PanoplyLogger.on) PanoplyLogger.logPanoplyExtraEvent(
 													DefaultPanoplyExtraEventTypes.PANOPLY_WIFI_SETUP_FOO,
 													this,						// creator
 													this,						// sender
@@ -276,7 +275,7 @@ public class Doorman extends EventReceiver implements Runnable {
 											wf.setChan(1);
 											wf.SetWiFiParameters("panoply");
 
-											if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyExtraEvent(
+											if (PanoplyLogger.on) PanoplyLogger.logPanoplyExtraEvent(
 													DefaultPanoplyExtraEventTypes.PANOPLY_WIFI_SETUP_PANOPLY,
 													this,						// creator
 													this,						// sender
@@ -299,7 +298,7 @@ public class Doorman extends EventReceiver implements Runnable {
 										esi.rebind();
 										sm.rebind();
 										
-										if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyExtraEvent(
+										if (PanoplyLogger.on) PanoplyLogger.logPanoplyExtraEvent(
 												DefaultPanoplyExtraEventTypes.PANOPLY_DHCP_SUCCEED,
 												this,						// creator
 												this,						// sender
@@ -354,7 +353,7 @@ public class Doorman extends EventReceiver implements Runnable {
 							JoinThread jt = new JoinThread(joinmgr,
 									new SphereHandle(je.getNetwork()));
 							new Thread(jt,"JoinThread " + je.getNetwork().getGateway().getHostAddress()).start();
-							if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(jt, this, je);
+							if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(jt, this, je);
 							
 							continue;
 						}

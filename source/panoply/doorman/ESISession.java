@@ -39,7 +39,7 @@ public class ESISession extends EventSender implements Runnable {
         sock = ss;	
         dm = doorman;
         setOutgoingEventHandler(dm);
-        if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(this);
+        if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
 		if(Debug.on) Debug.println(moduleName,Debug.INFO,"Got connection from " + sock.getInetAddress().getHostAddress());
     }
     
@@ -54,7 +54,7 @@ public class ESISession extends EventSender implements Runnable {
         }
         //if(Debug.on) Debug.println("ESISession: SSL handshake completed.");
         
-        if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyExtraEvent(
+        if (PanoplyLogger.on) PanoplyLogger.logPanoplyExtraEvent(
         		DefaultPanoplyExtraEventTypes.PANOPLY_ESI_SESSION_SOCK_HANDSHAKE, 
         		this, this, sock, PanoplyAnalyzerEvent.EVENTSTATUS_PROCESSED, null);
         
@@ -67,7 +67,7 @@ public class ESISession extends EventSender implements Runnable {
             try {
                 je_query = (JoinEvent) ois.readObject(); 
                 SphereHandle us = (SphereHandle) je_query.getAttachment();
-                if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventRecved(je_query, this, null);
+                if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(je_query, this, null);
                 //TODO: determine if incoming supplicant will be allowed to
                 //advance to candidacy in the sphere
                 //
@@ -113,7 +113,7 @@ public class ESISession extends EventSender implements Runnable {
                 dm.acquiredCandidate(addr, je_query);
                 
                 //push event out to the supplicant
-                if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventSending(je_resp, this, null);
+                if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(je_resp, this, null);
                 oos.writeObject(je_resp);
 				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Transferring to ISI -- " + sock.getInetAddress().getHostAddress());        
             } catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();}

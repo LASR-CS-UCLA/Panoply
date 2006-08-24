@@ -45,7 +45,7 @@ public class CommandLineInterface extends Interface {
         this.out = out;
 		
         sp = SpherePrefs.getInstance();
-		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(this);
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
     }
     
     protected void setupThread(Thread myThread) {
@@ -73,20 +73,20 @@ public class CommandLineInterface extends Interface {
 		if(s==null) return;
 		EventReceiver sa = SpherePrefs.getEventReceiver();
 		
-		if (PanoplyTraceLogger.on) 
-			PanoplyTraceLogger.logPanoplyEventRecved(
+		if (PanoplyLogger.on) 
+			PanoplyLogger.logPanoplyEventRecved(
 					DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
 		
 		if (s.equals("shutdown")) { 
-			if (PanoplyTraceLogger.on) 
-				PanoplyTraceLogger.logPanoplyEventProcessing(
+			if (PanoplyLogger.on) 
+				PanoplyLogger.logPanoplyEventProcessing(
 						DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
 			System.exit(0);
         }
         
         else if (s.equals("threads")) {
-			if (PanoplyTraceLogger.on) 
-				PanoplyTraceLogger.logPanoplyEventProcessing(
+			if (PanoplyLogger.on) 
+				PanoplyLogger.logPanoplyEventProcessing(
 						DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
 			
             Thread[] tarray = new Thread[100];
@@ -98,8 +98,8 @@ public class CommandLineInterface extends Interface {
         }
         
         else if(s.startsWith("connect")) {
-			if (PanoplyTraceLogger.on) 
-				PanoplyTraceLogger.logPanoplyEventProcessing(
+			if (PanoplyLogger.on) 
+				PanoplyLogger.logPanoplyEventProcessing(
 						DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
             String sphereaddr = s.replaceFirst("connect","");
             try {
@@ -108,40 +108,40 @@ public class CommandLineInterface extends Interface {
             
 	            //assert(sa != null);
 	            //assert(je != null);
-                if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventSending(je, this, sa);
+                if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(je, this, sa);
                 sa.queueEvent(je);
                 return;
             } catch (StringIndexOutOfBoundsException sibe) {
                 System.err.println("Improperly formatted connect.");
             }
         } else if (s.startsWith("addrelation")) {
-			if (PanoplyTraceLogger.on) 
-				PanoplyTraceLogger.logPanoplyEventProcessing(
+			if (PanoplyLogger.on) 
+				PanoplyLogger.logPanoplyEventProcessing(
 						DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
 			String relation = s.replaceAll("addrelation","");
 			Event evt = new Event(new EventType(EventType.MEMBERSHIP), 
 					  new EventSubType(EventSubType.SET));
 			evt.setAttachment(relation.trim());
 			
-			if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventSending(evt, this, sa);
+			if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(evt, this, sa);
 			sa.queueEvent(evt);
 			return;
         } else if (s.startsWith("reloadprefs")) {
-			if (PanoplyTraceLogger.on) 
-				PanoplyTraceLogger.logPanoplyEventProcessing(
+			if (PanoplyLogger.on) 
+				PanoplyLogger.logPanoplyEventProcessing(
 						DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
 			if(Debug.on) Debug.resetLevels();
 			SpherePrefs.getInstance().localSetup(new String [0]);
 			return;
 		} else if(s.startsWith("ip")) {
-			if (PanoplyTraceLogger.on) 
-				PanoplyTraceLogger.logPanoplyEventProcessing(
+			if (PanoplyLogger.on) 
+				PanoplyLogger.logPanoplyEventProcessing(
 						DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
 			System.out.println("IP: " + SphereID.getLocalSID().getIP().getHostName() + ":"+ SphereID.getLocalSID().getPort());
 			return;
 		} else if (s.startsWith("reloaddb")) {
-			if (PanoplyTraceLogger.on) 
-				PanoplyTraceLogger.logPanoplyEventProcessing(
+			if (PanoplyLogger.on) 
+				PanoplyLogger.logPanoplyEventProcessing(
 						DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
 			String databaseName = s.replaceFirst("reloaddb","").trim();
 			if (databaseName.equals("")) {
@@ -151,13 +151,13 @@ public class CommandLineInterface extends Interface {
 		    } else {
 				ReloadLocationDBEvent event = new ReloadLocationDBEvent (databaseName);
 				event.setScope(new TtlEventScope (1));
-	            if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventSending(event, this, sa);
+	            if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(event, this, sa);
 				sa.queueEvent(event);
 		    }
 		    return;
      	} else if (s.startsWith("removedb")) {
-			if (PanoplyTraceLogger.on) 
-				PanoplyTraceLogger.logPanoplyEventProcessing(
+			if (PanoplyLogger.on) 
+				PanoplyLogger.logPanoplyEventProcessing(
 						DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
      		String databaseName = s.replaceFirst("removedb","").trim();
 			if (databaseName.equals("")) {
@@ -170,8 +170,8 @@ public class CommandLineInterface extends Interface {
 		    }
 			return;
      	} else if (s.startsWith("copydb")) {
-			if (PanoplyTraceLogger.on) 
-				PanoplyTraceLogger.logPanoplyEventProcessing(
+			if (PanoplyLogger.on) 
+				PanoplyLogger.logPanoplyEventProcessing(
 						DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
      		StringTokenizer st = new StringTokenizer (s);
      		if (st.hasMoreTokens()) st.nextToken();
@@ -189,12 +189,12 @@ public class CommandLineInterface extends Interface {
 			rawDB.setDatabaseName(databaseName2);
 			AddLocationDBEvent event = new AddLocationDBEvent (rawDB);
 			event.setScope(new TtlEventScope (1));
-            if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventSending(event, this, sa);
+            if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(event, this, sa);
 			sa.queueEvent(event);
 			return;
      	} else if (s.startsWith("defaultdb")) {
-			if (PanoplyTraceLogger.on) 
-				PanoplyTraceLogger.logPanoplyEventProcessing(
+			if (PanoplyLogger.on) 
+				PanoplyLogger.logPanoplyEventProcessing(
 						DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
      		String databaseName = s.replaceFirst("defaultdb","").trim();
 			if (databaseName.equals("")) {
@@ -207,8 +207,8 @@ public class CommandLineInterface extends Interface {
 		    }
 			return;
      	} else if (s.startsWith("listdb")) {
-			if (PanoplyTraceLogger.on) 
-				PanoplyTraceLogger.logPanoplyEventProcessing(
+			if (PanoplyLogger.on) 
+				PanoplyLogger.logPanoplyEventProcessing(
 						DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
 	    	SemanticLocationMapper slm =SpherePrefs.getMainSphere().getSpheremgr().semanticlocationmapper;
 	    	assert (slm!=null);
@@ -232,8 +232,8 @@ public class CommandLineInterface extends Interface {
 			} else out.println("To see other DB map in the DB dir, type 'listdb -a'");
 			return;
      	} else if (s.startsWith("relations")) {
-			if (PanoplyTraceLogger.on) 
-				PanoplyTraceLogger.logPanoplyEventProcessing(
+			if (PanoplyLogger.on) 
+				PanoplyLogger.logPanoplyEventProcessing(
 						DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
 			String relative = s.replaceFirst("relations","").trim();
 			if(relative.length()==0) {
@@ -244,8 +244,8 @@ public class CommandLineInterface extends Interface {
 				return;
 			}
      	} else if (s.startsWith("disconnect")) {
-			if (PanoplyTraceLogger.on) 
-				PanoplyTraceLogger.logPanoplyEventProcessing(
+			if (PanoplyLogger.on) 
+				PanoplyLogger.logPanoplyEventProcessing(
 						DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
 				String target = s.replaceFirst("disconnect","").trim();
 				if(target.length()==0) {
@@ -255,15 +255,15 @@ public class CommandLineInterface extends Interface {
 					return;
 				}
      	} else if(s.startsWith("location")) {
-			if (PanoplyTraceLogger.on) 
-				PanoplyTraceLogger.logPanoplyEventProcessing(
+			if (PanoplyLogger.on) 
+				PanoplyLogger.logPanoplyEventProcessing(
 						DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
 			String loc = (String) SpherePrefs.getMainSphere().getSpheremgr().ss.get("Location");
 			if(loc!=null) System.out.println(loc);
 			return;
      	} else if(s.startsWith("interests")) {
-			if (PanoplyTraceLogger.on) 
-				PanoplyTraceLogger.logPanoplyEventProcessing(
+			if (PanoplyLogger.on) 
+				PanoplyLogger.logPanoplyEventProcessing(
 						DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
 			String target = s.replaceFirst("interests","").trim();
 			if(target.length()==0) {
@@ -273,15 +273,15 @@ public class CommandLineInterface extends Interface {
 				return;
 			}
      	} else if (s.startsWith("policy")) {
-			if (PanoplyTraceLogger.on) 
-				PanoplyTraceLogger.logPanoplyEventProcessing(
+			if (PanoplyLogger.on) 
+				PanoplyLogger.logPanoplyEventProcessing(
 						DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
             PolicyEvent pe = new PolicyEvent(new EventSubType(EventSubType.START));
             SpherePrefs.getMainSphere().getSpheremgr().queueEvent(pe);
 			return;
         } else if (s.startsWith("createsphere")) {
-			if (PanoplyTraceLogger.on) 
-				PanoplyTraceLogger.logPanoplyEventProcessing(
+			if (PanoplyLogger.on) 
+				PanoplyLogger.logPanoplyEventProcessing(
 						DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
 			Network esi = SpherePrefs.getMainSphere().getSpheremgr().getESInet();
 			SphereCrafter.createNewSphere("testSphere"+(n++),"location",null,null,null,null,new String[] {esi.getGateway().getHostAddress()+":"+esi.getPort()},null);
@@ -291,11 +291,11 @@ public class CommandLineInterface extends Interface {
             SphereApp app = sp.findApp(tokenizer.nextToken());
             if(app!=null) {
                 System.out.println("Found app.");
-                if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventForwarding(
+                if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(
                 		DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, app, null);
                 app.executeCommand(s.trim());
             } else{
-            	if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyExtraEvent(
+            	if (PanoplyLogger.on) PanoplyLogger.logPanoplyExtraEvent(
             			DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s),
                 		null,				// unknown creator 
                 		null, 				// unknown sender

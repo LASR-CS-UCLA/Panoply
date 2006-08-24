@@ -25,7 +25,7 @@ public class UDPDiscovery extends EventSender implements DiscoveryInterface {
         try  {
             s = new DatagramSocket(BC_SPHERE_PORT);
             s.setBroadcast(true);
-    		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(this);
+    		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
 
        } catch (IOException e)  {
             e.printStackTrace();

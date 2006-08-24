@@ -1,7 +1,7 @@
 package panoply.event;
 
 import analyzer.AnalyzerObject;
-import panoply.apps.analyzer.PanoplyTraceLogger;
+import panoply.apps.analyzer.PanoplyLogger;
 import panoply.utils.debug.Debug;
 
 public class EventSender {
@@ -30,7 +30,7 @@ public class EventSender {
 			if (Debug.on) Debug.print(this.toString(), Debug.WARNING, OUTPUT_EVENT_HANDLER_NOT_SET);
 			return;
 		}
-		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventForwarding(event, this, outgoingEventHandler);
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(event, this, outgoingEventHandler);
 		outgoingEventHandler.queueEvent(event);
 	}
 	
@@ -43,7 +43,7 @@ public class EventSender {
 			if (Debug.on) Debug.print(this.toString(), Debug.WARNING, OUTPUT_EVENT_HANDLER_NOT_SET);
 			return;
 		}
-		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventSending(event, this, outgoingEventHandler);
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(event, this, outgoingEventHandler);
 		outgoingEventHandler.queueEvent(event);
 	}
 	
@@ -56,7 +56,7 @@ public class EventSender {
 			if (Debug.on) Debug.print(this.toString(), Debug.WARNING, OUTPUT_EVENT_HANDLER_NOT_SET);
 			return;
 		}
-		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventSending(event, this, outgoingEventHandler, conditionEvent);
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(event, this, outgoingEventHandler, conditionEvent);
 		outgoingEventHandler.queueEvent(event);
 	}
 }

@@ -116,7 +116,7 @@ public class LogProvider extends SphereApp implements Runnable {
 	 * Send register event to the collector
 	 */
 	protected void sendRegisterEvent(){
-		LogFileStatus lfs = PanoplyTraceLogger.getAllLogFileStatus(false);	// no need to parse entry detail
+		LogFileStatus lfs = PanoplyFileLogger.getAllLogFileStatus(false);	// no need to parse entry detail
 		if (Debug.on)
 			Debug.print(ModuleName, Debug.INFO, "Holding "+lfs.logFileDes.size()+" log files");
 		lfs.ownerSphereID = getLocalSphereID();
@@ -143,7 +143,7 @@ public class LogProvider extends SphereApp implements Runnable {
 			if (Debug.on) {
 				Debug.print(ModuleName, Debug.INFO, "Removing Log file "+lfd.fileName+" "+lfd.endEntryIndex+" "+lfd.sphereOwner);
 			}
-			PanoplyTraceLogger.removeFile(lfd.dirName, lfd.fileName, LogCollector.DEFAULT_COLLECTED_LOG_DIR_FILE_MARKER_NAME);			
+			PanoplyFileLogger.removeFile(lfd.dirName, lfd.fileName, LogCollector.DEFAULT_COLLECTED_LOG_DIR_FILE_MARKER_NAME);			
 		}	// if
 	}
 	
@@ -167,7 +167,7 @@ public class LogProvider extends SphereApp implements Runnable {
 				Debug.print(ModuleName, Debug.INFO, "Receive request Log file "+lfd.fileName+" "+lfd.endEntryIndex+" "+lfd.sphereOwner+" "+t);
 			}
 			// read the local log file
-			PanoplyLogFragmentContent lfc = PanoplyTraceLogger.readFile(lfd.dirName, lfd.fileName, lfd.endEntryIndex+1, lfd.maxNumEntryToTransfer);
+			PanoplyLogFragmentContent lfc = PanoplyFileLogger.readFile(lfd.dirName, lfd.fileName, lfd.endEntryIndex+1, lfd.maxNumEntryToTransfer);
 			if (lfc!=null) {
 				// deliver it
 				lfc.sphereOwner = getLocalSphereID();

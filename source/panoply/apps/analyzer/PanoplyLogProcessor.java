@@ -31,7 +31,7 @@ public class PanoplyLogProcessor extends LogProcessor{
 		File logFile = TraceLogger.getFile2Read(lfd.dirName, lfd.fileName, false);
 		if (logFile==null) return;
 		PanoplyLogFragmentContent lfc = new PanoplyLogFragmentContent();
-		if (!PanoplyTraceLogger.parseFile(logFile, 0, this, lfc, -1)) {
+		if (!PanoplyFileLogger.parseFile(logFile, 0, this, lfc, -1)) {
 			System.out.println("Parsing error "+logFile);
 		}		
 	}

@@ -20,7 +20,7 @@ public class JoinThread extends EventSender implements Runnable  {
         this.handle = sh;
 		setOutgoingEventHandler(joinmgr.sm);	// for outgoing event
 
-		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(this);
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
     }
     public void run() {
        try {

@@ -54,7 +54,7 @@ public class Database {
 						  "you must enable them with java -ea");
 			System.exit(-1);
 		}
-		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(this);
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
 
 		locSSIDs = new HashMap<String, String>();
 		locGWs = new HashMap<String, String>();
@@ -124,7 +124,7 @@ public class Database {
 
 		bufferedWriters = getBufferedWriters(append);
 		
-		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventProcessing(
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
 				DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_MAP_EXPORT, this, null);
 
 		// export the MAC DB
@@ -204,7 +204,7 @@ public class Database {
 	 * 
 	 */
 	protected void importDB() {
-		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventProcessing(
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
 				DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_MAP_IMPORT, this, null);
 		
 		if(Debug.on)

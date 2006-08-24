@@ -5,29 +5,22 @@ package panoply.apps.smartparty;
 
 import java.io.DataInputStream;
 import java.io.IOException;
-import java.text.DateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.StringTokenizer;
 import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 
-import panoply.apps.analyzer.PanoplyTraceLogger;
-import panoply.event.DirectedEvent;
 import panoply.event.Event;
 import panoply.event.EventMatcher;
 import panoply.event.EventSubType;
 import panoply.event.EventType;
-import panoply.event.MembershipQueryEvent;
-import panoply.event.PolicyEvent;
 import panoply.event.RegistryEvent;
-import panoply.iface.Interface;
-import panoply.sphere.Sphere;
 import panoply.sphere.SphereApp;
-import panoply.sphere.SphereHandle;
 import panoply.sphere.SphereID;
-import panoply.vouchers.Voucher;
 import panoply.vouchers.VoucherManager;
+
+import panoply.apps.analyzer.PanoplyLogger;
 
 /**
  * @author vrama
@@ -51,7 +44,7 @@ public class SmartPartyInitApp extends SphereApp {
         initialize(this);
         setSphereApp(this);
         setAppName("SmartPartyInitApplication");
-		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(this);
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
 		
         EventMatcher ed = EventMatcher.createEventMatcher(null, null);
         sendMyEvent (new RegistryEvent(ed));

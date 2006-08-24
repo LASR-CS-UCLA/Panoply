@@ -212,7 +212,7 @@ public class LogCollector extends SphereApp implements Runnable{
 				localcopy.sphereOwner = lfc.sphereOwner;
 				localFileDesMap.put(lfc.fileName, localcopy);
 			}
-			PanoplyTraceLogger.appendLogFile(localcopy, lfc);			
+			PanoplyFileLogger.appendLogFile(localcopy, lfc);			
 		}	// sync
 	}
 	
@@ -259,7 +259,7 @@ public class LogCollector extends SphereApp implements Runnable{
 			PanoplyLogFragmentDescriptor localcopy = localFileDesMap.get(lfd.fileName);
 			if (localcopy==null) {
 				// check if we have this file?
-				localcopy = PanoplyTraceLogger.getLogFileStatus(collectedLogDirName, 
+				localcopy = PanoplyFileLogger.getLogFileStatus(collectedLogDirName, 
 						lfd.fileName, 
 						false			// not parsing entry
 						);

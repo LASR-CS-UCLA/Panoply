@@ -191,7 +191,7 @@ public class LogViewerFrame extends JFrame {
 	}
 	
 	protected void updateLogFileList(File theLogDirFile, JList theLogFileWrapperList){
-		logDescriptorList = PanoplyTraceLogger.getAllLogDescriptor(theLogDirFile, true);
+		logDescriptorList = PanoplyFileLogger.getAllLogDescriptor(theLogDirFile, true);
 		updateLogFileList(logDescriptorList, theLogFileWrapperList);
 	}
 	

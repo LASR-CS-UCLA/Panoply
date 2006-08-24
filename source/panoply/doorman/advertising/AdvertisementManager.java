@@ -35,7 +35,7 @@ public class AdvertisementManager implements Runnable {
         adifs = new ArrayList();      
         
         PanoplyAnalyzerEvent anaEvent = null;
-        if (PanoplyTraceLogger.on) anaEvent = PanoplyTraceLogger.logPanoplyObjectCreated(this);
+        if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyObjectCreated(this);
 
         String ifacestr = SpherePrefs.getProperty("AdvertisementInterface");
         //if(Debug.on) Debug.println("AdvertisementInterface: " + ifacestr + "********************************************************************************************************");
@@ -57,7 +57,7 @@ public class AdvertisementManager implements Runnable {
                     iface = (AdvertisementInterface) interfaceClass.newInstance();
                     iface.setDoorman(dm);
                     this.addAndStartAdvertisementInterface(iface);
-                    if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(iface, this, anaEvent);          
+                    if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(iface, this, anaEvent);          
                 } catch (ClassNotFoundException e) {
                     // TODO Auto-generated catch block
                     e.printStackTrace();

@@ -6,7 +6,7 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.PriorityBlockingQueue;
 import com.sun.org.apache.xalan.internal.xsltc.runtime.Hashtable;
 
-import panoply.apps.analyzer.PanoplyTraceLogger;
+import panoply.apps.analyzer.PanoplyLogger;
 import panoply.event.*;
 import panoply.event.scopes.TtlEventScope;
 import panoply.iface.Interface;
@@ -39,7 +39,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
         initialize(this);
         setSphereApp(this);
 		setAppName("SmartPartyMasterApplication");
-		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(this);
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
 
 		databaseDirName = SpherePrefs.getProperty(SemanticLocationMapper.DefaultDBDirStringTag,
 												  DefaultDatabaseDirName);
@@ -106,7 +106,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 						queue.wait();
 					} catch(InterruptedException ie) {}
 				} else {
-					if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventProcessing(evt, this);
+					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(evt, this);
 					
 					if(evt.getTypeVal() == EventType.MEMBERSHIP) {
 						if(evt.getSubTypeVal() == EventSubType.RESPONSE) {
@@ -155,7 +155,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 						queue.wait();
 					} catch(InterruptedException ie) {}
 				} else {
-					if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventProcessing(evt, this);
+					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(evt, this);
 					if(evt.getTypeVal() == EventType.MEMBERSHIP) {
 						handleClientMembershipEvent (evt);
 					} else if(evt.getTypeVal() == EventType.APPLICATION) {

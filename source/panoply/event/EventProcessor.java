@@ -12,7 +12,7 @@ import analyzer.utils.StackOps;
 import analyzer.trace.*;
 import analyzer.event.*;
 
-import panoply.apps.analyzer.PanoplyTraceLogger;
+import panoply.apps.analyzer.PanoplyLogger;
 import panoply.sphere.SphereAppChannel;
 import panoply.sphere.SphereHandle;
 import panoply.sphere.SphereManager;
@@ -302,7 +302,7 @@ public class EventProcessor implements Runnable {
                                         }
                                         
 										if(event.scope.checkForDelivery(er)) {
-											if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventForwarding(event, this, er);
+											if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(event, this, er);
 											if(Debug.on) Debug.print("EventProcessor", Debug.DETAIL,"Dispatching event " + event.hashCode() + " of type " + event.getType() +"," +event.getSubType() + (event.getTypeVal() == EventType.APPLICATION ? event.getUserType() : "") + " to " + er + ", active: " + er.isActive());
 											er.queueEvent(event);
 										}
@@ -349,7 +349,7 @@ public class EventProcessor implements Runnable {
                                         }
 										
 										if(event.scope.checkForDelivery(er)) {
-											if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventForwarding(event, this, er);
+											if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(event, this, er);
 											er.queueEvent(event);
 										}
                                         continue;

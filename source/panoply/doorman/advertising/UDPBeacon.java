@@ -25,7 +25,7 @@ public class UDPBeacon implements AdvertisementInterface {
 		try  {
 	            s = new DatagramSocket();
 	            s.setBroadcast(true);
-	            if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(this);
+	            if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
 	            
 	       } catch (IOException e)  {
 	            e.printStackTrace();
@@ -49,7 +49,7 @@ public class UDPBeacon implements AdvertisementInterface {
 							try {
 								Thread.sleep(timetoemit);
 								emitAdvertisement(beaconmsg);
-					            if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyExtraEvent(
+					            if (PanoplyLogger.on) PanoplyLogger.logPanoplyExtraEvent(
 										DefaultPanoplyExtraEventTypes.UDP_BEACON_EMIT_AD,
 										this,						// creator
 										this,						// sender

@@ -26,7 +26,7 @@ public class MulticastDiscovery extends EventSender implements DiscoveryInterfac
         try  {
             group = InetAddress.getByName(MC_SPHERE_GROUP);
             s = new MulticastSocket(MC_SPHERE_PORT);
-    		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(this);
+    		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
             //s.joinGroup(group);
 
         } catch (UnknownHostException e)  {

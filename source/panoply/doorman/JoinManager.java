@@ -46,7 +46,7 @@ public class JoinManager {
         this.dm = dm;
         this.sm = sm;
         password = sm.password;
-		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(this);
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
 		
         try {
             initializeSSLClient();
@@ -77,7 +77,7 @@ public class JoinManager {
         SSLSocket sock = null;
 		if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"JoinThread - trying to connect");
 		PanoplyAnalyzerEvent anaEvent  = null; 
-		if (PanoplyTraceLogger.on) anaEvent = PanoplyTraceLogger.logPanoplyExtraEvent(
+		if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyExtraEvent(
 				DefaultPanoplyExtraEventTypes.PANOPLY_DOORMAN_JOIN_THREAD,
 				this,						// creator
 				this,						// sender
@@ -97,7 +97,7 @@ public class JoinManager {
         } 
 		
 		anaEvent = null;		
-		if (PanoplyTraceLogger.on) anaEvent = PanoplyTraceLogger.logPanoplyExtraEvent(
+		if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyExtraEvent(
 				DefaultPanoplyExtraEventTypes.PANOPLY_DOORMAN_JOIN_THREAD,
 				this,						// creator
 				this,						// sender
@@ -115,11 +115,11 @@ public class JoinManager {
         oos = new ObjectOutputStream(sock.getOutputStream());
         
         try {
-        		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventSending(je_query, this, null, anaEvent);
+        		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(je_query, this, null, anaEvent);
                 oos.writeObject(je_query);
                 
                 je_resp = (JoinEvent) ois.readObject();
-                if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventRecved(je_resp, this, je_query);
+                if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(je_resp, this, je_query);
                 
                 if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"completed SSL handshake with ESI @ " + sh.getExternal());
 

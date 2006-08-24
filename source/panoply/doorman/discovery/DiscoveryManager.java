@@ -34,7 +34,7 @@ public class DiscoveryManager extends EventSender implements Runnable {
         discoveryifs = new ArrayList();        
         
         PanoplyAnalyzerEvent anaEvent = null;
-        if (PanoplyTraceLogger.on) anaEvent = PanoplyTraceLogger.logPanoplyObjectCreated(this); 
+        if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyObjectCreated(this); 
 
         String ifacestr = SpherePrefs.getProperty("DiscoveryInterface");
         if(Debug.on) Debug.println("DiscoveryInterface: " + ifacestr);
@@ -56,7 +56,7 @@ public class DiscoveryManager extends EventSender implements Runnable {
                     iface = (DiscoveryInterface) interfaceClass.newInstance();
                     iface.setDoorman(dm);
                     this.addAndStartDiscoveryInterface(iface);
-                    if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(iface, this, anaEvent);                     
+                    if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(iface, this, anaEvent);                     
                 } catch (ClassNotFoundException e) {
                     e.printStackTrace();
                 } catch (InstantiationException e) {
