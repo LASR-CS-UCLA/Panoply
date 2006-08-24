@@ -6,25 +6,16 @@ public final class DefaultPanoplyExtraEventTypes {
 	public static final AnalyzerEventType SMART_PARTY_FADE_OUT_AUDIO = new AnalyzerEventType(new String[]{
 			PanoplyAnalyzerEvent.PANOPLY_EVENT,
 			"FadeOutAudio"
-			});
-	public static final AnalyzerEventType PANOPLY_NET_IF_UP = new AnalyzerEventType(new String[]{
-			PanoplyAnalyzerEvent.PANOPLY_EVENT,
-			"NetInterfaceUp"
-			}); 
-	
-	public static final AnalyzerEventType PANOPLY_WIFI_SETUP_FOO =  new AnalyzerEventType(new String[]{
-			PanoplyAnalyzerEvent.PANOPLY_EVENT,
-			"WifiSetupFoo"
-			}); 
-	
-	public static final AnalyzerEventType PANOPLY_WIFI_SETUP_PANOPLY =  new AnalyzerEventType(new String[]{
-			PanoplyAnalyzerEvent.PANOPLY_EVENT,
-			"WifiSetupPanoply"
 			}); 
 	
 	public static final AnalyzerEventType PANOPLY_DHCP_SUCCEED =  new AnalyzerEventType(new String[]{
 			PanoplyAnalyzerEvent.PANOPLY_EVENT,
 			"DHCPSucceed"
+			}); 
+	
+	public static final AnalyzerEventType PANOPLY_DOORMAN_JOIN_THREAD =  new AnalyzerEventType(new String[]{
+			PanoplyAnalyzerEvent.PANOPLY_EVENT,
+			"DoormanJoinThread"
 			}); 
 	
 	public static final AnalyzerEventType PANOPLY_ESI_SESSION_SOCK_HANDSHAKE =  new AnalyzerEventType(new String[]{
@@ -40,21 +31,51 @@ public final class DefaultPanoplyExtraEventTypes {
 	public static final AnalyzerEventType PANOPLY_ESI_SSL_INITIALIZED =  new AnalyzerEventType(new String[]{
 			PanoplyAnalyzerEvent.PANOPLY_EVENT,
 			"ESISSLInitialized"
+			});
+	
+	public static final AnalyzerEventType PANOPLY_LOCATION_MAP_EXPORT = new AnalyzerEventType(new String[]{
+			PanoplyAnalyzerEvent.PANOPLY_EVENT,
+			"LocationMapExport"
 			}); 
 	
-	public static final AnalyzerEventType PANOPLY_DOORMAN_JOIN_THREAD =  new AnalyzerEventType(new String[]{
+	public static final AnalyzerEventType PANOPLY_LOCATION_MAP_IMPORT = new AnalyzerEventType(new String[]{
 			PanoplyAnalyzerEvent.PANOPLY_EVENT,
-			"DoormanJoinThread"
+			"LocationMapExport"
 			}); 
 	
 	public static final AnalyzerEventType MULCAST_BEACON_EMIT_AD = new AnalyzerEventType(new String[]{
 			PanoplyAnalyzerEvent.PANOPLY_EVENT,
 			"MulCastBeaconEmitAd"
-			}); 
+			});
+	
+	public static final AnalyzerEventType PANOPLY_NET_IF_UP = new AnalyzerEventType(new String[]{
+			PanoplyAnalyzerEvent.PANOPLY_EVENT,
+			"NetInterfaceUp"
+			});
+	
+	public static final AnalyzerEventType PANOPLY_OBJECT_CREATION = new AnalyzerEventType(new String[] {
+			PanoplyAnalyzerEvent.PANOPLY_EVENT, 
+			AnalyzerEventType.OBJECT_CREATION_EVENT
+			});
 	
 	public static final AnalyzerEventType UDP_BEACON_EMIT_AD = new AnalyzerEventType(new String[]{
 			PanoplyAnalyzerEvent.PANOPLY_EVENT,
 			"UDPBeaconEmitAd"
+			}); 
+	
+	public static final AnalyzerEventType PANOPLY_WARNING =  new AnalyzerEventType(new String[]{
+			PanoplyAnalyzerEvent.PANOPLY_EVENT,
+			"WarningMsg"
+			}); 
+	
+	public static final AnalyzerEventType PANOPLY_WIFI_SETUP_FOO =  new AnalyzerEventType(new String[]{
+			PanoplyAnalyzerEvent.PANOPLY_EVENT,
+			"WifiSetupFoo"
+			}); 
+	
+	public static final AnalyzerEventType PANOPLY_WIFI_SETUP_PANOPLY =  new AnalyzerEventType(new String[]{
+			PanoplyAnalyzerEvent.PANOPLY_EVENT,
+			"WifiSetupPanoply"
 			}); 
 	
 	public static final AnalyzerEventType PANOPLY_WIFI_START_DISCOVERY = new AnalyzerEventType(new String[]{
@@ -70,7 +91,7 @@ public final class DefaultPanoplyExtraEventTypes {
 	public static final AnalyzerEventType PANOPLY_WIFI_MEASUREMENT = new AnalyzerEventType(new String[]{
 			PanoplyAnalyzerEvent.PANOPLY_EVENT,
 			"WifiMeasurement"
-			}); 
+			});   
 	
 	public static final AnalyzerEventType PANOPLY_COMMAND_LINE_IF(String command){
 		if (command==null) command = "";
@@ -85,9 +106,4 @@ public final class DefaultPanoplyExtraEventTypes {
 			PanoplyAnalyzerEvent.PANOPLY_EVENT,
 			"SendCmdLineToApp"
 			}); 
-	
-	public static final AnalyzerEventType PANOPLY_OBJECT_CREATION = new AnalyzerEventType(new String[] {
-			PanoplyAnalyzerEvent.PANOPLY_EVENT, 
-			AnalyzerEventType.OBJECT_CREATION_EVENT
-			});
 }

@@ -25,6 +25,7 @@ import panoply.location.Measurement;
 
 import panoply.utils.debug.*;
 import panoply.utils.SortedVector;
+import panoply.apps.analyzer.*;
 
 public class Database {
 	final static String ModuleName = "Database";
@@ -53,6 +54,7 @@ public class Database {
 						  "you must enable them with java -ea");
 			System.exit(-1);
 		}
+		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyObjectCreated(this);
 
 		locSSIDs = new HashMap<String, String>();
 		locGWs = new HashMap<String, String>();
@@ -121,6 +123,9 @@ public class Database {
 		BufferedWriter bw;
 
 		bufferedWriters = getBufferedWriters(append);
+		
+		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventProcessing(
+				DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_MAP_EXPORT, this, null);
 
 		// export the MAC DB
 		for(Object o : accessPoints.keySet()) {
@@ -170,6 +175,7 @@ public class Database {
 	 */
 	protected void exportDB(File databaseDir, boolean append) {
 		this.databaseDir = databaseDir;
+
 		exportDB(append);
 	}
 
@@ -198,10 +204,12 @@ public class Database {
 	 * 
 	 */
 	protected void importDB() {
+		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventProcessing(
+				DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_MAP_IMPORT, this, null);
+		
 		if(Debug.on)
 			Debug.println(ModuleName, Debug.INFO, "Loading Database");
 		HashMap<String,File> dbFiles = getLocationFiles();
-		File f = null;
 		//	String mac;
 		AccessPoint ap;
 
@@ -211,10 +219,6 @@ public class Database {
 		long timestamp;
 		Double rssi;
 		String location;
-
-		long lastTimestamp = 0;
-		SortedVector<String> macs = null;
-		TreeMap<String,Double> readingSet = new TreeMap<String,Double>();
 
 		// import MAC DB
 		for(String mac : dbFiles.keySet()) {
