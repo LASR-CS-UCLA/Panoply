@@ -2,6 +2,7 @@ package analyzer;
 
 import java.util.*;
 import analyzer.event.*;
+import analyzer.log.LogEntry;
 import analyzer.trace.*;
 
 

@@ -2,6 +2,7 @@ package panoply.apps.analyzer;
 
 import java.util.Date;
 import panoply.sphere.SphereID;
+import analyzer.log.LogEntry;
 import analyzer.trace.*;
 
 public class PanoplyLogFragmentDescriptor extends LogFragmentDescriptor{
