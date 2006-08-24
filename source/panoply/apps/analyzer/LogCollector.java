@@ -10,7 +10,6 @@ import panoply.event.RegistryEvent;
 import panoply.iface.Interface;
 import panoply.sphere.*;
 import panoply.utils.debug.*;
-import analyzer.trace.*;
 
 public class LogCollector extends SphereApp implements Runnable{
 	static String ModuleName = "LogCollector";

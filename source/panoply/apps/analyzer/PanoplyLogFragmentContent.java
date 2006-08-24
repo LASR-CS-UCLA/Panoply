@@ -1,7 +1,7 @@
 package panoply.apps.analyzer;
 
 import panoply.sphere.SphereID;
-import analyzer.trace.*;
+import analyzer.log.LogFragmentContent;
 
 public class PanoplyLogFragmentContent extends LogFragmentContent{
 

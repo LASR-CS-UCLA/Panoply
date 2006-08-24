@@ -1,12 +1,22 @@
 package analyzer.log;
 
 import analyzer.event.*;
-import analyzer.trace.LogEntryObject;
 
 import java.io.*;
 import java.util.*;
 import panoply.utils.debug.Debug;
 
+/**
+ * @author Nam Nguyen
+ * 
+ * Each log file (event/relation) constructed from multiple LogEntry.  Each LogEntry will be
+ * on a single line
+ * 
+ * Each LogEntry constructed from:
+ * 		index
+ * 		LogEntryObject
+ *
+ */
 public class LogEntry {
 	public static String ModuleName = "LogEntry";
 	public static final String LOG_ENTRY_INFO_END_TAG = "~~";

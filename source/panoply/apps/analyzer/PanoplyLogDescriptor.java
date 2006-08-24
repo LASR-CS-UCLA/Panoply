@@ -1,7 +1,7 @@
 package panoply.apps.analyzer;
 
 import java.util.Vector;
-import analyzer.trace.*;
+import analyzer.log.LogEntryObject;
 
 /**
  * @author Nam Nguyen

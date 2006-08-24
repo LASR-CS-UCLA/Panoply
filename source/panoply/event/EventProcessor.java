@@ -9,7 +9,6 @@ import java.util.concurrent.*;
 import analyzer.event.AnalyzerEvent;
 import analyzer.utils.StackOps;
 
-import analyzer.trace.*;
 import analyzer.event.*;
 
 import panoply.apps.analyzer.PanoplyLogger;

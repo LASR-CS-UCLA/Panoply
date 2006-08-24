@@ -3,7 +3,7 @@ package panoply.apps.analyzer;
 import java.util.*;
 import java.io.File;
 import analyzer.*;
-import analyzer.trace.*;
+import analyzer.log.io.TraceLogger;
 
 public class PanoplyLogProcessor extends LogProcessor{
 	public PanoplyLogProcessor(){

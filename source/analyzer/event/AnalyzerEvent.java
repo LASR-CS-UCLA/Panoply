@@ -20,7 +20,7 @@ import java.util.*;
 import panoply.utils.debug.Debug;
 
 import analyzer.*;		
-import analyzer.trace.*;
+import analyzer.log.LogEntryObject;
 
 public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObject {
 	private static final long serialVersionUID =  -5656343116826990414L;

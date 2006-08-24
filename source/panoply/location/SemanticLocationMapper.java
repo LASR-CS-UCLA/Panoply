@@ -31,7 +31,6 @@ import panoply.sphere.*;
 import panoply.utils.BeaconReadingBuffer;
 import panoply.utils.debug.*;
 import panoply.utils.SortedVector;
-import analyzer.trace.*;
 
 public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	final static String ModuleName = "SemanticLocationMapper";

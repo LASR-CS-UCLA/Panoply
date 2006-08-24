@@ -11,7 +11,6 @@ import java.awt.event.ActionListener;
 import javax.swing.JFrame;
 import java.util.*;
 
-import analyzer.trace.*;
 import analyzer.utils.*;
 
 public class LogViewerFrame extends JFrame {

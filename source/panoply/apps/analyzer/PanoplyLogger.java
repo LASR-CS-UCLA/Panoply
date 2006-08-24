@@ -43,7 +43,7 @@ import java.util.*;
 
 import analyzer.*;
 import analyzer.event.*;
-import analyzer.trace.*;
+import analyzer.log.io.TraceLogger;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
 import panoply.event.EventType;

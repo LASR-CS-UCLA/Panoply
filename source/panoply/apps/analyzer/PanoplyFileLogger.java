@@ -12,7 +12,7 @@ import java.util.Vector;
 import panoply.utils.debug.Debug;
 import analyzer.log.LogEntry;
 import analyzer.log.io.HeaderFile;
-import analyzer.trace.*;
+import analyzer.log.io.TraceLogger;
 
 public class PanoplyFileLogger extends TraceLogger {
 	public static String ModuleName = "PanoplyFileLogger";
