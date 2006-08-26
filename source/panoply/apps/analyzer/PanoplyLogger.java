@@ -287,6 +287,19 @@ public class PanoplyLogger{
     		Object processor,
     		AnalyzerObject conditionEvent		// the condition event that triggered panoplyEvent
     		) {
+
+    	/*
+		StackTraceElement ste[] = Thread.currentThread().getStackTrace();
+		
+		System.out.println(PanoplyLogger.class.getCanonicalName());
+		
+		//walk through the stack past any parts inside the Analyzer code
+
+		for(int i = 0;i<ste.length;i++) {
+			System.out.println("--- "+ste[i]);
+		}
+		*/
+		
     	logPanoplyExtraEvent(eventtype,			// event type
     			null,							// unknown creator
     			null,							// unknown sender

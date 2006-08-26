@@ -78,6 +78,7 @@ public class Database {
 	}
 
 	void addReading(long timestamp, String mac, Double rssi, String location) {
+		// if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(eventtype, this, null);
 		AccessPoint ap = accessPoints.get(mac);
 
 		if(ap == null) {
