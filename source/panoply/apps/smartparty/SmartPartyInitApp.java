@@ -76,8 +76,8 @@ public class SmartPartyInitApp extends SphereApp {
         //Voucher v = null;
         try{
             System.out.print("Enter apps, separated by a '" + VoucherManager.APPDELIM + "' character, or 'None': ");
-            String apps = new String(readLine());
-            if(apps.trim().equals("None"))
+            String apps = (new String(readLine())).trim();
+            if(apps.equals("None"))
                 apps = "";
             /*VoucherManager.spherePassword = ("panoply").toCharArray();
             v = VoucherManager.createVoucherWithNetworkInfo( spia.getLocalSphereID(), destid, sdate, edate,
