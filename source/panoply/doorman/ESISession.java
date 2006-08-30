@@ -18,6 +18,7 @@ import panoply.sphere.SphereHandle;
 import panoply.utils.debug.Debug;
 
 import panoply.apps.analyzer.*;
+import analyzer.*;
 
 /**
  * @author kfe
@@ -45,6 +46,13 @@ public class ESISession extends EventSender implements Runnable {
     
     public void run() {
         InetAddress addr;
+        if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
+        		DefaultPanoplyExtraEventTypes.PANOPLY_ESI_SESSION_SOCK_HANDSHAKE,	// eventtype 
+        		this,			// sender/creator
+        		DefaultAnalyzerObject.createAnalyzerObject(sock),	// receiver
+        		null												// no conditional causer
+        		);
+        
         try {
             sock.startHandshake();
         } catch (SSLHandshakeException she) {
@@ -53,11 +61,7 @@ public class ESISession extends EventSender implements Runnable {
             ie.printStackTrace();
         }
         //if(Debug.on) Debug.println("ESISession: SSL handshake completed.");
-        
-        if (PanoplyLogger.on) PanoplyLogger.logPanoplyExtraEvent(
-        		DefaultPanoplyExtraEventTypes.PANOPLY_ESI_SESSION_SOCK_HANDSHAKE, 
-        		this, this, sock, PanoplyAnalyzerEvent.EVENTSTATUS_PROCESSED, null);
-        
+                   
         try {
             oos = new ObjectOutputStream(sock.getOutputStream());
             ois = new ObjectInputStream(sock.getInputStream());

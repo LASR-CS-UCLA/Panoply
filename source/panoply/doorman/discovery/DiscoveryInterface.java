@@ -4,10 +4,11 @@
 
 package panoply.doorman.discovery;
 import panoply.doorman.*;
+import analyzer.*;
 /**
  * @author kfe
  */
-public interface DiscoveryInterface extends Runnable {
+public interface DiscoveryInterface extends Runnable, AnalyzerObject {
     
     abstract public void setDoorman(Doorman dm);
     abstract public void startDiscovery();

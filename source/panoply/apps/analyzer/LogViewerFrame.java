@@ -205,7 +205,7 @@ public class LogViewerFrame extends JFrame {
 			PanoplyLogDescriptor ld = origList.get(i);
 			String firstEventTimestamp = "Unknown";
 			PanoplyAnalyzerEvent firstEvent = (PanoplyAnalyzerEvent) ld.getFirstEntry();
-			if (firstEvent!=null) firstEventTimestamp = (new Date(firstEvent.physicalTimestamp)).toString();
+			if (firstEvent!=null) firstEventTimestamp = (new Date(firstEvent.getTimestamps())).toString();
 			ToStringWrapper wrapper = new ToStringWrapper(new String[]{
 					firstEventTimestamp,
 					ld.getVMID()

@@ -26,8 +26,9 @@ import panoply.location.Measurement;
 import panoply.utils.debug.*;
 import panoply.utils.SortedVector;
 import panoply.apps.analyzer.*;
+import analyzer.*;
 
-public class Database {
+public class Database extends DefaultAnalyzerObject {
 	final static String ModuleName = "Database";
 	public static String LocSSIDFileName = "locssids"; 
 

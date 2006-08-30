@@ -1,6 +1,8 @@
 package panoply.network;
 
-public class WiFiController {
+import analyzer.*;
+
+public class WiFiController extends DefaultAnalyzerObject {
     public static int MANAGED = 0;
     public static int ADHOC   = 1;
     private static boolean library_loaded = false;

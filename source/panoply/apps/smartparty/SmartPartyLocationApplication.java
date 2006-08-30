@@ -32,6 +32,8 @@ import panoply.utils.WakeUpTimer;
 import panoply.utils.WakeableTask;
 import panoply.utils.debug.Debug;
 
+import analyzer.*;
+
 
 
 public class SmartPartyLocationApplication extends SphereApp implements Runnable {
@@ -258,25 +260,21 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 			if(evt.getSubTypeVal() ==EventSubType.START) {}
 			else if(evt.getSubTypeVal() ==EventSubType.STOP) {}
 			else if(evt.getSubTypeVal() ==EventSubType.FORWARD) {
-				if (PanoplyLogger.on) PanoplyLogger.logPanoplyExtraEvent(
-						DefaultPanoplyExtraEventTypes.SMART_PARTY_FADE_OUT_AUDIO,
-						this,	// creator
-						this, 	// sender
-						SpherePrefs.getProperty("AudioOutputDevice"),	// receiver
-						PanoplyAnalyzerEvent.EVENTSTATUS_SENDING,
-						evt
+				if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
+						DefaultPanoplyExtraEventTypes.SMART_PARTY_FADE_OUT_AUDIO,	// eventtype
+						this,			// sender/creator
+						new DefaultAnalyzerObject(SpherePrefs.getProperty("AudioOutputDevice")),
+						evt				// conditional causer
 						);	
 				SmartPartyUtils.fadeOutAudio(SpherePrefs.getProperty("AudioOutputDevice"));			
 			} else if(evt.getSubTypeVal() ==EventSubType.BACK) {
                 if(!previousSong.equals("None")) {
                     songs.addFirst(previousSong);
-    				if (PanoplyLogger.on) PanoplyLogger.logPanoplyExtraEvent(
-    						DefaultPanoplyExtraEventTypes.SMART_PARTY_FADE_OUT_AUDIO,
-    						this,	// creator
-    						this, 	// sender
-    						SpherePrefs.getProperty("AudioOutputDevice"),	// receiver
-    						PanoplyAnalyzerEvent.EVENTSTATUS_SENDING,
-    						evt
+    				if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
+    						DefaultPanoplyExtraEventTypes.SMART_PARTY_FADE_OUT_AUDIO,	// eventtype
+    						this,			// sender/creator
+    						new DefaultAnalyzerObject(SpherePrefs.getProperty("AudioOutputDevice")),
+    						evt				// conditional causer
     						);	
                     SmartPartyUtils.fadeOutAudio(SpherePrefs.getProperty("AudioOutputDevice"));
                 }
@@ -818,7 +816,7 @@ class AudioQueueThread implements Runnable {
 }
 
 
-class AudioPlayingThread implements Runnable {
+class AudioPlayingThread extends DefaultAnalyzerObject implements Runnable {
 	SmartPartyLocationApplication spla;
 	boolean running = true;
 	boolean isPlaying = false;
@@ -873,7 +871,7 @@ class AudioPlayingThread implements Runnable {
 						DefaultPanoplyExtraEventTypes.SMART_PARTY_FADE_OUT_AUDIO,
 						this,	// creator
 						this, 	// sender
-						SpherePrefs.getProperty("AudioOutputDevice"),	// receiver
+						new DefaultAnalyzerObject(SpherePrefs.getProperty("AudioOutputDevice")),	// receiver
 						PanoplyAnalyzerEvent.EVENTSTATUS_SENDING,
 						null
 						);	

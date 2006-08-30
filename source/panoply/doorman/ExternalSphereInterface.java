@@ -21,11 +21,13 @@ import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
 import panoply.apps.analyzer.*;
 
+import analyzer.*;
+
 /**
  * @author kfe
  *
  */
-public class ExternalSphereInterface implements Runnable {
+public class ExternalSphereInterface extends DefaultAnalyzerObject implements Runnable {
     
     KeyManager keymgrs[] = new KeyManager[1];
     TrustManager trustmgrs[] = new TrustManager[1];
@@ -117,26 +119,25 @@ public class ExternalSphereInterface implements Runnable {
 					esinet.setGateway(sm.netif.ourip);
 					esinet.setPort(SpherePrefs.getIntProperty("ESIPort",1066));
 					if(Debug.on) Debug.println("ExternalSphereInterface",Debug.INFO,"Rebinding to " + esinet.getGateway()+":"+esinet.getPort());
+					
 					ss = bindServerSocket(ssfactory, esinet.getPort(),10,esinet.getGateway());
-					if (PanoplyLogger.on) PanoplyLogger.logPanoplyExtraEvent(
-							DefaultPanoplyExtraEventTypes.PANOPLY_ESI_REBINDED,
-							this,						// creator
-							this,						// sender
-							ss,							// receiver
-							PanoplyAnalyzerEvent.EVENTSTATUS_PROCESSED,
-							null						// condition
+					if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+							DefaultAnalyzerObject.createAnalyzerObject(ss),			// created 
+							this,		// creator
+							null		// no causer
 							);
-						esinet.setPort(ss.getLocalPort());
-						port = ss.getLocalPort();
-						//sm.setEsi(this);
-						sm.esibound = true;
-						lastBindTime = System.currentTimeMillis();		
-						
-						SphereID.getLocalSID().setIp(sm.netif.ourip);
-						
-						sm.ss.put("RebindTime",Long.toString(lastBindTime));
-						ss.setReuseAddress(true);
-						((SSLServerSocket) ss).setNeedClientAuth(true);
+					
+					esinet.setPort(ss.getLocalPort());
+					port = ss.getLocalPort();
+					//sm.setEsi(this);
+					sm.esibound = true;
+					lastBindTime = System.currentTimeMillis();		
+					
+					SphereID.getLocalSID().setIp(sm.netif.ourip);
+					
+					sm.ss.put("RebindTime",Long.toString(lastBindTime));
+					ss.setReuseAddress(true);
+					((SSLServerSocket) ss).setNeedClientAuth(true);
 				} catch (IOException e) {
 					e.printStackTrace();
 				}
@@ -216,14 +217,13 @@ public class ExternalSphereInterface implements Runnable {
         ssfactory = sslctx.getServerSocketFactory();    
 		
 		ss = bindServerSocket(ssfactory, esinet.getPort(),10,esinet.getGateway());
-		if (PanoplyLogger.on) PanoplyLogger.logPanoplyExtraEvent(
-				DefaultPanoplyExtraEventTypes.PANOPLY_ESI_REBINDED,
-				this,						// creator
-				this,						// sender
-				ss,							// receiver
-				PanoplyAnalyzerEvent.EVENTSTATUS_PROCESSED,
-				null						// condition
+		
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+				DefaultAnalyzerObject.createAnalyzerObject(ss),			// created 
+				this,		// creator
+				null		// no causer
 				);
+		
 		esinet.setPort(ss.getLocalPort());
 		port = ss.getLocalPort();
 		sm.setEsi(this);

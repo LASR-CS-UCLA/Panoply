@@ -5,6 +5,8 @@ import java.util.*;
 import panoply.sphere.SpherePrefs;
 import panoply.apps.analyzer.*;
 
+import analyzer.*;
+
 
 /**
  * The Interface class allows an extension module to provide an interface for 
@@ -15,10 +17,10 @@ import panoply.apps.analyzer.*;
  * Interface class and over-riding the <code>runInterface</code> method.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
 
-public class Interface implements EventListener {
+public class Interface extends DefaultAnalyzerObject implements EventListener {
 
    /**
     * Creates a new interface of the class specified in the properties

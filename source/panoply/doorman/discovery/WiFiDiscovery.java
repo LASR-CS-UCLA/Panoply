@@ -16,11 +16,12 @@ import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
 import panoply.event.EventSender;
 import panoply.apps.analyzer.*;
+import analyzer.*;
 
 
 import org.placelab.core.*;
 
-public class WiFiDiscovery extends TimerTask implements DiscoveryInterface {
+public class WiFiDiscovery extends TimerTask implements DiscoveryInterface, AnalyzerObject {
 	static final String ModuleName = "WiFiDiscovery";
 
 	PriorityBlockingQueue<Event> eventQueue;
@@ -31,6 +32,9 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface {
 	long scanfreq;
 	Timer wfdTimer;
 	WiFiSpotter wfs;
+	
+	String uniqueIDString = (new java.rmi.dgc.VMID()).toString();
+	AnalyzerObjectType objectType = new AnalyzerObjectType(this.getClass().getCanonicalName());
 	
 	
 	public WiFiDiscovery() {
@@ -56,6 +60,14 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface {
 		wfdTimer.scheduleAtFixedRate(this, 0, scanfreq);
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(wfdTimer, this, anaEvent);
 	}
+	
+	public String getAnalyzerObjectID(){
+		return uniqueIDString;
+	}
+	
+	public AnalyzerObjectType getAnalyzerObjectType(){
+		return objectType;
+	}
 
 	public void setDoorman(Doorman dm) {
 		this.dm = dm;
@@ -69,16 +81,15 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface {
 										   "starting discovery");
 				try {
 					lastMeasurement = null;
+					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
+							DefaultPanoplyExtraEventTypes.PANOPLY_WIFI_START_DISCOVERY,	// eventtype
+							this,		// sender/creator
+							DefaultAnalyzerObject.createAnalyzerObject(wfs),		// receiver
+							null		// no causer
+							);
+					
 					wfs.open();
 					running = true;
-					if (PanoplyLogger.on) PanoplyLogger.logPanoplyExtraEvent(
-							DefaultPanoplyExtraEventTypes.PANOPLY_WIFI_START_DISCOVERY,
-							this,						// creator
-							this,						// sender
-							wfs,	// receiver
-							PanoplyAnalyzerEvent.EVENTSTATUS_PROCESSED,
-							null							// condition causer
-							);
 
 					// these lines don't do what we want them to.
 					//if(wfdTimer != null)
@@ -100,16 +111,15 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface {
 		synchronized(wfs) {
 			running = false;
 			lastMeasurement = null;
+			
+			if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
+					DefaultPanoplyExtraEventTypes.PANOPLY_WIFI_STOP_DISCOVERY,	// eventtype
+					this,		// sender/creator
+					DefaultAnalyzerObject.createAnalyzerObject(wfs),		// receiver
+					null		// no causer
+					);
 
 			wfs.close();
-			if (PanoplyLogger.on) PanoplyLogger.logPanoplyExtraEvent(
-					DefaultPanoplyExtraEventTypes.PANOPLY_WIFI_STOP_DISCOVERY,
-					this,						// creator
-					this,						// sender
-					wfs,	// receiver
-					PanoplyAnalyzerEvent.EVENTSTATUS_PROCESSED,
-					null							// condition causer
-					);
 		}
 	}
 
@@ -126,13 +136,11 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface {
 										   "Getting measurements");
 				m = (BeaconMeasurement) wfs.getMeasurement();
 				
-				if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyExtraEvent(
-						DefaultPanoplyExtraEventTypes.PANOPLY_WIFI_MEASUREMENT,
-						wfs,						// creator
-						wfs,						// sender
-						this,						// receiver
-						PanoplyAnalyzerEvent.EVENTSTATUS_RECVED,
-						null						// condition causer
+				if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventRecved(
+						DefaultPanoplyExtraEventTypes.PANOPLY_WIFI_MEASUREMENT,	// eventtype
+						DefaultAnalyzerObject.createAnalyzerObject(wfs),	// sender
+						this,	// receiver
+						null	// no causer
 						);
 				
 			} catch (SpotterException e) {
@@ -147,11 +155,8 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface {
 			   lastMeasurement.numberOfReadings() == 0) { 
 				if(Debug.on) Debug.println(ModuleName, Debug.INFO,
 										   "Dropping empty measurement");
-				if (PanoplyLogger.on) PanoplyLogger.logPanoplyExtraEvent(
-						DefaultPanoplyExtraEventTypes.PANOPLY_WIFI_MEASUREMENT,
-						wfs,						// creator
-						wfs,						// sender
-						this,						// receiver
+				if (PanoplyLogger.on) PanoplyLogger.logPanoplySameEvent(
+						anaEvent,					// analyzer event above
 						PanoplyAnalyzerEvent.EVENTSTATUS_IGNORE,
 						anaEvent					// condition causer
 						);				

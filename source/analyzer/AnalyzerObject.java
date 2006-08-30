@@ -1,5 +1,7 @@
 package analyzer;
 
+
 public interface AnalyzerObject {
-	public String getUniqueIDString();
+	public String getAnalyzerObjectID();
+	public AnalyzerObjectType getAnalyzerObjectType();
 }

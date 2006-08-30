@@ -18,6 +18,7 @@ import panoply.sphere.Sphere;
 import panoply.utils.debug.Debug;
 
 import analyzer.*;
+import panoply.apps.analyzer.*;
 
 public class Event implements Comparable, Serializable, Cloneable, AnalyzerObject {
     
@@ -74,9 +75,13 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
 		scope = new EventScope();
     }
 	
-	public String getUniqueIDString(){
+	public String getAnalyzerObjectID(){
 		if (uid==null) return null;
 		return uid.toString();
+	}
+	
+	public AnalyzerObjectType getAnalyzerObjectType(){
+		return PanoplyAnalyzerEvent.getPanoplyEventType(this);
 	}
     
     public UniqueID getUniqueID() {

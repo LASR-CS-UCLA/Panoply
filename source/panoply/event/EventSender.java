@@ -1,10 +1,10 @@
 package panoply.event;
 
-import analyzer.AnalyzerObject;
+import analyzer.*;
 import panoply.apps.analyzer.PanoplyLogger;
 import panoply.utils.debug.Debug;
 
-public class EventSender {
+public class EventSender extends DefaultAnalyzerObject {
 	
 	EventReceiver outgoingEventHandler = null;	//	the component that handles the event sent out by this class
 	public static String OUTPUT_EVENT_HANDLER_NOT_SET = "outputEventHandler is nul or not set.  Can't send any event.";

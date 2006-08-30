@@ -14,6 +14,7 @@ import panoply.event.*;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
 
+import analyzer.*;
 import panoply.apps.analyzer.*;
 
 /**
@@ -22,7 +23,7 @@ import panoply.apps.analyzer.*;
  * TODO To change the template for this generated type comment go to Window -
  * Preferences - Java - Code Style - Code Templates
  */
-public class AdvertisementManager implements Runnable {
+public class AdvertisementManager extends DefaultAnalyzerObject implements Runnable {
     Doorman dm;
     ArrayList adifs;
     Thread admgr;

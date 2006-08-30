@@ -129,8 +129,8 @@ public class PanoplyLogger{
      */
     static public void logPanoplyEventForwarding(
     		panoply.event.Event panoplyEvent,	// the event
-    		Object forwarder,					// forwarder of this event 
-    		Object receiver						// receiver (next hop/receiver in the chain)
+    		AnalyzerObject forwarder,					// forwarder of this event 
+    		AnalyzerObject receiver						// receiver (next hop/receiver in the chain)
     		) {
     	logPanoplyEvent(panoplyEvent, null, forwarder, receiver, AnalyzerEvent.EVENTSTATUS_SENDING);
     }
@@ -146,8 +146,8 @@ public class PanoplyLogger{
      */
     static public void logPanoplyEventForwarding(
     		AnalyzerEventType eventtype,		// the event type
-    		Object forwarder,					// forwarder of this event 
-    		Object receiver,					// receiver (next hop/receiver in the chain)
+    		AnalyzerObject forwarder,					// forwarder of this event 
+    		AnalyzerObject receiver,					// receiver (next hop/receiver in the chain)
     		AnalyzerObject conditionEvent		// the condition event that triggered panoplyEvent
     		) {
     	logPanoplyExtraEvent(eventtype,			// event type
@@ -169,8 +169,8 @@ public class PanoplyLogger{
      */
     static public void logPanoplyEventSending(
     		panoply.event.Event panoplyEvent,	// the event to be sent
-    		Object sender,						// sender and creator (normally "this") 
-    		Object receiver						// receiver (next hop/receiver in the chain)
+    		AnalyzerObject sender,						// sender and creator (normally "this") 
+    		AnalyzerObject receiver						// receiver (next hop/receiver in the chain)
     		) {
     	logPanoplyEventSending(panoplyEvent, sender, receiver, null);
     }
@@ -186,8 +186,8 @@ public class PanoplyLogger{
      */
     static public void logPanoplyEventSending(
     		panoply.event.Event panoplyEvent,	// the event to be sent
-    		Object sender,						// sender and creator (normally "this") 
-    		Object receiver,					// receiver (next hop/receiver in the chain)
+    		AnalyzerObject sender,						// sender and creator (normally "this") 
+    		AnalyzerObject receiver,					// receiver (next hop/receiver in the chain)
     		AnalyzerObject conditionEvent		// the condition event that triggered panoplyEvent
     		) {
     	logPanoplyEventWithPreCondition(panoplyEvent, sender, sender, receiver, 
@@ -204,8 +204,8 @@ public class PanoplyLogger{
      */
     static public void logPanoplyEventSending(
     		AnalyzerEventType eventtype,	// the event to be sent
-    		Object sender,						// sender and creator (normally "this") 
-    		Object receiver,					// receiver (next hop/receiver in the chain)
+    		AnalyzerObject sender,						// sender and creator (normally "this") 
+    		AnalyzerObject receiver,					// receiver (next hop/receiver in the chain)
     		AnalyzerObject conditionEvent		// the condition event that triggered panoplyEvent
     		) {
     	logPanoplyExtraEvent(eventtype,			// event type
@@ -227,7 +227,7 @@ public class PanoplyLogger{
      */
     static public void logPanoplyEventRecved(
     		panoply.event.Event panoplyEvent, 
-    		Object receiver,
+    		AnalyzerObject receiver,
     		AnalyzerObject conditionEvent		// the condition event that triggered panoplyEvent
     		) {
     	logPanoplyEventWithPreCondition(panoplyEvent, null, null, receiver, 
@@ -242,14 +242,32 @@ public class PanoplyLogger{
      * @param receiver:			receiver of this event
      * @param conditionEvent:	the event that triggered panoplyEvent (null if not known)
      */
-    static public void logPanoplyEventRecved(
+    static public PanoplyAnalyzerEvent logPanoplyEventRecved(
     		AnalyzerEventType eventtype, 
-    		Object receiver,
+    		AnalyzerObject receiver,
     		AnalyzerObject conditionEvent		// the condition event that triggered panoplyEvent
     		) {
-    	logPanoplyExtraEvent(eventtype,			// event type
+    	return logPanoplyEventRecved(eventtype, null, receiver, conditionEvent);
+    }
+	
+    /**
+     * Log "an extra event is received"
+     * Thread safe 
+     * 
+     * @param eventtype:		type of this extra event
+     * @param sender:			sender of this event
+     * @param receiver:			receiver of this event
+     * @param conditionEvent:	the event that triggered panoplyEvent (null if not known)
+     */
+    static public PanoplyAnalyzerEvent logPanoplyEventRecved(
+    		AnalyzerEventType eventtype, 
+    		AnalyzerObject sender,
+    		AnalyzerObject receiver,
+    		AnalyzerObject conditionEvent		// the condition event that triggered panoplyEvent
+    		) {
+    	return logPanoplyExtraEvent(eventtype,			// event type
     			null,							// unknown creator
-    			null,							// unknown sender
+    			sender,							// sender
     			receiver,						// receiver of the event
     			AnalyzerEvent.EVENTSTATUS_RECVED,
     			conditionEvent					// the event that triggered panoplyEvent (null if not known)
@@ -270,7 +288,8 @@ public class PanoplyLogger{
      * @param panoplyEvent	the event processed
      * @param processor	the one processing this event (normally "this")
      */
-    static public void logPanoplyEventProcessing(panoply.event.Event panoplyEvent, Object processor) {
+    static public void logPanoplyEventProcessing(panoply.event.Event panoplyEvent, 
+    		AnalyzerObject processor) {
     	logPanoplyEvent (panoplyEvent, null, null, processor, AnalyzerEvent.EVENTSTATUS_PROCESSING);
     }
     
@@ -284,7 +303,7 @@ public class PanoplyLogger{
      */
     static public void logPanoplyEventProcessing(
     		AnalyzerEventType eventtype, 
-    		Object processor,
+    		AnalyzerObject processor,
     		AnalyzerObject conditionEvent		// the condition event that triggered panoplyEvent
     		) {
 
@@ -320,8 +339,9 @@ public class PanoplyLogger{
      * @param eventstatus	status defined in AnalyzerEvent.EVENTSTATUS_????
      */
     static public void logPanoplyEvent(panoply.event.Event panoplyEvent, 
-    		Object creator, Object sender, 
-    		Object receiver, long eventstatus) {
+    		AnalyzerObject creator, 
+    		AnalyzerObject sender, 
+    		AnalyzerObject receiver, long eventstatus) {
     	logPanoplyEventWithPreCondition(panoplyEvent, creator, sender, receiver, eventstatus, (AnalyzerObject)null);
     }
 	
@@ -337,7 +357,10 @@ public class PanoplyLogger{
      * @param condEvent	the event condEvent that cause/trigger the panoplyEvent
      */
     static public void logPanoplyEventWithPreCondition(panoply.event.Event panoplyEvent, 
-    		Object creator, Object sender, Object receiver, long eventstatus, 
+    		AnalyzerObject creator, 
+    		AnalyzerObject sender, 
+    		AnalyzerObject receiver, 
+    		long eventstatus, 
     		AnalyzerObject condEvent) {
     	if (!TraceLogger.isActive()) return;
     	if (!isPanoplyEventLogAble(panoplyEvent)) return;
@@ -362,7 +385,10 @@ public class PanoplyLogger{
      * @param preCond[]:	array of preCond event that cause/trigger the panoplyEvent
      */
     static public void logPanoplyEventWithPreCondition(panoply.event.Event panoplyEvent, 
-    		Object creator, Object sender, Object receiver, long eventstatus, 
+    		AnalyzerObject creator, 
+    		AnalyzerObject sender, 
+    		AnalyzerObject receiver, 
+    		long eventstatus, 
     		panoply.event.Event[] preCond) {
     	if (!TraceLogger.isActive()) return;
     	if (!isPanoplyEventLogAble(panoplyEvent)) return;
@@ -390,12 +416,55 @@ public class PanoplyLogger{
      * return the extra event logged
      * 
      */
-    static public PanoplyAnalyzerEvent logPanoplyExtraEvent(AnalyzerEventType eventtype, 
-    		Object creator, Object sender, Object receiver, long eventstatus, 
+    static public PanoplyAnalyzerEvent logPanoplyExtraEvent(
+    		AnalyzerEventType eventtype, 
+    		Object creator, 
+    		Object sender, 
+    		Object receiver, 
+    		long eventstatus, 
     		AnalyzerObject condEvent) {
     	if (!TraceLogger.isActive()) return null;
     	
-    	PanoplyAnalyzerEvent e = PanoplyAnalyzerEvent.generateExtraEvent(eventtype, creator, sender, receiver, eventstatus);
+    	PanoplyAnalyzerEvent e = PanoplyAnalyzerEvent.generateExtraEvent(
+    			eventtype, 	// type of event
+    			null, 		// auto generated userDefinedID
+    			DefaultAnalyzerObject.createAnalyzerObject(creator), 
+    			DefaultAnalyzerObject.createAnalyzerObject(sender), 
+    			DefaultAnalyzerObject.createAnalyzerObject(receiver), 
+    			eventstatus);
+    	if (condEvent != null) {
+    		checkAndLogRelation(condEvent);
+    		e.addPreCondPanoplyEvent(condEvent);
+    	}
+    	TraceLogger.logEvent(e);
+    	return e;
+    }
+    
+    /**
+     * Log an extra event is done due to a receipt of another event (condEvent)
+     * Thread-safe
+     * 
+     * @param panoplyEvent the event to be logged
+     * @param sender	the sender of the event
+     * @param receiver	the next-hop receiver of the event
+     * @param eventstatus	status defined in AnalyzerEvent.EVENTSTATUS_????
+     * @param condEvent	the event condEvent that cause/trigger this extra event
+     * return the extra event logged
+     * 
+     */
+    static public PanoplyAnalyzerEvent logPanoplySameEvent(
+    		PanoplyAnalyzerEvent anaEvent, 
+    		long eventstatus, 
+    		AnalyzerObject condEvent) {
+    	if (!TraceLogger.isActive()) return null;
+    	    	
+    	PanoplyAnalyzerEvent e = PanoplyAnalyzerEvent.generateExtraEvent(
+    			anaEvent.getEventType(), 			// same event type
+    			anaEvent.getUserDefinedEventID(), 	// same userDefinedID
+    			anaEvent.getProducer(), 
+    			anaEvent.getSender(), 
+    			anaEvent.getReceiver(), 
+    			eventstatus);
     	if (condEvent != null) {
     		checkAndLogRelation(condEvent);
     		e.addPreCondPanoplyEvent(condEvent);
@@ -424,7 +493,10 @@ public class PanoplyLogger{
     		AnalyzerObject conditionEvent){
     	if (!TraceLogger.isActive()) return null;
     	
-    	PanoplyAnalyzerEvent e = PanoplyAnalyzerEvent.generateObjectCreatedEvent(creatorObject, createdObject);
+    	PanoplyAnalyzerEvent e = PanoplyAnalyzerEvent.generateObjectCreatedEvent(
+    			DefaultAnalyzerObject.createAnalyzerObject(creatorObject), 
+    			DefaultAnalyzerObject.createAnalyzerObject(createdObject)
+    			);
     	if (conditionEvent!=null) {
     		checkAndLogRelation(conditionEvent);
     		e.addPreCondPanoplyEvent(conditionEvent);

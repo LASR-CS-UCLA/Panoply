@@ -19,6 +19,7 @@ import panoply.network.*;
 import panoply.event.*;
 
 import panoply.apps.analyzer.*;
+import analyzer.*;
 
 /**
  * @author kfe
@@ -26,7 +27,7 @@ import panoply.apps.analyzer.*;
  * TODO To change the template for this generated type comment go to Window -
  * Preferences - Java - Code Style - Code Templates
  */
-public class JoinManager {
+public class JoinManager extends DefaultAnalyzerObject{
     Doorman dm; //my parent doorman
     
     KeyManager keymgrs[] = new KeyManager[1];

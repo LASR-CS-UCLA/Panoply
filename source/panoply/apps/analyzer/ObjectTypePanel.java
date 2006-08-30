@@ -3,12 +3,18 @@ package panoply.apps.analyzer;
 import javax.swing.*;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeModel;
-import analyzer.event.*;
-import analyzer.utils.ToStringWrapper;
 import java.awt.*;
 import java.util.*;
 
+import analyzer.*;
+import analyzer.event.*;
+import analyzer.utils.ToStringWrapper;
+
 public class ObjectTypePanel extends JPanel{
+	/**
+	 * 
+	 */
+	private static final long serialVersionUID = 6694155506578872094L;
 	public static final String EMPTY_OBJECT_TYPE_ROOT_NODE = "0 object";
 	JTree objectTypeTree = null;
 	
@@ -23,7 +29,7 @@ public class ObjectTypePanel extends JPanel{
         add(objectTypeTreeScrollPane);
 	}
 	
-	public void updateObjectTypeTree(AnalyzerEventTypeHashMap<HashSet<String>> objectTypeMap){
+	public void updateObjectTypeTree(AnalyzerObjectTypeHashMap<HashSet<String>> objectTypeMap){
 		DefaultTreeModel treeModel = (DefaultTreeModel) objectTypeTree.getModel();
 		DefaultMutableTreeNode topNode;
 		// empty map?
@@ -33,12 +39,12 @@ public class ObjectTypePanel extends JPanel{
 			return;
 		}
 		
-		Vector<AnalyzerEventType> objectTypeVector = objectTypeMap.toVector();
+		Vector<AnalyzerObjectType> objectTypeVector = objectTypeMap.toVector();
 		topNode = new DefaultMutableTreeNode(objectTypeVector.size()+ " object types"); 
 		treeModel.setRoot(topNode);
 		
 		for (int i=0; i<objectTypeVector.size(); i++){
-			AnalyzerEventType type = objectTypeVector.get(i);
+			AnalyzerObjectType type = objectTypeVector.get(i);
 			HashSet<String> objectSet = objectTypeMap.get(type);
         	DefaultMutableTreeNode node = new DefaultMutableTreeNode(
         			new ToStringWrapper(type.toString()+" ("+objectSet.size()+" objects)", type));

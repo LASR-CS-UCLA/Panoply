@@ -10,7 +10,7 @@ public class LogProcessor {
 	Vector<LogEntry> logEntryList;
 	
 	// HashMap<AnalyzerEventType, HashSet<String>> analyzerObjectTypeMap;
-	AnalyzerEventTypeHashMap<HashSet<String>> analyzerObjectTypeMap;
+	AnalyzerObjectTypeHashMap<HashSet<String>> analyzerObjectTypeMap;
 	AnalyzerEventTypeHashMap<Vector<AnalyzerEvent>> analyzerEventTypeMap;
 	
 	public LogProcessor(){
@@ -20,7 +20,7 @@ public class LogProcessor {
 		analyzerEventTypeMap = new AnalyzerEventTypeHashMap<Vector<AnalyzerEvent>>(100); 
 	}
 	
-	public AnalyzerEventTypeHashMap<HashSet<String>> getObjectTypeMap(){
+	public AnalyzerObjectTypeHashMap<HashSet<String>> getObjectTypeMap(){
 		return analyzerObjectTypeMap;
 	}
 	
@@ -39,25 +39,22 @@ public class LogProcessor {
 	}
 	
 	public void addAnalyzerEvent(AnalyzerEvent anaEvent){
-		if (anaEvent.eventProducer!=null){
-			addObject(anaEvent.eventProducerType, anaEvent.eventProducer);
-		}
-		if (anaEvent.eventSender!=null){
-			addObject(anaEvent.eventSenderType, anaEvent.eventSender);
-		}
-		if (anaEvent.eventReceiver!=null){
-			addObject(anaEvent.eventReceiverType, anaEvent.eventReceiver);
-		}
-		if (anaEvent.eventFinalReceiver!=null){
-			addObject(anaEvent.eventFinalReceiverType, anaEvent.eventFinalReceiver);
-		}
-		
-		if (anaEvent.analyzerEventType!=null){
-			addEvent(anaEvent.analyzerEventType, anaEvent);
+		addObject(anaEvent.getProducer());
+		addObject(anaEvent.getSender());
+		addObject(anaEvent.getReceiver());
+		addObject(anaEvent.getFinalReceiver());
+				
+		if (anaEvent.getEventType()!=null){
+			addEvent(anaEvent.getEventType(), anaEvent);
 		}
 	}
 	
-	public void addObject(AnalyzerEventType objectType, String obj){
+	public void addObject(AnalyzerObject obj){
+		if (obj==null) return;
+		addObject(obj.getAnalyzerObjectType(), obj.getAnalyzerObjectID());
+	}
+	
+	public void addObject(AnalyzerObjectType objectType, String obj){
 		HashSet<String> objectMap = analyzerObjectTypeMap.get(objectType);
 		if (objectMap==null) {
 			objectMap = new HashSet<String>();
@@ -78,12 +75,12 @@ public class LogProcessor {
 	public void print(){
 		System.out.println("Number of Log entry = " + logEntryList.size());
 
-		for (AnalyzerEventType objectType : analyzerObjectTypeMap.keySet()) {
+		for (AnalyzerObjectType objectType : analyzerObjectTypeMap.keySet()) {
 			Object[] objectList = analyzerObjectTypeMap.get(objectType).toArray();
 			System.out.println("Object Type "+objectType + " "+objectList.length);
 		}
 			
-		for (AnalyzerEventType eventType : analyzerEventTypeMap.keySet()) {
+		for (AnalyzerObjectType eventType : analyzerEventTypeMap.keySet()) {
 			Vector<AnalyzerEvent> eventList = analyzerEventTypeMap.get(eventType);
 			System.out.println("Event Type "+eventType+" "+eventList.size());
 		}

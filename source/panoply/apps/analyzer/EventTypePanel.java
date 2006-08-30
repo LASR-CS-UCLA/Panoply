@@ -3,12 +3,18 @@ package panoply.apps.analyzer;
 import javax.swing.*;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeModel;
-import analyzer.event.*;
-import analyzer.utils.ToStringWrapper;
 import java.awt.*;
 import java.util.*;
 
+import analyzer.*;
+import analyzer.event.*;
+import analyzer.utils.ToStringWrapper;
+
 public class EventTypePanel extends JPanel{
+	/**
+	 * 
+	 */
+	private static final long serialVersionUID = -6140182455881861293L;
 	public static final String EMPTY_OBJECT_TYPE_ROOT_NODE = "0 event";
 	JTree eventTypeTree = null;
 	
@@ -33,12 +39,12 @@ public class EventTypePanel extends JPanel{
 			return;
 		}
 
-		Vector<AnalyzerEventType> eventTypeVector = eventTypeMap.toVector();
+		Vector<AnalyzerObjectType> eventTypeVector = eventTypeMap.toVector();
 		topNode = new DefaultMutableTreeNode(eventTypeVector.size()+ " event types"); 
 		treeModel.setRoot(topNode);
 		
 		for (int i=0; i<eventTypeVector.size(); i++){
-			AnalyzerEventType type = eventTypeVector.get(i);
+			AnalyzerEventType type = (AnalyzerEventType) eventTypeVector.get(i);
 			Vector<AnalyzerEvent> eventSet = eventTypeMap.get(type);
         	DefaultMutableTreeNode node = new DefaultMutableTreeNode(
         			new ToStringWrapper(type.toString()+" ("+eventSet.size()+" events)", type));

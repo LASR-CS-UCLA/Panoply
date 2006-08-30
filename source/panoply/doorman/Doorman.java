@@ -15,6 +15,7 @@ import panoply.network.*;
 import panoply.utils.debug.*;
 
 import panoply.apps.analyzer.*;
+import analyzer.*;
 
 /*******************************************************************************
  * Doorman ********
@@ -192,15 +193,13 @@ public class Doorman extends EventReceiver implements Runnable {
 													"Unpausing discovery in Doorman, interface was null");
 											Debug.println("Doorman", Debug.INFO,"Trying to bring interface up.");
 										}
-										PanoplyNetworkInterface.upInterface(sif.ifname);
-										if (PanoplyLogger.on) PanoplyLogger.logPanoplyExtraEvent(
-												DefaultPanoplyExtraEventTypes.PANOPLY_NET_IF_UP,
-												this,						// creator
-												this,						// sender
-												PanoplyNetworkInterface.class,	// receiver
-												PanoplyAnalyzerEvent.EVENTSTATUS_PROCESSED,
-												je							// condition causer
+										if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
+												DefaultPanoplyExtraEventTypes.PANOPLY_NET_IF_UP,	// eventtype
+												this,												// sender/creator									
+												new DefaultAnalyzerObject(PanoplyNetworkInterface.class),	// receiver
+												je													// conditional causer
 												);
+										PanoplyNetworkInterface.upInterface(sif.ifname);
 										// discmgr.unpause(DiscoveryControl.PHY);
 										tryingToConnect = false;
 										continue;
@@ -221,19 +220,18 @@ public class Doorman extends EventReceiver implements Runnable {
 													nif.getDisplayName());
 											wf.SetWiFiParameters("foo");
 											wf.setMode(WiFiController.MANAGED); // 0 is managed
+											
+											if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
+													DefaultPanoplyExtraEventTypes.PANOPLY_WIFI_SETUP_FOO,	// eventtype
+													this,		// creator/sender
+													wf,
+													je);
+											
 											if(je.getNetwork().getWepEnabled()) {
 												wf.SetWiFiParameters(je.getNetwork().networkName(), new String(je.getNetwork().getKey()));
 											} else {
 												wf.SetWiFiParameters(je.getNetwork().networkName(),"");
 											}
-											if (PanoplyLogger.on) PanoplyLogger.logPanoplyExtraEvent(
-													DefaultPanoplyExtraEventTypes.PANOPLY_WIFI_SETUP_FOO,
-													this,						// creator
-													this,						// sender
-													wf,							// receiver
-													PanoplyAnalyzerEvent.EVENTSTATUS_PROCESSED,
-													je							// condition causer
-													);
 											
 										} else if (Debug.on)
 											Debug.println(

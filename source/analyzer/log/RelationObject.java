@@ -5,10 +5,9 @@ import panoply.utils.debug.Debug;
 
 import analyzer.*;
 
-public class RelationObject implements LogEntryObject, AnalyzerObject{
+public class RelationObject extends DefaultAnalyzerObject implements LogEntryObject{
 	public static String ModuleName="RelationObject";
 	String vmID = null;
-	String selfGenEventID = null;
 
 	/**
 	 * NEVER use this contructor
@@ -19,12 +18,7 @@ public class RelationObject implements LogEntryObject, AnalyzerObject{
 	}
 	
 	public RelationObject(String vmid){
-		selfGenEventID = (new java.rmi.dgc.VMID()).toString();
 		setVMID(vmid);
-	}
-	
-	public String getUniqueIDString(){
-		return selfGenEventID;
 	}
 	
 	public void setVMID(String vmid){

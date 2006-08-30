@@ -6,18 +6,15 @@ package panoply.event;
 
 import java.util.*;
 import java.util.concurrent.*;
-import analyzer.event.AnalyzerEvent;
-import analyzer.utils.StackOps;
 
-import analyzer.event.*;
+import analyzer.*;
 
 import panoply.apps.analyzer.PanoplyLogger;
-import panoply.sphere.SphereAppChannel;
 import panoply.sphere.SphereHandle;
 import panoply.sphere.SphereManager;
 import panoply.utils.debug.*;
 			
-public class EventProcessor implements Runnable {
+public class EventProcessor extends DefaultAnalyzerObject implements Runnable, AnalyzerObject {
     SphereManager sm; //handle on the sphere manager 
     LinkedBlockingQueue eventQueue; //incoming event queue 
     int[] eventTypes = EventType.values(); //principal event types

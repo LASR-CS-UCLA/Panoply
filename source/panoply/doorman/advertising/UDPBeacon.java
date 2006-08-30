@@ -11,8 +11,9 @@ import panoply.network.PanoplyNetworkInterface;
 import panoply.utils.debug.Debug;
 
 import panoply.apps.analyzer.*;
+import analyzer.*;
 
-public class UDPBeacon implements AdvertisementInterface {
+public class UDPBeacon extends DefaultAnalyzerObject implements AdvertisementInterface {
 	String beaconcontents;
 	String device;
 	Doorman dm;
@@ -48,15 +49,12 @@ public class UDPBeacon implements AdvertisementInterface {
 						while(!killthread) {
 							try {
 								Thread.sleep(timetoemit);
+								if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
+										DefaultPanoplyExtraEventTypes.UDP_BEACON_EMIT_AD,	// eventtype
+										DefaultAnalyzerObject.createAnalyzerObject(this),	// processor
+										null				// no causer
+										);
 								emitAdvertisement(beaconmsg);
-					            if (PanoplyLogger.on) PanoplyLogger.logPanoplyExtraEvent(
-										DefaultPanoplyExtraEventTypes.UDP_BEACON_EMIT_AD,
-										this,						// creator
-										this,						// sender
-										null,						// receiver
-										PanoplyAnalyzerEvent.EVENTSTATUS_PROCESSED,
-										null						// condition causer
-										);							
 							} catch(InterruptedException ie) {} ;
 						}
 						beaconthread = null;

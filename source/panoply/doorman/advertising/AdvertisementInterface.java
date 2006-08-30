@@ -4,6 +4,7 @@
 package panoply.doorman.advertising;
 
 import panoply.doorman.Doorman;
+import analyzer.*;
 
 
 /*
@@ -17,7 +18,7 @@ import panoply.doorman.Doorman;
  * 
  */
 
-public interface AdvertisementInterface extends Runnable {
+public interface AdvertisementInterface extends Runnable, AnalyzerObject {
 
 	public void setDoorman(Doorman dm);
 	public void registerAdvertisement(String advertisement);

@@ -12,8 +12,9 @@ import java.net.SocketException;
 
 import javax.net.ssl.SSLSocket;
 
-import panoply.utils.debug.Debug;
 import panoply.apps.analyzer.*;
+
+import analyzer.*;
 
 /**
  * @author kfe
@@ -21,7 +22,7 @@ import panoply.apps.analyzer.*;
  * TODO To change the template for this generated type comment go to
  * Window - Preferences - Java - Code Style - Code Templates
  */
-public class ESISocketListener implements Runnable {
+public class ESISocketListener extends DefaultAnalyzerObject implements Runnable {
 	ServerSocket ssock;
 	Doorman dm;
     Thread eslthread;

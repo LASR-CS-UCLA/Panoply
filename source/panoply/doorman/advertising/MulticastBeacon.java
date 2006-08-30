@@ -11,8 +11,9 @@ import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
 
 import panoply.apps.analyzer.*;
+import analyzer.*;
 
-public class MulticastBeacon implements AdvertisementInterface {
+public class MulticastBeacon extends DefaultAnalyzerObject implements AdvertisementInterface {
 	String beaconcontents;
 	String device;
 	Doorman dm;
@@ -53,15 +54,12 @@ public class MulticastBeacon implements AdvertisementInterface {
 						while(!killthread) {
 							try {
 								Thread.sleep(timetoemit);
+								if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
+										DefaultPanoplyExtraEventTypes.MULCAST_BEACON_EMIT_AD,	// eventtype
+										DefaultAnalyzerObject.createAnalyzerObject(this),				// processor
+										null				// no causer
+										);
 								emitAdvertisement(beacon);
-					            if (PanoplyLogger.on) PanoplyLogger.logPanoplyExtraEvent(
-										DefaultPanoplyExtraEventTypes.MULCAST_BEACON_EMIT_AD,
-										this,						// creator
-										this,						// sender
-										null,						// receiver
-										PanoplyAnalyzerEvent.EVENTSTATUS_PROCESSED,
-										null						// condition causer
-										);							
 							} catch(InterruptedException ie) {} ;
 						}
 						beaconthread = null;
