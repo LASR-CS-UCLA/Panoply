@@ -11,8 +11,10 @@ import java.util.HashMap;
 import java.util.Vector;
 
 import panoply.utils.debug.Debug;
+import analyzer.*;
+import panoply.apps.analyzer.*;
 
-public class RawTextDatabase implements Serializable {
+public class RawTextDatabase extends DefaultAnalyzerObject implements Serializable {
 	private static final long serialVersionUID = -8506580100315410717L;
 	final static String ModuleName = "RawTextDatabase";
 	final static String DefaultDBName = "UnknownDB";
@@ -34,6 +36,10 @@ public class RawTextDatabase implements Serializable {
 	 */
 	private void writeObject(java.io.ObjectOutputStream out) 
 		throws IOException {
+		
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
+				DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_MAP_SERIALIZE_OUT, this, null);
+		
 		out.writeObject(databaseDirName);
 		out.writeObject(databaseName);
 		out.writeBoolean(isDefaultDB);
@@ -64,6 +70,9 @@ public class RawTextDatabase implements Serializable {
 
 	private void readObject(java.io.ObjectInputStream in) 
 		throws IOException, ClassNotFoundException {
+		
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
+				DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_MAP_SERIALIZE_IN, this, null);
 		
 		MACAddressList = new Vector();
 		MACTraceList = new Vector();
@@ -101,6 +110,7 @@ public class RawTextDatabase implements Serializable {
 	
 	public RawTextDatabase () {
 		init("", DefaultDBName);
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
 	}
 	
 	public RawTextDatabase (String dbdir, String dbname) {
@@ -214,6 +224,8 @@ public class RawTextDatabase implements Serializable {
 						  "Null dbDir");
 			return;
 		} else {
+			if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
+					DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_MAP_IMPORT, this, null);
 			// import DB files
 			for(File f : dbDir.listFiles()) {
 				int index = f.getName().lastIndexOf(".db1");
@@ -249,6 +261,9 @@ public class RawTextDatabase implements Serializable {
 		assert subDBDir.isDirectory() || subDBDir.mkdir():
 					"subDBDir.isDirectory() || subDBDir.mkdir()";
 		assert subDBDir.canWrite(): "subDBDir.canWrite()";
+		
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
+				DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_MAP_EXPORT, this, null);
 
 		// export to DB files
 		for (int i=0; i<getNumberOfMAC(); i++) {

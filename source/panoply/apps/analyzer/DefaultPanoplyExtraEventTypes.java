@@ -41,6 +41,16 @@ public final class DefaultPanoplyExtraEventTypes {
 	public static final AnalyzerEventType PANOPLY_LOCATION_MAP_IMPORT = new AnalyzerEventType(new String[]{
 			PanoplyAnalyzerEvent.PANOPLY_EVENT,
 			"LocationMapExport"
+			});
+	
+	public static final AnalyzerEventType PANOPLY_LOCATION_MAP_SERIALIZE_OUT = new AnalyzerEventType(new String[]{
+			PanoplyAnalyzerEvent.PANOPLY_EVENT,
+			"LocationMapSerializeOut"
+			}); 
+	
+	public static final AnalyzerEventType PANOPLY_LOCATION_MAP_SERIALIZE_IN = new AnalyzerEventType(new String[]{
+			PanoplyAnalyzerEvent.PANOPLY_EVENT,
+			"LocationMapSerializeIn"
 			}); 
 	
 	public static final AnalyzerEventType MULCAST_BEACON_EMIT_AD = new AnalyzerEventType(new String[]{
