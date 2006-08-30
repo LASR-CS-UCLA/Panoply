@@ -1,8 +1,6 @@
 package panoply.location;
 
 import java.io.File;
-import java.io.FileReader;
-import java.io.StreamTokenizer;
 
 import java.lang.Exception;
 import java.lang.Double;
@@ -12,12 +10,9 @@ import java.lang.String;
 import java.net.URL;
 
 import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.PriorityBlockingQueue;
 import java.util.AbstractMap;
 import java.util.HashMap;
 import java.util.Hashtable;
-import java.util.Iterator;
-import java.util.Set;
 import java.util.TreeMap;
 import java.util.Vector;
 
@@ -125,8 +120,12 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		if (Debug.on)
 			Debug.println(ModuleName, Debug.DETAIL, "in Constructor");
 		init();
+		
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
+		
 		this.sm = sm;
-		sm.queueEvent(new RegistryEvent(this));
+		setOutgoingEventHandler(sm);				// where all outgoing event will be sent to
+		sendMyEvent(new RegistryEvent(this));
 
 		if (Debug.on)
 			Debug.println(ModuleName, Debug.DETAIL, "declaring database");
@@ -253,7 +252,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	}
 
 	public void queueEvent(Event event) {
-		super.queueEvent(event);
+		super.queueEvent(event);			// logging
 		if (event.getSubTypeVal() == EventSubType.DISCOVERY || event.getTypeVal() == EventType.TIMEWARP
 				|| event.getTypeVal() == EventType.LOCATION) {
 			synchronized (eventQueue) {
@@ -261,20 +260,6 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 				eventQueue.notifyAll();
 			}
 		}
-	}
-	
-	/**
-	 * Forward an event not created by me
-	 * @param event
-	 */
-	public void forwardEvent (Event event) {
-		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(event, this, sm);
-		sm.queueEvent(event);
-	}
-	
-	public void sendMyEvent (Event event) {
-		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(event, this, sm);
-		sm.queueEvent(event);
 	}
 
 	public void start() {
