@@ -141,7 +141,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 				Database adb = new Database();
 				adb.importDB(databaseDirName, defaultDBName);
 				defaultDatabaseIndex = 0;
-				dbList.add(defaultDatabaseIndex,adb);
+				addDB(defaultDatabaseIndex,adb);
 				String winnerSet[] = new String[SpherePrefs.getIntProperty("SemanticLocationMapperWinnerSetSize", 7)];
 				for (int c = 0; c < winnerSet.length; c++)
 					winnerSet[c] = "<init>";
@@ -149,8 +149,6 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 				incumbents.put(adb.databaseName,"<init>");
 			}
 		}
-
-
 		start();
 	}
 	
@@ -291,7 +289,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 				return;
 			}
 			if (defaultDatabaseIndex>=0) {
-				dbList.remove(defaultDatabaseIndex);
+				removeDB(defaultDatabaseIndex);
 			}
 			Database adb = new Database();
 			adb.importDB(databaseDirName, defaultDBName);
@@ -304,8 +302,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 			
 			recentWinners.put(adb.databaseName,winnerSet);
 			incumbents.put(adb.databaseName,"<init>");
-			dbList.add(defaultDatabaseIndex, adb);
-			
+			addDB(defaultDatabaseIndex, adb);			
 		}
 	}
 
@@ -327,7 +324,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 			boolean isdefaultdb = false;
 			int dbidx = getDatabaseIndex (databaseName);
 			if (dbidx>=0) {
-				dbList.remove(dbidx);
+				removeDB(dbidx);
 				if (defaultDatabaseIndex==dbidx) {
 					defaultDatabaseIndex = -1;
 					isdefaultdb = true;
@@ -336,7 +333,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 			Database adb = new Database();
 			adb.importDB(databaseDirName, databaseName);
 			dbidx = dbList.size();
-			dbList.add(dbidx, adb);
+			addDB(dbidx, adb);
 			
 			if(recentWinners.containsKey(adb.databaseName)) recentWinners.remove(adb.databaseName);
 			
@@ -365,16 +362,36 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 			return;
 		}
 		synchronized(dbLock) {
-			boolean isdefaultdb = false;
 			int dbidx = getDatabaseIndex (databaseName);
 			if (dbidx>=0) {
-				dbList.remove(dbidx);
+				removeDB(dbidx);
 				if (defaultDatabaseIndex==dbidx) {
 					defaultDatabaseIndex = -1;
-					isdefaultdb = true;
 				}
 			}
 		}
+	}
+	
+	/**
+	 * Adding a new Database
+	 * NOT thread-safe
+	 * 
+	 * @param index:	index of new Database
+	 * @param db:		new Database
+	 */
+	public void addDB(int index, Database db){
+		dbList.add(index, db);
+	}
+	
+	/**
+	 * Removing a Database
+	 * NOT thread-safe
+	 * 
+	 * @param index:	index of the database to be removed
+	 * @return:			The database removed
+	 */
+	public Database removeDB(int index){
+		return (Database) dbList.remove(index);
 	}
 
 	public void run() {
