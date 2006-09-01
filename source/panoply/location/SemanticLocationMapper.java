@@ -20,7 +20,7 @@ import org.placelab.core.BeaconMeasurement;
 import org.placelab.core.BeaconReading;
 import org.placelab.core.WiFiReading;
 
-import panoply.apps.analyzer.PanoplyLogger;
+import panoply.apps.analyzer.*;
 import panoply.event.*;
 import panoply.sphere.*;
 import panoply.utils.BeaconReadingBuffer;
@@ -133,21 +133,8 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		// following code must be executed only after calling the init()
 		synchronized(dbLock) {
 			dbList = new Vector();
-			if (defaultDBName == null) {
-				defaultDatabaseIndex = -1;
-				if (Debug.on)
-					Debug.println(ModuleName, Debug.DETAIL, ERROR_MSG_NO_DEFINED_DB);
-			} else {
-				Database adb = new Database();
-				adb.importDB(databaseDirName, defaultDBName);
-				defaultDatabaseIndex = 0;
-				addDB(defaultDatabaseIndex,adb);
-				String winnerSet[] = new String[SpherePrefs.getIntProperty("SemanticLocationMapperWinnerSetSize", 7)];
-				for (int c = 0; c < winnerSet.length; c++)
-					winnerSet[c] = "<init>";
-				recentWinners.put(adb.databaseName,winnerSet);
-				incumbents.put(adb.databaseName,"<init>");
-			}
+			defaultDatabaseIndex = -1;
+			addDB(databaseDirName, defaultDBName, true);	// load default DB
 		}
 		start();
 	}
@@ -167,6 +154,11 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	 * Thread safe
 	 */
 	public void setDefaultDB (String dbname) {
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
+				DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_MAP_SET_DEFAULT, 		// eventtype
+				this,																	// processor
+				null																	// no causer
+				);
 		synchronized (dbLock) {
 			if (dbname==null) return;
 			int dbidx = getDatabaseIndex (dbname);
@@ -276,63 +268,71 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	/*
 	 * Thread safe
 	 */
-	public void reloadDB() {
-		synchronized(dbLock) {
-			if (defaultDBName == null) {
-				if (Debug.on)
-					Debug.println(ModuleName, Debug.DETAIL, ERROR_MSG_NO_DEFINED_DB);
-				return;
-			}
-			if (databaseDirName == null) {
-				if (Debug.on)
-					Debug.println(ModuleName, Debug.DETAIL, ERROR_MSG_NO_DEFINED_DBDIR);
-				return;
-			}
-			if (defaultDatabaseIndex>=0) {
-				removeDB(defaultDatabaseIndex);
-			}
-			Database adb = new Database();
-			adb.importDB(databaseDirName, defaultDBName);
-			defaultDatabaseIndex = dbList.size();
-			if(recentWinners.containsKey(adb.databaseName)) recentWinners.remove(adb.databaseName);
-			
-			String winnerSet[] = new String[SpherePrefs.getIntProperty("SemanticLocationMapperWinnerSetSize", 7)];
-			for (int c = 0; c < winnerSet.length; c++)
-				winnerSet[c] = "<init>";
-			
-			recentWinners.put(adb.databaseName,winnerSet);
-			incumbents.put(adb.databaseName,"<init>");
-			addDB(defaultDatabaseIndex, adb);			
-		}
+	public boolean reloadDB() {
+		return reloadDB(databaseDirName, defaultDBName);
 	}
 
 	/*
 	 * Thread safe
 	 */
-	public void reloadDB(String databaseDirName, String databaseName) {
+	public boolean reloadDB(String databaseDirName, String databaseName) {
 		if (databaseName == null) {
 			if (Debug.on)
-				Debug.println(ModuleName, Debug.DETAIL, "Need to specify db name");
-			return;
+				Debug.println(ModuleName, Debug.DETAIL, ERROR_MSG_NO_DEFINED_DB);
+			return false;
 		}
 		if (databaseDirName == null) {
 			if (Debug.on)
-				Debug.println(ModuleName, Debug.DETAIL, "Need to specify db dir");
-			return;
+				Debug.println(ModuleName, Debug.DETAIL, ERROR_MSG_NO_DEFINED_DBDIR);
+			return false;
 		}
+		
+		PanoplyAnalyzerEvent anaEvent = null;
+		if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventProcessing(
+				DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_MAP_RELOAD, 		// eventtype
+				this,															// processor
+				null															// no causer
+				);
+		
 		synchronized(dbLock) {
 			boolean isdefaultdb = false;
 			int dbidx = getDatabaseIndex (databaseName);
 			if (dbidx>=0) {
+				if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
+						DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_MAP_REMOVE, 		// eventtype
+						this,															// processor
+						anaEvent														// caused by the reload
+						);
 				removeDB(dbidx);
 				if (defaultDatabaseIndex==dbidx) {
 					defaultDatabaseIndex = -1;
 					isdefaultdb = true;
 				}
-			}
+			}			
+			return addDB(databaseDirName, databaseName, isdefaultdb);
+		}
+	}
+	
+	public boolean addDB(String databaseDirName, String databaseName, boolean isdefaultdb){
+		if (databaseName == null) {
+			if (Debug.on)
+				Debug.println(ModuleName, Debug.DETAIL, ERROR_MSG_NO_DEFINED_DB);
+			return false;
+		}
+		if (databaseDirName == null) {
+			if (Debug.on)
+				Debug.println(ModuleName, Debug.DETAIL, ERROR_MSG_NO_DEFINED_DBDIR);
+			return false;
+		}		
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
+				DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_MAP_ADD, 		// eventtype
+				this,															// processor
+				null															// unknown causer
+				);
+		synchronized(dbLock) {
 			Database adb = new Database();
 			adb.importDB(databaseDirName, databaseName);
-			dbidx = dbList.size();
+			int dbidx = dbList.size();
 			addDB(dbidx, adb);
 			
 			if(recentWinners.containsKey(adb.databaseName)) recentWinners.remove(adb.databaseName);
@@ -345,31 +345,39 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 			incumbents.put(adb.databaseName,"<init>");
 			if (isdefaultdb) defaultDatabaseIndex = dbidx;
 		}
+		return true;
 	}
 
 	/*
 	 * Thread safe
 	 */
-	public void removeDB(String databaseDirName, String databaseName) {
+	public Database removeDB(String databaseDirName, String databaseName) {
 		if (databaseName == null) {
 			if (Debug.on)
-				Debug.println(ModuleName, Debug.DETAIL, "Need to specify db name");
-			return;
+				Debug.println(ModuleName, Debug.DETAIL, ERROR_MSG_NO_DEFINED_DB);
+			return null;
 		}
 		if (databaseDirName == null) {
 			if (Debug.on)
-				Debug.println(ModuleName, Debug.DETAIL, "Need to specify db dir");
-			return;
+				Debug.println(ModuleName, Debug.DETAIL, ERROR_MSG_NO_DEFINED_DBDIR);
+			return null;
 		}
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
+				DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_MAP_REMOVE, 		// eventtype
+				this,															// processor
+				null															// unknown causer
+				);
+		Database removedDB = null;
 		synchronized(dbLock) {
 			int dbidx = getDatabaseIndex (databaseName);
 			if (dbidx>=0) {
-				removeDB(dbidx);
+				removedDB = removeDB(dbidx);
 				if (defaultDatabaseIndex==dbidx) {
 					defaultDatabaseIndex = -1;
 				}
 			}
 		}
+		return removedDB;
 	}
 	
 	/**
@@ -379,7 +387,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	 * @param index:	index of new Database
 	 * @param db:		new Database
 	 */
-	public void addDB(int index, Database db){
+	protected void addDB(int index, Database db){
 		dbList.add(index, db);
 	}
 	
@@ -390,7 +398,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	 * @param index:	index of the database to be removed
 	 * @return:			The database removed
 	 */
-	public Database removeDB(int index){
+	protected Database removeDB(int index){
 		return (Database) dbList.remove(index);
 	}
 
@@ -417,7 +425,8 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 					Debug.println(ModuleName, Debug.DETAIL, "Got Event of type " + EventType.getName(event.getTypeVal()) + event.getSubTypeVal());
 			}
 			assert event != null : "event != null";
-			if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(event, this);
+			PanoplyAnalyzerEvent anaEvent = null;
+			if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventProcessing(event, this);
 			if(event.getTypeVal() == EventType.EXTERNAL) {
 				bm = (BeaconMeasurement) event.getAttachment();
 				if (Debug.on && bm == null)
@@ -434,6 +443,12 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 				brb.add(brs);
 	
 				assert brb != null : "brb != null";
+				
+				if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventRecved(
+						DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_BEACON_MEASUREMENT,	// eventtype
+						this,																// receiver
+						anaEvent															// event causer
+						);
 	
 				if (brb.toArray() == null) {
 					if (Debug.on)
@@ -441,11 +456,23 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 									  "BeaconReadingBuffer is empty. "
 									  + "Cannot estimate location. "
 									  + "Continuing...");
+					
+					if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplySameEvent(
+							anaEvent,									// the above event 
+							PanoplyAnalyzerEvent.EVENTSTATUS_IGNORE,	// event is dropped
+							anaEvent									// causer
+							);
+					
 					continue;
 				}
 				synchronized (dbLock) {
 					for (int i=0; i<dbList.size();i++) {
 						boolean spherestate = (defaultDatabaseIndex==i);
+						if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventProcessing(
+								DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_EST_LOC,		// eventtype
+								this,														// processor
+								anaEvent													// event causer
+								);			
 						estimateLocationAndSendEvent ((Database) dbList.get(i), brs, spherestate);
 					}
 				}
@@ -498,6 +525,13 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 			if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,"Re/loading new DB map");
 			reloadDB (databaseDirName, dbname);
 		} else {
+			if (PanoplyLogger.on) PanoplyLogger.logPanoplyEvent(
+					event,			// panoply event
+					null,			// unknown creator
+					null,			// unknown sender
+					this,			// receiver
+					PanoplyAnalyzerEvent.EVENTSTATUS_IGNORE	// event is dropped
+					);
 			if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,"Receiving "+event);
 		}
 	}

@@ -122,7 +122,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 											launchedLocations.put(locName,1);
 											//launch new SmartPartyLocationApp at each relevant location
 											DirectedEvent de = new DirectedEvent(new ApplicationLaunchEvent("panoply.apps.smartparty.SmartPartyLocationApplication"),new SphereID[] {relations[1][j].getSphereid()});
-											sendMyEventDueToCondition(de, evt);
+											sendMyEvent(de, evt);
 										}
 										else
 											System.out.println("Location " + relations[1][j].getSphereid().getReadablename() + " not a party location.");
@@ -193,7 +193,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 						launchedLocations.put(locName,1);
 						//launch new SmartPartyLocationApp at each relevant location
 						DirectedEvent de = new DirectedEvent(new ApplicationLaunchEvent("panoply.apps.smartparty.SmartPartyLocationApplication"),new SphereID[] {relation.getSphereid()});
-						sendMyEventDueToCondition (de, evt);
+						sendMyEvent(de, evt);
 					}
 					else
 						System.out.println(relation.getSphereid().getReadablename() + " not a party location.");
@@ -279,7 +279,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 	        newEvent.setUserType(UPDATEDB_EVENT);
 	        newEvent.setAttachment(rawDB);
 	        newEvent.setScope(new TtlEventScope(0));
-			sendMyEventDueToCondition(new DirectedEvent(newEvent, event.getVisitedSpheres()), event);
+			sendMyEvent(new DirectedEvent(newEvent, event.getVisitedSpheres()), event);
 			if(Debug.on){
 				String s = "";
 				for (int i=0; i<event.getVisitedSpheres().length; i++){

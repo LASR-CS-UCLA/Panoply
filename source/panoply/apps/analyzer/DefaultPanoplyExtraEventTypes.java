@@ -33,6 +33,16 @@ public final class DefaultPanoplyExtraEventTypes {
 			"ESISSLInitialized"
 			});
 	
+	public static final AnalyzerEventType PANOPLY_LOCATION_BEACON_MEASUREMENT = new AnalyzerEventType(new String[]{
+			PanoplyAnalyzerEvent.PANOPLY_EVENT,
+			"LocationBeaconMeasurement"
+			});
+	
+	public static final AnalyzerEventType PANOPLY_LOCATION_EST_LOC = new AnalyzerEventType(new String[]{
+			PanoplyAnalyzerEvent.PANOPLY_EVENT,
+			"LocationEstimateLocation"
+			});
+	
 	public static final AnalyzerEventType PANOPLY_LOCATION_MAP_EXPORT = new AnalyzerEventType(new String[]{
 			PanoplyAnalyzerEvent.PANOPLY_EVENT,
 			"LocationMapExport"
@@ -43,6 +53,26 @@ public final class DefaultPanoplyExtraEventTypes {
 			"LocationMapExport"
 			});
 	
+	public static final AnalyzerEventType PANOPLY_LOCATION_MAP_ADD = new AnalyzerEventType(new String[]{
+			PanoplyAnalyzerEvent.PANOPLY_EVENT,
+			"LocationMapAdd"
+			});
+	
+	public static final AnalyzerEventType PANOPLY_LOCATION_MAP_RELOAD = new AnalyzerEventType(new String[]{
+			PanoplyAnalyzerEvent.PANOPLY_EVENT,
+			"LocationMapReload"
+			});
+	
+	public static final AnalyzerEventType PANOPLY_LOCATION_MAP_REMOVE= new AnalyzerEventType(new String[]{
+			PanoplyAnalyzerEvent.PANOPLY_EVENT,
+			"LocationMapRemove"
+			});
+	
+	public static final AnalyzerEventType PANOPLY_LOCATION_MAP_SET_DEFAULT = new AnalyzerEventType(new String[]{
+			PanoplyAnalyzerEvent.PANOPLY_EVENT,
+			"LocationMapSetDefault"
+			}); 
+	
 	public static final AnalyzerEventType PANOPLY_LOCATION_MAP_SERIALIZE_OUT = new AnalyzerEventType(new String[]{
 			PanoplyAnalyzerEvent.PANOPLY_EVENT,
 			"LocationMapSerializeOut"
@@ -51,7 +81,17 @@ public final class DefaultPanoplyExtraEventTypes {
 	public static final AnalyzerEventType PANOPLY_LOCATION_MAP_SERIALIZE_IN = new AnalyzerEventType(new String[]{
 			PanoplyAnalyzerEvent.PANOPLY_EVENT,
 			"LocationMapSerializeIn"
-			}); 
+			});  
+	
+	public static final AnalyzerEventType PANOPLY_LOCATION_SCANNER = new AnalyzerEventType(new String[]{
+			PanoplyAnalyzerEvent.PANOPLY_EVENT,
+			"LocationScanner"
+			});  
+	
+	public static final AnalyzerEventType PANOPLY_LOCATION_PROCESS_TRACE = new AnalyzerEventType(new String[]{
+			PanoplyAnalyzerEvent.PANOPLY_EVENT,
+			"LocationProcessTrace"
+			});  
 	
 	public static final AnalyzerEventType MULCAST_BEACON_EMIT_AD = new AnalyzerEventType(new String[]{
 			PanoplyAnalyzerEvent.PANOPLY_EVENT,

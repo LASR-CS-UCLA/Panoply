@@ -221,7 +221,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 				disconnect.setType(EventType.MEMBERSHIP);
 				disconnect.setSubType(EventSubType.STOP);
 				disconnect.setAttachment(currentLocation);
-				sendMyEventDueToCondition(disconnect, evt);
+				sendMyEvent(disconnect, evt);
 				System.out.println(getLocalSphereID() + ": Requesting disconnect from " + currentLocation);
 				currentLocation = sh.getSphereid().getReadablename();
 				currentLocationAddr = candidate;
@@ -230,7 +230,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 				disconnect.setType(EventType.MEMBERSHIP);
 				disconnect.setSubType(EventSubType.STOP);
 				disconnect.setAttachment(sh.getSphereid().getReadablename());
-				sendMyEventDueToCondition(disconnect, evt);
+				sendMyEvent(disconnect, evt);
 				System.out.println(getLocalSphereID() + ": Requesting disconnect from " + sh.getSphereid().getReadablename());
 			}
 		}
@@ -289,7 +289,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 		if(!locinfo[3].equals(currentLocationAddr) && !locinfo[3].equals(targetLocation)) {
 			
 			System.out.println(getLocalSphereID() + ": Submitting Join Event " + locinfo[3] + "," + currentLocationAddr + ","+targetLocation);
-			sendMyEventDueToCondition(new JoinEvent(new Network(locinfo[3])), event);
+			sendMyEvent(new JoinEvent(new Network(locinfo[3])), event);
 			
 			if(currentLocationAddr!=targetLocation) wrongLocations.add(targetLocation);
 			targetLocation = locinfo[3];
@@ -318,7 +318,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 		    rawDB.doReloadDB = true;	// load it to the SemanticLocationMapper as well
 			AddLocationDBEvent sphereEvent = new AddLocationDBEvent (rawDB);
 			sphereEvent.setScope(new TtlEventScope (1));
-			sendMyEventDueToCondition(sphereEvent, appEvent);	    
+			sendMyEvent(sphereEvent, appEvent);	    
 	
 	    	if (Debug.on) Debug.print(ModuleName, Debug.INFO, "Receiving map from master SPUMA, forwarded it to sphere");
 		}
@@ -336,7 +336,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 		msresponse.setAttachment(ms);
 		evt.resetVisit(); //reset the event
 		DirectedEvent de =  new DirectedEvent(msresponse,SphereID.extractPath(evt.getPath()));
-        sendMyEventDueToCondition (de, evt);
+        sendMyEvent(de, evt);
 	}
 	
     /* Extract attachment from the event, which is a string containing a description of the requested media,
@@ -355,14 +355,14 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                 outEvt.setAttachment(null);
 				evt.resetVisit(); //reset the event
 				DirectedEvent de =  new DirectedEvent(outEvt,SphereID.extractPath(evt.getPath()));
-				sendMyEventDueToCondition(de, evt);
+				sendMyEvent(de, evt);
             }
             else
             {
                 if(media.startsWith("rtsp"))
                 {
                     outEvt.setAttachment(media);
-                    sendMyEventDueToCondition(outEvt, evt);
+                    sendMyEvent(outEvt, evt);
                 }
                 else
                 {
@@ -388,7 +388,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                         outEvt.setAttachment(v);
 						outEvt.setScope(new TtlEventScope(1));
 						DirectedEvent de =  new DirectedEvent(outEvt,returnPath);
-                        sendMyEventDueToCondition(de, evt);
+                        sendMyEvent(de, evt);
                         int pos = 0;
                         for(int i=0;i<numEvents;i++)
                         {
@@ -412,7 +412,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                             outEvt.setAttachment(v);
 							outEvt.setScope(new TtlEventScope(1));
 							de = new DirectedEvent(outEvt,returnPath);
-                            sendMyEventDueToCondition(de, evt);
+                            sendMyEvent(de, evt);
                             pos = pos + (int)MAXMEDIASIZE;
                         }
                         oind.close();
@@ -447,7 +447,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 			evt.resetVisit();
 			DirectedEvent de = new DirectedEvent(response,SphereID.extractPath(evt.getPath()));
 			
-			sendMyEventDueToCondition(de, evt);
+			sendMyEvent(de, evt);
 		}
 			
 	}

@@ -1,7 +1,7 @@
 package panoply.event;
 
 import analyzer.*;
-import panoply.apps.analyzer.PanoplyLogger;
+import panoply.apps.analyzer.*;
 import panoply.utils.debug.Debug;
 
 public class EventSender extends DefaultAnalyzerObject {
@@ -25,38 +25,44 @@ public class EventSender extends DefaultAnalyzerObject {
 	 * Forward an event (that is NOT created by this class) out/up
 	 * @param event	the event to be sent
 	 */
-	public void forwardEvent (Event event) {
+	public PanoplyAnalyzerEvent forwardEvent (Event event) {
 		if (outgoingEventHandler==null){
 			if (Debug.on) Debug.print(this.toString(), Debug.WARNING, OUTPUT_EVENT_HANDLER_NOT_SET);
-			return;
+			return null;
 		}
-		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(event, this, outgoingEventHandler);
+		PanoplyAnalyzerEvent anaEvent = null;
+		if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventForwarding(event, this, outgoingEventHandler);
 		outgoingEventHandler.queueEvent(event);
+		return anaEvent;
 	}
 	
 	/**
 	 * Send an event (that IS created by this class) out/up
 	 * @param event the newly created event to be send out/up
 	 */
-	public void sendMyEvent (Event event) {
+	public PanoplyAnalyzerEvent sendMyEvent (Event event) {
 		if (outgoingEventHandler==null){
 			if (Debug.on) Debug.print(this.toString(), Debug.WARNING, OUTPUT_EVENT_HANDLER_NOT_SET);
-			return;
+			return null;
 		}
-		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(event, this, outgoingEventHandler);
+		PanoplyAnalyzerEvent anaEvent = null;
+		if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventSending(event, this, outgoingEventHandler);
 		outgoingEventHandler.queueEvent(event);
+		return anaEvent;
 	}
 	
 	/**
 	 * Send an event (that IS created by this class) out/up
 	 * @param event the newly created event to be send out/up
 	 */
-	public void sendMyEvent (Event event, AnalyzerObject conditionEvent) {
+	public PanoplyAnalyzerEvent sendMyEvent (Event event, AnalyzerObject conditionEvent) {
 		if (outgoingEventHandler==null){
 			if (Debug.on) Debug.print(this.toString(), Debug.WARNING, OUTPUT_EVENT_HANDLER_NOT_SET);
-			return;
+			return null;
 		}
-		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(event, this, outgoingEventHandler, conditionEvent);
+		PanoplyAnalyzerEvent anaEvent = null;
+		if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventSending(event, this, outgoingEventHandler, conditionEvent);
 		outgoingEventHandler.queueEvent(event);
+		return anaEvent;
 	}
 }

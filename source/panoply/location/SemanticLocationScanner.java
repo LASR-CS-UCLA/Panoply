@@ -9,7 +9,6 @@ import java.util.Hashtable;
 import java.util.Vector;
 import java.util.StringTokenizer;
 import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.PriorityBlockingQueue;
 
 import org.placelab.core.BeaconMeasurement;
 import org.placelab.core.BeaconReading;
@@ -18,9 +17,11 @@ import org.placelab.core.WiFiReading;
 import panoply.event.*;
 import panoply.sphere.*;
 import panoply.utils.SortedVector;
-import panoply.utils.TimeIndexedElement;
 import panoply.utils.TimeWindowedList;
 import panoply.utils.debug.*;
+
+import analyzer.*;
+import panoply.apps.analyzer.*;
 
 
 
@@ -32,7 +33,6 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 	boolean assertionsEnabled;
 
 	static Vector<File> locationFiles = new Vector<File>();
-	static String defaultDatabaseDirName = "/home/matt/wifi-test/LocationDB";
 	static String databaseDirName;
 	static String databaseName;
 	static File databaseDir;
@@ -67,7 +67,7 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 		timeout = SpherePrefs.getIntProperty("SemanticLocationScannerTimeout",
 											 5000);
 		databaseDirName = SpherePrefs.getProperty("LocationMapperTestAppDBdir",
-												  defaultDatabaseDirName);
+												  SemanticLocationMapper.defaultDatabaseDirName);
 		databaseName = SpherePrefs.getProperty(SemanticLocationMapper.DefaultDBStringTag,
 				  null);
 
@@ -92,7 +92,9 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 
 	public SemanticLocationScanner(SphereManager sm) {
 		init();
-		sm.queueEvent(new RegistryEvent(this));
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
+		setOutgoingEventHandler(sm);				// where all outgoing event will be sent to
+		sendMyEvent(new RegistryEvent(this));
 		er = new EntropyReporter();
 		Thread ert = new Thread(er,"EntropyReporter for SemanticLocationScanner");
 		ert.start();
@@ -120,6 +122,7 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 	}
 
 	public void queueEvent(Event event) {
+		super.queueEvent(event);			// logging		
 		if(event.getSubTypeVal() == EventSubType.DISCOVERY || 
 		   event.getUserType() != null &&
 		   event.getUserType().equals("SLSControl") ) {
@@ -146,15 +149,32 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 				}
 			}
 			assert event != null : "event != null";
+			
+			PanoplyAnalyzerEvent anaEvent = null;
+			if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventProcessing(event, this);
 
 			if(scanning && event.getSubTypeVal() == EventSubType.DISCOVERY) {
 				if(Debug.on) Debug.println(ModuleName, Debug.MOREINFO,
 										   "Processing measurement");
+				
+				if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
+						DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_BEACON_MEASUREMENT,	// eventtype
+						this,																// receiver
+						anaEvent															// event causer
+						);
+						
 				recordMeasurement((BeaconMeasurement)event.getAttachment());
 			} else if(event.getUserType() != null &&
 					  event.getUserType().equals("SLSControl")) {
 				if(Debug.on) Debug.println(ModuleName, Debug.MOREINFO,
 										   "Processing command.");
+
+				if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
+						DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF((String) event.getAttachment()),	// eventtype
+						this,																// receiver
+						anaEvent															// event causer
+						);
+				
 				processCommand((String) event.getAttachment());
 			}
 
@@ -221,6 +241,13 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 	public void beginScan(String location) {
 		if(Debug.on) Debug.println(ModuleName, Debug.INFO,
 								   "Beginning scan for: \"" + location + "\"");
+		
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
+				DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_SCANNER,	// eventtype
+				this,													// processor
+				null													// unknown causer
+				);	
+		
 		currentLocation = location;
 		macEntrys.clear();
 		er.reset();
@@ -243,6 +270,13 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 
 	public void endScan() {
 		if(Debug.on) Debug.println(ModuleName, Debug.INFO, "Ending scan.");
+		
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessed(
+				DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_SCANNER,	// eventtype
+				this,													// processor
+				null													// unknown causer
+				);	
+		
 		String mac;
 		File f;
 		BufferedWriter bw;
@@ -326,6 +360,11 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 		} else {
 			databaseName = dbname;
 		}
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
+				DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_PROCESS_TRACE,	// eventtype
+				this,															// processor
+				null															// unknown causer
+				);	
 		new TraceProcessor(databaseDirName, databaseName).processTraces(databaseDirName, databaseName);
 	}
 
@@ -370,7 +409,7 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 	}
 }
 
-class EntropyReporter implements Runnable {
+class EntropyReporter extends DefaultAnalyzerObject implements Runnable {
 	LinkedBlockingQueue queue;
 	Hashtable hash;
 	long time;
@@ -383,9 +422,15 @@ class EntropyReporter implements Runnable {
 	public EntropyReporter() {
 		hash = new Hashtable();
 		queue = new LinkedBlockingQueue();	
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
 	}
 	
 	public void report(BeaconMeasurement m) {
+    	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved (
+    			DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_BEACON_MEASUREMENT,	// eventtype
+    			this,																// receiver
+    			null																// unknown causer
+    			);
 		synchronized(queue) {
 			if(m==null) return;
 			queue.offer(m);
@@ -417,6 +462,11 @@ class EntropyReporter implements Runnable {
 						queue.wait();
 					}catch (InterruptedException ie) {}
 				} else {
+			    	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
+			    			DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_BEACON_MEASUREMENT,	// eventtype
+			    			this,																// processor
+			    			null																// unknown causer
+			    			);
 					for(int i = 0;i<m.numberOfReadings();i++) {
 						 wr = (WiFiReading) m.getReading(i);
 						 

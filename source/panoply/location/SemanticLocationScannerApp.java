@@ -3,10 +3,11 @@ package panoply.location;
 import java.net.URL;
 import java.util.StringTokenizer;
 
-import panoply.utils.debug.*;
 import panoply.event.*;
 import panoply.iface.*;
 import panoply.sphere.*;
+
+import panoply.apps.analyzer.*;
 
 public class SemanticLocationScannerApp extends SphereApp {
 	public final static String ALARM_FILE_TAG = "AlarmFile";
@@ -35,6 +36,7 @@ public class SemanticLocationScannerApp extends SphereApp {
 		
         setSphereApp(this);
 		setAppName(ModuleName);
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
 
 		sp = SpherePrefs.getInstance();
 		sp.registerAppInterface(commands, this);
@@ -47,7 +49,9 @@ public class SemanticLocationScannerApp extends SphereApp {
 		alarmPauseTime = SpherePrefs.getIntProperty(ALARM_PAUSE_TIME_TAG, 10);
 	}
 
-	public void queueEvent(Event event) { }
+	public void queueEvent(Event event) { 
+		super.queueEvent(event);	// logging trace
+	}
 	public int [] getEventInterest() { return null; }
 	public String[] getSupplementalEventInterest() { return null; }
 
@@ -140,7 +144,7 @@ public class SemanticLocationScannerApp extends SphereApp {
 		Event event = new Event(new EventType(EventType.APPLICATION),"SLSControl");
 		event.setAttachment(SemanticLocationScanner.beginScanCommand+" "+x+"-"+y+"-"
 					+location);
-        sendMyEventAndFlush (event);
+        PanoplyAnalyzerEvent anaEvent = sendMyEvent (event);
         long startTime = System.currentTimeMillis();
 		while (true){
 			if (System.currentTimeMillis()-startTime >= timer*1000) break;
@@ -152,7 +156,7 @@ public class SemanticLocationScannerApp extends SphereApp {
 		}
 		event = new Event(new EventType(EventType.APPLICATION),"SLSControl");
 		event.setAttachment(SemanticLocationScanner.endScanCommand);
-        sendMyEventAndFlush (event);
+        sendMyEvent(event, anaEvent);
         System.out.print("\r\nFinish scanning.Press ENTER to continue...");
 
         alarmLoop(alarmFile, alarmMaxReplay, alarmPauseTime);

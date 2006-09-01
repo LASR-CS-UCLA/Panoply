@@ -250,7 +250,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
         atch.addElement(this.getLocalSphereID().getReadablename());
         atch.addElement(new MediaMetaData("media/" + currentlyPlayingSong, true));
         mevt.setAttachment(atch);
-        sendMyEventDueToCondition(mevt, evt);		
+        sendMyEvent(mevt, evt);		
 	}
 
 						
@@ -318,7 +318,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                     atch.addElement(this.getLocalSphereID().getReadablename());
                     atch.addElement(null);
                     mevt.setAttachment(atch);
-                    sendMyEventDueToCondition(mevt, evt);
+                    sendMyEvent(mevt, evt);
 				}
 				if(mediaDeliveryNodes==null) {System.out.println("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!Media Delivery Nodes are null, can't properly expire member, proactively resetting Delivery Response flag");
 				waitingForDeliveryResponse = false;
