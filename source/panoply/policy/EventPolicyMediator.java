@@ -11,16 +11,23 @@ import panoply.event.EventType;
 import panoply.sphere.SphereID;
 import panoply.utils.debug.Debug;
 
+import analyzer.*;
+import panoply.apps.analyzer.*;
+
 /**
  * @author vrama
  *
  */
-public class EventPolicyMediator extends Thread
+public class EventPolicyMediator extends Thread implements AnalyzerObject
 {
     static final String ModuleName = "EventPolicyMediator";
     static Event currEvent;
     static SphereID currEventRecipient;
     PolicyManager pm;
+    
+    // for AnalyzerObject
+	String uniqueIDString = null;
+	AnalyzerObjectType objectType = null;
     
     /**
      * 
@@ -31,6 +38,16 @@ public class EventPolicyMediator extends Thread
         currEventRecipient = id;
         currEvent = evt;
         pm = polm;
+        
+		if (PanoplyLogger.on) {
+			PanoplyLogger.logPanoplyObjectCreated(
+				this,		// createdObject
+				polm, 		// creatorObject
+				evt			// conditionEvent
+				); 
+			uniqueIDString = (new java.rmi.dgc.VMID()).toString();
+			objectType = new AnalyzerObjectType(this.getClass().getCanonicalName());
+		}
     }
 
     public static Event currentEvent()
@@ -96,4 +113,14 @@ public class EventPolicyMediator extends Thread
             }
         }
     }
+	
+    // for AnalyzerObject interface
+	public String getAnalyzerObjectID(){
+		return uniqueIDString;
+	}
+
+    // for AnalyzerObject interface
+	public AnalyzerObjectType getAnalyzerObjectType(){
+		return objectType;
+	}
 }

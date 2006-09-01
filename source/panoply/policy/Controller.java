@@ -40,7 +40,10 @@ import panoply.utils.debug.Debug;
 import panoply.utils.StringTokenizer;
 import panoply.vouchers.*;
 
-public class Controller
+import analyzer.*;
+import panoply.apps.analyzer.*;
+
+public class Controller extends DefaultAnalyzerObject
 {
     static final String ModuleName = "PolicyManagerController";
 	PolicyEngine pEngine;
@@ -78,6 +81,8 @@ public class Controller
         success = false;
         failureMessage = "";
         initDatabase(sphereName);
+
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);        
 	}
     
     private void initDatabase(String sphereName)
