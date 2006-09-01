@@ -49,6 +49,13 @@ public class ESISocketListener extends DefaultAnalyzerObject implements Runnable
 				sock = (SSLSocket) ssock.  accept();
 				
 				session = new ESISession(sock, dm);
+				
+				if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+						session,	// created object 
+						this,		// creator
+						null		// unknown causer
+						);
+				
 				t = new Thread(session,"ESISession to " + sock.getInetAddress().getHostAddress());
 				t.start();
 			} catch (IOException ie) {

@@ -47,7 +47,11 @@ public class JoinManager extends DefaultAnalyzerObject{
         this.dm = dm;
         this.sm = sm;
         password = sm.password;
-		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+				this,	// created
+				dm,		// creator
+				null	// unknown causer
+				);
 		
         try {
             initializeSSLClient();

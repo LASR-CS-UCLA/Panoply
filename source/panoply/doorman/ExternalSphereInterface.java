@@ -62,7 +62,11 @@ public class ExternalSphereInterface extends DefaultAnalyzerObject implements Ru
         this.sm = sm;
         this.password = sm.password;
 
-        if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);        
+        if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+        		this,	// created
+        		dm,		// creator
+        		null	// unknown causer
+        		);        
        
         esithread = new Thread(this,"ESI");
         esithread.start();
@@ -91,6 +95,12 @@ public class ExternalSphereInterface extends DefaultAnalyzerObject implements Ru
             ie.printStackTrace();
         }
         esl = new ESISocketListener(ss, dm);
+
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+				esl,	// created object 
+				this,	// creator
+				null	// unknown causer
+				);
         
     }
     
@@ -143,6 +153,12 @@ public class ExternalSphereInterface extends DefaultAnalyzerObject implements Ru
 				}
 		
 				esl = new ESISocketListener(ss, dm);
+
+				if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+						esl,	// created object 
+						this,	// creator
+						null	// unknown causer
+						);
             }
         }
         

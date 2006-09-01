@@ -324,13 +324,21 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 				Debug.println(ModuleName, Debug.DETAIL, ERROR_MSG_NO_DEFINED_DBDIR);
 			return false;
 		}		
-		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
+		PanoplyAnalyzerEvent anaEvent = null;
+		if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventProcessing(
 				DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_MAP_ADD, 		// eventtype
 				this,															// processor
 				null															// unknown causer
 				);
 		synchronized(dbLock) {
 			Database adb = new Database();
+			
+			if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+					adb,			// created object
+					this,			// creator object
+					anaEvent		// causer event
+					);
+			
 			adb.importDB(databaseDirName, databaseName);
 			int dbidx = dbList.size();
 			addDB(dbidx, adb);

@@ -1,10 +1,7 @@
 package panoply.location;
 
-import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -20,6 +17,8 @@ import panoply.utils.Distribution;
 import panoply.utils.debug.*;
 import panoply.utils.NumericDistribution;
 import panoply.utils.SortedVector;
+
+import panoply.apps.analyzer.*;
 
 public class TraceProcessor {
 	final static String ModuleName = "TraceProcessor";
@@ -48,6 +47,8 @@ public class TraceProcessor {
 	String tag;
 
 	public TraceProcessor(String databaseDirName, String databaseName) {
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
+		
 		db = new Database();
 		if (databaseName!=null) db.importDB(databaseDirName, databaseName);
 //		db.importDB(databaseDirName);	// NAM NGUYEN TO DO
