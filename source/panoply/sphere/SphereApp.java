@@ -1,15 +1,19 @@
  package panoply.sphere;
 
 import java.util.Hashtable;
-import analyzer.event.AnalyzerEvent;
-import panoply.apps.analyzer.PanoplyLogger;
 import panoply.event.Event;
 import panoply.event.EventReceiver;
 import panoply.network.Network;
 
-public abstract class SphereApp extends EventReceiver {
+import analyzer.*;
+import panoply.apps.analyzer.*;
 
-    private AppSphereHandle localsphere;	// private so that noone use it to call queueEvent directly
+public abstract class SphereApp extends EventReceiver {
+	/*
+	 * must call setOutgoingEventHandler if change the localsphere
+	 */
+    private AppSphereHandle localsphere;	// private so that noone can change or use it
+    
     public SphereApp sphereapp;
 	public String sphereappname = "";
     SpherePrefs sp;
@@ -42,24 +46,20 @@ public abstract class SphereApp extends EventReceiver {
 	 * Send an event (that IS created by this class) out/up to the sphere and log it
 	 * @param event the newly created event to be send out/up
 	 */
-	public void sendMyEvent (Event event) {
+	public PanoplyAnalyzerEvent sendMyEvent (Event event) {
 		// fixing the eventProducer
 		if (event!=null) {
 			event.setAppName(sphereappname);
 		}
-		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(event, this, localsphere);
-		localsphere.queueEvent(event);
+		return super.sendMyEvent(event);
 	}
 	
-	public void sendMyEventDueToCondition(Event sendEvent, Event condEvent){
+	public PanoplyAnalyzerEvent sendMyEvent(Event sendEvent, AnalyzerObject condEvent){
 		// fixing the eventProducer
 		if (sendEvent!=null) {
 			sendEvent.setAppName(sphereappname);
 		}
-		if (PanoplyLogger.on) 
-			PanoplyLogger.logPanoplyEventWithPreCondition(sendEvent, 
-					this, this, localsphere, AnalyzerEvent.EVENTSTATUS_SENDING, condEvent);
-		localsphere.queueEvent(sendEvent);		
+		return super.sendMyEvent(sendEvent, condEvent);		
 	}
 	
 	/**
@@ -109,6 +109,7 @@ public abstract class SphereApp extends EventReceiver {
 	        Network localnet = new Network("local", "lo");
 	        localnet.setPort(SphereAppInterface.APP_INCOMING_PORT);
 	        localsphere = new AppSphereHandle(localnet, er);
+	        setOutgoingEventHandler(localsphere);
     }
     
     protected void close() {
