@@ -73,9 +73,9 @@ public class RamaApp extends SphereApp
     public void queueEvent(Event evt)
     {
         //eventReceived = true;
-        //if(Debug.on) Debug.println(sphereappname,Debug.INFO,"Event received from: " + evt.eventproducer + " :: " + evt);
+        if(Debug.on) Debug.println(sphereappname,Debug.INFO,"Event received from: " + evt.eventproducer + " :: " + evt);
 		ecount++;
-		if(ecount%100 == 0) System.out.println("\rEvents received: " + ecount);
+		if(ecount%100 == 0) System.out.println("\r100 Events received: " + ecount);
         /*StringTokenizer st = new StringTokenizer(evt.eventproducer.toString(),":");
         String esrc = st.nextToken();
         if(!esrc.equals(Sphere.getSpherename()))
