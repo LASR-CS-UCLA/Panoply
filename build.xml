@@ -4,9 +4,11 @@
     &buildfile;
 <path id="project.classpath">
 <pathelement location="bin"/>
-<pathelement location="/usr/local/crypto-125/jars/bcprov-jdk15-125.jar"/>
-<pathelement location="/home/panoply/Panoply/jars/placelab.jar"/>
-<pathelement location="/usr/local/placelab-linux/lib/RXTXcomm.jar"/>
+<pathelement location="jars/bcprov-jdk15-125.jar"/>
+<pathelement location="jars/placelab.jar"/>
+<pathelement location="jars/RXTXcomm.jar"/>
+<pathelement location="jars/libreadline.jar"/>
+<pathelement location="jars/jid3lib-0.5.4.jar"/>
 </path>
 <target name="init">
 <mkdir dir="bin"/>
