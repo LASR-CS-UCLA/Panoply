@@ -78,6 +78,13 @@ public class UDPBeacon extends DefaultAnalyzerObject implements AdvertisementInt
 		if(nif!=null) device = nif.getDisplayName();
 		else return;
 		IfController ifcontrol = new IfController(device);
+		
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+				ifcontrol,	// createdObject
+				this, 		// creatorObject
+				null		// no causer
+				);
+		
 		DatagramPacket sendpkt = null;
 		sendpkt = new DatagramPacket(buf, buf.length, ifcontrol.getBroadcastAddress(), BC_SPHERE_PORT);
 		try  {

@@ -5,6 +5,7 @@ import java.net.NetworkInterface;
 import java.net.UnknownHostException;
 import java.util.Enumeration;
 import java.util.Vector;
+import panoply.apps.analyzer.PanoplyLogger;
 
 
 
@@ -13,9 +14,17 @@ public class PanoplyNetworkInterface {
 	 
 	static {
 		IfController loc = new IfController("lo");
+
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+				loc,							// createdObject
+				Thread.currentThread(), 		// creatorObject
+				null							// no causer
+				);
 	}
 	public PanoplyNetworkInterface(String name) {
 		ifname = name;
+
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);		
 	}
 	
 	public String getDisplayName() {

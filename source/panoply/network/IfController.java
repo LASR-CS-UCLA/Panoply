@@ -3,14 +3,11 @@ package panoply.network;
 
 import java.net.Inet4Address;
 import java.net.InetAddress;
-import java.net.SocketException;
 import java.net.UnknownHostException;
-import java.util.Vector;
-import edu.bucknell.net.jdhcp.DHCPMessage;
-import edu.bucknell.net.jdhcp.DHCPOptions;
-import edu.bucknell.net.jdhcp.DHCPSocket;
-import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
+
+import analyzer.*;
+import panoply.apps.analyzer.*;
 
 public class IfController {
     private static boolean library_loaded = false;
@@ -25,6 +22,8 @@ public class IfController {
     public IfController(String device) {
         this.device = device;
         init();
+
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
     }
     
     private void init() {
@@ -123,20 +122,26 @@ public class IfController {
 		Runtime rt = Runtime.getRuntime();
 	    String clientexec[] = new String[] {"/sbin/dhclient",device};
 			
-	        try {
-	            (rt.exec("rm /var/state/dhcp/dhclient.leases")).waitFor();
-	            //if(Debug.on) Debug.println("IfController",Debug.DETAIL,"Running dhclient at " + dhcpstart);
-				Process dhcpprocess = rt.exec(clientexec);
-				
-				synchronized (dhcpprocess) {
-					dhcpprocess.wait(timeout);
-				}
-				if(Debug.on) Debug.println("IfController",Debug.DETAIL,"DHCP took " + (System.currentTimeMillis()-dhcpstart));			
-				dhcpprocess.destroy();
-				(rt.exec("killall dhclient")).waitFor();
-				 } catch (Exception ioe) {ioe.printStackTrace();}
-				 
-				
+        try {
+            (rt.exec("rm /var/state/dhcp/dhclient.leases")).waitFor();
+            //if(Debug.on) Debug.println("IfController",Debug.DETAIL,"Running dhclient at " + dhcpstart);
+			Process dhcpprocess = rt.exec(clientexec);
+
+			if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+					dhcpprocess,		// createdObject
+					this, 				// creatorObject
+					null				// no causer
+					);
+			
+			synchronized (dhcpprocess) {
+				dhcpprocess.wait(timeout);
+			}
+			if(Debug.on) Debug.println("IfController",Debug.DETAIL,"DHCP took " + (System.currentTimeMillis()-dhcpstart));			
+			dhcpprocess.destroy();
+			(rt.exec("killall dhclient")).waitFor();
+		} catch (Exception ioe) {
+			ioe.printStackTrace();
+		}		 				
     }
 
     public InetAddress getBroadcastAddress()  {

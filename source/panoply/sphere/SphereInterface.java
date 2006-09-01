@@ -17,6 +17,7 @@ import java.util.Random;
 import java.util.StringTokenizer;
 import java.util.Vector;
 
+import panoply.apps.analyzer.*;
 import panoply.network.IfController;
 import panoply.network.PanoplyNetworkInterface;
 import panoply.utils.debug.Debug;
@@ -120,6 +121,13 @@ public class SphereInterface {
 		} else
 			return;
 		IfController ifcon = new IfController(ifname);
+
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+				ifcon,	// createdObject
+				this, 		// creatorObject
+				null		// no causer
+				);
+		
 		try {
 			String hwaddr = SpherePrefs.getProperty("NetworkHardwareAddress",null);
 			if(hwaddr==null) {
@@ -444,6 +452,13 @@ public class SphereInterface {
 	public boolean hasMultipleBcastContacts(Vector<SphereHandle> contacts, Vector result) {
 		int count = 0;
 		IfController ifc = new IfController(ifname);
+
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+				ifc,		// createdObject
+				this, 		// creatorObject
+				null		// no causer
+				);
+		
 		for(SphereHandle contact : contacts) {
 			if(ifc.addressInNetwork(contact.getExternal().getGateway())) {
 				result.add(contact);
@@ -458,6 +473,13 @@ public class SphereInterface {
 
 	public boolean isInSubnet(InetAddress addr) {
 		IfController ifc = new IfController(ifname);
+		
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+				ifc,		// createdObject
+				this, 		// creatorObject
+				null		// no causer
+				);
+		
 		if(ifc.addressInNetwork(addr))
 			return true;
 		return false;

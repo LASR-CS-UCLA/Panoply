@@ -3,6 +3,7 @@ package panoply.network;
 import java.io.*;
 import java.net.*;
 import java.util.*;
+import panoply.apps.analyzer.PanoplyLogger;
 import panoply.network.NetworkUtils;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
@@ -41,6 +42,7 @@ public class Network implements Serializable {
     public Network(String name, String iface) throws NoSuchElementException {  
             networktype=SPHERE;
         	networkname = name;
+    		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
             try {
 				//gateway = NetworkUtils.getBoundAddress(iface);
 				IfController ifc = new IfController(iface);
@@ -49,6 +51,13 @@ public class Network implements Serializable {
 				//System.out.println(gateway.toString());
             } catch (NoSuchElementException nsee) {
 				IfController ifcon = new IfController(iface);
+
+				if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+						ifcon,	// createdObject
+						this, 		// creatorObject
+						null		// no causer
+						);
+				
 				try {
 					String hwaddr = SpherePrefs.getProperty("NetworkHardwareAddress",null);
 					if(hwaddr==null) {
@@ -77,6 +86,7 @@ public class Network implements Serializable {
     public Network(int type, String name) {
     	networktype=type;
     	networkname=name;
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
     	touch();
     }
 
@@ -84,6 +94,7 @@ public class Network implements Serializable {
     	networktype=type;
     	networkname=name;
     	channel=chan;
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
     	touch();
     }
 
@@ -93,6 +104,7 @@ public class Network implements Serializable {
         channel=chan;
         macaddr = addr;
         isInfrastructure = false;
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
         touch();
     }
   
@@ -106,6 +118,7 @@ public class Network implements Serializable {
 		wepEnabled = true;
         System.arraycopy(keyb,0,key,0,keyb.length);
         isInfrastructure = false;
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
     	touch();
     }
   
@@ -118,6 +131,7 @@ public class Network implements Serializable {
 		wepEnabled = true;
         System.arraycopy(keyb,0,key,0,keyb.length);
         isInfrastructure = true;
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
         touch();
     }
   
@@ -127,10 +141,12 @@ public class Network implements Serializable {
         this.macaddr = macaddr;
         this.isInfrastructure = isInfrastructure;
         this.wepEnabled = wepEnabled;
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
         touch();
     }
 
     public Network(String netstr) {
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
         String gwstring;
         netstr = netstr.trim();
         int index = netstr.indexOf(':');

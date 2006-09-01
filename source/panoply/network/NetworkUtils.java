@@ -8,16 +8,16 @@ import java.net.*;
 public class NetworkUtils {
 
     public static InetAddress getBoundAddress(String dev) {
-	InetAddress localadd = null;
-	PanoplyNetworkInterface nic = null;
-	
-    nic = PanoplyNetworkInterface.getByName(dev);
-	
-	Enumeration addresses = nic.getInetAddresses();
-	while(!(localadd instanceof Inet4Address)) {
-	localadd = (InetAddress) addresses.nextElement();
-	}
-	return localadd;
+		InetAddress localadd = null;
+		PanoplyNetworkInterface nic = null;
+		
+	    nic = PanoplyNetworkInterface.getByName(dev);
+		
+		Enumeration addresses = nic.getInetAddresses();
+		while(!(localadd instanceof Inet4Address)) {
+		localadd = (InetAddress) addresses.nextElement();
+		}
+		return localadd;
     }
 
 

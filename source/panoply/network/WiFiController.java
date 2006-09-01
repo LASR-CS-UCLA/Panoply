@@ -1,6 +1,7 @@
 package panoply.network;
 
 import analyzer.*;
+import panoply.apps.analyzer.*;
 
 public class WiFiController extends DefaultAnalyzerObject {
     public static int MANAGED = 0;
@@ -15,6 +16,7 @@ public class WiFiController extends DefaultAnalyzerObject {
     public WiFiController(String device) {
         this.device = device;
         init();
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
     }
     
     private void init() {

@@ -247,6 +247,13 @@ public class Doorman extends EventReceiver implements Runnable {
 									// get or set address
 									IfController ic = new IfController(
 											nif.getDisplayName());
+									
+									if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+											ic,			// createdObject
+											this, 		// creatorObject
+											je			// conditional event
+											);
+									
 									if (configure) {
 										if (Debug.on)
 											Debug.println("Doorman",
