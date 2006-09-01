@@ -2,11 +2,14 @@ package panoply.maps;
 
 import java.util.Iterator;
 import java.util.Vector;
-import panoply.network.Network;
 
 import java.io.Serializable;
 
-public class CommunityMap implements Serializable {
+import analyzer.*;
+import panoply.network.Network;
+import panoply.apps.analyzer.*;
+
+public class CommunityMap  extends DefaultAnalyzerObject implements Serializable {
     
     /**
      * 
@@ -20,11 +23,13 @@ public class CommunityMap implements Serializable {
     public CommunityMap() {
         referencePoints = new Vector();
         neighbors = new Vector();
+        if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
     }
     
     public CommunityMap(Vector referencePoints, Network community) {
         this.referencePoints = referencePoints;
         this.community = community;
+        if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
     }
     
     public void setReferencePoints(Network networks[]) {

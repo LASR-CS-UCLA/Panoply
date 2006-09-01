@@ -339,6 +339,13 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 					anaEvent		// causer event
 					);
 			
+			if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
+					DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_MAP_IMPORT,	// eventtype
+					this,														// sender
+					adb, 														// receiver
+					null														// unknown causer
+					);			
+			
 			adb.importDB(databaseDirName, databaseName);
 			int dbidx = dbList.size();
 			addDB(dbidx, adb);

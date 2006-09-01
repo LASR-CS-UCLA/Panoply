@@ -5,10 +5,12 @@ import java.util.Enumeration;
 import java.util.Iterator;
 import java.util.Vector;
 
+import analyzer.*;
 import panoply.network.Network;
 import panoply.sphere.SpherePrefs;
+import panoply.apps.analyzer.*;
 
-public class CommunityMapContainer implements Serializable {
+public class CommunityMapContainer extends DefaultAnalyzerObject implements Serializable {
     /**
      * 
      */
@@ -17,6 +19,7 @@ public class CommunityMapContainer implements Serializable {
     
     public CommunityMapContainer() {
         maps = new Vector(20);
+        if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
     }
     public static CommunityMapContainer load() {
         String filename = SpherePrefs.getProperty("CommunityMapFile","CommunityMaps");
@@ -27,12 +30,28 @@ public class CommunityMapContainer implements Serializable {
     
     public void addCommunity(CommunityMap map) {
         String filename = SpherePrefs.getProperty("CommunityMapFile","CommunityMaps");
+        
+        if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
+        		DefaultPanoplyExtraEventTypes.PANOPLY_COMMUNITY_MAP_ADD,	// eventtype
+        		this, 														// sender
+        		maps, 														// receiver
+        		null														// unknown causer
+        		);
+        
         maps.add(map);
         if(filename != null) writeToFile(filename);
     }
     
     public void removeCommunity(CommunityMap map) {
         String filename = SpherePrefs.getProperty("CommunityMapFile","CommunityMaps");
+        
+        if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
+        		DefaultPanoplyExtraEventTypes.PANOPLY_COMMUNITY_MAP_REMOVE,	// eventtype
+        		this, 														// sender
+        		maps, 														// receiver
+        		null														// unknown causer
+        		);
+        
         if(maps.remove(map)) System.out.println("Removed specified map.");
         else System.out.println("Specified map not found.");
         if(filename != null) writeToFile(filename);

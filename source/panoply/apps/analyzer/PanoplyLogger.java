@@ -198,15 +198,17 @@ public class PanoplyLogger{
     /**
      * Log a PanoplyEvent to be sent - the sender IS the creator
      * 
+     * @param eventtype		type of event to be sent
      * @param panoplyEvent	the event to be sent
      * @param sender		the sender
      * @param receiver		the receiver
+     * @param conditionEvent the previous event that triggered this event
      */
     static public void logPanoplyEventSending(
     		AnalyzerEventType eventtype,	// the event to be sent
-    		AnalyzerObject sender,						// sender and creator (normally "this") 
-    		AnalyzerObject receiver,					// receiver (next hop/receiver in the chain)
-    		AnalyzerObject conditionEvent		// the condition event that triggered panoplyEvent
+    		Object sender,			// sender and creator (normally "this") 
+    		Object receiver,		// receiver (next hop/receiver in the chain)
+    		AnalyzerObject conditionEvent	// the condition event that triggered panoplyEvent
     		) {
     	logPanoplyExtraEvent(eventtype,			// event type
     			sender,							// creator

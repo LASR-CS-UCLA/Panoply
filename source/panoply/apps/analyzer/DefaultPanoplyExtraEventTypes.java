@@ -8,6 +8,16 @@ public final class DefaultPanoplyExtraEventTypes {
 			"FadeOutAudio"
 			}); 
 	
+	public static final AnalyzerEventType PANOPLY_COMMUNITY_MAP_ADD =  new AnalyzerEventType(new String[]{
+			PanoplyAnalyzerEvent.PANOPLY_EVENT,
+			"CommunityMapAdd"
+			}); 
+	
+	public static final AnalyzerEventType PANOPLY_COMMUNITY_MAP_REMOVE =  new AnalyzerEventType(new String[]{
+			PanoplyAnalyzerEvent.PANOPLY_EVENT,
+			"CommunityMapAdd"
+			}); 
+	
 	public static final AnalyzerEventType PANOPLY_DHCP_SUCCEED =  new AnalyzerEventType(new String[]{
 			PanoplyAnalyzerEvent.PANOPLY_EVENT,
 			"DHCPSucceed"

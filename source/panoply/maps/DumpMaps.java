@@ -5,11 +5,13 @@ import panoply.event.Event;
 import panoply.network.Network;
 
 import panoply.sphere.SpherePrefs;
+import panoply.apps.analyzer.*;
 
 public class DumpMaps extends SpherePrefs {
 
     public DumpMaps(String args[]) {
         super(args);
+        if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
     }
     
     public static void main(String args[]) {

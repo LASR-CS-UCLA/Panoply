@@ -18,9 +18,10 @@ import panoply.utils.debug.*;
 import panoply.utils.NumericDistribution;
 import panoply.utils.SortedVector;
 
+import analyzer.*;
 import panoply.apps.analyzer.*;
 
-public class TraceProcessor {
+public class TraceProcessor extends DefaultAnalyzerObject{
 	final static String ModuleName = "TraceProcessor";
 
 	boolean assertionsEnabled;
@@ -47,11 +48,26 @@ public class TraceProcessor {
 	String tag;
 
 	public TraceProcessor(String databaseDirName, String databaseName) {
-		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
+		PanoplyAnalyzerEvent anaEvent = null;
+		if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyObjectCreated(this);
 		
 		db = new Database();
-		if (databaseName!=null) db.importDB(databaseDirName, databaseName);
-//		db.importDB(databaseDirName);	// NAM NGUYEN TO DO
+		
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+				db,			// createdObject
+				this, 		// creatorObject
+				anaEvent	// conditionEvent
+				);
+		
+		if (databaseName!=null) {
+			if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
+					DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_MAP_IMPORT,	// eventtype
+					this,														// sender
+					db, 														// receiver
+					null														// unknown causer
+					);			
+			db.importDB(databaseDirName, databaseName);
+		}
 
 		newTraceDir = new File(databaseDirName, "NewTraces");
 		oldTraceDir = new File(databaseDirName, "OldTraces");
@@ -139,6 +155,12 @@ public class TraceProcessor {
 
 	void processTrace(String location, File f) {
 		assert f != null: "f != null";
+		
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
+				DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_PROCESS_TRACE,	// eventtype
+				this,															// processor
+				null															// unknown causer
+				);	
 
 		try {
 			st = new StreamTokenizer(new FileReader(f));
@@ -359,23 +381,17 @@ public class TraceProcessor {
 		}
 		return true;
 	}
-/*
-	public void exportDatabase(String dbname) {
-		db.exportDB(dbname, false);
-	}
-
-	public void exportDatabase(String dbname, boolean append) {
-		db.exportDB(dbname, append);
-	}
-*/
+	
 	public void exportDatabase(String databaseDirName, String dbname, boolean append) {
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
+				DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_MAP_EXPORT,	// eventtype
+				this,														// sender
+				db, 														// receiver
+				null														// unknown causer
+				);
 		db.exportDB(databaseDirName, dbname, append);
 	}
-/*
-	public void exportDatabase(File databaseDir, boolean append) {
-		db.exportDB(databaseDir, append);
-	}
-*/
+	
 	public long getTimestamp() { return timestamp; }
 	public String getMac() { return mac; }
 	public double getNormSigStrength() { return normSigStrength; }

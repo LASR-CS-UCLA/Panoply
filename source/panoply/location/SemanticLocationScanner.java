@@ -360,12 +360,22 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 		} else {
 			databaseName = dbname;
 		}
+		
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
 				DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_PROCESS_TRACE,	// eventtype
 				this,															// processor
 				null															// unknown causer
 				);	
-		new TraceProcessor(databaseDirName, databaseName).processTraces(databaseDirName, databaseName);
+		
+		TraceProcessor traceproc = new TraceProcessor(databaseDirName, databaseName);
+		
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+				traceproc,		// createdObject
+				this, 			// creatorObject
+				null			// unknown causer
+				);
+		
+		traceproc.processTraces(databaseDirName, databaseName);
 	}
 
 	public void playTrace(String trace) {
