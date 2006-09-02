@@ -76,8 +76,8 @@ public class Controller extends DefaultAnalyzerObject
 		assocMadeRecv = new Hashtable();
         alternatives = new Hashtable();
         reqDeclineMesg = new Hashtable();
-		reqCount = 0;
-        offCount = 0;
+		reqCount = Constants.startUniqueRequestIDCount;
+        offCount = Constants.startUniqueOfferIDCount;
         success = false;
         failureMessage = "";
         initDatabase(sphereName);
@@ -203,7 +203,7 @@ public class Controller extends DefaultAnalyzerObject
 		return reqCount-1;
 	}
 
-    int uniqueOffID(String req)
+    int uniqueOffID(String off)
     {
         offCount--;
         return offCount;
