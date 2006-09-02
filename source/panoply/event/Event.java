@@ -27,7 +27,8 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
     EventType type;
     EventSubType subType;
     String userType;
-    public SphereID eventproducer; //what sphere created this event?
+    public SphereID eventproducer; //what sphere or application created this event?
+    public SphereID sourcesphere; //what sphere did this event originate from?
     public transient Object producingobject = null;
     String appName = null; 
     //EventSignature signature; //signature over the serialized event
@@ -43,6 +44,7 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
     public Event() {
         super();
         eventproducer = SphereID.getLocalSID();
+        sourcesphere = SphereID.getLocalSID();
         uid = new UniqueID();
         type = new EventType(EventType.UNDEFINED);
         subType = new EventSubType(EventSubType.UNDEFINED);
@@ -55,6 +57,7 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
         type = new EventType(EventType.UNDEFINED);
         subType = new EventSubType(EventSubType.UNDEFINED);
 		eventproducer = SphereID.getLocalSID();
+        sourcesphere = SphereID.getLocalSID();
         if(et!=null)
 			type = et;
         if(est!=null)
@@ -69,6 +72,7 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
         type = new EventType(EventType.UNDEFINED);
         subType = new EventSubType(EventSubType.UNDEFINED);
         eventproducer = SphereID.getLocalSID();;
+        sourcesphere = SphereID.getLocalSID();
         if(et!=null)
 			type = et;
         userType = supp;
