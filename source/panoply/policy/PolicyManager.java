@@ -321,6 +321,11 @@ public class PolicyManager extends EventReceiver implements Runnable {
                     //DEBUG -- START
                     if(pevt.coreMessage().getType() == NegotiationMessageType.TERMINATE)
                     {
+                        Negotiation negNot = connectionMap.get(pevt.eventproducer.toString());
+                        synchronized(negNot)
+                        {
+                            negNot.notifyAll();
+                        }
                         String negLog = SpherePrefs.getProperty("NegotiationLogFile");
                         if(negLog != null)
                         {
@@ -623,6 +628,13 @@ public class PolicyManager extends EventReceiver implements Runnable {
             //DEBUG -- START
             if(pevt.coreMessage().getType() == NegotiationMessageType.TERMINATE)
             {
+                String dest = pevt.coreMessage().getDst();
+                dest = oneNegThread().controller.removeApostrophes(dest);
+                Negotiation negNot = connectionMap.get(dest);
+                synchronized(negNot)
+                {
+                    negNot.notifyAll();
+                }
                 String negLog = SpherePrefs.getProperty("NegotiationLogFile");
                 if(negLog != null)
                 {
