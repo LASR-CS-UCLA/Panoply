@@ -74,7 +74,7 @@ public class EventPolicyMediator extends Thread implements AnalyzerObject
             else
             {
                 // Firt try to negotiate with the source of the event for unsatisfied conditions
-                NegotiationMessage nm = new NegotiationMessage("'" + currEvent.sourcesphere + "'",
+                /*NegotiationMessage nm = new NegotiationMessage("'" + currEvent.sourcesphere + "'",
                         "'" + pm.localSphereManager.sid + "'", NegotiationMessageType.REQUEST);
                 nm.addEntry(passQuery,Constants.startUniqueRequestIDCount);
                 nm.setOption("r",Constants.startUniqueRequestIDCount);
@@ -93,7 +93,7 @@ public class EventPolicyMediator extends Thread implements AnalyzerObject
                     synchronized(negWait) {
                         negWait.wait();
                     }
-                } catch (InterruptedException e) {} 
+                } catch (InterruptedException e) {} */
                 synchronized(evtPermit)
                 {
                     evtPermit.put(currEventRecipient,"no");
