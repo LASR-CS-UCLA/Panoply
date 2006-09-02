@@ -8,6 +8,7 @@ import java.util.Hashtable;
 import panoply.event.Event;
 import panoply.event.EventSubType;
 import panoply.event.EventType;
+import panoply.event.PolicyEvent;
 import panoply.sphere.SphereID;
 import panoply.utils.debug.Debug;
 
@@ -72,6 +73,26 @@ public class EventPolicyMediator extends Thread implements AnalyzerObject
             }
             else
             {
+                // Firt try to negotiate with the source of the event for unsatisfied conditions
+                NegotiationMessage nm = new NegotiationMessage("'" + currEvent.sourcesphere + "'",
+                        "'" + pm.localSphereManager.sid + "'", NegotiationMessageType.REQUEST);
+                nm.addEntry(passQuery,Constants.startUniqueRequestIDCount);
+                PolicyEvent pe = new PolicyEvent(nm);
+                pe.eventproducer = currEvent.sourcesphere;
+                pm.queueEvent(pe);
+                Negotiation negWait = null;
+                while(!pm.connectionMap.containsKey(currEvent.eventproducer))
+                {
+                    try {
+                        Thread.sleep(1000); //yield to other threads
+                    } catch (InterruptedException e) {}
+                }
+                negWait = pm.connectionMap.get(pe.eventproducer);
+                try {
+                    synchronized(negWait) {
+                        negWait.wait();
+                    }
+                } catch (InterruptedException e) {} 
                 synchronized(evtPermit)
                 {
                     evtPermit.put(currEventRecipient,"no");
