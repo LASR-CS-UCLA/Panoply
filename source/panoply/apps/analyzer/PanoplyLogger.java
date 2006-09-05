@@ -237,6 +237,25 @@ public class PanoplyLogger{
     }
 	
     /**
+     * Log "a panoply event is received"
+     * Thread safe 
+     * 
+     * @param panoplyEvent:		event of panoply
+     * @param sender:			sender of this event
+     * @param receiver:			receiver of this event
+     * @param conditionEvent:	the event that triggered panoplyEvent (null if not known)
+     */
+    static public void logPanoplyEventRecved(
+    		panoply.event.Event panoplyEvent, 
+    		AnalyzerObject sender,
+    		AnalyzerObject receiver,
+    		AnalyzerObject conditionEvent		// the condition event that triggered panoplyEvent
+    		) {
+    	logPanoplyEventWithPreCondition(panoplyEvent, null, sender, receiver, 
+    			AnalyzerEvent.EVENTSTATUS_RECVED, conditionEvent);
+    }
+	
+    /**
      * Log "an extra event is received"
      * Thread safe 
      * 
@@ -560,7 +579,7 @@ public class PanoplyLogger{
     
     public static String getVMID(panoply.event.Event panoplyEvent) {
     	if (panoplyEvent!=null) {
-    		String id = panoplyEvent.getUniqueID().toString();
+    		String id = panoplyEvent.getAnalyzerObjectID();
     		if (id==null) return null;
     		int i = id.lastIndexOf(':');
     		if (i<0) return null;

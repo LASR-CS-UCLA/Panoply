@@ -14,7 +14,10 @@ package panoply.policy;
 import java.io.*;
 import java.util.*;
 
-public class NegotiationMessage implements Serializable
+import analyzer.*;
+import panoply.apps.analyzer.*;
+
+public class NegotiationMessage extends DefaultAnalyzerObject implements Serializable
 {
 	public static final long serialVersionUID = 17299271;
 	

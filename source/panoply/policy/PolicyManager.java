@@ -26,6 +26,9 @@ import panoply.utils.debug.*;
 import panoply.vouchers.Voucher;
 import panoply.vouchers.VoucherManager;
 
+import analyzer.*;
+import panoply.apps.analyzer.*;
+
 public class PolicyManager extends EventReceiver implements Runnable {
     static final String ModuleName = "PolicyManager";
 	static long negotiationCounter = 0;
@@ -615,6 +618,14 @@ public class PolicyManager extends EventReceiver implements Runnable {
     public void sendEvent(Negotiation caller, Event evt)
     throws Exception
     {
+    	
+    	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
+    			evt,		// panoplyEvent
+    			caller, 	// sender
+    			this, 		// receiver
+    			null		// unknown conditionEvent
+    			);
+    	
         if(evt instanceof PolicyEvent)
         {
             long time = System.currentTimeMillis();

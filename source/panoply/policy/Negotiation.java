@@ -17,7 +17,10 @@ import panoply.sphere.*;
 import panoply.event.*;
 import panoply.utils.debug.*;
 
-public class Negotiation extends Thread
+import analyzer.*;
+import panoply.apps.analyzer.*;
+
+public class Negotiation extends Thread implements AnalyzerObject
 {
     static final String ModuleName = "PolicyManagerNegotiator";
 	public boolean TERMINATE_NEG;
@@ -29,12 +32,27 @@ public class Negotiation extends Thread
 	int state;
 	public Controller controller;
 	
+    // for AnalyzerObject
+	String uniqueIDString = null;
+	AnalyzerObjectType objectType = null;
+	
 	/* Constructors for creating new threads (state machine).
 	 */
 	public Negotiation(PolicyManager pm)
 	throws Exception
 	{
 		super("Negotiation " + pm.negotiationCounter++);
+        
+		if (PanoplyLogger.on) {
+			PanoplyLogger.logPanoplyObjectCreated(
+				this,		// createdObject
+				pm, 		// creatorObject
+				null		// unknown condition
+				); 
+			uniqueIDString = (new java.rmi.dgc.VMID()).toString();
+			objectType = new AnalyzerObjectType(this.getClass().getCanonicalName());
+		}
+		
 	    localPM = pm;
 		controller = new Controller(getName(), localPM.localSphereManager.sid.toString());
 		state = PolicyManagerState.START;
@@ -49,6 +67,17 @@ public class Negotiation extends Thread
     throws Exception
     {
 		super("Negotiation " + pm.negotiationCounter++);
+        
+		if (PanoplyLogger.on) {
+			PanoplyLogger.logPanoplyObjectCreated(
+				this,		// createdObject
+				pm, 		// creatorObject
+				null		// unknown condition
+				); 
+			uniqueIDString = (new java.rmi.dgc.VMID()).toString();
+			objectType = new AnalyzerObjectType(this.getClass().getCanonicalName());
+		}
+		
         localPM = pm;
         controller = new Controller(getName(), localPM.localSphereManager.sid.toString());
         state = PolicyManagerState.START;
@@ -64,6 +93,17 @@ public class Negotiation extends Thread
 	throws Exception
 	{
 		super("Negotiation " + pm.negotiationCounter++);
+        
+		if (PanoplyLogger.on) {
+			PanoplyLogger.logPanoplyObjectCreated(
+				this,		// createdObject
+				pm, 		// creatorObject
+				null		// unknown condition
+				); 
+			uniqueIDString = (new java.rmi.dgc.VMID()).toString();
+			objectType = new AnalyzerObjectType(this.getClass().getCanonicalName());
+		}
+		
 	    localPM = pm;
 		controller = new Controller(getName(), localPM.localSphereManager.sid.toString());
 		state = PolicyManagerState.START;
@@ -80,6 +120,17 @@ public class Negotiation extends Thread
     throws Exception
     {
 		super("Negotiation " + pm.negotiationCounter++);
+        
+		if (PanoplyLogger.on) {
+			PanoplyLogger.logPanoplyObjectCreated(
+				this,		// createdObject
+				pm, 		// creatorObject
+				null		// unknown condition
+				); 
+			uniqueIDString = (new java.rmi.dgc.VMID()).toString();
+			objectType = new AnalyzerObjectType(this.getClass().getCanonicalName());
+		}
+		
         localPM = pm;
         isi = (ISISession)attachment;
         controller = new Controller(getName(), localPM.localSphereManager.sid.toString());
@@ -118,8 +169,15 @@ public class Negotiation extends Thread
             pevt.setAttachment(null);
         else
             pevt.setAttachment(isi);
+        
+        if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+        		pevt,	// createdObject
+        		this, 	// creatorObject
+        		mesg	// conditionEvent
+        		);
+        
         try{
-	    localPM.sendEvent(this, pevt);
+        	localPM.sendEvent(this, pevt);
         } catch(Exception e) {e.printStackTrace();}
 	}
 	
@@ -129,50 +187,50 @@ public class Negotiation extends Thread
 		NegotiationMessage mrecv = null;
 		
 		try{
-		prepareForNegotiation();
-		if(initiatorFlag)
-		{
-			msend = startNegotiation();
-			negSend(msend);
-		}
-		while(true)
-		{
-            mrecv = mQueue.poll();
-            if(mrecv == null)
-            { //nothing in the queue
-                try {
-                    synchronized(mQueue) {
-                        mQueue.wait();
-                    }
-                } catch (InterruptedException e) {} 
-                continue; 
-            } else
-            {
-                if(Debug.on)
-                   Debug.println(ModuleName,Debug.MOREINFO,"Message received: " + mrecv);
-    			if(mrecv.getType() == NegotiationMessageType.TERMINATE)
-    				break;
-                msend = processMessage(mrecv);
-                if(Debug.on)
-                    Debug.println(ModuleName,Debug.MOREINFO,"Sending Negotiation Message to " + mrecv.getSrc());
-                negSend(msend);
-    			if(msend.getType() == NegotiationMessageType.TERMINATE)
-    				break;
-            }
-		}
-        if(Debug.on)
-            Debug.println(ModuleName,Debug.MOREINFO,"Policy Manager: Negotiation Protocol terminated");
-        // If the negotiation was for join, set the argument based on result
-        // and communicate result to local ISISession.
-        if(isi != null)
-            isi.setNegotiationResult(controller.success);
+			prepareForNegotiation();
+			if(initiatorFlag)
+			{
+				msend = startNegotiation();
+				negSend(msend);
+			}
+			while(true)
+			{
+	            mrecv = mQueue.poll();
+	            if(mrecv == null)
+	            { //nothing in the queue
+	                try {
+	                    synchronized(mQueue) {
+	                        mQueue.wait();
+	                    }
+	                } catch (InterruptedException e) {} 
+	                continue; 
+	            } else
+	            {
+	                if(Debug.on)
+	                   Debug.println(ModuleName,Debug.MOREINFO,"Message received: " + mrecv);
+	    			if(mrecv.getType() == NegotiationMessageType.TERMINATE)
+	    				break;
+	                msend = processMessage(mrecv);
+	                if(Debug.on)
+	                    Debug.println(ModuleName,Debug.MOREINFO,"Sending Negotiation Message to " + mrecv.getSrc());
+	                negSend(msend);
+	    			if(msend.getType() == NegotiationMessageType.TERMINATE)
+	    				break;
+	            }
+			}
+	        if(Debug.on)
+	            Debug.println(ModuleName,Debug.MOREINFO,"Policy Manager: Negotiation Protocol terminated");
+	        // If the negotiation was for join, set the argument based on result
+	        // and communicate result to local ISISession.
+	        if(isi != null)
+	            isi.setNegotiationResult(controller.success);
 		} catch(Exception e) {
-                if(Debug.on)
-                {
-                    Debug.println(ModuleName,Debug.WARNING,e.getMessage());
-                    e.printStackTrace();
-                }
+            if(Debug.on)
+            {
+                Debug.println(ModuleName,Debug.WARNING,e.getMessage());
+                e.printStackTrace();
             }
+		}
 	}
 	
 	public void handleMessage(NegotiationMessage nme)
@@ -304,5 +362,15 @@ public class Negotiation extends Thread
 
 	void processFinal(NegotiationMessage mesg)
 	{
+	}
+	
+    // for AnalyzerObject interface
+	public String getAnalyzerObjectID(){
+		return uniqueIDString;
+	}
+
+    // for AnalyzerObject interface
+	public AnalyzerObjectType getAnalyzerObjectType(){
+		return objectType;
 	}
 }
