@@ -96,7 +96,8 @@ public class RamaApp extends SphereApp
     
     public int [] getEventInterest()
     {
-        return new int[] {EventType.POLICY, EventType.APPLICATION};//, EventType.EXTERNAL};
+        //return new int[] {EventType.POLICY, EventType.APPLICATION};//, EventType.EXTERNAL};
+        return new int[] {EventType.APPLICATION};//, EventType.EXTERNAL};
     }
 
     public String[] getUserInterest()

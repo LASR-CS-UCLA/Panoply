@@ -184,6 +184,7 @@ public class ISISession implements Runnable {
 		NegotiationMessage nm = (NegotiationMessage) je_query.getAttachment();
 		PolicyEvent pev = new PolicyEvent(nm);
 		pev.eventproducer = sid;
+        pev.sourcesphere = sid;
 		pev.attachment = this;
 		sm.policymanager.queueEvent(pev);
 		
