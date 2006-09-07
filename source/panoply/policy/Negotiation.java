@@ -42,16 +42,6 @@ public class Negotiation extends Thread implements AnalyzerObject
 	throws Exception
 	{
 		super("Negotiation " + pm.negotiationCounter++);
-        
-		if (PanoplyLogger.on) {
-			uniqueIDString = (new java.rmi.dgc.VMID()).toString();
-			objectType = new AnalyzerObjectType(this.getClass().getCanonicalName());
-			PanoplyLogger.logPanoplyObjectCreated(
-				this,		// createdObject
-				pm, 		// creatorObject
-				null		// unknown condition
-				); 
-		}
 		
 	    localPM = pm;
 		controller = new Controller(getName(), localPM.localSphereManager.sid.toString());
@@ -61,22 +51,28 @@ public class Negotiation extends Thread implements AnalyzerObject
 		JPL.setDTMMode(false);
         //create message queue
         mQueue = new PriorityBlockingQueue<NegotiationMessage>(100);
+        
+		if (PanoplyLogger.on) {
+			uniqueIDString = (new java.rmi.dgc.VMID()).toString();
+			objectType = new AnalyzerObjectType(this.getClass().getCanonicalName());
+			PanoplyLogger.logPanoplyObjectCreated(
+					this,		// createdObject
+					pm, 		// creatorObject
+					null		// unknown condition
+					); 
+			// must be placed after the controller is set
+			PanoplyLogger.logPanoplyObjectCreated(
+					controller,		// createdObject
+					this, 			// creatorObject
+					null			// unknown condition
+					); 
+		}
 	}
 
     public Negotiation(PolicyManager pm, String sid, boolean init)
     throws Exception
     {
 		super("Negotiation " + pm.negotiationCounter++);
-        
-		if (PanoplyLogger.on) {
-			uniqueIDString = (new java.rmi.dgc.VMID()).toString();
-			objectType = new AnalyzerObjectType(this.getClass().getCanonicalName());
-			PanoplyLogger.logPanoplyObjectCreated(
-				this,		// createdObject
-				pm, 		// creatorObject
-				null		// unknown condition
-				); 
-		}
 		
         localPM = pm;
         controller = new Controller(getName(), localPM.localSphereManager.sid.toString());
@@ -87,22 +83,28 @@ public class Negotiation extends Thread implements AnalyzerObject
         controller.addDstToFile("'" + sid.toString() + "'");
         //create message queue
         mQueue = new PriorityBlockingQueue<NegotiationMessage>(100);
+        
+		if (PanoplyLogger.on) {
+			uniqueIDString = (new java.rmi.dgc.VMID()).toString();
+			objectType = new AnalyzerObjectType(this.getClass().getCanonicalName());
+			PanoplyLogger.logPanoplyObjectCreated(
+					this,		// createdObject
+					pm, 		// creatorObject
+					null		// unknown condition
+					); 			
+			// must be placed after the controller is set
+			PanoplyLogger.logPanoplyObjectCreated(
+					controller,		// createdObject
+					this, 			// creatorObject
+					null			// unknown condition
+					); 
+		}
     }
     
 	public Negotiation(PolicyManager pm, NegotiationMessage nm)
 	throws Exception
 	{
 		super("Negotiation " + pm.negotiationCounter++);
-        
-		if (PanoplyLogger.on) {
-			uniqueIDString = (new java.rmi.dgc.VMID()).toString();
-			objectType = new AnalyzerObjectType(this.getClass().getCanonicalName());
-			PanoplyLogger.logPanoplyObjectCreated(
-				this,		// createdObject
-				pm, 		// creatorObject
-				null		// unknown condition
-				); 
-		}
 		
 	    localPM = pm;
 		controller = new Controller(getName(), localPM.localSphereManager.sid.toString());
@@ -113,6 +115,24 @@ public class Negotiation extends Thread implements AnalyzerObject
         controller.addDstToFile(nm.getSrc());
         //create message queue
         mQueue = new PriorityBlockingQueue<NegotiationMessage>(100);
+        
+		if (PanoplyLogger.on) {
+			uniqueIDString = (new java.rmi.dgc.VMID()).toString();
+			objectType = new AnalyzerObjectType(this.getClass().getCanonicalName());
+			PanoplyLogger.logPanoplyObjectCreated(
+					this,		// createdObject
+					pm, 		// creatorObject
+					null		// unknown condition
+					); 
+			// must be placed after the controller is set
+			PanoplyLogger.logPanoplyObjectCreated(
+					controller,		// createdObject
+					this, 			// creatorObject
+					null			// unknown condition
+					); 
+			PanoplyLogger.logPanoplyEventRecved(nm, this);
+		}
+		
         handleMessage(nm);
 	}
 	
@@ -120,16 +140,6 @@ public class Negotiation extends Thread implements AnalyzerObject
     throws Exception
     {
 		super("Negotiation " + pm.negotiationCounter++);
-        
-		if (PanoplyLogger.on) {
-			uniqueIDString = (new java.rmi.dgc.VMID()).toString();
-			objectType = new AnalyzerObjectType(this.getClass().getCanonicalName());
-			PanoplyLogger.logPanoplyObjectCreated(
-				this,		// createdObject
-				pm, 		// creatorObject
-				null		// unknown condition
-				); 
-		}
 		
         localPM = pm;
         isi = (ISISession)attachment;
@@ -141,6 +151,24 @@ public class Negotiation extends Thread implements AnalyzerObject
         controller.addDstToFile(nm.getSrc());
         //create message queue
         mQueue = new PriorityBlockingQueue<NegotiationMessage>(100);
+        
+		if (PanoplyLogger.on) {
+			uniqueIDString = (new java.rmi.dgc.VMID()).toString();
+			objectType = new AnalyzerObjectType(this.getClass().getCanonicalName());
+			PanoplyLogger.logPanoplyObjectCreated(
+					this,		// createdObject
+					pm, 		// creatorObject
+					null		// unknown condition
+					); 
+			// must be placed after the controller is set
+			PanoplyLogger.logPanoplyObjectCreated(
+					controller,		// createdObject
+					this, 			// creatorObject
+					null			// unknown condition
+					); 
+			PanoplyLogger.logPanoplyEventRecved(nm, this);
+		}
+		
         handleMessage(nm);
     }
 
@@ -156,6 +184,12 @@ public class Negotiation extends Thread implements AnalyzerObject
 	{
 		state = PolicyManagerState.INITIATE;
 		NegotiationMessage outMesg = controller.initNegMesg();
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
+				outMesg,	// analyzerEventInterface
+				controller,	// sender
+				this,		// receiver
+				null		// unknown conditionEvent
+				);
 		state = PolicyManagerState.EXPECT;
 		return outMesg;
 	}
@@ -170,13 +204,13 @@ public class Negotiation extends Thread implements AnalyzerObject
         else
             pevt.setAttachment(isi);
         
-        if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
-        		pevt,	// createdObject
-        		this, 	// creatorObject
-        		mesg	// conditionEvent
-        		);
-        
         try{
+        	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
+        			pevt,		// analyzerEventInterface
+        			this, 		// sender
+        			localPM, 	// receiver
+        			mesg		// conditionEvent
+        			);
         	localPM.sendEvent(this, pevt);
         } catch(Exception e) {e.printStackTrace();}
 	}
@@ -206,11 +240,27 @@ public class Negotiation extends Thread implements AnalyzerObject
 	                continue; 
 	            } else
 	            {
+	            	PanoplyAnalyzerEvent anaEvent = null;
+		            if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventRecved(
+		            		mrecv,	// analyzerEventInterface
+		            		null,	// unknown sender
+		            		this, 	// receiver
+		            		msend	// conditional event
+		            		);
 	                if(Debug.on)
 	                   Debug.println(ModuleName,Debug.MOREINFO,"Message received: " + mrecv);
 	    			if(mrecv.getType() == NegotiationMessageType.TERMINATE)
 	    				break;
 	                msend = processMessage(mrecv);
+	                
+	                if (PanoplyLogger.on && msend!=null)
+	                	PanoplyLogger.logPanoplyEventRecved(
+	                			msend,		// analyzerEventInterface
+	                			null,	 	// sender
+	                			this, 		// receiver
+	                			anaEvent	// conditionEvent
+	                			);
+	                
 	                if(Debug.on)
 	                    Debug.println(ModuleName,Debug.MOREINFO,"Sending Negotiation Message to " + mrecv.getSrc());
 	                negSend(msend);
@@ -234,7 +284,13 @@ public class Negotiation extends Thread implements AnalyzerObject
 	}
 	
 	public void handleMessage(NegotiationMessage nme)
-	{
+	{        
+        if (PanoplyLogger.on)
+        	PanoplyLogger.logPanoplyEventRecved(
+        			nme,		// analyzerEventInterface
+        			this 		// receiver
+        			);
+		
         synchronized(mQueue) {
             mQueue.offer(nme);
             mQueue.notifyAll();
@@ -323,6 +379,14 @@ public class Negotiation extends Thread implements AnalyzerObject
 	{
 		// Add something to preprocess message to extract semantic information like requests and source ID.
 		NegotiationMessage reply = controller.serviceRequest(mesg);
+		
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
+				reply,		// analyzerEventInterface
+				controller,	// sender
+				this,		// receiver
+				mesg		// conditionEvent
+				);
+		
 		state = PolicyManagerState.EXPECT;
 		return reply;
 	}
@@ -339,6 +403,13 @@ public class Negotiation extends Thread implements AnalyzerObject
 			// and context
 			
 			reply = controller.processOffer(mesg);
+			
+			if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
+					reply,		// analyzerEventInterface
+					controller,	// sender
+					this,		// receiver
+					mesg		// conditionEvent
+					);
 		}
 		else if(mesg.getType() == NegotiationMessageType.POLICY)
 		{
@@ -347,6 +418,13 @@ public class Negotiation extends Thread implements AnalyzerObject
 			// context of the negotiation
 			
 			reply = controller.processPolicy(mesg);
+			
+			if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
+					reply,		// analyzerEventInterface
+					controller,	// sender
+					this,		// receiver
+					mesg		// conditionEvent
+					);
 		}
 		else if(mesg.getType() == NegotiationMessageType.TERMINATE)
 		{

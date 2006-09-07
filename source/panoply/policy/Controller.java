@@ -221,6 +221,11 @@ public class Controller extends DefaultAnalyzerObject
 			dst = (res.result[0].get("P")).toString();
 		NegotiationMessage mesg = new NegotiationMessage(src, dst, type);
 		mesg.sidType = Constants.SPHERE;
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+				mesg,	// createdObject
+				this, 	// creatorObject
+				null	// unknown conditionEvent
+				);
 		return mesg;
 	}
     
@@ -238,6 +243,11 @@ public class Controller extends DefaultAnalyzerObject
             dst = (res.result[0].get("P")).toString();
         NegotiationMessage mesg = new NegotiationMessage(dst, src, type);
         mesg.sidType = Constants.SPHERE;
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+				mesg,	// createdObject
+				this, 	// creatorObject
+				null	// unknown conditionEvent
+				);
         return mesg;
     }
     
