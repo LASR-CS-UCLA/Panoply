@@ -7,9 +7,14 @@ package panoply.apps.analyzer;
 
 import java.io.PrintWriter;
 import java.util.StringTokenizer;
+
 import panoply.utils.debug.Debug;
 import panoply.event.*;
 import panoply.security.UniqueID;
+
+import panoply.policy.*;
+
+
 import analyzer.event.AnalyzerEvent;
 import analyzer.event.AnalyzerEventType;
 import analyzer.event.EventParsingException;
@@ -24,6 +29,7 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 	private static String ModuleName = "PanoplyAnalyzerEvent";
 	
 	public static String PANOPLY_EVENT = "panoplyevent";
+	public static String PANOPLY_POLICY_EVENT = "policyevent";
 	public boolean isDirectedEvent = false;
 	
 	public static String EVENT_DIRECTED_TAG = "dir";
@@ -88,6 +94,56 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 				panoplyEvent.getTypeVal(), 			// type of event (in context of panoply event)
 				panoplyEvent.getSubTypeVal(),		// type of sub event (in context of panoply event)
 				null								// no content
+				);
+		
+		return event;
+	}
+	
+	/**
+	 * Generate a PanoplyAnalyzerEvent
+	 * @param negotiationMsg
+	 * @param creator
+	 * @param sender
+	 * @param receiver
+	 * @param finalReceiver
+	 * @param eventstatus		(send/receive/queue, ...) those constants defined in AnalyzerEvent
+	 */
+	public static PanoplyAnalyzerEvent generateEvent(
+			NegotiationMessage negotiationMsg,
+			AnalyzerObject creator, 
+			AnalyzerObject sender, 
+			AnalyzerObject receiver,
+			AnalyzerObject finalReceiver,
+			long eventstatus) {		
+		if (negotiationMsg==null){
+			if (Debug.on) Debug.print(ModuleName ,Debug.WARNING, "*** Can NOT accept NULL negotiationMsg event as param");
+			Thread.dumpStack();
+			return null;
+		}
+		
+		PanoplyAnalyzerEvent event = new PanoplyAnalyzerEvent();
+		
+		if (finalReceiver==null){
+			finalReceiver = DefaultAnalyzerObject.createAnalyzerObject(negotiationMsg.getDst());			
+		}	// if finalReceiver not set
+		
+		if (creator==null){
+			creator = DefaultAnalyzerObject.createAnalyzerObject(negotiationMsg.getSrc());
+		}
+		
+		event.init(creator, sender, receiver, finalReceiver,
+				System.currentTimeMillis(),			// current physical timestamp (ms)  
+				0,									// logTS not used now
+				eventstatus,						// status
+				new AnalyzerEventType(new String[]{
+						PanoplyAnalyzerEvent.PANOPLY_EVENT,
+						PanoplyAnalyzerEvent.PANOPLY_POLICY_EVENT,
+						NegotiationMessageType.toString(negotiationMsg.getType())
+				}),
+				negotiationMsg.getAnalyzerObjectID(),	// unique in the context of panoply event
+				negotiationMsg.getType(), 				// type of event (in context of panoply event)
+				0,										// type of sub event (in context of panoply event)
+				null									// no content
 				);
 		
 		return event;

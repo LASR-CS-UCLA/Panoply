@@ -15,9 +15,10 @@ import java.io.*;
 import java.util.*;
 
 import analyzer.*;
+import analyzer.event.*;
 import panoply.apps.analyzer.*;
 
-public class NegotiationMessage extends DefaultAnalyzerObject implements Serializable
+public class NegotiationMessage extends DefaultAnalyzerObject implements Serializable, AnalyzerEventInterface
 {
 	public static final long serialVersionUID = 17299271;
 	
@@ -279,4 +280,23 @@ public class NegotiationMessage extends DefaultAnalyzerObject implements Seriali
         else
             return new Vector(0,1);
     }
+
+    // for AnalyzerEventInterface
+	public AnalyzerEvent createAnalyzerEvent(
+				Object creator, 
+				Object sender, 
+				Object receiver,
+				Object finalReceiver,
+				long eventstatus				// status defined in AnalyzerEvent.EVENTSTATUS_????
+				){
+    	// if (!PanoplyLogger.isPanoplyEventLogAble(this)) return null;
+    	
+		return PanoplyAnalyzerEvent.generateEvent(
+				this,		// negotiationMsg
+				DefaultAnalyzerObject.createAnalyzerObject(creator), 
+				DefaultAnalyzerObject.createAnalyzerObject(sender), 
+				DefaultAnalyzerObject.createAnalyzerObject(receiver), 
+				DefaultAnalyzerObject.createAnalyzerObject(finalReceiver), 
+				eventstatus);
+	}
 }
