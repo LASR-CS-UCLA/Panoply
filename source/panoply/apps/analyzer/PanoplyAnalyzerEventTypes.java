@@ -25,7 +25,7 @@ public class PanoplyAnalyzerEventTypes implements AnalyzerEventInterface{
 					Object finalReceiver,
 					long eventstatus				// status defined in AnalyzerEvent.EVENTSTATUS_????
 					){
-		PanoplyAnalyzerEvent e = PanoplyAnalyzerEvent.generateExtraEvent(
+		PanoplyAnalyzerEvent e = PanoplyAnalyzerEvent.generateEvent(
     			eventType, 	// type of event
     			null, 		// auto generated userDefinedID
     			DefaultAnalyzerObject.createAnalyzerObject(creator), 

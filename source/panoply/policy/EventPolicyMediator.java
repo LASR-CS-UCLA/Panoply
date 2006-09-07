@@ -41,13 +41,13 @@ public class EventPolicyMediator extends Thread implements AnalyzerObject
         pm = polm;
         
 		if (PanoplyLogger.on) {
+			uniqueIDString = (new java.rmi.dgc.VMID()).toString();
+			objectType = new AnalyzerObjectType(this.getClass().getCanonicalName());
 			PanoplyLogger.logPanoplyObjectCreated(
 				this,		// createdObject
 				polm, 		// creatorObject
 				evt			// conditionEvent
 				); 
-			uniqueIDString = (new java.rmi.dgc.VMID()).toString();
-			objectType = new AnalyzerObjectType(this.getClass().getCanonicalName());
 		}
     }
 

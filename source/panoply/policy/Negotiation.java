@@ -44,13 +44,13 @@ public class Negotiation extends Thread implements AnalyzerObject
 		super("Negotiation " + pm.negotiationCounter++);
         
 		if (PanoplyLogger.on) {
+			uniqueIDString = (new java.rmi.dgc.VMID()).toString();
+			objectType = new AnalyzerObjectType(this.getClass().getCanonicalName());
 			PanoplyLogger.logPanoplyObjectCreated(
 				this,		// createdObject
 				pm, 		// creatorObject
 				null		// unknown condition
 				); 
-			uniqueIDString = (new java.rmi.dgc.VMID()).toString();
-			objectType = new AnalyzerObjectType(this.getClass().getCanonicalName());
 		}
 		
 	    localPM = pm;
@@ -69,13 +69,13 @@ public class Negotiation extends Thread implements AnalyzerObject
 		super("Negotiation " + pm.negotiationCounter++);
         
 		if (PanoplyLogger.on) {
+			uniqueIDString = (new java.rmi.dgc.VMID()).toString();
+			objectType = new AnalyzerObjectType(this.getClass().getCanonicalName());
 			PanoplyLogger.logPanoplyObjectCreated(
 				this,		// createdObject
 				pm, 		// creatorObject
 				null		// unknown condition
 				); 
-			uniqueIDString = (new java.rmi.dgc.VMID()).toString();
-			objectType = new AnalyzerObjectType(this.getClass().getCanonicalName());
 		}
 		
         localPM = pm;
@@ -95,13 +95,13 @@ public class Negotiation extends Thread implements AnalyzerObject
 		super("Negotiation " + pm.negotiationCounter++);
         
 		if (PanoplyLogger.on) {
+			uniqueIDString = (new java.rmi.dgc.VMID()).toString();
+			objectType = new AnalyzerObjectType(this.getClass().getCanonicalName());
 			PanoplyLogger.logPanoplyObjectCreated(
 				this,		// createdObject
 				pm, 		// creatorObject
 				null		// unknown condition
 				); 
-			uniqueIDString = (new java.rmi.dgc.VMID()).toString();
-			objectType = new AnalyzerObjectType(this.getClass().getCanonicalName());
 		}
 		
 	    localPM = pm;
@@ -122,13 +122,13 @@ public class Negotiation extends Thread implements AnalyzerObject
 		super("Negotiation " + pm.negotiationCounter++);
         
 		if (PanoplyLogger.on) {
+			uniqueIDString = (new java.rmi.dgc.VMID()).toString();
+			objectType = new AnalyzerObjectType(this.getClass().getCanonicalName());
 			PanoplyLogger.logPanoplyObjectCreated(
 				this,		// createdObject
 				pm, 		// creatorObject
 				null		// unknown condition
 				); 
-			uniqueIDString = (new java.rmi.dgc.VMID()).toString();
-			objectType = new AnalyzerObjectType(this.getClass().getCanonicalName());
 		}
 		
         localPM = pm;

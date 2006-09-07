@@ -37,53 +37,8 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 		super();
 	}
 	
-
 	/**
-	 * Shortcut Constructor for "Panoply Event"
-	 * 
-	 * @param panoplyEvent
-	 * @param eventstatus:	(send/receive/queue, ...) those constants defined in AnalyzerEvent
-	 */
-	/*
-	public PanoplyAnalyzerEvent(panoply.event.Event panoplyEvent, long eventstatus) {
-		this(panoplyEvent,
-				null, 
-				null,
-				null,
-				eventstatus);
-	}
-	*/
-	
-	/**
-	 * Shortcut Constructor
-	 * 
-	 * @param panoplyEvent
-	 * @param creatorObj
-	 * @param senderObj
-	 * @param receiverObj
-	 * @param eventstatus:	(send/receive/queue, ...) those constants defined in AnalyzerEvent
-	 */
-	/*
-	public PanoplyAnalyzerEvent(
-			panoply.event.Event panoplyEvent,
-			AnalyzerObject creator, 
-			AnalyzerObject sender, 
-			AnalyzerObject receiver,
-			long eventstatus) {	
-		super ();
-				
-		init(panoplyEvent,
-				creator, 		// creator
-				sender, 		// sender
-				receiver, 		// receiver
-				null, 			// no final receiver
-				eventstatus			
-		);
-	}
-	*/
-	
-	/**
-	 * Initialize a PanoplyAnalyzerEvent
+	 * Generate a PanoplyAnalyzerEvent
 	 * @param panoplyEvent
 	 * @param creator
 	 * @param sender
@@ -91,7 +46,7 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 	 * @param finalReceiver
 	 * @param eventstatus		(send/receive/queue, ...) those constants defined in AnalyzerEvent
 	 */
-	public void init(
+	public static PanoplyAnalyzerEvent generateEvent(
 			panoply.event.Event panoplyEvent,
 			AnalyzerObject creator, 
 			AnalyzerObject sender, 
@@ -101,8 +56,10 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 		if (panoplyEvent==null){
 			if (Debug.on) Debug.print(ModuleName ,Debug.WARNING, "*** Can NOT accept NULL panoply event as param");
 			Thread.dumpStack();
-			return;
+			return null;
 		}
+		
+		PanoplyAnalyzerEvent event = new PanoplyAnalyzerEvent();
 		
 		if (finalReceiver==null){
 			// if directed event, get the real event (as attachment)
@@ -112,7 +69,7 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 					finalReceiver = DefaultAnalyzerObject.createAnalyzerObject(finalDes);
 				}				
 				panoplyEvent = (Event) panoplyEvent.getAttachment();
-				isDirectedEvent = true;
+				event.isDirectedEvent = true;
 			}	// if directed event			
 		}	// if finalReceiver not set
 		
@@ -122,7 +79,7 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 			}
 		}
 		
-		init(creator, sender, receiver, finalReceiver,
+		event.init(creator, sender, receiver, finalReceiver,
 				System.currentTimeMillis(),			// current physical timestamp (ms)  
 				0,									// logTS not used now
 				eventstatus,						// status
@@ -132,6 +89,8 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 				panoplyEvent.getSubTypeVal(),		// type of sub event (in context of panoply event)
 				null								// no content
 				);
+		
+		return event;
 	}
 	
 	/**
@@ -165,7 +124,7 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 	 * @param eventstatus:	status
 	 * @return:				The PanoplyAnalyzerEvent
 	 */
-	public static PanoplyAnalyzerEvent generateExtraEvent(
+	public static PanoplyAnalyzerEvent generateEvent(
 			AnalyzerEventType eventtype,
 			String uDefEventID,
 			AnalyzerObject creator, 

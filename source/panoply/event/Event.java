@@ -100,8 +100,7 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
 				){
     	if (!PanoplyLogger.isPanoplyEventLogAble(this)) return null;
     	
-		PanoplyAnalyzerEvent anaEvent = new PanoplyAnalyzerEvent();
-		anaEvent.init(
+		PanoplyAnalyzerEvent anaEvent = PanoplyAnalyzerEvent.generateEvent(
 				this,		// panoplyEvent
 				DefaultAnalyzerObject.createAnalyzerObject(creator), 
 				DefaultAnalyzerObject.createAnalyzerObject(sender), 

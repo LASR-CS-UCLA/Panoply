@@ -502,7 +502,7 @@ public class PanoplyLogger{
     		AnalyzerObject condEvent) {
     	if (!TraceLogger.isActive()) return null;
     	    	
-    	PanoplyAnalyzerEvent e = PanoplyAnalyzerEvent.generateExtraEvent(
+    	PanoplyAnalyzerEvent e = PanoplyAnalyzerEvent.generateEvent(
     			anaEvent.getEventType(), 			// same event type
     			anaEvent.getUserDefinedEventID(), 	// same userDefinedID
     			anaEvent.getProducer(), 
