@@ -120,6 +120,16 @@ public class NegotiationMessage extends DefaultAnalyzerObject implements Seriali
         return false;
     }
     
+    public String getEntry(int id)
+    {
+        for(int i=0;i<numEntries;i++)
+        {
+            if(entryID[i] == id)
+                return entry[i];
+        }
+        return null;
+    }
+    
 	// Add parameters later to convert the IDs to proper format
 	// (like IP address, etc.) and return appropriate value.
 	public String getSrc()
