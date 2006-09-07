@@ -261,7 +261,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 			else if(evt.getSubTypeVal() ==EventSubType.STOP) {}
 			else if(evt.getSubTypeVal() ==EventSubType.FORWARD) {
 				if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
-						DefaultPanoplyExtraEventTypes.SMART_PARTY_FADE_OUT_AUDIO,	// eventtype
+						PanoplyAnalyzerEventTypes.SMART_PARTY_FADE_OUT_AUDIO,	// eventtype
 						this,			// sender/creator
 						new DefaultAnalyzerObject(SpherePrefs.getProperty("AudioOutputDevice")),
 						evt				// conditional causer
@@ -271,7 +271,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                 if(!previousSong.equals("None")) {
                     songs.addFirst(previousSong);
     				if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
-    						DefaultPanoplyExtraEventTypes.SMART_PARTY_FADE_OUT_AUDIO,	// eventtype
+    						PanoplyAnalyzerEventTypes.SMART_PARTY_FADE_OUT_AUDIO,	// eventtype
     						this,			// sender/creator
     						new DefaultAnalyzerObject(SpherePrefs.getProperty("AudioOutputDevice")),
     						evt				// conditional causer
@@ -867,14 +867,11 @@ class AudioPlayingThread extends DefaultAnalyzerObject implements Runnable {
 		synchronized(this) {
 			if(isPlaying) {
 				if(Debug.on) Debug.println("AudioPlayingThread", Debug.INFO,"Fading out audio");
-				if (PanoplyLogger.on) PanoplyLogger.logPanoplyExtraEvent(
-						DefaultPanoplyExtraEventTypes.SMART_PARTY_FADE_OUT_AUDIO,
-						this,	// creator
-						this, 	// sender
-						new DefaultAnalyzerObject(SpherePrefs.getProperty("AudioOutputDevice")),	// receiver
-						PanoplyAnalyzerEvent.EVENTSTATUS_SENDING,
-						null
-						);	
+				if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
+						PanoplyAnalyzerEventTypes.SMART_PARTY_FADE_OUT_AUDIO,	// analyzerEventInterface
+						this, 													// sender/creator
+						SpherePrefs.getProperty("AudioOutputDevice") 			// receiver
+						);
 				SmartPartyUtils.fadeOutAudio(SpherePrefs.getProperty("AudioOutputDevice"));
 			}
 		}

@@ -155,9 +155,8 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	 */
 	public void setDefaultDB (String dbname) {
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
-				DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_MAP_SET_DEFAULT, 		// eventtype
-				this,																	// processor
-				null																	// no causer
+				PanoplyAnalyzerEventTypes.PANOPLY_LOCATION_MAP_SET_DEFAULT, 	// eventtype
+				this															// processor
 				);
 		synchronized (dbLock) {
 			if (dbname==null) return;
@@ -289,9 +288,8 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		
 		PanoplyAnalyzerEvent anaEvent = null;
 		if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventProcessing(
-				DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_MAP_RELOAD, 		// eventtype
-				this,															// processor
-				null															// no causer
+				PanoplyAnalyzerEventTypes.PANOPLY_LOCATION_MAP_RELOAD, 		// eventtype
+				this														// processor
 				);
 		
 		synchronized(dbLock) {
@@ -299,9 +297,10 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 			int dbidx = getDatabaseIndex (databaseName);
 			if (dbidx>=0) {
 				if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
-						DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_MAP_REMOVE, 		// eventtype
-						this,															// processor
-						anaEvent														// caused by the reload
+						PanoplyAnalyzerEventTypes.PANOPLY_LOCATION_MAP_REMOVE,		// eventtype
+						null,														// unknown sender
+						this,														// processor
+						anaEvent													// caused by the reload
 						);
 				removeDB(dbidx);
 				if (defaultDatabaseIndex==dbidx) {
@@ -326,9 +325,8 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		}		
 		PanoplyAnalyzerEvent anaEvent = null;
 		if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventProcessing(
-				DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_MAP_ADD, 		// eventtype
-				this,															// processor
-				null															// unknown causer
+				PanoplyAnalyzerEventTypes.PANOPLY_LOCATION_MAP_ADD, 		// eventtype
+				this														// processor
 				);
 		synchronized(dbLock) {
 			Database adb = new Database();
@@ -340,10 +338,10 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 					);
 			
 			if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
-					DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_MAP_IMPORT,	// eventtype
-					this,														// sender
-					adb, 														// receiver
-					null														// unknown causer
+					PanoplyAnalyzerEventTypes.PANOPLY_LOCATION_MAP_IMPORT,	// eventtype
+					this,													// sender
+					adb, 													// receiver
+					null													// unknown causer
 					);			
 			
 			adb.importDB(databaseDirName, databaseName);
@@ -378,9 +376,8 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 			return null;
 		}
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
-				DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_MAP_REMOVE, 		// eventtype
-				this,															// processor
-				null															// unknown causer
+				PanoplyAnalyzerEventTypes.PANOPLY_LOCATION_MAP_REMOVE, 		// eventtype
+				this														// processor
 				);
 		Database removedDB = null;
 		synchronized(dbLock) {
@@ -460,9 +457,10 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 				assert brb != null : "brb != null";
 				
 				if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventRecved(
-						DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_BEACON_MEASUREMENT,	// eventtype
-						this,																// receiver
-						anaEvent															// event causer
+						PanoplyAnalyzerEventTypes.PANOPLY_LOCATION_BEACON_MEASUREMENT,	// eventtype
+						null,															// unknown sender
+						this,															// receiver
+						anaEvent														// event causer
 						);
 	
 				if (brb.toArray() == null) {
@@ -484,9 +482,10 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 					for (int i=0; i<dbList.size();i++) {
 						boolean spherestate = (defaultDatabaseIndex==i);
 						if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventProcessing(
-								DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_EST_LOC,		// eventtype
-								this,														// processor
-								anaEvent													// event causer
+								PanoplyAnalyzerEventTypes.PANOPLY_LOCATION_EST_LOC,		// eventtype
+								null,													// unknown sender
+								this,													// processor
+								anaEvent												// event causer
 								);			
 						estimateLocationAndSendEvent ((Database) dbList.get(i), brs, spherestate);
 					}

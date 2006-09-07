@@ -61,10 +61,10 @@ public class TraceProcessor extends DefaultAnalyzerObject{
 		
 		if (databaseName!=null) {
 			if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
-					DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_MAP_IMPORT,	// eventtype
-					this,														// sender
-					db, 														// receiver
-					null														// unknown causer
+					PanoplyAnalyzerEventTypes.PANOPLY_LOCATION_MAP_IMPORT,	// eventtype
+					this,													// sender
+					db, 													// receiver
+					null													// unknown causer
 					);			
 			db.importDB(databaseDirName, databaseName);
 		}
@@ -157,9 +157,8 @@ public class TraceProcessor extends DefaultAnalyzerObject{
 		assert f != null: "f != null";
 		
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
-				DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_PROCESS_TRACE,	// eventtype
-				this,															// processor
-				null															// unknown causer
+				PanoplyAnalyzerEventTypes.PANOPLY_LOCATION_PROCESS_TRACE,	// eventtype
+				this														// processor
 				);	
 
 		try {
@@ -384,10 +383,10 @@ public class TraceProcessor extends DefaultAnalyzerObject{
 	
 	public void exportDatabase(String databaseDirName, String dbname, boolean append) {
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
-				DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_MAP_EXPORT,	// eventtype
-				this,														// sender
-				db, 														// receiver
-				null														// unknown causer
+				PanoplyAnalyzerEventTypes.PANOPLY_LOCATION_MAP_EXPORT,	// eventtype
+				this,													// sender
+				db, 													// receiver
+				null													// unknown causer
 				);
 		db.exportDB(databaseDirName, dbname, append);
 	}

@@ -15,8 +15,10 @@ import panoply.event.EventType;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
 import panoply.event.EventSender;
-import panoply.apps.analyzer.*;
+
 import analyzer.*;
+import analyzer.event.*;
+import panoply.apps.analyzer.*;
 
 
 import org.placelab.core.*;
@@ -82,10 +84,9 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface, Anal
 				try {
 					lastMeasurement = null;
 					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
-							DefaultPanoplyExtraEventTypes.PANOPLY_WIFI_START_DISCOVERY,	// eventtype
+							PanoplyAnalyzerEventTypes.PANOPLY_WIFI_START_DISCOVERY,	// eventtype
 							this,		// sender/creator
-							DefaultAnalyzerObject.createAnalyzerObject(wfs),		// receiver
-							null		// no causer
+							wfs			// receiver
 							);
 					
 					wfs.open();
@@ -113,10 +114,9 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface, Anal
 			lastMeasurement = null;
 			
 			if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
-					DefaultPanoplyExtraEventTypes.PANOPLY_WIFI_STOP_DISCOVERY,	// eventtype
+					PanoplyAnalyzerEventTypes.PANOPLY_WIFI_STOP_DISCOVERY,	// eventtype
 					this,		// sender/creator
-					DefaultAnalyzerObject.createAnalyzerObject(wfs),		// receiver
-					null		// no causer
+					wfs		// receiver
 					);
 
 			wfs.close();
@@ -137,10 +137,10 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface, Anal
 				m = (BeaconMeasurement) wfs.getMeasurement();
 				
 				if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventRecved(
-						DefaultPanoplyExtraEventTypes.PANOPLY_WIFI_MEASUREMENT,	// eventtype
-						DefaultAnalyzerObject.createAnalyzerObject(wfs),	// sender
+						PanoplyAnalyzerEventTypes.PANOPLY_WIFI_MEASUREMENT,	// eventtype
+						wfs,	// sender
 						this,	// receiver
-						null	// no causer
+						null	// unknown causer
 						);
 				
 			} catch (SpotterException e) {
@@ -169,13 +169,11 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface, Anal
 				//return;
 			}
 			
-			if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyExtraEvent(
-					DefaultPanoplyExtraEventTypes.PANOPLY_WIFI_MEASUREMENT,
-					wfs,						// creator
-					wfs,						// sender
-					this,						// receiver
-					PanoplyAnalyzerEvent.EVENTSTATUS_PROCESSED,
-					anaEvent					// condition causer
+			if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventProcessed(
+					PanoplyAnalyzerEventTypes.PANOPLY_WIFI_MEASUREMENT, // analyzerEventInterface
+					wfs, 		// sender
+					this, 		// processor
+					anaEvent	// conditionEvent
 					);				
 
 	

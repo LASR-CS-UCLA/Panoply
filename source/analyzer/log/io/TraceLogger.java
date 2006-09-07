@@ -31,12 +31,15 @@ import java.nio.channels.*;
 
 
 
+import analyzer.AnalyzerObject;
 import analyzer.event.AnalyzerEvent;
+import analyzer.event.AnalyzerEventInterface;
 import analyzer.log.LogEntry;
 import analyzer.log.RelationObject;
 import analyzer.log.io.*;
 
 // some package from Panoply for customized use
+import panoply.apps.analyzer.PanoplyAnalyzerEvent;
 import panoply.utils.debug.Debug;
 
 
@@ -335,6 +338,83 @@ public class TraceLogger implements Runnable {
     			}	// if
         	}	// sync
     	}	// if
+    }
+	
+
+    /**
+     * An action is done on an event due to receipt of another event (condEvent)
+     * Thread-safe
+     * 
+     * @param analyzerEventInterface	the event to be logged
+     * @param creator					the creator of the event
+     * @param sender					the sender of the event
+     * @param receiver					the next-hop receiver of the event
+     * @param finalreceiver				the final receiver of the event
+     * @param eventstatus				status defined in AnalyzerEvent.EVENTSTATUS_????
+     * @param condEvent					the event condEvent that cause/trigger the analyzerEventInterface
+     */
+    static public AnalyzerEvent logEvent(
+    		AnalyzerEventInterface analyzerEventInterface, 
+    		Object creator, 
+    		Object sender, 
+    		Object receiver, 
+    		Object finalreceiver, 
+    		long eventstatus, 
+    		AnalyzerObject condEvent) {
+    	if (!TraceLogger.isActive()) return null;
+    	
+    	AnalyzerEvent e = analyzerEventInterface.createAnalyzerEvent(
+						    			creator, 
+						    			sender, 
+						    			receiver, 
+						    			finalreceiver, 
+						    			eventstatus);
+    	if (e==null) return null;
+    	
+    	if (condEvent!= null){
+    		e.addPreCondEvent(condEvent);
+    	}
+    	TraceLogger.logEvent(e);
+    	return e;
+    }
+
+    /**
+     * An action is done on an event due to receipt of another event (condEvent)
+     * Thread-safe
+     * 
+     * @param analyzerEventInterface	the event to be logged
+     * @param creator					the creator of the event
+     * @param sender					the sender of the event
+     * @param receiver					the next-hop receiver of the event
+     * @param finalreceiver				the final receiver of the event
+     * @param eventstatus				status defined in AnalyzerEvent.EVENTSTATUS_????
+     * @param condEvents				array of the event that cause/trigger the analyzerEventInterface
+     */
+    static public AnalyzerEvent logEvent(
+    		AnalyzerEventInterface analyzerEventInterface, 
+    		Object creator, 
+    		Object sender, 
+    		Object receiver, 
+    		Object finalreceiver, 
+    		long eventstatus, 
+    		AnalyzerObject[] condEvents) {
+    	if (!TraceLogger.isActive()) return null;
+    	
+    	AnalyzerEvent e = analyzerEventInterface.createAnalyzerEvent(
+    			creator, 
+    			sender, 
+    			receiver, 
+    			finalreceiver, 
+    			eventstatus);
+    	if (e==null) return null;
+    	
+    	for (int i=0; i<condEvents.length; i++) {
+    		if (condEvents[i]!=null){
+	    		e.addPreCondEvent(condEvents[i]);
+    		}
+    	}
+    	TraceLogger.logEvent(e);
+    	return e;
     }
     
     /**

@@ -75,19 +75,25 @@ public class CommandLineInterface extends Interface {
 		
 		if (PanoplyLogger.on) 
 			PanoplyLogger.logPanoplyEventRecved(
-					DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
+					PanoplyAnalyzerEventTypes.PANOPLY_COMMAND_LINE_IF(s), 
+					this		// receiver
+					);
 		
 		if (s.equals("shutdown")) { 
 			if (PanoplyLogger.on) 
 				PanoplyLogger.logPanoplyEventProcessing(
-						DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
+						PanoplyAnalyzerEventTypes.PANOPLY_COMMAND_LINE_IF(s), 
+						this	// processor
+						);
 			System.exit(0);
         }
         
         else if (s.equals("threads")) {
 			if (PanoplyLogger.on) 
 				PanoplyLogger.logPanoplyEventProcessing(
-						DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
+						PanoplyAnalyzerEventTypes.PANOPLY_COMMAND_LINE_IF(s), 
+						this	// processor
+						);
 			
             Thread[] tarray = new Thread[100];
             int numThreads = Thread.enumerate(tarray);
@@ -100,7 +106,9 @@ public class CommandLineInterface extends Interface {
         else if(s.startsWith("connect")) {
 			if (PanoplyLogger.on) 
 				PanoplyLogger.logPanoplyEventProcessing(
-						DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
+						PanoplyAnalyzerEventTypes.PANOPLY_COMMAND_LINE_IF(s), 
+						this	// processor
+						);
             String sphereaddr = s.replaceFirst("connect","");
             try {
                 Network spherenet = new Network(sphereaddr);
@@ -117,7 +125,9 @@ public class CommandLineInterface extends Interface {
         } else if (s.startsWith("addrelation")) {
 			if (PanoplyLogger.on) 
 				PanoplyLogger.logPanoplyEventProcessing(
-						DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
+						PanoplyAnalyzerEventTypes.PANOPLY_COMMAND_LINE_IF(s), 
+						this	// processor
+						);
 			String relation = s.replaceAll("addrelation","");
 			Event evt = new Event(new EventType(EventType.MEMBERSHIP), 
 					  new EventSubType(EventSubType.SET));
@@ -129,20 +139,26 @@ public class CommandLineInterface extends Interface {
         } else if (s.startsWith("reloadprefs")) {
 			if (PanoplyLogger.on) 
 				PanoplyLogger.logPanoplyEventProcessing(
-						DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
+						PanoplyAnalyzerEventTypes.PANOPLY_COMMAND_LINE_IF(s), 
+						this	// processor
+						);
 			if(Debug.on) Debug.resetLevels();
 			SpherePrefs.getInstance().localSetup(new String [0]);
 			return;
 		} else if(s.startsWith("ip")) {
 			if (PanoplyLogger.on) 
 				PanoplyLogger.logPanoplyEventProcessing(
-						DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
+						PanoplyAnalyzerEventTypes.PANOPLY_COMMAND_LINE_IF(s), 
+						this	// processor
+						);
 			System.out.println("IP: " + SphereID.getLocalSID().getIP().getHostName() + ":"+ SphereID.getLocalSID().getPort());
 			return;
 		} else if (s.startsWith("reloaddb")) {
 			if (PanoplyLogger.on) 
 				PanoplyLogger.logPanoplyEventProcessing(
-						DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
+						PanoplyAnalyzerEventTypes.PANOPLY_COMMAND_LINE_IF(s), 
+						this	// processor
+						);
 			String databaseName = s.replaceFirst("reloaddb","").trim();
 			if (databaseName.equals("")) {
 				out.println("Reloading default DB map.  To reload/add other DB, type 'reloaddb otherdbname'");
@@ -158,7 +174,9 @@ public class CommandLineInterface extends Interface {
      	} else if (s.startsWith("removedb")) {
 			if (PanoplyLogger.on) 
 				PanoplyLogger.logPanoplyEventProcessing(
-						DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
+						PanoplyAnalyzerEventTypes.PANOPLY_COMMAND_LINE_IF(s), 
+						this	// processor
+						);
      		String databaseName = s.replaceFirst("removedb","").trim();
 			if (databaseName.equals("")) {
 				out.println("Please specify DB name to be removed");
@@ -172,7 +190,9 @@ public class CommandLineInterface extends Interface {
      	} else if (s.startsWith("copydb")) {
 			if (PanoplyLogger.on) 
 				PanoplyLogger.logPanoplyEventProcessing(
-						DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
+						PanoplyAnalyzerEventTypes.PANOPLY_COMMAND_LINE_IF(s), 
+						this	// processor
+						);
      		StringTokenizer st = new StringTokenizer (s);
      		if (st.hasMoreTokens()) st.nextToken();
      		else return;
@@ -195,7 +215,9 @@ public class CommandLineInterface extends Interface {
      	} else if (s.startsWith("defaultdb")) {
 			if (PanoplyLogger.on) 
 				PanoplyLogger.logPanoplyEventProcessing(
-						DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
+						PanoplyAnalyzerEventTypes.PANOPLY_COMMAND_LINE_IF(s), 
+						this	// processor
+						);
      		String databaseName = s.replaceFirst("defaultdb","").trim();
 			if (databaseName.equals("")) {
 				out.println("Please specify DB name");
@@ -209,7 +231,9 @@ public class CommandLineInterface extends Interface {
      	} else if (s.startsWith("listdb")) {
 			if (PanoplyLogger.on) 
 				PanoplyLogger.logPanoplyEventProcessing(
-						DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
+						PanoplyAnalyzerEventTypes.PANOPLY_COMMAND_LINE_IF(s), 
+						this	// processor
+						);
 	    	SemanticLocationMapper slm =SpherePrefs.getMainSphere().getSpheremgr().semanticlocationmapper;
 	    	assert (slm!=null);
      		String[] dblist = slm.getLoadedDatabases ();
@@ -234,7 +258,9 @@ public class CommandLineInterface extends Interface {
      	} else if (s.startsWith("relations")) {
 			if (PanoplyLogger.on) 
 				PanoplyLogger.logPanoplyEventProcessing(
-						DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
+						PanoplyAnalyzerEventTypes.PANOPLY_COMMAND_LINE_IF(s), 
+						this	// processor
+						);
 			String relative = s.replaceFirst("relations","").trim();
 			if(relative.length()==0) {
 				SpherePrefs.getMainSphere().getSpheremgr().membershipmanager.printMemberships();
@@ -246,7 +272,9 @@ public class CommandLineInterface extends Interface {
      	} else if (s.startsWith("disconnect")) {
 			if (PanoplyLogger.on) 
 				PanoplyLogger.logPanoplyEventProcessing(
-						DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
+						PanoplyAnalyzerEventTypes.PANOPLY_COMMAND_LINE_IF(s), 
+						this	// processor
+						);
 				String target = s.replaceFirst("disconnect","").trim();
 				if(target.length()==0) {
 					return;
@@ -257,14 +285,18 @@ public class CommandLineInterface extends Interface {
      	} else if(s.startsWith("location")) {
 			if (PanoplyLogger.on) 
 				PanoplyLogger.logPanoplyEventProcessing(
-						DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
+						PanoplyAnalyzerEventTypes.PANOPLY_COMMAND_LINE_IF(s), 
+						this	// processor
+						);
 			String loc = (String) SpherePrefs.getMainSphere().getSpheremgr().ss.get("Location");
 			if(loc!=null) System.out.println(loc);
 			return;
      	} else if(s.startsWith("interests")) {
 			if (PanoplyLogger.on) 
 				PanoplyLogger.logPanoplyEventProcessing(
-						DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
+						PanoplyAnalyzerEventTypes.PANOPLY_COMMAND_LINE_IF(s), 
+						this	// processor
+						);
 			String target = s.replaceFirst("interests","").trim();
 			if(target.length()==0) {
 				return;
@@ -275,14 +307,18 @@ public class CommandLineInterface extends Interface {
      	} else if (s.startsWith("policy")) {
 			if (PanoplyLogger.on) 
 				PanoplyLogger.logPanoplyEventProcessing(
-						DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
+						PanoplyAnalyzerEventTypes.PANOPLY_COMMAND_LINE_IF(s), 
+						this	// processor
+						);
             PolicyEvent pe = new PolicyEvent(new EventSubType(EventSubType.START));
             SpherePrefs.getMainSphere().getSpheremgr().queueEvent(pe);
 			return;
         } else if (s.startsWith("createsphere")) {
 			if (PanoplyLogger.on) 
 				PanoplyLogger.logPanoplyEventProcessing(
-						DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
+						PanoplyAnalyzerEventTypes.PANOPLY_COMMAND_LINE_IF(s), // analyzerEventInterface
+						this	// processor
+						);
 			Network esi = SpherePrefs.getMainSphere().getSpheremgr().getESInet();
 			SphereCrafter.createNewSphere("testSphere"+(n++),"location",null,null,null,null,new String[] {esi.getGateway().getHostAddress()+":"+esi.getPort()},null);
         }
@@ -292,16 +328,17 @@ public class CommandLineInterface extends Interface {
             if(app!=null) {
                 System.out.println("Found app.");
                 if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(
-                		DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, app, null);
+                		PanoplyAnalyzerEventTypes.PANOPLY_COMMAND_LINE_IF(s),	// analyzerEventInterface
+                		this, 		// forwarder
+                		app, 		// receiver
+                		null		// unknown conditionEvent
+                		);
                 app.executeCommand(s.trim());
             } else{
-            	if (PanoplyLogger.on) PanoplyLogger.logPanoplyExtraEvent(
-            			DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s),
-                		null,				// unknown creator 
-                		null, 				// unknown sender
-                		this, 				// receiver
-                		AnalyzerEvent.EVENTSTATUS_IGNORE,	// 
-                		null);
+            	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventIgnored(
+            			PanoplyAnalyzerEventTypes.PANOPLY_COMMAND_LINE_IF(s),	// analyzerEventInterface 
+            			this	// receiver
+            			);
             }
         }
 	}

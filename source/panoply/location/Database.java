@@ -126,7 +126,9 @@ public class Database extends DefaultAnalyzerObject {
 		bufferedWriters = getBufferedWriters(append);
 		
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
-				DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_MAP_EXPORT, this, null);
+				PanoplyAnalyzerEventTypes.PANOPLY_LOCATION_MAP_EXPORT,	// event
+				this	// processor
+				);
 
 		// export the MAC DB
 		for(Object o : accessPoints.keySet()) {
@@ -206,7 +208,9 @@ public class Database extends DefaultAnalyzerObject {
 	 */
 	protected void importDB() {
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
-				DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_MAP_IMPORT, this, null);
+				PanoplyAnalyzerEventTypes.PANOPLY_LOCATION_MAP_IMPORT,	// event
+				this	// processor
+				);
 		
 		if(Debug.on)
 			Debug.println(ModuleName, Debug.INFO, "Loading Database");

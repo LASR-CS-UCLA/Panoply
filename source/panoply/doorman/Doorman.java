@@ -198,10 +198,10 @@ public class Doorman extends EventReceiver implements Runnable {
 											Debug.println("Doorman", Debug.INFO,"Trying to bring interface up.");
 										}
 										if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
-												DefaultPanoplyExtraEventTypes.PANOPLY_NET_IF_UP,	// eventtype
-												this,												// sender/creator									
-												new DefaultAnalyzerObject(PanoplyNetworkInterface.class),	// receiver
-												je													// conditional causer
+												PanoplyAnalyzerEventTypes.PANOPLY_NET_IF_UP,	// eventtype
+												this,											// sender/creator									
+												PanoplyNetworkInterface.class,					// receiver
+												je												// conditional causer
 												);
 										PanoplyNetworkInterface.upInterface(sif.ifname);
 										// discmgr.unpause(DiscoveryControl.PHY);
@@ -226,10 +226,11 @@ public class Doorman extends EventReceiver implements Runnable {
 											wf.setMode(WiFiController.MANAGED); // 0 is managed
 											
 											if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
-													DefaultPanoplyExtraEventTypes.PANOPLY_WIFI_SETUP_FOO,	// eventtype
-													this,		// creator/sender
-													wf,
-													je);
+													PanoplyAnalyzerEventTypes.PANOPLY_WIFI_SETUP_FOO,	// eventtype
+													this,												// creator/sender
+													wf,													// receiver
+													je													// conditional event
+													);
 											
 											if(je.getNetwork().getWepEnabled()) {
 												wf.SetWiFiParameters(je.getNetwork().networkName(), new String(je.getNetwork().getKey()));
@@ -284,13 +285,11 @@ public class Doorman extends EventReceiver implements Runnable {
 											wf.setChan(1);
 											wf.SetWiFiParameters("panoply");
 
-											if (PanoplyLogger.on) PanoplyLogger.logPanoplyExtraEvent(
-													DefaultPanoplyExtraEventTypes.PANOPLY_WIFI_SETUP_PANOPLY,
-													this,						// creator
-													this,						// sender
-													wf,							// receiver
-													PanoplyAnalyzerEvent.EVENTSTATUS_PROCESSED,
-													je							// condition causer
+											if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessed(
+													PanoplyAnalyzerEventTypes.PANOPLY_WIFI_SETUP_PANOPLY,	// analyzerEventInterface
+													this, 			// sender
+													wf,				// processor
+													je				// condition causer
 													);
 											
 											// discmgr.unpause(DiscoveryControl.PHY);
@@ -307,13 +306,11 @@ public class Doorman extends EventReceiver implements Runnable {
 										esi.rebind();
 										sm.rebind();
 										
-										if (PanoplyLogger.on) PanoplyLogger.logPanoplyExtraEvent(
-												DefaultPanoplyExtraEventTypes.PANOPLY_DHCP_SUCCEED,
-												this,						// creator
-												this,						// sender
-												null,						// receiver
-												PanoplyAnalyzerEvent.EVENTSTATUS_PROCESSED,
-												je							// condition causer
+										if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessed(
+												PanoplyAnalyzerEventTypes.PANOPLY_DHCP_SUCCEED,	// analyzerEventInterface
+												this, 		// sender
+												this, 		// processor
+												je			// conditionEvent
 												);
 									} else {
 										// System.out.println("Doorman: Would

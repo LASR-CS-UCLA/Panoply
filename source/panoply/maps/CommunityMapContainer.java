@@ -32,10 +32,10 @@ public class CommunityMapContainer extends DefaultAnalyzerObject implements Seri
         String filename = SpherePrefs.getProperty("CommunityMapFile","CommunityMaps");
         
         if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
-        		DefaultPanoplyExtraEventTypes.PANOPLY_COMMUNITY_MAP_ADD,	// eventtype
-        		this, 														// sender
-        		maps, 														// receiver
-        		null														// unknown causer
+        		PanoplyAnalyzerEventTypes.PANOPLY_COMMUNITY_MAP_ADD,	// eventtype
+        		this, 													// sender
+        		maps, 													// receiver
+        		null													// unknown causer
         		);
         
         maps.add(map);
@@ -46,10 +46,10 @@ public class CommunityMapContainer extends DefaultAnalyzerObject implements Seri
         String filename = SpherePrefs.getProperty("CommunityMapFile","CommunityMaps");
         
         if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
-        		DefaultPanoplyExtraEventTypes.PANOPLY_COMMUNITY_MAP_REMOVE,	// eventtype
-        		this, 														// sender
-        		maps, 														// receiver
-        		null														// unknown causer
+        		PanoplyAnalyzerEventTypes.PANOPLY_COMMUNITY_MAP_REMOVE,	// eventtype
+        		this, 													// sender
+        		maps, 													// receiver
+        		null													// unknown causer
         		);
         
         if(maps.remove(map)) System.out.println("Removed specified map.");

@@ -28,7 +28,6 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 	
 	public static String EVENT_DIRECTED_TAG = "dir";
 	
-	public static final String COND_EVENT_ID_SEPERATOR = "~~"; 
 
 	/**
 	 * NEVER use this contructor
@@ -45,6 +44,7 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 	 * @param panoplyEvent
 	 * @param eventstatus:	(send/receive/queue, ...) those constants defined in AnalyzerEvent
 	 */
+	/*
 	public PanoplyAnalyzerEvent(panoply.event.Event panoplyEvent, long eventstatus) {
 		this(panoplyEvent,
 				null, 
@@ -52,6 +52,7 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 				null,
 				eventstatus);
 	}
+	*/
 	
 	/**
 	 * Shortcut Constructor
@@ -62,6 +63,7 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 	 * @param receiverObj
 	 * @param eventstatus:	(send/receive/queue, ...) those constants defined in AnalyzerEvent
 	 */
+	/*
 	public PanoplyAnalyzerEvent(
 			panoply.event.Event panoplyEvent,
 			AnalyzerObject creator, 
@@ -78,6 +80,7 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 				eventstatus			
 		);
 	}
+	*/
 	
 	/**
 	 * Initialize a PanoplyAnalyzerEvent
@@ -143,14 +146,13 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 			Thread.dumpStack();
 			return null;
 		}
-		AnalyzerEventType eventtype = DefaultPanoplyExtraEventTypes.PANOPLY_OBJECT_CREATION;
-		return generateExtraEvent(
-				eventtype, 
-				null, 			// autogen user defined event ID
-				creatorObject,	// creator
-				null, 			// unknown sender
-				createdObject, 	// created object (receiver)
-				PanoplyAnalyzerEvent.EVENTSTATUS_CREATED);
+		return PanoplyAnalyzerEventTypes.PANOPLY_OBJECT_CREATION.createAnalyzerEvent(
+				creatorObject,		// creator
+				null, 				// unknown sender
+				createdObject, 		// created object
+				null, 				// no finalReceiver
+				PanoplyAnalyzerEvent.EVENTSTATUS_CREATED	// eventstatus
+				);
 	}
 	
 	/**
@@ -194,22 +196,6 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 				null				// no event content
 				);	
 		return event;
-	}
-	
-	/*
-	 * 
-	 * Specified the panoly event that trigger this panoply event
-	 * For ex: A negotiation event will trigger a prolog query event
-	 * 		prologevent.addPreCondPanolyEvent (negotiationevent)
-	 * 
-	 */
-	public void addPreCondPanoplyEvent (AnalyzerObject panoplyEvent) {
-		if (panoplyEvent==null){
-			if (Debug.on) Debug.print(ModuleName, Debug.WARNING, "Can NOT accept NULL panoply event as param for addPreCondPanoplyEvent");
-			return;
-		}
-
-		preCondEventByUserDefID.add(panoplyEvent.getAnalyzerObjectType().toString()+COND_EVENT_ID_SEPERATOR+panoplyEvent.getAnalyzerObjectID());
 	}
 	
 	/*

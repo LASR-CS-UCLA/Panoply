@@ -38,7 +38,9 @@ public class RawTextDatabase extends DefaultAnalyzerObject implements Serializab
 		throws IOException {
 		
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
-				DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_MAP_SERIALIZE_OUT, this, null);
+				PanoplyAnalyzerEventTypes.PANOPLY_LOCATION_MAP_SERIALIZE_OUT, // event
+				this	// processor
+				);
 		
 		out.writeObject(databaseDirName);
 		out.writeObject(databaseName);
@@ -72,7 +74,9 @@ public class RawTextDatabase extends DefaultAnalyzerObject implements Serializab
 		throws IOException, ClassNotFoundException {
 		
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
-				DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_MAP_SERIALIZE_IN, this, null);
+				PanoplyAnalyzerEventTypes.PANOPLY_LOCATION_MAP_SERIALIZE_IN,	// event
+				this	// processor
+				);
 		
 		MACAddressList = new Vector();
 		MACTraceList = new Vector();
@@ -225,7 +229,9 @@ public class RawTextDatabase extends DefaultAnalyzerObject implements Serializab
 			return;
 		} else {
 			if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
-					DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_MAP_IMPORT, this, null);
+					PanoplyAnalyzerEventTypes.PANOPLY_LOCATION_MAP_IMPORT, // event
+					this	// processor
+					);
 			// import DB files
 			for(File f : dbDir.listFiles()) {
 				int index = f.getName().lastIndexOf(".db1");
@@ -263,7 +269,9 @@ public class RawTextDatabase extends DefaultAnalyzerObject implements Serializab
 		assert subDBDir.canWrite(): "subDBDir.canWrite()";
 		
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
-				DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_MAP_EXPORT, this, null);
+				PanoplyAnalyzerEventTypes.PANOPLY_LOCATION_MAP_EXPORT,	// event 
+				this	// processor
+				);
 
 		// export to DB files
 		for (int i=0; i<getNumberOfMAC(); i++) {

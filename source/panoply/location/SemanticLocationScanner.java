@@ -158,9 +158,10 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 										   "Processing measurement");
 				
 				if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
-						DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_BEACON_MEASUREMENT,	// eventtype
-						this,																// receiver
-						anaEvent															// event causer
+						PanoplyAnalyzerEventTypes.PANOPLY_LOCATION_BEACON_MEASUREMENT,	// eventtype
+						null,															// unknown sender
+						this,															// receiver
+						anaEvent														// event causer
 						);
 						
 				recordMeasurement((BeaconMeasurement)event.getAttachment());
@@ -170,9 +171,10 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 										   "Processing command.");
 
 				if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
-						DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF((String) event.getAttachment()),	// eventtype
-						this,																// receiver
-						anaEvent															// event causer
+						PanoplyAnalyzerEventTypes.PANOPLY_COMMAND_LINE_IF((String) event.getAttachment()),	// eventtype
+						null,					// unknown sender
+						this,					// receiver
+						anaEvent				// event causer
 						);
 				
 				processCommand((String) event.getAttachment());
@@ -243,9 +245,8 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 								   "Beginning scan for: \"" + location + "\"");
 		
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
-				DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_SCANNER,	// eventtype
-				this,													// processor
-				null													// unknown causer
+				PanoplyAnalyzerEventTypes.PANOPLY_LOCATION_SCANNER,	// eventtype
+				this												// processor
 				);	
 		
 		currentLocation = location;
@@ -272,9 +273,8 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 		if(Debug.on) Debug.println(ModuleName, Debug.INFO, "Ending scan.");
 		
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessed(
-				DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_SCANNER,	// eventtype
-				this,													// processor
-				null													// unknown causer
+				PanoplyAnalyzerEventTypes.PANOPLY_LOCATION_SCANNER,	// eventtype
+				this												// processor
 				);	
 		
 		String mac;
@@ -362,9 +362,8 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 		}
 		
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
-				DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_PROCESS_TRACE,	// eventtype
-				this,															// processor
-				null															// unknown causer
+				PanoplyAnalyzerEventTypes.PANOPLY_LOCATION_PROCESS_TRACE,	// eventtype
+				this														// processor
 				);	
 		
 		TraceProcessor traceproc = new TraceProcessor(databaseDirName, databaseName);
@@ -437,9 +436,8 @@ class EntropyReporter extends DefaultAnalyzerObject implements Runnable {
 	
 	public void report(BeaconMeasurement m) {
     	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved (
-    			DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_BEACON_MEASUREMENT,	// eventtype
-    			this,																// receiver
-    			null																// unknown causer
+    			PanoplyAnalyzerEventTypes.PANOPLY_LOCATION_BEACON_MEASUREMENT,	// eventtype
+    			this															// receiver
     			);
 		synchronized(queue) {
 			if(m==null) return;
@@ -473,9 +471,8 @@ class EntropyReporter extends DefaultAnalyzerObject implements Runnable {
 					}catch (InterruptedException ie) {}
 				} else {
 			    	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
-			    			DefaultPanoplyExtraEventTypes.PANOPLY_LOCATION_BEACON_MEASUREMENT,	// eventtype
-			    			this,																// processor
-			    			null																// unknown causer
+			    			PanoplyAnalyzerEventTypes.PANOPLY_LOCATION_BEACON_MEASUREMENT,	// eventtype
+			    			this															// processor
 			    			);
 					for(int i = 0;i<m.numberOfReadings();i++) {
 						 wr = (WiFiReading) m.getReading(i);

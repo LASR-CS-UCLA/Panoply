@@ -251,13 +251,11 @@ public class ExternalSphereInterface extends DefaultAnalyzerObject implements Ru
 		ss.setReuseAddress(true);
 		((SSLServerSocket) ss).setNeedClientAuth(true);
         
-		if (PanoplyLogger.on) PanoplyLogger.logPanoplyExtraEvent(
-				DefaultPanoplyExtraEventTypes.PANOPLY_ESI_SSL_INITIALIZED,
-				this,						// creator
-				null,						// sender
-				null,							// receiver
-				PanoplyAnalyzerEvent.EVENTSTATUS_PROCESSED,
-				null						// condition
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessed(
+				PanoplyAnalyzerEventTypes.PANOPLY_ESI_SSL_INITIALIZED,	// analyzerEventInterface
+				this,						// sender
+				this,						// processor
+				null						// unknown condition
 				);
 	}
 

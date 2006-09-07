@@ -47,10 +47,9 @@ public class ESISession extends EventSender implements Runnable {
     public void run() {
         InetAddress addr;
         if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
-        		DefaultPanoplyExtraEventTypes.PANOPLY_ESI_SESSION_SOCK_HANDSHAKE,	// eventtype 
-        		this,			// sender/creator
-        		DefaultAnalyzerObject.createAnalyzerObject(sock),	// receiver
-        		null												// no conditional causer
+        		PanoplyAnalyzerEventTypes.PANOPLY_ESI_SESSION_SOCK_HANDSHAKE,	// event 
+        		this,		// sender/creator
+        		sock		// receiver
         		);
         
         try {
@@ -71,7 +70,7 @@ public class ESISession extends EventSender implements Runnable {
             try {
                 je_query = (JoinEvent) ois.readObject(); 
                 SphereHandle us = (SphereHandle) je_query.getAttachment();
-                if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(je_query, this, null);
+                if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(je_query, this);
                 //TODO: determine if incoming supplicant will be allowed to
                 //advance to candidacy in the sphere
                 //

@@ -44,14 +44,18 @@ public class ProbeInterface extends Interface {
 		      
 				if (PanoplyLogger.on) 
 					PanoplyLogger.logPanoplyEventRecved(
-							DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
+							PanoplyAnalyzerEventTypes.PANOPLY_COMMAND_LINE_IF(s), 	// event
+							this	// receiver
+							);
 				
 		      if (s.equals("shutdown")) System.exit(0);
 		      
 		      else if (s.equals("threads")) {
 					if (PanoplyLogger.on) 
 						PanoplyLogger.logPanoplyEventProcessing(
-								DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
+								PanoplyAnalyzerEventTypes.PANOPLY_COMMAND_LINE_IF(s),	// event
+								this	// processor
+								);
 			  
 				  Thread[] tarray = new Thread[100];
 				  int numThreads = Thread.enumerate(tarray);
@@ -64,7 +68,9 @@ public class ProbeInterface extends Interface {
 		      else if(s.startsWith("connect")) {
 					if (PanoplyLogger.on) 
 						PanoplyLogger.logPanoplyEventProcessing(
-								DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
+								PanoplyAnalyzerEventTypes.PANOPLY_COMMAND_LINE_IF(s),	// event
+								this	// processor
+								);
 		          String sphereaddr = s.replaceAll("connect","");
 	              Network spherenet = new Network(sphereaddr);
 	              JoinEvent je = new JoinEvent(spherenet);
@@ -76,7 +82,9 @@ public class ProbeInterface extends Interface {
 	          else if(s.startsWith("probe")) {
 				if (PanoplyLogger.on) 
 					PanoplyLogger.logPanoplyEventProcessing(
-							DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
+							PanoplyAnalyzerEventTypes.PANOPLY_COMMAND_LINE_IF(s),	// event
+							this	// processor
+							);
 	              String rest = s.substring(5);
 	              StringTokenizer st = new StringTokenizer(rest," ");
 	              Network spherenet = new Network(st.nextToken());
@@ -90,7 +98,9 @@ public class ProbeInterface extends Interface {
 	          }  else if(s.startsWith("stopprobe")) {
 				if (PanoplyLogger.on) 
 					PanoplyLogger.logPanoplyEventProcessing(
-							DefaultPanoplyExtraEventTypes.PANOPLY_COMMAND_LINE_IF(s), this, null);
+							PanoplyAnalyzerEventTypes.PANOPLY_COMMAND_LINE_IF(s),	// event
+							this	// processor
+							);
 	              Event e = new Event(new EventType(EventType.APPLICATION), new EventSubType(EventSubType.START));
 	              e.setUserType("CommunityProbeStop");
 	              if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(e, this, sa);

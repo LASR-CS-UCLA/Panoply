@@ -19,7 +19,7 @@ public abstract class EventReceiver extends EventSender  {
 	
 	public int getType() { return SPHERE_COMPONENT; } 
     public void queueEvent(Event evt) {
-    	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved (evt, this, null);
+    	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved (evt, this);
     }
     public abstract int[] getEventInterest();
     public abstract String[] getUserInterest();

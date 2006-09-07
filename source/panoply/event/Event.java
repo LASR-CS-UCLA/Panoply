@@ -14,13 +14,13 @@ import jpl.fli.module_t;
 import panoply.event.scopes.EventScope;
 import panoply.sphere.SphereID;
 import panoply.security.UniqueID;
-import panoply.sphere.Sphere;
 import panoply.utils.debug.Debug;
 
 import analyzer.*;
+import analyzer.event.*;
 import panoply.apps.analyzer.*;
 
-public class Event implements Comparable, Serializable, Cloneable, AnalyzerObject {
+public class Event implements Comparable, Serializable, Cloneable, AnalyzerObject, AnalyzerEventInterface {
     
     private static final long serialVersionUID = 3835159454009405750L;
 	private static String moduleName = "Event";
@@ -79,13 +79,37 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
 		scope = new EventScope();
     }
 	
+    // for AnalyzerObject interface
 	public String getAnalyzerObjectID(){
 		if (uid==null) return null;
 		return uid.toString();
 	}
-	
+
+    // for AnalyzerObject interface
 	public AnalyzerObjectType getAnalyzerObjectType(){
 		return PanoplyAnalyzerEvent.getPanoplyEventType(this);
+	}
+
+    // for AnalyzerEventInterface
+	public AnalyzerEvent createAnalyzerEvent(
+				Object creator, 
+				Object sender, 
+				Object receiver,
+				Object finalReceiver,
+				long eventstatus				// status defined in AnalyzerEvent.EVENTSTATUS_????
+				){
+    	if (!PanoplyLogger.isPanoplyEventLogAble(this)) return null;
+    	
+		PanoplyAnalyzerEvent anaEvent = new PanoplyAnalyzerEvent();
+		anaEvent.init(
+				this,		// panoplyEvent
+				DefaultAnalyzerObject.createAnalyzerObject(creator), 
+				DefaultAnalyzerObject.createAnalyzerObject(sender), 
+				DefaultAnalyzerObject.createAnalyzerObject(receiver), 
+				DefaultAnalyzerObject.createAnalyzerObject(finalReceiver), 
+				eventstatus);
+		
+		return anaEvent;
 	}
     
     public UniqueID getUniqueID() {

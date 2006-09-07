@@ -55,9 +55,8 @@ public class MulticastBeacon extends DefaultAnalyzerObject implements Advertisem
 							try {
 								Thread.sleep(timetoemit);
 								if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
-										DefaultPanoplyExtraEventTypes.MULCAST_BEACON_EMIT_AD,	// eventtype
-										DefaultAnalyzerObject.createAnalyzerObject(this),				// processor
-										null				// no causer
+										PanoplyAnalyzerEventTypes.MULCAST_BEACON_EMIT_AD,	// eventtype
+										this				// processor
 										);
 								emitAdvertisement(beacon);
 							} catch(InterruptedException ie) {} ;

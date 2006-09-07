@@ -50,9 +50,8 @@ public class UDPBeacon extends DefaultAnalyzerObject implements AdvertisementInt
 							try {
 								Thread.sleep(timetoemit);
 								if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
-										DefaultPanoplyExtraEventTypes.UDP_BEACON_EMIT_AD,	// eventtype
-										DefaultAnalyzerObject.createAnalyzerObject(this),	// processor
-										null				// no causer
+										PanoplyAnalyzerEventTypes.UDP_BEACON_EMIT_AD,	// eventtype
+										this	// processor
 										);
 								emitAdvertisement(beaconmsg);
 							} catch(InterruptedException ie) {} ;
