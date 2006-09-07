@@ -464,6 +464,24 @@ public class Controller extends DefaultAnalyzerObject
                     pEngine.addStatement("socialVoucher('" + name + "','" + vgrp + "','" + ver + "','" + vee + "')");
                 else
                     pEngine.addStatement("socialVoucher('" + name + "','" + vgrp + "','" + ver + "')");
+                Vector certlist = new Vector(0,1);
+                certlist.addElement(((SocialVoucher) cred).extractSubField(VoucherOptions.CERTIFICATE));
+                while(true)
+                {
+                    byte ncbyte[] = ((SocialVoucher) cred).extractSubField(VoucherOptions.CERTIFICATE);
+                    if(ncbyte == null)
+                        break;
+                    certlist.addElement(ncbyte);
+                    String nextCert = new String(ncbyte);
+                    String pred = pEngine.getPredName(nextCert) + "('" + name + "'";
+                    Compound c = (Compound) Util.textToTerm(nextCert);
+                    for(int i=0;i<c.arity();i++)
+                        pred = pred + ",'" + c.arg(i+1) + "'";
+                    pred = pred + ")";
+                    pEngine.addStatement(pred);
+                }
+                for(int i=0;i<certlist.size();i++)
+                    ((SocialVoucher) cred).appendSubField(VoucherOptions.CERTIFICATE,(byte[])certlist.elementAt(i));
             }
             else
             {
@@ -2384,6 +2402,8 @@ public class Controller extends DefaultAnalyzerObject
                 Debug.println(ModuleName,Debug.MOREINFO, "Stored offered file '" + filename + "'");
         }
         else if(pred.equals("location"))
+            return true;
+        else if(pred.equals("partyHostCertification"))      // HACK
             return true;
         else
         {
