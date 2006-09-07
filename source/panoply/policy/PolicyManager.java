@@ -47,6 +47,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
 	static final int MAX_QUEUE_LENGTH = 100;	           // Number of entities we can simultaneously negotiate with
 	static Hashtable<String, Negotiation> connectionMap;   // <Sphere ID -- Negotiation thread> mapping
     static Vector<SphereID> currentNegotiations;   // <Sphere ID -- Negotiation thread> mapping
+    static Hashtable<String,PolicyEvent> localTriggerEvent;   // <Sphere ID -- Trigger Event> mapping
     public Hashtable<SphereID, String> evtPermit;          // Indicates decision to allow event to be delivered to app 'SphereID'
     
     public PolicyManager(SphereManager sm)
@@ -79,6 +80,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
 		localSphereManager.queueEvent(new RegistryEvent(this));
 		connectionMap = new Hashtable<String, Negotiation>();
         currentNegotiations = new Vector<SphereID>(0,1);
+        localTriggerEvent = new Hashtable<String, PolicyEvent>();
         evtPermit = new Hashtable<SphereID, String>();
         
         // Initialize policy engine parameters
@@ -324,11 +326,6 @@ public class PolicyManager extends EventReceiver implements Runnable {
                     //DEBUG -- START
                     if(pevt.coreMessage().getType() == NegotiationMessageType.TERMINATE)
                     {
-                        Negotiation negNot = connectionMap.get(pevt.eventproducer.toString());
-                        synchronized(negNot)
-                        {
-                            negNot.notifyAll();
-                        }
                         String negLog = SpherePrefs.getProperty("NegotiationLogFile");
                         if(negLog != null)
                         {
@@ -380,6 +377,9 @@ public class PolicyManager extends EventReceiver implements Runnable {
                             n = null;
                         }
                         Object atch = pevt.getAttachment();
+                        if(!(pevt.eventproducer.equals(pevt.sourcesphere))
+                                && pevt.sourcesphere.equals(localSphereManager.sid))
+                            localTriggerEvent.put(pevt.eventproducer.toString(),pevt);
                         if(n == null)
                         {
                             //if(esrc.equals(Sphere.getSpherename()) && nme == null)
@@ -635,17 +635,12 @@ public class PolicyManager extends EventReceiver implements Runnable {
             timeLogProcess = timeLogProcess + (time-currTime);
             currTime = time;
             PolicyEvent pevt = (PolicyEvent)evt;
+            String dest = pevt.coreMessage().getDst();
+            dest = oneNegThread().controller.removeApostrophes(dest);
             boolean rel = caller.controller.isRelation(pevt.coreMessage().getDst());
             //DEBUG -- START
             if(pevt.coreMessage().getType() == NegotiationMessageType.TERMINATE)
             {
-                String dest = pevt.coreMessage().getDst();
-                dest = oneNegThread().controller.removeApostrophes(dest);
-                Negotiation negNot = connectionMap.get(dest);
-                synchronized(negNot)
-                {
-                    negNot.notifyAll();
-                }
                 String negLog = SpherePrefs.getProperty("NegotiationLogFile");
                 if(negLog != null)
                 {
@@ -657,13 +652,39 @@ public class PolicyManager extends EventReceiver implements Runnable {
                 }
             }
             //DEBUG -- END
+            PolicyEvent ltevt = localTriggerEvent.get(dest);
+            if(ltevt != null)
+            {
+                NegotiationMessage trignm = ltevt.coreMessage();
+                NegotiationMessage outnm = pevt.coreMessage();
+                if(trignm.getType() == NegotiationMessageType.REQUEST
+                        && outnm.getType() == NegotiationMessageType.OFFER)
+                {
+                    int[] reqs = trignm.entryIDs();
+                    // Assume only one request per trigger event
+                    int[] offs = outnm.entryIDs();
+                    for(int i=0;i<offs.length;i++)
+                        if(reqs[0] == offs[i])
+                        {
+                            PolicyEvent newp = new PolicyEvent(outnm);
+                            localTriggerEvent.put(dest,newp);
+                            evt = new PolicyEvent(new NegotiationMessage(
+                                    outnm.getSrc(),outnm.getDst(),NegotiationMessageType.TERMINATE));
+                            PolicyEvent lterm = new PolicyEvent(new NegotiationMessage(
+                                    outnm.getDst(),outnm.getSrc(),NegotiationMessageType.TERMINATE));
+                            lterm.eventproducer = new SphereID(dest,true);
+                            lterm.sourcesphere = new SphereID(dest,true);
+                            queueEvent(lterm);
+                            break;
+                        }
+                }
+            }
             if(rel)
             {
                 SphereID[] path = new SphereID[1];
                 //StringTokenizer pst = new StringTokenizer(pevt.coreMessage().getDst(),":");
                 //path[0] = new SphereID(pst.nextToken(),true);
-                String pdst = oneNegThread().controller.removeApostrophes(pevt.coreMessage().getDst());
-                path[0] = new SphereID(pdst,true);
+                path[0] = new SphereID(dest,true);
                 DirectedEvent devt = new DirectedEvent(evt,path);
                 localSphereManager.queueEvent(devt);
             }

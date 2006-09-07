@@ -74,29 +74,36 @@ public class EventPolicyMediator extends Thread implements AnalyzerObject
             else
             {
                 // Firt try to negotiate with the source of the event for unsatisfied conditions
-                /*NegotiationMessage nm = new NegotiationMessage("'" + currEvent.sourcesphere + "'",
+                NegotiationMessage nm = new NegotiationMessage("'" + currEvent.sourcesphere + "'",
                         "'" + pm.localSphereManager.sid + "'", NegotiationMessageType.REQUEST);
-                nm.addEntry(passQuery,Constants.startUniqueRequestIDCount);
+                nm.sidType = Constants.SPHERE;
+                nm.addEntry("action(order,pass,event)",Constants.startUniqueRequestIDCount);
                 nm.setOption("r",Constants.startUniqueRequestIDCount);
                 PolicyEvent pe = new PolicyEvent(nm);
                 pe.eventproducer = currEvent.sourcesphere;
                 pm.queueEvent(pe);
                 Negotiation negWait = null;
-                while(!pm.connectionMap.containsKey(currEvent.eventproducer))
+                while(negWait == null)
                 {
-                    try {
-                        Thread.sleep(1000); //yield to other threads
-                    } catch (InterruptedException e) {}
+                    try{
+                        Thread.sleep(1000);     //Yield to other threads
+                    }catch(InterruptedException ie) {ie.printStackTrace();}
+                    negWait = pm.connectionMap.get(pe.eventproducer.toString());
                 }
-                negWait = pm.connectionMap.get(pe.eventproducer);
-                try {
-                    synchronized(negWait) {
-                        negWait.wait();
-                    }
-                } catch (InterruptedException e) {} */
+                while(negWait.isAlive())
+                {
+                    try{
+                        Thread.sleep(1000);     //Yield to other threads
+                    }catch(InterruptedException ie) {ie.printStackTrace();}
+                }
                 synchronized(evtPermit)
                 {
-                    evtPermit.put(currEventRecipient,"no");
+                    NegotiationMessage rmesg = pm.localTriggerEvent.get(pe.eventproducer.toString()).coreMessage();
+                    String result = rmesg.getEntry(Constants.startUniqueRequestIDCount);
+                    if(result.equals("true"))
+                        evtPermit.put(currEventRecipient,"yes");
+                    else
+                        evtPermit.put(currEventRecipient,"no");
                     evtPermit.notifyAll();
                 }
                 return;
