@@ -190,7 +190,6 @@ public class PanoplyLogger{
      * 
      * @param analyzerEventInterface	the event to be received
      * @param receiver:					receiver of this event
-     * @param conditionEvent:			the event that triggered analyzerEventInterface (null if not known)
      */
     static public PanoplyAnalyzerEvent logPanoplyEventRecved(
     		AnalyzerEventInterface analyzerEventInterface,

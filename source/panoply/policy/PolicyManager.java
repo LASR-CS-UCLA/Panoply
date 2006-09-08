@@ -54,6 +54,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
     public PolicyManager(SphereManager sm)
     {
         this.localSphereManager = sm;
+		setOutgoingEventHandler(sm);				// where all outgoing event will be sent to
         initialize();
         pmthread = new Thread(this,"PolicyManager");
         if(Debug.on)
@@ -69,6 +70,12 @@ public class PolicyManager extends EventReceiver implements Runnable {
                 browserRunning = true;
             } catch(Exception e) {e.printStackTrace();}
         }
+        
+        if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+        		this,	// createdObject
+        		sm, 	// creatorObject
+        		null	// unknown conditionEvent
+        		);
     }
   
     void initialize()
@@ -78,7 +85,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
         PanoplyX509KeyManager pkm = null;
         // create event queue
         eventQueue = new PriorityBlockingQueue<Event>(100);
-		localSphereManager.queueEvent(new RegistryEvent(this));
+		sendMyEvent(new RegistryEvent(this));
 		connectionMap = new Hashtable<String, Negotiation>();
         currentNegotiations = new Vector<SphereID>(0,1);
         localTriggerEvent = new Hashtable<String, PolicyEvent>();
@@ -214,6 +221,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
                 continue; 
             } else
             {
+            	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(evt, this);
                 try{
                 if(evt.getType().val == EventType.POLICY)
                 {
@@ -263,13 +271,22 @@ public class PolicyManager extends EventReceiver implements Runnable {
                             Vector atv = (Vector) att;
                             SphereID id = (SphereID) atv.elementAt(0);
                             Event evatt = (Event) atv.elementAt(1);
+                            
+                            if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
+                            		evatt,		// analyzerEventInterface
+                            		null, 		// unknown sender
+                            		this, 		// receiver
+                            		evt			// conditionEvent
+                            		);
+                            
                             (new EventPolicyMediator(id,evatt,this)).start();
                         }
                         continue;
                     }
                     if(evt.getSubTypeVal() == EventSubType.REQUEST && eprodvmid.equals(vmid))
                     {
-                        Negotiation n = oneNegThread();
+                        Negotiation n = oneNegThread();               
+                        
                         /*if(!connectionMap.isEmpty())
                             n = (Negotiation) (connectionMap.get(connectionMap.keys().nextElement()));
                         else
@@ -282,7 +299,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
                             plist = n.controller.pEngine.getPolicyList(ratt.toString());
                         PolicyEvent presp = new PolicyEvent(new EventSubType(EventSubType.RESPONSE));
                         presp.setAttachment(plist);
-                        localSphereManager.queueEvent(presp);
+                        sendMyEvent(presp);
                         continue;
                     }
                     if(evt.getSubTypeVal() == EventSubType.RESPONSE)
@@ -712,19 +729,27 @@ public class PolicyManager extends EventReceiver implements Runnable {
                 //path[0] = new SphereID(pst.nextToken(),true);
                 path[0] = new SphereID(dest,true);
                 DirectedEvent devt = new DirectedEvent(evt,path);
-                localSphereManager.queueEvent(devt);
+                sendMyEvent(devt);
             }
-            else
+            else {
+                if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(
+                		evt,				// analyzerEventInterface
+                		this, 				// forwarder
+                		localSphereManager,	// receiver
+                		null				// unknown conditionEvent
+                		);
                 localSphereManager.sendNegotiationEvent(evt);
+            }
         }
         else
-            localSphereManager.queueEvent(evt);
+            sendMyEvent(evt);
     }
     
     //EventReceiver interface 
     
     public void queueEvent(Event evt)
     {
+    	super.queueEvent(evt);		// logging
         synchronized(eventQueue) {
             eventQueue.offer(evt);
             eventQueue.notifyAll();
