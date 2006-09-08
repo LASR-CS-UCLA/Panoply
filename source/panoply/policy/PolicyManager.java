@@ -48,6 +48,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
 	static Hashtable<String, Negotiation> connectionMap;   // <Sphere ID -- Negotiation thread> mapping
     static Vector<SphereID> currentNegotiations;   // <Sphere ID -- Negotiation thread> mapping
     static Hashtable<String,PolicyEvent> localTriggerEvent;   // <Sphere ID -- Trigger Event> mapping
+    static Hashtable<String,PolicyEvent> localTriggerEventResponse;   // <Sphere ID -- Event Response> mapping
     public Hashtable<SphereID, String> evtPermit;          // Indicates decision to allow event to be delivered to app 'SphereID'
     
     public PolicyManager(SphereManager sm)
@@ -81,6 +82,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
 		connectionMap = new Hashtable<String, Negotiation>();
         currentNegotiations = new Vector<SphereID>(0,1);
         localTriggerEvent = new Hashtable<String, PolicyEvent>();
+        localTriggerEventResponse = new Hashtable<String, PolicyEvent>();
         evtPermit = new Hashtable<SphereID, String>();
         
         // Initialize policy engine parameters
@@ -661,22 +663,46 @@ public class PolicyManager extends EventReceiver implements Runnable {
                         && outnm.getType() == NegotiationMessageType.OFFER)
                 {
                     int[] reqs = trignm.entryIDs();
-                    // Assume only one request per trigger event
+                    NegotiationMessage stored = new NegotiationMessage(outnm.getSrc(),outnm.getDst(),NegotiationMessageType.OFFER);
+                    if(localTriggerEventResponse.containsKey(dest))
+                        stored = localTriggerEventResponse.get(dest).coreMessage();
+                    NegotiationMessage send = new NegotiationMessage(outnm.getSrc(),outnm.getDst(),NegotiationMessageType.OFFER);
                     int[] offs = outnm.entryIDs();
-                    for(int i=0;i<offs.length;i++)
-                        if(reqs[0] == offs[i])
+                    for(int i=0;i<outnm.numberOfEntries();i++)
+                    {
+                        boolean match = false;
+                        for(int j=0;j<trignm.numberOfEntries();j++)
                         {
-                            PolicyEvent newp = new PolicyEvent(outnm);
-                            localTriggerEvent.put(dest,newp);
-                            evt = new PolicyEvent(new NegotiationMessage(
-                                    outnm.getSrc(),outnm.getDst(),NegotiationMessageType.TERMINATE));
-                            PolicyEvent lterm = new PolicyEvent(new NegotiationMessage(
-                                    outnm.getDst(),outnm.getSrc(),NegotiationMessageType.TERMINATE));
-                            lterm.eventproducer = new SphereID(dest,true);
-                            lterm.sourcesphere = new SphereID(dest,true);
-                            queueEvent(lterm);
-                            break;
+                            if(reqs[j] == offs[i])
+                            {
+                                match = true;
+                                break;
+                            }
                         }
+                        if(match)
+                        {
+                            if(stored.getEntry(offs[i]) == null)
+                                stored.addEntry(outnm.getEntry(offs[i]),offs[i]);
+                            else
+                                stored.setEntry(outnm.getEntry(offs[i]),offs[i]);
+                        }
+                        else
+                            send.addEntry(outnm.getEntry(offs[i]),offs[i]);
+                    }
+                    PolicyEvent newp = new PolicyEvent(stored);
+                    localTriggerEventResponse.put(dest,newp);
+                    if(stored.numberOfEntries() == trignm.numberOfEntries())
+                    {   // We have made sure that entryID sets match; also this signals final offers
+                        evt = new PolicyEvent(new NegotiationMessage(
+                                outnm.getSrc(),outnm.getDst(),NegotiationMessageType.TERMINATE));
+                        PolicyEvent lterm = new PolicyEvent(new NegotiationMessage(
+                                outnm.getDst(),outnm.getSrc(),NegotiationMessageType.TERMINATE));
+                        lterm.eventproducer = new SphereID(dest,true);
+                        lterm.sourcesphere = new SphereID(dest,true);
+                        queueEvent(lterm);
+                    }
+                    else
+                        evt = new PolicyEvent(send);
                 }
             }
             if(rel)

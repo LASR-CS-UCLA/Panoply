@@ -98,7 +98,7 @@ public class EventPolicyMediator extends Thread implements AnalyzerObject
                 }
                 synchronized(evtPermit)
                 {
-                    NegotiationMessage rmesg = pm.localTriggerEvent.get(pe.eventproducer.toString()).coreMessage();
+                    NegotiationMessage rmesg = pm.localTriggerEventResponse.get(pe.eventproducer.toString()).coreMessage();
                     String result = rmesg.getEntry(Constants.startUniqueRequestIDCount);
                     if(result.equals("true"))
                         evtPermit.put(currEventRecipient,"yes");
