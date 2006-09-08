@@ -41,6 +41,9 @@ import panoply.sphere.SphereID;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
 
+import analyzer.*;
+import panoply.apps.analyzer.*;
+
 /**
  * @author vrama
  *
@@ -60,6 +63,8 @@ public class PolicyBrowser extends SphereApp implements Runnable {
         super();
         init();
         setupUI();
+
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
     }
 
     public PolicyBrowser(Vector plist) {
@@ -69,6 +74,7 @@ public class PolicyBrowser extends SphereApp implements Runnable {
         updateConsole(plist);
         currPolList = (Vector) plist.clone();
         origPolList = (Vector) plist.clone();
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
     }
 
     /**
@@ -78,6 +84,7 @@ public class PolicyBrowser extends SphereApp implements Runnable {
         super();
         init();
         setupUI();
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
     }
 
     private void init()
@@ -90,7 +97,7 @@ public class PolicyBrowser extends SphereApp implements Runnable {
         evt.setType(EventType.EVENT);
         evt.setSubType(EventSubType.REGISTER);
         evt.setAttachment(EventMatcher.createEventMatcher(new int[] {EventType.POLICY}, null));
-        sendMyEventAndFlush (evt);
+        sendMyEvent (evt);
     }
     
     private void setupUI()
@@ -268,7 +275,7 @@ public class PolicyBrowser extends SphereApp implements Runnable {
                     String selFile = jfc.getSelectedFile().getAbsolutePath();
                     PolicyEvent pevt = new PolicyEvent(new EventSubType(EventSubType.REQUEST));
                     pevt.setAttachment(selFile);
-                    sendMyEventAndFlush (pevt);
+                    sendMyEvent (pevt);
                     append = true;
                 }
             }
@@ -294,7 +301,7 @@ public class PolicyBrowser extends SphereApp implements Runnable {
                     String selFile = jfc.getSelectedFile().getAbsolutePath();
                     PolicyEvent pevt = new PolicyEvent(new EventSubType(EventSubType.REQUEST));
                     pevt.setAttachment(selFile);
-                    sendMyEventAndFlush (pevt);
+                    sendMyEvent (pevt);
                 }
             }
         });
@@ -411,7 +418,7 @@ public class PolicyBrowser extends SphereApp implements Runnable {
         {
             PolicyEvent pupd = new PolicyEvent(new EventSubType(EventSubType.UPDATE));
             pupd.setAttachment(updateList);
-            sendMyEventAndFlush (pupd);
+            sendMyEvent (pupd);
         }
         removedPolList = new Vector(0,1);
         currPolList = (Vector) newList.clone();
@@ -466,7 +473,7 @@ public class PolicyBrowser extends SphereApp implements Runnable {
     private void announceClosing()
     {
         PolicyEvent pe = new PolicyEvent(new EventSubType(EventSubType.STOP));
-        sendMyEventAndFlush (pe);
+        sendMyEvent (pe);
     }
     
     public String getAppName() {
