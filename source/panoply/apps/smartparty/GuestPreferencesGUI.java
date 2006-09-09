@@ -1112,7 +1112,6 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
     
     public void queueEvent(Event evt)
     {
-		System.out.println("Got event " + evt);
         synchronized(eventQueue)
         {
             eventQueue.offer(evt);
