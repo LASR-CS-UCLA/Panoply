@@ -16,6 +16,9 @@ import javax.net.*;
 
 import panoply.event.*;
 
+import analyzer.*;
+import panoply.apps.analyzer.*;
+
 public class SphereHandle 	extends EventReceiver 
 implements Serializable, Runnable {
 	private static final long serialVersionUID = 4050763797301900084L;
@@ -25,7 +28,7 @@ implements Serializable, Runnable {
 	protected SphereID sphereid; // we need a way to name the sphere
 	protected transient Socket sock;
 	protected transient LinkedBlockingQueue<Event> queuedevents;
-	protected transient EventReceiver localrcvr; // the local point of contact, 
+	// protected transient EventReceiver localrcvr; // the local point of contact, 
 	//typically the EventProcessor
 	protected transient int[] eventInterest;
 	protected transient String[] supplementalInterest;
@@ -46,16 +49,19 @@ implements Serializable, Runnable {
 	transient Vector<SphereHandle> members = new Vector<SphereHandle>();
 	
 	public SphereHandle() {
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
 		
 	}
 	public SphereHandle(SphereID sid) {
 		queuedevents = new LinkedBlockingQueue();
 		sphereid = sid;
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
 	}
 	
 	public SphereHandle(Network netdesc) {
 		external = netdesc;
 		queuedevents = new LinkedBlockingQueue();
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
 	}
 	
 	public SphereHandle(SphereID sid, Socket sock, ObjectInputStream ois,
@@ -66,6 +72,7 @@ implements Serializable, Runnable {
 		this.oos = oos;
 		this.ois = ois;
 		queuedevents = new LinkedBlockingQueue();
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
 		
 	}
 	
@@ -74,6 +81,7 @@ implements Serializable, Runnable {
 	 * 
 	 */
 	public void queueEvent(Event event) {
+		super.queueEvent(event);	// logging
 		synchronized(queuedevents) {
 			
 	            queuedevents.offer(event); //add the incoming event into the queue
@@ -103,7 +111,8 @@ implements Serializable, Runnable {
 	}
 	
 	public void setEventReceiver(EventReceiver er) {
-		this.localrcvr = er;
+		// this.localrcvr = er;
+		super.setOutgoingEventHandler(er);
 	}
 	
 	public void setObjectStreams(ObjectInputStream ois, ObjectOutputStream oos) {
@@ -172,13 +181,13 @@ implements Serializable, Runnable {
 			if (active) {
 				if(SpherePrefs.getBooleanProperty("SphereHeartbeats",true)) {
 					if (hbthread == null) {
-						hbmonitor = new HeartBeatMonitor(this);
+						hbmonitor = new HeartBeatMonitor(this);		// this event is logged inside constructor
 						hbthread = new Thread(hbmonitor,"HeartbeatMonitor for " + sphereid.readablename);
 						heartbeattime = System.currentTimeMillis();
 						hbthread.start();
 					}
 				}
-				shqs = new SphereHandleQueueService(this,oos,queuedevents,hbmonitor);
+				shqs = new SphereHandleQueueService(this,oos,queuedevents,hbmonitor);		// this event is logged inside constructor
 				Thread shqsthread = new Thread(shqs,"SphereHandleQueueService for " + sphereid.readablename);
 				shqsthread.start();
 
@@ -188,9 +197,19 @@ implements Serializable, Runnable {
 					//initialize object streams if necessary
 					if (ois == null || oos == null) {
 						oos = new ObjectOutputStream(sock.getOutputStream());
+						if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+								oos,		// createdObject
+								this, 		// creatorObject
+								null		// unknown conditionEvent
+								);
 						oos.flush();
 						sock.getOutputStream().flush();
 						ois = new ObjectInputStream(is);
+						if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+								ois,		// createdObject
+								this, 		// creatorObject
+								null		// unknown conditionEvent
+								);
 					}
 				} catch (IOException ioe) {
 					ioe.printStackTrace();
@@ -222,6 +241,12 @@ implements Serializable, Runnable {
 						}
 						
 						if (event != null) {
+							if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
+									event,		// analyzerEventInterface
+									ois, 		// sender
+									this, 		// receiver
+									null		// conditionEvent
+									);
 							heartbeattime = System.currentTimeMillis();
 							if (event.getType().val == EventType.HEARTBEAT) {
 								//report heartbeat, ignoring heartbeats that
@@ -244,9 +269,9 @@ implements Serializable, Runnable {
 									EventInterest.extractEventInterest((String[]) event.getAttachment());
 								supplementalInterest = 
 									EventInterest.extractSuppInterest((String[]) event.getAttachment());
-								localrcvr.queueEvent(new RegistryEvent(this,event));
+								sendMyEvent(new RegistryEvent(this,event));
 							} else {
-								localrcvr.queueEvent(event);
+								sendMyEvent(event);
 							}
 						} else {
 							if (Debug.on)
@@ -303,7 +328,7 @@ implements Serializable, Runnable {
 		
 		if (!unregistered) {
 			unregistered = true;
-			if(localrcvr!=null) localrcvr.queueEvent(new MemberEvent(MemberEvent.UNREGISTER, this,0));
+			if(super.getOutgoingEventHandler()!=null) sendMyEvent(new MemberEvent(MemberEvent.UNREGISTER, this,0));
 		}
 	}
 	
@@ -463,7 +488,8 @@ class ConnectionCloser implements Runnable, Serializable {
 	}
 	
 }
-class HeartBeatMonitor implements Runnable {
+
+class HeartBeatMonitor extends DefaultAnalyzerObject implements Runnable {
 	SphereHandle handle;
 	
 	boolean killed = false;
@@ -483,7 +509,12 @@ class HeartBeatMonitor implements Runnable {
 	
 	public HeartBeatMonitor(SphereHandle sh) {
 		handle = sh;
-		
+
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+				this,		// createdObject
+				sh, 		// creatorObject
+				null		// unknown conditionEvent
+				);  
 	}
 	
 	public void run() {
@@ -580,7 +611,7 @@ class HeartBeatMonitor implements Runnable {
 	}
 }
 
-class SphereHandleQueueService implements Runnable {
+class SphereHandleQueueService extends DefaultAnalyzerObject implements Runnable {
 	ObjectOutputStream oos;
 	SphereHandle sh;
 	LinkedBlockingQueue eventQueue;
@@ -594,6 +625,12 @@ class SphereHandleQueueService implements Runnable {
 		this.sh = sh;
 		this.eventQueue = eventQueue;
 		this.hb = hb;
+		
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+				this,		// createdObject
+				sh, 		// creatorObject
+				null		// unknown conditionEvent
+				);  
 	}
 	
 	public void kill() {

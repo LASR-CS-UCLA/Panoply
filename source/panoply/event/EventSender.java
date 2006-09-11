@@ -21,6 +21,10 @@ public class EventSender extends DefaultAnalyzerObject {
 		outgoingEventHandler = outgoingHandler;
 	}
 	
+	public EventReceiver getOutgoingEventHandler(){
+		return outgoingEventHandler;
+	}
+	
 	/**
 	 * Forward an event (that is NOT created by this class) out/up
 	 * @param event	the event to be sent
