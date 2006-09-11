@@ -11,7 +11,10 @@ import panoply.sphere.SphereManager;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
 
-public class UCLAWLANAuthenticator implements Runnable {
+import analyzer.*;
+import panoply.apps.analyzer.*;
+
+public class UCLAWLANAuthenticator extends DefaultAnalyzerObject implements Runnable {
      String username;
 	 String password;
 	 String command[];
@@ -32,6 +35,9 @@ public class UCLAWLANAuthenticator implements Runnable {
 		 
 		 if(username !=null && password !=null)
 			 command  = new String[] {"/usr/local/bin/vpnclient", "connect", "UCLAVPN","user",username,"pwd",password};
+
+
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);       
 	 }
 	 
 	 public void run() {

@@ -12,7 +12,9 @@ import java.security.cert.*;
 import javax.net.ssl.TrustManagerFactory;
 import javax.net.ssl.X509TrustManager;
 import panoply.sphere.Sphere;
-import panoply.utils.debug.*;
+
+import analyzer.*;
+import panoply.apps.analyzer.*;
 
 /**
  * @author kfe
@@ -20,7 +22,7 @@ import panoply.utils.debug.*;
  * TODO To change the template for this generated type comment go to
  * Window - Preferences - Java - Code Style - Code Templates
  */
-public class PanoplyX509TrustManager implements X509TrustManager {
+public class PanoplyX509TrustManager extends DefaultAnalyzerObject implements X509TrustManager {
 	    X509TrustManager sunX509TrustManager;
 		KeyStore keystore;
 		TrustManagerFactory tmf = null;
@@ -40,6 +42,8 @@ public class PanoplyX509TrustManager implements X509TrustManager {
 	    	} catch (KeyStoreException kse) {kse.printStackTrace();}
 	    	
 	    	this.sunX509TrustManager = (X509TrustManager) tmf.getTrustManagers()[0];
+	    	
+			if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);       
 		}
 
 	    

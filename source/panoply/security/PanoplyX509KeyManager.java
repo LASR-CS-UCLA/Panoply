@@ -14,13 +14,16 @@ import javax.net.ssl.KeyManagerFactory;
 import javax.net.ssl.X509KeyManager;
 import panoply.sphere.Sphere;
 
+import analyzer.*;
+import panoply.apps.analyzer.*;
+
 /**
  * @author kfe
  *
  * TODO To change the template for this generated type comment go to
  * Window - Preferences - Java - Code Style - Code Templates
  */
-public class PanoplyX509KeyManager implements X509KeyManager {
+public class PanoplyX509KeyManager extends DefaultAnalyzerObject implements X509KeyManager {
 	KeyManagerFactory kmf;
 	KeyStore keystore;
 	X509KeyManager xkm;
@@ -32,7 +35,8 @@ public class PanoplyX509KeyManager implements X509KeyManager {
         password = pass;
 		if(password !=null) {
             kmf.init(ks,password);
-		}
+		}  
+		
 			/*PrivateCredentials cred = new PrivateCredentials();
 			try {
 				cred.add(new FileInputStream("ca.der"),new FileInputStream("ca.key"));
@@ -41,6 +45,8 @@ public class PanoplyX509KeyManager implements X509KeyManager {
 			} catch(Exception e) {e.printStackTrace();}*/
 			xkm = (X509KeyManager) kmf.getKeyManagers()[0];
         //}
+		
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this); 
 	}
     
     /* 
