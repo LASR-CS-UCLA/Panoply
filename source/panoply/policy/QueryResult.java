@@ -73,6 +73,19 @@ class QueryResult
         }
     }
     
+    public void add(Hashtable h)
+    {
+        int oldcount = count;
+        if(count < 0)
+            oldcount = 0;
+        Hashtable[] newresult = new Hashtable[oldcount+1];
+        for(int i=0;i<oldcount;i++)
+            newresult[i] = (Hashtable) result[i].clone();
+        newresult[oldcount] = (Hashtable) h.clone();
+        result = newresult;
+        count = oldcount + 1;
+    }
+    
     public Hashtable[] first()
     {
         if(count <= 0)
