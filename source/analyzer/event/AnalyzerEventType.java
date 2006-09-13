@@ -5,6 +5,8 @@ import analyzer.*;
 public class AnalyzerEventType extends AnalyzerObjectType {
 	public static final String APP_NATIVE_EVENT = "AppNativeEvent";
 	public static final String OBJECT_CREATION_EVENT = "ObjectCreationEvent";
+	public static final String OBJECT_ASSOCIATE_EVENT = "ObjectAssociateEvent";
+	public static final String OBJECT_UNASSOCIATE_EVENT = "ObjectUnassociateEvent";
 		
 	/*
 	 * Constructor

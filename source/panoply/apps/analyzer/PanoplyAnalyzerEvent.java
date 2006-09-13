@@ -27,9 +27,6 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 	 */
 	private static final long serialVersionUID = -3630225727450832047L;
 	private static String ModuleName = "PanoplyAnalyzerEvent";
-	
-	public static String PANOPLY_EVENT = "panoplyevent";
-	public static String PANOPLY_POLICY_EVENT = "policyevent";
 	public boolean isDirectedEvent = false;
 	
 	public static String EVENT_DIRECTED_TAG = "dir";
@@ -89,7 +86,7 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 				System.currentTimeMillis(),			// current physical timestamp (ms)  
 				0,									// logTS not used now
 				eventstatus,						// status
-				getPanoplyEventType(panoplyEvent),	// globally unique analyzer event type for Panoply
+				PanoplyAnalyzerEventTypes.getPanoplyAnalyzerEventType(panoplyEvent),	// globally unique analyzer event type for Panoply
 				panoplyEvent.getAnalyzerObjectID(), // unique in the context of panoply event
 				panoplyEvent.getTypeVal(), 			// type of event (in context of panoply event)
 				panoplyEvent.getSubTypeVal(),		// type of sub event (in context of panoply event)
@@ -135,11 +132,7 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 				System.currentTimeMillis(),			// current physical timestamp (ms)  
 				0,									// logTS not used now
 				eventstatus,						// status
-				new AnalyzerEventType(new String[]{
-						PanoplyAnalyzerEvent.PANOPLY_EVENT,
-						PanoplyAnalyzerEvent.PANOPLY_POLICY_EVENT,
-						NegotiationMessageType.toString(negotiationMsg.getType())
-				}),
+				PanoplyAnalyzerEventTypes.getPanoplyAnalyzerEventType(negotiationMsg),
 				negotiationMsg.getAnalyzerObjectID(),	// unique in the context of panoply event
 				negotiationMsg.getType(), 				// type of event (in context of panoply event)
 				0,										// type of sub event (in context of panoply event)
@@ -244,16 +237,5 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 			return false;
 		}
 		return true;
-	}
-	
-	public static AnalyzerEventType getPanoplyEventType(panoply.event.Event panoplyEvent){
-		if (panoplyEvent==null) return null;
-		else return new AnalyzerEventType(new String[] {
-				PANOPLY_EVENT, 
-				AnalyzerEventType.APP_NATIVE_EVENT,
-				panoplyEvent.getType().toString(),
-				panoplyEvent.getSubType().toString(),
-				panoplyEvent.getUserType()
-		});
 	}
 }
