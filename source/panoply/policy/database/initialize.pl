@@ -55,6 +55,10 @@ eventSubType(E,ST) :-
 eventUserType(E,UT) :-
 	jpl_call(E,'getUserType',[],UT).
 
+eventSource(E,So) :-
+	jpl_get(E,sourcesphere,SID),
+	jpl_call(SID,toString,[],So).
+
 readFile(S,'') :-
         at_end_of_stream(S).
 
@@ -69,7 +73,8 @@ action(pass,event) :-
 	eventType(E,T),
 	eventSubType(E,ST),
 	eventUserType(E,UT),
-	condition(T,ST,UT).
+	eventSource(E,So),
+	condition(So,T,ST,UT).
 
 action(run,Prog) :-
 	shell(Prog,0).
