@@ -2,15 +2,14 @@ package panoply.sphere;
 
 import java.io.Serializable;
 import java.net.InetAddress;
-import java.util.Random;
 import java.util.Vector;
 import panoply.utils.debug.Debug;
 
 import panoply.event.DiscoveryControl;
-import panoply.event.DiscoveryEvent;
-import panoply.event.JoinEvent;
-import panoply.network.IfController;
 import panoply.network.Network;
+
+import analyzer.*;
+import panoply.apps.analyzer.*;
 
 /** ****************************************************************************
  ** SphereMembership **
@@ -24,7 +23,7 @@ import panoply.network.Network;
  **
  **/
 
-public class SphereMembership implements Serializable {
+public class SphereMembership extends DefaultAnalyzerObject implements Serializable {
 	SphereID sphereid;
 	String sharedsecret;
 	SphereHandle shandle;
@@ -73,12 +72,16 @@ public class SphereMembership implements Serializable {
 		newcontacts = new Vector<InetAddress>();
 		contacts = new Vector<InetAddress>();
 		members = new Vector<SphereHandle>();
+		
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
 	}
 	
 	SphereMembership() {
 		newcontacts = new Vector<InetAddress>();
 		contacts = new Vector<InetAddress>();
 		members = new Vector<SphereHandle>();
+		
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);		
 	}
 	public void init() {
 		if(newcontacts==null) newcontacts = new Vector<InetAddress>();

@@ -10,7 +10,6 @@ import java.io.*;
 
 import java.util.Vector;
 import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.PriorityBlockingQueue;
 import java.net.*;
 import javax.net.*;
 
@@ -308,6 +307,13 @@ implements Serializable, Runnable {
 			
 			if(ccloser==null) { //only create one per sphere handle
 				ccloser = new ConnectionCloser(oos,ois,sock);
+				
+				if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+						ccloser,		// createdObject
+						this, 			// creatorObject
+						null			// conditionEvent
+						);
+				
 				new Thread(ccloser,"ConnectionCloser").start();
 			}
 			//if(sock!=null ) sock.close();
@@ -352,6 +358,13 @@ implements Serializable, Runnable {
 	public void associate(SphereHandle sh) {
 		if(Debug.on) Debug.println("SphereHandle",Debug.INFO,sh + " is associated with " + this);
 		members.add(sh);
+		
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectAssociated(
+				this,		// sourceObject
+				sh, 		// destObject
+				null		// unknown conditionEvent
+				);
+		
 		if(shthread == null) {
 			killed = false;
 			virtual = true;
@@ -365,6 +378,12 @@ implements Serializable, Runnable {
 		if(Debug.on) Debug.println("SphereHandle",Debug.INFO,sh + " is dissociated with " + this);
 		while(members.contains(sh))
 			members.remove(sh);
+		
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectUnassociated(
+				this,		// sourceObject
+				sh, 		// destObject
+				null		// unknown conditionEvent
+				);
 	}
 	
 	
@@ -427,6 +446,12 @@ implements Serializable, Runnable {
 	
 	public void addMembership(SphereMembership membership) {
 		memberships.add(membership);
+		
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectAssociated(
+				this,		// sourceObject
+				membership, 		// destObject
+				null		// unknown conditionEvent
+				);
 	}
 	
 	public int getValue() {
@@ -456,7 +481,7 @@ implements Serializable, Runnable {
 	}
 }
 
-class ConnectionCloser implements Runnable, Serializable {
+class ConnectionCloser extends DefaultAnalyzerObject implements Runnable, Serializable {
 	ObjectOutputStream oos;
 	ObjectInputStream ois;
 	Socket sock;
@@ -465,6 +490,8 @@ class ConnectionCloser implements Runnable, Serializable {
 		this.oos = oos;
 		this.ois = ois;
 		this.sock = sock;
+		
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
 	}
 	public void run() {
 		try {
@@ -645,24 +672,34 @@ class SphereHandleQueueService extends DefaultAnalyzerObject implements Runnable
 			event = (Event) eventQueue.poll();
         }
 			
-            if(event == null) {
-                synchronized(eventQueue) {
-					try {
-						eventQueue.wait(5000);
-                    } catch (InterruptedException e) {
-                     continue;
-                    } 
-                }
-                continue; 
+        if(event == null) {
+            synchronized(eventQueue) {
+				try {
+					eventQueue.wait(5000);
+                } catch (InterruptedException e) {
+                 continue;
+                } 
             }
-            else {
-				if(Debug.on) Debug.println("SphereHandleQueueService",Debug.DETAIL,
-				"Sending event");
-		if (sh.active && oos != null) {
+            continue; 
+        }
+        else {
+			if(Debug.on) Debug.println("SphereHandleQueueService",Debug.DETAIL, "Sending event");
+			if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
+					event, 	// analyzerEventInterface
+					this	// processor
+					);
+			if (sh.active && oos != null) {
 				try {
 					
 						
 					//
+					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(
+							event,		// analyzerEventInterface
+							this,		// sender
+							oos, 		// receiver
+							null		// unknown conditionEvent
+							);
+					
 					oos.writeObject(event);
 					oos.flush();
 					oos.reset();
