@@ -93,7 +93,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
    public final static int EVENTSTATUS_QUEUED = 7;
    public final static int EVENTSTATUS_CREATING = 8;
    public final static int EVENTSTATUS_CREATED = 9;
-   public final static int EVENTSTATUS_IGNORE = 6;
+   public final static int EVENTSTATUS_IGNORE = 10;
    
 	
 	/*

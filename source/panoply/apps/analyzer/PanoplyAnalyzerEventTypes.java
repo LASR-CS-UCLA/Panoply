@@ -174,9 +174,19 @@ public class PanoplyAnalyzerEventTypes extends AnalyzerEventType implements Anal
 			"NetInterfaceUp"
 			});
 	
+	public static final PanoplyAnalyzerEventTypes PANOPLY_OBJECT_ASSOCIATION = new PanoplyAnalyzerEventTypes(new String[] {
+			PANOPLY_EVENT_TYPE_STR, 
+			AnalyzerEventType.OBJECT_ASSOCIATION_EVENT
+			});
+	
 	public static final PanoplyAnalyzerEventTypes PANOPLY_OBJECT_CREATION = new PanoplyAnalyzerEventTypes(new String[] {
 			PANOPLY_EVENT_TYPE_STR, 
 			AnalyzerEventType.OBJECT_CREATION_EVENT
+			});
+	
+	public static final PanoplyAnalyzerEventTypes PANOPLY_OBJECT_UNASSOCIATION = new PanoplyAnalyzerEventTypes(new String[] {
+			PANOPLY_EVENT_TYPE_STR, 
+			AnalyzerEventType.OBJECT_UNASSOCIATION_EVENT
 			});
 	
 	public static final PanoplyAnalyzerEventTypes UDP_BEACON_EMIT_AD = new PanoplyAnalyzerEventTypes(new String[]{

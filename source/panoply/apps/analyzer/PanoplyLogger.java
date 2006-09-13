@@ -532,6 +532,29 @@ public class PanoplyLogger{
     	*/
     }
     
+    /**
+     * Log "an Object is associated with another object"
+     * @param sourceObject		source
+     * @param destObject		dest
+     * @param conditionEvent	
+     * @return					the analyzerevent logged
+     */
+    static public PanoplyAnalyzerEvent logPanoplyObjectAssociated(
+    		Object sourceObject, 
+    		Object destObject,
+    		AnalyzerObject conditionEvent){    	
+    	return logPanoplyEvent(
+    			PanoplyAnalyzerEventTypes.PANOPLY_OBJECT_ASSOCIATION,		// analyzerEventInterface 
+    			DefaultAnalyzerObject.createAnalyzerObject(sourceObject),	// creator
+    			null, 														// unknown sender
+    			DefaultAnalyzerObject.createAnalyzerObject(destObject), 	// receiver
+    			PanoplyAnalyzerEvent.EVENTSTATUS_PROCESSED,					// eventstatus
+    			conditionEvent												// conditionEvent
+    			);
+    }
+    
+    
+    
     public static boolean isPanoplyEventLogAble (panoply.event.Event panoplyEvent) {
     	if ((panoplyEvent==null) || (noLogAppEvent==null)
     			|| (noLogAppEvent.size()==0)) return true;
