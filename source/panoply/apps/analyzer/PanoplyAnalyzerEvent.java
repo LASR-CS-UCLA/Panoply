@@ -148,6 +148,7 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 	 * @param createdObject:	the object is created
 	 * @return:	the event
 	 */
+	/*
 	public static PanoplyAnalyzerEvent generateObjectCreatedEvent(AnalyzerObject creatorObject, AnalyzerObject createdObject){
 		if (createdObject==null){
 			if (Debug.on) Debug.print(ModuleName, Debug.WARNING, "Can NOT accept NULL object as param");
@@ -162,6 +163,7 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent{
 				PanoplyAnalyzerEvent.EVENTSTATUS_CREATED	// eventstatus
 				);
 	}
+	*/
 	
 	/**
 	 * Generate a PanoplyAnalyzerEvent from event type, creator, sender, receiver, status

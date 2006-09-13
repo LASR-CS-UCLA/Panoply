@@ -457,44 +457,6 @@ public class PanoplyLogger{
      * return the extra event logged
      * 
      */
-    /*
-    static public PanoplyAnalyzerEvent logPanoplyExtraEvent(
-    		AnalyzerEventType eventtype, 
-    		Object creator, 
-    		Object sender, 
-    		Object receiver, 
-    		long eventstatus, 
-    		AnalyzerObject condEvent) {
-    	if (!TraceLogger.isActive()) return null;
-    	
-    	PanoplyAnalyzerEvent e = PanoplyAnalyzerEvent.generateExtraEvent(
-    			eventtype, 	// type of event
-    			null, 		// auto generated userDefinedID
-    			DefaultAnalyzerObject.createAnalyzerObject(creator), 
-    			DefaultAnalyzerObject.createAnalyzerObject(sender), 
-    			DefaultAnalyzerObject.createAnalyzerObject(receiver), 
-    			eventstatus);
-    	if (condEvent != null) {
-    		checkAndLogRelation(condEvent);
-    		e.addPreCondEvent(condEvent);
-    	}
-    	TraceLogger.logEvent(e);
-    	return e;
-    }
-    */
-    
-    /**
-     * Log an extra event is done due to a receipt of another event (condEvent)
-     * Thread-safe
-     * 
-     * @param panoplyEvent the event to be logged
-     * @param sender	the sender of the event
-     * @param receiver	the next-hop receiver of the event
-     * @param eventstatus	status defined in AnalyzerEvent.EVENTSTATUS_????
-     * @param condEvent	the event condEvent that cause/trigger this extra event
-     * return the extra event logged
-     * 
-     */
     static public PanoplyAnalyzerEvent logPanoplySameEvent(
     		PanoplyAnalyzerEvent anaEvent, 
     		long eventstatus, 
@@ -533,12 +495,33 @@ public class PanoplyLogger{
      * @return
      */
     static public PanoplyAnalyzerEvent logPanoplyObjectCreated(Object createdObject, Object creatorObject,
-    		AnalyzerObject conditionEvent){
+    		AnalyzerObject conditionEvent){    	
+    	return logPanoplyEvent(
+    			PanoplyAnalyzerEventTypes.PANOPLY_OBJECT_CREATION,			// analyzerEventInterface 
+    			DefaultAnalyzerObject.createAnalyzerObject(creatorObject),	// creator
+    			null, 														// unknown sender
+    			DefaultAnalyzerObject.createAnalyzerObject(createdObject), 	// receiver
+    			PanoplyAnalyzerEvent.EVENTSTATUS_CREATED,					// eventstatus
+    			conditionEvent												// conditionEvent
+    			);
+    	/*
     	if (!TraceLogger.isActive()) return null;
+    	/*
     	
+    	/*
     	PanoplyAnalyzerEvent e = PanoplyAnalyzerEvent.generateObjectCreatedEvent(
     			DefaultAnalyzerObject.createAnalyzerObject(creatorObject), 
     			DefaultAnalyzerObject.createAnalyzerObject(createdObject)
+    			);
+    			*/
+    	/*
+    	PanoplyAnalyzerEvent e = PanoplyAnalyzerEvent.generateEvent(
+    			PanoplyAnalyzerEventTypes.PANOPLY_OBJECT_CREATION,			// eventtype
+    			null,														// auto generated uDefEventID
+    			DefaultAnalyzerObject.createAnalyzerObject(creatorObject),	// creator
+    			null, 														// unknown sender
+    			DefaultAnalyzerObject.createAnalyzerObject(createdObject), 	// receiver
+    			PanoplyAnalyzerEvent.EVENTSTATUS_CREATED					// eventstatus
     			);
     	if (conditionEvent!=null) {
     		checkAndLogRelation(conditionEvent);
@@ -546,6 +529,7 @@ public class PanoplyLogger{
     	}
     	TraceLogger.logEvent(e);    	
     	return e;
+    	*/
     }
     
     public static boolean isPanoplyEventLogAble (panoply.event.Event panoplyEvent) {
