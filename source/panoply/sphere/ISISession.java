@@ -23,13 +23,16 @@ import panoply.event.*;
 import panoply.policy.*;
 import panoply.utils.debug.Debug;
 
+import analyzer.*;
+import panoply.apps.analyzer.*;
+
 /**
  * @author kfe
  *
  * TODO To change the template for this generated type comment go to
  * Window - Preferences - Java - Code Style - Code Templates
  */
-public class ISISession implements Runnable {
+public class ISISession extends EventSender implements Runnable {
 	private static String moduleName = "ISISession";
 	SSLSocket sock;
 	SphereManager sm;
@@ -50,9 +53,12 @@ public class ISISession implements Runnable {
 		sock = ss;	
 		
 		sm = spheremgr;
+		super.setOutgoingEventHandler(sm);		// handler for outgoing event
 		
 		// create negotiation event queue
 		negEventQueue = new PriorityBlockingQueue<Event>(100);
+		
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
 	}
 	
 	public void run() {
@@ -76,7 +82,19 @@ public class ISISession implements Runnable {
 			//ois = new ObjectInputStream(bis);
 			oos = new ObjectOutputStream(sock.getOutputStream());
 			ois = new ObjectInputStream(sock.getInputStream());
-			
+
+			if (PanoplyLogger.on) {
+				PanoplyLogger.logPanoplyObjectCreated(
+					oos,		// createdObject
+					this, 		// creatorObject
+					null		// unknown conditionEvent
+					);
+				PanoplyLogger.logPanoplyObjectCreated(
+						ois,		// createdObject
+						this, 		// creatorObject
+						null		// unknown conditionEvent
+						);
+			}
 		} catch (IOException ioe) {ioe.printStackTrace();}
 		SphereID sid = null;;
 		try {
@@ -85,11 +103,24 @@ public class ISISession implements Runnable {
 					oos.flush();
 					je_query = (JoinEvent) ois.readObject();
 					sid = je_query.eventproducer;
+					
+					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
+							je_query,	// analyzerEventInterface
+							ois, 		// sender
+							this, 		// receiver
+							null 		// unknown conditionEvent
+							);
+					
 					if(Debug.on) Debug.println(moduleName,Debug.INFO,"Remote sphere is " + sid);
 					synchronized(negLock) {
 						if(PolicyManager.currentlyNegotiatingWith(sid)) {
 							if(Debug.on)
 								Debug.println(moduleName,Debug.INFO,"Discontinuing ISI Session with " + sid + " due to competing negotiation session");
+							
+							if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventIgnored(
+									je_query,	// analyzerEventInterface
+									this		// receiver
+									);
 							
 							oos.close();
 							ois.close();
@@ -108,67 +139,79 @@ public class ISISession implements Runnable {
 				//SphereID sid = (SphereID) je_query.getAttachment();
 				if(Debug.on)
 					Debug.println(moduleName,Debug.INFO,"Got Join Event from " + sock.getInetAddress().getHostAddress());                    Debug.println("ISISession: Got join event query");
-					//examine query, determine if we want this member
+				//examine query, determine if we want this member
+				
+				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Starting negotiation with " + sock.getInetAddress().getHostAddress());
+				// Received message triggers NEGOTIATION as the host
+				try{
+					joinApprove = negotiate(ois, oos, je_query);
+					PolicyManager.unsetNegotiationIntent(sid);
+					negotiationCompleted = true;
+					if(Debug.on) Debug.println(moduleName,Debug.INFO,"Negotiation completed with " + sock.getInetAddress().getHostAddress());    
+					//joinApprove = true;
+				} catch(Exception e) {
+					if(!negotiationCompleted) PolicyManager.unsetNegotiationIntent(sid);
+					e.printStackTrace();
+				}
+				
+				if(joinApprove)
+				{
+					if(Debug.on)
+						Debug.println("ISISession",Debug.INFO,"Negotiation succeeded with " + sock.getInetAddress().getHostAddress());
+					//create response with embedded ISI info
+					je_resp = new JoinEvent(EventSubType.SUCCESS);
+					je_resp.setAttachment(sm.sid);
+					je_resp.setNetwork(sm.getISInet());
 					
-					if(Debug.on) Debug.println(moduleName,Debug.INFO,"Starting negotiation with " + sock.getInetAddress().getHostAddress());
-					// Received message triggers NEGOTIATION as the host
-					try{
-						joinApprove = negotiate(ois, oos, je_query);
-						PolicyManager.unsetNegotiationIntent(sid);
-						negotiationCompleted = true;
-						if(Debug.on) Debug.println(moduleName,Debug.INFO,"Negotiation completed with " + sock.getInetAddress().getHostAddress());    
-						//joinApprove = true;
-					} catch(Exception e) {
-						if(!negotiationCompleted) PolicyManager.unsetNegotiationIntent(sid);
-						e.printStackTrace();
-					}
+					//push event out to the supplicant
+					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
+							je_resp,		// analyzerEventInterface
+							this, 			// sender
+							oos, 			// receiver
+							je_query		// conditionEvent
+							);
+					oos.writeObject(je_resp);
+					oos.flush();
+					//generate child message, send SphereHandle over to RelationManager
 					
-					if(joinApprove)
-					{
-						if(Debug.on)
-							Debug.println("ISISession",Debug.INFO,"Negotiation succeeded with " + sock.getInetAddress().getHostAddress());
-						//create response with embedded ISI info
-						je_resp = new JoinEvent(EventSubType.SUCCESS);
-						je_resp.setAttachment(sm.sid);
-						je_resp.setNetwork(sm.getISInet());
-						
-						//push event out to the supplicant
-						oos.writeObject(je_resp);
-						oos.flush();
-						//generate child message, send SphereHandle over to RelationManager
-						
-						if(Debug.on)
-							Debug.println("ISISession",Debug.INFO,"Sent JoinEvent SUCCESS msg to " + sock.getInetAddress().getHostAddress());
-						
-						
-						sm.queueEvent(new MemberEvent(MemberEvent.REGISTER, new SphereHandle(sid, sock, ois, oos), MemberEvent.CHILD));
-						
-						if(Debug.on)
-							Debug.println("ISISession",Debug.INFO,"Updating relation " + sock.getInetAddress().getHostAddress());
-						// Signal Policy Manager to update relation info
-						sm.policymanager.updateRelation(sid, MemberEvent.CHILD, 0);
-						Debug.println("ISISession",Debug.INFO,"Finished " + sock.getInetAddress().getHostAddress());
-					}
-					else
-					{
-						if(Debug.on)
-							Debug.println(moduleName,Debug.INFO,"Negotiation failed with " + sock.getInetAddress().getHostAddress());
-						//TODO: this failure event is different from others, since 
-						//it indicates a Policy failure, not a connectivity problem
-						//Currently, this does not set a Network, so we won't 
-						//reset info that depends on networks elsewhere...
-						je_resp = new JoinEvent(EventSubType.FAILURE);
-						je_resp.setAttachment(sm.sid);
-						
-						//push event out to the supplicant
-						oos.writeObject(je_resp);
-						oos.flush();
-						if(Debug.on)
-							Debug.println(moduleName,Debug.INFO,"Sent JoinEvent FAILURE to "  + sock.getInetAddress().getHostAddress());
-						
-					}
+					if(Debug.on)
+						Debug.println("ISISession",Debug.INFO,"Sent JoinEvent SUCCESS msg to " + sock.getInetAddress().getHostAddress());
+					
+					
+					sendMyEvent(new MemberEvent(MemberEvent.REGISTER, new SphereHandle(sid, sock, ois, oos), MemberEvent.CHILD));
+					
+					if(Debug.on)
+						Debug.println("ISISession",Debug.INFO,"Updating relation " + sock.getInetAddress().getHostAddress());
+					// Signal Policy Manager to update relation info
+					sm.policymanager.updateRelation(sid, MemberEvent.CHILD, 0);
 					Debug.println("ISISession",Debug.INFO,"Finished " + sock.getInetAddress().getHostAddress());
-					//} //end of synchronized portion
+				}
+				else
+				{
+					if(Debug.on)
+						Debug.println(moduleName,Debug.INFO,"Negotiation failed with " + sock.getInetAddress().getHostAddress());
+					//TODO: this failure event is different from others, since 
+					//it indicates a Policy failure, not a connectivity problem
+					//Currently, this does not set a Network, so we won't 
+					//reset info that depends on networks elsewhere...
+					je_resp = new JoinEvent(EventSubType.FAILURE);
+					je_resp.setAttachment(sm.sid);
+					
+					//push event out to the supplicant
+					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
+							je_resp,		// analyzerEventInterface
+							this, 			// sender
+							oos, 			// receiver
+							je_query		// conditionEvent
+							);
+					oos.writeObject(je_resp);
+					oos.flush();
+					if(Debug.on)
+						Debug.println(moduleName,Debug.INFO,"Sent JoinEvent FAILURE to "  + sock.getInetAddress().getHostAddress());
+					
+				}
+				Debug.println("ISISession",Debug.INFO,"Finished " + sock.getInetAddress().getHostAddress());
+				//} //end of synchronized portion
 			} catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();}
 		}       catch (IOException ioe) {
 			if(!negotiationCompleted) PolicyManager.unsetNegotiationIntent(sid);
@@ -182,11 +225,27 @@ public class ISISession implements Runnable {
 		// Convert join event to a policy event with join info. For now, just assume no extra info in the event.
 		SphereID sid = je_query.eventproducer;
 		NegotiationMessage nm = (NegotiationMessage) je_query.getAttachment();
+		
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
+				nm,			// analyzerEventInterface
+				null, 		// sender
+				this,		// receiver
+				je_query	// conditionEvent
+				);
+		
 		PolicyEvent pev = new PolicyEvent(nm);
 		pev.eventproducer = sid;
         pev.sourcesphere = sid;
 		pev.attachment = this;
+
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
+				pev,				// analyzerEventInterface
+				this,				// sender
+				sm.policymanager, 	// receiver
+				nm					// conditionEvent
+				);
 		sm.policymanager.queueEvent(pev);
+		
 		
 		negotiation = true;
 		joinApprove = false;
@@ -204,16 +263,39 @@ public class ISISession implements Runnable {
 				continue; 
 			} else
 			{
+				if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(evt, this);
 				if(evt instanceof PolicyEvent)
 				{
 					PolicyEvent pevt = (PolicyEvent) evt;
+					
+					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(
+							pevt,		// analyzerEventInterface
+							this, 		// forwarder
+							oos, 		// receiver
+							null 		// conditionEvent
+							);
+					
 					oos.writeObject(pevt);
 					oos.flush();
 					if(pevt.coreMessage().getType() == NegotiationMessageType.TERMINATE)
 						break;
 					Event obj = (Event) ois.readObject();
+					
+					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
+							obj,		// analyzerEventInterface
+							ois, 		// sender
+							this, 		// receiver
+							pevt		// conditionEvent
+							);
+					
 					if(obj instanceof PolicyEvent)
 					{
+						if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(
+								obj,				// analyzerEventInterface
+								this, 				// forwarder
+								sm.policymanager, 	// receiver
+								pevt				// conditionEvent
+								);
 						sm.policymanager.queueEvent(obj);
 						if(((PolicyEvent)obj).coreMessage().getType() == NegotiationMessageType.TERMINATE)
 							break;
