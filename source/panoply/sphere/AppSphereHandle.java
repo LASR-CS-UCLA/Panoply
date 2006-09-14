@@ -22,6 +22,9 @@ import java.net.Socket;
 import javax.net.SocketFactory;
 import java.util.concurrent.*;
 
+import analyzer.*;
+import panoply.apps.analyzer.*;
+
 /**
  * @author kfe
  *
@@ -55,6 +58,8 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
 		connect();
         ashthread = new Thread(this,"AppSphereHandle");
         ashthread.start();
+        
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
     }
     
 	public void connect() {
@@ -67,10 +72,27 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
 					sock = connectInternal(SocketFactory.getDefault());
                     oos = new ObjectOutputStream(sock.getOutputStream());
                     ois = new ObjectInputStream(sock.getInputStream());
+					if (PanoplyLogger.on) {
+						PanoplyLogger.logPanoplyObjectCreated(
+							oos,		// createdObject
+							this, 		// creatorObject
+							null		// unknown conditionEvent
+							);
+						PanoplyLogger.logPanoplyObjectCreated(
+								ois,		// createdObject
+								this, 		// creatorObject
+								null		// unknown conditionEvent
+								);
+					}
 					//while(is.available()<=0) try { Thread.sleep(500); } catch (InterruptedException ie) {}
 					try {
 						localsphereid = (SphereID) ois.readObject();
 						System.out.println("Connected to " + localsphereid);
+						if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectAssociated(
+								this,			// sourceObject
+								localsphereid, 	// destObject
+								null			// conditionEvent
+								);
 					} catch (ClassNotFoundException cnfe) {
 						cnfe.printStackTrace();
 					}
@@ -100,6 +122,7 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
     public void queueEvent(Event event) {  
         assert(queuedevents!=null);
 		event.eventproducer = app.getAppID();  
+    	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved (event, this);
         queuedevents.offer(event);
 		flushEvents();
     }
@@ -107,9 +130,9 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
     //inbound event for the application
     public void queueToApp(Event event) {
         rxevents++;
-        if(er == null) {System.err.println("AppSphereHandle: called queueEvent with null handler specified"); return;}
-        er.queueEvent(event);
-        
+        if(er == null) {System.err.println("AppSphereHandle: called queueEvent with null handler specified"); return;}   
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(event, this, er);             
+        er.queueEvent(event);        
     }
     
     public void setReceiver(EventReceiver er) {
@@ -126,9 +149,15 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
 	        do {
 	        	evt = queuedevents.poll();
 	            if(evt!=null) {
-	                try {
-						
+	                try {						
 	                    assert(oos!=null);
+
+		            	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(
+		            			evt,	// analyzerEventInterface
+		            			this, 	// forwarder
+		            			oos, 	// receiver
+		            			null	// unknown conditionEvent
+		            			);
 						oos.writeObject(evt);
 	                    oos.flush();
 						oos.reset();
@@ -168,6 +197,12 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
                     }
 
                     if (evt != null) {
+                    	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
+                    			evt,		// analyzerEventInterface
+                    			ois, 		// sender
+                    			this, 		// receiver
+                    			null		// conditionEvent
+                    			);
 						//if(Debug.on) Debug.println("AppSphereHandle",Debug.DETAIL,"Got an event for app : " + evt);
 						queueToApp(evt);
                     }

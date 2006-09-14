@@ -1,8 +1,6 @@
 package panoply.sphere;
 
 import panoply.event.EventReceiver;
-import panoply.network.Network;
-import panoply.utils.debug.*;
 import java.io.Serializable;
 import java.util.StringTokenizer;
 
@@ -10,7 +8,9 @@ import java.net.InetAddress;
 import java.rmi.dgc.*;
 import java.util.Vector;
 
-public class SphereID implements Serializable {
+import analyzer.*;
+
+public class SphereID implements Serializable, AnalyzerObject {
 
     /**
      * 
@@ -33,6 +33,9 @@ public class SphereID implements Serializable {
     String sphereVMID = SpherePrefs.getProperty("SphereVMID");
     String sphereType = SpherePrefs.getProperty("SphereType","undefined");
 	int sphereTypeInt = -1;
+	
+    // for AnalyzerObject interface
+	AnalyzerObjectType analyzerObjectType = new AnalyzerObjectType(this.getClass().getCanonicalName());
 	
     public SphereID(String name) {
         readablename = name;
@@ -212,5 +215,14 @@ public class SphereID implements Serializable {
 		}
 		return revpath;
 	}
-    
+
+    // for AnalyzerObject interface
+	public String getAnalyzerObjectID(){
+		return toString();
+	}
+
+    // for AnalyzerObject interface
+	public AnalyzerObjectType getAnalyzerObjectType(){
+		return analyzerObjectType;
+	}
 }
