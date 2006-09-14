@@ -20,10 +20,12 @@ import javax.swing.ListSelectionModel;
 
 import panoply.event.*;
 import panoply.network.Network;
-import panoply.security.CSDAuthenticator;
 import panoply.security.UCLAWLANAuthenticator;
 import panoply.utils.debug.*;
 import panoply.vouchers.VoucherManager;
+
+import analyzer.*;
+import panoply.apps.analyzer.*;
 
 public class LocationNetworkManager extends EventReceiver implements Runnable {
     Thread myThread;
@@ -42,9 +44,15 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
     
     public LocationNetworkManager(SphereManager sm) {
         this.sm = sm;
+        super.setOutgoingEventHandler(sm);
         eventQueue = new PriorityBlockingQueue(100);
         myThread = new Thread(this,"LocationNetworkManager");
         myThread.start();
+        if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+        		this,		// createdObject
+        		sm, 		// creatorObject
+        		null		// conditionEvent
+        		);
     }
     
     public int[] getEventInterest() {
@@ -56,85 +64,90 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
     }
     
     public void queueEvent(Event evt) {
-		
+		super.queueEvent(evt);			// for logging
 		synchronized(eventQueue) {
             eventQueue.offer(evt);
             eventQueue.notifyAll();
-            }
+		}
     }
 
     public void run() {
         Event evt;
-        sm.queueEvent(new RegistryEvent(this));
+        sendMyEvent(new RegistryEvent(this));
         if(Debug.on) Debug.println("LocationNetworkManager",Debug.INFO,"Starting");
         while (!shutdown) {
             synchronized(eventQueue) {
-            evt = (Event) eventQueue.poll();
-            if (evt == null) {
-                try {
-                    eventQueue.wait();
-                } catch (InterruptedException e) {
-                
-                }
-                continue;
-            }
-            else {
-                
+	            evt = (Event) eventQueue.poll();
+	            if (evt == null) {
+	                try {
+	                    eventQueue.wait();
+	                } catch (InterruptedException e) {
+	                
+	                }
+	                continue;
+	            }
+	            else {
+	            	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(evt, this);
+            	
                     if(evt.getTypeVal() == EventType.LOCATION && 
                     		((evt.getSubTypeVal()==EventSubType.UPDATE) || (evt.getSubTypeVal()==EventSubType.REFRESH))) {
                         String locinfo[] = (String []) evt.attachment;
                         boolean defaultdb = (sm!=null) && (sm.semanticlocationmapper!=null)
-                    	&& sm.semanticlocationmapper.isDefaultDB(locinfo[2]);
+                    			&& sm.semanticlocationmapper.isDefaultDB(locinfo[2]);
                         if(Debug.on) Debug.println("LocationNetworkManager",Debug.INFO,"Got Location Update: " 
                         		+ locinfo[0]+","+locinfo[1]+","+locinfo[3]+",defaultdb="+defaultdb);
                         if(joining) {
 							if(Debug.on) Debug.println("LocationNetworkManager",Debug.DETAIL, "Constructing join event");
 
-                                Network net = null;
-                                long elapsedTime = (new Date()).getTime() - lastNetworkSelectionTime;
-                                if(elapsedTime > timeFromLastNetworkSelection) selectedNetwork = null;
-                                if(selectedNetwork == null) {
-                                    net = checkVouchersForNetwork(((LocationEvent)evt).getObservations(),
-                                            ((LocationEvent)evt).getModes());
-                                    if ((net == null) && defaultdb) net = setMapping(locinfo);
-    								if(net==null && locinfo.length>1 && locinfo[1] !=null) {
-                                        net = new Network(Network.IEEE80211,locinfo[1]);
-    								}
-                                    if(net != null)
-                                    {
-                                        selectedNetwork = net;
-                                        lastNetworkSelectionTime = (new Date()).getTime();
-                                    }
+                            Network net = null;
+                            long elapsedTime = (new Date()).getTime() - lastNetworkSelectionTime;
+                            if(elapsedTime > timeFromLastNetworkSelection) selectedNetwork = null;
+                            if(selectedNetwork == null) {
+                                net = checkVouchersForNetwork(((LocationEvent)evt).getObservations(),
+                                        ((LocationEvent)evt).getModes());
+                                if ((net == null) && defaultdb) net = setMapping(locinfo);
+								if(net==null && locinfo.length>1 && locinfo[1] !=null) {
+                                    net = new Network(Network.IEEE80211,locinfo[1]);
+								}
+                                if(net != null)
+                                {
+                                    if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+                                    		net,		// createdObject
+                                    		this, 		// creatorObject
+                                    		evt			// conditionEvent
+                                    		);
+                                	
+                                    selectedNetwork = net;
+                                    lastNetworkSelectionTime = (new Date()).getTime();
                                 }
-                                else
-                                    net = selectedNetwork;
-                                if(net!=null) { 
-									JoinEvent je = new JoinEvent(net);
-									if(Debug.on) Debug.println("LocationNetworkManager", Debug.DETAIL, "Generating Join Event for " + net);
-									if(locinfo[1] != null && locinfo[1].equals("UCLAWLAN"))
-                                        je.setAuthenticator(new UCLAWLANAuthenticator(sm));
-									sm.queueEvent(je);
-    								//	if(locinfo[1].equals("CSD")) new CSDAuthenticator();
-    								joining = false;
-                                }
+                            } else net = selectedNetwork;
+                            if(net!=null) { 
+								JoinEvent je = new JoinEvent(net);
+								if(Debug.on) Debug.println("LocationNetworkManager", Debug.DETAIL, "Generating Join Event for " + net);
+								if(locinfo[1] != null && locinfo[1].equals("UCLAWLAN"))
+                                    je.setAuthenticator(new UCLAWLANAuthenticator(sm));
+								sendMyEvent(je, evt);
+								//	if(locinfo[1].equals("CSD")) new CSDAuthenticator();
+								joining = false;
+                            }
                         }
                     } else if(evt.getTypeVal() == EventType.EXTERNAL && evt.getSubTypeVal() == EventSubType.UPDATE) {
-                            //respond to Connectivity Updates
-                            
-                            if(!(evt instanceof ConnectivityUpdate)) continue;
-                            
-                            //we got a SUCCESS, so stop join attempts
-                            if(((EventSubType) evt.attachment).val == EventSubType.SUCCESS) { joining = false;
-                            if(Debug.on) Debug.println("LocationNetworkManager",Debug.INFO,"Got a SUCCESS connectivity update");
-                            }
-                            //we're looking, so find a network
-                            else if(((EventSubType)evt.attachment).val == EventSubType.REQUEST) { joining = true;
-                                if(Debug.on) Debug.println("LocationNetworkManager",Debug.INFO,"Got a REQUEST connectivity update");
-                            }
+                        //respond to Connectivity Updates
+                        
+                        if(!(evt instanceof ConnectivityUpdate)) continue;
+                        
+                        //we got a SUCCESS, so stop join attempts
+                        if(((EventSubType) evt.attachment).val == EventSubType.SUCCESS) { 
+                        	joining = false;
+                        	if(Debug.on) Debug.println("LocationNetworkManager",Debug.INFO,"Got a SUCCESS connectivity update");
                         }
-            
-                    
-            }//event wasn't null
+                        //we're looking, so find a network
+                        else if(((EventSubType)evt.attachment).val == EventSubType.REQUEST) { 
+                        	joining = true;
+                            if(Debug.on) Debug.println("LocationNetworkManager",Debug.INFO,"Got a REQUEST connectivity update");
+                        }
+                    }
+	            }//event wasn't null
             } //synchronization
         } //not killed
     } //end of run
@@ -195,6 +208,12 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
                 if(usertext.equals(""))
                     usertext = "ESSID=" + essid + " ; MAC=" + mac;
                 usertexts.addElement(usertext);
+                
+                if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+                		n,		// createdObject
+                		this, 	// creatorObject
+                		null	// conditionEvent
+                		);
             }
         }
         if(nets.size() == 0)
