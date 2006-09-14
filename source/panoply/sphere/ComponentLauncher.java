@@ -1,7 +1,5 @@
 package panoply.sphere;
 
-import java.lang.reflect.Constructor;
-import java.lang.reflect.InvocationTargetException;
 import java.util.concurrent.PriorityBlockingQueue;
 import panoply.event.ApplicationLaunchEvent;
 import panoply.event.Event;
@@ -11,6 +9,8 @@ import panoply.event.EventType;
 import panoply.event.RegistryEvent;
 import panoply.utils.ApplicationLoader;
 import panoply.utils.debug.Debug;
+
+import panoply.apps.analyzer.*;
 
 public class ComponentLauncher extends EventReceiver implements Runnable {
 	
@@ -24,14 +24,21 @@ public class ComponentLauncher extends EventReceiver implements Runnable {
 	
 	public ComponentLauncher(SphereManager sm) {
 		this.sm = sm;
+		super.setOutgoingEventHandler(sm);
 		queue = new PriorityBlockingQueue();
-		sm.queueEvent(new RegistryEvent(this));
+		sendMyEvent(new RegistryEvent(this));
 		myThread = new Thread(this,"ComponentLauncher");
 		myThread.start();
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+				this,		// createdObject
+				sm, 		// creatorObject
+				null		// unknown conditionEvent
+				);
 	}
 	
 	@Override
 	public void queueEvent(Event evt) {
+		super.queueEvent(evt);		// for logging
 		synchronized(queue) {
 			queue.offer(evt);
 			queue.notifyAll();
@@ -58,12 +65,21 @@ public class ComponentLauncher extends EventReceiver implements Runnable {
 					queue.wait();
 					} catch (InterruptedException ie) { }
 				} else {
+					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
+							evt,		// analyzerEventInterface
+							this 		// processor
+							);
 					if(evt.getTypeVal() == EventType.COMPONENT) {
 						if(evt.getSubTypeVal() == EventSubType.START) {
 							//launch component
 							if(evt instanceof ApplicationLaunchEvent) {							
 								String appName = (String) evt.attachment;
-								ApplicationLoader.launchApplication(appName);
+								SphereApp sa = ApplicationLoader.launchApplication(appName);
+								if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+										sa,			// createdObject
+										this, 		// creatorObject
+										evt			// conditionEvent
+										);
 							}
 						}
 						

@@ -1,6 +1,17 @@
 package analyzer;
 
-public class AnalyzerObjectType {
+import java.io.*;
+
+/**
+ * @author Nam Nguyen
+ *
+ */
+public class AnalyzerObjectType implements Serializable {
+	/**
+	 * 
+	 */
+	private static final long serialVersionUID = 6443780008156385729L;
+	
 	String type = null;					// type of this event
 	AnalyzerObjectType subType = null;		// subtype
 	
