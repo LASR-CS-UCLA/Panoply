@@ -74,7 +74,7 @@ public class SphereManager extends EventReceiver implements Runnable {
 		//Start SphereState
 		ss = new SphereState(this,SpherePrefs.getMainSphere());
 		
-        isi = new InternalSphereInterface(this); //ISI launches own listener
+        isi = new InternalSphereInterface(this); //ISI launches own listener (logged in the constructor)
         doorman = new Doorman(this); //DM launches own listeners, ESI
 		
         sphereclass = SpherePrefs.getProperty("SphereType");
@@ -131,7 +131,7 @@ public class SphereManager extends EventReceiver implements Runnable {
 		twmonitor = new TimeWarpMonitor(this);
 		
 		//Create ComponentLauncher
-		componentlauncher = new ComponentLauncher(this);
+		componentlauncher = new ComponentLauncher(this);	// this event is logged inside the constructor
 		
 		//set up my local handle
 		spheremanager = this;

@@ -14,15 +14,17 @@ import java.util.NoSuchElementException;
 
 import panoply.security.*;
 import panoply.utils.debug.Debug;
-import panoply.doorman.ESISocketListener;
 import panoply.network.*;
+
+import analyzer.*;
+import panoply.apps.analyzer.*;
 /**
  * @author kfe
  *
  * TODO To change the template for this generated type comment go to
  * Window - Preferences - Java - Code Style - Code Templates
  */
-public class InternalSphereInterface implements Runnable {
+public class InternalSphereInterface extends DefaultAnalyzerObject implements Runnable {
 
 	KeyManager keymgrs[] = new KeyManager[1];
 	KeyStore ks;
@@ -58,7 +60,11 @@ public class InternalSphereInterface implements Runnable {
         
 		isithread = new Thread(this, "ISI");
 		isithread.start();
-		
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+				this,		// createdObject
+				sm, 		// creatorObject
+				null		// unknown conditionEvent
+				);
 	}
 
 	 public void run() {
@@ -118,6 +124,19 @@ public class InternalSphereInterface implements Runnable {
     		trustmgrs[0] = (TrustManager) ptm;
     		pkm = new PanoplyX509KeyManager(ks, password); // create panoply key manager
     		keymgrs[0] = (KeyManager) pkm;
+    		
+    		if (PanoplyLogger.on) {
+    			PanoplyLogger.logPanoplyObjectCreated(
+    					ptm,	// createdObject
+    					this, 	// creatorObject
+    					null	// unknown conditionEvent
+    					);
+    			PanoplyLogger.logPanoplyObjectCreated(
+    					pkm,	// createdObject
+    					this, 	// creatorObject
+    					null	// unknown conditionEvent
+    					);
+    		}
     	} catch (NoSuchAlgorithmException NSAE) {
             if(Debug.on) Debug.println("InternalSphereInterface",Debug.WARNING,"SSLContext cannot find JSSE protocols!");
     		NSAE.printStackTrace();
