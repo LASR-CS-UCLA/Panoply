@@ -90,6 +90,12 @@ public class InternalSphereInterface extends DefaultAnalyzerObject implements Ru
 	            ie.printStackTrace();
 	        }
 	        isl = new ISISocketListener(ss, sm);
+			
+			if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+					isl,		// createdObject
+					this, 		// creatorObject
+					null		// unknown conditionEvent
+					);
 	    }
 	
 	void initializeSSL() throws IOException {
@@ -252,6 +258,12 @@ public class InternalSphereInterface extends DefaultAnalyzerObject implements Ru
 				}
 		
 				isl = new ISISocketListener(ss, sm);
+				
+				if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+						isl,		// createdObject
+						this, 		// creatorObject
+						null		// unknown conditionEvent
+						);
 		        //new Thread(isl).start();
             }
         }

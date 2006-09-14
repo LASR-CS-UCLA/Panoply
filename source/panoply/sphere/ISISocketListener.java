@@ -13,13 +13,16 @@ import java.net.SocketException;
 import java.net.SocketTimeoutException;
 import javax.net.ssl.SSLSocket;
 
+import analyzer.*;
+import panoply.apps.analyzer.*;
+
 /**
  * @author kfe
  *
  * TODO To change the template for this generated type comment go to
  * Window - Preferences - Java - Code Style - Code Templates
  */
-public class ISISocketListener implements Runnable {
+public class ISISocketListener extends DefaultAnalyzerObject implements Runnable {
 	ServerSocket ssock;
 	SphereManager sm;
 	protected boolean killed = false;
@@ -31,6 +34,8 @@ public class ISISocketListener implements Runnable {
 		sm = spheremgr;
 		islthread = new Thread(this,"ISISocketListener");
 		islthread.start();
+		
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
 	}
 
 	public void run() {
@@ -46,6 +51,13 @@ public class ISISocketListener implements Runnable {
 			try {
 				sock = (SSLSocket) ssock.accept();
 				session = new ISISession(sock, sm);
+				
+				if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+						session,		// createdObject
+						this, 			// creatorObject
+						null			// unknown conditionEvent
+						);
+				
 				t = new Thread(session,"ISISession " + sock.getInetAddress().getHostAddress() + " - " + (counter++));
 				t.start();
 			} catch (SocketTimeoutException ste) {
