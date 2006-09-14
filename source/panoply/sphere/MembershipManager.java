@@ -7,10 +7,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
-import java.net.DatagramPacket;
 import java.net.InetAddress;
-import java.util.Map;
-import java.util.Random;
 import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 
@@ -19,6 +16,8 @@ import panoply.network.Network;
 import panoply.utils.NetworkMessage;
 import panoply.utils.debug.Debug;
 
+import analyzer.*;
+import panoply.apps.analyzer.*;
 //Look at our membership information
 //Look at our current relations
 //Figure out if we need to be looking for our groups
@@ -141,7 +140,13 @@ public class MembershipManager extends EventReceiver implements Runnable{
 		mmthread = new Thread(this,"MembershipManager");
 		mmthread.start();
 		this.sm = sm;
+		super.setOutgoingEventHandler(sm);
 		this.rm = rm;
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+				this,		// createdObject
+				sm, 		// creatorObject
+				null		// unknown conditionEvent
+				);
 	}
 	
 	public void run() {
@@ -154,7 +159,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 		eventQueue = new PriorityBlockingQueue<Event>();
 		
 		assert(sm!=null);
-		sm.queueEvent(new RegistryEvent(this));
+		sendMyEvent(new RegistryEvent(this));
 		
 		int membersize = 0;
 		Event evt;
@@ -195,7 +200,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 											"MembershipManager",Debug.INFO,
 											"Contacting discovered contact " + contact.getHostAddress());
 									//TODO: port isn't guaranteed to be 1066, needs to be included in beacon
-									sm.queueEvent(new JoinEvent(new Network(contact.getHostAddress()+":1066")));
+									sendMyEvent(new JoinEvent(new Network(contact.getHostAddress()+":1066")));
 								
 									membership.hasNewContacts = false;
 								}
@@ -226,9 +231,16 @@ public class MembershipManager extends EventReceiver implements Runnable{
 									synchronized(membership.members) {
 										for(int m = 0;m<membership.members.size();m++) {
 											SphereHandle memberhandle = membership.members.elementAt(m);
-											if(sm.netif.isInSubnet(memberhandle.external.getGateway()))
-												memberhandle.queueEvent(
-													new MembershipManagementEvent(me, membership.sphereid, lastRebindTime,MembershipManagementEvent.ZONELEADERPROPOSAL));
+											if(sm.netif.isInSubnet(memberhandle.external.getGateway())) {
+												MembershipManagementEvent memManEvent = new MembershipManagementEvent(me, membership.sphereid, lastRebindTime,MembershipManagementEvent.ZONELEADERPROPOSAL);
+												if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
+														memManEvent,		// analyzerEventInterface
+														this, 				// sender
+														memberhandle, 		// receiver
+														null				// null conditionEvent
+														);
+												memberhandle.queueEvent(memManEvent);
+											}
 										}
 									}
 									//System.out.println("Last rebind time: " + lastRebindTime);
@@ -270,7 +282,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 									Debug.println("MembershipManager",Debug.INFO,"We are not connected to leader " + membership.zoneLeader.sphereid.readablename);
 									//queue a JoinEvent for the leader
 									System.out.println("Trying to join " + membership.zoneLeader.getExternal().gwString());
-									sm.queueEvent(new JoinEvent(membership.zoneLeader.getExternal()));
+									sendMyEvent(new JoinEvent(membership.zoneLeader.getExternal()));
 									//start a timer
 									
 									
@@ -331,6 +343,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 				}
 				try { Thread.sleep(500); } catch (InterruptedException ie) { continue;}
 			} else { //handle incoming events
+				if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(evt, this);
 				if(evt.getTypeVal() == EventType.SPHEREMANAGEMENT && evt instanceof MembershipManagementEvent) {
 					
 					MembershipManagementEvent mme = (MembershipManagementEvent) evt;
@@ -356,12 +369,19 @@ public class MembershipManager extends EventReceiver implements Runnable{
 									System.out.println("Accepting new leader, relaying: " + membership.zoneLeader.sphereid.readablename);
 									SphereHandle member = getMember(membership,evt.eventproducer);
 									synchronized(membership) {
-									for(int m = 0;m<membership.members.size();m++) {
-										SphereHandle memberhandle = membership.members.elementAt(m);	
-										if(memberhandle.equals(member)) continue;
-										if(sm.netif.isInSubnet(memberhandle.external.getGateway()))
-											memberhandle.queueEvent(
-													new MembershipManagementEvent(membership.zoneLeader,membership.sphereid, membership.bindTime,MembershipManagementEvent.ZONELEADERPROPOSAL));
+										for(int m = 0;m<membership.members.size();m++) {
+											SphereHandle memberhandle = membership.members.elementAt(m);	
+											if(memberhandle.equals(member)) continue;
+											if(sm.netif.isInSubnet(memberhandle.external.getGateway())){
+												MembershipManagementEvent memManEvent = new MembershipManagementEvent(membership.zoneLeader,membership.sphereid, membership.bindTime,MembershipManagementEvent.ZONELEADERPROPOSAL);
+												if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
+														memManEvent,		// analyzerEventInterface
+														this, 				// sender
+														memberhandle, 		// receiver
+														null				// null conditionEvent
+														);
+												memberhandle.queueEvent(memManEvent);
+											}
 										}
 									}
 								} else if(!mme.getLeader().equals(membership.zoneLeader)) { //our leader is better
@@ -369,8 +389,14 @@ public class MembershipManager extends EventReceiver implements Runnable{
 										SphereHandle member = getMember(membership,evt.eventproducer);
 										//TODO: figure out why member might be null
 										assert(member!=null);
-										member.queueEvent(
-												new MembershipManagementEvent(membership.zoneLeader,membership.sphereid, lastRebindTime,MembershipManagementEvent.ZONELEADERPROPOSAL));
+										MembershipManagementEvent memManEvent = new MembershipManagementEvent(membership.zoneLeader,membership.sphereid, lastRebindTime,MembershipManagementEvent.ZONELEADERPROPOSAL);
+										if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
+												memManEvent,		// analyzerEventInterface
+												this, 				// sender
+												member, 			// receiver
+												null				// null conditionEvent
+												); 
+										member.queueEvent(memManEvent);
 								}
 							} 
 							
@@ -397,16 +423,28 @@ public class MembershipManager extends EventReceiver implements Runnable{
 										synchronized(membership.members) {
 											for(int m = 0;m<membership.members.size();m++) {
 													if(membership.members.equals(member)) continue;
-													membership.members.elementAt(m).queueEvent(
-															new MembershipManagementEvent(membership.zoneLeader,membership.sphereid, membership.bindTime,MembershipManagementEvent.ZONELEADERPROPOSAL));
+													MembershipManagementEvent memManEvent = new MembershipManagementEvent(membership.zoneLeader,membership.sphereid, membership.bindTime,MembershipManagementEvent.ZONELEADERPROPOSAL); 
+													if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
+															memManEvent,						// analyzerEventInterface
+															this, 								// sender
+															membership.members.elementAt(m),	// receiver
+															null								// null conditionEvent
+															); 
+													membership.members.elementAt(m).queueEvent(memManEvent);
 												}
 										}
 									} else if(!mme.getLeader().equals(membership.zoneLeader)) { //our leader is better
 										System.out.println("Rejecting leadership suggestion, our leader is better");
 										synchronized(membership.members) {
 											for(int m = 0;m<membership.members.size();m++) {
-												membership.members.elementAt(m).queueEvent(
-														new MembershipManagementEvent(membership.zoneLeader,membership.sphereid, membership.bindTime,MembershipManagementEvent.ZONELEADERPROPOSAL));
+												MembershipManagementEvent memManEvent = new MembershipManagementEvent(membership.zoneLeader,membership.sphereid, membership.bindTime,MembershipManagementEvent.ZONELEADERPROPOSAL); 
+												if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
+														memManEvent,						// analyzerEventInterface
+														this, 								// sender
+														membership.members.elementAt(m),	// receiver
+														null								// null conditionEvent
+														); 
+												membership.members.elementAt(m).queueEvent(memManEvent);
 											}
 										}
 								}
@@ -766,8 +804,13 @@ public class MembershipManager extends EventReceiver implements Runnable{
 	public void addMembership(SphereMembership membership, boolean temporary) {
 		synchronized(memberships) {
 			memberships.add(membership);
+			if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectAssociated(
+					this,		// sourceObject
+					membership, // destObject
+					null		// unknown conditionEvent
+					);
 			updateMemberships();
-			}	
+		}	
 	}
 	
 	
@@ -804,14 +847,14 @@ public class MembershipManager extends EventReceiver implements Runnable{
 	
 		DiscoveryControl dcbc = new DiscoveryControl(new EventSubType(EventSubType.START));
 		dcbc.setFlags(DiscoveryControl.UDPBC);
-		sm.queueEvent(dcbc);
+		sendMyEvent(dcbc);
 		
 		//start listening for multicast UDP packets if we're not already
 		//queue a Discovery event for the DiscoveryManager
 	
 		DiscoveryControl dcmc = new DiscoveryControl(new EventSubType(EventSubType.START));
 		dcmc.setFlags(DiscoveryControl.UDPMC);
-		sm.queueEvent(dcmc);
+		sendMyEvent(dcmc);
 
 		
 		//start sending out our group identifier for this membership
@@ -822,7 +865,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 		ac.setGid(membership.sphereid.getReadablename());
 		ac.setInterval(3500);
 		ac.setRepeat(true);
-		sm.queueEvent(ac);
+		sendMyEvent(ac);
 
 		//start sending out our group identifier for this membership
 		//queue an Advertisement event for the AdvertisementManager
@@ -833,7 +876,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 		acmc.setGid(membership.sphereid.getReadablename());
 		acmc.setInterval(3500);
 		acmc.setRepeat(true);
-		sm.queueEvent(acmc);
+		sendMyEvent(acmc);
 		
 		membership.advertising = true;
 	}
