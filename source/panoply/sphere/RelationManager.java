@@ -21,6 +21,9 @@ import panoply.network.*;
 import panoply.event.*;
 import panoply.policy.*;
 
+import analyzer.*;
+import panoply.apps.analyzer.*;
+
 /**
  * RelationManager
  * 
@@ -56,6 +59,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 	
 	public RelationManager(SphereManager sm) {
 		this.sm = sm;
+		super.setOutgoingEventHandler(sm);
 		this.password = sm.password;
 		try {
 			initializeSSLClient();
@@ -66,12 +70,18 @@ public class RelationManager extends EventReceiver implements Runnable {
 		eventQueue = new LinkedBlockingQueue();
         sphereNegThreads = new Hashtable<SphereID,ConnectThread>();
 		// create negotiation event queue
-		sm.queueEvent(new RegistryEvent(this));
+		sendMyEvent(new RegistryEvent(this));
 		parents = new Vector(10);
 		children = new Vector(10);
 		siblings = new Vector(10);
 		rmthread = new Thread(this, "RelationManager");
 		rmthread.start();
+		
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+				this,		// createdObject
+				sm, 		// creatorObject
+				null		// unknown conditionEvent
+				);
 	}
 	
 	SphereHandle[][] relations() {
@@ -101,6 +111,12 @@ public class RelationManager extends EventReceiver implements Runnable {
 	void negotiate(LinkedBlockingQueue<Event> negEventQueue, Event ob, ObjectInputStream ois, ObjectOutputStream oos)
 	throws Exception {
 		if (ob.getType().val == EventType.POLICY) {
+			if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(
+					ob,					// analyzerEventInterface
+					this, 				// forwarder
+					sm.policymanager, 	// receiver
+					null				// unknown conditionEvent
+					);
 			sm.policymanager.queueEvent(ob);
 			if (((PolicyEvent) ob).coreMessage().getType() != NegotiationMessageType.TERMINATE) {
 				// Negotiation loop
@@ -115,14 +131,33 @@ public class RelationManager extends EventReceiver implements Runnable {
 						}
 						continue;
 					} else {
+						if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(evt, this);
 						if (evt.getType().val == EventType.POLICY) {
 							PolicyEvent pevt = (PolicyEvent) evt;
+							if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(
+									pevt,		// analyzerEventInterface
+									this, 		// forwarder
+									oos, 		// receiver
+									ob			// conditionEvent
+									);
 							oos.writeObject(pevt);
 							oos.flush();
 							if (pevt.coreMessage().getType() == NegotiationMessageType.TERMINATE)
 								break;
 							Event obj = (Event) ois.readObject();
+							if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
+									obj,		// analyzerEventInterface
+									ois, 		// sender
+									this, 		// receiver
+									pevt		// conditionEvent
+									);
 							if (obj instanceof PolicyEvent) {
+								if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(
+										obj,				// analyzerEventInterface
+										this, 				// forwarder
+										sm.policymanager,	// receiver
+										pevt				// conditionEvent
+										);
 								sm.policymanager.queueEvent(obj);
 								if (((PolicyEvent) obj).coreMessage().getType() == NegotiationMessageType.TERMINATE)
 									break;
@@ -345,7 +380,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 								}
 							}
 						}
-						sm.queueEvent(new Event(new EventType(EventType.EVENT),
+						sendMyEvent(new Event(new EventType(EventType.EVENT),
 								new EventSubType(EventSubType.UPDATE)));
 						continue;
 					} else if (evt.getSubTypeVal() == EventSubType.REQUEST) {
@@ -355,7 +390,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 						// last hop so we route properly
 						DirectedEvent de = new DirectedEvent(evt,
 								new MembershipQueryResponse(relations()));
-						sm.queueEvent(de);
+						sendMyEvent(de);
 						continue;
 					} // membership request 
 					else if(evt.getSubTypeVal() == EventSubType.STOP) {
@@ -389,9 +424,9 @@ public class RelationManager extends EventReceiver implements Runnable {
 						if (sm.sid.equals(next)) {
 							de.resetVisit();// sm.sid);
 							if (!de.hasNextSphere()) {
-								sm.queueEvent(de.extractEvent());
+								forwardEvent(de.extractEvent());
 							} else
-								sm.queueEvent(de);
+								forwardEvent(de);
 							continue;
 						}
 						Enumeration handles;
@@ -419,13 +454,13 @@ public class RelationManager extends EventReceiver implements Runnable {
 						//the event is mine
 						de.resetVisit();
 						de.dumpPath();
-						sm.queueEvent(de.extractEvent());
+						forwardEvent(de.extractEvent());
 						continue;
 					}
 					continue;
 				} // DIRECTED event
 				else
-					sm.queueEvent(evt);
+					forwardEvent(evt);
 			}
 		}
 	}

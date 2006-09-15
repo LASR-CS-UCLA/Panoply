@@ -102,11 +102,11 @@ public class SphereManager extends EventReceiver implements Runnable {
 		
 		//Create and start RelationManager
 		System.out.println("Starting Relation Manager");
-		relationmanager = new RelationManager(this);
+		relationmanager = new RelationManager(this);							// this event is logged inside the constructor
         
 		//Create and start MembershipManager
 		System.out.println("Starting Membership Manager");
-		membershipmanager = new MembershipManager(this,relationmanager);
+		membershipmanager = new MembershipManager(this,relationmanager);		// this event is logged inside the constructor
 		
         //Create and start VoucherManager
         vouchermanager = new VoucherManager(this,policymanager);
@@ -124,7 +124,7 @@ public class SphereManager extends EventReceiver implements Runnable {
 	        semanticlocationmapper = new SemanticLocationMapper(this);
 		    //Create LocationNetwork Manager
 			System.out.println("Starting Location Network Manager");
-	        lnm = new LocationNetworkManager(this);
+	        lnm = new LocationNetworkManager(this);		// this event is logged inside the constructor
 		}
 		
 		//Create TimeWarpMonitor
