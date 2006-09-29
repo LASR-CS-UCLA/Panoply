@@ -85,15 +85,15 @@ action(run,Prog,Result) :-
 	atom_concat(C1,TF,C),
 	shell(C),
 	open(TF,read,Stream),
-	readFile(Stream,Result1),
+	(readFile(Stream,Result1) ->
+		(close(Stream),
+		delete_file(TF))),
 	string_length(Result1,L),
 	((L>0 -> 
 		(L1 is L-1,
 		sub_string(Result1,0,L1,1,Result))) ;
 	 (L==0 -> 
-		(Result=''))),
-	close(Stream),
-	delete_file(TF).
+		(Result=''))).
 
 action(play,File) :-
 	atom_concat('mplayer ',File,C),
