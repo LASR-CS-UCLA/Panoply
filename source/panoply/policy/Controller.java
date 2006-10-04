@@ -57,8 +57,9 @@ public class Controller extends DefaultAnalyzerObject
     Hashtable alternatives;
     boolean success;        // Currently used to indicate whether or not a membership request succeeded
     String negThreadName;   // Name of the negotiation thread that calls this instance of Controller;
-    String failureMessage;
-                            // Use quotation marks around it when calling a Query
+    String failureMessage;  // Use quotation marks around it when calling a Query
+    boolean proofFirstPassFailed;
+    
 	static int reqCount;
     static int offCount;
 	static final int MADE = 0;
@@ -454,9 +455,8 @@ public class Controller extends DefaultAnalyzerObject
                 localID = lq.result[0].get("S").toString();
             if(cred instanceof LocationVoucher)
             {
-                if(localID.equals("") || !(localID.equals("'" + vee + "'")))
-                    pEngine.addStatement("locationVoucher('" + name + "','" + ver + "','" + vee + "')");
-                else
+                pEngine.addStatement("locationVoucher('" + name + "','" + ver + "','" + vee + "')");
+                if(localID.equals("'" + vee + "'"))
                     pEngine.addStatement("locationVoucher('" + name + "','" + ver + "')");
                 String locert = new String(((LocationVoucher) cred).getSubField(VoucherOptions.CERTIFICATE));
                 String vloc = pEngine.getArgument(locert,1);
@@ -470,9 +470,8 @@ public class Controller extends DefaultAnalyzerObject
                 String vgrp = pEngine.getArgument(grcert,1);
                 vgrp = removeApostrophes(vgrp);
                 pEngine.addStatement("socialVoucher('" + name + "','" + vgrp + "')");
-                if(localID.equals("") || !(localID.equals("'" + vee + "'")))
-                    pEngine.addStatement("socialVoucher('" + name + "','" + vgrp + "','" + ver + "','" + vee + "')");
-                else
+                pEngine.addStatement("socialVoucher('" + name + "','" + vgrp + "','" + ver + "','" + vee + "')");
+                if(localID.equals("'" + vee + "'"))
                     pEngine.addStatement("socialVoucher('" + name + "','" + vgrp + "','" + ver + "')");
                 Vector certlist = new Vector(0,1);
                 certlist.addElement(((SocialVoucher) cred).extractSubField(VoucherOptions.CERTIFICATE));
@@ -495,9 +494,8 @@ public class Controller extends DefaultAnalyzerObject
             }
             else
             {
-                if(localID.equals("") || !(localID.equals("'" + vee + "'")))
-                    pEngine.addStatement("voucher('" + name + "','" + ver + "','" + vee + "')");
-                else
+                pEngine.addStatement("voucher('" + name + "','" + ver + "','" + vee + "')");
+                if(localID.equals("'" + vee + "'"))
                     pEngine.addStatement("voucher('" + name + "','" + ver + "')");
             }
         }
@@ -1027,6 +1025,30 @@ public class Controller extends DefaultAnalyzerObject
             queueRequest(rs,id,-1,RECV);
             String sols = (off.result[i].get("T")).toString();
             String solSt = "";
+            boolean bchanged = false;
+            if(sols.equals("nil") && pEngine.containsVariables(req))
+            {
+                bchanged = true;
+                QueryResult bindings = pEngine.queryResult("",req);
+                if(bindings.count > 0)
+                {
+                    for(int k=0;k<bindings.count;k++)
+                    {
+                        Enumeration bk = bindings.result[k].keys();
+                        Object key = bk.nextElement();
+                        String set = key + "=" + bindings.result[k].get(key);
+                        while(bk.hasMoreElements())
+                        {
+                            key = bk.nextElement();
+                            set = set + "," + key + "=" + bindings.result[k].get(key);
+                        }
+                        if(k==0)
+                            sols = set;
+                        else
+                            sols = sols + "," + set;
+                    }
+                }
+            }
             if(sols.equals("nil"))
                 solSt = "nil";
             else
@@ -1071,6 +1093,8 @@ public class Controller extends DefaultAnalyzerObject
                     pEngine.addStatement(stmt);
                 }
             }
+            if(bchanged)
+                solSt = "nil";
             pEngine.removeStatement("offer(" + reqSt + "," + solSt + ")");
         }
     }
@@ -1108,7 +1132,6 @@ public class Controller extends DefaultAnalyzerObject
                 Debug.println(ModuleName, Debug.INFO, "clearOffersToMessage(): Passed parameter not of type OFFER");
             return reply;
         }
-        checkForOffers(reply.getDst());
 		Enumeration keys = requestsRecv.keys();
 		Vector markedForRemoval = new Vector(0,1);
 		for(int i=0;i<requestsRecv.size();i++)
@@ -1171,6 +1194,12 @@ public class Controller extends DefaultAnalyzerObject
 			requestsRecv.remove(markedForRemoval.elementAt(i));
 			reqRecvStatus.remove(markedForRemoval.elementAt(i));
 		}
+        
+        int oldsize = requestsRecv.size();
+        checkForOffers(reply.getDst());
+        int newsize = requestsRecv.size();
+        if(oldsize < newsize)
+            reply = clearOffersToMessage(reply);
 		return reply;
 	}
 	
@@ -1385,6 +1414,22 @@ public class Controller extends DefaultAnalyzerObject
     public NegotiationMessage handleExtra(NegotiationMessage nm, int id, String req, String ext)
     {
         String pred = pEngine.getPredName(ext);
+        
+        // If we are handing out something, assert the negotiator's possession of the object
+        if(possession(req) != null)
+        {
+            Object obp = nm.getOption(id);
+            if(obp instanceof Hashtable[])
+            {
+                Hashtable hopt = ((Hashtable[]) obp)[0];
+                String ureq = pEngine.unify(req,hopt,null);
+                Hashtable ht = new Hashtable();
+                ht.put(Constants.SPHEREVAR, nm.getDst());
+                ureq = format(ureq,Constants.SPHEREVAR);
+                ureq = pEngine.unify(ureq,ht,null);
+                pEngine.addStatement(ureq);
+            }
+        }
         if(pred.equals("certificate"))
         {
             Certificate c = Helper.getCert(pEngine.getArgument(ext,1));
@@ -1721,17 +1766,43 @@ public class Controller extends DefaultAnalyzerObject
              * proper context to the things that are being negotiated. In the latter cases, 'checkProof'
              * should return 'true'.
              */
-            boolean supportFlag = true;
-            for(int j=0;j<rex.size();j++)
+            /* Make 2 passes. One pass is to check the objects received against well-known predicates
+             * that will record suitable information in the database. The second pass will then check
+             * to see if the remaining predicates (which are created ad hoc) are satisfied.
+             */
+            if(!(offer.equals("false")))
             {
-                if(!checkProof(request,rex.elementAt(j).toString(),offext,off.getOption(id)))
+                boolean supportFlag = true;
+                // FIRST PASS
+                Vector forSecondPass = new Vector(0,1);
+                for(int j=0;j<rex.size();j++)
                 {
-                    supportFlag = false;
-                    break;
+                    boolean cp = checkProof(request,rex.elementAt(j).toString(),offext,off.getOption(id));
+                    //if(!checkProof(request,rex.elementAt(j).toString(),offext,off.getOption(id)))
+                    if(!cp && proofFirstPassFailed)
+                    {
+                        supportFlag = false;
+                        break;
+                    }
+                    if(!cp && !proofFirstPassFailed)
+                        forSecondPass.addElement(j);
                 }
+                if(supportFlag)
+                {   // SECOND PASS
+                    for(int j=0;j<forSecondPass.size();j++)
+                    {
+                        int index = (Integer) forSecondPass.elementAt(j);
+                        boolean cp = checkProof(request,rex.elementAt(index).toString(),offext,off.getOption(id));
+                        if(!cp)
+                        {
+                            supportFlag = false;
+                            break;
+                        }
+                    }
+                }
+                if(!supportFlag)
+                    offer = "false";
             }
-            if(!supportFlag)
-                offer = "false";
             
 			if(offer.equals("true"))
 			{
@@ -1766,8 +1837,14 @@ public class Controller extends DefaultAnalyzerObject
 				}
 				else
 				{
-					statement = "permitted(" + off.getSrc() + "," + request + ")";
-					pEngine.addStatement(statement);
+					//statement = "permitted(" + off.getSrc() + "," + request + ")";
+                    String reqpred = pEngine.getPredName(request);
+                    QueryResult stateQuery = pEngine.queryResult("","stateToRequest(State,(" + reqpred + "))");
+					if(stateQuery.count > 0)
+                    {
+                        statement = format(stateQuery.result[0].get("State").toString(),off.getSrc());
+					    pEngine.addStatement(statement);
+                    }
 				}
                 pEngine.removeStatement("request((" + reqSt + "),r)");
                 pEngine.removeStatement("request((" + reqSt + "),q)");
@@ -1870,6 +1947,13 @@ public class Controller extends DefaultAnalyzerObject
                                 pEngine.addStatement("possess(" + off.getSrc() + "," + statement + ")");
                                 pEngine.addStatement("permitted(" + off.getSrc() + "," + statement + ")");
                                 //pEngine.addStatement("possess(" + statement + ")");
+                            }
+                            else
+                            {
+                                // Query: Is the negotiator in a particular "state"?
+                                String reqpred = pEngine.getPredName(request);
+                                statement = format(reqpred,off.getSrc());
+                                pEngine.addStatement(statement);
                             }
                         }
                         /*for(int rsup=0;rsup<rex.size();rsup++)
@@ -1989,6 +2073,8 @@ public class Controller extends DefaultAnalyzerObject
     // For request support predicate, check if a satisfying Object exists in 'plist'
 	private boolean checkProof(String mainreq, String req, Vector plist, Object recvOpt)
     {
+        proofFirstPassFailed = true;
+        String stmt = "";
         String pred = pEngine.getPredName(req);
         if(pred.equals("certificate"))
         {
@@ -2413,24 +2499,36 @@ public class Controller extends DefaultAnalyzerObject
         }
         else if(pred.equals("location"))
             return true;
-        else if(pred.equals("partyHostCertification"))      // HACK
-            return true;
-        else
+        else if((stmt = action(mainreq)) != null)
         {
-            String stmt = action(mainreq);
-            if(stmt != null)
+            Compound c = (Compound) Util.textToTerm("action(" + stmt + ")");
+            if(c.arity() > 0)
             {
-                Compound c = (Compound) Util.textToTerm("action(" + stmt + ")");
-                if(c.arity() > 0)
-                {
-                    String mode = c.arg(1).toString();
-                    if(mode.equals("order"))
-                        return true;
-                }
+                String mode = c.arg(1).toString();
+                if(mode.equals("order"))
+                    return true;
             }
         }
+        else
+        {
+            proofFirstPassFailed = false;
+            String arg = pEngine.getArgument(req, 1);
+            String unist = req;
+            if(pEngine.containsVariables(arg) && recvOpt != null)
+            {
+                Hashtable qres[] = (Hashtable[])recvOpt;
+                // Assume that only one variable binding exists or is useful.
+                if(qres.length > 0)
+                    unist = pEngine.unify(req,qres[0],null);
+            }
+            QueryResult test = pEngine.queryResult("",unist);
+            if(test.count < 0)
+                return false;
+            else
+                return true;
+        }
         
-        /* We can also deal with predicates that deal with multiple arguments.
+        /* We can also deal with predicates that contain multiple arguments.
          * We must then scan the list for the presence of multiple objects and check the proof through a Helper method.
          */
         
@@ -2572,6 +2670,8 @@ public class Controller extends DefaultAnalyzerObject
                     // Differentiate between policy rule that dictates choices, and those that dictate obligations on my part.
                     // Run a method similar to 'generateRequests', which calls 'generateValidOptions', which should
                     // be modified to compute both policy predicates and requests.
+                    
+                    // First run 'generateRequests()'. Then run 'generatePolicies()'
                 }
                 else
                     // At least one policy is unsatisfiable. Therefore, we can queue this up.
