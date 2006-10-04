@@ -48,6 +48,9 @@ class PolicyTest
 	public static void main(String args[])
     throws Exception
 	{
+        Hashtable[] vars = (new Query("term_variables(voucher(A,B,tom,mom(S)),List)")).allSolutions();
+        for(int i=0;i<vars.length;i++)
+            System.out.println(vars[i]);
 		PolicyEngine peng = new PolicyEngine("sph");
 		JPL.setDTMMode(false);
 		Hashtable uni = new Hashtable();
@@ -97,6 +100,7 @@ class PolicyTest
 		        System.out.print((v.elementAt(i)).toString() + " ; ");
 		    System.out.println("");
 		}
+        System.exit(0);
         System.out.print("Testing white space removal:  ");
 		System.out.println(peng.removeWhiteSpaces(" bund (S, mor )"));
         
@@ -158,7 +162,65 @@ class PolicyTest
                 System.out.println("After : Before :: "+ cert.getNotAfter() + " : " + cert.getNotBefore());*/
             }
         }
-        PanoplyX509KeyManager pkm = new PanoplyX509KeyManager(ks, password);
+        System.out.println("Dominates: " + peng.dominatesTerm("voucher(A,func(B))","voucher(C,D)"));
+        peng.addStatement("voucher(cat,rat)");
+        (new Query("listing(voucher)")).oneSolution();
+        peng.addStatement("voucher(bat,fat)");
+        (new Query("listing(voucher)")).oneSolution();
+        peng.addStatement("voucher(C,rat)");
+        if(peng.present("voucher(A,B)"))
+            System.out.println("PRESENT");
+        else
+            System.out.println("ABSENT");
+        if(peng.present("voucher(A,rat)"))
+            System.out.println("PRESENT");
+        else
+            System.out.println("ABSENT");
+        if(peng.present("voucher(B,fat)"))
+            System.out.println("PRESENT");
+        else
+            System.out.println("ABSENT");
+        System.out.println("ADDED");
+        (new Query("listing(voucher)")).oneSolution();
+        (new Query("compile_predicates([voucher/2])")).oneSolution();
+        peng.removeStatement("voucher(bat,fat)");
+        System.out.println("REMOVED");
+        (new Query("listing(voucher)")).oneSolution();
+        
+        peng.addStatement("vouch(C) :- mom(pat),dom(C)");
+        peng.addStatement("vouch(C) :- dom(C)");
+        peng.addStatement("vouch(C) :- frog(C),dom(G)");
+        (new Query("listing(vouch)")).oneSolution();
+        Compound c = (Compound) Util.textToTerm("(tom(cat),bom(bat))");
+        System.out.println(c.name());
+        System.out.println(peng.getPredName("(tom(cat),bom(bat))"));
+        Compound c1 = (Compound) Util.textToTerm("vouch(A,A)");
+        Compound c2 = (Compound) Util.textToTerm("vouch(B,B)");
+        System.out.println("IDENTICAL: " + c1.equals(c2));
+        if(peng.identicalTerms("vouch(A,rat(CUM)),s(CUM)","vouch(B,rat(BUM)),s(BUM)",null) == null)
+            System.out.println("IDENTICAL: " + false);
+        else
+            System.out.println("IDENTICAL: " + true);
+        if(peng.dominatesTerm("vouch(A,B),soc(B)","vouch(B,cat),soc(cat)",null) == null)
+            System.out.println("DOMINATES: " + false);
+        else
+            System.out.println("DOMINATES: " + true);
+        peng.addStatement("vouch(A) :- tom(A,B),soc(B)");
+        Hashtable unif = new Hashtable();
+        unif.put("A","rat");
+        Vector cs = new Vector(0,1);
+        cs.addElement("soc(pot)");
+        //peng.addStatement("tom(cat,fat)");
+        cs.addElement("tom(A,pot)");
+        System.out.println("SIMULATING QUERY");
+        System.out.println(peng.simulateQuery("vouch(rat)",unif,cs));
+        c = (Compound) Util.textToTerm("(tom(cat),mop(X),crat(P,fat))");
+        System.out.println("CNAME: " + c.name());
+        for(int i=0;i<c.arity();i++)
+            System.out.println(i + ": " + c.arg(i+1));
+        System.exit(0);
+        
+        /*PanoplyX509KeyManager pkm = new PanoplyX509KeyManager(ks, password);
         X509Certificate[] x5c = pkm.getCertificateChain("localsphere");
         String[] als = pkm.getServerAliases("RSA",null);
         /*for(int i=0;i<als.length;i++)
