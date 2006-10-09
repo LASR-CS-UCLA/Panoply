@@ -89,6 +89,7 @@ class PolicyTest
 		String head = "mem(S)";
         System.out.println(peng.replaceVar("bum(_2,_3)","S","_2"));
 		Vector requests = peng.getValidOptionsRecursively("database/PolicyTest.pl", head, unifier, null, null, null, null);
+        //Vector requests = peng.getRelevantPoliciesRecursively("database/PolicyTest.pl", head, unifier, null, null, null, null);
 		//Vector requests = peng.getValidOptions("database/PolicyTest.pl", head, unifier);
 		System.out.println("REQ: "+requests.size());
 		Vector v = new Vector(0,1);

@@ -1367,6 +1367,11 @@ public class Controller extends DefaultAnalyzerObject
 					}
 					if(st.size() == 0)
 					{
+                        Vector pols = generatePolicies(reqStr, ht, supq, reply.getDst(), ids[i]);
+                        for(int pi=0;pi < pols.size();pi++)
+                        {
+                            System.out.println("Policy " + pi + ": " + pols.elementAt(pi));
+                        }
 						setReqStatus(ids[i],"false",RECV);
                         appendMessage(ids[i],"It cannot satisfy " + getStoredRequest(ids[i],RECV),RECV);
 						continue;
