@@ -1,3 +1,5 @@
+negative(Pred,N) :- functor(Pred,F,A),string_concat('not_',F,N).
+
 numChildren(N) :-
 	jpl_call('panoply.policy.Helper','countFacts',['childSphere(C)'],N).
 
