@@ -37,12 +37,24 @@ public class NegotiationMessage extends DefaultAnalyzerObject implements Seriali
 	// Identity of recipient
 	private String destinationID;
 
-	// Message type
-	// 1 = REQUEST
-	// 2 = OFFER
-	// 3 = POLICY/OBLIGATION
-	// 4 = TERMINATION
+    // Add something in the future to dictate type of these IDs
+    // i.e. sphere ID, IP address, hostname, etc.
+    int didType;
+    
+	/* Message type (From NegotiationMessageType class)
+     * 1 = REQUEST
+     * 2 = OFFER
+     * 3 = POLICY/OBLIGATION
+     * 4 = TERMINATION 
+	 */
 	private int messageType;
+    
+    /* Message subtype (From NegotiationMessageType class)
+     * 1 = REPLY
+     * 2 = ACCEPT
+     * 3 = REJECT
+     */
+    private int messageSubType;
 
 	// Major field: number of entries
 	private int numEntries;
@@ -50,6 +62,9 @@ public class NegotiationMessage extends DefaultAnalyzerObject implements Seriali
 	// Major field: content of entries
 	String entry[] = new String[MAX_ENTRIES];
 	int entryID[] = new int[MAX_ENTRIES];
+    
+    // What entries from messages received do my 'entry[]' entries refer to?
+    int entryReferral[] = new int[MAX_ENTRIES];
 
 	// Additional supporting policy statements and caveats. Each value is a Vector
 	Hashtable extra = new Hashtable(MAX_SUPPORT);
@@ -62,16 +77,38 @@ public class NegotiationMessage extends DefaultAnalyzerObject implements Seriali
 	public NegotiationMessage(int type)
 	{
 		messageType = type;
+        messageSubType = NegotiationMessageType.UNDEFINED;
 		numEntries = 0;
 	}
+
+    public NegotiationMessage(int type, int subtype)
+    {
+        messageType = type;
+        messageSubType = subtype;
+        numEntries = 0;
+    }
 
 	public NegotiationMessage(String sid, String did, int type)
 	{
 		sourceID = sid;
 		destinationID = did;
+        sidType = Constants.UNDEFINED;
+        didType = Constants.UNDEFINED;
 		messageType = type;
+        messageSubType = NegotiationMessageType.UNDEFINED;
 		numEntries = 0;
 	}
+
+    public NegotiationMessage(String sid, String did, int type, int subtype)
+    {
+        sourceID = sid;
+        destinationID = did;
+        sidType = Constants.UNDEFINED;
+        didType = Constants.UNDEFINED;
+        messageType = type;
+        messageSubType = subtype;
+        numEntries = 0;
+    }
 
 	public int numberOfEntries()
 	{
@@ -88,6 +125,16 @@ public class NegotiationMessage extends DefaultAnalyzerObject implements Seriali
 		messageType = type; 
 	}
 	
+    public int getSubType()
+    {
+        return messageSubType;
+    }
+    
+    public void setSubType(int subtype)
+    {
+        messageSubType = subtype; 
+    }
+    
 	public String[] entries()
 	{
 		return entry;
@@ -108,6 +155,18 @@ public class NegotiationMessage extends DefaultAnalyzerObject implements Seriali
 		return true;
 	}
 	
+    public void addEntryRef(int ref, int id)
+    {
+        for(int i=0;i<numEntries;i++)
+        {
+            if(entryID[i] == id)
+            {
+                entryReferral[i] = ref;
+                return;
+            }
+        }
+    }
+    
     public boolean setEntry(String s, int id)
     {
         for(int i=0;i<numEntries;i++)
@@ -129,6 +188,29 @@ public class NegotiationMessage extends DefaultAnalyzerObject implements Seriali
                 return entry[i];
         }
         return null;
+    }
+    
+    public boolean setEntryRef(int ref, int id)
+    {
+        for(int i=0;i<numEntries;i++)
+        {
+            if(entryID[i] == id)
+            {
+                entryReferral[i] = ref;
+                return true;
+            }
+        }
+        return false;
+    }
+    
+    public int getEntryRef(int id)
+    {
+        for(int i=0;i<numEntries;i++)
+        {
+            if(entryID[i] == id)
+                return entryReferral[i];
+        }
+        return -1;
     }
     
 	// Add parameters later to convert the IDs to proper format
@@ -200,20 +282,22 @@ public class NegotiationMessage extends DefaultAnalyzerObject implements Seriali
 	public String toString()
 	{
         String s = "\n--------------------------\n";
-		s = s + "From: " + (sourceID == null ? "(unknown)":sourceID);
-		s = s + "\nTo: " + (destinationID == null ? "(unknown)":destinationID);
-		if(messageType == NegotiationMessageType.REQUEST)
-			s = s + "\nType: REQUEST"; 
-		if(messageType == NegotiationMessageType.OFFER)
-			s = s + "\nType: OFFER";
-		if(messageType == NegotiationMessageType.POLICY)
-			s = s + "\nType: POLICY";
-		if(messageType == NegotiationMessageType.TERMINATE)
-			s = s + "\nType: TERMINATE";
+        String sidname = Constants.getIDType(sidType);
+        s = s + "From" + (sidname.equals("UNDEFINED") ? ": ":" (" + sidname + "): ");
+		s = s + (sourceID == null ? "(unknown)":sourceID);
+        String didname = Constants.getIDType(didType);
+        s = s + "\nTo" + (didname.equals("UNDEFINED") ? ": ":" (" + didname + "): ");
+		s = s + (destinationID == null ? "(unknown)":destinationID);
+        String typename = NegotiationMessageType.toString(messageType);
+        String subtypename = NegotiationMessageType.toString(messageSubType);
+        s = s + "\nType: " + typename + "\nSubtype: " + subtypename;
 		s = s + "\nNumber of Entries: " + numEntries;
 		for(int i=0;i<numEntries;i++)
         {
 			s = s + "\n" + entryID[i] + ": "+ entry[i];
+            if(messageType == NegotiationMessageType.REQUEST)
+                if(entryReferral[i] >= 0)
+                    s = s + " (Refers to earlier request #" + entryReferral[i] + ") ";
             Object op = getOption(entryID[i]);
             if(op instanceof String)
                 s = s + ":Option=" + op.toString();

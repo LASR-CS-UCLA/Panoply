@@ -77,6 +77,7 @@ public class EventPolicyMediator extends Thread implements AnalyzerObject
                 NegotiationMessage nm = new NegotiationMessage("'" + currEvent.sourcesphere + "'",
                         "'" + pm.localSphereManager.sid + "'", NegotiationMessageType.REQUEST);
                 nm.sidType = Constants.SPHERE;
+                nm.didType = Constants.SPHERE;
                 nm.addEntry("action(order,pass,event)",Constants.startUniqueRequestIDCount);
                 nm.setOption("r",Constants.startUniqueRequestIDCount);
                 PolicyEvent pe = new PolicyEvent(nm);

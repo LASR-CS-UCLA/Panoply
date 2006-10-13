@@ -10,12 +10,21 @@ package panoply.policy;
 
 class Constants
 {
+    public static final int UNDEFINED = 0;
 	public static final int SPHERE = 1;
     public static final int MODULE = 2;     // A local module, not an external sphere
     public static final int APPLICATION = 3;     // A sphere application
-    public static final String typeName[] = {"SPHERE", "MODULE", "APPLICATION"};
+    public static final String typeName[] = {"UNDEFINED", "SPHERE", "MODULE", "APPLICATION"};
     public static final String DELIM = " ;; ";
     public static final String SPHEREVAR = "SphereName";
     public static final int startUniqueRequestIDCount = 0;
     public static final int startUniqueOfferIDCount = 0;
+    
+    public static String getIDType(int val)
+    {
+        if(val<0 || val > typeName.length)
+            return typeName[0];
+        else
+            return typeName[val];
+    }
 }
