@@ -129,7 +129,7 @@ public class AcousticDoorRemote extends SphereApp implements Runnable  {
 							anomaly = false;
 							numknocks++;
 							if(numknocks%10 == 2) numknocks++;
-							plotter.shiftNewPlot(fftb,false,numknocks%10);
+							//plotter.shiftNewPlot(fftb,false,numknocks%10);
 							//plotter.plotData(fftb,numknocks%10,false);
 						}
 					}
