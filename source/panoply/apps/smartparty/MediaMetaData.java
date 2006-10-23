@@ -30,8 +30,8 @@ public class MediaMetaData implements Serializable
 {
     static String ModuleName = "MediaMetaData";
     String filename = "";
-    String name = "";
-    String singer = "";
+    String title = "";
+    String artist = "";
     String genre = "";
     String period = "";
     String tone = "";
@@ -42,9 +42,9 @@ public class MediaMetaData implements Serializable
         String lname = (new File(fname)).getName();
         int idot = lname.lastIndexOf(".");
         if(idot < 0)
-            name = lname;
+            title = lname;
         else
-            name = lname.substring(0,idot);
+            title = lname.substring(0,idot);
         if(checkFile)
         {
             File f = new File(fname);
@@ -82,9 +82,9 @@ public class MediaMetaData implements Serializable
                 }
                 if(mid == null)
                     throw new TagException();
-                name = mid.getSongTitle();
+                title = mid.getSongTitle();
                 if(mid.getAlbumTitle() != null && !mid.getAlbumTitle().equals(""))
-                    name = name + " (" + mid.getAlbumTitle() + ")";
+                    title = title + " (" + mid.getAlbumTitle() + ")";
                 genre = mid.getSongGenre();
                 if(genre == null || genre.equals("") || genre.equals("-1"))
                     genre = "Unknown";
@@ -108,7 +108,7 @@ public class MediaMetaData implements Serializable
                             genre = gen.toString();
                     }
                 }
-                singer = mid.getLeadArtist();
+                artist = mid.getLeadArtist();
                 String per = mid.getYearReleased();
                 if(per == null || !(per.length() == 4))
                     per = Integer.toString(Calendar.getInstance().get(Calendar.YEAR));
@@ -128,14 +128,56 @@ public class MediaMetaData implements Serializable
     public MediaMetaData(String fname, String n, String s, String g, String p, String t)
     {
         filename = fname;
-        name = n;
-        singer = s;
+        title = n;
+        artist = s;
         genre = g;
         period = p;
         tone = t;
     }
 	
 	public String toString() {
-		return filename+":"+name+":"+singer+":"+genre+":"+period+":"+tone;
+		return filename+":"+title+":"+artist+":"+genre+":"+period+":"+tone;
 	}
+
+	public static String getModuleName() {
+		return ModuleName;
+	}
+
+	public String getArtist() {
+		return artist;
+	}
+
+	public String getFilename() {
+		return filename;
+	}
+
+	public String getGenre() {
+		return genre;
+	}
+
+	public String getPeriod() {
+		return period;
+	}
+
+	public String getTitle() {
+		return title;
+	}
+
+	public String getTone() {
+		return tone;
+	}
+	@Override
+	public boolean equals(Object o) {
+		MediaMetaData other = (MediaMetaData) o;
+		if(filename.equals(other.filename)) return true;
+		else return false;
+	}
+	
+	@Override
+	public int hashCode() {
+		return filename.hashCode();
+	}
+	
+
+	
 }

@@ -7,13 +7,20 @@ public class SortedVector<E extends Comparable<E>> extends Vector<E> implements 
     // inserts an object in sorted order, sorted by its compareTo method
     // object is inserted before the first object greater than itself
     // returns the index of the insertion point
-    public int insert(E o) {
+    public synchronized int insert(E o) {
 	int i = 0;
 	while(i < size() && o.compareTo(elementAt(i)) <= 0) {++i;}
 	add(i, o);
 	return i;
     }
-
+	
+	@Override
+	public synchronized boolean add(E o) {
+		insert(o);
+		return true;
+	}
+	
+	
     public int compareTo(Object o) {
 	Vector v = (Vector) o;
 	int c = v.size() - size();
@@ -24,6 +31,19 @@ public class SortedVector<E extends Comparable<E>> extends Vector<E> implements 
 	return c;
     }
     
+	public synchronized void reSort() {
+		SortedVector<E> foo = new SortedVector<E>();
+		for(int i = 0; i<elementCount; i++) {
+			E e = (E) elementData[i];
+			foo.insert(e);
+		}
+		this.clear();
+		for(int j = 0; j<foo.elementCount; j++) {
+			E e = (E) foo.elementData[j];
+			this.insert(e);
+		}
+	}
+	
     public boolean isSubset(SortedVector<E> biggerSet) {
 	if(size() > biggerSet.size())
 	    return false;
@@ -47,7 +67,47 @@ public class SortedVector<E extends Comparable<E>> extends Vector<E> implements 
 	}
 	return intersection;
     }
+	
+	/*
+	@Override
+	public boolean contains(Object elem) {
+		return indexOf((E) elem, 0) >= 0;
+	    }
 
+	@Override
+	public synchronized int indexOf(Object elem) {
+		return indexOf((E) elem, 0);
+	}
+	
+	
+	public synchronized int indexOf(E elem, int index) {
+		if (elem == null) {
+		    for (int i = index ; i < elementCount ; i++)
+			if (elementData[i]==null)
+			    return i;
+		} else {
+			int endPoint = elementCount;
+			int idx = index+(int) Math.ceil((endPoint-index)/2);
+
+		    while(elem.compareTo((E) elementData[idx])!=0) {
+				int comp = elem.compareTo((E) elementData[idx]);
+				if(comp==0) { //now find the first element
+					while(comp==0) {
+						comp = elem.compareTo((E)elementData[--idx]);
+					}
+					return idx+1;
+				}
+				
+				if(endPoint == index) return -1;
+				else if(comp<0) endPoint = idx;
+				else index = idx;
+				idx = index+(int) Math.ceil((endPoint-index)/2);
+
+		    }
+		}
+		return -1;
+	    }
+	*/
     /*    public String toString() {
 	StringBuffer sb = new StringBuffer();
         Iterator<E> i = iterator();

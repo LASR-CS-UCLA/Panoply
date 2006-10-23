@@ -2,16 +2,25 @@ package panoply.apps.smartparty;
 
 public class RatedContent implements Comparable<RatedContent> {
 	String name;
-	int rating;
+	MediaMetaData content;
+	double rating;
+	double decay;
 	
-	public RatedContent(String name, int rating) {
+	public RatedContent(String name, double rating) {
 		this.name = name;
 		this.rating = rating;
+		this.decay = 0;
 	}
 
+	public RatedContent(MediaMetaData media, double rating) {
+		this.content = media;
+		this.rating = rating;
+		this.decay = 0;
+	}
+	
 	public int compareTo(RatedContent other) {
-		if(rating < other.rating) return -1;
-		if(rating == other.rating) return 0;
+		if((rating-decay) < (other.rating-other.decay)) return -1;
+		if((rating-decay) == (other.rating-other.decay)) return 0;
 		return 1;
 	}
 	
@@ -19,10 +28,29 @@ public class RatedContent implements Comparable<RatedContent> {
 		return name + ";" + rating;
 	}
 	
+	public void setDecay(double decayVal) {
+		decay += decayVal;
+	}
+	
+	public void updateDecay(double val) {
+		if(decay==0) return;
+		decay-=val;
+		if(decay<0) decay = 0;
+	}
+	
+	
 	@Override 
 	public boolean equals(Object rc) {
 		
 		if(this.name.equals(((RatedContent) rc).name)) return true;
 		else return false;
+	}
+
+	public double getRating() {
+		return rating-decay;
+	}
+
+	public String getName() {
+		return name;
 	}
 }

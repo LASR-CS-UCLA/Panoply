@@ -38,7 +38,7 @@ public class MediaPrefs {
 				if(pos == -1) break;
 				rc = new RatedContent(line.substring(0,pos),Integer.valueOf(line.substring(pos+1)));;
 				prefs.insert(rc);
-				System.out.println("Added " + rc);
+				
 			}
 		} catch (IOException ie) { ie.printStackTrace(); }
 	}

@@ -1,0 +1,252 @@
+package panoply.apps.smartparty.simulation;
+
+import java.io.BufferedReader;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.Enumeration;
+import java.util.Hashtable;
+import java.util.Iterator;
+import java.util.Random;
+import java.util.Vector;
+import panoply.apps.smartparty.MediaMetaData;
+import panoply.apps.smartparty.RatedContent;
+import panoply.utils.SortedVector;
+
+public class Guest  {
+	public static double PREFDECAYRATE = 0.05;
+	
+	Vector<MediaMetaData> songs;
+	GuestPower power = new GuestPower();
+	static Random rng = new Random();
+	int id;
+	int numsongs;
+	double totalRating = 0;
+	SortedVector<RatedContent> prefVector = new SortedVector<RatedContent>();
+	Room currentRoom;
+	boolean isActive = true;
+	public int sleepRound = 0;
+	
+	public Guest(int id, int numSongs) {
+		this.id = id;
+		this.numsongs = numSongs;
+		sleepRound = rng.nextInt(4);
+		songs = new Vector<MediaMetaData>();
+		
+	}
+
+	public void processMedia(MediaPool pool) {
+		MediaMetaData mmd;
+		for(int i = 0; i<prefVector.size(); i++) {
+			RatedContent song = prefVector.elementAt(i);
+			mmd = new MediaMetaData(song.getName(),"","","","","");
+			
+			if(!pool.mediaMetaData.contains(mmd)) {
+				pool.mediaMetaData.add(mmd);
+				pool.mediaCount.put(mmd,new Integer(1));
+			}  else {
+				Integer cnt = pool.mediaCount.get(mmd);
+				pool.mediaCount.put(mmd,++cnt);
+			}
+		}
+	}
+	
+	public void cleanPrefs(MediaPool pool) {
+		SortedVector<RatedContent> newPrefVector = new SortedVector<RatedContent>();
+		Enumeration elems = prefVector.elements();
+		MediaMetaData mmd;
+		for(int i = 0; i<prefVector.size(); i++) {
+			RatedContent song = prefVector.elementAt(i);
+			mmd = new MediaMetaData(song.getName(),"","","","","");
+			if(pool.mediaCount.get(mmd)!=null) newPrefVector.add(song);
+		}
+		prefVector = newPrefVector;
+	}
+	
+	public void assignMedia(MediaPool pool) {
+		MediaMetaData mmd;
+		if(numsongs>prefVector.size()) { 
+			numsongs = prefVector.size();
+		} else
+			numsongs = prefVector.size()/2;
+		
+		for(int i = 0; i<numsongs; i++) {
+			RatedContent song = prefVector.elementAt(rng.nextInt(prefVector.size()));
+			mmd = new MediaMetaData(song.getName(),"","","","","");
+			while(songs.contains(mmd)) {
+				song = prefVector.elementAt(rng.nextInt(prefVector.size()));
+				mmd = new MediaMetaData(song.getName(),"","","","","");
+			}
+			songs.add(mmd);
+		}
+	}
+	
+	public RatedContent getRatedContent(MediaMetaData mmd) {
+		
+		for(RatedContent rc : prefVector) {
+			if(rc.getName().equals(mmd.getFilename()))
+				return rc;
+		}
+		return null;
+	}
+	
+	public RatedContent getArtistRating(MediaMetaData mmd) {
+		/*
+		for(RatedContent rc : prefVector) {
+			if(rc.getName().equals(mmd.getFilename()))
+				return rc;
+		}*/
+		return null;
+	}
+	
+	public void assignPrefs(GuestProfile profile) {
+		prefVector = profile.sortedContentVec;
+		
+		/*
+		 * Build average artist prefs
+		 */
+	}
+	
+	public void generatePrefs(MediaPool mediaprov) {
+		//generate genre prefs
+		//generate artist prefs
+		Enumeration<MediaMetaData> songs = mediaprov.getSongs();
+		while(songs.hasMoreElements()) {
+			MediaMetaData item = songs.nextElement();
+			RatedContent rc = new RatedContent(item.getFilename(),rng.nextInt(5)+1);
+			//System.out.println("Guest " + id + " rates " + rc);
+			prefVector.add(rc);
+		}
+	}
+	
+	public void timeStep() {
+		
+	}
+
+	
+	
+	public String toString() {
+		return new String("Guest ("+id+","+songs.size()+")");
+	}
+	
+	public void heardSong(MediaMetaData song) {
+		//update prefs for this song
+		RatedContent rce = getRatedContent(song);
+		if(rce==null) { 
+			getArtistRating(song);
+			//System.out.println("Guest " + id + " doesn't have entry for song " + song);
+		}
+		else {
+			double rating = rce.getRating();
+			totalRating += rating;// > 0 ? 1 : (rating == 0 ? 0 : -1);
+			
+			rce.setDecay(4+PREFDECAYRATE);
+		}
+		//update prefs for all other songs
+		for(RatedContent rc : prefVector) {
+			rc.updateDecay(PREFDECAYRATE);
+		}
+		
+		prefVector.reSort();		
+	}
+
+	public void skipSong(MediaMetaData song) {
+		//update prefs for this song
+		RatedContent rce = getRatedContent(song);
+		if(rce==null) {
+			//System.err.println("Guest " + id + " doesn't have entry for song " + song);
+		}
+		else rce.setDecay(2+PREFDECAYRATE);
+		
+		prefVector.reSort();		
+	}
+	
+	public double getPower() {
+		return power.remainingPower();
+	}
+	
+	public double getTotalRating() {
+		return totalRating;
+	}
+	
+	public void stayAwakeForSong() {
+		power.dischargeMinutes(SmartPartySimulation.SONGLENGTH);
+	}
+
+	public boolean isActive() {
+		return isActive;
+	}
+
+	public void setActive(boolean isActive) {
+		this.isActive = isActive;
+	}
+	
+
+	
+}
+
+/*
+public void updateOverlap(Guest[] guests) {
+	overlap = new Hashtable();
+	for(int i = 0;i< songs.size();i++)
+		overlap.put(songs.elementAt(i),new Integer(1));
+	
+	if(peers.size()>0)
+		for(int i = 0;i<peers.size();i++) {
+			Vector peerSongs = peers.elementAt(i).songs;
+			for(int j = 0;j< peerSongs.size();j++) {
+				Integer songVal = (Integer) overlap.get(peerSongs.elementAt(j));
+				if(songVal==null)
+					overlap.put(peerSongs.elementAt(j),new Integer(1));
+				else
+					overlap.put(peerSongs.elementAt(j),++songVal);
+			}
+		}
+	
+	for(int i = 0;i<guests.length;i++) {
+		Guest tGuest = guests[i];
+		Vector guestSongs = tGuest.songs;
+		for(int j = 0;j<guestSongs.size();j++) {
+			Integer songVal = (Integer) overlap.get(guestSongs.elementAt(j));
+			if(songVal == null) {
+				overlap.put(guestSongs.elementAt(j),new Integer(1));
+			}
+			else {
+				//
+				overlap.put(guestSongs.elementAt(j),++songVal);
+			}
+		}
+		if(tGuest.peers.size()>0) {
+			for(int k=0;k<tGuest.peers.size();k++) {
+				Vector peerSongs = tGuest.peers.elementAt(k).songs;
+			for(int j = 0;j< peerSongs.size();j++) {
+					Integer songVal = (Integer) overlap.get(peerSongs.elementAt(j));
+					if(songVal==null)
+						overlap.put(peerSongs.elementAt(j),new Integer(1));
+					else
+						overlap.put(peerSongs.elementAt(j),++songVal);
+				}
+			}
+				 
+		}
+		
+	}
+		
+}
+
+public float calculateOverlap() {
+	Integer runningTotal = 0;
+	for(int i = 0;i<songs.size();i++)
+		runningTotal += (Integer) overlap.get(songs.elementAt(i));
+	
+	//System.out.println("RunningTotal: " + runningTotal);
+	//System.out.println("Num of Songs: " + songs.size());
+	float overlapVal = runningTotal/(float)songs.size();
+	return overlapVal;
+}
+
+public float songFraction() {
+	return ((float) overlap.size()) / ((float) songs.size());
+}
+*/

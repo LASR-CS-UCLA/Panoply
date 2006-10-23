@@ -1,0 +1,263 @@
+package panoply.apps.smartparty.simulation;
+
+import java.io.BufferedReader;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.ArrayList;
+import java.util.Hashtable;
+import java.util.Random;
+import java.util.Vector;
+import panoply.apps.smartparty.MediaMetaData;
+import panoply.apps.smartparty.RatedContent;
+import panoply.apps.smartparty.UserPair;
+import panoply.utils.SortedVector;
+import panoply.utils.Statistics;
+import panoply.utils.StatisticsException;
+
+public class GuestPool implements Runnable {
+	int numGuests;
+	Guest []guests;
+	MediaPool pool;
+	SortedVector<RatedContent> communalPrefs;
+	Random rng;
+	
+	static String userDb = "users-top30p";
+	
+	public GuestPool(int numGuests,MediaPool mpool) throws GuestException {
+		this.numGuests = numGuests;
+		this.pool = mpool;
+		int entriesInDb = 0;	
+		rng = new Random();
+		guests = new Guest[numGuests];
+		FileInputStream fis = null;
+		//mpool.
+		try {
+			fis = new FileInputStream(userDb);
+		} catch (FileNotFoundException fnfe) { fnfe.printStackTrace(); }
+		BufferedReader br = new BufferedReader(new InputStreamReader(fis));
+		ArrayList<GuestProfile> guestList = new ArrayList<GuestProfile>();
+		
+		try {
+			while(br.ready()) {
+				String user = br.readLine().trim();
+				//System.out.print("\nProcessing " + user);
+				GuestProfile gn = new GuestProfile(user);
+				if(gn.sortedContentVec.size()>0) {
+					guestList.add(gn);
+					entriesInDb++;
+				}
+			}
+		} catch (IOException ie) { ie.printStackTrace(); }
+		
+		if(numGuests>entriesInDb) {
+			System.err.println("Not enough user profiles to run this party!");
+			System.exit(0);
+		}
+
+		for(int i = 0; i<numGuests;i++) {
+			guests[i] = new Guest(i,SmartPartySimulation.NUMGUESTSONGS);
+			
+			int j = rng.nextInt(entriesInDb);
+			while(guestList.get(j).inuse) {
+				j = rng.nextInt(entriesInDb);
+			}
+			GuestProfile p = guestList.get(j);
+			p.inuse = true;
+			guests[i].assignPrefs(p);
+			guests[i].processMedia(pool);
+			
+			//guests[i].cleanPrefs(pool);
+			
+			//guests[i].assignMedia(pool);
+			//guests[i].generatePrefs(pool);
+			
+		}
+		int threshold = (int) Math.round(numGuests/3);
+		pool.cleanup((int) Math.round(numGuests/3));
+		
+		for(int i = 0; i<numGuests;i++) {
+			guests[i].cleanPrefs(pool);
+			/*
+			if(guests[i].prefVector.size()<SmartPartySimulation.NUMGUESTSONGS) {
+				System.err.println("Guest " + i + ","+guests[i].prefVector.size());
+				throw new GuestException();
+			}*/
+			guests[i].assignMedia(pool);
+			//System.out.println("done assigning media -- guest has pref vector " + guests[i].prefVector.size());
+		}
+		
+		//Throw out parties without sufficient unique media to last
+		Hashtable<MediaMetaData,Integer> uniqueMedia = new Hashtable<MediaMetaData,Integer>();
+		for(int i = 0; i<numGuests;i++) {
+			for(MediaMetaData mmd: guests[i].songs) {
+				if(uniqueMedia.get(mmd)==null) uniqueMedia.put(mmd,0);
+			}
+		}
+		//System.err.println(uniqueMedia.keySet().size()+","+SmartPartySimulation.PARTYLENGTH);
+		if(uniqueMedia.keySet().size()<SmartPartySimulation.PARTYLENGTH) {
+			System.err.println("Bad party, not enough media");
+			throw new GuestException();
+		}
+		
+		
+		updateCommunalPrefs();
+		
+	}
+	
+	
+	void updateCommunalPrefs() {
+		boolean guestRated = false;
+		communalPrefs = new SortedVector<RatedContent>();
+		for(MediaMetaData mmd : pool.mediaMetaData) {
+			guestRated = false;
+			double rating = 0;
+			for( Guest g : guests) {
+				if(g.isActive()) {
+					RatedContent rc = g.getRatedContent(mmd);
+					if(rc!=null){ //if guest has rated this content
+						rating += rc.getRating();
+						guestRated = true;
+						//rating += rc.getRating() > 0 ? 1 : (rc.getRating() == 0 ? 0 : -1);
+						//rating += rc.getRating() > 4 ? 2 : rc.getRating() > 3 ? 1 : 0;
+						//rating += rc.getRating() <3 ? -1 : 0; 
+					}
+						
+				} else {
+					//System.out.println("Discounting inactive guest");
+				}
+			}
+			if(guestRated)
+				communalPrefs.add(new RatedContent(mmd.getFilename(),rating));
+		}
+	}
+	
+	public MediaMetaData pickSong() {
+		if(communalPrefs.size()==0) return null;
+		RatedContent rc = communalPrefs.elementAt(0);
+		//System.out.println("Picked song  " + rc);
+		return pool.getContentDescriptor(rc.getName());
+	}
+	
+	public boolean isMediaAvailable(MediaMetaData song) {
+		if(song==null ) return true; //null is always available
+		int active = 0;
+		//System.err.print(",looking for " + song);
+		for(int i = 0; i<guests.length;i++) {
+			if(guests[i].isActive()) active++;
+			//if(guests[i].songs.contains(song)) {
+				//System.err.print(",possessed by guest " + i);
+			//}
+			if(guests[i].isActive() && guests[i].songs.contains(song) && guests[i].getPower()>0) return true;
+		}
+		//System.err.print(",active: " + active);
+		return false;
+	}
+	
+	public void playSong(MediaMetaData song) {
+		double ratingSum = 0;
+		int currentGuest = -1;
+		double currentMinPow = 1000000;
+		if(song == null) return;
+		//iterate through guests and find song
+		synchronized(guests) {
+		for(int i = 0; i<guests.length;i++) {
+			if(guests[i].isActive() && guests[i].songs.contains(song) && guests[i].getPower()>0) {
+				if(guests[i].getPower()<currentMinPow) {
+					currentMinPow = guests[i].getPower();
+					currentGuest = i;
+				}
+			}
+		}
+		if(currentGuest>=0) guests[currentGuest].stayAwakeForSong();
+		
+		//iterate through guests and update preferences, record happiness along the way
+		for(int i = 0; i<guests.length;i++) {
+			RatedContent rc = guests[i].getRatedContent(song);
+			if(rc!=null)
+				ratingSum += rc.getRating();// > 0 ? 1 : (rc.getRating() == 0 ? 0 : -1);
+				
+			guests[i].heardSong(song);
+			}
+		}
+		//System.err.print(",rating="+ratingSum);
+		//printPowerInfo();
+	}
+
+	/*
+	 * Song is unavailable for some reason, reduce preference for this song.
+	 */
+	
+	public void skipSong(MediaMetaData song) {
+		for(int i = 0; i<guests.length;i++) {
+			guests[i].skipSong(song);
+		}		
+	}
+	
+	public Statistics getPowerInfo() {
+		Statistics stats = new Statistics();
+		double powerConsumed = 0;
+		
+		for(int i = 0; i<guests.length;i++) {
+			double power = guests[i].getPower();
+			powerConsumed += (GuestPower.POWERCAPACITY-power);
+			stats.add(power);
+		}		
+		return stats;
+	}
+	
+	public void printPowerInfo() {
+		Statistics stats = getPowerInfo();
+		try {
+			System.out.println("Average power: " + stats.average() + " stdev: " + stats.stdev());
+			System.out.println("Total power consumed: "  + ((SmartPartySimulation.NUMGUESTS*GuestPower.POWERCAPACITY)-(stats.average()*SmartPartySimulation.NUMGUESTS)));
+		} catch (StatisticsException se) {}
+	}
+
+	
+	public Statistics getRatingInfo() {
+		Statistics stats = new Statistics();
+		double totalRating = 0;
+		double currRating = 0;
+		for(int i = 0; i<guests.length;i++) {
+			currRating = guests[i].getTotalRating();
+			totalRating+= currRating;
+			stats.add(currRating);
+		}		
+		return stats;
+	}
+	
+	public void printRatingInfo() {
+		Statistics stats = getRatingInfo();
+		try {
+		System.out.println("Average rating: " + stats.average() + " stdev: " + stats.stdev());// + " total: " + totalRating);
+		} catch (StatisticsException se) {}
+	}
+	
+	
+	public boolean stillActive() {
+		return true;
+	}
+	
+	public void run() {
+		
+	}
+	
+	public void runOneIter() {
+			
+			synchronized(guests) {
+	
+					for(int i = 0; i<guests.length;i++) {
+						if(rng.nextDouble()<SmartPartySimulation.DYNAMISM) { 
+							guests[i].setActive(false);
+						} else guests[i].setActive(true);
+					}
+					updateCommunalPrefs();
+					
+	
+			}
+		
+		
+	}
+}

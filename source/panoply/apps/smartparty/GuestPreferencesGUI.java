@@ -258,11 +258,11 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
                 int genreRating = (level1 + level2)/2;
                 int periodRating = (level1 + level2)/2;
                 int toneRating = (level1 + level2)/2;
-                Object oname = songRatings.get(mmd.name);
-                Object osinger = songRatings.get(mmd.name);
-                Object ogenre = songRatings.get(mmd.name);
-                Object operiod = songRatings.get(mmd.name);
-                Object otone = songRatings.get(mmd.name);
+                Object oname = songRatings.get(mmd.title);
+                Object osinger = songRatings.get(mmd.title);
+                Object ogenre = songRatings.get(mmd.title);
+                Object operiod = songRatings.get(mmd.title);
+                Object otone = songRatings.get(mmd.title);
                 if(oname != null)
                     songRating = (Integer) oname;
                 if(osinger != null)
@@ -434,10 +434,10 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         for(int i=0;i<metaData.size();i++)
         {
             MediaMetaData mmd = metaData.elementAt(i);
-            if(!songs.contains(mmd.name) && !mmd.name.trim().equals(""))
-                songs.addElement(mmd.name);
-            if(!singers.contains(mmd.singer) && !mmd.singer.trim().equals(""))
-                singers.addElement(mmd.singer);
+            if(!songs.contains(mmd.title) && !mmd.title.trim().equals(""))
+                songs.addElement(mmd.title);
+            if(!singers.contains(mmd.artist) && !mmd.artist.trim().equals(""))
+                singers.addElement(mmd.artist);
             if(!genres.contains(mmd.genre) && !mmd.genre.trim().equals(""))
                 genres.addElement(mmd.genre);
             if(!periods.contains(mmd.period) && !mmd.period.trim().equals(""))
@@ -459,9 +459,9 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
                     MediaMetaData mmd = metaData.elementAt(j);
                     String val = "";
                     if(k==0)
-                        val = mmd.name;
+                        val = mmd.title;
                     if(k==1)
-                        val = mmd.singer;
+                        val = mmd.artist;
                     if(k==2)
                         val = mmd.genre;
                     if(k==3)
@@ -1280,7 +1280,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
             {
                 RatedContent rc = mp.prefs.elementAt(i);
                 String fname = rc.name;
-                int rating = rc.rating;
+                double rating = rc.rating;
                 if(fname.equals(metaData.elementAt(j).filename))
                 {
                     prefMap.addElement(rating);
@@ -1323,10 +1323,10 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
                         else
                             mmd = (MediaMetaData) atch.elementAt(1);
 						if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Got MediaView update: " + mmd);
-                        if(mmd.name.equals(""))
+                        if(mmd.title.equals(""))
                             currSong = "UnknownSong";
                         else
-                            currSong = mmd.name;
+                            currSong = mmd.title;
                         if(mmd.genre.equals(""))
                             currGenre = "UnknownGenre:";
                         else
