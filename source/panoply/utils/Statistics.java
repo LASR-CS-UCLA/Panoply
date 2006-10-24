@@ -58,6 +58,42 @@ public class Statistics {
         return result;
     }
 
+	public double min() throws StatisticsException {
+	    double result = 0;
+        double min = 0;
+        array = vallist.toArray();
+        int size = array.length;
+        if(size<1) throw new StatisticsException("Min undefined for zero samples");
+		min = ((Double) array[0]).doubleValue();
+		
+        for(int i = 0; i<size; i++) { 
+            result = ((Double) array[i]).doubleValue();
+			if(result<min) min = result;
+        }
+        
+        
+        return min;
+	}
+	
+	
+	public double max() throws StatisticsException {
+	    double result = 0;
+        double max = 0;
+        array = vallist.toArray();
+        int size = array.length;
+        if(size<1) throw new StatisticsException("Max undefined for zero samples");
+		max = ((Double) array[0]).doubleValue();
+		
+        for(int i = 0; i<size; i++) { 
+            result = ((Double) array[i]).doubleValue();
+			if(result>max) max = result;
+        }
+        
+        
+        return max;
+		
+		
+	}
 	
     public double average() throws StatisticsException { 
         double result = 0;

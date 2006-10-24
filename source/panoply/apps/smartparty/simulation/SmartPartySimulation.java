@@ -16,12 +16,12 @@ public class SmartPartySimulation implements Runnable {
 	static int NUMGUESTS = 10;
 	static int NUMGUESTSONGS = 20;
 	static int SONGLENGTH = 3;
-	static int PARTYLENGTH = 4; //number of songs in a party
+	static int PARTYLENGTH = 30; //number of songs in a party
 	static double DYNAMISM = 0;
-	static int ITERATIONS = 100;
+	static int ITERATIONS = 50;
 	static double DYNINCR = 0.05;
 	static int MAXGUESTS = 25;
-	static int MINGUESTS = 5;
+	static int MINGUESTS = 25;
 	static int GUESTINCR = 5;
 	static boolean isRunning = true;
 	
@@ -36,6 +36,8 @@ public class SmartPartySimulation implements Runnable {
 	
 	Random rng = new Random();
 	Vector<Double>[] rresults;
+	Vector<Double>[] rxresults;
+	Vector<Double>[] rnresults;
 	Vector<Double>[] presults;
 	Vector<Double>[] aresults;
 	
@@ -46,6 +48,17 @@ public class SmartPartySimulation implements Runnable {
 		for(int i = 0; i<1/DYNINCR; i++) {
 			rresults[i] = new Vector<Double>();
 		}
+		rxresults = new Vector[(int) (1/DYNINCR)];
+		for(int i = 0; i<1/DYNINCR; i++) {
+			rxresults[i] = new Vector<Double>();
+		}
+
+		rnresults = new Vector[(int) (1/DYNINCR)];
+		for(int i = 0; i<1/DYNINCR; i++) {
+			rnresults[i] = new Vector<Double>();
+		}
+
+		
 		presults = new Vector[(int) (1/DYNINCR)];
 		for(int i = 0; i<1/DYNINCR; i++) {
 			presults[i] = new Vector<Double>();
@@ -77,6 +90,8 @@ public class SmartPartySimulation implements Runnable {
 			
 			Statistics powerStats = new Statistics();
 			Statistics ratingStats = new Statistics();
+			Statistics minRatingStats = new Statistics();
+			Statistics maxRatingStats = new Statistics();
 			Statistics availabilityStats = new Statistics();
 			
 			for(int j = 0; j<ITERATIONS;j++) {
@@ -109,7 +124,10 @@ public class SmartPartySimulation implements Runnable {
 				}
 				try {
 					powerStats.add(guests.getPowerInfo().average());
-					ratingStats.add(guests.getRatingInfo().average());
+					Statistics guestRating = guests.getRatingInfo(); 
+					ratingStats.add(guestRating.average());
+					minRatingStats.add(guestRating.min());
+					maxRatingStats.add(guestRating.max());
 					availabilityStats.add(guests.getAvailabilityInfo().average()/guests.songCount);
 					//System.out.println(numGuests +","+dyn*DYNINCR+","+j+","+guests.getRatingInfo().average());
 				} catch (StatisticsException se ) {
@@ -126,6 +144,8 @@ public class SmartPartySimulation implements Runnable {
 			try {
 				
 				rresults[dyn].add(ratingStats.average());
+				rxresults[dyn].add(maxRatingStats.average());
+				rnresults[dyn].add(minRatingStats.average());
 				aresults[dyn].add(availabilityStats.average()/guests.songCount);
 				presults[dyn].add(powerStats.average());
 			} catch (StatisticsException se ) {
@@ -137,19 +157,27 @@ public class SmartPartySimulation implements Runnable {
 	}
 	try {
 	FileWriter aw = new FileWriter(fileprefix+"-avail");
-	FileWriter rw = new FileWriter(fileprefix+"-rating");
+	FileWriter rw = new FileWriter(fileprefix+"-rating-avg");
+	FileWriter rxw = new FileWriter(fileprefix+"-rating-max");
+	FileWriter rnw = new FileWriter(fileprefix+"-rating-min");
 	FileWriter pw = new FileWriter(fileprefix+"-power");
 	for(int i = 0 ; i<1/DYNINCR; i++) {
 		aw.write(i*DYNINCR + " ");
 		rw.write(i*DYNINCR + " ");
+		rxw.write(i*DYNINCR + " ");
+		rnw.write(i*DYNINCR + " ");
 		pw.write(i*DYNINCR + " ");
 		for(int c = 0; c<aresults[i].size();c++) {
 			aw.write(aresults[i].elementAt(c) + " ");
 			rw.write(rresults[i].elementAt(c)/PARTYLENGTH + " ");
+			rxw.write(rxresults[i].elementAt(c)/PARTYLENGTH + " ");
+			rnw.write(rnresults[i].elementAt(c)/PARTYLENGTH + " ");
 			pw.write(presults[i].elementAt(c) + " ");
 		}
 		aw.write("\n");
 		rw.write("\n");
+		rxw.write("\n");
+		rnw.write("\n");
 		pw.write("\n");
 	}
 	} catch (Exception e) {
