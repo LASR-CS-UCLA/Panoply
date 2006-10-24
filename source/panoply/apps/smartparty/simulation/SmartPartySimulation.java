@@ -179,11 +179,6 @@ public class SmartPartySimulation implements Runnable {
 		rxw.write("\n");
 		rnw.write("\n");
 		pw.write("\n");
-		aw.close();
-		rw.close();
-		rxw.close();
-		rnw.close();
-		pw.close();
 	}
 	aw.close();
 	rw.close();
