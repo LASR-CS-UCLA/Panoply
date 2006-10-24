@@ -18,7 +18,7 @@ public class SmartPartySimulation implements Runnable {
 	static int SONGLENGTH = 3;
 	static int PARTYLENGTH = 30; //number of songs in a party
 	static double DYNAMISM = 0;
-	static int ITERATIONS = 50;
+	static int ITERATIONS = 1;
 	static double DYNINCR = 0.05;
 	static int MAXGUESTS = 25;
 	static int MINGUESTS = 25;
@@ -179,7 +179,17 @@ public class SmartPartySimulation implements Runnable {
 		rxw.write("\n");
 		rnw.write("\n");
 		pw.write("\n");
+		aw.close();
+		rw.close();
+		rxw.close();
+		rnw.close();
+		pw.close();
 	}
+	aw.close();
+	rw.close();
+	rxw.close();
+	rnw.close();
+	pw.close();
 	} catch (Exception e) {
 		e.printStackTrace();
 	}
