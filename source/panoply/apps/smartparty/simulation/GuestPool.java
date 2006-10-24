@@ -22,14 +22,23 @@ public class GuestPool implements Runnable {
 	MediaPool pool;
 	SortedVector<RatedContent> communalPrefs;
 	Random rng;
-	
+	int currRound = 0;
+	int maxRounds = 0;
 	static String userDb = "users-top30p";
+	double songCount = 0;
+	double availCount = 0;
+	Statistics availStats;
 	
 	public GuestPool(int numGuests,MediaPool mpool) throws GuestException {
 		this.numGuests = numGuests;
 		this.pool = mpool;
 		int entriesInDb = 0;	
+		songCount = 0;
+		availCount = 0;
+		availStats = new Statistics();
+		
 		rng = new Random();
+		maxRounds = (int) Math.ceil(1/SmartPartySimulation.DYNAMISM);
 		guests = new Guest[numGuests];
 		FileInputStream fis = null;
 		//mpool.
@@ -216,6 +225,7 @@ public class GuestPool implements Runnable {
 	}
 
 	
+	
 	public Statistics getRatingInfo() {
 		Statistics stats = new Statistics();
 		double totalRating = 0;
@@ -236,6 +246,10 @@ public class GuestPool implements Runnable {
 	}
 	
 	
+	public Statistics getAvailabilityInfo() {
+		return availStats;
+		
+	}
 	public boolean stillActive() {
 		return true;
 	}
@@ -246,8 +260,9 @@ public class GuestPool implements Runnable {
 	
 	public void runOneIter() {
 			
+			if(songCount == 0) songCount = pool.mediaCount.keySet().size();
 			synchronized(guests) {
-	
+				if(++currRound>=maxRounds) currRound=0;
 					for(int i = 0; i<guests.length;i++) {
 						if(rng.nextDouble()<SmartPartySimulation.DYNAMISM) { 
 							guests[i].setActive(false);
@@ -255,7 +270,12 @@ public class GuestPool implements Runnable {
 					}
 					updateCommunalPrefs();
 					
-	
+				for(MediaMetaData mmd : pool.mediaCount.keySet()) {
+					if(isMediaAvailable(mmd))
+						availCount++;
+				}
+				availStats.add(availCount);
+				availCount = 0;
 			}
 		
 		

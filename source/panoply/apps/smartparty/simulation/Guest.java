@@ -28,10 +28,11 @@ public class Guest  {
 	boolean isActive = true;
 	public int sleepRound = 0;
 	
+	
 	public Guest(int id, int numSongs) {
 		this.id = id;
 		this.numsongs = numSongs;
-		sleepRound = rng.nextInt(4);
+		//sleepRound = rng.nextInt();
 		songs = new Vector<MediaMetaData>();
 		
 	}

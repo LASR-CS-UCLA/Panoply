@@ -13,13 +13,13 @@ public class SmartPartySimulation implements Runnable {
 	static int NUMGUESTS = 10;
 	static int NUMGUESTSONGS = 20;
 	static int SONGLENGTH = 3;
-	static int PARTYLENGTH = 2; //number of songs in a party
+	static int PARTYLENGTH = 4; //number of songs in a party
 	static double DYNAMISM = 0;
-	static int ITERATIONS = 1;
-	static double DYNINCR = 0.10;
-	static int MAXGUESTS = 8;
-	static int MINGUESTS = 2;
-	static int GUESTINCR = 2;
+	static int ITERATIONS = 100;
+	static double DYNINCR = 0.05;
+	static int MAXGUESTS = 25;
+	static int MINGUESTS = 5;
+	static int GUESTINCR = 5;
 	static boolean isRunning = true;
 	
 	int numRooms;

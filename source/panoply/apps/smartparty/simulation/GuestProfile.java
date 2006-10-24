@@ -21,6 +21,7 @@ public class GuestProfile {
 	String name;
 	public boolean inuse = false;
 	
+	
 	public GuestProfile(String guestName) { 
 		FileInputStream fis = null;
 		contentVec = new Vector<RatedContent>();
