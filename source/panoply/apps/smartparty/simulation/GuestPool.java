@@ -61,6 +61,9 @@ public class GuestPool implements Runnable {
 					}
 				}
 			} catch (IOException ie) { ie.printStackTrace(); }
+		} else {
+			for(int i = 0; i<guestList.size();i++)
+				guestList.get(i).inuse = false;
 		}
 		if(numGuests>entriesInDb) {
 			System.err.println("Not enough user profiles to run this party!");
