@@ -29,6 +29,8 @@ public class GuestPool implements Runnable {
 	double availCount = 0;
 	Statistics availStats;
 	
+	static ArrayList<GuestProfile> guestList = null;
+	
 	public GuestPool(int numGuests,MediaPool mpool) throws GuestException {
 		this.numGuests = numGuests;
 		this.pool = mpool;
@@ -41,25 +43,25 @@ public class GuestPool implements Runnable {
 		maxRounds = (int) Math.ceil(1/SmartPartySimulation.DYNAMISM);
 		guests = new Guest[numGuests];
 		FileInputStream fis = null;
-		//mpool.
-		try {
-			fis = new FileInputStream(userDb);
-		} catch (FileNotFoundException fnfe) { fnfe.printStackTrace(); }
-		BufferedReader br = new BufferedReader(new InputStreamReader(fis));
-		ArrayList<GuestProfile> guestList = new ArrayList<GuestProfile>();
-		
-		try {
-			while(br.ready()) {
-				String user = br.readLine().trim();
-				//System.out.print("\nProcessing " + user);
-				GuestProfile gn = new GuestProfile(user);
-				if(gn.sortedContentVec.size()>0) {
-					guestList.add(gn);
-					entriesInDb++;
+		if(guestList == null) {
+			try {
+				fis = new FileInputStream(userDb);
+			} catch (FileNotFoundException fnfe) { fnfe.printStackTrace(); }
+			BufferedReader br = new BufferedReader(new InputStreamReader(fis));
+			guestList = new ArrayList<GuestProfile>();
+			
+			try {
+				while(br.ready()) {
+					String user = br.readLine().trim();
+					//System.out.print("\nProcessing " + user);
+					GuestProfile gn = new GuestProfile(user);
+					if(gn.sortedContentVec.size()>0) {
+						guestList.add(gn);
+						entriesInDb++;
+					}
 				}
-			}
-		} catch (IOException ie) { ie.printStackTrace(); }
-		
+			} catch (IOException ie) { ie.printStackTrace(); }
+		}
 		if(numGuests>entriesInDb) {
 			System.err.println("Not enough user profiles to run this party!");
 			System.exit(0);
@@ -171,6 +173,7 @@ public class GuestPool implements Runnable {
 		if(song == null) return;
 		//iterate through guests and find song
 		synchronized(guests) {
+			/*
 		for(int i = 0; i<guests.length;i++) {
 			if(guests[i].isActive() && guests[i].songs.contains(song) && guests[i].getPower()>0) {
 				if(guests[i].getPower()<currentMinPow) {
@@ -180,7 +183,7 @@ public class GuestPool implements Runnable {
 			}
 		}
 		if(currentGuest>=0) guests[currentGuest].stayAwakeForSong();
-		
+		*/
 		//iterate through guests and update preferences, record happiness along the way
 		for(int i = 0; i<guests.length;i++) {
 			RatedContent rc = guests[i].getRatedContent(song);

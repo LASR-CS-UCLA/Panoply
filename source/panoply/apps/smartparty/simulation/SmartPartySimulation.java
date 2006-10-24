@@ -1,5 +1,8 @@
 package panoply.apps.smartparty.simulation;
 
+import java.io.BufferedWriter;
+import java.io.FileOutputStream;
+import java.io.FileWriter;
 import java.util.Random;
 import java.util.Vector;
 import panoply.apps.smartparty.MediaMetaData;
@@ -28,18 +31,28 @@ public class SmartPartySimulation implements Runnable {
 	GuestPool guests;
 	Vector groups;
 	MediaPool pool; // the pool of all media available at the party
-	
+	String fileprefix;
 	Number num;
 	
 	Random rng = new Random();
-	Vector<Double>[] results;
+	Vector<Double>[] rresults;
+	Vector<Double>[] presults;
+	Vector<Double>[] aresults;
 	
 	public SmartPartySimulation(int numberOfGuests, double dynamism) {
 		//initialize();
 		
-		results = new Vector[(int) (1/DYNINCR)];
+		rresults = new Vector[(int) (1/DYNINCR)];
 		for(int i = 0; i<1/DYNINCR; i++) {
-			results[i] = new Vector<Double>();
+			rresults[i] = new Vector<Double>();
+		}
+		presults = new Vector[(int) (1/DYNINCR)];
+		for(int i = 0; i<1/DYNINCR; i++) {
+			presults[i] = new Vector<Double>();
+		}
+		aresults = new Vector[(int) (1/DYNINCR)];
+		for(int i = 0; i<1/DYNINCR; i++) {
+			aresults[i] = new Vector<Double>();
 		}
 	}
 	
@@ -111,8 +124,10 @@ public class SmartPartySimulation implements Runnable {
 			 * record statistics
 			 */
 			try {
-				//results[dyn].add(ratingStats.average());
-				results[dyn].add(availabilityStats.average());
+				
+				rresults[dyn].add(ratingStats.average());
+				aresults[dyn].add(availabilityStats.average()/guests.songCount);
+				presults[dyn].add(powerStats.average());
 			} catch (StatisticsException se ) {
 				se.printStackTrace();
 			}
@@ -120,19 +135,39 @@ public class SmartPartySimulation implements Runnable {
 	
 		
 	}
+	try {
+	FileWriter aw = new FileWriter(fileprefix+"-avail");
+	FileWriter rw = new FileWriter(fileprefix+"-rating");
+	FileWriter pw = new FileWriter(fileprefix+"-power");
 	for(int i = 0 ; i<1/DYNINCR; i++) {
-		System.out.print(i*DYNINCR + " ");
-		for(int c = 0; c<results[i].size();c++) {
-			System.out.print(results[i].elementAt(c)/PARTYLENGTH + " ");
+		aw.write(i*DYNINCR + " ");
+		rw.write(i*DYNINCR + " ");
+		pw.write(i*DYNINCR + " ");
+		for(int c = 0; c<aresults[i].size();c++) {
+			aw.write(aresults[i].elementAt(c) + " ");
+			rw.write(rresults[i].elementAt(c)/PARTYLENGTH + " ");
+			pw.write(presults[i].elementAt(c) + " ");
 		}
-		System.out.println();
+		aw.write("\n");
+		rw.write("\n");
+		pw.write("\n");
+	}
+	} catch (Exception e) {
+		e.printStackTrace();
 	}
 	}
 	
 	
 public static void main(String args[]) {
+	
 	SmartPartySimulation sps = null;
 	sps = new SmartPartySimulation(NUMGUESTS,DYNAMISM);
+	sps.fileprefix = args[0];
+	if(sps.fileprefix == null) {
+		System.err.println("usage: <program> simoutputprefix");
+		System.exit(0);
+	}
+	
 	new Thread(sps).start();
 	
 	}
