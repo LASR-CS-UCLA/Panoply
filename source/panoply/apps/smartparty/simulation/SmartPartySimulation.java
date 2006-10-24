@@ -13,10 +13,10 @@ public class SmartPartySimulation implements Runnable {
 	static int NUMGUESTS = 10;
 	static int NUMGUESTSONGS = 20;
 	static int SONGLENGTH = 3;
-	static int PARTYLENGTH = 4; //number of songs in a party
+	static int PARTYLENGTH = 2; //number of songs in a party
 	static double DYNAMISM = 0;
-	static int ITERATIONS = 100;
-	static double DYNINCR = 0.05;
+	static int ITERATIONS = 1;
+	static double DYNINCR = 0.10;
 	static int MAXGUESTS = 8;
 	static int MINGUESTS = 2;
 	static int GUESTINCR = 2;
@@ -64,6 +64,7 @@ public class SmartPartySimulation implements Runnable {
 			
 			Statistics powerStats = new Statistics();
 			Statistics ratingStats = new Statistics();
+			Statistics availabilityStats = new Statistics();
 			
 			for(int j = 0; j<ITERATIONS;j++) {
 				System.err.print(".");
@@ -96,6 +97,7 @@ public class SmartPartySimulation implements Runnable {
 				try {
 					powerStats.add(guests.getPowerInfo().average());
 					ratingStats.add(guests.getRatingInfo().average());
+					availabilityStats.add(guests.getAvailabilityInfo().average()/guests.songCount);
 					//System.out.println(numGuests +","+dyn*DYNINCR+","+j+","+guests.getRatingInfo().average());
 				} catch (StatisticsException se ) {
 					se.printStackTrace();
@@ -109,7 +111,8 @@ public class SmartPartySimulation implements Runnable {
 			 * record statistics
 			 */
 			try {
-			results[dyn].add(ratingStats.average());
+				//results[dyn].add(ratingStats.average());
+				results[dyn].add(availabilityStats.average());
 			} catch (StatisticsException se ) {
 				se.printStackTrace();
 			}
