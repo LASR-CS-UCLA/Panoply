@@ -17,6 +17,8 @@ import panoply.utils.SortedVector;
 public class GuestProfile {
 	SortedVector<RatedContent> sortedContentVec;
 	Vector<RatedContent> contentVec;
+	SortedVector<RatedContent> sortedArtistVec;
+	Vector<RatedContent> artistVec;
 	Hashtable<String,Double> titles;
 	String name;
 	public boolean inuse = false;
@@ -25,7 +27,9 @@ public class GuestProfile {
 	public GuestProfile(String guestName) { 
 		FileInputStream fis = null;
 		contentVec = new Vector<RatedContent>();
+		artistVec = new Vector<RatedContent>();
 		sortedContentVec = new SortedVector<RatedContent>();
+		sortedArtistVec = new SortedVector<RatedContent>();
 		titles = new Hashtable<String,Double>();
 		name = guestName;
 		
@@ -58,11 +62,12 @@ public class GuestProfile {
 				 }
 				if(count>maxPref) maxPref = count;
 				if(count<minPref) minPref = count;
-				RatedContent rc = new RatedContent(artist.trim()+"--"+title.trim(),count);
-
+				RatedContent rc = new RatedContent(artist.trim()+"^"+title.trim(),count);
+				RatedContent arc = new RatedContent(artist.trim(),count);
 				//RatedContent rc = new RatedContent(artist.trim(),count);
 				
 				contentVec.add(rc);
+				artistVec.add(arc);
 			}
 
 			if(maxPref<=10) { 
@@ -86,16 +91,12 @@ public class GuestProfile {
 					contentVec.remove(idx);
 					num++;
 					rate += rc2.getRating();
-				}
-				
-				
-				//TODO: Collapse all identical RC's into a single entry, averaging ratings
-				
+				}	
 				
 				
 				for(int i = 1;i<6;i++) {
 					if((Math.round(rate/num))>(maxPref-(i*bucket))) {
-						sortedContentVec.add(new RatedContent(rc.getName(),5-(i-1)));
+						sortedContentVec.add(new RatedContent(rc.getName(),Math.pow(2,5-(i-1))));
 						titles.put(rc.getName(),new Double(Math.round(rate/num)));
 						//System.out.println(rc.getName() + "--" + (5-(i-1)));
 						break;
@@ -103,6 +104,34 @@ public class GuestProfile {
 						
 				}
 			}
+			
+			while(artistVec.size()>0) {
+				RatedContent rc = artistVec.elementAt(0);
+				double rate = rc.getRating();
+				artistVec.remove(0);
+				int num = 1;
+				while(artistVec.contains(rc)) {
+					int idx = artistVec.indexOf(rc);
+					RatedContent rc2 = artistVec.get(idx);
+					artistVec.remove(idx);
+					num++;
+					if(rate>rc2.getRating())
+						rate = rc2.getRating();
+					//rate += rc2.getRating();
+				}	
+				
+				
+				for(int i = 1;i<6;i++) {
+					if((Math.round(rate))>(maxPref-(i*bucket))) {
+						sortedArtistVec.add(new RatedContent(rc.getName(),Math.pow(2,5-(i-1))));
+						//titles.put(rc.getName(),new Double(Math.round(rate/num)));
+						//System.out.println(rc.getName() + "--" + (5-(i-1)));
+						break;
+					}
+						
+				}
+			}
+			
 			if(sortedContentVec.size()<25) {
 				titles.clear();
 				sortedContentVec.clear();

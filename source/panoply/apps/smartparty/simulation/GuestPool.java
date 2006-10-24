@@ -61,7 +61,8 @@ public class GuestPool implements Runnable {
 					}
 				}
 			} catch (IOException ie) { ie.printStackTrace(); }
-		} else {
+		} else { 
+			//System.err.println("resetting guest list");
 			for(int i = 0; i<guestList.size();i++)
 				guestList.get(i).inuse = false;
 		}
@@ -88,8 +89,9 @@ public class GuestPool implements Runnable {
 			//guests[i].generatePrefs(pool);
 			
 		}
-		int threshold = (int) Math.round(numGuests/3);
-		pool.cleanup((int) Math.round(numGuests/3));
+		//int threshold = (int) Math.round(numGuests/4);
+		int threshold = SmartPartySimulation.NUMGUESTS < 4 ? 0 : 1;
+		pool.cleanup(threshold);
 		
 		for(int i = 0; i<numGuests;i++) {
 			guests[i].cleanPrefs(pool);
@@ -166,6 +168,10 @@ public class GuestPool implements Runnable {
 			if(guests[i].isActive() && guests[i].songs.contains(song) && guests[i].getPower()>0) return true;
 		}
 		//System.err.print(",active: " + active);
+		
+		//Should we count # of songs tried that were unavailable?
+		
+		//System.err.println(song + " is unavailable");
 		return false;
 	}
 	
@@ -196,7 +202,7 @@ public class GuestPool implements Runnable {
 			guests[i].heardSong(song);
 			}
 		}
-		//System.err.print(",rating="+ratingSum);
+		//System.err.print(",rating="+ratingSum+",");
 		//printPowerInfo();
 	}
 
@@ -274,6 +280,42 @@ public class GuestPool implements Runnable {
 							guests[i].setActive(false);
 						} else guests[i].setActive(true);
 					}
+					
+					/*
+					 * Coordination support
+					 * 
+					 * Iterate through inactive nodes*/
+					for(int i = 0; i<guests.length;i++) {
+						if(!guests[i].isActive) {
+							int bestguest = 0;
+							int bestguestscore = 0;
+							boolean hasproxy = false;
+							Vector<Integer> ignorelist = new Vector<Integer>();
+							/* Each inactive node picks an active node to proxy for it. */
+							do {
+								for(int j = 0; j<guests.length;j++) {
+									int tempscore;
+									if(guests[j].isActive) {
+										if(ignorelist.contains(new Integer(j))) continue;
+										tempscore = guests[i].evaluateProxy(guests[j]);
+										if(tempscore>bestguestscore) {
+											bestguest = j;
+											bestguestscore = tempscore;
+										}
+									}
+									 /* The proxy takes a subset of the inactive node's prefs and 
+									 * temporarily adds it to it's own.*/
+									
+									hasproxy = guests[bestguest].requestProxy(guests[i]);
+									if(!hasproxy) ignorelist.add(bestguest);
+								}
+							} while(!hasproxy);
+							
+						}
+					}
+					 
+					
+					
 					updateCommunalPrefs();
 					
 				for(MediaMetaData mmd : pool.mediaCount.keySet()) {

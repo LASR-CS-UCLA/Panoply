@@ -12,7 +12,7 @@ public class MediaPool {
 	Vector<String> genres;
 	Vector<String> artists;
 	Vector<int []> mediaStats;
-	Hashtable<MediaMetaData,Integer> mediaCount = new Hashtable<MediaMetaData,Integer>();
+	Hashtable<MediaMetaData,Integer> mediaCount;
 	Random rng = new Random();
 	
 	public MediaPool() {
@@ -20,6 +20,7 @@ public class MediaPool {
 		mediaStats = new Vector<int []>();
 		genres = new Vector<String>();
 		artists = new Vector<String>();
+		mediaCount = new Hashtable<MediaMetaData,Integer>();
 		initialize();
 	}
 	

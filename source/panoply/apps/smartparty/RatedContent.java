@@ -28,6 +28,9 @@ public class RatedContent implements Comparable<RatedContent> {
 		return name + ";" + rating;
 	}
 	
+	public void resetDecay() {
+		decay = 0;
+	}
 	public void setDecay(double decayVal) {
 		decay += decayVal;
 	}

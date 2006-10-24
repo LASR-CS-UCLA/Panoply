@@ -15,7 +15,7 @@ import panoply.apps.smartparty.RatedContent;
 import panoply.utils.SortedVector;
 
 public class Guest  {
-	public static double PREFDECAYRATE = 0.05;
+	public static double PREFDECAYRATE = 0.50;
 	
 	Vector<MediaMetaData> songs;
 	GuestPower power = new GuestPower();
@@ -24,6 +24,8 @@ public class Guest  {
 	int numsongs;
 	double totalRating = 0;
 	SortedVector<RatedContent> prefVector = new SortedVector<RatedContent>();
+	SortedVector<RatedContent> prefArtistVector = new SortedVector<RatedContent>();
+	
 	Room currentRoom;
 	boolean isActive = true;
 	public int sleepRounds = 0;
@@ -36,7 +38,7 @@ public class Guest  {
 		this.numsongs = numSongs;
 		//sleepRound = rng.nextInt();
 		songs = new Vector<MediaMetaData>();
-		
+		totalRating = 0;
 	}
 
 	public void processMedia(MediaPool pool) {
@@ -69,13 +71,15 @@ public class Guest  {
 	
 	public void assignMedia(MediaPool pool) {
 		MediaMetaData mmd;
-		if(numsongs>prefVector.size()) { 
+		/*if(numsongs>prefVector.size()) { 
 			numsongs = prefVector.size();
-		} else
+		} else*/
 			numsongs = prefVector.size()/2;
 		
 		for(int i = 0; i<numsongs; i++) {
-			RatedContent song = prefVector.elementAt(rng.nextInt(prefVector.size()));
+			//RatedContent song = prefVector.elementAt(rng.nextInt(prefVector.size()));
+			RatedContent song = prefVector.elementAt(i);
+			//System.err.println(song);
 			mmd = new MediaMetaData(song.getName(),"","","","","");
 			while(songs.contains(mmd)) {
 				song = prefVector.elementAt(rng.nextInt(prefVector.size()));
@@ -95,17 +99,28 @@ public class Guest  {
 	}
 	
 	public RatedContent getArtistRating(MediaMetaData mmd) {
-		/*
-		for(RatedContent rc : prefVector) {
-			if(rc.getName().equals(mmd.getFilename()))
+		
+		for(RatedContent rc : prefArtistVector) {
+			String fname = mmd.getFilename();
+			if(rc.getName().equals(fname.substring(0,fname.indexOf('^')).trim()));
 				return rc;
-		}*/
+		}
 		return null;
 	}
 	
 	public void assignPrefs(GuestProfile profile) {
-		prefVector = profile.sortedContentVec;
-		
+		prefVector = new SortedVector<RatedContent>();
+		for(RatedContent rc : profile.sortedContentVec) {
+			rc.resetDecay();
+			prefVector.add(rc);
+		}
+	
+		prefArtistVector = new SortedVector<RatedContent>();
+		for(RatedContent rc : profile.sortedArtistVec) {
+			rc.resetDecay();
+			prefArtistVector.add(rc);
+		}
+	
 		/*
 		 * Build average artist prefs
 		 */
@@ -137,8 +152,12 @@ public class Guest  {
 		//update prefs for this song
 		RatedContent rce = getRatedContent(song);
 		if(rce==null) { 
-			getArtistRating(song);
-			//System.out.println("Guest " + id + " doesn't have entry for song " + song);
+			/*rce = getArtistRating(song);
+			if(rce!=null) { //we rated this artist, record the rating
+				double rating = rce.getRating();
+				totalRating += rating;// > 0 ? 1 : (rating == 0 ? 0 : -1);
+			}*/
+			//System.err.println("Guest has artist rating " + rce);
 		}
 		else {
 			double rating = rce.getRating();
@@ -187,7 +206,15 @@ public class Guest  {
 	}
 	
 
+	public int evaluateProxy(Guest compare) {
+		
+		return 0;
+	}
 	
+	public boolean requestProxy(Guest proxied) {
+		
+		return true;
+	}
 }
 
 /*
