@@ -162,11 +162,12 @@ public static void main(String args[]) {
 	
 	SmartPartySimulation sps = null;
 	sps = new SmartPartySimulation(NUMGUESTS,DYNAMISM);
-	sps.fileprefix = args[0];
-	if(sps.fileprefix == null) {
+	if(args.length<1) {
 		System.err.println("usage: <program> simoutputprefix");
 		System.exit(0);
+	
 	}
+	sps.fileprefix = args[0];
 	
 	new Thread(sps).start();
 	

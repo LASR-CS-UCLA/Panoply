@@ -30,11 +30,11 @@ public class GuestPool implements Runnable {
 	Statistics availStats;
 	
 	static ArrayList<GuestProfile> guestList = null;
-	
+	static int entriesInDb = 0;	
 	public GuestPool(int numGuests,MediaPool mpool) throws GuestException {
 		this.numGuests = numGuests;
 		this.pool = mpool;
-		int entriesInDb = 0;	
+		
 		songCount = 0;
 		availCount = 0;
 		availStats = new Statistics();

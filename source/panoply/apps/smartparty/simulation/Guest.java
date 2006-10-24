@@ -26,8 +26,10 @@ public class Guest  {
 	SortedVector<RatedContent> prefVector = new SortedVector<RatedContent>();
 	Room currentRoom;
 	boolean isActive = true;
-	public int sleepRound = 0;
-	
+	public int sleepRounds = 0;
+	public int roundsLeftToSleep = 0;
+	public int roundsAwake = 0;
+	public int roundsLeftAwake = 0;
 	
 	public Guest(int id, int numSongs) {
 		this.id = id;
@@ -149,7 +151,8 @@ public class Guest  {
 			rc.updateDecay(PREFDECAYRATE);
 		}
 		
-		prefVector.reSort();		
+		prefVector.reSort();
+		if(isActive) stayAwakeForSong(); //if we're active, discharge power
 	}
 
 	public void skipSong(MediaMetaData song) {
