@@ -8,6 +8,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.ObjectInputStream;
+import java.net.InetAddress;
 import java.rmi.dgc.VMID;
 import java.util.Hashtable;
 import java.util.Vector;
@@ -24,6 +25,7 @@ import panoply.event.EventType;
 import panoply.event.JoinEvent;
 import panoply.event.LocationEvent;
 import panoply.event.MaintainedJoinEvent;
+import panoply.event.MembershipQueryEvent;
 import panoply.event.PairedEvent;
 import panoply.event.RegistryEvent;
 import panoply.event.scopes.TtlEventScope;
@@ -46,22 +48,25 @@ public class LocoSocialLock extends panoply.sphere.SphereApp implements Runnable
 	
 	//Location change state
 	boolean changingLocation = false;
-	String currentLocation = null;
+	String currentLocation = "";
 	String currentLocationAddr = null;
 	String targetLocation = null;
 	Vector<String> wrongLocations = new Vector<String>();
+	SphereHandle[] pathToSS = null;
 	
 	//instance control state
 	static int MAXINST = 1;
 	static int NUMINST = 0;
 
-	public static VMID spudaID = new VMID();		// unique ID of this Logger run
-	boolean isAttachedWithMaster = false;
+	
 	LinkedBlockingQueue queue = new LinkedBlockingQueue();
-	boolean amileader = false;
+	boolean amILeader = false;
 	String mySocToken = null;
+	String mySocSphere = null;
+	boolean connectedToSS = false;
 	String unlockScript = null;
 	String lockScript = null;
+	String databaseName = null;
 	/**
 	 * @param args
 	 */
@@ -75,7 +80,7 @@ public class LocoSocialLock extends panoply.sphere.SphereApp implements Runnable
         //Register for interesting events
 		EventMatcher ed = EventMatcher.createEventMatcher(new int[] {
 				EventType.LOCATION,EventType.MEMBERSHIP
-		}, null);            
+		}, new String[] {"LockUpdate"});            
         sendMyEvent (new RegistryEvent(ed));
 		
 		//Grab name of leader from properties
@@ -86,7 +91,7 @@ public class LocoSocialLock extends panoply.sphere.SphereApp implements Runnable
 		}
 		
 		//Grab address of social sphere from properties
-		String mySocSphere = SpherePrefs.getProperty("LocoSocialLockSphere");
+		mySocSphere = SpherePrefs.getProperty("LocoSocialLockSphere");
 		if(mySocSphere==null) {
 			System.err.println("LocoSocialLock needs a property for LocoSocialLockSphere");
 			System.exit(0);
@@ -97,10 +102,14 @@ public class LocoSocialLock extends panoply.sphere.SphereApp implements Runnable
 		sendMyEvent(mje);
 		
 		//Am I the leader? 
-		
+		if(sphereapp.getLocalSphereID().getReadablename().equals(mySocToken))
+			amILeader = true;
+		if(amILeader) System.out.println("I am the leader.");
+		else System.out.println("I am not the leader.");
 		
 		//Get my static location, if there is one
-		currentLocation = SpherePrefs.getProperty("StaticLocation");
+		String staticLoc = SpherePrefs.getProperty("StaticLocation");
+		if(staticLoc!=null) currentLocation = staticLoc;
 		
 		//Grab lock, unlock scripts from prefs
 		unlockScript = SpherePrefs.getProperty("LocoSocialLockUnlockScript");
@@ -108,15 +117,17 @@ public class LocoSocialLock extends panoply.sphere.SphereApp implements Runnable
 		if(unlockScript == null) System.err.println("No unlock script! continuing...");
 		if(lockScript == null) System.err.println("No lock script! continuing...");
 		
+		databaseName = SpherePrefs.getProperty("LocationMapperDefaultDBName",null);
+		if(databaseName ==null) System.err.println("No default Location database name!");
 		Thread t = new Thread(this,"LocoSocialLock");
 		t.start();
 	}
 	
 	public static void main(String args[]) {
 		LocoSocialLock lsl = new LocoSocialLock();
-		lsl.runLockScript();
+		/*lsl.runLockScript();
 		try {Thread.sleep(10000);} catch (Exception e) {}
-		lsl.runUnlockScript();
+		lsl.runUnlockScript();*/
 		
 	}
 	
@@ -128,7 +139,40 @@ public class LocoSocialLock extends panoply.sphere.SphereApp implements Runnable
     }
 	
 	public void run() {
-		
+		//run a MQE to determine our sphere membership
+		MembershipQueryEvent mqe = new MembershipQueryEvent();
+        sendMyEvent(mqe);
+
+		//if we're connected to our social sphere, grab a path object to it
+		while(true) {
+			synchronized(queue) {
+				Event evt = (Event) queue.poll();
+				if(evt == null) {
+					try {
+						queue.wait();
+					} catch(InterruptedException ie) {}
+				} else {
+					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(evt, this);
+					
+					//watch membership events to determine when we connect/disconnect from
+					//our social sphere of interest
+					if(evt.getTypeVal() == EventType.MEMBERSHIP) {
+						if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling membership event");
+						handleMembershipRegistryEvent(evt);
+						if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled membership event");
+					}
+					//location events determine when we send lock/unlock events
+					else if (evt.getTypeVal() == EventType.LOCATION) {
+						if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling location event");
+						handleLocationEvent((LocationEvent) evt);
+						if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled location event");
+					}
+					else if (evt.getTypeVal() == EventType.APPLICATION && evt.getUserType().equals("LockUpdate")) {
+						processLockUpdate(evt);
+					}
+				}
+			}
+		}
 	}
 
 	@Override
@@ -141,69 +185,48 @@ public class LocoSocialLock extends panoply.sphere.SphereApp implements Runnable
 	}
 	
 	public void handleMembershipRegistryEvent(Event evt) {
+		
+		//Received a response from a MQE
+		if(evt.getSubTypeVal() == EventSubType.RESPONSE) {	
+			SphereHandle [][]relations = (SphereHandle[][]) evt.attachment;
+				for(int j = 0; j<relations[0].length; j++) { 
+					if(relations[0][j].getExternal()!=null) {
+						InetAddress addr = relations[0][j].getExternal().getGateway();
+						int port = relations[0][j].getExternal().getPort();
+						
+						if((addr.getHostName()+":"+port).equals(mySocSphere)) {
+							connectedToSS = true;
+
+						}
+						
+					}
+				}
+				return;
+		}
+		
 		SphereHandle sh = (SphereHandle) evt.attachment;
 		
-		//TODO: verify that this is a smart party location
-		if(sh.getType()==EventReceiver.LOCATION_SPHERE) {
-			String candidate = (sh.getExternal().getGateway().getHostName()) +":"+ (sh.getExternal().getPort());
-		
-			System.out.print(getLocalSphereID() + ": Just attached to location " + candidate);
-			System.out.println(", currentLocAddr " + currentLocationAddr);
-			isAttachedWithMaster = true;
-			
-			if(candidate.equals(targetLocation) && !candidate.equals(currentLocationAddr)  ) {
-				Event disconnect = new Event();
-				disconnect.setType(EventType.MEMBERSHIP);
-				disconnect.setSubType(EventSubType.STOP);
-				disconnect.setAttachment(currentLocation);
-				sendMyEvent(disconnect, evt);
-				System.out.println(getLocalSphereID() + ": Requesting disconnect from " + currentLocation);
-				currentLocation = sh.getSphereid().getReadablename();
-				currentLocationAddr = candidate;
-			} else if(wrongLocations.contains(candidate)) {
-				Event disconnect = new Event();
-				disconnect.setType(EventType.MEMBERSHIP);
-				disconnect.setSubType(EventSubType.STOP);
-				disconnect.setAttachment(sh.getSphereid().getReadablename());
-				sendMyEvent(disconnect, evt);
-				System.out.println(getLocalSphereID() + ": Requesting disconnect from " + sh.getSphereid().getReadablename());
-			}
-		}
-		
-	}
+	} 
 	
-/*	public void requestMap() {
-		Event newEvent = new Event ();
-		newEvent.setType(EventType.APPLICATION);
-		newEvent.setSubType(EventSubType.QUERY);
-        newEvent.setUserType(SmartPartyMasterApplication.UPDATEDB_EVENT);
-        newEvent.setAttachment(spudaID.toString());
-		        
-        sendMyEvent (newEvent);
-		if(Debug.on) {
-			Debug.println(ModuleName, Debug.INFO, "Requesting map from master");
-			System.out.println("Requesting map from master "+(System.currentTimeMillis()-lastMapQuerry));
-		}
-        lastMapQuerry = System.currentTimeMillis();
-	}*/
+			
 	
 	/*
 	 * Handle location events sending by the sphere (semantic location mapper)
 	 * When location changes, register with new SPLA
 	 * 
 	 */
-	protected void handleLocationEvent(LocationEvent event) {
-	/*	if (databaseName==null) return;	// i haven't request for any DB
-		
+	protected void handleLocationEvent(LocationEvent event) {		
 		if ((event.getSubTypeVal()==EventSubType.UPDATE) || 
 				(event.getSubTypeVal()==EventSubType.REFRESH)) {
 			String locinfo[] = (String []) event.attachment;
+			
 			if (databaseName.equals(locinfo[2])) {
+				System.out.println("Event from my DB " + locinfo[2]);	
 				// this location event is for my application map
-				//if(!currentLocation.equals(locinfo[3])) handleNewLocation (event);
+				if(!currentLocation.equals(locinfo[3])) handleNewLocation (event);
 				if (event.getSubTypeVal()==EventSubType.UPDATE) handleNewLocation (event);
 			}
-		}*/
+		}
 	}
 	
 	//TODO: handle two new locations in quick succession
@@ -219,18 +242,33 @@ public class LocoSocialLock extends panoply.sphere.SphereApp implements Runnable
 		String locinfo[] = (String []) event.attachment;
 		if (Debug.on) Debug.print(ModuleName, Debug.DETAIL, "Receiving new location "+locinfo[0]+" "+locinfo[1]+" " +locinfo[2] + " " +locinfo[3]);	
 		if(locinfo[3]==null) return; //NO location
-		//TODO: fix this to do something more intelligent
-		
-		if(!locinfo[3].equals(currentLocationAddr) && !locinfo[3].equals(targetLocation)) {
-			
-			System.out.println(getLocalSphereID() + ": Submitting Join Event " + locinfo[3] + "," + currentLocationAddr + ","+targetLocation);
-			sendMyEvent(new JoinEvent(new Network(locinfo[3])), event);
-			
-			if(currentLocationAddr!=targetLocation) wrongLocations.add(targetLocation);
-			targetLocation = locinfo[3];
-		}
+	
+		if(amILeader) 
+			sendLockUpdateEvent(locinfo[0]);
 	}
 	
+	protected void processLockUpdate(Event evt) {
+		LockUpdateEvent lue = (LockUpdateEvent) evt;
+		if(currentLocation == null) return;
+		
+		//TODO :verify that LUE arrived from correct path
+		//Only from the correct social sphere
+		
+		Vector luePath = lue.getPath();
+	
+		
+		if(lue.relevantLocation.equals(currentLocation)) {
+			
+			runUnlockScript();
+		}
+		
+	}
+	
+	protected void sendLockUpdateEvent(String location) {
+		LockUpdateEvent LUE = new LockUpdateEvent(location);
+		
+		
+	}
 	
 	/**
 	 * runUnlockScript
@@ -239,7 +277,7 @@ public class LocoSocialLock extends panoply.sphere.SphereApp implements Runnable
 	
 	public void runUnlockScript() {
 		Runtime rt = Runtime.getRuntime();
-		//System.out.println("Locking");
+		System.out.println("Unlocking");
 		try {
 			Process p = rt.exec(unlockScript);
 			p.waitFor();
@@ -259,7 +297,7 @@ public class LocoSocialLock extends panoply.sphere.SphereApp implements Runnable
 	
 	public void runLockScript() {
 		Runtime rt = Runtime.getRuntime();
-		//System.out.println("Locking");
+		System.out.println("Locking");
 		try {
 			Process p = rt.exec(lockScript);
 			p.waitFor();
@@ -292,4 +330,13 @@ public class LocoSocialLock extends panoply.sphere.SphereApp implements Runnable
 		NUMINST++;
 	}
 	
+}
+
+class LockUpdateEvent extends Event {
+	String relevantLocation = null;
+	public LockUpdateEvent(String location) {
+		super(new EventType(EventType.APPLICATION),"LockUpdate");
+		relevantLocation = location;
+		
+	}
 }
