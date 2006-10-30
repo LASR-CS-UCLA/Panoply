@@ -246,7 +246,7 @@ public class LocoSocialLock extends panoply.sphere.SphereApp implements Runnable
 		if (Debug.on) Debug.print(ModuleName, Debug.DETAIL, "Receiving new location "+locinfo[0]+" "+locinfo[1]+" " +locinfo[2] + " " +locinfo[3]);	
 		
 		//TESTING
-		if(pathToSS!=null) sendLockUpdateEvent("testLoc");
+		if(pathToSS!=null) sendLockUpdateEvent("SP_LASR_A");
 		
 		
 		if(locinfo[3]==null) return; //NO location
@@ -272,13 +272,15 @@ public class LocoSocialLock extends panoply.sphere.SphereApp implements Runnable
 		}
 		
 		if(lue.relevantLocation.equals(currentLocation)) {
-			Debug.println(ModuleName,Debug.INFO,"Location is relevant, unlocking");
+			//Debug.println(ModuleName,Debug.INFO,"Location is relevant, unlocking");
+			System.out.println("Location is relevant, unlocking");
 			if(locked)
 				runUnlockScript();
 			//record ID of sender
 			//watch for unregister of sender
 		}
 		else if(!locked) {
+			System.out.println("Location is relevant, locking");
 			Debug.println(ModuleName,Debug.INFO,"Token is in other location, locking");
 			runLockScript();
 		}
