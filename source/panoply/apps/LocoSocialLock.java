@@ -67,6 +67,8 @@ public class LocoSocialLock extends panoply.sphere.SphereApp implements Runnable
 	String unlockScript = null;
 	String lockScript = null;
 	String databaseName = null;
+	boolean locked = false;
+	
 	/**
 	 * @param args
 	 */
@@ -242,12 +244,17 @@ public class LocoSocialLock extends panoply.sphere.SphereApp implements Runnable
 		//connect to new party location, as specified by map
 		String locinfo[] = (String []) event.attachment;
 		if (Debug.on) Debug.print(ModuleName, Debug.DETAIL, "Receiving new location "+locinfo[0]+" "+locinfo[1]+" " +locinfo[2] + " " +locinfo[3]);	
-		sendLockUpdateEvent("testLoc");
+		
+		//TESTING
+		if(pathToSS!=null) sendLockUpdateEvent("testLoc");
+		
+		
 		if(locinfo[3]==null) return; //NO location
 	
-		if(amILeader)  {
+		if(amILeader && pathToSS!=null)  {
 			System.out.println("Sending lock update event");
 			sendLockUpdateEvent(locinfo[0]);
+			currentLocation = locinfo[3];
 		}
 		
 	}
@@ -265,8 +272,15 @@ public class LocoSocialLock extends panoply.sphere.SphereApp implements Runnable
 		}
 		
 		if(lue.relevantLocation.equals(currentLocation)) {
-			
-			runUnlockScript();
+			Debug.println(ModuleName,Debug.INFO,"Location is relevant, unlocking");
+			if(locked)
+				runUnlockScript();
+			//record ID of sender
+			//watch for unregister of sender
+		}
+		else if(!locked) {
+			Debug.println(ModuleName,Debug.INFO,"Token is in other location, locking");
+			runLockScript();
 		}
 		
 	}
@@ -297,6 +311,7 @@ public class LocoSocialLock extends panoply.sphere.SphereApp implements Runnable
 		} catch (Exception ie) {
 			ie.printStackTrace();
 		}
+		locked = false;
 	}
 	
 	
@@ -317,6 +332,7 @@ public class LocoSocialLock extends panoply.sphere.SphereApp implements Runnable
 		} catch (Exception ie) {
 			ie.printStackTrace();
 		}
+		locked = true;
 	}
 	
 	
