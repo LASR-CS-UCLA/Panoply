@@ -52,7 +52,7 @@ public class LocoSocialLock extends panoply.sphere.SphereApp implements Runnable
 	String currentLocationAddr = null;
 	String targetLocation = null;
 	Vector<String> wrongLocations = new Vector<String>();
-	SphereHandle[] pathToSS = null;
+	SphereID[] pathToSS = null;
 	
 	//instance control state
 	static int MAXINST = 1;
@@ -196,7 +196,8 @@ public class LocoSocialLock extends panoply.sphere.SphereApp implements Runnable
 						
 						if((addr.getHostName()+":"+port).equals(mySocSphere)) {
 							connectedToSS = true;
-
+							pathToSS = new SphereID[1];
+							pathToSS[0] = relations[0][j].getSphereid();
 						}
 						
 					}
@@ -241,10 +242,14 @@ public class LocoSocialLock extends panoply.sphere.SphereApp implements Runnable
 		//connect to new party location, as specified by map
 		String locinfo[] = (String []) event.attachment;
 		if (Debug.on) Debug.print(ModuleName, Debug.DETAIL, "Receiving new location "+locinfo[0]+" "+locinfo[1]+" " +locinfo[2] + " " +locinfo[3]);	
+		sendLockUpdateEvent("testLoc");
 		if(locinfo[3]==null) return; //NO location
 	
-		if(amILeader) 
+		if(amILeader)  {
+			System.out.println("Sending lock update event");
 			sendLockUpdateEvent(locinfo[0]);
+		}
+		
 	}
 	
 	protected void processLockUpdate(Event evt) {
@@ -254,8 +259,10 @@ public class LocoSocialLock extends panoply.sphere.SphereApp implements Runnable
 		//TODO :verify that LUE arrived from correct path
 		//Only from the correct social sphere
 		
-		Vector luePath = lue.getPath();
-	
+		Vector<SphereID> luePath = lue.getPath();
+		for(SphereID sid : luePath) {
+			System.out.println(sid);
+		}
 		
 		if(lue.relevantLocation.equals(currentLocation)) {
 			
@@ -266,8 +273,10 @@ public class LocoSocialLock extends panoply.sphere.SphereApp implements Runnable
 	
 	protected void sendLockUpdateEvent(String location) {
 		LockUpdateEvent LUE = new LockUpdateEvent(location);
-		
-		
+		System.out.println("Sending location "  + location);
+		System.out.println(pathToSS);
+		DirectedEvent de = new DirectedEvent(LUE,pathToSS);;
+		sendMyEvent(de);
 	}
 	
 	/**
@@ -333,6 +342,10 @@ public class LocoSocialLock extends panoply.sphere.SphereApp implements Runnable
 }
 
 class LockUpdateEvent extends Event {
+	/**
+	 * 
+	 */
+	private static final long serialVersionUID = 3258416148675899702L;
 	String relevantLocation = null;
 	public LockUpdateEvent(String location) {
 		super(new EventType(EventType.APPLICATION),"LockUpdate");
