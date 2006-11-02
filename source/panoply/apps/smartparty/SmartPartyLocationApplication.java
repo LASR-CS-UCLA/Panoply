@@ -289,12 +289,13 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 						if(!members.contains(relations[1][j])) {
 							members.add(relations[1][j]);
 							memberIDs.add(relations[1][j].getSphereid());
+							System.out.println("Relation ("+j+"): "+relations[1][j]);
 						}
-						//System.out.println("Members : " + members.size());
-						//System.out.println("Relation ("+i+","+j+"): "+relations[i][j]);
+						System.out.println("Members : " + members.size());
+						
 					}
 			} else if(evt.getSubTypeVal() == EventSubType.REGISTER) {
-				//System.out.println(getLocalSphereID()+ " found a member " + evt.getAttachment());
+				System.out.println(getLocalSphereID()+ " found a member " + evt.getAttachment());
 				members.add(evt.getAttachment());
 				memberIDs.add( ((SphereHandle) evt.getAttachment()).getSphereid());
 				System.out.println(getLocalSphereID()+ " Members : " + members.size());
