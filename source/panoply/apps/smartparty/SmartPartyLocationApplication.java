@@ -873,7 +873,8 @@ class AudioPlayingThread extends DefaultAnalyzerObject implements Runnable {
 						this, 													// sender/creator
 						SpherePrefs.getProperty("AudioOutputDevice") 			// receiver
 						);
-				SmartPartyUtils.fadeOutAudio(SpherePrefs.getProperty("AudioOutputDevice"));
+				if(!spla.useNFS)  SmartPartyUtils.fadeOutAudio(SpherePrefs.getProperty("AudioOutputDevice"));
+				else SmartPartyUtils.fadeOutAudioNFS(SpherePrefs.getProperty("AudioOutputDevice"));
 			}
 		}
 	}

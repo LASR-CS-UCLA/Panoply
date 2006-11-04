@@ -196,9 +196,11 @@ public class GuestPool implements Runnable {
 		//iterate through guests and update preferences, record happiness along the way
 		for(int i = 0; i<guests.length;i++) {
 			RatedContent rc = guests[i].getRatedContent(song);
-			if(rc!=null)
+			if(rc!=null) {
+				//System.out.println("Guest " + i + " receives sat of : " + rc.getRating());
 				ratingSum += rc.getRating();// > 0 ? 1 : (rc.getRating() == 0 ? 0 : -1);
 				
+			}
 			guests[i].heardSong(song);
 			}
 		}
@@ -236,7 +238,17 @@ public class GuestPool implements Runnable {
 		} catch (StatisticsException se) {}
 	}
 
-	
+
+	public Statistics getRatingInfo(int guest) {
+		Statistics stats = new Statistics();
+		double totalRating = 0;
+		double currRating = 0;
+			currRating = guests[guest].getTotalRating();
+			totalRating+= currRating;
+			stats.add(currRating);
+		
+		return stats;
+	}
 	
 	public Statistics getRatingInfo() {
 		Statistics stats = new Statistics();

@@ -21,7 +21,6 @@ import panoply.event.EventSubType;
 import panoply.event.EventType;
 import panoply.event.JoinEvent;
 import panoply.event.LocationEvent;
-import panoply.event.PairedEvent;
 import panoply.event.RegistryEvent;
 import panoply.event.scopes.TtlEventScope;
 import panoply.location.RawTextDatabase;

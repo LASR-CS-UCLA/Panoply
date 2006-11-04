@@ -22,8 +22,12 @@ public class GuestProfile {
 	Hashtable<String,Double> titles;
 	String name;
 	public boolean inuse = false;
-	
-	
+	public static int RATINGBASE = 4;
+	public static int fives = 0;
+	public static int fours = 0;
+	public static int threes = 0;
+	public static int twos = 0;
+	public static int ones = 0;
 	public GuestProfile(String guestName) { 
 		FileInputStream fis = null;
 		contentVec = new Vector<RatedContent>();
@@ -96,7 +100,13 @@ public class GuestProfile {
 				
 				for(int i = 1;i<6;i++) {
 					if((Math.round(rate/num))>(maxPref-(i*bucket))) {
-						sortedContentVec.add(new RatedContent(rc.getName(),Math.pow(2,5-(i-1))));
+						if(5-(i-1) == 5) fives++;
+						if(5-(i-1) == 4) fours++;
+						if(5-(i-1) == 3) threes++;
+						if(5-(i-1) == 2) twos++;
+						if(5-(i-1) == 1) ones++;
+						
+						sortedContentVec.add(new RatedContent(rc.getName(),Math.pow(RATINGBASE,5-(i-1))));
 						titles.put(rc.getName(),new Double(Math.round(rate/num)));
 						//System.out.println(rc.getName() + "--" + (5-(i-1)));
 						break;
@@ -123,7 +133,7 @@ public class GuestProfile {
 				
 				for(int i = 1;i<6;i++) {
 					if((Math.round(rate))>(maxPref-(i*bucket))) {
-						sortedArtistVec.add(new RatedContent(rc.getName(),Math.pow(2,5-(i-1))));
+						sortedArtistVec.add(new RatedContent(rc.getName(),Math.pow(RATINGBASE,5-(i-1))));
 						//titles.put(rc.getName(),new Double(Math.round(rate/num)));
 						//System.out.println(rc.getName() + "--" + (5-(i-1)));
 						break;

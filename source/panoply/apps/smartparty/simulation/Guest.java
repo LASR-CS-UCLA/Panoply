@@ -15,7 +15,7 @@ import panoply.apps.smartparty.RatedContent;
 import panoply.utils.SortedVector;
 
 public class Guest  {
-	public static double PREFDECAYRATE = 0.50;
+	public static double PREFDECAYRATE = 0.95;
 	
 	Vector<MediaMetaData> songs;
 	GuestPower power = new GuestPower();
@@ -163,7 +163,7 @@ public class Guest  {
 			double rating = rce.getRating();
 			totalRating += rating;// > 0 ? 1 : (rating == 0 ? 0 : -1);
 			
-			rce.setDecay(4+PREFDECAYRATE);
+			rce.setDecay(Math.pow(GuestProfile.RATINGBASE,5)+PREFDECAYRATE);
 		}
 		//update prefs for all other songs
 		for(RatedContent rc : prefVector) {
@@ -180,7 +180,7 @@ public class Guest  {
 		if(rce==null) {
 			//System.err.println("Guest " + id + " doesn't have entry for song " + song);
 		}
-		else rce.setDecay(2+PREFDECAYRATE);
+		else rce.setDecay(Math.pow(GuestProfile.RATINGBASE,2)+PREFDECAYRATE);
 		
 		prefVector.reSort();		
 	}
@@ -215,6 +215,12 @@ public class Guest  {
 		
 		return true;
 	}
+	
+	/*
+	public Vector<RatedContent> getVotes() {
+		
+	}*/
+	
 }
 
 /*
