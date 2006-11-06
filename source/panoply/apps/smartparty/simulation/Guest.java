@@ -15,7 +15,7 @@ import panoply.apps.smartparty.RatedContent;
 import panoply.utils.SortedVector;
 
 public class Guest  {
-	public static double PREFDECAYRATE = 0.95;
+	public static double PREFDECAYRATE = 0.95; //0.95;
 	
 	Vector<MediaMetaData> songs;
 	GuestPower power = new GuestPower();
@@ -32,6 +32,7 @@ public class Guest  {
 	public int roundsLeftToSleep = 0;
 	public int roundsAwake = 0;
 	public int roundsLeftAwake = 0;
+	public static double maxmin = 1024;
 	
 	public Guest(int id, int numSongs) {
 		this.id = id;
@@ -67,6 +68,8 @@ public class Guest  {
 			if(pool.mediaCount.get(mmd)!=null) newPrefVector.add(song);
 		}
 		prefVector = newPrefVector;
+		if(prefVector.elementAt(0).getRating()<maxmin) maxmin = prefVector.elementAt(0).getRating();
+		//System.out.println(id +": top song is rated : " + prefVector.elementAt(0).getRating() + " bottom song is : " + prefVector.elementAt(prefVector.size()-1).getRating());
 	}
 	
 	public void assignMedia(MediaPool pool) {
@@ -98,6 +101,15 @@ public class Guest  {
 		return null;
 	}
 	
+	public double getRating(String song) {
+		
+		for(RatedContent rc : prefVector) {
+			if(rc.getName().equals(song))
+				return rc.getRating();
+		}
+		return 0;
+	}
+
 	public RatedContent getArtistRating(MediaMetaData mmd) {
 		
 		for(RatedContent rc : prefArtistVector) {
@@ -106,6 +118,15 @@ public class Guest  {
 				return rc;
 		}
 		return null;
+	}
+	
+	public double getArtistRating(String song) {
+		
+		for(RatedContent rc : prefArtistVector) {;
+			if(rc.getName().equals(song.substring(0,song.indexOf('^')).trim()));
+				return rc.getRating();
+		}
+		return 0;
 	}
 	
 	public void assignPrefs(GuestProfile profile) {
@@ -151,19 +172,27 @@ public class Guest  {
 	public void heardSong(MediaMetaData song) {
 		//update prefs for this song
 		RatedContent rce = getRatedContent(song);
-		if(rce==null) { 
-			/*rce = getArtistRating(song);
+		if(rce==null) {  
+			rce = getArtistRating(song);
 			if(rce!=null) { //we rated this artist, record the rating
 				double rating = rce.getRating();
-				totalRating += rating;// > 0 ? 1 : (rating == 0 ? 0 : -1);
-			}*/
+				totalRating += rating;// > 0 ? 1 : (rating == 0 ? 0 : -1);*/
+				//create entry for this song so we can decay it properly
+					RatedContent rc = new RatedContent(song.getFilename(),rating);
+					rc.setDecay(Math.pow(GuestProfile.RATINGBASE,5)+PREFDECAYRATE);
+					prefVector.add(rc);
+			} else {
+				RatedContent rc = new RatedContent(song.getFilename(),0);
+				rc.setDecay(Math.pow(GuestProfile.RATINGBASE,5)+PREFDECAYRATE);
+				prefVector.add(rc);
+			}
 			//System.err.println("Guest has artist rating " + rce);
 		}
 		else {
 			double rating = rce.getRating();
 			totalRating += rating;// > 0 ? 1 : (rating == 0 ? 0 : -1);
-			
 			rce.setDecay(Math.pow(GuestProfile.RATINGBASE,5)+PREFDECAYRATE);
+			//rce.setDecay(Math.pow(GuestProfile.RATINGBASE,5)+Math.abs(rce.getRating()));
 		}
 		//update prefs for all other songs
 		for(RatedContent rc : prefVector) {
@@ -171,6 +200,7 @@ public class Guest  {
 		}
 		
 		prefVector.reSort();
+		
 		if(isActive) stayAwakeForSong(); //if we're active, discharge power
 	}
 
@@ -216,10 +246,24 @@ public class Guest  {
 		return true;
 	}
 	
-	/*
-	public Vector<RatedContent> getVotes() {
+	public SortedVector<RatedContent> getVotes(SortedVector<RatedContent> candidates) {
+		SortedVector<RatedContent> voteVector = new SortedVector<RatedContent>();
+		for(RatedContent rc : candidates) {
+			
+			double myVote = getRating(rc.getName());
+			if(myVote==0) myVote = getArtistRating(rc.getName());
+			voteVector.add(new RatedContent(rc.getName(),myVote));
+		}
+		/*
+		int halfsize = voteVector.size()/2;
+		//System.out.println("half size is " + halfsize);
+		while(voteVector.size() > halfsize) 
+			voteVector.remove(halfsize);
+		*/
 		
-	}*/
+		return voteVector;
+	}
+	
 	
 }
 

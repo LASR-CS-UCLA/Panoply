@@ -90,7 +90,8 @@ public class GuestPool implements Runnable {
 			
 		}
 		//int threshold = (int) Math.round(numGuests/4);
-		int threshold = SmartPartySimulation.NUMGUESTS < 4 ? 0 : 1;
+		//int threshold = SmartPartySimulation.NUMGUESTS < 4 ? 0 : 1;
+		int threshold = 1;
 		pool.cleanup(threshold);
 		
 		for(int i = 0; i<numGuests;i++) {
@@ -103,6 +104,7 @@ public class GuestPool implements Runnable {
 			guests[i].assignMedia(pool);
 			//System.out.println("done assigning media -- guest has pref vector " + guests[i].prefVector.size());
 		}
+		//if(Guest.maxmin<1024) throw new GuestException();
 		
 		//Throw out parties without sufficient unique media to last
 		Hashtable<MediaMetaData,Integer> uniqueMedia = new Hashtable<MediaMetaData,Integer>();
@@ -148,12 +150,110 @@ public class GuestPool implements Runnable {
 				communalPrefs.add(new RatedContent(mmd.getFilename(),rating));
 		}
 	}
+
+	void updateCommunalPrefsVote(int numVotes) {
+		communalPrefs = new SortedVector<RatedContent>();
+		Hashtable<RatedContent,Integer> ratings = new Hashtable<RatedContent,Integer>(); 	
+		for( Guest g : guests) {
+			if(g.isActive()) {
+				System.out.println("Guest " + g.id + " is active.");
+				for(int i = 0; i<numVotes; i++) {
+					RatedContent r = g.prefVector.elementAt(i);
+					Integer rating = ratings.get(r);
+					if(rating!=null) {
+						//System.out.println("Entry in common");
+						rating++;
+					}
+					else rating = new Integer(1);
+					ratings.put(r,rating);
+				}
+			} else {
+					//System.out.println("Discounting inactive guest");
+			}
+		}
+			
+		for(RatedContent rc : ratings.keySet()) {
+			MediaMetaData mmd = pool.getContentDescriptor(rc.getName());
+			communalPrefs.add(new RatedContent(mmd.getFilename(),ratings.get(rc)));
+		}
+	
+	//	while(communalPrefs.size()>1)
+		int lastsize = 0;
+		boolean prune = false;
+		while(communalPrefs.size()>2) {
+			if(communalPrefs.size() == lastsize) {
+				prune = true;  
+			} else {
+				lastsize = communalPrefs.size();
+				prune = false;
+			}
+			//System.out.println(communalPrefs.size() + " ");
+			communalPrefs = iterateVotes(prune);
+		}
+	}
+		
+	public SortedVector<RatedContent> iterateVotes(boolean prune) {
+		double maxScore = communalPrefs.elementAt(0).getRating();
+		//System.out.println("Max Score is : " + maxScore);
+		
+		SortedVector<RatedContent> newVotes = new SortedVector<RatedContent>();
+		SortedVector<RatedContent> guestVote;
+		Hashtable<RatedContent,Integer> ratings = new Hashtable<RatedContent,Integer>(); 	
+		if(prune) communalPrefs.remove(communalPrefs.size()-1); //prune last element
+		for( Guest g : guests) {
+			if(g.isActive()) {
+				guestVote = g.getVotes(communalPrefs);
+				for(int i = 0;i<guestVote.size();i++) {
+					RatedContent r = guestVote.elementAt(i);
+					Integer rating = ratings.get(r);
+					if(rating!=null) {
+						//System.out.println("Entry in common");
+						rating+=(guestVote.size()-i);
+					}
+					else rating = new Integer(guestVote.size()-i);
+					ratings.put(r,rating);
+				}
+			} else {
+					//System.out.println("Discounting inactive guest");
+			}
+		}
+		
+		for(RatedContent rc : ratings.keySet()) {
+			MediaMetaData mmd = pool.getContentDescriptor(rc.getName());
+			newVotes.add(new RatedContent(mmd.getFilename(),ratings.get(rc)));
+		}
+
+		//Analyze votes
+		double maxscore = 10000;
+		int count = 0;
+		for(int i = 0; i<newVotes.size();i++) {
+			double rating = newVotes.elementAt(i).getRating();
+			//System.out.println(i+","+rating);
+			if(rating<maxscore) { 
+				if(maxscore!=10000) {
+					//System.out.println(count + " entries at " + maxscore);
+				}
+				//System.out.println("Reseting maxscore to " + rating);
+				maxscore = rating; 
+				count = 1; 
+				}
+			else count ++;
+		}
+		
+		return newVotes;
+	}
+	
 	
 	public MediaMetaData pickSong() {
-		if(communalPrefs.size()==0) return null;
-		RatedContent rc = communalPrefs.elementAt(0);
-		//System.out.println("Picked song  " + rc);
-		return pool.getContentDescriptor(rc.getName());
+		if(communalPrefs.size()==0) {
+			System.out.println("No one here, can't pick a song");
+			return null;
+		}
+	
+		
+			RatedContent rc = communalPrefs.elementAt(0);
+			//System.out.println("Picked song  " + rc);
+			return pool.getContentDescriptor(rc.getName()); 
 	}
 	
 	public boolean isMediaAvailable(MediaMetaData song) {
@@ -197,7 +297,7 @@ public class GuestPool implements Runnable {
 		for(int i = 0; i<guests.length;i++) {
 			RatedContent rc = guests[i].getRatedContent(song);
 			if(rc!=null) {
-				//System.out.println("Guest " + i + " receives sat of : " + rc.getRating());
+				System.out.println("Guest " + i + " receives sat of : " + rc.getRating());
 				ratingSum += rc.getRating();// > 0 ? 1 : (rc.getRating() == 0 ? 0 : -1);
 				
 			}
@@ -256,6 +356,7 @@ public class GuestPool implements Runnable {
 		double currRating = 0;
 		for(int i = 0; i<guests.length;i++) {
 			currRating = guests[i].getTotalRating();
+			//System.out.println("Guest " + i + " rates party " + currRating);
 			totalRating+= currRating;
 			stats.add(currRating);
 		}		
@@ -326,9 +427,13 @@ public class GuestPool implements Runnable {
 						}
 					}
 					 
-					
-					
-					updateCommunalPrefs();
+					/*
+					 * Vote if we're in that mode
+					 * 
+					 */
+					if(SmartPartySimulation.PARTYMODE == SmartPartySimulation.VOTEMODE) 
+						updateCommunalPrefsVote(SmartPartySimulation.NUMVOTES);
+					else updateCommunalPrefs();
 					
 				for(MediaMetaData mmd : pool.mediaCount.keySet()) {
 					if(isMediaAvailable(mmd))
