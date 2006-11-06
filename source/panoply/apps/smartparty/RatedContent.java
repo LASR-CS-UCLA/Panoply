@@ -41,6 +41,10 @@ public class RatedContent implements Comparable<RatedContent> {
 		if(decay<0) decay = 0;
 	}
 	
+	@Override
+	public int hashCode() {
+		return name.hashCode();
+	}
 	
 	@Override 
 	public boolean equals(Object rc) {
