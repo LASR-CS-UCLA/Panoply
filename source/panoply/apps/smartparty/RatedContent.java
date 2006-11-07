@@ -25,7 +25,7 @@ public class RatedContent implements Comparable<RatedContent> {
 	}
 	
 	public String toString() {
-		return name + ";" + rating;
+		return name + ";" + getRating();
 	}
 	
 	public void resetDecay() {
@@ -55,6 +55,10 @@ public class RatedContent implements Comparable<RatedContent> {
 
 	public double getRating() {
 		return rating-decay;
+	}
+	
+	public void setRating(double val) {
+		rating =  val;
 	}
 
 	public String getName() {

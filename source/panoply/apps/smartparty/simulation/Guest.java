@@ -176,6 +176,7 @@ public class Guest  {
 			rce = getArtistRating(song);
 			if(rce!=null) { //we rated this artist, record the rating
 				double rating = rce.getRating();
+				//System.out.println("Guest " + id + " received sat of " + rating);
 				totalRating += rating;// > 0 ? 1 : (rating == 0 ? 0 : -1);*/
 				//create entry for this song so we can decay it properly
 					RatedContent rc = new RatedContent(song.getFilename(),rating);
@@ -190,6 +191,7 @@ public class Guest  {
 		}
 		else {
 			double rating = rce.getRating();
+			//System.out.println("Guest " + id + " received sat of " + rating);
 			totalRating += rating;// > 0 ? 1 : (rating == 0 ? 0 : -1);
 			rce.setDecay(Math.pow(GuestProfile.RATINGBASE,5)+PREFDECAYRATE);
 			//rce.setDecay(Math.pow(GuestProfile.RATINGBASE,5)+Math.abs(rce.getRating()));
@@ -248,19 +250,27 @@ public class Guest  {
 	
 	public SortedVector<RatedContent> getVotes(SortedVector<RatedContent> candidates) {
 		SortedVector<RatedContent> voteVector = new SortedVector<RatedContent>();
+		double totalVote = 0;
 		for(RatedContent rc : candidates) {
 			
 			double myVote = getRating(rc.getName());
 			if(myVote==0) myVote = getArtistRating(rc.getName());
-			voteVector.add(new RatedContent(rc.getName(),myVote));
+			if(myVote>=0) {//Math.pow(GuestProfile.RATINGBASE,3)) {
+					voteVector.add(new RatedContent(rc.getName(),myVote));
+			} 
+			
 		}
+		for(RatedContent rc : voteVector) 
+			totalVote +=rc.getRating();
+		for(RatedContent rc : voteVector) 
+			rc.setRating(rc.getRating()*(10/totalVote));
+		
 		/*
 		int halfsize = voteVector.size()/2;
 		//System.out.println("half size is " + halfsize);
 		while(voteVector.size() > halfsize) 
 			voteVector.remove(halfsize);
 		*/
-		
 		return voteVector;
 	}
 	

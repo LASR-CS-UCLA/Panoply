@@ -156,15 +156,16 @@ public class GuestPool implements Runnable {
 		Hashtable<RatedContent,Integer> ratings = new Hashtable<RatedContent,Integer>(); 	
 		for( Guest g : guests) {
 			if(g.isActive()) {
-				System.out.println("Guest " + g.id + " is active.");
+				//System.out.println("Guest " + g.id + " is active.");
 				for(int i = 0; i<numVotes; i++) {
 					RatedContent r = g.prefVector.elementAt(i);
+					//System.out.println("Guest " + g.id + " suggests " + r);
 					Integer rating = ratings.get(r);
 					if(rating!=null) {
 						//System.out.println("Entry in common");
-						rating++;
+						rating+=r.getRating();
 					}
-					else rating = new Integer(1);
+					else rating = new Integer((int) r.getRating());
 					ratings.put(r,rating);
 				}
 			} else {
@@ -199,18 +200,22 @@ public class GuestPool implements Runnable {
 		SortedVector<RatedContent> newVotes = new SortedVector<RatedContent>();
 		SortedVector<RatedContent> guestVote;
 		Hashtable<RatedContent,Integer> ratings = new Hashtable<RatedContent,Integer>(); 	
-		if(prune) communalPrefs.remove(communalPrefs.size()-1); //prune last element
+		
 		for( Guest g : guests) {
 			if(g.isActive()) {
 				guestVote = g.getVotes(communalPrefs);
 				for(int i = 0;i<guestVote.size();i++) {
 					RatedContent r = guestVote.elementAt(i);
 					Integer rating = ratings.get(r);
+					//System.out.println("Guest " + g.id + " vote : " + r.getName() + " is " + i + " (" + r.getRating()+")");
 					if(rating!=null) {
 						//System.out.println("Entry in common");
-						rating+=(guestVote.size()-i);
+						//System.out.println(guestVote.size());
+						//rating+=(SmartPartySimulation.NUMGUESTS*10-i);
+						rating+=r.getRating();
 					}
-					else rating = new Integer(guestVote.size()-i);
+					else rating = new Integer((int) r.getRating());
+					//else rating = new Integer(SmartPartySimulation.NUMGUESTS*10-i);
 					ratings.put(r,rating);
 				}
 			} else {
@@ -239,14 +244,27 @@ public class GuestPool implements Runnable {
 				}
 			else count ++;
 		}
+		//if(prune) newVotes.remove(communalPrefs.size()-1); //prune last element
+		if(prune) {
+			
+			int halfsize = newVotes.size()/2;
+			//System.out.println("half size is " + halfsize);
+			while(newVotes.size() > halfsize) 
+				newVotes.remove(halfsize);
+			
+		}
 		
 		return newVotes;
 	}
 	
 	
 	public MediaMetaData pickSong() {
+		if(SmartPartySimulation.PARTYMODE == SmartPartySimulation.VOTEMODE) 
+			updateCommunalPrefsVote(SmartPartySimulation.NUMVOTES);
+		else updateCommunalPrefs();
+		
 		if(communalPrefs.size()==0) {
-			System.out.println("No one here, can't pick a song");
+			System.out.println("No prefs here, can't pick a song");
 			return null;
 		}
 	
@@ -296,8 +314,9 @@ public class GuestPool implements Runnable {
 		//iterate through guests and update preferences, record happiness along the way
 		for(int i = 0; i<guests.length;i++) {
 			RatedContent rc = guests[i].getRatedContent(song);
+			
 			if(rc!=null) {
-				System.out.println("Guest " + i + " receives sat of : " + rc.getRating());
+				//System.out.println("Guest " + i + " receives sat of : " + rc.getRating());
 				ratingSum += rc.getRating();// > 0 ? 1 : (rc.getRating() == 0 ? 0 : -1);
 				
 			}
@@ -431,9 +450,7 @@ public class GuestPool implements Runnable {
 					 * Vote if we're in that mode
 					 * 
 					 */
-					if(SmartPartySimulation.PARTYMODE == SmartPartySimulation.VOTEMODE) 
-						updateCommunalPrefsVote(SmartPartySimulation.NUMVOTES);
-					else updateCommunalPrefs();
+
 					
 				for(MediaMetaData mmd : pool.mediaCount.keySet()) {
 					if(isMediaAvailable(mmd))

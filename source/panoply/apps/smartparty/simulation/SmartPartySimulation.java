@@ -27,7 +27,7 @@ public class SmartPartySimulation implements Runnable {
 	static int VOTEMODE = 0;
 	static int FULLPREFMODE = 1;
 	static int PARTYMODE =  VOTEMODE;
-	static int NUMVOTES = 5;
+	static int NUMVOTES = 1;
 	
 	int numRooms;
 	int numGroups;
@@ -126,11 +126,12 @@ public class SmartPartySimulation implements Runnable {
 				//System.out.println(NUMGUESTS + ","+DYNAMISM+","+j);
 				for(int i = 0; i<PARTYLENGTH; i++) {
 					boolean playedSong = false;
-			
+					guests.runOneIter(); //update preferences, dynamics
+					 //select proxies
+					//voting should be handled here?
+					
 					while(!playedSong) {
-						guests.runOneIter(); //update preferences, dynamics
-											 //select proxies
-											//voting should be handled here?
+
 						MediaMetaData song = guests.pickSong();
 						//System.err.print("/");
 						if(guests.isMediaAvailable(song)) {
