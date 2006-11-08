@@ -29,6 +29,20 @@ public class SmartPartySimulation implements Runnable {
 	static int PARTYMODE =  VOTEMODE;
 	static int NUMVOTES = 1;
 	
+	//do we use separate artist pref vector?
+	static boolean USEARTISTINFO = false;
+	
+	//is vote proxying enabled?
+	static int PROXYINGON = 1;
+	static int PROXYCAP = 20;
+	
+	//is vote proxying coordinated?
+	static int COORDINATEPROXY = 0;
+	
+	//is vote proxying secure?
+	static int SECUREPROXYING = 0;
+	
+	
 	int numRooms;
 	int numGroups;
 	int occupiedGroupSlots = 0;
@@ -141,6 +155,7 @@ public class SmartPartySimulation implements Runnable {
 							playedSong = true;
 							//System.err.println("\\");
 						} else {
+							//System.out.println("Skipping song " + song);
 							//Media unavailable
 							guests.skipSong(song);
 							

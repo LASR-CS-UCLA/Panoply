@@ -168,6 +168,22 @@ public class GuestPool implements Runnable {
 					else rating = new Integer((int) r.getRating());
 					ratings.put(r,rating);
 				}
+				if(SmartPartySimulation.PROXYINGON==1) {
+					Vector<Guest> proxied = g.getProxied();
+					for(Guest p : proxied) {
+						for(int i = 0; i < (SmartPartySimulation.PROXYCAP < numVotes ? SmartPartySimulation.PROXYCAP : numVotes); i++) {
+							RatedContent r = p.prefVector.elementAt(i);
+							Integer rating = ratings.get(r);
+							//System.out.println("Proxy  suggests " + r);
+							if(rating!=null) {
+								//System.out.println("Entry in common");
+								rating+=r.getRating();
+							}
+							else rating = new Integer((int) r.getRating());
+							ratings.put(r,rating);
+						}
+					}
+				}
 			} else {
 					//System.out.println("Discounting inactive guest");
 			}
@@ -199,6 +215,7 @@ public class GuestPool implements Runnable {
 		
 		SortedVector<RatedContent> newVotes = new SortedVector<RatedContent>();
 		SortedVector<RatedContent> guestVote;
+		SortedVector<RatedContent> proxyVote;
 		Hashtable<RatedContent,Integer> ratings = new Hashtable<RatedContent,Integer>(); 	
 		
 		for( Guest g : guests) {
@@ -218,6 +235,20 @@ public class GuestPool implements Runnable {
 					//else rating = new Integer(SmartPartySimulation.NUMGUESTS*10-i);
 					ratings.put(r,rating);
 				}
+				if(SmartPartySimulation.PROXYINGON==1) {
+					proxyVote = g.getProxyVotes(communalPrefs);
+					for(int i = 0;i<proxyVote.size();i++) {
+						RatedContent r = proxyVote.elementAt(i);
+						Integer rating = ratings.get(r);
+						//System.out.println("Proxy vote : " + r.getName() + " is " + i + " (" + r.getRating()+")");
+						if(rating!=null) {
+							rating+=r.getRating();
+						}
+						else rating = new Integer((int) r.getRating());
+						ratings.put(r,rating);
+						}
+
+					}
 			} else {
 					//System.out.println("Discounting inactive guest");
 			}
@@ -259,12 +290,16 @@ public class GuestPool implements Runnable {
 	
 	
 	public MediaMetaData pickSong() {
+		/*
+		 * Vote if we're in that mode, otherwise just update the preference vector
+		 * 
+		 */
 		if(SmartPartySimulation.PARTYMODE == SmartPartySimulation.VOTEMODE) 
 			updateCommunalPrefsVote(SmartPartySimulation.NUMVOTES);
 		else updateCommunalPrefs();
 		
 		if(communalPrefs.size()==0) {
-			System.out.println("No prefs here, can't pick a song");
+			//System.out.println("No prefs here, can't pick a song");
 			return null;
 		}
 	
@@ -420,13 +455,13 @@ public class GuestPool implements Runnable {
 					for(int i = 0; i<guests.length;i++) {
 						if(!guests[i].isActive) {
 							int bestguest = 0;
-							int bestguestscore = 0;
+							double bestguestscore = 0;
 							boolean hasproxy = false;
 							Vector<Integer> ignorelist = new Vector<Integer>();
 							/* Each inactive node picks an active node to proxy for it. */
 							do {
 								for(int j = 0; j<guests.length;j++) {
-									int tempscore;
+									double tempscore;
 									if(guests[j].isActive) {
 										if(ignorelist.contains(new Integer(j))) continue;
 										tempscore = guests[i].evaluateProxy(guests[j]);
@@ -435,21 +470,19 @@ public class GuestPool implements Runnable {
 											bestguestscore = tempscore;
 										}
 									}
-									 /* The proxy takes a subset of the inactive node's prefs and 
-									 * temporarily adds it to it's own.*/
-									
-									hasproxy = guests[bestguest].requestProxy(guests[i]);
 									if(!hasproxy) ignorelist.add(bestguest);
 								}
+									/* The proxy takes a subset of the inactive node's prefs and 
+									 * temporarily adds it to it's own.*/
+									//System.out.println(guests[i].id + " requesting proxy from " + guests[bestguest].id + " with score " + bestguestscore);
+									hasproxy = guests[bestguest].requestProxy(guests[i]);
+								
 							} while(!hasproxy);
 							
 						}
 					}
 					 
-					/*
-					 * Vote if we're in that mode
-					 * 
-					 */
+				
 
 					
 				for(MediaMetaData mmd : pool.mediaCount.keySet()) {

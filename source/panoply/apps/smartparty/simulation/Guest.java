@@ -25,6 +25,10 @@ public class Guest  {
 	double totalRating = 0;
 	SortedVector<RatedContent> prefVector = new SortedVector<RatedContent>();
 	SortedVector<RatedContent> prefArtistVector = new SortedVector<RatedContent>();
+
+	SortedVector<RatedContent> proxyPrefVector = new SortedVector<RatedContent>();
+	SortedVector<RatedContent> proxyArtistVector = new SortedVector<RatedContent>();
+	
 	
 	Room currentRoom;
 	boolean isActive = true;
@@ -33,6 +37,7 @@ public class Guest  {
 	public int roundsAwake = 0;
 	public int roundsLeftAwake = 0;
 	public static double maxmin = 1024;
+	Vector<Guest> proxied = new Vector<Guest>();
 	
 	public Guest(int id, int numSongs) {
 		this.id = id;
@@ -110,6 +115,17 @@ public class Guest  {
 		return 0;
 	}
 
+	public double getProxyRating(String song) {
+		
+		int maxlim = SmartPartySimulation.PROXYCAP < prefVector.size() ? SmartPartySimulation.PROXYCAP : prefVector.size();
+		for(int i = 0;i<maxlim;i++) {
+			RatedContent rc = prefVector.elementAt(i);
+			if(rc.getName().equals(song))
+				return rc.getRating();
+		}
+		return 0;
+	}
+	
 	public RatedContent getArtistRating(MediaMetaData mmd) {
 		
 		for(RatedContent rc : prefArtistVector) {
@@ -129,6 +145,15 @@ public class Guest  {
 		return 0;
 	}
 	
+	public double getProxyArtistRating(String song) {
+		int maxlim = SmartPartySimulation.PROXYCAP < prefVector.size() ? SmartPartySimulation.PROXYCAP : prefVector.size();
+		for(int i = 0;i<maxlim;i++) {
+			RatedContent rc = prefArtistVector.elementAt(i);
+			if(rc.getName().equals(song.substring(0,song.indexOf('^')).trim()));
+				return rc.getRating();
+		}
+		return 0;
+	}
 	public void assignPrefs(GuestProfile profile) {
 		prefVector = new SortedVector<RatedContent>();
 		for(RatedContent rc : profile.sortedContentVec) {
@@ -173,7 +198,8 @@ public class Guest  {
 		//update prefs for this song
 		RatedContent rce = getRatedContent(song);
 		if(rce==null) {  
-			rce = getArtistRating(song);
+			if(SmartPartySimulation.USEARTISTINFO == true)
+				rce = getArtistRating(song);
 			if(rce!=null) { //we rated this artist, record the rating
 				double rating = rce.getRating();
 				//System.out.println("Guest " + id + " received sat of " + rating);
@@ -229,6 +255,10 @@ public class Guest  {
 		power.dischargeMinutes(SmartPartySimulation.SONGLENGTH);
 	}
 
+	public void resetProxy() {
+		proxied = new Vector<Guest>();
+	}
+	
 	public boolean isActive() {
 		return isActive;
 	}
@@ -238,14 +268,25 @@ public class Guest  {
 	}
 	
 
-	public int evaluateProxy(Guest compare) {
-		
-		return 0;
+	public double evaluateProxy(Guest compare) {
+		double proxyScore = 0;
+		double tempScore = 0;
+		for(int i = 0;i<10; i++) {
+			tempScore = compare.getRating(prefVector.elementAt(0).getName());
+			if(tempScore == 0)
+				tempScore = compare.getRating(prefVector.elementAt(0).getName());
+			proxyScore+= tempScore;
+		}
+		return proxyScore;
 	}
 	
-	public boolean requestProxy(Guest proxied) {
-		
+	public boolean requestProxy(Guest proxiedFor) {
+		proxied.add(proxiedFor);
 		return true;
+	}
+	
+	public Vector<Guest> getProxied() {
+		return proxied;
 	}
 	
 	public SortedVector<RatedContent> getVotes(SortedVector<RatedContent> candidates) {
@@ -254,7 +295,9 @@ public class Guest  {
 		for(RatedContent rc : candidates) {
 			
 			double myVote = getRating(rc.getName());
-			if(myVote==0) myVote = getArtistRating(rc.getName());
+			if(SmartPartySimulation.USEARTISTINFO)
+				if(myVote==0) myVote = getArtistRating(rc.getName());
+			
 			if(myVote>=0) {//Math.pow(GuestProfile.RATINGBASE,3)) {
 					voteVector.add(new RatedContent(rc.getName(),myVote));
 			} 
@@ -271,6 +314,29 @@ public class Guest  {
 		while(voteVector.size() > halfsize) 
 			voteVector.remove(halfsize);
 		*/
+		return voteVector;
+	}
+	
+	public SortedVector<RatedContent> getProxyVotes(SortedVector<RatedContent> candidates) {
+		SortedVector<RatedContent> voteVector = new SortedVector<RatedContent>();
+		
+		for(Guest g : proxied) {
+			double totalVote = 0;
+			for(RatedContent rc : candidates) {
+				double myVote = g.getProxyRating(rc.getName());
+				if(SmartPartySimulation.USEARTISTINFO)
+					if(myVote==0) myVote = g.getProxyArtistRating(rc.getName());
+				if(myVote>=0) {//Math.pow(GuestProfile.RATINGBASE,3)) {
+						voteVector.add(new RatedContent(rc.getName(),myVote));
+				} 
+				
+			}
+			for(RatedContent rc : voteVector) 
+				totalVote +=rc.getRating();
+			for(RatedContent rc : voteVector) 
+				rc.setRating(rc.getRating()*(10/totalVote));
+			
+		}
 		return voteVector;
 	}
 	
