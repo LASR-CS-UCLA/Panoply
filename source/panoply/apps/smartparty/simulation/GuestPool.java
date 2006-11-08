@@ -11,7 +11,6 @@ import java.util.Random;
 import java.util.Vector;
 import panoply.apps.smartparty.MediaMetaData;
 import panoply.apps.smartparty.RatedContent;
-import panoply.apps.smartparty.UserPair;
 import panoply.utils.SortedVector;
 import panoply.utils.Statistics;
 import panoply.utils.StatisticsException;
@@ -163,7 +162,7 @@ public class GuestPool implements Runnable {
 					Integer rating = ratings.get(r);
 					if(rating!=null) {
 						//System.out.println("Entry in common");
-						rating+=r.getRating();
+						rating+=(int) r.getRating();
 					}
 					else rating = new Integer((int) r.getRating());
 					ratings.put(r,rating);
@@ -177,7 +176,7 @@ public class GuestPool implements Runnable {
 							//System.out.println("Proxy  suggests " + r);
 							if(rating!=null) {
 								//System.out.println("Entry in common");
-								rating+=r.getRating();
+								rating+=(int) r.getRating();
 							}
 							else rating = new Integer((int) r.getRating());
 							ratings.put(r,rating);
