@@ -228,7 +228,7 @@ public class GuestPool implements Runnable {
 						//System.out.println("Entry in common");
 						//System.out.println(guestVote.size());
 						//rating+=(SmartPartySimulation.NUMGUESTS*10-i);
-						rating+=r.getRating();
+						rating+=(int) r.getRating();
 					}
 					else rating = new Integer((int) r.getRating());
 					//else rating = new Integer(SmartPartySimulation.NUMGUESTS*10-i);
@@ -241,7 +241,7 @@ public class GuestPool implements Runnable {
 						Integer rating = ratings.get(r);
 						//System.out.println("Proxy vote : " + r.getName() + " is " + i + " (" + r.getRating()+")");
 						if(rating!=null) {
-							rating+=r.getRating();
+							rating+=(int) r.getRating();
 						}
 						else rating = new Integer((int) r.getRating());
 						ratings.put(r,rating);
