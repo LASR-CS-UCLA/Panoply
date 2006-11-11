@@ -22,7 +22,7 @@ public class GuestProfile {
 	Hashtable<String,Double> titles;
 	String name;
 	public boolean inuse = false;
-	public static int RATINGBASE = 4;
+	public static int RATINGBASE = 2;
 	public static int fives = 0;
 	public static int fours = 0;
 	public static int threes = 0;

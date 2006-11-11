@@ -11,6 +11,7 @@ import java.util.Random;
 import java.util.Vector;
 import panoply.apps.smartparty.MediaMetaData;
 import panoply.apps.smartparty.RatedContent;
+import panoply.utils.GiniCoefficient;
 import panoply.utils.SortedVector;
 import panoply.utils.Statistics;
 import panoply.utils.StatisticsException;
@@ -72,6 +73,14 @@ public class GuestPool implements Runnable {
 
 		for(int i = 0; i<numGuests;i++) {
 			guests[i] = new Guest(i,SmartPartySimulation.NUMGUESTSONGS);
+		}
+		
+		if(SmartPartySimulation.STATICSLEEPRATE)
+			createStaticProfile(guests,SmartPartySimulation.DYNAMISM);
+		else
+			createActiveProfile(guests,SmartPartySimulation.DYNAMISM);
+		
+		for(int i = 0; i<numGuests;i++) {
 			
 			int j = rng.nextInt(entriesInDb);
 			while(guestList.get(j).inuse) {
@@ -90,7 +99,7 @@ public class GuestPool implements Runnable {
 		}
 		//int threshold = (int) Math.round(numGuests/4);
 		//int threshold = SmartPartySimulation.NUMGUESTS < 4 ? 0 : 1;
-		int threshold = 1;
+		int threshold = 0;
 		pool.cleanup(threshold);
 		
 		for(int i = 0; i<numGuests;i++) {
@@ -123,6 +132,169 @@ public class GuestPool implements Runnable {
 		
 	}
 	
+	void createStaticProfile(Guest []garray, double dynrate) {
+		for(int i = 0;i<garray.length;i++)
+			garray[i].sleepRate = dynrate;
+	}
+	
+	void createActiveProfile(Guest []garray, double dynrate) {
+		double gc = -1.0;
+		Vector<Double> rates = SmartPartySimulation.gActiveRates.get(dynrate);
+		if(rates==null) {
+			while(Math.round(gc*100) != Math.round(dynrate*100)) {
+				SortedVector<Double> vals = new SortedVector<Double>();
+				//System.out.println("GC is " + gc + ", looking for " + dynrate);
+				GiniCoefficient gcoef = new GiniCoefficient();
+				for(int i = 0;i<garray.length;i++) {
+					double num = rng.nextDouble();
+					gcoef.add(1.0-num);
+					garray[i].sleepRate = num;
+					//vals.add(num);
+					//System.out.println("Value " + num);
+				}
+
+				/*
+				garray[0].sleepRate = (1.0-vals.elementAt(0));
+				//System.out.println(garray[0].sleepRate);
+				gcoef.add(garray[0].sleepRate);
+				for(int i = 1;i<garray.length-1;i++) {
+					garray[i].sleepRate = (vals.elementAt(i)-vals.elementAt(i+1));
+					//System.out.println("Sleeprate: " + garray[i].sleepRate);
+					gcoef.add(garray[i].sleepRate);
+				}
+				garray[garray.length-1].sleepRate = (vals.elementAt(garray.length-1));
+				gcoef.add(garray[garray.length-1].sleepRate);
+				*/
+				try {
+				gc = gcoef.getCoef();
+				} catch (StatisticsException se) {se.printStackTrace();}
+			}
+			
+			rates = new Vector<Double>();
+			for(int i = 0;i<garray.length;i++) {
+				rates.add(garray[i].sleepRate);
+			}
+			SmartPartySimulation.gActiveRates.put(dynrate,rates);
+		} else {
+			for(int i = 0;i<garray.length;i++) {
+				garray[i].sleepRate = rates.elementAt(i);
+			}
+			
+		}
+	}
+
+	void updateCommunalPrefsMaxHybrid() {
+		boolean guestRated = false;
+		communalPrefs = new SortedVector<RatedContent>();
+		
+		MediaMetaData winner = null;
+		double bestScore = -1;
+		for(MediaMetaData mmd : pool.mediaMetaData) {
+			guestRated = false;
+			double rating = 0;
+			double ratingSum = 0;
+			boolean skip = true;
+			for(Guest g: guests) {
+				RatedContent test = g.getRatedContent(mmd);
+				if(test!=null && test.getRating()>=2) {
+					if(winner==null) winner=mmd;
+					skip = false;
+					break;
+				}
+			}
+			if(skip) continue;
+			GiniCoefficient gc = new GiniCoefficient();
+			for( Guest g : guests) {
+				
+				if(g.isActive()) {
+					RatedContent rc = g.getRatedContent(mmd);
+					if(rc!=null){ //if guest has rated this content
+						rating = rc.getRating();
+						ratingSum+=rating;
+						
+						gc.add(g.getTotalRating()+rating);
+						//rating += rc.getRating() > 0 ? 1 : (rc.getRating() == 0 ? 0 : -1);
+						//rating += rc.getRating() > 4 ? 2 : rc.getRating() > 3 ? 1 : 0;
+						//rating += rc.getRating() <3 ? -1 : 0; 
+					} else {
+						gc.add(g.getTotalRating());
+					}
+						
+				} else {
+					System.out.println("Discounting inactive guest");
+				}
+			}
+				try {
+				double tempScore = (1+SmartPartySimulation.HYBRIDWEIGHT*ratingSum)*(1.0-gc.getCoef());
+				
+				if(tempScore>bestScore) {
+					//System.out.println(tempScore + ","  + gc.average() + "," + gc.sum() + "," + gc.samples() + "," + gc.getCoef());
+					winner = mmd;
+					bestScore = tempScore;
+				}
+				} catch (StatisticsException se) {se.printStackTrace(); }
+			
+		}
+		//System.out.println("Best GC: " + bestScore);
+			if(winner!=null)
+				communalPrefs.add(new RatedContent(winner.getFilename(),bestScore));
+	}
+
+	
+	void updateCommunalPrefsMaxFair() {
+		boolean guestRated = false;
+		communalPrefs = new SortedVector<RatedContent>();
+		
+		MediaMetaData winner = null;
+		double bestScore = 1000;
+		for(MediaMetaData mmd : pool.mediaMetaData) {
+			guestRated = false;
+			double rating = 0;
+			boolean skip = true;
+			for(Guest g: guests) {
+				RatedContent test = g.getRatedContent(mmd);
+				if(test!=null && test.getRating()>=2) {
+					if(winner==null) winner=mmd;
+					skip = false;
+					break;
+				}
+			}
+			if(skip) continue;
+			GiniCoefficient gc = new GiniCoefficient();
+			for( Guest g : guests) {
+				
+				if(g.isActive()) {
+					RatedContent rc = g.getRatedContent(mmd);
+					if(rc!=null){ //if guest has rated this content
+						rating = rc.getRating();
+						
+						
+						gc.add(g.getTotalRating()+rating);
+						//rating += rc.getRating() > 0 ? 1 : (rc.getRating() == 0 ? 0 : -1);
+						//rating += rc.getRating() > 4 ? 2 : rc.getRating() > 3 ? 1 : 0;
+						//rating += rc.getRating() <3 ? -1 : 0; 
+					} else {
+						gc.add(g.getTotalRating());
+					}
+						
+				} else {
+					System.out.println("Discounting inactive guest");
+				}
+			}
+				try {
+				double tempScore = gc.getCoef();
+		//		System.out.println(tempScore + ","  + gc.average() + "," + gc.sum() + "," + gc.samples());
+				if(tempScore<bestScore) {
+					winner = mmd;
+					bestScore = tempScore;
+				}
+				} catch (StatisticsException se) {se.printStackTrace(); }
+			
+		}
+		//System.out.println("Best GC: " + bestScore);
+			if(winner!=null)
+				communalPrefs.add(new RatedContent(winner.getFilename(),bestScore));
+	}
 	
 	void updateCommunalPrefs() {
 		boolean guestRated = false;
@@ -158,7 +330,7 @@ public class GuestPool implements Runnable {
 				//System.out.println("Guest " + g.id + " is active.");
 				for(int i = 0; i<numVotes; i++) {
 					RatedContent r = g.prefVector.elementAt(i);
-					//System.out.println("Guest " + g.id + " suggests " + r);
+					System.out.println("Guest " + g.id + " suggests " + r);
 					Integer rating = ratings.get(r);
 					if(rating!=null) {
 						//System.out.println("Entry in common");
@@ -173,7 +345,7 @@ public class GuestPool implements Runnable {
 						for(int i = 0; i < (SmartPartySimulation.PROXYCAP < numVotes ? SmartPartySimulation.PROXYCAP : numVotes); i++) {
 							RatedContent r = p.prefVector.elementAt(i);
 							Integer rating = ratings.get(r);
-							//System.out.println("Proxy  suggests " + r);
+							System.out.println("Proxy  suggests " + r);
 							if(rating!=null) {
 								//System.out.println("Entry in common");
 								rating+=(int) r.getRating();
@@ -196,7 +368,7 @@ public class GuestPool implements Runnable {
 	//	while(communalPrefs.size()>1)
 		int lastsize = 0;
 		boolean prune = false;
-		while(communalPrefs.size()>2) {
+		while(communalPrefs.size()>1) {
 			if(communalPrefs.size() == lastsize) {
 				prune = true;  
 			} else {
@@ -215,35 +387,35 @@ public class GuestPool implements Runnable {
 		SortedVector<RatedContent> newVotes = new SortedVector<RatedContent>();
 		SortedVector<RatedContent> guestVote;
 		SortedVector<RatedContent> proxyVote;
-		Hashtable<RatedContent,Integer> ratings = new Hashtable<RatedContent,Integer>(); 	
+		Hashtable<RatedContent,Double> ratings = new Hashtable<RatedContent,Double>(); 	
 		
 		for( Guest g : guests) {
 			if(g.isActive()) {
 				guestVote = g.getVotes(communalPrefs);
 				for(int i = 0;i<guestVote.size();i++) {
 					RatedContent r = guestVote.elementAt(i);
-					Integer rating = ratings.get(r);
-					//System.out.println("Guest " + g.id + " vote : " + r.getName() + " is " + i + " (" + r.getRating()+")");
+					Double rating = ratings.get(r);
+					System.out.println("Guest " + g.id + " vote : " + r.getName() + " is " + i + " (" + r.getRating()+")");
 					if(rating!=null) {
 						//System.out.println("Entry in common");
 						//System.out.println(guestVote.size());
 						//rating+=(SmartPartySimulation.NUMGUESTS*10-i);
-						rating+=(int) r.getRating();
+						rating+=r.getRating();
 					}
-					else rating = new Integer((int) r.getRating());
+					else rating =r.getRating();
 					//else rating = new Integer(SmartPartySimulation.NUMGUESTS*10-i);
 					ratings.put(r,rating);
 				}
 				if(SmartPartySimulation.PROXYINGON==1) {
-					proxyVote = g.getProxyVotes(communalPrefs);
+					proxyVote = g.getProxyVotes(communalPrefs,guestVote);
 					for(int i = 0;i<proxyVote.size();i++) {
 						RatedContent r = proxyVote.elementAt(i);
-						Integer rating = ratings.get(r);
-						//System.out.println("Proxy vote : " + r.getName() + " is " + i + " (" + r.getRating()+")");
+						Double rating = ratings.get(r);
+						System.out.println("Proxy vote : " + r.getName() + " is " + i + " (" + r.getRating()+")");
 						if(rating!=null) {
-							rating+=(int) r.getRating();
+							rating+=r.getRating();
 						}
-						else rating = new Integer((int) r.getRating());
+						else rating = r.getRating();
 						ratings.put(r,rating);
 						}
 
@@ -295,7 +467,12 @@ public class GuestPool implements Runnable {
 		 */
 		if(SmartPartySimulation.PARTYMODE == SmartPartySimulation.VOTEMODE) 
 			updateCommunalPrefsVote(SmartPartySimulation.NUMVOTES);
-		else updateCommunalPrefs();
+		else if(SmartPartySimulation.PARTYMODE == SmartPartySimulation.MAXSAT)
+			updateCommunalPrefs();
+		else if(SmartPartySimulation.PARTYMODE == SmartPartySimulation.MAXFAIR)
+			updateCommunalPrefsMaxFair();
+		else if(SmartPartySimulation.PARTYMODE == SmartPartySimulation.MAXHYBRID)
+			updateCommunalPrefsMaxHybrid();
 		
 		if(communalPrefs.size()==0) {
 			//System.out.println("No prefs here, can't pick a song");
@@ -328,10 +505,10 @@ public class GuestPool implements Runnable {
 	}
 	
 	public void playSong(MediaMetaData song) {
-		double ratingSum = 0;
-		int currentGuest = -1;
+		
+		
 		double currentMinPow = 1000000;
-		if(song == null) return;
+		
 		//iterate through guests and find song
 		synchronized(guests) {
 			/*
@@ -347,13 +524,7 @@ public class GuestPool implements Runnable {
 		*/
 		//iterate through guests and update preferences, record happiness along the way
 		for(int i = 0; i<guests.length;i++) {
-			RatedContent rc = guests[i].getRatedContent(song);
 			
-			if(rc!=null) {
-				//System.out.println("Guest " + i + " receives sat of : " + rc.getRating());
-				ratingSum += rc.getRating();// > 0 ? 1 : (rc.getRating() == 0 ? 0 : -1);
-				
-			}
 			guests[i].heardSong(song);
 			}
 		}
@@ -392,15 +563,10 @@ public class GuestPool implements Runnable {
 	}
 
 
-	public Statistics getRatingInfo(int guest) {
-		Statistics stats = new Statistics();
-		double totalRating = 0;
-		double currRating = 0;
-			currRating = guests[guest].getTotalRating();
-			totalRating+= currRating;
-			stats.add(currRating);
+	public double getRatingInfo(int guest) {
 		
-		return stats;
+		return guests[guest].getTotalRating();
+		
 	}
 	
 	public Statistics getRatingInfo() {
@@ -442,7 +608,9 @@ public class GuestPool implements Runnable {
 			synchronized(guests) {
 				if(++currRound>=maxRounds) currRound=0;
 					for(int i = 0; i<guests.length;i++) {
-						if(rng.nextDouble()<SmartPartySimulation.DYNAMISM) { 
+						guests[i].resetProxy(); //reset proxy status
+						//if(rng.nextDouble()<SmartPartySimulation.DYNAMISM) { 
+						if(rng.nextDouble()<guests[i].sleepRate) {
 							guests[i].setActive(false);
 						} else guests[i].setActive(true);
 					}
@@ -452,16 +620,16 @@ public class GuestPool implements Runnable {
 					 * 
 					 * Iterate through inactive nodes*/
 					for(int i = 0; i<guests.length;i++) {
-						if(!guests[i].isActive) {
-							int bestguest = 0;
-							double bestguestscore = 0;
+						if(!guests[i].isActive()) {
+							int bestguest = -1;
+							double bestguestscore = -1;
 							boolean hasproxy = false;
 							Vector<Integer> ignorelist = new Vector<Integer>();
 							/* Each inactive node picks an active node to proxy for it. */
 							do {
 								for(int j = 0; j<guests.length;j++) {
 									double tempscore;
-									if(guests[j].isActive) {
+									if(guests[j].isActive()) {
 										if(ignorelist.contains(new Integer(j))) continue;
 										tempscore = guests[i].evaluateProxy(guests[j]);
 										if(tempscore>bestguestscore) {
@@ -469,12 +637,15 @@ public class GuestPool implements Runnable {
 											bestguestscore = tempscore;
 										}
 									}
-									if(!hasproxy) ignorelist.add(bestguest);
+								
 								}
 									/* The proxy takes a subset of the inactive node's prefs and 
 									 * temporarily adds it to it's own.*/
 									//System.out.println(guests[i].id + " requesting proxy from " + guests[bestguest].id + " with score " + bestguestscore);
+									if(bestguest!=-1) {
 									hasproxy = guests[bestguest].requestProxy(guests[i]);
+									if(!hasproxy) ignorelist.add(bestguest);
+									} else hasproxy = true; //can't find anyone, exit loop
 								
 							} while(!hasproxy);
 							

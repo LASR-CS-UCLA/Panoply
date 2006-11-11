@@ -15,7 +15,7 @@ import panoply.apps.smartparty.RatedContent;
 import panoply.utils.SortedVector;
 
 public class Guest  {
-	public static double PREFDECAYRATE = 0.95; //0.95;
+	public static double PREFDECAYRATE = 1;//0.95;
 	
 	Vector<MediaMetaData> songs;
 	GuestPower power = new GuestPower();
@@ -32,6 +32,7 @@ public class Guest  {
 	
 	Room currentRoom;
 	boolean isActive = true;
+	public double sleepRate = 0.0;
 	public int sleepRounds = 0;
 	public int roundsLeftToSleep = 0;
 	public int roundsAwake = 0;
@@ -146,7 +147,7 @@ public class Guest  {
 	}
 	
 	public double getProxyArtistRating(String song) {
-		int maxlim = SmartPartySimulation.PROXYCAP < prefVector.size() ? SmartPartySimulation.PROXYCAP : prefVector.size();
+		int maxlim = SmartPartySimulation.PROXYCAP < prefArtistVector.size() ? SmartPartySimulation.PROXYCAP : prefArtistVector.size();
 		for(int i = 0;i<maxlim;i++) {
 			RatedContent rc = prefArtistVector.elementAt(i);
 			if(rc.getName().equals(song.substring(0,song.indexOf('^')).trim()));
@@ -195,6 +196,19 @@ public class Guest  {
 	}
 	
 	public void heardSong(MediaMetaData song) {
+		
+		if(song == null) {
+			//update prefs for all other songs
+			for(RatedContent rc : prefVector) {
+				rc.updateDecay(PREFDECAYRATE);
+			}
+			prefVector.reSort();
+			if(isActive) stayAwakeForSong(); //if we're active, discharge power
+			return;
+		}
+		
+		//song isn't null, so record rating
+		
 		//update prefs for this song
 		RatedContent rce = getRatedContent(song);
 		if(rce==null) {  
@@ -202,13 +216,14 @@ public class Guest  {
 				rce = getArtistRating(song);
 			if(rce!=null) { //we rated this artist, record the rating
 				double rating = rce.getRating();
-				//System.out.println("Guest " + id + " received sat of " + rating);
+				System.out.println("Guest " + id + " received sat of " + rating);
 				totalRating += rating;// > 0 ? 1 : (rating == 0 ? 0 : -1);*/
 				//create entry for this song so we can decay it properly
 					RatedContent rc = new RatedContent(song.getFilename(),rating);
 					rc.setDecay(Math.pow(GuestProfile.RATINGBASE,5)+PREFDECAYRATE);
 					prefVector.add(rc);
 			} else {
+				System.out.println("Guest " + id + " received sat of " + 0);
 				RatedContent rc = new RatedContent(song.getFilename(),0);
 				rc.setDecay(Math.pow(GuestProfile.RATINGBASE,5)+PREFDECAYRATE);
 				prefVector.add(rc);
@@ -217,7 +232,7 @@ public class Guest  {
 		}
 		else {
 			double rating = rce.getRating();
-			//System.out.println("Guest " + id + " received sat of " + rating);
+			System.out.println("Guest " + id + " received sat of " + rating);
 			totalRating += rating;// > 0 ? 1 : (rating == 0 ? 0 : -1);
 			rce.setDecay(Math.pow(GuestProfile.RATINGBASE,5)+PREFDECAYRATE);
 			//rce.setDecay(Math.pow(GuestProfile.RATINGBASE,5)+Math.abs(rce.getRating()));
@@ -298,15 +313,23 @@ public class Guest  {
 			if(SmartPartySimulation.USEARTISTINFO)
 				if(myVote==0) myVote = getArtistRating(rc.getName());
 			
-			if(myVote>=0) {//Math.pow(GuestProfile.RATINGBASE,3)) {
+			if(myVote>0) {//Math.pow(GuestProfile.RATINGBASE,3)) {
 					voteVector.add(new RatedContent(rc.getName(),myVote));
 			} 
 			
 		}
+
 		for(RatedContent rc : voteVector) 
 			totalVote +=rc.getRating();
 		for(RatedContent rc : voteVector) 
 			rc.setRating(rc.getRating()*(10/totalVote));
+
+		
+		//what happens if we haven't voted for anything?
+		//no positive rankings possible, thus we need to vote for whatever
+		//maximizes our happiness -- zeros are better than negatives
+		
+		
 		
 		/*
 		int halfsize = voteVector.size()/2;
@@ -317,24 +340,42 @@ public class Guest  {
 		return voteVector;
 	}
 	
-	public SortedVector<RatedContent> getProxyVotes(SortedVector<RatedContent> candidates) {
+	public SortedVector<RatedContent> getProxyVotes(SortedVector<RatedContent> candidates, 
+													SortedVector<RatedContent> guestVote) {
 		SortedVector<RatedContent> voteVector = new SortedVector<RatedContent>();
 		
 		for(Guest g : proxied) {
+			SortedVector<RatedContent> proxyVote = new SortedVector<RatedContent>();
 			double totalVote = 0;
 			for(RatedContent rc : candidates) {
 				double myVote = g.getProxyRating(rc.getName());
 				if(SmartPartySimulation.USEARTISTINFO)
 					if(myVote==0) myVote = g.getProxyArtistRating(rc.getName());
-				if(myVote>=0) {//Math.pow(GuestProfile.RATINGBASE,3)) {
-						voteVector.add(new RatedContent(rc.getName(),myVote));
+				if(myVote>0) {//Math.pow(GuestProfile.RATINGBASE,3)) { 
+						System.out.println("Proxy "+ SmartPartySimulation.DYNAMISM +" for " + g.id + " vote: " + rc);
+						proxyVote.add(new RatedContent(rc.getName(),myVote));
 				} 
 				
 			}
-			for(RatedContent rc : voteVector) 
+			
+			/*
+			if(proxyVote.size() == 0) { //no votes, so vote for anything that is >=0
+				for(RatedContent rc : candidates) {
+					double myVote = g.getProxyRating(rc.getName());
+					if(SmartPartySimulation.USEARTISTINFO)
+						if(myVote>=0)
+							proxyVote.add(new RatedContent(rc.getName(),1));
+					} 
+					
+				}
+			*/
+			
+			for(RatedContent rc : proxyVote) 
 				totalVote +=rc.getRating();
-			for(RatedContent rc : voteVector) 
+			for(RatedContent rc : proxyVote) { 
 				rc.setRating(rc.getRating()*(10/totalVote));
+				voteVector.add(rc);
+			}
 			
 		}
 		return voteVector;

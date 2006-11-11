@@ -3,9 +3,11 @@ package panoply.apps.smartparty.simulation;
 import java.io.BufferedWriter;
 import java.io.FileOutputStream;
 import java.io.FileWriter;
+import java.util.Hashtable;
 import java.util.Random;
 import java.util.Vector;
 import panoply.apps.smartparty.MediaMetaData;
+import panoply.utils.GiniCoefficient;
 import panoply.utils.SortedVector;
 import panoply.utils.Statistics;
 import panoply.utils.StatisticsException;
@@ -18,23 +20,35 @@ public class SmartPartySimulation implements Runnable {
 	static int SONGLENGTH = 3;
 	static int PARTYLENGTH = 30; //number of songs in a party
 	static double DYNAMISM = 0;
-	static int ITERATIONS = 50;
+	static int ITERATIONS = 300;
 	static double DYNINCR = 0.05;
-	static int MAXGUESTS = 8;
-	static int MINGUESTS = 8;
+	static double DIBEGIN = 0.60;
+	static double MAXDI = 0.60;
+	static int MAXGUESTS = 4;
+	static int MINGUESTS = 4;
 	static int GUESTINCR = 5;
 	static boolean isRunning = true;
+	
 	static int VOTEMODE = 0;
-	static int FULLPREFMODE = 1;
-	static int PARTYMODE =  VOTEMODE;
+	static int MAXSAT = 1;
+	static int MAXFAIR = 2;
+	static int MAXHYBRID = 3;
+	
+	static int PARTYMODE = VOTEMODE;
+	
+	static double HYBRIDWEIGHT = 0.003;
+	
 	static int NUMVOTES = 1;
+	
+	//sleep rate is statically defined
+	static boolean STATICSLEEPRATE = true;
 	
 	//do we use separate artist pref vector?
 	static boolean USEARTISTINFO = false;
 	
 	//is vote proxying enabled?
 	static int PROXYINGON = 1;
-	static int PROXYCAP = 20;
+	static int PROXYCAP = 10;
 	
 	//is vote proxying coordinated?
 	static int COORDINATEPROXY = 0;
@@ -43,6 +57,7 @@ public class SmartPartySimulation implements Runnable {
 	static int SECUREPROXYING = 0;
 	
 	
+	static Hashtable<Double,Vector<Double>> gActiveRates = new Hashtable<Double,Vector<Double>>();
 	int numRooms;
 	int numGroups;
 	int occupiedGroupSlots = 0;
@@ -62,6 +77,8 @@ public class SmartPartySimulation implements Runnable {
 	Vector<Double>[] rsresults;
 	Vector<Double>[] presults;
 	Vector<Double>[] aresults;
+	
+	Vector<Double>[] gcresults;
 	
 	public SmartPartySimulation(int numberOfGuests, double dynamism) {
 		//initialize();
@@ -97,8 +114,10 @@ public class SmartPartySimulation implements Runnable {
 			presults[i] = new Vector<Double>();
 		}
 		aresults = new Vector[(int) (1/DYNINCR)];
+		gcresults = new Vector[(int) (1/DYNINCR)];
 		for(int i = 0; i<1/DYNINCR; i++) {
 			aresults[i] = new Vector<Double>();
+			gcresults[i] = new Vector<Double>();
 		}
 	}
 	
@@ -118,7 +137,7 @@ public class SmartPartySimulation implements Runnable {
 	public void run() {
 	for(int numGuests = MINGUESTS; numGuests<=MAXGUESTS; numGuests+=GUESTINCR) {
 		System.err.print(numGuests+ " ");
-		for(int dyn = 0; dyn<1/DYNINCR;dyn++) {
+		for(int dyn = (int) (DIBEGIN/DYNINCR); dyn<MAXDI/DYNINCR;dyn++) {
 			NUMGUESTS = numGuests;
 			DYNAMISM = dyn*DYNINCR;
 			
@@ -129,6 +148,8 @@ public class SmartPartySimulation implements Runnable {
 			Statistics maxRatingStats = new Statistics();
 			Statistics sumRatingStats = new Statistics();
 			Statistics availabilityStats = new Statistics();
+			Statistics gcStats = new Statistics();
+			
 			System.err.print(DYNAMISM+":");
 			for(int j = 0; j<ITERATIONS;j++) {
 				System.err.print(".");
@@ -137,6 +158,8 @@ public class SmartPartySimulation implements Runnable {
 					//System.out.println("initialization failed ");
 				}
 		
+				for(int i = 0 ; i<NUMGUESTS;i++) 
+					System.out.println("MaxRating for guest " + i + " is " + guests.guests[i].prefVector.elementAt(0).getRating());
 				//System.out.println(NUMGUESTS + ","+DYNAMISM+","+j);
 				for(int i = 0; i<PARTYLENGTH; i++) {
 					boolean playedSong = false;
@@ -149,13 +172,13 @@ public class SmartPartySimulation implements Runnable {
 						MediaMetaData song = guests.pickSong();
 						//System.err.print("/");
 						if(guests.isMediaAvailable(song)) {
-							//System.out.println("Playing song " + song);
+							System.out.println("Playing song " + song);
 							//Media available
 							guests.playSong(song);
 							playedSong = true;
 							//System.err.println("\\");
 						} else {
-							//System.out.println("Skipping song " + song);
+							System.out.println("Skipping song " + song);
 							//Media unavailable
 							guests.skipSong(song);
 							
@@ -174,6 +197,16 @@ public class SmartPartySimulation implements Runnable {
 					sumRatingStats.add(guestRating.sum());
 					availabilityStats.add(guests.getAvailabilityInfo().average()/guests.songCount);
 					//System.out.println(numGuests +","+dyn*DYNINCR+","+j+","+guests.getRatingInfo().average());
+					
+					//Record the GiniCoefficient
+					GiniCoefficient gc = new GiniCoefficient();
+					for(int i = 0; i<numGuests;i++) {
+						//System.out.println("Guest " + i + " total sat: " + guests.getRatingInfo(i));
+						gc.add(guests.getRatingInfo(i));
+					}
+					System.out.println("Party GC: " + gc.getCoef());
+					gcStats.add(gc.getCoef());
+					
 				} catch (StatisticsException se ) {
 					se.printStackTrace();
 				}
@@ -195,6 +228,7 @@ public class SmartPartySimulation implements Runnable {
 				rsresults[dyn].add(sumRatingStats.average());
 				aresults[dyn].add(availabilityStats.average()/guests.songCount);
 				presults[dyn].add(powerStats.average());
+				gcresults[dyn].add(gcStats.median());
 			} catch (StatisticsException se ) {
 				se.printStackTrace();
 			}
@@ -210,8 +244,10 @@ public class SmartPartySimulation implements Runnable {
 	FileWriter rmw = new FileWriter(fileprefix+"-rating-med");
 	FileWriter rsw = new FileWriter(fileprefix+"-rating-sum");
 	FileWriter pw = new FileWriter(fileprefix+"-power");
+	FileWriter gcw = new FileWriter(fileprefix+"-gc");
 	rw.write("#" + "Iterations: " + ITERATIONS +", DynIncr: " + DYNINCR + ", MinGuests: "+MINGUESTS +", MaxGuests: "+MAXGUESTS+", GuestIncr: "+GUESTINCR+", PartyLength: "+PARTYLENGTH+"\n");
-	for(int i = 0 ; i<1/DYNINCR; i++) {
+	rw.write("# Proxying on: " + PROXYINGON + " Decay Rate: " + Guest.PREFDECAYRATE + " UseArtistInfo: " + USEARTISTINFO + "\n");
+	for(int i = (int) (DIBEGIN/DYNINCR) ; i<MAXDI/DYNINCR; i++) {
 		aw.write(i*DYNINCR + " ");
 		rw.write(i*DYNINCR + " ");
 		rxw.write(i*DYNINCR + " ");
@@ -219,6 +255,7 @@ public class SmartPartySimulation implements Runnable {
 		rmw.write(i*DYNINCR + " ");
 		rsw.write(i*DYNINCR + " ");
 		pw.write(i*DYNINCR + " ");
+		gcw.write(i*DYNINCR + " ");
 		for(int c = 0; c<aresults[i].size();c++) {
 			aw.write(aresults[i].elementAt(c) + " ");
 			rw.write(rresults[i].elementAt(c) + " " + rresultssd[i].elementAt(c));
@@ -227,6 +264,7 @@ public class SmartPartySimulation implements Runnable {
 			rmw.write(rmresults[i].elementAt(c)+ " ");
 			rsw.write(rsresults[i].elementAt(c) + " ");
 			pw.write(presults[i].elementAt(c) + " ");
+			gcw.write(gcresults[i].elementAt(c) + " ");
 		}
 		aw.write("\n");
 		rw.write("\n");
@@ -235,6 +273,7 @@ public class SmartPartySimulation implements Runnable {
 		rmw.write("\n");
 		rsw.write("\n");
 		pw.write("\n");
+		gcw.write("\n");
 	}
 	aw.close();
 	rw.close();
@@ -243,6 +282,7 @@ public class SmartPartySimulation implements Runnable {
 	rmw.close();
 	rsw.close();
 	pw.close();
+	gcw.close();
 	} catch (Exception e) {
 		e.printStackTrace();
 	}
