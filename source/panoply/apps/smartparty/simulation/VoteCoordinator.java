@@ -1,0 +1,71 @@
+package panoply.apps.smartparty.simulation;
+
+import java.util.Vector;
+
+public class VoteCoordinator extends Guest {
+	Vector<Guest> guests = new Vector<Guest>();
+	Vector<String> goals = new Vector<String>();
+	
+	public VoteCoordinator(Guest g) {
+		super(-1,0);
+		g.clearVCS();
+		g.setVCS(this);
+		g.setHasVCS(true);
+		guests.add(g);
+		double maxScore = g.prefArtistVector.elementAt(0).getRating();
+		goals.add(g.prefArtistVector.elementAt(0).getName());
+		double threshold = g.getAttractThreshold();
+		for( int i = 1; i< g.prefArtistVector.size(); i++) {
+			if(g.prefArtistVector.elementAt(i).getRating()>=maxScore)
+				goals.add(g.prefArtistVector.elementAt(i).getName());
+		}
+		while(goals.size() < 7) {
+			for( int i = 1; i< g.prefArtistVector.size(); i++) {
+				if(g.prefArtistVector.elementAt(i).getRating()<maxScore && !goals.contains(g.prefArtistVector.elementAt(i).getName())) {
+					goals.add(g.prefArtistVector.elementAt(i).getName());
+					break;
+				}
+			}	
+		}
+		
+		for(int j=0;j<goals.size();j++)
+			System.out.println("Goals for VC : " + goals.elementAt(j));
+	}
+	
+	public void add(Guest g) {
+		if(g.hasVCS()) {
+			g.clearVCS();
+			g.setVCS(this);
+			guests.add(g);
+			g.setHasVCS(true);
+		} else {
+			g.clearVCS();
+			g.setVCS(this);
+			guests.add(g);
+			g.setHasVCS(true);
+		}
+	}
+
+	public void remove(Guest g) {
+		if(guests.contains(g)) guests.remove(g);
+	}
+	
+	public double calculateAttraction(Guest g) {
+		double result = 0;
+		for(int i = 0; i<goals.size();i++) {
+			double ar = g.getArtistRating(goals.elementAt(i)+"^");
+			System.out.println("Guest " + g.id + "'s  rating for " + goals.elementAt(i) + " is " + ar);
+			result+= ar;
+		}
+		//System.out.println(result + "," + goals.size());
+		return result/goals.size();
+	}
+	
+	public boolean contains(String song) {
+		String artist = song.substring(0,song.indexOf('^'));
+		//System.out.println("Checking " + artist + ": " + goals.contains(artist));
+		if(goals.contains(artist)) return true;
+		return false;
+	}
+
+}

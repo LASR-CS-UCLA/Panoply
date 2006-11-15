@@ -15,7 +15,7 @@ import panoply.apps.smartparty.RatedContent;
 import panoply.utils.SortedVector;
 
 public class Guest  {
-	public static double PREFDECAYRATE = 1;//0.95;
+	public static double PREFDECAYRATE = 1.0;//0.95;
 	
 	Vector<MediaMetaData> songs;
 	GuestPower power = new GuestPower();
@@ -23,9 +23,13 @@ public class Guest  {
 	int id;
 	int numsongs;
 	double totalRating = 0;
+	boolean hasVCS = false;
+	VoteCoordinator vcs = null;
 	SortedVector<RatedContent> prefVector = new SortedVector<RatedContent>();
 	SortedVector<RatedContent> prefArtistVector = new SortedVector<RatedContent>();
-
+	Hashtable<RatedContent,RatedContent> prefHash = new Hashtable<RatedContent,RatedContent>();
+	Hashtable<RatedContent,RatedContent> prefArtistHash = new Hashtable<RatedContent,RatedContent>();
+	
 	SortedVector<RatedContent> proxyPrefVector = new SortedVector<RatedContent>();
 	SortedVector<RatedContent> proxyArtistVector = new SortedVector<RatedContent>();
 	
@@ -131,7 +135,7 @@ public class Guest  {
 		
 		for(RatedContent rc : prefArtistVector) {
 			String fname = mmd.getFilename();
-			if(rc.getName().equals(fname.substring(0,fname.indexOf('^')).trim()));
+			if(rc.getName().equals(fname.substring(0,fname.indexOf('^')).trim()))
 				return rc;
 		}
 		return null;
@@ -139,8 +143,8 @@ public class Guest  {
 	
 	public double getArtistRating(String song) {
 		
-		for(RatedContent rc : prefArtistVector) {;
-			if(rc.getName().equals(song.substring(0,song.indexOf('^')).trim()));
+		for(RatedContent rc : prefArtistVector) {
+			if(rc.getName().equals(song.substring(0,song.indexOf('^')).trim()))
 				return rc.getRating();
 		}
 		return 0;
@@ -150,7 +154,7 @@ public class Guest  {
 		int maxlim = SmartPartySimulation.PROXYCAP < prefArtistVector.size() ? SmartPartySimulation.PROXYCAP : prefArtistVector.size();
 		for(int i = 0;i<maxlim;i++) {
 			RatedContent rc = prefArtistVector.elementAt(i);
-			if(rc.getName().equals(song.substring(0,song.indexOf('^')).trim()));
+			if(rc.getName().equals(song.substring(0,song.indexOf('^')).trim()))
 				return rc.getRating();
 		}
 		return 0;
@@ -380,7 +384,72 @@ public class Guest  {
 		}
 		return voteVector;
 	}
+
+	public boolean hasVCS() {
+		if(vcs!=null) return true;
+		else return false;
+	}
+
+	public void setHasVCS(boolean hasVCS) {
+		this.hasVCS = hasVCS;
+	}
 	
+	public void clearVCS() {
+		if(vcs!=null) {
+			vcs.remove(this);
+		}
+		vcs = null;
+	}
+	
+	public void setVCS(VoteCoordinator vc) {
+		vcs = vc;
+	}
+	
+	public double getAttract() {
+		if(vcs!=null) return vcs.calculateAttraction(this);
+		else return 0.0;
+	}
+
+	public double getAttractThreshold() {
+		double result = 0;
+		Vector<Double> satDensity = new Vector<Double>();
+		satDensity.setSize(5);
+		Vector<Double> thresholds = new Vector<Double>();
+		thresholds.setSize(5);
+		double currthreshold = 1000000;
+		int currSatElem = -1;
+		for(int i = 0;i<prefArtistVector.size();i++) {
+			RatedContent rc = prefArtistVector.elementAt(i);
+			if(rc.getRating()<currthreshold) {
+				currSatElem++;
+				thresholds.set(currSatElem,rc.getRating());
+				currthreshold = rc.getRating();
+				
+			}
+			if(satDensity.elementAt(currSatElem)==null) satDensity.set(currSatElem,rc.getRating());
+			else {
+				Double d = satDensity.elementAt(currSatElem);
+				d += rc.getRating();
+				satDensity.set(currSatElem,d);
+			}
+			
+			
+		}
+		
+		/*
+		for(int i = 0; i<satDensity.size();i++) {
+			
+			System.out.println("Sat Density " + thresholds.elementAt(i) + ": " +  satDensity.elementAt(i));
+		}*/
+		
+/*		if(thresholds.elementAt(2)==null) {
+			if(thresholds.elementAt(1)==null) {
+				return 0;
+			} else return (thresholds.elementAt(1));
+		}
+		else*/
+		return thresholds.elementAt(1);
+	}
 	
 }
 

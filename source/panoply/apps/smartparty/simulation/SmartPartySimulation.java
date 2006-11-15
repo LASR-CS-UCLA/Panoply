@@ -22,21 +22,21 @@ public class SmartPartySimulation implements Runnable {
 	static double DYNAMISM = 0;
 	static int ITERATIONS = 300;
 	static double DYNINCR = 0.05;
-	static double DIBEGIN = 0.60;
-	static double MAXDI = 0.60;
-	static int MAXGUESTS = 4;
-	static int MINGUESTS = 4;
+	static double DIBEGIN = 0.0;
+	static double MAXDI = 0.05;
+	static int MAXGUESTS = 8;
+	static int MINGUESTS = 8;
 	static int GUESTINCR = 5;
 	static boolean isRunning = true;
 	
-	static int VOTEMODE = 0;
+	static int VOTE = 0;
 	static int MAXSAT = 1;
 	static int MAXFAIR = 2;
 	static int MAXHYBRID = 3;
 	
-	static int PARTYMODE = VOTEMODE;
+	static int PARTYMODE = VOTE;
 	
-	static double HYBRIDWEIGHT = 0.003;
+	static double HYBRIDWEIGHT = 0.0015;
 	
 	static int NUMVOTES = 1;
 	
@@ -44,17 +44,23 @@ public class SmartPartySimulation implements Runnable {
 	static boolean STATICSLEEPRATE = true;
 	
 	//do we use separate artist pref vector?
-	static boolean USEARTISTINFO = false;
+	static boolean USEARTISTINFO = true;
 	
 	//is vote proxying enabled?
-	static int PROXYINGON = 1;
+	static int PROXYINGON = 0;
 	static int PROXYCAP = 10;
+	
+	//is voting coordinated?
+	static boolean COORDINATEVOTE = true;
 	
 	//is vote proxying coordinated?
 	static int COORDINATEPROXY = 0;
 	
 	//is vote proxying secure?
 	static int SECUREPROXYING = 0;
+	
+	//attraction threshold to voting coordination spheres
+	static int ATTRACTTHRESHOLD = 4;
 	
 	
 	static Hashtable<Double,Vector<Double>> gActiveRates = new Hashtable<Double,Vector<Double>>();
@@ -171,18 +177,18 @@ public class SmartPartySimulation implements Runnable {
 
 						MediaMetaData song = guests.pickSong();
 						//System.err.print("/");
-						if(guests.isMediaAvailable(song)) {
+						//if(guests.isMediaAvailable(song)) {
 							System.out.println("Playing song " + song);
 							//Media available
 							guests.playSong(song);
 							playedSong = true;
 							//System.err.println("\\");
-						} else {
+						/*} else {
 							System.out.println("Skipping song " + song);
 							//Media unavailable
 							guests.skipSong(song);
 							
-						}
+						}*/
 					}
 				}
 				try {

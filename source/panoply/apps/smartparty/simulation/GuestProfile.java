@@ -125,15 +125,18 @@ public class GuestProfile {
 					RatedContent rc2 = artistVec.get(idx);
 					artistVec.remove(idx);
 					num++;
-					if(rate>rc2.getRating())
-						rate = rc2.getRating();
-					//rate += rc2.getRating();
+					/*if(rate>rc2.getRating())
+						rate = rc2.getRating();*/
+					rate += rc2.getRating();
 				}	
 				
 				
 				for(int i = 1;i<6;i++) {
-					if((Math.round(rate))>(maxPref-(i*bucket))) {
+					//if((Math.round(rate))>(maxPref-(i*bucket))) {
+					if((Math.round(rate/num))>(maxPref-(i*bucket))) {
+						//System.out.println(rc.getName() + "," + (5-(i-1)));
 						sortedArtistVec.add(new RatedContent(rc.getName(),Math.pow(RATINGBASE,5-(i-1))));
+						//System.out.println("rating for " + rc.getName() + " is " + Math.pow(RATINGBASE,5-(i-1)));
 						//titles.put(rc.getName(),new Double(Math.round(rate/num)));
 						//System.out.println(rc.getName() + "--" + (5-(i-1)));
 						break;
@@ -141,6 +144,8 @@ public class GuestProfile {
 						
 				}
 			}
+			
+			//System.out.println("Guest artist range is " + sortedArtistVec.elementAt(0).getRating() + " to " + sortedArtistVec.elementAt(sortedArtistVec.size()-1).getRating());
 			
 			if(sortedContentVec.size()<25) {
 				titles.clear();
