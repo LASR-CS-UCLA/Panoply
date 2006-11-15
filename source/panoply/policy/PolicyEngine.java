@@ -146,23 +146,9 @@ class PolicyEngine
                 Hashtable hdom = null;
                 if((hdom = dominatesTerm(hed,head,null)) != null)
                 {
-                    /*Compound sbod = (Compound) Util.textToTerm(bod);
-                    Vector vbod = new Vector(0,1);
-                    if(sbod.name().equals(","))
-                    {
-                        for(int j=1;j<=sbod.arity();j++)
-                            vbod.addElement(sbod.arg(j).toString());
-                    }
-                    else
-                        vbod.addElement(bod);
-                    if(dominates(vbod,vbody))
-                        return true;*/
                     if(dominatesTerm(bod,body,hdom) != null)
                         return true;
                 }
-                //String bod = pres.result[i].get("P").toString();
-                /*if(identicalTerms(body,bod))
-                    return true;*/
             }
         }
         else
