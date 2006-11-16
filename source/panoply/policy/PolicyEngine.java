@@ -161,8 +161,9 @@ class PolicyEngine
                 {
                     String ref = clauses[i].get("Ref").toString();
                     if(ref.equals("0"))
-                        System.out.println("BEFORE query: " + ref + " ; " + stmt + " ; " + 
-                                i + " ; " + clauses[i]);
+                        continue;
+                    /*  System.out.println("BEFORE query: " + ref + " ; " + stmt + " ; " + 
+                                i + " ; " + clauses[i]);*/
                     QueryResult cref = queryResult("","clause(Head,Body," + ref + ")");
                     if(cref.count <= 0)
                         continue;
