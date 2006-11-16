@@ -61,6 +61,17 @@ public class VoteCoordinator extends Guest {
 		return result/goals.size();
 	}
 	
+	/*
+	public boolean proposeAlternateArtist(String artist, String artistToReplace) {
+		//see if a minority prefer the artistToReplace
+		//if so, do nothing
+		
+		//else, switch the artists
+		
+		
+		
+	}*/
+	
 	public boolean contains(String song) {
 		String artist = song.substring(0,song.indexOf('^'));
 		//System.out.println("Checking " + artist + ": " + goals.contains(artist));

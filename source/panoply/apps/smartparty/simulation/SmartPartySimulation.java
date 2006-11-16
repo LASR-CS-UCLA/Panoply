@@ -24,8 +24,8 @@ public class SmartPartySimulation implements Runnable {
 	static double DYNINCR = 0.05;
 	static double DIBEGIN = 0.0;
 	static double MAXDI = 0.05;
-	static int MAXGUESTS = 8;
-	static int MINGUESTS = 8;
+	static int MAXGUESTS = 20;
+	static int MINGUESTS = 20;
 	static int GUESTINCR = 5;
 	static boolean isRunning = true;
 	
@@ -34,7 +34,7 @@ public class SmartPartySimulation implements Runnable {
 	static int MAXFAIR = 2;
 	static int MAXHYBRID = 3;
 	
-	static int PARTYMODE = VOTE;
+	static int PARTYMODE = MAXSAT;
 	
 	static double HYBRIDWEIGHT = 0.0015;
 	
@@ -51,7 +51,7 @@ public class SmartPartySimulation implements Runnable {
 	static int PROXYCAP = 10;
 	
 	//is voting coordinated?
-	static boolean COORDINATEVOTE = true;
+	static boolean COORDINATEVOTE = false;
 	
 	//is vote proxying coordinated?
 	static int COORDINATEPROXY = 0;

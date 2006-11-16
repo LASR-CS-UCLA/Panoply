@@ -27,12 +27,11 @@ public class Guest  {
 	VoteCoordinator vcs = null;
 	SortedVector<RatedContent> prefVector = new SortedVector<RatedContent>();
 	SortedVector<RatedContent> prefArtistVector = new SortedVector<RatedContent>();
-	Hashtable<RatedContent,RatedContent> prefHash = new Hashtable<RatedContent,RatedContent>();
-	Hashtable<RatedContent,RatedContent> prefArtistHash = new Hashtable<RatedContent,RatedContent>();
+	Hashtable<String,RatedContent> prefHash = new Hashtable<String,RatedContent>();
 	
 	SortedVector<RatedContent> proxyPrefVector = new SortedVector<RatedContent>();
 	SortedVector<RatedContent> proxyArtistVector = new SortedVector<RatedContent>();
-	
+	Hashtable<String,RatedContent> prefArtistHash = new Hashtable<String,RatedContent>();
 	
 	Room currentRoom;
 	boolean isActive = true;
@@ -80,6 +79,9 @@ public class Guest  {
 		prefVector = newPrefVector;
 		if(prefVector.elementAt(0).getRating()<maxmin) maxmin = prefVector.elementAt(0).getRating();
 		//System.out.println(id +": top song is rated : " + prefVector.elementAt(0).getRating() + " bottom song is : " + prefVector.elementAt(prefVector.size()-1).getRating());
+	
+		//TODO: clean artist vector as well, removing entries that the user does not have in 
+		//their prefVector
 	}
 	
 	public void assignMedia(MediaPool pool) {
@@ -100,24 +102,38 @@ public class Guest  {
 			}
 			songs.add(mmd);
 		}
+		
+	
+		
 	}
 	
 	public RatedContent getRatedContent(MediaMetaData mmd) {
 		
+		RatedContent rc = prefHash.get(mmd.getFilename());
+		//if(rc!=null) System.out.println("Got exact hit from song hash");
+		return rc;
+		/*
 		for(RatedContent rc : prefVector) {
 			if(rc.getName().equals(mmd.getFilename()))
 				return rc;
 		}
 		return null;
+		*/
 	}
 	
 	public double getRating(String song) {
-		
+		RatedContent rc = prefHash.get(song);
+		if(rc!=null) {
+			System.out.println("returning exact song rating");
+			return rc.getRating();
+		}
+		else return 0;
+/*
 		for(RatedContent rc : prefVector) {
 			if(rc.getName().equals(song))
 				return rc.getRating();
 		}
-		return 0;
+		return 0;*/
 	}
 
 	public double getProxyRating(String song) {
@@ -132,22 +148,37 @@ public class Guest  {
 	}
 	
 	public RatedContent getArtistRating(MediaMetaData mmd) {
-		
+		String fname = mmd.getFilename();
+		fname = fname.substring(0,fname.indexOf('^')).trim();
+		RatedContent rc = prefArtistHash.get(fname);
+		/*if(rc!=null) {
+			System.out.println("Returning exact artist rc");
+		}*/
+		return rc;
+		/*
 		for(RatedContent rc : prefArtistVector) {
 			String fname = mmd.getFilename();
 			if(rc.getName().equals(fname.substring(0,fname.indexOf('^')).trim()))
 				return rc;
 		}
-		return null;
+		return null;*/
 	}
 	
 	public double getArtistRating(String song) {
-		
+		String fname = song;
+		fname = fname.substring(0,fname.indexOf('^')).trim();
+		RatedContent rc = prefArtistHash.get(fname);
+		if(rc!=null) {
+			System.out.println("Returning exact artist rating");
+			return rc.getRating();
+		}
+		else return 0;
+		/*
 		for(RatedContent rc : prefArtistVector) {
 			if(rc.getName().equals(song.substring(0,song.indexOf('^')).trim()))
 				return rc.getRating();
 		}
-		return 0;
+		return 0;*/
 	}
 	
 	public double getProxyArtistRating(String song) {
@@ -172,6 +203,14 @@ public class Guest  {
 			prefArtistVector.add(rc);
 		}
 	
+		for(int j=0;j<prefVector.size();j++) {
+			prefHash.put(prefVector.get(j).getName(),prefVector.get(j));
+		}
+		
+		for(int j=0;j<prefArtistVector.size();j++) {
+			prefArtistHash.put(prefArtistVector.get(j).getName(),prefArtistVector.get(j));
+		}
+		
 		/*
 		 * Build average artist prefs
 		 */

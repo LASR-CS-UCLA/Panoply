@@ -266,6 +266,7 @@ public class GuestPool implements Runnable {
 			boolean skip = true;
 			for(Guest g: guests) {
 				RatedContent test = g.getRatedContent(mmd);
+				//if(test!=null && test.getRating()>=g.prefVector.elementAt(0).getRating()) {
 				if(test!=null && test.getRating()>=2) {
 					if(winner==null) winner=mmd;
 					skip = false;
