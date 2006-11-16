@@ -153,14 +153,16 @@ class PolicyEngine
         }
         else
         {
-            /*QueryResult pres = queryResult("","clause((" + stmt + "),P,Ref),clause_property(Ref, fact)");
+            QueryResult pres = queryResult("","clause((" + stmt + "),P,Ref),clause_property(Ref, fact)");
             if(pres.count >= 0)
             {
                 Hashtable clauses[] = pres.result;
                 for(int i=0;i<pres.count;i++)
                 {
                     String ref = clauses[i].get("Ref").toString();
+                    System.out.println("BEFORE query: " + ref);
                     QueryResult cref = queryResult("","clause(Head,Body," + ref + ")");
+                    System.out.println("AFTER query: " + ref + " ; " + cref.count);
                     if(cref.count <= 0)
                         continue;
                     if(!(cref.result[0].get("Body").toString().equals("true")))
@@ -169,7 +171,7 @@ class PolicyEngine
                     if(dominatesTerm(fact,stmt))
                         return true;
                 }
-            }*/
+            }
         }
         return false;
     }
