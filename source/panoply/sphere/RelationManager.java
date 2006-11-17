@@ -808,10 +808,25 @@ public class RelationManager extends EventReceiver implements Runnable {
 		}
 	}
 
+    private SphereID[] getPathToSphere(SphereID sid)
+    {
+        SphereID[] path = new SphereID[0];
+        return path;
+    }
+    
     public void queueNegEvent(SphereID destID, Event evt)
     {
         ConnectThread ct = sphereNegThreads.get(destID);
-        ct.negEventQueue.offer(evt);
+        if(ct == null)
+        {
+            // Get path (sequence of SphereIDs) to the destination 'destID'
+            SphereID[] path = getPathToSphere(destID);
+            // Create DirectedEvent with encapsulated 'evt' and send it
+            DirectedEvent de = new DirectedEvent(evt,path);
+            sm.queueEvent(de);
+        }
+        else
+            ct.negEventQueue.offer(evt);
     }
 }
 
