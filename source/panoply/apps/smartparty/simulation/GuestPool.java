@@ -679,14 +679,14 @@ public class GuestPool implements Runnable {
 								guests[i].getAttractThreshold();
 								double attractThresh = 1;// guests[i].getAttractThreshold();
 								//if attraction greater than some threshold, add to VCS
-								System.out.println("Guest " + i + " attract thresh is: " + attractThresh);
+								System.out.println("Guest " + i + " attract thresh for VCS is: " + attractThresh);
 								if(attract>=attractThresh) {
 									if(!guests[i].hasVCS()) {
 										System.out.println("Guest " + i + " joining VCS " + vcsnum);
 										vcs.elementAt(vcsnum).add(guests[i]);
 									} else 
 									if(guests[i].hasVCS() && attract>guests[i].getAttract()) {
-										System.out.println("Guest " + i + " changing affiliation to " + vcsnum);
+										System.out.println("Guest " + i + " changing affiliation to VCS" + vcsnum);
 										vcs.elementAt(vcsnum).add(guests[i]);
 									} 
 								} else {
@@ -704,7 +704,14 @@ public class GuestPool implements Runnable {
 							if(vcs.elementAt(k).guests.size()==0) vcs.remove(k);
 						}
 					
+						for(int l=0;l<guests.length;l++) {
+							if(rng.nextDouble()<0.50) 
+								guests[l].improveVCSGoals();
+						}
+						
+						
 					} //end of vote coordination block
+					
 					/* Iterate through inactive nodes*/
 					for(int i = 0; i<guests.length;i++) {
 						if(!guests[i].isActive()) {

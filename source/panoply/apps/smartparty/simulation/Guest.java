@@ -124,7 +124,7 @@ public class Guest  {
 	public double getRating(String song) {
 		RatedContent rc = prefHash.get(song);
 		if(rc!=null) {
-			System.out.println("returning exact song rating");
+			//System.out.println("returning exact song rating");
 			return rc.getRating();
 		}
 		else return 0;
@@ -166,10 +166,11 @@ public class Guest  {
 	
 	public double getArtistRating(String song) {
 		String fname = song;
-		fname = fname.substring(0,fname.indexOf('^')).trim();
+		if(fname.indexOf('^')!=-1)
+			fname = fname.substring(0,fname.indexOf('^')).trim();
 		RatedContent rc = prefArtistHash.get(fname);
 		if(rc!=null) {
-			System.out.println("Returning exact artist rating");
+			//System.out.println("Returning exact artist rating");
 			return rc.getRating();
 		}
 		else return 0;
@@ -258,7 +259,7 @@ public class Guest  {
 			if(SmartPartySimulation.USEARTISTINFO == true)
 				rce = getArtistRating(song);
 			if(rce!=null) { //we rated this artist, record the rating
-				double rating = rce.getRating();
+				double rating = rce.getPureRating();
 				System.out.println("Guest " + id + " received sat of " + rating);
 				totalRating += rating;// > 0 ? 1 : (rating == 0 ? 0 : -1);*/
 				//create entry for this song so we can decay it properly
@@ -272,6 +273,7 @@ public class Guest  {
 				prefVector.add(rc);
 			}
 			//System.err.println("Guest has artist rating " + rce);
+			
 		}
 		else {
 			double rating = rce.getRating();
@@ -280,6 +282,14 @@ public class Guest  {
 			rce.setDecay(Math.pow(GuestProfile.RATINGBASE,5)+PREFDECAYRATE);
 			//rce.setDecay(Math.pow(GuestProfile.RATINGBASE,5)+Math.abs(rce.getRating()));
 		}
+		
+		if(SmartPartySimulation.USEARTISTINFO == true) {
+			RatedContent rca = getArtistRating(song);
+			if(rca!=null)
+				rca.setDecay(0.1);
+		}
+		
+		
 		//update prefs for all other songs
 		for(RatedContent rc : prefVector) {
 			rc.updateDecay(PREFDECAYRATE);
@@ -361,9 +371,17 @@ public class Guest  {
 			} 
 			
 		}
-
+		if(voteVector.size()>1) {
+			if(oneSongDominates(voteVector)) {
+				RatedContent topPick = voteVector.elementAt(0);
+				voteVector = new SortedVector<RatedContent>();
+				voteVector.add(topPick);
+			}
+		}
 		for(RatedContent rc : voteVector) 
 			totalVote +=rc.getRating();
+		
+		
 		for(RatedContent rc : voteVector) 
 			rc.setRating(rc.getRating()*(10/totalVote));
 
@@ -424,6 +442,18 @@ public class Guest  {
 		return voteVector;
 	}
 
+	public boolean oneSongDominates(SortedVector<RatedContent> votes) {
+		if(votes.size()<2) return true;
+		RatedContent rc = votes.elementAt(0);
+		double restOfRatings=0;
+		for(int i=1;i<votes.size();i++) {
+			restOfRatings+=votes.elementAt(i).getRating();
+		}
+		if(rc.getRating()>restOfRatings) return true;
+		return false;
+		
+	}
+	
 	public boolean hasVCS() {
 		if(vcs!=null) return true;
 		else return false;
@@ -461,10 +491,12 @@ public class Guest  {
 			RatedContent rc = prefArtistVector.elementAt(i);
 			if(rc.getRating()<currthreshold) {
 				currSatElem++;
+				if(thresholds.size()<=currSatElem) thresholds.setSize(currSatElem+10);
 				thresholds.set(currSatElem,rc.getRating());
 				currthreshold = rc.getRating();
 				
 			}
+			if(satDensity.size()<=currSatElem) satDensity.setSize(currSatElem+10);
 			if(satDensity.elementAt(currSatElem)==null) satDensity.set(currSatElem,rc.getRating());
 			else {
 				Double d = satDensity.elementAt(currSatElem);
@@ -475,11 +507,11 @@ public class Guest  {
 			
 		}
 		
-		/*
+		System.out.println("Guest Sat " + id);
 		for(int i = 0; i<satDensity.size();i++) {
 			
 			System.out.println("Sat Density " + thresholds.elementAt(i) + ": " +  satDensity.elementAt(i));
-		}*/
+		}
 		
 /*		if(thresholds.elementAt(2)==null) {
 			if(thresholds.elementAt(1)==null) {
@@ -487,7 +519,41 @@ public class Guest  {
 			} else return (thresholds.elementAt(1));
 		}
 		else*/
-		return thresholds.elementAt(1);
+		return thresholds.elementAt(0);
+	}
+	
+	public void improveVCSGoals() {
+		if(hasVCS()) {
+			System.out.println("Guest " + id + " trying to improve VCS");
+			boolean improved = false;
+			int goalsize = vcs.goals.size();
+			int currgoal = goalsize-1;
+			int prefsize = prefArtistVector.size();
+			int currpref = 0;
+			//System.out.println("Currgoal: " + currgoal);
+			while(!improved && currpref<5) {
+				currgoal = goalsize-1;
+				while(!improved && currgoal>=0) {
+					//System.out.println("Trying to improve goals...");
+					//System.out.println("VCS Currgoal: " + currgoal + ", currpref: " + currpref);
+					if(!vcs.goals.contains(prefArtistVector.elementAt(currpref).getName())) {
+						if(getArtistRating(vcs.goals.elementAt(currgoal))<
+								getArtistRating(prefArtistVector.elementAt(currpref).getName())) {
+							//System.out.println("VCS: Guest " + id + " proposing" + prefArtistVector.elementAt(currpref).getName() + " to replace " + vcs.goals.elementAt(currgoal));
+							improved = vcs.proposeAlternateArtist(prefArtistVector.elementAt(currpref).getName(),vcs.goals.elementAt(currgoal));
+							if(improved) 
+								System.out.println("Guest " + id + " improved goals for VCS");
+						}
+					} else {
+						//System.out.println("VCS goals already contains " +prefArtistVector.elementAt(currpref).getName()+","+vcs.goals.contains(prefArtistVector.elementAt(currpref).getName()));
+						//break;
+					}
+					
+					currgoal--;
+				}
+				currpref++;
+			}
+		}
 	}
 	
 }

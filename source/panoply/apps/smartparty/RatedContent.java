@@ -54,6 +54,11 @@ public class RatedContent implements Comparable<RatedContent> {
 		else return false;
 	}
 
+	public double getPureRating() {
+		return rating;
+	}
+
+	
 	public double getRating() {
 		return rating-decay;
 	}

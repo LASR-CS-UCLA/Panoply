@@ -24,8 +24,8 @@ public class SmartPartySimulation implements Runnable {
 	static double DYNINCR = 0.05;
 	static double DIBEGIN = 0.0;
 	static double MAXDI = 0.05;
-	static int MAXGUESTS = 20;
-	static int MINGUESTS = 20;
+	static int MAXGUESTS = 8;
+	static int MINGUESTS = 8;
 	static int GUESTINCR = 5;
 	static boolean isRunning = true;
 	
@@ -34,7 +34,7 @@ public class SmartPartySimulation implements Runnable {
 	static int MAXFAIR = 2;
 	static int MAXHYBRID = 3;
 	
-	static int PARTYMODE = MAXSAT;
+	static int PARTYMODE = VOTE;
 	
 	static double HYBRIDWEIGHT = 0.0015;
 	
@@ -51,7 +51,7 @@ public class SmartPartySimulation implements Runnable {
 	static int PROXYCAP = 10;
 	
 	//is voting coordinated?
-	static boolean COORDINATEVOTE = false;
+	static boolean COORDINATEVOTE = true;//true;
 	
 	//is vote proxying coordinated?
 	static int COORDINATEPROXY = 0;
@@ -210,9 +210,9 @@ public class SmartPartySimulation implements Runnable {
 						//System.out.println("Guest " + i + " total sat: " + guests.getRatingInfo(i));
 						gc.add(guests.getRatingInfo(i));
 					}
-					System.out.println("Party GC: " + gc.getCoef());
-					gcStats.add(gc.getCoef());
 					
+					gcStats.add(gc.getCoef());
+					System.out.println("Average GC: " + gcStats.average() + ", avg rating: " + ratingStats.average());
 				} catch (StatisticsException se ) {
 					se.printStackTrace();
 				}

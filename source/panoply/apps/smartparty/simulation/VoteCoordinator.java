@@ -19,7 +19,7 @@ public class VoteCoordinator extends Guest {
 			if(g.prefArtistVector.elementAt(i).getRating()>=maxScore)
 				goals.add(g.prefArtistVector.elementAt(i).getName());
 		}
-		while(goals.size() < 7) {
+		while(goals.size() < 5) { //was 7
 			for( int i = 1; i< g.prefArtistVector.size(); i++) {
 				if(g.prefArtistVector.elementAt(i).getRating()<maxScore && !goals.contains(g.prefArtistVector.elementAt(i).getName())) {
 					goals.add(g.prefArtistVector.elementAt(i).getName());
@@ -61,16 +61,33 @@ public class VoteCoordinator extends Guest {
 		return result/goals.size();
 	}
 	
-	/*
+	
 	public boolean proposeAlternateArtist(String artist, String artistToReplace) {
+		int guestcount = guests.size();
+		int preferOld = 0;
+		if(!goals.contains(artistToReplace)) {
+			System.out.println("VCS does not contain " +artistToReplace);
+			return false;
+		}
+		if(goals.contains(artist)) {
+			System.out.println("VCS already contains " +artist);
+			return false;
+		}
+		
 		//see if a minority prefer the artistToReplace
-		//if so, do nothing
+		for(int i = 0;i<guestcount;i++) {
+			if(guests.elementAt(i).getArtistRating(artistToReplace)>guests.elementAt(i).getArtistRating(artist)) 
+				preferOld++;
+		}
+		//System.out.println("VCS:  guestcount is " + guestcount);
+		//System.out.println("VCS: PreferOld: " + preferOld + " vs. " + (guestcount/2));
+		if(preferOld>(guestcount/2)) return false;
+		System.out.println("VCS" + id + "Removing " + artistToReplace + " and adding " + artist);
+		goals.remove(artistToReplace);
+		goals.add(artist);
+		return true;
 		
-		//else, switch the artists
-		
-		
-		
-	}*/
+	}
 	
 	public boolean contains(String song) {
 		String artist = song.substring(0,song.indexOf('^'));
