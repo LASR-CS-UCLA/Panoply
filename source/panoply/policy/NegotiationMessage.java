@@ -289,7 +289,7 @@ public class NegotiationMessage extends DefaultAnalyzerObject implements Seriali
         s = s + "\nTo" + (didname.equals("UNDEFINED") ? ": ":" (" + didname + "): ");
 		s = s + (destinationID == null ? "(unknown)":destinationID);
         String typename = NegotiationMessageType.toString(messageType);
-        String subtypename = NegotiationMessageType.toString(messageSubType);
+        String subtypename = NegotiationMessageType.subTypeString(messageSubType);
         s = s + "\nType: " + typename + "\nSubtype: " + subtypename;
 		s = s + "\nNumber of Entries: " + numEntries;
 		for(int i=0;i<numEntries;i++)
