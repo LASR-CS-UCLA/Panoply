@@ -527,13 +527,23 @@ public class Guest  {
 			System.out.println("Guest " + id + " trying to improve VCS");
 			boolean improved = false;
 			int goalsize = vcs.goals.size();
-			int currgoal = goalsize-1;
+			boolean checkedGoal[] = new boolean[goalsize];
+			int currgoal = 0;
+			int goals = goalsize;
 			int prefsize = prefArtistVector.size();
 			int currpref = 0;
 			//System.out.println("Currgoal: " + currgoal);
-			while(!improved && currpref<5) {
-				currgoal = goalsize-1;
-				while(!improved && currgoal>=0) {
+			while(!improved && currpref<7) {
+				goals = goalsize;
+				for(int i = 0;i<goalsize;i++) 
+					checkedGoal[i] = false;
+				while(!improved && goals>=0) {
+					currgoal = Math.abs(rng.nextInt() % goalsize);
+					
+					while(checkedGoal[currgoal]==true ) {
+						currgoal = Math.abs(rng.nextInt() % goalsize);
+					}
+					goals--;
 					//System.out.println("Trying to improve goals...");
 					//System.out.println("VCS Currgoal: " + currgoal + ", currpref: " + currpref);
 					if(!vcs.goals.contains(prefArtistVector.elementAt(currpref).getName())) {
@@ -548,8 +558,7 @@ public class Guest  {
 						//System.out.println("VCS goals already contains " +prefArtistVector.elementAt(currpref).getName()+","+vcs.goals.contains(prefArtistVector.elementAt(currpref).getName()));
 						//break;
 					}
-					
-					currgoal--;
+
 				}
 				currpref++;
 			}

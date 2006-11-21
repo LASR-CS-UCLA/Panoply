@@ -470,6 +470,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
                         val = mmd.tone;
                     if(chars[k].elementAt(i).equals(val))
                     {
+						//System.out.println("PrefMap element at " + j + ":" + prefMap.elementAt(j));
                         tot = tot + Integer.parseInt(prefMap.elementAt(j).toString());
                         count++;
                     }
@@ -1283,7 +1284,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
                 double rating = rc.rating;
                 if(fname.equals(metaData.elementAt(j).filename))
                 {
-                    prefMap.addElement(rating);
+                    prefMap.addElement((int) rating);
                     flag = true;
                     break;
                 }

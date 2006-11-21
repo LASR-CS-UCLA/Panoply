@@ -367,14 +367,23 @@ public class GuestPool implements Runnable {
 							if(!g.hasVCS()) break;
 							if(g.hasVCS() && g.vcs.contains(r.getName())) break;
 						}
-						System.out.println("Guest " + g.id + " suggests " + r);
-						Integer rating = ratings.get(r);
-						if(rating!=null) {
-							//System.out.println("Entry in common");
-							rating+=(int) r.getRating();
+						if(g.hasVCS()) {
+							if(!g.vcs.contains(r.getName()) || r.getRating()<=0) {
+								//System.err.println("Guest " + g.id + " can't find compatible song to suggest");
+								r = null;
+							}
 						}
-						else rating = new Integer((int) r.getRating());
-						ratings.put(r,rating);
+						System.out.println("Guest " + g.id + " suggests " + r);
+						if(r!=null) {
+							Integer rating = ratings.get(r);
+							
+							if(rating!=null) {
+								//System.out.println("Entry in common");
+								rating+=(int) r.getRating();
+							}
+							else rating = new Integer((int) r.getRating());
+							ratings.put(r,rating);
+						}
 				}
 				
 				if(SmartPartySimulation.PROXYINGON==1) {
@@ -677,7 +686,7 @@ public class GuestPool implements Runnable {
 									
 								}
 								guests[i].getAttractThreshold();
-								double attractThresh = 1;// guests[i].getAttractThreshold();
+								double attractThresh = 0.3;// guests[i].getAttractThreshold();
 								//if attraction greater than some threshold, add to VCS
 								System.out.println("Guest " + i + " attract thresh for VCS is: " + attractThresh);
 								if(attract>=attractThresh) {

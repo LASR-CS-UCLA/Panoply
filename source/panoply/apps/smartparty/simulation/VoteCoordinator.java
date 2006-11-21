@@ -80,8 +80,8 @@ public class VoteCoordinator extends Guest {
 				preferOld++;
 		}
 		//System.out.println("VCS:  guestcount is " + guestcount);
-		//System.out.println("VCS: PreferOld: " + preferOld + " vs. " + (guestcount/2));
-		if(preferOld>(guestcount/2)) return false;
+		System.out.println("VCS: PreferOld: " + preferOld + ", needs " + (guestcount/2));
+		if(preferOld>=(guestcount/2)) return false;
 		System.out.println("VCS" + id + "Removing " + artistToReplace + " and adding " + artist);
 		goals.remove(artistToReplace);
 		goals.add(artist);

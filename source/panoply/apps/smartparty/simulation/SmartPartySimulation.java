@@ -141,6 +141,7 @@ public class SmartPartySimulation implements Runnable {
 	}
 	
 	public void run() {
+		Statistics vcsstats = new Statistics();
 	for(int numGuests = MINGUESTS; numGuests<=MAXGUESTS; numGuests+=GUESTINCR) {
 		System.err.print(numGuests+ " ");
 		for(int dyn = (int) (DIBEGIN/DYNINCR); dyn<MAXDI/DYNINCR;dyn++) {
@@ -212,7 +213,8 @@ public class SmartPartySimulation implements Runnable {
 					}
 					
 					gcStats.add(gc.getCoef());
-					System.out.println("Average GC: " + gcStats.average() + ", avg rating: " + ratingStats.average());
+					vcsstats.add(guests.vcs.size());
+					System.out.println("Average GC: " + gcStats.average() + ", avg rating: " + ratingStats.average() + ", # of VCS  " + vcsstats.average());
 				} catch (StatisticsException se ) {
 					se.printStackTrace();
 				}
@@ -253,6 +255,7 @@ public class SmartPartySimulation implements Runnable {
 	FileWriter gcw = new FileWriter(fileprefix+"-gc");
 	rw.write("#" + "Iterations: " + ITERATIONS +", DynIncr: " + DYNINCR + ", MinGuests: "+MINGUESTS +", MaxGuests: "+MAXGUESTS+", GuestIncr: "+GUESTINCR+", PartyLength: "+PARTYLENGTH+"\n");
 	rw.write("# Proxying on: " + PROXYINGON + " Decay Rate: " + Guest.PREFDECAYRATE + " UseArtistInfo: " + USEARTISTINFO + "\n");
+	rw.write("#VCS " + vcsstats.average() +"\n");
 	for(int i = (int) (DIBEGIN/DYNINCR) ; i<MAXDI/DYNINCR; i++) {
 		aw.write(i*DYNINCR + " ");
 		rw.write(i*DYNINCR + " ");
