@@ -36,6 +36,7 @@ import panoply.policy.PolicyManager;
 import panoply.sphere.SphereHandle;
 import panoply.sphere.SphereID;
 import panoply.sphere.SphereManager;
+import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
 
 public class VoucherManager extends EventReceiver implements Runnable
@@ -45,6 +46,7 @@ public class VoucherManager extends EventReceiver implements Runnable
     public static char[] spherePassword;
     static SphereManager smObject;
     static PolicyManager pmHandle;
+    static Hashtable<String,String> sphereCertMap = new Hashtable<String,String>();
     static Hashtable<String,Voucher> vouchRep = new Hashtable<String,Voucher>();
     static Hashtable<String,Vector> networkSphereMap = new Hashtable<String,Vector>();
     static Hashtable<String,Vector> sphereVoucherMap = new Hashtable<String,Vector>();
@@ -280,9 +282,20 @@ public class VoucherManager extends EventReceiver implements Runnable
         String vsrc = new String(v.getVoucherID());
         String vdst = new String(v.getVoucheeID());
         SphereID localsphereid = smObject.sid;
+        String localspname = localsphereid.getFullname();
+        String keyfilename = "PanoplyKeyStore";
         // Temporary placeholder for the situation when I don't possess the public key of the voucher signer 
-        if(!(localsphereid.getFullname().equals(vsrc)))
-            return true;
+        if(!(localspname.equals(vsrc)))
+        {
+            keyfilename = sphereCertMap.get(vsrc);
+            if(keyfilename == null)
+            {
+                if(vsrc.equals(neg) && vdst.equals(loc))
+                    return true;
+                else
+                    return false;
+            }
+        }
         PublicKey puk = null;
         KeyStore ks = null;
         FileInputStream fis = null;
@@ -291,7 +304,7 @@ public class VoucherManager extends EventReceiver implements Runnable
             ks = KeyStore.getInstance(KeyStore.getDefaultType());
             try {
                 try {
-                    fis = new FileInputStream("PanoplyKeyStore");
+                    fis = new FileInputStream(keyfilename);
                     ks.load(fis, spherePassword);
                 } catch (FileNotFoundException fnfe) {
                         try {
@@ -338,9 +351,20 @@ public class VoucherManager extends EventReceiver implements Runnable
         if((currDate < vSDate) || (currDate > vEDate))
             return false;
         SphereID localsphereid = smObject.sid;
+        String localspname = localsphereid.getFullname();
+        String keyfilename = "PanoplyKeyStore";
         // Temporary placeholder for the situation when I don't possess the public key of the voucher signer 
-        if(!(localsphereid.getFullname().equals(vsrc)))
-            return true;
+        if(!(localspname.equals(vsrc)))
+        {
+            keyfilename = sphereCertMap.get(vsrc);
+            if(keyfilename == null)
+            {
+                if(vsrc.equals(neg) && vdst.equals(loc))
+                    return true;
+                else
+                    return false;
+            }
+        }
         PublicKey puk = null;
         KeyStore ks = null;
         FileInputStream fis = null;
@@ -349,7 +373,7 @@ public class VoucherManager extends EventReceiver implements Runnable
             ks = KeyStore.getInstance(KeyStore.getDefaultType());
             try {
                 try {
-                    fis = new FileInputStream("PanoplyKeyStore");
+                    fis = new FileInputStream(keyfilename);
                     ks.load(fis, spherePassword);
                 } catch (FileNotFoundException fnfe) {
                         try {
@@ -1022,6 +1046,19 @@ public class VoucherManager extends EventReceiver implements Runnable
         smObject.queueEvent(new RegistryEvent(this));
         if(Debug.on)
             Debug.println(ModuleName,Debug.INFO, "Initialized");
+        String havecert = SpherePrefs.getProperty("HaveCertificates");
+        if(havecert != null)
+        {
+            StringTokenizer certs = new StringTokenizer(havecert,",");
+            while(certs.hasMoreTokens())
+            {
+                String spname = certs.nextToken();
+                if(!certs.hasMoreTokens())
+                    break;
+                String filename = certs.nextToken();
+                sphereCertMap.put(spname,filename);
+            }
+        }
         loadVouchers();
         (new Thread(this,"VoucherManager")).start();
     }
