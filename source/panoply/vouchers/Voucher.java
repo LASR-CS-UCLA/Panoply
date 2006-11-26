@@ -905,6 +905,26 @@ public class Voucher implements Serializable {
 		}
 		return (field);
 	}
+    
+    /* equals
+     * test equality of Voucher objects
+     */
+    public boolean equals(Voucher v)
+    {
+        if(Type != v.Type)
+            return false;
+        if(Version != v.Version)
+            return false;
+        String s1 = new String(Voucher_ID);
+        String s2 = new String(v.Voucher_ID);
+        if(!s1.equals(s2))
+            return false;
+        s1 = new String(Vouchee_ID);
+        s2 = new String(v.Vouchee_ID);
+        if(!s1.equals(s2))
+            return false;
+        return true;
+    }
 	
 	/*
 	 * toBytes method for long
