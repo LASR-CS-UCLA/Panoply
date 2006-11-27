@@ -202,5 +202,21 @@ public class SocialVoucher extends Voucher
 	{
 		appendSubField(VoucherOptions.VOTE, vote);
 	}//end addVote method
+    
+    /**
+     * tests for equality of SocialVoucher objects
+     */
+    public boolean equals(SocialVoucher sv)
+    {
+        Voucher v1 = new Voucher(this.getData());
+        Voucher v2 = new Voucher(sv.getData());
+        if(!v1.equals(v2))
+            return false;
+        String cert1 = new String(getSubField(VoucherOptions.CERTIFICATE));
+        String cert2 = new String(sv.getSubField(VoucherOptions.CERTIFICATE));
+        if(!cert1.equals(cert2))
+            return false;
+        return true;
+    }
 }//end SocialVoucher class
 

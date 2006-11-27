@@ -167,6 +167,22 @@ public class LocationVoucher extends Voucher
 		setEndDateAndTimeAsLong(getStartDateAndTimeAsLong() 
 				+ duration);
 	}//end setEnd
+    
+    /**
+     * tests for equality of LocationVoucher objects
+     */
+    public boolean equals(LocationVoucher lv)
+    {
+        Voucher v1 = new Voucher(this.getData());
+        Voucher v2 = new Voucher(lv.getData());
+        if(!v1.equals(v2))
+            return false;
+        String cert1 = new String(getSubField(VoucherOptions.CERTIFICATE));
+        String cert2 = new String(lv.getSubField(VoucherOptions.CERTIFICATE));
+        if(!cert1.equals(cert2))
+            return false;
+        return true;
+    }
 	
 }//end LocationVoucher class
 
