@@ -30,7 +30,9 @@ public class GuestPool implements Runnable {
 	Statistics availStats;
 	Vector<VoteCoordinator> vcs = new Vector<VoteCoordinator>();
 	static ArrayList<GuestProfile> guestList = null;
-	static int entriesInDb = 0;	
+	static int entriesInDb = 0;
+	int locMessageCount = 0;
+	
 	public GuestPool(int numGuests,MediaPool mpool) throws GuestException {
 		this.numGuests = numGuests;
 		this.pool = mpool;
@@ -352,6 +354,7 @@ public class GuestPool implements Runnable {
 		communalPrefs = new SortedVector<RatedContent>();
 		Hashtable<RatedContent,Integer> ratings = new Hashtable<RatedContent,Integer>(); 	
 		for( Guest g : guests) {
+			boolean voted = false;
 			if(g.isActive()) {
 				//System.out.println("Guest " + g.id + " is active.");
 				if(g.hasVCS()) {
@@ -359,6 +362,7 @@ public class GuestPool implements Runnable {
 				for(int l=0;l<g.vcs.goals.size();l++)
 					System.out.println("	"+g.vcs.goals.elementAt(l));	
 				}
+				locMessageCount++;
 				for(int i = 0; i<numVotes; i++) {
 					RatedContent r = null;
 					for(int j = 0; j<g.prefVector.size();j++) {
@@ -375,6 +379,8 @@ public class GuestPool implements Runnable {
 						}
 						System.out.println("Guest " + g.id + " suggests " + r);
 						if(r!=null) {
+							g.incrementMessageCount();
+							voted = true;
 							Integer rating = ratings.get(r);
 							
 							if(rating!=null) {
@@ -385,7 +391,8 @@ public class GuestPool implements Runnable {
 							ratings.put(r,rating);
 						}
 				}
-				
+				if(voted) locMessageCount++;
+				voted = false;
 				if(SmartPartySimulation.PROXYINGON==1) {
 					Vector<Guest> proxied = g.getProxied();
 					for(Guest p : proxied) {
@@ -394,6 +401,9 @@ public class GuestPool implements Runnable {
 							Integer rating = ratings.get(r);
 							System.out.println("Proxy  suggests " + r);
 							if(rating!=null) {
+								voted = true;
+								g.incrementMessageCount();
+								
 								//System.out.println("Entry in common");
 								rating+=(int) r.getRating();
 							}
@@ -401,6 +411,7 @@ public class GuestPool implements Runnable {
 							ratings.put(r,rating);
 						}
 					}
+					
 				}
 			} else {
 					//System.out.println("Discounting inactive guest");
@@ -437,7 +448,9 @@ public class GuestPool implements Runnable {
 		Hashtable<RatedContent,Double> ratings = new Hashtable<RatedContent,Double>(); 	
 		
 		for( Guest g : guests) {
+			boolean voted = false;
 			if(g.isActive()) {
+				locMessageCount++;
 				guestVote = g.getVotes(communalPrefs);
 				for(int i = 0;i<guestVote.size();i++) {
 					RatedContent r = guestVote.elementAt(i);
@@ -448,6 +461,7 @@ public class GuestPool implements Runnable {
 						//System.out.println(guestVote.size());
 						//rating+=(SmartPartySimulation.NUMGUESTS*10-i);
 						rating+=r.getRating();
+						voted = true;
 					}
 					else rating =r.getRating();
 					//else rating = new Integer(SmartPartySimulation.NUMGUESTS*10-i);
@@ -460,12 +474,13 @@ public class GuestPool implements Runnable {
 						Double rating = ratings.get(r);
 						System.out.println("Proxy vote : " + r.getName() + " is " + i + " (" + r.getRating()+")");
 						if(rating!=null) {
+							voted = true;
 							rating+=r.getRating();
 						}
 						else rating = r.getRating();
 						ratings.put(r,rating);
 						}
-
+					if(voted) locMessageCount++;
 					}
 			} else {
 					//System.out.println("Discounting inactive guest");
@@ -609,7 +624,20 @@ public class GuestPool implements Runnable {
 		} catch (StatisticsException se) {}
 	}
 
-
+	public double getMaxMessageCount() {
+		double messageCount = 0;
+		for(int i = 0; i<guests.length; i++) {
+			if(guests[i].messageCount>messageCount) 
+				messageCount = guests[i].messageCount;
+		}
+		return messageCount;
+	}
+	
+	public double getLocMessageCount() {
+		return locMessageCount;
+	}
+	
+	
 	public double getRatingInfo(int guest) {
 		
 		return guests[guest].getTotalRating();
@@ -676,6 +704,8 @@ public class GuestPool implements Runnable {
 								double attract = -1000;
 								int vcsnum = -1;
 								for(int j = 0;j<vcs.size();j++) {
+									guests[i].incrementMessageCount();
+									vcs.elementAt(j).coordinator.incrementMessageCount();
 									double tempattract = vcs.elementAt(j).calculateAttraction(guests[i]);
 									System.out.println("Guest " + i + " is attracted to VCS " + j + " with a " + tempattract);
 									if(tempattract>attract) {
@@ -686,23 +716,27 @@ public class GuestPool implements Runnable {
 									
 								}
 								guests[i].getAttractThreshold();
-								double attractThresh = 0.3;// guests[i].getAttractThreshold();
+								double attractThresh = 0.25;// guests[i].getAttractThreshold();
 								//if attraction greater than some threshold, add to VCS
 								System.out.println("Guest " + i + " attract thresh for VCS is: " + attractThresh);
 								if(attract>=attractThresh) {
 									if(!guests[i].hasVCS()) {
 										System.out.println("Guest " + i + " joining VCS " + vcsnum);
 										vcs.elementAt(vcsnum).add(guests[i]);
+										vcs.elementAt(vcsnum).coordinator.incrementMessageCount();
+										guests[i].incrementMessageCount();
 									} else 
 									if(guests[i].hasVCS() && attract>guests[i].getAttract()) {
-										System.out.println("Guest " + i + " changing affiliation to VCS" + vcsnum);
+										System.err.println("Guest " + i + " changing affiliation to VCS" + vcsnum);
+										vcs.elementAt(vcsnum).coordinator.incrementMessageCount();
+										guests[i].incrementMessageCount();
 										vcs.elementAt(vcsnum).add(guests[i]);
 									} 
 								} else {
 									//otherwise, create own VCS
 									System.out.println("Current Attract: " + guests[i].getAttract() + ", attract thresh: " +attractThresh);
 									if(guests[i].getAttract() <attractThresh) {
-										System.out.println("Guest " + i + " creating new VCS, old attract is " + guests[i].getAttract());
+										System.err.println("Guest " + i + " creating new VCS, old attract is " + guests[i].getAttract());
 										VoteCoordinator vc = new VoteCoordinator(guests[i]);
 										vcs.add(vc);
 									}

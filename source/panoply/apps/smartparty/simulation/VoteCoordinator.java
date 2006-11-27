@@ -5,12 +5,13 @@ import java.util.Vector;
 public class VoteCoordinator extends Guest {
 	Vector<Guest> guests = new Vector<Guest>();
 	Vector<String> goals = new Vector<String>();
-	
+	Guest coordinator = null;
 	public VoteCoordinator(Guest g) {
 		super(-1,0);
 		g.clearVCS();
 		g.setVCS(this);
 		g.setHasVCS(true);
+		coordinator = g;
 		guests.add(g);
 		double maxScore = g.prefArtistVector.elementAt(0).getRating();
 		goals.add(g.prefArtistVector.elementAt(0).getName());
@@ -33,6 +34,7 @@ public class VoteCoordinator extends Guest {
 	}
 	
 	public void add(Guest g) {
+		
 		if(g.hasVCS()) {
 			g.clearVCS();
 			g.setVCS(this);
@@ -73,9 +75,10 @@ public class VoteCoordinator extends Guest {
 			System.out.println("VCS already contains " +artist);
 			return false;
 		}
-		
+		coordinator.incrementMessageCount();
 		//see if a minority prefer the artistToReplace
 		for(int i = 0;i<guestcount;i++) {
+			guests.elementAt(i).incrementMessageCount();
 			if(guests.elementAt(i).getArtistRating(artistToReplace)>guests.elementAt(i).getArtistRating(artist)) 
 				preferOld++;
 		}

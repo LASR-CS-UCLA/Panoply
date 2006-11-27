@@ -42,7 +42,7 @@ public class Guest  {
 	public int roundsLeftAwake = 0;
 	public static double maxmin = 1024;
 	Vector<Guest> proxied = new Vector<Guest>();
-	
+	public int messageCount = 0;
 	public Guest(int id, int numSongs) {
 		this.id = id;
 		this.numsongs = numSongs;
@@ -239,7 +239,14 @@ public class Guest  {
 		return new String("Guest ("+id+","+songs.size()+")");
 	}
 	
+	
+	public void incrementMessageCount() {
+		messageCount++;
+	}
+	
 	public void heardSong(MediaMetaData song) {
+		
+		incrementMessageCount();
 		
 		if(song == null) {
 			//update prefs for all other songs
@@ -301,6 +308,7 @@ public class Guest  {
 	}
 
 	public void skipSong(MediaMetaData song) {
+		incrementMessageCount();
 		//update prefs for this song
 		RatedContent rce = getRatedContent(song);
 		if(rce==null) {
@@ -337,6 +345,7 @@ public class Guest  {
 	
 
 	public double evaluateProxy(Guest compare) {
+		incrementMessageCount();
 		double proxyScore = 0;
 		double tempScore = 0;
 		for(int i = 0;i<10; i++) {
@@ -349,6 +358,7 @@ public class Guest  {
 	}
 	
 	public boolean requestProxy(Guest proxiedFor) {
+		incrementMessageCount();
 		proxied.add(proxiedFor);
 		return true;
 	}
@@ -360,6 +370,7 @@ public class Guest  {
 	public SortedVector<RatedContent> getVotes(SortedVector<RatedContent> candidates) {
 		SortedVector<RatedContent> voteVector = new SortedVector<RatedContent>();
 		double totalVote = 0;
+		incrementMessageCount();
 		for(RatedContent rc : candidates) {
 			
 			double myVote = getRating(rc.getName());
@@ -404,7 +415,7 @@ public class Guest  {
 	public SortedVector<RatedContent> getProxyVotes(SortedVector<RatedContent> candidates, 
 													SortedVector<RatedContent> guestVote) {
 		SortedVector<RatedContent> voteVector = new SortedVector<RatedContent>();
-		
+		incrementMessageCount();
 		for(Guest g : proxied) {
 			SortedVector<RatedContent> proxyVote = new SortedVector<RatedContent>();
 			double totalVote = 0;
@@ -471,10 +482,12 @@ public class Guest  {
 	}
 	
 	public void setVCS(VoteCoordinator vc) {
+		incrementMessageCount();
 		vcs = vc;
 	}
 	
 	public double getAttract() {
+		
 		if(vcs!=null) return vcs.calculateAttraction(this);
 		else return 0.0;
 	}
@@ -550,6 +563,7 @@ public class Guest  {
 						if(getArtistRating(vcs.goals.elementAt(currgoal))<
 								getArtistRating(prefArtistVector.elementAt(currpref).getName())) {
 							//System.out.println("VCS: Guest " + id + " proposing" + prefArtistVector.elementAt(currpref).getName() + " to replace " + vcs.goals.elementAt(currgoal));
+							incrementMessageCount();
 							improved = vcs.proposeAlternateArtist(prefArtistVector.elementAt(currpref).getName(),vcs.goals.elementAt(currgoal));
 							if(improved) 
 								System.out.println("Guest " + id + " improved goals for VCS");

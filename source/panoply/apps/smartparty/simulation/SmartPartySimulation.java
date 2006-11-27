@@ -85,6 +85,8 @@ public class SmartPartySimulation implements Runnable {
 	Vector<Double>[] aresults;
 	
 	Vector<Double>[] gcresults;
+	Vector<Double>[] msgresults;
+	Vector<Double>[] lmsgresults;
 	
 	public SmartPartySimulation(int numberOfGuests, double dynamism) {
 		//initialize();
@@ -121,9 +123,14 @@ public class SmartPartySimulation implements Runnable {
 		}
 		aresults = new Vector[(int) (1/DYNINCR)];
 		gcresults = new Vector[(int) (1/DYNINCR)];
+		msgresults = new Vector[(int) (1/DYNINCR)];
+		lmsgresults = new Vector[(int) (1/DYNINCR)];
+	
 		for(int i = 0; i<1/DYNINCR; i++) {
 			aresults[i] = new Vector<Double>();
 			gcresults[i] = new Vector<Double>();
+			msgresults[i] = new Vector<Double>();
+			lmsgresults[i] = new Vector<Double>();
 		}
 	}
 	
@@ -156,6 +163,8 @@ public class SmartPartySimulation implements Runnable {
 			Statistics sumRatingStats = new Statistics();
 			Statistics availabilityStats = new Statistics();
 			Statistics gcStats = new Statistics();
+			Statistics msgStats = new Statistics();
+			Statistics lmsgStats = new Statistics();
 			
 			System.err.print(DYNAMISM+":");
 			for(int j = 0; j<ITERATIONS;j++) {
@@ -205,11 +214,15 @@ public class SmartPartySimulation implements Runnable {
 					availabilityStats.add(guests.getAvailabilityInfo().average()/guests.songCount);
 					//System.out.println(numGuests +","+dyn*DYNINCR+","+j+","+guests.getRatingInfo().average());
 					
+					msgStats.add(guests.getMaxMessageCount());
+					lmsgStats.add(guests.getLocMessageCount());
+					
 					//Record the GiniCoefficient
 					GiniCoefficient gc = new GiniCoefficient();
 					for(int i = 0; i<numGuests;i++) {
 						//System.out.println("Guest " + i + " total sat: " + guests.getRatingInfo(i));
 						gc.add(guests.getRatingInfo(i));
+						
 					}
 					
 					gcStats.add(gc.getCoef());
@@ -237,6 +250,8 @@ public class SmartPartySimulation implements Runnable {
 				aresults[dyn].add(availabilityStats.average()/guests.songCount);
 				presults[dyn].add(powerStats.average());
 				gcresults[dyn].add(gcStats.median());
+				msgresults[dyn].add(msgStats.median());
+				lmsgresults[dyn].add(lmsgStats.median());
 			} catch (StatisticsException se ) {
 				se.printStackTrace();
 			}
@@ -253,6 +268,8 @@ public class SmartPartySimulation implements Runnable {
 	FileWriter rsw = new FileWriter(fileprefix+"-rating-sum");
 	FileWriter pw = new FileWriter(fileprefix+"-power");
 	FileWriter gcw = new FileWriter(fileprefix+"-gc");
+	FileWriter msgw = new FileWriter(fileprefix+"-msgs");
+	FileWriter lmsgw = new FileWriter(fileprefix+"-lmsgs");
 	rw.write("#" + "Iterations: " + ITERATIONS +", DynIncr: " + DYNINCR + ", MinGuests: "+MINGUESTS +", MaxGuests: "+MAXGUESTS+", GuestIncr: "+GUESTINCR+", PartyLength: "+PARTYLENGTH+"\n");
 	rw.write("# Proxying on: " + PROXYINGON + " Decay Rate: " + Guest.PREFDECAYRATE + " UseArtistInfo: " + USEARTISTINFO + "\n");
 	rw.write("#VCS " + vcsstats.average() +"\n");
@@ -265,6 +282,8 @@ public class SmartPartySimulation implements Runnable {
 		rsw.write(i*DYNINCR + " ");
 		pw.write(i*DYNINCR + " ");
 		gcw.write(i*DYNINCR + " ");
+		msgw.write(i*DYNINCR + " ");
+		lmsgw.write(i*DYNINCR + " ");
 		for(int c = 0; c<aresults[i].size();c++) {
 			aw.write(aresults[i].elementAt(c) + " ");
 			rw.write(rresults[i].elementAt(c) + " " + rresultssd[i].elementAt(c));
@@ -274,6 +293,8 @@ public class SmartPartySimulation implements Runnable {
 			rsw.write(rsresults[i].elementAt(c) + " ");
 			pw.write(presults[i].elementAt(c) + " ");
 			gcw.write(gcresults[i].elementAt(c) + " ");
+			msgw.write(msgresults[i].elementAt(c) + " ");
+			lmsgw.write(lmsgresults[i].elementAt(c) + " ");
 		}
 		aw.write("\n");
 		rw.write("\n");
@@ -283,6 +304,8 @@ public class SmartPartySimulation implements Runnable {
 		rsw.write("\n");
 		pw.write("\n");
 		gcw.write("\n");
+		msgw.write("\n");
+		lmsgw.write("\n");
 	}
 	aw.close();
 	rw.close();
@@ -292,6 +315,8 @@ public class SmartPartySimulation implements Runnable {
 	rsw.close();
 	pw.close();
 	gcw.close();
+	msgw.close();
+	lmsgw.close();
 	} catch (Exception e) {
 		e.printStackTrace();
 	}
