@@ -728,6 +728,7 @@ public class GuestPool implements Runnable {
 									} else 
 									if(guests[i].hasVCS() && attract>guests[i].getAttract()) {
 										System.err.println("Guest " + i + " changing affiliation to VCS" + vcsnum);
+										guests[i].vcs.remove(guests[i]);
 										vcs.elementAt(vcsnum).coordinator.incrementMessageCount();
 										guests[i].incrementMessageCount();
 										vcs.elementAt(vcsnum).add(guests[i]);
