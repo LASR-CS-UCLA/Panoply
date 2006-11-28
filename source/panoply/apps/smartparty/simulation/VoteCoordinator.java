@@ -5,6 +5,8 @@ import java.util.Vector;
 public class VoteCoordinator extends Guest {
 	Vector<Guest> guests = new Vector<Guest>();
 	Vector<String> goals = new Vector<String>();
+	Vector<String> newGoals = new Vector<String>();
+	
 	Guest coordinator = null;
 	public VoteCoordinator(Guest g) {
 		super(-1,0);
@@ -20,6 +22,8 @@ public class VoteCoordinator extends Guest {
 			if(g.prefArtistVector.elementAt(i).getRating()>=maxScore)
 				goals.add(g.prefArtistVector.elementAt(i).getName());
 		}
+		
+				
 		while(goals.size() < 5) { //was 7
 			for( int i = 1; i< g.prefArtistVector.size(); i++) {
 				if(g.prefArtistVector.elementAt(i).getRating()<maxScore && !goals.contains(g.prefArtistVector.elementAt(i).getName())) {
@@ -49,6 +53,7 @@ public class VoteCoordinator extends Guest {
 	}
 
 	public void remove(Guest g) {
+		if(coordinator == g) System.err.println("Removing coordinator!");
 		if(guests.contains(g)) guests.remove(g);
 	}
 	
@@ -64,7 +69,8 @@ public class VoteCoordinator extends Guest {
 	}
 	
 	
-	public boolean proposeAlternateArtist(String artist, String artistToReplace) {
+	public boolean proposeAlternateArtist(String artist, String artistToReplace, Guest proposer) {
+		int messages = 0;
 		int guestcount = guests.size();
 		int preferOld = 0;
 		if(!goals.contains(artistToReplace)) {
@@ -76,20 +82,37 @@ public class VoteCoordinator extends Guest {
 			return false;
 		}
 		coordinator.incrementMessageCount();
+		messages++;
 		//see if a minority prefer the artistToReplace
 		for(int i = 0;i<guestcount;i++) {
-			guests.elementAt(i).incrementMessageCount();
+			if(coordinator!=guests.elementAt(i) && proposer !=guests.elementAt(i)) {
+				guests.elementAt(i).incrementMessageCount();
+				messages++;
+			}
 			if(guests.elementAt(i).getArtistRating(artistToReplace)>guests.elementAt(i).getArtistRating(artist)) 
 				preferOld++;
+			//coordinator.incrementMessageCount();
 		}
+		if(coordinator.getArtistRating(artistToReplace)>coordinator.getArtistRating(artist))
+			preferOld++;
 		//System.out.println("VCS:  guestcount is " + guestcount);
 		System.out.println("VCS: PreferOld: " + preferOld + ", needs " + (guestcount/2));
+		//System.out.println("GC - proposing artist cost " + messages);
 		if(preferOld>=(guestcount/2)) return false;
 		System.out.println("VCS" + id + "Removing " + artistToReplace + " and adding " + artist);
 		goals.remove(artistToReplace);
 		goals.add(artist);
+		newGoals.add(artist);
 		return true;
 		
+	}
+	
+	public boolean canRemove(String artist) {
+		return !newGoals.contains(artist);
+	}
+	
+	public void resetNewGoals() {
+		newGoals = new Vector<String>();
 	}
 	
 	public boolean contains(String song) {

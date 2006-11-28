@@ -139,6 +139,35 @@ public class GuestPool implements Runnable {
 		
 	}
 	
+	double calculateSongOverlap() {
+		double songOverlap = 0;
+		
+		double soverlap = 0;
+		
+		for(MediaMetaData mmd : pool.mediaCount.keySet()) {
+			songOverlap += (double) pool.mediaCount.get(mmd);
+		}
+		soverlap = songOverlap / pool.mediaCount.keySet().size();
+		return soverlap;
+	}
+	
+	double calculateArtistOverlap() {
+		double songOverlap = 0;
+		
+		double soverlap = 0;
+		Hashtable<MediaMetaData,Integer> hash = new Hashtable<MediaMetaData,Integer>();
+		
+		for(MediaMetaData mmd : pool.mediaCount.keySet()) {
+			if(hash.containsKey(mmd)) continue;
+			for(int i = 0; i<guests.length;i++) {
+				if(guests[i].getArtistRating(mmd)!=null) songOverlap++;
+			}
+			hash.put(mmd,1);
+		}
+		soverlap = songOverlap / hash.keySet().size();
+		return soverlap;
+	}
+	
 	void createStaticProfile(Guest []garray, double dynrate) {
 		for(int i = 0;i<garray.length;i++)
 			garray[i].sleepRate = dynrate;
@@ -728,7 +757,7 @@ public class GuestPool implements Runnable {
 									} else 
 									if(guests[i].hasVCS() && attract>guests[i].getAttract()) {
 										System.err.println("Guest " + i + " changing affiliation to VCS" + vcsnum);
-										guests[i].vcs.remove(guests[i]);
+										
 										vcs.elementAt(vcsnum).coordinator.incrementMessageCount();
 										guests[i].incrementMessageCount();
 										vcs.elementAt(vcsnum).add(guests[i]);
@@ -746,8 +775,11 @@ public class GuestPool implements Runnable {
 						}
 						for(int k = 0;k<vcs.size();k++) {
 							if(vcs.elementAt(k).guests.size()==0) vcs.remove(k);
+							vcs.elementAt(k).resetNewGoals();
 						}
 					
+						
+						
 						for(int l=0;l<guests.length;l++) {
 							if(rng.nextDouble()<0.50) 
 								guests[l].improveVCSGoals();

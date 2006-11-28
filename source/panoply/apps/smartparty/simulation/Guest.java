@@ -536,6 +536,7 @@ public class Guest  {
 	}
 	
 	public void improveVCSGoals() {
+		
 		if(hasVCS()) {
 			System.out.println("Guest " + id + " trying to improve VCS");
 			boolean improved = false;
@@ -545,6 +546,7 @@ public class Guest  {
 			int goals = goalsize;
 			int prefsize = prefArtistVector.size();
 			int currpref = 0;
+			int rounds = 0;
 			//System.out.println("Currgoal: " + currgoal);
 			while(!improved && currpref<7) {
 				goals = goalsize;
@@ -555,16 +557,18 @@ public class Guest  {
 					
 					while(checkedGoal[currgoal]==true ) {
 						currgoal = Math.abs(rng.nextInt() % goalsize);
+						if(!vcs.canRemove(vcs.goals.elementAt(currgoal))) checkedGoal[currgoal] = true;
 					}
 					goals--;
 					//System.out.println("Trying to improve goals...");
 					//System.out.println("VCS Currgoal: " + currgoal + ", currpref: " + currpref);
 					if(!vcs.goals.contains(prefArtistVector.elementAt(currpref).getName())) {
-						if(getArtistRating(vcs.goals.elementAt(currgoal))<
+						if(getArtistRating(vcs.goals.elementAt(currgoal)) <
 								getArtistRating(prefArtistVector.elementAt(currpref).getName())) {
 							//System.out.println("VCS: Guest " + id + " proposing" + prefArtistVector.elementAt(currpref).getName() + " to replace " + vcs.goals.elementAt(currgoal));
 							incrementMessageCount();
-							improved = vcs.proposeAlternateArtist(prefArtistVector.elementAt(currpref).getName(),vcs.goals.elementAt(currgoal));
+							rounds++;		
+							improved = vcs.proposeAlternateArtist(prefArtistVector.elementAt(currpref).getName(),vcs.goals.elementAt(currgoal), this);
 							if(improved) 
 								System.out.println("Guest " + id + " improved goals for VCS");
 						}
@@ -572,10 +576,11 @@ public class Guest  {
 						//System.out.println("VCS goals already contains " +prefArtistVector.elementAt(currpref).getName()+","+vcs.goals.contains(prefArtistVector.elementAt(currpref).getName()));
 						//break;
 					}
-
+					
 				}
 				currpref++;
 			}
+			System.out.println("GC - took " + rounds + " with " + vcs.guests.size() + " guests to improve");
 		}
 	}
 	

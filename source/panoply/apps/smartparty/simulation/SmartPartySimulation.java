@@ -140,6 +140,8 @@ public class SmartPartySimulation implements Runnable {
 		rng.setSeed(System.currentTimeMillis());
 		try {
 			guests = new GuestPool(NUMGUESTS,pool);
+			System.out.println("Song Overlap: " + guests.calculateSongOverlap());
+			System.out.println("Artist Overlap: " + guests.calculateArtistOverlap());
 			//System.out.println(GuestProfile.fives + " " + GuestProfile.fours + " " + GuestProfile.threes + " " + GuestProfile.twos + " " + GuestProfile.ones);
 		} catch(GuestException ge ) {
 			return false;	
@@ -227,7 +229,8 @@ public class SmartPartySimulation implements Runnable {
 					
 					gcStats.add(gc.getCoef());
 					vcsstats.add(guests.vcs.size());
-					System.out.println("Average GC: " + gcStats.average() + ", avg rating: " + ratingStats.average() + ", # of VCS  " + vcsstats.average());
+					System.out.println("This GC: " + gc.getCoef() + ", rating: " + guestRating.median() + ", # of VCS  " + guests.vcs.size() +", # of msgs: " + guests.getMaxMessageCount());
+					System.out.println("Average GC: " + gcStats.average() + ", avg rating: " + ratingStats.average() + ", # of VCS  " + vcsstats.average() +", median # of msgs: " + msgStats.median());
 				} catch (StatisticsException se ) {
 					se.printStackTrace();
 				}
