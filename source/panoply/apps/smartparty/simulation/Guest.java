@@ -580,7 +580,7 @@ public class Guest  {
 				}
 				currpref++;
 			}
-			System.out.println("GC - took " + rounds + " with " + vcs.guests.size() + " guests to improve");
+			//System.out.println("GC - took " + rounds + " with " + vcs.guests.size() + " guests to improve");
 		}
 	}
 	

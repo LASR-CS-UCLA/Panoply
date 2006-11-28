@@ -93,8 +93,10 @@ public class VoteCoordinator extends Guest {
 				preferOld++;
 			//coordinator.incrementMessageCount();
 		}
-		if(coordinator.getArtistRating(artistToReplace)>coordinator.getArtistRating(artist))
-			preferOld++;
+		
+//		if(coordinator.getArtistRating(artistToReplace)>coordinator.getArtistRating(artist))
+	//		preferOld++;
+		
 		//System.out.println("VCS:  guestcount is " + guestcount);
 		System.out.println("VCS: PreferOld: " + preferOld + ", needs " + (guestcount/2));
 		//System.out.println("GC - proposing artist cost " + messages);
