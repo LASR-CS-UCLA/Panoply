@@ -2347,7 +2347,8 @@ class PolicyEngine
             substitutions = new Hashtable();
         Term t1 = Util.textToTerm(s1);
         Term t2 = Util.textToTerm(s2);
-        if(t1.isAtom() || t1.isFloat() || t1.isInteger() || t1.isJBoolean() || t1.isJRef() || t1.isJVoid())
+        if(t1.isAtom() || t1.isFloat() || t1.isInteger() || t1.isJTrue() || t1.isJFalse() || t1.isJNull()
+                || t1.isJObject() || t1.isJRef() || t1.isJVoid())
         {
             if(!((t1.toString()).equals(t2.toString())))
                 return null;
@@ -2594,7 +2595,8 @@ class PolicyEngine
             substitutions = new Hashtable();
         Term t1 = Util.textToTerm(s1);
         Term t2 = Util.textToTerm(s2);
-        if(t1.isAtom() || t1.isFloat() || t1.isInteger() || t1.isJBoolean() || t1.isJRef() || t1.isJVoid())
+        if(t1.isAtom() || t1.isFloat() || t1.isInteger() || t1.isJTrue() || t1.isJFalse() || t1.isJNull()
+                || t1.isJObject() || t1.isJRef() || t1.isJVoid())
         {
             if(!((t1.toString()).equals(t2.toString())))
                 return null;
@@ -2621,8 +2623,8 @@ class PolicyEngine
                 String ns2 = c2.arg(i+1).toString();
                 Term next1 = Util.textToTerm(ns1);
                 Term next2 = Util.textToTerm(ns2);
-                if(next1.isAtom() || next1.isFloat() || next1.isInteger() || next1.isJBoolean()
-                        || next1.isJRef() || next1.isJVoid())
+                if(next1.isAtom() || next1.isFloat() || next1.isJNull() || next1.isJTrue() || next1.isJFalse()
+                        || next1.isInteger() || next1.isJObject() || next1.isJRef() || next1.isJVoid())
                 {
                     if(!((next1.toString()).equals(next2.toString())))
                         return null;
