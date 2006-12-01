@@ -855,8 +855,11 @@ public class VoucherManager extends EventReceiver implements Runnable
             if(!f.exists())
                 f.mkdirs();
             String vouchee = new String(v.getVoucheeID());
-            FileOutputStream fos = new FileOutputStream(dir + "[" + vouchee + "]" +
-                    v.getClass().getSimpleName() + ":" + name,true);
+            FileOutputStream fos;
+            if(local)
+                fos = new FileOutputStream(dir + v.getClass().getSimpleName() + ":" + name,true);
+            else
+                fos = new FileOutputStream(dir + "[" + vouchee + "]" + v.getClass().getSimpleName() + ":" + name,true);
             ObjectOutputStream oos = new ObjectOutputStream(fos);
             oos.writeObject(v);
             oos.flush();
