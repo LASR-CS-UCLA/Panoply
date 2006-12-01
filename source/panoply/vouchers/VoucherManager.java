@@ -290,6 +290,8 @@ public class VoucherManager extends EventReceiver implements Runnable
             keyfilename = sphereCertMap.get(vsrc);
             if(keyfilename == null)
             {
+                if(loc.equals("") && neg.equals(""))
+                    return true;
                 if(vsrc.equals(neg) && vdst.equals(loc))
                     return true;
                 else
@@ -333,8 +335,12 @@ public class VoucherManager extends EventReceiver implements Runnable
             ioe.printStackTrace();
         }
         if(loc.equals("") && neg.equals(""))
+        {
             if(v.verify(puk))
                 return true;
+            else
+                return false;
+        }
         if(vsrc.equals(neg) && vdst.equals(loc) && v.verify(puk))
             return true;
         else
@@ -359,6 +365,8 @@ public class VoucherManager extends EventReceiver implements Runnable
             keyfilename = sphereCertMap.get(vsrc);
             if(keyfilename == null)
             {
+                if(loc.equals("") && neg.equals(""))
+                    return true;
                 if(vsrc.equals(neg) && vdst.equals(loc))
                     return true;
                 else
@@ -402,8 +410,12 @@ public class VoucherManager extends EventReceiver implements Runnable
             ioe.printStackTrace();
         }
         if(loc.equals("") && neg.equals(""))
+        {
             if(v.verify(puk))
                 return true;
+            else
+                return false;
+        }
         if(vsrc.equals(neg) && vdst.equals(loc) && v.verify(puk))
             return true;
         else
@@ -842,7 +854,9 @@ public class VoucherManager extends EventReceiver implements Runnable
             File f = new File(dir);
             if(!f.exists())
                 f.mkdirs();
-            FileOutputStream fos = new FileOutputStream(dir + v.getClass().getSimpleName() + ":" + name,true);
+            String vouchee = new String(v.getVoucheeID());
+            FileOutputStream fos = new FileOutputStream(dir + "[" + vouchee + "]" +
+                    v.getClass().getSimpleName() + ":" + name,true);
             ObjectOutputStream oos = new ObjectOutputStream(fos);
             oos.writeObject(v);
             oos.flush();
