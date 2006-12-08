@@ -135,7 +135,7 @@ public class LocationVoucher extends Voucher
      */
     public void initialize()
     {
-    	long locationDuration = 360000; //one hour
+    	long locationDuration = 3600000; //one hour
 		setStart();
 		setEnd(locationDuration);
 		if(new Random().nextBoolean())
