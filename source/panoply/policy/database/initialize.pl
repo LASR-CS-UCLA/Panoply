@@ -45,6 +45,9 @@ global(S) :-
 
 locationVoucherDuration(360000).
 socialVoucherDuration(259200000).
+socialVoucher(V,G,Ver) :-
+	localSphereID(Ver),
+	socialVoucher(V,G,Ver,Vee).
 
 eventType(E,T) :-
 	jpl_call(E,'getTypeVal',[],V),
