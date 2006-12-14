@@ -234,6 +234,8 @@ public class NegotiationMessage extends DefaultAnalyzerObject implements Seriali
 	
 	public boolean setOption(Object opt, int ID)
 	{
+        if(opt == null)
+            return false;
 	    if(!option.containsKey(java.lang.Integer.toString(ID)) && option.size() == MAX_OPTIONS)
 	        return false;
 	    option.put(java.lang.Integer.toString(ID),makeSerializable(opt));
