@@ -1,5 +1,14 @@
 package analyzer.utils;
 
+/**
+ * 
+ * @author Nam Nguyen
+ * 
+ * String representation of an object.
+ * Mainly to display multiple component of an object in a multi-column list
+ *
+ */
+
 public class ToStringWrapper {
 	String[] toStringResultList;
 	Object actualObject;
