@@ -222,10 +222,18 @@ public class Negotiation extends Thread implements AnalyzerObject
 		
 		try{
 			prepareForNegotiation();
+            String negMesgLog = SpherePrefs.getProperty("NegotiationMessagesLogFile");
+            FileWriter fw = null;
+            if(negMesgLog != null)
+                fw = new FileWriter(negMesgLog);
 			if(initiatorFlag)
 			{
 				msend = startNegotiation();
 				negSend(msend);
+                if(Debug.on)
+                    Debug.println(ModuleName,Debug.MOREINFO,"Sending Negotiation Message to " + msend.getDst());
+                if(fw != null)
+                    fw.write("Sending Negotiation Message to " + msend.getDst());
 			}
 			while(true)
 			{
@@ -249,6 +257,8 @@ public class Negotiation extends Thread implements AnalyzerObject
 		            		);
 	                if(Debug.on)
 	                   Debug.println(ModuleName,Debug.MOREINFO,"Message received: " + mrecv);
+                    if(fw != null)
+                        fw.write("Message received: " + mrecv);
 	    			if(mrecv.getType() == NegotiationMessageType.TERMINATE)
 	    				break;
 	                msend = processMessage(mrecv);
@@ -263,6 +273,8 @@ public class Negotiation extends Thread implements AnalyzerObject
 	                
 	                if(Debug.on)
 	                    Debug.println(ModuleName,Debug.MOREINFO,"Sending Negotiation Message to " + mrecv.getSrc());
+                    if(fw != null)
+                        fw.write("Sending Negotiation Message to " + mrecv.getSrc());
 	                negSend(msend);
 	    			if(msend.getType() == NegotiationMessageType.TERMINATE)
 	    				break;
@@ -270,6 +282,11 @@ public class Negotiation extends Thread implements AnalyzerObject
 			}
 	        if(Debug.on)
 	            Debug.println(ModuleName,Debug.MOREINFO,"Policy Manager: Negotiation Protocol terminated");
+            if(fw != null)
+            {
+                fw.write("Policy Manager: Negotiation Protocol terminated");
+                fw.close();
+            }
 	        // If the negotiation was for join, set the argument based on result
 	        // and communicate result to local ISISession.
 	        if(isi != null)
