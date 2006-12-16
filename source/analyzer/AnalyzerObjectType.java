@@ -90,6 +90,7 @@ public class AnalyzerObjectType implements Serializable {
 			}
 			subType = st;
 		} catch (Exception e) {
+			System.out.println("Exception in creating AnalyzerObjectType"+e);
 			subType = null;
 		}
 	}
