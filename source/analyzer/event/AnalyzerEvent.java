@@ -190,6 +190,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		writer.print(physicalTimestamp);
 		writer.print(EVENT_SEPERATOR_TOKEN);
 		
+		// print the producer, sender, receiver, and final receiver and their type
 		print(writer, eventProducer, EVENT_PRODUCER_TAG, EVENT_PRODUCER_TYPE_TAG, EVENT_SEPERATOR_TOKEN);
 		print(writer, eventSender, EVENT_SENDER_TAG, EVENT_SENDER_TYPE_TAG, EVENT_SEPERATOR_TOKEN);
 		print(writer, eventReceiver, EVENT_RECEIVER_TAG, EVENT_RECEIVER_TYPE_TAG, EVENT_SEPERATOR_TOKEN);
@@ -244,6 +245,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		}
 	}
 	
+	// print an AnalyzerObject to writer with its ID and its type
 	public void print (PrintWriter writer, AnalyzerObject obj, 
 			String idTag, String typeTag, String seperatorToken){
 		if (obj==null) return;

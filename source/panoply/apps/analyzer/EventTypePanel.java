@@ -58,7 +58,7 @@ public class EventTypePanel extends JPanel {
 			return;
 		for (int i = 0; i < eventVector.size(); i++) {
 			DefaultMutableTreeNode childnode = new DefaultMutableTreeNode(
-					new ToStringWrapper(eventVector.get(i).toString(),
+					new ToStringWrapper(eventVector.get(i).getEventType().toString(),
 							eventVector.get(i)));
 			treeModel.insertNodeInto(childnode, node, node.getChildCount());
 		}

@@ -72,6 +72,7 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent {
 				creator = DefaultAnalyzerObject.createAnalyzerObject(panoplyEvent.eventproducer);
 			}
 		}
+		
 		event.init(creator, sender, receiver,
 				finalReceiver,
 				System.currentTimeMillis(), // current physical timestamp (ms)

@@ -14,6 +14,11 @@ public class PanoplyAnalyzerEventTypes extends AnalyzerEventType implements
 	public static final String PANOPLY_EVENT_TYPE_STR = "panoplyevent";
 	public static final String PANOPLY_POLICY_EVENT_TYPE_STR = "policyevent";
 
+	// dummy constructor for getClass().newInstance() to work without any argument
+	public PanoplyAnalyzerEventTypes() {
+		super((String)null);
+	}
+	
 	public PanoplyAnalyzerEventTypes(String[] typs) {
 		super(typs);
 		// eventType = new AnalyzerEventType(typs);
@@ -51,10 +56,11 @@ public class PanoplyAnalyzerEventTypes extends AnalyzerEventType implements
 			return null;
 		else
 			return new PanoplyAnalyzerEventTypes(new String[] {
-					PANOPLY_EVENT_TYPE_STR, AnalyzerEventType.APP_NATIVE_EVENT,
-					panoplyEvent.getType().toString(),
-					panoplyEvent.getSubType().toString(),
-					panoplyEvent.getUserType() });
+					PANOPLY_EVENT_TYPE_STR, AnalyzerEventType.APP_NATIVE_EVENT
+			});
+				//	panoplyEvent.getType().toString(),
+				//	panoplyEvent.getSubType().toString(),
+				//	panoplyEvent.getUserType() });
 	}
 
 	public static PanoplyAnalyzerEventTypes getPanoplyAnalyzerEventType(
