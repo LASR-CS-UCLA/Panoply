@@ -56,11 +56,12 @@ public class PanoplyAnalyzerEventTypes extends AnalyzerEventType implements
 			return null;
 		else
 			return new PanoplyAnalyzerEventTypes(new String[] {
-					PANOPLY_EVENT_TYPE_STR, AnalyzerEventType.APP_NATIVE_EVENT
+					PANOPLY_EVENT_TYPE_STR, 
+					AnalyzerEventType.APP_NATIVE_EVENT,
+					panoplyEvent.getType().toString(),
+					panoplyEvent.getSubType().toString(),
+					panoplyEvent.getUserType()
 			});
-				//	panoplyEvent.getType().toString(),
-				//	panoplyEvent.getSubType().toString(),
-				//	panoplyEvent.getUserType() });
 	}
 
 	public static PanoplyAnalyzerEventTypes getPanoplyAnalyzerEventType(
