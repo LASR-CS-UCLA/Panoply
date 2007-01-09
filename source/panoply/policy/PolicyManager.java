@@ -356,6 +356,14 @@ public class PolicyManager extends EventReceiver implements Runnable {
                             timeLogString = timeLogString + "TotalP: " + timeLogProcess;
                             fw.write(timeLogString);
                             fw.close();
+                            
+                            // Summary of waiting and processing times appended to a file below
+                            FileWriter ftr = new FileWriter("Wait_" + negLog, true);
+                            ftr.append(timeLogTransit + "\n");
+                            ftr.close();
+                            FileWriter fpr = new FileWriter("Proc_" + negLog, true);
+                            fpr.append(timeLogProcess + "\n");
+                            fpr.close();
                         }
                     }
                     //DEBUG -- END
@@ -671,6 +679,14 @@ public class PolicyManager extends EventReceiver implements Runnable {
                     timeLogString = timeLogString + "TotalP: " + timeLogProcess;
                     fw.write(timeLogString);
                     fw.close();
+                    
+                    // Summary of waiting and processing times appended to a file below
+                    FileWriter ftr = new FileWriter("Wait_" + negLog, true);
+                    ftr.append(timeLogTransit + "\n");
+                    ftr.close();
+                    FileWriter fpr = new FileWriter("Proc_" + negLog, true);
+                    fpr.append(timeLogProcess + "\n");
+                    fpr.close();
                 }
             }
             //DEBUG -- END
