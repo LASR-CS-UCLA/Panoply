@@ -338,8 +338,11 @@ public class PolicyManager extends EventReceiver implements Runnable {
                     long time = System.currentTimeMillis();
                     //if(Debug.on)
                     //    Debug.println("PolicyManager: IDLE (Transit) Time = " + (time-currTime));
-                    timeLogString = timeLogString + "T:" + (time-currTime) + "\n";
-                    timeLogTransit = timeLogTransit + (time-currTime);
+                    if(timeLogProcess > 0)
+                    {
+                        timeLogString = timeLogString + "T:" + (time-currTime) + "\n";
+                        timeLogTransit = timeLogTransit + (time-currTime);
+                    }
                     currTime = time;
                     PolicyEvent pevt = (PolicyEvent)evt;
                     //DEBUG -- START
