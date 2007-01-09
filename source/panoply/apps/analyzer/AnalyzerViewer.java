@@ -7,11 +7,11 @@ import javax.swing.tree.DefaultTreeModel;
 import java.awt.*;
 
 public class AnalyzerViewer extends JDialog {
-	PanoplyLogProcessor logProcessor = null;
-	private PanoplyLogDescriptorList selectedLogDescriptorList = null;
-	private JTree selectedLogTree = null;
-	ObjectTypePanel objectTypePanel = null;
-	EventTypePanel eventTypePanel = null;
+	PanoplyLogProcessor logProcessor = null;	// main processor, to capture object & event sumary of log files
+	private PanoplyLogDescriptorList selectedLogDescriptorList = null;	// description of log/ fragment files anlyzed
+	private JTree selectedLogTree = null;		// description of log/ fragment files anlyzed (view box - displayed)
+	ObjectTypePanel objectTypePanel = null;		// tab pannel of object view of the analyzed files
+	EventTypePanel eventTypePanel = null;		// tab pannel of event view of the analyzed files
 	public static int selectedLogTreeScrollPaneX = 20;
 	public static int selectedLogTreeScrollPaneY = 20;
 
@@ -42,10 +42,16 @@ public class AnalyzerViewer extends JDialog {
 		statTabbedPane.addTab("Event Type", eventTypePanel);
 	}
 
+	/**
+	 * @param desList: descriptor of all the fragments to be processed
+	 * Get descriptor of all log files/fragments and processed sumary of all the 
+	 * log/fragment files: read and sort by object/event views.
+	 */
 	public void setLogDescriptorList(PanoplyLogDescriptorList desList) {
 		selectedLogDescriptorList = desList;
 		LogViewerFrame.updateSelectedLogTree(desList, selectedLogTree);
 		logProcessor = new PanoplyLogProcessor();
+		// processed the log files in the desList
 		updateLogProcessor(desList);
 	}
 

@@ -166,6 +166,12 @@ public class LogViewerFrame extends JFrame {
 		setCursor(oldCursor);
 	}
 
+	
+	/**
+	 * @param newLogDir: the new directory that hold the log files
+	 * Updating current log directory and read description of all log files in that directory
+	 * and update the list box
+	 */
 	public void setLogDirName(File newLogDir) {
 		logDirFile = newLogDir;
 		if ((logDirFile == null) || !logDirFile.isDirectory())
@@ -340,6 +346,7 @@ public class LogViewerFrame extends JFrame {
 		Cursor oldCursor = getCursor();
 		setCursor(new Cursor(Cursor.WAIT_CURSOR));
 		AnalyzerViewer analyzerDialog = new AnalyzerViewer(this, true);
+		// analyzed them
 		analyzerDialog.setLogDescriptorList(selectedLogDescriptorList);
 		// normal cursor
 		setCursor(oldCursor);

@@ -192,11 +192,14 @@ public class PanoplyFileLogger extends TraceLogger {
 
 	/**
 	 * Parse entries from a log file starting from a certain index
+	 * and stored the processed entries in myLog
 	 * 
 	 * @param logFile:
 	 *            MUST be a valid log file
 	 * @param startEntry:
 	 *            starting entry to read
+	 * @param myLog:
+	 *            contain all the processed entries
 	 * @param lfc:
 	 *            return entry
 	 * @param maxNumEntryToRead:
@@ -253,7 +256,8 @@ public class PanoplyFileLogger extends TraceLogger {
 	}
 
 	/**
-	 * Read entry from a log file starting from a certain index
+	 * Read entries from a log file starting from a certain index
+	 * and store all content as string buffer in lfc
 	 * 
 	 * @param logFile:
 	 *            MUST be a valid log file
