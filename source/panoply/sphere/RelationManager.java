@@ -966,6 +966,7 @@ class ConnectThread implements Runnable {
 									"Join REJECT from sphere " + sh.sphereid);
 						rm.sm.policymanager.failureMessage(sh.sphereid);
                         PolicyManager.unsetNegotiationIntent(destID);
+                        //System.exit(0);
 						// Send out an event indicating reason for failure that
 						// interested applications
 						// and components can catch
@@ -1011,6 +1012,7 @@ class ConnectThread implements Runnable {
 					// report success to the Doorman
 					rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
 							EventSubType.SUCCESS));
+                    //System.exit(0);
 				//}//end of synchronized portion
 			} catch (ClassNotFoundException cnfe) {
 				if(!finishedNegotiation)
@@ -1018,6 +1020,7 @@ class ConnectThread implements Runnable {
 				cnfe.printStackTrace();
 				rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
 						EventSubType.FAILURE));
+                //System.exit(0);
 			}
 		} catch (IOException ioe) {
 			if(!finishedNegotiation)
@@ -1025,6 +1028,7 @@ class ConnectThread implements Runnable {
 			ioe.printStackTrace();
 			rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
 					EventSubType.FAILURE));
+            //System.exit(0);
 		} finally {
             if(addedConnectThread) {
 				rm.sphereNegThreads.remove(sh.getSphereid());
