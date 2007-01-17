@@ -468,4 +468,16 @@ public class Negotiation extends Thread implements AnalyzerObject
 	public AnalyzerObjectType getAnalyzerObjectType(){
 		return objectType;
 	}
+	
+	/*
+	 * (non-Javadoc)
+	 * @see analyzer.AnalyzerObject#getAnalyzerObjectState()
+	 * implement AnalyzerObject
+	 * 
+	 * not used now
+	 * 
+	 */
+	public String getAnalyzerObjectState(){
+		return null;
+	}
 }

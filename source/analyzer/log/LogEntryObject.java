@@ -7,6 +7,7 @@ import java.io.PrintWriter;
  * 
  * LogEntryObject is inside a LogEntry of a log file
  * All log object (event/relation) should implements this interface
+ * Sub-class: AnalyzerEvent, RelationObject
  *
  */
 public interface LogEntryObject {

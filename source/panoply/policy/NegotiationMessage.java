@@ -73,6 +73,15 @@ public class NegotiationMessage extends DefaultAnalyzerObject implements Seriali
 	// policy and predicate definitions, descriptors,
 	// 3rd party info for certificate chains, etc.)
 	Hashtable option = new Hashtable(MAX_OPTIONS);
+	
+    // this eventState field helps the analyzer differentiate and establish order on
+    // the state, sequence and action happened to the event
+    // For example: 
+    // A preparing to send event E to B: counter=1
+    // B receiving E: counter = 2
+    // event E with counter=2 is happended right after and caused by event E with counter=1
+    // Watch out for loop
+    String eventState = null; 
 
 	public NegotiationMessage(int type)
 	{
@@ -384,5 +393,15 @@ public class NegotiationMessage extends DefaultAnalyzerObject implements Seriali
 				DefaultAnalyzerObject.createAnalyzerObject(receiver), 
 				DefaultAnalyzerObject.createAnalyzerObject(finalReceiver), 
 				eventstatus);
+	}
+	
+	// for AnalyzerEventInterface
+	public String getEventState(){
+		return eventState;
+	}
+
+    // for AnalyzerEventInterface
+	public void setEventState(String newEventState){
+		eventState = newEventState;
 	}
 }

@@ -52,7 +52,7 @@ public class AnalyzerObjectType implements Serializable {
 			// get the real depth
 			int depth = 0;
 			for (int i=0; i<typs.length; i++) {
-				if (typs[i]!=null) depth++;
+				if ((typs[i]!=null) && !typs[i].equals("")) depth++;
 			}
 			
 			// now grab the types
@@ -60,7 +60,7 @@ public class AnalyzerObjectType implements Serializable {
 				types = new String [depth];
 				int idx = 0;
 				for (int i=0; i<typs.length; i++) {
-					if (typs[i]!=null) {
+					if ((typs[i]!=null) && !typs[i].equals("")) {
 						types[idx] = typs[i];
 						idx++;
 					}

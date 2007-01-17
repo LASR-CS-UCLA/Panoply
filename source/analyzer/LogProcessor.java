@@ -10,7 +10,11 @@ public class LogProcessor {
 	Vector<LogEntry> logEntryList;
 	
 	// HashMap<AnalyzerEventType, HashSet<String>> analyzerObjectTypeMap;
+	
+	// list of object type, each object type has all object instances' ID
 	AnalyzerObjectTypeHashMap<HashSet<String>> analyzerObjectTypeMap;
+	
+	// list of analyzer event type, each type contains all analyzer instances
 	AnalyzerEventTypeHashMap<Vector<AnalyzerEvent>> analyzerEventTypeMap;
 	
 	public LogProcessor(){
@@ -28,17 +32,28 @@ public class LogProcessor {
 		return analyzerEventTypeMap;
 	}
 	
+	/**
+	 * @param logEntry: logEntry to be added
+	 * Add the logEntry, update the AnalyzerObjectType hashmap and AnalyzerEventType hash map
+	 * 
+	 */
 	public void addLogEntry(LogEntry logEntry){
 		logEntryList.add(logEntry);
 		LogEntryObject logEntryObject = logEntry.getLogEntryObject();
 		if (logEntryObject!=null) {
 			if (logEntryObject instanceof AnalyzerEvent){
-				addAnalyzerEvent((AnalyzerEvent) logEntryObject);
+				addAnalyzerEventEntry((AnalyzerEvent) logEntryObject);
 			}
 		}
 	}
 	
-	public void addAnalyzerEvent(AnalyzerEvent anaEvent){
+	/**
+	 * 
+	 * @param anaEvent: add a new analyzerEvent instance 
+	 * by updating objecttype and analyzereventtype
+	 * 
+	 */
+	public void addAnalyzerEventEntry(AnalyzerEvent anaEvent){
 		addObject(anaEvent.getProducer());
 		addObject(anaEvent.getSender());
 		addObject(anaEvent.getReceiver());
@@ -70,6 +85,17 @@ public class LogProcessor {
 			analyzerEventTypeMap.put(objectType, eventList);
 		}
 		eventList.add(event);
+	}
+	
+	public Vector<AnalyzerEvent> findEventByUserDefinedID(String udid){
+		Vector<AnalyzerEvent> resultEventList = new Vector<AnalyzerEvent>();
+		for (int i=0; i<logEntryList.size();i++){
+			LogEntryObject logEntryObject = logEntryList.get(i).getLogEntryObject();
+			if (logEntryObject instanceof AnalyzerEvent){
+				
+			}
+		}
+		return resultEventList;
 	}
 	
 	public void print(){

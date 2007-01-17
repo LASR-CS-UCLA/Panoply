@@ -40,6 +40,15 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
     public boolean paired = false;
     public boolean directed = false;
     EventScope scope;
+    
+    // this eventState field helps the analyzer differentiate and establish order on
+    // the state, sequence and action happened to the event
+    // For example: 
+    // A preparing to send event E to B: counter=1
+    // B receiving E: counter = 2
+    // event E with counter=2 is happended right after and caused by event E with counter=1
+    // Watch out for loop
+    String eventState = null; 
 	
     public Event() {
         super();
@@ -88,6 +97,26 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
     // for AnalyzerObject interface
 	public AnalyzerObjectType getAnalyzerObjectType(){
 		return PanoplyAnalyzerEventTypes.getPanoplyAnalyzerEventType(this);
+	}
+	
+	// for AnalyzerEventInterface
+	public String getEventState(){
+		return eventState;
+	}
+
+    // for AnalyzerEventInterface
+	public void setEventState(String newEventState){
+		eventState = newEventState;
+	}
+	
+	/*
+	 * (non-Javadoc)
+	 * @see analyzer.AnalyzerObject#getAnalyzerObjectState()
+	 * implement AnalyzerObject
+	 *  
+	 */
+	public String getAnalyzerObjectState(){
+		return getEventState();
 	}
 
     // for AnalyzerEventInterface

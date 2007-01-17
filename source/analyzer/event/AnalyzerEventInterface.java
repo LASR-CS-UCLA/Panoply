@@ -1,5 +1,13 @@
 package analyzer.event;
 
+/*
+ * 
+ * All application event needed to be wrapped inside AnalyzerEvent
+ * must implements this interface: 
+ * 		PanoplyAnalyzerEventTypes
+ * 		Event
+ *  
+ */
 public interface AnalyzerEventInterface {
 	
 	/**
@@ -17,4 +25,7 @@ public interface AnalyzerEventInterface {
 					Object finalReceiver,
 					long eventstatus				// status defined in AnalyzerEvent.EVENTSTATUS_????
 					);
+	
+	public String getEventState();
+	public void setEventState(String newState);
 }

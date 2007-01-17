@@ -48,6 +48,18 @@ public class DefaultAnalyzerObject implements AnalyzerObject {
 		return objectType;
 	}
 	
+	/*
+	 * (non-Javadoc)
+	 * @see analyzer.AnalyzerObject#getAnalyzerObjectState()
+	 * implement AnalyzerObject
+	 * 
+	 * not used since this wrapper event normally used one so no need state
+	 * 
+	 */
+	public String getAnalyzerObjectState(){
+		return null;
+	}
+	
 	public final static AnalyzerObject createAnalyzerObject(Object obj){
 		if (obj==null) return null;
 		if (obj instanceof AnalyzerObject) return (AnalyzerObject) obj;

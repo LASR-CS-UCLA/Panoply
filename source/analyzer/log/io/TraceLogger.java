@@ -296,6 +296,9 @@ public class TraceLogger implements Runnable {
 				while (!eventQueue.isEmpty()) {
 					AnalyzerEvent event = (AnalyzerEvent) eventQueue.poll();
 					logEvent (event);		// logged event into file
+	        		// temporay not doing anything with newState
+	        		// cuz the anaEvent does not have reference to the real object to
+	        		// set the state
 				}	// while
 			}	// sync
 		}	// if
@@ -311,9 +314,16 @@ public class TraceLogger implements Runnable {
      * Event is logged into file immediately through this method
      * Thread safe
      */
-    static public void logEvent(AnalyzerEvent event) {
+    static public String logEvent(AnalyzerEvent event) {
+    	String newEventState = null;
     	if (isActive()) {
     		synchronized (outputLogFile) {
+
+    			newEventState = event.EVENT_STATE_SELF_ID_TAG+event.EVENT_SEPERATOR_TOKEN
+    	    			+event.getSelfGeneratedEventID()+event.EVENT_SEPERATOR_TOKEN
+    	    			+event.EVENT_STATE_LOG_FILE_TAG+event.EVENT_SEPERATOR_TOKEN
+    	    			+TraceLogger.outputLogFileName+event.EVENT_SEPERATOR_TOKEN;
+    			
     			LogEntry logentry = new LogEntry(event);
     			logentry.subIndex = numOfLogEntryWrittenInCurrentPart;
     			logentry.print(outputLogFile);
@@ -338,6 +348,7 @@ public class TraceLogger implements Runnable {
     			}	// if
         	}	// sync
     	}	// if
+    	return newEventState;
     }
 	
 
@@ -371,10 +382,13 @@ public class TraceLogger implements Runnable {
 						    			eventstatus);
     	if (e==null) return null;
     	
+    	
     	if (condEvent!= null){
     		e.addPreCondEvent(condEvent);
     	}
-    	TraceLogger.logEvent(e);
+    	
+    	String newState = TraceLogger.logEvent(e);
+    	analyzerEventInterface.setEventState(newState);
     	return e;
     }
 
@@ -413,7 +427,8 @@ public class TraceLogger implements Runnable {
 	    		e.addPreCondEvent(condEvents[i]);
     		}
     	}
-    	TraceLogger.logEvent(e);
+    	String newState = TraceLogger.logEvent(e);
+    	analyzerEventInterface.setEventState(newState);
     	return e;
     }
     
@@ -607,6 +622,9 @@ public class TraceLogger implements Runnable {
             	continue; 
             } else {
             	logEvent (event);
+        		// temporay not doing anything with newState
+        		// cuz the anaEvent does not have reference to the real object to
+        		// set the state
             }	// else
         }	// while true
     }	// run ()
