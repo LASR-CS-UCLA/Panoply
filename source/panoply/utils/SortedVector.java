@@ -1,6 +1,7 @@
 package panoply.utils;
 
 import java.util.Iterator;
+import java.util.Random;
 import java.util.Vector;
 
 public class SortedVector<E extends Comparable<E>> extends Vector<E> implements Comparable {
@@ -67,6 +68,28 @@ public class SortedVector<E extends Comparable<E>> extends Vector<E> implements 
 	}
 	return intersection;
     }
+
+	public static SortedVector refreshSortedVector(SortedVector src) {
+		SortedVector dest = new SortedVector();
+		Random rng = new Random();
+		int size = src.size();
+		// dest.setSize(size);
+		int done = 0;
+		boolean completed[] = new boolean[size];
+		int i = Math.abs(rng.nextInt() % size);
+		while(done!=size) {
+			while(completed[i]==true) {
+				i = Math.abs(rng.nextInt() % size);
+			}
+			// System.err.println(done);
+			dest.add(src.elementAt(done));
+			completed[i] = true;
+			done++;
+		}
+		return dest;
+	}
+	
+	
 	
 	/*
 	@Override
