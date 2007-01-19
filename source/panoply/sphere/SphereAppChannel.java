@@ -12,6 +12,7 @@ import java.net.Socket;
 import java.net.SocketException;
 import java.util.Enumeration;
 import java.util.Hashtable;
+import java.util.Random;
 import java.util.Vector;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.PriorityBlockingQueue;
@@ -42,6 +43,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 	boolean setappsid = false;
     Vector expired = new Vector(0,1);
     LinkedBlockingQueue eventQueue;
+	String sacID = new String("SAC");
     class qSAC extends Thread {
 		boolean running = true;
         public qSAC(String name)
@@ -145,6 +147,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 								oos.writeObject(evt);
                             	oos.flush();
 								oos.reset();
+								Thread.yield();
 							//}
                         } catch(NotSerializableException nse) {
 							if(Debug.on) Debug.println("SphereAppChannel",Debug.WARNING,"Tried to send non-serializable event " + evt);
@@ -184,6 +187,8 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 		localSphere = caller;
 		attachedEventDispatchers = new Vector();
         eventQueue = new LinkedBlockingQueue();
+		Random rng = new Random();
+		sacID = sacID + rng.nextDouble();
         qthread = new qSAC("SphereAppChannel QueueHandler");
         qthread.start();
 	}
@@ -216,7 +221,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 				}
 				
 				if(event !=null) {
-					
+					if(event.eventproducer==null) event.eventproducer = new SphereID(sacID);
 					if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Got event from application "  + event.eventproducer + ": " + event.toString());
 					
 					if(!setappsid) {
@@ -243,6 +248,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 						processEvent(re); //send the new reg event out
 					}
 					processEvent(event); //send the event out
+					Thread.yield();
 				}
 			}
 		} catch (IOException ie) { }
