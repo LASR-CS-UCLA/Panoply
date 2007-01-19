@@ -35,6 +35,10 @@ public class RatedContent implements Comparable<RatedContent> {
 		decay += decayVal;
 	}
 	
+	public double getDecay() {
+		return decay;
+	}
+	
 	public void updateDecay(double val) {
 		if(decay==0 || val == 1.0) return;
 		

@@ -8,6 +8,7 @@ import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.Hashtable;
+import java.util.Random;
 import java.util.StringTokenizer;
 import java.util.Vector;
 import panoply.apps.smartparty.RatedContent;
@@ -108,6 +109,7 @@ public class GuestProfile {
 						
 						sortedContentVec.add(new RatedContent(rc.getName(),Math.pow(RATINGBASE,5-(i-1))));
 						titles.put(rc.getName(),new Double(Math.round(rate/num)));
+						//System.err.println(Math.pow(RATINGBASE,5-(i-1)));
 						//System.out.println(rc.getName() + "--" + (5-(i-1)));
 						break;
 					}
@@ -157,6 +159,23 @@ public class GuestProfile {
 			//System.out.println("   User has " + sortedContentVec.size() + " songs in pref vector");
 		} catch (IOException ie) {ie.printStackTrace();}
 		
+	}
+	
+	public GuestProfile() {
+		Random rng = new Random();
+		name = "GuestProfile" + rng.nextDouble();
+	}
+	
+	@Override
+	public int hashCode() {
+		return name.hashCode();
+	}
+	public void setArtistVec(SortedVector<RatedContent> rc) {
+		sortedArtistVec = rc;
+	}
+	
+	public void setContentVec(SortedVector<RatedContent> rc) {
+		sortedContentVec = rc;
 	}
 	
 	int calculateOverlap(GuestProfile target) {

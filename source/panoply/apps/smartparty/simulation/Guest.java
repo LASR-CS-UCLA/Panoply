@@ -15,7 +15,7 @@ import panoply.apps.smartparty.RatedContent;
 import panoply.utils.SortedVector;
 
 public class Guest  {
-	public static double PREFDECAYRATE = 1.0;//0.95;
+	public static double PREFDECAYRATE = 1.0;//0.95; //1.0 means does not decay
 	
 	Vector<MediaMetaData> songs;
 	GuestPower power = new GuestPower();
@@ -51,6 +51,9 @@ public class Guest  {
 		totalRating = 0;
 	}
 
+	public int hashCode() {
+		return new Integer(id).hashCode();
+	}
 	public void processMedia(MediaPool pool) {
 		MediaMetaData mmd;
 		for(int i = 0; i<prefVector.size(); i++) {
@@ -105,6 +108,14 @@ public class Guest  {
 		
 	
 		
+	}
+	
+	//do we have at least one unplayed song by the specified artist?
+	public boolean hasUnplayedSong(String artist) {
+		for(RatedContent rc : prefVector) {
+			if(rc.getName().startsWith(artist) && rc.getDecay()==0.0) return true;
+		}
+		return false;
 	}
 	
 	public RatedContent getRatedContent(MediaMetaData mmd) {
@@ -548,21 +559,26 @@ public class Guest  {
 			int currpref = 0;
 			int rounds = 0;
 			//System.out.println("Currgoal: " + currgoal);
-			while(!improved && currpref<7) {
+			while(!improved && currpref<10) {// && currpref<7) {
+			//while(!improved && currpref<prefArtistVector.size()) {// && currpref<7) {
 				goals = goalsize;
 				for(int i = 0;i<goalsize;i++) 
 					checkedGoal[i] = false;
 				while(!improved && goals>=0) {
+					//System.out.println(goalsize==0);
 					currgoal = Math.abs(rng.nextInt() % goalsize);
 					
 					while(checkedGoal[currgoal]==true ) {
 						currgoal = Math.abs(rng.nextInt() % goalsize);
-						if(!vcs.canRemove(vcs.goals.elementAt(currgoal))) checkedGoal[currgoal] = true;
+						//if(!vcs.canRemove(vcs.goals.elementAt(currgoal))) checkedGoal[currgoal] = true;
 					}
 					goals--;
 					//System.out.println("Trying to improve goals...");
 					//System.out.println("VCS Currgoal: " + currgoal + ", currpref: " + currpref);
+
 					if(!vcs.goals.contains(prefArtistVector.elementAt(currpref).getName())) {
+						//System.err.println(vcs.goals.size() + " currgoal " + currgoal);
+						
 						if(getArtistRating(vcs.goals.elementAt(currgoal)) <
 								getArtistRating(prefArtistVector.elementAt(currpref).getName())) {
 							//System.out.println("VCS: Guest " + id + " proposing" + prefArtistVector.elementAt(currpref).getName() + " to replace " + vcs.goals.elementAt(currgoal));
