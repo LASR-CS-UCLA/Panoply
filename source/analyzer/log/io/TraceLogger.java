@@ -32,11 +32,11 @@ import java.nio.channels.*;
 
 
 import analyzer.AnalyzerObject;
+import analyzer.AnalyzerObjectState;
 import analyzer.event.AnalyzerEvent;
 import analyzer.event.AnalyzerEventInterface;
 import analyzer.log.LogEntry;
 import analyzer.log.RelationObject;
-import analyzer.log.io.*;
 
 // some package from Panoply for customized use
 import panoply.apps.analyzer.PanoplyAnalyzerEvent;
@@ -314,16 +314,21 @@ public class TraceLogger implements Runnable {
      * Event is logged into file immediately through this method
      * Thread safe
      */
-    static public String logEvent(AnalyzerEvent event) {
-    	String newEventState = null;
+    static public AnalyzerObjectState logEvent(AnalyzerEvent event) {
+    	AnalyzerObjectState objectState = null;
     	if (isActive()) {
     		synchronized (outputLogFile) {
-
-    			newEventState = event.EVENT_STATE_SELF_ID_TAG+event.EVENT_SEPERATOR_TOKEN
+    			objectState = new AnalyzerObjectState(
+    					event.getSelfGeneratedEventID(),
+    					TraceLogger.outputLogFileName);
+    				
+    			/*
+    				newEventState = event.EVENT_STATE_SELF_ID_TAG+event.EVENT_SEPERATOR_TOKEN
     	    			+event.getSelfGeneratedEventID()+event.EVENT_SEPERATOR_TOKEN
     	    			+event.EVENT_STATE_LOG_FILE_TAG+event.EVENT_SEPERATOR_TOKEN
     	    			+TraceLogger.outputLogFileName+event.EVENT_SEPERATOR_TOKEN;
-    			
+    			*/
+    				
     			LogEntry logentry = new LogEntry(event);
     			logentry.subIndex = numOfLogEntryWrittenInCurrentPart;
     			logentry.print(outputLogFile);
@@ -348,7 +353,7 @@ public class TraceLogger implements Runnable {
     			}	// if
         	}	// sync
     	}	// if
-    	return newEventState;
+    	return objectState;
     }
 	
 
@@ -387,7 +392,7 @@ public class TraceLogger implements Runnable {
     		e.addPreCondEvent(condEvent);
     	}
     	
-    	String newState = TraceLogger.logEvent(e);
+    	AnalyzerObjectState newState = TraceLogger.logEvent(e);
     	analyzerEventInterface.setEventState(newState);
     	return e;
     }
@@ -427,7 +432,7 @@ public class TraceLogger implements Runnable {
 	    		e.addPreCondEvent(condEvents[i]);
     		}
     	}
-    	String newState = TraceLogger.logEvent(e);
+    	AnalyzerObjectState newState = TraceLogger.logEvent(e);
     	analyzerEventInterface.setEventState(newState);
     	return e;
     }

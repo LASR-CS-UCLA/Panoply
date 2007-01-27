@@ -79,7 +79,7 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface, Anal
 	 * not used now
 	 * 
 	 */
-	public String getAnalyzerObjectState(){
+	public AnalyzerObjectState getAnalyzerObjectState(){
 		return null;
 	}
 

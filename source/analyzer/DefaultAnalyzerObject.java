@@ -56,7 +56,7 @@ public class DefaultAnalyzerObject implements AnalyzerObject {
 	 * not used since this wrapper event normally used one so no need state
 	 * 
 	 */
-	public String getAnalyzerObjectState(){
+	public AnalyzerObjectState getAnalyzerObjectState(){
 		return null;
 	}
 	

@@ -52,13 +52,13 @@ public class PanoplyAnalyzerEventTypes extends AnalyzerEventType implements
 	
 	// for AnalyzerEventInterface
 	// no need state since these event types will create event only used one
-	public String getEventState(){
+	public AnalyzerObjectState getEventState(){
 		return null;
 	}
 
     // for AnalyzerEventInterface
 	// no need state since these event types will create event only used one
-	public void setEventState(String newEventState){
+	public void setEventState(AnalyzerObjectState newEventState){
 		// eventState = newEventState;
 	}
 	

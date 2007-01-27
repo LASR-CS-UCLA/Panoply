@@ -1,6 +1,9 @@
 package analyzer;
 
 import java.io.*;
+import java.util.StringTokenizer;
+import analyzer.event.AnalyzerEventType;
+import analyzer.event.EventParsingException;
 
 /**
  * @author Nam Nguyen
@@ -111,6 +114,13 @@ public class AnalyzerObjectType implements Serializable {
 		}
 		
 		return sb.toString();
+	}
+	
+	public static AnalyzerObjectType parseObjectType(StringTokenizer st) throws EventParsingException{
+		if (!st.hasMoreTokens()) {
+			throw new EventParsingException(EventParsingException.OBJECT_TYPE_EXPECT);
+		}
+		return parseObjectType(st.nextToken());
 	}
 	
 	public static AnalyzerObjectType parseObjectType(String s){

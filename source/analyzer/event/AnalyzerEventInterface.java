@@ -8,6 +8,9 @@ package analyzer.event;
  * 		Event
  *  
  */
+
+import analyzer.AnalyzerObjectState;
+
 public interface AnalyzerEventInterface {
 	
 	/**
@@ -26,6 +29,6 @@ public interface AnalyzerEventInterface {
 					long eventstatus				// status defined in AnalyzerEvent.EVENTSTATUS_????
 					);
 	
-	public String getEventState();
-	public void setEventState(String newState);
+	public AnalyzerObjectState getEventState();
+	public void setEventState(AnalyzerObjectState newState);
 }

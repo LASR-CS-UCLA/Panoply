@@ -234,7 +234,7 @@ public class SphereID implements Serializable, AnalyzerObject {
 	 * not used now
 	 * 
 	 */
-	public String getAnalyzerObjectState(){
+	public AnalyzerObjectState getAnalyzerObjectState(){
 		return null;
 	}
 }

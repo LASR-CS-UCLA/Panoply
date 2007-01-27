@@ -477,7 +477,7 @@ public class Negotiation extends Thread implements AnalyzerObject
 	 * not used now
 	 * 
 	 */
-	public String getAnalyzerObjectState(){
+	public AnalyzerObjectState getAnalyzerObjectState(){
 		return null;
 	}
 }

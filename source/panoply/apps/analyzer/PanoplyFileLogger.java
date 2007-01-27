@@ -177,6 +177,16 @@ public class PanoplyFileLogger extends TraceLogger {
 		return lds;
 	}
 
+	/**
+	 * Read entries from a log file starting from a certain index
+	 * and store all raw content in PanoplyLogFragmentContent
+	 * 
+	 * @param path
+	 * @param filename
+	 * @param startEntry: starting entry to read
+	 * @param maxNumEntryToRead
+	 * @return	the content (raw text data)
+	 */
 	public static PanoplyLogFragmentContent readFile(String path,
 			String filename, long startEntry, long maxNumEntryToRead) {
 		File logFile = TraceLogger.getFile2Read(path, filename, false);
@@ -257,7 +267,7 @@ public class PanoplyFileLogger extends TraceLogger {
 
 	/**
 	 * Read entries from a log file starting from a certain index
-	 * and store all content as string buffer in lfc
+	 * and store all raw content as string buffer in lfc
 	 * 
 	 * @param logFile:
 	 *            MUST be a valid log file

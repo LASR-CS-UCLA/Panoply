@@ -81,7 +81,7 @@ public class NegotiationMessage extends DefaultAnalyzerObject implements Seriali
     // B receiving E: counter = 2
     // event E with counter=2 is happended right after and caused by event E with counter=1
     // Watch out for loop
-    String eventState = null; 
+    AnalyzerObjectState eventState = null; 
 
 	public NegotiationMessage(int type)
 	{
@@ -396,12 +396,12 @@ public class NegotiationMessage extends DefaultAnalyzerObject implements Seriali
 	}
 	
 	// for AnalyzerEventInterface
-	public String getEventState(){
+	public AnalyzerObjectState getEventState(){
 		return eventState;
 	}
 
     // for AnalyzerEventInterface
-	public void setEventState(String newEventState){
+	public void setEventState(AnalyzerObjectState newEventState){
 		eventState = newEventState;
 	}
 }

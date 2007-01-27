@@ -11,5 +11,5 @@ package analyzer;
 public interface AnalyzerObject {
 	public String getAnalyzerObjectID();
 	public AnalyzerObjectType getAnalyzerObjectType();
-	public String getAnalyzerObjectState();
+	public AnalyzerObjectState getAnalyzerObjectState();
 }

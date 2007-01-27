@@ -48,7 +48,7 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
     // B receiving E: counter = 2
     // event E with counter=2 is happended right after and caused by event E with counter=1
     // Watch out for loop
-    String eventState = null; 
+    AnalyzerObjectState eventState = null; 
 	
     public Event() {
         super();
@@ -100,12 +100,12 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
 	}
 	
 	// for AnalyzerEventInterface
-	public String getEventState(){
+	public AnalyzerObjectState getEventState(){
 		return eventState;
 	}
 
     // for AnalyzerEventInterface
-	public void setEventState(String newEventState){
+	public void setEventState(AnalyzerObjectState newEventState){
 		eventState = newEventState;
 	}
 	
@@ -115,7 +115,7 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
 	 * implement AnalyzerObject
 	 *  
 	 */
-	public String getAnalyzerObjectState(){
+	public AnalyzerObjectState getAnalyzerObjectState(){
 		return getEventState();
 	}
 

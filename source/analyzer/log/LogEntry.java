@@ -65,7 +65,11 @@ public class LogEntry {
 		if (index<=0) return false;
 		String infostr = line.substring(0, index);
 		String objstr = line.substring(index+LOG_ENTRY_INFO_END_TAG.length());
-		if (!parseInfo(infostr)) return false;
+		if (!parseInfo(infostr)) { 
+			if (Debug.on)
+				Debug.print(ModuleName, Debug.WARNING, "parseInfo error");
+			return false;
+		}
 		
 		// get real object
 		if (parseTraceObject) {
