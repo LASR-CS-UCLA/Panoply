@@ -958,7 +958,8 @@ public class Controller extends DefaultAnalyzerObject
             //System.out.println("COUNTER-REQ for: " + supb + " ; " + unipol);
     		//reqList = pEngine.getValidOptionsRecursively(localPolicy,pol,unif,null,null,null);
             long t1 = System.currentTimeMillis();
-            reqList.addAll(pEngine.getValidOptionsRecursively(localPolicy,unipol,unif,null,null,null,null));
+            //reqList.addAll(pEngine.getValidOptionsRecursively(localPolicy,unipol,unif,null,null,null,null,false));
+            reqList.addAll(pEngine.getValidOptionsRecursively(localPolicy,unipol,unif,null,null,null));
             long t2 = System.currentTimeMillis();
             //System.out.println("Time taken for generating counter requests for '" + unipol + "' : " + (t2-t1));
         }

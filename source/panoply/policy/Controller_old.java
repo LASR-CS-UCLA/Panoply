@@ -562,7 +562,7 @@ class Controller_old
 		 * that can be globally understood; select a set of items that are 
 		 * functionally complete in terms of satisfying the request. 
 		 */
-		v = pEngine.getValidOptionsRecursively(localPolicy,pol,unif,null,null,null,null);
+		v = pEngine.getValidOptionsRecursively_old2(localPolicy,pol,unif,null,null,null,null,false);
         int marker = 0;
 		for(int j=0;j<v.size();j++)
 		{
