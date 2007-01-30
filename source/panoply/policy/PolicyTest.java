@@ -88,7 +88,8 @@ class PolicyTest
 		unifier.put("S","tool");
 		String head = "mem(S)";
         System.out.println(peng.replaceVar("bum(_2,_3)","S","_2"));
-		Vector requests = peng.getValidOptionsRecursively("database/PolicyTest.pl", head, unifier, null, null, null, null);
+        Vector requests = peng.getValidOptionsRecursively("database/PolicyTest.pl", head, unifier, null, null, null);
+		//Vector requests = peng.getValidOptionsRecursively("database/PolicyTest.pl", head, unifier, null, null, null, null, false);
         //Vector requests = peng.getRelevantPoliciesRecursively("database/PolicyTest.pl", head, unifier, null, null, null, null);
 		//Vector requests = peng.getValidOptions("database/PolicyTest.pl", head, unifier);
 		System.out.println("REQ: "+requests.size());
@@ -101,6 +102,47 @@ class PolicyTest
 		        System.out.print((v.elementAt(i)).toString() + " ; ");
 		    System.out.println("");
 		}
+        // Testing matching var bindings
+        Vector bset = new Vector(0,1);
+        Hashtable[] h = new Hashtable[2];
+        h[0] = new Hashtable();
+        h[0].put("A","tom");
+        h[0].put("B","rom");
+        h[0].put("C","chom");
+        h[1] = new Hashtable();
+        h[1].put("A","tom");
+        h[1].put("B","tom");
+        h[1].put("C","dom");
+        bset.addElement(h.clone());
+        h = new Hashtable[1];
+        h[0] = new Hashtable();
+        h[0].put("B","tom");
+        h[0].put("C","dom");
+        h[0].put("D","chom");
+        bset.addElement(h.clone());
+        h = new Hashtable[2];
+        h[0] = new Hashtable();
+        h[0].put("X","cat");
+        h[0].put("Y","mat");
+        h[1] = new Hashtable();
+        h[1].put("X","fat");
+        h[1].put("Y","lat");
+        bset.addElement(h.clone());
+        h = new Hashtable[2];
+        h[0] = new Hashtable();
+        h[0].put("X","cat");
+        h[0].put("C","dom");
+        h[1] = new Hashtable();
+        h[1].put("X","fat");
+        h[1].put("C","chom");
+        bset.addElement(h.clone());
+        Hashtable matches[] = peng.matchingVarBindings(bset);
+        System.out.println("No. of solutions: " + matches.length);
+        for(int ms=0;ms<matches.length;ms++)
+        {
+            System.out.println("Hashtable " + ms + ": " + matches[ms]);
+        }
+        
         System.exit(0);
         System.out.print("Testing white space removal:  ");
 		System.out.println(peng.removeWhiteSpaces(" bund (S, mor )"));
@@ -234,7 +276,7 @@ class PolicyTest
         Hashtable unf = new Hashtable();
         unf.put("S","dummySphere");
         System.out.println("Second Order request processing\n--------------------------------");
-        requests = peng.getValidOptionsRecursively("","member(S)",unf, null, null, null, null);
+        requests = peng.getValidOptionsRecursively_old2("","member(S)",unf, null, null, null, null, false);
         for(int j=0;j<requests.size();j++)
         {
             System.out.print("Option "+j+": ");
