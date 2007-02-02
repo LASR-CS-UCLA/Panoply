@@ -13,7 +13,10 @@ make
 sudo make install
 export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/usr/local/lib/pl-5.6.17/lib/i686-linux/
 export CLASSPATH=$CLASSPATH:/usr/local/lib/pl-5.6.17/lib/jpl.jar
+echo "================================================"
+echo ""
 echo "If you are running Panoply off a script:"
+echo "----------------------------------------"
 echo "Add the following to your LD_LIBRARY_PATH: /usr/local/lib/pl-5.6.17/lib/i686-linux/"
 echo "When running a Java program, add the same path using: java -Djava.library.path=/usr/local/lib/pl-5.6.17/lib/i686-linux/ <source>.java"
 echo "Make sure the file /usr/local/lib/pl-5.6.17/lib/jpl.jar is in your CLASSPATH"
