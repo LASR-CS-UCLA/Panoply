@@ -97,7 +97,9 @@ public class SphereID implements Serializable, AnalyzerObject {
     
     public boolean equals(Object o) {
 		
+		if(o==null) return false;
     	SphereID test = (SphereID) o;
+		
     	if(test.code == code) return true;
 		return false;
 		/*

@@ -258,9 +258,11 @@ public class LocativeMedia extends SphereApp implements Runnable {
         if (evt instanceof DirectedEvent)
             queueEvent(((DirectedEvent) evt).extractEvent());
 
-        else if (evt.getType().val == EventType.LOCATION)
+        else if (evt.getType().val == EventType.LOCATION) {
+			System.out.println(evt);
             processLocationEvent((LocationEvent) evt);
 
+        }
         else if (evt instanceof MemberEvent) {
             processMemberEvent((MemberEvent) evt);
         }
@@ -666,7 +668,7 @@ public class LocativeMedia extends SphereApp implements Runnable {
                 + " says we're in " + locinfo[0]);
                 */
         if (mediasphere.size() <= 0) {
-            //System.out.println("No media sphere, not asking for update.");
+            System.out.println("No media sphere, not asking for update.");
             return;
         }
 
@@ -709,7 +711,8 @@ public class LocativeMedia extends SphereApp implements Runnable {
         SphereID id;
         sh = (SphereHandle) evt.attachment;
         id = sh.getSphereid();
-		String []mships = id.getMemberships();
+		System.out.println(id);
+		
         if (evt.getSubTypeVal() == EventSubType.REGISTER) {
             if (Debug.on)
                 Debug.println(id + " has been joined.");
@@ -724,7 +727,7 @@ public class LocativeMedia extends SphereApp implements Runnable {
             if (!knownspheres.contains(id))
                 knownspheres.add(id);
 
-			
+			String []mships = id.getMemberships();	
 			for(int i = 0;i<mships.length;i++) {
 				System.out.println(mships[i]);
 			if(mships[i].equals("InteractiveMedia")) {
@@ -737,7 +740,7 @@ public class LocativeMedia extends SphereApp implements Runnable {
 			
 			
            
-            DirectedEvent de = new DirectedEvent(new StateEvent("SphereClass"),
+            DirectedEvent de = new DirectedEvent(new StateEvent("SphereType"),
                     id.getPath());
             sendMyEventAndFlush (de);
 
@@ -792,7 +795,8 @@ public class LocativeMedia extends SphereApp implements Runnable {
     }
 
     public void processMQREvent(MembershipQueryResponse mqr) {
-        SphereHandle[][] relations = (SphereHandle[][]) mqr.attachment;
+        System.out.println("Got MQR");
+		SphereHandle[][] relations = (SphereHandle[][]) mqr.attachment;
         DirectedEvent de;
         // if we've not defined our localdevice, do so now--it should always be
         // entry 0 in the array
@@ -802,7 +806,7 @@ public class LocativeMedia extends SphereApp implements Runnable {
             knownspheres.add(localdevice);
             System.out.println("We are attached to: " + localdevice);
         }
-
+		//System.out.println(relations);
         if (relations != null) {
             SphereID[] path = mqr.getVisitedSpheres();
             SphereID[] newpath = new SphereID[path.length + 1];
@@ -825,7 +829,8 @@ public class LocativeMedia extends SphereApp implements Runnable {
                     // localsphere.deliverEvent(de);
                     // localsphere.flushEvents();
                     knownspheres.add(sid);
-                    de = new DirectedEvent(new StateEvent("SphereClass"),
+					System.out.println("Request SphereClass along path " + newpath);
+					de = new DirectedEvent(new StateEvent("SphereType"),
                             newpath);
                     sendMyEventAndFlush (de);
 
@@ -886,7 +891,7 @@ public class LocativeMedia extends SphereApp implements Runnable {
 	            }
             displayLocation(item, evt, false);
 
-        } else if (attrval[0].equals("SphereClass")) {
+        } else if (attrval[0].equals("SphereType")) {
             DirectedEvent de;
             System.out.println("Got sphere class  " + attrval[1] + " for "
                     + evt.eventproducer.getReadablename());

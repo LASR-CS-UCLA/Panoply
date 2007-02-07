@@ -82,7 +82,7 @@ public class LocationDebugger  extends SphereApp implements Runnable {
 					if(me.getX() >= coords[i]*xscale && me.getX() <= coords[i+2]*xscale)
 						if(me.getY() >= coords[i+1]*yscale && me.getY() <= coords[i+3]*yscale) {
 							
-					        sendMyEventAndFlush (new LocationEvent(EventSubType.UPDATE,new String[] {locs[i/4], nets[i/4]}));
+					        sendMyEventAndFlush (new LocationEvent(EventSubType.UPDATE,new String[] {locs[i/4], nets[i/4],null,null}));
 						}
 				}
 			}

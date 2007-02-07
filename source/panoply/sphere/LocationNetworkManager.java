@@ -1,3 +1,4 @@
+
 package panoply.sphere;
 
 import java.awt.BorderLayout;
@@ -124,8 +125,9 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
                             if(net!=null) { 
 								JoinEvent je = new JoinEvent(net);
 								if(Debug.on) Debug.println("LocationNetworkManager", Debug.DETAIL, "Generating Join Event for " + net);
-								if(locinfo[1] != null && locinfo[1].equals("UCLAWLAN"))
+								if(locinfo[1] != null && locinfo[1].equals("UCLAWLAN")) 
                                     je.setAuthenticator(new UCLAWLANAuthenticator(sm));
+								
 								sendMyEvent(je, evt);
 								//	if(locinfo[1].equals("CSD")) new CSDAuthenticator();
 								joining = false;

@@ -21,6 +21,7 @@ public class UCLAWLANAuthenticator extends DefaultAnalyzerObject implements Runn
 	 Runtime rt;
 	 Process p;
 	 InputStream is;
+	 InputStream es;
 	 OutputStream os;
 	 BufferedReader br;
 	 BufferedWriter bw;
@@ -49,18 +50,27 @@ public class UCLAWLANAuthenticator extends DefaultAnalyzerObject implements Runn
 				 } catch (InterruptedException ie) { };
 		 }
 		 try {
-	 	    rt = Runtime.getRuntime();
+			 Thread.sleep(1000);
+			 rt = Runtime.getRuntime();
+			if(Debug.on) Debug.print("UCLAWLANAuthenticator",Debug.INFO,"Starting authenticator...");
 			 p = rt.exec(command);
+			 //if(Debug.on) Debug.print("UCLAWLANAuthenticator",Debug.INFO,"Destroying authenticator...");
+			// p.destroy();
+			 
+			// p = rt.exec(command);
 		    is = p.getInputStream();
 			os = p.getOutputStream();
+			es = p.getErrorStream();
 		    br = new BufferedReader(new InputStreamReader(is));
+			BufferedReader bre = new BufferedReader(new InputStreamReader(es));
 			bw = new BufferedWriter(new OutputStreamWriter(os));
 			tmp = br.readLine();
 			//System.out.println(tmp);
 			bw.write("y\n");
 	        while(true) {
-			while(br.ready()){
-	                tmp = br.readLine();
+			while(br.ready() || bre.ready()){
+	                if(br.ready()) tmp = br.readLine();
+	                else if(bre.ready()) tmp = bre.readLine();
 					if(Debug.on) Debug.print("UCLAWLANAuthenticator",Debug.INFO,tmp);
 	            }
 			
