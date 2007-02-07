@@ -84,6 +84,15 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	protected Vector<AnalyzerPreConditionObject> preCondEventByUserDefID = new Vector<AnalyzerPreConditionObject>();
 	
 	Object eventContent = null;
+
+    // this eventState field helps the analyzer differentiate and establish order on
+    // the state, sequence and action happened to the event
+    // For example: 
+    // A preparing to send event E to B: counter=1
+    // B receiving E: counter = 2
+    // event E with counter=2 is happended right after and caused by event E with counter=1
+    // Watch out for loop
+    AnalyzerObjectState eventState = null; 
 	
 	/*
 	 * Event Status code
@@ -192,12 +201,19 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	 * (non-Javadoc)
 	 * @see analyzer.AnalyzerObject#getAnalyzerObjectState()
 	 * implement AnalyzerObject
-	 * 
-	 * not used since this wrapper event normally used one so no need state
-	 * 
+	 *  
 	 */
 	public AnalyzerObjectState getAnalyzerObjectState(){
-		return null;
+		return eventState;
+	}
+
+	/**
+	 * set the state of the analyzer event
+	 * 
+	 * @param newEventState
+	 */
+	public void setAnalyzerObjectState(AnalyzerObjectState newEventState){
+		eventState = newEventState;
 	}
 	
 	/*

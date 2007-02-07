@@ -523,6 +523,7 @@ public class PanoplyLogger {
 			e.addPreCondEvent(condEvent);
 		}
 		AnalyzerObjectState newState = TraceLogger.logEvent(e);
+		e.setAnalyzerObjectState(newState);
 		// temporay not doing anything with newState
 		// cuz the anaEvent does not have reference to the real object to
 		// set the state
