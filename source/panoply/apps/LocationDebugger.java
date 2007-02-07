@@ -50,6 +50,7 @@ public class LocationDebugger  extends SphereApp implements Runnable {
 	public LocationDebugger(String args[]) {
 		super();
 		initialize(this);
+        setAppName("LocationDebugger");
 		xscale = new Float(1.0);
 		yscale = new Float(1.0);
 		JFrame.setDefaultLookAndFeelDecorated(true);
