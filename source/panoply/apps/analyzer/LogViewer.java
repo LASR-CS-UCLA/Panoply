@@ -1,15 +1,10 @@
 package panoply.apps.analyzer;
 
-import java.awt.BorderLayout;
-import java.awt.Dimension;
 import java.util.concurrent.LinkedBlockingQueue;
-import javax.swing.JFrame;
-import panoply.apps.smartparty.GuestPreferencesGUI;
 import panoply.event.EventMatcher;
 import panoply.event.RegistryEvent;
 import panoply.sphere.SphereApp;
 import panoply.sphere.SpherePrefs;
-import analyzer.utils.*;
 
 public class LogViewer extends SphereApp implements Runnable {
 	static String ModuleName = "LogViewer";

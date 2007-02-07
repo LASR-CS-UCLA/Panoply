@@ -12,6 +12,11 @@ public class AnalyzerObjectTypeHashMap <V> extends HashMap<AnalyzerObjectType, V
 		super(expectedSize);
 	}
 	
+	/**
+	 * Convert from HashMap into a vector of event types sorted alphabetical
+	 * 
+	 * @return the vector of event types sorted alphabetical
+	 */
 	public Vector<AnalyzerObjectType> toVector(){
 		if (this.size()==0) return null;
 		Set<AnalyzerObjectType> typeSet = keySet();

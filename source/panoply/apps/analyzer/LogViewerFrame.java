@@ -12,6 +12,13 @@ import javax.swing.JFrame;
 import java.util.*;
 import analyzer.utils.*;
 
+/**
+ * @author Nam Nguyen
+ * 
+ * LogViewerFrame: view log directory
+ * 		_ launch AnalyzerViewer for statistical number on selected files/fragments
+ *
+ */
 public class LogViewerFrame extends JFrame {
 	/**
 	 * 
@@ -159,11 +166,7 @@ public class LogViewerFrame extends JFrame {
 	}
 
 	public void setLogDirName(String newLogDirName) {
-		// busy cursor
-		Cursor oldCursor = getCursor();
-		setCursor(new Cursor(Cursor.WAIT_CURSOR));
 		setLogDirName(new File(newLogDirName));
-		setCursor(oldCursor);
 	}
 
 	
@@ -173,12 +176,18 @@ public class LogViewerFrame extends JFrame {
 	 * and update the list box
 	 */
 	public void setLogDirName(File newLogDir) {
+		// busy cursor
+		Cursor oldCursor = getCursor();
+		setCursor(new Cursor(Cursor.WAIT_CURSOR));
+		
 		logDirFile = newLogDir;
 		if ((logDirFile == null) || !logDirFile.isDirectory())
 			logDirFile = logDirFileDialog.getCurrentDirectory();
 		logDirName = logDirFile.getName();
 		logDirTextField.setText("Log Directory: " + logDirName);
 		updateLogFileList(logDirFile, logFileWrapperList);
+		
+		setCursor(oldCursor);
 	}
 
 	protected void updateLogFileList(File theLogDirFile,
@@ -254,6 +263,13 @@ public class LogViewerFrame extends JFrame {
 		logFragmentWrapperList.setListData(logFragmentDescriptorWrapperList);
 	}
 
+	/**
+	 * 
+	 * Creating a tree representation of the log files in ldl
+	 * 
+	 * @param ldl: (input) DescriptorList of files 
+	 * @param logTree: (output) tree representation of those files
+	 */
 	protected static void updateSelectedLogTree(PanoplyLogDescriptorList ldl,
 			JTree logTree) {
 		DefaultTreeModel treeModel = (DefaultTreeModel) logTree.getModel();

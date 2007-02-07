@@ -1,10 +1,13 @@
 package panoply.apps.analyzer;
 
 import javax.swing.*;
+import javax.swing.event.*;
+import javax.swing.tree.*;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeModel;
 import java.awt.*;
 import java.util.*;
+import java.io.*;
 import analyzer.*;
 import analyzer.event.*;
 import analyzer.utils.ToStringWrapper;
@@ -15,16 +18,18 @@ public class EventTypePanel extends JPanel {
 	 */
 	private static final long serialVersionUID = -6140182455881861293L;
 	public static final String EMPTY_OBJECT_TYPE_ROOT_NODE = "0 event";
+	long totalEventNumber = 0;
 	JTree eventTypeTree = null;
 
 	public EventTypePanel() {
 		super(new GridLayout(1, 1));
 		eventTypeTree = new JTree(new DefaultTreeModel(
 				new DefaultMutableTreeNode(EMPTY_OBJECT_TYPE_ROOT_NODE)));
-		JScrollPane objectTypeTreeScrollPane = new JScrollPane(eventTypeTree,
+		JScrollPane eventTypeTreeScrollPane = new JScrollPane(eventTypeTree,
 				JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
 				JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
-		add(objectTypeTreeScrollPane);
+		add(eventTypeTreeScrollPane);
+		eventTypeTree.addTreeSelectionListener(new EventTypeTreeSelectionListener());
 	}
 
 	public void updateEventTypeTree(
@@ -38,18 +43,25 @@ public class EventTypePanel extends JPanel {
 			return;
 		}
 		Vector<AnalyzerObjectType> eventTypeVector = eventTypeMap.toVector();
-		topNode = new DefaultMutableTreeNode(eventTypeVector.size()
-				+ " event types");
+		
+		topNode = new DefaultMutableTreeNode();
 		treeModel.setRoot(topNode);
+		
+		totalEventNumber = 0;	// reset the total number of events
+		
 		for (int i = 0; i < eventTypeVector.size(); i++) {
 			AnalyzerEventType type = (AnalyzerEventType) eventTypeVector.get(i);
 			Vector<AnalyzerEvent> eventSet = eventTypeMap.get(type);
+			totalEventNumber += eventSet.size();
 			DefaultMutableTreeNode node = new DefaultMutableTreeNode(
 					new ToStringWrapper(type.toString() + " ("
 							+ eventSet.size() + " events)", type));
 			treeModel.insertNodeInto(node, topNode, topNode.getChildCount());
 			addEventVector(treeModel, node, eventSet);
 		}
+		topNode.setUserObject(eventTypeVector.size() + " event types"
+				+ " (" + totalEventNumber + " event intances)");
+		treeModel.reload();
 	}
 
 	void addEventVector(DefaultTreeModel treeModel,
@@ -63,4 +75,24 @@ public class EventTypePanel extends JPanel {
 			treeModel.insertNodeInto(childnode, node, node.getChildCount());
 		}
 	}
+	
+	void eventTreeSelectionChanged(TreePath treepath){
+		DefaultMutableTreeNode node = (DefaultMutableTreeNode) treepath.getLastPathComponent();
+		if (node==null) return;
+		if (node.isLeaf()) {
+			ToStringWrapper wrapper = (ToStringWrapper) node.getUserObject();
+			if (wrapper==null) return;
+			AnalyzerEvent anaevent = (AnalyzerEvent) wrapper.getActualObject();
+			if (anaevent == null) return;
+			System.out.println (anaevent.toLogString());			
+		}
+	}
+	
+	public class EventTypeTreeSelectionListener implements TreeSelectionListener{
+		public void valueChanged(TreeSelectionEvent e){
+			if (e.getSource() == eventTypeTree) {
+				eventTreeSelectionChanged(e.getPath());
+			}
+		}	// void valueChanged
+	}  // public class
 }

@@ -280,6 +280,82 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		}
 	}
 	
+	/*
+	 * 
+	 * Output the description of this event to file
+	 * Should be called from TraceLogger
+	 * 
+	 */
+	public String toLogString (){
+		StringBuilder sb = new StringBuilder();
+		sb.append(EVENT_TIMESTAMP_TAG);
+		sb.append(EVENT_SEPERATOR_TOKEN);
+		sb.append(physicalTimestamp);
+		sb.append(EVENT_SEPERATOR_TOKEN);
+		
+		// print the producer, sender, receiver, and final receiver and their type
+		String tmpstr = null;
+		tmpstr = toLogString(eventProducer, EVENT_PRODUCER_TAG, EVENT_PRODUCER_TYPE_TAG, EVENT_SEPERATOR_TOKEN);
+		if (tmpstr!=null) sb.append(tmpstr);
+		tmpstr = toLogString(eventSender, EVENT_SENDER_TAG, EVENT_SENDER_TYPE_TAG, EVENT_SEPERATOR_TOKEN);
+		if (tmpstr!=null) sb.append(tmpstr);		
+		tmpstr = toLogString(eventReceiver, EVENT_RECEIVER_TAG, EVENT_RECEIVER_TYPE_TAG, EVENT_SEPERATOR_TOKEN);
+		if (tmpstr!=null) sb.append(tmpstr);
+		tmpstr = toLogString(eventFinalReceiver, EVENT_FINAL_RECEIVER_TAG, EVENT_FINAL_RECEIVER_TYPE_TAG, EVENT_SEPERATOR_TOKEN);
+		if (tmpstr!=null) sb.append(tmpstr);
+				
+		sb.append(EVENT_STATUS_TAG);
+		sb.append(EVENT_SEPERATOR_TOKEN);
+		sb.append(eventStatus);
+		sb.append(EVENT_SEPERATOR_TOKEN);
+
+		if (analyzerEventType!=null) {
+			sb.append(ANALYZER_EVENT_TYPE_TAG);
+			sb.append(EVENT_SEPERATOR_TOKEN);
+			sb.append(analyzerEventType);
+			sb.append(EVENT_SEPERATOR_TOKEN);
+		}
+		
+		if (userDefEventID!=null) { 
+			sb.append(USER_DEF_ID_TAG);
+			sb.append(EVENT_SEPERATOR_TOKEN);
+			sb.append(userDefEventID);
+			sb.append(EVENT_SEPERATOR_TOKEN);
+		}
+		
+		sb.append(EVENT_TYPE_TAG);
+		sb.append(EVENT_SEPERATOR_TOKEN);
+		sb.append(eventType);
+		sb.append(EVENT_SEPERATOR_TOKEN);
+		
+		sb.append(EVENT_SUB_TYPE_TAG);
+		sb.append(EVENT_SEPERATOR_TOKEN);
+		sb.append(eventSubType);
+		sb.append(EVENT_SEPERATOR_TOKEN);
+		
+		sb.append(SELF_GEN_EVENT_ID_TAG);
+		sb.append(EVENT_SEPERATOR_TOKEN);
+		sb.append(selfGenEventID);
+		sb.append(EVENT_SEPERATOR_TOKEN);
+		
+		for (int i=0; i<preCondEventByUserDefID.size(); i++) {
+			sb.append(PRE_COND_TAG);
+			sb.append(EVENT_SEPERATOR_TOKEN);
+			sb.append(i);
+			sb.append(EVENT_SEPERATOR_TOKEN);
+			sb.append(preCondEventByUserDefID.elementAt(i).toLogString());	// this thing must end with EVENT_SEPERATOR_TOKEN
+			// preCondEventByUserDefID.elementAt(i).print(writer);
+		}
+		
+		if (eventContent!=null){
+			sb.append(EVENT_CONTENT_TAG);
+			sb.append(EVENT_SEPERATOR_TOKEN);
+			sb.append(eventContent.toString().replace('\n', ' '));
+			sb.append(EVENT_SEPERATOR_TOKEN);
+		}
+		return sb.toString();
+	}
+	
 	// print an AnalyzerObject to writer with its ID and its type
 	public void print (PrintWriter writer, AnalyzerObject obj, 
 			String idTag, String typeTag, String seperatorToken){
@@ -296,6 +372,27 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 			writer.print(obj.getAnalyzerObjectType());
 			writer.print(seperatorToken);
 		}
+	}
+	
+	// print an AnalyzerObject to writer with its ID and its type
+	public String toLogString (AnalyzerObject obj, 
+			String idTag, String typeTag, String seperatorToken){
+		if (obj==null) return null;
+		StringBuilder sb = new StringBuilder();
+		
+		if (obj.getAnalyzerObjectID()!=null) {
+			sb.append(idTag);
+			sb.append(seperatorToken);
+			sb.append(obj.getAnalyzerObjectID());
+			sb.append(seperatorToken);
+		}
+		if (obj.getAnalyzerObjectType()!=null) {
+			sb.append(typeTag);
+			sb.append(seperatorToken);
+			sb.append(obj.getAnalyzerObjectType());
+			sb.append(seperatorToken);
+		}
+		return sb.toString();
 	}
 	
 
