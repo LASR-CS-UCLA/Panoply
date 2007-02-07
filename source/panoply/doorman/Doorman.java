@@ -351,6 +351,9 @@ public class Doorman extends EventReceiver implements Runnable {
 							// network, don't go any further
 							if (je.getNetwork().networkType() == Network.IEEE80211)
 								continue;
+							if(je.getNetwork().getGateway()==null) {
+								Debug.print("Doorman",Debug.ERROR,"Join request specified null network gateway!");
+							}
 							// otherwise, attempt to join the sphere
 							joinmgr.addOutstandingJoin(je.getNetwork()); // register
 																			// the
