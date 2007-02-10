@@ -93,6 +93,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
     // event E with counter=2 is happended right after and caused by event E with counter=1
     // Watch out for loop
     AnalyzerObjectState eventState = null; 
+    AnalyzerObject appObject = null;
 	
 	/*
 	 * Event Status code
@@ -204,7 +205,8 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	 *  
 	 */
 	public AnalyzerObjectState getAnalyzerObjectState(){
-		return eventState;
+		if (appObject!=null) return appObject.getAnalyzerObjectState();
+		else return eventState;
 	}
 
 	/**
@@ -213,7 +215,12 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	 * @param newEventState
 	 */
 	public void setAnalyzerObjectState(AnalyzerObjectState newEventState){
-		eventState = newEventState;
+		if (appObject!=null) appObject.setAnalyzerObjectState(newEventState);
+		else eventState = newEventState;
+	}
+	
+	public void setApplicationObject (AnalyzerObject appobject){
+		appObject = appobject; 
 	}
 	
 	/*
@@ -479,6 +486,8 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		
 	}
 	
+	
+	
 	public boolean parse(String line){
 		try {
 			parseEvent(line, this);
@@ -611,4 +620,58 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		}
 		return AnalyzerEventType.parseEventType(st.nextToken());
 	}
+	
+	/**
+	 * Generate an AnalyzerEvent from event type, creator, sender,
+	 * receiver, status
+	 * 
+	 * @param eventtype:
+	 *            Type of the event
+	 * @param uDefEventID:
+	 *            User defined event ID
+	 * @param creator:
+	 *            Who create this event
+	 * @param sender:
+	 *            the current sender of this event
+	 * @param receiver:
+	 *            the next hop receiver of this event
+	 * @param eventstatus:
+	 *            status
+	 * @return: The PanoplyAnalyzerEvent
+	 */
+	public static AnalyzerEvent generateEvent(
+			AnalyzerEventType eventtype, String uDefEventID,
+			AnalyzerObject creator, AnalyzerObject sender,
+			AnalyzerObject receiver, long eventstatus) {
+		if (eventtype == null) {
+			if (Debug.on)
+				Debug.print(ModuleName, Debug.WARNING,
+						"Can NOT accept NULL object as event type");
+			return null;
+		}
+		AnalyzerEvent event = new AnalyzerEvent();
+		
+		/*
+		if (uDefEventID == null)
+			uDefEventID = (new UniqueID()).toString();
+			
+		*/
+		
+		event.init(creator, // producer
+				sender, // current hop
+				receiver, // next hop
+				null, // no final receiver
+				System.currentTimeMillis(), // current physical timestamp (ms)
+				0, // logTS, not used now
+				eventstatus, // status
+				eventtype, // globally unique analyzer-event-type for Panoply
+				uDefEventID, // unique in the context of panoply event
+				0, // N/A type of event (in context of panoply event)
+				0, // N/A type of sub event (in context of panoply event)
+				null // no event content
+		);
+		return event;
+	}
+	
+	
 }

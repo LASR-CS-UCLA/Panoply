@@ -37,6 +37,32 @@ public class AnalyzerEventType extends AnalyzerObjectType {
 	public AnalyzerEventType (String[] typs) {
 		super(typs);
 	}
+
+	/**
+	 * Generate an AnalyzerEvent 
+	 * 
+	 * @param creator
+	 * @param sender
+	 * @param receiver
+	 * @param finalReceiver
+	 * @param eventstatus:
+	 *            (send/receive/queue, ...) those constants defined in
+	 *            AnalyzerEvent
+	 */
+	public AnalyzerEvent createAnalyzerEvent(Object creator,
+			Object sender, Object receiver, Object finalReceiver,
+			long eventstatus // status defined in
+								// AnalyzerEvent.EVENTSTATUS_????
+	) {
+		AnalyzerEvent e = AnalyzerEvent.generateEvent(
+				this, // type of event
+				null, // auto generated userDefinedID
+				DefaultAnalyzerObject.createAnalyzerObject(creator),
+				DefaultAnalyzerObject.createAnalyzerObject(sender),
+				DefaultAnalyzerObject.createAnalyzerObject(receiver),
+				eventstatus);
+		return e;
+	}	
 	
 	public static AnalyzerEventType parseEventType(String s){
 		if ((s==null) || s.equals("")) return null;

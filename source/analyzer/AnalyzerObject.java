@@ -12,4 +12,5 @@ public interface AnalyzerObject {
 	public String getAnalyzerObjectID();
 	public AnalyzerObjectType getAnalyzerObjectType();
 	public AnalyzerObjectState getAnalyzerObjectState();
+	public void setAnalyzerObjectState(AnalyzerObjectState newstate);
 }

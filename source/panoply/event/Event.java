@@ -99,6 +99,8 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
 		return PanoplyAnalyzerEventTypes.getPanoplyAnalyzerEventType(this);
 	}
 	
+	/*
+	
 	// for AnalyzerEventInterface
 	public AnalyzerObjectState getEventState(){
 		return eventState;
@@ -108,6 +110,7 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
 	public void setEventState(AnalyzerObjectState newEventState){
 		eventState = newEventState;
 	}
+	*/
 	
 	/*
 	 * (non-Javadoc)
@@ -116,7 +119,15 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
 	 *  
 	 */
 	public AnalyzerObjectState getAnalyzerObjectState(){
-		return getEventState();
+		return eventState;
+	}
+	
+	/* (non-Javadoc)
+	 * @see analyzer.AnalyzerObject#setAnalyzerObjectState(analyzer.AnalyzerObjectState)
+	 * 
+	 */
+	public void setAnalyzerObjectState(AnalyzerObjectState newEventState){
+		eventState = newEventState;
 	}
 
     // for AnalyzerEventInterface
@@ -136,6 +147,8 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
 				DefaultAnalyzerObject.createAnalyzerObject(receiver), 
 				DefaultAnalyzerObject.createAnalyzerObject(finalReceiver), 
 				eventstatus);
+
+		if (anaEvent!=null) anaEvent.setApplicationObject(this);
 		
 		return anaEvent;
 	}

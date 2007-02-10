@@ -386,13 +386,17 @@ public class NegotiationMessage extends DefaultAnalyzerObject implements Seriali
 				){
     	// if (!PanoplyLogger.isPanoplyEventLogAble(this)) return null;
     	
-		return PanoplyAnalyzerEvent.generateEvent(
+		PanoplyAnalyzerEvent anaEvent = PanoplyAnalyzerEvent.generateEvent(
 				this,		// negotiationMsg
 				DefaultAnalyzerObject.createAnalyzerObject(creator), 
 				DefaultAnalyzerObject.createAnalyzerObject(sender), 
 				DefaultAnalyzerObject.createAnalyzerObject(receiver), 
 				DefaultAnalyzerObject.createAnalyzerObject(finalReceiver), 
 				eventstatus);
+		
+		if (anaEvent!=null) anaEvent.setApplicationObject(null);
+		
+		return anaEvent;
 	}
 	
 	// for AnalyzerEventInterface

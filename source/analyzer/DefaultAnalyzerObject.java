@@ -60,6 +60,16 @@ public class DefaultAnalyzerObject implements AnalyzerObject {
 		return null;
 	}
 	
+	/* (non-Javadoc)
+	 * @see analyzer.AnalyzerObject#setAnalyzerObjectState(analyzer.AnalyzerObjectState)
+	 * 
+	 * not used since this wrapper event normally used one so no need state
+	 * 
+	 */
+	public void setAnalyzerObjectState(AnalyzerObjectState newState){
+		return;
+	}
+	
 	public final static AnalyzerObject createAnalyzerObject(Object obj){
 		if (obj==null) return null;
 		if (obj instanceof AnalyzerObject) return (AnalyzerObject) obj;

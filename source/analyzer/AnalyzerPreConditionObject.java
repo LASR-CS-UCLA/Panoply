@@ -54,6 +54,13 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 		return state;
 	}
 	
+	/* (non-Javadoc)
+	 * @see analyzer.AnalyzerObject#setAnalyzerObjectState(analyzer.AnalyzerObjectState)
+	 */
+	public void setAnalyzerObjectState(AnalyzerObjectState newState){
+		state = newState;
+	}
+	
 	/**
 	 * @param st: String Tokenizer with preset seperator
 	 * @return AnalyzerPreConditionObject

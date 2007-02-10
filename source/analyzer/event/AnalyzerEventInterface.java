@@ -29,6 +29,8 @@ public interface AnalyzerEventInterface {
 					long eventstatus				// status defined in AnalyzerEvent.EVENTSTATUS_????
 					);
 	
+	/*
 	public AnalyzerObjectState getEventState();
 	public void setEventState(AnalyzerObjectState newState);
+	*/
 }

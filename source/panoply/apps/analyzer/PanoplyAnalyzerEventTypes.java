@@ -8,8 +8,7 @@ import analyzer.event.*;
  * 
  * Various static predefined AnalyzerEventType for Panoply
  */
-public class PanoplyAnalyzerEventTypes extends AnalyzerEventType implements
-		AnalyzerEventInterface {
+public class PanoplyAnalyzerEventTypes extends AnalyzerEventType implements AnalyzerEventInterface {
 	// AnalyzerEventType eventType = null;
 	public static final String PANOPLY_EVENT_TYPE_STR = "panoplyevent";
 	public static final String PANOPLY_POLICY_EVENT_TYPE_STR = "policyevent";
@@ -25,7 +24,8 @@ public class PanoplyAnalyzerEventTypes extends AnalyzerEventType implements
 	}
 
 	/**
-	 * Generate an AnalyzerEvent (implement the AnalyzerEventInterface)
+	 * Generate an AnalyzerEvent
+	 * Override the super class
 	 * 
 	 * @param creator
 	 * @param sender
@@ -48,20 +48,7 @@ public class PanoplyAnalyzerEventTypes extends AnalyzerEventType implements
 				DefaultAnalyzerObject.createAnalyzerObject(receiver),
 				eventstatus);
 		return e;
-	}
-	
-	// for AnalyzerEventInterface
-	// no need state since these event types will create event only used one
-	public AnalyzerObjectState getEventState(){
-		return null;
-	}
-
-    // for AnalyzerEventInterface
-	// no need state since these event types will create event only used one
-	public void setEventState(AnalyzerObjectState newEventState){
-		// eventState = newEventState;
-	}
-	
+	}	
 
 	public static PanoplyAnalyzerEventTypes getPanoplyAnalyzerEventType(
 			panoply.event.Event panoplyEvent) {

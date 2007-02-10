@@ -15,7 +15,6 @@ import panoply.network.*;
 import panoply.utils.debug.*;
 
 import panoply.apps.analyzer.*;
-import analyzer.*;
 
 /*******************************************************************************
  * Doorman ********

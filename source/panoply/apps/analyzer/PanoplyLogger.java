@@ -414,7 +414,47 @@ public class PanoplyLogger {
 	}
 
 	/**
-	 * An action is done on an event due to receipt of another event (condEvent)
+	 * Log an analyzer event specified with a type
+	 * Thread-safe
+	 * 
+	 * @param analyzerEventInterface
+	 *            the event to be logged
+	 * @param creator
+	 *            the creator of the event
+	 * @param sender
+	 *            the sender of the event
+	 * @param receiver
+	 *            the next-hop receiver of the event
+	 * @param eventstatus
+	 *            status defined in AnalyzerEvent.EVENTSTATUS_????
+	 * @param condEvent
+	 *            the event condEvent that cause/trigger the
+	 *            analyzerEventInterface
+	 */
+	/*
+	static public PanoplyAnalyzerEvent logPanoplyEvent(
+			PanoplyAnalyzerEventTypes analyzerEventType, Object creator,
+			Object sender, Object receiver, long eventstatus,
+			AnalyzerObject condEvent) {
+		if (!TraceLogger.isActive())
+			return null;
+		PanoplyAnalyzerEvent e = (PanoplyAnalyzerEvent) TraceLogger.logEvent(
+				analyzerEventType, creator, sender, receiver, null, // unknown
+																			// final
+																			// receiver
+				eventstatus, condEvent);
+		if (e == null)
+			return null;
+		checkAndLogRelation(e);		// should it be e ????
+		if (condEvent != null) {
+			checkAndLogRelation(condEvent);
+		}
+		return e;
+	}
+	*/
+
+	/**
+	 * Log an analyzer event
 	 * Thread-safe
 	 * 
 	 * @param analyzerEventInterface
@@ -432,15 +472,13 @@ public class PanoplyLogger {
 	 *            analyzerEventInterface
 	 */
 	static public PanoplyAnalyzerEvent logPanoplyEvent(
-			AnalyzerEventInterface analyzerEventInterface, Object creator,
-			Object sender, Object receiver, long eventstatus,
+			AnalyzerEventInterface analyzerEventInterface, 
+			Object creator, Object sender, Object receiver, long eventstatus,
 			AnalyzerObject condEvent) {
 		if (!TraceLogger.isActive())
 			return null;
 		PanoplyAnalyzerEvent e = (PanoplyAnalyzerEvent) TraceLogger.logEvent(
-				analyzerEventInterface, creator, sender, receiver, null, // unknown
-																			// final
-																			// receiver
+				analyzerEventInterface, creator, sender, receiver, null, // unknown final receiver
 				eventstatus, condEvent);
 		if (e == null)
 			return null;
@@ -492,7 +530,8 @@ public class PanoplyLogger {
 	}
 
 	/**
-	 * Log an extra event is done due to a receipt of another event (condEvent)
+	 * Log a status change of a PanoplyAnalyzerEvent
+	 * For example: an event is received and then ignored
 	 * Thread-safe
 	 * 
 	 * @param panoplyEvent

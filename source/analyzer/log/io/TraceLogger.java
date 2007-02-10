@@ -34,6 +34,7 @@ import java.nio.channels.*;
 import analyzer.AnalyzerObject;
 import analyzer.AnalyzerObjectState;
 import analyzer.event.AnalyzerEvent;
+import analyzer.event.AnalyzerEventType;
 import analyzer.event.AnalyzerEventInterface;
 import analyzer.log.LogEntry;
 import analyzer.log.RelationObject;
@@ -358,7 +359,50 @@ public class TraceLogger implements Runnable {
 	
 
     /**
-     * An action is done on an event due to receipt of another event (condEvent)
+     * Log an analyzer event specified with a type
+     * Thread-safe
+     * 
+     * @param analyzerEventInterface	the event to be logged
+     * @param creator					the creator of the event
+     * @param sender					the sender of the event
+     * @param receiver					the next-hop receiver of the event
+     * @param finalreceiver				the final receiver of the event
+     * @param eventstatus				status defined in AnalyzerEvent.EVENTSTATUS_????
+     * @param condEvent					the event condEvent that cause/trigger the analyzerEventInterface
+     */
+    /*
+    static public AnalyzerEvent logEvent(
+    		AnalyzerEventType analyzerEventType, 
+    		Object creator, 
+    		Object sender, 
+    		Object receiver, 
+    		Object finalreceiver, 
+    		long eventstatus, 
+    		AnalyzerObject condEvent) {
+    	if (!TraceLogger.isActive()) return null;
+    	
+    	AnalyzerEvent e = analyzerEventType.createAnalyzerEvent(
+						    			creator, 
+						    			sender, 
+						    			receiver, 
+						    			finalreceiver, 
+						    			eventstatus);
+    	if (e==null) return null;
+    	
+    	
+    	if (condEvent!= null){
+    		e.addPreCondEvent(condEvent);
+    	}
+    	
+    	AnalyzerObjectState newState = TraceLogger.logEvent(e);
+    	e.setAnalyzerObjectState(newState);
+    	return e;
+    }
+    */
+	
+
+    /**
+     * Log an analyzer event
      * Thread-safe
      * 
      * @param analyzerEventInterface	the event to be logged
@@ -385,15 +429,14 @@ public class TraceLogger implements Runnable {
 						    			receiver, 
 						    			finalreceiver, 
 						    			eventstatus);
-    	if (e==null) return null;
-    	
+    	if (e==null) return null;    	
     	
     	if (condEvent!= null){
     		e.addPreCondEvent(condEvent);
     	}
     	
     	AnalyzerObjectState newState = TraceLogger.logEvent(e);
-    	analyzerEventInterface.setEventState(newState);
+    	e.setAnalyzerObjectState(newState);
     	return e;
     }
 
@@ -433,7 +476,7 @@ public class TraceLogger implements Runnable {
     		}
     	}
     	AnalyzerObjectState newState = TraceLogger.logEvent(e);
-    	analyzerEventInterface.setEventState(newState);
+    	e.setAnalyzerObjectState(newState);
     	return e;
     }
     
