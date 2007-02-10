@@ -664,7 +664,27 @@ public class LocativeMedia extends SphereApp implements Runnable {
 
     public void processLocationEvent(LocationEvent evt) {
         String[] locinfo = (String[]) evt.attachment;
-        if(locinfo[0].equals("TheVoid")) return;
+        if(locationame != null && priorlocationame != null)
+        {
+            if(!priorlocationame.equals(locationame))
+            {
+                priorlocationame = new String(locationame);
+                try{
+                    addEventToLog("LocationLeft:" + priorlocationame);
+                }catch(IOException ioe) {
+                    System.out.println("LocativeMedia: IOException in processLocationEvent");
+                    }
+            }
+        }
+        if(locinfo[0].equals("TheVoid"))
+        {
+            try{
+                addEventToLog("LocationEntered:The VOID");
+            }catch(IOException ioe) {
+                System.out.println("LocativeMedia: IOException in processLocationEvent");
+                }
+            return;
+        }
 		/*System.out.println("LocationEvent from " + evt.eventproducer
                 + " says we're in " + locinfo[0]);
                 */
@@ -883,6 +903,7 @@ public class LocativeMedia extends SphereApp implements Runnable {
                         tag = tag + "<b>Entered <font color=\"blue\">" + locationame + "</font></b>.<br><br>";
                         //fw.append(tag);
                         fw.write(tag);
+                        addEventToLog("LocationEntered:" + locationame);
                     }
 	                int colorint = mediasphere.indexOf(evt.eventproducer);
 	                if (colorint < 0) {
@@ -971,9 +992,34 @@ public class LocativeMedia extends SphereApp implements Runnable {
             StringTokenizer st = new StringTokenizer(eventLogText,":");
             st.nextToken();
             String charname = (st.nextToken()).trim();
-            eventLogText = "Alert: " + charname + " <img height=25 width=25 src=\"file:///" + 
+            eventLogText = "<i>Alert</i>: <b>" + charname + "</b> <img height=25 width=25 src=\"file:///" + 
                         SpherePrefs.getProperty("HomeDirectory") + "/resources/" + charname + 
                         ".jpg\"> has entered this location";
+        }
+        else
+            if(eventLogText.startsWith("Hint"))
+            {
+                StringTokenizer st = new StringTokenizer(eventLogText,":");
+                st.nextToken();
+                String hint = (st.nextToken()).trim();
+                eventLogText = "<i>Hint</i>: <b>" + hint + "</b>";
+            }
+        else if(eventLogText.startsWith("LocationLeft"))
+        {
+            StringTokenizer st = new StringTokenizer(eventLogText,":");
+            st.nextToken();
+            String oldloc = (st.nextToken()).trim();
+            if(!oldloc.equals("null"))
+                eventLogText = "<i>Left location</i>: <b>" + oldloc + "</b>";
+            else
+                return;
+        }
+        else if(eventLogText.startsWith("LocationEntered"))
+        {
+            StringTokenizer st = new StringTokenizer(eventLogText,":");
+            st.nextToken();
+            String newloc = (st.nextToken()).trim();
+            eventLogText = "<i>Entered location</i>: <b>" + newloc + "</b>";
         }
         // Add this text string to the log scroll pane
         StyledDocument sd = eventlog.getStyledDocument();
@@ -985,7 +1031,7 @@ public class LocativeMedia extends SphereApp implements Runnable {
             elogdoc.remove(0,elogdoc.getLength());
             if(eventlogstring.length() > 0)
                 eventLogText = "<br>" + eventLogText;
-            StringReader reader = new StringReader(eventlogstring + "<b>" + eventLogText + "</b>");
+            StringReader reader = new StringReader(eventlogstring + eventLogText);
             kit.read(reader, elogdoc, 0);
             eventlogstring = eventlogstring + eventLogText;
             //eventlog.setEditorKit(kit);
