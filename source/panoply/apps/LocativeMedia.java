@@ -131,7 +131,7 @@ public class LocativeMedia extends SphereApp implements Runnable {
     public LocativeMedia(String args[]) {
         super();
         initialize(this);
-		setAppName("LocativeMediaClient");
+		setAppName(getAppName());
 		localdevice = getLocalSphereID();
         localdevice.setPath(new SphereID[] { localdevice });
         knownspheres.add(localdevice);
