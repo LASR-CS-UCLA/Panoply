@@ -78,14 +78,17 @@ public class LocationDebugger  extends SphereApp implements Runnable {
 				xscale = canvas.getXscale();
 				yscale = canvas.getYscale();
 				
-				
+				boolean foundLocation = false;
 				for(int i = 0; i<coords.length;i+=4) {
 					if(me.getX() >= coords[i]*xscale && me.getX() <= coords[i+2]*xscale)
 						if(me.getY() >= coords[i+1]*yscale && me.getY() <= coords[i+3]*yscale) {
 							
 					        sendMyEventAndFlush (new LocationEvent(EventSubType.UPDATE,new String[] {locs[i/4], nets[i/4],null,null}));
-						}
+					        foundLocation = true;
+                        }
 				}
+                if(!foundLocation)
+                    sendMyEventAndFlush (new LocationEvent(EventSubType.UPDATE,new String[] {"TheVoid", "foo",null,null}));
 			}
 
 			public void mousePressed(MouseEvent e) {
