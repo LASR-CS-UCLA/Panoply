@@ -667,7 +667,7 @@ public class LocativeMedia extends SphereApp implements Runnable {
         String[] locinfo = (String[]) evt.attachment;
         if(locationame != null && priorlocationame != null && !currentlyInLocation.equals("VOID"))
         {
-            if(!priorlocationame.equals("null"))
+            if(!priorlocationame.equals("null") && !priorlocationame.equals(locationame))
             {
                 priorlocationame = new String(locationame);
                 try{
