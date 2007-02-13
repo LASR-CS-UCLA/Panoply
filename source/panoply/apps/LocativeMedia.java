@@ -128,6 +128,7 @@ public class LocativeMedia extends SphereApp implements Runnable {
 
     Hashtable variables = new Hashtable(); // in scope varaibles
     Hashtable present = new Hashtable(); // in scope user entities
+    private String currentlyInLocation;
     public LocativeMedia(String args[]) {
         super();
         initialize(this);
@@ -664,9 +665,9 @@ public class LocativeMedia extends SphereApp implements Runnable {
 
     public void processLocationEvent(LocationEvent evt) {
         String[] locinfo = (String[]) evt.attachment;
-        if(locationame != null && priorlocationame != null)
+        if(locationame != null && priorlocationame != null && !currentlyInLocation.equals("VOID"))
         {
-            if(!priorlocationame.equals(locationame))
+            if(!priorlocationame.equals("null"))
             {
                 priorlocationame = new String(locationame);
                 try{
@@ -678,11 +679,15 @@ public class LocativeMedia extends SphereApp implements Runnable {
         }
         if(locinfo[0].equals("TheVoid"))
         {
-            try{
-                addEventToLog("LocationEntered:The VOID");
-            }catch(IOException ioe) {
-                System.out.println("LocativeMedia: IOException in processLocationEvent");
-                }
+            if(currentlyInLocation == null || !currentlyInLocation.equals("VOID"))
+            {
+                try{
+                    addEventToLog("LocationEntered:The VOID");
+                }catch(IOException ioe) {
+                    System.out.println("LocativeMedia: IOException in processLocationEvent");
+                    }
+            }
+            currentlyInLocation = "VOID";
             return;
         }
 		/*System.out.println("LocationEvent from " + evt.eventproducer
@@ -706,6 +711,7 @@ public class LocativeMedia extends SphereApp implements Runnable {
                                                                                 // has
                                                                                 // changed
             System.out.println("Location has changed to " + locinfo[0]);
+            currentlyInLocation = locinfo[0];
             actionpanel.removeAll();
             actionpanel.repaint();
             physlocationname = locinfo[0];

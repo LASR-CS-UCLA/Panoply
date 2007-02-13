@@ -1059,6 +1059,7 @@ public class Controller extends DefaultAnalyzerObject
             }
             reqSt = reqSt + ")";
             queueRequest(rs,id,-1,RECV);
+            setReqStatus(id,"",RECV);
             String sols = (off.result[i].get("T")).toString();
             String solSt = "";
             boolean bchanged = false;
@@ -2226,6 +2227,7 @@ public class Controller extends DefaultAnalyzerObject
         for(int i=0;i<satisfiedReqRecv.size();i++)
         {
             Object srrStatus = getReqStatus(java.lang.Integer.parseInt(satisfiedReqRecv.elementAt(i).toString()),RECV);
+            assert(srrStatus != null);
             if(srrStatus.equals(""))
                 setReqStatus(java.lang.Integer.parseInt(satisfiedReqRecv.elementAt(i).toString()),"false",RECV);
         }
