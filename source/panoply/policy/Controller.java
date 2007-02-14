@@ -414,7 +414,7 @@ public class Controller extends DefaultAnalyzerObject
             pEngine.addStatement("request(member,r)");
     }
     
-    String removeApostrophes(String ss)
+    static String removeApostrophes(String ss)
     {
         String s = new String(ss);
         if(s.startsWith("'"))
@@ -1009,9 +1009,8 @@ public class Controller extends DefaultAnalyzerObject
 	}
     
 	
-	/* This function takes a set of policies that are unsatisfied,
-	 * and generates policy rules that could be communicated to the
-	 * negotiating entity.
+	/* This function takes a policy statement that is unsatisfied, and generates policy rules
+     * that could be communicated to the negotiating entity.
 	 */
 	public Vector generatePolicies(String stmt, Hashtable unif, QueryResult support, String destID, int ref)
 	{
