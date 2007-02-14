@@ -443,7 +443,11 @@ public class PolicyManager extends EventReceiver implements Runnable {
                                 if(atch != null)
                                     n.isi = (ISISession) atch;
                             if(nme != null)
+                            {
                                 n.handleMessage(nme);
+                                if(n.ngui != null)
+                                    n.ngui.queueEvent(pevt);
+                            }
                         }
                     }
                 }
