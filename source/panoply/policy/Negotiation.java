@@ -28,6 +28,7 @@ public class Negotiation extends Thread implements AnalyzerObject
     PriorityBlockingQueue<NegotiationMessage> mQueue;
     PolicyManager localPM;
     ISISession isi;
+    NegotiationGUI ngui;
 	
 	int state;
 	public Controller controller;
@@ -81,6 +82,8 @@ public class Negotiation extends Thread implements AnalyzerObject
         // Set "don't-tell-me" to false, so that we get bindings of system (underscored) variables in our queries
         JPL.setDTMMode(false);
         controller.addDstToFile("'" + sid.toString() + "'");
+        ngui = new NegotiationGUI(new SphereID(sid,true));
+        (new Thread(ngui, ngui.getAppName())).start();
         //create message queue
         mQueue = new PriorityBlockingQueue<NegotiationMessage>(100);
         
@@ -113,6 +116,8 @@ public class Negotiation extends Thread implements AnalyzerObject
         // Set "don't-tell-me" to false, so that we get bindings of system (underscored) variables in our queries
 		JPL.setDTMMode(false);
         controller.addDstToFile(nm.getSrc());
+        ngui = new NegotiationGUI(new SphereID(Controller.removeApostrophes(nm.getSrc()),true));
+        (new Thread(ngui, ngui.getAppName())).start();
         //create message queue
         mQueue = new PriorityBlockingQueue<NegotiationMessage>(100);
         
@@ -149,6 +154,8 @@ public class Negotiation extends Thread implements AnalyzerObject
         // Set "don't-tell-me" to false, so that we get bindings of system (underscored) variables in our queries
         JPL.setDTMMode(false);
         controller.addDstToFile(nm.getSrc());
+        ngui = new NegotiationGUI(new SphereID(Controller.removeApostrophes(nm.getSrc()),true));
+        (new Thread(ngui, ngui.getAppName())).start();
         //create message queue
         mQueue = new PriorityBlockingQueue<NegotiationMessage>(100);
         
@@ -212,6 +219,8 @@ public class Negotiation extends Thread implements AnalyzerObject
         			mesg		// conditionEvent
         			);
         	localPM.sendEvent(this, pevt);
+            if(ngui != null)
+                ngui.queueEvent(pevt);
         } catch(Exception e) {e.printStackTrace();}
 	}
 	
