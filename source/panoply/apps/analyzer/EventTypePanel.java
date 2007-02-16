@@ -7,24 +7,29 @@ import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeModel;
 import java.awt.*;
 import java.util.*;
-import java.io.*;
 import analyzer.*;
 import analyzer.event.*;
 import analyzer.utils.ToStringWrapper;
 
+/**
+ * @author Nam Nguyen
+ * 
+ * Display the events by types (tree form)
+ *
+ */
 public class EventTypePanel extends JPanel {
 	/**
 	 * 
 	 */
 	private static final long serialVersionUID = -6140182455881861293L;
-	public static final String EMPTY_OBJECT_TYPE_ROOT_NODE = "0 event";
+	public static final String EMPTY_EVENT_TYPE_ROOT_NODE = "0 event";
 	long totalEventNumber = 0;
 	JTree eventTypeTree = null;
 
 	public EventTypePanel() {
 		super(new GridLayout(1, 1));
 		eventTypeTree = new JTree(new DefaultTreeModel(
-				new DefaultMutableTreeNode(EMPTY_OBJECT_TYPE_ROOT_NODE)));
+				new DefaultMutableTreeNode(EMPTY_EVENT_TYPE_ROOT_NODE)));
 		JScrollPane eventTypeTreeScrollPane = new JScrollPane(eventTypeTree,
 				JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
 				JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
@@ -38,7 +43,7 @@ public class EventTypePanel extends JPanel {
 		DefaultMutableTreeNode topNode;
 		// empty map?
 		if ((eventTypeMap == null) || (eventTypeMap.size() == 0)) {
-			topNode = new DefaultMutableTreeNode(EMPTY_OBJECT_TYPE_ROOT_NODE);
+			topNode = new DefaultMutableTreeNode(EMPTY_EVENT_TYPE_ROOT_NODE);
 			treeModel.setRoot(topNode);
 			return;
 		}

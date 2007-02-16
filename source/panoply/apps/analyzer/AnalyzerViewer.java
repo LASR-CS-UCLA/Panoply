@@ -44,7 +44,7 @@ public class AnalyzerViewer extends JDialog {
 		JTabbedPane statTabbedPane = new JTabbedPane();
 		statTabbedPane.setBounds(selectedLogTreeScrollPane.getX(),
 				selectedLogTreeScrollPane.getY()
-						+ selectedLogTreeScrollPane.getHeight() + 30, 1200, 500);
+						+ selectedLogTreeScrollPane.getHeight() + 30, 600, 500);
 		add(statTabbedPane);
 		objectTypePanel = new ObjectTypePanel();
 		statTabbedPane.addTab("Object Type", objectTypePanel);

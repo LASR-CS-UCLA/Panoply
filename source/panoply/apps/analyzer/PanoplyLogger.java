@@ -477,6 +477,8 @@ public class PanoplyLogger {
 			AnalyzerObject condEvent) {
 		if (!TraceLogger.isActive())
 			return null;
+		
+		// call the super class
 		PanoplyAnalyzerEvent e = (PanoplyAnalyzerEvent) TraceLogger.logEvent(
 				analyzerEventInterface, creator, sender, receiver, null, // unknown final receiver
 				eventstatus, condEvent);
