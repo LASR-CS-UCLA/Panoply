@@ -17,6 +17,9 @@ public class LogFragmentDescriptor implements Serializable{
 	 * 
 	 */
 	private static final long serialVersionUID = 6296605051123082316L;
+	Object userContent = null;		// content of this fragment, optional, can be raw or processed events
+	
+	
 	public String dirName = null;
 	public String fileName = null;
 	
@@ -42,5 +45,13 @@ public class LogFragmentDescriptor implements Serializable{
 	
 	public static boolean isRelFile(String filename) {
 		return ((filename!=null) && (filename.lastIndexOf(TraceLogger.relFileExtension)>=0));
+	}
+	
+	public void setUserContent(Object usercontent){
+		userContent = usercontent;
+	}
+	
+	public Object getUserContent(){
+		return userContent;
 	}
 }

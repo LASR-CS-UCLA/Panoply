@@ -211,7 +211,7 @@ public class PanoplyFileLogger extends TraceLogger {
 	 * @param myLog:
 	 *            contain all the processed entries
 	 * @param lfc:
-	 *            return entry
+	 *            return read statistic
 	 * @param maxNumEntryToRead:
 	 *            maximum number of entry to read (-1: no limit)
 	 * 

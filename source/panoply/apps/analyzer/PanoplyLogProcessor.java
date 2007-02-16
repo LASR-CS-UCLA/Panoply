@@ -6,6 +6,8 @@ import analyzer.*;
 import analyzer.log.io.TraceLogger;
 
 public class PanoplyLogProcessor extends LogProcessor {
+	Vector<PanoplyLogDescriptor> logDescriptorList = null;
+	
 	public PanoplyLogProcessor() {
 		super();
 	}
@@ -20,6 +22,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 		Vector<PanoplyLogDescriptor> logDesVector = desList.toVector();
 		if ((logDesVector == null) || (logDesVector.size() == 0))
 			return;
+		logDescriptorList = logDesVector;
 		for (int i = 0; i < logDesVector.size(); i++) {
 			add(logDesVector.get(i));
 		}
