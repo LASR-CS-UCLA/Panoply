@@ -37,11 +37,12 @@ public class LogProcessor {
 	 * Add the logEntry, update the AnalyzerObjectType hashmap and AnalyzerEventType hash map
 	 * 
 	 */
-	public void addLogEntry(LogEntry logEntry){
+	public void addLogEntry(LogEntry logEntry, Vector<AnalyzerEvent> eventList){
 		logEntryList.add(logEntry);
 		LogEntryObject logEntryObject = logEntry.getLogEntryObject();
 		if (logEntryObject!=null) {
 			if (logEntryObject instanceof AnalyzerEvent){
+				eventList.add((AnalyzerEvent) logEntryObject);
 				addAnalyzerEventEntry((AnalyzerEvent) logEntryObject);
 			}
 		}

@@ -13,6 +13,8 @@ import panoply.utils.debug.Debug;
 import analyzer.log.LogEntry;
 import analyzer.log.io.HeaderFile;
 import analyzer.log.io.TraceLogger;
+import analyzer.log.LogFragmentDescriptor;
+import analyzer.event.AnalyzerEvent;
 
 public class PanoplyFileLogger extends TraceLogger {
 	public static String ModuleName = "PanoplyFileLogger";
@@ -201,71 +203,6 @@ public class PanoplyFileLogger extends TraceLogger {
 	}
 
 	/**
-	 * Parse entries from a log file starting from a certain index
-	 * and stored the processed entries in myLog
-	 * 
-	 * @param logFile:
-	 *            MUST be a valid log file
-	 * @param startEntry:
-	 *            starting entry to read
-	 * @param myLog:
-	 *            contain all the processed entries
-	 * @param lfc:
-	 *            return read statistic
-	 * @param maxNumEntryToRead:
-	 *            maximum number of entry to read (-1: no limit)
-	 * 
-	 * If no entry is found/satisfied, return lfc.startEntryIndex==-1
-	 */
-	protected static boolean parseFile(File logFile, long startEntry,
-			PanoplyLogProcessor myLog, PanoplyLogFragmentContent lfc,
-			long maxNumEntryToRead) {
-		try {
-			lfc.endEntryIndex = -1;
-			lfc.startEntryIndex = -1;
-			BufferedReader inputLogFile = new BufferedReader(new FileReader(
-					logFile));
-			lfc.headerFile = HeaderFile.getHeaderFile(inputLogFile);
-			if (startEntry == 0) {
-				if (lfc.headerFile == null) {
-					if (Debug.on)
-						Debug.print(ModuleName, Debug.WARNING,
-								"Error when parsing header file "
-										+ logFile.getName());
-					inputLogFile.close();
-					return false;
-				}
-			}
-			String line;
-			for (line = inputLogFile.readLine(); line != null; line = inputLogFile.readLine()) {
-				// get the entry info
-				LogEntry logEntry = new LogEntry(new PanoplyAnalyzerEvent());
-				if (!getLogEntry(line, logEntry, true)) {
-					if (Debug.on)
-						Debug.print(ModuleName, Debug.WARNING,
-								"Error at readfile in " + line);
-					inputLogFile.close();
-					return false;
-				}
-				// only process entry starting from startEntry
-				if (logEntry.subIndex >= startEntry) {
-					if (lfc.startEntryIndex == -1)
-						lfc.startEntryIndex = logEntry.subIndex;
-					myLog.addLogEntry(logEntry);
-					lfc.endEntryIndex = logEntry.subIndex;
-					if ((maxNumEntryToRead >= 0)
-							&& (lfc.endEntryIndex - lfc.startEntryIndex > maxNumEntryToRead))
-						break;
-				}
-			}
-			inputLogFile.close();
-			return true;
-		} catch (IOException e) {
-			return false;
-		}
-	}
-
-	/**
 	 * Read entries from a log file starting from a certain index
 	 * and store all raw content as string buffer in lfc
 	 * 
@@ -326,6 +263,73 @@ public class PanoplyFileLogger extends TraceLogger {
 			return;
 		} catch (IOException e) {
 			return;
+		}
+	}
+
+	/**
+	 * Parse entries from a log file starting from a certain index
+	 * and stored the processed entries in myLog
+	 * 
+	 * @param logFile:
+	 *            MUST be a valid log file
+	 * @param startEntry:
+	 *            starting entry to read
+	 * @param myLog:
+	 *            contain all the processed entries
+	 * @param lfd:
+	 *            contain the processed entries
+	 * @param maxNumEntryToRead:
+	 *            maximum number of entry to read (-1: no limit)
+	 * 
+	 * If no entry is found/satisfied, return false
+	 * Otherwise return the entries in lfd
+	 */
+	protected static boolean parseFile(File logFile, long startEntry,
+			PanoplyLogProcessor myLog, LogFragmentDescriptor lfd, long maxNumEntryToRead) {
+		try {
+			lfd.endEntryIndex = -1;
+			lfd.startEntryIndex = -1;
+			BufferedReader inputLogFile = new BufferedReader(new FileReader(
+					logFile));
+			lfd.headerFile = HeaderFile.getHeaderFile(inputLogFile);
+			if (startEntry == 0) {
+				if (lfd.headerFile == null) {
+					if (Debug.on)
+						Debug.print(ModuleName, Debug.WARNING,
+								"Error when parsing header file "
+										+ logFile.getName());
+					inputLogFile.close();
+					return false;
+				}
+			}
+			Vector<AnalyzerEvent> eventList = new Vector<AnalyzerEvent>();
+			String line;
+			for (line = inputLogFile.readLine(); line != null; line = inputLogFile.readLine()) {
+				// get the entry info
+				LogEntry logEntry = new LogEntry(new PanoplyAnalyzerEvent());
+				if (!getLogEntry(line, logEntry, true)) {
+					if (Debug.on)
+						Debug.print(ModuleName, Debug.WARNING,
+								"Error at readfile in " + line);
+					inputLogFile.close();
+					return false;
+				}
+				// only process entry starting from startEntry
+				if (logEntry.subIndex >= startEntry) {
+					if (lfd.startEntryIndex == -1)
+						lfd.startEntryIndex = logEntry.subIndex;
+					myLog.addLogEntry(logEntry, eventList);
+					lfd.endEntryIndex = logEntry.subIndex;
+					if ((maxNumEntryToRead >= 0)
+							&& (lfd.endEntryIndex - lfd.startEntryIndex > maxNumEntryToRead))
+						break;
+				}
+			}
+			lfd.setUserContent(eventList);
+			inputLogFile.close();
+			return true;
+		} catch (IOException e) {
+			return false;
 		}
 	}
 

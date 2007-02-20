@@ -21,7 +21,8 @@ public class AnalyzerViewer extends JDialog {
 	private PanoplyLogDescriptorList selectedLogDescriptorList = null;	// description of log/ fragment files anlyzed
 	private JTree selectedLogTree = null;		// description of log/ fragment files anlyzed (view box - displayed)
 	ObjectTypePanel objectTypePanel = null;		// tab pannel of object view of the analyzed files
-	EventTypePanel eventTypePanel = null;		// tab pannel of event view of the analyzed files
+	EventTypePanel eventTypePanel = null;		// tab pannel of event type view of the analyzed files
+	EventInstancePanel eventInstancePanel = null;	// tab pannel of event view of the analyzed files
 	public static int selectedLogTreeScrollPaneX = 20;
 	public static int selectedLogTreeScrollPaneY = 20;
 
@@ -50,6 +51,8 @@ public class AnalyzerViewer extends JDialog {
 		statTabbedPane.addTab("Object Type", objectTypePanel);
 		eventTypePanel = new EventTypePanel();
 		statTabbedPane.addTab("Event Type", eventTypePanel);
+		eventInstancePanel = new EventInstancePanel();
+		statTabbedPane.addTab("Event Instance", eventInstancePanel);
 	}
 
 	/**
@@ -77,5 +80,6 @@ public class AnalyzerViewer extends JDialog {
 		logProcessor.add(desList);
 		objectTypePanel.updateObjectTypeTree(logProcessor.getObjectTypeMap());
 		eventTypePanel.updateEventTypeTree(logProcessor.getEventTypeMap());
+		eventInstancePanel.updateEventInstanceTree(logProcessor.getLogDescriptorList());
 	}
 }

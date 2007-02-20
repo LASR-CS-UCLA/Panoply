@@ -6,10 +6,16 @@ import analyzer.*;
 import analyzer.log.io.TraceLogger;
 
 public class PanoplyLogProcessor extends LogProcessor {
-	Vector<PanoplyLogDescriptor> logDescriptorList = null;
+	// list of all log descriptor to be analyzed
+	// each descriptor represent a VM log contains multiple fragments
+	Vector<PanoplyLogDescriptor> logDescriptorList = null;		
 	
 	public PanoplyLogProcessor() {
 		super();
+	}
+	
+	public Vector<PanoplyLogDescriptor> getLogDescriptorList(){
+		return logDescriptorList;
 	}
 
 	/**
@@ -51,10 +57,11 @@ public class PanoplyLogProcessor extends LogProcessor {
 		File logFile = TraceLogger.getFile2Read(lfd.dirName, lfd.fileName,
 				false);
 		if (logFile == null)
-			return;
-		PanoplyLogFragmentContent lfc = new PanoplyLogFragmentContent();
+			return; 
+		
 		// parse the fragment files
-		if (!PanoplyFileLogger.parseFile(logFile, 0, this, lfc, -1)) {
+		
+		if (!PanoplyFileLogger.parseFile(logFile, 0, this, lfd, -1)) {
 			System.out.println("Parsing error " + logFile);
 		}
 	}

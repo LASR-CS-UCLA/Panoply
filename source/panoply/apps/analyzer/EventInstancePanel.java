@@ -18,13 +18,103 @@ import analyzer.utils.ToStringWrapper;
  * Display events by log files
  *
  */
-public class EventInstancePanel  extends JPanel{
+public class EventInstancePanel extends JPanel{
 
 	/**
 	 * 
 	 */
 	private static final long serialVersionUID = 6081317478015322106L;
-	public static final String EMPTY_EVENT_TYPE_ROOT_NODE = "0 event";
+	public static final String EMPTY_EVENT_INSTANCE_ROOT_NODE = "0 event";
 	long totalEventNumber = 0;
-	JTree eventTypeTree = null;
+	long totalFragments = 0;
+	JTree eventInstanceTree = null;
+
+	public EventInstancePanel() {
+		super(new GridLayout(1, 1));
+		eventInstanceTree = new JTree(new DefaultTreeModel(
+				new DefaultMutableTreeNode(EMPTY_EVENT_INSTANCE_ROOT_NODE)));
+		JScrollPane eventInstanceTreeScrollPane = new JScrollPane(eventInstanceTree,
+				JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+				JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+		add(eventInstanceTreeScrollPane);
+		eventInstanceTree.addTreeSelectionListener(new EventInstanceTreeSelectionListener());
+	}
+
+	public void updateEventInstanceTree(
+			Vector<PanoplyLogDescriptor> logDescriptorList) {
+		DefaultTreeModel treeModel = (DefaultTreeModel) eventInstanceTree.getModel();
+		DefaultMutableTreeNode topNode;
+		// empty map?
+		if ((logDescriptorList == null) || (logDescriptorList.size() == 0)) {
+			topNode = new DefaultMutableTreeNode(EMPTY_EVENT_INSTANCE_ROOT_NODE);
+			treeModel.setRoot(topNode);
+			return;
+		}
+		
+		topNode = new DefaultMutableTreeNode();
+		treeModel.setRoot(topNode);
+		
+		totalEventNumber = 0;	// reset the total number of events
+		totalFragments = 0;		// reset the total number of fragments
+		
+		// add each log descriptors
+		for (int i = 0; i < logDescriptorList.size(); i++) {
+			PanoplyLogDescriptor ld = logDescriptorList.get(i);
+
+			DefaultMutableTreeNode node = new DefaultMutableTreeNode(
+					new ToStringWrapper(ld.getVMID() + " ("
+							+ ld.getFragmentCount() + " fragments - " 
+							+ ld.getEntryCount() + " events)", ld));
+			treeModel.insertNodeInto(node, topNode, topNode.getChildCount());
+			addLogDescriptor(treeModel, node, ld);
+			totalEventNumber += ld.getEntryCount();
+			totalFragments+= ld.getFragmentCount();
+		}
+		topNode.setUserObject(logDescriptorList.size() + " descriptors - " + totalEventNumber + " event intances)");
+		treeModel.reload();
+	}
+
+	void addLogDescriptor(DefaultTreeModel treeModel,
+			DefaultMutableTreeNode node, PanoplyLogDescriptor ld){
+		for (int i=0; i<ld.getFragmentCount(); i++){
+			PanoplyLogFragmentDescriptor lfd = ld.getFragmentAt(i);
+			
+			DefaultMutableTreeNode childnode = new DefaultMutableTreeNode(
+					new ToStringWrapper(lfd.fileName + " ("
+							+ lfd.getEntryCount() + " events)", lfd));
+			treeModel.insertNodeInto(childnode, node, node.getChildCount());
+			addLogFragment(treeModel, childnode, lfd);
+		}
+	}
+
+	void addLogFragment(DefaultTreeModel treeModel,
+			DefaultMutableTreeNode node, PanoplyLogFragmentDescriptor lfd){
+		Vector<AnalyzerEvent> eventList = (Vector<AnalyzerEvent>) lfd.getUserContent();
+		for (int i=0; i<eventList.size(); i++){
+			DefaultMutableTreeNode childnode = new DefaultMutableTreeNode(
+					new ToStringWrapper(eventList.get(i).getEventType().toString(),
+							eventList.get(i)));
+			treeModel.insertNodeInto(childnode, node, node.getChildCount());
+		}
+	}
+	
+	void eventTreeSelectionChanged(TreePath treepath){
+		DefaultMutableTreeNode node = (DefaultMutableTreeNode) treepath.getLastPathComponent();
+		if (node==null) return;
+		if (node.isLeaf()) {
+			ToStringWrapper wrapper = (ToStringWrapper) node.getUserObject();
+			if (wrapper==null) return;
+			AnalyzerEvent anaevent = (AnalyzerEvent) wrapper.getActualObject();
+			if (anaevent == null) return;
+			System.out.println (anaevent.toLogString());			
+		}
+	}
+	
+	public class EventInstanceTreeSelectionListener implements TreeSelectionListener{
+		public void valueChanged(TreeSelectionEvent e){
+			if (e.getSource() == eventInstanceTree) {
+				eventTreeSelectionChanged(e.getPath());
+			}
+		}	// void valueChanged
+	}  // public class
 }
