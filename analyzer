@@ -1,0 +1,5 @@
+#!/bin/bash
+
+java -ea \
+-Xmx500M panoply.apps.analyzer.LogViewer
+
