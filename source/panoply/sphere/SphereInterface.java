@@ -35,12 +35,21 @@ public class SphereInterface {
 	static boolean updatingNif = false;
 	public SphereInterface(String strnif) {
         try {
+			boolean defaultaddressisbad = false;
             nif = PanoplyNetworkInterface.getByName(strnif);
 			//PanoplyNetworkInterface.compare(strnif);
-            if(nif==null)  {
+			Enumeration inadds = nif.getInetAddresses();
+            while(inadds.hasMoreElements()) {
+				//System.out.println(inadds.nextElement());
+				if(inadds.nextElement().toString().trim().equals("/169.254.1.1")) {
+					defaultaddressisbad = true;				
+					}
+            }
+            if(nif==null || defaultaddressisbad)  {
 				//System.out.println("nif is null");
 				if(PanoplyNetworkInterface.isUp(strnif)) {
 					//System.out.println("interface is up, setting link-local");
+					Debug.println("SphereInterface",Debug.DETAIL,"Switching to link-local IP on iface " + strnif);
 					setLinkLocal(strnif);
 					nif = PanoplyNetworkInterface.getByName(strnif);
 					//PanoplyNetworkInterface.compare(strnif);
