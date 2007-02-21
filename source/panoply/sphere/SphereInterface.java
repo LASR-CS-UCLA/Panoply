@@ -169,12 +169,12 @@ public class SphereInterface {
 			
 			ourip = InetAddress.getByName(ip);
 			
-			
+			Debug.println("SphereInterface",Debug.DETAIL,"Setting IP to " + ourip);
 			ifcon.SetIfParameters(ourip,null,InetAddress.getByName("169.254.255.255"),InetAddress.getByName("255.255.0.0"));
 			
 			//ifcon.SetIfParameters(ourip,null,null,null);
 		} catch (UnknownHostException e) {
-			if(Debug.on) Debug.print("IfController",Debug.WARNING,"Can't assign link local address");
+			if(Debug.on) Debug.print("SphereInterface",Debug.WARNING,"Can't assign link local address");
 		}			
 		settingLinkLocal = false;
 	}

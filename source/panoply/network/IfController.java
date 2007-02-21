@@ -60,6 +60,7 @@ public class IfController {
 		}
 		
 		args.append(",|");
+		Debug.println("IfController",Debug.INFO,"Configuring interface " + device + " with string " + args.toString());
         ConfigureInterface(device, args.toString());
         
     }
