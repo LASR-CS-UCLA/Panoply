@@ -41,7 +41,8 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface, Anal
 	
 	public WiFiDiscovery() {
 		super();
-		System.setProperty("placelab.wifi_device",SpherePrefs.getProperty("NetworkInterface","eth1"));
+		String netDevice = SpherePrefs.getProperty("NetworkDevice","eth1");
+		System.setProperty("placelab.wifi_device",SpherePrefs.getProperty("LocalizationDevice",netDevice));
 		eventSender = new EventSender();
 		PanoplyAnalyzerEvent anaEvent = null;
 		if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyObjectCreated(this);
