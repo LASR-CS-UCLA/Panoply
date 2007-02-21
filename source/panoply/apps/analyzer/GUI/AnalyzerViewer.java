@@ -4,9 +4,12 @@ import java.awt.Dimension;
 import javax.swing.*;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeModel;
+import java.awt.*;
+import java.awt.event.*;
+
 import panoply.apps.analyzer.PanoplyLogDescriptorList;
 import panoply.apps.analyzer.PanoplyLogProcessor;
-import java.awt.*;
+import analyzer.event.*;
 
 /**
  * @author Nam Nguyen
@@ -22,16 +25,28 @@ public class AnalyzerViewer extends JDialog {
 	PanoplyLogProcessor logProcessor = null;	// main processor, to capture object & event sumary of log files
 	private PanoplyLogDescriptorList selectedLogDescriptorList = null;	// description of log/ fragment files anlyzed
 	private JTree selectedLogTree = null;		// description of log/ fragment files anlyzed (view box - displayed)
+	
 	ObjectTypePanel objectTypePanel = null;		// tab pannel of object view of the analyzed files
 	EventTypePanel eventTypePanel = null;		// tab pannel of event type view of the analyzed files
 	EventInstancePanel eventInstancePanel = null;	// tab pannel of event view of the analyzed files
+	
 	JTextArea statusTextArea = null;			// status text: print out debug or event info
 	
-	public static int selectedLogTreeScrollPaneX = 20;
-	public static int selectedLogTreeScrollPaneY = 20;
+	JCheckBox withPreCondCheckbox = null;
+	JCheckBox withNoPreCondCheckbox = null;
+	JButton searchButton = null;
+
+	int selectedLogTreeScrollPaneX = 20;
+	int selectedLogTreeScrollPaneY = 20;
+	AnalyzerEventMask eventMask = null;
+	
+	public static final String SEARCH_EVENT_CMD = "SearchEvent";
 
 	public AnalyzerViewer(Frame owner, boolean modal) {
 		super(owner, modal);
+		
+		eventMask = new AnalyzerEventMask();
+		
 		setPreferredSize(new Dimension(1300, 900));
 		// setLayout(new BorderLayout());
 		setLayout(null);
@@ -79,6 +94,36 @@ public class AnalyzerViewer extends JDialog {
                                 BorderFactory.createEmptyBorder(5,5,5,5)),
                 areaScrollPane.getBorder()));
 		add(areaScrollPane);
+		
+		JPanel searchPane = new JPanel();
+		SearchBoxItemListener searchBoxItemListener = new SearchBoxItemListener();
+		withPreCondCheckbox = new JCheckBox("Contained Pre-condition");
+		withPreCondCheckbox.setSelected(eventMask.includePreCond);
+		withNoPreCondCheckbox = new JCheckBox("Contained NO Pre-condition");
+		withNoPreCondCheckbox.setSelected(eventMask.includeNoPreCond);
+		searchPane.add(withPreCondCheckbox);
+		withPreCondCheckbox.addItemListener(searchBoxItemListener);		// Register a listener for the check boxes.
+		searchPane.add(withNoPreCondCheckbox);
+		withNoPreCondCheckbox.addItemListener(searchBoxItemListener);	// Register a listener for the check boxes.
+		
+		SearchBoxActionListener searchBoxActionListener = new SearchBoxActionListener();
+		searchButton = new JButton("Search");
+		searchButton.setActionCommand(SEARCH_EVENT_CMD);
+		searchButton.setVerticalTextPosition(AbstractButton.BOTTOM);
+		searchButton.setHorizontalTextPosition(AbstractButton.CENTER);    
+		searchButton.addActionListener(searchBoxActionListener);
+		searchButton.setToolTipText("Click to search events");
+		searchPane.add(searchButton);
+		
+		searchPane.setBounds(selectedLogTreeScrollPane.getX()+selectedLogTreeScrollPane.getWidth() + 20,
+				selectedLogTreeScrollPane.getY(), 700, 300);
+		searchPane.setBorder(
+	            BorderFactory.createCompoundBorder(
+	                    BorderFactory.createCompoundBorder(
+	                                    BorderFactory.createTitledBorder("Search"),
+	                                    BorderFactory.createEmptyBorder(5,5,5,5)),
+	                                    searchPane.getBorder()));
+	    add(searchPane);
 	}
 
 	/**
@@ -106,7 +151,11 @@ public class AnalyzerViewer extends JDialog {
 		logProcessor.add(desList);
 		objectTypePanel.updateObjectTypeTree(logProcessor.getObjectTypeMap());
 		eventTypePanel.updateEventTypeTree(logProcessor.getEventTypeMap());
-		eventInstancePanel.updateEventInstanceTree(logProcessor.getLogDescriptorList());
+		eventInstancePanel.updateEventInstanceTree(logProcessor.getLogDescriptorList(), eventMask);
+	}
+	
+	public void updateEventInstanceTree(){
+		eventInstancePanel.updateEventInstanceTree(logProcessor.getLogDescriptorList(), eventMask);		
 	}
 	
 	public void printStatus(String status){
@@ -120,5 +169,34 @@ public class AnalyzerViewer extends JDialog {
 	
 	public void printlnStatus(){
 		statusTextArea.append("\n");
+	}
+	
+	public class SearchBoxItemListener implements ItemListener{
+        public void itemStateChanged(ItemEvent e) {        
+            Object source = e.getItemSelectable();
+
+            if (source == withPreCondCheckbox) {
+            	eventMask.includePreCond = (e.getStateChange() == ItemEvent.SELECTED);
+            } else if (source == withNoPreCondCheckbox) {
+            	eventMask.includeNoPreCond = (e.getStateChange() == ItemEvent.SELECTED);            	
+            } 
+        }
+	}
+	
+	public class SearchBoxActionListener implements ActionListener{
+		public void actionPerformed(ActionEvent e) {
+			// TODO Auto-generated method stub
+			if (AnalyzerViewer.SEARCH_EVENT_CMD.equals(e.getActionCommand())){
+				// set busy cursor
+				Cursor oldCursor = getCursor();				
+				setCursor(new Cursor(Cursor.WAIT_CURSOR));
+				
+				updateEventInstanceTree();
+				
+				// normal cursor
+				setCursor(oldCursor);
+			}
+		}
+		
 	}
 }

@@ -3,8 +3,7 @@ package panoply.apps.analyzer.GUI;
 import javax.swing.*;
 import javax.swing.event.*;
 import javax.swing.tree.*;
-import panoply.apps.analyzer.PanoplyLogDescriptor;
-import panoply.apps.analyzer.PanoplyLogFragmentDescriptor;
+import panoply.apps.analyzer.*;
 import java.awt.*;
 import java.util.*;
 import analyzer.*;
@@ -44,7 +43,8 @@ public class EventInstancePanel extends JPanel{
 	}
 
 	public void updateEventInstanceTree(
-			Vector<PanoplyLogDescriptor> logDescriptorList) {
+			Vector<PanoplyLogDescriptor> logDescriptorList,
+			AnalyzerEventMask mask) {
 		DefaultTreeModel treeModel = (DefaultTreeModel) eventInstanceTree.getModel();
 		DefaultMutableTreeNode topNode;
 		// empty map?
@@ -64,41 +64,55 @@ public class EventInstancePanel extends JPanel{
 		for (int i = 0; i < logDescriptorList.size(); i++) {
 			PanoplyLogDescriptor ld = logDescriptorList.get(i);
 
-			DefaultMutableTreeNode node = new DefaultMutableTreeNode(
-					new ToStringWrapper(ld.getVMID() + " ("
-							+ ld.getFragmentCount() + " fragments - " 
-							+ ld.getEntryCount() + " events)", ld));
+			DefaultMutableTreeNode node = new DefaultMutableTreeNode();
 			treeModel.insertNodeInto(node, topNode, topNode.getChildCount());
-			addLogDescriptor(treeModel, node, ld);
-			totalEventNumber += ld.getEntryCount();
-			totalFragments+= ld.getFragmentCount();
+			long eventadded = addLogDescriptor(treeModel, node, ld, mask);
+			node.setUserObject(new ToStringWrapper(ld.getVMID() + " ("
+					+ ld.getFragmentCount() + " fragments - " 
+					+ eventadded + " events)", ld));
+			
+			totalEventNumber += eventadded;
+			totalFragments += ld.getFragmentCount();
 		}
 		topNode.setUserObject(logDescriptorList.size() + " descriptors - " + totalEventNumber + " event intances)");
 		treeModel.reload();
 	}
 
-	void addLogDescriptor(DefaultTreeModel treeModel,
-			DefaultMutableTreeNode node, PanoplyLogDescriptor ld){
+	long addLogDescriptor(DefaultTreeModel treeModel,
+			DefaultMutableTreeNode node, 
+			PanoplyLogDescriptor ld,
+			AnalyzerEventMask mask){
+		long totaleventadded = 0;
 		for (int i=0; i<ld.getFragmentCount(); i++){
 			PanoplyLogFragmentDescriptor lfd = ld.getFragmentAt(i);
 			
-			DefaultMutableTreeNode childnode = new DefaultMutableTreeNode(
-					new ToStringWrapper(lfd.fileName + " ("
-							+ lfd.getEntryCount() + " events)", lfd));
+			DefaultMutableTreeNode childnode = new DefaultMutableTreeNode();
 			treeModel.insertNodeInto(childnode, node, node.getChildCount());
-			addLogFragment(treeModel, childnode, lfd);
+			long eventadded = addLogFragment(treeModel, childnode, lfd, mask);
+			childnode.setUserObject(new ToStringWrapper(lfd.fileName + " ("
+					+ eventadded + " events)", lfd));
+			totaleventadded += eventadded;
 		}
+		return totaleventadded;
 	}
 
-	void addLogFragment(DefaultTreeModel treeModel,
-			DefaultMutableTreeNode node, PanoplyLogFragmentDescriptor lfd){
-		Vector<AnalyzerEvent> eventList = (Vector<AnalyzerEvent>) lfd.getUserContent();
+	long addLogFragment(DefaultTreeModel treeModel,
+			DefaultMutableTreeNode node, 
+			PanoplyLogFragmentDescriptor lfd,
+			AnalyzerEventMask mask){
+		Vector<PanoplyAnalyzerEvent> eventList = (Vector<PanoplyAnalyzerEvent>) lfd.getUserContent();
+		long totaleventadded = 0;
 		for (int i=0; i<eventList.size(); i++){
-			DefaultMutableTreeNode childnode = new DefaultMutableTreeNode(
-					new ToStringWrapper(eventList.get(i).getEventType().toString(),
-							eventList.get(i)));
-			treeModel.insertNodeInto(childnode, node, node.getChildCount());
+			PanoplyAnalyzerEvent event = eventList.get(i);
+			if (mask.isMatched(event)) {
+				DefaultMutableTreeNode childnode = new DefaultMutableTreeNode(
+						new ToStringWrapper(event.getEventType().toString(),
+								eventList.get(i)));
+				treeModel.insertNodeInto(childnode, node, node.getChildCount());
+				totaleventadded++;
+			}
 		}
+		return totaleventadded;
 	}
 	
 	void eventTreeSelectionChanged(TreePath treepath){

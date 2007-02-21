@@ -232,7 +232,78 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	public void addPreCondEventByUserDefIDStr (String id) {
 		preCondEventByUserDefID.add(id);
 	}
-	*/
+	*/	
+
+	public long getTimestamps(){
+		return physicalTimestamp;
+	}
+	
+	public AnalyzerObject getProducer(){
+		return eventProducer;
+	}
+	
+	public AnalyzerObject getSender(){
+		return eventSender;
+	}
+	
+	public AnalyzerObject getReceiver(){
+		return eventReceiver;
+	}
+	
+	public AnalyzerObject getFinalReceiver(){
+		return eventFinalReceiver;
+	}
+	
+	public AnalyzerEventType getEventType(){
+		return analyzerEventType;
+	}
+	
+	public String getUserDefinedEventID(){
+		return userDefEventID;
+	}
+	
+	public String getSelfGeneratedEventID(){
+		return this.selfGenEventID;
+	}
+	
+	/*
+	 * 
+	 * Specified the panoly event that trigger this panoply event
+	 * For ex: A negotiation event will trigger a prolog query event
+	 * 		prologevent.addPreCondPanolyEvent (negotiationevent)
+	 * 
+	 */
+	public void addPreCondEvent (AnalyzerObject panoplyEvent) {
+		if (panoplyEvent==null){
+			if (Debug.on) Debug.print(ModuleName, Debug.WARNING, "Can NOT accept NULL panoply event as param for addPreCondPanoplyEvent");
+			return;
+		}
+
+		AnalyzerPreConditionObject precond = new AnalyzerPreConditionObject(
+				panoplyEvent.getAnalyzerObjectType(),
+				panoplyEvent.getAnalyzerObjectID(),
+				panoplyEvent.getAnalyzerObjectState()
+				);
+		
+		preCondEventByUserDefID.add(precond);
+		
+		/*
+		String preCondStr = AnalyzerEvent.PRE_COND_TYPE_TAG+AnalyzerEvent.EVENT_SEPERATOR_TOKEN
+					+ panoplyEvent.getAnalyzerObjectType().toString()+AnalyzerEvent.EVENT_SEPERATOR_TOKEN
+					+ AnalyzerEvent.PRE_COND_UID_TAG+AnalyzerEvent.EVENT_SEPERATOR_TOKEN
+					+ panoplyEvent.getAnalyzerObjectID()+AnalyzerEvent.EVENT_SEPERATOR_TOKEN;
+		
+		// add the state of the event if available
+		String state = panoplyEvent.getAnalyzerObjectState();
+		if (state!=null) preCondStr = preCondStr + state;
+		preCondEventByUserDefID.add(preCondStr);
+		*/
+		
+	}
+	
+	public boolean isContainedPreCond(){
+		return (preCondEventByUserDefID!=null) && (preCondEventByUserDefID.size()>0);
+	}
 	
 	/*
 	 * 
@@ -380,7 +451,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	}
 	
 	// print an AnalyzerObject to writer with its ID and its type
-	public void print (PrintWriter writer, AnalyzerObject obj, 
+	protected void print (PrintWriter writer, AnalyzerObject obj, 
 			String idTag, String typeTag, String seperatorToken){
 		if (obj==null) return;
 		if (obj.getAnalyzerObjectID()!=null) {
@@ -398,7 +469,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	}
 	
 	// print an AnalyzerObject to writer with its ID and its type
-	public String toLogString (AnalyzerObject obj, 
+	protected String toLogString (AnalyzerObject obj, 
 			String idTag, String typeTag, String seperatorToken){
 		if (obj==null) return null;
 		StringBuilder sb = new StringBuilder();
@@ -417,76 +488,6 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		}
 		return sb.toString();
 	}
-	
-
-	public long getTimestamps(){
-		return physicalTimestamp;
-	}
-	
-	public AnalyzerObject getProducer(){
-		return eventProducer;
-	}
-	
-	public AnalyzerObject getSender(){
-		return eventSender;
-	}
-	
-	public AnalyzerObject getReceiver(){
-		return eventReceiver;
-	}
-	
-	public AnalyzerObject getFinalReceiver(){
-		return eventFinalReceiver;
-	}
-	
-	public AnalyzerEventType getEventType(){
-		return analyzerEventType;
-	}
-	
-	public String getUserDefinedEventID(){
-		return userDefEventID;
-	}
-	
-	public String getSelfGeneratedEventID(){
-		return this.selfGenEventID;
-	}
-	
-	/*
-	 * 
-	 * Specified the panoly event that trigger this panoply event
-	 * For ex: A negotiation event will trigger a prolog query event
-	 * 		prologevent.addPreCondPanolyEvent (negotiationevent)
-	 * 
-	 */
-	public void addPreCondEvent (AnalyzerObject panoplyEvent) {
-		if (panoplyEvent==null){
-			if (Debug.on) Debug.print(ModuleName, Debug.WARNING, "Can NOT accept NULL panoply event as param for addPreCondPanoplyEvent");
-			return;
-		}
-
-		AnalyzerPreConditionObject precond = new AnalyzerPreConditionObject(
-				panoplyEvent.getAnalyzerObjectType(),
-				panoplyEvent.getAnalyzerObjectID(),
-				panoplyEvent.getAnalyzerObjectState()
-				);
-		
-		preCondEventByUserDefID.add(precond);
-		
-		/*
-		String preCondStr = AnalyzerEvent.PRE_COND_TYPE_TAG+AnalyzerEvent.EVENT_SEPERATOR_TOKEN
-					+ panoplyEvent.getAnalyzerObjectType().toString()+AnalyzerEvent.EVENT_SEPERATOR_TOKEN
-					+ AnalyzerEvent.PRE_COND_UID_TAG+AnalyzerEvent.EVENT_SEPERATOR_TOKEN
-					+ panoplyEvent.getAnalyzerObjectID()+AnalyzerEvent.EVENT_SEPERATOR_TOKEN;
-		
-		// add the state of the event if available
-		String state = panoplyEvent.getAnalyzerObjectState();
-		if (state!=null) preCondStr = preCondStr + state;
-		preCondEventByUserDefID.add(preCondStr);
-		*/
-		
-	}
-	
-	
 	
 	public boolean parse(String line){
 		try {
