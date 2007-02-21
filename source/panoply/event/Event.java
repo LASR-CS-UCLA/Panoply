@@ -270,7 +270,7 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
     public String toString() {
 
 		return type.toString() + "," 
-		+ subType.toString();
+		+ subType.toString() + "," + userType;
     }
     
 	public void process() {

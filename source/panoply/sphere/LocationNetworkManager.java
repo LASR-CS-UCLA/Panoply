@@ -75,6 +75,7 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
     public void run() {
         Event evt;
         sendMyEvent(new RegistryEvent(this));
+		boolean triggeredAdhoc = false;
         if(Debug.on) Debug.println("LocationNetworkManager",Debug.INFO,"Starting");
         while (!shutdown) {
             synchronized(eventQueue) {
@@ -141,12 +142,23 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
                         //we got a SUCCESS, so stop join attempts
                         if(((EventSubType) evt.attachment).val == EventSubType.SUCCESS) { 
                         	joining = false;
+							triggeredAdhoc = false;
                         	if(Debug.on) Debug.println("LocationNetworkManager",Debug.INFO,"Got a SUCCESS connectivity update");
                         }
                         //we're looking, so find a network
                         else if(((EventSubType)evt.attachment).val == EventSubType.REQUEST) { 
                         	joining = true;
                             if(Debug.on) Debug.println("LocationNetworkManager",Debug.INFO,"Got a REQUEST connectivity update");
+							ConnectivityUpdate cu = (ConnectivityUpdate) evt;
+							int count = cu.getCount();
+							if(count>SpherePrefs.getIntProperty("LocativeNetworkManager.ConnectivityRequestsBeforeAdhoc",5)) {
+								if(!triggeredAdhoc) { //if we're not in ad hoc mode
+										//change to ad hoc mode 
+									System.out.println("LocativeNetworkManager: would have triggered ad hoc mode");
+									triggeredAdhoc = true;
+								}
+							}
+							
                         }
                     }
 	            }//event wasn't null
