@@ -24,6 +24,69 @@ import panoply.sphere.SphereID;
 import panoply.sphere.SphereManager;
 import panoply.utils.debug.Debug;
 
+class NegotiationJFrame extends JFrame
+{
+    SphereID source;
+    SphereID dest;
+    int startpos = 120;
+    int endpos = 120;
+    
+    public NegotiationJFrame(String name, SphereID s, SphereID d)
+    {
+        super(name);
+        source = s;
+        dest = d;
+    }
+    
+    public void paint(Graphics g)
+    {
+        g = getGraphics();
+        if(g != null)
+        {
+            Font f = new Font("SansSerif",Font.BOLD,15);
+            g.setFont(f);
+            g.drawString(source.getReadablename(),120,50);
+            g.drawString(dest.getReadablename(),420,50);
+            g.fillRect(140,100,10,650);
+            g.fillRect(450,100,10,650);
+            if(endpos > startpos)
+            {
+                boolean flow = false;
+                for(int i=startpos;i<endpos;i+=60)
+                {
+                    addArrow(i,flow);
+                    if(flow)
+                        flow = false;
+                    else
+                        flow = true;
+                }
+            }
+        }
+    }
+    
+    public void addArrow(int currpos, boolean in)
+    {
+        if(currpos < 0)
+            return;
+        Graphics g = getGraphics();
+        if(g != null)
+        {
+            if(!in)
+            {
+                g.drawLine(150,currpos,450,currpos+40);
+                g.fillPolygon(new int[]{450,434,432},new int[]{currpos+40,currpos+28,
+                    currpos+48},3);
+            }
+            else
+            {
+                g.drawLine(450,currpos,150,currpos+40);
+                g.fillPolygon(new int[]{150,166,168},new int[]{currpos+40,currpos+28,
+                        currpos+48},3);
+            }
+        }
+    }
+}
+
 /**
  * @author vrama
  *
@@ -32,7 +95,7 @@ public class NegotiationGUI extends SphereApp implements Runnable
 {
     SphereID source;
     SphereID dest;
-    JFrame frame;
+    NegotiationJFrame frame;
     Graphics grap;
     int currpos = 120;
     PriorityBlockingQueue<Event> eventQueue;
@@ -47,22 +110,7 @@ public class NegotiationGUI extends SphereApp implements Runnable
         source = Sphere.getSpheremgr().sid;
         dest = sid;
         setAppName(getAppName());
-        frame = new JFrame(getAppName()) {
-            public void paint(Graphics g)
-            {
-                g = frame.getGraphics();
-                if(g != null)
-                {
-                    Font f = new Font("SansSerif",Font.BOLD,15);
-                    g.setFont(f);
-                    g.drawString(source.getReadablename(),120,50);
-                    g.drawString(dest.getReadablename(),420,50);
-                    g.fillRect(140,100,10,700);
-                    g.fillRect(450,100,10,700);
-                }
-                grap = g;
-            }
-        };
+        frame = new NegotiationJFrame(getAppName(),source,dest);
         init();
     }
     
@@ -73,7 +121,7 @@ public class NegotiationGUI extends SphereApp implements Runnable
         source = sid;
         dest = did;
         setAppName(getAppName());
-        frame = new JFrame(getAppName()) {
+        /*frame = new JFrame(getAppName()) {
             public void paint(Graphics g)
             {
                 g = frame.getGraphics();
@@ -83,12 +131,13 @@ public class NegotiationGUI extends SphereApp implements Runnable
                     g.setFont(f);
                     g.drawString(source.getReadablename(),120,50);
                     g.drawString(dest.getReadablename(),420,50);
-                    g.fillRect(140,100,10,700);
-                    g.fillRect(450,100,10,700);
+                    g.fillRect(140,100,10,650);
+                    g.fillRect(450,100,10,650);
                 }
                 grap = g;
             }
-        };
+        };*/
+        frame = new NegotiationJFrame(getAppName(),source,dest);
         init();
     }
     
@@ -104,7 +153,7 @@ public class NegotiationGUI extends SphereApp implements Runnable
         frame.setSize(600,800);
         frame.setBackground(Color.WHITE);
         frame.setVisible(true);
-        grap = frame.getGraphics();
+        //grap = frame.getGraphics();
         sendMyEvent(evt);
     }
     
@@ -147,20 +196,26 @@ public class NegotiationGUI extends SphereApp implements Runnable
                         if(s.equals(source) && d.equals(dest))
                         {
                             // Add outgoing arrow
+                            /*grap = frame.getGraphics();
                             grap.drawLine(150,currpos,450,currpos+40);
                             grap.fillPolygon(new int[]{450,434,432},new int[]{currpos+40,currpos+28,
-                                    currpos+48},3);
+                                    currpos+48},3);*/
                             currpos = currpos + 60;
-                            frame.repaint();
+                            frame.endpos = currpos;
+                            frame.paint(null);
+                            frame.setBackground(Color.WHITE);
                         }
                         else if(d.equals(source) && s.equals(dest))
                         {
                             // Add incoming arrow
+                            /*grap = frame.getGraphics();
                             grap.drawLine(450,currpos,150,currpos+40);
                             grap.fillPolygon(new int[]{150,166,168},new int[]{currpos+40,currpos+28,
-                                    currpos+48},3);
+                                    currpos+48},3);*/
                             currpos = currpos + 60;
-                            frame.repaint();
+                            frame.endpos = currpos;
+                            frame.paint(null);
+                            frame.setBackground(Color.WHITE);
                         }
                     }
                 }
