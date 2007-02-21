@@ -1,10 +1,8 @@
-package panoply.apps.analyzer;
+package panoply.apps.analyzer.GUI;
 
 import javax.swing.*;
 import javax.swing.event.*;
 import javax.swing.tree.*;
-import javax.swing.tree.DefaultMutableTreeNode;
-import javax.swing.tree.DefaultTreeModel;
 import java.awt.*;
 import java.util.*;
 import analyzer.*;

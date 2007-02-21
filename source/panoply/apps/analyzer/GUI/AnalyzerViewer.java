@@ -1,9 +1,11 @@
-package panoply.apps.analyzer;
+package panoply.apps.analyzer.GUI;
 
 import java.awt.Dimension;
 import javax.swing.*;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeModel;
+import panoply.apps.analyzer.PanoplyLogDescriptorList;
+import panoply.apps.analyzer.PanoplyLogProcessor;
 import java.awt.*;
 
 /**
@@ -37,7 +39,7 @@ public class AnalyzerViewer extends JDialog {
 		logProcessor = new PanoplyLogProcessor();
 		selectedLogTree = new JTree(new DefaultTreeModel(
 				new DefaultMutableTreeNode(
-						LogViewerFrame.EMPTY_SELECTED_LOG_FILE_ROOT_NODE)));
+						Constant.EMPTY_SELECTED_LOG_FILE_ROOT_NODE)));
 		JScrollPane selectedLogTreeScrollPane = new JScrollPane(
 				selectedLogTree, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
 				JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);

@@ -1,4 +1,4 @@
-package panoply.apps.analyzer;
+package panoply.apps.analyzer.GUI;
 
 import java.io.File;
 import java.awt.Dimension;
@@ -9,6 +9,11 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import javax.swing.JFrame;
+import panoply.apps.analyzer.PanoplyAnalyzerEvent;
+import panoply.apps.analyzer.PanoplyFileLogger;
+import panoply.apps.analyzer.PanoplyLogDescriptor;
+import panoply.apps.analyzer.PanoplyLogDescriptorList;
+import panoply.apps.analyzer.PanoplyLogFragmentDescriptor;
 import java.util.*;
 import analyzer.utils.*;
 
@@ -30,7 +35,6 @@ public class LogViewerFrame extends JFrame {
 	static String REMOVE_SELECTED_LOG_CMD = "RemoveSelectedLogCmd";
 	static String ANALYZE_SELECTED_LOG_CMD = "AnalyzeSelectedLogCmd";
 	static String SELECTED_LOG_FILE_ROOT_NODE = "Selected Log";
-	static String EMPTY_SELECTED_LOG_FILE_ROOT_NODE = "Selected Log (Empty)";
 	static String ModuleName = "LogViewerFrame";
 	static String frameName = "Log Viewer";
 	String logDirName = "";
@@ -144,7 +148,7 @@ public class LogViewerFrame extends JFrame {
 		analyzeLogButton.addActionListener(new Action());
 		add(analyzeLogButton);
 		selectedLogTree = new JTree(new DefaultTreeModel(
-				new DefaultMutableTreeNode(EMPTY_SELECTED_LOG_FILE_ROOT_NODE)));
+				new DefaultMutableTreeNode(Constant.EMPTY_SELECTED_LOG_FILE_ROOT_NODE)));
 		JScrollPane selectedLogTreeScrollPane = new JScrollPane(
 				selectedLogTree, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
 				JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
@@ -277,7 +281,7 @@ public class LogViewerFrame extends JFrame {
 		DefaultMutableTreeNode topNode;
 		if ((ldv == null) || (ldv.size() == 0)) {
 			topNode = new DefaultMutableTreeNode(
-					EMPTY_SELECTED_LOG_FILE_ROOT_NODE);
+					Constant.EMPTY_SELECTED_LOG_FILE_ROOT_NODE);
 			treeModel.setRoot(topNode);
 			return;
 		}

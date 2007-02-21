@@ -1,4 +1,4 @@
-package panoply.apps.analyzer;
+package panoply.apps.analyzer.GUI;
 
 import javax.swing.*;
 import javax.swing.tree.DefaultMutableTreeNode;
