@@ -32,6 +32,7 @@ import java.io.InputStreamReader;
 import java.io.StringReader;
 import java.util.AbstractList;
 import java.util.Hashtable;
+import java.util.Random;
 import java.util.StringTokenizer;
 import java.util.Vector;
 
@@ -104,6 +105,7 @@ public class LocativeMedia extends SphereApp implements Runnable {
     JPanel charloc;
     JLabel locationlabel;
     JFrame frame;
+	JMenuBar menuBar;
     JScrollPane logscrollpane;
     JTextPane eventlog;
     String eventlogstring = "";
@@ -120,7 +122,7 @@ public class LocativeMedia extends SphereApp implements Runnable {
             Color.DARK_GRAY };
 
     // TEMP set the path as narrative
-    String path = "narrative-";
+    static String path = "narrative-";
     
     // Story Log
     static FileWriter fw = null;
@@ -132,15 +134,22 @@ public class LocativeMedia extends SphereApp implements Runnable {
     public LocativeMedia(String args[]) {
         super();
         initialize(this);
-		setAppName(getAppName());
+		setAppName(getAppName()+new Random().nextDouble());
+
 		localdevice = getLocalSphereID();
         localdevice.setPath(new SphereID[] { localdevice });
         knownspheres.add(localdevice);
 		
         // TEMP set our name
-		for(int i = 0; i<args.length;i++)
+		for(int i = 0; i<args.length;i++) {
 			if(args[i].equals("-n") && i+1<args.length) {
 				variables.put(new String("actor.name"), args[i+1]);
+			}
+				if(args[i].equals("-p") && i+1<args.length) {
+					path = args[i+1]+'-';
+				}
+
+			
 			}
         // setup the Document factory
         DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
@@ -758,7 +767,7 @@ public class LocativeMedia extends SphereApp implements Runnable {
 			for(int i = 0;i<mships.length;i++) {
 				System.out.println(mships[i]);
 			if(mships[i].equals("InteractiveMedia")) {
-				if(Debug.on) Debug.println(id + " is a team member!");
+				if(Debug.on) Debug.println(id + " is a team member -- getting PlayerName");
 				DirectedEvent de = new DirectedEvent(new StateEvent("PlayerName","LMV"),
 						id.getPath());
 		        sendMyEventAndFlush (de);
@@ -1172,6 +1181,8 @@ public class LocativeMedia extends SphereApp implements Runnable {
             }
         });*/
 
+		menuBar = createMenus();
+		
         // configure the mainpanel
         mainpanel = new JPanel();
         mainpanel.setLayout(new BorderLayout());
@@ -1272,11 +1283,58 @@ public class LocativeMedia extends SphereApp implements Runnable {
         oldHeight = maxDefaultHeight;
         oldWidth = maxDefaultWidth;
         frame.add(mainpanel);
-        frame.pack();
+        frame.setJMenuBar(menuBar);
+		frame.pack();
         framePacked = true;
         frame.setVisible(true);
     }
-    
+	
+		public static void setPath(String path) {
+			LocativeMedia.path = path;
+		}
+	
+		public JMenuBar createMenus() {
+	        JMenuItem mi;
+	        // ***** create the menubar ****
+	        JMenuBar menuBar = new JMenuBar();
+	        menuBar.getAccessibleContext().setAccessibleName("foo");
+
+	        // ***** create File menu 
+	        JMenu fileMenu = (JMenu) menuBar.add(new JMenu("Paths"));
+	        fileMenu.setMnemonic('P');
+	        fileMenu.getAccessibleContext().setAccessibleDescription(("FileMenu.accessible_description"));
+			
+			
+	        createMenuItem(fileMenu, "Narrative", "N",
+	                       "Join the Parrative Path", new PathAction("narrative-"));
+			
+
+	        createMenuItem(fileMenu, "Nanite", "A",
+					  "Join the Nanite Path", new PathAction("nanite-"));
+
+	        createMenuItem(fileMenu, "Future", "F",
+	                       "Join the Future Path", new PathAction("future-"));
+
+	        createMenuItem(fileMenu, "Wesley", "W",
+	                       "Follow Wesley's Path", null);
+
+				return menuBar;
+		
+	}
+
+		public JMenuItem createMenuItem(JMenu menu, String label, String mnemonic,
+				String accessibleDescription, Action action) {
+			JMenuItem mi = (JMenuItem) menu.add(new JMenuItem((label)));
+			mi.setMnemonic((mnemonic).charAt(0));
+			mi.getAccessibleContext().setAccessibleDescription((accessibleDescription));
+			mi.addActionListener(action);
+			if(action == null) {
+				mi.setEnabled(false);
+			}
+			return mi;
+}
+
+		
     public void setPresence(Node setpres) {
         NamedNodeMap attrs = setpres.getAttributes();
         String val = null;
@@ -1452,3 +1510,17 @@ public class LocativeMedia extends SphereApp implements Runnable {
     }
 
 }
+
+class PathAction extends AbstractAction {
+	String path;
+	PathAction(String pathname) {
+		path = pathname;
+	}
+	
+	public void actionPerformed(ActionEvent e) {
+		LocativeMedia.setPath(path);
+	}
+		
+	}
+	
+
