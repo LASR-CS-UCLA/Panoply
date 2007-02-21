@@ -23,6 +23,8 @@ public class AnalyzerViewer extends JDialog {
 	ObjectTypePanel objectTypePanel = null;		// tab pannel of object view of the analyzed files
 	EventTypePanel eventTypePanel = null;		// tab pannel of event type view of the analyzed files
 	EventInstancePanel eventInstancePanel = null;	// tab pannel of event view of the analyzed files
+	JTextArea statusTextArea = null;			// status text: print out debug or event info
+	
 	public static int selectedLogTreeScrollPaneX = 20;
 	public static int selectedLogTreeScrollPaneY = 20;
 
@@ -42,17 +44,39 @@ public class AnalyzerViewer extends JDialog {
 		selectedLogTreeScrollPane.setBounds(selectedLogTreeScrollPaneX,
 				selectedLogTreeScrollPaneY, 500, 300);
 		add(selectedLogTreeScrollPane);
+		
+		// tab Pane (events listing)
 		JTabbedPane statTabbedPane = new JTabbedPane();
 		statTabbedPane.setBounds(selectedLogTreeScrollPane.getX(),
 				selectedLogTreeScrollPane.getY()
 						+ selectedLogTreeScrollPane.getHeight() + 30, 600, 500);
 		add(statTabbedPane);
-		objectTypePanel = new ObjectTypePanel();
+		objectTypePanel = new ObjectTypePanel(this);
 		statTabbedPane.addTab("Object Type", objectTypePanel);
-		eventTypePanel = new EventTypePanel();
+		eventTypePanel = new EventTypePanel(this);
 		statTabbedPane.addTab("Event Type", eventTypePanel);
-		eventInstancePanel = new EventInstancePanel();
+		eventInstancePanel = new EventInstancePanel(this);
 		statTabbedPane.addTab("Event Instance", eventInstancePanel);
+		
+		// Output text
+		statusTextArea = new JTextArea();
+		statusTextArea.setEditable(false);
+		statusTextArea.setName("Description");
+		statusTextArea.setText("");
+		statusTextArea.setLineWrap(true);
+        statusTextArea.setWrapStyleWord(true);
+        JScrollPane areaScrollPane = new JScrollPane(statusTextArea);
+        areaScrollPane.setVerticalScrollBarPolicy(
+                        JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
+        areaScrollPane.setBounds(statTabbedPane.getX()+statTabbedPane.getWidth() + 20,
+				statTabbedPane.getY(), 500, 400);
+        areaScrollPane.setBorder(
+            BorderFactory.createCompoundBorder(
+                BorderFactory.createCompoundBorder(
+                                BorderFactory.createTitledBorder("Status"),
+                                BorderFactory.createEmptyBorder(5,5,5,5)),
+                areaScrollPane.getBorder()));
+		add(areaScrollPane);
 	}
 
 	/**
@@ -81,5 +105,18 @@ public class AnalyzerViewer extends JDialog {
 		objectTypePanel.updateObjectTypeTree(logProcessor.getObjectTypeMap());
 		eventTypePanel.updateEventTypeTree(logProcessor.getEventTypeMap());
 		eventInstancePanel.updateEventInstanceTree(logProcessor.getLogDescriptorList());
+	}
+	
+	public void printStatus(String status){
+		statusTextArea.append(status);
+	}
+	
+	public void printlnStatus(String status){
+		statusTextArea.append(status);
+		statusTextArea.append("\n");
+	}
+	
+	public void printlnStatus(){
+		statusTextArea.append("\n");
 	}
 }

@@ -28,9 +28,12 @@ public class EventInstancePanel extends JPanel{
 	long totalEventNumber = 0;
 	long totalFragments = 0;
 	JTree eventInstanceTree = null;
+	AnalyzerViewer parentDialog = null;		// back pointer to the parent dialog
 
-	public EventInstancePanel() {
+	public EventInstancePanel(AnalyzerViewer parentdialog) {
 		super(new GridLayout(1, 1));
+		parentDialog = parentdialog;
+		
 		eventInstanceTree = new JTree(new DefaultTreeModel(
 				new DefaultMutableTreeNode(EMPTY_EVENT_INSTANCE_ROOT_NODE)));
 		JScrollPane eventInstanceTreeScrollPane = new JScrollPane(eventInstanceTree,
@@ -106,7 +109,8 @@ public class EventInstancePanel extends JPanel{
 			if (wrapper==null) return;
 			AnalyzerEvent anaevent = (AnalyzerEvent) wrapper.getActualObject();
 			if (anaevent == null) return;
-			System.out.println (anaevent.toLogString());			
+			parentDialog.printlnStatus(anaevent.toLogString());	
+			parentDialog.printlnStatus();		
 		}
 	}
 	

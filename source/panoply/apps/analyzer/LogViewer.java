@@ -23,7 +23,7 @@ public class LogViewer extends SphereApp implements Runnable {
 		EventMatcher ed = EventMatcher.createEventMatcher(getEventInterest(),
 				getUserInterest());
 		sendMyEvent(new RegistryEvent(ed));
-		new Thread(this).start();
+		// new Thread(this).start();
 		logViewerFrame = new LogViewerFrame();
 		String defaultLogDirName = SpherePrefs.getProperty(
 				LogCollector.COLLECTED_LOG_DIR_STRING_TAG,

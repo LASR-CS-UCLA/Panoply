@@ -25,9 +25,12 @@ public class EventTypePanel extends JPanel {
 	public static final String EMPTY_EVENT_TYPE_ROOT_NODE = "0 event";
 	long totalEventNumber = 0;
 	JTree eventTypeTree = null;
+	AnalyzerViewer parentDialog = null;		// back pointer to the parent dialog
 
-	public EventTypePanel() {
+	public EventTypePanel(AnalyzerViewer parentdialog) {
 		super(new GridLayout(1, 1));
+		parentDialog = parentdialog;
+		
 		eventTypeTree = new JTree(new DefaultTreeModel(
 				new DefaultMutableTreeNode(EMPTY_EVENT_TYPE_ROOT_NODE)));
 		JScrollPane eventTypeTreeScrollPane = new JScrollPane(eventTypeTree,
@@ -89,7 +92,8 @@ public class EventTypePanel extends JPanel {
 			if (wrapper==null) return;
 			AnalyzerEvent anaevent = (AnalyzerEvent) wrapper.getActualObject();
 			if (anaevent == null) return;
-			System.out.println (anaevent.toLogString());			
+			if (parentDialog!=null) parentDialog.printlnStatus(anaevent.toLogString());
+			parentDialog.printlnStatus();					
 		}
 	}
 	

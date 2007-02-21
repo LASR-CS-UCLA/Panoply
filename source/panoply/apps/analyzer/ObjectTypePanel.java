@@ -16,9 +16,12 @@ public class ObjectTypePanel extends JPanel {
 	private static final long serialVersionUID = 6694155506578872094L;
 	public static final String EMPTY_OBJECT_TYPE_ROOT_NODE = "0 object";
 	JTree objectTypeTree = null;
+	AnalyzerViewer parentDialog = null;		// back pointer to the parent dialog
 
-	public ObjectTypePanel() {
+	public ObjectTypePanel(AnalyzerViewer parentdialog) {
 		super(new GridLayout(1, 1));
+		parentDialog = parentdialog;
+		
 		objectTypeTree = new JTree(new DefaultTreeModel(
 				new DefaultMutableTreeNode(EMPTY_OBJECT_TYPE_ROOT_NODE)));
 		JScrollPane objectTypeTreeScrollPane = new JScrollPane(objectTypeTree,
