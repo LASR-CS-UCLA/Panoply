@@ -175,6 +175,7 @@ public class LocativeMediaInit extends SphereApp implements Runnable {
 	 * 
 	 */
 	public void queueEvent(Event evt) {
+		System.out.println("Received evt " + evt);
 		if (evt instanceof DirectedEvent)
 			queueEvent(((DirectedEvent) evt).extractEvent());
 		else if (evt.getType().val == EventType.LOCATION)
