@@ -14,7 +14,7 @@ import analyzer.log.LogEntry;
 import analyzer.log.io.HeaderFile;
 import analyzer.log.io.TraceLogger;
 import analyzer.log.LogFragmentDescriptor;
-import analyzer.event.AnalyzerEvent;
+import analyzer.event.*;
 
 public class PanoplyFileLogger extends TraceLogger {
 	public static String ModuleName = "PanoplyFileLogger";
@@ -302,7 +302,7 @@ public class PanoplyFileLogger extends TraceLogger {
 					return false;
 				}
 			}
-			Vector<AnalyzerEvent> eventList = new Vector<AnalyzerEvent>();
+			EnhancedAnalyzerEventList enhancedEventList = new EnhancedAnalyzerEventList();
 			String line;
 			for (line = inputLogFile.readLine(); line != null; line = inputLogFile.readLine()) {
 				// get the entry info
@@ -318,14 +318,14 @@ public class PanoplyFileLogger extends TraceLogger {
 				if (logEntry.subIndex >= startEntry) {
 					if (lfd.startEntryIndex == -1)
 						lfd.startEntryIndex = logEntry.subIndex;
-					myLog.addLogEntry(logEntry, eventList);
+					myLog.addLogEntry(logEntry, enhancedEventList);
 					lfd.endEntryIndex = logEntry.subIndex;
 					if ((maxNumEntryToRead >= 0)
 							&& (lfd.endEntryIndex - lfd.startEntryIndex > maxNumEntryToRead))
 						break;
 				}
 			}
-			lfd.setUserContent(eventList);
+			lfd.setUserContent(enhancedEventList);
 			inputLogFile.close();
 			return true;
 		} catch (IOException e) {

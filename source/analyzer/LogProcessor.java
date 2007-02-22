@@ -37,12 +37,12 @@ public class LogProcessor {
 	 * Add the logEntry, update the AnalyzerObjectType hashmap and AnalyzerEventType hash map
 	 * 
 	 */
-	public void addLogEntry(LogEntry logEntry, Vector<AnalyzerEvent> eventList){
+	public void addLogEntry(LogEntry logEntry, EnhancedAnalyzerEventList enhancedEventList){
 		logEntryList.add(logEntry);
 		LogEntryObject logEntryObject = logEntry.getLogEntryObject();
 		if (logEntryObject!=null) {
 			if (logEntryObject instanceof AnalyzerEvent){
-				eventList.add((AnalyzerEvent) logEntryObject);
+				enhancedEventList.add((AnalyzerEvent) logEntryObject);
 				addAnalyzerEventEntry((AnalyzerEvent) logEntryObject);
 			}
 		}
@@ -88,6 +88,7 @@ public class LogProcessor {
 		eventList.add(event);
 	}
 	
+	/*
 	public Vector<AnalyzerEvent> findEventByUserDefinedID(String udid){
 		Vector<AnalyzerEvent> resultEventList = new Vector<AnalyzerEvent>();
 		for (int i=0; i<logEntryList.size();i++){
@@ -98,6 +99,7 @@ public class LogProcessor {
 		}
 		return resultEventList;
 	}
+	*/
 	
 	public void print(){
 		System.out.println("Number of Log entry = " + logEntryList.size());

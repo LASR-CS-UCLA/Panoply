@@ -65,4 +65,15 @@ public class PanoplyLogProcessor extends LogProcessor {
 			System.out.println("Parsing error " + logFile);
 		}
 	}
+	
+	public PanoplyAnalyzerEvent findEvent(AnalyzerPreConditionObject preconditionobject){
+		if (preconditionobject==null) return null;
+		return findEvent(preconditionobject.getAnalyzerObjectState());
+	}
+	
+	public PanoplyAnalyzerEvent findEvent(AnalyzerObjectState objectstate){
+		String logfilelocation = objectstate.getLogFileLocation();
+		// logDescriptorList.get(1).
+		return null;
+	}
 }
