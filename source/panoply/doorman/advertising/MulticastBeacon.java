@@ -24,7 +24,7 @@ public class MulticastBeacon extends DefaultAnalyzerObject implements Advertisem
 	MulticastSocket s;
 	public static String MC_SPHERE_GROUP = "225.1.1.1";
     public static int    MC_SPHERE_PORT = 5560;
-    
+	IfController ifcontrol = null;
 	public MulticastBeacon() {
 		
 		try  {
@@ -35,6 +35,7 @@ public class MulticastBeacon extends DefaultAnalyzerObject implements Advertisem
 	       } catch (IOException e)  {
 	            e.printStackTrace();
 	        }
+	
 	}
 	
 	public void registerAdvertisement(String advertisement) {
@@ -78,11 +79,13 @@ public class MulticastBeacon extends DefaultAnalyzerObject implements Advertisem
 
 	public void emitAdvertisement(String beacon) {
 		byte buf[] = beacon.getBytes();
-		PanoplyNetworkInterface nif = dm.sif.getNif();
-		if(nif!=null) device = nif.getDisplayName();
-		else return;
-		IfController ifcontrol = IfController.getIfController(device);
-
+		if(ifcontrol==null) {
+			PanoplyNetworkInterface nif = dm.sif.getNif();
+			if(nif!=null) device = nif.getDisplayName();
+			else return;
+			
+			ifcontrol = IfController.getIfController(device);
+		}
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
 				ifcontrol,	// createdObject
 				this, 		// creatorObject
