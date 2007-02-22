@@ -81,7 +81,7 @@ public class MulticastBeacon extends DefaultAnalyzerObject implements Advertisem
 		PanoplyNetworkInterface nif = dm.sif.getNif();
 		if(nif!=null) device = nif.getDisplayName();
 		else return;
-		IfController ifcontrol = new IfController(device);
+		IfController ifcontrol = IfController.getIfController(device);
 
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
 				ifcontrol,	// createdObject

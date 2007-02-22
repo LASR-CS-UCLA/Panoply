@@ -13,7 +13,7 @@ public class PanoplyNetworkInterface {
 	String ifname;
 	 
 	static {
-		IfController loc = new IfController("lo");
+		IfController loc = IfController.getIfController("lo");
 
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
 				loc,							// createdObject

@@ -45,7 +45,7 @@ public class Network implements Serializable {
     		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
             try {
 				//gateway = NetworkUtils.getBoundAddress(iface);
-				IfController ifc = new IfController(iface);
+				IfController ifc = IfController.getIfController(iface);
 				gateway = InetAddress.getByAddress(ifc.getIfAddress(iface));
 				gwbytes = gateway.getAddress();
 				//System.out.println(gateway.toString());

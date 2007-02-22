@@ -245,8 +245,7 @@ public class Doorman extends EventReceiver implements Runnable {
 															+ je.getNetwork().networkName());
 									}
 									// get or set address
-									IfController ic = new IfController(
-											nif.getDisplayName());
+									IfController ic = IfController.getIfController(nif.getDisplayName());
 									
 									if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
 											ic,			// createdObject
@@ -268,8 +267,7 @@ public class Doorman extends EventReceiver implements Runnable {
 										// try to get an address
 										dhcpsuccessful = false;
 										dhcptries++;
-										ic.startDHCP(DHCPTIMEOUT + 2000
-												* dhcptries); // extend time
+										ic.startDHCP(DHCPTIMEOUT + 2000 * dhcptries); // extend time
 										if (!sif.hasRoute()) {
 											Debug.println("Doorman",
 													Debug.WARNING,
@@ -302,7 +300,7 @@ public class Doorman extends EventReceiver implements Runnable {
 										dhcpsuccessful = true;
 										dhcptries = 0;
 										discmgr.changeToAggressive();
-										esi.rebind();
+										rebindESI();
 										sm.rebind();
 										
 										if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessed(

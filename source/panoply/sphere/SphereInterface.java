@@ -129,7 +129,7 @@ public class SphereInterface {
 			settingLinkLocal = true;
 		} else
 			return;
-		IfController ifcon = new IfController(ifname);
+		IfController ifcon = IfController.getIfController(ifname);
 
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
 				ifcon,	// createdObject
@@ -460,7 +460,7 @@ public class SphereInterface {
 	 */
 	public boolean hasMultipleBcastContacts(Vector<SphereHandle> contacts, Vector result) {
 		int count = 0;
-		IfController ifc = new IfController(ifname);
+		IfController ifc = IfController.getIfController(ifname);
 
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
 				ifc,		// createdObject
@@ -481,7 +481,7 @@ public class SphereInterface {
 	}
 
 	public boolean isInSubnet(InetAddress addr) {
-		IfController ifc = new IfController(ifname);
+		IfController ifc = IfController.getIfController(ifname);
 		
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
 				ifc,		// createdObject
