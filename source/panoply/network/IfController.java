@@ -4,6 +4,7 @@ package panoply.network;
 import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
+import java.util.Hashtable;
 import panoply.utils.debug.Debug;
 
 import analyzer.*;
@@ -17,13 +18,16 @@ public class IfController {
     private InetAddress bc = null; //Broadcast address
     private InetAddress nm = null; //Netmask
     private boolean useDHCP = false; 
-
+	static Hashtable<String,IfController> ifcontrollers = new Hashtable<String,IfController>();
     
     public IfController(String device) {
         this.device = device;
         init();
 
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
+		if(ifcontrollers.get(device)==null) {
+			ifcontrollers.put(device,this);
+		}
     }
     
     private void init() {
@@ -37,7 +41,13 @@ public class IfController {
         
     }
    
-     
+	public static IfController getIfController(String device) {
+		IfController ifc = ifcontrollers.get(device);
+		if(ifc==null) 
+			ifc = new IfController(device);
+		return ifc;
+	}
+    
     public void SetIfParameters(InetAddress ip, InetAddress gw, InetAddress bc, InetAddress nm) {
         this.bc = ip;
         this.gw = gw;
