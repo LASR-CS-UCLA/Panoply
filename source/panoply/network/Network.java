@@ -16,11 +16,13 @@ public class Network implements Serializable {
 
     public static final int SPHERE = 0;
     public static final int IEEE80211 = 1;
-
+	public static final int ADHOC = 0;
+	public static final int INFRASTRUCTURE = 1;
     public static final int DEFAULT_CHANNEL = 1;    // Temporary placeholder for channel to associate with in an ad hoc network
 	
     int networktype = SPHERE; 
-    int channel = 0;
+    int mode80211 = INFRASTRUCTURE;
+	int channel = 0;
     int port = 0;//port used to access Sphere
     String networkname = "";
     String networkdesc = "";
@@ -50,7 +52,7 @@ public class Network implements Serializable {
 				gwbytes = gateway.getAddress();
 				//System.out.println(gateway.toString());
             } catch (NoSuchElementException nsee) {
-				IfController ifcon = new IfController(iface);
+				IfController ifcon = IfController.getIfController(iface);
 
 				if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
 						ifcon,	// createdObject
@@ -65,15 +67,28 @@ public class Network implements Serializable {
 						System.exit(1);
 					}
 					int addr = hwaddr.hashCode();
+					int first = ((0xFF) & (addr));
+					if(first<0) first = 256+first;
 					int second =  ((0xFF) & addr);
 					if(second<0) second = 256+second;  
 					int third =   ((0xFF) & (addr>>8));
 					if(third<0) third = 256+third;
 					int fourth = ((0XFF) & (addr>>16));
 					if(fourth<0) fourth = 256+fourth;
-					String ip = "169" + "." + second + "." +  third + "." +  fourth;
+
+					if(third==0 || third==255) //1 in 128  
+						third = second;
+					if(third==0 || third==255) //1 in 128
+						third = first;
+					if(third==0 || third==255) { //1 in 128
+						third = ((new Random(System.currentTimeMillis()).nextInt())%254)+1; //between 1 and 254 inclusive
+						if(Debug.on) Debug.println("SphereInterface", Debug.WARNING,"Would have picked address in illegal range, assigning randomly.");
+					}
+					String ip = "169.254." +  third + "." +  fourth;
+					
+					//String ip = "169" + "." + second + "." +  third + "." +  fourth;
 					//System.out.println("using ip " + ip);
-					ifcon.SetIfParameters(InetAddress.getByName(ip),null,InetAddress.getByName("169.255.255.255"),InetAddress.getByName("255.0.0.0"));
+					ifcon.SetIfParameters(InetAddress.getByName(ip),null,InetAddress.getByName("169.254.255.255"),InetAddress.getByName("255.255.0.0"));
 				} catch (UnknownHostException e) {
 					if(Debug.on) Debug.print("IfController",Debug.WARNING,"Can't assign link local address");
 				}
