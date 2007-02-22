@@ -28,6 +28,7 @@ public class Negotiation extends Thread implements AnalyzerObject
     PriorityBlockingQueue<NegotiationMessage> mQueue;
     PolicyManager localPM;
     ISISession isi;
+    FileWriter fw = null;
     NegotiationGUI ngui;
 	
 	int state;
@@ -250,8 +251,7 @@ public class Negotiation extends Thread implements AnalyzerObject
 		try{
 			prepareForNegotiation();
             String negMesgLog = SpherePrefs.getProperty("NegotiationMessagesLogFile");
-            FileWriter fw = null;
-            if(negMesgLog != null)
+            if(negMesgLog != null && fw == null)
                 fw = new FileWriter(negMesgLog);
 			if(initiatorFlag)
 			{
@@ -260,7 +260,7 @@ public class Negotiation extends Thread implements AnalyzerObject
                 if(Debug.on)
                     Debug.println(ModuleName,Debug.MOREINFO,"Sending Negotiation Message to " + msend.getDst());
                 if(fw != null)
-                    fw.write("Sending Negotiation Message to " + msend.getDst());
+                    fw.write("Sending Negotiation Message to " + msend.getDst() + "\n");
 			}
 			while(true)
 			{
@@ -301,7 +301,7 @@ public class Negotiation extends Thread implements AnalyzerObject
 	                if(Debug.on)
 	                    Debug.println(ModuleName,Debug.MOREINFO,"Sending Negotiation Message to " + mrecv.getSrc());
                     if(fw != null)
-                        fw.write("Sending Negotiation Message to " + mrecv.getSrc());
+                        fw.write("Sending Negotiation Message to " + mrecv.getSrc() + "\n");
 	                negSend(msend);
 	    			if(msend.getType() == NegotiationMessageType.TERMINATE)
 	    				break;
@@ -311,7 +311,7 @@ public class Negotiation extends Thread implements AnalyzerObject
 	            Debug.println(ModuleName,Debug.MOREINFO,"Policy Manager: Negotiation Protocol terminated");
             if(fw != null)
             {
-                fw.write("Policy Manager: Negotiation Protocol terminated");
+                fw.write("Policy Manager: Negotiation Protocol terminated\n");
                 fw.close();
             }
 	        // If the negotiation was for join, set the argument based on result

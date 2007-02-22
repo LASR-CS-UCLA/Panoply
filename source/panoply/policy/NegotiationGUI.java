@@ -30,6 +30,8 @@ class NegotiationJFrame extends JFrame
     SphereID dest;
     int startpos = 120;
     int endpos = 120;
+    boolean flowStart = true;        // Indicates direction of the first arrow
+    String directionSet = null;
     
     public NegotiationJFrame(String name, SphereID s, SphereID d)
     {
@@ -43,6 +45,7 @@ class NegotiationJFrame extends JFrame
         g = getGraphics();
         if(g != null)
         {
+            setBackground(Color.WHITE);
             Font f = new Font("SansSerif",Font.BOLD,15);
             g.setFont(f);
             g.drawString(source.getReadablename(),120,50);
@@ -51,8 +54,10 @@ class NegotiationJFrame extends JFrame
             g.fillRect(450,100,10,650);
             if(endpos > startpos)
             {
-                boolean flow = false;
-                for(int i=startpos;i<endpos;i+=60)
+                if(directionSet == null)
+                    return;
+                boolean flow = flowStart;
+                for(int i=startpos;i<endpos;i+=NegotiationGUI.GAP)
                 {
                     addArrow(i,flow);
                     if(flow)
@@ -96,8 +101,8 @@ public class NegotiationGUI extends SphereApp implements Runnable
     SphereID source;
     SphereID dest;
     NegotiationJFrame frame;
-    Graphics grap;
     int currpos = 120;
+    static int GAP = 60;
     PriorityBlockingQueue<Event> eventQueue;
 
     /**
@@ -121,22 +126,6 @@ public class NegotiationGUI extends SphereApp implements Runnable
         source = sid;
         dest = did;
         setAppName(getAppName());
-        /*frame = new JFrame(getAppName()) {
-            public void paint(Graphics g)
-            {
-                g = frame.getGraphics();
-                if(g != null)
-                {
-                    Font f = new Font("SansSerif",Font.BOLD,15);
-                    g.setFont(f);
-                    g.drawString(source.getReadablename(),120,50);
-                    g.drawString(dest.getReadablename(),420,50);
-                    g.fillRect(140,100,10,650);
-                    g.fillRect(450,100,10,650);
-                }
-                grap = g;
-            }
-        };*/
         frame = new NegotiationJFrame(getAppName(),source,dest);
         init();
     }
@@ -153,12 +142,10 @@ public class NegotiationGUI extends SphereApp implements Runnable
         frame.setSize(600,800);
         frame.setBackground(Color.WHITE);
         frame.setVisible(true);
-        //grap = frame.getGraphics();
         sendMyEvent(evt);
     }
     
-    //EventReceiver interface 
-    
+    // EventReceiver interface 
     public void queueEvent(Event evt)
     {
         super.queueEvent(evt);      // logging
@@ -200,7 +187,12 @@ public class NegotiationGUI extends SphereApp implements Runnable
                             grap.drawLine(150,currpos,450,currpos+40);
                             grap.fillPolygon(new int[]{450,434,432},new int[]{currpos+40,currpos+28,
                                     currpos+48},3);*/
-                            currpos = currpos + 60;
+                            if(frame.directionSet == null)
+                            {
+                                frame.directionSet = "out";
+                                frame.flowStart = false;
+                            }
+                            currpos = currpos + GAP;
                             frame.endpos = currpos;
                             frame.paint(null);
                             frame.setBackground(Color.WHITE);
@@ -212,7 +204,12 @@ public class NegotiationGUI extends SphereApp implements Runnable
                             grap.drawLine(450,currpos,150,currpos+40);
                             grap.fillPolygon(new int[]{150,166,168},new int[]{currpos+40,currpos+28,
                                     currpos+48},3);*/
-                            currpos = currpos + 60;
+                            if(frame.directionSet == null)
+                            {
+                                frame.directionSet = "in";
+                                frame.flowStart = true;
+                            }
+                            currpos = currpos + GAP;
                             frame.endpos = currpos;
                             frame.paint(null);
                             frame.setBackground(Color.WHITE);
