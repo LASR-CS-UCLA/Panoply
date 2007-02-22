@@ -87,6 +87,7 @@ public class DiscoveryManager extends EventSender implements Runnable {
         boolean hasroute = false;
         boolean routeavail = false;
         boolean islinked = false;
+		int count = 0;
         while(!killed ) {
             
             //while(discoveryifs.size()>0 && dm.findconnections && !killed) {
@@ -97,14 +98,15 @@ public class DiscoveryManager extends EventSender implements Runnable {
 				else islinked=true;
                 routeavail = !islinked ? false : (dm.sif.routeAvailable() || dm.sif.routeAvailable());
 				if(dm.sif.isWireless) islinked = dm.sif.isLinked();
-                Debug.println("DiscoveryManager", Debug.DETAIL,"isBound : " + dm.sif.isBound + " recvpkts : " + recvpkts + ", dm.sif.isWireless: " + dm.sif.isWireless + ", islinked: " + islinked +", paused: " + paused +  ", hasRoute: " + hasroute + " routeAvail: " + routeavail); 
+                if(Debug.on) Debug.println("DiscoveryManager", Debug.DETAIL,"isBound : " + dm.sif.isBound + " recvpkts : " + recvpkts + ", dm.sif.isWireless: " + dm.sif.isWireless + ", islinked: " + islinked +", paused: " + paused +  ", hasRoute: " + hasroute + " routeAvail: " + routeavail); 
 
                 //if(dm.sif.isBound && (recvpkts || (dm.sif.isWireless && islinked) || (hasroute && routeavail)) && !paused) {
 				if(dm.sif.isBound &&  hasroute  && !paused && routeavail) {
                     if(!hasconnection) { //transition from disconnected to connected
 						if(Debug.on) Debug.println("DiscoveryManager: Acquired connectivity.");
                         sendMyEvent(new ConnectivityUpdate(new EventSubType(EventSubType.SUCCESS)));
-                        hasconnection = true;
+						count = 0;
+						hasconnection = true;
                         //stop();
                     }
                     
@@ -123,7 +125,7 @@ public class DiscoveryManager extends EventSender implements Runnable {
                     if(dm.findconnections && !paused) { 
                         
                         if(Debug.on) Debug.println("DiscoveryManager: requesting connectivity update");
-                        sendMyEvent(new ConnectivityUpdate(new EventSubType(EventSubType.REQUEST)));
+                        sendMyEvent(new ConnectivityUpdate(new EventSubType(EventSubType.REQUEST),count++));
                         start(DiscoveryControl.PHY);
                     }
 					
@@ -150,7 +152,7 @@ public class DiscoveryManager extends EventSender implements Runnable {
 
     
     public void start(int flags) {
-        Debug.print("DiscoveryManager",Debug.INFO,"Starting discovery....");
+        if(Debug.on) Debug.print("DiscoveryManager",Debug.INFO,"Starting discovery....");
         DiscoveryInterface iface;
         for(int i = 0; i<discoveryifs.size();i++) {
 			iface = (DiscoveryInterface) discoveryifs.get(i);

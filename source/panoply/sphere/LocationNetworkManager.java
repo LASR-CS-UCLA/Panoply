@@ -20,6 +20,7 @@ import javax.swing.JPanel;
 import javax.swing.ListSelectionModel;
 
 import panoply.event.*;
+import panoply.network.IfController;
 import panoply.network.Network;
 import panoply.security.UCLAWLANAuthenticator;
 import panoply.utils.debug.*;
@@ -154,8 +155,14 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
 							if(count>SpherePrefs.getIntProperty("LocativeNetworkManager.ConnectivityRequestsBeforeAdhoc",5)) {
 								if(!triggeredAdhoc) { //if we're not in ad hoc mode
 										//change to ad hoc mode 
-									System.out.println("LocativeNetworkManager: would have triggered ad hoc mode");
+									//IfController
+									System.out.println("LocativeNetworkManager:Triggered ad hoc mode");
 									triggeredAdhoc = true;
+									Network net = new Network(Network.IEEE80211,"prendezvous");
+									net.setDHCP(false);
+									net.setisInfrastructure(false);
+									JoinEvent je = new JoinEvent(net);
+									sendMyEvent(je, evt);
 								}
 							}
 							
@@ -167,7 +174,7 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
     } //end of run
 
     Network checkVouchersForNetwork(Hashtable observations, Hashtable modes) {
-        Enumeration macs = observations.keys();
+        Enumeration macs = observations.keys();//NPE if observations is null
         Vector<Network> nets = new Vector<Network>(0,1);
         Vector<String> usertexts = new Vector<String>(0,1);
         while(macs.hasMoreElements())

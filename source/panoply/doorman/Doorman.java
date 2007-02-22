@@ -149,8 +149,9 @@ public class Doorman extends EventReceiver implements Runnable {
 					if (evt.getSubTypeVal() == EventSubType.REQUEST) {
 						if (evt instanceof JoinEvent) {
 							JoinEvent je = (JoinEvent) evt;
+							Network target =  je.getNetwork();
 							if (je instanceof MaintainedJoinEvent) {
-								sm.addMaintainedConnection(je.getNetwork());								
+								sm.addMaintainedConnection(target);								
 								if (Debug.on)
 									Debug.println("Doorman", Debug.INFO,
 											"Added maintained connection");
@@ -163,8 +164,8 @@ public class Doorman extends EventReceiver implements Runnable {
 							 * attempt to regain connectivity, even if we have an
 							 * active handle? (presumably, that handle will die shortly.)
 							 */
-							if (sm.hasActiveHandle(je.getNetwork())
-									|| joinmgr.isOutstanding(je.getNetwork())) {
+							if (sm.hasActiveHandle(target)
+									|| joinmgr.isOutstanding(target)) {
 								if (Debug.on)
 									Debug.println("Doorman", Debug.DETAIL,
 											"Squelching duplicate JOIN request");
@@ -173,10 +174,10 @@ public class Doorman extends EventReceiver implements Runnable {
 							if (Debug.on)
 								Debug.println("Doorman", Debug.DETAIL,
 										" Got join request for "
-												+ je.getNetwork());
+												+ target);
 							// are we connected and configured?
-							if (!je.getNetwork().networkName().equals("none")
-									&& !je.getNetwork().networkName().equals("")) {
+							if (!target.networkName().equals("none")
+									&& !target.networkName().equals("")) {
 								if (!(sif.hasRoute() && sif.routeAvailable())) {
 									tryingToConnect = true;
 									if(Debug.on) Debug.println("Doorman", Debug.INFO,
@@ -218,11 +219,14 @@ public class Doorman extends EventReceiver implements Runnable {
 														"Doorman",
 														Debug.INFO,
 														"Setting wireless SSID to "
-																+ je.getNetwork().networkName());
+																+ target.networkName());
 											WiFiController wf = new WiFiController(
 													nif.getDisplayName());
 											wf.SetWiFiParameters("foo");
-											wf.setMode(WiFiController.MANAGED); // 0 is managed
+											if(target.networkMode()==Network.INFRASTRUCTURE)
+												wf.setMode(WiFiController.MANAGED); // 0 is managed
+											else
+												wf.setMode(WiFiController.ADHOC);
 											
 											if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
 													PanoplyAnalyzerEventTypes.PANOPLY_WIFI_SETUP_FOO,	// eventtype
@@ -230,11 +234,11 @@ public class Doorman extends EventReceiver implements Runnable {
 													wf,													// receiver
 													je													// conditional event
 													);
-											
-											if(je.getNetwork().getWepEnabled()) {
-												wf.SetWiFiParameters(je.getNetwork().networkName(), new String(je.getNetwork().getKey()));
+											//if(je.getNetwork()) //set mode appropriately
+											if(target.getWepEnabled()) {
+												wf.SetWiFiParameters(target.networkName(), new String(target.getKey()));
 											} else {
-												wf.SetWiFiParameters(je.getNetwork().networkName(),"");
+												wf.SetWiFiParameters(target.networkName(),"");
 											}
 											
 										} else if (Debug.on)
@@ -242,7 +246,7 @@ public class Doorman extends EventReceiver implements Runnable {
 													"Doorman",
 													Debug.INFO,
 													"Would have set wireless SSID to "
-															+ je.getNetwork().networkName());
+															+ target.networkName());
 									}
 									// get or set address
 									IfController ic = IfController.getIfController(nif.getDisplayName());
@@ -254,61 +258,72 @@ public class Doorman extends EventReceiver implements Runnable {
 											);
 									
 									if (configure) {
-										if (Debug.on)
-											Debug.println("Doorman",
-													Debug.INFO, "Starting DHCP");
+										
 										// If there is an assocatiated network
 										// authenticator, execute it.
 										Runnable auth = je.getAuthenticator();
-										if (auth != null)
+										if (auth != null) {
+											if (Debug.on)
+												Debug.println("Doorman",
+														Debug.INFO, "Starting Authenticator");
 											(new Thread(
 													auth,
-													auth.getClass().getCanonicalName())).start();
-										// try to get an address
-										dhcpsuccessful = false;
-										dhcptries++;
-										ic.startDHCP(DHCPTIMEOUT + 2000 * dhcptries); // extend time
-										if (!sif.hasRoute()) {
-											Debug.println("Doorman",
-													Debug.WARNING,
-													"Can't get DHCP address!");
-											if (dhcptries > DHCPTRYTHRESHOLD) 
-												discmgr.changeToLessAggressive();
-											// TODO: go into adhoc mode, to
-											// discovery local peers?
-											WiFiController wf = new WiFiController(
-													nif.getDisplayName());
-											wf.setMode(WiFiController.ADHOC);
-											wf.setChan(1);
-											wf.SetWiFiParameters("panoply");
-
-											if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessed(
-													PanoplyAnalyzerEventTypes.PANOPLY_WIFI_SETUP_PANOPLY,	// analyzerEventInterface
-													this, 			// sender
-													wf,				// processor
-													je				// condition causer
-													);
-											
-											// discmgr.unpause(DiscoveryControl.PHY);
-											tryingToConnect = false;
-											continue;
+													auth.getClass().getCanonicalName())).start(); //TODO: encapsulate this
 										}
-										if (Debug.on)
-											Debug.println("Doorman",
-													Debug.INFO,
-													"DHCP succeeded");
-										dhcpsuccessful = true;
-										dhcptries = 0;
-										discmgr.changeToAggressive();
-										rebindESI();
-										sm.rebind();
-										
-										if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessed(
-												PanoplyAnalyzerEventTypes.PANOPLY_DHCP_SUCCEED,	// analyzerEventInterface
-												this, 		// sender
-												this, 		// processor
-												je			// conditionEvent
-												);
+										// try to get an address
+										if(target.answersDHCP()) {
+											if (Debug.on)
+												Debug.println("Doorman",
+														Debug.INFO, "Starting DHCP");
+	
+											dhcpsuccessful = false;
+											dhcptries++;
+											ic.startDHCP(DHCPTIMEOUT + 2000 * dhcptries); // extend time
+											if (!sif.hasRoute()) {
+												Debug.println("Doorman",
+														Debug.WARNING,
+														"Can't get DHCP address!");
+												if (dhcptries > DHCPTRYTHRESHOLD) 
+													discmgr.changeToLessAggressive();
+												// TODO: go into adhoc mode, to
+												// discovery local peers?
+												WiFiController wf = new WiFiController(
+														nif.getDisplayName());
+												wf.setMode(WiFiController.ADHOC);
+												wf.setChan(1);
+												wf.SetWiFiParameters("panoply");
+	
+												if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessed(
+														PanoplyAnalyzerEventTypes.PANOPLY_WIFI_SETUP_PANOPLY,	// analyzerEventInterface
+														this, 			// sender
+														wf,				// processor
+														je				// condition causer
+														);
+												
+												// discmgr.unpause(DiscoveryControl.PHY);
+												tryingToConnect = false;
+												continue;
+											}
+											if (Debug.on)
+												Debug.println("Doorman",
+														Debug.INFO,
+														"DHCP succeeded");
+											dhcpsuccessful = true;
+											dhcptries = 0;
+											discmgr.changeToAggressive();
+											rebindESI();
+											sm.rebind();
+											
+											if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessed(
+													PanoplyAnalyzerEventTypes.PANOPLY_DHCP_SUCCEED,	// analyzerEventInterface
+													this, 		// sender
+													this, 		// processor
+													je			// conditionEvent
+													);
+										} 
+										else { //no DHCP, we're going Link Local
+											sif.setLinkLocal(nif.getDisplayName());
+										}//end of if(target.answersDHCP()) block
 									} else {
 										// System.out.println("Doorman: Would
 										// have started DHCP");
@@ -316,7 +331,7 @@ public class Doorman extends EventReceiver implements Runnable {
 											Debug.println("Doorman",
 													Debug.DETAIL,
 													"Would have started DHCP");
-									}
+									} //end of if(configure) block
 								
 								}
 							} //end of 802.11 connectivity management

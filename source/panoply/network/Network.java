@@ -21,14 +21,14 @@ public class Network implements Serializable {
     public static final int DEFAULT_CHANNEL = 1;    // Temporary placeholder for channel to associate with in an ad hoc network
 	
     int networktype = SPHERE; 
-    int mode80211 = INFRASTRUCTURE;
+    
 	int channel = 0;
     int port = 0;//port used to access Sphere
     String networkname = "";
     String networkdesc = "";
-    boolean isInfrastructure = false;
+    boolean isInfrastructure = true;
     boolean wepEnabled = false;
-    boolean answersDHCP = false;
+    boolean answersDHCP = true;
     long timeseen = 0;
     InetAddress gateway = null;
     byte gwbytes[] = null;
@@ -118,7 +118,7 @@ public class Network implements Serializable {
         networkname=name;
         channel=chan;
         macaddr = addr;
-        isInfrastructure = false;
+        isInfrastructure = true;
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
         touch();
     }
@@ -132,7 +132,7 @@ public class Network implements Serializable {
         key = new byte[keyb.length];
 		wepEnabled = true;
         System.arraycopy(keyb,0,key,0,keyb.length);
-        isInfrastructure = false;
+        isInfrastructure = true;
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
     	touch();
     }
@@ -253,8 +253,8 @@ public class Network implements Serializable {
 		return false;
     }
     
-    public void setisInfrastructure(boolean isisInfrastructure) {
-    	isInfrastructure=isisInfrastructure;
+    public void setisInfrastructure(boolean isInfrastructure) {
+    	this.isInfrastructure=isInfrastructure;
 	}
 
     public void setwepEnabled(boolean haswepEnabled) {
@@ -326,10 +326,13 @@ public class Network implements Serializable {
 		return channel;
 	}
 
-	public String networkMode() {
-		return isInfrastructure == false ? "ad-hoc" : "isInfrastructure";
+	public int networkMode() {
+		return isInfrastructure == false ? ADHOC : INFRASTRUCTURE;
 	}
+	
     
+	
+	
     public String writeOut() {
 	StringBuffer sb = new StringBuffer();
 	sb.append("<network name=\""+networkname);
