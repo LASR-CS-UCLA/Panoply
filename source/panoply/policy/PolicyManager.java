@@ -607,6 +607,16 @@ public class PolicyManager extends EventReceiver implements Runnable {
 
         currTime = System.currentTimeMillis();              // Mark processing start time
         NegotiationMessage nm = n.startNegotiation();
+        if(Debug.on)
+            Debug.println(ModuleName,Debug.MOREINFO,"Sending Negotiation Message to " + dest);
+        String negMesgLog = SpherePrefs.getProperty("NegotiationMessagesLogFile");
+        if(negMesgLog != null && n.fw == null)
+        {
+            n.fw = new FileWriter(negMesgLog);
+            n.fw.write("Sending Negotiation Message to " + dest + "\n");
+        }
+        if(n.ngui != null)
+            n.ngui.queueEvent(new PolicyEvent(nm));
         long time = System.currentTimeMillis();             // Mark processing end time
         timeLogString = timeLogString + "P:" + (time-currTime) + "\n";
         timeLogProcess = timeLogProcess + (time-currTime);
