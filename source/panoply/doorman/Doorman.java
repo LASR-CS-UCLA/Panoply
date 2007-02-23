@@ -225,8 +225,10 @@ public class Doorman extends EventReceiver implements Runnable {
 											wf.SetWiFiParameters("foo");
 											if(target.networkMode()==Network.INFRASTRUCTURE)
 												wf.setMode(WiFiController.MANAGED); // 0 is managed
-											else
+											else {
 												wf.setMode(WiFiController.ADHOC);
+												wf.setChan(1);
+											}
 											
 											if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
 													PanoplyAnalyzerEventTypes.PANOPLY_WIFI_SETUP_FOO,	// eventtype
