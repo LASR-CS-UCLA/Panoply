@@ -40,6 +40,17 @@ I. How to start Panoply:
 		Log in to panoply@orpheus.cs.ucla.edu
 			
 		./runLoc
+		
+		At the client:
+			Make sure the wireless interface is on by "iwconfig"
+			Make sure the wireless localization work by grabbing "inner" from panoply.err
+				_ check if the smartparty database is activated, something like
+					-INFO SemanticLocationMapper: spdb: Winner is (LASR-A)
+				if not: make sure:
+					In the database directory (MAC-Database)
+			Make sure the vouchers correct
+			make sure:
+				ping 131.179.192.170 (orpheus) works, if not run "dhclient"
 			
 II. Viewing error log:
 		less panoply.err

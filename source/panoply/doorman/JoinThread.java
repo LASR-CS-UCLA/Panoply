@@ -30,21 +30,22 @@ public class JoinThread extends EventSender implements Runnable  {
             if(Debug.on) Debug.println("JoinThread",Debug.WARNING,"UnknownHostException attempting to join " + handle);
 			sendMyEvent(new MemberEvent(MemberEvent.FAILURE,handle,MemberEvent.PARENT));
 			joinmgr.removeOutstandingJoin(handle.getExternal());
-			//e.printStackTrace();
+			// e.printStackTrace();
         } catch (SocketException e) {
-            if(Debug.on) Debug.println("JoinThread",Debug.WARNING, "SocketException attempting to join " + handle.getExternal());
+            if(Debug.on) Debug.println("JoinThread",Debug.WARNING, "SocketException attempting to join " + handle.getExternal()+ " "+ e);
 			sendMyEvent(new MemberEvent(MemberEvent.FAILURE,handle,MemberEvent.PARENT));
 			joinmgr.removeOutstandingJoin(handle.getExternal());
-			//e.printStackTrace();
+			// e.printStackTrace();
         } catch (SocketTimeoutException e) {
             if(Debug.on) Debug.println("JoinThread",Debug.INFO,"SocketTimeoutException");
 			sendMyEvent(new MemberEvent(MemberEvent.FAILURE,handle,MemberEvent.PARENT));
 			joinmgr.removeOutstandingJoin(handle.getExternal());
-			//e.printStackTrace();
+			// e.printStackTrace();
         }  catch (IOException ioe) {
 			if(Debug.on) Debug.println("JoinThread",Debug.WARNING, "IOException attempting to join " + handle.getExternal());
 			sendMyEvent(new MemberEvent(MemberEvent.FAILURE,handle,MemberEvent.PARENT));
 			joinmgr.removeOutstandingJoin(handle.getExternal());
+			// ioe.printStackTrace();
         }
     }
 
