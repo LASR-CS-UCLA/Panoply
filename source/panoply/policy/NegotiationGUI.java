@@ -32,6 +32,8 @@ class NegotiationJFrame extends JFrame
     int endpos = 120;
     boolean flowStart = true;        // Indicates direction of the first arrow
     String directionSet = null;
+    Vector<NegotiationMessage> mesgHistory = new Vector<NegotiationMessage>(0,1);
+    static final Color colors[] = {Color.BLACK, Color.GREEN, Color.BLUE, Color.YELLOW, Color.RED};
     
     public NegotiationJFrame(String name, SphereID s, SphereID d)
     {
@@ -48,6 +50,7 @@ class NegotiationJFrame extends JFrame
             setBackground(Color.WHITE);
             Font f = new Font("SansSerif",Font.BOLD,15);
             g.setFont(f);
+            g.setColor(Color.BLACK);
             g.drawString(source.getReadablename(),120,50);
             g.drawString(dest.getReadablename(),420,50);
             g.fillRect(140,100,10,650);
@@ -57,9 +60,17 @@ class NegotiationJFrame extends JFrame
                 if(directionSet == null)
                     return;
                 boolean flow = flowStart;
+                int count = 0;
                 for(int i=startpos;i<endpos;i+=NegotiationGUI.GAP)
                 {
-                    addArrow(i,flow);
+                    int type;
+                    NegotiationMessage mesg = mesgHistory.elementAt(count);
+                    count++;
+                    if(mesg == null)
+                        type = NegotiationMessageType.UNDEFINED;
+                    else
+                        type = mesg.getType();
+                    addArrow(i,flow,type,mesg);
                     if(flow)
                         flow = false;
                     else
@@ -69,24 +80,35 @@ class NegotiationJFrame extends JFrame
         }
     }
     
-    public void addArrow(int currpos, boolean in)
+    public void addArrow(int currpos, boolean in, int type, NegotiationMessage currMesg)
     {
         if(currpos < 0)
             return;
         Graphics g = getGraphics();
         if(g != null)
         {
+            Font f = new Font("SansSerif",Font.BOLD,12);
+            g.setFont(f);
+            g.setColor(colors[type]);
             if(!in)
             {
                 g.drawLine(150,currpos,450,currpos+40);
                 g.fillPolygon(new int[]{450,434,432},new int[]{currpos+40,currpos+28,
                     currpos+48},3);
+                String mtype = NegotiationMessageType.toString(type);
+                g.draw3DRect(300,currpos-20,7+10*mtype.length(),30,true);
+                g.drawString(mtype,310,currpos);
+                //g.drawString("SENDING:\n" + currMesg.toString(),50,currpos);
             }
             else
             {
                 g.drawLine(450,currpos,150,currpos+40);
                 g.fillPolygon(new int[]{150,166,168},new int[]{currpos+40,currpos+28,
                         currpos+48},3);
+                String mtype = NegotiationMessageType.toString(type);
+                g.draw3DRect(200,currpos-20,7+10*mtype.length(),30,true);
+                g.drawString(mtype,210,currpos);
+                //g.drawString("SENDING:\n" + currMesg.toString(),480,currpos);
             }
         }
     }
@@ -178,6 +200,7 @@ public class NegotiationGUI extends SphereApp implements Runnable
                     NegotiationMessage nm = pe.coreMessage();
                     if(nm != null)
                     {
+                        frame.mesgHistory.addElement(nm);
                         SphereID s = new SphereID(Controller.removeApostrophes(nm.getSrc()), true);
                         SphereID d = new SphereID(Controller.removeApostrophes(nm.getDst()), true);
                         if(s.equals(source) && d.equals(dest))
