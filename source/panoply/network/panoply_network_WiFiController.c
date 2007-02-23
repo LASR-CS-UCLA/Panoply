@@ -150,7 +150,7 @@ void configureWiFiSettings(char *device, char *args) {
       i++;
       channel = args[++i]; 
       channel = channel -'0';
-      //printf("channel: %d\n",channel);
+ //     printf("channel: %d\n",channel);
       
       i++;
       setchannel = 1;
@@ -227,7 +227,14 @@ if(setwepkey) {
       result = ioctl(sockfd, SIOCSIWMODE, &ireq);
       
     }
-    
+   
+    if(setchannel) {
+	ireq.u.freq.m = channel;
+	ireq.u.freq.flags = IW_FREQ_FIXED;	
+	result = ioctl(sockfd,SIOCSIWFREQ,&ireq);
+	
+	}
+	 
     if(setessid)
       free(essid);
     //close(sockfd);
@@ -275,6 +282,8 @@ iw_set_ext(int                  skfd,           /* Socket to the kernel */
   /* Do the request */
   return(ioctl(skfd, request, pwrq));
 }
+
+
 
 
 int main(int argc, char **argv) {
