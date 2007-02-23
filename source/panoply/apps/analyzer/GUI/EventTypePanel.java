@@ -15,36 +15,24 @@ import analyzer.utils.ToStringWrapper;
  * Display the events by types (tree form)
  *
  */
-public class EventTypePanel extends JPanel {
+public class EventTypePanel extends EventTreePanel {
 	/**
 	 * 
 	 */
 	private static final long serialVersionUID = -6140182455881861293L;
-	public static final String EMPTY_EVENT_TYPE_ROOT_NODE = "0 event";
 	long totalEventNumber = 0;
-	JTree eventTypeTree = null;
-	AnalyzerViewer parentDialog = null;		// back pointer to the parent dialog
 
 	public EventTypePanel(AnalyzerViewer parentdialog) {
-		super(new GridLayout(1, 1));
-		parentDialog = parentdialog;
-		
-		eventTypeTree = new JTree(new DefaultTreeModel(
-				new DefaultMutableTreeNode(EMPTY_EVENT_TYPE_ROOT_NODE)));
-		JScrollPane eventTypeTreeScrollPane = new JScrollPane(eventTypeTree,
-				JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
-				JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
-		add(eventTypeTreeScrollPane);
-		eventTypeTree.addTreeSelectionListener(new EventTypeTreeSelectionListener());
+		super(parentdialog);
 	}
 
 	public void updateEventTypeTree(
 			AnalyzerEventTypeHashMap<Vector<AnalyzerEvent>> eventTypeMap) {
-		DefaultTreeModel treeModel = (DefaultTreeModel) eventTypeTree.getModel();
+		DefaultTreeModel treeModel = (DefaultTreeModel) eventTree.getModel();
 		DefaultMutableTreeNode topNode;
 		// empty map?
 		if ((eventTypeMap == null) || (eventTypeMap.size() == 0)) {
-			topNode = new DefaultMutableTreeNode(EMPTY_EVENT_TYPE_ROOT_NODE);
+			topNode = new DefaultMutableTreeNode(EMPTY_EVENT_ROOT_NODE);
 			treeModel.setRoot(topNode);
 			return;
 		}
@@ -70,6 +58,14 @@ public class EventTypePanel extends JPanel {
 		treeModel.reload();
 	}
 
+	/**
+	 * add a list of new event into the tree under a node
+	 * 
+	 * @param treeModel
+	 * @param node			: parent node
+	 * @param eventVector	: list of event to be added
+	 * 
+	 */
 	void addEventVector(DefaultTreeModel treeModel,
 			DefaultMutableTreeNode node, Vector<AnalyzerEvent> eventVector) {
 		if ((eventVector == null) || (eventVector.size() <= 0))
@@ -81,25 +77,4 @@ public class EventTypePanel extends JPanel {
 			treeModel.insertNodeInto(childnode, node, node.getChildCount());
 		}
 	}
-	
-	void eventTreeSelectionChanged(TreePath treepath){
-		DefaultMutableTreeNode node = (DefaultMutableTreeNode) treepath.getLastPathComponent();
-		if (node==null) return;
-		if (node.isLeaf()) {
-			ToStringWrapper wrapper = (ToStringWrapper) node.getUserObject();
-			if (wrapper==null) return;
-			AnalyzerEvent anaevent = (AnalyzerEvent) wrapper.getActualObject();
-			if (anaevent == null) return;
-			if (parentDialog!=null) parentDialog.printlnStatus(anaevent.toLogString());
-			parentDialog.printlnStatus();					
-		}
-	}
-	
-	public class EventTypeTreeSelectionListener implements TreeSelectionListener{
-		public void valueChanged(TreeSelectionEvent e){
-			if (e.getSource() == eventTypeTree) {
-				eventTreeSelectionChanged(e.getPath());
-			}
-		}	// void valueChanged
-	}  // public class
 }

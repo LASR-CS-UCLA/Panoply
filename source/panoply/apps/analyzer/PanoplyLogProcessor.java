@@ -4,6 +4,7 @@ import java.util.*;
 import java.io.File;
 import analyzer.*;
 import analyzer.log.io.TraceLogger;
+import analyzer.event.*;
 
 public class PanoplyLogProcessor extends LogProcessor {
 	// list of all log descriptor to be analyzed
@@ -66,14 +67,102 @@ public class PanoplyLogProcessor extends LogProcessor {
 		}
 	}
 	
-	public PanoplyAnalyzerEvent findEvent(AnalyzerPreConditionObject preconditionobject){
-		if (preconditionobject==null) return null;
-		return findEvent(preconditionobject.getAnalyzerObjectState());
+	public PanoplyLogDescriptor findLogDescriptorByVMID(String vmid){
+		if ((vmid==null) || (logDescriptorList==null) || (logDescriptorList.size()==0)) return null;
+		for (int i=0; i<logDescriptorList.size();i++){
+			PanoplyLogDescriptor ld = logDescriptorList.get(i);
+			if (vmid.equals(ld.getVMID())) return ld;
+		}
+		return null;
 	}
 	
-	public PanoplyAnalyzerEvent findEvent(AnalyzerObjectState objectstate){
+	public PanoplyAnalyzerEvent findEvent(AnalyzerPreConditionObject preconditionobject, 
+			Vector<PanoplyAnalyzerEvent> blacklist){
+		if (preconditionobject==null) return null;
+		return findEvent(preconditionobject.getAnalyzerObjectState(), blacklist);
+	}
+	
+	public boolean isinBlackList(String selfgenID, Vector<PanoplyAnalyzerEvent> blacklist){
+		if ((selfgenID==null) || (blacklist==null) || (blacklist.size()<=0)) return false;
+		for (int i=0; i<blacklist.size(); i++){
+			if (selfgenID.equals(blacklist.get(i).getSelfGeneratedEventID())) return true;
+		}
+		return false;
+	}
+	
+	public PanoplyAnalyzerEvent findEvent(AnalyzerObjectState objectstate, 
+			Vector<PanoplyAnalyzerEvent> blacklist){
 		String logfilelocation = objectstate.getLogFileLocation();
-		// logDescriptorList.get(1).
-		return null;
+		String vmid = PanoplyFileLogger.getVMIDFromFileName(logfilelocation);
+		PanoplyLogDescriptor ld = findLogDescriptorByVMID(vmid);
+		if (ld==null) return null;
+		// System.out.println (ld);
+		PanoplyLogFragmentDescriptor lfd = ld.findFragmentByFileName(logfilelocation);
+		if (lfd==null) return null;
+		// System.out.println (lfd);
+		String selfgenID = objectstate.getSelfGenEventID(); 
+		if (isinBlackList(selfgenID, blacklist)) return null;
+		EnhancedAnalyzerEventList enhancedeventlist = (EnhancedAnalyzerEventList) lfd.getUserContent();
+		return (PanoplyAnalyzerEvent) enhancedeventlist.findEventBySelfGenEventID(selfgenID);
+	}
+	
+	/**
+	 * Find all preconditional events of an event up to a depth level
+	 * Using breadth first search
+	 * 
+	 * @param event			: the event
+	 * @param depthlevel	: how deep to do the search, (1=immediate neighbor)
+	 * @return				: the list of all preconditional events that cause it
+	 */
+	public Vector<PanoplyAnalyzerEvent> tracePreCondEvent(PanoplyAnalyzerEvent event, int depthlevel){
+		if (depthlevel<=0) return null;
+		// Vector<PanoplyAnalyzerEvent> immprecondeventlst = traceImmediatePreCondEvent(event);
+		// if (depthlevel==1) return immprecondeventlst;
+		
+		Vector<PanoplyAnalyzerEvent> scannedlst = new Vector<PanoplyAnalyzerEvent>();
+		Vector<PanoplyAnalyzerEvent> immprecondeventlst = null;
+		
+		Vector<PanoplyAnalyzerEvent> lastroundeventlst = new Vector<PanoplyAnalyzerEvent>();
+		lastroundeventlst.add(event);
+		Vector<PanoplyAnalyzerEvent> thisroundeventlst = null;
+		
+		for (int i=1; i<=depthlevel; i++){
+			thisroundeventlst = new Vector<PanoplyAnalyzerEvent>();
+			for (int j=0; j<lastroundeventlst.size(); j++){
+				PanoplyAnalyzerEvent curevent = lastroundeventlst.get(j);
+				immprecondeventlst = traceImmediatePreCondEvent(curevent, scannedlst);
+				if (immprecondeventlst!=null) {
+					scannedlst.addAll(immprecondeventlst);
+					thisroundeventlst.addAll(immprecondeventlst);
+				}
+			}
+			lastroundeventlst = thisroundeventlst;
+		}
+		return scannedlst;
+	}
+	
+	/**
+	 * Find all immediate preconditional events of an event
+	 *  
+	 * @param event: 	the event
+	 * @return:			the list of events that immediately caused "event"
+	 */
+	public Vector<PanoplyAnalyzerEvent> traceImmediatePreCondEvent(PanoplyAnalyzerEvent event, 
+			Vector<PanoplyAnalyzerEvent> blacklist){
+		if ((event==null) || (!event.isContainedPreCond())) return null;
+		Vector<AnalyzerPreConditionObject> precondobjlst = event.getPreCondEventList();
+		Vector<PanoplyAnalyzerEvent> eventlist = new Vector<PanoplyAnalyzerEvent>();
+		for (int i=0; i<precondobjlst.size();i++){
+			PanoplyAnalyzerEvent precondevent = findEvent(precondobjlst.get(i), blacklist);
+			if (precondevent==null){
+				// TODO: Do something if can't find the precondobj ??? Possibly
+				// resided in some files that not loaded yet.
+				System.out.println("Can't find anything for "+precondobjlst.get(i).getAnalyzerObjectState().getSelfGenEventID());
+			} else {
+				eventlist.add(precondevent);
+			}
+		}
+		if (eventlist.size()>0) return eventlist;
+		else return null;
 	}
 }

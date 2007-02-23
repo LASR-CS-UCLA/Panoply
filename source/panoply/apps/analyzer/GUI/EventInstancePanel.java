@@ -17,39 +17,27 @@ import analyzer.utils.ToStringWrapper;
  * Display events by log files
  *
  */
-public class EventInstancePanel extends JPanel{
+public class EventInstancePanel extends EventTreePanel{
 
 	/**
 	 * 
 	 */
 	private static final long serialVersionUID = 6081317478015322106L;
-	public static final String EMPTY_EVENT_INSTANCE_ROOT_NODE = "0 event";
 	long totalEventNumber = 0;
 	long totalFragments = 0;
-	JTree eventInstanceTree = null;
-	AnalyzerViewer parentDialog = null;		// back pointer to the parent dialog
 
 	public EventInstancePanel(AnalyzerViewer parentdialog) {
-		super(new GridLayout(1, 1));
-		parentDialog = parentdialog;
-		
-		eventInstanceTree = new JTree(new DefaultTreeModel(
-				new DefaultMutableTreeNode(EMPTY_EVENT_INSTANCE_ROOT_NODE)));
-		JScrollPane eventInstanceTreeScrollPane = new JScrollPane(eventInstanceTree,
-				JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
-				JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
-		add(eventInstanceTreeScrollPane);
-		eventInstanceTree.addTreeSelectionListener(new EventInstanceTreeSelectionListener());
+		super(parentdialog);
 	}
 
 	public void updateEventInstanceTree(
 			Vector<PanoplyLogDescriptor> logDescriptorList,
 			AnalyzerEventMask mask) {
-		DefaultTreeModel treeModel = (DefaultTreeModel) eventInstanceTree.getModel();
+		DefaultTreeModel treeModel = (DefaultTreeModel) eventTree.getModel();
 		DefaultMutableTreeNode topNode;
 		// empty map?
 		if ((logDescriptorList == null) || (logDescriptorList.size() == 0)) {
-			topNode = new DefaultMutableTreeNode(EMPTY_EVENT_INSTANCE_ROOT_NODE);
+			topNode = new DefaultMutableTreeNode(EMPTY_EVENT_ROOT_NODE);
 			treeModel.setRoot(topNode);
 			return;
 		}
@@ -78,6 +66,16 @@ public class EventInstancePanel extends JPanel{
 		treeModel.reload();
 	}
 
+	/**
+	 * Add all event of a descriptor (from a VMID) into the tree under a node
+	 * 
+	 * @param treeModel
+	 * @param node		: parent node
+	 * @param ld		: log descriptor
+	 * @param mask		: which type of events to add
+	 * @return			: the number of events added
+	 * 
+	 */
 	long addLogDescriptor(DefaultTreeModel treeModel,
 			DefaultMutableTreeNode node, 
 			PanoplyLogDescriptor ld,
@@ -96,14 +94,25 @@ public class EventInstancePanel extends JPanel{
 		return totaleventadded;
 	}
 
+	/**
+	 * Add all events inside a fragment into a tree under a node
+	 * 
+	 * @param treeModel
+	 * @param node			: parent node
+	 * @param lfd			: log fragment descriptor
+	 * @param mask			: which type of events to add
+	 * @return				: the number of events added
+	 * 
+	 */
 	long addLogFragment(DefaultTreeModel treeModel,
 			DefaultMutableTreeNode node, 
 			PanoplyLogFragmentDescriptor lfd,
 			AnalyzerEventMask mask){
-		Vector<PanoplyAnalyzerEvent> eventList = (Vector<PanoplyAnalyzerEvent>) lfd.getUserContent();
+		EnhancedAnalyzerEventList enhancedeventlist = (EnhancedAnalyzerEventList) lfd.getUserContent();
+		Vector<AnalyzerEvent> eventList = enhancedeventlist.getEventVector();
 		long totaleventadded = 0;
 		for (int i=0; i<eventList.size(); i++){
-			PanoplyAnalyzerEvent event = eventList.get(i);
+			AnalyzerEvent event = eventList.get(i);
 			if (mask.isMatched(event)) {
 				DefaultMutableTreeNode childnode = new DefaultMutableTreeNode(
 						new ToStringWrapper(event.getEventType().toString(),
@@ -114,25 +123,4 @@ public class EventInstancePanel extends JPanel{
 		}
 		return totaleventadded;
 	}
-	
-	void eventTreeSelectionChanged(TreePath treepath){
-		DefaultMutableTreeNode node = (DefaultMutableTreeNode) treepath.getLastPathComponent();
-		if (node==null) return;
-		if (node.isLeaf()) {
-			ToStringWrapper wrapper = (ToStringWrapper) node.getUserObject();
-			if (wrapper==null) return;
-			AnalyzerEvent anaevent = (AnalyzerEvent) wrapper.getActualObject();
-			if (anaevent == null) return;
-			parentDialog.printlnStatus(anaevent.toLogString());	
-			parentDialog.printlnStatus();		
-		}
-	}
-	
-	public class EventInstanceTreeSelectionListener implements TreeSelectionListener{
-		public void valueChanged(TreeSelectionEvent e){
-			if (e.getSource() == eventInstanceTree) {
-				eventTreeSelectionChanged(e.getPath());
-			}
-		}	// void valueChanged
-	}  // public class
 }

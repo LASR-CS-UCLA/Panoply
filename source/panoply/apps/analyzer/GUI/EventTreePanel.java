@@ -1,0 +1,72 @@
+package panoply.apps.analyzer.GUI;
+
+import javax.swing.*;
+import javax.swing.event.*;
+import javax.swing.tree.*;
+import java.awt.*;
+import java.awt.event.*;
+
+import analyzer.event.*;
+import analyzer.utils.ToStringWrapper;
+import panoply.apps.analyzer.*;
+
+/**
+ * @author Nam Nguyen
+ * 
+ * Panel to diplay tree of events
+ *
+ */
+public class EventTreePanel extends JPanel implements ActionListener{
+	public static final String EMPTY_EVENT_ROOT_NODE = "0 event";
+	JTree eventTree = null;
+	AnalyzerViewer parentDialog = null;		// back pointer to the parent dialog
+
+	public EventTreePanel(AnalyzerViewer parentdialog) {
+		super(new GridLayout(1, 1));
+		parentDialog = parentdialog;
+		
+		eventTree = new JTree(new DefaultTreeModel(
+				new DefaultMutableTreeNode(EMPTY_EVENT_ROOT_NODE)));
+		JScrollPane eventTreeScrollPane = new JScrollPane(eventTree,
+				JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+				JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+		add(eventTreeScrollPane);
+		eventTree.addTreeSelectionListener(new EventTreeSelectionListener());
+	}
+	
+	void eventTreeSelectionChanged(TreePath treepath){
+		DefaultMutableTreeNode node = (DefaultMutableTreeNode) treepath.getLastPathComponent();
+		if (node==null) return;
+		if (node.isLeaf()) {
+			ToStringWrapper wrapper = (ToStringWrapper) node.getUserObject();
+			if (wrapper==null) return;
+			AnalyzerEvent anaevent = (AnalyzerEvent) wrapper.getActualObject();
+			if (anaevent == null) return;
+			if (parentDialog!=null) parentDialog.printlnStatus(anaevent.toLogString());
+			parentDialog.printlnStatus();					
+		}
+	}
+	
+	public void actionPerformed(ActionEvent e) {
+		if ((eventTree==null) || (eventTree.getSelectionPath()==null)) return;
+		DefaultMutableTreeNode node = (DefaultMutableTreeNode) eventTree.getSelectionPath().getLastPathComponent();
+		if (node==null) return;
+		if (node.isLeaf()) {
+			ToStringWrapper wrapper = (ToStringWrapper) node.getUserObject();
+			if (wrapper==null) return;
+			PanoplyAnalyzerEvent anaevent = (PanoplyAnalyzerEvent) wrapper.getActualObject();
+			if (anaevent == null) return;
+			if (AnalyzerViewer.TRACE_EVENT_CMD.equals(e.getActionCommand())) {
+				parentDialog.traceEvent(anaevent);
+			}					
+		}
+	}
+	
+	public class EventTreeSelectionListener implements TreeSelectionListener{
+		public void valueChanged(TreeSelectionEvent e){
+			if (e.getSource() == eventTree) {
+				eventTreeSelectionChanged(e.getPath());
+			}
+		}	// void valueChanged
+	}  // public class
+}

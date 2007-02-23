@@ -18,6 +18,15 @@ public class PanoplyLogDescriptor {
 		setVMID(vmid);
 	}
 
+	public void setVMID(String vmid) {
+		vmID = vmid;
+	}
+
+	public String getVMID() {
+		return vmID;
+	}
+
+
 	public long getFragmentCount() {
 		return logFragmentDescriptorList.size();
 	}
@@ -80,13 +89,14 @@ public class PanoplyLogDescriptor {
 				|| (logFragmentDescriptorList.size() == 0))
 			return null;
 		return getFragmentAt(logFragmentDescriptorList.size() - 1).getLastEntry();
-	}
-
-	public void setVMID(String vmid) {
-		vmID = vmid;
-	}
-
-	public String getVMID() {
-		return vmID;
+	}	
+	
+	public PanoplyLogFragmentDescriptor findFragmentByFileName(String filename){
+		if (filename==null) return null;
+		for (int i = 0; i < logFragmentDescriptorList.size(); i++) {
+			PanoplyLogFragmentDescriptor lfd = logFragmentDescriptorList.get(i);
+			if (filename.equals(lfd.fileName)) return lfd;
+		}
+		return null;
 	}
 }

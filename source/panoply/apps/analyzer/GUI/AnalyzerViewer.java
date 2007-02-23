@@ -6,9 +6,10 @@ import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeModel;
 import java.awt.*;
 import java.awt.event.*;
+import java.util.*;
 
-import panoply.apps.analyzer.PanoplyLogDescriptorList;
-import panoply.apps.analyzer.PanoplyLogProcessor;
+
+import panoply.apps.analyzer.*;
 import analyzer.event.*;
 
 /**
@@ -26,6 +27,7 @@ public class AnalyzerViewer extends JDialog {
 	private PanoplyLogDescriptorList selectedLogDescriptorList = null;	// description of log/ fragment files anlyzed
 	private JTree selectedLogTree = null;		// description of log/ fragment files anlyzed (view box - displayed)
 	
+	JTabbedPane statTabbedPane = null;
 	ObjectTypePanel objectTypePanel = null;		// tab pannel of object view of the analyzed files
 	EventTypePanel eventTypePanel = null;		// tab pannel of event type view of the analyzed files
 	EventInstancePanel eventInstancePanel = null;	// tab pannel of event view of the analyzed files
@@ -35,12 +37,14 @@ public class AnalyzerViewer extends JDialog {
 	JCheckBox withPreCondCheckbox = null;
 	JCheckBox withNoPreCondCheckbox = null;
 	JButton searchButton = null;
+	JButton traceButton = null;
 
 	int selectedLogTreeScrollPaneX = 20;
 	int selectedLogTreeScrollPaneY = 20;
 	AnalyzerEventMask eventMask = null;
 	
 	public static final String SEARCH_EVENT_CMD = "SearchEvent";
+	public static final String TRACE_EVENT_CMD = "TraceEvent";
 
 	public AnalyzerViewer(Frame owner, boolean modal) {
 		super(owner, modal);
@@ -63,7 +67,7 @@ public class AnalyzerViewer extends JDialog {
 		add(selectedLogTreeScrollPane);
 		
 		// tab Pane (events listing)
-		JTabbedPane statTabbedPane = new JTabbedPane();
+		statTabbedPane = new JTabbedPane();
 		statTabbedPane.setBounds(selectedLogTreeScrollPane.getX(),
 				selectedLogTreeScrollPane.getY()
 						+ selectedLogTreeScrollPane.getHeight() + 30, 600, 500);
@@ -114,6 +118,14 @@ public class AnalyzerViewer extends JDialog {
 		searchButton.addActionListener(searchBoxActionListener);
 		searchButton.setToolTipText("Click to search events");
 		searchPane.add(searchButton);
+		
+		traceButton = new JButton("Trace");
+		traceButton.setActionCommand(TRACE_EVENT_CMD);
+		traceButton.setVerticalTextPosition(AbstractButton.BOTTOM);
+		traceButton.setHorizontalTextPosition(AbstractButton.CENTER);    
+		traceButton.addActionListener(searchBoxActionListener);
+		traceButton.setToolTipText("Click to trace back events");
+		searchPane.add(traceButton);
 		
 		searchPane.setBounds(selectedLogTreeScrollPane.getX()+selectedLogTreeScrollPane.getWidth() + 20,
 				selectedLogTreeScrollPane.getY(), 700, 300);
@@ -171,6 +183,20 @@ public class AnalyzerViewer extends JDialog {
 		statusTextArea.append("\n");
 	}
 	
+	public void traceEvent(PanoplyAnalyzerEvent anaevent){
+		Vector<PanoplyAnalyzerEvent> conditioneventlst = logProcessor.tracePreCondEvent(anaevent, 1000);
+		printlnStatus("Precondition list ** START **");
+		if ((conditioneventlst==null) || (conditioneventlst.size()==0)) {
+			printlnStatus("None found");
+		} else {
+			for (int i=0; i<conditioneventlst.size(); i++){
+				printlnStatus(conditioneventlst.get(i).toLogString());
+				printlnStatus();
+			}
+		}
+		printlnStatus("Precondition list ** END **");
+	}
+	
 	public class SearchBoxItemListener implements ItemListener{
         public void itemStateChanged(ItemEvent e) {        
             Object source = e.getItemSelectable();
@@ -195,7 +221,21 @@ public class AnalyzerViewer extends JDialog {
 				
 				// normal cursor
 				setCursor(oldCursor);
-			}
+			} else if (AnalyzerViewer.TRACE_EVENT_CMD.equals(e.getActionCommand())){
+				// set busy cursor
+				Cursor oldCursor = getCursor();				
+				setCursor(new Cursor(Cursor.WAIT_CURSOR));
+				
+				if (statTabbedPane !=null){
+					Component selectedpanel = statTabbedPane.getSelectedComponent();
+					if (selectedpanel instanceof EventTreePanel){
+						((EventTreePanel) selectedpanel).actionPerformed(e);
+					}
+				}
+				
+				// normal cursor
+				setCursor(oldCursor);
+			} 
 		}
 		
 	}

@@ -266,6 +266,10 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		return this.selfGenEventID;
 	}
 	
+	public Vector<AnalyzerPreConditionObject> getPreCondEventList(){
+		return preCondEventByUserDefID;
+	}
+	
 	/*
 	 * 
 	 * Specified the panoly event that trigger this panoply event

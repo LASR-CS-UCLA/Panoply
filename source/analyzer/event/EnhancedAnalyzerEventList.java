@@ -11,6 +11,10 @@ public class EnhancedAnalyzerEventList {
 		eventMap = new HashMap<String, AnalyzerEvent>();
 	}
 	
+	public Vector<AnalyzerEvent> getEventVector(){
+		return eventVector;
+	}
+	
 	public void add(AnalyzerEvent event){
 		eventVector.add(event);
 		eventMap.put(event.getSelfGeneratedEventID(), event);
