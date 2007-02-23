@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <classpath>
 	<classpathentry excluding="panoply/policy/Misc/|panoply/policy/old/|panoply/policy/prolog_source/" kind="src" path="source"/>
-	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER/org.eclipse.jdt.internal.debug.ui.launcher.StandardVMType/jdk1.5.0_07"/>
+	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>
 	<classpathentry kind="lib" path="jars/bcprov-jdk15-125.jar"/>
 	<classpathentry kind="lib" path="jars/jid3lib-0.5.4.jar"/>
 	<classpathentry kind="lib" path="jars/libreadline.jar"/>
