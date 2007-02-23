@@ -1,0 +1,123 @@
+I. How to start Panoply:
+	1) Sphere
+		./startPanoply script:
+	
+			#!/bin/bash
+			export LD_LIBRARY_PATH=/usr/local/lib/pl-5.6.16/lib/i686-linux/:/usr/local/lib
+			
+			#rmmod ipw2200
+			#rmmod ieee80211
+			#modprobe ipw2200
+			iwconfig eth1 essid foo
+			
+			rm -rf ./Log/*
+			
+			java -ea \
+			-server \
+			-Xmx500M panoply.sphere.Sphere 2> panoply.err
+
+	2) How to start analyzer:
+		./analyzer script
+				#!/bin/bash
+		
+				java -ea \
+				-Xmx500M panoply.apps.analyzer.LogViewer
+
+	3) Door Application:
+		java panoply.apps.DoorRemote
+
+	4) Build wireless map:
+		java panoply.location.SemanticLocationScannerApp
+
+			SphereApp> beginScan NamsDesk
+			Found app.
+			SphereApp> endScan
+			Found app.
+			SphereApp> processTraces [dbname]
+			Found app.
+			
+	5) Smartparty
+		Log in to panoply@orpheus.cs.ucla.edu
+			
+		./runLoc
+			
+II. Viewing error log:
+		less panoply.err
+		tail -f panoply.err
+		tail -f panoply.err | grep Exception
+			
+		
+III. Commands of a sphere:
+	relations
+	
+	2) Database:
+		reloaddb [dbname]
+
+		defaultdb
+		
+
+IV. Network configuration:
+	1) DHCP:
+		192.168.1.104
+		route add default gw 192.168.1.1
+		dhclient eth1
+
+V. instal Panoply:
+	1) Check out from CVS @ lever.cs.ucla.edu:/h/ficus-cvsroot
+		Project name Panoply
+	
+	2) Fix path in those file:
+		build.xml (should be correct)
+		.classpath (all the jar file & jpl)
+		
+	3) 
+		cd /home/panoply/Panoply/
+		cvs update -dP
+		ant clean ; ant
+		cd ..
+		killall -9 java
+		
+	4) "make install" in the
+		Panoply/source/panoply/network
+	
+VI. Install PL
+		./fetch-compile-install script:
+
+			wget http://lasr.cs.ucla.edu/panoply/Panoply-Prolog-5.6.17-32bit.tar.gz
+			tar xvzf Panoply-Prolog-5.6.17-32bit.tar.gz
+			cd Panoply-Prolog-5.6.17-32bit
+			make clean
+			cd packages/jpl && make clean
+			cd ../..
+			./configure --disable-segv-handling
+			make
+			sudo make install
+			cd packages/jpl
+			./configure --disable-segv-handling
+			make
+			sudo make install
+			export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/usr/local/lib/pl-5.6.17/lib/i686-linux/
+			export CLASSPATH=$CLASSPATH:/usr/local/lib/pl-5.6.17/lib/jpl.jar
+			echo "================================================"
+			echo ""
+			echo "If you are running Panoply off a script:"
+			echo "----------------------------------------"
+			echo "Add the following to your LD_LIBRARY_PATH: /usr/local/lib/pl-5.6.17/lib/i686-linux/"
+			echo "When running a Java program, add the same path using: java -Djava.library.path=/usr/local/lib/pl-5.6.17/lib/i686-linux/ <source>.java"
+			echo "Make sure the file /usr/local/lib/pl-5.6.17/lib/jpl.jar is in your CLASSPATH"
+		
+
+------------------------------------
+java -ea panoply.apps.smartparty.SmartPartyMasterApplication
+java -ea panoply.apps.smartparty.SmartPartyUserDeviceApplication > spuda.out
+
+BUGS:
+	_ race condition when 2 sphere trying to connect
+	_ 2 SPUDA sponsed in the same sphere
+	_ firewall of linux, blocking event sent
+	_ Loc request song, SPUDA left, hang since request never satisfied
+	_ Crashing in AppSphere
+	_ A in L1 but music play in L2
+	_ SphereApp send event to policy engine and it's hand, until forcing by running RamaApp
+	_ The song is picked, but nothing play because directory is appended into the filename, (preference file include the dir)
+	_ Firewall in Redhat will prevent connecting
