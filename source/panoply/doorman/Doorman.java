@@ -227,7 +227,10 @@ public class Doorman extends EventReceiver implements Runnable {
 												wf.setMode(WiFiController.MANAGED); // 0 is managed
 											else {
 												wf.setMode(WiFiController.ADHOC);
+												try { Thread.sleep(50); }catch (InterruptedException ie) {}
 												wf.setChan(1);
+												//wf.setChan(1);
+												
 											}
 											
 											if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
@@ -242,6 +245,8 @@ public class Doorman extends EventReceiver implements Runnable {
 											} else {
 												wf.SetWiFiParameters(target.networkName(),"");
 											}
+											
+											
 											
 										} else if (Debug.on)
 											Debug.println(
