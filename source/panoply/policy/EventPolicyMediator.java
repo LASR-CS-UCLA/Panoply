@@ -80,6 +80,13 @@ public class EventPolicyMediator extends Thread implements AnalyzerObject
                 nm.didType = Constants.SPHERE;
                 nm.addEntry("action(order,pass,event)",Constants.startUniqueRequestIDCount);
                 nm.setOption("r",Constants.startUniqueRequestIDCount);
+
+        		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+        				nm,	// createdObject
+        				this, 	// creatorObject
+        				null	// unknown conditionEvent
+        				);
+        		
                 PolicyEvent pe = new PolicyEvent(nm);
                 pe.eventproducer = currEvent.sourcesphere;
                 pm.queueEvent(pe);

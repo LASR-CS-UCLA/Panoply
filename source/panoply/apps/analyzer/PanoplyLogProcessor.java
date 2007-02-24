@@ -92,6 +92,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 	
 	public PanoplyAnalyzerEvent findEvent(AnalyzerObjectState objectstate, 
 			Vector<PanoplyAnalyzerEvent> blacklist){
+		if (objectstate==null) return null;
 		String logfilelocation = objectstate.getLogFileLocation();
 		String vmid = PanoplyFileLogger.getVMIDFromFileName(logfilelocation);
 		PanoplyLogDescriptor ld = findLogDescriptorByVMID(vmid);
@@ -157,7 +158,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 			if (precondevent==null){
 				// TODO: Do something if can't find the precondobj ??? Possibly
 				// resided in some files that not loaded yet.
-				System.out.println("Can't find anything for "+precondobjlst.get(i).getAnalyzerObjectState().getSelfGenEventID());
+				System.out.println("Can't find anything for "+precondobjlst.get(i).toLogString());
 			} else {
 				eventlist.add(precondevent);
 			}
