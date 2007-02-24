@@ -156,7 +156,7 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
 								if(!triggeredAdhoc) { //if we're not in ad hoc mode
 										//change to ad hoc mode 
 									//IfController
-									System.out.println("LocativeNetworkManager:Triggered ad hoc mode");
+									Debug.println("LocativeNetworkManager",Debug.INFO,"Triggered ad hoc mode");
 									triggeredAdhoc = true;
 									Network net = new Network(Network.IEEE80211,"prendezvous");
 									net.setDHCP(false);
