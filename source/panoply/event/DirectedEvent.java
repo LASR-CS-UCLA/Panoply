@@ -4,6 +4,7 @@ import java.util.Vector;
 
 import panoply.sphere.SphereID;
 import panoply.utils.debug.Debug;
+import panoply.apps.analyzer.*;
 
 public class DirectedEvent extends Event {
 
@@ -28,6 +29,8 @@ public class DirectedEvent extends Event {
         address = (Vector) origevent.visitedSpheres.clone();
         
         //get the return address from the original event
+        
+        if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this, null, newevent);
     }
     public DirectedEvent(Event evt, SphereID[] path) {
         super();
@@ -45,6 +48,8 @@ public class DirectedEvent extends Event {
         for(int i = 0; i<path.length; i++) {
             address.add(i,path[path.length-i-1]);
         }
+        
+        if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this, null, evt);
     }
     
     public boolean hasNextSphere() {
