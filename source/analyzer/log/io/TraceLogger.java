@@ -433,6 +433,17 @@ public class TraceLogger implements Runnable {
     	
     	if (condEvent!= null){
     		e.addPreCondEvent(condEvent);
+    	} else {
+    		// since there is no explicit conditional, check
+    		// if this analyzerEventInterface has an ObjectState
+    		// we can infer that the previous state cause this current event
+    		// (object has changed state)
+   			if (analyzerEventInterface instanceof AnalyzerObject){
+   				AnalyzerObject anaobj = (AnalyzerObject) analyzerEventInterface;
+   				if (anaobj.getAnalyzerObjectState()!=null) {
+   					e.addPreCondEvent(anaobj);
+   				}
+   			}
     	}
     	
     	AnalyzerObjectState newState = TraceLogger.logEvent(e);
@@ -470,10 +481,23 @@ public class TraceLogger implements Runnable {
     			eventstatus);
     	if (e==null) return null;
     	
-    	for (int i=0; i<condEvents.length; i++) {
-    		if (condEvents[i]!=null){
-	    		e.addPreCondEvent(condEvents[i]);
-    		}
+    	if ((condEvents!=null) && (condEvents.length>0)){
+	    	for (int i=0; i<condEvents.length; i++) {
+	    		if (condEvents[i]!=null){
+		    		e.addPreCondEvent(condEvents[i]);
+	    		}
+	    	}
+    	} else {
+    		// since there is no explicit conditional, check
+    		// if this analyzerEventInterface has an ObjectState
+    		// we can infer that the previous state cause this current event
+    		// (object has changed state)
+   			if (analyzerEventInterface instanceof AnalyzerObject){
+   				AnalyzerObject anaobj = (AnalyzerObject) analyzerEventInterface;
+   				if (anaobj.getAnalyzerObjectState()!=null) {
+   					e.addPreCondEvent(anaobj);
+   				}
+   			}
     	}
     	AnalyzerObjectState newState = TraceLogger.logEvent(e);
     	e.setAnalyzerObjectState(newState);
