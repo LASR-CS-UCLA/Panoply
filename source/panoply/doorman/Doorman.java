@@ -228,7 +228,7 @@ public class Doorman extends EventReceiver implements Runnable {
 											else {
 												wf.setMode(WiFiController.ADHOC);
 												wf.setChan(1);
-												try { Thread.sleep(50); }catch (InterruptedException ie) {}
+												try { Thread.sleep(300); }catch (InterruptedException ie) {}
 												wf.setChan(2);
 												//wf.setChan(1);
 												
