@@ -331,6 +331,8 @@ public class Doorman extends EventReceiver implements Runnable {
 										} 
 										else { //no DHCP, we're going Link Local
 											sif.setLinkLocal(nif.getDisplayName());
+											rebindESI();
+											sm.rebind();
 										}//end of if(target.answersDHCP()) block
 									} else {
 										// System.out.println("Doorman: Would
