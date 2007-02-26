@@ -333,6 +333,9 @@ public class Doorman extends EventReceiver implements Runnable {
 											sif.setLinkLocal(nif.getDisplayName());
 											rebindESI();
 											sm.rebind();
+											//PUBLISH An event to allow interested apps to know
+											//we're link local (and ad hoc?)
+											
 										}//end of if(target.answersDHCP()) block
 									} else {
 										// System.out.println("Doorman: Would
