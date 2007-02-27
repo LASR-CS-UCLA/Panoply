@@ -433,7 +433,8 @@ public class TraceLogger implements Runnable {
     	
     	if (condEvent!= null){
     		e.addPreCondEvent(condEvent);
-    	} else {
+    	}
+    	{
     		// since there is no explicit conditional, check
     		// if this analyzerEventInterface has an ObjectState
     		// we can infer that the previous state cause this current event
@@ -487,7 +488,8 @@ public class TraceLogger implements Runnable {
 		    		e.addPreCondEvent(condEvents[i]);
 	    		}
 	    	}
-    	} else {
+    	} 
+    	{
     		// since there is no explicit conditional, check
     		// if this analyzerEventInterface has an ObjectState
     		// we can infer that the previous state cause this current event
