@@ -11,6 +11,7 @@ import java.util.*;
 
 import panoply.apps.analyzer.*;
 import analyzer.event.*;
+import analyzer.*;
 
 /**
  * @author Nam Nguyen
@@ -184,7 +185,8 @@ public class AnalyzerViewer extends JDialog {
 	}
 	
 	public void traceEvent(PanoplyAnalyzerEvent anaevent){
-		Vector<PanoplyAnalyzerEvent> conditioneventlst = logProcessor.tracePreCondEvent(anaevent, 1000);
+		Vector<AnalyzerPreConditionObject> missingconditionobject = new Vector<AnalyzerPreConditionObject>();
+		Vector<PanoplyAnalyzerEvent> conditioneventlst = logProcessor.tracePreCondEvent(anaevent, 1000, missingconditionobject);
 		printlnStatus("Precondition list ** START **");
 		if ((conditioneventlst==null) || (conditioneventlst.size()==0)) {
 			printlnStatus("None found");
@@ -194,7 +196,16 @@ public class AnalyzerViewer extends JDialog {
 				printlnStatus();
 			}
 		}
+
+		if (missingconditionobject.size()>0){
+			printlnStatus("Missing these condition object:");
+			for (int i=0; i<missingconditionobject.size(); i++){
+				printlnStatus(missingconditionobject.get(i).toLogString());
+				printlnStatus();
+			}
+		}
 		printlnStatus("Precondition list ** END **");
+		
 	}
 	
 	public class SearchBoxItemListener implements ItemListener{

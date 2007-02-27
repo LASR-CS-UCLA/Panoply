@@ -6,8 +6,7 @@ import javax.swing.*;
 import javax.swing.event.*;
 import javax.swing.tree.*;
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
+import java.awt.event.*;
 import javax.swing.JFrame;
 import panoply.apps.analyzer.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.PanoplyFileLogger;
@@ -24,7 +23,7 @@ import analyzer.utils.*;
  * 		_ launch AnalyzerViewer for statistical number on selected files/fragments
  *
  */
-public class LogViewerFrame extends JFrame {
+public class LogViewerFrame extends JFrame implements ItemListener {
 	/**
 	 * 
 	 */
@@ -52,6 +51,7 @@ public class LogViewerFrame extends JFrame {
 	JTextArea logDescriptorTextArea;
 	JButton addLogFileButton, addLogFragmentButton, removeSelectedLogButton,
 			analyzeLogButton;
+	JCheckBox checkSubDir = null;
 	PanoplyLogDescriptorList selectedLogDescriptorList = null;
 	JTree selectedLogTree = null;
 
@@ -147,6 +147,16 @@ public class LogViewerFrame extends JFrame {
 		analyzeLogButton.setActionCommand(ANALYZE_SELECTED_LOG_CMD);
 		analyzeLogButton.addActionListener(new Action());
 		add(analyzeLogButton);
+		
+		checkSubDir = new JCheckBox("Scan sub directory");
+		checkSubDir.setSelected(false);
+		checkSubDir.setBounds(analyzeLogButton.getX(),
+				analyzeLogButton.getY()
+						+ analyzeLogButton.getHeight() + 30,
+				logDirButtonW, logDirButtonH);
+		add(checkSubDir);
+		checkSubDir.addItemListener(this);		// Register a listener for the check boxes.
+	
 		selectedLogTree = new JTree(new DefaultTreeModel(
 				new DefaultMutableTreeNode(Constant.EMPTY_SELECTED_LOG_FILE_ROOT_NODE)));
 		JScrollPane selectedLogTreeScrollPane = new JScrollPane(
@@ -165,12 +175,16 @@ public class LogViewerFrame extends JFrame {
 		logDirFileDialog.setCurrentDirectory(logDirFile);
 		int returnVal = logDirFileDialog.showDialog(this, "Open");
 		if (returnVal == logDirFileDialog.APPROVE_OPTION) {
-			setLogDirName(logDirFileDialog.getSelectedFile());
+			setLogDirName(logDirFileDialog.getSelectedFile(), checkSubDir.isSelected());
 		}
 	}
 
-	public void setLogDirName(String newLogDirName) {
-		setLogDirName(new File(newLogDirName));
+	public void setLogDirName(String newLogDirName){
+		setLogDirName(new File(newLogDirName), checkSubDir.isSelected());
+	}
+
+	public void setLogDirName(String newLogDirName, boolean includesubdir) {
+		setLogDirName(new File(newLogDirName), includesubdir);
 	}
 
 	
@@ -179,7 +193,7 @@ public class LogViewerFrame extends JFrame {
 	 * Updating current log directory and read description of all log files in that directory
 	 * and update the list box
 	 */
-	public void setLogDirName(File newLogDir) {
+	public void setLogDirName(File newLogDir, boolean includesubdir) {
 		// busy cursor
 		Cursor oldCursor = getCursor();
 		setCursor(new Cursor(Cursor.WAIT_CURSOR));
@@ -189,15 +203,16 @@ public class LogViewerFrame extends JFrame {
 			logDirFile = logDirFileDialog.getCurrentDirectory();
 		logDirName = logDirFile.getName();
 		logDirTextField.setText("Log Directory: " + logDirName);
-		updateLogFileList(logDirFile, logFileWrapperList);
+		updateLogFileList(logDirFile, logFileWrapperList, includesubdir);
 		
 		setCursor(oldCursor);
 	}
 
 	protected void updateLogFileList(File theLogDirFile,
-			JList theLogFileWrapperList) {
+			JList theLogFileWrapperList,
+			boolean includesubdir) {
 		logDescriptorList = PanoplyFileLogger.getAllLogDescriptor(
-				theLogDirFile, true);
+				theLogDirFile, true, includesubdir);
 		updateLogFileList(logDescriptorList, theLogFileWrapperList);
 	}
 
@@ -372,6 +387,14 @@ public class LogViewerFrame extends JFrame {
 		setCursor(oldCursor);
 		analyzerDialog.setVisible(true);
 	}
+	
+    public void itemStateChanged(ItemEvent e) {        
+        Object source = e.getItemSelectable();
+
+        if (source == checkSubDir) {
+        	setLogDirName(logDirFile, (e.getStateChange() == ItemEvent.SELECTED));            	
+        } 
+    }
 
 	class Action implements ActionListener {
 		public void actionPerformed(ActionEvent event) {

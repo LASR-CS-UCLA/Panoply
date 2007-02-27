@@ -161,22 +161,38 @@ public class PanoplyFileLogger extends TraceLogger {
 	 * @return Called by LogViewerFrame
 	 */
 	static public PanoplyLogDescriptorList getAllLogDescriptor(File pathDir,
-			boolean isParseFirstLastTraceObject) {
+			boolean isParseFirstLastTraceObject,
+			boolean includesubdir) {
 		if ((pathDir == null) || !pathDir.isDirectory() || !pathDir.canRead())
 			return null;
 		PanoplyLogDescriptorList lds = new PanoplyLogDescriptorList();
-		for (File f : pathDir.listFiles()) {
-			if (f.getName().endsWith(TraceLogger.traceFileExtension)) {
-				PanoplyLogFragmentDescriptor lfd = getLogFileStatus(f,
-						isParseFirstLastTraceObject);
-				if ((lfd == null) || (lfd.endEntryIndex < 0))
-					continue;
-				lds.addFragment(lfd);
-			}
-		} // for
+		getAllLogDescriptor(lds, pathDir, isParseFirstLastTraceObject, includesubdir);
 		if (lds.getLogCount() <= 0)
 			return null;
 		return lds;
+	}
+	
+	static public void getAllLogDescriptor(PanoplyLogDescriptorList lds,
+			File pathDir,
+			boolean isParseFirstLastTraceObject,
+			boolean includesubdir) {
+		
+		if ((pathDir == null) || !pathDir.isDirectory() || !pathDir.canRead())	return;
+		for (File f : pathDir.listFiles()) {
+			if (f.isDirectory()) {
+				// if check sub dir, recursively called
+				if (includesubdir) getAllLogDescriptor(lds, f, isParseFirstLastTraceObject, includesubdir);
+			} else {
+				if (f.getName().endsWith(TraceLogger.traceFileExtension)) {
+					PanoplyLogFragmentDescriptor lfd = getLogFileStatus(f,
+							isParseFirstLastTraceObject);
+					if ((lfd == null) || (lfd.endEntryIndex < 0))
+						continue;
+					lds.addFragment(lfd);
+				}	// if trace file
+			} // else (not directory)
+		} // for
+		
 	}
 
 	/**
