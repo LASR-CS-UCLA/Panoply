@@ -419,7 +419,7 @@ public class TraceLogger implements Runnable {
     		Object sender, 
     		Object receiver, 
     		Object finalreceiver, 
-    		long eventstatus, 
+    		int eventstatus, 
     		AnalyzerObject condEvent) {
     	if (!TraceLogger.isActive()) return null;
     	
@@ -470,7 +470,7 @@ public class TraceLogger implements Runnable {
     		Object sender, 
     		Object receiver, 
     		Object finalreceiver, 
-    		long eventstatus, 
+    		int eventstatus, 
     		AnalyzerObject[] condEvents) {
     	if (!TraceLogger.isActive()) return null;
     	

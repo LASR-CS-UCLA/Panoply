@@ -136,7 +136,7 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
 				Object sender, 
 				Object receiver,
 				Object finalReceiver,
-				long eventstatus				// status defined in AnalyzerEvent.EVENTSTATUS_????
+				int eventstatus				// status defined in AnalyzerEvent.EVENTSTATUS_????
 				){
     	if (!PanoplyLogger.isPanoplyEventLogAble(this)) return null;
     	

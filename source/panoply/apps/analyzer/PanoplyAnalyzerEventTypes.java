@@ -37,7 +37,7 @@ public class PanoplyAnalyzerEventTypes extends AnalyzerEventType implements Anal
 	 */
 	public PanoplyAnalyzerEvent createAnalyzerEvent(Object creator,
 			Object sender, Object receiver, Object finalReceiver,
-			long eventstatus // status defined in
+			int eventstatus // status defined in
 								// AnalyzerEvent.EVENTSTATUS_????
 	) {
 		PanoplyAnalyzerEvent e = PanoplyAnalyzerEvent.generateEvent(

@@ -8,6 +8,7 @@ import panoply.sphere.SphereApp;
 import panoply.sphere.SpherePrefs;
 
 public class LogViewer extends SphereApp implements Runnable {
+	public final static String DEFAULT_LOG_ANALYZER_DIR = "./party-log/";
 	static String ModuleName = "LogViewer";
 	LinkedBlockingQueue eventQueue;
 	LogViewerFrame logViewerFrame;
@@ -28,7 +29,7 @@ public class LogViewer extends SphereApp implements Runnable {
 		logViewerFrame = new LogViewerFrame();
 		String defaultLogDirName = SpherePrefs.getProperty(
 				LogCollector.COLLECTED_LOG_DIR_STRING_TAG,
-				LogCollector.DEFAULT_COLLECTED_LOG_DIR);
+				LogViewer.DEFAULT_LOG_ANALYZER_DIR);
 		logViewerFrame.setLogDirName(defaultLogDirName);
 	}
 

@@ -382,7 +382,7 @@ public class NegotiationMessage extends DefaultAnalyzerObject implements Seriali
 				Object sender, 
 				Object receiver,
 				Object finalReceiver,
-				long eventstatus				// status defined in AnalyzerEvent.EVENTSTATUS_????
+				int eventstatus				// status defined in AnalyzerEvent.EVENTSTATUS_????
 				){
     	// if (!PanoplyLogger.isPanoplyEventLogAble(this)) return null;
     	

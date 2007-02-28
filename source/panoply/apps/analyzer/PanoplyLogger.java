@@ -408,7 +408,7 @@ public class PanoplyLogger {
 	 */
 	static public PanoplyAnalyzerEvent logPanoplyEvent(
 			AnalyzerEventInterface analyzerEventInterface, Object creator,
-			Object sender, Object receiver, long eventstatus) {
+			Object sender, Object receiver, int eventstatus) {
 		return logPanoplyEvent(analyzerEventInterface, creator, sender,
 				receiver, eventstatus, (AnalyzerObject) null);
 	}
@@ -473,7 +473,7 @@ public class PanoplyLogger {
 	 */
 	static public PanoplyAnalyzerEvent logPanoplyEvent(
 			AnalyzerEventInterface analyzerEventInterface, 
-			Object creator, Object sender, Object receiver, long eventstatus,
+			Object creator, Object sender, Object receiver, int eventstatus,
 			AnalyzerObject condEvent) {
 		if (!TraceLogger.isActive())
 			return null;
@@ -511,7 +511,7 @@ public class PanoplyLogger {
 	 */
 	static public PanoplyAnalyzerEvent logPanoplyEvent(
 			AnalyzerEventInterface analyzerEventInterface, Object creator,
-			Object sender, Object receiver, long eventstatus,
+			Object sender, Object receiver, int eventstatus,
 			AnalyzerObject[] preCond) {
 		if (!TraceLogger.isActive())
 			return null;
@@ -550,7 +550,7 @@ public class PanoplyLogger {
 	 * 
 	 */
 	static public PanoplyAnalyzerEvent logPanoplySameEvent(
-			PanoplyAnalyzerEvent anaEvent, long eventstatus,
+			PanoplyAnalyzerEvent anaEvent, int eventstatus,
 			AnalyzerObject condEvent) {
 		if (!TraceLogger.isActive())
 			return null;

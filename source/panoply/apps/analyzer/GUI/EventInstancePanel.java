@@ -115,7 +115,7 @@ public class EventInstancePanel extends EventTreePanel{
 			AnalyzerEvent event = eventList.get(i);
 			if (mask.isMatched(event)) {
 				DefaultMutableTreeNode childnode = new DefaultMutableTreeNode(
-						new ToStringWrapper(event.getEventType().toString(),
+						new ToStringWrapper(event.getEventTitle(),
 								eventList.get(i)));
 				treeModel.insertNodeInto(childnode, node, node.getChildCount());
 				totaleventadded++;

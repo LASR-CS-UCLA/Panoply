@@ -47,7 +47,7 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent {
 	public static PanoplyAnalyzerEvent generateEvent(
 			panoply.event.Event panoplyEvent, AnalyzerObject creator,
 			AnalyzerObject sender, AnalyzerObject receiver,
-			AnalyzerObject finalReceiver, long eventstatus) {
+			AnalyzerObject finalReceiver, int eventstatus) {
 		if (panoplyEvent == null) {
 			if (Debug.on)
 				Debug.print(ModuleName, Debug.WARNING,
@@ -111,7 +111,7 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent {
 	public static PanoplyAnalyzerEvent generateEvent(
 			NegotiationMessage negotiationMsg, AnalyzerObject creator,
 			AnalyzerObject sender, AnalyzerObject receiver,
-			AnalyzerObject finalReceiver, long eventstatus) {
+			AnalyzerObject finalReceiver, int eventstatus) {
 		if (negotiationMsg == null) {
 			if (Debug.on)
 				Debug.print(ModuleName, Debug.WARNING,
@@ -186,7 +186,7 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent {
 	public static PanoplyAnalyzerEvent generateEvent(
 			AnalyzerEventType eventtype, String uDefEventID,
 			AnalyzerObject creator, AnalyzerObject sender,
-			AnalyzerObject receiver, long eventstatus) {
+			AnalyzerObject receiver, int eventstatus) {
 		if (eventtype == null) {
 			if (Debug.on)
 				Debug.print(ModuleName, Debug.WARNING,

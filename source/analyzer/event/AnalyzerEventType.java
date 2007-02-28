@@ -51,7 +51,7 @@ public class AnalyzerEventType extends AnalyzerObjectType {
 	 */
 	public AnalyzerEvent createAnalyzerEvent(Object creator,
 			Object sender, Object receiver, Object finalReceiver,
-			long eventstatus // status defined in
+			int eventstatus // status defined in
 								// AnalyzerEvent.EVENTSTATUS_????
 	) {
 		AnalyzerEvent e = AnalyzerEvent.generateEvent(
