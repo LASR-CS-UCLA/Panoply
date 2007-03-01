@@ -22,7 +22,6 @@ public class PanoplyLogFragmentDescriptor extends LogFragmentDescriptor {
 	private LogEntryObject firstEntry = null;
 	private LogEntryObject lastEntry = null;
 	private String vmID = null;
-	private String fileTag = null;
 
 	public PanoplyLogFragmentDescriptor() {
 	}	
@@ -49,10 +48,6 @@ public class PanoplyLogFragmentDescriptor extends LogFragmentDescriptor {
 	public void setVMID(String vmid) {
 		vmID = vmid;
 	}
-	
-	public String getFileTag(){
-		return fileTag;
-	}
 
 	public long getEntryCount() {
 		if ((startEntryIndex == -1) || (endEntryIndex == -1))
@@ -61,12 +56,12 @@ public class PanoplyLogFragmentDescriptor extends LogFragmentDescriptor {
 	}
 
 	public LogEntry createLogEntry() {
-		if (isTraceFile())
-			return new LogEntry(new PanoplyAnalyzerEvent());
-		else if (isRelFile())
-			return new LogEntry(new RelationObject());
-		else
-			return null;
+		if (isTraceFile()){
+			PanoplyAnalyzerEvent event = new PanoplyAnalyzerEvent();
+			event.setLogFragmentDescriptor(this);
+			return new LogEntry(event);
+		} else if (isRelFile()) return new LogEntry(new RelationObject());
+		else return null;
 	}
 
 	public void setFirstEntry(LogEntryObject entry) {

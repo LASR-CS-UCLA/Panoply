@@ -336,7 +336,7 @@ public class PanoplyFileLogger extends TraceLogger {
 	 * Otherwise return the entries in lfd
 	 */
 	protected static boolean parseFile(File logFile, long startEntry,
-			PanoplyLogProcessor myLog, LogFragmentDescriptor lfd, long maxNumEntryToRead) {
+			PanoplyLogProcessor myLog, PanoplyLogFragmentDescriptor lfd, long maxNumEntryToRead) {
 		try {
 			lfd.endEntryIndex = -1;
 			lfd.startEntryIndex = -1;
@@ -355,7 +355,8 @@ public class PanoplyFileLogger extends TraceLogger {
 			String line;
 			for (line = inputLogFile.readLine(); line != null; line = inputLogFile.readLine()) {
 				// get the entry info
-				LogEntry logEntry = new LogEntry(new PanoplyAnalyzerEvent());
+				// LogEntry logEntry = new LogEntry(new PanoplyAnalyzerEvent());
+				LogEntry logEntry = lfd.createLogEntry();
 				if (!getLogEntry(line, logEntry, true)) {
 					if (Debug.on)
 						Debug.print(ModuleName, Debug.WARNING,

@@ -33,6 +33,11 @@ public class LogFragmentDescriptor implements Serializable{
 	public long timestampsOfLastCheck = 0;	// used by log collector/provider
 	public long maxNumEntryToTransfer = 0;	// set by log collector to inform provider how much it can send back the content
 	public HeaderFile headerFile = null;
+	protected String fileTag = null;
+
+	public String getFileTag(){
+		return fileTag;
+	}
 	
 	public boolean isTraceFile() {
 		return isTraceFile(fileName);

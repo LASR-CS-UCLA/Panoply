@@ -20,7 +20,7 @@ import java.util.*;
 import panoply.utils.debug.Debug;
 
 import analyzer.*;		
-import analyzer.log.LogEntryObject;
+import analyzer.log.*;
 
 public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObject {
 	private static final long serialVersionUID =  -5656343116826990414L;
@@ -94,6 +94,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
     // Watch out for loop
     AnalyzerObjectState eventState = null; 
     AnalyzerObject appObject = null;
+    LogFragmentDescriptor logFragmentDescriptor = null;	// which file fragment contains this event?
 	
 	/*
 	 * Event Status code
@@ -289,6 +290,19 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		return EVENTSTATUS_STR[eventStatus-EVENTSTATUS_FIRSTENTRY];
 	}
 	
+	public LogFragmentDescriptor getLogFragmentDescriptor(){
+		return logFragmentDescriptor;
+	}
+	
+	public String getFileTag(){
+		if (logFragmentDescriptor!=null) return logFragmentDescriptor.getFileTag();
+		else return null;
+	}
+	
+	public void setLogFragmentDescriptor(LogFragmentDescriptor lfd){
+		logFragmentDescriptor = lfd;
+	}
+	
 	public Vector<AnalyzerPreConditionObject> getPreCondEventList(){
 		return preCondEventByUserDefID;
 	}
@@ -415,6 +429,17 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 			sb.append(physicalTimestamp);
 		}
 		
+		return sb.toString();
+	}
+	
+	public String getEventLongTitle(){
+		StringBuilder sb = new StringBuilder();
+		String filetag = getFileTag();
+		if (filetag!=null) {
+			sb.append(filetag);
+			sb.append("-");
+		}
+		sb.append(getEventTitle());
 		return sb.toString();
 	}
 	

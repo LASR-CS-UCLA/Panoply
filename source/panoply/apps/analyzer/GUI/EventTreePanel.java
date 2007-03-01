@@ -9,6 +9,7 @@ import java.awt.event.*;
 import analyzer.event.*;
 import analyzer.utils.ToStringWrapper;
 import panoply.apps.analyzer.*;
+import analyzer.log.*;
 
 /**
  * @author Nam Nguyen
@@ -42,7 +43,10 @@ public class EventTreePanel extends JPanel implements ActionListener{
 			if (wrapper==null) return;
 			AnalyzerEvent anaevent = (AnalyzerEvent) wrapper.getActualObject();
 			if (anaevent == null) return;
-			if (parentDialog!=null) parentDialog.printlnStatus(anaevent.toLogString());
+			if (parentDialog!=null) {
+				parentDialog.printStatus("["+anaevent.getEventLongTitle()+"] ");
+				parentDialog.printlnStatus(anaevent.toLogString());
+			}
 			parentDialog.printlnStatus();					
 		}
 	}

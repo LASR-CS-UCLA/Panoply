@@ -55,7 +55,7 @@ public class EventInstancePanel extends EventTreePanel{
 			DefaultMutableTreeNode node = new DefaultMutableTreeNode();
 			treeModel.insertNodeInto(node, topNode, topNode.getChildCount());
 			long eventadded = addLogDescriptor(treeModel, node, ld, mask);
-			node.setUserObject(new ToStringWrapper(ld.getVMID() + " ("
+			node.setUserObject(new ToStringWrapper(ld.getDisplayTitle() + " ("
 					+ ld.getFragmentCount() + " fragments - " 
 					+ eventadded + " events)", ld));
 			
