@@ -1,7 +1,9 @@
 package panoply.apps.analyzer;
 
 import java.util.Date;
+import java.io.*;
 import panoply.sphere.SphereID;
+import analyzer.*;
 import analyzer.log.LogEntry;
 import analyzer.log.LogEntryObject;
 import analyzer.log.LogFragmentDescriptor;
@@ -20,8 +22,24 @@ public class PanoplyLogFragmentDescriptor extends LogFragmentDescriptor {
 	private LogEntryObject firstEntry = null;
 	private LogEntryObject lastEntry = null;
 	private String vmID = null;
+	private String fileTag = null;
 
 	public PanoplyLogFragmentDescriptor() {
+	}	
+
+	/* (non-Javadoc)
+	 * @see analyzer.log.LogFragmentDescriptor#getHeaderFile(java.io.File)
+	 * 
+	 * Override the parent method
+	 */
+	public BufferedReader getHeaderFile(File logFile) {
+		BufferedReader inputfilereader = super.getHeaderFile(logFile);
+		if (inputfilereader==null) return null;
+		if (headerFile!=null){
+			AttributeList attrlst = headerFile.findAttribute(PanoplyPreferenceTag.ANALYZER_TRACE_FILE_TAG);
+			if (attrlst.size()>1) fileTag = attrlst.get(1);
+		}
+		return inputfilereader;
 	}
 
 	public String getVMID() {

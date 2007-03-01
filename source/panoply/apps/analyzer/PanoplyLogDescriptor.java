@@ -25,6 +25,10 @@ public class PanoplyLogDescriptor {
 	public String getVMID() {
 		return vmID;
 	}
+	
+	public String getFileTag(){
+		return null;
+	}
 
 
 	public long getFragmentCount() {

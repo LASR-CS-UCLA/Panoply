@@ -11,7 +11,7 @@ public class EventHeaderFile extends HeaderFile {
 
 	static public EventHeaderFile getEventHeaderFile(BufferedReader inputFile){
 		EventHeaderFile ehf = new EventHeaderFile();
-		if (!HeaderFile.parseHeader(inputFile, ehf)) return null;
+		if (!ehf.parseHeader(inputFile)) return null;
 		return ehf;
 	}
 }

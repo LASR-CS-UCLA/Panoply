@@ -31,8 +31,7 @@ import java.nio.channels.*;
 
 
 
-import analyzer.AnalyzerObject;
-import analyzer.AnalyzerObjectState;
+import analyzer.*;
 import analyzer.event.AnalyzerEvent;
 import analyzer.event.AnalyzerEventType;
 import analyzer.event.AnalyzerEventInterface;
@@ -73,7 +72,11 @@ public class TraceLogger implements Runnable {
     public static long MAX_ENTRY_PER_PART = 5000;
     protected static String outputDir = null;
 	private static String outputFileName = null;		// log file name
-	private static HeaderFile traceHeader = null;
+	
+	// trace header component
+	protected static HeaderFile traceHeader = null;
+	static Vector<AttributeList> traceHeaderExtraTags = new Vector<AttributeList>();
+	
 	private static HeaderFile relHeader = null;
 	// private static long currentLogFilePart = 0;
 	// private static long currentRelFilePart = 0;
@@ -140,6 +143,10 @@ public class TraceLogger implements Runnable {
 	
 	static public String getLogDir(){
 		return outputDir;
+	}
+	
+	synchronized static public void addTraceHeaderExtraTags(AttributeList extratag){
+		traceHeaderExtraTags.add(extratag);
 	}
 	
 	/**
@@ -220,6 +227,18 @@ public class TraceLogger implements Runnable {
 	}
 	
 	/**
+	 *	Initialize the traceHeader variable
+	 *	To add extra tags into the header, child class need to override this methods 
+	 */
+	static protected void initTraceHeader(){
+		traceHeader = new HeaderFile();
+		traceHeader.numEntryWrittenBefore = 0;
+		traceHeader.partIndex = 0;
+		numOfLogEntryWrittenInCurrentPart = 0;
+		traceHeader.setAttributeListVector(traceHeaderExtraTags);
+	}
+	
+	/**
 	 * Start generate traces into output file
 	 * Thread safe
 	 */
@@ -234,10 +253,7 @@ public class TraceLogger implements Runnable {
 				File parentDir = FileUtils.prepareDirToWrite(outputDir);
 				if (parentDir==null) System.exit(1);
 				
-				traceHeader = new HeaderFile();
-				traceHeader.numEntryWrittenBefore = 0;
-				traceHeader.partIndex = 0;
-				numOfLogEntryWrittenInCurrentPart = 0;
+				initTraceHeader();
 				createLogFile (parentDir, outputFileName+partFileExtension+traceHeader.partIndex+traceFileExtension);
 								     
 				relHeader = new HeaderFile();
@@ -589,7 +605,7 @@ public class TraceLogger implements Runnable {
 	}
 	
 	/**
-	 * Get the last trace entry in the file
+	 * Get the last trace entry in the file (normally used to get the file status)
 	 * Trace entry includes all info about that trace (trace entry index) and the real traceObject
 	 * @param inputFile
 	 * 			This method will automatically skip the header file

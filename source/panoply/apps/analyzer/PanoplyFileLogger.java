@@ -18,7 +18,7 @@ import analyzer.event.*;
 
 public class PanoplyFileLogger extends TraceLogger {
 	public static String ModuleName = "PanoplyFileLogger";
-
+	
 	/**
 	 * @param pathDir
 	 * @param filename
@@ -41,6 +41,42 @@ public class PanoplyFileLogger extends TraceLogger {
 	 */
 	static public PanoplyLogFragmentDescriptor getLogFileStatus(File logFile,
 			boolean isParseFirstLastTraceObject) {
+		
+		PanoplyLogFragmentDescriptor lfd = new PanoplyLogFragmentDescriptor();
+		BufferedReader inputLogFile = lfd.getHeaderFile(logFile);
+		
+		if (inputLogFile == null) {
+			return null;
+		}
+		LogEntry logEntry = lfd.createLogEntry();
+		if (logEntry == null) {
+			if (Debug.on)
+				Debug.print(Debug.WARNING, "Invalid log file "
+						+ logFile.getPath());
+			return null;
+		}
+		// get info of the first entry
+		if (!TraceLogger.getNextLogEntry(inputLogFile, logEntry,
+				isParseFirstLastTraceObject))
+			return null;
+		lfd.startEntryIndex = logEntry.subIndex;
+		if (lfd.startEntryIndex < 0)
+			return null;
+		if (isParseFirstLastTraceObject)
+			lfd.setFirstEntry(logEntry.getLogEntryObject());
+		// get info of the last entry
+		logEntry = lfd.createLogEntry();
+		if (!TraceLogger.getLastLogEntry(logFile, logEntry,
+				isParseFirstLastTraceObject))
+			return null;
+		lfd.endEntryIndex = logEntry.subIndex;
+		if (isParseFirstLastTraceObject)
+			lfd.setLastEntry(logEntry.getLogEntryObject());
+		lfd.setVMID(getVMIDFromFileName(lfd.fileName));
+		lfd.sphereOwner = null;
+		return lfd;
+		
+		/*
 		try {
 			BufferedReader inputLogFile = new BufferedReader(new FileReader(
 					logFile));
@@ -81,6 +117,7 @@ public class PanoplyFileLogger extends TraceLogger {
 		} catch (Exception e) {
 			return null;
 		}
+		*/
 	}
 
 	static public LogFileStatus getAllLogFileStatus(
@@ -238,9 +275,7 @@ public class PanoplyFileLogger extends TraceLogger {
 		try {
 			lfc.endEntryIndex = -1;
 			lfc.startEntryIndex = -1;
-			BufferedReader inputLogFile = new BufferedReader(new FileReader(
-					logFile));
-			lfc.headerFile = HeaderFile.getHeaderFile(inputLogFile);
+			BufferedReader inputLogFile = lfc.getHeaderFile(logFile);
 			if (startEntry == 0) {
 				if (lfc.headerFile == null) {
 					if (Debug.on)
@@ -253,7 +288,7 @@ public class PanoplyFileLogger extends TraceLogger {
 			}
 			String line;
 			StringBuffer sb = new StringBuffer();
-			lfc.logContent = sb;
+			lfc.setRawContent(sb);
 			for (line = inputLogFile.readLine(); line != null; line = inputLogFile.readLine()) {
 				// get the entry info
 				LogEntry logEntry = new LogEntry();
@@ -305,9 +340,7 @@ public class PanoplyFileLogger extends TraceLogger {
 		try {
 			lfd.endEntryIndex = -1;
 			lfd.startEntryIndex = -1;
-			BufferedReader inputLogFile = new BufferedReader(new FileReader(
-					logFile));
-			lfd.headerFile = HeaderFile.getHeaderFile(inputLogFile);
+			BufferedReader inputLogFile = lfd.getHeaderFile(logFile);
 			if (startEntry == 0) {
 				if (lfd.headerFile == null) {
 					if (Debug.on)
@@ -385,7 +418,7 @@ public class PanoplyFileLogger extends TraceLogger {
 						+ lfd.endEntryIndex + " " + lfc.startEntryIndex);
 			return;
 		}
-		StringBuffer sb = lfc.logContent;
+		StringBuffer sb = lfc.getRawContent();
 		if (sb == null)
 			return;
 		try {

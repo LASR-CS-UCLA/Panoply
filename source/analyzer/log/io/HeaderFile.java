@@ -3,8 +3,9 @@ package analyzer.log.io;
 import java.io.BufferedReader;
 import java.io.PrintWriter;
 import java.io.Serializable;
-import java.util.StringTokenizer;
+import java.util.*;
 import panoply.utils.debug.Debug;
+import analyzer.*;
 
 public class HeaderFile implements Serializable{
 	/**
@@ -12,7 +13,7 @@ public class HeaderFile implements Serializable{
 	 */
 	private static final long serialVersionUID = 4229195889574969171L;
 	
-	public static long VERSION = 1;
+	public static long CURRENT_VERSION = 2;
 	
 	public static String ModuleName = "HeaderFile";
 	public static String HEAD_START_TAG = "<head-start>";
@@ -26,30 +27,61 @@ public class HeaderFile implements Serializable{
 	public long partIndex;
 	public long version;
 	
+	Vector<AttributeList> attributeListVector = new Vector<AttributeList>();
+	
+	
 	public HeaderFile(){
 		numEntryWrittenBefore = -1;	// invalid
 		partIndex = 0;
-		version = VERSION;
+		version = CURRENT_VERSION;
+	}
+	
+	public void setAttributeListVector(Vector<AttributeList> attributelistvector){
+		attributeListVector = attributelistvector;
+	}
+	
+	public void addAttributeList(AttributeList attrlst){
+		attributeListVector.add(attrlst);
+	}
+	
+	public AttributeList findAttribute(String attr){
+		if (attributeListVector==null) return null;
+		for (int i=0; i<attributeListVector.size(); i++){
+			AttributeList attrlst = attributeListVector.get(i);
+			if (attrlst.isAttributeMatched(attr)) return attrlst;
+		}
+		return null;
 	}
 	
 	public void generateHeader(PrintWriter outputFile){
-		HeaderFile.generateHeader(outputFile, numEntryWrittenBefore, partIndex, version);
+		HeaderFile.generateHeader(outputFile, numEntryWrittenBefore, 
+					partIndex, version, attributeListVector);
 	}
 	
 	static public void generateHeader(PrintWriter outputFile, 
 			long numEntryWritten, 
 			long partindex,
-			long theversion){
+			long theversion,
+			Vector<AttributeList>extratags){
 		outputFile.println(HEAD_START_TAG);
+		outputFile.println(VERSION_TAG+SEPERATOR_TOKEN+theversion);
 		outputFile.println(NUM_ENTRY_WRITTEN_TAG+SEPERATOR_TOKEN+numEntryWritten);
 		outputFile.println(PART_INDEX_TAG+SEPERATOR_TOKEN+partindex);
-		outputFile.println(VERSION_TAG+SEPERATOR_TOKEN+theversion);
+		if (extratags!=null){
+			for (int i=0; i<extratags.size(); i++){
+				AttributeList attrlst = extratags.get(i);
+				for (int j=0; j<attrlst.size(); j++){
+					outputFile.print(attrlst.get(j)+SEPERATOR_TOKEN);
+				}
+				outputFile.println();
+			}
+		}
 		outputFile.println(HEAD_END_TAG);
 	}
 
 	static public HeaderFile getHeaderFile(BufferedReader inputFile){
 		HeaderFile rhf = new HeaderFile();
-		if (!HeaderFile.parseHeader(inputFile, rhf)) return null;
+		if (!rhf.parseHeader(inputFile)) return null;
 		return rhf;
 	}
 	
@@ -58,7 +90,7 @@ public class HeaderFile implements Serializable{
 	 * @param headerfile : filled out if seen, otherwise untouched
 	 * @return
 	 */
-	static public boolean parseHeader(BufferedReader inputFile, HeaderFile headerfile){
+	public boolean parseHeader(BufferedReader inputFile){
 		try {
 			// look for HEAD_START_TAG
 			String line = inputFile.readLine();
@@ -69,7 +101,7 @@ public class HeaderFile implements Serializable{
 				line = inputFile.readLine();
 				if (line==null) return false;
 				if (line.equals(HEAD_END_TAG)) break;
-				if (!parseLine(line, headerfile)) return false;
+				if (!parseLine(line)) return false;
 			}	// while
 			return true;
 		} catch (Exception e){
@@ -79,7 +111,7 @@ public class HeaderFile implements Serializable{
 		}
 	}
 	
-	static public boolean parseLine(String line, HeaderFile headerfile){
+	public boolean parseLine(String line){
 		StringTokenizer st = new StringTokenizer(line, SEPERATOR_TOKEN);
 		while (st.hasMoreTokens()) {
 			String entrystr = st.nextToken();
@@ -87,7 +119,7 @@ public class HeaderFile implements Serializable{
 				if (!st.hasMoreTokens()) return false;
 				entrystr = st.nextToken();
 				try {
-					headerfile.numEntryWrittenBefore = Long.parseLong(entrystr);
+					numEntryWrittenBefore = Long.parseLong(entrystr);
 				} catch (Exception e) {
 					if (Debug.on)
 						Debug.print(ModuleName, Debug.WARNING, "Error at header file "+entrystr+" in "+line);
@@ -97,7 +129,7 @@ public class HeaderFile implements Serializable{
 				if (!st.hasMoreTokens()) return false;
 				entrystr = st.nextToken();
 				try {
-					headerfile.partIndex = Long.parseLong(entrystr);
+					partIndex = Long.parseLong(entrystr);
 				} catch (Exception e) {
 					if (Debug.on)
 						Debug.print(ModuleName, Debug.WARNING, "Error at header file "+entrystr+" in "+line);
@@ -107,13 +139,25 @@ public class HeaderFile implements Serializable{
 				if (!st.hasMoreTokens()) return false;
 				entrystr = st.nextToken();
 				try {
-					headerfile.version = Long.parseLong(entrystr);
+					version = Long.parseLong(entrystr);
 				} catch (Exception e) {
 					if (Debug.on)
 						Debug.print(ModuleName, Debug.WARNING, "Error at header file "+entrystr+" in "+line);
 					return false;
 				}	// catch
-			}  
+				if (version!=CURRENT_VERSION){
+					if (Debug.on)
+						Debug.print(ModuleName, Debug.WARNING, "Version "+version+" is different from current version "+CURRENT_VERSION);
+					return false;
+				}
+			} else {
+				AttributeList lst = new AttributeList(entrystr);
+				while (st.hasMoreTokens()){
+					entrystr = st.nextToken();
+					lst.add(entrystr);
+				}
+				attributeListVector.add(lst);
+			}
 		}	// while
 		return true;
 	}

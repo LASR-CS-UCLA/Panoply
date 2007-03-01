@@ -1,5 +1,8 @@
 package analyzer.log;
 
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
 import java.io.Serializable;
 import analyzer.log.io.HeaderFile;
 import analyzer.log.io.TraceLogger;
@@ -53,5 +56,21 @@ public class LogFragmentDescriptor implements Serializable{
 	
 	public Object getUserContent(){
 		return userContent;
+	}
+
+	public BufferedReader getHeaderFile(File logFile) {
+		try {		
+			BufferedReader inputLogFileReader = new BufferedReader(new FileReader(
+					logFile));
+			headerFile = HeaderFile.getHeaderFile(inputLogFileReader);
+			if (headerFile == null) {
+				return null;
+			}
+			dirName = logFile.getParent();
+			fileName = logFile.getName();
+			return inputLogFileReader;
+		} catch (Exception e) {
+			return null;
+		}
 	}
 }

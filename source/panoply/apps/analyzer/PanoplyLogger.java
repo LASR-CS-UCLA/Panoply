@@ -87,13 +87,19 @@ public class PanoplyLogger {
 	synchronized static public void readPrefsFromPanoply() {
 		if (TraceLogger.isActive())
 			return; // already running
-		String blockmode = SpherePrefs.getProperty("AnalyzerLogMode");
+		String blockmode = SpherePrefs.getProperty(PanoplyPreferenceTag.ANALYZER_LOG_MODE);
 		TraceLogger.setBlockMode(true);
 		if (blockmode != null) {
 			if (blockmode.equalsIgnoreCase("BLOCK"))
 				TraceLogger.setBlockMode(true);
 			else if (blockmode.equalsIgnoreCase("NONBLOCK"))
 				TraceLogger.setBlockMode(false);
+		}
+		String tracefiletag = SpherePrefs.getProperty(PanoplyPreferenceTag.ANALYZER_TRACE_FILE_TAG);
+		if (tracefiletag!=null) {
+			TraceLogger.addTraceHeaderExtraTags(
+					new AttributeList(PanoplyPreferenceTag.ANALYZER_TRACE_FILE_TAG,
+							tracefiletag));
 		}
 	}
 

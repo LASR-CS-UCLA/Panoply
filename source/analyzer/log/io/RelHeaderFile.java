@@ -11,7 +11,7 @@ public class RelHeaderFile extends HeaderFile{
 
 	static public RelHeaderFile getRelHeaderFile(BufferedReader inputFile){
 		RelHeaderFile rhf = new RelHeaderFile();
-		if (!HeaderFile.parseHeader(inputFile, rhf)) return null;
+		if (!rhf.parseHeader(inputFile)) return null;
 		return rhf;
 	}
 }
