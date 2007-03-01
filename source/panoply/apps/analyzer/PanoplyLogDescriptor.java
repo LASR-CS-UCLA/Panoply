@@ -27,7 +27,17 @@ public class PanoplyLogDescriptor {
 	}
 	
 	public String getFileTag(){
-		return null;
+		if ((logFragmentDescriptorList==null) || 
+				(logFragmentDescriptorList.size()<=0)) return null;
+		PanoplyLogFragmentDescriptor lfd = logFragmentDescriptorList.get(0);
+		if (lfd==null) return null;
+		return lfd.getFileTag();
+	}
+	
+	public String getDisplayTitle(){
+		String fileTag = getFileTag();
+		if (fileTag==null) return getVMID();
+		else return fileTag+"-"+getVMID();
 	}
 
 

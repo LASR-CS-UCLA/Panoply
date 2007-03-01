@@ -37,7 +37,7 @@ public class PanoplyLogFragmentDescriptor extends LogFragmentDescriptor {
 		if (inputfilereader==null) return null;
 		if (headerFile!=null){
 			AttributeList attrlst = headerFile.findAttribute(PanoplyPreferenceTag.ANALYZER_TRACE_FILE_TAG);
-			if (attrlst.size()>1) fileTag = attrlst.get(1);
+			if ((attrlst!=null) && (attrlst.size()>1)) fileTag = attrlst.get(1);
 		}
 		return inputfilereader;
 	}
@@ -48,6 +48,10 @@ public class PanoplyLogFragmentDescriptor extends LogFragmentDescriptor {
 
 	public void setVMID(String vmid) {
 		vmID = vmid;
+	}
+	
+	public String getFileTag(){
+		return fileTag;
 	}
 
 	public long getEntryCount() {

@@ -232,7 +232,7 @@ public class LogViewerFrame extends JFrame implements ItemListener {
 			if (firstEvent != null)
 				firstEventTimestamp = (new Date(firstEvent.getTimestamps())).toString();
 			ToStringWrapper wrapper = new ToStringWrapper(new String[] {
-					firstEventTimestamp, ld.getVMID() }, ld);
+					firstEventTimestamp, ld.getDisplayTitle() }, ld);
 			wrapperList.add(wrapper);
 		}
 		theLogFileWrapperList.setListData(wrapperList);
@@ -311,7 +311,7 @@ public class LogViewerFrame extends JFrame implements ItemListener {
 			for (int i = 0; i < ldv.size(); i++) {
 				PanoplyLogDescriptor ld = ldv.get(i);
 				DefaultMutableTreeNode node = new DefaultMutableTreeNode(
-						new ToStringWrapper(ld.getVMID() + " ("
+						new ToStringWrapper(ld.getDisplayTitle() + " ("
 								+ ld.getFragmentCount() + " - "
 								+ ld.getEntryCount() + ")", ld));
 				treeModel.insertNodeInto(node, topNode, topNode.getChildCount());
