@@ -33,6 +33,8 @@ public class AnalyzerViewer extends JDialog {
 	EventTypePanel eventTypePanel = null;		// tab pannel of event type view of the analyzed files
 	EventInstancePanel eventInstancePanel = null;	// tab pannel of event view of the analyzed files
 	
+	// Vector<EventTreePanel> eventTreePanelList = new Vector<EventTreePanel>();
+	
 	JTextArea statusTextArea = null;			// status text: print out debug or event info
 	
 	JCheckBox withPreCondCheckbox = null;
@@ -138,6 +140,10 @@ public class AnalyzerViewer extends JDialog {
 	                                    searchPane.getBorder()));
 	    add(searchPane);
 	}
+	
+	public JTabbedPane getStatTabbedPane(){
+		return statTabbedPane;
+	}
 
 	/**
 	 * @param desList: descriptor of all the fragments to be processed
@@ -192,6 +198,7 @@ public class AnalyzerViewer extends JDialog {
 			printlnStatus("None found");
 		} else {
 			for (int i=0; i<conditioneventlst.size(); i++){
+				printStatus("["+conditioneventlst.get(i).getEventLongTitle()+"] ");
 				printlnStatus(conditioneventlst.get(i).toLogString());
 				printlnStatus();
 			}
@@ -205,7 +212,9 @@ public class AnalyzerViewer extends JDialog {
 			}
 		}
 		printlnStatus("Precondition list ** END **");
-		
+
+		EventTracePanel eventtracepanel = new EventTracePanel(this);
+		statTabbedPane.addTab("Trace", eventtracepanel);
 	}
 	
 	public class SearchBoxItemListener implements ItemListener{

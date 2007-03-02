@@ -2,6 +2,7 @@ package panoply.apps.analyzer.GUI;
 
 import javax.swing.*;
 import javax.swing.event.*;
+import javax.swing.plaf.basic.BasicButtonUI;
 import javax.swing.tree.*;
 import java.awt.*;
 import java.awt.event.*;
@@ -22,8 +23,13 @@ public class EventTreePanel extends JPanel implements ActionListener{
 	JTree eventTree = null;
 	AnalyzerViewer parentDialog = null;		// back pointer to the parent dialog
 
-	public EventTreePanel(AnalyzerViewer parentdialog) {
-		super(new GridLayout(1, 1));
+	public EventTreePanel(AnalyzerViewer parentdialog) {         
+		super(new FlowLayout(FlowLayout.RIGHT, 0, 0)); 
+		JButton button = new TabButton();
+        add(button);
+        
+        
+		// super(new GridLayout(1, 1));
 		parentDialog = parentdialog;
 		
 		eventTree = new JTree(new DefaultTreeModel(
@@ -31,6 +37,7 @@ public class EventTreePanel extends JPanel implements ActionListener{
 		JScrollPane eventTreeScrollPane = new JScrollPane(eventTree,
 				JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
 				JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+		eventTreeScrollPane.setSize(parentDialog.getStatTabbedPane().getWidth()-40, parentDialog.getStatTabbedPane().getHeight()-40);
 		add(eventTreeScrollPane);
 		eventTree.addTreeSelectionListener(new EventTreeSelectionListener());
 	}
@@ -73,4 +80,76 @@ public class EventTreePanel extends JPanel implements ActionListener{
 			}
 		}	// void valueChanged
 	}  // public class
+	
+
+	
+	private class TabButton extends JButton implements ActionListener {
+        public TabButton() {
+            int size = 17;
+            setPreferredSize(new Dimension(size, size));
+            setToolTipText("close this tab");
+            //Make the button looks the same for all Laf's
+            setUI(new BasicButtonUI());
+            //Make it transparent
+            setContentAreaFilled(false);
+            //No need to be focusable
+            setFocusable(false);
+            setBorder(BorderFactory.createEtchedBorder());
+            setBorderPainted(false);
+            //Making nice rollover effect
+            //we use the same listener for all buttons
+            addMouseListener(buttonMouseListener);
+            setRolloverEnabled(true);
+            //Close the proper tab by clicking the button
+            addActionListener(this);            
+        }
+
+        public void actionPerformed(ActionEvent e) {
+            int i = parentDialog.getStatTabbedPane().indexOfComponent(EventTreePanel.this);
+            if (i != -1) {
+            	parentDialog.getStatTabbedPane().remove(i);
+            }
+        }
+
+        //we don't want to update UI for this button
+        public void updateUI() {
+        }
+
+        //paint the cross
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            Graphics2D g2 = (Graphics2D) g.create();
+            //shift the image for pressed buttons
+            if (getModel().isPressed()) {
+                g2.translate(1, 1);
+            } 
+            g2.setStroke(new BasicStroke(2));
+            g2.setColor(Color.BLACK);
+            if (getModel().isRollover()) {
+                g2.setColor(Color.MAGENTA);
+            }            
+            int delta = 6;
+            g2.drawLine(delta, delta, getWidth() - delta - 1, getHeight() - delta - 1);
+            g2.drawLine(getWidth() - delta - 1, delta, delta, getHeight() - delta - 1);
+            g2.dispose();
+        }
+    }
+
+    private final static MouseListener buttonMouseListener = new MouseAdapter() {
+        public void mouseEntered(MouseEvent e) {
+            Component component = e.getComponent();
+            if (component instanceof AbstractButton) {
+                AbstractButton button = (AbstractButton) component;
+                button.setBorderPainted(true);
+            }
+        }
+
+        public void mouseExited(MouseEvent e) {
+            Component component = e.getComponent();
+            if (component instanceof AbstractButton) {
+                AbstractButton button = (AbstractButton) component;
+                button.setBorderPainted(false);
+            }
+        }
+    };
 }

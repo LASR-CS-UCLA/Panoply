@@ -1,12 +1,8 @@
 package panoply.apps.analyzer.GUI;
 
-import javax.swing.*;
-import javax.swing.event.*;
 import javax.swing.tree.*;
 import panoply.apps.analyzer.*;
-import java.awt.*;
 import java.util.*;
-import analyzer.*;
 import analyzer.event.*;
 import analyzer.utils.ToStringWrapper;
 

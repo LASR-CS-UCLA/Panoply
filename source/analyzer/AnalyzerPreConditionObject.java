@@ -16,11 +16,20 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 	AnalyzerObjectType type;
 	String ID;
 	AnalyzerObjectState state;
+	AnalyzerObject conditionObject = null;
 	
 	public AnalyzerPreConditionObject (AnalyzerObjectType atype, String aID, AnalyzerObjectState aState){
 		type = atype;
 		ID = aID;
 		state = aState;
+	}
+	
+	public AnalyzerObject getConditionObject(){
+		return conditionObject;
+	}
+	
+	public void setConditionObject(AnalyzerObject obj){
+		conditionObject = obj;
 	}
 	
 	/*
