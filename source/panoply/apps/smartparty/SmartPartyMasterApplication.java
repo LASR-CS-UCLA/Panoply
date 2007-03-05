@@ -1,10 +1,10 @@
 package panoply.apps.smartparty;
 
+import java.util.Hashtable;
 import java.util.Vector;
 import java.util.HashMap;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.PriorityBlockingQueue;
-import com.sun.org.apache.xalan.internal.xsltc.runtime.Hashtable;
 
 import panoply.apps.analyzer.PanoplyLogger;
 import panoply.event.*;
