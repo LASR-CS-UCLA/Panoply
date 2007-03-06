@@ -70,6 +70,13 @@ public class DefaultAnalyzerObject implements AnalyzerObject {
 		return;
 	}
 	
+	/* (non-Javadoc)
+	 * @see analyzer.AnalyzerObject#getDisplayTitle()
+	 */
+	public String getDisplayTitle(){
+		return uniqueIDString;
+	}
+	
 	public final static AnalyzerObject createAnalyzerObject(Object obj){
 		if (obj==null) return null;
 		if (obj instanceof AnalyzerObject) return (AnalyzerObject) obj;

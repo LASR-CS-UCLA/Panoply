@@ -1,9 +1,16 @@
 package panoply.apps.analyzer.GUI;
 
 import javax.swing.*;
+import javax.swing.tree.*;
 import javax.swing.plaf.basic.BasicButtonUI;
 import java.awt.*;
+import java.util.*;
 import java.awt.event.*;
+
+import panoply.apps.analyzer.*;
+import analyzer.*;
+import analyzer.event.*;
+import analyzer.utils.ToStringWrapper;
 
 /**
 /**
@@ -19,15 +26,45 @@ public class EventTracePanel extends EventTreePanel{
 
 	public EventTracePanel(AnalyzerViewer parentdialog) {
 		super(parentdialog);
-		/*
-		setLayout(new FlowLayout(FlowLayout.LEFT, 0, 0));
-		setOpaque(false);
-		JLabel label = new JLabel("ljlj");
-		add(label);
-        //add more space between the label and the button
-        label.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 5));
-        */
-        //add more space to the top of the component
-        // setBorder(BorderFactory.createEmptyBorder(2, 0, 0, 0));
 	}    
+	
+	public void updateEventInstanceTree(PanoplyAnalyzerEvent tracedanaevent){
+		DefaultTreeModel treeModel = (DefaultTreeModel) eventTree.getModel();
+		DefaultMutableTreeNode topnode, curnode;
+		
+		Vector<AnalyzerObject> topobjlst = new Vector<AnalyzerObject>();
+		topobjlst.add(tracedanaevent);
+		Vector<AnalyzerObject> processedobjlst = new Vector<AnalyzerObject>();
+		processedobjlst.add(tracedanaevent);
+		
+		topnode = new DefaultMutableTreeNode();
+		treeModel.setRoot(topnode);
+		
+		while (topobjlst.size()>0){
+			AnalyzerObject anaobj = topobjlst.remove(0);
+			curnode = new DefaultMutableTreeNode();
+			curnode.setUserObject(new ToStringWrapper(anaobj.getDisplayTitle(), anaobj));
+			
+			treeModel.insertNodeInto(curnode, topnode, topnode.getChildCount());
+			if (anaobj instanceof AnalyzerEvent){
+				AnalyzerEvent causedanaevent = (AnalyzerEvent) anaobj;
+				Vector<AnalyzerPreConditionObject> precondlst = causedanaevent.getPreCondEventList();
+				if ((precondlst!=null) && (precondlst.size()>0)){
+					for (int i=0; i<precondlst.size(); i++){
+						AnalyzerPreConditionObject condobj = precondlst.get(i);
+						if (condobj==null) continue;  // should not happen though
+						if (condobj.getConditionObject()==null){
+							// missing
+						} else if (!processedobjlst.contains(condobj.getConditionObject())){
+							processedobjlst.add(condobj.getConditionObject());
+							topobjlst.add(condobj.getConditionObject());
+							DefaultMutableTreeNode childnode = new DefaultMutableTreeNode();
+							childnode.setUserObject(new ToStringWrapper(condobj.getConditionObject().getDisplayTitle(), condobj.getConditionObject()));
+							treeModel.insertNodeInto(childnode, curnode, curnode.getChildCount());
+						}
+					}
+				} // if
+			} // if
+		} // while
+	}
 }

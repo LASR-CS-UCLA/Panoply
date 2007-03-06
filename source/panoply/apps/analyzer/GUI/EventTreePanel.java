@@ -23,13 +23,8 @@ public class EventTreePanel extends JPanel implements ActionListener{
 	JTree eventTree = null;
 	AnalyzerViewer parentDialog = null;		// back pointer to the parent dialog
 
-	public EventTreePanel(AnalyzerViewer parentdialog) {         
-		super(new FlowLayout(FlowLayout.RIGHT, 0, 0)); 
-		JButton button = new TabButton();
-        add(button);
-        
-        
-		// super(new GridLayout(1, 1));
+	public EventTreePanel(AnalyzerViewer parentdialog) { 
+		super(new GridLayout(1, 1));
 		parentDialog = parentdialog;
 		
 		eventTree = new JTree(new DefaultTreeModel(
@@ -45,16 +40,20 @@ public class EventTreePanel extends JPanel implements ActionListener{
 	void eventTreeSelectionChanged(TreePath treepath){
 		DefaultMutableTreeNode node = (DefaultMutableTreeNode) treepath.getLastPathComponent();
 		if (node==null) return;
-		if (node.isLeaf()) {
-			ToStringWrapper wrapper = (ToStringWrapper) node.getUserObject();
+		Object userobj = node.getUserObject();
+		if ((userobj!=null) && (userobj instanceof ToStringWrapper)) {
+			ToStringWrapper wrapper = (ToStringWrapper) userobj;
 			if (wrapper==null) return;
-			AnalyzerEvent anaevent = (AnalyzerEvent) wrapper.getActualObject();
-			if (anaevent == null) return;
-			if (parentDialog!=null) {
-				parentDialog.printStatus("["+anaevent.getEventLongTitle()+"] ");
-				parentDialog.printlnStatus(anaevent.toLogString());
+			Object actualobj = wrapper.getActualObject();
+			if ((actualobj!=null) && (actualobj instanceof AnalyzerEvent)) {
+				AnalyzerEvent anaevent = (AnalyzerEvent) actualobj;
+				if (anaevent == null) return;
+				if (parentDialog!=null) {
+					parentDialog.printStatus("["+anaevent.getEventLongTitle()+"] ");
+					parentDialog.printlnStatus(anaevent.toLogString());
+				}
+				parentDialog.printlnStatus();
 			}
-			parentDialog.printlnStatus();					
 		}
 	}
 	
@@ -80,76 +79,4 @@ public class EventTreePanel extends JPanel implements ActionListener{
 			}
 		}	// void valueChanged
 	}  // public class
-	
-
-	
-	private class TabButton extends JButton implements ActionListener {
-        public TabButton() {
-            int size = 17;
-            setPreferredSize(new Dimension(size, size));
-            setToolTipText("close this tab");
-            //Make the button looks the same for all Laf's
-            setUI(new BasicButtonUI());
-            //Make it transparent
-            setContentAreaFilled(false);
-            //No need to be focusable
-            setFocusable(false);
-            setBorder(BorderFactory.createEtchedBorder());
-            setBorderPainted(false);
-            //Making nice rollover effect
-            //we use the same listener for all buttons
-            addMouseListener(buttonMouseListener);
-            setRolloverEnabled(true);
-            //Close the proper tab by clicking the button
-            addActionListener(this);            
-        }
-
-        public void actionPerformed(ActionEvent e) {
-            int i = parentDialog.getStatTabbedPane().indexOfComponent(EventTreePanel.this);
-            if (i != -1) {
-            	parentDialog.getStatTabbedPane().remove(i);
-            }
-        }
-
-        //we don't want to update UI for this button
-        public void updateUI() {
-        }
-
-        //paint the cross
-        protected void paintComponent(Graphics g) {
-            super.paintComponent(g);
-            Graphics2D g2 = (Graphics2D) g.create();
-            //shift the image for pressed buttons
-            if (getModel().isPressed()) {
-                g2.translate(1, 1);
-            } 
-            g2.setStroke(new BasicStroke(2));
-            g2.setColor(Color.BLACK);
-            if (getModel().isRollover()) {
-                g2.setColor(Color.MAGENTA);
-            }            
-            int delta = 6;
-            g2.drawLine(delta, delta, getWidth() - delta - 1, getHeight() - delta - 1);
-            g2.drawLine(getWidth() - delta - 1, delta, delta, getHeight() - delta - 1);
-            g2.dispose();
-        }
-    }
-
-    private final static MouseListener buttonMouseListener = new MouseAdapter() {
-        public void mouseEntered(MouseEvent e) {
-            Component component = e.getComponent();
-            if (component instanceof AbstractButton) {
-                AbstractButton button = (AbstractButton) component;
-                button.setBorderPainted(true);
-            }
-        }
-
-        public void mouseExited(MouseEvent e) {
-            Component component = e.getComponent();
-            if (component instanceof AbstractButton) {
-                AbstractButton button = (AbstractButton) component;
-                button.setBorderPainted(false);
-            }
-        }
-    };
 }

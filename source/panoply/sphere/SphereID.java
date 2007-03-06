@@ -249,4 +249,11 @@ public class SphereID implements Serializable, AnalyzerObject {
 	public void setAnalyzerObjectState(AnalyzerObjectState newState){
 		
 	}
+	
+	/* (non-Javadoc)
+	 * @see analyzer.AnalyzerObject#getDisplayTitle()
+	 */
+	public String getDisplayTitle(){
+		return toString();
+	}
 }

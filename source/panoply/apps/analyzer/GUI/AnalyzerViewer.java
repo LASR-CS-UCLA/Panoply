@@ -31,7 +31,7 @@ public class AnalyzerViewer extends JDialog {
 	JTabbedPane statTabbedPane = null;
 	ObjectTypePanel objectTypePanel = null;		// tab pannel of object view of the analyzed files
 	EventTypePanel eventTypePanel = null;		// tab pannel of event type view of the analyzed files
-	EventInstancePanel eventInstancePanel = null;	// tab pannel of event view of the analyzed files
+	// EventInstancePanel eventInstancePanel = null;	// tab pannel of event view of the analyzed files
 	
 	// Vector<EventTreePanel> eventTreePanelList = new Vector<EventTreePanel>();
 	
@@ -79,8 +79,9 @@ public class AnalyzerViewer extends JDialog {
 		statTabbedPane.addTab("Object Type", objectTypePanel);
 		eventTypePanel = new EventTypePanel(this);
 		statTabbedPane.addTab("Event Type", eventTypePanel);
-		eventInstancePanel = new EventInstancePanel(this);
-		statTabbedPane.addTab("Event Instance", eventInstancePanel);
+		// statTabbedPane.setTabComponentAt(0, new ButtonTabComponent("Object Type", this, objectTypePanel));
+		// statTabbedPane.setTabComponentAt(1, new ButtonTabComponent("Event Type", this, eventTypePanel));
+		// statTabbedPane.setTabComponentAt(2, new ButtonTabComponent("Event Instance", this, eventInstancePanel));
 		
 		// Output text
 		statusTextArea = new JTextArea();
@@ -170,11 +171,7 @@ public class AnalyzerViewer extends JDialog {
 		logProcessor.add(desList);
 		objectTypePanel.updateObjectTypeTree(logProcessor.getObjectTypeMap());
 		eventTypePanel.updateEventTypeTree(logProcessor.getEventTypeMap());
-		eventInstancePanel.updateEventInstanceTree(logProcessor.getLogDescriptorList(), eventMask);
-	}
-	
-	public void updateEventInstanceTree(){
-		eventInstancePanel.updateEventInstanceTree(logProcessor.getLogDescriptorList(), eventMask);		
+		// eventInstancePanel.updateEventInstanceTree(logProcessor.getLogDescriptorList(), eventMask);
 	}
 	
 	public void printStatus(String status){
@@ -188,6 +185,19 @@ public class AnalyzerViewer extends JDialog {
 	
 	public void printlnStatus(){
 		statusTextArea.append("\n");
+	}
+	
+	/*
+	public void updateEventInstanceTree(){
+		eventInstancePanel.updateEventInstanceTree(logProcessor.getLogDescriptorList(), eventMask);		
+	}
+	*/
+	
+	public void searchEvent(){
+		EventInstancePanel eventinstancepanel = new EventInstancePanel(this);
+		statTabbedPane.addTab("", eventinstancepanel);
+		statTabbedPane.setTabComponentAt(statTabbedPane.getTabCount()-1, new ButtonTabComponent("Search", this, eventinstancepanel));
+		eventinstancepanel.updateEventInstanceTree(logProcessor.getLogDescriptorList(), eventMask);	
 	}
 	
 	public void traceEvent(PanoplyAnalyzerEvent anaevent){
@@ -214,7 +224,9 @@ public class AnalyzerViewer extends JDialog {
 		printlnStatus("Precondition list ** END **");
 
 		EventTracePanel eventtracepanel = new EventTracePanel(this);
-		statTabbedPane.addTab("Trace", eventtracepanel);
+		statTabbedPane.addTab("", eventtracepanel);
+		statTabbedPane.setTabComponentAt(statTabbedPane.getTabCount()-1, new ButtonTabComponent("Trace", this, eventtracepanel));
+		eventtracepanel.updateEventInstanceTree(anaevent);
 	}
 	
 	public class SearchBoxItemListener implements ItemListener{
@@ -237,7 +249,7 @@ public class AnalyzerViewer extends JDialog {
 				Cursor oldCursor = getCursor();				
 				setCursor(new Cursor(Cursor.WAIT_CURSOR));
 				
-				updateEventInstanceTree();
+				searchEvent();
 				
 				// normal cursor
 				setCursor(oldCursor);

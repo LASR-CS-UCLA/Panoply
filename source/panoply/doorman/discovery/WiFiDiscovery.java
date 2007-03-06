@@ -93,6 +93,13 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface, Anal
 	public void setAnalyzerObjectState(AnalyzerObjectState newState){
 		
 	}
+	
+	/* (non-Javadoc)
+	 * @see analyzer.AnalyzerObject#getDisplayTitle()
+	 */
+	public String getDisplayTitle(){
+		return toString();
+	}
 
 	public void setDoorman(Doorman dm) {
 		this.dm = dm;

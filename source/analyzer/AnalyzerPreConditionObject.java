@@ -70,6 +70,14 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 		state = newState;
 	}
 	
+	/* (non-Javadoc)
+	 * @see analyzer.AnalyzerObject#getDisplayTitle()
+	 */
+	public String getDisplayTitle(){
+		if (conditionObject!=null) return conditionObject.getDisplayTitle();
+		else return null;
+	}
+	
 	/**
 	 * @param st: String Tokenizer with preset seperator
 	 * @return AnalyzerPreConditionObject

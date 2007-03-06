@@ -418,6 +418,13 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		writer.print(toLogString());
 	}
 	
+	/* (non-Javadoc)
+	 * @see analyzer.AnalyzerObject#getDisplayTitle()
+	 */
+	public String getDisplayTitle(){
+		return getEventTitle();
+	}
+	
 	public String getEventTitle(){
 		StringBuilder sb = new StringBuilder();
 

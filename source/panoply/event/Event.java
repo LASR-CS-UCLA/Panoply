@@ -99,6 +99,13 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
 		return PanoplyAnalyzerEventTypes.getPanoplyAnalyzerEventType(this);
 	}
 	
+	/* (non-Javadoc)
+	 * @see analyzer.AnalyzerObject#getDisplayTitle()
+	 */
+	public String getDisplayTitle(){
+		return toString();
+	}
+	
 	/*
 	
 	// for AnalyzerEventInterface
