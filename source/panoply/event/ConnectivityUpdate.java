@@ -2,19 +2,30 @@ package panoply.event;
 
 public class ConnectivityUpdate extends Event {
     int count = 0;
-	public ConnectivityUpdate(EventSubType subType) {
+	boolean infrastructure = true;
+	
+	public ConnectivityUpdate(EventSubType subType, boolean isInfra) {
         super();
-        this.type.val = EventType.EXTERNAL;
+        this.type.val = EventType.CONNECTIVITY;
         this.subType.val = EventSubType.UPDATE;
         this.attachment = subType;
+		infrastructure = isInfra;
     }
 	
-	public ConnectivityUpdate(EventSubType subType, int cnt) {
-	  this(subType);
+	public ConnectivityUpdate(EventSubType subType, int cnt, boolean isInfra) {
+	  this(subType, isInfra);
 	  this.count = cnt;
 	}
 
 	public int getCount() {
 		return count;
+	}
+	@Override
+	public String toString() {
+		return super.toString()+": " + attachment + " isInfra: " + infrastructure;
+	}
+
+	public boolean isInfrastructure() {
+		return infrastructure;
 	}
 }
