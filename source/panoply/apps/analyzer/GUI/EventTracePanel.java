@@ -42,29 +42,56 @@ public class EventTracePanel extends EventTreePanel{
 		
 		while (topobjlst.size()>0){
 			AnalyzerObject anaobj = topobjlst.remove(0);
-			curnode = new DefaultMutableTreeNode();
-			curnode.setUserObject(new ToStringWrapper(anaobj.getDisplayTitle(), anaobj));
-			
-			treeModel.insertNodeInto(curnode, topnode, topnode.getChildCount());
-			if (anaobj instanceof AnalyzerEvent){
-				AnalyzerEvent causedanaevent = (AnalyzerEvent) anaobj;
+			addObjectRecursively (anaobj, processedobjlst, topobjlst, treeModel, topnode);
+		} // while
+		
+
+		topnode.setUserObject(processedobjlst.size()-1 + " conditional objects");
+		treeModel.reload();
+	}
+	
+	public void addObjectRecursively(AnalyzerObject anaobj,
+			Vector<AnalyzerObject> processedobjlst, Vector<AnalyzerObject> topobjlst,
+			DefaultTreeModel treeModel, DefaultMutableTreeNode parentnode
+			){
+		DefaultMutableTreeNode curnode = new DefaultMutableTreeNode();
+		curnode.setUserObject(new ToStringWrapper(anaobj.getDisplayTitle(), anaobj));
+		
+		treeModel.insertNodeInto(curnode, parentnode, parentnode.getChildCount());
+		if (anaobj instanceof AnalyzerEvent){
+			AnalyzerEvent causedanaevent = (AnalyzerEvent) anaobj;
+			if (causedanaevent.isContainedPreCond()){
 				Vector<AnalyzerPreConditionObject> precondlst = causedanaevent.getPreCondEventList();
-				if ((precondlst!=null) && (precondlst.size()>0)){
-					for (int i=0; i<precondlst.size(); i++){
-						AnalyzerPreConditionObject condobj = precondlst.get(i);
-						if (condobj==null) continue;  // should not happen though
-						if (condobj.getConditionObject()==null){
-							// missing
-						} else if (!processedobjlst.contains(condobj.getConditionObject())){
-							processedobjlst.add(condobj.getConditionObject());
-							topobjlst.add(condobj.getConditionObject());
-							DefaultMutableTreeNode childnode = new DefaultMutableTreeNode();
-							childnode.setUserObject(new ToStringWrapper(condobj.getConditionObject().getDisplayTitle(), condobj.getConditionObject()));
-							treeModel.insertNodeInto(childnode, curnode, curnode.getChildCount());
+				for (int i=0; i<precondlst.size(); i++){
+					AnalyzerPreConditionObject condobj = precondlst.get(i);
+					if (condobj==null) continue;  // should not happen though
+					AnalyzerObject realcondobj = condobj.getConditionObject();
+					if (realcondobj==null){
+						// missing
+						DefaultMutableTreeNode childnode = new DefaultMutableTreeNode();
+						childnode.setUserObject(new ToStringWrapper(realcondobj.getAnalyzerObjectState().toLogString(), realcondobj));
+						treeModel.insertNodeInto(childnode, curnode, curnode.getChildCount());
+							
+					} else if (!processedobjlst.contains(realcondobj)){
+						processedobjlst.add(realcondobj);
+						if (realcondobj instanceof AnalyzerEvent){
+							AnalyzerEvent condevent = (AnalyzerEvent)realcondobj;
+							if (!condevent.isContainedPreCond() || 
+									(condevent.getPreCondEventList().size()==1)){
+								addObjectRecursively(condevent, processedobjlst, topobjlst, treeModel, curnode);
+							} else {
+								DefaultMutableTreeNode childnode = new DefaultMutableTreeNode();
+								childnode.setUserObject(new ToStringWrapper(condevent.getDisplayTitle(), condevent));
+								treeModel.insertNodeInto(childnode, curnode, curnode.getChildCount());
+									
+								topobjlst.add(condevent);
+							}
+						} else{
+							addObjectRecursively(realcondobj, processedobjlst, topobjlst, treeModel, curnode);							
 						}
 					}
-				} // if
-			} // if
-		} // while
-	}
+				} // for
+			} // if event contained precondition
+		} // if anaobj is analyzerevent		
+	} // addObjectRecursively
 }

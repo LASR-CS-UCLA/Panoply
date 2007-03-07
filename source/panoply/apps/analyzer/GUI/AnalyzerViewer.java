@@ -198,6 +198,7 @@ public class AnalyzerViewer extends JDialog {
 		statTabbedPane.addTab("", eventinstancepanel);
 		statTabbedPane.setTabComponentAt(statTabbedPane.getTabCount()-1, new ButtonTabComponent("Search", this, eventinstancepanel));
 		eventinstancepanel.updateEventInstanceTree(logProcessor.getLogDescriptorList(), eventMask);	
+		statTabbedPane.setSelectedComponent(eventinstancepanel);
 	}
 	
 	public void traceEvent(PanoplyAnalyzerEvent anaevent){
@@ -227,6 +228,7 @@ public class AnalyzerViewer extends JDialog {
 		statTabbedPane.addTab("", eventtracepanel);
 		statTabbedPane.setTabComponentAt(statTabbedPane.getTabCount()-1, new ButtonTabComponent("Trace", this, eventtracepanel));
 		eventtracepanel.updateEventInstanceTree(anaevent);
+		statTabbedPane.setSelectedComponent(eventtracepanel);
 	}
 	
 	public class SearchBoxItemListener implements ItemListener{
