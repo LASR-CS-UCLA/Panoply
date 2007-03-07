@@ -104,7 +104,7 @@ public class DiscoveryManager extends EventSender implements Runnable {
 				if(dm.sif.isBound &&  hasroute  && !paused && routeavail) {
                     if(!hasconnection) { //transition from disconnected to connected
 						if(Debug.on) Debug.println("DiscoveryManager: Acquired connectivity.");
-                        sendMyEvent(new ConnectivityUpdate(new EventSubType(EventSubType.SUCCESS)));
+                        sendMyEvent(new ConnectivityUpdate(new EventSubType(EventSubType.SUCCESS),true));
 						count = 0;
 						hasconnection = true;
                         //stop();
@@ -125,7 +125,7 @@ public class DiscoveryManager extends EventSender implements Runnable {
                     if(dm.findconnections && !paused) { 
                         
                         if(Debug.on) Debug.println("DiscoveryManager: requesting connectivity update");
-                        sendMyEvent(new ConnectivityUpdate(new EventSubType(EventSubType.REQUEST),count++));
+                        sendMyEvent(new ConnectivityUpdate(new EventSubType(EventSubType.REQUEST),count++,false));
                         start(DiscoveryControl.PHY);
                     }
 					
@@ -141,12 +141,12 @@ public class DiscoveryManager extends EventSender implements Runnable {
     
     public void pause(int flags) {
         paused = true;
-        stop(flags);
+        //stop(flags);
     }
     
     public void unpause(int flags) {
         paused = false;
-        start(flags);
+        //start(flags);
         
     }
 
