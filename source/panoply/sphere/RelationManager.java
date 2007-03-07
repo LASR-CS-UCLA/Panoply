@@ -404,6 +404,8 @@ public class RelationManager extends EventReceiver implements Runnable {
 					if (Debug.on) {
 						de.dumpPath();
 						de.dumpAddress();
+						Debug.println("DirectedEvent",Debug.INFO,"Attachment is " + de.attachment +","+ ((Event) de.attachment).getUserType());
+						
 					}
 //					TODO: remove this
 					
@@ -892,9 +894,11 @@ class ConnectThread implements Runnable {
 				SphereID destID = sh.getSphereid();
                 
 				if(Debug.on) Debug.println("ConnectThread", Debug.INFO, "target SID is " + destID);
+				if(Debug.on) Debug.println("ConnectThread", Debug.INFO, "trying to get Negotiation Lock for " + destID);
 				synchronized(negLock) {
+					if(Debug.on) Debug.println("ConnectThread", Debug.INFO, "got Negotiation Lock for " + destID);
 					if(PolicyManager.currentlyNegotiatingWith(destID)) {
-						Debug.println("ConnectThread",Debug.INFO,"Discontinuing ConnectThread to " + destID + " due to competing negotiation session");
+						Debug.println("ConnectThread",Debug.INFO,"Discontinuing ConnectThread to " + destID + " due to competing Negotiation session");
 						//rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
 						//		EventSubType.FAILURE));
 						try {
@@ -906,8 +910,10 @@ class ConnectThread implements Runnable {
 						}
 						return;
 					}
-                    else
-                        PolicyManager.setNegotiationIntent(destID);
+                    else {
+						if(Debug.on) Debug.println("ConnectThread", Debug.INFO, "Set Negotiation intent for " + destID);
+						PolicyManager.setNegotiationIntent(destID);
+                    }
                 }//end of synchronized portion
 
 				boolean finishedNegotiation = false;
@@ -919,16 +925,18 @@ class ConnectThread implements Runnable {
 						assert(rm!=null);
 						assert(rm.sm!=null);
 						assert(rm.sm.policymanager!=null);
+						if(Debug.on) Debug.println("ConnectThread", Debug.INFO, "Preparing Negotiation query for " + destID);
 						je_query = rm.sm.policymanager.prepare(je_query, destID);
 					} catch (Exception e) {
 						e.printStackTrace();
 					}
 					// Sending JOIN request
+					if(Debug.on) Debug.println("ConnectThread", Debug.INFO, "Sending Negotiation query to " + destID);
 					oos.writeObject(je_query);
 					oos.flush();
 					if (Debug.on)
 						Debug.println("ConnectThread", Debug.EXTRAINFO,
-						"Written out join object");
+						"Written out Negotiation join object");
 					Event ob = null;
 					try { 
 						ob = (Event) ois.readObject();

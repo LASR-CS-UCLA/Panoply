@@ -176,15 +176,15 @@ public class Doorman extends EventReceiver implements Runnable {
 										" Got join request for "
 												+ target);
 							// are we connected and configured?
-							if (!target.networkName().equals("none")
-									&& !target.networkName().equals("")) {
-								if (!(sif.hasRoute() && sif.routeAvailable())) {
+							if ((!target.networkName().equals("none")
+									&& !target.networkName().equals(""))) {
+								if (!(sif.hasRoute() && sif.routeAvailable()) || target.getForceConfig()) {
 									tryingToConnect = true;
 									if(Debug.on) Debug.println("Doorman", Debug.INFO,
 											"Interface not connected.");
 									// System.out.println("Pausing discovery in
 									// Doorman");
-									// discmgr.pause(DiscoveryControl.PHY);
+									discmgr.pause(DiscoveryControl.PHY);
 									// //pause discovery since we're attempting
 									// to join a network
 									if(Debug.on) Debug.println("Doorman", Debug.INFO,
@@ -333,6 +333,11 @@ public class Doorman extends EventReceiver implements Runnable {
 											sif.setLinkLocal(nif.getDisplayName());
 											rebindESI();
 											sm.rebind();
+											if(target.networkMode()!=Network.INFRASTRUCTURE) {
+												//we're now configured to interact in ad hoc mode, send
+												//a connectivity update
+												sendMyEvent(new ConnectivityUpdate(new EventSubType(EventSubType.SUCCESS),false));
+											}
 											//PUBLISH An event to allow interested apps to know
 											//we're link local (and ad hoc?)
 											
@@ -345,8 +350,8 @@ public class Doorman extends EventReceiver implements Runnable {
 													Debug.DETAIL,
 													"Would have started DHCP");
 									} //end of if(configure) block
-								
-								}
+									discmgr.unpause(DiscoveryControl.PHY);
+								}//not connected or forcing connectivity attempt
 							} //end of 802.11 connectivity management
 							
                             // Send an event to launch applications in the context of the current network

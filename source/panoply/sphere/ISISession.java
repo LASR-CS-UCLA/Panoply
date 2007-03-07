@@ -184,7 +184,6 @@ public class ISISession extends EventSender implements Runnable {
 						Debug.println("ISISession",Debug.INFO,"Updating relation " + sock.getInetAddress().getHostAddress());
 					// Signal Policy Manager to update relation info
 					sm.policymanager.updateRelation(sid, MemberEvent.CHILD, 0);
-					Debug.println("ISISession",Debug.INFO,"Finished " + sock.getInetAddress().getHostAddress());
 				}
 				else
 				{

@@ -42,7 +42,6 @@ public class IfController {
     }
    
 	public static IfController getIfController(String device) {
-		System.out.println("Calling IfController getIfController on " + device);
 		IfController ifc = ifcontrollers.get(device);
 		if(ifc==null) 
 			ifc = new IfController(device);

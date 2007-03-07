@@ -62,6 +62,7 @@ public abstract class SphereApp extends EventReceiver {
 		return super.sendMyEvent(sendEvent, condEvent);		
 	}
 	
+	
 	/**
 	 * Send an event (that IS created by this class) out/up to the sphere and log it
 	 * Right now it acts exactly same way as sendMyEvent since both will flush anyway
@@ -70,6 +71,11 @@ public abstract class SphereApp extends EventReceiver {
 	public void sendMyEventAndFlush (Event event) {
 		sendMyEvent(event);
 	}
+	
+	public boolean mayEnterRescueMode() {
+		return true;
+	}
+	
 	
 	public void shutdownSphere () {
 		localsphere.shutdown();
@@ -125,6 +131,9 @@ public abstract class SphereApp extends EventReceiver {
 		assert(appID!=null);
 		return appID;
 	}
+	
+	
+	
 	 //provide default implementations to satisfy EventReceiver interface
 	 //these should not be called
 	 public int [] getEventInterest() { return null; }

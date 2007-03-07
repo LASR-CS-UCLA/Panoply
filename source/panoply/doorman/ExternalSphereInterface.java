@@ -128,7 +128,7 @@ public class ExternalSphereInterface extends DefaultAnalyzerObject implements Ru
 					sm.netif.updateNif();
 					esinet.setGateway(sm.netif.ourip);
 					esinet.setPort(SpherePrefs.getIntProperty("ESIPort",1066));
-					if(Debug.on) Debug.println("ExternalSphereInterface",Debug.INFO,"Rebinding to " + esinet.getGateway()+":"+esinet.getPort());
+					if(Debug.on) Debug.println("ExternalSphereInterface",Debug.INFO,"Attempting rebind to " + esinet.getGateway()+":"+esinet.getPort());
 					
 					ss = bindServerSocket(ssfactory, esinet.getPort(),10,esinet.getGateway());
 					if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
@@ -139,6 +139,7 @@ public class ExternalSphereInterface extends DefaultAnalyzerObject implements Ru
 					
 					esinet.setPort(ss.getLocalPort());
 					port = ss.getLocalPort();
+					if(Debug.on) Debug.println("ExternalSphereInterface",Debug.INFO,"Rebind to " + esinet.getGateway()+":"+esinet.getPort());
 					//sm.setEsi(this);
 					sm.esibound = true;
 					lastBindTime = System.currentTimeMillis();		

@@ -268,6 +268,7 @@ public class EventProcessor extends DefaultAnalyzerObject implements Runnable, A
                     continue; 
                 }
                 else { 
+					
                     //break loops by setting a sphereID history for the event
 					if(event.getTypeVal()<0)  {
 						if(Debug.on) Debug.println("EventProcessor",Debug.WARNING,"Recvd. UNDEFINED event!!! Tossing.");

@@ -320,6 +320,10 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
         }
     }
 	
+	public boolean mayEnterRescueMode() {
+		return true;
+	}
+	
 	//Events for this application are written out over our ObjectOutputStream
 	/*public void queueEvent(Event evt) {
 		
@@ -409,6 +413,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 			}
 		}
 	}*/
+	
 	public int [] getEventInterest() {
 		//if(Debug.on) Debug.println("SphereAppChannel: called aggregate getEventInterest");
 		int numints=0;
@@ -479,5 +484,6 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 	public int getType() {
 		return EventReceiver.APPLICATION;
 	}
+	
 	 
 }

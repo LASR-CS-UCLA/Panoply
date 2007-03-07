@@ -176,8 +176,10 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
 						
 					}
                     if(val == null) { //return "no such state"
+			            if(Debug.on) Debug.println("SphereState",Debug.INFO,"no value found");
 						//continue;
                     } else { //we found the state, return it to the requester
+						if(Debug.on) Debug.println("SphereState",Debug.INFO,"Queuing response " + val);
                         sphereMgr.queueEvent(StateEvent.generateStateResponse(evt,new String[]{key,val}));
                         //continue;
                     }

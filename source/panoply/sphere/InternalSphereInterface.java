@@ -240,10 +240,12 @@ public class InternalSphereInterface extends DefaultAnalyzerObject implements Ru
 					sm.netif.updateNif();
 					isinet.setGateway(sm.netif.ourip);
 					isinet.setPort(SpherePrefs.getIntProperty("ISIPort",1067));
-					if(Debug.on) Debug.println("InternalSphereInterface",Debug.INFO,"Rebinding to " + isinet.getGateway()+":"+isinet.getPort());
+					if(Debug.on) Debug.println("InternalSphereInterface",Debug.INFO,"Attempting rebinding to " + isinet.getGateway()+":"+isinet.getPort());
 					ss = bindServerSocket(ssfactory, isinet.getPort(),10,isinet.getGateway());
 						isinet.setPort(ss.getLocalPort());
 						port = ss.getLocalPort();
+						
+						if(Debug.on) Debug.println("InternalSphereInterface",Debug.INFO,"Rebind to " + isinet.getGateway()+":"+isinet.getPort());
 						//sm.setEsi(this);
 						//sm.esibound = true;
 						

@@ -9,7 +9,6 @@ package panoply.doorman.advertising;
 import java.util.*;
 
 import panoply.doorman.*;
-import panoply.event.ConnectivityUpdate;
 import panoply.event.*;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;

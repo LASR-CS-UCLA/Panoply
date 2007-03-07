@@ -21,7 +21,7 @@ public class Network implements Serializable {
     public static final int DEFAULT_CHANNEL = 1;    // Temporary placeholder for channel to associate with in an ad hoc network
 	
     int networktype = SPHERE; 
-    
+    boolean forceConfig = false;
 	int channel = 0;
     int port = 0;//port used to access Sphere
     String networkname = "";
@@ -436,5 +436,12 @@ public class Network implements Serializable {
 	
 	public byte[] getKey() {
 		return key;
+	}
+	
+	public void setForceConfig(boolean conf) {
+		forceConfig = conf;
+	}
+	public boolean getForceConfig() {
+		return forceConfig;
 	}
 }

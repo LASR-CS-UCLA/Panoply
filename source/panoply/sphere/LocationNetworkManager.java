@@ -9,6 +9,7 @@ import java.net.UnknownHostException;
 import java.util.Date;
 import java.util.Enumeration;
 import java.util.Hashtable;
+import java.util.Set;
 import java.util.StringTokenizer;
 import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
@@ -42,6 +43,8 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
     Network selectedNetwork = null;
     final long timeFromLastNetworkSelection = 20000;    // Time window within which a user selected network will be active,
                                                         // and the user will not be promted for another choice.
+	final long rescueThreshold = 30000; //# of ms to wait for rescue operations
+	final long infraJoinThreshold = 30000;
     long lastNetworkSelectionTime = 0;
     
     public LocationNetworkManager(SphereManager sm) {
@@ -58,7 +61,7 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
     }
     
     public int[] getEventInterest() {
-        return new int[] {EventType.LOCATION, EventType.EXTERNAL}; 
+        return new int[] {EventType.LOCATION, EventType.CONNECTIVITY}; 
     }
     
     public String[] getUserInterest() {
@@ -77,6 +80,10 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
         Event evt;
         sendMyEvent(new RegistryEvent(this));
 		boolean triggeredAdhoc = false;
+		boolean triggeredRendezvousRescue = false;
+		long rescueInitTime = -1;
+		long infraJoinTime = -1;
+		
         if(Debug.on) Debug.println("LocationNetworkManager",Debug.INFO,"Starting");
         while (!shutdown) {
             synchronized(eventQueue) {
@@ -99,7 +106,7 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
                     			&& sm.semanticlocationmapper.isDefaultDB(locinfo[2]);
                         if(Debug.on) Debug.println("LocationNetworkManager",Debug.INFO,"Got Location Update: " 
                         		+ locinfo[0]+","+locinfo[1]+","+locinfo[3]+",defaultdb="+defaultdb);
-                        if(joining) {
+						if(joining && notRescuing(rescueInitTime)) {
 							if(Debug.on) Debug.println("LocationNetworkManager",Debug.DETAIL, "Constructing join event");
 
                             Network net = null;
@@ -125,6 +132,7 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
                                 }
                             } else net = selectedNetwork;
                             if(net!=null) { 
+								System.out.println("Creating join event for infrastructure network " + net);
 								JoinEvent je = new JoinEvent(net);
 								if(Debug.on) Debug.println("LocationNetworkManager", Debug.DETAIL, "Generating Join Event for " + net);
 								if(locinfo[1] != null && locinfo[1].equals("UCLAWLAN")) 
@@ -133,36 +141,63 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
 								sendMyEvent(je, evt);
 								//	if(locinfo[1].equals("CSD")) new CSDAuthenticator();
 								joining = false;
+								triggeredRendezvousRescue = false;
+								infraJoinTime = System.currentTimeMillis();
                             }
+                        } else { //not joining
+							Hashtable WiFiSSIDs = ((LocationEvent) evt).getObservations();
+							Hashtable WiFiModes = ((LocationEvent) evt).getModes();
+							if(WiFiSSIDs.containsValue("prendezvous")) {
+								for(String k : (Set<String>) WiFiSSIDs.keySet()) {
+									if(WiFiSSIDs.get(k).equals("prendezvous")) {
+										Boolean isInfra = (Boolean) WiFiModes.get(k);
+										//System.out.println("Found network " + WiFiSSIDs.get(k) + " isInfra: " + isInfra);
+										if(!triggeredRendezvousRescue) {
+											//have we asked apps if we can rescue?
+											//NO: ask applications if we can trigger rendezvous rescue mode
+											if(mayEnterRescueMode(infraJoinTime)) {
+												System.out.println("************************Triggering rescue mode");
+												//RescueCoordinator rc = new RescueCoordinator();
+												triggerRendezvousMode(evt, true);
+												triggeredRendezvousRescue = true;
+												rescueInitTime = System.currentTimeMillis();
+											}
+											//YES: see if applications have agreed to allow rendezvous rescue mode
+											//if so, trigger rendezvous rescue mode
+												//others may as well?
+											//if not, continue
+											
+										}
+									}
+								}
+							}
+							
                         }
-                    } else if(evt.getTypeVal() == EventType.EXTERNAL && evt.getSubTypeVal() == EventSubType.UPDATE) {
+                    } else if(evt.getTypeVal() == EventType.CONNECTIVITY && evt.getSubTypeVal() == EventSubType.UPDATE) {
                         //respond to Connectivity Updates
                         
                         if(!(evt instanceof ConnectivityUpdate)) continue;
                         
                         //we got a SUCCESS, so stop join attempts
-                        if(((EventSubType) evt.attachment).val == EventSubType.SUCCESS) { 
+						ConnectivityUpdate cu = (ConnectivityUpdate) evt;
+                        if(((EventSubType) evt.attachment).val == EventSubType.SUCCESS && cu.isInfrastructure()) { 
                         	joining = false;
 							triggeredAdhoc = false;
-                        	if(Debug.on) Debug.println("LocationNetworkManager",Debug.INFO,"Got a SUCCESS connectivity update");
+                        	if(Debug.on) Debug.println("LocationNetworkManager",Debug.INFO,"Connected to infrastructure!");
                         }
                         //we're looking, so find a network
                         else if(((EventSubType)evt.attachment).val == EventSubType.REQUEST) { 
                         	joining = true;
                             if(Debug.on) Debug.println("LocationNetworkManager",Debug.INFO,"Got a REQUEST connectivity update");
-							ConnectivityUpdate cu = (ConnectivityUpdate) evt;
+							
 							int count = cu.getCount();
 							if(count>SpherePrefs.getIntProperty("LocativeNetworkManager.ConnectivityRequestsBeforeAdhoc",5)) {
 								if(!triggeredAdhoc) { //if we're not in ad hoc mode
 										//change to ad hoc mode 
 									//IfController
-									Debug.println("LocativeNetworkManager",Debug.INFO,"Triggered ad hoc mode");
+									Debug.println("LocationNetworkManager",Debug.INFO,"Triggered ad hoc mode, count is : " + count);
 									triggeredAdhoc = true;
-									Network net = new Network(Network.IEEE80211,"prendezvous");
-									net.setDHCP(false);
-									net.setisInfrastructure(false);
-									JoinEvent je = new JoinEvent(net);
-									sendMyEvent(je, evt);
+									triggerRendezvousMode(evt,false);
 								}
 							}
 							
@@ -173,6 +208,30 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
         } //not killed
     } //end of run
 
+	boolean mayEnterRescueMode(long joinTime) {
+		boolean samAllows = sm.sam.mayEnterRescueMode();
+		if(!samAllows) return false;
+		long time = System.currentTimeMillis();
+		if(time-joinTime>infraJoinThreshold) return true;
+		return false;
+	}
+	
+	boolean notRescuing(long rescueTime) {
+		if(rescueTime==-1) return true;
+		long time = System.currentTimeMillis();
+		if(time-rescueTime>rescueThreshold) return true;
+		return false;
+	}
+	
+	void triggerRendezvousMode(Event evt, boolean force) {
+		Network net = new Network(Network.IEEE80211,"prendezvous");
+		net.setDHCP(false);
+		net.setisInfrastructure(false);
+		net.setForceConfig(force);
+		JoinEvent je = new JoinEvent(net);
+		sendMyEvent(je, evt);
+	}
+	
     Network checkVouchersForNetwork(Hashtable observations, Hashtable modes) {
         Enumeration macs = observations.keys();//NPE if observations is null
         Vector<Network> nets = new Vector<Network>(0,1);

@@ -41,7 +41,7 @@ public class JoinManager extends DefaultAnalyzerObject{
     SSLSocketFactory sf;
     SSLContext sslctx;
     SphereManager sm;
-    Vector outstandingJoins = new Vector(10);
+    Vector<Network> outstandingJoins = new Vector<Network>(10);
 	
     public JoinManager(Doorman dm, SphereManager sm) {
         this.dm = dm;
@@ -108,19 +108,19 @@ public class JoinManager extends DefaultAnalyzerObject{
 		
 		if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"JoinThread: connected to " + sh.getExternal());
         sock.setUseClientMode(true);
-        
+		if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"JoinThread: set use client mode " + sh.getExternal());
         sock.startHandshake();
-            
+		if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"JoinThread: handshake with " + sh.getExternal());
         ois = new ObjectInputStream(sock.getInputStream());
         oos = new ObjectOutputStream(sock.getOutputStream());
-        
+		if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"JoinThread: Got streams for " + sh.getExternal());
         try {
         		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(je_query, this, null, anaEvent);
                 oos.writeObject(je_query);
-                
+				if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"JoinThread: Wrote object out, attempting to read from " + sh.getExternal());        
                 je_resp = (JoinEvent) ois.readObject();
                 if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(je_resp, ois, this, je_query);
-                
+			
                 if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"completed SSL handshake with ESI @ " + sh.getExternal());
 
                 //send an event to our sphere manager indicating a successful sphere connection
@@ -128,6 +128,10 @@ public class JoinManager extends DefaultAnalyzerObject{
 				
 				//make sure these are consistent
 				//TODO: clean this up - kfe
+				System.out.println(sh.getExternal());
+				System.out.println(je_resp);
+				System.out.println(je_resp.getNetwork());
+				System.out.println(je_resp.getNetwork().networkName());
 				sh.getExternal().setNetworkName(je_resp.getNetwork().networkName());
 				
 				if(Debug.on) Debug.println("JoinManager",Debug.INFO,"	 info " + je_resp.getNetwork());
@@ -235,8 +239,11 @@ public class JoinManager extends DefaultAnalyzerObject{
 	
 	public void addOutstandingJoin(Network net) {
 		synchronized(outstandingJoins) {
+			if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"Adding outstanding join for " + net);
 			outstandingJoins.add(net); //register the network as an outstanding join
 		}
+		for(Network network : outstandingJoins)
+			if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"Outstanding joins contains " + network);
 	}
 	
 	public void removeOutstandingJoin(Network net) {
@@ -246,6 +253,8 @@ public class JoinManager extends DefaultAnalyzerObject{
 				if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"remove succeeded");
 				else if(Debug.on) Debug.println("JoinManager",Debug.INFO,"remove failed");
 		}
+		for(Network network : outstandingJoins)
+			if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"Outstanding joins contains " + network);
 		
 	}
 	

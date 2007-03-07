@@ -42,6 +42,7 @@ public class SphereManager extends EventReceiver implements Runnable {
 	
     SphereAppInterface sai;
 	public SphereState ss;
+	public SphereAppManager sam;
     static SphereManager spheremanager; //my handle to myself
 	Thread eventprocessorthread;
 	Thread saithread;
