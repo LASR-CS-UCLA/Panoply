@@ -13,6 +13,10 @@ public class PanoplyLogDescriptorList {
 	public PanoplyLogDescriptorList() {
 		logDescriptorList = new HashMap<String, PanoplyLogDescriptor>();
 	}
+	
+	public PanoplyLogDescriptor findDescriptor(String vmid){
+		return logDescriptorList.get(vmid);
+	}
 
 	public void addLogDescriptor(PanoplyLogDescriptor ld) {
 		if (ld == null)
