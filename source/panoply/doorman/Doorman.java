@@ -222,7 +222,7 @@ public class Doorman extends EventReceiver implements Runnable {
 																+ target.networkName());
 											WiFiController wf = new WiFiController(
 													nif.getDisplayName());
-											wf.SetWiFiParameters("foo");
+											wf.SetWiFiParameters("off");
 											if(target.networkMode()==Network.INFRASTRUCTURE)
 												wf.setMode(WiFiController.MANAGED); // 0 is managed
 											else {
@@ -287,9 +287,11 @@ public class Doorman extends EventReceiver implements Runnable {
 												WiFiController wf = new WiFiController(
 														nif.getDisplayName());
 												wf.setMode(WiFiController.ADHOC);
-												wf.setChan(1);
 												wf.SetWiFiParameters("prendezvous");
-	
+												wf.setChan(1);
+												try { Thread.sleep(300); }catch (InterruptedException ie) {}
+												wf.setChan(2);
+												
 												if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessed(
 														PanoplyAnalyzerEventTypes.PANOPLY_WIFI_SETUP_PANOPLY,	// analyzerEventInterface
 														this, 			// sender
