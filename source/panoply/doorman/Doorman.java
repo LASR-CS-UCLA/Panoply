@@ -39,8 +39,8 @@ public class Doorman extends EventReceiver implements Runnable {
 	boolean tryingToConnect = false;
 	boolean dhcpsuccessful = true;
 	long dhcptries = 0;
-	static long DHCPTRYTHRESHOLD = 4;
-	static long DHCPTIMEOUT = 15000;
+	static long DHCPTRYTHRESHOLD = 3;
+	static long DHCPTIMEOUT = 20000;
 
 	/**
 	 * Doorman() starts the Doorman, and associated modules including the
@@ -266,18 +266,7 @@ public class Doorman extends EventReceiver implements Runnable {
 											);
 									
 									if (configure) {
-										
-										// If there is an assocatiated network
-										// authenticator, execute it.
-										Runnable auth = je.getAuthenticator();
-										if (auth != null) {
-											if (Debug.on)
-												Debug.println("Doorman",
-														Debug.INFO, "Starting Authenticator");
-											(new Thread(
-													auth,
-													auth.getClass().getCanonicalName())).start(); //TODO: encapsulate this
-										}
+														
 										// try to get an address
 										if(target.answersDHCP()) {
 											if (Debug.on)
@@ -299,7 +288,7 @@ public class Doorman extends EventReceiver implements Runnable {
 														nif.getDisplayName());
 												wf.setMode(WiFiController.ADHOC);
 												wf.setChan(1);
-												wf.SetWiFiParameters("panoply");
+												wf.SetWiFiParameters("prendezvous");
 	
 												if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessed(
 														PanoplyAnalyzerEventTypes.PANOPLY_WIFI_SETUP_PANOPLY,	// analyzerEventInterface
@@ -308,7 +297,7 @@ public class Doorman extends EventReceiver implements Runnable {
 														je				// condition causer
 														);
 												
-												// discmgr.unpause(DiscoveryControl.PHY);
+												discmgr.unpause(DiscoveryControl.PHY);
 												tryingToConnect = false;
 												continue;
 											}
@@ -321,6 +310,19 @@ public class Doorman extends EventReceiver implements Runnable {
 											discmgr.changeToAggressive();
 											rebindESI();
 											sm.rebind();
+										
+//											 If there is an assocatiated network
+											// authenticator, execute it.
+											Runnable auth = je.getAuthenticator();
+											if (auth != null) {
+												if (Debug.on)
+													Debug.println("Doorman",
+															Debug.INFO, "Starting Authenticator");
+												(new Thread(
+														auth,
+														auth.getClass().getCanonicalName())).start(); //TODO: encapsulate this
+											}
+											
 											
 											if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessed(
 													PanoplyAnalyzerEventTypes.PANOPLY_DHCP_SUCCEED,	// analyzerEventInterface
