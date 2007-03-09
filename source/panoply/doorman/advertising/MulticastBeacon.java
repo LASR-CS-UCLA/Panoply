@@ -95,9 +95,10 @@ public class MulticastBeacon extends DefaultAnalyzerObject implements Advertisem
 		
         DatagramPacket send = new DatagramPacket(buf, buf.length, group, MC_SPHERE_PORT);
 		try  {
-			s.joinGroup(group);
+			if(!s.isBound())
+				s.joinGroup(group);
 			s.send(send);
-			s.leaveGroup(group);
+			//s.leaveGroup(group);
 			Thread.sleep(1000);	
 		} catch (IOException e)  {
 			Debug.println("MulticastBeacon",Debug.INFO,e.getMessage());

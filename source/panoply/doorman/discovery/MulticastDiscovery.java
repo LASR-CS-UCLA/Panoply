@@ -50,8 +50,9 @@ public class MulticastDiscovery extends EventSender implements DiscoveryInterfac
 			
             while(running) {
                 try  {
-					if(!s.isBound())
+					//if(!s.isBound())
 						try {
+						
 							s.joinGroup(group);
 							} catch (IOException ie) {
 								ie.printStackTrace();
