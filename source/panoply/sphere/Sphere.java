@@ -204,7 +204,7 @@ public class Sphere extends EventReceiver {
 
 		}
 		
-		if(SpherePrefs.getProperty(LogProvider.ANALYZER_LOG_PROVIDER_TAG,"OFF").equals("ON")) {
+		if(SpherePrefs.getProperty(PanoplyPreferenceTag.ANALYZER_LOG_PROVIDER,"OFF").equals("ON")) {
 			System.out.println("Launching "+LogProvider.class.getCanonicalName()+" app");
 			ApplicationLoader.launchApplication(LogProvider.class.getCanonicalName());
 		} else {

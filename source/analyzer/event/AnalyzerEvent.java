@@ -422,7 +422,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	 * @see analyzer.AnalyzerObject#getDisplayTitle()
 	 */
 	public String getDisplayTitle(){
-		return getEventTitle();
+		return getEventLongTitle();
 	}
 	
 	public String getEventTitle(){

@@ -18,7 +18,7 @@ import analyzer.log.*;
  * Panel to diplay tree of events
  *
  */
-public class EventTreePanel extends JPanel implements ActionListener{
+public class EventTreePanel extends JPanel implements ActionListener, MouseListener{
 	public static final String EMPTY_EVENT_ROOT_NODE = "0 event";
 	JTree eventTree = null;
 	AnalyzerViewer parentDialog = null;		// back pointer to the parent dialog
@@ -35,6 +35,7 @@ public class EventTreePanel extends JPanel implements ActionListener{
 		eventTreeScrollPane.setSize(parentDialog.getStatTabbedPane().getWidth()-40, parentDialog.getStatTabbedPane().getHeight()-40);
 		add(eventTreeScrollPane);
 		eventTree.addTreeSelectionListener(new EventTreeSelectionListener());
+		eventTree.addMouseListener(this);
 	}
 	
 	void eventTreeSelectionChanged(TreePath treepath){
@@ -57,6 +58,13 @@ public class EventTreePanel extends JPanel implements ActionListener{
 		}
 	}
 	
+	
+	/* (non-Javadoc)
+	 * @see java.awt.event.ActionListener#actionPerformed(java.awt.event.ActionEvent)
+	 * 
+	 * Command:
+	 * 		Trace command
+	 */
 	public void actionPerformed(ActionEvent e) {
 		if ((eventTree==null) || (eventTree.getSelectionPath()==null)) return;
 		DefaultMutableTreeNode node = (DefaultMutableTreeNode) eventTree.getSelectionPath().getLastPathComponent();
@@ -71,6 +79,34 @@ public class EventTreePanel extends JPanel implements ActionListener{
 			}					
 		}
 	}
+
+	public void mouseClicked(MouseEvent e) {
+		// TODO Auto-generated method stub
+		if (e.getClickCount()==2) {
+			System.out.println("Double click");
+			System.out.println(e.getComponent()+ " - " + e.getSource());
+		}
+	}
+
+	public void mouseEntered(MouseEvent e) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	public void mouseExited(MouseEvent e) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	public void mousePressed(MouseEvent e) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	public void mouseReleased(MouseEvent e) {
+		// TODO Auto-generated method stub
+		
+	}	
 	
 	public class EventTreeSelectionListener implements TreeSelectionListener{
 		public void valueChanged(TreeSelectionEvent e){

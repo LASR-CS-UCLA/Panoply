@@ -52,6 +52,7 @@ public class LogViewerFrame extends JFrame implements ItemListener {
 	// 		analyzeLogButton;
 	String[] buttonTitle = {"Change Dir", 
 							"Refresh", 
+							"Select All",
 							"Add Log", 
 							"Add Fragment",
 							"Remove",
@@ -59,6 +60,7 @@ public class LogViewerFrame extends JFrame implements ItemListener {
 							};
 	String[] buttonCommand = {"ChangeLogDirCmd",
 								"RefreshLogDirCmd",
+								"SelectAllCmd",
 								"AddLogFileCmd",
 								"AddLogFragCmd",
 								"RemoveSelectedLogCmd",
@@ -341,6 +343,12 @@ public class LogViewerFrame extends JFrame implements ItemListener {
 		updateSelectedLogList(logDescriptorList, selectedLogDescriptorList);
 		updateSelectedLogTree(selectedLogDescriptorList, selectedLogTree);		
 	}
+	
+	public void selectAllCommand(ActionEvent event){
+		if (logFileWrapperList.getModel().getSize()>0){
+			logFileWrapperList.setSelectionInterval(0, logFileWrapperList.getModel().getSize()-1);
+		}
+	}
 
 	public void addLogFileCommand(ActionEvent event) {
 		Object[] wrapperArray = logFileWrapperList.getSelectedValues();
@@ -417,12 +425,14 @@ public class LogViewerFrame extends JFrame implements ItemListener {
 			} else if (buttonCommand[1].equals(event.getActionCommand())) {
 				refreshLogFileCommand(event);
 			} else if (buttonCommand[2].equals(event.getActionCommand())) {
-				addLogFileCommand(event);
+				selectAllCommand(event);
 			} else if (buttonCommand[3].equals(event.getActionCommand())) {
-				addLogFragmentCommand(event);
+				addLogFileCommand(event);
 			} else if (buttonCommand[4].equals(event.getActionCommand())) {
-				removeSelectedLogCommand(event);
+				addLogFragmentCommand(event);
 			} else if (buttonCommand[5].equals(event.getActionCommand())) {
+				removeSelectedLogCommand(event);
+			} else if (buttonCommand[6].equals(event.getActionCommand())) {
 				analyzeSelectedLogCommand(event);
 			}
 		}

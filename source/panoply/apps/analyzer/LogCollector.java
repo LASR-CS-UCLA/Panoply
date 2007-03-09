@@ -14,9 +14,6 @@ public class LogCollector extends SphereApp implements Runnable {
 	String[] commands = { "listremote", "transferentry", "numlogrequest",
 			"help" };
 	public final static String ANALYZER_LOG_COLLECTOR_EVENT = "analyzer-log-collector";
-	public final static String COLLECTED_LOG_DIR_STRING_TAG = "CollectedLogDir";
-	public final static String ANALYZER_LOG_COLLECTOR_ADDRESS_TAG = "AnalyzerLogCollectorAddress";
-	public final static String DEFAULT_COLLECTED_LOG_DIR = "LogCenter";
 	public final static String DEFAULT_COLLECTED_LOG_DIR_FILE_MARKER_NAME = "log-donoterase";
 	public final static long DEFAULT_MAX_NUM_ENTRY_TO_TRANSFER = 2000;
 	public final static long DEFAULT_MAX_NUM_LOG_FILE_REQUEST = 10;
@@ -47,7 +44,7 @@ public class LogCollector extends SphereApp implements Runnable {
 		setSphereApp(this);
 		setAppName(ModuleName);
 		collectedLogDirName = SpherePrefs.getProperty(
-				COLLECTED_LOG_DIR_STRING_TAG, DEFAULT_COLLECTED_LOG_DIR);
+				PanoplyPreferenceTag.COLLECTED_LOG_DIR_STRING, PanoplyPreferenceTag.DEFAULT_COLLECTED_LOG_DIR);
 		maxNumEntryToTransfer = DEFAULT_MAX_NUM_ENTRY_TO_TRANSFER;
 		maxNumLogFileRequest = DEFAULT_MAX_NUM_LOG_FILE_REQUEST;
 		File parentDBDir = new File(collectedLogDirName);

@@ -19,8 +19,6 @@ import panoply.utils.debug.Debug;
 
 public class LogProvider extends SphereApp implements Runnable {
 	public final static String ModuleName = "LogProvider";
-	public final static String ANALYZER_LOG_PROVIDER_TAG = "AnalyzerLogProvider";
-	public static String DEFAULT_LOG_COLLECTER_ADDRESS = "131.179.192.115:1066";
 	public String logCollectorAddress;
 	protected long lastCollectorBeacon;
 	LinkedBlockingQueue eventQueue;
@@ -29,8 +27,8 @@ public class LogProvider extends SphereApp implements Runnable {
 		eventQueue = new LinkedBlockingQueue();
 		lastCollectorBeacon = 0;
 		logCollectorAddress = SpherePrefs.getProperty(
-				LogCollector.ANALYZER_LOG_COLLECTOR_ADDRESS_TAG,
-				DEFAULT_LOG_COLLECTER_ADDRESS);
+				PanoplyPreferenceTag.ANALYZER_LOG_COLLECTOR_ADDRESS,
+				PanoplyPreferenceTag.DEFAULT_LOG_COLLECTER_ADDRESS);
 		if (logCollectorAddress != null) {
 			sendMyEvent(new JoinEvent(new Network(logCollectorAddress)));
 		} else {

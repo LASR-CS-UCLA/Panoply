@@ -66,7 +66,7 @@ public class PanoplyLogger {
 		if (TraceLogger.isActive())
 			return; // already running
 		// is the Logging enable at all?
-		String analyzerlogstat = SpherePrefs.getProperty("AnalyzerLogStatus",
+		String analyzerlogstat = SpherePrefs.getProperty(PanoplyPreferenceTag.ANALYZER_LOG_STATUS,
 				"OFF");
 		if (analyzerlogstat.equalsIgnoreCase("OFF"))
 			return;
