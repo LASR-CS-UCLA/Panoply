@@ -47,13 +47,15 @@ public class MulticastDiscovery extends EventSender implements DiscoveryInterfac
         DatagramPacket recv;
 		DiscoveryEvent de;
         while(!killed) {
-			try {
-			s.joinGroup(group);
-			} catch (IOException ie) {
-				ie.printStackTrace();
-			}
+			
             while(running) {
                 try  {
+					if(!s.isBound())
+						try {
+							s.joinGroup(group);
+							} catch (IOException ie) {
+								ie.printStackTrace();
+							}
 					s.setSoTimeout(3500);
 					buf = new byte[1500];
 			        recv = new DatagramPacket(buf, buf.length);
@@ -65,7 +67,7 @@ public class MulticastDiscovery extends EventSender implements DiscoveryInterfac
 						continue;
 					}
 					//create a DiscoveryEvent (MEMBERSHIP, DISCOVERY)
-					  //Debug.println("MulticastDiscovery",Debug.INFO,"Found " + msg);
+					Debug.println("MulticastDiscovery",Debug.INFO,"Found " + msg);
 					de = new DiscoveryEvent();
 					de.setAttachment(new NetworkMessage(recv));
 					de.setFlags(getFlags());
