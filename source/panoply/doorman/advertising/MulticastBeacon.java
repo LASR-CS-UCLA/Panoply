@@ -97,6 +97,7 @@ public class MulticastBeacon extends DefaultAnalyzerObject implements Advertisem
 		try  {
 			s.joinGroup(group);
 			s.send(send);
+			s.leaveGroup(group);
 			Thread.sleep(1000);
 		} catch (IOException e)  {
 			Debug.println("MulticastBeacon",Debug.INFO,e.getMessage());

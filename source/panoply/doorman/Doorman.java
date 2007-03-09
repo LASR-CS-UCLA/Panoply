@@ -222,8 +222,12 @@ public class Doorman extends EventReceiver implements Runnable {
 																+ target.networkName());
 											WiFiController wf = new WiFiController(
 													nif.getDisplayName());
-											wf.SetWiFiParameters("off");
-											if(target.networkMode()==Network.INFRASTRUCTURE)
+
+											
+	wf.setMode(WiFiController.MANAGED);
+	wf.SetWiFiParameters("foo");
+	try { Thread.sleep(200); } catch (InterruptedException ie) {}
+										if(target.networkMode()==Network.INFRASTRUCTURE)
 												wf.setMode(WiFiController.MANAGED); // 0 is managed
 											else {
 												wf.setMode(WiFiController.ADHOC);
