@@ -32,6 +32,7 @@ public class EventDetailPanel extends JPanel{
         	c.weightx = 0.0;                       //reset to default
         	add(eventTagLabels[i], c);
         	eventFields[i] = new JTextField(10);
+        	eventFields[i].setEditable(false);
         	c.gridwidth = GridBagConstraints.REMAINDER;     //end row
         	c.fill = GridBagConstraints.HORIZONTAL;
         	c.weightx = 1.0;
