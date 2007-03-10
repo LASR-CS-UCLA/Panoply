@@ -28,6 +28,7 @@ public class UCLAWLANAuthenticator extends DefaultAnalyzerObject implements Runn
 	 String tmp;
 	 SphereManager mySM;
 	 static boolean running = false;
+	 
 	 public UCLAWLANAuthenticator(SphereManager sm) {
 		 mySM = sm;
 		 username = SpherePrefs.getProperty("UCLAWLAN.username", "username");
@@ -42,6 +43,11 @@ public class UCLAWLANAuthenticator extends DefaultAnalyzerObject implements Runn
 	 }
 	 
 	 public void run() {
+		 synchronized(this.getClass()) {
+			 if(running) return;
+			 running = true;
+		 }
+		 
 		 Debug.println("UCLAWLANAuthenticator",Debug.INFO,"Running UCLAWLAN authenticator");
 		 if(mySM!=null) {
 			 while(!mySM.hasConnection())
@@ -49,10 +55,12 @@ public class UCLAWLANAuthenticator extends DefaultAnalyzerObject implements Runn
 					 Thread.sleep(500);
 				 } catch (InterruptedException ie) { };
 		 }
+
 		 try {
-			 Thread.sleep(1000);
+			 
+			 
 			 rt = Runtime.getRuntime();
-			if(Debug.on) Debug.print("UCLAWLANAuthenticator",Debug.INFO,"Starting authenticator...");
+			 if(Debug.on) Debug.print("UCLAWLANAuthenticator",Debug.INFO,"Starting authenticator...");
 			 p = rt.exec(command);
 			 //if(Debug.on) Debug.print("UCLAWLANAuthenticator",Debug.INFO,"Destroying authenticator...");
 			// p.destroy();
@@ -72,9 +80,10 @@ public class UCLAWLANAuthenticator extends DefaultAnalyzerObject implements Runn
 	                if(br.ready()) tmp = br.readLine();
 	                else if(bre.ready()) tmp = bre.readLine();
 					if(Debug.on) Debug.print("UCLAWLANAuthenticator",Debug.INFO,tmp);
+					if(tmp.contains("erminated")) break;
 	            }
 			
-			
+			if(tmp.contains("erminated")) break;
 			//Thread.sleep(1000);
 			
 			bw.flush();
@@ -87,6 +96,7 @@ public class UCLAWLANAuthenticator extends DefaultAnalyzerObject implements Runn
 			Debug.println("*******************UCLAWLANAuthenticator stopped!***************");
 			running = false;
 		}
+		
 	 }
 	 public static void main(String args[]) {
 		 UCLAWLANAuthenticator uaw = new UCLAWLANAuthenticator(null);
