@@ -26,12 +26,12 @@ import analyzer.*;
 public class AnalyzerViewer extends JDialog {
 	PanoplyLogProcessor logProcessor = null;	// main processor, to capture object & event sumary of log files
 	private PanoplyLogDescriptorList selectedLogDescriptorList = null;	// description of log/ fragment files anlyzed
-	private JTree selectedLogTree = null;		// description of log/ fragment files anlyzed (view box - displayed)
 	
 	JTabbedPane statTabbedPane = null;
+	LogTreePanel logTreePanel = null;			// description of log/ fragment files anlyzed (view box - displayed)
 	ObjectTypePanel objectTypePanel = null;		// tab pannel of object view of the analyzed files
 	EventTypePanel eventTypePanel = null;		// tab pannel of event type view of the analyzed files
-	// EventInstancePanel eventInstancePanel = null;	// tab pannel of event view of the analyzed files
+	
 	
 	// Vector<EventTreePanel> eventTreePanelList = new Vector<EventTreePanel>();
 	
@@ -41,7 +41,9 @@ public class AnalyzerViewer extends JDialog {
 	JCheckBox withNoPreCondCheckbox = null;
 	JButton searchButton = null;
 	JButton traceButton = null;
-
+	
+	EventDetailPanel eventDetailPanel = null;
+	
 	int selectedLogTreeScrollPaneX = 20;
 	int selectedLogTreeScrollPaneY = 20;
 	AnalyzerEventMask eventMask = null;
@@ -59,49 +61,18 @@ public class AnalyzerViewer extends JDialog {
 		setLayout(null);
 		pack();
 		logProcessor = new PanoplyLogProcessor();
-		selectedLogTree = new JTree(new DefaultTreeModel(
-				new DefaultMutableTreeNode(
-						Constant.EMPTY_SELECTED_LOG_FILE_ROOT_NODE)));
-		JScrollPane selectedLogTreeScrollPane = new JScrollPane(
-				selectedLogTree, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
-				JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
-		selectedLogTreeScrollPane.setBounds(selectedLogTreeScrollPaneX,
-				selectedLogTreeScrollPaneY, 500, 300);
-		add(selectedLogTreeScrollPane);
 		
 		// tab Pane (events listing)
 		statTabbedPane = new JTabbedPane();
-		statTabbedPane.setBounds(selectedLogTreeScrollPane.getX(),
-				selectedLogTreeScrollPane.getY()
-						+ selectedLogTreeScrollPane.getHeight() + 30, 600, 500);
+		statTabbedPane.setBounds(selectedLogTreeScrollPaneX,
+				selectedLogTreeScrollPaneY, 500, 400);
 		add(statTabbedPane);
+		logTreePanel = new LogTreePanel(this);
+		statTabbedPane.addTab("Log Tree", logTreePanel);
 		objectTypePanel = new ObjectTypePanel(this);
 		statTabbedPane.addTab("Object Type", objectTypePanel);
 		eventTypePanel = new EventTypePanel(this);
 		statTabbedPane.addTab("Event Type", eventTypePanel);
-		// statTabbedPane.setTabComponentAt(0, new ButtonTabComponent("Object Type", this, objectTypePanel));
-		// statTabbedPane.setTabComponentAt(1, new ButtonTabComponent("Event Type", this, eventTypePanel));
-		// statTabbedPane.setTabComponentAt(2, new ButtonTabComponent("Event Instance", this, eventInstancePanel));
-		
-		// Output text
-		statusTextArea = new JTextArea();
-		statusTextArea.setEditable(false);
-		statusTextArea.setName("Description");
-		statusTextArea.setText("");
-		statusTextArea.setLineWrap(true);
-        statusTextArea.setWrapStyleWord(true);
-        JScrollPane areaScrollPane = new JScrollPane(statusTextArea);
-        areaScrollPane.setVerticalScrollBarPolicy(
-                        JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
-        areaScrollPane.setBounds(statTabbedPane.getX()+statTabbedPane.getWidth() + 20,
-				statTabbedPane.getY(), 500, 400);
-        areaScrollPane.setBorder(
-            BorderFactory.createCompoundBorder(
-                BorderFactory.createCompoundBorder(
-                                BorderFactory.createTitledBorder("Status"),
-                                BorderFactory.createEmptyBorder(5,5,5,5)),
-                areaScrollPane.getBorder()));
-		add(areaScrollPane);
 		
 		JPanel searchPane = new JPanel();
 		SearchBoxItemListener searchBoxItemListener = new SearchBoxItemListener();
@@ -131,8 +102,8 @@ public class AnalyzerViewer extends JDialog {
 		traceButton.setToolTipText("Click to trace back events");
 		searchPane.add(traceButton);
 		
-		searchPane.setBounds(selectedLogTreeScrollPane.getX()+selectedLogTreeScrollPane.getWidth() + 20,
-				selectedLogTreeScrollPane.getY(), 700, 300);
+		searchPane.setBounds(statTabbedPane.getX()+statTabbedPane.getWidth() + 20,
+				statTabbedPane.getY(), 700, 100);
 		searchPane.setBorder(
 	            BorderFactory.createCompoundBorder(
 	                    BorderFactory.createCompoundBorder(
@@ -140,6 +111,32 @@ public class AnalyzerViewer extends JDialog {
 	                                    BorderFactory.createEmptyBorder(5,5,5,5)),
 	                                    searchPane.getBorder()));
 	    add(searchPane);
+	    
+	    // Output text
+		statusTextArea = new JTextArea();
+		statusTextArea.setEditable(false);
+		statusTextArea.setName("Description");
+		statusTextArea.setText("");
+		statusTextArea.setLineWrap(true);
+        statusTextArea.setWrapStyleWord(true);
+        JScrollPane areaScrollPane = new JScrollPane(statusTextArea);
+        areaScrollPane.setVerticalScrollBarPolicy(
+                        JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
+        areaScrollPane.setBounds(statTabbedPane.getX(),
+        		statTabbedPane.getY() + statTabbedPane.getHeight()+30, 500, 400);
+        areaScrollPane.setBorder(
+            BorderFactory.createCompoundBorder(
+                BorderFactory.createCompoundBorder(
+                                BorderFactory.createTitledBorder("Status"),
+                                BorderFactory.createEmptyBorder(5,5,5,5)),
+                areaScrollPane.getBorder()));
+		add(areaScrollPane);
+
+		eventDetailPanel = new EventDetailPanel();
+		eventDetailPanel.setBounds(searchPane.getX(),
+				searchPane.getY() + searchPane.getHeight() + 30, 700, 500);
+	    add(eventDetailPanel);
+	            
 	}
 	
 	public JTabbedPane getStatTabbedPane(){
@@ -155,7 +152,7 @@ public class AnalyzerViewer extends JDialog {
 		selectedLogDescriptorList = desList;
 		
 		// update the tree listing the log files to be analyzed
-		LogViewerFrame.updateSelectedLogTree(desList, selectedLogTree);
+		LogViewerFrame.updateSelectedLogTree(desList, logTreePanel.tree);
 		
 		logProcessor = new PanoplyLogProcessor();
 		// processed the log files in the desList
@@ -171,7 +168,6 @@ public class AnalyzerViewer extends JDialog {
 		logProcessor.add(desList);
 		objectTypePanel.updateObjectTypeTree(logProcessor.getObjectTypeMap());
 		eventTypePanel.updateEventTypeTree(logProcessor.getEventTypeMap());
-		// eventInstancePanel.updateEventInstanceTree(logProcessor.getLogDescriptorList(), eventMask);
 	}
 	
 	public void printStatus(String status){
@@ -187,11 +183,12 @@ public class AnalyzerViewer extends JDialog {
 		statusTextArea.append("\n");
 	}
 	
-	/*
-	public void updateEventInstanceTree(){
-		eventInstancePanel.updateEventInstanceTree(logProcessor.getLogDescriptorList(), eventMask);		
+	public void objectSelected(AnalyzerEvent anaevent){
+		printStatus("["+anaevent.getEventLongTitle()+"] ");
+		printlnStatus(anaevent.toLogString());
+		printlnStatus();
+		eventDetailPanel.updateEvent(anaevent);
 	}
-	*/
 	
 	public void searchEvent(){
 		EventInstancePanel eventinstancepanel = new EventInstancePanel(this);

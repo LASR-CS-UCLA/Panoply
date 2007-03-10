@@ -29,7 +29,7 @@ public class EventInstancePanel extends EventTreePanel{
 	public void updateEventInstanceTree(
 			Vector<PanoplyLogDescriptor> logDescriptorList,
 			AnalyzerEventMask mask) {
-		DefaultTreeModel treeModel = (DefaultTreeModel) eventTree.getModel();
+		DefaultTreeModel treeModel = (DefaultTreeModel) tree.getModel();
 		DefaultMutableTreeNode topNode;
 		// empty map?
 		if ((logDescriptorList == null) || (logDescriptorList.size() == 0)) {

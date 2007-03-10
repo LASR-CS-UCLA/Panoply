@@ -28,7 +28,7 @@ public class EventTypePanel extends EventTreePanel {
 
 	public void updateEventTypeTree(
 			AnalyzerEventTypeHashMap<Vector<AnalyzerEvent>> eventTypeMap) {
-		DefaultTreeModel treeModel = (DefaultTreeModel) eventTree.getModel();
+		DefaultTreeModel treeModel = (DefaultTreeModel) tree.getModel();
 		DefaultMutableTreeNode topNode;
 		// empty map?
 		if ((eventTypeMap == null) || (eventTypeMap.size() == 0)) {

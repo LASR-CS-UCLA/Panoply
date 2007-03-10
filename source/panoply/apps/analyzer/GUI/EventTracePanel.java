@@ -29,7 +29,7 @@ public class EventTracePanel extends EventTreePanel{
 	}    
 	
 	public void updateEventInstanceTree(PanoplyAnalyzerEvent tracedanaevent){
-		DefaultTreeModel treeModel = (DefaultTreeModel) eventTree.getModel();
+		DefaultTreeModel treeModel = (DefaultTreeModel) tree.getModel();
 		DefaultMutableTreeNode topnode, curnode;
 		
 		Vector<AnalyzerObject> topobjlst = new Vector<AnalyzerObject>();
