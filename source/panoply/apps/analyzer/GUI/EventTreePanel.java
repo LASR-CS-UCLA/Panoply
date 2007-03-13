@@ -42,7 +42,7 @@ public class EventTreePanel extends TreePanel implements ActionListener, MouseLi
 			if (wrapper==null) return;
 			PanoplyAnalyzerEvent anaevent = (PanoplyAnalyzerEvent) wrapper.getActualObject();
 			if (anaevent == null) return;
-			if (AnalyzerViewer.TRACE_EVENT_CMD.equals(e.getActionCommand())) {
+			if (Constant.TRACE_EVENT_CMD.equals(e.getActionCommand())) {
 				parentDialog.traceEvent(anaevent);
 			}					
 		}

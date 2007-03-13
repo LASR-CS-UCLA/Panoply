@@ -1,9 +1,8 @@
 package panoply.apps.analyzer.GUI;
 
+import java.awt.Component;
 import java.awt.Dimension;
 import javax.swing.*;
-import javax.swing.tree.DefaultMutableTreeNode;
-import javax.swing.tree.DefaultTreeModel;
 import java.awt.*;
 import java.awt.event.*;
 import java.util.*;
@@ -37,24 +36,14 @@ public class AnalyzerViewer extends JDialog {
 	
 	JTextArea statusTextArea = null;			// status text: print out debug or event info
 	
-	JCheckBox withPreCondCheckbox = null;
-	JCheckBox withNoPreCondCheckbox = null;
-	JButton searchButton = null;
-	JButton traceButton = null;
 	
-	EventDetailPanel eventDetailPanel = null;
+	ViewEventDetailPanel viewEventDetailPanel = null;
 	
 	int selectedLogTreeScrollPaneX = 20;
 	int selectedLogTreeScrollPaneY = 20;
-	AnalyzerEventMask eventMask = null;
-	
-	public static final String SEARCH_EVENT_CMD = "SearchEvent";
-	public static final String TRACE_EVENT_CMD = "TraceEvent";
 
 	public AnalyzerViewer(Frame owner, boolean modal) {
 		super(owner, modal);
-		
-		eventMask = new AnalyzerEventMask();
 		
 		setPreferredSize(new Dimension(1300, 900));
 		// setLayout(new BorderLayout());
@@ -74,36 +63,10 @@ public class AnalyzerViewer extends JDialog {
 		eventTypePanel = new EventTypePanel(this);
 		statTabbedPane.addTab("Event Type", eventTypePanel);
 		
-		JPanel searchPane = new JPanel();
-		SearchBoxItemListener searchBoxItemListener = new SearchBoxItemListener();
-		withPreCondCheckbox = new JCheckBox("Contained Pre-condition");
-		withPreCondCheckbox.setSelected(eventMask.includePreCond);
-		withNoPreCondCheckbox = new JCheckBox("Contained NO Pre-condition");
-		withNoPreCondCheckbox.setSelected(eventMask.includeNoPreCond);
-		searchPane.add(withPreCondCheckbox);
-		withPreCondCheckbox.addItemListener(searchBoxItemListener);		// Register a listener for the check boxes.
-		searchPane.add(withNoPreCondCheckbox);
-		withNoPreCondCheckbox.addItemListener(searchBoxItemListener);	// Register a listener for the check boxes.
-		
-		SearchBoxActionListener searchBoxActionListener = new SearchBoxActionListener();
-		searchButton = new JButton("Search");
-		searchButton.setActionCommand(SEARCH_EVENT_CMD);
-		searchButton.setVerticalTextPosition(AbstractButton.BOTTOM);
-		searchButton.setHorizontalTextPosition(AbstractButton.CENTER);    
-		searchButton.addActionListener(searchBoxActionListener);
-		searchButton.setToolTipText("Click to search events");
-		searchPane.add(searchButton);
-		
-		traceButton = new JButton("Trace");
-		traceButton.setActionCommand(TRACE_EVENT_CMD);
-		traceButton.setVerticalTextPosition(AbstractButton.BOTTOM);
-		traceButton.setHorizontalTextPosition(AbstractButton.CENTER);    
-		traceButton.addActionListener(searchBoxActionListener);
-		traceButton.setToolTipText("Click to trace back events");
-		searchPane.add(traceButton);
+		JPanel searchPane = new SearchPanel(this);
 		
 		searchPane.setBounds(statTabbedPane.getX()+statTabbedPane.getWidth() + 20,
-				statTabbedPane.getY(), 700, 100);
+				statTabbedPane.getY(), 700, 350);
 		searchPane.setBorder(
 	            BorderFactory.createCompoundBorder(
 	                    BorderFactory.createCompoundBorder(
@@ -132,16 +95,17 @@ public class AnalyzerViewer extends JDialog {
                 areaScrollPane.getBorder()));
 		add(areaScrollPane);
 
-		eventDetailPanel = new EventDetailPanel();
-		eventDetailPanel.setBounds(searchPane.getX(),
-				searchPane.getY() + searchPane.getHeight() + 30, 700, 500);
-	    add(eventDetailPanel);
+		viewEventDetailPanel = new ViewEventDetailPanel();
+		viewEventDetailPanel.setBounds(searchPane.getX(),
+				searchPane.getY() + searchPane.getHeight() + 30, 700, 400);
+	    add(viewEventDetailPanel);
 	            
 	}
 	
 	public JTabbedPane getStatTabbedPane(){
 		return statTabbedPane;
 	}
+	
 
 	/**
 	 * @param desList: descriptor of all the fragments to be processed
@@ -187,15 +151,24 @@ public class AnalyzerViewer extends JDialog {
 		printStatus("["+anaevent.getEventLongTitle()+"] ");
 		printlnStatus(anaevent.toLogString());
 		printlnStatus();
-		eventDetailPanel.updateEvent(anaevent);
+		viewEventDetailPanel.updateEvent(anaevent);
 	}
 	
-	public void searchEvent(){
+	public void searchEvent(AnalyzerEventMask eventmask){
 		EventInstancePanel eventinstancepanel = new EventInstancePanel(this);
 		statTabbedPane.addTab("", eventinstancepanel);
 		statTabbedPane.setTabComponentAt(statTabbedPane.getTabCount()-1, new ButtonTabComponent("Search", this, eventinstancepanel));
-		eventinstancepanel.updateEventInstanceTree(logProcessor.getLogDescriptorList(), eventMask);	
+		eventinstancepanel.updateEventInstanceTree(logProcessor.getLogDescriptorList(), eventmask);	
 		statTabbedPane.setSelectedComponent(eventinstancepanel);
+	}
+	
+	public void traceEvent(ActionEvent e){
+		if (statTabbedPane !=null){
+			Component selectedpanel = statTabbedPane.getSelectedComponent();
+			if (selectedpanel instanceof EventTreePanel){
+				((EventTreePanel) selectedpanel).actionPerformed(e);
+			}
+		}
 	}
 	
 	public void traceEvent(PanoplyAnalyzerEvent anaevent){
@@ -226,48 +199,5 @@ public class AnalyzerViewer extends JDialog {
 		statTabbedPane.setTabComponentAt(statTabbedPane.getTabCount()-1, new ButtonTabComponent("Trace", this, eventtracepanel));
 		eventtracepanel.updateEventInstanceTree(anaevent);
 		statTabbedPane.setSelectedComponent(eventtracepanel);
-	}
-	
-	public class SearchBoxItemListener implements ItemListener{
-        public void itemStateChanged(ItemEvent e) {        
-            Object source = e.getItemSelectable();
-
-            if (source == withPreCondCheckbox) {
-            	eventMask.includePreCond = (e.getStateChange() == ItemEvent.SELECTED);
-            } else if (source == withNoPreCondCheckbox) {
-            	eventMask.includeNoPreCond = (e.getStateChange() == ItemEvent.SELECTED);            	
-            } 
-        }
-	}
-	
-	public class SearchBoxActionListener implements ActionListener{
-		public void actionPerformed(ActionEvent e) {
-			// TODO Auto-generated method stub
-			if (AnalyzerViewer.SEARCH_EVENT_CMD.equals(e.getActionCommand())){
-				// set busy cursor
-				Cursor oldCursor = getCursor();				
-				setCursor(new Cursor(Cursor.WAIT_CURSOR));
-				
-				searchEvent();
-				
-				// normal cursor
-				setCursor(oldCursor);
-			} else if (AnalyzerViewer.TRACE_EVENT_CMD.equals(e.getActionCommand())){
-				// set busy cursor
-				Cursor oldCursor = getCursor();				
-				setCursor(new Cursor(Cursor.WAIT_CURSOR));
-				
-				if (statTabbedPane !=null){
-					Component selectedpanel = statTabbedPane.getSelectedComponent();
-					if (selectedpanel instanceof EventTreePanel){
-						((EventTreePanel) selectedpanel).actionPerformed(e);
-					}
-				}
-				
-				// normal cursor
-				setCursor(oldCursor);
-			} 
-		}
-		
 	}
 }
