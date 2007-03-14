@@ -22,8 +22,13 @@ import panoply.apps.analyzer.*;
 public class EventPolicyMediator extends Thread implements AnalyzerObject
 {
     static final String ModuleName = "EventPolicyMediator";
-    static Event currEvent;
-    static SphereID currEventRecipient;
+    static Hashtable currEventList = new Hashtable();
+    static int eventCount = 0;
+    int myEventCount;
+    Event currEvent;
+    SphereID currEventRecipient;
+    //static Event currEvent;
+    //static SphereID currEventRecipient;
     PolicyManager pm;
     
     // for AnalyzerObject
@@ -38,6 +43,9 @@ public class EventPolicyMediator extends Thread implements AnalyzerObject
         super("EventPolicyMediator");
         currEventRecipient = id;
         currEvent = evt;
+        currEventList.put(new Integer(eventCount),currEvent);
+        myEventCount = eventCount;
+        eventCount++;
         pm = polm;
         
 		if (PanoplyLogger.on) {
@@ -51,15 +59,21 @@ public class EventPolicyMediator extends Thread implements AnalyzerObject
 		}
     }
 
-    public static Event currentEvent()
+    public static Event currentEvent(int id)
+    {
+        return (Event)currEventList.get(new Integer(id));
+    }
+    
+    /*public static Event currentEvent()
     {
         return currEvent;
-    }
+    }*/
     
     public void run()
     {
         Hashtable<SphereID,String> evtPermit = pm.evtPermit;
-        String passQuery = "action(pass,event)";
+        //String passQuery = "action(pass,event)";
+        String passQuery = "action(pass,event," + myEventCount + ")";
         try{
             Negotiation nthr = pm.oneNegThread();
             QueryResult pqr = nthr.controller.pEngine.queryResult("",passQuery);
@@ -73,6 +87,18 @@ public class EventPolicyMediator extends Thread implements AnalyzerObject
             }
             else
             {
+                // If the event originated within our own sphere or was started by one of our applications,
+                // drop it and reject passage
+                if(currEvent.sourcesphere.equals(pm.localSphereManager.sid))
+                {
+                    synchronized(evtPermit)
+                    {
+                        evtPermit.put(currEventRecipient,"no");
+                        evtPermit.notifyAll();
+                    }
+                    return;
+                }
+
                 // Firt try to negotiate with the source of the event for unsatisfied conditions
                 NegotiationMessage nm = new NegotiationMessage("'" + currEvent.sourcesphere + "'",
                         "'" + pm.localSphereManager.sid + "'", NegotiationMessageType.REQUEST);
