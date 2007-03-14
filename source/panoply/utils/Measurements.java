@@ -13,7 +13,7 @@ public class Measurements {
 	public static long applyLocalizationMap = 0;
 	public static long localize = 0;
 	public static long joinLocationGroup = 0;
-	
+	public static boolean exit = true;
 	
 	
 	public static void printStats() {
