@@ -82,14 +82,19 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
                     pq.addElement(appsid);
                     pq.addElement(evt);
                     pe.setAttachment(pq);
-                    localSphere.sm.policymanager.queueEvent(pe);
+                    
                     // Add something here to force it to wait for approval.
                     String approve = "";
                     try{
+                        boolean sentQuery = false;
                         while(true)
                         {
                             synchronized(localSphere.sm.policymanager.evtPermit)
                             {
+                                if(!sentQuery) {
+                                    localSphere.sm.policymanager.queueEvent(pe);
+                                    sentQuery = true;
+                                }
 								if(Debug.on) Debug.println("SphereAppChannel",Debug.WARNING,"Waiting for policy evaluation");
 								localSphere.sm.policymanager.evtPermit.wait();
 								
