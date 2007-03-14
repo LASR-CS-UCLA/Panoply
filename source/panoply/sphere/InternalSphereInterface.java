@@ -174,7 +174,7 @@ public class InternalSphereInterface extends DefaultAnalyzerObject implements Ru
     		}
     		fos.close();
     	}
-        if(Debug.on) Debug.println("ISI: Found cert " + aliases[0]);
+        if(Debug.on) Debug.println("InternalSphereInterface",Debug.INFO,"Found cert " + aliases[0]);
     
     	ssfactory = sslctx.getServerSocketFactory();
 		System.out.println("ISIport: " + isinet.getPort());

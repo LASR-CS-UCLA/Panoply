@@ -37,7 +37,7 @@ public class DiscoveryManager extends EventSender implements Runnable {
         if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyObjectCreated(this); 
 
         String ifacestr = SpherePrefs.getProperty("DiscoveryInterface");
-        if(Debug.on) Debug.println("DiscoveryInterface: " + ifacestr);
+        if(Debug.on) Debug.println("DiscoveryInterface",Debug.INFO, ifacestr);
         String ifaces[] = null;
         DiscoveryInterface iface = null;
         if(ifacestr !=null) {
@@ -103,7 +103,7 @@ public class DiscoveryManager extends EventSender implements Runnable {
                 //if(dm.sif.isBound && (recvpkts || (dm.sif.isWireless && islinked) || (hasroute && routeavail)) && !paused) {
 				if(dm.sif.isBound &&  hasroute  && !paused && routeavail) {
                     if(!hasconnection) { //transition from disconnected to connected
-						if(Debug.on) Debug.println("DiscoveryManager: Acquired connectivity.");
+						if(Debug.on) Debug.println("DiscoveryManager",Debug.INFO," Acquired connectivity.");
                         sendMyEvent(new ConnectivityUpdate(new EventSubType(EventSubType.SUCCESS),true));
 						count = 0;
 						hasconnection = true;
@@ -124,7 +124,7 @@ public class DiscoveryManager extends EventSender implements Runnable {
                  
                     if(dm.findconnections && !paused) { 
                         
-                        if(Debug.on) Debug.println("DiscoveryManager: requesting connectivity update");
+                        if(Debug.on) Debug.println("DiscoverManager",Debug.INFO,"DiscoveryManager: requesting connectivity update");
                         sendMyEvent(new ConnectivityUpdate(new EventSubType(EventSubType.REQUEST),count++,false));
                         start(DiscoveryControl.PHY);
                     }
