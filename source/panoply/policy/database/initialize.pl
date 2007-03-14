@@ -73,8 +73,10 @@ readFile(S,R) :-
         readFile(S,T),
         atom_concat(C,T,R).
 
-action(pass,event) :-
-	jpl_call('panoply.policy.EventPolicyMediator','currentEvent',[],E),
+action(pass,event,EID) :-
+	jpl_call('panoply.policy.EventPolicyMediator','currentEvent',[EID],E),
+%action(pass,event) :-
+%	jpl_call('panoply.policy.EventPolicyMediator','currentEvent',[],E),
 	eventType(E,T),
 	eventSubType(E,ST),
 	eventUserType(E,UT),
