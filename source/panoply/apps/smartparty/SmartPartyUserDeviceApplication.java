@@ -29,6 +29,7 @@ import panoply.network.Network;
 import panoply.sphere.SphereHandle;
 import panoply.sphere.SphereID;
 import panoply.sphere.SpherePrefs;
+import panoply.utils.Measurements;
 import panoply.utils.debug.*;
 
 import panoply.apps.analyzer.*;
@@ -72,7 +73,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 	LinkedBlockingQueue queue = new LinkedBlockingQueue();
 	MediaPrefs mprefs;
     Hashtable<String,String> mediaMap = new Hashtable<String,String>();
-	
+	Hashtable<String,Integer> heardMedia = new Hashtable<String,Integer>();
 	//Location change state
 	boolean changingLocation = false;
 	String currentLocation = null;
@@ -281,6 +282,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 		//disconnect from last party location 
 		//connect to new party location, as specified by map
 		String locinfo[] = (String []) event.attachment;
+		Measurements.localize = System.currentTimeMillis();
 		if (Debug.on) Debug.print(ModuleName, Debug.DETAIL, "Receiving new location "+locinfo[0]+" "+locinfo[1]+" " +locinfo[2] + " " +locinfo[3]);	
 		if(locinfo[3]==null) return; //NO location
 		//TODO: fix this to do something more intelligent
@@ -302,6 +304,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 	 */
 	protected void handleUpdateMapEvent (Event appEvent) {		
 		if (appEvent.getSubTypeVal()==EventSubType.UPDATE) {
+			Measurements.receiveLocalizationMap = System.currentTimeMillis();
 			System.out.println("SPUDA: Got map event");
 			// extract the new DB
 		    RawTextDatabase rawDB = (RawTextDatabase) appEvent.getAttachment();
@@ -326,7 +329,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 	protected void handleMediaSuggestionEvent(Event evt) {
 		Hashtable history = (Hashtable) evt.getAttachment();
 		int numSuggestions = 3;
-		MediaSuggestion ms = new MediaSuggestion(mprefs.getSuggestions(history,numSuggestions),getLocalSphereID(),SmartPartyConstants.GENRE);
+		MediaSuggestion ms = new MediaSuggestion(mprefs.getSuggestions(history,heardMedia,numSuggestions),getLocalSphereID(),SmartPartyConstants.GENRE);
 		Event msresponse = new Event();
 		msresponse.setType(EventType.APPLICATION);
 		msresponse.setSubType(EventSubType.RESPONSE);
@@ -414,6 +417,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                             sendMyEvent(de, evt);
                             pos = pos + (int)MAXMEDIASIZE;
                         }
+						heardMedia.put(mediaDescriptor,1);
                         oind.close();
                         fis.close();
                     } catch(FileNotFoundException fnfe) {

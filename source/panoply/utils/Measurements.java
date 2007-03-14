@@ -17,18 +17,18 @@ public class Measurements {
 	
 	
 	public static void printStats() {
-		System.out.println("MatchVoucher:  " + (matchVoucher - sphereUp));
-		System.out.println("ActivateVoucher:  " + (activateVoucher - matchVoucher));
-		System.out.println("NetworkConfigured:  " + (networkConfigured-activateVoucher));
-		System.out.println("BeganNegotiation:  " + (startingNegotiation-networkConfigured));
-		System.out.println("NegotiationDuration:  " + (endingNegotiation-startingNegotiation));
-		System.out.println("JoinVoucherSpecifiedGroup:  " + (joinVoucherSpecifiedGroup-networkConfigured));
-		System.out.println("ReceiveLocalizationMap:  " + (receiveLocalizationMap-joinVoucherSpecifiedGroup));
-		System.out.println("ApplyLocalizationMap:  " + (applyLocalizationMap-receiveLocalizationMap));
-		System.out.println("Localize:  " + (localize-applyLocalizationMap));
-		System.out.println("JoinLocationGroup:  " + (joinLocationGroup-localize));
-		System.out.println("Total:  " + (joinLocationGroup-sphereUp));
-		System.out.println("TotalNoLoco:  " + ((joinLocationGroup-sphereUp)-(localize-applyLocalizationMap)));
+		System.err.println("MatchVoucher:  " + (matchVoucher - sphereUp));
+		System.err.println("ActivateVoucher:  " + (activateVoucher - matchVoucher));
+		System.err.println("NetworkConfigured:  " + (networkConfigured-activateVoucher));
+		System.err.println("BeganNegotiation:  " + (startingNegotiation-networkConfigured));
+		System.err.println("NegotiationDuration:  " + (endingNegotiation-startingNegotiation));
+		System.err.println("JoinVoucherSpecifiedGroup:  " + (joinVoucherSpecifiedGroup-networkConfigured));
+		System.err.println("ReceiveLocalizationMap:  " + (receiveLocalizationMap-joinVoucherSpecifiedGroup));
+		System.err.println("ApplyLocalizationMap:  " + (applyLocalizationMap-receiveLocalizationMap));
+		System.err.println("Localize:  " + (localize-applyLocalizationMap));
+		System.err.println("JoinLocationGroup:  " + (joinLocationGroup-localize));
+		System.err.println("Total:  " + (joinLocationGroup-sphereUp));
+		System.err.println("TotalNoLoco:  " + ((joinLocationGroup-sphereUp)-(localize-applyLocalizationMap)));
 	}
 	
 }

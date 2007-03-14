@@ -35,7 +35,7 @@ public class GuestPool implements Runnable {
 	static int entriesInDb = 0;
 	int locMessageCount = 0;
 	ArtificialGuestProfiles agp = null;
-	
+	Vector<Double> satisfaction = new Vector<Double>();
 	public GuestPool(int numGuests,MediaPool mpool) throws GuestException {
 		this.numGuests = numGuests;
 		this.pool = mpool;
@@ -718,7 +718,9 @@ public class GuestPool implements Runnable {
 		// the way
 		for(int i = 0; i<guests.length;i++) {
 			
-			guests[i].heardSong(song);
+			int sat = guests[i].heardSong(song);
+			if(guests[i].hasVCS) guests[i].vcs.reportSatisfaction(sat);
+			else reportSatisfaction(sat);
 			}
 		}
 		// System.err.print(",rating="+ratingSum+",");
@@ -729,6 +731,11 @@ public class GuestPool implements Runnable {
 	 * Song is unavailable for some reason, reduce preference for this song.
 	 */
 	
+	private void reportSatisfaction(int sat) {
+		// TODO Auto-generated method stub
+		
+	}
+
 	public void skipSong(MediaMetaData song) {
 		for(int i = 0; i<guests.length;i++) {
 			guests[i].skipSong(song);
@@ -827,6 +834,25 @@ public class GuestPool implements Runnable {
 					/*
 					 * Coordination support
 					 */
+					
+					/*
+					 * Adjust weights, alert VCS' to adjust weights
+					 * 
+					 */
+						if(SmartPartySimulation.USECLIENTFEEDBACK) {
+							improveBasedOnFeedback();
+							if(SmartPartySimulation.COORDINATEVOTE) {
+								for(VoteCoordinator vc : vcs) {
+									vc.improveBasedOnFeedback();
+								}
+							}
+							
+						}
+					
+					/*
+					 * 
+					 */
+					
 					
 					if(SmartPartySimulation.COORDINATEVOTE) {
 						if(vcs.size()==0) {
@@ -960,6 +986,11 @@ public class GuestPool implements Runnable {
 		
 	}
 	
+	private void improveBasedOnFeedback() {
+		// TODO Auto-generated method stub
+		
+	}
+
 	static int RUNS = 50;
 	public static void main(String args[]) {
 		MediaPool pool = new MediaPool();

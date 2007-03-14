@@ -43,12 +43,14 @@ public class Guest  {
 	public static double maxmin = 1024;
 	Vector<Guest> proxied = new Vector<Guest>();
 	public int messageCount = 0;
+	Vector<Double> satHistory;
 	public Guest(int id, int numSongs) {
 		this.id = id;
 		this.numsongs = numSongs;
 		//sleepRound = rng.nextInt();
 		songs = new Vector<MediaMetaData>();
 		totalRating = 0;
+		satHistory = new Vector<Double>();
 	}
 
 	public int hashCode() {
@@ -255,7 +257,7 @@ public class Guest  {
 		messageCount++;
 	}
 	
-	public void heardSong(MediaMetaData song) {
+	public int heardSong(MediaMetaData song) {
 		
 		incrementMessageCount();
 		
@@ -266,18 +268,19 @@ public class Guest  {
 			}
 			prefVector.reSort();
 			if(isActive) stayAwakeForSong(); //if we're active, discharge power
-			return;
+			return 0;
 		}
 		
 		//song isn't null, so record rating
 		
 		//update prefs for this song
 		RatedContent rce = getRatedContent(song);
+		double rating;
 		if(rce==null) {  
 			if(SmartPartySimulation.USEARTISTINFO == true)
 				rce = getArtistRating(song);
 			if(rce!=null) { //we rated this artist, record the rating
-				double rating = rce.getPureRating();
+				 rating = rce.getPureRating();
 				System.out.println("Guest " + id + " received sat of " + rating);
 				totalRating += rating;// > 0 ? 1 : (rating == 0 ? 0 : -1);*/
 				//create entry for this song so we can decay it properly
@@ -285,6 +288,7 @@ public class Guest  {
 					rc.setDecay(Math.pow(GuestProfile.RATINGBASE,5)+PREFDECAYRATE);
 					prefVector.add(rc);
 			} else {
+				rating = 0;
 				System.out.println("Guest " + id + " received sat of " + 0);
 				RatedContent rc = new RatedContent(song.getFilename(),0);
 				rc.setDecay(Math.pow(GuestProfile.RATINGBASE,5)+PREFDECAYRATE);
@@ -294,7 +298,7 @@ public class Guest  {
 			
 		}
 		else {
-			double rating = rce.getRating();
+			rating = rce.getRating();
 			System.out.println("Guest " + id + " received sat of " + rating);
 			totalRating += rating;// > 0 ? 1 : (rating == 0 ? 0 : -1);
 			rce.setDecay(Math.pow(GuestProfile.RATINGBASE,5)+PREFDECAYRATE);
@@ -316,6 +320,10 @@ public class Guest  {
 		prefVector.reSort();
 		
 		if(isActive) stayAwakeForSong(); //if we're active, discharge power
+		if(rating>0) 
+			return 1;
+		else
+			return 0;
 	}
 
 	public void skipSong(MediaMetaData song) {

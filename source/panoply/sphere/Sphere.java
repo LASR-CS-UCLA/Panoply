@@ -25,6 +25,7 @@ import java.util.StringTokenizer;
 
 import panoply.event.*;
 import panoply.iface.*;
+import panoply.location.Measurement;
 import panoply.network.IfController;
 import panoply.network.Network;
 import panoply.security.CertCreator;
@@ -32,6 +33,7 @@ import panoply.security.PanoplyX509KeyManager;
 import panoply.security.PanoplyX509TrustManager;
 import panoply.security.PasswordField;
 import panoply.utils.ApplicationLoader;
+import panoply.utils.Measurements;
 import panoply.utils.debug.Debug;
 
 import panoply.apps.analyzer.*;
@@ -235,8 +237,9 @@ public class Sphere extends EventReceiver {
 					Debug.println("Sphere",Debug.INFO,"Queued auto-join event for parent");
 			}
 		}
-
+		
 		Interface.createAndStart();
+		
 	}
 
 	public static String getSpherename() {

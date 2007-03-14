@@ -115,6 +115,7 @@ public class SmartPartySimulation implements Runnable {
 	Vector<Double>[] gcresults;
 	Vector<Double>[] msgresults;
 	Vector<Double>[] lmsgresults;
+	public static final boolean USECLIENTFEEDBACK = true;
 
 	public SmartPartySimulation(int numberOfGuests, double dynamism) {
 		// initialize();

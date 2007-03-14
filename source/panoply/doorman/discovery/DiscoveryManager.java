@@ -26,7 +26,7 @@ public class DiscoveryManager extends EventSender implements Runnable {
     protected boolean killed;
     protected boolean paused;
     protected boolean hasconnection = false;
-	protected long timeToDiscover = 2000;
+	protected long timeToDiscover = 1000;
 	
     public DiscoveryManager(Doorman dm) {
         this.dm = dm;

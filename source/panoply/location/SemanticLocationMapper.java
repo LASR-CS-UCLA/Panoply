@@ -24,6 +24,7 @@ import panoply.apps.analyzer.*;
 import panoply.event.*;
 import panoply.sphere.*;
 import panoply.utils.BeaconReadingBuffer;
+import panoply.utils.Measurements;
 import panoply.utils.debug.*;
 import panoply.utils.SortedVector;
 
@@ -525,6 +526,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 			if (rawDB.doReloadDB) {
 				if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,"Application request reload new DB map "+rawDB.databaseName);
 				reloadDB (databaseDirName, rawDB.databaseName);
+				Measurements.applyLocalizationMap = System.currentTimeMillis();
 			}
 			if (rawDB.isDefaultDB) {
 				if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,"Application request change default DB map to "+rawDB.databaseName);
@@ -763,6 +765,15 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 								  "dropping de:8d:33:22:9b:11");
 				continue;
 			}
+			/*
+			if(wfr.getBssid().toLowerCase().equals("00:15:f2:0a:ae:20")) {
+				if(Debug.on)
+					Debug.println(ModuleName, Debug.WARNING,
+								  "dropping (SP-loc3) 00:15:F2:0A:AE:20");
+				continue;
+			}*/
+
+
 
 
 			if(Debug.on && readingSet.containsKey(mac))

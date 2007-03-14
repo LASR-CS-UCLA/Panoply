@@ -12,10 +12,12 @@ import javax.net.ssl.*;
 import java.security.*;
 import java.util.Enumeration;
 import java.util.Hashtable;
+import java.util.Set;
 import java.util.Vector;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.PriorityBlockingQueue;
 import panoply.security.*;
+import panoply.utils.Measurements;
 import panoply.utils.debug.Debug;
 import panoply.network.*;
 import panoply.event.*;
@@ -56,6 +58,8 @@ public class RelationManager extends EventReceiver implements Runnable {
 	static int CHILD = 1;
 	static int SIBLING = 2;
 	Thread rmthread;
+	
+	
 	
 	public RelationManager(SphereManager sm) {
 		this.sm = sm;
@@ -841,7 +845,7 @@ class ConnectThread implements Runnable {
 	RelationManager rm;
 	static Object negLock = new Object();
     LinkedBlockingQueue<Event> negEventQueue;
-	
+	static boolean setFirst = false;
 	public ConnectThread(SphereHandle shandle, RelationManager rm) {
 		sh = shandle;
 		this.rm = rm;
@@ -957,7 +961,9 @@ class ConnectThread implements Runnable {
 						try {
 							rm.sphereNegThreads.put(sh.getSphereid(),this);
 							addedConnectThread = true;
+							 if(!setFirst) Measurements.startingNegotiation = System.currentTimeMillis();
 							rm.negotiate(negEventQueue, ob, ois, oos);
+							if(!setFirst) Measurements.endingNegotiation = System.currentTimeMillis();
 							finishedNegotiation = true;
 						} catch (Exception e) {
 							e.printStackTrace();
@@ -1012,6 +1018,7 @@ class ConnectThread implements Runnable {
 					synchronized (rm.parents) {
 						rm.parents.add((EventReceiver) sh);
 					}
+				
 					if (Debug.on)
 						Debug.println("ConnectThread", Debug.EXTRAINFO,
 								"added parent " + sh.sphereid);
@@ -1020,6 +1027,17 @@ class ConnectThread implements Runnable {
 					// report success to the Doorman
 					rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
 							EventSubType.SUCCESS));
+					if(!setFirst) { 
+						Measurements.joinVoucherSpecifiedGroup = System.currentTimeMillis(); 
+						setFirst = true;
+						}
+					else {
+						Measurements.joinLocationGroup = System.currentTimeMillis();
+						Measurements.printStats();
+						if(Measurements.exit)
+							System.exit(0);
+					}
+					
                     //System.exit(0);
 				//}//end of synchronized portion
 			} catch (ClassNotFoundException cnfe) {

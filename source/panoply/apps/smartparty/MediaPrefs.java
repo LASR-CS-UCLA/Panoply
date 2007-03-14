@@ -43,12 +43,17 @@ public class MediaPrefs {
 		} catch (IOException ie) { ie.printStackTrace(); }
 	}
 	
-	Vector<String> getSuggestions(Hashtable history, int numSuggestions) {
+	/*
+	 * Given constraints, return current preferred media.
+	 * 
+	 */
+	
+	Vector<String> getSuggestions(Hashtable history, Hashtable heard, int numSuggestions) {
 		int ourSuggestions = 0;
 		int ctr = 0;
 		Vector<String> suggestions = new Vector();
 		while(ourSuggestions<numSuggestions && ctr < prefs.size()) {
-			if(!history.containsKey(prefs.elementAt(ctr).name)) {
+			if(!history.containsKey(prefs.elementAt(ctr).name) && !heard.containsKey((prefs.elementAt(ctr).name))) {
 				suggestions.add(prefs.elementAt(ctr).name);
 				System.out.println("Suggesting " + prefs.elementAt(ctr).name);
 				ourSuggestions++;

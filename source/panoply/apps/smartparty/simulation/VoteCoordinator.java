@@ -350,5 +350,15 @@ public class VoteCoordinator extends Guest {
 		
 		return newVotes;
 	}
+
+	public void reportSatisfaction(int sat) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	public void improveBasedOnFeedback() {
+		// TODO Auto-generated method stub
+		
+	}
 	
 }

@@ -12,6 +12,7 @@ import panoply.doorman.advertising.*;
 import panoply.event.*;
 import panoply.sphere.*;
 import panoply.network.*;
+import panoply.utils.Measurements;
 import panoply.utils.debug.*;
 
 import panoply.apps.analyzer.*;
@@ -268,7 +269,8 @@ public class Doorman extends EventReceiver implements Runnable {
 											this, 		// creatorObject
 											je			// conditional event
 											);
-									
+
+									Measurements.activateVoucher = System.currentTimeMillis();
 									if (configure) {
 														
 										// try to get an address
@@ -307,6 +309,7 @@ public class Doorman extends EventReceiver implements Runnable {
 												tryingToConnect = false;
 												continue;
 											}
+											
 											if (Debug.on)
 												Debug.println("Doorman",
 														Debug.INFO,
@@ -316,7 +319,7 @@ public class Doorman extends EventReceiver implements Runnable {
 											discmgr.changeToAggressive();
 											rebindESI();
 											sm.rebind();
-										
+											Measurements.networkConfigured = System.currentTimeMillis();
 //											 If there is an assocatiated network
 											// authenticator, execute it.
 											Runnable auth = je.getAuthenticator();

@@ -17,6 +17,7 @@ import panoply.event.*;
 import panoply.location.*;
 import panoply.network.Network;
 import panoply.policy.PolicyManager;
+import panoply.utils.Measurements;
 import panoply.utils.debug.Debug;
 import panoply.vouchers.VoucherManager;
 
@@ -76,7 +77,8 @@ public class SphereManager extends EventReceiver implements Runnable {
 		ss = new SphereState(this,SpherePrefs.getMainSphere());
 		
         isi = new InternalSphereInterface(this); //ISI launches own listener (logged in the constructor)
-        doorman = new Doorman(this); //DM launches own listeners, ESI
+		
+		doorman = new Doorman(this); //DM launches own listeners, ESI
 		
         sphereclass = SpherePrefs.getProperty("SphereType");
         if(sphereclass == null) throw new SphereConfigurationException("No SphereType specified!");
@@ -109,6 +111,7 @@ public class SphereManager extends EventReceiver implements Runnable {
 		System.out.println("Starting Membership Manager");
 		membershipmanager = new MembershipManager(this,relationmanager);		// this event is logged inside the constructor
 		
+		
         //Create and start VoucherManager
         vouchermanager = new VoucherManager(this,policymanager);
         
@@ -133,7 +136,7 @@ public class SphereManager extends EventReceiver implements Runnable {
 		
 		//Create ComponentLauncher
 		componentlauncher = new ComponentLauncher(this);	// this event is logged inside the constructor
-		
+		Measurements.sphereUp = System.currentTimeMillis();
 		//set up my local handle
 		spheremanager = this;
 	}

@@ -24,6 +24,7 @@ import panoply.event.*;
 import panoply.network.IfController;
 import panoply.network.Network;
 import panoply.security.UCLAWLANAuthenticator;
+import panoply.utils.Measurements;
 import panoply.utils.debug.*;
 import panoply.vouchers.VoucherManager;
 
@@ -121,6 +122,7 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
 								}
                                 if(net != null)
                                 {
+									Measurements.matchVoucher = System.currentTimeMillis();
                                     if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
                                     		net,		// createdObject
                                     		this, 		// creatorObject
@@ -143,10 +145,13 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
 								joining = false;
 								triggeredRendezvousRescue = false;
 								infraJoinTime = System.currentTimeMillis();
+								
                             }
                         } else { //not joining
 							Hashtable WiFiSSIDs = ((LocationEvent) evt).getObservations();
 							Hashtable WiFiModes = ((LocationEvent) evt).getModes();
+							//TODO : make sure we aren't in ad hoc mode for some other reason!
+							
 							if(WiFiSSIDs.containsValue("prendezvous")) {
 								for(String k : (Set<String>) WiFiSSIDs.keySet()) {
 									if(WiFiSSIDs.get(k).equals("prendezvous")) {
@@ -184,6 +189,8 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
                         	joining = false;
 							triggeredAdhoc = false;
                         	if(Debug.on) Debug.println("LocationNetworkManager",Debug.INFO,"Connected to infrastructure!");
+							//push forward the infra join time -- we just connected
+							infraJoinTime = System.currentTimeMillis();
                         }
                         //we're looking, so find a network
                         else if(((EventSubType)evt.attachment).val == EventSubType.REQUEST) { 
