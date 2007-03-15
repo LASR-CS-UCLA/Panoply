@@ -27,6 +27,7 @@ public class AnalyzerViewer extends JDialog {
 	private PanoplyLogDescriptorList selectedLogDescriptorList = null;	// description of log/ fragment files anlyzed
 	
 	JTabbedPane statTabbedPane = null;
+	SearchPanel searchPanel = null;
 	LogTreePanel logTreePanel = null;			// description of log/ fragment files anlyzed (view box - displayed)
 	ObjectTypePanel objectTypePanel = null;		// tab pannel of object view of the analyzed files
 	EventTypePanel eventTypePanel = null;		// tab pannel of event type view of the analyzed files
@@ -63,17 +64,17 @@ public class AnalyzerViewer extends JDialog {
 		eventTypePanel = new EventTypePanel(this);
 		statTabbedPane.addTab("Event Type", eventTypePanel);
 		
-		JPanel searchPane = new SearchPanel(this);
+		searchPanel = new SearchPanel(this);
 		
-		searchPane.setBounds(statTabbedPane.getX()+statTabbedPane.getWidth() + 20,
+		searchPanel.setBounds(statTabbedPane.getX()+statTabbedPane.getWidth() + 20,
 				statTabbedPane.getY(), 700, 350);
-		searchPane.setBorder(
+		searchPanel.setBorder(
 	            BorderFactory.createCompoundBorder(
 	                    BorderFactory.createCompoundBorder(
 	                                    BorderFactory.createTitledBorder("Search"),
 	                                    BorderFactory.createEmptyBorder(5,5,5,5)),
-	                                    searchPane.getBorder()));
-	    add(searchPane);
+	                                    searchPanel.getBorder()));
+	    add(searchPanel);
 	    
 	    // Output text
 		statusTextArea = new JTextArea();
@@ -95,9 +96,9 @@ public class AnalyzerViewer extends JDialog {
                 areaScrollPane.getBorder()));
 		add(areaScrollPane);
 
-		viewEventDetailPanel = new ViewEventDetailPanel();
-		viewEventDetailPanel.setBounds(searchPane.getX(),
-				searchPane.getY() + searchPane.getHeight() + 30, 700, 400);
+		viewEventDetailPanel = new ViewEventDetailPanel(this);
+		viewEventDetailPanel.setBounds(searchPanel.getX(),
+				searchPanel.getY() + searchPanel.getHeight() + 30, 700, 400);
 	    add(viewEventDetailPanel);
 	            
 	}
@@ -106,6 +107,9 @@ public class AnalyzerViewer extends JDialog {
 		return statTabbedPane;
 	}
 	
+	public SearchPanel getSearchPanel(){
+		return searchPanel;
+	}
 
 	/**
 	 * @param desList: descriptor of all the fragments to be processed
@@ -151,7 +155,7 @@ public class AnalyzerViewer extends JDialog {
 		printStatus("["+anaevent.getEventLongTitle()+"] ");
 		printlnStatus(anaevent.toLogString());
 		printlnStatus();
-		viewEventDetailPanel.updateEvent(anaevent);
+		viewEventDetailPanel.updateFromEvent(anaevent);
 	}
 	
 	public void searchEvent(AnalyzerEventMask eventmask){

@@ -51,41 +51,181 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	public final static String STATE_CLOSE_TAG = "/state";
 	public final static String EVENT_STATE_SELF_ID_TAG = "essid";
 	public final static String EVENT_STATE_LOG_FILE_TAG = "eslf";
+	
+	public final static String TIMESTAMP_COMPONENT_NAME = "Timestamp";	
+	public final static String ANA_COMPONENT_NAME = "Analyzer Event Type";	
+	public final static String STATUS_COMPONENT_NAME = "Status";	
+	public final static String UID_COMPONENT_NAME= "User ID";	
+	public final static String SID_COMPONENT_NAME = "Self ID";	
+	public final static String PRODUCER_COMPONENT_NAME = "Producer";		
+	public final static String PRODUCER_TYPE_COMPONENT_NAME = "Producer Type";
+	public final static String SENDER_COMPONENT_NAME = "Sender";		
+	public final static String SENDER_TYPE_COMPONENT_NAME = "Sender Type";
+	public final static String RECEIVER_COMPONENT_NAME = "Receiver";		
+	public final static String RECEIVER_TYPE_COMPONENT_NAME = "Receiver Type";
+	public final static String FINAL_RECEIVER_COMPONENT_NAME = "Final Receiver";		
+	public final static String FINAL_RECEIVER_TYPE_COMPONENT_NAME = "Final Receiver Type";
+	public final static String CONDITION_COMPONENT_NAME = "Condition";
+	
+	public final static int TIMESTAMP_COMPONENT_IDX = 0;	
+	public final static int ANA_EVT_TYPE_COMPONENT_IDX = 1;	
+	public final static int STATUS_COMPONENT_IDX = 2;	
+	public final static int UID_COMPONENT_IDX = 3;	
+	public final static int SID_COMPONENT_IDX = 4;	
+	public final static int PRODUCER_COMPONENT_IDX = 5;		
+	public final static int PRODUCER_TYPE_COMPONENT_IDX = 6;
+	public final static int SENDER_COMPONENT_IDX = 7;		
+	public final static int SENDER_TYPE_COMPONENT_IDX = 8;
+	public final static int RECEIVER_COMPONENT_IDX = 9;		
+	public final static int RECEIVER_TYPE_COMPONENT_IDX = 10;
+	public final static int FINAL_RECEIVER_COMPONENT_IDX = 11;		
+	public final static int FINAL_RECEIVER_TYPE_COMPONENT_IDX = 12;
+	public final static int CONDITION_COMPONENT_IDX = 13;
+	
+	
+	public final static int[] DEFAULT_COMPONENT_IDXS = new int[] {
+																	TIMESTAMP_COMPONENT_IDX,
+																	ANA_EVT_TYPE_COMPONENT_IDX,
+																	STATUS_COMPONENT_IDX,
+																	UID_COMPONENT_IDX,
+																	SID_COMPONENT_IDX,
+																	PRODUCER_COMPONENT_IDX,
+																	PRODUCER_TYPE_COMPONENT_IDX,
+																	SENDER_COMPONENT_IDX,
+																	SENDER_TYPE_COMPONENT_IDX,
+																	RECEIVER_COMPONENT_IDX,
+																	RECEIVER_TYPE_COMPONENT_IDX,
+																	FINAL_RECEIVER_COMPONENT_IDX,
+																	FINAL_RECEIVER_TYPE_COMPONENT_IDX,
+																	CONDITION_COMPONENT_IDX				
+															}; 
 
-	public static String[] getDisplayTags(){
-		return new String[] {
-				"Timestamp",
-				"Analyzer Event Type",
-				"Status",
-				"User ID",
-				"Self ID",
-				"Producer",
-				"Producer Type",
-				"Sender",
-				"Sender Type",
-				"Receiver",
-				"Receiver Type",
-				"Final Receiver",
-				"Final Receiver Type",
-				"Condition",				
-		};
+	/**
+	 * @return the index of all components of the events
+	 */
+	public static int[] getComponentIndices(){
+		return DEFAULT_COMPONENT_IDXS;
 	}
 	
-	public String[] getDisplayFields(){
-		String eventtyp = null;
-		if (getEventType()!=null) eventtyp = getEventType().toString();
+	public String[] getComponentNames(int[] componentidxs){
+		String[] result = new String[componentidxs.length];
+		for (int i=0; i<componentidxs.length; i++){
+			result[i] = getComponentName(componentidxs[i]);
+		}
 		
-		String prodtyp = null;
-		if (getProducerType()!=null) prodtyp = getProducerType().toString();
-		String sendtyp = null;
-		if (getSenderType()!=null) sendtyp = getSenderType().toString();
-		String recvtyp = null;
-		if (getReceiverType()!=null) recvtyp = getReceiverType().toString();
-		String frecvtyp = null;
-		if (getFinalReceiverType()!=null) frecvtyp = getFinalReceiverType().toString();
+		return result;
+		
+	}
 
-		String precond = null;
-		if (preCondEventByUserDefID.size()>0) {
+	/**
+	 * @param componentidx
+	 * @return the name of the component corresponding to the index
+	 */
+	public static String getComponentName(int componentidx){
+		switch (componentidx){
+		case TIMESTAMP_COMPONENT_IDX:
+			return	TIMESTAMP_COMPONENT_NAME;
+			
+		case ANA_EVT_TYPE_COMPONENT_IDX:
+			return ANA_COMPONENT_NAME;
+			
+		case STATUS_COMPONENT_IDX:
+			return STATUS_COMPONENT_NAME;
+			
+		case UID_COMPONENT_IDX:
+			return UID_COMPONENT_NAME;
+			
+		case SID_COMPONENT_IDX:
+			return SID_COMPONENT_NAME;
+			
+		case PRODUCER_COMPONENT_IDX:
+			return PRODUCER_COMPONENT_NAME;
+			
+		case PRODUCER_TYPE_COMPONENT_IDX:
+			return PRODUCER_TYPE_COMPONENT_NAME;
+			
+		case SENDER_COMPONENT_IDX:
+			return SENDER_COMPONENT_NAME;
+			
+		case SENDER_TYPE_COMPONENT_IDX:
+			return SENDER_TYPE_COMPONENT_NAME;
+			
+		case RECEIVER_COMPONENT_IDX:
+			return RECEIVER_COMPONENT_NAME;
+			
+		case RECEIVER_TYPE_COMPONENT_IDX:
+			return RECEIVER_TYPE_COMPONENT_NAME;
+			
+		case FINAL_RECEIVER_COMPONENT_IDX:
+			return FINAL_RECEIVER_COMPONENT_NAME;
+			
+		case FINAL_RECEIVER_TYPE_COMPONENT_IDX:
+			return FINAL_RECEIVER_TYPE_COMPONENT_NAME;
+			
+		case CONDITION_COMPONENT_IDX:
+			return CONDITION_COMPONENT_NAME;
+		}
+		return null;
+	}
+	
+	
+	/**
+	 * @return the values (as String) of all components of the events 
+	 */
+	public String[] getComponentValues(int[] componentidxs){	
+		String[] result = new String[componentidxs.length];
+		for (int i=0; i<componentidxs.length; i++){
+			result[i] = getComponentValue(componentidxs[i]);
+		}
+		
+		return result;
+	}
+	
+	/**
+	 * @param componentidx
+	 * @return the value of the component corresponding to the index
+	 */
+	public String getComponentValue(int componentidx){
+		AnalyzerObjectType objtyp;
+		switch (componentidx){
+		case TIMESTAMP_COMPONENT_IDX:
+			return	getTimestamps()+"";
+		case ANA_EVT_TYPE_COMPONENT_IDX:
+			AnalyzerEventType eventtype = getEventType();
+			if (eventtype==null) return null;
+			return eventtype.toString();
+		case STATUS_COMPONENT_IDX:
+			return getEventStatusString();
+		case UID_COMPONENT_IDX:
+			return getUserDefinedEventID();
+		case SID_COMPONENT_IDX:
+			return getSelfGeneratedEventID();
+		case PRODUCER_COMPONENT_IDX:
+			return getProducerID();
+		case PRODUCER_TYPE_COMPONENT_IDX:
+			objtyp = getProducerType();
+			if (objtyp == null) return null;
+			return objtyp.toString();
+		case SENDER_COMPONENT_IDX:
+			return getSenderID();
+		case SENDER_TYPE_COMPONENT_IDX:
+			objtyp = getSenderType();
+			if (objtyp == null) return null;
+			return objtyp.toString();
+		case RECEIVER_COMPONENT_IDX:
+			return getReceiverID();
+		case RECEIVER_TYPE_COMPONENT_IDX:
+			objtyp = getReceiverType();
+			if (objtyp == null) return null;
+			return objtyp.toString();
+		case FINAL_RECEIVER_COMPONENT_IDX:
+			return getFinalReceiverID();
+		case FINAL_RECEIVER_TYPE_COMPONENT_IDX:
+			objtyp = getFinalReceiverType();
+			if (objtyp == null) return null;
+			return objtyp.toString();
+		case CONDITION_COMPONENT_IDX:
+			if (preCondEventByUserDefID.size()<=0) return null;
 			StringBuilder sb = new StringBuilder();
 			for (int i=0; i<preCondEventByUserDefID.size(); i++) {
 				sb.append(PRE_COND_TAG);
@@ -94,25 +234,9 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 				sb.append(EVENT_SEPERATOR_TOKEN);
 				sb.append(preCondEventByUserDefID.elementAt(i).toLogString());	// this thing must end with EVENT_SEPERATOR_TOKEN
 			}
-			precond = sb.toString();
+			return sb.toString();
 		}
-		
-		return new String[] {
-				getTimestamps()+"",
-				eventtyp,
-				getEventStatusString(),
-				getUserDefinedEventID(),
-				getSelfGeneratedEventID(),
-				getProducerID(),
-				prodtyp,
-				getSenderID(),
-				sendtyp,
-				getReceiverID(),
-				recvtyp,
-				getFinalReceiverID(),
-				frecvtyp,
-				precond
-		};
+		return null;
 	}
 
 	
@@ -554,26 +678,6 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		}
 		return sb.toString();
 	}
-	
-	// print an AnalyzerObject to writer with its ID and its type
-	/*
-	protected void print (PrintWriter writer, AnalyzerObject obj, 
-			String idTag, String typeTag, String seperatorToken){
-		if (obj==null) return;
-		if (obj.getAnalyzerObjectID()!=null) {
-			writer.print(idTag);
-			writer.print(seperatorToken);
-			writer.print(obj.getAnalyzerObjectID());
-			writer.print(seperatorToken);
-		}
-		if (obj.getAnalyzerObjectType()!=null) {
-			writer.print(typeTag);
-			writer.print(seperatorToken);
-			writer.print(obj.getAnalyzerObjectType());
-			writer.print(seperatorToken);
-		}
-	}
-	*/
 	
 	// print an AnalyzerObject to writer with its ID and its type
 	protected String toLogString (AnalyzerObject obj, 

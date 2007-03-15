@@ -13,6 +13,7 @@ public class SearchPanel extends JPanel implements ItemListener, ActionListener{
 	JCheckBox withPreCondCheckbox = null;
 	JCheckBox withNoPreCondCheckbox = null;
 	JButton searchButton = null;
+	JButton resetButton = null;
 	JButton traceButton = null;
 	
 	EventDetailPanel eventMaskPanel;
@@ -30,6 +31,14 @@ public class SearchPanel extends JPanel implements ItemListener, ActionListener{
 		withPreCondCheckbox.addItemListener(this);		// Register a listener for the check boxes.
 		add(withNoPreCondCheckbox);
 		withNoPreCondCheckbox.addItemListener(this);	// Register a listener for the check boxes.
+		
+		resetButton = new JButton("Reset");
+		resetButton.setActionCommand(Constant.RESET_EVENT_CMD);
+		resetButton.setVerticalTextPosition(AbstractButton.BOTTOM);
+		resetButton.setHorizontalTextPosition(AbstractButton.CENTER);    
+		resetButton.addActionListener(this);
+		resetButton.setToolTipText("Click to reset events search field");
+		add(resetButton);
 		
 		searchButton = new JButton("Search");
 		searchButton.setActionCommand(Constant.SEARCH_EVENT_CMD);
@@ -52,6 +61,10 @@ public class SearchPanel extends JPanel implements ItemListener, ActionListener{
 		add(eventMaskPanel);
 	}
 	
+	public void setEventDetail(int componentidx, String value){
+		eventMaskPanel.setEventComponentValue(componentidx, value);
+	}
+	
     public void itemStateChanged(ItemEvent e) {        
     	Object source = e.getItemSelectable();
         if (source == withPreCondCheckbox) {
@@ -68,6 +81,9 @@ public class SearchPanel extends JPanel implements ItemListener, ActionListener{
 			Cursor oldCursor = getCursor();				
 			setCursor(new Cursor(Cursor.WAIT_CURSOR));
 			
+			int[] eventcompindices = eventMaskPanel.getEventComponentIndices();
+			String[] eventcompval = eventMaskPanel.getEventComponentValues();
+			eventMask.setMask(eventcompindices, eventcompval);
 			parentDialog.searchEvent(eventMask);
 			
 			// normal cursor
@@ -81,6 +97,8 @@ public class SearchPanel extends JPanel implements ItemListener, ActionListener{
 			
 			// normal cursor
 			setCursor(oldCursor);
-		} 
+		} else if (Constant.RESET_EVENT_CMD.equals(e.getActionCommand())){
+			eventMaskPanel.resetEventDetail();
+		}
 	}
 }

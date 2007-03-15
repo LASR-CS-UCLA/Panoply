@@ -6,6 +6,7 @@ import java.awt.*;
 import analyzer.event.*;
 
 public class EventDetailPanel extends JPanel{
+	int[] eventComponentIndices;
 	JLabel[] eventTagLabels;
 	JTextField []eventFields;
 	
@@ -15,21 +16,52 @@ public class EventDetailPanel extends JPanel{
         setFont(new Font("SansSerif", Font.PLAIN, 14));
         setLayout(gridbag);
         
-        String[] eventTags = AnalyzerEvent.getDisplayTags();
-        eventTagLabels = new JLabel[eventTags.length];
-        eventFields = new JTextField[eventTags.length];
-        for (int i=0; i<eventTags.length; i++){
-        	eventTagLabels[i] = new JLabel(eventTags[i] + " : ");
+        eventComponentIndices = AnalyzerEvent.getComponentIndices();
+        
+        eventTagLabels = new JLabel[eventComponentIndices.length];
+        eventFields = new JTextField[eventComponentIndices.length];
+        for (int i=0; i<eventComponentIndices.length; i++){
+        	String name = AnalyzerEvent.getComponentName(eventComponentIndices[i]);
+        	eventTagLabels[i] = new JLabel(name + " : ");
+        	eventTagLabels[i].setName(name);
         	c.anchor = GridBagConstraints.EAST;
         	c.gridwidth = GridBagConstraints.RELATIVE; //next-to-last
         	c.fill = GridBagConstraints.NONE;      //reset to default
         	c.weightx = 0.0;                       //reset to default
         	add(eventTagLabels[i], c);
+        	
         	eventFields[i] = new JTextField(10);
         	c.gridwidth = GridBagConstraints.REMAINDER;     //end row
         	c.fill = GridBagConstraints.HORIZONTAL;
         	c.weightx = 1.0;
         	add(eventFields[i], c);
         }        
+	}
+	
+	public int[] getEventComponentIndices(){
+		return eventComponentIndices;
+	}
+	
+	public String[] getEventComponentValues(){
+		String[] result = new String[eventComponentIndices.length];
+		for (int i=0; i<eventComponentIndices.length; i++){
+			result[i] = eventFields[i].getText();
+		}
+		return result;
+	}
+	
+	public void setEventComponentValue(int componentidx, String value){
+		for (int i=0; i<eventComponentIndices.length; i++){
+			if (eventComponentIndices[i]==componentidx){
+				eventFields[i].setText(value);
+				return;
+			}
+		}
+	}	
+	
+	public void resetEventDetail(){
+		for (int i=0; i<eventFields.length; i++){
+			eventFields[i].setText("");
+		}
 	}
 }
