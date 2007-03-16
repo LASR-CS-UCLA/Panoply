@@ -719,7 +719,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		StringTokenizer st = new StringTokenizer(line, EVENT_SEPERATOR_TOKEN);
 		while (st.hasMoreTokens()){
 			String tagName = st.nextToken();
-			event.parseTag(tagName, st);
+			event.parseTag(tagName, st, analyzerobjmap);
 		}
 		
 		if (analyzerobjmap!=null){
@@ -753,7 +753,8 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	 * @throws EventParsingException
 	 * Return true: if this tag element is valid and parsed correctly
 	 */
-	public boolean parseTag(String tagName, StringTokenizer st)
+	public boolean parseTag(String tagName, StringTokenizer st,
+			HashMap<String,AnalyzerObject> analyzerobjmap)
 				throws EventParsingException{
 		if (tagName==null) return false;
 		if (EVENT_TIMESTAMP_TAG.equals(tagName)) {
@@ -810,7 +811,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 			selfGenEventID = parseString(st);
 			return true;
 		} else if (PRE_COND_TAG.equals(tagName)){
-			return parsePreCondEvent(st);
+			return parsePreCondEvent(st, analyzerobjmap);
 		} else if (EVENT_CONTENT_TAG.equals(tagName)){
 			eventContent = parseString(st);
 			return true;
@@ -818,11 +819,12 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		return false;
 	}
 	
-	public boolean parsePreCondEvent(StringTokenizer st) throws EventParsingException{
+	public boolean parsePreCondEvent(StringTokenizer st,
+			HashMap<String,AnalyzerObject> analyzerobjmap) throws EventParsingException{
 		long condidx = parseLong(st);
-		AnalyzerPreConditionObject condobj = AnalyzerPreConditionObject.parse(st);
+		AnalyzerPreConditionObject condobj = AnalyzerPreConditionObject.parse(st, analyzerobjmap);
 		if (condobj==null) return false;
-
+		
 		preCondEventByUserDefID.add(condobj);
 		return true;
 	}

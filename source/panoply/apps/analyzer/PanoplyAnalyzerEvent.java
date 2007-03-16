@@ -6,7 +6,6 @@
 package panoply.apps.analyzer;
 
 import java.io.PrintWriter;
-import java.util.StringTokenizer;
 import panoply.utils.debug.Debug;
 import panoply.event.*;
 import panoply.security.UniqueID;
@@ -15,6 +14,7 @@ import analyzer.event.AnalyzerEvent;
 import analyzer.event.AnalyzerEventType;
 import analyzer.event.EventParsingException;
 import analyzer.*;
+import java.util.*;
 
 public class PanoplyAnalyzerEvent extends AnalyzerEvent {
 	/**
@@ -233,12 +233,15 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent {
 	 *             Return true: if this tag element is valid and parsed
 	 *             correctly
 	 */
-	public boolean parseTag(String tagName, StringTokenizer st)
+	public boolean parseTag(String tagName, StringTokenizer st,
+			HashMap<String,AnalyzerObject> analyzerobjmap)
 			throws EventParsingException {
-		if (!super.parseTag(tagName, st)) {
+		if (!super.parseTag(tagName, st, analyzerobjmap)) {
 			// unknown tag element
+			/*
 			if (tagName == null)
 				return false;
+				*/
 			if (EVENT_DIRECTED_TAG.equals(tagName)) {
 				isDirectedEvent = true;
 				return true;

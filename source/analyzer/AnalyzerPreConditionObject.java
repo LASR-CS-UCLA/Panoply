@@ -98,7 +98,8 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 	 * @return AnalyzerPreConditionObject
 	 * @throws EventParsingException
 	 */
-	public static AnalyzerPreConditionObject parse(StringTokenizer st)
+	public static AnalyzerPreConditionObject parse(StringTokenizer st,
+			HashMap<String,AnalyzerObject> analyzerobjmap)
 				throws EventParsingException{
 		AnalyzerObjectType atype = null;
 		String aid = null;
@@ -112,7 +113,10 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 			} else if (AnalyzerEvent.STATE_OPEN_TAG.equals(tagName)){
 				astate = AnalyzerObjectState.parse(st);
 			} else if (AnalyzerEvent.PRE_COND_CLOSE_TAG.equals(tagName)){
-				return new AnalyzerPreConditionObject(new DefaultStatelessAnalyzerObject(aid, atype), astate);
+				AnalyzerObject anaobj = null;
+				if (analyzerobjmap!=null) anaobj = analyzerobjmap.get(aid);
+				if (analyzerobjmap==null) anaobj = new DefaultStatelessAnalyzerObject(aid, atype);
+				return new AnalyzerPreConditionObject(anaobj, astate);
 			} else throw new EventParsingException(EventParsingException.INVALID_TAG);
 		}
 		throw new EventParsingException(EventParsingException.CLOSE_TAG_EXPECT); 
