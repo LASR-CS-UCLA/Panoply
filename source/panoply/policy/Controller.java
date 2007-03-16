@@ -2999,10 +2999,14 @@ public class Controller extends DefaultStatelessAnalyzerObject
         }
         if(status == 0)
         {
-            if(relType == MemberEvent.CHILD)
+            if(relType == MemberEvent.CHILD) {
+				if(Debug.on) Debug.println(ModuleName, Debug.INFO,"Adding statement: " + "childSphere(" + dst + ")");
                 pEngine.addStatement("childSphere(" + dst + ")");
-            if(relType == MemberEvent.PARENT)
+            }
+            if(relType == MemberEvent.PARENT) {
+				if(Debug.on) Debug.println(ModuleName, Debug.INFO,"Adding statement: " + "parentSphere(" + dst + ")");
                 pEngine.addStatement("parentSphere(" + dst + ")");
+            }
             pEngine.removeStatement("candidateSphere(" + dst + ")");
             pEngine.removeStatement("candidateInSphere(" + dst + ")");
             pEngine.removeStatement("negotiator('" + negThreadName + "'," + dst + ")");
@@ -3013,10 +3017,15 @@ public class Controller extends DefaultStatelessAnalyzerObject
         }
         if(status == 1)
         {
-            pEngine.removeStatement("childSphere(" + dst + ")");
+			if(Debug.on) Debug.println(ModuleName, Debug.INFO, "Removing statement: " + "childSphere(" + dst + ")");
+			if(Debug.on) Debug.println(ModuleName, Debug.INFO, "Removing statement: " + "parentSphere(" + dst + ")");
+			if(Debug.on) Debug.println(ModuleName, Debug.INFO, "Removing statement: " + "negotiator('" + negThreadName + "'," + dst + ")");
+			
+			pEngine.removeStatement("childSphere(" + dst + ")");
             pEngine.removeStatement("parentSphere(" + dst + ")");
             pEngine.removeStatement("negotiator('" + negThreadName + "'," + dst + ")");
-            /*Query q = new Query("catch((listing(childSphere)),ErrotTrap,fail)");
+			
+			/*Query q = new Query("catch((listing(childSphere)),ErrotTrap,fail)");
             q.oneSolution();
             q = new Query("catch((listing(parentSphere)),ErrotTrap,fail)");
             q.oneSolution();*/
