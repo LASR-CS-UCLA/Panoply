@@ -27,7 +27,7 @@ import analyzer.*;
  * TODO To change the template for this generated type comment go to Window -
  * Preferences - Java - Code Style - Code Templates
  */
-public class JoinManager extends DefaultAnalyzerObject{
+public class JoinManager extends DefaultStatelessAnalyzerObject{
     Doorman dm; //my parent doorman
     
     KeyManager keymgrs[] = new KeyManager[1];

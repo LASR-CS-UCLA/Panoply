@@ -9,7 +9,7 @@ import analyzer.*;
 import panoply.network.Network;
 import panoply.apps.analyzer.*;
 
-public class CommunityMap  extends DefaultAnalyzerObject implements Serializable {
+public class CommunityMap  extends DefaultStatelessAnalyzerObject implements Serializable {
     
     /**
      * 

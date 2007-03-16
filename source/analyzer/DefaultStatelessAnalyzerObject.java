@@ -1,28 +1,35 @@
 package analyzer;
 
-public class DefaultAnalyzerObject implements AnalyzerObject {
+/**
+ * @author Nam Nguyen
+ * 
+ * Stateless default analyzer object.  No state is recorded/stored so
+ * don't attempt to get a state on object of this type
+ *
+ */
+public class DefaultStatelessAnalyzerObject implements AnalyzerObject {
 	
 	String uniqueIDString = null;
 	AnalyzerObjectType objectType = null;
 	
-	public DefaultAnalyzerObject(){
+	public DefaultStatelessAnalyzerObject(){
 		uniqueIDString = (new java.rmi.dgc.VMID()).toString();
 		objectType = new AnalyzerObjectType(this.getClass().getCanonicalName());
 	}
 	
-	public DefaultAnalyzerObject(String id, AnalyzerObjectType type){
+	public DefaultStatelessAnalyzerObject(String id, AnalyzerObjectType type){
 		uniqueIDString = id;
 		objectType = type;
 	}
 	
-	public DefaultAnalyzerObject(String stringObject){
+	public DefaultStatelessAnalyzerObject(String stringObject){
 		uniqueIDString = stringObject;
 		if (stringObject!=null){
 			objectType = new AnalyzerObjectType(stringObject.getClass().getCanonicalName());
 		} else objectType = null;
 	}
 	
-	public DefaultAnalyzerObject(Class classObject){
+	public DefaultStatelessAnalyzerObject(Class classObject){
 		if (classObject==null) {
 			uniqueIDString = null;		
 			objectType = null;
@@ -80,6 +87,6 @@ public class DefaultAnalyzerObject implements AnalyzerObject {
 	public final static AnalyzerObject createAnalyzerObject(Object obj){
 		if (obj==null) return null;
 		if (obj instanceof AnalyzerObject) return (AnalyzerObject) obj;
-		return new DefaultAnalyzerObject(obj.toString(), new AnalyzerObjectType(obj.getClass().getCanonicalName()));
+		return new DefaultStatelessAnalyzerObject(obj.toString(), new AnalyzerObjectType(obj.getClass().getCanonicalName()));
 	}
 }

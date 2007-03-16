@@ -418,7 +418,7 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 	}
 }
 
-class EntropyReporter extends DefaultAnalyzerObject implements Runnable {
+class EntropyReporter extends DefaultStatelessAnalyzerObject implements Runnable {
 	LinkedBlockingQueue queue;
 	Hashtable hash;
 	long time;

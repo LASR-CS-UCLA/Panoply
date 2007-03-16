@@ -13,7 +13,7 @@ import panoply.utils.debug.Debug;
 import panoply.apps.analyzer.*;
 import analyzer.*;
 
-public class MulticastBeacon extends DefaultAnalyzerObject implements AdvertisementInterface {
+public class MulticastBeacon extends DefaultStatelessAnalyzerObject implements AdvertisementInterface {
 	String beaconcontents;
 	String device;
 	Doorman dm;

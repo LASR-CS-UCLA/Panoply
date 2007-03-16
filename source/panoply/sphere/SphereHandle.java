@@ -481,7 +481,7 @@ implements Serializable, Runnable {
 	}
 }
 
-class ConnectionCloser extends DefaultAnalyzerObject implements Runnable, Serializable {
+class ConnectionCloser extends DefaultStatelessAnalyzerObject implements Runnable, Serializable {
 	ObjectOutputStream oos;
 	ObjectInputStream ois;
 	Socket sock;
@@ -516,7 +516,7 @@ class ConnectionCloser extends DefaultAnalyzerObject implements Runnable, Serial
 	
 }
 
-class HeartBeatMonitor extends DefaultAnalyzerObject implements Runnable {
+class HeartBeatMonitor extends DefaultStatelessAnalyzerObject implements Runnable {
 	SphereHandle handle;
 	
 	boolean killed = false;
@@ -638,7 +638,7 @@ class HeartBeatMonitor extends DefaultAnalyzerObject implements Runnable {
 	}
 }
 
-class SphereHandleQueueService extends DefaultAnalyzerObject implements Runnable {
+class SphereHandleQueueService extends DefaultStatelessAnalyzerObject implements Runnable {
 	ObjectOutputStream oos;
 	SphereHandle sh;
 	LinkedBlockingQueue eventQueue;

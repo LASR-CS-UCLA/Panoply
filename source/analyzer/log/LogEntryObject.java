@@ -1,6 +1,8 @@
 package analyzer.log;
 
 import java.io.PrintWriter;
+import java.util.HashMap;
+import analyzer.AnalyzerObject;
 
 /**
  * @author Nam Nguyen
@@ -11,7 +13,7 @@ import java.io.PrintWriter;
  *
  */
 public interface LogEntryObject {
-	public boolean parse(String line);
+	public boolean parse(String line, HashMap<String,AnalyzerObject> analyzerobjmap);
 	public void print (PrintWriter writer); 
 	public long getTimestamps();
 }

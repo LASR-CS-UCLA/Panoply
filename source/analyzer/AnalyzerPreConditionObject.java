@@ -10,18 +10,33 @@ import analyzer.event.EventParsingException;
  * @author Nam Nguyen
  * 
  * This specify the precondition object that cause a certain event to happen
+ * The state of the precondition is regrading at the time the causality occurs
  *
  */
 public class AnalyzerPreConditionObject implements AnalyzerObject{
-	AnalyzerObjectType type;
-	String ID;
-	AnalyzerObjectState state;
-	AnalyzerObject conditionObject = null;
+	// AnalyzerObjectType type;
+	// String ID;
+
+	// never get the state directly from this conditionObject 
+	// since the state may vary over time, please use the variable "state" below
+	AnalyzerObject conditionObject = null;		
+	AnalyzerObjectState state = null;		// the state of the above conditionobject when the causality occurs
 	
+	/*
 	public AnalyzerPreConditionObject (AnalyzerObjectType atype, String aID, AnalyzerObjectState aState){
 		type = atype;
 		ID = aID;
 		state = aState;
+	}
+	*/
+	public AnalyzerPreConditionObject (AnalyzerObject conditionobj){
+		conditionObject = conditionobj;
+		state = conditionobj.getAnalyzerObjectState();
+	}
+	
+	public AnalyzerPreConditionObject (AnalyzerObject conditionobj, AnalyzerObjectState astate){
+		conditionObject = conditionobj;
+		state = astate;
 	}
 	
 	public AnalyzerObject getConditionObject(){
@@ -39,7 +54,7 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 	 * 
 	 */
 	public String getAnalyzerObjectID(){
-		return ID;
+		return conditionObject.getAnalyzerObjectID();
 	}
 	
 	/*
@@ -49,7 +64,7 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 	 * 
 	 */
 	public AnalyzerObjectType getAnalyzerObjectType(){
-		return type;
+		return conditionObject.getAnalyzerObjectType();
 	}
 	
 	/*
@@ -97,7 +112,7 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 			} else if (AnalyzerEvent.STATE_OPEN_TAG.equals(tagName)){
 				astate = AnalyzerObjectState.parse(st);
 			} else if (AnalyzerEvent.PRE_COND_CLOSE_TAG.equals(tagName)){
-				return new AnalyzerPreConditionObject(atype, aid, astate);
+				return new AnalyzerPreConditionObject(new DefaultStatelessAnalyzerObject(aid, atype), astate);
 			} else throw new EventParsingException(EventParsingException.INVALID_TAG);
 		}
 		throw new EventParsingException(EventParsingException.CLOSE_TAG_EXPECT); 
@@ -123,11 +138,11 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 		*/
 		StringBuilder sb = new StringBuilder(AnalyzerEvent.PRE_COND_TYPE_TAG);
 		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
-		sb.append(type);
+		sb.append(conditionObject.getAnalyzerObjectType());
 		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
 		sb.append(AnalyzerEvent.PRE_COND_UID_TAG);
 		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
-		sb.append(ID);
+		sb.append(conditionObject.getAnalyzerObjectID());
 		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
 		if (state!=null) {
 			sb.append(AnalyzerEvent.STATE_OPEN_TAG);

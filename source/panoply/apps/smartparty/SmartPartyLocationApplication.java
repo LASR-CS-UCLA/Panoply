@@ -263,7 +263,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
 						PanoplyAnalyzerEventTypes.SMART_PARTY_FADE_OUT_AUDIO,	// eventtype
 						this,			// sender/creator
-						new DefaultAnalyzerObject(SpherePrefs.getProperty("AudioOutputDevice")),
+						new DefaultStatelessAnalyzerObject(SpherePrefs.getProperty("AudioOutputDevice")),
 						evt				// conditional causer
 						);	
 				SmartPartyUtils.fadeOutAudio(SpherePrefs.getProperty("AudioOutputDevice"));			
@@ -273,7 +273,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
     				if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
     						PanoplyAnalyzerEventTypes.SMART_PARTY_FADE_OUT_AUDIO,	// eventtype
     						this,			// sender/creator
-    						new DefaultAnalyzerObject(SpherePrefs.getProperty("AudioOutputDevice")),
+    						new DefaultStatelessAnalyzerObject(SpherePrefs.getProperty("AudioOutputDevice")),
     						evt				// conditional causer
     						);	
                     SmartPartyUtils.fadeOutAudio(SpherePrefs.getProperty("AudioOutputDevice"));
@@ -817,7 +817,7 @@ class AudioQueueThread implements Runnable {
 }
 
 
-class AudioPlayingThread extends DefaultAnalyzerObject implements Runnable {
+class AudioPlayingThread extends DefaultStatelessAnalyzerObject implements Runnable {
 	SmartPartyLocationApplication spla;
 	boolean running = true;
 	boolean isPlaying = false;

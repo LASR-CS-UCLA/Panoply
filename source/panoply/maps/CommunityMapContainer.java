@@ -10,7 +10,7 @@ import panoply.network.Network;
 import panoply.sphere.SpherePrefs;
 import panoply.apps.analyzer.*;
 
-public class CommunityMapContainer extends DefaultAnalyzerObject implements Serializable {
+public class CommunityMapContainer extends DefaultStatelessAnalyzerObject implements Serializable {
     /**
      * 
      */

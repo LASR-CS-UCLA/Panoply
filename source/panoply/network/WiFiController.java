@@ -3,7 +3,7 @@ package panoply.network;
 import analyzer.*;
 import panoply.apps.analyzer.*;
 
-public class WiFiController extends DefaultAnalyzerObject {
+public class WiFiController extends DefaultStatelessAnalyzerObject {
     public static int MANAGED = 0;
     public static int ADHOC   = 1;
     private static boolean library_loaded = false;

@@ -23,7 +23,7 @@ import panoply.apps.analyzer.*;
  **
  **/
 
-public class SphereMembership extends DefaultAnalyzerObject implements Serializable {
+public class SphereMembership extends DefaultStatelessAnalyzerObject implements Serializable {
 	SphereID sphereid;
 	String sharedsecret;
 	SphereHandle shandle;

@@ -14,7 +14,7 @@ import panoply.utils.debug.Debug;
 import analyzer.*;
 import panoply.apps.analyzer.*;
 
-public class UCLAWLANAuthenticator extends DefaultAnalyzerObject implements Runnable {
+public class UCLAWLANAuthenticator extends DefaultStatelessAnalyzerObject implements Runnable {
      String username;
 	 String password;
 	 String command[];

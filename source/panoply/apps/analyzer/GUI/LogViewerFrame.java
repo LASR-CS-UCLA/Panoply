@@ -408,6 +408,7 @@ public class LogViewerFrame extends JFrame implements ItemListener {
 		// normal cursor
 		setCursor(oldCursor);
 		analyzerDialog.setVisible(true);
+		// System.gc();
 	}
 	
     public void itemStateChanged(ItemEvent e) {        

@@ -23,7 +23,7 @@ import panoply.apps.analyzer.*;
  * TODO To change the template for this generated type comment go to
  * Window - Preferences - Java - Code Style - Code Templates
  */
-public class PanoplyX509KeyManager extends DefaultAnalyzerObject implements X509KeyManager {
+public class PanoplyX509KeyManager extends DefaultStatelessAnalyzerObject implements X509KeyManager {
 	KeyManagerFactory kmf;
 	KeyStore keystore;
 	X509KeyManager xkm;

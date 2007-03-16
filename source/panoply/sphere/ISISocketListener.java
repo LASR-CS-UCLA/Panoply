@@ -22,7 +22,7 @@ import panoply.apps.analyzer.*;
  * TODO To change the template for this generated type comment go to
  * Window - Preferences - Java - Code Style - Code Templates
  */
-public class ISISocketListener extends DefaultAnalyzerObject implements Runnable {
+public class ISISocketListener extends DefaultStatelessAnalyzerObject implements Runnable {
 	ServerSocket ssock;
 	SphereManager sm;
 	protected boolean killed = false;

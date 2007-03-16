@@ -4,12 +4,16 @@ import java.util.*;
 import analyzer.event.*;
 import analyzer.log.LogEntry;
 import analyzer.log.LogEntryObject;
+import analyzer.*;
 
 
 public class LogProcessor {
 	Vector<LogEntry> logEntryList;
 	
 	// HashMap<AnalyzerEventType, HashSet<String>> analyzerObjectTypeMap;
+	
+	// analyzer object map by its ID
+	HashMap<String,AnalyzerObject> analyzerObjectMap = null;
 	
 	// list of object type, each object type has all object instances' ID
 	AnalyzerObjectTypeHashMap<HashSet<String>> analyzerObjectTypeMap;
@@ -19,9 +23,14 @@ public class LogProcessor {
 	
 	public LogProcessor(){
 		logEntryList = new Vector<LogEntry>(100);
-		// analyzerObjectTypeMap = new HashMap<AnalyzerEventType, HashSet<String>>(100);
+		
+		analyzerObjectMap = new HashMap<String,AnalyzerObject>(1000);
 		analyzerObjectTypeMap = new AnalyzerEventTypeHashMap<HashSet<String>>(100);
 		analyzerEventTypeMap = new AnalyzerEventTypeHashMap<Vector<AnalyzerEvent>>(100); 
+	}
+	
+	public HashMap<String,AnalyzerObject> getAnalyzerObjectMap(){
+		return analyzerObjectMap;
 	}
 	
 	public AnalyzerObjectTypeHashMap<HashSet<String>> getObjectTypeMap(){

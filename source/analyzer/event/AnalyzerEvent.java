@@ -536,11 +536,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 			return;
 		}
 
-		AnalyzerPreConditionObject precond = new AnalyzerPreConditionObject(
-				panoplyEvent.getAnalyzerObjectType(),
-				panoplyEvent.getAnalyzerObjectID(),
-				panoplyEvent.getAnalyzerObjectState()
-				);
+		AnalyzerPreConditionObject precond = new AnalyzerPreConditionObject(panoplyEvent);
 		
 		preCondEventByUserDefID.add(precond);
 		
@@ -700,9 +696,9 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		return sb.toString();
 	}
 	
-	public boolean parse(String line){
+	public boolean parse(String line, HashMap<String,AnalyzerObject> analyzerobjmap){
 		try {
-			parseEvent(line, this);
+			parseEvent(line, this, analyzerobjmap);
 			return true;
 		} catch (Exception e){
 			if (Debug.on) 
@@ -716,13 +712,37 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	 * @param event: the returned value, will not be reset so make sure reset it before calling this method
 	 * @throws EventParsingException
 	 */
-	public static void parseEvent(String line, AnalyzerEvent event)
+	public static void parseEvent(String line, AnalyzerEvent event,
+			HashMap<String,AnalyzerObject> analyzerobjmap)
 				throws EventParsingException{
 		if (line==null) return;
 		StringTokenizer st = new StringTokenizer(line, EVENT_SEPERATOR_TOKEN);
 		while (st.hasMoreTokens()){
 			String tagName = st.nextToken();
 			event.parseTag(tagName, st);
+		}
+		
+		if (analyzerobjmap!=null){
+			if (event.eventProducer!=null){
+				AnalyzerObject anaobj = analyzerobjmap.get(event.eventProducer.getAnalyzerObjectID());
+				if (anaobj!=null) event.eventProducer = anaobj;
+				else analyzerobjmap.put(event.eventProducer.getAnalyzerObjectID(), event.eventProducer);
+			}
+			if (event.eventSender!=null){
+				AnalyzerObject anaobj = analyzerobjmap.get(event.eventSender.getAnalyzerObjectID());
+				if (anaobj!=null) event.eventSender = anaobj;
+				else analyzerobjmap.put(event.eventSender.getAnalyzerObjectID(), event.eventSender);
+			}
+			if (event.eventReceiver!=null){
+				AnalyzerObject anaobj = analyzerobjmap.get(event.eventReceiver.getAnalyzerObjectID());
+				if (anaobj!=null) event.eventReceiver = anaobj;
+				else analyzerobjmap.put(event.eventReceiver.getAnalyzerObjectID(), event.eventReceiver);
+			}
+			if (event.eventFinalReceiver!=null){
+				AnalyzerObject anaobj = analyzerobjmap.get(event.eventFinalReceiver.getAnalyzerObjectID());
+				if (anaobj!=null) event.eventFinalReceiver = anaobj;
+				else analyzerobjmap.put(event.eventFinalReceiver.getAnalyzerObjectID(), event.eventFinalReceiver);
+			}
 		}
 	}
 	
@@ -740,36 +760,36 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 			physicalTimestamp = parseLong(st);
 			return true;
 		} else if (EVENT_PRODUCER_TAG.equals(tagName)){
-			if (eventProducer==null) eventProducer = new DefaultAnalyzerObject();
-			((DefaultAnalyzerObject) eventProducer).setAnalyzerObjectID(parseString(st));
+			if (eventProducer==null) eventProducer = new DefaultStatelessAnalyzerObject();
+			((DefaultStatelessAnalyzerObject) eventProducer).setAnalyzerObjectID(parseString(st));
 			return true;
 		} else if (EVENT_PRODUCER_TYPE_TAG.equals(tagName)){
-			if (eventProducer==null) eventProducer = new DefaultAnalyzerObject();
-			((DefaultAnalyzerObject) eventProducer).setAnalyzerObjectType(AnalyzerObjectType.parseObjectType(st));
+			if (eventProducer==null) eventProducer = new DefaultStatelessAnalyzerObject();
+			((DefaultStatelessAnalyzerObject) eventProducer).setAnalyzerObjectType(AnalyzerObjectType.parseObjectType(st));
 			return true;
 		} else if (EVENT_SENDER_TAG.equals(tagName)){
-			if (eventSender==null) eventSender = new DefaultAnalyzerObject();
-			((DefaultAnalyzerObject) eventSender).setAnalyzerObjectID(parseString(st));
+			if (eventSender==null) eventSender = new DefaultStatelessAnalyzerObject();
+			((DefaultStatelessAnalyzerObject) eventSender).setAnalyzerObjectID(parseString(st));
 			return true;
 		} else if (EVENT_SENDER_TYPE_TAG.equals(tagName)){
-			if (eventSender==null) eventSender = new DefaultAnalyzerObject();
-			((DefaultAnalyzerObject) eventSender).setAnalyzerObjectType(AnalyzerObjectType.parseObjectType(st));
+			if (eventSender==null) eventSender = new DefaultStatelessAnalyzerObject();
+			((DefaultStatelessAnalyzerObject) eventSender).setAnalyzerObjectType(AnalyzerObjectType.parseObjectType(st));
 			return true;
 		} else if (EVENT_RECEIVER_TAG.equals(tagName)){
-			if (eventReceiver==null) eventReceiver = new DefaultAnalyzerObject();
-			((DefaultAnalyzerObject) eventReceiver).setAnalyzerObjectID(parseString(st));
+			if (eventReceiver==null) eventReceiver = new DefaultStatelessAnalyzerObject();
+			((DefaultStatelessAnalyzerObject) eventReceiver).setAnalyzerObjectID(parseString(st));
 			return true;
 		} else if (EVENT_RECEIVER_TYPE_TAG.equals(tagName)){
-			if (eventReceiver==null) eventReceiver = new DefaultAnalyzerObject();
-			((DefaultAnalyzerObject) eventReceiver).setAnalyzerObjectType(AnalyzerObjectType.parseObjectType(st));
+			if (eventReceiver==null) eventReceiver = new DefaultStatelessAnalyzerObject();
+			((DefaultStatelessAnalyzerObject) eventReceiver).setAnalyzerObjectType(AnalyzerObjectType.parseObjectType(st));
 			return true;
 		} else if (EVENT_FINAL_RECEIVER_TAG.equals(tagName)){
-			if (eventFinalReceiver==null) eventFinalReceiver = new DefaultAnalyzerObject();
-			((DefaultAnalyzerObject) eventFinalReceiver).setAnalyzerObjectID(parseString(st));
+			if (eventFinalReceiver==null) eventFinalReceiver = new DefaultStatelessAnalyzerObject();
+			((DefaultStatelessAnalyzerObject) eventFinalReceiver).setAnalyzerObjectID(parseString(st));
 			return true;
 		} else if (EVENT_FINAL_RECEIVER_TYPE_TAG.equals(tagName)){
-			if (eventFinalReceiver==null) eventFinalReceiver = new DefaultAnalyzerObject();
-			((DefaultAnalyzerObject) eventFinalReceiver).setAnalyzerObjectType(AnalyzerObjectType.parseObjectType(st));
+			if (eventFinalReceiver==null) eventFinalReceiver = new DefaultStatelessAnalyzerObject();
+			((DefaultStatelessAnalyzerObject) eventFinalReceiver).setAnalyzerObjectType(AnalyzerObjectType.parseObjectType(st));
 			return true;
 		} else if (EVENT_STATUS_TAG.equals(tagName)){
 			eventStatus = parseInt (st);

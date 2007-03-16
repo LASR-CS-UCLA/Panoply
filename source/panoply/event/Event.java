@@ -149,10 +149,10 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
     	
 		PanoplyAnalyzerEvent anaEvent = PanoplyAnalyzerEvent.generateEvent(
 				this,		// panoplyEvent
-				DefaultAnalyzerObject.createAnalyzerObject(creator), 
-				DefaultAnalyzerObject.createAnalyzerObject(sender), 
-				DefaultAnalyzerObject.createAnalyzerObject(receiver), 
-				DefaultAnalyzerObject.createAnalyzerObject(finalReceiver), 
+				DefaultStatelessAnalyzerObject.createAnalyzerObject(creator), 
+				DefaultStatelessAnalyzerObject.createAnalyzerObject(sender), 
+				DefaultStatelessAnalyzerObject.createAnalyzerObject(receiver), 
+				DefaultStatelessAnalyzerObject.createAnalyzerObject(finalReceiver), 
 				eventstatus);
 
 		if (anaEvent!=null) anaEvent.setApplicationObject(this);

@@ -14,7 +14,7 @@ import panoply.sphere.SphereHandle;
 import panoply.sphere.SphereManager;
 import panoply.utils.debug.*;
 			
-public class EventProcessor extends DefaultAnalyzerObject implements Runnable, AnalyzerObject {
+public class EventProcessor extends DefaultStatelessAnalyzerObject implements Runnable, AnalyzerObject {
     SphereManager sm; //handle on the sphere manager 
     LinkedBlockingQueue eventQueue; //incoming event queue 
     int[] eventTypes = EventType.values(); //principal event types

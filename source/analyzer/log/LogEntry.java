@@ -5,6 +5,7 @@ import analyzer.event.*;
 import java.io.*;
 import java.util.*;
 import panoply.utils.debug.Debug;
+import analyzer.*;
 
 /**
  * @author Nam Nguyen
@@ -57,7 +58,8 @@ public class LogEntry {
 		outFile.println();
 	}
 	
-	public boolean parse(String line, boolean parseTraceObject){
+	public boolean parse(String line, boolean parseTraceObject,
+			HashMap<String,AnalyzerObject> analyzerobjmap){
 		index = -1;
 		subIndex = -1;
 		if (line==null) return true;
@@ -78,7 +80,7 @@ public class LogEntry {
 					Debug.print(ModuleName, Debug.WARNING, "logEntryObject is null");
 				return false;					
 			}
-			return logEntryObject.parse(objstr);
+			return logEntryObject.parse(objstr, analyzerobjmap);
 		}
 		return true;
 	}

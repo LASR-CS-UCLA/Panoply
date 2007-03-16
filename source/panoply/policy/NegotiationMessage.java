@@ -18,7 +18,7 @@ import analyzer.*;
 import analyzer.event.*;
 import panoply.apps.analyzer.*;
 
-public class NegotiationMessage extends DefaultAnalyzerObject implements Serializable, AnalyzerEventInterface
+public class NegotiationMessage extends DefaultStatelessAnalyzerObject implements Serializable, AnalyzerEventInterface
 {
 	public static final long serialVersionUID = 17299271;
 	
@@ -388,10 +388,10 @@ public class NegotiationMessage extends DefaultAnalyzerObject implements Seriali
     	
 		PanoplyAnalyzerEvent anaEvent = PanoplyAnalyzerEvent.generateEvent(
 				this,		// negotiationMsg
-				DefaultAnalyzerObject.createAnalyzerObject(creator), 
-				DefaultAnalyzerObject.createAnalyzerObject(sender), 
-				DefaultAnalyzerObject.createAnalyzerObject(receiver), 
-				DefaultAnalyzerObject.createAnalyzerObject(finalReceiver), 
+				DefaultStatelessAnalyzerObject.createAnalyzerObject(creator), 
+				DefaultStatelessAnalyzerObject.createAnalyzerObject(sender), 
+				DefaultStatelessAnalyzerObject.createAnalyzerObject(receiver), 
+				DefaultStatelessAnalyzerObject.createAnalyzerObject(finalReceiver), 
 				eventstatus);
 		
 		if (anaEvent!=null) anaEvent.setApplicationObject(null);

@@ -57,9 +57,9 @@ public class AnalyzerEventType extends AnalyzerObjectType {
 		AnalyzerEvent e = AnalyzerEvent.generateEvent(
 				this, // type of event
 				null, // auto generated userDefinedID
-				DefaultAnalyzerObject.createAnalyzerObject(creator),
-				DefaultAnalyzerObject.createAnalyzerObject(sender),
-				DefaultAnalyzerObject.createAnalyzerObject(receiver),
+				DefaultStatelessAnalyzerObject.createAnalyzerObject(creator),
+				DefaultStatelessAnalyzerObject.createAnalyzerObject(sender),
+				DefaultStatelessAnalyzerObject.createAnalyzerObject(receiver),
 				eventstatus);
 		return e;
 	}	

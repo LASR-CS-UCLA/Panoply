@@ -21,7 +21,7 @@ import panoply.utils.SortedVector;
 import analyzer.*;
 import panoply.apps.analyzer.*;
 
-public class TraceProcessor extends DefaultAnalyzerObject{
+public class TraceProcessor extends DefaultStatelessAnalyzerObject{
 	final static String ModuleName = "TraceProcessor";
 
 	boolean assertionsEnabled;

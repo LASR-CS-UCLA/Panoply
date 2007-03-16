@@ -22,7 +22,7 @@ import panoply.apps.analyzer.*;
  * TODO To change the template for this generated type comment go to
  * Window - Preferences - Java - Code Style - Code Templates
  */
-public class PanoplyX509TrustManager extends DefaultAnalyzerObject implements X509TrustManager {
+public class PanoplyX509TrustManager extends DefaultStatelessAnalyzerObject implements X509TrustManager {
 	    X509TrustManager sunX509TrustManager;
 		KeyStore keystore;
 		TrustManagerFactory tmf = null;

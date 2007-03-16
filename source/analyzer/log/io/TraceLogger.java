@@ -595,7 +595,7 @@ public class TraceLogger implements Runnable {
 			logEntry.index = -1;
 			logEntry.subIndex = -1;
 			line = inputLogFile.readLine();
-			return getLogEntry(line, logEntry, parseTraceObject);
+			return getLogEntry(line, logEntry, parseTraceObject, null);
 		} catch (IOException e) {
 			logEntry.subIndex = -1;
 			if (Debug.on)
@@ -646,7 +646,7 @@ public class TraceLogger implements Runnable {
 			for (line = inputLogFile.readLine(); line != null; line = inputLogFile.readLine()) {
 				lastline = line;
 			}
-			return getLogEntry(lastline, logEntry, parseTraceObject);
+			return getLogEntry(lastline, logEntry, parseTraceObject, null);
 		} catch (IOException e) {
 			if (Debug.on)
 				Debug.print(ModuleName, Debug.WARNING, "Error when reading last trace entry "+ e);
@@ -664,11 +664,12 @@ public class TraceLogger implements Runnable {
 	 * 		true: no error; false otherwise
 	 * 		traceEntry.subIndex == -1 if no entry (blank file)
 	 */
-	public static boolean getLogEntry(String line, LogEntry logEntry, boolean parseTraceObject){
+	public static boolean getLogEntry(String line, LogEntry logEntry, boolean parseTraceObject,
+			HashMap<String,AnalyzerObject> analyzerobjmap){
 		logEntry.index = -1;
 		logEntry.subIndex = -1;
 		if (line==null) return true;	// no more entry
-		return logEntry.parse(line, parseTraceObject);
+		return logEntry.parse(line, parseTraceObject, analyzerobjmap);
 	}
 
     /**

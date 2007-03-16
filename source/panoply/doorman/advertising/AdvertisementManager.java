@@ -22,7 +22,7 @@ import panoply.apps.analyzer.*;
  * TODO To change the template for this generated type comment go to Window -
  * Preferences - Java - Code Style - Code Templates
  */
-public class AdvertisementManager extends DefaultAnalyzerObject implements Runnable {
+public class AdvertisementManager extends DefaultStatelessAnalyzerObject implements Runnable {
     Doorman dm;
     ArrayList adifs;
     Thread admgr;

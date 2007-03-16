@@ -17,10 +17,10 @@ import analyzer.*;
  * Interface class and over-riding the <code>runInterface</code> method.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  */
 
-public class Interface extends DefaultAnalyzerObject implements EventListener {
+public class Interface extends DefaultStatelessAnalyzerObject implements EventListener {
 
    /**
     * Creates a new interface of the class specified in the properties

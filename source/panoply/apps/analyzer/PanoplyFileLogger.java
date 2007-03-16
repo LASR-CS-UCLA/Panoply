@@ -292,7 +292,7 @@ public class PanoplyFileLogger extends TraceLogger {
 			for (line = inputLogFile.readLine(); line != null; line = inputLogFile.readLine()) {
 				// get the entry info
 				LogEntry logEntry = new LogEntry();
-				if (!getLogEntry(line, logEntry, false)) {
+				if (!getLogEntry(line, logEntry, false, null)) {
 					if (Debug.on)
 						Debug.print(ModuleName, Debug.WARNING,
 								"Error at readfile in " + line);
@@ -357,7 +357,7 @@ public class PanoplyFileLogger extends TraceLogger {
 				// get the entry info
 				// LogEntry logEntry = new LogEntry(new PanoplyAnalyzerEvent());
 				LogEntry logEntry = lfd.createLogEntry();
-				if (!getLogEntry(line, logEntry, true)) {
+				if (!getLogEntry(line, logEntry, true, myLog.getAnalyzerObjectMap())) {
 					if (Debug.on)
 						Debug.print(ModuleName, Debug.WARNING,
 								"Error at readfile in " + line);

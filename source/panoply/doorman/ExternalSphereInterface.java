@@ -27,7 +27,7 @@ import analyzer.*;
  * @author kfe
  *
  */
-public class ExternalSphereInterface extends DefaultAnalyzerObject implements Runnable {
+public class ExternalSphereInterface extends DefaultStatelessAnalyzerObject implements Runnable {
     
     KeyManager keymgrs[] = new KeyManager[1];
     TrustManager trustmgrs[] = new TrustManager[1];
@@ -132,7 +132,7 @@ public class ExternalSphereInterface extends DefaultAnalyzerObject implements Ru
 					
 					ss = bindServerSocket(ssfactory, esinet.getPort(),10,esinet.getGateway());
 					if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
-							DefaultAnalyzerObject.createAnalyzerObject(ss),			// created 
+							DefaultStatelessAnalyzerObject.createAnalyzerObject(ss),			// created 
 							this,		// creator
 							null		// no causer
 							);
@@ -236,7 +236,7 @@ public class ExternalSphereInterface extends DefaultAnalyzerObject implements Ru
 		ss = bindServerSocket(ssfactory, esinet.getPort(),10,esinet.getGateway());
 		
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
-				DefaultAnalyzerObject.createAnalyzerObject(ss),			// created 
+				DefaultStatelessAnalyzerObject.createAnalyzerObject(ss),			// created 
 				this,		// creator
 				null		// no causer
 				);

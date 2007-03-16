@@ -7,7 +7,7 @@ import panoply.utils.SortedVector;
 import panoply.apps.analyzer.*;
 import analyzer.*;
 
-public class ReadlineInterfaceCompleter extends DefaultAnalyzerObject implements ReadlineCompleter {
+public class ReadlineInterfaceCompleter extends DefaultStatelessAnalyzerObject implements ReadlineCompleter {
 	SortedVector<String> commands;
 	public ReadlineInterfaceCompleter(SpherePrefs sp, String []cmds) {
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);

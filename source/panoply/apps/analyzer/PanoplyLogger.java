@@ -571,9 +571,6 @@ public class PanoplyLogger {
 		}
 		AnalyzerObjectState newState = TraceLogger.logEvent(e);
 		e.setAnalyzerObjectState(newState);
-		// temporay not doing anything with newState
-		// cuz the anaEvent does not have reference to the real object to
-		// set the state
 		return e;
 	}
 
@@ -605,9 +602,9 @@ public class PanoplyLogger {
 			AnalyzerObject conditionEvent) {
 		return logPanoplyEvent(
 				PanoplyAnalyzerEventTypes.PANOPLY_OBJECT_CREATION, // analyzerEventInterface
-				DefaultAnalyzerObject.createAnalyzerObject(creatorObject), // creator
+				DefaultStatelessAnalyzerObject.createAnalyzerObject(creatorObject), // creator
 				null, // unknown sender
-				DefaultAnalyzerObject.createAnalyzerObject(createdObject), // receiver
+				DefaultStatelessAnalyzerObject.createAnalyzerObject(createdObject), // receiver
 				PanoplyAnalyzerEvent.EVENTSTATUS_CREATED, // eventstatus
 				conditionEvent // conditionEvent
 		);
@@ -647,9 +644,9 @@ public class PanoplyLogger {
 			AnalyzerObject conditionEvent) {
 		return logPanoplyEvent(
 				PanoplyAnalyzerEventTypes.PANOPLY_OBJECT_ASSOCIATION, // analyzerEventInterface
-				DefaultAnalyzerObject.createAnalyzerObject(sourceObject), // creator
+				DefaultStatelessAnalyzerObject.createAnalyzerObject(sourceObject), // creator
 				null, // unknown sender
-				DefaultAnalyzerObject.createAnalyzerObject(destObject), // receiver
+				DefaultStatelessAnalyzerObject.createAnalyzerObject(destObject), // receiver
 				PanoplyAnalyzerEvent.EVENTSTATUS_PROCESSED, // eventstatus
 				conditionEvent // conditionEvent
 		);
@@ -670,9 +667,9 @@ public class PanoplyLogger {
 			AnalyzerObject conditionEvent) {
 		return logPanoplyEvent(
 				PanoplyAnalyzerEventTypes.PANOPLY_OBJECT_UNASSOCIATION, // analyzerEventInterface
-				DefaultAnalyzerObject.createAnalyzerObject(sourceObject), // creator
+				DefaultStatelessAnalyzerObject.createAnalyzerObject(sourceObject), // creator
 				null, // unknown sender
-				DefaultAnalyzerObject.createAnalyzerObject(destObject), // receiver
+				DefaultStatelessAnalyzerObject.createAnalyzerObject(destObject), // receiver
 				PanoplyAnalyzerEvent.EVENTSTATUS_PROCESSED, // eventstatus
 				conditionEvent // conditionEvent
 		);

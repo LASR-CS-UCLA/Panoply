@@ -14,7 +14,7 @@ import panoply.utils.debug.Debug;
 import analyzer.*;
 import panoply.apps.analyzer.*;
 
-public class RawTextDatabase extends DefaultAnalyzerObject implements Serializable {
+public class RawTextDatabase extends DefaultStatelessAnalyzerObject implements Serializable {
 	private static final long serialVersionUID = -8506580100315410717L;
 	final static String ModuleName = "RawTextDatabase";
 	final static String DefaultDBName = "UnknownDB";

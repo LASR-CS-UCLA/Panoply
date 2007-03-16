@@ -4,7 +4,7 @@ import analyzer.*;
 import panoply.apps.analyzer.*;
 import panoply.utils.debug.Debug;
 
-public class EventSender extends DefaultAnalyzerObject {
+public class EventSender extends DefaultStatelessAnalyzerObject {
 	
 	EventReceiver outgoingEventHandler = null;	//	the component that handles the event sent out by this class
 	public static String OUTPUT_EVENT_HANDLER_NOT_SET = "outputEventHandler is nul or not set.  Can't send any event.";

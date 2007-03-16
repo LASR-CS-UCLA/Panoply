@@ -27,7 +27,7 @@ import panoply.utils.SortedVector;
 import panoply.apps.analyzer.*;
 import analyzer.*;
 
-public class Database extends DefaultAnalyzerObject {
+public class Database extends DefaultStatelessAnalyzerObject {
 	final static String ModuleName = "Database";
 	public static String LocSSIDFileName = "locssids"; 
 

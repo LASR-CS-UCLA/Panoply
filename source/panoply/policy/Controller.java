@@ -43,7 +43,7 @@ import panoply.vouchers.*;
 import analyzer.*;
 import panoply.apps.analyzer.*;
 
-public class Controller extends DefaultAnalyzerObject
+public class Controller extends DefaultStatelessAnalyzerObject
 {
     static final String ModuleName = "PolicyManagerController";
 	PolicyEngine pEngine;
