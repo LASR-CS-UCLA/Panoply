@@ -57,6 +57,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
 		setOutgoingEventHandler(sm);				// where all outgoing event will be sent to
         initialize();
         pmthread = new Thread(this,"PolicyManager");
+		pmthread.setPriority(Thread.MAX_PRIORITY);
         if(Debug.on)
             Debug.println(ModuleName,Debug.INFO, "Initialized");
         pmthread.start();
@@ -210,6 +211,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
         Event evt;
         while(true)
         {
+			if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Polling event queue");
             evt = eventQueue.poll();
             if(evt == null)
             { //nothing in the queue
@@ -271,6 +273,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
                             Vector atv = (Vector) att;
                             SphereID id = (SphereID) atv.elementAt(0);
                             Event evatt = (Event) atv.elementAt(1);
+
                             
                             if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
                             		evatt,		// analyzerEventInterface
@@ -280,6 +283,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
                             		);
                             
                             (new EventPolicyMediator(id,evatt,this)).start();
+
                         }
                         continue;
                     }
@@ -682,6 +686,10 @@ public class PolicyManager extends EventReceiver implements Runnable {
             String dest = pevt.coreMessage().getDst();
             dest = oneNegThread().controller.removeApostrophes(dest);
             boolean rel = caller.controller.isRelation(pevt.coreMessage().getDst());
+			if(rel) {
+				if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Controller says " +  pevt.coreMessage().getDst() + " is a relation");
+				if(Debug.on) localSphereManager.relationmanager.printRelations();
+			}
             //DEBUG -- START
             if(pevt.coreMessage().getType() == NegotiationMessageType.TERMINATE)
             {

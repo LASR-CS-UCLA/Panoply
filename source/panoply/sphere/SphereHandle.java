@@ -331,7 +331,7 @@ implements Serializable, Runnable {
 	}
 	
 	public void unregister() {
-		
+		if(Debug.on) Debug.println(moduleName,Debug.INFO,"unregistering " + toString());
 		if (!unregistered) {
 			unregistered = true;
 			if(super.getOutgoingEventHandler()!=null) sendMyEvent(new MemberEvent(MemberEvent.UNREGISTER, this,0));

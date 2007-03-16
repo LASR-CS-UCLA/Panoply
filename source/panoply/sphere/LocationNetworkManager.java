@@ -122,7 +122,8 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
 								}
                                 if(net != null)
                                 {
-									Measurements.matchVoucher = System.currentTimeMillis();
+									if(Measurements.matchVoucher==0)
+										Measurements.matchVoucher = System.currentTimeMillis();
                                     if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
                                     		net,		// createdObject
                                     		this, 		// creatorObject
@@ -198,11 +199,11 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
                             if(Debug.on) Debug.println("LocationNetworkManager",Debug.INFO,"Got a REQUEST connectivity update");
 							
 							int count = cu.getCount();
-							if(count>SpherePrefs.getIntProperty("LocativeNetworkManager.ConnectivityRequestsBeforeAdhoc",5)) {
+							if(count>SpherePrefs.getIntProperty("LocativeNetworkManager.ConnectivityRequestsBeforeAdhoc",10)) {
 								if(!triggeredAdhoc) { //if we're not in ad hoc mode
 										//change to ad hoc mode 
 									//IfController
-									Debug.println("LocationNetworkManager",Debug.INFO,"Triggered ad hoc mode, count is : " + count);
+									Debug.println("LocationNetworkManager",Debug.INFO,"Triggering ad hoc mode (prendezvous) from CONNECTIVITY REQUEST, count is : " + count);
 									triggeredAdhoc = true;
 									triggerRendezvousMode(evt,false);
 								}

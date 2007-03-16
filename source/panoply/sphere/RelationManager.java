@@ -834,6 +834,24 @@ public class RelationManager extends EventReceiver implements Runnable {
         else
             ct.negEventQueue.offer(evt);
     }
+	
+	public void printRelations() {
+		Enumeration<EventReceiver> handles;
+		synchronized (children) {
+			handles = children.elements();
+			while (handles.hasMoreElements()) {
+				SphereHandle shandle = (SphereHandle) handles.nextElement();
+				Debug.println(moduleName,Debug.INFO,"Child: " + shandle);
+			}
+		}
+		synchronized (parents) {
+			handles = parents.elements();
+			while (handles.hasMoreElements()) {
+				SphereHandle shandle = (SphereHandle) handles.nextElement();
+				Debug.println(moduleName,Debug.INFO,"Parents: " + shandle);
+			}
+		}
+	}
 }
 
 /*******************************************************************************
