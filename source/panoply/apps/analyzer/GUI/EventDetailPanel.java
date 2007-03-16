@@ -1,6 +1,7 @@
 package panoply.apps.analyzer.GUI;
 
 import javax.swing.*;
+import java.util.*;
 import java.awt.*;
 
 import analyzer.event.*;
@@ -10,6 +11,9 @@ public class EventDetailPanel extends JPanel{
 	JLabel[] eventTagLabels;
 	JTextField []eventFields;
 	
+	Vector<JLabel> dynLabels = new Vector<JLabel>();
+	Vector<JTextField> dynFields = new Vector<JTextField>();
+		
 	public EventDetailPanel(){	    
         GridBagLayout gridbag = new GridBagLayout();
         GridBagConstraints c = new GridBagConstraints();
@@ -63,5 +67,16 @@ public class EventDetailPanel extends JPanel{
 		for (int i=0; i<eventFields.length; i++){
 			eventFields[i].setText("");
 		}
+	}
+	
+	public void removeDynamic(){
+		for (int i=0; i<dynLabels.size(); i++){
+			remove(dynLabels.get(i));
+		}
+		for (int i=0; i<dynFields.size(); i++){
+			remove(dynFields.get(i));
+		}
+		dynLabels.removeAllElements();
+		dynFields.removeAllElements();
 	}
 }

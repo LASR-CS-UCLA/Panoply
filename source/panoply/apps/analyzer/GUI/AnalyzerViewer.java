@@ -97,9 +97,23 @@ public class AnalyzerViewer extends JDialog {
 		add(areaScrollPane);
 
 		viewEventDetailPanel = new ViewEventDetailPanel(this);
+		JScrollPane scrollPane = new JScrollPane(viewEventDetailPanel);
+        scrollPane.setVerticalScrollBarPolicy(
+                        JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
+        scrollPane.setBounds(searchPanel.getX(),
+				searchPanel.getY() + searchPanel.getHeight() + 30, 700, 400);
+        scrollPane.setBorder(
+            BorderFactory.createCompoundBorder(
+                BorderFactory.createCompoundBorder(
+                                BorderFactory.createTitledBorder("View Event Detail"),
+                                BorderFactory.createEmptyBorder(5,5,5,5)),
+                scrollPane.getBorder()));
+		add(scrollPane);
+		/*
 		viewEventDetailPanel.setBounds(searchPanel.getX(),
 				searchPanel.getY() + searchPanel.getHeight() + 30, 700, 400);
 	    add(viewEventDetailPanel);
+	    */
 	            
 	}
 	

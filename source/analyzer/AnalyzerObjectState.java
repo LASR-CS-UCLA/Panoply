@@ -2,6 +2,7 @@ package analyzer;
 
 import java.io.*;
 import java.util.StringTokenizer;
+import java.util.Vector;
 import analyzer.event.*;
 
 /**
@@ -22,6 +23,13 @@ public class AnalyzerObjectState implements Serializable {
 	
 	String logFileLocation;				//	which log file contained the event
 										// that logs the object when it is at that state
+	
+
+	public final static String SID_COMPONENT_NAME = "SID";	
+	public final static String LOG_FILE_LOC_COMPONENT_NAME = "LogFileLocation";	
+	
+	public final static int SID_COMPONENT_IDX = 0;	
+	public final static int LOG_FILE_LOC_COMPONENT_IDX = 1;
 	
 	public AnalyzerObjectState(String selfgeneventid, String logfilelocation){
 		selfGenEventID = selfgeneventid;
@@ -56,6 +64,19 @@ public class AnalyzerObjectState implements Serializable {
 	 */
 	public void setLogFileLocation(String logfilelocation){
 		logFileLocation = logfilelocation;
+	}
+	
+	public Vector<ComponentIndices> getComponentIndices(){
+		Vector<ComponentIndices> comps = new Vector<ComponentIndices>(2);
+		ComponentIndices comp = new ComponentIndices(SID_COMPONENT_IDX);
+		comp.setValue(new String[]{SID_COMPONENT_NAME, getSelfGenEventID()});
+		comps.add(comp);
+		
+		comp = new ComponentIndices(LOG_FILE_LOC_COMPONENT_IDX);
+		comp.setValue(new String[]{LOG_FILE_LOC_COMPONENT_NAME, this.getLogFileLocation()});
+		comps.add(comp);
+		
+		return comps;
 	}
 	
 	/**

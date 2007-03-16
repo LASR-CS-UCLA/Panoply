@@ -22,6 +22,13 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 	AnalyzerObject conditionObject = null;		
 	AnalyzerObjectState state = null;		// the state of the above conditionobject when the causality occurs
 	
+	public final static String COND_OBJ_ID_COMPONENT_NAME = "CondObjID";	
+	public final static String COND_OBJ_TYPE_COMPONENT_NAME = "CondObjType";	
+	
+	public final static int COND_OBJ_ID_COMPONENT_IDX = 0;	
+	public final static int COND_OBJ_TYPE_COMPONENT_IDX = 1;	
+	public final static int COND_OBJ_STATE_COMPONENT_IDX = 2;
+	
 	/*
 	public AnalyzerPreConditionObject (AnalyzerObjectType atype, String aID, AnalyzerObjectState aState){
 		type = atype;
@@ -29,6 +36,9 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 		state = aState;
 	}
 	*/
+	
+	
+	
 	public AnalyzerPreConditionObject (AnalyzerObject conditionobj){
 		conditionObject = conditionobj;
 		state = conditionobj.getAnalyzerObjectState();
@@ -93,6 +103,23 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 		else return null;
 	}
 	
+	public Vector<ComponentIndices> getComponentIndices(){
+		Vector<ComponentIndices> comps = new Vector<ComponentIndices>(3);
+		ComponentIndices comp = new ComponentIndices(COND_OBJ_ID_COMPONENT_IDX);
+		comp.setValue(new String[]{COND_OBJ_ID_COMPONENT_NAME, getAnalyzerObjectID()});
+		comps.add(comp);
+		
+		comp = new ComponentIndices(COND_OBJ_TYPE_COMPONENT_IDX);
+		comp.setValue(new String[]{COND_OBJ_TYPE_COMPONENT_NAME, getAnalyzerObjectType().toString()});
+		comps.add(comp);
+		
+		comp = new ComponentIndices(COND_OBJ_STATE_COMPONENT_IDX);
+		comp.setValue(getAnalyzerObjectState().getComponentIndices());
+		comps.add(comp);
+		
+		return comps;
+	}
+	
 	/**
 	 * @param st: String Tokenizer with preset seperator
 	 * @return AnalyzerPreConditionObject
@@ -115,7 +142,7 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 			} else if (AnalyzerEvent.PRE_COND_CLOSE_TAG.equals(tagName)){
 				AnalyzerObject anaobj = null;
 				if (analyzerobjmap!=null) anaobj = analyzerobjmap.get(aid);
-				if (analyzerobjmap==null) anaobj = new DefaultStatelessAnalyzerObject(aid, atype);
+				if (anaobj==null) anaobj = new DefaultStatelessAnalyzerObject(aid, atype);
 				return new AnalyzerPreConditionObject(anaobj, astate);
 			} else throw new EventParsingException(EventParsingException.INVALID_TAG);
 		}
