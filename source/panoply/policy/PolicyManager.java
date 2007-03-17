@@ -57,7 +57,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
 		setOutgoingEventHandler(sm);				// where all outgoing event will be sent to
         initialize();
         pmthread = new Thread(this,"PolicyManager");
-		pmthread.setPriority(Thread.MAX_PRIORITY);
+		//pmthread.setPriority(Thread.MAX_PRIORITY);
         if(Debug.on)
             Debug.println(ModuleName,Debug.INFO, "Initialized");
         pmthread.start();
@@ -200,7 +200,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
 		   if(currentlyNegotiatingWith(sid))
            {
 	            currentNegotiations.removeElement(sid);
-                connectionMap.remove(sid.toString());
+                //connectionMap.remove(sid.toString());
            }
 	}
 	
@@ -211,7 +211,6 @@ public class PolicyManager extends EventReceiver implements Runnable {
         Event evt;
         while(true)
         {
-			if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Polling event queue");
             evt = eventQueue.poll();
             if(evt == null)
             { //nothing in the queue
@@ -274,7 +273,6 @@ public class PolicyManager extends EventReceiver implements Runnable {
                             SphereID id = (SphereID) atv.elementAt(0);
                             Event evatt = (Event) atv.elementAt(1);
 
-                            
                             if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
                             		evatt,		// analyzerEventInterface
                             		null, 		// unknown sender
@@ -283,7 +281,6 @@ public class PolicyManager extends EventReceiver implements Runnable {
                             		);
                             
                             (new EventPolicyMediator(id,evatt,this)).start();
-
                         }
                         continue;
                     }
