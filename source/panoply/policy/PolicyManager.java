@@ -585,6 +585,16 @@ public class PolicyManager extends EventReceiver implements Runnable {
                     if(de.destination().equals(localSphereManager.sid))
                         queueEvent((de).extractEvent());
                 }
+                else if(evt instanceof JoinEvent)
+                {
+                    JoinEvent je = (JoinEvent) evt;
+                    if(je.getSubTypeVal() == EventSubType.FAILURE)
+                    {
+                        String neg = je.eventproducer.toString();
+                        Negotiation n = (Negotiation) connectionMap.remove(neg);
+                        n.controller.updateRelationship(neg,-1,1);
+                    }
+                }
                 }catch(Exception e){}
             }
         }

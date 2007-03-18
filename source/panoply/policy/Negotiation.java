@@ -33,6 +33,7 @@ public class Negotiation extends Thread implements AnalyzerObject
 	
 	int state;
 	public Controller controller;
+    String negotiator = "";
 	
     // for AnalyzerObject
 	String uniqueIDString = null;
@@ -83,6 +84,7 @@ public class Negotiation extends Thread implements AnalyzerObject
         // Set "don't-tell-me" to false, so that we get bindings of system (underscored) variables in our queries
         JPL.setDTMMode(false);
         controller.addDstToFile("'" + sid.toString() + "'");
+        negotiator = sid.toString();
         String startGUI = SpherePrefs.getProperty("ViewNegotiationGUI");
         if(startGUI == null)
             startGUI = "no";
@@ -123,6 +125,7 @@ public class Negotiation extends Thread implements AnalyzerObject
         // Set "don't-tell-me" to false, so that we get bindings of system (underscored) variables in our queries
 		JPL.setDTMMode(false);
         controller.addDstToFile(nm.getSrc());
+        negotiator = controller.removeApostrophes(nm.getSrc());
         String startGUI = SpherePrefs.getProperty("ViewNegotiationGUI");
         if(startGUI == null)
             startGUI = "no";
@@ -167,6 +170,7 @@ public class Negotiation extends Thread implements AnalyzerObject
         // Set "don't-tell-me" to false, so that we get bindings of system (underscored) variables in our queries
         JPL.setDTMMode(false);
         controller.addDstToFile(nm.getSrc());
+        negotiator = controller.removeApostrophes(nm.getSrc());
         String startGUI = SpherePrefs.getProperty("ViewNegotiationGUI");
         if(startGUI == null)
             startGUI = "no";
@@ -317,7 +321,14 @@ public class Negotiation extends Thread implements AnalyzerObject
 	        // If the negotiation was for join, set the argument based on result
 	        // and communicate result to local ISISession.
 	        if(isi != null)
+            {
 	            isi.setNegotiationResult(controller.success);
+	            if(!(controller.success))
+                {
+	                localPM.connectionMap.remove(negotiator);
+                    controller.updateRelationship(negotiator,-1,1);
+                }
+            }
 		} catch(Exception e) {
             if(Debug.on)
             {
