@@ -10,7 +10,7 @@ public class EventDetailPanel extends JPanel{
 	int[] eventComponentIndices;
 	JLabel[] eventTagLabels;
 	JTextField []eventFields;
-	int test;
+	
 	
 	Vector<JLabel> dynLabels = new Vector<JLabel>();
 	Vector<JTextField> dynFields = new Vector<JTextField>();
