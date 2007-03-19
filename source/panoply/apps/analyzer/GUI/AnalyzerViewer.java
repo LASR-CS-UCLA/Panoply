@@ -9,6 +9,7 @@ import java.util.*;
 
 
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.GUI.EventDetail.*;
 import analyzer.event.*;
 import analyzer.*;
 

@@ -79,6 +79,21 @@ public class AnalyzerObjectState implements Serializable {
 		return comps;
 	}
 	
+	public static Vector<ComponentIndices> getComponentIndices(Class guiclass) 
+		throws InstantiationException, IllegalAccessException
+	{
+		Vector<ComponentIndices> comps = new Vector<ComponentIndices>(2);
+		ComponentIndices comp = new ComponentIndices(SID_COMPONENT_IDX);
+		comp.setValue(new Object[]{SID_COMPONENT_NAME, guiclass.newInstance()});
+		comps.add(comp);
+		
+		comp = new ComponentIndices(LOG_FILE_LOC_COMPONENT_IDX);
+		comp.setValue(new Object[]{LOG_FILE_LOC_COMPONENT_NAME, guiclass.newInstance()});
+		comps.add(comp);
+		
+		return comps;
+	}
+	
 	/**
 	 * @param st: String Tokenizer with preset seperator
 	 * @return AnalyzerPreConditionObject

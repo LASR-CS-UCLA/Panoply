@@ -6,4 +6,5 @@ public final class Constant {
 	public static final String RESET_EVENT_CMD = "ResetEvent";
 	public static final String SEARCH_EVENT_CMD = "SearchEvent";
 	public static final String TRACE_EVENT_CMD = "TraceEvent";
+	public static final String ADD_COND_CMD = "AddCond";
 }

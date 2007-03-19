@@ -1,4 +1,4 @@
-package panoply.apps.analyzer.GUI;
+package panoply.apps.analyzer.GUI.EventDetail;
 
 import java.awt.GridBagConstraints;
 import java.awt.event.*;
@@ -6,6 +6,7 @@ import java.util.*;
 import javax.swing.*;
 import analyzer.event.*;
 import analyzer.*;
+import panoply.apps.analyzer.GUI.*;
 
 public class ViewEventDetailPanel extends EventDetailPanel implements MouseListener{
 	AnalyzerViewer parentDialog = null;

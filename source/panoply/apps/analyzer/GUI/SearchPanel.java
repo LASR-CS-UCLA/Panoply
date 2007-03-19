@@ -2,8 +2,9 @@ package panoply.apps.analyzer.GUI;
 
 import java.awt.Cursor;
 import javax.swing.*;
-import analyzer.event.AnalyzerEventMask;
 import java.awt.event.*;
+import analyzer.event.AnalyzerEventMask;
+import panoply.apps.analyzer.GUI.EventDetail.*;
 
 
 public class SearchPanel extends JPanel implements ItemListener, ActionListener{

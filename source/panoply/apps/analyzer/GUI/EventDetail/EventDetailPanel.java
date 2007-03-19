@@ -1,4 +1,4 @@
-package panoply.apps.analyzer.GUI;
+package panoply.apps.analyzer.GUI.EventDetail;
 
 import javax.swing.*;
 import java.util.*;

@@ -120,6 +120,24 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 		return comps;
 	}
 	
+	public static Vector<ComponentIndices> getComponentIndices(Class guiclass) 
+			throws InstantiationException, IllegalAccessException{
+		Vector<ComponentIndices> comps = new Vector<ComponentIndices>(3);
+		ComponentIndices comp = new ComponentIndices(COND_OBJ_ID_COMPONENT_IDX);
+		comp.setValue(new Object[]{COND_OBJ_ID_COMPONENT_NAME, guiclass.newInstance()});
+		comps.add(comp);
+		
+		comp = new ComponentIndices(COND_OBJ_TYPE_COMPONENT_IDX);
+		comp.setValue(new Object[]{COND_OBJ_TYPE_COMPONENT_NAME, guiclass.newInstance()});
+		comps.add(comp);
+		
+		comp = new ComponentIndices(COND_OBJ_STATE_COMPONENT_IDX);
+		comp.setValue(AnalyzerObjectState.getComponentIndices(guiclass));
+		comps.add(comp);
+		
+		return comps;
+	}
+	
 	/**
 	 * @param st: String Tokenizer with preset seperator
 	 * @return AnalyzerPreConditionObject
