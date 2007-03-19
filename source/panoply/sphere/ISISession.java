@@ -136,6 +136,13 @@ public class ISISession extends EventSender implements Runnable {
 					return;
 				} catch (IOException ie) { ie.printStackTrace(); return;}
 				
+				if(sm.relationmanager.isConnected(sid)) {
+					if(Debug.on) Debug.print(moduleName,Debug.INFO,"Already connected to this peer, disconnecting existing handle");
+					sm.relationmanager.disconnectHandle(sid.fullname);
+					Thread.yield();
+					try {Thread.sleep(500); } catch (InterruptedException ie) {}
+				}
+				
 				//SphereID sid = (SphereID) je_query.getAttachment();
 				if(Debug.on)
 					Debug.println(moduleName,Debug.INFO,"Got Join Event from " + sock.getInetAddress().getHostAddress());                    Debug.println("ISISession: Got join event query");

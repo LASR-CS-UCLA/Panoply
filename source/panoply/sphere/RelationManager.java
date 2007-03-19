@@ -471,6 +471,34 @@ public class RelationManager extends EventReceiver implements Runnable {
 		}
 	}
 	
+	
+	/**
+	 * isConnected
+	 * 
+	 * Test if we have a connection to the specified sphere.
+	 * 
+	 * @param sid SphereID to test
+	 * @return true if we have a connection, false otherwise
+	 */
+	public boolean isConnected(SphereID sid) {
+		Enumeration<EventReceiver> elems;
+		synchronized (parents) {
+			elems = parents.elements();
+			while (elems.hasMoreElements()) {
+				SphereHandle sh = (SphereHandle) elems.nextElement();
+				if(sh.sphereid==sid) return true;
+			}
+		}
+		synchronized (parents) {
+			elems = children.elements();
+			while (elems.hasMoreElements()) {
+				SphereHandle sh = (SphereHandle) elems.nextElement();
+				if(sh.sphereid==sid) return true;
+			}
+		}
+		return false;
+	}
+	
 	/**
 	 * 
 	 */
