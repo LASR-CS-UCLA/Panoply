@@ -151,6 +151,7 @@ public class ISISession extends EventSender implements Runnable {
 				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Starting negotiation with " + sock.getInetAddress().getHostAddress());
 				// Received message triggers NEGOTIATION as the host
 				try{
+                    PolicyManager.clearRelation(sid);
 					joinApprove = negotiate(ois, oos, je_query);
 					PolicyManager.unsetNegotiationIntent(sid);
 					negotiationCompleted = true;
