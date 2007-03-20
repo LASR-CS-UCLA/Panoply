@@ -51,8 +51,8 @@ public class EventTreePanel extends TreePanel implements ActionListener, MouseLi
 	public void mouseClicked(MouseEvent e) {
 		// TODO Auto-generated method stub
 		if (e.getClickCount()==2) {
-			System.out.println("Double click");
-			System.out.println(e.getComponent()+ " - " + e.getSource());
+			// System.out.println("Double click");
+			// System.out.println(e.getComponent()+ " - " + e.getSource());
 		}
 	}
 

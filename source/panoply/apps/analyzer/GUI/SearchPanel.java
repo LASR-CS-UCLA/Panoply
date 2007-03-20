@@ -1,6 +1,6 @@
 package panoply.apps.analyzer.GUI;
 
-import java.awt.Cursor;
+import java.awt.*;
 import javax.swing.*;
 import java.awt.event.*;
 import analyzer.event.AnalyzerEventMask;
@@ -17,17 +17,32 @@ public class SearchPanel extends JPanel implements ItemListener, ActionListener{
 	JButton resetButton = null;
 	JButton traceButton = null;
 	
-	EventDetailPanel eventMaskPanel;
+	SearchEventDetailPanel eventMaskPanel;
+	
+	static int firstX = 10;
+	static int firstY = 20;
+	
+	static int buttonW = 80;
+	static int buttonH = 25;
 	
 	public SearchPanel(AnalyzerViewer parentdialog){
+		/*
+        GridBagLayout gridbag = new GridBagLayout();
+        GridBagConstraints c = new GridBagConstraints();
+        setLayout(gridbag);
+        */
+		setLayout(null);
 		parentDialog = parentdialog;
 		
 		eventMask = new AnalyzerEventMask();
 				
 		withPreCondCheckbox = new JCheckBox("Contained Pre-condition");
 		withPreCondCheckbox.setSelected(eventMask.includePreCond);
+		withPreCondCheckbox.setBounds(firstX, firstY, 200, buttonH);
+		
 		withNoPreCondCheckbox = new JCheckBox("Contained NO Pre-condition");
 		withNoPreCondCheckbox.setSelected(eventMask.includeNoPreCond);
+		withNoPreCondCheckbox.setBounds(withPreCondCheckbox.getX() + withPreCondCheckbox.getWidth()  + 10, firstY, 200, buttonH);
 		add(withPreCondCheckbox);
 		withPreCondCheckbox.addItemListener(this);		// Register a listener for the check boxes.
 		add(withNoPreCondCheckbox);
@@ -39,6 +54,7 @@ public class SearchPanel extends JPanel implements ItemListener, ActionListener{
 		resetButton.setHorizontalTextPosition(AbstractButton.CENTER);    
 		resetButton.addActionListener(this);
 		resetButton.setToolTipText("Click to reset events search field");
+		resetButton.setBounds(withNoPreCondCheckbox.getX() + withNoPreCondCheckbox.getWidth() + 10, firstY, buttonW, buttonH);
 		add(resetButton);
 		
 		searchButton = new JButton("Search");
@@ -47,19 +63,38 @@ public class SearchPanel extends JPanel implements ItemListener, ActionListener{
 		searchButton.setHorizontalTextPosition(AbstractButton.CENTER);    
 		searchButton.addActionListener(this);
 		searchButton.setToolTipText("Click to search events");
+		searchButton.setBounds(resetButton.getX() + resetButton.getWidth() + 10, firstY, buttonW, buttonH);
 		add(searchButton);
 		
+    	//c.gridwidth = GridBagConstraints.REMAINDER;     //end row
+    	//c.fill = GridBagConstraints.HORIZONTAL;
+    	//c.weightx = 1.0;
+    	
 		traceButton = new JButton("Trace");
 		traceButton.setActionCommand(Constant.TRACE_EVENT_CMD);
 		traceButton.setVerticalTextPosition(AbstractButton.BOTTOM);
 		traceButton.setHorizontalTextPosition(AbstractButton.CENTER);    
 		traceButton.addActionListener(this);
 		traceButton.setToolTipText("Click to trace back events");
+		traceButton.setBounds(searchButton.getX() + searchButton.getWidth() + 10, firstY, buttonW, buttonH);
 		add(traceButton);
 		
-		eventMaskPanel = new EventDetailPanel();
-		eventMaskPanel.setSize(600, eventMaskPanel.getHeight());
-		add(eventMaskPanel);
+		eventMaskPanel = new SearchEventDetailPanel(500, 300);
+
+        
+		JScrollPane scrollPane = new JScrollPane(eventMaskPanel);
+        scrollPane.setVerticalScrollBarPolicy(
+                        JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
+        scrollPane.setBounds(withPreCondCheckbox.getX(), withPreCondCheckbox.getY() + buttonH + 30,
+        			650, 350);
+        scrollPane.setBorder(
+            BorderFactory.createCompoundBorder(
+                BorderFactory.createCompoundBorder(
+                                BorderFactory.createTitledBorder("Detail"),
+                                BorderFactory.createEmptyBorder(5,5,5,5)),
+                scrollPane.getBorder()));
+        eventMaskPanel.setParentDialog(this);
+		add(scrollPane);
 	}
 	
 	public void setEventDetail(int componentidx, String value){
@@ -85,6 +120,7 @@ public class SearchPanel extends JPanel implements ItemListener, ActionListener{
 			int[] eventcompindices = eventMaskPanel.getEventComponentIndices();
 			String[] eventcompval = eventMaskPanel.getEventComponentValues();
 			eventMask.setMask(eventcompindices, eventcompval);
+			eventMask.setMask(eventMaskPanel.getComponentIndicesAndValues());
 			parentDialog.searchEvent(eventMask);
 			
 			// normal cursor
@@ -99,7 +135,8 @@ public class SearchPanel extends JPanel implements ItemListener, ActionListener{
 			// normal cursor
 			setCursor(oldCursor);
 		} else if (Constant.RESET_EVENT_CMD.equals(e.getActionCommand())){
-			eventMaskPanel.resetEventDetail();
+			eventMaskPanel.reset();
+			eventMask.reset();
 		}
 	}
 }

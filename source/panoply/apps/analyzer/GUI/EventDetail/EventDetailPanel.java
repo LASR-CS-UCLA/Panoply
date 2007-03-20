@@ -4,6 +4,7 @@ import javax.swing.*;
 import java.util.*;
 import java.awt.*;
 
+import analyzer.ComponentIndices;
 import analyzer.event.*;
 
 public class EventDetailPanel extends JPanel{
@@ -14,6 +15,7 @@ public class EventDetailPanel extends JPanel{
 	
 	Vector<JLabel> dynLabels = new Vector<JLabel>();
 	Vector<JTextField> dynFields = new Vector<JTextField>();
+	
 		
 	public EventDetailPanel(){	    
         GridBagLayout gridbag = new GridBagLayout();

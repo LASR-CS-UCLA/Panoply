@@ -2,6 +2,8 @@ package analyzer;
 
 import java.io.*;
 import java.util.*;
+import javax.swing.*;
+
 import analyzer.event.AnalyzerEvent;
 import analyzer.event.EventParsingException;
 
@@ -35,9 +37,7 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 		ID = aID;
 		state = aState;
 	}
-	*/
-	
-	
+	*/	
 	
 	public AnalyzerPreConditionObject (AnalyzerObject conditionobj){
 		conditionObject = conditionobj;
@@ -102,7 +102,7 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 		if (conditionObject!=null) return conditionObject.getDisplayTitle();
 		else return null;
 	}
-	
+		
 	public Vector<ComponentIndices> getComponentIndices(){
 		Vector<ComponentIndices> comps = new Vector<ComponentIndices>(3);
 		ComponentIndices comp = new ComponentIndices(COND_OBJ_ID_COMPONENT_IDX);
@@ -118,6 +118,40 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 		comps.add(comp);
 		
 		return comps;
+	}
+	
+	public static AnalyzerPreConditionObject getConditionObjectFromComponentIndices(
+			Vector<ComponentIndices> compindices){
+		String objid = null;
+		String objtyp = null;
+		AnalyzerObjectState objstate = null;
+		for (int i=0; i<compindices.size(); i++){
+			ComponentIndices comp = compindices.get(i);
+			switch (comp.getIndex()){
+			case COND_OBJ_ID_COMPONENT_IDX:
+				Object[] pairvalues = (Object[]) comp.getValue(); 
+				if (pairvalues[1] instanceof JTextField){
+					objid = ((JTextField) pairvalues[1]).getText();
+					if ((objid!=null) && objid.isEmpty()) objid = null;
+				}
+				break;
+			case COND_OBJ_TYPE_COMPONENT_IDX:
+				pairvalues = (Object[]) comp.getValue(); 
+				if (pairvalues[1] instanceof JTextField){
+					objtyp = ((JTextField) pairvalues[1]).getText();
+					if ((objtyp!=null) && objtyp.isEmpty()) objtyp = null;
+				}
+				break;
+			case COND_OBJ_STATE_COMPONENT_IDX: 
+				objstate = AnalyzerObjectState.getConditionObjectFromComponentIndices(
+						(Vector<ComponentIndices>) comp.getValue());
+				break;
+			}
+		}	// for
+		
+		if ((objid==null) && (objtyp==null) && (objstate==null)) return null;		
+		return  new AnalyzerPreConditionObject(
+				new DefaultStatelessAnalyzerObject(objid, AnalyzerObjectType.parseObjectType(objtyp)), objstate);		
 	}
 	
 	public static Vector<ComponentIndices> getComponentIndices(Class guiclass) 
@@ -136,6 +170,14 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 		comps.add(comp);
 		
 		return comps;
+	}
+	
+	public boolean subMatch(AnalyzerPreConditionObject precondobj){
+		if (precondobj==null) return false;
+		
+		if (!DefaultStatelessAnalyzerObject.subMatch(conditionObject, precondobj.getConditionObject())) return false;
+		if (state==null) return true;
+		return state.subMatch(precondobj.getAnalyzerObjectState());	
 	}
 	
 	/**

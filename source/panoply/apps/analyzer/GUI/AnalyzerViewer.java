@@ -68,7 +68,7 @@ public class AnalyzerViewer extends JDialog {
 		searchPanel = new SearchPanel(this);
 		
 		searchPanel.setBounds(statTabbedPane.getX()+statTabbedPane.getWidth() + 20,
-				statTabbedPane.getY(), 700, 350);
+				statTabbedPane.getY(), 700, 450);
 		searchPanel.setBorder(
 	            BorderFactory.createCompoundBorder(
 	                    BorderFactory.createCompoundBorder(
@@ -102,7 +102,7 @@ public class AnalyzerViewer extends JDialog {
         scrollPane.setVerticalScrollBarPolicy(
                         JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
         scrollPane.setBounds(searchPanel.getX(),
-				searchPanel.getY() + searchPanel.getHeight() + 30, 700, 400);
+				searchPanel.getY() + searchPanel.getHeight() + 30, 700, 350);
         scrollPane.setBorder(
             BorderFactory.createCompoundBorder(
                 BorderFactory.createCompoundBorder(

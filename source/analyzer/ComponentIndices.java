@@ -4,6 +4,10 @@ public class ComponentIndices {
 	int index;
 	Object value = null;
 	
+	public ComponentIndices (int idx, Object val){
+		index = idx;
+		value = val;
+	}
 	public ComponentIndices (int idx){
 		index = idx;
 	}
@@ -12,7 +16,18 @@ public class ComponentIndices {
 		value = val;
 	}
 	
+	/**
+	 * @return the value of this component
+	 */
 	public Object getValue(){
 		return value;
+	}
+	
+	
+	/**
+	 * @return the index of this component
+	 */
+	public int getIndex(){
+		return index;
 	}
 }

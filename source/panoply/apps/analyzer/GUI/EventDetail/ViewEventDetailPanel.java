@@ -43,7 +43,7 @@ public class ViewEventDetailPanel extends EventDetailPanel implements MouseListe
 		
 		removeDynamic();		
 		updateFromDynamicComponent(anaevent.getDynamicComponents());
-		this.updateUI();
+		updateUI();
 	}
 	
 	public void updateFromDynamicComponent(Vector<ComponentIndices> comps){

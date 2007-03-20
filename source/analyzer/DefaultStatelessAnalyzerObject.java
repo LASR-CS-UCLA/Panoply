@@ -89,4 +89,24 @@ public class DefaultStatelessAnalyzerObject implements AnalyzerObject {
 		if (obj instanceof AnalyzerObject) return (AnalyzerObject) obj;
 		return new DefaultStatelessAnalyzerObject(obj.toString(), new AnalyzerObjectType(obj.getClass().getCanonicalName()));
 	}
+	
+	public static boolean subMatch(AnalyzerObject obj1, AnalyzerObject obj2){
+		if (obj1==null) return true;
+		if (obj2==null) return false;
+		
+		String id1 = obj1.getAnalyzerObjectID();
+		if (id1!=null){
+			//System.out.println(id1);
+			//System.out.println(obj2.getAnalyzerObjectID());
+			if (!id1.equals(obj2.getAnalyzerObjectID())) return false;
+			//else System.out.println("MAtchhhhhhhhhh");
+		}
+		
+		AnalyzerObjectType typ1 = obj1.getAnalyzerObjectType();
+		if (typ1!=null){
+			if (!typ1.equals(obj2.getAnalyzerObjectType())) return false;
+		}
+		
+		return true;
+	}
 }

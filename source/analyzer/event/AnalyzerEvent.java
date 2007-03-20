@@ -247,6 +247,19 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 			dyncomps.add(comp);
 		}
 		return dyncomps; 
+	} 
+	
+	public void addDynamicComponents(Vector<ComponentIndices> compindices){
+		if (compindices==null) return;
+		for (int i=0; i<compindices.size(); i++){
+			ComponentIndices comp = compindices.get(i);
+			switch (comp.getIndex()){
+			case CONDITION_COMPONENT_IDX:
+				AnalyzerPreConditionObject condobj = AnalyzerPreConditionObject.getConditionObjectFromComponentIndices(
+						(Vector<ComponentIndices>) comp.getValue());
+				if (condobj!=null) preCondEventByUserDefID.add(condobj);
+			}
+		}
 	}
 
 	
@@ -568,6 +581,27 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	
 	public boolean isContainedPreCond(){
 		return (preCondEventByUserDefID!=null) && (preCondEventByUserDefID.size()>0);
+	}
+	
+	public boolean subMatch(AnalyzerEvent e){
+		if (e==null) return false;
+		if (!isContainedPreCond()) return true;
+
+		if (!e.isContainedPreCond()) return false;
+		Vector<AnalyzerPreConditionObject> otherprecondlst = e.getPreCondEventList();
+		for (int i=0; i<preCondEventByUserDefID.size(); i++){
+			AnalyzerPreConditionObject condobj = preCondEventByUserDefID.get(i);
+			boolean match = false;
+			for (int j=0; j<otherprecondlst.size(); j++){
+				if (condobj.subMatch(otherprecondlst.get(j))) {
+					match = true;
+					// System.out.println("Found match");
+					break;
+				}
+			}
+			if (!match) return false;
+		}
+		return true;
 	}
 	
 	/*

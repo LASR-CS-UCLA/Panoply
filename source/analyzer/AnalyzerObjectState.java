@@ -3,6 +3,7 @@ package analyzer;
 import java.io.*;
 import java.util.StringTokenizer;
 import java.util.Vector;
+import javax.swing.JTextField;
 import analyzer.event.*;
 
 /**
@@ -79,6 +80,33 @@ public class AnalyzerObjectState implements Serializable {
 		return comps;
 	}
 	
+	public static AnalyzerObjectState getConditionObjectFromComponentIndices(
+			Vector<ComponentIndices> compindices){
+		String sid = null;
+		String logfileloc = null;
+		for (int i=0; i<compindices.size(); i++){
+			ComponentIndices comp = compindices.get(i);
+			Object[] pairvalues = (Object[]) comp.getValue(); 
+			switch (comp.getIndex()){
+			case SID_COMPONENT_IDX:
+				if (pairvalues[1] instanceof JTextField){
+					sid = ((JTextField) pairvalues[1]).getText();
+					if ((sid!=null) && (sid.isEmpty())) sid = null;
+				}
+				break;
+			case LOG_FILE_LOC_COMPONENT_IDX:
+				if (pairvalues[1] instanceof JTextField){
+					logfileloc = ((JTextField) pairvalues[1]).getText();
+					if ((logfileloc!=null) && (logfileloc.isEmpty())) logfileloc = null;
+				}
+				break;
+			}
+		}	// for
+		
+		if ((sid==null) && (logfileloc==null)) return null;
+		return new AnalyzerObjectState(sid, logfileloc);		
+	}
+	
 	public static Vector<ComponentIndices> getComponentIndices(Class guiclass) 
 		throws InstantiationException, IllegalAccessException
 	{
@@ -92,6 +120,13 @@ public class AnalyzerObjectState implements Serializable {
 		comps.add(comp);
 		
 		return comps;
+	}
+	
+	public boolean subMatch(AnalyzerObjectState state2){
+		if (state2==null) return false;
+		if ((selfGenEventID!=null) && (!selfGenEventID.equals(state2.getSelfGenEventID()))) return false;
+		if ((logFileLocation!=null) && (!logFileLocation.equals(state2.getLogFileLocation()))) return false;
+		return true;
 	}
 	
 	/**
