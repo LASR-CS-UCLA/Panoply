@@ -661,7 +661,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
         if(status == 1)
         {
             n.controller.updateRelationship("'" + destID.toString() + "'", relationType, 1);
-			Debug.println(ModuleName,Debug.INFO,"Removing " + destID.toString() + " from connectionMap");
+			if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Removing " + destID.toString() + " from connectionMap");
 			connectionMap.remove(destID.toString());
             if(currentlyNegotiatingWith(destID))
                 currentNegotiations.removeElement(destID);
@@ -669,6 +669,28 @@ public class PolicyManager extends EventReceiver implements Runnable {
 
         if(Debug.on)
             Debug.println(ModuleName, Debug.INFO, "Observed Relationship change");
+    }
+    
+    // Get rid of the relationship with the given sphere
+    public static void clearRelation(SphereID destID)
+    {
+        Negotiation n = connectionMap.get(destID.toString());
+        if(n == null)
+        {
+            try{
+                if(nthread == null)
+                    return;
+                n = nthread;
+                n.controller.updateRelationship("'" + destID.toString() + "'", -1, 1);
+                if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Removing " + destID.toString() + " from connectionMap");
+                connectionMap.remove(destID.toString());
+                if(currentlyNegotiatingWith(destID))
+                    currentNegotiations.removeElement(destID);
+            } catch(Exception e) {e.printStackTrace();}
+            if(Debug.on)
+                Debug.println(ModuleName, Debug.WARNING, "Updating relationship status for '" + destID +
+                        "' that is not a current negotiator");
+        }
     }
     
     public void sendEvent(Negotiation caller, Event evt)
