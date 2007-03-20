@@ -7,6 +7,10 @@ import java.awt.*;
 import analyzer.ComponentIndices;
 import analyzer.event.*;
 
+/**
+ * @author Nam Nguyen
+ *
+ */
 public class EventDetailPanel extends JPanel{
 	int[] eventComponentIndices;
 	JLabel[] eventTagLabels;
