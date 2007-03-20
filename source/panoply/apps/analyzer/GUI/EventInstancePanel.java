@@ -55,6 +55,8 @@ public class EventInstancePanel extends EventTreePanel{
 					+ ld.getFragmentCount() + " fragments - " 
 					+ eventadded + " events)", ld));
 			
+			if (eventadded==0) topNode.remove(node);
+			
 			totalEventNumber += eventadded;
 			totalFragments += ld.getFragmentCount();
 		}
@@ -85,6 +87,9 @@ public class EventInstancePanel extends EventTreePanel{
 			long eventadded = addLogFragment(treeModel, childnode, lfd, mask);
 			childnode.setUserObject(new ToStringWrapper(lfd.fileName + " ("
 					+ eventadded + " events)", lfd));
+			
+			if (eventadded==0) node.remove(childnode);
+			
 			totaleventadded += eventadded;
 		}
 		return totaleventadded;

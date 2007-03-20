@@ -9,7 +9,9 @@ import analyzer.event.*;
 public class PanoplyLogProcessor extends LogProcessor {
 	// list of all log descriptor to be analyzed
 	// each descriptor represent a VM log contains multiple fragments
-	Vector<PanoplyLogDescriptor> logDescriptorList = null;		
+	Vector<PanoplyLogDescriptor> logDescriptorList = null;	
+	
+	public static int UNBOUND_DEPTH_LEVEL_SEARCH = 10000;
 	
 	public PanoplyLogProcessor() {
 		super();
@@ -135,7 +137,9 @@ public class PanoplyLogProcessor extends LogProcessor {
 	 * @param depthlevel	: how deep to do the search, (1=immediate neighbor)
 	 * @return				: the list of all preconditional events that cause it
 	 */
-	public Vector<PanoplyAnalyzerEvent> tracePreCondEvent(PanoplyAnalyzerEvent event, int depthlevel,
+	public Vector<PanoplyAnalyzerEvent> tracePreCondEvent(
+			PanoplyAnalyzerEvent event, 
+			int depthlevel,
 			Vector<AnalyzerPreConditionObject> missingconditionobject){
 		if (depthlevel<=0) return null;
 		// Vector<PanoplyAnalyzerEvent> immprecondeventlst = traceImmediatePreCondEvent(event);
@@ -148,6 +152,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 		lastroundeventlst.add(event);
 		Vector<PanoplyAnalyzerEvent> thisroundeventlst = null;
 		
+		// find all events at increasing depth level
 		for (int i=1; i<=depthlevel; i++){
 			thisroundeventlst = new Vector<PanoplyAnalyzerEvent>();
 			for (int j=0; j<lastroundeventlst.size(); j++){
@@ -158,7 +163,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 					thisroundeventlst.addAll(immprecondeventlst);
 				}
 			}
-			lastroundeventlst = thisroundeventlst;
+			lastroundeventlst = thisroundeventlst;	// move to the next depth
 		}
 		return scannedlst;
 	}

@@ -192,7 +192,10 @@ public class AnalyzerViewer extends JDialog {
 	
 	public void traceEvent(PanoplyAnalyzerEvent anaevent){
 		Vector<AnalyzerPreConditionObject> missingconditionobject = new Vector<AnalyzerPreConditionObject>();
-		Vector<PanoplyAnalyzerEvent> conditioneventlst = logProcessor.tracePreCondEvent(anaevent, 1000, missingconditionobject);
+		Vector<PanoplyAnalyzerEvent> conditioneventlst = logProcessor.tracePreCondEvent(
+				anaevent, 
+				PanoplyLogProcessor.UNBOUND_DEPTH_LEVEL_SEARCH, 
+				missingconditionobject);
 		printlnStatus("Precondition list ** START **");
 		if ((conditioneventlst==null) || (conditioneventlst.size()==0)) {
 			printlnStatus("None found");
