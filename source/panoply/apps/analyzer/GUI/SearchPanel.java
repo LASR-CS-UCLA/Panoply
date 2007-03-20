@@ -119,6 +119,7 @@ public class SearchPanel extends JPanel implements ItemListener, ActionListener{
 			
 			int[] eventcompindices = eventMaskPanel.getEventComponentIndices();
 			String[] eventcompval = eventMaskPanel.getEventComponentValues();
+			eventMask.reset();
 			eventMask.setMask(eventcompindices, eventcompval);
 			eventMask.setMask(eventMaskPanel.getComponentIndicesAndValues());
 			parentDialog.searchEvent(eventMask);
