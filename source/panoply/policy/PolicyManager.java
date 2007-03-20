@@ -683,9 +683,6 @@ public class PolicyManager extends EventReceiver implements Runnable {
                 n = nthread;
                 n.controller.updateRelationship("'" + destID.toString() + "'", -1, 1);
                 if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Removing " + destID.toString() + " from connectionMap");
-                connectionMap.remove(destID.toString());
-                if(currentlyNegotiatingWith(destID))
-                    currentNegotiations.removeElement(destID);
             } catch(Exception e) {e.printStackTrace();}
             if(Debug.on)
                 Debug.println(ModuleName, Debug.WARNING, "Updating relationship status for '" + destID +
