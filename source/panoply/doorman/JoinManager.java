@@ -109,7 +109,8 @@ public class JoinManager extends DefaultStatelessAnalyzerObject{
 		if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"JoinThread: connected to " + sh.getExternal());
         sock.setUseClientMode(true);
 		if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"JoinThread: set use client mode " + sh.getExternal());
-        sock.startHandshake();
+		sock.setSoTimeout(5000);
+		sock.startHandshake();
 		if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"JoinThread: handshake with " + sh.getExternal());
         ois = new ObjectInputStream(sock.getInputStream());
         oos = new ObjectOutputStream(sock.getOutputStream());
