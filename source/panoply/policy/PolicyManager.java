@@ -592,7 +592,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
                     {
                         String neg = je.eventproducer.toString();
                         Negotiation n = (Negotiation) connectionMap.remove(neg);
-                        n.controller.updateRelationship(neg,-1,1);
+                        n.controller.updateRelationship("'" + neg + "'",-1,1);
                     }
                 }
                 }catch(Exception e){}

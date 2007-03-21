@@ -326,7 +326,7 @@ public class Negotiation extends Thread implements AnalyzerObject
 	            if(!(controller.success))
                 {
 	                localPM.connectionMap.remove(negotiator);
-                    controller.updateRelationship(negotiator,-1,1);
+                    controller.updateRelationship("'" + negotiator + "'",-1,1);
                 }
             }
 		} catch(Exception e) {
