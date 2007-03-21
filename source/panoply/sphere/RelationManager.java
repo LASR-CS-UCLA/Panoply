@@ -471,6 +471,28 @@ public class RelationManager extends EventReceiver implements Runnable {
 		}
 	}
 	
+	/**
+	 * hasActiveConnection
+	 */
+	public boolean hasActiveConnection() {
+		Enumeration<EventReceiver> elems;
+		synchronized (parents) {
+			elems = parents.elements();
+			while (elems.hasMoreElements()) {
+				SphereHandle sh = (SphereHandle) elems.nextElement();
+				if(sh.active && !sh.virtual) return true;
+			}
+		}
+		synchronized (parents) {
+			elems = children.elements();
+			while (elems.hasMoreElements()) {
+				SphereHandle sh = (SphereHandle) elems.nextElement();
+				if(sh.active && !sh.virtual) return true;
+			}
+		}
+		return false;
+	}
+	
 	
 	/**
 	 * isConnected
@@ -917,6 +939,8 @@ class ConnectThread implements Runnable {
 						+ sh.getInternal().gwString());
 				
 			}
+			sock.setSoTimeout(5000);
+			
 			sock = (SSLSocket) sh.connectInternal(rm.sf);
 			
 			sock.setUseClientMode(true);
