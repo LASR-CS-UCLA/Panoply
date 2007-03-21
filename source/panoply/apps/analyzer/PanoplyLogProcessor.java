@@ -25,7 +25,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 	 * @param desList: list of files
 	 * process all logs in the desList
 	 */
-	public void add(PanoplyLogDescriptorList desList) {
+	public void update(PanoplyLogDescriptorList desList) {
 		if (desList == null)
 			return;
 		Vector<PanoplyLogDescriptor> logDesVector = desList.toVector();
@@ -171,7 +171,9 @@ public class PanoplyLogProcessor extends LogProcessor {
 	/**
 	 * Find all immediate preconditional events of an event
 	 *  
-	 * @param event: 	the event
+	 * @param event: 					the event
+	 * @param blacklist: 				events to be ignored
+	 * @param missingconditionobject:	events cannot be found due to missing log
 	 * @return:			the list of events that immediately caused "event"
 	 */
 	public Vector<PanoplyAnalyzerEvent> traceImmediatePreCondEvent(PanoplyAnalyzerEvent event, 
@@ -195,5 +197,31 @@ public class PanoplyLogProcessor extends LogProcessor {
 		}
 		if (eventlist.size()>0) return eventlist;
 		else return null;
+	}
+	
+	public void traceAll(Vector<AnalyzerPreConditionObject> missingconditionobject){
+		if (logDescriptorList==null) return;
+		for (int i=0; i<logDescriptorList.size(); i++){
+			traceAll(logDescriptorList.get(i), missingconditionobject);
+		}
+	}
+	
+	public void traceAll(PanoplyLogDescriptor ld,
+			Vector<AnalyzerPreConditionObject> missingconditionobject){
+		for (int i=0; i<ld.getFragmentCount(); i++){
+			PanoplyLogFragmentDescriptor lfd = ld.getFragmentAt(i);
+			traceAll(lfd, missingconditionobject);
+		}
+	}
+	
+	public void traceAll(PanoplyLogFragmentDescriptor lfd,
+			Vector<AnalyzerPreConditionObject> missingconditionobject){
+		EnhancedAnalyzerEventList enhancedeventlist = (EnhancedAnalyzerEventList) lfd.getUserContent();
+		
+		Vector<AnalyzerEvent> eventlst = enhancedeventlist.getEventVector();
+		for (int i=0; i<eventlst.size(); i++){
+			traceImmediatePreCondEvent((PanoplyAnalyzerEvent) eventlst.get(i), 
+					null, missingconditionobject);
+		}		
 	}
 }

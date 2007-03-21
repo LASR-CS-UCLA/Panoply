@@ -148,7 +148,7 @@ public class AnalyzerViewer extends JDialog {
 	 * @param desList: files to be analyzed
 	 */
 	public void updateLogProcessor(PanoplyLogDescriptorList desList) {
-		logProcessor.add(desList);
+		logProcessor.update(desList);
 		objectTypePanel.updateObjectTypeTree(logProcessor.getObjectTypeMap());
 		eventTypePanel.updateEventTypeTree(logProcessor.getEventTypeMap());
 	}
