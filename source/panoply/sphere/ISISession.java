@@ -14,6 +14,7 @@ import java.io.EOFException;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
+import java.net.SocketException;
 import java.util.concurrent.PriorityBlockingQueue;
 
 import javax.net.ssl.SSLHandshakeException;
@@ -51,6 +52,9 @@ public class ISISession extends EventSender implements Runnable {
 	
 	public ISISession (SSLSocket ss, SphereManager spheremgr) {
 		sock = ss;	
+		try {
+			sock.setSoTimeout(5000); 
+		} catch (SocketException se) {se.printStackTrace(); }
 		
 		sm = spheremgr;
 		super.setOutgoingEventHandler(sm);		// handler for outgoing event
@@ -112,6 +116,8 @@ public class ISISession extends EventSender implements Runnable {
 							);
 					
 					if(Debug.on) Debug.println(moduleName,Debug.INFO,"Remote sphere is " + sid);
+					
+					
 					synchronized(negLock) {
 						if(PolicyManager.currentlyNegotiatingWith(sid)) {
 							if(Debug.on)
