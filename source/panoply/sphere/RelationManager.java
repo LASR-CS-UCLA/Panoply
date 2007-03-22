@@ -1033,8 +1033,8 @@ class ConnectThread implements Runnable {
 							addedConnectThread = true;
 							 if(!setFirst) Measurements.startingNegotiation = System.currentTimeMillis();
 							rm.negotiate(negEventQueue, ob, ois, oos);
-							if(!setFirst) Measurements.endingNegotiation = System.currentTimeMillis();
-							finishedNegotiation = true;
+							
+					
 						} catch (Exception e) {
 							e.printStackTrace();
 							if(!finishedNegotiation)
@@ -1042,6 +1042,8 @@ class ConnectThread implements Runnable {
 						}
 						oos.flush();
 						je_resp = (JoinEvent) ois.readObject();
+						if(!setFirst) Measurements.endingNegotiation = System.currentTimeMillis();
+						finishedNegotiation = true;
 					}
 					sh.sphereid = (SphereID) je_resp.getAttachment();
 					if (je_resp.getSubTypeVal() == EventSubType.FAILURE) {
@@ -1119,8 +1121,14 @@ class ConnectThread implements Runnable {
                 //System.exit(0);
 			}
 		} catch (IOException ioe) {
-			if(!finishedNegotiation)
+			if(!finishedNegotiation) {
+				if (Debug.on)
+					Debug.println("ConnectThread", Debug.INFO,
+							"Asking PolicyManager to unset negotiation intent for " + sh.sphereid);
+				
 				PolicyManager.unsetNegotiationIntent(destID);
+				
+			}
 			ioe.printStackTrace();
 			rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
 					EventSubType.FAILURE));
