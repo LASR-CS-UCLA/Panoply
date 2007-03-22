@@ -9,6 +9,7 @@ package panoply.doorman;
 
 import java.io.*;
 import java.net.InetAddress;
+import java.net.SocketException;
 import javax.net.ssl.SSLHandshakeException;
 import javax.net.ssl.SSLSocket;
 
@@ -38,6 +39,9 @@ public class ESISession extends EventSender implements Runnable {
     
     public ESISession (SSLSocket ss, Doorman doorman) {
         sock = ss;	
+		try {
+			sock.setSoTimeout(Sphere.SOCKET_TIMEOUT); 
+		} catch (SocketException se) {se.printStackTrace(); }
         dm = doorman;
         setOutgoingEventHandler(dm);
         if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
