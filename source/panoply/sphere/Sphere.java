@@ -56,6 +56,8 @@ public class Sphere extends EventReceiver {
 	static String spherename = null;
 	static SpherePrefs sp;
 
+	public static final int SOCKET_TIMEOUT = 5000;
+
 	public Sphere(String netif) throws SphereConfigurationException {
 		super();
 		

@@ -1,5 +1,5 @@
 /*
- * Created on Feb 11, 2005
+d . * Created on Feb 11, 2005
  *
  * TODO To change the template for this generated file go to
  * Window - Preferences - Java - Code Style - Code Templates
@@ -22,6 +22,7 @@ import javax.net.ssl.SSLSocket;
 
 import panoply.event.*;
 import panoply.policy.*;
+import panoply.sphere.SphereID;
 import panoply.utils.debug.Debug;
 
 import analyzer.*;
@@ -53,7 +54,7 @@ public class ISISession extends EventSender implements Runnable {
 	public ISISession (SSLSocket ss, SphereManager spheremgr) {
 		sock = ss;	
 		try {
-			sock.setSoTimeout(5000); 
+			sock.setSoTimeout(Sphere.SOCKET_TIMEOUT); 
 		} catch (SocketException se) {se.printStackTrace(); }
 		
 		sm = spheremgr;
@@ -100,7 +101,7 @@ public class ISISession extends EventSender implements Runnable {
 						);
 			}
 		} catch (IOException ioe) {ioe.printStackTrace();}
-		SphereID sid = null;;
+		SphereID sid = null;
 		try {
 			try {
 				try {

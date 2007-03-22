@@ -15,6 +15,7 @@ import javax.net.ssl.SSLSocket;
 
 import panoply.event.*;
 import panoply.network.Network;
+import panoply.sphere.Sphere;
 import panoply.sphere.SphereHandle;
 import panoply.utils.debug.Debug;
 
