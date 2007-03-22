@@ -939,9 +939,9 @@ class ConnectThread implements Runnable {
 						+ sh.getInternal().gwString());
 				
 			}
-			sock.setSoTimeout(5000);
 			
 			sock = (SSLSocket) sh.connectInternal(rm.sf);
+			sock.setSoTimeout(5000);
 			
 			sock.setUseClientMode(true);
 			sock.startHandshake();
