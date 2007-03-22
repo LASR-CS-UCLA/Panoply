@@ -268,10 +268,12 @@ public class ISISession extends EventSender implements Runnable {
 		Event evt;
 		while(true)
 		{
+			int ctr = 0;
 			evt = negEventQueue.poll();
 			if(evt == null)
 			{ //nothing in the queue
 				try {
+					if(Debug.on) Debug.println("ISISession",Debug.INFO,"Slept in negotiate() for " + ctr + " seconds");
 					Thread.sleep(1000); //yield to other threads
 				} catch (InterruptedException e) {} 
 				continue; 
