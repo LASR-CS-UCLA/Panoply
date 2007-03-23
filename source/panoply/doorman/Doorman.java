@@ -42,7 +42,9 @@ public class Doorman extends EventReceiver implements Runnable {
 	long dhcptries = 0;
 	static long DHCPTRYTHRESHOLD = 3;
 	static long DHCPTIMEOUT = 20000;
-
+	int skippedJoins = 0;
+	int adhocSkipThreshold = 5;
+	
 	/**
 	 * Doorman() starts the Doorman, and associated modules including the
 	 * JoinManager and DiscoveryManagers.
@@ -179,7 +181,20 @@ public class Doorman extends EventReceiver implements Runnable {
 							// are we connected and configured?
 							if ((!target.networkName().equals("none")
 									&& !target.networkName().equals(""))) {
+								boolean doingConfig = false;
 								if (!(sif.hasRoute() && sif.routeAvailable()) || target.getForceConfig()) {
+									
+									if((skippedJoins<adhocSkipThreshold) && sm.relationmanager.hasActiveConnection()) {
+										System.out.println("Skipping config : " + skippedJoins);
+										skippedJoins++;
+										doingConfig = false;
+									} else  {
+										System.out.println("Not skipping config : " + skippedJoins + ", hasActiveConn: " + sm.relationmanager.hasActiveConnection());
+										doingConfig = true;
+										skippedJoins = 0;
+									}
+								}
+								if(doingConfig) {
 									tryingToConnect = true;
 									if(Debug.on) Debug.println("Doorman", Debug.INFO,
 											"Interface not connected.");
@@ -290,6 +305,10 @@ public class Doorman extends EventReceiver implements Runnable {
 													discmgr.changeToLessAggressive();
 												// TODO: go into adhoc mode, to
 												// discovery local peers?
+												
+												Debug.println("Doorman",
+														Debug.WARNING,
+														"Trigggering rendezvous mode (prendezvous) on network config failure");
 												WiFiController wf = new WiFiController(
 														nif.getDisplayName());
 												wf.setMode(WiFiController.ADHOC);
@@ -319,7 +338,7 @@ public class Doorman extends EventReceiver implements Runnable {
 											discmgr.changeToAggressive();
 											rebindESI();
 											sm.rebind();
-											Measurements.networkConfigured = System.currentTimeMillis();
+											Measurements.addressAcquired = System.currentTimeMillis();
 //											 If there is an assocatiated network
 											// authenticator, execute it.
 											Runnable auth = je.getAuthenticator();
