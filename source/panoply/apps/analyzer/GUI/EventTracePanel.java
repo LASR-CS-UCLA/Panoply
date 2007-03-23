@@ -87,6 +87,8 @@ public class EventTracePanel extends EventTreePanel{
 								topobjlst.add(condevent);
 							}
 						} else{
+							// condition object is not a real analyzer event, it could be some object
+							// System.out.println("Cond obj is not type AnalyzerEvent " + realcondobj);
 							addObjectRecursively(realcondobj, processedobjlst, topobjlst, treeModel, curnode);							
 						}
 					}

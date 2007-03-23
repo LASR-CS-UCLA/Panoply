@@ -283,6 +283,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	
 	// preCondEventByUserDefID cannot be null
 	protected Vector<AnalyzerPreConditionObject> preCondEventByUserDefID = new Vector<AnalyzerPreConditionObject>();
+	protected Vector<AnalyzerPreConditionObject> postCondEventByUserDefID = new Vector<AnalyzerPreConditionObject>();
 	
 	Object eventContent = null;
 
@@ -551,6 +552,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	/*
 	 * 
 	 * Specified the panoly event that trigger this panoply event
+	 * This method does not check for duplicate adding
 	 * For ex: A negotiation event will trigger a prolog query event
 	 * 		prologevent.addPreCondPanolyEvent (negotiationevent)
 	 * 
@@ -563,24 +565,34 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 
 		AnalyzerPreConditionObject precond = new AnalyzerPreConditionObject(panoplyEvent);
 		
-		preCondEventByUserDefID.add(precond);
+		preCondEventByUserDefID.add(precond);		
+	}
+	
+	/*
+	 * 
+	 * Specified the panoly event that is triggerred this panoply event
+	 * This method does not check for duplicate adding
+	 * For ex: A negotiation event will trigger a prolog query event
+	 * 		prologevent.addPreCondPanolyEvent (negotiationevent)
+	 * 
+	 */
+	public void addPostCondEvent (AnalyzerObject postcondobj) {
+		if (postcondobj==null){
+			if (Debug.on) Debug.print(ModuleName, Debug.WARNING, "Can NOT accept NULL panoply event as param for addPostCondPanoplyEvent");
+			return;
+		}
+
+		AnalyzerPreConditionObject postcond = new AnalyzerPreConditionObject(postcondobj);
 		
-		/*
-		String preCondStr = AnalyzerEvent.PRE_COND_TYPE_TAG+AnalyzerEvent.EVENT_SEPERATOR_TOKEN
-					+ panoplyEvent.getAnalyzerObjectType().toString()+AnalyzerEvent.EVENT_SEPERATOR_TOKEN
-					+ AnalyzerEvent.PRE_COND_UID_TAG+AnalyzerEvent.EVENT_SEPERATOR_TOKEN
-					+ panoplyEvent.getAnalyzerObjectID()+AnalyzerEvent.EVENT_SEPERATOR_TOKEN;
-		
-		// add the state of the event if available
-		String state = panoplyEvent.getAnalyzerObjectState();
-		if (state!=null) preCondStr = preCondStr + state;
-		preCondEventByUserDefID.add(preCondStr);
-		*/
-		
+		postCondEventByUserDefID.add(postcond);		
 	}
 	
 	public boolean isContainedPreCond(){
 		return (preCondEventByUserDefID!=null) && (preCondEventByUserDefID.size()>0);
+	}
+	
+	public boolean isContainedPostCond(){
+		return (postCondEventByUserDefID!=null) && (postCondEventByUserDefID.size()>0);
 	}
 	
 	public boolean subMatch(AnalyzerEvent e){

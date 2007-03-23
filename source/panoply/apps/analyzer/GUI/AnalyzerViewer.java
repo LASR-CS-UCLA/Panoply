@@ -68,7 +68,7 @@ public class AnalyzerViewer extends JDialog {
 		searchPanel = new SearchPanel(this);
 		
 		searchPanel.setBounds(statTabbedPane.getX()+statTabbedPane.getWidth() + 20,
-				statTabbedPane.getY(), 700, 450);
+				statTabbedPane.getY(), 700, 470);
 		searchPanel.setBorder(
 	            BorderFactory.createCompoundBorder(
 	                    BorderFactory.createCompoundBorder(
@@ -221,5 +221,25 @@ public class AnalyzerViewer extends JDialog {
 		statTabbedPane.setTabComponentAt(statTabbedPane.getTabCount()-1, new ButtonTabComponent("Trace", this, eventtracepanel));
 		eventtracepanel.updateEventInstanceTree(anaevent);
 		statTabbedPane.setSelectedComponent(eventtracepanel);
+	}
+	
+	public void traceAllEvent(){
+		Vector<AnalyzerPreConditionObject> missingconditionobject = new Vector<AnalyzerPreConditionObject>();
+		logProcessor.traceAll(missingconditionobject);
+		printlnStatus("Precondition list ** START **");
+		if (missingconditionobject.size()>0){
+			printlnStatus("Missing these condition object:");
+			for (int i=0; i<missingconditionobject.size(); i++){
+				printlnStatus(missingconditionobject.get(i).toLogString());
+				printlnStatus();
+			}
+		}
+		printlnStatus("Precondition list ** END **");
+		
+		EventTraceAllPanel eventtraceallpanel = new EventTraceAllPanel(this);
+		statTabbedPane.addTab("", eventtraceallpanel);
+		statTabbedPane.setTabComponentAt(statTabbedPane.getTabCount()-1, new ButtonTabComponent("TraceAll", this, eventtraceallpanel));
+		eventtraceallpanel.updateEventTree(logProcessor.getLogDescriptorList());
+		statTabbedPane.setSelectedComponent(eventtraceallpanel);
 	}
 }

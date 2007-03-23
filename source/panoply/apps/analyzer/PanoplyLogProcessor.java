@@ -185,14 +185,22 @@ public class PanoplyLogProcessor extends LogProcessor {
 		Vector<PanoplyAnalyzerEvent> eventlist = new Vector<PanoplyAnalyzerEvent>();
 		for (int i=0; i<precondobjlst.size();i++){
 			AnalyzerPreConditionObject anaprecondobj = precondobjlst.get(i);
-			PanoplyAnalyzerEvent precondevent = findEvent(anaprecondobj, blacklist, missingconditionobject);
-			if (precondevent==null){
+			AnalyzerObject anaobj = anaprecondobj.getConditionObject(); 
+			if ((anaobj==null) || !(anaobj instanceof PanoplyAnalyzerEvent)){
+				// haven't trace this condition yet
+				anaobj = findEvent(anaprecondobj, blacklist, missingconditionobject);
+				if (anaobj!=null) anaprecondobj.setConditionObject(anaobj);
+			}
+			if (anaobj==null){
 				// TODO: Do something if can't find the precondobj ??? Possibly
 				// resided in some files that not loaded yet.
-				System.out.println("Can't find anything for "+precondobjlst.get(i).toLogString());
+				System.out.println("Can't find anything for " + anaprecondobj.toLogString());
 			} else {
-				eventlist.add(precondevent);
-				anaprecondobj.setConditionObject(precondevent);
+				if (anaobj instanceof PanoplyAnalyzerEvent){
+					
+					eventlist.add((PanoplyAnalyzerEvent) anaobj);
+					((PanoplyAnalyzerEvent) anaobj).addPostCondEvent(event);
+				}
 			}
 		}
 		if (eventlist.size()>0) return eventlist;

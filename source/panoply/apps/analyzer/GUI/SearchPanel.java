@@ -16,6 +16,7 @@ public class SearchPanel extends JPanel implements ItemListener, ActionListener{
 	JButton searchButton = null;
 	JButton resetButton = null;
 	JButton traceButton = null;
+	JButton traceAllButton = null;
 	
 	SearchEventDetailPanel eventMaskPanel;
 	
@@ -25,24 +26,44 @@ public class SearchPanel extends JPanel implements ItemListener, ActionListener{
 	static int buttonW = 80;
 	static int buttonH = 25;
 	
+	static int spaceBetweenLine = 30;
+	
+
+	static int secondY = firstY + buttonH + spaceBetweenLine;
+	static int thirdY = secondY + buttonH + 15;
+	
+	
 	public SearchPanel(AnalyzerViewer parentdialog){
-		/*
-        GridBagLayout gridbag = new GridBagLayout();
-        GridBagConstraints c = new GridBagConstraints();
-        setLayout(gridbag);
-        */
 		setLayout(null);
 		parentDialog = parentdialog;
 		
 		eventMask = new AnalyzerEventMask();
-				
+		
+		traceButton = new JButton("Trace");
+		traceButton.setActionCommand(Constant.TRACE_EVENT_CMD);
+		traceButton.setVerticalTextPosition(AbstractButton.BOTTOM);
+		traceButton.setHorizontalTextPosition(AbstractButton.CENTER);    
+		traceButton.addActionListener(this);
+		traceButton.setToolTipText("Click to trace back events");
+		traceButton.setBounds(firstX, firstY, buttonW, buttonH);
+		add(traceButton);
+		
+		traceButton = new JButton("Trace All");
+		traceButton.setActionCommand(Constant.TRACE_ALL_EVENT_CMD);
+		traceButton.setVerticalTextPosition(AbstractButton.BOTTOM);
+		traceButton.setHorizontalTextPosition(AbstractButton.CENTER);    
+		traceButton.addActionListener(this);
+		traceButton.setToolTipText("Click to trace back events");
+		traceButton.setBounds(traceButton.getX() + buttonW + spaceBetweenLine, firstY, buttonW + 20, buttonH);
+		add(traceButton);
+		
 		withPreCondCheckbox = new JCheckBox("Contained Pre-condition");
 		withPreCondCheckbox.setSelected(eventMask.includePreCond);
-		withPreCondCheckbox.setBounds(firstX, firstY, 200, buttonH);
+		withPreCondCheckbox.setBounds(firstX, secondY, 200, buttonH);
 		
 		withNoPreCondCheckbox = new JCheckBox("Contained NO Pre-condition");
 		withNoPreCondCheckbox.setSelected(eventMask.includeNoPreCond);
-		withNoPreCondCheckbox.setBounds(withPreCondCheckbox.getX() + withPreCondCheckbox.getWidth()  + 10, firstY, 200, buttonH);
+		withNoPreCondCheckbox.setBounds(withPreCondCheckbox.getX() + withPreCondCheckbox.getWidth()  + 10, secondY, 200, buttonH);
 		add(withPreCondCheckbox);
 		withPreCondCheckbox.addItemListener(this);		// Register a listener for the check boxes.
 		add(withNoPreCondCheckbox);
@@ -54,7 +75,7 @@ public class SearchPanel extends JPanel implements ItemListener, ActionListener{
 		resetButton.setHorizontalTextPosition(AbstractButton.CENTER);    
 		resetButton.addActionListener(this);
 		resetButton.setToolTipText("Click to reset events search field");
-		resetButton.setBounds(withNoPreCondCheckbox.getX() + withNoPreCondCheckbox.getWidth() + 10, firstY, buttonW, buttonH);
+		resetButton.setBounds(withNoPreCondCheckbox.getX() + withNoPreCondCheckbox.getWidth() + 10, secondY, buttonW, buttonH);
 		add(resetButton);
 		
 		searchButton = new JButton("Search");
@@ -63,21 +84,9 @@ public class SearchPanel extends JPanel implements ItemListener, ActionListener{
 		searchButton.setHorizontalTextPosition(AbstractButton.CENTER);    
 		searchButton.addActionListener(this);
 		searchButton.setToolTipText("Click to search events");
-		searchButton.setBounds(resetButton.getX() + resetButton.getWidth() + 10, firstY, buttonW, buttonH);
+		searchButton.setBounds(resetButton.getX() + resetButton.getWidth() + 10, secondY, buttonW, buttonH);
 		add(searchButton);
-		
-    	//c.gridwidth = GridBagConstraints.REMAINDER;     //end row
-    	//c.fill = GridBagConstraints.HORIZONTAL;
-    	//c.weightx = 1.0;
     	
-		traceButton = new JButton("Trace");
-		traceButton.setActionCommand(Constant.TRACE_EVENT_CMD);
-		traceButton.setVerticalTextPosition(AbstractButton.BOTTOM);
-		traceButton.setHorizontalTextPosition(AbstractButton.CENTER);    
-		traceButton.addActionListener(this);
-		traceButton.setToolTipText("Click to trace back events");
-		traceButton.setBounds(searchButton.getX() + searchButton.getWidth() + 10, firstY, buttonW, buttonH);
-		add(traceButton);
 		
 		eventMaskPanel = new SearchEventDetailPanel(500, 300);
 
@@ -85,7 +94,7 @@ public class SearchPanel extends JPanel implements ItemListener, ActionListener{
 		JScrollPane scrollPane = new JScrollPane(eventMaskPanel);
         scrollPane.setVerticalScrollBarPolicy(
                         JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
-        scrollPane.setBounds(withPreCondCheckbox.getX(), withPreCondCheckbox.getY() + buttonH + 30,
+        scrollPane.setBounds(firstX, thirdY,
         			650, 350);
         scrollPane.setBorder(
             BorderFactory.createCompoundBorder(
@@ -132,6 +141,15 @@ public class SearchPanel extends JPanel implements ItemListener, ActionListener{
 			setCursor(new Cursor(Cursor.WAIT_CURSOR));
 			
 			parentDialog.traceEvent(e);
+			
+			// normal cursor
+			setCursor(oldCursor);
+		} else if (Constant.TRACE_ALL_EVENT_CMD.equals(e.getActionCommand())){
+			// set busy cursor
+			Cursor oldCursor = getCursor();				
+			setCursor(new Cursor(Cursor.WAIT_CURSOR));
+			
+			parentDialog.traceAllEvent();
 			
 			// normal cursor
 			setCursor(oldCursor);
