@@ -273,7 +273,7 @@ public class ISISession extends EventSender implements Runnable {
 			if(evt == null)
 			{ //nothing in the queue
 				try {
-					if(Debug.on) Debug.println("ISISession",Debug.INFO,"Slept in negotiate() for " + ctr + " seconds");
+					if(Debug.on) Debug.println("ISISession",Debug.INFO,"Slept in negotiate(), first loop for " + ctr++ + " seconds");
 					Thread.sleep(1000); //yield to other threads
 				} catch (InterruptedException e) {} 
 				continue; 
@@ -322,7 +322,9 @@ public class ISISession extends EventSender implements Runnable {
 		
 		// Wait on Negotiation flag: maybe remove statements below and find some other way to get joinApprove
 		while(negotiation) {
+			int ctr2 = 0;
 			try {
+				if(Debug.on) Debug.println("ISISession",Debug.INFO,"Slept in negotiate(), second loop for " + ctr2++ + " seconds");
 				Thread.sleep(1000); //yield to other threads
 			} catch (InterruptedException e) {}
 		}
