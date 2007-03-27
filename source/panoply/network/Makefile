@@ -8,7 +8,7 @@ SOURCES = $(wildcard *.c)
 OBJS = $(subst .c,.o,$(SOURCES))
 TARGETS = libwificontroller.so libifcontroller.so
 
-INCLUDES =  -I $(JAVA_HOME)/include -I $(JAVA_HOME)/include/linux
+INCLUDES =  -I /usr/src/linux/include/ -I $(JAVA_HOME)/include -I $(JAVA_HOME)/include/linux
 LIBS = -L/usr/local/lib -lpcap  -lpthread 
 CCOPT=  -O2  -Wall #-ggdb -g3 # -DDEBUG #-Weffc++
 CFLAGS = $(CCOPT) $(GLIBCFIX) $(INCLUDES) -include /usr/include/errno.h
