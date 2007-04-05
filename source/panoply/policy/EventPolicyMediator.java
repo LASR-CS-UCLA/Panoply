@@ -83,7 +83,7 @@ public class EventPolicyMediator extends Thread implements AnalyzerObject
                 {
                     evtPermit.put(currEventRecipient,"yes");
                     evtPermit.notifyAll();
-		    if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Allowing event to pass.");
+                    if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Allowing event to pass.");
                 }
             }
             else
