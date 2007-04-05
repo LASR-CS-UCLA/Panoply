@@ -160,6 +160,11 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
 		return anaEvent;
 	}
     
+    public SphereID getSourceSphere()
+    {
+        return sourcesphere;
+    }
+    
     public UniqueID getUniqueID() {
         return uid;   
     }
