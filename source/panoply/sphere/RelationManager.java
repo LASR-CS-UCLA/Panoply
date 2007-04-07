@@ -88,7 +88,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 				);
 	}
 	
-	SphereHandle[][] relations() {
+	public SphereHandle[][] relations() {
 		SphereHandle[][] relations = new SphereHandle[3][];
 		relations[0] = new SphereHandle[parents.size()];
 		relations[1] = new SphereHandle[children.size()];
@@ -111,6 +111,34 @@ public class RelationManager extends EventReceiver implements Runnable {
 		}
 		return relations;
 	}
+    
+    public boolean isRelation(SphereID spid)
+    {
+        SphereID sid = null;
+        synchronized (parents) {
+            // pack up our relations
+            for (int c = 0; c < parents.size(); c++) {
+                sid = ((SphereHandle) parents.elementAt(c)).sphereid;
+                if(sid.equals(spid))
+                    return true;
+            }
+        }
+        synchronized (children) {
+            for (int c = 0; c < children.size(); c++) {
+                sid = ((SphereHandle) children.elementAt(c)).sphereid;
+                if(sid.equals(spid))
+                    return true;
+            }
+        }
+        synchronized (siblings) {
+            for (int c = 0; c < siblings.size(); c++) {
+                sid = ((SphereHandle) siblings.elementAt(c)).sphereid;
+                if(sid.equals(spid))
+                    return true;
+            }
+        }
+        return false;
+    }
 	
 	void negotiate(LinkedBlockingQueue<Event> negEventQueue, Event ob, ObjectInputStream ois, ObjectOutputStream oos)
 	throws Exception {
