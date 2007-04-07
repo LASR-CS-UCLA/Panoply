@@ -713,8 +713,17 @@ public class PolicyManager extends EventReceiver implements Runnable {
             String dest = pevt.coreMessage().getDst();
             dest = oneNegThread().controller.removeApostrophes(dest);
             boolean rel = caller.controller.isRelation(pevt.coreMessage().getDst());
-			if(rel) {
-				if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Controller says " +  pevt.coreMessage().getDst() + " is a relation");
+            boolean rmrel = localSphereManager.relationmanager.isRelation(new SphereID(pevt.coreMessage().getDst(),true));
+			if(rel && !rmrel)
+                oneNegThread().controller.updateRelationship(pevt.coreMessage().getDst(),-1,1);
+            rel = caller.controller.isRelation(pevt.coreMessage().getDst());
+            if(rel)
+                if(Debug.on) Debug.println(ModuleName,Debug.WARNING,
+                        "Unable to purge relation " + pevt.coreMessage().getDst() + " from the policy database");
+            rel = rmrel;
+            if(rel) {
+				if(Debug.on) Debug.println(ModuleName,Debug.INFO,
+                        "Controller says " +  pevt.coreMessage().getDst() + " is a relation");
 				if(Debug.on) localSphereManager.relationmanager.printRelations();
 			}
             //DEBUG -- START
