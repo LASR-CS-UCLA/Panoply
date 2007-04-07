@@ -7,7 +7,6 @@
 package panoply.policy;
 
 import java.io.*;
-import java.lang.reflect.Constructor;
 import java.security.KeyStore;
 import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
@@ -16,8 +15,6 @@ import java.security.cert.X509Certificate;
 import java.util.*;
 import java.util.concurrent.*;
 
-import jpl.Compound;
-import jpl.Util;
 import jpl.fli.Prolog;
 import panoply.security.PanoplyX509KeyManager;
 import panoply.sphere.*;
@@ -26,7 +23,6 @@ import panoply.utils.debug.*;
 import panoply.vouchers.Voucher;
 import panoply.vouchers.VoucherManager;
 
-import analyzer.*;
 import panoply.apps.analyzer.*;
 
 public class PolicyManager extends EventReceiver implements Runnable {
