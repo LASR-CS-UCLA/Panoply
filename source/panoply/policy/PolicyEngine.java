@@ -56,6 +56,11 @@ class PolicyEngine
         (new Query("assert((user:message_hook(_,warning,_) :- !))")).oneSolution();
     }
     
+    public synchronized void setJPLModeToFalse()
+    {
+        JPL.setDTMMode(false);
+    }
+    
     public synchronized void initialize()
     {
         if(!initialized)
@@ -103,7 +108,13 @@ class PolicyEngine
 		return knowledgeBase;
 	}
 	
-    public static int countFacts(String term)
+    public synchronized Term convertStringToTerm(String str)
+    {
+        Term t = Util.textToTerm(str);
+        return t;
+    }
+    
+    public synchronized static int countFacts(String term)
     {
         Query pres = new Query("clause(" + term + ",P,Ref),clause_property(Ref, fact)");
         Hashtable[] h  = pres.allSolutions();
