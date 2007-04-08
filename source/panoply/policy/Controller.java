@@ -1014,7 +1014,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
 	 */
 	public Vector generatePolicies(String stmt, Hashtable unif, QueryResult support, String destID, int ref)
 	{
-        Vector polList = null;
+        Vector polList = new Vector(0,1);
         int iterations = support.count;
         if(iterations <= 0)
             iterations = 1;
@@ -1030,7 +1030,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
                     tempbind.addElement(tempe.nextElement());
                 unipol = pEngine.replaceVars(unipol,pEngine.tempQueryResult.result[0],tempbind);
             }
-            polList.addAll(pEngine.getRelevantPoliciesRecursively(localPolicy,unipol,unif,null,null,null,null));
+            polList.addAll(pEngine.getRelevantPoliciesRecursively(localPolicy,unipol,unif,null,null,null));
         }
         polList = pEngine.minimize(polList);
 		return polList;
@@ -1414,6 +1414,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
 					if(st.size() == 0)
 					{
                         /*Vector pols = generatePolicies(reqStr, ht, supq, reply.getDst(), ids[i]);
+                        System.out.println("Number of inferred policies: " + pols.size());
                         for(int pi=0;pi < pols.size();pi++)
                         {
                             System.out.println("Policy " + pi + ": " + pols.elementAt(pi));

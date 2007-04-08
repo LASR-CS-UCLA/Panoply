@@ -61,7 +61,8 @@ eventUserType(E,UT) :-
 	jpl_call(E,'getUserType',[],UT).
 
 eventSource(E,So) :-
-	jpl_get(E,sourcesphere,SID),
+%	jpl_get(E,sourcesphere,SID),
+	jpl_call(E,getSourceSphere,[],SID),
 	jpl_call(SID,toString,[],So).
 
 readFile(S,'') :-

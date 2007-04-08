@@ -13,6 +13,7 @@
 package panoply.policy;
 
 import java.lang.System;
+import java.lang.reflect.Method;
 import java.io.BufferedReader;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
@@ -20,6 +21,7 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.Hashtable;
+import java.util.Map;
 import java.util.Vector;
 import java.util.Enumeration;
 
@@ -215,9 +217,13 @@ class PolicyEngine
      */
 	public synchronized boolean addStatement(String fact)
 	{
+        if(fact.startsWith("child") || fact.startsWith("parent") || fact.startsWith("negotiator"))
+            if(Debug.on) Debug.println(ModuleName, Debug.MOREINFO, "IN addStatement(): Testing presence of statement: " + fact);
         // Test if 'fact' is already present; clause_property(..., fact) checks whether 'fact' is a clause with no body
         if(present(fact))
             return true;
+        if(fact.startsWith("child") || fact.startsWith("parent") || fact.startsWith("negotiator"))
+            if(Debug.on) Debug.println(ModuleName, Debug.MOREINFO, "Going to add statement: " + fact);
         /*QueryResult pres = queryResult("","clause((" + fact + "),P,Ref),clause_property(Ref, fact)");
         if(pres.count >= 0)
             return true;*/
@@ -315,9 +321,13 @@ class PolicyEngine
      */
     public synchronized boolean removeStatement(String fact)
     {
+        if(fact.startsWith("child") || fact.startsWith("parent") || fact.startsWith("negotiator"))
+            if(Debug.on) Debug.println(ModuleName, Debug.MOREINFO, "IN removeStatement(): Testing presence of statement: " + fact);
         // If 'fact' is not present, return without doing anything
         if(!present(fact))
             return true;
+        if(fact.startsWith("child") || fact.startsWith("parent") || fact.startsWith("negotiator"))
+            if(Debug.on) Debug.println(ModuleName, Debug.MOREINFO, "Going to remove statement: " + fact);
         /*QueryResult pres = queryResult("","clause((" + fact + "),P,Ref),clause_property(Ref, fact)");
         if(pres.count < 0)
             return true;*/
@@ -1233,7 +1243,7 @@ class PolicyEngine
 	 * with request as the clause head), figures out which clauses in the body are
 	 * yet to be satisfied, and if appropriate, adds them to a list that can be sent
 	 * as a response to the request. This function chains recursively and does not stop
-	 * at one level, in order to figure out the correct (or leaf) requests).
+	 * at one level, in order to figure out the correct (or leaf) requests.
 	 */
 	public Vector getValidOptionsRecursively_old(String kb, String head, Hashtable unifier, String parent,
             Vector pSupport, Hashtable pVars)
@@ -1991,6 +2001,12 @@ class PolicyEngine
         return matched;
     }
     
+    /* Examines the policy for satisfaction of a request (specified as a predicate
+     * with request as the clause head), figures out which clauses in the body are
+     * yet to be satisfied, and if appropriate, adds them to a list that can be sent
+     * as a response to the request. This function chains recursively and does not stop
+     * at one level, in order to figure out the correct (or leaf) requests.
+     */
     public Vector getValidOptionsRecursively(String kb, String head, Hashtable unifier, Hashtable realBind,
             Vector pSupport, Hashtable pVars)
     {
@@ -2359,7 +2375,7 @@ class PolicyEngine
         return clause;
     }
     
-    public Vector getRelevantPoliciesRecursively(String kb, String head, Hashtable unifier, Hashtable realBind, String parent,
+    public Vector getRelevantPoliciesRecursively_old(String kb, String head, Hashtable unifier, Hashtable realBind, String parent,
             Vector pSupport, Hashtable pVars)
     {
         // unifier key is always a variable, and data is always a logical constant
@@ -2566,10 +2582,10 @@ class PolicyEngine
                             if(pname.equals("not"))
                             {
                                 if(!global(getPredName(getArgument(uPred,1)),""))
-                                    child = getRelevantPoliciesRecursively(kb,pred,unifier,realBinding,pred,pass,rem);
+                                    child = getRelevantPoliciesRecursively_old(kb,pred,unifier,realBinding,pred,pass,rem);
                             }
                             else if(!global(uPred,""))
-                                child = getRelevantPoliciesRecursively(kb,pred,unifier,realBinding,pred,pass,rem);
+                                child = getRelevantPoliciesRecursively_old(kb,pred,unifier,realBinding,pred,pass,rem);
                         }
 
                         if(v == null)
@@ -2682,6 +2698,389 @@ class PolicyEngine
                         sim.putAll(qres);
                         sim.putAll(realBinding);
                         if(simulateQuery(head,sim,(Vector)v.elementAt(j)))
+                            clause.addElement((Vector)(v.elementAt(j)));
+                    }
+                }
+            }
+        }
+        clause = minimize(clause);
+        return clause;
+    }
+    
+    /* Examines the policy for satisfaction of a request (specified as a predicate
+     * with request as the clause head), figures out which clauses in the body are
+     * yet to be satisfied, and if these clauses correspond to policies, or directives,
+     * that the negotiator should satisfy, adds them to a list that can be sent
+     * as a response to the request. This function chains recursively and does not stop
+     * at one level, in order to figure out the correct (or leaf) requests.
+     */
+    public Vector getRelevantPoliciesRecursively(String kb, String head, Hashtable unifier, Hashtable realBind,
+            Vector pSupport, Hashtable pVars)
+    {
+        // 'unifier' key is always a variable, and the value (date) is always a logical constant
+        if(!kb.equals("") && !kb.equals(getKB()))
+        {
+            try{
+                if(!(consultAndExpand(kb)))
+                    return null;
+            } catch(Exception e) {e.printStackTrace();}
+            if((getKB()).equals(""))
+                setKB(kb);
+        }
+        
+        Vector clause;          // List of candidate predicates that will be returned by this method 
+        String sq = "clause((" + head + "),B)";
+        Hashtable ht[] = (queryResult("",sq)).result;       // List of clauses with 'head' as head
+        clause = new Vector(0,1);
+        // Implicit assumption that tail is CNF of ground terms; modify this later
+        for(int i=0;i<ht.length;i++)
+        {
+            Object o = ht[i].get("B");
+            if(o.getClass() != (new Compound("",new Term[1])).getClass())
+                continue;       // If the body of the clause is not a compound term, don't consider it
+                                // any further
+
+            String ostring = replaceOldVarsAfterSubst(o.toString(),ht[i],"B");
+            o = Util.textToTerm(ostring);
+            Vector body = getTokens((Compound)o);   // Body of the current clause under consideration
+            String altPred = "";                    // Conjunction of predicates selected from the body
+                                                    // of the clause that are don't contain 'unifier' keys
+            Vector altTokens = new Vector(0,1);     // Contains 'altPred' conjuncts as elements
+            for(int j=0;j<body.size();j++)
+            {
+                String pred = (body.elementAt(j)).toString();
+                boolean vars = containsVars(pred,unifier,null);
+                if(!vars)
+                {   // Only select those predicates that don't contain variables from 'unifier'
+                    if(altPred.equals(""))
+                        altPred = pred;
+                    else
+                        altPred = altPred + "," + pred;
+                    altTokens.addElement(pred);
+                }
+            }
+            if(altPred.equals(""))
+                altPred = "true";
+            
+            // Determine the variable bindings that would otherwise satisfy the current clause,
+            // if the predicates that contain variables in 'unifier' were to to be true
+            QueryResult qr = queryResult("",altPred);
+            
+            // Compute bindings from only those predicates in the body of the policy that are provable
+            Vector solutions = new Vector(0,1);
+            for(int j=0;j<altTokens.size();j++)
+            {
+                String nextAlt = altTokens.elementAt(j).toString();
+                QueryResult nqr = queryResult("",nextAlt);
+                if(nqr.count >= 0)
+                    solutions.addElement(nqr.result);
+            }
+            Hashtable[] altSatBinding = matchingVarBindings(solutions);
+             
+            // Compute dummy bindings, a hashtable where every value is equal to the key
+            QueryResult altTermVars = queryResult("","term_variables(("+altPred+"),List)");
+            Enumeration eAltVars = (altTermVars.result[0]).keys();
+            Hashtable defaultVars = new Hashtable();
+            while(eAltVars.hasMoreElements())
+            {
+                String key = (eAltVars.nextElement()).toString();
+                if(key.equals("List"))
+                    continue;
+                defaultVars.put(key,key);
+            }
+            Hashtable[] defaultVarBindings = new Hashtable[altSatBinding.length];
+            for(int j=0;j<altSatBinding.length;j++)
+            {
+                defaultVarBindings[j] = (Hashtable) (defaultVars.clone());
+                defaultVarBindings[j].putAll(altSatBinding[j]);
+            }
+            if(altSatBinding.length == 0)
+            {
+                defaultVarBindings = new Hashtable[1];
+                defaultVarBindings[0] = (Hashtable) (defaultVars.clone());
+            }
+            if(qr.count < 0)
+            {   // ONLY ADD dummy bindings if valid bindings cannot be found that would prove the
+                // conjunction of alternate predicates
+                for(int j=0;j<defaultVarBindings.length;j++)
+                    qr.add(defaultVarBindings[j]);
+            }
+            
+            /* We now have a set of bindings (collection of real and dummy ones) that can be used to
+             * extract suitable request predicates from the body of the clause under current consideration.
+             */
+            
+            if(qr.count < 0)
+                continue;       // If there are still no bindings, don't move to the next loop iteration
+
+            // LOOP over every possible set of bindings that could be applied to the request predicates
+            // generated from the body of the current clause
+            for(int qrcount=0;qrcount < qr.count || ((qr.count == 0) && (qrcount == 0));qrcount++)
+            {
+                Vector v = null;
+                Hashtable qres = (Hashtable)((qr.result[qrcount]).clone());
+                
+                Hashtable accumulatedRealBindings = new Hashtable();
+                if(realBind!=null)
+                {   // CHECK to see if the bindings we have currently match the inherited ones;
+                    // i.e., we are following a correct recursion path.
+                    Enumeration rbkeys = realBind.keys();
+                    boolean rbflag = true;
+                    while(rbkeys.hasMoreElements())
+                    {
+                        String rbkey = (rbkeys.nextElement()).toString();
+                        if(!(qres.containsKey(rbkey)))
+                            continue;
+                        String v1 = (qres.get(rbkey)).toString();
+                        String v2 = (realBind.get(rbkey)).toString();
+                        if(!(v1.equals(v2)))
+                        {
+                            rbflag = false;
+                            break;
+                        }
+                    }
+                    if(!rbflag)
+                        continue;
+                    accumulatedRealBindings = (Hashtable) (realBind.clone());
+                }
+                
+                // A more general unifier of 'qres' that does not contain local names for values
+                Hashtable mgqres = new Hashtable();
+                Enumeration mge = qres.keys();
+                Hashtable realBinding = new Hashtable();
+                while(mge.hasMoreElements())
+                {
+                    String mkey = mge.nextElement().toString();
+                    String mval = qres.get(mkey).toString();
+                    if(global(mval,""))
+                        mgqres.put(mkey,mval);
+                    else
+                        mgqres.put(mkey,mkey);
+                }
+                realBinding = (Hashtable) qres.clone(); // Retain complete bindings for recursive passing
+                qres = (Hashtable) mgqres.clone();
+                
+                accumulatedRealBindings.putAll(realBinding);
+
+                for(int j=0;j<body.size();j++)
+                {
+                    String pred = (body.elementAt(j)).toString();
+                    boolean vars = containsVars(pred,unifier,null);
+                    if(vars)
+                    {   // Consider predicate that contains one or more variables from our current binding
+                        
+                        Vector child = null;
+                        
+                        Vector pass = new Vector(0,1);
+                        if(pSupport != null)
+                            pass.addAll(pSupport);
+                        
+                        // Get list of variables in 'pred' AND in 'altPred'
+                        Hashtable rem = new Hashtable();
+                        if(pVars != null)
+                        {
+                            Enumeration pvkeys = pVars.keys();
+                            while(pvkeys.hasMoreElements())
+                            {
+                                String k = (pvkeys.nextElement()).toString();
+                                Hashtable h = new Hashtable();
+                                h.put(k,"");
+                                if(containsVars(pred,h,null))
+                                    rem.put(k,pVars.get(k));
+                            }
+                        }
+                        Hashtable complement_rem = new Hashtable();
+                        Enumeration hq = qres.keys();
+                        while(hq.hasMoreElements())
+                        {
+                            String k = (hq.nextElement()).toString();
+                            // Retain only those variables from qres that appear in pred
+                            // 'k' can't be in 'unifier' since altPred already excluded those.
+                            Hashtable h = new Hashtable();
+                            h.put(k,"");
+                            if(containsVars(pred,h,null))
+                                rem.put(k,qres.get(k));
+                            else
+                                complement_rem.put(k,qres.get(k));
+                        }
+                        
+                        // Accumulate further support predicates to pass down the recursion tree
+                        for(int ai=0;ai<altTokens.size();ai++)
+                        {
+                            String salt = altTokens.elementAt(ai).toString();
+                            salt = unify(salt,complement_rem,null);
+                            pass.addElement(salt);
+                        }
+                        
+                        /* By matching inherited real bindings with currently generated bindings,
+                         * at the beginning of the 'qrcount' loop, we have already matched inherited
+                         * support predicates with the current clause body. If both of them match
+                         * vacuously, for example, printer(V) and voucher(V), neither of which has
+                         * a solution by itself, we just assume that there is a possibility for both
+                         * to match, so there is no reason to quit. Even if printer(V) and voucher(V)
+                         * share a solution, there is conceptually no reason to quit.
+                         */
+                        
+                        // Generate predicate that we can test whether or not can be proved as a request
+                        String testQuery = unify(pred,unifier,null);
+                        if(testQuery != null)
+                        {
+                            /* We can check for satisfaction of 'testQuery' in all four cases:
+                             * Combinations of: Parent binding was real/dummy; Current binding
+                             * is real/dummy.
+                             * The only consideration is: upon query success, we make sure that
+                             * at least one successful binding does not conflict with the inherited
+                             * and current clause body bindings. If we do find one such binding,
+                             * we ignore the predicate and continue the loop.
+                             */
+                            testQuery = unify(testQuery,accumulatedRealBindings,null);
+                            QueryResult test = queryResult("",testQuery);
+                            if(test.count >= 0)
+                            {
+                                if(test.count == 0)
+                                    continue;
+                                boolean solmatch = false;
+                                for(int testsol=0;testsol<test.count;testsol++)
+                                {
+                                    Hashtable sol = test.result[testsol];
+                                    // Match sol with 'accumulatedRealBindings'
+                                    Enumeration keys = sol.keys();
+                                    boolean flag = true;
+                                    while(keys.hasMoreElements())
+                                    {
+                                        String key = (keys.nextElement()).toString();
+                                        if(accumulatedRealBindings.containsKey(key))
+                                        {
+                                            String v1 = (sol.get(key)).toString();
+                                            String v2 = (accumulatedRealBindings.get(key)).toString();
+                                            if(!(v1.equals(v2)))
+                                            {
+                                                flag = false;
+                                                break;
+                                            }
+                                        }
+                                    }
+                                    if(flag)
+                                    {
+                                        solmatch = true;
+                                        break;
+                                    }
+                                }
+                                if(solmatch)
+                                    continue;
+                            }
+                            String pname = getPredName(pred);
+                            if(pname.equals("not"))
+                            {
+                                if(!global(getPredName(getArgument(pred,1)),""))
+                                    child = getRelevantPoliciesRecursively(kb,pred,unifier,accumulatedRealBindings,pass,rem);
+                            }
+                            else if(!global(pred,""))
+                                child = getRelevantPoliciesRecursively(kb,pred,unifier,accumulatedRealBindings,pass,rem);
+                        }
+
+                        if(child == null || child.size() == 0)
+                        {
+                            if(child == null)
+                                child = new Vector(0,1);
+                            //System.out.println("POLICY: testing for global support: " + pred);
+                            if(global(pred,""))
+                            {
+                                /* Get the remaining part of the body of the clause and extract
+                                 * the description predicates
+                                 */
+                                String support = "";
+                                Vector globVec = new Vector(0,1);
+                                for(int tok=0;tok<pass.size();tok++)
+                                {
+                                    String token = (pass.elementAt(tok)).toString();
+                                    // Unification needed below for those predicates that were inherited
+                                    token = unify(token,complement_rem,null);
+                                    boolean passFlag;
+                                    // Test whether or not the current token is provable with real bindings
+                                    QueryResult tokq = queryResult("",unify(token,accumulatedRealBindings,null));
+                                    if(tokq.count < 0)
+                                        passFlag = false;
+                                    else
+                                        passFlag = true;
+                                    
+                                    /* Accumulate support strings for each token,
+                                     * and recurse till leaves if it is not global.
+                                     */
+                                    String rv = getGlobalSupports(token, rem, accumulatedRealBindings, passFlag);
+                                    if(rv != null)
+                                    {
+                                        if(support.equals(""))
+                                        {
+                                            support = rv;
+                                            globVec.addElement(rv);
+                                        }
+                                        else
+                                        {
+                                            support = support + Constants.DELIM + rv;
+                                            globVec.addElement(rv);
+                                        }
+                                    }
+                                }
+                                globVec = removeDuplicates(globVec);
+                                for(int tok=0;tok<globVec.size();tok++)
+                                {
+                                    if(tok == 0)
+                                        support = globVec.elementAt(tok).toString();
+                                    else
+                                        support = support + Constants.DELIM + globVec.elementAt(tok);
+                                }
+                                
+                                String uPred = unify(pred,rem,null);   // Apply as many bindings as we can
+                                Vector ch = new Vector(0,1);
+                                ch.addElement(uPred + Constants.DELIM + support);
+                                child.addElement(ch);
+                            }
+                        }
+                        
+                        // Now create or add to a set of candidate counter-requests as a Vector
+                        if(v == null)
+                            v = new Vector(0,1);
+                        if(child == null || child.size() == 0)
+                        {
+                            v = null;
+                            //break;
+                            continue;
+                        }
+                        if(v.size() == 0)
+                        {
+                            for(int k=0;k<child.size();k++)
+                            {
+                                Vector build = new Vector((Vector)(child.elementAt(k)));
+                                v.addElement(build);
+                            }
+                        }
+                        else
+                        {
+                            for(int k=0;k<v.size();k++)
+                                for(int l=0;l<child.size();l++)
+                                {
+                                    if(l == 0)
+                                        ((Vector)(v.elementAt(k))).addAll((Vector)(child.elementAt(l)));
+                                    else
+                                    {
+                                        Vector build = new Vector((Vector)(v.elementAt(k)));
+                                        build.addAll((Vector)(child.elementAt(l)));
+                                        v.addElement(build);
+                                    }
+                                }
+                        }
+                    }
+                }
+                if(v != null)
+                {
+                    for(int j=0;j<v.size();j++)
+                    {
+                        //System.out.println("Element " + j + ": " + (v.elementAt(j)).toString());
+                        Hashtable sim = (Hashtable) unifier.clone();
+                        sim.putAll(qres);
+                        sim.putAll(realBinding);
+                        //if(simulateQuery(head,sim,(Vector)v.elementAt(j)))
                             clause.addElement((Vector)(v.elementAt(j)));
                     }
                 }
