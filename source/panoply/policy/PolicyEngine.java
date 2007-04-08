@@ -610,6 +610,7 @@ class PolicyEngine
          * Only if a database source has been explicitly passed do we set the KB value. Since all queries are run
          * on compiled or dynamic predicates, the presence of a KB value or the lack of it doesn't really matter.
          */
+        tempQueryResult = new QueryResult(null, -1);
 		if(!(knBase.equals("") || knBase.equals(getKB())))
 		{
 			/*Query kbq = new Query("consult('" + knBase + "')");
@@ -634,7 +635,10 @@ class PolicyEngine
         // Query is empty because this funtion was called only for the purpose of 'consult'ing a database.
         // Return true for an empty query.
         if(query.equals(""))
+        {
+            tempQueryResult = new QueryResult(null, 0);
             return new QueryResult(null,0);
+        }
         
         // First check if the clause that is being queried for exists (or is defined)
         Query funct = new Query("functor((" + query + "),Functor,Arity)");
@@ -822,7 +826,7 @@ class PolicyEngine
 		return false;
 	}
 	
-	public String unify(String pred, Hashtable uni, Hashtable soln)
+	public synchronized String unify(String pred, Hashtable uni, Hashtable soln)
 	{
         if(uni == null)
             return pred;
