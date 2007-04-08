@@ -29,8 +29,8 @@ import java.util.Hashtable;
 import java.util.Vector;
 
 import jpl.Compound;
-import jpl.Query;
-import jpl.Util;
+//import jpl.Query;
+//import jpl.Util;
 import jpl.Term;
 
 import panoply.event.MemberEvent;
@@ -515,7 +515,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
                     certlist.addElement(ncbyte);
                     String nextCert = new String(ncbyte);
                     String pred = pEngine.getPredName(nextCert) + "('" + name + "'";
-                    Compound c = (Compound) Util.textToTerm(nextCert);
+                    //Compound c = (Compound) Util.textToTerm(nextCert);
+                    Compound c = (Compound) pEngine.convertStringToTerm(nextCert);
                     for(int i=0;i<c.arity();i++)
                         pred = pred + ",'" + c.arg(i+1) + "'";
                     pred = pred + ")";
@@ -603,7 +604,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
 		{
 			req = (res.result[i].get("R")).toString();
 			id = uniqueReqID(req);
-            Vector rst = pEngine.getTokens((Compound)Util.textToTerm(req));
+            //Vector rst = pEngine.getTokens((Compound)Util.textToTerm(req));
+            Vector rst = pEngine.getTokens((Compound) pEngine.convertStringToTerm(req));
 			//init.addEntry(req, id);
             String rname = (rst.elementAt(0)).toString();
             init.addEntry(rname,id);
@@ -630,7 +632,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
 
 	private String actionType(String action)
 	{
-		Compound c = (Compound) Util.textToTerm(action);
+		//Compound c = (Compound) Util.textToTerm(action);
+        Compound c = (Compound) pEngine.convertStringToTerm(action);
 		if(c.arity() >= 2)
 			return c.arg(2).toString();
 		else
@@ -639,7 +642,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
 	
 	public String action(String s)
 	{
-        Compound c = (Compound) Util.textToTerm(s);
+        //Compound c = (Compound) Util.textToTerm(s);
+        Compound c = (Compound) pEngine.convertStringToTerm(s);
         if((pEngine.getPredName(s)).equals("action"))
         {
             String ret = "";
@@ -659,7 +663,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
 	
 	public String possession(String s)
 	{
-        Compound c = (Compound) Util.textToTerm(s);
+        //Compound c = (Compound) Util.textToTerm(s);
+        Compound c = (Compound) pEngine.convertStringToTerm(s);
         if((pEngine.getPredName(s)).equals("possess"))
         {
             String ret = "";
@@ -708,7 +713,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
 		return pred.substring(0,pred.indexOf('(')+1) + name + "," + pred.substring(pred.indexOf('(')+1);*/
         if(name == null || name.equals(""))
             return pred;
-        Compound c = (Compound) Util.textToTerm(pred);
+        //Compound c = (Compound) Util.textToTerm(pred);
+        Compound c = (Compound) pEngine.convertStringToTerm(pred);
         if((pEngine.getPredName(pred)).equals("action"))
         {
             String ret = "";
@@ -778,7 +784,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
 				else if(op.equals("q"))
                 {
 					query = query + "," + ent[id];
-                    Vector qelems = pEngine.getTokens((Compound)(Util.textToTerm(ent[id])));
+                    //Vector qelems = pEngine.getTokens((Compound)(Util.textToTerm(ent[id])));
+                    Vector qelems = pEngine.getTokens((Compound)(pEngine.convertStringToTerm(ent[id])));
                     for(int i=0;i<qelems.size();i++)
                         query = query + "," + format("accessInfo(" + (qelems.elementAt(i)).toString() + ")",recv.getSrc());
                 }
@@ -827,7 +834,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
 				else if(op.equals("q"))
                 {
 					query = query + "," + ent[i];
-                    Vector qelems = pEngine.getTokens((Compound)(Util.textToTerm(ent[i])));
+                    //Vector qelems = pEngine.getTokens((Compound)(Util.textToTerm(ent[i])));
+                    Vector qelems = pEngine.getTokens((Compound)(pEngine.convertStringToTerm(ent[i])));
                     for(int j=0;j<qelems.size();j++)
                         query = query + "," + format("accessInfo(" + (qelems.elementAt(j)).toString() + ")",recv.getSrc());
                 }
@@ -898,7 +906,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
         QueryResult qr = pEngine.queryResult("","stateToRequest((" + cmain + "),Req)");
         if(qr.count > 0)
             cmain = qr.result[0].get("Req").toString();
-        Compound c = (Compound) Util.textToTerm(main);
+        //Compound c = (Compound) Util.textToTerm(main);
+        Compound c = (Compound) pEngine.convertStringToTerm(main);
         String args = "";
         for(int i=1;i<c.arity();i++)
         {
@@ -1046,7 +1055,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
         {
             req = (off.result[i].get("R")).toString();
             id = uniqueOffID(req);
-            Vector rst = pEngine.getTokens((Compound)Util.textToTerm(req));
+            //Vector rst = pEngine.getTokens((Compound)Util.textToTerm(req));
+            Vector rst = pEngine.getTokens((Compound) pEngine.convertStringToTerm(req));
             String rname = (rst.elementAt(0)).toString();
             String rs = rname;
             String reqSt = "(" + rname;
@@ -1090,7 +1100,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
                 solSt = "nil";
             else
             {
-                Compound solc = (Compound) Util.textToTerm(sols);
+                //Compound solc = (Compound) Util.textToTerm(sols);
+                Compound solc = (Compound) pEngine.convertStringToTerm(sols);
                 QueryResult store = new QueryResult();
                 String soln = solc.name();
                 if(soln.equals("="))
@@ -1511,7 +1522,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
                 nm.setOption(hopt,id);
             }
             
-            Term tv = Util.textToTerm(ext);
+            //Term tv = Util.textToTerm(ext);
+            Term tv = pEngine.convertStringToTerm(ext);
             /* Either generate voucher, or see if my store has existing voucher (based on name).
              * If I already have a name (a Prolog constant), then policy has already figured out that I have a voucher
              * of that name which corresponds to the voucher name, vouchee name, and duration.
@@ -1609,7 +1621,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
                 hopt[0] = (Hashtable)(((Hashtable[])opt)[0]).clone();
                 nm.setOption(hopt,id);
             }
-            Term tv = Util.textToTerm(ext);
+            //Term tv = Util.textToTerm(ext);
+            Term tv = pEngine.convertStringToTerm(ext);
             if(tv.arity() == 2)
             {   // <name> <group-name>
                 QueryResult qr = pEngine.queryResult("","localSphereID(S)");
@@ -2045,7 +2058,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
 				if((statement = action(request)) != null)
 				{
 					//statement = "permitted(" + off.getSrc() + ",action(" + statement + "))";
-                    Compound c = (Compound) Util.textToTerm("action(" + statement + ")");
+                    //Compound c = (Compound) Util.textToTerm("action(" + statement + ")");
+                    Compound c = (Compound) pEngine.convertStringToTerm("action(" + statement + ")");
                     if(c.arity() > 0)
                     {
                         String mode = c.arg(1).toString();
@@ -2151,7 +2165,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
                     for(int ri=0;ri<qres.length;ri++)
                     {
                         unist = pEngine.unify(request,qres[ri],null);
-                        Vector univec = pEngine.getTokens((Compound)Util.textToTerm(unist));
+                        //Vector univec = pEngine.getTokens((Compound)Util.textToTerm(unist));
+                        Vector univec = pEngine.getTokens((Compound) pEngine.convertStringToTerm(unist));
                         for(int rj=0;rj<univec.size();rj++)
                         {
                             String stmt = (univec.elementAt(rj)).toString();
@@ -2161,7 +2176,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
                             {
                                 //statement = "permitted(" + off.getSrc() + ",action(" + statement + "))";
                                 //pEngine.addStatement(statement);
-                                Compound c = (Compound) Util.textToTerm("action(" + statement + ")");
+                                //Compound c = (Compound) Util.textToTerm("action(" + statement + ")");
+                                Compound c = (Compound) pEngine.convertStringToTerm("action(" + statement + ")");
                                 if(c.arity() > 0)
                                 {
                                     String mode = c.arg(1).toString();
@@ -2353,7 +2369,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
         }
         else if(pred.equals("locationVoucher"))
         {
-            Term tv = Util.textToTerm(req);
+            //Term tv = Util.textToTerm(req);
+            Term tv = pEngine.convertStringToTerm(req);
             int art = tv.arity();
             for(int i=0;i<plist.size();i++)
             {
@@ -2529,7 +2546,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
         }
         else if(pred.equals("socialVoucher"))
         {
-            Term tv = Util.textToTerm(req);
+            //Term tv = Util.textToTerm(req);
+            Term tv = pEngine.convertStringToTerm(req);
             int art = tv.arity();
             for(int i=0;i<plist.size();i++)
             {
@@ -2757,7 +2775,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
             return true;
         else if((stmt = action(mainreq)) != null)
         {
-            Compound c = (Compound) Util.textToTerm("action(" + stmt + ")");
+            //Compound c = (Compound) Util.textToTerm("action(" + stmt + ")");
+            Compound c = (Compound) pEngine.convertStringToTerm("action(" + stmt + ")");
             if(c.arity() > 0)
             {
                 String mode = c.arg(1).toString();
