@@ -11,7 +11,7 @@ package panoply.policy;
 
 import java.io.*;
 import java.util.concurrent.*;
-import jpl.*;
+//import jpl.*;
 
 import panoply.sphere.*;
 import panoply.event.*;
@@ -51,7 +51,8 @@ public class Negotiation extends Thread implements AnalyzerObject
 		state = PolicyManagerState.START;
 		initiatorFlag = true;
         // Set "don't-tell-me" to false, so that we get bindings of system (underscored) variables in our queries
-		JPL.setDTMMode(false);
+		//JPL.setDTMMode(false);
+        localPM.backEndPolicyEngine.setJPLModeToFalse();
         //create message queue
         mQueue = new PriorityBlockingQueue<NegotiationMessage>(100);
         
@@ -82,7 +83,8 @@ public class Negotiation extends Thread implements AnalyzerObject
         state = PolicyManagerState.START;
         initiatorFlag = init;
         // Set "don't-tell-me" to false, so that we get bindings of system (underscored) variables in our queries
-        JPL.setDTMMode(false);
+        //JPL.setDTMMode(false);
+        localPM.backEndPolicyEngine.setJPLModeToFalse();
         controller.addDstToFile("'" + sid.toString() + "'");
         negotiator = sid.toString();
         String startGUI = SpherePrefs.getProperty("ViewNegotiationGUI");
@@ -123,7 +125,8 @@ public class Negotiation extends Thread implements AnalyzerObject
 		state = PolicyManagerState.START;
 		initiatorFlag = false;
         // Set "don't-tell-me" to false, so that we get bindings of system (underscored) variables in our queries
-		JPL.setDTMMode(false);
+		//JPL.setDTMMode(false);
+        localPM.backEndPolicyEngine.setJPLModeToFalse();
         controller.addDstToFile(nm.getSrc());
         negotiator = controller.removeApostrophes(nm.getSrc());
         String startGUI = SpherePrefs.getProperty("ViewNegotiationGUI");
@@ -168,7 +171,8 @@ public class Negotiation extends Thread implements AnalyzerObject
         state = PolicyManagerState.START;
         initiatorFlag = false;
         // Set "don't-tell-me" to false, so that we get bindings of system (underscored) variables in our queries
-        JPL.setDTMMode(false);
+        //JPL.setDTMMode(false);
+        localPM.backEndPolicyEngine.setJPLModeToFalse();
         controller.addDstToFile(nm.getSrc());
         negotiator = controller.removeApostrophes(nm.getSrc());
         String startGUI = SpherePrefs.getProperty("ViewNegotiationGUI");
