@@ -1,10 +1,12 @@
 negative(Pred,N) :- functor(Pred,F,A),string_concat('not_',F,N).
 
 numChildren(N) :-
-	jpl_call('panoply.policy.Helper','countFacts',['childSphere(C)'],N).
+	jpl_call('panoply.policy.PolicyEngine','countFacts',['childSphere(C)'],N).
+%	jpl_call('panoply.policy.Helper','countFacts',['childSphere(C)'],N).
 
 numParents(N) :-
-	jpl_call('panoply.policy.Helper','countFacts',['parentSphere(C)'],N).
+	jpl_call('panoply.policy.PolicyEngine','countFacts',['parentSphere(C)'],N).
+%	jpl_call('panoply.policy.Helper','countFacts',['parentSphere(C)'],N).
 
 numRelatives(D,N) :-
 	numChildren(C),

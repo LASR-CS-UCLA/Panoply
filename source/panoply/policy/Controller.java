@@ -68,11 +68,12 @@ public class Controller extends DefaultStatelessAnalyzerObject
 	static final int MADE = 0;
 	static final int RECV = 1;
 
-	public Controller(String parentName, String sphereName)
+	public Controller(String parentName, String sphereName, PolicyEngine peHandle)
     throws Exception
 	{
         negThreadName = parentName;
-		pEngine = new PolicyEngine(parentName);
+		//pEngine = new PolicyEngine(parentName);
+        pEngine = peHandle;
 		requestsMade = new Hashtable();
 		requestsRecv = new Hashtable();
 		reqMadeStatus = new Hashtable();

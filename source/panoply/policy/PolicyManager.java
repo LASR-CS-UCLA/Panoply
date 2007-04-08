@@ -29,6 +29,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
     static final String ModuleName = "PolicyManager";
 	static long negotiationCounter = 0;
     SphereManager localSphereManager;
+    PolicyEngine backEndPolicyEngine;
     Thread pmthread;
     PriorityBlockingQueue<Event> eventQueue;
     long currTime;
@@ -89,16 +90,9 @@ public class PolicyManager extends EventReceiver implements Runnable {
         localTriggerEventResponse = new Hashtable<String, PolicyEvent>();
         evtPermit = new Hashtable<SphereID, String>();
         
-        // Initialize policy engine parameters
-        String argv[] = new String[6];
-        argv[0] = "pl";
-        argv[1] = "-nosignals";
-        argv[2] = "-nodebug";
-        argv[3] = "-q";
-        argv[4] = "-g";
-        argv[5] = "true";
-        Prolog.set_default_init_args(argv);
-        Helper.initProlog();
+        backEndPolicyEngine = new PolicyEngine("");
+        //Helper.initProlog();
+        backEndPolicyEngine.initProlog();
         Helper.spherePassword = localSphereManager.password;
         Helper.smObject = localSphereManager; 
         

@@ -30,6 +30,7 @@ import panoply.utils.StringOps;
 import panoply.utils.StringTokenizer;
 import panoply.utils.debug.Debug;
 import jpl.*;
+import jpl.fli.Prolog;
 
 class PolicyEngine
 {
@@ -38,7 +39,22 @@ class PolicyEngine
 	static String knowledgeBase = ""; //Prolog file containing facts and rules
     static boolean initialized = false;
 	QueryResult tempQueryResult;
-    String negThreadName;
+    //String negThreadName;
+    
+    public static void initProlog()
+    {
+        // Initialize policy engine parameters
+        String argv[] = new String[6];
+        argv[0] = "pl";
+        argv[1] = "-nosignals";
+        argv[2] = "-nodebug";
+        argv[3] = "-q";
+        argv[4] = "-g";
+        argv[5] = "true";
+        Prolog.set_default_init_args(argv);
+        (new Query("set_prolog_flag(unknown,warning)")).oneSolution();
+        (new Query("assert((user:message_hook(_,warning,_) :- !))")).oneSolution();
+    }
     
     public synchronized void initialize()
     {
@@ -87,6 +103,17 @@ class PolicyEngine
 		return knowledgeBase;
 	}
 	
+    public static int countFacts(String term)
+    {
+        Query pres = new Query("clause(" + term + ",P,Ref),clause_property(Ref, fact)");
+        Hashtable[] h  = pres.allSolutions();
+        if(h.length == 0)
+            return 0;
+        if(h[0].size() == 0)
+            return 0;
+        return h.length;
+    }
+    
 	// Substitute occurrences of Hashtable keys in predicate arg with Hashtable values
 	String subst(String arg, Hashtable map)
 	{
@@ -3989,15 +4016,15 @@ class PolicyEngine
         return true;
     }
 
-	public PolicyEngine(String parentName)
+	public PolicyEngine()
 	{
-        negThreadName = parentName;
+        //negThreadName = parentName;
 	}
 	
-	public PolicyEngine(String kb, String parentName)
+	public PolicyEngine(String kb)
 	{
 		knowledgeBase = kb;
-        negThreadName = parentName;
+        //negThreadName = parentName;
 	}
 
     /* Returns true if the argument indicates the head of a user-understandable predicate, else false.

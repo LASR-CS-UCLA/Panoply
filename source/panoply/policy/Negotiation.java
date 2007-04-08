@@ -47,7 +47,7 @@ public class Negotiation extends Thread implements AnalyzerObject
 		super("Negotiation " + pm.negotiationCounter++);
 		
 	    localPM = pm;
-		controller = new Controller(getName(), localPM.localSphereManager.sid.toString());
+		controller = new Controller(getName(), localPM.localSphereManager.sid.toString(), localPM.backEndPolicyEngine);
 		state = PolicyManagerState.START;
 		initiatorFlag = true;
         // Set "don't-tell-me" to false, so that we get bindings of system (underscored) variables in our queries
@@ -78,7 +78,7 @@ public class Negotiation extends Thread implements AnalyzerObject
 		super("Negotiation " + pm.negotiationCounter++);
 		
         localPM = pm;
-        controller = new Controller(getName(), localPM.localSphereManager.sid.toString());
+        controller = new Controller(getName(), localPM.localSphereManager.sid.toString(), localPM.backEndPolicyEngine);
         state = PolicyManagerState.START;
         initiatorFlag = init;
         // Set "don't-tell-me" to false, so that we get bindings of system (underscored) variables in our queries
@@ -119,7 +119,7 @@ public class Negotiation extends Thread implements AnalyzerObject
 		super("Negotiation " + pm.negotiationCounter++);
 		
 	    localPM = pm;
-		controller = new Controller(getName(), localPM.localSphereManager.sid.toString());
+		controller = new Controller(getName(), localPM.localSphereManager.sid.toString(), localPM.backEndPolicyEngine);
 		state = PolicyManagerState.START;
 		initiatorFlag = false;
         // Set "don't-tell-me" to false, so that we get bindings of system (underscored) variables in our queries
@@ -164,7 +164,7 @@ public class Negotiation extends Thread implements AnalyzerObject
 		
         localPM = pm;
         isi = (ISISession)attachment;
-        controller = new Controller(getName(), localPM.localSphereManager.sid.toString());
+        controller = new Controller(getName(), localPM.localSphereManager.sid.toString(), localPM.backEndPolicyEngine);
         state = PolicyManagerState.START;
         initiatorFlag = false;
         // Set "don't-tell-me" to false, so that we get bindings of system (underscored) variables in our queries

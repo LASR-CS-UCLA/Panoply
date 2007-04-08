@@ -129,11 +129,11 @@ class Helper
     {
     }
     
-    public static void initProlog()
+    /*public static void initProlog()
     {
         (new Query("set_prolog_flag(unknown,warning)")).oneSolution();
         (new Query("assert((user:message_hook(_,warning,_) :- !))")).oneSolution();
-    }
+    }*/
     
     public static String sphereName(String sid)
     {
@@ -148,7 +148,7 @@ class Helper
         return fname;
     }
     
-    public static int countFacts(String term)
+    /*public static int countFacts(String term)
     {
         Query pres = new Query("clause(" + term + ",P,Ref),clause_property(Ref, fact)");
         Hashtable[] h  = pres.allSolutions();
@@ -157,7 +157,7 @@ class Helper
         if(h[0].size() == 0)
             return 0;
         return h.length;
-    }
+    }*/
     
     public static boolean execAction(String name, String param1, String param2)
     {
