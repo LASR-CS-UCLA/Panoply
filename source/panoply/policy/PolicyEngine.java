@@ -41,7 +41,7 @@ class PolicyEngine
 	QueryResult tempQueryResult;
     //String negThreadName;
     
-    public static void initProlog()
+    public synchronized static void initProlog()
     {
         // Initialize policy engine parameters
         String argv[] = new String[6];
@@ -126,7 +126,7 @@ class PolicyEngine
     }
     
 	// Substitute occurrences of Hashtable keys in predicate arg with Hashtable values
-	String subst(String arg, Hashtable map)
+	synchronized String subst(String arg, Hashtable map)
 	{
         QueryResult qr = queryResult("","functor((" + arg + "),F,A)");
         if(qr.count > 0)
@@ -157,7 +157,8 @@ class PolicyEngine
      */
     synchronized boolean present(String stmt)
     {
-        Compound c = (Compound) Util.textToTerm(getTokens(Util.textToTerm("(" + stmt + ")")).elementAt(0).toString());
+        String pred = getTokens(Util.textToTerm("(" + stmt + ")")).elementAt(0).toString();
+        Compound c = (Compound) Util.textToTerm(pred);
         if(c.name().equals(":-"))
         {
             String head = c.arg(1).toString();
@@ -221,7 +222,8 @@ class PolicyEngine
      */
     synchronized String headOfClause(String stmt)
     {
-        Compound c = (Compound) Util.textToTerm(getTokens(Util.textToTerm("(" + stmt + ")")).elementAt(0).toString());
+        String pred = getTokens(Util.textToTerm("(" + stmt + ")")).elementAt(0).toString()
+        Compound c = (Compound) Util.textToTerm(pred);
         if(c.name().equals(":-"))
             return c.arg(1).toString();
         else
@@ -232,7 +234,8 @@ class PolicyEngine
      */
     synchronized Vector bodyOfClause(String stmt)
     {
-        Compound c = (Compound) Util.textToTerm(getTokens(Util.textToTerm("(" + stmt + ")")).elementAt(0).toString());
+        String pred = getTokens(Util.textToTerm("(" + stmt + ")")).elementAt(0).toString();
+        Compound c = (Compound) Util.textToTerm(pred);
         if(c.name().equals(":-"))
         {
             Vector v = new Vector(0,1);
@@ -497,7 +500,7 @@ class PolicyEngine
      * Every such clause is selected one by one and asserted as dynamic predicates using 'addStatement'.
      * Need to FIX: parsing; possibly doing more efficient compilation and indexing of predicates.
      */
-    public boolean consultAndExpand(String filename)
+    public synchronized boolean consultAndExpand(String filename)
     {
         try{
             FileReader fr = new FileReader(filename);
@@ -515,7 +518,8 @@ class PolicyEngine
                 if(line.endsWith("."))
                 {
                     String astmt = stmt.substring(0,stmt.length()-1);
-                    Compound c = (Compound) Util.textToTerm(getTokens(Util.textToTerm("(" + astmt + ")")).elementAt(0).toString());
+                    String pred = getTokens(Util.textToTerm("(" + astmt + ")")).elementAt(0).toString()
+                    Compound c = (Compound) Util.textToTerm(pred);
                     if(c.name().equals(":-") && c.arity() == 1)
                     {
                         Compound c1 = (Compound) c.arg(1);
@@ -758,7 +762,7 @@ class PolicyEngine
 	 * and returns Vectors of 'body' of each,
 	 * assuming that each 'body' is a pure CNF term.
 	 */
-	public Vector computePolicies(String kb, String head)
+	public synchronized Vector computePolicies(String kb, String head)
 	{
 		if(!kb.equals("") && !kb.equals(getKB()))
 		{
@@ -903,7 +907,7 @@ class PolicyEngine
 		}
 	}
 	
-	public String unifyReverse(String pred, Hashtable uni, Hashtable soln)
+	public synchronized String unifyReverse(String pred, Hashtable uni, Hashtable soln)
 	{
 		return null;
 	}
@@ -914,7 +918,7 @@ class PolicyEngine
 	 * 
 	 * Here every compound must be of the form AND(X,Y), so get individual tokens recursively.
 	 */
-	protected Vector getTokens(Term c)
+	protected synchronized Vector getTokens(Term c)
 	{
 		Vector v = new Vector(0,1);
         if(!(c instanceof Compound))
@@ -1010,7 +1014,7 @@ class PolicyEngine
 	 * yet to be satisfied, and if appropriate, adds them to a list that can be sent
 	 * as a response to the request. This function stops at one level of examination.
 	 */
-	public Vector getValidOptions(String kb, String head, Hashtable unifier)
+	public synchronized Vector getValidOptions(String kb, String head, Hashtable unifier)
 	{
 		// unifier key is always a variable, and data is always a logical constant
 		if(!kb.equals("") && !kb.equals(getKB()))
@@ -1129,7 +1133,7 @@ class PolicyEngine
 	    return ret;
 	}
 	
-    String getGlobals(String pred, Hashtable unifier, Hashtable real, boolean dummyBinding)
+    synchronized String getGlobals(String pred, Hashtable unifier, Hashtable real, boolean dummyBinding)
     {   // If all of the variables in 'pred' are 'unifier' keys, and 'pred' is global,
         // return unified 'pred', else recurse on 'pred' till leaf clauses.
         //System.out.println("PolicyEngine: getGlobals: " + pred + " ;; " + unifier + " ;; " + real + " ;; " + dummyBinding);
@@ -1201,7 +1205,7 @@ class PolicyEngine
             return ret;
     }
     
-    String getGlobalSupports(String pred, Hashtable unifier, Hashtable real, boolean provable)
+    synchronized String getGlobalSupports(String pred, Hashtable unifier, Hashtable real, boolean provable)
     {
         /* If any variable in 'pred' is a 'unifier' key, and 'pred' is global,
          * return unified 'pred', else recurse on 'pred' till leaf clauses.
@@ -1287,7 +1291,7 @@ class PolicyEngine
 	 * as a response to the request. This function chains recursively and does not stop
 	 * at one level, in order to figure out the correct (or leaf) requests.
 	 */
-	public Vector getValidOptionsRecursively_old(String kb, String head, Hashtable unifier, String parent,
+	public synchronized Vector getValidOptionsRecursively_old(String kb, String head, Hashtable unifier, String parent,
             Vector pSupport, Hashtable pVars)
 	{
 		// unifier key is always a variable, and data is always a logical constant
@@ -1599,7 +1603,7 @@ class PolicyEngine
         return replaceVars(str,subst,vs);
     }
     
-    public Vector getValidOptionsRecursively_old2(String kb, String head, Hashtable unifier, Hashtable realBind, String parent,
+    public synchronized Vector getValidOptionsRecursively_old2(String kb, String head, Hashtable unifier, Hashtable realBind, String parent,
             Vector pSupport, Hashtable pVars, boolean inheritedDummy)
     {
         // unifier key is always a variable, and data is always a logical constant
@@ -2049,7 +2053,7 @@ class PolicyEngine
      * as a response to the request. This function chains recursively and does not stop
      * at one level, in order to figure out the correct (or leaf) requests.
      */
-    public Vector getValidOptionsRecursively(String kb, String head, Hashtable unifier, Hashtable realBind,
+    public synchronized Vector getValidOptionsRecursively(String kb, String head, Hashtable unifier, Hashtable realBind,
             Vector pSupport, Hashtable pVars)
     {
         // 'unifier' key is always a variable, and the value (date) is always a logical constant
@@ -2417,7 +2421,7 @@ class PolicyEngine
         return clause;
     }
     
-    public Vector getRelevantPoliciesRecursively_old(String kb, String head, Hashtable unifier, Hashtable realBind, String parent,
+    public synchronized Vector getRelevantPoliciesRecursively_old(String kb, String head, Hashtable unifier, Hashtable realBind, String parent,
             Vector pSupport, Hashtable pVars)
     {
         // unifier key is always a variable, and data is always a logical constant
@@ -2756,7 +2760,7 @@ class PolicyEngine
      * as a response to the request. This function chains recursively and does not stop
      * at one level, in order to figure out the correct (or leaf) requests.
      */
-    public Vector getRelevantPoliciesRecursively(String kb, String head, Hashtable unifier, Hashtable realBind,
+    public synchronized Vector getRelevantPoliciesRecursively(String kb, String head, Hashtable unifier, Hashtable realBind,
             Vector pSupport, Hashtable pVars)
     {
         // 'unifier' key is always a variable, and the value (date) is always a logical constant
@@ -3352,7 +3356,7 @@ class PolicyEngine
     }
 
     // Return true is s1 dominates s2 (i.e. s1 is more general than s2) with identical variable names
-    Hashtable dominatesTerm(String s1, String s2, Hashtable substitutions)
+    synchronized Hashtable dominatesTerm(String s1, String s2, Hashtable substitutions)
     {
         if(substitutions == null)
             substitutions = new Hashtable();
@@ -3573,7 +3577,7 @@ class PolicyEngine
     }
 
     // Check whether two requests are identical modulo variable names
-    boolean identicalTerms(String st1, String st2)
+    synchronized boolean identicalTerms(String st1, String st2)
     {
         String s1 = (new StringTokenizer(st1,Constants.DELIM)).nextToken();
         String s2 = (new StringTokenizer(st2,Constants.DELIM)).nextToken();
@@ -3601,7 +3605,7 @@ class PolicyEngine
     }
     
     // Check whether two Prolog terms are identical modulo variable names
-    Hashtable identicalTerms(String s1, String s2, Hashtable substitutions)
+    synchronized Hashtable identicalTerms(String s1, String s2, Hashtable substitutions)
     {
         if(substitutions == null)
             substitutions = new Hashtable();
@@ -3692,7 +3696,7 @@ class PolicyEngine
     /* Returns the set of unprovable predicates that prevent the request (argument)
 	 * from being satisfied. Each such predicate has the opposite sphere ID as an argument.
 	 */
-	public Vector unsatisfiedPolicies(String kb, String head, Hashtable unifier)
+	public synchronized Vector unsatisfiedPolicies(String kb, String head, Hashtable unifier)
 	{
 		// unifier key is always a variable, and data is always a logical constant
 		if(!kb.equals("") && !kb.equals(getKB()))
@@ -3856,7 +3860,7 @@ class PolicyEngine
         return ((qr.result[0]).get("N")).toString();
     }
     
-    public String getNegativePred(String clause)
+    public synchronized String getNegativePred(String clause)
     {
         Term t = Util.textToTerm(clause);
         if(t.isCompound())
@@ -3872,7 +3876,7 @@ class PolicyEngine
             return null;
     }
     
-    public boolean assertNegative(String stmt)
+    public synchronized boolean assertNegative(String stmt)
     {
         String nstmt = getNegativePred(stmt);
         if(present(nstmt))
@@ -4206,7 +4210,7 @@ class PolicyEngine
         return "const" + counter;
     }
     
-    boolean simulateQuery(String qhead, Hashtable unifier, Vector clauses)
+    synchronized boolean simulateQuery(String qhead, Hashtable unifier, Vector clauses)
     {
         int count = 0;
         // ADD elements of 'clauses' to the database
