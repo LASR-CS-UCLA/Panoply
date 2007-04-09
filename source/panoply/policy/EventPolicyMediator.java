@@ -75,8 +75,13 @@ public class EventPolicyMediator extends Thread implements AnalyzerObject
         //String passQuery = "action(pass,event)";
         String passQuery = "action(pass,event," + myEventCount + ")";
         try{
-            Negotiation nthr = pm.oneNegThread();
-            QueryResult pqr = nthr.controller.pEngine.queryResult("",passQuery);
+            //Negotiation nthr = pm.oneNegThread();
+            //QueryResult pqr = nthr.controller.pEngine.queryResult("",passQuery);
+            QueryResult pqr = new QueryResult();
+            synchronized(pm.backEndPolicyEngine)
+            {
+                pqr = pm.backEndPolicyEngine.queryResult("",passQuery);
+            }
             if(pqr.count >= 0)
             {
                 synchronized(evtPermit)
@@ -162,26 +167,38 @@ public class EventPolicyMediator extends Thread implements AnalyzerObject
                 if(currEvent.getSubTypeVal() == EventSubType.START)
                 {
                     try{
-                        Negotiation n = pm.oneNegThread();
-                        QueryResult qr = n.controller.pEngine.queryResult("","door(D)");
-                        if(qr.count > 0)
+                        //Negotiation n = pm.oneNegThread();
+                        //QueryResult qr = n.controller.pEngine.queryResult("","door(D)");
+                        QueryResult qr = new QueryResult();
+                        synchronized(pm.backEndPolicyEngine)
                         {
-                            if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Door '" + 
-                                    qr.result[0].get("D") + "' opened");
-                            n.controller.pEngine.addStatement("openD('" + qr.result[0].get("D") + "')");
+                            qr = pm.backEndPolicyEngine.queryResult("",passQuery);
+                            if(qr.count > 0)
+                            {
+                                if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Door '" + 
+                                        qr.result[0].get("D") + "' opened");
+                                //n.controller.pEngine.addStatement("openD('" + qr.result[0].get("D") + "')");
+                                pm.backEndPolicyEngine.addStatement("openD('" + qr.result[0].get("D") + "')");
+                            }
                         }
                     } catch(Exception e) {e.printStackTrace();}
                 }
                 else if(currEvent.getSubTypeVal() == EventSubType.STOP)
                 {
                     try{
-                        Negotiation n = pm.oneNegThread();
-                        QueryResult qr = n.controller.pEngine.queryResult("","door(D)");
-                        if(qr.count > 0)
+                        //Negotiation n = pm.oneNegThread();
+                        //QueryResult qr = n.controller.pEngine.queryResult("","door(D)");
+                        QueryResult qr = new QueryResult();
+                        synchronized(pm.backEndPolicyEngine)
                         {
-                            if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Door '" + 
-                                    qr.result[0].get("D") + "' closed");
-                            n.controller.pEngine.addStatement("closeD('" + qr.result[0].get("D") + "')");
+                            qr = pm.backEndPolicyEngine.queryResult("",passQuery);
+                            if(qr.count > 0)
+                            {
+                                if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Door '" + 
+                                        qr.result[0].get("D") + "' closed");
+                                //n.controller.pEngine.addStatement("closeD('" + qr.result[0].get("D") + "')");
+                                pm.backEndPolicyEngine.addStatement("closeD('" + qr.result[0].get("D") + "')");
+                            }
                         }
                     } catch(Exception e) {e.printStackTrace();}
                 }
