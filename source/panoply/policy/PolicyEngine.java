@@ -222,7 +222,7 @@ class PolicyEngine
      */
     synchronized String headOfClause(String stmt)
     {
-        String pred = getTokens(Util.textToTerm("(" + stmt + ")")).elementAt(0).toString()
+        String pred = getTokens(Util.textToTerm("(" + stmt + ")")).elementAt(0).toString();
         Compound c = (Compound) Util.textToTerm(pred);
         if(c.name().equals(":-"))
             return c.arg(1).toString();
@@ -518,7 +518,7 @@ class PolicyEngine
                 if(line.endsWith("."))
                 {
                     String astmt = stmt.substring(0,stmt.length()-1);
-                    String pred = getTokens(Util.textToTerm("(" + astmt + ")")).elementAt(0).toString()
+                    String pred = getTokens(Util.textToTerm("(" + astmt + ")")).elementAt(0).toString();
                     Compound c = (Compound) Util.textToTerm(pred);
                     if(c.name().equals(":-") && c.arity() == 1)
                     {
