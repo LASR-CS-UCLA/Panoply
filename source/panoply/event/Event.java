@@ -40,6 +40,8 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
     public boolean paired = false;
     public boolean directed = false;
     EventScope scope;
+    boolean manuallyGenerated = false;  // Flags whether or not the event was generated through
+                                        // manual triggers, such as the CommandLineInterface
     
     // this eventState field helps the analyzer differentiate and establish order on
     // the state, sequence and action happened to the event
