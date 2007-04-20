@@ -113,6 +113,7 @@ public class CommandLineInterface extends Interface {
             try {
                 Network spherenet = new Network(sphereaddr);
                 JoinEvent je = new JoinEvent(spherenet);
+                je.manuallyGenerated = true;
             
 	            //assert(sa != null);
 	            //assert(je != null);
