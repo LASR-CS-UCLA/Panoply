@@ -27,7 +27,8 @@ public class RamaApp extends SphereApp
     {
         System.out.println("In MAIN");
         ra = new RamaApp(args);
-        PolicyEvent me = new PolicyEvent(new NegotiationMessage(Sphere.getSpherename(),"",0));
+        /*NegotiationMessage nm = new NegotiationMessage(Sphere.getSpherename(),"",0);
+        PolicyEvent me = new PolicyEvent(nm);*/
         Event evt = new Event();
         evt.setType(EventType.EVENT);
         evt.setSubType(EventSubType.REGISTER);
