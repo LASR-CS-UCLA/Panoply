@@ -117,6 +117,7 @@ public class EventPolicyMediator extends Thread implements AnalyzerObject
                 nm.didType = Constants.SPHERE;
                 nm.addEntry("action(order,pass,event)",Constants.startUniqueRequestIDCount);
                 nm.setOption("r",Constants.startUniqueRequestIDCount);
+                nm.timestamp = System.currentTimeMillis();
 
         		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
         				nm,	// createdObject
