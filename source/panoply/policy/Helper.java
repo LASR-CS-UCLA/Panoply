@@ -86,31 +86,6 @@ class Queue
     }
 }
 
-class EventTimer extends Thread
-{
-    static final String ModuleName = "EventTimer";
-    long time;
-    EventReceiver erobj;
-    Event evt;
-    
-    public EventTimer(long t, EventReceiver er, Event e)
-    {
-		super("EventTimer");
-		time = t;
-        erobj = er;
-        evt = e;
-    }
-    
-    public void run()
-    {
-        if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Must send an Event after " + time + " seconds");
-        try{
-            sleep(1000*time);
-        } catch(InterruptedException ie) {}
-        erobj.queueEvent(evt);
-    }
-}
-
 class Helper
 {
     static final String ModuleName = "PolicyManagerHelper";
