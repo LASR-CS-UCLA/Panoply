@@ -11,5 +11,6 @@ public final class PanoplyPreferenceTag {
 	public final static String DEFAULT_LOG_ANALYZER_DIR = "./party-log/2007-03-20-1174420639";
 	
 	public final static String ANALYZER_LOG_COLLECTOR_ADDRESS = "AnalyzerLogCollectorAddress";
-	public static String DEFAULT_LOG_COLLECTER_ADDRESS = "131.179.192.115:1066";
+	
+	public static String DEFAULT_LOG_COLLECTER_ADDRESS = "131.179.192.129:1066";	// valve machine
 }
