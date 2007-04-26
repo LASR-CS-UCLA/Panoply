@@ -5,6 +5,7 @@
 package panoply.doorman;
 
 import java.net.*;
+import java.util.Hashtable;
 import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 import panoply.doorman.discovery.*;
@@ -13,6 +14,7 @@ import panoply.event.*;
 import panoply.sphere.*;
 import panoply.network.*;
 import panoply.utils.Measurements;
+import panoply.utils.StringTokenizer;
 import panoply.utils.debug.*;
 
 import panoply.apps.analyzer.*;
@@ -44,6 +46,8 @@ public class Doorman extends EventReceiver implements Runnable {
 	static long DHCPTIMEOUT = 20000;
 	int skippedJoins = 0;
 	int adhocSkipThreshold = 5;
+    Hashtable joinAttempts = new Hashtable();
+    static final int MAX_CONNECTION_ATTEMPTS = 3;
 	
 	/**
 	 * Doorman() starts the Doorman, and associated modules including the
@@ -160,6 +164,21 @@ public class Doorman extends EventReceiver implements Runnable {
 											"Added maintained connection");
 							}
 							
+                            /* Event could be generated manually through a user command
+                             * Ensure that 'joinmgr.isOutstanding(target)' returns 'false'
+                             */
+                            if(evt.manuallyGenerated && evt.eventproducer.equals(sm.sid) &&
+                                    evt.sourcesphere.equals(sm.sid))
+                            {
+                                joinmgr.removeOutstandingJoin(target);
+                                StringTokenizer st = new StringTokenizer(target.gwString(),"/");
+                                String netstr = "";
+                                if(st.hasMoreTokens())
+                                    netstr = st.nextToken();
+                                if(st.hasMoreTokens())
+                                    netstr = st.nextToken();
+                                joinAttempts.put(netstr,MAX_CONNECTION_ATTEMPTS);
+                            }
 							
 							/*
 							 * TODO: if we're disconnected, the Join Event contains 
@@ -452,9 +471,30 @@ public class Doorman extends EventReceiver implements Runnable {
 										ac.getInterval(), ac.isRepeat());
 						}
 						continue;
-					} else if ((evt.getSubTypeVal() == EventSubType.SUCCESS) || (evt.getSubTypeVal() == EventSubType.FAILURE)) {
+					} else if ((evt.getSubTypeVal() == EventSubType.SUCCESS) || (evt.getSubTypeVal() == EventSubType.FAILURE)
+                            || (evt.getSubTypeVal() == EventSubType.ERROR)) {
 						if (evt instanceof JoinEvent) {
-							joinmgr.removeOutstandingJoin(((JoinEvent) evt).getNetwork());
+                            Network netjoin = ((JoinEvent) evt).getNetwork();
+                            StringTokenizer st = new StringTokenizer(netjoin.gwString(),"/");
+                            String netstr = "";
+                            if(st.hasMoreTokens())
+                                netstr = st.nextToken();
+                            if(st.hasMoreTokens())
+                                netstr = st.nextToken();
+                            if(evt.getSubTypeVal() == EventSubType.ERROR)
+                            {
+                                int jatt = 1;
+                                Object joinatt = joinAttempts.get(netstr);
+                                if(joinatt != null)
+                                    jatt = (Integer) joinatt;
+                                if(jatt >= MAX_CONNECTION_ATTEMPTS)
+                                    continue;
+                                joinAttempts.put(netstr,jatt+1);
+                            }
+                            else if((evt.getSubTypeVal() == EventSubType.SUCCESS) ||
+                                    (evt.getSubTypeVal() == EventSubType.FAILURE))
+                                joinAttempts.remove(netstr);
+							joinmgr.removeOutstandingJoin(netjoin);
 						}
 					}
 					continue; // DOORMAN events stop at DOORMAN, do not
