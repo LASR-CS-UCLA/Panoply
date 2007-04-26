@@ -140,8 +140,9 @@ public class RelationManager extends EventReceiver implements Runnable {
         return false;
     }
 	
-	void negotiate(LinkedBlockingQueue<Event> negEventQueue, Event ob, ObjectInputStream ois, ObjectOutputStream oos)
+	boolean negotiate(LinkedBlockingQueue<Event> negEventQueue, Event ob, ObjectInputStream ois, ObjectOutputStream oos)
 	throws Exception {
+        boolean interruptFlag = false;
 		if (ob.getType().val == EventType.POLICY) {
 			if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(
 					ob,					// analyzerEventInterface
@@ -156,13 +157,22 @@ public class RelationManager extends EventReceiver implements Runnable {
 				while (true) {
 					
 					evt = negEventQueue.poll();
-					if (evt == null) { // nothing in the queue
+					if (evt == null) {
+                        if(interruptFlag)   // Timeout
+                            break;
+                        // nothing in the queue
 						try {
-							Thread.sleep(1000); // yield to other threads
-						} catch (InterruptedException e) {
-						}
+							//Thread.sleep(1000); // yield to other threads
+                            (new EventTimer(Constants.NEGLOCALTIMEOUT,negEventQueue,null)).start();
+                            synchronized(negEventQueue)
+                            {
+                                negEventQueue.wait();
+                                interruptFlag = true;
+                            }
+						} catch (InterruptedException e) {}
 						continue;
 					} else {
+                        interruptFlag = false;
 						if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(evt, this);
 						if (evt.getType().val == EventType.POLICY) {
 							PolicyEvent pevt = (PolicyEvent) evt;
@@ -172,34 +182,61 @@ public class RelationManager extends EventReceiver implements Runnable {
 									oos, 		// receiver
 									ob			// conditionEvent
 									);
-							oos.writeObject(pevt);
-							oos.flush();
-							if (pevt.coreMessage().getType() == NegotiationMessageType.TERMINATE)
-								break;
-							Event obj = (Event) ois.readObject();
-							if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
-									obj,		// analyzerEventInterface
-									ois, 		// sender
-									this, 		// receiver
-									pevt		// conditionEvent
-									);
-							if (obj instanceof PolicyEvent) {
-								if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(
-										obj,				// analyzerEventInterface
-										this, 				// forwarder
-										sm.policymanager,	// receiver
-										pevt				// conditionEvent
-										);
-								sm.policymanager.queueEvent(obj);
-								if (((PolicyEvent) obj).coreMessage().getType() == NegotiationMessageType.TERMINATE)
-									break;
-							}
+							try{
+                                oos.writeObject(pevt);
+    							oos.flush();
+    							if (pevt.coreMessage().getType() == NegotiationMessageType.TERMINATE)
+    								break;
+    							Event obj = (Event) ois.readObject();
+    							if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
+    									obj,		// analyzerEventInterface
+    									ois, 		// sender
+    									this, 		// receiver
+    									pevt		// conditionEvent
+    									);
+    							if (obj instanceof PolicyEvent) {
+    								if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(
+    										obj,				// analyzerEventInterface
+    										this, 				// forwarder
+    										sm.policymanager,	// receiver
+    										pevt				// conditionEvent
+    										);
+    								sm.policymanager.queueEvent(obj);
+    								if (((PolicyEvent) obj).coreMessage().getType() == NegotiationMessageType.TERMINATE)
+    									break;
+    							    }
+                                else if(obj instanceof JoinEvent)
+                                {
+                                    return false;
+                                }
+                                } catch (SocketTimeoutException ste) {
+                                    if(Debug.on)
+                                        Debug.println(moduleName,Debug.WARNING,"Join/Negotiation socket timeout");
+                                    NegotiationMessage nm = ((PolicyEvent) ob).coreMessage();
+                                    NegotiationMessage nmesg = new NegotiationMessage(nm.getSrc(), nm.getDst(),
+                                            NegotiationMessageType.TERMINATE);
+                                    nmesg.timestamp = nm.timestamp;
+                                    PolicyEvent pe = new PolicyEvent(nmesg);
+                                    pe.eventproducer = ob.eventproducer;
+                                    pe.sourcesphere = ob.sourcesphere;
+                                    sm.policymanager.queueEvent(pe);
+                                    return false;
+                                }
 						}
 					}
 				}
 			}
+            if(interruptFlag)
+            {
+                NegotiationMessage nm = ((PolicyEvent) ob).coreMessage();
+                NegotiationMessage tnm = new NegotiationMessage(nm.getDst(),nm.getSrc(),
+                        NegotiationMessageType.TERMINATE);
+                tnm.timestamp = nm.timestamp;
+                oos.writeObject(new PolicyEvent(tnm));
+                oos.flush();
+            }
 		}
-		return;
+		return !interruptFlag;
 	}
 	
 	// once we are approved as a candidate
@@ -910,7 +947,13 @@ public class RelationManager extends EventReceiver implements Runnable {
             sm.queueEvent(de);
         }
         else
-            ct.negEventQueue.offer(evt);
+        {
+            synchronized(ct.negEventQueue)
+            {
+                ct.negEventQueue.offer(evt);
+                ct.negEventQueue.notifyAll();
+            }
+        }
     }
 	
 	public void printRelations() {
@@ -1034,7 +1077,7 @@ class ConnectThread implements Runnable {
 					}
 					// Sending JOIN request
 					if(Debug.on) Debug.println("ConnectThread", Debug.INFO, "Sending Negotiation query to " + destID);
-					oos.writeObject(je_query);
+                    oos.writeObject(je_query);
 					oos.flush();
 					if (Debug.on)
 						Debug.println("ConnectThread", Debug.EXTRAINFO,
@@ -1051,8 +1094,25 @@ class ConnectThread implements Runnable {
 								EventSubType.FAILURE));
 						PolicyManager.unsetNegotiationIntent(destID);
 						return;
-					}
+					} catch (SocketTimeoutException ste) {
+					    // Socket timed out
+                        if(Debug.on) Debug.println("ConnectThread",Debug.WARNING,
+                                "Socket connection to " + destID.readablename + " timed out");
+                        NegotiationMessage nm = (NegotiationMessage) je_query.getAttachment();
+                        NegotiationMessage nmesg = new NegotiationMessage(nm.getDst(), nm.getSrc(),
+                                NegotiationMessageType.TERMINATE);
+                        nmesg.timestamp = nm.timestamp;
+                        PolicyEvent pe = new PolicyEvent(nmesg);
+                        pe.eventproducer = sh.sphereid;
+                        pe.sourcesphere = sh.sphereid;
+                        rm.sm.policymanager.queueEvent(pe);
+                        rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
+                                EventSubType.ERROR));
+                        PolicyManager.unsetNegotiationIntent(destID);
+                        return;
+                    }
 					// Receiving JOIN reply in the form of a working sphere handle
+                    boolean negotiationCompleted = true;
 					if (ob instanceof JoinEvent)
 						je_resp = (JoinEvent) ob;
 					else {
@@ -1060,7 +1120,7 @@ class ConnectThread implements Runnable {
 							rm.sphereNegThreads.put(sh.getSphereid(),this);
 							addedConnectThread = true;
 							 if(!setFirst) Measurements.startingNegotiation = System.currentTimeMillis();
-							rm.negotiate(negEventQueue, ob, ois, oos);
+							negotiationCompleted = rm.negotiate(negEventQueue, ob, ois, oos);
 							
 					
 						} catch (Exception e) {
@@ -1069,11 +1129,24 @@ class ConnectThread implements Runnable {
 								PolicyManager.unsetNegotiationIntent(destID);
 						}
 						oos.flush();
-						je_resp = (JoinEvent) ois.readObject();
+                        if(!negotiationCompleted)
+                            je_resp = new JoinEvent(sh.getExternal(),EventSubType.ERROR);
+                        else
+                            je_resp = (JoinEvent) ois.readObject();
 						if(!setFirst) Measurements.endingNegotiation = System.currentTimeMillis();
 						finishedNegotiation = true;
 					}
 					sh.sphereid = (SphereID) je_resp.getAttachment();
+                    if (je_resp.getSubTypeVal() == EventSubType.ERROR) {
+                        if (Debug.on)
+                            Debug.println("ConnectThread", Debug.WARNING,
+                                    "Problem JOINING sphere " + sh.sphereid + ". Flagging ERROR!");
+                        //rm.sm.policymanager.failureMessage(sh.sphereid);
+                        PolicyManager.unsetNegotiationIntent(destID);
+                        rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
+                                EventSubType.ERROR));
+                        return;
+                    }
 					if (je_resp.getSubTypeVal() == EventSubType.FAILURE) {
 						if (Debug.on)
 							Debug.println("ConnectThread", Debug.WARNING,
@@ -1137,6 +1210,7 @@ class ConnectThread implements Runnable {
 						if(Measurements.exit)
 							System.exit(0);
 					}
+                    PolicyManager.unsetNegotiationIntent(destID);
 					
                     //System.exit(0);
 				//}//end of synchronized portion
@@ -1163,7 +1237,8 @@ class ConnectThread implements Runnable {
             //System.exit(0);
 		} finally {
             if(addedConnectThread) {
-				rm.sphereNegThreads.remove(sh.getSphereid());
+                //rm.sphereNegThreads.remove(sh.getSphereid());
+				rm.sphereNegThreads.remove(destID);
 				if (Debug.on)
 					Debug.println("ConnectThread", Debug.EXTRAINFO,
 							"Removed connect thread ID " + sh.sphereid);
