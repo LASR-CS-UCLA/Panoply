@@ -390,11 +390,32 @@ public class PolicyManager extends EventReceiver implements Runnable {
                     else
                     {
                         Negotiation n = connectionMap.get(esrc);
+                        /* Check timestamp, and make sure that it matches exactly with
+                         * the timestamp on the current negotiation thread
+                         */
+                        if(n != null && n.isAlive())
+                        {
+                            if(n.startTime() > nme.timestamp)
+                                continue;   // Old negotiation message. Drop it!
+                            if(n.startTime() < nme.timestamp)
+                            {   // Terminate current negotiation, forcing a new one to start
+                                NegotiationMessage tnm = new NegotiationMessage(nme.getSrc(),nme.getDst(),
+                                        NegotiationMessageType.TERMINATE);
+                                tnm.timestamp = n.startTime();
+                                n.handleMessage(tnm);
+                                while(n.isAlive())
+                                {
+                                    try{
+                                        Thread.sleep(1000);
+                                    } catch(InterruptedException ie) {ie.printStackTrace();}
+                                }
+                            }
+                        }
                         if(n != null && !n.isAlive())
                         {
                             connectionMap.remove(esrc);
-                            if(currentlyNegotiatingWith(pevt.eventproducer))
-                                currentNegotiations.removeElement(pevt.eventproducer);
+                            /*if(currentlyNegotiatingWith(pevt.eventproducer))
+                                currentNegotiations.removeElement(pevt.eventproducer);*/
                             n = null;
                         }
                         Object atch = pevt.getAttachment();
@@ -410,8 +431,8 @@ public class PolicyManager extends EventReceiver implements Runnable {
                                 SphereID neg = (SphereID) atch;
                                 n = new Negotiation(this, neg.toString(), true);
                                 connectionMap.put(neg.toString(),n);
-                                if(!currentlyNegotiatingWith(pevt.eventproducer))
-                                    currentNegotiations.addElement(pevt.eventproducer);
+                                /*if(!currentlyNegotiatingWith(pevt.eventproducer))
+                                    currentNegotiations.addElement(pevt.eventproducer);*/
                                 n.start();
                             }
                             else
@@ -421,15 +442,15 @@ public class PolicyManager extends EventReceiver implements Runnable {
                                 else
                                     n = new Negotiation(this, nme);
 	                            connectionMap.put(esrc,n);
-                                if(!currentlyNegotiatingWith(pevt.eventproducer))
-                                    currentNegotiations.addElement(pevt.eventproducer);
+                                /*if(!currentlyNegotiatingWith(pevt.eventproducer))
+                                    currentNegotiations.addElement(pevt.eventproducer);*/
 	                            n.start();
                             }
                         }
                         else
                         {
-                            if(!currentlyNegotiatingWith(pevt.eventproducer))
-                                currentNegotiations.addElement(pevt.eventproducer);
+                            /*if(!currentlyNegotiatingWith(pevt.eventproducer))
+                                currentNegotiations.addElement(pevt.eventproducer);*/
                             if(n.isi == null)
                                 if(atch != null)
                                     n.isi = (ISISession) atch;
@@ -452,13 +473,14 @@ public class PolicyManager extends EventReceiver implements Runnable {
                         // Create negotiation thread here
                         if(connectionMap.get(cje.eventproducer) == null)
                         {
-                            Negotiation n = new Negotiation(this, cje.eventproducer.toString(), false); // Handle the constructor
+                            //Negotiation n = new Negotiation(this, cje.eventproducer.toString(), false); // Handle the constructor
+                            Negotiation n = oneNegThread();
                             /*if(!currentlyNegotiatingWith(cje.eventproducer))
                                 currentNegotiations.addElement(cje.eventproducer);*/
-                            connectionMap.put(cje.eventproducer.toString(),n);
+                            //connectionMap.put(cje.eventproducer.toString(),n);
                             // Assert candidacy in the database through that thread
                             n.controller.assertCandidacy("'" + cje.eventproducer.toString() + "'");
-                            n.start();
+                            //n.start();
                         }
                     }
                 }
@@ -578,11 +600,12 @@ public class PolicyManager extends EventReceiver implements Runnable {
                 else if(evt instanceof JoinEvent)
                 {
                     JoinEvent je = (JoinEvent) evt;
-                    if(je.getSubTypeVal() == EventSubType.FAILURE)
+                    if(je.getSubTypeVal() == EventSubType.FAILURE || je.getSubTypeVal() == EventSubType.ERROR)
                     {
-                        String neg = je.eventproducer.toString();
+                        /*String neg = je.eventproducer.toString();
                         Negotiation n = (Negotiation) connectionMap.remove(neg);
-                        n.controller.updateRelationship("'" + neg + "'",-1,1);
+                        n.controller.updateRelationship("'" + neg + "'",-1,1);*/
+                        updateRelation(je.eventproducer,-1,1);
                     }
                 }
                 }catch(Exception e){}
@@ -598,10 +621,27 @@ public class PolicyManager extends EventReceiver implements Runnable {
         /*StringTokenizer st = new StringTokenizer(destID.toString(),":");
         String dest = st.nextToken();*/
         String dest = destID.toString();
-        Negotiation n = new Negotiation(this, dest, false);
+        Negotiation n = connectionMap.get(dest);
+        /* Check timestamp, and make sure that it matches exactly with
+         * the timestamp on the current negotiation thread
+         */
+        if(n != null && n.isAlive())
+        {
+            // Terminate current negotiation, forcing a new one to start
+            NegotiationMessage tnm = new NegotiationMessage(dest,localSphereManager.sid.toString(),
+                    NegotiationMessageType.TERMINATE);
+            tnm.timestamp = n.startTime();
+            n.handleMessage(tnm);
+            while(n.isAlive())
+            {
+                try{
+                    Thread.sleep(1000);
+                } catch(InterruptedException ie) {ie.printStackTrace();}
+            }
+            connectionMap.remove(dest);
+        }
+        n = new Negotiation(this, dest, false);
         connectionMap.put(dest,n);                          // Add a negotiation thread plus index entry
-        if(!currentlyNegotiatingWith(destID))
-            currentNegotiations.addElement(destID);
 
         n.controller.assertCandidacyIn("'" + dest + "'");   // I am a candidate in sphere 'dest'
         n.controller.addMemberRequestToFile();              // Add a membership request to the database if not already present
@@ -653,8 +693,8 @@ public class PolicyManager extends EventReceiver implements Runnable {
             n.controller.updateRelationship("'" + destID.toString() + "'", relationType, 1);
 			if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Removing " + destID.toString() + " from connectionMap");
 			connectionMap.remove(destID.toString());
-            if(currentlyNegotiatingWith(destID))
-                currentNegotiations.removeElement(destID);
+            /*if(currentlyNegotiatingWith(destID))
+                currentNegotiations.removeElement(destID);*/
         }
 
         if(Debug.on)
@@ -704,21 +744,16 @@ public class PolicyManager extends EventReceiver implements Runnable {
             dest = oneNegThread().controller.removeApostrophes(dest);
             boolean rel = caller.controller.isRelation(pevt.coreMessage().getDst());
             boolean rmrel = localSphereManager.relationmanager.isRelation(new SphereID(dest));
-            if(Debug.on) Debug.println(ModuleName,Debug.WARNING,
-                    "Relation with " + pevt.coreMessage().getDst() + " rel= " + rel + " rmrel= " + rmrel);
 			if(rel && !rmrel)
+            {
                 oneNegThread().controller.updateRelationship(pevt.coreMessage().getDst(),-1,1);
-            rel = caller.controller.isRelation(pevt.coreMessage().getDst());
-            if(rel)
-                if(Debug.on) Debug.println(ModuleName,Debug.WARNING,
+                rel = caller.controller.isRelation(pevt.coreMessage().getDst());
+                if(rel)
+                    if(Debug.on) Debug.println(ModuleName,Debug.WARNING,
                         "Unable to purge relation " + pevt.coreMessage().getDst() + " from the policy database");
+            }
             rel = rmrel;
-            if(rel) {
-				if(Debug.on) Debug.println(ModuleName,Debug.INFO,
-                        "Controller says " +  pevt.coreMessage().getDst() + " is a relation");
-				if(Debug.on) localSphereManager.relationmanager.printRelations();
-			}
-            //DEBUG -- START
+            // LOG Negotiation transcript -- START
             if(pevt.coreMessage().getType() == NegotiationMessageType.TERMINATE)
             {
                 String negLog = SpherePrefs.getProperty("NegotiationLogFile");
@@ -739,7 +774,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
                     fpr.close();
                 }
             }
-            //DEBUG -- END
+            // LOG Negotiation transcript -- END
             PolicyEvent ltevt = localTriggerEvent.get(dest);
             if(ltevt != null)
             {
@@ -750,9 +785,11 @@ public class PolicyManager extends EventReceiver implements Runnable {
                 {
                     int[] reqs = trignm.entryIDs();
                     NegotiationMessage stored = new NegotiationMessage(outnm.getSrc(),outnm.getDst(),NegotiationMessageType.OFFER);
+                    stored.timestamp = outnm.timestamp;
                     if(localTriggerEventResponse.containsKey(dest))
                         stored = localTriggerEventResponse.get(dest).coreMessage();
                     NegotiationMessage send = new NegotiationMessage(outnm.getSrc(),outnm.getDst(),NegotiationMessageType.OFFER);
+                    send.timestamp = outnm.timestamp;
                     int[] offs = outnm.entryIDs();
                     for(int i=0;i<outnm.numberOfEntries();i++)
                     {
@@ -779,10 +816,14 @@ public class PolicyManager extends EventReceiver implements Runnable {
                     localTriggerEventResponse.put(dest,newp);
                     if(stored.numberOfEntries() == trignm.numberOfEntries())
                     {   // We have made sure that entryID sets match; also this signals final offers
-                        evt = new PolicyEvent(new NegotiationMessage(
-                                outnm.getSrc(),outnm.getDst(),NegotiationMessageType.TERMINATE));
-                        PolicyEvent lterm = new PolicyEvent(new NegotiationMessage(
-                                outnm.getDst(),outnm.getSrc(),NegotiationMessageType.TERMINATE));
+                        NegotiationMessage termnm = new NegotiationMessage(
+                                outnm.getSrc(),outnm.getDst(),NegotiationMessageType.TERMINATE);
+                        termnm.timestamp = outnm.timestamp;
+                        evt = new PolicyEvent(termnm);
+                        NegotiationMessage termnm1 = new NegotiationMessage(
+                                outnm.getDst(),outnm.getSrc(),NegotiationMessageType.TERMINATE);
+                        termnm1.timestamp = outnm.timestamp;
+                        PolicyEvent lterm = new PolicyEvent(termnm1);
                         lterm.eventproducer = new SphereID(dest,true);
                         lterm.sourcesphere = new SphereID(dest,true);
                         queueEvent(lterm);
@@ -844,7 +885,14 @@ public class PolicyManager extends EventReceiver implements Runnable {
 
     public void failureMessage(SphereID sphereid)
     {
-        Negotiation n = (Negotiation) connectionMap.get(sphereid.toString());
+        Object o = connectionMap.get(sphereid.toString());
+        if(o == null)
+        {
+            if(Debug.on)
+                Debug.println(ModuleName, Debug.INFO, "Possible connection failure");
+            return;
+        }
+        Negotiation n = (Negotiation) o;
         String fmg = n.controller.failureMessage;
         String message = sphereid.toString() + " says MEMBERSHIP request was rejected ";
         if(fmg.equals(""))
