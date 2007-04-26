@@ -60,7 +60,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
     Hashtable alternativeOffers;
     boolean success;        // Currently used to indicate whether or not a membership request succeeded
     String negThreadName;   // Name of the negotiation thread that calls this instance of Controller;
-    String failureMessage;  // Use quotation marks around it when calling a Query
+    String failureMessage = "";  // Use quotation marks around it when calling a Query
     boolean proofFirstPassFailed;
     
 	static int reqCount;
