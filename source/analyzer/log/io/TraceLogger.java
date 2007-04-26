@@ -82,12 +82,20 @@ public class TraceLogger implements Runnable {
 	// private static long currentRelFilePart = 0;
 	
 	protected static String outputLogFileName = null;
+	
 	private static PrintWriter outputLogFile = null;		// handle to output file
+	private static FileWriter outputLogFileFW = null;
+	private static BufferedWriter outputLogFileBW = null;
+	
 	private static FileLock outputLogFileLock = null;
+	private static RandomAccessFile  outputLogFileLockRAF = null;
 	
 	protected static String outputRelFileName = null;
 	private static PrintWriter outputRelationFile = null;
+	private static FileWriter outputRelationFileFW = null;
+	private static BufferedWriter outputRelationFileBW = null;
 	private static FileLock outputRelFileLock = null;
+	private static RandomAccessFile outputRelFileLockRAF = null;
 	
 	// private static long numOfTraceEntryIndexWritten = 0;	// overal count from beginning
 	// private static long numOfRelEntryIndexWritten = 0;
@@ -180,10 +188,14 @@ public class TraceLogger implements Runnable {
 		if (logFileName==null) return;
 		File outfile = new File(parentDir, logFileName);
 		outputLogFileName = logFileName;
-		outputLogFile = new PrintWriter (new BufferedWriter (new FileWriter (outfile)));
+		FileWriter outputLogFileFW = null;
+		outputLogFileFW = new FileWriter (outfile);
+		BufferedWriter outputLogFileBW = null;
+		outputLogFileBW = new BufferedWriter (outputLogFileFW);
+		outputLogFile = new PrintWriter (outputLogFileBW);
 
-		RandomAccessFile raf = new RandomAccessFile(outfile, "rw");
-		FileChannel channel = raf.getChannel();
+		outputLogFileLockRAF = new RandomAccessFile(outfile, "rw");
+		FileChannel channel = outputLogFileLockRAF.getChannel();
 		outputLogFileLock = channel.lock();
 		
 		traceHeader.generateHeader(outputLogFile);
@@ -199,10 +211,12 @@ public class TraceLogger implements Runnable {
 		if (relFileName==null) return;
 		File outfile = new File (parentDir, relFileName);
 		outputRelFileName = relFileName;
-		outputRelationFile = new PrintWriter (new BufferedWriter (new FileWriter (outfile)));
+		outputRelationFileFW = new FileWriter (outfile);
+		outputRelationFileBW = new BufferedWriter (outputRelationFileFW);
+		outputRelationFile = new PrintWriter (outputRelationFileBW);
 		
-		RandomAccessFile raf = new RandomAccessFile(outfile, "rw");
-		FileChannel channel = raf.getChannel();
+		outputRelFileLockRAF = new RandomAccessFile(outfile, "rw");
+		FileChannel channel = outputRelFileLockRAF.getChannel();
 		outputRelFileLock = channel.lock();
 		
 		relHeader.generateHeader(outputRelationFile);
@@ -285,13 +299,32 @@ public class TraceLogger implements Runnable {
 	 * @param outputFileLock the lock associating with the outputFile file, MUST be valid and not null
 	 * Thread-safe
 	 */
-	static protected void closeOutputFile(PrintWriter outputFile, FileLock outputFileLock){
+	static protected void closeOutputFile(PrintWriter outputFile,
+			BufferedWriter outputFileBW, FileWriter outputFileFW,
+			FileLock outputFileLock,
+			RandomAccessFile outputFileLockRAM){
 		synchronized (outputFile) {
 			outputFile.flush ();
 			outputFile.close();
 			outputFile = null;
+			
+			try {
+				outputFileBW.flush();
+				outputFileBW.close();
+				outputFileBW = null;
+				
+				outputFileFW.flush();
+				outputFileFW.close();
+				outputFileFW = null;				
+				
+			} catch (Exception e){
+				if (Debug.on)
+					Debug.print(ModuleName, Debug.WARNING, "Cannot close stream "+outputFileBW);				
+			}
+			
 			try {
 				outputFileLock.release();
+				outputFileLockRAM.close();
 			} catch (Exception e) {
 				if (Debug.on)
 					Debug.print(ModuleName, Debug.WARNING, "Cannot release lock associating with output file"+outputFileLock);
@@ -321,8 +354,10 @@ public class TraceLogger implements Runnable {
 		}	// if
 		
 		// close the output file
-		closeOutputFile(outputLogFile, outputLogFileLock);
-		closeOutputFile(outputRelationFile, outputRelFileLock);
+		closeOutputFile(outputLogFile, outputLogFileBW, outputLogFileFW, 
+				outputLogFileLock, outputLogFileLockRAF);
+		closeOutputFile(outputRelationFile, outputRelationFileBW, outputRelationFileFW, 
+				outputRelFileLock, outputRelFileLockRAF);
 	}
 
     /**
@@ -355,7 +390,8 @@ public class TraceLogger implements Runnable {
     			traceHeader.numEntryWrittenBefore++;	// total
     			if (numOfLogEntryWrittenInCurrentPart>MAX_ENTRY_PER_PART) {
     				// file too long, cut to another file
-    				closeOutputFile(outputLogFile, outputLogFileLock);
+    				closeOutputFile(outputLogFile, outputLogFileBW, outputLogFileFW, 
+    						outputLogFileLock, outputLogFileLockRAF);
     				File parentDir = FileUtils.prepareDirToWrite(outputDir);
     				if (parentDir==null) System.exit(1);
     				
@@ -560,7 +596,8 @@ public class TraceLogger implements Runnable {
     			relHeader.numEntryWrittenBefore++;	// total
     			if (numOfRelEntryWrittenInCurrentPart>MAX_ENTRY_PER_PART) {
     				// file too long
-    				closeOutputFile(outputRelationFile, outputRelFileLock);
+    				closeOutputFile(outputRelationFile, outputRelationFileBW, outputRelationFileFW, 
+    						outputRelFileLock, outputRelFileLockRAF);
     				File parentDir = FileUtils.prepareDirToWrite(outputDir);
     				if (parentDir==null) System.exit(1);
     				
