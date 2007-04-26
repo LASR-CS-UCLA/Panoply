@@ -244,7 +244,11 @@ public class SphereManager extends EventReceiver implements Runnable {
 		{
 			ISISession isis = (ISISession)(evt.attachment);
 			evt.attachment = null;
-			isis.negEventQueue.offer(evt);
+            synchronized(isis.negEventQueue)
+            {
+                isis.negEventQueue.offer(evt);
+                isis.negEventQueue.notifyAll();
+            }
 		}
 	}
 	
