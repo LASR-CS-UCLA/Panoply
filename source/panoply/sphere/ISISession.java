@@ -15,6 +15,7 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.SocketException;
+import java.net.SocketTimeoutException;
 import java.util.concurrent.PriorityBlockingQueue;
 
 import javax.net.ssl.SSLHandshakeException;
@@ -129,6 +130,8 @@ public class ISISession extends EventSender implements Runnable {
 									this		// receiver
 									);
 							
+                            oos.writeObject(new JoinEvent(EventSubType.ERROR));
+                            oos.flush();
 							oos.close();
 							ois.close();
 							sock.close();
@@ -157,10 +160,12 @@ public class ISISession extends EventSender implements Runnable {
 				
 				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Starting negotiation with " + sock.getInetAddress().getHostAddress());
 				// Received message triggers NEGOTIATION as the host
+                int negReturnVal = 0;
 				try{
                     PolicyManager.clearRelation(sid);
-					joinApprove = negotiate(ois, oos, je_query);
-					PolicyManager.unsetNegotiationIntent(sid);
+                    negReturnVal = negotiate(ois, oos, je_query);
+					joinApprove = negReturnVal > 0;
+					//PolicyManager.unsetNegotiationIntent(sid);
 					negotiationCompleted = true;
 					if(Debug.on) Debug.println(moduleName,Debug.INFO,"Negotiation completed with " + sock.getInetAddress().getHostAddress());    
 					//joinApprove = true;
@@ -208,7 +213,10 @@ public class ISISession extends EventSender implements Runnable {
 					//it indicates a Policy failure, not a connectivity problem
 					//Currently, this does not set a Network, so we won't 
 					//reset info that depends on networks elsewhere...
-					je_resp = new JoinEvent(EventSubType.FAILURE);
+                    if(negReturnVal < 0)
+                        je_resp = new JoinEvent(EventSubType.ERROR);
+                    else
+                        je_resp = new JoinEvent(EventSubType.FAILURE);
 					je_resp.setAttachment(sm.sid);
 					
 					//push event out to the supplicant
@@ -221,19 +229,26 @@ public class ISISession extends EventSender implements Runnable {
 					oos.writeObject(je_resp);
 					oos.flush();
 					if(Debug.on)
-						Debug.println(moduleName,Debug.INFO,"Sent JoinEvent FAILURE to "  + sock.getInetAddress().getHostAddress());
+                        if(negReturnVal < 0)
+                            Debug.println(moduleName,Debug.INFO,"Sent JoinEvent ERROR to "  + sock.getInetAddress().getHostAddress());
+                        else
+                            Debug.println(moduleName,Debug.INFO,"Sent JoinEvent FAILURE to "  + sock.getInetAddress().getHostAddress());
 					
 				}
+                PolicyManager.unsetNegotiationIntent(sid);
 				Debug.println("ISISession",Debug.INFO,"Finished " + sock.getInetAddress().getHostAddress());
 				//} //end of synchronized portion
-			} catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();}
+			} catch (ClassNotFoundException cnfe) {
+                if(!negotiationCompleted) PolicyManager.unsetNegotiationIntent(sid);
+                cnfe.printStackTrace();
+                }
 		}       catch (IOException ioe) {
 			if(!negotiationCompleted) PolicyManager.unsetNegotiationIntent(sid);
 			ioe.printStackTrace();}
 		
 	}
 	
-	private boolean negotiate(ObjectInputStream ois, ObjectOutputStream oos, JoinEvent je_query)
+	private int negotiate(ObjectInputStream ois, ObjectOutputStream oos, JoinEvent je_query)
 	throws IOException, ClassNotFoundException
 	{
 		// Convert join event to a policy event with join info. For now, just assume no extra info in the event.
@@ -266,22 +281,35 @@ public class ISISession extends EventSender implements Runnable {
 		
 		// Negotiation loop
 		Event evt;
+        int ctr = 0;
+        boolean interruptFlag = false;
 		while(true)
 		{
-			int ctr = 0;
 			evt = negEventQueue.poll();
 			if(evt == null)
-			{ //nothing in the queue
+			{
+                if(interruptFlag)   // Timeout
+                    break;
+                //nothing in the queue
 				try {
 					if(Debug.on) Debug.println("ISISession",Debug.INFO,"Slept in negotiate(), first loop for " + ctr++ + " seconds");
-					Thread.sleep(1000); //yield to other threads
+					//Thread.sleep(1000); //yield to other threads
+                    EventTimer et = new EventTimer(Constants.NEGLOCALTIMEOUT,negEventQueue,null);
+                    et.start();
+                    synchronized(negEventQueue)
+                    {
+                        negEventQueue.wait();
+                        interruptFlag = true;
+                    }
 				} catch (InterruptedException e) {} 
 				continue; 
 			} else
 			{
+                interruptFlag = false;
 				if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(evt, this);
 				if(evt instanceof PolicyEvent)
 				{
+                    try {
 					PolicyEvent pevt = (PolicyEvent) evt;
 					
 					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(
@@ -316,19 +344,46 @@ public class ISISession extends EventSender implements Runnable {
 						if(((PolicyEvent)obj).coreMessage().getType() == NegotiationMessageType.TERMINATE)
 							break;
 					}
+                } catch (SocketTimeoutException ste) {
+                    NegotiationMessage nmesg = new NegotiationMessage(nm.getSrc(), nm.getDst(),
+                            NegotiationMessageType.TERMINATE);
+                    nmesg.timestamp = nm.timestamp;
+                    PolicyEvent pe = new PolicyEvent(nmesg);
+                    pe.eventproducer = sid;
+                    pe.sourcesphere = sid;
+                    sm.policymanager.queueEvent(pe);
+                    return -1;
+                    //return false;
+                }
 				}
 			}
 		}
 		
+        // Negotiation timeout
+        if(interruptFlag)
+        {
+            NegotiationMessage tnm = new NegotiationMessage(nm.getDst(),nm.getSrc(),
+                    NegotiationMessageType.TERMINATE);
+            tnm.timestamp = nm.timestamp;
+            oos.writeObject(new PolicyEvent(tnm));
+            oos.flush();
+            return -1;
+            //return false;
+        }
+        
 		// Wait on Negotiation flag: maybe remove statements below and find some other way to get joinApprove
+        int ctr2 = 0;
 		while(negotiation) {
-			int ctr2 = 0;
 			try {
 				if(Debug.on) Debug.println("ISISession",Debug.INFO,"Slept in negotiate(), second loop for " + ctr2++ + " seconds");
 				Thread.sleep(1000); //yield to other threads
 			} catch (InterruptedException e) {}
 		}
-		return joinApprove;
+        if(joinApprove)
+            return 1;
+        else
+            return 0;
+		//return joinApprove;
 	}
 	
 	public void setNegotiationResult(boolean result)
@@ -336,5 +391,4 @@ public class ISISession extends EventSender implements Runnable {
 		negotiation = false;
 		joinApprove = result;
 	}
-	
 }
