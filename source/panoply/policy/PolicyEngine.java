@@ -1922,7 +1922,7 @@ class PolicyEngine
                                 //if(!(dummyBindingAdded && qrcount == (qr.count -1)))
                                 {
                                     QueryResult testGl = queryResult("",globStr);
-                                    System.out.println("Glob STR: " + globStr);
+                                    //System.out.println("Glob STR: " + globStr);
                                     if(testGl.count >= 0)
                                     {
                                         Vector ch = new Vector(0,1);
