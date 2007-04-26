@@ -73,6 +73,10 @@ public class NegotiationMessage extends DefaultStatelessAnalyzerObject implement
 	// policy and predicate definitions, descriptors,
 	// 3rd party info for certificate chains, etc.)
 	Hashtable option = new Hashtable(MAX_OPTIONS);
+    
+    // Optional field to indicate what time a negotiation started,
+    // this message being a part of that negotiation.
+    public long timestamp;
 	
     // this eventState field helps the analyzer differentiate and establish order on
     // the state, sequence and action happened to the event
@@ -88,6 +92,7 @@ public class NegotiationMessage extends DefaultStatelessAnalyzerObject implement
 		messageType = type;
         messageSubType = NegotiationMessageType.UNDEFINED;
 		numEntries = 0;
+        timestamp = System.currentTimeMillis();
 	}
 
     public NegotiationMessage(int type, int subtype)
@@ -95,6 +100,7 @@ public class NegotiationMessage extends DefaultStatelessAnalyzerObject implement
         messageType = type;
         messageSubType = subtype;
         numEntries = 0;
+        timestamp = System.currentTimeMillis();
     }
 
 	public NegotiationMessage(String sid, String did, int type)
@@ -106,6 +112,7 @@ public class NegotiationMessage extends DefaultStatelessAnalyzerObject implement
 		messageType = type;
         messageSubType = NegotiationMessageType.UNDEFINED;
 		numEntries = 0;
+        timestamp = System.currentTimeMillis();
 	}
 
     public NegotiationMessage(String sid, String did, int type, int subtype)
@@ -117,6 +124,7 @@ public class NegotiationMessage extends DefaultStatelessAnalyzerObject implement
         messageType = type;
         messageSubType = subtype;
         numEntries = 0;
+        timestamp = System.currentTimeMillis();
     }
 
 	public int numberOfEntries()
