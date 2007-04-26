@@ -30,6 +30,7 @@ public class Negotiation extends Thread implements AnalyzerObject
     ISISession isi;
     FileWriter fw = null;
     NegotiationGUI ngui;
+    long startTimestamp;
 	
 	int state;
 	public Controller controller;
@@ -71,6 +72,7 @@ public class Negotiation extends Thread implements AnalyzerObject
 					null			// unknown condition
 					); 
 		}
+        startTimestamp = System.currentTimeMillis();
 	}
 
     public Negotiation(PolicyManager pm, String sid, boolean init)
@@ -86,7 +88,8 @@ public class Negotiation extends Thread implements AnalyzerObject
         //JPL.setDTMMode(false);
         localPM.backEndPolicyEngine.setJPLModeToFalse();
         controller.addDstToFile("'" + sid.toString() + "'");
-        negotiator = sid.toString();
+        negotiator = sid;
+        PolicyManager.setNegotiationIntent(new SphereID(negotiator,true));
         String startGUI = SpherePrefs.getProperty("ViewNegotiationGUI");
         if(startGUI == null)
             startGUI = "no";
@@ -113,6 +116,7 @@ public class Negotiation extends Thread implements AnalyzerObject
 					null			// unknown condition
 					); 
 		}
+        startTimestamp = System.currentTimeMillis();
     }
     
 	public Negotiation(PolicyManager pm, NegotiationMessage nm)
@@ -129,6 +133,7 @@ public class Negotiation extends Thread implements AnalyzerObject
         localPM.backEndPolicyEngine.setJPLModeToFalse();
         controller.addDstToFile(nm.getSrc());
         negotiator = controller.removeApostrophes(nm.getSrc());
+        PolicyManager.setNegotiationIntent(new SphereID(negotiator,true));
         String startGUI = SpherePrefs.getProperty("ViewNegotiationGUI");
         if(startGUI == null)
             startGUI = "no";
@@ -157,6 +162,7 @@ public class Negotiation extends Thread implements AnalyzerObject
 			PanoplyLogger.logPanoplyEventRecved(nm, this);
 		}
 		
+        startTimestamp = nm.timestamp;
         handleMessage(nm);
 	}
 	
@@ -175,6 +181,7 @@ public class Negotiation extends Thread implements AnalyzerObject
         localPM.backEndPolicyEngine.setJPLModeToFalse();
         controller.addDstToFile(nm.getSrc());
         negotiator = controller.removeApostrophes(nm.getSrc());
+        PolicyManager.setNegotiationIntent(new SphereID(negotiator,true));
         String startGUI = SpherePrefs.getProperty("ViewNegotiationGUI");
         if(startGUI == null)
             startGUI = "no";
@@ -203,6 +210,7 @@ public class Negotiation extends Thread implements AnalyzerObject
 			PanoplyLogger.logPanoplyEventRecved(nm, this);
 		}
 		
+        startTimestamp = nm.timestamp;
         handleMessage(nm);
     }
 
@@ -218,6 +226,7 @@ public class Negotiation extends Thread implements AnalyzerObject
 	{
 		state = PolicyManagerState.INITIATE;
 		NegotiationMessage outMesg = controller.initNegMesg();
+        outMesg.timestamp = startTime();
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
 				outMesg,	// analyzerEventInterface
 				controller,	// sender
@@ -231,6 +240,7 @@ public class Negotiation extends Thread implements AnalyzerObject
 	public void negSend(NegotiationMessage mesg)
 	throws IOException
 	{
+        mesg.timestamp = startTimestamp;
 	    // Do something to verify that the source and destination fields in the parameter are set correctly.
 	    PolicyEvent pevt = new PolicyEvent(mesg);
         if(isi == null)
@@ -261,6 +271,7 @@ public class Negotiation extends Thread implements AnalyzerObject
             String negMesgLog = SpherePrefs.getProperty("NegotiationMessagesLogFile");
             if(negMesgLog != null && fw == null)
                 fw = new FileWriter(negMesgLog);
+            boolean interruptFlag = false;
 			if(initiatorFlag)
 			{
 				msend = startNegotiation();
@@ -274,15 +285,26 @@ public class Negotiation extends Thread implements AnalyzerObject
 			{
 	            mrecv = mQueue.poll();
 	            if(mrecv == null)
-	            { //nothing in the queue
+	            {
+                    if(interruptFlag)   // Timeout
+                    {
+                        if(Debug.on)
+                            Debug.println(ModuleName, Debug.WARNING, "Remote message timeout. Quitting negotiation!");
+                        break;
+                    }
+                    //nothing in the queue
 	                try {
-	                    synchronized(mQueue) {
-	                        mQueue.wait();
-	                    }
-	                } catch (InterruptedException e) {} 
+                            EventTimer et = new EventTimer(Constants.NEGREMOTETIMEOUT,mQueue,null);
+                            et.start();
+                            synchronized(mQueue) {
+                                mQueue.wait();
+                                interruptFlag = true;
+                            }
+	                } catch (InterruptedException e) {}
 	                continue; 
 	            } else
 	            {
+                    interruptFlag = false;
 	            	PanoplyAnalyzerEvent anaEvent = null;
 		            if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventRecved(
 		            		mrecv,	// analyzerEventInterface
@@ -296,7 +318,16 @@ public class Negotiation extends Thread implements AnalyzerObject
                         fw.write("Message received: " + mrecv);
 	    			if(mrecv.getType() == NegotiationMessageType.TERMINATE)
 	    				break;
-	                msend = processMessage(mrecv);
+                    try{
+                        msend = processMessage(mrecv);
+                    } catch(Exception e)
+                    {
+                        e.printStackTrace();
+                        interruptFlag = true;
+                        if(Debug.on)
+                            Debug.println(ModuleName, Debug.WARNING, "Policy Engine failure. Quitting negotiation!");
+                        break;
+                    }
 	                
 	                if (PanoplyLogger.on && msend!=null)
 	                	PanoplyLogger.logPanoplyEventRecved(
@@ -315,12 +346,19 @@ public class Negotiation extends Thread implements AnalyzerObject
 	    				break;
 	            }
 			}
+            PolicyManager.unsetNegotiationIntent(new SphereID(negotiator,true));
 	        if(Debug.on)
 	            Debug.println(ModuleName,Debug.MOREINFO,"Policy Manager: Negotiation Protocol terminated");
             if(fw != null)
             {
                 fw.write("Policy Manager: Negotiation Protocol terminated\n");
                 fw.close();
+            }
+            if(interruptFlag)
+            {
+                localPM.connectionMap.remove(negotiator);
+                controller.updateRelationship("'" + negotiator + "'", -1, 1);
+                return;
             }
 	        // If the negotiation was for join, set the argument based on result
 	        // and communicate result to local ISISession.
@@ -339,6 +377,10 @@ public class Negotiation extends Thread implements AnalyzerObject
                 Debug.println(ModuleName,Debug.WARNING,e.getMessage());
                 e.printStackTrace();
             }
+            PolicyManager.unsetNegotiationIntent(new SphereID(negotiator,true));
+            localPM.connectionMap.remove(negotiator);
+            controller.updateRelationship("'" + negotiator + "'", -1, 1);
+            return;
 		}
 	}
 	
@@ -501,6 +543,11 @@ public class Negotiation extends Thread implements AnalyzerObject
 	{
 	}
 	
+    long startTime()
+    {
+        return startTimestamp;
+    }
+    
     // for AnalyzerObject interface
 	public String getAnalyzerObjectID(){
 		return uniqueIDString;
