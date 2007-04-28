@@ -260,7 +260,8 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
                 if(event == null) {
                     synchronized(eventQueue) {
 						try {
-							eventQueue.wait();
+                            if(eventQueue.peek() == null)
+                                eventQueue.wait();
 	                    } catch (InterruptedException e) {
 	                     continue;
 	                    } 

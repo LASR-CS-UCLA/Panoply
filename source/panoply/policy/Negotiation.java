@@ -297,7 +297,8 @@ public class Negotiation extends Thread implements AnalyzerObject
                             EventTimer et = new EventTimer(Constants.NEGREMOTETIMEOUT,mQueue,null);
                             et.start();
                             synchronized(mQueue) {
-                                mQueue.wait();
+                                if(mQueue.peek() == null)
+                                    mQueue.wait();
                                 interruptFlag = true;
                             }
 	                } catch (InterruptedException e) {}

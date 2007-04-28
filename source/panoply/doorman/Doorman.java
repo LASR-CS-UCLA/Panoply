@@ -130,7 +130,8 @@ public class Doorman extends EventReceiver implements Runnable {
 			if (evt == null) {
 				try {
 					synchronized (eventQueue) {
-						eventQueue.wait();
+                        if(eventQueue.peek() == null)
+                            eventQueue.wait();
 					}
 				} catch (InterruptedException e) {
 					continue;

@@ -298,7 +298,8 @@ public class ISISession extends EventSender implements Runnable {
                     et.start();
                     synchronized(negEventQueue)
                     {
-                        negEventQueue.wait();
+                        if(negEventQueue.peek() == null)
+                            negEventQueue.wait();
                         interruptFlag = true;
                     }
 				} catch (InterruptedException e) {} 
