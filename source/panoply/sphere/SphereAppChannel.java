@@ -60,7 +60,8 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
                 { //nothing in the queue
                     try {
                         synchronized(eventQueue) {
-                            eventQueue.wait();
+                            if(eventQueue.peek() == null)
+                                eventQueue.wait();
                         }
                     } catch (InterruptedException e) {e.printStackTrace();} 
                     continue; 

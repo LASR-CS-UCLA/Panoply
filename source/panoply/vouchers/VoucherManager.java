@@ -64,7 +64,8 @@ public class VoucherManager extends EventReceiver implements Runnable
                 {
                     try {
                         synchronized(eventQueue) {
-                            eventQueue.wait();
+                            if(eventQueue.peek() == null)
+                                eventQueue.wait();
                         }
                     } catch (InterruptedException e) {} 
                     continue; 

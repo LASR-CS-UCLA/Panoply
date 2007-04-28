@@ -123,7 +123,8 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
                 if (evt == null) {
                     try {
                         synchronized(eventQueue) {
-                            eventQueue.wait();  
+                            if(eventQueue.peek() == null)
+                                eventQueue.wait();  
                             }
                         } catch (InterruptedException e) {
                             if (Debug.on) Debug.println("SphereState",Debug.INFO,"waking up");

@@ -166,7 +166,8 @@ public class RelationManager extends EventReceiver implements Runnable {
                             (new EventTimer(Constants.NEGLOCALTIMEOUT,negEventQueue,null)).start();
                             synchronized(negEventQueue)
                             {
-                                negEventQueue.wait();
+                                if(negEventQueue.peek() == null)
+                                    negEventQueue.wait();
                                 interruptFlag = true;
                             }
 						} catch (InterruptedException e) {}
@@ -325,7 +326,8 @@ public class RelationManager extends EventReceiver implements Runnable {
 			if (evt == null) { // nothing in the queue
 				try {
 					synchronized (eventQueue) {
-						eventQueue.wait(); // yield to other threads
+                        if(eventQueue.peek() == null)
+                            eventQueue.wait(); // yield to other threads
 					}
 				} catch (InterruptedException e) {
 				}

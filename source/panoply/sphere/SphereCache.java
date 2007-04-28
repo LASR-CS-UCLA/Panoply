@@ -153,7 +153,8 @@ public class SphereCache extends EventReceiver implements Runnable {
             { //nothing in the queue
                 try {
                     synchronized(eventQueue) {
-                        eventQueue.wait();
+                        if(eventQueue.peek() == null)
+                            eventQueue.wait();
                     }
                 } catch (InterruptedException e) {} 
                 continue; 
