@@ -462,12 +462,14 @@ class EntropyReporter extends DefaultStatelessAnalyzerObject implements Runnable
 		Long sfirst = new Long(0);
 		Long slast = new Long(0);
 		while(true) {
-			synchronized(queue) {
 				m = (BeaconMeasurement) queue.poll();
 				if(m==null) {
 					try {
 									
-						queue.wait();
+                        synchronized(queue) {
+                            if(queue.peek() == null)
+                                queue.wait();
+                        }
 					}catch (InterruptedException ie) {}
 				} else {
 			    	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
@@ -508,7 +510,6 @@ class EntropyReporter extends DefaultStatelessAnalyzerObject implements Runnable
 					if(Debug.on) Debug.println("EntropyReporter",Debug.INFO,"Word Rate: " + twl.size());	
 					if(Debug.on) Debug.println("EntropyReporter",Debug.INFO,"TotalW: " + last);
 				}
-			}
 		}
 			
 		}

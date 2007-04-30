@@ -58,11 +58,13 @@ public class ComponentLauncher extends EventReceiver implements Runnable {
 	public void run() {
 		if(Debug.on) Debug.println(moduleName,Debug.INFO,moduleName+ " started.");
 		while(true) {
-			synchronized(queue) {
 				Event evt = (Event) queue.poll();
 				if(evt == null) {
 					try {
-					queue.wait();
+                        synchronized(queue) {
+                            if(queue.peek() == null)
+                                queue.wait();
+                        }
 					} catch (InterruptedException ie) { }
 				} else {
 					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
@@ -86,7 +88,6 @@ public class ComponentLauncher extends EventReceiver implements Runnable {
 					}
 					
 				}
-			}
 			
 		}
 		

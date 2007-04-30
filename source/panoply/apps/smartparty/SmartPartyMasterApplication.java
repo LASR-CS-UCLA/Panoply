@@ -99,11 +99,13 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 		
 		
 		while(!receivedMQR) {
-			synchronized(queue) {
 				Event evt = (Event) queue.poll();
 				if(evt == null) {
 					try {
-						queue.wait();
+                        synchronized(queue) {
+                            if(queue.peek() == null)
+                                queue.wait();
+                        }
 					} catch(InterruptedException ie) {}
 				} else {
 					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(evt, this);
@@ -132,7 +134,6 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 						}
 					
 					}
-				}
 			}
 		
 		
@@ -148,11 +149,13 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 		 */ 
 
 		while(true) {
-			synchronized(queue) {
 				Event evt = (Event) queue.poll();
 				if(evt == null) {
 					try {
-						queue.wait();
+                        synchronized(queue) {
+                            if(queue.peek() == null)
+                                queue.wait();
+                        }
 					} catch(InterruptedException ie) {}
 				} else {
 					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(evt, this);
@@ -164,7 +167,6 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 						}
 					}
 				}
-			}
 		
 		}
 		//check queue for incoming events

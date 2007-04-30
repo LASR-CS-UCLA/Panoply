@@ -87,11 +87,13 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
 		
         if(Debug.on) Debug.println("LocationNetworkManager",Debug.INFO,"Starting");
         while (!shutdown) {
-            synchronized(eventQueue) {
 	            evt = (Event) eventQueue.poll();
 	            if (evt == null) {
 	                try {
-	                    eventQueue.wait();
+                        synchronized(eventQueue) {
+                            if(eventQueue.peek() == null)
+                                eventQueue.wait();
+                        } //synchronization
 	                } catch (InterruptedException e) {
 	                
 	                }
@@ -212,7 +214,6 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
                         }
                     }
 	            }//event wasn't null
-            } //synchronization
         } //not killed
     } //end of run
 

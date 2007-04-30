@@ -147,11 +147,13 @@ public class LocoSocialLock extends panoply.sphere.SphereApp implements Runnable
 
 		//if we're connected to our social sphere, grab a path object to it
 		while(true) {
-			synchronized(queue) {
 				Event evt = (Event) queue.poll();
 				if(evt == null) {
 					try {
-						queue.wait();
+                        synchronized(queue) {
+                            if(queue.peek() == null)
+                                queue.wait();
+                        }
 					} catch(InterruptedException ie) {}
 				} else {
 					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(evt, this);
@@ -173,7 +175,6 @@ public class LocoSocialLock extends panoply.sphere.SphereApp implements Runnable
 						processLockUpdate(evt);
 					}
 				}
-			}
 		}
 	}
 

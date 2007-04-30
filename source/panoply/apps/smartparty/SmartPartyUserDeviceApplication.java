@@ -140,18 +140,21 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 			if ((databaseName==null) && (System.currentTimeMillis() - lastMapQuerry > REQUEST_MAP_QUERRY_PERIOD)) {
 				if (isAttachedWithMaster) this.requestMap();
 			}
-			synchronized(queue) {
 				if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Polling event queue");
 				Event evt = (Event) queue.poll();
 				if(evt == null) {
 					try {
-						if (databaseName==null) {
-							if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Waiting for map query period");
-							long waittime = System.currentTimeMillis() - lastMapQuerry; 
-							if (waittime >= REQUEST_MAP_QUERRY_PERIOD) queue.wait(100);
-							else queue.wait (REQUEST_MAP_QUERRY_PERIOD - waittime);
-						}
-						else queue.wait();
+                        synchronized(queue) {
+                            if(queue.peek() != null)
+                                continue;
+    						if (databaseName==null) {
+    							if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Waiting for map query period");
+    							long waittime = System.currentTimeMillis() - lastMapQuerry; 
+    							if (waittime >= REQUEST_MAP_QUERRY_PERIOD) queue.wait(100);
+    							else queue.wait (REQUEST_MAP_QUERRY_PERIOD - waittime);
+    						}
+    						else queue.wait();
+                        }
 					} catch(InterruptedException ie) {}
 				} else {
 					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(evt, this);
@@ -189,7 +192,6 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 						}
 					}
 				}
-			}
 		
 		}		
 	}
