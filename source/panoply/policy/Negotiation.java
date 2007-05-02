@@ -299,6 +299,7 @@ public class Negotiation extends Thread implements AnalyzerObject
                             synchronized(mQueue) {
                                 if(mQueue.peek() == null)
                                     mQueue.wait();
+                                et.interrupt();
                                 interruptFlag = true;
                             }
 	                } catch (InterruptedException e) {}

@@ -163,11 +163,13 @@ public class RelationManager extends EventReceiver implements Runnable {
                         // nothing in the queue
 						try {
 							//Thread.sleep(1000); // yield to other threads
-                            (new EventTimer(Constants.NEGLOCALTIMEOUT,negEventQueue,null)).start();
+                            EventTimer et = new EventTimer(Constants.NEGLOCALTIMEOUT,negEventQueue,null);
+                            et.start();
                             synchronized(negEventQueue)
                             {
                                 if(negEventQueue.peek() == null)
                                     negEventQueue.wait();
+                                et.interrupt();
                                 interruptFlag = true;
                             }
 						} catch (InterruptedException e) {}
@@ -206,10 +208,8 @@ public class RelationManager extends EventReceiver implements Runnable {
     								if (((PolicyEvent) obj).coreMessage().getType() == NegotiationMessageType.TERMINATE)
     									break;
     							    }
-                                else if(obj instanceof JoinEvent)
-                                {
-                                    return false;
-                                }
+                                    else if(obj instanceof JoinEvent)
+                                        return false;
                                 } catch (SocketTimeoutException ste) {
                                     if(Debug.on)
                                         Debug.println(moduleName,Debug.WARNING,"Join/Negotiation socket timeout");
@@ -229,6 +229,8 @@ public class RelationManager extends EventReceiver implements Runnable {
 			}
             if(interruptFlag)
             {
+                if(Debug.on)
+                    Debug.println(moduleName,Debug.WARNING,"Join/Negotiation local timeout");
                 NegotiationMessage nm = ((PolicyEvent) ob).coreMessage();
                 NegotiationMessage tnm = new NegotiationMessage(nm.getDst(),nm.getSrc(),
                         NegotiationMessageType.TERMINATE);

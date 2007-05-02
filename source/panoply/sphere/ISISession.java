@@ -300,6 +300,7 @@ public class ISISession extends EventSender implements Runnable {
                     {
                         if(negEventQueue.peek() == null)
                             negEventQueue.wait();
+                        et.interrupt();
                         interruptFlag = true;
                     }
 				} catch (InterruptedException e) {} 
@@ -346,6 +347,8 @@ public class ISISession extends EventSender implements Runnable {
 							break;
 					}
                 } catch (SocketTimeoutException ste) {
+                    if(Debug.on)
+                        Debug.println(moduleName,Debug.WARNING,"Join/Negotiation socket timeout");
                     NegotiationMessage nmesg = new NegotiationMessage(nm.getSrc(), nm.getDst(),
                             NegotiationMessageType.TERMINATE);
                     nmesg.timestamp = nm.timestamp;
@@ -363,6 +366,8 @@ public class ISISession extends EventSender implements Runnable {
         // Negotiation timeout
         if(interruptFlag)
         {
+            if(Debug.on)
+                Debug.println(moduleName,Debug.WARNING,"Join/Negotiation local timeout");
             NegotiationMessage tnm = new NegotiationMessage(nm.getDst(),nm.getSrc(),
                     NegotiationMessageType.TERMINATE);
             tnm.timestamp = nm.timestamp;
