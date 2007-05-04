@@ -2,30 +2,59 @@
 <!DOCTYPE project [<!ENTITY buildfile SYSTEM "file:./build-user.xml">]>
 <project basedir="." default="build" name="Panoply">
     &buildfile;
-<path id="project.classpath">
-<pathelement location="bin"/>
-<pathelement location="jars/bcprov-jdk15-125.jar"/>
-<pathelement location="jars/placelab.jar"/>
-<pathelement location="jars/RXTXcomm.jar"/>
-<pathelement location="jars/libreadline.jar"/>
-<pathelement location="jars/jid3lib-0.5.4.jar"/>
-</path>
-<target name="init">
-<mkdir dir="bin"/>
-</target>
-<target name="clean">
-<delete dir="bin"/>
-</target>
-<target depends="init" name="build">
-<echo message="${ant.project.name}: ${ant.file}"/>
-<javac destdir="bin">
-<!--
-<compilerarg value="-Xlint:unchecked"/>
--->
-<compilerarg value="-g:source,lines,vars"/>
-<src path="source"/>
-<!--exclude name="panoply/policy/"/-->
-<classpath refid="project.classpath"/>
-</javac>
-</target>
+	<path id="project.classpath">
+	<pathelement location="bin"/>
+	<pathelement location="jars/bcprov-jdk15-125.jar"/>
+	<pathelement location="jars/placelab.jar"/>
+	<pathelement location="jars/libreadline.jar"/>
+	<pathelement location="jars/jid3lib-0.5.4.jar"/>
+	<pathelement location="/usr/local/lib/pl-5.6.17/lib/jpl.jar"/>
+	<pathelement location="/usr/local/placelab-linux/lib/RXTXcomm.jar"/>
+	</path>
+	
+	<target name="init">
+		<mkdir dir="bin"/>
+		<property name="panoply.jar.file" value="panoply.jar"/>
+		<property name="panoply.jar.path" value="./bin/${panoply.jar.file}"/>
+	</target>
+	
+	<target name="clean">
+	<delete dir="bin"/>
+	</target>
+
+    <!-- build: compile  -->
+	<target depends="init" name="build">
+		<echo message="${ant.project.name}: ${ant.file}"/>
+		<javac destdir="bin">
+		<!--
+		<compilerarg value="-Xlint:unchecked"/>
+		-->
+		<compilerarg value="-g:source,lines,vars"/>
+		<src path="source"/>
+		<!--exclude name="panoply/policy/"/-->
+		<classpath refid="project.classpath"/>
+		</javac>
+	</target>
+	
+    <!-- jar: Build a jar file  -->	
+	<target name="jar" depends="build"
+        description="Build the jar file.">
+	    <delete file="${panoply.jar.path}"/>
+  		<jar basedir="bin" excludes="*.txt,*.bat,*.xml,*.sh,${panoply.jar.file}" 
+  			jarfile="${panoply.jar.path}" />
+	</target>
+	
+    <!-- run: Run panoply without wireless --> 	
+	<target name="run" depends="build"
+        description="Run panoply without wireless.">
+	    <java classname="panoply.sphere.Sphere" fork="yes"
+	        maxmemory="500M" error="panoply.err">
+			<classpath refid="project.classpath"/>
+	        <assertions>
+	          <enable/>
+	        </assertions>
+			<arg value="-server"/>
+	    </java>
+	</target>
+	
 </project>
