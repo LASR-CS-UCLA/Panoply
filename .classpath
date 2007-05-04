@@ -7,6 +7,6 @@
 	<classpathentry kind="lib" path="jars/libreadline.jar"/>
 	<classpathentry kind="lib" path="jars/placelab.jar"/>
 	<classpathentry kind="lib" path="jars/RXTXcomm.jar"/>
-	<classpathentry kind="lib" path="/usr/local/lib/pl-5.6.16/lib/jpl.jar"/>
+	<classpathentry kind="lib" path="/usr/local/lib/pl-5.6.17/lib/jpl.jar"/>
 	<classpathentry kind="output" path="bin"/>
 </classpath>
