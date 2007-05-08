@@ -315,3 +315,13 @@ initialize :-
 	not(predicate_property(doorOpen(V1),number_of_clauses(N))) ->
 		(not(predicate_property(doorOpen(V1),dynamic)) ->
 			dynamic(doorOpen/1)).
+
+initialize :-
+	not(predicate_property(networkApp(V1),number_of_clauses(N))) ->
+		(not(predicate_property(networkApp(V1),dynamic)) ->
+			dynamic(networkApp/1)).
+
+initialize :-
+	not(predicate_property(running(V1),number_of_clauses(N))) ->
+		(not(predicate_property(running(V1),dynamic)) ->
+			dynamic(running/1)).
