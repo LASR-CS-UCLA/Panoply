@@ -21,8 +21,8 @@ public class Constants
     public static final String SPHEREVAR = "SphereName";
     public static final int startUniqueRequestIDCount = 0;
     public static final int startUniqueOfferIDCount = 0;
-    public static final long NEGREMOTETIMEOUT = (Sphere.SOCKET_TIMEOUT + 5000)/1000;   // 30 seconds
-    public static final long NEGLOCALTIMEOUT = 20;   // 15 seconds
+    public static final long NEGREMOTETIMEOUT = (Sphere.SOCKET_TIMEOUT + 10000)/1000;   // 35 seconds
+    public static final long NEGLOCALTIMEOUT = 25;   // 25 seconds
     
     public static String getIDType(int val)
     {
