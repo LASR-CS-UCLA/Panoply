@@ -7,7 +7,10 @@ import panoply.sphere.SphereApp;
 import panoply.utils.debug.Debug;
 
 public class ApplicationLoader {	
-	public static SphereApp launchApplication(String appName) {
+    public static SphereApp launchApplication(String appName) {
+        return launchApplication(appName,new Object[0]);
+    }
+	public static SphereApp launchApplication(String appName, Object args[]) {
 		String strarr[] = new String[1];
 		SphereApp sa = null;
 		if(Debug.on)Debug.println("ApplicationLoader",Debug.WARNING,"trying to launch " + appName);
@@ -20,9 +23,22 @@ public class ApplicationLoader {
 			fargs[0] = foo; // empty string array
 			Class appclass = Class.forName(appName);
 			int lims[] = SphereApp.limits.get(appName);
-			System.out.println(appName+ ":" + lims);
-			if(lims==null || lims[1] < lims[0])
-				sa = (SphereApp) appclass.newInstance();
+			
+            
+			if(lims==null || lims[1] < lims[0]) {
+			    Class argClasses[] = new Class[args.length];
+                for(int i  = 0 ; i<args.length;i++) 
+                    argClasses[i] = args.getClass();
+                try {
+                sa = (SphereApp) appclass.getConstructor(argClasses).newInstance(args);
+                } catch (NoSuchMethodException nsme) {
+                    if(Debug.on) Debug.println("ApplicationLoader",Debug.ERROR,"Cannot find constructor specified with classes: ");
+                    for(int i  = 0 ; i<args.length;i++) 
+                        if(Debug.on) Debug.println("ApplicationLoader",Debug.ERROR,argClasses[i].toString());
+                } catch (InvocationTargetException ite) {
+                    if(Debug.on) Debug.println("ApplicationLoader",Debug.ERROR,"Invocation target exception launching constructor");
+                }
+            }
 			else
 				if(Debug.on) Debug.println("ApplicationLoader",Debug.WARNING,"Not launching application as app limit would be exceeded");
 			//SphereApp.
