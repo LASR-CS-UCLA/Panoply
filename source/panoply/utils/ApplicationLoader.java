@@ -27,8 +27,8 @@ public class ApplicationLoader {
             
 			if(lims==null || lims[1] < lims[0]) {
 			    Class argClasses[] = new Class[args.length];
-                for(int i  = 0 ; i<args.length;i++) 
-                    argClasses[i] = args.getClass();
+                for(int i  = 0 ; i<args.length;i++)
+                    argClasses[i] = args[i].getClass();
                 try {
                 sa = (SphereApp) appclass.getConstructor(argClasses).newInstance(args);
                 } catch (NoSuchMethodException nsme) {
