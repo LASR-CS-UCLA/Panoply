@@ -8,7 +8,10 @@ SOURCES = $(wildcard *.c)
 OBJS = $(subst .c,.o,$(SOURCES))
 TARGETS = libwificontroller.so libifcontroller.so
 
-INCLUDES =  -I /usr/src/linux/include/ -I $(JAVA_HOME)/include -I $(JAVA_HOME)/include/linux
+#INCLUDES =  -I $(JAVA_HOME)/include -I $(JAVA_HOME)/include/linux -I /usr/src/redhat/BUILD/kernel-2.6.17/linux-2.6.17.i686-panoply/include/linux/
+
+INCLUDES =  -I /usr/src/linux/include/ -I /usr/src/redhat/BUILD/kernel-2.6.17/linux-2.6.17.i686-panoply/include -I $(JAVA_HOME)/include -I $(JAVA_HOME)/include/linux 
+
 LIBS = -L/usr/local/lib -lpcap  -lpthread 
 CCOPT=  -O2  -Wall #-ggdb -g3 # -DDEBUG #-Weffc++
 CFLAGS = $(CCOPT) $(GLIBCFIX) $(INCLUDES) -include /usr/include/errno.h
