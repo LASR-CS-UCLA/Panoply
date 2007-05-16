@@ -53,7 +53,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	public final static String EVENT_STATE_LOG_FILE_TAG = "eslf";
 	
 	public final static String TIMESTAMP_COMPONENT_NAME = "Timestamp";	
-	public final static String ANA_COMPONENT_NAME = "Analyzer Event Type";	
+	public final static String ANA_EVT_TYPE_COMPONENT_NAME = "Analyzer Event Type";	
 	public final static String STATUS_COMPONENT_NAME = "Status";	
 	public final static String UID_COMPONENT_NAME= "User ID";	
 	public final static String SID_COMPONENT_NAME = "Self ID";	
@@ -107,7 +107,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		return DEFAULT_COMPONENT_IDXS;
 	}
 	
-	public String[] getComponentNames(int[] componentidxs){
+	public static String[] getComponentNames(int[] componentidxs){
 		String[] result = new String[componentidxs.length];
 		for (int i=0; i<componentidxs.length; i++){
 			result[i] = getComponentName(componentidxs[i]);
@@ -127,7 +127,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 			return	TIMESTAMP_COMPONENT_NAME;
 			
 		case ANA_EVT_TYPE_COMPONENT_IDX:
-			return ANA_COMPONENT_NAME;
+			return ANA_EVT_TYPE_COMPONENT_NAME;
 			
 		case STATUS_COMPONENT_IDX:
 			return STATUS_COMPONENT_NAME;
