@@ -29,8 +29,6 @@ import java.rmi.dgc.VMID;
 import java.nio.channels.*;
 
 
-
-
 import analyzer.*;
 import analyzer.event.AnalyzerEvent;
 import analyzer.event.AnalyzerEventType;
@@ -102,7 +100,13 @@ public class TraceLogger implements Runnable {
 	private static long numOfLogEntryWrittenInCurrentPart = 0;
 	private static long numOfRelEntryWrittenInCurrentPart = 0;
 	
+	// not synchronized
 	protected static HashMap <String, Object> relatedVMID = new HashMap<String, Object>();
+	
+	// synchronized hashtable contained the last analyzer event created by each thread
+	// key = thread ID
+	// value = the analyzer event
+	protected static Hashtable<Long, AnalyzerEvent> lastAnalyzerEventLogged = new Hashtable<Long, AnalyzerEvent>();
     
 	private static PriorityBlockingQueue eventQueue = null; //incoming event queue
     private static Thread tgThread = null;						// thread for this class
@@ -385,6 +389,7 @@ public class TraceLogger implements Runnable {
     			logentry.subIndex = numOfLogEntryWrittenInCurrentPart;
     			logentry.print(outputLogFile);
     			outputLogFile.flush();
+    			lastAnalyzerEventLogged.put(new Long(Thread.currentThread().getId()), event);
     			
     			numOfLogEntryWrittenInCurrentPart++;	// subtotal
     			traceHeader.numEntryWrittenBefore++;	// total
@@ -407,6 +412,16 @@ public class TraceLogger implements Runnable {
         	}	// sync
     	}	// if
     	return objectState;
+    }
+    
+    /**
+     * syncronized
+     * 
+     * @return the last analyzer event is logged (created) by the same calling thread)
+     * 
+     */
+    public static AnalyzerEvent getLastAnalyzerEventLoggedByThread(){
+    	return lastAnalyzerEventLogged.get(new Long(Thread.currentThread().getId()));
     }
 	
 

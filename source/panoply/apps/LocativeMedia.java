@@ -34,6 +34,8 @@ import java.util.Hashtable;
 import java.util.Random;
 import java.util.StringTokenizer;
 import java.util.Vector;
+import analyzer.*;
+import panoply.apps.analyzer.*;
 import panoply.event.*;
 import panoply.network.Network;
 import panoply.sphere.SphereApp;
@@ -679,13 +681,42 @@ public class LocativeMedia extends SphereApp implements Runnable {
 			actionpanel.repaint();
 			physlocationname = locinfo[0];
 			SphereID temp = knownspheres.elementAt(idx);
-			sendMyEventAndFlush(new DirectedEvent(new StateEvent("*", "LMV"),
-					temp.getPath()));
-			DirectedEvent de = new DirectedEvent(new StateEvent("loc:" + path
-					+ locinfo[0], "LM"), temp.getPath());
-			sendMyEventAndFlush(de);
+			
+			DirectedEvent directedevt = createDirectedEvent("*", "LMV", temp.getPath(), evt);			
+			sendMyEventAndFlush(directedevt);
+			
+			directedevt = createDirectedEvent("loc:" + path
+					+ locinfo[0], "LM", temp.getPath(), evt);			
+			sendMyEventAndFlush(directedevt);
 			needsUpdate = false;
 		}
+	}
+	
+	/**
+	 * Wrappper method to create a directed event (with option to log for Analyzer)
+	 * It will create a StateEvent wrapped inside a direted event 
+	 * 
+	 * @param key: to create StateEvent
+	 * @param ns: to create StateEvent
+	 * @param path: to create DirectedEvent
+	 * @param conditionEvent: what cause the StateEvent
+	 * @return the directed event
+	 * 
+	 */
+	protected DirectedEvent createDirectedEvent(String key, String ns, SphereID[] path, 
+									AnalyzerObject conditionEvent){
+		StateEvent stateevt;
+		
+		if (ns==null) stateevt = new StateEvent(key);
+		else stateevt = new StateEvent(key, ns);
+		DirectedEvent directedevt = new DirectedEvent(stateevt, path);
+		
+		if (PanoplyLogger.on) {
+			PanoplyLogger.logPanoplyObjectCreated(stateevt, this, conditionEvent);
+			PanoplyLogger.logPanoplyObjectCreated(directedevt, this, stateevt);
+		}
+		
+		return directedevt;
 	}
 
 	/**
@@ -723,8 +754,7 @@ public class LocativeMedia extends SphereApp implements Runnable {
 								+ " is a team member -- getting PlayerName");
 					if (!teammembers.contains(id))
 						teammembers.add(id);
-					DirectedEvent de = new DirectedEvent(new StateEvent(
-							"PlayerName", "LMV"), id.getPath());
+					DirectedEvent de = createDirectedEvent("PlayerName", "LMV", id.getPath(), evt);
 					sendMyEventAndFlush(de);
 					// See if we need info!
 					if (!hasInfra) { // we're in ad hoc mode and found a
@@ -733,8 +763,7 @@ public class LocativeMedia extends SphereApp implements Runnable {
 						hasmediaserver = true;
 						justgotmediaserver = true;
 						SphereID temp = knownspheres.elementAt(knownspheres.indexOf(id));
-						de = new DirectedEvent(new StateEvent("*", "LMV"),
-								temp.getPath());
+						de = createDirectedEvent("*", "LMV",temp.getPath(), evt);
 						sendMyEventAndFlush(de);
 						// do we have a Location update request queued?
 						// if(needLocUpdate);
@@ -746,8 +775,7 @@ public class LocativeMedia extends SphereApp implements Runnable {
 					// sendMyEventAndFlush (de);
 				}
 			}
-			DirectedEvent de = new DirectedEvent(new StateEvent("SphereType"),
-					id.getPath());
+			DirectedEvent de = createDirectedEvent("SphereType", null,	id.getPath(), evt);
 			sendMyEventAndFlush(de);
 		} else if (evt.getSubTypeVal() == EventSubType.UNREGISTER) {
 			if (Debug.on)
@@ -831,8 +859,7 @@ public class LocativeMedia extends SphereApp implements Runnable {
 					knownspheres.add(sid);
 					System.out.println("Request SphereClass along path "
 							+ newpath);
-					de = new DirectedEvent(new StateEvent("SphereType"),
-							newpath);
+					de = createDirectedEvent("SphereType" , null, newpath, null);
 					sendMyEventAndFlush(de);
 				}
 			}
@@ -909,8 +936,7 @@ public class LocativeMedia extends SphereApp implements Runnable {
 					hasmediaserver = true;
 					justgotmediaserver = true;
 					SphereID temp = knownspheres.elementAt(knownspheres.indexOf(evt.eventproducer));
-					de = new DirectedEvent(new StateEvent("*", "LMV"),
-							temp.getPath());
+					de = createDirectedEvent("*", "LMV", temp.getPath(), evt);
 					sendMyEventAndFlush(de);
 				}
 				// refresh location info
@@ -921,8 +947,7 @@ public class LocativeMedia extends SphereApp implements Runnable {
 							+ " indexed by " + mediasphere);
 					for (int i = 0; i < temp.getPath().length; i++)
 						System.out.println(temp.getPath()[i].getFullname());
-					de = new DirectedEvent(new StateEvent("loc:"
-							+ currloc.getFullname(), "LM"), temp.getPath());
+					de = createDirectedEvent("loc:" + currloc.getFullname(), "LM", temp.getPath(), evt);
 					sendMyEventAndFlush(de);
 					// }
 				}
@@ -1307,8 +1332,16 @@ public class LocativeMedia extends SphereApp implements Runnable {
 				if (var.charAt(0) > 'A') { // FIX: if variable starts with a
 											// cap, it's a social variable
 					SphereID[] path = ((SphereID) (knownspheres.elementAt(knownspheres.indexOf(mediasphere.elementAt(0))))).getPath();
-					sendMyEventAndFlush(new DirectedEvent(new StateEvent(
-							new String[] { var, val, "LMV" }), path));
+					
+					if (PanoplyLogger.on){
+						sendMyEventAndFlush((DirectedEvent)PanoplyLogger.logPanoplyObjectCreated(
+								new DirectedEvent(
+								(StateEvent)PanoplyLogger.logPanoplyObjectCreated(new StateEvent(new String[] { var, val, "LMV" }), this, null), path),
+								this, PanoplyLogger.getLastAnalyzerEventLoggedByThread()));
+					} else {					
+						sendMyEventAndFlush(new DirectedEvent(new StateEvent(
+								new String[] { var, val, "LMV" }), path));
+					}
 				}
 			variables.put(var, val);
 			System.out.println("Setting " + var + " to " + val);
