@@ -2,9 +2,12 @@
 
 cd ../../
 
-test=`date +%F-%s`
-mkdir party-log/$test
-mv Log party-log/$test/house
-mv loc1/Log party-log/$test/room1
-mv loc2/Log party-log/$test/room2
-mv loc3/Log party-log/$test/room3
+trial=`date +%F-%s`
+
+mkdir party-log/$trial
+mv Log party-log/$trial/house
+mv loc1/Log party-log/$trial/room1
+mv loc2/Log party-log/$trial/room2
+mv loc3/Log party-log/$trial/room3
+
+scp -r party-log/$trial valve:~/party-log/
