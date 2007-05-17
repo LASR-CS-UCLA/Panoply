@@ -601,6 +601,7 @@ public class PanoplyLogger {
 			Object createdObject, Object creatorObject,
 			AnalyzerObject conditionEvent) {
 		
+		/*
 		if (conditionEvent!=null){
 			if (conditionEvent.getAnalyzerObjectState()==null){
 				System.out.println("**********");
@@ -608,6 +609,7 @@ public class PanoplyLogger {
 			}
 				
 		}
+		*/
 		
 		return logPanoplyEvent(
 				PanoplyAnalyzerEventTypes.PANOPLY_OBJECT_CREATION, // analyzerEventInterface
