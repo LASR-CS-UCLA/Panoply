@@ -10,6 +10,7 @@ package panoply.apps;
 import java.util.Hashtable;
 import java.util.Vector;
 
+import panoply.apps.analyzer.PanoplyLogger;
 import panoply.event.*;
 import panoply.sphere.SphereApp;
 import panoply.sphere.SphereHandle;
@@ -101,14 +102,37 @@ public class TestApp extends SphereApp  {
                             newpath[path.length] = relations[0][i].getSphereid();
                         
                             MembershipQueryEvent mqe = new MembershipQueryEvent();
-                            
+
+                    		if (PanoplyLogger.on) {
+                    			PanoplyLogger.logPanoplyObjectCreated(mqe, this, evt);
+                    		}
+                    		
                             DirectedEvent de = new DirectedEvent(mqe, newpath);
                             
+                    		if (PanoplyLogger.on) {
+                    			PanoplyLogger.logPanoplyObjectCreated(de, this, PanoplyLogger.getLastAnalyzerEventLoggedByThread());
+                    		}                            
                            
                             visited.add(relations[0][i].getSphereid());
                             sendMyEventAndFlush (de);
-                            de = new DirectedEvent(new StateEvent("SphereClass"),newpath);
+
+        					if (PanoplyLogger.on){
+        						de = (DirectedEvent) PanoplyLogger.logPanoplyObjectCreated(
+        								new DirectedEvent(
+        									(StateEvent) PanoplyLogger.logPanoplyObjectCreated(
+        											new StateEvent("SphereClass"),
+        											this,
+        											evt
+        									), 
+        									newpath
+        								), 
+        								this, 
+        								PanoplyLogger.getLastAnalyzerEventLoggedByThread());
+        					} else {
+        						de = new DirectedEvent(new StateEvent("SphereClass"),newpath);
+                        	}
                             sendMyEventAndFlush (de);
+                            
                             txreq++;
                         }
                     }

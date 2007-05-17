@@ -290,9 +290,15 @@ public class LocoSocialLock extends panoply.sphere.SphereApp implements Runnable
 	
 	protected void sendLockUpdateEvent(String location) {
 		LockUpdateEvent LUE = new LockUpdateEvent(location);
+		if (PanoplyLogger.on) {
+			PanoplyLogger.logPanoplyObjectCreated(LUE, this, null);
+		}
 		System.out.println("Sending location "  + location);
 		System.out.println(pathToSS);
-		DirectedEvent de = new DirectedEvent(LUE,pathToSS);;
+		DirectedEvent de = new DirectedEvent(LUE,pathToSS);
+		if (PanoplyLogger.on) {
+			PanoplyLogger.logPanoplyObjectCreated(de, this, LUE);
+		}
 		sendMyEvent(de);
 	}
 	

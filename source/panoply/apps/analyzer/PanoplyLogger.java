@@ -102,6 +102,16 @@ public class PanoplyLogger {
 							tracefiletag));
 		}
 	}
+    
+    /**
+     * syncronized
+     * 
+     * @return the last panoply analyzer event is logged (created) by the same calling thread)
+     * 
+     */
+    public static PanoplyAnalyzerEvent getLastAnalyzerEventLoggedByThread(){
+    	return (PanoplyAnalyzerEvent) TraceLogger.getLastAnalyzerEventLoggedByThread();
+    }
 
 	/**
 	 * Log a PanoplyEvent to be forwarded - the sender is NOT the creator Thread
@@ -583,7 +593,8 @@ public class PanoplyLogger {
 	 */
 	static public PanoplyAnalyzerEvent logPanoplyObjectCreated(
 			Object createdObject) {
-		return logPanoplyObjectCreated(createdObject, null, null);
+		logPanoplyObjectCreated(createdObject, null, null);
+		return getLastAnalyzerEventLoggedByThread();
 	}
 
 	/**
@@ -597,7 +608,7 @@ public class PanoplyLogger {
 	 *            the event conditionEvent that cause/trigger this creation
 	 * @return
 	 */
-	static public PanoplyAnalyzerEvent logPanoplyObjectCreated(
+	static public Object logPanoplyObjectCreated(
 			Object createdObject, Object creatorObject,
 			AnalyzerObject conditionEvent) {
 		

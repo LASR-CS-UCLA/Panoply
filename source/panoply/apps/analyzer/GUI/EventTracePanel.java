@@ -75,7 +75,9 @@ public class EventTracePanel extends EventTreePanel{
 					} else if (!processedobjlst.contains(realcondobj)){
 						processedobjlst.add(realcondobj);
 						if (realcondobj instanceof AnalyzerEvent){
-							AnalyzerEvent condevent = (AnalyzerEvent)realcondobj;
+							
+							/*
+							AnalyzerEvent condevent = (AnalyzerEvent)realcondobj;							
 							if (!condevent.isContainedPreCond() || 
 									(condevent.getPreCondEventList().size()==1)){
 								addObjectRecursively(condevent, processedobjlst, topobjlst, treeModel, curnode);
@@ -86,11 +88,21 @@ public class EventTracePanel extends EventTreePanel{
 									
 								topobjlst.add(condevent);
 							}
+							*/
+							addObjectRecursively(realcondobj, processedobjlst, topobjlst, treeModel, curnode);
+							
 						} else{
 							// condition object is not a real analyzer event, it could be some object
 							// System.out.println("Cond obj is not type AnalyzerEvent " + realcondobj);
 							addObjectRecursively(realcondobj, processedobjlst, topobjlst, treeModel, curnode);							
 						}
+					} else {
+						// seen this condobj before --> multiple obj are caused by this guy
+						// show the fake node here since the real node already added 
+						
+						DefaultMutableTreeNode fakechildnode = new DefaultMutableTreeNode();
+						fakechildnode.setUserObject(new ToStringWrapper("REP ** " + realcondobj.getDisplayTitle(), realcondobj));						
+						treeModel.insertNodeInto(fakechildnode, curnode, curnode.getChildCount());						
 					}
 				} // for
 			} // if event contained precondition
