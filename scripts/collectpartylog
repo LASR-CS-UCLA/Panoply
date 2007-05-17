@@ -1,0 +1,10 @@
+#!/bin/sh -v
+
+cd ../../
+
+test=`date +%F-%s`
+mkdir party-log/$test
+mv Log party-log/$test/house
+mv loc1/Log party-log/$test/room1
+mv loc2/Log party-log/$test/room2
+mv loc3/Log party-log/$test/room3

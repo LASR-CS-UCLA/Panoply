@@ -1,0 +1,6 @@
+#!/bin/sh -v
+cd ../../
+rm -rf Log/*
+rm -rf loc1/Log/*     
+rm -rf loc2/Log/*
+rm -rf loc3/Log/*
