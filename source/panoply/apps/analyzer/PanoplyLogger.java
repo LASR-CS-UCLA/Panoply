@@ -600,6 +600,15 @@ public class PanoplyLogger {
 	static public PanoplyAnalyzerEvent logPanoplyObjectCreated(
 			Object createdObject, Object creatorObject,
 			AnalyzerObject conditionEvent) {
+		
+		if (conditionEvent!=null){
+			if (conditionEvent.getAnalyzerObjectState()==null){
+				System.out.println("**********");
+				Thread.dumpStack();
+			}
+				
+		}
+		
 		return logPanoplyEvent(
 				PanoplyAnalyzerEventTypes.PANOPLY_OBJECT_CREATION, // analyzerEventInterface
 				DefaultStatelessAnalyzerObject.createAnalyzerObject(creatorObject), // creator

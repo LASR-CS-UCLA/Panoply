@@ -231,10 +231,12 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
 		sb.append(conditionObject.getAnalyzerObjectType());
 		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
+		
 		sb.append(AnalyzerEvent.PRE_COND_UID_TAG);
 		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
 		sb.append(conditionObject.getAnalyzerObjectID());
 		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
+		
 		if (state!=null) {
 			sb.append(AnalyzerEvent.STATE_OPEN_TAG);
 			sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
