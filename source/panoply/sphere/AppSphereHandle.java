@@ -121,6 +121,12 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
     //Queue an outbound event for this sphere
     public void queueEvent(Event event) {  
         assert(queuedevents!=null);
+        if(event.getTypeVal() == EventType.DIRECTED)
+        {
+            Event embeddedEvent = (Event) event.getAttachment();
+            embeddedEvent.eventproducer = app.getAppID();
+            event.setAttachment(embeddedEvent);
+        }
 		event.eventproducer = app.getAppID();  
     	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved (event, this);
         queuedevents.offer(event);
