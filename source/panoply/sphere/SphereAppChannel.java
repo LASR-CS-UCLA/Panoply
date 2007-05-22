@@ -77,7 +77,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
                     
 					
                     // Intercept events for policy mediation
-					if(Debug.on) Debug.println("SphereAppChannel",Debug.WARNING,"Sending event to policy for eval " + evt);
+					if(Debug.on) Debug.println("SphereAppChannel",Debug.WARNING,"Sending event from " + evt.eventproducer + " to policy for eval " + evt);
                     PolicyEvent pe = new PolicyEvent(new EventSubType(EventSubType.QUERY));
                     Vector pq = new Vector(2,0);
                     pq.addElement(appsid);
