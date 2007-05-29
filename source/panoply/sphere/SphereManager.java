@@ -139,6 +139,14 @@ public class SphereManager extends EventReceiver implements Runnable {
 		Measurements.sphereUp = System.currentTimeMillis();
 		//set up my local handle
 		spheremanager = this;
+        if(SpherePrefs.getProperty("RunLocalizationMeasurements") != null)
+        {
+            if(SpherePrefs.getProperty("RunLocalizationMeasurements").equals("yes"))
+            {
+                System.out.println("Starting Localization Accuracy Measurements");
+                semanticlocationmapper.measureLocalization();
+            }
+        }
 	}
 	
 	public String[] extractSphereInterest(SphereHandle sh) {
