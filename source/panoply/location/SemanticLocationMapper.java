@@ -1,6 +1,11 @@
 package panoply.location;
 
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
 
 import java.lang.Exception;
 import java.lang.Double;
@@ -13,6 +18,7 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.AbstractMap;
 import java.util.HashMap;
 import java.util.Hashtable;
+import java.util.StringTokenizer;
 import java.util.TreeMap;
 import java.util.Vector;
 
@@ -35,6 +41,17 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	final static String ERROR_MSG_NO_DEFINED_DB = "Pleade define a default DB name in the property file "+DefaultDBStringTag;
 	final static String ERROR_MSG_NO_DEFINED_DBDIR = "Pleade define a default DB Dir name in the property file";
 
+    ////////  ----- ONLY for LOCALIZATION TESTS ----- ////////
+    static final int readingsPerEvent = 100;
+    static int ecount = 0;
+    static int totalCount = 0;
+    static String checkingLocation;
+    static String determinedLocation;
+    static Vector locationUpdates = new Vector(0,1);
+    static int correctLocation = 0;
+    static int maxCount = 0;
+    ////////  ----- DONE LOCALIZATION TESTS ----- ////////
+    
 	boolean assertionsEnabled;
 
 	// Database db;
@@ -441,7 +458,29 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 			PanoplyAnalyzerEvent anaEvent = null;
 			if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventProcessing(event, this);
 			if(event.getTypeVal() == EventType.EXTERNAL) {
-				bm = (BeaconMeasurement) event.getAttachment();
+                Object atch = event.getAttachment();
+                if(atch instanceof String[])
+                {
+                    String[] readings = (String[]) atch;
+                    bm = new BeaconMeasurement(System.currentTimeMillis());
+                    for(int i=0;i<readings.length;i++)
+                    {
+                        java.util.StringTokenizer rst = new java.util.StringTokenizer(readings[i]," \t");
+                        if(rst.hasMoreTokens())
+                        {
+                            rst.nextToken();
+                            String bssid = rst.nextToken().trim();
+                            rst.nextToken();
+                            int rssi = Integer.parseInt(rst.nextToken().trim());
+                            String ssid = rst.nextToken().trim();
+                            WiFiReading wfr = new WiFiReading(bssid,ssid,rssi,false,true);
+                            bm.addReading(wfr);
+                        }
+                    }
+                }
+                else if(atch instanceof BeaconMeasurement)
+                    bm = (BeaconMeasurement) atch;
+				//bm = (BeaconMeasurement) event.getAttachment();
 				if (Debug.on && bm == null)
 					Debug.println(ModuleName, Debug.WARNING,
 								  "BeaconMeasurement is null. "
@@ -552,6 +591,189 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		}
 	}
 	
+
+    public void measureLocalization()
+    {
+        String path = "/home/vrama/Panoply-localization/";
+        File tracedir = new File(path);
+        if(tracedir.isDirectory())
+        {
+            File[] files = tracedir.listFiles();
+            for(int chunkiness = 1; chunkiness <= 10;chunkiness++)
+            {
+                ViewPoint.chunkiness = chunkiness;
+                double fuzzMax = 50.0/chunkiness;;
+                for(int fuzziness = 1; fuzziness <= (int)fuzzMax;fuzziness++)
+                {
+                    ViewPoint.fuzziness = fuzziness;
+                    int sentCount = 0;
+                    for(int i=0;i<files.length;i++)
+                    {
+                        String fname = files[i].getAbsolutePath();
+                        if(fname.endsWith(".trace"))
+                        {
+                            String filename = files[i].getName();
+                            StringTokenizer st = new StringTokenizer(filename,"-");
+                            int x = Integer.parseInt(st.nextToken());
+                            int y = Integer.parseInt(st.nextToken());
+                            System.out.println("Starting localization test for (" + x + "," + y + ")");
+                            String tok = st.nextToken();
+                            StringTokenizer st1 = new StringTokenizer(tok,".");
+                            String locID = st1.nextToken();
+                            if(!(locID.endsWith("A") || locID.endsWith("D") || locID.endsWith("E")))
+                                checkingLocation = "TheVoid";
+                            else
+                                checkingLocation = locID;
+                            try{
+                                sentCount = parseBeaconTraceFileAndSendExternalEvent(fname);
+                            } catch(FileNotFoundException fnfe) {} catch(IOException ioe) {}
+                            while(true)
+                            {
+                                if(ecount == sentCount)
+                                    break;
+                            }
+                            Vector newLocs = new Vector(0,1);
+                            Vector newLocCounts = new Vector(0,1);
+                            for(int j=0;j<locationUpdates.size();j++)
+                            {
+                                String loc = locationUpdates.elementAt(j).toString();
+                                boolean found = false;
+                                for(int k=0;k<newLocs.size();k++)
+                                {
+                                    String newloc = newLocs.elementAt(k).toString();
+                                    if(newloc.equals(loc))
+                                    {
+                                        int lc = Integer.parseInt(newLocCounts.elementAt(k).toString());
+                                        newLocCounts.setElementAt(lc+1,k);
+                                        found = true;
+                                        break;
+                                    }
+                                }
+                                if(!found)
+                                {
+                                    newLocs.addElement(loc);
+                                    newLocCounts.addElement(1);
+                                }
+                            }
+                            int max;
+                            if(newLocCounts.size() == 0)
+                            {
+                                determinedLocation = "TheVoid";
+                                max = 0;
+                            }
+                            else
+                            {
+                                max = Integer.parseInt(newLocCounts.elementAt(0).toString());
+                                determinedLocation = newLocs.elementAt(0).toString();
+                            }
+                            for(int j=0;j<newLocCounts.size();j++)
+                            {
+                                int lc = Integer.parseInt(newLocCounts.elementAt(j).toString());
+                                if(max < lc)
+                                {
+                                    max = lc;
+                                    determinedLocation = newLocs.elementAt(j).toString();
+                                }
+                            }
+                            try{
+                                File f = new File("localization_tests/c" + ViewPoint.chunkiness +
+                                        "f" + ViewPoint.fuzziness);
+                                if(!f.exists())
+                                    f.createNewFile();
+                                FileWriter fw = new FileWriter("localization_tests/c" + ViewPoint.chunkiness +
+                                        "f" + ViewPoint.fuzziness,true);
+                                fw.append(new String(x + " " + y + " " + checkingLocation + " " + 
+                                        determinedLocation + " " + max + " " + correctLocation + " " +
+                                        totalCount + "\n"));
+                                fw.close();
+                                
+                                // Reset the databases
+                                ecount = 0;
+                                resetWinnerSets();
+                            } catch(IOException ioe) {ioe.printStackTrace();}
+                        }
+                    }
+                }
+            }
+        }
+        System.exit(0);
+    }
+    
+    int parseBeaconTraceFileAndSendExternalEvent(String filename)
+    throws FileNotFoundException, IOException
+    {
+        FileReader fr = new FileReader(filename);
+        BufferedReader br = new BufferedReader(fr);
+        int sentCount = 0;
+        int count = 0;
+        long currTimestamp = -1;
+        Vector bms = new Vector(0,1);
+        BeaconMeasurement bm = new BeaconMeasurement(System.currentTimeMillis());
+        String readings = br.readLine();
+        WiFiReading wfr = null;
+        if(readings != null)
+        {
+            readings = readings.trim();
+            count++;
+            java.util.StringTokenizer rst = new java.util.StringTokenizer(readings," \t");
+            if(rst.hasMoreTokens())
+            {
+                currTimestamp = Long.parseLong(rst.nextToken());
+                String bssid = rst.nextToken().trim();
+                rst.nextToken();
+                int rssi = Integer.parseInt(rst.nextToken().trim());
+                String ssid = rst.nextToken().trim();
+                wfr = new WiFiReading(bssid,ssid,rssi,false,true);
+            }
+            while(true)
+            {
+                bm.addReading(wfr);
+                readings = br.readLine();
+                if(readings == null)
+                {
+                    bms.addElement(bm);
+                    break;
+                }
+                readings = readings.trim();
+                count++;
+                rst = new java.util.StringTokenizer(readings," \t");
+                if(rst.hasMoreTokens())
+                {
+                    long timestamp = Long.parseLong(rst.nextToken());
+                    if(currTimestamp != timestamp)
+                    {
+                        bms.addElement(bm);
+                        bm = new BeaconMeasurement(System.currentTimeMillis());
+                        currTimestamp = timestamp;
+                        //System.out.println("Sent out location estimation queries: " + count);
+                    }
+                    String bssid = rst.nextToken().trim();
+                    rst.nextToken();
+                    int rssi = Integer.parseInt(rst.nextToken().trim());
+                    String ssid = rst.nextToken().trim();
+                    wfr = new WiFiReading(bssid,ssid,rssi,false,true);
+                }
+            }
+        }
+        br.close();
+        fr.close();
+        int npack = bms.size();
+        //npack = 200;
+        for(int j=0;j<npack;j++)
+        {
+            BeaconMeasurement vbm = (BeaconMeasurement) bms.elementAt(j);
+            BeaconReading brs[] = vbm.getReadings();
+            synchronized (dbLock) {
+                for (int i=0; i<dbList.size();i++) {
+                    boolean spherestate = (defaultDatabaseIndex==i);
+                    estimateLocationAndSendEvent ((Database) dbList.get(i), brs, spherestate);
+                }
+            }
+            sentCount++;
+        }
+        return sentCount;
+    }
+    
 	/*
 	 * Not thread-safe
 	 */
@@ -603,6 +825,15 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		rotateInWinner(winner,adb);
 		winner = getWinner((String) incumbents.get(adb.databaseName),adb);
 
+        ecount++;
+        if(!(winner.equals("<init>")))
+        {
+            totalCount++;
+            locationUpdates.addElement(new String(winner));
+            if(winner.endsWith(checkingLocation))
+                correctLocation++;
+        }
+        
 		result[0] = winner;
 		result[1] = adb.lookupSSID(winner);
 		result[2] = adb.databaseName;
