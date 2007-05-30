@@ -110,6 +110,8 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
                         if(Debug.on) Debug.print(ModuleName, Debug.INFO, "Policy forced dropping event intended for app " + appsid);
                         continue;
                     }
+                    else
+                        if(Debug.on) Debug.print(ModuleName, Debug.INFO, "Policy permitted sending event to app " + appsid);
                     
                     long eventhash = evt.hashCode();
                     //this event is a duplicate, ignore
