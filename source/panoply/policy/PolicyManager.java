@@ -744,7 +744,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
             String dest = pevt.coreMessage().getDst();
             dest = oneNegThread().controller.removeApostrophes(dest);
             boolean rel = caller.controller.isRelation(pevt.coreMessage().getDst());
-            boolean rmrel = localSphereManager.relationmanager.isRelation(new SphereID(dest));
+            boolean rmrel = localSphereManager.relationmanager.isRelation(new SphereID(dest,true));
 			if(rel && !rmrel)
             {
                 oneNegThread().controller.updateRelationship(pevt.coreMessage().getDst(),-1,1);
