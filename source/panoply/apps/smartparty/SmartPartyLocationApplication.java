@@ -473,12 +473,25 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				//we don't handle REQUESTs
 				if(mediaSearchResponse.getSubTypeVal() !=EventSubType.RESPONSE) return;
 				
-				if(mediaSearchResponse.attachment.equals(currentSearchTitle)) {
-					
-					mediaSearchResponse.resetVisit();
-					
-					searchResults.add(SphereID.extractPath(mediaSearchResponse.getPath()));	
-				}
+                Object atch = mediaSearchResponse.getAttachment();
+                if(atch instanceof String)
+                {
+    				if(mediaSearchResponse.attachment.equals(currentSearchTitle)) {
+    					
+    					mediaSearchResponse.resetVisit();
+    					
+    					searchResults.add(SphereID.extractPath(mediaSearchResponse.getPath()));	
+    				}
+                }
+                else if(atch instanceof Vector)
+                {
+                    String title = ((Vector) atch).elementAt(0).toString();
+                    int size = (Integer)((Vector) atch).elementAt(1);
+                    if(title.equals(currentSearchTitle)) {
+                        mediaSearchResponse.resetVisit();
+                        searchResults.add(SphereID.extractPath(mediaSearchResponse.getPath())); 
+                    }
+                }
 	
 				
 			}
