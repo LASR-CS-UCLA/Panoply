@@ -33,6 +33,7 @@ import panoply.utils.Measurements;
 import panoply.utils.debug.*;
 
 import panoply.apps.analyzer.*;
+import panoply.apps.p2pfilesharing.SharedResource;
 
 
 
@@ -352,7 +353,19 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         {
             Event outEvt = new Event(new EventType(EventType.APPLICATION),new EventSubType(EventSubType.RESPONSE));
             outEvt.setUserType(SmartPartyConstants.mediaDelivery);
-		    String mediaDescriptor = evt.getAttachment().toString();
+            Object atch = evt.getAttachment();
+            String mediaDescriptor = "";
+            int offset = 0;
+            int length = -1;
+            if(atch instanceof String)
+                mediaDescriptor = evt.getAttachment().toString();
+            else if(atch instanceof SharedResource)
+            {
+                SharedResource sr = (SharedResource) evt.getAttachment();
+                mediaDescriptor = sr.getName();
+                offset = sr.getOffset();
+                length = sr.getLength();
+            }
             String media = mapDescToMedia(mediaDescriptor);
             if(media == null)
             {
@@ -373,7 +386,10 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                     try{
                         FileInputStream fis = new FileInputStream(media);
                         DataInputStream oind = new DataInputStream(fis);
+                        oind.skipBytes(offset);
                         int mediaLength = (int)((new File(media)).length());
+                        if(length >= 0)
+                            mediaLength = length;
 						evt.resetVisit();
 						//evt.dumpPath();
 						
@@ -442,6 +458,9 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
     
 	protected void handleMediaSearchEvent(Event evt) {
 		
+        // Added later by RAMA
+        if(evt.getSubTypeVal() != EventSubType.REQUEST)
+            return;
 		
 		Event response = processMediaSearch(evt);
 
@@ -465,7 +484,13 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 			response.setType(EventType.APPLICATION);
 			response.setSubType(EventSubType.RESPONSE);
 			response.setUserType(SmartPartyConstants.mediaSearch);
-			response.setAttachment(mediaTitle);
+            Vector v = new Vector(2,0);
+            v.addElement(mediaTitle);
+            String media = mapDescToMedia(mediaTitle);
+            int len = (int)((new File(media)).length());
+            v.addElement(len);
+			//response.setAttachment(mediaTitle);
+            response.setAttachment(v);
 			response.setScope(new TtlEventScope(1));
 			return response;
 		}
