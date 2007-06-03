@@ -486,7 +486,6 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                 else if(atch instanceof Vector)
                 {
                     String title = ((Vector) atch).elementAt(0).toString();
-                    int size = (Integer)((Vector) atch).elementAt(1);
                     if(title.equals(currentSearchTitle)) {
                         mediaSearchResponse.resetVisit();
                         searchResults.add(SphereID.extractPath(mediaSearchResponse.getPath())); 
