@@ -689,6 +689,11 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
                                 
                                 // Reset the databases
                                 ecount = 0;
+                                synchronized(dbLock) {
+                                    dbList = new Vector();
+                                    defaultDatabaseIndex = -1;
+                                    reloadDB(databaseDirName, defaultDBName);
+                                }
                                 resetWinnerSets();
                             } catch(IOException ioe) {ioe.printStackTrace();}
                         }
@@ -758,7 +763,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
         br.close();
         fr.close();
         int npack = bms.size();
-        //npack = 200;
+        //npack = 300;
         for(int j=0;j<npack;j++)
         {
             BeaconMeasurement vbm = (BeaconMeasurement) bms.elementAt(j);
@@ -766,6 +771,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
             synchronized (dbLock) {
                 for (int i=0; i<dbList.size();i++) {
                     boolean spherestate = (defaultDatabaseIndex==i);
+                    System.out.println("Sending beacon number: " + sentCount);
                     estimateLocationAndSendEvent ((Database) dbList.get(i), brs, spherestate);
                 }
             }
