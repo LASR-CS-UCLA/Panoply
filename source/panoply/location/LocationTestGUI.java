@@ -5,8 +5,14 @@ package panoply.location;
 
 import java.awt.Color;
 import java.awt.Graphics;
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.FileReader;
+import java.io.IOException;
 import java.util.Enumeration;
 import java.util.Hashtable;
+import java.util.StringTokenizer;
 
 import javax.swing.JFrame;
 
@@ -19,7 +25,7 @@ public class LocationTestGUI extends JFrame
     Color clist[] = {Color.BLACK, Color.BLUE, Color.RED, Color.GREEN, Color.ORANGE, Color.MAGENTA,
             Color.CYAN, Color.GRAY, Color.PINK, Color.YELLOW};
     Hashtable<String,Color> cassgn = new Hashtable<String,Color>();
-    String[][] map;
+    String[][] map = new String[12][9];
     Hashtable<String,int[]> boundingBox = new Hashtable<String,int[]>();
 
     public LocationTestGUI(String name)
@@ -73,7 +79,15 @@ public class LocationTestGUI extends JFrame
                 ymax = 8;
             for(int y=0;y<ymax;y++)
             {
-                g.setColor(cassgn.get(map[x][y]));
+                Object color;
+                if(map[x][y] == null)
+                    color = Color.BLACK;
+                else
+                    color = cassgn.get(map[x][y]);
+                if(color == null)
+                    g.setColor(Color.BLACK);
+                else
+                    g.setColor((Color)color);
                 g.fillArc(xtl+730-60*x,ytl+30+60*y,10,10,0,360);
             }
         }
@@ -174,6 +188,82 @@ public class LocationTestGUI extends JFrame
         paint(null);
     }
     
+    public static String[][] getMapFromFile(String[] locs, String[][] map, String filename)
+    throws IOException
+    {
+        FileReader fr = new FileReader(filename);
+        BufferedReader br = new BufferedReader(fr);
+        while(true)
+        {
+            String record = br.readLine();
+            if(record == null)
+                break;
+            record = record.trim();
+            StringTokenizer st = new StringTokenizer(record," ");
+            int x = Integer.parseInt(st.nextToken());
+            int y = Integer.parseInt(st.nextToken());
+            String trueLoc = st.nextToken();
+            String inferredLoc = st.nextToken();
+            for(int i=0;i<locs.length;i++)
+            {
+                if(inferredLoc.endsWith(locs[i]))
+                {
+                    map[x][y] = locs[i];
+                    break;
+                }
+            }
+        }
+        return map;
+    }
+    
+    public static File[] sortFiles(File[] f)
+    {
+        File newl[] = new File[f.length];
+        int count = 0;
+        for(int i=0;i<f.length;i++)
+        {
+            String nextFile = f[i].getName();
+            if(!(nextFile.startsWith("c")))
+                continue;
+            newl[count] = f[i];
+            count++;
+        }
+        f = new File[count];
+        for(int i=0;i<count;i++)
+            f[i] = newl[i];
+        int len = f.length;
+        for(int i=0;i<len;i++)
+        {
+            for(int j=0;j<len-i-1;j++)
+            {
+                String jname = f[j].getName();
+                StringTokenizer stj = new StringTokenizer(jname,"cf");
+                int jchu = Integer.parseInt(stj.nextToken().trim());
+                int jfuz = Integer.parseInt(stj.nextToken().trim());
+                String iname = f[j+1].getName();
+                StringTokenizer st = new StringTokenizer(iname,"cf");
+                int ichu = Integer.parseInt(st.nextToken().trim());
+                int ifuz = Integer.parseInt(st.nextToken().trim());
+                if(ichu == jchu)
+                {
+                    if(ifuz < jfuz)
+                    {
+                        File temp = f[j];
+                        f[j] = f[j+1];
+                        f[j+1] = temp;
+                    }
+                }
+                else if(ichu < jchu)
+                {
+                    File temp = f[j];
+                    f[j] = f[j+1];
+                    f[j+1] = temp;
+                }
+            }
+        }
+        return f;
+    }
+    
     /**
      * @param args
      */
@@ -182,23 +272,31 @@ public class LocationTestGUI extends JFrame
         LocationTestGUI ltg = new LocationTestGUI("Boelter3564");
         ltg.setSize(800,650);
         ltg.setVisible(true);
-        //ltg.paint(null);
-        String[] locs = {"TheVoid","LASR_A","LASR_B","LASR_C","LASR_D","LASR_E","LASR_F","LASR_L",
-                "LASR_M"};
+        String[] locs = {"TheVoid","LASR_A","LASR_B","LASR_C","LASR_D","LASR_E","LASR_F",
+                "LASR_L","LASR_M"};
         String[][] locMap = new String[12][9];
-        for(int x = 0;x<12;x++)
-            for(int y=0;y<9;y++)
-            {
-                if(x>=0 && x <= 4 && y >= 0 && y <= 4)
-                    locMap[x][y] = "LASR_A";
-                else if(x>=5 && x <= 8 && y >= 5 && y <= 8)
-                    locMap[x][y] = "LASR_D";
-                else if(x>=8 && x <= 11 && y >= 0 && y <= 4)
-                    locMap[x][y] = "LASR_E";
-                else
-                    locMap[x][y] = "TheVoid";
-            }
-        ltg.localize(locs,locMap);
+        File mapDir = new File("localization_tests/");
+        if(!(mapDir.isDirectory()))
+            return;
+        File[] mapFiles = mapDir.listFiles();
+        mapFiles = sortFiles(mapFiles);
+        for(int i=0;i<mapFiles.length;i++)
+        {
+            String nextFile = mapFiles[i].getName();
+            if(!(nextFile.startsWith("c")))
+                continue;
+            StringTokenizer st = new StringTokenizer(nextFile,"cf");
+            int chunkiness = Integer.parseInt(st.nextToken().trim());
+            int fuzziness = Integer.parseInt(st.nextToken().trim());
+            System.out.println("Localizing: " + chunkiness + "," + fuzziness);
+            try{
+                locMap = getMapFromFile(locs,locMap,"localization_tests/" + nextFile);
+            } catch(IOException ioe) {ioe.printStackTrace();}
+            ltg.localize(locs,locMap);
+            try{
+                Thread.sleep(2000);
+            } catch(InterruptedException ie) {ie.printStackTrace();}
+        }
         ltg.setBackground(Color.WHITE);
     }
 
