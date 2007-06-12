@@ -127,6 +127,20 @@ public class NegotiationMessage extends DefaultStatelessAnalyzerObject implement
         timestamp = System.currentTimeMillis();
     }
 
+    public Object clone()
+    {
+        NegotiationMessage newnm = new NegotiationMessage(sourceID,destinationID,messageType,messageSubType);
+        newnm.sidType = sidType;
+        newnm.didType = didType;
+        newnm.numEntries = numEntries;
+        newnm.entry = entry.clone();
+        newnm.entryID = entryID.clone();
+        newnm.entryReferral = entryReferral.clone();
+        newnm.extra = (Hashtable) extra.clone();
+        newnm.option = (Hashtable) option.clone();
+        return newnm;
+    }
+    
 	public int numberOfEntries()
 	{
 		return numEntries;
@@ -296,8 +310,29 @@ public class NegotiationMessage extends DefaultStatelessAnalyzerObject implement
 	public void flush()
 	{
 	    numEntries = 0;
+        entry = new String[MAX_ENTRIES];
+        entryID = new int[MAX_ENTRIES];
+        entryReferral = new int[MAX_ENTRIES];
+        extra = new Hashtable(MAX_SUPPORT);
+        option = new Hashtable(MAX_OPTIONS);
 	}
 	
+    public void clearEntry(int id)
+    {
+        extra.remove(Integer.toString(id));
+        option.remove(Integer.toString(id));
+        int count = 0;
+        while(entryID[count] != id)
+            count++;
+        for(int i=count;i<numEntries-1;i++)
+        {
+            entryID[i] = entryID[i+1];
+            entry[i] = entry[i+1];
+            entryReferral[i] = entryReferral[i+1];
+        }
+        numEntries--;
+    }
+    
 	public String toString()
 	{
         String s = "\n--------------------------\n";
