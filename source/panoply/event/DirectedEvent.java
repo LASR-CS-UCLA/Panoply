@@ -82,4 +82,13 @@ public class DirectedEvent extends Event {
         //evt.setUserType(userType);//set userType so we look for userType receivers
         return evt;
     }
+    
+    public Event getEmbeddedEvent() {
+        Event evt = (Event) attachment;
+        return evt;
+    }
+    
+    public void embedEvent(Event evt) {
+        setAttachment(evt);
+    }
 }
