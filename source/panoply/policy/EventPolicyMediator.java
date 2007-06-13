@@ -74,6 +74,7 @@ public class EventPolicyMediator extends Thread implements AnalyzerObject
         Hashtable<SphereID,String> evtPermit = pm.evtPermit;
         //String passQuery = "action(pass,event)";
         String passQuery = "action(pass,event," + myEventCount + ")";
+        System.out.println("Testing event: " + myEventCount + "," + currEventList.get(myEventCount));
         try{
             //Negotiation nthr = pm.oneNegThread();
             //QueryResult pqr = nthr.controller.pEngine.queryResult("",passQuery);
@@ -148,10 +149,16 @@ public class EventPolicyMediator extends Thread implements AnalyzerObject
                 }
                 synchronized(evtPermit)
                 {
-                    NegotiationMessage rmesg = pm.localTriggerEventResponse.get(pe.eventproducer.toString()).coreMessage();
-                    String result = rmesg.getEntry(Constants.startUniqueRequestIDCount);
-                    if(Debug.on)
-                        Debug.println(ModuleName,Debug.INFO, "Negotiation for event passage terminated: " + result);
+                    String eprod = pe.eventproducer.toString();
+                    PolicyEvent trigResp = pm.localTriggerEventResponse.get(eprod);
+                    String result = "false";
+                    if(trigResp != null)
+                    {
+                        NegotiationMessage rmesg = trigResp.coreMessage();
+                        result = rmesg.getEntry(Constants.startUniqueRequestIDCount);
+                        if(Debug.on)
+                            Debug.println(ModuleName,Debug.INFO, "Negotiation for event passage terminated: " + result);
+                    }
                     if(result.equals("true"))
                         evtPermit.put(currEventRecipient,"yes");
                     else
