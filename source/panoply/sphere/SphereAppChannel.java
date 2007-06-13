@@ -214,6 +214,14 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 					//oos.flush();
 					event = (Event) ois.readObject();
                     event.sourcesphere = localSphere.sm.sid;    // Set sphereID for outgoing event
+                    if(event.getTypeVal() == EventType.DIRECTED)
+                    {
+                        DirectedEvent de = (DirectedEvent) event;
+                        Event emb = de.getEmbeddedEvent();
+                        emb.sourcesphere = localSphere.sm.sid;    // Set sphereID for outgoing event
+                        de.embedEvent(emb);
+                        event = de;
+                    }
 					
 				} catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();}
 				//catch (ClassCastException cce) { Debug.println("SphereAppChannel: Event class cast problem"); } //umm.... not an event?
