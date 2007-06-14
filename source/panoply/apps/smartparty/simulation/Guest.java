@@ -20,11 +20,16 @@ public class Guest  {
 	Vector<MediaMetaData> songs;
 	GuestPower power = new GuestPower();
 	static Random rng = new Random();
+	static {
+		rng.setSeed(100);
+	}
 	int id;
 	int numsongs;
 	double totalRating = 0;
 	boolean hasVCS = false;
 	VoteCoordinator vcs = null;
+	
+	int currpref = 0;
 	SortedVector<RatedContent> prefVector = new SortedVector<RatedContent>();
 	SortedVector<RatedContent> prefArtistVector = new SortedVector<RatedContent>();
 	Hashtable<String,RatedContent> prefHash = new Hashtable<String,RatedContent>();
@@ -51,6 +56,7 @@ public class Guest  {
 		songs = new Vector<MediaMetaData>();
 		totalRating = 0;
 		satHistory = new Vector<Double>();
+		
 	}
 
 	public int hashCode() {
@@ -189,7 +195,7 @@ public class Guest  {
 		else return 0;
 		/*
 		for(RatedContent rc : prefArtistVector) {
-			if(rc.getName().equals(song.substring(0,song.indexOf('^')).trim()))
+			if(rc.getName().equals(song.substring(0,song.irng.setSeed(100);ndexOf('^')).trim()))
 				return rc.getRating();
 		}
 		return 0;*/
@@ -200,7 +206,7 @@ public class Guest  {
 		for(int i = 0;i<maxlim;i++) {
 			RatedContent rc = prefArtistVector.elementAt(i);
 			if(rc.getName().equals(song.substring(0,song.indexOf('^')).trim()))
-				return rc.getRating();
+				return rc.getRating();rng.setSeed(100);
 		}
 		return 0;
 	}
@@ -283,6 +289,7 @@ public class Guest  {
 				 rating = rce.getPureRating();
 				System.out.println("Guest " + id + " received sat of " + rating);
 				totalRating += rating;// > 0 ? 1 : (rating == 0 ? 0 : -1);*/
+				//totalRating += rating > 0 ? 1 : 0;
 				//create entry for this song so we can decay it properly
 					RatedContent rc = new RatedContent(song.getFilename(),rating);
 					rc.setDecay(Math.pow(GuestProfile.RATINGBASE,5)+PREFDECAYRATE);
@@ -301,6 +308,7 @@ public class Guest  {
 			rating = rce.getRating();
 			System.out.println("Guest " + id + " received sat of " + rating);
 			totalRating += rating;// > 0 ? 1 : (rating == 0 ? 0 : -1);
+			//totalRating += rating > 0 ? 1 : 0;
 			rce.setDecay(Math.pow(GuestProfile.RATINGBASE,5)+PREFDECAYRATE);
 			//rce.setDecay(Math.pow(GuestProfile.RATINGBASE,5)+Math.abs(rce.getRating()));
 		}
@@ -555,7 +563,7 @@ public class Guest  {
 	}
 	
 	public void improveVCSGoals() {
-		
+		boolean loopedonce = false;
 		if(hasVCS()) {
 			System.out.println("Guest " + id + " trying to improve VCS");
 			boolean improved = false;
@@ -564,15 +572,22 @@ public class Guest  {
 			int currgoal = 0;
 			int goals = goalsize;
 			int prefsize = prefArtistVector.size();
-			int currpref = 0;
+			
 			int rounds = 0;
+			int attempts = 0;
 			//System.out.println("Currgoal: " + currgoal);
-			while(!improved && currpref<10) {// && currpref<7) {
+			while(!improved && attempts < 10) {// && currpref<7) {
 			//while(!improved && currpref<prefArtistVector.size()) {// && currpref<7) {
 				goals = goalsize;
+				
 				for(int i = 0;i<goalsize;i++) 
 					checkedGoal[i] = false;
-				while(!improved && goals>=0) {
+				while(!improved && goals>=0 && attempts<10) {
+					if(currpref == prefsize) { 
+						currpref = 0;
+						if(loopedonce) attempts = 10;
+						loopedonce = true;
+					}
 					//System.out.println(goalsize==0);
 					currgoal = Math.abs(rng.nextInt() % goalsize);
 					
@@ -581,17 +596,21 @@ public class Guest  {
 						//if(!vcs.canRemove(vcs.goals.elementAt(currgoal))) checkedGoal[currgoal] = true;
 					}
 					goals--;
-					//System.out.println("Trying to improve goals...");
-					//System.out.println("VCS Currgoal: " + currgoal + ", currpref: " + currpref);
+					System.out.println("Trying to improve goals...");
+					
+					System.out.println("VCS Currgoal: " + currgoal + ", currpref: " + currpref);
 
 					if(!vcs.goals.contains(prefArtistVector.elementAt(currpref).getName())) {
 						//System.err.println(vcs.goals.size() + " currgoal " + currgoal);
 						
-						if(getArtistRating(vcs.goals.elementAt(currgoal)) <
-								getArtistRating(prefArtistVector.elementAt(currpref).getName())) {
-							//System.out.println("VCS: Guest " + id + " proposing" + prefArtistVector.elementAt(currpref).getName() + " to replace " + vcs.goals.elementAt(currgoal));
+						//if( (hasUnplayedSong(prefArtistVector.elementAt(currpref).getName()) && ( (getArtistRating(vcs.goals.elementAt(currgoal)) <
+						 //    getArtistRating(prefArtistVector.elementAt(currpref).getName() )) ||  !hasUnplayedSong(vcs.goals.elementAt(currgoal))) )) {
+						if( getArtistRating(vcs.goals.elementAt(currgoal)) < getArtistRating(prefArtistVector.elementAt(currpref).getName() )) {
+							
+							System.out.println("VCS: Guest " + id + " proposing" + prefArtistVector.elementAt(currpref).getName() + " to replace " + vcs.goals.elementAt(currgoal));
 							incrementMessageCount();
-							rounds++;		
+							rounds++;
+							attempts++;
 							improved = vcs.proposeAlternateArtist(prefArtistVector.elementAt(currpref).getName(),vcs.goals.elementAt(currgoal), this);
 							if(improved) 
 								System.out.println("Guest " + id + " improved goals for VCS");

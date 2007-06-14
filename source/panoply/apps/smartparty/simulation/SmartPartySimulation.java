@@ -23,8 +23,8 @@ public class SmartPartySimulation implements Runnable {
 	static double DYNINCR = 0.05;
 	static double DIBEGIN = 0.0;
 	static double MAXDI = 0.05;
-	static int MAXGUESTS = 12;
-	static int MINGUESTS = 12;
+	static int MAXGUESTS = 16;
+	static int MINGUESTS = 16;
 	static int GUESTINCR = 5;
 	static boolean isRunning = true;
 	static int VOTE = 0;
@@ -32,7 +32,9 @@ public class SmartPartySimulation implements Runnable {
 	static int MAXFAIR = 2;
 	static int MAXHYBRID = 3;
 	static int TIERVOTE = 4;
+	
 	static int PARTYMODE = VOTE;
+	
 	static double HYBRIDWEIGHT = 0.0015;
 	static int NUMVOTES = 1;
 	// sleep rate is statically defined
@@ -42,14 +44,17 @@ public class SmartPartySimulation implements Runnable {
 	// is vote proxying enabled?
 	static int PROXYINGON = 0;
 	static int PROXYCAP = 10;
-	// is voting coordinated?
+	
+	// is voting coordinated?0
 	static boolean COORDINATEVOTE = true;
+	
+	
 	// is vote proxying coordinated?
 	static int COORDINATEPROXY = 0;
 	// is vote proxying secure?
 	static int SECUREPROXYING = 0;
 	// attraction threshold to voting coordination spheres
-	static double ATTRACTTHRESHOLD = 0.5;
+	static double ATTRACTTHRESHOLD = 0.25;
 	// are we using a guest db (real data?)
 	// static boolean USEGUESTDB = false;
 	static boolean USEGUESTDB = true;
@@ -103,7 +108,7 @@ public class SmartPartySimulation implements Runnable {
 	MediaPool pool; // the pool of all media available at the party
 	String fileprefix;
 	Number num;
-	Random rng = new Random();
+	Random rng = null;
 	Vector<Double>[] rresults;
 	Vector<Double>[] rresultssd;
 	Vector<Double>[] rmresults;
@@ -158,7 +163,11 @@ public class SmartPartySimulation implements Runnable {
 	public boolean initialize() {
 		numRooms = 1;
 		pool = new MediaPool();
-		rng.setSeed(System.currentTimeMillis());
+		//rng.setSeed(System.currentTimeMillis());
+		if(rng == null) {
+			rng = new Random();
+			rng.setSeed(100);
+		}
 		try {
 			guests = new GuestPool(NUMGUESTS, pool);
 			// System.out.println("Song Overlap: " +
@@ -372,18 +381,22 @@ public class SmartPartySimulation implements Runnable {
 			else if (args[1].equals("false"))
 				SmartPartySimulation.COORDINATEVOTE = false;
 			// System.err.println("|"+args[1]+"|");
-			if (!SmartPartySimulation.COORDINATEVOTE)
-				SmartPartySimulation.ITERATIONS = 50;
+			//if (!SmartPartySimulation.COORDINATEVOTE)
+			//	SmartPartySimulation.ITERATIONS = 50;
 		}
-		if (args.length > 2) {
-			SmartPartySimulation.GOVERLAP = Double.parseDouble(args[2]);
-			SmartPartySimulation.IGOVERLAP = Double.parseDouble(args[3]);
+		if(args.length > 2) {
+			SmartPartySimulation.MINGUESTS = Integer.parseInt(args[2]);
+			SmartPartySimulation.MAXGUESTS = Integer.parseInt(args[2]);
 		}
-		if (args.length > 4) {
-			SmartPartySimulation.PREFERENCESHAPE = Integer.parseInt(args[4]);
+		if (args.length > 3) {
+			SmartPartySimulation.GOVERLAP = Double.parseDouble(args[3]);
+			SmartPartySimulation.IGOVERLAP = Double.parseDouble(args[4]);
 		}
 		if (args.length > 5) {
-			SmartPartySimulation.ATTRACTTHRESHOLD = Double.parseDouble(args[5]);
+			SmartPartySimulation.PREFERENCESHAPE = Integer.parseInt(args[5]);
+		}
+		if (args.length > 6) {
+			SmartPartySimulation.ATTRACTTHRESHOLD = Double.parseDouble(args[6]);
 		}
 		new Thread(sps).start();
 	}

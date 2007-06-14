@@ -13,7 +13,7 @@ public class MediaPool {
 	Vector<String> artists;
 	Vector<int []> mediaStats;
 	Hashtable<MediaMetaData,Integer> mediaCount;
-	Random rng = new Random();
+	
 	
 	public MediaPool() {
 		mediaMetaData = new Vector<MediaMetaData>();
@@ -35,7 +35,7 @@ public class MediaPool {
 			mediaMetaData.add(mmd);
 			mediaStats.add(stats);
 		}*/
-		rng.setSeed(System.currentTimeMillis());
+		
 	}
 	
 	//generate a media profile for a guest

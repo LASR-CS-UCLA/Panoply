@@ -21,7 +21,7 @@ public class GuestPool implements Runnable {
 	Guest []guests;
 	MediaPool pool;
 	SortedVector<RatedContent> communalPrefs;
-	Random rng;
+	static Random rng = null;
 	int currRound = 0;
 	int maxRounds = 0;
 	//static String userDb = "users-top30p";
@@ -36,6 +36,7 @@ public class GuestPool implements Runnable {
 	int locMessageCount = 0;
 	ArtificialGuestProfiles agp = null;
 	Vector<Double> satisfaction = new Vector<Double>();
+	static int iter = 0;
 	public GuestPool(int numGuests,MediaPool mpool) throws GuestException {
 		this.numGuests = numGuests;
 		this.pool = mpool;
@@ -44,7 +45,11 @@ public class GuestPool implements Runnable {
 		availCount = 0;
 		availStats = new Statistics();
 		
-		rng = new Random();
+		
+			rng = new Random();
+			rng.setSeed(100+iter++);
+		
+
 		maxRounds = (int) Math.ceil(1/SmartPartySimulation.DYNAMISM);
 		
 		

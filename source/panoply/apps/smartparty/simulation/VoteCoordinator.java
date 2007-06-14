@@ -30,9 +30,10 @@ public class VoteCoordinator extends Guest {
 		}*/
 		
 		System.out.println("VCS: Goal set for VCS is of size: " + goals.size());
-		while(goals.size() < 20) { 
+		while(goals.size() < 20 && goals.size() != g.prefArtistVector.size()) { 
 			for( int i = 1; i< g.prefArtistVector.size(); i++) {
 				//if(g.prefArtistVector.elementAt(i).getRating()<maxScore && !goals.contains(g.prefArtistVector.elementAt(i).getName())) {
+				//System.out.println("VCS: Goal set for VCS is of size: " + goals.size());
 				if(!goals.contains(g.prefArtistVector.elementAt(i).getName())) {
 					goals.add(g.prefArtistVector.elementAt(i).getName());
 					break;
@@ -127,23 +128,24 @@ public class VoteCoordinator extends Guest {
 		System.out.println("VCS : unplayedSongOld " + unplayedSongExistsOldArtist + " unplayedSongNew " + unplayedSongExistsNewArtist);
 		System.out.println("VCS : preferOld " + preferOld + " preferNew " + preferNew);
 		//if(!(preferNew>=3) && unplayedSongExistsOldArtist) return false; 
+		boolean removed = false;
 		if(unplayedSongExistsOldArtist) {
-			if(preferOld>preferNew) return false;
+			if(preferOld>=preferNew) return false;
 		} else {
 			goals.remove(artistToReplace);
 			
-			preferOld = 1; //artist is gone, reset preference
+			//preferOld = 1; //artist is gone, reset preference
 			improved = true;
 		}
 		
 		if(unplayedSongExistsNewArtist) {
-			if(preferNew>preferOld) {// || preferNew==preferOld) {
+			//if(preferNew>preferOld) {// || preferNew==preferOld) {
 				System.out.println("VCS" + id + "Removing " + artistToReplace + " and adding " + artist);
 				if(goals.contains(artistToReplace)) goals.remove(artistToReplace);
 				goals.add(artist);
 				newGoals.add(artist);
 				return true;
-			} 
+	//		} 
 			
 		}
 	
