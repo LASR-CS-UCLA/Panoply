@@ -4,6 +4,7 @@
 package panoply.location;
 
 import java.awt.Color;
+import java.awt.Font;
 import java.awt.Graphics;
 import java.io.BufferedReader;
 import java.io.File;
@@ -13,6 +14,7 @@ import java.io.IOException;
 import java.util.Enumeration;
 import java.util.Hashtable;
 import java.util.StringTokenizer;
+import java.util.Vector;
 
 import javax.swing.JFrame;
 
@@ -22,11 +24,13 @@ import javax.swing.JFrame;
  */
 public class LocationTestGUI extends JFrame
 {
-    Color clist[] = {Color.BLACK, Color.BLUE, Color.RED, Color.GREEN, Color.ORANGE, Color.MAGENTA,
-            Color.CYAN, Color.GRAY, Color.PINK, Color.YELLOW};
+    Color clist[] = {Color.LIGHT_GRAY, Color.BLUE, Color.RED, Color.GREEN, Color.ORANGE, Color.MAGENTA,
+            Color.CYAN, Color.BLACK, Color.PINK, Color.YELLOW, Color.GRAY};
     Hashtable<String,Color> cassgn = new Hashtable<String,Color>();
     String[][] map = new String[12][9];
     Hashtable<String,int[]> boundingBox = new Hashtable<String,int[]>();
+    int chunkiness;
+    int fuzziness;
 
     public LocationTestGUI(String name)
     {
@@ -38,12 +42,49 @@ public class LocationTestGUI extends JFrame
         g = getGraphics();
         int xtl = getX();
         int ytl = getY();
-        /*g.drawLine(xtl+50,ytl+10,xtl+50,ytl+530);
-        g.drawLine(xtl+50,ytl+10,xtl+750,ytl+10);
-        g.drawLine(xtl+750,ytl+10,xtl+750,ytl+470);
-        g.drawLine(xtl+220,ytl+470,xtl+750,ytl+470);
-        g.drawLine(xtl+220,ytl+530,xtl+220,ytl+470);
-        g.drawLine(xtl+50,ytl+530,xtl+220,ytl+530);*/
+        g.clearRect(xtl,ytl,800,850);
+        //g.clearRect(xtl+580,ytl+580,170,80);
+        //g.clearRect(xtl+400,ytl+680,500,60);
+        /*Enumeration e = boundingBox.keys();
+        g.setColor(Color.BLACK);
+        while(e.hasMoreElements())
+        {
+            Object oloc = e.nextElement();
+            int[] b = (int[])boundingBox.get(oloc);
+            String loc = oloc.toString();
+            System.out.println("BBOX: " + loc + " ; (" + b[0] + "," + b[1] + "," + b[2] + "," + b[3] + ")");
+            g.drawRect(xtl+700-60*b[2],ytl+60*b[1],60*(b[2]-b[0]+1),60*(b[3]-b[1]+1));
+        }*/
+        Vector relevantLocations = new Vector(0,1);
+        for(int x=0;x<12;x++)
+        {
+            int ymax = 9;
+            if(x < 9)
+                ymax = 8;
+            for(int y=0;y<ymax;y++)
+            {
+                Object color;
+                if(map[x][y] == null)
+                {
+                    color = Color.BLACK;
+                    if(!relevantLocations.contains("TheVoid"))
+                        relevantLocations.addElement("TheVoid");
+                }
+                else
+                {
+                    color = cassgn.get(map[x][y]);
+                    if(!relevantLocations.contains(map[x][y]))
+                        relevantLocations.addElement(map[x][y]);
+                }
+                if(color == null)
+                    g.setColor(Color.BLACK);
+                else
+                    g.setColor((Color)color);
+                //g.fillArc(xtl+730-60*x,ytl+30+60*y,10,10,0,360);
+                g.fillRect(xtl+700-60*x,ytl+60*y,60,60);
+            }
+        }
+        g.setColor(Color.BLACK);
         g.fillRect(xtl+50,ytl+10,5,520);
         g.fillRect(xtl+50,ytl+10,700,5);
         g.fillRect(xtl+750,ytl+10,5,465);
@@ -62,34 +103,23 @@ public class LocationTestGUI extends JFrame
         g.drawLine(xtl+220,ytl+180,xtl+400,ytl+180);
         g.drawLine(xtl+280,ytl+240,xtl+280,ytl+180);
         g.drawLine(xtl+400,ytl+10,xtl+400,ytl+180);
-        Enumeration e = boundingBox.keys();
-        /*g.setColor(Color.GRAY);
-        while(e.hasMoreElements())
+        g.setFont(new Font("SansSerif",Font.BOLD,14));
+        g.drawString("Chunkiness = " + chunkiness,xtl+600,ytl+590);
+        g.drawString("Fuzziness = " + fuzziness,xtl+600,ytl+620);
+        g.drawRect(xtl+560,ytl+560,200,100);
+        Enumeration colors = cassgn.keys();
+        int count = 0;
+        while(colors.hasMoreElements())
         {
-            Object oloc = e.nextElement();
-            int[] b = (int[])boundingBox.get(oloc);
-            String loc = oloc.toString();
-            System.out.println("BBOX: " + loc + " ; (" + b[0] + "," + b[1] + "," + b[2] + "," + b[3] + ")");
-            g.fillRect(xtl+760-60*b[0],ytl+60*b[1],60*(b[2]-b[0]+1),60*(b[3]-b[1]+1));
-        }*/
-        for(int x=0;x<12;x++)
-        {
-            int ymax = 9;
-            if(x < 9)
-                ymax = 8;
-            for(int y=0;y<ymax;y++)
-            {
-                Object color;
-                if(map[x][y] == null)
-                    color = Color.BLACK;
-                else
-                    color = cassgn.get(map[x][y]);
-                if(color == null)
-                    g.setColor(Color.BLACK);
-                else
-                    g.setColor((Color)color);
-                g.fillArc(xtl+730-60*x,ytl+30+60*y,10,10,0,360);
-            }
+            String id = colors.nextElement().toString();
+            if(!relevantLocations.contains(id))
+                continue;
+            Color col = cassgn.get(id);
+            g.setColor(col);
+            g.fillRect(xtl+400+count,ytl+680,80,60);
+            g.setColor(Color.BLACK);
+            g.drawString(id,xtl+415+count,ytl+716);
+            count = count + 85;
         }
     }
     
@@ -123,8 +153,8 @@ public class LocationTestGUI extends JFrame
             {
                 if(str.equals(res[i][j]))
                 {
-                    if(min > i)
-                        min = i;
+                    if(min > j)
+                        min = j;
                 }
             }
         }
@@ -161,8 +191,8 @@ public class LocationTestGUI extends JFrame
             {
                 if(str.equals(res[i][j]))
                 {
-                    if(max < i)
-                        max = i;
+                    if(max < j)
+                        max = j;
                 }
             }
         }
@@ -270,7 +300,7 @@ public class LocationTestGUI extends JFrame
     public static void main(String[] args)
     {
         LocationTestGUI ltg = new LocationTestGUI("Boelter3564");
-        ltg.setSize(800,650);
+        ltg.setSize(800,850);
         ltg.setVisible(true);
         String[] locs = {"TheVoid","LASR_A","LASR_B","LASR_C","LASR_D","LASR_E","LASR_F",
                 "LASR_L","LASR_M"};
@@ -292,9 +322,11 @@ public class LocationTestGUI extends JFrame
             try{
                 locMap = getMapFromFile(locs,locMap,"localization_tests/" + nextFile);
             } catch(IOException ioe) {ioe.printStackTrace();}
+            ltg.chunkiness = chunkiness;
+            ltg.fuzziness = fuzziness;
             ltg.localize(locs,locMap);
             try{
-                Thread.sleep(2000);
+                Thread.sleep(1000);
             } catch(InterruptedException ie) {ie.printStackTrace();}
         }
         ltg.setBackground(Color.WHITE);
