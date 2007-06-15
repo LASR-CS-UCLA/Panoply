@@ -163,6 +163,8 @@ public class Negotiation extends Thread implements AnalyzerObject
 		}
 		
         startTimestamp = nm.timestamp;
+        if(ngui != null)
+            ngui.queueEvent(new PolicyEvent(nm));
         handleMessage(nm);
 	}
 	
@@ -211,6 +213,8 @@ public class Negotiation extends Thread implements AnalyzerObject
 		}
 		
         startTimestamp = nm.timestamp;
+        if(ngui != null)
+            ngui.queueEvent(new PolicyEvent(nm));
         handleMessage(nm);
     }
 
@@ -255,9 +259,9 @@ public class Negotiation extends Thread implements AnalyzerObject
         			localPM, 	// receiver
         			mesg		// conditionEvent
         			);
-        	localPM.sendEvent(this, pevt);
             if(ngui != null)
                 ngui.queueEvent(pevt);
+            localPM.sendEvent(this, pevt);
         } catch(Exception e) {e.printStackTrace();}
 	}
 	
