@@ -64,7 +64,6 @@ class NegotiationJFrame extends JFrame
             public void mouseMoved(MouseEvent me) {
                 int x = me.getX();
                 int y = me.getY();
-                //System.out.println("Mouse over coordinate: " + x + "," + y);
                 /*if(lastBoxDrawn != null)
                 {
                     int bx = Integer.parseInt(lastBoxDrawn.elementAt(0).toString());
@@ -102,7 +101,7 @@ class NegotiationJFrame extends JFrame
                         Graphics g = contents.getGraphics();
                         g.setColor(Color.BLACK);
                         g.drawString(description,contents.getX()+20,contents.getY()+20);
-                        System.out.println("Mouse over coordinate: " + x + "," + y);
+                        //System.out.println("Mouse over coordinate: " + x + "," + y);
                         break;
                     }
                 }
