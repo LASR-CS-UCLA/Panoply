@@ -32,6 +32,7 @@ public class SmartPartySimulation implements Runnable {
 	static int MAXFAIR = 2;
 	static int MAXHYBRID = 3;
 	static int TIERVOTE = 4;
+	static int ROUNDROBIN = 5;
 	
 	static int PARTYMODE = VOTE;
 	
@@ -380,6 +381,10 @@ public class SmartPartySimulation implements Runnable {
 				SmartPartySimulation.COORDINATEVOTE = true;
 			else if (args[1].equals("false"))
 				SmartPartySimulation.COORDINATEVOTE = false;
+			else if (args[1].equals("rr")) {
+				SmartPartySimulation.COORDINATEVOTE = false;
+				SmartPartySimulation.PARTYMODE = SmartPartySimulation.ROUNDROBIN;
+			}
 			// System.err.println("|"+args[1]+"|");
 			//if (!SmartPartySimulation.COORDINATEVOTE)
 			//	SmartPartySimulation.ITERATIONS = 50;

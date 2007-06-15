@@ -37,6 +37,7 @@ public class GuestPool implements Runnable {
 	ArtificialGuestProfiles agp = null;
 	Vector<Double> satisfaction = new Vector<Double>();
 	static int iter = 0;
+	static int rrNextGuest = 0;
 	public GuestPool(int numGuests,MediaPool mpool) throws GuestException {
 		this.numGuests = numGuests;
 		this.pool = mpool;
@@ -419,6 +420,16 @@ public class GuestPool implements Runnable {
 		}
 	}
 
+	void updateCommunalPrefsRoundRobin() {
+		communalPrefs = new SortedVector<RatedContent>();
+		Guest g = guests[rrNextGuest];
+		rrNextGuest++;
+		if(rrNextGuest==guests.length) rrNextGuest = 0;
+		communalPrefs.add(g.prefVector.elementAt(0));
+	}
+	
+	
+	
 	void updateCommunalPrefsVote(int numVotes) {
 		communalPrefs = new SortedVector<RatedContent>();
 		Hashtable<RatedContent,Integer> ratings = new Hashtable<RatedContent,Integer>(); 	
@@ -674,7 +685,8 @@ public class GuestPool implements Runnable {
 			updateCommunalPrefsMaxHybrid();
 		else if(SmartPartySimulation.PARTYMODE == SmartPartySimulation.TIERVOTE) 
 			updateCommunalPrefsVoteTiered(SmartPartySimulation.NUMVOTES);
-		
+		else if(SmartPartySimulation.PARTYMODE == SmartPartySimulation.ROUNDROBIN) 
+			updateCommunalPrefsRoundRobin();
 		if(communalPrefs.size()==0) {
 			// System.out.println("No prefs here, can't pick a song");
 			return null;
