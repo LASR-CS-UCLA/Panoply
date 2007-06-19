@@ -3,9 +3,15 @@
  */
 package panoply.location;
 
+import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Container;
+import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.GridLayout;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -16,7 +22,14 @@ import java.util.Hashtable;
 import java.util.StringTokenizer;
 import java.util.Vector;
 
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
 import javax.swing.JFrame;
+import javax.swing.JPanel;
+import javax.swing.JSlider;
+import javax.swing.JTextArea;
+import javax.swing.border.BevelBorder;
+import javax.swing.border.Border;
 
 /**
  * @author vrama
@@ -28,9 +41,13 @@ public class LocationTestGUI extends JFrame
             Color.CYAN, Color.BLACK, Color.PINK, Color.YELLOW, Color.GRAY};
     Hashtable<String,Color> cassgn = new Hashtable<String,Color>();
     String[][] map = new String[12][9];
+    float[][] strength = new float[12][9];
     Hashtable<String,int[]> boundingBox = new Hashtable<String,int[]>();
     int chunkiness;
     int fuzziness;
+    JSlider chunk = new JSlider(1,10);
+    JSlider fuzz = new JSlider(1,10);
+    JSlider product = new JSlider(1,100);
 
     public LocationTestGUI(String name)
     {
@@ -39,12 +56,18 @@ public class LocationTestGUI extends JFrame
     
     public void paint(Graphics g)
     {
+        /*Graphics gg = jp2.getGraphics();
+        int xtl2 = jp2.getX();
+        int ytl2 = jp2.getY();
+        System.out.println("WEST: " + jp2.getWidth()+ "," + jp2.getHeight());
+        gg.setFont(new Font("SansSerif",Font.BOLD,14));
+        gg.drawString("Chunkiness = " + chunkiness,xtl2+60,ytl2+380);
+        gg.drawString("Fuzziness = " + fuzziness,xtl2+60,ytl2+410);
+        gg.drawRect(xtl2+20,ytl2+350,200,100);*/
         g = getGraphics();
         int xtl = getX();
         int ytl = getY();
         g.clearRect(xtl,ytl,800,850);
-        //g.clearRect(xtl+580,ytl+580,170,80);
-        //g.clearRect(xtl+400,ytl+680,500,60);
         /*Enumeration e = boundingBox.keys();
         g.setColor(Color.BLACK);
         while(e.hasMoreElements())
@@ -76,12 +99,19 @@ public class LocationTestGUI extends JFrame
                     if(!relevantLocations.contains(map[x][y]))
                         relevantLocations.addElement(map[x][y]);
                 }
+                int red = ((Color)color).getRed();
+                int blue = ((Color)color).getBlue();
+                int green = ((Color)color).getGreen();
+                float fstr = strength[x][y]*red;
+                float fstg = strength[x][y]*green;
+                float fstb = strength[x][y]*blue;
+                Color ncolor = new Color((int)fstr,(int)fstg,(int)fstb);
                 if(color == null)
                     g.setColor(Color.BLACK);
                 else
-                    g.setColor((Color)color);
-                //g.fillArc(xtl+730-60*x,ytl+30+60*y,10,10,0,360);
-                g.fillRect(xtl+700-60*x,ytl+60*y,60,60);
+                    g.setColor(ncolor);
+                //g.fillArc(xtl+730-60*x,ytl+30+60*y,10,10,0,360);  // Dot indicating coordinate
+                g.fillRect(xtl+700-60*x,ytl+60*y,60,60);            // Square indicating coordinate
             }
         }
         g.setColor(Color.BLACK);
@@ -199,7 +229,7 @@ public class LocationTestGUI extends JFrame
         return max;
     }
     
-    public void localize(String[] locList, String[][] locResults)
+    public void localize(String[] locList, String[][] locResults, float strengthResults[][])
     {
         for(int i=0;i<locList.length;i++)
         {
@@ -215,10 +245,12 @@ public class LocationTestGUI extends JFrame
             boundingBox.put(locList[i],box);
         }
         map = locResults.clone();
+        strength = strengthResults.clone();
         paint(null);
     }
     
-    public static String[][] getMapFromFile(String[] locs, String[][] map, String filename)
+    public static String[][] getMapFromFile(String[] locs, String[][] map, float[][] strength,
+            String filename)
     throws IOException
     {
         FileReader fr = new FileReader(filename);
@@ -234,16 +266,70 @@ public class LocationTestGUI extends JFrame
             int y = Integer.parseInt(st.nextToken());
             String trueLoc = st.nextToken();
             String inferredLoc = st.nextToken();
+            int correct = Integer.parseInt(st.nextToken());
+            st.nextToken();
+            int total = Integer.parseInt(st.nextToken());
             for(int i=0;i<locs.length;i++)
             {
                 if(inferredLoc.endsWith(locs[i]))
                 {
                     map[x][y] = locs[i];
+                    strength[x][y] = (float)correct/(float)total;
                     break;
                 }
             }
         }
         return map;
+    }
+    
+    public static File[] sortFilesByProduct(File[] f)
+    {
+        File newl[] = new File[f.length];
+        int count = 0;
+        for(int i=0;i<f.length;i++)
+        {
+            String nextFile = f[i].getName();
+            if(!(nextFile.startsWith("c")))
+                continue;
+            newl[count] = f[i];
+            count++;
+        }
+        f = new File[count];
+        for(int i=0;i<count;i++)
+            f[i] = newl[i];
+        int len = f.length;
+        for(int i=0;i<len;i++)
+        {
+            for(int j=0;j<len-i-1;j++)
+            {
+                String jname = f[j].getName();
+                StringTokenizer stj = new StringTokenizer(jname,"cf");
+                int jchu = Integer.parseInt(stj.nextToken().trim());
+                int jfuz = Integer.parseInt(stj.nextToken().trim());
+                String iname = f[j+1].getName();
+                StringTokenizer st = new StringTokenizer(iname,"cf");
+                int ichu = Integer.parseInt(st.nextToken().trim());
+                int ifuz = Integer.parseInt(st.nextToken().trim());
+                int jprod = jchu*jfuz;
+                int iprod = ichu*ifuz;
+                if(iprod == jprod)
+                {
+                    if(ichu < jchu)
+                    {
+                        File temp = f[j];
+                        f[j] = f[j+1];
+                        f[j+1] = temp;
+                    }
+                }
+                else if(iprod < jprod)
+                {
+                    File temp = f[j];
+                    f[j] = f[j+1];
+                    f[j+1] = temp;
+                }
+            }
+        }
+        return f;
     }
     
     public static File[] sortFiles(File[] f)
@@ -300,16 +386,19 @@ public class LocationTestGUI extends JFrame
     public static void main(String[] args)
     {
         LocationTestGUI ltg = new LocationTestGUI("Boelter3564");
-        ltg.setSize(800,850);
+        //ltg.setSize(800,850);
+        ltg.setSize(1050,900);
         ltg.setVisible(true);
         String[] locs = {"TheVoid","LASR_A","LASR_B","LASR_C","LASR_D","LASR_E","LASR_F",
                 "LASR_L","LASR_M"};
         String[][] locMap = new String[12][9];
+        float[][] strengthMap = new float[12][9];
         File mapDir = new File("localization_tests/");
         if(!(mapDir.isDirectory()))
             return;
         File[] mapFiles = mapDir.listFiles();
-        mapFiles = sortFiles(mapFiles);
+        //mapFiles = sortFiles(mapFiles);
+        mapFiles = sortFilesByProduct(mapFiles);
         for(int i=0;i<mapFiles.length;i++)
         {
             String nextFile = mapFiles[i].getName();
@@ -320,11 +409,11 @@ public class LocationTestGUI extends JFrame
             int fuzziness = Integer.parseInt(st.nextToken().trim());
             System.out.println("Localizing: " + chunkiness + "," + fuzziness);
             try{
-                locMap = getMapFromFile(locs,locMap,"localization_tests/" + nextFile);
+                locMap = getMapFromFile(locs,locMap,strengthMap,"localization_tests/" + nextFile);
             } catch(IOException ioe) {ioe.printStackTrace();}
             ltg.chunkiness = chunkiness;
             ltg.fuzziness = fuzziness;
-            ltg.localize(locs,locMap);
+            ltg.localize(locs,locMap,strengthMap);
             try{
                 Thread.sleep(1000);
             } catch(InterruptedException ie) {ie.printStackTrace();}
