@@ -873,7 +873,7 @@ public class GuestPool implements Runnable {
 					
 					if(SmartPartySimulation.COORDINATEVOTE) {
 						if(vcs.size()==0) {
-							VoteCoordinator vc = new VoteCoordinator(guests[0]);
+							VoteCoordinator vc = new VoteCoordinator(guests[0], this);
 							vcs.add(vc);
 						}
 						
@@ -924,7 +924,7 @@ public class GuestPool implements Runnable {
 									System.out.println("Current Attract: " + guests[i].getAttract() + ", attract thresh: " +attractThresh);
 									if(guests[i].getAttract() <attractThresh) {
 										System.err.println("Guest " + i + " creating new VCS, old attract is " + guests[i].getAttract());
-										VoteCoordinator vc = new VoteCoordinator(guests[i]);
+										VoteCoordinator vc = new VoteCoordinator(guests[i], this);
 										vcs.add(vc);
 									}
 								}
@@ -1008,6 +1008,17 @@ public class GuestPool implements Runnable {
 		
 	}
 
+	int getVCSScore(String artist) {
+		int result = 0;
+		for(int i = 0; i<vcs.size();i++) {
+			VoteCoordinator v = vcs.elementAt(i);
+			if(v.goals.contains(artist)) result+=v.guests.size()/2;
+			
+		}
+		
+		return result;
+	}
+	
 	static int RUNS = 50;
 	public static void main(String args[]) {
 		MediaPool pool = new MediaPool();

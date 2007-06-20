@@ -12,12 +12,15 @@ public class VoteCoordinator extends Guest {
 	Vector<String> newGoals = new Vector<String>();
 	
 	Guest coordinator = null;
-	public VoteCoordinator(Guest g) {
+	GuestPool pool = null;
+	
+	public VoteCoordinator(Guest g, GuestPool p) {
 		super(-1,0);
 		g.clearVCS();
 		g.setVCS(this);
 		g.setHasVCS(true);
 		coordinator = g;
+		pool = p;
 		guests.add(g);
 		double maxScore = g.prefArtistVector.elementAt(0).getRating();
 		System.out.println("VCS - max score is " + maxScore);
@@ -117,6 +120,7 @@ public class VoteCoordinator extends Guest {
 			//coordinator.incrementMessageCount();
 		}
 		
+		preferNew+= pool.getVCSScore(artist);
 //		if(coordinator.getArtistRating(artistToReplace)>coordinator.getArtistRating(artist))
 	//		preferOld++;
 		
