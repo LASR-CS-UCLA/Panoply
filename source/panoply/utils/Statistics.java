@@ -108,6 +108,36 @@ public class Statistics {
 		
 	}
 	
+	public double twentyFifthQuartile() throws StatisticsException {
+		double result = 0;
+        double total = 0;
+        Object medianarray[] = vallist.toArray();
+        int size = medianarray.length;
+		SortedVector<Double> entries = new SortedVector<Double>();
+		for(int i = 0; i<size; i++)
+			entries.add(new Double((Double) medianarray[i]));
+		
+        if(size<1) throw new StatisticsException("i.q.r. undefined for zero samples");
+        
+			return entries.elementAt((int) Math.floor(size/4));
+		
+	}
+	
+	public double seventyFifthQuartile() throws StatisticsException {
+		double result = 0;
+        double total = 0;
+        Object medianarray[] = vallist.toArray();
+        int size = medianarray.length;
+		SortedVector<Double> entries = new SortedVector<Double>();
+		for(int i = 0; i<size; i++)
+			entries.add(new Double((Double) medianarray[i]));
+		
+        if(size<1) throw new StatisticsException("i.q.r. undefined for zero samples");
+        
+			return (entries.elementAt((int) Math.floor(3*size/4)));
+		
+	}
+	
 	public double interQuartileRange() throws StatisticsException {
 		double result = 0;
         double total = 0;
