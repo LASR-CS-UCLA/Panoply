@@ -5,9 +5,13 @@ package panoply.policy;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.GridLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
@@ -16,9 +20,12 @@ import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 
 import javax.swing.BorderFactory;
+import javax.swing.JButton;
 import javax.swing.JFrame;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextArea;
+import javax.swing.border.BevelBorder;
 
 import panoply.event.Event;
 import panoply.event.EventMatcher;
@@ -43,9 +50,9 @@ class NegotiationJFrame extends JFrame
     Vector<String> mesgDescriptions = new Vector<String>(0,1);
     Vector<Vector> mesgTypes = new Vector<Vector>(0,1);
     static final Color colors[] = {Color.BLACK, Color.GREEN, Color.BLUE, new Color(139,69,19), Color.RED};
-    Vector lastBoxDrawn = null;
     JPanel protocolDiagram = new JPanel();
     JPanel contents = new JPanel();
+    JTextArea jta = new JTextArea(3,1);
     
     public NegotiationJFrame(String name, SphereID s, SphereID d)
     {
@@ -53,29 +60,22 @@ class NegotiationJFrame extends JFrame
         source = s;
         dest = d;
         setLayout(new BorderLayout());
-        protocolDiagram.setBorder(BorderFactory.createEtchedBorder());
+        protocolDiagram.setBackground(Color.WHITE);
         add(protocolDiagram,BorderLayout.CENTER);
-        contents.setBorder(BorderFactory.createEtchedBorder());
-        contents.setSize(getWidth(),100);
         contents.setBackground(new Color(0xFFFFAA));
-        add(contents,BorderLayout.SOUTH);
+        contents.setLayout(new GridLayout(1,1));
+        jta.setBackground(new Color(0xFFFFAA));
+        jta.setForeground(Color.BLACK);
+        jta.setEditable(false);
+        contents.add(jta);
+        contents.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
+        add(contents,BorderLayout.PAGE_END);
+        pack();
         addMouseMotionListener(new MouseMotionAdapter() {
-
             public void mouseMoved(MouseEvent me) {
                 int x = me.getX();
                 int y = me.getY();
-                /*if(lastBoxDrawn != null)
-                {
-                    int bx = Integer.parseInt(lastBoxDrawn.elementAt(0).toString());
-                    int by = Integer.parseInt(lastBoxDrawn.elementAt(1).toString());
-                    int bw = Integer.parseInt(lastBoxDrawn.elementAt(2).toString());
-                    int bh = Integer.parseInt(lastBoxDrawn.elementAt(3).toString());
-                    Graphics g = getGraphics();
-                    g.setColor(Color.WHITE);
-                    g.clearRect(bx,by,bw,bh);
-                    //repaint();
-                    //System.out.println("Clearing RECT: " + bx + "," + by + "," + bw + "," + bh);
-                }*/
+                boolean inside = false;
                 for(int i=0;i<mesgTypes.size();i++)
                 {
                     Vector v = (Vector) mesgTypes.elementAt(i);
@@ -86,28 +86,17 @@ class NegotiationJFrame extends JFrame
                     if(x >= bx && x <= bx+bw && y >= by && y <= by+bh)
                     {
                         String description = mesgDescriptions.elementAt(i);
-                        /*Graphics g = getGraphics();
-                        g.setColor(Color.BLACK);
-                        g.drawRect(x,y,400,20);
-                        g.setColor(new Color(0xFFFFAA));
-                        g.fillRect(x,y,400,20);
-                        g.drawString(description,x+10,y+7);
-                        if(lastBoxDrawn == null)
-                            lastBoxDrawn = new Vector(4,0);
-                        lastBoxDrawn.addElement(x);
-                        lastBoxDrawn.addElement(y);
-                        lastBoxDrawn.addElement(400);
-                        lastBoxDrawn.addElement(20);*/
-                        Graphics g = contents.getGraphics();
-                        g.setColor(Color.BLACK);
-                        g.drawString(description,contents.getX()+20,contents.getY()+20);
-                        //System.out.println("Mouse over coordinate: " + x + "," + y);
+                        jta.setFont(new Font("Helvetica",Font.BOLD,15));
+                        jta.setText(description);
+                        inside = true;
                         break;
                     }
                 }
-            }
-
-            public void mouseExited(MouseEvent me) {
+                if(!inside)
+                {
+                    jta.setFont(new Font("Helvetica",Font.BOLD,15));
+                    jta.setText("");
+                }
             }
         });
     }
@@ -365,8 +354,8 @@ public class NegotiationGUI extends SphereApp implements Runnable
         evt.setSubType(EventSubType.REGISTER);
         evt.setAttachment(EventMatcher.createEventMatcher(getEventInterest(),null));
         if(Debug.on) Debug.println("NegotiationGUI: Sending registry event");
-        frame.setSize(600,1000);
-        frame.setBackground(Color.WHITE);
+        frame.setSize(600,900);
+        //frame.setBackground(Color.WHITE);
         frame.setVisible(true);
         sendMyEvent(evt);
     }
@@ -423,7 +412,9 @@ public class NegotiationGUI extends SphereApp implements Runnable
                             currpos = currpos + GAP;
                             frame.endpos = currpos;
                             frame.paint(null);
-                            frame.setBackground(Color.WHITE);
+                            frame.protocolDiagram.setBackground(Color.WHITE);
+                            frame.contents.setBackground(new Color(0xFFFFAA));
+                            //frame.setBackground(Color.WHITE);
                         }
                         else if(d.equals(source) && s.equals(dest))
                         {
@@ -440,7 +431,9 @@ public class NegotiationGUI extends SphereApp implements Runnable
                             currpos = currpos + GAP;
                             frame.endpos = currpos;
                             frame.paint(null);
-                            frame.setBackground(Color.WHITE);
+                            frame.protocolDiagram.setBackground(Color.WHITE);
+                            frame.contents.setBackground(new Color(0xFFFFAA));
+                            //frame.setBackground(Color.WHITE);
                         }
                     }
                 }
