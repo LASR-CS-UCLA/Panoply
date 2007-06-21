@@ -25,11 +25,14 @@ import java.util.Vector;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JFrame;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JSlider;
 import javax.swing.JTextArea;
 import javax.swing.border.BevelBorder;
 import javax.swing.border.Border;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 
 /**
  * @author vrama
@@ -45,17 +48,93 @@ public class LocationTestGUI extends JFrame
     Hashtable<String,int[]> boundingBox = new Hashtable<String,int[]>();
     int chunkiness;
     int fuzziness;
-    JSlider chunk = new JSlider(1,10);
-    JSlider fuzz = new JSlider(1,10);
-    JSlider product = new JSlider(1,100);
+    JPanel main = new JPanel();
+    JPanel slider = new JPanel();
+    JSlider chunk = new JSlider(JSlider.HORIZONTAL,0,10,0);
+    JSlider fuzz = new JSlider(JSlider.HORIZONTAL,0,25,0);
+    JSlider product = new JSlider(JSlider.HORIZONTAL,0,50,0);
+    LocationTestGUI self = this;
+    static boolean coloring = false;
 
     public LocationTestGUI(String name)
     {
         super(name);
+        setPreferredSize(new Dimension(850,950));
+        chunk.setPaintTicks(true);
+        chunk.setPaintLabels(true);
+        chunk.setMajorTickSpacing(10);
+        chunk.setMinorTickSpacing(1);
+        chunk.addChangeListener(new ChangeListener() {
+            public void stateChanged(ChangeEvent ce)
+            {
+                int val = chunk.getValue();
+                if(!coloring)
+                {
+                    coloring = true;
+                    int f = fuzz.getValue();
+                    self.colorMap(self,val,f,val*f);
+                    product.setValue(val*f);
+                    coloring = false;
+                }
+            }
+        });
+        fuzz.setPaintTicks(true);
+        fuzz.setPaintLabels(true);
+        fuzz.setMajorTickSpacing(10);
+        fuzz.setMinorTickSpacing(1);
+        fuzz.addChangeListener(new ChangeListener() {
+            public void stateChanged(ChangeEvent ce)
+            {
+                int val = fuzz.getValue();
+                if(!coloring)
+                {
+                    coloring = true;
+                    int f = chunk.getValue();
+                    self.colorMap(self,val,f,val*f);
+                    product.setValue(val*f);
+                    coloring = false;
+                }
+            }
+        });
+        product.setPaintTicks(true);
+        product.setPaintLabels(true);
+        product.setMajorTickSpacing(10);
+        product.setMinorTickSpacing(1);
+        product.addChangeListener(new ChangeListener() {
+            public synchronized void stateChanged(ChangeEvent ce)
+            {
+                int val = product.getValue();
+                if(!coloring)
+                {
+                    coloring = true;
+                    self.colorMap(self,chunk.getValue(),fuzz.getValue(),val);
+                    coloring = false;
+                }
+            }
+        });
+        slider.setLayout(new BorderLayout());
+        JPanel smarks = new JPanel();
+        JPanel slabels = new JPanel();
+        smarks.setLayout(new GridLayout(3,1));
+        slabels.setLayout(new GridLayout(3,1));
+        slabels.setForeground(Color.BLACK);
+        slabels.add(new JLabel("Chunkiness"));
+        slabels.add(new JLabel("Fuzziness"));
+        slabels.add(new JLabel("Product"));
+        smarks.add(chunk);
+        smarks.add(fuzz);
+        smarks.add(product);
+        slider.add(smarks,BorderLayout.CENTER);
+        slider.add(slabels,BorderLayout.LINE_START);
+        setLayout(new BorderLayout());
+        add(main,BorderLayout.CENTER);
+        add(slider,BorderLayout.PAGE_END);
+        pack();
     }
     
     public void paint(Graphics g)
     {
+        setBackground(Color.WHITE);
         /*Graphics gg = jp2.getGraphics();
         int xtl2 = jp2.getX();
         int ytl2 = jp2.getY();
@@ -64,7 +143,7 @@ public class LocationTestGUI extends JFrame
         gg.drawString("Chunkiness = " + chunkiness,xtl2+60,ytl2+380);
         gg.drawString("Fuzziness = " + fuzziness,xtl2+60,ytl2+410);
         gg.drawRect(xtl2+20,ytl2+350,200,100);*/
-        g = getGraphics();
+        g = main.getGraphics();
         int xtl = getX();
         int ytl = getY();
         g.clearRect(xtl,ytl,800,850);
@@ -89,7 +168,8 @@ public class LocationTestGUI extends JFrame
                 Object color;
                 if(map[x][y] == null)
                 {
-                    color = Color.BLACK;
+                    //color = Color.BLACK;
+                    color = getBackground();
                     if(!relevantLocations.contains("TheVoid"))
                         relevantLocations.addElement("TheVoid");
                 }
@@ -106,12 +186,16 @@ public class LocationTestGUI extends JFrame
                 float fstg = strength[x][y]*green;
                 float fstb = strength[x][y]*blue;
                 Color ncolor = new Color((int)fstr,(int)fstg,(int)fstb);
-                if(color == null)
-                    g.setColor(Color.BLACK);
+                if(map[x][y] == null)
+                    g.setColor(getBackground());
+                    //g.setColor(Color.BLACK);
                 else
                     g.setColor(ncolor);
                 //g.fillArc(xtl+730-60*x,ytl+30+60*y,10,10,0,360);  // Dot indicating coordinate
                 g.fillRect(xtl+700-60*x,ytl+60*y,60,60);            // Square indicating coordinate
+                g.setColor(Color.BLACK);
+                int st = (int)(strength[x][y]*100);
+                g.drawString(""+st,xtl+700-60*x+20,ytl+60*y+20);
             }
         }
         g.setColor(Color.BLACK);
@@ -380,15 +464,8 @@ public class LocationTestGUI extends JFrame
         return f;
     }
     
-    /**
-     * @param args
-     */
-    public static void main(String[] args)
+    public void colorMap(LocationTestGUI ltg, int chunk, int fuzz, int product)
     {
-        LocationTestGUI ltg = new LocationTestGUI("Boelter3564");
-        //ltg.setSize(800,850);
-        ltg.setSize(1050,900);
-        ltg.setVisible(true);
         String[] locs = {"TheVoid","LASR_A","LASR_B","LASR_C","LASR_D","LASR_E","LASR_F",
                 "LASR_L","LASR_M"};
         String[][] locMap = new String[12][9];
@@ -407,6 +484,13 @@ public class LocationTestGUI extends JFrame
             StringTokenizer st = new StringTokenizer(nextFile,"cf");
             int chunkiness = Integer.parseInt(st.nextToken().trim());
             int fuzziness = Integer.parseInt(st.nextToken().trim());
+            if(chunk > 0 && fuzz > 0)
+            {
+                if(chunk != chunkiness || fuzz != fuzziness)
+                    continue;
+            }
+            else if(chunkiness*fuzziness != product)
+                continue;
             System.out.println("Localizing: " + chunkiness + "," + fuzziness);
             try{
                 locMap = getMapFromFile(locs,locMap,strengthMap,"localization_tests/" + nextFile);
@@ -414,10 +498,22 @@ public class LocationTestGUI extends JFrame
             ltg.chunkiness = chunkiness;
             ltg.fuzziness = fuzziness;
             ltg.localize(locs,locMap,strengthMap);
-            try{
+            /*try{
                 Thread.sleep(1000);
-            } catch(InterruptedException ie) {ie.printStackTrace();}
+            } catch(InterruptedException ie) {ie.printStackTrace();}*/
         }
+    }
+    
+    /**
+     * @param args
+     */
+    public static void main(String[] args)
+    {
+        LocationTestGUI ltg = new LocationTestGUI("Boelter3564");
+        //ltg.setSize(800,850);
+        //ltg.setSize(1050,900);
+        ltg.setVisible(true);
+        //ltg.colorMap(ltg,0);
         ltg.setBackground(Color.WHITE);
     }
 
