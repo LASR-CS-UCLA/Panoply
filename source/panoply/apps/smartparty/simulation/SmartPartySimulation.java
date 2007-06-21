@@ -113,12 +113,16 @@ public class SmartPartySimulation implements Runnable {
 	Vector<Double>[] rresults;
 	Vector<Double>[] rresultssd;
 	Vector<Double>[] rmresults;
+	Vector<Double>[] rmiqresults;
+	
 	Vector<Double>[] rxresults;
 	Vector<Double>[] rnresults;
 	Vector<Double>[] rsresults;
 	Vector<Double>[] presults;
 	Vector<Double>[] aresults;
 	Vector<Double>[] gcresults;
+	Vector<Double>[] gciqresults;
+	
 	Vector<Double>[] msgresults;
 	Vector<Double>[] lmsgresults;
 	public static final boolean USECLIENTFEEDBACK = true;
@@ -132,6 +136,8 @@ public class SmartPartySimulation implements Runnable {
 			rresultssd[i] = new Vector<Double>();
 		}
 		rmresults = new Vector[(int) (1 / DYNINCR)];
+		rmiqresults = new Vector[(int) (1 / DYNINCR)];
+		
 		rsresults = new Vector[(int) (1 / DYNINCR)];
 		for (int i = 0; i < 1 / DYNINCR; i++) {
 			rmresults[i] = new Vector<Double>();
@@ -156,6 +162,8 @@ public class SmartPartySimulation implements Runnable {
 		for (int i = 0; i < 1 / DYNINCR; i++) {
 			aresults[i] = new Vector<Double>();
 			gcresults[i] = new Vector<Double>();
+			
+			gciqresults[i] = new Vector<Double>();
 			msgresults[i] = new Vector<Double>();
 			lmsgresults[i] = new Vector<Double>();
 		}
@@ -194,11 +202,15 @@ public class SmartPartySimulation implements Runnable {
 				Statistics powerStats = new Statistics();
 				Statistics ratingStats = new Statistics();
 				Statistics medRatingStats = new Statistics();
+				Statistics medIQRatingStats = new Statistics();
+				
 				Statistics minRatingStats = new Statistics();
 				Statistics maxRatingStats = new Statistics();
 				Statistics sumRatingStats = new Statistics();
 				Statistics availabilityStats = new Statistics();
 				Statistics gcStats = new Statistics();
+				Statistics gcIQStats = new Statistics();
+				
 				Statistics msgStats = new Statistics();
 				Statistics lmsgStats = new Statistics();
 				System.err.print(DYNAMISM + ":");
@@ -243,6 +255,7 @@ public class SmartPartySimulation implements Runnable {
 						// System.err.println(guestRating.median());
 						// guestRating.dumpSamples();
 						medRatingStats.add(guestRating.median());
+						medIQRatingStats.add(guestRating.interQuartileRange());
 						minRatingStats.add(guestRating.min());
 						maxRatingStats.add(guestRating.max());
 						sumRatingStats.add(guestRating.sum());
@@ -260,6 +273,8 @@ public class SmartPartySimulation implements Runnable {
 							gc.add(guests.getRatingInfo(i));
 						}
 						gcStats.add(gc.getCoef());
+						
+						
 						vcsstats.add(guests.vcs.size());
 						System.out.println("This GC: " + gc.getCoef()
 								+ ", rating: " + guestRating.average()
@@ -282,7 +297,8 @@ public class SmartPartySimulation implements Runnable {
 				try {
 					rresults[dyn].add(ratingStats.average());
 					rresultssd[dyn].add(ratingStats.stdev());
-					rmresults[dyn].add(medRatingStats.average());
+					rmresults[dyn].add(medRatingStats.median());
+					rmiqresults[dyn].add(medIQRatingStats.median());
 					rxresults[dyn].add(maxRatingStats.average());
 					rnresults[dyn].add(minRatingStats.average());
 					rsresults[dyn].add(sumRatingStats.average());
@@ -290,6 +306,7 @@ public class SmartPartySimulation implements Runnable {
 							/ guests.songCount);
 					presults[dyn].add(powerStats.average());
 					gcresults[dyn].add(gcStats.median());
+					gciqresults[dyn].add(gcStats.interQuartileRange());
 					msgresults[dyn].add(msgStats.median());
 					lmsgresults[dyn].add(lmsgStats.median());
 				} catch (StatisticsException se) {
@@ -335,10 +352,12 @@ public class SmartPartySimulation implements Runnable {
 							+ rresultssd[i].elementAt(c));
 					rxw.write(rxresults[i].elementAt(c) / PARTYLENGTH + " ");
 					rnw.write(rnresults[i].elementAt(c) / PARTYLENGTH + " ");
-					rmw.write(rmresults[i].elementAt(c) + " ");
+					rmw.write(rmresults[i].elementAt(c) + " " 
+							+ rmiqresults[i].elementAt(c));
 					rsw.write(rsresults[i].elementAt(c) + " ");
 					pw.write(presults[i].elementAt(c) + " ");
-					gcw.write(gcresults[i].elementAt(c) + " ");
+					gcw.write(gcresults[i].elementAt(c) + " "
+							+ gciqresults[i].elementAt(c));
 					msgw.write(msgresults[i].elementAt(c) + " ");
 					lmsgw.write(lmsgresults[i].elementAt(c) + " ");
 				}
