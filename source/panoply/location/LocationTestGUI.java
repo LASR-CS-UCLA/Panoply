@@ -90,7 +90,7 @@ public class LocationTestGUI extends JFrame
                 {
                     coloring = true;
                     int f = chunk.getValue();
-                    self.colorMap(self,val,f,val*f);
+                    self.colorMap(self,f,val,val*f);
                     product.setValue(val*f);
                     coloring = false;
                 }
@@ -135,14 +135,6 @@ public class LocationTestGUI extends JFrame
     public void paint(Graphics g)
     {
         setBackground(Color.WHITE);
-        /*Graphics gg = jp2.getGraphics();
-        int xtl2 = jp2.getX();
-        int ytl2 = jp2.getY();
-        System.out.println("WEST: " + jp2.getWidth()+ "," + jp2.getHeight());
-        gg.setFont(new Font("SansSerif",Font.BOLD,14));
-        gg.drawString("Chunkiness = " + chunkiness,xtl2+60,ytl2+380);
-        gg.drawString("Fuzziness = " + fuzziness,xtl2+60,ytl2+410);
-        gg.drawRect(xtl2+20,ytl2+350,200,100);*/
         g = main.getGraphics();
         int xtl = getX();
         int ytl = getY();
@@ -358,7 +350,10 @@ public class LocationTestGUI extends JFrame
                 if(inferredLoc.endsWith(locs[i]))
                 {
                     map[x][y] = locs[i];
-                    strength[x][y] = (float)correct/(float)total;
+                    if(total == 0)
+                        strength[x][y] = 1;
+                    else
+                        strength[x][y] = (float)correct/(float)total;
                     break;
                 }
             }
@@ -470,6 +465,9 @@ public class LocationTestGUI extends JFrame
                 "LASR_L","LASR_M"};
         String[][] locMap = new String[12][9];
         float[][] strengthMap = new float[12][9];
+        for(int i=0;i<12;i++)
+            for(int j=0;j<9;j++)
+                strengthMap[i][j] = 1;
         File mapDir = new File("localization_tests/");
         if(!(mapDir.isDirectory()))
             return;
@@ -498,9 +496,16 @@ public class LocationTestGUI extends JFrame
             ltg.chunkiness = chunkiness;
             ltg.fuzziness = fuzziness;
             ltg.localize(locs,locMap,strengthMap);
+            return;
             /*try{
                 Thread.sleep(1000);
             } catch(InterruptedException ie) {ie.printStackTrace();}*/
+        }
+        if((chunk == 0 || fuzz == 0) && product == 0)
+        {
+            ltg.chunkiness = 0;
+            ltg.fuzziness = 0;
+            ltg.localize(locs,locMap,strengthMap);
         }
     }
     
