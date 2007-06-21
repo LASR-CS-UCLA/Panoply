@@ -118,9 +118,9 @@ public class LocationTestGUI extends JFrame
         smarks.setLayout(new GridLayout(3,1));
         slabels.setLayout(new GridLayout(3,1));
         slabels.setForeground(Color.BLACK);
-        slabels.add(new JLabel("Chunkiness"));
-        slabels.add(new JLabel("Fuzziness"));
-        slabels.add(new JLabel("Product"));
+        slabels.add(new JButton("Chunkiness"));
+        slabels.add(new JButton("Fuzziness"));
+        slabels.add(new JButton("Product"));
         smarks.add(chunk);
         smarks.add(fuzz);
         smarks.add(product);
@@ -227,6 +227,7 @@ public class LocationTestGUI extends JFrame
             g.drawString(id,xtl+415+count,ytl+716);
             count = count + 85;
         }
+        slider.setVisible(true);
     }
     
     int minX(String str, String[][] res)
