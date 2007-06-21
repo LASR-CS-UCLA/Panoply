@@ -120,7 +120,8 @@ public class VoteCoordinator extends Guest {
 			//coordinator.incrementMessageCount();
 		}
 		
-		preferNew+= pool.getVCSScore(artist);
+		preferOld += pool.getVCSScore(artistToReplace) > 0 ? 1: 0;
+		preferNew += pool.getVCSScore(artist) > 0 ? 1 : 0;
 //		if(coordinator.getArtistRating(artistToReplace)>coordinator.getArtistRating(artist))
 	//		preferOld++;
 		

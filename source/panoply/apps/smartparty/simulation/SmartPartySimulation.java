@@ -141,6 +141,7 @@ public class SmartPartySimulation implements Runnable {
 		rsresults = new Vector[(int) (1 / DYNINCR)];
 		for (int i = 0; i < 1 / DYNINCR; i++) {
 			rmresults[i] = new Vector<Double>();
+			rmiqresults[i] = new Vector<Double>();
 			rsresults[i] = new Vector<Double>();
 		}
 		rxresults = new Vector[(int) (1 / DYNINCR)];
@@ -157,6 +158,7 @@ public class SmartPartySimulation implements Runnable {
 		}
 		aresults = new Vector[(int) (1 / DYNINCR)];
 		gcresults = new Vector[(int) (1 / DYNINCR)];
+		gciqresults = new Vector[(int) (1 / DYNINCR)];
 		msgresults = new Vector[(int) (1 / DYNINCR)];
 		lmsgresults = new Vector[(int) (1 / DYNINCR)];
 		for (int i = 0; i < 1 / DYNINCR; i++) {
