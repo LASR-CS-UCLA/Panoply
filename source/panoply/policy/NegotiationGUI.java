@@ -54,6 +54,7 @@ class NegotiationJFrame extends JFrame
     JPanel contents = new JPanel();
     JTextArea jta = new JTextArea(3,1);
     boolean outside = true;
+    boolean mouseStarted = false;
     
     public NegotiationJFrame(String name, SphereID s, SphereID d)
     {
@@ -68,6 +69,8 @@ class NegotiationJFrame extends JFrame
         jta.setBackground(new Color(0xFFFFAA));
         jta.setForeground(Color.BLACK);
         jta.setEditable(false);
+        jta.setFont(new Font("Helvetica",Font.BOLD,15));
+        jta.setText("");
         contents.add(jta);
         contents.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
         add(contents,BorderLayout.PAGE_END);
@@ -98,6 +101,11 @@ class NegotiationJFrame extends JFrame
                 }
                 if(!inside)
                 {
+                    if(!mouseStarted)
+                    {
+                        mouseStarted = true;
+                        paint(null);
+                    }
                     outside = true;
                     jta.setFont(new Font("Helvetica",Font.BOLD,15));
                     jta.setText("");
