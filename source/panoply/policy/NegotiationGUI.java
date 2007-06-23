@@ -53,6 +53,7 @@ class NegotiationJFrame extends JFrame
     JPanel protocolDiagram = new JPanel();
     JPanel contents = new JPanel();
     JTextArea jta = new JTextArea(3,1);
+    boolean outside = true;
     
     public NegotiationJFrame(String name, SphereID s, SphereID d)
     {
@@ -78,22 +79,26 @@ class NegotiationJFrame extends JFrame
                 boolean inside = false;
                 for(int i=0;i<mesgTypes.size();i++)
                 {
-                    Vector v = (Vector) mesgTypes.elementAt(i);
+                    Vector v = mesgTypes.elementAt(i);
                     int bx = Integer.parseInt(v.elementAt(0).toString());
                     int by = Integer.parseInt(v.elementAt(1).toString());
                     int bw = Integer.parseInt(v.elementAt(2).toString());
                     int bh = Integer.parseInt(v.elementAt(3).toString());
                     if(x >= bx && x <= bx+bw && y >= by && y <= by+bh)
                     {
+                        if(outside)
+                            paint(null);
                         String description = mesgDescriptions.elementAt(i);
                         jta.setFont(new Font("Helvetica",Font.BOLD,15));
                         jta.setText(description);
                         inside = true;
+                        outside = false;
                         break;
                     }
                 }
                 if(!inside)
                 {
+                    outside = true;
                     jta.setFont(new Font("Helvetica",Font.BOLD,15));
                     jta.setText("");
                 }
