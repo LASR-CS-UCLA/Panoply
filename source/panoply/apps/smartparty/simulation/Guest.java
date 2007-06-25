@@ -312,7 +312,7 @@ public class Guest  {
 			rating = rce.getRating();
 			System.out.println("Guest " + id + " received sat of " + rating);
 			totalRating += rating;// > 0 ? 1 : (rating == 0 ? 0 : -1);
-			lastRating = 0;
+			lastRating = rating;
 			//totalRating += rating > 0 ? 1 : 0;
 			rce.setDecay(Math.pow(GuestProfile.RATINGBASE,5)+PREFDECAYRATE);
 			//rce.setDecay(Math.pow(GuestProfile.RATINGBASE,5)+Math.abs(rce.getRating()));

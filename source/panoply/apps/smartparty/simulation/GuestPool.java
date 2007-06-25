@@ -750,7 +750,7 @@ public class GuestPool implements Runnable {
 			for(int i = 0; i<guests.length;i++) {
 			
 				double sat = guests[i].getLastRating();
-				System.out.println("             sat: " + sat);
+				//System.out.println("             sat: " + sat);
 				gc.add(sat);
 				}
 		}
