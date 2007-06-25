@@ -372,6 +372,7 @@ public class SmartPartySimulation implements Runnable {
 			FileWriter rsw = new FileWriter(fileprefix + "-rating-sum");
 			FileWriter pw = new FileWriter(fileprefix + "-power");
 			FileWriter gcw = new FileWriter(fileprefix + "-gc");
+			FileWriter gciw = new FileWriter(fileprefix + "-gci");
 			FileWriter msgw = new FileWriter(fileprefix + "-msgs");
 			FileWriter lmsgw = new FileWriter(fileprefix + "-lmsgs");
 			rw.write("#" + "Iterations: " + ITERATIONS + ", DynIncr: "
@@ -393,6 +394,8 @@ public class SmartPartySimulation implements Runnable {
 				rsw.write(i * DYNINCR + " ");
 				pw.write(i * DYNINCR + " ");
 				gcw.write(i * DYNINCR + " ");
+				gciw.write(i * DYNINCR + " ");
+				
 				msgw.write(i * DYNINCR + " ");
 				lmsgw.write(i * DYNINCR + " ");
 				for (int c = 0; c < aresults[i].size(); c++) {
@@ -409,6 +412,9 @@ public class SmartPartySimulation implements Runnable {
 					gcw.write(gcresults[i].elementAt(c) + " "
 							+ gciquresults[i].elementAt(c) + " "
 							+ gciqdresults[i].elementAt(c));
+					gciw.write(gciresults[i].elementAt(c) + " "
+							+ gciiquresults[i].elementAt(c) + " "
+							+ gciiqdresults[i].elementAt(c));
 					msgw.write(msgresults[i].elementAt(c) + " ");
 					lmsgw.write(lmsgresults[i].elementAt(c) + " ");
 				}
@@ -420,6 +426,7 @@ public class SmartPartySimulation implements Runnable {
 				rsw.write("\n");
 				pw.write("\n");
 				gcw.write("\n");
+				gciw.write("\n");
 				msgw.write("\n");
 				lmsgw.write("\n");
 			}
@@ -431,6 +438,7 @@ public class SmartPartySimulation implements Runnable {
 			rsw.close();
 			pw.close();
 			gcw.close();
+			gciw.close();
 			msgw.close();
 			lmsgw.close();
 		} catch (Exception e) {
