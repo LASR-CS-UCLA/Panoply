@@ -296,9 +296,9 @@ public class SmartPartySimulation implements Runnable {
 						ratingStats.add(guestRating.average());
 						// System.err.println(guestRating.median());
 						// guestRating.dumpSamples();
-						medRatingStats.add(guestRating.median());
-						medIQURatingStats.add(guestRating.seventyFifthQuartile());
-						medIQDRatingStats.add(guestRating.twentyFifthQuartile());
+						medRatingStats.add(guestRating.getData());
+						//medIQURatingStats.add(guestRating.seventyFifthQuartile());
+						//medIQDRatingStats.add(guestRating.twentyFifthQuartile());
 						minRatingStats.add(guestRating.min());
 						maxRatingStats.add(guestRating.max());
 						sumRatingStats.add(guestRating.sum());
@@ -342,8 +342,8 @@ public class SmartPartySimulation implements Runnable {
 					rresults[dyn].add(ratingStats.average());
 					rresultssd[dyn].add(ratingStats.stdev());
 					rmresults[dyn].add(medRatingStats.median());
-					rmiquresults[dyn].add(medIQURatingStats.median());
-					rmiqdresults[dyn].add(medIQDRatingStats.median());
+					rmiquresults[dyn].add(medRatingStats.seventyFifthQuartile());
+					rmiqdresults[dyn].add(medRatingStats.twentyFifthQuartile());
 					rxresults[dyn].add(maxRatingStats.average());
 					rnresults[dyn].add(minRatingStats.average());
 					rsresults[dyn].add(sumRatingStats.average());

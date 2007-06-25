@@ -46,6 +46,13 @@ public class Statistics {
        vallist.add(new Double(l));
     }
     
+    public void add(List l) {
+    	vallist.addAll(l);
+    }
+    
+   public List getData() {
+	   return vallist;
+   }
     public static double average(float []farray) throws StatisticsException { 
         double result = 0;
         double total = 0;
@@ -74,6 +81,7 @@ public class Statistics {
         
         return min;
 	}
+	
 	
 	public double sum() {
 	    double result = 0;
