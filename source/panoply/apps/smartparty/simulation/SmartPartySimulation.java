@@ -326,7 +326,7 @@ public class SmartPartySimulation implements Runnable {
 								+ ", avg rating: " + ratingStats.average()
 								+ ", # of VCS  " + vcsstats.average()
 								+ ", median # of lmsgs: " + lmsgStats.median());
-						System.out.println("GC (instant): " + gciStats.median());
+						System.out.println("GC (instant): " + gciStats.average());
 					} catch (StatisticsException se) {
 						se.printStackTrace();
 					}
