@@ -270,6 +270,7 @@ public class SmartPartySimulation implements Runnable {
 							System.out.println("Playing song " + song);
 							// Media available
 							guests.playSong(song);
+							System.out.println("GC: "  + guests.getInstantRatingGC());
 							gciStats.add(guests.getInstantRatingGC());
 							playedSong = true;
 							// System.err.println("\\");
