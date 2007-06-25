@@ -354,8 +354,8 @@ public class SmartPartySimulation implements Runnable {
 					gciquresults[dyn].add(gcStats.seventyFifthQuartile());
 					gciqdresults[dyn].add(gcStats.twentyFifthQuartile());
 					gciresults[dyn].add(gciStats.median());
-					gciiquresults[dyn].add(gcStats.seventyFifthQuartile());
-					gciiqdresults[dyn].add(gcStats.twentyFifthQuartile());
+					gciiquresults[dyn].add(gciStats.seventyFifthQuartile());
+					gciiqdresults[dyn].add(gciStats.twentyFifthQuartile());
 					msgresults[dyn].add(msgStats.median());
 					lmsgresults[dyn].add(lmsgStats.median());
 				} catch (StatisticsException se) {
