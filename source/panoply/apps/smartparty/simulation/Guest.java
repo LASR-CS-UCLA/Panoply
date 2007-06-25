@@ -26,6 +26,7 @@ public class Guest  {
 	int id;
 	int numsongs;
 	double totalRating = 0;
+	double lastRating = 0;
 	boolean hasVCS = false;
 	VoteCoordinator vcs = null;
 	
@@ -268,6 +269,7 @@ public class Guest  {
 		incrementMessageCount();
 		
 		if(song == null) {
+			lastRating = 0;
 			//update prefs for all other songs
 			for(RatedContent rc : prefVector) {
 				rc.updateDecay(PREFDECAYRATE);
@@ -289,6 +291,7 @@ public class Guest  {
 				 rating = rce.getPureRating();
 				System.out.println("Guest " + id + " received sat of " + rating);
 				totalRating += rating;// > 0 ? 1 : (rating == 0 ? 0 : -1);*/
+				lastRating = rating;
 				//totalRating += rating > 0 ? 1 : 0;
 				//create entry for this song so we can decay it properly
 					RatedContent rc = new RatedContent(song.getFilename(),rating);
@@ -296,6 +299,7 @@ public class Guest  {
 					prefVector.add(rc);
 			} else {
 				rating = 0;
+				lastRating = 0;
 				System.out.println("Guest " + id + " received sat of " + 0);
 				RatedContent rc = new RatedContent(song.getFilename(),0);
 				rc.setDecay(Math.pow(GuestProfile.RATINGBASE,5)+PREFDECAYRATE);
@@ -308,6 +312,7 @@ public class Guest  {
 			rating = rce.getRating();
 			System.out.println("Guest " + id + " received sat of " + rating);
 			totalRating += rating;// > 0 ? 1 : (rating == 0 ? 0 : -1);
+			lastRating = 0;
 			//totalRating += rating > 0 ? 1 : 0;
 			rce.setDecay(Math.pow(GuestProfile.RATINGBASE,5)+PREFDECAYRATE);
 			//rce.setDecay(Math.pow(GuestProfile.RATINGBASE,5)+Math.abs(rce.getRating()));
@@ -352,6 +357,10 @@ public class Guest  {
 	
 	public double getTotalRating() {
 		return totalRating;
+	}
+	
+	public double getLastRating() {
+		return lastRating;
 	}
 	
 	public void stayAwakeForSong() {

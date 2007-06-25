@@ -743,6 +743,25 @@ public class GuestPool implements Runnable {
 		// System.err.print(",rating="+ratingSum+",");
 		// printPowerInfo();
 	}
+	
+	public double getInstantRatingGC() {
+		GiniCoefficient gc = new GiniCoefficient();
+		synchronized(guests) {
+			for(int i = 0; i<guests.length;i++) {
+			
+				double sat = guests[i].getLastRating();
+				gc.add(sat);
+				}
+		}
+		double result;
+		try {
+			result = gc.getCoef();
+		} catch (StatisticsException se) {
+			se.printStackTrace();
+			result = 0.0;
+		}
+		return result;
+	}
 
 	/*
 	 * Song is unavailable for some reason, reduce preference for this song.

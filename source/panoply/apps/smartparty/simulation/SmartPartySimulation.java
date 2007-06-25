@@ -123,7 +123,13 @@ public class SmartPartySimulation implements Runnable {
 	Vector<Double>[] aresults;
 	Vector<Double>[] gcresults;
 	Vector<Double>[] gciquresults;
+	
 	Vector<Double>[] gciqdresults;
+
+	Vector<Double>[] gciresults; //instantaneous fairness
+	Vector<Double>[] gciiquresults; //instantaneous fairness
+	Vector<Double>[] gciiqdresults; //instantaneous fairness
+	
 	
 	Vector<Double>[] msgresults;
 	Vector<Double>[] lmsgresults;
@@ -164,6 +170,11 @@ public class SmartPartySimulation implements Runnable {
 		gcresults = new Vector[(int) (1 / DYNINCR)];
 		gciquresults = new Vector[(int) (1 / DYNINCR)];
 		gciqdresults = new Vector[(int) (1 / DYNINCR)];
+	
+		gciresults = new Vector[(int) (1 / DYNINCR)];
+		gciiquresults = new Vector[(int) (1 / DYNINCR)];
+		gciiqdresults = new Vector[(int) (1 / DYNINCR)];
+	
 		
 		msgresults = new Vector[(int) (1 / DYNINCR)];
 		lmsgresults = new Vector[(int) (1 / DYNINCR)];
@@ -173,6 +184,11 @@ public class SmartPartySimulation implements Runnable {
 			
 			gciquresults[i] = new Vector<Double>();
 			gciqdresults[i] = new Vector<Double>();
+			
+			gciresults[i] = new Vector<Double>();
+			gciiquresults[i] = new Vector<Double>();
+			gciiqdresults[i] = new Vector<Double>();
+			
 			msgresults[i] = new Vector<Double>();
 			lmsgresults[i] = new Vector<Double>();
 		}
@@ -222,6 +238,10 @@ public class SmartPartySimulation implements Runnable {
 				Statistics gcIQUStats = new Statistics();
 				Statistics gcIQDStats = new Statistics();
 				
+				Statistics gciStats = new Statistics();
+				Statistics gciIQUStats = new Statistics();
+				Statistics gciIQDStats = new Statistics();
+				
 				Statistics msgStats = new Statistics();
 				Statistics lmsgStats = new Statistics();
 				System.err.print(DYNAMISM + ":");
@@ -250,6 +270,7 @@ public class SmartPartySimulation implements Runnable {
 							System.out.println("Playing song " + song);
 							// Media available
 							guests.playSong(song);
+							gciStats.add(guests.getInstantRatingGC());
 							playedSong = true;
 							// System.err.println("\\");
 							/*
@@ -258,7 +279,16 @@ public class SmartPartySimulation implements Runnable {
 							 *  }
 							 */
 						}
-					}
+
+						/*GiniCoefficient gc = new GiniCoefficient();
+						for (int i = 0; i < numGuests; i++) {
+							// System.out.println("Guest " + i + " total sat: "
+							// + guests.getRatingInfo(i));
+							gc.add(guests.getRatingInfo(i));
+						}
+						gcStats.add(gc.getCoef());
+						*/
+					} 
 					try {
 						powerStats.add(guests.getPowerInfo().average());
 						Statistics guestRating = guests.getRatingInfo();
@@ -321,6 +351,9 @@ public class SmartPartySimulation implements Runnable {
 					gcresults[dyn].add(gcStats.median());
 					gciquresults[dyn].add(gcStats.seventyFifthQuartile());
 					gciqdresults[dyn].add(gcStats.twentyFifthQuartile());
+					gciresults[dyn].add(gciStats.median());
+					gciiquresults[dyn].add(gcStats.seventyFifthQuartile());
+					gciiqdresults[dyn].add(gcStats.twentyFifthQuartile());
 					msgresults[dyn].add(msgStats.median());
 					lmsgresults[dyn].add(lmsgStats.median());
 				} catch (StatisticsException se) {
