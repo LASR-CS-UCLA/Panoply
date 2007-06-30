@@ -52,14 +52,38 @@ public class LocationTestGUI extends JFrame
     JPanel slider = new JPanel();
     JSlider chunk = new JSlider(JSlider.HORIZONTAL,0,10,0);
     JSlider fuzz = new JSlider(JSlider.HORIZONTAL,0,25,0);
+    int productRange[][];
     JSlider product = new JSlider(JSlider.HORIZONTAL,0,50,0);
     LocationTestGUI self = this;
     static boolean coloring = false;
 
+    int getProductMarker(int c, int f)
+    {
+        for(int i=0;i<productRange.length;i++)
+            if(productRange[i][0] == c && productRange[i][1] == f)
+                return i;
+        return 0;
+    }
+    
     public LocationTestGUI(String name)
     {
         super(name);
         setPreferredSize(new Dimension(850,950));
+        File[] fsort = sortFilesByProduct(map());
+        int pRange = fsort.length;
+        productRange = new int[pRange+1][2];
+        productRange[0][0] = 0;
+        productRange[0][1] = 0;
+        for(int i=0;i<fsort.length;i++)
+        {
+            String nextFile = fsort[i].getName();
+            if(!(nextFile.startsWith("c")))
+                continue;
+            StringTokenizer st = new StringTokenizer(nextFile,"cf");
+            productRange[i+1][0] = Integer.parseInt(st.nextToken().trim());
+            productRange[i+1][1] = Integer.parseInt(st.nextToken().trim());
+        }
+        product = new JSlider(JSlider.HORIZONTAL,0,pRange,0);
         chunk.setPaintTicks(true);
         chunk.setPaintLabels(true);
         chunk.setMajorTickSpacing(10);
@@ -73,7 +97,8 @@ public class LocationTestGUI extends JFrame
                     coloring = true;
                     int f = fuzz.getValue();
                     self.colorMap(self,val,f,val*f);
-                    product.setValue(val*f);
+                    //product.setValue(val*f);
+                    product.setValue(getProductMarker(val,f));
                     coloring = false;
                 }
             }
@@ -91,7 +116,8 @@ public class LocationTestGUI extends JFrame
                     coloring = true;
                     int f = chunk.getValue();
                     self.colorMap(self,f,val,val*f);
-                    product.setValue(val*f);
+                    //product.setValue(val*f);
+                    product.setValue(getProductMarker(f,val));
                     coloring = false;
                 }
             }
@@ -107,7 +133,8 @@ public class LocationTestGUI extends JFrame
                 if(!coloring)
                 {
                     coloring = true;
-                    self.colorMap(self,chunk.getValue(),fuzz.getValue(),val);
+                    //self.colorMap(self,chunk.getValue(),fuzz.getValue(),val);
+                    self.colorMap(self,productRange[val][0],productRange[val][1],val);
                     coloring = false;
                 }
             }
@@ -460,6 +487,15 @@ public class LocationTestGUI extends JFrame
         return f;
     }
     
+    File[] map()
+    {
+        File mapDir = new File("localization_tests/");
+        if(!(mapDir.isDirectory()))
+            return null;
+        File[] mapFiles = mapDir.listFiles();
+        return mapFiles;
+    }
+    
     public void colorMap(LocationTestGUI ltg, int chunk, int fuzz, int product)
     {
         String[] locs = {"TheVoid","LASR_A","LASR_B","LASR_C","LASR_D","LASR_E","LASR_F",
@@ -469,10 +505,7 @@ public class LocationTestGUI extends JFrame
         for(int i=0;i<12;i++)
             for(int j=0;j<9;j++)
                 strengthMap[i][j] = 1;
-        File mapDir = new File("localization_tests/");
-        if(!(mapDir.isDirectory()))
-            return;
-        File[] mapFiles = mapDir.listFiles();
+        File[] mapFiles = map();
         //mapFiles = sortFiles(mapFiles);
         mapFiles = sortFilesByProduct(mapFiles);
         for(int i=0;i<mapFiles.length;i++)
@@ -488,7 +521,8 @@ public class LocationTestGUI extends JFrame
                 if(chunk != chunkiness || fuzz != fuzziness)
                     continue;
             }
-            else if(chunkiness*fuzziness != product)
+            else if(!(chunkiness == productRange[i][0] && fuzziness == productRange[i][1]))
+            //else if(chunkiness*fuzziness != product)
                 continue;
             System.out.println("Localizing: " + chunkiness + "," + fuzziness);
             try{
