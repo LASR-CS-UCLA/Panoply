@@ -214,7 +214,7 @@ public class LocationTestGUI extends JFrame
                 g.fillRect(xtl+700-60*x,ytl+60*y,60,60);            // Square indicating coordinate
                 g.setColor(Color.BLACK);
                 int st = (int)(strength[x][y]*100);
-                g.drawString(""+st,xtl+700-60*x+20,ytl+60*y+20);
+                g.drawString(""+st,xtl+700-60*x+22,ytl+60*y+35);
             }
         }
         g.setColor(Color.BLACK);
