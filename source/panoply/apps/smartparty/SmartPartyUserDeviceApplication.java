@@ -355,8 +355,8 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
             outEvt.setUserType(SmartPartyConstants.mediaDelivery);
             Object atch = evt.getAttachment();
             String mediaDescriptor = "";
-            int offset = 0;
-            int length = -1;
+            long offset = 0;
+            long length = -1;
             if(atch instanceof String)
                 mediaDescriptor = evt.getAttachment().toString();
             else if(atch instanceof SharedResource)
@@ -386,8 +386,10 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                     try{
                         FileInputStream fis = new FileInputStream(media);
                         DataInputStream oind = new DataInputStream(fis);
-                        oind.skipBytes(offset);
-                        int mediaLength = (int)((new File(media)).length());
+                        //oind.skipBytes(offset);
+                        oind.skip(offset);
+                        //int mediaLength = (int)((new File(media)).length());
+                        long mediaLength = (new File(media)).length();
                         if(length >= 0)
                             mediaLength = length;
 						evt.resetVisit();
