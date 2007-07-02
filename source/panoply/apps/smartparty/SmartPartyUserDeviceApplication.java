@@ -404,9 +404,10 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                         byte[] mediaBytes;
                         
                         outEvt.setSubType(EventSubType.START);
-                        Vector v = new Vector(2,0);
+                        Vector v = new Vector(3,0);
                         v.addElement(mediaDescriptor);
                         v.addElement(numEvents);
+                        v.addElement(offset);
                         outEvt.setAttachment(v);
 						outEvt.setScope(new TtlEventScope(1));
 						DirectedEvent de =  new DirectedEvent(outEvt,returnPath);
