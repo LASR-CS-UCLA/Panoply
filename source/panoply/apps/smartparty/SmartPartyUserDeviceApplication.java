@@ -285,7 +285,8 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 		//disconnect from last party location 
 		//connect to new party location, as specified by map
 		String locinfo[] = (String []) event.attachment;
-		Measurements.localize = System.currentTimeMillis();
+		if(Measurements.measurementMode == Measurements.SMARTPARTYOH)
+			Measurements.localize = System.currentTimeMillis();
 		if (Debug.on) Debug.print(ModuleName, Debug.DETAIL, "Receiving new location "+locinfo[0]+" "+locinfo[1]+" " +locinfo[2] + " " +locinfo[3]);	
 		if(locinfo[3]==null) return; //NO location
 		//TODO: fix this to do something more intelligent
