@@ -26,7 +26,6 @@ import panoply.event.JoinEvent;
 import panoply.event.LocationEvent;
 import panoply.event.MaintainedJoinEvent;
 import panoply.event.MembershipQueryEvent;
-import panoply.event.PairedEvent;
 import panoply.event.RegistryEvent;
 import panoply.event.scopes.TtlEventScope;
 import panoply.location.RawTextDatabase;
@@ -67,7 +66,7 @@ public class LocoSocialLock extends panoply.sphere.SphereApp implements Runnable
 	String unlockScript = null;
 	String lockScript = null;
 	String databaseName = null;
-	boolean locked = false;
+	boolean locked = true;
 	
 	/**
 	 * @param args
@@ -161,15 +160,15 @@ public class LocoSocialLock extends panoply.sphere.SphereApp implements Runnable
 					//watch membership events to determine when we connect/disconnect from
 					//our social sphere of interest
 					if(evt.getTypeVal() == EventType.MEMBERSHIP) {
-						if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling membership event");
+						//if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling membership event");
 						handleMembershipRegistryEvent(evt);
-						if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled membership event");
+						//if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled membership event");
 					}
 					//location events determine when we send lock/unlock events
 					else if (evt.getTypeVal() == EventType.LOCATION) {
-						if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling location event");
+						//if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling location event");
 						handleLocationEvent((LocationEvent) evt);
-						if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled location event");
+						//if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled location event");
 					}
 					else if (evt.getTypeVal() == EventType.APPLICATION && evt.getUserType().equals("LockUpdate")) {
 						processLockUpdate(evt);
@@ -207,8 +206,8 @@ public class LocoSocialLock extends panoply.sphere.SphereApp implements Runnable
 				}
 				return;
 		}
-		
-		SphereHandle sh = (SphereHandle) evt.attachment;
+		System.out.println(evt);
+		//SphereHandle sh = (SphereHandle) evt.attachment;
 		
 	} 
 	
@@ -227,7 +226,11 @@ public class LocoSocialLock extends panoply.sphere.SphereApp implements Runnable
 			if (databaseName.equals(locinfo[2])) {
 				System.out.println("Event from my DB " + locinfo[2]);	
 				// this location event is for my application map
-				if(!currentLocation.equals(locinfo[3])) handleNewLocation (event);
+				if(!currentLocation.equals(locinfo[0])) {
+					
+					System.out.println("New loc  " + locinfo[0] + " doesn't equal old " + currentLocation);
+					handleNewLocation (event);
+				}
 				if (event.getSubTypeVal()==EventSubType.UPDATE) handleNewLocation (event);
 			}
 		}
@@ -247,15 +250,20 @@ public class LocoSocialLock extends panoply.sphere.SphereApp implements Runnable
 		if (Debug.on) Debug.print(ModuleName, Debug.DETAIL, "Receiving new location "+locinfo[0]+" "+locinfo[1]+" " +locinfo[2] + " " +locinfo[3]);	
 		
 		//TESTING
-		if(pathToSS!=null) sendLockUpdateEvent("SP_LASR_A");
+		//if(pathToSS!=null) sendLockUpdateEvent("SP_LASR_D");
 		
-		
-		if(locinfo[3]==null) return; //NO location
+		//System.out.println(pathToSS);
+		if(locinfo[0]==null || locinfo[0].equals("TheVoid")) {
+			currentLocation = "TheVoid";
+			return; //NO location
+		}
 	
 		if(amILeader && pathToSS!=null)  {
 			System.out.println("Sending lock update event");
 			sendLockUpdateEvent(locinfo[0]);
-			currentLocation = locinfo[3];
+			currentLocation = locinfo[0];
+		} else {
+			System.out.println(amILeader+","+pathToSS);
 		}
 		
 	}

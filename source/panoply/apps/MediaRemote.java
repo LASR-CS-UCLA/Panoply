@@ -10,8 +10,10 @@ package panoply.apps;
 
 import panoply.event.*;
 import panoply.event.scopes.TtlEventScope;
+import panoply.event.scopes.TypeSeeking;
 import panoply.iface.*;
 import panoply.sphere.SphereApp;
+import panoply.sphere.SphereHandle;
 import panoply.sphere.SpherePrefs;
 
 /**
@@ -73,6 +75,8 @@ public class MediaRemote extends SphereApp {
         evt.setType(EventType.APPLICATION);
         evt.setSubType(EventSubType.FORWARD);
         evt.setUserType(new String("MediaControl"));
+		int []transitTypes = new int[] { SphereHandle.LOCATION_SPHERE,SphereHandle.DEVICE_SPHERE} ;
+		evt.setScope(new TypeSeeking(SphereHandle.LOCATION_SPHERE,transitTypes));
         sendMyEventAndFlush (evt);
     }
 

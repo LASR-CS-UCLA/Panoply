@@ -104,7 +104,6 @@ public class LocativeMediaInit extends SphereApp implements Runnable {
 		}
 		// setup graphical components
 		setupWidgets();
-		System.out.println("Registering for events");
 		// register for membership, location events
 		Event evt = new Event();
 		evt.setType(EventType.EVENT);

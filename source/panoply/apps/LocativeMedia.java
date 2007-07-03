@@ -44,6 +44,7 @@ import panoply.sphere.SphereID;
 import panoply.sphere.SphereMembership;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.ColorUtils;
+import panoply.utils.Measurements;
 import panoply.utils.debug.Debug;
 import javax.swing.*;
 import javax.swing.border.Border;
@@ -199,6 +200,13 @@ public class LocativeMedia extends SphereApp implements Runnable {
 		setupWidgets();
 	}
 
+	/*
+	 * Default constructor, for use by ApplicationLauncher
+	 */
+	public LocativeMedia() {
+		this(new String[]{"-n","William"});
+	}
+	
 	/**
 	 * The main, creates the LocativeMedia applicaiton and registers for events
 	 * of interest.
@@ -645,6 +653,17 @@ public class LocativeMedia extends SphereApp implements Runnable {
 				}
 			}
 		}
+		
+		if(!hasInfra) {
+			Debug.println("LocativeMedia",Debug.INFO,"Requesting application rescue");
+			RescueRequest rr = new RescueRequest();
+			sendMyEventAndFlush(rr);
+			if(Measurements.on) {
+				if(Measurements.requestRescuer == 0) Measurements.requestRescuer=System.currentTimeMillis();
+			}
+		}
+
+		
 		if (locinfo[0].equals("TheVoid")) {
 			if (currentlyInLocation == null
 					|| !currentlyInLocation.equals("VOID")) {
@@ -657,6 +676,9 @@ public class LocativeMedia extends SphereApp implements Runnable {
 			currentlyInLocation = "VOID";
 			return;
 		}
+		
+
+		
 		if (physlocationname == null || !physlocationname.equals(locinfo[0]))
 			needsUpdate = true;
 		/*
@@ -665,6 +687,7 @@ public class LocativeMedia extends SphereApp implements Runnable {
 		 */
 		if (mediasphere.size() <= 0) {
 			System.out.println("No media sphere, not asking for update.");
+
 			return;
 		}
 		// TODO: this only sends to the first media sphere -- if there are
@@ -674,21 +697,15 @@ public class LocativeMedia extends SphereApp implements Runnable {
 			System.out.println("idx: " + idx);
 			return;
 		}
+
+		
 		if (needsUpdate) {
-			System.out.println("Location has changed to " + locinfo[0]);
+			
+			if(Debug.on) Debug.println("LocativeMedia",Debug.INFO,"Requesting location content");
+			requestLocationContent(locinfo[0]);
 			currentlyInLocation = locinfo[0];
-			actionpanel.removeAll();
-			actionpanel.repaint();
 			physlocationname = locinfo[0];
-			SphereID temp = knownspheres.elementAt(idx);
-			
-			DirectedEvent directedevt = createDirectedEvent("*", "LMV", temp.getPath(), evt);			
-			sendMyEventAndFlush(directedevt);
-			
-			directedevt = createDirectedEvent("loc:" + path
-					+ locinfo[0], "LM", temp.getPath(), evt);			
-			sendMyEventAndFlush(directedevt);
-			needsUpdate = false;
+
 		}
 	}
 	
@@ -719,6 +736,24 @@ public class LocativeMedia extends SphereApp implements Runnable {
 		return directedevt;
 	}
 
+	
+	public void requestLocationContent(String location) {
+		int idx = knownspheres.indexOf(mediasphere.elementAt(0));
+		if (idx < 0) {
+			if(Debug.on) Debug.println("LocativeMedia",Debug.ERROR,"Can't request location content, no index for provider");
+			return;
+		}
+		if(!hasInfra)
+			System.out.println("******** REQUESTING CONTENT FROM RESCUER!!!");
+		SphereID temp = knownspheres.elementAt(idx);
+		sendMyEventAndFlush(new DirectedEvent(new StateEvent("*", "LMV"),
+				temp.getPath()));
+		DirectedEvent de = new DirectedEvent(new StateEvent("loc:" + path
+				+ location, "LM"), temp.getPath());
+		sendMyEventAndFlush(de);
+		
+	}
+	
 	/**
 	 * processMemberEvent
 	 * 
@@ -759,12 +794,17 @@ public class LocativeMedia extends SphereApp implements Runnable {
 					// See if we need info!
 					if (!hasInfra) { // we're in ad hoc mode and found a
 										// partner!
+						System.out.println("******* Received ad hoc rescuer!");
+						if(Measurements.gotRescuer==0) Measurements.gotRescuer = System.currentTimeMillis();
 						mediasphere.add(id);
 						hasmediaserver = true;
 						justgotmediaserver = true;
 						SphereID temp = knownspheres.elementAt(knownspheres.indexOf(id));
-						de = createDirectedEvent("*", "LMV",temp.getPath(), evt);
-						sendMyEventAndFlush(de);
+
+						//de = new DirectedEvent(new StateEvent("*", "LMV"),
+							//	temp.getPath());
+						//sendMyEventAndFlush(de);
+
 						// do we have a Location update request queued?
 						// if(needLocUpdate);
 						// if so, ask our team member for a location update
@@ -899,7 +939,29 @@ public class LocativeMedia extends SphereApp implements Runnable {
 												// name (IF specific)
 				if (locationame != null)
 					priorlocationame = new String(locationame);
-				locationame = pmap.item(0).getNodeValue().toString();
+				locationame = pmap.item(0).getNodeValue().toString(); 
+				
+				/******
+				 * We got content for a new location
+				 */
+				
+				actionpanel.removeAll();
+				actionpanel.repaint();
+				
+				
+				
+				needsUpdate = false;	
+				//reset rescue state if set
+				//record time
+				System.out.println(item);
+				System.out.println(attrval[1]);
+				if(Measurements.on) {
+					Measurements.gotLocationDescription = System.currentTimeMillis();
+					if(Measurements.measurementMode == Measurements.INTFICRESCUE && Measurements.exit) {
+						Measurements.printStats2();
+						System.exit(0);
+					}
+				}
 				locdescpanel.setBorder(BorderFactory.createCompoundBorder(
 						BorderFactory.createTitledBorder(locationame),
 						BorderFactory.createBevelBorder(1)));
