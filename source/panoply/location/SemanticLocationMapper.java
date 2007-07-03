@@ -796,17 +796,8 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 				Debug.println(ModuleName, Debug.WARNING,
 							  "Please set SemanticLocationMapperVersion");
 				Debug.println(ModuleName, Debug.WARNING,
-							  "Using version 4");
+							  "Using version 5");
 			}
-		case 4:
-			if (Debug.on)
-				Debug.println(ModuleName, Debug.DETAIL,
-							  "BeaconReadingBuffer Size: " +
-							  brb.toArray().length);
-			synchronized(adb) {
-				winner = estimateLocation04(adb, brb.toArray());
-			}
-			break;
 		case 5:
 			if (brs == null) {
 				if (Debug.on)
@@ -820,6 +811,17 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 				winner = estimateLocation05(adb, brs);
 			}
 			break;
+		case 4:
+			if (Debug.on)
+				Debug.println(ModuleName, Debug.DETAIL,
+							  "BeaconReadingBuffer Size: " +
+							  brb.toArray().length);
+			synchronized(adb) {
+				winner = estimateLocation04(adb, brb.toArray());
+			}
+			break;
+
+		
 		default:
 			assert false : "version is valid";
 		}
@@ -845,6 +847,15 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		result[2] = adb.databaseName;
 		result[3] = adb.lookupGW(winner);
 
+		
+		if(Measurements.on)
+			if(!result[0].equals("TheVoid") && !result[0].equals("<init>"))
+				if(Measurements.measurementMode == Measurements.INTFICRESCUE && Measurements.localize==0) {
+					System.out.println("LocativeMedia: Setting localize time");
+					Measurements.localize = System.currentTimeMillis();
+					
+				}
+		
 		
 		if (((String) (incumbents.get(adb.databaseName))).equals(winner))
 			publishRefresh(result);
@@ -972,6 +983,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 
 		for(BeaconReading br : brs) {
 			wfr = (WiFiReading) br;
+			if(wfr.getBeacontime()>windowSize) continue;
 			//System.out.println("BT: " + wfr.getBeacontime());
 			mac = wfr.getBssid();
 			rssi = wfr.getRssi();
