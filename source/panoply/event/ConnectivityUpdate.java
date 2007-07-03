@@ -1,6 +1,8 @@
 package panoply.event;
 
-public class ConnectivityUpdate extends Event {
+import java.io.Serializable;
+
+public class ConnectivityUpdate extends Event implements Serializable {
     int count = 0;
 	boolean infrastructure = true;
 	

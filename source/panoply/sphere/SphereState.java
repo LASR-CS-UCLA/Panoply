@@ -230,11 +230,11 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
     private void checkCacheAndSend(Event evt)
     {
         Object stat = spherecachestatus.get(evt.eventproducer.toString());
-        //if(Debug.on) Debug.println("SphereState: Cache status: " + evt.eventproducer + " ; " + stat);
+        if(Debug.on) Debug.println("SphereState",Debug.INFO,"Cache status: " + evt.eventproducer + " ; " + stat);
         if(stat == null || (stat.toString()).equals("false"))
         {
             String cacstat = SpherePrefs.getProperty("PreCacheFiles");
-            //if(Debug.on) Debug.println("SphereState: Cache String property value = " + cacstat);
+            if(Debug.on) Debug.println("SphereState",Debug.INFO,"Cache String property value = " + cacstat);
             if(cacstat != null)
             {
                 Vector vat = new Vector(0,1);

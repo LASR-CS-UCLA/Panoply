@@ -9,6 +9,7 @@ import java.io.OutputStreamWriter;
 
 import panoply.sphere.SphereManager;
 import panoply.sphere.SpherePrefs;
+import panoply.utils.Measurements;
 import panoply.utils.debug.Debug;
 
 import analyzer.*;
@@ -80,6 +81,10 @@ public class UCLAWLANAuthenticator extends DefaultStatelessAnalyzerObject implem
 	                if(br.ready()) tmp = br.readLine();
 	                else if(bre.ready()) tmp = bre.readLine();
 					if(Debug.on) Debug.print("UCLAWLANAuthenticator",Debug.INFO,tmp);
+					if(tmp.contains("is secure")) {
+						Measurements.completedAuthentication = System.currentTimeMillis();
+						//Measurements.printStats2();
+					}
 					if(tmp.contains("erminated")) break;
 	            }
 			

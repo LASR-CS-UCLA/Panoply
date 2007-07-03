@@ -1204,16 +1204,20 @@ class ConnectThread implements Runnable {
 					// report success to the Doorman
 					rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
 							EventSubType.SUCCESS));
-					if(!setFirst) { 
-						Measurements.joinVoucherSpecifiedGroup = System.currentTimeMillis(); 
-						setFirst = true;
+					if(Measurements.measurementMode == Measurements.SMARTPARTYOH) {
+						if(!setFirst) { 
+							Measurements.joinVoucherSpecifiedGroup = System.currentTimeMillis(); 
+							setFirst = true;
+							}
+						else {
+							Measurements.joinLocationGroup = System.currentTimeMillis();
+							Measurements.printStats();
+							if(Measurements.exit)
+								System.exit(0);
 						}
-					else {
-						Measurements.joinLocationGroup = System.currentTimeMillis();
-						Measurements.printStats();
-						if(Measurements.exit)
-							System.exit(0);
+					
 					}
+
                     PolicyManager.unsetNegotiationIntent(destID);
 					
                     //System.exit(0);

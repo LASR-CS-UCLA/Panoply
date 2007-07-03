@@ -336,6 +336,9 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
         }
     }
 	
+	
+	//TODO: need to actually query applications...
+	
 	public boolean mayEnterRescueMode() {
 		return true;
 	}

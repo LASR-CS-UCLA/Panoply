@@ -36,7 +36,9 @@ public class SphereInterface {
 	public SphereInterface(String strnif) {
         try {
 			boolean defaultaddressisbad = false;
+			
             nif = PanoplyNetworkInterface.getByName(strnif);
+			
 			//PanoplyNetworkInterface.compare(strnif);
 			Enumeration inadds = nif.getInetAddresses();
             while(inadds.hasMoreElements()) {
@@ -375,6 +377,7 @@ public class SphereInterface {
                 
             ifinfo = br.readLine();
             //if(ifinfo.contains(nif.getDisplayName().trim()))
+			
 			if(ifinfo.trim().startsWith(nif.getDisplayName().trim()))
                 return true;
            }

@@ -133,7 +133,7 @@ public class JoinManager extends DefaultStatelessAnalyzerObject{
 				System.out.println(je_resp);
 				System.out.println(je_resp.getNetwork());
 				System.out.println(je_resp.getNetwork().networkName());
-				sh.getExternal().setNetworkName(je_resp.getNetwork().networkName());
+				//sh.getExternal().setNetworkName(je_resp.getNetwork().networkName());
 				
 				if(Debug.on) Debug.println("JoinManager",Debug.INFO,"	 info " + je_resp.getNetwork());
                 sh.setSphereid(je_resp.eventproducer);

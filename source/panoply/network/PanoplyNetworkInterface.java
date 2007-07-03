@@ -40,7 +40,7 @@ public class PanoplyNetworkInterface {
 	}
 	public static PanoplyNetworkInterface getByName(String name) {
 		if(!IfController.isIfUp(name)) return null;
-		if(!isConfigured(name)) return null;
+		//if(!isConfigured(name)) return null;
 /*		boolean isup;
 		IfController ifc = new IfController(name);
 		isup = ifc.isIfUp(name);
