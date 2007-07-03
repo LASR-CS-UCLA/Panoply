@@ -31,7 +31,7 @@ public class CommandLineInterface extends Interface {
 	int n = 0;
 	String cmds[] = new String [] { "shutdown", "threads", "connect", "addrelation", 
 			"reloadprefs", 
-			"reloaddb", "listdb", "removedb", "defaultdb", "renamedb", 
+			"reloaddb", "launch", "listdb", "removedb", "defaultdb", "renamedb", 
 			"relations", "disconnect", 
 			"location", "interests" , "policy", "createsphere"};
 	
@@ -123,6 +123,16 @@ public class CommandLineInterface extends Interface {
             } catch (StringIndexOutOfBoundsException sibe) {
                 System.err.println("Improperly formatted connect.");
             }
+			
+        }   else if(s.startsWith("launch")) {
+			if (PanoplyLogger.on) 
+				PanoplyLogger.logPanoplyEventProcessing(
+						PanoplyAnalyzerEventTypes.PANOPLY_COMMAND_LINE_IF(s), 
+						this	// processor
+						);
+            String command = s.replaceFirst("launch","").trim();
+                sa.queueEvent(new ApplicationLaunchEvent(command));
+				return;
         } else if (s.startsWith("addrelation")) {
 			if (PanoplyLogger.on) 
 				PanoplyLogger.logPanoplyEventProcessing(
