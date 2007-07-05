@@ -207,7 +207,7 @@ public class Statistics {
             diffSquared *= diffSquared;
             totalDiffSquared += diffSquared;
         }
-        result = totalDiffSquared / (size-1);
+        result = totalDiffSquared / (size);
         result = Math.sqrt(result);
         return result;
     }
@@ -230,7 +230,7 @@ public class Statistics {
             diffSquared *= diffSquared;
             totalDiffSquared += diffSquared;
         }
-        result = totalDiffSquared / (size-1);
+        result = totalDiffSquared / (size);
         result = Math.sqrt(result);
         return result;
     }
