@@ -16,7 +16,7 @@ public class Measurements {
 	public static long localize = 0;
 	public static long joinLocationGroup = 0;
 	public static long completedAuthentication = 0;
-	
+    
 	//For IF
 	public static long requestRescuer = 0;
 	public static long gotRescuer = 0;
@@ -62,6 +62,7 @@ public class Measurements {
 		//got ad hoc rescuer
 		//got location content
 	}
+    
 
 	
 	
