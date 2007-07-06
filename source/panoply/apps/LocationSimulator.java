@@ -1,0 +1,117 @@
+package panoply.apps;
+
+import java.util.StringTokenizer;
+import java.util.Vector;
+import java.util.concurrent.PriorityBlockingQueue;
+import java.io.*;
+import org.placelab.core.*;
+
+import panoply.apps.analyzer.PanoplyAnalyzerEvent;
+import panoply.apps.analyzer.PanoplyAnalyzerEventTypes;
+import panoply.apps.analyzer.PanoplyLogger;
+import panoply.event.*;
+import panoply.sphere.*;
+import panoply.utils.Measurements;
+import panoply.utils.debug.Debug;
+import panoply.policy.*;
+
+public class LocationSimulator extends SphereApp implements Runnable
+{
+    PriorityBlockingQueue<Event> eventQueue;
+    static final int EVENTCOUNT = 10000;    
+    
+    public LocationSimulator()
+    {
+        super();
+        initialize(this);
+        setSphereApp(this);
+        setAppName("LocationSimulator");
+        eventQueue = new PriorityBlockingQueue<Event>(100);
+        Event evt = new Event();
+        evt.setType(EventType.EVENT);
+        evt.setSubType(EventSubType.REGISTER);
+        EventMatcher ed = EventMatcher.createEventMatcher(getEventInterest(), new String[] {});            
+        evt.attachment = ed;
+        sendMyEvent(evt);
+        Thread t = new Thread(this,"LocationSimulator");
+        t.start();
+    }
+    
+    public LocationSimulator(String args[])
+    {
+        super();
+        initialize(this);
+        setSphereApp(this);
+		setAppName("LocationSimulator");
+        eventQueue = new PriorityBlockingQueue<Event>(100);
+        Event evt = new Event();
+        evt.setType(EventType.EVENT);
+        evt.setSubType(EventSubType.REGISTER);
+        EventMatcher ed = EventMatcher.createEventMatcher(getEventInterest(), new String[] {});            
+        evt.attachment = ed;
+        sendMyEvent(evt);
+        Thread t = new Thread(this,"LocationSimulator");
+        t.start();
+    }
+    
+    public void queueEvent(Event evt)
+    {
+        synchronized(eventQueue) {
+            eventQueue.offer(evt);
+            eventQueue.notifyAll();
+        }
+    }
+    
+    public int [] getEventInterest()
+    {
+        return new int[] {EventType.APPLICATION};
+    }
+
+    public String[] getUserInterest()
+    {
+        return new String[] {"MediaView"};
+    }
+    
+    public void run()
+    {
+        Event evt;
+        int counter = 0;
+        String currLoc = "LASR_D";
+        sendMyEvent(new LocationEvent(EventSubType.UPDATE,new String[] {currLoc, "panoply",null,null}));
+        while(true)
+        {
+            evt = eventQueue.poll();
+            if(evt == null)
+            { //nothing in the queue
+                try {
+                    synchronized(eventQueue) {
+                        if(eventQueue.peek() == null)
+                            eventQueue.wait();
+                    }
+                } catch (InterruptedException e) {} 
+                continue; 
+            } else
+            {
+                if(evt.getTypeVal() == EventType.APPLICATION)
+                {
+                    if(evt.getUserType().equals("MediaView"))
+                    {
+                        Vector vatch = (Vector) evt.getAttachment();
+                        if(vatch.elementAt(1) != null)
+                        {
+                            if(currLoc.equals("LASR_D"))
+                                currLoc = "LASR_E";
+                            else
+                                currLoc = "LASR_D";
+                            sendMyEvent(new LocationEvent(EventSubType.UPDATE,
+                                    new String[] {currLoc, "panoply",null,null}));
+                            counter ++;
+                            if(counter == EVENTCOUNT)
+                                break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

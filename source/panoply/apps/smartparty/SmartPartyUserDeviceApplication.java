@@ -7,6 +7,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.rmi.dgc.VMID;
+import java.util.Enumeration;
 import java.util.Hashtable;
 import java.util.Vector;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -38,94 +39,94 @@ import panoply.apps.p2pfilesharing.SharedResource;
 
 
 public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp implements Runnable{
-	
-	/*
-	 * Observe WiFi Beacons 				(VM?)
-	 * Coorelate Beacons with Vouchers  	(VM?)
-	 * Use valid voucher to configure network
-	 * Register new membership from voucher
-	 * 			-Join SM sphere using membership (should be automatic)
-	 * 				-negotiate
-	 * Get map from SPMA
-	 * Integrate map with local map
-	 * 
-	 * While not in a location:
-	 * 	Localize and connect to appropriate location
-	 * 
-	 * 	Thread1:	
-	 * 		While in a location:
-	 * 			Wait for SPULA query for song suggestion
-	 * 			Make a suggestion
-	 * 		
-	 *  Thread2:
-	 *  	Process MediaQuery
-	 *  	If we have media, send MediaResponse
-	 *  	If MediaResponse is acked, send media
-	 */
+    
+    /*
+     * Observe WiFi Beacons                 (VM?)
+     * Coorelate Beacons with Vouchers      (VM?)
+     * Use valid voucher to configure network
+     * Register new membership from voucher
+     *          -Join SM sphere using membership (should be automatic)
+     *              -negotiate
+     * Get map from SPMA
+     * Integrate map with local map
+     * 
+     * While not in a location:
+     *  Localize and connect to appropriate location
+     * 
+     *  Thread1:    
+     *      While in a location:
+     *          Wait for SPULA query for song suggestion
+     *          Make a suggestion
+     *      
+     *  Thread2:
+     *      Process MediaQuery
+     *      If we have media, send MediaResponse
+     *      If MediaResponse is acked, send media
+     */
 
-	static String ModuleName = "SmartPartyUserDeviceApplication";
-	static long REQUEST_MAP_QUERRY_PERIOD = 4000;	// if no map existed, querry the master every 5sec
-	long lastMapQuerry = 0;
-	protected String databaseDirName;
-	protected String databaseName; 
-	private static String DefaultDatabaseDirName = "./";
+    static String ModuleName = "SmartPartyUserDeviceApplication";
+    static long REQUEST_MAP_QUERRY_PERIOD = 4000;   // if no map existed, querry the master every 5sec
+    long lastMapQuerry = 0;
+    protected String databaseDirName;
+    protected String databaseName; 
+    private static String DefaultDatabaseDirName = "./";
     private static final long MAXMEDIASIZE = 1024*1024;    // Maximum number of bytes of media that can be set as an event attachment
-	
-	LinkedBlockingQueue queue = new LinkedBlockingQueue();
-	MediaPrefs mprefs;
+    
+    LinkedBlockingQueue queue = new LinkedBlockingQueue();
+    MediaPrefs mprefs;
     Hashtable<String,String> mediaMap = new Hashtable<String,String>();
-	Hashtable<String,Integer> heardMedia = new Hashtable<String,Integer>();
-	//Location change state
-	boolean changingLocation = false;
-	String currentLocation = null;
-	String currentLocationAddr = null;
-	String targetLocation = null;
-	Vector<String> wrongLocations = new Vector<String>();
-	
-	//instance control state
-	static int MAXINST = 1;
-	static int NUMINST = 0;
+    Hashtable<String,Integer> heardMedia = new Hashtable<String,Integer>();
+    //Location change state
+    boolean changingLocation = false;
+    String currentLocation = null;
+    String currentLocationAddr = null;
+    String targetLocation = null;
+    Vector<String> wrongLocations = new Vector<String>();
+    
+    //instance control state
+    static int MAXINST = 1;
+    static int NUMINST = 0;
 
-	public static VMID spudaID = new VMID();		// unique ID of this Logger run
-	boolean isAttachedWithMaster = false;
-	
-	/**
-	 * @param args
-	 */
-	public SmartPartyUserDeviceApplication() {
-		super();
+    public static VMID spudaID = new VMID();        // unique ID of this Logger run
+    boolean isAttachedWithMaster = false;
+    
+    /**
+     * @param args
+     */
+    public SmartPartyUserDeviceApplication() {
+        super();
         initialize(this);
         setSphereApp(this);
         setAppName(ModuleName);
-		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
-		
+        if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
+        
         databaseDirName = SpherePrefs.getProperty(SemanticLocationMapper.DefaultDBDirStringTag,
                   DefaultDatabaseDirName);
         databaseName = null;
         /* Create our EventMatcher to register for events we're interested in */
 
-		mprefs = new MediaPrefs();
-		initializeMediaMap(SpherePrefs.getProperty("MediaDir","MediaDir"));
-		mprefs.addMedia(mediaMap);
+        mprefs = new MediaPrefs();
+        initializeMediaMap(SpherePrefs.getProperty("MediaDir","MediaDir"));
+        mprefs.addMedia(mediaMap);
         EventMatcher ed = EventMatcher.createEventMatcher(new int[] {
-				EventType.LOCATION,EventType.MEMBERSHIP
-		}, new String[] {
+                EventType.LOCATION,EventType.MEMBERSHIP
+        }, new String[] {
         SmartPartyMasterApplication.UPDATEDB_EVENT,
         SmartPartyConstants.mediaDelivery,
         SmartPartyConstants.mediaSearch,
         SmartPartyConstants.mediaSuggestion
         });            
         sendMyEvent (new RegistryEvent(ed)); 
-		Thread t = new Thread(this,"SmartPartyUserDeviceApplication");
-		t.start();
-	}
-	
-	public static void main(String args[]) {
-		SmartPartyUserDeviceApplication spuda = new SmartPartyUserDeviceApplication();
-		
-		
-	}
-	
+        Thread t = new Thread(this,"SmartPartyUserDeviceApplication");
+        t.start();
+    }
+    
+    public static void main(String args[]) {
+        SmartPartyUserDeviceApplication spuda = new SmartPartyUserDeviceApplication();
+        
+        
+    }
+    
     public int [] getEventInterest() { 
         return new int[] {EventType.APPLICATION};
     }
@@ -135,222 +136,222 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         return interest;
         
     }
-	
-	public void run() {
-		while(true) {
-			if ((databaseName==null) && (System.currentTimeMillis() - lastMapQuerry > REQUEST_MAP_QUERRY_PERIOD)) {
-				if (isAttachedWithMaster) this.requestMap();
-			}
-				if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Polling event queue");
-				Event evt = (Event) queue.poll();
-				if(evt == null) {
-					try {
+    
+    public void run() {
+        while(true) {
+            if ((databaseName==null) && (System.currentTimeMillis() - lastMapQuerry > REQUEST_MAP_QUERRY_PERIOD)) {
+                if (isAttachedWithMaster) this.requestMap();
+            }
+                if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Polling event queue");
+                Event evt = (Event) queue.poll();
+                if(evt == null) {
+                    try {
                         synchronized(queue) {
                             if(queue.peek() != null)
                                 continue;
-    						if (databaseName==null) {
-    							if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Waiting for map query period");
-    							long waittime = System.currentTimeMillis() - lastMapQuerry; 
-    							if (waittime >= REQUEST_MAP_QUERRY_PERIOD) queue.wait(100);
-    							else queue.wait (REQUEST_MAP_QUERRY_PERIOD - waittime);
-    						}
-    						else queue.wait();
+                            if (databaseName==null) {
+                                if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Waiting for map query period");
+                                long waittime = System.currentTimeMillis() - lastMapQuerry; 
+                                if (waittime >= REQUEST_MAP_QUERRY_PERIOD) queue.wait(100);
+                                else queue.wait (REQUEST_MAP_QUERRY_PERIOD - waittime);
+                            }
+                            else queue.wait();
                         }
-					} catch(InterruptedException ie) {}
-				} else {
-					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(evt, this);
-					
-					if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Got valid event");
-					if(evt.getTypeVal() == EventType.MEMBERSHIP && evt.getSubTypeVal() == EventSubType.REGISTER) {
-						if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling membership event");
-						handleMembershipRegistryEvent(evt);
-						if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled membership event");
-					}
-					if (evt.getTypeVal() == EventType.LOCATION) {
-						if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling location event");
-						handleLocationEvent((LocationEvent) evt);
-						if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled location event");
-					}
-					if(evt.getTypeVal() == EventType.APPLICATION) {
-						if(SmartPartyMasterApplication.UPDATEDB_EVENT.equals(evt.getUserType())) {
-							if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling map event");
-							handleUpdateMapEvent (evt);
-							if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled map event");
-						} else if(SmartPartyConstants.mediaDelivery.equals(evt.getUserType())) {
-							if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling media delivery event");
-							handleMediaDeliveryEvent(evt);
-							if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled media delivery event");
-						} else if(SmartPartyConstants.mediaSearch.equals(evt.getUserType())) {
-							if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling media search event");
-							handleMediaSearchEvent(evt);
-							if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled media search event");
-						} else if(SmartPartyConstants.mediaSuggestion.equals(evt.getUserType())) {
-							if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling media suggestion event");
-							handleMediaSuggestionEvent(evt);
-							if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled media suggestion event");
-						} else {
-							System.err.println("Got unknown event " + evt);
-						}
-					}
-				}
-		
-		}		
-	}
+                    } catch(InterruptedException ie) {}
+                } else {
+                    if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(evt, this);
+                    
+                    if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Got valid event");
+                    if(evt.getTypeVal() == EventType.MEMBERSHIP && evt.getSubTypeVal() == EventSubType.REGISTER) {
+                        if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling membership event");
+                        handleMembershipRegistryEvent(evt);
+                        if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled membership event");
+                    }
+                    if (evt.getTypeVal() == EventType.LOCATION) {
+                        if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling location event");
+                        handleLocationEvent((LocationEvent) evt);
+                        if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled location event");
+                    }
+                    if(evt.getTypeVal() == EventType.APPLICATION) {
+                        if(SmartPartyMasterApplication.UPDATEDB_EVENT.equals(evt.getUserType())) {
+                            if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling map event");
+                            handleUpdateMapEvent (evt);
+                            if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled map event");
+                        } else if(SmartPartyConstants.mediaDelivery.equals(evt.getUserType())) {
+                            if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling media delivery event");
+                            handleMediaDeliveryEvent(evt);
+                            if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled media delivery event");
+                        } else if(SmartPartyConstants.mediaSearch.equals(evt.getUserType())) {
+                            if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling media search event");
+                            handleMediaSearchEvent(evt);
+                            if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled media search event");
+                        } else if(SmartPartyConstants.mediaSuggestion.equals(evt.getUserType())) {
+                            if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling media suggestion event");
+                            handleMediaSuggestionEvent(evt);
+                            if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled media suggestion event");
+                        } else {
+                            System.err.println("Got unknown event " + evt);
+                        }
+                    }
+                }
+        
+        }       
+    }
 
-	@Override
-	public void queueEvent(Event evt) {
-		if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Calling super.queueEvent with event " + evt);
-		super.queueEvent(evt);	// logging trace
-		if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Returned from super.queueEvent with event " + evt);
-		synchronized(queue) {
-			queue.offer(evt);
-			queue.notifyAll();
-		}
-	}
-	
-	public void handleMembershipRegistryEvent(Event evt) {
-		SphereHandle sh = (SphereHandle) evt.attachment;
-		
-		//TODO: verify that this is a smart party location
-		if(sh.getType()==EventReceiver.LOCATION_SPHERE) {
-			String candidate = (sh.getExternal().getGateway().getHostName()) +":"+ (sh.getExternal().getPort());
-		
-			System.out.print(getLocalSphereID() + ": Just attached to location " + candidate);
-			System.out.println(", currentLocAddr " + currentLocationAddr);
-			isAttachedWithMaster = true;
-			
-			if(candidate.equals(targetLocation) && !candidate.equals(currentLocationAddr)  ) {
-				Event disconnect = new Event();
-				disconnect.setType(EventType.MEMBERSHIP);
-				disconnect.setSubType(EventSubType.STOP);
-				disconnect.setAttachment(currentLocation);
-				sendMyEvent(disconnect, evt);
-				System.out.println(getLocalSphereID() + ": Requesting disconnect from " + currentLocation);
-				currentLocation = sh.getSphereid().getReadablename();
-				currentLocationAddr = candidate;
-			} else if(wrongLocations.contains(candidate)) {
-				Event disconnect = new Event();
-				disconnect.setType(EventType.MEMBERSHIP);
-				disconnect.setSubType(EventSubType.STOP);
-				disconnect.setAttachment(sh.getSphereid().getReadablename());
-				sendMyEvent(disconnect, evt);
-				System.out.println(getLocalSphereID() + ": Requesting disconnect from " + sh.getSphereid().getReadablename());
-			}
-		}
-		
-	}
-	
-	public void requestMap() {
-		Event newEvent = new Event ();
-		newEvent.setType(EventType.APPLICATION);
-		newEvent.setSubType(EventSubType.QUERY);
+    @Override
+    public void queueEvent(Event evt) {
+        if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Calling super.queueEvent with event " + evt);
+        super.queueEvent(evt);  // logging trace
+        if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Returned from super.queueEvent with event " + evt);
+        synchronized(queue) {
+            queue.offer(evt);
+            queue.notifyAll();
+        }
+    }
+    
+    public void handleMembershipRegistryEvent(Event evt) {
+        SphereHandle sh = (SphereHandle) evt.attachment;
+        
+        //TODO: verify that this is a smart party location
+        if(sh.getType()==EventReceiver.LOCATION_SPHERE) {
+            String candidate = (sh.getExternal().getGateway().getHostName()) +":"+ (sh.getExternal().getPort());
+        
+            System.out.print(getLocalSphereID() + ": Just attached to location " + candidate);
+            System.out.println(", currentLocAddr " + currentLocationAddr);
+            isAttachedWithMaster = true;
+            
+            if(candidate.equals(targetLocation) && !candidate.equals(currentLocationAddr)  ) {
+                Event disconnect = new Event();
+                disconnect.setType(EventType.MEMBERSHIP);
+                disconnect.setSubType(EventSubType.STOP);
+                disconnect.setAttachment(currentLocation);
+                sendMyEvent(disconnect, evt);
+                System.out.println(getLocalSphereID() + ": Requesting disconnect from " + currentLocation);
+                currentLocation = sh.getSphereid().getReadablename();
+                currentLocationAddr = candidate;
+            } else if(wrongLocations.contains(candidate)) {
+                Event disconnect = new Event();
+                disconnect.setType(EventType.MEMBERSHIP);
+                disconnect.setSubType(EventSubType.STOP);
+                disconnect.setAttachment(sh.getSphereid().getReadablename());
+                sendMyEvent(disconnect, evt);
+                System.out.println(getLocalSphereID() + ": Requesting disconnect from " + sh.getSphereid().getReadablename());
+            }
+        }
+        
+    }
+    
+    public void requestMap() {
+        Event newEvent = new Event ();
+        newEvent.setType(EventType.APPLICATION);
+        newEvent.setSubType(EventSubType.QUERY);
         newEvent.setUserType(SmartPartyMasterApplication.UPDATEDB_EVENT);
         newEvent.setAttachment(spudaID.toString());
-		        
+                
         sendMyEvent (newEvent);
-		if(Debug.on) {
-			Debug.println(ModuleName, Debug.INFO, "Requesting map from master");
-			System.out.println("Requesting map from master "+(System.currentTimeMillis()-lastMapQuerry));
-		}
+        if(Debug.on) {
+            Debug.println(ModuleName, Debug.INFO, "Requesting map from master");
+            System.out.println("Requesting map from master "+(System.currentTimeMillis()-lastMapQuerry));
+        }
         lastMapQuerry = System.currentTimeMillis();
-	}
-	
-	/*
-	 * Handle location events sending by the sphere (semantic location mapper)
-	 * When location changes, register with new SPLA
-	 * 
-	 */
-	protected void handleLocationEvent(LocationEvent event) {
-		if (databaseName==null) return;	// i haven't request for any DB
-		
-		if ((event.getSubTypeVal()==EventSubType.UPDATE) || 
-				(event.getSubTypeVal()==EventSubType.REFRESH)) {
-			String locinfo[] = (String []) event.attachment;
-			if (databaseName.equals(locinfo[2])) {
-				// this location event is for my application map
-				//if(!currentLocation.equals(locinfo[3])) handleNewLocation (event);
-				if (event.getSubTypeVal()==EventSubType.UPDATE) handleNewLocation (event);
-			}
-		}
-	}
-	
-	//TODO: handle two new locations in quick succession
-	
-	/*
-	 * Detected a new location, register with SPLA
-	 * PRE: event is a LOCATION event
-	 */
-	protected void handleNewLocation (LocationEvent event) {
-		// register with SPLA???
-		//disconnect from last party location 
-		//connect to new party location, as specified by map
-		String locinfo[] = (String []) event.attachment;
+    }
+    
+    /*
+     * Handle location events sending by the sphere (semantic location mapper)
+     * When location changes, register with new SPLA
+     * 
+     */
+    protected void handleLocationEvent(LocationEvent event) {
+        if (databaseName==null) return; // i haven't request for any DB
+        
+        if ((event.getSubTypeVal()==EventSubType.UPDATE) || 
+                (event.getSubTypeVal()==EventSubType.REFRESH)) {
+            String locinfo[] = (String []) event.attachment;
+            if (databaseName.equals(locinfo[2])) {
+                // this location event is for my application map
+                //if(!currentLocation.equals(locinfo[3])) handleNewLocation (event);
+                if (event.getSubTypeVal()==EventSubType.UPDATE) handleNewLocation (event);
+            }
+        }
+    }
+    
+    //TODO: handle two new locations in quick succession
+    
+    /*
+     * Detected a new location, register with SPLA
+     * PRE: event is a LOCATION event
+     */
+    protected void handleNewLocation (LocationEvent event) {
+        // register with SPLA???
+        //disconnect from last party location 
+        //connect to new party location, as specified by map
+        String locinfo[] = (String []) event.attachment;
 		if(Measurements.measurementMode == Measurements.SMARTPARTYOH)
-			Measurements.localize = System.currentTimeMillis();
-		if (Debug.on) Debug.print(ModuleName, Debug.DETAIL, "Receiving new location "+locinfo[0]+" "+locinfo[1]+" " +locinfo[2] + " " +locinfo[3]);	
-		if(locinfo[3]==null) return; //NO location
-		//TODO: fix this to do something more intelligent
-		
-		if(!locinfo[3].equals(currentLocationAddr) && !locinfo[3].equals(targetLocation)) {
-			
-			System.out.println(getLocalSphereID() + ": Submitting Join Event " + locinfo[3] + "," + currentLocationAddr + ","+targetLocation);
-			sendMyEvent(new JoinEvent(new Network(locinfo[3])), event);
-			
-			if(currentLocationAddr!=targetLocation) wrongLocations.add(targetLocation);
-			targetLocation = locinfo[3];
-		}
-	}
-	
-	
-	/*
-	 * Handle update DB event from the SPMA, forward it to my own sphere
-	 * PRE: appEvent is a UpdateDBEvent from SPMA
-	 */
-	protected void handleUpdateMapEvent (Event appEvent) {		
-		if (appEvent.getSubTypeVal()==EventSubType.UPDATE) {
-			Measurements.receiveLocalizationMap = System.currentTimeMillis();
-			System.out.println("SPUDA: Got map event");
-			// extract the new DB
-		    RawTextDatabase rawDB = (RawTextDatabase) appEvent.getAttachment();
-		    if (rawDB==null) {
-		    	// bad request
-		    	if (Debug.on) Debug.print(ModuleName, Debug.WARNING, "Receiving empty map from master, please check SPUMA");
-		    	return;
-		    }
-		    databaseName = rawDB.getDatabaseName();
-	
-		    // forward it to the sphere
-		    rawDB.isDefaultDB = true;	// switch this to the default DB
-		    rawDB.doReloadDB = true;	// load it to the SemanticLocationMapper as well
-			AddLocationDBEvent sphereEvent = new AddLocationDBEvent (rawDB);
-			sphereEvent.setScope(new TtlEventScope (1));
-			sendMyEvent(sphereEvent, appEvent);	    
-	
-	    	if (Debug.on) Debug.print(ModuleName, Debug.INFO, "Receiving map from master SPUMA, forwarded it to sphere");
-		}
-	}
-	
-	protected void handleMediaSuggestionEvent(Event evt) {
-		Hashtable history = (Hashtable) evt.getAttachment();
-		int numSuggestions = 3;
-		MediaSuggestion ms = new MediaSuggestion(mprefs.getSuggestions(history,heardMedia,numSuggestions),getLocalSphereID(),SmartPartyConstants.GENRE);
-		Event msresponse = new Event();
-		msresponse.setType(EventType.APPLICATION);
-		msresponse.setSubType(EventSubType.RESPONSE);
-		msresponse.setUserType(SmartPartyConstants.mediaSuggestion);
-		msresponse.setScope(new TtlEventScope(1));
-		msresponse.setAttachment(ms);
-		evt.resetVisit(); //reset the event
-		DirectedEvent de =  new DirectedEvent(msresponse,SphereID.extractPath(evt.getPath()));
+        	Measurements.localize = System.currentTimeMillis();
+        if (Debug.on) Debug.print(ModuleName, Debug.DETAIL, "Receiving new location "+locinfo[0]+" "+locinfo[1]+" " +locinfo[2] + " " +locinfo[3]); 
+        if(locinfo[3]==null) return; //NO location
+        //TODO: fix this to do something more intelligent
+        
+        if(!locinfo[3].equals(currentLocationAddr) && !locinfo[3].equals(targetLocation)) {
+            
+            System.out.println(getLocalSphereID() + ": Submitting Join Event " + locinfo[3] + "," + currentLocationAddr + ","+targetLocation);
+            sendMyEvent(new JoinEvent(new Network(locinfo[3])), event);
+            
+            if(currentLocationAddr!=targetLocation) wrongLocations.add(targetLocation);
+            targetLocation = locinfo[3];
+        }
+    }
+    
+    
+    /*
+     * Handle update DB event from the SPMA, forward it to my own sphere
+     * PRE: appEvent is a UpdateDBEvent from SPMA
+     */
+    protected void handleUpdateMapEvent (Event appEvent) {      
+        if (appEvent.getSubTypeVal()==EventSubType.UPDATE) {
+            Measurements.receiveLocalizationMap = System.currentTimeMillis();
+            System.out.println("SPUDA: Got map event");
+            // extract the new DB
+            RawTextDatabase rawDB = (RawTextDatabase) appEvent.getAttachment();
+            if (rawDB==null) {
+                // bad request
+                if (Debug.on) Debug.print(ModuleName, Debug.WARNING, "Receiving empty map from master, please check SPUMA");
+                return;
+            }
+            databaseName = rawDB.getDatabaseName();
+    
+            // forward it to the sphere
+            rawDB.isDefaultDB = true;   // switch this to the default DB
+            rawDB.doReloadDB = true;    // load it to the SemanticLocationMapper as well
+            AddLocationDBEvent sphereEvent = new AddLocationDBEvent (rawDB);
+            sphereEvent.setScope(new TtlEventScope (1));
+            sendMyEvent(sphereEvent, appEvent);     
+    
+            if (Debug.on) Debug.print(ModuleName, Debug.INFO, "Receiving map from master SPUMA, forwarded it to sphere");
+        }
+    }
+    
+    protected void handleMediaSuggestionEvent(Event evt) {
+        Hashtable history = (Hashtable) evt.getAttachment();
+        int numSuggestions = 3;
+        MediaSuggestion ms = new MediaSuggestion(mprefs.getSuggestions(history,heardMedia,numSuggestions),getLocalSphereID(),SmartPartyConstants.GENRE);
+        Event msresponse = new Event();
+        msresponse.setType(EventType.APPLICATION);
+        msresponse.setSubType(EventSubType.RESPONSE);
+        msresponse.setUserType(SmartPartyConstants.mediaSuggestion);
+        msresponse.setScope(new TtlEventScope(1));
+        msresponse.setAttachment(ms);
+        evt.resetVisit(); //reset the event
+        DirectedEvent de =  new DirectedEvent(msresponse,SphereID.extractPath(evt.getPath()));
         sendMyEvent(de, evt);
-	}
-	
+    }
+    
     /* Extract attachment from the event, which is a string containing a description of the requested media,
      * most likely the suggestion response sent by me in the previous state. Map this descriptor to the actual media
      * content, set as attachment to an event, and push it out.
      */
-	protected void handleMediaDeliveryEvent(Event evt) {
-		if(evt.getSubTypeVal() == EventSubType.REQUEST)
+    protected void handleMediaDeliveryEvent(Event evt) {
+        if(evt.getSubTypeVal() == EventSubType.REQUEST)
         {
             Event outEvt = new Event(new EventType(EventType.APPLICATION),new EventSubType(EventSubType.RESPONSE));
             outEvt.setUserType(SmartPartyConstants.mediaDelivery);
@@ -371,9 +372,9 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
             if(media == null)
             {
                 outEvt.setAttachment(null);
-				evt.resetVisit(); //reset the event
-				DirectedEvent de =  new DirectedEvent(outEvt,SphereID.extractPath(evt.getPath()));
-				sendMyEvent(de, evt);
+                evt.resetVisit(); //reset the event
+                DirectedEvent de =  new DirectedEvent(outEvt,SphereID.extractPath(evt.getPath()));
+                sendMyEvent(de, evt);
             }
             else
             {
@@ -393,10 +394,10 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                         long mediaLength = (new File(media)).length();
                         if(length >= 0)
                             mediaLength = length;
-						evt.resetVisit();
-						//evt.dumpPath();
-						
-						SphereID[] returnPath = SphereID.extractPath(evt.getPath());
+                        evt.resetVisit();
+                        //evt.dumpPath();
+                        
+                        SphereID[] returnPath = SphereID.extractPath(evt.getPath());
                         double ratio = ((double)mediaLength)/((double)MAXMEDIASIZE);
                         int numEvents = (int)ratio;
                         int lastRem = (int)(mediaLength % MAXMEDIASIZE);
@@ -410,13 +411,13 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                         v.addElement(numEvents);
                         v.addElement(offset);
                         outEvt.setAttachment(v);
-						outEvt.setScope(new TtlEventScope(1));
-						DirectedEvent de =  new DirectedEvent(outEvt,returnPath);
+                        outEvt.setScope(new TtlEventScope(1));
+                        DirectedEvent de =  new DirectedEvent(outEvt,returnPath);
                         sendMyEvent(de, evt);
                         int pos = 0;
                         for(int i=0;i<numEvents;i++)
                         {
-						
+                        
                             if(i == numEvents-1 && lastRem != 0)
                             {
                                 mediaBytes = new byte[lastRem];
@@ -434,12 +435,12 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                             outEvt = new Event(new EventType(EventType.APPLICATION),new EventSubType(EventSubType.RESPONSE));
                             outEvt.setUserType(SmartPartyConstants.mediaDelivery);
                             outEvt.setAttachment(v);
-							outEvt.setScope(new TtlEventScope(1));
-							de = new DirectedEvent(outEvt,returnPath);
+                            outEvt.setScope(new TtlEventScope(1));
+                            de = new DirectedEvent(outEvt,returnPath);
                             sendMyEvent(de, evt);
                             pos = pos + (int)MAXMEDIASIZE;
                         }
-						heardMedia.put(mediaDescriptor,1);
+                        heardMedia.put(mediaDescriptor,1);
                         oind.close();
                         fis.close();
                     } catch(FileNotFoundException fnfe) {
@@ -450,8 +451,8 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                 }
             }
         }
-	}
-	
+    }
+    
     private String mapDescToMedia(String desc)
     {
         Object omed = mediaMap.get(desc);
@@ -460,85 +461,120 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         return omed.toString();
     }
     
-	protected void handleMediaSearchEvent(Event evt) {
-		
+    protected void handleMediaSearchEvent(Event evt) {
+        
         // Added later by RAMA
         if(evt.getSubTypeVal() != EventSubType.REQUEST)
             return;
-		
-		Event response = processMediaSearch(evt);
+        
+        Event response = processMediaSearch(evt);
 
-		//if we have a response, package it up in a directed event
-		//and send back to the searcher
-		if(response!=null) {
-		
-			evt.resetVisit();
-			DirectedEvent de = new DirectedEvent(response,SphereID.extractPath(evt.getPath()));
-			
-			sendMyEvent(de, evt);
-		}
-			
-	}
-	
-	Event processMediaSearch(Event evt) {
-		Event response;
-		String mediaTitle = (String) evt.attachment;
-		if(mediaMap.get(mediaTitle)!=null) {
-			response = new Event();
-			response.setType(EventType.APPLICATION);
-			response.setSubType(EventSubType.RESPONSE);
-			response.setUserType(SmartPartyConstants.mediaSearch);
-            Vector v = new Vector(2,0);
-            v.addElement(mediaTitle);
-            String media = mapDescToMedia(mediaTitle);
-            int len = (int)((new File(media)).length());
-            v.addElement(len);
-			//response.setAttachment(mediaTitle);
-            response.setAttachment(v);
-			response.setScope(new TtlEventScope(1));
-			return response;
-		}
-		
-		return null;
-	}
-	
-	void initializeMediaMap(String mediaDir) {
-		
-		File mediaDirFile = new File(mediaDir);
-		if(!mediaDirFile.isDirectory()) {
-			System.err.println(mediaDirFile + " is not a directory! Exiting...");
-			System.exit(1);
-		}
-		
-		File files[] = mediaDirFile.listFiles();
-		
-		for(int i = 0;i<files.length;i++) {
-			if(files[i].isDirectory()) 
-				initializeMediaMap(files[i].getAbsolutePath());
-			else
-				mediaMap.put(files[i].getName(),mediaDir+File.separatorChar +files[i].getName());
-			
-		}
-		
-	}
-	
-	/****
-	 * Instance control
-	 */
-	
-	@Override
-	public int getAppLimit() {
-		return MAXINST;
-	}
-	
-	@Override 
-	public int getNumAppInstances() {
-		return NUMINST;
-	}
-	
-	@Override 
-	public void incrementAppInstances() {
-		NUMINST++;
-	}
-	
+        //if we have a response, package it up in a directed event
+        //and send back to the searcher
+        if(response!=null) {
+        
+            evt.resetVisit();
+            DirectedEvent de = new DirectedEvent(response,SphereID.extractPath(evt.getPath()));
+            
+            sendMyEvent(de, evt);
+        }
+            
+    }
+    
+    Event processMediaSearch(Event evt) {
+        Event response;
+        Object atch = evt.attachment;
+        if(atch instanceof Vector)
+        {   // Search request for partial (approximate) match
+            String mediaTitle = ((Vector)atch).elementAt(0).toString();
+            Enumeration e = mediaMap.keys();
+            Vector resp = new Vector(0,1);
+            while(e.hasMoreElements())
+            {
+                Object o = e.nextElement();
+                String s = o.toString();
+                if(s.contains(mediaTitle))
+                {
+                    Vector v = new Vector(3,0);
+                    v.addElement(s);
+                    String media = mapDescToMedia(s);
+                    v.addElement(media);
+                    int len = (int)((new File(media)).length());
+                    v.addElement(len);
+                    resp.addElement(v);
+                }
+            }
+            if(!resp.isEmpty())
+            {
+                response = new Event();
+                response.setType(EventType.APPLICATION);
+                response.setSubType(EventSubType.RESPONSE);
+                response.setUserType(SmartPartyConstants.mediaSearch);
+                response.setAttachment(resp);
+                response.setScope(new TtlEventScope(1));
+                return response;
+            }
+        }
+        else
+        {
+            String mediaTitle = (String) evt.attachment;
+            if(mediaMap.get(mediaTitle)!=null) {
+                response = new Event();
+                response.setType(EventType.APPLICATION);
+                response.setSubType(EventSubType.RESPONSE);
+                response.setUserType(SmartPartyConstants.mediaSearch);
+                Vector v = new Vector(2,0);
+                v.addElement(mediaTitle);
+                String media = mapDescToMedia(mediaTitle);
+                int len = (int)((new File(media)).length());
+                v.addElement(len);
+                //response.setAttachment(mediaTitle);
+                response.setAttachment(v);
+                response.setScope(new TtlEventScope(1));
+                return response;
+            }
+        }
+        
+        return null;
+    }
+    
+    void initializeMediaMap(String mediaDir) {
+        
+        File mediaDirFile = new File(mediaDir);
+        if(!mediaDirFile.isDirectory()) {
+            System.err.println(mediaDirFile + " is not a directory! Exiting...");
+            System.exit(1);
+        }
+        
+        File files[] = mediaDirFile.listFiles();
+        
+        for(int i = 0;i<files.length;i++) {
+            if(files[i].isDirectory()) 
+                initializeMediaMap(files[i].getAbsolutePath());
+            else
+                mediaMap.put(files[i].getName(),mediaDir+File.separatorChar +files[i].getName());
+            
+        }
+        
+    }
+    
+    /****
+     * Instance control
+     */
+    
+    @Override
+    public int getAppLimit() {
+        return MAXINST;
+    }
+    
+    @Override 
+    public int getNumAppInstances() {
+        return NUMINST;
+    }
+    
+    @Override 
+    public void incrementAppInstances() {
+        NUMINST++;
+    }
+    
 }
