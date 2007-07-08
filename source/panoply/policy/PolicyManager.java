@@ -839,6 +839,9 @@ public class PolicyManager extends EventReceiver implements Runnable {
                 //StringTokenizer pst = new StringTokenizer(pevt.coreMessage().getDst(),":");
                 //path[0] = new SphereID(pst.nextToken(),true);
                 path[0] = new SphereID(dest,true);
+                if(!(evt.attachment instanceof Serializable))
+                    // Make sure that an ISISession object (non-serializable) is not sent
+                    evt.attachment = null;
                 DirectedEvent devt = new DirectedEvent(evt,path);
                 sendMyEvent(devt);
             }
