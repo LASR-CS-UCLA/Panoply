@@ -1,20 +1,27 @@
 package panoply.apps.p2pfilesharing;
 
 
+import java.awt.BorderLayout;
+import java.awt.Dimension;
 import java.awt.GridLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.io.BufferedReader;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
+import java.io.FileReader;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.Enumeration;
 import java.util.Hashtable;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.StringTokenizer;
 import java.util.Timer;
 import java.util.Vector;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -22,8 +29,10 @@ import java.util.concurrent.LinkedBlockingQueue;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
+import javax.swing.ListSelectionModel;
 
 import panoply.apps.analyzer.*;
 import panoply.event.DirectedEvent;
@@ -63,6 +72,7 @@ public class P2PClient extends SphereApp implements Runnable {
 	SphereID[] mediaDeliveryNodes;
 	
 	long time = 0;
+    boolean narrowedSearch = false;
 	boolean waitingForSearchResults = false;
 	boolean searchResultsReady = false;
 	boolean waitingForDeliveryResponse = false;
@@ -74,7 +84,15 @@ public class P2PClient extends SphereApp implements Runnable {
 	Vector<SphereID> memberIDs = new Vector<SphereID>();
 	Timer timer = new Timer("P2PClient Timer",true);
     static Hashtable mediaContentMap = new Hashtable();
-    static Hashtable<String,TimeoutEvent> mediaTimeoutMap = new Hashtable();
+    static Hashtable<String,TimeoutEvent> mediaTimeoutMap = new Hashtable<String,TimeoutEvent>();
+    static Hashtable<String,Vector> partialDownloads = new Hashtable<String,Vector>();
+    
+    JFrame jf;
+    JList jl;
+    int titleSelection = -1;
+    int listSize = 0;
+    Vector<String> usertexts = new Vector<String>(0,1);
+    Vector<Vector> uservects = new Vector<Vector>(0,1);
 	
     public class TimeoutEvent extends Thread {
         String filename = "";
@@ -121,6 +139,7 @@ public class P2PClient extends SphereApp implements Runnable {
 		setAppName(moduleName);
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
 		eventQueue = new LinkedBlockingQueue();
+        loadDownloads();
 		EventMatcher ed = EventMatcher.createEventMatcher(new int[] {EventType.MEMBERSHIP}, new String[] {"SharedResource","MediaSearch","MediaDelivery", "MediaControl"});            
         sendMyEvent (new RegistryEvent(ed));
 		new Thread(this,"SmartPartyLocationApplication").start();
@@ -150,6 +169,13 @@ public class P2PClient extends SphereApp implements Runnable {
 					
 					if(waitingForSearchResults && searchResultsReady) {
 						handleMediaSearchResponse(null);
+                        if(narrowedSearch)
+                        {
+                            waitingForSearchResults = false;
+                            searchResultsReady = false;
+                            narrowedSearch = false;
+                            requestMediaSearch(new SharedResource(currentSearchTitle,new SphereID(""),0));
+                        }
 						continue;
 					}
 					
@@ -249,7 +275,14 @@ public class P2PClient extends SphereApp implements Runnable {
 				
 				//TODO: we're picking the first song right now out of the suggestions
 				currentSearchTitle = new String(mediaTitle.name);
-				msr.setAttachment(currentSearchTitle);
+                if(!mediaTitle.exactMatch)
+                {
+                    Vector v = new Vector(1,0);
+                    v.addElement(currentSearchTitle);
+                    msr.setAttachment(v);
+                }
+                else
+                    msr.setAttachment(currentSearchTitle);
 		        sendMyEvent (msr);
 				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Searching for " + mediaTitle);
 				
@@ -271,7 +304,80 @@ public class P2PClient extends SphereApp implements Runnable {
 		public synchronized void handleMediaSearchResponse(Event mediaSearchResponse)
         {
 			if(mediaSearchResponse == null)
-            { //we've been pinged, timer has completed				
+            { //we've been pinged, timer has completed
+                if(currentSearchTitle.equals(""))
+                {
+                    listSize = usertexts.size();
+                    jf = new JFrame("Select an Association");
+                    jf.setLayout(new BorderLayout());
+                    JPanel choice = new JPanel();
+                    jl = new JList(usertexts);
+                    jl.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+                    choice.add(jl);
+                    jf.add(choice,BorderLayout.CENTER);
+                    JPanel select = new JPanel();
+                    JButton sel = new JButton("Select");
+                    sel.addMouseListener(new MouseAdapter() {
+                        public void mouseClicked(MouseEvent me)
+                        {
+                            titleSelection = jl.getSelectedIndex();
+                            if(titleSelection < 0)
+                                titleSelection = listSize+1;
+                            jf.setVisible(false);
+                            jf.dispose();
+                        }
+                    });
+                    JButton def = new JButton("Default");
+                    def.addMouseListener(new MouseAdapter() {
+                        public void mouseClicked(MouseEvent me)
+                        {
+                            titleSelection = 0;
+                            jf.setVisible(false);
+                            jf.dispose();
+                        }
+                    });
+                    JButton none = new JButton("None");
+                    none.addMouseListener(new MouseAdapter() {
+                        public void mouseClicked(MouseEvent me)
+                        {
+                            titleSelection = listSize+1;
+                            jf.setVisible(false);
+                            jf.dispose();
+                        }
+                    });
+                    select.add(sel);
+                    select.add(def);
+                    select.add(none);
+                    jf.add(select,BorderLayout.PAGE_END);
+                    jf.pack();
+                    jf.setVisible(true);
+                    while(titleSelection < 0) {
+                        try {
+                        Thread.sleep(500);
+                        } catch (InterruptedException ie) {}
+                    }
+                    if(titleSelection >= 0 && titleSelection < listSize)
+                    {
+                        //Vector v = uservects.elementAt(titleSelection);
+                        //currentSearchTitle = (new File(v.elementAt(1).toString())).getName();
+                        /*int size = (Integer) v.elementAt(2);
+                        searchResults.add(SphereID.extractPath(mediaSearchResponse.getPath())); 
+                        searchResultSources.add(mediaSearchResponse.sourcesphere);
+                        searchResultSizes.add(size);*/
+                        currentSearchTitle = usertexts.elementAt(titleSelection);
+                        usertexts = new Vector<String>(0,1);
+                        narrowedSearch = true;
+                    }
+                    else
+                    {
+                        currentSearchTitle = "";
+                        narrowedSearch = false;
+                        waitingForSearchResults = false;
+                        searchResultsReady = false;
+                    }
+                    titleSelection = -1;
+                    return;
+                }
 				if(searchResults.size()>0)
                 {
 					/*SphereID[] path = (SphereID[]) searchResults.get(0);
@@ -280,8 +386,88 @@ public class P2PClient extends SphereApp implements Runnable {
     				searchResultsReady = false;
     				//request media
     				//requestMediaDelivery(currentSearchTitle, path);
+                    
+                    // CHECK partial downloads map to see how much of the resource has been downloaded
+                    File mediaDir = new File("media/");
+                    int rsize = (Integer)(searchResultSizes.elementAt(0));
+                    if(mediaDir.isDirectory())
+                    {
+                        File[] downloads = mediaDir.listFiles();
+                        int pieceCount = 0;
+                        for(int i=0;i<downloads.length;i++)
+                        {
+                            File down = downloads[i];
+                            String dname = down.getName();
+                            if(!dname.equals(currentSearchTitle))
+                            {
+                                if(dname.startsWith(currentSearchTitle))
+                                    pieceCount++;
+                                continue;
+                            }
+                            long dsize = down.length();
+                            if(dsize == rsize)
+                            {
+                                System.out.println("Not requesting " + currentSearchTitle +
+                                        ". Already in repository");
+                                searchResults.clear();
+                                searchResultSources.clear();
+                                searchResultSizes.clear();
+                                waitingForDeliveryResponse = false;
+                                mediaPieceCount.remove(currentSearchTitle);
+                                partialDownloads.remove(currentSearchTitle);
+                                return;
+                            }
+                            else
+                                down.delete();
+                        }
+                        if(pieceCount > 0)
+                        {
+                            long fullRem = rsize % pieceCount;
+                            long fullPieceLength = (rsize - fullRem)/pieceCount;
+                            Vector<Vector> fragments = new Vector<Vector>(0,1);
+                            for(int i=0;i<pieceCount;i++)
+                            {
+                                File fp = new File("media/" + currentSearchTitle + "." + i);
+                                long fplen = fp.length();
+                                if(i == pieceCount -1)
+                                {
+                                    if(fplen < (fullRem + fullPieceLength))
+                                    {
+                                        long diff = fullRem + fullPieceLength - fplen;
+                                        long startByte = rsize-diff;
+                                        Vector<Long> v = new Vector<Long>(2,0);
+                                        v.addElement(new Long(startByte));
+                                        v.addElement(new Long(diff));
+                                        fragments.addElement(v);
+                                    }
+                                }
+                                else
+                                {
+                                    if(fplen < fullPieceLength)
+                                    {
+                                        long diff = fullPieceLength - fplen;
+                                        long startByte = (i+1)*fullPieceLength - diff;
+                                        Vector<Long> v = new Vector<Long>(2,0);
+                                        v.addElement(new Long(startByte));
+                                        v.addElement(new Long(diff));
+                                        fragments.addElement(v);
+                                    }
+                                }
+                            }
+                            requestFagmentedMediaDelivery(currentSearchTitle, searchResults, fragments);
+                            return;
+                        }
+                    }
+                    
                     System.out.println("Requesting media delivery of " + currentSearchTitle);
-                    requestMediaDelivery(currentSearchTitle, searchResults, (Integer)(searchResultSizes.elementAt(0)));
+                    Vector siz = new Vector(2,0);
+                    siz.addElement(searchResults.size());
+                    siz.addElement(rsize);
+                    partialDownloads.put(currentSearchTitle, siz);
+                    try{
+                        updateDownloads();
+                    } catch(IOException ioe) {ioe.printStackTrace();}
+                    requestMediaDelivery(currentSearchTitle, searchResults, rsize);
 				}
                 else
                 {
@@ -306,15 +492,32 @@ public class P2PClient extends SphereApp implements Runnable {
                 }
                 else if(atch instanceof Vector)
                 {
-                    String title = ((Vector) atch).elementAt(0).toString();
-                    int size = (Integer)((Vector) atch).elementAt(1);
-                    System.out.println("Size of " + title + " is " + size);;
-                    if(title.equals(currentSearchTitle)) {
+                    Vector vatch = ((Vector) atch);
+                    if(vatch.elementAt(0) instanceof Vector)
+                    {
+                        int numMatches = vatch.size();
+                        currentSearchTitle = "";
+                        for(int i=0;i<numMatches;i++)
+                        {
+                            Vector v = (Vector) vatch.elementAt(i);
+                            String title = v.elementAt(0).toString();
+                            if(!usertexts.contains(title))
+                                usertexts.addElement(title);
+                        }
                         mediaSearchResponse.resetVisit();
-                        searchResults.add(SphereID.extractPath(mediaSearchResponse.getPath())); 
-                        //searchResults.add(mediaSearchResponse.sourcesphere); 
-                        searchResultSources.add(mediaSearchResponse.sourcesphere);
-                        searchResultSizes.add(size);
+                    }
+                    else
+                    {
+                        String title = vatch.elementAt(0).toString();
+                        int size = (Integer) vatch.elementAt(1);
+                        System.out.println("Size of " + title + " is " + size);
+                        if(title.equals(currentSearchTitle)) {
+                            mediaSearchResponse.resetVisit();
+                            searchResults.add(SphereID.extractPath(mediaSearchResponse.getPath())); 
+                            //searchResults.add(mediaSearchResponse.sourcesphere); 
+                            searchResultSources.add(mediaSearchResponse.sourcesphere);
+                            searchResultSizes.add(size);
+                        }
                     }
                 }
 			}
@@ -352,6 +555,73 @@ public class P2PClient extends SphereApp implements Runnable {
 			}
 		}
 		
+        public void requestFagmentedMediaDelivery(String mediaTitle, Vector mediaSources, Vector sizes)
+        {
+            if(!waitingForDeliveryResponse)
+            {
+                waitingForDeliveryResponse = true;
+                Event msr = new Event();
+                msr.setType(EventType.APPLICATION);
+                msr.setSubType(EventSubType.REQUEST);
+                msr.setUserType(P2PConstants.delivery);
+                msr.setScope(new TtlEventScope(1));
+                int numSources = mediaSources.size();
+                int numFragments = sizes.size();
+                int numMessages = numFragments/numSources;
+                SharedResource sr = new SharedResource(mediaTitle,null,0);
+                for(int i=0;i<numSources;i++)
+                {
+                    SphereID[] mediaSource = (SphereID[]) mediaSources.get(i);
+                    int jmax = numMessages;
+                    if(i == numSources-1)
+                        jmax = jmax + numFragments % numSources;
+                    for(int j=0;j<jmax;j++)
+                    {
+                        Vector v = (Vector) sizes.elementAt(j + i*numMessages);
+                        sr.byteOffset = Long.parseLong(v.elementAt(0).toString());
+                        sr.length = Long.parseLong(v.elementAt(1).toString());
+                        System.out.println("Offset = " + sr.byteOffset);
+                        System.out.println("Length = " + sr.length);
+                        msr.setAttachment(sr);
+                        DirectedEvent de = new DirectedEvent(msr,mediaSource);
+                        sendMyEvent (de);
+                    }
+                }
+                if(Debug.on)
+                    Debug.println(moduleName,Debug.INFO,getLocalSphereID() + " requesting" + mediaTitle);
+            }
+        }
+        
+        long getPartialFileOffset(String filename, SphereID sid, long offset)
+        {
+            File mdir = new File("media/");
+            if(!mdir.exists() || !mdir.isDirectory())
+                return searchResultSources.indexOf(sid);
+            File[] flist = mdir.listFiles();
+            for(int i=0;i<flist.length;i++)
+            {
+                File f = flist[i];
+                String name = f.getName();
+                StringTokenizer st = new StringTokenizer(name,".");
+                String nt = "";
+                while(st.hasMoreTokens())
+                    nt = st.nextToken();
+                long offext = 0;
+                try{
+                    offext = Long.parseLong(nt);
+                } catch(NumberFormatException nfe) {
+                    return searchResultSources.indexOf(sid);
+                }
+                if(name.startsWith(filename))
+                {
+                    long flen = f.length();
+                    if(offset == flen)
+                        return offext;
+                }
+            }
+            return searchResultSources.indexOf(sid);
+        }
+        
 		public synchronized void handleMediaDeliveryResponse(Event mediaDeliveryResponse) {
             try {
             if(mediaDeliveryResponse.getSubTypeVal() == EventSubType.START) {
@@ -363,7 +633,9 @@ public class P2PClient extends SphereApp implements Runnable {
                 {
                     Vector v = (Vector) atch;
                     String filename = v.elementAt(0).toString();
-                    int offset = searchResultSources.indexOf(mediaDeliveryResponse.sourcesphere);
+                    long offsetByte = Long.parseLong(v.elementAt(2).toString());
+                    long offset = getPartialFileOffset(filename,mediaDeliveryResponse.sourcesphere,offsetByte);
+                    //long offset = searchResultSources.indexOf(mediaDeliveryResponse.sourcesphere);
                     filename = filename + "." + offset;
                     Object oldinfo = mediaContentMap.get(filename);
                     if(oldinfo != null)
@@ -381,7 +653,7 @@ public class P2PClient extends SphereApp implements Runnable {
                     File f= new File("media/");
                     if(!(f.exists()))
                         f.mkdir();
-                    FileOutputStream fos = new FileOutputStream("media/" + filename);
+                    FileOutputStream fos = new FileOutputStream("media/" + filename,true);
                     DataOutputStream oos = new DataOutputStream(fos);
                     vv.addElement(fos);
                     vv.addElement(oos);
@@ -550,6 +822,10 @@ public class P2PClient extends SphereApp implements Runnable {
                                     searchResultSizes.clear();
                                     waitingForDeliveryResponse = false;
                                     mediaPieceCount.remove(baseFilename);
+                                    partialDownloads.remove(baseFilename);
+                                    try{
+                                        updateDownloads();
+                                    } catch(IOException ioe) {ioe.printStackTrace();}
                                 }
                             }
                             else
@@ -575,41 +851,122 @@ public class P2PClient extends SphereApp implements Runnable {
             }
 		}
 		
+        private void updateDownloads()
+        throws IOException
+        {
+            FileWriter fw = new FileWriter("media/dmap");
+            Enumeration e = partialDownloads.keys();
+            String fs = "";
+            while(e.hasMoreElements())
+            {
+                Object key = e.nextElement();
+                Vector sizes = partialDownloads.get(key);
+                Object n = sizes.elementAt(0);
+                Object s = sizes.elementAt(1);
+                if(!fs.equals(""))
+                    fs = fs + "\n";
+                fs = key + ":" + n + ":" + s;
+            }
+            fw.write(fs);
+            fw.close();
+        }
+        
+        private void loadDownloads()
+        {
+            try{
+                FileReader fr = new FileReader("media/dmap");
+                BufferedReader br = new BufferedReader(fr);
+                partialDownloads.clear();
+                while(true)
+                {
+                    String s = br.readLine();
+                    if(s == null)
+                        break;
+                    s = s.trim();
+                    StringTokenizer st = new StringTokenizer(s,":");
+                    String name = st.nextToken();
+                    String si = st.nextToken();
+                    String n = st.nextToken();
+                    Vector v = new Vector(2,0);
+                    v.addElement(si);
+                    v.addElement(n);
+                    partialDownloads.put(name,v);
+                }
+                br.close();
+                fr.close();
+            } catch(FileNotFoundException fnfe) {
+                try{
+                    (new File("media/dmap")).createNewFile();
+                    } catch(IOException ioe) {ioe.printStackTrace();}
+                    return;
+                }
+            catch(IOException ioe) {ioe.printStackTrace();}
+        }
+        
         //TODO: Add code here to return the location of the user device sphere
         private String getLocation(SphereID sid)
         {
             return "";
         }
 
+        static JTextField jtf;
+        static P2PClient pcl;
         /**
          * @param args
          */
         public static void main(String[] args) throws Exception
         {
-            P2PClient pcl = new P2PClient();
+            pcl = new P2PClient();
             // Send out event looking for particular media 'suggestions'
             pcl.sendMyEvent(new MembershipQueryEvent());
             Thread.sleep(1000);
-            while(true)
+            JFrame jf = new JFrame("Resource Client");
+            jf.setPreferredSize(new Dimension(300,300));
+            jf.setLayout(new GridLayout(3,1));
+            JPanel jp1 = new JPanel();
+            JPanel jp2 = new JPanel();
+            JPanel jp3 = new JPanel();
+            jp1.setLayout(new GridLayout(1,1));
+            jp2.setLayout(new GridLayout(1,1));
+            jp3.setLayout(new GridLayout(1,3));
+            jp1.add(new JLabel("Enter file to obtain"));
+            jtf = new JTextField(100);
+            jp2.add(jtf);
+            JButton jbs = new JButton("Exact Match");
+            jbs.addMouseListener(new MouseAdapter() {
+                public void mouseClicked(MouseEvent me)
+                {
+                    String filename = jtf.getText();
+                    pcl.requestMediaSearch(new SharedResource(filename,new SphereID(""),0));
+                }
+            });
+            JButton jba = new JButton("Approximate Match");
+            jba.addMouseListener(new MouseAdapter() {
+                public void mouseClicked(MouseEvent me)
+                {
+                    String filename = jtf.getText();
+                    SharedResource sr = new SharedResource(filename,new SphereID(""),0);
+                    sr.setMatchCondition(false);
+                    pcl.requestMediaSearch(sr);
+                }
+            });
+            JButton jbq = new JButton("Quit");
+            jbq.addMouseListener(new MouseAdapter() {
+                public void mouseClicked(MouseEvent me)
+                {
+                    System.exit(0);
+                }
+            });
+            jp3.add(jbs);
+            jp3.add(jba);
+            jp3.add(jbq);
+            jf.add(jp1);
+            jf.add(jp2);
+            jf.add(jp3);
+            jf.pack();
+            jf.setVisible(true);
+            /*while(true)
             {
-                /*JFrame jf = new JFrame("Resource Client");
-                jf.setLayout(new GridLayout(3,1));
-                JPanel jp1 = new JPanel();
-                JPanel jp2 = new JPanel();
-                JPanel jp3 = new JPanel();
-                jp1.add(new JLabel("Enter file to obtain"));
-                JTextField jtf = new JTextField(100);
-                jp2.add(jtf);
-                JButton jb = new JButton("Submit");
-                String fname = "";
-                jb.addMouseListener(new MouseAdapter() {
-                    public void mouseClicked(MouseEvent me)
-                    {
-                        fname = jtf.getText();
-                        //jf.setVisible(false);
-                        //jf.dispose();
-                    }
-                });*/
                 System.out.print("GET file: ");
                 DataInputStream dis = new DataInputStream(System.in);
                 byte[] b = new byte[200];
@@ -628,6 +985,6 @@ public class P2PClient extends SphereApp implements Runnable {
                     System.exit(0);
                 String filename = new String(sb);
                 pcl.requestMediaSearch(new SharedResource(filename,new SphereID(""),0));
-            }
+            }*/
         }
 }
