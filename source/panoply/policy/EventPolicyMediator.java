@@ -74,7 +74,7 @@ public class EventPolicyMediator extends Thread implements AnalyzerObject
         Hashtable<SphereID,String> evtPermit = pm.evtPermit;
         //String passQuery = "action(pass,event)";
         String passQuery = "action(pass,event," + myEventCount + ")";
-        System.out.println("Testing event: " + myEventCount + "," + currEventList.get(myEventCount));
+        //System.out.println("Testing event: " + myEventCount + "," + currEventList.get(myEventCount));
         try{
             //Negotiation nthr = pm.oneNegThread();
             //QueryResult pqr = nthr.controller.pEngine.queryResult("",passQuery);
