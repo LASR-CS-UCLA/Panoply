@@ -30,7 +30,7 @@ public class LocationSimulator extends SphereApp implements Runnable
         Event evt = new Event();
         evt.setType(EventType.EVENT);
         evt.setSubType(EventSubType.REGISTER);
-        EventMatcher ed = EventMatcher.createEventMatcher(getEventInterest(), new String[] {});            
+        EventMatcher ed = EventMatcher.createEventMatcher(getEventInterest(), getUserInterest());            
         evt.attachment = ed;
         sendMyEvent(evt);
         Thread t = new Thread(this,"LocationSimulator");
@@ -47,7 +47,7 @@ public class LocationSimulator extends SphereApp implements Runnable
         Event evt = new Event();
         evt.setType(EventType.EVENT);
         evt.setSubType(EventSubType.REGISTER);
-        EventMatcher ed = EventMatcher.createEventMatcher(getEventInterest(), new String[] {});            
+        EventMatcher ed = EventMatcher.createEventMatcher(getEventInterest(), getUserInterest());            
         evt.attachment = ed;
         sendMyEvent(evt);
         Thread t = new Thread(this,"LocationSimulator");
@@ -64,7 +64,7 @@ public class LocationSimulator extends SphereApp implements Runnable
     
     public int [] getEventInterest()
     {
-        return new int[] {EventType.APPLICATION};
+        return new int[] {EventType.APPLICATION, EventType.LOCATION};
     }
 
     public String[] getUserInterest()
@@ -76,8 +76,15 @@ public class LocationSimulator extends SphereApp implements Runnable
     {
         Event evt;
         int counter = 0;
-        String currLoc = "LASR_D";
-        sendMyEvent(new LocationEvent(EventSubType.UPDATE,new String[] {currLoc, "panoply",null,null}));
+        String currLoc = "SP_LASR_D";
+        String currMac = "SP-loc2";
+        String filename = "/home/vrama/Panoply-localization/10-2-LASR_E.trace";
+        Event discEvt = new Event(new EventType(EventType.EXTERNAL),
+                new EventSubType(EventSubType.DISCOVERY));
+        discEvt.setAttachment(filename);
+        sendMyEvent(discEvt);
+        boolean start = true;
+        //sendMyEvent(new LocationEvent(EventSubType.UPDATE,new String[] {"<init>",null,null,null}));
         while(true)
         {
             evt = eventQueue.poll();
@@ -99,17 +106,33 @@ public class LocationSimulator extends SphereApp implements Runnable
                         Vector vatch = (Vector) evt.getAttachment();
                         if(vatch.elementAt(1) != null)
                         {
-                            if(currLoc.equals("LASR_D"))
-                                currLoc = "LASR_E";
+                            if(currLoc.equals("SP_LASR_D"))
+                            {
+                                currLoc = "SP_LASR_E";
+                                currMac = "SP-loc1";
+                                filename = "/home/vrama/Panoply-localization/4-5-LASR_D.trace";
+                            }
                             else
-                                currLoc = "LASR_D";
-                            sendMyEvent(new LocationEvent(EventSubType.UPDATE,
-                                    new String[] {currLoc, "panoply",null,null}));
+                            {
+                                currLoc = "SP_LASR_D";
+                                currMac = "SP-loc2";
+                                filename = "/home/vrama/Panoply-localization/10-2-LASR_E.trace";
+                            }
+                            //sendMyEvent(new LocationEvent(EventSubType.UPDATE,
+                            //        new String[] {currLoc,currMac,null,null}));
+                            discEvt.setAttachment(filename);
+                            sendMyEvent(discEvt);
                             counter ++;
                             if(counter == EVENTCOUNT)
                                 break;
                         }
                     }
+                }
+                else if(evt.getTypeVal() == EventType.LOCATION
+                        && evt.getSubTypeVal() == EventSubType.ADDLOCDB && start)
+                {
+                    sendMyEvent(discEvt);
+                    start = false;
                 }
             }
         }
