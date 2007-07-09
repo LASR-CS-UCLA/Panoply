@@ -5,6 +5,7 @@ import java.io.DataOutputStream;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Hashtable;
@@ -238,14 +239,25 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 					    else if (Debug.on)
 							Debug.println(moduleName,Debug.WARNING,"Received unhandled event " + evt);
 					}
-                    if(evt.getTypeVal() == EventType.MEMBERSHIP || evt.getTypeVal() == EventType.APPLICATION)
+                    if(evt.getTypeVal() == EventType.MEMBERSHIP)
+                    //if(evt.getTypeVal() == EventType.MEMBERSHIP || evt.getTypeVal() == EventType.APPLICATION)
                     {
                         if(Debug.on) Debug.println(moduleName,Debug.INFO,"SPLA: " + evt.sourcesphere + " ; " + evt);
-                        SphereID[] spath = new SphereID[1];
+                        /*SphereID[] spath = new SphereID[1];
                         spath[0] = new SphereID("UCLA_LASR:11d1def534ea1be0:-9e742d2:10b91657dfb:-8000",true);
                         //spath[1] = new SphereID("GroupChangeObserver:11d1def534ea1be0:-9e742d2:10b91657dfb:-8000",true);
                         DirectedEvent de = new DirectedEvent(evt,spath);
-                        sendMyEvent(de);
+                        sendMyEvent(de);*/
+                        String memtype = "";
+                        memtype = evt.getSubType().toString() + ":" + evt.sourcesphere.getReadablename();
+                        long time = System.currentTimeMillis();
+                        try{
+                            FileWriter fw = new FileWriter("/home/panoply/transitionMeasurements",true);
+                            fw.append(getAppName() + ":" + memtype + ":" + time);
+                            fw.close();
+                        } catch(IOException ioe) {ioe.printStackTrace();}
+                        if(Debug.on) Debug.println(moduleName,Debug.INFO,
+                                "SPLAMeasurements:" + memtype + ":" + time);
                     }
 				}
 			}
@@ -329,6 +341,18 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                     atch.addElement(null);
                     mevt.setAttachment(atch);
                     sendMyEvent(mevt, evt);
+                    
+                    String memtype = "";
+                    memtype = "AudioStop";
+                    long time = System.currentTimeMillis();
+                    try{
+                        FileWriter fw = new FileWriter("/home/panoply/transitionMeasurements",true);
+                        fw.append(getAppName() + ":" + memtype + ":" + time);
+                        fw.close();
+                    } catch(IOException ioe) {ioe.printStackTrace();}
+                    if(Debug.on) Debug.println(moduleName,Debug.INFO,
+                            "SPLAMeasurements:" + memtype + ":" + time);
+                    
 				}
 				if(mediaDeliveryNodes==null) {System.out.println("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!Media Delivery Nodes are null, can't properly expire member, proactively resetting Delivery Response flag");
 				waitingForDeliveryResponse = false;
@@ -875,6 +899,17 @@ class AudioPlayingThread extends DefaultStatelessAnalyzerObject implements Runna
 				if(Debug.on) Debug.println(moduleName,Debug.DETAIL,"Sending media view event");
 				spla.sendMyEvent(mevt);
 				
+                String memtype = "";
+                memtype = "AudioStart";
+                long time = System.currentTimeMillis();
+                try{
+                    FileWriter fw = new FileWriter("/home/panoply/transitionMeasurements",true);
+                    fw.append(spla.getAppName() + ":" + memtype + ":" + time);
+                    fw.close();
+                } catch(IOException ioe) {ioe.printStackTrace();}
+                if(Debug.on) Debug.println(moduleName,Debug.INFO,
+                        "SPLAMeasurements:" + memtype + ":" + time);
+                
 				if(Debug.on) Debug.println(moduleName,Debug.DETAIL,"Playing " + nextSong);
 				if(!spla.useNFS) SmartPartyUtils.playRemoteAudio(nextSong,SpherePrefs.getProperty("AudioOutputDevice"));
 				else SmartPartyUtils.playAudioOverNFS(nextSong,SpherePrefs.getProperty("AudioOutputDevice"));
