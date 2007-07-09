@@ -101,7 +101,7 @@ public class GroupChangeObserver extends SphereApp implements Runnable
                 System.out.println("GCO: " + evt.eventproducer + "," + evt.sourcesphere + "," + evt);
                 if(evt.getTypeVal() == EventType.MEMBERSHIP)
                 {
-                    if(currLoc.equals(""))
+                    if(currLoc.equals("") && !evt.sourcesphere.toString().contains("UCLA"))
                         currLoc = evt.sourcesphere.toString();
                     if(evt.getSubTypeVal() == EventSubType.UNREGISTER &&
                             evt.sourcesphere.toString().equals(currLoc))
