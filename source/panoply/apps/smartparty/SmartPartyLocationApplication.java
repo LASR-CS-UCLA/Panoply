@@ -254,7 +254,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                         long time = System.currentTimeMillis();
                         try{
                             FileWriter fw = new FileWriter("/home/panoply/transitionMeasurements",true);
-                            fw.append(getAppName() + ":" + memtype + ":" + time + "\n");
+                            fw.append(getLocalSphereID().getReadablename() + ":" + memtype + ":" + time + "\n");
                             fw.close();
                         } catch(IOException ioe) {ioe.printStackTrace();}
                         if(Debug.on) Debug.println(moduleName,Debug.INFO,
@@ -348,7 +348,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                     long time = System.currentTimeMillis();
                     try{
                         FileWriter fw = new FileWriter("/home/panoply/transitionMeasurements",true);
-                        fw.append(getAppName() + ":" + memtype + ":" + time + "\n");
+                        fw.append(getLocalSphereID().getReadablename() + ":" + memtype + ":" + time + "\n");
                         fw.close();
                     } catch(IOException ioe) {ioe.printStackTrace();}
                     if(Debug.on) Debug.println(moduleName,Debug.INFO,
@@ -379,6 +379,9 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 			if(needsNewSong && !waitingForSuggestions) {
 				suggestions = new Vector();
 				searchResults = new Vector();
+                //RAMA: Measurements: TEMPORARY
+                history.clear();
+                //
 				MediaSuggestionEvent msr = new MediaSuggestionEvent(history,SmartPartyConstants.GENRE);
 				
 				msr.setScope(new TtlEventScope(2));
@@ -905,7 +908,7 @@ class AudioPlayingThread extends DefaultStatelessAnalyzerObject implements Runna
                 long time = System.currentTimeMillis();
                 try{
                     FileWriter fw = new FileWriter("/home/panoply/transitionMeasurements",true);
-                    fw.append(spla.getAppName() + ":" + memtype + ":" + time + "\n");
+                    fw.append(spla.getLocalSphereID().getReadablename() + ":" + memtype + ":" + time + "\n");
                     fw.close();
                 } catch(IOException ioe) {ioe.printStackTrace();}
                 if(Debug.on) Debug.println(moduleName,Debug.INFO,
