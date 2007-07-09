@@ -239,7 +239,8 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 					    else if (Debug.on)
 							Debug.println(moduleName,Debug.WARNING,"Received unhandled event " + evt);
 					}
-                    if(evt.getTypeVal() == EventType.MEMBERSHIP)
+                    if(evt.getTypeVal() == EventType.MEMBERSHIP &&
+                            (evt.getSubTypeVal() == EventSubType.REGISTER || evt.getSubTypeVal() == EventSubType.UNREGISTER))
                     //if(evt.getTypeVal() == EventType.MEMBERSHIP || evt.getTypeVal() == EventType.APPLICATION)
                     {
                         if(Debug.on) Debug.println(moduleName,Debug.INFO,"SPLA: " + evt.sourcesphere + " ; " + evt);
@@ -253,7 +254,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                         long time = System.currentTimeMillis();
                         try{
                             FileWriter fw = new FileWriter("/home/panoply/transitionMeasurements",true);
-                            fw.append(getAppName() + ":" + memtype + ":" + time);
+                            fw.append(getAppName() + ":" + memtype + ":" + time + "\n");
                             fw.close();
                         } catch(IOException ioe) {ioe.printStackTrace();}
                         if(Debug.on) Debug.println(moduleName,Debug.INFO,
@@ -347,7 +348,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                     long time = System.currentTimeMillis();
                     try{
                         FileWriter fw = new FileWriter("/home/panoply/transitionMeasurements",true);
-                        fw.append(getAppName() + ":" + memtype + ":" + time);
+                        fw.append(getAppName() + ":" + memtype + ":" + time + "\n");
                         fw.close();
                     } catch(IOException ioe) {ioe.printStackTrace();}
                     if(Debug.on) Debug.println(moduleName,Debug.INFO,
@@ -904,7 +905,7 @@ class AudioPlayingThread extends DefaultStatelessAnalyzerObject implements Runna
                 long time = System.currentTimeMillis();
                 try{
                     FileWriter fw = new FileWriter("/home/panoply/transitionMeasurements",true);
-                    fw.append(spla.getAppName() + ":" + memtype + ":" + time);
+                    fw.append(spla.getAppName() + ":" + memtype + ":" + time + "\n");
                     fw.close();
                 } catch(IOException ioe) {ioe.printStackTrace();}
                 if(Debug.on) Debug.println(moduleName,Debug.INFO,
