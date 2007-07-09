@@ -240,7 +240,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 					}
                     if(evt.getTypeVal() == EventType.MEMBERSHIP || evt.getTypeVal() == EventType.APPLICATION)
                     {
-                        System.out.println("\nSPLA: " + evt.sourcesphere + " ; " + evt + "\n");
+                        if(Debug.on) Debug.println(moduleName,Debug.INFO,"SPLA: " + evt.sourcesphere + " ; " + evt);
                         SphereID[] spath = new SphereID[1];
                         spath[0] = new SphereID("UCLA_LASR:11d1def534ea1be0:-9e742d2:10b91657dfb:-8000",true);
                         //spath[1] = new SphereID("GroupChangeObserver:11d1def534ea1be0:-9e742d2:10b91657dfb:-8000",true);
