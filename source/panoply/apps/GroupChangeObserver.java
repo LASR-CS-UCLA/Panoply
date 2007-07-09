@@ -38,6 +38,7 @@ public class GroupChangeObserver extends SphereApp implements Runnable
         EventMatcher ed = EventMatcher.createEventMatcher(getEventInterest(), getUserInterest());            
         evt.attachment = ed;
         sendMyEvent(evt);
+        System.out.println("Starting app with ID: " + getAppID());
         Thread t = new Thread(this,"GroupChangeObserver");
         t.start();
     }
@@ -55,6 +56,7 @@ public class GroupChangeObserver extends SphereApp implements Runnable
         EventMatcher ed = EventMatcher.createEventMatcher(getEventInterest(), getUserInterest());            
         evt.attachment = ed;
         sendMyEvent(evt);
+        System.out.println("Starting app with ID: " + getAppID());
         Thread t = new Thread(this,"GroupChangeObserver");
         t.start();
     }
