@@ -35,7 +35,7 @@ public class GroupChangeObserver extends SphereApp implements Runnable
         Event evt = new Event();
         evt.setType(EventType.EVENT);
         evt.setSubType(EventSubType.REGISTER);
-        EventMatcher ed = EventMatcher.createEventMatcher(getEventInterest(), new String[] {});            
+        EventMatcher ed = EventMatcher.createEventMatcher(getEventInterest(), getUserInterest());            
         evt.attachment = ed;
         sendMyEvent(evt);
         Thread t = new Thread(this,"GroupChangeObserver");
@@ -52,7 +52,7 @@ public class GroupChangeObserver extends SphereApp implements Runnable
         Event evt = new Event();
         evt.setType(EventType.EVENT);
         evt.setSubType(EventSubType.REGISTER);
-        EventMatcher ed = EventMatcher.createEventMatcher(getEventInterest(), new String[] {});            
+        EventMatcher ed = EventMatcher.createEventMatcher(getEventInterest(), getUserInterest());            
         evt.attachment = ed;
         sendMyEvent(evt);
         Thread t = new Thread(this,"GroupChangeObserver");
