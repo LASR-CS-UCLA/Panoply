@@ -394,7 +394,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				requestMediaSearch(mediaTitle);
 				
 			} else { //add the suggestions
-				if(!memberIDs.contains(mediaSuggestionEvent.eventproducer)) {
+				if(!memberIDs.contains(mediaSuggestionEvent.eventproducer) && !memberIDs.contains(mediaSuggestionEvent.sourcesphere)) {
 					if(Debug.on) Debug.println(moduleName,Debug.INFO,"Dropping suggestion from  " + mediaSuggestionEvent.eventproducer + ", not in locale members");
 					return;
 				}
