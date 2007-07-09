@@ -98,6 +98,7 @@ public class GroupChangeObserver extends SphereApp implements Runnable
                 continue; 
             } else
             {
+                System.out.println("GCO: " + evt.eventproducer + "," + evt.sourcesphere + "," + evt);
                 if(evt.getTypeVal() == EventType.MEMBERSHIP)
                 {
                     if(evt.getSubTypeVal() == EventSubType.UNREGISTER &&
