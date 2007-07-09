@@ -238,14 +238,14 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 					    else if (Debug.on)
 							Debug.println(moduleName,Debug.WARNING,"Received unhandled event " + evt);
 					}
-                    /*if(evt.getTypeVal() == EventType.MEMBERSHIP || evt.getTypeVal() == EventType.APPLICATION)
+                    if(evt.getTypeVal() == EventType.MEMBERSHIP || evt.getTypeVal() == EventType.APPLICATION)
                     {
-                        SphereID[] spath = new SphereID[1];
-                        spath[0] = new SphereID("UCLA_LASR:11d1def534ea1be0:-9e742d2:10b91657dfb:-8000",true);
-                        //spath[0] = new SphereID("GroupChangeObserver:11d1def534ea1be0:-9e742d2:10b91657dfb:-8000",true);
+                        SphereID[] spath = new SphereID[2];
+                        spath[1] = new SphereID("UCLA_LASR:11d1def534ea1be0:-9e742d2:10b91657dfb:-8000",true);
+                        spath[0] = new SphereID("GroupChangeObserver:11d1def534ea1be0:-9e742d2:10b91657dfb:-8000",true);
                         DirectedEvent de = new DirectedEvent(evt,spath);
                         sendMyEvent(de);
-                    }*/
+                    }
 				}
 			}
 		}
