@@ -101,17 +101,22 @@ public class GroupChangeObserver extends SphereApp implements Runnable
                 System.out.println("GCO: " + evt.eventproducer + "," + evt.sourcesphere + "," + evt);
                 if(evt.getTypeVal() == EventType.MEMBERSHIP)
                 {
+                    if(currLoc.equals(""))
+                        currLoc = evt.sourcesphere.toString();
                     if(evt.getSubTypeVal() == EventSubType.UNREGISTER &&
-                            evt.sourcesphere.toString().contains("nsphere"))
+                            evt.sourcesphere.toString().equals(currLoc))
                     {
                         leave = System.currentTimeMillis();
                         startMeasuring = true;
                     }
                     else if(evt.getSubTypeVal() == EventSubType.REGISTER &&
-                            evt.sourcesphere.toString().contains("nsphere"))
+                            !evt.sourcesphere.toString().equals(currLoc))
                     {
                         if(startMeasuring)
+                        {
                             join = System.currentTimeMillis();
+                            currLoc = evt.sourcesphere.toString();
+                        }
                     }
                 }
                 else if(evt.getTypeVal() == EventType.APPLICATION)
