@@ -101,13 +101,13 @@ public class GroupChangeObserver extends SphereApp implements Runnable
                 if(evt.getTypeVal() == EventType.MEMBERSHIP)
                 {
                     if(evt.getSubTypeVal() == EventSubType.UNREGISTER &&
-                            evt.eventproducer.toString().contains("nsphere"))
+                            evt.sourcesphere.toString().contains("nsphere"))
                     {
                         leave = System.currentTimeMillis();
                         startMeasuring = true;
                     }
                     else if(evt.getSubTypeVal() == EventSubType.REGISTER &&
-                            evt.eventproducer.toString().contains("nsphere"))
+                            evt.sourcesphere.toString().contains("nsphere"))
                     {
                         if(startMeasuring)
                             join = System.currentTimeMillis();
