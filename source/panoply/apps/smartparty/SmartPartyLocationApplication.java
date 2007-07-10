@@ -249,7 +249,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                         //spath[1] = new SphereID("GroupChangeObserver:11d1def534ea1be0:-9e742d2:10b91657dfb:-8000",true);
                         DirectedEvent de = new DirectedEvent(evt,spath);
                         sendMyEvent(de);*/
-                        String memtype = "";
+                        /*String memtype = "";
                         memtype = evt.getSubType().toString() + ":" + evt.sourcesphere.getReadablename();
                         long time = System.currentTimeMillis();
                         try{
@@ -258,7 +258,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                             fw.close();
                         } catch(IOException ioe) {ioe.printStackTrace();}
                         if(Debug.on) Debug.println(moduleName,Debug.INFO,
-                                "SPLAMeasurements:" + memtype + ":" + time);
+                                "SPLAMeasurements:" + memtype + ":" + time);*/
                     }
 				}
 			}

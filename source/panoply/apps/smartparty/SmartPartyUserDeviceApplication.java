@@ -270,6 +270,13 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
             if (databaseName.equals(locinfo[2])) {
                 // this location event is for my application map
                 //if(!currentLocation.equals(locinfo[3])) handleNewLocation (event);
+                
+                SphereID[] spath = new SphereID[1];
+                spath[0] = new SphereID("UCLA_LASR:11d1def534ea1be0:-9e742d2:10b91657dfb:-8000",true);
+                //spath[1] = new SphereID("GroupChangeObserver:11d1def534ea1be0:-9e742d2:10b91657dfb:-8000",true);
+                DirectedEvent de = new DirectedEvent(event,spath);
+                sendMyEvent(de);
+
                 if (event.getSubTypeVal()==EventSubType.UPDATE) handleNewLocation (event);
             }
         }

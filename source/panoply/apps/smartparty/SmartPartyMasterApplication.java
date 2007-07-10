@@ -1,5 +1,7 @@
 package panoply.apps.smartparty;
 
+import java.io.FileWriter;
+import java.io.IOException;
 import java.util.Hashtable;
 import java.util.Vector;
 import java.util.HashMap;
@@ -74,7 +76,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 		
 		/* Create our EventMatcher to register for events we're interested in */
 		EventMatcher ed = EventMatcher.createEventMatcher(
-				new int[] {EventType.MEMBERSHIP}, 
+				new int[] {EventType.MEMBERSHIP, EventType.LOCATION}, 
 				new String[] {
 						"MediaControl",
 				        UPDATEDB_EVENT
@@ -166,6 +168,20 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 							handleUpdateMapEvent (evt);
 						}
 					}
+                    else if(evt.getTypeVal() == EventType.LOCATION) {
+                        if(evt.sourcesphere.getReadablename().equals("nsphere"))
+                        {
+                            String memtype = "";
+                            String locinfo[] = (String []) evt.attachment;
+                            memtype = evt.sourcesphere.getReadablename() + ":" + locinfo[0];
+                            long time = System.currentTimeMillis();
+                            try{
+                                FileWriter fw = new FileWriter("/home/panoply/transitionMeasurements",true);
+                                fw.append(memtype + ":" + time + "\n");
+                                fw.close();
+                            } catch(IOException ioe) {ioe.printStackTrace();}
+                        }
+                    }
 				}
 		
 		}
