@@ -18,7 +18,7 @@ import panoply.policy.*;
 public class LocationSimulator extends SphereApp implements Runnable
 {
     PriorityBlockingQueue<Event> eventQueue;
-    static final int EVENTCOUNT = 10000;    
+    static final int EVENTCOUNT = 500;    
     
     public LocationSimulator()
     {
@@ -76,8 +76,6 @@ public class LocationSimulator extends SphereApp implements Runnable
     {
         Event evt;
         int counter = 0;
-        String currLoc = "SP_LASR_D";
-        String currMac = "SP-loc2";
         String filename = "/home/vrama/Panoply-localization/10-2-LASR_E.trace";
         Event discEvt = new Event(new EventType(EventType.EXTERNAL),
                 new EventSubType(EventSubType.DISCOVERY));
@@ -103,23 +101,14 @@ public class LocationSimulator extends SphereApp implements Runnable
                 {
                     if(evt.getUserType().equals("MediaView"))
                     {
+                        System.out.println("LocationSimulator: " + evt.sourcesphere + " ; " + evt);
                         Vector vatch = (Vector) evt.getAttachment();
                         if(vatch.elementAt(1) != null)
                         {
-                            if(currLoc.equals("SP_LASR_D"))
-                            {
-                                currLoc = "SP_LASR_E";
-                                currMac = "SP-loc1";
-                                filename = "/home/vrama/Panoply-localization/4-5-LASR_D.trace";
-                            }
-                            else
-                            {
-                                currLoc = "SP_LASR_D";
-                                currMac = "SP-loc2";
+                            if(evt.sourcesphere.getReadablename().equals("LASR_D"))
                                 filename = "/home/vrama/Panoply-localization/10-2-LASR_E.trace";
-                            }
-                            //sendMyEvent(new LocationEvent(EventSubType.UPDATE,
-                            //        new String[] {currLoc,currMac,null,null}));
+                            else
+                                filename = "/home/vrama/Panoply-localization/4-5-LASR_D.trace";
                             discEvt.setAttachment(filename);
                             sendMyEvent(discEvt);
                             counter ++;
