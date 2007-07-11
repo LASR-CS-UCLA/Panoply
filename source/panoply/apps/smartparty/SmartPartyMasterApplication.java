@@ -169,18 +169,18 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 						}
 					}
                     else if(evt.getTypeVal() == EventType.LOCATION) {
-                        if(evt.sourcesphere.getReadablename().equals("nsphere"))
-                        {
-                            String memtype = "";
-                            String locinfo[] = (String []) evt.attachment;
-                            memtype = evt.sourcesphere.getReadablename() + ":" + locinfo[0];
-                            long time = System.currentTimeMillis();
-                            try{
-                                FileWriter fw = new FileWriter("/home/panoply/transitionMeasurements",true);
-                                fw.append(memtype + ":" + time + "\n");
-                                fw.close();
-                            } catch(IOException ioe) {ioe.printStackTrace();}
-                        }
+                        String sname = evt.sourcesphere.getReadablename();
+                        String memtype = "";
+                        String locinfo[] = (String []) evt.attachment;
+                        memtype = sname + ":" + locinfo[0];
+                        long time = System.currentTimeMillis();
+                        if(Debug.on)
+                            Debug.println(ModuleName,Debug.DETAIL,memtype + ":" + time);
+                        /*try{
+                            FileWriter fw = new FileWriter("/home/panoply/transitionMeasurements",true);
+                            fw.append(memtype + ":" + time + "\n");
+                            fw.close();
+                        } catch(IOException ioe) {ioe.printStackTrace();}*/
                     }
 				}
 		
