@@ -89,7 +89,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 
     public static VMID spudaID = new VMID();        // unique ID of this Logger run
     boolean isAttachedWithMaster = false;
-    private SphereID spMasterID;
+    private SphereID spMasterID = new SphereID("");
     
     /**
      * @param args
@@ -348,7 +348,9 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
     protected void handleMediaSuggestionEvent(Event evt) {
         Hashtable history = (Hashtable) evt.getAttachment();
         int numSuggestions = 3;
+        // RAMA -- temporary
         heardMedia.clear();
+        // for testing purposes
         MediaSuggestion ms = new MediaSuggestion(mprefs.getSuggestions(history,heardMedia,numSuggestions),getLocalSphereID(),SmartPartyConstants.GENRE);
         Event msresponse = new Event();
         msresponse.setType(EventType.APPLICATION);

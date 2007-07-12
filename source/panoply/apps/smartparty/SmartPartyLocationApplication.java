@@ -74,6 +74,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	Timer timer = new Timer("SPLA Timer",true);
     static Hashtable mediaContentMap = new Hashtable();
     static Hashtable<String,TimeoutEvent> mediaTimeoutMap = new Hashtable();
+    private SphereID spMasterID = new SphereID("");
 	
 	
 	AudioPlayingThread apt;
@@ -239,27 +240,6 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 					    else if (Debug.on)
 							Debug.println(moduleName,Debug.WARNING,"Received unhandled event " + evt);
 					}
-                    if(evt.getTypeVal() == EventType.MEMBERSHIP &&
-                            (evt.getSubTypeVal() == EventSubType.REGISTER || evt.getSubTypeVal() == EventSubType.UNREGISTER))
-                    //if(evt.getTypeVal() == EventType.MEMBERSHIP || evt.getTypeVal() == EventType.APPLICATION)
-                    {
-                        if(Debug.on) Debug.println(moduleName,Debug.INFO,"SPLA: " + evt.sourcesphere + " ; " + evt);
-                        /*SphereID[] spath = new SphereID[1];
-                        spath[0] = new SphereID("UCLA_LASR:11d1def534ea1be0:-9e742d2:10b91657dfb:-8000",true);
-                        //spath[1] = new SphereID("GroupChangeObserver:11d1def534ea1be0:-9e742d2:10b91657dfb:-8000",true);
-                        DirectedEvent de = new DirectedEvent(evt,spath);
-                        sendMyEvent(de);*/
-                        /*String memtype = "";
-                        memtype = evt.getSubType().toString() + ":" + evt.sourcesphere.getReadablename();
-                        long time = System.currentTimeMillis();
-                        try{
-                            FileWriter fw = new FileWriter("/home/panoply/transitionMeasurements",true);
-                            fw.append(getLocalSphereID().getReadablename() + ":" + memtype + ":" + time + "\n");
-                            fw.close();
-                        } catch(IOException ioe) {ioe.printStackTrace();}
-                        if(Debug.on) Debug.println(moduleName,Debug.INFO,
-                                "SPLAMeasurements:" + memtype + ":" + time);*/
-                    }
 				}
 			}
 		}
@@ -307,6 +287,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		public void handleMembershipEvent(Event evt) {
 			if(evt.getSubTypeVal() == EventSubType.RESPONSE) {	
 				SphereHandle [][]relations = (SphereHandle[][]) evt.attachment;
+                spMasterID = relations[0][1].getSphereid();
 					for(int j = 0; j<relations[1].length; j++) { 
 						if(!members.contains(relations[1][j])) {
 							members.add(relations[1][j]);
@@ -318,7 +299,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 					}
 			} else if(evt.getSubTypeVal() == EventSubType.REGISTER) {
 				System.out.println(getLocalSphereID()+ " found a member " + evt.getAttachment());
-                if(((SphereHandle) evt.getAttachment()).getSphereid().getReadablename().equals("UCLA_LASR")) return;
+                if(((SphereHandle) evt.getAttachment()).getSphereid().equals(spMasterID)) return;
 				members.add(evt.getAttachment());
 				memberIDs.add( ((SphereHandle) evt.getAttachment()).getSphereid());
 				System.out.println(getLocalSphereID()+ " Members : " + members.size());
@@ -381,7 +362,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				suggestions = new Vector();
 				searchResults = new Vector();
                 //RAMA: Measurements: TEMPORARY
-                history.clear();
+                //history.clear();
                 //
 				MediaSuggestionEvent msr = new MediaSuggestionEvent(history,SmartPartyConstants.GENRE);
 				
