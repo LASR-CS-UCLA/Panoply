@@ -171,6 +171,8 @@ public class Doorman extends EventReceiver implements Runnable {
                             if(evt.manuallyGenerated && evt.eventproducer.equals(sm.sid) &&
                                     evt.sourcesphere.equals(sm.sid))
                             {
+                                if(Debug.on)
+                                    Debug.println("Doorman",Debug.MOREINFO,"Manually generated JOIN event");
                                 joinmgr.removeOutstandingJoin(target);
                                 StringTokenizer st = new StringTokenizer(target.gwString(),"/");
                                 String netstr = "";
