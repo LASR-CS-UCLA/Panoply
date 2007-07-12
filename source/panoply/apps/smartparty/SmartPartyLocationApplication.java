@@ -299,7 +299,8 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 					}
 			} else if(evt.getSubTypeVal() == EventSubType.REGISTER) {
 				System.out.println(getLocalSphereID()+ " found a member " + evt.getAttachment());
-                if(((SphereHandle) evt.getAttachment()).getSphereid().equals(spMasterID)) return;
+                //if(((SphereHandle) evt.getAttachment()).getSphereid().equals(spMasterID)) return;
+                if(((SphereHandle) evt.getAttachment()).getSphereid().getReadablename().equals("UCLA_LASR")) return;
 				members.add(evt.getAttachment());
 				memberIDs.add( ((SphereHandle) evt.getAttachment()).getSphereid());
 				System.out.println(getLocalSphereID()+ " Members : " + members.size());
