@@ -89,6 +89,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 
     public static VMID spudaID = new VMID();        // unique ID of this Logger run
     boolean isAttachedWithMaster = false;
+    private SphereID spMasterID;
     
     /**
      * @param args
@@ -272,10 +273,13 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                 //if(!currentLocation.equals(locinfo[3])) handleNewLocation (event);
                 
                 if (event.getSubTypeVal()==EventSubType.UPDATE) {
-                    SphereID[] spath = new SphereID[2];
-                    spath[1] = new SphereID("UCLA_LASR:11d1def534ea1be0:-9e742d2:10b91657dfb:-8000",true);
-                    spath[0] = new SphereID("SmartPartyMasterApplication:11d1def534ea1be0:-9e742d2:10b91657dfb:-8000",true);
-                    DirectedEvent de = new DirectedEvent(event,spath);
+                    SphereID[] spath = new SphereID[1];
+                    spath[0] = spMasterID;
+                    Event lupdEvt = new Event(new EventType(EventType.APPLICATION),
+                            new EventSubType(EventSubType.UPDATE));
+                    lupdEvt.setUserType("UserLocation");
+                    lupdEvt.setAttachment(event);
+                    DirectedEvent de = new DirectedEvent(lupdEvt,spath);
                     sendMyEvent(de);
                 }
 
@@ -318,6 +322,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
      */
     protected void handleUpdateMapEvent (Event appEvent) {      
         if (appEvent.getSubTypeVal()==EventSubType.UPDATE) {
+            spMasterID = new SphereID(appEvent.sourcesphere.toString(),true);
             Measurements.receiveLocalizationMap = System.currentTimeMillis();
             System.out.println("SPUDA: Got map event");
             // extract the new DB

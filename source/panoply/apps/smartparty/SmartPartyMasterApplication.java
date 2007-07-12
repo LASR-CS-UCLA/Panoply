@@ -79,7 +79,8 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 				new int[] {EventType.MEMBERSHIP, EventType.LOCATION}, 
 				new String[] {
 						"MediaControl",
-				        UPDATEDB_EVENT
+				        UPDATEDB_EVENT,
+                        "UserLocation"
 						});            
         sendMyEvent (new RegistryEvent(ed)); 
 		
@@ -167,6 +168,13 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 						if(SmartPartyMasterApplication.UPDATEDB_EVENT.equals(evt.getUserType())) {
 							handleUpdateMapEvent (evt);
 						}
+                        else if(evt.getSubTypeVal() == EventSubType.UPDATE &&
+                                evt.getUserType().equals("UserLocation"))
+                        {
+                            Object etch = evt.getAttachment();
+                            if(etch instanceof LocationEvent)
+                                queueEvent((LocationEvent)etch);
+                        }
 					}
                     else if(evt.getTypeVal() == EventType.LOCATION) {
                         String sname = evt.sourcesphere.getReadablename();
