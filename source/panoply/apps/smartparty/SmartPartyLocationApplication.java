@@ -285,6 +285,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 
 
 		public void handleMembershipEvent(Event evt) {
+            System.out.println("SPLA: handleMembershipEvent(): " + evt.sourcesphere + " ; " + evt);
 			if(evt.getSubTypeVal() == EventSubType.RESPONSE) {	
 				SphereHandle [][]relations = (SphereHandle[][]) evt.attachment;
                 spMasterID = relations[0][1].getSphereid();
