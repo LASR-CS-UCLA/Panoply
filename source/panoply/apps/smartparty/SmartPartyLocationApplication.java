@@ -133,7 +133,9 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		useNFS = SpherePrefs.getBooleanProperty("SPUseNFS",true);
 		new Thread(apt,"AudioPlayingThread").start();
 		new Thread(aqt,"AudioQueueThread").start();
+        System.out.println("SPLA of " + getLocalSphereID() + " going to start");
 		new Thread(this,"SmartPartyLocationApplication").start();
+        System.out.println("SPLA of " + getLocalSphereID() + " started");
 	}
 	
 	
@@ -185,10 +187,13 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	public void run() {
 		//determine if we have any users
 
+        System.out.println("SPLA of " + getLocalSphereID() + " in run()");
 		MembershipQueryEvent mqe = new MembershipQueryEvent();
         sendMyEvent(mqe);
+        System.out.println("SPLA of " + getLocalSphereID() + " sent and received MEM event");
 
 		while(true) {
+            System.out.println("SPLA of " + getLocalSphereID() + " in while loop");
 			synchronized(eventQueue) {
 				Event evt = (Event) eventQueue.poll();
                 System.out.println("SPLA: " + getLocalSphereID().getReadablename() + ": " + evt);
@@ -225,6 +230,8 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 						//if(Debug.on) Debug.println(moduleName,Debug.INFO,"Woken from wait");
 					}
 				} else {
+                    System.out.println("SPLA of " + getLocalSphereID() + " got event: " + 
+                            evt.sourcesphere + " , " + evt);
 					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(evt, this);
 					
 					if(evt.getTypeVal() == EventType.MEMBERSHIP) {
