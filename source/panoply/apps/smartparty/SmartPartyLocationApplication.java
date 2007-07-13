@@ -191,9 +191,12 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		while(true) {
 			synchronized(eventQueue) {
 				Event evt = (Event) eventQueue.poll();
+                System.out.println("SPLA: " + getLocalSphereID().getReadablename() + ": " + evt);
 				if(evt == null) {
 					//See what needs handling
 					
+                    System.out.println("SPLA: booleans: " + needsNewSong + "," + waitingForSuggestions + 
+                            "," + waitingForSearchResults + "," + waitingForDeliveryResponse);
 					if(needsNewSong && !waitingForSuggestions && !waitingForSearchResults && !waitingForDeliveryResponse) {
 					    if(songs.size()>=QUEUESIZE) { needsNewSong = false; continue; }
 					    System.out.println(getLocalSphereID() + " NeedsNewSong is " +needsNewSong + ", queue size is " + songs.size());
