@@ -235,6 +235,7 @@ implements Serializable, Runnable {
 						} catch (SocketException se) {
 							Debug.println("SphereHandle",Debug.WARNING,
 									sphereid.readablename +":SocketException");
+                            se.printStackTrace();
 							disconnect();
 							unregister();
 							break;
