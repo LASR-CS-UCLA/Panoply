@@ -281,7 +281,7 @@ public class Negotiation extends Thread implements AnalyzerObject
 				msend = startNegotiation();
 				negSend(msend);
                 if(Debug.on)
-                    Debug.println(ModuleName,Debug.MOREINFO,"Sending Negotiation Message to " + msend.getDst());
+                    Debug.println(ModuleName+this.getName(),Debug.MOREINFO,"Sending Negotiation Message to " + msend.getDst());
                 if(fw != null)
                     fw.write("Sending Negotiation Message to " + msend.getDst() + "\n");
 			}
@@ -293,7 +293,7 @@ public class Negotiation extends Thread implements AnalyzerObject
                     if(interruptFlag)   // Timeout
                     {
                         if(Debug.on)
-                            Debug.println(ModuleName, Debug.WARNING, "Remote message timeout. Quitting negotiation!");
+                            Debug.println(ModuleName+this.getName(), Debug.WARNING, "Remote message timeout. Quitting negotiation!");
                         break;
                     }
                     //nothing in the queue
@@ -319,7 +319,7 @@ public class Negotiation extends Thread implements AnalyzerObject
 		            		msend	// conditional event
 		            		);
 	                if(Debug.on)
-	                   Debug.println(ModuleName,Debug.MOREINFO,"Message received: " + mrecv);
+	                   Debug.println(ModuleName+this.getName(),Debug.MOREINFO,"Message received: " + mrecv);
                     if(fw != null)
                         fw.write("Message received: " + mrecv);
 	    			if(mrecv.getType() == NegotiationMessageType.TERMINATE)
@@ -331,7 +331,7 @@ public class Negotiation extends Thread implements AnalyzerObject
                         e.printStackTrace();
                         interruptFlag = true;
                         if(Debug.on)
-                            Debug.println(ModuleName, Debug.WARNING, "Policy Engine failure. Quitting negotiation!");
+                            Debug.println(ModuleName+this.getName(), Debug.WARNING, "Policy Engine failure. Quitting negotiation!");
                         break;
                     }
 	                
@@ -344,7 +344,7 @@ public class Negotiation extends Thread implements AnalyzerObject
 	                			);
 	                
 	                if(Debug.on)
-	                    Debug.println(ModuleName,Debug.MOREINFO,"Sending Negotiation Message to " + mrecv.getSrc());
+	                    Debug.println(ModuleName+this.getName(),Debug.MOREINFO,"Sending Negotiation Message to " + mrecv.getSrc());
                     if(fw != null)
                         fw.write("Sending Negotiation Message to " + mrecv.getSrc() + "\n");
 	                negSend(msend);
@@ -354,7 +354,7 @@ public class Negotiation extends Thread implements AnalyzerObject
 			}
             PolicyManager.unsetNegotiationIntent(new SphereID(negotiator,true));
 	        if(Debug.on)
-	            Debug.println(ModuleName,Debug.MOREINFO,"Policy Manager: Negotiation Protocol terminated");
+	            Debug.println(ModuleName+this.getName(),Debug.MOREINFO,"Policy Manager: Negotiation Protocol terminated");
             if(fw != null)
             {
                 fw.write("Policy Manager: Negotiation Protocol terminated\n");
@@ -380,7 +380,7 @@ public class Negotiation extends Thread implements AnalyzerObject
 		} catch(Exception e) {
             if(Debug.on)
             {
-                Debug.println(ModuleName,Debug.WARNING,e.getMessage());
+                Debug.println(ModuleName+this.getName(),Debug.WARNING,e.getMessage());
                 e.printStackTrace();
             }
             PolicyManager.unsetNegotiationIntent(new SphereID(negotiator,true));
