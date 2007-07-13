@@ -363,7 +363,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				suggestions = new Vector();
 				searchResults = new Vector();
                 //RAMA: Measurements: TEMPORARY
-                history.clear();
+                //history.clear();
                 //
 				MediaSuggestionEvent msr = new MediaSuggestionEvent(history,SmartPartyConstants.GENRE);
 				
