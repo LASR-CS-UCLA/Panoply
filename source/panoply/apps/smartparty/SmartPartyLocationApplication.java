@@ -133,9 +133,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		useNFS = SpherePrefs.getBooleanProperty("SPUseNFS",true);
 		new Thread(apt,"AudioPlayingThread").start();
 		new Thread(aqt,"AudioQueueThread").start();
-        System.out.println("SPLA of " + getLocalSphereID() + " going to start");
 		new Thread(this,"SmartPartyLocationApplication").start();
-        System.out.println("SPLA of " + getLocalSphereID() + " started");
 	}
 	
 	
@@ -187,21 +185,15 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	public void run() {
 		//determine if we have any users
 
-        System.out.println("SPLA of " + getLocalSphereID() + " in run()");
 		MembershipQueryEvent mqe = new MembershipQueryEvent();
         sendMyEvent(mqe);
-        System.out.println("SPLA of " + getLocalSphereID() + " sent and received MEM event");
 
 		while(true) {
-            System.out.println("SPLA of " + getLocalSphereID() + " in while loop");
 			synchronized(eventQueue) {
 				Event evt = (Event) eventQueue.poll();
-                System.out.println("SPLA: " + getLocalSphereID().getReadablename() + ": " + evt);
 				if(evt == null) {
 					//See what needs handling
 					
-                    System.out.println("SPLA: booleans: " + needsNewSong + "," + waitingForSuggestions + 
-                            "," + waitingForSearchResults + "," + waitingForDeliveryResponse);
 					if(needsNewSong && !waitingForSuggestions && !waitingForSearchResults && !waitingForDeliveryResponse) {
 					    if(songs.size()>=QUEUESIZE) { needsNewSong = false; continue; }
 					    System.out.println(getLocalSphereID() + " NeedsNewSong is " +needsNewSong + ", queue size is " + songs.size());
@@ -230,8 +222,6 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 						//if(Debug.on) Debug.println(moduleName,Debug.INFO,"Woken from wait");
 					}
 				} else {
-                    System.out.println("SPLA of " + getLocalSphereID() + " got event: " + 
-                            evt.sourcesphere + " , " + evt);
 					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(evt, this);
 					
 					if(evt.getTypeVal() == EventType.MEMBERSHIP) {
@@ -295,7 +285,6 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 
 
 		public void handleMembershipEvent(Event evt) {
-            System.out.println("SPLA: handleMembershipEvent(): " + evt.sourcesphere + " ; " + evt);
 			if(evt.getSubTypeVal() == EventSubType.RESPONSE) {	
 				SphereHandle [][]relations = (SphereHandle[][]) evt.attachment;
                 spMasterID = relations[0][0].getSphereid();
@@ -310,8 +299,8 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 					}
 			} else if(evt.getSubTypeVal() == EventSubType.REGISTER) {
 				System.out.println(getLocalSphereID()+ " found a member " + evt.getAttachment());
-                //if(((SphereHandle) evt.getAttachment()).getSphereid().equals(spMasterID)) return;
-                if(((SphereHandle) evt.getAttachment()).getSphereid().getReadablename().equals("UCLA_LASR")) return;
+                if(((SphereHandle) evt.getAttachment()).getSphereid().equals(spMasterID)) return;
+                //if(((SphereHandle) evt.getAttachment()).getSphereid().getReadablename().equals("UCLA_LASR")) return;
 				members.add(evt.getAttachment());
 				memberIDs.add( ((SphereHandle) evt.getAttachment()).getSphereid());
 				System.out.println(getLocalSphereID()+ " Members : " + members.size());
