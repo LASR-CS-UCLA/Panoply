@@ -1043,8 +1043,12 @@ class ConnectThread implements Runnable {
 		} catch (IOException ioe) {
 			ioe.printStackTrace();
 			if(Debug.on) Debug.println("ConnectThread",Debug.INFO,"Error in ConnectThread connecting to " +sh.getInternal().gwString());
-			rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
-					EventSubType.FAILURE));
+			JoinEvent bcje = new JoinEvent(sh.getExternal(), EventSubType.FAILURE);
+            bcje.eventproducer = sh.getSphereid();
+            bcje.sourcesphere = sh.getSphereid();
+            rm.sm.queueEvent(bcje);
+            /*rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
+					EventSubType.FAILURE));*/
 			return;
 		}
 				// TODO: put some useful info in the JoinEvent
@@ -1109,8 +1113,12 @@ class ConnectThread implements Runnable {
 						if(Debug.on) Debug.println("ConnectThread",Debug.WARNING,
 								"Exception connecting to " + destID.readablename);
 						ee.printStackTrace();
-						rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
-								EventSubType.FAILURE));
+                        JoinEvent bcje = new JoinEvent(sh.getExternal(), EventSubType.FAILURE);
+                        bcje.eventproducer = sh.getSphereid();
+                        bcje.sourcesphere = sh.getSphereid();
+                        rm.sm.queueEvent(bcje);
+						/*rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
+								EventSubType.FAILURE));*/
 						PolicyManager.unsetNegotiationIntent(destID);
 						return;
 					} catch (SocketTimeoutException ste) {
@@ -1125,8 +1133,12 @@ class ConnectThread implements Runnable {
                         pe.eventproducer = sh.sphereid;
                         pe.sourcesphere = sh.sphereid;
                         rm.sm.policymanager.queueEvent(pe);
-                        rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
-                                EventSubType.ERROR));
+                        JoinEvent bcje = new JoinEvent(sh.getExternal(), EventSubType.ERROR);
+                        bcje.eventproducer = sh.getSphereid();
+                        bcje.sourcesphere = sh.getSphereid();
+                        rm.sm.queueEvent(bcje);
+                        /*rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
+                                EventSubType.ERROR));*/
                         PolicyManager.unsetNegotiationIntent(destID);
                         return;
                     }
@@ -1149,7 +1161,12 @@ class ConnectThread implements Runnable {
 						}
 						oos.flush();
                         if(!negotiationCompleted)
+                        {
                             je_resp = new JoinEvent(sh.getExternal(),EventSubType.ERROR);
+                            je_resp.eventproducer = sh.getSphereid();
+                            je_resp.sourcesphere = sh.getSphereid();
+                            je_resp.setAttachment(sh.getSphereid());
+                        }
                         else
                             je_resp = (JoinEvent) ois.readObject();
 						if(!setFirst) Measurements.endingNegotiation = System.currentTimeMillis();
@@ -1162,8 +1179,12 @@ class ConnectThread implements Runnable {
                                     "Problem JOINING sphere " + sh.sphereid + ". Flagging ERROR!");
                         //rm.sm.policymanager.failureMessage(sh.sphereid);
                         PolicyManager.unsetNegotiationIntent(destID);
-                        rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
-                                EventSubType.ERROR));
+                        JoinEvent bcje = new JoinEvent(sh.getExternal(), EventSubType.ERROR);
+                        bcje.eventproducer = sh.getSphereid();
+                        bcje.sourcesphere = sh.getSphereid();
+                        rm.sm.queueEvent(bcje);
+                        /*rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
+                                EventSubType.ERROR));*/
                         return;
                     }
 					if (je_resp.getSubTypeVal() == EventSubType.FAILURE) {
@@ -1217,8 +1238,12 @@ class ConnectThread implements Runnable {
 					rm.sm.queueEvent(new MemberEvent(MemberEvent.REGISTER, sh,
 							MemberEvent.PARENT));
 					// report success to the Doorman
-					rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
-							EventSubType.SUCCESS));
+                    JoinEvent bcje = new JoinEvent(sh.getExternal(), EventSubType.SUCCESS);
+                    bcje.eventproducer = sh.getSphereid();
+                    bcje.sourcesphere = sh.getSphereid();
+                    rm.sm.queueEvent(bcje);
+					/*rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
+							EventSubType.SUCCESS));*/
 					if(Measurements.measurementMode == Measurements.SMARTPARTYOH) {
 						if(!setFirst) { 
 							Measurements.joinVoucherSpecifiedGroup = System.currentTimeMillis(); 
@@ -1241,8 +1266,12 @@ class ConnectThread implements Runnable {
 				if(!finishedNegotiation)
 					PolicyManager.unsetNegotiationIntent(destID);
 				cnfe.printStackTrace();
-				rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
-						EventSubType.FAILURE));
+                JoinEvent bcje = new JoinEvent(sh.getExternal(), EventSubType.FAILURE);
+                bcje.eventproducer = sh.getSphereid();
+                bcje.sourcesphere = sh.getSphereid();
+                rm.sm.queueEvent(bcje);
+				/*rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
+						EventSubType.FAILURE));*/
                 //System.exit(0);
 			}
 		} catch (IOException ioe) {
@@ -1255,8 +1284,12 @@ class ConnectThread implements Runnable {
 				
 			}
 			ioe.printStackTrace();
-			rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
-					EventSubType.FAILURE));
+            JoinEvent bcje = new JoinEvent(sh.getExternal(), EventSubType.FAILURE);
+            bcje.eventproducer = sh.getSphereid();
+            bcje.sourcesphere = sh.getSphereid();
+            rm.sm.queueEvent(bcje);
+			/*rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
+					EventSubType.FAILURE));*/
             //System.exit(0);
 		} finally {
             if(addedConnectThread) {
