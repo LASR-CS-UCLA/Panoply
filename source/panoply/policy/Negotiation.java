@@ -360,6 +360,8 @@ public class Negotiation extends Thread implements AnalyzerObject
                 fw.write("Policy Manager: Negotiation Protocol terminated\n");
                 fw.close();
             }
+            // Make sure that this particular negotiator assertion is removed when this thread dies
+            controller.pEngine.removeStatement("negotiator('" + getName() + "','" + negotiator + "')");
             if(interruptFlag)
             {
                 localPM.connectionMap.remove(negotiator);
