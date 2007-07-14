@@ -978,6 +978,20 @@ public class RelationManager extends EventReceiver implements Runnable {
 			}
 		}
 	}
+    
+    public boolean tryingToConnect(Network net)
+    {
+        Enumeration e = sphereNegThreads.keys();
+        while(e.hasMoreElements())
+        {
+            SphereID key = (SphereID) e.nextElement();
+            ConnectThread ct = sphereNegThreads.get(key);
+            Network ctnet = ct.sh.getExternal();
+            if(ctnet.equals(net) && PolicyManager.currentlyNegotiatingWith(key))
+                return true;
+        }
+        return false;
+    }
 }
 
 /*******************************************************************************
