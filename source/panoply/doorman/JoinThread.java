@@ -26,7 +26,7 @@ public class JoinThread extends EventSender implements Runnable  {
        try {
        // joinmgr.addOutstandingJoin(handle);
         joinmgr.join(handle);
-		joinmgr.removeOutstandingJoin(handle.getExternal());
+		//joinmgr.removeOutstandingJoin(handle.getExternal());
         } catch (UnknownHostException e) {
             if(Debug.on) Debug.println("JoinThread",Debug.WARNING,"UnknownHostException attempting to join " + handle);
 			sendMyEvent(new MemberEvent(MemberEvent.FAILURE,handle,MemberEvent.PARENT));
