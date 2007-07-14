@@ -330,7 +330,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                     memtype = "AudioStop";
                     long time = System.currentTimeMillis();
                     try{
-                        FileWriter fw = new FileWriter("/home/panoply/transitionMeasurements",true);
+                        FileWriter fw = new FileWriter("~/transitionMeasurements",true);
                         fw.append(getLocalSphereID().getReadablename() + ":" + memtype + ":" + time + "\n");
                         fw.close();
                     } catch(IOException ioe) {ioe.printStackTrace();}
@@ -363,7 +363,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				suggestions = new Vector();
 				searchResults = new Vector();
                 //RAMA: Measurements: TEMPORARY
-                //history.clear();
+                history.clear();
                 //
 				MediaSuggestionEvent msr = new MediaSuggestionEvent(history,SmartPartyConstants.GENRE);
 				
