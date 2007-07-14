@@ -329,13 +329,13 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                     String memtype = "";
                     memtype = "AudioStop";
                     long time = System.currentTimeMillis();
-                    try{
-                        FileWriter fw = new FileWriter("~/transitionMeasurements",true);
+                    /*try{
+                        FileWriter fw = new FileWriter("/home/panoply/transitionMeasurements",true);
                         fw.append(getLocalSphereID().getReadablename() + ":" + memtype + ":" + time + "\n");
                         fw.close();
-                    } catch(IOException ioe) {ioe.printStackTrace();}
+                    } catch(IOException ioe) {ioe.printStackTrace();}*/
                     if(Debug.on) Debug.println(moduleName,Debug.INFO,
-                            "SPLAMeasurements:" + memtype + ":" + time);
+                            getLocalSphereID().getReadablename() + ":" + memtype + ":" + time);
                     
 				}
 				if(mediaDeliveryNodes==null) {System.out.println("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!Media Delivery Nodes are null, can't properly expire member, proactively resetting Delivery Response flag");
@@ -362,9 +362,9 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 			if(needsNewSong && !waitingForSuggestions) {
 				suggestions = new Vector();
 				searchResults = new Vector();
-                //RAMA: Measurements: TEMPORARY
-                history.clear();
-                //
+                String propHist = SpherePrefs.getProperty("SmartPartyHistory");
+                if(propHist != null && propHist.equals("off"))
+                    history.clear();
 				MediaSuggestionEvent msr = new MediaSuggestionEvent(history,SmartPartyConstants.GENRE);
 				
 				msr.setScope(new TtlEventScope(2));
@@ -889,13 +889,13 @@ class AudioPlayingThread extends DefaultStatelessAnalyzerObject implements Runna
                 String memtype = "";
                 memtype = "AudioStart";
                 long time = System.currentTimeMillis();
-                try{
+                /*try{
                     FileWriter fw = new FileWriter("/home/panoply/transitionMeasurements",true);
                     fw.append(spla.getLocalSphereID().getReadablename() + ":" + memtype + ":" + time + "\n");
                     fw.close();
-                } catch(IOException ioe) {ioe.printStackTrace();}
+                } catch(IOException ioe) {ioe.printStackTrace();}*/
                 if(Debug.on) Debug.println(moduleName,Debug.INFO,
-                        "SPLAMeasurements:" + memtype + ":" + time);
+                        spla.getLocalSphereID().getReadablename() + ":" + memtype + ":" + time);
                 
 				if(Debug.on) Debug.println(moduleName,Debug.DETAIL,"Playing " + nextSong);
 				if(!spla.useNFS) SmartPartyUtils.playRemoteAudio(nextSong,SpherePrefs.getProperty("AudioOutputDevice"));

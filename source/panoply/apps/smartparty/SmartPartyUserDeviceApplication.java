@@ -348,9 +348,9 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
     protected void handleMediaSuggestionEvent(Event evt) {
         Hashtable history = (Hashtable) evt.getAttachment();
         int numSuggestions = 3;
-        // RAMA -- temporary
-        heardMedia.clear();
-        // for testing purposes
+        String propHist = SpherePrefs.getProperty("SmartPartyHistory");
+        if(propHist != null && propHist.equals("off"))
+            heardMedia.clear();
         MediaSuggestion ms = new MediaSuggestion(mprefs.getSuggestions(history,heardMedia,numSuggestions),getLocalSphereID(),SmartPartyConstants.GENRE);
         Event msresponse = new Event();
         msresponse.setType(EventType.APPLICATION);
