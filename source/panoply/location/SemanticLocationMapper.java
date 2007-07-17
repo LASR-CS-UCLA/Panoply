@@ -45,7 +45,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
     static final int readingsPerEvent = 100;
     static int ecount = 0;
     static int totalCount = 0;
-    static String checkingLocation;
+    static String checkingLocation = "TheVoid";
     static String determinedLocation;
     static Vector locationUpdates = new Vector(0,1);
     static int correctLocation = 0;
@@ -480,6 +480,17 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
                 }
                 else if(atch instanceof BeaconMeasurement)
                     bm = (BeaconMeasurement) atch;
+                else if(atch instanceof Vector)
+                {   // DUMMY: for the purpose of simulating location
+                    //String filename = atch.toString();
+                    Vector readings = (Vector) atch;
+                    try{
+                        //parseBeaconTraceFileAndSendExternalEvent(filename);
+                        parseReadingsAndEstimateLocation(readings);
+                    } catch(FileNotFoundException fnfe) {fnfe.printStackTrace();}
+                    catch(IOException ioe) {ioe.printStackTrace();}
+                    continue;
+                }
 				//bm = (BeaconMeasurement) event.getAttachment();
 				if (Debug.on && bm == null)
 					Debug.println(ModuleName, Debug.WARNING,
@@ -704,6 +715,66 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
         System.exit(0);
     }
     
+    void parseReadingsAndEstimateLocation(Vector readings)
+    throws FileNotFoundException, IOException
+    {
+        long currTimestamp = -1;
+        Vector bms = new Vector(0,1);
+        BeaconMeasurement bm = new BeaconMeasurement(System.currentTimeMillis());
+        WiFiReading wfr = null;
+        if(readings != null && readings.size() > 0)
+        {
+            java.util.StringTokenizer rst = 
+                new java.util.StringTokenizer(readings.elementAt(0).toString()," \t");
+            if(rst.hasMoreTokens())
+            {
+                currTimestamp = Long.parseLong(rst.nextToken());
+                String bssid = rst.nextToken().trim();
+                rst.nextToken();
+                int rssi = Integer.parseInt(rst.nextToken().trim());
+                String ssid = rst.nextToken().trim();
+                wfr = new WiFiReading(bssid,ssid,rssi,false,true);
+                bm.addReading(wfr);
+            }
+            for(int i=1;i<readings.size();i++)
+            {
+                rst = new java.util.StringTokenizer(readings.elementAt(i).toString()," \t");
+                if(rst.hasMoreTokens())
+                {
+                    long timestamp = Long.parseLong(rst.nextToken());
+                    if(currTimestamp != timestamp)
+                    {
+                        bms.addElement(bm);
+                        bm = new BeaconMeasurement(System.currentTimeMillis());
+                        currTimestamp = timestamp;
+                    }
+                    String bssid = rst.nextToken().trim();
+                    rst.nextToken();
+                    int rssi = Integer.parseInt(rst.nextToken().trim());
+                    String ssid = rst.nextToken().trim();
+                    wfr = new WiFiReading(bssid,ssid,rssi,false,true);
+                }
+                bm.addReading(wfr);
+            }
+            bms.addElement(bm);
+        }
+        int npack = bms.size();
+        npack = 30;
+        for(int j=0;j<npack;j++)
+        {
+            BeaconMeasurement vbm = (BeaconMeasurement) bms.elementAt(j);
+            BeaconReading brs[] = vbm.getReadings();
+            synchronized (dbLock) {
+                for (int i=0; i<dbList.size();i++) {
+                    boolean spherestate = (defaultDatabaseIndex==i);
+                    brb.add(brs);
+                    estimateLocationAndSendEvent ((Database) dbList.get(i), brs, spherestate);
+                }
+            }
+        }
+        return;
+    }
+    
     int parseBeaconTraceFileAndSendExternalEvent(String filename)
     throws FileNotFoundException, IOException
     {
@@ -771,7 +842,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
             synchronized (dbLock) {
                 for (int i=0; i<dbList.size();i++) {
                     boolean spherestate = (defaultDatabaseIndex==i);
-                    System.out.println("Sending beacon number: " + sentCount);
+                    //System.out.println("Sending beacon number: " + sentCount);
                     estimateLocationAndSendEvent ((Database) dbList.get(i), brs, spherestate);
                 }
             }

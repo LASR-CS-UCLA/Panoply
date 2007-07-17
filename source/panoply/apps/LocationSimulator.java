@@ -72,6 +72,25 @@ public class LocationSimulator extends SphereApp implements Runnable
         return new String[] {"MediaView"};
     }
     
+    private Vector fileToReadings(String filename)
+    {
+        Vector list = new Vector(0,1);
+        try{
+            FileReader fr = new FileReader(filename);
+            BufferedReader br = new BufferedReader(fr);
+            while(true)
+            {
+                String next = br.readLine();
+                if(next == null)
+                    break;
+                next = next.trim();
+                list.addElement(next);
+            }
+        } catch(FileNotFoundException fnfe) {fnfe.printStackTrace();}
+        catch(IOException ioe) {ioe.printStackTrace();}
+        return list;
+    }
+    
     public void run()
     {
         Event evt;
@@ -79,7 +98,7 @@ public class LocationSimulator extends SphereApp implements Runnable
         String filename = "/home/vrama/Panoply-localization/10-2-LASR_E.trace";
         Event discEvt = new Event(new EventType(EventType.EXTERNAL),
                 new EventSubType(EventSubType.DISCOVERY));
-        discEvt.setAttachment(filename);
+        discEvt.setAttachment(fileToReadings(filename));
         sendMyEvent(discEvt);
         boolean start = true;
         //sendMyEvent(new LocationEvent(EventSubType.UPDATE,new String[] {"<init>",null,null,null}));
@@ -109,7 +128,7 @@ public class LocationSimulator extends SphereApp implements Runnable
                                 filename = "/home/vrama/Panoply-localization/10-2-LASR_E.trace";
                             else
                                 filename = "/home/vrama/Panoply-localization/4-5-LASR_D.trace";
-                            discEvt.setAttachment(filename);
+                            discEvt.setAttachment(fileToReadings(filename));
                             sendMyEvent(discEvt);
                             counter ++;
                             if(counter == EVENTCOUNT)
