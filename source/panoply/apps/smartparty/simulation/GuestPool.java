@@ -531,7 +531,7 @@ public class GuestPool implements Runnable {
 		}
 		//iterate through VCSs
 		//get candidates
-		
+		System.out.println("lmsgs--" + getLocMessageCount());
 		for(VoteCoordinator vc : vcs) {
 			locMessageCount++;
 			SortedVector<RatedContent> c = vc.getTierCandidates(numVotes);
@@ -738,6 +738,19 @@ public class GuestPool implements Runnable {
 			int sat = guests[i].heardSong(song);
 			if(guests[i].hasVCS) guests[i].vcs.reportSatisfaction(sat);
 			else reportSatisfaction(sat);
+			}
+		}
+		
+		if(SmartPartySimulation.PARTYMODE == SmartPartySimulation.TIERVOTE) {
+			for(VoteCoordinator vc : vcs) {
+				locMessageCount++; //to advertise the song
+				locMessageCount+= 18; //heartbeats during the song
+			}
+			
+		} else {
+			for(int i = 0; i<guests.length;i++) {
+				locMessageCount++; //to advertise the song
+				locMessageCount+= 18; //heartbeats during the song
 			}
 		}
 		// System.err.print(",rating="+ratingSum+",");
