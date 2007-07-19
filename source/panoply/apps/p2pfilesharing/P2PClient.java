@@ -87,6 +87,8 @@ public class P2PClient extends SphereApp implements Runnable {
     static Hashtable<String,TimeoutEvent> mediaTimeoutMap = new Hashtable<String,TimeoutEvent>();
     static Hashtable<String,Vector> partialDownloads = new Hashtable<String,Vector>();
     
+    Hashtable startTimes;
+    
     JFrame jf;
     JList jl;
     int titleSelection = -1;
@@ -142,6 +144,7 @@ public class P2PClient extends SphereApp implements Runnable {
         loadDownloads();
 		EventMatcher ed = EventMatcher.createEventMatcher(new int[] {EventType.MEMBERSHIP}, new String[] {"SharedResource","MediaSearch","MediaDelivery", "MediaControl"});            
         sendMyEvent (new RegistryEvent(ed));
+        startTimes = new Hashtable();
 		new Thread(this,"SmartPartyLocationApplication").start();
 	}
 	
@@ -261,6 +264,7 @@ public class P2PClient extends SphereApp implements Runnable {
 		}
 
 		public void requestMediaSearch(SharedResource mediaTitle) {
+            startTimes.put(mediaTitle.name, System.currentTimeMillis());
 			if(!waitingForSearchResults) {
 				waitingForSearchResults = true;
 				Event msr = new Event();
@@ -826,6 +830,15 @@ public class P2PClient extends SphereApp implements Runnable {
                                     try{
                                         updateDownloads();
                                     } catch(IOException ioe) {ioe.printStackTrace();}
+                                }
+                                Object ost = startTimes.get(baseFilename);
+                                if(ost != null)
+                                {
+                                    long startTime = (Long) ost;
+                                    System.out.println("\n----------------------------");
+                                    System.out.println("TIME taken: " + (double) (System.currentTimeMillis()-startTime)/1000 + " seconds.");
+                                    System.out.println("----------------------------");
+                                    //(new File("media/" + baseFilename)).delete();
                                 }
                             }
                             else
