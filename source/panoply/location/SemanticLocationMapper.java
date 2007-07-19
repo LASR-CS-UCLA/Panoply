@@ -605,7 +605,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 
     public void measureLocalization()
     {
-        String path = "/home/vrama/Panoply-localization/";
+        String path = SpherePrefs.getProperty("LocalizationMeasurementsDirectory");
         File tracedir = new File(path);
         if(tracedir.isDirectory())
         {
@@ -613,11 +613,15 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
             for(int chunkiness = 1; chunkiness <= 10;chunkiness++)
             {
                 ViewPoint.chunkiness = chunkiness;
-                double fuzzMax = 50.0/chunkiness;;
+                double fuzzMax = 50.0/chunkiness;
                 for(int fuzziness = 1; fuzziness <= (int)fuzzMax;fuzziness++)
                 {
+                    System.out.println("SLM: Starting test for (c,f): " + chunkiness + "," + fuzziness);
                     ViewPoint.fuzziness = fuzziness;
                     int sentCount = 0;
+        		    Vector newLocs;
+        		    Vector newLocCounts;
+        		    int max = 0;
                     for(int i=0;i<files.length;i++)
                     {
                         String fname = files[i].getAbsolutePath();
@@ -643,8 +647,8 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
                                 if(ecount == sentCount)
                                     break;
                             }
-                            Vector newLocs = new Vector(0,1);
-                            Vector newLocCounts = new Vector(0,1);
+                            newLocs = new Vector(0,1);
+                            newLocCounts = new Vector(0,1);
                             for(int j=0;j<locationUpdates.size();j++)
                             {
                                 String loc = locationUpdates.elementAt(j).toString();
@@ -666,7 +670,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
                                     newLocCounts.addElement(1);
                                 }
                             }
-                            int max;
+                            max = 0;
                             if(newLocCounts.size() == 0)
                             {
                                 determinedLocation = "TheVoid";
@@ -700,6 +704,10 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
                                 
                                 // Reset the databases
                                 ecount = 0;
+                                totalCount = 0;
+                				max = 0;
+                				correctLocation = 0;
+                				locationUpdates.clear();
                                 synchronized(dbLock) {
                                     dbList = new Vector();
                                     defaultDatabaseIndex = -1;
