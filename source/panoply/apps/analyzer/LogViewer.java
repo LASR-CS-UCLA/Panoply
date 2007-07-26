@@ -7,6 +7,7 @@ import panoply.event.RegistryEvent;
 import panoply.sphere.SphereApp;
 import panoply.sphere.SpherePrefs;
 
+
 public class LogViewer extends SphereApp implements Runnable {
 	static String ModuleName = "LogViewer";
 	LinkedBlockingQueue eventQueue;
@@ -17,6 +18,9 @@ public class LogViewer extends SphereApp implements Runnable {
 		eventQueue = new LinkedBlockingQueue();
 		setAppName(ModuleName);
 		initialize();
+		
+		analyzer.protocoldef.XMIImporter importer = new analyzer.protocoldef.XMIImporter();
+		importer.read("file:/root/sample1.xmi");
 	}
 
 	public void initialize() {

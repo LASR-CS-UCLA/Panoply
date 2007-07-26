@@ -1,0 +1,293 @@
+package analyzer.protocoldef;
+
+import java.util.*;
+
+import javax.jmi.model.ModelPackage;
+import javax.jmi.reflect.RefPackage;
+
+import org.netbeans.api.xmi.XMIReader;
+import org.netbeans.api.xmi.XMIReaderFactory;
+import org.netbeans.lib.jmi.xmi.InputConfig;
+
+import org.omg.uml.behavioralelements.statemachines.*;
+import org.omg.uml.foundation.core.Classifier;
+import org.omg.uml.foundation.core.Parameter;
+import org.omg.uml.foundation.datatypes.Expression;
+import org.omg.uml.modelmanagement.Model;
+
+/**
+ * @author Nam Nguyen
+ * 
+ * This class import protocol definition from XMI file
+ * XMI file is created from ArgoUML
+ *
+ */
+public class XMIImporter {
+    static final String MOF_EXTENT_NAME = "MOF Extent";
+
+    static final String MODEL_EXTENT_NAME = "model extent";
+
+    /**
+     * UML 1.4 metamodel definition in XMI format.
+     */
+    static final String METAMODEL_URL = "file:/root/workspace/Panoply/resources/mof/01-02-15_Diff.xml";
+    
+    XMIReader XMIreader = null;
+    protected RefPackage umlPackage = null;
+    
+    // Top level MOF extent.
+    protected ModelPackage mofExtent = null;
+    
+    public class UEL implements org.netbeans.lib.jmi.xmi.UnknownElementsListener {
+        /*
+         * @see org.netbeans.lib.jmi.xmi.UnknownElementsListener#elementFound(java.lang.String)
+         */
+        public void elementFound(String name) {
+        }
+    }
+
+    public XMIImporter() {
+		// Connect to the repository          
+	    org.netbeans.api.mdr.MDRepository repository =
+	    	org.netbeans.api.mdr.MDRManager.getDefault().getDefaultRepository();	    
+	    
+	    // MOF Package containing UML metamodel (M2).
+	    javax.jmi.model.MofPackage mofPackage = null;	
+	    
+	    // Top level MOF extent.
+	    mofExtent = (ModelPackage) repository.getExtent(MOF_EXTENT_NAME);
+	    	
+	    // Create an extent and read in our metamodel (M2 model)
+	    if (mofExtent == null) {
+	
+	        try {
+	            mofExtent = 
+	                (ModelPackage) repository.createExtent(MOF_EXTENT_NAME);
+	        } catch (org.netbeans.api.mdr.CreationFailedException e) {
+	        	e.printStackTrace();
+	            // throw new UmlException(e);
+	        }
+	        System.out.println("MDR Init - created MOF extent");
+	        XMIreader = XMIReaderFactory.getDefault().createXMIReader();
+	        System.out.println("MDR Init - created XMI reader");
+	        java.net.URL resource = null;
+	        System.out.println("reader = " + XMIreader + " resource = " + resource + " mofExtent = " + mofExtent);
+	        try {
+	        	resource = new java.net.URL(METAMODEL_URL);
+	        } catch (java.net.MalformedURLException e){
+	        	e.printStackTrace();
+	        }
+	        try {
+	        	XMIreader.read(resource.toString(), mofExtent);
+	        } catch (java.io.IOException e) {
+	        	e.printStackTrace();
+	            // throw new UmlException(e);
+	        } catch (javax.jmi.xmi.MalformedXMIException e) {
+	        	e.printStackTrace();
+	            // throw new UmlException(e);
+	        }
+	        System.out.println("MDR Init - read UML metamodel");
+	    }
+	
+	    for (Iterator iter =
+	            mofExtent.getMofPackage().refAllOfClass().iterator();
+	        iter.hasNext();) {
+	        javax.jmi.model.MofPackage pkg = (javax.jmi.model.MofPackage) iter.next();
+	        if ("UML".equals(pkg.getName())) {
+	            mofPackage = pkg;
+	            break;
+	        }
+	    }
+	    
+	    umlPackage = repository.getExtent(MODEL_EXTENT_NAME);
+	    System.out.println("MDR Init - tried to get UML extent");
+	    if (umlPackage == null) {
+	        try {
+	            umlPackage =
+	                repository.createExtent(
+	                        MODEL_EXTENT_NAME, mofPackage);
+	        } catch (org.netbeans.api.mdr.CreationFailedException e) {
+	        	e.printStackTrace();
+	            // throw new UmlException(e);
+	        }
+	        System.out.println("MDR Init - created UML extent");
+	    }
+	
+	    if (umlPackage == null) {
+	    	System.out.println("Could not find MofPackage UML");
+	        System.exit(1);
+	        return;
+	    } 
+	    
+	    // XMIReaderImpl.java
+	    InputConfig config = new InputConfig();
+	    // config.setUnknownElementsListener(this);
+	    config.setUnknownElementsIgnored(true);
+	    XMIreader = XMIReaderFactory.getDefault().createXMIReader(config);
+    }
+    
+    /**
+     * @param fileURI ("file:/root/tmp.xmi")
+     * @return all models in the XMI file
+     */
+    public Collection read(String fileURI){
+	    Collection newElements = Collections.EMPTY_LIST;	    
+	    
+	    try {
+	        newElements =
+	            XMIreader.read(fileURI, umlPackage);
+	    } catch (javax.jmi.xmi.MalformedXMIException e) {
+	    	e.printStackTrace();
+	        // throw new org.argouml.model.XmiException(e);
+	    } catch (java.io.IOException e) {
+	    	e.printStackTrace();
+	        // throw new org.argouml.model.XmiException(e);
+	    }	    
+	
+		System.out.println("Done reading " + fileURI);
+		System.out.println(newElements.size() + " " + newElements.toString());
+		
+		
+		Iterator iterator =  newElements.iterator();
+		while (iterator.hasNext()) {
+			Model model = (Model) iterator.next();
+			System.out.println(model.getName() + " - " + model.getOwnedElement());
+			printCollection(model.getClientDependency());
+			printCollection(model.getComment());
+			printCollection(model.getConstraint());
+			printCollection(model.getElementImport());
+			printCollection(model.getGeneralization());
+			printCollection(model.getOwnedElement());
+			printCollection(model.getSourceFlow());
+			printCollection(model.getStereotype());
+			printCollection(model.getTaggedValue());
+			printCollection(model.getTargetFlow());
+			printCollection(model.getTemplateParameter());
+	
+			/*
+			// Collection diagrams = org.argouml.model.Model.getModelManagementHelper()
+	        // .getAllModelElementsOfKind(model,OMGMetaType.StateMachine);
+			Collection diagrams = OMGMetaType.getAllModelElementsOfKind(
+					getModelPackage(), getUmlPackage(), model,OMGMetaType.StateMachine);
+			System.out.println(diagrams);
+			
+			Collection ownedElements = org.argouml.model.Model.getFacade().getOwnedElements(model);
+			System.out.println("Owned elements " + ownedElements);
+			Iterator elements = ownedElements.iterator();
+		    while (elements.hasNext()) {
+				Object element = elements.next();
+				System.out.println(element);
+				System.out.println(org.argouml.model.Model.getFacade().getName(element));
+		    }
+		    */
+		}
+		
+		
+		Collection stateMachineDiagrams = getAllStateMachineDiagrams(newElements);
+
+		iterator =  stateMachineDiagrams.iterator();
+		while (iterator.hasNext()) {
+			StateMachine stateMachine = (StateMachine) iterator.next();
+			printStateMachine(stateMachine);
+		}
+		return newElements;
+    }
+    
+    public void printStateMachine(StateMachine stateMachine){
+		System.out.println("Name = " + stateMachine.getName());
+		Collection transitions = stateMachine.getTransitions();
+		Iterator iterator = transitions.iterator();
+		while (iterator.hasNext()) {
+			Transition transition = (Transition) iterator.next();
+			printTransition(transition);
+		}
+    }
+    
+    public void printTransition(Transition transition){
+		System.out.println("Transition Name = " + transition.getName());
+		System.out.print("Source: ");
+		printStateVertex(transition.getSource());
+		System.out.print("Target: ");
+		printStateVertex(transition.getTarget());
+		printTrigger(transition.getTrigger());
+    }
+    
+    public void printStateVertex(StateVertex stateVertex){
+    	if (stateVertex instanceof SimpleState){
+    		SimpleState simple = (SimpleState) stateVertex;
+    	} else if (stateVertex instanceof Pseudostate) {
+    		Pseudostate pseudostate = (Pseudostate) stateVertex;
+    	}
+		System.out.print(stateVertex.getName() + " - ");
+		System.out.print(stateVertex.getIncoming().size() + " incoming - ");
+		System.out.println(stateVertex.getOutgoing().size() + " outcoming");
+    }
+    
+    public void printTrigger(Object trigger){
+    	if (trigger instanceof AnalyzerEvent){
+    		printAnalyzerEvent((AnalyzerEvent) trigger);
+    	} else {
+    		System.out.println("Unrecognized trigger! " + trigger);
+    	}
+    }
+    
+    public void printAnalyzerEvent(AnalyzerEvent anaevent){
+    	System.out.println("Event = " + anaevent.getName());
+    	Iterator iterator = anaevent.getParameter().iterator();
+    	while (iterator.hasNext()) {
+    		Parameter param = (Parameter) iterator.next();
+    		printParameter(param);
+    	}
+    }
+    
+    public void printParameter(Parameter param){
+    	System.out.println("Param = " + param.getName());
+    	printDefaultValue(param.getDefaultValue());
+    	System.out.println("Kind = " + param.getKind());
+    	printType(param.getType());
+    }
+    
+    public void printType(Classifier typ){
+    	System.out.println("Type = " + typ.getName());
+    }
+    
+    public void printDefaultValue(Expression exp){
+    	if (exp!=null) System.out.println("Default = " + exp.getBody());
+    }
+    
+    public void printCollection(Collection col){
+    	Iterator iterator = col.iterator();
+    	while (iterator.hasNext()) {
+    		System.out.println(iterator.next());
+    	}
+    }
+    
+    /**
+     * @param modellist
+     * @return all state machines contained in the models
+     */
+    public Collection getAllStateMachineDiagrams(Collection modellist){
+		Collection statediagrams = new ArrayList();
+		Iterator iterator =  modellist.iterator();
+		while (iterator.hasNext()) {
+			Model model = (Model) iterator.next();
+			statediagrams.addAll(OMGMetaType.getAllModelElementsOfKind(
+					getModelPackage(), getUmlPackage(), model,OMGMetaType.StateMachine));			
+		}
+		return statediagrams;
+    }
+
+    /**
+     * @return Top level MOF extent.
+     */
+    public ModelPackage getModelPackage() {
+        return mofExtent;
+    }
+    
+    /**
+     * @return Returns the root UML Factory package for user model.
+     */
+    public RefPackage getUmlPackage() {
+        return umlPackage;
+    }
+}
