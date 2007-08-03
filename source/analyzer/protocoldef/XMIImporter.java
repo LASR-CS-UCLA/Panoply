@@ -266,52 +266,70 @@ public class XMIImporter {
     	if (exp!=null) System.out.println("Default = " + exp.getBody());
     }
     
-    public void printCollection(Collection col){
+    static public void printCollection(Collection col){
     	Iterator iterator = col.iterator();
     	while (iterator.hasNext()) {
     		System.out.println(iterator.next());
     	}
     }
     
+    /**
+     * Get all the transitions contained in a collection of state machines
+     * 
+     * @param stateMachineList: collection of state machines
+     * @return				: all transitions
+     */
+    public static Collection<Transition> getAllTransitions(Collection<StateMachine> stateMachineList){
+    	Vector<Transition> transList = new Vector<Transition>();
+		Iterator iterator =  stateMachineList.iterator();
+		while (iterator.hasNext()) {
+			StateMachine stateMachine = (StateMachine) iterator.next();
+			transList.addAll(stateMachine.getTransitions());
+		}
+		if (transList.size()==0) return null;
+		return transList;
+    }
     
-    public static boolean isSourceEvent(DefAnalyzerEvent event){
-    	return true;
+    public static boolean isSourceTransition(Transition transition){
+    	StateVertex sourceVertex = transition.getSource();
+    	Collection incomingTransitions = sourceVertex.getIncoming();
+    	if ((incomingTransitions==null) || (incomingTransitions.size()==0)) return true;
+    	else return false;
     }
     
     /**
-     * Find all source events (events that do not have any precondition)
+     * Find all source events (events that do not have any precondition) from
+     * a list of transitions
      * 
-     * @param modelList:		the protocol spec
-     * @return			:		the source events
+     * @param transitionList:	collection of transitions 
+     * @return				  :	list of the source events
      */
-    public static Vector<DefAnalyzerEvent> findSourceEvents(Collection modelList){
+    public static Collection<DefAnalyzerEvent> findSourceEvents(Collection<Transition> transitionList){
+    	if (transitionList == null) return null;
     	Vector<DefAnalyzerEvent> eventList = new Vector<DefAnalyzerEvent>();
-
-		Iterator iterator =  modelList.iterator();
+    	
+		Iterator iterator =  transitionList.iterator();
 		while (iterator.hasNext()) {
-			Model model = (Model) iterator.next();
-			Collection elemLst = model.getOwnedElement();
-			Iterator iterator2 = elemLst.iterator();
-			while (iterator2.hasNext()){
-				Object subElem = iterator2.next();
-				if (subElem instanceof DefAnalyzerEvent){
-					DefAnalyzerEvent defanaevent = (DefAnalyzerEvent)subElem;
-					if (isSourceEvent(defanaevent)){
-						eventList.add(defanaevent);
-						System.out.println("Adding spec analyzer event" + subElem);
-					}
+			Transition transition = (Transition) iterator.next();
+			if (isSourceTransition(transition)) {
+				Event trigger = transition.getTrigger();
+				if (trigger instanceof DefAnalyzerEvent){
+					DefAnalyzerEvent defanaevent = (DefAnalyzerEvent) trigger;
+					eventList.add(defanaevent);
+					System.out.println("Adding spec analyzer event" + defanaevent.getName());
 				}
 			}
-		}
-		
+		}		
     	return eventList;
     }
     
     /**
+     * Get a list of state machines in a model list
+     * 
      * @param modellist
-     * @return all state machines contained in the models
+     * @return Collection of StateMachine contained in the models
      */
-    public Collection getAllStateMachineDiagrams(Collection modellist){
+    public Collection<StateMachine> getAllStateMachineDiagrams(Collection modellist){
 		Collection statediagrams = new ArrayList();
 		Iterator iterator =  modellist.iterator();
 		while (iterator.hasNext()) {

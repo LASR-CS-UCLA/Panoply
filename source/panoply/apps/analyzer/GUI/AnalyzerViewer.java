@@ -266,7 +266,7 @@ public class AnalyzerViewer extends JDialog {
 		if (returnVal == specFileDialog.APPROVE_OPTION) {
 			System.out.println(specFileDialog.getSelectedFile());
 			xmiModelCollection = xmiImporter.read(specFileDialog.getSelectedFile().toURI().toString());
-			logProcessor.scanProtocolModel(xmiModelCollection);
+			logProcessor.scanProtocolModel(xmiImporter.getAllStateMachineDiagrams(xmiModelCollection));
 		}
 	}
 }

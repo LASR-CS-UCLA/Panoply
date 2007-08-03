@@ -6,6 +6,7 @@ import analyzer.*;
 import analyzer.event.*;
 import analyzer.log.io.TraceLogger;
 import analyzer.protocoldef.*;
+import org.omg.uml.behavioralelements.statemachines.*;
 
 public class PanoplyLogProcessor extends LogProcessor {
 	// list of all log descriptor to be analyzed
@@ -329,11 +330,12 @@ public class PanoplyLogProcessor extends LogProcessor {
 	
 	
 	/**
-	 * Scan the protocol models and match with execution history
+	 * Scan state machines (protocol definitions) and match with execution history
 	 * 
-	 * @param modelList:		the protocol models
+	 * @param stateMachineList:		collection of StateMachine
 	 */
-	public void scanProtocolModel(Collection modelList){
-		XMIImporter.findSourceEvents(modelList);
+	public void scanProtocolModel(Collection<StateMachine> stateMachineList){
+		Collection<Transition> transitionList = XMIImporter.getAllTransitions(stateMachineList);
+		XMIImporter.findSourceEvents(transitionList);
 	}
 }
