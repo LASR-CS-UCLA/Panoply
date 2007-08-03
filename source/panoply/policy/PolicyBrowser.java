@@ -39,9 +39,6 @@ import panoply.event.PolicyEvent;
 import panoply.sphere.SphereApp;
 import panoply.sphere.SphereID;
 import panoply.sphere.SpherePrefs;
-import panoply.utils.debug.Debug;
-
-import analyzer.*;
 import panoply.apps.analyzer.*;
 
 /**
