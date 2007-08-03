@@ -3390,7 +3390,7 @@
             </Model:Reference>
           </Model:Namespace.contents>
         </Model:Class>        
-        <Model:Class xmi.id='a552AnalyzerEvent' name='AnalyzerEvent' annotation='' isRoot='false' isLeaf='false' isAbstract='false' visibility='public_vis' isSingleton='false' supertypes='a552'>
+        <Model:Class xmi.id='a552AnalyzerEvent' name='DefAnalyzerEvent' annotation='' isRoot='false' isLeaf='false' isAbstract='false' visibility='public_vis' isSingleton='false' supertypes='a552'>
         </Model:Class>
         <Model:Class xmi.id='a515' name='Transition' annotation='' isRoot='false' isLeaf='false' isAbstract='false' visibility='public_vis' isSingleton='false' supertypes='a68'>
           <Model:Namespace.contents>

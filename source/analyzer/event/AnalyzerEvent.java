@@ -65,7 +65,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	public final static String RECEIVER_TYPE_COMPONENT_NAME = "Receiver Type";
 	public final static String FINAL_RECEIVER_COMPONENT_NAME = "Final Receiver";		
 	public final static String FINAL_RECEIVER_TYPE_COMPONENT_NAME = "Final Receiver Type";
-	public final static String CONDITION_COMPONENT_NAME = "Condition";
+	public final static String PRECONDITION_COMPONENT_NAME = "Condition";
 	
 	public final static int TIMESTAMP_COMPONENT_IDX = 0;	
 	public final static int ANA_EVT_TYPE_COMPONENT_IDX = 1;	
@@ -80,7 +80,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	public final static int RECEIVER_TYPE_COMPONENT_IDX = 10;
 	public final static int FINAL_RECEIVER_COMPONENT_IDX = 11;		
 	public final static int FINAL_RECEIVER_TYPE_COMPONENT_IDX = 12;
-	public final static int CONDITION_COMPONENT_IDX = 13;
+	public final static int PRECONDITION_COMPONENT_IDX = 13;
 	
 	
 	public final static int[] DEFAULT_COMPONENT_IDXS = new int[] {
@@ -97,7 +97,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 																	RECEIVER_TYPE_COMPONENT_IDX,
 																	FINAL_RECEIVER_COMPONENT_IDX,
 																	FINAL_RECEIVER_TYPE_COMPONENT_IDX,
-																	CONDITION_COMPONENT_IDX				
+																	PRECONDITION_COMPONENT_IDX				
 															}; 
 
 	/**
@@ -162,8 +162,8 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		case FINAL_RECEIVER_TYPE_COMPONENT_IDX:
 			return FINAL_RECEIVER_TYPE_COMPONENT_NAME;
 			
-		case CONDITION_COMPONENT_IDX:
-			return CONDITION_COMPONENT_NAME;
+		case PRECONDITION_COMPONENT_IDX:
+			return PRECONDITION_COMPONENT_NAME;
 		}
 		return null;
 	}
@@ -224,7 +224,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 			objtyp = getFinalReceiverType();
 			if (objtyp == null) return null;
 			return objtyp.toString();
-		case CONDITION_COMPONENT_IDX:
+		case PRECONDITION_COMPONENT_IDX:
 			if (preCondEventByUserDefID.size()<=0) return null;
 			StringBuilder sb = new StringBuilder();
 			for (int i=0; i<preCondEventByUserDefID.size(); i++) {
@@ -242,7 +242,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	public Vector<ComponentIndices> getDynamicComponents(){
 		Vector<ComponentIndices> dyncomps = new Vector<ComponentIndices>();
 		for (int i=0; i<preCondEventByUserDefID.size(); i++){
-			ComponentIndices comp = new ComponentIndices(CONDITION_COMPONENT_IDX);
+			ComponentIndices comp = new ComponentIndices(PRECONDITION_COMPONENT_IDX);
 			comp.setValue(preCondEventByUserDefID.get(i).getComponentIndices());
 			dyncomps.add(comp);
 		}
@@ -254,7 +254,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		for (int i=0; i<compindices.size(); i++){
 			ComponentIndices comp = compindices.get(i);
 			switch (comp.getIndex()){
-			case CONDITION_COMPONENT_IDX:
+			case PRECONDITION_COMPONENT_IDX:
 				AnalyzerPreConditionObject condobj = AnalyzerPreConditionObject.getConditionObjectFromComponentIndices(
 						(Vector<ComponentIndices>) comp.getValue());
 				if (condobj!=null) preCondEventByUserDefID.add(condobj);

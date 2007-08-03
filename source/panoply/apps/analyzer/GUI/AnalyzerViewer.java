@@ -3,15 +3,17 @@ package panoply.apps.analyzer.GUI;
 import java.awt.Component;
 import java.awt.Dimension;
 import javax.swing.*;
+import javax.swing.filechooser.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.util.*;
 
-
+import analyzer.*;
+import analyzer.event.*;
+import analyzer.protocoldef.XMIImporter;
+import analyzer.utils.*;
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.GUI.EventDetail.*;
-import analyzer.event.*;
-import analyzer.*;
 
 /**
  * @author Nam Nguyen
@@ -25,6 +27,10 @@ import analyzer.*;
  */
 public class AnalyzerViewer extends JDialog {
 	PanoplyLogProcessor logProcessor = null;	// main processor, to capture object & event sumary of log files
+
+	XMIImporter xmiImporter = new XMIImporter();
+	Collection xmiModelCollection = null; 
+	
 	private PanoplyLogDescriptorList selectedLogDescriptorList = null;	// description of log/ fragment files anlyzed
 	
 	JTabbedPane statTabbedPane = null;
@@ -43,6 +49,9 @@ public class AnalyzerViewer extends JDialog {
 	
 	int selectedLogTreeScrollPaneX = 20;
 	int selectedLogTreeScrollPaneY = 20;
+	
+	ExampleFileFilter specFileFilter; 
+	JFileChooser specFileDialog;
 
 	public AnalyzerViewer(Frame owner, boolean modal) {
 		super(owner, modal);
@@ -110,6 +119,14 @@ public class AnalyzerViewer extends JDialog {
                                 BorderFactory.createEmptyBorder(5,5,5,5)),
                 scrollPane.getBorder()));
 		add(scrollPane);
+		
+		// Dialogbox to for user to choose log directory
+		specFileDialog = new JFileChooser();
+		specFileDialog.setDialogTitle("Choose XMI specification file");
+		specFileDialog.setFileSelectionMode(JFileChooser.FILES_ONLY);
+		specFileFilter = new ExampleFileFilter();
+		specFileFilter.addExtension("xmi");
+		specFileDialog.setFileFilter(specFileFilter);
 		/*
 		viewEventDetailPanel.setBounds(searchPanel.getX(),
 				searchPanel.getY() + searchPanel.getHeight() + 30, 700, 400);
@@ -225,7 +242,7 @@ public class AnalyzerViewer extends JDialog {
 	
 	public void traceAllEvent(){
 		Vector<AnalyzerPreConditionObject> missingconditionobject = new Vector<AnalyzerPreConditionObject>();
-		logProcessor.traceAll(missingconditionobject);
+		logProcessor.traceImmPreCondEvent(missingconditionobject);
 		printlnStatus("Precondition list ** START **");
 		if (missingconditionobject.size()>0){
 			printlnStatus("Missing these condition object:");
@@ -241,5 +258,15 @@ public class AnalyzerViewer extends JDialog {
 		statTabbedPane.setTabComponentAt(statTabbedPane.getTabCount()-1, new ButtonTabComponent("TraceAll", this, eventtraceallpanel));
 		eventtraceallpanel.updateEventTree(logProcessor.getLogDescriptorList());
 		statTabbedPane.setSelectedComponent(eventtraceallpanel);
+	}
+	
+	public void loadSpecFile(){
+		// specFileDialog.setCurrentDirectory(logDirFile);
+		int returnVal = specFileDialog.showOpenDialog(this);
+		if (returnVal == specFileDialog.APPROVE_OPTION) {
+			System.out.println(specFileDialog.getSelectedFile());
+			xmiModelCollection = xmiImporter.read(specFileDialog.getSelectedFile().toURI().toString());
+			logProcessor.scanProtocolModel(xmiModelCollection);
+		}
 	}
 }

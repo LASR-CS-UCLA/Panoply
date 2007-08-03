@@ -2,6 +2,13 @@ package analyzer.event;
 
 import java.util.*;
 
+/**
+ * An enhanced version of event list to support quick finding of
+ * an event by ID
+ * 
+ * @author Nam Nguyen
+ *
+ */
 public class EnhancedAnalyzerEventList {
 	Vector<AnalyzerEvent> eventVector = null;
 	HashMap<String, AnalyzerEvent> eventMap = null;
@@ -22,5 +29,9 @@ public class EnhancedAnalyzerEventList {
 	
 	public AnalyzerEvent findEventBySelfGenEventID(String sgeid){
 		return eventMap.get(sgeid);
+	}
+	
+	public int size(){
+		return eventVector.size();
 	}
 }

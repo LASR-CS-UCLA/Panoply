@@ -3,8 +3,9 @@ package panoply.apps.analyzer;
 import java.util.*;
 import java.io.File;
 import analyzer.*;
-import analyzer.log.io.TraceLogger;
 import analyzer.event.*;
+import analyzer.log.io.TraceLogger;
+import analyzer.protocoldef.*;
 
 public class PanoplyLogProcessor extends LogProcessor {
 	// list of all log descriptor to be analyzed
@@ -78,14 +79,13 @@ public class PanoplyLogProcessor extends LogProcessor {
 		return null;
 	}
 	
-	public PanoplyAnalyzerEvent findEvent(AnalyzerPreConditionObject preconditionobject, 
-			Vector<PanoplyAnalyzerEvent> blacklist,
-			Vector<AnalyzerPreConditionObject> missingconditionobject){
-		if (preconditionobject==null) return null;
-		return findEvent(preconditionobject.getAnalyzerObjectState(), blacklist, 
-					preconditionobject, missingconditionobject);
-	}
-	
+	/**
+	 * Check if an event is in a blacklist
+	 * 
+	 * @param selfgenID:	self-generated event ID
+	 * @param blacklist:	the blacklist
+	 * @return
+	 */
 	public boolean isinBlackList(String selfgenID, Vector<PanoplyAnalyzerEvent> blacklist){
 		if ((selfgenID==null) || (blacklist==null) || (blacklist.size()<=0)) return false;
 		for (int i=0; i<blacklist.size(); i++){
@@ -95,11 +95,32 @@ public class PanoplyLogProcessor extends LogProcessor {
 	}
 	
 	/**
+	 * Find the event in logDescriptorList that matches the 
+	 * objectstate (should be unqiue) specifed in the preconditionobject
+	 * 
+	 * @param preconditionobject	: contained the objectstate
+	 * @param blacklist				: ignore event if it is already in blacklist
+	 * @param missingconditionobject: add condition object if can't find the 
+	 * 									corresponding event and not in the blacklist 
+	 * @return the event that matches
+	 */
+	public PanoplyAnalyzerEvent findEvent(AnalyzerPreConditionObject preconditionobject, 
+			Vector<PanoplyAnalyzerEvent> blacklist,
+			Vector<AnalyzerPreConditionObject> missingconditionobject){
+		if (preconditionobject==null) return null;
+		return findEvent(preconditionobject.getAnalyzerObjectState(), blacklist, 
+					preconditionobject, missingconditionobject);
+	}
+	
+	/**
+	 * Find the event in logDescriptorList that matches the objectstate (should be unqiue)
+	 * 
 	 * @param objectstate				: the state to look for
 	 * @param blacklist					: ignore event if it is already in blacklist
 	 * @param preconditionobject		: the condition object contained the state (optional)
-	 * @param missingConditionObject	: add condition object if can't find the corresponding event and not in the blacklist 
-	 * @return
+	 * @param missingConditionObject	: add condition object if can't find the corresponding
+	 * 										 event and not in the blacklist 
+	 * @return the event that matches
 	 */
 	public PanoplyAnalyzerEvent findEvent(AnalyzerObjectState objectstate, 
 			Vector<PanoplyAnalyzerEvent> blacklist,
@@ -130,10 +151,10 @@ public class PanoplyLogProcessor extends LogProcessor {
 	}
 	
 	/**
-	 * Find all preconditional events of an event up to a depth level
+	 * Find and trace all preconditional events of an event A up to a depth level (multi-level)
 	 * Using breadth first search
 	 * 
-	 * @param event			: the event
+	 * @param event			: the event A to be traced
 	 * @param depthlevel	: how deep to do the search, (1=immediate neighbor)
 	 * @return				: the list of all preconditional events that cause it
 	 */
@@ -169,12 +190,13 @@ public class PanoplyLogProcessor extends LogProcessor {
 	}
 	
 	/**
-	 * Find all immediate preconditional events of an event
+	 * Find and trace 1 level (setup link to immediate) preconditional events 
+	 * of an event A
 	 *  
-	 * @param event: 					the event
-	 * @param blacklist: 				events to be ignored
-	 * @param missingconditionobject:	events cannot be found due to missing log
-	 * @return:			the list of events that immediately caused "event"
+	 * @param event					: the event A
+	 * @param blacklist				: events to be ignored
+	 * @param missingconditionobject: events cannot be found due to missing log
+	 * @return:						: the list of events that immediately caused "event"
 	 */
 	public Vector<PanoplyAnalyzerEvent> traceImmediatePreCondEvent(PanoplyAnalyzerEvent event, 
 			Vector<PanoplyAnalyzerEvent> blacklist,
@@ -183,11 +205,14 @@ public class PanoplyLogProcessor extends LogProcessor {
 		if ((event==null) || (!event.isContainedPreCond())) return null;
 		Vector<AnalyzerPreConditionObject> precondobjlst = event.getPreCondEventList();
 		Vector<PanoplyAnalyzerEvent> eventlist = new Vector<PanoplyAnalyzerEvent>();
+		// go through the precondition object list and trace
+		// them (set up link) if haven't 
 		for (int i=0; i<precondobjlst.size();i++){
 			AnalyzerPreConditionObject anaprecondobj = precondobjlst.get(i);
 			AnalyzerObject anaobj = anaprecondobj.getConditionObject(); 
 			if ((anaobj==null) || !(anaobj instanceof PanoplyAnalyzerEvent)){
-				// haven't trace this condition yet
+				// haven't trace this condition yet, so
+				// trace it now using the object state in the anaprecondobj
 				anaobj = findEvent(anaprecondobj, blacklist, missingconditionobject);
 				if (anaobj!=null) anaprecondobj.setConditionObject(anaobj);
 			}
@@ -207,22 +232,43 @@ public class PanoplyLogProcessor extends LogProcessor {
 		else return null;
 	}
 	
-	public void traceAll(Vector<AnalyzerPreConditionObject> missingconditionobject){
+	/**
+	 * Trace 1 level (setup link to the immediate) precondition objects for all
+	 * events contained in logDescriptorList (since all objects
+	 * are traced --> effectively all links with all level are setup as well)
+	 * 
+	 * @param missingconditionobject: events cannot be found due to missing log
+	 */
+	public void traceImmPreCondEvent(Vector<AnalyzerPreConditionObject> missingconditionobject){
 		if (logDescriptorList==null) return;
 		for (int i=0; i<logDescriptorList.size(); i++){
-			traceAll(logDescriptorList.get(i), missingconditionobject);
+			traceImmPreCondEvent(logDescriptorList.get(i), missingconditionobject);
 		}
 	}
 	
-	public void traceAll(PanoplyLogDescriptor ld,
+	/**
+	 * Trace 1 level (setup link to the immediate) precondition objects for all
+	 * events contained in a log ld
+	 * 
+	 * @param ld					: log descriptor contained all events to be traced
+	 * @param missingconditionobject: events cannot be found due to missing log
+	 */
+	protected void traceImmPreCondEvent(PanoplyLogDescriptor ld,
 			Vector<AnalyzerPreConditionObject> missingconditionobject){
 		for (int i=0; i<ld.getFragmentCount(); i++){
 			PanoplyLogFragmentDescriptor lfd = ld.getFragmentAt(i);
-			traceAll(lfd, missingconditionobject);
+			traceImmPreCondEvent(lfd, missingconditionobject);
 		}
 	}
 	
-	public void traceAll(PanoplyLogFragmentDescriptor lfd,
+	/**
+	 * Trace 1 level (setup link to the immediate) precondition objects for all
+	 * events contained in a log fragment lfd
+	 * 
+	 * @param lfd						: log fragment contained all events to be traced
+	 * @param missingconditionobject	: events cannot be found due to missing log
+	 */
+	protected void traceImmPreCondEvent(PanoplyLogFragmentDescriptor lfd,
 			Vector<AnalyzerPreConditionObject> missingconditionobject){
 		EnhancedAnalyzerEventList enhancedeventlist = (EnhancedAnalyzerEventList) lfd.getUserContent();
 		
@@ -231,5 +277,63 @@ public class PanoplyLogProcessor extends LogProcessor {
 			traceImmediatePreCondEvent((PanoplyAnalyzerEvent) eventlst.get(i), 
 					null, missingconditionobject);
 		}		
+	}
+	
+	/**
+	 * Find all source events (events that do not contain any precondition objects)
+	 * 
+	 * @return the list contains all source events (null if no events)
+	 */
+	public EnhancedAnalyzerEventList findSourceEvents(){
+		if (logDescriptorList==null) return null;
+		EnhancedAnalyzerEventList sourceEventList = new EnhancedAnalyzerEventList();
+		for (int i=0; i<logDescriptorList.size(); i++){
+			findSourceEvents(logDescriptorList.get(i), sourceEventList);
+		}
+		if (sourceEventList.size()==0) return null;
+		return sourceEventList;
+	}
+	
+	/**
+	 * Find all source events (events that do not contain any precondition objects)
+	 * from PanoplyLogDescriptor
+	 * 
+	 * @param ld				: log descriptor
+	 * @param sourceEventList	: found events will be added to this list
+	 */
+	protected void findSourceEvents(PanoplyLogDescriptor ld, 
+			EnhancedAnalyzerEventList sourceEventList){
+		for (int i=0; i<ld.getFragmentCount(); i++){
+			PanoplyLogFragmentDescriptor lfd = ld.getFragmentAt(i);
+			findSourceEvents(lfd, sourceEventList);
+		}
+	}
+	
+	/**
+	 * Find all source events (events that do not contain any precondition objects)
+	 * from PanoplyLogFragmentDescriptor
+	 * 
+	 * @param lfd				: log fragment descriptor
+	 * @param sourceEventList	: found events will be added to this list
+	 */
+	protected void findSourceEvents(PanoplyLogFragmentDescriptor lfd, 
+			EnhancedAnalyzerEventList sourceEventList){
+		EnhancedAnalyzerEventList enhancedeventlist = (EnhancedAnalyzerEventList) lfd.getUserContent();
+		
+		Vector<AnalyzerEvent> eventlst = enhancedeventlist.getEventVector();
+		for (int i=0; i<eventlst.size(); i++){
+			PanoplyAnalyzerEvent event = (PanoplyAnalyzerEvent) eventlst.get(i);
+			if (!event.isContainedPreCond()) sourceEventList.add(event);
+		}		
+	}
+	
+	
+	/**
+	 * Scan the protocol models and match with execution history
+	 * 
+	 * @param modelList:		the protocol models
+	 */
+	public void scanProtocolModel(Collection modelList){
+		XMIImporter.findSourceEvents(modelList);
 	}
 }

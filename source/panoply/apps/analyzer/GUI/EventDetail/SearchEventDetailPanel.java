@@ -14,7 +14,8 @@ public class SearchEventDetailPanel extends EventDetailPanel implements ActionLi
 	
 	JButton addConditionButton=null;
 
-	Vector<ComponentIndices> componentIndices = new Vector<ComponentIndices>();
+	// list contained all precondition objects of the event to be searched for
+	Vector<ComponentIndices> preconditionComponentList = new Vector<ComponentIndices>();
 	
 	public SearchEventDetailPanel(int width, int height){
 		super();
@@ -25,8 +26,8 @@ public class SearchEventDetailPanel extends EventDetailPanel implements ActionLi
     	c.fill = GridBagConstraints.NONE;      //reset to default
     	c.weightx = 0.0;                       //reset to default
     	
-		addConditionButton = new JButton("Add Condition");
-		addConditionButton.setActionCommand(Constant.ADD_COND_CMD);
+		addConditionButton = new JButton("Add PreCondition Object");
+		addConditionButton.setActionCommand(Constant.ADD_PRE_COND_CMD);
 		addConditionButton.setVerticalTextPosition(AbstractButton.BOTTOM);
 		addConditionButton.setHorizontalTextPosition(AbstractButton.CENTER);    
 		addConditionButton.addActionListener(this);
@@ -41,15 +42,21 @@ public class SearchEventDetailPanel extends EventDetailPanel implements ActionLi
 		parentDialog = parentdialog;
 	}
 	
-	public Vector<ComponentIndices> getComponentIndicesAndValues(){
-		return componentIndices;
+	public Vector<ComponentIndices> getPreConditionComponentList(){
+		return preconditionComponentList;
 	}
 	
-	public void addCondition(){
+	/**
+	 * Add a contraint to the precondition object list to the search
+	 * 
+	 */
+	public void addPreCondition(){
 		try {
+			// get the component list of a precondition object
 			Vector<ComponentIndices> compindices = AnalyzerPreConditionObject.getComponentIndices(JTextField.class);
-			ComponentIndices comp = new ComponentIndices(AnalyzerEvent.CONDITION_COMPONENT_IDX, compindices);
-			componentIndices.add(comp);
+			// create the precondition component
+			ComponentIndices comp = new ComponentIndices(AnalyzerEvent.PRECONDITION_COMPONENT_IDX, compindices);
+			preconditionComponentList.add(comp);
 			updateFromDynamicComponent(compindices);
 			parentDialog.updateUI();
 		} catch (Exception exp){
@@ -92,15 +99,15 @@ public class SearchEventDetailPanel extends EventDetailPanel implements ActionLi
 	
 	public void actionPerformed(ActionEvent e) {
 		// TODO Auto-generated method stub
-		if (Constant.ADD_COND_CMD.equals(e.getActionCommand())){
-			addCondition();			
+		if (Constant.ADD_PRE_COND_CMD.equals(e.getActionCommand())){
+			addPreCondition();			
 		}
 	}
 	
 	public void reset(){
 		resetEventDetail();
 		removeDynamic();
-		componentIndices.removeAllElements();
+		preconditionComponentList.removeAllElements();
 		parentDialog.updateUI();
 	}
 }

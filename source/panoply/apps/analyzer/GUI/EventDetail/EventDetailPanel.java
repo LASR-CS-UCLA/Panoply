@@ -4,7 +4,6 @@ import javax.swing.*;
 import java.util.*;
 import java.awt.*;
 
-import analyzer.ComponentIndices;
 import analyzer.event.*;
 
 /**

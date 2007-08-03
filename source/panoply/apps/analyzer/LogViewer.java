@@ -18,9 +18,6 @@ public class LogViewer extends SphereApp implements Runnable {
 		eventQueue = new LinkedBlockingQueue();
 		setAppName(ModuleName);
 		initialize();
-		
-		analyzer.protocoldef.XMIImporter importer = new analyzer.protocoldef.XMIImporter();
-		importer.read("file:/root/sample1.xmi");
 	}
 
 	public void initialize() {

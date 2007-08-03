@@ -9,7 +9,6 @@ package analyzer.event;
  *  
  */
 
-import analyzer.AnalyzerObjectState;
 
 public interface AnalyzerEventInterface {
 	

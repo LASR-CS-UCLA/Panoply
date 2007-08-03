@@ -152,16 +152,27 @@ public class XMIImporter {
 		while (iterator.hasNext()) {
 			Model model = (Model) iterator.next();
 			System.out.println(model.getName() + " - " + model.getOwnedElement());
+			System.out.println("ClientDep");
 			printCollection(model.getClientDependency());
+			System.out.println("getComment");
 			printCollection(model.getComment());
+			System.out.println("getConstraint");
 			printCollection(model.getConstraint());
+			System.out.println("getElementImport");
 			printCollection(model.getElementImport());
+			System.out.println("getGeneralization");
 			printCollection(model.getGeneralization());
+			System.out.println("getOwnedElement");
 			printCollection(model.getOwnedElement());
+			System.out.println("getSourceFlow");
 			printCollection(model.getSourceFlow());
+			System.out.println("getStereotype");
 			printCollection(model.getStereotype());
+			System.out.println("getTaggedValue");
 			printCollection(model.getTaggedValue());
+			System.out.println("getTargetFlow");
 			printCollection(model.getTargetFlow());
+			System.out.println("getTemplateParameter");
 			printCollection(model.getTemplateParameter());
 	
 			/*
@@ -224,14 +235,14 @@ public class XMIImporter {
     }
     
     public void printTrigger(Object trigger){
-    	if (trigger instanceof AnalyzerEvent){
-    		printAnalyzerEvent((AnalyzerEvent) trigger);
+    	if (trigger instanceof DefAnalyzerEvent){
+    		printAnalyzerEvent((DefAnalyzerEvent) trigger);
     	} else {
     		System.out.println("Unrecognized trigger! " + trigger);
     	}
     }
     
-    public void printAnalyzerEvent(AnalyzerEvent anaevent){
+    public void printAnalyzerEvent(DefAnalyzerEvent anaevent){
     	System.out.println("Event = " + anaevent.getName());
     	Iterator iterator = anaevent.getParameter().iterator();
     	while (iterator.hasNext()) {
@@ -260,6 +271,40 @@ public class XMIImporter {
     	while (iterator.hasNext()) {
     		System.out.println(iterator.next());
     	}
+    }
+    
+    
+    public static boolean isSourceEvent(DefAnalyzerEvent event){
+    	return true;
+    }
+    
+    /**
+     * Find all source events (events that do not have any precondition)
+     * 
+     * @param modelList:		the protocol spec
+     * @return			:		the source events
+     */
+    public static Vector<DefAnalyzerEvent> findSourceEvents(Collection modelList){
+    	Vector<DefAnalyzerEvent> eventList = new Vector<DefAnalyzerEvent>();
+
+		Iterator iterator =  modelList.iterator();
+		while (iterator.hasNext()) {
+			Model model = (Model) iterator.next();
+			Collection elemLst = model.getOwnedElement();
+			Iterator iterator2 = elemLst.iterator();
+			while (iterator2.hasNext()){
+				Object subElem = iterator2.next();
+				if (subElem instanceof DefAnalyzerEvent){
+					DefAnalyzerEvent defanaevent = (DefAnalyzerEvent)subElem;
+					if (isSourceEvent(defanaevent)){
+						eventList.add(defanaevent);
+						System.out.println("Adding spec analyzer event" + subElem);
+					}
+				}
+			}
+		}
+		
+    	return eventList;
     }
     
     /**

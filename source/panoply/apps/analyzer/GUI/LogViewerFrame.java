@@ -93,7 +93,7 @@ public class LogViewerFrame extends JFrame implements ItemListener {
 		logDirFileDialog = new JFileChooser();
 		logDirFileDialog.setDialogTitle("Choose directory");
 		logDirFileDialog.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
-		logDirFile = null;
+		logDirFile = null;	// to be initialized by caller
 		// list of log files in the current log dir
 		logFileWrapperList = new JList();
 		logFileWrapperList.addListSelectionListener(new LogFileListSelectionListener());

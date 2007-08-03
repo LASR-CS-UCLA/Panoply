@@ -26,6 +26,13 @@ public class EventInstancePanel extends EventTreePanel{
 		super(parentdialog);
 	}
 
+	/**
+	 * Find all events matched the mask and update the Tree to contain those
+	 * (old events contained in the tree are removed)
+	 * 
+	 * @param logDescriptorList:		events list
+	 * @param mask				:		Mask to match the event
+	 */
 	public void updateEventInstanceTree(
 			Vector<PanoplyLogDescriptor> logDescriptorList,
 			AnalyzerEventMask mask) {
@@ -65,7 +72,8 @@ public class EventInstancePanel extends EventTreePanel{
 	}
 
 	/**
-	 * Add all event of a descriptor (from a VMID) into the tree under a node
+	 * Add all event of a descriptor (from a VMID) (that matchs the mask) 
+	 * into the tree under a node
 	 * 
 	 * @param treeModel
 	 * @param node		: parent node
@@ -96,7 +104,8 @@ public class EventInstancePanel extends EventTreePanel{
 	}
 
 	/**
-	 * Add all events inside a fragment into a tree under a node
+	 * Add all events inside a fragment (that matchs the mask) 
+	 * into a tree under a node
 	 * 
 	 * @param treeModel
 	 * @param node			: parent node

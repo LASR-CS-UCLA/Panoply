@@ -4,7 +4,6 @@ import java.util.*;
 import analyzer.event.*;
 import analyzer.log.LogEntry;
 import analyzer.log.LogEntryObject;
-import analyzer.*;
 
 
 public class LogProcessor {

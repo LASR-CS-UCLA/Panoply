@@ -17,6 +17,7 @@ public class SearchPanel extends JPanel implements ItemListener, ActionListener{
 	JButton resetButton = null;
 	JButton traceButton = null;
 	JButton traceAllButton = null;
+	JButton loadSpecButton = null;
 	
 	SearchEventDetailPanel eventMaskPanel;
 	
@@ -44,18 +45,27 @@ public class SearchPanel extends JPanel implements ItemListener, ActionListener{
 		traceButton.setVerticalTextPosition(AbstractButton.BOTTOM);
 		traceButton.setHorizontalTextPosition(AbstractButton.CENTER);    
 		traceButton.addActionListener(this);
-		traceButton.setToolTipText("Click to trace back events");
+		traceButton.setToolTipText("Click to trace back selected events");
 		traceButton.setBounds(firstX, firstY, buttonW, buttonH);
 		add(traceButton);
 		
-		traceButton = new JButton("Trace All");
-		traceButton.setActionCommand(Constant.TRACE_ALL_EVENT_CMD);
-		traceButton.setVerticalTextPosition(AbstractButton.BOTTOM);
-		traceButton.setHorizontalTextPosition(AbstractButton.CENTER);    
-		traceButton.addActionListener(this);
-		traceButton.setToolTipText("Click to trace back events");
-		traceButton.setBounds(traceButton.getX() + buttonW + spaceBetweenLine, firstY, buttonW + 20, buttonH);
-		add(traceButton);
+		traceAllButton = new JButton("Trace All");
+		traceAllButton.setActionCommand(Constant.TRACE_ALL_EVENT_CMD);
+		traceAllButton.setVerticalTextPosition(AbstractButton.BOTTOM);
+		traceAllButton.setHorizontalTextPosition(AbstractButton.CENTER);    
+		traceAllButton.addActionListener(this);
+		traceAllButton.setToolTipText("Click to trace back all events");
+		traceAllButton.setBounds(traceButton.getX() + buttonW + spaceBetweenLine, traceButton.getY(), buttonW + 20, buttonH);
+		add(traceAllButton);
+		
+		loadSpecButton = new JButton("Load Spec");
+		loadSpecButton.setActionCommand(Constant.LOAD_SPEC_CMD);
+		loadSpecButton.setVerticalTextPosition(AbstractButton.BOTTOM);
+		loadSpecButton.setHorizontalTextPosition(AbstractButton.CENTER);    
+		loadSpecButton.addActionListener(this);
+		loadSpecButton.setToolTipText("Click to load protocol specifications");
+		loadSpecButton.setBounds(traceAllButton.getX() + buttonW + spaceBetweenLine, traceButton.getY(), buttonW + 20, buttonH);
+		add(loadSpecButton);
 		
 		withPreCondCheckbox = new JCheckBox("Contained Pre-condition");
 		withPreCondCheckbox.setSelected(eventMask.includePreCond);
@@ -121,41 +131,29 @@ public class SearchPanel extends JPanel implements ItemListener, ActionListener{
 	
 	public void actionPerformed(ActionEvent e) {
 		// TODO Auto-generated method stub
-		if (Constant.SEARCH_EVENT_CMD.equals(e.getActionCommand())){
-			// set busy cursor
-			Cursor oldCursor = getCursor();				
-			setCursor(new Cursor(Cursor.WAIT_CURSOR));
-			
+		// set busy cursor
+		Cursor oldCursor = getCursor();				
+		setCursor(new Cursor(Cursor.WAIT_CURSOR));
+		
+		if (Constant.SEARCH_EVENT_CMD.equals(e.getActionCommand())){			
 			int[] eventcompindices = eventMaskPanel.getEventComponentIndices();
 			String[] eventcompval = eventMaskPanel.getEventComponentValues();
 			eventMask.reset();
 			eventMask.setMask(eventcompindices, eventcompval);
-			eventMask.setMask(eventMaskPanel.getComponentIndicesAndValues());
+			eventMask.setMask(eventMaskPanel.getPreConditionComponentList());
 			parentDialog.searchEvent(eventMask);
-			
-			// normal cursor
-			setCursor(oldCursor);
 		} else if (Constant.TRACE_EVENT_CMD.equals(e.getActionCommand())){
-			// set busy cursor
-			Cursor oldCursor = getCursor();				
-			setCursor(new Cursor(Cursor.WAIT_CURSOR));
-			
 			parentDialog.traceEvent(e);
-			
-			// normal cursor
-			setCursor(oldCursor);
-		} else if (Constant.TRACE_ALL_EVENT_CMD.equals(e.getActionCommand())){
-			// set busy cursor
-			Cursor oldCursor = getCursor();				
-			setCursor(new Cursor(Cursor.WAIT_CURSOR));
-			
+		} else if (Constant.TRACE_ALL_EVENT_CMD.equals(e.getActionCommand())){			
 			parentDialog.traceAllEvent();
-			
-			// normal cursor
-			setCursor(oldCursor);
 		} else if (Constant.RESET_EVENT_CMD.equals(e.getActionCommand())){
 			eventMaskPanel.reset();
 			eventMask.reset();
+		} else if (Constant.LOAD_SPEC_CMD.equals(e.getActionCommand())){
+			parentDialog.loadSpecFile();
 		}
+		
+		// normal cursor
+		setCursor(oldCursor);
 	}
 }
