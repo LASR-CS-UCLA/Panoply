@@ -22,7 +22,6 @@ import java.net.Socket;
 import javax.net.SocketFactory;
 import java.util.concurrent.*;
 
-import analyzer.*;
 import panoply.apps.analyzer.*;
 
 /**
