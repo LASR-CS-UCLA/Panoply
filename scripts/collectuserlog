@@ -1,0 +1,12 @@
+#!/bin/sh -v
+
+cd ../
+
+trial=`date +%F-%s`
+user=`hostname -s`
+
+mkdir party-log
+mkdir party-log/$trial
+mv Log party-log/$trial/$user
+
+scp -r party-log/$trial panoply@valve:~/party-log/
