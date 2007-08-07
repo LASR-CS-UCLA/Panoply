@@ -273,6 +273,31 @@ public class XMIImporter {
     	}
     }
     
+    public static Parameter getParameter(DefAnalyzerEvent anaevent, String paramName){
+    	if (paramName==null) return null;
+    	Iterator iterator = anaevent.getParameter().iterator();
+    	while (iterator.hasNext()) {
+    		Parameter param = (Parameter) iterator.next();
+    		if (paramName.equals(param.getName())) return param;
+    	}
+    	return null;
+    }
+    
+    /**
+     * Extract the DefAnalyzerEvent from a transition
+     * 
+     * @param transition:	the transition contains the analyzer event
+     * @return			: 	the DefAnalyzerEvent or null if not found
+     */
+    public static DefAnalyzerEvent getDefAnalyzerEvent(Transition transition){
+		Event trigger = transition.getTrigger();
+		if (trigger instanceof DefAnalyzerEvent){
+			DefAnalyzerEvent defanaevent = (DefAnalyzerEvent) trigger;
+			return defanaevent;
+		} 
+		return null;
+    }
+    
     /**
      * Get all the transitions contained in a collection of state machines
      * 
@@ -302,21 +327,21 @@ public class XMIImporter {
      * a list of transitions
      * 
      * @param transitionList:	collection of transitions 
-     * @return				  :	list of the source events
+     * @return				  :	list of the source transitions
      */
-    public static Collection<DefAnalyzerEvent> findSourceEvents(Collection<Transition> transitionList){
+    public static Collection<Transition> findSourceEvents(Collection<Transition> transitionList){
     	if (transitionList == null) return null;
-    	Vector<DefAnalyzerEvent> eventList = new Vector<DefAnalyzerEvent>();
+    	Vector<Transition> eventList = new Vector<Transition>();    	
     	
 		Iterator iterator =  transitionList.iterator();
 		while (iterator.hasNext()) {
 			Transition transition = (Transition) iterator.next();
 			if (isSourceTransition(transition)) {
-				Event trigger = transition.getTrigger();
-				if (trigger instanceof DefAnalyzerEvent){
-					DefAnalyzerEvent defanaevent = (DefAnalyzerEvent) trigger;
-					eventList.add(defanaevent);
-					System.out.println("Adding spec analyzer event" + defanaevent.getName());
+				DefAnalyzerEvent defanaevent = getDefAnalyzerEvent(transition);
+				if (defanaevent!=null){
+					eventList.add(transition);
+					System.out.println("Adding source transition " + transition.getName() 
+							+ " - " + defanaevent.getName());
 				}
 			}
 		}		

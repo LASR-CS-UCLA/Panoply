@@ -151,6 +151,12 @@ public class AnalyzerObjectType implements Serializable {
 		return subType.equals(eventType.subType); 
 	}
 	
+	/**
+	 * Compare 2 types lexical
+	 * 
+	 * @param typ
+	 * @return
+	 */
 	public int compare(AnalyzerObjectType typ){
 		if (typ==null) return 1;	// null is smallest
 		if (type!=null){

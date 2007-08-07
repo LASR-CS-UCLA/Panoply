@@ -31,6 +31,10 @@ public class EnhancedAnalyzerEventList {
 		return eventMap.get(sgeid);
 	}
 	
+	public AnalyzerEvent get(int i){
+		return eventVector.get(i);
+	}
+	
 	public int size(){
 		return eventVector.size();
 	}

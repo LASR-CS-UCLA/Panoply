@@ -7,6 +7,7 @@ import analyzer.event.*;
 import analyzer.log.io.TraceLogger;
 import analyzer.protocoldef.*;
 import org.omg.uml.behavioralelements.statemachines.*;
+import org.omg.uml.foundation.core.Parameter;
 
 public class PanoplyLogProcessor extends LogProcessor {
 	// list of all log descriptor to be analyzed
@@ -328,6 +329,33 @@ public class PanoplyLogProcessor extends LogProcessor {
 		}		
 	}
 	
+	/**
+	 * Check if the events (between execution & definition) are of the same type
+	 * 
+	 * @param anaevent	:		event from execution history
+	 * @param transition:		event from definition
+	 * @return			: 		true if same type
+	 */
+	public static boolean isSameTypeEvent(AnalyzerEvent anaevent, Transition transition){
+		if ((anaevent == null) || (transition==null)) return false;
+		
+		AnalyzerEventType anaeventype = anaevent.getEventType();
+		if (anaeventype == null) return false;
+		String eventtypestr = anaeventype.toString();
+		
+
+		DefAnalyzerEvent defanaevent = XMIImporter.getDefAnalyzerEvent(transition);
+		if (defanaevent==null) return false;
+		Parameter eventtypeparam = XMIImporter.getParameter(defanaevent, 
+				AnalyzerEvent.ANA_EVT_TYPE_COMPONENT_NAME);
+		// eventypeparam should be not null since defanaevent is a DefAnalyzerEvent
+		assert(eventtypeparam!=null);
+		return eventtypestr.equals(eventtypeparam.getDefaultValue());
+	}
+	
+	public static boolean isFullyMatchedEvent(AnalyzerEvent anaevent, Transition transition){
+		return isSameTypeEvent(anaevent, transition);
+	}
 	
 	/**
 	 * Scan state machines (protocol definitions) and match with execution history
@@ -335,7 +363,28 @@ public class PanoplyLogProcessor extends LogProcessor {
 	 * @param stateMachineList:		collection of StateMachine
 	 */
 	public void scanProtocolModel(Collection<StateMachine> stateMachineList){
-		Collection<Transition> transitionList = XMIImporter.getAllTransitions(stateMachineList);
-		XMIImporter.findSourceEvents(transitionList);
+		
+		// find the source transitions from the protocol
+		Collection<Transition> transitionLst = XMIImporter.getAllTransitions(stateMachineList);
+		Collection<Transition> sourceTransitionLst = XMIImporter.findSourceEvents(transitionLst);
+		if (sourceTransitionLst==null) return;
+		
+		// find the source events from the execution history
+		EnhancedAnalyzerEventList sourceEventLst = findSourceEvents();
+		if (sourceEventLst==null) return;
+		
+		// simple matching algorithm
+		// match each source event in the protocol with the souce event in the execution
+		// need to improve later
+		for (int i=0; i<sourceEventLst.size(); i++){
+			AnalyzerEvent anaevent = sourceEventLst.get(i);
+			Iterator iter = sourceTransitionLst.iterator();
+			while (iter.hasNext()){
+				Transition transition = (Transition) iter.next();
+				if (isFullyMatchedEvent(anaevent, transition)){
+					
+				}
+			}
+		}
 	}
 }
