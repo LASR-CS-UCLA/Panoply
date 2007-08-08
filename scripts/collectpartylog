@@ -1,13 +1,29 @@
 #!/bin/sh -v
 
-cd ../../
+partyserver="valve"
 
-trial=`date +%F-%s`
-
-mkdir party-log/$trial
-mv Log party-log/$trial/house
-mv loc1/Log party-log/$trial/room1
-mv loc2/Log party-log/$trial/room2
-mv loc3/Log party-log/$trial/room3
-
-scp -r party-log/$trial valve:~/party-log/
+if [[ -d loc1 ]] ; then
+	if [[ -d loc2 ]] ; then
+		if [[ -d loc3 ]] ; then
+			trial=`date +%F-%H-%M-%S`
+			
+			echo 'Creating directory '"$trial" 
+			mkdir party-log/$trial
+			
+			echo 'Moving party log files to '"$trial" 
+			mv Log party-log/$trial/house
+			mv loc1/Log party-log/$trial/room1
+			mv loc2/Log party-log/$trial/room2
+			mv loc3/Log party-log/$trial/room3
+			
+			echo 'Copying to '"$partyserver"
+			scp -r party-log/$trial $partyserver:~/party-log/
+		else
+			echo "Running script from a wrong directory"
+		fi
+	else
+		echo "Running script from a wrong directory"
+	fi
+else
+	echo "Running script from a wrong directory"
+fi
