@@ -1,7 +1,5 @@
 #!/bin/sh -v
 
-cd
-
 trial=`date +%F-%H-%M-%S`
 user=`hostname -s`
 
