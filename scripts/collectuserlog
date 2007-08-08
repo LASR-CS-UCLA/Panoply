@@ -1,8 +1,8 @@
 #!/bin/sh -v
 
-cd ../
+cd
 
-trial=`date +%F-%s`
+trial=`date +%F-%H-%M-%S`
 user=`hostname -s`
 
 mkdir party-log
