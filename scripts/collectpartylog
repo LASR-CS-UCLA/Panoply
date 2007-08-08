@@ -16,7 +16,7 @@ if [[ -d loc1 ]] ; then
 			mv loc2/Log party-log/$trial/room2
 			mv loc3/Log party-log/$trial/room3
 			
-			echo 'Copying to '"$partyserver"
+			echo 'Copying to  '"$partyserver"
 			scp -r party-log/$trial $partyserver:~/party-log/
 		else
 			echo "Running script from a wrong directory"
