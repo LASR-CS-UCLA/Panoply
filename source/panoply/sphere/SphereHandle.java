@@ -227,7 +227,7 @@ implements Serializable, Runnable {
 						} catch (EOFException eof) {
 							Debug.println("SphereHandle",Debug.WARNING,
 									sphereid.readablename + ":EOFException");
-                            eof.printStackTrace();
+                            //eof.printStackTrace();
 							
 							disconnect();
 							unregister();
@@ -235,7 +235,7 @@ implements Serializable, Runnable {
 						} catch (SocketException se) {
 							Debug.println("SphereHandle",Debug.WARNING,
 									sphereid.readablename +":SocketException");
-                            se.printStackTrace();
+                            //se.printStackTrace();
 							disconnect();
 							unregister();
 							break;
