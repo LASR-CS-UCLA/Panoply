@@ -11,8 +11,11 @@ import analyzer.event.EventParsingException;
 /**
  * @author Nam Nguyen
  * 
- * This specify the precondition object that cause a certain event to happen
- * The state of the precondition is regrading at the time the causality occurs
+ * This wrapper object specify the precondition object that cause a certain event to happen
+ * The state of the precondition is regarding at the time the causality occurs
+ * 
+ * This contain the link to the real condition object by accessing 
+ * member method getConditionObject()
  *
  */
 public class AnalyzerPreConditionObject implements AnalyzerObject{
@@ -113,9 +116,11 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 		comp.setValue(new String[]{COND_OBJ_TYPE_COMPONENT_NAME, getAnalyzerObjectType().toString()});
 		comps.add(comp);
 		
-		comp = new ComponentIndices(COND_OBJ_STATE_COMPONENT_IDX);
-		comp.setValue(getAnalyzerObjectState().getComponentIndices());
-		comps.add(comp);
+		if (getAnalyzerObjectState()!=null){
+			comp = new ComponentIndices(COND_OBJ_STATE_COMPONENT_IDX);
+			comp.setValue(getAnalyzerObjectState().getComponentIndices());
+			comps.add(comp);
+		}
 		
 		return comps;
 	}

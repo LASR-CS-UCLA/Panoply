@@ -51,6 +51,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	public final static String STATE_CLOSE_TAG = "/state";
 	public final static String EVENT_STATE_SELF_ID_TAG = "essid";
 	public final static String EVENT_STATE_LOG_FILE_TAG = "eslf";
+	public final static String EVENT_PRECOND_LEN_TAG = "prelen";
 	
 	public final static String TIMESTAMP_COMPONENT_NAME = "Timestamp";	
 	public final static String ANA_EVT_TYPE_COMPONENT_NAME = "Analyzer Event Type";	
@@ -100,6 +101,39 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 																	PRECONDITION_COMPONENT_IDX				
 															}; 
 
+	/*
+	 * Event Status code
+	 * 
+	 */
+   public final static int EVENTSTATUS_FIRSTENTRY = -1;
+   public final static int EVENTSTATUS_UNDEFINED = -1;
+   public final static int EVENTSTATUS_SENDING = 0;
+   public final static int EVENTSTATUS_SENT = 1;
+   public final static int EVENTSTATUS_RECVING = 2;
+   public final static int EVENTSTATUS_RECVED = 3;
+   public final static int EVENTSTATUS_PROCESSING = 4;
+   public final static int EVENTSTATUS_PROCESSED = 5;
+   public final static int EVENTSTATUS_QUEUEING = 6;
+   public final static int EVENTSTATUS_QUEUED = 7;
+   public final static int EVENTSTATUS_CREATING = 8;
+   public final static int EVENTSTATUS_CREATED = 9;
+   public final static int EVENTSTATUS_IGNORE = 10;
+   public final static String[] EVENTSTATUS_STR ={
+	   										"UNDEFINED",
+	   										"SENDING",
+	   										"SENT",
+	   										"RECEIVING",
+	   										"RECEIVED",
+	   										"PROCESSING",
+	   										"PROCESSED",
+	   										"QUEUEING",
+	   										"QUEUED",
+	   										"CREATING",
+	   										"CREATED",
+	   										"IGNORED"
+   											};
+	
+	
 	/**
 	 * @return the index of all components of the events
 	 */
@@ -284,6 +318,8 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	// preCondEventByUserDefID cannot be null
 	protected Vector<AnalyzerPreConditionObject> preCondEventByUserDefID = new Vector<AnalyzerPreConditionObject>();
 	protected Vector<AnalyzerPreConditionObject> postCondEventByUserDefID = new Vector<AnalyzerPreConditionObject>();
+	protected int preCondLength = -1;
+	protected int postCondLength = -1;
 	
 	Object eventContent = null;
 
@@ -298,39 +334,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
     AnalyzerObject appObject = null;
     LogFragmentDescriptor logFragmentDescriptor = null;	// which file fragment contains this event?
 	
-	/*
-	 * Event Status code
-	 * 
-	 */
-   public final static int EVENTSTATUS_FIRSTENTRY = -1;
-   public final static int EVENTSTATUS_UNDEFINED = -1;
-   public final static int EVENTSTATUS_SENDING = 0;
-   public final static int EVENTSTATUS_SENT = 1;
-   public final static int EVENTSTATUS_RECVING = 2;
-   public final static int EVENTSTATUS_RECVED = 3;
-   public final static int EVENTSTATUS_PROCESSING = 4;
-   public final static int EVENTSTATUS_PROCESSED = 5;
-   public final static int EVENTSTATUS_QUEUEING = 6;
-   public final static int EVENTSTATUS_QUEUED = 7;
-   public final static int EVENTSTATUS_CREATING = 8;
-   public final static int EVENTSTATUS_CREATED = 9;
-   public final static int EVENTSTATUS_IGNORE = 10;
-   public final static String[] EVENTSTATUS_STR ={
-	   										"UNDEFINED",
-	   										"SENDING",
-	   										"SENT",
-	   										"RECEIVING",
-	   										"RECEIVED",
-	   										"PROCESSING",
-	   										"PROCESSED",
-	   										"QUEUEING",
-	   										"QUEUED",
-	   										"CREATING",
-	   										"CREATED",
-	   										"IGNORED"
-   											};
-   
-	
+   	
 	/*
 	 * dummy Constructor
 	 */
@@ -549,6 +553,10 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		return preCondEventByUserDefID;
 	}
 	
+	public Vector<AnalyzerPreConditionObject> getPostCondEventList(){
+		return postCondEventByUserDefID;
+	}
+	
 	/*
 	 * 
 	 * Specified the panoly event that trigger this panoply event
@@ -582,9 +590,9 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 			return;
 		}
 
-		AnalyzerPreConditionObject postcond = new AnalyzerPreConditionObject(postcondobj);
+		AnalyzerPreConditionObject postcondwrapper = new AnalyzerPreConditionObject(postcondobj);
 		
-		postCondEventByUserDefID.add(postcond);		
+		postCondEventByUserDefID.add(postcondwrapper);		
 	}
 	
 	public boolean isContainedPreCond(){
@@ -593,6 +601,39 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	
 	public boolean isContainedPostCond(){
 		return (postCondEventByUserDefID!=null) && (postCondEventByUserDefID.size()>0);
+	}
+	
+	public void setPreCondLength(int newLength){
+		preCondLength = newLength;
+	}
+	
+	public int getPreCondLength(){
+		return preCondLength;
+	}
+	
+	public void setPostCondLength(int newLength){
+		postCondLength = newLength;
+	}
+	
+	public int getPostCondLength(){
+		return postCondLength;
+	}
+	
+	/**
+	 * Get the postCondWrapper object that contains the real postcondobj
+	 * 
+	 * @param postcondobj:		the real postcondobj
+	 * @return				: null if not found
+	 */
+	public AnalyzerPreConditionObject getPostCondWrapperFor(AnalyzerObject postcondobj){
+		if ((postcondobj==null) || (postCondEventByUserDefID!=null)
+				|| (postCondEventByUserDefID.size()>0)) return null;
+		
+		for (int i=0; i<postCondEventByUserDefID.size(); i++){
+			AnalyzerPreConditionObject postcondwrapper = postCondEventByUserDefID.get(i);
+			if (postcondwrapper.getConditionObject()==postcondobj) return postcondwrapper;
+		}
+		return null;
 	}
 	
 	public boolean subMatch(AnalyzerEvent e){
@@ -714,6 +755,11 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		sb.append(SELF_GEN_EVENT_ID_TAG);
 		sb.append(EVENT_SEPERATOR_TOKEN);
 		sb.append(selfGenEventID);
+		sb.append(EVENT_SEPERATOR_TOKEN);
+		
+		sb.append(EVENT_PRECOND_LEN_TAG);
+		sb.append(EVENT_SEPERATOR_TOKEN);
+		sb.append(preCondLength);
 		sb.append(EVENT_SEPERATOR_TOKEN);
 		
 		for (int i=0; i<preCondEventByUserDefID.size(); i++) {

@@ -1,14 +1,21 @@
-package panoply.apps.analyzer.GUI;
+package panoply.apps.analyzer.GUI.Panel.SearchResult;
 
 import javax.swing.*;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeModel;
+import panoply.apps.analyzer.GUI.AnalyzerViewer;
 import java.awt.*;
 import java.util.*;
 import analyzer.*;
 import analyzer.event.*;
 import analyzer.utils.ToStringWrapper;
 
+/**
+ * @author Nam Nguyen
+ * 
+ * Display the object by types
+ *
+ */
 public class ObjectTypePanel extends JPanel {
 	/**
 	 * 
@@ -30,7 +37,7 @@ public class ObjectTypePanel extends JPanel {
 		add(objectTypeTreeScrollPane);
 	}
 
-	public void updateObjectTypeTree(
+	public void setObjectTypeTree(
 			AnalyzerObjectTypeHashMap<HashSet<String>> objectTypeMap) {
 		DefaultTreeModel treeModel = (DefaultTreeModel) objectTypeTree.getModel();
 		DefaultMutableTreeNode topNode;

@@ -25,10 +25,13 @@ public class PanoplyLogProcessor extends LogProcessor {
 	}
 
 	/**
+	 * reset and process new data from desList
+	 * 
 	 * @param desList: list of files
-	 * process all logs in the desList
 	 */
-	public void update(PanoplyLogDescriptorList desList) {
+	public void processLog(PanoplyLogDescriptorList desList) {
+		super.reset();
+		
 		if (desList == null)
 			return;
 		Vector<PanoplyLogDescriptor> logDesVector = desList.toVector();
@@ -94,6 +97,52 @@ public class PanoplyLogProcessor extends LogProcessor {
 			if (selfgenID.equals(blacklist.get(i).getSelfGeneratedEventID())) return true;
 		}
 		return false;
+	}
+	
+	/**
+	 * Find all events that matched the mask
+	 * 
+	 * @param mask		:			the mask
+	 * @param sortOption:			the sort option
+	 * @return	: 	vector of all found events
+	 */
+	public Vector<AnalyzerEvent> findEvent(AnalyzerEventMask mask, int sortOption){
+		return findEvent(this.getLogDescriptorList(), mask, sortOption);
+	}
+	
+	/**
+	 * Find all events that matched the mask
+	 * 
+	 * @param logDescriptorList:	the list contains all events
+	 * @param mask				:	the mask
+	 * @return					: 	vector of all found events
+	 */
+	public static Vector<AnalyzerEvent> findEvent(
+			Vector<PanoplyLogDescriptor> logDescriptorList,
+			AnalyzerEventMask mask,
+			int sortOption){
+		if (logDescriptorList == null) return null;
+		
+		Vector<AnalyzerEvent> matchedEventList = new Vector<AnalyzerEvent>();
+		
+		for (int i = 0; i < logDescriptorList.size(); i++) {
+			PanoplyLogDescriptor ld = logDescriptorList.get(i);
+			for (int j = 0; j < ld.getFragmentCount(); j++){
+				PanoplyLogFragmentDescriptor lfd = ld.getFragmentAt(j);
+				EnhancedAnalyzerEventList enhancedeventlist = (EnhancedAnalyzerEventList) lfd.getUserContent();
+				Vector<AnalyzerEvent> allEventList = enhancedeventlist.getEventVector();
+				for (int k=0; k<allEventList.size(); k++){
+					AnalyzerEvent event = allEventList.get(k);
+					if (mask.isMatched(event)) {
+						AnalyzerEventMask.addEventToASortedList(
+								matchedEventList, event, sortOption);
+					}
+				}	// eventList
+			}	// ld: PanoplyLogDescriptor
+		}	// logDescriptorList
+		
+		if (matchedEventList.size()==0) return null;
+		return matchedEventList;
 	}
 	
 	/**
@@ -192,7 +241,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 	}
 	
 	/**
-	 * Find and trace 1 level (setup link to immediate) preconditional events 
+	 * Find and trace 1 level (immediate event) and setup 2 way links for preconditional events 
 	 * of an event A
 	 *  
 	 * @param event					: the event A
@@ -216,7 +265,11 @@ public class PanoplyLogProcessor extends LogProcessor {
 				// haven't trace this condition yet, so
 				// trace it now using the object state in the anaprecondobj
 				anaobj = findEvent(anaprecondobj, blacklist, missingconditionobject);
-				if (anaobj!=null) anaprecondobj.setConditionObject(anaobj);
+				
+				if (anaobj!=null) {
+					// set the link to the precondition object we just found
+					anaprecondobj.setConditionObject(anaobj);
+				}
 			}
 			if (anaobj==null){
 				// TODO: Do something if can't find the precondobj ??? Possibly
@@ -224,9 +277,13 @@ public class PanoplyLogProcessor extends LogProcessor {
 				System.out.println("Can't find anything for " + anaprecondobj.toLogString());
 			} else {
 				if (anaobj instanceof PanoplyAnalyzerEvent){
-					
-					eventlist.add((PanoplyAnalyzerEvent) anaobj);
-					((PanoplyAnalyzerEvent) anaobj).addPostCondEvent(event);
+					PanoplyAnalyzerEvent precondobj = (PanoplyAnalyzerEvent) anaobj;
+					eventlist.add(precondobj);
+					// check if the precondobj has the postcond link to this event
+					if (precondobj.getPostCondWrapperFor(event)==null){
+						// not yet, so added in
+						precondobj.addPostCondEvent(event);
+					}
 				}
 			}
 		}
@@ -279,6 +336,125 @@ public class PanoplyLogProcessor extends LogProcessor {
 			traceImmediatePreCondEvent((PanoplyAnalyzerEvent) eventlst.get(i), 
 					null, missingconditionobject);
 		}		
+	}
+	
+	public void updatePreCondCausalLength(){
+		AnalyzerEventMask mask = new AnalyzerEventMask();
+		// find all the source nodes (no pre condition)
+		mask.setIncludePreCond(AnalyzerEventMask.OPTION_NO);	
+		Vector<AnalyzerEvent> sourceEventList = findEvent(mask, AnalyzerEventMask.SORT_OPTION_DES);
+		for (int i=0; i<sourceEventList.size(); i++){
+			AnalyzerEvent event = sourceEventList.get(i);
+			event.setPreCondLength(0);
+		}
+		
+		// kind of breadth-first-search
+		for (;sourceEventList.size()>0;){
+			for (int i=0; i<sourceEventList.size(); i++){
+				AnalyzerEvent event = sourceEventList.get(i);
+				Vector<AnalyzerPreConditionObject> postCondObjList = event.getPostCondEventList();
+				testAndSetPreCondLength(postCondObjList, sourceEventList);
+			}	// for		
+
+			// remove done event in the endEventList
+			for (int i=0; i<sourceEventList.size(); ){
+				AnalyzerEvent event = sourceEventList.get(i);
+				if (isAllParentUpdatedPreCondLength(event)){
+					sourceEventList.remove(i);
+				} else i++;
+			}	// for
+		}
+	} // public
+	
+
+	/**
+	 * Test if the precondition length of all condObj in condEventList can be determined,
+	 * if so, set it and add it to sourceEventList
+	 * 
+	 * @param condEventList
+	 * @param sourceEventList
+	 */
+	public static void testAndSetPreCondLength(
+			Vector<AnalyzerPreConditionObject> condEventList,
+			Vector<AnalyzerEvent> sourceEventList){
+		if ((condEventList==null) || (condEventList.size()==0)) return;
+		 
+		for (int i=0; i<condEventList.size(); i++){
+			// get the postcondition object
+			AnalyzerPreConditionObject wrapperObject = condEventList.get(i);
+			AnalyzerObject realObject = wrapperObject.getConditionObject();
+			// make sure it is an analyzer event
+			if ((realObject!=null) && (realObject instanceof AnalyzerEvent)){
+				AnalyzerEvent postAnaEvent = (AnalyzerEvent) realObject;
+				if (testAndSetPreCondLength(postAnaEvent)){	
+					// new event is determined for length
+					// so add it in
+					sourceEventList.add(postAnaEvent);
+				}  // if
+			}	// if
+		}	// for
+	}
+	
+	/**
+	 * Test if the precondition length of an event can be determined,
+	 * if so, set it to the found value and return true;
+	 * Otherwise return false
+	 * 
+	 * @param event:	the event to be determined for the length
+	 * @return
+	 */
+	public static boolean testAndSetPreCondLength(AnalyzerEvent event){
+		if (event.getPreCondLength()<0){
+			Vector<AnalyzerPreConditionObject> preCondObjList = event.getPreCondEventList();
+			if (preCondObjList==null) {
+				// i'm the first one in the link since i have to precondition
+				// so set my length to 0
+				event.setPreCondLength(0);
+				return true;
+			}
+			int maxParentLength = 0;
+			for (int i=0; i<preCondObjList.size(); i++){
+				AnalyzerPreConditionObject wrapperObject = preCondObjList.get(i);
+				AnalyzerObject realObject = wrapperObject.getConditionObject();
+				if ((realObject!=null) && (realObject instanceof AnalyzerEvent)){
+					int parentLength = ((AnalyzerEvent) realObject).getPreCondLength();
+					if (parentLength < 0) {
+						// i have a parent with no length so i can't determine my length now
+						return false;		 
+					}
+					if (parentLength > maxParentLength) maxParentLength = parentLength;
+				}
+			}
+			// my length will be the max of my parent length plus 1
+			event.setPreCondLength(maxParentLength+1);
+			return true;
+		} else return false;
+	}
+	
+	/**
+	 * Check to see if all parents of an event update the PreConditionLength yet 
+	 * @param event
+	 * @return
+	 */
+	public static boolean isAllParentUpdatedPreCondLength(AnalyzerEvent event){
+		Vector<AnalyzerPreConditionObject> postCondObjList = event.getPostCondEventList();
+		// if no post condition, preconditon calculation is done
+		if ((postCondObjList==null) || (postCondObjList.size()==0)) return true;
+		
+		for (int i=0; i<postCondObjList.size(); i++){
+			// get the postcondition object
+			AnalyzerPreConditionObject wrapperObject = postCondObjList.get(i);
+			AnalyzerObject realObject = wrapperObject.getConditionObject();
+			// make sure it is an analyzer event
+			if ((realObject!=null) && (realObject instanceof AnalyzerEvent)){
+				if (((AnalyzerEvent)realObject).getPreCondLength()<0){
+					// one parent not calculated yet, still need it
+					return false;
+				}
+			}
+		}
+		// every parent is calculated, no need it anymore
+		return true;
 	}
 	
 	/**

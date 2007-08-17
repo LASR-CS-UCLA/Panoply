@@ -1,14 +1,21 @@
-package panoply.apps.analyzer.GUI;
+package panoply.apps.analyzer.GUI.Panel.SearchResult;
 
 import javax.swing.*;
 import javax.swing.event.*;
 import javax.swing.tree.*;
+import panoply.apps.analyzer.GUI.AnalyzerViewer;
 import java.awt.*;
 
 import analyzer.event.*;
 import analyzer.utils.ToStringWrapper;
 
 
+/**
+ * @author Nam Nguyen
+ * 
+ * Base class for EventTreePanel
+ *
+ */
 public class TreePanel extends JPanel implements TreeSelectionListener{
 	JTree tree = null;
 	AnalyzerViewer parentDialog = null;		// back pointer to the parent dialog
@@ -49,5 +56,9 @@ public class TreePanel extends JPanel implements TreeSelectionListener{
 		if (e.getSource() == tree) {
 			treeSelectionChanged(e.getPath());
 		}
+	}
+	
+	public JTree getTree(){
+		return tree;
 	}
 }

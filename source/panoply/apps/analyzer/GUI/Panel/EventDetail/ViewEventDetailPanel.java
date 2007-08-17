@@ -1,4 +1,4 @@
-package panoply.apps.analyzer.GUI.EventDetail;
+package panoply.apps.analyzer.GUI.Panel.EventDetail;
 
 import java.awt.GridBagConstraints;
 import java.awt.event.*;

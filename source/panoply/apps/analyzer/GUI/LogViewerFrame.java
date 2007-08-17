@@ -28,28 +28,24 @@ public class LogViewerFrame extends JFrame implements ItemListener {
 	 * 
 	 */
 	private static final long serialVersionUID = 4372724351576363462L;
-	//static String CHANGE_LOG_DIR_CMD = "ChangeLogDirCmd";
-	//static String ADD_LOG_FILE_CMD = "AddLogFileCmd";
-	//static String ADD_LOG_FRAGMENT_CMD = "AddLogFragCmd";
-	//static String REMOVE_SELECTED_LOG_CMD = "RemoveSelectedLogCmd";
-	//static String ANALYZE_SELECTED_LOG_CMD = "AnalyzeSelectedLogCmd";
 	static String SELECTED_LOG_FILE_ROOT_NODE = "Selected Log";
 	static String ModuleName = "LogViewerFrame";
 	static String frameName = "Log Viewer";
-	String logDirName = "";
-	File logDirFile;
 	static int logDirButtonX = 10;
 	static int logDirButtonY = 10;
 	static int logDirButtonW = 150;
 	static int logDirButtonH = 25;
+
+	AnalyzerViewer analyzerDialog = null;
+	String logDirName = "";
+	File logDirFile;
 	JTextField logDirTextField;
 	JFileChooser logDirFileDialog;
 	JList logFileWrapperList;
 	PanoplyLogDescriptorList logDescriptorList = null;
 	JList logFragmentWrapperList;
 	JTextArea logDescriptorTextArea;
-	//JButton logDirChangeButton, logDirRefreshButton, addLogFileButton, addLogFragmentButton, removeSelectedLogButton,
-	// 		analyzeLogButton;
+	
 	String[] buttonTitle = {"Change Dir", 
 							"Refresh", 
 							"Select All",
@@ -66,7 +62,6 @@ public class LogViewerFrame extends JFrame implements ItemListener {
 								"RemoveSelectedLogCmd",
 								"AnalyzeSelectedLogCmd"
 							};
-
 	JButton[] button = new JButton[buttonTitle.length];
 	
 	JCheckBox checkSubDir = null;
@@ -161,6 +156,8 @@ public class LogViewerFrame extends JFrame implements ItemListener {
 		add(selectedLogTreeScrollPane);
 		selectedLogDescriptorList = new PanoplyLogDescriptorList();
 		repaint();
+
+		analyzerDialog = new AnalyzerViewer(this, true);
 	}
 
 	public void changeLogDirCommand(ActionEvent event) {
@@ -402,11 +399,15 @@ public class LogViewerFrame extends JFrame implements ItemListener {
 		// set busy cursor
 		Cursor oldCursor = getCursor();
 		setCursor(new Cursor(Cursor.WAIT_CURSOR));
-		AnalyzerViewer analyzerDialog = new AnalyzerViewer(this, true);
+		
 		// analyzed them
+		analyzerDialog.setLogDescriptorList(new PanoplyLogDescriptorList());
+		analyzerDialog.repaint();
+		
 		analyzerDialog.setLogDescriptorList(selectedLogDescriptorList);
 		// normal cursor
 		setCursor(oldCursor);
+		analyzerDialog.repaint();
 		analyzerDialog.setVisible(true);
 		// System.gc();
 	}

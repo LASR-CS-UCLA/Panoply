@@ -3,7 +3,6 @@ package panoply.apps.analyzer.GUI;
 import java.awt.Component;
 import java.awt.Dimension;
 import javax.swing.*;
-import javax.swing.filechooser.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.util.*;
@@ -13,7 +12,15 @@ import analyzer.event.*;
 import analyzer.protocoldef.XMIImporter;
 import analyzer.utils.*;
 import panoply.apps.analyzer.*;
-import panoply.apps.analyzer.GUI.EventDetail.*;
+import panoply.apps.analyzer.GUI.Panel.SearchPanel;
+import panoply.apps.analyzer.GUI.Panel.CommandPanel;
+import panoply.apps.analyzer.GUI.Panel.EventDetail.ViewEventDetailPanel;
+import panoply.apps.analyzer.GUI.Panel.SearchResult.EventInstancePanel;
+import panoply.apps.analyzer.GUI.Panel.SearchResult.EventTracePanel;
+import panoply.apps.analyzer.GUI.Panel.SearchResult.EventTreePanel;
+import panoply.apps.analyzer.GUI.Panel.SearchResult.EventTypePanel;
+import panoply.apps.analyzer.GUI.Panel.SearchResult.ObjectTypePanel;
+import panoply.apps.analyzer.GUI.Panel.SearchResult.TreePanel;
 
 /**
  * @author Nam Nguyen
@@ -26,6 +33,7 @@ import panoply.apps.analyzer.GUI.EventDetail.*;
  * 
  */
 public class AnalyzerViewer extends JDialog {
+	static String dialogName = "Analyzer Viewer";
 	PanoplyLogProcessor logProcessor = null;	// main processor, to capture object & event sumary of log files
 
 	XMIImporter xmiImporter = new XMIImporter();
@@ -34,8 +42,9 @@ public class AnalyzerViewer extends JDialog {
 	private PanoplyLogDescriptorList selectedLogDescriptorList = null;	// description of log/ fragment files anlyzed
 	
 	JTabbedPane statTabbedPane = null;
+	CommandPanel commandPanel = null;
 	SearchPanel searchPanel = null;
-	LogTreePanel logTreePanel = null;			// description of log/ fragment files anlyzed (view box - displayed)
+	TreePanel logTreePanel = null;			// description of log/ fragment files anlyzed (view box - displayed)
 	ObjectTypePanel objectTypePanel = null;		// tab pannel of object view of the analyzed files
 	EventTypePanel eventTypePanel = null;		// tab pannel of event type view of the analyzed files
 	
@@ -55,8 +64,9 @@ public class AnalyzerViewer extends JDialog {
 
 	public AnalyzerViewer(Frame owner, boolean modal) {
 		super(owner, modal);
+		this.setTitle(dialogName);
 		
-		setPreferredSize(new Dimension(1300, 900));
+		setPreferredSize(new Dimension(1300, 1000));
 		// setLayout(new BorderLayout());
 		setLayout(null);
 		pack();
@@ -67,17 +77,28 @@ public class AnalyzerViewer extends JDialog {
 		statTabbedPane.setBounds(selectedLogTreeScrollPaneX,
 				selectedLogTreeScrollPaneY, 500, 400);
 		add(statTabbedPane);
-		logTreePanel = new LogTreePanel(this);
+		logTreePanel = new TreePanel(this, Constant.EMPTY_SELECTED_LOG_FILE_ROOT_NODE);
 		statTabbedPane.addTab("Log Tree", logTreePanel);
 		objectTypePanel = new ObjectTypePanel(this);
 		statTabbedPane.addTab("Object Type", objectTypePanel);
 		eventTypePanel = new EventTypePanel(this);
 		statTabbedPane.addTab("Event Type", eventTypePanel);
 		
-		searchPanel = new SearchPanel(this);
+		commandPanel = new CommandPanel(this);		
+		commandPanel.setBounds(statTabbedPane.getX()+statTabbedPane.getWidth() + 20,
+				statTabbedPane.getY(), 700, 60);
+		commandPanel.setBorder(
+	            BorderFactory.createCompoundBorder(
+	                    BorderFactory.createCompoundBorder(
+	                                    BorderFactory.createTitledBorder("Command"),
+	                                    BorderFactory.createEmptyBorder(5,5,5,5)),
+	                                    commandPanel.getBorder()));
+	    add(commandPanel);
 		
+		
+		searchPanel = new SearchPanel(this);		
 		searchPanel.setBounds(statTabbedPane.getX()+statTabbedPane.getWidth() + 20,
-				statTabbedPane.getY(), 700, 470);
+				commandPanel.getY() + commandPanel.getHeight() + 5, 700, 410);
 		searchPanel.setBorder(
 	            BorderFactory.createCompoundBorder(
 	                    BorderFactory.createCompoundBorder(
@@ -149,10 +170,17 @@ public class AnalyzerViewer extends JDialog {
 	 * log/fragment files: read and sort by object/event views.
 	 */
 	public void setLogDescriptorList(PanoplyLogDescriptorList desList) {
+		// clean up the interface
+		statusTextArea.setText("");
+		while (statTabbedPane.getTabCount()>3){
+			statTabbedPane.removeTabAt(3);
+		}
+		System.gc();
+		
 		selectedLogDescriptorList = desList;
 		
 		// update the tree listing the log files to be analyzed
-		LogViewerFrame.updateSelectedLogTree(desList, logTreePanel.tree);
+		LogViewerFrame.updateSelectedLogTree(desList, logTreePanel.getTree());		
 		
 		logProcessor = new PanoplyLogProcessor();
 		// processed the log files in the desList
@@ -165,9 +193,9 @@ public class AnalyzerViewer extends JDialog {
 	 * @param desList: files to be analyzed
 	 */
 	public void updateLogProcessor(PanoplyLogDescriptorList desList) {
-		logProcessor.update(desList);
-		objectTypePanel.updateObjectTypeTree(logProcessor.getObjectTypeMap());
-		eventTypePanel.updateEventTypeTree(logProcessor.getEventTypeMap());
+		logProcessor.processLog(desList);
+		objectTypePanel.setObjectTypeTree(logProcessor.getObjectTypeMap());
+		eventTypePanel.setEventTypeTree(logProcessor.getEventTypeMap());
 	}
 	
 	public void printStatus(String status){
@@ -190,11 +218,20 @@ public class AnalyzerViewer extends JDialog {
 		viewEventDetailPanel.updateFromEvent(anaevent);
 	}
 	
-	public void searchEvent(AnalyzerEventMask eventmask){
+	/**
+	 * Find all events satisfied the mask and create a new tab
+	 * to show the results, called from the SearchPanel (when user
+	 * click on the search button)
+	 * 
+	 * @param eventmask:	the mask to find the event
+	 * @param sortOption:	option to sort (see EventInstancePanel)
+	 */
+	public void searchEvent(AnalyzerEventMask eventmask, int sortOption){
 		EventInstancePanel eventinstancepanel = new EventInstancePanel(this);
 		statTabbedPane.addTab("", eventinstancepanel);
 		statTabbedPane.setTabComponentAt(statTabbedPane.getTabCount()-1, new ButtonTabComponent("Search", this, eventinstancepanel));
-		eventinstancepanel.updateEventInstanceTree(logProcessor.getLogDescriptorList(), eventmask);	
+		eventinstancepanel.updateEventInstanceTree(logProcessor.getLogDescriptorList(), 
+				eventmask, sortOption);	
 		statTabbedPane.setSelectedComponent(eventinstancepanel);
 	}
 	
@@ -203,6 +240,8 @@ public class AnalyzerViewer extends JDialog {
 			Component selectedpanel = statTabbedPane.getSelectedComponent();
 			if (selectedpanel instanceof EventTreePanel){
 				((EventTreePanel) selectedpanel).actionPerformed(e);
+			} else {
+				System.out.println(Constant.ERROR_MSG_NO_EVENT_SELECT_TO_TRACE);
 			}
 		}
 	}
@@ -235,14 +274,21 @@ public class AnalyzerViewer extends JDialog {
 
 		EventTracePanel eventtracepanel = new EventTracePanel(this);
 		statTabbedPane.addTab("", eventtracepanel);
-		statTabbedPane.setTabComponentAt(statTabbedPane.getTabCount()-1, new ButtonTabComponent("Trace", this, eventtracepanel));
+		statTabbedPane.setTabComponentAt(statTabbedPane.getTabCount()-1, new ButtonTabComponent("TraceToOrig", this, eventtracepanel));
 		eventtracepanel.updateEventInstanceTree(anaevent);
 		statTabbedPane.setSelectedComponent(eventtracepanel);
 	}
 	
+	/**
+	 * Trace and establish all link for pre/post conditions for all events
+	 * 
+	 */
 	public void traceAllEvent(){
 		Vector<AnalyzerPreConditionObject> missingconditionobject = new Vector<AnalyzerPreConditionObject>();
+		
 		logProcessor.traceImmPreCondEvent(missingconditionobject);
+		logProcessor.updatePreCondCausalLength();		
+		
 		printlnStatus("Precondition list ** START **");
 		if (missingconditionobject.size()>0){
 			printlnStatus("Missing these condition object:");
@@ -251,13 +297,7 @@ public class AnalyzerViewer extends JDialog {
 				printlnStatus();
 			}
 		}
-		printlnStatus("Precondition list ** END **");
-		
-		EventTraceAllPanel eventtraceallpanel = new EventTraceAllPanel(this);
-		statTabbedPane.addTab("", eventtraceallpanel);
-		statTabbedPane.setTabComponentAt(statTabbedPane.getTabCount()-1, new ButtonTabComponent("TraceAll", this, eventtraceallpanel));
-		eventtraceallpanel.updateEventTree(logProcessor.getLogDescriptorList());
-		statTabbedPane.setSelectedComponent(eventtraceallpanel);
+		printlnStatus("Precondition list ** END **");		
 	}
 	
 	public void loadSpecFile(){

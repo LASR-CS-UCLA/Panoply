@@ -1,21 +1,19 @@
-package panoply.apps.analyzer.GUI;
+package panoply.apps.analyzer.GUI.Panel.SearchResult;
 
-import javax.swing.*;
-import javax.swing.event.*;
-import javax.swing.plaf.basic.BasicButtonUI;
 import javax.swing.tree.*;
-import java.awt.*;
 import java.awt.event.*;
 
-import analyzer.event.*;
 import analyzer.utils.ToStringWrapper;
 import panoply.apps.analyzer.*;
-import analyzer.log.*;
+import panoply.apps.analyzer.GUI.AnalyzerViewer;
+import panoply.apps.analyzer.GUI.Constant;
 
 /**
  * @author Nam Nguyen
  * 
- * Panel to diplay tree of events
+ * Panel to diplay tree of events (based class for EventInstancePanel, 
+ * EventTracePanel & EventTypePanel  and other
+ * tree type panel
  *
  */
 public class EventTreePanel extends TreePanel implements ActionListener, MouseListener{

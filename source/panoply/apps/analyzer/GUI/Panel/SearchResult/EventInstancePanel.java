@@ -1,7 +1,8 @@
-package panoply.apps.analyzer.GUI;
+package panoply.apps.analyzer.GUI.Panel.SearchResult;
 
 import javax.swing.tree.*;
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.GUI.AnalyzerViewer;
 import java.util.*;
 import analyzer.event.*;
 import analyzer.utils.ToStringWrapper;
@@ -10,7 +11,7 @@ import analyzer.utils.ToStringWrapper;
 /**
  * @author Nam Nguyen
  * 
- * Display events by log files
+ * Display events by log files (display result of searching)
  *
  */
 public class EventInstancePanel extends EventTreePanel{
@@ -19,6 +20,7 @@ public class EventInstancePanel extends EventTreePanel{
 	 * 
 	 */
 	private static final long serialVersionUID = 6081317478015322106L;
+	
 	long totalEventNumber = 0;
 	long totalFragments = 0;
 
@@ -35,7 +37,8 @@ public class EventInstancePanel extends EventTreePanel{
 	 */
 	public void updateEventInstanceTree(
 			Vector<PanoplyLogDescriptor> logDescriptorList,
-			AnalyzerEventMask mask) {
+			AnalyzerEventMask mask,
+			int sortOption) {
 		DefaultTreeModel treeModel = (DefaultTreeModel) tree.getModel();
 		DefaultMutableTreeNode topNode;
 		// empty map?
@@ -44,6 +47,59 @@ public class EventInstancePanel extends EventTreePanel{
 			treeModel.setRoot(topNode);
 			return;
 		}
+		
+		switch (sortOption){
+		case AnalyzerEventMask.SORT_OPTION_DES: 
+			updateEventInstanceTreeByDescriptor(logDescriptorList, mask);
+			break;
+		case AnalyzerEventMask.SORT_OPTION_PRECOND_LEN:
+			updateEventInstanceTreeByCausalLength(logDescriptorList, mask, sortOption);
+			break;
+		}
+	}
+	
+	/**
+	 * Update the Panel to display all events match the mask and
+	 * sort
+	 * 
+	 * @param logDescriptorList:	not null and size > 0
+	 * @param mask				:	the mask
+	 */
+	protected void updateEventInstanceTreeByCausalLength(
+			Vector<PanoplyLogDescriptor> logDescriptorList,
+			AnalyzerEventMask mask,
+			int sortOption){
+		Vector<AnalyzerEvent> matchedEventList = PanoplyLogProcessor.findEvent(
+				logDescriptorList, mask, sortOption);
+
+		DefaultTreeModel treeModel = (DefaultTreeModel) tree.getModel();
+		DefaultMutableTreeNode topNode;
+		
+		topNode = new DefaultMutableTreeNode(matchedEventList.size() + " events");
+		treeModel.setRoot(topNode);
+		
+		// add each event
+		for (int i = 0; i < matchedEventList.size(); i++) {
+			AnalyzerEvent event = matchedEventList.get(i);
+			DefaultMutableTreeNode childnode = new DefaultMutableTreeNode(
+					new ToStringWrapper(event.getEventTitle(),event));
+			treeModel.insertNodeInto(childnode, topNode, topNode.getChildCount());			
+		}
+		treeModel.reload();
+	}
+	
+	/**
+	 * Update the Panel to display all events match the mask and
+	 * sort by log descriptor
+	 * 
+	 * @param logDescriptorList:	not null and size > 0
+	 * @param mask				:	the mask
+	 */
+	protected void updateEventInstanceTreeByDescriptor(
+			Vector<PanoplyLogDescriptor> logDescriptorList,
+			AnalyzerEventMask mask){
+		DefaultTreeModel treeModel = (DefaultTreeModel) tree.getModel();
+		DefaultMutableTreeNode topNode;
 		
 		topNode = new DefaultMutableTreeNode();
 		treeModel.setRoot(topNode);

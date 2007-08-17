@@ -1,8 +1,9 @@
-package panoply.apps.analyzer.GUI;
+package panoply.apps.analyzer.GUI.Panel.SearchResult;
 
 import javax.swing.*;
 import javax.swing.event.*;
 import javax.swing.tree.*;
+import panoply.apps.analyzer.GUI.AnalyzerViewer;
 import java.awt.*;
 import java.util.*;
 import analyzer.*;
@@ -26,7 +27,7 @@ public class EventTypePanel extends EventTreePanel {
 		super(parentdialog);
 	}
 
-	public void updateEventTypeTree(
+	public void setEventTypeTree(
 			AnalyzerEventTypeHashMap<Vector<AnalyzerEvent>> eventTypeMap) {
 		DefaultTreeModel treeModel = (DefaultTreeModel) tree.getModel();
 		DefaultMutableTreeNode topNode;

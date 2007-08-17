@@ -1,4 +1,4 @@
-package panoply.apps.analyzer.GUI;
+package panoply.apps.analyzer.GUI.Panel.SearchResult;
 
 import javax.swing.*;
 import javax.swing.tree.*;
@@ -8,6 +8,7 @@ import java.util.*;
 import java.awt.event.*;
 
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.GUI.AnalyzerViewer;
 import analyzer.*;
 import analyzer.event.*;
 import analyzer.utils.ToStringWrapper;
@@ -15,6 +16,8 @@ import analyzer.utils.ToStringWrapper;
 /**
 /**
  * @author Nam Nguyen
+ * 
+ * Display trace of an event as links to the original path (in tree form)
  *
  */
 public class EventTracePanel extends EventTreePanel{

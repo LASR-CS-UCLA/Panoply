@@ -8,7 +8,7 @@ public final class PanoplyPreferenceTag {
 	
 	public final static String COLLECTED_LOG_DIR_STRING = "CollectedLogDir";
 	public final static String DEFAULT_COLLECTED_LOG_DIR = "LogCenter";
-	public final static String DEFAULT_LOG_ANALYZER_DIR = "./party-log/2007-03-20-1174420639";
+	public final static String DEFAULT_LOG_ANALYZER_DIR = "/home/panoply/party-log/";
 	
 	public final static String ANALYZER_LOG_COLLECTOR_ADDRESS = "AnalyzerLogCollectorAddress";
 	

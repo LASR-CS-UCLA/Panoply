@@ -28,6 +28,13 @@ public class LogProcessor {
 		analyzerEventTypeMap = new AnalyzerEventTypeHashMap<Vector<AnalyzerEvent>>(100); 
 	}
 	
+	public void reset(){
+		logEntryList.clear();
+		analyzerObjectMap.clear();
+		analyzerObjectTypeMap.clear();
+		analyzerEventTypeMap.clear();
+	}
+	
 	public HashMap<String,AnalyzerObject> getAnalyzerObjectMap(){
 		return analyzerObjectMap;
 	}
