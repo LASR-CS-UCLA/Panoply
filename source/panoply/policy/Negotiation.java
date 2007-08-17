@@ -279,7 +279,12 @@ public class Negotiation extends Thread implements AnalyzerObject
 			if(initiatorFlag)
 			{
 				msend = startNegotiation();
-				negSend(msend);
+
+                if (PanoplyLogger.on && msend!=null)
+                	PanoplyLogger.logPanoplyObjectCreated(msend);
+                
+				negSend(msend);                
+                
                 if(Debug.on)
                     Debug.println(ModuleName,Debug.MOREINFO,"("+this.getName() + ") Sending Negotiation Message to " + msend.getDst());
                 if(fw != null)
