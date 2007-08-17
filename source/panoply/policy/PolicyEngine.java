@@ -3531,6 +3531,260 @@ class PolicyEngine
         return clause;
     }
     
+    public Vector getValidAlternativeOffers(String kb, String head, Hashtable unifier, Hashtable realBind,
+            Vector pSupport, Hashtable pVars)
+    {
+        // 'unifier' key is always a variable, and the value (date) is always a logical constant
+        if(!kb.equals("") && !kb.equals(getKB()))
+        {
+            try{
+                if(!(consultAndExpand(kb)))
+                    return null;
+            } catch(Exception e) {e.printStackTrace();}
+            if((getKB()).equals(""))
+                setKB(kb);
+        }
+        
+        Vector clause = new Vector(0,1);   // List of candidate predicates that will be returned by this method
+        Enumeration e = unifier.keys();
+        Vector<Variable> vars = new Vector<Variable>(0,1);
+        while(e.hasMoreElements())
+        {
+            Variable var = (Variable) Util.textToTerm(e.nextElement().toString());
+            vars.addElement(var);
+        }
+        Compound chead = (Compound) Util.textToTerm(head);
+        int arity = chead.arity();
+        Term tarr[] = new Term[arity];
+        Vector varSubsts = new Vector(0,1);
+        for(int i=0;i<arity;i++)
+        {
+            boolean change = true;
+            Term narg = chead.arg(i+1);
+            tarr[i] = narg;
+            if(narg instanceof Variable)
+            {
+                Variable varg = (Variable) narg;
+                if(vars.contains(varg))
+                    change = false;
+            }
+            if(change)
+                varSubsts.addElement(i);
+        }
+        String hname = chead.name();
+        Compound qhead = new Compound(hname,tarr);
+        int vsub = varSubsts.size();
+        for(int i=0;i<vsub;i++)
+        {
+            int pos = java.lang.Integer.parseInt(varSubsts.elementAt(i).toString());
+            Variable dvar = uniqVar(qhead);
+            tarr[pos] = dvar;
+            qhead = new Compound(hname,tarr);
+        }
+        
+        // Now run the query string to obtain the valid bindings to unify with
+        String uhead = unify(qhead.toString(),unifier,null);
+        QueryResult qvars = queryResult("","term_variables((" + uhead + "),List)");
+        Hashtable supportVars = qvars.result[0];
+        supportVars.remove("List");
+        QueryResult voff = queryResult("",uhead);
+        
+        /* Use 'clause' predicate to get predicate bodies. Query each body to figure out
+         * which ones evaluate to true. Get support predicates the same way as we do with
+         * counter-requests and counter-policies
+         */
+        for(int i=0;i<voff.count;i++)
+        {
+            String unoff = qhead.toString();
+            Hashtable res = voff.result[i];
+            Enumeration se = supportVars.keys();
+            while(se.hasMoreElements())
+            {
+                Object sekey = se.nextElement();
+                Object seval = res.get(sekey);
+                if(seval == null)
+                    supportVars.put(sekey,sekey);
+                else
+                    supportVars.put(sekey,seval);
+            }
+            String cls = "clause((" + unoff + "),Body)";
+            Hashtable bodies[] = (queryResult("",cls)).result;
+            Vector supports = new Vector(0,1);
+            for(int j=0;j<bodies.length;j++)
+            {
+                String body = bodies[j].get("Body").toString();
+                if(!body.equals("true"))
+                {
+                    body = unify(body,res,null);
+                    QueryResult qbody = queryResult("",body);
+                    if(qbody.count >= 0)
+                    {
+                        Compound cbody = (Compound) Util.textToTerm(body);
+                        Vector bterms = getTokens(cbody);
+                        int bsize = bterms.size();
+                        String supportStr = "";
+                        for(int k=0;k<bsize;k++)
+                        {
+                            String nextBPred = bterms.elementAt(k).toString();
+                            boolean excl = containsVars(nextBPred,unifier,null);
+                            boolean incl = containsVars(nextBPred,supportVars,null);
+                            if(incl && !excl)
+                            {
+                                /* Accumulate support strings for each token,
+                                 * and recurse till leaves if it is not global.
+                                 */
+                                String rv = getGlobalSupports(nextBPred, supportVars, supportVars, true);
+                                if(!(rv == null || rv.equals("")))
+                                {
+                                    if(supportStr.equals(""))
+                                        supportStr = rv;
+                                    else
+                                        supportStr = supportStr + Constants.DELIM + rv;
+                                }
+                            }
+                        }
+                        if(!supportStr.equals(""))
+                        supports.addElement(supportStr);
+                    }
+                }
+            }
+            String off = unify(unoff,res,null);
+            int nsupp = supports.size();
+            for(int j=0;j<supports.size();j++)
+            {
+                Vector vof = new Vector(1,0);
+                vof.addElement(off + Constants.DELIM + supports.elementAt(j));
+                clause.addElement(vof);
+            }
+        }
+        clause = rankOffers(unify(head,unifier,null),clause);
+        return clause;
+    }
+    
+    /* Generate a unique Variable that is not present in the argument Term
+     */
+    private Variable uniqVar(Term t)
+    {
+        String defaultStr = "Dummy";
+        Variable v = new Variable(defaultStr);
+        if(t != null)
+        {
+            String term = t.toString();
+            String qterm = "term_variables(("+term+"),List)";
+            QueryResult qr = queryResult("",qterm);
+            Hashtable vars = (Hashtable) qr.result[0].clone();
+            vars.remove("List");
+            String subStr = new String(defaultStr);
+            boolean first = true;
+            int count = 0;
+            while(vars.containsKey(subStr))
+            {
+                if(first)
+                {
+                    subStr = subStr + "_" + count;
+                    first = false;
+                    count++;
+                }
+                else
+                {
+                    int occ = subStr.lastIndexOf('_');
+                    subStr = subStr.substring(0,occ) + "_" + count;
+                    count++;
+                }
+            }
+            v = new Variable(subStr);
+        }
+        return v;
+    }
+    
+    /* Rank predicates based on how closely the sets of parameters match the given predicate
+     */
+    private Vector rankOffers(String pred, Vector v)
+    {
+        Vector ranked = (Vector) v.clone();
+        int size = v.size();
+        if(size == 0)
+            return v;
+        Compound predc = (Compound) Util.textToTerm(pred);
+        int arity = predc.arity();
+        Term predt[] = new Term[arity];
+        for(int i=0;i<arity;i++)
+        {
+            Term narg = predc.arg(i+1);
+            predt[i] = narg;
+        }
+        
+        /* Get the matching indices that indicate how 'close' each alternative
+         * is to the original offer.
+         */
+        int match[] = new int[size];
+        Vector matchedParameters[] = new Vector[size];
+        if(v.elementAt(0) instanceof Vector)
+        {
+            for(int i=0;i<size;i++)
+            {
+                String s = ((Vector) v.elementAt(i)).elementAt(0).toString();
+                Compound c = (Compound) Util.textToTerm(s);
+                int car = c.arity();
+                Vector parList = new Vector(0,1);
+                for(int j=0;j<car;j++)
+                {
+                    Term narg = c.arg(j+1);
+                    if(narg.equals(predt[j]))
+                    {
+                        match[i] ++;
+                        parList.addElement(i);
+                    }
+                }
+                matchedParameters[i] = parList;
+            }
+        }
+        else if(v.elementAt(0) instanceof String)
+        {
+            for(int i=0;i<size;i++)
+            {
+                String s = v.elementAt(i).toString();
+                Compound c = (Compound) Util.textToTerm(s);
+                int car = c.arity();
+                Vector parList = new Vector(0,1);
+                for(int j=0;j<car;j++)
+                {
+                    Term narg = c.arg(j+1);
+                    if(narg.equals(predt[j]))
+                    {
+                        match[i] ++;
+                        parList.addElement(i);
+                    }
+                }
+                matchedParameters[i] = parList;
+            }
+        }
+        
+        /* Now sort the argument Vector based on the obtained indices.
+         */
+        for(int i=0;i<size-1;i++)
+        {
+            for(int j=0;j<size-i-1;j++)
+            {
+                int m1 = match[j];
+                int m2 = match[j+1];
+                if(m2 > m1)
+                {
+                    String temp = ranked.elementAt(j).toString();
+                    ranked.set(j,ranked.elementAt(j+1));
+                    ranked.set(j+1,temp);
+                    match[j] = m2;
+                    match[j+1] = m1;
+                    Vector tempv = matchedParameters[j];
+                    matchedParameters[j] = matchedParameters[j+1];
+                    matchedParameters[j+1] = tempv;
+                }
+            }
+        }
+        
+        return ranked;
+    }
+    
 	Vector minimize(Vector set)
     {
         // 1. Eliminate duplicates within each element of the Vector (i.e. each set of requests)
