@@ -88,6 +88,10 @@ V. instal Panoply:
 		cd ..
 		killall -9 java
 		
+		Do you have a sticky tag set on the file?  I.e., did you ever "cvs update
+		-r1.11 source.c"?  If so, try "cvs update -A" -- that should clear the
+		sticky tags.
+		
 	4) "make install" in the
 		Panoply/source/panoply/network
 	
