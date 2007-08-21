@@ -28,16 +28,17 @@ import java.util.concurrent.PriorityBlockingQueue;
 import java.rmi.dgc.VMID;
 import java.nio.channels.*;
 
-
 import analyzer.*;
 import analyzer.event.AnalyzerEvent;
-import analyzer.event.AnalyzerEventType;
 import analyzer.event.AnalyzerEventInterface;
+import analyzer.event.EnhancedAnalyzerEventList;
 import analyzer.log.LogEntry;
+import analyzer.log.LogFragmentDescriptor;
 import analyzer.log.RelationObject;
+import analyzer.log.StackTraceWrapper;
 
-// some package from Panoply for customized use
-import panoply.apps.analyzer.PanoplyAnalyzerEvent;
+import panoply.apps.analyzer.PanoplyLogFragmentDescriptor;
+import panoply.apps.analyzer.PanoplyLogProcessor;
 import panoply.utils.debug.Debug;
 
 
@@ -46,47 +47,99 @@ public class TraceLogger implements Runnable {
 	 * Is anlyzer enabled (is it compiled in)?
 	 */
 	public static final boolean on = true;//false;
-	static String ModuleName = "TraceLogger";
-	public static String traceFileExtension = ".log";
-	public static String relFileExtension = ".rel";
+	protected static boolean logStackTraceStatus = false; 
+	static String ModuleName = "TraceLogger";											
+	
+	public static int EVENT_DETAIL_LOG_FILE_IDX = 0;
+	public static int EVENT_RELATION_LOG_FILE_IDX = 1;
+	public static int EVENT_STACK_TRACE_LOG_FILE_IDX = 2;	
+	public static int NUM_LOG_FILE_TYPES = 3;
+	
+	public static String[] logFileExtension = new String[NUM_LOG_FILE_TYPES];
+	public static final String[] LOG_FILE_HEADER_TAG_START = new String[NUM_LOG_FILE_TYPES];
+	public static final String[] LOG_FILE_HEADER_TAG_END = new String[NUM_LOG_FILE_TYPES];
+	public static final String[] LOG_FILE_HEADER_TAG_NUM_ENTRY_WRITTEN = new String[NUM_LOG_FILE_TYPES];
+	static Vector[] LOG_FILE_HEADER_TAG_EXTRA = new Vector[NUM_LOG_FILE_TYPES];
+	
+	protected static HeaderFile[] logFileHeader = new HeaderFile[NUM_LOG_FILE_TYPES];
+	
+	protected static String[] logFileName = new String[NUM_LOG_FILE_TYPES];		
+	private static FileWriter[] logFileFW = new FileWriter[NUM_LOG_FILE_TYPES];
+	private static BufferedWriter[] logFileBW = new BufferedWriter[NUM_LOG_FILE_TYPES];	
+	// handle to output file
+	private static PrintWriter[] logFilePW = new PrintWriter[NUM_LOG_FILE_TYPES];	
+	private static FileLock[] logFileLock = new FileLock[NUM_LOG_FILE_TYPES];
+	private static RandomAccessFile[] logFileLockRAF = new RandomAccessFile[NUM_LOG_FILE_TYPES];
+	private static long[] numOfEntryWrittenInCurrentLogFilePart = new long[NUM_LOG_FILE_TYPES]; 
+	static {
+		// auto initialized everything
+		logFileExtension[EVENT_DETAIL_LOG_FILE_IDX] = ".log";
+		logFileExtension[EVENT_RELATION_LOG_FILE_IDX] = ".rel";
+		logFileExtension[EVENT_STACK_TRACE_LOG_FILE_IDX] = ".sta";
+		
+		for (int i=0; i<NUM_LOG_FILE_TYPES; i++){
+			LOG_FILE_HEADER_TAG_START[i] = "<head-start>";
+			LOG_FILE_HEADER_TAG_END[i] = "<head-end>";
+			LOG_FILE_HEADER_TAG_NUM_ENTRY_WRITTEN[i] ="num-written";
+			LOG_FILE_HEADER_TAG_EXTRA[i] = new Vector<AttributeList>();
+			logFileHeader[i] = null;
+			logFileName[i] = null;
+			logFileFW[i] =  null;
+			logFileBW[i] = null;
+			logFilePW[i] = null;
+			logFileLock[i] = null;
+			logFileLockRAF[i] = null;
+			numOfEntryWrittenInCurrentLogFilePart[i] = 0;
+		}
+	}
+	
+	// public static String traceFileExtension = ".log";
+	// public static String relFileExtension = ".rel";
+	
 	public static String partFileExtension = ".part";
 	protected static String defaultDirName = "Log";
-	
+
+	/*
 	public static final String TRACE_HEAD_START_TAG = "<head-start>";
 	public static final String TRACE_HEAD_END_TAG = "<head-end>";
-	// public static final String TRACE_REL_SEPERATOR_TOKEN = "^";
 	public static final String TRACE_NUM_ENTRY_WRITTEN_TAG = "num-written";
 	
 	public static final String REL_HEAD_START_TAG = "<head-start>";
 	public static final String REL_HEAD_END_TAG = "<head-end>";
 	public static final String REL_NUM_ENTRY_WRITTEN_TAG = "num-written";
+	*/
 	
     
-	// public static Date date = new Date ();		// global clock (kind of)	
 	public static VMID vmID = new VMID();		// unique ID of this Logger run
 	public static String vmIDStr = null;
     public static boolean isBlockMode = true;			// Blocking/unblocking mode
     
     public static long MAX_ENTRY_PER_PART = 5000;
     protected static String outputDir = null;
-	private static String outputFileName = null;		// log file name
+	private static String outputFileNamePrefix = null;		// log file name
 	
 	// trace header component
+	/*
 	protected static HeaderFile traceHeader = null;
 	static Vector<AttributeList> traceHeaderExtraTags = new Vector<AttributeList>();
 	
 	private static HeaderFile relHeader = null;
-	// private static long currentLogFilePart = 0;
-	// private static long currentRelFilePart = 0;
+	*/
 	
-	protected static String outputLogFileName = null;
-	
+	/*
+	protected static String outputLogFileName = null;	
 	private static PrintWriter outputLogFile = null;		// handle to output file
 	private static FileWriter outputLogFileFW = null;
-	private static BufferedWriter outputLogFileBW = null;
-	
+	private static BufferedWriter outputLogFileBW = null;	
 	private static FileLock outputLogFileLock = null;
 	private static RandomAccessFile  outputLogFileLockRAF = null;
+
+	protected static String outputStackTraceFileName = null;
+	private static PrintWriter outputStackTraceFile = null;		// handle to output file
+	private static FileWriter outputStackTraceFileFW = null;
+	private static BufferedWriter outputStackTraceFileBW = null;	
+	private static FileLock outputStackTraceFileLock = null;
+	private static RandomAccessFile  outputStackTraceFileLockRAF = null;
 	
 	protected static String outputRelFileName = null;
 	private static PrintWriter outputRelationFile = null;
@@ -94,11 +147,12 @@ public class TraceLogger implements Runnable {
 	private static BufferedWriter outputRelationFileBW = null;
 	private static FileLock outputRelFileLock = null;
 	private static RandomAccessFile outputRelFileLockRAF = null;
+	*/
 	
 	// private static long numOfTraceEntryIndexWritten = 0;	// overal count from beginning
 	// private static long numOfRelEntryIndexWritten = 0;
-	private static long numOfLogEntryWrittenInCurrentPart = 0;
-	private static long numOfRelEntryWrittenInCurrentPart = 0;
+	// private static long numOfLogEntryWrittenInCurrentPart = 0;
+	// private static long numOfRelEntryWrittenInCurrentPart = 0;
 	
 	// not synchronized
 	protected static HashMap <String, Object> relatedVMID = new HashMap<String, Object>();
@@ -137,12 +191,22 @@ public class TraceLogger implements Runnable {
 	/**
 	 * init variables
 	 * Should called once at the beginning only (thread safe)
-	 * @param outfilename = output file, cannot be null
+	 * 
+	 * @param dir		:		directory to write the log files
+	 * @param outfilename:		output file name prefix, cannot be null
 	 */
 	synchronized static public void init (String dir, String outfilename) {
 		outputDir = dir;
-		outputFileName = outfilename;
+		outputFileNamePrefix = outfilename;
 		vmIDStr = vmID.toString();
+	}
+	
+	public static void setLogStackTraceStatus(boolean logstacktrace){
+		logStackTraceStatus = logstacktrace; 
+	}
+	
+	public static boolean getLogStackTraceStatus(){
+		return logStackTraceStatus; 
 	}
 	
 	synchronized static public void setBlockMode(boolean mode){
@@ -157,52 +221,60 @@ public class TraceLogger implements Runnable {
 		return outputDir;
 	}
 	
+	/*
 	synchronized static public void addTraceHeaderExtraTags(AttributeList extratag){
 		traceHeaderExtraTags.add(extratag);
+	}
+	*/
+	/**
+	 * Add extra tag into a header of a log file type
+	 * 
+	 * @param logFileTypeIdx:		index to the log file type
+	 * @param extratag		:		the tag to add
+	 */
+	synchronized static public void addHeaderExtraTags(int logFileTypeIdx, AttributeList extratag){
+		LOG_FILE_HEADER_TAG_EXTRA[logFileTypeIdx].add(extratag);
 	}
 	
 	/**
 	 * Check if this instance of TraceLogger is owning (outputing log into) a log file
-	 * @param fullLogFileName
+	 * 
+	 * @param logFileTypeIdx:		index to the log file type
+	 * @param fullLogFileName:		fullname of the log file
 	 * @return
 	 */
-	static public boolean isLogFileOwner(String fullLogFileName){
+	static public boolean isLogFileOwner(int logFileTypeIdx, String fullLogFileName){
 		if (fullLogFileName==null) return false;
-		return (fullLogFileName.equals(outputLogFileName));
-	}
-
-	
-	/**
-	 * Check if this instance of TraceLogger is owning (outputing log into) a relation file
-	 * @param fullRelFileName
-	 * @return
-	 */
-	static public boolean isRelFileOwner(String fullRelFileName){
-		if (fullRelFileName==null) return false;
-		return (fullRelFileName.equals(outputRelFileName));
+		return (fullLogFileName.equals(logFileName[logFileTypeIdx]));
 	}
 	
 	/**
-	 * @param parentDir MUST be valid
-	 * @param logFileName cannot be null
+	 * Create a new log file
 	 * Not thread-safe
+	 * 
+	 * @param logFileTypeIdx:		index to the log file type
+	 * @param parentDir:			MUST be valid
+	 * @param logFileNamePrefix:	prefix of the file name, cannot be null
 	 */
-	static protected void createLogFile(File parentDir, String logFileName) 
+	static protected void createLogFile(int logFileTypeIdx, File parentDir, String logFileNamePrefix) 
 		throws IOException {
-		if (logFileName==null) return;
-		File outfile = new File(parentDir, logFileName);
-		outputLogFileName = logFileName;
-		FileWriter outputLogFileFW = null;
-		outputLogFileFW = new FileWriter (outfile);
-		BufferedWriter outputLogFileBW = null;
-		outputLogFileBW = new BufferedWriter (outputLogFileFW);
-		outputLogFile = new PrintWriter (outputLogFileBW);
-
-		outputLogFileLockRAF = new RandomAccessFile(outfile, "rw");
-		FileChannel channel = outputLogFileLockRAF.getChannel();
-		outputLogFileLock = channel.lock();
+		if (logFileNamePrefix==null) return;
+		String fullLogFileName = 
+			logFileNamePrefix + partFileExtension +
+			logFileHeader[logFileTypeIdx].partIndex + 
+			logFileExtension[logFileTypeIdx];
 		
-		traceHeader.generateHeader(outputLogFile);
+		File outfile = new File(parentDir, fullLogFileName);
+		logFileName[logFileTypeIdx] = fullLogFileName;
+		logFileFW[logFileTypeIdx] = new FileWriter (outfile);
+		logFileBW[logFileTypeIdx] = new BufferedWriter (logFileFW[logFileTypeIdx]);
+		logFilePW[logFileTypeIdx] = new PrintWriter (logFileBW[logFileTypeIdx]);
+
+		logFileLockRAF[logFileTypeIdx] = new RandomAccessFile(outfile, "rw");
+		FileChannel channel = logFileLockRAF[logFileTypeIdx].getChannel();
+		logFileLock[logFileTypeIdx] = channel.lock();
+		
+		logFileHeader[logFileTypeIdx].generateHeader(logFilePW[logFileTypeIdx]);
 	}
 	
 	/**
@@ -210,6 +282,32 @@ public class TraceLogger implements Runnable {
 	 * @param logFileName cannot be null
 	 * Not thread-safe
 	 */
+	/*
+	static protected void createStackTraceFile(File parentDir, String stackTraceFileName) 
+		throws IOException {
+		if (stackTraceFileName==null) return;
+		File outfile = new File(parentDir, stackTraceFileName);
+		outputStackTraceFileName = stackTraceFileName;
+		FileWriter outputStackTraceFileFW = null;
+		outputStackTraceFileFW = new FileWriter (outfile);
+		BufferedWriter outputStackTraceFileBW = null;
+		outputStackTraceFileBW = new BufferedWriter (outputStackTraceFileFW);
+		outputStackTraceFile = new PrintWriter (outputStackTraceFileBW);
+
+		outputStackTraceFileLockRAF = new RandomAccessFile(outfile, "rw");
+		FileChannel channel = outputStackTraceFileLockRAF.getChannel();
+		outputStackTraceFileLock = channel.lock();
+		
+		// traceHeader.generateHeader(outputLogFile);
+	}
+	*/
+	
+	/**
+	 * @param parentDir MUST be valid
+	 * @param logFileName cannot be null
+	 * Not thread-safe
+	 */
+	/*
 	static protected void createRelFile(File parentDir, String relFileName) 
 		throws IOException {
 		if (relFileName==null) return;
@@ -225,6 +323,7 @@ public class TraceLogger implements Runnable {
 		
 		relHeader.generateHeader(outputRelationFile);
 	}
+	*/
 	
 	static public File getFile2Read(String pathDir, String filename, boolean createDirIfNotExisted){
 		File parentDir = FileUtils.prepareDirToRead(pathDir, createDirIfNotExisted);
@@ -248,6 +347,7 @@ public class TraceLogger implements Runnable {
 	 *	Initialize the traceHeader variable
 	 *	To add extra tags into the header, child class need to override this methods 
 	 */
+	/*
 	static protected void initTraceHeader(){
 		traceHeader = new HeaderFile();
 		traceHeader.numEntryWrittenBefore = 0;
@@ -255,6 +355,22 @@ public class TraceLogger implements Runnable {
 		numOfLogEntryWrittenInCurrentPart = 0;
 		traceHeader.setAttributeListVector(traceHeaderExtraTags);
 	}
+	*/
+	/**
+	 *	Initialize the traceHeader variable
+	 *	To add extra tags into the header, child class need to override this methods 
+	 *
+	 * @param logFileTypeIdx:		index to the log file type
+	 */
+	static protected void initLogFileHeader(int logFileTypeIdx){
+		logFileHeader[logFileTypeIdx] = new HeaderFile();
+		logFileHeader[logFileTypeIdx].numEntryWrittenBefore = 0;
+		logFileHeader[logFileTypeIdx].partIndex = 0;		
+		logFileHeader[logFileTypeIdx].setAttributeListVector(LOG_FILE_HEADER_TAG_EXTRA[logFileTypeIdx]);
+		
+		numOfEntryWrittenInCurrentLogFilePart[logFileTypeIdx] = 0;
+	}
+	
 	
 	/**
 	 * Start generate traces into output file
@@ -266,29 +382,31 @@ public class TraceLogger implements Runnable {
 		if (isBlockMode) eventQueue = null;		// no need queue for block mode
 		else eventQueue = new PriorityBlockingQueue(100); //thread safe queue
 		
-		if ((outputDir!=null) && (outputFileName != null)) {
+		if ((outputDir!=null) && (outputFileNamePrefix != null)) {
 			try {
 				File parentDir = FileUtils.prepareDirToWrite(outputDir);
 				if (parentDir==null) System.exit(1);
 				
-				initTraceHeader();
-				createLogFile (parentDir, outputFileName+partFileExtension+traceHeader.partIndex+traceFileExtension);
-								     
-				relHeader = new HeaderFile();
-				relHeader.numEntryWrittenBefore = 0;
-				relHeader.partIndex = 0;
-				numOfRelEntryWrittenInCurrentPart = 0;
-				createRelFile(parentDir, outputFileName+partFileExtension+relHeader.partIndex+relFileExtension);				
+				initLogFileHeader(EVENT_DETAIL_LOG_FILE_IDX);
+				createLogFile (EVENT_DETAIL_LOG_FILE_IDX, parentDir, outputFileNamePrefix);
+				
+				initLogFileHeader(EVENT_RELATION_LOG_FILE_IDX);								     
+				createLogFile(EVENT_RELATION_LOG_FILE_IDX, parentDir, outputFileNamePrefix);	
+				
+				if (logStackTraceStatus){
+					initLogFileHeader(EVENT_STACK_TRACE_LOG_FILE_IDX);								     
+					createLogFile(EVENT_STACK_TRACE_LOG_FILE_IDX, parentDir, outputFileNamePrefix);					
+				}
 			} catch (IOException e) {
 				if (Debug.on) Debug.print(ModuleName,Debug.WARNING, "Cannot open file to write traces " + e);
-				outputLogFile = null;
+				logFilePW[EVENT_DETAIL_LOG_FILE_IDX] = null;
 			}	
 		} else {
 			if (Debug.on) Debug.print(ModuleName,Debug.WARNING, "Need to set logger file name and/or directory");
-			outputLogFile = null;
+			logFilePW[EVENT_DETAIL_LOG_FILE_IDX] = null;
 		}
 		
-		if (outputLogFile == null) return;
+		if (logFilePW[EVENT_DETAIL_LOG_FILE_IDX] == null) return;
 
 		if (!isBlockMode && (tgThread == null)){
 	        tgThread = new Thread (ModuleName); //create and start our thread
@@ -303,6 +421,7 @@ public class TraceLogger implements Runnable {
 	 * @param outputFileLock the lock associating with the outputFile file, MUST be valid and not null
 	 * Thread-safe
 	 */
+	/*
 	static protected void closeOutputFile(PrintWriter outputFile,
 			BufferedWriter outputFileBW, FileWriter outputFileFW,
 			FileLock outputFileLock,
@@ -335,6 +454,42 @@ public class TraceLogger implements Runnable {
 			}
 		}	// sync		
 	}
+	*/
+	
+	/**
+	 * Close the file and release any associate lock with that file 
+	 * Thread-safe
+	 * 
+	 * @param logFileTypeIdx:			index to the log file type
+	 */
+	static protected void closeLogFile(int logFileTypeIdx){
+		synchronized (logFilePW[logFileTypeIdx]) {
+			logFilePW[logFileTypeIdx].flush();
+			logFilePW[logFileTypeIdx].close();
+			logFilePW[logFileTypeIdx] = null;
+			
+			try {
+				logFileBW[logFileTypeIdx].flush();
+				logFileBW[logFileTypeIdx].close();
+				logFileBW[logFileTypeIdx] = null;
+				
+				logFileFW[logFileTypeIdx].flush();
+				logFileFW[logFileTypeIdx].close();
+				logFileFW[logFileTypeIdx] = null;					
+			} catch (Exception e){
+				if (Debug.on)
+					Debug.print(ModuleName, Debug.WARNING, "Cannot close stream " + logFileBW);				
+			}
+			
+			try {
+				logFileLock[logFileTypeIdx].release();
+				logFileLockRAF[logFileTypeIdx].close();
+			} catch (Exception e) {
+				if (Debug.on)
+					Debug.print(ModuleName, Debug.WARNING, "Cannot release lock associating with output file " + logFileLock[logFileTypeIdx]);
+			}
+		}	// sync		
+	}
 	
 	/**
 	 * Stop generate traces into output file
@@ -358,56 +513,80 @@ public class TraceLogger implements Runnable {
 		}	// if
 		
 		// close the output file
-		closeOutputFile(outputLogFile, outputLogFileBW, outputLogFileFW, 
-				outputLogFileLock, outputLogFileLockRAF);
-		closeOutputFile(outputRelationFile, outputRelationFileBW, outputRelationFileFW, 
-				outputRelFileLock, outputRelFileLockRAF);
+		closeLogFile(EVENT_DETAIL_LOG_FILE_IDX);
+		closeLogFile(EVENT_RELATION_LOG_FILE_IDX);
+		if (logStackTraceStatus) closeLogFile(EVENT_STACK_TRACE_LOG_FILE_IDX);
 	}
 
     /**
-     * logEvent
-     * 
      * Event is logged into file immediately through this method
      * Thread safe
+     * 
+     * @param event:	event	event to be logged
+     * @return:			the new state of the event
+     * 
      */
-    static public AnalyzerObjectState logEvent(AnalyzerEvent event) {
+    static public AnalyzerObjectState logEvent(AnalyzerEvent event) {    	
     	AnalyzerObjectState objectState = null;
     	if (isActive()) {
-    		synchronized (outputLogFile) {
+    		synchronized (logFilePW[EVENT_DETAIL_LOG_FILE_IDX]) {
+    			// get the new state for this event
     			objectState = new AnalyzerObjectState(
     					event.getSelfGeneratedEventID(),
-    					TraceLogger.outputLogFileName);
-    				
-    			/*
-    				newEventState = event.EVENT_STATE_SELF_ID_TAG+event.EVENT_SEPERATOR_TOKEN
-    	    			+event.getSelfGeneratedEventID()+event.EVENT_SEPERATOR_TOKEN
-    	    			+event.EVENT_STATE_LOG_FILE_TAG+event.EVENT_SEPERATOR_TOKEN
-    	    			+TraceLogger.outputLogFileName+event.EVENT_SEPERATOR_TOKEN;
-    			*/
-    				
+    					TraceLogger.logFileName[EVENT_DETAIL_LOG_FILE_IDX]);
+    			
+    			// write the event as an log entry
     			LogEntry logentry = new LogEntry(event);
-    			logentry.subIndex = numOfLogEntryWrittenInCurrentPart;
-    			logentry.print(outputLogFile);
-    			outputLogFile.flush();
+    			logentry.subIndex = numOfEntryWrittenInCurrentLogFilePart[EVENT_DETAIL_LOG_FILE_IDX];
+    			logentry.print(logFilePW[EVENT_DETAIL_LOG_FILE_IDX]);
+    			logFilePW[EVENT_DETAIL_LOG_FILE_IDX].flush();
     			lastAnalyzerEventLogged.put(new Long(Thread.currentThread().getId()), event);
     			
-    			numOfLogEntryWrittenInCurrentPart++;	// subtotal
-    			traceHeader.numEntryWrittenBefore++;	// total
-    			if (numOfLogEntryWrittenInCurrentPart>MAX_ENTRY_PER_PART) {
+    			// increment by 1 to the total entry written
+    			numOfEntryWrittenInCurrentLogFilePart[EVENT_DETAIL_LOG_FILE_IDX]++;	// subtotal
+    			logFileHeader[EVENT_DETAIL_LOG_FILE_IDX].numEntryWrittenBefore++;	// total
+    			
+    			// write the event as an log entry
+    			if (logStackTraceStatus){
+    				LogEntry stackentry = new LogEntry(
+    						new StackTraceWrapper(event.getSelfGeneratedEventID(),
+    								Thread.currentThread().getStackTrace()));
+    				stackentry.subIndex = numOfEntryWrittenInCurrentLogFilePart[EVENT_STACK_TRACE_LOG_FILE_IDX];
+    				stackentry.print(logFilePW[EVENT_STACK_TRACE_LOG_FILE_IDX]);
+    				logFilePW[EVENT_STACK_TRACE_LOG_FILE_IDX].flush();
+    			
+    				// increment by 1 to the total entry written
+    				numOfEntryWrittenInCurrentLogFilePart[EVENT_STACK_TRACE_LOG_FILE_IDX]++;	// subtotal
+    				logFileHeader[EVENT_STACK_TRACE_LOG_FILE_IDX].numEntryWrittenBefore++;	// total
+    			}
+    			
+    			if (numOfEntryWrittenInCurrentLogFilePart[EVENT_DETAIL_LOG_FILE_IDX]>MAX_ENTRY_PER_PART) {
     				// file too long, cut to another file
-    				closeOutputFile(outputLogFile, outputLogFileBW, outputLogFileFW, 
-    						outputLogFileLock, outputLogFileLockRAF);
+    				closeLogFile(EVENT_DETAIL_LOG_FILE_IDX);
     				File parentDir = FileUtils.prepareDirToWrite(outputDir);
     				if (parentDir==null) System.exit(1);
     				
-    				traceHeader.partIndex++;
-    				numOfLogEntryWrittenInCurrentPart = 0;
+    				logFileHeader[EVENT_DETAIL_LOG_FILE_IDX].partIndex++;
+    				numOfEntryWrittenInCurrentLogFilePart[EVENT_DETAIL_LOG_FILE_IDX]= 0;
     				try {
-        				createLogFile (parentDir, outputFileName+partFileExtension+traceHeader.partIndex+traceFileExtension);
+        				createLogFile (EVENT_DETAIL_LOG_FILE_IDX, parentDir, outputFileNamePrefix);
     				} catch (IOException e) {
     					if (Debug.on) Debug.print(ModuleName,Debug.WARNING, "Cannot open file to write traces " + e);
-    					outputLogFile = null;
+    					logFilePW[EVENT_DETAIL_LOG_FILE_IDX] = null;
     				}	
+
+    				if (logStackTraceStatus){
+	    				closeLogFile(EVENT_STACK_TRACE_LOG_FILE_IDX);
+	    				
+	    				logFileHeader[EVENT_STACK_TRACE_LOG_FILE_IDX].partIndex++;
+	    				numOfEntryWrittenInCurrentLogFilePart[EVENT_STACK_TRACE_LOG_FILE_IDX]= 0;
+	    				try {
+	        				createLogFile (EVENT_STACK_TRACE_LOG_FILE_IDX, parentDir, outputFileNamePrefix);
+	    				} catch (IOException e) {
+	    					if (Debug.on) Debug.print(ModuleName,Debug.WARNING, "Cannot open file to write traces " + e);
+	    					logFilePW[EVENT_STACK_TRACE_LOG_FILE_IDX] = null;
+	    				}
+    				}    				
     			}	// if
         	}	// sync
     	}	// if
@@ -601,28 +780,27 @@ public class TraceLogger implements Runnable {
      */
     static public void logRelation(String vmidstr) {
     	if (isActive()) {
-    		synchronized (outputRelationFile) {
+    		synchronized (logFilePW[EVENT_RELATION_LOG_FILE_IDX]) {
     			LogEntry logentry = new LogEntry(new RelationObject(vmidstr));
-    			logentry.subIndex = numOfRelEntryWrittenInCurrentPart;
-    			logentry.print(outputRelationFile);
-    			outputRelationFile.flush();
+    			logentry.subIndex = numOfEntryWrittenInCurrentLogFilePart[EVENT_RELATION_LOG_FILE_IDX];
+    			logentry.print(logFilePW[EVENT_RELATION_LOG_FILE_IDX]);
+    			logFilePW[EVENT_RELATION_LOG_FILE_IDX].flush();
     			
-    			numOfRelEntryWrittenInCurrentPart++;	// subtotal
-    			relHeader.numEntryWrittenBefore++;	// total
-    			if (numOfRelEntryWrittenInCurrentPart>MAX_ENTRY_PER_PART) {
+    			numOfEntryWrittenInCurrentLogFilePart[EVENT_RELATION_LOG_FILE_IDX]++;	// subtotal
+    			logFileHeader[EVENT_RELATION_LOG_FILE_IDX].numEntryWrittenBefore++;	// total
+    			if (numOfEntryWrittenInCurrentLogFilePart[EVENT_RELATION_LOG_FILE_IDX]>MAX_ENTRY_PER_PART) {
     				// file too long
-    				closeOutputFile(outputRelationFile, outputRelationFileBW, outputRelationFileFW, 
-    						outputRelFileLock, outputRelFileLockRAF);
+    				closeLogFile(EVENT_RELATION_LOG_FILE_IDX);
     				File parentDir = FileUtils.prepareDirToWrite(outputDir);
     				if (parentDir==null) System.exit(1);
     				
-    				relHeader.partIndex++;
-    				numOfRelEntryWrittenInCurrentPart = 0;
+    				logFileHeader[EVENT_RELATION_LOG_FILE_IDX].partIndex++;
+    				numOfEntryWrittenInCurrentLogFilePart[EVENT_RELATION_LOG_FILE_IDX] = 0;
     				try {
-	    				createRelFile(parentDir, outputFileName+partFileExtension+relHeader.partIndex+relFileExtension);
+	    				createLogFile(EVENT_RELATION_LOG_FILE_IDX, parentDir, outputFileNamePrefix);
     				} catch (IOException e) {
     					if (Debug.on) Debug.print(ModuleName,Debug.WARNING, "Cannot open file to write traces " + e);
-    					outputRelationFile = null;
+    					logFilePW[EVENT_RELATION_LOG_FILE_IDX] = null;
     				}	
     			}	// if
         	}	// sync
@@ -635,19 +813,20 @@ public class TraceLogger implements Runnable {
 	 * @param inputLogFile
 	 * 		PRE: inputLogFile only contains trace entry (no header file)
 	 * 		(must call getHeaderFile method to skip header if Header existed prior to calling this method)
-	 * @param traceEntry:	its content will be loaded
-	 * @param parseTraceObject: whether to parse the traceObject
+	 * @param traceEntry:		its content will be loaded
+	 * @param parseLogObject: 	whether to parse the real log object
 	 * @return:
 	 * 		true: no error; false otherwise
 	 * 		traceEntry.subIndex == -1 if no entry (blank file)
 	 */
-	public static boolean getNextLogEntry(BufferedReader inputLogFile, LogEntry logEntry, boolean parseTraceObject){
+	public static boolean getNextLogEntry(BufferedReader inputLogFile, LogEntry logEntry, boolean parseLogObject){
 		try {
 			String line;
 			logEntry.index = -1;
 			logEntry.subIndex = -1;
 			line = inputLogFile.readLine();
-			return getLogEntry(line, logEntry, parseTraceObject, null);
+			// return getLogEntry(line, logEntry, parseTraceObject, null);
+			return logEntry.parse(line, parseLogObject, null);
 		} catch (IOException e) {
 			logEntry.subIndex = -1;
 			if (Debug.on)
@@ -683,13 +862,14 @@ public class TraceLogger implements Runnable {
 	 * @param inputLogFile
 	 * 		PRE: inputLogFile only contains trace entry (no header file)
 	 * 		(must call getHeaderFile method to skip header if Header existed prior to calling this method)
-	 * @param traceEntry:	its content will be loaded
-	 * @param parseTraceObject: whether to parse the traceObject
+	 * @param traceEntry:			its content will be loaded
+	 * @param parseLogObject: 		whether to parse the traceObject
 	 * @return:
 	 * 		true: no error; false otherwise
 	 * 		traceEntry.subIndex == -1 if no entry (blank file)
 	 */
-	public static boolean getLastLogEntry(BufferedReader inputLogFile, LogEntry logEntry, boolean parseTraceObject){
+	public static boolean getLastLogEntry(BufferedReader inputLogFile, LogEntry logEntry, 
+			boolean parseLogObject){
 		try {
 			String line;
 			String lastline = null;
@@ -698,7 +878,8 @@ public class TraceLogger implements Runnable {
 			for (line = inputLogFile.readLine(); line != null; line = inputLogFile.readLine()) {
 				lastline = line;
 			}
-			return getLogEntry(lastline, logEntry, parseTraceObject, null);
+			// return getLogEntry(lastline, logEntry, parseTraceObject, null);
+			return logEntry.parse(lastline, parseLogObject, null);
 		} catch (IOException e) {
 			if (Debug.on)
 				Debug.print(ModuleName, Debug.WARNING, "Error when reading last trace entry "+ e);
@@ -716,12 +897,84 @@ public class TraceLogger implements Runnable {
 	 * 		true: no error; false otherwise
 	 * 		traceEntry.subIndex == -1 if no entry (blank file)
 	 */
+	/*
 	public static boolean getLogEntry(String line, LogEntry logEntry, boolean parseTraceObject,
 			HashMap<String,AnalyzerObject> analyzerobjmap){
 		logEntry.index = -1;
 		logEntry.subIndex = -1;
 		if (line==null) return true;	// no more entry
 		return logEntry.parse(line, parseTraceObject, analyzerobjmap);
+	}
+	*/
+
+	/**
+	 * Find the stack trace corresponds to an event SID from the StackTraceLog file
+	 * 
+	 * @param logFile:		the stack trace log file containing all the stack traces
+	 * @param sid:			Self generated ID of the event to look for
+	 * @return:				the stack trace wrapper if found.  Null otherwise
+	 */
+	protected static StackTraceWrapper findStackTraceBySID(File logFile, String sid) {
+		try {
+			LogFragmentDescriptor lfd = new LogFragmentDescriptor();			
+				
+			// get the file header
+			BufferedReader inputLogFile = lfd.getHeaderFile(logFile);			
+			if (lfd.headerFile == null) {
+				if (Debug.on)
+					Debug.print(ModuleName, Debug.WARNING,
+								"Error when parsing header file "
+										+ logFile.getName());
+				if (inputLogFile!=null) inputLogFile.close();
+				return null;
+			}
+			
+			String line = null;
+			LogEntry logEntry = LogEntry.createStackTraceLogEntry();
+			StackTraceWrapper stacktracewrap =  (StackTraceWrapper) logEntry.getLogEntryObject();
+			for (line = inputLogFile.readLine(); line != null; line = inputLogFile.readLine()) {
+				stacktracewrap.reset();
+				// get the entry info
+				if (!logEntry.parse(line, true, null)){
+					if (Debug.on)
+						Debug.print(ModuleName, Debug.WARNING,
+								"Error at readfile in " + line);
+					inputLogFile.close();
+					return null;
+				} else{
+					if (stacktracewrap.isSIDMatched(sid)) return stacktracewrap;
+				}
+			}
+			inputLogFile.close();
+			return null;
+		} catch (IOException e) {
+			if (Debug.on)
+				Debug.print(ModuleName, Debug.WARNING,
+						"Error when parsing stack trace file " + logFile + " " + e);
+			return null;
+		}
+	}
+	
+
+	/**
+	 * Find the stack trace corresponds to an event from the StackTraceLog file
+	 * 
+	 * @param anaevent:		the event
+	 * @return:				the stack trace, or null if not found
+	 */
+	public static StackTraceWrapper findStackTraceForEvent(AnalyzerEvent anaevent){
+		if (anaevent==null){
+			return null;
+		}
+		LogFragmentDescriptor lfd = anaevent.getLogFragmentDescriptor();
+		// fix the filename
+		String oldfilename = lfd.fileName;
+		int i = oldfilename.lastIndexOf(logFileExtension[EVENT_DETAIL_LOG_FILE_IDX]);
+		String newfilename = oldfilename.substring(0, i) + logFileExtension[EVENT_STACK_TRACE_LOG_FILE_IDX];
+		
+		File stacklogfile = new File(lfd.dirName, newfilename);
+		System.out.println("Look for " + stacklogfile);
+		return findStackTraceBySID(stacklogfile, anaevent.getSelfGeneratedEventID());
 	}
 
     /**
@@ -808,7 +1061,9 @@ public class TraceLogger implements Runnable {
 	public static void removeFile(String path, String filename, String markerFileName){
 		if (path==null) return;
 		
-		if (TraceLogger.isLogFileOwner(filename) || TraceLogger.isRelFileOwner(filename)) {
+		if (TraceLogger.isLogFileOwner(EVENT_DETAIL_LOG_FILE_IDX, filename) 
+				|| TraceLogger.isLogFileOwner(EVENT_RELATION_LOG_FILE_IDX, filename)
+				|| TraceLogger.isLogFileOwner(EVENT_STACK_TRACE_LOG_FILE_IDX, filename)) {
 			if (Debug.on)
 				Debug.print(ModuleName, Debug.INFO, "I'm producing log, can't delete file "+filename);
 			return;

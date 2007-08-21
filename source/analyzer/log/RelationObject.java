@@ -26,20 +26,23 @@ public class RelationObject extends DefaultStatelessAnalyzerObject implements Lo
 		vmID = vmid;
 	}
 	
+	/* (non-Javadoc)
+	 * @see analyzer.log.LogEntryObject#getTimestamps()
+	 */
 	public long getTimestamps(){
 		return 0;
 	}
 	
-	/*
-	 * 
-	 * Output the description of this event to file
-	 * Should be called from TraceLogger
-	 * 
+	/* (non-Javadoc)
+	 * @see analyzer.log.LogEntryObject#print(java.io.PrintWriter)
 	 */
 	public void print (PrintWriter writer) {
 		writer.print(vmID);
 	}
 	
+	/* (non-Javadoc)
+	 * @see analyzer.log.LogEntryObject#parse(java.lang.String, java.util.HashMap)
+	 */
 	public boolean parse(String line, HashMap<String,AnalyzerObject> analyzerobjmap){
 		if (line==null) {
 			if (Debug.on) 
@@ -48,5 +51,15 @@ public class RelationObject extends DefaultStatelessAnalyzerObject implements Lo
 		}
 		vmID = line;
 		return true;
+	}
+
+	/* (non-Javadoc)
+	 * @see analyzer.log.LogEntryObject#reset()
+	 */
+	public void reset() {
+		// TODO Auto-generated method stub
+		uniqueIDString = null;
+		objectType = null;
+		vmID = null;
 	}
 }

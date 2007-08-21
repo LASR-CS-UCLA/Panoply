@@ -343,6 +343,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 		// find all the source nodes (no pre condition)
 		mask.setIncludePreCond(AnalyzerEventMask.OPTION_NO);	
 		Vector<AnalyzerEvent> sourceEventList = findEvent(mask, AnalyzerEventMask.SORT_OPTION_DES);
+		if (sourceEventList==null) return;
 		for (int i=0; i<sourceEventList.size(); i++){
 			AnalyzerEvent event = sourceEventList.get(i);
 			event.setPreCondLength(0);

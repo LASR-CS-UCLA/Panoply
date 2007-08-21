@@ -9,7 +9,6 @@ import panoply.apps.analyzer.GUI.Constant;
 public class CommandPanel extends JPanel implements ActionListener{
 	AnalyzerViewer parentDialog;
 	
-	JButton traceButton = null;
 	JButton traceAllButton = null;
 	JButton loadSpecButton = null;
 	
@@ -24,23 +23,14 @@ public class CommandPanel extends JPanel implements ActionListener{
 	public CommandPanel(AnalyzerViewer parentdialog){
 		setLayout(null);
 		parentDialog = parentdialog;
-		
-		traceButton = new JButton("Trace");
-		traceButton.setActionCommand(Constant.TRACE_EVENT_CMD);
-		traceButton.setVerticalTextPosition(AbstractButton.BOTTOM);
-		traceButton.setHorizontalTextPosition(AbstractButton.CENTER);    
-		traceButton.addActionListener(this);
-		traceButton.setToolTipText("Click to trace back selected events");
-		traceButton.setBounds(firstX, firstY, buttonW, buttonH);
-		add(traceButton);
-		
+				
 		traceAllButton = new JButton("Trace All");
 		traceAllButton.setActionCommand(Constant.TRACE_ALL_EVENT_CMD);
 		traceAllButton.setVerticalTextPosition(AbstractButton.BOTTOM);
 		traceAllButton.setHorizontalTextPosition(AbstractButton.CENTER);    
 		traceAllButton.addActionListener(this);
 		traceAllButton.setToolTipText("Click to trace back all events");
-		traceAllButton.setBounds(traceButton.getX() + traceButton.getWidth() + spaceBetweenButton, traceButton.getY(), buttonW + 20, buttonH);
+		traceAllButton.setBounds(firstX, firstY, buttonW + 20, buttonH);
 		add(traceAllButton);
 		
 		loadSpecButton = new JButton("Load Spec");
@@ -49,7 +39,7 @@ public class CommandPanel extends JPanel implements ActionListener{
 		loadSpecButton.setHorizontalTextPosition(AbstractButton.CENTER);    
 		loadSpecButton.addActionListener(this);
 		loadSpecButton.setToolTipText("Click to load protocol specifications");
-		loadSpecButton.setBounds(traceAllButton.getX() + traceAllButton.getWidth() + spaceBetweenButton, traceButton.getY(), buttonW + 20, buttonH);
+		loadSpecButton.setBounds(traceAllButton.getX() + traceAllButton.getWidth() + spaceBetweenButton, firstY, buttonW + 20, buttonH);
 		add(loadSpecButton);
 	}
 	
@@ -62,9 +52,7 @@ public class CommandPanel extends JPanel implements ActionListener{
 		Cursor oldCursor = getCursor();				
 		setCursor(new Cursor(Cursor.WAIT_CURSOR));
 		
-		if (Constant.TRACE_EVENT_CMD.equals(e.getActionCommand())){
-			parentDialog.traceEvent(e);
-		} else if (Constant.TRACE_ALL_EVENT_CMD.equals(e.getActionCommand())){			
+		if (Constant.TRACE_ALL_EVENT_CMD.equals(e.getActionCommand())){			
 			parentDialog.traceAllEvent();
 		} else if (Constant.LOAD_SPEC_CMD.equals(e.getActionCommand())){
 			parentDialog.loadSpecFile();

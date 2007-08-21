@@ -6,7 +6,6 @@ import java.awt.event.*;
 import analyzer.event.AnalyzerEventMask;
 import panoply.apps.analyzer.GUI.AnalyzerViewer;
 import panoply.apps.analyzer.GUI.Panel.EventDetail.SearchEventDetailPanel;
-import panoply.apps.analyzer.GUI.Panel.SearchResult.EventInstancePanel;
 
 
 public class SearchPanel extends JPanel implements ActionListener{

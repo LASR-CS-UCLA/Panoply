@@ -10,11 +10,13 @@ import java.util.*;
 import analyzer.*;
 import analyzer.event.*;
 import analyzer.protocoldef.XMIImporter;
+import analyzer.log.io.*;
+import analyzer.log.StackTraceWrapper;
 import analyzer.utils.*;
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.GUI.Panel.SearchPanel;
 import panoply.apps.analyzer.GUI.Panel.CommandPanel;
-import panoply.apps.analyzer.GUI.Panel.EventDetail.ViewEventDetailPanel;
+import panoply.apps.analyzer.GUI.Panel.SelectedEventPanel;
 import panoply.apps.analyzer.GUI.Panel.SearchResult.EventInstancePanel;
 import panoply.apps.analyzer.GUI.Panel.SearchResult.EventTracePanel;
 import panoply.apps.analyzer.GUI.Panel.SearchResult.EventTreePanel;
@@ -51,10 +53,9 @@ public class AnalyzerViewer extends JDialog {
 	
 	// Vector<EventTreePanel> eventTreePanelList = new Vector<EventTreePanel>();
 	
-	JTextArea statusTextArea = null;			// status text: print out debug or event info
+	JTextArea statusTextArea = null;			// status text: print out debug or event info	
 	
-	
-	ViewEventDetailPanel viewEventDetailPanel = null;
+	SelectedEventPanel selectedEventPanel = null;
 	
 	int selectedLogTreeScrollPaneX = 20;
 	int selectedLogTreeScrollPaneY = 20;
@@ -127,20 +128,17 @@ public class AnalyzerViewer extends JDialog {
                 areaScrollPane.getBorder()));
 		add(areaScrollPane);
 
-		viewEventDetailPanel = new ViewEventDetailPanel(this);
-		JScrollPane scrollPane = new JScrollPane(viewEventDetailPanel);
-        scrollPane.setVerticalScrollBarPolicy(
-                        JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
-        scrollPane.setBounds(searchPanel.getX(),
-				searchPanel.getY() + searchPanel.getHeight() + 30, 700, 350);
-        scrollPane.setBorder(
-            BorderFactory.createCompoundBorder(
-                BorderFactory.createCompoundBorder(
-                                BorderFactory.createTitledBorder("View Event Detail"),
-                                BorderFactory.createEmptyBorder(5,5,5,5)),
-                scrollPane.getBorder()));
-		add(scrollPane);
-		
+		selectedEventPanel = new SelectedEventPanel(this);
+		selectedEventPanel.setBounds(searchPanel.getX(), 
+				searchPanel.getY() + searchPanel.getHeight() + 30, 720, 420);
+		selectedEventPanel.setBorder(
+	            BorderFactory.createCompoundBorder(
+	                    BorderFactory.createCompoundBorder(
+	                                    BorderFactory.createTitledBorder("Selected Event"),
+	                                    BorderFactory.createEmptyBorder(5,5,5,5)),
+	                                    selectedEventPanel.getBorder()));
+		add(selectedEventPanel);
+				
 		// Dialogbox to for user to choose log directory
 		specFileDialog = new JFileChooser();
 		specFileDialog.setDialogTitle("Choose XMI specification file");
@@ -215,7 +213,7 @@ public class AnalyzerViewer extends JDialog {
 		printStatus("["+anaevent.getEventLongTitle()+"] ");
 		printlnStatus(anaevent.toLogString());
 		printlnStatus();
-		viewEventDetailPanel.updateFromEvent(anaevent);
+		selectedEventPanel.newEventSelected(anaevent);
 	}
 	
 	/**
@@ -308,5 +306,23 @@ public class AnalyzerViewer extends JDialog {
 			xmiModelCollection = xmiImporter.read(specFileDialog.getSelectedFile().toURI().toString());
 			logProcessor.scanProtocolModel(xmiImporter.getAllStateMachineDiagrams(xmiModelCollection));
 		}
+	}
+	
+	public void findStackTraceForSelectedEvent(AnalyzerEvent selectedAnalyzerEvent){
+		if (selectedAnalyzerEvent==null){
+			printlnStatus("Please select an event first");
+			return;
+		}
+		StackTraceWrapper stackwrapper = TraceLogger.findStackTraceForEvent(selectedAnalyzerEvent);
+		if (stackwrapper==null){
+			printlnStatus("Can't find stack trace");
+			return;			
+		}
+		printlnStatus("** Stack trace start *** ");
+		Vector<String> stacktracestring = stackwrapper.getStackTraceString();
+		for (int i=0; i<stacktracestring.size(); i++){
+			printlnStatus(stacktracestring.get(i));
+		}
+		printlnStatus("** Stack trace end *** \n");
 	}
 }

@@ -26,7 +26,7 @@ public class EventDetailPanel extends JPanel{
         setFont(new Font("SansSerif", Font.PLAIN, 14));
         setLayout(gridbag);
         
-        eventComponentIndices = AnalyzerEvent.getComponentIndices();
+        eventComponentIndices = AnalyzerEvent.getGUIComponentIndices();
         
         eventTagLabels = new JLabel[eventComponentIndices.length];
         eventFields = new JTextField[eventComponentIndices.length];

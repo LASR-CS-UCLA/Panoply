@@ -13,6 +13,7 @@ public class EventParsingException extends Exception{
 	public static final String OBJECT_TYPE_EXPECT = "Expecting an object type";
 	public static final String CLOSE_TAG_EXPECT = "Expecting a close tag";
 	public static final String INVALID_TAG = "Invalid tag";
+	public static final String NULL_EVENT = "Null event";
 	
 	public EventParsingException(String msg){
 		super(msg);

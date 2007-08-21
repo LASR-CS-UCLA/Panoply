@@ -58,7 +58,16 @@ public class LogEntry {
 		outFile.println();
 	}
 	
-	public boolean parse(String line, boolean parseTraceObject,
+	/**
+	 * Parse a log entry from a line and add new analyzer object to analyzerobjmap if
+	 * detected (logentryobject is not reseted before parsing)
+	 * 
+	 * @param line:					the line contains the log entry
+	 * @param parseLogObject:		whether to parse the real log object (event, stack trace)
+	 * @param analyzerobjmap:		the map to add the new analyzer object into (can be null)
+	 * @return:						true if parse successful
+	 */
+	public boolean parse(String line, boolean parseLogObject,
 			HashMap<String,AnalyzerObject> analyzerobjmap){
 		index = -1;
 		subIndex = -1;
@@ -74,7 +83,7 @@ public class LogEntry {
 		}
 		
 		// get real object
-		if (parseTraceObject) {
+		if (parseLogObject) {
 			if (logEntryObject==null) {
 				if (Debug.on)
 					Debug.print(ModuleName, Debug.WARNING, "logEntryObject is null");
@@ -101,5 +110,16 @@ public class LogEntry {
 			}
 		}	// while
 		return true;
+	}
+
+	/**
+	 * Create a default LogEntry object contain an empty StackTraceWrapper 
+	 * object as the LogEntryObject
+	 * 
+	 * @return:		the newly created log entry
+	 */
+	public static LogEntry createStackTraceLogEntry() {
+		StackTraceWrapper stacktrace = new StackTraceWrapper(null, null);
+		return new LogEntry(stacktrace);
 	}
 }

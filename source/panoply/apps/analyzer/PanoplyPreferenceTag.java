@@ -1,9 +1,10 @@
 package panoply.apps.analyzer;
 
 public final class PanoplyPreferenceTag {
-	public static String ANALYZER_LOG_STATUS = "AnalyzerLogStatus"; 
-	public static String ANALYZER_LOG_PROVIDER = "AnalyzerLogProvider";
-	public static String ANALYZER_LOG_MODE = "AnalyzerLogMode"; 
+	public static String ANALYZER_LOG_STATUS = "Analyzer"; 
+	public static String ANALYZER_ALLOW_LOG_PROVIDER = "AnalyzerAllowLogProvider";
+	public static String ANALYZER_BLOCK_MODE = "AnalyzerBlockMode";
+	public static String ANALYZER_LOG_STACK_TRACE = "AnalyzerLogStackTrace";
 	public static String ANALYZER_TRACE_FILE_TAG = "AnalyzerTraceFileTag";
 	
 	public final static String COLLECTED_LOG_DIR_STRING = "CollectedLogDir";

@@ -9,8 +9,8 @@ package analyzer;
  */
 public class DefaultStatelessAnalyzerObject implements AnalyzerObject {
 	
-	String uniqueIDString = null;
-	AnalyzerObjectType objectType = null;
+	protected String uniqueIDString = null;
+	protected AnalyzerObjectType objectType = null;
 	
 	public DefaultStatelessAnalyzerObject(){
 		uniqueIDString = (new java.rmi.dgc.VMID()).toString();

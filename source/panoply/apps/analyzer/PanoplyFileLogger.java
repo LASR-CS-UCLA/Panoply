@@ -48,7 +48,7 @@ public class PanoplyFileLogger extends TraceLogger {
 		if (inputLogFile == null) {
 			return null;
 		}
-		LogEntry logEntry = lfd.createLogEntry();
+		LogEntry logEntry = lfd.createDefaultLogEntry();
 		if (logEntry == null) {
 			if (Debug.on)
 				Debug.print(Debug.WARNING, "Invalid log file "
@@ -64,8 +64,9 @@ public class PanoplyFileLogger extends TraceLogger {
 			return null;
 		if (isParseFirstLastTraceObject)
 			lfd.setFirstEntry(logEntry.getLogEntryObject());
+		
 		// get info of the last entry
-		logEntry = lfd.createLogEntry();
+		logEntry = lfd.createDefaultLogEntry();
 		if (!TraceLogger.getLastLogEntry(logFile, logEntry,
 				isParseFirstLastTraceObject))
 			return null;
@@ -138,7 +139,7 @@ public class PanoplyFileLogger extends TraceLogger {
 		lfs.logFileDes = new Vector<PanoplyLogFragmentDescriptor>();
 		lfs.relFileDes = new Vector<PanoplyLogFragmentDescriptor>();
 		for (File f : parentDir.listFiles()) {
-			if (f.getName().endsWith(TraceLogger.traceFileExtension)) {
+			if (f.getName().endsWith(TraceLogger.logFileExtension[EVENT_DETAIL_LOG_FILE_IDX])) {
 				PanoplyLogFragmentDescriptor lfd = getLogFileStatus(f,
 						isParseFirstLastTraceObject);
 				if ((lfd == null) || (lfd.endEntryIndex < 0)) {
@@ -151,7 +152,7 @@ public class PanoplyFileLogger extends TraceLogger {
 				lfd.dirName = pathDir;
 				lfs.logFileDes.add(lfd);
 			}
-			if (f.getName().endsWith(TraceLogger.relFileExtension)) {
+			if (f.getName().endsWith(TraceLogger.logFileExtension[EVENT_RELATION_LOG_FILE_IDX])) {
 				PanoplyLogFragmentDescriptor lfd = getLogFileStatus(f,
 						isParseFirstLastTraceObject);
 				if ((lfd == null) || (lfd.endEntryIndex < 0)) {
@@ -220,7 +221,7 @@ public class PanoplyFileLogger extends TraceLogger {
 				// if check sub dir, recursively called
 				if (includesubdir) getAllLogDescriptor(lds, f, isParseFirstLastTraceObject, includesubdir);
 			} else {
-				if (f.getName().endsWith(TraceLogger.traceFileExtension)) {
+				if (f.getName().endsWith(TraceLogger.logFileExtension[TraceLogger.EVENT_DETAIL_LOG_FILE_IDX])) {
 					PanoplyLogFragmentDescriptor lfd = getLogFileStatus(f,
 							isParseFirstLastTraceObject);
 					if ((lfd == null) || (lfd.endEntryIndex < 0))
@@ -292,7 +293,8 @@ public class PanoplyFileLogger extends TraceLogger {
 			for (line = inputLogFile.readLine(); line != null; line = inputLogFile.readLine()) {
 				// get the entry info
 				LogEntry logEntry = new LogEntry();
-				if (!getLogEntry(line, logEntry, false, null)) {
+				//if (!getLogEntry(line, logEntry, false, null)) {
+				if (!logEntry.parse(line, false, null)){
 					if (Debug.on)
 						Debug.print(ModuleName, Debug.WARNING,
 								"Error at readfile in " + line);
@@ -356,8 +358,9 @@ public class PanoplyFileLogger extends TraceLogger {
 			for (line = inputLogFile.readLine(); line != null; line = inputLogFile.readLine()) {
 				// get the entry info
 				// LogEntry logEntry = new LogEntry(new PanoplyAnalyzerEvent());
-				LogEntry logEntry = lfd.createLogEntry();
-				if (!getLogEntry(line, logEntry, true, myLog.getAnalyzerObjectMap())) {
+				LogEntry logEntry = lfd.createDefaultLogEntry();
+				// if (!getLogEntry(line, logEntry, true, myLog.getAnalyzerObjectMap())) {
+				if (!logEntry.parse(line, true, myLog.getAnalyzerObjectMap())){
 					if (Debug.on)
 						Debug.print(ModuleName, Debug.WARNING,
 								"Error at readfile in " + line);

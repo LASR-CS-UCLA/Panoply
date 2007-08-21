@@ -77,6 +77,7 @@ public class HeaderFile implements Serializable{
 			}
 		}
 		outputFile.println(HEAD_END_TAG);
+		outputFile.flush();
 	}
 
 	static public HeaderFile getHeaderFile(BufferedReader inputFile){

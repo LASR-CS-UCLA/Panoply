@@ -33,7 +33,12 @@ public class ViewEventDetailPanel extends EventDetailPanel implements MouseListe
         }
 	}
 	
-	public void updateFromEvent(AnalyzerEvent anaevent){
+	/**
+	 * Update the GUI components to display the newly selected event info
+	 * 
+	 * @param anaevent:		newly selected event
+	 */
+	public void newEventSelected(AnalyzerEvent anaevent){
 		if (anaevent==null) return;
 		String[] values = anaevent.getComponentValues(super.eventComponentIndices);
 		for (int i=0; i<eventFields.length; i++){

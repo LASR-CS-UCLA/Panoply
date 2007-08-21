@@ -67,7 +67,11 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	public final static String FINAL_RECEIVER_COMPONENT_NAME = "Final Receiver";		
 	public final static String FINAL_RECEIVER_TYPE_COMPONENT_NAME = "Final Receiver Type";
 	public final static String PRECONDITION_COMPONENT_NAME = "Condition";
+	public final static String PRECONDITION_LEN_COMPONENT_NAME = "PreCond Length";
+	public final static String DIR_NAME_COMPONENT_NAME = "Directory";
+	public final static String FILE_NAME_COMPONENT_NAME = "File";
 	
+	// index for GUI components
 	public final static int TIMESTAMP_COMPONENT_IDX = 0;	
 	public final static int ANA_EVT_TYPE_COMPONENT_IDX = 1;	
 	public final static int STATUS_COMPONENT_IDX = 2;	
@@ -82,9 +86,12 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	public final static int FINAL_RECEIVER_COMPONENT_IDX = 11;		
 	public final static int FINAL_RECEIVER_TYPE_COMPONENT_IDX = 12;
 	public final static int PRECONDITION_COMPONENT_IDX = 13;
+	public final static int PRECONDITION_LEN_COMPONENT_IDX = 14;
+	public final static int DIR_NAME_COMPONENT_IDX = 15;
+	public final static int FILE_NAME_COMPONENT_IDX = 16;
 	
-	
-	public final static int[] DEFAULT_COMPONENT_IDXS = new int[] {
+	// by the order of how it will be displayed in the GUI 
+	public final static int[] DEFAULT_GUI_COMPONENT_IDXS = new int[] {
 																	TIMESTAMP_COMPONENT_IDX,
 																	ANA_EVT_TYPE_COMPONENT_IDX,
 																	STATUS_COMPONENT_IDX,
@@ -98,7 +105,9 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 																	RECEIVER_TYPE_COMPONENT_IDX,
 																	FINAL_RECEIVER_COMPONENT_IDX,
 																	FINAL_RECEIVER_TYPE_COMPONENT_IDX,
-																	PRECONDITION_COMPONENT_IDX				
+																	PRECONDITION_LEN_COMPONENT_IDX,
+																	DIR_NAME_COMPONENT_IDX,	
+																	FILE_NAME_COMPONENT_IDX							
 															}; 
 
 	/*
@@ -137,8 +146,8 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	/**
 	 * @return the index of all components of the events
 	 */
-	public static int[] getComponentIndices(){
-		return DEFAULT_COMPONENT_IDXS;
+	public static int[] getGUIComponentIndices(){
+		return DEFAULT_GUI_COMPONENT_IDXS;
 	}
 	
 	public static String[] getComponentNames(int[] componentidxs){
@@ -198,6 +207,15 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 			
 		case PRECONDITION_COMPONENT_IDX:
 			return PRECONDITION_COMPONENT_NAME;
+			
+		case PRECONDITION_LEN_COMPONENT_IDX:
+			return PRECONDITION_LEN_COMPONENT_NAME;
+			
+		case DIR_NAME_COMPONENT_IDX:
+			return DIR_NAME_COMPONENT_NAME;
+			
+		case FILE_NAME_COMPONENT_IDX:
+			return FILE_NAME_COMPONENT_NAME;
 		}
 		return null;
 	}
@@ -269,6 +287,12 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 				sb.append(preCondEventByUserDefID.elementAt(i).toLogString());	// this thing must end with EVENT_SEPERATOR_TOKEN
 			}
 			return sb.toString();
+		case PRECONDITION_LEN_COMPONENT_IDX:
+			return getPreCondLength()+"";
+		case DIR_NAME_COMPONENT_IDX:
+			return getLogFragmentDescriptor().dirName;
+		case FILE_NAME_COMPONENT_IDX:
+			return getLogFragmentDescriptor().fileName;
 		}
 		return null;
 	}
@@ -362,6 +386,33 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		init (eProducer, eSender, eReceiver, eFinalReceiver,
 				phyTS, logTS, eventstatus, analyzereventtype, eID, eventtype, subeventtype, content						
 				);
+	}
+	
+	/* (non-Javadoc)
+	 * @see analyzer.log.LogEntryObject#reset()
+	 */
+	public void reset(){
+		selfGenEventID = null;
+		userDefEventID = null; 
+		eventStatus = EVENTSTATUS_UNDEFINED;
+		eventProducer = null;
+		eventSender = null;	
+		eventReceiver = null;
+		eventFinalReceiver = null;
+		physicalTimestamp = -1;
+		logicalTimestamp = -1;
+		analyzerEventType = null;
+		eventType = 0;
+		eventSubType = 0;
+		preCondEventByUserDefID = new Vector<AnalyzerPreConditionObject>();
+		postCondEventByUserDefID = new Vector<AnalyzerPreConditionObject>();
+		preCondLength = -1;
+		postCondLength = -1;
+		eventContent = null;
+
+	    eventState = null; 
+	    appObject = null;
+	    logFragmentDescriptor = null;	// which file fragment contains this event?		
 	}
 	
 	/*
@@ -800,6 +851,14 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		return sb.toString();
 	}
 	
+	/*  
+	 * Parse an event from a line and store the info to this class, 
+	 * also add new analyzer object to analyzerobjmap if detected
+	 * (the content of the event is NOT automatically reset in the methods)
+	 * 
+	 * (non-Javadoc)
+	 * @see analyzer.log.LogEntryObject#parse(java.lang.String, java.util.HashMap)
+	 */
 	public boolean parse(String line, HashMap<String,AnalyzerObject> analyzerobjmap){
 		try {
 			parseEvent(line, this, analyzerobjmap);
@@ -810,16 +869,23 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 			return false;			
 		}
 	}
-	
+
 	/**
-	 * @param line
-	 * @param event: the returned value, will not be reset so make sure reset it before calling this method
+	 * Parse an event from a line and return the event, also add new analyzer object
+	 * to analyzerobjmap if detected
+	 * 
+	 * @param line:						String contain the event
+	 * @param event:					returned event (will not be reset so make sure reset it before calling this method)
+	 * @param analyzerobjmap:			Map of all analyzer object, new object will be added to this map (can be null)
 	 * @throws EventParsingException
 	 */
 	public static void parseEvent(String line, AnalyzerEvent event,
 			HashMap<String,AnalyzerObject> analyzerobjmap)
 				throws EventParsingException{
-		if (line==null) return;
+		if (line==null){ 
+			throw new EventParsingException(EventParsingException.NULL_EVENT);
+		}
+		
 		StringTokenizer st = new StringTokenizer(line, EVENT_SEPERATOR_TOKEN);
 		while (st.hasMoreTokens()){
 			String tagName = st.nextToken();

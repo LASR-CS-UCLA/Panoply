@@ -70,6 +70,7 @@ public class PanoplyLogger {
 				"OFF");
 		if (analyzerlogstat.equalsIgnoreCase("OFF"))
 			return;
+		
 		// do not log the "analyzer log collector app"
 		noLogAppEvent = new Vector();
 		noLogAppEvent.add(LogCollector.ANALYZER_LOG_COLLECTOR_EVENT);
@@ -87,19 +88,35 @@ public class PanoplyLogger {
 	synchronized static public void readPrefsFromPanoply() {
 		if (TraceLogger.isActive())
 			return; // already running
-		String blockmode = SpherePrefs.getProperty(PanoplyPreferenceTag.ANALYZER_LOG_MODE);
-		TraceLogger.setBlockMode(true);
-		if (blockmode != null) {
-			if (blockmode.equalsIgnoreCase("BLOCK"))
-				TraceLogger.setBlockMode(true);
-			else if (blockmode.equalsIgnoreCase("NONBLOCK"))
-				TraceLogger.setBlockMode(false);
+		String blockmode = SpherePrefs.getProperty(PanoplyPreferenceTag.ANALYZER_BLOCK_MODE, "BLOCK");
+		if (blockmode.equalsIgnoreCase("BLOCK")){
+			TraceLogger.setBlockMode(true);
+		} else if (blockmode.equalsIgnoreCase("NONBLOCK")){
+			TraceLogger.setBlockMode(false);
+		} else {
+			TraceLogger.setBlockMode(true);
+			if (Debug.on)
+				Debug.print(ModuleName, Debug.WARNING,
+						"Preference file contains unknown option " 
+						+ blockmode + " for " 
+						+ PanoplyPreferenceTag.ANALYZER_BLOCK_MODE
+						+ " . So using BLOCK option default");
 		}
+		
 		String tracefiletag = SpherePrefs.getProperty(PanoplyPreferenceTag.ANALYZER_TRACE_FILE_TAG);
 		if (tracefiletag!=null) {
-			TraceLogger.addTraceHeaderExtraTags(
+			TraceLogger.addHeaderExtraTags(TraceLogger.EVENT_DETAIL_LOG_FILE_IDX,
 					new AttributeList(PanoplyPreferenceTag.ANALYZER_TRACE_FILE_TAG,
 							tracefiletag));
+		}
+		
+		if (SpherePrefs.getProperty(PanoplyPreferenceTag.ANALYZER_LOG_STACK_TRACE, "OFF").equalsIgnoreCase("ON")){
+			TraceLogger.setLogStackTraceStatus(true);
+		} else {
+			TraceLogger.setLogStackTraceStatus(false);
+			if (Debug.on)
+				Debug.print(ModuleName, Debug.INFO,
+						"Turn off logging stack trace by default");
 		}
 	}
     

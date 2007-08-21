@@ -48,11 +48,13 @@ public class LogFragmentDescriptor implements Serializable{
 	}
 	
 	public static boolean isTraceFile(String filename){
-		return ((filename!=null) && (filename.lastIndexOf(TraceLogger.traceFileExtension)>=0));
+		return ((filename!=null) && 
+				(filename.lastIndexOf(TraceLogger.logFileExtension[TraceLogger.EVENT_DETAIL_LOG_FILE_IDX])>=0));
 	}
 	
 	public static boolean isRelFile(String filename) {
-		return ((filename!=null) && (filename.lastIndexOf(TraceLogger.relFileExtension)>=0));
+		return ((filename!=null) &&
+				(filename.lastIndexOf(TraceLogger.logFileExtension[TraceLogger.EVENT_RELATION_LOG_FILE_IDX])>=0));
 	}
 	
 	public void setUserContent(Object usercontent){
@@ -75,6 +77,7 @@ public class LogFragmentDescriptor implements Serializable{
 			fileName = logFile.getName();
 			return inputLogFileReader;
 		} catch (Exception e) {
+			System.out.println(e);
 			return null;
 		}
 	}
