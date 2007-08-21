@@ -437,7 +437,7 @@ public class NegotiationMessage extends DefaultStatelessAnalyzerObject implement
 				DefaultStatelessAnalyzerObject.createAnalyzerObject(finalReceiver), 
 				eventstatus);
 		
-		if (anaEvent!=null) anaEvent.setApplicationObject(null);
+		if (anaEvent!=null) anaEvent.setApplicationObject(this);
 		
 		return anaEvent;
 	}
