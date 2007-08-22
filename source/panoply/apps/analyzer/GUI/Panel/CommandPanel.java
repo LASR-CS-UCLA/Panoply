@@ -54,6 +54,7 @@ public class CommandPanel extends JPanel implements ActionListener{
 		
 		if (Constant.TRACE_ALL_EVENT_CMD.equals(e.getActionCommand())){			
 			parentDialog.traceAllEvent();
+			traceAllButton.setEnabled(false);
 		} else if (Constant.LOAD_SPEC_CMD.equals(e.getActionCommand())){
 			parentDialog.loadSpecFile();
 		}

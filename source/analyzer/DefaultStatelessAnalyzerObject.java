@@ -14,7 +14,8 @@ public class DefaultStatelessAnalyzerObject implements AnalyzerObject {
 	
 	public DefaultStatelessAnalyzerObject(){
 		uniqueIDString = (new java.rmi.dgc.VMID()).toString();
-		objectType = new AnalyzerObjectType(this.getClass().getCanonicalName());
+		// objectType = new AnalyzerObjectType(this.getClass().getCanonicalName());
+		objectType = null;
 	}
 	
 	public DefaultStatelessAnalyzerObject(String id, AnalyzerObjectType type){
@@ -52,6 +53,9 @@ public class DefaultStatelessAnalyzerObject implements AnalyzerObject {
 	}
 	
 	public AnalyzerObjectType getAnalyzerObjectType(){
+		if (objectType==null) {
+			setAnalyzerObjectType(new AnalyzerObjectType(this.getClass().getCanonicalName()));
+		}
 		return objectType;
 	}
 	

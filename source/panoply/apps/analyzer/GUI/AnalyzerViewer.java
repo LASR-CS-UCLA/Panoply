@@ -287,15 +287,15 @@ public class AnalyzerViewer extends JDialog {
 		logProcessor.traceImmPreCondEvent(missingconditionobject);
 		logProcessor.updatePreCondCausalLength();		
 		
-		printlnStatus("Precondition list ** START **");
 		if (missingconditionobject.size()>0){
-			printlnStatus("Missing these condition object:");
+			printlnStatus("** Missing these condition object:");
 			for (int i=0; i<missingconditionobject.size(); i++){
 				printlnStatus(missingconditionobject.get(i).toLogString());
 				printlnStatus();
 			}
-		}
-		printlnStatus("Precondition list ** END **");		
+			printlnStatus("** End of Missing condition object:");
+		}	
+		printlnStatus("Trace All DONE...");
 	}
 	
 	public void loadSpecFile(){
