@@ -521,7 +521,7 @@ public class Doorman extends EventReceiver implements Runnable {
 	}
 
 	public void queueEvent(Event evt) {
-		super.queueEvent(evt);		// logging trace
+		logEventQueued(evt);		// logging trace for analyzer
 		if (Debug.on)
 			Debug.println("Doorman", Debug.DETAIL, "queueing event "
 					+ evt.getType() + "," + evt.getSubType());

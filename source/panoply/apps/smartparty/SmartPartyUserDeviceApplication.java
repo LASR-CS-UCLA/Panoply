@@ -201,9 +201,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 
     @Override
     public void queueEvent(Event evt) {
-        if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Calling super.queueEvent with event " + evt);
-        super.queueEvent(evt);  // logging trace
-        if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Returned from super.queueEvent with event " + evt);
+		logEventQueued(evt);		// logging trace for analyzer
         synchronized(queue) {
             queue.offer(evt);
             queue.notifyAll();

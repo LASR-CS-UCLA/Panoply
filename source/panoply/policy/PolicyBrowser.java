@@ -336,6 +336,7 @@ public class PolicyBrowser extends SphereApp implements Runnable {
 
     public void queueEvent(Event evt)
     {
+		logEventQueued(evt);		// logging trace for analyzer
         if(evt instanceof PolicyEvent)
             if(evt.getSubTypeVal() == EventSubType.RESPONSE)
             {

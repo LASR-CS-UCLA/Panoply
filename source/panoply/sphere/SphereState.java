@@ -283,10 +283,11 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
     }
     
     public void queueEvent(Event evt) {
+		logEventQueued(evt);		// logging trace for analyzer
         synchronized(eventQueue) {
             eventQueue.offer(evt);
             eventQueue.notifyAll();
-            }
+        }
     }
 
     @Override

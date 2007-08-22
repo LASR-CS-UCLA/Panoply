@@ -56,7 +56,7 @@ public class SmartPartyInitApp extends SphereApp {
      */
     @Override
     public void queueEvent(Event evt) {
-		super.queueEvent(evt);	// logging trace
+		logEventQueued(evt);		// logging trace for analyzer
         synchronized(eventQueue) {
             eventQueue.offer(evt);
             eventQueue.notifyAll();

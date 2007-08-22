@@ -158,7 +158,7 @@ public class SphereManager extends EventReceiver implements Runnable {
 	}
 	
 	public void queueEvent(Event evt) {
-		super.queueEvent(evt);		// logging
+		logEventQueued(evt);		// logging trace for analyzer
 		eventprocessor.queueEvent(evt);
 	}
 

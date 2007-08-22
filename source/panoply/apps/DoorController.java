@@ -96,6 +96,7 @@ public class DoorController extends SphereApp implements Runnable {
 	
 	 
     public void queueEvent(Event evt)  {
+		logEventQueued(evt);		// logging trace for analyzer
 		System.out.println("DoorController received event from " + evt.eventproducer + ".");
 		handleEvent(evt);
     }

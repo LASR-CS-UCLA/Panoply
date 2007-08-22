@@ -50,7 +50,7 @@ public class SemanticLocationScannerApp extends SphereApp {
 	}
 
 	public void queueEvent(Event event) { 
-		super.queueEvent(event);	// logging trace
+		logEventQueued(event);		// logging trace for analyzer
 	}
 	public int [] getEventInterest() { return null; }
 	public String[] getSupplementalEventInterest() { return null; }

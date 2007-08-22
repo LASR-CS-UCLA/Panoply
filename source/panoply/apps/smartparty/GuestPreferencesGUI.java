@@ -1117,6 +1117,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
     
     public void queueEvent(Event evt)
     {
+		logEventQueued(evt);		// logging trace for analyzer
         synchronized(eventQueue)
         {
             eventQueue.offer(evt);

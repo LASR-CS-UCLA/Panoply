@@ -93,8 +93,10 @@ public class XmmsController extends SphereApp implements Serializable, Runnable 
     }
 	
     public void queueEvent(Event evt) {
+		logEventQueued(evt);		// logging trace for analyzer
 		if(Debug.on) Debug.println("XmmsController: Received event " + evt.toString());
-		handleEvent(evt);};
+		handleEvent(evt);
+	};
     public int [] getEventInterest() { return null; }
     public String[] getUserInterest() { return null; }
 }

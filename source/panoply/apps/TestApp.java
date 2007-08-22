@@ -62,6 +62,7 @@ public class TestApp extends SphereApp  {
     
 
     public void queueEvent(Event evt) {
+		logEventQueued(evt);		// logging trace for analyzer
         //if (Debug.on)
         //    Debug.println("TestApp: event returned " + evt.hashCode());
         if(evt instanceof MemberEvent) {

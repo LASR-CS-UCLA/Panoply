@@ -122,7 +122,7 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 	}
 
 	public void queueEvent(Event event) {
-		super.queueEvent(event);			// logging		
+		logEventQueued(event);		// logging trace for analyzer	
 		if(event.getSubTypeVal() == EventSubType.DISCOVERY || 
 		   event.getUserType() != null &&
 		   event.getUserType().equals("SLSControl") ) {

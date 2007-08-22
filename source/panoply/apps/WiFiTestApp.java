@@ -36,6 +36,7 @@ public class WiFiTestApp extends SphereApp implements Runnable {
 	
 	@Override
 	public void queueEvent(Event evt) {
+		logEventQueued(evt);		// logging trace for analyzer
 		synchronized(queue) {
 			queue.offer(evt);
 			queue.notifyAll();

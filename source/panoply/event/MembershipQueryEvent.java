@@ -24,6 +24,7 @@ public class MembershipQueryEvent extends BlockingPairedEvent {
     }
 
     public void queueEvent(Event event) {
+		// logEventQueued(event);		// logging trace for analyzer
         if(event.uid.equals(this.uid)) {
             receivedResponse = true;
             //membershipInfo = (SphereHandle[][]) event.attachment;

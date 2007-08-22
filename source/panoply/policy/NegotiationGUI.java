@@ -376,7 +376,7 @@ public class NegotiationGUI extends SphereApp implements Runnable
     // EventReceiver interface 
     public void queueEvent(Event evt)
     {
-        super.queueEvent(evt);      // logging
+		logEventQueued(evt);		// logging trace for analyzer
         synchronized(eventQueue) {
             eventQueue.offer(evt);
             eventQueue.notifyAll();

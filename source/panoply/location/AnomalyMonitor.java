@@ -46,6 +46,8 @@ public class AnomalyMonitor extends EventReceiver{
 	// This funcion will get the MAC address(unique ID) for each of the AP
 	@Override
 	public void queueEvent(Event evt) {
+		logEventQueued(evt);		// logging trace for analyzer
+		
 		//System.out.println("AnomalyMonitor received an event! " + evt);
 		if(evt.getTypeVal() == EventType.EXTERNAL 
 				&& evt.getSubTypeVal() == EventSubType.DISCOVERY) {

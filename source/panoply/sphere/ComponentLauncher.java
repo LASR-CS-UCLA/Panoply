@@ -38,7 +38,7 @@ public class ComponentLauncher extends EventReceiver implements Runnable {
 	
 	@Override
 	public void queueEvent(Event evt) {
-		super.queueEvent(evt);		// for logging
+		logEventQueued(evt);		// logging trace for analyzer
 		synchronized(queue) {
 			queue.offer(evt);
 			queue.notifyAll();

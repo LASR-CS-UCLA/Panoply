@@ -80,7 +80,7 @@ implements Serializable, Runnable {
 	 * 
 	 */
 	public void queueEvent(Event event) {
-		super.queueEvent(event);	// logging
+		logEventQueued(event);		// logging trace for analyzer
 		synchronized(queuedevents) {
 			
 	            queuedevents.offer(event); //add the incoming event into the queue

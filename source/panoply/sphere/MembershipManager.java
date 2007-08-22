@@ -908,6 +908,8 @@ public class MembershipManager extends EventReceiver implements Runnable{
 
 	@Override
 	public void queueEvent(Event evt) {
+
+		logEventQueued(evt);		// logging trace for analyzer
 		eventQueue.add(evt);
 		
 		if(mmthread!=null) mmthread.interrupt();

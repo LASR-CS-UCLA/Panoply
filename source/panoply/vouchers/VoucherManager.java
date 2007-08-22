@@ -1128,6 +1128,7 @@ public class VoucherManager extends EventReceiver implements Runnable
     
     public void queueEvent(Event evt)
     {
+		logEventQueued(evt);		// logging trace for analyzer
         synchronized(eventQueue) {
             eventQueue.offer(evt);
             eventQueue.notifyAll();

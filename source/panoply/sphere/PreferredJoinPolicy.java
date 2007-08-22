@@ -47,6 +47,8 @@ public class PreferredJoinPolicy extends EventReceiver implements Runnable{
     }
     
     public void queueEvent(Event evt) {
+
+		logEventQueued(evt);		// logging trace for analyzer
         System.out.println("Queueing event for Join module");
         if(!seekingHostingSphere)
             return;

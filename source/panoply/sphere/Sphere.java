@@ -79,6 +79,7 @@ public class Sphere extends EventReceiver {
 	}
 
 	public void queueEvent(Event event) {
+		logEventQueued(event);		// logging trace for analyzer
 		spheremgr.queueEvent(event);
 	}
 

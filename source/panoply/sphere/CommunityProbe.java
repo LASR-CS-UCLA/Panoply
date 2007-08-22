@@ -36,6 +36,7 @@ public class CommunityProbe extends EventReceiver implements Runnable {
     }
     
     public void queueEvent(Event evt) {
+		logEventQueued(evt);		// logging trace for analyzer
         if((evt.getSubTypeVal() != EventSubType.DISCOVERY) && (evt.getSubTypeVal() != EventSubType.UPDATE) && (evt.getTypeVal() != EventType.APPLICATION))
             return;
         else { 

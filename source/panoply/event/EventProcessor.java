@@ -48,6 +48,7 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
             
             int [] interestset = new int[] {EventType.EVENT};
             public void queueEvent(Event evt) {
+        		logEventQueued(evt);		// logging trace for analyzer
                 if(evt.subType.val == EventSubType.UPDATE) {
                     regsweeper.wake();
                 }
@@ -72,10 +73,10 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
      * 
      * Event are queued to the EventProcessors queue through this method.
      */
-    public void queueEvent(Event event) {		
+    public void queueEvent(Event event) {	
 		synchronized(eventQueue) {
 			// added by NAM
-			// if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEvent(event, null, null, AnalyzerEvent.EVENTSTATUS_QUEUE);
+	    	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved (event, this);
             eventQueue.offer(event); //add the incoming event into the queue
             eventQueue.notifyAll(); //notify any waiting threads
         }

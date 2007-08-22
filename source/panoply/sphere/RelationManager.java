@@ -649,6 +649,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 	
 	// EventReceiver interface
 	public void queueEvent(Event evt) {
+		logEventQueued(evt);		// logging trace for analyzer
 		synchronized (eventQueue) {
 			eventQueue.offer(evt);
 			eventQueue.notifyAll();

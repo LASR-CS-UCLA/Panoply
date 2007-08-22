@@ -51,6 +51,7 @@ public class WiFiConfigurationVoucher extends SphereApp {
      */
     @Override
     public void queueEvent(Event evt) {
+		logEventQueued(evt);		// logging trace for analyzer
         synchronized(eventQueue) {
             eventQueue.offer(evt);
             eventQueue.notifyAll();
