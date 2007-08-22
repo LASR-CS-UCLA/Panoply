@@ -442,6 +442,24 @@ public class NegotiationMessage extends DefaultStatelessAnalyzerObject implement
 		return anaEvent;
 	}
 	
+	/*
+	 * (non-Javadoc)
+	 * @see analyzer.AnalyzerObject#getAnalyzerObjectState()
+	 * implement AnalyzerObject
+	 *  
+	 */
+	public AnalyzerObjectState getAnalyzerObjectState(){
+		return eventState;
+	}
+	
+	/* (non-Javadoc)
+	 * @see analyzer.AnalyzerObject#setAnalyzerObjectState(analyzer.AnalyzerObjectState)
+	 * 
+	 */
+	public void setAnalyzerObjectState(AnalyzerObjectState newEventState){
+		eventState = newEventState;
+	}
+	
 	// for AnalyzerEventInterface
 	public AnalyzerObjectState getEventState(){
 		return eventState;
