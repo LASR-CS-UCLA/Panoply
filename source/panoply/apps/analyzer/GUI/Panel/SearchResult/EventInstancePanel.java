@@ -75,6 +75,12 @@ public class EventInstancePanel extends EventTreePanel{
 		DefaultTreeModel treeModel = (DefaultTreeModel) tree.getModel();
 		DefaultMutableTreeNode topNode;
 		
+		if (matchedEventList==null){
+			topNode = new DefaultMutableTreeNode("0 event found");
+			treeModel.setRoot(topNode);
+			return;
+		}
+		
 		topNode = new DefaultMutableTreeNode(matchedEventList.size() + " events");
 		treeModel.setRoot(topNode);
 		

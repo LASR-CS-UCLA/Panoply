@@ -16,7 +16,7 @@ import panoply.apps.analyzer.GUI.Constant;
  * tree type panel
  *
  */
-public class EventTreePanel extends TreePanel implements ActionListener, MouseListener{
+public class EventTreePanel extends TreePanel implements MouseListener{
 	public static final String EMPTY_EVENT_ROOT_NODE = "0 event";
 
 	public EventTreePanel(AnalyzerViewer parentdialog) { 
@@ -31,6 +31,7 @@ public class EventTreePanel extends TreePanel implements ActionListener, MouseLi
 	 * Command:
 	 * 		Trace command
 	 */
+	/*
 	public void actionPerformed(ActionEvent e) {
 		if ((tree==null) || (tree.getSelectionPath()==null)) return;
 		DefaultMutableTreeNode node = (DefaultMutableTreeNode) tree.getSelectionPath().getLastPathComponent();
@@ -45,6 +46,7 @@ public class EventTreePanel extends TreePanel implements ActionListener, MouseLi
 			}					
 		}
 	}
+	*/
 
 	public void mouseClicked(MouseEvent e) {
 		// TODO Auto-generated method stub

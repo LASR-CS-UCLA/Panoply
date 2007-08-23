@@ -90,6 +90,8 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
     public static VMID spudaID = new VMID();        // unique ID of this Logger run
     boolean isAttachedWithMaster = false;
     private SphereID spMasterID = new SphereID("");
+
+    PanoplyAnalyzerEvent anaEventAppCreated = null; 
     
     /**
      * @param args
@@ -99,7 +101,8 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         initialize(this);
         setSphereApp(this);
         setAppName(ModuleName);
-        if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
+        
+        if (PanoplyLogger.on) anaEventAppCreated = PanoplyLogger.logPanoplyObjectCreated(this);
         
         databaseDirName = SpherePrefs.getProperty(SemanticLocationMapper.DefaultDBDirStringTag,
                   DefaultDatabaseDirName);
@@ -117,7 +120,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         SmartPartyConstants.mediaSearch,
         SmartPartyConstants.mediaSuggestion
         });            
-        sendMyEvent (new RegistryEvent(ed)); 
+        sendMyEvent (new RegistryEvent(ed), anaEventAppCreated); 
         Thread t = new Thread(this,"SmartPartyUserDeviceApplication");
         t.start();
     }
@@ -143,58 +146,59 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
             if ((databaseName==null) && (System.currentTimeMillis() - lastMapQuerry > REQUEST_MAP_QUERRY_PERIOD)) {
                 if (isAttachedWithMaster) this.requestMap();
             }
-                if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Polling event queue");
-                Event evt = (Event) queue.poll();
-                if(evt == null) {
-                    try {
-                        synchronized(queue) {
-                            if(queue.peek() != null)
-                                continue;
-                            if (databaseName==null) {
-                                if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Waiting for map query period");
-                                long waittime = System.currentTimeMillis() - lastMapQuerry; 
-                                if (waittime >= REQUEST_MAP_QUERRY_PERIOD) queue.wait(100);
-                                else queue.wait (REQUEST_MAP_QUERRY_PERIOD - waittime);
-                            }
-                            else queue.wait();
+            
+            if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Polling event queue");
+            Event evt = (Event) queue.poll();
+            if(evt == null) {
+                try {
+                    synchronized(queue) {
+                        if(queue.peek() != null)
+                            continue;
+                        if (databaseName==null) {
+                            if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Waiting for map query period");
+                            long waittime = System.currentTimeMillis() - lastMapQuerry; 
+                            if (waittime >= REQUEST_MAP_QUERRY_PERIOD) queue.wait(100);
+                            else queue.wait (REQUEST_MAP_QUERRY_PERIOD - waittime);
                         }
-                    } catch(InterruptedException ie) {}
-                } else {
-                    if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(evt, this);
-                    
-                    if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Got valid event");
-                    if(evt.getTypeVal() == EventType.MEMBERSHIP && evt.getSubTypeVal() == EventSubType.REGISTER) {
-                        if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling membership event");
-                        handleMembershipRegistryEvent(evt);
-                        if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled membership event");
+                        else queue.wait();
                     }
-                    if (evt.getTypeVal() == EventType.LOCATION) {
-                        if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling location event");
-                        handleLocationEvent((LocationEvent) evt);
-                        if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled location event");
-                    }
-                    if(evt.getTypeVal() == EventType.APPLICATION) {
-                        if(SmartPartyMasterApplication.UPDATEDB_EVENT.equals(evt.getUserType())) {
-                            if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling map event");
-                            handleUpdateMapEvent (evt);
-                            if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled map event");
-                        } else if(SmartPartyConstants.mediaDelivery.equals(evt.getUserType())) {
-                            if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling media delivery event");
-                            handleMediaDeliveryEvent(evt);
-                            if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled media delivery event");
-                        } else if(SmartPartyConstants.mediaSearch.equals(evt.getUserType())) {
-                            if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling media search event");
-                            handleMediaSearchEvent(evt);
-                            if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled media search event");
-                        } else if(SmartPartyConstants.mediaSuggestion.equals(evt.getUserType())) {
-                            if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling media suggestion event");
-                            handleMediaSuggestionEvent(evt);
-                            if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled media suggestion event");
-                        } else {
-                            System.err.println("Got unknown event " + evt);
-                        }
+                } catch(InterruptedException ie) {}
+            } else {
+                if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(evt, this);
+                
+                if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Got valid event");
+                if(evt.getTypeVal() == EventType.MEMBERSHIP && evt.getSubTypeVal() == EventSubType.REGISTER) {
+                    if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling membership event");
+                    handleMembershipRegistryEvent(evt);
+                    if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled membership event");
+                }
+                if (evt.getTypeVal() == EventType.LOCATION) {
+                    if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling location event");
+                    handleLocationEvent((LocationEvent) evt);
+                    if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled location event");
+                }
+                if(evt.getTypeVal() == EventType.APPLICATION) {
+                    if(SmartPartyMasterApplication.UPDATEDB_EVENT.equals(evt.getUserType())) {
+                        if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling map event");
+                        handleUpdateMapEvent (evt);
+                        if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled map event");
+                    } else if(SmartPartyConstants.mediaDelivery.equals(evt.getUserType())) {
+                        if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling media delivery event");
+                        handleMediaDeliveryEvent(evt);
+                        if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled media delivery event");
+                    } else if(SmartPartyConstants.mediaSearch.equals(evt.getUserType())) {
+                        if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling media search event");
+                        handleMediaSearchEvent(evt);
+                        if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled media search event");
+                    } else if(SmartPartyConstants.mediaSuggestion.equals(evt.getUserType())) {
+                        if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling media suggestion event");
+                        handleMediaSuggestionEvent(evt);
+                        if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled media suggestion event");
+                    } else {
+                        System.err.println("Got unknown event " + evt);
                     }
                 }
+            }
         
         }       
     }
@@ -247,7 +251,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         newEvent.setUserType(SmartPartyMasterApplication.UPDATEDB_EVENT);
         newEvent.setAttachment(spudaID.toString());
                 
-        sendMyEvent (newEvent);
+        sendMyEvent (newEvent, anaEventAppCreated);		// request map cuz user app is launched
         if(Debug.on) {
             Debug.println(ModuleName, Debug.INFO, "Requesting map from master");
             System.out.println("Requesting map from master "+(System.currentTimeMillis()-lastMapQuerry));

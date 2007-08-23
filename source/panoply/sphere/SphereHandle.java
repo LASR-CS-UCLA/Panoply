@@ -270,7 +270,7 @@ implements Serializable, Runnable {
 									EventInterest.extractEventInterest((String[]) event.getAttachment());
 								supplementalInterest = 
 									EventInterest.extractSuppInterest((String[]) event.getAttachment());
-								sendMyEvent(new RegistryEvent(this,event));
+								sendMyEvent(new RegistryEvent(this,event), event);
 							} else {
 								sendMyEvent(event);
 							}

@@ -8,12 +8,14 @@ import analyzer.event.AnalyzerEvent;
 import panoply.apps.analyzer.GUI.AnalyzerViewer;
 import panoply.apps.analyzer.GUI.Constant;
 import panoply.apps.analyzer.GUI.Panel.EventDetail.ViewEventDetailPanel;
+import panoply.apps.analyzer.PanoplyAnalyzerEvent;
 
 public class SelectedEventPanel extends JPanel implements ActionListener{
 	AnalyzerViewer parentDialog;
 	AnalyzerEvent selectedAnalyzerEvent = null;
 	
-	JButton traceButton = null;
+	JButton traceBackwardButton = null;
+	JButton traceForwardButton = null;
 	JButton stackTraceButton = null;
 	ViewEventDetailPanel viewEventDetailPanel = null;
 
@@ -34,21 +36,31 @@ public class SelectedEventPanel extends JPanel implements ActionListener{
 		setLayout(null);
 		parentDialog = parentdialog;
 
-		traceButton = new JButton("Trace");
-		traceButton.setActionCommand(Constant.TRACE_EVENT_CMD);
-		traceButton.setVerticalTextPosition(AbstractButton.BOTTOM);
-		traceButton.setHorizontalTextPosition(AbstractButton.CENTER);    
-		traceButton.addActionListener(this);
-		traceButton.setToolTipText("Click to trace back selected events");
-		traceButton.setBounds(firstX, firstY, buttonW, buttonH);
-		add(traceButton);
+		traceBackwardButton = new JButton("Trace Back");
+		traceBackwardButton.setActionCommand(Constant.TRACE_EVENT_BACKWARD_CMD);
+		traceBackwardButton.setVerticalTextPosition(AbstractButton.BOTTOM);
+		traceBackwardButton.setHorizontalTextPosition(AbstractButton.CENTER);    
+		traceBackwardButton.addActionListener(this);
+		traceBackwardButton.setToolTipText("Click to trace backward the selected events");
+		traceBackwardButton.setBounds(firstX, firstY, buttonW, buttonH);
+		add(traceBackwardButton);
+		
+		traceForwardButton = new JButton("Trace Forward");
+		traceForwardButton.setActionCommand(Constant.TRACE_EVENT_FORWARD_CMD);
+		traceForwardButton.setVerticalTextPosition(AbstractButton.BOTTOM);
+		traceForwardButton.setHorizontalTextPosition(AbstractButton.CENTER);    
+		traceForwardButton.addActionListener(this);
+		traceForwardButton.setToolTipText("Click to trace forward the selected events");
+		traceForwardButton.setBounds(traceBackwardButton.getX() + traceBackwardButton.getWidth() + spaceBetweenButton,
+				firstY, buttonW, buttonH); 
+		add(traceForwardButton);
 		
 		stackTraceButton = new JButton("Stack Trace");
 		stackTraceButton.setActionCommand(STACK_TRACE_CMD);
 		stackTraceButton.setVerticalTextPosition(AbstractButton.BOTTOM);
 		stackTraceButton.setHorizontalTextPosition(AbstractButton.CENTER);   
 		stackTraceButton.setToolTipText("Click to view stack trace of the selected event");
-		stackTraceButton.setBounds(traceButton.getX() + traceButton.getWidth() + spaceBetweenButton,
+		stackTraceButton.setBounds(traceForwardButton.getX() + traceForwardButton.getWidth() + spaceBetweenButton,
 				firstY, buttonW, buttonH); 
 		stackTraceButton.addActionListener(this);
 		add(stackTraceButton);
@@ -85,8 +97,10 @@ public class SelectedEventPanel extends JPanel implements ActionListener{
 		Cursor oldCursor = getCursor();				
 		setCursor(new Cursor(Cursor.WAIT_CURSOR));
 
-		if (Constant.TRACE_EVENT_CMD.equals(e.getActionCommand())){
-			parentDialog.traceEvent(e);
+		if (Constant.TRACE_EVENT_BACKWARD_CMD.equals(e.getActionCommand())){
+			parentDialog.traceEventBackward((PanoplyAnalyzerEvent)selectedAnalyzerEvent);
+		} else if (Constant.TRACE_EVENT_FORWARD_CMD.equals(e.getActionCommand())){
+			parentDialog.traceEventForward((PanoplyAnalyzerEvent)selectedAnalyzerEvent);
 		} else if (STACK_TRACE_CMD.equals(e.getActionCommand())){
 			parentDialog.findStackTraceForSelectedEvent(selectedAnalyzerEvent);
 		}

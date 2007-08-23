@@ -233,6 +233,7 @@ public class AnalyzerViewer extends JDialog {
 		statTabbedPane.setSelectedComponent(eventinstancepanel);
 	}
 	
+	/*
 	public void traceEvent(ActionEvent e){
 		if (statTabbedPane !=null){
 			Component selectedpanel = statTabbedPane.getSelectedComponent();
@@ -243,8 +244,14 @@ public class AnalyzerViewer extends JDialog {
 			}
 		}
 	}
+	*/
 	
-	public void traceEvent(PanoplyAnalyzerEvent anaevent){
+	public void traceEventBackward(PanoplyAnalyzerEvent anaevent){
+		if (anaevent==null){
+			printlnStatus("Please select an event first");
+			return;
+		}
+		
 		Vector<AnalyzerPreConditionObject> missingconditionobject = new Vector<AnalyzerPreConditionObject>();
 		Vector<PanoplyAnalyzerEvent> conditioneventlst = logProcessor.tracePreCondEvent(
 				anaevent, 
@@ -273,7 +280,20 @@ public class AnalyzerViewer extends JDialog {
 		EventTracePanel eventtracepanel = new EventTracePanel(this);
 		statTabbedPane.addTab("", eventtracepanel);
 		statTabbedPane.setTabComponentAt(statTabbedPane.getTabCount()-1, new ButtonTabComponent("TraceToOrig", this, eventtracepanel));
-		eventtracepanel.updateEventInstanceTree(anaevent);
+		eventtracepanel.updateEventInstanceTree(anaevent, true);
+		statTabbedPane.setSelectedComponent(eventtracepanel);
+	}
+	
+	public void traceEventForward(PanoplyAnalyzerEvent anaevent){
+		if (anaevent==null){
+			printlnStatus("Please select an event first");
+			return;
+		}
+		
+		EventTracePanel eventtracepanel = new EventTracePanel(this);
+		statTabbedPane.addTab("", eventtracepanel);
+		statTabbedPane.setTabComponentAt(statTabbedPane.getTabCount()-1, new ButtonTabComponent("TraceForward", this, eventtracepanel));
+		eventtracepanel.updateEventInstanceTree(anaevent, false);
 		statTabbedPane.setSelectedComponent(eventtracepanel);
 	}
 	

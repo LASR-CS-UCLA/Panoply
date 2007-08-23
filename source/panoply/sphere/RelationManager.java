@@ -530,7 +530,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 						if(Debug.on) Debug.println(moduleName,Debug.DETAIL,"Can't find a recipient for DE, resubmitting locally.");
                         de.resetVisit();
 						de.dumpPath();
-						forwardEvent(de.extractEvent());
+						forwardEvent(de.extractEvent(), de);
 						continue;
 					}
 					continue;
