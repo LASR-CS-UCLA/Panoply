@@ -223,6 +223,17 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent {
 		writer.print(EVENT_DIRECTED_TAG);
 		writer.print(EVENT_SEPERATOR_TOKEN);
 	}
+	
+
+	/* (non-Javadoc)
+	 * @see analyzer.event.AnalyzerEvent#toLogString()
+	 */
+	public String toLogString (){
+		// add directed event to log
+		if (isDirectedEvent) return super.toLogString().concat(EVENT_DIRECTED_TAG).concat(this.EVENT_SEPERATOR_TOKEN);
+		else return super.toLogString();
+	}
+	
 
 	/**
 	 * Parse a tag name, can be overwritten by child class
