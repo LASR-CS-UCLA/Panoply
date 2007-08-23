@@ -218,11 +218,13 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent {
 	 * TraceLogger
 	 * 
 	 */
+	/*
 	public void print(PrintWriter writer) {
 		super.print(writer);
 		writer.print(EVENT_DIRECTED_TAG);
 		writer.print(EVENT_SEPERATOR_TOKEN);
 	}
+	*/
 	
 
 	/* (non-Javadoc)
