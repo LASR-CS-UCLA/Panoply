@@ -387,6 +387,16 @@ public class NegotiationMessage extends DefaultStatelessAnalyzerObject implement
 		return s;
 	}
 
+    public boolean setExtra(int ID, Object o)
+    {
+        if(extra == null)
+            extra = new Hashtable();
+        if(!extra.containsKey(java.lang.Integer.toString(ID)) && extra.size() == MAX_SUPPORT)
+            return false;
+        extra.put(java.lang.Integer.toString(ID),o);
+        return true;
+    }
+    
     public boolean attachExtra(int ID, Object o)
     {
         if(!extra.containsKey(java.lang.Integer.toString(ID)) && extra.size() == MAX_SUPPORT)
