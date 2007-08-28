@@ -109,8 +109,8 @@ public class DefaultAnalyzerObject implements AnalyzerObject{
 	 * 
 	 */
 	public AnalyzerObjectState getAnalyzerObjectState(){
-		if (allowObjectState) return null;
-		else return analyzerObjectState;
+		if (allowObjectState) return analyzerObjectState;
+		else return null;
 	}
 	
 	/* (non-Javadoc)

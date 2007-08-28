@@ -688,7 +688,7 @@ public class TraceLogger implements Runnable {
     					null, null, null, null, AnalyzerEvent.EVENTSTATUS_AUTO_DETECT, 
     					(AnalyzerObject) null);
     			if (condEvent.getAnalyzerObjectState()==null){
-    				System.out.println("Impossible for state to be null for "+condEvent.getClass());
+    				System.out.println("WARNING: Impossible for state to be null for "+condEvent.getClass());
     			}
     		}
     	}
