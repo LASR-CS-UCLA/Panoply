@@ -61,7 +61,7 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent {
 			if (panoplyEvent.directed) {
 				Object finalDes = ((DirectedEvent) panoplyEvent).destination();
 				if (finalDes != null) {
-					finalReceiver = DefaultStatelessAnalyzerObject.createAnalyzerObject(finalDes);
+					finalReceiver = DefaultStatelessAnalyzerObject.createStatelessAnalyzerObject(finalDes);
 				}
 				panoplyEvent = (Event) panoplyEvent.getAttachment();
 				event.isDirectedEvent = true;
@@ -69,7 +69,7 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent {
 		} // if finalReceiver not set
 		if (creator == null) {
 			if (panoplyEvent.eventproducer != null) {
-				creator = DefaultStatelessAnalyzerObject.createAnalyzerObject(panoplyEvent.eventproducer);
+				creator = DefaultStatelessAnalyzerObject.createStatelessAnalyzerObject(panoplyEvent.eventproducer);
 			}
 		}
 		
@@ -121,10 +121,10 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent {
 		}
 		PanoplyAnalyzerEvent event = new PanoplyAnalyzerEvent();
 		if (finalReceiver == null) {
-			finalReceiver = DefaultStatelessAnalyzerObject.createAnalyzerObject(negotiationMsg.getDst());
+			finalReceiver = DefaultStatelessAnalyzerObject.createStatelessAnalyzerObject(negotiationMsg.getDst());
 		} // if finalReceiver not set
 		if (creator == null) {
-			creator = DefaultStatelessAnalyzerObject.createAnalyzerObject(negotiationMsg.getSrc());
+			creator = DefaultStatelessAnalyzerObject.createStatelessAnalyzerObject(negotiationMsg.getSrc());
 		}
 		event.init(
 				creator,

@@ -30,7 +30,7 @@ public class DirectedEvent extends Event {
         
         //get the return address from the original event
         
-        // if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this, null, newevent);
+        if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this, null, newevent);
     }
     public DirectedEvent(Event evt, SphereID[] path) {
         super();
@@ -49,7 +49,7 @@ public class DirectedEvent extends Event {
             address.add(i,path[path.length-i-1]);
         }
         
-        // if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this, null, evt);
+        if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this, null, evt);
     }
     
     public boolean hasNextSphere() {

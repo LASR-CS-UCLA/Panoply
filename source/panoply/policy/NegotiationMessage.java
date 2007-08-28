@@ -18,7 +18,7 @@ import analyzer.*;
 import analyzer.event.*;
 import panoply.apps.analyzer.*;
 
-public class NegotiationMessage extends DefaultStatelessAnalyzerObject implements Serializable, AnalyzerEventInterface
+public class NegotiationMessage extends DefaultAnalyzerObject implements Serializable, AnalyzerEventInterface
 {
 	public static final long serialVersionUID = 17299271;
 	
@@ -85,7 +85,7 @@ public class NegotiationMessage extends DefaultStatelessAnalyzerObject implement
     // B receiving E: counter = 2
     // event E with counter=2 is happended right after and caused by event E with counter=1
     // Watch out for loop
-    AnalyzerObjectState eventState = null; 
+    // AnalyzerObjectState eventState = null; 
 
 	public NegotiationMessage(int type)
 	{
@@ -93,6 +93,7 @@ public class NegotiationMessage extends DefaultStatelessAnalyzerObject implement
         messageSubType = NegotiationMessageType.UNDEFINED;
 		numEntries = 0;
         timestamp = System.currentTimeMillis();
+        setObjectStateAllowed(true);		// record state for Analyzer
 	}
 
     public NegotiationMessage(int type, int subtype)
@@ -101,6 +102,7 @@ public class NegotiationMessage extends DefaultStatelessAnalyzerObject implement
         messageSubType = subtype;
         numEntries = 0;
         timestamp = System.currentTimeMillis();
+        setObjectStateAllowed(true);		// record state for Analyzer
     }
 
 	public NegotiationMessage(String sid, String did, int type)
@@ -113,6 +115,7 @@ public class NegotiationMessage extends DefaultStatelessAnalyzerObject implement
         messageSubType = NegotiationMessageType.UNDEFINED;
 		numEntries = 0;
         timestamp = System.currentTimeMillis();
+        setObjectStateAllowed(true);		// record state for Analyzer
 	}
 
     public NegotiationMessage(String sid, String did, int type, int subtype)
@@ -125,6 +128,7 @@ public class NegotiationMessage extends DefaultStatelessAnalyzerObject implement
         messageSubType = subtype;
         numEntries = 0;
         timestamp = System.currentTimeMillis();
+        setObjectStateAllowed(true);		// record state for Analyzer
     }
 
     public Object clone()
@@ -441,10 +445,10 @@ public class NegotiationMessage extends DefaultStatelessAnalyzerObject implement
     	
 		PanoplyAnalyzerEvent anaEvent = PanoplyAnalyzerEvent.generateEvent(
 				this,		// negotiationMsg
-				DefaultStatelessAnalyzerObject.createAnalyzerObject(creator), 
-				DefaultStatelessAnalyzerObject.createAnalyzerObject(sender), 
-				DefaultStatelessAnalyzerObject.createAnalyzerObject(receiver), 
-				DefaultStatelessAnalyzerObject.createAnalyzerObject(finalReceiver), 
+				DefaultStatelessAnalyzerObject.createStatelessAnalyzerObject(creator), 
+				DefaultStatelessAnalyzerObject.createStatelessAnalyzerObject(sender), 
+				DefaultStatelessAnalyzerObject.createStatelessAnalyzerObject(receiver), 
+				DefaultStatelessAnalyzerObject.createStatelessAnalyzerObject(finalReceiver), 
 				eventstatus);
 		
 		if (anaEvent!=null) anaEvent.setApplicationObject(this);
@@ -453,30 +457,14 @@ public class NegotiationMessage extends DefaultStatelessAnalyzerObject implement
 	}
 	
 	/*
-	 * (non-Javadoc)
-	 * @see analyzer.AnalyzerObject#getAnalyzerObjectState()
-	 * implement AnalyzerObject
-	 *  
-	 */
-	public AnalyzerObjectState getAnalyzerObjectState(){
-		return eventState;
-	}
-	
-	/* (non-Javadoc)
-	 * @see analyzer.AnalyzerObject#setAnalyzerObjectState(analyzer.AnalyzerObjectState)
-	 * 
-	 */
-	public void setAnalyzerObjectState(AnalyzerObjectState newEventState){
-		eventState = newEventState;
-	}
-	
 	// for AnalyzerEventInterface
 	public AnalyzerObjectState getEventState(){
-		return eventState;
+		return getAnalyzerObjectState();
 	}
 
     // for AnalyzerEventInterface
 	public void setEventState(AnalyzerObjectState newEventState){
-		eventState = newEventState;
+		setAnalyzerObjectState(newEventState);
 	}
+	*/
 }

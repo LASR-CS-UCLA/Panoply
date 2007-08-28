@@ -227,6 +227,14 @@ public class SphereID implements Serializable, AnalyzerObject {
 	public AnalyzerObjectType getAnalyzerObjectType(){
 		return analyzerObjectType;
 	}
+
+	/* (non-Javadoc)
+	 * @see analyzer.AnalyzerObject#isObjectStateAllowed()
+	 */
+	public boolean isObjectStateAllowed() {
+		// TODO Auto-generated method stub
+		return false;
+	}
 	
 	/*
 	 * (non-Javadoc)

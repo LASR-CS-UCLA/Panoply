@@ -570,6 +570,14 @@ public class Negotiation extends Thread implements AnalyzerObject
 	public AnalyzerObjectType getAnalyzerObjectType(){
 		return objectType;
 	}
+
+	/* (non-Javadoc)
+	 * @see analyzer.AnalyzerObject#isObjectStateAllowed()
+	 */
+	public boolean isObjectStateAllowed() {
+		// TODO Auto-generated method stub
+		return false;
+	}
 	
 	/*
 	 * (non-Javadoc)

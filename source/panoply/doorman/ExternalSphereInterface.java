@@ -132,7 +132,7 @@ public class ExternalSphereInterface extends DefaultStatelessAnalyzerObject impl
 					
 					ss = bindServerSocket(ssfactory, esinet.getPort(),10,esinet.getGateway());
 					if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
-							DefaultStatelessAnalyzerObject.createAnalyzerObject(ss),			// created 
+							DefaultStatelessAnalyzerObject.createStatelessAnalyzerObject(ss),			// created 
 							this,		// creator
 							null		// no causer
 							);
@@ -236,7 +236,7 @@ public class ExternalSphereInterface extends DefaultStatelessAnalyzerObject impl
 		ss = bindServerSocket(ssfactory, esinet.getPort(),10,esinet.getGateway());
 		
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
-				DefaultStatelessAnalyzerObject.createAnalyzerObject(ss),			// created 
+				DefaultStatelessAnalyzerObject.createStatelessAnalyzerObject(ss),			// created 
 				this,		// creator
 				null		// no causer
 				);

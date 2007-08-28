@@ -79,6 +79,14 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 	public AnalyzerObjectType getAnalyzerObjectType(){
 		return conditionObject.getAnalyzerObjectType();
 	}
+
+	/* (non-Javadoc)
+	 * @see analyzer.AnalyzerObject#isObjectStateAllowed()
+	 */
+	public boolean isObjectStateAllowed() {
+		// TODO Auto-generated method stub
+		return true;
+	}
 	
 	/*
 	 * (non-Javadoc)

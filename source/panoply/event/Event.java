@@ -120,6 +120,14 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
 		eventState = newEventState;
 	}
 	*/
+
+	/* (non-Javadoc)
+	 * @see analyzer.AnalyzerObject#isObjectStateAllowed()
+	 */
+	public boolean isObjectStateAllowed() {
+		// TODO Auto-generated method stub
+		return true;
+	}
 	
 	/*
 	 * (non-Javadoc)
@@ -151,10 +159,10 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
     	
 		PanoplyAnalyzerEvent anaEvent = PanoplyAnalyzerEvent.generateEvent(
 				this,		// panoplyEvent
-				DefaultStatelessAnalyzerObject.createAnalyzerObject(creator), 
-				DefaultStatelessAnalyzerObject.createAnalyzerObject(sender), 
-				DefaultStatelessAnalyzerObject.createAnalyzerObject(receiver), 
-				DefaultStatelessAnalyzerObject.createAnalyzerObject(finalReceiver), 
+				DefaultStatelessAnalyzerObject.createStatelessAnalyzerObject(creator), 
+				DefaultStatelessAnalyzerObject.createStatelessAnalyzerObject(sender), 
+				DefaultStatelessAnalyzerObject.createStatelessAnalyzerObject(receiver), 
+				DefaultStatelessAnalyzerObject.createStatelessAnalyzerObject(finalReceiver), 
 				eventstatus);
 
 		if (anaEvent!=null) anaEvent.setApplicationObject(this);

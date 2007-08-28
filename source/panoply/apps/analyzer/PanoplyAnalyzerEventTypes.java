@@ -43,9 +43,9 @@ public class PanoplyAnalyzerEventTypes extends AnalyzerEventType implements Anal
 		PanoplyAnalyzerEvent e = PanoplyAnalyzerEvent.generateEvent(
 				this, // type of event
 				null, // auto generated userDefinedID
-				DefaultStatelessAnalyzerObject.createAnalyzerObject(creator),
-				DefaultStatelessAnalyzerObject.createAnalyzerObject(sender),
-				DefaultStatelessAnalyzerObject.createAnalyzerObject(receiver),
+				DefaultStatelessAnalyzerObject.createStatelessAnalyzerObject(creator),
+				DefaultStatelessAnalyzerObject.createStatelessAnalyzerObject(sender),
+				DefaultStatelessAnalyzerObject.createStatelessAnalyzerObject(receiver),
 				eventstatus);
 		return e;
 	}	

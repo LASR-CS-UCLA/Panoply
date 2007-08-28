@@ -679,6 +679,15 @@ public class TraceLogger implements Runnable {
     	
     	if (condEvent!= null){
     		e.addPreCondEvent(condEvent);
+    		if ((condEvent instanceof AnalyzerEventInterface)
+    				&& condEvent.isObjectStateAllowed()
+    				&& (condEvent.getAnalyzerObjectState()==null)){
+    			// the condition is an analyzer interface that has no state yet
+   				// which mean it hasn't been logged yet, so logged it now
+    			TraceLogger.logEvent((AnalyzerEventInterface)condEvent, 
+    					null, null, null, null, AnalyzerEvent.EVENTSTATUS_AUTO_DETECT, 
+    					(AnalyzerObject) null);
+    		}
     	}
     	{
     		// since there is no explicit conditional, check
@@ -694,7 +703,7 @@ public class TraceLogger implements Runnable {
     	}
     	
     	AnalyzerObjectState newState = TraceLogger.logEvent(e);
-    	e.setAnalyzerObjectState(newState);
+    	if (e.isObjectStateAllowed()) e.setAnalyzerObjectState(newState);
     	return e;
     }
 
@@ -732,6 +741,15 @@ public class TraceLogger implements Runnable {
 	    	for (int i=0; i<condEvents.length; i++) {
 	    		if (condEvents[i]!=null){
 		    		e.addPreCondEvent(condEvents[i]);
+		    		if ((condEvents[i] instanceof AnalyzerEventInterface)
+		    				&& condEvents[i].isObjectStateAllowed()
+		    				&& (condEvents[i].getAnalyzerObjectState()==null)){
+		    			// the condition is an analyzer interface that has no state yet
+		   				// which mean it hasn't been logged yet, so logged it now
+		    			TraceLogger.logEvent((AnalyzerEventInterface)condEvents[i], 
+		    					null, null, null, null, AnalyzerEvent.EVENTSTATUS_AUTO_DETECT, 
+		    					(AnalyzerObject) null);
+		    		}
 	    		}
 	    	}
     	} 
@@ -748,7 +766,7 @@ public class TraceLogger implements Runnable {
    			}
     	}
     	AnalyzerObjectState newState = TraceLogger.logEvent(e);
-    	e.setAnalyzerObjectState(newState);
+    	if (e.isObjectStateAllowed()) e.setAnalyzerObjectState(newState);
     	return e;
     }
     

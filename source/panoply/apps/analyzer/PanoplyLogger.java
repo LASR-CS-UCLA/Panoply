@@ -641,9 +641,9 @@ public class PanoplyLogger {
 		
 		return logPanoplyEvent(
 				PanoplyAnalyzerEventTypes.PANOPLY_OBJECT_CREATION, // analyzerEventInterface
-				DefaultStatelessAnalyzerObject.createAnalyzerObject(creatorObject), // creator
+				DefaultStatelessAnalyzerObject.createStatelessAnalyzerObject(creatorObject), // creator
 				null, // unknown sender
-				DefaultStatelessAnalyzerObject.createAnalyzerObject(createdObject), // receiver
+				DefaultStatelessAnalyzerObject.createStatelessAnalyzerObject(createdObject), // receiver
 				PanoplyAnalyzerEvent.EVENTSTATUS_CREATED, // eventstatus
 				conditionEvent // conditionEvent
 		);
@@ -683,9 +683,9 @@ public class PanoplyLogger {
 			AnalyzerObject conditionEvent) {
 		return logPanoplyEvent(
 				PanoplyAnalyzerEventTypes.PANOPLY_OBJECT_ASSOCIATION, // analyzerEventInterface
-				DefaultStatelessAnalyzerObject.createAnalyzerObject(sourceObject), // creator
+				DefaultStatelessAnalyzerObject.createStatelessAnalyzerObject(sourceObject), // creator
 				null, // unknown sender
-				DefaultStatelessAnalyzerObject.createAnalyzerObject(destObject), // receiver
+				DefaultStatelessAnalyzerObject.createStatelessAnalyzerObject(destObject), // receiver
 				PanoplyAnalyzerEvent.EVENTSTATUS_PROCESSED, // eventstatus
 				conditionEvent // conditionEvent
 		);
@@ -706,9 +706,9 @@ public class PanoplyLogger {
 			AnalyzerObject conditionEvent) {
 		return logPanoplyEvent(
 				PanoplyAnalyzerEventTypes.PANOPLY_OBJECT_UNASSOCIATION, // analyzerEventInterface
-				DefaultStatelessAnalyzerObject.createAnalyzerObject(sourceObject), // creator
+				DefaultStatelessAnalyzerObject.createStatelessAnalyzerObject(sourceObject), // creator
 				null, // unknown sender
-				DefaultStatelessAnalyzerObject.createAnalyzerObject(destObject), // receiver
+				DefaultStatelessAnalyzerObject.createStatelessAnalyzerObject(destObject), // receiver
 				PanoplyAnalyzerEvent.EVENTSTATUS_PROCESSED, // eventstatus
 				conditionEvent // conditionEvent
 		);
