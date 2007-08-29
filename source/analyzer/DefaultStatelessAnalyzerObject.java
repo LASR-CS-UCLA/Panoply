@@ -1,5 +1,7 @@
 package analyzer;
 
+import java.io.Serializable;
+
 /**
  * @author Nam Nguyen
  * 
@@ -7,7 +9,7 @@ package analyzer;
  * don't attempt to get a state on object of this type
  *
  */
-public class DefaultStatelessAnalyzerObject extends DefaultAnalyzerObject{	
+public class DefaultStatelessAnalyzerObject extends DefaultAnalyzerObject implements Serializable{	
 	public DefaultStatelessAnalyzerObject(){
 		super();
 		setObjectStateAllowed(false);

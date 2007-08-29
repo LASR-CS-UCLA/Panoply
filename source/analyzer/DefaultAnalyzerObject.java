@@ -1,5 +1,7 @@
 package analyzer;
 
+import java.io.*;
+
 /**
  * @author Nam Nguyen
  * 
@@ -7,7 +9,7 @@ package analyzer;
  * By default, it will be set to stateless 
  *
  */
-public class DefaultAnalyzerObject implements AnalyzerObject{	
+public class DefaultAnalyzerObject implements AnalyzerObject, Serializable{	
 	protected String uniqueIDString = null;
 	protected AnalyzerObjectType objectType = null;
 	
