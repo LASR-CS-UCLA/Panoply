@@ -158,7 +158,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 								Thread.yield();
 							//}
                         } catch(NotSerializableException nse) {
-							if(Debug.on) Debug.println("SphereAppChannel",Debug.WARNING,"Tried to send non-serializable event " + evt + " attachment="+evt.attachment.getClass()+" "+evt.attachment);
+							if(Debug.on) Debug.println("SphereAppChannel",Debug.WARNING,"Tried to send non-serializable event " + evt.getClass() + " "+ evt + " attachment="+evt.attachment.getClass()+" "+evt.attachment);
 							try{
 								oos.writeObject(evt.attachment);
 							}catch(NotSerializableException nse2) {
