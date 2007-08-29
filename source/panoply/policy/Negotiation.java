@@ -317,15 +317,12 @@ public class Negotiation extends Thread implements AnalyzerObject
 	            {
                     interruptFlag = false;
 	            	PanoplyAnalyzerEvent anaEvent = null;
-	            	System.out.println("1"+mrecv.isObjectStateAllowed());
-	            	System.out.println("1"+(new NegotiationMessage(1)).isObjectStateAllowed());
 		            if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventRecved(
 		            		mrecv,	// analyzerEventInterface
 		            		null,	// unknown sender
 		            		this, 	// receiver
 		            		msend	// conditional event
 		            		);
-	            	System.out.println("2"+mrecv.getAnalyzerObjectState());
 	                if(Debug.on)
 	                   Debug.println(ModuleName,Debug.MOREINFO,"("+this.getName() + ") Message received: " + mrecv);
                     if(fw != null)
