@@ -29,9 +29,13 @@ public class CommandLineInterface extends Interface {
     protected SpherePrefs sp;
     protected EventReceiver er;
 	int n = 0;
+	
+	public static String COMMAND_SETLOC = "setloc";
+	
 	String cmds[] = new String [] { "shutdown", "threads", "connect", "addrelation", 
 			"reloadprefs", 
 			"reloaddb", "launch", "listdb", "removedb", "defaultdb", "renamedb", 
+			COMMAND_SETLOC,
 			"relations", "disconnect", 
 			"location", "interests" , "policy", "createsphere"};
 	
@@ -266,7 +270,44 @@ public class CommandLineInterface extends Interface {
 				}
 			} else out.println("To see other DB map in the DB dir, type 'listdb -a'");
 			return;
-     	} else if (s.startsWith("relations")) {
+     	}
+		
+     	else if (s.startsWith(COMMAND_SETLOC)){
+			if (PanoplyLogger.on) 
+				PanoplyLogger.logPanoplyEventProcessing(
+						PanoplyAnalyzerEventTypes.PANOPLY_COMMAND_LINE_IF(s), 
+						this	// processor
+						);
+     		StringTokenizer st = new StringTokenizer (s);
+     		
+     		// command
+     		if (st.hasMoreTokens()) st.nextToken();
+     		else return;
+     		
+     		String[] dbnameandlocation = new String[2];
+     		
+     		// database name
+     		if (st.hasMoreTokens()) dbnameandlocation[0] = st.nextToken();
+     		else {
+     			out.println("Missing database name");
+     			return;
+     		}
+     		
+     		// location 
+     		if (st.hasMoreTokens()) dbnameandlocation[1] = st.nextToken();
+     		else {
+     			out.println("Missing semantic location name");
+     			return;
+     		}  
+     		
+			LocationEvent event = new LocationEvent (EventSubType.MANUALLOC, dbnameandlocation);
+			event.setScope(new TtlEventScope (1));
+            if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(event, this, sa);
+			sa.queueEvent(event);
+			return;     		
+     	}
+     	
+     	else if (s.startsWith("relations")) {
 			if (PanoplyLogger.on) 
 				PanoplyLogger.logPanoplyEventProcessing(
 						PanoplyAnalyzerEventTypes.PANOPLY_COMMAND_LINE_IF(s), 

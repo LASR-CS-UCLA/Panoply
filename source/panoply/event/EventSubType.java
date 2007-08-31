@@ -30,7 +30,8 @@ public class EventSubType implements Serializable {
                                                       "ADDLOCDB",
                                                       "RELOADDB",
                                                       "REMOVE",
-                                                      "RESCUE"
+                                                      "RESCUE",
+                                                      "MANUALLOC"                                                      
                                                         };
     public final static int UNDEFINED = -1;
     public final static int START = 0;
@@ -58,8 +59,9 @@ public class EventSubType implements Serializable {
     public final static int RELOADDB = 22;
     public final static int REMOVE = 23;
 	public final static int RESCUE = 24;
+	public final static int MANUALLOC = 25;
     
-    public final static int VALUES = 25; //number of subtypes in use -- increment when new values are added
+    public final static int VALUES = 26; //number of subtypes in use -- increment when new values are added
     
     public int val;
     //START, STOP, PAUSE, BACK, FORWARD, 
