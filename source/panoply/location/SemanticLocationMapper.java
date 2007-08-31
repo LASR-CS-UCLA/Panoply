@@ -40,6 +40,9 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	public final static String DefaultDBDirStringTag = "LocationMapperTestAppDBdir";
 	final static String ERROR_MSG_NO_DEFINED_DB = "Pleade define a default DB name in the property file "+DefaultDBStringTag;
 	final static String ERROR_MSG_NO_DEFINED_DBDIR = "Pleade define a default DB Dir name in the property file";
+	
+	public static int MEASUREMENT_READ_MODE_WIFI = 0;
+	public static int MEASUREMENT_READ_MODE_USER = 1;
 
     ////////  ----- ONLY for LOCALIZATION TESTS ----- ////////
     static final int readingsPerEvent = 100;
@@ -52,10 +55,9 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
     static int maxCount = 0;
     ////////  ----- DONE LOCALIZATION TESTS ----- ////////
     
-	boolean assertionsEnabled;
-
-	// Database db;
-	Vector dbList;
+	boolean assertionsEnabled;	
+	int measurementReadingMode;
+	Vector<Database> dbList;
 	static Object dbLock = new Object();
 
 	final static String TheVoid = "TheVoid";
@@ -100,6 +102,29 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 
 	long timeout;
 
+	public SemanticLocationMapper(SphereManager sm) {
+		if (Debug.on)
+			Debug.println(ModuleName, Debug.DETAIL, "in Constructor");
+		init();
+		
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
+		
+		this.sm = sm;
+		setOutgoingEventHandler(sm);				// where all outgoing event will be sent to
+		sendMyEvent(new RegistryEvent(this));
+
+		if (Debug.on)
+			Debug.println(ModuleName, Debug.DETAIL, "declaring database");
+
+		// following code must be executed only after calling the init()
+		synchronized(dbLock) {
+			dbList = new Vector<Database>();
+			defaultDatabaseIndex = -1;
+			addDB(databaseDirName, defaultDBName, true);	// load default DB
+		}
+		start();
+	}	
+	
 	public void init() {
 		assertionsEnabled = false;
 		assert assertionsEnabled = true;
@@ -132,29 +157,42 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		voidEntryThreshold = SpherePrefs.getDoubleProperty("VoidEntryThreshold", 0.05);
 		voidExitThreshold = SpherePrefs.getDoubleProperty("VoidExitThreshold",
 														  0.36);
+		measurementReadingMode = MEASUREMENT_READ_MODE_WIFI;
 	}
 
-	public SemanticLocationMapper(SphereManager sm) {
-		if (Debug.on)
-			Debug.println(ModuleName, Debug.DETAIL, "in Constructor");
-		init();
-		
-		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
-		
-		this.sm = sm;
-		setOutgoingEventHandler(sm);				// where all outgoing event will be sent to
-		sendMyEvent(new RegistryEvent(this));
+	public void run() {
+		Event event = null;
 
+		while (slmThread == Thread.currentThread()) {
+			synchronized (eventQueue) {
+				for (event = (Event) eventQueue.poll();
+					 event == null && slmThread == Thread.currentThread();
+					 event = (Event) eventQueue.poll()) {
+					try {
+						eventQueue.wait(timeout);
+					} catch (InterruptedException e) {
+						e.printStackTrace();
+					}
+					if (Debug.on)
+						Debug.println(ModuleName, Debug.DETAIL,
+									  "event queue polling...");
+				}
+				if (Debug.on)
+					Debug.println(ModuleName, Debug.DETAIL, "Got Event of type " + EventType.getName(event.getTypeVal()) + event.getSubTypeVal());
+			}
+			assert event != null : "event != null";
+			if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(event, this);
+			if(event.getTypeVal() == EventType.EXTERNAL) {
+				getReadingMeasurements(event);
+			} else if(event.getTypeVal() == EventType.TIMEWARP) {
+				if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,"Resetting winner set (timewarp)");
+				resetWinnerSets();
+			} else if(event.getTypeVal() == EventType.LOCATION) {
+				processLocationEvent ((LocationEvent) event);
+			}
+		} // while
 		if (Debug.on)
-			Debug.println(ModuleName, Debug.DETAIL, "declaring database");
-
-		// following code must be executed only after calling the init()
-		synchronized(dbLock) {
-			dbList = new Vector();
-			defaultDatabaseIndex = -1;
-			addDB(databaseDirName, defaultDBName, true);	// load default DB
-		}
-		start();
+			Debug.println(ModuleName, Debug.INFO, ModuleName + " stopped");
 	}
 	
 	/*
@@ -227,8 +265,9 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		return res;
 	}
 	
-	/*
-	 * Not thread-safe for dbList
+	/**
+	 * @param dbname
+	 * @return the index to the database, -1 if not found
 	 */
 	protected int getDatabaseIndex (String dbname) {
 		if (dbname==null) return -1;
@@ -431,126 +470,97 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	protected Database removeDB(int index){
 		return (Database) dbList.remove(index);
 	}
-
-	public void run() {
-		Event event = null;
+	
+	public void getReadingMeasurements(Event event){
+		if (measurementReadingMode != this.MEASUREMENT_READ_MODE_WIFI) return;
+		
 		BeaconReading[] brs = null;
 		BeaconMeasurement bm = null;
-
-		while (slmThread == Thread.currentThread()) {
-			synchronized (eventQueue) {
-				for (event = (Event) eventQueue.poll();
-					 event == null && slmThread == Thread.currentThread();
-					 event = (Event) eventQueue.poll()) {
-					try {
-						eventQueue.wait(timeout);
-					} catch (InterruptedException e) {
-						e.printStackTrace();
-					}
-					if (Debug.on)
-						Debug.println(ModuleName, Debug.DETAIL,
-									  "event queue polling...");
-				}
-				if (Debug.on)
-					Debug.println(ModuleName, Debug.DETAIL, "Got Event of type " + EventType.getName(event.getTypeVal()) + event.getSubTypeVal());
-			}
-			assert event != null : "event != null";
-			PanoplyAnalyzerEvent anaEvent = null;
-			if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventProcessing(event, this);
-			if(event.getTypeVal() == EventType.EXTERNAL) {
-                Object atch = event.getAttachment();
-                if(atch instanceof String[])
+		
+        Object atch = event.getAttachment();
+        if(atch instanceof String[])
+        {
+            String[] readings = (String[]) atch;
+            bm = new BeaconMeasurement(System.currentTimeMillis());
+            for(int i=0;i<readings.length;i++)
+            {
+                java.util.StringTokenizer rst = new java.util.StringTokenizer(readings[i]," \t");
+                if(rst.hasMoreTokens())
                 {
-                    String[] readings = (String[]) atch;
-                    bm = new BeaconMeasurement(System.currentTimeMillis());
-                    for(int i=0;i<readings.length;i++)
-                    {
-                        java.util.StringTokenizer rst = new java.util.StringTokenizer(readings[i]," \t");
-                        if(rst.hasMoreTokens())
-                        {
-                            rst.nextToken();
-                            String bssid = rst.nextToken().trim();
-                            rst.nextToken();
-                            int rssi = Integer.parseInt(rst.nextToken().trim());
-                            String ssid = rst.nextToken().trim();
-                            WiFiReading wfr = new WiFiReading(bssid,ssid,rssi,false,true);
-                            bm.addReading(wfr);
-                        }
-                    }
+                    rst.nextToken();
+                    String bssid = rst.nextToken().trim();
+                    rst.nextToken();
+                    int rssi = Integer.parseInt(rst.nextToken().trim());
+                    String ssid = rst.nextToken().trim();
+                    WiFiReading wfr = new WiFiReading(bssid,ssid,rssi,false,true);
+                    bm.addReading(wfr);
                 }
-                else if(atch instanceof BeaconMeasurement)
-                    bm = (BeaconMeasurement) atch;
-                else if(atch instanceof Vector)
-                {   // DUMMY: for the purpose of simulating location
-                    //String filename = atch.toString();
-                    Vector readings = (Vector) atch;
-                    try{
-                        //parseBeaconTraceFileAndSendExternalEvent(filename);
-                        parseReadingsAndEstimateLocation(readings);
-                    } catch(FileNotFoundException fnfe) {fnfe.printStackTrace();}
-                    catch(IOException ioe) {ioe.printStackTrace();}
-                    continue;
-                }
-				//bm = (BeaconMeasurement) event.getAttachment();
-				if (Debug.on && bm == null)
-					Debug.println(ModuleName, Debug.WARNING,
-								  "BeaconMeasurement is null. "
-								  + "THIS SHOULDN'T EVER HAPPEN.");
-				brs = bm.getReadings();
-	
-				if (Debug.on && brs == null) {
-					Debug.println(ModuleName, Debug.INFO,
-								  "Event attachment is null! " + 
-								  "Inserting anyway.");
-				}
-				brb.add(brs);
-	
-				assert brb != null : "brb != null";
-				
-				if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventRecved(
-						PanoplyAnalyzerEventTypes.PANOPLY_LOCATION_BEACON_MEASUREMENT,	// eventtype
-						null,															// unknown sender
-						this,															// receiver
-						anaEvent														// event causer
-						);
-	
-				if (brb.toArray() == null) {
-					if (Debug.on)
-						Debug.println(ModuleName, Debug.WARNING,
-									  "BeaconReadingBuffer is empty. "
-									  + "Cannot estimate location. "
-									  + "Continuing...");
-					
-					if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplySameEvent(
-							anaEvent,									// the above event 
-							PanoplyAnalyzerEvent.EVENTSTATUS_IGNORE,	// event is dropped
-							anaEvent									// causer
-							);
-					
-					continue;
-				}
-				synchronized (dbLock) {
-					for (int i=0; i<dbList.size();i++) {
-						boolean spherestate = (defaultDatabaseIndex==i);
-						if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventProcessing(
-								PanoplyAnalyzerEventTypes.PANOPLY_LOCATION_EST_LOC,		// eventtype
-								null,													// unknown sender
-								this,													// processor
-								anaEvent												// event causer
-								);			
-						estimateLocationAndSendEvent ((Database) dbList.get(i), brs, spherestate);
-					}
-				}
-			} else if(event.getTypeVal() == EventType.TIMEWARP) {
-				if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,"Resetting winner set (timewarp)");
-				resetWinnerSets();
+            }
+        }
+        else if(atch instanceof BeaconMeasurement)
+            bm = (BeaconMeasurement) atch;
+        else if(atch instanceof Vector)
+        {   // DUMMY: for the purpose of simulating location
+            //String filename = atch.toString();
+            Vector readings = (Vector) atch;
+            try{
+                //parseBeaconTraceFileAndSendExternalEvent(filename);
+                parseReadingsAndEstimateLocation(readings);
+            } catch(FileNotFoundException fnfe) {fnfe.printStackTrace();}
+            catch(IOException ioe) {ioe.printStackTrace();}
+            return;
+        }
+		//bm = (BeaconMeasurement) event.getAttachment();
+		if (Debug.on && bm == null)
+			Debug.println(ModuleName, Debug.WARNING,
+						  "BeaconMeasurement is null. "
+						  + "THIS SHOULDN'T EVER HAPPEN.");
+		brs = bm.getReadings();
 
-			} else if(event.getTypeVal() == EventType.LOCATION) {
-				processLocationEvent ((LocationEvent) event);
+		if (Debug.on && brs == null) {
+			Debug.println(ModuleName, Debug.INFO,
+						  "Event attachment is null! " + 
+						  "Inserting anyway.");
+		}
+		brb.add(brs);
+
+		assert brb != null : "brb != null";
+		
+		PanoplyAnalyzerEvent anaEvent;
+		if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventRecved(
+				PanoplyAnalyzerEventTypes.PANOPLY_LOCATION_BEACON_MEASUREMENT,	// eventtype
+				null,															// unknown sender
+				this,															// receiver
+				null														// event causer
+				);
+
+		if (brb.toArray() == null) {
+			if (Debug.on)
+				Debug.println(ModuleName, Debug.WARNING,
+							  "BeaconReadingBuffer is empty. "
+							  + "Cannot estimate location. "
+							  + "Continuing...");
+			
+			if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplySameEvent(
+					anaEvent,									// the above event 
+					PanoplyAnalyzerEvent.EVENTSTATUS_IGNORE,	// event is dropped
+					anaEvent									// causer
+					);
+			
+			return;
+		}
+		synchronized (dbLock) {
+			for (int i=0; i<dbList.size();i++) {
+				boolean spherestate = (defaultDatabaseIndex==i);
+				if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventProcessing(
+						PanoplyAnalyzerEventTypes.PANOPLY_LOCATION_EST_LOC,		// eventtype
+						null,													// unknown sender
+						this,													// processor
+						anaEvent												// event causer
+						);			
+				estimateLocationAndSendEvent ((Database) dbList.get(i), brs, spherestate);
 			}
-		} // while
-		if (Debug.on)
-			Debug.println(ModuleName, Debug.INFO, ModuleName + " stopped");
+		}
 	}
 
 	public void resetWinnerSets() {
@@ -590,6 +600,8 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 			// machine, it will be overwritten
 			if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,"Re/loading new DB map");
 			reloadDB (databaseDirName, dbname);
+		} else if (event.getSubTypeVal()== EventSubType.MANUALLOC){
+			processManualLocation(event);
 		} else {
 			if (PanoplyLogger.on) PanoplyLogger.logPanoplyEvent(
 					event,			// panoply event
@@ -601,7 +613,22 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 			if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,"Receiving "+event);
 		}
 	}
-	
+
+	public void processManualLocation(Event event){
+		if (measurementReadingMode != MEASUREMENT_READ_MODE_USER) return;
+		String[] attachment = (String[]) event.getAttachment();
+		String dbname = attachment[0];
+		String winner = attachment[1];
+		int dbindex = getDatabaseIndex(dbname);
+		if (dbindex < 0){
+			if (Debug.on) Debug.println(ModuleName, Debug.WARNING,
+						  "Can't find matching database name " + dbname);
+			return;
+		}
+		Database adb = dbList.get(dbindex);
+		boolean spherestate = (defaultDatabaseIndex==dbindex);
+		processLocation(winner, adb, spherestate);				
+	}
 
     public void measureLocalization()
     {
@@ -862,9 +889,9 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	/*
 	 * Not thread-safe
 	 */
-	protected void estimateLocationAndSendEvent (Database adb, BeaconReading[] brs, boolean spherestate){
+	protected void estimateLocationAndSendEvent (Database adb, BeaconReading[] brs,
+					boolean spherestate){
 		String winner = null;
-		String[] result = null;
 
 		switch (version) {
 		case 0:
@@ -907,11 +934,14 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 
 		assert winner != null : "winner != null";
 
-		result = new String[4];
 
 		rotateInWinner(winner,adb);
 		winner = getWinner((String) incumbents.get(adb.databaseName),adb);
-
+		processLocation(winner, adb, spherestate);		
+	}
+	
+	public void processLocation(String winner, Database adb, boolean spherestate){
+		String[] result = null;
         ecount++;
         if(!(winner.equals("<init>")))
         {
@@ -920,6 +950,8 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
             if(winner.endsWith(checkingLocation))
                 correctLocation++;
         }
+        
+		result = new String[4];
         
 		result[0] = winner;
 		result[1] = adb.lookupSSID(winner);
@@ -941,8 +973,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		else {
 			publishUpdate(result, spherestate);
 			incumbents.put(adb.databaseName,winner);
-		}
-		
+		}		
 	}
 
 	public String estimateLocation04(Database db, BeaconReading[] brs) {
