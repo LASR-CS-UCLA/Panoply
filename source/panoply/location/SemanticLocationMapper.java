@@ -43,6 +43,8 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	
 	public static int MEASUREMENT_READ_MODE_WIFI = 0;
 	public static int MEASUREMENT_READ_MODE_USER = 1;
+	public static String MEASUREMENT_READ_MODE_WIFI_STR = "wifi";
+	public static String MEASUREMENT_READ_MODE_USER_STR = "user";
 
     ////////  ----- ONLY for LOCALIZATION TESTS ----- ////////
     static final int readingsPerEvent = 100;
@@ -602,7 +604,11 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 			reloadDB (databaseDirName, dbname);
 		} else if (event.getSubTypeVal()== EventSubType.MANUALLOC){
 			processManualLocation(event);
-		} else {
+		} else if (event.getSubTypeVal() == EventSubType.LOCATIONMODE){
+			processLocationMode(event);
+		}
+		
+		else {
 			if (PanoplyLogger.on) PanoplyLogger.logPanoplyEvent(
 					event,			// panoply event
 					null,			// unknown creator
@@ -628,6 +634,18 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		Database adb = dbList.get(dbindex);
 		boolean spherestate = (defaultDatabaseIndex==dbindex);
 		processLocation(winner, adb, spherestate);				
+	}
+	
+	public void processLocationMode(Event event){
+		String mode = (String) event.getAttachment();
+		if (mode.equals(MEASUREMENT_READ_MODE_USER_STR)){
+			measurementReadingMode = MEASUREMENT_READ_MODE_USER;
+		} else if (mode.equals(MEASUREMENT_READ_MODE_WIFI_STR)){
+			measurementReadingMode = MEASUREMENT_READ_MODE_WIFI;
+		} else {
+			if (Debug.on) Debug.println(ModuleName, Debug.WARNING,
+					  "Invalid location mode " + mode);			
+		}
 	}
 
     public void measureLocalization()

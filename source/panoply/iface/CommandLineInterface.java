@@ -30,6 +30,7 @@ public class CommandLineInterface extends Interface {
     protected EventReceiver er;
 	int n = 0;
 	
+	public static String COMMAND_LOCMODE = "locmode";
 	public static String COMMAND_SETLOC = "setloc";
 	
 	String cmds[] = new String [] { "shutdown", "threads", "connect", "addrelation", 
@@ -270,6 +271,34 @@ public class CommandLineInterface extends Interface {
 				}
 			} else out.println("To see other DB map in the DB dir, type 'listdb -a'");
 			return;
+     	}
+		
+     	else if (s.startsWith(COMMAND_LOCMODE)){
+			if (PanoplyLogger.on) 
+				PanoplyLogger.logPanoplyEventProcessing(
+						PanoplyAnalyzerEventTypes.PANOPLY_COMMAND_LINE_IF(s), 
+						this	// processor
+						);
+     		StringTokenizer st = new StringTokenizer (s);
+
+     		// command
+     		if (st.hasMoreTokens()) st.nextToken();
+     		else return;
+     		
+     		// mode
+     		String mode;
+     		if (st.hasMoreTokens()) mode = st.nextToken();
+     		else {
+     			out.println("Missing location mode");
+     			return;
+     		}
+     		
+			LocationEvent event = new LocationEvent (EventSubType.LOCATIONMODE);
+			event.setAttachment(mode);
+			event.setScope(new TtlEventScope (1));
+            if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(event, this, sa);
+			sa.queueEvent(event);
+			return;    		
      	}
 		
      	else if (s.startsWith(COMMAND_SETLOC)){
