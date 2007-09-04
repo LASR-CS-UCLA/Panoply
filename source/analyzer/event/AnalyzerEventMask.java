@@ -48,11 +48,11 @@ public class AnalyzerEventMask {
 	}
 	
 	public boolean isMatched(AnalyzerEvent event){
-		if ((includePreCond==OPTION_YES)  && !event.isContainedPreCond()) return false;
-		if ((includePreCond==OPTION_NO)  && event.isContainedPreCond()) return false;
+		if ((includePreCond==OPTION_YES)  && !event.isContainedAnyDirectPreCondEvent()) return false;
+		if ((includePreCond==OPTION_NO)  && event.isContainedAnyDirectPreCondEvent()) return false;
 		
-		if ((includePostCond==OPTION_YES)  && !event.isContainedPostCond()) return false;
-		if ((includePostCond==OPTION_NO)  && event.isContainedPostCond()) return false;
+		if ((includePostCond==OPTION_YES)  && !event.isContainedAnyDirectPostCondEvent()) return false;
+		if ((includePostCond==OPTION_NO)  && event.isContainedAnyDirectPostCondEvent()) return false;
 				
 		if ((componentIndices==null) || (componentValues==null)) return true;
 		

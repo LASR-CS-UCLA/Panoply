@@ -692,7 +692,7 @@ public class TraceLogger implements Runnable {
     	if (e==null) return null;    	
     	
     	if (condEvent!= null){
-    		e.addPreCondEvent(condEvent);
+    		e.addDirectPreCondEvent(condEvent);
     	}
     	{
     		// since there is no explicit conditional, check
@@ -702,7 +702,7 @@ public class TraceLogger implements Runnable {
    			if (analyzerEventInterface instanceof AnalyzerObject){
    				AnalyzerObject anaobj = (AnalyzerObject) analyzerEventInterface;
    				if (anaobj.getAnalyzerObjectState()!=null) {
-   					e.addPreCondEvent(anaobj);
+   					e.addDirectPreCondEvent(anaobj);
    				}
    			}
     	}
@@ -760,7 +760,7 @@ public class TraceLogger implements Runnable {
     	if ((condEvents!=null) && (condEvents.length>0)){
 	    	for (int i=0; i<condEvents.length; i++) {
 	    		if (condEvents[i]!=null){
-		    		e.addPreCondEvent(condEvents[i]);
+		    		e.addDirectPreCondEvent(condEvents[i]);
 	    		}
 	    	}
     	} 
@@ -772,7 +772,7 @@ public class TraceLogger implements Runnable {
    			if (analyzerEventInterface instanceof AnalyzerObject){
    				AnalyzerObject anaobj = (AnalyzerObject) analyzerEventInterface;
    				if (anaobj.getAnalyzerObjectState()!=null) {
-   					e.addPreCondEvent(anaobj);
+   					e.addDirectPreCondEvent(anaobj);
    				}
    			}
     	}

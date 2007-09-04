@@ -23,6 +23,10 @@ import analyzer.*;
 import analyzer.log.*;
 
 public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObject {
+
+	// ********************************************************************
+	// some constant
+	
 	private static final long serialVersionUID =  -5656343116826990414L;
 	public static String ModuleName = "AnalyzerEvent";
 	
@@ -52,6 +56,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	public final static String EVENT_STATE_SELF_ID_TAG = "essid";
 	public final static String EVENT_STATE_LOG_FILE_TAG = "eslf";
 	public final static String EVENT_PRECOND_LEN_TAG = "prelen";
+	public final static String EVENT_POSTCOND_LEN_TAG = "postlen";
 	
 	public final static String TIMESTAMP_COMPONENT_NAME = "Timestamp";	
 	public final static String ANA_EVT_TYPE_COMPONENT_NAME = "Analyzer Event Type";	
@@ -68,6 +73,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	public final static String FINAL_RECEIVER_TYPE_COMPONENT_NAME = "Final Receiver Type";
 	public final static String PRECONDITION_COMPONENT_NAME = "Condition";
 	public final static String PRECONDITION_LEN_COMPONENT_NAME = "PreCond Length";
+	public final static String POSTCONDITION_LEN_COMPONENT_NAME = "PostCond Length";
 	public final static String DIR_NAME_COMPONENT_NAME = "Directory";
 	public final static String FILE_NAME_COMPONENT_NAME = "File";
 	
@@ -87,8 +93,9 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	public final static int FINAL_RECEIVER_TYPE_COMPONENT_IDX = 12;
 	public final static int PRECONDITION_COMPONENT_IDX = 13;
 	public final static int PRECONDITION_LEN_COMPONENT_IDX = 14;
-	public final static int DIR_NAME_COMPONENT_IDX = 15;
-	public final static int FILE_NAME_COMPONENT_IDX = 16;
+	public final static int POSTCONDITION_LEN_COMPONENT_IDX = 15;
+	public final static int DIR_NAME_COMPONENT_IDX = 16;
+	public final static int FILE_NAME_COMPONENT_IDX = 17;
 	
 	// by the order of how it will be displayed in the GUI 
 	public final static int[] DEFAULT_GUI_COMPONENT_IDXS = new int[] {
@@ -106,6 +113,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 																	FINAL_RECEIVER_COMPONENT_IDX,
 																	FINAL_RECEIVER_TYPE_COMPONENT_IDX,
 																	PRECONDITION_LEN_COMPONENT_IDX,
+																	POSTCONDITION_LEN_COMPONENT_IDX,
 																	DIR_NAME_COMPONENT_IDX,	
 																	FILE_NAME_COMPONENT_IDX							
 															}; 
@@ -114,21 +122,21 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	 * Event Status code
 	 * 
 	 */
-   public final static int EVENTSTATUS_FIRSTENTRY = -1;
-   public final static int EVENTSTATUS_UNDEFINED = -1;
-   public final static int EVENTSTATUS_SENDING = 0;
-   public final static int EVENTSTATUS_SENT = 1;
-   public final static int EVENTSTATUS_RECVING = 2;
-   public final static int EVENTSTATUS_RECVED = 3;
-   public final static int EVENTSTATUS_PROCESSING = 4;
-   public final static int EVENTSTATUS_PROCESSED = 5;
-   public final static int EVENTSTATUS_QUEUEING = 6;
-   public final static int EVENTSTATUS_QUEUED = 7;
-   public final static int EVENTSTATUS_CREATING = 8;
-   public final static int EVENTSTATUS_CREATED = 9;
-   public final static int EVENTSTATUS_IGNORE = 10;
-   public final static int EVENTSTATUS_AUTO_DETECT = 11;
-   public final static String[] EVENTSTATUS_STR ={
+	public final static int EVENTSTATUS_FIRSTENTRY = -1;
+	public final static int EVENTSTATUS_UNDEFINED = -1;
+	public final static int EVENTSTATUS_SENDING = 0;
+	public final static int EVENTSTATUS_SENT = 1;
+	public final static int EVENTSTATUS_RECVING = 2;
+	public final static int EVENTSTATUS_RECVED = 3;
+	public final static int EVENTSTATUS_PROCESSING = 4;
+	public final static int EVENTSTATUS_PROCESSED = 5;
+	public final static int EVENTSTATUS_QUEUEING = 6;
+	public final static int EVENTSTATUS_QUEUED = 7;
+	public final static int EVENTSTATUS_CREATING = 8;
+	public final static int EVENTSTATUS_CREATED = 9;
+	public final static int EVENTSTATUS_IGNORE = 10;
+	public final static int EVENTSTATUS_AUTO_DETECT = 11;
+	public final static String[] EVENTSTATUS_STR ={
 	   										"UNDEFINED",
 	   										"SENDING",
 	   										"SENT",
@@ -143,7 +151,10 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	   										"IGNORED",
 	   										"AUTO-DETECT"
    											};
-	
+
+	// End of constant
+	// ********************************************************************
+   
 	
 	/**
 	 * @return the index of all components of the events
@@ -213,6 +224,9 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		case PRECONDITION_LEN_COMPONENT_IDX:
 			return PRECONDITION_LEN_COMPONENT_NAME;
 			
+		case POSTCONDITION_LEN_COMPONENT_IDX:
+			return POSTCONDITION_LEN_COMPONENT_NAME;
+			
 		case DIR_NAME_COMPONENT_IDX:
 			return DIR_NAME_COMPONENT_NAME;
 			
@@ -279,18 +293,20 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 			if (objtyp == null) return null;
 			return objtyp.toString();
 		case PRECONDITION_COMPONENT_IDX:
-			if (preCondEventByUserDefID.size()<=0) return null;
+			if (directPreCondEventWrapperList.size()<=0) return null;
 			StringBuilder sb = new StringBuilder();
-			for (int i=0; i<preCondEventByUserDefID.size(); i++) {
+			for (int i=0; i<directPreCondEventWrapperList.size(); i++) {
 				sb.append(PRE_COND_TAG);
 				sb.append(EVENT_SEPERATOR_TOKEN);
 				sb.append(i);
 				sb.append(EVENT_SEPERATOR_TOKEN);
-				sb.append(preCondEventByUserDefID.elementAt(i).toLogString());	// this thing must end with EVENT_SEPERATOR_TOKEN
+				sb.append(directPreCondEventWrapperList.elementAt(i).toLogString());	// this thing must end with EVENT_SEPERATOR_TOKEN
 			}
 			return sb.toString();
 		case PRECONDITION_LEN_COMPONENT_IDX:
 			return getPreCondLength()+"";
+		case POSTCONDITION_LEN_COMPONENT_IDX:
+			return getPostCondLength()+"";
 		case DIR_NAME_COMPONENT_IDX:
 			return getLogFragmentDescriptor().dirName;
 		case FILE_NAME_COMPONENT_IDX:
@@ -299,11 +315,29 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		return null;
 	}
 	
+	public String getComponentValueByName(String componentname){
+		if (componentname==null) return null;
+		if (componentname.equals(TIMESTAMP_COMPONENT_NAME)) return getComponentValue(TIMESTAMP_COMPONENT_IDX);
+		if (componentname.equals(ANA_EVT_TYPE_COMPONENT_NAME)) return getComponentValue(ANA_EVT_TYPE_COMPONENT_IDX);
+		if (componentname.equals(STATUS_COMPONENT_NAME)) return getComponentValue(STATUS_COMPONENT_IDX);
+		if (componentname.equals(UID_COMPONENT_NAME)) return getComponentValue(UID_COMPONENT_IDX);
+		if (componentname.equals(SID_COMPONENT_NAME)) return getComponentValue(SID_COMPONENT_IDX);
+		if (componentname.equals(PRODUCER_COMPONENT_NAME)) return getComponentValue(PRODUCER_COMPONENT_IDX);
+		if (componentname.equals(PRODUCER_TYPE_COMPONENT_NAME)) return getComponentValue(PRODUCER_TYPE_COMPONENT_IDX);
+		if (componentname.equals(SENDER_COMPONENT_NAME)) return getComponentValue(SENDER_COMPONENT_IDX);
+		if (componentname.equals(SENDER_TYPE_COMPONENT_NAME)) return getComponentValue(SENDER_TYPE_COMPONENT_IDX);
+		if (componentname.equals(RECEIVER_COMPONENT_NAME)) return getComponentValue(RECEIVER_COMPONENT_IDX);
+		if (componentname.equals(RECEIVER_TYPE_COMPONENT_NAME)) return getComponentValue(RECEIVER_TYPE_COMPONENT_IDX);
+		if (componentname.equals(FINAL_RECEIVER_COMPONENT_NAME)) return getComponentValue(FINAL_RECEIVER_COMPONENT_IDX);
+		if (componentname.equals(FINAL_RECEIVER_TYPE_COMPONENT_NAME)) return getComponentValue(FINAL_RECEIVER_TYPE_COMPONENT_IDX);
+		return null;		
+	}
+	
 	public Vector<ComponentIndices> getDynamicComponents(){
 		Vector<ComponentIndices> dyncomps = new Vector<ComponentIndices>();
-		for (int i=0; i<preCondEventByUserDefID.size(); i++){
+		for (int i=0; i<directPreCondEventWrapperList.size(); i++){
 			ComponentIndices comp = new ComponentIndices(PRECONDITION_COMPONENT_IDX);
-			comp.setValue(preCondEventByUserDefID.get(i).getComponentIndices());
+			comp.setValue(directPreCondEventWrapperList.get(i).getComponentIndices());
 			dyncomps.add(comp);
 		}
 		return dyncomps; 
@@ -317,11 +351,15 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 			case PRECONDITION_COMPONENT_IDX:
 				AnalyzerPreConditionObject condobj = AnalyzerPreConditionObject.getConditionObjectFromComponentIndices(
 						(Vector<ComponentIndices>) comp.getValue());
-				if (condobj!=null) preCondEventByUserDefID.add(condobj);
+				if (condobj!=null) directPreCondEventWrapperList.add(condobj);
 			}
 		}
 	}
+	
+	
 
+	// ********************************************************************
+	// Start of event attributes (to be logged)
 	
 	String selfGenEventID = null;				// uniquely ID of this event in the VM, self generated by the analyzer
 	String userDefEventID = null;				// unique ID of the event, defined by caller
@@ -342,13 +380,17 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	long eventSubType = 0;			// subevent
 	
 	// preCondEventByUserDefID cannot be null
-	protected Vector<AnalyzerPreConditionObject> preCondEventByUserDefID = new Vector<AnalyzerPreConditionObject>();
-	protected Vector<AnalyzerPreConditionObject> postCondEventByUserDefID = new Vector<AnalyzerPreConditionObject>();
-	protected int preCondLength = -1;
-	protected int postCondLength = -1;
-	
+	protected Vector<AnalyzerPreConditionObject> directPreCondEventWrapperList = new Vector<AnalyzerPreConditionObject>();	
 	Object eventContent = null;
 
+	// End of event attributes (to be logged)
+	// ********************************************************************
+	
+	
+	
+	// ********************************************************************
+	// Attributes used during the logging process
+	
     // this eventState field helps the analyzer differentiate and establish order on
     // the state, sequence and action happened to the event
     // For example: 
@@ -356,11 +398,27 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
     // B receiving E: counter = 2
     // event E with counter=2 is happended right after and caused by event E with counter=1
     // Watch out for loop
-    AnalyzerObjectState eventState = null; 
+	// NOTE:  if appObject is not null, this eventState is unused,
+	// instead, the state of appObject is used
+    AnalyzerObjectState eventState = null; // state of the event
     AnalyzerObject appObject = null;
-    LogFragmentDescriptor logFragmentDescriptor = null;	// which file fragment contains this event?
+
+	// End of attributes used during the logging process
+    // ********************************************************************
 	
-   	
+    
+    
+    // ********************************************************************
+    // Attributes used during the analyzing process
+    
+	protected Vector<AnalyzerPreConditionObject> directPostCondEventWrapperList = new Vector<AnalyzerPreConditionObject>();
+	protected int preCondLength = -1;	// length to the furthest precondition
+	protected int postCondLength = -1;	// length to the furthest postcondition
+    LogFragmentDescriptor logFragmentDescriptor = null;	// which file fragment contains this event?	
+
+    // End of attributes used during the analyzing process 
+    // ********************************************************************
+    
 	/*
 	 * dummy Constructor
 	 */
@@ -406,8 +464,8 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		analyzerEventType = null;
 		eventType = 0;
 		eventSubType = 0;
-		preCondEventByUserDefID = new Vector<AnalyzerPreConditionObject>();
-		postCondEventByUserDefID = new Vector<AnalyzerPreConditionObject>();
+		directPreCondEventWrapperList = new Vector<AnalyzerPreConditionObject>();
+		directPostCondEventWrapperList = new Vector<AnalyzerPreConditionObject>();
 		preCondLength = -1;
 		postCondLength = -1;
 		eventContent = null;
@@ -488,7 +546,10 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	 *  
 	 */
 	public AnalyzerObjectState getAnalyzerObjectState(){
-		if (appObject!=null) return appObject.getAnalyzerObjectState();
+		if (appObject!=null) {
+			if (appObject.isObjectStateAllowed()) return appObject.getAnalyzerObjectState();
+			else return eventState;
+		}
 		else return eventState;
 	}
 
@@ -500,6 +561,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	public void setAnalyzerObjectState(AnalyzerObjectState newEventState){
 		if (appObject!=null){
 			if (appObject.isObjectStateAllowed()) appObject.setAnalyzerObjectState(newEventState);
+			else eventState = newEventState;
 		}
 		else eventState = newEventState;
 	}
@@ -612,42 +674,44 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		logFragmentDescriptor = lfd;
 	}
 	
-	public Vector<AnalyzerPreConditionObject> getPreCondEventList(){
-		return preCondEventByUserDefID;
+	public Vector<AnalyzerPreConditionObject> getDirectPreCondEventWrapperList(){
+		return directPreCondEventWrapperList;
 	}
 	
-	public Vector<AnalyzerPreConditionObject> getPostCondEventList(){
-		return postCondEventByUserDefID;
+	public Vector<AnalyzerPreConditionObject> getDirectPostCondEventWrapperList(){
+		return directPostCondEventWrapperList;
 	}
 	
-	/*
-	 * 
-	 * Specified the panoly event that trigger this panoply event
+	/**
+	 * Adding a precondobj that triggered this event
+	 * A wrapper AnalyzerPreConditionObject will be created to wrap the precondobj
 	 * This method does not check for duplicate adding
-	 * For ex: A negotiation event will trigger a prolog query event
+	 * For ex: A negotiation event triggered a prolog query event
 	 * 		prologevent.addPreCondPanolyEvent (negotiationevent)
 	 * 
+	 * @param panoplyEvent:	the precond event that triggers this event
 	 */
-	public void addPreCondEvent (AnalyzerObject panoplyEvent) {
-		if (panoplyEvent==null){
+	public void addDirectPreCondEvent (AnalyzerObject precondobj) {
+		if (precondobj==null){
 			if (Debug.on) Debug.print(ModuleName, Debug.WARNING, "Can NOT accept NULL panoply event as param for addPreCondPanoplyEvent");
 			return;
 		}
 
-		AnalyzerPreConditionObject precond = new AnalyzerPreConditionObject(panoplyEvent);
+		AnalyzerPreConditionObject precondwrapper = new AnalyzerPreConditionObject(precondobj);
 		
-		preCondEventByUserDefID.add(precond);		
+		directPreCondEventWrapperList.add(precondwrapper);		
 	}
 	
-	/*
-	 * 
-	 * Specified the panoly event that is triggerred this panoply event
+	/**
+	 * Adding a postcondobj that is triggered by this event
+	 * A wrapper AnalyzerPreConditionObject will be created to wrap the postcondobj
 	 * This method does not check for duplicate adding
-	 * For ex: A negotiation event will trigger a prolog query event
-	 * 		prologevent.addPreCondPanolyEvent (negotiationevent)
+	 * For ex: A negotiation event triggered a prolog query event
+	 * 		negotiationevent.addDirectPostCondEvent (prologevent)
 	 * 
+	 * @param postcondobj:	the post event that is triggered by this event
 	 */
-	public void addPostCondEvent (AnalyzerObject postcondobj) {
+	public void addDirectPostCondEvent (AnalyzerObject postcondobj) {
 		if (postcondobj==null){
 			if (Debug.on) Debug.print(ModuleName, Debug.WARNING, "Can NOT accept NULL panoply event as param for addPostCondPanoplyEvent");
 			return;
@@ -655,15 +719,30 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 
 		AnalyzerPreConditionObject postcondwrapper = new AnalyzerPreConditionObject(postcondobj);
 		
-		postCondEventByUserDefID.add(postcondwrapper);		
+		directPostCondEventWrapperList.add(postcondwrapper);		
+	}
+
+	/**
+	 * Adding a postcondobj that triggered this event
+	 * A wrapper AnalyzerPreConditionObject will be created to wrap the postcondobj
+	 * This method does check for duplicate adding
+	 * For ex: A negotiation event triggered a prolog query event
+	 * 		prologevent.addPreCondPanolyEvent (negotiationevent)
+	 * 
+	 * @param postcondobj:	the post event that triggered this event
+	 */
+	public void checkAndAddDirectPostCondEvent (AnalyzerObject postcondobj) {
+		if (getDirectPostCondEventWrapperFor(postcondobj)==null){
+			addDirectPostCondEvent(postcondobj);
+		}
 	}
 	
-	public boolean isContainedPreCond(){
-		return (preCondEventByUserDefID!=null) && (preCondEventByUserDefID.size()>0);
+	public boolean isContainedAnyDirectPreCondEvent(){
+		return (directPreCondEventWrapperList!=null) && (directPreCondEventWrapperList.size()>0);
 	}
 	
-	public boolean isContainedPostCond(){
-		return (postCondEventByUserDefID!=null) && (postCondEventByUserDefID.size()>0);
+	public boolean isContainedAnyDirectPostCondEvent(){
+		return (directPostCondEventWrapperList!=null) && (directPostCondEventWrapperList.size()>0);
 	}
 	
 	public void setPreCondLength(int newLength){
@@ -683,17 +762,17 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	}
 	
 	/**
-	 * Get the postCondWrapper object that contains the real postcondobj
+	 * Get the postCondEventWrapper object that contains the real postcondobj
 	 * 
-	 * @param postcondobj:		the real postcondobj
-	 * @return				: null if not found
+	 * @param postcondobj	: the real postcondobj
+	 * @return				: the wrapper or null if not found
 	 */
-	public AnalyzerPreConditionObject getPostCondWrapperFor(AnalyzerObject postcondobj){
-		if ((postcondobj==null) || (postCondEventByUserDefID!=null)
-				|| (postCondEventByUserDefID.size()>0)) return null;
+	public AnalyzerPreConditionObject getDirectPostCondEventWrapperFor(AnalyzerObject postcondobj){
+		if ((postcondobj==null) || (directPostCondEventWrapperList!=null)
+				|| (directPostCondEventWrapperList.size()>0)) return null;
 		
-		for (int i=0; i<postCondEventByUserDefID.size(); i++){
-			AnalyzerPreConditionObject postcondwrapper = postCondEventByUserDefID.get(i);
+		for (int i=0; i<directPostCondEventWrapperList.size(); i++){
+			AnalyzerPreConditionObject postcondwrapper = directPostCondEventWrapperList.get(i);
 			if (postcondwrapper.getConditionObject()==postcondobj) return postcondwrapper;
 		}
 		return null;
@@ -701,12 +780,12 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	
 	public boolean subMatch(AnalyzerEvent e){
 		if (e==null) return false;
-		if (!isContainedPreCond()) return true;
+		if (!isContainedAnyDirectPreCondEvent()) return true;
 
-		if (!e.isContainedPreCond()) return false;
-		Vector<AnalyzerPreConditionObject> otherprecondlst = e.getPreCondEventList();
-		for (int i=0; i<preCondEventByUserDefID.size(); i++){
-			AnalyzerPreConditionObject condobj = preCondEventByUserDefID.get(i);
+		if (!e.isContainedAnyDirectPreCondEvent()) return false;
+		Vector<AnalyzerPreConditionObject> otherprecondlst = e.getDirectPreCondEventWrapperList();
+		for (int i=0; i<directPreCondEventWrapperList.size(); i++){
+			AnalyzerPreConditionObject condobj = directPreCondEventWrapperList.get(i);
 			boolean match = false;
 			for (int j=0; j<otherprecondlst.size(); j++){
 				if (condobj.subMatch(otherprecondlst.get(j))) {
@@ -820,17 +899,19 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		sb.append(selfGenEventID);
 		sb.append(EVENT_SEPERATOR_TOKEN);
 		
+		/*
 		sb.append(EVENT_PRECOND_LEN_TAG);
 		sb.append(EVENT_SEPERATOR_TOKEN);
 		sb.append(preCondLength);
 		sb.append(EVENT_SEPERATOR_TOKEN);
+		*/
 		
-		for (int i=0; i<preCondEventByUserDefID.size(); i++) {
+		for (int i=0; i<directPreCondEventWrapperList.size(); i++) {
 			sb.append(PRE_COND_TAG);
 			sb.append(EVENT_SEPERATOR_TOKEN);
 			sb.append(i);
 			sb.append(EVENT_SEPERATOR_TOKEN);
-			sb.append(preCondEventByUserDefID.elementAt(i).toLogString());	// this thing must end with EVENT_SEPERATOR_TOKEN
+			sb.append(directPreCondEventWrapperList.elementAt(i).toLogString());	// this thing must end with EVENT_SEPERATOR_TOKEN
 		}
 		
 		if (eventContent!=null){
@@ -839,6 +920,18 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 			sb.append(eventContent.toString().replace('\n', ' '));
 			sb.append(EVENT_SEPERATOR_TOKEN);
 		}
+		return sb.toString();
+	}
+	
+	public String toDetailString(){
+		StringBuilder sb = new StringBuilder();
+		sb.append(toLogString());
+		
+		sb.append(EVENT_PRECOND_LEN_TAG);
+		sb.append(EVENT_SEPERATOR_TOKEN);
+		sb.append(preCondLength);
+		sb.append(EVENT_SEPERATOR_TOKEN);
+		
 		return sb.toString();
 	}
 	
@@ -901,7 +994,9 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		StringTokenizer st = new StringTokenizer(line, EVENT_SEPERATOR_TOKEN);
 		while (st.hasMoreTokens()){
 			String tagName = st.nextToken();
-			event.parseTag(tagName, st, analyzerobjmap);
+			if (!event.parseTag(tagName, st, analyzerobjmap)){
+				System.out.println("WARNING: unrecognized tag "+tagName);
+			}
 		}
 		
 		if (analyzerobjmap!=null){
@@ -993,7 +1088,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 			selfGenEventID = parseString(st);
 			return true;
 		} else if (PRE_COND_TAG.equals(tagName)){
-			return parsePreCondEvent(st, analyzerobjmap);
+			return parseDirectPreCondEvent(st, analyzerobjmap);
 		} else if (EVENT_CONTENT_TAG.equals(tagName)){
 			eventContent = parseString(st);
 			return true;
@@ -1001,13 +1096,13 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		return false;
 	}
 	
-	public boolean parsePreCondEvent(StringTokenizer st,
+	public boolean parseDirectPreCondEvent(StringTokenizer st,
 			HashMap<String,AnalyzerObject> analyzerobjmap) throws EventParsingException{
 		long condidx = parseLong(st);
 		AnalyzerPreConditionObject condobj = AnalyzerPreConditionObject.parse(st, analyzerobjmap);
 		if (condobj==null) return false;
 		
-		preCondEventByUserDefID.add(condobj);
+		directPreCondEventWrapperList.add(condobj);
 		return true;
 	}
 	
