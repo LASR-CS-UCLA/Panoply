@@ -22,8 +22,10 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent {
 	 */
 	private static final long serialVersionUID = -3630225727450832047L;
 	private static String ModuleName = "PanoplyAnalyzerEvent";
-	public boolean isDirectedEvent = false;
 	public static String EVENT_DIRECTED_TAG = "dir";
+	
+	// panoply specific attribute for event
+	public boolean isDirectedEvent = false;
 
 	/**
 	 * NEVER use this contructor Only used for the parser (PanoplyTraceLogger)
@@ -249,18 +251,12 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent {
 	public boolean parseTag(String tagName, StringTokenizer st,
 			HashMap<String,AnalyzerObject> analyzerobjmap)
 			throws EventParsingException {
-		if (!super.parseTag(tagName, st, analyzerobjmap)) {
-			// unknown tag element
-			/*
-			if (tagName == null)
-				return false;
-				*/
+		if (super.parseTag(tagName, st, analyzerobjmap)) return true;
+		else{
 			if (EVENT_DIRECTED_TAG.equals(tagName)) {
 				isDirectedEvent = true;
 				return true;
-			}
-			return false;
-		}
-		return true;
+			} else return false;
+		} 
 	}
 }

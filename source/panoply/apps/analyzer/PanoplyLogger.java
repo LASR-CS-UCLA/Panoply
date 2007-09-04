@@ -594,7 +594,7 @@ public class PanoplyLogger {
 				anaEvent.getReceiver(), eventstatus);
 		if (condEvent != null) {
 			checkAndLogRelation(condEvent);
-			e.addPreCondEvent(condEvent);
+			e.addDirectPreCondEvent(condEvent);
 		}
 		AnalyzerObjectState newState = TraceLogger.logEvent(e);
 		e.setAnalyzerObjectState(newState);
