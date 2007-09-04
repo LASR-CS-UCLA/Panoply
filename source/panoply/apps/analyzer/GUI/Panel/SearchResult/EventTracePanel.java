@@ -46,7 +46,7 @@ public class EventTracePanel extends EventTreePanel{
 		
 		while (topobjlst.size()>0){
 			AnalyzerObject anaobj = topobjlst.remove(0);
-			addObjectRecursively (anaobj, processedobjlst, topobjlst, treeModel, topnode, isprecond);
+			addObjectRecursively (anaobj, processedobjlst, treeModel, topnode, isprecond);
 		} // while
 		
 
@@ -55,7 +55,7 @@ public class EventTracePanel extends EventTreePanel{
 	}
 	
 	public void addObjectRecursively(AnalyzerObject anaobj,
-			Vector<AnalyzerObject> processedobjlst, Vector<AnalyzerObject> topobjlst,
+			Vector<AnalyzerObject> processedobjlst, 
 			DefaultTreeModel treeModel, DefaultMutableTreeNode parentnode,
 			boolean isprecond
 			){
@@ -67,25 +67,26 @@ public class EventTracePanel extends EventTreePanel{
 			AnalyzerEvent causedanaevent = (AnalyzerEvent) anaobj;
 			// if trace precond then check if contained precond
 			// else if trace postcond then check if contained postcond
-			if ((isprecond && causedanaevent.isContainedPreCond())  ||
-					(!isprecond && causedanaevent.isContainedPostCond())){
+			if ((isprecond && causedanaevent.isContainedAnyDirectPreCondEvent())  ||
+					(!isprecond && causedanaevent.isContainedAnyDirectPostCondEvent())){
 				Vector<AnalyzerPreConditionObject> condlst;
-				if (isprecond) condlst = causedanaevent.getPreCondEventList();
-				else condlst = causedanaevent.getPostCondEventList();
+				if (isprecond) condlst = causedanaevent.getDirectPreCondEventWrapperList();
+				else condlst = causedanaevent.getDirectPostCondEventWrapperList();
 				
 				for (int i=0; i<condlst.size(); i++){
 					AnalyzerPreConditionObject condobj = condlst.get(i);
 					if (condobj==null) continue;  // should not happen though
 					AnalyzerObject realcondobj = condobj.getConditionObject();
 					if (realcondobj==null){
-						// missing
+						// missing object, can't trace back on this one
 						DefaultMutableTreeNode childnode = new DefaultMutableTreeNode();
 						childnode.setUserObject(new ToStringWrapper(realcondobj.getAnalyzerObjectState().toLogString(), realcondobj));
 						treeModel.insertNodeInto(childnode, curnode, curnode.getChildCount());
 							
 					} else if (!processedobjlst.contains(realcondobj)){
 						processedobjlst.add(realcondobj);
-						if (realcondobj instanceof AnalyzerEvent){
+						addObjectRecursively(realcondobj, processedobjlst, treeModel, curnode, isprecond);
+						//if (realcondobj instanceof AnalyzerEvent){
 							
 							/*
 							AnalyzerEvent condevent = (AnalyzerEvent)realcondobj;							
@@ -100,13 +101,13 @@ public class EventTracePanel extends EventTreePanel{
 								topobjlst.add(condevent);
 							}
 							*/
-							addObjectRecursively(realcondobj, processedobjlst, topobjlst, treeModel, curnode, isprecond);
+						//	addObjectRecursively(realcondobj, processedobjlst, treeModel, curnode, isprecond);
 							
-						} else{
+						//} else{
 							// condition object is not a real analyzer event, it could be some object
 							// System.out.println("Cond obj is not type AnalyzerEvent " + realcondobj);
-							addObjectRecursively(realcondobj, processedobjlst, topobjlst, treeModel, curnode, isprecond);							
-						}
+						//	addObjectRecursively(realcondobj, processedobjlst, treeModel, curnode, isprecond);							
+						// }
 					} else {
 						// seen this condobj before --> multiple obj are caused by this guy
 						// show the fake node here since the real node already added 
