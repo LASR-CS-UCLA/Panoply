@@ -211,7 +211,7 @@ public class AnalyzerViewer extends JDialog {
 	
 	public void objectSelected(AnalyzerEvent anaevent){
 		printStatus("["+anaevent.getEventLongTitle()+"] ");
-		printlnStatus(anaevent.toLogString());
+		printlnStatus(anaevent.toDetailString());
 		printlnStatus();
 		selectedEventPanel.newEventSelected(anaevent);
 	}
@@ -305,7 +305,8 @@ public class AnalyzerViewer extends JDialog {
 		Vector<AnalyzerPreConditionObject> missingconditionobject = new Vector<AnalyzerPreConditionObject>();
 		
 		logProcessor.traceImmPreCondEvent(missingconditionobject);
-		logProcessor.updatePreCondCausalLength();		
+		logProcessor.updatePreCondEventCausalLength();		
+		logProcessor.updatePostCondEventCausalLength();		
 		
 		if (missingconditionobject.size()>0){
 			printlnStatus("** Missing these condition object:");
@@ -324,7 +325,15 @@ public class AnalyzerViewer extends JDialog {
 		if (returnVal == specFileDialog.APPROVE_OPTION) {
 			System.out.println(specFileDialog.getSelectedFile());
 			xmiModelCollection = xmiImporter.read(specFileDialog.getSelectedFile().toURI().toString());
-			logProcessor.scanProtocolModel(xmiImporter.getAllStateMachineDiagrams(xmiModelCollection));
+			Vector<AnalyzerEvent> matchedEventList = logProcessor.scanProtocolModel(
+					xmiImporter.getAllStateMachineDiagrams(xmiModelCollection));
+			
+			// display all matched event (with the prototype) in a panel
+			EventInstancePanel eventinstancepanel = new EventInstancePanel(this);
+			statTabbedPane.addTab("", eventinstancepanel);
+			statTabbedPane.setTabComponentAt(statTabbedPane.getTabCount()-1, new ButtonTabComponent("Matched", this, eventinstancepanel));
+			eventinstancepanel.updateEventInstanceTreeByEventList(matchedEventList);	
+			statTabbedPane.setSelectedComponent(eventinstancepanel);			
 		}
 	}
 	
