@@ -503,8 +503,12 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
     Event processMediaSearch(Event evt) {
         Event response;
         Object atch = evt.attachment;
+        // Both the peer-to-peer and smartparty application share
+        // this process.  Why??????
         if(atch instanceof Vector)
-        {   // Search request for partial (approximate) match
+        {   
+        	// This is for the peer-to-peer application
+        	// Search request for partial (approximate) match
             String mediaTitle = ((Vector)atch).elementAt(0).toString();
             Enumeration e = mediaMap.keys();
             Vector resp = new Vector(0,1);
@@ -531,11 +535,14 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                 response.setUserType(SmartPartyConstants.mediaSearch);
                 response.setAttachment(resp);
                 response.setScope(new TtlEventScope(1));
+                if (PanoplyLogger.on) 
+                	PanoplyLogger.logPanoplyObjectCreated(response, this, evt);
                 return response;
             }
         }
         else
         {
+        	// this is for smartparty application
             String mediaTitle = (String) evt.attachment;
             if(mediaMap.get(mediaTitle)!=null) {
                 response = new Event();
@@ -550,6 +557,8 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                 //response.setAttachment(mediaTitle);
                 response.setAttachment(v);
                 response.setScope(new TtlEventScope(1));
+                if (PanoplyLogger.on) 
+                	PanoplyLogger.logPanoplyObjectCreated(response, this, evt);
                 return response;
             }
         }
