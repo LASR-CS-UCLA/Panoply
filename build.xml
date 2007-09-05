@@ -14,8 +14,8 @@
 	
 	<target name="init">
 		<mkdir dir="bin"/>
-		<property name="panoply.jar.file" value="panoply.jar"/>
-		<property name="panoply.jar.path" value="./bin/${panoply.jar.file}"/>
+		<property name="analyzer.jar.file" value="analyzer.jar"/>
+		<property name="analyzer.jar.path" value="./bin/${analyzer.jar.file}"/>
 	</target>
 	
 	<target name="clean">
@@ -37,11 +37,14 @@
 	</target>
 	
     <!-- jar: Build a jar file  -->	
-	<target name="jar" depends="build"
-        description="Build the jar file.">
-	    <delete file="${panoply.jar.path}"/>
-  		<jar basedir="bin" excludes="*.txt,*.bat,*.xml,*.sh,${panoply.jar.file}" 
-  			jarfile="${panoply.jar.path}" />
+	<target name="analyzer-jar" depends="build"
+        description="Build the jar file." >
+	    <delete file="${analyzer.jar.path}" />
+		<jar jarfile="${analyzer.jar.path}" >
+			<fileset excludes="*.txt,*.bat,*.xml,*.sh,${panoply.jar.file}" 
+				includes="analyzer/*, analyzer/*/*"
+				dir="bin" />
+		</jar>
 	</target>
 	
     <!-- run: Run panoply without wireless --> 	
