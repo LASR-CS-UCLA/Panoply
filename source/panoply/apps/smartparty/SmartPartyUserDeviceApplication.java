@@ -360,6 +360,8 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         msresponse.setUserType(SmartPartyConstants.mediaSuggestion);
         msresponse.setScope(new TtlEventScope(1));
         msresponse.setAttachment(ms);
+        if (PanoplyLogger.on)
+        	PanoplyLogger.logPanoplyObjectCreated(msresponse, this, evt);
         evt.resetVisit(); //reset the event
         DirectedEvent de =  new DirectedEvent(msresponse,SphereID.extractPath(evt.getPath()));
         sendMyEvent(de, evt);
@@ -392,6 +394,8 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
             {
                 outEvt.setAttachment(null);
                 evt.resetVisit(); //reset the event
+                if (PanoplyLogger.on)
+                	PanoplyLogger.logPanoplyObjectCreated(outEvt, this, evt);
                 DirectedEvent de =  new DirectedEvent(outEvt,SphereID.extractPath(evt.getPath()));
                 sendMyEvent(de, evt);
             }
@@ -400,7 +404,9 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                 if(media.startsWith("rtsp"))
                 {
                     outEvt.setAttachment(media);
-                    sendMyEvent(outEvt, evt);
+                    if (PanoplyLogger.on)
+                    	PanoplyLogger.logPanoplyObjectCreated(outEvt, this, evt);
+                    sendMyEvent(outEvt, evt);	// should it be sendMyEvent(outEvt)? since the condition created above?
                 }
                 else
                 {
@@ -431,6 +437,8 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                         v.addElement(offset);
                         outEvt.setAttachment(v);
                         outEvt.setScope(new TtlEventScope(1));
+                        if (PanoplyLogger.on)
+                        	PanoplyLogger.logPanoplyObjectCreated(outEvt, this, evt);
                         DirectedEvent de =  new DirectedEvent(outEvt,returnPath);
                         sendMyEvent(de, evt);
                         int pos = 0;
@@ -455,6 +463,8 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                             outEvt.setUserType(SmartPartyConstants.mediaDelivery);
                             outEvt.setAttachment(v);
                             outEvt.setScope(new TtlEventScope(1));
+                            if (PanoplyLogger.on)
+                            	PanoplyLogger.logPanoplyObjectCreated(outEvt, this, evt);
                             de = new DirectedEvent(outEvt,returnPath);
                             sendMyEvent(de, evt);
                             pos = pos + (int)MAXMEDIASIZE;
@@ -486,12 +496,11 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         if(evt.getSubTypeVal() != EventSubType.REQUEST)
             return;
         
-        Event response = processMediaSearch(evt);
+        Event response = processMediaSearch(evt);	// creation is logged inside the method
 
         //if we have a response, package it up in a directed event
         //and send back to the searcher
-        if(response!=null) {
-        
+        if(response!=null) {        
             evt.resetVisit();
             DirectedEvent de = new DirectedEvent(response,SphereID.extractPath(evt.getPath()));
             

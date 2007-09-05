@@ -126,7 +126,10 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 											System.out.println("Found party location " + locName);
 											launchedLocations.put(locName,1);
 											//launch new SmartPartyLocationApp at each relevant location
-											DirectedEvent de = new DirectedEvent(new ApplicationLaunchEvent("panoply.apps.smartparty.SmartPartyLocationApplication"),new SphereID[] {relations[1][j].getSphereid()});
+											ApplicationLaunchEvent applaunchevent = new ApplicationLaunchEvent("panoply.apps.smartparty.SmartPartyLocationApplication");
+											if (PanoplyLogger.on)
+												PanoplyLogger.logPanoplyObjectCreated(applaunchevent, this, evt);
+											DirectedEvent de = new DirectedEvent(applaunchevent,new SphereID[] {relations[1][j].getSphereid()});
 											sendMyEvent(de, evt);
 										}
 										else
@@ -218,13 +221,14 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 						System.out.println("Found party location " + locName);
 						launchedLocations.put(locName,1);
 						//launch new SmartPartyLocationApp at each relevant location
-						DirectedEvent de = new DirectedEvent(new ApplicationLaunchEvent("panoply.apps.smartparty.SmartPartyLocationApplication"),new SphereID[] {relation.getSphereid()});
+						ApplicationLaunchEvent applaunchevent = new ApplicationLaunchEvent("panoply.apps.smartparty.SmartPartyLocationApplication");
+						if (PanoplyLogger.on)
+							PanoplyLogger.logPanoplyObjectCreated(applaunchevent, this, evt);
+						DirectedEvent de = new DirectedEvent(applaunchevent,new SphereID[] {relation.getSphereid()});
 						sendMyEvent(de, evt);
 					}
 					else
-						System.out.println(relation.getSphereid().getReadablename() + " not a party location.");
-					
-					
+						System.out.println(relation.getSphereid().getReadablename() + " not a party location.");						
 			}
 		}
 		
@@ -305,6 +309,8 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 	        newEvent.setUserType(UPDATEDB_EVENT);
 	        newEvent.setAttachment(rawDB);
 	        newEvent.setScope(new TtlEventScope(0));
+	        if (PanoplyLogger.on)
+	        	PanoplyLogger.logPanoplyObjectCreated(newEvent, this, event);
 			sendMyEvent(new DirectedEvent(newEvent, event.getVisitedSpheres()), event);
 			if(Debug.on){
 				String s = "";
