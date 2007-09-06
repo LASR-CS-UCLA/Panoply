@@ -97,9 +97,18 @@ V. instal Panoply:
 		
 	5) Library:
 		libspotter.so
-		jpl
-		
-	6) Make sure:
+	
+	6) jpl:
+		run the fetch_compile_install script (Panoply directory)
+		for java6, need to fix the file: 
+			/Panoply/Panoply-Prolog-5.6.17-32bit/packages/jpl/src/c/jpl.c
+			(Line 1783)
+				//JDK1_1InitArgs  vm_args;
+    			JavaVMInitArgs  vm_args;
+				
+			
+			
+	7) Make sure:
 		PanoplyKeyStore
 		PanoplyMemberships
 		PanoplyMediaPrefs
