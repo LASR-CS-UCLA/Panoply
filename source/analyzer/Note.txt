@@ -94,6 +94,21 @@ V. instal Panoply:
 		
 	4) "make install" in the
 		Panoply/source/panoply/network
+		
+	5) Library:
+		libspotter.so
+		jpl
+		
+	6) Make sure:
+		PanoplyKeyStore
+		PanoplyMemberships
+		PanoplyMediaPrefs
+		MediaDir
+		vouchers
+		hostname setup for orpheus(in /etc/hosts)
+		source/panoply/policy/database/policy.pl
+		
+		
 	
 VI. Install PL
 		./fetch-compile-install script:
