@@ -579,7 +579,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         
         File mediaDirFile = new File(mediaDir);
         if(!mediaDirFile.isDirectory()) {
-            System.err.println(mediaDirFile + " is not a directory! Exiting...");
+            System.out.println(mediaDirFile + " is not a directory! Exiting...");
             System.exit(1);
         }
         

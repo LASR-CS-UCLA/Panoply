@@ -1162,7 +1162,7 @@ public class GuestPreferencesGUI extends SphereApp implements Runnable
         String mediaDir = SpherePrefs.getProperty("MediaDir","MediaDir");
         File mediaDirFile = new File(mediaDir);
         if(!mediaDirFile.isDirectory()) {
-            System.err.println(mediaDirFile + " is not a directory! Exiting...");
+            System.out.println(mediaDirFile + " is not a directory! Exiting...");
             System.exit(1);
         }
         String files[] = getFilesRecursively(mediaDirFile,"");
