@@ -545,20 +545,20 @@ public class PanoplyLogger {
 	static public PanoplyAnalyzerEvent logPanoplyEvent(
 			AnalyzerEventInterface analyzerEventInterface, Object creator,
 			Object sender, Object receiver, int eventstatus,
-			AnalyzerObject[] preCond) {
+			Vector<AnalyzerObject> preCondList) {
 		if (!TraceLogger.isActive())
 			return null;
 		PanoplyAnalyzerEvent e = (PanoplyAnalyzerEvent) TraceLogger.logEvent(
 				analyzerEventInterface, creator, sender, receiver, null, // unknown
 																			// final
 																			// receiver
-				eventstatus, preCond);
+				eventstatus, preCondList);
 		if (e == null)
 			return null;
 		checkAndLogRelation(analyzerEventInterface);
-		for (int i = 0; i < preCond.length; i++) {
-			if (preCond[i] != null) {
-				checkAndLogRelation(preCond[i]);
+		for (int i = 0; i < preCondList.size(); i++) {
+			if (preCondList.get(i) != null) {
+				checkAndLogRelation(preCondList.get(i));
 			}
 		}
 		return e;
@@ -668,7 +668,7 @@ public class PanoplyLogger {
 				null, // unknown sender
 				createdObject, // receiver
 				PanoplyAnalyzerEvent.EVENTSTATUS_CREATED, // eventstatus
-				((AnalyzerObject[]) conditionEventList.toArray()) // conditionEvent
+				conditionEventList // conditionEvent
 		);
 	}
 

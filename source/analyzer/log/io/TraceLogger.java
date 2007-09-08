@@ -738,18 +738,19 @@ public class TraceLogger implements Runnable {
     		Object receiver, 
     		Object finalreceiver, 
     		int eventstatus, 
-    		AnalyzerObject[] condEvents) {
+    		Vector<AnalyzerObject> condEventList) {
     	if (!TraceLogger.isActive()) return null;
 
-    	if ((condEvents!=null) && (condEvents.length>0)){
-	    	for (int i=0; i<condEvents.length; i++) {
-	    		if ((condEvents[i]!=null)
-		    		&& (condEvents[i] instanceof AnalyzerEventInterface)
-		    		&& condEvents[i].isObjectStateAllowed()
-		    		&& (condEvents[i].getAnalyzerObjectState()==null)){
+    	if ((condEventList!=null) && (condEventList.size()>0)){
+	    	for (int i=0; i<condEventList.size(); i++) {
+	    		AnalyzerObject condEvent = condEventList.get(i);
+	    		if ((condEvent!=null)
+		    		&& (condEvent instanceof AnalyzerEventInterface)
+		    		&& condEvent.isObjectStateAllowed()
+		    		&& (condEvent.getAnalyzerObjectState()==null)){
 		    		// the condition is an analyzer interface that has no state yet
 		   			// which mean it hasn't been logged yet, so logged it now
-		    		TraceLogger.logEvent((AnalyzerEventInterface)condEvents[i], 
+		    		TraceLogger.logEvent((AnalyzerEventInterface)condEvent, 
 		    				null, null, null, null, AnalyzerEvent.EVENTSTATUS_AUTO_DETECT, 
 		    				(AnalyzerObject) null);		    		
 	    		}
@@ -764,10 +765,10 @@ public class TraceLogger implements Runnable {
     			eventstatus);
     	if (e==null) return null;
     	
-    	if ((condEvents!=null) && (condEvents.length>0)){
-	    	for (int i=0; i<condEvents.length; i++) {
-	    		if (condEvents[i]!=null){
-		    		e.addDirectPreCondEvent(condEvents[i]);
+    	if ((condEventList!=null) && (condEventList.size()>0)){
+	    	for (int i=0; i<condEventList.size(); i++) {
+	    		if (condEventList.get(i)!=null){
+		    		e.addDirectPreCondEvent(condEventList.get(i));
 	    		}
 	    	}
     	} 
