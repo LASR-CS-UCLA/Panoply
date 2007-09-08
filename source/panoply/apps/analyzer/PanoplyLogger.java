@@ -629,16 +629,6 @@ public class PanoplyLogger {
 			Object createdObject, Object creatorObject,
 			AnalyzerObject conditionEvent) {
 		
-		/*
-		if (conditionEvent!=null){
-			if (conditionEvent.getAnalyzerObjectState()==null){
-				System.out.println("**********");
-				Thread.dumpStack();
-			}
-				
-		}
-		*/
-		
 		// the creator is stored in producer field
 		// the created is stored in the receiver field
 		// if there is change, need to fix PanoplyAnalyzerEventType in createAnalyzerEvent
@@ -651,25 +641,35 @@ public class PanoplyLogger {
 				PanoplyAnalyzerEvent.EVENTSTATUS_CREATED, // eventstatus
 				conditionEvent // conditionEvent
 		);
-		/*
-		 * if (!TraceLogger.isActive()) return null; /*
-		 *  /* PanoplyAnalyzerEvent e =
-		 * PanoplyAnalyzerEvent.generateObjectCreatedEvent(
-		 * DefaultAnalyzerObject.createAnalyzerObject(creatorObject),
-		 * DefaultAnalyzerObject.createAnalyzerObject(createdObject) );
-		 */
-		/*
-		 * PanoplyAnalyzerEvent e = PanoplyAnalyzerEvent.generateEvent(
-		 * PanoplyAnalyzerEventTypes.PANOPLY_OBJECT_CREATION, // eventtype null, //
-		 * auto generated uDefEventID
-		 * DefaultAnalyzerObject.createAnalyzerObject(creatorObject), // creator
-		 * null, // unknown sender
-		 * DefaultAnalyzerObject.createAnalyzerObject(createdObject), //
-		 * receiver PanoplyAnalyzerEvent.EVENTSTATUS_CREATED // eventstatus );
-		 * if (conditionEvent!=null) { checkAndLogRelation(conditionEvent);
-		 * e.addPreCondEvent(conditionEvent); } TraceLogger.logEvent(e); return
-		 * e;
-		 */
+	}
+
+	/**
+	 * Log "an Object is created"
+	 * 
+	 * @param createdObject
+	 *            the child
+	 * @param creatorObject
+	 *            the creator
+	 * @param conditionEvent
+	 *            the event conditionEvent that cause/trigger this creation
+	 * @return
+	 */
+	static public Object logPanoplyObjectCreatedWithMultipleConditions(
+			Object createdObject, Object creatorObject,
+			Vector<AnalyzerObject> conditionEventList) {
+		
+		// the creator is stored in producer field
+		// the created is stored in the receiver field
+		// if there is change, need to fix PanoplyAnalyzerEventType in createAnalyzerEvent
+		// since that methods depends on these 2 assumptions
+		return logPanoplyEvent(
+				PanoplyAnalyzerEventTypes.PANOPLY_OBJECT_CREATION, // analyzerEventInterface
+				creatorObject, // creator
+				null, // unknown sender
+				createdObject, // receiver
+				PanoplyAnalyzerEvent.EVENTSTATUS_CREATED, // eventstatus
+				((AnalyzerObject[]) conditionEventList.toArray()) // conditionEvent
+		);
 	}
 
 	/**
