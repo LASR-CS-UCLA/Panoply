@@ -639,11 +639,15 @@ public class PanoplyLogger {
 		}
 		*/
 		
+		// the creator is stored in producer field
+		// the created is stored in the receiver field
+		// if there is change, need to fix PanoplyAnalyzerEventType in createAnalyzerEvent
+		// since that methods depends on these 2 assumptions
 		return logPanoplyEvent(
 				PanoplyAnalyzerEventTypes.PANOPLY_OBJECT_CREATION, // analyzerEventInterface
-				DefaultStatelessAnalyzerObject.createStatelessAnalyzerObject(creatorObject), // creator
+				creatorObject, // creator
 				null, // unknown sender
-				DefaultStatelessAnalyzerObject.createStatelessAnalyzerObject(createdObject), // receiver
+				createdObject, // receiver
 				PanoplyAnalyzerEvent.EVENTSTATUS_CREATED, // eventstatus
 				conditionEvent // conditionEvent
 		);

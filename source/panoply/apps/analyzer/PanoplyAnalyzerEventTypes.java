@@ -47,6 +47,12 @@ public class PanoplyAnalyzerEventTypes extends AnalyzerEventType implements Anal
 				DefaultStatelessAnalyzerObject.createStatelessAnalyzerObject(sender),
 				DefaultStatelessAnalyzerObject.createStatelessAnalyzerObject(receiver),
 				eventstatus);
+		if ((eventstatus == AnalyzerEvent.EVENTSTATUS_CREATED) ||
+				(eventstatus == AnalyzerEvent.EVENTSTATUS_CREATING)){
+			// assign the appObject to the created object (in the receiver field)
+			// so that to keep track the state of the created
+			e.setApplicationObject(e.getReceiver());
+		}
 		return e;
 	}	
 

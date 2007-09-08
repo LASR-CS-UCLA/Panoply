@@ -708,7 +708,14 @@ public class TraceLogger implements Runnable {
     	}
     	
     	AnalyzerObjectState newState = TraceLogger.logEvent(e);
+    	
     	if (e.isObjectStateAllowed()) e.setAnalyzerObjectState(newState);
+    	else{
+    		// e is an AnalyzerEvent so e should have state
+    		System.out.println("Detecting analyzer event without state. ABORT!!!");
+    		Thread.dumpStack();
+    		System.exit(1);
+    	}
     	return e;
     }
 
