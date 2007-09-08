@@ -80,6 +80,11 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	AudioPlayingThread apt;
 	AudioQueueThread aqt;
 	
+	// variable declaration for Analyzer logging purpose
+	// the last timeout event for media search, before request media delivery
+	PanoplyAnalyzerEvent analyzerEventMediaSearchTimeout = null;	
+	// end of variable declaration for Analyzer logging purpose
+	
     public class TimeoutEvent extends Thread {
         String filename = "";
         boolean status = true;
@@ -206,7 +211,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 					}
 					
 					if(waitingForSearchResults && searchResultsReady) {
-						handleMediaSearchResponse(null);
+						requestMediaDelivery();
 						continue;
 					}
 					
@@ -457,6 +462,16 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				//create a wakeup task that sets the suggestions ready flag and pings the queue
 				WakeUpTimer wt = new WakeUpTimer(new WakeableTask() {
 					public void waken() {
+						
+						// time out event generated --> log
+						if (PanoplyLogger.on){
+							analyzerEventMediaSearchTimeout = PanoplyLogger.logPanoplyEventSending(						
+								PanoplyAnalyzerEventTypes.PANOPLY_TIMEOUT,		// analyzerEventInterface
+								this, 											// sender/creator
+								this										 	// receiver
+								);
+						}
+						
 						searchResultsReady = true;
 						synchronized(eventQueue) {
 							eventQueue.notifyAll(); //wake the queue
@@ -473,48 +488,44 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 			
 			String mediaTitle;
 			SphereID[] mediaSource;
-			if(mediaSearchResponse == null) { //we've been pinged, timer has completed				
-
-				if(searchResults.size()>0) {
-					SphereID[] path = (SphereID[]) searchResults.get(0);
-					mediaDeliveryNodes = path;
+			
+			//add the suggestions
+			//we don't handle REQUESTs
+			if(mediaSearchResponse.getSubTypeVal() !=EventSubType.RESPONSE) return;
+				
+            Object atch = mediaSearchResponse.getAttachment();
+            if(atch instanceof String){
+    			if(mediaSearchResponse.attachment.equals(currentSearchTitle)) {
+    					
+    				mediaSearchResponse.resetVisit();
+    					
+    				searchResults.add(SphereID.extractPath(mediaSearchResponse.getPath()));	
+    			}
+            } else if(atch instanceof Vector){
+            	String title = ((Vector) atch).elementAt(0).toString();
+                if(title.equals(currentSearchTitle)) {
+                	mediaSearchResponse.resetVisit();
+                    searchResults.add(SphereID.extractPath(mediaSearchResponse.getPath())); 
+                }
+            }			
+		}
+		
+		/**
+		 * Search result ready (we've been pinged, timer has completed) 
+		 * so request Media Delivery
+		 */
+		public void requestMediaDelivery(){
+			if(searchResults.size()>0) {
+				SphereID[] path = (SphereID[]) searchResults.get(0);
+				mediaDeliveryNodes = path;
 				waitingForSearchResults = false;
 				searchResultsReady = false;
 				//request media
 				requestMediaDelivery(currentSearchTitle, path);
-				} else {
-					searchResultsReady = false;
-					waitingForSearchResults = false;
-				
-					
-				}
-				
-			} else { //add the suggestions
-				//we don't handle REQUESTs
-				if(mediaSearchResponse.getSubTypeVal() !=EventSubType.RESPONSE) return;
-				
-                Object atch = mediaSearchResponse.getAttachment();
-                if(atch instanceof String)
-                {
-    				if(mediaSearchResponse.attachment.equals(currentSearchTitle)) {
-    					
-    					mediaSearchResponse.resetVisit();
-    					
-    					searchResults.add(SphereID.extractPath(mediaSearchResponse.getPath()));	
-    				}
-                }
-                else if(atch instanceof Vector)
-                {
-                    String title = ((Vector) atch).elementAt(0).toString();
-                    if(title.equals(currentSearchTitle)) {
-                        mediaSearchResponse.resetVisit();
-                        searchResults.add(SphereID.extractPath(mediaSearchResponse.getPath())); 
-                    }
-                }
-	
-				
-			}
-			
+			} else {
+				searchResultsReady = false;
+				waitingForSearchResults = false;
+			} 
 		}
 		
 		public void requestMediaDelivery(String mediaTitle, SphereID[] mediaSource) {
@@ -527,11 +538,9 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				msr.setAttachment(mediaTitle);
 				msr.setScope(new TtlEventScope(1));
 				DirectedEvent de = new DirectedEvent(msr,mediaSource);
-		        sendMyEvent (de);
-				if(Debug.on) Debug.println(moduleName,Debug.INFO,getLocalSphereID() + " requesting" + mediaTitle);
-				
-			}
-			
+		        sendMyEvent (de, analyzerEventMediaSearchTimeout);	// ANALYZER: this event sent out cuz of time out
+				if(Debug.on) Debug.println(moduleName,Debug.INFO,getLocalSphereID() + " requesting" + mediaTitle);				
+			}			
 		}
 		
 		public synchronized void handleMediaDeliveryResponse(Event mediaDeliveryResponse) {

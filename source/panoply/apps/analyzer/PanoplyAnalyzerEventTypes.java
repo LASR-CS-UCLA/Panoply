@@ -81,9 +81,6 @@ public class PanoplyAnalyzerEventTypes extends AnalyzerEventType implements Anal
 							PANOPLY_POLICY_EVENT_TYPE_STR,
 							panoply.policy.NegotiationMessageType.toString(negotiationMsg.getType()) });
 	}
-
-	public static final PanoplyAnalyzerEventTypes SMART_PARTY_FADE_OUT_AUDIO = new PanoplyAnalyzerEventTypes(
-			new String[] { PANOPLY_EVENT_TYPE_STR, "FadeOutAudio" });
 	public static final PanoplyAnalyzerEventTypes PANOPLY_COMMUNITY_MAP_ADD = new PanoplyAnalyzerEventTypes(
 			new String[] { PANOPLY_EVENT_TYPE_STR, "CommunityMapAdd" });
 	public static final PanoplyAnalyzerEventTypes PANOPLY_COMMUNITY_MAP_REMOVE = new PanoplyAnalyzerEventTypes(
@@ -126,6 +123,7 @@ public class PanoplyAnalyzerEventTypes extends AnalyzerEventType implements Anal
 			new String[] { PANOPLY_EVENT_TYPE_STR, "MulCastBeaconEmitAd" });
 	public static final PanoplyAnalyzerEventTypes PANOPLY_NET_IF_UP = new PanoplyAnalyzerEventTypes(
 			new String[] { PANOPLY_EVENT_TYPE_STR, "NetInterfaceUp" });
+	
 	public static final PanoplyAnalyzerEventTypes PANOPLY_OBJECT_ASSOCIATION = new PanoplyAnalyzerEventTypes(
 			new String[] { PANOPLY_EVENT_TYPE_STR,
 					AnalyzerEventType.OBJECT_ASSOCIATION_EVENT });
@@ -135,10 +133,16 @@ public class PanoplyAnalyzerEventTypes extends AnalyzerEventType implements Anal
 	public static final PanoplyAnalyzerEventTypes PANOPLY_OBJECT_UNASSOCIATION = new PanoplyAnalyzerEventTypes(
 			new String[] { PANOPLY_EVENT_TYPE_STR,
 					AnalyzerEventType.OBJECT_UNASSOCIATION_EVENT });
+	
 	public static final PanoplyAnalyzerEventTypes UDP_BEACON_EMIT_AD = new PanoplyAnalyzerEventTypes(
 			new String[] { PANOPLY_EVENT_TYPE_STR, "UDPBeaconEmitAd" });
+
+	public static final PanoplyAnalyzerEventTypes PANOPLY_TIMEOUT = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "PanoplyTimeout" });
+	
 	public static final PanoplyAnalyzerEventTypes PANOPLY_WARNING = new PanoplyAnalyzerEventTypes(
 			new String[] { PANOPLY_EVENT_TYPE_STR, "WarningMsg" });
+	
 	public static final PanoplyAnalyzerEventTypes PANOPLY_WIFI_SETUP_FOO = new PanoplyAnalyzerEventTypes(
 			new String[] { PANOPLY_EVENT_TYPE_STR, "WifiSetupFoo" });
 	public static final PanoplyAnalyzerEventTypes PANOPLY_WIFI_SETUP_PANOPLY = new PanoplyAnalyzerEventTypes(
@@ -148,7 +152,10 @@ public class PanoplyAnalyzerEventTypes extends AnalyzerEventType implements Anal
 	public static final PanoplyAnalyzerEventTypes PANOPLY_WIFI_STOP_DISCOVERY = new PanoplyAnalyzerEventTypes(
 			new String[] { PANOPLY_EVENT_TYPE_STR, "WifiStartDiscovery" });
 	public static final PanoplyAnalyzerEventTypes PANOPLY_WIFI_MEASUREMENT = new PanoplyAnalyzerEventTypes(
-			new String[] { PANOPLY_EVENT_TYPE_STR, "WifiMeasurement" });
+			new String[] { PANOPLY_EVENT_TYPE_STR, "WifiMeasurement" });	
+
+	public static final PanoplyAnalyzerEventTypes SMART_PARTY_FADE_OUT_AUDIO = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "FadeOutAudio" });
 
 	public static final PanoplyAnalyzerEventTypes PANOPLY_COMMAND_LINE_IF(
 			String command) {
