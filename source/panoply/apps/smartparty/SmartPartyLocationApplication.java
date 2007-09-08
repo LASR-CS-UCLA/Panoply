@@ -81,8 +81,12 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	AudioQueueThread aqt;
 	
 	// variable declaration for Analyzer logging purpose
+	
 	// the last timeout event for media search, before request media delivery
-	PanoplyAnalyzerEvent analyzerEventMediaSearchTimeout = null;	
+	PanoplyAnalyzerEvent analyzerEventMediaSearchTimeout = null;
+	// all media search response received, before the time out happened 
+	Vector<AnalyzerObject> analyzerObjectMediaSearchResponseList = null;
+	
 	// end of variable declaration for Analyzer logging purpose
 	
     public class TimeoutEvent extends Thread {
@@ -459,11 +463,14 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		        sendMyEvent (msr);
 				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Searching for " + mediaTitle);
 				
+				// ANALYZER: reset the MediaSearchResponseList for the new search request		
+				analyzerObjectMediaSearchResponseList = new Vector<AnalyzerObject>();
+				
 				//create a wakeup task that sets the suggestions ready flag and pings the queue
 				WakeUpTimer wt = new WakeUpTimer(new WakeableTask() {
 					public void waken() {
 						
-						// time out event generated --> log
+						// ANALYZER: time out event generated --> log
 						if (PanoplyLogger.on){
 							analyzerEventMediaSearchTimeout = PanoplyLogger.logPanoplyEventSending(						
 								PanoplyAnalyzerEventTypes.PANOPLY_TIMEOUT,		// analyzerEventInterface
@@ -500,12 +507,23 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
     				mediaSearchResponse.resetVisit();
     					
     				searchResults.add(SphereID.extractPath(mediaSearchResponse.getPath()));	
+    				
+    				// ANALYZER: received another response, add it in so that later
+    				// we can construct the causal links for media delivery
+    				if (PanoplyLogger.on)
+    					analyzerObjectMediaSearchResponseList.add(mediaSearchResponse);
     			}
             } else if(atch instanceof Vector){
             	String title = ((Vector) atch).elementAt(0).toString();
                 if(title.equals(currentSearchTitle)) {
                 	mediaSearchResponse.resetVisit();
-                    searchResults.add(SphereID.extractPath(mediaSearchResponse.getPath())); 
+                    searchResults.add(SphereID.extractPath(mediaSearchResponse.getPath()));
+                    
+    				// ANALYZER: received another response, add it in so that later
+    				// we can construct the causal links for media delivery
+                    // this for PEER_TO_PEER???????????????
+    				if (PanoplyLogger.on)
+    					analyzerObjectMediaSearchResponseList.add(mediaSearchResponse); 
                 }
             }			
 		}
@@ -537,8 +555,17 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				msr.setUserType(SmartPartyConstants.mediaDelivery);
 				msr.setAttachment(mediaTitle);
 				msr.setScope(new TtlEventScope(1));
+
+				// ANALYZER: this event is created cuz of time out
+				if (PanoplyLogger.on){ 
+    				// ANALYZER: adding the time out cause
+					analyzerObjectMediaSearchResponseList.add(analyzerEventMediaSearchTimeout);
+					PanoplyLogger.logPanoplyObjectCreatedWithMultipleConditions(msr, 
+							this, analyzerObjectMediaSearchResponseList);
+				}
+				
 				DirectedEvent de = new DirectedEvent(msr,mediaSource);
-		        sendMyEvent (de, analyzerEventMediaSearchTimeout);	// ANALYZER: this event sent out cuz of time out
+		        sendMyEvent (de);	
 				if(Debug.on) Debug.println(moduleName,Debug.INFO,getLocalSphereID() + " requesting" + mediaTitle);				
 			}			
 		}
