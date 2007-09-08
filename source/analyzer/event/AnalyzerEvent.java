@@ -543,6 +543,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	 * (non-Javadoc)
 	 * @see analyzer.AnalyzerObject#getAnalyzerObjectState()
 	 * implement AnalyzerObject
+	 * (AnalyzerEvent allows object state)
 	 *  
 	 */
 	public AnalyzerObjectState getAnalyzerObjectState(){
@@ -555,6 +556,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 
 	/**
 	 * set the state of the analyzer event
+	 * (AnalyzerEvent allows object state)
 	 * 
 	 * @param newEventState
 	 */
