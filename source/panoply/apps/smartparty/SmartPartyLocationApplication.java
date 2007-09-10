@@ -38,6 +38,7 @@ import analyzer.*;
 
 
 public class SmartPartyLocationApplication extends SphereApp implements Runnable {
+	
 	LinkedBlockingQueue eventQueue;
 	
 	public static int QUEUESIZE = 1;//keep two songs in the queue
@@ -81,6 +82,8 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	AudioQueueThread aqt;
 	
 	// variable declaration for Analyzer logging purpose
+
+	Object thisclassinstance = this;
 	
 	// the last timeout event for media search, before request media delivery
 	PanoplyAnalyzerEvent analyzerEventMediaSearchTimeout = null;
@@ -466,6 +469,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				// ANALYZER: reset the MediaSearchResponseList for the new search request		
 				analyzerObjectMediaSearchResponseList = new Vector<AnalyzerObject>();
 				
+				
 				//create a wakeup task that sets the suggestions ready flag and pings the queue
 				WakeUpTimer wt = new WakeUpTimer(new WakeableTask() {
 					public void waken() {
@@ -475,7 +479,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 							analyzerEventMediaSearchTimeout = PanoplyLogger.logPanoplyEventSending(						
 								PanoplyAnalyzerEventTypes.PANOPLY_TIMEOUT,		// analyzerEventInterface
 								this, 											// sender/creator
-								this										 	// receiver
+								thisclassinstance								// receiver
 								);
 						}
 						
