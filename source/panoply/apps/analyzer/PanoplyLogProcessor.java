@@ -753,12 +753,65 @@ public class PanoplyLogProcessor extends LogProcessor {
 		return true;
 	}
 	
+	public static boolean doMatch(AnalyzerEvent anaevent, Transition transition){		
+		// make sure the 2 not matched before
+		if (transition.getTrigger()==anaevent.getMatchedDefinitionEvent()) return true;
+		
+		// make sure all event attributes are similar
+		if (!isSameEvent(anaevent, transition)) return false;
+		
+		// so the 2 matched now, check if is there any duplicate match
+		if (anaevent.getMatchedDefinitionEvent()==null){
+			// link between event exec to the event definition		
+			anaevent.setMatchedDefinitionEvent(transition.getTrigger());				
+		} else{
+			// ambiguous match since there's a second match
+			System.out.println("----- Ambiguous: Event " + anaevent.getDisplayTitle() + " matched both ");
+			XMIImporter.printAnalyzerEvent((DefAnalyzerEvent) anaevent.getMatchedDefinitionEvent());
+			XMIImporter.printAnalyzerEvent((DefAnalyzerEvent) transition.getTrigger());
+			System.out.println("----- End Ambiguous");			
+		}
+		
+		// System.out.println("Find partial match for " + anaevent.getDisplayTitle());
+		// XMIImporter.printAnalyzerEvent((DefAnalyzerEvent) transition.getTrigger());
+		
+		// check if any post condition for the prototype
+		StateVertex outvertex = transition.getTarget();
+		if (outvertex==null) return true;
+		Collection<Transition> outtransitionlst = outvertex.getOutgoing();
+		if ((outtransitionlst==null) || (outtransitionlst.size()<=0)) return true;
+		
+		// get all post cond event of anaevent
+		Vector<AnalyzerEvent> allindirectpostcondevent = getAllIndirectPostCondEvent(anaevent);
+		if (allindirectpostcondevent==null) return false;
+				
+		Iterator iter = outtransitionlst.iterator();
+		while (iter.hasNext()){
+			Transition outtransition = (Transition) iter.next();
+			boolean matchnexttrans = false;
+			for (int i=0; i<allindirectpostcondevent.size(); i++){
+				if (doMatch(allindirectpostcondevent.get(i), outtransition)){
+					matchnexttrans = true;
+					break;
+				}
+			}
+			
+			if (!matchnexttrans){
+				System.out.println("Failed to exact-match for ");
+				XMIImporter.printCollection(outtransition.getTrigger().getParameter());
+			}
+		}
+		return true;
+	}
+	
 	/**
 	 * Scan state machines (protocol definitions) and match with execution history
 	 * 
 	 * @param stateMachineList:		collection of StateMachine
 	 */
 	public Vector<AnalyzerEvent> scanProtocolModel(Collection<StateMachine> stateMachineList){
+		System.out.println("------- Start scanning protocol model");
+		
 		Vector<AnalyzerEvent> matchedEventList = new Vector<AnalyzerEvent>();
 		
 		// find the source transitions from the protocol
@@ -777,8 +830,14 @@ public class PanoplyLogProcessor extends LogProcessor {
 			AnalyzerEvent anaevent = sourceEventLst.get(i);
 			Iterator iter = sourceTransitionLst.iterator();
 			while (iter.hasNext()){
-				Transition transition = (Transition) iter.next();
+				Transition transition = (Transition) iter.next();				
+				/*
 				if (isFullyMatchedEvent(anaevent, transition)){
+					System.out.println("Find matching between " + anaevent + " and " + transition);
+					matchedEventList.add(anaevent);
+				}
+				*/
+				if (doMatch(anaevent, transition)){
 					System.out.println("Find matching between " + anaevent + " and " + transition);
 					matchedEventList.add(anaevent);
 				}
@@ -790,6 +849,8 @@ public class PanoplyLogProcessor extends LogProcessor {
 			Transition transition = (Transition) iter.next();
 			XMIImporter.printAnalyzerEvent((DefAnalyzerEvent)transition.getTrigger());
 		}
+		
+		System.out.println("------- End scanning protocol model");
 		return matchedEventList;
 	}
 }

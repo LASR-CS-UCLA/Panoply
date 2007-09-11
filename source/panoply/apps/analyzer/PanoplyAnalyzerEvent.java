@@ -65,10 +65,11 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent {
 				if (finalDes != null) {
 					finalReceiver = DefaultStatelessAnalyzerObject.createStatelessAnalyzerObject(finalDes);
 				}
-				panoplyEvent = (Event) panoplyEvent.getAttachment();
+				// panoplyEvent = (Event) panoplyEvent.getAttachment();
 				event.isDirectedEvent = true;
-			} // if directed event
-		} // if finalReceiver not set
+			} // end if directed event
+		} // end if finalReceiver not set
+		
 		if (creator == null) {
 			if (panoplyEvent.eventproducer != null) {
 				creator = DefaultStatelessAnalyzerObject.createStatelessAnalyzerObject(panoplyEvent.eventproducer);

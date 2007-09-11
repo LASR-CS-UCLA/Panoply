@@ -412,9 +412,10 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
     // Attributes used during the analyzing process
     
 	protected Vector<AnalyzerPreConditionObject> directPostCondEventWrapperList = new Vector<AnalyzerPreConditionObject>();
-	protected int preCondLength = -1;	// length to the furthest precondition
-	protected int postCondLength = -1;	// length to the furthest postcondition
+	protected int preCondLength = -1;					// length to the furthest precondition
+	protected int postCondLength = -1;					// length to the furthest postcondition
     LogFragmentDescriptor logFragmentDescriptor = null;	// which file fragment contains this event?	
+    Object matchedDefinitionEvent = null;				// link to the corresponding event in the protocol definition
 
     // End of attributes used during the analyzing process 
     // ********************************************************************
@@ -472,7 +473,8 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 
 	    eventState = null; 
 	    appObject = null;
-	    logFragmentDescriptor = null;	// which file fragment contains this event?		
+	    logFragmentDescriptor = null;	// which file fragment contains this event?
+	    matchedDefinitionEvent = null;
 	}
 	
 	/*
@@ -799,6 +801,14 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 			if (!match) return false;
 		}
 		return true;
+	}
+	
+	public void setMatchedDefinitionEvent(Object defEvent){
+		matchedDefinitionEvent = defEvent;
+	}
+	
+	public Object getMatchedDefinitionEvent(){
+		return matchedDefinitionEvent;
 	}
 	
 	/*
