@@ -242,7 +242,7 @@ public class XMIImporter {
     	}
     }
     
-    public void printAnalyzerEvent(DefAnalyzerEvent anaevent){
+    public static void printAnalyzerEvent(DefAnalyzerEvent anaevent){
     	System.out.println("Event = " + anaevent.getName());
     	Iterator iterator = anaevent.getParameter().iterator();
     	while (iterator.hasNext()) {
@@ -251,18 +251,20 @@ public class XMIImporter {
     	}
     }
     
-    public void printParameter(Parameter param){
-    	System.out.println("Param = " + param.getName());
-    	printDefaultValue(param.getDefaultValue());
-    	System.out.println("Kind = " + param.getKind());
-    	printType(param.getType());
+    public static void printParameter(Parameter param){
+    	if (param.getDefaultValue()!=null){
+	    	System.out.println("Param = " + param.getName());
+	    	printDefaultValue(param.getDefaultValue());
+	    	System.out.println("Kind = " + param.getKind());
+	    	printType(param.getType());
+    	}
     }
     
-    public void printType(Classifier typ){
+    public static void printType(Classifier typ){
     	System.out.println("Type = " + typ.getName());
     }
     
-    public void printDefaultValue(Expression exp){
+    public static void printDefaultValue(Expression exp){
     	if (exp!=null) System.out.println("Default = " + exp.getBody());
     }
     

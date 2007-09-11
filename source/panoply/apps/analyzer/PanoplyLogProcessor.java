@@ -655,6 +655,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 	
 	/**
 	 * Check if the events (between execution & definition) are the same 
+	 * (by comparing the values of the attributes)
 	 * 
 	 * @param anaevent	:		event from execution history
 	 * @param transition:		event from definition
@@ -677,6 +678,8 @@ public class PanoplyLogProcessor extends LogProcessor {
     		if (paramvalueexp!=null){
     			String paramvaluestr = paramvalueexp.getBody();
     			if (paramvaluestr!=null){
+    				paramvaluestr = paramvaluestr.trim();
+    				if (paramvaluestr.length()==0) continue;
     				String componentvalue = anaevent.getComponentValueByName(paramname);
     				if (!paramvaluestr.equals(componentvalue)) return false;
     			}
@@ -717,6 +720,9 @@ public class PanoplyLogProcessor extends LogProcessor {
 		// make sure all event attributes are similar
 		if (!isSameEvent(anaevent, transition)) return false;
 		
+		System.out.println("Find partial match for " + anaevent.getDisplayTitle());
+		XMIImporter.printAnalyzerEvent((DefAnalyzerEvent) transition.getTrigger());
+		
 		// check if any post condition for the prototype
 		StateVertex outvertex = transition.getTarget();
 		if (outvertex==null) return true;
@@ -738,7 +744,11 @@ public class PanoplyLogProcessor extends LogProcessor {
 				}
 			}
 			
-			if (!matchnexttrans) return false; // can't find any exec match that trans
+			if (!matchnexttrans){
+				System.out.println("Failed to match for ");
+				XMIImporter.printCollection(outtransition.getTrigger().getParameter());
+				return false; // can't find any exec match that trans				
+			}
 		}
 		return true;
 	}
@@ -773,6 +783,12 @@ public class PanoplyLogProcessor extends LogProcessor {
 					matchedEventList.add(anaevent);
 				}
 			}
+		}
+		
+		Iterator iter = sourceTransitionLst.iterator();
+		while (iter.hasNext()){
+			Transition transition = (Transition) iter.next();
+			XMIImporter.printAnalyzerEvent((DefAnalyzerEvent)transition.getTrigger());
 		}
 		return matchedEventList;
 	}
