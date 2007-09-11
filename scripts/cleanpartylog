@@ -1,3 +1,5 @@
+#!/usr/bin/bsh
+
 if [[ -d loc1 ]] ; then
 	if [[ -d loc2 ]] ; then
 		if [[ -d loc3 ]] ; then
