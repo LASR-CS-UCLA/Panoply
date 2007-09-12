@@ -288,11 +288,11 @@ public class PanoplyLogger {
 	}
 
 	/**
-	 * Log a PanoplyEvent (that is processing) Thread safe This action will be
-	 * logged into file immediately
+	 * Log a PanoplyEvent (processing) 
+	 * Thread safe 
 	 * 
 	 * @param analyzerEventInterface
-	 *            the event to be logged
+	 *            the event to be processing
 	 * @param processor
 	 *            who processing this event (normally "this")
 	 */
@@ -303,6 +303,24 @@ public class PanoplyLogger {
 				null, // unknown sender
 				processor, // receiver of the event
 				AnalyzerEvent.EVENTSTATUS_PROCESSING);
+	}
+
+	/**
+	 * Log a PanoplyEvent (polled from the queue)
+	 * Thread safe 
+	 * 
+	 * @param analyzerEventInterface
+	 *            the polled event
+	 * @param poller
+	 *            who polling this event (normally "this")
+	 */
+	static public PanoplyAnalyzerEvent logPanoplyEventPolled(
+			AnalyzerEventInterface analyzerEventInterface, Object poller) {
+		return logPanoplyEvent(analyzerEventInterface, // event interface
+				null, 		// unknown creator
+				null, 		// unknown sender
+				poller, 	// receiver of the event
+				AnalyzerEvent.EVENTSTATUS_POLLED);
 	}
 
 	/**

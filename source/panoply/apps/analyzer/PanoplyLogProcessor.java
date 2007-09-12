@@ -798,7 +798,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 			
 			if (!matchnexttrans){
 				System.out.println("Failed to exact-match for ");
-				XMIImporter.printCollection(outtransition.getTrigger().getParameter());
+				XMIImporter.printAnalyzerEvent((DefAnalyzerEvent) outtransition.getTrigger());
 			}
 		}
 		return true;
@@ -838,17 +838,19 @@ public class PanoplyLogProcessor extends LogProcessor {
 				}
 				*/
 				if (doMatch(anaevent, transition)){
-					System.out.println("Find matching between " + anaevent + " and " + transition);
+					// System.out.println("Find matching between " + anaevent + " and " + transition);
 					matchedEventList.add(anaevent);
 				}
 			}
 		}
 		
+		/*
 		Iterator iter = sourceTransitionLst.iterator();
 		while (iter.hasNext()){
 			Transition transition = (Transition) iter.next();
 			XMIImporter.printAnalyzerEvent((DefAnalyzerEvent)transition.getTrigger());
 		}
+		*/
 		
 		System.out.println("------- End scanning protocol model");
 		return matchedEventList;

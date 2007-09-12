@@ -463,10 +463,12 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                             outEvt.setUserType(SmartPartyConstants.mediaDelivery);
                             outEvt.setAttachment(v);
                             outEvt.setScope(new TtlEventScope(1));
-                            if (PanoplyLogger.on)
+                            if (PanoplyLogger.on){
                             	PanoplyLogger.logPanoplyObjectCreated(outEvt, this, evt);
+                            	outEvt.addObjectStateLayer();		// going down the protocol hierachy
+                            }
                             de = new DirectedEvent(outEvt,returnPath);
-                            sendMyEvent(de, evt);
+                            sendMyEvent(de);
                             pos = pos + (int)MAXMEDIASIZE;
                         }
                         heardMedia.put(mediaDescriptor,1);

@@ -234,7 +234,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 						//if(Debug.on) Debug.println(moduleName,Debug.INFO,"Woken from wait");
 					}
 				} else {
-					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(evt, this);
+					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventPolled(evt, this);
 					
 					if(evt.getTypeVal() == EventType.MEMBERSHIP) {
 						handleMembershipEvent(evt);
@@ -575,6 +575,12 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		}
 		
 		public synchronized void handleMediaDeliveryResponse(Event mediaDeliveryResponse) {
+			
+			if (PanoplyLogger.on){				
+				mediaDeliveryResponse.removeObjectStateLayer();		// going up one layer
+				PanoplyLogger.logPanoplyEventProcessing(mediaDeliveryResponse, this);
+			}
+			
             try {
             if(mediaDeliveryResponse.getSubTypeVal() == EventSubType.START) {
 				

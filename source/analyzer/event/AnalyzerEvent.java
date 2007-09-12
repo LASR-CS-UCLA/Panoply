@@ -132,10 +132,11 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	public final static int EVENTSTATUS_PROCESSED = 5;
 	public final static int EVENTSTATUS_QUEUEING = 6;
 	public final static int EVENTSTATUS_QUEUED = 7;
-	public final static int EVENTSTATUS_CREATING = 8;
-	public final static int EVENTSTATUS_CREATED = 9;
-	public final static int EVENTSTATUS_IGNORE = 10;
-	public final static int EVENTSTATUS_AUTO_DETECT = 11;
+	public final static int EVENTSTATUS_POLLED = 8;
+	public final static int EVENTSTATUS_CREATING = 9;
+	public final static int EVENTSTATUS_CREATED = 10;
+	public final static int EVENTSTATUS_IGNORE = 11;
+	public final static int EVENTSTATUS_AUTO_DETECT = 12;
 	public final static String[] EVENTSTATUS_STR ={
 	   										"UNDEFINED",
 	   										"SENDING",
@@ -146,6 +147,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	   										"PROCESSED",
 	   										"QUEUEING",
 	   										"QUEUED",
+	   										"POLLED",
 	   										"CREATING",
 	   										"CREATED",
 	   										"IGNORED",
@@ -563,11 +565,12 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	 * @param newEventState
 	 */
 	public void setAnalyzerObjectState(AnalyzerObjectState newEventState){
-		if (appObject!=null){
-			if (appObject.isObjectStateAllowed()) appObject.setAnalyzerObjectState(newEventState);
+		if ((appObject!=null) && appObject.isObjectStateAllowed()){
+			appObject.setAnalyzerObjectState(newEventState);
+		} else{
+			if (eventState!=null) eventState.updateState(newEventState);
 			else eventState = newEventState;
 		}
-		else eventState = newEventState;
 	}
 	
 	public void setApplicationObject (AnalyzerObject appobject){

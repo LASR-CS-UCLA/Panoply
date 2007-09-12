@@ -156,7 +156,7 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 				}
 				break;
 			case COND_OBJ_STATE_COMPONENT_IDX: 
-				objstate = AnalyzerObjectState.getConditionObjectFromComponentIndices(
+				objstate = AnalyzerObjectState.createObjectStateFromComponentIndices(
 						(Vector<ComponentIndices>) comp.getValue());
 				break;
 			}

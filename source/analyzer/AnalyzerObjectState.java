@@ -15,16 +15,9 @@ import analyzer.event.*;
  */
 public class AnalyzerObjectState implements Serializable {
 	/**
-	 * 
+	 *	Some constants 
 	 */
 	private static final long serialVersionUID = -46809441311099142L;
-
-	String selfGenEventID;				//	self-generated-ID of the event that
-										// logs the object when the object at this state
-	
-	String logFileLocation;				//	which log file contained the event
-										// that logs the object when it is at that state
-	
 
 	public final static String SID_COMPONENT_NAME = "SID";	
 	public final static String LOG_FILE_LOC_COMPONENT_NAME = "LogFileLocation";	
@@ -32,9 +25,36 @@ public class AnalyzerObjectState implements Serializable {
 	public final static int SID_COMPONENT_IDX = 0;	
 	public final static int LOG_FILE_LOC_COMPONENT_IDX = 1;
 	
-	public AnalyzerObjectState(String selfgeneventid, String logfilelocation){
+	public final static String startBranchStr = "a";	// next branch will be added 1 to the char value
+														// assume no more than ('a'-'z') branch
+														// length = 1 ONLY
+
+
+	/**
+	 * Important variables
+	 */
+	String selfGenEventID;				// self-generated-ID of the event that
+										// logs the object when the object at this state
+	
+	String logFileLocation;				// which log file contained the event
+										// that logs the object when it is at that state
+	
+	AnalyzerObjectState subState;		// recursive state (for protocol hierachy)
+										// substate is the state of the higher protocol in the hierachy
+	
+	String branchVersion;				// which branch this wrapper belongs too 
+										// aaabca and aaabcb are sub branches of aaabc
+										// level = length(branchVersion)
+		
+	public AnalyzerObjectState(String selfgeneventid, String logfilelocation, AnalyzerObjectState substate){
 		selfGenEventID = selfgeneventid;
 		logFileLocation = logfilelocation;
+		subState = substate;
+		branchVersion = startBranchStr ;
+	}
+	
+	public AnalyzerObjectState(String selfgeneventid, String logfilelocation){
+		this(selfgeneventid, logfilelocation, null);
 	}
 	
 	/**
@@ -67,6 +87,44 @@ public class AnalyzerObjectState implements Serializable {
 		logFileLocation = logfilelocation;
 	}
 	
+	public String getBranchVersion(){
+		return branchVersion;
+	}
+	
+	/**
+	 * Update the new state (self event ID and log file location ONLY)
+	 * @param newstate
+	 */
+	public void updateState(AnalyzerObjectState newstate){
+		setSelfGenEventID(newstate.getSelfGenEventID());
+		setLogFileLocation(newstate.getLogFileLocation());
+	}
+	
+	public String increaseBranchVersion(){
+		char[] chararray = new char[1];
+		chararray[0] = branchVersion.charAt(branchVersion.length()-1);	// get the last branch
+		chararray[0]++;
+		branchVersion = branchVersion.substring(0, branchVersion.length()-1).concat(new String(chararray));
+		return branchVersion;
+	}
+	
+	/**
+	 * 
+	 * Create a wrapper ObjectState for this state.  Usually used when
+	 * an event is going down the protocol hierachy level, so need a wrapper
+	 * for the lower level.  In Panoply, events can travel between different levels 
+	 * therefore a wrapper of state is used to recover the hierachy of the causal links. 
+	 * 
+	 * @return:	the wrapper wrap around the current state with identical ID and log location
+	 */
+	public AnalyzerObjectState createWrapperObjectState(){
+		return new AnalyzerObjectState(selfGenEventID, logFileLocation, this);
+	}
+	
+	public AnalyzerObjectState getSubState(){
+		return subState;
+	}
+	
 	public Vector<ComponentIndices> getComponentIndices(){
 		Vector<ComponentIndices> comps = new Vector<ComponentIndices>(2);
 		ComponentIndices comp = new ComponentIndices(SID_COMPONENT_IDX);
@@ -80,7 +138,15 @@ public class AnalyzerObjectState implements Serializable {
 		return comps;
 	}
 	
-	public static AnalyzerObjectState getConditionObjectFromComponentIndices(
+	/**
+	 * Create the object state from the component indices
+	 * Usually used to recreate the object state when the user enter the 
+	 * values from the GUI
+	 * 
+	 * @param compindices:	contains the values of the object state (from the GUI)
+	 * @return:				the object state represents the values indicated in the component indices
+	 */
+	public static AnalyzerObjectState createObjectStateFromComponentIndices(
 			Vector<ComponentIndices> compindices){
 		String sid = null;
 		String logfileloc = null;
@@ -122,6 +188,14 @@ public class AnalyzerObjectState implements Serializable {
 		return comps;
 	}
 	
+	/**
+	 * Check if the values in this object state match the state2
+	 * A null value in this object state mean "*": match all values in state2
+	 * Usually this object state contains the values to be search for (from GUI)
+	 * 
+	 * @param state2:		the object to compared with (usually the real state from the Log)
+	 * @return
+	 */
 	public boolean subMatch(AnalyzerObjectState state2){
 		if (state2==null) return false;
 		if ((selfGenEventID!=null) && (!selfGenEventID.equals(state2.getSelfGenEventID()))) return false;
@@ -151,11 +225,11 @@ public class AnalyzerObjectState implements Serializable {
 		throw new EventParsingException(EventParsingException.CLOSE_TAG_EXPECT); 
 	}
 
-	/*
-	 * 
+	/**
 	 * the string representation of this state with tags name
 	 * normally used to output to logfile
 	 * 
+	 * @return
 	 */
 	public String toLogString() {
 		/*

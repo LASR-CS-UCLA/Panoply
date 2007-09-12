@@ -90,13 +90,17 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
 		scope = new EventScope();
     }
 	
-    // for AnalyzerObject interface
+	/* (non-Javadoc)
+	 * @see analyzer.AnalyzerObject#getAnalyzerObjectID()
+	 */
 	public String getAnalyzerObjectID(){
 		if (uid==null) return null;
 		return uid.toString();
 	}
 
-    // for AnalyzerObject interface
+	/* (non-Javadoc)
+	 * @see analyzer.AnalyzerObject#getAnalyzerObjectType()
+	 */
 	public AnalyzerObjectType getAnalyzerObjectType(){
 		return PanoplyAnalyzerEventTypes.getPanoplyAnalyzerEventType(this);
 	}
@@ -108,19 +112,6 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
 		return toString();
 	}
 	
-	/*
-	
-	// for AnalyzerEventInterface
-	public AnalyzerObjectState getEventState(){
-		return eventState;
-	}
-
-    // for AnalyzerEventInterface
-	public void setEventState(AnalyzerObjectState newEventState){
-		eventState = newEventState;
-	}
-	*/
-
 	/* (non-Javadoc)
 	 * @see analyzer.AnalyzerObject#isObjectStateAllowed()
 	 */
@@ -132,7 +123,6 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
 	/*
 	 * (non-Javadoc)
 	 * @see analyzer.AnalyzerObject#getAnalyzerObjectState()
-	 * implement AnalyzerObject
 	 *  
 	 */
 	public AnalyzerObjectState getAnalyzerObjectState(){
@@ -144,7 +134,8 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
 	 * 
 	 */
 	public void setAnalyzerObjectState(AnalyzerObjectState newEventState){
-		eventState = newEventState;
+		if (eventState==null) eventState = newEventState;
+		else eventState.updateState(newEventState);
 	}
 
     // for AnalyzerEventInterface
@@ -168,6 +159,37 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
 		if (anaEvent!=null) anaEvent.setApplicationObject(this);
 		
 		return anaEvent;
+	}
+	
+	// NAM NGUYEN
+	/**
+	 * 
+	 * Add another state layer into the current one
+	 * Usually used for multiple protocol layer
+	 * 
+	 */
+	public void addObjectStateLayer(){
+		if (eventState==null){
+			Thread.dumpStack();
+			System.out.println("ABORT! attempting to add layer to a null object state of an event");
+			System.exit(1);
+		}
+		eventState = eventState.createWrapperObjectState();
+	}
+	
+	/**
+	 * 
+	 * Remove the outside state layer from the current one
+	 * Usually used for multiple protocol layer
+	 * 
+	 */
+	public void removeObjectStateLayer(){
+		if (eventState==null){
+			Thread.dumpStack();
+			System.out.println("ABORT! attempting to remove layer from a null object state of an event");
+			System.exit(1);
+		}
+		eventState = eventState.getSubState();
 	}
     
     public SphereID getSourceSphere()
