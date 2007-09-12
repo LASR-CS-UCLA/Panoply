@@ -177,7 +177,7 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
 		eventState = eventState.createWrapperObjectState();
 	}
 	
-	/**
+	/*
 	 * 
 	 * Remove the outside state layer from the current one
 	 * Usually used for multiple protocol layer
