@@ -404,6 +404,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	// instead, the state of appObject is used
     AnalyzerObjectState eventState = null; // state of the event
     AnalyzerObject appObject = null;
+    boolean removalObjectStateLayerFlag = false;	// whether to remove the next layer of object state when logging
 
 	// End of attributes used during the logging process
     // ********************************************************************
@@ -475,6 +476,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 
 	    eventState = null; 
 	    appObject = null;
+	    removalObjectStateLayerFlag = false;
 	    logFragmentDescriptor = null;	// which file fragment contains this event?
 	    matchedDefinitionEvent = null;
 	}
@@ -704,7 +706,10 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 			return;
 		}
 
-		AnalyzerPreConditionObject precondwrapper = new AnalyzerPreConditionObject(precondobj);
+		AnalyzerPreConditionObject precondwrapper;
+		if (precondobj instanceof AnalyzerPreConditionObject){			
+			precondwrapper = (AnalyzerPreConditionObject) precondobj;
+		} else precondwrapper = new AnalyzerPreConditionObject(precondobj);
 		
 		directPreCondEventWrapperList.add(precondwrapper);		
 	}

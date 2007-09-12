@@ -576,9 +576,12 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		
 		public synchronized void handleMediaDeliveryResponse(Event mediaDeliveryResponse) {
 			
-			if (PanoplyLogger.on){				
+			if (PanoplyLogger.on){
+				// lower level causal
+				AnalyzerPreConditionObject precondwrapper = new AnalyzerPreConditionObject(mediaDeliveryResponse);
+				
 				mediaDeliveryResponse.removeObjectStateLayer();		// going up one layer
-				PanoplyLogger.logPanoplyEventProcessing(mediaDeliveryResponse, this);
+				PanoplyLogger.logPanoplyEventProcessing(mediaDeliveryResponse, this, precondwrapper);
 			}
 			
             try {

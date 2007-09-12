@@ -291,58 +291,59 @@ public class PanoplyLogger {
 	 * Log a PanoplyEvent (processing) 
 	 * Thread safe 
 	 * 
-	 * @param analyzerEventInterface
-	 *            the event to be processing
-	 * @param processor
-	 *            who processing this event (normally "this")
+	 * @param analyzerEventInterface:		the event to be processing
+	 * @param processor:					who processing this event (normally "this")
+	 * @return:								PanoplyAnalyzerEvent logged
+	 * 
 	 */
 	static public PanoplyAnalyzerEvent logPanoplyEventProcessing(
-			AnalyzerEventInterface analyzerEventInterface, Object processor) {
-		return logPanoplyEvent(analyzerEventInterface, // event interface
-				null, // unknown creator
-				null, // unknown sender
-				processor, // receiver of the event
-				AnalyzerEvent.EVENTSTATUS_PROCESSING);
+			AnalyzerEventInterface analyzerEventInterface, 
+			Object processor){
+		return logPanoplyEventProcessing(
+				analyzerEventInterface,	// event interface 
+				processor, 				// processor
+				null					// no condition event
+				);
 	}
 
 	/**
-	 * Log a PanoplyEvent (polled from the queue)
+	 * Log a PanoplyEvent (processing) 
 	 * Thread safe 
 	 * 
-	 * @param analyzerEventInterface
-	 *            the polled event
-	 * @param poller
-	 *            who polling this event (normally "this")
+	 * @param analyzerEventInterface:		the event to be processing
+	 * @param processor:					who processing this event (normally "this")
+	 * @param conditionEvent:				the condition event that triggered analyzerEventInterface
+	 * @return:								PanoplyAnalyzerEvent logged
+	 * 
 	 */
-	static public PanoplyAnalyzerEvent logPanoplyEventPolled(
-			AnalyzerEventInterface analyzerEventInterface, Object poller) {
-		return logPanoplyEvent(analyzerEventInterface, // event interface
-				null, 		// unknown creator
-				null, 		// unknown sender
-				poller, 	// receiver of the event
-				AnalyzerEvent.EVENTSTATUS_POLLED);
+	static public PanoplyAnalyzerEvent logPanoplyEventProcessing(
+			AnalyzerEventInterface analyzerEventInterface, 
+			Object processor,
+			AnalyzerObject conditionEvent){
+		return logPanoplyEventProcessing(
+				analyzerEventInterface,	// event interface
+				null, 					// unknown sender
+				processor, 				// processor 
+				conditionEvent			// the condition
+				);
 	}
 
 	/**
-	 * Log "an event is processing" Thread safe
+	 * Log a PanoplyEvent (processing) 
+	 * Thread safe 
 	 * 
-	 * @param analyzerEventInterface
-	 *            the event to be logged
-	 * @param sender:
-	 *            who sent this event
-	 * @param processor:
-	 *            who processing this event
-	 * @param conditionEvent:
-	 *            the event that triggered analyzerEventInterface (null if not
-	 *            known)
+	 * @param analyzerEventInterface:		the event to be processing
+	 * @param sender:						who sent this event
+	 * @param processor:					who processing this event (normally "this")
+	 * @param conditionEvent:				the condition event that triggered analyzerEventInterface
+	 * @return:								PanoplyAnalyzerEvent logged
+	 * 
 	 */
 	static public PanoplyAnalyzerEvent logPanoplyEventProcessing(
-			AnalyzerEventInterface analyzerEventInterface, Object sender,
-			Object processor, AnalyzerObject conditionEvent // the condition
-															// event that
-															// triggered
-															// analyzerEventInterface
-	) {
+			AnalyzerEventInterface analyzerEventInterface, 
+			Object sender,
+			Object processor, 
+			AnalyzerObject conditionEvent){
 		/*
 		 * StackTraceElement ste[] = Thread.currentThread().getStackTrace();
 		 * 
@@ -352,20 +353,14 @@ public class PanoplyLogger {
 		 * 
 		 * for(int i = 0;i<ste.length;i++) { System.out.println("--- "+ste[i]); }
 		 */
-		return logPanoplyEvent(analyzerEventInterface, // event interface
-				null, // unknown creator
-				sender, // unknown sender
-				processor, // receiver of the event
-				AnalyzerEvent.EVENTSTATUS_PROCESSING, conditionEvent // the
-																		// event
-																		// that
-																		// triggered
-																		// panoplyEvent
-																		// (null
-																		// if
-																		// not
-																		// known)
-		);
+		return logPanoplyEvent(
+				analyzerEventInterface, 				// event interface
+				null, 									// unknown creator
+				sender, 								// sender
+				processor, 								// processor is assigned to receiver field
+				AnalyzerEvent.EVENTSTATUS_PROCESSING, 
+				conditionEvent 							// the condition
+			);
 	}
 
 	/**
@@ -418,6 +413,24 @@ public class PanoplyLogger {
 																	// not
 																	// known)
 		);
+	}
+
+	/**
+	 * Log a PanoplyEvent (polled from the queue)
+	 * Thread safe 
+	 * 
+	 * @param analyzerEventInterface:		the polled event
+	 * @param poller:						who polling this event (normally "this")
+	 * @return:								PanoplyAnalyzerEvent logged
+	 * 
+	 */
+	static public PanoplyAnalyzerEvent logPanoplyEventPolled(
+			AnalyzerEventInterface analyzerEventInterface, Object poller) {
+		return logPanoplyEvent(analyzerEventInterface,	// event interface
+				null, 									// unknown creator
+				null, 									// unknown sender
+				poller, 								// poller is assigned to receiver field
+				AnalyzerEvent.EVENTSTATUS_POLLED);
 	}
 
 	/**
