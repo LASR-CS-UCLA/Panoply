@@ -533,7 +533,8 @@ public class TraceLogger implements Runnable {
     			// get the new state for this event
     			objectState = new AnalyzerObjectState(
     					event.getSelfGeneratedEventID(),
-    					TraceLogger.logFileName[EVENT_DETAIL_LOG_FILE_IDX]);
+    					TraceLogger.logFileName[EVENT_DETAIL_LOG_FILE_IDX],
+    					(AnalyzerObjectState) null);	// ?????????????
     			
     			// write the event as an log entry
     			LogEntry logentry = new LogEntry(event);

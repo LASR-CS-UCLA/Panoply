@@ -55,6 +55,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	public final static String STATE_CLOSE_TAG = "/state";
 	public final static String EVENT_STATE_SELF_ID_TAG = "essid";
 	public final static String EVENT_STATE_LOG_FILE_TAG = "eslf";
+	public final static String EVENT_STATE_BRANCH_VERSION_TAG = "esbv";
 	public final static String EVENT_PRECOND_LEN_TAG = "prelen";
 	public final static String EVENT_POSTCOND_LEN_TAG = "postlen";
 	

@@ -21,9 +21,11 @@ public class AnalyzerObjectState implements Serializable {
 
 	public final static String SID_COMPONENT_NAME = "SID";	
 	public final static String LOG_FILE_LOC_COMPONENT_NAME = "LogFileLocation";	
+	public final static String BRANCH_VERSION_COMPONENT_NAME = "BranchVersion";	
 	
 	public final static int SID_COMPONENT_IDX = 0;	
 	public final static int LOG_FILE_LOC_COMPONENT_IDX = 1;
+	public final static int BRANCH_VERSION_COMPONENT_IDX = 2;
 	
 	public final static String startBranchStr = "a";	// next branch will be added 1 to the char value
 														// assume no more than ('a'-'z') branch
@@ -53,8 +55,9 @@ public class AnalyzerObjectState implements Serializable {
 		branchVersion = startBranchStr ;
 	}
 	
-	public AnalyzerObjectState(String selfgeneventid, String logfilelocation){
-		this(selfgeneventid, logfilelocation, null);
+	public AnalyzerObjectState(String selfgeneventid, String logfilelocation, String branchversion){
+		this(selfgeneventid, logfilelocation, (AnalyzerObjectState)null);
+		branchVersion = branchversion;
 	}
 	
 	/**
@@ -132,7 +135,30 @@ public class AnalyzerObjectState implements Serializable {
 		comps.add(comp);
 		
 		comp = new ComponentIndices(LOG_FILE_LOC_COMPONENT_IDX);
-		comp.setValue(new String[]{LOG_FILE_LOC_COMPONENT_NAME, this.getLogFileLocation()});
+		comp.setValue(new String[]{LOG_FILE_LOC_COMPONENT_NAME, getLogFileLocation()});
+		comps.add(comp);
+		
+		comp = new ComponentIndices(BRANCH_VERSION_COMPONENT_IDX);
+		comp.setValue(new String[]{BRANCH_VERSION_COMPONENT_NAME, getBranchVersion()});
+		comps.add(comp);
+		
+		return comps;
+	}
+	
+	public static Vector<ComponentIndices> getComponentIndices(Class guiclass) 
+		throws InstantiationException, IllegalAccessException{
+		
+		Vector<ComponentIndices> comps = new Vector<ComponentIndices>(2);
+		ComponentIndices comp = new ComponentIndices(SID_COMPONENT_IDX);
+		comp.setValue(new Object[]{SID_COMPONENT_NAME, guiclass.newInstance()});
+		comps.add(comp);
+		
+		comp = new ComponentIndices(LOG_FILE_LOC_COMPONENT_IDX);
+		comp.setValue(new Object[]{LOG_FILE_LOC_COMPONENT_NAME, guiclass.newInstance()});
+		comps.add(comp);
+		
+		comp = new ComponentIndices(BRANCH_VERSION_COMPONENT_IDX);
+		comp.setValue(new Object[]{BRANCH_VERSION_COMPONENT_NAME, guiclass.newInstance()});
 		comps.add(comp);
 		
 		return comps;
@@ -150,6 +176,7 @@ public class AnalyzerObjectState implements Serializable {
 			Vector<ComponentIndices> compindices){
 		String sid = null;
 		String logfileloc = null;
+		String branchversion = null;
 		for (int i=0; i<compindices.size(); i++){
 			ComponentIndices comp = compindices.get(i);
 			Object[] pairvalues = (Object[]) comp.getValue(); 
@@ -166,26 +193,17 @@ public class AnalyzerObjectState implements Serializable {
 					if ((logfileloc!=null) && (logfileloc.isEmpty())) logfileloc = null;
 				}
 				break;
+			case BRANCH_VERSION_COMPONENT_IDX:
+				if (pairvalues[1] instanceof JTextField){
+					branchversion = ((JTextField) pairvalues[1]).getText();
+					if ((logfileloc!=null) && (logfileloc.isEmpty())) logfileloc = null;
+				}
+				break;
 			}
 		}	// for
 		
-		if ((sid==null) && (logfileloc==null)) return null;
-		return new AnalyzerObjectState(sid, logfileloc);		
-	}
-	
-	public static Vector<ComponentIndices> getComponentIndices(Class guiclass) 
-		throws InstantiationException, IllegalAccessException
-	{
-		Vector<ComponentIndices> comps = new Vector<ComponentIndices>(2);
-		ComponentIndices comp = new ComponentIndices(SID_COMPONENT_IDX);
-		comp.setValue(new Object[]{SID_COMPONENT_NAME, guiclass.newInstance()});
-		comps.add(comp);
-		
-		comp = new ComponentIndices(LOG_FILE_LOC_COMPONENT_IDX);
-		comp.setValue(new Object[]{LOG_FILE_LOC_COMPONENT_NAME, guiclass.newInstance()});
-		comps.add(comp);
-		
-		return comps;
+		if ((sid==null) && (logfileloc==null) && (branchversion==null)) return null;
+		return new AnalyzerObjectState(sid, logfileloc, branchversion);		
 	}
 	
 	/**
@@ -200,6 +218,7 @@ public class AnalyzerObjectState implements Serializable {
 		if (state2==null) return false;
 		if ((selfGenEventID!=null) && (!selfGenEventID.equals(state2.getSelfGenEventID()))) return false;
 		if ((logFileLocation!=null) && (!logFileLocation.equals(state2.getLogFileLocation()))) return false;
+		if ((branchVersion!=null) && (!branchVersion.equals(state2.getLogFileLocation()))) return false;
 		return true;
 	}
 	
@@ -212,14 +231,17 @@ public class AnalyzerObjectState implements Serializable {
 				throws EventParsingException{
 		String selfid = null;
 		String logfileloc = null;
+		String branchversion = null;
 		while (st.hasMoreTokens()){
 			String tagName = st.nextToken();
 			if (AnalyzerEvent.EVENT_STATE_SELF_ID_TAG.equals(tagName)){
 				selfid = AnalyzerEvent.parseString(st);				
 			} else if (AnalyzerEvent.EVENT_STATE_LOG_FILE_TAG.equals(tagName)){
-				logfileloc = AnalyzerEvent.parseString(st);		
+				logfileloc = AnalyzerEvent.parseString(st);				
+			} else if (AnalyzerEvent.EVENT_STATE_BRANCH_VERSION_TAG.equals(tagName)){
+				branchversion = AnalyzerEvent.parseString(st);	
 			} else if (AnalyzerEvent.STATE_CLOSE_TAG.equals(tagName)){
-				return new AnalyzerObjectState (selfid, logfileloc);
+				return new AnalyzerObjectState (selfid, logfileloc, branchversion);
 			} else throw new EventParsingException(EventParsingException.INVALID_TAG);
 		}
 		throw new EventParsingException(EventParsingException.CLOSE_TAG_EXPECT); 
