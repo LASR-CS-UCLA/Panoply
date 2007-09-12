@@ -268,6 +268,10 @@ public class AnalyzerObjectState implements Serializable {
 		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
 		sb.append(logFileLocation);
 		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
+		sb.append(AnalyzerEvent.EVENT_STATE_BRANCH_VERSION_TAG);
+		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
+		sb.append(branchVersion);
+		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);		
 		sb.append(AnalyzerEvent.STATE_CLOSE_TAG);
 		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
 		return sb.toString();
