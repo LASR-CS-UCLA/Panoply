@@ -14,6 +14,9 @@ import java.util.List;
 import java.util.Timer;
 import java.util.Vector;
 import java.util.concurrent.LinkedBlockingQueue;
+
+import analyzer.*;
+
 import panoply.apps.analyzer.*;
 import panoply.event.DirectedEvent;
 import panoply.event.Event;
@@ -33,7 +36,6 @@ import panoply.utils.WakeUpTimer;
 import panoply.utils.WakeableTask;
 import panoply.utils.debug.Debug;
 
-import analyzer.*;
 
 
 
@@ -463,6 +465,12 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				//TODO: we're picking the first song right now out of the suggestions
 				currentSearchTitle = mediaTitle.suggestion.elementAt(0);
 				msr.setAttachment(currentSearchTitle);
+				
+				if (PanoplyLogger.on){
+					PanoplyLogger.logPanoplyObjectCreated(msr, this, null);
+					msr.addObjectStateLayer();		// preparing to go down protocol layer
+				}
+				
 		        sendMyEvent (msr);
 				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Searching for " + mediaTitle);
 				
@@ -496,6 +504,13 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		}
 		
 		public synchronized void handleMediaSearchResponse(Event mediaSearchResponse) {
+			if (PanoplyLogger.on){
+				// lower level causal
+				AnalyzerPreConditionObject precondwrapper = new AnalyzerPreConditionObject(mediaSearchResponse);
+				
+				mediaSearchResponse.removeObjectStateLayer();		// going up one layer
+				PanoplyLogger.logPanoplyEventProcessing(mediaSearchResponse, this, precondwrapper);
+			}
 			
 			String mediaTitle;
 			SphereID[] mediaSource;
@@ -560,12 +575,14 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				msr.setAttachment(mediaTitle);
 				msr.setScope(new TtlEventScope(1));
 
-				// ANALYZER: this event is created cuz of time out
+				// ANALYZER: this event is created cuz of time out & all of the 
+				// reponse within the timeout period
 				if (PanoplyLogger.on){ 
     				// ANALYZER: adding the time out cause
 					analyzerObjectMediaSearchResponseList.add(analyzerEventMediaSearchTimeout);
 					PanoplyLogger.logPanoplyObjectCreatedWithMultipleConditions(msr, 
 							this, analyzerObjectMediaSearchResponseList);
+					msr.addObjectStateLayer();		// going down the protocol hierachy
 				}
 				
 				DirectedEvent de = new DirectedEvent(msr,mediaSource);

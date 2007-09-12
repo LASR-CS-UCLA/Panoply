@@ -13,6 +13,8 @@ import java.util.Vector;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.PriorityBlockingQueue;
 
+import analyzer.*;
+
 import panoply.event.AddLocationDBEvent;
 import panoply.event.DirectedEvent;
 import panoply.event.Event;
@@ -164,7 +166,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                     }
                 } catch(InterruptedException ie) {}
             } else {
-                if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(evt, this);
+                if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventPolled(evt, this);
                 
                 if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Got valid event");
                 if(evt.getTypeVal() == EventType.MEMBERSHIP && evt.getSubTypeVal() == EventSubType.REGISTER) {
@@ -372,6 +374,14 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
      * content, set as attachment to an event, and push it out.
      */
     protected void handleMediaDeliveryEvent(Event evt) {
+		if (PanoplyLogger.on){
+			// lower level causal
+			AnalyzerPreConditionObject precondwrapper = new AnalyzerPreConditionObject(evt);
+			
+			evt.removeObjectStateLayer();		// going up one layer
+			PanoplyLogger.logPanoplyEventProcessing(evt, this, precondwrapper);
+		}
+		
         if(evt.getSubTypeVal() == EventSubType.REQUEST)
         {
             Event outEvt = new Event(new EventType(EventType.APPLICATION),new EventSubType(EventSubType.RESPONSE));
@@ -492,13 +502,25 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         return omed.toString();
     }
     
-    protected void handleMediaSearchEvent(Event evt) {
-        
+    protected void handleMediaSearchEvent(Event evt) {        
         // Added later by RAMA
         if(evt.getSubTypeVal() != EventSubType.REQUEST)
             return;
+
+		if (PanoplyLogger.on){
+			// lower level causal
+			AnalyzerPreConditionObject precondwrapper = new AnalyzerPreConditionObject(evt);
+			
+			evt.removeObjectStateLayer();		// received this event from lower level
+			PanoplyLogger.logPanoplyEventProcessing(evt, this, precondwrapper);
+		}
         
-        Event response = processMediaSearch(evt);	// creation is logged inside the method
+        Event response = processMediaSearch(evt);	// ANALYZER: creation is logged inside the method
+       
+        if (PanoplyLogger.on){
+        	// ANALYZER: preparing to go down protocol layer
+        	response.addObjectStateLayer();				
+        }
 
         //if we have a response, package it up in a directed event
         //and send back to the searcher
