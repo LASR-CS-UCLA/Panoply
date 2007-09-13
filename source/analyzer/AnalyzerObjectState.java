@@ -27,7 +27,7 @@ public class AnalyzerObjectState implements Serializable {
 	public final static int LOG_FILE_LOC_COMPONENT_IDX = 1;
 	public final static int BRANCH_VERSION_COMPONENT_IDX = 2;
 	
-	public final static String startBranchStr = "a";	// next branch will be added 1 to the char value
+	public final static String START_BRANCH_STR = "a";	// next branch will be added 1 to the char value
 														// assume no more than ('a'-'z') branch
 														// length = 1 ONLY
 
@@ -48,16 +48,16 @@ public class AnalyzerObjectState implements Serializable {
 										// aaabca and aaabcb are sub branches of aaabc
 										// level = length(branchVersion)
 		
-	public AnalyzerObjectState(String selfgeneventid, String logfilelocation, AnalyzerObjectState substate){
+	public AnalyzerObjectState(String selfgeneventid, String logfilelocation, 
+			String branchversion, AnalyzerObjectState substate){
 		selfGenEventID = selfgeneventid;
 		logFileLocation = logfilelocation;
 		subState = substate;
-		branchVersion = startBranchStr ;
+		branchVersion = branchversion;
 	}
 	
 	public AnalyzerObjectState(String selfgeneventid, String logfilelocation, String branchversion){
-		this(selfgeneventid, logfilelocation, (AnalyzerObjectState)null);
-		branchVersion = branchversion;
+		this(selfgeneventid, logfilelocation, branchversion, null);
 	}
 	
 	/**
@@ -121,7 +121,9 @@ public class AnalyzerObjectState implements Serializable {
 	 * @return:	the wrapper wrap around the current state with identical ID and log location
 	 */
 	public AnalyzerObjectState createWrapperObjectState(){
-		return new AnalyzerObjectState(selfGenEventID, logFileLocation, this);
+		return new AnalyzerObjectState(selfGenEventID, logFileLocation,
+				branchVersion.concat(AnalyzerObjectState.START_BRANCH_STR),
+				this);
 	}
 	
 	public AnalyzerObjectState getSubState(){
