@@ -405,8 +405,10 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
             {
                 outEvt.setAttachment(null);
                 evt.resetVisit(); //reset the event
-                if (PanoplyLogger.on)
+                if (PanoplyLogger.on){
                 	PanoplyLogger.logPanoplyObjectCreated(outEvt, this, evt);
+                	outEvt.addObjectStateLayer();		// preparing to go down protocol layer
+                }
                 DirectedEvent de =  new DirectedEvent(outEvt,SphereID.extractPath(evt.getPath()));
                 sendMyEvent(de, evt);
             }
@@ -415,8 +417,10 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                 if(media.startsWith("rtsp"))
                 {
                     outEvt.setAttachment(media);
-                    if (PanoplyLogger.on)
+                    if (PanoplyLogger.on){
                     	PanoplyLogger.logPanoplyObjectCreated(outEvt, this, evt);
+                    	outEvt.addObjectStateLayer();		// preparing to go down protocol layer
+                    }
                     sendMyEvent(outEvt, evt);	// should it be sendMyEvent(outEvt)? since the condition created above?
                 }
                 else
@@ -448,8 +452,10 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                         v.addElement(offset);
                         outEvt.setAttachment(v);
                         outEvt.setScope(new TtlEventScope(1));
-                        if (PanoplyLogger.on)
+                        if (PanoplyLogger.on){
                         	PanoplyLogger.logPanoplyObjectCreated(outEvt, this, evt);
+                        	outEvt.addObjectStateLayer();		// preparing to go down protocol layer
+                        }
                         DirectedEvent de =  new DirectedEvent(outEvt,returnPath);
                         sendMyEvent(de, evt);
                         int pos = 0;
@@ -519,14 +525,14 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         
         Event response = processMediaSearch(evt);	// ANALYZER: creation is logged inside the method
        
-        if (PanoplyLogger.on){
-        	// ANALYZER: preparing to go down protocol layer
-        	response.addObjectStateLayer();				
-        }
-
         //if we have a response, package it up in a directed event
         //and send back to the searcher
-        if(response!=null) {        
+        if(response!=null) {
+            if (PanoplyLogger.on){
+            	// ANALYZER: preparing to go down protocol layer
+            	response.addObjectStateLayer();				
+            }
+            
             evt.resetVisit();
             DirectedEvent de = new DirectedEvent(response,SphereID.extractPath(evt.getPath()));
             
