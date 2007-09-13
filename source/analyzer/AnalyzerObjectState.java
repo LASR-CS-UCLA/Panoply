@@ -225,6 +225,52 @@ public class AnalyzerObjectState implements Serializable {
 	}
 	
 	/**
+	 * Check if 2 string is equals (take care of the null case also)
+	 * 
+	 * @param s1
+	 * @param s2
+	 * @return
+	 */
+	public boolean isTwoStringsEqual(String s1, String s2){
+		if (s1==null) return (s2==null);
+		return s1.equals(s2);
+	}
+	
+	/**
+	 * Check if this state match value of state2 (more restricted version of subMatch)
+	 * All value must be the same (except the substate)
+	 * 
+	 * @param state2:	the state to compare with
+	 * @return
+	 */
+	public boolean isMatch(AnalyzerObjectState state2){
+		if (state2==null) return false;
+		if (!isTwoStringsEqual(selfGenEventID, state2.getSelfGenEventID())) return false;
+		// maybe redundant (once the SID is the same, the log file location should be the same
+		// since the SID is unique
+		// if (!isTwoStringsEqual(logFileLocation, state2.getLogFileLocation())) return false;	
+		if (!isTwoStringsEqual(branchVersion, state2.getBranchVersion())) return false;
+		return true;	
+	}
+	
+	/**
+	 * Check if this state is a substate of state2 by recursively going through
+	 * all the substate of state2 and comparing using isMatch (match all value)
+	 * A state 1 is a substate of state 2 when state 1 is a higher-level protocol of state 2
+	 * (reverse of condition object)
+	 * 
+	 * @param state2:	the state to compare with
+	 * @return
+	 */
+	public boolean isSubStateOf(AnalyzerObjectState state2){
+		while (state2!=null){
+			if (isMatch(state2)) return true;
+			state2 = state2.getSubState();
+		}
+		return false;
+	}
+	
+	/**
 	 * @param st: String Tokenizer with preset seperator
 	 * @return AnalyzerPreConditionObject
 	 * @throws EventParsingException

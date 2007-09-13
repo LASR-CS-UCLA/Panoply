@@ -19,37 +19,45 @@ import analyzer.event.EventParsingException;
  *
  */
 public class AnalyzerPreConditionObject implements AnalyzerObject{
-	// AnalyzerObjectType type;
-	// String ID;
-
-	// never get the state directly from this conditionObject 
-	// since the state may vary over time, please use the variable "state" below
-	AnalyzerObject conditionObject = null;		
-	AnalyzerObjectState state = null;		// the state of the above conditionobject when the causality occurs
 	
+	/*
+	 * CONSTANTS
+	 */
 	public final static String COND_OBJ_ID_COMPONENT_NAME = "CondObjID";	
 	public final static String COND_OBJ_TYPE_COMPONENT_NAME = "CondObjType";	
 	
 	public final static int COND_OBJ_ID_COMPONENT_IDX = 0;	
 	public final static int COND_OBJ_TYPE_COMPONENT_IDX = 1;	
 	public final static int COND_OBJ_STATE_COMPONENT_IDX = 2;
-	
+
 	/*
-	public AnalyzerPreConditionObject (AnalyzerObjectType atype, String aID, AnalyzerObjectState aState){
-		type = atype;
-		ID = aID;
-		state = aState;
-	}
-	*/	
-	
-	public AnalyzerPreConditionObject (AnalyzerObject conditionobj){
+	 * VARIABLES
+	 */
+	// never get the state directly from this conditionObject 
+	// since the state may vary over time, please use the variable "state" below
+	AnalyzerObject conditionObject = null;		
+	AnalyzerObjectState state = null;								// the state of the above conditionobject when the causality occurs
+	Vector<AnalyzerPreConditionObject> lowerLevelConditionList = null;	// lower condition mean lower-level protocol
+
+	public AnalyzerPreConditionObject (AnalyzerObject conditionobj, AnalyzerObjectState astate, 
+			Vector<AnalyzerPreConditionObject> lowerlevelconditionlst){
 		conditionObject = conditionobj;
-		state = conditionobj.getAnalyzerObjectState();
+		state = astate;
+		lowerLevelConditionList = lowerlevelconditionlst;
 	}
 	
 	public AnalyzerPreConditionObject (AnalyzerObject conditionobj, AnalyzerObjectState astate){
-		conditionObject = conditionobj;
-		state = astate;
+		this(conditionobj, astate, null);
+	}
+	
+	public AnalyzerPreConditionObject (AnalyzerObject conditionobj){
+		this(conditionobj, conditionobj.getAnalyzerObjectState());
+	}
+	
+	public AnalyzerPreConditionObject (AnalyzerObject conditionobj, AnalyzerPreConditionObject alowerlevelcondition){		
+		this(conditionobj);
+		lowerLevelConditionList = new Vector<AnalyzerPreConditionObject>();
+		lowerLevelConditionList.add(alowerlevelcondition);
 	}
 	
 	public AnalyzerObject getConditionObject(){
@@ -185,6 +193,13 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 		return comps;
 	}
 	
+	/**
+	 * Check if the values in this condition match the condition precondobj
+	 * Usually this condition contains the values to be search for (from GUI)
+	 * 
+	 * @param precondobj:		the condition to compared with (usually the real condition from the Log)
+	 * @return
+	 */
 	public boolean subMatch(AnalyzerPreConditionObject precondobj){
 		if (precondobj==null) return false;
 		
@@ -194,8 +209,34 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 	}
 	
 	/**
+	 * Check if this condition match value of condition 2(more restricted version of subMatch)
+	 * All value must be the same (except the subcondition)
+	 * 
+	 * @param condition2:	the condition to compare with
+	 * @return
+	 */
+	public boolean isMatch(AnalyzerPreConditionObject condition2){
+		if (condition2==null) return false;
+		if (state==null) return false;
+		return (state.isMatch(condition2.getAnalyzerObjectState()));
+	}
+	
+	/**
+	 * Check if this condition is a sub condition of condition2 
+	 * A cond 1 is a subcond of condition 2 when condition 1 is a lowerer-level protocol of condition 2
+	 * (reverse of state)
+	 * 
+	 * @param state2:	the state to compare with
+	 * @return
+	 */
+	public boolean isSubConditionOf(AnalyzerPreConditionObject condition2){
+		if ((condition2==null) || (condition2.getAnalyzerObjectState()==null)) return false; 
+		return condition2.getAnalyzerObjectState().isSubStateOf(getAnalyzerObjectState());
+	} 
+	
+	/**
 	 * @param st: String Tokenizer with preset seperator
-	 * @return AnalyzerPreConditionObject
+	 * @return AnalyzerPreConditionObject (never NULL)
 	 * @throws EventParsingException
 	 */
 	public static AnalyzerPreConditionObject parse(StringTokenizer st,
@@ -203,7 +244,8 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 				throws EventParsingException{
 		AnalyzerObjectType atype = null;
 		String aid = null;
-		AnalyzerObjectState astate = null; 
+		AnalyzerObjectState astate = null;
+		Vector<AnalyzerPreConditionObject> lowerlevelcondlst = new Vector<AnalyzerPreConditionObject>();
 		while (st.hasMoreTokens()){
 			String tagName = st.nextToken();
 			if (AnalyzerEvent.PRE_COND_TYPE_TAG.equals(tagName)){
@@ -212,11 +254,15 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 				aid = AnalyzerEvent.parseString(st);		
 			} else if (AnalyzerEvent.STATE_OPEN_TAG.equals(tagName)){
 				astate = AnalyzerObjectState.parse(st);
+			} else if (AnalyzerEvent.PRE_COND_TAG.equals(tagName)){
+				// recursively parse
+				AnalyzerPreConditionObject subcondobj = AnalyzerPreConditionObject.parse(st, analyzerobjmap);
+				lowerlevelcondlst.add(subcondobj);
 			} else if (AnalyzerEvent.PRE_COND_CLOSE_TAG.equals(tagName)){
 				AnalyzerObject anaobj = null;
 				if (analyzerobjmap!=null) anaobj = analyzerobjmap.get(aid);
 				if (anaobj==null) anaobj = new DefaultStatelessAnalyzerObject(aid, atype);
-				return new AnalyzerPreConditionObject(anaobj, astate);
+				return new AnalyzerPreConditionObject(anaobj, astate, lowerlevelcondlst);
 			} else throw new EventParsingException(EventParsingException.INVALID_TAG);
 		}
 		throw new EventParsingException(EventParsingException.CLOSE_TAG_EXPECT); 
@@ -229,17 +275,6 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 	 * 
 	 */
 	public String toLogString() {
-		/*
-		String preCondStr = AnalyzerEvent.PRE_COND_TYPE_TAG+AnalyzerEvent.EVENT_SEPERATOR_TOKEN
-					+ panoplyEvent.getAnalyzerObjectType().toString()+AnalyzerEvent.EVENT_SEPERATOR_TOKEN
-					+ AnalyzerEvent.PRE_COND_UID_TAG+AnalyzerEvent.EVENT_SEPERATOR_TOKEN
-					+ panoplyEvent.getAnalyzerObjectID()+AnalyzerEvent.EVENT_SEPERATOR_TOKEN;
-		
-		// add the state of the event if available
-		String state = panoplyEvent.getAnalyzerObjectState();
-		if (state!=null) preCondStr = preCondStr + state;
-		preCondEventByUserDefID.add(preCondStr);
-		*/
 		StringBuilder sb = new StringBuilder(AnalyzerEvent.PRE_COND_TYPE_TAG);
 		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
 		sb.append(conditionObject.getAnalyzerObjectType());
@@ -255,6 +290,15 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 			sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
 			sb.append(state.toLogString());
 		}
+		
+		if ((lowerLevelConditionList!=null) && (lowerLevelConditionList.size()>0)){
+			for (int i=0; i<lowerLevelConditionList.size(); i++){
+				sb.append(AnalyzerEvent.PRE_COND_TAG);
+				sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
+				sb.append(lowerLevelConditionList.get(i).toLogString());	// this thing must end with EVENT_SEPERATOR_TOKEN
+			}
+		}
+		
 		sb.append(AnalyzerEvent.PRE_COND_CLOSE_TAG);
 		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
 		return sb.toString();

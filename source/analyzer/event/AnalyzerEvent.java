@@ -712,7 +712,40 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 			precondwrapper = (AnalyzerPreConditionObject) precondobj;
 		} else precondwrapper = new AnalyzerPreConditionObject(precondobj);
 		
-		directPreCondEventWrapperList.add(precondwrapper);		
+		// OLD
+		// directPreCondEventWrapperList.add(precondwrapper);
+		
+		// NEW
+		if (directPreCondEventWrapperList.size()==0){
+			directPreCondEventWrapperList.add(precondwrapper);
+			return;
+		}
+		
+		// check if the new condition is the super condition
+		if (directPreCondEventWrapperList.get(0).isSubConditionOf(precondwrapper)){
+			// already added yet?
+			if (directPreCondEventWrapperList.get(0).isMatch(precondwrapper)) return;
+
+			System.out.println("Should not go in here");
+			Thread.dumpStack();
+			System.exit(1);			
+		} else {
+			// check if the new condition is the sub condition
+			for (int i=0; i<directPreCondEventWrapperList.size(); i++){
+				AnalyzerPreConditionObject existingCond = directPreCondEventWrapperList.get(i); 
+				// already added yet?
+				if (existingCond.isMatch(precondwrapper)) return;
+				if (precondwrapper.isSubConditionOf(existingCond)){
+
+					System.out.println("Should not go in here");
+					Thread.dumpStack();
+					System.exit(1);
+					
+					return;
+				}
+			}
+			directPreCondEventWrapperList.add(precondwrapper);
+		}
 	}
 	
 	/**
@@ -1119,7 +1152,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	
 	public boolean parseDirectPreCondEvent(StringTokenizer st,
 			HashMap<String,AnalyzerObject> analyzerobjmap) throws EventParsingException{
-		long condidx = parseLong(st);
+		long condidx = parseLong(st);		// this field never, to be removed from the Log in the future
 		AnalyzerPreConditionObject condobj = AnalyzerPreConditionObject.parse(st, analyzerobjmap);
 		if (condobj==null) return false;
 		

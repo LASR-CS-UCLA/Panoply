@@ -146,6 +146,31 @@ VI. Install PL
 			echo "Make sure the file /usr/local/lib/pl-5.6.17/lib/jpl.jar is in your CLASSPATH"
 		
 
+--------------------------------------
+---------- CHAPTER 7 -----------------
+--------------------------------------
+HOW LOG PROCESSOR WORK:
+1) Read from files & parse String
+		All referenced objects (producer, sender, etc.) are created on the fly using DefaultStatelessObject
+			and stored in PanoplyLogProcessor(LogProcessor).analyzerObjectMap
+			Possible problem:
+				_ Reference to PanoplyAnalyzerEvent from PreConditionObject creates the fake
+				PanoplyAnalyzerEvent objects in the analyzerObjectMap
+				_ However the real PanoplyAnalyzerEvent is recreated later when reading an event
+				and reassigned into the PreConditionObject --> the fake PanoplyAnalyzerEvent is still
+				in analyzerObjectMap
+				_ If some other fields (except the PreConditionObject) of an events references to the
+				fake PanoplyAnalyzerEvent, it will not be updated
+2) Update backward and forward causal links, done by AnalyzerViewer.traceAllEvent:
+	PanoplyLogProcessor.traceImmPreCondEvent: setup the real link back & forward for events
+		Based on the state in PreConditionObject (Self-ID & log file location), 
+		AnalyzerViewer finds the matched PanoplyAnalyzerEvent and setup the links backward
+	Find the longest causal length (depth)
+		logProcessor.updatePreCondEventCausalLength();		
+		logProcessor.updatePostCondEventCausalLength();		
+	
+
+
 ------------------------------------
 java -ea panoply.apps.smartparty.SmartPartyMasterApplication
 java -ea panoply.apps.smartparty.SmartPartyUserDeviceApplication > spuda.out

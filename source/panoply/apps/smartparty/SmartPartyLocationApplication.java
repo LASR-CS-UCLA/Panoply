@@ -506,9 +506,9 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		public synchronized void handleMediaSearchResponse(Event mediaSearchResponse) {
 			if (PanoplyLogger.on){
 				// lower level causal
-				AnalyzerPreConditionObject precondwrapper = new AnalyzerPreConditionObject(mediaSearchResponse);
-				
+				AnalyzerPreConditionObject precondwrapper = new AnalyzerPreConditionObject(mediaSearchResponse);				
 				mediaSearchResponse.removeObjectStateLayer();		// going up one layer
+				precondwrapper = new AnalyzerPreConditionObject(mediaSearchResponse, precondwrapper);
 				PanoplyLogger.logPanoplyEventProcessing(mediaSearchResponse, this, precondwrapper);
 			}
 			
@@ -598,6 +598,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				AnalyzerPreConditionObject precondwrapper = new AnalyzerPreConditionObject(mediaDeliveryResponse);
 				
 				mediaDeliveryResponse.removeObjectStateLayer();		// going up one layer
+				precondwrapper = new AnalyzerPreConditionObject(mediaDeliveryResponse, precondwrapper);
 				PanoplyLogger.logPanoplyEventProcessing(mediaDeliveryResponse, this, precondwrapper);
 			}
 			
