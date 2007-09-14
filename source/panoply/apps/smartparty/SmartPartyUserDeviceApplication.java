@@ -379,7 +379,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 			AnalyzerPreConditionObject precondwrapper = new AnalyzerPreConditionObject(evt);
 			
 			evt.removeObjectStateLayer();		// going up one layer
-			precondwrapper = new AnalyzerPreConditionObject(evt, precondwrapper);
+			// precondwrapper = new AnalyzerPreConditionObject(evt, precondwrapper);
 			PanoplyLogger.logPanoplyEventProcessing(evt, this, precondwrapper);
 		}
 		
@@ -519,7 +519,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 			AnalyzerPreConditionObject precondwrapper = new AnalyzerPreConditionObject(evt);
 			
 			evt.removeObjectStateLayer();		// received this event from lower level
-			precondwrapper = new AnalyzerPreConditionObject(evt, precondwrapper);
+			// precondwrapper = new AnalyzerPreConditionObject(evt, precondwrapper);
 			PanoplyLogger.logPanoplyEventProcessing(evt, this, precondwrapper);
 		}
         
