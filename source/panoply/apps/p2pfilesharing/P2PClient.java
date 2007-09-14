@@ -89,7 +89,9 @@ public class P2PClient extends SphereApp implements Runnable {
     
     Hashtable startTimes;
     
-    JFrame jf;
+    static JFrame mainjf;
+    static JFrame jf;
+    static boolean init = true;
     JList jl;
     int titleSelection = -1;
     int listSize = 0;
@@ -145,9 +147,71 @@ public class P2PClient extends SphereApp implements Runnable {
 		EventMatcher ed = EventMatcher.createEventMatcher(new int[] {EventType.MEMBERSHIP}, new String[] {"SharedResource","MediaSearch","MediaDelivery", "MediaControl"});            
         sendMyEvent (new RegistryEvent(ed));
         startTimes = new Hashtable();
-		new Thread(this,"SmartPartyLocationApplication").start();
+        pcl = this;
+		new Thread(this,"P2PClient").start();
+        if(init)
+            initialize();
 	}
 	
+    void initialize()
+    {
+        // Send out event looking for particular media 'suggestions'
+        sendMyEvent(new MembershipQueryEvent());
+        try{
+            Thread.sleep(1000);
+        } catch(InterruptedException ie) {ie.printStackTrace();}
+        mainjf = new JFrame("Resource Client");
+        mainjf.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        mainjf.setPreferredSize(new Dimension(300,300));
+        mainjf.setLayout(new GridLayout(3,1));
+        JPanel jp1 = new JPanel();
+        JPanel jp2 = new JPanel();
+        JPanel jp3 = new JPanel();
+        jp1.setLayout(new GridLayout(1,1));
+        jp2.setLayout(new GridLayout(1,1));
+        jp3.setLayout(new GridLayout(1,3));
+        jp1.add(new JLabel("Enter file to obtain"));
+        jtf = new JTextField(100);
+        jp2.add(jtf);
+        JButton jbs = new JButton("Exact Match");
+        jbs.addMouseListener(new MouseAdapter() {
+            public void mouseClicked(MouseEvent me)
+            {
+                String filename = jtf.getText();
+                requestMediaSearch(new SharedResource(filename,new SphereID(""),0));
+            }
+        });
+        JButton jba = new JButton("Approximate Match");
+        jba.addMouseListener(new MouseAdapter() {
+            public void mouseClicked(MouseEvent me)
+            {
+                String filename = jtf.getText();
+                SharedResource sr = new SharedResource(filename,new SphereID(""),0);
+                sr.setMatchCondition(false);
+                requestMediaSearch(sr);
+            }
+        });
+        JButton jbq = new JButton("Quit");
+        jbq.addMouseListener(new MouseAdapter() {
+            public void mouseClicked(MouseEvent me)
+            {
+                timer.cancel();
+                Event stopevt = new Event(new EventType(EventType.UNDEFINED),
+                                            new EventSubType(EventSubType.STOP));
+                queueEvent(stopevt);
+                mainjf.setVisible(false);
+                mainjf.dispose();
+            }
+        });
+        jp3.add(jbs);
+        jp3.add(jba);
+        jp3.add(jbq);
+        mainjf.add(jp1);
+        mainjf.add(jp2);
+        mainjf.add(jp3);
+        mainjf.pack();
+        mainjf.setVisible(true);
+    }
 	
 	@Override
 	public void queueEvent(Event evt) {
@@ -208,6 +272,9 @@ public class P2PClient extends SphereApp implements Runnable {
 					    else if (Debug.on)
 							Debug.println(moduleName,Debug.WARNING,"Received unhandled event " + evt);
 					}
+                    else if(evt.getTypeVal() == EventType.UNDEFINED && evt.getSubTypeVal() == 
+                        EventSubType.STOP)
+                        break;
 				}
 			}
 		}
@@ -929,6 +996,7 @@ public class P2PClient extends SphereApp implements Runnable {
          */
         public static void main(String[] args) throws Exception
         {
+            init = false;
             pcl = new P2PClient();
             // Send out event looking for particular media 'suggestions'
             pcl.sendMyEvent(new MembershipQueryEvent());
