@@ -695,7 +695,8 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	/**
 	 * Adding a precondobj that triggered this event
 	 * A wrapper AnalyzerPreConditionObject will be created to wrap the precondobj
-	 * This method does not check for duplicate adding
+	 * This method will create a flat structure (no hierachy), usually in the logging mode
+	 * This method checks for duplicate adding
 	 * For ex: A negotiation event triggered a prolog query event
 	 * 		prologevent.addPreCondPanolyEvent (negotiationevent)
 	 * 
@@ -721,6 +722,14 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 			return;
 		}
 		
+		for (int i=0; i<directPreCondEventWrapperList.size(); i++){
+			// already added?
+			if (directPreCondEventWrapperList.get(i).isMatch(precondwrapper)) return;
+		}
+		directPreCondEventWrapperList.add(precondwrapper);
+		
+		
+		/*
 		// check if the new condition is the super condition
 		if (directPreCondEventWrapperList.get(0).isSubConditionOf(precondwrapper)){
 			// already added yet?
@@ -746,6 +755,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 			}
 			directPreCondEventWrapperList.add(precondwrapper);
 		}
+		*/
 	}
 	
 	/**
@@ -769,6 +779,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	}
 
 	/**
+	 * TO BE REMOVED
 	 * Adding a postcondobj that triggered this event
 	 * A wrapper AnalyzerPreConditionObject will be created to wrap the postcondobj
 	 * This method does check for duplicate adding

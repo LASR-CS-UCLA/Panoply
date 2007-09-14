@@ -274,7 +274,8 @@ public class PanoplyLogProcessor extends LogProcessor {
 			if (anaobj==null){
 				// TODO: Do something if can't find the precondobj ??? Possibly
 				// resided in some files that not loaded yet.
-				System.out.println("Can't find anything for " + anaprecondobj.toLogString());
+				System.out.println("Can't find condition " + anaprecondobj.toLogString());
+				System.out.println("for event " + event.toLogString());
 			} else {
 				if (anaobj instanceof PanoplyAnalyzerEvent){
 					PanoplyAnalyzerEvent precondobj = (PanoplyAnalyzerEvent) anaobj;

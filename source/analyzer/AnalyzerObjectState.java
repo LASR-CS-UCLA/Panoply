@@ -280,6 +280,7 @@ public class AnalyzerObjectState implements Serializable {
 		String selfid = null;
 		String logfileloc = null;
 		String branchversion = null;
+		AnalyzerObjectState substate = null;
 		while (st.hasMoreTokens()){
 			String tagName = st.nextToken();
 			if (AnalyzerEvent.EVENT_STATE_SELF_ID_TAG.equals(tagName)){
@@ -287,9 +288,11 @@ public class AnalyzerObjectState implements Serializable {
 			} else if (AnalyzerEvent.EVENT_STATE_LOG_FILE_TAG.equals(tagName)){
 				logfileloc = AnalyzerEvent.parseString(st);				
 			} else if (AnalyzerEvent.EVENT_STATE_BRANCH_VERSION_TAG.equals(tagName)){
-				branchversion = AnalyzerEvent.parseString(st);	
+				branchversion = AnalyzerEvent.parseString(st);			
+			} else if (AnalyzerEvent.STATE_OPEN_TAG.equals(tagName)){
+				substate = AnalyzerObjectState.parse(st);	
 			} else if (AnalyzerEvent.STATE_CLOSE_TAG.equals(tagName)){
-				return new AnalyzerObjectState (selfid, logfileloc, branchversion);
+				return new AnalyzerObjectState (selfid, logfileloc, branchversion, substate);
 			} else throw new EventParsingException(EventParsingException.INVALID_TAG);
 		}
 		throw new EventParsingException(EventParsingException.CLOSE_TAG_EXPECT); 
@@ -302,12 +305,6 @@ public class AnalyzerObjectState implements Serializable {
 	 * @return
 	 */
 	public String toLogString() {
-		/*
-		newEventState = event.EVENT_STATE_SELF_ID_TAG+event.EVENT_SEPERATOR_TOKEN
-		+event.getSelfGeneratedEventID()+event.EVENT_SEPERATOR_TOKEN
-		+event.EVENT_STATE_LOG_FILE_TAG+event.EVENT_SEPERATOR_TOKEN
-		+TraceLogger.outputLogFileName+event.EVENT_SEPERATOR_TOKEN;
-		 */
 		StringBuilder sb = new StringBuilder(AnalyzerEvent.EVENT_STATE_SELF_ID_TAG);
 		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
 		sb.append(selfGenEventID);
@@ -320,6 +317,11 @@ public class AnalyzerObjectState implements Serializable {
 		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
 		sb.append(branchVersion);
 		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);		
+		if (subState!=null){
+			sb.append(AnalyzerEvent.STATE_OPEN_TAG);
+			sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
+			sb.append(subState.toLogString());			
+		}
 		sb.append(AnalyzerEvent.STATE_CLOSE_TAG);
 		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
 		return sb.toString();

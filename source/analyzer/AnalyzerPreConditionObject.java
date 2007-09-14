@@ -234,6 +234,47 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 		return condition2.getAnalyzerObjectState().isSubStateOf(getAnalyzerObjectState());
 	} 
 	
+	/*
+	public static Vector<AnalyzerPreConditionObject> mergePreConditionObject(
+			Vector<AnalyzerPreConditionObject> currentlist, AnalyzerPreConditionObject newcondobj){
+		if (newcondobj==null) return null;
+		if (currentlist==null){
+			currentlist=new Vector<AnalyzerPreConditionObject>();			
+		}
+		if (currentlist.size()==0){
+			currentlist.add(newcondobj);
+			return currentlist;
+		}
+		
+		// check if the new condition is the super condition
+		if (currentlist.get(0).isSubConditionOf(newcondobj)){
+			// already added yet?
+			if (currentlist.get(0).isMatch(newcondobj)) return currentlist;
+			
+
+			System.out.println("Should not go in here");
+			Thread.dumpStack();
+			System.exit(1);			
+		} else{
+			// check if the new condition is the sub condition
+			for (int i=0; i<directPreCondEventWrapperList.size(); i++){
+				AnalyzerPreConditionObject existingCond = directPreCondEventWrapperList.get(i); 
+				// already added yet?
+				if (existingCond.isMatch(precondwrapper)) return;
+				if (precondwrapper.isSubConditionOf(existingCond)){
+
+					System.out.println("Should not go in here");
+					Thread.dumpStack();
+					System.exit(1);
+					
+					return;
+				}
+			}
+			directPreCondEventWrapperList.add(precondwrapper);
+		}
+	}
+	*/
+	
 	/**
 	 * @param st: String Tokenizer with preset seperator
 	 * @return AnalyzerPreConditionObject (never NULL)
