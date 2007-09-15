@@ -10,11 +10,14 @@ import org.omg.uml.behavioralelements.statemachines.*;
 import org.omg.uml.foundation.core.Parameter;
 
 public class PanoplyLogProcessor extends LogProcessor {
+	// CONSTANT
+	public static int UNBOUND_DEPTH_LEVEL_SEARCH = 10000;
+	
 	// list of all log descriptor to be analyzed
 	// each descriptor represent a VM log contains multiple fragments
-	Vector<PanoplyLogDescriptor> logDescriptorList = null;	
+	Vector<PanoplyLogDescriptor> logDescriptorList = null;
+	boolean isTraceAllDoneFlag = false;
 	
-	public static int UNBOUND_DEPTH_LEVEL_SEARCH = 10000;
 	
 	public PanoplyLogProcessor() {
 		super();
@@ -22,6 +25,10 @@ public class PanoplyLogProcessor extends LogProcessor {
 	
 	public Vector<PanoplyLogDescriptor> getLogDescriptorList(){
 		return logDescriptorList;
+	}
+	
+	public boolean isTraceAllDone(){
+		return isTraceAllDoneFlag;
 	}
 
 	/**
@@ -299,8 +306,9 @@ public class PanoplyLogProcessor extends LogProcessor {
 	public void traceImmPreCondEvent(Vector<AnalyzerPreConditionObject> missingconditionobject){
 		if (logDescriptorList==null) return;
 		for (int i=0; i<logDescriptorList.size(); i++){
-			traceImmPreCondEvent(logDescriptorList.get(i), missingconditionobject);
+			traceImmPreCondEvent(logDescriptorList.get(i), missingconditionobject);			
 		}
+		isTraceAllDoneFlag = true;
 	}
 	
 	/**
@@ -331,8 +339,10 @@ public class PanoplyLogProcessor extends LogProcessor {
 		
 		Vector<AnalyzerEvent> eventlst = enhancedeventlist.getEventVector();
 		for (int i=0; i<eventlst.size(); i++){
-			traceImmediatePreCondEvent((PanoplyAnalyzerEvent) eventlst.get(i), 
-					null, missingconditionobject);
+			PanoplyAnalyzerEvent pananaevt = (PanoplyAnalyzerEvent) eventlst.get(i); 
+			traceImmediatePreCondEvent(pananaevt,null, missingconditionobject);
+			pananaevt.setHierachyDirectPreCondEventWrapperList(
+					AnalyzerPreConditionObject.buildHierachyCond(pananaevt.getDirectPreCondEventWrapperList()));
 		}		
 	}
 	

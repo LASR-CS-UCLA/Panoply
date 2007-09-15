@@ -1,0 +1,74 @@
+package panoply.apps.analyzer.GUI.Panel.SearchResult;
+
+import javax.swing.tree.*;
+import java.util.*;
+
+import panoply.apps.analyzer.GUI.AnalyzerViewer;
+import panoply.apps.analyzer.GUI.Panel.*;
+import analyzer.*;
+import analyzer.event.*;
+import analyzer.utils.ToStringWrapper;
+
+public class ViewConditionPanel extends EventTreePanel{
+	/**
+	 * 
+	 */
+	private static final long serialVersionUID = 4288339415144338990L;
+
+	public ViewConditionPanel(AnalyzerViewer parentdialog) {
+		super(parentdialog);
+	}    
+	
+	public void updateEventInstanceTree(AnalyzerEvent anaevent,
+			int direction){
+
+		Vector<AnalyzerPreConditionObject> conditionlst = null;
+		
+		switch (direction){
+		case SelectedEventPanel.DIRECTION_COMBO_BACKWARD:
+			conditionlst = anaevent.getHierachyDirectPreCondEventWrapperList();
+			break;
+		case SelectedEventPanel.DIRECTION_COMBO_FORWARD:
+			conditionlst = anaevent.getDirectPostCondEventWrapperList();
+			break;
+		}
+		
+		DefaultTreeModel treeModel = (DefaultTreeModel) tree.getModel();
+		DefaultMutableTreeNode topnode;
+		
+		Vector<AnalyzerObject> topobjlst = new Vector<AnalyzerObject>();
+		topobjlst.add(anaevent);
+		
+		topnode = new DefaultMutableTreeNode();
+		topnode.setUserObject(new ToStringWrapper(anaevent.getDisplayTitle(), anaevent));		
+		treeModel.setRoot(topnode);
+		
+		for (int i=0; i<conditionlst.size(); i++){
+			DefaultMutableTreeNode childnode = createNode(conditionlst.get(i), treeModel);
+			treeModel.insertNodeInto(childnode, topnode, topnode.getChildCount());
+		}
+		
+		treeModel.reload();
+	}
+	
+	public DefaultMutableTreeNode createNode(AnalyzerPreConditionObject conditionWrapper,
+			DefaultTreeModel treeModel){
+		DefaultMutableTreeNode curnode = new DefaultMutableTreeNode();
+		AnalyzerObject realConditionObject = conditionWrapper.getConditionObject(); 
+		if (realConditionObject!=null){
+			curnode.setUserObject(new ToStringWrapper(realConditionObject.getDisplayTitle(), realConditionObject));
+		} else {
+			curnode.setUserObject(new ToStringWrapper("Missing condition - " + conditionWrapper.toLogString(), null));
+		}
+		
+		Vector<AnalyzerPreConditionObject> lowerlevelcondlst = conditionWrapper.getLowerLevelConditionList();
+		if ((lowerlevelcondlst==null) || (lowerlevelcondlst.size()==0)) return curnode;
+		
+		for (int i=0; i<lowerlevelcondlst.size(); i++){
+			DefaultMutableTreeNode childnode = createNode(lowerlevelcondlst.get(i), treeModel);
+			treeModel.insertNodeInto(childnode, curnode, curnode.getChildCount());			
+		}	
+		
+		return curnode;
+	} // createNode
+}

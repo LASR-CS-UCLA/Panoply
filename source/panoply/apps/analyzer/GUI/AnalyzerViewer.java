@@ -23,6 +23,7 @@ import panoply.apps.analyzer.GUI.Panel.SearchResult.EventTreePanel;
 import panoply.apps.analyzer.GUI.Panel.SearchResult.EventTypePanel;
 import panoply.apps.analyzer.GUI.Panel.SearchResult.ObjectTypePanel;
 import panoply.apps.analyzer.GUI.Panel.SearchResult.TreePanel;
+import panoply.apps.analyzer.GUI.Panel.SearchResult.ViewConditionPanel;
 
 /**
  * @author Nam Nguyen
@@ -252,30 +253,32 @@ public class AnalyzerViewer extends JDialog {
 			return;
 		}
 		
-		Vector<AnalyzerPreConditionObject> missingconditionobject = new Vector<AnalyzerPreConditionObject>();
-		Vector<PanoplyAnalyzerEvent> conditioneventlst = logProcessor.tracePreCondEvent(
-				anaevent, 
-				PanoplyLogProcessor.UNBOUND_DEPTH_LEVEL_SEARCH, 
-				missingconditionobject);
-		printlnStatus("Precondition list ** START **");
-		if ((conditioneventlst==null) || (conditioneventlst.size()==0)) {
-			printlnStatus("None found");
-		} else {
-			for (int i=0; i<conditioneventlst.size(); i++){
-				printStatus("["+conditioneventlst.get(i).getEventLongTitle()+"] ");
-				printlnStatus(conditioneventlst.get(i).toLogString());
-				printlnStatus();
+		if (!logProcessor.isTraceAllDone()){ 
+			Vector<AnalyzerPreConditionObject> missingconditionobject = new Vector<AnalyzerPreConditionObject>();
+			Vector<PanoplyAnalyzerEvent> conditioneventlst = logProcessor.tracePreCondEvent(
+					anaevent, 
+					PanoplyLogProcessor.UNBOUND_DEPTH_LEVEL_SEARCH, 
+					missingconditionobject);
+			printlnStatus("Precondition list ** START **");
+			if ((conditioneventlst==null) || (conditioneventlst.size()==0)) {
+				printlnStatus("None found");
+			} else {
+				for (int i=0; i<conditioneventlst.size(); i++){
+					printStatus("["+conditioneventlst.get(i).getEventLongTitle()+"] ");
+					printlnStatus(conditioneventlst.get(i).toLogString());
+					printlnStatus();
+				}
 			}
-		}
-
-		if (missingconditionobject.size()>0){
-			printlnStatus("Missing these condition object:");
-			for (int i=0; i<missingconditionobject.size(); i++){
-				printlnStatus(missingconditionobject.get(i).toLogString());
-				printlnStatus();
+	
+			if (missingconditionobject.size()>0){
+				printlnStatus("Missing these condition object:");
+				for (int i=0; i<missingconditionobject.size(); i++){
+					printlnStatus(missingconditionobject.get(i).toLogString());
+					printlnStatus();
+				}
 			}
+			printlnStatus("Precondition list ** END **");
 		}
-		printlnStatus("Precondition list ** END **");
 
 		EventTracePanel eventtracepanel = new EventTracePanel(this);
 		statTabbedPane.addTab("", eventtracepanel);
@@ -335,6 +338,20 @@ public class AnalyzerViewer extends JDialog {
 			eventinstancepanel.updateEventInstanceTreeByEventList(matchedEventList);	
 			statTabbedPane.setSelectedComponent(eventinstancepanel);			
 		}
+	}
+	
+	public void viewConditionHierachyForSelectedEvent(AnalyzerEvent selectedAnalyzerEvent,
+			int direction){
+		if (selectedAnalyzerEvent==null){
+			printlnStatus("Please select an event first");
+			return;
+		}
+
+		ViewConditionPanel viewcondpanel = new ViewConditionPanel(this);
+		statTabbedPane.addTab("", viewcondpanel);
+		statTabbedPane.setTabComponentAt(statTabbedPane.getTabCount()-1, new ButtonTabComponent("Condition", this, viewcondpanel));
+		viewcondpanel.updateEventInstanceTree(selectedAnalyzerEvent, direction);
+		statTabbedPane.setSelectedComponent(viewcondpanel);		
 	}
 	
 	public void findStackTraceForSelectedEvent(AnalyzerEvent selectedAnalyzerEvent){

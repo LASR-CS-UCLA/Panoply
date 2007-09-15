@@ -47,6 +47,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	public final static String EVENT_SUB_TYPE_TAG = "esubt";
 	public final static String SELF_GEN_EVENT_ID_TAG = "sgeid";
 	public final static String PRE_COND_TAG = "pre";
+	public final static String HIERACHY_PRE_COND_TAG = "preh";
 	public final static String PRE_COND_CLOSE_TAG = "/pre";
 	public final static String PRE_COND_TYPE_TAG = "pretype";
 	public final static String PRE_COND_UID_TAG = "preuid";
@@ -392,7 +393,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	
 	
 	// ********************************************************************
-	// Attributes used during the logging process
+	// Attributes used during the logging process (NOT logged)
 	
     // this eventState field helps the analyzer differentiate and establish order on
     // the state, sequence and action happened to the event
@@ -414,7 +415,9 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
     
     // ********************************************************************
     // Attributes used during the analyzing process
-    
+
+	// preCondEventByUserDefID cannot be null
+	protected Vector<AnalyzerPreConditionObject> hierachyDirectPreCondEventWrapperList = null;	
 	protected Vector<AnalyzerPreConditionObject> directPostCondEventWrapperList = new Vector<AnalyzerPreConditionObject>();
 	protected int preCondLength = -1;					// length to the furthest precondition
 	protected int postCondLength = -1;					// length to the furthest postcondition
@@ -480,6 +483,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	    removalObjectStateLayerFlag = false;
 	    logFragmentDescriptor = null;	// which file fragment contains this event?
 	    matchedDefinitionEvent = null;
+	    hierachyDirectPreCondEventWrapperList = null;
 	}
 	
 	/*
@@ -691,6 +695,17 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	public Vector<AnalyzerPreConditionObject> getDirectPostCondEventWrapperList(){
 		return directPostCondEventWrapperList;
 	}
+	
+	public void setHierachyDirectPreCondEventWrapperList(
+			Vector<AnalyzerPreConditionObject> hierachyLst){
+		hierachyDirectPreCondEventWrapperList = hierachyLst;
+	}
+	
+	public Vector<AnalyzerPreConditionObject> getHierachyDirectPreCondEventWrapperList(){
+		return hierachyDirectPreCondEventWrapperList;		
+	}
+	
+	
 	
 	/**
 	 * Adding a precondobj that triggered this event
@@ -977,6 +992,17 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 			sb.append(i);
 			sb.append(EVENT_SEPERATOR_TOKEN);
 			sb.append(directPreCondEventWrapperList.elementAt(i).toLogString());	// this thing must end with EVENT_SEPERATOR_TOKEN
+		}
+		
+		if ((hierachyDirectPreCondEventWrapperList!=null) && 
+				(hierachyDirectPreCondEventWrapperList.size()>0)){
+			for (int i=0; i<hierachyDirectPreCondEventWrapperList.size(); i++) {
+				sb.append(HIERACHY_PRE_COND_TAG);
+				sb.append(EVENT_SEPERATOR_TOKEN);
+				sb.append(i);
+				sb.append(EVENT_SEPERATOR_TOKEN);
+				sb.append(hierachyDirectPreCondEventWrapperList.get(i).toLogString());	// this thing must end with EVENT_SEPERATOR_TOKEN
+			}
 		}
 		
 		if (eventContent!=null){

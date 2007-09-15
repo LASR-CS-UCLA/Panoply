@@ -1,11 +1,7 @@
 package panoply.apps.analyzer.GUI.Panel.SearchResult;
 
-import javax.swing.*;
 import javax.swing.tree.*;
-import javax.swing.plaf.basic.BasicButtonUI;
-import java.awt.*;
 import java.util.*;
-import java.awt.event.*;
 
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.GUI.AnalyzerViewer;
@@ -85,29 +81,7 @@ public class EventTracePanel extends EventTreePanel{
 							
 					} else if (!processedobjlst.contains(realcondobj)){
 						processedobjlst.add(realcondobj);
-						addObjectRecursively(realcondobj, processedobjlst, treeModel, curnode, isprecond);
-						//if (realcondobj instanceof AnalyzerEvent){
-							
-							/*
-							AnalyzerEvent condevent = (AnalyzerEvent)realcondobj;							
-							if (!condevent.isContainedPreCond() || 
-									(condevent.getPreCondEventList().size()==1)){
-								addObjectRecursively(condevent, processedobjlst, topobjlst, treeModel, curnode);
-							} else {
-								DefaultMutableTreeNode childnode = new DefaultMutableTreeNode();
-								childnode.setUserObject(new ToStringWrapper(condevent.getDisplayTitle(), condevent));
-								treeModel.insertNodeInto(childnode, curnode, curnode.getChildCount());
-									
-								topobjlst.add(condevent);
-							}
-							*/
-						//	addObjectRecursively(realcondobj, processedobjlst, treeModel, curnode, isprecond);
-							
-						//} else{
-							// condition object is not a real analyzer event, it could be some object
-							// System.out.println("Cond obj is not type AnalyzerEvent " + realcondobj);
-						//	addObjectRecursively(realcondobj, processedobjlst, treeModel, curnode, isprecond);							
-						// }
+						addObjectRecursively(realcondobj, processedobjlst, treeModel, curnode, isprecond);						
 					} else {
 						// seen this condobj before --> multiple obj are caused by this guy
 						// show the fake node here since the real node already added 

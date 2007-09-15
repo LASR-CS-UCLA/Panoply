@@ -14,12 +14,19 @@ public class SelectedEventPanel extends JPanel implements ActionListener{
 	AnalyzerViewer parentDialog;
 	AnalyzerEvent selectedAnalyzerEvent = null;
 	
-	JButton traceBackwardButton = null;
-	JButton traceForwardButton = null;
+	JButton traceButton = null;
+	JButton viewEventConditionHierachyButton = null;
 	JButton stackTraceButton = null;
+	
+	JComboBox directionComboBox = null;
+	
 	ViewEventDetailPanel viewEventDetailPanel = null;
 
 	public static final String STACK_TRACE_CMD = "StkTraCond";
+	public static final String DIRECTION_CMD = "DIRCMD";
+	public static final String[] DIRECTION_COMBO_STRING = {"Backward", "Forward"};
+	public static final int DIRECTION_COMBO_BACKWARD = 0;
+	public static final int DIRECTION_COMBO_FORWARD = 1;
 	
 	static int firstX = 10;
 	static int firstY = 20;
@@ -36,34 +43,42 @@ public class SelectedEventPanel extends JPanel implements ActionListener{
 		setLayout(null);
 		parentDialog = parentdialog;
 
-		traceBackwardButton = new JButton("Trace Back");
-		traceBackwardButton.setActionCommand(Constant.TRACE_EVENT_BACKWARD_CMD);
-		traceBackwardButton.setVerticalTextPosition(AbstractButton.BOTTOM);
-		traceBackwardButton.setHorizontalTextPosition(AbstractButton.CENTER);    
-		traceBackwardButton.addActionListener(this);
-		traceBackwardButton.setToolTipText("Click to trace backward the selected events");
-		traceBackwardButton.setBounds(firstX, firstY, buttonW, buttonH);
-		add(traceBackwardButton);
+		traceButton = new JButton("Trace Event");
+		traceButton.setActionCommand(Constant.TRACE_EVENT_CMD);
+		traceButton.setVerticalTextPosition(AbstractButton.BOTTOM);
+		traceButton.setHorizontalTextPosition(AbstractButton.CENTER);    
+		traceButton.addActionListener(this);
+		traceButton.setToolTipText("Click to trace backward the selected events");
+		traceButton.setBounds(firstX, firstY, buttonW, buttonH);
+		add(traceButton);
 		
-		traceForwardButton = new JButton("Trace Forward");
-		traceForwardButton.setActionCommand(Constant.TRACE_EVENT_FORWARD_CMD);
-		traceForwardButton.setVerticalTextPosition(AbstractButton.BOTTOM);
-		traceForwardButton.setHorizontalTextPosition(AbstractButton.CENTER);    
-		traceForwardButton.addActionListener(this);
-		traceForwardButton.setToolTipText("Click to trace forward the selected events");
-		traceForwardButton.setBounds(traceBackwardButton.getX() + traceBackwardButton.getWidth() + spaceBetweenButton,
+		viewEventConditionHierachyButton = new JButton("View Hierachy");
+		viewEventConditionHierachyButton.setActionCommand(Constant.VIEW_EVENT_COND_HIERACHY_CMD);
+		viewEventConditionHierachyButton.setVerticalTextPosition(AbstractButton.BOTTOM);
+		viewEventConditionHierachyButton.setHorizontalTextPosition(AbstractButton.CENTER);    
+		viewEventConditionHierachyButton.addActionListener(this);
+		viewEventConditionHierachyButton.setToolTipText("Click to trace forward the selected events");
+		viewEventConditionHierachyButton.setBounds(traceButton.getX() + traceButton.getWidth() + spaceBetweenButton,
 				firstY, buttonW, buttonH); 
-		add(traceForwardButton);
+		add(viewEventConditionHierachyButton);
 		
 		stackTraceButton = new JButton("Stack Trace");
 		stackTraceButton.setActionCommand(STACK_TRACE_CMD);
 		stackTraceButton.setVerticalTextPosition(AbstractButton.BOTTOM);
 		stackTraceButton.setHorizontalTextPosition(AbstractButton.CENTER);   
 		stackTraceButton.setToolTipText("Click to view stack trace of the selected event");
-		stackTraceButton.setBounds(traceForwardButton.getX() + traceForwardButton.getWidth() + spaceBetweenButton,
+		stackTraceButton.setBounds(viewEventConditionHierachyButton.getX() + viewEventConditionHierachyButton.getWidth() + spaceBetweenButton,
 				firstY, buttonW, buttonH); 
 		stackTraceButton.addActionListener(this);
 		add(stackTraceButton);
+		
+		directionComboBox = new JComboBox(DIRECTION_COMBO_STRING);
+		directionComboBox.setActionCommand(DIRECTION_CMD);
+		directionComboBox.setSelectedIndex(DIRECTION_COMBO_BACKWARD);
+		directionComboBox.addActionListener(this);
+		directionComboBox.setBounds(stackTraceButton.getX() + stackTraceButton.getWidth() + 5, 
+				firstY, buttonW, buttonH);
+		add(directionComboBox);
 		
 		viewEventDetailPanel = new ViewEventDetailPanel(parentDialog);
 		JScrollPane scrollPane = new JScrollPane(viewEventDetailPanel);
@@ -97,10 +112,18 @@ public class SelectedEventPanel extends JPanel implements ActionListener{
 		Cursor oldCursor = getCursor();				
 		setCursor(new Cursor(Cursor.WAIT_CURSOR));
 
-		if (Constant.TRACE_EVENT_BACKWARD_CMD.equals(e.getActionCommand())){
-			parentDialog.traceEventBackward((PanoplyAnalyzerEvent)selectedAnalyzerEvent);
-		} else if (Constant.TRACE_EVENT_FORWARD_CMD.equals(e.getActionCommand())){
-			parentDialog.traceEventForward((PanoplyAnalyzerEvent)selectedAnalyzerEvent);
+		if (Constant.TRACE_EVENT_CMD.equals(e.getActionCommand())){
+			switch (directionComboBox.getSelectedIndex()){
+			case DIRECTION_COMBO_BACKWARD:
+				parentDialog.traceEventBackward((PanoplyAnalyzerEvent)selectedAnalyzerEvent);
+				break;
+			case DIRECTION_COMBO_FORWARD:
+				parentDialog.traceEventForward((PanoplyAnalyzerEvent)selectedAnalyzerEvent);
+				break;
+			}			
+		} else if (Constant.VIEW_EVENT_COND_HIERACHY_CMD.equals(e.getActionCommand())){
+			parentDialog.viewConditionHierachyForSelectedEvent(selectedAnalyzerEvent, 
+					directionComboBox.getSelectedIndex());
 		} else if (STACK_TRACE_CMD.equals(e.getActionCommand())){
 			parentDialog.findStackTraceForSelectedEvent(selectedAnalyzerEvent);
 		}

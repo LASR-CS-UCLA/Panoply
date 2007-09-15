@@ -68,6 +68,10 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 		conditionObject = obj;
 	}
 	
+	public Vector<AnalyzerPreConditionObject> getLowerLevelConditionList(){
+		return lowerLevelConditionList;
+	}
+	
 	/*
 	 * (non-Javadoc)
 	 * @see analyzer.AnalyzerObject#getAnalyzerObjectID()
@@ -233,6 +237,106 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 		if ((condition2==null) || (condition2.getAnalyzerObjectState()==null)) return false; 
 		return condition2.getAnalyzerObjectState().isSubStateOf(getAnalyzerObjectState());
 	} 
+	
+	/**
+	 * Build a hierachy condition from a flat one.
+	 * Using the state to build it
+	 * 
+	 * @param flatCondLst
+	 * @return
+	 */
+	public static Vector<AnalyzerPreConditionObject> buildHierachyCond(
+			Vector<AnalyzerPreConditionObject> flatCondLst){
+		Vector<AnalyzerPreConditionObject> hierachyPreCondLst = new Vector<AnalyzerPreConditionObject>();
+		for (int i=0; i<flatCondLst.size(); i++){
+			AnalyzerPreConditionObject newcond = flatCondLst.get(i);
+			merge(hierachyPreCondLst, newcond);
+		}
+		return hierachyPreCondLst;
+	}
+	
+	public static void merge(Vector<AnalyzerPreConditionObject> hierachyPreCondLst,
+			AnalyzerPreConditionObject newcond){
+		if (newcond==null) return;
+		if (hierachyPreCondLst==null){
+			System.out.println("A NULL hierachyPreCondLst passed.  Please contact NAM NGUYEN");
+			Thread.dumpStack();
+			System.exit(0);
+		}
+		if (hierachyPreCondLst.size()==0){
+			hierachyPreCondLst.add(newcond);
+			return;
+		}
+		
+		// check if the new condition the sub condition
+		for (int i=0; i<hierachyPreCondLst.size(); i++){
+			AnalyzerPreConditionObject existingcond = hierachyPreCondLst.get(i);
+			if (newcond.isSubConditionOf(existingcond)){
+				existingcond.mergeWithSubCondition(hierachyPreCondLst, newcond);
+				return;
+			}
+		}
+
+		// check if the new condition the super condition
+		boolean supercond = false;
+		for (int i=0; i<hierachyPreCondLst.size(); i++){
+			AnalyzerPreConditionObject existingcond = hierachyPreCondLst.get(i);
+			if (existingcond.isSubConditionOf(newcond)){
+				newcond.mergeWithSubCondition(null, existingcond);
+				if (supercond){
+					hierachyPreCondLst.remove(i);
+					i--;
+				} else{
+					hierachyPreCondLst.set(i, newcond);
+					supercond = true;
+				}
+			}			
+		}
+		
+		if (supercond) return;
+		hierachyPreCondLst.add(newcond);		
+	}
+	
+	public void mergeWithSubCondition(
+			Vector<AnalyzerPreConditionObject> condlst,
+			AnalyzerPreConditionObject subcondition){
+		// check for duplicate
+		if (isMatch(subcondition)){
+			// this is is an empty precondition, update it with the new subcondition
+			if (conditionObject==null) conditionObject=subcondition.getConditionObject();
+			else{
+				System.out.println("WARNING: duplicate condition add");
+				Thread.dumpStack();
+				if (conditionObject!=subcondition.getConditionObject()){
+					condlst.add(subcondition);
+				}
+			}
+			return;
+		}
+		AnalyzerObjectState astate = subcondition.getAnalyzerObjectState();
+		AnalyzerObjectState nextstate = null;
+		while (!astate.isMatch(state)){
+			nextstate = astate;
+			astate = astate.getSubState();			
+		}
+		if (nextstate==null){
+			Thread.dumpStack();
+			System.exit(0);
+		}
+		if (lowerLevelConditionList==null){
+			lowerLevelConditionList = new Vector<AnalyzerPreConditionObject>();
+		}
+		for (int i=0; i<lowerLevelConditionList.size(); i++){
+			AnalyzerPreConditionObject existingsubcond = lowerLevelConditionList.get(i);
+			if (existingsubcond.getAnalyzerObjectState().isMatch(nextstate)){				
+				existingsubcond.mergeWithSubCondition(lowerLevelConditionList, subcondition);
+				return;
+			}
+		}
+		AnalyzerPreConditionObject newprecond = new AnalyzerPreConditionObject(null, nextstate, null);
+		newprecond.mergeWithSubCondition(lowerLevelConditionList, subcondition);
+		lowerLevelConditionList.add(newprecond);
+	}
 	
 	/*
 	public static Vector<AnalyzerPreConditionObject> mergePreConditionObject(
