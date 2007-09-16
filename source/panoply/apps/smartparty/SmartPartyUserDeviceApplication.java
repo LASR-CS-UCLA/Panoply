@@ -376,7 +376,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
     protected void handleMediaDeliveryEvent(Event evt) {
 		if (PanoplyLogger.on){
 			// lower level causal
-			AnalyzerPreConditionObject precondwrapper = new AnalyzerPreConditionObject(evt);
+			AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(evt);
 			
 			evt.removeObjectStateLayer();		// going up one layer
 			// precondwrapper = new AnalyzerPreConditionObject(evt, precondwrapper);
@@ -516,7 +516,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 
 		if (PanoplyLogger.on){
 			// lower level causal
-			AnalyzerPreConditionObject precondwrapper = new AnalyzerPreConditionObject(evt);
+			AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(evt);
 			
 			evt.removeObjectStateLayer();		// received this event from lower level
 			// precondwrapper = new AnalyzerPreConditionObject(evt, precondwrapper);
