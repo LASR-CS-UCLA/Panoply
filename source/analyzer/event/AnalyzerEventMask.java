@@ -17,9 +17,13 @@ public class AnalyzerEventMask {
 	public static final int OPTION_YES = 1;
 	public static final int OPTION_NO = 2;
 	
-	public static final String[] SORT_OPTION_STRING = {"Descriptor", "Precond Length"};
+	public static final String[] SORT_OPTION_STRING = {
+			"Descriptor", 
+			"Precond Length",
+			"Postcond Length"};
 	public static final int SORT_OPTION_DES = 0;		// must match SORT_OPTION_STRING
 	public static final int SORT_OPTION_PRECOND_LEN = 1;	// must match SORT_OPTION_STRING
+	public static final int SORT_OPTION_POSTCOND_LEN = 2;	// must match SORT_OPTION_STRING
 	
 	// member variables
 	int includePreCond;
@@ -82,6 +86,10 @@ public class AnalyzerEventMask {
 			if (e1.getPreCondLength()<e2.getPreCondLength()) return -1;
 			if (e1.getPreCondLength()==e2.getPreCondLength()) return 0;
 			return 1;
+		case SORT_OPTION_POSTCOND_LEN:
+			if (e1.getPostCondLength()<e2.getPostCondLength()) return -1;
+			if (e1.getPostCondLength()==e2.getPostCondLength()) return 0;
+			return 1;
 		}
 		return 0;
 	}
@@ -99,6 +107,7 @@ public class AnalyzerEventMask {
 			int sortOption){
 		switch (sortOption){
 		case SORT_OPTION_PRECOND_LEN:
+		case SORT_OPTION_POSTCOND_LEN:
 			for (int i=0; i<sortedEventList.size(); i++){
 				if (compare(event, sortedEventList.get(i), sortOption)<0){
 					sortedEventList.add(i, event);

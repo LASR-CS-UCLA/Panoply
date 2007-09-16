@@ -162,9 +162,9 @@ public class PanoplyLogProcessor extends LogProcessor {
 	 * 									corresponding event and not in the blacklist 
 	 * @return the event that matches
 	 */
-	public PanoplyAnalyzerEvent findEvent(AnalyzerPreConditionObject preconditionobject, 
+	public PanoplyAnalyzerEvent findEvent(AnalyzerPreConditionWrapperObject preconditionobject, 
 			Vector<PanoplyAnalyzerEvent> blacklist,
-			Vector<AnalyzerPreConditionObject> missingconditionobject){
+			Vector<AnalyzerPreConditionWrapperObject> missingconditionobject){
 		if (preconditionobject==null) return null;
 		return findEvent(preconditionobject.getAnalyzerObjectState(), blacklist, 
 					preconditionobject, missingconditionobject);
@@ -182,8 +182,8 @@ public class PanoplyLogProcessor extends LogProcessor {
 	 */
 	public PanoplyAnalyzerEvent findEvent(AnalyzerObjectState objectstate, 
 			Vector<PanoplyAnalyzerEvent> blacklist,
-			AnalyzerPreConditionObject preconditionobject,
-			Vector<AnalyzerPreConditionObject> missingconditionobject){
+			AnalyzerPreConditionWrapperObject preconditionobject,
+			Vector<AnalyzerPreConditionWrapperObject> missingconditionobject){
 		if (objectstate==null) {
 			if (preconditionobject!=null) missingconditionobject.add(preconditionobject);
 			return null;
@@ -219,7 +219,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 	public Vector<PanoplyAnalyzerEvent> tracePreCondEvent(
 			PanoplyAnalyzerEvent event, 
 			int depthlevel,
-			Vector<AnalyzerPreConditionObject> missingconditionobject){
+			Vector<AnalyzerPreConditionWrapperObject> missingconditionobject){
 		if (depthlevel<=0) return null;
 		// Vector<PanoplyAnalyzerEvent> immprecondeventlst = traceImmediatePreCondEvent(event);
 		// if (depthlevel==1) return immprecondeventlst;
@@ -258,15 +258,15 @@ public class PanoplyLogProcessor extends LogProcessor {
 	 */
 	public Vector<PanoplyAnalyzerEvent> traceImmediatePreCondEvent(PanoplyAnalyzerEvent event, 
 			Vector<PanoplyAnalyzerEvent> blacklist,
-			Vector<AnalyzerPreConditionObject> missingconditionobject
+			Vector<AnalyzerPreConditionWrapperObject> missingconditionobject
 			){
 		if ((event==null) || (!event.isContainedAnyDirectPreCondEvent())) return null;
-		Vector<AnalyzerPreConditionObject> precondobjlst = event.getDirectPreCondEventWrapperList();
+		Vector<AnalyzerConditionWrapperObject> precondobjlst = event.getDirectPreCondEventWrapperList();
 		Vector<PanoplyAnalyzerEvent> eventlist = new Vector<PanoplyAnalyzerEvent>();
 		// go through the precondition object list and trace
 		// them (set up link) if haven't 
 		for (int i=0; i<precondobjlst.size();i++){
-			AnalyzerPreConditionObject anaprecondobj = precondobjlst.get(i);
+			AnalyzerPreConditionWrapperObject anaprecondobj = (AnalyzerPreConditionWrapperObject) precondobjlst.get(i);
 			AnalyzerObject anaobj = anaprecondobj.getConditionObject(); 
 			if ((anaobj==null) || !(anaobj instanceof PanoplyAnalyzerEvent)){
 				// haven't trace this condition yet, so
@@ -288,7 +288,11 @@ public class PanoplyLogProcessor extends LogProcessor {
 					PanoplyAnalyzerEvent precondobj = (PanoplyAnalyzerEvent) anaobj;
 					eventlist.add(precondobj);
 					// add the postcond link 
-					precondobj.checkAndAddDirectPostCondEvent(event);
+					AnalyzerPostConditionWrapperObject postcondobj = new AnalyzerPostConditionWrapperObject(
+							event, anaprecondobj.getAnalyzerObjectState(), 
+							null);
+					precondobj.addDirectPostCondEvent(postcondobj);
+					// precondobj.addDirectPostCondEvent(event);
 				}
 			}
 		}
@@ -303,7 +307,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 	 * 
 	 * @param missingconditionobject: events cannot be found due to missing log
 	 */
-	public void traceImmPreCondEvent(Vector<AnalyzerPreConditionObject> missingconditionobject){
+	public void traceImmPreCondEvent(Vector<AnalyzerPreConditionWrapperObject> missingconditionobject){
 		if (logDescriptorList==null) return;
 		for (int i=0; i<logDescriptorList.size(); i++){
 			traceImmPreCondEvent(logDescriptorList.get(i), missingconditionobject);			
@@ -319,7 +323,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 	 * @param missingconditionobject: events cannot be found due to missing log
 	 */
 	protected void traceImmPreCondEvent(PanoplyLogDescriptor ld,
-			Vector<AnalyzerPreConditionObject> missingconditionobject){
+			Vector<AnalyzerPreConditionWrapperObject> missingconditionobject){
 		for (int i=0; i<ld.getFragmentCount(); i++){
 			PanoplyLogFragmentDescriptor lfd = ld.getFragmentAt(i);
 			traceImmPreCondEvent(lfd, missingconditionobject);
@@ -334,15 +338,44 @@ public class PanoplyLogProcessor extends LogProcessor {
 	 * @param missingconditionobject	: events cannot be found due to missing log
 	 */
 	protected void traceImmPreCondEvent(PanoplyLogFragmentDescriptor lfd,
-			Vector<AnalyzerPreConditionObject> missingconditionobject){
+			Vector<AnalyzerPreConditionWrapperObject> missingconditionobject){
 		EnhancedAnalyzerEventList enhancedeventlist = (EnhancedAnalyzerEventList) lfd.getUserContent();
 		
 		Vector<AnalyzerEvent> eventlst = enhancedeventlist.getEventVector();
 		for (int i=0; i<eventlst.size(); i++){
 			PanoplyAnalyzerEvent pananaevt = (PanoplyAnalyzerEvent) eventlst.get(i); 
 			traceImmediatePreCondEvent(pananaevt,null, missingconditionobject);
+			/*
 			pananaevt.setHierachyDirectPreCondEventWrapperList(
 					AnalyzerPreConditionObject.buildHierachyCond(pananaevt.getDirectPreCondEventWrapperList()));
+					*/
+		}		
+	}
+	
+	public void buildHierachyCondition(){
+		if (logDescriptorList==null) return;
+		for (int i=0; i<logDescriptorList.size(); i++){
+			buildHierachyCondition(logDescriptorList.get(i));			
+		}
+	}
+	
+	protected void buildHierachyCondition(PanoplyLogDescriptor ld){
+		for (int i=0; i<ld.getFragmentCount(); i++){
+			PanoplyLogFragmentDescriptor lfd = ld.getFragmentAt(i);
+			buildHierachyCondition(lfd);
+		}
+	}
+	
+	protected void buildHierachyCondition(PanoplyLogFragmentDescriptor lfd){
+		EnhancedAnalyzerEventList enhancedeventlist = (EnhancedAnalyzerEventList) lfd.getUserContent();
+		
+		Vector<AnalyzerEvent> eventlst = enhancedeventlist.getEventVector();
+		for (int i=0; i<eventlst.size(); i++){
+			PanoplyAnalyzerEvent pananaevt = (PanoplyAnalyzerEvent) eventlst.get(i); 
+			pananaevt.setHierachyDirectPreCondEventWrapperList(
+					AnalyzerPreConditionWrapperObject.buildHierachyCond(pananaevt.getDirectPreCondEventWrapperList()));
+			//pananaevt.setHierachyDirectPostCondEventWrapperList(
+			//		AnalyzerPreConditionObject.buildHierachyCond(pananaevt.getDirectPostCondEventWrapperList()));
 		}		
 	}
 	
@@ -359,9 +392,10 @@ public class PanoplyLogProcessor extends LogProcessor {
 		
 		// kind of breadth-first-search
 		for (;sourceEventList.size()>0;){
+			System.out.println("l;k");
 			for (int i=0; i<sourceEventList.size(); i++){
 				AnalyzerEvent event = sourceEventList.get(i);
-				Vector<AnalyzerPreConditionObject> postCondObjList = event.getDirectPostCondEventWrapperList();
+				Vector<AnalyzerConditionWrapperObject> postCondObjList = event.getDirectPostCondEventWrapperList();
 				testAndSetPreCondLength(postCondObjList, sourceEventList);
 			}	// for		
 
@@ -390,7 +424,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 		for (;endEventList.size()>0;){
 			for (int i=0; i<endEventList.size(); i++){
 				AnalyzerEvent event = endEventList.get(i);
-				Vector<AnalyzerPreConditionObject> preCondObjList = event.getDirectPreCondEventWrapperList();
+				Vector<AnalyzerConditionWrapperObject> preCondObjList = event.getDirectPreCondEventWrapperList();
 				testAndSetPostCondLength(preCondObjList, endEventList);
 			}	// for		
 
@@ -413,13 +447,13 @@ public class PanoplyLogProcessor extends LogProcessor {
 	 * @param sourceEventList
 	 */
 	public static void testAndSetPreCondLength(
-			Vector<AnalyzerPreConditionObject> condEventList,
+			Vector<AnalyzerConditionWrapperObject> condEventList,
 			Vector<AnalyzerEvent> sourceEventList){
 		if ((condEventList==null) || (condEventList.size()==0)) return;
 		 
 		for (int i=0; i<condEventList.size(); i++){
 			// get the postcondition object
-			AnalyzerPreConditionObject wrapperObject = condEventList.get(i);
+			AnalyzerPostConditionWrapperObject wrapperObject = (AnalyzerPostConditionWrapperObject) condEventList.get(i);
 			AnalyzerObject realObject = wrapperObject.getConditionObject();
 			// make sure it is an analyzer event
 			if ((realObject!=null) && (realObject instanceof AnalyzerEvent)){
@@ -442,13 +476,13 @@ public class PanoplyLogProcessor extends LogProcessor {
 	 * @param endEventList
 	 */
 	public static void testAndSetPostCondLength(
-			Vector<AnalyzerPreConditionObject> condEventList,
+			Vector<AnalyzerConditionWrapperObject> condEventList,
 			Vector<AnalyzerEvent> endEventList){
 		if ((condEventList==null) || (condEventList.size()==0)) return;
 		 
 		for (int i=0; i<condEventList.size(); i++){
 			// get the precondition object
-			AnalyzerPreConditionObject wrapperObject = condEventList.get(i);
+			AnalyzerPreConditionWrapperObject wrapperObject = (AnalyzerPreConditionWrapperObject) condEventList.get(i);
 			AnalyzerObject realObject = wrapperObject.getConditionObject();
 			// make sure it is an analyzer event
 			if ((realObject!=null) && (realObject instanceof AnalyzerEvent)){
@@ -472,7 +506,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 	 */
 	public static boolean testAndSetPreCondLength(AnalyzerEvent event){
 		if (event.getPreCondLength()<0){
-			Vector<AnalyzerPreConditionObject> preCondObjList = event.getDirectPreCondEventWrapperList();
+			Vector<AnalyzerConditionWrapperObject> preCondObjList = event.getDirectPreCondEventWrapperList();
 			if (preCondObjList==null) {
 				// i'm the first one in the link since i have to precondition
 				// so set my length to 0
@@ -481,7 +515,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 			}
 			int maxParentLength = 0;
 			for (int i=0; i<preCondObjList.size(); i++){
-				AnalyzerPreConditionObject wrapperObject = preCondObjList.get(i);
+				AnalyzerPreConditionWrapperObject wrapperObject = (AnalyzerPreConditionWrapperObject)preCondObjList.get(i);
 				AnalyzerObject realObject = wrapperObject.getConditionObject();
 				if ((realObject!=null) && (realObject instanceof AnalyzerEvent)){
 					int parentLength = ((AnalyzerEvent) realObject).getPreCondLength();
@@ -508,7 +542,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 	 */
 	public static boolean testAndSetPostCondLength(AnalyzerEvent event){
 		if (event.getPostCondLength()<0){
-			Vector<AnalyzerPreConditionObject> postCondObjList = event.getDirectPostCondEventWrapperList();
+			Vector<AnalyzerConditionWrapperObject> postCondObjList = event.getDirectPostCondEventWrapperList();
 			if (postCondObjList==null) {
 				// i'm the first one in the link since i have to postcondition
 				// so set my length to 0
@@ -517,7 +551,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 			}
 			int maxParentLength = 0;
 			for (int i=0; i<postCondObjList.size(); i++){
-				AnalyzerPreConditionObject wrapperObject = postCondObjList.get(i);
+				AnalyzerPostConditionWrapperObject wrapperObject = (AnalyzerPostConditionWrapperObject) postCondObjList.get(i);
 				AnalyzerObject realObject = wrapperObject.getConditionObject();
 				if ((realObject!=null) && (realObject instanceof AnalyzerEvent)){
 					int parentLength = ((AnalyzerEvent) realObject).getPostCondLength();
@@ -540,13 +574,13 @@ public class PanoplyLogProcessor extends LogProcessor {
 	 * @return
 	 */
 	public static boolean isAllPostCondUpdatedPreCondEventLength(AnalyzerEvent event){
-		Vector<AnalyzerPreConditionObject> postCondObjList = event.getDirectPostCondEventWrapperList();
+		Vector<AnalyzerConditionWrapperObject> postCondObjList = event.getDirectPostCondEventWrapperList();
 		// if no post condition, preconditon calculation is done
 		if ((postCondObjList==null) || (postCondObjList.size()==0)) return true;
 		
 		for (int i=0; i<postCondObjList.size(); i++){
 			// get the postcondition object
-			AnalyzerPreConditionObject wrapperObject = postCondObjList.get(i);
+			AnalyzerPostConditionWrapperObject wrapperObject = (AnalyzerPostConditionWrapperObject) postCondObjList.get(i);
 			AnalyzerObject realObject = wrapperObject.getConditionObject();
 			// make sure it is an analyzer event
 			if ((realObject!=null) && (realObject instanceof AnalyzerEvent)){
@@ -566,13 +600,13 @@ public class PanoplyLogProcessor extends LogProcessor {
 	 * @return
 	 */
 	public static boolean isAllPreCondUpdatedPostCondEventLength(AnalyzerEvent event){
-		Vector<AnalyzerPreConditionObject> preCondObjList = event.getDirectPreCondEventWrapperList();
+		Vector<AnalyzerConditionWrapperObject> preCondObjList = event.getDirectPreCondEventWrapperList();
 		// if no pre condition, return true;
 		if ((preCondObjList==null) || (preCondObjList.size()==0)) return true;
 		
 		for (int i=0; i<preCondObjList.size(); i++){
 			// get the postcondition object
-			AnalyzerPreConditionObject wrapperObject = preCondObjList.get(i);
+			AnalyzerPreConditionWrapperObject wrapperObject = (AnalyzerPreConditionWrapperObject) preCondObjList.get(i);
 			AnalyzerObject realObject = wrapperObject.getConditionObject();
 			// make sure it is an analyzer event
 			if ((realObject!=null) && (realObject instanceof AnalyzerEvent)){
@@ -714,11 +748,11 @@ public class PanoplyLogProcessor extends LogProcessor {
 	 */
 	public static void getAllIndirectPostCondEvent(AnalyzerEvent anaevent, 
 			Vector<AnalyzerEvent> indirectpostcondeventlst){
-		Vector<AnalyzerPreConditionObject> directpostcondeventlst = anaevent.getDirectPostCondEventWrapperList();
+		Vector<AnalyzerConditionWrapperObject> directpostcondeventlst = anaevent.getDirectPostCondEventWrapperList();
 		if ((directpostcondeventlst==null) || (directpostcondeventlst.size()==0)) return;
 		
 		for (int i=0; i<directpostcondeventlst.size(); i++){
-			AnalyzerPreConditionObject postcondwrapper = directpostcondeventlst.get(i);
+			AnalyzerPostConditionWrapperObject postcondwrapper = (AnalyzerPostConditionWrapperObject)directpostcondeventlst.get(i);
 			AnalyzerObject postcondobj = postcondwrapper.getConditionObject();
 			if ((postcondobj==null) || !(postcondobj instanceof AnalyzerEvent)) continue;
 			if (indirectpostcondeventlst.contains(postcondobj)) continue;

@@ -65,12 +65,12 @@ public class EventTracePanel extends EventTreePanel{
 			// else if trace postcond then check if contained postcond
 			if ((isprecond && causedanaevent.isContainedAnyDirectPreCondEvent())  ||
 					(!isprecond && causedanaevent.isContainedAnyDirectPostCondEvent())){
-				Vector<AnalyzerPreConditionObject> condlst;
+				Vector<AnalyzerConditionWrapperObject> condlst;
 				if (isprecond) condlst = causedanaevent.getDirectPreCondEventWrapperList();
 				else condlst = causedanaevent.getDirectPostCondEventWrapperList();
 				
 				for (int i=0; i<condlst.size(); i++){
-					AnalyzerPreConditionObject condobj = condlst.get(i);
+					AnalyzerConditionWrapperObject condobj = condlst.get(i);
 					if (condobj==null) continue;  // should not happen though
 					AnalyzerObject realcondobj = condobj.getConditionObject();
 					if (realcondobj==null){

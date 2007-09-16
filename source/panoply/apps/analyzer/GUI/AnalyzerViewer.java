@@ -254,7 +254,7 @@ public class AnalyzerViewer extends JDialog {
 		}
 		
 		if (!logProcessor.isTraceAllDone()){ 
-			Vector<AnalyzerPreConditionObject> missingconditionobject = new Vector<AnalyzerPreConditionObject>();
+			Vector<AnalyzerPreConditionWrapperObject> missingconditionobject = new Vector<AnalyzerPreConditionWrapperObject>();
 			Vector<PanoplyAnalyzerEvent> conditioneventlst = logProcessor.tracePreCondEvent(
 					anaevent, 
 					PanoplyLogProcessor.UNBOUND_DEPTH_LEVEL_SEARCH, 
@@ -305,11 +305,17 @@ public class AnalyzerViewer extends JDialog {
 	 * 
 	 */
 	public void traceAllEvent(){
-		Vector<AnalyzerPreConditionObject> missingconditionobject = new Vector<AnalyzerPreConditionObject>();
+		Vector<AnalyzerPreConditionWrapperObject> missingconditionobject = new Vector<AnalyzerPreConditionWrapperObject>();
 		
+		System.out.println("1");
 		logProcessor.traceImmPreCondEvent(missingconditionobject);
+		System.out.println("2");
 		logProcessor.updatePreCondEventCausalLength();		
-		logProcessor.updatePostCondEventCausalLength();		
+		System.out.println("3");
+		logProcessor.updatePostCondEventCausalLength();	
+		System.out.println("4");	
+		logProcessor.buildHierachyCondition();
+		System.out.println("5");
 		
 		if (missingconditionobject.size()>0){
 			printlnStatus("** Missing these condition object:");

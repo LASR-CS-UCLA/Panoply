@@ -53,7 +53,7 @@ public class SearchEventDetailPanel extends EventDetailPanel implements ActionLi
 	public void addPreCondition(){
 		try {
 			// get the component list of a precondition object
-			Vector<ComponentIndices> compindices = AnalyzerPreConditionObject.getComponentIndices(JTextField.class);
+			Vector<ComponentIndices> compindices = AnalyzerPreConditionWrapperObject.getComponentIndices(JTextField.class);
 			// create the precondition component
 			ComponentIndices comp = new ComponentIndices(AnalyzerEvent.PRECONDITION_COMPONENT_IDX, compindices);
 			preconditionComponentList.add(comp);

@@ -53,6 +53,7 @@ public class EventInstancePanel extends EventTreePanel{
 			updateEventInstanceTreeByDescriptor(logDescriptorList, mask);
 			break;
 		case AnalyzerEventMask.SORT_OPTION_PRECOND_LEN:
+		case AnalyzerEventMask.SORT_OPTION_POSTCOND_LEN:
 			updateEventInstanceTreeByCausalLength(logDescriptorList, mask, sortOption);
 			break;
 		}

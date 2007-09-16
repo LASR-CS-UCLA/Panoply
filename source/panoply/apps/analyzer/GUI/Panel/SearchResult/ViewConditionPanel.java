@@ -22,14 +22,14 @@ public class ViewConditionPanel extends EventTreePanel{
 	public void updateEventInstanceTree(AnalyzerEvent anaevent,
 			int direction){
 
-		Vector<AnalyzerPreConditionObject> conditionlst = null;
+		Vector<AnalyzerConditionWrapperObject> conditionlst = null;
 		
 		switch (direction){
 		case SelectedEventPanel.DIRECTION_COMBO_BACKWARD:
 			conditionlst = anaevent.getHierachyDirectPreCondEventWrapperList();
 			break;
 		case SelectedEventPanel.DIRECTION_COMBO_FORWARD:
-			conditionlst = anaevent.getDirectPostCondEventWrapperList();
+			conditionlst = anaevent.getHierachyDirectPostCondEventWrapperList();
 			break;
 		}
 		
@@ -51,7 +51,7 @@ public class ViewConditionPanel extends EventTreePanel{
 		treeModel.reload();
 	}
 	
-	public DefaultMutableTreeNode createNode(AnalyzerPreConditionObject conditionWrapper,
+	public DefaultMutableTreeNode createNode(AnalyzerConditionWrapperObject conditionWrapper,
 			DefaultTreeModel treeModel){
 		DefaultMutableTreeNode curnode = new DefaultMutableTreeNode();
 		AnalyzerObject realConditionObject = conditionWrapper.getConditionObject(); 
@@ -61,7 +61,7 @@ public class ViewConditionPanel extends EventTreePanel{
 			curnode.setUserObject(new ToStringWrapper("Missing condition - " + conditionWrapper.toLogString(), null));
 		}
 		
-		Vector<AnalyzerPreConditionObject> lowerlevelcondlst = conditionWrapper.getLowerLevelConditionList();
+		Vector<AnalyzerConditionWrapperObject> lowerlevelcondlst = conditionWrapper.getLowerLevelConditionList();
 		if ((lowerlevelcondlst==null) || (lowerlevelcondlst.size()==0)) return curnode;
 		
 		for (int i=0; i<lowerlevelcondlst.size(); i++){

@@ -7,18 +7,18 @@ import javax.swing.*;
 import analyzer.event.AnalyzerEvent;
 import analyzer.event.EventParsingException;
 
-
 /**
  * @author Nam Nguyen
  * 
- * This wrapper object specify the precondition object that cause a certain event to happen
- * The state of the precondition is regarding at the time the causality occurs
+ * This wrapper object specify the condition object that cause a certain event to happen
+ * The state of the condition is recorded at the time the causality occurs
  * 
  * This contain the link to the real condition object by accessing 
  * member method getConditionObject()
  *
  */
-public class AnalyzerPreConditionObject implements AnalyzerObject{
+
+public abstract class AnalyzerConditionWrapperObject implements AnalyzerObject{
 	
 	/*
 	 * CONSTANTS
@@ -36,28 +36,31 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 	// never get the state directly from this conditionObject 
 	// since the state may vary over time, please use the variable "state" below
 	AnalyzerObject conditionObject = null;		
-	AnalyzerObjectState state = null;								// the state of the above conditionobject when the causality occurs
-	Vector<AnalyzerPreConditionObject> lowerLevelConditionList = null;	// lower condition mean lower-level protocol
+	AnalyzerObjectState conditionState = null;								// the state of the above conditionobject when the causality occurs
+	Vector<AnalyzerConditionWrapperObject> lowerLevelConditionList = null;	// lower condition mean lower-level protocol
 
-	public AnalyzerPreConditionObject (AnalyzerObject conditionobj, AnalyzerObjectState astate, 
-			Vector<AnalyzerPreConditionObject> lowerlevelconditionlst){
+	public AnalyzerConditionWrapperObject (AnalyzerObject conditionobj, 
+			AnalyzerObjectState conditionstate, 
+			Vector<AnalyzerConditionWrapperObject> lowerlevelconditionlst){
 		conditionObject = conditionobj;
-		state = astate;
+		conditionState = conditionstate;
 		lowerLevelConditionList = lowerlevelconditionlst;
 	}
 	
-	public AnalyzerPreConditionObject (AnalyzerObject conditionobj, AnalyzerObjectState astate){
-		this(conditionobj, astate, null);
+	public AnalyzerConditionWrapperObject (AnalyzerObject conditionobj, 
+			AnalyzerObjectState conditionstate){
+		this(conditionobj, conditionstate, null);
 	}
 	
-	public AnalyzerPreConditionObject (AnalyzerObject conditionobj){
+	public AnalyzerConditionWrapperObject (AnalyzerObject conditionobj){
 		this(conditionobj, conditionobj.getAnalyzerObjectState());
 	}
 	
-	public AnalyzerPreConditionObject (AnalyzerObject conditionobj, AnalyzerPreConditionObject alowerlevelcondition){		
+	public AnalyzerConditionWrapperObject (AnalyzerObject conditionobj, 
+			AnalyzerConditionWrapperObject lowerlevelcondition){		
 		this(conditionobj);
-		lowerLevelConditionList = new Vector<AnalyzerPreConditionObject>();
-		lowerLevelConditionList.add(alowerlevelcondition);
+		lowerLevelConditionList = new Vector<AnalyzerConditionWrapperObject>();
+		lowerLevelConditionList.add(lowerlevelcondition);
 	}
 	
 	public AnalyzerObject getConditionObject(){
@@ -68,7 +71,7 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 		conditionObject = obj;
 	}
 	
-	public Vector<AnalyzerPreConditionObject> getLowerLevelConditionList(){
+	public Vector<AnalyzerConditionWrapperObject> getLowerLevelConditionList(){
 		return lowerLevelConditionList;
 	}
 	
@@ -108,14 +111,14 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 	 * 
 	 */
 	public AnalyzerObjectState getAnalyzerObjectState(){
-		return state;
+		return conditionState;
 	}
 	
 	/* (non-Javadoc)
 	 * @see analyzer.AnalyzerObject#setAnalyzerObjectState(analyzer.AnalyzerObjectState)
 	 */
-	public void setAnalyzerObjectState(AnalyzerObjectState newState){
-		state = newState;
+	public void setAnalyzerObjectState(AnalyzerObjectState newConditionState){
+		conditionState = newConditionState;
 	}
 	
 	/* (non-Javadoc)
@@ -145,40 +148,6 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 		return comps;
 	}
 	
-	public static AnalyzerPreConditionObject getConditionObjectFromComponentIndices(
-			Vector<ComponentIndices> compindices){
-		String objid = null;
-		String objtyp = null;
-		AnalyzerObjectState objstate = null;
-		for (int i=0; i<compindices.size(); i++){
-			ComponentIndices comp = compindices.get(i);
-			switch (comp.getIndex()){
-			case COND_OBJ_ID_COMPONENT_IDX:
-				Object[] pairvalues = (Object[]) comp.getValue(); 
-				if (pairvalues[1] instanceof JTextField){
-					objid = ((JTextField) pairvalues[1]).getText();
-					if ((objid!=null) && objid.isEmpty()) objid = null;
-				}
-				break;
-			case COND_OBJ_TYPE_COMPONENT_IDX:
-				pairvalues = (Object[]) comp.getValue(); 
-				if (pairvalues[1] instanceof JTextField){
-					objtyp = ((JTextField) pairvalues[1]).getText();
-					if ((objtyp!=null) && objtyp.isEmpty()) objtyp = null;
-				}
-				break;
-			case COND_OBJ_STATE_COMPONENT_IDX: 
-				objstate = AnalyzerObjectState.createObjectStateFromComponentIndices(
-						(Vector<ComponentIndices>) comp.getValue());
-				break;
-			}
-		}	// for
-		
-		if ((objid==null) && (objtyp==null) && (objstate==null)) return null;		
-		return  new AnalyzerPreConditionObject(
-				new DefaultStatelessAnalyzerObject(objid, AnalyzerObjectType.parseObjectType(objtyp)), objstate);		
-	}
-	
 	public static Vector<ComponentIndices> getComponentIndices(Class guiclass) 
 			throws InstantiationException, IllegalAccessException{
 		Vector<ComponentIndices> comps = new Vector<ComponentIndices>(3);
@@ -201,15 +170,15 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 	 * Check if the values in this condition match the condition precondobj
 	 * Usually this condition contains the values to be search for (from GUI)
 	 * 
-	 * @param precondobj:		the condition to compared with (usually the real condition from the Log)
+	 * @param conditionWrapperObject:		the condition to compared with (usually the real condition from the Log)
 	 * @return
 	 */
-	public boolean subMatch(AnalyzerPreConditionObject precondobj){
-		if (precondobj==null) return false;
+	public boolean subMatch(AnalyzerConditionWrapperObject conditionWrapperObject){
+		if (conditionWrapperObject==null) return false;
 		
-		if (!DefaultStatelessAnalyzerObject.subMatch(conditionObject, precondobj.getConditionObject())) return false;
-		if (state==null) return true;
-		return state.subMatch(precondobj.getAnalyzerObjectState());	
+		if (!DefaultStatelessAnalyzerObject.subMatch(conditionObject, conditionWrapperObject.getConditionObject())) return false;
+		if (conditionState==null) return true;
+		return conditionState.subMatch(conditionWrapperObject.getAnalyzerObjectState());
 	}
 	
 	/**
@@ -219,23 +188,27 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 	 * @param condition2:	the condition to compare with
 	 * @return
 	 */
+	/*
 	public boolean isMatch(AnalyzerPreConditionObject condition2){
 		if (condition2==null) return false;
 		if (state==null) return false;
 		return (state.isMatch(condition2.getAnalyzerObjectState()));
 	}
+	*/
+	public abstract boolean isMatch(AnalyzerConditionWrapperObject conditionWrapperObject);
+	
 	
 	/**
-	 * Check if this condition is a sub condition of condition2 
+	 * Check if this condition is a sub condition of conditionWrapperObject 
 	 * A cond 1 is a subcond of condition 2 when condition 1 is a lowerer-level protocol of condition 2
 	 * (reverse of state)
 	 * 
-	 * @param state2:	the state to compare with
+	 * @param conditionWrapperObject:	the state to compare with
 	 * @return
 	 */
-	public boolean isSubConditionOf(AnalyzerPreConditionObject condition2){
-		if ((condition2==null) || (condition2.getAnalyzerObjectState()==null)) return false; 
-		return condition2.getAnalyzerObjectState().isSubStateOf(getAnalyzerObjectState());
+	public boolean isSubConditionOf(AnalyzerConditionWrapperObject conditionWrapperObject){
+		if ((conditionWrapperObject==null) || (conditionWrapperObject.getAnalyzerObjectState()==null)) return false; 
+		return conditionWrapperObject.getAnalyzerObjectState().isSubStateOf(getAnalyzerObjectState());
 	} 
 	
 	/**
@@ -245,64 +218,64 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 	 * @param flatCondLst
 	 * @return
 	 */
-	public static Vector<AnalyzerPreConditionObject> buildHierachyCond(
-			Vector<AnalyzerPreConditionObject> flatCondLst){
-		Vector<AnalyzerPreConditionObject> hierachyPreCondLst = new Vector<AnalyzerPreConditionObject>();
+	public static Vector<AnalyzerConditionWrapperObject> buildHierachyCond(
+			Vector<AnalyzerConditionWrapperObject> flatCondLst){
+		Vector<AnalyzerConditionWrapperObject> hierachyCondLst = new Vector<AnalyzerConditionWrapperObject>();
 		for (int i=0; i<flatCondLst.size(); i++){
-			AnalyzerPreConditionObject newcond = flatCondLst.get(i);
-			merge(hierachyPreCondLst, newcond);
+			AnalyzerConditionWrapperObject newcond = flatCondLst.get(i);
+			merge(hierachyCondLst, newcond);
 		}
-		return hierachyPreCondLst;
+		return hierachyCondLst;
 	}
 	
-	public static void merge(Vector<AnalyzerPreConditionObject> hierachyPreCondLst,
-			AnalyzerPreConditionObject newcond){
+	public static void merge(Vector<AnalyzerConditionWrapperObject> hierachyCondLst,
+			AnalyzerConditionWrapperObject newcond){
 		if (newcond==null) return;
-		if (hierachyPreCondLst==null){
+		if (hierachyCondLst==null){
 			System.out.println("A NULL hierachyPreCondLst passed.  Please contact NAM NGUYEN");
 			Thread.dumpStack();
 			System.exit(0);
 		}
-		if (hierachyPreCondLst.size()==0){
-			hierachyPreCondLst.add(newcond);
+		if (hierachyCondLst.size()==0){
+			hierachyCondLst.add(newcond);
 			return;
 		}
 		
 		// check if the new condition the sub condition
-		for (int i=0; i<hierachyPreCondLst.size(); i++){
-			AnalyzerPreConditionObject existingcond = hierachyPreCondLst.get(i);
+		for (int i=0; i<hierachyCondLst.size(); i++){
+			AnalyzerConditionWrapperObject existingcond = hierachyCondLst.get(i);
 			if (newcond.isSubConditionOf(existingcond)){
-				existingcond.mergeWithSubCondition(hierachyPreCondLst, newcond);
+				existingcond.mergeWithSubCondition(hierachyCondLst, newcond);
 				return;
 			}
 		}
 
 		// check if the new condition the super condition
 		boolean supercond = false;
-		for (int i=0; i<hierachyPreCondLst.size(); i++){
-			AnalyzerPreConditionObject existingcond = hierachyPreCondLst.get(i);
+		for (int i=0; i<hierachyCondLst.size(); i++){
+			AnalyzerConditionWrapperObject existingcond = hierachyCondLst.get(i);
 			if (existingcond.isSubConditionOf(newcond)){
 				newcond.mergeWithSubCondition(null, existingcond);
 				if (supercond){
-					hierachyPreCondLst.remove(i);
+					hierachyCondLst.remove(i);
 					i--;
 				} else{
-					hierachyPreCondLst.set(i, newcond);
+					hierachyCondLst.set(i, newcond);
 					supercond = true;
 				}
 			}			
 		}
 		
 		if (supercond) return;
-		hierachyPreCondLst.add(newcond);		
+		hierachyCondLst.add(newcond);		
 	}
 	
 	public void mergeWithSubCondition(
-			Vector<AnalyzerPreConditionObject> condlst,
-			AnalyzerPreConditionObject subcondition){
+			Vector<AnalyzerConditionWrapperObject> condlst,
+			AnalyzerConditionWrapperObject subcondition){
 		// check for duplicate
 		if (isMatch(subcondition)){
-			// this is is an empty precondition, update it with the new subcondition
+			// check if this is is an empty precondition, update it with the new subcondition
 			if (conditionObject==null) conditionObject=subcondition.getConditionObject();
 			else{
 				System.out.println("WARNING: duplicate condition add");
@@ -315,7 +288,7 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 		}
 		AnalyzerObjectState astate = subcondition.getAnalyzerObjectState();
 		AnalyzerObjectState nextstate = null;
-		while (!astate.isMatch(state)){
+		while (!astate.isMatch(conditionState)){
 			nextstate = astate;
 			astate = astate.getSubState();			
 		}
@@ -324,66 +297,31 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 			System.exit(0);
 		}
 		if (lowerLevelConditionList==null){
-			lowerLevelConditionList = new Vector<AnalyzerPreConditionObject>();
+			lowerLevelConditionList = new Vector<AnalyzerConditionWrapperObject>();
 		}
 		for (int i=0; i<lowerLevelConditionList.size(); i++){
-			AnalyzerPreConditionObject existingsubcond = lowerLevelConditionList.get(i);
+			AnalyzerConditionWrapperObject existingsubcond = lowerLevelConditionList.get(i);
 			if (existingsubcond.getAnalyzerObjectState().isMatch(nextstate)){				
 				existingsubcond.mergeWithSubCondition(lowerLevelConditionList, subcondition);
 				return;
 			}
 		}
-		AnalyzerPreConditionObject newprecond = new AnalyzerPreConditionObject(null, nextstate, null);
+		AnalyzerConditionWrapperObject newprecond = null;
+		if (subcondition instanceof AnalyzerPreConditionWrapperObject){
+			newprecond = new AnalyzerPreConditionWrapperObject(null, nextstate, null);
+		} else if (subcondition instanceof AnalyzerPostConditionWrapperObject){
+			newprecond = new AnalyzerPostConditionWrapperObject(null, nextstate, null);
+		}
 		newprecond.mergeWithSubCondition(lowerLevelConditionList, subcondition);
 		lowerLevelConditionList.add(newprecond);
 	}
-	
-	/*
-	public static Vector<AnalyzerPreConditionObject> mergePreConditionObject(
-			Vector<AnalyzerPreConditionObject> currentlist, AnalyzerPreConditionObject newcondobj){
-		if (newcondobj==null) return null;
-		if (currentlist==null){
-			currentlist=new Vector<AnalyzerPreConditionObject>();			
-		}
-		if (currentlist.size()==0){
-			currentlist.add(newcondobj);
-			return currentlist;
-		}
-		
-		// check if the new condition is the super condition
-		if (currentlist.get(0).isSubConditionOf(newcondobj)){
-			// already added yet?
-			if (currentlist.get(0).isMatch(newcondobj)) return currentlist;
-			
-
-			System.out.println("Should not go in here");
-			Thread.dumpStack();
-			System.exit(1);			
-		} else{
-			// check if the new condition is the sub condition
-			for (int i=0; i<directPreCondEventWrapperList.size(); i++){
-				AnalyzerPreConditionObject existingCond = directPreCondEventWrapperList.get(i); 
-				// already added yet?
-				if (existingCond.isMatch(precondwrapper)) return;
-				if (precondwrapper.isSubConditionOf(existingCond)){
-
-					System.out.println("Should not go in here");
-					Thread.dumpStack();
-					System.exit(1);
-					
-					return;
-				}
-			}
-			directPreCondEventWrapperList.add(precondwrapper);
-		}
-	}
-	*/
 	
 	/**
 	 * @param st: String Tokenizer with preset seperator
 	 * @return AnalyzerPreConditionObject (never NULL)
 	 * @throws EventParsingException
-	 */
+	 */ 
+	/*
 	public static AnalyzerPreConditionObject parse(StringTokenizer st,
 			HashMap<String,AnalyzerObject> analyzerobjmap)
 				throws EventParsingException{
@@ -412,6 +350,7 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 		}
 		throw new EventParsingException(EventParsingException.CLOSE_TAG_EXPECT); 
 	}
+	*/
 
 	/*
 	 * 
@@ -430,10 +369,10 @@ public class AnalyzerPreConditionObject implements AnalyzerObject{
 		sb.append(conditionObject.getAnalyzerObjectID());
 		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
 		
-		if (state!=null) {
+		if (conditionState!=null) {
 			sb.append(AnalyzerEvent.STATE_OPEN_TAG);
 			sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
-			sb.append(state.toLogString());
+			sb.append(conditionState.toLogString());
 		}
 		
 		if ((lowerLevelConditionList!=null) && (lowerLevelConditionList.size()>0)){
