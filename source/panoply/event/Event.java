@@ -113,6 +113,19 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
 	}
 	
 	/* (non-Javadoc)
+	 * @see analyzer.AnalyzerObject#getAttribute()
+	 */
+	public String getAnalyzerObjectAttribute(){
+		return null;
+	}
+	
+	/* (non-Javadoc)
+	 * @see analyzer.AnalyzerObject#setAttribute(java.lang.String)
+	 */
+	public void setAnalyzerObjectAttribute(String newattr){
+	}
+	
+	/* (non-Javadoc)
 	 * @see analyzer.AnalyzerObject#isObjectStateAllowed()
 	 */
 	public boolean isObjectStateAllowed() {

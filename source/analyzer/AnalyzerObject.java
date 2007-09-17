@@ -26,4 +26,7 @@ public interface AnalyzerObject {
 	public AnalyzerObjectState getAnalyzerObjectState();
 	public void setAnalyzerObjectState(AnalyzerObjectState newstate);
 	public String getDisplayTitle();
+	
+	public String getAnalyzerObjectAttribute();
+	public void setAnalyzerObjectAttribute(String attribute);
 }

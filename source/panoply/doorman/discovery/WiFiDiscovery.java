@@ -11,7 +11,6 @@ import org.placelab.spotter.WiFiSpotter;
 
 import panoply.doorman.*;
 import panoply.event.*;
-import panoply.event.EventType;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
 import panoply.event.EventSender;
@@ -70,6 +69,19 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface, Anal
 	
 	public AnalyzerObjectType getAnalyzerObjectType(){
 		return objectType;
+	}
+	
+	/* (non-Javadoc)
+	 * @see analyzer.AnalyzerObject#getAttribute()
+	 */
+	public String getAnalyzerObjectAttribute(){
+		return null;
+	}
+	
+	/* (non-Javadoc)
+	 * @see analyzer.AnalyzerObject#setAttribute(java.lang.String)
+	 */
+	public void setAnalyzerObjectAttribute(String newattr){
 	}
 
 	/* (non-Javadoc)

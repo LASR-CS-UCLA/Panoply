@@ -34,12 +34,16 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	public final static String EVENT_TIMESTAMP_TAG = "ets";
 	public final static String EVENT_PRODUCER_TAG = "ep";
 	public final static String EVENT_PRODUCER_TYPE_TAG = "ept";
+	public final static String EVENT_PRODUCER_ATTR_TAG = "epa";
 	public final static String EVENT_SENDER_TAG = "es";
 	public final static String EVENT_SENDER_TYPE_TAG = "est";
+	public final static String EVENT_SENDER_ATTR_TAG = "esa";
 	public final static String EVENT_RECEIVER_TAG = "er";
 	public final static String EVENT_RECEIVER_TYPE_TAG = "ert";
+	public final static String EVENT_RECEIVER_ATTR_TAG = "era";
 	public final static String EVENT_FINAL_RECEIVER_TAG = "efr";
 	public final static String EVENT_FINAL_RECEIVER_TYPE_TAG = "efrt";
+	public final static String EVENT_FINAL_RECEIVER_ATTR_TAG = "efra";
 	public final static String EVENT_STATUS_TAG = "estat";
 	public final static String ANALYZER_EVENT_TYPE_TAG = "aet";
 	public final static String USER_DEF_ID_TAG = "udid";
@@ -543,6 +547,19 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	public AnalyzerObjectType getAnalyzerObjectType(){
 		return analyzerEventType;
 	}
+	
+	/* (non-Javadoc)
+	 * @see analyzer.AnalyzerObject#getAttribute()
+	 */
+	public String getAnalyzerObjectAttribute(){
+		return null;
+	}
+	
+	/* (non-Javadoc)
+	 * @see analyzer.AnalyzerObject#setAttribute(java.lang.String)
+	 */
+	public void setAnalyzerObjectAttribute(String newattr){
+	}
 
 	/* (non-Javadoc)
 	 * @see analyzer.AnalyzerObject#isObjectStateAllowed()
@@ -973,13 +990,13 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		
 		// print the producer, sender, receiver, and final receiver and their type
 		String tmpstr = null;
-		tmpstr = toLogString(eventProducer, EVENT_PRODUCER_TAG, EVENT_PRODUCER_TYPE_TAG, EVENT_SEPERATOR_TOKEN);
+		tmpstr = toLogString(eventProducer, EVENT_PRODUCER_TAG, EVENT_PRODUCER_TYPE_TAG, EVENT_PRODUCER_ATTR_TAG, EVENT_SEPERATOR_TOKEN);
 		if (tmpstr!=null) sb.append(tmpstr);
-		tmpstr = toLogString(eventSender, EVENT_SENDER_TAG, EVENT_SENDER_TYPE_TAG, EVENT_SEPERATOR_TOKEN);
+		tmpstr = toLogString(eventSender, EVENT_SENDER_TAG, EVENT_SENDER_TYPE_TAG, EVENT_SENDER_ATTR_TAG, EVENT_SEPERATOR_TOKEN);
 		if (tmpstr!=null) sb.append(tmpstr);		
-		tmpstr = toLogString(eventReceiver, EVENT_RECEIVER_TAG, EVENT_RECEIVER_TYPE_TAG, EVENT_SEPERATOR_TOKEN);
+		tmpstr = toLogString(eventReceiver, EVENT_RECEIVER_TAG, EVENT_RECEIVER_TYPE_TAG, EVENT_RECEIVER_ATTR_TAG, EVENT_SEPERATOR_TOKEN);
 		if (tmpstr!=null) sb.append(tmpstr);
-		tmpstr = toLogString(eventFinalReceiver, EVENT_FINAL_RECEIVER_TAG, EVENT_FINAL_RECEIVER_TYPE_TAG, EVENT_SEPERATOR_TOKEN);
+		tmpstr = toLogString(eventFinalReceiver, EVENT_FINAL_RECEIVER_TAG, EVENT_FINAL_RECEIVER_TYPE_TAG, EVENT_FINAL_RECEIVER_ATTR_TAG, EVENT_SEPERATOR_TOKEN);
 		if (tmpstr!=null) sb.append(tmpstr);
 				
 		sb.append(EVENT_STATUS_TAG);
@@ -1065,7 +1082,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	
 	// print an AnalyzerObject to writer with its ID and its type
 	protected String toLogString (AnalyzerObject obj, 
-			String idTag, String typeTag, String seperatorToken){
+			String idTag, String typeTag, String attrTag, String seperatorToken){
 		if (obj==null) return null;
 		StringBuilder sb = new StringBuilder();
 		
@@ -1081,6 +1098,12 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 			sb.append(obj.getAnalyzerObjectType());
 			sb.append(seperatorToken);
 		}
+		if (obj.getAnalyzerObjectAttribute()!=null) {
+			sb.append(attrTag);
+			sb.append(seperatorToken);
+			sb.append(obj.getAnalyzerObjectAttribute());
+			sb.append(seperatorToken);
+		}		
 		return sb.toString();
 	}
 	
@@ -1173,6 +1196,10 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 			if (eventProducer==null) eventProducer = new DefaultStatelessAnalyzerObject();
 			((DefaultStatelessAnalyzerObject) eventProducer).setAnalyzerObjectType(AnalyzerObjectType.parseObjectType(st));
 			return true;
+		} else if (EVENT_PRODUCER_ATTR_TAG.equals(tagName)){
+			if (eventProducer==null) eventProducer = new DefaultStatelessAnalyzerObject();
+			((DefaultStatelessAnalyzerObject) eventProducer).setAnalyzerObjectAttribute(parseString(st));
+			return true;
 		} else if (EVENT_SENDER_TAG.equals(tagName)){
 			if (eventSender==null) eventSender = new DefaultStatelessAnalyzerObject();
 			((DefaultStatelessAnalyzerObject) eventSender).setAnalyzerObjectID(parseString(st));
@@ -1180,6 +1207,10 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		} else if (EVENT_SENDER_TYPE_TAG.equals(tagName)){
 			if (eventSender==null) eventSender = new DefaultStatelessAnalyzerObject();
 			((DefaultStatelessAnalyzerObject) eventSender).setAnalyzerObjectType(AnalyzerObjectType.parseObjectType(st));
+			return true;
+		} else if (EVENT_SENDER_ATTR_TAG.equals(tagName)){
+			if (eventSender==null) eventSender = new DefaultStatelessAnalyzerObject();
+			((DefaultStatelessAnalyzerObject) eventSender).setAnalyzerObjectAttribute(parseString(st));
 			return true;
 		} else if (EVENT_RECEIVER_TAG.equals(tagName)){
 			if (eventReceiver==null) eventReceiver = new DefaultStatelessAnalyzerObject();
@@ -1189,6 +1220,10 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 			if (eventReceiver==null) eventReceiver = new DefaultStatelessAnalyzerObject();
 			((DefaultStatelessAnalyzerObject) eventReceiver).setAnalyzerObjectType(AnalyzerObjectType.parseObjectType(st));
 			return true;
+		} else if (EVENT_RECEIVER_ATTR_TAG.equals(tagName)){
+			if (eventReceiver==null) eventReceiver = new DefaultStatelessAnalyzerObject();
+			((DefaultStatelessAnalyzerObject) eventReceiver).setAnalyzerObjectAttribute(parseString(st));
+			return true;
 		} else if (EVENT_FINAL_RECEIVER_TAG.equals(tagName)){
 			if (eventFinalReceiver==null) eventFinalReceiver = new DefaultStatelessAnalyzerObject();
 			((DefaultStatelessAnalyzerObject) eventFinalReceiver).setAnalyzerObjectID(parseString(st));
@@ -1196,6 +1231,10 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		} else if (EVENT_FINAL_RECEIVER_TYPE_TAG.equals(tagName)){
 			if (eventFinalReceiver==null) eventFinalReceiver = new DefaultStatelessAnalyzerObject();
 			((DefaultStatelessAnalyzerObject) eventFinalReceiver).setAnalyzerObjectType(AnalyzerObjectType.parseObjectType(st));
+			return true;
+		} else if (EVENT_FINAL_RECEIVER_ATTR_TAG.equals(tagName)){
+			if (eventFinalReceiver==null) eventFinalReceiver = new DefaultStatelessAnalyzerObject();
+			((DefaultStatelessAnalyzerObject) eventFinalReceiver).setAnalyzerObjectAttribute(parseString(st));
 			return true;
 		} else if (EVENT_STATUS_TAG.equals(tagName)){
 			eventStatus = parseInt (st);

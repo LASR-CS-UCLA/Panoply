@@ -457,7 +457,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                         	outEvt.addObjectStateLayer();		// preparing to go down protocol layer
                         }
                         DirectedEvent de =  new DirectedEvent(outEvt,returnPath);
-                        sendMyEvent(de, evt);
+                        sendMyEvent(de);
                         int pos = 0;
                         for(int i=0;i<numEvents;i++)
                         {

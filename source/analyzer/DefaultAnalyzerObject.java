@@ -22,6 +22,7 @@ public class DefaultAnalyzerObject implements AnalyzerObject, Serializable{
     // Watch out for loop
     AnalyzerObjectState analyzerObjectState = null;
     boolean allowObjectState = false;
+    String analyzerObjectAttribute = null;
 	
 	public DefaultAnalyzerObject(){
 		uniqueIDString = (new java.rmi.dgc.VMID()).toString();
@@ -88,6 +89,20 @@ public class DefaultAnalyzerObject implements AnalyzerObject, Serializable{
 			setAnalyzerObjectType(new AnalyzerObjectType(this.getClass().getCanonicalName()));
 		}
 		return objectType;
+	}
+	
+	/* (non-Javadoc)
+	 * @see analyzer.AnalyzerObject#getAttribute()
+	 */
+	public String getAnalyzerObjectAttribute(){
+		return analyzerObjectAttribute;
+	}
+	
+	/* (non-Javadoc)
+	 * @see analyzer.AnalyzerObject#setAttribute(java.lang.String)
+	 */
+	public void setAnalyzerObjectAttribute(String newattr){
+		analyzerObjectAttribute = newattr;
 	}
 	
 	public void setObjectStateAllowed(boolean allowobjectstate){

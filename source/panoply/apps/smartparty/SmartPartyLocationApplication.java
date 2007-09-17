@@ -511,6 +511,11 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		}
 		
 		public synchronized void handleMediaSearchResponse(Event mediaSearchResponse) {
+			
+			//add the suggestions
+			//we don't handle REQUESTs
+			if(mediaSearchResponse.getSubTypeVal() !=EventSubType.RESPONSE) return;
+			
 			if (PanoplyLogger.on){
 				// lower level causal
 				AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(mediaSearchResponse);				
@@ -518,10 +523,6 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				// precondwrapper = new AnalyzerPreConditionObject(mediaSearchResponse, precondwrapper);
 				PanoplyLogger.logPanoplyEventProcessing(mediaSearchResponse, this, precondwrapper);
 			}
-			
-			//add the suggestions
-			//we don't handle REQUESTs
-			if(mediaSearchResponse.getSubTypeVal() !=EventSubType.RESPONSE) return;
 				
             Object atch = mediaSearchResponse.getAttachment();
             if(atch instanceof String){
@@ -894,7 +895,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		}
 }
 
-class AudioCachingThread implements Runnable {
+class AudioCachingThread extends DefaultAnalyzerObject implements Runnable {
 	SmartPartyLocationApplication spla;
 	String filename;
 	boolean first;
@@ -905,6 +906,7 @@ class AudioCachingThread implements Runnable {
 		this.filename = filename;
 		this.first = first;
 		this.path = path;
+		setAnalyzerObjectAttribute(filename);
 	}
 	
 	public void run() {

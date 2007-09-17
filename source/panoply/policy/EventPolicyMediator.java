@@ -225,6 +225,19 @@ public class EventPolicyMediator extends Thread implements AnalyzerObject
 	public AnalyzerObjectType getAnalyzerObjectType(){
 		return objectType;
 	}
+	
+	/* (non-Javadoc)
+	 * @see analyzer.AnalyzerObject#getAttribute()
+	 */
+	public String getAnalyzerObjectAttribute(){
+		return null;
+	}
+	
+	/* (non-Javadoc)
+	 * @see analyzer.AnalyzerObject#setAttribute(java.lang.String)
+	 */
+	public void setAnalyzerObjectAttribute(String newattr){
+	}
 
 	/* (non-Javadoc)
 	 * @see analyzer.AnalyzerObject#isObjectStateAllowed()

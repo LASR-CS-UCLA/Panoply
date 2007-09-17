@@ -4,6 +4,7 @@ import java.util.*;
 import java.io.File;
 import analyzer.*;
 import analyzer.event.*;
+import analyzer.log.*;
 import analyzer.log.io.TraceLogger;
 import analyzer.protocoldef.*;
 import org.omg.uml.behavioralelements.statemachines.*;
@@ -844,25 +845,56 @@ public class PanoplyLogProcessor extends LogProcessor {
 		
 		// get all post cond event of anaevent
 		// Vector<AnalyzerEvent> allindirectpostcondevent = getAllIndirectPostCondEvent(anaevent);
-		Vector<AnalyzerEvent> allindirectpostcondevent = getSameLevelDirectPostCondEvent(anaevent);
-		if (allindirectpostcondevent==null) return false;
+		Vector<AnalyzerEvent> alldirectpostcondevent = getSameLevelDirectPostCondEvent(anaevent);
+		if (alldirectpostcondevent==null){
+			System.out.println("**** Found a disconnected event " + anaevent.toLogString());
+			StackTraceWrapper stackwrapper = TraceLogger.findStackTraceForEvent(anaevent);
+			if (stackwrapper==null){
+				System.out.println("Can't find stack trace");
+			} else{
+				System.out.println("** Stack trace start *** ");
+				Vector<String> stacktracestring = stackwrapper.getStackTraceString();
+				for (int i=0; i<stacktracestring.size(); i++){
+					System.out.println(stacktracestring.get(i));
+				}
+				System.out.println("** Stack trace end *** \n");
+			}
+			return true;
+		}
 				
 		Iterator iter = outtransitionlst.iterator();
 		while (iter.hasNext()){
 			Transition outtransition = (Transition) iter.next();
 			boolean matchnexttrans = false;
-			for (int i=0; i<allindirectpostcondevent.size(); i++){
-				if (doMatch(allindirectpostcondevent.get(i), outtransition)){
+			for (int i=0; i<alldirectpostcondevent.size(); i++){
+				if (doMatch(alldirectpostcondevent.get(i), outtransition)){
 					matchnexttrans = true;
-					break;
+					// break;
 				}
 			}
 			
 			if (!matchnexttrans){
-				System.out.println("Failed to exact-match for ");
+				System.out.println("--- Failed to exact-match for protocol ");
 				XMIImporter.printAnalyzerEvent((DefAnalyzerEvent) outtransition.getTrigger());
+				System.out.println("--- " + anaevent.toLogString());
+			}
+		}		
+
+		for (int i=0; i<alldirectpostcondevent.size(); i++){
+			AnalyzerEvent postcondevent = alldirectpostcondevent.get(i);
+			if (postcondevent.getMatchedDefinitionEvent()==null){
+				System.out.println("--- Failed to exact-match for execution " + 
+						getSameLevelDirectPostCondEvent(postcondevent) + " " +
+						postcondevent.toLogString());	
+				System.out.println("---");
+				Iterator iter2 = outtransitionlst.iterator();
+				while (iter2.hasNext()){
+					Transition outtransition = (Transition) iter2.next();	
+					XMIImporter.printAnalyzerEvent((DefAnalyzerEvent) outtransition.getTrigger());
+				}		
 			}
 		}
+		
 		return true;
 	}
 	

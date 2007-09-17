@@ -63,6 +63,19 @@ public abstract class AnalyzerConditionWrapperObject implements AnalyzerObject{
 		lowerLevelConditionList.add(lowerlevelcondition);
 	}
 	
+	/* (non-Javadoc)
+	 * @see analyzer.AnalyzerObject#getAttribute()
+	 */
+	public String getAnalyzerObjectAttribute(){
+		return null;
+	}
+	
+	/* (non-Javadoc)
+	 * @see analyzer.AnalyzerObject#setAttribute(java.lang.String)
+	 */
+	public void setAnalyzerObjectAttribute(String newattr){
+	}
+	
 	public AnalyzerObject getConditionObject(){
 		return conditionObject;
 	}
