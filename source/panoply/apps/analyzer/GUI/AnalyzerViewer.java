@@ -307,15 +307,10 @@ public class AnalyzerViewer extends JDialog {
 	public void traceAllEvent(){
 		Vector<AnalyzerPreConditionWrapperObject> missingconditionobject = new Vector<AnalyzerPreConditionWrapperObject>();
 		
-		System.out.println("1");
 		logProcessor.traceImmPreCondEvent(missingconditionobject);
-		System.out.println("2");
 		logProcessor.updatePreCondEventCausalLength();		
-		System.out.println("3");
 		logProcessor.updatePostCondEventCausalLength();	
-		System.out.println("4");	
 		logProcessor.buildHierachyCondition();
-		System.out.println("5");
 		
 		if (missingconditionobject.size()>0){
 			printlnStatus("** Missing these condition object:");

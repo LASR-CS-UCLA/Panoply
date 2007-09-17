@@ -373,9 +373,11 @@ public class PanoplyLogProcessor extends LogProcessor {
 		for (int i=0; i<eventlst.size(); i++){
 			PanoplyAnalyzerEvent pananaevt = (PanoplyAnalyzerEvent) eventlst.get(i); 
 			pananaevt.setHierachyDirectPreCondEventWrapperList(
-					AnalyzerPreConditionWrapperObject.buildHierachyCond(pananaevt.getDirectPreCondEventWrapperList()));
-			//pananaevt.setHierachyDirectPostCondEventWrapperList(
-			//		AnalyzerPreConditionObject.buildHierachyCond(pananaevt.getDirectPostCondEventWrapperList()));
+					AnalyzerConditionWrapperObject.buildHierachyCond(
+							pananaevt.getDirectPreCondEventWrapperList()));
+			pananaevt.setHierachyDirectPostCondEventWrapperList(
+					AnalyzerConditionWrapperObject.buildHierachyCond(
+							pananaevt.getDirectPostCondEventWrapperList()));
 		}		
 	}
 	
@@ -392,7 +394,6 @@ public class PanoplyLogProcessor extends LogProcessor {
 		
 		// kind of breadth-first-search
 		for (;sourceEventList.size()>0;){
-			System.out.println("l;k");
 			for (int i=0; i<sourceEventList.size(); i++){
 				AnalyzerEvent event = sourceEventList.get(i);
 				Vector<AnalyzerConditionWrapperObject> postCondObjList = event.getDirectPostCondEventWrapperList();

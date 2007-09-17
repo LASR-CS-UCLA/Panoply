@@ -185,18 +185,23 @@ public abstract class AnalyzerConditionWrapperObject implements AnalyzerObject{
 	 * Check if this condition match value of condition 2(more restricted version of subMatch)
 	 * All value must be the same (except the subcondition)
 	 * 
-	 * @param condition2:	the condition to compare with
+	 * @param conditionWrapperObject:	the condition to compare with
 	 * @return
 	 */
-	/*
-	public boolean isMatch(AnalyzerPreConditionObject condition2){
-		if (condition2==null) return false;
-		if (state==null) return false;
-		return (state.isMatch(condition2.getAnalyzerObjectState()));
-	}
-	*/
 	public abstract boolean isMatch(AnalyzerConditionWrapperObject conditionWrapperObject);
 	
+	
+	public static AnalyzerConditionWrapperObject findConditionWrapperObjectByState(
+			AnalyzerObjectState state, 
+			Vector<AnalyzerConditionWrapperObject> flatCondLst){
+		if ((flatCondLst==null) || (flatCondLst.size()==0)
+				|| (state==null)) return null;
+		for (int i=0; i<flatCondLst.size(); i++){
+			AnalyzerConditionWrapperObject condwrapperobj = flatCondLst.get(i); 
+			if (state.isMatch(condwrapperobj.getAnalyzerObjectState())) return condwrapperobj;
+		}
+		return null;
+	}
 	
 	/**
 	 * Check if this condition is a sub condition of conditionWrapperObject 
@@ -223,13 +228,21 @@ public abstract class AnalyzerConditionWrapperObject implements AnalyzerObject{
 		Vector<AnalyzerConditionWrapperObject> hierachyCondLst = new Vector<AnalyzerConditionWrapperObject>();
 		for (int i=0; i<flatCondLst.size(); i++){
 			AnalyzerConditionWrapperObject newcond = flatCondLst.get(i);
-			merge(hierachyCondLst, newcond);
+			merge(hierachyCondLst, newcond, flatCondLst);
+		}
+		
+		// run again to make sure all sub condition repetition are added
+		for (int i=0; i<flatCondLst.size(); i++){
+			AnalyzerConditionWrapperObject newcond = flatCondLst.get(i);
+			merge(hierachyCondLst, newcond, flatCondLst);
 		}
 		return hierachyCondLst;
 	}
 	
-	public static void merge(Vector<AnalyzerConditionWrapperObject> hierachyCondLst,
-			AnalyzerConditionWrapperObject newcond){
+	public static void merge(
+			Vector<AnalyzerConditionWrapperObject> hierachyCondLst,
+			AnalyzerConditionWrapperObject newcond,
+			Vector<AnalyzerConditionWrapperObject> flatCondLst){
 		if (newcond==null) return;
 		if (hierachyCondLst==null){
 			System.out.println("A NULL hierachyPreCondLst passed.  Please contact NAM NGUYEN");
@@ -242,20 +255,25 @@ public abstract class AnalyzerConditionWrapperObject implements AnalyzerObject{
 		}
 		
 		// check if the new condition the sub condition
+		boolean added = false;
 		for (int i=0; i<hierachyCondLst.size(); i++){
 			AnalyzerConditionWrapperObject existingcond = hierachyCondLst.get(i);
 			if (newcond.isSubConditionOf(existingcond)){
-				existingcond.mergeWithSubCondition(hierachyCondLst, newcond);
-				return;
+				if (!existingcond.mergeWithSubCondition(hierachyCondLst, 
+						newcond, 
+						flatCondLst)) return;
+				added = true;
+				// else continue, since it can be a sub condition of mutiple nodes
 			}
 		}
+		if (added) return;
 
 		// check if the new condition the super condition
 		boolean supercond = false;
 		for (int i=0; i<hierachyCondLst.size(); i++){
 			AnalyzerConditionWrapperObject existingcond = hierachyCondLst.get(i);
 			if (existingcond.isSubConditionOf(newcond)){
-				newcond.mergeWithSubCondition(null, existingcond);
+				newcond.mergeWithSubCondition(null, existingcond, flatCondLst);
 				if (supercond){
 					hierachyCondLst.remove(i);
 					i--;
@@ -267,53 +285,82 @@ public abstract class AnalyzerConditionWrapperObject implements AnalyzerObject{
 		}
 		
 		if (supercond) return;
-		hierachyCondLst.add(newcond);		
+		// since the list is added twice in the caller method so better check for
+		// repetition
+		if (!hierachyCondLst.contains(newcond)) hierachyCondLst.add(newcond);		
 	}
 	
-	public void mergeWithSubCondition(
+	public boolean mergeWithSubCondition(
 			Vector<AnalyzerConditionWrapperObject> condlst,
-			AnalyzerConditionWrapperObject subcondition){
+			AnalyzerConditionWrapperObject subcondition,
+			Vector<AnalyzerConditionWrapperObject> flatCondLst){
 		// check for duplicate
 		if (isMatch(subcondition)){
 			// check if this is is an empty precondition, update it with the new subcondition
 			if (conditionObject==null) conditionObject=subcondition.getConditionObject();
 			else{
-				System.out.println("WARNING: duplicate condition add");
-				Thread.dumpStack();
+				// System.out.println("WARNING: duplicate condition add");
+				// Thread.dumpStack();
+				// a sibling
 				if (conditionObject!=subcondition.getConditionObject()){
-					condlst.add(subcondition);
+					if (!condlst.contains(subcondition)) condlst.add(subcondition);
 				}
 			}
-			return;
+			return false;
 		}
 		AnalyzerObjectState astate = subcondition.getAnalyzerObjectState();
 		AnalyzerObjectState nextstate = null;
+		/*
+		System.out.println("****BEG***");
+		System.out.println(conditionState.toLogString());
+		System.out.println(astate.toLogString());
+		System.out.println("****END***");
+		*/
 		while (!astate.isMatch(conditionState)){
 			nextstate = astate;
 			astate = astate.getSubState();			
 		}
 		if (nextstate==null){
-			Thread.dumpStack();
-			System.exit(0);
+			// this mean 2 condition matches the state, but the condition object IDs
+			// are different (post condition).  Happen when event A created event B
+			// and C: the 2 post condition will share same state of A, but the real cond
+			// objects are B and C respectively
+			// --> same level of hierachy
+			if (conditionObject==null) conditionObject=subcondition.getConditionObject();
+			else if (!condlst.contains(subcondition)) condlst.add(subcondition);	// a sibling
+			return false;
 		}
 		if (lowerLevelConditionList==null){
 			lowerLevelConditionList = new Vector<AnalyzerConditionWrapperObject>();
 		}
 		for (int i=0; i<lowerLevelConditionList.size(); i++){
 			AnalyzerConditionWrapperObject existingsubcond = lowerLevelConditionList.get(i);
-			if (existingsubcond.getAnalyzerObjectState().isMatch(nextstate)){				
-				existingsubcond.mergeWithSubCondition(lowerLevelConditionList, subcondition);
-				return;
+			if (existingsubcond.getAnalyzerObjectState().isMatch(nextstate)){	
+				// a truly sub node, layer existed, add to that layer
+				existingsubcond.mergeWithSubCondition(
+						lowerLevelConditionList, 
+						subcondition,
+						flatCondLst);
+				return true;
+			}
+		}	
+		// a truly sub node
+		// try to find the layer from the flatcondition list
+		AnalyzerConditionWrapperObject newprecond = this.findConditionWrapperObjectByState(
+				nextstate, flatCondLst);
+		if (newprecond==null){
+			// can't find (missing condition) --> create a new layer
+			System.out.println("WARNING: Detecting missing condition");
+			Thread.dumpStack();
+			if (subcondition instanceof AnalyzerPreConditionWrapperObject){
+				newprecond = new AnalyzerPreConditionWrapperObject(null, nextstate, null);
+			} else if (subcondition instanceof AnalyzerPostConditionWrapperObject){
+				newprecond = new AnalyzerPostConditionWrapperObject(null, nextstate, null);
 			}
 		}
-		AnalyzerConditionWrapperObject newprecond = null;
-		if (subcondition instanceof AnalyzerPreConditionWrapperObject){
-			newprecond = new AnalyzerPreConditionWrapperObject(null, nextstate, null);
-		} else if (subcondition instanceof AnalyzerPostConditionWrapperObject){
-			newprecond = new AnalyzerPostConditionWrapperObject(null, nextstate, null);
-		}
-		newprecond.mergeWithSubCondition(lowerLevelConditionList, subcondition);
+		newprecond.mergeWithSubCondition(lowerLevelConditionList, subcondition, flatCondLst);
 		lowerLevelConditionList.add(newprecond);
+		return true;
 	}
 	
 	/**
@@ -361,12 +408,14 @@ public abstract class AnalyzerConditionWrapperObject implements AnalyzerObject{
 	public String toLogString() {
 		StringBuilder sb = new StringBuilder(AnalyzerEvent.PRE_COND_TYPE_TAG);
 		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
-		sb.append(conditionObject.getAnalyzerObjectType());
+		if (conditionObject==null) sb.append("unknown");
+		else sb.append(conditionObject.getAnalyzerObjectType());
 		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
 		
 		sb.append(AnalyzerEvent.PRE_COND_UID_TAG);
 		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
-		sb.append(conditionObject.getAnalyzerObjectID());
+		if (conditionObject==null) sb.append("unknown");
+		else sb.append(conditionObject.getAnalyzerObjectID());
 		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
 		
 		if (conditionState!=null) {
