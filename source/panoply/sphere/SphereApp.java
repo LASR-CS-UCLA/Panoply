@@ -116,6 +116,15 @@ public abstract class SphereApp extends EventReceiver {
 	        setOutgoingEventHandler(localsphere);
     }
     
+    //initialize the new Sphere Application, setting up the AppSphereHandle, network, and port
+    protected void initialize(SphereApp er, int port) {
+            setSphereApp(er);       
+            Network localnet = new Network("local", "lo");
+            localnet.setPort(port);
+            localsphere = new AppSphereHandle(localnet, er);
+            setOutgoingEventHandler(localsphere);
+    }
+    
     protected void close() {
         localsphere.shutdown();
     }
