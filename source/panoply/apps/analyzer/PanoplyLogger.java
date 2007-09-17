@@ -288,6 +288,33 @@ public class PanoplyLogger {
 	}
 
 	/**
+	 * Log "an event is received" Thread safe
+	 * 
+	 * @param analyzerEventInterface
+	 *            the event to be received
+	 * @param sender:
+	 *            sender of this event
+	 * @param receiver:
+	 *            receiver of this event
+	 * @param conditionEventList:
+	 *            the events that triggered analyzerEventInterface (null if not
+	 *            known)
+	 */
+	static public PanoplyAnalyzerEvent logPanoplyEventRecvedMultipleConditions(
+			AnalyzerEventInterface analyzerEventInterface, Object sender,
+			Object receiver, 
+			Vector<AnalyzerObject> conditionEventList 
+	) {
+		return logPanoplyEvent(analyzerEventInterface, // event to be received
+				null, // unknown creator
+				sender, // sender
+				receiver, // receiver of the event
+				AnalyzerEvent.EVENTSTATUS_RECVED, 
+				conditionEventList 		// the events that triggered
+		);
+	}
+
+	/**
 	 * Log a PanoplyEvent (processing) 
 	 * Thread safe 
 	 * 
@@ -656,7 +683,7 @@ public class PanoplyLogger {
 	 *            the event conditionEvent that cause/trigger this creation
 	 * @return
 	 */
-	static public Object logPanoplyObjectCreated(
+	static public PanoplyAnalyzerEvent logPanoplyObjectCreated(
 			Object createdObject, Object creatorObject,
 			AnalyzerObject conditionEvent) {
 		

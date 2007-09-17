@@ -154,8 +154,6 @@ public class PanoplyAnalyzerEventTypes extends AnalyzerEventType implements Anal
 	public static final PanoplyAnalyzerEventTypes PANOPLY_WIFI_MEASUREMENT = new PanoplyAnalyzerEventTypes(
 			new String[] { PANOPLY_EVENT_TYPE_STR, "WifiMeasurement" });	
 
-	public static final PanoplyAnalyzerEventTypes SMART_PARTY_FADE_OUT_AUDIO = new PanoplyAnalyzerEventTypes(
-			new String[] { PANOPLY_EVENT_TYPE_STR, "FadeOutAudio" });
 
 	public static final PanoplyAnalyzerEventTypes PANOPLY_COMMAND_LINE_IF(
 			String command) {
@@ -167,4 +165,13 @@ public class PanoplyAnalyzerEventTypes extends AnalyzerEventType implements Anal
 
 	public static final PanoplyAnalyzerEventTypes PANOPLY_SEND_CMD_LINE_TO_APP = new PanoplyAnalyzerEventTypes(
 			new String[] { PANOPLY_EVENT_TYPE_STR, "SendCmdLineToApp" });
+	
+	public static final PanoplyAnalyzerEventTypes SMART_PARTY_FADE_OUT_AUDIO = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "FadeOutAudio" });
+	
+	public static final PanoplyAnalyzerEventTypes SMART_PARTY_MEDIA_FILE_RECV = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "MediaFileRecv" });
+	
+	public static final PanoplyAnalyzerEventTypes SMART_PARTY_MEDIA_FILE_PLAY = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "MediaFilePlay" });
 }

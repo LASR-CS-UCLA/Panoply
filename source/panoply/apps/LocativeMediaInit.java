@@ -549,30 +549,10 @@ public class LocativeMediaInit extends SphereApp implements Runnable {
 			actionpanel.repaint();
 			physlocationname = locinfo[0];
 			SphereID temp = knownspheres.elementAt(idx);
-			
-			if (PanoplyLogger.on){
-				sendMyEventAndFlush(
-						(DirectedEvent)(
-								PanoplyLogger.logPanoplyObjectCreated(
-										new DirectedEvent(
-											(StateEvent)PanoplyLogger.logPanoplyObjectCreated(
-													new StateEvent("loc:" + path
-															+ locinfo[0], "LM"),
-													this,
-													evt
-													),
-											temp.getPath()
-										),
-										this, 
-										PanoplyLogger.getLastAnalyzerEventLoggedByThread())
-								)
-						);
-				
-			} else {			
-				DirectedEvent de = new DirectedEvent(new StateEvent("loc:" + path
-						+ locinfo[0], "LM"), temp.getPath());
-				sendMyEventAndFlush(de);
-			}
+					
+			DirectedEvent de = new DirectedEvent(new StateEvent("loc:" + path
+					+ locinfo[0], "LM"), temp.getPath());
+			sendMyEventAndFlush(de);
 		}
 	}
 
@@ -601,22 +581,8 @@ public class LocativeMediaInit extends SphereApp implements Runnable {
 				knownspheres.add(id);
 			DirectedEvent de;
 			
-			if (PanoplyLogger.on){
-				de = (DirectedEvent) PanoplyLogger.logPanoplyObjectCreated(
-						new DirectedEvent(
-							(StateEvent) PanoplyLogger.logPanoplyObjectCreated(
-									new StateEvent("SphereType"),
-									this,
-									evt
-							), 
-							id.getPath()
-						), 
-						this, 
-						PanoplyLogger.getLastAnalyzerEventLoggedByThread());
-			} else {
-				de = new DirectedEvent(new StateEvent("SphereType"),
-					id.getPath());
-			}
+			de = new DirectedEvent(new StateEvent("SphereType"),
+				id.getPath());
 			sendMyEventAndFlush(de);
 		} else if (evt.getSubTypeVal() == EventSubType.UNREGISTER) {
 			if (Debug.on)
@@ -686,23 +652,8 @@ public class LocativeMediaInit extends SphereApp implements Runnable {
 					// localsphere.flushEvents();
 					knownspheres.add(sid);
 					
-
-					if (PanoplyLogger.on){
-						de = (DirectedEvent) PanoplyLogger.logPanoplyObjectCreated(
-								new DirectedEvent(
-									(StateEvent) PanoplyLogger.logPanoplyObjectCreated(
-											new StateEvent("SphereType"),
-											this,
-											null
-									), 
-									newpath
-								), 
-								this, 
-								PanoplyLogger.getLastAnalyzerEventLoggedByThread());
-					} else {					
-						de = new DirectedEvent(new StateEvent("SphereType"),
+					de = new DirectedEvent(new StateEvent("SphereType"),
 								newpath);
-					}
 					sendMyEventAndFlush(de);
 				}
 			}
@@ -768,22 +719,8 @@ public class LocativeMediaInit extends SphereApp implements Runnable {
 					for (int i = 0; i < temp.getPath().length; i++)
 						System.out.println(temp.getPath()[i].getFullname());
 					
-					if (PanoplyLogger.on){
-						de = (DirectedEvent) PanoplyLogger.logPanoplyObjectCreated(
-								new DirectedEvent(
-									(StateEvent) PanoplyLogger.logPanoplyObjectCreated(
-											new StateEvent("init:game", "LM"),
-											this,
-											evt
-									), 
-									temp.getPath()
-								), 
-								this, 
-								PanoplyLogger.getLastAnalyzerEventLoggedByThread());
-					} else {
-						de = new DirectedEvent(new StateEvent("init:game", "LM"),
+					de = new DirectedEvent(new StateEvent("init:game", "LM"),
 								temp.getPath());
-					}
 					sendMyEventAndFlush(de);
 				}
 				// refresh location info
@@ -795,24 +732,8 @@ public class LocativeMediaInit extends SphereApp implements Runnable {
 					for (int i = 0; i < temp.getPath().length; i++)
 						System.out.println(temp.getPath()[i].getFullname());
 					
-
-					if (PanoplyLogger.on){
-						de = (DirectedEvent) PanoplyLogger.logPanoplyObjectCreated(
-								new DirectedEvent(
-									(StateEvent) PanoplyLogger.logPanoplyObjectCreated(
-											new StateEvent("loc:"
-													+ currloc.getFullname(), "LM"),
-											this,
-											evt
-									), 
-									temp.getPath()
-								), 
-								this, 
-								PanoplyLogger.getLastAnalyzerEventLoggedByThread());
-					} else {					
-						de = new DirectedEvent(new StateEvent("loc:"
+					de = new DirectedEvent(new StateEvent("loc:"
 								+ currloc.getFullname(), "LM"), temp.getPath());
-					}
 					sendMyEventAndFlush(de);
 					// }
 				}
@@ -824,24 +745,8 @@ public class LocativeMediaInit extends SphereApp implements Runnable {
 					for (int i = 0; i < mediasphere.size(); i++) {
 						SphereID temp = knownspheres.elementAt(knownspheres.indexOf(mediasphere.elementAt(i)));
 						
-
-						if (PanoplyLogger.on){
-							de = (DirectedEvent) PanoplyLogger.logPanoplyObjectCreated(
-									new DirectedEvent(
-										(StateEvent) PanoplyLogger.logPanoplyObjectCreated(
-												new StateEvent("loc:"
-														+ currloc.getFullname(), "LM"),
-												this,
-												evt
-										), 
-										temp.getPath()
-									), 
-									this, 
-									PanoplyLogger.getLastAnalyzerEventLoggedByThread());
-						} else {
-							de = new DirectedEvent(new StateEvent("loc:"
+						de = new DirectedEvent(new StateEvent("loc:"
 									+ currloc.getFullname(), "LM"), temp.getPath());
-						}
 						sendMyEventAndFlush(de);
 					}
 				}
@@ -973,25 +878,8 @@ public class LocativeMediaInit extends SphereApp implements Runnable {
 											// cap, it's a social variable
 					SphereID[] path = ((SphereID) (knownspheres.elementAt(knownspheres.indexOf(mediasphere.elementAt(0))))).getPath();
 					
-
-					if (PanoplyLogger.on){
-						sendMyEventAndFlush(
-								(DirectedEvent) PanoplyLogger.logPanoplyObjectCreated(
-								new DirectedEvent(
-									(StateEvent) PanoplyLogger.logPanoplyObjectCreated(
-											new StateEvent(new String[] { var, val, "LMV" }),
-											this,
-											null
-									), 
-									path
-								), 
-								this, 
-								PanoplyLogger.getLastAnalyzerEventLoggedByThread())
-							);
-					} else {
-						sendMyEventAndFlush(new DirectedEvent(new StateEvent(
+					sendMyEventAndFlush(new DirectedEvent(new StateEvent(
 								new String[] { var, val, "LMV" }), path));
-					}
 				}
 			variables.put(var, val);
 			System.out.println("Setting " + var + " to " + val);

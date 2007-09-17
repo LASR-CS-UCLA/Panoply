@@ -75,7 +75,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	Vector members = new Vector();
 	Vector<SphereID> memberIDs = new Vector<SphereID>();
 	Timer timer = new Timer("SPLA Timer",true);
-    static Hashtable mediaContentMap = new Hashtable();
+    static Hashtable mediaContentMap = new Hashtable();		// NAM NGUYEN: why static?????
     static Hashtable<String,TimeoutEvent> mediaTimeoutMap = new Hashtable();
     private SphereID spMasterID = new SphereID("");
 	
@@ -83,7 +83,9 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	AudioPlayingThread apt;
 	AudioQueueThread aqt;
 	
-	// variable declaration for Analyzer logging purpose
+	//*********************************************************
+	//************** ANALYZER logging purpose *****************
+	//*********************************************************
 
 	Object thisclassinstance = this;
 	
@@ -92,7 +94,12 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	// all media search response received, before the time out happened 
 	Vector<AnalyzerObject> analyzerObjectMediaSearchResponseList = null;
 	
-	// end of variable declaration for Analyzer logging purpose
+	static Hashtable<String, Vector<AnalyzerObject>> mediaResponseEventsMap = new Hashtable();
+	static Hashtable<String, PanoplyAnalyzerEvent> mediaCachingEventMap = new Hashtable(); 
+
+	//*********************************************************
+	//************** END OF ANALYZER logging purpose **********
+	//*********************************************************
 	
     public class TimeoutEvent extends Thread {
         String filename = "";
@@ -635,6 +642,13 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                     TimeoutEvent te = new TimeoutEvent(filename,numEvents);
                     mediaTimeoutMap.put(filename, te);
                     te.start();
+                    
+                    if (PanoplyLogger.on){
+                    	// recording the causal links a media
+                    	Vector<AnalyzerObject> responseeventslst = new Vector();
+                    	responseeventslst.add(mediaDeliveryResponse);
+                    	mediaResponseEventsMap.put(filename, responseeventslst);
+                    }
                 }
             }
             else if(mediaDeliveryResponse.getSubTypeVal() == EventSubType.RESPONSE)
@@ -664,6 +678,12 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                                     te.status = false;
                                     if(!te.interrupted())
                                         te.interrupt();
+                                    
+                                    if (PanoplyLogger.on){
+                                    	// recording the causal links a media
+                                    	Vector<AnalyzerObject> responseeventslst = mediaResponseEventsMap.get(filename);
+                                     	responseeventslst.add(mediaDeliveryResponse);
+                                    }
                                 }
                                 else {
     								System.out.println(getLocalSphereID() + ": Returning, no TimeoutEvent in map for" + filename + ", count is at " + ctr);
@@ -757,9 +777,26 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                                 oos.close();
                                 FileOutputStream fos = (FileOutputStream) info.elementAt(1);
                                 fos.close();
+                                
+                                PanoplyAnalyzerEvent anaevent = null;
+                                if (PanoplyLogger.on){
+                                	Vector<AnalyzerObject>  responseeventslst = mediaResponseEventsMap.get(filename);
+                                	anaevent = PanoplyLogger.logPanoplyEventRecvedMultipleConditions(
+                                			PanoplyAnalyzerEventTypes.SMART_PARTY_MEDIA_FILE_RECV, 
+                                			null, this, responseeventslst);
+                                	mediaResponseEventsMap.remove(filename);
+                                }
+                                
                                 String hostIP = getLocation(mediaDeliveryResponse.eventproducer);
     							
-								new Thread(new AudioCachingThread(this,"media/", filename,!hasPlayedSong),"AudioCachingThread").start();
+                                AudioCachingThread audiocachingthread = new AudioCachingThread(this,"media/", filename,!hasPlayedSong); 
+								new Thread(audiocachingthread,"AudioCachingThread").start();
+                                
+                                if (PanoplyLogger.on){
+                                	mediaCachingEventMap.put(filename, 
+                                			PanoplyLogger.logPanoplyObjectCreated(audiocachingthread, this, anaevent));
+                                }
+								
 								history.put(filename,1);
 								hasPlayedSong = true;
 								needsNewSong=false;
@@ -938,6 +975,14 @@ class AudioPlayingThread extends DefaultStatelessAnalyzerObject implements Runna
 				synchronized(this) {
 					isPlaying = true;
 				}
+				
+				if (PanoplyLogger.on){
+					PanoplyLogger.logPanoplyEventProcessing(
+							PanoplyAnalyzerEventTypes.SMART_PARTY_MEDIA_FILE_PLAY, 
+							this, 
+							spla.mediaCachingEventMap.get(nextSong));
+				}
+				
                 spla.previousSong = spla.currentlyPlayingSong;
                 spla.currentlyPlayingSong = nextSong;
 				if(Debug.on) Debug.println(moduleName,Debug.DETAIL,"Generating media view event");

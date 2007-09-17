@@ -117,21 +117,7 @@ public class TestApp extends SphereApp  {
                             visited.add(relations[0][i].getSphereid());
                             sendMyEventAndFlush (de);
 
-        					if (PanoplyLogger.on){
-        						de = (DirectedEvent) PanoplyLogger.logPanoplyObjectCreated(
-        								new DirectedEvent(
-        									(StateEvent) PanoplyLogger.logPanoplyObjectCreated(
-        											new StateEvent("SphereClass"),
-        											this,
-        											evt
-        									), 
-        									newpath
-        								), 
-        								this, 
-        								PanoplyLogger.getLastAnalyzerEventLoggedByThread());
-        					} else {
-        						de = new DirectedEvent(new StateEvent("SphereClass"),newpath);
-                        	}
+                            de = new DirectedEvent(new StateEvent("SphereClass"),newpath);
                             sendMyEventAndFlush (de);
                             
                             txreq++;

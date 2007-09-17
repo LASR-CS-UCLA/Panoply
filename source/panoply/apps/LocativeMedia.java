@@ -1394,16 +1394,9 @@ public class LocativeMedia extends SphereApp implements Runnable {
 				if (var.charAt(0) > 'A') { // FIX: if variable starts with a
 											// cap, it's a social variable
 					SphereID[] path = ((SphereID) (knownspheres.elementAt(knownspheres.indexOf(mediasphere.elementAt(0))))).getPath();
-					
-					if (PanoplyLogger.on){
-						sendMyEventAndFlush((DirectedEvent)PanoplyLogger.logPanoplyObjectCreated(
-								new DirectedEvent(
-								(StateEvent)PanoplyLogger.logPanoplyObjectCreated(new StateEvent(new String[] { var, val, "LMV" }), this, null), path),
-								this, PanoplyLogger.getLastAnalyzerEventLoggedByThread()));
-					} else {					
-						sendMyEventAndFlush(new DirectedEvent(new StateEvent(
+										
+					sendMyEventAndFlush(new DirectedEvent(new StateEvent(
 								new String[] { var, val, "LMV" }), path));
-					}
 				}
 			variables.put(var, val);
 			System.out.println("Setting " + var + " to " + val);
