@@ -5,6 +5,7 @@ import java.util.*;
 
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.GUI.AnalyzerViewer;
+import panoply.apps.analyzer.GUI.Panel.*;
 import analyzer.*;
 import analyzer.event.*;
 import analyzer.utils.ToStringWrapper;
@@ -28,9 +29,10 @@ public class EventTracePanel extends EventTreePanel{
 	}    
 	
 	public void updateEventInstanceTree(PanoplyAnalyzerEvent tracedanaevent,
-			boolean isprecond){
+			boolean isprecond,
+			int traceLevelOption){
 		DefaultTreeModel treeModel = (DefaultTreeModel) tree.getModel();
-		DefaultMutableTreeNode topnode, curnode;
+		DefaultMutableTreeNode topnode;
 		
 		Vector<AnalyzerObject> topobjlst = new Vector<AnalyzerObject>();
 		topobjlst.add(tracedanaevent);
@@ -42,7 +44,8 @@ public class EventTracePanel extends EventTreePanel{
 		
 		while (topobjlst.size()>0){
 			AnalyzerObject anaobj = topobjlst.remove(0);
-			addObjectRecursively (anaobj, processedobjlst, treeModel, topnode, isprecond);
+			addObjectRecursively (anaobj, processedobjlst, treeModel, 
+					topnode, isprecond, traceLevelOption);
 		} // while
 		
 
@@ -53,7 +56,7 @@ public class EventTracePanel extends EventTreePanel{
 	public void addObjectRecursively(AnalyzerObject anaobj,
 			Vector<AnalyzerObject> processedobjlst, 
 			DefaultTreeModel treeModel, DefaultMutableTreeNode parentnode,
-			boolean isprecond
+			boolean isprecond, int traceLevelOption
 			){
 		DefaultMutableTreeNode curnode = new DefaultMutableTreeNode();
 		curnode.setUserObject(new ToStringWrapper(anaobj.getDisplayTitle(), anaobj));
@@ -65,9 +68,26 @@ public class EventTracePanel extends EventTreePanel{
 			// else if trace postcond then check if contained postcond
 			if ((isprecond && causedanaevent.isContainedAnyDirectPreCondEvent())  ||
 					(!isprecond && causedanaevent.isContainedAnyDirectPostCondEvent())){
-				Vector<AnalyzerConditionWrapperObject> condlst;
-				if (isprecond) condlst = causedanaevent.getDirectPreCondEventWrapperList();
-				else condlst = causedanaevent.getDirectPostCondEventWrapperList();
+				Vector<AnalyzerConditionWrapperObject> condlst = null;
+				if (isprecond){
+					switch (traceLevelOption){
+					case SelectedEventPanel.TRACE_COMBO_ALL_LEVEL:
+						condlst = causedanaevent.getDirectPreCondEventWrapperList();
+						break;
+					case SelectedEventPanel.TRACE_COMBO_1_LEVEL:
+						condlst = causedanaevent.getHierachyDirectPreCondEventWrapperList();
+						break;
+					}
+				} else{
+					switch (traceLevelOption){
+					case SelectedEventPanel.TRACE_COMBO_ALL_LEVEL:
+						condlst = causedanaevent.getDirectPostCondEventWrapperList();
+						break;
+					case SelectedEventPanel.TRACE_COMBO_1_LEVEL:
+						condlst = causedanaevent.getHierachyDirectPostCondEventWrapperList();
+						break;
+					}
+				}
 				
 				for (int i=0; i<condlst.size(); i++){
 					AnalyzerConditionWrapperObject condobj = condlst.get(i);
@@ -81,7 +101,8 @@ public class EventTracePanel extends EventTreePanel{
 							
 					} else if (!processedobjlst.contains(realcondobj)){
 						processedobjlst.add(realcondobj);
-						addObjectRecursively(realcondobj, processedobjlst, treeModel, curnode, isprecond);						
+						addObjectRecursively(realcondobj, processedobjlst, treeModel, 
+								curnode, isprecond, traceLevelOption);						
 					} else {
 						// seen this condobj before --> multiple obj are caused by this guy
 						// show the fake node here since the real node already added 

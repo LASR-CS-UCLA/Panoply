@@ -19,14 +19,20 @@ public class SelectedEventPanel extends JPanel implements ActionListener{
 	JButton stackTraceButton = null;
 	
 	JComboBox directionComboBox = null;
+	JComboBox traceComboBox = null;
 	
 	ViewEventDetailPanel viewEventDetailPanel = null;
 
 	public static final String STACK_TRACE_CMD = "StkTraCond";
-	public static final String DIRECTION_CMD = "DIRCMD";
+	// public static final String DIRECTION_CMD = "DIRCMD";
+	
 	public static final String[] DIRECTION_COMBO_STRING = {"Backward", "Forward"};
 	public static final int DIRECTION_COMBO_BACKWARD = 0;
 	public static final int DIRECTION_COMBO_FORWARD = 1;
+	
+	public static final String[] TRACE_COMBO_STRING = {"All level", "1-level"};
+	public static final int TRACE_COMBO_ALL_LEVEL= 0;
+	public static final int TRACE_COMBO_1_LEVEL = 1;
 	
 	static int firstX = 10;
 	static int firstY = 20;
@@ -73,12 +79,20 @@ public class SelectedEventPanel extends JPanel implements ActionListener{
 		add(stackTraceButton);
 		
 		directionComboBox = new JComboBox(DIRECTION_COMBO_STRING);
-		directionComboBox.setActionCommand(DIRECTION_CMD);
+		// directionComboBox.setActionCommand(DIRECTION_CMD);
 		directionComboBox.setSelectedIndex(DIRECTION_COMBO_BACKWARD);
 		directionComboBox.addActionListener(this);
 		directionComboBox.setBounds(stackTraceButton.getX() + stackTraceButton.getWidth() + 5, 
 				firstY, buttonW, buttonH);
 		add(directionComboBox);
+		
+		traceComboBox = new JComboBox(TRACE_COMBO_STRING);
+		// traceComboBox.setActionCommand(DIRECTION_CMD);
+		traceComboBox.setSelectedIndex(TRACE_COMBO_ALL_LEVEL);
+		traceComboBox.addActionListener(this);
+		traceComboBox.setBounds(directionComboBox.getX() + directionComboBox.getWidth() + 5, 
+				firstY, buttonW, buttonH);
+		add(traceComboBox);
 		
 		viewEventDetailPanel = new ViewEventDetailPanel(parentDialog);
 		JScrollPane scrollPane = new JScrollPane(viewEventDetailPanel);
@@ -115,10 +129,14 @@ public class SelectedEventPanel extends JPanel implements ActionListener{
 		if (Constant.TRACE_EVENT_CMD.equals(e.getActionCommand())){
 			switch (directionComboBox.getSelectedIndex()){
 			case DIRECTION_COMBO_BACKWARD:
-				parentDialog.traceEventBackward((PanoplyAnalyzerEvent)selectedAnalyzerEvent);
+				parentDialog.traceEventBackward(
+						(PanoplyAnalyzerEvent)selectedAnalyzerEvent,
+						traceComboBox.getSelectedIndex());
 				break;
 			case DIRECTION_COMBO_FORWARD:
-				parentDialog.traceEventForward((PanoplyAnalyzerEvent)selectedAnalyzerEvent);
+				parentDialog.traceEventForward(
+						(PanoplyAnalyzerEvent)selectedAnalyzerEvent,
+						traceComboBox.getSelectedIndex());
 				break;
 			}			
 		} else if (Constant.VIEW_EVENT_COND_HIERACHY_CMD.equals(e.getActionCommand())){

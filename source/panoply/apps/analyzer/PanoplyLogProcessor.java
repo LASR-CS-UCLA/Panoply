@@ -734,6 +734,21 @@ public class PanoplyLogProcessor extends LogProcessor {
     	return true;
 	}
 	
+	public static Vector<AnalyzerEvent> getSameLevelDirectPostCondEvent(AnalyzerEvent anaevent){
+		Vector<AnalyzerEvent> sameleveldirectpostcondevent = new Vector<AnalyzerEvent>();
+		Vector<AnalyzerConditionWrapperObject> directpostcondwrapperlst =
+			anaevent.getHierachyDirectPostCondEventWrapperList();
+		if ((directpostcondwrapperlst==null) || (directpostcondwrapperlst.size()==0)) return null;
+		for (int i=0; i<directpostcondwrapperlst.size(); i++){
+			AnalyzerConditionWrapperObject postcondwrapper = directpostcondwrapperlst.get(i);
+			AnalyzerObject postcondobj = postcondwrapper.getConditionObject();
+			if ((postcondobj==null) || !(postcondobj instanceof AnalyzerEvent)) continue;
+			if (!sameleveldirectpostcondevent.contains(postcondobj)) 
+				sameleveldirectpostcondevent.add((AnalyzerEvent)postcondobj);			
+		}
+		return sameleveldirectpostcondevent;
+	}
+ 	
 	public static Vector<AnalyzerEvent> getAllIndirectPostCondEvent(AnalyzerEvent anaevent){
 		Vector<AnalyzerEvent> indirectpostcondeventlst = new Vector<AnalyzerEvent>();
 		getAllIndirectPostCondEvent(anaevent, indirectpostcondeventlst);
@@ -828,7 +843,8 @@ public class PanoplyLogProcessor extends LogProcessor {
 		if ((outtransitionlst==null) || (outtransitionlst.size()<=0)) return true;
 		
 		// get all post cond event of anaevent
-		Vector<AnalyzerEvent> allindirectpostcondevent = getAllIndirectPostCondEvent(anaevent);
+		// Vector<AnalyzerEvent> allindirectpostcondevent = getAllIndirectPostCondEvent(anaevent);
+		Vector<AnalyzerEvent> allindirectpostcondevent = getSameLevelDirectPostCondEvent(anaevent);
 		if (allindirectpostcondevent==null) return false;
 				
 		Iterator iter = outtransitionlst.iterator();

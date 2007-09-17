@@ -247,7 +247,7 @@ public class AnalyzerViewer extends JDialog {
 	}
 	*/
 	
-	public void traceEventBackward(PanoplyAnalyzerEvent anaevent){
+	public void traceEventBackward(PanoplyAnalyzerEvent anaevent, int traceLevelOption){
 		if (anaevent==null){
 			printlnStatus("Please select an event first");
 			return;
@@ -283,11 +283,11 @@ public class AnalyzerViewer extends JDialog {
 		EventTracePanel eventtracepanel = new EventTracePanel(this);
 		statTabbedPane.addTab("", eventtracepanel);
 		statTabbedPane.setTabComponentAt(statTabbedPane.getTabCount()-1, new ButtonTabComponent("TraceToOrig", this, eventtracepanel));
-		eventtracepanel.updateEventInstanceTree(anaevent, true);
+		eventtracepanel.updateEventInstanceTree(anaevent, true, traceLevelOption);
 		statTabbedPane.setSelectedComponent(eventtracepanel);
 	}
 	
-	public void traceEventForward(PanoplyAnalyzerEvent anaevent){
+	public void traceEventForward(PanoplyAnalyzerEvent anaevent, int traceLevelOption){
 		if (anaevent==null){
 			printlnStatus("Please select an event first");
 			return;
@@ -296,7 +296,7 @@ public class AnalyzerViewer extends JDialog {
 		EventTracePanel eventtracepanel = new EventTracePanel(this);
 		statTabbedPane.addTab("", eventtracepanel);
 		statTabbedPane.setTabComponentAt(statTabbedPane.getTabCount()-1, new ButtonTabComponent("TraceForward", this, eventtracepanel));
-		eventtracepanel.updateEventInstanceTree(anaevent, false);
+		eventtracepanel.updateEventInstanceTree(anaevent, false, traceLevelOption);
 		statTabbedPane.setSelectedComponent(eventtracepanel);
 	}
 	
