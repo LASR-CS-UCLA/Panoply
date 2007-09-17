@@ -536,7 +536,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
             evt.resetVisit();
             DirectedEvent de = new DirectedEvent(response,SphereID.extractPath(evt.getPath()));
             
-            sendMyEvent(de, evt);
+            sendMyEvent(de);
         }
             
     }
