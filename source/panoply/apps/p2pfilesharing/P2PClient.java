@@ -136,9 +136,12 @@ public class P2PClient extends SphereApp implements Runnable {
         }
     }
     
-	public P2PClient() {
+	public P2PClient(int port) {
 		super();
-		initialize(this);
+        if(port < 0)
+            initialize(this);
+        else
+            initialize(this,port);
 		setSphereApp(this);
 		setAppName(moduleName);
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
@@ -997,7 +1000,11 @@ public class P2PClient extends SphereApp implements Runnable {
         public static void main(String[] args) throws Exception
         {
             init = false;
-            pcl = new P2PClient();
+            int port = -1;
+            if(args.length > 0)
+                port = Integer.parseInt(args[0]);
+            System.out.println("Contacting sphere listening on port " + port);
+            pcl = new P2PClient(port);
             // Send out event looking for particular media 'suggestions'
             pcl.sendMyEvent(new MembershipQueryEvent());
             Thread.sleep(1000);
