@@ -27,6 +27,9 @@ import panoply.apps.analyzer.GUI.Panel.SearchResult.EventTypePanel;
 import panoply.apps.analyzer.GUI.Panel.SearchResult.ObjectTypePanel;
 import panoply.apps.analyzer.GUI.Panel.SearchResult.TreePanel;
 import panoply.apps.analyzer.GUI.Panel.SearchResult.ViewConditionPanel;
+import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
+import panoply.apps.analyzer.log.PanoplyLogDescriptorList;
+import panoply.apps.analyzer.log.processor.PanoplyLogProcessor;
 
 
 /**

@@ -5,9 +5,9 @@ import java.util.Vector;
 import java.io.*;
 import org.placelab.core.*;
 
-import panoply.apps.analyzer.PanoplyAnalyzerEvent;
-import panoply.apps.analyzer.PanoplyAnalyzerEventTypes;
-import panoply.apps.analyzer.PanoplyLogger;
+import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
+import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
+import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.event.*;
 import panoply.sphere.*;
 import panoply.utils.debug.Debug;

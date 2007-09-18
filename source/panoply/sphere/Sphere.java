@@ -37,6 +37,7 @@ import panoply.utils.Measurements;
 import panoply.utils.debug.Debug;
 
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.log.io.LogProvider;
 
 /**
  * @author kfe

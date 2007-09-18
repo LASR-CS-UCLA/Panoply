@@ -36,6 +36,8 @@ import panoply.utils.Measurements;
 import panoply.utils.debug.*;
 
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
+import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.apps.p2pfilesharing.SharedResource;
 
 

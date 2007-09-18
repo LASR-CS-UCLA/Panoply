@@ -10,7 +10,7 @@ package panoply.apps;
 import java.util.Hashtable;
 import java.util.Vector;
 
-import panoply.apps.analyzer.PanoplyLogger;
+import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.event.*;
 import panoply.sphere.SphereApp;
 import panoply.sphere.SphereHandle;

@@ -24,6 +24,7 @@ import panoply.vouchers.Voucher;
 import panoply.vouchers.VoucherManager;
 
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.log.PanoplyLogger;
 
 public class PolicyManager extends EventReceiver implements Runnable {
     static final String ModuleName = "PolicyManager";

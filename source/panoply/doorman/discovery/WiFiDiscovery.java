@@ -18,6 +18,9 @@ import panoply.event.EventSender;
 import analyzer.*;
 import analyzer.event.*;
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
+import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
+import panoply.apps.analyzer.log.PanoplyLogger;
 
 
 import org.placelab.core.*;

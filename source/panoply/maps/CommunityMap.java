@@ -8,6 +8,7 @@ import java.io.Serializable;
 import analyzer.*;
 import panoply.network.Network;
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.log.PanoplyLogger;
 
 public class CommunityMap  extends DefaultStatelessAnalyzerObject implements Serializable {
     

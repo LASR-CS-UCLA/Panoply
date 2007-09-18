@@ -6,6 +6,12 @@ import javax.swing.JTextField;
 import analyzer.event.AnalyzerEvent;
 import analyzer.event.EventParsingException;
 
+/**
+ * @author Nam Nguyen
+ * 
+ * The condition object is the pre
+ *
+ */
 public class AnalyzerPreConditionWrapperObject extends AnalyzerConditionWrapperObject{
 
 	public AnalyzerPreConditionWrapperObject (AnalyzerObject conditionobj, 
@@ -33,11 +39,45 @@ public class AnalyzerPreConditionWrapperObject extends AnalyzerConditionWrapperO
 	
 	/* (non-Javadoc)
 	 * @see analyzer.AnalyzerConditionWrapperObject#isMatch(analyzer.AnalyzerConditionWrapperObject)
+	 * 
+	 * For a full match, only the state needs to check.  Once the states match,
+	 * the condition objects must match too:
+	 * 		Why? The state contains the ID of the condition object so once the states matches,
+	 * 		the condition object match
+	 * 
 	 */
 	public boolean isMatch(AnalyzerConditionWrapperObject conditionWrapperObject){
 		if (conditionWrapperObject==null) return false;
 		if (conditionState==null) return false;
 		return (conditionState.isMatch(conditionWrapperObject.getAnalyzerObjectState()));
+	}
+	
+	
+	/* (non-Javadoc)
+	 * @see analyzer.AnalyzerConditionWrapperObject#isSubConditionOf(analyzer.AnalyzerConditionWrapperObject)
+	 */
+	public boolean isSubConditionOf(AnalyzerConditionWrapperObject conditionWrapperObject){
+		if ((conditionWrapperObject==null) || (conditionWrapperObject.getAnalyzerObjectState()==null)) return false; 
+		return conditionWrapperObject.getAnalyzerObjectState().isSubStateOf(getAnalyzerObjectState());
+	}
+	
+	public static void buildHierachyCond(AnalyzerEvent anaevent){
+		Vector<AnalyzerConditionWrapperObject> flatCondLst =
+			anaevent.getDirectPreCondEventWrapperList();		
+
+		Vector<AnalyzerConditionWrapperObject> hierachyCondLst = new Vector<AnalyzerConditionWrapperObject>();
+		for (int i=0; i<flatCondLst.size(); i++){
+			AnalyzerConditionWrapperObject newcond = flatCondLst.get(i);
+			merge(hierachyCondLst, newcond, flatCondLst);
+		}
+		
+		// run again to make sure all sub condition repetition are added
+		for (int i=0; i<flatCondLst.size(); i++){
+			AnalyzerConditionWrapperObject newcond = flatCondLst.get(i);
+			merge(hierachyCondLst, newcond, flatCondLst);
+		}
+		
+		anaevent.setHierachyDirectPreCondEventWrapperList(hierachyCondLst);
 	}
 	
 	public static AnalyzerPreConditionWrapperObject getPreConditionObjectFromComponentIndices(

@@ -1,4 +1,4 @@
-package panoply.apps.analyzer;
+package panoply.apps.analyzer.log.processor;
 
 import java.util.*;
 import java.io.File;
@@ -10,6 +10,11 @@ import analyzer.protocoldef.*;
 import org.omg.uml.behavioralelements.statemachines.*;
 import org.omg.uml.foundation.core.Parameter;
 import org.omg.uml.foundation.datatypes.Expression;
+import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
+import panoply.apps.analyzer.log.PanoplyLogDescriptor;
+import panoply.apps.analyzer.log.PanoplyLogDescriptorList;
+import panoply.apps.analyzer.log.PanoplyLogFragmentDescriptor;
+import panoply.apps.analyzer.log.io.PanoplyFileLogger;
 
 public class PanoplyLogProcessor extends LogProcessor {
 	// CONSTANT
@@ -395,12 +400,8 @@ public class PanoplyLogProcessor extends LogProcessor {
 		Vector<AnalyzerEvent> eventlst = enhancedeventlist.getEventVector();
 		for (int i=0; i<eventlst.size(); i++){
 			PanoplyAnalyzerEvent pananaevt = (PanoplyAnalyzerEvent) eventlst.get(i); 
-			pananaevt.setHierachyDirectPreCondEventWrapperList(
-					AnalyzerConditionWrapperObject.buildHierachyCond(
-							pananaevt.getDirectPreCondEventWrapperList()));
-			pananaevt.setHierachyDirectPostCondEventWrapperList(
-					AnalyzerConditionWrapperObject.buildHierachyCond(
-							pananaevt.getDirectPostCondEventWrapperList()));
+			AnalyzerPreConditionWrapperObject.buildHierachyCond(pananaevt); 
+			AnalyzerPostConditionWrapperObject.buildHierachyCond(pananaevt);
 		}		
 	}
 	
@@ -987,6 +988,16 @@ public class PanoplyLogProcessor extends LogProcessor {
 		return true;
 	}
 	
+	public static boolean isAnalyzerEventContainMissingPostConditionAtHighestLevel(
+			AnalyzerEvent anaevent){
+		Vector<AnalyzerConditionWrapperObject> hierachyPostConditionWrapperLst =
+			anaevent.getHierachyDirectPostCondEventWrapperList();
+		for (int i=0; i<hierachyPostConditionWrapperLst.size(); i++){
+			if (hierachyPostConditionWrapperLst.get(i).isConditionObjectMissing()) return true;
+		}
+		return false;
+	}
+	
 	public Vector<AnalyzerEvent> whyNotEvent(Transition missingtransition){		
 		// find all event		
 		AnalyzerEventMask eventmask = new AnalyzerEventMask();
@@ -1009,6 +1020,18 @@ public class PanoplyLogProcessor extends LogProcessor {
 		for (int i=0; i<candidateEventList.size(); i++){
 			AnalyzerEvent anaevent = candidateEventList.get(i);
 			if (isLastNodeToTarget(anaevent)) finalEventList.add(anaevent);
+		}
+		
+		for (int i=0; i<finalEventList.size(); i++){
+			AnalyzerEvent anaevent = finalEventList.get(i);
+			System.out.println();
+			System.out.println("*** Suspect " + i + " distance to goal " + anaevent.getDistanceToGoal());
+			if (isAnalyzerEventContainMissingPostConditionAtHighestLevel(anaevent)){
+				System.out.println("Possibly due to error at lower layer");
+			}
+			System.out.println(anaevent.toLogString());
+			System.out.println("***");
+			System.out.println();			
 		}
 		return finalEventList;
 	}

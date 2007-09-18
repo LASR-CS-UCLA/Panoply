@@ -7,6 +7,7 @@ import panoply.network.Network;
 
 import analyzer.*;
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 
 public abstract class SphereApp extends EventReceiver {
 	/*

@@ -35,7 +35,7 @@
  * 						PanoplyLogger.logPanoplyEvent(eventA, sender, receiver, eventX);
  * 
  */
-package panoply.apps.analyzer;
+package panoply.apps.analyzer.log;
 
 import java.util.*;
 import analyzer.*;
@@ -43,6 +43,10 @@ import analyzer.event.*;
 import analyzer.log.io.TraceLogger;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
+import panoply.apps.analyzer.PanoplyPreferenceTag;
+import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
+import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
+import panoply.apps.analyzer.log.io.LogCollector;
 import panoply.event.EventType;
 
 public class PanoplyLogger {

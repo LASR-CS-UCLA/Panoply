@@ -1,4 +1,4 @@
-package panoply.apps.analyzer;
+package panoply.apps.analyzer.log;
 
 import java.util.*;
 

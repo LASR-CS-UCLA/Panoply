@@ -3,7 +3,7 @@
 package panoply.event;
 
 
-import panoply.apps.analyzer.PanoplyLogger;
+import panoply.apps.analyzer.log.PanoplyLogger;
 
 
 /**

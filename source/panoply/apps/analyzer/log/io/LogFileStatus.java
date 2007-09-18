@@ -1,8 +1,9 @@
-package panoply.apps.analyzer;
+package panoply.apps.analyzer.log.io;
 
 import java.io.*;
 import java.util.HashMap;
 import java.util.Vector;
+import panoply.apps.analyzer.log.PanoplyLogFragmentDescriptor;
 import panoply.sphere.*;
 
 /**

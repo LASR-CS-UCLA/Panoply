@@ -84,6 +84,10 @@ public abstract class AnalyzerConditionWrapperObject implements AnalyzerObject{
 		conditionObject = obj;
 	}
 	
+	public boolean isConditionObjectMissing(){
+		return (conditionObject==null);
+	}
+	
 	public Vector<AnalyzerConditionWrapperObject> getLowerLevelConditionList(){
 		return lowerLevelConditionList;
 	}
@@ -203,6 +207,15 @@ public abstract class AnalyzerConditionWrapperObject implements AnalyzerObject{
 	 */
 	public abstract boolean isMatch(AnalyzerConditionWrapperObject conditionWrapperObject);
 	
+	/**
+	 * Check if this condition is a sub condition of conditionWrapperObject 
+	 * A cond 1 is a subcond of condition 2 when condition 1 is a lowerer-level protocol of condition 2
+	 * (reverse of state)
+	 * 
+	 * @param conditionWrapperObject:	the state to compare with
+	 * @return
+	 */
+	public abstract boolean isSubConditionOf(AnalyzerConditionWrapperObject conditionWrapperObject); 
 	
 	public static AnalyzerConditionWrapperObject findConditionWrapperObjectByState(
 			AnalyzerObjectState state, 
@@ -217,25 +230,13 @@ public abstract class AnalyzerConditionWrapperObject implements AnalyzerObject{
 	}
 	
 	/**
-	 * Check if this condition is a sub condition of conditionWrapperObject 
-	 * A cond 1 is a subcond of condition 2 when condition 1 is a lowerer-level protocol of condition 2
-	 * (reverse of state)
-	 * 
-	 * @param conditionWrapperObject:	the state to compare with
-	 * @return
-	 */
-	public boolean isSubConditionOf(AnalyzerConditionWrapperObject conditionWrapperObject){
-		if ((conditionWrapperObject==null) || (conditionWrapperObject.getAnalyzerObjectState()==null)) return false; 
-		return conditionWrapperObject.getAnalyzerObjectState().isSubStateOf(getAnalyzerObjectState());
-	} 
-	
-	/**
 	 * Build a hierachy condition from a flat one.
 	 * Using the state to build it
 	 * 
 	 * @param flatCondLst
 	 * @return
 	 */
+	/*
 	public static Vector<AnalyzerConditionWrapperObject> buildHierachyCond(
 			Vector<AnalyzerConditionWrapperObject> flatCondLst){
 		Vector<AnalyzerConditionWrapperObject> hierachyCondLst = new Vector<AnalyzerConditionWrapperObject>();
@@ -251,6 +252,7 @@ public abstract class AnalyzerConditionWrapperObject implements AnalyzerObject{
 		}
 		return hierachyCondLst;
 	}
+	*/
 	
 	public static void merge(
 			Vector<AnalyzerConditionWrapperObject> hierachyCondLst,
@@ -271,8 +273,17 @@ public abstract class AnalyzerConditionWrapperObject implements AnalyzerObject{
 		boolean added = false;
 		for (int i=0; i<hierachyCondLst.size(); i++){
 			AnalyzerConditionWrapperObject existingcond = hierachyCondLst.get(i);
+			if (newcond.isMatch(existingcond)) return;	// added already
+			
+			// is it a sub condition?
 			if (newcond.isSubConditionOf(existingcond)){
-				if (!existingcond.mergeWithSubCondition(hierachyCondLst, 
+				// found a fake node and matched?
+				if ((existingcond.getConditionObject()==null) &&
+						(existingcond.getAnalyzerObjectState().isMatch(newcond.getAnalyzerObjectState()))){
+					existingcond.setConditionObject(newcond.getConditionObject());
+					return;
+				} 
+				if (!existingcond.mergeWithExclusiveSubCondition(
 						newcond, 
 						flatCondLst)) return;
 				added = true;
@@ -286,7 +297,7 @@ public abstract class AnalyzerConditionWrapperObject implements AnalyzerObject{
 		for (int i=0; i<hierachyCondLst.size(); i++){
 			AnalyzerConditionWrapperObject existingcond = hierachyCondLst.get(i);
 			if (existingcond.isSubConditionOf(newcond)){
-				newcond.mergeWithSubCondition(null, existingcond, flatCondLst);
+				newcond.mergeWithExclusiveSubCondition(existingcond, flatCondLst);
 				if (supercond){
 					hierachyCondLst.remove(i);
 					i--;
@@ -303,61 +314,69 @@ public abstract class AnalyzerConditionWrapperObject implements AnalyzerObject{
 		if (!hierachyCondLst.contains(newcond)) hierachyCondLst.add(newcond);		
 	}
 	
-	public boolean mergeWithSubCondition(
-			Vector<AnalyzerConditionWrapperObject> condlst,
+	/**
+	 * Merge this condition with a subcondition	  
+	 * 
+	 * @param subcondition:		subcondition must be a true exclusive sub condition (no match with this condition)
+	 * @param flatCondLst:		the flat list contains all conditions (all levels) 
+	 * @return:					true if newly added, false if it existed
+	 */
+	public boolean mergeWithExclusiveSubCondition(
 			AnalyzerConditionWrapperObject subcondition,
 			Vector<AnalyzerConditionWrapperObject> flatCondLst){
 		// check for duplicate
 		if (isMatch(subcondition)){
-			// check if this is is an empty precondition, update it with the new subcondition
-			if (conditionObject==null) conditionObject=subcondition.getConditionObject();
-			else{
-				// System.out.println("WARNING: duplicate condition add");
-				// Thread.dumpStack();
-				// a sibling
-				if (conditionObject!=subcondition.getConditionObject()){
-					if (!condlst.contains(subcondition)) condlst.add(subcondition);
-				}
-			}
+			System.out.println("Should not go in here");
+			Thread.dumpStack();
 			return false;
 		}
 		AnalyzerObjectState astate = subcondition.getAnalyzerObjectState();
 		AnalyzerObjectState nextstate = null;
-		/*
-		System.out.println("****BEG***");
-		System.out.println(conditionState.toLogString());
-		System.out.println(astate.toLogString());
-		System.out.println("****END***");
-		*/
 		while (!astate.isMatch(conditionState)){
 			nextstate = astate;
 			astate = astate.getSubState();			
 		}
 		if (nextstate==null){
-			// this mean 2 condition matches the state, but the condition object IDs
-			// are different (post condition).  Happen when event A created event B
-			// and C: the 2 post condition will share same state of A, but the real cond
-			// objects are B and C respectively
-			// --> same level of hierachy
-			if (conditionObject==null) conditionObject=subcondition.getConditionObject();
-			else if (!condlst.contains(subcondition)) condlst.add(subcondition);	// a sibling
+			System.out.println("Should not go in here");
+			Thread.dumpStack();
 			return false;
 		}
 		if (lowerLevelConditionList==null){
 			lowerLevelConditionList = new Vector<AnalyzerConditionWrapperObject>();
 		}
+
+		// I'm the next immediate children?
+		if (subcondition.getAnalyzerObjectState()==nextstate){
+			// check if I'm already in?
+			for (int i=0; i<lowerLevelConditionList.size(); i++){
+				AnalyzerConditionWrapperObject existingsubcond = lowerLevelConditionList.get(i);
+				if (existingsubcond.isMatch(subcondition)){
+					// i'm in already, ignore
+					return false;
+				}
+				if ((existingsubcond.getConditionObject()==null) && 
+						existingsubcond.getAnalyzerObjectState().isMatch(nextstate)){	
+					// found a fake node that match my state, use it
+					existingsubcond.setConditionObject(subcondition.getConditionObject());
+					return true;
+				}
+			}
+			// i'm not in yet, add myself
+			lowerLevelConditionList.add(subcondition);
+			return true;
+		}
+		
+		// I'm not the next immediate children (at least the grand children or more)		
 		for (int i=0; i<lowerLevelConditionList.size(); i++){
 			AnalyzerConditionWrapperObject existingsubcond = lowerLevelConditionList.get(i);
 			if (existingsubcond.getAnalyzerObjectState().isMatch(nextstate)){	
-				// a truly sub node, layer existed, add to that layer
-				existingsubcond.mergeWithSubCondition(
-						lowerLevelConditionList, 
+				// found a match layer existed in the hierachy, add to that layer
+				return existingsubcond.mergeWithExclusiveSubCondition(
 						subcondition,
 						flatCondLst);
-				return true;
 			}
-		}	
-		// a truly sub node
+		}			
+		
 		// try to find the layer from the flatcondition list
 		AnalyzerConditionWrapperObject newprecond = this.findConditionWrapperObjectByState(
 				nextstate, flatCondLst);
@@ -365,13 +384,14 @@ public abstract class AnalyzerConditionWrapperObject implements AnalyzerObject{
 			// can't find (missing condition) --> create a new layer
 			System.out.println("WARNING: Detecting missing condition");
 			Thread.dumpStack();
+			// creat a fake one
 			if (subcondition instanceof AnalyzerPreConditionWrapperObject){
 				newprecond = new AnalyzerPreConditionWrapperObject(null, nextstate, null);
 			} else if (subcondition instanceof AnalyzerPostConditionWrapperObject){
 				newprecond = new AnalyzerPostConditionWrapperObject(null, nextstate, null);
 			}
 		}
-		newprecond.mergeWithSubCondition(lowerLevelConditionList, subcondition, flatCondLst);
+		newprecond.mergeWithExclusiveSubCondition(subcondition, flatCondLst);
 		lowerLevelConditionList.add(newprecond);
 		return true;
 	}

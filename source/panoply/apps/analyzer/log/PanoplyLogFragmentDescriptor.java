@@ -1,7 +1,9 @@
-package panoply.apps.analyzer;
+package panoply.apps.analyzer.log;
 
 import java.util.Date;
 import java.io.*;
+import panoply.apps.analyzer.PanoplyPreferenceTag;
+import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.sphere.SphereID;
 import analyzer.*;
 import analyzer.log.LogEntry;

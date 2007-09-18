@@ -40,6 +40,7 @@ import panoply.sphere.SphereApp;
 import panoply.sphere.SphereID;
 import panoply.sphere.SpherePrefs;
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.log.PanoplyLogger;
 
 /**
  * @author vrama

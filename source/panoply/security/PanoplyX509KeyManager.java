@@ -16,6 +16,7 @@ import panoply.sphere.Sphere;
 
 import analyzer.*;
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.log.PanoplyLogger;
 
 /**
  * @author kfe

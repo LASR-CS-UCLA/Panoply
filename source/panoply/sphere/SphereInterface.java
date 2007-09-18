@@ -18,6 +18,7 @@ import java.util.StringTokenizer;
 import java.util.Vector;
 
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.network.IfController;
 import panoply.network.PanoplyNetworkInterface;
 import panoply.utils.debug.Debug;

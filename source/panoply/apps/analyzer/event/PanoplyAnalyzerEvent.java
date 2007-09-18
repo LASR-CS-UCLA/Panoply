@@ -3,7 +3,7 @@
  * Wrapper of AnalyzerEvent for Panoply use
  * 
  */
-package panoply.apps.analyzer;
+package panoply.apps.analyzer.event;
 
 import java.io.PrintWriter;
 import panoply.utils.debug.Debug;

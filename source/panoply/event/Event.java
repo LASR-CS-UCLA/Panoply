@@ -19,6 +19,9 @@ import panoply.utils.debug.Debug;
 import analyzer.*;
 import analyzer.event.*;
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
+import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
+import panoply.apps.analyzer.log.PanoplyLogger;
 
 public class Event implements Comparable, Serializable, Cloneable, AnalyzerObject, AnalyzerEventInterface {
     

@@ -20,6 +20,9 @@ import panoply.utils.SortedVector;
 
 import analyzer.*;
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
+import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
+import panoply.apps.analyzer.log.PanoplyLogger;
 
 public class TraceProcessor extends DefaultStatelessAnalyzerObject{
 	final static String ModuleName = "TraceProcessor";

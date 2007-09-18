@@ -8,7 +8,7 @@ import analyzer.event.AnalyzerEvent;
 import panoply.apps.analyzer.GUI.AnalyzerViewer;
 import panoply.apps.analyzer.GUI.Constant;
 import panoply.apps.analyzer.GUI.Panel.EventDetail.ViewEventDetailPanel;
-import panoply.apps.analyzer.PanoplyAnalyzerEvent;
+import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 
 public class SelectedEventPanel extends JPanel implements ActionListener{
 	AnalyzerViewer parentDialog;

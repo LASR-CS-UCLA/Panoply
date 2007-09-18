@@ -36,6 +36,7 @@ import java.util.StringTokenizer;
 import java.util.Vector;
 import analyzer.*;
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.event.*;
 import panoply.network.Network;
 import panoply.sphere.SphereApp;

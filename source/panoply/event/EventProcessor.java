@@ -9,7 +9,7 @@ import java.util.concurrent.*;
 
 import analyzer.*;
 
-import panoply.apps.analyzer.PanoplyLogger;
+import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.sphere.SphereHandle;
 import panoply.sphere.SphereManager;
 import panoply.utils.debug.*;

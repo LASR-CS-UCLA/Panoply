@@ -1,10 +1,12 @@
-package panoply.apps.analyzer;
+package panoply.apps.analyzer.log.io;
 
 import java.io.File;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.*;
+import panoply.apps.analyzer.PanoplyPreferenceTag;
+import panoply.apps.analyzer.log.PanoplyLogFragmentContent;
+import panoply.apps.analyzer.log.PanoplyLogFragmentDescriptor;
 import panoply.event.*;
-import panoply.event.RegistryEvent;
 import panoply.iface.Interface;
 import panoply.sphere.*;
 import panoply.utils.debug.*;

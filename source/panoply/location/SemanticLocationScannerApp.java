@@ -8,6 +8,8 @@ import panoply.iface.*;
 import panoply.sphere.*;
 
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
+import panoply.apps.analyzer.log.PanoplyLogger;
 
 public class SemanticLocationScannerApp extends SphereApp {
 	public final static String ALARM_FILE_TAG = "AlarmFile";

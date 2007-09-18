@@ -11,6 +11,8 @@ import panoply.event.*;
 import panoply.sphere.SpherePrefs;
 
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
+import panoply.apps.analyzer.log.PanoplyLogger;
 
 
 public class ReadlineInterface extends CommandLineInterface {

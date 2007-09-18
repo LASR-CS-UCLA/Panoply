@@ -9,12 +9,13 @@ package panoply.doorman.discovery;
 import java.util.*;
 
 import panoply.doorman.*;
-import panoply.event.ConnectivityUpdate;
 import panoply.event.*;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
 
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
+import panoply.apps.analyzer.log.PanoplyLogger;
 
 /**
  * @author kfe

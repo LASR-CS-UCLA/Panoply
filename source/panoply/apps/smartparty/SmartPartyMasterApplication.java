@@ -8,7 +8,7 @@ import java.util.HashMap;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.PriorityBlockingQueue;
 
-import panoply.apps.analyzer.PanoplyLogger;
+import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.event.*;
 import panoply.event.scopes.TtlEventScope;
 import panoply.iface.Interface;

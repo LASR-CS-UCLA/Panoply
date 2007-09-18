@@ -37,8 +37,8 @@ import analyzer.log.LogFragmentDescriptor;
 import analyzer.log.RelationObject;
 import analyzer.log.StackTraceWrapper;
 
-import panoply.apps.analyzer.PanoplyLogFragmentDescriptor;
-import panoply.apps.analyzer.PanoplyLogProcessor;
+import panoply.apps.analyzer.log.PanoplyLogFragmentDescriptor;
+import panoply.apps.analyzer.log.processor.PanoplyLogProcessor;
 import panoply.utils.debug.Debug;
 
 

@@ -18,6 +18,9 @@ import java.util.concurrent.LinkedBlockingQueue;
 import analyzer.*;
 
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
+import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
+import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.event.DirectedEvent;
 import panoply.event.Event;
 import panoply.event.EventMatcher;

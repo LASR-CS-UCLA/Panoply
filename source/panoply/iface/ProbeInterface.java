@@ -10,6 +10,8 @@ import panoply.network.*;
 import panoply.sphere.SpherePrefs;
 
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
+import panoply.apps.analyzer.log.PanoplyLogger;
 
 public class ProbeInterface extends Interface {
    protected BufferedReader in;

@@ -2,6 +2,7 @@ package panoply.network;
 
 import analyzer.*;
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.log.PanoplyLogger;
 
 public class WiFiController extends DefaultStatelessAnalyzerObject {
     public static int MANAGED = 0;

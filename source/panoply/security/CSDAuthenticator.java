@@ -15,6 +15,7 @@ import panoply.utils.debug.Debug;
 
 import analyzer.*;
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.log.PanoplyLogger;
 
 public class CSDAuthenticator extends DefaultStatelessAnalyzerObject implements Runnable {
      String username;

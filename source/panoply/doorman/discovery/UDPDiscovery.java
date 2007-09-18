@@ -11,6 +11,7 @@ import panoply.utils.NetworkMessage;
 import panoply.utils.debug.Debug;
 import panoply.event.EventSender;
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.log.PanoplyLogger;
 
 public class UDPDiscovery extends EventSender implements DiscoveryInterface {
 	Doorman dm;

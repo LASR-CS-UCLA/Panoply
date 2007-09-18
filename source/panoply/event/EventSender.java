@@ -2,6 +2,8 @@ package panoply.event;
 
 import analyzer.*;
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
+import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.utils.debug.Debug;
 
 public class EventSender extends DefaultStatelessAnalyzerObject {

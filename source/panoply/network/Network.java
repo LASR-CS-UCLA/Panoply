@@ -3,7 +3,7 @@ package panoply.network;
 import java.io.*;
 import java.net.*;
 import java.util.*;
-import panoply.apps.analyzer.PanoplyLogger;
+import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.network.NetworkUtils;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;

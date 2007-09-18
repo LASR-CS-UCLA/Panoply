@@ -19,6 +19,8 @@ import panoply.utils.debug.*;
 
 import analyzer.*;
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
+import panoply.apps.analyzer.log.PanoplyLogger;
 
 public class Negotiation extends Thread implements AnalyzerObject
 {

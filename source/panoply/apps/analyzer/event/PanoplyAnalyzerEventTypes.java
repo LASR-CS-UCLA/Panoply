@@ -1,4 +1,4 @@
-package panoply.apps.analyzer;
+package panoply.apps.analyzer.event;
 
 import analyzer.*;
 import analyzer.event.*;

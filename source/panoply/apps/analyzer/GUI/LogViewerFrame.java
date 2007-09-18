@@ -8,11 +8,11 @@ import javax.swing.tree.*;
 import java.awt.*;
 import java.awt.event.*;
 import javax.swing.JFrame;
-import panoply.apps.analyzer.PanoplyAnalyzerEvent;
-import panoply.apps.analyzer.PanoplyFileLogger;
-import panoply.apps.analyzer.PanoplyLogDescriptor;
-import panoply.apps.analyzer.PanoplyLogDescriptorList;
-import panoply.apps.analyzer.PanoplyLogFragmentDescriptor;
+import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
+import panoply.apps.analyzer.log.PanoplyLogDescriptor;
+import panoply.apps.analyzer.log.PanoplyLogDescriptorList;
+import panoply.apps.analyzer.log.PanoplyLogFragmentDescriptor;
+import panoply.apps.analyzer.log.io.PanoplyFileLogger;
 import java.util.*;
 import analyzer.utils.*;
 

@@ -25,6 +25,7 @@ import panoply.policy.*;
 
 import analyzer.*;
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.log.PanoplyLogger;
 
 /**
  * RelationManager

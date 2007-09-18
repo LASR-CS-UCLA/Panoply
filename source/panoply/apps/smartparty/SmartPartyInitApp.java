@@ -20,7 +20,7 @@ import panoply.sphere.SphereApp;
 import panoply.sphere.SphereID;
 import panoply.vouchers.VoucherManager;
 
-import panoply.apps.analyzer.PanoplyLogger;
+import panoply.apps.analyzer.log.PanoplyLogger;
 
 
 /**

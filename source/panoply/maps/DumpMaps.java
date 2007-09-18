@@ -6,6 +6,7 @@ import panoply.network.Network;
 
 import panoply.sphere.SpherePrefs;
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.log.PanoplyLogger;
 
 public class DumpMaps extends SpherePrefs {
 

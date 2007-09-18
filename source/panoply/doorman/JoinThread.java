@@ -11,6 +11,7 @@ import panoply.sphere.SphereHandle;
 import panoply.utils.debug.Debug;
 
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.log.PanoplyLogger;
 
 public class JoinThread extends EventSender implements Runnable  {
     JoinManager joinmgr;

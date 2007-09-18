@@ -37,6 +37,7 @@ import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.*;
 
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.log.PanoplyLogger;
 
 
 

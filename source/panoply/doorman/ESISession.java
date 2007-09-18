@@ -20,6 +20,8 @@ import panoply.sphere.SphereHandle;
 import panoply.utils.debug.Debug;
 
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
+import panoply.apps.analyzer.log.PanoplyLogger;
 import analyzer.*;
 
 /**

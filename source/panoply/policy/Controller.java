@@ -42,6 +42,7 @@ import panoply.vouchers.*;
 
 import analyzer.*;
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.log.PanoplyLogger;
 
 public class Controller extends DefaultStatelessAnalyzerObject
 {

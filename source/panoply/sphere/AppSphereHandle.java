@@ -23,6 +23,7 @@ import javax.net.SocketFactory;
 import java.util.concurrent.*;
 
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.log.PanoplyLogger;
 
 /**
  * @author kfe

@@ -21,6 +21,8 @@ import panoply.utils.debug.Debug;
 
 import analyzer.event.AnalyzerEvent;
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
+import panoply.apps.analyzer.log.PanoplyLogger;
 
 
 public class CommandLineInterface extends Interface {

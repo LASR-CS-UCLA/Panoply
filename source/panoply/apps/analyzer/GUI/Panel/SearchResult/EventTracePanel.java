@@ -6,6 +6,7 @@ import java.util.*;
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.GUI.AnalyzerViewer;
 import panoply.apps.analyzer.GUI.Panel.*;
+import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import analyzer.*;
 import analyzer.event.*;
 import analyzer.utils.ToStringWrapper;
@@ -96,7 +97,7 @@ public class EventTracePanel extends EventTreePanel{
 					if (realcondobj==null){
 						// missing object, can't trace back on this one
 						DefaultMutableTreeNode childnode = new DefaultMutableTreeNode();
-						childnode.setUserObject(new ToStringWrapper(realcondobj.getAnalyzerObjectState().toLogString(), realcondobj));
+						childnode.setUserObject(new ToStringWrapper("Missing node", null));
 						treeModel.insertNodeInto(childnode, curnode, curnode.getChildCount());
 							
 					} else if (!processedobjlst.contains(realcondobj)){

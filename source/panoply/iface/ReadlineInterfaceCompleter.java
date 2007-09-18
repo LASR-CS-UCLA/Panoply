@@ -5,6 +5,7 @@ import org.gnu.readline.ReadlineCompleter;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.SortedVector;
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.log.PanoplyLogger;
 import analyzer.*;
 
 public class ReadlineInterfaceCompleter extends DefaultStatelessAnalyzerObject implements ReadlineCompleter {

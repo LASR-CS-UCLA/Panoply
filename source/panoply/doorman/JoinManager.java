@@ -19,6 +19,9 @@ import panoply.network.*;
 import panoply.event.*;
 
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
+import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
+import panoply.apps.analyzer.log.PanoplyLogger;
 import analyzer.*;
 
 /**

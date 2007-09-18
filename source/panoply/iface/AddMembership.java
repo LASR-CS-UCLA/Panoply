@@ -12,6 +12,7 @@ import panoply.event.*;
 import panoply.iface.*;
 import panoply.sphere.*;
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.log.PanoplyLogger;
 
 /**
  * @author kfe

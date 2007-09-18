@@ -5,6 +5,7 @@ import java.util.Vector;
 import panoply.sphere.SphereID;
 import panoply.utils.debug.Debug;
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.log.PanoplyLogger;
 
 public class DirectedEvent extends Event {
 

@@ -9,6 +9,8 @@ import analyzer.*;
 import panoply.network.Network;
 import panoply.sphere.SpherePrefs;
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
+import panoply.apps.analyzer.log.PanoplyLogger;
 
 public class CommunityMapContainer extends DefaultStatelessAnalyzerObject implements Serializable {
     /**

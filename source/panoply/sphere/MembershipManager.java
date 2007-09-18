@@ -21,6 +21,7 @@ import panoply.apps.analyzer.*;
 //Look at our membership information
 //Look at our current relations
 //Figure out if we need to be looking for our groups
+import panoply.apps.analyzer.log.PanoplyLogger;
 
 /**
  * Initially, look through our memberships and create a virtual parent

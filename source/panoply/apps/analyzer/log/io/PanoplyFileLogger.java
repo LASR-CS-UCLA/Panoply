@@ -1,4 +1,4 @@
-package panoply.apps.analyzer;
+package panoply.apps.analyzer.log.io;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
@@ -9,6 +9,10 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.HashMap;
 import java.util.Vector;
+import panoply.apps.analyzer.log.PanoplyLogDescriptorList;
+import panoply.apps.analyzer.log.PanoplyLogFragmentContent;
+import panoply.apps.analyzer.log.PanoplyLogFragmentDescriptor;
+import panoply.apps.analyzer.log.processor.PanoplyLogProcessor;
 import panoply.utils.debug.Debug;
 import analyzer.log.LogEntry;
 import analyzer.log.io.HeaderFile;
@@ -337,7 +341,7 @@ public class PanoplyFileLogger extends TraceLogger {
 	 * If no entry is found/satisfied, return false
 	 * Otherwise return the entries in lfd
 	 */
-	protected static boolean parseFile(File logFile, long startEntry,
+	public static boolean parseFile(File logFile, long startEntry,
 			PanoplyLogProcessor myLog, PanoplyLogFragmentDescriptor lfd, long maxNumEntryToRead) {
 		try {
 			lfd.endEntryIndex = -1;

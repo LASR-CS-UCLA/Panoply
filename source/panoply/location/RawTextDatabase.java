@@ -13,6 +13,8 @@ import java.util.Vector;
 import panoply.utils.debug.Debug;
 import analyzer.*;
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
+import panoply.apps.analyzer.log.PanoplyLogger;
 
 public class RawTextDatabase extends DefaultStatelessAnalyzerObject implements Serializable {
 	private static final long serialVersionUID = -8506580100315410717L;

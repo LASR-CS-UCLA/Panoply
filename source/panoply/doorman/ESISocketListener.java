@@ -13,6 +13,7 @@ import java.net.SocketException;
 import javax.net.ssl.SSLSocket;
 
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.log.PanoplyLogger;
 
 import analyzer.*;
 
