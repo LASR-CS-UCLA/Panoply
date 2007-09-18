@@ -18,6 +18,7 @@ public class SearchPanel extends JPanel implements ActionListener{
 	JComboBox sortComboBox = null;
 	JButton searchButton = null;
 	JButton resetButton = null;
+	JButton whyNotButton = null;
 	
 	SearchEventDetailPanel eventMaskPanel;
 	
@@ -34,6 +35,7 @@ public class SearchPanel extends JPanel implements ActionListener{
 	static final String SORT_SELECTION_CMD = "SORTSELCMD";
 	static final String RESET_EVENT_CMD = "RSTEVTCMD";
 	static final String SEARCH_EVENT_CMD = "SRCHEVTCMD";
+	static final String WHY_NOT_EVENT_CMD = "WHYNOTEVTCMD";
 	
 	
 	public SearchPanel(AnalyzerViewer parentdialog){
@@ -42,8 +44,8 @@ public class SearchPanel extends JPanel implements ActionListener{
 		
 		eventMask = new AnalyzerEventMask();
 		
-		JLabel preCondLabel = new JLabel("Pre-condition:");
-		preCondLabel.setBounds(firstX, firstY, 100, buttonH);
+		JLabel preCondLabel = new JLabel("Pre:");
+		preCondLabel.setBounds(firstX, firstY, 40, buttonH);
 		add(preCondLabel);
 		
 		preCondComboBox = new JComboBox(AnalyzerEventMask.OPTION_STRING);
@@ -54,9 +56,9 @@ public class SearchPanel extends JPanel implements ActionListener{
 				firstY, 65, buttonH);
 		add(preCondComboBox);
 		
-		JLabel postCondLabel = new JLabel("Post-condition:");
+		JLabel postCondLabel = new JLabel("Post:");
 		postCondLabel.setBounds(preCondComboBox.getX() + preCondComboBox.getWidth() + 10,
-				firstY, 100, buttonH);
+				firstY, 40, buttonH);
 		add(postCondLabel);
 		
 		postCondComboBox = new JComboBox(AnalyzerEventMask.OPTION_STRING);
@@ -87,7 +89,7 @@ public class SearchPanel extends JPanel implements ActionListener{
 		resetButton.addActionListener(this);
 		resetButton.setToolTipText("Click to reset events search field");
 		resetButton.setBounds(sortComboBox.getX() + sortComboBox.getWidth() + 10, 
-				sortComboBox.getY(), buttonW, buttonH);
+				firstY, buttonW, buttonH);
 		add(resetButton);
 		
 		searchButton = new JButton("Search");
@@ -97,8 +99,18 @@ public class SearchPanel extends JPanel implements ActionListener{
 		searchButton.addActionListener(this);
 		searchButton.setToolTipText("Click to search events");
 		searchButton.setBounds(resetButton.getX() + resetButton.getWidth() + 10, 
-				postCondComboBox.getY(), buttonW, buttonH);
+				firstY, buttonW, buttonH);
 		add(searchButton);
+		
+		whyNotButton = new JButton("WhyNot");
+		whyNotButton.setActionCommand(WHY_NOT_EVENT_CMD);
+		whyNotButton.setVerticalTextPosition(AbstractButton.BOTTOM);
+		whyNotButton.setHorizontalTextPosition(AbstractButton.CENTER);    
+		whyNotButton.addActionListener(this);
+		whyNotButton.setToolTipText("Click to find why event not occurs");
+		whyNotButton.setBounds(searchButton.getX() + searchButton.getWidth() + 10, 
+				firstY, buttonW, buttonH);
+		add(whyNotButton);
     	
 		
 		eventMaskPanel = new SearchEventDetailPanel(500, 300);
@@ -131,8 +143,14 @@ public class SearchPanel extends JPanel implements ActionListener{
 		// set busy cursor
 		Cursor oldCursor = getCursor();				
 		setCursor(new Cursor(Cursor.WAIT_CURSOR));
-		
-		if (SEARCH_EVENT_CMD.equals(e.getActionCommand())){			
+
+		if (WHY_NOT_EVENT_CMD.equals(e.getActionCommand())){			
+			int[] eventcompindices = eventMaskPanel.getEventComponentIndices();
+			String[] eventcompval = eventMaskPanel.getEventComponentValues();
+			eventMask.setMask(eventcompindices, eventcompval);
+			eventMask.setMask(eventMaskPanel.getPreConditionComponentList());
+			parentDialog.whyNotEvent(eventMask);
+		} else if (SEARCH_EVENT_CMD.equals(e.getActionCommand())){			
 			int[] eventcompindices = eventMaskPanel.getEventComponentIndices();
 			String[] eventcompval = eventMaskPanel.getEventComponentValues();
 			eventMask.setMask(eventcompindices, eventcompval);

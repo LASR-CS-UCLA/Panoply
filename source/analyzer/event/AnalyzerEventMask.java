@@ -3,6 +3,10 @@ package analyzer.event;
 import java.util.*;
 
 import analyzer.*;
+import analyzer.protocoldef.XMIImporter;
+import org.omg.uml.behavioralelements.statemachines.*;
+import org.omg.uml.foundation.core.Parameter;
+import org.omg.uml.foundation.datatypes.Expression;
 
 /**eventMask
  * @author Nam Nguyen
@@ -47,6 +51,8 @@ public class AnalyzerEventMask {
 	}
 	
 	public void setToMatchAll(){
+		componentIndices = null;
+		componentValues = null;
 		includePreCond = OPTION_NOT_CARE;			
 		includePostCond = OPTION_NOT_CARE;	
 	}
@@ -68,6 +74,37 @@ public class AnalyzerEventMask {
 		}
 		
 		return subMatchEvent.subMatch (event);
+	}
+	
+	/**
+	 * Check if the maskes matches the protocol definition
+	 * (by comparing the values of the attributes)
+	 * 
+	 * @param defanaevent:		event from protocol
+	 * @return			: 		true if match
+	 * 
+	 */
+	public boolean isMatched(DefAnalyzerEvent defanaevent){
+		if (defanaevent==null) return false;
+		if ((componentIndices==null) || (componentValues==null)) return true;
+		
+		for (int i=0; i<componentValues.length; i++){
+			// check if the mask specify any value for this component
+			if ((componentValues[i]==null) || componentValues[i].isEmpty()) continue;
+			// find the corresponding param name for this component
+	    	String paramname = AnalyzerEvent.getComponentName(componentIndices[i]);
+
+	    	// get the param value from the protocol definition and compare
+	    	Parameter param = XMIImporter.getParameter(defanaevent, paramname);
+	    	if (param==null) return false;	    	
+    		Expression paramvalueexp = param.getDefaultValue(); 
+    		if (paramvalueexp==null) return false;
+    		String paramvaluestr = paramvalueexp.getBody();
+    		if (paramvaluestr==null) return false;    		
+    		paramvaluestr = paramvaluestr.trim();
+    		if (!componentValues[i].equals(paramvaluestr)) return false;    		
+		}
+		return true;
 	}
 	
 	/**

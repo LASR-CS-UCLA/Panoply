@@ -428,7 +428,10 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	protected int postCondLength = -1;					// length to the furthest postcondition
     LogFragmentDescriptor logFragmentDescriptor = null;	// which file fragment contains this event?	
     Object matchedDefinitionEvent = null;				// link to the corresponding event in the protocol definition
-
+    int distanceToGoal = UNREACHABLE_DISTANCE;
+    
+    public static final int UNREACHABLE_DISTANCE = 99999999;
+    	
     // End of attributes used during the analyzing process 
     // ********************************************************************
     
@@ -931,6 +934,14 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	
 	public Object getMatchedDefinitionEvent(){
 		return matchedDefinitionEvent;
+	}
+	
+	public int getDistanceToGoal(){
+		return distanceToGoal;
+	}
+	
+	public void setDistanceToGoal(int newdistance){
+		distanceToGoal = newdistance;
 	}
 	
 	/*

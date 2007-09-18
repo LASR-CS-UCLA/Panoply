@@ -9,6 +9,7 @@ import analyzer.log.io.TraceLogger;
 import analyzer.protocoldef.*;
 import org.omg.uml.behavioralelements.statemachines.*;
 import org.omg.uml.foundation.core.Parameter;
+import org.omg.uml.foundation.datatypes.Expression;
 
 public class PanoplyLogProcessor extends LogProcessor {
 	// CONSTANT
@@ -151,6 +152,27 @@ public class PanoplyLogProcessor extends LogProcessor {
 		
 		if (matchedEventList.size()==0) return null;
 		return matchedEventList;
+	}
+	
+	/**
+	 * Scan state machines (protocol definitions) and match with execution history
+	 * 
+	 * @param stateMachineList:		collection of StateMachine
+	 */	
+	public Vector<Transition> findTransition(
+			Collection<Transition> transList,
+			AnalyzerEventMask mask){
+		
+		Vector<Transition> matchedTransitionList = new Vector();
+		
+		Iterator iter = transList.iterator();
+		while (iter.hasNext()){
+			Transition transition = (Transition) iter.next();
+			DefAnalyzerEvent defanaevent = XMIImporter.getDefAnalyzerEvent(transition);
+			if (mask.isMatched(defanaevent)) matchedTransitionList.add(transition);
+		}		
+		
+		return matchedTransitionList;
 	}
 	
 	/**
@@ -721,7 +743,7 @@ public class PanoplyLogProcessor extends LogProcessor {
     	while (iterator.hasNext()) {
     		Parameter param = (Parameter) iterator.next();
     		String paramname = param.getName();
-    		org.omg.uml.foundation.datatypes.Expression paramvalueexp = param.getDefaultValue(); 
+    		Expression paramvalueexp = param.getDefaultValue(); 
     		if (paramvalueexp!=null){
     			String paramvaluestr = paramvalueexp.getBody();
     			if (paramvaluestr!=null){
@@ -817,7 +839,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 	
 	public static boolean doMatch(AnalyzerEvent anaevent, Transition transition){		
 		// make sure the 2 not matched before
-		if (transition.getTrigger()==anaevent.getMatchedDefinitionEvent()) return true;
+		if (transition==anaevent.getMatchedDefinitionEvent()) return true;
 		
 		// make sure all event attributes are similar
 		if (!isSameEvent(anaevent, transition)) return false;
@@ -825,11 +847,11 @@ public class PanoplyLogProcessor extends LogProcessor {
 		// so the 2 matched now, check if is there any duplicate match
 		if (anaevent.getMatchedDefinitionEvent()==null){
 			// link between event exec to the event definition		
-			anaevent.setMatchedDefinitionEvent(transition.getTrigger());				
+			anaevent.setMatchedDefinitionEvent(transition);				
 		} else{
 			// ambiguous match since there's a second match
 			System.out.println("----- Ambiguous: Event " + anaevent.getDisplayTitle() + " matched both ");
-			XMIImporter.printAnalyzerEvent((DefAnalyzerEvent) anaevent.getMatchedDefinitionEvent());
+			XMIImporter.printAnalyzerEvent((DefAnalyzerEvent) ((Transition)anaevent.getMatchedDefinitionEvent()).getTrigger());
 			XMIImporter.printAnalyzerEvent((DefAnalyzerEvent) transition.getTrigger());
 			System.out.println("----- End Ambiguous");			
 		}
@@ -948,5 +970,73 @@ public class PanoplyLogProcessor extends LogProcessor {
 		
 		System.out.println("------- End scanning protocol model");
 		return matchedEventList;
+	}
+	
+	public boolean isLastNodeToTarget(AnalyzerEvent anaevent){
+		Vector<AnalyzerConditionWrapperObject> postcondwrapperlst = 
+			anaevent.getHierachyDirectPostCondEventWrapperList();
+		if ((postcondwrapperlst==null) || (postcondwrapperlst.size()==0)) return true;
+		for (int i=0; i<postcondwrapperlst.size(); i++){
+			AnalyzerConditionWrapperObject postcondwrapper = postcondwrapperlst.get(i);
+			AnalyzerObject condobj = postcondwrapper.getConditionObject();
+			if (condobj instanceof AnalyzerEvent){
+				AnalyzerEvent postcondevent = (AnalyzerEvent) condobj;
+				if (postcondevent.getDistanceToGoal()<anaevent.getDistanceToGoal()) return false;
+			}
+		}
+		return true;
+	}
+	
+	public Vector<AnalyzerEvent> whyNotEvent(Transition missingtransition){		
+		// find all event		
+		AnalyzerEventMask eventmask = new AnalyzerEventMask();
+		eventmask.setToMatchAll();
+		Vector<AnalyzerEvent> matchedEventList = PanoplyLogProcessor.findEvent(
+				logDescriptorList, eventmask, AnalyzerEventMask.SORT_OPTION_DES);
+		
+		Vector<AnalyzerEvent> candidateEventList = new Vector(); 
+		
+		for (int i=0; i<matchedEventList.size(); i++){
+			AnalyzerEvent anaevent = matchedEventList.get(i);
+			anaevent.setDistanceToGoal(calculateDistance(anaevent, missingtransition));
+			if ((anaevent.getDistanceToGoal()!=AnalyzerEvent.UNREACHABLE_DISTANCE)
+					&& (anaevent.getDistanceToGoal()!=0)){
+				candidateEventList.add(anaevent);
+			}
+		}	
+		
+		Vector<AnalyzerEvent> finalEventList = new Vector(); 
+		for (int i=0; i<candidateEventList.size(); i++){
+			AnalyzerEvent anaevent = candidateEventList.get(i);
+			if (isLastNodeToTarget(anaevent)) finalEventList.add(anaevent);
+		}
+		return finalEventList;
+	}
+	
+	public int calculateDistance(AnalyzerEvent anaevent, Transition targettransition){
+		if (anaevent==null) return AnalyzerEvent.UNREACHABLE_DISTANCE;
+		return calculateDistance((Transition) anaevent.getMatchedDefinitionEvent(), targettransition) ;
+	}
+	
+	public int calculateDistance(Transition trans1, Transition trans2){
+		if ((trans1==null) || (trans2==null)) return AnalyzerEvent.UNREACHABLE_DISTANCE;
+		if (trans1==trans2) return 0;
+
+		// check if any post condition for the prototype
+		StateVertex outvertex = trans1.getTarget();
+		if (outvertex==null) return AnalyzerEvent.UNREACHABLE_DISTANCE;
+		Collection<Transition> outtransitionlst = outvertex.getOutgoing();
+		if ((outtransitionlst==null) || (outtransitionlst.size()<=0)) return AnalyzerEvent.UNREACHABLE_DISTANCE;
+		
+		int minDistance = AnalyzerEvent.UNREACHABLE_DISTANCE;
+		Iterator iter = outtransitionlst.iterator();
+		while (iter.hasNext()){
+			Transition outtransition = (Transition) iter.next();
+			int newdist = calculateDistance(outtransition, trans2);
+			if ((minDistance==AnalyzerEvent.UNREACHABLE_DISTANCE) || 
+					(minDistance>newdist)) minDistance = newdist;
+		}
+		if (minDistance==AnalyzerEvent.UNREACHABLE_DISTANCE) return AnalyzerEvent.UNREACHABLE_DISTANCE;
+		else return minDistance+1;
 	}
 }

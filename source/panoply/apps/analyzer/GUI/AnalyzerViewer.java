@@ -13,6 +13,9 @@ import analyzer.protocoldef.XMIImporter;
 import analyzer.log.io.*;
 import analyzer.log.StackTraceWrapper;
 import analyzer.utils.*;
+
+import org.omg.uml.behavioralelements.statemachines.*;
+
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.GUI.Panel.SearchPanel;
 import panoply.apps.analyzer.GUI.Panel.CommandPanel;
@@ -24,6 +27,7 @@ import panoply.apps.analyzer.GUI.Panel.SearchResult.EventTypePanel;
 import panoply.apps.analyzer.GUI.Panel.SearchResult.ObjectTypePanel;
 import panoply.apps.analyzer.GUI.Panel.SearchResult.TreePanel;
 import panoply.apps.analyzer.GUI.Panel.SearchResult.ViewConditionPanel;
+
 
 /**
  * @author Nam Nguyen
@@ -232,6 +236,29 @@ public class AnalyzerViewer extends JDialog {
 		eventinstancepanel.updateEventInstanceTree(logProcessor.getLogDescriptorList(), 
 				eventmask, sortOption);	
 		statTabbedPane.setSelectedComponent(eventinstancepanel);
+	}
+	
+	public void whyNotEvent(AnalyzerEventMask eventmask){
+		Collection<StateMachine> statemachinediagramlst = 
+			xmiImporter.getAllStateMachineDiagrams(xmiModelCollection);
+		Collection<Transition> alltransitionlist = xmiImporter.getAllTransitions(statemachinediagramlst);
+		Vector<Transition> matchedtransition = logProcessor.findTransition(alltransitionlist, eventmask);
+		System.out.println("Found " + matchedtransition.size() + " matched transitions");
+		for (int i=0; i<matchedtransition.size(); i++){
+			XMIImporter.printAnalyzerEvent((DefAnalyzerEvent) matchedtransition.get(i).getTrigger());
+		}
+		
+		for (int i=0; i<matchedtransition.size(); i++){
+			Transition matchedtrans = matchedtransition.get(i);
+			Vector<AnalyzerEvent> anaeventlst = logProcessor.whyNotEvent(matchedtrans);
+
+			EventInstancePanel eventinstancepanel = new EventInstancePanel(this);
+			statTabbedPane.addTab("", eventinstancepanel);
+			statTabbedPane.setTabComponentAt(statTabbedPane.getTabCount()-1, new ButtonTabComponent("Suspect", this, eventinstancepanel));
+			eventinstancepanel.updateEventInstanceTreeByEventList(
+					anaeventlst);	
+			statTabbedPane.setSelectedComponent(eventinstancepanel);
+		}
 	}
 	
 	/*
