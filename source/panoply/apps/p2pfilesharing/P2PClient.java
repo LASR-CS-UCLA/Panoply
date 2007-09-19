@@ -137,6 +137,23 @@ public class P2PClient extends SphereApp implements Runnable {
         }
     }
     
+    public P2PClient() {
+        super();
+        initialize(this);
+        setSphereApp(this);
+        setAppName(moduleName);
+        if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
+        eventQueue = new LinkedBlockingQueue();
+        loadDownloads();
+        EventMatcher ed = EventMatcher.createEventMatcher(new int[] {EventType.MEMBERSHIP}, new String[] {"SharedResource","MediaSearch","MediaDelivery", "MediaControl"});            
+        sendMyEvent (new RegistryEvent(ed));
+        startTimes = new Hashtable();
+        pcl = this;
+        new Thread(this,"P2PClient").start();
+        if(init)
+            initialize();
+    }
+    
 	public P2PClient(int port) {
 		super();
         if(port < 0)
