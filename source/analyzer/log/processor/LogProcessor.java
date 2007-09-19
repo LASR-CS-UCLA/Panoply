@@ -1,6 +1,9 @@
-package analyzer;
+package analyzer.log.processor;
 
 import java.util.*;
+import analyzer.AnalyzerObject;
+import analyzer.AnalyzerObjectType;
+import analyzer.AnalyzerObjectTypeHashMap;
 import analyzer.event.*;
 import analyzer.log.LogEntry;
 import analyzer.log.LogEntryObject;

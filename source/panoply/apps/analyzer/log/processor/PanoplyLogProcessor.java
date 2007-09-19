@@ -6,6 +6,8 @@ import analyzer.*;
 import analyzer.event.*;
 import analyzer.log.*;
 import analyzer.log.io.TraceLogger;
+import analyzer.log.processor.LogProcessor;
+import analyzer.log.processor.PossibleProblem;
 import analyzer.protocoldef.*;
 import org.omg.uml.behavioralelements.statemachines.*;
 import org.omg.uml.foundation.core.Parameter;
@@ -998,7 +1000,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 		return false;
 	}
 	
-	public Vector<AnalyzerEvent> whyNotEvent(Transition missingtransition){		
+	public Vector<PossibleProblem> whyNotEvent(Transition missingtransition){		
 		// find all event		
 		AnalyzerEventMask eventmask = new AnalyzerEventMask();
 		eventmask.setToMatchAll();
@@ -1016,23 +1018,18 @@ public class PanoplyLogProcessor extends LogProcessor {
 			}
 		}	
 		
-		Vector<AnalyzerEvent> finalEventList = new Vector(); 
+		Vector<PossibleProblem> finalEventList = new Vector(); 
 		for (int i=0; i<candidateEventList.size(); i++){
 			AnalyzerEvent anaevent = candidateEventList.get(i);
-			if (isLastNodeToTarget(anaevent)) finalEventList.add(anaevent);
+			if (isLastNodeToTarget(anaevent)){
+				PossibleProblem prob = new PossibleProblem(anaevent);
+				if (isAnalyzerEventContainMissingPostConditionAtHighestLevel(anaevent)){
+					prob.setProblemDetail(PossibleProblem.ERROR_AT_LOWER_LEVEL);
+				}
+				finalEventList.add(prob);
+			}
 		}
 		
-		for (int i=0; i<finalEventList.size(); i++){
-			AnalyzerEvent anaevent = finalEventList.get(i);
-			System.out.println();
-			System.out.println("*** Suspect " + i + " distance to goal " + anaevent.getDistanceToGoal());
-			if (isAnalyzerEventContainMissingPostConditionAtHighestLevel(anaevent)){
-				System.out.println("Possibly due to error at lower layer");
-			}
-			System.out.println(anaevent.toLogString());
-			System.out.println("***");
-			System.out.println();			
-		}
 		return finalEventList;
 	}
 	

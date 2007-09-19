@@ -11,6 +11,7 @@ import analyzer.*;
 import analyzer.event.*;
 import analyzer.protocoldef.XMIImporter;
 import analyzer.log.io.*;
+import analyzer.log.processor.*;
 import analyzer.log.StackTraceWrapper;
 import analyzer.utils.*;
 
@@ -253,14 +254,28 @@ public class AnalyzerViewer extends JDialog {
 		
 		for (int i=0; i<matchedtransition.size(); i++){
 			Transition matchedtrans = matchedtransition.get(i);
-			Vector<AnalyzerEvent> anaeventlst = logProcessor.whyNotEvent(matchedtrans);
+			Vector<PossibleProblem> problst = logProcessor.whyNotEvent(matchedtrans);
+			
+			for (int j=0; j<problst.size(); j++){
+				PossibleProblem prob = problst.get(j);
+				AnalyzerEvent anaevent = prob.getSuspectAnalyzerEvent();
+				
+				System.out.println();
+				System.out.println("*** Suspect " + j + " distance to goal " + anaevent.getDistanceToGoal());
+				System.out.println("REASON: " + prob.getProblemDetail());
+				System.out.println(anaevent.toLogString());
+				System.out.println("***");
+				System.out.println();			
+			}
 
+			/*
 			EventInstancePanel eventinstancepanel = new EventInstancePanel(this);
 			statTabbedPane.addTab("", eventinstancepanel);
 			statTabbedPane.setTabComponentAt(statTabbedPane.getTabCount()-1, new ButtonTabComponent("Suspect", this, eventinstancepanel));
 			eventinstancepanel.updateEventInstanceTreeByEventList(
 					anaeventlst);	
 			statTabbedPane.setSelectedComponent(eventinstancepanel);
+			*/
 		}
 	}
 	
