@@ -24,6 +24,7 @@ import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.border.BevelBorder;
 
@@ -61,9 +62,11 @@ class NegotiationJFrame extends JFrame
         super(name);
         source = s;
         dest = d;
-        setLayout(new BorderLayout());
+        //setLayout(new BorderLayout());
+        setLayout(new GridLayout(5,1));
         protocolDiagram.setBackground(Color.WHITE);
-        add(protocolDiagram,BorderLayout.CENTER);
+        //add(protocolDiagram,BorderLayout.CENTER);
+        add(protocolDiagram);
         contents.setBackground(new Color(0xFFFFAA));
         contents.setLayout(new GridLayout(1,1));
         jta.setBackground(new Color(0xFFFFAA));
@@ -71,9 +74,15 @@ class NegotiationJFrame extends JFrame
         jta.setEditable(false);
         jta.setFont(new Font("Helvetica",Font.BOLD,15));
         jta.setText("");
-        contents.add(jta);
+        JScrollPane jsp = new JScrollPane(jta);
+        //contents.add(jta);
+        contents.add(jsp);
         contents.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
-        add(contents,BorderLayout.PAGE_END);
+        //add(contents,BorderLayout.PAGE_END);
+        add(new JPanel());
+        add(new JPanel());
+        add(new JPanel());
+        add(contents);
         pack();
         addMouseMotionListener(new MouseMotionAdapter() {
             public void mouseMoved(MouseEvent me) {
@@ -108,7 +117,7 @@ class NegotiationJFrame extends JFrame
                     }
                     outside = true;
                     jta.setFont(new Font("Helvetica",Font.BOLD,15));
-                    jta.setText("");
+                    //jta.setText("");
                 }
             }
         });
@@ -123,10 +132,10 @@ class NegotiationJFrame extends JFrame
             Font f = new Font("SansSerif",Font.BOLD,15);
             g.setFont(f);
             g.setColor(Color.BLACK);
-            g.drawString(source.getReadablename(),120,50);
-            g.drawString(dest.getReadablename(),420,50);
-            g.fillRect(140,100,10,650);
-            g.fillRect(450,100,10,650);
+            g.drawString(source.getReadablename(),getWidth()/2 - 180,50);
+            g.drawString(dest.getReadablename(),getWidth()/2 + 120,50);
+            g.fillRect(getWidth()/2 - 160,100,10,650);
+            g.fillRect(getWidth()/2 + 150,100,10,650);
             if(endpos > startpos)
             {
                 if(directionSet == null)
@@ -173,23 +182,22 @@ class NegotiationJFrame extends JFrame
             String entry[] = currMesg.entries();
             if(!in)
             {
-                g.drawLine(150,currpos,450,currpos+40);
-                g.fillPolygon(new int[]{450,434,432},new int[]{currpos+40,currpos+28,
-                    currpos+48},3);
+                g.drawLine(getWidth()/2 - 150,currpos,getWidth()/2 + 150,currpos+40);
+                g.fillPolygon(new int[]{getWidth()/2 + 150,getWidth()/2 + 134,getWidth()/2 + 132},
+                        new int[]{currpos+40,currpos+28,currpos+48},3);
                 String mtype = NegotiationMessageType.toString(type);
                 if(subtype != NegotiationMessageType.UNDEFINED)
                     mtype = mtype + " (" + NegotiationMessageType.subTypeString(subtype) + ")";
                 double width = 7.8*mtype.length();
-                g.draw3DRect(300,currpos-20,(int)width + 16,30,true);
+                g.draw3DRect(getWidth()/2,currpos-20,(int)width + 16,30,true);
                 //g.draw3DRect(300,currpos-20,7+10*mtype.length(),30,true);
                 Vector dim = new Vector(4,0);
-                dim.addElement(300);
+                dim.addElement(getWidth()/2);
                 dim.addElement(currpos-20);
                 dim.addElement(7+10*mtype.length());
                 dim.addElement(30);
                 mesgTypes.addElement(dim);
-                g.drawString(mtype,308,currpos);
-                int xval = 50;
+                g.drawString(mtype,getWidth()/2 + 8,currpos);
                 int row = currpos;
                 String desc = "";
                 for(int i=0;i<numEnt;i++)
@@ -244,23 +252,22 @@ class NegotiationJFrame extends JFrame
             }
             else
             {
-                g.drawLine(450,currpos,150,currpos+40);
-                g.fillPolygon(new int[]{150,166,168},new int[]{currpos+40,currpos+28,
-                        currpos+48},3);
+                g.drawLine(getWidth()/2 + 150,currpos,getWidth()/2 - 150,currpos+40);
+                g.fillPolygon(new int[]{getWidth()/2 - 150,getWidth()/2 - 134,getWidth()/2 - 132},
+                        new int[]{currpos+40,currpos+28,currpos+48},3);
                 String mtype = NegotiationMessageType.toString(type);
                 if(subtype != NegotiationMessageType.UNDEFINED)
                     mtype = mtype + " (" + NegotiationMessageType.subTypeString(subtype) + ")";
                 double width = 7.8*mtype.length();
-                g.draw3DRect(200,currpos-20,(int)width + 16,30,true);
+                g.draw3DRect(getWidth()/2 - 100,currpos-20,(int)width + 16,30,true);
                 //g.draw3DRect(200,currpos-20,7+10*mtype.length(),30,true);
                 Vector dim = new Vector(4,0);
-                dim.addElement(200);
+                dim.addElement(getWidth()/2 - 100);
                 dim.addElement(currpos-20);
                 dim.addElement(7+10*mtype.length());
                 dim.addElement(30);
                 mesgTypes.addElement(dim);
-                g.drawString(mtype,208,currpos);
-                int xval = 460;
+                g.drawString(mtype,getWidth()/2 - 92,currpos);
                 int row = currpos;
                 String desc = "";
                 for(int i=0;i<numEnt;i++)
@@ -367,7 +374,7 @@ public class NegotiationGUI extends SphereApp implements Runnable
         evt.setSubType(EventSubType.REGISTER);
         evt.setAttachment(EventMatcher.createEventMatcher(getEventInterest(),null));
         if(Debug.on) Debug.println("NegotiationGUI: Sending registry event");
-        frame.setSize(600,900);
+        frame.setSize(800,980);
         //frame.setBackground(Color.WHITE);
         frame.setVisible(true);
         sendMyEvent(evt);
