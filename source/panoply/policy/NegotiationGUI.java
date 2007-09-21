@@ -134,8 +134,9 @@ class NegotiationJFrame extends JFrame
             g.setColor(Color.BLACK);
             g.drawString(source.getReadablename(),getWidth()/2 - 180,50);
             g.drawString(dest.getReadablename(),getWidth()/2 + 120,50);
-            g.fillRect(getWidth()/2 - 160,100,10,650);
-            g.fillRect(getWidth()/2 + 150,100,10,650);
+            int height = endpos - 180;//550
+            g.fillRect(getWidth()/2 - 160,100,10,100 + height);
+            g.fillRect(getWidth()/2 + 150,100,10,100 + height);
             if(endpos > startpos)
             {
                 if(directionSet == null)
