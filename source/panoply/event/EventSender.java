@@ -42,6 +42,7 @@ public class EventSender extends DefaultStatelessAnalyzerObject {
 	
 	public void handleDropEvent(DropEvent evt){
 		if (evt.getSubTypeVal()==EventSubType.REQUEST){
+			System.out.println("Handle DropEvent request");
 			addEventToDrop((EventToDrop)evt.getAttachment());
 		}
 	}
