@@ -8,7 +8,9 @@ import javax.swing.tree.*;
 import java.awt.*;
 import java.awt.event.*;
 import javax.swing.JFrame;
+import panoply.apps.analyzer.LogViewer;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
+import panoply.apps.analyzer.event.EventToDrop;
 import panoply.apps.analyzer.log.PanoplyLogDescriptor;
 import panoply.apps.analyzer.log.PanoplyLogDescriptorList;
 import panoply.apps.analyzer.log.PanoplyLogFragmentDescriptor;
@@ -36,6 +38,7 @@ public class LogViewerFrame extends JFrame implements ItemListener {
 	static int logDirButtonW = 150;
 	static int logDirButtonH = 25;
 
+	LogViewer parentApplication = null;
 	AnalyzerViewer analyzerDialog = null;
 	String logDirName = "";
 	File logDirFile;
@@ -71,8 +74,9 @@ public class LogViewerFrame extends JFrame implements ItemListener {
 	/**
 	 * Constructor
 	 */
-	public LogViewerFrame() {
+	public LogViewerFrame(LogViewer parent) {
 		super(frameName);
+		parentApplication = parent;
 		setPreferredSize(new Dimension(1300, 900));
 		// setLayout(new BorderLayout());
 		setLayout(null);
@@ -410,6 +414,10 @@ public class LogViewerFrame extends JFrame implements ItemListener {
 		analyzerDialog.repaint();
 		analyzerDialog.setVisible(true);
 		// System.gc();
+	}
+	
+	public void dropEvent(EventToDrop evttodrop){
+		parentApplication.dropEvent(evttodrop);
 	}
 	
     public void itemStateChanged(ItemEvent e) {        

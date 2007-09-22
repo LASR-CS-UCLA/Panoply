@@ -1,5 +1,6 @@
 package analyzer.event;
 
+import java.io.*;
 import java.util.*;
 
 import analyzer.*;
@@ -14,7 +15,12 @@ import org.omg.uml.foundation.datatypes.Expression;
  * Used for searching
  *
  */
-public class AnalyzerEventMask {
+public class AnalyzerEventMask implements Serializable{
+	/**
+	 * 
+	 */
+	private static final long serialVersionUID = 6361290373304575757L;
+	
 	// pre-defined contants
 	public static final String[] OPTION_STRING = { "Either", "Yes", "No"};
 	public static final int OPTION_NOT_CARE = 0;
@@ -40,7 +46,7 @@ public class AnalyzerEventMask {
 	
 	public AnalyzerEventMask(){
 		reset();
-	}
+	} 
 	
 	public void reset(){
 		componentIndices = null;
@@ -48,6 +54,14 @@ public class AnalyzerEventMask {
 		subMatchEvent = new AnalyzerEvent();
 		includePreCond = OPTION_NOT_CARE;	// default		
 		includePostCond = OPTION_NOT_CARE;	// default
+	}
+	
+	public int[] getComponentIndices(){
+		return componentIndices;
+	}
+	
+	public String[] getComponentValues(){
+		return componentValues;
 	}
 	
 	public void setToMatchAll(){

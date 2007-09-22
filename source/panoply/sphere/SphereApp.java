@@ -1,13 +1,11 @@
  package panoply.sphere;
 
-import java.util.Hashtable;
+import java.util.*;
+import analyzer.*;
+import panoply.apps.analyzer.event.*;
 import panoply.event.Event;
 import panoply.event.EventReceiver;
 import panoply.network.Network;
-
-import analyzer.*;
-import panoply.apps.analyzer.*;
-import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 
 public abstract class SphereApp extends EventReceiver {
 	/*
@@ -30,18 +28,8 @@ public abstract class SphereApp extends EventReceiver {
 		limits.put(name,new int[] {this.getAppLimit(),this.getNumAppInstances()+1});
 		incrementAppInstances();
 			
-		}
-	
-	/**
-	 * Forward an event (that is NOT created by this class) out/up to the sphere and log it
-	 * @param event	the event to be sent
-	 */
-    /*
-	public void forwardEvent (Event event) {
-		if (PanoplyTraceLogger.on) PanoplyTraceLogger.logPanoplyEventSend(event, this, localsphere);
-		localsphere.queueEvent(event);
 	}
-	*/
+	
 	
 	/**
 	 * Send an event (that IS created by this class) out/up to the sphere and log it

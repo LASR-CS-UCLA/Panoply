@@ -26,7 +26,8 @@ public class EventType implements Serializable{
                                                    "COMPONENT",
                                                    "ANALYZERLOGCOLLECT",
                                                    "CREDENTIAL",
-                                                   "CONNECTIVITY"
+                                                   "CONNECTIVITY",
+                                                   "DROPEVENT"
                                                    };
     
     /*
@@ -52,7 +53,8 @@ public class EventType implements Serializable{
 	public final static int ANALYZERLOGCOLLECT = 16;
     public final static int CREDENTIAL = 17;
 	public final static int CONNECTIVITY = 18;
-    public final static int VALUES = 19; //total number of values -- update when new entries are added
+	public final static int DROPEVENT = 19;
+    public final static int VALUES = 20; //total number of values -- update when new entries are added
     
     public int val;
     

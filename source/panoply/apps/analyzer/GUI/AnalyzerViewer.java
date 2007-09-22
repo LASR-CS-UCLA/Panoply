@@ -17,13 +17,12 @@ import analyzer.utils.*;
 
 import org.omg.uml.behavioralelements.statemachines.*;
 
-import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.event.*;
 import panoply.apps.analyzer.GUI.Panel.SearchPanel;
 import panoply.apps.analyzer.GUI.Panel.CommandPanel;
 import panoply.apps.analyzer.GUI.Panel.SelectedEventPanel;
 import panoply.apps.analyzer.GUI.Panel.SearchResult.EventInstancePanel;
 import panoply.apps.analyzer.GUI.Panel.SearchResult.EventTracePanel;
-import panoply.apps.analyzer.GUI.Panel.SearchResult.EventTreePanel;
 import panoply.apps.analyzer.GUI.Panel.SearchResult.EventTypePanel;
 import panoply.apps.analyzer.GUI.Panel.SearchResult.ObjectTypePanel;
 import panoply.apps.analyzer.GUI.Panel.SearchResult.TreePanel;
@@ -96,7 +95,7 @@ public class AnalyzerViewer extends JDialog {
 		
 		commandPanel = new CommandPanel(this);		
 		commandPanel.setBounds(statTabbedPane.getX()+statTabbedPane.getWidth() + 20,
-				statTabbedPane.getY(), 700, 60);
+				statTabbedPane.getY(), 720, 60);
 		commandPanel.setBorder(
 	            BorderFactory.createCompoundBorder(
 	                    BorderFactory.createCompoundBorder(
@@ -108,7 +107,7 @@ public class AnalyzerViewer extends JDialog {
 		
 		searchPanel = new SearchPanel(this);		
 		searchPanel.setBounds(statTabbedPane.getX()+statTabbedPane.getWidth() + 20,
-				commandPanel.getY() + commandPanel.getHeight() + 5, 700, 410);
+				commandPanel.getY() + commandPanel.getHeight() + 5, 720, 410);
 		searchPanel.setBorder(
 	            BorderFactory.createCompoundBorder(
 	                    BorderFactory.createCompoundBorder(
@@ -224,6 +223,12 @@ public class AnalyzerViewer extends JDialog {
 		printlnStatus();
 		selectedEventPanel.newEventSelected(anaevent);
 	}
+	
+	public void dropEvent(EventToDrop evttodrop){
+		LogViewerFrame frame = (LogViewerFrame) getOwner();
+		frame.dropEvent(evttodrop);
+	}
+	
 	
 	/**
 	 * Find all events satisfied the mask and create a new tab

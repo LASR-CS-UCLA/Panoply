@@ -1,15 +1,20 @@
 package panoply.event;
 
+import java.util.Vector;
 import analyzer.*;
-import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.event.EventToDrop;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.utils.debug.Debug;
 
 public class EventSender extends DefaultStatelessAnalyzerObject {
+
+	public static String OUTPUT_EVENT_HANDLER_NOT_SET = "outputEventHandler is nul or not set.  Can't send any event.";
 	
 	transient EventReceiver outgoingEventHandler = null;	//	the component that handles the event sent out by this class
-	public static String OUTPUT_EVENT_HANDLER_NOT_SET = "outputEventHandler is nul or not set.  Can't send any event.";
+	
+	// list of events to be dropped
+	public Vector<EventToDrop> eventToDropList = new Vector();
 	
 	public EventSender(){
 		outgoingEventHandler = null;
@@ -27,22 +32,26 @@ public class EventSender extends DefaultStatelessAnalyzerObject {
 		return outgoingEventHandler;
 	}
 	
+	public void addEventToDrop(EventToDrop evt2drop){
+		// check if not existed yet
+		for (int i=0; i<eventToDropList.size(); i++){			
+			if (eventToDropList.get(i).getUniqueID().equals(evt2drop.getUniqueID())) return;
+		}
+		eventToDropList.add(evt2drop);
+	}	
+	
+	public void handleDropEvent(DropEvent evt){
+		if (evt.getSubTypeVal()==EventSubType.REQUEST){
+			addEventToDrop((EventToDrop)evt.getAttachment());
+		}
+	}
+	
 	/**
 	 * Forward an event (that is NOT created by this class) out/up
 	 * @param event	the event to be sent
 	 */
 	public PanoplyAnalyzerEvent forwardEvent(Event event) {
 		return forwardEvent(event, null);
-		/*
-		if (outgoingEventHandler==null){
-			if (Debug.on) Debug.print(this.toString(), Debug.WARNING, OUTPUT_EVENT_HANDLER_NOT_SET);
-			return null;
-		}
-		PanoplyAnalyzerEvent anaEvent = null;
-		if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventForwarding(event, this, outgoingEventHandler);
-		outgoingEventHandler.queueEvent(event);
-		return anaEvent;
-		*/
 	}
 	
 	/**
@@ -66,16 +75,6 @@ public class EventSender extends DefaultStatelessAnalyzerObject {
 	 */
 	public PanoplyAnalyzerEvent sendMyEvent(Event event) {
 		return sendMyEvent(event, null);
-		/*
-		if (outgoingEventHandler==null){
-			if (Debug.on) Debug.print(this.toString(), Debug.WARNING, OUTPUT_EVENT_HANDLER_NOT_SET);
-			return null;
-		}
-		PanoplyAnalyzerEvent anaEvent = null;
-		if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventSending(event, this, outgoingEventHandler);
-		outgoingEventHandler.queueEvent(event);
-		return anaEvent;
-		*/
 	}
 	
 	/**
@@ -88,7 +87,14 @@ public class EventSender extends DefaultStatelessAnalyzerObject {
 			return null;
 		}
 		PanoplyAnalyzerEvent anaEvent = null;
-		if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventSending(event, this, outgoingEventHandler, conditionEvent);
+		if (PanoplyLogger.on){
+			anaEvent = PanoplyLogger.logPanoplyEventSending(event, this, outgoingEventHandler, conditionEvent);
+			// should we drop this event
+			if (EventToDrop.match(eventToDropList, event)){
+				System.out.println("Dropping event " + event + " per request");
+				return null;
+			}
+		}
 		outgoingEventHandler.queueEvent(event);
 		return anaEvent;
 	}

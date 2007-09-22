@@ -4,6 +4,7 @@ import java.awt.*;
 import javax.swing.*;
 import java.awt.event.*;
 import analyzer.event.AnalyzerEventMask;
+import panoply.apps.analyzer.event.*;
 import panoply.apps.analyzer.GUI.AnalyzerViewer;
 import panoply.apps.analyzer.GUI.Panel.EventDetail.SearchEventDetailPanel;
 
@@ -19,6 +20,7 @@ public class SearchPanel extends JPanel implements ActionListener{
 	JButton searchButton = null;
 	JButton resetButton = null;
 	JButton whyNotButton = null;
+	JButton dropEventButton = null;
 	
 	SearchEventDetailPanel eventMaskPanel;
 	
@@ -28,6 +30,8 @@ public class SearchPanel extends JPanel implements ActionListener{
 	static int buttonW = 80;
 	static int buttonH = 25;	
 	static int spaceBetweenLine = 10;
+	static int eventMaskPanelwidth = 600;
+	static int secondX = firstX + eventMaskPanelwidth + 10;
 	static int secondY = firstY + buttonH + spaceBetweenLine;
 	
 	static final String PRE_COND_SELECTION_CMD = "PRECONDSELCMD";
@@ -36,6 +40,7 @@ public class SearchPanel extends JPanel implements ActionListener{
 	static final String RESET_EVENT_CMD = "RSTEVTCMD";
 	static final String SEARCH_EVENT_CMD = "SRCHEVTCMD";
 	static final String WHY_NOT_EVENT_CMD = "WHYNOTEVTCMD";
+	static final String DROP_EVENT_CMD = "DROPEVTCMD";
 	
 	
 	public SearchPanel(AnalyzerViewer parentdialog){
@@ -88,8 +93,7 @@ public class SearchPanel extends JPanel implements ActionListener{
 		resetButton.setHorizontalTextPosition(AbstractButton.CENTER);    
 		resetButton.addActionListener(this);
 		resetButton.setToolTipText("Click to reset events search field");
-		resetButton.setBounds(sortComboBox.getX() + sortComboBox.getWidth() + 10, 
-				firstY, buttonW, buttonH);
+		resetButton.setBounds(secondX, secondY, buttonW, buttonH);
 		add(resetButton);
 		
 		searchButton = new JButton("Search");
@@ -98,8 +102,9 @@ public class SearchPanel extends JPanel implements ActionListener{
 		searchButton.setHorizontalTextPosition(AbstractButton.CENTER);    
 		searchButton.addActionListener(this);
 		searchButton.setToolTipText("Click to search events");
-		searchButton.setBounds(resetButton.getX() + resetButton.getWidth() + 10, 
-				firstY, buttonW, buttonH);
+		searchButton.setBounds(secondX,
+				resetButton.getY() + resetButton.getHeight() + spaceBetweenLine, 
+				buttonW, buttonH);
 		add(searchButton);
 		
 		whyNotButton = new JButton("WhyNot");
@@ -108,9 +113,21 @@ public class SearchPanel extends JPanel implements ActionListener{
 		whyNotButton.setHorizontalTextPosition(AbstractButton.CENTER);    
 		whyNotButton.addActionListener(this);
 		whyNotButton.setToolTipText("Click to find why event not occurs");
-		whyNotButton.setBounds(searchButton.getX() + searchButton.getWidth() + 10, 
-				firstY, buttonW, buttonH);
+		whyNotButton.setBounds(secondX,
+				searchButton.getY() + searchButton.getHeight() + spaceBetweenLine, 
+				buttonW, buttonH);
 		add(whyNotButton);
+		
+		dropEventButton = new JButton("Drop");
+		dropEventButton.setActionCommand(DROP_EVENT_CMD);
+		dropEventButton.setVerticalTextPosition(AbstractButton.BOTTOM);
+		dropEventButton.setHorizontalTextPosition(AbstractButton.CENTER);    
+		dropEventButton.addActionListener(this);
+		dropEventButton.setToolTipText("Click to find why event not occurs");
+		dropEventButton.setBounds(secondX,
+				whyNotButton.getY() + whyNotButton.getHeight() + spaceBetweenLine, 
+				buttonW, buttonH);
+		add(dropEventButton);
     	
 		
 		eventMaskPanel = new SearchEventDetailPanel(500, 300);
@@ -120,7 +137,7 @@ public class SearchPanel extends JPanel implements ActionListener{
         scrollPane.setVerticalScrollBarPolicy(
                         JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
         scrollPane.setBounds(firstX, secondY,
-        			650, 350);
+        		eventMaskPanelwidth, 350);
         scrollPane.setBorder(
             BorderFactory.createCompoundBorder(
                 BorderFactory.createCompoundBorder(
@@ -144,7 +161,15 @@ public class SearchPanel extends JPanel implements ActionListener{
 		Cursor oldCursor = getCursor();				
 		setCursor(new Cursor(Cursor.WAIT_CURSOR));
 
-		if (WHY_NOT_EVENT_CMD.equals(e.getActionCommand())){			
+		if (DROP_EVENT_CMD.equals(e.getActionCommand())){	
+			int[] eventcompindices = eventMaskPanel.getEventComponentIndices();
+			String[] eventcompval = eventMaskPanel.getEventComponentValues();
+			eventMask.setMask(eventcompindices, eventcompval);
+			eventMask.setMask(eventMaskPanel.getPreConditionComponentList());
+			parentDialog.printStatus("Send request to drop events...");
+			parentDialog.dropEvent(new EventToDrop(eventMask));
+			parentDialog.printlnStatus("Done");			
+		} else if (WHY_NOT_EVENT_CMD.equals(e.getActionCommand())){			
 			int[] eventcompindices = eventMaskPanel.getEventComponentIndices();
 			String[] eventcompval = eventMaskPanel.getEventComponentValues();
 			eventMask.setMask(eventcompindices, eventcompval);

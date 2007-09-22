@@ -76,7 +76,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 		
 		/* Create our EventMatcher to register for events we're interested in */
 		EventMatcher ed = EventMatcher.createEventMatcher(
-				new int[] {EventType.MEMBERSHIP, EventType.LOCATION}, 
+				new int[] {EventType.MEMBERSHIP, EventType.LOCATION, EventType.DROPEVENT}, 
 				new String[] {
 						"MediaControl",
 				        UPDATEDB_EVENT,
@@ -134,12 +134,13 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 										}
 										else
 											System.out.println("Location " + relations[1][j].getSphereid().getReadablename() + " not a party location.");
-									}
-								
-								} 
-						}
-					
+									}								
+						} 
+					} else if (evt.getTypeVal() == EventType.DROPEVENT){
+						super.handleDropEvent((DropEvent) evt);
 					}
+					
+				}
 			}
 		
 		
@@ -192,7 +193,9 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
                             fw.append(memtype + ":" + time + "\n");
                             fw.close();
                         } catch(IOException ioe) {ioe.printStackTrace();}*/
-                    }
+                    } else if (evt.getTypeVal() == EventType.DROPEVENT){
+						super.handleDropEvent((DropEvent) evt);
+					}
 				}
 		
 		}
@@ -283,6 +286,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 	
 	/**
 	 * @param event MUST be APPLICATION, UPDATEDB_EVENT
+	 * panoplyevent~~AppNativeEvent~~APPLICATION~~UPDATE~~SPUpdateDB
 	 */
 	protected void handleUpdateMapEvent(Event event){
 		if (event.getSubTypeVal()==EventSubType.QUERY) {
