@@ -76,11 +76,12 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 		
 		/* Create our EventMatcher to register for events we're interested in */
 		EventMatcher ed = EventMatcher.createEventMatcher(
-				new int[] {EventType.MEMBERSHIP, EventType.LOCATION, EventType.DROPEVENT}, 
+				new int[] {EventType.MEMBERSHIP, EventType.LOCATION}, 
 				new String[] {
 						"MediaControl",
 				        UPDATEDB_EVENT,
-                        "UserLocation"
+                        "UserLocation",
+                        DropEvent.USER_TYPE_DROP_EVENT
 						});            
         sendMyEvent (new RegistryEvent(ed)); 
 		
@@ -136,10 +137,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 											System.out.println("Location " + relations[1][j].getSphereid().getReadablename() + " not a party location.");
 									}								
 						} 
-					} else if (evt.getTypeVal() == EventType.DROPEVENT){
-						super.handleDropEvent((DropEvent) evt);
-					}
-					
+					} 					
 				}
 			}
 		
@@ -171,14 +169,14 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 					} else if(evt.getTypeVal() == EventType.APPLICATION) {
 						if(SmartPartyMasterApplication.UPDATEDB_EVENT.equals(evt.getUserType())) {
 							handleUpdateMapEvent (evt);
-						}
-                        else if(evt.getSubTypeVal() == EventSubType.UPDATE &&
-                                evt.getUserType().equals("UserLocation"))
-                        {
+						} else if(evt.getSubTypeVal() == EventSubType.UPDATE &&
+                                evt.getUserType().equals("UserLocation")){
                             Object etch = evt.getAttachment();
                             if(etch instanceof LocationEvent)
                                 queueEvent((LocationEvent)etch);
-                        }
+                        } else if (DropEvent.USER_TYPE_DROP_EVENT.equals(evt.getUserType())){
+    						super.handleDropEvent((DropEvent) evt);
+    					}
 					}
                     else if(evt.getTypeVal() == EventType.LOCATION) {
                         String sname = evt.sourcesphere.getReadablename();
@@ -193,9 +191,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
                             fw.append(memtype + ":" + time + "\n");
                             fw.close();
                         } catch(IOException ioe) {ioe.printStackTrace();}*/
-                    } else if (evt.getTypeVal() == EventType.DROPEVENT){
-						super.handleDropEvent((DropEvent) evt);
-					}
+                    } 
 				}
 		
 		}
