@@ -34,13 +34,16 @@ public class CommandLineInterface extends Interface {
 	
 	public static String COMMAND_LOCMODE = "locmode";
 	public static String COMMAND_SETLOC = "setloc";
+	public static String COMMAND_DROPEVENT = "dropevent";
 	
 	String cmds[] = new String [] { "shutdown", "threads", "connect", "addrelation", 
 			"reloadprefs", 
 			"reloaddb", "launch", "listdb", "removedb", "defaultdb", "renamedb", 
 			COMMAND_SETLOC,
 			"relations", "disconnect", 
-			"location", "interests" , "policy", "createsphere"};
+			"location", "interests" , "policy", "createsphere",
+			COMMAND_DROPEVENT
+			};
 	
     public CommandLineInterface() {
         this(System.in, System.out);
@@ -405,6 +408,48 @@ public class CommandLineInterface extends Interface {
 			Network esi = SpherePrefs.getMainSphere().getSpheremgr().getESInet();
 			SphereCrafter.createNewSphere("testSphere"+(n++),"location",null,null,null,null,new String[] {esi.getGateway().getHostAddress()+":"+esi.getPort()},null);
         }
+		
+     	else if (s.startsWith(COMMAND_DROPEVENT)){
+			if (PanoplyLogger.on) 
+				PanoplyLogger.logPanoplyEventProcessing(
+						PanoplyAnalyzerEventTypes.PANOPLY_COMMAND_LINE_IF(s), 
+						this	// processor
+						);
+     		StringTokenizer st = new StringTokenizer (s);
+     		
+     		// command
+     		if (st.hasMoreTokens()) st.nextToken();
+     		else return;
+     		
+     		DropEvent dropevent = new DropEvent();
+			sa.queueEvent(dropevent);
+     		
+     		
+     		/*
+     		String[] dbnameandlocation = new String[2];
+     		
+     		// database name
+     		if (st.hasMoreTokens()) dbnameandlocation[0] = st.nextToken();
+     		else {
+     			out.println("Missing database name");
+     			return;
+     		}
+     		
+     		// location 
+     		if (st.hasMoreTokens()) dbnameandlocation[1] = st.nextToken();
+     		else {
+     			out.println("Missing semantic location name");
+     			return;
+     		}  
+     		
+			LocationEvent event = new LocationEvent (EventSubType.MANUALLOC, dbnameandlocation);
+			event.setScope(new TtlEventScope (1));
+            if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(event, this, sa);
+			sa.queueEvent(event);
+			return;
+			*/     		
+     	}
+		
         StringTokenizer tokenizer = new StringTokenizer(s);
         if(tokenizer.hasMoreTokens()) {
             SphereApp app = sp.findApp(tokenizer.nextToken());
