@@ -353,6 +353,8 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
 										}
                                         continue;
                                     }
+                                } else{
+                                    if(Debug.on) Debug.print("EventProcessor",Debug.DETAIL, "Droppinging event of type " + EventType.getName(event.type.val)+","+event.getSubType()  + " due to no receiver founf");                                	
                                 }
                             }
                         }
