@@ -37,6 +37,7 @@ public class LogViewer extends SphereApp implements Runnable {
 	}
 	
 	public void dropEvent(EventToDrop evttodrop){
+		System.out.println("Sending drop event");
 		sendMyEvent(new DropEvent(EventSubType.REQUEST,evttodrop));
 	}
 
