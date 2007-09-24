@@ -10,6 +10,8 @@ import panoply.apps.analyzer.GUI.Constant;
 import panoply.apps.analyzer.GUI.panel.eventdetail.ViewEventDetailPanel;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 
+import org.omg.uml.behavioralelements.statemachines.*;
+
 public class SelectedEventPanel extends JPanel implements ActionListener{
 	AnalyzerViewer parentDialog;
 	AnalyzerEvent selectedAnalyzerEvent = null;
@@ -118,6 +120,15 @@ public class SelectedEventPanel extends JPanel implements ActionListener{
 	public void newEventSelected(AnalyzerEvent anaevent){
 		viewEventDetailPanel.newEventSelected(anaevent);
 		selectedAnalyzerEvent = anaevent;
+	}
+
+	/**
+	 * Update the GUI components to display the newly selected event info
+	 * 
+	 * @param anaevent:		newly selected event
+	 */
+	public void newTransitionSelected(Transition transition){
+		viewEventDetailPanel.newTransitionSelected(transition);
 	}
 
 	public void actionPerformed(ActionEvent e) {

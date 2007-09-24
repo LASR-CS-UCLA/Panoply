@@ -6,13 +6,17 @@ import java.util.*;
 import analyzer.*;
 import analyzer.event.*;
 import panoply.apps.analyzer.event.*;
-import panoply.apps.analyzer.GUI.panel.tabtree.EventTracePanel;
-import panoply.apps.analyzer.GUI.panel.tabtree.EventTreePanel;
-import panoply.apps.analyzer.GUI.panel.tabtree.EventTypePanel;
-import panoply.apps.analyzer.GUI.panel.tabtree.ObjectTypePanel;
 import panoply.apps.analyzer.GUI.panel.tabtree.TreePanel;
-import panoply.apps.analyzer.GUI.panel.tabtree.ViewConditionPanel;
+import panoply.apps.analyzer.GUI.panel.tabtree.execution.EventTracePanel;
+import panoply.apps.analyzer.GUI.panel.tabtree.execution.EventTreePanel;
+import panoply.apps.analyzer.GUI.panel.tabtree.execution.EventTypePanel;
+import panoply.apps.analyzer.GUI.panel.tabtree.execution.ObjectTypePanel;
+import panoply.apps.analyzer.GUI.panel.tabtree.execution.ViewConditionPanel;
+import panoply.apps.analyzer.GUI.panel.tabtree.protocol.*;
+
 import panoply.apps.analyzer.log.PanoplyLogDescriptor;
+
+import org.omg.uml.behavioralelements.statemachines.*;
 
 public class InfoTabbedPane extends JTabbedPane{
 	AnalyzerViewer parentDialog = null;
@@ -66,11 +70,11 @@ public class InfoTabbedPane extends JTabbedPane{
 		setSelectedComponent(eventinstancepanel);
 	}
 	
-	public void displayEvents(Vector<AnalyzerEvent> eventList){
+	public void displayEvents(Vector<AnalyzerEvent> eventList, String tabtitle){
 		// display all matched event (with the prototype) in a panel
 		EventTreePanel eventinstancepanel = new EventTreePanel(parentDialog);
 		addTab("", eventinstancepanel);
-		setTabComponentAt(getTabCount()-1, new ButtonTabComponent("Matched", parentDialog, eventinstancepanel));
+		setTabComponentAt(getTabCount()-1, new ButtonTabComponent(tabtitle, parentDialog, eventinstancepanel));
 		eventinstancepanel.updateEventInstanceTreeByEventList(eventList);	
 		setSelectedComponent(eventinstancepanel);	
 	}
@@ -94,5 +98,13 @@ public class InfoTabbedPane extends JTabbedPane{
 		setTabComponentAt(getTabCount()-1, new ButtonTabComponent("Condition", parentDialog, viewcondpanel));
 		viewcondpanel.updateEventInstanceTree(selectedAnalyzerEvent, direction);
 		setSelectedComponent(viewcondpanel);		
+	}
+	
+	public void displayAllTransitions(Collection<Transition> transitionList){
+		TransitionTreePanel transtreepanel = new TransitionTreePanel(parentDialog);
+		addTab("", transtreepanel);
+		setTabComponentAt(getTabCount()-1, new ButtonTabComponent("Transitions", parentDialog, transtreepanel));
+		transtreepanel.updateTreeByTransitionList(transitionList);
+		setSelectedComponent(transtreepanel);		
 	}
 }

@@ -4,9 +4,12 @@ import java.awt.GridBagConstraints;
 import java.awt.event.*;
 import java.util.*;
 import javax.swing.*;
-import analyzer.event.*;
 import analyzer.*;
+import analyzer.event.*;
+import analyzer.protocoldef.*;
 import panoply.apps.analyzer.GUI.*;
+
+import org.omg.uml.behavioralelements.statemachines.*;
 
 public class ViewEventDetailPanel extends EventDetailPanel implements MouseListener{
 	AnalyzerViewer parentDialog = null;
@@ -40,7 +43,7 @@ public class ViewEventDetailPanel extends EventDetailPanel implements MouseListe
 	 */
 	public void newEventSelected(AnalyzerEvent anaevent){
 		if (anaevent==null) return;
-		String[] values = anaevent.getComponentValues(super.eventComponentIndices);
+		String[] values = anaevent.getComponentValues(eventComponentIndices);
 		for (int i=0; i<eventFields.length; i++){
 			if (values[i]!=null) eventFields[i].setText(values[i]);
 			else eventFields[i].setText("");
@@ -48,6 +51,25 @@ public class ViewEventDetailPanel extends EventDetailPanel implements MouseListe
 		
 		removeDynamic();		
 		updateFromDynamicComponent(anaevent.getDynamicComponents());
+		updateUI();
+	}
+	
+	/**
+	 * Update the GUI components to display the newly selected event info
+	 * 
+	 * @param anaevent:		newly selected event
+	 */
+	public void newTransitionSelected(Transition transition){
+		if (transition==null) return;
+		DefAnalyzerEvent defanaevt = XMIImporter.getDefAnalyzerEvent(transition);
+		String[] values = XMIImporter.getComponentValues(defanaevt, eventComponentIndices);
+		
+		for (int i=0; i<eventFields.length; i++){
+			if (values[i]!=null) eventFields[i].setText(values[i]);
+			else eventFields[i].setText("");
+		}
+		
+		removeDynamic();
 		updateUI();
 	}
 	

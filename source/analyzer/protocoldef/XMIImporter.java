@@ -9,11 +9,14 @@ import org.netbeans.api.xmi.XMIReader;
 import org.netbeans.api.xmi.XMIReaderFactory;
 import org.netbeans.lib.jmi.xmi.InputConfig;
 
-import org.omg.uml.behavioralelements.statemachines.*;
 import org.omg.uml.foundation.core.Classifier;
 import org.omg.uml.foundation.core.Parameter;
 import org.omg.uml.foundation.datatypes.Expression;
 import org.omg.uml.modelmanagement.Model;
+
+import org.omg.uml.behavioralelements.statemachines.*;
+
+import analyzer.event.AnalyzerEvent;
 
 /**
  * @author Nam Nguyen
@@ -380,4 +383,31 @@ public class XMIImporter {
     public RefPackage getUmlPackage() {
         return umlPackage;
     }
+	
+	
+	/**
+	 * @return the values (as String) of all components of the events 
+	 */
+	public static String[] getComponentValues(DefAnalyzerEvent defanaevt, int[] componentidxs){	
+		String[] result = new String[componentidxs.length];
+		for (int i=0; i<componentidxs.length; i++){
+			result[i] = getComponentValue(defanaevt, componentidxs[i]);
+		}
+		
+		return result;
+	}
+	
+	/**
+	 * @param componentidx
+	 * @return the value of the component corresponding to the index
+	 */
+	public static String getComponentValue(DefAnalyzerEvent defanaevt, int componentidx){
+		Parameter param = XMIImporter.getParameter(
+				defanaevt, 
+				AnalyzerEvent.getComponentName(componentidx));
+		if (param==null) return null;
+		Expression exp = param.getDefaultValue();
+		if (exp==null) return "";
+		else return exp.getBody();
+	}
 }

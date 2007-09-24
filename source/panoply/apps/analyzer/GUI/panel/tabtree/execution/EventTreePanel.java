@@ -1,13 +1,15 @@
-package panoply.apps.analyzer.GUI.panel.tabtree;
+package panoply.apps.analyzer.GUI.panel.tabtree.execution;
 
 import javax.swing.tree.*;
+import java.util.*;
+
+import analyzer.event.*;
+import analyzer.utils.ToStringWrapper;
 import panoply.apps.analyzer.GUI.AnalyzerViewer;
+import panoply.apps.analyzer.GUI.panel.tabtree.TreePanel;
 import panoply.apps.analyzer.log.PanoplyLogDescriptor;
 import panoply.apps.analyzer.log.PanoplyLogFragmentDescriptor;
 import panoply.apps.analyzer.log.processor.PanoplyLogProcessor;
-import java.util.*;
-import analyzer.event.*;
-import analyzer.utils.ToStringWrapper;
 
 
 /**
@@ -41,7 +43,7 @@ public class EventTreePanel extends TreePanel{
 			Vector<PanoplyLogDescriptor> logDescriptorList,
 			AnalyzerEventMask mask,
 			int sortOption) {
-		DefaultTreeModel treeModel = (DefaultTreeModel) tree.getModel();
+		DefaultTreeModel treeModel = (DefaultTreeModel) getTree().getModel();
 		DefaultMutableTreeNode topNode;
 		// empty map?
 		if ((logDescriptorList == null) || (logDescriptorList.size() == 0)) {
@@ -86,11 +88,11 @@ public class EventTreePanel extends TreePanel{
 	 * 
 	 */
 	public void updateEventInstanceTreeByEventList(Vector<AnalyzerEvent> eventList){
-		DefaultTreeModel treeModel = (DefaultTreeModel) tree.getModel();
+		DefaultTreeModel treeModel = (DefaultTreeModel) getTree().getModel();
 		DefaultMutableTreeNode topNode;
 		
 		if (eventList==null){
-			topNode = new DefaultMutableTreeNode("0 event found");
+			topNode = new DefaultMutableTreeNode(EMPTY_EVENT_ROOT_NODE);
 			treeModel.setRoot(topNode);
 			return;
 		}
@@ -120,7 +122,7 @@ public class EventTreePanel extends TreePanel{
 	protected void updateEventInstanceTreeByDescriptor(
 			Vector<PanoplyLogDescriptor> logDescriptorList,
 			AnalyzerEventMask mask){
-		DefaultTreeModel treeModel = (DefaultTreeModel) tree.getModel();
+		DefaultTreeModel treeModel = (DefaultTreeModel) getTree().getModel();
 		DefaultMutableTreeNode topNode;
 		
 		topNode = new DefaultMutableTreeNode();

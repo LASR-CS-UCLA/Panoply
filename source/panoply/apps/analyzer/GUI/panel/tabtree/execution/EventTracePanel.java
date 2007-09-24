@@ -1,10 +1,11 @@
-package panoply.apps.analyzer.GUI.panel.tabtree;
+package panoply.apps.analyzer.GUI.panel.tabtree.execution;
 
 import javax.swing.tree.*;
 import java.util.*;
 
 import panoply.apps.analyzer.GUI.AnalyzerViewer;
 import panoply.apps.analyzer.GUI.panel.*;
+import panoply.apps.analyzer.GUI.panel.tabtree.TreePanel;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import analyzer.*;
 import analyzer.event.*;
@@ -31,7 +32,7 @@ public class EventTracePanel extends TreePanel{
 	public void updateEventInstanceTree(PanoplyAnalyzerEvent tracedanaevent,
 			boolean isprecond,
 			int traceLevelOption){
-		DefaultTreeModel treeModel = (DefaultTreeModel) tree.getModel();
+		DefaultTreeModel treeModel = (DefaultTreeModel) getTree().getModel();
 		DefaultMutableTreeNode topnode;
 		
 		Vector<AnalyzerObject> topobjlst = new Vector<AnalyzerObject>();

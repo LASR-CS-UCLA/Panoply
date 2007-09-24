@@ -1,18 +1,16 @@
 package panoply.apps.analyzer.GUI;
 
-import java.awt.Component;
 import java.awt.Dimension;
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.*;
 import java.util.*;
 
 import analyzer.*;
 import analyzer.event.*;
-import analyzer.protocoldef.XMIImporter;
 import analyzer.log.io.*;
 import analyzer.log.processor.*;
 import analyzer.log.StackTraceWrapper;
+import analyzer.protocoldef.XMIImporter;
 import analyzer.utils.*;
 
 import org.omg.uml.behavioralelements.statemachines.*;
@@ -21,7 +19,6 @@ import panoply.apps.analyzer.event.*;
 import panoply.apps.analyzer.GUI.panel.CommandPanel;
 import panoply.apps.analyzer.GUI.panel.SearchPanel;
 import panoply.apps.analyzer.GUI.panel.SelectedEventPanel;
-import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.log.PanoplyLogDescriptorList;
 import panoply.apps.analyzer.log.processor.PanoplyLogProcessor;
 
@@ -196,11 +193,25 @@ public class AnalyzerViewer extends JDialog {
 		statusTextArea.append("\n");
 	}
 	
+	/*
 	public void objectSelected(AnalyzerEvent anaevent){
 		printStatus("["+anaevent.getEventLongTitle()+"] ");
 		printlnStatus(anaevent.toDetailString());
 		printlnStatus();
 		selectedEventPanel.newEventSelected(anaevent);
+	}
+	*/
+	public void objectSelected(Object object){
+		if (object instanceof AnalyzerEvent){
+			AnalyzerEvent anaevent = (AnalyzerEvent) object;
+			printStatus("["+anaevent.getEventLongTitle()+"] ");
+			printlnStatus(anaevent.toDetailString());
+			printlnStatus();
+			selectedEventPanel.newEventSelected(anaevent);
+		} else if (object instanceof Transition){
+			Transition transition = (Transition) object;
+			selectedEventPanel.newTransitionSelected(transition);
+		}
 	}
 	
 	public void dropEvent(EventToDrop evttodrop){
@@ -232,7 +243,8 @@ public class AnalyzerViewer extends JDialog {
 		for (int i=0; i<matchedtransition.size(); i++){
 			XMIImporter.printAnalyzerEvent((DefAnalyzerEvent) matchedtransition.get(i).getTrigger());
 		}
-		
+
+		Vector<AnalyzerEvent> matchedEventList = new Vector();
 		for (int i=0; i<matchedtransition.size(); i++){
 			Transition matchedtrans = matchedtransition.get(i);
 			Vector<PossibleProblem> problst = logProcessor.whyNotEvent(matchedtrans);
@@ -240,15 +252,25 @@ public class AnalyzerViewer extends JDialog {
 			for (int j=0; j<problst.size(); j++){
 				PossibleProblem prob = problst.get(j);
 				AnalyzerEvent anaevent = prob.getSuspectAnalyzerEvent();
+				matchedEventList.add(anaevent);
 				
 				System.out.println();
-				System.out.println("*** Suspect " + j + " distance to goal " + anaevent.getDistanceToGoal());
+				System.out.println("*** Suspect " + (j+1) + " distance to goal " + anaevent.getDistanceToGoal());
 				System.out.println("REASON: " + prob.getProblemDetail());
 				System.out.println(anaevent.toLogString());
 				System.out.println("***");
 				System.out.println();			
 			}
 		}
+		
+		infoTabbedPane.displayEvents(matchedEventList, "Suspects");
+	}
+	
+	public void displayAllTransitions(){
+		Collection<StateMachine> statemachinediagramlst = 
+			xmiImporter.getAllStateMachineDiagrams(xmiModelCollection);
+		Collection<Transition> alltransitionlist = xmiImporter.getAllTransitions(statemachinediagramlst);
+		infoTabbedPane.displayAllTransitions(alltransitionlist);
 	}
 	
 	public void traceEventBackward(PanoplyAnalyzerEvent anaevent, int traceLevelOption){
@@ -295,6 +317,33 @@ public class AnalyzerViewer extends JDialog {
 		infoTabbedPane.traceEvent(anaevent, false, traceLevelOption);
 	}
 	
+	public void viewConditionHierachyForSelectedEvent(AnalyzerEvent selectedAnalyzerEvent,
+			int direction){
+		if (selectedAnalyzerEvent==null){
+			printlnStatus("Please select an event first");
+			return;
+		}
+		infoTabbedPane.viewConditionHierachyForSelectedEvent(selectedAnalyzerEvent, direction);		
+	}
+	
+	public void findStackTraceForSelectedEvent(AnalyzerEvent selectedAnalyzerEvent){
+		if (selectedAnalyzerEvent==null){
+			printlnStatus("Please select an event first");
+			return;
+		}
+		StackTraceWrapper stackwrapper = TraceLogger.findStackTraceForEvent(selectedAnalyzerEvent);
+		if (stackwrapper==null){
+			printlnStatus("Can't find stack trace");
+			return;			
+		}
+		printlnStatus("** Stack trace start *** ");
+		Vector<String> stacktracestring = stackwrapper.getStackTraceString();
+		for (int i=0; i<stacktracestring.size(); i++){
+			printlnStatus(stacktracestring.get(i));
+		}
+		printlnStatus("** Stack trace end *** \n");
+	}
+	
 	/**
 	 * Trace and establish all link for pre/post conditions for all events
 	 * 
@@ -326,34 +375,7 @@ public class AnalyzerViewer extends JDialog {
 			xmiModelCollection = xmiImporter.read(specFileDialog.getSelectedFile().toURI().toString());
 			Vector<AnalyzerEvent> matchedEventList = logProcessor.scanProtocolModel(
 					xmiImporter.getAllStateMachineDiagrams(xmiModelCollection));
-			infoTabbedPane.displayEvents(matchedEventList);
+			infoTabbedPane.displayEvents(matchedEventList, "Matched Proto");
 		}
-	}
-	
-	public void viewConditionHierachyForSelectedEvent(AnalyzerEvent selectedAnalyzerEvent,
-			int direction){
-		if (selectedAnalyzerEvent==null){
-			printlnStatus("Please select an event first");
-			return;
-		}
-		infoTabbedPane.viewConditionHierachyForSelectedEvent(selectedAnalyzerEvent, direction);		
-	}
-	
-	public void findStackTraceForSelectedEvent(AnalyzerEvent selectedAnalyzerEvent){
-		if (selectedAnalyzerEvent==null){
-			printlnStatus("Please select an event first");
-			return;
-		}
-		StackTraceWrapper stackwrapper = TraceLogger.findStackTraceForEvent(selectedAnalyzerEvent);
-		if (stackwrapper==null){
-			printlnStatus("Can't find stack trace");
-			return;			
-		}
-		printlnStatus("** Stack trace start *** ");
-		Vector<String> stacktracestring = stackwrapper.getStackTraceString();
-		for (int i=0; i<stacktracestring.size(); i++){
-			printlnStatus(stacktracestring.get(i));
-		}
-		printlnStatus("** Stack trace end *** \n");
 	}
 }

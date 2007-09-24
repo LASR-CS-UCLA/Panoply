@@ -1,7 +1,8 @@
-package panoply.apps.analyzer.GUI.panel.tabtree;
+package panoply.apps.analyzer.GUI.panel.tabtree.execution;
 
 import javax.swing.tree.*;
 import panoply.apps.analyzer.GUI.AnalyzerViewer;
+import panoply.apps.analyzer.GUI.panel.tabtree.TreePanel;
 import java.util.*;
 import analyzer.*;
 import analyzer.event.*;
@@ -26,7 +27,7 @@ public class EventTypePanel extends TreePanel {
 
 	public void setEventTypeTree(
 			AnalyzerEventTypeHashMap<Vector<AnalyzerEvent>> eventTypeMap) {
-		DefaultTreeModel treeModel = (DefaultTreeModel) tree.getModel();
+		DefaultTreeModel treeModel = (DefaultTreeModel) getTree().getModel();
 		DefaultMutableTreeNode topNode;
 		// empty map?
 		if ((eventTypeMap == null) || (eventTypeMap.size() == 0)) {

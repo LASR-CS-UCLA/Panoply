@@ -17,10 +17,11 @@ public class SearchPanel extends JPanel implements ActionListener{
 	JComboBox preCondComboBox = null;
 	JComboBox postCondComboBox = null;
 	JComboBox sortComboBox = null;
-	JButton searchButton = null;
 	JButton resetButton = null;
+	JButton searchButton = null;
 	JButton whyNotButton = null;
 	JButton dropEventButton = null;
+	JButton viewProtocolButton = null;
 	
 	SearchEventDetailPanel eventMaskPanel;
 	
@@ -41,6 +42,7 @@ public class SearchPanel extends JPanel implements ActionListener{
 	static final String SEARCH_EVENT_CMD = "SRCHEVTCMD";
 	static final String WHY_NOT_EVENT_CMD = "WHYNOTEVTCMD";
 	static final String DROP_EVENT_CMD = "DROPEVTCMD";
+	static final String VIEW_PROTOCOL_CMD = "VIEWPROTOCMD";
 	
 	
 	public SearchPanel(AnalyzerViewer parentdialog){
@@ -128,11 +130,20 @@ public class SearchPanel extends JPanel implements ActionListener{
 				whyNotButton.getY() + whyNotButton.getHeight() + spaceBetweenLine, 
 				buttonW, buttonH);
 		add(dropEventButton);
-    	
 		
+		viewProtocolButton = new JButton("View Proto");
+		viewProtocolButton.setActionCommand(VIEW_PROTOCOL_CMD);
+		viewProtocolButton.setVerticalTextPosition(AbstractButton.BOTTOM);
+		viewProtocolButton.setHorizontalTextPosition(AbstractButton.CENTER);    
+		viewProtocolButton.addActionListener(this);
+		viewProtocolButton.setToolTipText("Click to view all protocol events");
+		viewProtocolButton.setBounds(secondX,
+				dropEventButton.getY() + dropEventButton.getHeight() + spaceBetweenLine, 
+				buttonW, buttonH);
+		add(viewProtocolButton);
+    			
 		eventMaskPanel = new SearchEventDetailPanel(500, 300);
-
-        
+       
 		JScrollPane scrollPane = new JScrollPane(eventMaskPanel);
         scrollPane.setVerticalScrollBarPolicy(
                         JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
@@ -161,7 +172,25 @@ public class SearchPanel extends JPanel implements ActionListener{
 		Cursor oldCursor = getCursor();				
 		setCursor(new Cursor(Cursor.WAIT_CURSOR));
 
-		if (DROP_EVENT_CMD.equals(e.getActionCommand())){	
+		if (POST_COND_SELECTION_CMD.equals(e.getActionCommand())){
+			eventMask.setIncludePostCond(postCondComboBox.getSelectedIndex());
+		}  else if (PRE_COND_SELECTION_CMD.equals(e.getActionCommand())){
+			eventMask.setIncludePreCond(preCondComboBox.getSelectedIndex());
+		} else if (RESET_EVENT_CMD.equals(e.getActionCommand())){
+			eventMaskPanel.reset();
+			eventMask.reset();
+		} else if (SEARCH_EVENT_CMD.equals(e.getActionCommand())){			
+			int[] eventcompindices = eventMaskPanel.getEventComponentIndices();
+			String[] eventcompval = eventMaskPanel.getEventComponentValues();
+			eventMask.setMask(eventcompindices, eventcompval);
+			eventMask.setMask(eventMaskPanel.getPreConditionComponentList());	
+		} else if (WHY_NOT_EVENT_CMD.equals(e.getActionCommand())){			
+			int[] eventcompindices = eventMaskPanel.getEventComponentIndices();
+			String[] eventcompval = eventMaskPanel.getEventComponentValues();
+			eventMask.setMask(eventcompindices, eventcompval);
+			eventMask.setMask(eventMaskPanel.getPreConditionComponentList());
+			parentDialog.whyNotEvent(eventMask);
+		} else if (DROP_EVENT_CMD.equals(e.getActionCommand())){	
 			int[] eventcompindices = eventMaskPanel.getEventComponentIndices();
 			String[] eventcompval = eventMaskPanel.getEventComponentValues();
 			eventMask.setMask(eventcompindices, eventcompval);
@@ -169,27 +198,9 @@ public class SearchPanel extends JPanel implements ActionListener{
 			parentDialog.printStatus("Send request to drop events...");
 			parentDialog.dropEvent(new EventToDrop(eventMask));
 			parentDialog.printlnStatus("Done");			
-		} else if (WHY_NOT_EVENT_CMD.equals(e.getActionCommand())){			
-			int[] eventcompindices = eventMaskPanel.getEventComponentIndices();
-			String[] eventcompval = eventMaskPanel.getEventComponentValues();
-			eventMask.setMask(eventcompindices, eventcompval);
-			eventMask.setMask(eventMaskPanel.getPreConditionComponentList());
-			parentDialog.whyNotEvent(eventMask);
-		} else if (SEARCH_EVENT_CMD.equals(e.getActionCommand())){			
-			int[] eventcompindices = eventMaskPanel.getEventComponentIndices();
-			String[] eventcompval = eventMaskPanel.getEventComponentValues();
-			eventMask.setMask(eventcompindices, eventcompval);
-			eventMask.setMask(eventMaskPanel.getPreConditionComponentList());
-			parentDialog.searchEvent(eventMask, sortComboBox.getSelectedIndex());
-		} else if (RESET_EVENT_CMD.equals(e.getActionCommand())){
-			eventMaskPanel.reset();
-			eventMask.reset();
-		} else if (PRE_COND_SELECTION_CMD.equals(e.getActionCommand())){
-			eventMask.setIncludePreCond(preCondComboBox.getSelectedIndex());
-			System.out.println(preCondComboBox.getSelectedIndex());
-		} else if (POST_COND_SELECTION_CMD.equals(e.getActionCommand())){
-			eventMask.setIncludePostCond(postCondComboBox.getSelectedIndex());
-		}  
+		} else if (VIEW_PROTOCOL_CMD.equals(e.getActionCommand())){
+			parentDialog.displayAllTransitions();
+		}
 		
 		// normal cursor
 		setCursor(oldCursor);

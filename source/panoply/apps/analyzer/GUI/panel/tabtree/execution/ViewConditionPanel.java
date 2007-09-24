@@ -1,10 +1,11 @@
-package panoply.apps.analyzer.GUI.panel.tabtree;
+package panoply.apps.analyzer.GUI.panel.tabtree.execution;
 
 import javax.swing.tree.*;
 import java.util.*;
 
 import panoply.apps.analyzer.GUI.AnalyzerViewer;
 import panoply.apps.analyzer.GUI.panel.*;
+import panoply.apps.analyzer.GUI.panel.tabtree.TreePanel;
 import analyzer.*;
 import analyzer.event.*;
 import analyzer.utils.ToStringWrapper;
@@ -33,7 +34,7 @@ public class ViewConditionPanel extends TreePanel{
 			break;
 		}
 		
-		DefaultTreeModel treeModel = (DefaultTreeModel) tree.getModel();
+		DefaultTreeModel treeModel = (DefaultTreeModel) getTree().getModel();
 		DefaultMutableTreeNode topnode;
 		
 		Vector<AnalyzerObject> topobjlst = new Vector<AnalyzerObject>();

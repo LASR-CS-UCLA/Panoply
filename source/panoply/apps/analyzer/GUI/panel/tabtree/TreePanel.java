@@ -43,11 +43,14 @@ public class TreePanel extends JPanel implements TreeSelectionListener{
 			ToStringWrapper wrapper = (ToStringWrapper) userobj;
 			if (wrapper==null) return;
 			Object actualobj = wrapper.getActualObject();
+			if (actualobj!=null) parentDialog.objectSelected(actualobj);
+			/*
 			if ((actualobj!=null) && (actualobj instanceof AnalyzerEvent)) {
 				AnalyzerEvent anaevent = (AnalyzerEvent) actualobj;
 				if (anaevent == null) return;
 				if (parentDialog!=null) parentDialog.objectSelected(anaevent);
 			}
+			*/
 		}
 	}
 
