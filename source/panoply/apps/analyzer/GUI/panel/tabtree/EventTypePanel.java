@@ -1,10 +1,7 @@
 package panoply.apps.analyzer.GUI.panel.tabtree;
 
-import javax.swing.*;
-import javax.swing.event.*;
 import javax.swing.tree.*;
 import panoply.apps.analyzer.GUI.AnalyzerViewer;
-import java.awt.*;
 import java.util.*;
 import analyzer.*;
 import analyzer.event.*;

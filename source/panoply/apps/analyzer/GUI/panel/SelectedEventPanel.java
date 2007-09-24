@@ -1,4 +1,4 @@
-package panoply.apps.analyzer.GUI.Panel;
+package panoply.apps.analyzer.GUI.panel;
 
 import java.awt.*;
 import java.awt.event.ActionEvent;
@@ -7,7 +7,7 @@ import javax.swing.*;
 import analyzer.event.AnalyzerEvent;
 import panoply.apps.analyzer.GUI.AnalyzerViewer;
 import panoply.apps.analyzer.GUI.Constant;
-import panoply.apps.analyzer.GUI.Panel.EventDetail.ViewEventDetailPanel;
+import panoply.apps.analyzer.GUI.panel.eventdetail.ViewEventDetailPanel;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 
 public class SelectedEventPanel extends JPanel implements ActionListener{

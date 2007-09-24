@@ -18,9 +18,9 @@ import analyzer.utils.*;
 import org.omg.uml.behavioralelements.statemachines.*;
 
 import panoply.apps.analyzer.event.*;
-import panoply.apps.analyzer.GUI.Panel.SearchPanel;
-import panoply.apps.analyzer.GUI.Panel.CommandPanel;
-import panoply.apps.analyzer.GUI.Panel.SelectedEventPanel;
+import panoply.apps.analyzer.GUI.panel.CommandPanel;
+import panoply.apps.analyzer.GUI.panel.SearchPanel;
+import panoply.apps.analyzer.GUI.panel.SelectedEventPanel;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.log.PanoplyLogDescriptorList;
 import panoply.apps.analyzer.log.processor.PanoplyLogProcessor;

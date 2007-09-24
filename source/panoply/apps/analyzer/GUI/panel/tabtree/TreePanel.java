@@ -1,4 +1,4 @@
-package panoply.apps.analyzer.GUI.Panel.SearchResult;
+package panoply.apps.analyzer.GUI.panel.tabtree;
 
 import javax.swing.*;
 import javax.swing.event.*;

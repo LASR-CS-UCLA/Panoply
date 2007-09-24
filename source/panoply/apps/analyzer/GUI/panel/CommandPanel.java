@@ -1,4 +1,4 @@
-package panoply.apps.analyzer.GUI.Panel;
+package panoply.apps.analyzer.GUI.panel;
 
 import java.awt.*;
 import javax.swing.*;

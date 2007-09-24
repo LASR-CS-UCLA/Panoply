@@ -6,12 +6,12 @@ import java.util.*;
 import analyzer.*;
 import analyzer.event.*;
 import panoply.apps.analyzer.event.*;
-import panoply.apps.analyzer.GUI.Panel.SearchResult.EventTypePanel;
-import panoply.apps.analyzer.GUI.Panel.SearchResult.ObjectTypePanel;
-import panoply.apps.analyzer.GUI.Panel.SearchResult.TreePanel;
-import panoply.apps.analyzer.GUI.Panel.SearchResult.EventTreePanel;
-import panoply.apps.analyzer.GUI.Panel.SearchResult.EventTracePanel;
-import panoply.apps.analyzer.GUI.Panel.SearchResult.ViewConditionPanel;
+import panoply.apps.analyzer.GUI.panel.tabtree.EventTracePanel;
+import panoply.apps.analyzer.GUI.panel.tabtree.EventTreePanel;
+import panoply.apps.analyzer.GUI.panel.tabtree.EventTypePanel;
+import panoply.apps.analyzer.GUI.panel.tabtree.ObjectTypePanel;
+import panoply.apps.analyzer.GUI.panel.tabtree.TreePanel;
+import panoply.apps.analyzer.GUI.panel.tabtree.ViewConditionPanel;
 import panoply.apps.analyzer.log.PanoplyLogDescriptor;
 
 public class InfoTabbedPane extends JTabbedPane{

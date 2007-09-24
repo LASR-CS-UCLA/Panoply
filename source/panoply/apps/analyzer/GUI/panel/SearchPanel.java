@@ -1,4 +1,4 @@
-package panoply.apps.analyzer.GUI.Panel;
+package panoply.apps.analyzer.GUI.panel;
 
 import java.awt.*;
 import javax.swing.*;
@@ -6,7 +6,7 @@ import java.awt.event.*;
 import analyzer.event.AnalyzerEventMask;
 import panoply.apps.analyzer.event.*;
 import panoply.apps.analyzer.GUI.AnalyzerViewer;
-import panoply.apps.analyzer.GUI.Panel.EventDetail.SearchEventDetailPanel;
+import panoply.apps.analyzer.GUI.panel.eventdetail.SearchEventDetailPanel;
 
 
 public class SearchPanel extends JPanel implements ActionListener{

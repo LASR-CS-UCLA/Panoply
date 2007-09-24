@@ -1,10 +1,10 @@
-package panoply.apps.analyzer.GUI.Panel.SearchResult;
+package panoply.apps.analyzer.GUI.panel.tabtree;
 
 import javax.swing.tree.*;
 import java.util.*;
 
 import panoply.apps.analyzer.GUI.AnalyzerViewer;
-import panoply.apps.analyzer.GUI.Panel.*;
+import panoply.apps.analyzer.GUI.panel.*;
 import analyzer.*;
 import analyzer.event.*;
 import analyzer.utils.ToStringWrapper;
