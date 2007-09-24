@@ -9,14 +9,14 @@ import analyzer.*;
 import analyzer.event.*;
 import analyzer.utils.ToStringWrapper;
 
-public class ViewConditionPanel extends EventTreePanel{
+public class ViewConditionPanel extends TreePanel{
 	/**
 	 * 
 	 */
 	private static final long serialVersionUID = 4288339415144338990L;
 
 	public ViewConditionPanel(AnalyzerViewer parentdialog) {
-		super(parentdialog);
+		super(parentdialog, EMPTY_EVENT_ROOT_NODE);
 	}    
 	
 	public void updateEventInstanceTree(AnalyzerEvent anaevent,

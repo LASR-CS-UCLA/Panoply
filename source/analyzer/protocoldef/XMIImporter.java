@@ -204,7 +204,7 @@ public class XMIImporter {
 		return newElements;
     }
     
-    public void printStateMachine(StateMachine stateMachine){
+    public static void printStateMachine(StateMachine stateMachine){
 		System.out.println("Name = " + stateMachine.getName());
 		Collection transitions = stateMachine.getTransitions();
 		Iterator iterator = transitions.iterator();
@@ -214,7 +214,7 @@ public class XMIImporter {
 		}
     }
     
-    public void printTransition(Transition transition){
+    public static void printTransition(Transition transition){
 		System.out.println("Transition Name = " + transition.getName());
 		System.out.print("Source: ");
 		printStateVertex(transition.getSource());
@@ -223,7 +223,7 @@ public class XMIImporter {
 		printTrigger(transition.getTrigger());
     }
     
-    public void printStateVertex(StateVertex stateVertex){
+    public static void printStateVertex(StateVertex stateVertex){
     	if (stateVertex instanceof SimpleState){
     		SimpleState simple = (SimpleState) stateVertex;
     	} else if (stateVertex instanceof Pseudostate) {
@@ -234,7 +234,7 @@ public class XMIImporter {
 		System.out.println(stateVertex.getOutgoing().size() + " outcoming");
     }
     
-    public void printTrigger(Object trigger){
+    public static void printTrigger(Object trigger){
     	if (trigger instanceof DefAnalyzerEvent){
     		printAnalyzerEvent((DefAnalyzerEvent) trigger);
     	} else {
@@ -268,7 +268,7 @@ public class XMIImporter {
     	if (exp!=null) System.out.println("Default = " + exp.getBody());
     }
     
-    static public void printCollection(Collection col){
+    public static void printCollection(Collection col){
     	Iterator iterator = col.iterator();
     	while (iterator.hasNext()) {
     		System.out.println(iterator.next());

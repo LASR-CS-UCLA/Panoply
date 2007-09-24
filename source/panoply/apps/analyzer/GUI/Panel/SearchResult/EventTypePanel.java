@@ -16,7 +16,7 @@ import analyzer.utils.ToStringWrapper;
  * Display the events by types (tree form)
  *
  */
-public class EventTypePanel extends EventTreePanel {
+public class EventTypePanel extends TreePanel {
 	/**
 	 * 
 	 */
@@ -24,7 +24,7 @@ public class EventTypePanel extends EventTreePanel {
 	long totalEventNumber = 0;
 
 	public EventTypePanel(AnalyzerViewer parentdialog) {
-		super(parentdialog);
+		super(parentdialog, EMPTY_EVENT_ROOT_NODE);
 	}
 
 	public void setEventTypeTree(

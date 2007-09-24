@@ -58,9 +58,9 @@ public class ButtonTabComponent extends JPanel{
         }
 
         public void actionPerformed(ActionEvent e) {
-            int i = parentDialog.getStatTabbedPane().indexOfComponent(panel);
+            int i = parentDialog.getInfoTabbedPane().indexOfComponent(panel);
             if (i != -1) {
-            	parentDialog.getStatTabbedPane().remove(i);
+            	parentDialog.getInfoTabbedPane().remove(i);
             }
         }
 

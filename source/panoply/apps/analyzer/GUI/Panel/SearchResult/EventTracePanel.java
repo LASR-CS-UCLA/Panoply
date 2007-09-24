@@ -18,7 +18,7 @@ import analyzer.utils.ToStringWrapper;
  * Display trace of an event as links to the original path (in tree form)
  *
  */
-public class EventTracePanel extends EventTreePanel{
+public class EventTracePanel extends TreePanel{
 
 	/**
 	 * 
@@ -26,7 +26,7 @@ public class EventTracePanel extends EventTreePanel{
 	private static final long serialVersionUID = 8230620227442003357L;
 
 	public EventTracePanel(AnalyzerViewer parentdialog) {
-		super(parentdialog);
+		super(parentdialog, EMPTY_EVENT_ROOT_NODE);
 	}    
 	
 	public void updateEventInstanceTree(PanoplyAnalyzerEvent tracedanaevent,

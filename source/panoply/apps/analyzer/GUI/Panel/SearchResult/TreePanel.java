@@ -17,6 +17,7 @@ import analyzer.utils.ToStringWrapper;
  *
  */
 public class TreePanel extends JPanel implements TreeSelectionListener{
+	public static final String EMPTY_EVENT_ROOT_NODE = "0 event";
 	JTree tree = null;
 	AnalyzerViewer parentDialog = null;		// back pointer to the parent dialog
 
@@ -29,7 +30,7 @@ public class TreePanel extends JPanel implements TreeSelectionListener{
 		JScrollPane treeScrollPane = new JScrollPane(tree,
 				JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
 				JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
-		treeScrollPane.setSize(parentDialog.getStatTabbedPane().getWidth()-40, parentDialog.getStatTabbedPane().getHeight()-40);
+		// treeScrollPane.setSize(width, height);
 		add(treeScrollPane);
 		tree.addTreeSelectionListener(this);
 	}
