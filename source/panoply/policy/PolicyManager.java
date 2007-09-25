@@ -251,10 +251,20 @@ public class PolicyManager extends EventReceiver implements Runnable {
                             Negotiation n = oneNegThread();
                             String query = att.toString();
                             QueryResult qr;
+                            long qtime = System.currentTimeMillis();
                             if(n.controller.pEngine.getKB().equals(""))
                                 qr = n.controller.pEngine.queryResult(SpherePrefs.getProperty("DefaultPolicyDatabase"),query);
                             else
                                 qr = n.controller.pEngine.queryResult("",query);
+                            if(qr.count < 0)
+                                System.out.println("FALSE");
+                            else if(qr.count == 0)
+                                System.out.println("TRUE");
+                            else
+                                System.out.println("TRUE: " + qr.count);
+                            System.out.println("------------");
+                            System.out.println((System.currentTimeMillis()-qtime) + " milliseconds");
+                            System.out.println("------------\n");
                             // Send a PolicyEvent back to the requestor
                         }
                         else if(att instanceof Vector)

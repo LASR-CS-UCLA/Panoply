@@ -41,7 +41,7 @@ public class CommandLineInterface extends Interface {
 			"reloaddb", "launch", "listdb", "removedb", "defaultdb", "renamedb", 
 			COMMAND_SETLOC,
 			"relations", "disconnect", 
-			"location", "interests" , "policy", "createsphere",
+			"location", "interests" , "policy", "createsphere", "polqueryperf",
 			COMMAND_DROPEVENT
 			};
 	
@@ -407,6 +407,17 @@ public class CommandLineInterface extends Interface {
 						);
 			Network esi = SpherePrefs.getMainSphere().getSpheremgr().getESInet();
 			SphereCrafter.createNewSphere("testSphere"+(n++),"location",null,null,null,null,new String[] {esi.getGateway().getHostAddress()+":"+esi.getPort()},null);
+        } else if (s.startsWith("polqueryperf")) {
+            if (PanoplyLogger.on) 
+                PanoplyLogger.logPanoplyEventProcessing(
+                        PanoplyAnalyzerEventTypes.PANOPLY_COMMAND_LINE_IF(s), 
+                        this    // processor
+                        );
+            String query = s.substring(13);
+            PolicyEvent pe = new PolicyEvent(new EventSubType(EventSubType.QUERY));
+            pe.setAttachment(query);
+            SpherePrefs.getMainSphere().getSpheremgr().queueEvent(pe);
+            return;
         }
 		
      	else if (s.startsWith(COMMAND_DROPEVENT)){
