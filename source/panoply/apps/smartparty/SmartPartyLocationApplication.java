@@ -21,12 +21,13 @@ import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
 import panoply.apps.analyzer.log.PanoplyLogger;
-import panoply.event.DirectedEvent;
 import panoply.event.Event;
 import panoply.event.EventMatcher;
 import panoply.event.EventReceiver;
 import panoply.event.EventSubType;
 import panoply.event.EventType;
+import panoply.event.DirectedEvent;
+import panoply.event.DropEvent;
 import panoply.event.MembershipQueryEvent;
 import panoply.event.RegistryEvent;
 import panoply.event.scopes.TtlEventScope;
@@ -150,7 +151,11 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		setAppName(moduleName);
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
 		eventQueue = new LinkedBlockingQueue();
-		EventMatcher ed = EventMatcher.createEventMatcher(new int[] {EventType.MEMBERSHIP}, new String[] {"MediaSuggestion","MediaSearch","MediaDelivery", "MediaControl"});            
+		EventMatcher ed = EventMatcher.createEventMatcher(
+				new int[] {EventType.MEMBERSHIP}, 
+				new String[] {
+						"MediaSuggestion","MediaSearch","MediaDelivery", "MediaControl",
+						DropEvent.USER_TYPE_DROP_EVENT});            
         sendMyEvent (new RegistryEvent(ed));
 		apt = new AudioPlayingThread(this);
 		aqt = new AudioQueueThread(this);
@@ -163,10 +168,11 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	
 	@Override
 	public void queueEvent(Event evt) {
-		logEventQueued(evt);		// logging trace for analyzer
-		synchronized(eventQueue) {
-			eventQueue.offer(evt);
-			eventQueue.notifyAll();
+		if (logEventQueued(evt)){
+			synchronized(eventQueue) {
+				eventQueue.offer(evt);
+				eventQueue.notifyAll();
+			}
 		}
 	}
 	

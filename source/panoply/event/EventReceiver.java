@@ -3,6 +3,7 @@
 package panoply.event;
 
 
+import panoply.apps.analyzer.event.EventToDrop;
 import panoply.apps.analyzer.log.PanoplyLogger;
 
 
@@ -18,8 +19,15 @@ public abstract class EventReceiver extends EventSender  {
 	public static int SPHERE_COMPONENT = 4;
 	
 	public int getType() { return SPHERE_COMPONENT; } 
-	public void logEventQueued(Event evt){
-    	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved (evt, this);
+	public boolean logEventQueued(Event evt){
+    	if (PanoplyLogger.on){
+			if (EventToDrop.match(eventToDropList, evt, null, this)){
+				System.out.println("Dropping event " + evt + " per request");
+				return false;
+			}
+    		PanoplyLogger.logPanoplyEventRecved (evt, this);    		
+    	} 
+    	return true;
 	}
     public void queueEvent(Event evt) {
     	logEventQueued(evt);

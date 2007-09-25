@@ -249,7 +249,5 @@ public class AcousticDoorRemote extends SphereApp implements Runnable  {
     
     public int [] getEventInterest() { return null; }
     public String[] getUserInterest() { return null; }
-    
-    public void queueEvent(Event evt) { };    
 
 }

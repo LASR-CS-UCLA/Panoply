@@ -26,9 +26,6 @@ public class Connector extends SphereApp {
         //setSphereApp(this);
     }
     
-    public void queueEvent(Event evt) {
-    }
-    
     public int [] getEventInterest() { return null; }
     public String[] getUserInterest() { return null; }
     public static void main(String args[]) {

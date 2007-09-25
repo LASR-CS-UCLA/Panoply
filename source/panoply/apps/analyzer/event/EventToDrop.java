@@ -2,6 +2,7 @@ package panoply.apps.analyzer.event;
 
 import java.io.*;
 import java.util.*;
+import analyzer.*;
 import analyzer.event.*;
 import panoply.event.*;
 import panoply.security.UniqueID;
@@ -24,7 +25,7 @@ public class EventToDrop implements Serializable{
 		return uid;
 	}
 	
-	public boolean match(Event evt){
+	public boolean match(Event evt, AnalyzerObject sender, AnalyzerObject receiver){
 		int[] compinds = analyzerEventMask.getComponentIndices();
 		String[] compvalues = analyzerEventMask.getComponentValues();
 
@@ -38,6 +39,20 @@ public class EventToDrop implements Serializable{
 				if (eventtype==null) return false;
 				if (!compvalues[i].equals(eventtype.toString())) return false;
 				break;
+			case AnalyzerEvent.SENDER_TYPE_COMPONENT_IDX:
+				if (sender==null) return false;
+				AnalyzerObjectType anaobjtyp = sender.getAnalyzerObjectType();
+				if (anaobjtyp==null) return false;
+				if (!compvalues[i].equals(anaobjtyp.toString())) return false;
+				break;
+			case AnalyzerEvent.RECEIVER_TYPE_COMPONENT_IDX:
+				if (receiver==null) return false;
+				anaobjtyp = receiver.getAnalyzerObjectType();
+				if (anaobjtyp==null) return false;
+				if (!compvalues[i].equals(anaobjtyp.toString())) return false;
+				break;
+				
+
 			/*
 			case STATUS_COMPONENT_IDX:
 				return getEventStatusString();
@@ -75,11 +90,12 @@ public class EventToDrop implements Serializable{
 		return true;
 	}
 	
-	public static boolean match(Vector<EventToDrop> event2droplst, Event evt){
+	public static boolean match(Vector<EventToDrop> event2droplst, Event evt,
+			AnalyzerObject sender, AnalyzerObject receiver){
 		if (event2droplst==null) return false;
 		for (int i=0; i<event2droplst.size(); i++){
 			EventToDrop evt2drop = event2droplst.get(i);
-			if (evt2drop.match(evt)) return true;
+			if (evt2drop.match(evt, sender, receiver)) return true;
 		}
 		return false;
 	}

@@ -17,6 +17,7 @@ import analyzer.*;
 
 import panoply.event.AddLocationDBEvent;
 import panoply.event.DirectedEvent;
+import panoply.event.DropEvent;
 import panoply.event.Event;
 import panoply.event.EventMatcher;
 import panoply.event.EventReceiver;
@@ -122,7 +123,8 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         SmartPartyMasterApplication.UPDATEDB_EVENT,
         SmartPartyConstants.mediaDelivery,
         SmartPartyConstants.mediaSearch,
-        SmartPartyConstants.mediaSuggestion
+        SmartPartyConstants.mediaSuggestion,
+        DropEvent.USER_TYPE_DROP_EVENT        
         });            
         sendMyEvent (new RegistryEvent(ed), anaEventAppCreated); 
         Thread t = new Thread(this,"SmartPartyUserDeviceApplication");
@@ -130,19 +132,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
     }
     
     public static void main(String args[]) {
-        SmartPartyUserDeviceApplication spuda = new SmartPartyUserDeviceApplication();
-        
-        
-    }
-    
-    public int [] getEventInterest() { 
-        return new int[] {EventType.APPLICATION};
-    }
-    public String[] getUserInterest() { 
-        String interest[] = new String[1];
-        interest[0] = new String(SmartPartyMasterApplication.UPDATEDB_EVENT);
-        return interest;
-        
+        SmartPartyUserDeviceApplication spuda = new SmartPartyUserDeviceApplication();        
     }
     
     public void run() {
@@ -209,11 +199,12 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 
     @Override
     public void queueEvent(Event evt) {
-		logEventQueued(evt);		// logging trace for analyzer
-        synchronized(queue) {
-            queue.offer(evt);
-            queue.notifyAll();
-        }
+		if (logEventQueued(evt)){
+	        synchronized(queue) {
+	            queue.offer(evt);
+	            queue.notifyAll();
+	        }
+		}
     }
     
     public void handleMembershipRegistryEvent(Event evt) {

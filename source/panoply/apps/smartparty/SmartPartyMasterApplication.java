@@ -64,12 +64,12 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 	
 	@Override
 	public void queueEvent(Event evt) {
-		logEventQueued(evt);		// logging trace for analyzer
-		synchronized(queue) {
-			queue.offer(evt);
-			queue.notifyAll();
-		}
-		
+		if (logEventQueued(evt)){
+			synchronized(queue) {
+				queue.offer(evt);
+				queue.notifyAll();
+			}
+		}		
 	}
 	
 	public void run() {

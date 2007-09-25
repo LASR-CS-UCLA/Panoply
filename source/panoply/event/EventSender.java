@@ -90,12 +90,12 @@ public class EventSender extends DefaultStatelessAnalyzerObject {
 		}
 		PanoplyAnalyzerEvent anaEvent = null;
 		if (PanoplyLogger.on){
-			anaEvent = PanoplyLogger.logPanoplyEventSending(event, this, outgoingEventHandler, conditionEvent);
 			// should we drop this event
-			if (EventToDrop.match(eventToDropList, event)){
+			if (EventToDrop.match(eventToDropList, event, this, null)){
 				System.out.println("Dropping event " + event + " per request");
 				return null;
 			}
+			anaEvent = PanoplyLogger.logPanoplyEventSending(event, this, outgoingEventHandler, conditionEvent);			
 		}
 		outgoingEventHandler.queueEvent(event);
 		return anaEvent;

@@ -94,7 +94,6 @@ public class DoorRemote extends SphereApp  {
     }
     public int [] getEventInterest() { return null; }
     public String[] getUserInterest() { return null; }
-    
-    public void queueEvent(Event evt) { };    
+       
 
 }

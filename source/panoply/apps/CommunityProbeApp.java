@@ -45,10 +45,7 @@ public class CommunityProbeApp extends SphereApp {
             sendMyEventAndFlush (e);
         }
     }
-	
-  
-    public void queueEvent(Event evt) {    
-    }
+    
     public int [] getEventInterest() { return null; }
     public String[] getUserInterest() { return null; }
 
