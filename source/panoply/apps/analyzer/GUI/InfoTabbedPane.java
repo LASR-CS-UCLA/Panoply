@@ -13,6 +13,7 @@ import panoply.apps.analyzer.GUI.panel.tabtree.execution.EventTypePanel;
 import panoply.apps.analyzer.GUI.panel.tabtree.execution.ObjectTypePanel;
 import panoply.apps.analyzer.GUI.panel.tabtree.execution.ViewConditionPanel;
 import panoply.apps.analyzer.GUI.panel.tabtree.protocol.*;
+import panoply.apps.analyzer.log.processor.*;
 
 import panoply.apps.analyzer.log.PanoplyLogDescriptor;
 
@@ -23,6 +24,7 @@ public class InfoTabbedPane extends JTabbedPane{
 	TreePanel logTreePanel = null;				// description of log/ fragment files anlyzed (view box - displayed)
 	ObjectTypePanel objectTypePanel = null;		// tab pannel of object view of the analyzed files
 	EventTypePanel eventTypePanel = null;		// tab pannel of event type view of the analyzed files
+	public static int NUM_FIX_PANEL = 3;
 	
 	public InfoTabbedPane(AnalyzerViewer parentdialog, int width, int height){
 		super();
@@ -33,7 +35,8 @@ public class InfoTabbedPane extends JTabbedPane{
 		addTab("Log Tree", logTreePanel);
 		objectTypePanel = new ObjectTypePanel(parentDialog);
 		addTab("Object Type", objectTypePanel);
-		eventTypePanel = new EventTypePanel(parentDialog);		
+		eventTypePanel = new EventTypePanel(parentDialog);
+		addTab("Event Type", eventTypePanel);
 	}
 	
 	public TreePanel getLogTreePanel(){
@@ -48,6 +51,14 @@ public class InfoTabbedPane extends JTabbedPane{
 	public void setEventTypeTree(
 			AnalyzerEventTypeHashMap<Vector<AnalyzerEvent>> eventTypeMap){
 		eventTypePanel.setEventTypeTree(eventTypeMap);
+	}
+	
+	public void update(PanoplyLogProcessor logProcessor){		
+		// update the tree listing the log files to be analyzed
+		// LogViewerFrame.updateSelectedLogTree(logProcessor.getLogDescriptorList(),
+		//		getLogTreePanel().getTree());
+		setObjectTypeTree(logProcessor.getObjectTypeMap());
+		setEventTypeTree(logProcessor.getEventTypeMap());		
 	}
 	
 	

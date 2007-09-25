@@ -173,8 +173,15 @@ public class AnalyzerEventMask implements Serializable{
 		}
 	}
 	
+	public int getIncludePreCond(){
+		return includePreCond;
+	}
 	public void setIncludePreCond(int newstatus){
 		includePreCond = newstatus;
+	}
+	
+	public int getIncludePostCond(){
+		return includePostCond;
 	}
 	
 	public void setIncludePostCond(int newstatus){

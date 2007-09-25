@@ -163,6 +163,14 @@ public class SearchPanel extends JPanel implements ActionListener{
 		eventMaskPanel.setEventComponentValue(componentidx, value);
 	}
 	
+	public void reset(){
+		eventMaskPanel.reset();
+		eventMask.reset();
+		postCondComboBox.setSelectedIndex(eventMask.getIncludePostCond());
+		preCondComboBox.setSelectedIndex(eventMask.getIncludePreCond());
+		sortComboBox.setSelectedIndex(AnalyzerEventMask.SORT_OPTION_DES);
+	}
+	
 	/* (non-Javadoc)
 	 * @see java.awt.event.ActionListener#actionPerformed(java.awt.event.ActionEvent)
 	 */
@@ -177,13 +185,13 @@ public class SearchPanel extends JPanel implements ActionListener{
 		}  else if (PRE_COND_SELECTION_CMD.equals(e.getActionCommand())){
 			eventMask.setIncludePreCond(preCondComboBox.getSelectedIndex());
 		} else if (RESET_EVENT_CMD.equals(e.getActionCommand())){
-			eventMaskPanel.reset();
-			eventMask.reset();
+			reset();
 		} else if (SEARCH_EVENT_CMD.equals(e.getActionCommand())){			
 			int[] eventcompindices = eventMaskPanel.getEventComponentIndices();
 			String[] eventcompval = eventMaskPanel.getEventComponentValues();
 			eventMask.setMask(eventcompindices, eventcompval);
 			eventMask.setMask(eventMaskPanel.getPreConditionComponentList());	
+			parentDialog.searchEvent(eventMask, sortComboBox.getSelectedIndex());
 		} else if (WHY_NOT_EVENT_CMD.equals(e.getActionCommand())){			
 			int[] eventcompindices = eventMaskPanel.getEventComponentIndices();
 			String[] eventcompval = eventMaskPanel.getEventComponentValues();

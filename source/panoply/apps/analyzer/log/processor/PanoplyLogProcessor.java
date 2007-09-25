@@ -170,6 +170,8 @@ public class PanoplyLogProcessor extends LogProcessor {
 			Collection<Transition> transList,
 			AnalyzerEventMask mask){
 		
+		if (transList==null) return null;
+		
 		Vector<Transition> matchedTransitionList = new Vector();
 		
 		Iterator iter = transList.iterator();

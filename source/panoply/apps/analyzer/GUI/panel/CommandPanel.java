@@ -11,6 +11,7 @@ public class CommandPanel extends JPanel implements ActionListener{
 	
 	JButton traceAllButton = null;
 	JButton loadSpecButton = null;
+	JButton addLogButton = null;
 	
 	static int firstX = 10;
 	static int firstY = 20;
@@ -41,6 +42,16 @@ public class CommandPanel extends JPanel implements ActionListener{
 		loadSpecButton.setToolTipText("Click to load protocol specifications");
 		loadSpecButton.setBounds(traceAllButton.getX() + traceAllButton.getWidth() + spaceBetweenButton, firstY, buttonW + 20, buttonH);
 		add(loadSpecButton);
+		
+		addLogButton = new JButton("Add Log");
+		addLogButton.setActionCommand(Constant.ADD_LOG_CMD);
+		addLogButton.setVerticalTextPosition(AbstractButton.BOTTOM);
+		addLogButton.setHorizontalTextPosition(AbstractButton.CENTER);    
+		addLogButton.addActionListener(this);
+		addLogButton.setToolTipText("Click to add log files");
+		addLogButton.setBounds(loadSpecButton.getX() + loadSpecButton.getWidth() + spaceBetweenButton, firstY, buttonW + 20, buttonH);
+		add(addLogButton);
+		
 	}
 	
 	/* (non-Javadoc)
@@ -57,6 +68,8 @@ public class CommandPanel extends JPanel implements ActionListener{
 			traceAllButton.setEnabled(false);
 		} else if (Constant.LOAD_SPEC_CMD.equals(e.getActionCommand())){
 			parentDialog.loadSpecFile();
+		} else if (Constant.ADD_LOG_CMD.equals(e.getActionCommand())){
+			parentDialog.addLog();
 		}
 		
 		// normal cursor

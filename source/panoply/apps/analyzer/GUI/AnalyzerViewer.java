@@ -2,8 +2,9 @@ package panoply.apps.analyzer.GUI;
 
 import java.awt.Dimension;
 import javax.swing.*;
-import java.awt.*;
 import java.util.*;
+
+import org.omg.uml.behavioralelements.statemachines.*;
 
 import analyzer.*;
 import analyzer.event.*;
@@ -13,14 +14,18 @@ import analyzer.log.StackTraceWrapper;
 import analyzer.protocoldef.XMIImporter;
 import analyzer.utils.*;
 
-import org.omg.uml.behavioralelements.statemachines.*;
-
+import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.event.*;
 import panoply.apps.analyzer.GUI.panel.CommandPanel;
 import panoply.apps.analyzer.GUI.panel.SearchPanel;
 import panoply.apps.analyzer.GUI.panel.SelectedEventPanel;
 import panoply.apps.analyzer.log.PanoplyLogDescriptorList;
 import panoply.apps.analyzer.log.processor.PanoplyLogProcessor;
+
+import panoply.event.*;
+import panoply.network.*;
+
+import panoply.sphere.SpherePrefs;
 
 
 /**
@@ -33,8 +38,9 @@ import panoply.apps.analyzer.log.processor.PanoplyLogProcessor;
  * 					_ Event types
  * 
  */
-public class AnalyzerViewer extends JDialog {
+public class AnalyzerViewer extends JFrame {
 	static String dialogName = "Analyzer Viewer";
+	LogViewer parentApplication = null;
 	
 	PanoplyLogProcessor logProcessor = null;	// main processor, to capture object & event sumary of log files
 	XMIImporter xmiImporter = new XMIImporter();
@@ -59,9 +65,9 @@ public class AnalyzerViewer extends JDialog {
 	//********* END OF USER INTERFACE ************
 	//********************************************
 
-	public AnalyzerViewer(Frame owner, boolean modal) {
-		super(owner, modal);
-		this.setTitle(dialogName);
+	public AnalyzerViewer(LogViewer parent) {
+		super(dialogName);
+		parentApplication = parent;
 		
 		setPreferredSize(new Dimension(1300, 1000));
 		// setLayout(new BorderLayout());
@@ -153,31 +159,19 @@ public class AnalyzerViewer extends JDialog {
 	 */
 	public void setLogDescriptorList(PanoplyLogDescriptorList desList) {
 		// clean up the interface
-		statusTextArea.setText("");
-		while (infoTabbedPane.getTabCount()>3){
-			infoTabbedPane.removeTabAt(3);
+		statusTextArea.setText("");	
+		while (infoTabbedPane.getTabCount()>InfoTabbedPane.NUM_FIX_PANEL){
+			infoTabbedPane.removeTabAt(InfoTabbedPane.NUM_FIX_PANEL);
 		}
 		System.gc();
 		
 		selectedLogDescriptorList = desList;
+		logProcessor = new PanoplyLogProcessor();
+		logProcessor.processLog(desList);
 		
 		// update the tree listing the log files to be analyzed
 		LogViewerFrame.updateSelectedLogTree(desList, infoTabbedPane.getLogTreePanel().getTree());		
-		
-		logProcessor = new PanoplyLogProcessor();
-		// processed the log files in the desList
-		updateLogProcessor(desList);
-	}
-
-	/**
-	 * update the objects and events statistical analysis from files specified in desList
-	 * 
-	 * @param desList: files to be analyzed
-	 */
-	public void updateLogProcessor(PanoplyLogDescriptorList desList) {
-		logProcessor.processLog(desList);
-		infoTabbedPane.setObjectTypeTree(logProcessor.getObjectTypeMap());
-		infoTabbedPane.setEventTypeTree(logProcessor.getEventTypeMap());
+		infoTabbedPane.update(logProcessor);
 	}
 	
 	public void printStatus(String status){
@@ -192,15 +186,7 @@ public class AnalyzerViewer extends JDialog {
 	public void printlnStatus(){
 		statusTextArea.append("\n");
 	}
-	
-	/*
-	public void objectSelected(AnalyzerEvent anaevent){
-		printStatus("["+anaevent.getEventLongTitle()+"] ");
-		printlnStatus(anaevent.toDetailString());
-		printlnStatus();
-		selectedEventPanel.newEventSelected(anaevent);
-	}
-	*/
+
 	public void objectSelected(Object object){
 		if (object instanceof AnalyzerEvent){
 			AnalyzerEvent anaevent = (AnalyzerEvent) object;
@@ -215,10 +201,16 @@ public class AnalyzerViewer extends JDialog {
 	}
 	
 	public void dropEvent(EventToDrop evttodrop){
-		LogViewerFrame frame = (LogViewerFrame) getOwner();
-		frame.dropEvent(evttodrop);
+        Network spherenet = new Network("131.179.192.170:1066");
+        JoinEvent je = new JoinEvent(spherenet);
+        je.manuallyGenerated = true;
+        
+        // parentApplication.sendMyEvent(je);
+        //try{
+        //	Thread.sleep(3000);
+        //} catch (Exception e){}
+		parentApplication.sendMyEvent(new DropEvent(EventSubType.REQUEST,evttodrop));
 	}
-	
 	
 	/**
 	 * Find all events satisfied the mask and create a new tab
@@ -239,6 +231,11 @@ public class AnalyzerViewer extends JDialog {
 			xmiImporter.getAllStateMachineDiagrams(xmiModelCollection);
 		Collection<Transition> alltransitionlist = xmiImporter.getAllTransitions(statemachinediagramlst);
 		Vector<Transition> matchedtransition = logProcessor.findTransition(alltransitionlist, eventmask);
+		if (matchedtransition==null){
+			printlnStatus("** ERROR - No matching transition in the protocol found");
+			return;
+		}
+		
 		System.out.println("Found " + matchedtransition.size() + " matched transitions");
 		for (int i=0; i<matchedtransition.size(); i++){
 			XMIImporter.printAnalyzerEvent((DefAnalyzerEvent) matchedtransition.get(i).getTrigger());
@@ -377,5 +374,13 @@ public class AnalyzerViewer extends JDialog {
 					xmiImporter.getAllStateMachineDiagrams(xmiModelCollection));
 			infoTabbedPane.displayEvents(matchedEventList, "Matched Proto");
 		}
+	}
+	
+	public void addLog(){
+		LogViewerFrame logViewerFrame = new LogViewerFrame(this);
+		String defaultLogDirName = SpherePrefs.getProperty(
+				PanoplyPreferenceTag.COLLECTED_LOG_DIR_STRING,
+				PanoplyPreferenceTag.DEFAULT_LOG_ANALYZER_DIR);
+		logViewerFrame.setLogDirName(defaultLogDirName);
 	}
 }

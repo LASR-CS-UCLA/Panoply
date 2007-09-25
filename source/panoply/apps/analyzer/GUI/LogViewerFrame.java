@@ -38,8 +38,8 @@ public class LogViewerFrame extends JFrame implements ItemListener {
 	static int logDirButtonW = 150;
 	static int logDirButtonH = 25;
 
-	LogViewer parentApplication = null;
-	AnalyzerViewer analyzerDialog = null;
+	AnalyzerViewer parentFrame = null;
+	
 	String logDirName = "";
 	File logDirFile;
 	JTextField logDirTextField;
@@ -74,9 +74,9 @@ public class LogViewerFrame extends JFrame implements ItemListener {
 	/**
 	 * Constructor
 	 */
-	public LogViewerFrame(LogViewer parent) {
+	public LogViewerFrame(AnalyzerViewer parent) {
 		super(frameName);
-		parentApplication = parent;
+		parentFrame = parent;
 		setPreferredSize(new Dimension(1300, 900));
 		// setLayout(new BorderLayout());
 		setLayout(null);
@@ -160,8 +160,6 @@ public class LogViewerFrame extends JFrame implements ItemListener {
 		add(selectedLogTreeScrollPane);
 		selectedLogDescriptorList = new PanoplyLogDescriptorList();
 		repaint();
-
-		analyzerDialog = new AnalyzerViewer(this, true);
 	}
 
 	public void changeLogDirCommand(ActionEvent event) {
@@ -405,6 +403,7 @@ public class LogViewerFrame extends JFrame implements ItemListener {
 		setCursor(new Cursor(Cursor.WAIT_CURSOR));
 		
 		// analyzed them
+		/*
 		analyzerDialog.setLogDescriptorList(new PanoplyLogDescriptorList());
 		analyzerDialog.repaint();
 		
@@ -413,11 +412,12 @@ public class LogViewerFrame extends JFrame implements ItemListener {
 		setCursor(oldCursor);
 		analyzerDialog.repaint();
 		analyzerDialog.setVisible(true);
+		*/
+		
+		parentFrame.setLogDescriptorList(selectedLogDescriptorList);
+		parentFrame.repaint();
+		this.setVisible(false);
 		// System.gc();
-	}
-	
-	public void dropEvent(EventToDrop evttodrop){
-		parentApplication.dropEvent(evttodrop);
 	}
 	
     public void itemStateChanged(ItemEvent e) {        

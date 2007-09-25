@@ -310,6 +310,7 @@ public class XMIImporter {
      * @return				: all transitions
      */
     public static Collection<Transition> getAllTransitions(Collection<StateMachine> stateMachineList){
+    	if (stateMachineList==null) return null;
     	Vector<Transition> transList = new Vector<Transition>();
 		Iterator iterator =  stateMachineList.iterator();
 		while (iterator.hasNext()) {
@@ -360,6 +361,7 @@ public class XMIImporter {
      * @return Collection of StateMachine contained in the models
      */
     public Collection<StateMachine> getAllStateMachineDiagrams(Collection modellist){
+		if (modellist==null) return null;    	
 		Collection statediagrams = new ArrayList();
 		Iterator iterator =  modellist.iterator();
 		while (iterator.hasNext()) {
