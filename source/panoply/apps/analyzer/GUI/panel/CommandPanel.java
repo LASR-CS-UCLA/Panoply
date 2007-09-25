@@ -75,4 +75,8 @@ public class CommandPanel extends JPanel implements ActionListener{
 		// normal cursor
 		setCursor(oldCursor);
 	}
+	
+	public void enableTraceAll(){
+		traceAllButton.setEnabled(true);
+	}
 }
