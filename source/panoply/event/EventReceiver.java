@@ -25,6 +25,11 @@ public abstract class EventReceiver extends EventSender  {
 				System.out.println("Dropping event " + evt + " per request");
 				return false;
 			}
+			if ((evt.getTypeVal() == EventType.APPLICATION) &&
+					(DropEvent.USER_TYPE_DROP_EVENT.equals(evt.getUserType()))){
+				super.handleDropEvent((DropEvent) evt);
+			}
+			
     		PanoplyLogger.logPanoplyEventRecved (evt, this);    		
     	} 
     	return true;

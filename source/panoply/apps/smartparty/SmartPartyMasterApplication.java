@@ -174,9 +174,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
                             Object etch = evt.getAttachment();
                             if(etch instanceof LocationEvent)
                                 queueEvent((LocationEvent)etch);
-                        } else if (DropEvent.USER_TYPE_DROP_EVENT.equals(evt.getUserType())){
-    						super.handleDropEvent((DropEvent) evt);
-    					}
+                        } 
 					}
                     else if(evt.getTypeVal() == EventType.LOCATION) {
                         String sname = evt.sourcesphere.getReadablename();
