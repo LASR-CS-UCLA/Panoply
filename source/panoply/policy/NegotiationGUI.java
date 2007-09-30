@@ -43,13 +43,15 @@ class NegotiationJFrame extends JFrame
     static final long serialVersionUID = 7526472292776147L;
     SphereID source;
     SphereID dest;
-    int startpos = 120;
-    int endpos = 120;
+    int startpos = 160;
+    int endpos = 160;
     boolean flowStart = true;        // Indicates direction of the first arrow
     String directionSet = null;
     Vector<NegotiationMessage> mesgHistory = new Vector<NegotiationMessage>(0,1);
     Vector<String> mesgDescriptions = new Vector<String>(0,1);
     Vector<Vector> mesgTypes = new Vector<Vector>(0,1);
+    Vector<Long> processTimes = new Vector<Long>(0,1);
+    Vector<Long> transitTimes = new Vector<Long>(0,1);
     static final Color colors[] = {Color.BLACK, Color.GREEN, Color.BLUE, new Color(139,69,19), Color.RED};
     JPanel protocolDiagram = new JPanel();
     JPanel contents = new JPanel();
@@ -163,6 +165,52 @@ class NegotiationJFrame extends JFrame
                         flow = false;
                     else
                         flow = true;
+                }
+                int currpos = startpos;
+                if(flowStart)
+                    currpos = startpos + NegotiationGUI.GAP;
+                for(int i=0;i<transitTimes.size();i++)
+                {
+                    long time = transitTimes.elementAt(i);
+                    if(time >= 0)
+                    {
+                        g.drawLine(getWidth()/2 - 220,currpos,getWidth()/2 - 160,currpos);
+                        g.drawLine(getWidth()/2 - 220,currpos+NegotiationGUI.GAP+40,getWidth()/2 - 160,currpos+NegotiationGUI.GAP+40);
+                        g.fillPolygon(new int[]{getWidth()/2-190,getWidth()/2-194,getWidth()/2-186},
+                                new int[]{currpos,currpos+8,currpos+8}, 3);
+                        g.fillPolygon(new int[]{getWidth()/2-190,getWidth()/2-194,getWidth()/2-186},
+                                new int[]{currpos+NegotiationGUI.GAP+40,currpos+NegotiationGUI.GAP+32,currpos+NegotiationGUI.GAP+32}, 3);
+                        g.drawLine(getWidth()/2 - 190,currpos,getWidth()/2 - 190,currpos+55);
+                        g.drawLine(getWidth()/2 - 190,currpos+NegotiationGUI.GAP-15,getWidth()/2 - 190,currpos+NegotiationGUI.GAP+40);
+                        String s = "" + time;
+                        double width = 9*s.length();
+                        g.drawString(s,getWidth()/2-190-(int)width/2,currpos+70);
+                        g.drawString("msec",getWidth()/2-210,currpos+84);
+                        currpos = currpos + 2*NegotiationGUI.GAP;
+                    }
+                }
+                currpos = startpos-60;
+                if(flowStart)
+                    currpos = startpos + 40;
+                for(int i=0;i<processTimes.size();i++)
+                {
+                    long time = processTimes.elementAt(i);
+                    if(time >= 0)
+                    {
+                        g.drawLine(getWidth()/2 - 220,currpos,getWidth()/2 - 160,currpos);
+                        g.drawLine(getWidth()/2 - 220,currpos+NegotiationGUI.GAP-40,getWidth()/2 - 160,currpos+NegotiationGUI.GAP-40);
+                        g.fillPolygon(new int[]{getWidth()/2-190,getWidth()/2-194,getWidth()/2-186},
+                                new int[]{currpos,currpos+8,currpos+8}, 3);
+                        g.fillPolygon(new int[]{getWidth()/2-190,getWidth()/2-194,getWidth()/2-186},
+                                new int[]{currpos+NegotiationGUI.GAP-40,currpos+NegotiationGUI.GAP-48,currpos+NegotiationGUI.GAP-48}, 3);
+                        g.drawLine(getWidth()/2 - 190,currpos,getWidth()/2 - 190,currpos+15);
+                        g.drawLine(getWidth()/2 - 190,currpos+NegotiationGUI.GAP-55,getWidth()/2 - 190,currpos+NegotiationGUI.GAP-40);
+                        String s = "" + time;
+                        double width = 9*s.length();
+                        g.drawString(s,getWidth()/2-190-(int)width/2,currpos+30);
+                        g.drawString("msec",getWidth()/2-210,currpos+44);
+                        currpos = currpos + 2*NegotiationGUI.GAP;
+                    }
                 }
             }
         }
@@ -338,7 +386,7 @@ public class NegotiationGUI extends SphereApp implements Runnable
     SphereID dest;
     NegotiationJFrame frame;
     int currpos = 120;
-    static int GAP = 60;
+    static int GAP = 100;
     PriorityBlockingQueue<Event> eventQueue;
 
     /**
@@ -455,6 +503,25 @@ public class NegotiationGUI extends SphereApp implements Runnable
                             frame.protocolDiagram.setBackground(Color.WHITE);
                             frame.contents.setBackground(new Color(0xFFFFAA));
                             //frame.setBackground(Color.WHITE);
+                        }
+                    }
+                    else
+                    {
+                        Object pea = pe.getAttachment();
+                        long time = -1;
+                        if(pea != null)
+                        {
+                            String s = pea.toString();
+                            java.util.StringTokenizer st = new java.util.StringTokenizer(s,":");
+                            String type = st.nextToken();
+                            time = Long.parseLong(st.nextToken());
+                            if(type.equals("P"))
+                                frame.processTimes.addElement(time);
+                            else if(type.equals("T"))
+                                frame.transitTimes.addElement(time);
+                            frame.paint(null);
+                            frame.protocolDiagram.setBackground(Color.WHITE);
+                            frame.contents.setBackground(new Color(0xFFFFAA));
                         }
                     }
                 }
