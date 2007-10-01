@@ -137,6 +137,10 @@ public abstract class SphereApp extends EventReceiver {
 	 public int [] getEventInterest() { return null; }
 
 	 public String[] getUserInterest() { return null; }
+	
+	 protected void overrideProducerReset() {
+		 localsphere.overrideProducerReset = true;
+	 }
 	 
 	 /*******************
 	  * Override this function to limit application creation

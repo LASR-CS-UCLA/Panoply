@@ -46,6 +46,8 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
     SphereID localsphereid = null;
 	boolean connected = false;
 	SphereApp app;
+	static boolean overrideProducerReset = false;
+	int eventCtr = 0;
 	
     public AppSphereHandle(Network netdesc, SphereApp recvr) {
         super(netdesc);
@@ -57,6 +59,7 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
 		queuedevents = new LinkedBlockingQueue();
 		connect();
         ashthread = new Thread(this,"AppSphereHandle");
+        ashthread.setPriority(Thread.MAX_PRIORITY);
         ashthread.start();
         
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
@@ -124,10 +127,10 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
         if(event.getTypeVal() == EventType.DIRECTED)
         {
             Event embeddedEvent = (Event) event.getAttachment();
-            embeddedEvent.eventproducer = app.getAppID();
+            if(!overrideProducerReset) embeddedEvent.eventproducer = app.getAppID();
             event.setAttachment(embeddedEvent);
         }
-		event.eventproducer = app.getAppID();  
+		if(!overrideProducerReset) event.eventproducer = app.getAppID();  
     	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved (event, this);
         queuedevents.offer(event);
 		flushEvents();
@@ -167,15 +170,22 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
 						oos.writeObject(evt);
 	                    oos.flush();
 						oos.reset();
-	                    //bos.flush();
-	                    //sock.getOutputStream().flush();
 	                    
-	                    try { Thread.sleep(10); } catch (Exception e) {}
+	                    //Rate Limit application event flow
+	                    //TODO: detect burst event flows and apply intelligent
+	                    //flow-control?
+	                    //eventCtr++;
+	                    //
+						//if(eventCtr%10==0) {
+	                    //	try { Thread.sleep(0); } catch (Exception e) {}
+	                    //	eventCtr = 0;
+	                    //}
+
 	                    } catch (IOException e) {
-	                        if(sock.isClosed()) connect();
+	                    if(sock.isClosed()) connect();
 							
 	                        e.printStackTrace();
-	                }
+	                    }
 	            }
 	        } while (evt!=null && oos!=null);
 		}
