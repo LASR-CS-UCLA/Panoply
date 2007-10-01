@@ -106,6 +106,7 @@ public class EventPolicyMediator extends Thread implements AnalyzerObject
                         evtPermit.put(currEventRecipient,"no");
                         evtPermit.notifyAll();
                     }
+                    currEventList.remove(new Integer(myEventCount));
                     return;
                 }
 
@@ -168,6 +169,7 @@ public class EventPolicyMediator extends Thread implements AnalyzerObject
                         evtPermit.put(currEventRecipient,"no");
                     evtPermit.notifyAll();
                 }
+                currEventList.remove(new Integer(myEventCount));
                 return;
             }
         } catch(Exception e) {e.printStackTrace();}
@@ -215,6 +217,7 @@ public class EventPolicyMediator extends Thread implements AnalyzerObject
                 }
             }
         }
+        currEventList.remove(new Integer(myEventCount));
     }
 	
     // for AnalyzerObject interface
