@@ -44,6 +44,57 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
     Vector expired = new Vector(0,1);
     LinkedBlockingQueue eventQueue;
 	String sacID = new String("SAC");
+    static Hashtable<eventPolicyRec,Boolean> policyCache = new Hashtable<eventPolicyRec,Boolean>();
+    
+    class eventPolicyRec {
+        SphereID source;
+        EventType et;
+        EventSubType est;
+        String ut;
+        
+        public eventPolicyRec(SphereID sid, EventType eet, EventSubType eest, String eut)
+        {
+            source = sid;
+            et = eet;
+            est = eest;
+            ut = eut;
+        }
+        
+        public eventPolicyRec(Event evt)
+        {
+            source = evt.sourcesphere;
+            et = evt.getType();
+            est = evt.getSubType();
+            ut = evt.getUserType();
+        }
+        
+        public boolean equals(Object oepr)
+        {
+            if(oepr == null)
+                return false;
+            if(oepr instanceof eventPolicyRec)
+            {
+                eventPolicyRec epr = (eventPolicyRec) oepr;
+                if(!source.equals(epr.source))
+                    return false;
+                if(et.val != epr.et.val)
+                    return false;
+                if(est.val != epr.est.val)
+                    return false;
+                if(!ut.equals(epr.ut))
+                    return false;
+                return true;
+            }
+            else
+                return false;
+        }
+        
+        public int hashCode()
+        {
+            return (source.toString() + et.toString() + est.toString() + ut).hashCode();
+        }
+    }
+    
     class qSAC extends Thread {
 		boolean running = true;
         public qSAC(String name)
@@ -74,38 +125,56 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
                         continue;
                     }
                     
-                    
-					
-                    // Intercept events for policy mediation
-					if(Debug.on) Debug.println("SphereAppChannel",Debug.WARNING,"Sending event from " + evt.eventproducer + " to policy for eval " + evt);
-                    PolicyEvent pe = new PolicyEvent(new EventSubType(EventSubType.QUERY));
-                    Vector pq = new Vector(2,0);
-                    pq.addElement(appsid);
-                    pq.addElement(evt);
-                    pe.setAttachment(pq);
-                    
-                    // Add something here to force it to wait for approval.
+                    // Check policy cache before trying to run a query
+                    eventPolicyRec epr = new eventPolicyRec(evt);
+                    Boolean pass = policyCache.get(epr);
                     String approve = "";
-                    try{
-                        boolean sentQuery = false;
-                        while(true)
-                        {
-                            synchronized(localSphere.sm.policymanager.evtPermit)
+                    
+					if(pass == null)
+                    {
+                        if(Debug.on) Debug.print(ModuleName, Debug.INFO, "Policy test for event " + evt + " REQUIRED");
+                        // Intercept events for policy mediation
+    					if(Debug.on) Debug.println("SphereAppChannel",Debug.WARNING,"Sending event from " + evt.eventproducer + " to policy for eval " + evt);
+                        PolicyEvent pe = new PolicyEvent(new EventSubType(EventSubType.QUERY));
+                        Vector pq = new Vector(2,0);
+                        pq.addElement(appsid);
+                        pq.addElement(evt);
+                        pe.setAttachment(pq);
+                        
+                        // Add something here to force it to wait for approval.
+                        try{
+                            boolean sentQuery = false;
+                            while(true)
                             {
-                                if(!sentQuery) {
-                                    localSphere.sm.policymanager.queueEvent(pe);
-                                    sentQuery = true;
-                                }
-								if(Debug.on) Debug.println("SphereAppChannel",Debug.WARNING,"Waiting for policy evaluation");
-								localSphere.sm.policymanager.evtPermit.wait();
-								
-                                approve = localSphere.sm.policymanager.evtPermit.get(appsid);
-                                if(approve != null) {
-                                    break;
+                                synchronized(localSphere.sm.policymanager.evtPermit)
+                                {
+                                    if(!sentQuery) {
+                                        localSphere.sm.policymanager.queueEvent(pe);
+                                        sentQuery = true;
+                                    }
+    								if(Debug.on) Debug.println("SphereAppChannel",Debug.WARNING,"Waiting for policy evaluation");
+    								localSphere.sm.policymanager.evtPermit.wait();
+    								
+                                    approve = localSphere.sm.policymanager.evtPermit.get(appsid);
+                                    if(approve != null) {
+                                        break;
+                                    }
                                 }
                             }
-                        }
-                    } catch(InterruptedException ie) {ie.printStackTrace();}
+                        } catch(InterruptedException ie) {ie.printStackTrace();}
+                        if(approve.equals("yes"))
+                            policyCache.put(epr,true);
+                        else
+                            policyCache.put(epr,false);
+                    }
+                    else
+                    {
+                        if(Debug.on) Debug.print(ModuleName, Debug.INFO, "Policy test for event " + evt + " BYPASSED");
+                        if(pass)
+                            approve = "yes";
+                        else
+                            approve = "no";
+                    }
                     if(!approve.equals("yes")) { 
                         if(Debug.on) Debug.print(ModuleName, Debug.INFO, "Policy forced dropping event intended for app " + appsid);
                         continue;
