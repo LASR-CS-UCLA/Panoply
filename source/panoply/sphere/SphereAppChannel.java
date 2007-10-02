@@ -127,7 +127,12 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
                     
                     // Check policy cache before trying to run a query
                     eventPolicyRec epr = new eventPolicyRec(evt);
-                    Boolean pass = policyCache.get(epr);
+                    String usePolCache = SpherePrefs.getProperty("UsePolicyCache");
+                    Boolean pass;
+                    if(usePolCache != null && usePolCache.equals("yes"))
+                        pass = policyCache.get(epr);
+                    else
+                        pass = null;
                     String approve = "";
                     
 					if(pass == null)
@@ -162,10 +167,13 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
                                 }
                             }
                         } catch(InterruptedException ie) {ie.printStackTrace();}
-                        if(approve.equals("yes"))
-                            policyCache.put(epr,true);
-                        else
-                            policyCache.put(epr,false);
+                        if(usePolCache != null && usePolCache.equals("yes"))
+                        {
+                            if(approve.equals("yes"))
+                                policyCache.put(epr,true);
+                            else
+                                policyCache.put(epr,false);
+                        }
                     }
                     else
                     {
