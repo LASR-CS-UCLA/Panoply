@@ -60,10 +60,10 @@ public class EventTest extends SphereApp implements Runnable {
     
 	 public void run() {
 		System.out.println("EventTest running...");
- 	    for(int i = 0; i<5 ; i++) {
-			System.out.println(System.currentTimeMillis());
-			try { Thread.sleep(1000); } catch (InterruptedException ie) {}
- 	    }
+ 	    
+			
+		
+ 	    
 		
 		if(sender) {
 			System.out.println("I am the sender!");
@@ -77,7 +77,7 @@ public class EventTest extends SphereApp implements Runnable {
 				testEvent.setScope(new TtlEventScope(2));
 				sendMyEvent(testEvent);
 				}
-				System.exit(0);
+				try { Thread.sleep(15000); } catch (InterruptedException ie) {}
 			}
 		}
 			
