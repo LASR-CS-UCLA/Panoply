@@ -72,7 +72,8 @@ public class EventTest extends SphereApp implements Runnable {
 				//testEvent.eventproducer = new SphereID("foo",false);
 				testEvent.setScope(new TtlEventScope(2));
 				sendMyEvent(testEvent);
-				}	
+				}
+				System.exit(0);
 			}
 		}
 			
@@ -101,12 +102,12 @@ public class EventTest extends SphereApp implements Runnable {
     		if(count == 0) {
     			startTime = System.currentTimeMillis();
     			System.out.println("Receiving events");
-    			System.out.println(System.currentTimeMillis());
+    			//System.out.println(System.currentTimeMillis());
     		}
     		count++;
     		
 			if(count == 1000) {
-				System.out.println("AppEventTime:"+(System.currentTimeMillis()-startTime));
+				System.out.println("AppEventTime:"+(System.currentTimeMillis()));
 				count = 0;
 			}
     }
