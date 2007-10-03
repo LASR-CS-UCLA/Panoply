@@ -1,13 +1,19 @@
 
 package panoply.apps;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.ObjectOutput;
+import java.io.ObjectOutputStream;
 import java.net.URL;
 import java.util.Enumeration;
 import gnu.io.*;
 import panoply.apps.smartparty.SmartPartyConstants;
 import panoply.apps.smartparty.SmartPartyMasterApplication;
 import panoply.event.*;
+import panoply.event.scopes.TtlEventScope;
 import panoply.iface.*;
+import panoply.sphere.Sphere;
 import panoply.sphere.SphereApp;
 import panoply.sphere.SphereID;
 
@@ -16,18 +22,25 @@ public class EventTest extends SphereApp implements Runnable {
     boolean sender = false;
     int count = 0;
 	private long startTime;
+	
+	public EventTest() {
+		this(true);
+	}
     public EventTest(boolean eventSender) {
         super();
+        System.out.println("in constructor");
         if(eventSender) this.sender = true;
         initialize(this);
         setSphereApp(this);
-        overrideProducerReset();
+        //overrideProducerReset();
 		setAppName(this.getClass().getCanonicalName());
 		 EventMatcher ed = EventMatcher.createEventMatcher(new int[] {
 	                EventType.APPLICATION}, new String[] {
 	        "EventTest"});            
 	        sendMyEvent (new RegistryEvent(ed)); 
-		
+	    //System.out.println("AppOverhead:"+(System.currentTimeMillis()-Sphere.appLaunchTime));
+	    //Sphere.appLaunchTime = -1;
+	    
     	new Thread(this).start();
 	}
 
@@ -51,11 +64,13 @@ public class EventTest extends SphereApp implements Runnable {
 		if(sender) {
 			System.out.println("I am the sender!");
 			while(true) {
-			for(int i = 0 ; i<1000; i++) {
+				System.out.println(System.currentTimeMillis());
+				for(int i = 0 ; i<1000; i++) {
 				//if(i%100 == 0) System.out.println("Sending event " + i);
 				//Event testEvent = new Event(new EventType(EventType.STATE),new EventSubType(EventSubType.START));
 				Event testEvent = new Event(new EventType(EventType.APPLICATION),"EventTest");
-				testEvent.eventproducer = new SphereID("foo",false);
+				//testEvent.eventproducer = new SphereID("foo",false);
+				testEvent.setScope(new TtlEventScope(2));
 				sendMyEvent(testEvent);
 				}	
 			}
@@ -65,11 +80,28 @@ public class EventTest extends SphereApp implements Runnable {
 	 }
 	
 	 
-    @Override
+    private void printEventSize(Event testEvent) {
+    	byte [] ba = null;
+    	
+    	try { 
+    		ByteArrayOutputStream baos = new ByteArrayOutputStream();
+    		ObjectOutputStream oos = new ObjectOutputStream(baos);
+    		oos.writeObject(testEvent);
+    		oos.close();
+    		ba = baos.toByteArray();
+    		System.out.println(ba.length);
+    	} catch (IOException ioe) {
+    		
+    	}
+		
+	}
+
+	@Override
 	public void queueEvent(Event evt)  {
     		if(count == 0) {
     			startTime = System.currentTimeMillis();
     			System.out.println("Receiving events");
+    			System.out.println(System.currentTimeMillis());
     		}
     		count++;
     		
