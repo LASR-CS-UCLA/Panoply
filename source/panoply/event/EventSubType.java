@@ -63,7 +63,7 @@ public class EventSubType implements Serializable {
 	public final static int LOCATIONMODE = 25;
 	public final static int MANUALLOC = 26;
     
-    public final static int VALUES = 26;	// number of subtypes in use -- increment when new values are added
+    public final static int VALUES = 27;	// number of subtypes in use -- increment when new values are added
     
     public int val;
     //START, STOP, PAUSE, BACK, FORWARD, 
