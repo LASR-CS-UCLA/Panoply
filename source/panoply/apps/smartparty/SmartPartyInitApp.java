@@ -84,7 +84,7 @@ public class SmartPartyInitApp extends SphereApp {
             v = VoucherManager.createVoucherWithNetworkInfo( spia.getLocalSphereID(), destid, sdate, edate,
                     spia.getLocalSphereID().getReadablename(), mac, essid, key, joinInfo, apps, name);*/
             System.out.print("Store voucher for local use, or to distribute to other spheres? [L/D]: ");
-            String mode = new String(readLine());
+            String mode = (new String(readLine())).trim();
             Vector vec = new Vector(12,0);
             vec.addElement("true");
             vec.addElement(spia.getLocalSphereID());
