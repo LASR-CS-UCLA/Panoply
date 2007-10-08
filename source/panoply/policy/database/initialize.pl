@@ -45,6 +45,30 @@ global(F) :-
 global(S) :-
 	sphere(S).
 
+voucher(V) :-
+	locationVoucher(V).
+
+voucher(V) :-
+	socialVoucher(V).
+
+voucher(V,G) :-
+	locationVoucher(V,G).
+
+voucher(V,G) :-
+	socialVoucher(V,G).
+
+voucher(V,G,Ver) :-
+	locationVoucher(V,G,Ver).
+
+voucher(V,G,Ver) :-
+	socialVoucher(V,G,Ver).
+
+voucher(V,G,Ver,Vee) :-
+	locationVoucher(V,G,Ver,Vee).
+
+voucher(V,G,Ver,Vee) :-
+	socialVoucher(V,G,Ver,Vee).
+
 locationVoucherDuration(360000).
 socialVoucherDuration(259200000).
 socialVoucher(V,G,Ver) :-
