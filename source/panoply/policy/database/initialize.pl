@@ -45,35 +45,36 @@ global(F) :-
 global(S) :-
 	sphere(S).
 
-voucher(V) :-
-	locationVoucher(V).
+voucher(V) :- locationVoucher(V).
+voucher(V) :- socialVoucher(V).
+voucher(V,G) :- locationVoucher(V,G).
+voucher(V,G) :- socialVoucher(V,G).
+voucher(V,G,Ver) :- locationVoucher(V,G,Ver).
+voucher(V,G,Ver) :- socialVoucher(V,G,Ver).
+voucher(V,G,Ver,Vee) :- locationVoucher(V,G,Ver,Vee).
+voucher(V,G,Ver,Vee) :- socialVoucher(V,G,Ver,Vee).
+voucher(V,G,Ver,Vee,Dur) :- locationVoucher(V,G,Ver,Vee,Dur).
+voucher(V,G,Ver,Vee,Dur) :- socialVoucher(V,G,Ver,Vee,Dur).
 
-voucher(V) :-
-	socialVoucher(V).
+locationVoucher(V) :- locationVoucher(V,C).
+locationVoucher(V,C) :- locationVoucher(V,C1,C).
+locationVoucher(V,C) :- locationVoucher(V,C,C1),not(number(C)).
+locationVoucher(V,C,C1) :- locationVoucher(V,C,C2,C1),number(C1).
+locationVoucher(V,C,C1) :- locationVoucher(V,C,C1,C2),not(number(C1)),number(C2).
+locationVoucher(V,C,C1) :- locationVoucher(V,C1,C,C2),not(number(C1)),number(C2).
+locationVoucher(V,Vee) :- localSphereID(Ver),locationVoucher(V,Ver,Vee).
 
-voucher(V,G) :-
-	locationVoucher(V,G).
-
-voucher(V,G) :-
-	socialVoucher(V,G).
-
-voucher(V,G,Ver) :-
-	locationVoucher(V,G,Ver).
-
-voucher(V,G,Ver) :-
-	socialVoucher(V,G,Ver).
-
-voucher(V,G,Ver,Vee) :-
-	locationVoucher(V,G,Ver,Vee).
-
-voucher(V,G,Ver,Vee) :-
-	socialVoucher(V,G,Ver,Vee).
+socialVoucher(V) :- socialVoucher(V,G).
+socialVoucher(V,G) :- socialVoucher(V,G,C).
+socialVoucher(V,G,C) :- socialVoucher(V,G,C1,C).
+socialVoucher(V,G,C) :- socialVoucher(V,G,C,C1),not(number(C)).
+socialVoucher(V,G,C,C1) :- socialVoucher(V,G,C,C2,C1),number(C1).
+socialVoucher(V,G,C,C1) :- socialVoucher(V,G,C,C1,C2),not(number(C1)),number(C2).
+socialVoucher(V,G,C,C1) :- socialVoucher(V,G,C1,C,C2),not(number(C1)),number(C2).
+socialVoucher(V,G,Vee) :- localSphereID(Ver),socialVoucher(V,G,Ver,Vee).
 
 locationVoucherDuration(360000).
 socialVoucherDuration(259200000).
-socialVoucher(V,G,Ver) :-
-	localSphereID(Ver),
-	socialVoucher(V,G,Ver,Vee).
 
 eventType(E,T) :-
 	jpl_call(E,'getTypeVal',[],V),
