@@ -41,7 +41,7 @@ global(printer).
 global(file).
 global(mediaFile).
 global(F) :-
-	file(F,P).
+	file(F,P),not(publicKey(K,F,P)).
 global(S) :-
 	sphere(S).
 
