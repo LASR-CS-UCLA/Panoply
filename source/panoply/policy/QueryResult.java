@@ -10,6 +10,7 @@
 package panoply.policy;
 
 import java.util.Hashtable;
+import java.util.Vector;
 
 class QueryResult
 {
@@ -29,7 +30,7 @@ class QueryResult
 	    {
 	        result = new Hashtable[r.length];
 			for(int i=0;i<result.length;i++)
-				result[i] = r[i];
+				result[i] = (Hashtable) r[i].clone();
 	    }
 		count = c;
 	}
@@ -107,4 +108,33 @@ class QueryResult
 		}
 		return s;
 	}
+
+    public void retainVars(Vector presentVars)
+    {
+        if(count > 0)
+        {
+            Vector excludeVars = new Vector(0,1);
+            java.util.Enumeration e = result[0].keys();
+            while(e.hasMoreElements())
+            {
+                Object ekey = e.nextElement();
+                if(!presentVars.contains(ekey))
+                    excludeVars.addElement(ekey);
+            }
+            int vlen = excludeVars.size();
+            for(int i=0;i<count;i++)
+            {
+                Hashtable h = result[i];
+                for(int j=0;j<vlen;j++)
+                    h.remove(excludeVars.elementAt(j));
+                if(h.isEmpty())
+                {
+                    result = new Hashtable[0];
+                    count = 0;
+                    return;
+                }
+                result[i] = (Hashtable) h.clone();
+            }
+        }
+    }
 }
