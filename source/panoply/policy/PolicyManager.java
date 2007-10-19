@@ -15,6 +15,7 @@ import java.security.cert.X509Certificate;
 import java.util.*;
 import java.util.concurrent.*;
 
+import jpl.Compound;
 import jpl.fli.Prolog;
 import panoply.security.PanoplyX509KeyManager;
 import panoply.sphere.*;
@@ -35,8 +36,8 @@ public class PolicyManager extends EventReceiver implements Runnable {
     PriorityBlockingQueue<Event> eventQueue;
     long currTime;
     String timeLogString  = "";
-    long timeLogProcess = 0;
-    long timeLogTransit = 0;
+    long timeLogProcess = 0;    // We implicitly assume that there is only one negotiation going on
+    long timeLogTransit = 0;    // We implicitly assume that there is only one negotiation going on
     boolean locationKnown = false;
     boolean browserRunning = false;
     static Negotiation nthread;
@@ -48,6 +49,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
     static Hashtable<String,PolicyEvent> localTriggerEvent;   // <Sphere ID -- Trigger Event> mapping
     static Hashtable<String,PolicyEvent> localTriggerEventResponse;   // <Sphere ID -- Event Response> mapping
     public Hashtable<SphereID, String> evtPermit;          // Indicates decision to allow event to be delivered to app 'SphereID'
+    static Hashtable<String,NegotiationMessage> renegStartMsg;  // Start messages for re-negotiations
     
     public PolicyManager(SphereManager sm)
     {
@@ -90,6 +92,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
         localTriggerEvent = new Hashtable<String, PolicyEvent>();
         localTriggerEventResponse = new Hashtable<String, PolicyEvent>();
         evtPermit = new Hashtable<SphereID, String>();
+        renegStartMsg = new Hashtable<String, NegotiationMessage>();
         
         backEndPolicyEngine = new PolicyEngine("");
         //Helper.initProlog();
@@ -261,10 +264,10 @@ public class PolicyManager extends EventReceiver implements Runnable {
                             else if(qr.count == 0)
                                 System.out.println("TRUE");
                             else
-                                System.out.println("TRUE: " + qr.count);
-                            System.out.println("------------");
+                                System.out.println("TRUE: " + qr.count + " solutions.\n" + qr);
+                            System.out.println("----------------------");
                             System.out.println((System.currentTimeMillis()-qtime) + " milliseconds");
-                            System.out.println("------------\n");
+                            System.out.println("----------------------\n");
                             // Send a PolicyEvent back to the requestor
                         }
                         else if(att instanceof Vector)
@@ -312,6 +315,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
                         Vector ulist = (Vector)((PolicyEvent)evt).getAttachment();
                         Vector add = (Vector) ulist.elementAt(0);
                         Vector rem = (Vector) ulist.elementAt(1);
+                        Vector tadd = (Vector) ulist.elementAt(2);
                         Negotiation n = oneNegThread();
                         /*if(!connectionMap.isEmpty())
                             n = (Negotiation) (connectionMap.get(connectionMap.keys().nextElement()));
@@ -321,6 +325,14 @@ public class PolicyManager extends EventReceiver implements Runnable {
                             n.controller.pEngine.removeStatement(rem.elementAt(i).toString());
                         for(int i=0;i<add.size();i++)
                             n.controller.pEngine.addStatement(add.elementAt(i).toString());
+                        for(int i=0;i<tadd.size();i++)
+                        {
+                            Vector tv = (Vector) tadd.elementAt(i);
+                            String tsid = tv.elementAt(0).toString();
+                            String tant = tv.elementAt(1).toString();
+                            String tcon = tv.elementAt(2).toString();
+                            n.controller.pEngine.addTemporaryPredicate(tsid,tant,tcon);
+                        }
                         continue;
                     }
                     if(evt.getSubTypeVal() == EventSubType.REGISTER)
@@ -333,8 +345,28 @@ public class PolicyManager extends EventReceiver implements Runnable {
                             if(Debug.on)
                                 Debug.println(ModuleName,Debug.MOREINFO,"Storing voucher " + vname + " received from sphere " +
                                         evt.eventproducer);
+                            oneNegThread().controller.recordCredentials(vname,v);
                             VoucherManager.storeVoucher(vname,v,true);
                             VoucherManager.updateIndex(vname,v);
+                        }
+                        else if(atch instanceof Vector)
+                        {
+                            Vector v = (Vector) atch;
+                            String vname = v.elementAt(0).toString();
+                            Voucher vo = (Voucher) v.elementAt(1);
+                            oneNegThread().controller.recordCredentials(vname,vo);
+                        }
+                        continue;
+                    }
+                    if(evt.getSubTypeVal() == EventSubType.UNREGISTER)
+                    {
+                        Object atch = evt.getAttachment();
+                        if(atch instanceof Vector)
+                        {
+                            Vector v = (Vector) atch;
+                            String vname = v.elementAt(0).toString();
+                            Voucher vo = (Voucher) v.elementAt(1);
+                            oneNegThread().controller.expungeCredentials(vname,vo);
                         }
                         continue;
                     }
@@ -343,8 +375,14 @@ public class PolicyManager extends EventReceiver implements Runnable {
                     //    Debug.println("PolicyManager: IDLE (Transit) Time = " + (time-currTime));
                     if(timeLogProcess > 0)
                     {
+                        long ttime = time - currTime;
                         timeLogString = timeLogString + "T:" + (time-currTime) + "\n";
                         timeLogTransit = timeLogTransit + (time-currTime);
+                        Negotiation neg = connectionMap.get(evt.eventproducer.toString());
+                        PolicyEvent petime = new PolicyEvent();
+                        petime.setAttachment("T:" + ttime);
+                        if(neg.ngui != null)
+                            neg.ngui.queueEvent(petime);
                     }
                     currTime = time;
                     PolicyEvent pevt = (PolicyEvent)evt;
@@ -367,6 +405,8 @@ public class PolicyManager extends EventReceiver implements Runnable {
                             FileWriter fpr = new FileWriter("Proc_" + negLog, true);
                             fpr.append(timeLogProcess + "\n");
                             fpr.close();
+                            timeLogProcess = 0;
+                            timeLogTransit = 0;
                         }
                     }
                     //DEBUG -- END
@@ -448,7 +488,10 @@ public class PolicyManager extends EventReceiver implements Runnable {
                                 n.start();
                             }
                             else
-                            {   // The only reason we have the attachment right now is for a handle to the ISISession
+                            {   /* The attachment could be a handle to the ISISession, if the negotiation
+                                 * is part of a Join. Otherwise, it is likely a re-negotiation scenario,
+                                 * and the attachment will be a NegotiationMessage.
+                                 */
                                 if(atch != null)
                                     n = new Negotiation(this, nme, atch);
                                 else
@@ -495,17 +538,6 @@ public class PolicyManager extends EventReceiver implements Runnable {
                             //n.start();
                         }
                     }
-                }
-                else if(evt instanceof ContextEvent)
-                {
-                    if(evt instanceof LocationContextEvent)
-                    {
-                        LocationContextEvent lce = (LocationContextEvent) evt;
-                        // Do something with this event
-                    }
-                    else
-                        if(Debug.on)
-                            Debug.println(ModuleName, Debug.MOREINFO, "Unknown ContextEvent! Discarding.");
                 }
                 else if(evt instanceof StateEvent)
                 {
@@ -596,6 +628,29 @@ public class PolicyManager extends EventReceiver implements Runnable {
                             Debug.println(ModuleName, Debug.MOREINFO, "Observed the leaving of sphere " + mesh.getSphereid());
                         updateRelation(mesh.getSphereid(),-1,1);
                     }
+                    else if(me.getSubTypeVal() == EventSubType.REGISTER)
+                    {
+                        String msid = ((SphereHandle) me.getAttachment()).getSphereid().toString();
+                        Negotiation n = oneNegThread();
+                        Vector renegs = n.controller.needToRenegotiate("'" + msid + "'");
+                        for(int i=0;i<renegs.size();i++)
+                        {
+                            Vector v = (Vector) renegs.elementAt(i);
+                            String sid = (v.remove(0)).toString();
+                            String lsid = "'" + localSphereManager.sid.toString() + "'";
+                            NegotiationMessage nmesg = new NegotiationMessage(sid, lsid ,NegotiationMessageType.REQUEST);
+                            nmesg.sidType = Constants.SPHERE;
+                            nmesg.didType = Constants.SPHERE;
+                            nmesg = n.controller.fillRenegRequest(nmesg,v);
+                            // Create a Negotiation thread and feed the trigger message
+                            renegStartMsg.put(n.controller.removeApostrophes(sid),nmesg);
+                            n = new Negotiation(this, nmesg);
+                            connectionMap.put(n.controller.removeApostrophes(sid),n);
+                            if(Debug.on)
+                                Debug.println(ModuleName, Debug.INFO, "Starting renegotiation with " + sid);
+                            n.start();
+                        }
+                    }
                 }
                 else if(evt instanceof MembershipQueryResponse)
                 {
@@ -607,7 +662,16 @@ public class PolicyManager extends EventReceiver implements Runnable {
                 {
                     DirectedEvent de = (DirectedEvent) evt;
                     if(de.destination().equals(localSphereManager.sid))
-                        queueEvent((de).extractEvent());
+                    {
+                        Event exevt = (de).extractEvent();
+                        queueEvent(exevt);
+                        if(exevt.getTypeVal() == EventType.POLICY)
+                        {
+                            Negotiation n = connectionMap.get(exevt.eventproducer);
+                            if(n.ngui != null)
+                                n.ngui.queueEvent(evt);
+                        }
+                    }
                 }
                 else if(evt instanceof JoinEvent)
                 {
@@ -671,11 +735,16 @@ public class PolicyManager extends EventReceiver implements Runnable {
         if(n.ngui != null)
             n.ngui.queueEvent(new PolicyEvent(nm));
         long time = System.currentTimeMillis();             // Mark processing end time
+        long ptime = time - currTime;
         timeLogString = timeLogString + "P:" + (time-currTime) + "\n";
         timeLogProcess = timeLogProcess + (time-currTime);
         currTime = time;
         
         n.start();
+        PolicyEvent petime = new PolicyEvent();
+        petime.setAttachment("P:" + ptime);
+        if(n.ngui != null)
+            n.ngui.queueEvent(petime);
         je.eventproducer = (SphereID)(je.getAttachment());
         je.setAttachment(nm);
         return je;
@@ -748,6 +817,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
             long time = System.currentTimeMillis();
             //if(Debug.on)
             //    Debug.println("PolicyManager: PROCESS Time = " + (time-currTime));
+            long ptime = time - currTime;
             timeLogString = timeLogString + "P:" + (time-currTime) + "\n";
             timeLogProcess = timeLogProcess + (time-currTime);
             currTime = time;
@@ -784,6 +854,8 @@ public class PolicyManager extends EventReceiver implements Runnable {
                     FileWriter fpr = new FileWriter("Proc_" + negLog, true);
                     fpr.append(timeLogProcess + "\n");
                     fpr.close();
+                    timeLogProcess = 0;
+                    timeLogTransit = 0;
                 }
             }
             // LOG Negotiation transcript -- END
@@ -844,6 +916,11 @@ public class PolicyManager extends EventReceiver implements Runnable {
                         evt = new PolicyEvent(send);
                 }
             }
+            Negotiation neg = connectionMap.get(dest);
+            PolicyEvent petime = new PolicyEvent();
+            petime.setAttachment("P:" + ptime);
+            if(neg.ngui != null)
+                neg.ngui.queueEvent(petime);
             if(rel)
             {
                 SphereID[] path = new SphereID[1];
@@ -853,6 +930,9 @@ public class PolicyManager extends EventReceiver implements Runnable {
                 if(!(evt.attachment instanceof Serializable))
                     // Make sure that an ISISession object (non-serializable) is not sent
                     evt.attachment = null;
+                NegotiationMessage nmesg = renegStartMsg.remove(dest);
+                if(nmesg != null)
+                    evt.setAttachment(nmesg);
                 DirectedEvent devt = new DirectedEvent(evt,path);
                 sendMyEvent(devt);
             }
