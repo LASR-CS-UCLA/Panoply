@@ -2,6 +2,7 @@ package panoply.vouchers;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.DataOutputStream;
 import java.io.EOFException;
 import java.io.File;
 import java.io.FileInputStream;
@@ -20,7 +21,7 @@ import java.security.cert.Certificate;
 import java.util.Date;
 import java.util.Enumeration;
 import java.util.Hashtable;
-import java.util.StringTokenizer;
+import panoply.utils.StringTokenizer;
 import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 
@@ -161,6 +162,15 @@ public class VoucherManager extends EventReceiver implements Runnable
                         vname = generateName(v);
                     if(evt.getSubTypeVal() == EventSubType.IN)
                     {
+                        PolicyEvent pvevt = new PolicyEvent(new EventSubType(EventSubType.REGISTER));
+                        Vector vcred = new Vector(2,0);
+                        vcred.addElement(vname);
+                        vcred.addElement(v);
+                        pvevt.setAttachment(vcred);
+                        smObject.queueEvent(pvevt);
+                        /* We assume completely reliable (and fast) event delivery here, otherwise storing
+                         * a voucher without asserting database policies will lead to inconsistency
+                         */
                         storeVoucher(vname, v, true);
                         try{
                             updateIndex(vname,v);
@@ -291,11 +301,11 @@ public class VoucherManager extends EventReceiver implements Runnable
             keyfilename = sphereCertMap.get(vsrc);
             if(keyfilename == null)
             {
-                if(loc.equals("") && neg.equals(""))
+                /*if(loc.equals("") && neg.equals(""))
                     return true;
                 if(vsrc.equals(neg) && vdst.equals(loc))
                     return true;
-                else
+                else*/
                     return false;
             }
         }
@@ -366,11 +376,11 @@ public class VoucherManager extends EventReceiver implements Runnable
             keyfilename = sphereCertMap.get(vsrc);
             if(keyfilename == null)
             {
-                if(loc.equals("") && neg.equals(""))
+                /*if(loc.equals("") && neg.equals(""))
                     return true;
                 if(vsrc.equals(neg) && vdst.equals(loc))
                     return true;
-                else
+                else*/
                     return false;
             }
         }
@@ -756,7 +766,13 @@ public class VoucherManager extends EventReceiver implements Runnable
                     if(validSignVoucher(v,"","") && !voucherExpired(v))
                     {
                         vouchRep.put(vname,v);
-                        pmHandle.oneNegThread().controller.recordCredentials(vname,v);
+                        //pmHandle.oneNegThread().controller.recordCredentials(vname,v);
+                        PolicyEvent pvevt = new PolicyEvent(new EventSubType(EventSubType.REGISTER));
+                        Vector vcred = new Vector(2,0);
+                        vcred.addElement(vname);
+                        vcred.addElement(v);
+                        pvevt.setAttachment(vcred);
+                        smObject.queueEvent(pvevt);
 						if(Debug.on) Debug.println(ModuleName,Debug.MOREINFO,"LOADED Voucher: " + vname);
                     }
                     else {
@@ -871,7 +887,7 @@ public class VoucherManager extends EventReceiver implements Runnable
                 if(local)
                 {
                     vouchRep.put(name,v);
-                    pmHandle.oneNegThread().controller.recordCredentials(name,v);
+                    //pmHandle.oneNegThread().controller.recordCredentials(name,v);
                 }
             } catch(Exception e) {e.printStackTrace();}
         } catch(IOException ioe) {ioe.printStackTrace();}
@@ -1050,7 +1066,13 @@ public class VoucherManager extends EventReceiver implements Runnable
         for(int i=0;i<macRemList.size();i++)
             networkSphereMap.remove(macRemList.elementAt(i));
         try{
-            pmHandle.oneNegThread().controller.expungeCredentials(name,v);
+            PolicyEvent pvevt = new PolicyEvent(new EventSubType(EventSubType.UNREGISTER));
+            Vector vcred = new Vector(2,0);
+            vcred.addElement(name);
+            vcred.addElement(v);
+            pvevt.setAttachment(vcred);
+            smObject.queueEvent(pvevt);
+            //pmHandle.oneNegThread().controller.expungeCredentials(name,v);
             saveIndexToFile();
         } catch(Exception ex) {ex.printStackTrace();}
     }
@@ -1064,30 +1086,37 @@ public class VoucherManager extends EventReceiver implements Runnable
         smObject.queueEvent(new RegistryEvent(this));
         if(Debug.on)
             Debug.println(ModuleName,Debug.INFO, "Initialized");
-        String havecert = SpherePrefs.getProperty("HaveCertificates");
-        if(havecert != null)
-        {
-            StringTokenizer certs = new StringTokenizer(havecert,",");
-            while(certs.hasMoreTokens())
-            {
-                String spname = certs.nextToken();
-                if(!certs.hasMoreTokens())
-                    break;
-                String filename = certs.nextToken();
-                sphereCertMap.put(spname,filename);
-            }
-        }
+        loadPublicKeys();
         loadVouchers();
         (new Thread(this,"VoucherManager")).start();
     }
-
+    
+    static String voucherCertificate(Voucher v)
+    {
+        byte[] carr = v.getSubField(VoucherOptions.CERTIFICATE);
+        if(carr == null)
+            return null;
+        String cert = new String(carr);
+        java.util.StringTokenizer st = new java.util.StringTokenizer(cert,"(");
+        st.nextToken();
+        String args = st.nextToken();
+        st = new java.util.StringTokenizer(args,",)");
+        cert = st.nextToken();
+        if(cert.startsWith("'"))
+            cert = cert.substring(1);
+        if(cert.endsWith("'"))
+            cert = cert.substring(0,cert.length()-1);
+        return cert;
+    }
+    
     public static String generateName(Voucher v)
     {
         String name = "";
         if(v instanceof LocationVoucher || v instanceof SocialVoucher)
         {
             try{
-                name = pmHandle.oneNegThread().controller.voucherCertificate(v);
+                //name = pmHandle.oneNegThread().controller.voucherCertificate(v);
+                name = voucherCertificate(v);
                 if(name == null || name.equals(""))
                 {
                     if(v instanceof LocationVoucher)
@@ -1145,4 +1174,129 @@ public class VoucherManager extends EventReceiver implements Runnable
         return null;
     }
 
+    public static void savePublicKey(String sid, String filename, byte[] fbytes)
+    {
+        File dir = new File("keys/");
+        if(!dir.exists())
+            dir.mkdir();
+        try{
+            FileOutputStream fos = new FileOutputStream("keys/" + filename);
+            DataOutputStream dos = new DataOutputStream(fos);
+            dos.write(fbytes);
+            dos.close();
+            fos.close();
+        } catch(IOException ioe) {
+            ioe.printStackTrace();
+        }
+        sphereCertMap.put(sid,"keys/" + filename);
+    }
+
+    public static void loadPublicKeys()
+    {
+        File dir = new File("keys/");
+        Vector add = new Vector(0,1);
+        Vector tadd = new Vector(0,1);
+        if(dir.exists())
+        {
+            File[] keyfiles = dir.listFiles();
+            int nkeys = keyfiles.length;
+            for(int i=0;i<nkeys;i++)
+            {
+                String filename = keyfiles[i].getName();
+                StringTokenizer st = new StringTokenizer(filename,":PublicKey");
+                String spname = st.nextToken();
+                sphereCertMap.put(spname,"keys/" + filename);
+                String keyname = "PublicKey:" + filename;
+                add.addElement("file('" + filename + "','keys/')");
+                add.addElement("possess('" + keyname + "')");
+                add.addElement("possess('" + filename + "')");
+                add.addElement("possess('" + spname + "','" + keyname + "')");
+                String antecedent = "voucherKey(V,'" + keyname + "')";
+                String consequent = "voucher(V,A,'" + spname + "')";
+                add.addElement(antecedent + " :- " + consequent);
+                add.addElement("publicKey('" + keyname + "','" + filename + "','keys/')");
+                Vector tv = new Vector(3,0);
+                tv.addElement("'" + spname + "'");
+                tv.addElement("verifiable('" + spname + "',V)");
+                tv.addElement(consequent);
+                tadd.addElement(tv);
+                tv = new Vector(3,0);
+                tv.addElement("'" + spname + "'");
+                tv.addElement("verifiable(V)");
+                tv.addElement(consequent);
+                tadd.addElement(tv);
+            }
+        }
+        String havecert = SpherePrefs.getProperty("HaveCertificates");
+        if(havecert != null)
+        {
+            StringTokenizer certs = new StringTokenizer(havecert,",");
+            while(certs.hasMoreTokens())
+            {
+                String spname = certs.nextToken();
+                if(!certs.hasMoreTokens())
+                    break;
+                String filename = certs.nextToken();
+                if(!sphereCertMap.containsKey(spname))
+                {
+                    sphereCertMap.put(spname,filename);
+                    File fil = new File(filename);
+                    String fullname = new String(filename);
+                    filename = fil.getName();
+                    String dirname = fullname.substring(0,fullname.length()-filename.length()-1);
+                    String keyname = "PublicKey:" + spname + ":" + filename;
+                    add.addElement("file('" + filename + "','" + dirname + "')");
+                    add.addElement("possess('" + keyname + "')");
+                    add.addElement("possess('" + filename + "')");
+                    add.addElement("possess('" + spname + "','" + keyname + "')");
+                    String antecedent = "voucherKey(V,'" + keyname + "')";
+                    String consequent = "voucher(V,A,'" + spname + "')";
+                    add.addElement(antecedent + " :- " + consequent);
+                    add.addElement("publicKey('" + keyname + "','" + filename + "','" + dirname + "')");
+                    Vector tv = new Vector(3,0);
+                    tv.addElement("'" + spname + "'");
+                    tv.addElement("verifiable('" + spname + "',V)");
+                    tv.addElement(consequent);
+                    tadd.addElement(tv);
+                    tv = new Vector(3,0);
+                    tv.addElement("'" + spname + "'");
+                    tv.addElement("verifiable(V)");
+                    tv.addElement(consequent);
+                    tadd.addElement(tv);
+                }
+            }
+        }
+        String lsid = smObject.sid.toString();
+        if(!sphereCertMap.containsKey(lsid))
+        {
+            String lfile = "PanoplyKeyStore";
+            sphereCertMap.put(lsid, lfile);
+            String keyname = "PublicKey:" + lfile;
+            add.addElement("file('" + lfile + "','.')");
+            add.addElement("possess('" + lfile + "')");
+            add.addElement("possess('" + keyname + "')");
+            String antecedent = "voucherKey(V,'" + keyname + "')";
+            String consequent = "voucher(V,A,'" + lsid + "')";
+            add.addElement(antecedent + " :- " + consequent);
+            add.addElement("publicKey('" + keyname + "','" + lfile + "','.')");
+            Vector tv = new Vector(3,0);
+            tv.addElement("'" + lsid + "'");
+            tv.addElement("verifiable('" + lsid + "',V)");
+            tv.addElement(consequent);
+            tadd.addElement(tv);
+            tv = new Vector(3,0);
+            tv.addElement("'" + lsid + "'");
+            tv.addElement("verifiable(V)");
+            tv.addElement(consequent);
+            tadd.addElement(tv);
+        }
+        Vector rem = new Vector(0,1);
+        Vector all = new Vector(3,0);
+        all.addElement(add);
+        all.addElement(rem);
+        all.addElement(tadd);
+        PolicyEvent pevt = new PolicyEvent(new EventSubType(EventSubType.UPDATE));
+        pevt.setAttachment(all);
+        smObject.queueEvent(pevt);
+    }
 }
