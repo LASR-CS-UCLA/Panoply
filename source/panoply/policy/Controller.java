@@ -1608,6 +1608,9 @@ public class Controller extends DefaultStatelessAnalyzerObject
 			queueRequest(rq,ids[i],req.getEntryRef(ids[i]),RECV);
 			setReqStatus(ids[i],"",RECV);
 		}
+        // The following was a temporary HACK to fix a hole in the PolicyEngine computation, whereby
+        // multiple bindings could be obtained at the receiver (where only one was intended to be correct)
+        // due to the absence of certain support predicates. That PolicyEngine hole has now been fixed.
         /*query = generateLocalQuery(req,-1);
         res = pEngine.queryResult("",query);
         if(res.count >= 0)
