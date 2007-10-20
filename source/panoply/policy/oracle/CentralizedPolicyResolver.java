@@ -191,11 +191,11 @@ public class CentralizedPolicyResolver
         }
         else if((statement = controller.action(policy)) != null)
         {
-            
+            // 'format' with sphereID
         }
-        else
+        else if((statement = controller.policy(policy)) != null)
         {
-            
+            // 'format' with sphereID
         }
         peng.addStatement(policy);
         System.out.println("Importing FACT: " + policy);
