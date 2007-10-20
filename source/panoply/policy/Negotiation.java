@@ -175,8 +175,11 @@ public class Negotiation extends Thread implements AnalyzerObject
 		super("Negotiation " + pm.negotiationCounter++);
 		
         localPM = pm;
-        isi = (ISISession)attachment;
         controller = new Controller(getName(), localPM.localSphereManager.sid.toString(), localPM.backEndPolicyEngine);
+        if(attachment instanceof ISISession)
+            isi = (ISISession)attachment;
+        else if(attachment instanceof NegotiationMessage)
+            controller.initialize((NegotiationMessage) attachment);
         state = PolicyManagerState.START;
         initiatorFlag = false;
         // Set "don't-tell-me" to false, so that we get bindings of system (underscored) variables in our queries
@@ -383,6 +386,20 @@ public class Negotiation extends Thread implements AnalyzerObject
                 {
 	                localPM.connectionMap.remove(negotiator);
                     controller.updateRelationship("'" + negotiator + "'",-1,1);
+                }
+            }
+            else
+            {
+                // Check if membership has been revoked through re-negotiation
+                if(controller.negotiationForMembership(""))
+                {
+                    if(!(controller.success))
+                    {
+                        localPM.connectionMap.remove(negotiator);
+                        controller.updateRelationship("'" + negotiator + "'",-1,1);
+                        String name = (new SphereID(negotiator,true)).getReadablename();
+                        localPM.localSphereManager.relationmanager.disconnectHandle(name);
+                    }
                 }
             }
 		} catch(Exception e) {
