@@ -58,6 +58,7 @@ class NegotiationJFrame extends JFrame
     JTextArea jta = new JTextArea(3,1);
     boolean outside = true;
     boolean mouseStarted = false;
+    static int maxDiagramLimit;
     
     public NegotiationJFrame(String name, SphereID s, SphereID d)
     {
@@ -385,6 +386,7 @@ public class NegotiationGUI extends SphereApp implements Runnable
     SphereID source;
     SphereID dest;
     NegotiationJFrame frame;
+    Vector<NegotiationJFrame> frameList = new Vector<NegotiationJFrame>(0,1);
     int currpos = 120;
     static int GAP = 100;
     PriorityBlockingQueue<Event> eventQueue;
@@ -416,6 +418,7 @@ public class NegotiationGUI extends SphereApp implements Runnable
     
     void init()
     {
+        frameList.addElement(frame);
         initialize(this);
         Event evt = new Event();
         evt.eventproducer = new SphereID(getAppName());
@@ -424,6 +427,7 @@ public class NegotiationGUI extends SphereApp implements Runnable
         evt.setAttachment(EventMatcher.createEventMatcher(getEventInterest(),null));
         if(Debug.on) Debug.println("NegotiationGUI: Sending registry event");
         frame.setSize(800,980);
+        frame.maxDiagramLimit = frame.contents.getY();
         //frame.setBackground(Color.WHITE);
         frame.setVisible(true);
         sendMyEvent(evt);
@@ -437,6 +441,45 @@ public class NegotiationGUI extends SphereApp implements Runnable
             eventQueue.offer(evt);
             eventQueue.notifyAll();
         }
+    }
+    
+    private void spawnNewWindow()
+    {
+        int messages = frame.mesgHistory.size();
+        NegotiationMessage lastNM = frame.mesgHistory.elementAt(messages-1);
+        NegotiationJFrame newJFrame = new NegotiationJFrame(getAppName(),source,dest);
+        newJFrame.setSize(800,980);
+        newJFrame.setVisible(true);
+        frameList.addElement(newJFrame);
+        frame = newJFrame;
+        currpos = 120;
+        SphereID lasts = new SphereID(Controller.removeApostrophes(lastNM.getSrc()), true);
+        SphereID lastd = new SphereID(Controller.removeApostrophes(lastNM.getDst()), true);
+        frame.mesgHistory.addElement(lastNM);
+        if(lasts.equals(source) && lastd.equals(dest))
+        {
+            // Add outgoing arrow
+            if(frame.directionSet == null)
+            {
+                frame.directionSet = "out";
+                frame.flowStart = false;
+                Vector ptimes = frameList.elementAt(frameList.size()-2).processTimes;
+                frame.processTimes.addElement((Long) ptimes.elementAt(ptimes.size()-1));
+            }
+        }
+        else if(lastd.equals(source) && lasts.equals(dest))
+        {
+            if(frame.directionSet == null)
+            {
+                frame.directionSet = "in";
+                frame.flowStart = true;
+            }
+        }
+        currpos = currpos + GAP;
+        frame.endpos = currpos;
+        frame.paint(null);
+        frame.protocolDiagram.setBackground(Color.WHITE);
+        frame.contents.setBackground(new Color(0xFFFFAA));
     }
     
     public void run()
@@ -459,6 +502,7 @@ public class NegotiationGUI extends SphereApp implements Runnable
             {
                 if(evt instanceof PolicyEvent)
                 {
+                    frame.maxDiagramLimit = frame.contents.getY();
                     PolicyEvent pe = (PolicyEvent) evt;
                     NegotiationMessage nm = pe.coreMessage();
                     if(nm != null)
@@ -469,10 +513,6 @@ public class NegotiationGUI extends SphereApp implements Runnable
                         if(s.equals(source) && d.equals(dest))
                         {
                             // Add outgoing arrow
-                            /*grap = frame.getGraphics();
-                            grap.drawLine(150,currpos,450,currpos+40);
-                            grap.fillPolygon(new int[]{450,434,432},new int[]{currpos+40,currpos+28,
-                                    currpos+48},3);*/
                             if(frame.directionSet == null)
                             {
                                 frame.directionSet = "out";
@@ -483,15 +523,10 @@ public class NegotiationGUI extends SphereApp implements Runnable
                             frame.paint(null);
                             frame.protocolDiagram.setBackground(Color.WHITE);
                             frame.contents.setBackground(new Color(0xFFFFAA));
-                            //frame.setBackground(Color.WHITE);
                         }
                         else if(d.equals(source) && s.equals(dest))
                         {
                             // Add incoming arrow
-                            /*grap = frame.getGraphics();
-                            grap.drawLine(450,currpos,150,currpos+40);
-                            grap.fillPolygon(new int[]{150,166,168},new int[]{currpos+40,currpos+28,
-                                    currpos+48},3);*/
                             if(frame.directionSet == null)
                             {
                                 frame.directionSet = "in";
@@ -502,8 +537,15 @@ public class NegotiationGUI extends SphereApp implements Runnable
                             frame.paint(null);
                             frame.protocolDiagram.setBackground(Color.WHITE);
                             frame.contents.setBackground(new Color(0xFFFFAA));
-                            //frame.setBackground(Color.WHITE);
                         }
+                        int msize = frame.mesgHistory.size();
+                        int tsize = frame.processTimes.size();
+                        if(frame.flowStart)
+                            tsize = frame.processTimes.size() + frame.transitTimes.size() + 1;
+                        else if(!frame.flowStart)
+                            tsize = frame.processTimes.size() + frame.transitTimes.size();
+                        if(frame.endpos + NegotiationGUI.GAP > frame.maxDiagramLimit && msize == tsize)
+                            spawnNewWindow();
                     }
                     else
                     {
@@ -522,6 +564,8 @@ public class NegotiationGUI extends SphereApp implements Runnable
                             frame.paint(null);
                             frame.protocolDiagram.setBackground(Color.WHITE);
                             frame.contents.setBackground(new Color(0xFFFFAA));
+                            if(frame.endpos + NegotiationGUI.GAP > frame.maxDiagramLimit)
+                                spawnNewWindow();
                         }
                     }
                 }
