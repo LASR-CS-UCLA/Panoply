@@ -4957,6 +4957,17 @@ public class PolicyEngine
             return true;
     }
 
+    /* Return the clause reference number
+     */
+    public long getClauseRef(String clause)
+    {
+        String qclause = "clause((" + clause + "),Body,Ref)";
+        QueryResult qrclause = queryResult("",qclause);
+        if(qrclause.count <= 0)
+            return -1;
+        return Long.parseLong(qrclause.result[0].get("Ref").toString());
+    }
+    
     /* This method will be used to perform functions similar to forward chaining,
      * though the result may not (and need not) be complete. It will make use of ECA
      * (Event-Condition-Action) policies to add or remove statement(s) from the database.
@@ -5364,56 +5375,112 @@ public class PolicyEngine
         temporaryNegAssertions.remove(sid);
     }
     
-    public int getMinDerivationTreeDepth(String kb, String head)
+    public Vector getMinDerivationTreeDepth(String kb, String head)
     {
+        Vector retval = new Vector(2,0);
+        Vector path = new Vector(0,1);
+        retval.addElement(-1);
+        retval.addElement(path);
         if(!kb.equals(""))
         {
             Query cons = new Query("consult('" + kb + "')");
             Hashtable[] consh = cons.allSolutions();
             if(consh.length <= 0)
-                return -1;
+            {
+                retval.set(0,-1);
+                return retval;
+            }
+        }
+        
+        head = head.trim();
+        if(head.equals("true"))
+        {
+            retval.set(0,0);
+            return retval;
+        }
+        if(head.equals("false"))
+        {
+            retval.set(0,-1);
+            return retval;
         }
         
         // First check if this query is satisfiable at all
         QueryResult check = queryResult("",head);
         if(check.count < 0)
-            return -1;
-        
-        // Run a DFS to get the minimum depth
-        String sq = "clause((" + head + "),B)";
-        QueryResult qrclause = queryResult("",sq);
-        if(qrclause.count < 0)
-            return -1;
-        Hashtable ht[] = qrclause.result;       // List of clauses with 'head' as head
-        int minDepth = -1;
-        // Implicit assumption that tail is CNF of ground terms; modify this later
-        for(int i=0;i<ht.length;i++)
         {
-            Object o = ht[i].get("B");
-            if(o.equals("true"))
-                return 1;           // Leaf node
-            
-            QueryResult bctest = queryResult("",o.toString());
-            if(bctest.count < 0)
-                continue;
-
-            o = Util.textToTerm(o.toString());
-            Vector body = getTokens((Compound)o);   // Body of the current clause under consideration
-            int maxComponentDepth = 0;
-            for(int j=0;j<body.size();j++)
-            {
-                String pred = (body.elementAt(j)).toString();
-                int depth = getMinDerivationTreeDepth("",pred);
-                if(depth > maxComponentDepth)
-                    maxComponentDepth = depth;
-            }
-
-            if(minDepth < 0)
-                minDepth = maxComponentDepth;
-            else if(maxComponentDepth < minDepth)
-                    minDepth = maxComponentDepth;
+            retval.set(0,-1);
+            return retval;
         }
         
-        return minDepth + 1;
+        int minDepth = -1;
+        Vector bestSelection = new Vector(0,1);
+        String bestClause = "";
+        String refNum = "";
+        Hashtable validBindings[] = check.result;
+        for(int bindings=0;bindings<check.count || (bindings == 0 && check.count == 0);bindings++)
+        {
+            if(!(check.count == 0 && bindings == 0))
+                head = unify(head,validBindings[bindings],null);
+            
+            // Run a DFS to get the minimum depth
+            String sq = "clause((" + head + "),B,Ref)";
+            QueryResult qrclause = queryResult("",sq);
+            if(qrclause.count < 0)
+            {
+                retval.set(0,-1);
+                return retval;
+            }
+            Hashtable ht[] = qrclause.result;       // List of clauses with 'head' as head
+            // Implicit assumption that tail is CNF of ground terms; modify this later
+            // TODO: Need to save full trees, which means larger Vectors at greater depths. Also,
+            // every subtree binding (solution) must match the others, so need to add more logic.
+            for(int i=0;i<ht.length;i++)
+            {
+                Object o = ht[i].get("B");
+                String ref = ht[i].get("Ref").toString();
+                o = replaceOldVarsAfterSubst(o.toString(),ht[i],"B");
+                if(o.equals("true"))
+                {
+                    retval.set(0,1);    // Leaf node
+                    return retval;
+                }
+                
+                QueryResult bctest = queryResult("",o.toString());
+                if(bctest.count < 0)
+                    continue;
+
+                // Only clauses that satisfy the current solution binding will be examined further
+                o = Util.textToTerm(o.toString());
+                Vector body = getTokens((Compound)o);   // Body of the current clause under consideration
+                int maxComponentDepth = 0;
+                //Vector selected = new Vector(0,1);
+                Vector childTree = new Vector(0,1);
+                for(int j=0;j<body.size();j++)
+                {   // Each 'pred' below necessarily reflects our current binding under consideration
+                    String pred = (body.elementAt(j)).toString();
+                    Vector subtree = getMinDerivationTreeDepth("",pred);
+                    int depth = java.lang.Integer.parseInt(subtree.elementAt(0).toString());
+                    if(depth > maxComponentDepth)
+                    {
+                        maxComponentDepth = depth;
+                        //selected = (Vector) subtree.elementAt(1);
+                    }
+                    childTree.addElement(subtree.elementAt(1));
+                }
+    
+                if(minDepth < 0 || maxComponentDepth < minDepth)
+                {
+                    minDepth = maxComponentDepth;
+                    bestSelection = childTree;
+                    bestClause = o.toString();
+                    refNum = ref;
+                }
+            }
+        }
+        path.addElement(refNum + Constants.DELIM + head + " :- " + bestClause);
+        path.addAll(bestSelection);
+        retval.set(0,minDepth+1);
+        retval.set(1,path);
+        return retval;
     }
 }
