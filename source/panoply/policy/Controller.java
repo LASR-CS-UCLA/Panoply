@@ -761,7 +761,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
             return true;
     }
     
-	String format(String pred, String name)
+	public String format(String pred, String name)
 	{
 		/*if(pred.equals(""))
 			return "true";
@@ -994,6 +994,14 @@ public class Controller extends DefaultStatelessAnalyzerObject
         return cmain + rest;
 	}
 	
+    public String getStateFromRequest(String req)
+    {
+        QueryResult stateQuery = pEngine.queryResult("","stateToRequest(State,(" + req + "))");
+        if(stateQuery.count > 0)
+            return stateQuery.result[0].get("State").toString();
+        return req;
+    }
+    
 	private boolean privacyReq()	// For now, just a hack and a placeholder for real logic
 	{
 		return true;
