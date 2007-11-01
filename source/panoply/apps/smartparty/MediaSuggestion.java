@@ -25,4 +25,11 @@ public class MediaSuggestion implements Serializable {
 		sb.append(" from " + producerid);
 		return new String(sb);
 	}
+	
+	public String getSuggestionAt(int i) {
+		if (i < suggestion.size())
+			return suggestion.elementAt(i);
+		
+		return null;
+	}
 }
