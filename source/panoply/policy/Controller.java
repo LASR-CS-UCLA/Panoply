@@ -782,7 +782,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
                 {
                     String s = c.arg(1).toString();
                     if(s.equals("permission"))
-                        ret = name;
+                        ret = name + ",permission";
                 }
                 else
                 {
