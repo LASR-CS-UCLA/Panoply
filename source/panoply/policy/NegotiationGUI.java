@@ -447,6 +447,8 @@ public class NegotiationGUI extends SphereApp implements Runnable
     {
         int messages = frame.mesgHistory.size();
         NegotiationMessage lastNM = frame.mesgHistory.elementAt(messages-1);
+        if(lastNM.getType() == NegotiationMessageType.TERMINATE)
+            return;
         NegotiationJFrame newJFrame = new NegotiationJFrame(getAppName(),source,dest);
         newJFrame.setSize(800,980);
         newJFrame.setVisible(true);
