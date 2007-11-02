@@ -110,6 +110,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
     {
         pEngine.initialize();
         localPolicy = SpherePrefs.getProperty("DefaultPolicyDatabase");
+        if(localPolicy == null)
+            return;
         File lp = new File(localPolicy);
         if(!lp.exists())
         {
