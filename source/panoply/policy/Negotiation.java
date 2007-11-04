@@ -10,11 +10,13 @@
 package panoply.policy;
 
 import java.io.*;
+import java.util.Vector;
 import java.util.concurrent.*;
 //import jpl.*;
 
 import panoply.sphere.*;
 import panoply.event.*;
+import panoply.utils.StringTokenizer;
 import panoply.utils.debug.*;
 
 import analyzer.*;
@@ -32,6 +34,7 @@ public class Negotiation extends Thread implements AnalyzerObject
     FileWriter fw = null;
     NegotiationGUI ngui;
     long startTimestamp;
+    Vector negTree = null;
 	
 	int state;
 	public Controller controller;
@@ -242,6 +245,7 @@ public class Negotiation extends Thread implements AnalyzerObject
 				null		// unknown conditionEvent
 				);
 		state = PolicyManagerState.EXPECT;
+        negTree = attachToTree(outMesg,negTree);
 		return outMesg;
 	}
 
@@ -319,6 +323,7 @@ public class Negotiation extends Thread implements AnalyzerObject
 	                continue; 
 	            } else
 	            {
+                    negTree = attachToTree(mrecv,negTree);
                     interruptFlag = false;
 	            	PanoplyAnalyzerEvent anaEvent = null;
 		            if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventRecved(
@@ -357,6 +362,7 @@ public class Negotiation extends Thread implements AnalyzerObject
                     if(fw != null)
                         fw.write("("+this.getName() + ") Sending Negotiation Message to " + mrecv.getSrc() + "\n");
 	                negSend(msend);
+                    negTree = attachToTree(msend,negTree);
 	    			if(msend.getType() == NegotiationMessageType.TERMINATE)
 	    				break;
 	            }
@@ -369,6 +375,9 @@ public class Negotiation extends Thread implements AnalyzerObject
                 fw.write("Policy Manager: Negotiation Protocol terminated\n");
                 fw.close();
             }
+            System.out.println("Negotiation TREE:\n-----------------");
+            printTree(negTree);
+            System.out.println("TREE Printed:\n--------------");
             // Make sure that this particular negotiator assertion is removed when this thread dies
             controller.pEngine.removeStatement("negotiator('" + getName() + "','" + negotiator + "')");
             if(interruptFlag)
@@ -638,4 +647,138 @@ public class Negotiation extends Thread implements AnalyzerObject
 	public String getDisplayTitle(){
 		return toString();
 	}
+    
+    private Vector attachToTree(NegotiationMessage nmesg, Vector negTree)
+    {
+        if(nmesg.getType() == NegotiationMessageType.OFFER)
+        {
+            if(negTree == null || negTree.size() == 0)
+                return negTree;
+            Vector children = (Vector) negTree.elementAt(3);
+            int size = children.size();
+            if(size == 0)
+            {
+                int nid = (Integer) negTree.elementAt(0);
+                String childID = nmesg.getSrc();
+                String parentID = negTree.elementAt(4).toString();
+                int nent = nmesg.numberOfEntries();
+                String[] ents = nmesg.entries();
+                int[] eids = nmesg.entryIDs();
+                for(int i=0;i<nent;i++)
+                {
+                    if(ents[i].equals("false"))
+                    {   // Prune tree
+                        if(nid == eids[i] && !(childID.equals(parentID)))
+                            return null;
+                    }
+                }
+                return negTree;
+            }
+            else
+            {
+                for(int i=0;i<children.size();i++)
+                {
+                    Vector vret = attachToTree(nmesg,(Vector) children.elementAt(i));
+                    if(vret == null || vret.size() == 0)
+                    {
+                        children.remove(i);
+                        i--;
+                    }
+                    else
+                        children.set(i,vret);
+                }
+            }
+            return negTree;
+        }
+        if(!(nmesg.getType() == NegotiationMessageType.REQUEST ||
+                nmesg.getType() == NegotiationMessageType.POLICY))
+            return negTree;
+        if(negTree == null || negTree.size() == 0)
+        {
+            negTree = new Vector(5,0);
+            negTree.addElement(-1);
+            negTree.addElement(-1);
+            negTree.addElement("");
+            int nent = nmesg.numberOfEntries();
+            Vector children = new Vector(nent,0);
+            String[] ents = nmesg.entries();
+            int[] eids = nmesg.entryIDs();
+            for(int i=0;i<nent;i++)
+            {
+                Vector estr = new Vector(5,0);
+                estr.addElement(eids[i]);
+                estr.addElement(nmesg.getEntryRef(eids[i]));
+                estr.addElement(ents[i]);
+                estr.addElement(new Vector(0,1));
+                estr.addElement(nmesg.getSrc());
+                children.addElement(estr);
+            }
+            negTree.addElement(children);
+            negTree.addElement("");
+            return negTree;
+        }
+        Vector children = (Vector) negTree.elementAt(3);
+        int size = children.size();
+        int vid = (Integer) negTree.elementAt(0);
+        String parentID = negTree.elementAt(4).toString();
+        String childID = nmesg.getSrc();
+        int nent = nmesg.numberOfEntries();
+        int[] eids = nmesg.entryIDs();
+        boolean added = false;
+        for(int j=0;j<nent;j++)
+        {
+            int mref = nmesg.getEntryRef(eids[j]);
+            if(mref == vid && !(childID.equals(parentID)))
+            {
+                Vector estr = new Vector(5,0);
+                estr.addElement(eids[j]);
+                estr.addElement(mref);
+                estr.addElement(nmesg.entries()[j]);
+                estr.addElement(new Vector(0,1));
+                estr.addElement(nmesg.getSrc());
+                Vector parent = (Vector) negTree.elementAt(3);
+                parent.addElement(estr);
+                negTree.set(3,parent);
+                added = true;
+            }
+        }
+        if(added)
+            return negTree;
+        for(int i=0;i<size;i++)
+        {
+            Vector v = (Vector) children.elementAt(i);
+            Vector subtree = attachToTree(nmesg,v);
+            if(subtree != null)
+            {
+                children.set(i,subtree);
+                break;
+            }
+        }
+        return negTree;
+    }
+    
+    void printTree(Vector tree)
+    {
+        if(tree == null)
+            return;
+        if(tree.size() == 0)
+            return;
+        int id = (Integer) tree.elementAt(0);
+        if(id < 0)
+            System.out.print("START");
+        else
+        {
+            String entry = tree.elementAt(2).toString();
+            System.out.print(" --> " + id + ": " + entry);
+        }
+        Vector child = (Vector) tree.elementAt(3);
+        int cs = child.size();
+        if(cs == 0)
+        {
+            System.out.println();
+            return;
+        }
+        for(int i=0;i<cs;i++)
+            printTree((Vector) child.elementAt(i));
+    }
 }
