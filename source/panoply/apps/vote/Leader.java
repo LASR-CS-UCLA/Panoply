@@ -237,9 +237,13 @@ public class Leader extends SphereApp implements Runnable {
 	protected void sendOutBallot() {
 		waitingForVotes = true;
 		
+		
+		
 		Vector<String> ballot = new Vector<String>();
-		for (RatedContent rc : results)
+		for (RatedContent rc : results) {
+			rc.setRating(0);
 			ballot.add(rc.getName());
+		}
 		
 		Event evt = new Event();
 		evt.setType(EventType.APPLICATION);
