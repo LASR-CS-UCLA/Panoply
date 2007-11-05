@@ -4,6 +4,7 @@ import java.util.concurrent.PriorityBlockingQueue;
 import java.util.Hashtable;
 import java.util.Vector;
 import java.util.Timer;
+import java.io.*;
 import panoply.sphere.SphereApp;
 import panoply.sphere.SphereID;
 import panoply.utils.WakeUpTimer;
@@ -16,9 +17,6 @@ import panoply.event.EventMatcher;
 import panoply.event.scopes.TtlEventScope;
 import panoply.apps.smartparty.MediaSuggestionEvent;
 import panoply.apps.smartparty.MediaSuggestion;
-import panoply.apps.smartparty.SmartPartyConstants;
-import panoply.utils.WakeUpTimer;
-import panoply.utils.debug.Debug;
 import panoply.utils.SortedVector;
 
 public class Leader extends SphereApp implements Runnable {
@@ -43,6 +41,10 @@ public class Leader extends SphereApp implements Runnable {
 	
 	Timer timer = new Timer("VoteLeader timer", true);
 	
+	FileWriter fstream = null;
+	BufferedWriter out = null;
+	
+	
 	public Leader() {
 		super();
 		initialize(this);
@@ -57,6 +59,13 @@ public class Leader extends SphereApp implements Runnable {
 		
 		eventQueue = new PriorityBlockingQueue();
 		
+	      try{
+	    	    // Create file 
+	    	    fstream = new FileWriter("Vote.log");
+	    	    out = new BufferedWriter(fstream);
+	      }catch (Exception e){//Catch exception if any
+	    	      System.err.println("Exception: " + e.getMessage());
+	      }
 		Thread t = new Thread(this, "Leader");
 		t.start();
 	}
@@ -182,6 +191,11 @@ public class Leader extends SphereApp implements Runnable {
 			}
 			
 			System.out.println("We have " + results.size() + " suggestions on ballot.");
+			try{
+				out.write("We have " + results.size() + " suggestions on ballot." );
+				out.newLine();
+			} catch (IOException e) {}
+			
 			// done waiting for suggestions for ballot.
 			suggestionsReady = false;
 			waitingForSuggestions = false;
@@ -234,6 +248,12 @@ public class Leader extends SphereApp implements Runnable {
 		evt.setScope(new TtlEventScope(2));
 		evt.attachment = ballot;
 		System.out.println("Ballot is: " + ballot);
+		
+		try{
+			out.write("Ballot is: " + ballot);
+			out.newLine();
+		} catch (IOException e) {}
+		
 		sendMyEvent(evt);		
 	}
 	
@@ -291,6 +311,10 @@ public class Leader extends SphereApp implements Runnable {
 			}
 			
 			System.out.println(results);
+			try{
+				out.write(results.toString());
+				out.newLine();
+			} catch (IOException e) {}
 		}
 			
 	}
@@ -300,6 +324,13 @@ public class Leader extends SphereApp implements Runnable {
 		Vector<String> winner = new Vector<String>();
 		winner.add(results.elementAt(0).getName());
 		MediaSuggestion ms = new MediaSuggestion(winner, getLocalSphereID(), 0);
+		
+		try{
+			out.write("Winner is: " + winner.elementAt(0));
+			out.newLine();
+			out.flush();
+			fstream.flush();
+		} catch (IOException e) {}
 		
 		Event evt = new Event();
 		evt.setType(EventType.APPLICATION);
