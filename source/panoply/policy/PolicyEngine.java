@@ -790,11 +790,7 @@ public class PolicyEngine
            pred.equals("false") ||
            pred.equals("arg") ||
            pred.equals("atom_concat") ||
-           pred.equals("open") ||
-           pred.equals("close") ||
-           pred.equals("delete_file") ||
            pred.equals("get_char") ||
-           pred.equals("shell") ||
            pred.equals("jpl_new") ||
            pred.equals("jpl_call") ||
            pred.equals("jpl_get") ||
@@ -802,6 +798,24 @@ public class PolicyEngine
            pred.equals("string_concat") ||
            pred.equals("string_to_atom") ||
            pred.equals("atom_concat") ||
+           pred.equals("shell") ||
+           pred.equals("open") ||
+           pred.equals("close") ||
+           pred.equals("delete_file")
+           )
+            return true;
+        else
+            return false;
+    }
+    
+    private boolean modifierPredicate(String pred)
+    {
+        if(
+           pred.equals("abolish") ||
+           pred.equals("assert") ||
+           pred.equals("retract") ||
+           pred.equals("erase") ||
+           pred.equals("jpl_call") ||
            pred.equals("shell") ||
            pred.equals("open") ||
            pred.equals("close") ||
@@ -3445,7 +3459,8 @@ public class PolicyEngine
             {
                 String pred = (body.elementAt(j)).toString();
                 boolean vars = containsVars(pred,unifier,null);
-                if(!vars)
+                if(!vars && !modifierPredicate(getPredName(pred)))
+                //if(!vars)
                 {   // Only select those predicates that don't contain variables from 'unifier'
                     if(altPred.equals(""))
                         altPred = pred;
@@ -3593,7 +3608,8 @@ public class PolicyEngine
                     // ONLY examine predicate if its first argument is a variable from 'unifier'.
                     // Otherwise, we end up sending all kinds of gibberish to the negotiator.
                     String firstvar = getArgument(pred,1);
-                    if(vars && unifier.containsKey(firstvar))
+                    if(vars && unifier.containsKey(firstvar) && !modifierPredicate(getPredName(pred)))
+                    //if(vars && unifier.containsKey(firstvar))
                     //if(vars)
                     {   // Consider predicate that contains one or more variables from our current binding
                         
