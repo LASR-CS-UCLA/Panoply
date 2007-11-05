@@ -35,6 +35,7 @@ public class Negotiation extends Thread implements AnalyzerObject
     NegotiationGUI ngui;
     long startTimestamp;
     Vector negTree = null;
+    int numSteps = 0;
 	
 	int state;
 	public Controller controller;
@@ -246,6 +247,7 @@ public class Negotiation extends Thread implements AnalyzerObject
 				);
 		state = PolicyManagerState.EXPECT;
         negTree = attachToTree(outMesg,negTree);
+        numSteps++;
 		return outMesg;
 	}
 
@@ -324,6 +326,7 @@ public class Negotiation extends Thread implements AnalyzerObject
 	            } else
 	            {
                     negTree = attachToTree(mrecv,negTree);
+                    numSteps++;
                     interruptFlag = false;
 	            	PanoplyAnalyzerEvent anaEvent = null;
 		            if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventRecved(
@@ -363,13 +366,15 @@ public class Negotiation extends Thread implements AnalyzerObject
                         fw.write("("+this.getName() + ") Sending Negotiation Message to " + mrecv.getSrc() + "\n");
 	                negSend(msend);
                     negTree = attachToTree(msend,negTree);
+                    numSteps++;
 	    			if(msend.getType() == NegotiationMessageType.TERMINATE)
 	    				break;
 	            }
 			}
             PolicyManager.unsetNegotiationIntent(new SphereID(negotiator,true));
 	        if(Debug.on)
-	            Debug.println(ModuleName,Debug.MOREINFO,"("+this.getName() + ") Policy Manager: Negotiation Protocol terminated");
+	            Debug.println(ModuleName,Debug.MOREINFO,"("+this.getName() +
+                        ") Policy Manager: Negotiation Protocol terminated in " + numSteps + " steps");
             if(fw != null)
             {
                 fw.write("Policy Manager: Negotiation Protocol terminated\n");
