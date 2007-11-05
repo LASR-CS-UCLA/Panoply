@@ -12,6 +12,9 @@ package panoply.policy;
 import java.io.*;
 import java.util.Vector;
 import java.util.concurrent.*;
+
+import jpl.Compound;
+import jpl.Util;
 //import jpl.*;
 
 import panoply.sphere.*;
@@ -381,6 +384,7 @@ public class Negotiation extends Thread implements AnalyzerObject
                 fw.close();
             }
             System.out.println("Negotiation TREE:\n-----------------");
+            negTree = convertNegToPolicyTree(negTree);
             printTree(negTree);
             System.out.println("TREE Printed:\n--------------");
             // Make sure that this particular negotiator assertion is removed when this thread dies
@@ -760,6 +764,38 @@ public class Negotiation extends Thread implements AnalyzerObject
             }
         }
         return negTree;
+    }
+    
+    Vector convertNegToPolicyTree(Vector tree)
+    {
+        if(tree == null)
+            return null;
+        if(tree.size() == 0)
+            return tree;
+        Vector child = (Vector) tree.elementAt(3);
+        int cs = child.size();
+        if(cs == 0)
+            return null;
+        String policy = tree.elementAt(2).toString() + " :- ";
+        for(int i=0;i<child.size();i++)
+        {
+            Vector cchild = (Vector) child.elementAt(i);
+            String cpred = cchild.elementAt(2).toString();
+            if(i == 0)
+                policy = policy + cpred;
+            else
+                policy = policy + "," + cpred;
+            Vector ret = convertNegToPolicyTree(cchild);
+            if(ret == null)
+            {
+                child.remove(i);
+                i--;
+            }
+            else
+                child.set(i,ret);
+        }
+        tree.set(2,policy);
+        return tree;
     }
     
     void printTree(Vector tree)
