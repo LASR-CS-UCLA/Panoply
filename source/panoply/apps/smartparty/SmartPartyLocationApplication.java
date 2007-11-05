@@ -154,7 +154,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		EventMatcher ed = EventMatcher.createEventMatcher(
 				new int[] {EventType.MEMBERSHIP}, 
 				new String[] {
-						"MediaSuggestion","MediaSearch","MediaDelivery", "MediaControl",
+						"MediaSuggestion","MediaSearch","MediaDelivery", "MediaControl", "VoteForNextSong",
 						DropEvent.USER_TYPE_DROP_EVENT});            
         sendMyEvent (new RegistryEvent(ed));
 		apt = new AudioPlayingThread(this);
@@ -227,7 +227,8 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 					if(needsNewSong && !waitingForSuggestions && !waitingForSearchResults && !waitingForDeliveryResponse) {
 					    if(songs.size()>=QUEUESIZE) { needsNewSong = false; continue; }
 					    System.out.println(getLocalSphereID() + " NeedsNewSong is " +needsNewSong + ", queue size is " + songs.size());
-						requestMediaSuggestions();
+						//requestMediaSuggestions();
+					    sendVoteEvent();
 						continue;
 					}
 					if(waitingForSuggestions && suggestionsReady) {
@@ -261,7 +262,9 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 						//evt.dumpPath();
 						String userType = evt.getUserType();
 						assert(userType!=null);
-						if(userType.equals(SmartPartyConstants.mediaSuggestion)) handleMediaSuggestions(evt);
+						//if(userType.equals(SmartPartyConstants.mediaSuggestion)) handleMediaSuggestions(evt);
+						if (userType.equals("VoteForNextSong") && evt.getSubTypeVal() == EventSubType.RESPONSE)
+							handleVoteResponse(evt);
 						else if(userType.equals(SmartPartyConstants.mediaSearch)) handleMediaSearchResponse(evt);
 					    else if(userType.equals(SmartPartyConstants.mediaDelivery)) handleMediaDeliveryResponse(evt);
                         else if(userType.equals(SmartPartyConstants.mediaView) && evt.getSubTypeVal() == EventSubType.REQUEST) { 
@@ -463,6 +466,45 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 			}
 			
 		}
+		
+		protected void sendVoteEvent(){
+			if(needsNewSong && !waitingForSuggestions) {
+				Event ve = new Event();
+				ve.setType(EventType.APPLICATION);
+				ve.setSubType(EventSubType.REQUEST);
+				ve.setUserType("VoteForNextSong");
+				
+				// attach history
+                String propHist = SpherePrefs.getProperty("SmartPartyHistory");
+                if(propHist != null && propHist.equals("off"))
+                    history.clear();
+				ve.attachment = history;
+				
+				sendMyEvent(ve);
+				
+				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Requesting suggestions for playlist");
+				System.out.println(getLocalSphereID() +": Requesting suggestions for playlist");
+
+				waitingForSuggestions = true;
+			}
+		}
+		
+		protected void handleVoteResponse(Event evt) {
+			if (waitingForSuggestions) {
+				waitingForSuggestions = false;
+
+				if (evt.getSubTypeVal() != EventSubType.RESPONSE)
+					return;
+				
+				MediaSuggestion ms = (MediaSuggestion) evt.attachment;
+
+				if(Debug.on)Debug.println(moduleName,Debug.INFO, getLocalSphereID() + ": Picked " + ms);
+				System.out.println(getLocalSphereID() + ": Picked " + ms);
+				
+				requestMediaSearch(ms);				
+			}
+		}
+
 		
 		public void requestMediaSearch(MediaSuggestion mediaTitle) {
 			if(needsNewSong && !waitingForSearchResults) {
