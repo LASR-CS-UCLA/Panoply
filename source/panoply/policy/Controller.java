@@ -934,6 +934,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
 
 		if(recv.getType() == NegotiationMessageType.POLICY)
 		{
+            int eid[] = recv.entryIDs();
 			// Cycle through all policies
 			for(int i=0;i<num;i++)
             {
@@ -942,6 +943,27 @@ public class Controller extends DefaultStatelessAnalyzerObject
                     query = query + "," + makeQuery(pstring);
                 else
                     query = query + "," + makeQuery(ent[i]);
+                // Add support predicates as well
+                Vector vp = recv.extras(eid[i]);
+                for(int j=0;j<vp.size();j++)
+                {
+                    Object oi = vp.elementAt(j);
+                    if(oi instanceof String)
+                        query = query + "," + oi.toString();
+                    if(oi instanceof Vector)
+                    {
+                        String desc = ((Vector) oi).elementAt(0).toString();
+                        Object obj = ((Vector) oi).elementAt(1);
+                        if((desc = checkSupportObject(desc,obj)) == null)
+                        {
+                            setReqStatus(eid[i],"false",RECV);
+                            appendMessage(eid[i],"It cannot satisfy " + desc,RECV);
+                            break;
+                        }
+                        else
+                            query = query + "," + desc;
+                    }
+                }
             }
 			return query;
 		}
