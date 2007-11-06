@@ -717,7 +717,11 @@ public class Negotiation extends Thread implements AnalyzerObject
                 Vector estr = new Vector(5,0);
                 estr.addElement(eids[i]);
                 estr.addElement(nmesg.getEntryRef(eids[i]));
-                estr.addElement(ents[i]);
+                //estr.addElement(ents[i]);
+                String formattedEntry = controller.generateLocalQuery(nmesg,i);
+                Compound cfe = (Compound) Util.textToTerm(formattedEntry);
+                formattedEntry = cfe.arg(2).toString();
+                estr.addElement(formattedEntry);
                 estr.addElement(new Vector(0,1));
                 estr.addElement(nmesg.getSrc());
                 children.addElement(estr);
@@ -742,7 +746,11 @@ public class Negotiation extends Thread implements AnalyzerObject
                 Vector estr = new Vector(5,0);
                 estr.addElement(eids[j]);
                 estr.addElement(mref);
-                estr.addElement(nmesg.entries()[j]);
+                //estr.addElement(nmesg.entries()[j]);
+                String formattedEntry = controller.generateLocalQuery(nmesg,j);
+                Compound cfe = (Compound) Util.textToTerm(formattedEntry);
+                formattedEntry = cfe.arg(2).toString();
+                estr.addElement(formattedEntry);
                 estr.addElement(new Vector(0,1));
                 estr.addElement(nmesg.getSrc());
                 Vector parent = (Vector) negTree.elementAt(3);
