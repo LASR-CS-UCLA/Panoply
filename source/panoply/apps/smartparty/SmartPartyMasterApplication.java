@@ -28,6 +28,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 	private static String DefaultDatabaseDirName = "./";
 	protected String databaseDirName;
 	protected String databaseName; 
+    protected Hashtable dbMap = new Hashtable();
 	protected Hashtable launchedLocations = new Hashtable();
 	protected Vector partyLocations;
 	
@@ -46,6 +47,18 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 		databaseDirName = SpherePrefs.getProperty(SemanticLocationMapper.DefaultDBDirStringTag,
 												  DefaultDatabaseDirName);
 		databaseName = SpherePrefs.getProperty(SmartPartyDBStringTag, DefaultDatabaseName);
+        
+        // Read map name corresponding to each device type
+        String databases = SpherePrefs.getProperty("LocationMapperDefaultDBName");
+        StringTokenizer dbst = new StringTokenizer(databases,",");
+        while(dbst.hasMoreTokens())
+        {
+            String dtype = dbst.nextToken();
+            if(!dbst.hasMoreTokens())
+                break;
+            String mapname = dbst.nextToken();
+            dbMap.put(dtype,mapname);
+        }
 		
 		//try { Thread.sleep(2000); } catch (InterruptedException ie) {}
 		Thread interfaceThread = new Thread(sphereappname + ": InterfaceThread") {
@@ -285,6 +298,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 	protected void handleUpdateMapEvent(Event event){
 		if (event.getSubTypeVal()==EventSubType.QUERY) {
 			String spudaID = (String) event.getAttachment();
+            String devType = (new StringTokenizer(spudaID,":")).nextToken();
 			Long lastrequest = lastMapRequestFromSPUDA.get(spudaID);
 			if ((lastrequest!=null) && 
 					(System.currentTimeMillis()-lastrequest.longValue() < TIME_WAIT_BETWEEN_MAP_REQUEST)) {
@@ -299,7 +313,11 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 			lastMapRequestFromSPUDA.put(spudaID, new Long(System.currentTimeMillis()));
 			
 			// load the SP DB
-		    RawTextDatabase rawDB = new RawTextDatabase (databaseDirName,databaseName);
+		    //RawTextDatabase rawDB = new RawTextDatabase (databaseDirName,databaseName);
+            String dbName = databaseName;
+            if(dbMap.containsKey(devType))
+                dbName = dbMap.get(devType).toString();
+            RawTextDatabase rawDB = new RawTextDatabase (databaseDirName,dbName);
 			rawDB.importDB();
 			Event newEvent = new Event ();
 			newEvent.setType(EventType.APPLICATION);

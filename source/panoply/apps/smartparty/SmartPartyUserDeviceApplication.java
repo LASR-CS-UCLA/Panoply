@@ -249,7 +249,9 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         newEvent.setType(EventType.APPLICATION);
         newEvent.setSubType(EventSubType.QUERY);
         newEvent.setUserType(SmartPartyMasterApplication.UPDATEDB_EVENT);
-        newEvent.setAttachment(spudaID.toString());
+        //newEvent.setAttachment(spudaID.toString());
+        String devType = SpherePrefs.getProperty("DeviceType","Unknown");
+        newEvent.setAttachment(devType + ":" + spudaID.toString());
                 
         sendMyEvent (newEvent, anaEventAppCreated);		// request map cuz user app is launched
         if(Debug.on) {
