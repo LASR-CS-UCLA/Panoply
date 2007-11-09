@@ -74,4 +74,46 @@ public class MediaPrefs {
 			}
 		}
 	}
+	
+	/*
+	 * Takes a vector of song titles and amount of points available
+	 * we return a hash table keyed by song title, where values are points assigned.
+	 * 
+	 * points for each item in ballot
+	 * 		= floor(rating * points / sumOfRatings)
+	 * 
+	 */
+	
+	Hashtable<String, Integer> fillOutBallot(Vector<String> ballot, int pointsAllowed){
+		Hashtable<String, Integer> filledBallot = new Hashtable<String, Integer>();
+		double sumOfRatings = 0.0;
+		
+		for (String title : ballot){
+			RatedContent rc = new RatedContent(title,0);
+			if (prefs.contains(rc)){
+				RatedContent ourRating = prefs.elementAt(prefs.indexOf(rc));
+				sumOfRatings += ourRating.getRating();
+			}
+		}
+		
+		for (String title : ballot){
+			RatedContent rc = new RatedContent(title,0);
+			if (prefs.contains(rc)){
+				//pull RatedContent out of prefs.
+				RatedContent ourRating = prefs.elementAt(prefs.indexOf(rc));
+				
+				//get rating and add to sum
+				double rating = ourRating.getRating();
+				int points = (int) (rating * pointsAllowed / sumOfRatings);
+				
+				//put item in filledballot.
+				filledBallot.put(rc.getName(), points);
+			}
+			else
+				filledBallot.put(title, new Integer(0));
+		}
+		
+		return filledBallot;
+	}
+	
 }
