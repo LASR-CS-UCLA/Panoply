@@ -6,7 +6,11 @@ public class SmartPartyConstants {
     public static String mediaSearch = "MediaSearch";
     public static String mediaView = "MediaView";
     public static String mediaControl = "MediaControl";
+    public static String mediaVote = "MediaVote";
+    public static String voteForNextSong = "VoteForNextSong";
 	static int GENRE = 0;
 	static int ARTIST = 1;
 	static int SONG = 2;
+	static int roundRobin = 0;
+	static int individualVoting = 1;
 }
