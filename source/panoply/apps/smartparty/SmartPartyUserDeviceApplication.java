@@ -124,6 +124,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         SmartPartyConstants.mediaDelivery,
         SmartPartyConstants.mediaSearch,
         SmartPartyConstants.mediaSuggestion,
+        SmartPartyConstants.mediaVote,
         DropEvent.USER_TYPE_DROP_EVENT        
         });            
         sendMyEvent (new RegistryEvent(ed), anaEventAppCreated); 
@@ -188,6 +189,10 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                         if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling media suggestion event");
                         handleMediaSuggestionEvent(evt);
                         if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled media suggestion event");
+                    } else if(SmartPartyConstants.mediaVote.equals(evt.getUserType())) {
+                    	if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling media vote event");
+                    	handleMediaVoteEvent(evt);
+                    	if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled media vote event");
                     } else {
                         System.err.println("Got unknown event " + evt);
                     }
@@ -360,6 +365,27 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         evt.resetVisit(); //reset the event
         DirectedEvent de =  new DirectedEvent(msresponse,SphereID.extractPath(evt.getPath()));
         sendMyEvent(de, evt);
+    }
+    
+    protected void handleMediaVoteEvent(Event evt) {
+		
+		Vector<String> ballot = (Vector<String>) evt.attachment;
+		
+		Hashtable<String,Integer> filledBallot = mprefs.fillOutBallot(ballot, 100);
+	
+		Event voteResponse = new Event();
+		voteResponse.setType(EventType.APPLICATION);
+		voteResponse.setSubType(EventSubType.RESPONSE);
+		voteResponse.setUserType(SmartPartyConstants.mediaVote);
+		voteResponse.setScope(new TtlEventScope(1));
+		voteResponse.setAttachment(filledBallot);
+		
+        if (PanoplyLogger.on)
+        	PanoplyLogger.logPanoplyObjectCreated(voteResponse, this, evt);
+		
+		evt.resetVisit();
+		DirectedEvent de = new DirectedEvent(voteResponse, SphereID.extractPath(evt.getPath()));
+		sendMyEvent(de, evt);
     }
     
     /* Extract attachment from the event, which is a string containing a description of the requested media,
