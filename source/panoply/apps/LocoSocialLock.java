@@ -11,6 +11,7 @@ import java.io.ObjectInputStream;
 import java.net.InetAddress;
 import java.rmi.dgc.VMID;
 import java.util.Hashtable;
+import java.util.StringTokenizer;
 import java.util.Vector;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.PriorityBlockingQueue;
@@ -121,7 +122,33 @@ public class LocoSocialLock extends panoply.sphere.SphereApp implements Runnable
 		
 		databaseName = SpherePrefs.getProperty("LocationMapperDefaultDBName",null);
 		if(databaseName ==null) System.err.println("No default Location database name!");
-		Thread t = new Thread(this,"LocoSocialLock");
+        
+        // Read appropriate map based on device type
+        if(databaseName != null)
+        {
+            StringTokenizer dbst = new StringTokenizer(databaseName,",");
+            String devType = SpherePrefs.getProperty("DeviceType","Unknown");
+            String first = "";
+            while(dbst.hasMoreTokens())
+            {
+                String dtype = dbst.nextToken();
+                if(!dbst.hasMoreTokens())
+                    break;
+                String mapname = dbst.nextToken();
+                if(!first.equals(""))
+                    first = mapname;
+                if(dtype.equals(devType))
+                {
+                    databaseName = mapname;
+                    break;
+                }
+            }
+            if(!first.equals(""))
+                databaseName = first;
+            if(databaseName ==null) System.err.println("No default Location database name!");
+        }
+
+        Thread t = new Thread(this,"LocoSocialLock");
 		t.start();
 	}
 	
