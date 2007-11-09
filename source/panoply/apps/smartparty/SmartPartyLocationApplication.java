@@ -74,6 +74,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
     String currentlyPlayingSong = "None";
     String previousSong = "None";
 	boolean useNFS;
+	public static int songSelection = SmartPartyConstants.individualVoting;
 	static String currentSearchTitle;
 	Hashtable lastPicks = new Hashtable();
 	Vector members = new Vector();
@@ -159,7 +160,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
         sendMyEvent (new RegistryEvent(ed));
 		apt = new AudioPlayingThread(this);
 		aqt = new AudioQueueThread(this);
-		useNFS = SpherePrefs.getBooleanProperty("SPUseNFS",true);
+		useNFS = SpherePrefs.getBooleanProperty("SPUseNFS",true); 
 		new Thread(apt,"AudioPlayingThread").start();
 		new Thread(aqt,"AudioQueueThread").start();
 		new Thread(this,"SmartPartyLocationApplication").start();
@@ -227,8 +228,10 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 					if(needsNewSong && !waitingForSuggestions && !waitingForSearchResults && !waitingForDeliveryResponse) {
 					    if(songs.size()>=QUEUESIZE) { needsNewSong = false; continue; }
 					    System.out.println(getLocalSphereID() + " NeedsNewSong is " +needsNewSong + ", queue size is " + songs.size());
-						//requestMediaSuggestions();
-					    sendVoteEvent();
+						if (songSelection == SmartPartyConstants.roundRobin)
+							requestMediaSuggestions();
+						else if (songSelection == SmartPartyConstants.individualVoting)
+							sendVoteForNextSongEvent();
 						continue;
 					}
 					if(waitingForSuggestions && suggestionsReady) {
@@ -262,9 +265,8 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 						//evt.dumpPath();
 						String userType = evt.getUserType();
 						assert(userType!=null);
-						//if(userType.equals(SmartPartyConstants.mediaSuggestion)) handleMediaSuggestions(evt);
-						if (userType.equals("VoteForNextSong") && evt.getSubTypeVal() == EventSubType.RESPONSE)
-							handleVoteResponse(evt);
+						if(userType.equals(SmartPartyConstants.mediaSuggestion)) handleMediaSuggestions(evt);
+						else if (userType.equals(SmartPartyConstants.voteForNextSong)) handleVoteForNextSongEvent(evt);
 						else if(userType.equals(SmartPartyConstants.mediaSearch)) handleMediaSearchResponse(evt);
 					    else if(userType.equals(SmartPartyConstants.mediaDelivery)) handleMediaDeliveryResponse(evt);
                         else if(userType.equals(SmartPartyConstants.mediaView) && evt.getSubTypeVal() == EventSubType.REQUEST) { 
@@ -422,6 +424,11 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		
 		public synchronized void handleMediaSuggestions(Event mediaSuggestionEvent) {
 			
+			// we only handle suggestions in roundRobin mode.
+			// otherwise, they're handled by Leader app.
+			if (songSelection != SmartPartyConstants.roundRobin)
+				return;
+			
 			MediaSuggestion mediaTitle;
 			
 			
@@ -467,7 +474,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 			
 		}
 		
-		protected void sendVoteEvent(){
+		protected void sendVoteForNextSongEvent(){
 			if(needsNewSong && !waitingForSuggestions) {
 				Event ve = new Event();
 				ve.setType(EventType.APPLICATION);
@@ -489,7 +496,12 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 			}
 		}
 		
-		protected void handleVoteResponse(Event evt) {
+		protected void handleVoteForNextSongEvent(Event evt) {
+			
+			// we only want these events if we're in individual voting mode.
+			if (songSelection != SmartPartyConstants.individualVoting)
+				return;
+			
 			if (waitingForSuggestions) {
 				waitingForSuggestions = false;
 
