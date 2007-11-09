@@ -155,6 +155,30 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		databaseDirName = SpherePrefs.getProperty(DefaultDBDirStringTag,
 												  defaultDatabaseDirName);
 		defaultDBName = SpherePrefs.getProperty(DefaultDBStringTag, null);
+        
+        // Read appropriate map based on device type
+        if(defaultDBName != null)
+        {
+            StringTokenizer dbst = new StringTokenizer(defaultDBName,",");
+            String devType = SpherePrefs.getProperty("DeviceType","Unknown");
+            String first = "";
+            while(dbst.hasMoreTokens())
+            {
+                String dtype = dbst.nextToken();
+                if(!dbst.hasMoreTokens())
+                    break;
+                String mapname = dbst.nextToken();
+                if(!first.equals(""))
+                    first = mapname;
+                if(dtype.equals(devType))
+                {
+                    defaultDBName = mapname;
+                    break;
+                }
+            }
+            if(!first.equals(""))
+                defaultDBName = first;
+        }
 
 		version = SpherePrefs.getIntProperty("SemanticLocationMapperVersion",
 											 0);
