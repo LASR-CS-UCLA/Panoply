@@ -766,6 +766,11 @@ public class PolicyEngine
     {
         if(
            pred.equals("','") ||
+           pred.equals(",") ||
+           pred.equals("';'") ||
+           pred.equals(";") ||
+           pred.equals("'!'") ||
+           pred.equals("!") ||
            pred.equals("=") ||
            pred.equals("->") ||
            pred.equals(">") ||
@@ -798,6 +803,7 @@ public class PolicyEngine
            pred.equals("string_concat") ||
            pred.equals("string_to_atom") ||
            pred.equals("atom_concat") ||
+           pred.equals("term_to_atom") ||
            pred.equals("shell") ||
            pred.equals("open") ||
            pred.equals("close") ||
@@ -1107,7 +1113,7 @@ public class PolicyEngine
 			{
 				String skey = (e.nextElement()).toString();
 				String sval = (uni.get(skey)).toString();
-				uniquer = uniquer + "," + skey + "=" + sval;
+				uniquer = uniquer + "," + skey + "= " + sval;
 			}
 			QueryResult qr = queryResult("",uniquer);
 			if(qr.count <= 0)
@@ -1141,12 +1147,12 @@ public class PolicyEngine
 				if(soln.containsKey(skey))
 				{
 					sval = (soln.get(skey)).toString();
-					uniquer = uniquer + "," + sval + "=" + (uni.get(skey)).toString();
+					uniquer = uniquer + "," + sval + "= " + (uni.get(skey)).toString();
 				}
 				else
 				{
 					sval = (uni.get(skey)).toString();
-					uniquer = uniquer + "," + skey + "=" + sval;
+					uniquer = uniquer + "," + skey + "= " + sval;
 				}
 			}
 			QueryResult qr = queryResult("",uniquer);
