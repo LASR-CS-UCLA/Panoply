@@ -535,8 +535,19 @@ public class PolicyManager extends EventReceiver implements Runnable {
                             //connectionMap.put(cje.eventproducer.toString(),n);
                             // Assert candidacy in the database through that thread
                             n.controller.assertCandidacy("'" + cje.eventproducer.toString() + "'");
+                            String sid = cje.eventproducer.toString();
+                            String netname = cje.eventproducer.getIP().getHostAddress();
+                            n.controller.pEngine.addStatement("ipAddress('" + sid + "','" + netname + "')");
                             //n.start();
                         }
+                    }
+                    else if(att != null && cevt.getSubType().val == EventSubType.OUT)
+                    {
+                        SphereHandle sh = (SphereHandle) att;
+                        String sid = sh.getSphereid().toString();
+                        String netname = sh.getSphereid().getIP().getHostAddress();
+                        Negotiation n = oneNegThread();
+                        n.controller.pEngine.addStatement("ipAddress('" + sid + "','" + netname + "')");
                     }
                 }
                 else if(evt instanceof StateEvent)
