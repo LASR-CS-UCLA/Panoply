@@ -116,7 +116,7 @@ public class Leader extends SphereApp implements Runnable {
 						else if (evt.getUserType().equals(SmartPartyConstants.mediaSuggestion)) handleMediaSuggestions(evt);
 						else if (evt.getUserType().equals(SmartPartyConstants.mediaVote)) handleMediaVoteEvent(evt);
 					}
-					else System.out.println("WARNING! Leader received unhandled event!");
+					else System.out.println("WARNING! Leader received unhandled event: " + evt.getUserType());
 				}
 			}
 		}
