@@ -170,6 +170,26 @@ HOW LOG PROCESSOR WORK:
 		logProcessor.updatePostCondEventCausalLength();		
 	
 
+--------------------------------------
+---------- CHAPTER 8 - DEMO  ---------
+--------------------------------------
+1) Run Argo:
+cd ~/workspace/ArgoUMLAnlyzer/src_new/
+./build.sh run
+
+Open the file MediaSearch.zargo to view it
+Export (if not yet) to MediaSearch.xmi
+
+2) Run Analyzer:
+cd workspace/Panoply
+
+Start the sphere
+./startPanoply
+
+Start the analyzer
+./scripts/startlogviewer
+
+
 
 ------------------------------------
 java -ea panoply.apps.smartparty.SmartPartyMasterApplication
