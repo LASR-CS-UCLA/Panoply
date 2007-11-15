@@ -368,7 +368,7 @@ public class AnalyzerViewer extends JFrame {
 		// specFileDialog.setCurrentDirectory(logDirFile);
 		int returnVal = specFileDialog.showOpenDialog(this);
 		if (returnVal == specFileDialog.APPROVE_OPTION) {
-			System.out.println(specFileDialog.getSelectedFile());
+			// System.out.println(specFileDialog.getSelectedFile());
 			xmiModelCollection = xmiImporter.read(specFileDialog.getSelectedFile().toURI().toString());
 			Vector<AnalyzerEvent> matchedEventList = logProcessor.scanProtocolModel(
 					xmiImporter.getAllStateMachineDiagrams(xmiModelCollection));
