@@ -147,7 +147,8 @@ public class XMIImporter {
 	        // throw new org.argouml.model.XmiException(e);
 	    }	    
 	
-		System.out.println("Done reading " + fileURI);
+	    /*
+		System.out.println("XMIImporter: Done reading " + fileURI);
 		System.out.println(newElements.size() + " " + newElements.toString());
 		
 		
@@ -178,7 +179,7 @@ public class XMIImporter {
 			System.out.println("getTemplateParameter");
 			printCollection(model.getTemplateParameter());
 	
-			/*
+			
 			// Collection diagrams = org.argouml.model.Model.getModelManagementHelper()
 	        // .getAllModelElementsOfKind(model,OMGMetaType.StateMachine);
 			Collection diagrams = OMGMetaType.getAllModelElementsOfKind(
@@ -193,7 +194,7 @@ public class XMIImporter {
 				System.out.println(element);
 				System.out.println(org.argouml.model.Model.getFacade().getName(element));
 		    }
-		    */
+		    
 		}
 		
 		
@@ -204,6 +205,8 @@ public class XMIImporter {
 			StateMachine stateMachine = (StateMachine) iterator.next();
 			printStateMachine(stateMachine);
 		}
+		*/
+	    
 		return newElements;
     }
     
