@@ -18,11 +18,12 @@ import panoply.event.scopes.TtlEventScope;
 import panoply.apps.smartparty.MediaSuggestionEvent;
 import panoply.apps.smartparty.MediaSuggestion;
 import panoply.utils.SortedVector;
+import panoply.utils.debug.Debug;
 
 public class Leader extends SphereApp implements Runnable {
 	
 	public static int SUGGESTIONTIMEOUT = 2500; //time to wait for suggestions
-	
+	static String moduleName = "Leader";
 	static Leader aLeader = null;
 	PriorityBlockingQueue<Event> eventQueue;
 	
@@ -90,7 +91,7 @@ public class Leader extends SphereApp implements Runnable {
 	}
 	
 	public void run() {
-		System.out.println("Run method of Leader.");
+		if(Debug.on) Debug.println(moduleName,Debug.INFO,"Run method of Leader.");
 		while(true) {
 			synchronized(eventQueue){
 				Event evt = eventQueue.poll();
@@ -112,11 +113,23 @@ public class Leader extends SphereApp implements Runnable {
 					} catch(InterruptedException e){}
 				} else {
 					if (evt.getTypeVal() == EventType.APPLICATION) {
-						if (evt.getUserType().equals(SmartPartyConstants.voteForNextSong)) handleVoteForNextSongEvent(evt);
-						else if (evt.getUserType().equals(SmartPartyConstants.mediaSuggestion)) handleMediaSuggestions(evt);
-						else if (evt.getUserType().equals(SmartPartyConstants.mediaVote)) handleMediaVoteEvent(evt);
+						if (evt.getUserType().equals(SmartPartyConstants.voteForNextSong)){
+							if(Debug.on) Debug.println(moduleName,Debug.INFO,"Handling VoteForNextSong event.");
+							handleVoteForNextSongEvent(evt);
+							if(Debug.on) Debug.println(moduleName,Debug.INFO,"Handled VoteForNextSong event.");
+						}
+						else if (evt.getUserType().equals(SmartPartyConstants.mediaSuggestion)){
+							if(Debug.on) Debug.println(moduleName,Debug.INFO,"Handlng MediaSuggestion event.");
+							handleMediaSuggestions(evt);
+							if(Debug.on) Debug.println(moduleName,Debug.INFO,"Handled MediaSuggestion event.");
+						}
+						else if (evt.getUserType().equals(SmartPartyConstants.mediaVote)) {
+							if(Debug.on) Debug.println(moduleName,Debug.INFO,"Handling MediaVote event.");
+							handleMediaVoteEvent(evt);
+							if(Debug.on) Debug.println(moduleName,Debug.INFO,"Handled MediaVote event.");
+						}
 					}
-					else System.out.println("WARNING! Leader received unhandled event: " + evt.getUserType());
+					else if(Debug.on) Debug.println(moduleName,Debug.WARNING,"Leader received unhandled event of user type: " + evt.getUserType());
 				}
 			}
 		}
@@ -131,37 +144,38 @@ public class Leader extends SphereApp implements Runnable {
 		if (evt.getSubTypeVal() != EventSubType.REQUEST)
 			return;
 		
-		if (voteInProgress)
+		if (voteInProgress) {
+			if(Debug.on) Debug.println(moduleName,Debug.INFO,"Discarding VoteForNextSong: voteInProgress");
 			return;
-		else {
-			voteInProgress = true;
-			
-			evt.resetVisit();
-			requestorPath = SphereID.extractPath(evt.getPath());
-						
-			results = new SortedVector<RatedContent>();
-			
-			history = (Hashtable) evt.attachment;
-			MediaSuggestionEvent msr = new MediaSuggestionEvent(history, 0);
-			msr.setScope(new TtlEventScope(2));
-			
-			sendMyEvent(msr);
-			System.out.println("Sent MediaSuggestion request event!");
-			
-			
-			//create a wakeup task that sets the suggestions ready flag and pings the queue
-			WakeUpTimer wt = new WakeUpTimer(new WakeableTask() {
-				public void waken() {
-					suggestionsReady = true;
-					synchronized(eventQueue) {
-						eventQueue.notifyAll(); //wake the queue
-						}
-					}
-				});
-			//Schedule a timer task to ping us when timer has elapsed
-			timer.schedule(wt,SUGGESTIONTIMEOUT);
-			waitingForSuggestions = true;
 		}
+
+		voteInProgress = true;
+		
+		evt.resetVisit();
+		requestorPath = SphereID.extractPath(evt.getPath());
+					
+		results = new SortedVector<RatedContent>();
+		
+		history = (Hashtable) evt.attachment;
+		MediaSuggestionEvent msr = new MediaSuggestionEvent(history, 0);
+		msr.setScope(new TtlEventScope(2));
+		
+		sendMyEvent(msr);
+		if(Debug.on) Debug.println(moduleName,Debug.INFO,"Sent MediaSuggestion event!");
+		
+		
+		//create a wakeup task that sets the suggestions ready flag and pings the queue
+		WakeUpTimer wt = new WakeUpTimer(new WakeableTask() {
+			public void waken() {
+				suggestionsReady = true;
+				synchronized(eventQueue) {
+					eventQueue.notifyAll(); //wake the queue
+					}
+				}
+			});
+		//Schedule a timer task to ping us when timer has elapsed
+		timer.schedule(wt,SUGGESTIONTIMEOUT);
+		waitingForSuggestions = true;
 	}
 
 	protected void handleMediaSuggestions(Event mediaSuggestionEvent) {
@@ -176,7 +190,7 @@ public class Leader extends SphereApp implements Runnable {
 		
 		if (mediaSuggestionEvent == null) { //timer completed
 			if (results.size() == 0) {
-				System.out.println(getLocalSphereID() + ": no suggestions on ballot.");
+				if(Debug.on) Debug.println(moduleName,Debug.INFO,"No suggestions on ballot.");
 				
 				//reset state
 				suggestionsReady = false;
@@ -185,7 +199,7 @@ public class Leader extends SphereApp implements Runnable {
 				return;
 			}
 			
-			System.out.println("We have " + results.size() + " suggestions on ballot.");
+			if(Debug.on) Debug.println(moduleName,Debug.INFO,"We have " + results.size() + " suggestions on ballot.");
 			try{
 				out.write("We have " + results.size() + " suggestions on ballot." );
 				out.newLine();
@@ -216,12 +230,13 @@ public class Leader extends SphereApp implements Runnable {
 			waitingForVotes = true;
 			
 		} else {	//add suggestion to ballot
-			System.out.println(this.getLocalSphereID() + " got a suggestion response!");
+			if(Debug.on) Debug.println(moduleName,Debug.INFO, "Recieved a suggestion response!");
 			assert(mediaSuggestionEvent.attachment!=null);
 			MediaSuggestion ms = (MediaSuggestion) mediaSuggestionEvent.attachment;
 			
 			assert(ms.getSuggestionAt(0)!=null);
 			RatedContent rc = new RatedContent(ms.getSuggestionAt(0),0);
+			if(Debug.on) Debug.println(moduleName,Debug.INFO,"Suggestion was " + ms.getSuggestionAt(0));
 			
 			//make sure we don't already have this suggestion.
 			if (!results.contains(rc))
@@ -246,7 +261,7 @@ public class Leader extends SphereApp implements Runnable {
 		evt.setUserType(SmartPartyConstants.mediaVote);
 		evt.setScope(new TtlEventScope(2));
 		evt.attachment = ballot;
-		System.out.println("Ballot is: " + ballot);
+		if(Debug.on) Debug.println(moduleName,Debug.INFO,"Ballot is: " + ballot);
 		
 		try{
 			out.write("Ballot is: " + ballot);
@@ -318,7 +333,7 @@ public class Leader extends SphereApp implements Runnable {
 				results.elementAt(i).setRating(thesePoints + ourRating);
 			}
 			
-			System.out.println(results);
+			if(Debug.on) Debug.println(moduleName,Debug.INFO,results.toString());
 			try{
 				out.write(results.toString());
 				out.newLine();
@@ -332,6 +347,8 @@ public class Leader extends SphereApp implements Runnable {
 		Vector<String> winner = new Vector<String>();
 		winner.add(results.elementAt(0).getName());
 		MediaSuggestion ms = new MediaSuggestion(winner, getLocalSphereID(), 0);
+		
+		if(Debug.on) Debug.println(moduleName,Debug.INFO,"Winner in vote is: " + winner.elementAt(0));
 		
 		try{
 			out.write("Winner is: " + winner.elementAt(0));
@@ -352,5 +369,6 @@ public class Leader extends SphereApp implements Runnable {
 		voteInProgress = false;
 		requestorPath = null;
 		results = null;
+		if(Debug.on) Debug.println(moduleName,Debug.INFO,"State reset, ready for next VoteForNextSong.");
 	}
 }
