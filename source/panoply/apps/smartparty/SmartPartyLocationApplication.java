@@ -489,8 +489,8 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				
 				sendMyEvent(ve);
 				
-				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Requesting suggestions for playlist");
-				System.out.println(getLocalSphereID() +": Requesting suggestions for playlist");
+				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Requesting a VoteForNextSong");
+				System.out.println(getLocalSphereID() +": Requesting a VoteForNextSong");
 
 				waitingForSuggestions = true;
 			}
@@ -507,6 +507,8 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 
 				if (evt.getSubTypeVal() != EventSubType.RESPONSE)
 					return;
+				
+				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Recieved result of VoteForNextSong");
 				
 				MediaSuggestion ms = (MediaSuggestion) evt.attachment;
 
