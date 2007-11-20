@@ -19,13 +19,15 @@ public class SelectedEventPanel extends JPanel implements ActionListener{
 	JButton traceButton = null;
 	JButton viewEventConditionHierachyButton = null;
 	JButton stackTraceButton = null;
+	JButton prototypeButton = null;
 	
 	JComboBox directionComboBox = null;
 	JComboBox traceComboBox = null;
 	
 	ViewEventDetailPanel viewEventDetailPanel = null;
 
-	public static final String STACK_TRACE_CMD = "StkTraCond";
+	public static final String STACK_TRACE_CMD = "StkTraCondCmd";
+	public static final String PROTOTYPE_CMD = "ProtoCmd";
 	// public static final String DIRECTION_CMD = "DIRCMD";
 	
 	public static final String[] DIRECTION_COMBO_STRING = {"Backward", "Forward"};
@@ -96,6 +98,16 @@ public class SelectedEventPanel extends JPanel implements ActionListener{
 				firstY, buttonW, buttonH);
 		add(traceComboBox);
 		
+		prototypeButton = new JButton("Prototype");
+		prototypeButton.setActionCommand(PROTOTYPE_CMD);
+		prototypeButton.setVerticalTextPosition(AbstractButton.BOTTOM);
+		prototypeButton.setHorizontalTextPosition(AbstractButton.CENTER);   
+		prototypeButton.setToolTipText("Click to view prototype event that matches selected event");
+		prototypeButton.setBounds(traceComboBox.getX() + traceComboBox.getWidth() + spaceBetweenButton,
+				firstY, buttonW, buttonH); 
+		prototypeButton.addActionListener(this);
+		add(prototypeButton);
+		
 		viewEventDetailPanel = new ViewEventDetailPanel(parentDialog);
 		JScrollPane scrollPane = new JScrollPane(viewEventDetailPanel);
         scrollPane.setVerticalScrollBarPolicy(
@@ -155,6 +167,8 @@ public class SelectedEventPanel extends JPanel implements ActionListener{
 					directionComboBox.getSelectedIndex());
 		} else if (STACK_TRACE_CMD.equals(e.getActionCommand())){
 			parentDialog.findStackTraceForSelectedEvent(selectedAnalyzerEvent);
+		} else if (PROTOTYPE_CMD.equals(e.getActionCommand())){
+			parentDialog.showPrototypeForSelectedEvent(selectedAnalyzerEvent);
 		}
 		// normal cursor
 		setCursor(oldCursor);
