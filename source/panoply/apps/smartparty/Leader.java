@@ -362,6 +362,7 @@ public class Leader extends SphereApp implements Runnable {
 		evt.setSubType(EventSubType.RESPONSE);
 		evt.setUserType(SmartPartyConstants.voteForNextSong);
 		evt.setAttachment(ms);
+		evt.setScope(new TtlEventScope(0));
 		
 		DirectedEvent de = new DirectedEvent(evt, requestorPath);
 		sendMyEvent(de);
