@@ -1,16 +1,20 @@
 package panoply.apps.analyzer.GUI;
 
 import java.awt.Dimension;
+import java.io.*;
+
 import javax.swing.*;
 import java.util.*;
 
 import org.omg.uml.behavioralelements.statemachines.*;
+import org.omg.uml.foundation.core.Parameter;
 
 import analyzer.*;
 import analyzer.event.*;
 import analyzer.log.io.*;
 import analyzer.log.processor.*;
 import analyzer.log.StackTraceWrapper;
+import analyzer.protocoldef.ArgoClient;
 import analyzer.protocoldef.XMIImporter;
 import analyzer.utils.*;
 
@@ -61,6 +65,7 @@ public class AnalyzerViewer extends JFrame {
 	
 	ExampleFileFilter specFileFilter; 
 	JFileChooser specFileDialog;
+	ArgoClient argoClient = null;
 	//********************************************
 	//********* END OF USER INTERFACE ************
 	//********************************************
@@ -141,7 +146,9 @@ public class AnalyzerViewer extends JFrame {
 		specFileDialog.setFileSelectionMode(JFileChooser.FILES_ONLY);
 		specFileFilter = new ExampleFileFilter();
 		specFileFilter.addExtension("xmi");
-		specFileDialog.setFileFilter(specFileFilter);	            
+		specFileDialog.setFileFilter(specFileFilter);
+		
+		argoClient = new ArgoClient();
 	}
 	
 	public JTabbedPane getInfoTabbedPane(){
@@ -339,6 +346,38 @@ public class AnalyzerViewer extends JFrame {
 			printlnStatus(stacktracestring.get(i));
 		}
 		printlnStatus("** Stack trace end *** \n");
+	}
+	
+	public void showPrototypeForSelectedEvent(AnalyzerEvent selectedAnalyzerEvent){
+		if (selectedAnalyzerEvent==null){
+			printlnStatus("Please select an event first");
+			return;
+		}
+		
+		Transition transition = 
+			(Transition) selectedAnalyzerEvent.getMatchedDefinitionEvent();
+		if (transition==null){
+			printlnStatus("This event doesn't have a matching prototype transition");
+			return;
+		}
+		
+		Parameter param = XMIImporter.getParameter((DefAnalyzerEvent)transition.getTrigger(), PanoplyLogProcessor.PROTOTYPE_ID_PARAM);
+				
+		// if not connected, then attemp to connect to Argo now
+		if (!argoClient.isConnected()) argoClient.connectToArgo();
+		
+		if (!argoClient.isConnected()){		
+			printlnStatus("** Damn, cannot connected to Argo *** \n");
+		} else{		
+			printlnStatus("Connected to Argo");
+			ObjectOutputStream oos = argoClient.getObjectOutputStream();
+			try{
+				oos.writeObject(param.getDefaultValue().getBody());
+				printlnStatus("Sent to Argo: " + param.getDefaultValue().getBody());
+			} catch (IOException e){
+				System.out.println(e);
+			}
+		}		
 	}
 	
 	/**
