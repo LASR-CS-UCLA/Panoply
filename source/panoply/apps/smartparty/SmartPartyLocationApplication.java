@@ -480,6 +480,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				ve.setType(EventType.APPLICATION);
 				ve.setSubType(EventSubType.REQUEST);
 				ve.setUserType("VoteForNextSong");
+				ve.setScope(new TtlEventScope(0));
 				
 				// attach history
                 String propHist = SpherePrefs.getProperty("SmartPartyHistory");
