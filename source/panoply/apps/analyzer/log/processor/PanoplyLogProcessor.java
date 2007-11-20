@@ -21,6 +21,7 @@ import panoply.apps.analyzer.log.io.PanoplyFileLogger;
 public class PanoplyLogProcessor extends LogProcessor {
 	// CONSTANT
 	public static int UNBOUND_DEPTH_LEVEL_SEARCH = 10000;
+	public static String PROTOTYPE_ID_PARAM = "Prototype ID";
 	
 	// list of all log descriptor to be analyzed
 	// each descriptor represent a VM log contains multiple fragments
@@ -748,6 +749,7 @@ public class PanoplyLogProcessor extends LogProcessor {
     	while (iterator.hasNext()) {
     		Parameter param = (Parameter) iterator.next();
     		String paramname = param.getName();
+    		if (paramname.equals(PROTOTYPE_ID_PARAM)) continue;
     		Expression paramvalueexp = param.getDefaultValue(); 
     		if (paramvalueexp!=null){
     			String paramvaluestr = paramvalueexp.getBody();
@@ -1002,6 +1004,17 @@ public class PanoplyLogProcessor extends LogProcessor {
 		return false;
 	}
 	
+	/**
+	 * Find a list of problem that caused a missing event
+	 * Each problem contains the last event (in the execution history)
+	 * in the missing path to the missing event
+	 * 
+	 * TODO: another problem is when the first event is missing. In this case
+	 * there is no last event in the missing path to report
+	 * 
+	 * @param missingtransition
+	 * @return
+	 */
 	public Vector<PossibleProblem> whyNotEvent(Transition missingtransition){		
 		// find all event		
 		AnalyzerEventMask eventmask = new AnalyzerEventMask();
@@ -1011,6 +1024,11 @@ public class PanoplyLogProcessor extends LogProcessor {
 		
 		Vector<AnalyzerEvent> candidateEventList = new Vector(); 
 		
+		// calculate distance from each event to the final event (misssing trans)
+		// based on the prototype.  If distance = unreachable --> there is no
+		// path from that event type to the final event in the prototype
+		// For each reachable event (not including final event), 
+		// add it to the candidateEventList
 		for (int i=0; i<matchedEventList.size(); i++){
 			AnalyzerEvent anaevent = matchedEventList.get(i);
 			anaevent.setDistanceToGoal(calculateDistance(anaevent, missingtransition));
@@ -1020,6 +1038,9 @@ public class PanoplyLogProcessor extends LogProcessor {
 			}
 		}	
 		
+		// for each reachable event in the candidateEventList
+		// if it is the last node in the execution history,
+		// it is the last node in the missing link
 		Vector<PossibleProblem> finalEventList = new Vector(); 
 		for (int i=0; i<candidateEventList.size(); i++){
 			AnalyzerEvent anaevent = candidateEventList.get(i);
