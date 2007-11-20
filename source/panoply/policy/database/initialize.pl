@@ -132,6 +132,26 @@ action(play,File) :-
 	atom_concat('mplayer ',File,C),
 	shell(C,0).
 
+kthToken(Str,Tok,K) :-
+	jpl_new('java.util.StringTokenizer',[Str,' '],ST),
+	kthTokenStrTok(ST,Tok,K),
+	term_to_atom(Tok,Token).
+
+kthTokenStrTok(ST,Tok,0) :-
+	jpl_call(ST,'hasMoreTokens',[],@true),
+	jpl_call(ST,'nextToken',[],Tok).
+
+kthTokenStrTok(ST,Tok,K) :-
+	K > 0,
+	jpl_call(ST,'hasMoreTokens',[],@true),
+	jpl_call(ST,'nextToken',[],NextTok),
+	K1 is K-1,
+	kthTokenStrTok(ST,Tok,K1).
+	
+atom_to_num(A,N) :-
+	atom_chars(A,C),
+	number_chars(N,C).
+
 send_event(EventType,EventSubType,UserType) :-
 	string_concat(EventType,':',S1),
 	string_concat(S1,EventSubType,S2),
