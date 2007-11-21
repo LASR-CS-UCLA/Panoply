@@ -505,20 +505,28 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 			if (songSelection != SmartPartyConstants.individualVoting)
 				return;
 			
+			//we only handle eventsubtypes RESPONSE and FAILURE
+			if (evt.getSubTypeVal() != EventSubType.RESPONSE && evt.getSubTypeVal() != EventSubType.FAILURE)
+				return;
+			
 			if (waitingForSuggestions) {
 				waitingForSuggestions = false;
 
-				if (evt.getSubTypeVal() != EventSubType.RESPONSE)
-					return;
-				
-				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Recieved result of VoteForNextSong");
-				
-				MediaSuggestion ms = (MediaSuggestion) evt.attachment;
-
-				if(Debug.on)Debug.println(moduleName,Debug.INFO, getLocalSphereID() + ": Picked " + ms);
-				System.out.println(getLocalSphereID() + ": Picked " + ms);
-				
-				requestMediaSearch(ms);				
+				if (evt.getSubTypeVal() == EventSubType.RESPONSE){
+					// now we have a song to go search for.
+					
+					if(Debug.on) Debug.println(moduleName,Debug.INFO,"Recieved result of VoteForNextSong");
+					
+					MediaSuggestion ms = (MediaSuggestion) evt.attachment;
+	
+					if(Debug.on)Debug.println(moduleName,Debug.INFO, getLocalSphereID() + ": Picked " + ms);
+					System.out.println(getLocalSphereID() + ": Picked " + ms);
+					
+					requestMediaSearch(ms);				
+				}
+				// other possibility is evt.getSubTypeVal() == EventSubType.FAILURE
+				// means ballot was empty, no suggestion to give back.
+				// just return
 			}
 		}
 

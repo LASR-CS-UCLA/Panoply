@@ -22,7 +22,8 @@ import panoply.utils.debug.Debug;
 
 public class Leader extends SphereApp implements Runnable {
 	
-	public static int SUGGESTIONTIMEOUT = 2500; //time to wait for suggestions
+	public static int SUGGESTIONTIMEOUT = 2500; //time to wait for responses from SPUDAs
+												// this time is used for balloting and each round of voting
 	static String moduleName = "Leader";
 	static Leader aLeader = null;
 	PriorityBlockingQueue<Event> eventQueue;
@@ -192,6 +193,9 @@ public class Leader extends SphereApp implements Runnable {
 			if (results.size() == 0) {
 				if(Debug.on) Debug.println(moduleName,Debug.INFO,"No suggestions on ballot.");
 				
+				//respond with no suggestion
+				sendVoteWinner(false);
+				
 				//reset state
 				suggestionsReady = false;
 				waitingForSuggestions = false;
@@ -209,8 +213,10 @@ public class Leader extends SphereApp implements Runnable {
 			suggestionsReady = false;
 			waitingForSuggestions = false;
 			
+			//if there is only one song on the ballot, it's the automatic winner
+			//no need to take a vote on that.
 			if (results.size() == 1) {
-				sendVoteWinner();
+				sendVoteWinner(true);
 				return;
 			}
 			
@@ -291,7 +297,8 @@ public class Leader extends SphereApp implements Runnable {
 			
 			if (results.size() / 2 == 1) {
 				//this was the last round of voting
-				sendVoteWinner();
+				//next round would wind up being a vote on one song.
+				sendVoteWinner(true);
 				return;
 			}
 			
@@ -341,25 +348,36 @@ public class Leader extends SphereApp implements Runnable {
 		}
 			
 	}
-	
-	protected void sendVoteWinner() {
+
+	protected void sendVoteWinner(boolean winnerExists) {
 		
-		Vector<String> winner = new Vector<String>();
-		winner.add(results.elementAt(0).getName());
-		MediaSuggestion ms = new MediaSuggestion(winner, getLocalSphereID(), 0);
-		
-		if(Debug.on) Debug.println(moduleName,Debug.INFO,"Winner in vote is: " + winner.elementAt(0));
-		
-		try{
-			out.write("Winner is: " + winner.elementAt(0));
-			out.newLine();
-			out.flush();
-			fstream.flush();
-		} catch (IOException e) {}
-		
+		MediaSuggestion ms;
+		if (winnerExists){
+			Vector<String> winner = new Vector<String>();
+			winner.add(results.elementAt(0).getName());
+			ms = new MediaSuggestion(winner, getLocalSphereID(), 0);
+			
+			if(Debug.on) Debug.println(moduleName,Debug.INFO,"Winner in vote is: " + winner.elementAt(0));
+			
+			try{
+				out.write("Winner is: " + winner.elementAt(0));
+				out.newLine();
+				out.flush();
+				fstream.flush();
+			} catch (IOException e) {}
+		}else{
+			ms = null;
+			
+			if(Debug.on) Debug.println(moduleName,Debug.INFO,"Winner does not exist, ballot was empty.");
+		}
 		Event evt = new Event();
 		evt.setType(EventType.APPLICATION);
-		evt.setSubType(EventSubType.RESPONSE);
+		
+		if (winnerExists)
+			evt.setSubType(EventSubType.RESPONSE);
+		else
+			evt.setSubType(EventSubType.FAILURE);	
+		
 		evt.setUserType(SmartPartyConstants.voteForNextSong);
 		evt.setAttachment(ms);
 		evt.setScope(new TtlEventScope(0));
