@@ -146,7 +146,7 @@ public class Leader extends SphereApp implements Runnable {
 			return;
 		
 		if (voteInProgress) {
-			if(Debug.on) Debug.println(moduleName,Debug.INFO,"Discarding VoteForNextSong: voteInProgress");
+			if(Debug.on) Debug.println(moduleName,Debug.INFO,"Recieved another REQUEST,VoteForNextSong: voteInProgress");
 			return;
 		}
 
@@ -219,6 +219,8 @@ public class Leader extends SphereApp implements Runnable {
 				sendVoteWinner(true);
 				return;
 			}
+			
+			sendVoteRefresh();
 			
 			sendOutBallot();
 			
@@ -309,6 +311,8 @@ public class Leader extends SphereApp implements Runnable {
 			
 			results = newBallot;
 			
+			sendVoteRefresh();
+			
 			sendOutBallot();
 			
 			//create a wakeup task that sets the suggestions ready flag and pings the queue
@@ -347,6 +351,20 @@ public class Leader extends SphereApp implements Runnable {
 			} catch (IOException e) {}
 		}
 			
+	}
+	
+	protected void sendVoteRefresh() {
+		// let SPLA know that we're still alive and kickin
+		// Send back event saying we're not dead
+		Event evt = new Event();
+		evt.setType(EventType.APPLICATION);
+		evt.setSubType(EventSubType.REFRESH);	
+		evt.setUserType(SmartPartyConstants.voteForNextSong);
+		evt.setScope(new TtlEventScope(0));
+		
+		DirectedEvent de = new DirectedEvent(evt, requestorPath);
+		if(Debug.on) Debug.println(moduleName,Debug.INFO,"Sending VoteForNextSong refresh to show Leader is alive.");
+		sendMyEvent(de);
 	}
 
 	protected void sendVoteWinner(boolean winnerExists) {

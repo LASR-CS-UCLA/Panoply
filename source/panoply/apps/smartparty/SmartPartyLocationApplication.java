@@ -51,6 +51,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	public static int SUGGESTIONTIMEOUT = 2500; //time to wait for suggestions
 	public static int SEARCHTIMEOUT = 2500;
 	public static int DELIVERYTIMEOUT = 5000;
+	public static int VOTETIMEOUT = 5000; //Leader's vote phases time out after 2500, so if no response, Leader is likely dead.
 	static String moduleName = "SmartPartyLocationApplication";
 	
 
@@ -63,6 +64,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	long time = 0;
 	boolean waitingForSuggestions = false;
 	boolean suggestionsReady = false;
+	boolean voteLeaderAlive = false;
 	boolean waitingForSearchResults = false;
 	boolean searchResultsReady = false;
 	boolean waitingForDeliveryResponse = false;
@@ -80,6 +82,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	Vector members = new Vector();
 	Vector<SphereID> memberIDs = new Vector<SphereID>();
 	Timer timer = new Timer("SPLA Timer",true);
+	Timer voteTimer = new Timer("SPLA Vote Leader Timer",true);
     static Hashtable mediaContentMap = new Hashtable();		// NAM NGUYEN: why static?????
     static Hashtable<String,TimeoutEvent> mediaTimeoutMap = new Hashtable();
     private SphereID spMasterID = new SphereID("");
@@ -237,7 +240,10 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 						continue;
 					}
 					if(waitingForSuggestions && suggestionsReady) {
-						handleMediaSuggestions(null);
+						if (songSelection == SmartPartyConstants.roundRobin)
+							handleMediaSuggestions(null);
+						else if (songSelection == SmartPartyConstants.individualVoting)
+							handleVoteForNextSongEvent(null);
 						continue;
 					}
 					
@@ -494,7 +500,23 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				
 				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Requesting a VoteForNextSong");
 				System.out.println(getLocalSphereID() +": Requesting a VoteForNextSong");
-
+				
+				//create a task that makes sure Leader doesn't die.
+				voteTimer = new Timer("SPLA Vote Leader Timer",true);
+				WakeUpTimer wt = new WakeUpTimer(new WakeableTask() {
+					public void waken() {
+						if (voteLeaderAlive){
+							voteLeaderAlive = false;
+							return;
+						}
+						suggestionsReady = true;
+						synchronized(eventQueue) {
+							eventQueue.notifyAll(); //wake the queue
+							}	
+					}
+					});
+				//Schedule a timer task to ping us when timer has elapsed
+				voteTimer.schedule(wt,VOTETIMEOUT,VOTETIMEOUT);
 				waitingForSuggestions = true;
 			}
 		}
@@ -505,12 +527,35 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 			if (songSelection != SmartPartyConstants.individualVoting)
 				return;
 			
-			//we only handle eventsubtypes RESPONSE and FAILURE
-			if (evt.getSubTypeVal() != EventSubType.RESPONSE && evt.getSubTypeVal() != EventSubType.FAILURE)
+			if (evt == null){
+				// Leader has timed out, assume leader is dead
+				// switch to Round Robin voting.
+				Debug.println(moduleName,Debug.WARNING,"Leader has not responded in a timely manner!");
+				Debug.println(moduleName,Debug.WARNING,"Switching to Round Robin song selection!");
+				
+				songSelection = SmartPartyConstants.roundRobin;
+				waitingForSuggestions = false;
+				suggestionsReady = false;
 				return;
+			}
+			
+			//we only handle eventsubtypes RESPONSE and FAILURE and REFRESH
+			
+			if (evt.getSubTypeVal() != EventSubType.RESPONSE && 
+				evt.getSubTypeVal() != EventSubType.FAILURE &&
+				evt.getSubTypeVal() != EventSubType.REFRESH)
+				return;
+			
+			if (evt.getSubTypeVal() == EventSubType.REFRESH){
+				voteLeaderAlive = true;
+				return;
+			}
 			
 			if (waitingForSuggestions) {
 				waitingForSuggestions = false;
+				
+				// No longer waiting on leader to continue, cancel timer.
+				voteTimer.cancel();
 
 				if (evt.getSubTypeVal() == EventSubType.RESPONSE){
 					// now we have a song to go search for.
@@ -518,7 +563,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 					if(Debug.on) Debug.println(moduleName,Debug.INFO,"Recieved result of VoteForNextSong");
 					
 					MediaSuggestion ms = (MediaSuggestion) evt.attachment;
-	
+					
 					if(Debug.on)Debug.println(moduleName,Debug.INFO, getLocalSphereID() + ": Picked " + ms);
 					System.out.println(getLocalSphereID() + ": Picked " + ms);
 					
