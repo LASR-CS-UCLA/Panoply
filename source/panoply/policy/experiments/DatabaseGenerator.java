@@ -91,7 +91,13 @@ public class DatabaseGenerator
         Random r = new Random();
         int arity = r.nextInt(maxPredicateArity);
         String s = randomPredicateName();
-        (new Query("dynamic(" + s + "/" + arity + ")")).oneSolution();
+        while(true)
+        {
+            Query test = new Query("catch(dynamic(" + s + "/" + arity + "),ErrorTrap,fail)");
+            if(test.hasSolution())
+                break;
+            s = randomPredicateName();
+        }
         for(int i=0;i<arity;i++)
         {
             double type = r.nextDouble();
@@ -115,7 +121,9 @@ public class DatabaseGenerator
         Random r = new Random();
         int arity = maxPredicateArity;
         String s = predName;
-        (new Query("catch(dynamic(" + s + "/" + arity + "),ETrap,fail)")).oneSolution();
+        Query test = new Query("catch(dynamic(" + s + "/" + arity + "),ErrorTrap,fail)");
+        if(!test.hasSolution())
+            return "";
         for(int i=0;i<arity;i++)
         {
             double type = r.nextDouble();
@@ -146,6 +154,10 @@ public class DatabaseGenerator
         int fChar = r.nextInt(27);
         char firstChar = (fChar == 0 ? '_':(char)(fChar + 64));
         String randomConstant = randomConstantName(MAX_STRING_LENGTH,1);
+        if(randomConstant.startsWith("'"))
+            randomConstant = randomConstant.substring(1);
+        if(randomConstant.endsWith("'"))
+            randomConstant = randomConstant.substring(0,randomConstant.length()-1);
         return firstChar + randomConstant;
     }
     
@@ -172,7 +184,92 @@ public class DatabaseGenerator
         chars[0] = (char) (r.nextInt(26) + 97);
         for(int i=2;i<=length;i++)
             chars[i-1] = (char) (r.nextInt(26) + 97);
-        return new String(chars);
+        String schars = new String(chars);
+        Query builtInTest = new Query("predicate_property(" + schars + ",built_in)");
+        if(builtInTest.hasSolution())
+            schars = "'" + schars + "'";
+        return schars;
+    }
+    
+    void testSize(int origSize)
+    {
+        int size;
+        if(origSize < 0)
+            size = 1;
+        else
+            size = origSize;
+        int count = 0;
+        Random r = new Random();
+        while(true)
+        {
+            int queryPol = r.nextInt(size);
+            String queryPolicy = "";
+            for(int i=0;i<size;i++)
+            {
+                //System.out.println(randomConstantName(MAX_CONSTANT_LENGTH));
+                //System.out.println(randomPolicyStatement(8,5));
+                //System.out.println(randomPolicyStatement("possess"));
+                String policy = randomPolicyStatement(8,5);
+                //(new Query("catch(assert((" + policy + ")),ET,fail)")).oneSolution();
+                (new Query("assert((" + policy + "))")).oneSolution();
+                if(i == queryPol)
+                    queryPolicy = policy;
+            }
+            Compound c = (Compound) Util.textToTerm(queryPolicy);
+            String cname;
+            if(c.name().equals(":-"))
+                cname = c.arg(1).toString();
+            else
+                cname = queryPolicy;
+            String qc = cname;
+            long time1 = System.nanoTime();
+            (new Query(qc)).oneSolution();
+            long time2 = System.nanoTime();
+            long tdiff = time2-time1;
+            System.out.println(size + " " + tdiff);
+            size = size*2;
+            count++;
+            if(count == 17)
+                break;
+            if(origSize > 0)
+                break;
+        }
+    }
+    
+    void testPosition(int size)
+    {
+        int count = 0;
+        int qcnt = 0;
+        String queries[] = new String[10];
+        for(int i=0;i<size;i++)
+        {
+            String policy = randomPolicyStatement(8,5);
+            (new Query("assert((" + policy + "))")).oneSolution();
+            if(i == count || (i == size-1 && qcnt < 10))
+            {
+                queries[qcnt++] = new String(policy);
+                count+= size/10;
+            }
+        }
+        Random r = new Random();
+        count = 0;
+        for(int i=0;i<qcnt;i++)
+        {
+            String queryPolicy = queries[i];
+            Compound c = (Compound) Util.textToTerm(queryPolicy);
+            String cname;
+            if(c.name().equals(":-"))
+                cname = c.arg(1).toString();
+            else
+                cname = queryPolicy;
+            String qc = cname;
+            long time1 = System.nanoTime();
+            (new Query(qc)).oneSolution();
+            long time2 = System.nanoTime();
+            long tdiff = time2-time1;
+            System.out.println(size + " " + count + " " + tdiff);
+            count+= size/10;
+        }
     }
     
     /**
@@ -192,31 +289,14 @@ public class DatabaseGenerator
      */
     public static void main(String[] args)
     {
-        Random r = new Random();
-        int size = r.nextInt(100);
+        DatabaseGenerator dg = new DatabaseGenerator();
+        int size;
         if(args.length > 0)
             size = Integer.parseInt(args[0]);
-        int queryPol = r.nextInt(size);
-        String queryPolicy = "";
-        DatabaseGenerator dg = new DatabaseGenerator();
-        for(int i=0;i<size;i++)
-        {
-            //System.out.println(dg.randomConstantName(MAX_CONSTANT_LENGTH));
-            //System.out.println(dg.randomPolicyStatement(8,5));
-            //System.out.println(dg.randomPolicyStatement("possess"));
-            String policy = dg.randomPolicyStatement(8,5);
-            (new Query("catch(assert((" + policy + ")),ET,fail)")).oneSolution();
-            if(i == queryPol)
-                queryPolicy = policy;
-        }
-        Compound c = (Compound) Util.textToTerm(queryPolicy);
-        String cname = c.arg(1).toString();
-        //String qc = "catch((" + cname + "),ErrorTrap,fail)";
-        String qc = cname;
-        long time1 = System.currentTimeMillis();
-        (new Query(qc)).oneSolution();
-        long time2 = System.currentTimeMillis();
-        System.out.println("------------\n" + (time2-time1) + "msec\n-------------");
+        else
+            size = -1;
+        //dg.testSize(size);
+        dg.testPosition(size);
     }
 
 }
