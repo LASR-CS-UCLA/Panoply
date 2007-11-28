@@ -99,4 +99,43 @@ public class EventToDrop implements Serializable{
 		}
 		return false;
 	}
+	
+	public boolean equals(EventToDrop evt2drop){
+		if (evt2drop==null) return false;
+		return getUniqueID().equals(evt2drop.getUniqueID());
+	}
+	
+	public boolean isSimilar(EventToDrop evt2drop){
+		if (evt2drop==null) return false;
+		if (equals(evt2drop)) return true;
+
+		int[] compinds = analyzerEventMask.getComponentIndices();
+		String[] compvalues = analyzerEventMask.getComponentValues();
+		
+		int[] compinds2 = evt2drop.analyzerEventMask.getComponentIndices();
+		String[] compvalues2 = evt2drop.analyzerEventMask.getComponentValues();
+		
+		if ((compinds==null) || (compvalues==null)){
+			if ((compinds2!=null) || (compvalues2!=null)) return false;
+			return true;
+		}
+				
+		for (int i=0; i<compvalues.length; i++){
+			if (!compvalues[i].equals(compvalues2[i])) return false;
+		}
+		return true;
+	}
+	
+	public static EventToDrop removeSimilar(Vector<EventToDrop> event2droplst, 
+			EventToDrop evt2drop){
+		if (evt2drop==null) return null;
+		if (event2droplst==null) return null;
+		for (int i=0; i<event2droplst.size(); i++){
+			EventToDrop evt = event2droplst.get(i);
+			if (evt2drop.isSimilar(evt)){
+				return event2droplst.remove(i);
+			}
+		}
+		return null;
+	}
 }

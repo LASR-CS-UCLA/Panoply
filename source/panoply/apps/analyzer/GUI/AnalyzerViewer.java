@@ -211,12 +211,14 @@ public class AnalyzerViewer extends JFrame {
         Network spherenet = new Network("131.179.192.170:1066");
         JoinEvent je = new JoinEvent(spherenet);
         je.manuallyGenerated = true;
-        
-        // parentApplication.sendMyEvent(je);
-        //try{
-        //	Thread.sleep(3000);
-        //} catch (Exception e){}
-		parentApplication.sendMyEvent(new DropEvent(EventSubType.REQUEST,evttodrop));
+		parentApplication.sendMyEvent(new DropEvent(EventSubType.REGISTER,evttodrop));
+	}
+	
+	public void undropEvent(EventToDrop evttodrop){
+        Network spherenet = new Network("131.179.192.170:1066");
+        JoinEvent je = new JoinEvent(spherenet);
+        je.manuallyGenerated = true;
+		parentApplication.sendMyEvent(new DropEvent(EventSubType.UNREGISTER,evttodrop));
 	}
 	
 	/**

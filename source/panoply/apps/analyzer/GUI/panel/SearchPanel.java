@@ -21,6 +21,7 @@ public class SearchPanel extends JPanel implements ActionListener{
 	JButton searchButton = null;
 	JButton whyNotButton = null;
 	JButton dropEventButton = null;
+	JButton undropEventButton = null;
 	JButton viewProtocolButton = null;
 	
 	SearchEventDetailPanel eventMaskPanel;
@@ -42,6 +43,7 @@ public class SearchPanel extends JPanel implements ActionListener{
 	static final String SEARCH_EVENT_CMD = "SRCHEVTCMD";
 	static final String WHY_NOT_EVENT_CMD = "WHYNOTEVTCMD";
 	static final String DROP_EVENT_CMD = "DROPEVTCMD";
+	static final String UNDROP_EVENT_CMD = "UNDROPEVTCMD";
 	static final String VIEW_PROTOCOL_CMD = "VIEWPROTOCMD";
 	
 	
@@ -125,11 +127,22 @@ public class SearchPanel extends JPanel implements ActionListener{
 		dropEventButton.setVerticalTextPosition(AbstractButton.BOTTOM);
 		dropEventButton.setHorizontalTextPosition(AbstractButton.CENTER);    
 		dropEventButton.addActionListener(this);
-		dropEventButton.setToolTipText("Click to find why event not occurs");
+		dropEventButton.setToolTipText("Click to ask panoply to drop event");
 		dropEventButton.setBounds(secondX,
 				whyNotButton.getY() + whyNotButton.getHeight() + spaceBetweenLine, 
 				buttonW, buttonH);
 		add(dropEventButton);
+		
+		undropEventButton = new JButton("UnDrop");
+		undropEventButton.setActionCommand(UNDROP_EVENT_CMD);
+		undropEventButton.setVerticalTextPosition(AbstractButton.BOTTOM);
+		undropEventButton.setHorizontalTextPosition(AbstractButton.CENTER);    
+		undropEventButton.addActionListener(this);
+		undropEventButton.setToolTipText("Click to ask panoply to undrop event");
+		undropEventButton.setBounds(secondX,
+				dropEventButton.getY() + dropEventButton.getHeight() + spaceBetweenLine, 
+				buttonW, buttonH);
+		add(undropEventButton);
 		
 		viewProtocolButton = new JButton("View Proto");
 		viewProtocolButton.setActionCommand(VIEW_PROTOCOL_CMD);
@@ -138,7 +151,7 @@ public class SearchPanel extends JPanel implements ActionListener{
 		viewProtocolButton.addActionListener(this);
 		viewProtocolButton.setToolTipText("Click to view all protocol events");
 		viewProtocolButton.setBounds(secondX,
-				dropEventButton.getY() + dropEventButton.getHeight() + spaceBetweenLine, 
+				undropEventButton.getY() + undropEventButton.getHeight() + spaceBetweenLine, 
 				buttonW, buttonH);
 		add(viewProtocolButton);
     			
@@ -205,6 +218,14 @@ public class SearchPanel extends JPanel implements ActionListener{
 			eventMask.setMask(eventMaskPanel.getPreConditionComponentList());
 			parentDialog.printStatus("Send request to drop events...");
 			parentDialog.dropEvent(new EventToDrop(eventMask));
+			parentDialog.printlnStatus("Done");			
+		} else if (UNDROP_EVENT_CMD.equals(e.getActionCommand())){	
+			int[] eventcompindices = eventMaskPanel.getEventComponentIndices();
+			String[] eventcompval = eventMaskPanel.getEventComponentValues();
+			eventMask.setMask(eventcompindices, eventcompval);
+			eventMask.setMask(eventMaskPanel.getPreConditionComponentList());
+			parentDialog.printStatus("Send request to drop events...");
+			parentDialog.undropEvent(new EventToDrop(eventMask));
 			parentDialog.printlnStatus("Done");			
 		} else if (VIEW_PROTOCOL_CMD.equals(e.getActionCommand())){
 			parentDialog.displayAllTransitions();
