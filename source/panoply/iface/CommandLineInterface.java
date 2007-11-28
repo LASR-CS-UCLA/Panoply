@@ -421,6 +421,9 @@ public class CommandLineInterface extends Interface {
         }
 		
      	else if (s.startsWith(COMMAND_DROPEVENT)){
+
+			// not implemented now, don't use it
+     		
 			if (PanoplyLogger.on) 
 				PanoplyLogger.logPanoplyEventProcessing(
 						PanoplyAnalyzerEventTypes.PANOPLY_COMMAND_LINE_IF(s), 

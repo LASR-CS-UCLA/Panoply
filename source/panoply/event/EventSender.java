@@ -40,12 +40,20 @@ public class EventSender extends DefaultStatelessAnalyzerObject {
 		eventToDropList.add(evt2drop);
 	}	
 	
+	public EventToDrop removeEventToDrop(EventToDrop evt2drop){
+		// check if not existed yet
+		return EventToDrop.removeSimilar(eventToDropList, evt2drop);
+	}	
+	
 	public void handleDropEvent(DropEvent evt){
-		System.out.println("Handle DropEvent");
-		if (evt.getSubTypeVal()==EventSubType.REQUEST){
-			System.out.println("Handle DropEvent request");
+		// System.out.println("Handle DropEvent");
+		if (evt.getSubTypeVal()==EventSubType.REGISTER){
+			// System.out.println("Receiving DropEvent request");
 			addEventToDrop((EventToDrop)evt.getAttachment());
-		}
+		} else if (evt.getSubTypeVal()==EventSubType.UNREGISTER){
+			// System.out.println("Removing DropEvent request");
+			removeEventToDrop((EventToDrop)evt.getAttachment());
+		} 
 	}
 	
 	/**
