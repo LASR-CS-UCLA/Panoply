@@ -147,12 +147,17 @@ public class ISISession extends EventSender implements Runnable {
 					return;
 				} catch (IOException ie) { ie.printStackTrace(); return;}
 				
-				if(sm.relationmanager.isConnected(sid)) {
-					if(Debug.on) Debug.print(moduleName,Debug.INFO,"Already connected to this peer, disconnecting existing handle");
-					sm.relationmanager.disconnectHandle(sid.fullname);
-					Thread.yield();
-					try {Thread.sleep(500); } catch (InterruptedException ie) {}
-				}
+                try{
+    				if(sm.relationmanager.isConnected(sid)) {
+    					if(Debug.on) Debug.print(moduleName,Debug.INFO,"Already connected to this peer, disconnecting existing handle");
+    					sm.relationmanager.disconnectHandle(sid.fullname);
+    					Thread.yield();
+    					try {Thread.sleep(500); } catch (InterruptedException ie) {}
+    				}
+                } catch(NullPointerException npe) { // RelationManager may not have been instantiated
+                    if(!negotiationCompleted) PolicyManager.unsetNegotiationIntent(sid);
+                    npe.printStackTrace();
+                }
 				
 				//SphereID sid = (SphereID) je_query.getAttachment();
 				if(Debug.on)
