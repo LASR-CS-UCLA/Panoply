@@ -25,6 +25,7 @@ import java.util.Map;
 import java.util.Vector;
 import java.util.Enumeration;
 
+import panoply.policy.experiments.DatabaseGenerator;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.StringOps;
 import panoply.utils.StringTokenizer;
@@ -84,6 +85,12 @@ public class PolicyEngine
                 queryResult("",s);
             }
             initialized = true;
+            String testing = SpherePrefs.getProperty("RunPolicyTests");
+            if(testing != null && testing.equals("yes"))
+            {
+                DatabaseGenerator dg = new DatabaseGenerator();
+                dg.injectRandomDatabase(-1);
+            }
         }
     }
 
