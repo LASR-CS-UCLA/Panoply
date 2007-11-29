@@ -2,6 +2,8 @@ package panoply.policy.experiments;
 
 import java.util.Random;
 
+import panoply.policy.PolicyEngine;
+
 import jpl.Compound;
 import jpl.Query;
 import jpl.Term;
@@ -89,7 +91,7 @@ public class DatabaseGenerator
     public String randomPredicate(int maxPredicateArity)
     {
         Random r = new Random();
-        int arity = r.nextInt(maxPredicateArity);
+        int arity = (maxPredicateArity == 0 ? 0:r.nextInt(maxPredicateArity));
         String s = randomPredicateName();
         while(true)
         {
@@ -165,7 +167,7 @@ public class DatabaseGenerator
     {
         Random r = new Random();
         double type = r.nextDouble();
-        int length = r.nextInt(maxLength) + 1;
+        int length = (maxLength == 0 ? 0:r.nextInt(maxLength)) + 1;
         if(constraint == 0)
             type = 0;
         if(constraint == 1)
@@ -189,6 +191,54 @@ public class DatabaseGenerator
         if(builtInTest.hasSolution())
             schars = "'" + schars + "'";
         return schars;
+    }
+    
+    /* This method will typically be called from a Panoply component (most likely the PolicyEngine)
+     * and we use PolicyEngine.addStatement(...) to add policies.
+     */
+    public String[] injectRandomDatabase(int size)
+    {
+        Random r = new Random();
+        if(size < 0)
+            size = r.nextInt(10000) + 1;
+        String[] policies = new String[size];
+        System.out.println("\nINJECTING " + size + " POLICIES\n");
+        int injCount = 0;
+        for(int i=0;i<size;i++)
+        {
+            policies[i] = randomPolicyStatement(8,5);
+            if(!(new Query(policies[i])).hasSolution())
+            {
+                (new Query("assert((" + policies[i] + "))")).oneSolution();
+                injCount++;
+            }
+        }
+        System.out.println("\nINJECTED " + injCount + " POLICIES\n");
+        return policies;
+    }
+    
+    /* This method will typically be called from a Panoply component (most likely the PolicyEngine)
+     * and we use PolicyEngine.addStatement(...) to add policies.
+     */
+    public String[] injectRandomDatabase(String predName, int size)
+    {
+        Random r = new Random();
+        if(size < 0)
+            size = r.nextInt(10000) + 1;
+        String[] policies = new String[size];
+        System.out.println("\nINJECTING " + size + " POLICIES\n");
+        int injCount = 0;
+        for(int i=0;i<size;i++)
+        {
+            policies[i] = randomPolicyStatement(predName);
+            if(!(new Query(policies[i])).hasSolution())
+            {
+                (new Query("assert((" + policies[i] + "))")).oneSolution();
+                injCount++;
+            }
+        }
+        System.out.println("\nINJECTED " + injCount + " POLICIES\n");
+        return policies;
     }
     
     void testSize(int origSize)
@@ -292,11 +342,15 @@ public class DatabaseGenerator
         DatabaseGenerator dg = new DatabaseGenerator();
         int size;
         if(args.length > 0)
-            size = Integer.parseInt(args[0]);
-        else
-            size = -1;
-        //dg.testSize(size);
-        dg.testPosition(size);
+        {
+            if(args.length > 1)
+                size = Integer.parseInt(args[1]);
+            else
+                size = -1;
+            if(args[0].equals("0"))
+                dg.testSize(size);
+            else
+                dg.testPosition(size);
+        }
     }
-
 }
