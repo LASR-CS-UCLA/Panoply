@@ -14,7 +14,6 @@ import analyzer.event.*;
 import analyzer.log.io.*;
 import analyzer.log.processor.*;
 import analyzer.log.StackTraceWrapper;
-import analyzer.protocoldef.ArgoClient;
 import analyzer.protocoldef.XMIImporter;
 import analyzer.utils.*;
 
@@ -72,6 +71,7 @@ public class AnalyzerViewer extends JFrame {
 
 	public AnalyzerViewer(LogViewer parent) {
 		super(dialogName);
+		
 		parentApplication = parent;
 		
 		setPreferredSize(new Dimension(1300, 1000));
@@ -147,8 +147,10 @@ public class AnalyzerViewer extends JFrame {
 		specFileFilter = new ExampleFileFilter();
 		specFileFilter.addExtension("xmi");
 		specFileDialog.setFileFilter(specFileFilter);
-		
-		argoClient = new ArgoClient();
+	}
+	
+	public void setArgoClient(ArgoClient argoclient){
+		argoClient = argoclient;
 	}
 	
 	public JTabbedPane getInfoTabbedPane(){
@@ -351,6 +353,11 @@ public class AnalyzerViewer extends JFrame {
 	}
 	
 	public void showPrototypeForSelectedEvent(AnalyzerEvent selectedAnalyzerEvent){
+		if (argoClient==null){
+			printlnStatus("ArgoClient is not setup yet");
+			return;			
+		}
+		
 		if (selectedAnalyzerEvent==null){
 			printlnStatus("Please select an event first");
 			return;
@@ -364,21 +371,19 @@ public class AnalyzerViewer extends JFrame {
 		}
 		
 		Parameter param = XMIImporter.getParameter((DefAnalyzerEvent)transition.getTrigger(), PanoplyLogProcessor.PROTOTYPE_ID_PARAM);
-				
-		// if not connected, then attemp to connect to Argo now
-		if (!argoClient.isConnected()) argoClient.connectToArgo();
 		
-		if (!argoClient.isConnected()){		
-			printlnStatus("** Damn, cannot connected to Argo *** \n");
-		} else{		
-			printlnStatus("Connected to Argo");
-			ObjectOutputStream oos = argoClient.getObjectOutputStream();
-			try{
-				oos.writeObject(param.getDefaultValue().getBody());
-				printlnStatus("Sent to Argo: " + param.getDefaultValue().getBody());
-			} catch (IOException e){
-				System.out.println(e);
-			}
+		// check if we are connected to Argo
+		if (!argoClient.isConnected()){
+			printlnStatus("Not connected to argo yet");
+			return;
+		}
+		
+		ObjectOutputStream oos = argoClient.getObjectOutputStream();
+		try{
+			oos.writeObject(param.getDefaultValue().getBody());
+			printlnStatus("Sent to Argo: " + param.getDefaultValue().getBody());
+		} catch (IOException e){
+			System.out.println(e);
 		}		
 	}
 	

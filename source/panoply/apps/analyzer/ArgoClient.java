@@ -1,0 +1,116 @@
+package panoply.apps.analyzer;
+
+import java.io.*;
+import java.net.Socket;
+
+/**
+ * @author Nam Nguyen
+ * 
+ * The client: maintain connection with ArgoServer
+ *
+ */
+public class ArgoClient implements Runnable{
+	String ModuleName = this.getClass().getName();
+	String argoServerIP = "127.0.0.1";		//  local host
+	int argoServerPort = 1090;
+	
+	Socket client = null;
+	ObjectOutputStream oos = null;
+	ObjectInputStream ois = null;
+	boolean connected = false;
+	
+	public ArgoClient(){
+		new Thread(this, "ArgoClient").start();
+	}
+	
+	public boolean isConnected(){
+		return connected;
+	}
+	
+	synchronized private boolean connectToArgo(){
+		try{
+			client = new Socket(argoServerIP, argoServerPort);
+		} catch (IOException e){
+			// System.out.println(ModuleName + " - Can't connect to Argo server " + e);
+			client = null;
+			connected = false;
+			return false;
+		}
+		
+		try{
+			oos = new ObjectOutputStream(client.getOutputStream());
+		} catch (IOException e){
+			System.out.println(ModuleName + " - Can't create output stream for Argo server " + e);
+			oos = null;
+			connected = false;
+			return false;
+		}
+		
+		try{
+			ois = new ObjectInputStream(client.getInputStream());
+		} catch (IOException e){
+			System.out.println(ModuleName + " - Can't create input stream for Argo server " + e);
+			ois = null;
+			connected = false;
+			return false;
+		}
+
+		connected = true;
+		return true;
+	}
+	
+	public ObjectOutputStream getObjectOutputStream(){
+		return oos;
+	}
+	
+	public ObjectInputStream getObjectInputStream(){
+		return ois;
+	}
+	
+	/* (non-Javadoc)
+	 * @see java.lang.Runnable#run()
+	 */
+	public void run() {
+		while(true){
+			// keep trying until we can connect to Argo
+			while(!connectToArgo()){
+				try {
+					Thread.sleep(250);
+				} catch (InterruptedException ie){				
+				}
+			}
+			System.out.println(ModuleName + " - Connected to Argo");
+			readCommands();
+			System.out.println(ModuleName + " - Disconnected from Argo");
+			try {
+				Thread.sleep(1000);
+			} catch (InterruptedException ie){				
+			}
+		}
+	}
+	
+	public void readCommands(){
+		while (true){
+			String str;
+			try{
+				str = (String) ois.readObject();
+			} catch (ClassNotFoundException e){
+				System.out.println(ModuleName + " - " + e);
+				continue;	// ignore it				
+			} catch (EOFException e){
+				System.out.println(ModuleName + " - Argo closed the connection");
+				break;								
+			} catch (IOException e){
+				System.out.println(ModuleName + " - " + e);
+				break;								
+			}
+			
+			System.out.println("Receiving from Argo " + str);
+	        
+			try {
+				Thread.sleep(250);
+			} catch (InterruptedException ie){				
+			}      
+		}	// while
+	}	// readCommand
+}
