@@ -41,6 +41,8 @@ public class XMIImporter {
     // Top level MOF extent.
     protected ModelPackage mofExtent = null;
     
+    Collection xmiModelCollection = null;
+    
     public class UEL implements org.netbeans.lib.jmi.xmi.UnknownElementsListener {
         /*
          * @see org.netbeans.lib.jmi.xmi.UnknownElementsListener#elementFound(java.lang.String)
@@ -129,15 +131,22 @@ public class XMIImporter {
 	    XMIreader = XMIReaderFactory.getDefault().createXMIReader(config);
     }
     
+    public Collection getXMIModelCollection(){
+    	return xmiModelCollection;
+    }
+    
     /**
+     * Read the XMI model file and store the model list in xmiModelCollection
+     * and return it
+     * 
      * @param fileURI ("file:/root/tmp.xmi")
      * @return all models in the XMI file
      */
     public Collection read(String fileURI){
-	    Collection newElements = Collections.EMPTY_LIST;	    
+    	xmiModelCollection = Collections.EMPTY_LIST;	    
 	    
 	    try {
-	        newElements =
+	    	xmiModelCollection =
 	            XMIreader.read(fileURI, umlPackage);
 	    } catch (javax.jmi.xmi.MalformedXMIException e) {
 	    	e.printStackTrace();
@@ -207,7 +216,7 @@ public class XMIImporter {
 		}
 		*/
 	    
-		return newElements;
+		return xmiModelCollection;
     }
     
     public static void printStateMachine(StateMachine stateMachine){
@@ -322,6 +331,44 @@ public class XMIImporter {
 		}
 		if (transList.size()==0) return null;
 		return transList;
+    }
+    
+    public static Transition findTransitionByParamFromStateMachineList(
+    		Collection<StateMachine> stateMachineList,
+    		String paramName, String paramValue){
+    	if (stateMachineList==null) return null;
+		Iterator iterator =  stateMachineList.iterator();
+		while (iterator.hasNext()) {
+			StateMachine stateMachine = (StateMachine) iterator.next();
+			Collection transitionlist = stateMachine.getTransitions();
+			Transition result = findTransitionByParamFromTransitionList(
+					transitionlist, paramName, paramValue);
+			if (result!=null) return result;
+		}
+		return null;
+    }
+    
+    public static Transition findTransitionByParamFromTransitionList(
+    		Collection<Transition> transitionList,
+    		String paramName, String paramValue){
+		Iterator iterator = transitionList.iterator();
+		while (iterator.hasNext()) {
+			Transition transition = (Transition) iterator.next();
+			if (transitionMatchParam(transition, paramName, paramValue)) return transition;
+		}
+		return null;
+    }
+    
+    public static boolean transitionMatchParam(Transition transition,
+    		String paramName, String paramValue){
+    	DefAnalyzerEvent defanaevt = XMIImporter.getDefAnalyzerEvent(transition);
+    	if (defanaevt==null) return false;
+
+		Parameter param = getParameter(defanaevt, paramName);
+		if (param==null) return false;
+		
+		String paramval = param.getDefaultValue().getBody();
+		return (paramValue.equals(paramval));
     }
     
     public static boolean isSourceTransition(Transition transition){

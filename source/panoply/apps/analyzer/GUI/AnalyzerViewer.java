@@ -196,6 +196,13 @@ public class AnalyzerViewer extends JFrame {
 		statusTextArea.append("\n");
 	}
 
+	/**
+	 * Called when a new object is selected
+	 * If object is AnalyzerEvent or Transition, SelectedEvent panel
+	 * will display the detail infos of the object
+	 * 
+	 * @param object: the newly selected object
+	 */
 	public void objectSelected(Object object){
 		if (object instanceof AnalyzerEvent){
 			AnalyzerEvent anaevent = (AnalyzerEvent) object;
@@ -384,6 +391,25 @@ public class AnalyzerViewer extends JFrame {
 			printlnStatus("Sent to Argo: " + param.getDefaultValue().getBody());
 		} catch (IOException e){
 			System.out.println(e);
+		}		
+	}
+	
+	public void processCommandFromArgo(String cmd){
+    	if (cmd==null) return;
+
+		Collection<StateMachine> statemachinediagramlst = 
+			xmiImporter.getAllStateMachineDiagrams(xmiModelCollection);
+		
+		Transition trans = XMIImporter.findTransitionByParamFromStateMachineList(statemachinediagramlst,
+				PanoplyLogProcessor.PROTOTYPE_ID_PARAM,
+				cmd);
+		
+		if (trans==null){
+			printlnStatus("Can not find a transition that matches the request");
+			return;
+		} else{
+			printlnStatus("Received transition from Argo " + trans.getName());
+			selectedEventPanel.newTransitionSelected(trans);
 		}		
 	}
 	

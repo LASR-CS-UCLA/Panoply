@@ -34,6 +34,7 @@ public class LogViewer extends SphereApp implements Runnable {
 		analyzerFrame = new AnalyzerViewer(this);
 		analyzerFrame.setVisible(true);		
 		analyzerFrame.setArgoClient(argoClient);
+		argoClient.setAnalyzerViewerInstance(analyzerFrame);
 		
         // new Thread(argoClient, "ArgoClient").start();
 		

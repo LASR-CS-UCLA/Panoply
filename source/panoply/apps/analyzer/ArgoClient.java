@@ -3,6 +3,8 @@ package panoply.apps.analyzer;
 import java.io.*;
 import java.net.Socket;
 
+import panoply.apps.analyzer.GUI.AnalyzerViewer;
+
 /**
  * @author Nam Nguyen
  * 
@@ -13,6 +15,8 @@ public class ArgoClient implements Runnable{
 	String ModuleName = this.getClass().getName();
 	String argoServerIP = "127.0.0.1";		//  local host
 	int argoServerPort = 1090;
+	
+	AnalyzerViewer analyzerViewerInstance = null;
 	
 	Socket client = null;
 	ObjectOutputStream oos = null;
@@ -25,6 +29,10 @@ public class ArgoClient implements Runnable{
 	
 	public boolean isConnected(){
 		return connected;
+	}
+	
+	public void setAnalyzerViewerInstance(AnalyzerViewer analyzerviewerinst){
+		analyzerViewerInstance = analyzerviewerinst;
 	}
 	
 	synchronized private boolean connectToArgo(){
@@ -105,7 +113,13 @@ public class ArgoClient implements Runnable{
 				break;								
 			}
 			
-			System.out.println("Receiving from Argo " + str);
+			System.out.println(ModuleName + " - Receiving from Argo " + str);
+			if (analyzerViewerInstance==null){
+				System.out.println(ModuleName + " - analyzerviewer is NULL");
+			} else{
+				analyzerViewerInstance.processCommandFromArgo(str);
+			}
+			
 	        
 			try {
 				Thread.sleep(250);
