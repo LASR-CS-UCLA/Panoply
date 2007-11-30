@@ -251,9 +251,26 @@ public class Leader extends SphereApp implements Runnable {
 			RatedContent rc = new RatedContent(mn.nomination,0);
 			if(Debug.on) Debug.println(moduleName,Debug.INFO,"nomination was " + mn.nomination);
 			
-			//make sure we don't already have this nomination.
-			if (!results.contains(rc))
-				results.insert(rc);
+			boolean isNew = true;
+			//make sure we don't already have this filename in ballot.
+			if (results.contains(rc))
+				isNew = false;
+		
+			// need to check if artist and title exist
+			// otherwise, two different filenames may have same artist, title
+			// votes will be split between the two entries on ballot.
+			
+			// only attempt match if title and artist fields arent empty
+			if (!rc.content.title.equals("") && !rc.content.artist.equals(""))
+				for (RatedContent x : results)
+					if (x.content.artist.equals(rc.content.artist)
+						&& x.content.title.equals(rc.content.title))
+						isNew = false;
+
+			if (isNew) results.insert(rc);
+			else
+				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Nomination rejected, exists already on ballot.");
+				
 		}
 	}
 	
