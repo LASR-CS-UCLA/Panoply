@@ -285,8 +285,8 @@ public class MediaPrefs {
 		
 		for (int i = 0; i < prefs.size(); i++) {
 			if (prefs.elementAt(i).content == null
-				|| prefs.elementAt(i).content.artist == ""
-				|| prefs.elementAt(i).content.title == "")
+				|| prefs.elementAt(i).content.artist.equals("")
+				|| prefs.elementAt(i).content.title.equals("") )
 				continue;
 			if (prefs.elementAt(i).content.artist.equals(rc.content.artist)
 				&& prefs.elementAt(i).content.title.equals(rc.content.title))
