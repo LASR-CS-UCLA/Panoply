@@ -15,22 +15,21 @@ import panoply.event.EventType;
 import panoply.event.EventSubType;
 import panoply.event.EventMatcher;
 import panoply.event.scopes.TtlEventScope;
-import panoply.apps.smartparty.MediaSuggestionEvent;
 import panoply.apps.smartparty.MediaSuggestion;
 import panoply.utils.SortedVector;
 import panoply.utils.debug.Debug;
 
 public class Leader extends SphereApp implements Runnable {
 	
-	public static int SUGGESTIONTIMEOUT = 2500; //time to wait for responses from SPUDAs
+	public static int NOMINATIONTIMEOUT = 2500; //time to wait for responses from SPUDAs
 												// this time is used for balloting and each round of voting
 	static String moduleName = "Leader";
 	static Leader aLeader = null;
 	PriorityBlockingQueue<Event> eventQueue;
 	
 	boolean voteInProgress = false;
-	boolean waitingForSuggestions = false;
-	boolean suggestionsReady = false;
+	boolean waitingForNominations = false;
+	boolean nominationsReady = false;
 	boolean waitingForVotes = false;
 	boolean votesReady = false;
 	
@@ -84,7 +83,7 @@ public class Leader extends SphereApp implements Runnable {
 	}
 	
 	public String[] getUserInterest() {
-		return new String[] {SmartPartyConstants.voteForNextSong, SmartPartyConstants.mediaSuggestion, SmartPartyConstants.mediaVote};
+		return new String[] {SmartPartyConstants.voteForNextSong, SmartPartyConstants.mediaVote, SmartPartyConstants.mediaNomination};
 	}
 	
 	public static void main(String args[]) {
@@ -100,8 +99,8 @@ public class Leader extends SphereApp implements Runnable {
 				if (evt == null) {
 					// handle anything that needs handling
 					
-					if (waitingForSuggestions && suggestionsReady){
-						handleMediaSuggestions(null);
+					if (waitingForNominations && nominationsReady){
+						handleMediaNominations(null);
 						continue;
 					}
 					if (waitingForVotes && votesReady){
@@ -119,10 +118,10 @@ public class Leader extends SphereApp implements Runnable {
 							handleVoteForNextSongEvent(evt);
 							if(Debug.on) Debug.println(moduleName,Debug.INFO,"Handled VoteForNextSong event.");
 						}
-						else if (evt.getUserType().equals(SmartPartyConstants.mediaSuggestion)){
-							if(Debug.on) Debug.println(moduleName,Debug.INFO,"Handlng MediaSuggestion event.");
-							handleMediaSuggestions(evt);
-							if(Debug.on) Debug.println(moduleName,Debug.INFO,"Handled MediaSuggestion event.");
+						else if (evt.getUserType().equals(SmartPartyConstants.mediaNomination)){
+							if(Debug.on) Debug.println(moduleName,Debug.INFO,"Handlng MediaNomination event.");
+							handleMediaNominations(evt);
+							if(Debug.on) Debug.println(moduleName,Debug.INFO,"Handled MediaNomination event.");
 						}
 						else if (evt.getUserType().equals(SmartPartyConstants.mediaVote)) {
 							if(Debug.on) Debug.println(moduleName,Debug.INFO,"Handling MediaVote event.");
@@ -137,7 +136,7 @@ public class Leader extends SphereApp implements Runnable {
 	}
 	
 	// takes an incoming request for a new song
-	// sends out MediaSuggestionEvent
+	// sends out MediaNominationEvent
 	// taken from panoply.apps.smartparty.SmartPartyLocationApplication
 	protected void handleVoteForNextSongEvent(Event evt) {
 		
@@ -158,60 +157,66 @@ public class Leader extends SphereApp implements Runnable {
 		results = new SortedVector<RatedContent>();
 		
 		history = (Hashtable) evt.attachment;
-		MediaSuggestionEvent msr = new MediaSuggestionEvent(history, 0);
-		msr.setScope(new TtlEventScope(2));
 		
-		sendMyEvent(msr);
-		if(Debug.on) Debug.println(moduleName,Debug.INFO,"Sent MediaSuggestion event!");
+		// request nominations for ballot
+		Event mnr = new Event();
+		mnr.setType(EventType.APPLICATION);
+		mnr.setSubType(EventSubType.REQUEST);
+		mnr.setUserType(SmartPartyConstants.mediaNomination);
+		mnr.setAttachment(history);
+		mnr.setScope(new TtlEventScope(2));
+		
+		sendMyEvent(mnr);
+		if(Debug.on) Debug.println(moduleName,Debug.INFO,"Sent MediaNomination event!");
 		
 		
 		//create a wakeup task that sets the suggestions ready flag and pings the queue
 		WakeUpTimer wt = new WakeUpTimer(new WakeableTask() {
 			public void waken() {
-				suggestionsReady = true;
+				nominationsReady = true;
 				synchronized(eventQueue) {
 					eventQueue.notifyAll(); //wake the queue
 					}
 				}
 			});
 		//Schedule a timer task to ping us when timer has elapsed
-		timer.schedule(wt,SUGGESTIONTIMEOUT);
-		waitingForSuggestions = true;
+		timer.schedule(wt,NOMINATIONTIMEOUT);
+		waitingForNominations = true;
 	}
 
-	protected void handleMediaSuggestions(Event mediaSuggestionEvent) {
+	protected void handleMediaNominations(Event mediaNominationEvent) {
 		
-		// we don't care if we're not waiting for suggestions.
-		if (!waitingForSuggestions || !voteInProgress)
+		// we don't care if we're not waiting for nominations.
+		if (!waitingForNominations || !voteInProgress)
 			return;
 		
 		// we only handle responses.
-		if (mediaSuggestionEvent != null && mediaSuggestionEvent.getSubTypeVal() != EventSubType.RESPONSE)
+		if (mediaNominationEvent != null && mediaNominationEvent.getSubTypeVal() != EventSubType.RESPONSE)
 			return;
 		
-		if (mediaSuggestionEvent == null) { //timer completed
+		if (mediaNominationEvent == null) { //timer completed
 			if (results.size() == 0) {
-				if(Debug.on) Debug.println(moduleName,Debug.INFO,"No suggestions on ballot.");
+				if(Debug.on) Debug.println(moduleName,Debug.INFO,"No nominations on ballot.");
 				
-				//respond with no suggestion
+				//respond with no nomination
 				sendVoteWinner(false);
 				
 				//reset state
-				suggestionsReady = false;
-				waitingForSuggestions = false;
+				nominationsReady = false;
+				waitingForNominations = false;
 				voteInProgress = false;
 				return;
 			}
 			
-			if(Debug.on) Debug.println(moduleName,Debug.INFO,"We have " + results.size() + " suggestions on ballot.");
+			if(Debug.on) Debug.println(moduleName,Debug.INFO,"We have " + results.size() + " nominations on ballot.");
 			try{
-				out.write("We have " + results.size() + " suggestions on ballot." );
+				out.write("We have " + results.size() + " nominations on ballot." );
 				out.newLine();
 			} catch (IOException e) {}
 			
-			// done waiting for suggestions for ballot.
-			suggestionsReady = false;
-			waitingForSuggestions = false;
+			// done waiting for nominations for ballot.
+			nominationsReady = false;
+			waitingForNominations = false;
 			
 			//if there is only one song on the ballot, it's the automatic winner
 			//no need to take a vote on that.
@@ -224,7 +229,7 @@ public class Leader extends SphereApp implements Runnable {
 			
 			sendOutBallot();
 			
-			//create a wakeup task that sets the suggestions ready flag and pings the queue
+			//create a wakeup task that sets the nominations ready flag and pings the queue
 			WakeUpTimer wt = new WakeUpTimer(new WakeableTask() {
 				public void waken() {
 					votesReady = true;
@@ -234,19 +239,19 @@ public class Leader extends SphereApp implements Runnable {
 					}
 				});
 			//Schedule a timer task to ping us when timer has elapsed
-			timer.schedule(wt,SUGGESTIONTIMEOUT);
+			timer.schedule(wt,NOMINATIONTIMEOUT);
 			waitingForVotes = true;
 			
-		} else {	//add suggestion to ballot
-			if(Debug.on) Debug.println(moduleName,Debug.INFO, "Recieved a suggestion response!");
-			assert(mediaSuggestionEvent.attachment!=null);
-			MediaSuggestion ms = (MediaSuggestion) mediaSuggestionEvent.attachment;
+		} else {	//add nomination to ballot
+			if(Debug.on) Debug.println(moduleName,Debug.INFO, "Recieved a nomination response!");
+			assert(mediaNominationEvent.attachment!=null);
+			MediaNomination mn = (MediaNomination) mediaNominationEvent.attachment;
 			
-			assert(ms.getSuggestionAt(0)!=null);
-			RatedContent rc = new RatedContent(ms.getSuggestionAt(0),0);
-			if(Debug.on) Debug.println(moduleName,Debug.INFO,"Suggestion was " + ms.getSuggestionAt(0));
+			assert(mn.nomination !=null);
+			RatedContent rc = new RatedContent(mn.nomination,0);
+			if(Debug.on) Debug.println(moduleName,Debug.INFO,"nomination was " + mn.nomination);
 			
-			//make sure we don't already have this suggestion.
+			//make sure we don't already have this nomination.
 			if (!results.contains(rc))
 				results.insert(rc);
 		}
@@ -255,12 +260,11 @@ public class Leader extends SphereApp implements Runnable {
 	protected void sendOutBallot() {
 		waitingForVotes = true;
 		
+		Vector<MediaMetaData> ballot = new Vector<MediaMetaData>();
 		
-		
-		Vector<String> ballot = new Vector<String>();
-		for (RatedContent rc : results) {
-			rc.setRating(0);
-			ballot.add(rc.getName());
+		for (int i= 0; i < results.size(); i++){
+			RatedContent rc = results.elementAt(i);
+			ballot.add(rc.content);
 		}
 		
 		Event evt = new Event();
@@ -315,7 +319,7 @@ public class Leader extends SphereApp implements Runnable {
 			
 			sendOutBallot();
 			
-			//create a wakeup task that sets the suggestions ready flag and pings the queue
+			//create a wakeup task that sets the nominations ready flag and pings the queue
 			WakeUpTimer wt = new WakeUpTimer(new WakeableTask() {
 				public void waken() {
 					votesReady = true;
@@ -325,22 +329,23 @@ public class Leader extends SphereApp implements Runnable {
 					}
 				});
 			//Schedule a timer task to ping us when timer has elapsed
-			timer.schedule(wt,SUGGESTIONTIMEOUT);
+			timer.schedule(wt,NOMINATIONTIMEOUT);
 			waitingForVotes = true;
 		} else {
 			
-			Hashtable<String,Integer> ballot = (Hashtable<String,Integer>) voteResponse.attachment;
+			Vector<Integer> ballot = (Vector<Integer>) voteResponse.attachment;
 			
-			if (ballot.size() != results.size())
-				return;	//this ballot is not for this voting round... probably late response.
+			if (ballot.size() != results.size()){
+				// incorrect filled ballot size...
+				// maybe this ballot is not for this voting round... probably late response.
+				// or there's a problem in mediaPrefs.fillOutBallot
+				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Ballot rejected, size incorrect. Size was: " + ballot.size() + ", expected " + results.size());
+				return;
+			}
 			
-			for(String s : ballot.keySet()) {
-				int thesePoints = ballot.get(s);
-				
-				RatedContent rc = new RatedContent(s,0);
-				int i = results.indexOf(rc);
+			for(int i=0; i < ballot.size(); i++) {
+				int thesePoints = ballot.elementAt(i);
 				double ourRating = results.elementAt(i).getRating();
-				
 				results.elementAt(i).setRating(thesePoints + ourRating);
 			}
 			

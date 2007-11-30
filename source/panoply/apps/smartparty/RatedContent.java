@@ -13,6 +13,7 @@ public class RatedContent implements Comparable<RatedContent> {
 	}
 
 	public RatedContent(MediaMetaData media, double rating) {
+		this.name = media.filename;
 		this.content = media;
 		this.rating = rating;
 		this.decay = 0;

@@ -125,6 +125,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         SmartPartyConstants.mediaSearch,
         SmartPartyConstants.mediaSuggestion,
         SmartPartyConstants.mediaVote,
+        SmartPartyConstants.mediaNomination,
         DropEvent.USER_TYPE_DROP_EVENT        
         });            
         sendMyEvent (new RegistryEvent(ed), anaEventAppCreated); 
@@ -193,6 +194,10 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                     	if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling media vote event");
                     	handleMediaVoteEvent(evt);
                     	if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled media vote event");
+                    } else if(SmartPartyConstants.mediaNomination.equals(evt.getUserType())) {
+                    	if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling media nomination event");
+                    	handleMediaNominationEvent(evt);
+                    	if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled media nomination event");
                     } else {
                         System.err.println("Got unknown event " + evt);
                     }
@@ -369,11 +374,31 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         sendMyEvent(de, evt);
     }
     
+    protected void handleMediaNominationEvent(Event evt) {
+    	Hashtable history = (Hashtable) evt.getAttachment();
+    	MediaMetaData nomination = mprefs.getNomination(history, heardMedia);
+    	
+    	//if we have no nomination, don't respond.
+    	if (nomination == null) return;
+    	
+    	Event nomResponse = new Event();
+    	nomResponse.setType(EventType.APPLICATION);
+    	nomResponse.setSubType(EventSubType.RESPONSE);
+    	nomResponse.setUserType(SmartPartyConstants.mediaNomination);
+    	nomResponse.setScope(new TtlEventScope(1));
+    	nomResponse.setAttachment(new MediaNomination(nomination,getLocalSphereID()));
+        if (PanoplyLogger.on)
+        	PanoplyLogger.logPanoplyObjectCreated(nomResponse, this, evt);
+        evt.resetVisit(); //reset the event
+        DirectedEvent de =  new DirectedEvent(nomResponse,SphereID.extractPath(evt.getPath()));
+        sendMyEvent(de, evt);
+    }
+    
     protected void handleMediaVoteEvent(Event evt) {
 		
-		Vector<String> ballot = (Vector<String>) evt.attachment;
+		Vector<MediaMetaData> ballot = (Vector<MediaMetaData>) evt.attachment;
 		
-		Hashtable<String,Integer> filledBallot = mprefs.fillOutBallot(ballot, 100);
+		Vector<Integer> filledBallot = mprefs.fillOutBallot(ballot, 100);
 	
 		Event voteResponse = new Event();
 		voteResponse.setType(EventType.APPLICATION);

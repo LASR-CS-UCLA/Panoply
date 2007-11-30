@@ -82,9 +82,11 @@ public class MediaMetaData implements Serializable
                 }
                 if(mid == null)
                     throw new TagException();
-                title = mid.getSongTitle();
-                if(mid.getAlbumTitle() != null && !mid.getAlbumTitle().equals(""))
-                    title = title + " (" + mid.getAlbumTitle() + ")";
+                title = homogenizeString(mid.getSongTitle());
+                if(mid.getAlbumTitle() != null && !mid.getAlbumTitle().equals("")){
+                	String album = homogenizeString(mid.getAlbumTitle());
+                	title = title + " (" + album + ")";
+                }
                 genre = mid.getSongGenre();
                 if(genre == null || genre.equals("") || genre.equals("-1"))
                     genre = "Unknown";
@@ -94,6 +96,7 @@ public class MediaMetaData implements Serializable
                     {
                         if(genre.startsWith("(") && genre.endsWith(")"))
                             genre = genre.substring(1,genre.length()-1);
+                        genre = homogenizeString(genre);
                         Long gval = (long)-1;
                         boolean flag = false;
                         try{
@@ -108,7 +111,7 @@ public class MediaMetaData implements Serializable
                             genre = gen.toString();
                     }
                 }
-                artist = mid.getLeadArtist();
+                artist = homogenizeString(mid.getLeadArtist());
                 String per = mid.getYearReleased();
                 if(per == null || !(per.length() == 4))
                     per = Integer.toString(Calendar.getInstance().get(Calendar.YEAR));
@@ -178,6 +181,23 @@ public class MediaMetaData implements Serializable
 		return filename.hashCode();
 	}
 	
-
+	/*
+	 * fields that were equivalent were not matching
+	 * this was because sometimes strings had same content,
+	 * but iterating through characters yielded different sequences.
+	 * this happened about half the time in my music, depended on file
+	 * this function is a hack to return homogenous strings in MediaMetaData objects.
+	 */
+	public String homogenizeString(String s) {
+		if (s != null && s.length() >= 2 && s.charAt(0) == 65533 && s.charAt(1) == 65533){
+			s = s.substring(2);
+	
+			String r = new String();
+			for (int i = 0; i < s.toCharArray().length; i += 2)
+				r += s.toCharArray()[i];
+			return r;
+		}
+		return s;
+	}
 	
 }
