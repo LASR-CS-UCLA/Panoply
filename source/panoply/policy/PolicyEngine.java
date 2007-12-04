@@ -89,7 +89,7 @@ public class PolicyEngine
             if(testing != null && testing.equals("yes"))
             {
                 DatabaseGenerator dg = new DatabaseGenerator();
-                dg.injectRandomDatabase(-1);
+                dg.runTests();
             }
         }
     }
@@ -792,6 +792,8 @@ public class PolicyEngine
            pred.equals("functor") ||
            pred.equals("predicate_property") ||
            pred.equals("term_variables") ||
+           pred.equals("findall") ||
+           pred.equals("bagof") ||
            pred.equals("abolish") ||
            pred.equals("assert") ||
            pred.equals("retract") ||
