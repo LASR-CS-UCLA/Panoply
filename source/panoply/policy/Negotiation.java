@@ -761,6 +761,7 @@ public class Negotiation extends Thread implements AnalyzerObject
         }
         if(added)
             return negTree;
+        boolean changed = false;
         for(int i=0;i<size;i++)
         {
             Vector v = (Vector) children.elementAt(i);
@@ -768,10 +769,17 @@ public class Negotiation extends Thread implements AnalyzerObject
             if(subtree != null)
             {
                 children.set(i,subtree);
+                changed = true;
                 break;
             }
         }
-        return negTree;
+        if(changed)
+        {
+            negTree.set(3,children);
+            return negTree;
+        }
+        else
+            return null;
     }
     
     Vector convertNegToPolicyTree(Vector tree)
@@ -789,7 +797,7 @@ public class Negotiation extends Thread implements AnalyzerObject
         {
             Vector cchild = (Vector) child.elementAt(i);
             String cpred = cchild.elementAt(2).toString();
-            if(i == 0)
+            if(policy.endsWith(":- "))
                 policy = policy + cpred;
             else
                 policy = policy + "," + cpred;
@@ -814,7 +822,7 @@ public class Negotiation extends Thread implements AnalyzerObject
             return;
         int id = (Integer) tree.elementAt(0);
         if(id < 0)
-            System.out.print("START");
+            System.out.print("START --> " + tree.elementAt(2));
         else
         {
             String entry = tree.elementAt(2).toString();
