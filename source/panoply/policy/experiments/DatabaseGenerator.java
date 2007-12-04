@@ -1,6 +1,7 @@
 package panoply.policy.experiments;
 
 import java.util.Random;
+import java.util.Vector;
 
 import panoply.policy.PolicyEngine;
 
@@ -17,9 +18,50 @@ public class DatabaseGenerator
 {
     static final int MAX_STRING_LENGTH = 10;
     static final int MAX_CONSTANT_LENGTH = 10;
+    objectPool pool;
+    
+    class objectPool
+    {
+        // All predicate names specified below will have associated arity in the following syntax:
+        // 'predName/Arity'; e.g., "possess/2"
+        String[] globalNames = {};
+        String[] requestNames = {"possess","action","accessInfo"};
+        String[] stateNames = {};
+        String[] queryNames = {};
+        String[] objectNames = {};
+        String[] actionNames = {};
+        String[] characteristicNames = {};
+        String[] constantNames = {};
+        
+        objectPool()
+        {
+        }
+    }
+    
+    class databaseParameters
+    {
+        int totalSize;
+        int localPolicies;
+        int globalPolicies;
+        int averagePolicyLength;
+        int requestPolicies;
+        int statePolicies;
+        int possessionPolicies;
+        int actionPolicies;
+        int infoPolicies;
+        
+        databaseParameters(int ts, int lp, int gp, int apl)
+        {
+            totalSize = ts;
+            localPolicies = lp;
+            globalPolicies = gp;
+            averagePolicyLength = apl;
+        }
+    }
     
     public DatabaseGenerator()
     {
+        pool = new objectPool();
     }
 
     public String randomPolicyStatement(int maxClauseBodySize, int maxPredicateArity)
@@ -322,6 +364,105 @@ public class DatabaseGenerator
         }
     }
     
+    /* Generate a set of 'size' integers whose average corresponds to the parameter 'average'
+     */
+    int[] generateRandomIntegerSet(int size, int average, int max)
+    {
+        Random r = new Random();
+        int[] partitions = new int[size-1];
+        int[] set = new int[size];
+        int curr = 0;
+        int total = average * size;
+        int left = total;
+        for(int i=0;i<size-1;i++)
+        {
+            int bound = max;
+            if(left < max)
+                bound = left;
+            partitions[i] = r.nextInt(bound) + curr;
+            set[i] = partitions[i] - curr;
+            curr = partitions[i];
+            left = left - set[i];
+        }
+        int rem = total - partitions[size-2];
+        if(rem > max)
+            set[size-1] = 0;
+        else
+        {
+            set[size-1] = rem;
+            return set;
+        }
+        while(rem > max)
+        {
+            // Distribute remaining numbers over the allocated numbers
+            for(int i=size-1;i>=0;i--)
+            {
+                if(set[i] == max)
+                    continue;
+                int part = r.nextInt(max-set[i]) + 1;
+                if(part > rem)
+                    part = rem;
+                set[i] = set[i] + part;
+                rem = rem - part;
+                if(rem <= 0)
+                    break;
+            }
+        }
+        return set;
+    }
+    
+    int[] generateSet(Random r, int size, double average, int max)
+    {
+        if(size <= 0)
+            return new int[0];
+        if(r == null)
+            r = new Random();
+        int[] set = new int[size];
+        if(average <= 0)
+        {
+            for(int i=0;i<size;i++)
+                set[i] = 0;
+            return set;
+        }
+        if(average >= max)
+        {
+            for(int i=0;i<size;i++)
+                set[i] = max;
+            return set;
+        }
+        if(size == 1)
+        {
+            set[0] = (int) average;
+            return set;
+        }
+        set[0] = r.nextInt(max+1);
+        double newavg = (size*average - set[0])/(size-1);
+        int[] rest = generateSet(r,size-1,newavg,max);
+        for(int i=1;i<size;i++)
+            set[i] = rest[i-1];
+        return set;
+    }
+    
+    int[] generateRandomSet(Random r, int size, double average, int max)
+    {
+        int[] set = generateSet(r,size,average,max);
+        // SHUFFLE the numbers around
+        if(r == null)
+            r = new Random();
+        Vector olds = new Vector(set.length,0);
+        Vector news = new Vector(set.length,0);
+        for(int i=0;i<size;i++)
+            olds.addElement(set[i]);
+        for(int i=0;i<size;i++)
+        {
+            int index = r.nextInt(olds.size());
+            news.addElement(olds.remove(index));
+        }
+        for(int i=0;i<size;i++)
+            set[i] = (Integer)news.elementAt(i);
+        return set;
+    }
+    
     /**
      * @param args
      * Design a database using a POOL of given policy types.
@@ -347,10 +488,22 @@ public class DatabaseGenerator
                 size = Integer.parseInt(args[1]);
             else
                 size = -1;
-            if(args[0].equals("0"))
+            //int[] set = dg.generateRandomSet(null,size,6,10);
+            int[] set = dg.generateRandomIntegerSet(size,10,20);
+            for(int i=0;i<size;i++)
+                System.out.print(set[i] + ",");
+            System.out.println();
+            /*if(args[0].equals("0"))
                 dg.testSize(size);
             else
-                dg.testPosition(size);
+                dg.testPosition(size);*/
         }
+    }
+
+    public void runTests()
+    {
+        //injectRandomDatabase(-1);
+        injectRandomDatabase("member",20);
+        (new Query("retract(member(M))")).oneSolution();
     }
 }
