@@ -84,10 +84,11 @@ public class MediaPrefs {
 		// these values are used to find averages over a genre and artist.
 		Vector<RatedField> artistCounts = new Vector<RatedField>();
 		Vector<RatedField> genreCounts = new Vector<RatedField>();
-		
+		if(Debug.on) Debug.println(moduleName,Debug.INFO,"addMedia: Begin");
 		for(String song : songs.keySet()) {
+			if(Debug.on) Debug.println(moduleName,Debug.INFO,"addMedia: " + song);
 			RatedContent rc = new RatedContent(song,0);
-			if(Debug.on) Debug.println(moduleName,Debug.INFO,"addMedia: processing " + song);
+			if(Debug.on) Debug.println(moduleName,Debug.INFO,"addMedia: creating MediaMetaData for " + song);
 			rc.content = new MediaMetaData(songs.get(song), true);
 			rc.content.filename = song; // we want rc.content.filename to be filename, not relative path
 			if(Debug.on) Debug.println(moduleName,Debug.INFO,"addMedia: MediaMetaData: " + rc.content.toString());
