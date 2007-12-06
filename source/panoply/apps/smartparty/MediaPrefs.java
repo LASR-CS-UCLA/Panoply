@@ -9,10 +9,12 @@ import java.util.Hashtable;
 import java.util.Vector;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.SortedVector;
+import panoply.utils.debug.Debug;
 import panoply.apps.smartparty.RatedContent;
 
 public class MediaPrefs {
 	
+	static String moduleName = "MediaPrefs"; 
 	SortedVector<RatedContent> prefs;
 	Vector<RatedField> genres;
 	Vector<RatedField> artists;
@@ -85,9 +87,10 @@ public class MediaPrefs {
 		
 		for(String song : songs.keySet()) {
 			RatedContent rc = new RatedContent(song,0);
+			if(Debug.on) Debug.println(moduleName,Debug.INFO,"addMedia: processing " + song);
 			rc.content = new MediaMetaData(songs.get(song), true);
 			rc.content.filename = song; // we want rc.content.filename to be filename, not relative path
-			System.out.println(rc.content.toString());
+			if(Debug.on) Debug.println(moduleName,Debug.INFO,"addMedia: MediaMetaData: " + rc.content.toString());
 			int i;
 			if(prefs.contains(rc)){
 				i = prefs.indexOf(rc);
@@ -98,17 +101,19 @@ public class MediaPrefs {
 			else {
 				prefs.insert(rc);
 				i = prefs.indexOf(rc);
-				System.out.println("Added " + rc);
+				if(Debug.on) Debug.println(moduleName,Debug.INFO,"addMedia: added RatedContent: " + rc);
 			}
 			
 			//Compute artist and genre running totals:
 			
+			if(Debug.on) Debug.println(moduleName,Debug.INFO,"addMedia: pulling artist, genre, rating fields for " + song);
 			// copy pertinent info.
 			String a = prefs.elementAt(i).content.artist;
 			String g = prefs.elementAt(i).content.genre;
 			double r = prefs.elementAt(i).rating;
 			
 			// if no artist in tag, skip.
+			if(Debug.on) Debug.println(moduleName,Debug.INFO,"addMedia: comparing " + a + " to known artists");
 			if (a != ""){
 				RatedField art = new RatedField(a, r);
 				if (artists.contains(art)){
@@ -124,6 +129,7 @@ public class MediaPrefs {
 				}
 			}
 			
+			if(Debug.on) Debug.println(moduleName,Debug.INFO,"addMedia: comparing " + g + " to known genres");
 			// if no genre in tag, skip.
 			if (g != "" && g != "Unknown"){
 				RatedField gen = new RatedField(g, r);
@@ -139,24 +145,28 @@ public class MediaPrefs {
 					genreCounts.add(new RatedField(g, 1));
 				}
 			}
+			if(Debug.on) Debug.println(moduleName,Debug.INFO,"addMedia: Done with " + song);
 		}
 		
+		if(Debug.on) Debug.println(moduleName,Debug.INFO,"addMedia: computing artist averages...");
 		// compute averages after adding all media present
 		for (RatedField r : artists){
 			int i = artists.indexOf(r);
 			r.value /= artistCounts.elementAt(i).value;
-			//System.out.println(r);
+			//if(Debug.on) Debug.println(moduleName,Debug.INFO,r);
 		}
-		
+		if(Debug.on) Debug.println(moduleName,Debug.INFO,"addMedia: computed artist averages!");
+		if(Debug.on) Debug.println(moduleName,Debug.INFO,"addMedia: computing genre averages...");
 		for (RatedField r : genres){
 			int i = genres.indexOf(r);
 			r.value /= genreCounts.elementAt(i).value;
-			//System.out.println(r);
+			//if(Debug.on) Debug.println(moduleName,Debug.INFO,r);
 		}
-		System.out.println("Known artists: " + artists.toString());
+		if(Debug.on) Debug.println(moduleName,Debug.INFO,"addMedia: computed genre averages!");
+		if(Debug.on) Debug.println(moduleName,Debug.INFO,"addMedia: Known artists: " + artists.toString());
 
-		System.out.println("Known genres: " + genres.toString());
-		
+		if(Debug.on) Debug.println(moduleName,Debug.INFO,"addMedia: Known genres: " + genres.toString());
+		if(Debug.on) Debug.println(moduleName,Debug.INFO,"addMedia: Done!");
 	}
 	
 	/*
