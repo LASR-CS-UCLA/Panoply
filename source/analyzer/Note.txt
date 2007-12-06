@@ -205,3 +205,4 @@ BUGS:
 	_ SphereApp send event to policy engine and it's hand, until forcing by running RamaApp
 	_ The song is picked, but nothing play because directory is appended into the filename, (preference file include the dir)
 	_ Firewall in Redhat will prevent connecting
+	_ addMedia got stuck if no jlid jar is declared
