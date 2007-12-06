@@ -241,7 +241,7 @@ public class CentralizedPolicyResolver
         }
         else if((statement = controller.policy(policy)) != null)
         {
-            String fst = controller.format(statement,localName);
+            String fst = controller.format(statement,"'" + localName + "'");
             if(peng.addStatement(fst))
             {
                 addRef = peng.getClauseRef(fst);
@@ -251,11 +251,15 @@ public class CentralizedPolicyResolver
         else
         {
             String polpred = peng.getPredName(policy);
-            addStmt = controller.format(controller.getStateFromRequest(polpred),localName);
-            if(peng.addStatement(addStmt))
+            String spolpred = controller.getStateFromRequest(polpred);
+            if(!spolpred.equals(polpred))
             {
-                addRef = peng.getClauseRef(addStmt);
-                policyMap.put(addRef,localName);
+                addStmt = controller.format(spolpred,"'" + localName + "'");
+                if(peng.addStatement(addStmt))
+                {
+                    addRef = peng.getClauseRef(addStmt);
+                    policyMap.put(addRef,localName);
+                }
             }
         }
         if(peng.addStatement(policy))
@@ -263,7 +267,7 @@ public class CentralizedPolicyResolver
             addRef = peng.getClauseRef(policy);
             policyMap.put(addRef,localName);
         }
-        System.out.println("Importing FACT: " + policy);
+        //System.out.println("Importing FACT: " + policy);
     }
     
     /* Eliminate every clause that is derived from a clause owned by the same entity.
@@ -329,7 +333,8 @@ public class CentralizedPolicyResolver
         String req = controller.format(request,"'" + negName + "'");
         Vector dtree = peng.getMinNegotiationTreeDepth("",req,localName,negName);
         dtree = compressDerivationTree(dtree);
-        int maxDepth = getDFSDepth(dtree);
+        int maxDepth = getDFSDepth((Vector) dtree.elementAt(1));
+        printTree(0,(Vector) dtree.elementAt(1));
         maxDepth = 2 * maxDepth + 1;    // Policy examination results in offer, plus termination step
         return maxDepth;
     }
@@ -404,6 +409,11 @@ public class CentralizedPolicyResolver
             //cpr.importPolicies(sp1,sp2,args[4]);
             //cpr.importPolicies(sp2,sp1,args[5]);
             String policyFile = "/home/vrama/Panoply_test/source/panoply/policy/database/policy.pl";
+            cpr.importPolicies(sp1,sp2,policyFile);
+            policyFile = "source/panoply/policy/database/policy.pl";
+            cpr.importPolicies(sp1,sp2,policyFile);
+            int dep = cpr.computeNegotiationSteps("member('" + sp2 + "')",sp1,sp2);
+            System.out.println("NEG TREE: " + dep);
             String query = "dhas(X)";
             //Vector treeDepth = cpr.peng.getMinDerivationTreeDepth(policyFile,query);
             Vector treeDepth = cpr.peng.getMinNegotiationTreeDepth(policyFile,query,sp1,sp2);
