@@ -1,6 +1,7 @@
 package panoply.policy.experiments;
 
 import java.util.Random;
+import java.util.StringTokenizer;
 import java.util.Vector;
 
 import panoply.policy.PolicyEngine;
@@ -16,6 +17,7 @@ import jpl.Util;
  */
 public class DatabaseGenerator
 {
+    static final int MAX_VAR_LENGTH = 5;
     static final int MAX_STRING_LENGTH = 10;
     static final int MAX_CONSTANT_LENGTH = 10;
     objectPool pool;
@@ -24,14 +26,52 @@ public class DatabaseGenerator
     {
         // All predicate names specified below will have associated arity in the following syntax:
         // 'predName/Arity'; e.g., "possess/2"
-        String[] globalNames = {};
-        String[] requestNames = {"possess","action","accessInfo"};
-        String[] stateNames = {};
+        String[] globalNames = {"sphere/1","localSphereID/1","negotiator/2"};
+        String[] requestNames = {"possess/2-3","action/2-5","accessInfo/2","obey/2","access/2-3"};
+        String[] stateNames = {"member/1"};
         String[] queryNames = {};
-        String[] objectNames = {};
-        String[] actionNames = {};
+        String[] objectNames = {"voucher/2-5","printer/2"};
+        String[] actionNames = {"run","closePort","prohibit","play"};
         String[] characteristicNames = {};
         String[] constantNames = {};
+        
+        String[] req(int num, String poolPredName, String vars[], String cons[])
+        {
+            boolean present = false;
+            int minArity = 0;
+            int maxArity = 0;
+            for(int i=0;i<requestNames.length;i++)
+            {
+                StringTokenizer st = new StringTokenizer(requestNames[i],"/-");
+                if(!st.hasMoreTokens())
+                    return new String[0];
+                String predName = st.nextToken();
+                if(!predName.equals(poolPredName))
+                    continue;
+                present = true;
+                if(st.hasMoreTokens())
+                {
+                    minArity = Integer.parseInt(st.nextToken());
+                    maxArity = minArity;
+                }
+                if(st.hasMoreTokens())
+                    maxArity = Integer.parseInt(st.nextToken());
+                break;
+            }
+            if(!present)
+                return null;
+            String preds[] = new String[num];
+            return preds;
+        }
+        
+        String[] instantiate(int num, String poolPredName, String vars[], String cons[])
+        {
+            String preds[];
+            preds = req(num,poolPredName,vars,cons);
+            if(preds != null)
+                return preds;
+            return preds;
+        }
         
         objectPool()
         {
@@ -130,6 +170,44 @@ public class DatabaseGenerator
         return s;
     }
     
+    public String[] randomPolicyStatements(String[] heads, String[] bodies, int numPols, int avgPolSize)
+    {
+        Vector strings = new Vector(0,1);
+        Random r = new Random();
+        int num = numPols/heads.length;
+        for(int i=0;i<heads.length;i++)
+        {
+            String head = heads[i];
+            int sizes[] = generateRandomIntegerSet(num,avgPolSize,10);
+            for(int j=0;j<num;j++)
+            {
+                int size = (sizes[j] > bodies.length ? bodies.length:sizes[j]);
+                String clause = head;
+                if(size > 0)
+                {
+                    clause = head + " :- ";
+                    Vector choices = new Vector(bodies.length,0);
+                    for(int k=0;k<bodies.length;k++)
+                        choices.addElement(bodies[k]);
+                    for(int k=0;k<size;k++)
+                    {
+                        int index = r.nextInt(choices.size());
+                        String bc = choices.remove(index).toString();
+                        if(k > 0)
+                            bc = " , " + bc;
+                        clause = clause + bc;
+                    }
+                }
+                strings.addElement(clause);
+            }
+        }
+        int siz = strings.size();
+        String s[] = new String[strings.size()];
+        for(int i=0;i<siz;i++)
+            s[i] = strings.elementAt(i).toString().trim();
+        return s;
+    }
+    
     public String randomPredicate(int maxPredicateArity)
     {
         Random r = new Random();
@@ -191,18 +269,100 @@ public class DatabaseGenerator
         return randomConstantName(MAX_STRING_LENGTH,1);
     }
     
+    
+    public String[] randomPredicates(String predNames[], int maxEach)
+    {
+        Random r = new Random();
+        int num = predNames.length;
+        int minArities[] = new int[num];
+        int maxArities[] = new int[num];
+        for(int i=0;i<num;i++)
+        {
+            StringTokenizer st = new StringTokenizer(predNames[i],"/-");
+            String name = st.nextToken();
+            minArities[i] = 0;
+            maxArities[i] = 0;
+            predNames[i] = name;
+            if(st.hasMoreTokens())
+            {
+                minArities[i] = Integer.parseInt(st.nextToken());
+                maxArities[i] = minArities[i];
+                if(st.hasMoreTokens())
+                    maxArities[i] = Integer.parseInt(st.nextToken());
+            }
+        }
+        Vector strings = new Vector(0,1);
+        for(int j=0;j<num;j++)
+        {
+            int max = r.nextInt(maxEach+1);
+            for(int k=0;k<max;k++)
+            {
+                int arity = minArities[j];
+                if(maxArities[j] > minArities[j])
+                    arity = r.nextInt(maxArities[j]-minArities[j]+1) + minArities[j];
+                String s = predNames[j];
+                Query test = new Query("catch(dynamic(" + s + "/" + arity + "),ErrorTrap,fail)");
+                if(!test.hasSolution())
+                    continue;
+                for(int i=0;i<arity;i++)
+                {
+                    double type = r.nextDouble();
+                    String term = "";
+                    if(type <= 0.5)
+                        term = randomVariableName();    // MAKE more deterministic
+                    else
+                        term = randomConstantName(MAX_STRING_LENGTH,2);     // MAKE more deterministic
+                    if(i == 0)
+                        s = s + "(" + term;
+                    else
+                        s = s + "," + term;
+                }
+                if(arity > 0)
+                    s = s + ")";
+                strings.addElement(s);
+            }
+        }
+        int siz = strings.size();
+        String[] ret = new String[siz];
+        for(int i=0;i<siz;i++)
+            ret[i] = strings.elementAt(i).toString().trim();
+        return ret;
+    }
+    
     public String randomVariableName()
     {
         // First character can be underscore or any capital letter
         Random r = new Random();
         int fChar = r.nextInt(27);
         char firstChar = (fChar == 0 ? '_':(char)(fChar + 64));
-        String randomConstant = randomConstantName(MAX_STRING_LENGTH,1);
+        String randomConstant = randomConstantName(MAX_VAR_LENGTH,1);
         if(randomConstant.startsWith("'"))
             randomConstant = randomConstant.substring(1);
         if(randomConstant.endsWith("'"))
             randomConstant = randomConstant.substring(0,randomConstant.length()-1);
-        return firstChar + randomConstant;
+        return (firstChar + randomConstant).trim();
+    }
+    
+    public String[] generateRandomVariableNames(int num)
+    {
+        String[] varNames = new String[num];
+        for(int i=0;i<num;i++)
+        {
+            while(true)
+            {
+                varNames[i] = randomVariableName();
+                boolean duplicate = false;
+                for(int j=0;j<i;j++)
+                    if(varNames[j].equals(varNames[i]))
+                    {
+                        duplicate = true;
+                        break;
+                    }
+                if(!duplicate)
+                    break;
+            }
+        }
+        return varNames;
     }
     
     public String randomConstantName(int maxLength, int constraint)
@@ -462,6 +622,45 @@ public class DatabaseGenerator
             set[i] = (Integer)news.elementAt(i);
         return set;
     }
+
+    public void runTests()
+    {
+        // COMPLETELY RANDOM SET OF PREDICATES
+        //injectRandomDatabase(-1);
+        
+        // ADD 'member' predicates except completely trivial ones
+        //injectRandomDatabase("member",20);
+        //(new Query("retract(member(M))")).oneSolution();
+        
+        int numVars = 30;
+        int averagePolicySize = 5;  // Includes 0
+        int maxPolicySize = 10;
+        int dbSize = 50;
+        
+        // CREATE a POOL of objects and resources we know about
+        objectPool oPool = new objectPool();
+        // FIRST, generate a set of variables representing the things we care about, like sphere names,
+        //     object names (voucher names, printer types, protocol names, version names, etc.)
+        String varNames[] = generateRandomVariableNames(numVars);
+        // SECOND, generate constants corresponding to each of the above
+        // ADD predicates that establish relationships between these objects
+        // ADD dummy predicates that specify dummy characteristics of these objects (including arithmetic
+        //     connectives like =,<, etc. for integer arguments)
+        String[] groundPredicates = randomPredicates(oPool.objectNames,5);
+        for(int i=0;i<groundPredicates.length;i++)
+            System.out.println(groundPredicates[i]);
+        // ADD a set of policies that govern possessions of these objects, i.e., who can access these,
+        //     and to what extent
+        // Likewise, generate set of actions.
+        // For every predicate, use only a combination of constants and variables generated above
+        String[] requestPredicates = randomPredicates(oPool.requestNames,dbSize/oPool.requestNames.length);
+        String[] requestPolicies = randomPolicyStatements(requestPredicates,groundPredicates,dbSize,averagePolicySize);
+        for(int i=0;i<groundPredicates.length;i++)
+            System.out.println(requestPolicies[i]);
+        // For each designated predicate (that we know about and handle in a specific way), assign suitable
+        //     variables and constants to each argument at the right positions.
+        // For each clause, only choose predicates drawn from the above generated ones.
+    }
     
     /**
      * @param args
@@ -498,12 +697,6 @@ public class DatabaseGenerator
             else
                 dg.testPosition(size);*/
         }
-    }
-
-    public void runTests()
-    {
-        //injectRandomDatabase(-1);
-        injectRandomDatabase("member",20);
-        (new Query("retract(member(M))")).oneSolution();
+        dg.runTests();
     }
 }
