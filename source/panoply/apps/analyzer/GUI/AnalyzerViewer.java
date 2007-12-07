@@ -411,6 +411,8 @@ public class AnalyzerViewer extends JFrame {
 			printlnStatus("Received transition from Argo " + trans.getName());
 			selectedEventPanel.newTransitionSelected(trans);
 		}		
+		toFront();
+		requestFocus();
 	}
 	
 	/**
