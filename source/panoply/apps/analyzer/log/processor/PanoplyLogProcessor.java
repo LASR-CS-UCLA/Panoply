@@ -728,42 +728,6 @@ public class PanoplyLogProcessor extends LogProcessor {
 	}
 	*/
 	
-	/**
-	 * Check if the events (between execution & definition) are the same 
-	 * (by comparing the values of the attributes)
-	 * 
-	 * @param anaevent	:		event from execution history
-	 * @param transition:		event from definition
-	 * @return			: 		true if the same 
-	 */
-	public static boolean isSameEvent(AnalyzerEvent anaevent, Transition transition){
-		if ((anaevent == null) || (transition==null)) return false;
-		
-		// extract the defAnalyzerEvent from the transition
-		DefAnalyzerEvent defanaevent = XMIImporter.getDefAnalyzerEvent(transition);
-		if (defanaevent==null) return false;
-		// extract all the parameters
-		List<Parameter> paramList = defanaevent.getParameter();
-		
-		Iterator iterator = paramList.iterator();
-    	while (iterator.hasNext()) {
-    		Parameter param = (Parameter) iterator.next();
-    		String paramname = param.getName();
-    		if (paramname.equals(PROTOTYPE_ID_PARAM)) continue;
-    		Expression paramvalueexp = param.getDefaultValue(); 
-    		if (paramvalueexp!=null){
-    			String paramvaluestr = paramvalueexp.getBody();
-    			if (paramvaluestr!=null){
-    				paramvaluestr = paramvaluestr.trim();
-    				if (paramvaluestr.length()==0) continue;
-    				String componentvalue = anaevent.getComponentValueByName(paramname);
-    				if (!paramvaluestr.equals(componentvalue)) return false;
-    			}
-    		}
-    	}
-    	return true;
-	}
-	
 	public static Vector<AnalyzerEvent> getSameLevelDirectPostCondEvent(AnalyzerEvent anaevent){
 		Vector<AnalyzerEvent> sameleveldirectpostcondevent = new Vector<AnalyzerEvent>();
 		Vector<AnalyzerConditionWrapperObject> directpostcondwrapperlst =
@@ -807,12 +771,58 @@ public class PanoplyLogProcessor extends LogProcessor {
 		}
 	}
 	
+	/**
+	 * Check if the events (between execution & definition) are the same 
+	 * (by comparing the values of the attributes) - Partial Match
+	 * 
+	 * @param anaevent	:		event from execution history
+	 * @param transition:		event from definition
+	 * @return			: 		true if the same 
+	 */
+	public static boolean isSameEvent(AnalyzerEvent anaevent, Transition transition){
+		if ((anaevent == null) || (transition==null)) return false;
+		
+		// extract the defAnalyzerEvent from the transition
+		DefAnalyzerEvent defanaevent = XMIImporter.getDefAnalyzerEvent(transition);
+		if (defanaevent==null) return false;
+		// extract all the parameters
+		List<Parameter> paramList = defanaevent.getParameter();
+		
+		Iterator iterator = paramList.iterator();
+    	while (iterator.hasNext()) {
+    		Parameter param = (Parameter) iterator.next();
+    		String paramname = param.getName();
+    		if (paramname.equals(PROTOTYPE_ID_PARAM)) continue;
+    		Expression paramvalueexp = param.getDefaultValue(); 
+    		if (paramvalueexp!=null){
+    			String paramvaluestr = paramvalueexp.getBody();
+    			if (paramvaluestr!=null){
+    				paramvaluestr = paramvaluestr.trim();
+    				if (paramvaluestr.length()==0) continue;
+    				String componentvalue = anaevent.getComponentValueByName(paramname);
+    				if (!paramvaluestr.equals(componentvalue)) return false;
+    			}
+    		}
+    	}
+    	return true;
+	}
+	
+	/**
+	 * This check if an anaevent is fully matched with the protocol by recursively
+	 * check matched for all post conditions (execution vs. protocol)
+	 * 
+	 * @param anaevent
+	 * @param transition
+	 * @return
+	 */
 	public static boolean isFullyMatchedEvent(AnalyzerEvent anaevent, Transition transition){
 		// make sure all event attributes are similar
 		if (!isSameEvent(anaevent, transition)) return false;
 		
+		/*
 		System.out.println("Find partial match for " + anaevent.getDisplayTitle());
 		XMIImporter.printAnalyzerEvent((DefAnalyzerEvent) transition.getTrigger());
+		*/
 		
 		// check if any post condition for the prototype
 		StateVertex outvertex = transition.getTarget();
