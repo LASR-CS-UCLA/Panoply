@@ -3,6 +3,7 @@ package panoply.apps.analyzer;
 import java.io.*;
 import java.net.Socket;
 
+import analyzer.protocoldef.UICommand;
 import panoply.apps.analyzer.GUI.AnalyzerViewer;
 
 /**
@@ -99,9 +100,9 @@ public class ArgoClient implements Runnable{
 	
 	public void readCommands(){
 		while (true){
-			String str;
+			UICommand uicmd;
 			try{
-				str = (String) ois.readObject();
+				uicmd = (UICommand) ois.readObject();
 			} catch (ClassNotFoundException e){
 				System.out.println(ModuleName + " - " + e);
 				continue;	// ignore it				
@@ -113,11 +114,11 @@ public class ArgoClient implements Runnable{
 				break;								
 			}
 			
-			System.out.println(ModuleName + " - Receiving from Argo " + str);
+			System.out.println(ModuleName + " - Receiving from Argo " + uicmd);
 			if (analyzerViewerInstance==null){
 				System.out.println(ModuleName + " - analyzerviewer is NULL");
 			} else{
-				analyzerViewerInstance.processCommandFromArgo(str);
+				analyzerViewerInstance.commandByArgo(uicmd);
 			}
 			
 	        
@@ -127,4 +128,18 @@ public class ArgoClient implements Runnable{
 			}      
 		}	// while
 	}	// readCommand
+	
+	public void sendCommand(Object command){
+		if (!isConnected()){
+			System.out.println("Not connected to argo yet");
+			return;
+		}
+		
+		try{
+			oos.writeObject(command);
+			System.out.println(ModuleName + " - Sent to Argo: " + command);
+		} catch (IOException e){
+			System.out.println(ModuleName + " - " + e);
+		}	
+	}
 }

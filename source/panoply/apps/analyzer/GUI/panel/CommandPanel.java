@@ -12,6 +12,7 @@ public class CommandPanel extends JPanel implements ActionListener{
 	JButton traceAllButton = null;
 	JButton loadSpecButton = null;
 	JButton addLogButton = null;
+	JButton switchToArgoButton = null;
 	
 	static int firstX = 10;
 	static int firstY = 20;
@@ -52,6 +53,15 @@ public class CommandPanel extends JPanel implements ActionListener{
 		addLogButton.setBounds(loadSpecButton.getX() + loadSpecButton.getWidth() + spaceBetweenButton, firstY, buttonW + 20, buttonH);
 		add(addLogButton);
 		
+		switchToArgoButton = new JButton("Argo");
+		switchToArgoButton.setActionCommand(Constant.SWITCH_TO_ARGO);
+		switchToArgoButton.setVerticalTextPosition(AbstractButton.BOTTOM);
+		switchToArgoButton.setHorizontalTextPosition(AbstractButton.CENTER);    
+		switchToArgoButton.addActionListener(this);
+		switchToArgoButton.setToolTipText("Switch to Argo");
+		switchToArgoButton.setBounds(addLogButton.getX() + addLogButton.getWidth() + spaceBetweenButton, firstY, buttonW + 20, buttonH);
+		add(switchToArgoButton);
+		
 	}
 	
 	/* (non-Javadoc)
@@ -70,6 +80,8 @@ public class CommandPanel extends JPanel implements ActionListener{
 			parentDialog.loadSpecFile();
 		} else if (Constant.ADD_LOG_CMD.equals(e.getActionCommand())){
 			parentDialog.addLog();
+		} else if (Constant.SWITCH_TO_ARGO.equals(e.getActionCommand())){
+			parentDialog.commandToArgoAppToFront();
 		}
 		
 		// normal cursor

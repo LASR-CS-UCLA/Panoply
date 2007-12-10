@@ -11,9 +11,9 @@ import analyzer.event.*;
  *
  */
 public class EventDetailPanel extends JPanel{
-	int[] eventComponentIndices;
-	JLabel[] eventTagLabels;
-	JTextField []eventFields;
+	public int[] eventComponentIndices;
+	public JLabel[] eventTagLabels;
+	public JTextField []eventFields;
 	
 	
 	Vector<JLabel> dynLabels = new Vector<JLabel>();

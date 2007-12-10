@@ -7,6 +7,7 @@ import analyzer.event.AnalyzerEventMask;
 import panoply.apps.analyzer.event.*;
 import panoply.apps.analyzer.GUI.AnalyzerViewer;
 import panoply.apps.analyzer.GUI.panel.eventdetail.SearchEventDetailPanel;
+import panoply.apps.analyzer.GUI.panel.eventdetail.ViewEventDetailPanel;
 
 
 public class SearchPanel extends JPanel implements ActionListener{
@@ -23,6 +24,7 @@ public class SearchPanel extends JPanel implements ActionListener{
 	JButton dropEventButton = null;
 	JButton undropEventButton = null;
 	JButton viewProtocolButton = null;
+	JButton copyButton = null;
 	
 	SearchEventDetailPanel eventMaskPanel;
 	
@@ -45,6 +47,7 @@ public class SearchPanel extends JPanel implements ActionListener{
 	static final String DROP_EVENT_CMD = "DROPEVTCMD";
 	static final String UNDROP_EVENT_CMD = "UNDROPEVTCMD";
 	static final String VIEW_PROTOCOL_CMD = "VIEWPROTOCMD";
+	static final String COPY_CMD = "COPYCMD";
 	
 	
 	public SearchPanel(AnalyzerViewer parentdialog){
@@ -154,6 +157,17 @@ public class SearchPanel extends JPanel implements ActionListener{
 				undropEventButton.getY() + undropEventButton.getHeight() + spaceBetweenLine, 
 				buttonW, buttonH);
 		add(viewProtocolButton);
+		
+		copyButton = new JButton("Copy");
+		copyButton.setActionCommand(COPY_CMD);
+		copyButton.setVerticalTextPosition(AbstractButton.BOTTOM);
+		copyButton.setHorizontalTextPosition(AbstractButton.CENTER);    
+		copyButton.addActionListener(this);
+		copyButton.setToolTipText("Copy from below");
+		copyButton.setBounds(secondX,
+				viewProtocolButton.getY() + viewProtocolButton.getHeight() + spaceBetweenLine, 
+				buttonW, buttonH);
+		add(copyButton);
     			
 		eventMaskPanel = new SearchEventDetailPanel(500, 300);
        
@@ -229,9 +243,20 @@ public class SearchPanel extends JPanel implements ActionListener{
 			parentDialog.printlnStatus("Done");			
 		} else if (VIEW_PROTOCOL_CMD.equals(e.getActionCommand())){
 			parentDialog.displayAllTransitions();
+		} else if (COPY_CMD.equals(e.getActionCommand())){
+			copyEventDetail();
 		}
 		
 		// normal cursor
 		setCursor(oldCursor);
+	}
+	
+	public void copyEventDetail(){
+		ViewEventDetailPanel viewevtpnl = parentDialog.getSelectedEventPanel().getViewEventDetailPanel();
+		
+
+		for (int i=0; i<viewevtpnl.eventTagLabels.length; i++){	
+			setEventDetail(viewevtpnl.eventComponentIndices[i], viewevtpnl.eventFields[i].getText());
+		}
 	}
 }

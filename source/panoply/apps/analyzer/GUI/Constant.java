@@ -9,6 +9,7 @@ public final class Constant {
 	public static final String TRACE_ALL_EVENT_CMD = "TraceAllEvent";
 	public static final String LOAD_SPEC_CMD = "LoadSpec";
 	public static final String ADD_LOG_CMD = "AddLog";
+	public static final String SWITCH_TO_ARGO = "SwitchArgo";
 	
 	public static final String TRACE_EVENT_CMD = "TraceEvent";
 	public static final String VIEW_EVENT_COND_HIERACHY_CMD= "ViewEvtCondHier";

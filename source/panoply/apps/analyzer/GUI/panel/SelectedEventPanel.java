@@ -123,6 +123,10 @@ public class SelectedEventPanel extends JPanel implements ActionListener{
                 */
 		add(scrollPane);
 	}
+	
+	public ViewEventDetailPanel getViewEventDetailPanel(){
+		return viewEventDetailPanel;
+	}
 
 	/**
 	 * Update the GUI components to display the newly selected event info
@@ -168,7 +172,7 @@ public class SelectedEventPanel extends JPanel implements ActionListener{
 		} else if (STACK_TRACE_CMD.equals(e.getActionCommand())){
 			parentDialog.findStackTraceForSelectedEvent(selectedAnalyzerEvent);
 		} else if (PROTOTYPE_CMD.equals(e.getActionCommand())){
-			parentDialog.showPrototypeForSelectedEvent(selectedAnalyzerEvent);
+			parentDialog.commandToArgoShowTransition(selectedAnalyzerEvent);
 		}
 		// normal cursor
 		setCursor(oldCursor);

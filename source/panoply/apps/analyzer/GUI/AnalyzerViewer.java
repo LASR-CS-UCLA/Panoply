@@ -14,6 +14,7 @@ import analyzer.event.*;
 import analyzer.log.io.*;
 import analyzer.log.processor.*;
 import analyzer.log.StackTraceWrapper;
+import analyzer.protocoldef.UICommand;
 import analyzer.protocoldef.XMIImporter;
 import analyzer.utils.*;
 
@@ -159,6 +160,10 @@ public class AnalyzerViewer extends JFrame {
 	
 	public SearchPanel getSearchPanel(){
 		return searchPanel;
+	}
+	
+	public SelectedEventPanel getSelectedEventPanel(){
+		return selectedEventPanel;
 	}
 
 	/**
@@ -359,62 +364,6 @@ public class AnalyzerViewer extends JFrame {
 		printlnStatus("** Stack trace end *** \n");
 	}
 	
-	public void showPrototypeForSelectedEvent(AnalyzerEvent selectedAnalyzerEvent){
-		if (argoClient==null){
-			printlnStatus("ArgoClient is not setup yet");
-			return;			
-		}
-		
-		if (selectedAnalyzerEvent==null){
-			printlnStatus("Please select an event first");
-			return;
-		}
-		
-		Transition transition = 
-			(Transition) selectedAnalyzerEvent.getMatchedDefinitionEvent();
-		if (transition==null){
-			printlnStatus("This event doesn't have a matching prototype transition");
-			return;
-		}
-		
-		Parameter param = XMIImporter.getParameter((DefAnalyzerEvent)transition.getTrigger(), PanoplyLogProcessor.PROTOTYPE_ID_PARAM);
-		
-		// check if we are connected to Argo
-		if (!argoClient.isConnected()){
-			printlnStatus("Not connected to argo yet");
-			return;
-		}
-		
-		ObjectOutputStream oos = argoClient.getObjectOutputStream();
-		try{
-			oos.writeObject(param.getDefaultValue().getBody());
-			printlnStatus("Sent to Argo: " + param.getDefaultValue().getBody());
-		} catch (IOException e){
-			System.out.println(e);
-		}		
-	}
-	
-	public void processCommandFromArgo(String cmd){
-    	if (cmd==null) return;
-
-		Collection<StateMachine> statemachinediagramlst = 
-			xmiImporter.getAllStateMachineDiagrams(xmiModelCollection);
-		
-		Transition trans = XMIImporter.findTransitionByParamFromStateMachineList(statemachinediagramlst,
-				PanoplyLogProcessor.PROTOTYPE_ID_PARAM,
-				cmd);
-		
-		if (trans==null){
-			printlnStatus("Can not find a transition that matches the request");
-			return;
-		} else{
-			printlnStatus("Received transition from Argo " + trans.getName());
-			selectedEventPanel.newTransitionSelected(trans);
-		}		
-		toFront();
-		requestFocus();
-	}
-	
 	/**
 	 * Trace and establish all link for pre/post conditions for all events
 	 * 
@@ -456,5 +405,94 @@ public class AnalyzerViewer extends JFrame {
 				PanoplyPreferenceTag.COLLECTED_LOG_DIR_STRING,
 				PanoplyPreferenceTag.DEFAULT_LOG_ANALYZER_DIR);
 		logViewerFrame.setLogDirName(defaultLogDirName);
+	}
+	
+	public void commandToArgoAppToFront(){
+		if (argoClient==null){
+			printlnStatus("ArgoClient is not setup yet");
+			return;			
+		}
+		
+		UICommand uicmd = new UICommand(UICommand.APP_TO_FRONT, null);
+		argoClient.sendCommand(uicmd);		
+	}
+	
+	public void commandToArgoShowTransition(AnalyzerEvent selectedAnalyzerEvent){
+		if (argoClient==null){
+			printlnStatus("ArgoClient is not setup yet");
+			return;			
+		}
+		
+		if (selectedAnalyzerEvent==null){
+			printlnStatus("Please select an event first");
+			return;
+		}
+		
+		Transition transition = 
+			(Transition) selectedAnalyzerEvent.getMatchedDefinitionEvent();
+		if (transition==null){
+			printlnStatus("This event doesn't have a matching prototype transition");
+			return;
+		}
+		
+		Parameter param = XMIImporter.getParameter((DefAnalyzerEvent)transition.getTrigger(), PanoplyLogProcessor.PROTOTYPE_ID_PARAM);
+		
+		/*
+		ObjectOutputStream oos = argoClient.getObjectOutputStream();
+		try{
+			String transID = param.getDefaultValue().getBody();
+			UICommand uicmd = new UICommand(UICommand.SHOW_TRANSITION_EVENT,
+					transID);
+			oos.writeObject(transID);
+			printlnStatus("Sent to Argo: " + uicmd.toString());
+		} catch (IOException e){
+			System.out.println(e);
+		}
+		*/
+		
+		String transID = param.getDefaultValue().getBody();
+		UICommand uicmd = new UICommand(UICommand.SHOW_TRANSITION_EVENT,
+				transID);
+		argoClient.sendCommand(uicmd);
+	}
+	
+	public void commandByArgo(UICommand uicmd){
+    	if (uicmd==null) return;
+    	
+    	if (uicmd.checkCommand(UICommand.SHOW_TRANSITION_EVENT)){
+    		commandByArgoShowTransition(uicmd);
+    		toFront();
+    		requestFocus();
+    	} else if (uicmd.checkCommand(UICommand.APP_TO_FRONT)){
+    		commandByArgoAppToFront(uicmd);
+    	}
+	}
+	
+	public void commandByArgoShowTransition(UICommand uicmd){
+		Object attch = uicmd.getAttachment();
+		if (attch == null){
+			printlnStatus("Received NULL attachment from Argo");
+			return;
+		}
+		
+		Collection<StateMachine> statemachinediagramlst = 
+			xmiImporter.getAllStateMachineDiagrams(xmiModelCollection);
+		
+		Transition trans = XMIImporter.findTransitionByParamFromStateMachineList(statemachinediagramlst,
+				PanoplyLogProcessor.PROTOTYPE_ID_PARAM,
+				attch.toString());
+		
+		if (trans==null){
+			printlnStatus("Can not find a transition that matches the request");
+			return;
+		} else{
+			printlnStatus("Received transition from Argo " + trans.getName());
+			selectedEventPanel.newTransitionSelected(trans);
+		}		
+	}
+	
+	public void commandByArgoAppToFront(UICommand uicmd){
+		toFront();
+		requestFocus();
 	}
 }
