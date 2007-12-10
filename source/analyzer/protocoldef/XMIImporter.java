@@ -290,29 +290,22 @@ public class XMIImporter {
     	}
     }
     
-    public static Parameter getParameter(DefAnalyzerEvent anaevent, String paramName){
-    	if (paramName==null) return null;
-    	Iterator iterator = anaevent.getParameter().iterator();
-    	while (iterator.hasNext()) {
-    		Parameter param = (Parameter) iterator.next();
-    		if (paramName.equals(param.getName())) return param;
-    	}
-    	return null;
-    }
-    
     /**
-     * Extract the DefAnalyzerEvent from a transition
+     * Get a list of state machines in a model list
      * 
-     * @param transition:	the transition contains the analyzer event
-     * @return			: 	the DefAnalyzerEvent or null if not found
+     * @param modellist
+     * @return Collection of StateMachine contained in the models
      */
-    public static DefAnalyzerEvent getDefAnalyzerEvent(Transition transition){
-		Event trigger = transition.getTrigger();
-		if (trigger instanceof DefAnalyzerEvent){
-			DefAnalyzerEvent defanaevent = (DefAnalyzerEvent) trigger;
-			return defanaevent;
-		} 
-		return null;
+    public Collection<StateMachine> getAllStateMachineDiagrams(Collection modellist){
+		if (modellist==null) return null;    	
+		Collection statediagrams = new ArrayList();
+		Iterator iterator =  modellist.iterator();
+		while (iterator.hasNext()) {
+			Model model = (Model) iterator.next();
+			statediagrams.addAll(OMGMetaType.getAllModelElementsOfKind(
+					getModelPackage(), getUmlPackage(), model,OMGMetaType.StateMachine));			
+		}
+		return statediagrams;
     }
     
     /**
@@ -378,6 +371,20 @@ public class XMIImporter {
     	else return false;
     }
     
+    /*
+    public static Collection<Collection> getPostTransitionsOf(Transition transition){
+
+		StateVertex outvertex = transition.getTarget();
+		if (outvertex==null) return null;
+		
+		
+		Collection<Transition> outtransitionlst = outvertex.getOutgoing();
+		if ((outtransitionlst==null) || (outtransitionlst.size()<=0)) return true;
+		
+    	return null;
+    }
+    */
+    
     /**
      * Find all source events (events that do not have any precondition) from
      * a list of transitions
@@ -405,21 +412,28 @@ public class XMIImporter {
     }
     
     /**
-     * Get a list of state machines in a model list
+     * Extract the DefAnalyzerEvent from a transition
      * 
-     * @param modellist
-     * @return Collection of StateMachine contained in the models
+     * @param transition:	the transition contains the analyzer event
+     * @return			: 	the DefAnalyzerEvent or null if not found
      */
-    public Collection<StateMachine> getAllStateMachineDiagrams(Collection modellist){
-		if (modellist==null) return null;    	
-		Collection statediagrams = new ArrayList();
-		Iterator iterator =  modellist.iterator();
-		while (iterator.hasNext()) {
-			Model model = (Model) iterator.next();
-			statediagrams.addAll(OMGMetaType.getAllModelElementsOfKind(
-					getModelPackage(), getUmlPackage(), model,OMGMetaType.StateMachine));			
-		}
-		return statediagrams;
+    public static DefAnalyzerEvent getDefAnalyzerEvent(Transition transition){
+		Event trigger = transition.getTrigger();
+		if (trigger instanceof DefAnalyzerEvent){
+			DefAnalyzerEvent defanaevent = (DefAnalyzerEvent) trigger;
+			return defanaevent;
+		} 
+		return null;
+    }
+    
+    public static Parameter getParameter(DefAnalyzerEvent anaevent, String paramName){
+    	if (paramName==null) return null;
+    	Iterator iterator = anaevent.getParameter().iterator();
+    	while (iterator.hasNext()) {
+    		Parameter param = (Parameter) iterator.next();
+    		if (paramName.equals(param.getName())) return param;
+    	}
+    	return null;
     }
 
     /**

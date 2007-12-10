@@ -810,19 +810,20 @@ public class PanoplyLogProcessor extends LogProcessor {
 	/**
 	 * This check if an anaevent is fully matched with the protocol by recursively
 	 * check matched for all post conditions (execution vs. protocol)
+	 * Support AND only
 	 * 
 	 * @param anaevent
 	 * @param transition
 	 * @return
-	 */
-	public static boolean isFullyMatchedEvent(AnalyzerEvent anaevent, Transition transition){
+	 */	
+	public static boolean isFullyMatchedEventAND(AnalyzerEvent anaevent, Transition transition){
 		// make sure all event attributes are similar
 		if (!isSameEvent(anaevent, transition)) return false;
 		
-		/*
-		System.out.println("Find partial match for " + anaevent.getDisplayTitle());
-		XMIImporter.printAnalyzerEvent((DefAnalyzerEvent) transition.getTrigger());
-		*/
+		
+		// System.out.println("Find partial match for " + anaevent.getDisplayTitle());
+		// XMIImporter.printAnalyzerEvent((DefAnalyzerEvent) transition.getTrigger());
+		
 		
 		// check if any post condition for the prototype
 		StateVertex outvertex = transition.getTarget();
@@ -853,6 +854,56 @@ public class PanoplyLogProcessor extends LogProcessor {
 		}
 		return true;
 	}
+	
+	/**
+	 * This check if an anaevent is fully matched with the protocol by recursively
+	 * check matched for all post conditions (execution vs. protocol)
+	 * Support AND and OR
+	 * 
+	 * @param anaevent
+	 * @param transition
+	 * @return
+	 */
+	public static boolean isFullyMatchedEvent(AnalyzerEvent anaevent, Transition transition){
+		// make sure all event attributes are similar
+		if (!isSameEvent(anaevent, transition)) return false;
+		
+		
+		// System.out.println("Find partial match for " + anaevent.getDisplayTitle());
+		// XMIImporter.printAnalyzerEvent((DefAnalyzerEvent) transition.getTrigger());
+		
+		
+		// check if any post condition for the prototype
+		StateVertex outvertex = transition.getTarget();
+		if (outvertex==null) return true;
+		Collection<Transition> outtransitionlst = outvertex.getOutgoing();
+		if ((outtransitionlst==null) || (outtransitionlst.size()<=0)) return true;
+		
+		
+		// get all post cond event of anaevent
+		Vector<AnalyzerEvent> allindirectpostcondevent = getAllIndirectPostCondEvent(anaevent);
+		if (allindirectpostcondevent==null) return false;
+				
+		Iterator iter = outtransitionlst.iterator();
+		while (iter.hasNext()){
+			Transition outtransition = (Transition) iter.next();
+			boolean matchnexttrans = false;
+			for (int i=0; i<allindirectpostcondevent.size(); i++){
+				if (isFullyMatchedEvent(allindirectpostcondevent.get(i), outtransition)){
+					matchnexttrans = true;
+					break;
+				}
+			}
+			
+			if (!matchnexttrans){
+				System.out.println("Failed to match for ");
+				XMIImporter.printCollection(outtransition.getTrigger().getParameter());
+				return false; // can't find any exec match that trans				
+			}
+		}
+		return true;
+	}
+	
 	
 	public static boolean doMatch(AnalyzerEvent anaevent, Transition transition){		
 		// make sure the 2 not matched before
@@ -963,13 +1014,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 			AnalyzerEvent anaevent = sourceEventLst.get(i);
 			Iterator iter = sourceTransitionLst.iterator();
 			while (iter.hasNext()){
-				Transition transition = (Transition) iter.next();				
-				/*
-				if (isFullyMatchedEvent(anaevent, transition)){
-					System.out.println("Find matching between " + anaevent + " and " + transition);
-					matchedEventList.add(anaevent);
-				}
-				*/
+				Transition transition = (Transition) iter.next();	
 				if (doMatch(anaevent, transition)){
 					// System.out.println("Find matching between " + anaevent + " and " + transition);
 					matchedEventList.add(anaevent);
