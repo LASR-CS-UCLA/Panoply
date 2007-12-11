@@ -461,8 +461,7 @@ public class AnalyzerViewer extends JFrame {
     	
     	if (uicmd.checkCommand(UICommand.SHOW_TRANSITION_EVENT)){
     		commandByArgoShowTransition(uicmd);
-    		toFront();
-    		requestFocus();
+    		commandByArgoAppToFront(uicmd);
     	} else if (uicmd.checkCommand(UICommand.APP_TO_FRONT)){
     		commandByArgoAppToFront(uicmd);
     	}
@@ -492,7 +491,8 @@ public class AnalyzerViewer extends JFrame {
 	}
 	
 	public void commandByArgoAppToFront(UICommand uicmd){
+		setVisible(false);
+		setVisible(true);
 		toFront();
-		requestFocus();
 	}
 }
