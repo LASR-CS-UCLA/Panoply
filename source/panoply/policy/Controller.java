@@ -67,12 +67,40 @@ public class Controller extends DefaultStatelessAnalyzerObject
     String failureMessage = "";  // Use quotation marks around it when calling a Query
     boolean proofFirstPassFailed;
     NegotiationMessage pendingPoliciesMessage;
+    NegotiationMessage pendingRequestsMessage;
     
 	static int reqCount;
     static int offCount;
 	static final int MADE = 0;
 	static final int RECV = 1;
 
+    public Controller(PolicyEngine peHandle)
+    throws Exception
+    {
+        pEngine = peHandle;
+        requestsMade = new Hashtable();
+        requestsRecv = new Hashtable();
+        reqMadeStatus = new Hashtable();
+        reqRecvStatus = new Hashtable();
+        assocMadeRecv = new Hashtable();
+        assocRecvMade = new Hashtable();
+        backupReqRecv = new Hashtable();
+        alternativeRequests = new Hashtable();
+        alternativeOffers = new Hashtable();
+        alternativePolicies = new Hashtable();
+        if(grantedOffers == null)
+            grantedOffers = new Hashtable();
+        if(receivedOffers == null)
+            receivedOffers = new Hashtable();
+        reqDeclineMesg = new Hashtable();
+        policyRequest = new Hashtable();
+        reqCount = Constants.startUniqueRequestIDCount;
+        offCount = Constants.startUniqueOfferIDCount;
+        success = false;
+        negForMember = false;
+        failureMessage = "";
+    }
+    
 	public Controller(String parentName, String sphereName, PolicyEngine peHandle)
     throws Exception
 	{
@@ -1056,6 +1084,14 @@ public class Controller extends DefaultStatelessAnalyzerObject
         return req;
     }
     
+    public String getRequestFromState(String state)
+    {
+        QueryResult stateQuery = pEngine.queryResult("","stateToRequest((" + state + "),Req)");
+        if(stateQuery.count > 0)
+            return stateQuery.result[0].get("Req").toString();
+        return state;
+    }
+    
 	private boolean privacyReq()	// For now, just a hack and a placeholder for real logic
 	{
 		return true;
@@ -1810,48 +1846,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
 							st = generateRequests(reqStr, ht, supq, reply.getDst(), ids[i]);
 					}
 					if(st.size() == 0)
-					{
-                        Vector pols = (Vector) policyRequest.remove(Integer.toString(ids[i]));
-                        if(pols == null || pols.size() == 0)
-                        {
-    						setReqStatus(ids[i],"false",RECV);
-                            String s = getStoredRequest(ids[i],RECV);
-                            String s1 = null;
-                            if((s1 = policy(s)) != null)
-                                s = s1;
-                            appendMessage(ids[i],"It cannot satisfy " + s,RECV);
-                        }
-                        else
-                        {
-                            reply.setType(NegotiationMessageType.POLICY);
-                            for(int j=0;j<pols.size();j++)
-                            {
-                                // Extract support string and put it as extra; change rmade to be the first token
-                                String pmade = (pols.elementAt(j)).toString();
-                                StringTokenizer pst = new StringTokenizer(pmade,Constants.DELIM);
-                                String polmade = pst.nextToken();
-                                int pnum = uniqueReqID(polmade);
-                                reply.addEntry(polmade, pnum);
-                                reply.addEntryRef(ids[i],pnum);
-                                reply.setOption("p", pnum);
-                                String pqueued = "policy(" + polmade + ")";
-                                while(pst.hasMoreTokens())
-                                {
-                                    String pnt = pst.nextToken();
-                                    pqueued = pqueued + Constants.DELIM + pnt;
-                                    Object osup = getSupportObject(pnt);
-                                    if(osup != null)
-                                        reply.attachExtra(pnum, osup);
-                                    // Try alternatives here in the 'else' part
-                                    //reply.attachExtra(rnum, rst.nextToken());
-                                }
-                                // Since we are sending this request, we don't need to store object associations
-                                queueRequest(pqueued,pnum,ids[i],MADE);
-                                setReqStatus(pnum,"",MADE);
-                            }
-                        }
                         continue;
-					}
 					for(int j=0;j<st.size();j++)
 					{
                         // Extract support string and put it as extra; change rmade to be the first token
@@ -1887,8 +1882,60 @@ public class Controller extends DefaultStatelessAnalyzerObject
 		}
 		if(reply.numberOfEntries() == 0)
 		{
-			reply.setType(NegotiationMessageType.OFFER);
-			reply = clearOffersToMessage(reply);
+            if(!policyRequest.isEmpty())
+            {
+                reply.setType(NegotiationMessageType.POLICY);
+                Enumeration keys = policyRequest.keys();
+                while(keys.hasMoreElements())
+                {
+                    Object key = keys.nextElement();
+                    //Vector pols = (Vector) policyRequest.remove(Integer.toString(ids[i]));
+                    Vector pols = (Vector) policyRequest.remove(key);
+                    int keyval = Integer.parseInt(key.toString());
+                    if(pols == null || pols.size() == 0)
+                    {
+                        setReqStatus(keyval,"false",RECV);
+                        String s = getStoredRequest(keyval,RECV);
+                        String s1 = null;
+                        if((s1 = policy(s)) != null)
+                            s = s1;
+                        appendMessage(keyval,"It cannot satisfy " + s,RECV);
+                    }
+                    else
+                    {
+                        for(int j=0;j<pols.size();j++)
+                        {
+                            // Extract support string and put it as extra; change rmade to be the first token
+                            String pmade = (pols.elementAt(j)).toString();
+                            StringTokenizer pst = new StringTokenizer(pmade,Constants.DELIM);
+                            String polmade = pst.nextToken();
+                            int pnum = uniqueReqID(polmade);
+                            reply.addEntry(polmade, pnum);
+                            reply.addEntryRef(keyval,pnum);
+                            reply.setOption("p", pnum);
+                            String pqueued = "policy(" + polmade + ")";
+                            while(pst.hasMoreTokens())
+                            {
+                                String pnt = pst.nextToken();
+                                pqueued = pqueued + Constants.DELIM + pnt;
+                                Object osup = getSupportObject(pnt);
+                                if(osup != null)
+                                    reply.attachExtra(pnum, osup);
+                                // Try alternatives here in the 'else' part
+                                //reply.attachExtra(rnum, rst.nextToken());
+                            }
+                            // Since we are sending this request, we don't need to store object associations
+                            queueRequest(pqueued,pnum,keyval,MADE);
+                            setReqStatus(pnum,"",MADE);
+                        }
+                    }
+                }
+            }
+            else
+            {
+                reply.setType(NegotiationMessageType.OFFER);
+                reply = clearOffersToMessage(reply);
+            }
 		}
 		return reply;
 	}
@@ -2466,6 +2513,11 @@ public class Controller extends DefaultStatelessAnalyzerObject
             return reply;
         }
         
+        NegotiationMessage mreq;
+        if(pendingRequestsMessage == null)
+            mreq = createMessage(NegotiationMessageType.REQUEST);
+        else
+            mreq = (NegotiationMessage) pendingRequestsMessage.clone();
         // Create a POLICY message and fill in while looping over OFFER message entries
         NegotiationMessage npol;
         if(pendingPoliciesMessage == null)
@@ -2780,7 +2832,6 @@ public class Controller extends DefaultStatelessAnalyzerObject
                     else
                     {
                         // Form a REQUEST message and return it.
-                        NegotiationMessage mreq = createMessage(NegotiationMessageType.REQUEST);
                         for(int j=0;j<altReq.size();j++)
                         {
                             // Extract support string and put it as extra; change rmade to be the first token
@@ -2806,7 +2857,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
                             queueRequest(rmade,rnum,assoc,MADE);
                             setReqStatus(rnum,"",MADE);
                         }
-                        return mreq;
+                        //return mreq;
+                        continue;
                     }
                 }
                 if(reqm.equals("member"))
@@ -3042,6 +3094,9 @@ public class Controller extends DefaultStatelessAnalyzerObject
                 satisfiedReqRecv.addElement(assocMadeRecv.remove(java.lang.Integer.toString(id)));
 		}
 		
+        pendingRequestsMessage = mreq;
+        pendingPoliciesMessage = npol;
+
         // Check which requests I have made that I can send an offer reject for
         NegotiationMessage orej = null;
         if(!(rejectedOffer.isEmpty()))
@@ -3060,13 +3115,58 @@ public class Controller extends DefaultStatelessAnalyzerObject
             return orej;
 
         // Return POLICY message if it contains anything
+        if(!policyRequest.isEmpty())
+        {
+            Enumeration keys = policyRequest.keys();
+            while(keys.hasMoreElements())
+            {
+                Object key = keys.nextElement();
+                Vector pols = (Vector) policyRequest.remove(key);
+                int keyval = Integer.parseInt(key.toString());
+                if(!(pols == null || pols.size() == 0))
+                {
+                    for(int j=0;j<pols.size();j++)
+                    {
+                        // Extract support string and put it as extra; change rmade to be the first token
+                        String pmade = (pols.elementAt(j)).toString();
+                        StringTokenizer pst = new StringTokenizer(pmade,Constants.DELIM);
+                        String polmade = pst.nextToken();
+                        int pnum = uniqueReqID(polmade);
+                        npol.addEntry(polmade, pnum);
+                        npol.addEntryRef(keyval,pnum);
+                        npol.setOption("p", pnum);
+                        String pqueued = "policy(" + polmade + ")";
+                        while(pst.hasMoreTokens())
+                        {
+                            String pnt = pst.nextToken();
+                            pqueued = pqueued + Constants.DELIM + pnt;
+                            Object osup = getSupportObject(pnt);
+                            if(osup != null)
+                                npol.attachExtra(pnum, osup);
+                            // Try alternatives here in the 'else' part
+                            //reply.attachExtra(rnum, rst.nextToken());
+                        }
+                        // Since we are sending this request, we don't need to store object associations
+                        queueRequest(pqueued,pnum,keyval,MADE);
+                        setReqStatus(pnum,"",MADE);
+                    }
+                }
+            }
+        }
+        
+        // Send REQUEST message if it has any entries
+        if(mreq.numberOfEntries() > 0)
+        {
+            pendingRequestsMessage = null;
+            return mreq;
+        }
+        
+        // Send POLICY message if it has any entries
         if(npol.numberOfEntries() > 0)
         {
             pendingPoliciesMessage = null;
             return npol;
         }
-        else
-            pendingPoliciesMessage = npol;
         
         /* At this point, there can't be pending requests MADE if there are no pending requests RECEIVED
          * because while servicing requests, we send a counter-request for every unsatisfied request RECEIVED
@@ -3093,7 +3193,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
         {
             // Check if we have any alternative requests pending. If we do, send them,
             // otherwise set status of all received requests to false and send a negative offer message.
-            NegotiationMessage mreq = createMessage(NegotiationMessageType.REQUEST);
+            mreq = createMessage(NegotiationMessageType.REQUEST);
             Enumeration rmid = requestsMade.keys();
             while(rmid.hasMoreElements())
             {
@@ -4117,9 +4217,10 @@ public class Controller extends DefaultStatelessAnalyzerObject
                 }
                 if(st.size() == 0)
                 {
-                    Vector polrs = (Vector) policyRequest.remove(Integer.toString(ids[i]));
+                    Vector polrs = (Vector) policyRequest.get(Integer.toString(ids[i]));
                     if(polrs == null || polrs.size() == 0)
                     {
+                        policyRequest.remove(Integer.toString(ids[i]));
                         /* OLD IDEA: Plug in our compromise model here.
                          * This is where potential heuristics come into play.
                          * Check to see if this particular policy can be compromised on,
@@ -4143,35 +4244,6 @@ public class Controller extends DefaultStatelessAnalyzerObject
                             assert(st.size() == 1);
                             String counterOffer = st.elementAt(0).toString();
                             setReqStatus(polr,counterOffer,RECV);
-                        }
-                    }
-                    else
-                    {
-                        reply.setType(NegotiationMessageType.POLICY);
-                        for(int j=0;j<polrs.size();j++)
-                        {
-                            // Extract support string and put it as extra; change rmade to be the first token
-                            String pmade = (polrs.elementAt(j)).toString();
-                            StringTokenizer prst = new StringTokenizer(pmade,Constants.DELIM);
-                            String polrmade = prst.nextToken();
-                            int pnum = uniqueReqID(polrmade);
-                            reply.addEntry(polrmade, pnum);
-                            reply.addEntryRef(ids[i],pnum);
-                            reply.setOption("p", pnum);
-                            String prqueued = "policy(" + polrmade + ")";
-                            while(prst.hasMoreTokens())
-                            {
-                                String pnt = prst.nextToken();
-                                prqueued = prqueued + Constants.DELIM + pnt;
-                                Object osup = getSupportObject(pnt);
-                                if(osup != null)
-                                    reply.attachExtra(pnum, osup);
-                                // Try alternatives here in the 'else' part
-                                //reply.attachExtra(rnum, rst.nextToken());
-                            }
-                            // Since we are sending this request, we don't need to store object associations
-                            queueRequest(prqueued,pnum,ids[i],MADE);
-                            setReqStatus(pnum,"",MADE);
                         }
                     }
                     continue;
@@ -4211,8 +4283,47 @@ public class Controller extends DefaultStatelessAnalyzerObject
         
         if(reply.numberOfEntries() == 0)
         {
-            reply.setType(NegotiationMessageType.OFFER);
-            reply = clearOffersToMessage(reply);
+            if(!policyRequest.isEmpty())
+            {
+                reply.setType(NegotiationMessageType.POLICY);
+                Enumeration keys = policyRequest.keys();
+                while(keys.hasMoreElements())
+                {
+                    Object key = keys.nextElement();
+                    int keyval = Integer.parseInt(key.toString());
+                    Vector polrs = (Vector) policyRequest.remove(key);
+                    for(int j=0;j<polrs.size();j++)
+                    {
+                        // Extract support string and put it as extra; change rmade to be the first token
+                        String pmade = (polrs.elementAt(j)).toString();
+                        StringTokenizer prst = new StringTokenizer(pmade,Constants.DELIM);
+                        String polrmade = prst.nextToken();
+                        int pnum = uniqueReqID(polrmade);
+                        reply.addEntry(polrmade, pnum);
+                        reply.addEntryRef(keyval,pnum);
+                        reply.setOption("p", pnum);
+                        String prqueued = "policy(" + polrmade + ")";
+                        while(prst.hasMoreTokens())
+                        {
+                            String pnt = prst.nextToken();
+                            prqueued = prqueued + Constants.DELIM + pnt;
+                            Object osup = getSupportObject(pnt);
+                            if(osup != null)
+                                reply.attachExtra(pnum, osup);
+                            // Try alternatives here in the 'else' part
+                            //reply.attachExtra(rnum, rst.nextToken());
+                        }
+                        // Since we are sending this request, we don't need to store object associations
+                        queueRequest(prqueued,pnum,keyval,MADE);
+                        setReqStatus(pnum,"",MADE);
+                    }
+                }
+            }
+            else
+            {
+                reply.setType(NegotiationMessageType.OFFER);
+                reply = clearOffersToMessage(reply);
+            }
         }
         
 		return reply;
@@ -4461,5 +4572,17 @@ public class Controller extends DefaultStatelessAnalyzerObject
             negForMember = false;
             return false;
         }
+    }
+
+    public boolean isSphere(String s)
+    {
+        Term t = Util.textToTerm(s);
+        if(!t.isAtom())
+            return false;
+        QueryResult qr = pEngine.queryResult("","sphere(" + s + ")");
+        if(qr.count < 0)
+            return false;
+        else
+            return true;
     }
 }
