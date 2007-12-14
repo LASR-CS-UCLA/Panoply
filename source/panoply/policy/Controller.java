@@ -1181,7 +1181,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
                 polReq = (Vector)(pres.clone());
             }
 		}
-        policyRequest.put(Integer.toString(ref),polReq);
+        if(polReq != null && polReq.size() > 0)
+            policyRequest.put(Integer.toString(ref),polReq);
         if(reqList.size() > 0)
         {
             Vector vv = (Vector)(reqList.clone());
@@ -1846,7 +1847,22 @@ public class Controller extends DefaultStatelessAnalyzerObject
 							st = generateRequests(reqStr, ht, supq, reply.getDst(), ids[i]);
 					}
 					if(st.size() == 0)
+                    {
+                        Vector pols = (Vector) policyRequest.get(Integer.toString(ids[i]));
+                        if(pols == null || pols.isEmpty())
+                        {
+                            // We can also try to check for alternative offers here, as we do in
+                            // processPolicy(....), but we'll punt on that for now.
+                            policyRequest.remove(Integer.toString(ids[i]));
+                            setReqStatus(ids[i],"false",RECV);
+                            String s = getStoredRequest(ids[i],RECV);
+                            String s1 = null;
+                            if((s1 = policy(s)) != null)
+                                s = s1;
+                            appendMessage(ids[i],"It cannot satisfy " + s,RECV);
+                        }
                         continue;
+                    }
 					for(int j=0;j<st.size();j++)
 					{
                         // Extract support string and put it as extra; change rmade to be the first token
@@ -2787,7 +2803,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
 			    int assoc = -1;
                 if(id >= 0)
                     assoc = java.lang.Integer.parseInt((assocMadeRecv.get(java.lang.Integer.toString(id))).toString());
-                policyRequest.remove(Integer.toString(assoc));
+                //policyRequest.remove(Integer.toString(assoc));
                 if(assoc != -1)      // Not a reference to initial requests made
                 {
                     Vector altReq = nextAlternativeRequests(assoc);
@@ -3091,7 +3107,12 @@ public class Controller extends DefaultStatelessAnalyzerObject
             
             // Collect received requests with originally "false" offers, and which I cannot send a reject for 
             if(id >= 0 && (originalOffer.equals("false") || !(offer.equals("false"))))
-                satisfiedReqRecv.addElement(assocMadeRecv.remove(java.lang.Integer.toString(id)));
+            {
+                Object made = assocMadeRecv.remove(java.lang.Integer.toString(id));
+                // Check if more offers remain to be received before we deem a received request satisfied
+                if(!assocMadeRecv.containsValue(made))
+                    satisfiedReqRecv.addElement(made);
+            }
 		}
 		
         pendingRequestsMessage = mreq;
