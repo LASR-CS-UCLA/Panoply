@@ -175,10 +175,12 @@ public class DatabaseGenerator
         Vector strings = new Vector(0,1);
         Random r = new Random();
         int num = numPols/heads.length;
+        int rem = numPols % heads.length;
         for(int i=0;i<heads.length;i++)
         {
             String head = heads[i];
-            int sizes[] = generateRandomIntegerSet(num,avgPolSize,10);
+            int numSet = (i<rem ? num+1 : num);
+            int sizes[] = generateRandomIntegerSet(numSet,avgPolSize,10);
             for(int j=0;j<num;j++)
             {
                 int size = (sizes[j] > bodies.length ? bodies.length:sizes[j]);
@@ -528,6 +530,10 @@ public class DatabaseGenerator
      */
     int[] generateRandomIntegerSet(int size, int average, int max)
     {
+        if(size == 0)
+            return new int[0];
+        if(size == 1)
+            return (new int[]{average});
         Random r = new Random();
         int[] partitions = new int[size-1];
         int[] set = new int[size];
@@ -537,8 +543,8 @@ public class DatabaseGenerator
         for(int i=0;i<size-1;i++)
         {
             int bound = max;
-            if(left < max)
-                bound = left;
+            if(left <= max)
+                bound = left-1;
             partitions[i] = r.nextInt(bound) + curr;
             set[i] = partitions[i] - curr;
             curr = partitions[i];
@@ -629,7 +635,7 @@ public class DatabaseGenerator
         //injectRandomDatabase(-1);
         
         // ADD 'member' predicates except completely trivial ones
-        //injectRandomDatabase("member",20);
+        //injectRandomDatabase("member",10000);
         //(new Query("retract(member(M))")).oneSolution();
         
         int numVars = 30;
@@ -688,7 +694,7 @@ public class DatabaseGenerator
             else
                 size = -1;
             //int[] set = dg.generateRandomSet(null,size,6,10);
-            int[] set = dg.generateRandomIntegerSet(size,10,20);
+            int[] set = dg.generateRandomIntegerSet(size,7,10);
             for(int i=0;i<size;i++)
                 System.out.print(set[i] + ",");
             System.out.println();
