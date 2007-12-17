@@ -217,7 +217,8 @@ public class DatabaseGenerator
         String s = randomPredicateName();
         while(true)
         {
-            Query test = new Query("catch(dynamic(" + s + "/" + arity + "),ErrorTrap,fail)");
+            String e = "ERRORTRAPrandomPredicate";
+            Query test = new Query("catch(dynamic(" + s + "/" + arity + ")," + e + ",fail)");
             if(test.hasSolution())
                 break;
             s = randomPredicateName();
@@ -245,7 +246,8 @@ public class DatabaseGenerator
         Random r = new Random();
         int arity = maxPredicateArity;
         String s = predName;
-        Query test = new Query("catch(dynamic(" + s + "/" + arity + "),ErrorTrap,fail)");
+        String e = "ERRORTRAPrandomPredicate";
+        Query test = new Query("catch(dynamic(" + s + "/" + arity + ")," + e + ",fail)");
         if(!test.hasSolution())
             return "";
         for(int i=0;i<arity;i++)
@@ -303,7 +305,8 @@ public class DatabaseGenerator
                 if(maxArities[j] > minArities[j])
                     arity = r.nextInt(maxArities[j]-minArities[j]+1) + minArities[j];
                 String s = predNames[j];
-                Query test = new Query("catch(dynamic(" + s + "/" + arity + "),ErrorTrap,fail)");
+                String e = "ERRORTRAPrandomPredicates";
+                Query test = new Query("catch(dynamic(" + s + "/" + arity + ")," + e + ",fail)");
                 if(!test.hasSolution())
                     continue;
                 for(int i=0;i<arity;i++)
