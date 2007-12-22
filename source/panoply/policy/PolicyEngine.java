@@ -151,7 +151,9 @@ public class PolicyEngine
     
     public synchronized static int countFacts(String term)
     {
-        Query pres = new Query("clause(" + term + ",P,Ref),clause_property(Ref, fact)");
+        String b = "BODYcountFacts";
+        String r = "REFERENCEcountFacts";
+        Query pres = new Query("clause(" + term + "," + b + "," + r + "),clause_property(" + r + ", fact)");
         Hashtable[] h  = pres.allSolutions();
         if(h.length == 0)
             return 0;
@@ -163,10 +165,12 @@ public class PolicyEngine
 	// Substitute occurrences of Hashtable keys in predicate arg with Hashtable values
 	synchronized String subst(String arg, Hashtable map)
 	{
-        QueryResult qr = queryResult("","functor((" + arg + "),F,A)");
+        String f = "FUNCTORsubst";
+        String a = "ARITYsubst";
+        QueryResult qr = queryResult("","functor((" + arg + ")," + f + "," + a + ")");
         if(qr.count > 0)
         {
-            if((qr.result[0].get("A").toString()).equals("0"))
+            if((qr.result[0].get(a).toString()).equals("0"))
                 return arg;
         }
 	    String pred = arg.substring(0,arg.indexOf('(')+1);
@@ -207,18 +211,22 @@ public class PolicyEngine
             }
             else
                 vbody.addElement(body);
-            QueryResult pres = queryResult("","clause((" + head + "),P,Ref)");
+            String b = "BODYpresent";
+            String r = "REFERENCEpresent";
+            QueryResult pres = queryResult("","clause((" + head + ")," + b + "," + r + ")");
             Hashtable clauses[] = pres.result;
             for(int i=0;i<pres.count;i++)
             {
-                String ref = clauses[i].get("Ref").toString();
-                QueryResult cref = queryResult("","clause(Head,Body," + ref + ")");
+                String ref = clauses[i].get(r).toString();
+                String hp = "HEADpresent";
+                String bp = "BODYpresent";
+                QueryResult cref = queryResult("","clause(" + hp + "," + bp + "," + ref + ")");
                 if(cref.count <= 0)
                     continue;
-                if(cref.result[0].get("Body").toString().equals("true"))
+                if(cref.result[0].get(bp).toString().equals("true"))
                     continue;
-                String hed = cref.result[0].get("Head").toString();
-                String bod = cref.result[0].get("Body").toString();
+                String hed = cref.result[0].get(hp).toString();
+                String bod = cref.result[0].get(bp).toString();
                 Hashtable hdom = null;
                 if((hdom = dominatesTerm(hed,head,null)) != null)
                 {
@@ -229,22 +237,27 @@ public class PolicyEngine
         }
         else
         {
-            QueryResult pres = queryResult("","clause((" + stmt + "),P,Ref),clause_property(Ref, fact)");
+            String b = "BODYpresent";
+            String r = "REFERENCEpresent";
+            QueryResult pres = queryResult("","clause((" + stmt + ")," + b + "," + r + "),clause_property(" + r + ",fact)");
+            //QueryResult pres = queryResult("","clause((" + stmt + "),P,Ref),clause_property(Ref, fact)");
             if(pres.count >= 0)
             {
                 Hashtable clauses[] = pres.result;
                 for(int i=0;i<pres.count;i++)
                 {
-                    String ref = clauses[i].get("Ref").toString();
+                    String ref = clauses[i].get(r).toString();
                     if(ref.equals("0"))
                         continue;
                     // The 'if' above is needed to prevent a possible segfault in the query below
-                    QueryResult cref = queryResult("","clause(Head,Body," + ref + ")");
+                    String hp = "HEADpresent";
+                    String bp = "BODYpresent";
+                    QueryResult cref = queryResult("","clause(" + hp + "," + bp + "," + ref + ")");
                     if(cref.count <= 0)
                         continue;
-                    if(!(cref.result[0].get("Body").toString().equals("true")))
+                    if(!(cref.result[0].get(bp).toString().equals("true")))
                         continue;
-                    String fact = cref.result[0].get("Head").toString();
+                    String fact = cref.result[0].get(hp).toString();
                     if(dominatesTerm(fact,stmt))
                         return true;
                 }
@@ -312,15 +325,17 @@ public class PolicyEngine
 	    QueryResult qfar = queryResult("",qfa);
 	    if(qfar.count < 0)
 	    {
+            String f = "FUNCTORaddStatement";
+            String a = "ARITYaddStatement";
             if(headf.equals(fact))
-                qfa = "functor((" + fact + "),F,A)";
+                qfa = "functor((" + fact + ")," + f + "," + a + ")";
             else
-                qfa = "functor((" + headf + "),F,A)";
+                qfa = "functor((" + headf + ")," + f + "," + a + ")";
 	        qfar = queryResult("",qfa);
 	        if(qfar.count != 1)
 	            return false;
-	        String func = ((qfar.result[0]).get("F")).toString();
-	        String arity = ((qfar.result[0]).get("A")).toString();
+	        String func = ((qfar.result[0]).get(f)).toString();
+	        String arity = ((qfar.result[0]).get(a)).toString();
 	        String qfa1 = "clause(";
 	        int ar = java.lang.Integer.parseInt(arity);
 	        qfa = func;
@@ -334,14 +349,14 @@ public class PolicyEngine
 	            else
 	                qfa = qfa + ")";
 	        }
-	        qfa1 = qfa1 + qfa + ",B)";
+	        qfa1 = qfa1 + qfa + ",BaddStatement)";
 	        qfar = queryResult("",qfa1);
 	        if(qfar.count > 0)
 	        {
 	            QueryResult abol = queryResult("", "abolish((" + func + "),(" + arity + "))");
 		        for(int i=0;i<qfar.count;i++)
 		        {
-		            String body = ((qfar.result[i]).get("B")).toString();
+		            String body = ((qfar.result[i]).get("BaddStatement")).toString();
 		            String head = subst(qfa,(qfar.result[i]));
 		            if(body.equals("true"))
 		                abol = queryResult("", "assert((" + head + "))");
@@ -388,15 +403,17 @@ public class PolicyEngine
         QueryResult qfar = queryResult("",qfa);
         if(qfar.count < 0)
         {
+            String f = "FUNCTORaddStatementWC";
+            String a = "ARITYaddStatementWC";
             if(headf.equals(fact))
-                qfa = "functor((" + fact + "),F,A)";
+                qfa = "functor((" + fact + ")," + f + "," + a + ")";
             else
-                qfa = "functor((" + headf + "),F,A)";
+                qfa = "functor((" + headf + ")," + f + "," + a + ")";
             qfar = queryResult("",qfa);
             if(qfar.count != 1)
                 return false;
-            String func = ((qfar.result[0]).get("F")).toString();
-            String arity = ((qfar.result[0]).get("A")).toString();
+            String func = ((qfar.result[0]).get(f)).toString();
+            String arity = ((qfar.result[0]).get(a)).toString();
             String qfa1 = "clause(";
             int ar = java.lang.Integer.parseInt(arity);
             qfa = func;
@@ -410,14 +427,14 @@ public class PolicyEngine
                 else
                     qfa = qfa + ")";
             }
-            qfa1 = qfa1 + qfa + ",B)";
+            qfa1 = qfa1 + qfa + ",BaddStatementWC)";
             qfar = queryResult("",qfa1);
             if(qfar.count > 0)
             {
                 QueryResult abol = queryResult("", "abolish((" + func + "),(" + arity + "))");
                 for(int i=0;i<qfar.count;i++)
                 {
-                    String body = ((qfar.result[i]).get("B")).toString();
+                    String body = ((qfar.result[i]).get("BaddStatementWC")).toString();
                     String head = subst(qfa,(qfar.result[i]));
                     if(body.equals("true"))
                         abol = queryResult("", "assert((" + head + "))");
@@ -449,12 +466,14 @@ public class PolicyEngine
         // Test if 'fact' is already present; clause_property(..., fact) checks whether 'fact' is a clause with no body
         if(present(fact))
             return true;
-        String qfa = "functor((" + fact + "),F,A)";
+        String f = "FUNCTORreplaceStatement";
+        String a = "ARITYreplaceStatement";
+        String qfa = "functor((" + fact + ")," + f + "," + a + ")";
         QueryResult qfar = queryResult("",qfa);
         if(qfar.count != 1)
             return false;
-        String func = ((qfar.result[0]).get("F")).toString();
-        String arity = ((qfar.result[0]).get("A")).toString();
+        String func = ((qfar.result[0]).get(f)).toString();
+        String arity = ((qfar.result[0]).get(a)).toString();
         queryResult("", "abolish((" + func + "),(" + arity + "))");
         qfa = "assert((" + fact + "))";
         QueryResult qd = queryResult("",qfa);
@@ -489,15 +508,17 @@ public class PolicyEngine
         QueryResult qfar = queryResult("",qfa);
         if(qfar.count < 0)
         {
+            String f = "FUNCTORremoveStatement";
+            String a = "ARITYremoveStatement";
             if(headf.equals(fact))
-                qfa = "functor((" + fact + "),F,A)";
+                qfa = "functor((" + fact + ")," + f + "," + a + ")";
             else
-                qfa = "functor((" + headf + "),F,A)";
+                qfa = "functor((" + headf + ")," + f + "," + a + ")";
             qfar = queryResult("",qfa);
             if(qfar.count != 1)
                 return false;
-            String func = ((qfar.result[0]).get("F")).toString();
-            String arity = ((qfar.result[0]).get("A")).toString();
+            String func = ((qfar.result[0]).get(f)).toString();
+            String arity = ((qfar.result[0]).get(a)).toString();
             String qfa1 = "clause(";
             int ar = java.lang.Integer.parseInt(arity);
             qfa = func;
@@ -511,14 +532,14 @@ public class PolicyEngine
                 else
                     qfa = qfa + ")";
             }
-            qfa1 = qfa1 + qfa + ",B)";
+            qfa1 = qfa1 + qfa + ",BremoveStatement)";
             qfar = queryResult("",qfa1);
             if(qfar.count > 0)
             {
                 QueryResult abol = queryResult("", "abolish((" + func + "),(" + arity + "))");
                 for(int i=0;i<qfar.count;i++)
                 {
-                    String body = ((qfar.result[i]).get("B")).toString();
+                    String body = ((qfar.result[i]).get("BremoveStatement")).toString();
                     String head = subst(qfa,(qfar.result[i]));
                     Vector bod = bodyOfClause(body);
                     boolean dontassert = false;
@@ -552,22 +573,26 @@ public class PolicyEngine
             //}
         }
         QueryResult pres;
+        String b = "BODYremoveStatement";
+        String r = "REFERENCEremoveStatement";
         if(headf.equals(fact))
-            pres = queryResult("","clause((" + fact + "),P,Ref)");
+            pres = queryResult("","clause((" + fact + ")," + b + "," + r + ")");
         else
-            pres = queryResult("","clause((" + headf + "),P,Ref)");
+            pres = queryResult("","clause((" + headf + ")," + b + "," + r + ")");
         Hashtable clauses[] = pres.result;
         for(int i=0;i<pres.count;i++)
         {
-            String ref = clauses[i].get("Ref").toString();
-            QueryResult cref = queryResult("","clause(Head,Body," + ref + ")");
+            String ref = clauses[i].get(r).toString();
+            String hp = "HEADremoveStatement";
+            String bp = "BODYremoveStatement";
+            QueryResult cref = queryResult("","clause(" + hp + "," + bp + "," + ref + ")");
             if(cref.count <= 0)
                 continue;
-            if(cref.result[0].get("Body").toString().equals("true"))
+            if(cref.result[0].get(bp).toString().equals("true"))
             {
                 if(headf.equals(fact))
                 {
-                    if(identicalTerms(fact,cref.result[0].get("Head").toString()))
+                    if(identicalTerms(fact,cref.result[0].get(hp).toString()))
                     {
                         QueryResult qd = queryResult("","erase(" + ref + ")");
                         if(qd.count < 0)
@@ -581,8 +606,8 @@ public class PolicyEngine
             {
                 if(!(headf.equals(fact)))
                 {
-                    Vector bod = bodyOfClause(cref.result[0].get("Body").toString());
-                    if(identicalTerms(headf,cref.result[0].get("Head").toString()) &&
+                    Vector bod = bodyOfClause(cref.result[0].get(bp).toString());
+                    if(identicalTerms(headf,cref.result[0].get(hp).toString()) &&
                             identicalRequestSets(bodyf,bod))
                     {
                         QueryResult qd = queryResult("","erase(" + ref + ")");
@@ -624,15 +649,17 @@ public class PolicyEngine
         QueryResult qfar = queryResult("",qfa);
         if(qfar.count < 0)
         {
+            String f = "FUNCTORremoveStatementWC";
+            String a = "ARITYremoveStatementWC";
             if(headf.equals(fact))
-                qfa = "functor((" + fact + "),F,A)";
+                qfa = "functor((" + fact + ")," + f + "," + a + ")";
             else
-                qfa = "functor((" + headf + "),F,A)";
+                qfa = "functor((" + headf + ")," + f + "," + a + ")";
             qfar = queryResult("",qfa);
             if(qfar.count != 1)
                 return false;
-            String func = ((qfar.result[0]).get("F")).toString();
-            String arity = ((qfar.result[0]).get("A")).toString();
+            String func = ((qfar.result[0]).get(f)).toString();
+            String arity = ((qfar.result[0]).get(a)).toString();
             String qfa1 = "clause(";
             int ar = java.lang.Integer.parseInt(arity);
             qfa = func;
@@ -646,14 +673,14 @@ public class PolicyEngine
                 else
                     qfa = qfa + ")";
             }
-            qfa1 = qfa1 + qfa + ",B)";
+            qfa1 = qfa1 + qfa + ",BremoveStatementWC)";
             qfar = queryResult("",qfa1);
             if(qfar.count > 0)
             {
                 QueryResult abol = queryResult("", "abolish((" + func + "),(" + arity + "))");
                 for(int i=0;i<qfar.count;i++)
                 {
-                    String body = ((qfar.result[i]).get("B")).toString();
+                    String body = ((qfar.result[i]).get("BremoveStatementWC")).toString();
                     String head = subst(qfa,(qfar.result[i]));
                     Vector bod = bodyOfClause(body);
                     boolean dontassert = false;
@@ -679,22 +706,26 @@ public class PolicyEngine
             return true;
         }
         QueryResult pres;
+        String b = "BODYremoveStatementWC";
+        String r = "REFERENCEremoveStatementWC";
         if(headf.equals(fact))
-            pres = queryResult("","clause((" + fact + "),P,Ref)");
+            pres = queryResult("","clause((" + fact + ")," + b + "," + r + ")");
         else
-            pres = queryResult("","clause((" + headf + "),P,Ref)");
+            pres = queryResult("","clause((" + headf + ")," + b + "," + r + ")");
         Hashtable clauses[] = pres.result;
         for(int i=0;i<pres.count;i++)
         {
-            String ref = clauses[i].get("Ref").toString();
-            QueryResult cref = queryResult("","clause(Head,Body," + ref + ")");
+            String ref = clauses[i].get(r).toString();
+            String hp = "HEADremoveStatementWC";
+            String bp = "BODYremoveStatementWC";
+            QueryResult cref = queryResult("","clause(" + hp + "," + bp + "," + ref + ")");
             if(cref.count <= 0)
                 continue;
-            if(cref.result[0].get("Body").toString().equals("true"))
+            if(cref.result[0].get(bp).toString().equals("true"))
             {
                 if(headf.equals(fact))
                 {
-                    if(identicalTerms(fact,cref.result[0].get("Head").toString()))
+                    if(identicalTerms(fact,cref.result[0].get(hp).toString()))
                     {
                         QueryResult qd = queryResult("","erase(" + ref + ")");
                         if(qd.count < 0)
@@ -708,8 +739,8 @@ public class PolicyEngine
             {
                 if(!(headf.equals(fact)))
                 {
-                    Vector bod = bodyOfClause(cref.result[0].get("Body").toString());
-                    if(identicalTerms(headf,cref.result[0].get("Head").toString()) &&
+                    Vector bod = bodyOfClause(cref.result[0].get(bp).toString());
+                    if(identicalTerms(headf,cref.result[0].get(hp).toString()) &&
                             identicalRequestSets(bodyf,bod))
                     {
                         QueryResult qd = queryResult("","erase(" + ref + ")");
@@ -770,6 +801,20 @@ public class PolicyEngine
             return false;
         }
         return true;
+    }
+    
+    private boolean specialVariableName(String var)
+    {
+        if(var.startsWith("BODY") ||
+           var.startsWith("FUNCTOR") ||
+           var.startsWith("ARITY") ||
+           var.startsWith("LIST") ||
+           var.startsWith("REFERENCE") ||
+           var.startsWith("HEAD") ||
+           var.startsWith("Unipred")
+           )
+            return true;
+        return false;
     }
     
     private boolean builtInPredicate(String pred)
@@ -907,8 +952,10 @@ public class PolicyEngine
         }
         
         // First check if the clause that is being queried for exists (or is defined)
-        Query funct = new Query("functor((" + query + "),Functor,Arity)");
-        String functor = (funct.oneSolution().get("Functor")).toString();   // There'll always be exactly one solution
+        String f = "FUNCTORqueryResult";
+        String a = "ARITYqueryResult";
+        Query funct = new Query("functor((" + query + ")," + f + "," + a + ")");
+        String functor = (funct.oneSolution().get(f)).toString();   // There'll always be exactly one solution
         funct.close();
         /*if(!functor.equals("','") && !functor.equals("=") && !functor.equals("clause") && !functor.equals("functor")
                 && !functor.equals("predicate_property") && !functor.equals("term_variables")
@@ -919,7 +966,8 @@ public class PolicyEngine
         {
             if(Util.textToTerm(query) instanceof Variable)
                 return new QueryResult(null, -1);
-            Query check = new Query("clause((" + query + "),Body)");
+            String b = "BODYqueryResult";
+            Query check = new Query("clause((" + query + ")," + b + ")");
             Hashtable[] checkSol = check.allSolutions();
             check.close();
             if(checkSol.length == 0)
@@ -936,8 +984,8 @@ public class PolicyEngine
                 String term = (tok.elementAt(i)).toString();
                 if(!(Util.textToTerm(term) instanceof Variable))
                 {
-                    Query fterm = new Query("functor((" + term + "),Functor,Arity)");
-                    String fname = (fterm.oneSolution().get("Functor")).toString();   // There'll always be exactly one solution
+                    Query fterm = new Query("functor((" + term + ")," + f + "," + a + ")");
+                    String fname = (fterm.oneSolution().get(f)).toString();   // There'll always be exactly one solution
                     fterm.close();
                     /*if(!fname.equals("=") && !fname.equals("clause") && !fname.equals("functor")
                             && !fname.equals("predicate_property") && !fname.equals("term_variables")
@@ -946,7 +994,8 @@ public class PolicyEngine
                             && !functor.equals("true") && !functor.equals("false") && !functor.equals("arg"))*/
                     if(!builtInPredicate(fname))
                     {
-                        Query check = new Query("clause((" + term + "),Body)");
+                        String b = "BODYqueryResult";
+                        Query check = new Query("clause((" + term + ")," + b + ")");
                         Hashtable[] checkSol = check.allSolutions();
                         check.close();
                         if(checkSol.length == 0)
@@ -960,7 +1009,8 @@ public class PolicyEngine
         // be an undefined predicate
         loadTemporaryPredicates(query);
         String origQuery = new String(query);
-        query = "catch((" + query + "),ErrorTrap,fail)";
+        String e = "ERRORTRAPqueryResult";
+        query = "catch((" + query + ")," + e + ",fail)";
 		Query q = new Query(query);
         
 		/** TYPES OF QUERY RESULTS:
@@ -985,7 +1035,7 @@ public class PolicyEngine
 		
 		// Succeeded
         for(int i=0;i<qResult.length;i++)       // Remove the error trapping variable
-            qResult[i].remove("ErrorTrap");
+            qResult[i].remove(e);
 		
         //Check for duplicate entries. Suppress duplicates if found.
         Vector newQ = new Vector(0,1);
@@ -1045,16 +1095,15 @@ public class PolicyEngine
 		}
 		
 		Vector clause;
-		String sq = "clause((" + head + "),B)";
-		/*Query q = new Query(sq);
-		Hashtable[] ht = q.allSolutions();*/
+        String b = "BcomputePolicies";
+		String sq = "clause((" + head + ")," + b + ")";
         Hashtable ht[] = (queryResult("",sq)).result;
 		clause = new Vector(0,1);
 		Vector temp;
 		// Implicit assumption that tail is CNF of ground terms; modify this later
 		for(int i=0;i<ht.length;i++)
 		{
-			Object o = ht[i].get("B");
+            Object o = ht[i].get(b);
 			if(o.getClass() != (new Compound("",new Term[1])).getClass())
 				continue;
 			temp = getTokens((Compound)o);
@@ -1070,17 +1119,20 @@ public class PolicyEngine
 	{
         if(uni.size() == 0)
             return true;    // If there are no variables in 'uni', the result is vacuously true
-		String sq = "term_variables(("+pred+"),List)";
-		QueryResult qr = queryResult("",sq);
+		String sq = "term_variables(("+pred+"),LISTcontainsVars)";
+        Query q = new Query(sq);
+        Hashtable h = q.oneSolution();
+		/*QueryResult qr = queryResult("",sq);
 		if(qr.count <= 0)
-			return false;
+			return false;*/
 		Enumeration e = uni.keys();
 		for(int i=0;i<uni.size();i++)
 		{
 			String skey = (e.nextElement()).toString();
 			if(soln == null)
 			{
-				if(qr.result[0].containsKey(skey))
+                //if(qr.result[0].containsKey(skey))
+				if(h.containsKey(skey))
 					return true;
 			}
 			else
@@ -1088,7 +1140,8 @@ public class PolicyEngine
 				if(!soln.containsKey(skey))
 					continue;
 				String sval = (soln.get(skey)).toString();
-				if(qr.result[0].containsKey(sval))
+                //if(qr.result[0].containsKey(sval))
+				if(h.containsKey(sval))
 					return true;
 			}
 		}
@@ -1099,16 +1152,19 @@ public class PolicyEngine
      */
     public Vector variables(String pred)
     {
-        String sq = "term_variables(("+pred+"),List)";
-        QueryResult qr = queryResult("",sq);
+        String sq = "term_variables(("+pred+"),LISTvariables)";
+        Query q = new Query(sq);
+        Hashtable h = q.oneSolution();
+        /*QueryResult qr = queryResult("",sq);
         if(qr.count <= 0)
             return new Vector(0,1);
-        Enumeration e = qr.result[0].keys();
+        Enumeration e = qr.result[0].keys();*/
+        Enumeration e = h.keys();
         Vector v = new Vector(0,1);
         while(e.hasMoreElements())
         {
             Object o = e.nextElement();
-            if(!o.equals("List"))
+            if(!o.equals("LISTvariables"))
                 v.addElement(o);
         }
         return v;
@@ -1211,10 +1267,12 @@ public class PolicyEngine
             v.addElement(c);
             return v;
         }
-		String q = "functor((" + c.toString() + "),Functor,Arity)"; 
+        String f = "FUNCTORgetTokens";
+        String a = "AritygetTokens";
+		String q = "functor((" + c.toString() + ")," + f + "," + a + ")";
         Query qq = new Query(q);
         Hashtable qr[] = qq.allSolutions();
-        String functor = qr[0].get("Functor").toString();
+        String functor = qr[0].get(f).toString();
 		if(functor.equals("','"))
 		{
 			Vector v1;
@@ -1328,15 +1386,14 @@ public class PolicyEngine
 		
 		Vector clause;
 		Vector temp;
-		String sq = "clause((" + head + "),B)";
-		/*Query q = new Query(sq);
-		Hashtable[] ht = q.allSolutions();*/
+        String b = "BgetValidOptions";
+		String sq = "clause((" + head + ")," + b + ")";
         Hashtable ht[] = (queryResult("",sq)).result;
 		clause = new Vector(0,1);
 		// Implicit assumption that tail is CNF of ground terms; modify this later
 		for(int i=0;i<ht.length;i++)
 		{
-			Object o = ht[i].get("B");
+			Object o = ht[i].get(b);
 			if(o.getClass() != (new Compound("",new Term[1])).getClass())
 				continue;
 			temp = getTokens((Compound)o);
@@ -1433,17 +1490,24 @@ public class PolicyEngine
         //System.out.println("PolicyEngine: getGlobals: " + pred + " ;; " + unifier + " ;; " + real + " ;; " + dummyBinding);
         if(builtInPredicate(getPredName(pred)))
             return null;
-        String sq = "term_variables(("+pred+"),List)";
-        QueryResult qr = queryResult("",sq);
+        String sq = "term_variables(("+pred+"),LISTgetGlobals)";
+        Query q = new Query(sq);
+        if(!q.hasSolution())
+            return null;
+        Hashtable h = q.oneSolution();
+        if(h.size() <= 1)   // 'pred' doesn't contain any variables
+            return null;
+        Enumeration e = h.keys();
+        /*QueryResult qr = queryResult("",sq);
         if(qr.count <= 0)
             return null;
         if(qr.result[0].size() == 1)    // 'pred' doesn't contain any variables
             return null;
-        Enumeration e = (qr.result[0]).keys();
+        Enumeration e = (qr.result[0]).keys();*/
         while(e.hasMoreElements())
         {
             String key = (e.nextElement()).toString();
-            if(key.equals("List"))
+            if(key.equals("LISTgetGlobals"))
                 continue;
             if(!(unifier.containsKey(key)))
                 return null;    // Do we want to test for the negative or the positive?????
@@ -1454,12 +1518,13 @@ public class PolicyEngine
             return glob;
         }
         // Get clauses for pred, replace variables and recurse.
-        sq = "clause((" + pred + "),B)";
-        qr = queryResult("",sq);
+        sq = "clause((" + pred + "),BgetGlobals)";
+        //qr = queryResult("",sq);
+        QueryResult qr = queryResult("",sq);
         String ret = "";
         for(int i=0;i<qr.count;i++)
         {
-            Object body = qr.result[i].get("B");
+            Object body = qr.result[i].get("BgetGlobals");
             if(body.getClass() != (new Compound("",new Term[1])).getClass())
                 continue;
             
@@ -1474,7 +1539,7 @@ public class PolicyEngine
             }
             
             String ostring = replaceVars(body.toString(),qr.result[i],vs);*/
-            String ostring = replaceOldVarsAfterSubst(body.toString(),qr.result[i],"B");
+            String ostring = replaceOldVarsAfterSubst(body.toString(),qr.result[i],"BgetGlobals");
             if(!dummyBinding)
             {
                 QueryResult testbody = queryResult("",unify(ostring,real,null));
@@ -1506,18 +1571,25 @@ public class PolicyEngine
          */
         if(builtInPredicate(getPredName(pred)))
             return null;
-        String sq = "term_variables(("+pred+"),List)";
-        QueryResult qr = queryResult("",sq);
+        String sq = "term_variables(("+pred+"),LISTgetGlobalSupports)";
+        Query q = new Query(sq);
+        if(!q.hasSolution())
+            return null;
+        Hashtable h = q.oneSolution();
+        if(h.size() <= 1)   // 'pred' doesn't contain any variables
+            return null;
+        Enumeration e = h.keys();
+        /*QueryResult qr = queryResult("",sq);
         if(qr.count <= 0)
             return null;
         if(qr.result[0].size() == 1)    // 'pred' doesn't contain any variables
             return null;
-        Enumeration e = (qr.result[0]).keys();
+        Enumeration e = (qr.result[0]).keys();*/
         boolean found = false;
         while(e.hasMoreElements())
         {
             String key = (e.nextElement()).toString();
-            if(key.equals("List"))
+            if(key.equals("LISTgetGlobalSupports"))
                 continue;
             if(unifier.containsKey(key))
             {
@@ -1536,17 +1608,18 @@ public class PolicyEngine
             return glob;
         }
         // Get clauses for pred, replace variables and recurse.
-        sq = "clause((" + pred + "),B)";
-        qr = queryResult("",sq);
+        sq = "clause((" + pred + "),BgetGlobalSupports)";
+        //qr = queryResult("",sq);
+        QueryResult qr = queryResult("",sq);
         String ret = "";
         for(int i=0;i<qr.count;i++)
         {
-            Object body = qr.result[i].get("B");
+            Object body = qr.result[i].get("BgetGlobalSupports");
             if(body.getClass() != (new Compound("",new Term[1])).getClass())
                 continue;
             
             // Replacing changed variable names with old ones
-            String ostring = replaceOldVarsAfterSubst(body.toString(),qr.result[i],"B");
+            String ostring = replaceOldVarsAfterSubst(body.toString(),qr.result[i],"BgetGlobalSupports");
             body = Util.textToTerm(ostring);
             Vector tok = getTokens((Compound)body);
             
@@ -1607,16 +1680,15 @@ public class PolicyEngine
 		Vector clause;
 		Vector temp;
 		//Hashtable comp = new Hashtable();
-		String sq = "clause((" + head + "),B)";
-		/*Query q = new Query(sq);
-		Hashtable[] ht = q.allSolutions();*/
+        String b = "BgetValidOptionsRecursively_old";
+		String sq = "clause((" + head + ")," + b + ")";
         Hashtable ht[] = (queryResult("",sq)).result;
 		clause = new Vector(0,1);
 		// Implicit assumption that tail is CNF of ground terms; modify this later
 		for(int i=0;i<ht.length;i++)
 		{
 			//comp = compose(ht[i],unifier);
-			Object o = ht[i].get("B");
+			Object o = ht[i].get(b);
 			
             // Replacing changed variable names with old ones
 			Vector vs = new Vector(0,1);
@@ -1624,7 +1696,7 @@ public class PolicyEngine
 			while(hk.hasMoreElements())
 			{
 			    String s = (hk.nextElement()).toString();
-			    if(!s.equals("B"))
+			    if(!s.equals(b))
 			        vs.add(s);
 			}
 			
@@ -1735,10 +1807,11 @@ public class PolicyEngine
                         // Add vars to 'rem' as necessary, based on relevent variables from 'parent'
                         if(parent != null)
                         {
-                            QueryResult pqr = queryResult("","clause((" + parent + "),Body)");
+                            String bod = "BODYgetValidOptionsRecursively_old2";
+                            QueryResult pqr = queryResult("","clause((" + parent + ")," + bod + ")");
                             for(int pqri=0;pqri<pqr.count;pqri++)
                             {
-                                Object po = (pqr.result[pqri]).get("Body");
+                                Object po = (pqr.result[pqri]).get(bod);
                                 if(po.getClass() != (new Compound("",new Term[1])).getClass())
                                     continue;
                                 // Just testing to see if the clause bodies unify, which SHOULD be the case.
@@ -1751,7 +1824,7 @@ public class PolicyEngine
                                     while(phk.hasMoreElements())
                                     {
                                         String s = (phk.nextElement()).toString();
-                                        if(!s.equals("Body"))
+                                        if(!s.equals(bod))
                                             pvs.add(s);
                                     }
                                     String postring = replaceVars(po.toString(),pqr.result[pqri],pvs);
@@ -1913,17 +1986,18 @@ public class PolicyEngine
         
         Vector clause;
         Vector temp;
-        String sq = "clause((" + head + "),B)";
+        String b = "BgetValidOptionsRecursively_old2";
+        String sq = "clause((" + head + ")," + b + ")";
         Hashtable ht[] = (queryResult("",sq)).result;
         clause = new Vector(0,1);
         // Implicit assumption that tail is CNF of ground terms; modify this later
         for(int i=0;i<ht.length;i++)
         {
-            Object o = ht[i].get("B");
+            Object o = ht[i].get("b");
             if(o.getClass() != (new Compound("",new Term[1])).getClass())
                 continue;
 
-            String ostring = replaceOldVarsAfterSubst(o.toString(),ht[i],"B");
+            String ostring = replaceOldVarsAfterSubst(o.toString(),ht[i],b);
             //String ostring = replaceVars(o.toString(),ht[i],vs);
             o = Util.textToTerm(ostring);
             temp = getTokens((Compound)o);
@@ -1970,13 +2044,16 @@ public class PolicyEngine
             Hashtable dummyVars = new Hashtable();
             
             // Compute dummy bindings, a hashtable where every value is equal to the key
-            QueryResult altTermVars = queryResult("","term_variables(("+altPred+"),List)");
-            Enumeration eAltVars = (altTermVars.result[0]).keys();
+            Query qatv = new Query("term_variables(("+altPred+"),LISTgetValidOptionsRecursively_old2)");
+            Hashtable hatv = qatv.oneSolution();
+            Enumeration eAltVars = hatv.keys();
+            /*QueryResult altTermVars = queryResult("","term_variables(("+altPred+"),List)");
+            Enumeration eAltVars = (altTermVars.result[0]).keys();*/
             Hashtable defaultVars = new Hashtable();
             while(eAltVars.hasMoreElements())
             {
                 String key = (eAltVars.nextElement()).toString();
-                if(key.equals("List"))
+                if(key.equals("getValidOptionsRecursively_old2"))
                     continue;
                 defaultVars.put(key,key);
                 if(!altSatVars.containsKey(key))
@@ -2105,17 +2182,18 @@ public class PolicyEngine
                         // Add vars to 'rem' as necessary, based on relevent variables from 'parent'
                         if(parent != null)
                         {
-                            QueryResult pqr = queryResult("","clause((" + parent + "),Body)");
+                            String bod = "BODYgetValidOptionsRecursively_old2";
+                            QueryResult pqr = queryResult("","clause((" + parent + ")," + bod + ")");
                             for(int pqri=0;pqri<pqr.count;pqri++)
                             {
-                                Object po = (pqr.result[pqri]).get("Body");
+                                Object po = (pqr.result[pqri]).get(bod);
                                 if(po.getClass() != (new Compound("",new Term[1])).getClass())
                                     continue;
                                 // Just testing to see if the clause bodies unify, which SHOULD be the case.
                                 QueryResult peq = queryResult("","(" + o.toString() + ")=(" + po.toString() + ")");
                                 if(peq.count >= 0)
                                 {
-                                    String postring = replaceOldVarsAfterSubst(po.toString(),pqr.result[pqri],"Body");
+                                    String postring = replaceOldVarsAfterSubst(po.toString(),pqr.result[pqri],bod);
                                     Vector pch = getTokens((Compound)(Util.textToTerm(postring)));
                                     String newPred = (pch.elementAt(j)).toString();
                                     // Find vars in pVars that occur in newPred, add them to rem.
@@ -2361,19 +2439,20 @@ public class PolicyEngine
                 setKB(kb);
         }
         
-        Vector clause;          // List of candidate predicates that will be returned by this method 
-        String sq = "clause((" + head + "),B)";
+        Vector clause;          // List of candidate predicates that will be returned by this method
+        String b = "BgetValidOptionsRecursively";
+        String sq = "clause((" + head + ")," + b + ")";
         Hashtable ht[] = (queryResult("",sq)).result;       // List of clauses with 'head' as head
         clause = new Vector(0,1);
         // Implicit assumption that tail is CNF of ground terms; modify this later
         for(int i=0;i<ht.length;i++)
         {
-            Object o = ht[i].get("B");
+            Object o = ht[i].get(b);
             if(o.getClass() != (new Compound("",new Term[1])).getClass())
                 continue;       // If the body of the clause is not a compound term, don't consider it
                                 // any further
 
-            String ostring = replaceOldVarsAfterSubst(o.toString(),ht[i],"B");
+            String ostring = replaceOldVarsAfterSubst(o.toString(),ht[i],b);
             o = Util.textToTerm(ostring);
             Vector body = getTokens((Compound)o);   // Body of the current clause under consideration
             String altPred = "";                    // Conjunction of predicates selected from the body
@@ -2411,13 +2490,16 @@ public class PolicyEngine
             Hashtable[] altSatBinding = matchingVarBindings(solutions);
              
             // Compute dummy bindings, a hashtable where every value is equal to the key
-            QueryResult altTermVars = queryResult("","term_variables(("+altPred+"),List)");
-            Enumeration eAltVars = (altTermVars.result[0]).keys();
+            Query qatv = new Query("term_variables(("+altPred+"),LISTgetValidOptionsRecursively)");
+            Hashtable hatv = qatv.oneSolution();
+            Enumeration eAltVars = hatv.keys();
+            /*QueryResult altTermVars = queryResult("","term_variables(("+altPred+"),List)");
+            Enumeration eAltVars = (altTermVars.result[0]).keys();*/
             Hashtable defaultVars = new Hashtable();
             while(eAltVars.hasMoreElements())
             {
                 String key = (eAltVars.nextElement()).toString();
-                if(key.equals("List"))
+                if(key.equals("LISTgetValidOptionsRecursively"))
                     continue;
                 defaultVars.put(key,key);
             }
@@ -2731,17 +2813,18 @@ public class PolicyEngine
         
         Vector clause;
         Vector temp;
-        String sq = "clause((" + head + "),B)";
+        String b = "BgetRelevantPoliciesRecursively_old";
+        String sq = "clause((" + head + ")," + b + ")";
         Hashtable ht[] = (queryResult("",sq)).result;
         clause = new Vector(0,1);
         // Implicit assumption that tail is CNF of ground terms; modify this later
         for(int i=0;i<ht.length;i++)
         {
-            Object o = ht[i].get("B");
+            Object o = ht[i].get(b);
             if(o.getClass() != (new Compound("",new Term[1])).getClass())
                 continue;
 
-            String ostring = replaceOldVarsAfterSubst(o.toString(),ht[i],"B");
+            String ostring = replaceOldVarsAfterSubst(o.toString(),ht[i],b);
             //String ostring = replaceVars(o.toString(),ht[i],vs);
             o = Util.textToTerm(ostring);
             temp = getTokens((Compound)o);
@@ -2766,13 +2849,16 @@ public class PolicyEngine
                 altPred = "true";
             QueryResult qr = queryResult("",altPred);
             
-            QueryResult altTermVars = queryResult("","term_variables(("+altPred+"),List)");
-            Enumeration eAltVars = (altTermVars.result[0]).keys();
+            Query qatv = new Query("term_variables(("+altPred+"),LISTgetRelevantPoliciesRecursively_old)");
+            Hashtable hatv = qatv.oneSolution();
+            Enumeration eAltVars = hatv.keys();
+            /*QueryResult altTermVars = queryResult("","term_variables(("+altPred+"),List)");
+            Enumeration eAltVars = (altTermVars.result[0]).keys();*/
             Hashtable defaultVars = new Hashtable();
             while(eAltVars.hasMoreElements())
             {
                 String key = (eAltVars.nextElement()).toString();
-                if(key.equals("List"))
+                if(key.equals("LISTgetRelevantPoliciesRecursively_old"))
                     continue;
                 defaultVars.put(key,key);
             }
@@ -2882,17 +2968,18 @@ public class PolicyEngine
                         // Add vars to 'rem' as necessary, based on relevent variables from 'parent'
                         if(parent != null)
                         {
-                            QueryResult pqr = queryResult("","clause((" + parent + "),Body)");
+                            String bod = "BODYgetRelevantPoliciesRecursively_old";
+                            QueryResult pqr = queryResult("","clause((" + parent + ")," + bod + ")");
                             for(int pqri=0;pqri<pqr.count;pqri++)
                             {
-                                Object po = (pqr.result[pqri]).get("Body");
+                                Object po = (pqr.result[pqri]).get(bod);
                                 if(po.getClass() != (new Compound("",new Term[1])).getClass())
                                     continue;
                                 // Just testing to see if the clause bodies unify, which SHOULD be the case.
                                 QueryResult peq = queryResult("","(" + o.toString() + ")=(" + po.toString() + ")");
                                 if(peq.count >= 0)
                                 {
-                                    String postring = replaceOldVarsAfterSubst(po.toString(),pqr.result[pqri],"Body");
+                                    String postring = replaceOldVarsAfterSubst(po.toString(),pqr.result[pqri],bod);
                                     Vector pch = getTokens((Compound)(Util.textToTerm(postring)));
                                     String newPred = (pch.elementAt(j)).toString();
                                     // Find vars in pVars that occur in newPred, add them to rem.
@@ -3068,19 +3155,20 @@ public class PolicyEngine
                 setKB(kb);
         }
         
-        Vector clause;          // List of candidate predicates that will be returned by this method 
-        String sq = "clause((" + head + "),B)";
+        Vector clause;          // List of candidate predicates that will be returned by this method
+        String b = "BgetRelevantPoliciesRecursively";
+        String sq = "clause((" + head + ")," + b + ")";
         Hashtable ht[] = (queryResult("",sq)).result;       // List of clauses with 'head' as head
         clause = new Vector(0,1);
         // Implicit assumption that tail is CNF of ground terms; modify this later
         for(int i=0;i<ht.length;i++)
         {
-            Object o = ht[i].get("B");
+            Object o = ht[i].get(b);
             if(o.getClass() != (new Compound("",new Term[1])).getClass())
                 continue;       // If the body of the clause is not a compound term, don't consider it
                                 // any further
 
-            String ostring = replaceOldVarsAfterSubst(o.toString(),ht[i],"B");
+            String ostring = replaceOldVarsAfterSubst(o.toString(),ht[i],b);
             o = Util.textToTerm(ostring);
             Vector body = getTokens((Compound)o);   // Body of the current clause under consideration
             String altPred = "";                    // Conjunction of predicates selected from the body
@@ -3118,13 +3206,16 @@ public class PolicyEngine
             Hashtable[] altSatBinding = matchingVarBindings(solutions);
              
             // Compute dummy bindings, a hashtable where every value is equal to the key
-            QueryResult altTermVars = queryResult("","term_variables(("+altPred+"),List)");
-            Enumeration eAltVars = (altTermVars.result[0]).keys();
+            Query qatv = new Query("term_variables(("+altPred+"),LISTgetRelevantPoliciesRecursively)");
+            Hashtable hatv = qatv.oneSolution();
+            Enumeration eAltVars = hatv.keys();
+            /*QueryResult altTermVars = queryResult("","term_variables(("+altPred+"),List)");
+            Enumeration eAltVars = (altTermVars.result[0]).keys();*/
             Hashtable defaultVars = new Hashtable();
             while(eAltVars.hasMoreElements())
             {
                 String key = (eAltVars.nextElement()).toString();
-                if(key.equals("List"))
+                if(key.equals("LISTgetRelevantPoliciesRecursively"))
                     continue;
                 defaultVars.put(key,key);
             }
@@ -3454,8 +3545,9 @@ public class PolicyEngine
         }
         
         int reqSetCount = 0;
-        Vector clause;          // List of candidate predicates that will be returned by this method 
-        String sq = "clause((" + head + "),B)";
+        Vector clause;          // List of candidate predicates that will be returned by this method
+        String b = "BgetRequestsAndPoliciesRecursively";
+        String sq = "clause((" + head + ")," + b + ")";
         Hashtable ht[] = (queryResult("",sq)).result;       // List of clauses with 'head' as head
         clause = new Vector(0,1);
         // Implicit assumption that tail is CNF of ground terms; modify this later
@@ -3463,12 +3555,12 @@ public class PolicyEngine
         long current = last;
         for(int i=0;i<ht.length;i++)
         {
-            Object o = ht[i].get("B");
+            Object o = ht[i].get(b);
             if(o.getClass() != (new Compound("",new Term[1])).getClass())
                 continue;       // If the body of the clause is not a compound term, don't consider it
                                 // any further
 
-            String ostring = replaceOldVarsAfterSubst(o.toString(),ht[i],"B");
+            String ostring = replaceOldVarsAfterSubst(o.toString(),ht[i],b);
             o = Util.textToTerm(ostring);
             Vector body = getTokens((Compound)o);   // Body of the current clause under consideration
             String altPred = "";                    // Conjunction of predicates selected from the body
@@ -3507,13 +3599,16 @@ public class PolicyEngine
             Hashtable[] altSatBinding = matchingVarBindings(solutions);
              
             // Compute dummy bindings, a hashtable where every value is equal to the key
-            QueryResult altTermVars = queryResult("","term_variables(("+altPred+"),List)");
-            Enumeration eAltVars = (altTermVars.result[0]).keys();
+            Query qatv = new Query("term_variables(("+altPred+"),LISTgetRequestsAndPoliciesRecursively)");
+            Hashtable hatv = qatv.oneSolution();
+            Enumeration eAltVars = hatv.keys();
+            /*QueryResult altTermVars = queryResult("","term_variables(("+altPred+"),List)");
+            Enumeration eAltVars = (altTermVars.result[0]).keys();*/
             Hashtable defaultVars = new Hashtable();
             while(eAltVars.hasMoreElements())
             {
                 String key = (eAltVars.nextElement()).toString();
-                if(key.equals("List"))
+                if(key.equals("LISTgetRequestsAndPoliciesRecursively"))
                     continue;
                 defaultVars.put(key,key);
             }
@@ -3937,14 +4032,16 @@ public class PolicyEngine
         for(int i=0;i<vsub;i++)
         {
             int pos = java.lang.Integer.parseInt(varSubsts.elementAt(i).toString());
-            Variable dvar = uniqVar(qhead);
+            Variable dvar = uniqVar(qhead,"");
             tarr[pos] = dvar;
             qhead = new Compound(hname,tarr);
         }
         
         // Now run the query string to obtain the valid bindings to unify with
         String uhead = unify(qhead.toString(),unifier,null);
-        QueryResult qvars = queryResult("","term_variables((" + uhead + "),List)");
+        Query qv = new Query("term_variables((" + uhead + "),LISTgetValidAlternativeOffers)");
+        Hashtable hv = qv.oneSolution();
+        //QueryResult qvars = queryResult("","term_variables((" + uhead + "),List)");
         QueryResult voff = queryResult("",uhead);
         
         /* Use 'clause' predicate to get predicate bodies. Query each body to figure out
@@ -3952,13 +4049,15 @@ public class PolicyEngine
          * counter-requests and counter-policies
          */
         String unoff = qhead.toString();
-        String cls = "clause((" + unoff + "),Body)";
+        String bod = "BODYgetValidAlternativeOffers";
+        String cls = "clause((" + unoff + ")," + bod + ")";
         Hashtable bodies[] = (queryResult("",cls)).result;
         for(int i=0;i<voff.count;i++)
         {
             Hashtable res = voff.result[i];
-            Hashtable supportVars = qvars.result[0];
-            supportVars.remove("List");
+            //Hashtable supportVars = qvars.result[0];
+            Hashtable supportVars = hv;
+            supportVars.remove("LISTgetValidAlternativeOffers");
             Enumeration se = supportVars.keys();
             while(se.hasMoreElements())
             {
@@ -3972,8 +4071,8 @@ public class PolicyEngine
             Vector supports = new Vector(0,1);
             for(int j=0;j<bodies.length;j++)
             {
-                String body = bodies[j].get("Body").toString();
-                body = replaceOldVarsAfterSubst(body,bodies[j],"Body");
+                String body = bodies[j].get(bod).toString();
+                body = replaceOldVarsAfterSubst(body,bodies[j],bod);
                 if(!body.equals("true"))
                 {
                     String ubody = unify(body,res,null);
@@ -4024,17 +4123,20 @@ public class PolicyEngine
     
     /* Generate a unique Variable that is not present in the argument Term
      */
-    private Variable uniqVar(Term t)
+    private static Variable uniqVar(Term t, String defaultStr)
     {
-        String defaultStr = "Dummy";
+        if(defaultStr == null || defaultStr.equals(""))
+            defaultStr = "Dummy";
         Variable v = new Variable(defaultStr);
         if(t != null)
         {
             String term = t.toString();
-            String qterm = "term_variables(("+term+"),List)";
-            QueryResult qr = queryResult("",qterm);
-            Hashtable vars = (Hashtable) qr.result[0].clone();
-            vars.remove("List");
+            String qterm = "term_variables(("+term+"),LISTuniqVar)";
+            //QueryResult qr = queryResult("",qterm);
+            //Hashtable vars = (Hashtable) qr.result[0].clone();
+            Query q = new Query(qterm);
+            Hashtable vars = q.oneSolution();
+            vars.remove("LISTuniqVar");
             String subStr = new String(defaultStr);
             boolean first = true;
             int count = 0;
@@ -4733,16 +4835,15 @@ public class PolicyEngine
 		
 		Vector clause;
 		Vector temp;
-		String sq = "clause((" + head + "),B)";
-		/*Query q = new Query(sq);
-		Hashtable[] ht = q.allSolutions();*/
+        String b = "BunsatisfiedPolicies";
+		String sq = "clause((" + head + ")," + b + ")";
         Hashtable ht[] = (queryResult("",sq)).result;
 		clause = new Vector(0,1);
 		// Implicit assumption that tail is CNF of ground terms; modify this later
 		for(int i=0;i<ht.length;i++)
 		{
 			Vector v = null;
-			Object o = ht[i].get("B");
+			Object o = ht[i].get(b);
 			if(o.getClass() != (new Compound("",new Term[1])).getClass())
 				continue;
 			temp = getTokens((Compound)o);
@@ -4783,11 +4884,13 @@ public class PolicyEngine
 	public boolean requestable(String s, String id)
 	{
 	    // Get predicate string (functor)
-	    String qfunc = "functor((" + s + "),F,A)";
+        String f = "FUNCTORrequestable";
+        String a = "ARITYrequestable";
+        String qfunc = "functor((" + s + ")," + f + "," + a + ")";
 	    QueryResult qr = queryResult("",qfunc);
 	    if(qr.count <= 0)
 	        return false;
-        String func = ((qr.result[0]).get("F")).toString();
+        String func = ((qr.result[0]).get(f)).toString();
 		String query = "requestable((" + func + "))";
 		qr = queryResult("",query);
 		if(qr.count >= 0)
@@ -4828,12 +4931,12 @@ public class PolicyEngine
         else if(ts.isCompound())
         {
             // Get predicate string (functor)
-            String qfunc = "functor((" + s + "),F,A)";
+            String qfunc = "functor((" + s + "),FUNCTORglobal,ARITYglobal)";
             QueryResult qr = queryResult("",qfunc);
             if(qr.count <= 0)
                 return false;
             // Check whether id is an empty string whenever we handle global/2
-            String predname = ((qr.result[0]).get("F")).toString();
+            String predname = ((qr.result[0]).get("FUNCTORglobal")).toString();
             String query = "global(" + predname + ")";
             qr = queryResult("",query);
             if(qr.count >= 0)
@@ -4848,11 +4951,11 @@ public class PolicyEngine
 
     public String getPredName(String clause)
     {
-        String qfunc = "functor((" + clause + "),F,A)";
+        String qfunc = "functor((" + clause + "),FUNCTORgetPredName,ARITYgetPredName)";
         QueryResult qr = queryResult("",qfunc);
         if(qr.count <= 0)
             return null;
-        return ((qr.result[0]).get("F")).toString();
+        return ((qr.result[0]).get("FUNCTORgetPredName")).toString();
     }
     
     /* Given a clause, return the negative predicate name.
@@ -4861,20 +4964,20 @@ public class PolicyEngine
      */
     public String getNegativePredName(String clause)
     {
-        String qfunc = "functor((" + clause + "),F,A)";
+        String qfunc = "functor((" + clause + "),FUNCTORgnpn,ARITYgnpn)";
         QueryResult qr = queryResult("",qfunc);
         if(qr.count <= 0)
             return null;
-        String cname = ((qr.result[0]).get("F")).toString();
-        qr = queryResult("","negative((" + cname + "),N)");
+        String cname = ((qr.result[0]).get("FUNCTORgnpn")).toString();
+        qr = queryResult("","negative((" + cname + "),NEGATIVEgnpn)");
         if(qr.count <= 0)
         {
-            QueryResult qr1 = queryResult("","negative(N,(" + cname + "))");
+            QueryResult qr1 = queryResult("","negative(NEGATIVEgnpn,(" + cname + "))");
             if(qr1.count <= 0)
                 return null;
-            return ((qr1.result[0]).get("N")).toString();
+            return ((qr1.result[0]).get("NEGATIVEgnpn")).toString();
         }
-        return ((qr.result[0]).get("N")).toString();
+        return ((qr.result[0]).get("NEGATIVEgnpn")).toString();
     }
     
     public synchronized String getNegativePred(String clause)
@@ -4929,10 +5032,11 @@ public class PolicyEngine
             QueryResult provable = queryResult("",stmt);
             if(provable.count == 0)
             {
-                QueryResult cls = queryResult("","clause((" + stmt + "),Body)");
+                String b = "BODYassertNegative";
+                QueryResult cls = queryResult("","clause((" + stmt + ")," + b + ")");
                 for(int i=0;i<cls.count;i++)
                 {
-                    String bodi = cls.result[i].get("Body").toString();
+                    String bodi = cls.result[i].get(b).toString();
                     if(queryResult("",bodi).count >= 0)
                     {
                         Vector toks = getTokens(Util.textToTerm(bodi));
@@ -4983,11 +5087,13 @@ public class PolicyEngine
     {
         if(term == null || term.equals(""))
             return false;
-        String q = "term_variables((" + term + "),List)";
-        QueryResult qr = queryResult("",q);
+        String q = "term_variables((" + term + "),LISTcontainsVariables)";
+        Query qq = new Query(q);
+        Hashtable h = qq.oneSolution();
+        /*QueryResult qr = queryResult("",q);
         if(qr.count <= 0)
             return false;
-        Hashtable h = qr.result[0];
+        Hashtable h = qr.result[0];*/
         if(h.size() == 1)
             return false;
         else
@@ -5007,11 +5113,11 @@ public class PolicyEngine
             chead = cclause.arg(1).toString();
             cbody = "(" + cclause.arg(2).toString() + ")";
         }
-        String qclause = "clause((" + chead + ")," + cbody + ",Ref)";
+        String qclause = "clause((" + chead + ")," + cbody + ",REFERENCEgetClauseRef)";
         QueryResult qrclause = queryResult("",qclause);
         if(qrclause.count <= 0)
             return -1;
-        return Long.parseLong(qrclause.result[0].get("Ref").toString());
+        return Long.parseLong(qrclause.result[0].get("REFERENCEgetClauseRef").toString());
     }
     
     /* This method will be used to perform functions similar to forward chaining,
@@ -5020,10 +5126,10 @@ public class PolicyEngine
      */
     public synchronized void chainEventAction(String stmt)
     {
-        QueryResult body = queryResult("","clause(update,Body)");
+        QueryResult body = queryResult("","clause(update,BODYchainEventAction)");
         for(int i=0;i<body.count;i++)
         {
-            String s = body.result[i].get("Body").toString();
+            String s = body.result[i].get("BODYchainEventAction").toString();
             queryResult("",s);
         }
         return;
@@ -5211,10 +5317,10 @@ public class PolicyEngine
                             v.addElement(head);
                             v.addElement(pred.substring(0,pred.length()-1));
                             pred = head + " :- " + pred.substring(0,pred.length()-1);
-                            QueryResult qr = queryResult("","predicate_property((" + pred + "),file(File))");
+                            QueryResult qr = queryResult("","predicate_property((" + pred + "),file(FILEgpl))");
                             if(qr.count > 0)
                             {
-                                String fname = qr.result[0].get("File").toString();
+                                String fname = qr.result[0].get("FILEgpl").toString();
                                 if(fname.equals("'" + filename + "'"))
                                     preds.addElement(v);
                             }
@@ -5223,10 +5329,10 @@ public class PolicyEngine
                         else
                         {
                             pred = pred.substring(0,pred.length()-1);
-                            QueryResult qr = queryResult("","predicate_property((" + pred + "),file(File))");
+                            QueryResult qr = queryResult("","predicate_property((" + pred + "),file(FILEgpl))");
                             if(qr.count > 0)
                             {
-                                String fname = qr.result[0].get("File").toString();
+                                String fname = qr.result[0].get("FILEgpl").toString();
                                 if(fname.equals("'" + filename + "'"))
                                     preds.addElement(pred);
                             }
@@ -5263,16 +5369,20 @@ public class PolicyEngine
         {
             String clause = clauses.elementAt(i).toString();
             String pred = convertToCNF(clause);
-            String sq = "term_variables(("+pred+"),List)";
-            QueryResult qr = queryResult("",sq);
+            String sq = "term_variables(("+pred+"),LISTsimulateQuery)";
+            Query q = new Query(sq);
+            //QueryResult qr = queryResult("",sq);
             //Hashtable instance = new Hashtable();
-            if(qr.count > 0)
+            //if(qr.count > 0)
+            if(q.hasSolution())
             {
-                Enumeration e = qr.result[0].keys();
+                Hashtable h = q.oneSolution();
+                Enumeration e = h.keys();
+                //Enumeration e = qr.result[0].keys();
                 while(e.hasMoreElements())
                 {
                     String key = e.nextElement().toString();
-                    if(!(key.equals("List")))
+                    if(!(key.equals("LISTsimulateQuery")))
                     {
                         if(!instance.containsKey(key))
                         instance.put(key,generateConstant(count));
@@ -5314,11 +5424,13 @@ public class PolicyEngine
     {
         StringTokenizer st = new StringTokenizer(pred,Constants.DELIM);
         String fpred = st.nextToken();
-        Query q = new Query("functor((" + fpred + "),Func,Arity)");
+        String f = "FUNCTORaddTemporaryPredicate";
+        String a = "ARITYaddTemporaryPredicate";
+        Query q = new Query("functor((" + fpred + "),Functor,Arity)");
         Hashtable qr[] = q.allSolutions();
         if(qr.length > 0)
         {
-            String key = qr[0].get("Func").toString() + "_" + qr[0].get("Arity").toString();
+            String key = qr[0].get(f).toString() + "_" + qr[0].get(a).toString();
             Object o = temporaryPredicates.get(key);
             Vector v;
             if(o == null)
@@ -5342,11 +5454,13 @@ public class PolicyEngine
             String pred = ptoks.elementAt(j).toString();
             StringTokenizer st = new StringTokenizer(pred,Constants.DELIM);
             String fpred = st.nextToken();
-            Query q = new Query("functor((" + fpred + "),Func,Arity)");
+            String f = "FUNCTORloadTemporaryPredicates";
+            String a = "ARITYloadTemporaryPredicates";
+            Query q = new Query("functor((" + fpred + ")," + f + "," + a + ")");
             Hashtable qr[] = q.allSolutions();
             if(qr.length > 0)
             {
-                String key = qr[0].get("Func").toString() + "_" + qr[0].get("Arity").toString();
+                String key = qr[0].get(f).toString() + "_" + qr[0].get(a).toString();
                 Object o = temporaryPredicates.get(key);
                 Vector v;
                 if(o == null)
@@ -5374,11 +5488,13 @@ public class PolicyEngine
             String pred = ptoks.elementAt(j).toString();
             StringTokenizer st = new StringTokenizer(pred,Constants.DELIM);
             String fpred = st.nextToken();
-            Query q = new Query("functor((" + fpred + "),Func,Arity)");
+            String f = "FUNCTORunloadTemporaryPredicates";
+            String a = "ARITYunloadTemporaryPredicates";
+            Query q = new Query("functor((" + fpred + ")," + f + "," + a + ")");
             Hashtable qr[] = q.allSolutions();
             if(qr.length > 0)
             {
-                String key = qr[0].get("Func").toString() + "_" + qr[0].get("Arity").toString();
+                String key = qr[0].get(f).toString() + "_" + qr[0].get(a).toString();
                 Object o = temporaryPredicates.get(key);
                 Vector v;
                 if(o == null)
@@ -5469,7 +5585,9 @@ public class PolicyEngine
                 head = unify(head,validBindings[bindings],null);
             
             // Run a DFS to get the minimum depth
-            String sq = "clause((" + head + "),B,Ref)";
+            String b = "BgetMinDerivationTreeDepth";
+            String r = "REFERENCEgetMinDerivationTreeDepth";
+            String sq = "clause((" + head + ")," + b + "," + r + ")";
             QueryResult qrclause = queryResult("",sq);
             if(qrclause.count < 0)
             {
@@ -5480,9 +5598,9 @@ public class PolicyEngine
             // Implicit assumption that tail is CNF of ground terms; modify this later
             for(int i=0;i<ht.length;i++)
             {
-                Object o = ht[i].get("B");
-                String ref = ht[i].get("Ref").toString();
-                o = replaceOldVarsAfterSubst(o.toString(),ht[i],"B");
+                Object o = ht[i].get(b);
+                String ref = ht[i].get(r).toString();
+                o = replaceOldVarsAfterSubst(o.toString(),ht[i],b);
                 if(o.equals("true"))
                 {
                     retval.set(0,1);    // Leaf node
@@ -5572,7 +5690,9 @@ public class PolicyEngine
                 head = unify(head,validBindings[bindings],null);
             
             // Run a DFS to get the minimum depth
-            String sq = "clause((" + head + "),B,Ref)";
+            String b = "BgetMinDerivationTreeDepth";
+            String r = "REFERENCEgetMinDerivationTreeDepth";
+            String sq = "clause((" + head + ")," + b + "," + r + ")";
             QueryResult qrclause = queryResult("",sq);
             if(qrclause.count < 0)
             {
@@ -5583,9 +5703,9 @@ public class PolicyEngine
             // Implicit assumption that tail is CNF of ground terms; modify this later
             for(int i=0;i<ht.length;i++)
             {
-                Object o = ht[i].get("B");
-                String ref = ht[i].get("Ref").toString();
-                o = replaceOldVarsAfterSubst(o.toString(),ht[i],"B");
+                Object o = ht[i].get(b);
+                String ref = ht[i].get(r).toString();
+                o = replaceOldVarsAfterSubst(o.toString(),ht[i],b);
                 if(o.equals("true"))
                 {   // Leaf node
                     retval.set(0,1);
