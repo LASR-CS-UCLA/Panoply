@@ -3,6 +3,7 @@
  */
 package panoply.policy.experiments;
 
+import java.util.Hashtable;
 import java.util.Random;
 import java.util.StringTokenizer;
 import java.util.Vector;
@@ -351,23 +352,26 @@ class RandomizedFunctions
         return (firstChar + randomConstant).trim();
     }
     
-    public String[] generateRandomVariableNames(int num)
+    public String[] generateRandomVariableNames(int num, String[] excludedStrings)
     {
         String[] varNames = new String[num];
+        Hashtable h = new Hashtable();
+        if(excludedStrings != null)
+        {
+            int es = excludedStrings.length;
+            for(int i=0;i<es;i++)
+                h.put(excludedStrings,"");
+        }
         for(int i=0;i<num;i++)
         {
             while(true)
             {
                 varNames[i] = randomVariableName();
-                boolean duplicate = false;
-                for(int j=0;j<i;j++)
-                    if(varNames[j].equals(varNames[i]))
-                    {
-                        duplicate = true;
-                        break;
-                    }
-                if(!duplicate)
+                if(!h.containsKey(varNames[i]))
+                {
+                    h.put(varNames[i],"");
                     break;
+                }
             }
         }
         return varNames;
@@ -438,23 +442,26 @@ class RandomizedFunctions
         return schars;
     }
     
-    public String[] generateUniqueRandomConstantNames(int num)
+    public String[] generateUniqueRandomConstantNames(int num, String[] excludedStrings)
     {
         String[] names = new String[num];
+        Hashtable h = new Hashtable();
+        if(excludedStrings != null)
+        {
+            int es = excludedStrings.length;
+            for(int i=0;i<es;i++)
+                h.put(excludedStrings,"");
+        }
         for(int i=0;i<num;i++)
         {
             while(true)
             {
                 names[i] = randomString(DatabaseGenerator.MAX_CONSTANT_LENGTH,false);
-                boolean duplicate = false;
-                for(int j=0;j<i;j++)
-                    if(names[j].equals(names[i]))
-                    {
-                        duplicate = true;
-                        break;
-                    }
-                if(!duplicate)
+                if(!h.containsKey(names[i]))
+                {
+                    h.put(names[i],"");
                     break;
+                }
             }
         }
         return names;

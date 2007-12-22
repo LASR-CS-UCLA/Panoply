@@ -1,5 +1,7 @@
 package panoply.policy.experiments;
 
+import java.util.Enumeration;
+import java.util.Hashtable;
 import java.util.Random;
 import java.util.StringTokenizer;
 import java.util.Vector;
@@ -42,6 +44,9 @@ public class DatabaseGenerator
                         runTests(i,j,k,l);
     }
     
+    /* Given a set of predicates with blank arguments, fill it with arguments in serial order
+     * We assume that the number of arguments provided is equal to that needed to fill each predicate
+     */
     String[] assignArguments(String predicates[], String arguments[])
     {
         int numPreds = predicates.length;
@@ -62,12 +67,96 @@ public class DatabaseGenerator
                     npred = npred + "," + arguments[argCount];
                 argCount++;
             }
-            if(npred.equals(""))
-                predicates[i] = cpred.name();
-            else
+            if(carity > 0)
                 predicates[i] = cpred.name() + "(" + npred + ")";
         }
         return predicates;
+    }
+    
+    /* Fill in arguments for association predicates using first arguments from ground predicates.
+     * Remaining arguments are drawn from a data structure mapping predicate names to characteristic
+     * arguments
+     */
+    String[] associateCharacteristic(String[] cpreds, String[] gpreds, Hashtable cmap)
+    {
+        int numCh = cpreds.length;
+        int numGp = gpreds.length;
+        String[] gnames = new String[numGp];
+        int numGnames = 0;
+        for(int i=0;i<gpreds.length;i++)
+        {
+            Compound cg = (Compound) Util.textToTerm(gpreds[i]);
+            if(cg.arity() > 0)
+            {
+                gnames[i] = cg.arg(1).toString();
+                numGnames++;
+            }
+        }
+        Random r = new Random();
+        for(int i=0;i<numCh;i++)
+        {
+            Compound cpred = (Compound) Util.textToTerm(cpreds[i]);
+            int carity = cpred.arity();
+            String npred = gnames[r.nextInt(numGnames)];
+            Object oconsts = cmap.get(cpred.name());
+            Vector consts = new Vector(0,1);
+            if(oconsts != null)
+                consts = (Vector) oconsts;
+            else
+                consts.addElement(rf.randomString(MAX_CONSTANT_LENGTH,false));
+            int nconsts = consts.size();
+            for(int j=1;j<carity;j++)
+                npred = npred + "," + consts.get(r.nextInt(nconsts));
+            cpreds[i] = cpred.name() + "(" + npred + ")";
+        }
+        return cpreds;
+    }
+    
+    /* Fill in arguments for association predicates using arguments from ground predicates.
+     * Remaining arguments are drawn from a data structure mapping predicate names to characteristic
+     * arguments
+     */
+    String[] associateState(String[] spreds, String[] gpreds, Hashtable smap)
+    {
+        int numSt = spreds.length;
+        int numGp = gpreds.length;
+        String[] gnames = new String[numGp];
+        int numGnames = 0;
+        for(int i=0;i<gpreds.length;i++)
+        {
+            Compound cg = (Compound) Util.textToTerm(gpreds[i]);
+            if(cg.arity() > 0)
+            {
+                gnames[i] = cg.arg(1).toString();
+                numGnames++;
+            }
+        }
+        Random r = new Random();
+        for(int i=0;i<numSt;i++)
+        {
+            Compound spred = (Compound) Util.textToTerm(spreds[i]);
+            int sarity = spred.arity();
+            String npred;
+            String sname = spred.name();
+            if(sname.equals("possess"))
+            {
+                npred = gnames[r.nextInt(numGnames)];
+                continue;
+            }
+            Object oconsts = smap.get(spred.name());
+            Vector consts = new Vector(0,1);
+            if(oconsts != null)
+                consts = (Vector) oconsts;
+            else
+                consts.addElement(rf.randomString(MAX_CONSTANT_LENGTH,false));
+            int nconsts = consts.size();
+            npred = consts.get(r.nextInt(nconsts)).toString();
+            npred = npred + "," + gnames[r.nextInt(numGnames)];
+            for(int j=2;j<sarity;j++)
+                npred = npred + "," + rf.randomString(MAX_CONSTANT_LENGTH,false);
+            spreds[i] = spred.name() + "(" + npred + ")";
+        }
+        return spreds;
     }
     
     public void runTests(int bavg, int davg, int bmax, int dmax)
@@ -85,7 +174,8 @@ public class DatabaseGenerator
         /* Generate a set of ground predicates corresponding to objects, services, and any
          * information we have knowledge of
          */
-        String[] groundPredicates = rf.randomPredicates(oPool.objectNames,bmax,true);
+        String[] groundPredicates = rf.randomPredicates(
+                oPool.union(oPool.objectNames,oPool.queryNames),bmax,true);
         int numArgs = 0;
         for(int i=0;i<groundPredicates.length;i++)
         {
@@ -95,19 +185,49 @@ public class DatabaseGenerator
         
         /* Generate a unique set of constants corresponding to the arguments of ground predicates
          */
-        String[] names = rf.generateUniqueRandomConstantNames(numArgs);
+        String[] names = rf.generateUniqueRandomConstantNames(numArgs,null);
         
         /* Assign these names to the ground predicates generated above
          */
         groundPredicates = assignArguments(groundPredicates,names);
-        System.out.println("FACTS:\n------");
+        System.out.println("\nGROUND FACTS:\n------");
         for(int i=0;i<groundPredicates.length;i++)
             System.out.println(groundPredicates[i]);
         
         /* Generate predicates that establish relationships between ground predicates
          * Some of the predicates may be arithmetic operations like =,<,>, etc.
          */
+        String[] characteristicPredicates = rf.randomPredicates(oPool.characteristicNames,bmax,true);
+        Hashtable characteristicConstants = oPool.chcMap();
+        for(int i=0;i<oPool.characteristicNames.length;i++)
+        {
+            if(!characteristicConstants.containsKey(oPool.characteristicNames[i]))
+            {
+                String[] cnames = rf.generateUniqueRandomConstantNames(bmax,names);
+                int cn = cnames.length;
+                Vector v = new Vector(0,1);
+                for(int j=0;j<cn;j++)
+                    v.addElement(cnames[j]);
+                characteristicConstants.put(oPool.characteristicNames[i],v);
+            }
+        }
+        characteristicPredicates = associateCharacteristic(characteristicPredicates,
+                groundPredicates,characteristicConstants);
+        System.out.println("\nCHARACTERISTIC FACTS:\n------");
+        for(int i=0;i<characteristicPredicates.length;i++)
+            System.out.println(characteristicPredicates[i]);
         
+        /* Generate predicates that indicate states, invariants, procedures, protocols
+         * such as possession, actions, relationships, etc. These all refer to some attribute of
+         * the entity (sphere) and are specific to that entity as compared to the predicates
+         * generated above, which indicate properties of resources and services.
+         */
+        String[] statePredicates = rf.randomPredicates(oPool.stateNames,bmax,true);
+        Hashtable stateConstants = oPool.stcMap();
+        statePredicates = associateState(statePredicates,groundPredicates,stateConstants);
+        System.out.println("\nSTATE FACTS:\n------");
+        for(int i=0;i<statePredicates.length;i++)
+            System.out.println(statePredicates[i]);
         
         // ADD a set of policies that govern possessions of these objects, i.e., who can access these,
         //     and to what extent
