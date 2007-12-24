@@ -138,11 +138,6 @@ public class DatabaseGenerator
             int sarity = spred.arity();
             String npred;
             String sname = spred.name();
-            if(sname.equals("possess"))
-            {
-                npred = gnames[r.nextInt(numGnames)];
-                continue;
-            }
             Object oconsts = smap.get(spred.name());
             Vector consts = new Vector(0,1);
             if(oconsts != null)
@@ -150,6 +145,19 @@ public class DatabaseGenerator
             else
                 consts.addElement(rf.randomString(MAX_CONSTANT_LENGTH,false));
             int nconsts = consts.size();
+            if(sname.equals("possess"))
+            {
+                if(sarity > 1)
+                {
+                    npred = consts.get(r.nextInt(nconsts)).toString();
+                    // Assume the next argument will be a number
+                    npred = npred + "," + rf.randomInteger(6,false);
+                }
+                else
+                    npred = gnames[r.nextInt(numGnames)];
+                spreds[i] = spred.name() + "(" + npred + ")";
+                continue;
+            }
             npred = consts.get(r.nextInt(nconsts)).toString();
             npred = npred + "," + gnames[r.nextInt(numGnames)];
             for(int j=2;j<sarity;j++)
