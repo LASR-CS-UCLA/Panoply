@@ -73,11 +73,57 @@ public class DatabaseGenerator
         return predicates;
     }
     
+    String[] assignClauseHeadArguments(String[] predicates, Hashtable pmap, Hashtable smap)
+    {
+        int numPreds = predicates.length;
+        Random r = new Random();
+        for(int i=0;i<numPreds;i++)
+        {
+            Compound spred = (Compound) Util.textToTerm(predicates[i]);
+            int sarity = spred.arity();
+            String npred;
+            String sname = spred.name();
+            Object ostates = (Vector) pmap.get(sname);
+            Vector states = new Vector(0,1);
+            if(ostates != null)
+                states = (Vector) ostates;
+            int ssize = states.size();
+            Vector stConsts = new Vector(0,1);
+            for(int j=0;j<ssize;j++)
+            {
+                Object oconsts = (Vector) smap.get(states.elementAt(j));
+                Vector consts = new Vector(0,1);
+                if(oconsts == null)
+                    consts.addElement("VAR");
+                else
+                    consts = (Vector) oconsts;
+                stConsts.addAll(consts);
+            }
+            int nconsts = stConsts.size();
+            if(nconsts == 0)
+                stConsts.addElement("VAR");
+            npred = spred.arg(1).toString();
+            if(sname.equals("access"))
+            {
+                if(sarity > 2)
+                    npred = npred + "," + stConsts.get(r.nextInt(nconsts)).toString() + ",VAR";
+                else
+                    npred = npred + ",VAR";
+                predicates[i] = sname + "(" + npred + ")";
+                continue;
+            }
+            for(int j=1;j<sarity;j++)
+                npred = npred + "," + stConsts.get(r.nextInt(nconsts));
+            predicates[i] = sname + "(" + npred + ")";
+        }
+        return predicates;
+    }
+    
     /* Fill in arguments for association predicates using first arguments from ground predicates.
      * Remaining arguments are drawn from a data structure mapping predicate names to characteristic
      * arguments
      */
-    String[] associateCharacteristic(String[] cpreds, String[] gpreds, Hashtable cmap)
+    Vector associateCharacteristic(String[] cpreds, String[] gpreds, Hashtable cmap)
     {
         int numCh = cpreds.length;
         int numGp = gpreds.length;
@@ -93,11 +139,13 @@ public class DatabaseGenerator
             }
         }
         Random r = new Random();
+        Hashtable associations = new Hashtable();
         for(int i=0;i<numCh;i++)
         {
             Compound cpred = (Compound) Util.textToTerm(cpreds[i]);
             int carity = cpred.arity();
-            String npred = gnames[r.nextInt(numGnames)];
+            int index = r.nextInt(numGnames);
+            String npred = gnames[index];
             Object oconsts = cmap.get(cpred.name());
             Vector consts = new Vector(0,1);
             if(oconsts != null)
@@ -108,8 +156,19 @@ public class DatabaseGenerator
             for(int j=1;j<carity;j++)
                 npred = npred + "," + consts.get(r.nextInt(nconsts));
             cpreds[i] = cpred.name() + "(" + npred + ")";
+            
+            // Add association of ground predicate and characteristic predicates
+            Object assocs = associations.get(gpreds[index]);
+            Vector vassoc = new Vector(0,1);
+            if(assocs != null)
+                vassoc = (Vector) assocs;
+            vassoc.addElement(cpreds[i]);
+            associations.put(gpreds[index],vassoc);
         }
-        return cpreds;
+        Vector retval = new Vector(2,0);
+        retval.addElement(cpreds);
+        retval.addElement(associations);
+        return retval;
     }
     
     /* Fill in arguments for association predicates using arguments from ground predicates.
@@ -162,9 +221,75 @@ public class DatabaseGenerator
             npred = npred + "," + gnames[r.nextInt(numGnames)];
             for(int j=2;j<sarity;j++)
                 npred = npred + "," + rf.randomString(MAX_CONSTANT_LENGTH,false);
-            spreds[i] = spred.name() + "(" + npred + ")";
+            spreds[i] = sname + "(" + npred + ")";
         }
         return spreds;
+    }
+    
+    String[] obfuscateAndAssociateCharacteristics(String[] predicates, Hashtable associations)
+    {
+        int pnum = predicates.length;
+        for(int i=0;i<pnum;i++)
+        {
+            Object assoc = associations.get(predicates[i]);
+            String[] sassoc;
+            if(assoc != null)
+            {
+                Vector vassoc = (Vector) assoc;
+                int vs = vassoc.size();
+                String s[] = new String[vs];
+                for(int j=0;j<vs;j++)
+                    s[j] = vassoc.elementAt(j).toString();
+                sassoc = rf.randomSelection(s,vs);
+            }
+            else
+                sassoc = new String[0];
+            Compound cpred = (Compound) Util.textToTerm(predicates[i]);
+            Hashtable h = new Hashtable();
+            int car = cpred.arity();
+            String obpred = cpred.name();
+            int varcount = 0;
+            for(int j=1;j<=car;j++)
+            {
+                String var = "";
+                if(varcount == 0)
+                    var = "VAR";
+                else
+                    var = "VAR" + (j-1);
+                h.put(cpred.arg(j).toString(),var);
+                if(j==1)
+                    obpred = obpred + "(" + var;
+                else
+                    obpred = obpred + "," + var;
+            }
+            if(car >= 1)
+                obpred = obpred + ")";
+            int count = car;
+            for(int j=0;j<sassoc.length;j++)
+            {
+                Compound csassoc = (Compound) Util.textToTerm(sassoc[j]);
+                obpred = obpred + "," + csassoc.name();
+                int cass = csassoc.arity();
+                for(int k=1;k<=cass;k++)
+                {
+                    String carg = csassoc.arg(k).toString();
+                    Object ocvar = h.get(carg);
+                    String cvar = "";
+                    if(ocvar == null)
+                        cvar = "VAR" + count;
+                    else
+                        cvar = ocvar.toString();
+                    if(k==1)
+                        obpred = obpred + "(" + cvar;
+                    else
+                        obpred = obpred + "," + cvar;
+                }
+                if(cass >= 1)
+                    obpred = obpred + ")";
+            }
+            predicates[i] = obpred;
+        }
+        return predicates;
     }
     
     public void runTests(int bavg, int davg, int bmax, int dmax)
@@ -173,6 +298,7 @@ public class DatabaseGenerator
         int averagePolicySize = 5;  // Includes 0
         int maxPolicySize = 10;
         int dbSize = 50;
+        int numRules = 20;
         
         /* INITIALIZE pool of objects and resources we know about;
          * this is a collection of keywords that represent constant names, predicate names and arities.
@@ -219,8 +345,10 @@ public class DatabaseGenerator
                 characteristicConstants.put(oPool.characteristicNames[i],v);
             }
         }
-        characteristicPredicates = associateCharacteristic(characteristicPredicates,
+        Vector predsAssoc = associateCharacteristic(characteristicPredicates,
                 groundPredicates,characteristicConstants);
+        characteristicPredicates = (String[]) predsAssoc.elementAt(0);
+        Hashtable groundToCharacteristic = (Hashtable) predsAssoc.elementAt(1);
         System.out.println("\nCHARACTERISTIC FACTS:\n------");
         for(int i=0;i<characteristicPredicates.length;i++)
             System.out.println(characteristicPredicates[i]);
@@ -237,14 +365,45 @@ public class DatabaseGenerator
         for(int i=0;i<statePredicates.length;i++)
             System.out.println(statePredicates[i]);
         
+        /* Generate rules: */
+        /* First, generate heads of clauses drawn from request names with just variables as arguments.
+         */
+        String[] clauseHeads = rf.randomPredicates(oPool.requestNames,numRules,true);
+        Hashtable reqMap = oPool.RequestToStateAndQueryMap();
+        clauseHeads = assignClauseHeadArguments(clauseHeads,reqMap,stateConstants);
+        /* Remember the argument variable names for use in the predicates in the body.
+         * Generate predicates in the body using both the depth and the branching factor as parameters.
+         * Number of such clauses should be limited by the maximum depth as well.
+         */
+        String[] clauses = new String[clauseHeads.length];
+        System.out.println("\nRULES:\n------");
+        String[] selection = oPool.union(groundPredicates,characteristicPredicates,statePredicates);
+        for(int i=0;i<clauseHeads.length;i++)
+        {
+            //String[] bodyClause = rf.randomSelection(selection,bmax);
+            String[] bodyClause = rf.randomSelection(groundPredicates,1);
+            bodyClause = obfuscateAndAssociateCharacteristics(bodyClause,groundToCharacteristic);
+            clauses[i] = clauseHeads[i] + " :- ";
+            for(int j=0;j<bodyClause.length;j++)
+            {
+                if(j == 0)
+                    clauses[i] = clauses[i] + bodyClause[j];
+                else
+                    clauses[i] = clauses[i] + "," + bodyClause[j];
+            }
+            if(bodyClause.length == 0)
+                clauses[i] = clauses[i] + "true";
+            System.out.println(clauses[i]);
+        }
+        
         // ADD a set of policies that govern possessions of these objects, i.e., who can access these,
         //     and to what extent
         // Likewise, generate set of actions.
         // For every predicate, use only a combination of constants and variables generated above
         String[] requestPredicates = rf.randomPredicates(oPool.requestNames,dbSize/oPool.requestNames.length,true);
         String[] requestPolicies = rf.randomPolicyStatements(requestPredicates,groundPredicates,dbSize,averagePolicySize);
-        System.out.println("\nRULES:\n------");
-        /*for(int i=0;i<groundPredicates.length;i++)
+        /*System.out.println("\nRULES:\n------");
+        for(int i=0;i<requestPolicies.length;i++)
             System.out.println(requestPolicies[i]);*/
         System.out.println();
         // For each designated predicate (that we know about and handle in a specific way), assign suitable

@@ -125,6 +125,24 @@ class RandomizedFunctions
         return set;
     }
 
+    int[] generateRandomSubset(int max, int num)
+    {
+        Vector v = new Vector(max,0);
+        for(int i=0;i<max;i++)
+            v.addElement(i);
+        Random r = new Random();
+        int[] selection = new int[num];
+        int count = 0;
+        for(int i=0;i<num;i++)
+        {
+            int sel = r.nextInt(v.size());
+            v.remove(sel);
+            selection[count] = sel;
+            count++;
+        }
+        return selection;
+    }
+    
     public String randomPolicyStatement(int maxClauseBodySize, int maxPredicateArity)
     {
         String s = "";
@@ -337,7 +355,23 @@ class RandomizedFunctions
             ret[i] = strings.elementAt(i).toString().trim();
         return ret;
     }
-    
+
+    public String[] randomSelection(String predicates[], int maxEach)
+    {
+        Random r = new Random();
+        int num = predicates.length;
+        Vector strings = new Vector(0,1);
+        int[] selectedIndices = generateRandomSubset(num,maxEach);
+        int nsel = selectedIndices.length;
+        for(int j=0;j<nsel;j++)
+            strings.addElement(predicates[selectedIndices[j]]);
+        int siz = strings.size();
+        String[] ret = new String[siz];
+        for(int i=0;i<siz;i++)
+            ret[i] = strings.elementAt(i).toString().trim();
+        return ret;
+    }
+
     public String randomVariableName()
     {
         // First character can be underscore or any capital letter

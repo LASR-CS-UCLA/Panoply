@@ -19,6 +19,7 @@ class objectPool
     String[] requestNames = {"accessInfo/2","obey/2","access/2-3","member/1"};
     String[] stateNames = {"possess/1-2","action/2-3","memberIn/1"};
     String[] queryNames = {"location/1"};
+    String[] reqMap = {"possess-access","action-obey","memberIn-member"};
     //String[] objectNames = {"voucher/2-5","printer/2"};
     String[] objectNames = {"voucher/1","printer/1","file/1","display/1","door/1"};
     String[] actionNames = {"run","closePort","prohibit","play","open","close"};
@@ -27,13 +28,21 @@ class objectPool
     String[] constantNames = {"type-color","type-bw","brand-hp4150","brand-hp7100","group-ucla",
             "group-acm","group-ieee"};
     
-    String[] union(String[] set1, String[] set2)
+    String[] union(String[] ...sets)
     {
-        String[] uni = new String[set1.length + set2.length];
-        for(int i=0;i<set1.length;i++)
-            uni[i] = set1[i];
-        for(int i=set1.length;i<set1.length+set2.length;i++)
-            uni[i] = set2[i-set1.length];
+        int size = 0;
+        for(int i=0;i<sets.length;i++)
+            size = size + sets[i].length;
+        String[] uni = new String[size];
+        for(int i=0;i<sets[0].length;i++)
+            uni[i] = sets[0][i];
+        int counter = sets[0].length;
+        for(int j=1;j<sets.length;j++)
+        {
+            for(int i=0;i<sets[j].length;i++)
+                uni[i+counter] = sets[j][i];
+            counter = counter + sets[j].length;
+        }
         return uni;
     }
     
@@ -67,6 +76,29 @@ class objectPool
         for(int i=0;i<actionNames.length;i++)
             av.addElement(actionNames[i]);
         h.put("action",av);
+        return h;
+    }
+    
+    Hashtable RequestToStateAndQueryMap()
+    {
+        Hashtable h = new Hashtable();
+        int cn = reqMap.length;
+        for(int i=0;i<cn;i++)
+        {
+            StringTokenizer st = new StringTokenizer(reqMap[i],"-");
+            String state = st.nextToken();
+            String request = st.nextToken();
+            Vector v = new Vector(0,1);
+            if(h.containsKey(request))
+                v = (Vector) h.get(request);
+            v.addElement(state);
+            h.put(request,v);
+        }
+        int qn = queryNames.length;
+        Vector vq = new Vector(0,1);
+        for(int i=0;i<qn;i++)
+            vq.addElement(queryNames[i]);
+        h.put("accessInfo",vq);
         return h;
     }
     
