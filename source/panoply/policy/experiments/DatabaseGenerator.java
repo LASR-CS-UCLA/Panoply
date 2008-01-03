@@ -23,8 +23,10 @@ public class DatabaseGenerator
     static final int PREDICATE_NAME_LENGTH = 4;
     static final int MAX_VARIABLE_NAME_LENGTH = 3;
     static final int MAX_CONSTANT_LENGTH = 3;   // 33696 unique constants
+    static long globalCounter = 0;
     objectPool pool = new objectPool();
     RandomizedFunctions rf = new RandomizedFunctions();
+    PolicyEngine peng = new PolicyEngine();
     
     public DatabaseGenerator()
     {
@@ -292,6 +294,48 @@ public class DatabaseGenerator
         return predicates;
     }
     
+    long globalCount()
+    {
+        globalCounter++;
+        return globalCounter-1;
+    }
+    
+    String modifyVars(String s)
+    {
+        Term t = Util.textToTerm(s);
+        if(t.isCompound())
+        {
+            Query qvars = new Query("term_variables((" + s + "),LISTmodifyVars)");
+            if(!qvars.hasSolution())
+                return s;
+            Hashtable hvars = qvars.oneSolution();
+            hvars.remove("LISTmodifyVars");
+            Enumeration evars = hvars.keys();
+            Hashtable modifiedhvars = new Hashtable();
+            while(evars.hasMoreElements())
+            {
+                Object ovars = evars.nextElement();
+                String varname = ovars.toString();
+                if(varname.equals("X"))
+                    continue;
+                String modvarname = varname + globalCount();
+                modifiedhvars.put(ovars,modvarname);
+            }
+            s = peng.unify(s,modifiedhvars,null);
+            Compound cs = (Compound) Util.textToTerm(s);
+            Vector vs = peng.getTokens(cs);
+            int car = vs.size();
+            for(int i=0;i<car;i++)
+            {
+                if(i==0)
+                    s = vs.elementAt(i).toString();
+                else
+                    s = s + "," + vs.elementAt(i).toString();
+            }
+        }
+        return s;
+    }
+    
     public void runTests(int bavg, int davg, int bmax, int dmax)
     {
         int numVars = 30;
@@ -378,6 +422,11 @@ public class DatabaseGenerator
         String[] clauses = new String[clauseHeads.length];
         System.out.println("\nRULES:\n------");
         String[] selection = oPool.union(groundPredicates,characteristicPredicates,statePredicates);
+        int[] currDepthCount = new int[clauseHeads.length];
+        for(int i=0;i<clauseHeads.length;i++)
+            currDepthCount[i] = -1;
+        String bodies[] = new String[clauseHeads.length];
+        // Initialize clause by adding the primary object reference and characteristics
         for(int i=0;i<clauseHeads.length;i++)
         {
             //String[] bodyClause = rf.randomSelection(selection,bmax);
@@ -387,14 +436,87 @@ public class DatabaseGenerator
             for(int j=0;j<bodyClause.length;j++)
             {
                 if(j == 0)
+                {
                     clauses[i] = clauses[i] + bodyClause[j];
+                    bodies[i] = bodyClause[j];
+                }
                 else
+                {
                     clauses[i] = clauses[i] + "," + bodyClause[j];
+                    bodies[i] = bodies[i] + "," + bodyClause[j];
+                }
             }
             if(bodyClause.length == 0)
                 clauses[i] = clauses[i] + "true";
-            System.out.println(clauses[i]);
         }
+        /* Expand clause by adding further clause heads, and associated objects and
+         * characteristics, so that the depth criteria is maintained
+         */
+        Random r = new Random();
+        /*for(int i=0;i<clauseHeads.length;i++)
+        {
+            int numAdditions = r.nextInt(bmax);
+            for(int j=0;j<numAdditions;j++)
+            {
+                while(true)
+                {
+                    int selectedClause = r.nextInt(clauseHeads.length);
+                    if(selectedClause == j)
+                        selectedClause++;
+                    if(currDepthCount[selectedClause] >= dmax)
+                        continue;
+                    clauses[i] = clauses[i] + "," + clauseHeads[selectedClause] + "," + bodies[selectedClause];
+                    if(currDepthCount[selectedClause] >= currDepthCount[i])
+                        currDepthCount[i] = currDepthCount[selectedClause] + 1;
+                    break;
+                }
+            }
+            System.out.println(currDepthCount[i] + ": " + clauses[i]);
+        }*/
+        
+        int currMaxDepth = -1;
+        for(int i=0;i<bmax;i++)
+        {
+            for(int j=0;j<clauseHeads.length;j++)
+            {
+                boolean add;
+                /*if(currMaxDepth < 0)
+                    add = r.nextBoolean();
+                else
+                    // BIAS: P(true) = (currMaxDepth+2)/(currMaxDepth+3)
+                    add = r.nextInt(currMaxDepth+3) < (currMaxDepth+2);*/
+                add = r.nextInt(dmax-currMaxDepth-1) == 0;  // Equal probability for policies of each depth
+                if(!add)
+                    continue;
+                if(currMaxDepth < 0)
+                {
+                    currDepthCount[j] = 0;
+                    continue;
+                }
+                if(currDepthCount[j] < 0)
+                {
+                    while(true)
+                    {
+                        int selectedClause = r.nextInt(clauseHeads.length);
+                        if(selectedClause == j)
+                            continue;
+                        if(currDepthCount[selectedClause] < 0)
+                            continue;
+                        if(currDepthCount[selectedClause] > currMaxDepth)
+                            continue;
+                        if(currDepthCount[selectedClause] >= dmax)
+                            continue;
+                        clauses[j] = clauses[j] + "," + modifyVars(clauseHeads[selectedClause] + "," + bodies[selectedClause]);
+                        if(currDepthCount[selectedClause] >= currDepthCount[j])
+                            currDepthCount[j] = currDepthCount[selectedClause] + 1;
+                        break;
+                    }
+                }
+            }
+            currMaxDepth++;
+        }
+        for(int i=0;i<clauseHeads.length;i++)
+            System.out.println(currDepthCount[i] + ": " + clauses[i]);
         
         // ADD a set of policies that govern possessions of these objects, i.e., who can access these,
         //     and to what extent
