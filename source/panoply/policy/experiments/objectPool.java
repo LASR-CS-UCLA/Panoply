@@ -21,6 +21,7 @@ class objectPool
     String[] queryNames = {"location/1"};
     String[] reqMap = {"possess-access","action-obey","memberIn-member"};
     //String[] objectNames = {"voucher/2-5","printer/2"};
+    String[] sphereNames = {"asphere","bsphere","csphere","dsphere"};
     String[] objectNames = {"voucher/1","printer/1","file/1","display/1","door/1"};
     String[] actionNames = {"run","closePort","prohibit","play","open","close"};
     String[] possessionNames = {"diskSpace"};
@@ -76,6 +77,10 @@ class objectPool
         for(int i=0;i<actionNames.length;i++)
             av.addElement(actionNames[i]);
         h.put("action",av);
+        Vector sv = new Vector(0,1);
+        for(int i=0;i<sphereNames.length;i++)
+            sv.addElement(sphereNames[i]);
+        h.put("memberIn",sv);
         return h;
     }
     
@@ -97,7 +102,11 @@ class objectPool
         int qn = queryNames.length;
         Vector vq = new Vector(0,1);
         for(int i=0;i<qn;i++)
-            vq.addElement(queryNames[i]);
+        {
+            StringTokenizer st = new StringTokenizer(queryNames[i],"-");
+            String query = st.nextToken();
+            vq.addElement(query);
+        }
         h.put("accessInfo",vq);
         return h;
     }

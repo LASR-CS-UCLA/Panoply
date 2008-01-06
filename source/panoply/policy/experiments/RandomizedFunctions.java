@@ -136,8 +136,7 @@ class RandomizedFunctions
         for(int i=0;i<num;i++)
         {
             int sel = r.nextInt(v.size());
-            v.remove(sel);
-            selection[count] = sel;
+            selection[count] = (Integer) v.remove(sel);
             count++;
         }
         return selection;
@@ -294,6 +293,7 @@ class RandomizedFunctions
     public String[] randomPredicates(String predNames[], int maxEach, boolean dummyArgs)
     {
         Random r = new Random();
+        r.setSeed(System.currentTimeMillis());
         int num = predNames.length;
         int minArities[] = new int[num];
         int maxArities[] = new int[num];
