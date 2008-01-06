@@ -4382,7 +4382,7 @@ public class PolicyEngine
         return term;
     }
     
-    Vector removeDuplicates(Vector set)
+    public Vector removeDuplicates(Vector set)
     {
         // Use naive algorithm by comparing every pair of elements
         boolean marked[] = new boolean[set.size()];
