@@ -482,23 +482,15 @@ public class DatabaseGenerator
         String[] statePredicates1 = new String[splitSet1.length];
         String[] statePredicates2 = new String[splitSet2.length];
         for(int i=0;i<statePredicates1.length;i++)
-        {System.out.print(splitSet1[i] + " ");
-            statePredicates1[i] = statePredicates[splitSet1[i]];}
-        System.out.println();
+            statePredicates1[i] = statePredicates[splitSet1[i]];
         for(int i=0;i<statePredicates2.length;i++)
-        {System.out.print(splitSet2[i] + " ");
-            statePredicates2[i] = statePredicates[splitSet2[i]];}
-        System.out.println("\nSTATE FACTS:\n------");
-        for(int i=0;i<statePredicates.length;i++)
-            System.out.println(statePredicates[i]);
+            statePredicates2[i] = statePredicates[splitSet2[i]];
         System.out.println("\nSTATE FACTS 1:\n------");
         for(int i=0;i<statePredicates1.length;i++)
             System.out.println(statePredicates1[i]);
         System.out.println("\nSTATE FACTS 2:\n------");
         for(int i=0;i<statePredicates2.length;i++)
             System.out.println(statePredicates2[i]);
-        
-        // NEED to make sure that no cycles are present
         
         /* Generate rules: */
         /* First, generate heads of clauses drawn from request names with just variables as arguments.
@@ -591,6 +583,9 @@ public class DatabaseGenerator
             if(add)
                 currDepthCount[j] = 0;
         }
+        Vector descendantHeads = new Vector(clauseHeads.length,0);
+        for(int i=0;i<clauseHeads.length;i++)
+            descendantHeads.addElement(new Vector(0,1));
         for(int i=0;i<bmax;i++)
         {
             for(int j=0;j<clauseHeads.length;j++)
@@ -612,6 +607,16 @@ public class DatabaseGenerator
                             continue;
                         if(currDepthCount[selectedClause] >= dmax)
                             continue;
+                        Vector descendants = (Vector) descendantHeads.elementAt(selectedClause);
+                        int dsize = descendants.size();
+                        for(int k=0;k<dsize;k++)
+                        {
+                            if(peng.identicalTerms(
+                                    clauseHeads[j],descendants.elementAt(k).toString(),null) != null)
+                                continue;
+                        }
+                        if(descendants.contains(clauseHeads[j]))
+                            continue;
                         if(clauses[j].endsWith("true"))
                         {
                             int tlen = clauses[j].length() - 4;
@@ -624,6 +629,12 @@ public class DatabaseGenerator
                             clauses[j] = clauses[j] + "," + modifyVars(statePredAssocs[selectedClause] + "," + bodies[selectedClause]);
                             //clauses[j] = clauses[j] + "," + modifyVars(clauseHeads[selectedClause] + "," + bodies[selectedClause]);
                         }
+                        // Add newly acquired descendants to my descendants list
+                        Vector mydescendants = (Vector) descendantHeads.elementAt(j);
+                        mydescendants.addElement(clauseHeads[selectedClause]);
+                        mydescendants.addAll(descendants);
+                        descendantHeads.set(j,mydescendants);
+                        // Set maximum depth from me to a leaf
                         if(currDepthCount[selectedClause] >= currDepthCount[j])
                             currDepthCount[j] = currDepthCount[selectedClause] + 1;
                         break;
@@ -631,6 +642,9 @@ public class DatabaseGenerator
                 }
             }
         }
+        
+        // REMOVE duplicate policies. DON'T need to remove dominating ones though.
+        
         System.out.println("\nRULES:\n------");
         for(int i=0;i<clauseHeads.length;i++)
         {
