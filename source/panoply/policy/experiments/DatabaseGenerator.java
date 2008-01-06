@@ -476,15 +476,21 @@ public class DatabaseGenerator
                     flag = true;
                     break;
                 }
-            if(flag)
+            if(!flag)
                 splitSet2[count++] = i;
         }
         String[] statePredicates1 = new String[splitSet1.length];
         String[] statePredicates2 = new String[splitSet2.length];
         for(int i=0;i<statePredicates1.length;i++)
-            statePredicates1[i] = statePredicates[splitSet1[i]];
+        {System.out.print(splitSet1[i] + " ");
+            statePredicates1[i] = statePredicates[splitSet1[i]];}
+        System.out.println();
         for(int i=0;i<statePredicates2.length;i++)
-            statePredicates2[i] = statePredicates[splitSet2[i]];
+        {System.out.print(splitSet2[i] + " ");
+            statePredicates2[i] = statePredicates[splitSet2[i]];}
+        System.out.println("\nSTATE FACTS:\n------");
+        for(int i=0;i<statePredicates.length;i++)
+            System.out.println(statePredicates[i]);
         System.out.println("\nSTATE FACTS 1:\n------");
         for(int i=0;i<statePredicates1.length;i++)
             System.out.println(statePredicates1[i]);
