@@ -4724,7 +4724,7 @@ public class PolicyEngine
     }
     
     // Check whether two Prolog terms are identical modulo variable names
-    synchronized Hashtable identicalTerms(String s1, String s2, Hashtable substitutions)
+    public synchronized Hashtable identicalTerms(String s1, String s2, Hashtable substitutions)
     {
         if(substitutions == null)
             substitutions = new Hashtable();
