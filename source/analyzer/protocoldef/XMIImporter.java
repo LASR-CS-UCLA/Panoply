@@ -385,6 +385,7 @@ public class XMIImporter {
     }
     */
     
+    
     /**
      * Find all source events (events that do not have any precondition) from
      * a list of transitions
