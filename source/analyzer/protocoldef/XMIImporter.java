@@ -12,6 +12,8 @@ import org.netbeans.lib.jmi.xmi.InputConfig;
 import org.omg.uml.foundation.core.Classifier;
 import org.omg.uml.foundation.core.Parameter;
 import org.omg.uml.foundation.datatypes.Expression;
+import org.omg.uml.foundation.datatypes.TransitionRelation;
+import org.omg.uml.foundation.datatypes.TransitionRelationEnum;
 import org.omg.uml.modelmanagement.Model;
 
 import org.omg.uml.behavioralelements.statemachines.*;
@@ -352,6 +354,14 @@ public class XMIImporter {
 		return null;
     }
     
+    /**
+     * Check if a transition contains a param with a specified value
+     * 
+     * @param transition	: the transition to check
+     * @param paramName		 
+     * @param paramValue
+     * @return:	true if the transition contains the param, and its value matches paramValue
+     */
     public static boolean transitionMatchParam(Transition transition,
     		String paramName, String paramValue){
     	DefAnalyzerEvent defanaevt = XMIImporter.getDefAnalyzerEvent(transition);
@@ -371,19 +381,97 @@ public class XMIImporter {
     	else return false;
     }
     
-    /*
-    public static Collection<Collection> getPostTransitionsOf(Transition transition){
-
-		StateVertex outvertex = transition.getTarget();
-		if (outvertex==null) return null;
-		
-		
-		Collection<Transition> outtransitionlst = outvertex.getOutgoing();
-		if ((outtransitionlst==null) || (outtransitionlst.size()<=0)) return true;
-		
-    	return null;
+    /**
+     * @see org.argouml.model.TransitionRelationDefinedValues#isANDTransitionRelation
+     */
+    public static boolean isANDTransitionRelation(Object transitionRelation){
+    	return TransitionRelationEnum.TR_AND.equals(transitionRelation);
     }
-    */
+    
+    /**
+     * @see org.argouml.model.TransitionRelationDefinedValues#isORTransitionRelation
+     */
+    public static boolean isORTransitionRelation(Object transitionRelation){
+    	return TransitionRelationEnum.TR_OR.equals(transitionRelation);
+    }
+    
+    public static boolean isOutTransitionRelationAnAND(Transition transition){
+		StateVertex outvertex = transition.getTarget();
+		if (outvertex==null) return false;
+		if (!(outvertex instanceof SimpleState)) return false;
+		SimpleState outsimplestate = (SimpleState) outvertex;		
+
+        TransitionRelation outrelation = outsimplestate.getOutTransitionRelation();
+		return isANDTransitionRelation(outrelation);    	
+    }
+    
+    public static boolean isOutTransitionRelationAnOR(Transition transition){
+		StateVertex outvertex = transition.getTarget();
+		if (outvertex==null) return false;
+		if (!(outvertex instanceof SimpleState)) return false;
+		SimpleState outsimplestate = (SimpleState) outvertex;		
+
+        TransitionRelation outrelation = outsimplestate.getOutTransitionRelation();
+		return isORTransitionRelation(outrelation);    	
+    }
+    
+    /**
+     * Get the out (post) transitions of a transition
+     * Usually use for AND relation
+     * 
+     * @param transition
+     * @return
+     */
+    public static Collection<Transition> getOutTransitionListOf(Transition transition){
+    	StateVertex outvertex = transition.getTarget();
+		if (outvertex==null) return null;		
+				
+		Collection<Transition> outtransitionlst = outvertex.getOutgoing();
+		if ((outtransitionlst==null) || (outtransitionlst.size()<=0)) return null;
+		return outtransitionlst;
+    }
+    
+    /**
+     * Get possible post-transitions of a transition and store in vector
+     * where each element is a sub-vector represent a possibility outcome.
+     * Each subvector contains all the post-transition (AND relationship)
+     *  
+     * @param transition
+     * @return				: a vector of subvector (OR of all AND)
+     */
+    public static Collection<Collection> getHierachyOutTransitionListOf(Transition transition){
+		StateVertex outvertex = transition.getTarget();
+		if (outvertex==null) return null;	
+				
+		Collection<Transition> outtransitionlst = outvertex.getOutgoing();
+		if ((outtransitionlst==null) || (outtransitionlst.size()<=0)) return null;
+		
+		// check if the out relation is an OR
+		if (isOutTransitionRelationAnOR(transition)){
+			// out relation is an OR, create a vector of possibilities
+			Vector<Collection> result = new Vector<Collection>();
+			Iterator iter = outtransitionlst.iterator();
+			while (iter.hasNext()){
+				Transition outtransition = (Transition) iter.next();
+				// make sure the next out relation has to be AND
+				if (!isOutTransitionRelationAnAND(outtransition)){
+					System.out.println("Incorrect protocol defition: An AND has to follow an OR relation");
+					System.exit(0);
+				}
+				result.add(getOutTransitionListOf(outtransition));
+			}			
+			return result;
+		}
+		
+		// the out relation is not an OR, so it has to be an AND
+		if (!isOutTransitionRelationAnAND(transition)){
+			System.out.println("Incorrect protocol defition: A transition has to be either AND or OR");
+			System.exit(0);			
+		}
+		Vector<Collection> result = new Vector<Collection>();
+		result.add(getOutTransitionListOf(transition));
+		return result;
+    }
     
     
     /**

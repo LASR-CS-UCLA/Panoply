@@ -12,7 +12,6 @@ import analyzer.protocoldef.*;
 import org.omg.uml.behavioralelements.statemachines.*;
 import org.omg.uml.foundation.core.Parameter;
 import org.omg.uml.foundation.datatypes.Expression;
-import org.argouml.model.Model;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.log.PanoplyLogDescriptor;
 import panoply.apps.analyzer.log.PanoplyLogDescriptorList;
@@ -813,6 +812,26 @@ public class PanoplyLogProcessor extends LogProcessor {
 	}
 	
 	/**
+	 * Find a match in transition list (protocol definition) for an anaevent (execution history)
+	 * 
+	 * @param anaevent
+	 * @param transitionlst
+	 * @return
+	 */
+	public static Transition findMatchedTransitionForEvent(
+			AnalyzerEvent anaevent, Collection<Transition> transitionlst){
+		if ((anaevent == null) || (transitionlst==null) || (transitionlst.size()<=0)) return null;
+
+		Iterator iter = transitionlst.iterator();
+		while (iter.hasNext()){
+			Transition transition = (Transition) iter.next();
+			if (compareEventParamsBetweenExecAndDef(anaevent, transition)) return transition;
+		}
+		
+		return null;
+	}
+	
+	/**
 	 * This check if an anaevent is fully matched with the protocol by recursively
 	 * check matched for all post conditions (execution vs. protocol)
 	 * Support AND only
@@ -1047,6 +1066,97 @@ public class PanoplyLogProcessor extends LogProcessor {
 	}
 	*/
 	
+	/**
+	 * Find the match score (number of match) between a list of anaevent and list of transition
+	 * @param anaeventlst
+	 * @param outtransitionlst
+	 * @return
+	 */
+	public static int getMatchScoreBetweenExecAndDefForPostCondition(
+			Vector<AnalyzerEvent> anaeventlst, Collection<Transition> outtransitionlst){
+		if ((anaeventlst==null) || (anaeventlst.size()<=0)) return 0;
+		int score = 0;
+		Iterator iter=anaeventlst.iterator();
+		while (iter.hasNext()){
+			AnalyzerEvent anaevent = (AnalyzerEvent) iter.next();
+			if (findMatchedTransitionForEvent(anaevent, outtransitionlst)!=null) score++;
+		}
+		return score;
+	}
+	
+	/**
+	 * Find a best match between a list of anaevent and different possibilities of list of transition
+	 * @param anaeventlst
+	 * @param transitionpossibilitylst
+	 * @return
+	 */
+	public static Collection<Transition> findBestMatchBetweenExecAndDefForPostCondition(
+			Vector<AnalyzerEvent> anaeventlst, Collection<Collection> transitionpossibilitylst){		
+		int bestscore = -1;
+		Collection<Transition> bestpossibility = null;
+		// try each possibility to find best score
+		Iterator iter = transitionpossibilitylst.iterator();
+		while (iter.hasNext()){
+			Collection<Transition> apossibility = (Collection<Transition>) iter.next();
+			int score = getMatchScoreBetweenExecAndDefForPostCondition(anaeventlst, apossibility);
+			if (score>bestscore) {
+				bestscore = score;
+				bestpossibility = apossibility;
+			}
+		}
+		return bestpossibility;
+	}
+	
+	public static void doRecursiveMatchingBetweenExecAndDef(
+			Vector<AnalyzerEvent> anaeventlst, Collection<Transition> outtransitionlst){
+		
+		// if protocol has no requirement --> no need to match
+		if ((outtransitionlst==null) || (outtransitionlst.size()<=0)) return;
+		
+		/*
+		Iterator iter = outtransitionlst.iterator();
+		while (iter.hasNext()){
+			Transition outtransition = (Transition) iter.next();
+			boolean matchnexttrans = false;
+			for (int i=0; i<alldirectpostcondevent.size(); i++){
+				if (doMatch(alldirectpostcondevent.get(i), outtransition)){
+					matchnexttrans = true;
+					// break;
+				}
+			}
+			
+			if (!matchnexttrans){
+				System.out.println("--- Failed to exact-match for protocol ");
+				XMIImporter.printAnalyzerEvent((DefAnalyzerEvent) outtransition.getTrigger());
+				System.out.println("--- " + anaevent.toLogString());
+			}
+		}		
+
+		for (int i=0; i<alldirectpostcondevent.size(); i++){
+			AnalyzerEvent postcondevent = alldirectpostcondevent.get(i);
+			if (postcondevent.getMatchedDefinitionEvent()==null){
+				System.out.println("--- Failed to exact-match for execution " + 
+						getSameLevelDirectPostCondEvent(postcondevent) + " " +
+						postcondevent.toLogString());	
+				System.out.println("---");
+				Iterator iter2 = outtransitionlst.iterator();
+				while (iter2.hasNext()){
+					Transition outtransition = (Transition) iter2.next();	
+					XMIImporter.printAnalyzerEvent((DefAnalyzerEvent) outtransition.getTrigger());
+				}		
+			}
+		}
+		
+		if ((anaeventlst==null) || (anaeventlst.size()<=0)) return 0;
+		int score = 0;
+		Iterator iter=anaeventlst.iterator();
+		while (iter.hasNext()){
+			AnalyzerEvent anaevent = (AnalyzerEvent) iter.next();
+			if (findMatchedTransitionForEvent(anaevent, outtransitionlst)!=null) score++;
+		}
+		return score;
+		*/
+	}
 	
 	public static boolean doRecursiveMatchingBetweenExecAndDef(
 			AnalyzerEvent anaevent, Transition transition){		
@@ -1070,9 +1180,19 @@ public class PanoplyLogProcessor extends LogProcessor {
 			System.out.println("----- End Ambiguous");			
 		}
 		
-		// now continue to check match for post conditions
-		StateVertex outvertex = transition.getTarget();
-		if (outvertex==null) return true;
+		// now continue to check match for post conditions and out-transitions
+		// get all possibilities of out-transitions
+		Collection<Collection> outtransitionpossibilitylst = 
+				XMIImporter.getHierachyOutTransitionListOf(transition);
+		if (outtransitionpossibilitylst==null) return true;
+
+		// get all direct post condition on same level (TODO: get all direct post condition from all layers)
+		Vector<AnalyzerEvent> allpostcondevent = getSameLevelDirectPostCondEvent(anaevent);
+		Collection<Transition> besttransitionlst = 
+			findBestMatchBetweenExecAndDefForPostCondition(allpostcondevent, outtransitionpossibilitylst);
+		
+		
+		
 		
 		/*
         TransitionRelation outrelation = Model.getFacade().getOutTransitionRelation(outvertex);
