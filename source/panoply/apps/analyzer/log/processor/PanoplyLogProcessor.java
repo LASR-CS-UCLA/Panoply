@@ -831,240 +831,6 @@ public class PanoplyLogProcessor extends LogProcessor {
 		return null;
 	}
 	
-	/**
-	 * This check if an anaevent is fully matched with the protocol by recursively
-	 * check matched for all post conditions (execution vs. protocol)
-	 * Support AND only
-	 * 
-	 * @param anaevent
-	 * @param transition
-	 * @return
-	 */	
-	/*
-	public static boolean isFullyMatchedEventAND(AnalyzerEvent anaevent, Transition transition){
-		// make sure all event attributes are similar
-		if (!isSameEvent(anaevent, transition)) return false;
-		
-		
-		// System.out.println("Find partial match for " + anaevent.getDisplayTitle());
-		// XMIImporter.printAnalyzerEvent((DefAnalyzerEvent) transition.getTrigger());
-		
-		
-		// check if any post condition for the prototype
-		StateVertex outvertex = transition.getTarget();
-		if (outvertex==null) return true;
-		Collection<Transition> outtransitionlst = outvertex.getOutgoing();
-		if ((outtransitionlst==null) || (outtransitionlst.size()<=0)) return true;
-		
-		// get all post cond event of anaevent
-		Vector<AnalyzerEvent> allindirectpostcondevent = getAllIndirectPostCondEvent(anaevent);
-		if (allindirectpostcondevent==null) return false;
-				
-		Iterator iter = outtransitionlst.iterator();
-		while (iter.hasNext()){
-			Transition outtransition = (Transition) iter.next();
-			boolean matchnexttrans = false;
-			for (int i=0; i<allindirectpostcondevent.size(); i++){
-				if (isFullyMatchedEvent(allindirectpostcondevent.get(i), outtransition)){
-					matchnexttrans = true;
-					break;
-				}
-			}
-			
-			if (!matchnexttrans){
-				System.out.println("Failed to match for ");
-				XMIImporter.printCollection(outtransition.getTrigger().getParameter());
-				return false; // can't find any exec match that trans				
-			}
-		}
-		return true;
-	}
-	*/
-	
-	/**
-	 * This check if an anaevent is fully matched with the protocol by recursively
-	 * check matched for all post conditions (execution vs. protocol)
-	 * Support AND and OR
-	 * 
-	 * @param anaevent
-	 * @param transition
-	 * @return
-	 */
-	/*
-	public static boolean isFullyMatchedEvent(AnalyzerEvent anaevent, Transition transition){
-		// make sure all event attributes are similar
-		if (!isSameEvent(anaevent, transition)) return false;
-		
-		
-		// System.out.println("Find partial match for " + anaevent.getDisplayTitle());
-		// XMIImporter.printAnalyzerEvent((DefAnalyzerEvent) transition.getTrigger());
-		
-		
-		// check if any post condition for the prototype
-		StateVertex outvertex = transition.getTarget();
-		if (outvertex==null) return true;
-		Collection<Transition> outtransitionlst = outvertex.getOutgoing();
-		if ((outtransitionlst==null) || (outtransitionlst.size()<=0)) return true;
-		
-		
-		// get all post cond event of anaevent
-		Vector<AnalyzerEvent> allindirectpostcondevent = getAllIndirectPostCondEvent(anaevent);
-		if (allindirectpostcondevent==null) return false;
-				
-		Iterator iter = outtransitionlst.iterator();
-		while (iter.hasNext()){
-			Transition outtransition = (Transition) iter.next();
-			boolean matchnexttrans = false;
-			for (int i=0; i<allindirectpostcondevent.size(); i++){
-				if (isFullyMatchedEvent(allindirectpostcondevent.get(i), outtransition)){
-					matchnexttrans = true;
-					break;
-				}
-			}
-			
-			if (!matchnexttrans){
-				System.out.println("Failed to match for ");
-				XMIImporter.printCollection(outtransition.getTrigger().getParameter());
-				return false; // can't find any exec match that trans				
-			}
-		}
-		return true;
-	}
-	*/
-	
-	/*
-	public static boolean doMatch(AnalyzerEvent anaevent, Transition transition){		
-		// make sure the 2 not matched before
-		if (transition==anaevent.getMatchedDefinitionEvent()) return true;
-		
-		// make sure all event attributes are similar
-		if (!isSameEvent(anaevent, transition)) return false;
-		
-		// so the 2 matched now, check if is there any duplicate match
-		if (anaevent.getMatchedDefinitionEvent()==null){
-			// link between event exec and the event definition		
-			anaevent.setMatchedDefinitionEvent(transition);				
-		} else{
-			// ambiguous match since there was a previous match
-			System.out.println("----- Ambiguous: Event " + anaevent.getDisplayTitle() + " matched both ");
-			XMIImporter.printAnalyzerEvent((DefAnalyzerEvent) ((Transition)anaevent.getMatchedDefinitionEvent()).getTrigger());
-			XMIImporter.printAnalyzerEvent((DefAnalyzerEvent) transition.getTrigger());
-			System.out.println("----- End Ambiguous");			
-		}
-		
-		// System.out.println("Find partial match for " + anaevent.getDisplayTitle());
-		// XMIImporter.printAnalyzerEvent((DefAnalyzerEvent) transition.getTrigger());
-		
-		// check if any post condition for the prototype
-		StateVertex outvertex = transition.getTarget();
-		if (outvertex==null) return true;
-		Collection<Transition> outtransitionlst = outvertex.getOutgoing();
-		if ((outtransitionlst==null) || (outtransitionlst.size()<=0)) return true;
-		
-		// get all post cond event of anaevent
-		// Vector<AnalyzerEvent> allindirectpostcondevent = getAllIndirectPostCondEvent(anaevent);
-		Vector<AnalyzerEvent> alldirectpostcondevent = getSameLevelDirectPostCondEvent(anaevent);
-		if (alldirectpostcondevent==null){
-			System.out.println("**** Found a disconnected event " + anaevent.toLogString());
-			StackTraceWrapper stackwrapper = TraceLogger.findStackTraceForEvent(anaevent);
-			if (stackwrapper==null){
-				System.out.println("Can't find stack trace");
-			} else{
-				System.out.println("** Stack trace start *** ");
-				Vector<String> stacktracestring = stackwrapper.getStackTraceString();
-				for (int i=0; i<stacktracestring.size(); i++){
-					System.out.println(stacktracestring.get(i));
-				}
-				System.out.println("** Stack trace end *** \n");
-			}
-			return true;
-		}
-				
-		Iterator iter = outtransitionlst.iterator();
-		while (iter.hasNext()){
-			Transition outtransition = (Transition) iter.next();
-			boolean matchnexttrans = false;
-			for (int i=0; i<alldirectpostcondevent.size(); i++){
-				if (doMatch(alldirectpostcondevent.get(i), outtransition)){
-					matchnexttrans = true;
-					// break;
-				}
-			}
-			
-			if (!matchnexttrans){
-				System.out.println("--- Failed to exact-match for protocol ");
-				XMIImporter.printAnalyzerEvent((DefAnalyzerEvent) outtransition.getTrigger());
-				System.out.println("--- " + anaevent.toLogString());
-			}
-		}		
-
-		for (int i=0; i<alldirectpostcondevent.size(); i++){
-			AnalyzerEvent postcondevent = alldirectpostcondevent.get(i);
-			if (postcondevent.getMatchedDefinitionEvent()==null){
-				System.out.println("--- Failed to exact-match for execution " + 
-						getSameLevelDirectPostCondEvent(postcondevent) + " " +
-						postcondevent.toLogString());	
-				System.out.println("---");
-				Iterator iter2 = outtransitionlst.iterator();
-				while (iter2.hasNext()){
-					Transition outtransition = (Transition) iter2.next();	
-					XMIImporter.printAnalyzerEvent((DefAnalyzerEvent) outtransition.getTrigger());
-				}		
-			}
-		}
-		
-		return true;
-	}
-	*/
-	
-	/**
-	 * This check if an anaevent is fully matched with the protocol by recursively
-	 * check matched for all post conditions (execution vs. protocol)
-	 * Support AND and OR
-	 * 
-	 * @param anaevent
-	 * @param transition
-	 * @return
-	 */
-	/*
-	public static boolean isEventExecAndDefMatchedRecursivily(AnalyzerEvent anaevent, Transition transition){
-		// make sure all event parameters are the same
-		if (!compareEventParamsBetweenExecAndDef(anaevent, transition)) return false;
-		
-		// System.out.println("Find partial match for " + anaevent.getDisplayTitle());
-		// XMIImporter.printAnalyzerEvent((DefAnalyzerEvent) transition.getTrigger());
-		
-		// check if any post condition for the prototype
-		StateVertex outvertex = transition.getTarget();
-		if (outvertex==null) return true;
-		Collection<Transition> outtransitionlst = outvertex.getOutgoing();
-		if ((outtransitionlst==null) || (outtransitionlst.size()<=0)) return true;
-		
-		
-		// get all post cond event of anaevent
-		Vector<AnalyzerEvent> allindirectpostcondevent = getAllIndirectPostCondEvent(anaevent);
-		if (allindirectpostcondevent==null) return false;
-				
-		Iterator iter = outtransitionlst.iterator();
-		while (iter.hasNext()){
-			Transition outtransition = (Transition) iter.next();
-			boolean matchnexttrans = false;
-			for (int i=0; i<allindirectpostcondevent.size(); i++){
-				if (isFullyMatchedEvent(allindirectpostcondevent.get(i), outtransition)){
-					matchnexttrans = true;
-					break;
-				}
-			}
-			
-			if (!matchnexttrans){
-				System.out.println("Failed to match for ");
-				XMIImporter.printCollection(outtransition.getTrigger().getParameter());
-				return false; // can't find any exec match that trans				
-			}
-		}
-		return true;
-	}
-	*/
 	
 	/**
 	 * Find the match score (number of match) between a list of anaevent and list of transition
@@ -1107,57 +873,55 @@ public class PanoplyLogProcessor extends LogProcessor {
 		return bestpossibility;
 	}
 	
+	
+	/**
+	 * Match between a list of exec-event and a list of def-event (transitions)
+	 * Usually called to match post-conditions of an event and out-transitions
+	 * 
+	 * @param anaeventlst
+	 * @param transitionlst
+	 */
 	public static void doRecursiveMatchingBetweenExecAndDef(
-			Vector<AnalyzerEvent> anaeventlst, Collection<Transition> outtransitionlst){
-		
+			Vector<AnalyzerEvent> anaeventlst, Collection<Transition> transitionlst){		
 		// if protocol has no requirement --> no need to match
-		if ((outtransitionlst==null) || (outtransitionlst.size()<=0)) return;
+		if ((transitionlst==null) || (transitionlst.size()<=0)) return;
 		
-		/*
-		Iterator iter = outtransitionlst.iterator();
+		// find match for each event protocol
+		Iterator iter = transitionlst.iterator();
 		while (iter.hasNext()){
-			Transition outtransition = (Transition) iter.next();
+			Transition transition = (Transition) iter.next();
 			boolean matchnexttrans = false;
-			for (int i=0; i<alldirectpostcondevent.size(); i++){
-				if (doMatch(alldirectpostcondevent.get(i), outtransition)){
-					matchnexttrans = true;
-					// break;
+			// find exec-event to match the protocol
+			if (anaeventlst!=null){
+				for (int i=0; i<anaeventlst.size(); i++){
+					if (doRecursiveMatchingBetweenExecAndDef(anaeventlst.get(i), transition)){
+						matchnexttrans = true;
+						break;
+					}
 				}
 			}
 			
+			// if not found match, print error
 			if (!matchnexttrans){
 				System.out.println("--- Failed to exact-match for protocol ");
-				XMIImporter.printAnalyzerEvent((DefAnalyzerEvent) outtransition.getTrigger());
-				System.out.println("--- " + anaevent.toLogString());
+				XMIImporter.printAnalyzerEvent((DefAnalyzerEvent) transition.getTrigger());
+				System.out.println(" (missing required post conditions)" +
+						" possibly due to bug or early termination of program:");
+				System.out.println("--- ");
 			}
 		}		
-
-		for (int i=0; i<alldirectpostcondevent.size(); i++){
-			AnalyzerEvent postcondevent = alldirectpostcondevent.get(i);
-			if (postcondevent.getMatchedDefinitionEvent()==null){
-				System.out.println("--- Failed to exact-match for execution " + 
-						getSameLevelDirectPostCondEvent(postcondevent) + " " +
-						postcondevent.toLogString());	
-				System.out.println("---");
-				Iterator iter2 = outtransitionlst.iterator();
-				while (iter2.hasNext()){
-					Transition outtransition = (Transition) iter2.next();	
-					XMIImporter.printAnalyzerEvent((DefAnalyzerEvent) outtransition.getTrigger());
-				}		
-			}
-		}
 		
-		if ((anaeventlst==null) || (anaeventlst.size()<=0)) return 0;
-		int score = 0;
-		Iterator iter=anaeventlst.iterator();
-		while (iter.hasNext()){
-			AnalyzerEvent anaevent = (AnalyzerEvent) iter.next();
-			if (findMatchedTransitionForEvent(anaevent, outtransitionlst)!=null) score++;
-		}
-		return score;
-		*/
+		// TODO: match for all exec-event
 	}
 	
+	/**
+	 * Try to match an exec-event and a transition, if matchable then recursively match the 
+	 * post conditions
+	 * 
+	 * @param anaevent
+	 * @param transition
+	 * @return				: true if matchable
+	 */
 	public static boolean doRecursiveMatchingBetweenExecAndDef(
 			AnalyzerEvent anaevent, Transition transition){		
 		// make sure the 2 not matched before
@@ -1191,74 +955,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 		Collection<Transition> besttransitionlst = 
 			findBestMatchBetweenExecAndDefForPostCondition(allpostcondevent, outtransitionpossibilitylst);
 		
-		
-		
-		
-		/*
-        TransitionRelation outrelation = Model.getFacade().getOutTransitionRelation(outvertex);
-				
-		// Find all post condition for the prototype
-		Collection<Transition> outtransitionlst = outvertex.getOutgoing();
-		// if no post condition found for prototype --> done checking
-		if ((outtransitionlst==null) || (outtransitionlst.size()<=0)) return true;
-		
-		// get all post cond event of exec-event
-		// Vector<AnalyzerEvent> allindirectpostcondevent = getAllIndirectPostCondEvent(anaevent);
-		// Vector<AnalyzerEvent> alldirectpostcondevent = getSameLevelDirectPostCondEvent(anaevent);
-		Vector<AnalyzerEvent> allpostcondevent = getAllIndirectPostCondEvent(anaevent);
-		if (allpostcondevent==null){
-			System.out.println("**** Found a disconnected event (missing required post conditions)" +
-					" possibly due to bug or early termination of program:");
-			System.out.println(anaevent.toLogString());
-			StackTraceWrapper stackwrapper = TraceLogger.findStackTraceForEvent(anaevent);
-			if (stackwrapper==null){
-				System.out.println("Can't find stack trace");
-			} else{
-				System.out.println("** Stack trace start *** ");
-				Vector<String> stacktracestring = stackwrapper.getStackTraceString();
-				for (int i=0; i<stacktracestring.size(); i++){
-					System.out.println(stacktracestring.get(i));
-				}
-				System.out.println("** Stack trace end *** \n");
-			}
-			return true;
-		}
-				
-		Model.getTransitionRelationDefinedValues().isANDTransitionRelation(arg0);
-		Iterator iter = outtransitionlst.iterator();
-		while (iter.hasNext()){
-			Transition outtransition = (Transition) iter.next();
-			boolean matchnexttrans = false;
-			for (int i=0; i<alldirectpostcondevent.size(); i++){
-				if (doMatch(alldirectpostcondevent.get(i), outtransition)){
-					matchnexttrans = true;
-					// break;
-				}
-			}
-			
-			if (!matchnexttrans){
-				System.out.println("--- Failed to exact-match for protocol ");
-				XMIImporter.printAnalyzerEvent((DefAnalyzerEvent) outtransition.getTrigger());
-				System.out.println("--- " + anaevent.toLogString());
-			}
-		}		
-
-		for (int i=0; i<alldirectpostcondevent.size(); i++){
-			AnalyzerEvent postcondevent = alldirectpostcondevent.get(i);
-			if (postcondevent.getMatchedDefinitionEvent()==null){
-				System.out.println("--- Failed to exact-match for execution " + 
-						getSameLevelDirectPostCondEvent(postcondevent) + " " +
-						postcondevent.toLogString());	
-				System.out.println("---");
-				Iterator iter2 = outtransitionlst.iterator();
-				while (iter2.hasNext()){
-					Transition outtransition = (Transition) iter2.next();	
-					XMIImporter.printAnalyzerEvent((DefAnalyzerEvent) outtransition.getTrigger());
-				}		
-			}
-		}
-		
-		*/
+		doRecursiveMatchingBetweenExecAndDef(allpostcondevent, besttransitionlst);
 		return true;
 	}
 	
@@ -1308,6 +1005,13 @@ public class PanoplyLogProcessor extends LogProcessor {
 		return matchedEventList;
 	}
 	
+	/**
+	 * Check if an exec-event is the last node that can reach the goal (missing event)
+	 * (no post-condition can be closer to the goal than the exec-event)
+	 * 
+	 * @param anaevent
+	 * @return
+	 */
 	public boolean isLastNodeToTarget(AnalyzerEvent anaevent){
 		Vector<AnalyzerConditionWrapperObject> postcondwrapperlst = 
 			anaevent.getHierachyDirectPostCondEventWrapperList();
@@ -1333,6 +1037,31 @@ public class PanoplyLogProcessor extends LogProcessor {
 		return false;
 	}
 	
+	public static boolean isRootCauseOfMissingEvent(AnalyzerEvent anaevent, Vector<AnalyzerEvent> candidatelst){
+		Transition transition = (Transition) anaevent.getMatchedDefinitionEvent();
+		if (transition==null) return true;
+		
+		// get all AND transition (all condition)
+		Collection<Transition> equivtranlst = XMIImporter.getAllEquivalentANDTransitions(transition);
+		if (equivtranlst==null) return true;
+		Iterator iter = equivtranlst.iterator();
+		while (iter.hasNext()){
+			Transition equivtran = (Transition) iter.next();
+			// check if this condition is also met
+			boolean condmet = false;
+			for (int i=0; i<candidatelst.size(); i++){
+				AnalyzerEvent evt = candidatelst.get(i);
+				if (equivtran.equals(evt.getMatchedDefinitionEvent())){
+					condmet = true;
+					break;
+				}
+			}
+			// if one equiv cond is not met, then this is not a root cause
+			if (!condmet) return false;
+		}		
+		return true;
+	}
+	
 	/**
 	 * Find a list of problem that caused a missing event
 	 * Each problem contains the last event (in the execution history)
@@ -1353,19 +1082,41 @@ public class PanoplyLogProcessor extends LogProcessor {
 		
 		Vector<AnalyzerEvent> candidateEventList = new Vector(); 
 		
-		// calculate distance from each event to the final event (misssing trans)
-		// based on the prototype.  If distance = unreachable --> there is no
-		// path from that event type to the final event in the prototype
 		// For each reachable event (not including final event), 
 		// add it to the candidateEventList
+		
+		// for each exec-event
 		for (int i=0; i<matchedEventList.size(); i++){
 			AnalyzerEvent anaevent = matchedEventList.get(i);
+			
+			// calculate distance from each exec-event to the final def-event (misssing trans)
+			// based on the prototype.  
 			anaevent.setDistanceToGoal(calculateDistance(anaevent, missingtransition));
+			
+			// is this exec-event is reachable to the final def-event according to the protocol?
 			if ((anaevent.getDistanceToGoal()!=AnalyzerEvent.UNREACHABLE_DISTANCE)
 					&& (anaevent.getDistanceToGoal()!=0)){
+				// yes, add it to the candidate event list
 				candidateEventList.add(anaevent);
 			}
 		}	
+		
+		// only keep the candidate which is the last node to the target
+		// because the missing event is the one after it
+		for (int i=0; i<candidateEventList.size();){
+			AnalyzerEvent anaevent = candidateEventList.get(i);
+			if (!isLastNodeToTarget(anaevent)){
+				candidateEventList.remove(i);
+			} else i++;
+		}
+		
+		// clean up to make sure only contain the root cause
+		for (int i=0; i<candidateEventList.size();){
+			AnalyzerEvent anaevent = candidateEventList.get(i);
+			if (!isRootCauseOfMissingEvent(anaevent, candidateEventList)){
+				candidateEventList.remove(i);
+			} else i++;
+		}
 		
 		// for each reachable event in the candidateEventList
 		// if it is the last node in the execution history,
@@ -1373,23 +1124,38 @@ public class PanoplyLogProcessor extends LogProcessor {
 		Vector<PossibleProblem> finalEventList = new Vector(); 
 		for (int i=0; i<candidateEventList.size(); i++){
 			AnalyzerEvent anaevent = candidateEventList.get(i);
-			if (isLastNodeToTarget(anaevent)){
-				PossibleProblem prob = new PossibleProblem(anaevent);
-				if (isAnalyzerEventContainMissingPostConditionAtHighestLevel(anaevent)){
-					prob.setProblemDetail(PossibleProblem.ERROR_AT_LOWER_LEVEL);
-				}
-				finalEventList.add(prob);
+			PossibleProblem prob = new PossibleProblem(anaevent);
+			// why do we need this funtion?????
+			if (isAnalyzerEventContainMissingPostConditionAtHighestLevel(anaevent)){
+				prob.setProblemDetail(PossibleProblem.ERROR_AT_LOWER_LEVEL);
 			}
+			finalEventList.add(prob);
 		}
 		
 		return finalEventList;
 	}
 	
+	/**
+	 * Calculate the distance from the exec-event to the def-event (targettransition)
+	 * according to the protocol definition
+	 *
+	 * @param anaevent
+	 * @param targettransition
+	 * @return					: the distance or UNREACHABLE_DISTANCE for exec-event that cannot lead to the target
+	 */
 	public int calculateDistance(AnalyzerEvent anaevent, Transition targettransition){
 		if (anaevent==null) return AnalyzerEvent.UNREACHABLE_DISTANCE;
 		return calculateDistance((Transition) anaevent.getMatchedDefinitionEvent(), targettransition) ;
 	}
 	
+	/**
+	 * Calculate the distance from the def-event trans1 to the def-event trans2
+	 * according to the protocol definition
+	 * 
+	 * @param trans1
+	 * @param trans2
+	 * @return			: the distance or UNREACHABLE_DISTANCE
+	 */
 	public int calculateDistance(Transition trans1, Transition trans2){
 		if ((trans1==null) || (trans2==null)) return AnalyzerEvent.UNREACHABLE_DISTANCE;
 		if (trans1==trans2) return 0;

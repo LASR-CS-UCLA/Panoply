@@ -382,19 +382,58 @@ public class XMIImporter {
     }
     
     /**
-     * @see org.argouml.model.TransitionRelationDefinedValues#isANDTransitionRelation
+     * Check if this transition is fake.  A transition is fake when it is used
+     * to represent a combination of other transitions (out-transition)
+     * 
+     * @param transition
+     * @return
      */
-    public static boolean isANDTransitionRelation(Object transitionRelation){
-    	return TransitionRelationEnum.TR_AND.equals(transitionRelation);
+    public static boolean isFakeTransition(Transition transition){
+    	return false;
     }
     
     /**
-     * @see org.argouml.model.TransitionRelationDefinedValues#isORTransitionRelation
+     * Return true if the transitionrelation is an AND (a null relation is considered an AND)
+     * 
+     * @param transitionRelation
+     * @return
+     */
+    public static boolean isANDTransitionRelation(Object transitionRelation){
+    	if (transitionRelation==null) return true;
+    	return TransitionRelationEnum.TR_AND.equals(transitionRelation);
+    }
+    
+    
+    /**
+     * return true if the transitionrelation is an OR (a null relation is not an OR)
+     * 
+     * @param transitionRelation
+     * @return
      */
     public static boolean isORTransitionRelation(Object transitionRelation){
     	return TransitionRelationEnum.TR_OR.equals(transitionRelation);
     }
     
+    /**
+     * Check if the OUTPUT transition relation of a transition is NULL
+     * 
+     * @param transition
+     * @return
+     */
+    public static boolean isOutTransitionRelationNull(Transition transition){
+    	StateVertex outvertex = transition.getTarget();
+		if (outvertex==null) return true;
+		if (!(outvertex instanceof SimpleState)) return true;
+		SimpleState outsimplestate = (SimpleState) outvertex;		
+
+        return (outsimplestate.getOutTransitionRelation()==null);
+    }
+    
+    /**
+     * Check if the OUTPUT transition relation of a transition is an AND
+     * @param transition
+     * @return
+     */
     public static boolean isOutTransitionRelationAnAND(Transition transition){
 		StateVertex outvertex = transition.getTarget();
 		if (outvertex==null) return false;
@@ -405,12 +444,19 @@ public class XMIImporter {
 		return isANDTransitionRelation(outrelation);    	
     }
     
+    /**
+     * Check if the OUTPUT transition relation of a transition is an OR
+     * 
+     * @param transition
+     * @return
+     */
     public static boolean isOutTransitionRelationAnOR(Transition transition){
 		StateVertex outvertex = transition.getTarget();
 		if (outvertex==null) return false;
 		if (!(outvertex instanceof SimpleState)) return false;
 		SimpleState outsimplestate = (SimpleState) outvertex;		
 
+		printStateVertex(outsimplestate);
         TransitionRelation outrelation = outsimplestate.getOutTransitionRelation();
 		return isORTransitionRelation(outrelation);    	
     }
@@ -447,30 +493,62 @@ public class XMIImporter {
 		if ((outtransitionlst==null) || (outtransitionlst.size()<=0)) return null;
 		
 		// check if the out relation is an OR
+		// printTransition(transition);
 		if (isOutTransitionRelationAnOR(transition)){
 			// out relation is an OR, create a vector of possibilities
 			Vector<Collection> result = new Vector<Collection>();
 			Iterator iter = outtransitionlst.iterator();
 			while (iter.hasNext()){
 				Transition outtransition = (Transition) iter.next();
-				// make sure the next out relation has to be AND
-				if (!isOutTransitionRelationAnAND(outtransition)){
-					System.out.println("Incorrect protocol defition: An AND has to follow an OR relation");
-					System.exit(0);
+				if (!isFakeTransition(outtransition)){
+					// a real transition
+					Vector<Transition> subvector = new Vector<Transition>();
+					subvector.add(outtransition);
+					result.add(subvector);
+				} else{
+					// it a fake transition --> it must be a combination of transition 
+					// make sure the next out relation has to be AND
+					if (!isOutTransitionRelationAnAND(outtransition)){
+						System.out.println("Incorrect protocol defition 1: An AND has to follow an OR relation");
+						System.exit(0);
+					}
+					result.add(getOutTransitionListOf(outtransition));
 				}
-				result.add(getOutTransitionListOf(outtransition));
 			}			
 			return result;
 		}
 		
 		// the out relation is not an OR, so it has to be an AND
-		if (!isOutTransitionRelationAnAND(transition)){
-			System.out.println("Incorrect protocol defition: A transition has to be either AND or OR");
+		if (!isOutTransitionRelationNull(transition) && !isOutTransitionRelationAnAND(transition)){
+			System.out.println("Incorrect protocol defition 2: A transition has to be either AND or OR");
 			System.exit(0);			
 		}
 		Vector<Collection> result = new Vector<Collection>();
 		result.add(getOutTransitionListOf(transition));
 		return result;
+    }
+    
+    /**
+     * Get all equivalent AND transisions of a transition
+     * For example: (A & B & C) --> D, equivalent of A is (A, B, C)
+     * 
+     * @param transition
+     * @return
+     */
+    public static Collection<Transition> getAllEquivalentANDTransitions(Transition transition){
+    	StateVertex outvertex = transition.getTarget();
+		if (outvertex==null) return null;
+		if (!(outvertex instanceof SimpleState)) return null;
+		SimpleState outsimplestate = (SimpleState) outvertex;		
+
+        TransitionRelation inrelation = outsimplestate.getInTransitionRelation();
+        
+        // if the inrelation is an OR --> no equivalent AND transition
+		if (isORTransitionRelation(inrelation)) return null;
+		
+		Collection<Transition> intransitionlst = outvertex.getIncoming();
+		if ((intransitionlst==null) || (intransitionlst.size()<=0)) return null;
+		return intransitionlst;
     }
     
     
