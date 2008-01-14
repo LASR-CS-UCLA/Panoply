@@ -160,6 +160,21 @@
             <XMI.any xmi.type='string'>pdk_</XMI.any>
           </Model:Tag.values>
         </Model:Tag>
+        <Model:DataType xmi.id='a33TransitionRelation' name='TransitionRelation' annotation='' isRoot='true' isLeaf='true' isAbstract='false' visibility='public_vis'>
+          <Model:DataType.typeCode>
+            <XMI.CorbaTypeCode>
+              <XMI.CorbaTcEnum xmi.tcName='TransitionRelation' xmi.tcId='IDL:org.omg.uml.Foundation/Data_Types/TransitionRelation:1.0'>
+                <XMI.CorbaTcEnumLabel xmi.tcName='tr_and'/>
+                <XMI.CorbaTcEnumLabel xmi.tcName='tr_or'/>
+              </XMI.CorbaTcEnum>
+            </XMI.CorbaTypeCode>
+          </Model:DataType.typeCode>
+        </Model:DataType>
+        <Model:Tag xmi.id='a34TransitionRelation' name='org.omg.xmi.enumerationUnprefix=tr_' annotation='' tagId='org.omg.xmi.enumerationUnprefix' elements='a33TransitionRelation'>
+          <Model:Tag.values>
+            <XMI.any xmi.type='string'>tr_</XMI.any>
+          </Model:Tag.values>
+        </Model:Tag>
         <Model:DataType xmi.id='a35' name='ScopeKind' annotation='' isRoot='true' isLeaf='true' isAbstract='false' visibility='public_vis'>
           <Model:DataType.typeCode>
             <XMI.CorbaTypeCode>
@@ -3509,6 +3524,24 @@
           </Model:Namespace.contents>
         </Model:Class>
         <Model:Class xmi.id='a578' name='SimpleState' annotation='' isRoot='false' isLeaf='false' isAbstract='false' visibility='public_vis' isSingleton='false' supertypes='a512'>
+          <Model:Namespace.contents>
+            <Model:Attribute xmi.id='a578-1' name='inTransitionRelation' annotation='' scope='instance_level' visibility='public_vis' isChangeable='true' isDerived='false' type='a33TransitionRelation'>
+              <Model:StructuralFeature.multiplicity>
+                <XMI.field>1</XMI.field> <!-- lower -->
+                <XMI.field>1</XMI.field> <!-- upper -->
+                <XMI.field>false</XMI.field> <!-- is_ordered -->
+                <XMI.field>false</XMI.field> <!-- is_unique -->
+              </Model:StructuralFeature.multiplicity>
+            </Model:Attribute>
+            <Model:Attribute xmi.id='a578-2' name='outTransitionRelation' annotation='' scope='instance_level' visibility='public_vis' isChangeable='true' isDerived='false' type='a33TransitionRelation'>
+              <Model:StructuralFeature.multiplicity>
+                <XMI.field>1</XMI.field> <!-- lower -->
+                <XMI.field>1</XMI.field> <!-- upper -->
+                <XMI.field>false</XMI.field> <!-- is_ordered -->
+                <XMI.field>false</XMI.field> <!-- is_unique -->
+              </Model:StructuralFeature.multiplicity>
+            </Model:Attribute>                
+          </Model:Namespace.contents>
         </Model:Class>
         <Model:Class xmi.id='a518' name='SubmachineState' annotation='' isRoot='false' isLeaf='false' isAbstract='false' visibility='public_vis' isSingleton='false' supertypes='a527'>
           <Model:Namespace.contents>
