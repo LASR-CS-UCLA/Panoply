@@ -260,9 +260,11 @@ public class AnalyzerViewer extends JFrame {
 		}
 		
 		System.out.println("Found " + matchedtransition.size() + " matched transitions");
+		/*
 		for (int i=0; i<matchedtransition.size(); i++){
 			XMIImporter.printAnalyzerEvent((DefAnalyzerEvent) matchedtransition.get(i).getTrigger());
 		}
+		*/
 
 		Vector<AnalyzerEvent> matchedEventList = new Vector();
 		for (int i=0; i<matchedtransition.size(); i++){
