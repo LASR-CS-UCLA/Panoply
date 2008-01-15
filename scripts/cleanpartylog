@@ -8,7 +8,7 @@ if [[ -d loc1 ]] ; then
 			echo "Removing log file at loc1/Log"
 			rm -rf loc1/Log/*     
 			echo "Removing log file at loc2/Log"
-			rm -rf loc2/Log/*
+			rm -rf 'loc2/Log/*'
 			echo "Removing log file at loc3/Log"
 			rm -rf loc3/Log/*
 		else
