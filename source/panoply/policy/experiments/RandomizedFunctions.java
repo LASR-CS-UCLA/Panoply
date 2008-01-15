@@ -378,7 +378,7 @@ class RandomizedFunctions
         Random r = new Random();
         int fChar = r.nextInt(27);
         char firstChar = (fChar == 0 ? '_':(char)(fChar + 64));
-        String randomConstant = randomConstantName(DatabaseGenerator.MAX_VAR_LENGTH,1);
+        String randomConstant = randomConstantName(DatabaseGenerator.MAX_VARIABLE_NAME_LENGTH,1);
         if(randomConstant.startsWith("'"))
             randomConstant = randomConstant.substring(1);
         if(randomConstant.endsWith("'"))

@@ -19,7 +19,6 @@ import jpl.Util;
  */
 public class DatabaseGenerator
 {
-    static final int MAX_VAR_LENGTH = 5;
     static final int PREDICATE_NAME_LENGTH = 4;
     static final int MAX_VARIABLE_NAME_LENGTH = 3;
     static final int MAX_CONSTANT_LENGTH = 3;   // 33696 unique constants
@@ -85,6 +84,7 @@ public class DatabaseGenerator
             int sarity = spred.arity();
             String npred;
             String sname = spred.name();
+            // Get mapping from request predicate to a set of state predicates
             Object ostates = (Vector) pmap.get(sname);
             Vector states = new Vector(0,1);
             if(ostates != null)
@@ -93,22 +93,30 @@ public class DatabaseGenerator
             Vector stConsts = new Vector(0,1);
             for(int j=0;j<ssize;j++)
             {
-                Object oconsts = (Vector) smap.get(states.elementAt(j));
+                // Get mapping from state predicate to a set of constant argument names
+                Object oconsts = smap.get(states.elementAt(j));
                 Vector consts = new Vector(0,1);
-                if(oconsts == null)
-                    consts.addElement("VAR");
-                else
+                if(oconsts != null)
                     consts = (Vector) oconsts;
                 stConsts.addAll(consts);
             }
-            int nconsts = stConsts.size();
-            if(nconsts == 0)
+            if(stConsts.isEmpty())
                 stConsts.addElement("VAR");
+            int nconsts = stConsts.size();
             npred = spred.arg(1).toString();
             if(sname.equals("access"))
             {
                 if(sarity > 2)
-                    npred = npred + "," + stConsts.get(r.nextInt(nconsts)).toString() + ",VAR";
+                {
+                    if(stConsts.contains("VAR"))
+                    {
+                        stConsts.remove("VAR");
+                        stConsts.addElement("VARConst");
+                        npred = npred + "," + stConsts.get(r.nextInt(nconsts)).toString() + ",VAR";
+                    }
+                    else
+                        npred = npred + "," + stConsts.get(r.nextInt(nconsts)).toString() + ",VAR";
+                }
                 else
                     npred = npred + ",VAR";
                 predicates[i] = sname + "(" + npred + ")";
@@ -301,7 +309,7 @@ public class DatabaseGenerator
             }
             if(car >= 1)
                 obpred = obpred + ")";
-            int count = car;
+            int count = (car <= 0 ? 1:car);
             for(int j=0;j<sassoc.length;j++)
             {
                 Compound csassoc = (Compound) Util.textToTerm(sassoc[j]);
@@ -331,6 +339,7 @@ public class DatabaseGenerator
                 maxcount = count;
             predicates[i] = obpred;
         }
+        maxcount = (maxcount <= 0 ? 1:maxcount);
         String nstPred = "";
         if(cstName.equals("accessInfo"))
             nstPred = stPred;
@@ -351,6 +360,8 @@ public class DatabaseGenerator
                 if(charg.equals(""))
                 {
                     if(i == 1 && cstName.equals("action"))
+                        charg = cstPred.arg(i).toString();
+                    else if(i == 2 && cstPred.arity() > 2 && (cstName.equals("possess")))
                         charg = cstPred.arg(i).toString();
                     else
                     {
@@ -400,7 +411,7 @@ public class DatabaseGenerator
                     continue;
                 // If 'varname' doesn't end with an integer ('VAR', for example), add a '0'
                 char lastvarchar = varname.charAt(varname.length()-1);
-                if(lastvarchar > 48 || lastvarchar > 57)
+                if(lastvarchar < 48 || lastvarchar > 57)
                     varname = varname + "0";
                 String modvarname = varname + globalCount();
                 modifiedhvars.put(ovars,modvarname);
@@ -422,7 +433,6 @@ public class DatabaseGenerator
     
     String addStateVar(String s)
     {
-        System.out.println("BEFORE: " + s);
         Term t = Util.textToTerm(s);
         if(t.isCompound())
         {
@@ -442,8 +452,49 @@ public class DatabaseGenerator
                 s = s + "," + c.arg(i);
             s = s + ")";
         }
-        System.out.println("AFTER: " + s);
         return s;
+    }
+    
+    String requestToState(String req)
+    {
+        Term t = Util.textToTerm(req);
+        if(t.isCompound())
+        {
+            Compound c = (Compound) t;
+            String n = c.name();
+            int a = c.arity();
+            if(n.equals("access"))
+            {
+                req = "possess(";
+                assert(a>=1);
+                for(int i=1;i<=a;i++)
+                {
+                    if(i == 0)
+                        continue;
+                    if(i == 1)
+                        req = req + c.arg(i);
+                    else
+                        req = req + "," + c.arg(i);
+                }
+                req = req + ")";
+            }
+            else if(n.equals("obey"))
+            {
+                req = "action(";
+                assert(a>=1);
+                for(int i=1;i<=a;i++)
+                {
+                    if(i == 0)
+                        continue;
+                    if(i == 1)
+                        req = req + c.arg(i);
+                    else
+                        req = req + "," + c.arg(i);
+                }
+                req = req + ",VARAction" + globalCount() + ")";
+            }
+        }
+        return req;
     }
     
     String stateToRequest(String s, String appends)
@@ -638,7 +689,10 @@ public class DatabaseGenerator
         {
             Compound cchead = (Compound) Util.textToTerm(clauseHeads[i]);
             String clauseHeadPred = cchead.name();
-            Vector statePreds = (Vector) reqMap.get(clauseHeadPred);
+            Object oStatePreds = reqMap.get(clauseHeadPred);
+            Vector statePreds = new Vector(0,1);
+            if(oStatePreds != null)
+                statePreds = (Vector) oStatePreds;
             int numStPreds = statePreds.size();
             String[] bodyClause = new String[0];
             statePredAssocs[i] = clauseHeads[i];
@@ -653,8 +707,7 @@ public class DatabaseGenerator
                 {
                     String estgkey = estg.nextElement().toString();
                     Compound cestgkey = (Compound) Util.textToTerm(estgkey);
-                    stelem = cestgkey.name();
-                    if(stelem.equals(statePreds.elementAt(j).toString()))
+                    if(stelem.equals(cestgkey.name()))
                     {
                         if(!marked)
                         {
@@ -668,7 +721,7 @@ public class DatabaseGenerator
                         int vgs = vgr.size();
                         for(int g=0;g<vgs;g++)
                             groundToState.put(vgr.elementAt(g).toString(),estgkey);
-                        grounds.addAll((Vector) ogrounds);
+                        grounds.addAll(vgr);
                     }
                 }
                 int gs = grounds.size();
@@ -685,6 +738,8 @@ public class DatabaseGenerator
                 bodyClause = rf.randomSelection(bodyClause,1);
             if(groundToState.containsKey(bodyClause[0]))
                 statePredAssocs[i] = groundToState.get(bodyClause[0]).toString();
+            else
+                statePredAssocs[i] = requestToState(statePredAssocs[i]);
             Vector bassoc = obfuscateAndAssociateCharacteristics(bodyClause,groundToCharacteristic,statePredAssocs[i]);
             bodyClause = (String[]) bassoc.elementAt(0);
             statePredAssocs[i] = bassoc.elementAt(1).toString();
@@ -703,12 +758,12 @@ public class DatabaseGenerator
                     clauses[i] = clauseHeads[i] + " :- ";
                     if(bpsize > 0)
                     {
-                        bodies[i] = varname + "=(" + bodyPreds.elementAt(0).toString() + ")";
+                        bodies[i] = varname + "=(" + modifyVars(bodyPreds.elementAt(0).toString()) + ")";
                         clauses[i] = clauses[i] + bodies[i];
                     }
                     for(int j=1;j<bpsize;j++)
                     {
-                        nbodies[j-1] = varname + "=(" + bodyPreds.elementAt(j).toString() + ")";
+                        nbodies[j-1] = varname + "=(" + modifyVars(bodyPreds.elementAt(j).toString()) + ")";
                         nclauses[j-1] = clauseHeads[i] + " :- " + nbodies[j-1];
                     }
                     for(int j=bpsize-1;j<total;j++)
@@ -744,8 +799,11 @@ public class DatabaseGenerator
                 }
             }
             clauses[i] = clauseHeads[i] + " :- ";
-            // 'bodyClause.length' will always be 1, based on code above
-            // Don't see any need for more predicates at this stage
+            /* 'bodyClause.length' will always be 1, since we only select one ground predicate above
+             * that corresponds to a particular state predicate. More predicates are neither needed
+             * nor are appropriate.
+             * REVIEW this later!
+             */
             for(int j=0;j<bodyClause.length;j++)
             {
                 if(j == 0)
@@ -799,6 +857,8 @@ public class DatabaseGenerator
                 }
             }
         }
+        System.out.println();
+        String recordClauses[] = new String[clauses.length];
         for(int i=0;i<bmax;i++)
         {
             for(int j=0;j<clauseHeads.length;j++)
@@ -809,12 +869,12 @@ public class DatabaseGenerator
                     continue;
                 if(currDepthCount[j] != 0)
                 {
-                    //int repeatCount = 0;
+                    int repeatCount = 0;
                     while(true)
                     {
-                        /*repeatCount++;
+                        repeatCount++;
                         if(repeatCount >= 10)
-                            break;*/
+                            break;
                         int selectedClause = r.nextInt(clauseHeads.length);
                         if(selectedClause == j)
                             continue;
@@ -850,9 +910,11 @@ public class DatabaseGenerator
                         String reqPredAssoc = stateToRequest(statePredAssocs[selectedClause],bodies[selectedClause]);
                         System.out.println("STATE: " + statePredAssocs[selectedClause] + "," + bodies[selectedClause]);
                         System.out.println("REQUEST: " + reqPredAssoc);
+                        recordClauses[j] = clauses[j] + statePredAssocs[selectedClause] + "," + bodies[selectedClause];
                         clauses[j] = clauses[j] + reqPredAssoc;
                         //clauses[j] = clauses[j] + modifyVars(statePredAssocs[selectedClause] + "," + bodies[selectedClause]);
                         //clauses[j] = clauses[j] + modifyVars(clauseHeads[selectedClause] + "," + bodies[selectedClause]);
+                        
                         // Add newly acquired descendants to my descendants list
                         Vector mydescendants = (Vector) descendantHeads.elementAt(j);
                         mydescendants.addElement(clauseHeads[selectedClause]);
@@ -891,6 +953,7 @@ public class DatabaseGenerator
                     }
                 }
             }
+            System.out.println("\nREC: " + currDepthCount[i] + ": " + recordClauses[i]);
             System.out.println(currDepthCount[i] + ": " + clauses[i]);
         }
     }
