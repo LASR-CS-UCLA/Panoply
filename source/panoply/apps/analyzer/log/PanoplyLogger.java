@@ -691,17 +691,27 @@ public class PanoplyLogger {
 			Object createdObject, Object creatorObject,
 			AnalyzerObject conditionEvent) {
 		
+		if (createdObject instanceof AnalyzerEventInterface){
+			return logPanoplyEvent((AnalyzerEventInterface) createdObject, // event interface
+					creatorObject,		// creator
+					null,				// unknown sender
+					null,				// unknown receiver of the event
+					AnalyzerEvent.EVENTSTATUS_CREATED, 
+					conditionEvent 		// the event that triggered (null if not known)
+			);
+		}
+		
 		// the creator is stored in producer field
 		// the created is stored in the receiver field
 		// if there is change, need to fix PanoplyAnalyzerEventType in createAnalyzerEvent
 		// since that methods depends on these 2 assumptions
 		return logPanoplyEvent(
 				PanoplyAnalyzerEventTypes.PANOPLY_OBJECT_CREATION, // analyzerEventInterface
-				creatorObject, // creator
-				null, // unknown sender
-				createdObject, // receiver
+				creatorObject, 			// creator
+				null, 					// unknown sender
+				createdObject,			// receiver
 				PanoplyAnalyzerEvent.EVENTSTATUS_CREATED, // eventstatus
-				conditionEvent // conditionEvent
+				conditionEvent 			// conditionEvent
 		);
 	}
 
