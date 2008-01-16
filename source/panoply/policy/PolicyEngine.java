@@ -5426,7 +5426,7 @@ public class PolicyEngine
         String fpred = st.nextToken();
         String f = "FUNCTORaddTemporaryPredicate";
         String a = "ARITYaddTemporaryPredicate";
-        Query q = new Query("functor((" + fpred + "),Functor,Arity)");
+        Query q = new Query("functor((" + fpred + ")," + f + "," + a + ")");
         Hashtable qr[] = q.allSolutions();
         if(qr.length > 0)
         {
