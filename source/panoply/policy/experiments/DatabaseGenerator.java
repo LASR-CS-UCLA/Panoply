@@ -469,8 +469,6 @@ public class DatabaseGenerator
                 assert(a>=1);
                 for(int i=1;i<=a;i++)
                 {
-                    if(i == 0)
-                        continue;
                     if(i == 1)
                         req = req + c.arg(i);
                     else
@@ -484,14 +482,12 @@ public class DatabaseGenerator
                 assert(a>=1);
                 for(int i=1;i<=a;i++)
                 {
-                    if(i == 0)
-                        continue;
                     if(i == 1)
                         req = req + c.arg(i);
                     else
                         req = req + "," + c.arg(i);
                 }
-                req = req + ",VARAction" + globalCount() + ")";
+                req = req + ",VAR0" + globalCount() + ")";
             }
         }
         return req;
