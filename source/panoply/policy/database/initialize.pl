@@ -43,7 +43,7 @@ global(mediaFile).
 global(F) :-
 	file(F,P),not(publicKey(K,F,P)).
 global(S) :-
-	sphere(S).
+	sphere(S),not(voucher(S)).
 
 voucher(V) :- locationVoucher(V).
 voucher(V) :- socialVoucher(V).
