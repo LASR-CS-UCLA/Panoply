@@ -691,7 +691,6 @@ public class PanoplyLogger {
 			Object createdObject, Object creatorObject,
 			AnalyzerObject conditionEvent) {
 		
-		/*
 		if (createdObject instanceof AnalyzerEventInterface){
 			return logPanoplyEvent((AnalyzerEventInterface) createdObject, // event interface
 					creatorObject,		// creator
@@ -701,7 +700,6 @@ public class PanoplyLogger {
 					conditionEvent 		// the event that triggered (null if not known)
 			);
 		}
-		*/
 		
 		// the creator is stored in producer field
 		// the created is stored in the receiver field
