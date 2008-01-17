@@ -69,8 +69,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
     NegotiationMessage pendingPoliciesMessage;
     NegotiationMessage pendingRequestsMessage;
     
-	static int reqCount;
-    static int offCount;
+	static int reqCount = Constants.startUniqueRequestIDCount;
+    static int offCount = Constants.startUniqueOfferIDCount;
 	static final int MADE = 0;
 	static final int RECV = 1;
 
@@ -94,8 +94,6 @@ public class Controller extends DefaultStatelessAnalyzerObject
             receivedOffers = new Hashtable();
         reqDeclineMesg = new Hashtable();
         policyRequest = new Hashtable();
-        reqCount = Constants.startUniqueRequestIDCount;
-        offCount = Constants.startUniqueOfferIDCount;
         success = false;
         negForMember = false;
         failureMessage = "";
@@ -123,8 +121,6 @@ public class Controller extends DefaultStatelessAnalyzerObject
             receivedOffers = new Hashtable();
         reqDeclineMesg = new Hashtable();
         policyRequest = new Hashtable();
-		reqCount = Constants.startUniqueRequestIDCount;
-        offCount = Constants.startUniqueOfferIDCount;
         success = false;
         negForMember = false;
         failureMessage = "";
