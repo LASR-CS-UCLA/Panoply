@@ -377,6 +377,14 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
     protected void handleMediaNominationEvent(Event evt) {
     	Hashtable history = (Hashtable) evt.getAttachment();
     	MediaMetaData nomination = mprefs.getNomination(history, heardMedia);
+    			
+		// ANALYZER
+		if (PanoplyLogger.on){
+			// lower level causal
+			AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(evt);				
+			evt.removeObjectStateLayer();		// going up one layer
+			PanoplyLogger.logPanoplyEventProcessing(evt, this, precondwrapper);
+		}
     	
     	//if we have no nomination, don't respond.
     	if (nomination == null) return;
@@ -387,8 +395,11 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
     	nomResponse.setUserType(SmartPartyConstants.mediaNomination);
     	nomResponse.setScope(new TtlEventScope(1));
     	nomResponse.setAttachment(new MediaNomination(nomination,getLocalSphereID()));
-        if (PanoplyLogger.on)
+    	// ANALYZER
+        if (PanoplyLogger.on){        	
         	PanoplyLogger.logPanoplyObjectCreated(nomResponse, this, evt);
+        	nomResponse.addObjectStateLayer();		// preparing to go down protocol layer
+        }
         evt.resetVisit(); //reset the event
         DirectedEvent de =  new DirectedEvent(nomResponse,SphereID.extractPath(evt.getPath()));
         sendMyEvent(de, evt);

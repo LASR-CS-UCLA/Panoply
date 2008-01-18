@@ -5,6 +5,7 @@ import java.util.Hashtable;
 import java.util.Vector;
 import java.util.Timer;
 import java.io.*;
+import analyzer.AnalyzerPreConditionWrapperObject;
 import panoply.sphere.SphereApp;
 import panoply.sphere.SphereID;
 import panoply.utils.WakeUpTimer;
@@ -15,6 +16,7 @@ import panoply.event.EventType;
 import panoply.event.EventSubType;
 import panoply.event.EventMatcher;
 import panoply.event.scopes.TtlEventScope;
+import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.apps.smartparty.MediaSuggestion;
 import panoply.utils.SortedVector;
 import panoply.utils.debug.Debug;
@@ -144,6 +146,14 @@ public class Leader extends SphereApp implements Runnable {
 		if (evt.getSubTypeVal() != EventSubType.REQUEST)
 			return;
 		
+		// ANALYZER
+		if (PanoplyLogger.on){
+			// lower level causal
+			AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(evt);				
+			evt.removeObjectStateLayer();		// going up one layer
+			PanoplyLogger.logPanoplyEventProcessing(evt, this, precondwrapper);
+		}
+		
 		if (voteInProgress) {
 			if(Debug.on) Debug.println(moduleName,Debug.INFO,"Recieved another REQUEST,VoteForNextSong: voteInProgress");
 			return;
@@ -165,6 +175,12 @@ public class Leader extends SphereApp implements Runnable {
 		mnr.setUserType(SmartPartyConstants.mediaNomination);
 		mnr.setAttachment(history);
 		mnr.setScope(new TtlEventScope(2));
+		
+		// ANALYZER
+		if (PanoplyLogger.on){
+			PanoplyLogger.logPanoplyObjectCreated(mnr, this, evt);
+			mnr.addObjectStateLayer();		// preparing to go down protocol layer
+		}
 		
 		sendMyEvent(mnr);
 		if(Debug.on) Debug.println(moduleName,Debug.INFO,"Sent MediaNomination event!");
@@ -243,6 +259,15 @@ public class Leader extends SphereApp implements Runnable {
 			waitingForVotes = true;
 			
 		} else {	//add nomination to ballot
+
+			// ANALYZER
+			if (PanoplyLogger.on){
+				// lower level causal
+				AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(mediaNominationEvent);				
+				mediaNominationEvent.removeObjectStateLayer();		// going up one layer
+				PanoplyLogger.logPanoplyEventProcessing(mediaNominationEvent, this, precondwrapper);
+			}
+			
 			if(Debug.on) Debug.println(moduleName,Debug.INFO, "Recieved a nomination response!");
 			assert(mediaNominationEvent.attachment!=null);
 			MediaNomination mn = (MediaNomination) mediaNominationEvent.attachment;

@@ -158,7 +158,8 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		EventMatcher ed = EventMatcher.createEventMatcher(
 				new int[] {EventType.MEMBERSHIP}, 
 				new String[] {
-						"MediaSuggestion","MediaSearch","MediaDelivery", "MediaControl", "VoteForNextSong",
+						"MediaSuggestion","MediaSearch","MediaDelivery", "MediaControl", 
+						SmartPartyConstants.voteForNextSong,
 						DropEvent.USER_TYPE_DROP_EVENT});            
         sendMyEvent (new RegistryEvent(ed));
 		apt = new AudioPlayingThread(this);
@@ -430,6 +431,10 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 			}
 		}
 		
+		/**
+		 * Search for next song using Roud Robin mode (comment added by Nam Nguyen)
+		 * @param mediaSuggestionEvent
+		 */
 		public synchronized void handleMediaSuggestions(Event mediaSuggestionEvent) {
 			
 			// we only handle suggestions in roundRobin mode.
@@ -487,7 +492,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				Event ve = new Event();
 				ve.setType(EventType.APPLICATION);
 				ve.setSubType(EventSubType.REQUEST);
-				ve.setUserType("VoteForNextSong");
+				ve.setUserType(SmartPartyConstants.voteForNextSong);
 				ve.setScope(new TtlEventScope(0));
 				
 				// attach history
@@ -495,6 +500,11 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                 if(propHist != null && propHist.equals("off"))
                     history.clear();
 				ve.attachment = history;
+				
+				if (PanoplyLogger.on){
+					PanoplyLogger.logPanoplyObjectCreated(ve, this, null);
+					ve.addObjectStateLayer();		// preparing to go down protocol layer
+				}
 				
 				sendMyEvent(ve);
 				
@@ -521,6 +531,10 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 			}
 		}
 		
+		/** 
+		 * Search for next song using individual voting mode(comment added by Nam Nguyen)
+		 * @param evt
+		 */
 		protected void handleVoteForNextSongEvent(Event evt) {
 			
 			// we only want these events if we're in individual voting mode.
