@@ -418,8 +418,12 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 		voteResponse.setScope(new TtlEventScope(1));
 		voteResponse.setAttachment(filledBallot);
 		
-        if (PanoplyLogger.on)
+        if (PanoplyLogger.on){
+			// lower level causal
+			AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(evt);				
+			evt.removeObjectStateLayer();		// going up one layer
         	PanoplyLogger.logPanoplyObjectCreated(voteResponse, this, evt);
+        }
 		
 		evt.resetVisit();
 		DirectedEvent de = new DirectedEvent(voteResponse, SphereID.extractPath(evt.getPath()));

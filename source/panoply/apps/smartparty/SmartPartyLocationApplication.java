@@ -555,10 +555,18 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 			
 			//we only handle eventsubtypes RESPONSE and FAILURE and REFRESH
 			
+			
 			if (evt.getSubTypeVal() != EventSubType.RESPONSE && 
 				evt.getSubTypeVal() != EventSubType.FAILURE &&
 				evt.getSubTypeVal() != EventSubType.REFRESH)
 				return;
+
+			if (PanoplyLogger.on){
+				// lower level causal
+				AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(evt);				
+				evt.removeObjectStateLayer();		// going up one layer
+				PanoplyLogger.logPanoplyEventProcessing(evt, this, precondwrapper);
+			}
 			
 			if (evt.getSubTypeVal() == EventSubType.REFRESH){
 				voteLeaderAlive = true;

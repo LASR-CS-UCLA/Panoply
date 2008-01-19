@@ -174,4 +174,12 @@ public class PanoplyAnalyzerEventTypes extends AnalyzerEventType implements Anal
 	
 	public static final PanoplyAnalyzerEventTypes SMART_PARTY_MEDIA_FILE_PLAY = new PanoplyAnalyzerEventTypes(
 			new String[] { PANOPLY_EVENT_TYPE_STR, "MediaFilePlay" });
+	/*
+	public static final PanoplyAnalyzerEventTypes SMART_PARTY_MEDIA_NOMINATION_EMPTY = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "MediaNominationEmpty" });
+	
+	public static final PanoplyAnalyzerEventTypes SMART_PARTY_MEDIA_NOMINATION_SINGLE = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "MediaNominationEmpty" });
+	*/
+	
 }

@@ -5,6 +5,7 @@ import java.util.Hashtable;
 import java.util.Vector;
 import java.util.Timer;
 import java.io.*;
+import analyzer.AnalyzerObject;
 import analyzer.AnalyzerPreConditionWrapperObject;
 import panoply.sphere.SphereApp;
 import panoply.sphere.SphereID;
@@ -16,6 +17,8 @@ import panoply.event.EventType;
 import panoply.event.EventSubType;
 import panoply.event.EventMatcher;
 import panoply.event.scopes.TtlEventScope;
+import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
+import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
 import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.apps.smartparty.MediaSuggestion;
 import panoply.utils.SortedVector;
@@ -46,6 +49,34 @@ public class Leader extends SphereApp implements Runnable {
 	
 	FileWriter fstream = null;
 	BufferedWriter out = null;
+	
+	//*********************************************************
+	//************** ANALYZER logging purpose *****************
+	//*********************************************************
+
+	Object thisclassinstance = this;
+	
+	// the last timeout event for media search, before request media delivery
+	PanoplyAnalyzerEvent analyzerEventMediaNominationTimeout = null;		
+	// all media search response received, before the time out happened 
+	Vector<AnalyzerObject> analyzerObjectMediaNominationResponseList = null;
+	
+	// the last timeout event for media search, before request media delivery
+	PanoplyAnalyzerEvent analyzerEventMediaVoteTimeout = null;		
+	// all media search response received, before the time out happened 
+	Vector<AnalyzerObject> analyzerObjectMediaVoteResponseList = null;
+	
+	
+	
+	/*
+	static Hashtable<String, Vector<AnalyzerObject>> mediaResponseEventsMap = new Hashtable();
+	static Hashtable<String, PanoplyAnalyzerEvent> mediaCachingEventMap = new Hashtable();
+	*/
+	 
+
+	//*********************************************************
+	//************** END OF ANALYZER logging purpose **********
+	//*********************************************************
 	
 	
 	public Leader() {
@@ -180,6 +211,10 @@ public class Leader extends SphereApp implements Runnable {
 		if (PanoplyLogger.on){
 			PanoplyLogger.logPanoplyObjectCreated(mnr, this, evt);
 			mnr.addObjectStateLayer();		// preparing to go down protocol layer
+			
+			// ANALYZER: reset the analyzerObjectMediaNominationResponseList 
+			// for the new nomination request		
+			analyzerObjectMediaNominationResponseList = new Vector<AnalyzerObject>();
 		}
 		
 		sendMyEvent(mnr);
@@ -188,7 +223,16 @@ public class Leader extends SphereApp implements Runnable {
 		
 		//create a wakeup task that sets the suggestions ready flag and pings the queue
 		WakeUpTimer wt = new WakeUpTimer(new WakeableTask() {
-			public void waken() {
+			public void waken() {				
+				// ANALYZER: time out event generated --> log
+				if (PanoplyLogger.on){
+					analyzerEventMediaNominationTimeout = PanoplyLogger.logPanoplyEventSending(						
+						PanoplyAnalyzerEventTypes.PANOPLY_TIMEOUT,		// analyzerEventInterface
+						this, 											// sender/creator
+						thisclassinstance								// receiver
+						);
+				}
+				
 				nominationsReady = true;
 				synchronized(eventQueue) {
 					eventQueue.notifyAll(); //wake the queue
@@ -211,11 +255,19 @@ public class Leader extends SphereApp implements Runnable {
 			return;
 		
 		if (mediaNominationEvent == null) { //timer completed
+			
+			// ANALYZER: this event is created cuz of time out & all of the 
+			// reponse within the timeout period
+			if (PanoplyLogger.on){ 
+				// ANALYZER: adding the time out cause
+				analyzerObjectMediaNominationResponseList.add(analyzerEventMediaNominationTimeout);
+			}
+			
 			if (results.size() == 0) {
 				if(Debug.on) Debug.println(moduleName,Debug.INFO,"No nominations on ballot.");
 				
 				//respond with no nomination
-				sendVoteWinner(false);
+				sendVoteWinner(false, analyzerObjectMediaNominationResponseList);
 				
 				//reset state
 				nominationsReady = false;
@@ -236,18 +288,32 @@ public class Leader extends SphereApp implements Runnable {
 			
 			//if there is only one song on the ballot, it's the automatic winner
 			//no need to take a vote on that.
-			if (results.size() == 1) {
-				sendVoteWinner(true);
+			if (results.size() == 1) {				
+				sendVoteWinner(true, analyzerObjectMediaNominationResponseList);
 				return;
 			}
 			
-			sendVoteRefresh();
+			sendVoteRefresh(analyzerObjectMediaNominationResponseList);
 			
-			sendOutBallot();
+			sendOutBallot(analyzerObjectMediaNominationResponseList);
+			
+			// ANALYZER: reset the analyzerObjectMediaVoteResponseList
+			// for the new vote request		
+			analyzerObjectMediaVoteResponseList = new Vector<AnalyzerObject>();
 			
 			//create a wakeup task that sets the nominations ready flag and pings the queue
 			WakeUpTimer wt = new WakeUpTimer(new WakeableTask() {
 				public void waken() {
+					
+					// ANALYZER: time out event generated --> log
+					if (PanoplyLogger.on){
+						analyzerEventMediaVoteTimeout = PanoplyLogger.logPanoplyEventSending(						
+							PanoplyAnalyzerEventTypes.PANOPLY_TIMEOUT,		// analyzerEventInterface
+							this, 											// sender/creator
+							thisclassinstance								// receiver
+							);
+					}
+					
 					votesReady = true;
 					synchronized(eventQueue) {
 						eventQueue.notifyAll(); //wake the queue
@@ -266,6 +332,10 @@ public class Leader extends SphereApp implements Runnable {
 				AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(mediaNominationEvent);				
 				mediaNominationEvent.removeObjectStateLayer();		// going up one layer
 				PanoplyLogger.logPanoplyEventProcessing(mediaNominationEvent, this, precondwrapper);
+				
+				// received another response, add it in so that later
+				// we can construct the causal links for mediaNominationEvent 
+				analyzerObjectMediaNominationResponseList.add(mediaNominationEvent);
 			}
 			
 			if(Debug.on) Debug.println(moduleName,Debug.INFO, "Recieved a nomination response!");
@@ -299,7 +369,10 @@ public class Leader extends SphereApp implements Runnable {
 		}
 	}
 	
-	protected void sendOutBallot() {
+	/**
+	 * @param precondition:		Which conditions caused this (Nomination or Vote) (for ANALYZER)
+	 */
+	protected void sendOutBallot(Vector<AnalyzerObject> precondition) {
 		waitingForVotes = true;
 		
 		Vector<MediaMetaData> ballot = new Vector<MediaMetaData>();
@@ -316,6 +389,15 @@ public class Leader extends SphereApp implements Runnable {
 		evt.setScope(new TtlEventScope(2));
 		evt.attachment = ballot;
 		if(Debug.on) Debug.println(moduleName,Debug.INFO,"Ballot is: " + ballot);
+
+		if (PanoplyLogger.on){
+			PanoplyLogger.logPanoplyObjectCreatedWithMultipleConditions(
+					evt,			// createdObject
+					this,			// creatorObject
+					precondition	// conditionEventList
+					);
+			evt.addObjectStateLayer();		// preparing to go down protocol layer
+		}
 		
 		try{
 			out.write("Ballot is: " + ballot);
@@ -336,6 +418,13 @@ public class Leader extends SphereApp implements Runnable {
 			return;
 		
 		if (voteResponse == null) { //timer completed
+			
+			// ANALYZER: this event is created cuz of time out & all of the 
+			// reponse within the timeout period
+			if (PanoplyLogger.on){ 
+				// ANALYZER: adding the time out cause
+				analyzerObjectMediaVoteResponseList.add(this.analyzerEventMediaVoteTimeout);
+			}
 
 			// done waiting for votes for this round.
 			votesReady = false;
@@ -346,7 +435,7 @@ public class Leader extends SphereApp implements Runnable {
 			if (results.size() / 2 == 1) {
 				//this was the last round of voting
 				//next round would wind up being a vote on one song.
-				sendVoteWinner(true);
+				sendVoteWinner(true, analyzerObjectMediaVoteResponseList);
 				return;
 			}
 			
@@ -357,13 +446,27 @@ public class Leader extends SphereApp implements Runnable {
 			
 			results = newBallot;
 			
-			sendVoteRefresh();
+			sendVoteRefresh(analyzerObjectMediaVoteResponseList);
 			
-			sendOutBallot();
+			sendOutBallot(analyzerObjectMediaVoteResponseList);
+			
+			// ANALYZER: reset the analyzerObjectMediaVoteResponseList
+			// for the new vote request		
+			analyzerObjectMediaVoteResponseList = new Vector<AnalyzerObject>();
 			
 			//create a wakeup task that sets the nominations ready flag and pings the queue
 			WakeUpTimer wt = new WakeUpTimer(new WakeableTask() {
 				public void waken() {
+					
+					// ANALYZER: time out event generated --> log
+					if (PanoplyLogger.on){
+						analyzerEventMediaVoteTimeout = PanoplyLogger.logPanoplyEventSending(						
+							PanoplyAnalyzerEventTypes.PANOPLY_TIMEOUT,		// analyzerEventInterface
+							this, 											// sender/creator
+							thisclassinstance								// receiver
+							);
+					}
+					
 					votesReady = true;
 					synchronized(eventQueue) {
 						eventQueue.notifyAll(); //wake the queue
@@ -374,6 +477,15 @@ public class Leader extends SphereApp implements Runnable {
 			timer.schedule(wt,NOMINATIONTIMEOUT);
 			waitingForVotes = true;
 		} else {
+
+			// ANALYZER
+			// should put it here of after the if statement below????
+			if (PanoplyLogger.on){
+				// lower level causal
+				AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(voteResponse);				
+				voteResponse.removeObjectStateLayer();		// going up one layer
+				PanoplyLogger.logPanoplyEventProcessing(voteResponse, this, precondwrapper);
+			}
 			
 			Vector<Integer> ballot = (Vector<Integer>) voteResponse.attachment;
 			
@@ -383,6 +495,12 @@ public class Leader extends SphereApp implements Runnable {
 				// or there's a problem in mediaPrefs.fillOutBallot
 				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Ballot rejected, size incorrect. Size was: " + ballot.size() + ", expected " + results.size());
 				return;
+			}
+			
+			if (PanoplyLogger.on){				
+				// received another response, add it in so that later
+				// we can construct the causal links for mediaNominationEvent 
+				analyzerObjectMediaVoteResponseList.add(voteResponse);
 			}
 			
 			for(int i=0; i < ballot.size(); i++) {
@@ -400,7 +518,12 @@ public class Leader extends SphereApp implements Runnable {
 			
 	}
 	
-	protected void sendVoteRefresh() {
+	/**
+	 * let SPLA know that we're still alive and kickin
+	 * Send back event saying we're not dead
+	 * @param precondition:		Which conditions caused this (Nomination or Vote) (for ANALYZER)
+	 */
+	protected void sendVoteRefresh(Vector<AnalyzerObject> precondition) {
 		// let SPLA know that we're still alive and kickin
 		// Send back event saying we're not dead
 		Event evt = new Event();
@@ -408,13 +531,26 @@ public class Leader extends SphereApp implements Runnable {
 		evt.setSubType(EventSubType.REFRESH);	
 		evt.setUserType(SmartPartyConstants.voteForNextSong);
 		evt.setScope(new TtlEventScope(0));
+
+		if (PanoplyLogger.on){
+			PanoplyLogger.logPanoplyObjectCreatedWithMultipleConditions(
+					evt,			// createdObject
+					this,			// creatorObject
+					precondition	// conditionEventList
+					);
+			evt.addObjectStateLayer();		// preparing to go down protocol layer
+		}
 		
 		DirectedEvent de = new DirectedEvent(evt, requestorPath);
 		if(Debug.on) Debug.println(moduleName,Debug.INFO,"Sending VoteForNextSong refresh to show Leader is alive.");
 		sendMyEvent(de);
 	}
 
-	protected void sendVoteWinner(boolean winnerExists) {
+	/**
+	 * @param winnerExists
+	 * @param precondition:		ANALYZER: what caused this (empty nomination or vote result)
+	 */
+	protected void sendVoteWinner(boolean winnerExists, Vector<AnalyzerObject> precondition) {
 		
 		MediaSuggestion ms;
 		if (winnerExists){
@@ -434,7 +570,8 @@ public class Leader extends SphereApp implements Runnable {
 			ms = null;
 			
 			if(Debug.on) Debug.println(moduleName,Debug.INFO,"Winner does not exist, ballot was empty.");
-		}
+		}		
+		
 		Event evt = new Event();
 		evt.setType(EventType.APPLICATION);
 		
@@ -446,6 +583,16 @@ public class Leader extends SphereApp implements Runnable {
 		evt.setUserType(SmartPartyConstants.voteForNextSong);
 		evt.setAttachment(ms);
 		evt.setScope(new TtlEventScope(0));
+
+		if (PanoplyLogger.on){
+			PanoplyLogger.logPanoplyObjectCreatedWithMultipleConditions(
+					evt,			// createdObject
+					this,			// creatorObject
+					precondition	// conditionEventList
+					);
+
+			evt.addObjectStateLayer();		// preparing to go down protocol layer
+		}
 		
 		DirectedEvent de = new DirectedEvent(evt, requestorPath);
 		sendMyEvent(de);
