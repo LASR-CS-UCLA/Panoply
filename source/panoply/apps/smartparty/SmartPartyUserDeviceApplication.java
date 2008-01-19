@@ -402,7 +402,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         }
         evt.resetVisit(); //reset the event
         DirectedEvent de =  new DirectedEvent(nomResponse,SphereID.extractPath(evt.getPath()));
-        sendMyEvent(de, evt);
+        sendMyEvent(de);
     }
     
     protected void handleMediaVoteEvent(Event evt) {
@@ -423,11 +423,12 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 			AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(evt);				
 			evt.removeObjectStateLayer();		// going up one layer
         	PanoplyLogger.logPanoplyObjectCreated(voteResponse, this, evt);
+        	voteResponse.addObjectStateLayer();	// going down one layer
         }
 		
 		evt.resetVisit();
 		DirectedEvent de = new DirectedEvent(voteResponse, SphereID.extractPath(evt.getPath()));
-		sendMyEvent(de, evt);
+		sendMyEvent(de);
     }
     
     /* Extract attachment from the event, which is a string containing a description of the requested media,
@@ -471,7 +472,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                 	outEvt.addObjectStateLayer();		// preparing to go down protocol layer
                 }
                 DirectedEvent de =  new DirectedEvent(outEvt,SphereID.extractPath(evt.getPath()));
-                sendMyEvent(de, evt);
+                sendMyEvent(de);
             }
             else
             {
@@ -482,7 +483,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                     	PanoplyLogger.logPanoplyObjectCreated(outEvt, this, evt);
                     	outEvt.addObjectStateLayer();		// preparing to go down protocol layer
                     }
-                    sendMyEvent(outEvt, evt);	// should it be sendMyEvent(outEvt)? since the condition created above?
+                    sendMyEvent(outEvt);	// should it be sendMyEvent(outEvt)? since the condition created above?
                 }
                 else
                 {
