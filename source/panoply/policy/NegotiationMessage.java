@@ -278,6 +278,23 @@ public class NegotiationMessage extends DefaultAnalyzerObject implements Seriali
 	    return true;
 	}
 	
+    public NegotiationMessage append(NegotiationMessage napp)
+    {
+        if(messageType == napp.getType())
+        {
+            int nappSize  = napp.numberOfEntries();
+            int[] nids = napp.entryIDs();
+            for(int i=0;i<nappSize;i++)
+            {
+                addEntry(napp.getEntry(nids[i]),nids[i]);
+                addEntryRef(napp.getEntryRef(nids[i]),nids[i]);
+                setOption(napp.getOption(nids[i]),nids[i]);
+                attachExtra(nids[i],napp.extras(nids[i]));
+            }
+        }
+        return this;
+    }
+    
 	Object makeSerializable(Object o)
 	{
 	    if(o.getClass() == (new Hashtable()).getClass())

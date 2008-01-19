@@ -4535,7 +4535,11 @@ public class Controller extends DefaultStatelessAnalyzerObject
                         }
                         ofqr = pEngine.queryResult("",query);
                         if(ofqr.count < 0)
+                        {
                             list.addElement(ooffer);
+                            // REMOVE this from grantedOffers because it is going to be renegotiated
+                            latestGrantedOffers.remove(ooffer);
+                        }
                     }
                 }
                 if(!list.isEmpty())
@@ -4547,6 +4551,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
         }
         if(retval.isEmpty())
             return new Vector(0,1);
+        grantedOffers.put(sid,latestGrantedOffers);
         return retval;
     }
 

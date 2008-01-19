@@ -654,12 +654,35 @@ public class PolicyManager extends EventReceiver implements Runnable {
                             nmesg.didType = Constants.SPHERE;
                             nmesg = n.controller.fillRenegRequest(nmesg,v);
                             // Create a Negotiation thread and feed the trigger message
-                            renegStartMsg.put(n.controller.removeApostrophes(sid),nmesg);
-                            n = new Negotiation(this, nmesg);
-                            connectionMap.put(n.controller.removeApostrophes(sid),n);
-                            if(Debug.on)
-                                Debug.println(ModuleName, Debug.INFO, "Starting renegotiation with " + sid);
-                            n.start();
+                            String ssid = n.controller.removeApostrophes(sid);
+                            NegotiationMessage renegMesg = renegStartMsg.get(ssid);
+                            synchronized(connectionMap)
+                            {
+                                if(currentlyNegotiatingWith(new SphereID(ssid,true)))
+                                {
+                                    while(renegMesg != null)
+                                    {
+                                        renegMesg = renegStartMsg.get(ssid);
+                                        try{
+                                            Thread.sleep(1000);
+                                        } catch(InterruptedException ie) {ie.printStackTrace();}
+                                    }
+                                    renegStartMsg.put(ssid,nmesg);
+                                }
+                                else
+                                {
+                                    if(renegMesg != null)
+                                    {
+                                        nmesg = renegMesg.append(nmesg);
+                                        renegStartMsg.put(ssid,nmesg);
+                                    }
+                                    n = new Negotiation(this, nmesg);
+                                    connectionMap.put(n.controller.removeApostrophes(sid),n);
+                                    if(Debug.on)
+                                        Debug.println(ModuleName, Debug.INFO, "Starting renegotiation with " + sid);
+                                    n.start();
+                                }
+                            }
                         }
                     }
                 }
