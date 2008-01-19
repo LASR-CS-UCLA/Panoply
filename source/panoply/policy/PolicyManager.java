@@ -672,10 +672,8 @@ public class PolicyManager extends EventReceiver implements Runnable {
                                 else
                                 {
                                     if(renegMesg != null)
-                                    {
                                         nmesg = renegMesg.append(nmesg);
-                                        renegStartMsg.put(ssid,nmesg);
-                                    }
+                                    renegStartMsg.put(ssid,nmesg);
                                     n = new Negotiation(this, nmesg);
                                     connectionMap.put(n.controller.removeApostrophes(sid),n);
                                     if(Debug.on)
