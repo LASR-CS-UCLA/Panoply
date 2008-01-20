@@ -70,6 +70,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
     NegotiationMessage pendingRequestsMessage;
     
 	static int reqCount = Constants.startUniqueRequestIDCount;
+    static int renegReqCount = Constants.startUniqueRequestIDCount;
     static int offCount = Constants.startUniqueOfferIDCount;
 	static final int MADE = 0;
 	static final int RECV = 1;
@@ -250,6 +251,12 @@ public class Controller extends DefaultStatelessAnalyzerObject
 		reqCount++;
 		return reqCount-1;
 	}
+
+    int uniqueRenegReqID(String req)
+    {
+        renegReqCount++;
+        return renegReqCount-1;
+    }
 
     int uniqueOffID(String off)
     {
@@ -4562,7 +4569,10 @@ public class Controller extends DefaultStatelessAnalyzerObject
         for(int j=0;j<vs;j++)
         {
             String elem = v.elementAt(j).toString();
-            int id = uniqueReqID(elem);
+            // We generate unique IDs with a certain probability below.
+            // Ideally, we should have a mechanism whereby this can be filled with a blank and left
+            // to the recipient to fill out
+            int id = uniqueRenegReqID(elem);
             StringTokenizer rst = new StringTokenizer(elem, Constants.DELIM);
             String rname = rst.nextToken();
             nmesg.addEntry(rname,id);
