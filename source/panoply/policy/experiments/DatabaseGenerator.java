@@ -172,7 +172,8 @@ public class DatabaseGenerator
             Vector vassoc = new Vector(0,1);
             if(assocs != null)
                 vassoc = (Vector) assocs;
-            vassoc.addElement(cpreds[i]);
+            if(!vassoc.contains(cpreds[i]))
+                vassoc.addElement(cpreds[i]);
             associations.put(gpreds[index],vassoc);
         }
         Vector retval = new Vector(2,0);
@@ -263,6 +264,28 @@ public class DatabaseGenerator
         return retval;
     }
     
+    String[] eliminateSimilarPredicates(String[] predicates)
+    {
+        String[] ret;
+        Vector vpreds = new Vector(0,1);
+        Vector indices = new Vector(0,1);
+        for(int i=0;i<predicates.length;i++)
+        {
+            Compound c = (Compound) Util.textToTerm(predicates[i]);
+            String s = c.name() + "/" + c.arity();
+            if(!vpreds.contains(s))
+            {
+                vpreds.addElement(s);
+                indices.addElement(i);
+            }
+        }
+        int rs = indices.size();
+        ret = new String[rs];
+        for(int i=0;i<rs;i++)
+            ret[i] = new String(predicates[(Integer) indices.elementAt(i)]);
+        return ret;
+    }
+    
     Vector obfuscateAndAssociateCharacteristics(String[] predicates, Hashtable associations,
             String stPred)
     {
@@ -284,7 +307,8 @@ public class DatabaseGenerator
                 String s[] = new String[vs];
                 for(int j=0;j<vs;j++)
                     s[j] = vassoc.elementAt(j).toString();
-                sassoc = rf.randomSelection(s,vs);
+                s = eliminateSimilarPredicates(s);
+                sassoc = rf.randomSelection(s,s.length);
             }
             else
                 sassoc = new String[0];
