@@ -383,10 +383,13 @@ public class Negotiation extends Thread implements AnalyzerObject
                 fw.write("Policy Manager: Negotiation Protocol terminated\n");
                 fw.close();
             }
-            System.out.println("Negotiation TREE:\n-----------------");
-            negTree = convertNegToPolicyTree(negTree);
-            printTree(negTree);
-            System.out.println("TREE Printed:\n--------------");
+            if(Debug.on)
+            {
+                Debug.println(ModuleName,Debug.MOREINFO,"Negotiation TREE:\n-----------------");
+                negTree = convertNegToPolicyTree(negTree);
+                printTree(negTree);
+                Debug.println(ModuleName,Debug.MOREINFO,"TREE Printed:\n--------------");
+            }
             // Make sure that this particular negotiator assertion is removed when this thread dies
             controller.pEngine.removeStatement("negotiator('" + getName() + "','" + negotiator + "')");
             if(interruptFlag)
@@ -822,17 +825,17 @@ public class Negotiation extends Thread implements AnalyzerObject
             return;
         int id = (Integer) tree.elementAt(0);
         if(id < 0)
-            System.out.print("START --> " + tree.elementAt(2));
+            Debug.println(ModuleName,Debug.MOREINFO,"START --> " + tree.elementAt(2));
         else
         {
             String entry = tree.elementAt(2).toString();
-            System.out.print(" --> " + id + ": " + entry);
+            Debug.println(ModuleName,Debug.MOREINFO," --> " + id + ": " + entry);
         }
         Vector child = (Vector) tree.elementAt(3);
         int cs = child.size();
         if(cs == 0)
         {
-            System.out.println();
+            Debug.println(ModuleName,Debug.MOREINFO,"");
             return;
         }
         for(int i=0;i<cs;i++)
