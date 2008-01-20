@@ -127,6 +127,10 @@ class RandomizedFunctions
 
     int[] generateRandomSubset(int max, int num)
     {
+        if(max <= 0)
+            return new int[0];
+        if(num > max)
+            num = max;
         Vector v = new Vector(max,0);
         for(int i=0;i<max;i++)
             v.addElement(i);
