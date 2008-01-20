@@ -70,7 +70,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
     NegotiationMessage pendingRequestsMessage;
     
 	static int reqCount = Constants.startUniqueRequestIDCount;
-    static int renegReqCount = Constants.startUniqueRequestIDCount;
+    static int renegReqCount = Constants.startUniqueRenegotiationRequestIDCount;
     static int offCount = Constants.startUniqueOfferIDCount;
 	static final int MADE = 0;
 	static final int RECV = 1;
