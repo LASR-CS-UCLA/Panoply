@@ -89,7 +89,9 @@ public class PolicyEngine
             if(testing != null && testing.equals("yes"))
             {
                 DatabaseGenerator dg = new DatabaseGenerator();
-                dg.runTests();
+                try{
+                    dg.runTests();
+                } catch(IOException ioe) {ioe.printStackTrace();}
             }
         }
     }
