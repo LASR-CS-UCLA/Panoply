@@ -26,7 +26,7 @@ class RandomizedFunctions
      */
     int[] generateRandomIntegerSet(int size, int average, int max)
     {
-        if(size == 0)
+        if(size <= 0)
             return new int[0];
         if(size == 1)
             return (new int[]{average});

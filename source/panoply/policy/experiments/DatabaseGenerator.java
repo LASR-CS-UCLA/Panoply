@@ -1,5 +1,9 @@
 package panoply.policy.experiments;
 
+import java.io.File;
+import java.io.FileWriter;
+import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.util.Enumeration;
 import java.util.Hashtable;
 import java.util.Random;
@@ -26,12 +30,14 @@ public class DatabaseGenerator
     objectPool pool = new objectPool();
     RandomizedFunctions rf = new RandomizedFunctions();
     PolicyEngine peng = new PolicyEngine();
+    String outputFile = "testCase.pl";
     
     public DatabaseGenerator()
     {
     }
 
     public void runTests()
+    throws IOException
     {
         /* Average must be less than or equal to the current maximum.
          * Apart from that, we can vary all parameters from 1 to the maximum specified.
@@ -590,12 +596,14 @@ public class DatabaseGenerator
     }
     
     public void runTests(int bavg, int davg, int bmax, int dmax)
+    throws IOException
     {
         int numVars = 30;
         int averagePolicySize = 5;  // Includes 0
         int maxPolicySize = 10;
         int dbSize = 50;
         int numRules = 20;
+        FileWriter fw;
         
         /* INITIALIZE pool of objects and resources we know about;
          * this is a collection of keywords that represent constant names, predicate names and arities.
@@ -622,8 +630,13 @@ public class DatabaseGenerator
          */
         groundPredicates = assignArguments(groundPredicates,names);
         System.out.println("\nGROUND FACTS:\n------");
+        (new File("neg_expts/optimality_testing/sharedPreds_" + outputFile)).delete();
+        fw = new FileWriter("neg_expts/optimality_testing/sharedPreds_" + outputFile, true);
         for(int i=0;i<groundPredicates.length;i++)
+        {
             System.out.println(groundPredicates[i]);
+            //fw.append(groundPredicates[i] + ".\n");
+        }
         
         /* Generate predicates that establish relationships between ground predicates
          * Some of the predicates may be arithmetic operations like =,<,>, etc.
@@ -647,7 +660,11 @@ public class DatabaseGenerator
         Hashtable groundToCharacteristic = (Hashtable) chPredsAssoc.elementAt(1);
         System.out.println("\nCHARACTERISTIC FACTS:\n------");
         for(int i=0;i<characteristicPredicates.length;i++)
+        {
             System.out.println(characteristicPredicates[i]);
+            fw.append(characteristicPredicates[i] + ".\n");
+        }
+        fw.close();
         
         /* Generate predicates that indicate states, invariants, procedures, protocols
          * such as possession, actions, relationships, etc. These all refer to some attribute of
@@ -680,16 +697,66 @@ public class DatabaseGenerator
         }
         String[] statePredicates1 = new String[splitSet1.length];
         String[] statePredicates2 = new String[splitSet2.length];
+        Hashtable<String,Integer> mapStatePredsSet = new Hashtable<String,Integer>();
         for(int i=0;i<statePredicates1.length;i++)
+        {
             statePredicates1[i] = statePredicates[splitSet1[i]];
+            mapStatePredsSet.put(statePredicates[splitSet1[i]],1);
+            if(stateToGround.get(statePredicates[splitSet1[i]]) != null)
+            {
+                Vector sgrounds = (Vector) stateToGround.get(statePredicates[splitSet1[i]]);
+                int sgi = sgrounds.size();
+                for(int j=0;j<sgi;j++)
+                    mapStatePredsSet.put(sgrounds.elementAt(j).toString(),1);
+            }
+        }
         for(int i=0;i<statePredicates2.length;i++)
+        {
             statePredicates2[i] = statePredicates[splitSet2[i]];
+            mapStatePredsSet.put(statePredicates[splitSet2[i]],2);
+            if(stateToGround.get(statePredicates[splitSet2[i]]) != null)
+            {
+                Vector sgrounds = (Vector) stateToGround.get(statePredicates[splitSet2[i]]);
+                int sgi = sgrounds.size();
+                for(int j=0;j<sgi;j++)
+                    mapStatePredsSet.put(sgrounds.elementAt(j).toString(),2);
+            }
+        }
+        // Distribute remaining groundPredicates equally among the two sets
+        boolean toggle = true;
+        for(int i=0;i<groundPredicates.length;i++)
+        {
+            if(!mapStatePredsSet.containsKey(groundPredicates[i]))
+            {
+                mapStatePredsSet.put(groundPredicates[i],(toggle ? 1:2));
+                toggle = !toggle;
+            }
+        }
+        (new File("neg_expts/optimality_testing/negotiator1_" + outputFile)).delete();
+        (new File("neg_expts/optimality_testing/negotiator2_" + outputFile)).delete();
+        FileWriter fw1 = new FileWriter("neg_expts/optimality_testing/negotiator1_" + outputFile, true);
+        FileWriter fw2 = new FileWriter("neg_expts/optimality_testing/negotiator2_" + outputFile, true);
+        Enumeration mspkeys =  mapStatePredsSet.keys();
+        while(mspkeys.hasMoreElements())
+        {
+            Object mspkey = mspkeys.nextElement();
+            if(mapStatePredsSet.get(mspkey) == 1)
+                fw1.append(mspkey + ".\n");
+            else
+                fw2.append(mspkey + ".\n");
+        }
         System.out.println("\nSTATE FACTS 1:\n------");
         for(int i=0;i<statePredicates1.length;i++)
+        {
             System.out.println(statePredicates1[i]);
+            //fw1.append(statePredicates1[i] + ".\n");
+        }
         System.out.println("\nSTATE FACTS 2:\n------");
         for(int i=0;i<statePredicates2.length;i++)
+        {
             System.out.println(statePredicates2[i]);
+            //fw2.append(statePredicates2[i] + ".\n");
+        }
         
         /* Generate rules: */
         /* First, generate heads of clauses drawn from request names with just variables as arguments.
@@ -705,6 +772,7 @@ public class DatabaseGenerator
         String bodies[] = new String[clauseHeads.length];
         String[] statePredAssocs = new String[clauseHeads.length];
         // Initialize clause by adding the primary object reference and characteristics
+        int[] mapPolicyToNegotiator = new int[clauseHeads.length];
         for(int i=0;i<clauseHeads.length;i++)
         {
             Compound cchead = (Compound) Util.textToTerm(clauseHeads[i]);
@@ -716,6 +784,7 @@ public class DatabaseGenerator
             int numStPreds = statePreds.size();
             String[] bodyClause = new String[0];
             statePredAssocs[i] = clauseHeads[i];
+            mapPolicyToNegotiator[i] = 0;
             boolean marked = false;
             Hashtable groundToState = new Hashtable();
             for(int j=0;j<numStPreds;j++)
@@ -732,6 +801,7 @@ public class DatabaseGenerator
                         if(!marked)
                         {
                             statePredAssocs[i] = estgkey;
+                            mapPolicyToNegotiator[i] = mapStatePredsSet.get(statePredAssocs[i]);
                             marked = true;
                         }
                         Object ogrounds = stateToGround.get(estgkey);
@@ -757,7 +827,10 @@ public class DatabaseGenerator
             else
                 bodyClause = rf.randomSelection(bodyClause,1);
             if(groundToState.containsKey(bodyClause[0]))
+            {
                 statePredAssocs[i] = groundToState.get(bodyClause[0]).toString();
+                mapPolicyToNegotiator[i] = mapStatePredsSet.get(statePredAssocs[i]);
+            }
             else
                 statePredAssocs[i] = requestToState(statePredAssocs[i]);
             Vector bassoc = obfuscateAndAssociateCharacteristics(bodyClause,groundToCharacteristic,statePredAssocs[i]);
@@ -775,16 +848,21 @@ public class DatabaseGenerator
                     String[] nclauses = new String[total];
                     String[] nbodies = new String[total];
                     String[] nstatePredAssocs = new String[total];
+                    int[] nmapPolicyToNegotiator = new int[total];
                     clauses[i] = clauseHeads[i] + " :- ";
                     if(bpsize > 0)
                     {
-                        bodies[i] = varname + "=(" + modifyVars(bodyPreds.elementAt(0).toString()) + ")";
+                        String bps = bodyPreds.elementAt(0).toString();
+                        bodies[i] = varname + "=(" + modifyVars(bps) + ")";
                         clauses[i] = clauses[i] + bodies[i];
+                        if(mapStatePredsSet.containsKey(bps))
+                            mapPolicyToNegotiator[i] = mapStatePredsSet.get(bps);
                     }
                     for(int j=1;j<bpsize;j++)
                     {
                         nbodies[j-1] = varname + "=(" + modifyVars(bodyPreds.elementAt(j).toString()) + ")";
                         nclauses[j-1] = clauseHeads[i] + " :- " + nbodies[j-1];
+                        nmapPolicyToNegotiator[j-1] = mapPolicyToNegotiator[i];
                     }
                     for(int j=bpsize-1;j<total;j++)
                     {
@@ -804,6 +882,7 @@ public class DatabaseGenerator
                             nstatePredAssocs[j] = null;
                         else
                             nstatePredAssocs[j] = new String(statePredAssocs[j-bpsize+1]);
+                        nmapPolicyToNegotiator[j] = mapPolicyToNegotiator[j-bpsize+1];
                     }
                     for(int j=0;j<bpsize-1;j++)
                     {
@@ -814,6 +893,7 @@ public class DatabaseGenerator
                     clauses = nclauses;
                     bodies = nbodies;
                     statePredAssocs = nstatePredAssocs;
+                    mapPolicyToNegotiator = nmapPolicyToNegotiator;
                     i = i + bpsize -1;
                     continue;
                 }
@@ -928,8 +1008,8 @@ public class DatabaseGenerator
                         else
                             clauses[j] = clauses[j] + ",";
                         String reqPredAssoc = stateToRequest(statePredAssocs[selectedClause],bodies[selectedClause]);
-                        System.out.println("STATE: " + statePredAssocs[selectedClause] + "," + bodies[selectedClause]);
-                        System.out.println("REQUEST: " + reqPredAssoc);
+                        //System.out.println("STATE: " + statePredAssocs[selectedClause] + "," + bodies[selectedClause]);
+                        //System.out.println("REQUEST: " + reqPredAssoc);
                         recordClauses[j] = clauses[j] + statePredAssocs[selectedClause] + "," + bodies[selectedClause];
                         clauses[j] = clauses[j] + reqPredAssoc;
                         //clauses[j] = clauses[j] + modifyVars(statePredAssocs[selectedClause] + "," + bodies[selectedClause]);
@@ -951,6 +1031,8 @@ public class DatabaseGenerator
         
         // REMOVE duplicate policies. DON'T need to remove dominating ones though.
         System.out.println("\nRULES:\n------");
+        (new File("neg_expts/optimality_testing/" + outputFile)).delete();
+        Random rc = new Random();
         for(int i=0;i<clauseHeads.length;i++)
         {
             Compound cpol = (Compound) Util.textToTerm(clauses[i]);
@@ -975,7 +1057,20 @@ public class DatabaseGenerator
             }
             System.out.println("\nREC: " + currDepthCount[i] + ": " + recordClauses[i]);
             System.out.println(currDepthCount[i] + ": " + clauses[i]);
+            if(mapPolicyToNegotiator[i] == 0)
+            {   // FIX: This shouldn't be done randomly
+                if(rc.nextBoolean())
+                    mapPolicyToNegotiator[i] = 1;
+                else
+                    mapPolicyToNegotiator[i] = 2;
+            }
+            if(mapPolicyToNegotiator[i] == 1)
+                fw1.append(clauses[i] + ".\n");
+            else
+                fw2.append(clauses[i] + ".\n");
         }
+        fw1.close();
+        fw2.close();
     }
     
     /**
@@ -999,23 +1094,30 @@ public class DatabaseGenerator
         int size;
         if(args.length > 0)
         {
-            if(args.length > 1)
-                size = Integer.parseInt(args[1]);
+            if(args[0].equals("0"))
+            {
+                if(args.length > 2)
+                    size = Integer.parseInt(args[2]);
+                else
+                    size = -1;
+                //int[] set = dg.generateRandomSet(null,size,6,10);
+                int[] set = dg.rf.generateRandomIntegerSet(size,7,10);
+                for(int i=0;i<size;i++)
+                    System.out.print(set[i] + ",");
+                System.out.println();
+                /*if(args[1].equals("0"))
+                    dg.testSize(size);
+                else
+                    dg.testPosition(size);*/
+            }
             else
-                size = -1;
-            //int[] set = dg.generateRandomSet(null,size,6,10);
-            int[] set = dg.rf.generateRandomIntegerSet(size,7,10);
-            for(int i=0;i<size;i++)
-                System.out.print(set[i] + ",");
-            System.out.println();
-            /*if(args[0].equals("0"))
-                dg.testSize(size);
-            else
-                dg.testPosition(size);*/
+                dg.outputFile = args[1];
         }
         //dg.runTests();
         //dg.runTests(4,4,7,7);
-        dg.runTests(1,1,3,3);
+        try{
+            dg.runTests(1,1,3,3);
+        } catch(IOException ioe) {ioe.printStackTrace();}
         // TODO: Find more efficient way to detect cycles; Currently we break if the search goes too long
     }
 }
