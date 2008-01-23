@@ -8,6 +8,7 @@ import java.io.FileOutputStream;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.Enumeration;
 import java.util.Hashtable;
 import java.util.LinkedList;
 import java.util.List;
@@ -104,6 +105,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	
 	static Hashtable<String, Vector<AnalyzerObject>> mediaResponseEventsMap = new Hashtable();
 	static Hashtable<String, PanoplyAnalyzerEvent> mediaCachingEventMap = new Hashtable(); 
+	static Hashtable<Object, AnalyzerObject> membersEventMap = new Hashtable();
 
 	//*********************************************************
 	//************** END OF ANALYZER logging purpose **********
@@ -336,6 +338,9 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 						if(!members.contains(relations[1][j])) {
 							members.add(relations[1][j]);
 							memberIDs.add(relations[1][j].getSphereid());
+							synchronized (membersEventMap){
+								membersEventMap.put(relations[1][j], evt);	// Analyzer for logging purpose
+							}
 							System.out.println("Relation ("+j+"): "+relations[1][j]);
 						}
 						System.out.println("Members : " + members.size());
@@ -347,6 +352,9 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                 //if(((SphereHandle) evt.getAttachment()).getSphereid().getReadablename().equals("UCLA_LASR")) return;
 				members.add(evt.getAttachment());
 				memberIDs.add( ((SphereHandle) evt.getAttachment()).getSphereid());
+				synchronized (membersEventMap){
+					membersEventMap.put(evt.getAttachment(), evt);	// Analyzer for logging purpose
+				}
 				System.out.println(getLocalSphereID()+ " Members : " + members.size());
 				System.out.println(getLocalSphereID() + ": waitingForSuggestions: " + waitingForSuggestions + ": waitingForSearchResults: " + waitingForSearchResults + ": waitingForDeliveryResponses: " +waitingForDeliveryResponse);
 			}
@@ -355,6 +363,9 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				//System.out.println(getLocalSphereID() + " unregistering " + evt.getAttachment());
 				members.remove(evt.getAttachment());
 				memberIDs.remove (((SphereHandle) evt.getAttachment()).getSphereid());
+				synchronized (membersEventMap){
+					membersEventMap.remove(evt.getAttachment());	// Analyzer for logging purpose
+				}
 				System.out.println(getLocalSphereID() + " Members : " + members.size());
 				System.out.println(getLocalSphereID() + ": waitingForSuggestions: " + waitingForSuggestions + ": waitingForSearchResults: " + waitingForSearchResults + ": waitingForDeliveryResponses: " +waitingForDeliveryResponse);
 				if(members.size() == 0 && !membersWasEmpty) { //last member left
@@ -1077,6 +1088,29 @@ class AudioQueueThread implements Runnable {
 			if(spla.members.size()>0 && spla.songs.size()<SmartPartyLocationApplication.QUEUESIZE) {
 			    //System.out.println("Queue size: " + spla.songs.size());
 				spla.needsNewSong = true;
+				if (PanoplyLogger.on){
+					Vector<AnalyzerObject> precondlst = new Vector<AnalyzerObject>();
+					
+					synchronized (spla.membersEventMap){
+						// analyzer logging purpose
+						Enumeration e = spla.membersEventMap.elements();						
+						while (e.hasMoreElements()){
+							precondlst.add((AnalyzerObject)e.nextElement());
+						}
+					}					
+					PanoplyAnalyzerEvent anaevt = PanoplyLogger.logPanoplyObjectCreated(
+							PanoplyAnalyzerEventTypes.SMART_PARTY_SPLA_SONG_QUEUE_NOT_FULL, // createdObject
+							this,			// creatorObject
+							null			// conditionEvent
+							);
+					precondlst.add(anaevt);
+					
+					PanoplyLogger.logPanoplyObjectCreatedWithMultipleConditions(
+							PanoplyAnalyzerEventTypes.SMART_PARTY_SPLA_NEED_NEW_SONG, // createdObject
+							this, 			// creatorObject
+							precondlst		// conditionEventList
+							);
+				}
 				synchronized(spla.eventQueue) {
 					spla.eventQueue.notifyAll();
 				}
