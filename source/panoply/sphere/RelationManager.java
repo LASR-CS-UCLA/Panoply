@@ -462,8 +462,15 @@ public class RelationManager extends EventReceiver implements Runnable {
 						if (evt.getPath().size() > 1)
 							evt.resetVisit(); // more than 1 hop, reset the
 						// last hop so we route properly
-						DirectedEvent de = new DirectedEvent(evt,
-								new MembershipQueryResponse(relations()));
+						MembershipQueryResponse mqr = new MembershipQueryResponse(relations());
+						// ANALYZER
+						if (PanoplyLogger.on)
+							PanoplyLogger.logPanoplyObjectCreated(
+									mqr,		// createdObject
+									this, 		// creatorObject
+									evt			// conditionEvent
+									);
+						DirectedEvent de = new DirectedEvent(evt, mqr);
 						sendMyEvent(de);
 						continue;
 					} // membership request 
