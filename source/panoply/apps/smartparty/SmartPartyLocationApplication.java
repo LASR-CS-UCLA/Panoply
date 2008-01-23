@@ -515,7 +515,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				ve.attachment = history;
 				
 				if (PanoplyLogger.on){
-					PanoplyLogger.logPanoplyObjectCreated(ve, this, null);
+					PanoplyLogger.logPanoplyObjectCreated(ve, this, analyzerEventNeedNewSong);
 					ve.addObjectStateLayer();		// preparing to go down protocol layer
 				}
 				
