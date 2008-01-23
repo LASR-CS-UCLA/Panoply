@@ -604,6 +604,12 @@ public class DatabaseGenerator
         int dbSize = 50;
         int numRules = 20;
         FileWriter fw;
+        Random r = new Random();
+        
+        (new File("neg_expts/optimality_testing/negotiator1_" + outputFile)).delete();
+        (new File("neg_expts/optimality_testing/negotiator2_" + outputFile)).delete();
+        FileWriter fw1 = new FileWriter("neg_expts/optimality_testing/negotiator1_" + outputFile, true);
+        FileWriter fw2 = new FileWriter("neg_expts/optimality_testing/negotiator2_" + outputFile, true);
         
         /* INITIALIZE pool of objects and resources we know about;
          * this is a collection of keywords that represent constant names, predicate names and arities.
@@ -626,20 +632,24 @@ public class DatabaseGenerator
          */
         String[] names = rf.generateUniqueRandomConstantNames(numArgs,null);
         
-        /* Assign these names to the ground predicates generated above
+        /* Assign these names to the ground predicates generated above.
+         * These can be known to one or both of the negotiators, an assignment
+         * we make randomly.
          */
         groundPredicates = assignArguments(groundPredicates,names);
+        Hashtable<String,Integer> mapStatePredsSet = new Hashtable<String,Integer>();
         System.out.println("\nGROUND FACTS:\n------");
-        (new File("neg_expts/optimality_testing/sharedPreds_" + outputFile)).delete();
-        fw = new FileWriter("neg_expts/optimality_testing/sharedPreds_" + outputFile, true);
         for(int i=0;i<groundPredicates.length;i++)
         {
             System.out.println(groundPredicates[i]);
-            //fw.append(groundPredicates[i] + ".\n");
+            int rand = r.nextInt(3);
+            mapStatePredsSet.put(groundPredicates[i],rand+1);
         }
         
         /* Generate predicates that establish relationships between ground predicates
          * Some of the predicates may be arithmetic operations like =,<,>, etc.
+         * These can be known to one or both of the negotiators, an assignment
+         * we make randomly.
          */
         String[] characteristicPredicates = rf.randomPredicates(oPool.characteristicNames,bmax,true);
         Hashtable characteristicConstants = oPool.chcMap();
@@ -662,9 +672,9 @@ public class DatabaseGenerator
         for(int i=0;i<characteristicPredicates.length;i++)
         {
             System.out.println(characteristicPredicates[i]);
-            fw.append(characteristicPredicates[i] + ".\n");
+            int rand = r.nextInt(3);
+            mapStatePredsSet.put(characteristicPredicates[i],rand+1);
         }
-        fw.close();
         
         /* Generate predicates that indicate states, invariants, procedures, protocols
          * such as possession, actions, relationships, etc. These all refer to some attribute of
@@ -695,67 +705,84 @@ public class DatabaseGenerator
             if(!flag)
                 splitSet2[count++] = i;
         }
+        System.out.println("\nSTATE FACTS 1:\n------");
         String[] statePredicates1 = new String[splitSet1.length];
-        String[] statePredicates2 = new String[splitSet2.length];
-        Hashtable<String,Integer> mapStatePredsSet = new Hashtable<String,Integer>();
         for(int i=0;i<statePredicates1.length;i++)
         {
             statePredicates1[i] = statePredicates[splitSet1[i]];
+            System.out.println(statePredicates1[i]);
             mapStatePredsSet.put(statePredicates[splitSet1[i]],1);
             if(stateToGround.get(statePredicates[splitSet1[i]]) != null)
             {
                 Vector sgrounds = (Vector) stateToGround.get(statePredicates[splitSet1[i]]);
                 int sgi = sgrounds.size();
                 for(int j=0;j<sgi;j++)
-                    mapStatePredsSet.put(sgrounds.elementAt(j).toString(),1);
+                {
+                    if(mapStatePredsSet.get(sgrounds.elementAt(j).toString()) == null)
+                        mapStatePredsSet.put(sgrounds.elementAt(j).toString(),1);
+                    else if(mapStatePredsSet.get(sgrounds.elementAt(j).toString()) == 2)
+                        mapStatePredsSet.put(sgrounds.elementAt(j).toString(),3);
+                    if(groundToCharacteristic.containsKey(sgrounds.elementAt(j)))
+                    {
+                        Vector gchars = (Vector) groundToCharacteristic.get(sgrounds.elementAt(j));
+                        int gcsize = gchars.size();
+                        for(int k=0;k<gcsize;k++)
+                        {
+                            if(mapStatePredsSet.get(gchars.elementAt(k).toString()) == null)
+                                mapStatePredsSet.put(gchars.elementAt(k).toString(),1);
+                            else if(mapStatePredsSet.get(gchars.elementAt(k).toString()) == 2)
+                                mapStatePredsSet.put(gchars.elementAt(k).toString(),3);
+                        }
+                    }
+                }
             }
         }
+        System.out.println("\nSTATE FACTS 2:\n------");
+        String[] statePredicates2 = new String[splitSet2.length];
         for(int i=0;i<statePredicates2.length;i++)
         {
             statePredicates2[i] = statePredicates[splitSet2[i]];
+            System.out.println(statePredicates2[i]);
             mapStatePredsSet.put(statePredicates[splitSet2[i]],2);
             if(stateToGround.get(statePredicates[splitSet2[i]]) != null)
             {
                 Vector sgrounds = (Vector) stateToGround.get(statePredicates[splitSet2[i]]);
                 int sgi = sgrounds.size();
                 for(int j=0;j<sgi;j++)
-                    mapStatePredsSet.put(sgrounds.elementAt(j).toString(),2);
+                {
+                    if(mapStatePredsSet.get(sgrounds.elementAt(j).toString()) == null)
+                        mapStatePredsSet.put(sgrounds.elementAt(j).toString(),2);
+                    else if(mapStatePredsSet.get(sgrounds.elementAt(j).toString()) == 1)
+                        mapStatePredsSet.put(sgrounds.elementAt(j).toString(),3);
+                    if(groundToCharacteristic.containsKey(sgrounds.elementAt(j)))
+                    {
+                        Vector gchars = (Vector) groundToCharacteristic.get(sgrounds.elementAt(j));
+                        int gcsize = gchars.size();
+                        for(int k=0;k<gcsize;k++)
+                        {
+                            if(mapStatePredsSet.get(gchars.elementAt(k).toString()) == null)
+                                mapStatePredsSet.put(gchars.elementAt(k).toString(),2);
+                            else if(mapStatePredsSet.get(gchars.elementAt(k).toString()) == 1)
+                                mapStatePredsSet.put(gchars.elementAt(k).toString(),3);
+                        }
+                    }
+                }
             }
         }
-        // Distribute remaining groundPredicates equally among the two sets
-        boolean toggle = true;
-        for(int i=0;i<groundPredicates.length;i++)
-        {
-            if(!mapStatePredsSet.containsKey(groundPredicates[i]))
-            {
-                mapStatePredsSet.put(groundPredicates[i],(toggle ? 1:2));
-                toggle = !toggle;
-            }
-        }
-        (new File("neg_expts/optimality_testing/negotiator1_" + outputFile)).delete();
-        (new File("neg_expts/optimality_testing/negotiator2_" + outputFile)).delete();
-        FileWriter fw1 = new FileWriter("neg_expts/optimality_testing/negotiator1_" + outputFile, true);
-        FileWriter fw2 = new FileWriter("neg_expts/optimality_testing/negotiator2_" + outputFile, true);
         Enumeration mspkeys =  mapStatePredsSet.keys();
         while(mspkeys.hasMoreElements())
         {
             Object mspkey = mspkeys.nextElement();
-            if(mapStatePredsSet.get(mspkey) == 1)
+            int rand = mapStatePredsSet.get(mspkey);
+            if(rand == 1)
                 fw1.append(mspkey + ".\n");
-            else
+            else if(rand == 2)
                 fw2.append(mspkey + ".\n");
-        }
-        System.out.println("\nSTATE FACTS 1:\n------");
-        for(int i=0;i<statePredicates1.length;i++)
-        {
-            System.out.println(statePredicates1[i]);
-            //fw1.append(statePredicates1[i] + ".\n");
-        }
-        System.out.println("\nSTATE FACTS 2:\n------");
-        for(int i=0;i<statePredicates2.length;i++)
-        {
-            System.out.println(statePredicates2[i]);
-            //fw2.append(statePredicates2[i] + ".\n");
+            else
+            {
+                fw1.append(mspkey + ".\n");
+                fw2.append(mspkey + ".\n");
+            }
         }
         
         /* Generate rules: */
@@ -923,7 +950,7 @@ public class DatabaseGenerator
         /* Expand clause by adding further clause heads, and associated objects and
          * characteristics, so that the depth criteria is maintained
          */
-        Random r = new Random();
+        r = new Random(System.currentTimeMillis());     // Re-initialize the random number generator
         int[] currDepthCount = new int[clauseHeads.length];
         for(int j=0;j<clauseHeads.length;j++)
         {
@@ -1055,7 +1082,7 @@ public class DatabaseGenerator
                     }
                 }
             }
-            System.out.println("\nREC: " + currDepthCount[i] + ": " + recordClauses[i]);
+            //System.out.println("\nREC: " + currDepthCount[i] + ": " + recordClauses[i]);
             System.out.println(currDepthCount[i] + ": " + clauses[i]);
             if(mapPolicyToNegotiator[i] == 0)
             {   // FIX: This shouldn't be done randomly
