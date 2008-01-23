@@ -101,11 +101,13 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	// the last timeout event for media search, before request media delivery
 	PanoplyAnalyzerEvent analyzerEventMediaSearchTimeout = null;
 	// all media search response received, before the time out happened 
-	Vector<AnalyzerObject> analyzerObjectMediaSearchResponseList = null;
+	Vector<AnalyzerObject> analyzerObjectMediaSearchResponseList = null;	
 	
 	static Hashtable<String, Vector<AnalyzerObject>> mediaResponseEventsMap = new Hashtable();
 	static Hashtable<String, PanoplyAnalyzerEvent> mediaCachingEventMap = new Hashtable(); 
 	static Hashtable<Object, AnalyzerObject> membersEventMap = new Hashtable();
+	
+	PanoplyAnalyzerEvent analyzerEventNeedNewSong = null;
 
 	//*********************************************************
 	//************** END OF ANALYZER logging purpose **********
@@ -1086,11 +1088,8 @@ class AudioQueueThread implements Runnable {
 				Thread.sleep(5000);
 			} catch (InterruptedException ie) { }
 			if(spla.members.size()>0 && spla.songs.size()<SmartPartyLocationApplication.QUEUESIZE) {
-			    //System.out.println("Queue size: " + spla.songs.size());
-				spla.needsNewSong = true;
 				if (PanoplyLogger.on){
-					Vector<AnalyzerObject> precondlst = new Vector<AnalyzerObject>();
-					
+					Vector<AnalyzerObject> precondlst = new Vector<AnalyzerObject>();					
 					synchronized (spla.membersEventMap){
 						// analyzer logging purpose
 						Enumeration e = spla.membersEventMap.elements();						
@@ -1103,14 +1102,16 @@ class AudioQueueThread implements Runnable {
 							this,			// creatorObject
 							null			// conditionEvent
 							);
-					precondlst.add(anaevt);
-					
-					PanoplyLogger.logPanoplyObjectCreatedWithMultipleConditions(
+					precondlst.add(anaevt);					
+					spla.analyzerEventNeedNewSong = PanoplyLogger.logPanoplyObjectCreatedWithMultipleConditions(
 							PanoplyAnalyzerEventTypes.SMART_PARTY_SPLA_NEED_NEW_SONG, // createdObject
 							this, 			// creatorObject
 							precondlst		// conditionEventList
 							);
 				}
+				
+			    //System.out.println("Queue size: " + spla.songs.size());
+				spla.needsNewSong = true;
 				synchronized(spla.eventQueue) {
 					spla.eventQueue.notifyAll();
 				}

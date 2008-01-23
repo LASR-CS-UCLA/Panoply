@@ -726,7 +726,7 @@ public class PanoplyLogger {
 	 *            the event conditionEvent that cause/trigger this creation
 	 * @return
 	 */
-	static public Object logPanoplyObjectCreatedWithMultipleConditions(
+	static public PanoplyAnalyzerEvent logPanoplyObjectCreatedWithMultipleConditions(
 			Object createdObject, Object creatorObject,
 			Vector<AnalyzerObject> conditionEventList) {
 		
