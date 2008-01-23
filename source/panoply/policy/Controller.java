@@ -520,6 +520,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
         }
         else if(cred instanceof Voucher)
         {
+            if(!name.startsWith("voucher_"))
+                name = "voucher_" + name;
             Voucher v = (Voucher) cred;
             String ver = new String(v.getVoucherID());
             ver = removeApostrophes(ver);
@@ -584,6 +586,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
         name = removeApostrophes(name);
         if(cred instanceof Voucher)
         {
+            if(!name.startsWith("voucher_"))
+                name = "voucher_" + name;
             Voucher v = (Voucher) cred;
             String ver = new String(v.getVoucherID());
             ver = removeApostrophes(ver);

@@ -862,6 +862,8 @@ public class VoucherManager extends EventReceiver implements Runnable
     
     public static void storeVoucher(String name, Voucher v, boolean local)
     {
+        if(name.startsWith("voucher_"))
+            name = name.substring(8,name.length());
         try{
             String dir = "";
             if(local)
@@ -995,6 +997,8 @@ public class VoucherManager extends EventReceiver implements Runnable
     }
     public static Voucher retreiveVoucher(String name)
     {
+        if(name.startsWith("voucher_"))
+            name = name.substring(8,name.length());
         Voucher retv = vouchRep.get(name);
         long currDate = (new Date()).getTime();
         long vSDate = retv.getStartDateAndTimeAsLong();
