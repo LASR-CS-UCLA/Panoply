@@ -519,7 +519,7 @@ public class Doorman extends EventReceiver implements Runnable {
 	}
 
 	public void achievedCandidateStatus(SphereHandle sh, JoinEvent response) {
-		sendMyEvent(new CandidateEvent(sh));
+		sendMyEvent(new CandidateEvent(sh), response);
 	}
 
 	public void queueEvent(Event evt) {
