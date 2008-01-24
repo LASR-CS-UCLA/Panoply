@@ -355,6 +355,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 							//	target.addIncomingLeader(handle);
 							//} else {
 							connthread = new ConnectThread(handle,this);
+							if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(connthread, this, evt);
 							((new Thread(connthread,"ConnectThread -- " + handle.getInternal().getGateway().getHostAddress()))).start();
 							//}
 							continue;
@@ -1055,219 +1056,220 @@ class ConnectThread implements Runnable {
 			JoinEvent bcje = new JoinEvent(sh.getExternal(), EventSubType.FAILURE);
             bcje.eventproducer = sh.getSphereid();
             bcje.sourcesphere = sh.getSphereid();
+    		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(bcje, this, rm.sm, null);
             rm.sm.queueEvent(bcje);
             /*rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
 					EventSubType.FAILURE));*/
 			return;
 		}
-				// TODO: put some useful info in the JoinEvent
-				je_query = new JoinEvent();
-				je_query.setAttachment(rm.sm.sid); // Will transfer 'sid' to
-				// eventproducer later in order
-				// to set a PolicyEvent as attachment
-				// else in the attachment field
-				// NEGOTIATION start
-				// Adding policy (negotiation) info to the Join Event
-				SphereID destID = sh.getSphereid();
-                
-				if(Debug.on) Debug.println("ConnectThread", Debug.INFO, "target SID is " + destID);
-				if(Debug.on) Debug.println("ConnectThread", Debug.INFO, "trying to get Negotiation Lock for " + destID);
-				synchronized(negLock) {
-					if(Debug.on) Debug.println("ConnectThread", Debug.INFO, "got Negotiation Lock for " + destID);
-					if(PolicyManager.currentlyNegotiatingWith(destID)) {
-						Debug.println("ConnectThread",Debug.INFO,"Discontinuing ConnectThread to " + destID + " due to competing Negotiation session");
-						//rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
-						//		EventSubType.FAILURE));
-						try {
-						oos.close();
-						ois.close();
-						sock.close();
-						}catch (IOException ie) {
-							ie.printStackTrace();
-						}
-						return;
-					}
-                    else {
-						if(Debug.on) Debug.println("ConnectThread", Debug.INFO, "Set Negotiation intent for " + destID);
-						PolicyManager.setNegotiationIntent(destID);
-                    }
-                }//end of synchronized portion
-
-				boolean finishedNegotiation = false;
-
+		// TODO: put some useful info in the JoinEvent
+		je_query = new JoinEvent();
+		je_query.setAttachment(rm.sm.sid); // Will transfer 'sid' to
+		// eventproducer later in order
+		// to set a PolicyEvent as attachment
+		// else in the attachment field
+		// NEGOTIATION start
+		// Adding policy (negotiation) info to the Join Event
+		SphereID destID = sh.getSphereid();
+        
+		if(Debug.on) Debug.println("ConnectThread", Debug.INFO, "target SID is " + destID);
+		if(Debug.on) Debug.println("ConnectThread", Debug.INFO, "trying to get Negotiation Lock for " + destID);
+		synchronized(negLock) {
+			if(Debug.on) Debug.println("ConnectThread", Debug.INFO, "got Negotiation Lock for " + destID);
+			if(PolicyManager.currentlyNegotiatingWith(destID)) {
+				Debug.println("ConnectThread",Debug.INFO,"Discontinuing ConnectThread to " + destID + " due to competing Negotiation session");
+				//rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
+				//		EventSubType.FAILURE));
 				try {
-					try {
-				
+				oos.close();
+				ois.close();
+				sock.close();
+				}catch (IOException ie) {
+					ie.printStackTrace();
+				}
+				return;
+			}
+            else {
+				if(Debug.on) Debug.println("ConnectThread", Debug.INFO, "Set Negotiation intent for " + destID);
+				PolicyManager.setNegotiationIntent(destID);
+            }
+        }//end of synchronized portion
+
+		boolean finishedNegotiation = false;
+
+		try {
+			try {				
 				try {
-						assert(rm!=null);
-						assert(rm.sm!=null);
-						assert(rm.sm.policymanager!=null);
-						if(Debug.on) Debug.println("ConnectThread", Debug.INFO, "Preparing Negotiation query for " + destID);
-						je_query = rm.sm.policymanager.prepare(je_query, destID);
-					} catch (Exception e) {
-						e.printStackTrace();
-					}
-					// Sending JOIN request
-					if(Debug.on) Debug.println("ConnectThread", Debug.INFO, "Sending Negotiation query to " + destID);
-                    oos.writeObject(je_query);
-					oos.flush();
-					if (Debug.on)
-						Debug.println("ConnectThread", Debug.EXTRAINFO,
-						"Written out Negotiation join object");
-					Event ob = null;
-					try { 
-						ob = (Event) ois.readObject();
-					} catch (EOFException ee) { 
-						//The stream died
-						if(Debug.on) Debug.println("ConnectThread",Debug.WARNING,
-								"Exception connecting to " + destID.readablename);
-						ee.printStackTrace();
-                        JoinEvent bcje = new JoinEvent(sh.getExternal(), EventSubType.FAILURE);
-                        bcje.eventproducer = sh.getSphereid();
-                        bcje.sourcesphere = sh.getSphereid();
-                        rm.sm.queueEvent(bcje);
-						/*rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
-								EventSubType.FAILURE));*/
-						PolicyManager.unsetNegotiationIntent(destID);
-						return;
-					} catch (SocketTimeoutException ste) {
-					    // Socket timed out
-                        if(Debug.on) Debug.println("ConnectThread",Debug.WARNING,
-                                "Socket connection to " + destID.readablename + " timed out");
-                        NegotiationMessage nm = (NegotiationMessage) je_query.getAttachment();
-                        NegotiationMessage nmesg = new NegotiationMessage(nm.getDst(), nm.getSrc(),
-                                NegotiationMessageType.TERMINATE);
-                        nmesg.timestamp = nm.timestamp;
-                        PolicyEvent pe = new PolicyEvent(nmesg);
-                        pe.eventproducer = sh.sphereid;
-                        pe.sourcesphere = sh.sphereid;
-                        rm.sm.policymanager.queueEvent(pe);
-                        JoinEvent bcje = new JoinEvent(sh.getExternal(), EventSubType.ERROR);
-                        bcje.eventproducer = sh.getSphereid();
-                        bcje.sourcesphere = sh.getSphereid();
-                        rm.sm.queueEvent(bcje);
-                        /*rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
-                                EventSubType.ERROR));*/
-                        PolicyManager.unsetNegotiationIntent(destID);
-                        return;
-                    }
-					// Receiving JOIN reply in the form of a working sphere handle
-                    boolean negotiationCompleted = true;
-					if (ob instanceof JoinEvent)
-						je_resp = (JoinEvent) ob;
-					else {
-						try {
-							rm.sphereNegThreads.put(sh.getSphereid(),this);
-							addedConnectThread = true;
-							 if(!setFirst) Measurements.startingNegotiation = System.currentTimeMillis();
-							negotiationCompleted = rm.negotiate(negEventQueue, ob, ois, oos);
-							
-					
-						} catch (Exception e) {
-							e.printStackTrace();
-							if(!finishedNegotiation)
-								PolicyManager.unsetNegotiationIntent(destID);
-						}
-						oos.flush();
-                        if(!negotiationCompleted)
-                        {
-                            je_resp = new JoinEvent(sh.getExternal(),EventSubType.ERROR);
-                            je_resp.eventproducer = sh.getSphereid();
-                            je_resp.sourcesphere = sh.getSphereid();
-                            je_resp.setAttachment(sh.getSphereid());
-                        }
-                        else
-                            je_resp = (JoinEvent) ois.readObject();
-						if(!setFirst) Measurements.endingNegotiation = System.currentTimeMillis();
-						finishedNegotiation = true;
-					}
-					sh.sphereid = (SphereID) je_resp.getAttachment();
-                    if (je_resp.getSubTypeVal() == EventSubType.ERROR) {
-                        if (Debug.on)
-                            Debug.println("ConnectThread", Debug.WARNING,
-                                    "Problem JOINING sphere " + sh.sphereid + ". Flagging ERROR!");
-                        //rm.sm.policymanager.failureMessage(sh.sphereid);
-                        PolicyManager.unsetNegotiationIntent(destID);
-                        JoinEvent bcje = new JoinEvent(sh.getExternal(), EventSubType.ERROR);
-                        bcje.eventproducer = sh.getSphereid();
-                        bcje.sourcesphere = sh.getSphereid();
-                        rm.sm.queueEvent(bcje);
-                        /*rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
-                                EventSubType.ERROR));*/
-                        return;
-                    }
-					if (je_resp.getSubTypeVal() == EventSubType.FAILURE) {
-						if (Debug.on)
-							Debug.println("ConnectThread", Debug.WARNING,
-									"Join REJECT from sphere " + sh.sphereid);
-						rm.sm.policymanager.failureMessage(sh.sphereid);
-                        PolicyManager.unsetNegotiationIntent(destID);
-                        //System.exit(0);
-						// Send out an event indicating reason for failure that
-						// interested applications
-						// and components can catch
-						return;
-					}
-					if (Debug.on)
-						Debug.println("ConnectThread", Debug.MOREINFO,
-								"Join APPROVAL from sphere " + sh.sphereid);
-					// NEGOTIATION end
-					if (Debug.on)
-						Debug.println("ConnectThread", Debug.DETAIL,
-						"Completed SSL handshake with ISI.");
-					// send an event to our sphere manager indicating a successful
-					// sphere
-					// connection.
-					// TODO: replace the sphere handle with a sphere ID
-					
-					//TODO -- hook up to virtual handle if there is one...
-					sh.setObjectStreams(ois, oos);
-					sh.setActive(true);
-					sh.start();
-					if (rm.parents.contains((EventReceiver) sh)) { // we already
-						// have
-						// an entry for this
-						synchronized (rm.parents) {
-							int idx = rm.parents.indexOf(sh);
-							SphereHandle oldparent = (SphereHandle) rm.parents.elementAt(idx);
-							oldparent.disconnect();
-							oldparent.unregister();
-							//rm.parents.remove(idx);
-						}
-					} else // Finalize Policy Manager state after successful join
-						rm.sm.policymanager.updateRelation(destID,
-								MemberEvent.PARENT, 0);
-					synchronized (rm.parents) {
-						rm.parents.add((EventReceiver) sh);
-					}
-				
-					if (Debug.on)
-						Debug.println("ConnectThread", Debug.EXTRAINFO,
-								"added parent " + sh.sphereid);
-					rm.sm.queueEvent(new MemberEvent(MemberEvent.REGISTER, sh,
-							MemberEvent.PARENT));
-					// report success to the Doorman
-                    JoinEvent bcje = new JoinEvent(sh.getExternal(), EventSubType.SUCCESS);
+					assert(rm!=null);
+					assert(rm.sm!=null);
+					assert(rm.sm.policymanager!=null);
+					if(Debug.on) Debug.println("ConnectThread", Debug.INFO, "Preparing Negotiation query for " + destID);
+					je_query = rm.sm.policymanager.prepare(je_query, destID);
+				} catch (Exception e) {
+					e.printStackTrace();
+				}
+				// Sending JOIN request
+				if(Debug.on) Debug.println("ConnectThread", Debug.INFO, "Sending Negotiation query to " + destID);
+        		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(je_query, this, oos, null);
+                oos.writeObject(je_query);
+				oos.flush();
+				if (Debug.on)
+					Debug.println("ConnectThread", Debug.EXTRAINFO,
+					"Written out Negotiation join object");
+				Event ob = null;
+				try { 
+					ob = (Event) ois.readObject();
+				} catch (EOFException ee) { 
+					//The stream died
+					if(Debug.on) Debug.println("ConnectThread",Debug.WARNING,
+							"Exception connecting to " + destID.readablename);
+					ee.printStackTrace();
+                    JoinEvent bcje = new JoinEvent(sh.getExternal(), EventSubType.FAILURE);
                     bcje.eventproducer = sh.getSphereid();
                     bcje.sourcesphere = sh.getSphereid();
                     rm.sm.queueEvent(bcje);
 					/*rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
-							EventSubType.SUCCESS));*/
-					if(Measurements.measurementMode == Measurements.SMARTPARTYOH) {
-						if(!setFirst) { 
-							Measurements.joinVoucherSpecifiedGroup = System.currentTimeMillis(); 
-							setFirst = true;
-							}
-						else {
-							Measurements.joinLocationGroup = System.currentTimeMillis();
-							Measurements.printStats();
-							if(Measurements.exit)
-								System.exit(0);
-						}
-					
-					}
-
+							EventSubType.FAILURE));*/
+					PolicyManager.unsetNegotiationIntent(destID);
+					return;
+				} catch (SocketTimeoutException ste) {
+				    // Socket timed out
+                    if(Debug.on) Debug.println("ConnectThread",Debug.WARNING,
+                            "Socket connection to " + destID.readablename + " timed out");
+                    NegotiationMessage nm = (NegotiationMessage) je_query.getAttachment();
+                    NegotiationMessage nmesg = new NegotiationMessage(nm.getDst(), nm.getSrc(),
+                            NegotiationMessageType.TERMINATE);
+                    nmesg.timestamp = nm.timestamp;
+                    PolicyEvent pe = new PolicyEvent(nmesg);
+                    pe.eventproducer = sh.sphereid;
+                    pe.sourcesphere = sh.sphereid;
+                    rm.sm.policymanager.queueEvent(pe);
+                    JoinEvent bcje = new JoinEvent(sh.getExternal(), EventSubType.ERROR);
+                    bcje.eventproducer = sh.getSphereid();
+                    bcje.sourcesphere = sh.getSphereid();
+                    rm.sm.queueEvent(bcje);
+                    /*rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
+                            EventSubType.ERROR));*/
                     PolicyManager.unsetNegotiationIntent(destID);
+                    return;
+                }
+				// Receiving JOIN reply in the form of a working sphere handle
+                boolean negotiationCompleted = true;
+				if (ob instanceof JoinEvent)
+					je_resp = (JoinEvent) ob;
+				else {
+					try {
+						rm.sphereNegThreads.put(sh.getSphereid(),this);
+						addedConnectThread = true;
+						 if(!setFirst) Measurements.startingNegotiation = System.currentTimeMillis();
+						negotiationCompleted = rm.negotiate(negEventQueue, ob, ois, oos);
+						
+				
+					} catch (Exception e) {
+						e.printStackTrace();
+						if(!finishedNegotiation)
+							PolicyManager.unsetNegotiationIntent(destID);
+					}
+					oos.flush();
+                    if(!negotiationCompleted)
+                    {
+                        je_resp = new JoinEvent(sh.getExternal(),EventSubType.ERROR);
+                        je_resp.eventproducer = sh.getSphereid();
+                        je_resp.sourcesphere = sh.getSphereid();
+                        je_resp.setAttachment(sh.getSphereid());
+                    }
+                    else
+                        je_resp = (JoinEvent) ois.readObject();
+					if(!setFirst) Measurements.endingNegotiation = System.currentTimeMillis();
+					finishedNegotiation = true;
+				}
+				sh.sphereid = (SphereID) je_resp.getAttachment();
+                if (je_resp.getSubTypeVal() == EventSubType.ERROR) {
+                    if (Debug.on)
+                        Debug.println("ConnectThread", Debug.WARNING,
+                                "Problem JOINING sphere " + sh.sphereid + ". Flagging ERROR!");
+                    //rm.sm.policymanager.failureMessage(sh.sphereid);
+                    PolicyManager.unsetNegotiationIntent(destID);
+                    JoinEvent bcje = new JoinEvent(sh.getExternal(), EventSubType.ERROR);
+                    bcje.eventproducer = sh.getSphereid();
+                    bcje.sourcesphere = sh.getSphereid();
+                    rm.sm.queueEvent(bcje);
+                    /*rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
+                            EventSubType.ERROR));*/
+                    return;
+                }
+				if (je_resp.getSubTypeVal() == EventSubType.FAILURE) {
+					if (Debug.on)
+						Debug.println("ConnectThread", Debug.WARNING,
+								"Join REJECT from sphere " + sh.sphereid);
+					rm.sm.policymanager.failureMessage(sh.sphereid);
+                    PolicyManager.unsetNegotiationIntent(destID);
+                    //System.exit(0);
+					// Send out an event indicating reason for failure that
+					// interested applications
+					// and components can catch
+					return;
+				}
+				if (Debug.on)
+					Debug.println("ConnectThread", Debug.MOREINFO,
+							"Join APPROVAL from sphere " + sh.sphereid);
+				// NEGOTIATION end
+				if (Debug.on)
+					Debug.println("ConnectThread", Debug.DETAIL,
+					"Completed SSL handshake with ISI.");
+				// send an event to our sphere manager indicating a successful
+				// sphere
+				// connection.
+				// TODO: replace the sphere handle with a sphere ID
+				
+				//TODO -- hook up to virtual handle if there is one...
+				sh.setObjectStreams(ois, oos);
+				sh.setActive(true);
+				sh.start();
+				if (rm.parents.contains((EventReceiver) sh)) { // we already
+					// have
+					// an entry for this
+					synchronized (rm.parents) {
+						int idx = rm.parents.indexOf(sh);
+						SphereHandle oldparent = (SphereHandle) rm.parents.elementAt(idx);
+						oldparent.disconnect();
+						oldparent.unregister();
+						//rm.parents.remove(idx);
+					}
+				} else // Finalize Policy Manager state after successful join
+					rm.sm.policymanager.updateRelation(destID,
+							MemberEvent.PARENT, 0);
+				synchronized (rm.parents) {
+					rm.parents.add((EventReceiver) sh);
+				}
+				
+				if (Debug.on)
+					Debug.println("ConnectThread", Debug.EXTRAINFO,
+							"added parent " + sh.sphereid);
+				rm.sm.queueEvent(new MemberEvent(MemberEvent.REGISTER, sh,
+						MemberEvent.PARENT));
+				// report success to the Doorman
+                JoinEvent bcje = new JoinEvent(sh.getExternal(), EventSubType.SUCCESS);
+                bcje.eventproducer = sh.getSphereid();
+                bcje.sourcesphere = sh.getSphereid();
+                rm.sm.queueEvent(bcje);
+					/*rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
+							EventSubType.SUCCESS));*/
+				if(Measurements.measurementMode == Measurements.SMARTPARTYOH) {
+					if(!setFirst) { 
+						Measurements.joinVoucherSpecifiedGroup = System.currentTimeMillis(); 
+						setFirst = true;
+					}
+					else {
+						Measurements.joinLocationGroup = System.currentTimeMillis();
+						Measurements.printStats();
+						if(Measurements.exit)
+						System.exit(0);
+					}
+					
+				}
+
+				PolicyManager.unsetNegotiationIntent(destID);
 					
                     //System.exit(0);
 				//}//end of synchronized portion
