@@ -276,6 +276,13 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         
         if ((event.getSubTypeVal()==EventSubType.UPDATE) || 
                 (event.getSubTypeVal()==EventSubType.REFRESH)) {
+    		// ANALYZER
+    		if (PanoplyLogger.on){
+    			// lower level causal
+    			AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(event);				
+    			event.removeObjectStateLayer();		// going up one layer
+    			PanoplyLogger.logPanoplyEventProcessing(event, this, precondwrapper);
+    		}
             String locinfo[] = (String []) event.attachment;
             if (databaseName.equals(locinfo[2])) {
                 // this location event is for my application map

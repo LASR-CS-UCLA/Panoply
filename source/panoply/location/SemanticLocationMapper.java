@@ -625,6 +625,15 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 				if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,"Application request reload new DB map "+rawDB.databaseName);
 				reloadDB (databaseDirName, rawDB.databaseName);
 				Measurements.applyLocalizationMap = System.currentTimeMillis();
+				if (PanoplyLogger.on){
+					int dbidx = getDatabaseIndex(rawDB.databaseName);
+					if (dbidx>=0)
+						PanoplyLogger.logPanoplyObjectCreated(
+								dbList.get(dbidx),	// createdObject
+								this, 				// creatorObject
+								event				// conditionEvent
+								);
+				}
 			}
 			if (rawDB.isDefaultDB) {
 				if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,"Application request change default DB map to "+rawDB.databaseName);
@@ -1465,7 +1474,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
         LocationEvent evt = new LocationEvent(EventSubType.UPDATE, macSsid, macMode, result); 
     	// ANALYZER
         if (PanoplyLogger.on){        	
-        	PanoplyLogger.logPanoplyObjectCreated(evt, this, null);
+        	PanoplyLogger.logPanoplyObjectCreated(evt, this, dbList.get(getDatabaseIndex(result[2])));
         	evt.addObjectStateLayer();		// preparing to go down protocol layer
         }
         sendMyEvent(evt);
@@ -1495,7 +1504,13 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	            macSsid.put(wfr.getBssid(), wfr.getSsid());
 	            macMode.put(wfr.getBssid(), wfr.isInfrastructureMode());
 	        }
-        sendMyEvent(new LocationEvent(EventSubType.REFRESH, macSsid, macMode, result));
+        	LocationEvent evt = new LocationEvent(EventSubType.REFRESH, macSsid, macMode, result);
+	    	// ANALYZER
+	        if (PanoplyLogger.on){        	
+	        	PanoplyLogger.logPanoplyObjectCreated(evt, this, dbList.get(getDatabaseIndex(result[2])));
+	        	evt.addObjectStateLayer();		// preparing to go down protocol layer
+	        }
+	        sendMyEvent(evt);
 		//sm.queueEvent(new LocationEvent(EventSubType.REFRESH, result));
 		} catch(NullPointerException npe) {
 			if(Debug.on) Debug.println(ModuleName,Debug.WARNING,"Caught NullPointerException in publishRefresh");
