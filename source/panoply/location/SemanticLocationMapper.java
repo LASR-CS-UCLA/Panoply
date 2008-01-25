@@ -26,6 +26,8 @@ import org.placelab.core.BeaconMeasurement;
 import org.placelab.core.BeaconReading;
 import org.placelab.core.WiFiReading;
 
+import analyzer.AnalyzerPreConditionWrapperObject;
+
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
@@ -604,6 +606,13 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	
 	public void processLocationEvent (LocationEvent event) {
 		if (event.getSubTypeVal() == EventSubType.ADDLOCDB) {
+			// ANALYZER
+			if (PanoplyLogger.on){
+				// lower level causal
+				AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(event);				
+				event.removeObjectStateLayer();		// going up one layer
+				PanoplyLogger.logPanoplyEventProcessing(event, this, precondwrapper);
+			}
 			AddLocationDBEvent e = (AddLocationDBEvent) event;
 			RawTextDatabase rawDB = e.getRawDatabase();
 			
@@ -1453,7 +1462,13 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	            macSsid.put(wfr.getBssid(), wfr.getSsid());
 	            macMode.put(wfr.getBssid(), wfr.isInfrastructureMode());
 	        }
-        sendMyEvent(new LocationEvent(EventSubType.UPDATE, macSsid, macMode, result));
+        LocationEvent evt = new LocationEvent(EventSubType.UPDATE, macSsid, macMode, result); 
+    	// ANALYZER
+        if (PanoplyLogger.on){        	
+        	PanoplyLogger.logPanoplyObjectCreated(evt, this, null);
+        	evt.addObjectStateLayer();		// preparing to go down protocol layer
+        }
+        sendMyEvent(evt);
 		//sm.queueEvent(new LocationEvent(EventSubType.UPDATE, result));
         if (spherestate) 
         	sendMyEvent (new StateEvent(new String[] {"Location",result[0]}));

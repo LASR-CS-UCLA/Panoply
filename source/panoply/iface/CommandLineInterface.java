@@ -230,7 +230,12 @@ public class CommandLineInterface extends Interface {
 			rawDB.setDatabaseName(databaseName2);
 			AddLocationDBEvent event = new AddLocationDBEvent (rawDB);
 			event.setScope(new TtlEventScope (1));
-            if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(event, this, sa);
+        	// ANALYZER
+            if (PanoplyLogger.on){        	
+            	PanoplyLogger.logPanoplyObjectCreated(event, this, null);
+            	event.addObjectStateLayer();		// preparing to go down protocol layer
+            	PanoplyLogger.logPanoplyEventSending(event, this, sa);
+            }
 			sa.queueEvent(event);
 			return;
      	} else if (s.startsWith("defaultdb")) {

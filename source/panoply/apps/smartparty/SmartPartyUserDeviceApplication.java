@@ -346,9 +346,14 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
             // forward it to the sphere
             rawDB.isDefaultDB = true;   // switch this to the default DB
             rawDB.doReloadDB = true;    // load it to the SemanticLocationMapper as well
-            AddLocationDBEvent sphereEvent = new AddLocationDBEvent (rawDB);
+            AddLocationDBEvent sphereEvent = new AddLocationDBEvent (rawDB);            
             sphereEvent.setScope(new TtlEventScope (1));
-            sendMyEvent(sphereEvent, appEvent);     
+        	// ANALYZER
+            if (PanoplyLogger.on){        	
+            	PanoplyLogger.logPanoplyObjectCreated(sphereEvent, this, appEvent);
+            	sphereEvent.addObjectStateLayer();		// preparing to go down protocol layer
+            }
+            sendMyEvent(sphereEvent);     
     
             if (Debug.on) Debug.print(ModuleName, Debug.INFO, "Receiving map from master SPUMA, forwarded it to sphere");
         }
