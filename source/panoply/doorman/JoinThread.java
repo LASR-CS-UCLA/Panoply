@@ -11,6 +11,8 @@ import panoply.sphere.SphereHandle;
 import panoply.utils.debug.Debug;
 
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
+import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
 import panoply.apps.analyzer.log.PanoplyLogger;
 
 public class JoinThread extends EventSender implements Runnable  {
@@ -24,28 +26,38 @@ public class JoinThread extends EventSender implements Runnable  {
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
     }
     public void run() {
+       PanoplyAnalyzerEvent anaevt = null;    	
        try {
-       // joinmgr.addOutstandingJoin(handle);
-        joinmgr.join(handle);
-		//joinmgr.removeOutstandingJoin(handle.getExternal());
+    	   // joinmgr.addOutstandingJoin(handle);
+
+    	   if (PanoplyLogger.on) anaevt = PanoplyLogger.logPanoplyEventProcessing(
+   				PanoplyAnalyzerEventTypes.PANOPLY_DOORMAN_JOIN_THREAD, // analyzerEventInterface
+   				null, 		// unknown sender
+   				this, 		// processor
+   				null		// unknown condition causer
+   				);
+    	   
+    	   joinmgr.join(handle, anaevt);
+    	   
+    	   //joinmgr.removeOutstandingJoin(handle.getExternal());
         } catch (UnknownHostException e) {
             if(Debug.on) Debug.println("JoinThread",Debug.WARNING,"UnknownHostException attempting to join " + handle);
-			sendMyEvent(new MemberEvent(MemberEvent.FAILURE,handle,MemberEvent.PARENT));
+			sendMyEvent(new MemberEvent(MemberEvent.FAILURE,handle,MemberEvent.PARENT), anaevt);
 			joinmgr.removeOutstandingJoin(handle.getExternal());
 			// e.printStackTrace();
         } catch (SocketException e) {
             if(Debug.on) Debug.println("JoinThread",Debug.WARNING, "SocketException attempting to join " + handle.getExternal()+ " "+ e);
-			sendMyEvent(new MemberEvent(MemberEvent.FAILURE,handle,MemberEvent.PARENT));
+			sendMyEvent(new MemberEvent(MemberEvent.FAILURE,handle,MemberEvent.PARENT), anaevt);
 			joinmgr.removeOutstandingJoin(handle.getExternal());
 			// e.printStackTrace();
         } catch (SocketTimeoutException e) {
             if(Debug.on) Debug.println("JoinThread",Debug.INFO,"SocketTimeoutException");
-			sendMyEvent(new MemberEvent(MemberEvent.FAILURE,handle,MemberEvent.PARENT));
+			sendMyEvent(new MemberEvent(MemberEvent.FAILURE,handle,MemberEvent.PARENT), anaevt);
 			joinmgr.removeOutstandingJoin(handle.getExternal());
 			// e.printStackTrace();
         }  catch (IOException ioe) {
 			if(Debug.on) Debug.println("JoinThread",Debug.WARNING, "IOException attempting to join " + handle.getExternal());
-			sendMyEvent(new MemberEvent(MemberEvent.FAILURE,handle,MemberEvent.PARENT));
+			sendMyEvent(new MemberEvent(MemberEvent.FAILURE,handle,MemberEvent.PARENT), anaevt);
 			joinmgr.removeOutstandingJoin(handle.getExternal());
 			// ioe.printStackTrace();
         }

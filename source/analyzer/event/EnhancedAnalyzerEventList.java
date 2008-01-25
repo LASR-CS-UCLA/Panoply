@@ -38,4 +38,9 @@ public class EnhancedAnalyzerEventList {
 	public int size(){
 		return eventVector.size();
 	}
+	
+	public void reset(){
+		eventVector.clear();
+		eventMap.clear();
+	}
 }

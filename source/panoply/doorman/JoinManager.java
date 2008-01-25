@@ -65,14 +65,20 @@ public class JoinManager extends DefaultStatelessAnalyzerObject{
         
     }
 
-    /***************************************************************************
+    /**
      * join This method connects to specified Sphere's external interface and
      * initiates a TLS connection. Once TLS and the initial join has been
      * completed, the remote Sphere will pass us the InetAddress of the Sphere's
      * internal manager, and we pass back to our SphereManager.
-     **************************************************************************/
-
-    public void join(SphereHandle sh) throws IOException, UnknownHostException, SocketException, SocketTimeoutException {
+     * 
+     * @param sh
+     * @param precondition:			for ANALYZER only (can be NULL)
+     * @throws IOException
+     * @throws UnknownHostException
+     * @throws SocketException
+     * @throws SocketTimeoutException
+     */
+    public void join(SphereHandle sh, PanoplyAnalyzerEvent precondition) throws IOException, UnknownHostException, SocketException, SocketTimeoutException {
         ObjectInputStream ois = null;
         ObjectOutputStream oos = null;
         JoinEvent je_resp = null;
@@ -86,10 +92,10 @@ public class JoinManager extends DefaultStatelessAnalyzerObject{
 		if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"JoinThread - trying to connect");
 		PanoplyAnalyzerEvent anaEvent  = null; 
 		if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventProcessing(
-				PanoplyAnalyzerEventTypes.PANOPLY_DOORMAN_JOIN_THREAD, // analyzerEventInterface
-				this, 		// sender
-				sh, 		// processor
-				null		// unknown condition causer
+				PanoplyAnalyzerEventTypes.PANOPLY_DOORMAN_JOIN_MANAGER_SOCKET_CONNECT, // analyzerEventInterface
+				this, 			// unknown sender
+				sh, 			// processor
+				precondition	// condition causer
 				);
         try {
             sock = (SSLSocket) sh.connectExternal(sf);
@@ -103,7 +109,7 @@ public class JoinManager extends DefaultStatelessAnalyzerObject{
         } 
 				
 		if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventProcessed(
-				PanoplyAnalyzerEventTypes.PANOPLY_DOORMAN_JOIN_THREAD,	// analyzerEventInterface
+				PanoplyAnalyzerEventTypes.PANOPLY_DOORMAN_JOIN_MANAGER_SOCKET_CONNECT,	// analyzerEventInterface
 				this, 			// sender
 				sh, 			// processor
 				anaEvent		// conditionEvent
@@ -160,7 +166,7 @@ public class JoinManager extends DefaultStatelessAnalyzerObject{
         testnet.setGateway(InetAddress.getByName("dover.cs.ucla.edu"));
         testnet.setPort(1066);
 
-        jm.join(new SphereHandle(testnet));
+        jm.join(new SphereHandle(testnet), null);
 
     }
 

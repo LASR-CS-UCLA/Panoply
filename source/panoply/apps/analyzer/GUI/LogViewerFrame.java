@@ -55,7 +55,7 @@ public class LogViewerFrame extends JFrame implements ItemListener {
 							"Add Log", 
 							"Add Fragment",
 							"Remove",
-							"Analyzer"
+							"Done Import"
 							};
 	String[] buttonCommand = {"ChangeLogDirCmd",
 								"RefreshLogDirCmd",
@@ -63,7 +63,7 @@ public class LogViewerFrame extends JFrame implements ItemListener {
 								"AddLogFileCmd",
 								"AddLogFragCmd",
 								"RemoveSelectedLogCmd",
-								"AnalyzeSelectedLogCmd"
+								"DoneImportLogCmd"
 							};
 	JButton[] button = new JButton[buttonTitle.length];
 	
@@ -397,7 +397,7 @@ public class LogViewerFrame extends JFrame implements ItemListener {
 		updateSelectedLogTree(selectedLogDescriptorList, selectedLogTree);
 	}
 
-	public void analyzeSelectedLogCommand(ActionEvent event) {
+	public void doneImportLogCommand(ActionEvent event) {
 		// set busy cursor
 		Cursor oldCursor = getCursor();
 		setCursor(new Cursor(Cursor.WAIT_CURSOR));
@@ -444,7 +444,7 @@ public class LogViewerFrame extends JFrame implements ItemListener {
 			} else if (buttonCommand[5].equals(event.getActionCommand())) {
 				removeSelectedLogCommand(event);
 			} else if (buttonCommand[6].equals(event.getActionCommand())) {
-				analyzeSelectedLogCommand(event);
+				doneImportLogCommand(event);
 			}
 		}
 	}

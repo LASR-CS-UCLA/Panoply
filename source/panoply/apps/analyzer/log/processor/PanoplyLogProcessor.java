@@ -42,11 +42,11 @@ public class PanoplyLogProcessor extends LogProcessor {
 	}
 
 	/**
-	 * reset and process new data from desList
+	 * reset and import new data from desList
 	 * 
 	 * @param desList: list of files
 	 */
-	public void processLog(PanoplyLogDescriptorList desList) {
+	public void importLog(PanoplyLogDescriptorList desList) {
 		super.reset();
 		
 		if (desList == null)
@@ -57,6 +57,24 @@ public class PanoplyLogProcessor extends LogProcessor {
 		logDescriptorList = logDesVector;
 		for (int i = 0; i < logDesVector.size(); i++) {
 			add(logDesVector.get(i));
+		}
+		
+		Vector<AnalyzerEvent> evtlst = getAnalyzerEventList().getEventVector(); 
+		for (int i=0; i<evtlst.size(); i++){
+			AnalyzerEvent anaevt = evtlst.get(i);
+			if (anaevt.getDirectPreCondEventWrapperList().size()<=0){
+				// found an event without precondition
+				// try to create precondition by linking the creation of the object that cause the event
+				switch(anaevt.getEventStatus()){
+				case AnalyzerEvent.EVENTSTATUS_SENDING:
+					// find the creation event for the sender of the anaevt
+					AnalyzerEvent creationevt = getAnalyzerObjectCreationMap().get(anaevt.getSender());
+					if (creationevt!=null){
+						anaevt.addDirectPreCondEvent(creationevt);
+					} // if
+				
+				} // switch
+			} // if
 		}
 	}
 
@@ -321,8 +339,23 @@ public class PanoplyLogProcessor extends LogProcessor {
 					PanoplyAnalyzerEvent precondobj = (PanoplyAnalyzerEvent) anaobj;
 					eventlist.add(precondobj);
 					// add the postcond link 
+					AnalyzerObjectState postcondobjstate = null;
+					if (anaprecondobj.getAnalyzerObjectState()!=null){
+						postcondobjstate = anaprecondobj.getAnalyzerObjectState();
+					} else{
+						// for auto setup causal link, the precondition object
+						// may not have state, so we have to create a similar state
+						if (anaprecondobj.getConditionObject() instanceof PanoplyAnalyzerEvent){
+							PanoplyAnalyzerEvent anaevt = (PanoplyAnalyzerEvent) anaprecondobj.getConditionObject();
+							postcondobjstate = new AnalyzerObjectState(
+									anaevt.getSelfGeneratedEventID(),		// selfgeneventid
+									"to-be-filled-later",					// logfilelocation
+									"special-branch"						// branchversion
+									);
+						}
+					}
 					AnalyzerPostConditionWrapperObject postcondobj = new AnalyzerPostConditionWrapperObject(
-							event, anaprecondobj.getAnalyzerObjectState(), 
+							event, postcondobjstate, 
 							null);
 					precondobj.addDirectPostCondEvent(postcondobj);
 					// precondobj.addDirectPostCondEvent(event);

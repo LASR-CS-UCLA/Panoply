@@ -87,6 +87,8 @@ public class PanoplyAnalyzerEventTypes extends AnalyzerEventType implements Anal
 			new String[] { PANOPLY_EVENT_TYPE_STR, "CommunityMapAdd" });
 	public static final PanoplyAnalyzerEventTypes PANOPLY_DHCP_SUCCEED = new PanoplyAnalyzerEventTypes(
 			new String[] { PANOPLY_EVENT_TYPE_STR, "DHCPSucceed" });
+	public static final PanoplyAnalyzerEventTypes PANOPLY_DOORMAN_JOIN_MANAGER_SOCKET_CONNECT = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "DoormanJoinManagerSocketConnect" });
 	public static final PanoplyAnalyzerEventTypes PANOPLY_DOORMAN_JOIN_THREAD = new PanoplyAnalyzerEventTypes(
 			new String[] { PANOPLY_EVENT_TYPE_STR, "DoormanJoinThread" });
 	public static final PanoplyAnalyzerEventTypes PANOPLY_ESI_SESSION_SOCK_HANDSHAKE = new PanoplyAnalyzerEventTypes(

@@ -14,8 +14,14 @@ public class LogProcessor {
 	
 	// HashMap<AnalyzerEventType, HashSet<String>> analyzerObjectTypeMap;
 	
+	// all analyzer events
+	EnhancedAnalyzerEventList analyzerEventList = null;
+	
 	// analyzer object map by its ID
 	HashMap<String,AnalyzerObject> analyzerObjectMap = null;
+	
+	// map of creation event for each analyzerObject
+	HashMap<AnalyzerObject, AnalyzerEvent> analyzerObjectCreationMap = null;
 	
 	// list of object type, each object type has all object instances' ID
 	AnalyzerObjectTypeHashMap<HashSet<String>> analyzerObjectTypeMap;
@@ -26,69 +32,136 @@ public class LogProcessor {
 	public LogProcessor(){
 		logEntryList = new Vector<LogEntry>(100);
 		
+		analyzerEventList = new EnhancedAnalyzerEventList();		
 		analyzerObjectMap = new HashMap<String,AnalyzerObject>(1000);
+		analyzerObjectCreationMap = new HashMap<AnalyzerObject, AnalyzerEvent>(1000);
 		analyzerObjectTypeMap = new AnalyzerEventTypeHashMap<HashSet<String>>(100);
 		analyzerEventTypeMap = new AnalyzerEventTypeHashMap<Vector<AnalyzerEvent>>(100); 
 	}
 	
 	public void reset(){
 		logEntryList.clear();
+		analyzerEventList.reset();
 		analyzerObjectMap.clear();
+		analyzerObjectCreationMap.clear();
 		analyzerObjectTypeMap.clear();
 		analyzerEventTypeMap.clear();
 	}
 	
+	/**
+	 * Get the list of all analyzer events
+	 * @return
+	 */
+	public EnhancedAnalyzerEventList getAnalyzerEventList(){
+		return analyzerEventList;
+	}
+	
+	/**
+	 * Get a map of all analyzer objects indexed by its ID
+	 * @return
+	 */
 	public HashMap<String,AnalyzerObject> getAnalyzerObjectMap(){
 		return analyzerObjectMap;
 	}
 	
+	/**
+	 * Get map of corresponding creation event for each analyzer object
+	 * @return
+	 */
+	public HashMap<AnalyzerObject, AnalyzerEvent> getAnalyzerObjectCreationMap(){
+		return analyzerObjectCreationMap;
+	}
+	
+	/**
+	 * Map of all object type, each element contain a hashset of all instances
+	 * belong to that type.
+	 * 
+	 * @return
+	 */
 	public AnalyzerObjectTypeHashMap<HashSet<String>> getObjectTypeMap(){
 		return analyzerObjectTypeMap;
 	}
 	
+	/**
+	 * Map of all event types, each element contain a vector of all event instance
+	 * belonging to that event type
+	 * 
+	 * @return
+	 */
 	public AnalyzerEventTypeHashMap<Vector<AnalyzerEvent>> getEventTypeMap(){
 		return analyzerEventTypeMap;
 	}
-	
+
 	/**
-	 * @param logEntry: logEntry to be added
-	 * Add the logEntry, update the AnalyzerObjectType hashmap and AnalyzerEventType hash map
+	 * Add the new entry to the AnalyzerObjectType hashmap, 
+	 * AnalyzerEventType hash map, analyzerEventList and
+	 * subEventList
 	 * 
+	 * @param logEntry:		new entry to be added
+	 * @param subEventList:	extra event list (usually for each descriptor)
 	 */
-	public void addLogEntry(LogEntry logEntry, EnhancedAnalyzerEventList enhancedEventList){
+	public void addLogEntry(LogEntry logEntry, EnhancedAnalyzerEventList subEventList){
 		logEntryList.add(logEntry);
 		LogEntryObject logEntryObject = logEntry.getLogEntryObject();
 		if (logEntryObject!=null) {
 			if (logEntryObject instanceof AnalyzerEvent){
-				enhancedEventList.add((AnalyzerEvent) logEntryObject);
-				addAnalyzerEventEntry((AnalyzerEvent) logEntryObject);
+				analyzerEventList.add((AnalyzerEvent) logEntryObject);
+				subEventList.add((AnalyzerEvent) logEntryObject);				
+				addToObjectAndEventMap((AnalyzerEvent) logEntryObject);
 			}
 		}
 	}
 	
 	/**
-	 * 
 	 * @param anaEvent: add a new analyzerEvent instance 
-	 * by updating objecttype and analyzereventtype
+	 * by updating objectmap, objecttype and analyzereventtype
 	 * 
 	 */
-	public void addAnalyzerEventEntry(AnalyzerEvent anaEvent){
-		addObject(anaEvent.getProducer());
-		addObject(anaEvent.getSender());
-		addObject(anaEvent.getReceiver());
-		addObject(anaEvent.getFinalReceiver());
+	public void addToObjectAndEventMap(AnalyzerEvent anaEvent){
+		addToObjectMap(anaEvent.getProducer());
+		addToObjectMap(anaEvent.getSender());
+		addToObjectMap(anaEvent.getReceiver());
+		addToObjectMap(anaEvent.getFinalReceiver());
 				
 		if (anaEvent.getEventType()!=null){
-			addEvent(anaEvent.getEventType(), anaEvent);
-		}
+			addToEventMap(anaEvent.getEventType(), anaEvent);
+			if ((anaEvent.getEventStatus()==AnalyzerEvent.EVENTSTATUS_CREATED) && 
+					(anaEvent.getReceiver()!=null)){
+				// when the created object is an event, then the event is stored in the
+				// event type, not in the receiver, that is when the receiver can be null
+				
+				// the created object is in the receiver field
+				// make sure that if it's in the map (cuz an object may have
+				// several coressponding created event (from nested constructors)
+				AnalyzerEvent prevevt = analyzerObjectCreationMap.get(anaEvent.getReceiver());
+				if (prevevt==null){
+					// first one
+					analyzerObjectCreationMap.put(anaEvent.getReceiver(), anaEvent);
+				} else {
+					// there is one creation event for this object before
+					if (prevevt.getDirectPreCondEventWrapperList().size()<=0){
+						// the previous event doesn't have precondition, so probably not important
+						// so override it with the new one
+						analyzerObjectCreationMap.put(anaEvent.getReceiver(), anaEvent);						
+					} else {
+						// the previoud one has precondition so it is important
+						if (anaEvent.getDirectPreCondEventWrapperList().size()>0){
+							// the new one also has precondition, so it is also important
+							System.out.println("LogProccessor: Detecting 2 generation events for a single object that both important");
+							analyzerObjectCreationMap.put(anaEvent.getReceiver(), anaEvent);
+						}
+					} // else
+				} // else
+			} // if (created event)
+		} // if eventype not null
 	}
 	
-	public void addObject(AnalyzerObject obj){
+	public void addToObjectMap(AnalyzerObject obj){
 		if (obj==null) return;
-		addObject(obj.getAnalyzerObjectType(), obj.getAnalyzerObjectID());
+		addToObjectMap(obj.getAnalyzerObjectType(), obj.getAnalyzerObjectID());
 	}
 	
-	public void addObject(AnalyzerObjectType objectType, String obj){
+	public void addToObjectMap(AnalyzerObjectType objectType, String obj){
 		HashSet<String> objectMap = analyzerObjectTypeMap.get(objectType);
 		if (objectMap==null) {
 			objectMap = new HashSet<String>();
@@ -97,11 +170,11 @@ public class LogProcessor {
 		if (!objectMap.contains(obj)) objectMap.add(obj);
 	}
 	
-	public void addEvent(AnalyzerEventType objectType, AnalyzerEvent event){
-		Vector<AnalyzerEvent> eventList = analyzerEventTypeMap.get(objectType);
+	public void addToEventMap(AnalyzerEventType eventType, AnalyzerEvent event){
+		Vector<AnalyzerEvent> eventList = analyzerEventTypeMap.get(eventType);
 		if (eventList==null){
 			eventList = new Vector<AnalyzerEvent>();
-			analyzerEventTypeMap.put(objectType, eventList);
+			analyzerEventTypeMap.put(eventType, eventList);
 		}
 		eventList.add(event);
 	}

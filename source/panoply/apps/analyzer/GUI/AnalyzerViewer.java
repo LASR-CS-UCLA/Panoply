@@ -181,7 +181,7 @@ public class AnalyzerViewer extends JFrame {
 		
 		selectedLogDescriptorList = desList;
 		logProcessor = new PanoplyLogProcessor();
-		logProcessor.processLog(desList);
+		logProcessor.importLog(desList);
 		
 		// update the tree listing the log files to be analyzed
 		LogViewerFrame.updateSelectedLogTree(desList, infoTabbedPane.getLogTreePanel().getTree());		
@@ -401,7 +401,7 @@ public class AnalyzerViewer extends JFrame {
 		}
 	}
 	
-	public void addLog(){
+	public void importLog(){
 		LogViewerFrame logViewerFrame = new LogViewerFrame(this);
 		String defaultLogDirName = SpherePrefs.getProperty(
 				PanoplyPreferenceTag.COLLECTED_LOG_DIR_STRING,

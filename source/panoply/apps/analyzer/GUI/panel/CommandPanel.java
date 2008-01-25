@@ -11,7 +11,7 @@ public class CommandPanel extends JPanel implements ActionListener{
 	
 	JButton traceAllButton = null;
 	JButton loadSpecButton = null;
-	JButton addLogButton = null;
+	JButton importLogButton = null;
 	JButton switchToArgoButton = null;
 	
 	static int firstX = 10;
@@ -44,14 +44,14 @@ public class CommandPanel extends JPanel implements ActionListener{
 		loadSpecButton.setBounds(traceAllButton.getX() + traceAllButton.getWidth() + spaceBetweenButton, firstY, buttonW + 20, buttonH);
 		add(loadSpecButton);
 		
-		addLogButton = new JButton("Add Log");
-		addLogButton.setActionCommand(Constant.ADD_LOG_CMD);
-		addLogButton.setVerticalTextPosition(AbstractButton.BOTTOM);
-		addLogButton.setHorizontalTextPosition(AbstractButton.CENTER);    
-		addLogButton.addActionListener(this);
-		addLogButton.setToolTipText("Click to add log files");
-		addLogButton.setBounds(loadSpecButton.getX() + loadSpecButton.getWidth() + spaceBetweenButton, firstY, buttonW + 20, buttonH);
-		add(addLogButton);
+		importLogButton = new JButton("Import Log");
+		importLogButton.setActionCommand(Constant.IMPORT_LOG_CMD);
+		importLogButton.setVerticalTextPosition(AbstractButton.BOTTOM);
+		importLogButton.setHorizontalTextPosition(AbstractButton.CENTER);    
+		importLogButton.addActionListener(this);
+		importLogButton.setToolTipText("Click to add log files");
+		importLogButton.setBounds(loadSpecButton.getX() + loadSpecButton.getWidth() + spaceBetweenButton, firstY, buttonW + 20, buttonH);
+		add(importLogButton);
 		
 		switchToArgoButton = new JButton("Argo");
 		switchToArgoButton.setActionCommand(Constant.SWITCH_TO_ARGO);
@@ -59,7 +59,7 @@ public class CommandPanel extends JPanel implements ActionListener{
 		switchToArgoButton.setHorizontalTextPosition(AbstractButton.CENTER);    
 		switchToArgoButton.addActionListener(this);
 		switchToArgoButton.setToolTipText("Switch to Argo");
-		switchToArgoButton.setBounds(addLogButton.getX() + addLogButton.getWidth() + spaceBetweenButton, firstY, buttonW + 20, buttonH);
+		switchToArgoButton.setBounds(importLogButton.getX() + importLogButton.getWidth() + spaceBetweenButton, firstY, buttonW + 20, buttonH);
 		add(switchToArgoButton);
 		
 	}
@@ -78,8 +78,8 @@ public class CommandPanel extends JPanel implements ActionListener{
 			traceAllButton.setEnabled(false);
 		} else if (Constant.LOAD_SPEC_CMD.equals(e.getActionCommand())){
 			parentDialog.loadSpecFile();
-		} else if (Constant.ADD_LOG_CMD.equals(e.getActionCommand())){
-			parentDialog.addLog();
+		} else if (Constant.IMPORT_LOG_CMD.equals(e.getActionCommand())){
+			parentDialog.importLog();
 		} else if (Constant.SWITCH_TO_ARGO.equals(e.getActionCommand())){
 			parentDialog.commandToArgoAppToFront();
 		}
