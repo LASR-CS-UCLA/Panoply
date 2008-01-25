@@ -63,16 +63,25 @@ public class PanoplyLogProcessor extends LogProcessor {
 		for (int i=0; i<evtlst.size(); i++){
 			AnalyzerEvent anaevt = evtlst.get(i);
 			if (anaevt.getDirectPreCondEventWrapperList().size()<=0){
+				AnalyzerEvent creationevt = null;
 				// found an event without precondition
 				// try to create precondition by linking the creation of the object that cause the event
 				switch(anaevt.getEventStatus()){
 				case AnalyzerEvent.EVENTSTATUS_SENDING:
 					// find the creation event for the sender of the anaevt
-					AnalyzerEvent creationevt = getAnalyzerObjectCreationMap().get(anaevt.getSender());
+					creationevt = getAnalyzerObjectCreationMap().get(anaevt.getSender());
 					if (creationevt!=null){
 						anaevt.addDirectPreCondEvent(creationevt);
 					} // if
-				
+					break;
+				case AnalyzerEvent.EVENTSTATUS_PROCESSING:
+				case AnalyzerEvent.EVENTSTATUS_PROCESSED:
+					// find the creation event for the receiver(processor) of the anaevt
+					creationevt = getAnalyzerObjectCreationMap().get(anaevt.getReceiver());
+					if (creationevt!=null){
+						anaevt.addDirectPreCondEvent(creationevt);
+					} // if
+					break;					
 				} // switch
 			} // if
 		}
