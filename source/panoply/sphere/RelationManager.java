@@ -221,6 +221,13 @@ public class RelationManager extends EventReceiver implements Runnable {
                                     PolicyEvent pe = new PolicyEvent(nmesg);
                                     pe.eventproducer = ob.eventproducer;
                                     pe.sourcesphere = ob.sourcesphere;
+                                    if (PanoplyLogger.on)
+                                    	PanoplyLogger.logPanoplyEventSending(
+                                    			pe,					// analyzerEventInterface
+                                    			this, 				// sender
+                                    			sm.policymanager, 	// receiver
+                                    			evt					// conditionEvent
+                                    			);
                                     sm.policymanager.queueEvent(pe);
                                     return false;
                                 }
@@ -379,7 +386,15 @@ public class RelationManager extends EventReceiver implements Runnable {
 								 * Debug.println("RelationManager: AppInterest
 								 * in " + keys[i]); } }
 								 */
-								newParent.queueEvent(new EventInterest(keys));
+								EventInterest neweventinterest = new EventInterest(keys); 
+								if (PanoplyLogger.on)
+									PanoplyLogger.logPanoplyEventSending(
+											neweventinterest,		//	analyzerEventInterface
+											this, 					// sender
+											newParent,				// receiver
+											evt						// conditionEvent
+											);
+								newParent.queueEvent(neweventinterest);
 								continue;
 							}
 							if (me.relationship == MemberEvent.CHILD) {
@@ -409,7 +424,15 @@ public class RelationManager extends EventReceiver implements Runnable {
 								 * Debug.println("RelationManager: AppInterest
 								 * in " + keys[i]); } }
 								 */
-								childsh.queueEvent(new EventInterest(keys));
+								EventInterest neweventinterest = new EventInterest(keys); 
+								if (PanoplyLogger.on)
+									PanoplyLogger.logPanoplyEventSending(
+											neweventinterest,		//	analyzerEventInterface
+											this, 					// sender
+											childsh,				// receiver
+											evt						// conditionEvent
+											);
+								childsh.queueEvent(neweventinterest);
 								// submit event registrations to child
 								continue;
 							} // got a new child
@@ -519,6 +542,12 @@ public class RelationManager extends EventReceiver implements Runnable {
 							while (handles.hasMoreElements()) {
 								SphereHandle shandle = (SphereHandle) handles.nextElement();
 								if (shandle.sphereid.equals(next)) {
+									if (PanoplyLogger.on)
+										PanoplyLogger.logPanoplyEventForwarding(
+												evt,		// analyzerEventInterface
+												this, 		// forwarder
+												shandle		// receiver
+												);
 									shandle.queueEvent(evt);
 									continue;
 								}
@@ -529,6 +558,12 @@ public class RelationManager extends EventReceiver implements Runnable {
 							while (handles.hasMoreElements()) {
 								SphereHandle shandle = (SphereHandle) handles.nextElement();
 								if (shandle.sphereid.equals(next)) {
+									if (PanoplyLogger.on)
+										PanoplyLogger.logPanoplyEventForwarding(
+												evt,		// analyzerEventInterface
+												this, 		// forwarder
+												shandle		// receiver
+												);
 									shandle.queueEvent(evt);
 									continue;
 								}
@@ -709,10 +744,19 @@ public class RelationManager extends EventReceiver implements Runnable {
 					continue;
 				String[] keys = sm.extractSphereInterest((SphereHandle) sh);
 				if (keys.length > 0) {
+					EventInterest neweventinterest = null;
 					if (eventinterest)
-						sh.queueEvent(new EventInterest(keys, evt));
+						neweventinterest = new EventInterest(keys, evt);
 					else
-						sh.queueEvent(new EventInterest(keys));
+						neweventinterest = new EventInterest(keys);
+					
+					if (PanoplyLogger.on)
+						PanoplyLogger.logPanoplyEventSending(
+								neweventinterest,		// analyzerEventInterface
+								this, 					// forwarder
+								sh						// receiver
+								);
+					sh.queueEvent(neweventinterest);
 				}
 			}
 		}
@@ -722,10 +766,19 @@ public class RelationManager extends EventReceiver implements Runnable {
 					continue;
 				String[] keys = sm.extractSphereInterest((SphereHandle) sh);
 				if (keys.length > 0) {
+					EventInterest neweventinterest = null;
 					if (eventinterest)
-						sh.queueEvent(new EventInterest(keys, evt));
+						neweventinterest = new EventInterest(keys, evt);
 					else
-						sh.queueEvent(new EventInterest(keys));
+						neweventinterest = new EventInterest(keys);
+					
+					if (PanoplyLogger.on)
+						PanoplyLogger.logPanoplyEventSending(
+								neweventinterest,		// analyzerEventInterface
+								this, 					// forwarder
+								sh						// receiver
+								);
+					sh.queueEvent(neweventinterest);
 				}
 			}
 		}
@@ -959,6 +1012,13 @@ public class RelationManager extends EventReceiver implements Runnable {
             SphereID[] path = getPathToSphere(destID);
             // Create DirectedEvent with encapsulated 'evt' and send it
             DirectedEvent de = new DirectedEvent(evt,path);
+			
+			if (PanoplyLogger.on)
+				PanoplyLogger.logPanoplyEventSending(
+						de,		// analyzerEventInterface
+						this, 	// forwarder
+						sm		// receiver
+						);
             sm.queueEvent(de);
         }
         else
@@ -1110,7 +1170,7 @@ class ConnectThread implements Runnable {
 				}
 				// Sending JOIN request
 				if(Debug.on) Debug.println("ConnectThread", Debug.INFO, "Sending Negotiation query to " + destID);
-        		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(je_query, this, oos, null);
+        		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(je_query, this, oos);
                 oos.writeObject(je_query);
 				oos.flush();
 				if (Debug.on)
@@ -1127,6 +1187,7 @@ class ConnectThread implements Runnable {
                     JoinEvent bcje = new JoinEvent(sh.getExternal(), EventSubType.FAILURE);
                     bcje.eventproducer = sh.getSphereid();
                     bcje.sourcesphere = sh.getSphereid();
+                    if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(bcje, this, rm.sm, je_query);
                     rm.sm.queueEvent(bcje);
 					/*rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
 							EventSubType.FAILURE));*/
@@ -1143,10 +1204,14 @@ class ConnectThread implements Runnable {
                     PolicyEvent pe = new PolicyEvent(nmesg);
                     pe.eventproducer = sh.sphereid;
                     pe.sourcesphere = sh.sphereid;
+                    if (PanoplyLogger.on) 
+                    	PanoplyLogger.logPanoplyEventSending(pe, this, rm.sm.policymanager, je_query);
                     rm.sm.policymanager.queueEvent(pe);
                     JoinEvent bcje = new JoinEvent(sh.getExternal(), EventSubType.ERROR);
                     bcje.eventproducer = sh.getSphereid();
                     bcje.sourcesphere = sh.getSphereid();
+                    if (PanoplyLogger.on) 
+                    	PanoplyLogger.logPanoplyEventSending(bcje, this, rm.sm, je_query);
                     rm.sm.queueEvent(bcje);
                     /*rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
                             EventSubType.ERROR));*/
@@ -1193,6 +1258,8 @@ class ConnectThread implements Runnable {
                     JoinEvent bcje = new JoinEvent(sh.getExternal(), EventSubType.ERROR);
                     bcje.eventproducer = sh.getSphereid();
                     bcje.sourcesphere = sh.getSphereid();
+                    if (PanoplyLogger.on) 
+                    	PanoplyLogger.logPanoplyEventSending(bcje, this, rm.sm, je_resp);
                     rm.sm.queueEvent(bcje);
                     /*rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
                             EventSubType.ERROR));*/
@@ -1246,12 +1313,29 @@ class ConnectThread implements Runnable {
 				if (Debug.on)
 					Debug.println("ConnectThread", Debug.EXTRAINFO,
 							"added parent " + sh.sphereid);
-				rm.sm.queueEvent(new MemberEvent(MemberEvent.REGISTER, sh,
-						MemberEvent.PARENT));
+				MemberEvent newmemberevent = new MemberEvent(MemberEvent.REGISTER, sh,
+						MemberEvent.PARENT); 
+				if (PanoplyLogger.on){
+					PanoplyLogger.logPanoplyEventSending(
+							newmemberevent,
+							this,				// sender
+							rm.sm, 				// receiver
+							je_resp				// conditionEvent
+							);
+				}
+				rm.sm.queueEvent(newmemberevent);
 				// report success to the Doorman
                 JoinEvent bcje = new JoinEvent(sh.getExternal(), EventSubType.SUCCESS);
                 bcje.eventproducer = sh.getSphereid();
                 bcje.sourcesphere = sh.getSphereid();
+				if (PanoplyLogger.on){
+					PanoplyLogger.logPanoplyEventSending(
+							bcje,
+							this,				// sender
+							rm.sm, 				// receiver
+							je_resp				// conditionEvent
+							);
+				}                
                 rm.sm.queueEvent(bcje);
 					/*rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
 							EventSubType.SUCCESS));*/
