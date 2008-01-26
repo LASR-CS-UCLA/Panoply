@@ -1179,6 +1179,13 @@ class ConnectThread implements Runnable {
 				Event ob = null;
 				try { 
 					ob = (Event) ois.readObject();
+					if (PanoplyLogger.on)
+						PanoplyLogger.logPanoplyEventRecved(
+								ob,				// analyzerEventInterface
+								ois, 			// sender
+								this, 			// receiver
+								je_query		// conditionEvent
+								);
 				} catch (EOFException ee) { 
 					//The stream died
 					if(Debug.on) Debug.println("ConnectThread",Debug.WARNING,
@@ -1242,9 +1249,21 @@ class ConnectThread implements Runnable {
                         je_resp.eventproducer = sh.getSphereid();
                         je_resp.sourcesphere = sh.getSphereid();
                         je_resp.setAttachment(sh.getSphereid());
+						PanoplyLogger.logPanoplyObjectCreated(
+								je_resp,		// createdObject
+								this, 			// creatorObject
+								ob				// conditionEvent)
+								);
                     }
-                    else
+                    else{
                         je_resp = (JoinEvent) ois.readObject();
+						PanoplyLogger.logPanoplyEventRecved(
+								je_resp,			// analyzerEventInterface
+								ois, 				// sender
+								this, 				// receiver
+								ob					// conditionEvent
+								);
+                    }
 					if(!setFirst) Measurements.endingNegotiation = System.currentTimeMillis();
 					finishedNegotiation = true;
 				}
