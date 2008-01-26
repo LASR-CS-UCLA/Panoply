@@ -96,7 +96,19 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
     boolean isAttachedWithMaster = false;
     private SphereID spMasterID = new SphereID("");
 
+	
+	//*********************************************************
+	//************** ANALYZER logging purpose *****************
+	//*********************************************************
+
+	Object thisclassinstance = this;
+	
     PanoplyAnalyzerEvent anaEventAppCreated = null; 
+    PanoplyAnalyzerEvent anaEventConnectedToMaster = null;
+
+	//*********************************************************
+	//************** END OF ANALYZER logging purpose **********
+	//*********************************************************
     
     /**
      * @param args
@@ -222,9 +234,15 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         
         //TODO: verify that this is a smart party location
         if(sh.getType()==EventReceiver.LOCATION_SPHERE) {
+        	if (PanoplyLogger.on){
+        		if (anaEventConnectedToMaster==null){
+        			anaEventConnectedToMaster = PanoplyLogger.logPanoplyEventProcessing(evt, this);
+        		}
+        	}
+        	
             String candidate = (sh.getExternal().getGateway().getHostName()) +":"+ (sh.getExternal().getPort());
         
-            System.out.print(getLocalSphereID() + ": Just attached to location " + candidate);
+            System.out.print(getLocalSphereID() + ": Just attached to locanaEventation " + candidate);
             System.out.println(", currentLocAddr " + currentLocationAddr);
             isAttachedWithMaster = true;
             
@@ -259,7 +277,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         newEvent.setAttachment(devType + ":" + spudaID.toString());
     	// ANALYZER
         if (PanoplyLogger.on){        	
-        	PanoplyLogger.logPanoplyObjectCreated(newEvent, this, null);
+        	PanoplyLogger.logPanoplyObjectCreated(newEvent, this, anaEventConnectedToMaster);
         	newEvent.addObjectStateLayer();		// preparing to go down protocol layer
         }
                 
