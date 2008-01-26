@@ -7,6 +7,7 @@ import java.util.Vector;
 import java.util.HashMap;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.PriorityBlockingQueue;
+import analyzer.AnalyzerPreConditionWrapperObject;
 
 import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.event.*;
@@ -297,6 +298,13 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 	 */
 	protected void handleUpdateMapEvent(Event event){
 		if (event.getSubTypeVal()==EventSubType.QUERY) {
+    		// ANALYZER
+    		if (PanoplyLogger.on){
+    			// lower level causal
+    			AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(event);				
+    			event.removeObjectStateLayer();		// going up one layer
+    			PanoplyLogger.logPanoplyEventProcessing(event, this, precondwrapper);
+    		}
 			String spudaID = (String) event.getAttachment();
             String devType = (new StringTokenizer(spudaID,":")).nextToken();
 			Long lastrequest = lastMapRequestFromSPUDA.get(spudaID);
@@ -319,14 +327,17 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
                 dbName = dbMap.get(devType).toString();
             RawTextDatabase rawDB = new RawTextDatabase (databaseDirName,dbName);
 			rawDB.importDB();
-			Event newEvent = new Event ();
+			Event newEvent = new Event();
 			newEvent.setType(EventType.APPLICATION);
 	        newEvent.setSubType(EventSubType.UPDATE);
 	        newEvent.setUserType(UPDATEDB_EVENT);
 	        newEvent.setAttachment(rawDB);
 	        newEvent.setScope(new TtlEventScope(0));
-	        if (PanoplyLogger.on)
-	        	PanoplyLogger.logPanoplyObjectCreated(newEvent, this, event);
+        	// ANALYZER
+            if (PanoplyLogger.on){        	
+            	PanoplyLogger.logPanoplyObjectCreated(newEvent, this, event);
+            	newEvent.addObjectStateLayer();		// preparing to go down protocol layer
+            }
 			sendMyEvent(new DirectedEvent(newEvent, event.getVisitedSpheres()), event);
 			if(Debug.on){
 				String s = "";

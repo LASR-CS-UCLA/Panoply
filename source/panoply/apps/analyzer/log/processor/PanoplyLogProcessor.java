@@ -58,11 +58,26 @@ public class PanoplyLogProcessor extends LogProcessor {
 		for (int i = 0; i < logDesVector.size(); i++) {
 			add(logDesVector.get(i));
 		}
-		
+		reconstructMissingCasualEvent();
+	}
+	
+	/**
+	 * Reconstruct some missing causual events
+	 * 1) e1 created o1
+	 *    e2 sent or processed by o1
+	 *    --> e1 cause e2
+	 *    
+	 * 2) e1 created o1
+	 *    e2 caused by o1
+	 *    --> e1 cause e2
+	 */
+	public void reconstructMissingCasualEvent(){
 		Vector<AnalyzerEvent> evtlst = getAnalyzerEventList().getEventVector(); 
 		for (int i=0; i<evtlst.size(); i++){
 			AnalyzerEvent anaevt = evtlst.get(i);
-			if (anaevt.getDirectPreCondEventWrapperList().size()<=0){
+			Vector<AnalyzerConditionWrapperObject> precondwrapperlst = anaevt.getDirectPreCondEventWrapperList();
+			// case 1
+			if (precondwrapperlst.size()<=0){
 				AnalyzerEvent creationevt = null;
 				// found an event without precondition
 				// try to create precondition by linking the creation of the object that cause the event
@@ -84,7 +99,22 @@ public class PanoplyLogProcessor extends LogProcessor {
 					break;					
 				} // switch
 			} // if
-		}
+			
+			// case 2:
+			for (int j=0; j<precondwrapperlst.size(); j++){
+				AnalyzerConditionWrapperObject condwrapper = precondwrapperlst.get(j);
+				AnalyzerObject condobj = condwrapper.getConditionObject();
+				if (condobj==null) continue;
+				if (!(condobj instanceof PanoplyAnalyzerEvent)){
+					// found a condition object which is not an analyzerevent
+					// find if we can substitute it with a creation event
+					AnalyzerEvent creationevt = getAnalyzerObjectCreationMap().get(condobj);
+					if (creationevt!=null){
+						condwrapper.setConditionObject(creationevt);
+					}					
+				} // if					
+			} // for j
+		} // for i
 	}
 
 	/**

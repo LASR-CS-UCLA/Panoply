@@ -257,6 +257,11 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         //newEvent.setAttachment(spudaID.toString());
         String devType = SpherePrefs.getProperty("DeviceType","Unknown");
         newEvent.setAttachment(devType + ":" + spudaID.toString());
+    	// ANALYZER
+        if (PanoplyLogger.on){        	
+        	PanoplyLogger.logPanoplyObjectCreated(newEvent, this, null);
+        	newEvent.addObjectStateLayer();		// preparing to go down protocol layer
+        }
                 
         sendMyEvent (newEvent, anaEventAppCreated);		// request map cuz user app is launched
         if(Debug.on) {
@@ -338,6 +343,13 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
      */
     protected void handleUpdateMapEvent (Event appEvent) {      
         if (appEvent.getSubTypeVal()==EventSubType.UPDATE) {
+    		// ANALYZER
+    		if (PanoplyLogger.on){
+    			// lower level causal
+    			AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(appEvent);				
+    			appEvent.removeObjectStateLayer();		// going up one layer
+    			PanoplyLogger.logPanoplyEventProcessing(appEvent, this, precondwrapper);
+    		}
             spMasterID = new SphereID(appEvent.sourcesphere.toString(),true);
             Measurements.receiveLocalizationMap = System.currentTimeMillis();
             System.out.println("SPUDA: Got map event");

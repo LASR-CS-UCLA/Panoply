@@ -1,5 +1,6 @@
 package analyzer.log.processor;
 
+import java.io.PrintWriter;
 import java.util.*;
 import analyzer.AnalyzerObject;
 import analyzer.AnalyzerObjectType;
@@ -7,6 +8,8 @@ import analyzer.AnalyzerObjectTypeHashMap;
 import analyzer.event.*;
 import analyzer.log.LogEntry;
 import analyzer.log.LogEntryObject;
+import analyzer.log.StackTraceWrapper;
+import analyzer.log.io.TraceLogger;
 
 
 public class LogProcessor {
@@ -148,6 +151,14 @@ public class LogProcessor {
 						if (anaEvent.getDirectPreCondEventWrapperList().size()>0){
 							// the new one also has precondition, so it is also important
 							System.out.println("LogProccessor: Detecting 2 generation events for a single object that both important");
+
+							StackTraceWrapper stackwrapper = TraceLogger.findStackTraceForEvent(prevevt);
+							if (stackwrapper!=null) stackwrapper.print(new PrintWriter(System.out));
+							System.out.println(stackwrapper.getStackTraceString());
+							stackwrapper = TraceLogger.findStackTraceForEvent(anaEvent);
+							if (stackwrapper!=null) stackwrapper.print(new PrintWriter(System.out));
+							System.out.println(stackwrapper.getStackTraceString());
+							
 							analyzerObjectCreationMap.put(anaEvent.getReceiver(), anaEvent);
 						}
 					} // else
