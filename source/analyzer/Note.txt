@@ -206,3 +206,16 @@ BUGS:
 	_ The song is picked, but nothing play because directory is appended into the filename, (preference file include the dir)
 	_ Firewall in Redhat will prevent connecting
 	_ addMedia got stuck if no jlid jar is declared
+
+	
+Last time: only a sub set protocol of the smartparty: request media file --> play music
+Now: implementing the whole protocol of smartparty so if any bug occured,  I have a full
+log to trace (peter's comment).  Running multiple times, adding extra log generation
+into Doorman,relationmanager (joint/membership event), implicit causal linking between events:
+(a created b, then all event come out from b is caused by a), auto-creating layers of abstraction
+in events flow
+
+What benefit can we get beside just augmented code for my debugger? How do this
+change the way the developer think?
+How much extra work the developer need to add (wrapper funtion + source code analyzing by defining template)
+Is smartparty good enough to show the success?
