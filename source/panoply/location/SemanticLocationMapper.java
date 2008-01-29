@@ -1470,7 +1470,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
     	// ANALYZER
         if (PanoplyLogger.on){        	
         	PanoplyLogger.logPanoplyObjectCreated(evt, this, dbList.get(getDatabaseIndex(result[2])));
-        	evt.addObjectStateLayer();		// preparing to go down protocol layer
+        	// evt.addObjectStateLayer();		// preparing to go down protocol layer
         }
         sendMyEvent(evt);
 		//sm.queueEvent(new LocationEvent(EventSubType.UPDATE, result));
@@ -1503,7 +1503,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	    	// ANALYZER
 	        if (PanoplyLogger.on){        	
 	        	PanoplyLogger.logPanoplyObjectCreated(evt, this, dbList.get(getDatabaseIndex(result[2])));
-	        	evt.addObjectStateLayer();		// preparing to go down protocol layer
+	        	// evt.addObjectStateLayer();		// preparing to go down protocol layer
 	        }
 	        sendMyEvent(evt);
 		//sm.queueEvent(new LocationEvent(EventSubType.REFRESH, result));
