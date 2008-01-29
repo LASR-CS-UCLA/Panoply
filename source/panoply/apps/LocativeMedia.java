@@ -658,7 +658,7 @@ public class LocativeMedia extends SphereApp implements Runnable {
 		if(!hasInfra) {
 			Debug.println("LocativeMedia",Debug.INFO,"Requesting application rescue");
 			RescueRequest rr = new RescueRequest();
-			sendMyEventAndFlush(rr);
+			sendMyEvent(rr, evt);
 			if(Measurements.on) {
 				if(Measurements.requestRescuer == 0) Measurements.requestRescuer=System.currentTimeMillis();
 			}

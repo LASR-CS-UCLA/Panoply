@@ -329,12 +329,13 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	}
 
 	public void queueEvent(Event event) {
-		logEventQueued(event);		// logging trace for analyzer
-		if (event.getSubTypeVal() == EventSubType.DISCOVERY || event.getTypeVal() == EventType.TIMEWARP
-				|| event.getTypeVal() == EventType.LOCATION) {
-			synchronized (eventQueue) {
-				eventQueue.offer(event);
-				eventQueue.notifyAll();
+		if (logEventQueued(event)){		// logging trace for analyzer
+			if (event.getSubTypeVal() == EventSubType.DISCOVERY || event.getTypeVal() == EventType.TIMEWARP
+					|| event.getTypeVal() == EventType.LOCATION) {
+				synchronized (eventQueue) {
+					eventQueue.offer(event);
+					eventQueue.notifyAll();
+				}
 			}
 		}
 	}
@@ -603,9 +604,9 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 			// ANALYZER
 			if (PanoplyLogger.on){
 				// lower level causal
-				AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(event);				
-				event.removeObjectStateLayer();		// going up one layer
-				PanoplyLogger.logPanoplyEventProcessing(event, this, precondwrapper);
+				// AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(event);				
+				// event.removeObjectStateLayer();		// going up one layer
+				PanoplyLogger.logPanoplyEventProcessing(event, this);
 			}
 			AddLocationDBEvent e = (AddLocationDBEvent) event;
 			RawTextDatabase rawDB = e.getRawDatabase();

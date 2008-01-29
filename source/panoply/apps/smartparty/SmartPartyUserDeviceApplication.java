@@ -302,9 +302,9 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
     		// ANALYZER
     		if (PanoplyLogger.on){
     			// lower level causal
-    			AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(event);				
-    			event.removeObjectStateLayer();		// going up one layer
-    			PanoplyLogger.logPanoplyEventProcessing(event, this, precondwrapper);
+    			// AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(event);				
+    			// event.removeObjectStateLayer();		// going up one layer
+    			PanoplyLogger.logPanoplyEventProcessing(event, this);
     		}
             String locinfo[] = (String []) event.attachment;
             if (databaseName.equals(locinfo[2])) {

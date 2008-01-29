@@ -552,7 +552,7 @@ public class LocativeMediaInit extends SphereApp implements Runnable {
 					
 			DirectedEvent de = new DirectedEvent(new StateEvent("loc:" + path
 					+ locinfo[0], "LM"), temp.getPath());
-			sendMyEventAndFlush(de);
+			sendMyEvent(de, evt);
 		}
 	}
 

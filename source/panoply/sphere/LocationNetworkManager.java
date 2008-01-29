@@ -108,9 +108,9 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
                 		// ANALYZER
                 		if (PanoplyLogger.on){
                 			// lower level causal
-                			AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(evt);				
-                			evt.removeObjectStateLayer();		// going up one layer
-                			PanoplyLogger.logPanoplyEventProcessing(evt, this, precondwrapper);
+                			// AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(evt);				
+                			// evt.removeObjectStateLayer();		// going up one layer
+                			PanoplyLogger.logPanoplyEventProcessing(evt, this);
                 		}
                 		
                         String locinfo[] = (String []) evt.attachment;
