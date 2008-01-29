@@ -183,7 +183,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 				if (preanaevt.getUserDefinedEventID().equals(lastanaevt.getUserDefinedEventID())) {			
 					AnalyzerConditionWrapperObject newprecondwrapper = new AnalyzerPreConditionWrapperObject(
 							firstanaevt, precondwrapper);
-					precondwrapperlst.add(newprecondwrapper);
+					lastanaevt.getHierachyDirectPreCondEventWrapperList().add(newprecondwrapper);
 					break;
 				}
 			}
@@ -198,7 +198,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 				if (postanaevt.getUserDefinedEventID().equals(firstanaevt.getUserDefinedEventID())) {
 					AnalyzerConditionWrapperObject newpostcondwrapper = new AnalyzerPostConditionWrapperObject(
 							lastanaevt, postcondwrapper);
-					postcondwrapperlst.add(newpostcondwrapper);
+					firstanaevt.getHierachyDirectPostCondEventWrapperList().add(newpostcondwrapper);
 					break;
 				}
 			}
