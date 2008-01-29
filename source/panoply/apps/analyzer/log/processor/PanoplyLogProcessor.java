@@ -166,34 +166,30 @@ public class PanoplyLogProcessor extends LogProcessor {
 	}
 	
 	public void createAutoLayerForSameEventFlow(AnalyzerEvent firstanaevt, AnalyzerEvent lastanaevt){
-		boolean setuppreconddone = false;
+		// make sure no duplicate
 		Vector<AnalyzerConditionWrapperObject> precondwrapperlst = lastanaevt.getHierachyDirectPreCondEventWrapperList();
+		for (int i=0; i<precondwrapperlst.size(); i++){
+			AnalyzerConditionWrapperObject precondwrapper = precondwrapperlst.get(i);
+			AnalyzerObject precond = precondwrapper.getConditionObject();
+			if (firstanaevt.equals(precond)) return;	// duplicate entry
+		}
+		
+		precondwrapperlst = lastanaevt.getDirectPreCondEventWrapperList();
 		for (int i=0; i<precondwrapperlst.size(); i++){
 			AnalyzerConditionWrapperObject precondwrapper = precondwrapperlst.get(i);
 			AnalyzerObject precond = precondwrapper.getConditionObject();
 			if ((precond!=null) && (precond instanceof AnalyzerEvent)){
 				AnalyzerEvent preanaevt = (AnalyzerEvent) precond;
-				if (preanaevt.getUserDefinedEventID().equals(lastanaevt.getUserDefinedEventID())) {
+				if (preanaevt.getUserDefinedEventID().equals(lastanaevt.getUserDefinedEventID())) {			
 					AnalyzerConditionWrapperObject newprecondwrapper = new AnalyzerPreConditionWrapperObject(
 							firstanaevt, precondwrapper);
-					precondwrapperlst.set(i, newprecondwrapper);
-					setuppreconddone = true;
-
-					if (firstanaevt.getUserDefinedEventID().equals("4450361cb4b7b758:44ca3318:117b3febaf5:-725c")){
-						System.out.println("Yep2 " + firstanaevt.getSelfGeneratedEventID());
-						System.out.println("Yep2 " + lastanaevt.getSelfGeneratedEventID());
-					}
+					precondwrapperlst.add(newprecondwrapper);
 					break;
 				}
 			}
 		}
-			
-		if (!setuppreconddone){
-			System.out.println("kkjhdkshdksdhskd");
-			return;
-		}
 		
-		Vector<AnalyzerConditionWrapperObject> postcondwrapperlst = firstanaevt.getHierachyDirectPostCondEventWrapperList();
+		Vector<AnalyzerConditionWrapperObject> postcondwrapperlst = firstanaevt.getDirectPostCondEventWrapperList();
 		for (int i=0; i<postcondwrapperlst.size(); i++){
 			AnalyzerConditionWrapperObject postcondwrapper = postcondwrapperlst.get(i);
 			AnalyzerObject postcond = postcondwrapper.getConditionObject();
@@ -201,8 +197,8 @@ public class PanoplyLogProcessor extends LogProcessor {
 				AnalyzerEvent postanaevt = (AnalyzerEvent) postcond;
 				if (postanaevt.getUserDefinedEventID().equals(firstanaevt.getUserDefinedEventID())) {
 					AnalyzerConditionWrapperObject newpostcondwrapper = new AnalyzerPostConditionWrapperObject(
-							firstanaevt, postcondwrapper);
-					postcondwrapperlst.set(i, newpostcondwrapper);
+							lastanaevt, postcondwrapper);
+					postcondwrapperlst.add(newpostcondwrapper);
 					break;
 				}
 			}
