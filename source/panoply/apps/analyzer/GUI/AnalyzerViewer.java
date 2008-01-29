@@ -407,7 +407,19 @@ public class AnalyzerViewer extends JFrame {
 		String defaultLogDirName = SpherePrefs.getProperty(
 				PanoplyPreferenceTag.COLLECTED_LOG_DIR_STRING,
 				PanoplyPreferenceTag.DEFAULT_LOG_ANALYZER_DIR);
-		logViewerFrame.setLogDirName(defaultLogDirName);
+		File logdirfile = new File(defaultLogDirName);
+		File[] subfiles = logdirfile.listFiles();
+		File lastmodifieddir = null;
+		if (subfiles!=null){
+			for (int i=0; i<subfiles.length;i++){
+				if (subfiles[i].isDirectory()){
+					if (lastmodifieddir==null) lastmodifieddir = subfiles[i];
+					else if (subfiles[i].lastModified()>lastmodifieddir.lastModified()) lastmodifieddir = subfiles[i]; 
+				}
+			}
+		} 
+		if (lastmodifieddir!=null) logViewerFrame.setLogDirName(lastmodifieddir);
+		else logViewerFrame.setLogDirName(defaultLogDirName);
 	}
 	
 	public void commandToArgoAppToFront(){

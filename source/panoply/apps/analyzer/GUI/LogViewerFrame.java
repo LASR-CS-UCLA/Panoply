@@ -141,7 +141,7 @@ public class LogViewerFrame extends JFrame implements ItemListener {
 		}
 		
 		checkSubDir = new JCheckBox("Scan sub directory");
-		checkSubDir.setSelected(false);
+		checkSubDir.setSelected(true);
 		checkSubDir.setBounds(logFileScrollPane.getX() + logFileScrollPane.getWidth() + 20,
 				button[button.length-1].getY() + logDirButtonH + 30,
 				logDirButtonW, 
@@ -177,6 +177,10 @@ public class LogViewerFrame extends JFrame implements ItemListener {
 
 	public void setLogDirName(String newLogDirName, boolean includesubdir) {
 		setLogDirName(new File(newLogDirName), includesubdir);
+	}
+	
+	public void setLogDirName(File newLogDir){
+		setLogDirName(newLogDir, checkSubDir.isSelected());
 	}
 
 	
