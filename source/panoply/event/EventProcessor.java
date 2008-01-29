@@ -300,10 +300,11 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
                                             continue;
                                         }
                                         
-										if(event.scope.checkForDelivery(er)) {
-											if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(event, this, er);
+										if(event.scope.checkForDelivery(er)) {											
 											if(Debug.on) Debug.print("EventProcessor", Debug.DETAIL,"Dispatching event " + event.hashCode() + " of type " + event.getType() +"," +event.getSubType() + (event.getTypeVal() == EventType.APPLICATION ? event.getUserType() : "") + " to " + er + ", active: " + er.isActive());
-											er.queueEvent(event);
+											Event cloneevt = event.cloneEvent();
+											if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(cloneevt, this, er);
+											er.queueEvent(cloneevt);
 										}
                                         continue;
                                     }  
@@ -348,8 +349,9 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
                                         }
 										
 										if(event.scope.checkForDelivery(er)) {
-											if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(event, this, er);
-											er.queueEvent(event);
+											Event cloneevt = event.cloneEvent();
+											if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(cloneevt, this, er);
+											er.queueEvent(cloneevt);
 										}
                                         continue;
                                     }

@@ -68,8 +68,10 @@ public class PanoplyLogProcessor extends LogProcessor {
 	 *    --> e1 cause e2
 	 *    
 	 * 2) e1 created o1
-	 *    e2 caused by o1
+	 *    o1 caused e2
 	 *    --> e1 cause e2
+	 *    
+	 * Can be called right after the log is imported and before any trace command
 	 */
 	public void reconstructMissingCasualEvent(){
 		Vector<AnalyzerEvent> evtlst = getAnalyzerEventList().getEventVector(); 
@@ -115,6 +117,133 @@ public class PanoplyLogProcessor extends LogProcessor {
 				} // if					
 			} // for j
 		} // for i
+	}
+	
+	/**
+	 * e1 --> e2 --> e3 --> e4
+	 * and all these analyzerevent contain the same PanoplyEvent 
+	 * then reduce it to e1 --> e4
+	 * 
+	 * called after the traceall command
+	 * 
+	 */
+	public void createAutoLayerForSameEventFlow(){
+		Vector<AnalyzerEvent> evtlst = getAnalyzerEventList().getEventVector(); 
+		for (int i=0; i<evtlst.size(); i++){
+			AnalyzerEvent curanaevt = evtlst.get(i);
+			Vector<AnalyzerConditionWrapperObject> postcondwrapperlst = curanaevt.getDirectPostCondEventWrapperList();
+			// make sure it is the last event of this type in the chain (e4, but not e2, or e3)
+			boolean lastevent = false;
+			if (postcondwrapperlst.size()<=0) lastevent = true;
+			else {
+				lastevent = false;
+				for (int j=0; j<postcondwrapperlst.size(); j++){
+					AnalyzerConditionWrapperObject postcondwrapper = postcondwrapperlst.get(j);
+					AnalyzerObject postcond = postcondwrapper.getConditionObject();
+					if ((postcond!=null) && (postcond instanceof PanoplyAnalyzerEvent)){
+						PanoplyAnalyzerEvent postanaevent = (PanoplyAnalyzerEvent) postcond;
+						if (!postanaevent.getUserDefinedEventID().equals(curanaevt.getUserDefinedEventID())) {
+							// there exist a postcondobj with different userDefinedID, so it is a candidate for
+							// lastevent
+							lastevent = true;
+							break;
+						}
+					}
+				} // for j
+			}
+			
+			if (lastevent){
+				// it is the last event, now find the first event in the chain
+				AnalyzerEvent firstanaevt = findFirstEventInChainWithSameUID(curanaevt);
+				if (firstanaevt==null) continue;
+				// found the first event, establish the hierachy
+				if (firstanaevt.getUserDefinedEventID().equals("4450361cb4b7b758:44ca3318:117b3febaf5:-725c")){
+					System.out.println("Yep");
+				}
+				createAutoLayerForSameEventFlow(firstanaevt, curanaevt);
+			}
+		} // for i
+	}
+	
+	public void createAutoLayerForSameEventFlow(AnalyzerEvent firstanaevt, AnalyzerEvent lastanaevt){
+		boolean setuppreconddone = false;
+		Vector<AnalyzerConditionWrapperObject> precondwrapperlst = lastanaevt.getHierachyDirectPreCondEventWrapperList();
+		for (int i=0; i<precondwrapperlst.size(); i++){
+			AnalyzerConditionWrapperObject precondwrapper = precondwrapperlst.get(i);
+			AnalyzerObject precond = precondwrapper.getConditionObject();
+			if ((precond!=null) && (precond instanceof AnalyzerEvent)){
+				AnalyzerEvent preanaevt = (AnalyzerEvent) precond;
+				if (preanaevt.getUserDefinedEventID().equals(lastanaevt.getUserDefinedEventID())) {
+					AnalyzerConditionWrapperObject newprecondwrapper = new AnalyzerPreConditionWrapperObject(
+							firstanaevt, precondwrapper);
+					precondwrapperlst.set(i, newprecondwrapper);
+					setuppreconddone = true;
+
+					if (firstanaevt.getUserDefinedEventID().equals("4450361cb4b7b758:44ca3318:117b3febaf5:-725c")){
+						System.out.println("Yep2 " + firstanaevt.getSelfGeneratedEventID());
+						System.out.println("Yep2 " + lastanaevt.getSelfGeneratedEventID());
+					}
+					break;
+				}
+			}
+		}
+			
+		if (!setuppreconddone){
+			System.out.println("kkjhdkshdksdhskd");
+			return;
+		}
+		
+		Vector<AnalyzerConditionWrapperObject> postcondwrapperlst = firstanaevt.getHierachyDirectPostCondEventWrapperList();
+		for (int i=0; i<postcondwrapperlst.size(); i++){
+			AnalyzerConditionWrapperObject postcondwrapper = postcondwrapperlst.get(i);
+			AnalyzerObject postcond = postcondwrapper.getConditionObject();
+			if ((postcond!=null) && (postcond instanceof AnalyzerEvent)){
+				AnalyzerEvent postanaevt = (AnalyzerEvent) postcond;
+				if (postanaevt.getUserDefinedEventID().equals(firstanaevt.getUserDefinedEventID())) {
+					AnalyzerConditionWrapperObject newpostcondwrapper = new AnalyzerPostConditionWrapperObject(
+							firstanaevt, postcondwrapper);
+					postcondwrapperlst.set(i, newpostcondwrapper);
+					break;
+				}
+			}
+		}
+	}
+	
+	/**
+	 * Chain e1 --> e2 --> e3 --> e4, and all events has same uid
+	 * Need to find e1
+	 * 
+	 * @param anaevt:	the analyzerevent 
+	 * @return:			return null if the chain contains less than 3 events
+	 * 					return the first in the chain if it contains more than 2 events (e1 in the example) 
+	 */
+	public AnalyzerEvent findFirstEventInChainWithSameUID(AnalyzerEvent anaevt){
+		AnalyzerEvent curanaevt = anaevt;
+		int nummember = 1;
+		while (true){
+			boolean firstevt = true;
+			Vector<AnalyzerConditionWrapperObject> precondwrapperlst = curanaevt.getDirectPreCondEventWrapperList();
+			for (int i=0; i<precondwrapperlst.size(); i++){
+				AnalyzerConditionWrapperObject precondwrapper = precondwrapperlst.get(i);
+				AnalyzerObject precond = precondwrapper.getConditionObject();
+				if ((precond!=null) && (precond instanceof AnalyzerEvent)){
+					AnalyzerEvent preanaevt = (AnalyzerEvent) precond;
+					if (preanaevt.getUserDefinedEventID().equals(curanaevt.getUserDefinedEventID())) {
+						// there exist a precondobj with same userDefinedID, so break out and
+						// keep traversing the precondition
+						curanaevt = preanaevt;
+						firstevt = false;
+						nummember++;
+						break;
+					}
+				}
+			} // for
+			
+			if (firstevt){
+				if (nummember<3) return null;
+				else return curanaevt;	// can't find precondobj with same UID --> it is the firstevent in chain
+			}
+		}
 	}
 
 	/**

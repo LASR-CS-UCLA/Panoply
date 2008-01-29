@@ -207,6 +207,17 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
 		}
 		eventState = eventState.getSubState();
 	}
+	
+	public Event cloneEvent(){
+		try{
+			Event newevt = (Event)super.clone();
+			newevt.eventState = eventState.cloneObjectState();
+			return newevt;
+		} catch (CloneNotSupportedException e){
+			System.out.println(e);
+			return null;
+		}
+	}
     
     public SphereID getSourceSphere()
     {

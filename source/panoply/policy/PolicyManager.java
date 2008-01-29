@@ -986,11 +986,12 @@ public class PolicyManager extends EventReceiver implements Runnable {
     
     public void queueEvent(Event evt)
     {
-		logEventQueued(evt);		// logging trace for analyzer
-        synchronized(eventQueue) {
-            eventQueue.offer(evt);
-            eventQueue.notifyAll();
-        }
+		if (logEventQueued(evt)){
+	        synchronized(eventQueue) {
+	            eventQueue.offer(evt);
+	            eventQueue.notifyAll();
+	        }
+		}
     }
     
     public int [] getEventInterest()

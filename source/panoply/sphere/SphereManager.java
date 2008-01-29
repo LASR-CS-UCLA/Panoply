@@ -11,6 +11,7 @@ import java.util.Vector;
 
 import javax.net.ssl.SSLContext;
 
+import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.doorman.Doorman;
 import panoply.doorman.ExternalSphereInterface;
 import panoply.event.*;
@@ -158,8 +159,14 @@ public class SphereManager extends EventReceiver implements Runnable {
 	}
 	
 	public void queueEvent(Event evt) {
-		logEventQueued(evt);		// logging trace for analyzer
-		eventprocessor.queueEvent(evt);
+		if (logEventQueued(evt)){
+			if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
+					evt,				// analyzerEventInterface
+					this, 				// sender
+					eventprocessor 	// receiver
+					);
+			eventprocessor.queueEvent(evt);
+		}
 	}
 
 	public Network getESInet() {

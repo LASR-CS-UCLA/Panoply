@@ -13,7 +13,7 @@ import analyzer.event.*;
  * After doing certain action, its state may change
  *
  */
-public class AnalyzerObjectState implements Serializable {
+public class AnalyzerObjectState implements Serializable, Cloneable {
 	/**
 	 *	Some constants 
 	 */
@@ -128,6 +128,17 @@ public class AnalyzerObjectState implements Serializable {
 	
 	public AnalyzerObjectState getSubState(){
 		return subState;
+	}
+	
+	public AnalyzerObjectState cloneObjectState(){
+		try{
+			AnalyzerObjectState newobjstate = (AnalyzerObjectState) super.clone();
+			if (subState!=null)	newobjstate.subState = subState.cloneObjectState();
+			return newobjstate;
+		} catch (CloneNotSupportedException e){
+			System.out.println(e);
+			return null;
+		}		
 	}
 	
 	public Vector<ComponentIndices> getComponentIndices(){

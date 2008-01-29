@@ -377,6 +377,7 @@ public class AnalyzerViewer extends JFrame {
 		logProcessor.updatePreCondEventCausalLength();		
 		logProcessor.updatePostCondEventCausalLength();	
 		logProcessor.buildHierachyCondition();
+		logProcessor.createAutoLayerForSameEventFlow();
 		
 		if (missingconditionobject.size()>0){
 			printlnStatus("** Missing these condition object:");

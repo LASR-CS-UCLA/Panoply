@@ -147,7 +147,7 @@ public class LogProcessor {
 						// so override it with the new one
 						analyzerObjectCreationMap.put(anaEvent.getReceiver(), anaEvent);						
 					} else {
-						// the previoud one has precondition so it is important
+						// the previous one has precondition so it is important
 						if (anaEvent.getDirectPreCondEventWrapperList().size()>0){
 							// the new one also has precondition, so it is also important
 							System.out.println("LogProccessor: Detecting 2 generation events for a single object that both important");

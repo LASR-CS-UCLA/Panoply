@@ -333,7 +333,10 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 
 
 		public void handleMembershipEvent(Event evt) {
-			if(evt.getSubTypeVal() == EventSubType.RESPONSE) {	
+			if(evt.getSubTypeVal() == EventSubType.RESPONSE) {
+				if (PanoplyLogger.on){
+					PanoplyLogger.logPanoplyEventProcessing(evt, this);
+				}
 				SphereHandle [][]relations = (SphereHandle[][]) evt.attachment;
                 spMasterID = relations[0][0].getSphereid();
 					for(int j = 0; j<relations[1].length; j++) { 
@@ -349,6 +352,9 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 						
 					}
 			} else if(evt.getSubTypeVal() == EventSubType.REGISTER) {
+				if (PanoplyLogger.on){
+					PanoplyLogger.logPanoplyEventProcessing(evt, this);
+				}
 				System.out.println(getLocalSphereID()+ " found a member " + evt.getAttachment());
                 if(((SphereHandle) evt.getAttachment()).getSphereid().equals(spMasterID)) return;
                 //if(((SphereHandle) evt.getAttachment()).getSphereid().getReadablename().equals("UCLA_LASR")) return;
@@ -361,6 +367,9 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				System.out.println(getLocalSphereID() + ": waitingForSuggestions: " + waitingForSuggestions + ": waitingForSearchResults: " + waitingForSearchResults + ": waitingForDeliveryResponses: " +waitingForDeliveryResponse);
 			}
 			else if (evt.getSubTypeVal() == EventSubType.UNREGISTER) {
+				if (PanoplyLogger.on){
+					PanoplyLogger.logPanoplyEventProcessing(evt, this);
+				}
 				boolean membersWasEmpty = members.size() == 0 ? true : false;
 				//System.out.println(getLocalSphereID() + " unregistering " + evt.getAttachment());
 				members.remove(evt.getAttachment());
