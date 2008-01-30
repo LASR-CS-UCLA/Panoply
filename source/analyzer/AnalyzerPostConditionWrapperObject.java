@@ -30,9 +30,7 @@ public class AnalyzerPostConditionWrapperObject extends AnalyzerConditionWrapper
 	
 	public AnalyzerPostConditionWrapperObject (AnalyzerObject conditionobj, 
 			AnalyzerConditionWrapperObject lowerlevelcondition){		
-		this(conditionobj);
-		lowerLevelConditionList = new Vector<AnalyzerConditionWrapperObject>();
-		lowerLevelConditionList.add(lowerlevelcondition);
+		super(conditionobj, lowerlevelcondition);
 	}
 	
 	/* 
@@ -45,18 +43,18 @@ public class AnalyzerPostConditionWrapperObject extends AnalyzerConditionWrapper
 	 * 			The state will be the same since it will be the state of event A
 	 * 			Condition objects are different (B and C respectively in this case)
 	 */
-	public boolean isMatch(AnalyzerConditionWrapperObject conditionWrapperObject){
+	public boolean isDuplicate(AnalyzerConditionWrapperObject conditionWrapperObject){
 		if (conditionWrapperObject==null) return false;
 		if (conditionState==null) return false;
 		if (conditionObject!=conditionWrapperObject.getConditionObject()) return false;
 		
-		return (conditionState.isMatch(conditionWrapperObject.getAnalyzerObjectState()));
+		return (conditionState.isMatch(conditionWrapperObject.getAnalyzerObjectState()));  // last check is just to be safe
 	}
-	
 	
 	/* (non-Javadoc)
 	 * @see analyzer.AnalyzerConditionWrapperObject#isSubConditionOf(analyzer.AnalyzerConditionWrapperObject)
 	 */
+	/*
 	public boolean isSubConditionOf(AnalyzerConditionWrapperObject conditionWrapperObject){
 		if ((conditionWrapperObject==null) || (conditionWrapperObject.getAnalyzerObjectState()==null)) return false;
 		
@@ -76,17 +74,19 @@ public class AnalyzerPostConditionWrapperObject extends AnalyzerConditionWrapper
 		if (this.getConditionObject()==conditionWrapperObject.getConditionObject()) return true;
 		else return false;	// sibling
 	}
+	*/
 	
+	/*
 	public static void buildHierachyCond(AnalyzerEvent anaevent){
 		Vector<AnalyzerConditionWrapperObject> flatCondLst =
 			anaevent.getDirectPostCondEventWrapperList();		
 
-		Vector<AnalyzerConditionWrapperObject> hierachyCondLst = new Vector<AnalyzerConditionWrapperObject>();
-
-		anaevent.setHierachyDirectPostCondEventWrapperList(hierachyCondLst);
-		
-		
+		HierachyAnalyzerConditionWrapperList hierachyCondLst = new HierachyAnalyzerConditionWrapperList();
+		anaevent.setHierachyDirectPostCondEventWrapperList(hierachyCondLst);		
 		if (flatCondLst.size()==0) return;
+		hierachyCondLst.add(flatCondLst);
+	*/	
+		/*
 		AnalyzerConditionWrapperObject firstcond = flatCondLst.get(0);
 		AnalyzerObjectState state = firstcond.getAnalyzerObjectState();
 		
@@ -112,6 +112,6 @@ public class AnalyzerPostConditionWrapperObject extends AnalyzerConditionWrapper
 			AnalyzerConditionWrapperObject newcond = flatCondLst.get(i);
 			merge(hierachyCondLst, newcond, flatCondLst);
 		}
-		
-	}
+		*/
+	// }
 }

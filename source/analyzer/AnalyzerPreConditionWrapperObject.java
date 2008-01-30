@@ -32,35 +32,33 @@ public class AnalyzerPreConditionWrapperObject extends AnalyzerConditionWrapperO
 	
 	public AnalyzerPreConditionWrapperObject (AnalyzerObject conditionobj, 
 			AnalyzerConditionWrapperObject lowerlevelcondition){		
-		this(conditionobj);
-		lowerLevelConditionList = new Vector<AnalyzerConditionWrapperObject>();
-		lowerLevelConditionList.add(lowerlevelcondition);
+		super(conditionobj, lowerlevelcondition);
 	}
 	
 	/* (non-Javadoc)
-	 * @see analyzer.AnalyzerConditionWrapperObject#isMatch(analyzer.AnalyzerConditionWrapperObject)
+	 * @see analyzer.AnalyzerConditionWrapperObject#isDuplicate(analyzer.AnalyzerConditionWrapperObject)
 	 * 
-	 * For a full match, only the state needs to check.  Once the states match,
-	 * the condition objects must match too:
+	 * Only need to check if the state is the same (once the state is matched, the object must match)
 	 * 		Why? The state contains the ID of the condition object so once the states matches,
 	 * 		the condition object match
-	 * 
 	 */
-	public boolean isMatch(AnalyzerConditionWrapperObject conditionWrapperObject){
+	public boolean isDuplicate(AnalyzerConditionWrapperObject conditionWrapperObject){
 		if (conditionWrapperObject==null) return false;
 		if (conditionState==null) return false;
 		return (conditionState.isMatch(conditionWrapperObject.getAnalyzerObjectState()));
-	}
-	
+	}	
 	
 	/* (non-Javadoc)
 	 * @see analyzer.AnalyzerConditionWrapperObject#isSubConditionOf(analyzer.AnalyzerConditionWrapperObject)
 	 */
+	/*
 	public boolean isSubConditionOf(AnalyzerConditionWrapperObject conditionWrapperObject){
 		if ((conditionWrapperObject==null) || (conditionWrapperObject.getAnalyzerObjectState()==null)) return false; 
 		return conditionWrapperObject.getAnalyzerObjectState().isSubStateOf(getAnalyzerObjectState());
 	}
+	*/
 	
+	/*
 	public static void buildHierachyCond(AnalyzerEvent anaevent){
 		Vector<AnalyzerConditionWrapperObject> flatCondLst =
 			anaevent.getDirectPreCondEventWrapperList();		
@@ -79,6 +77,7 @@ public class AnalyzerPreConditionWrapperObject extends AnalyzerConditionWrapperO
 		
 		anaevent.setHierachyDirectPreCondEventWrapperList(hierachyCondLst);
 	}
+	*/
 	
 	public static AnalyzerPreConditionWrapperObject getPreConditionObjectFromComponentIndices(
 			Vector<ComponentIndices> compindices){

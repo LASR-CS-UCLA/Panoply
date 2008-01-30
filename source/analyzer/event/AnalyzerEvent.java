@@ -421,8 +421,8 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
     // Attributes used during the analyzing process
 
 	// preCondEventByUserDefID cannot be null
-	protected Vector<AnalyzerConditionWrapperObject> hierachyDirectPreCondEventWrapperList = null;	
-	protected Vector<AnalyzerConditionWrapperObject> hierachyDirectPostCondEventWrapperList = null;	
+	protected HierachyAnalyzerConditionWrapperList hierachyDirectPreCondEventWrapperList = null;	
+	protected HierachyAnalyzerConditionWrapperList hierachyDirectPostCondEventWrapperList = null;	
 	protected Vector<AnalyzerConditionWrapperObject> directPostCondEventWrapperList = new Vector<AnalyzerConditionWrapperObject>();
 	protected int preCondLength = -1;					// length to the furthest precondition
 	protected int postCondLength = -1;					// length to the furthest postcondition
@@ -719,34 +719,38 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	}
 	
 	public void setHierachyDirectPreCondEventWrapperList(
-			Vector<AnalyzerConditionWrapperObject> hierachyLst){
+			HierachyAnalyzerConditionWrapperList hierachyLst){
 		hierachyDirectPreCondEventWrapperList = hierachyLst;
 	}
 	
-	public Vector<AnalyzerConditionWrapperObject> getHierachyDirectPreCondEventWrapperList(){
+	public HierachyAnalyzerConditionWrapperList getHierachyDirectPreCondEventWrapperList(){
 		return hierachyDirectPreCondEventWrapperList;		
 	}
 	
 	public void setHierachyDirectPostCondEventWrapperList(
-			Vector<AnalyzerConditionWrapperObject> hierachyLst){
+			HierachyAnalyzerConditionWrapperList hierachyLst){
 		hierachyDirectPostCondEventWrapperList = hierachyLst;
 	}
 	
-	public Vector<AnalyzerConditionWrapperObject> getHierachyDirectPostCondEventWrapperList(){
+	public HierachyAnalyzerConditionWrapperList getHierachyDirectPostCondEventWrapperList(){
 		return hierachyDirectPostCondEventWrapperList;		
 	}
 	
 	
 	
 	/**
-	 * Adding a precondobj that triggered this event
-	 * A wrapper AnalyzerPreConditionObject will be created to wrap the precondobj
+	 * Adding a precondobj that triggered this event to the directPreCondEventWrapperList (flat, no hierarchy)
+	 * 
 	 * This method will create a flat structure (no hierachy), usually in the logging mode
 	 * This method checks for duplicate adding
+	 * Usually is called during the logging phase (execution), or in post-processing for automated-creation of
+	 * layers
 	 * For ex: A negotiation event triggered a prolog query event
 	 * 		prologevent.addPreCondPanolyEvent (negotiationevent)
 	 * 
-	 * @param panoplyEvent:	the precond event that triggers this event
+	 * @param precondobj:	the precond event that triggers this event, 
+	 * 						if it is the real object (not the wrapper),
+	 * 						a wrapper will be created to wrap around it
 	 */
 	public void addDirectPreCondEvent (AnalyzerObject precondobj) {
 		if (precondobj==null){
@@ -759,71 +763,27 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 			precondwrapper = (AnalyzerPreConditionWrapperObject) precondobj;
 		} else precondwrapper = new AnalyzerPreConditionWrapperObject(precondobj);
 		
-		// OLD
-		// directPreCondEventWrapperList.add(precondwrapper);
-		
-		// NEW
-		if (directPreCondEventWrapperList.size()==0){
-			directPreCondEventWrapperList.add(precondwrapper);
-			return;
-		}
-		
 		for (int i=0; i<directPreCondEventWrapperList.size(); i++){
 			// already added?
-			if (directPreCondEventWrapperList.get(i).isMatch(precondwrapper)) return;
+			if (directPreCondEventWrapperList.get(i).isDuplicate(precondwrapper)) return;
 		}
 		directPreCondEventWrapperList.add(precondwrapper);
-		
-		
-		/*
-		// check if the new condition is the super condition
-		if (directPreCondEventWrapperList.get(0).isSubConditionOf(precondwrapper)){
-			// already added yet?
-			if (directPreCondEventWrapperList.get(0).isMatch(precondwrapper)) return;
-
-			System.out.println("Should not go in here");
-			Thread.dumpStack();
-			System.exit(1);			
-		} else {
-			// check if the new condition is the sub condition
-			for (int i=0; i<directPreCondEventWrapperList.size(); i++){
-				AnalyzerPreConditionObject existingCond = directPreCondEventWrapperList.get(i); 
-				// already added yet?
-				if (existingCond.isMatch(precondwrapper)) return;
-				if (precondwrapper.isSubConditionOf(existingCond)){
-
-					System.out.println("Should not go in here");
-					Thread.dumpStack();
-					System.exit(1);
-					
-					return;
-				}
-			}
-			directPreCondEventWrapperList.add(precondwrapper);
-		}
-		*/
 	}
 	
 	/**
-	 * Adding a postcondobj that is triggered by this event
-	 * A wrapper AnalyzerPreConditionObject will be created to wrap the postcondobj
-	 * This method does not check for duplicate adding
+	 * Adding a postcondobj that is triggered by this event to directPostCondEventWrapperList (flat, no hierarchy)
+	 * 
+	 * This method will create a flat structure (no hierachy), usually in the logging mode
+	 * This method checks for duplicate adding
+	 * Usually is called during the post-processing when recreating the backward link from the pre-condition
 	 * For ex: A negotiation event triggered a prolog query event
 	 * 		negotiationevent.addDirectPostCondEvent (prologevent)
 	 * 
-	 * @param postcondobj:	the post event that is triggered by this event
+	 * @param postcondobj:	the postcond event that triggers this event, 
+	 * 						if it is the real object (not the wrapper),
+	 * 						a wrapper will be created to wrap around it
 	 */
 	public void addDirectPostCondEvent (AnalyzerObject postcondobj) {
-		/*
-		if (postcondobj==null){
-			if (Debug.on) Debug.print(ModuleName, Debug.WARNING, "Can NOT accept NULL panoply event as param for addPostCondPanoplyEvent");
-			return;
-		}
-
-		AnalyzerPreConditionObject postcondwrapper = new AnalyzerPreConditionObject(postcondobj);
-		
-		directPostCondEventWrapperList.add(postcondwrapper);
-		*/		
 		if (postcondobj==null){
 			if (Debug.on) Debug.print(ModuleName, Debug.WARNING, "Can NOT accept NULL panoply event as param for addPreCondPanoplyEvent");
 			return;
@@ -833,16 +793,10 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		if (postcondobj instanceof AnalyzerPostConditionWrapperObject){			
 			postcondwrapper = (AnalyzerPostConditionWrapperObject) postcondobj;
 		} else postcondwrapper = new AnalyzerPostConditionWrapperObject(postcondobj);
-				
-		// NEW
-		if (directPostCondEventWrapperList.size()==0){
-			directPostCondEventWrapperList.add(postcondwrapper);
-			return;
-		}
 		
 		for (int i=0; i<directPostCondEventWrapperList.size(); i++){
 			// already added?
-			if (directPostCondEventWrapperList.get(i).isMatch(postcondwrapper)) return;
+			if (directPostCondEventWrapperList.get(i).isDuplicate(postcondwrapper)) return;
 		}
 		directPostCondEventWrapperList.add(postcondwrapper);
 	}
@@ -1059,6 +1013,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 			sb.append(directPreCondEventWrapperList.elementAt(i).toLogString());	// this thing must end with EVENT_SEPERATOR_TOKEN
 		}
 		
+		/*
 		if ((hierachyDirectPreCondEventWrapperList!=null) && 
 				(hierachyDirectPreCondEventWrapperList.size()>0)){
 			for (int i=0; i<hierachyDirectPreCondEventWrapperList.size(); i++) {
@@ -1069,6 +1024,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 				sb.append(hierachyDirectPreCondEventWrapperList.get(i).toLogString());	// this thing must end with EVENT_SEPERATOR_TOKEN
 			}
 		}
+		*/
 		
 		if (eventContent!=null){
 			sb.append(EVENT_CONTENT_TAG);

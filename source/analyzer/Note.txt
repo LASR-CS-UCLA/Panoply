@@ -206,7 +206,13 @@ BUGS:
 	_ The song is picked, but nothing play because directory is appended into the filename, (preference file include the dir)
 	_ Firewall in Redhat will prevent connecting
 	_ addMedia got stuck if no jlid jar is declared
+	_ instanceof LocationEvent (in PolicyManager);
+			if use new Event(Location) instead of new LocationEvent(), the above statement will fail
 
+Augmented code and post-processing execution history:
+	_ Post processing improved speed of log generating in the cost of increase the time of post-processing
+	_ Putting processing in augmented code --> changes will require rerun the program so the changes
+	in the augmented code can be taken into effect
 	
 Last time: only a sub set protocol of the smartparty: request media file --> play music
 Now: implementing the whole protocol of smartparty so if any bug occured,  I have a full

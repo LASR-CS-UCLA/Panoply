@@ -76,7 +76,8 @@ public class EventTracePanel extends TreePanel{
 						condlst = causedanaevent.getDirectPreCondEventWrapperList();
 						break;
 					case SelectedEventPanel.TRACE_COMBO_1_LEVEL:
-						condlst = causedanaevent.getHierachyDirectPreCondEventWrapperList();
+						HierachyAnalyzerConditionWrapperList hierachywrapperlst = causedanaevent.getHierachyDirectPreCondEventWrapperList();
+						if (hierachywrapperlst!=null) condlst = hierachywrapperlst.getHighestLevelConditionWrapper();
 						break;
 					}
 				} else{
@@ -85,10 +86,13 @@ public class EventTracePanel extends TreePanel{
 						condlst = causedanaevent.getDirectPostCondEventWrapperList();
 						break;
 					case SelectedEventPanel.TRACE_COMBO_1_LEVEL:
-						condlst = causedanaevent.getHierachyDirectPostCondEventWrapperList();
+						HierachyAnalyzerConditionWrapperList hierachywrapperlst = causedanaevent.getHierachyDirectPostCondEventWrapperList();
+						if (hierachywrapperlst!=null) condlst = hierachywrapperlst.getHighestLevelConditionWrapper();
 						break;
 					}
 				}
+				
+				if (condlst==null) return;
 				
 				for (int i=0; i<condlst.size(); i++){
 					AnalyzerConditionWrapperObject condobj = condlst.get(i);

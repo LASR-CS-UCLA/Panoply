@@ -273,12 +273,43 @@ public class AnalyzerObjectState implements Serializable, Cloneable {
 	 * @param state2:	the state to compare with
 	 * @return
 	 */
+	/*
 	public boolean isSubStateOf(AnalyzerObjectState state2){
 		while (state2!=null){
 			if (isMatch(state2)) return true;
 			state2 = state2.getSubState();
 		}
 		return false;
+	}
+	*/
+
+	/**
+	 * Check if this state is an immediate children (lower-level protocol) of another state
+	 * 
+	 * A state is an immediate children if it has 1 extra layer of state compare with the other
+	 * 
+	 * @param state2:		the state to compare with
+	 * @return
+	 */
+	public boolean isImmediateChildrenOf(AnalyzerObjectState state2){
+		if (subState==null) return false;	// too few layer of state to be the children
+		if (subState.isMatch(state2)) return true;		// the inner layer is the same --> children
+		else return false;
+	}
+	
+	/**
+	 * Check if this state is an immediate childrent (lower-level protocol) of any state
+	 * A state is an immediate children if the most outer layer has the same selfID (pointing to the same event)
+	 * 
+	 * @return
+	 */
+	public boolean isImmediateChildren(){
+		if ((subState==null) 		// too few layer of state to be anyone children
+				|| (selfGenEventID==null))
+			return false;
+		
+		if (selfGenEventID.equals(subState.selfGenEventID)) return true;
+		else return false;
 	}
 	
 	/**

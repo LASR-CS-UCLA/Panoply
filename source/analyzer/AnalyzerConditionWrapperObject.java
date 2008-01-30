@@ -45,6 +45,7 @@ public abstract class AnalyzerConditionWrapperObject implements AnalyzerObject{
 		conditionObject = conditionobj;
 		conditionState = conditionstate;
 		lowerLevelConditionList = lowerlevelconditionlst;
+		if (lowerlevelconditionlst==null) lowerLevelConditionList=new Vector();
 	}
 	
 	public AnalyzerConditionWrapperObject (AnalyzerObject conditionobj, 
@@ -88,8 +89,22 @@ public abstract class AnalyzerConditionWrapperObject implements AnalyzerObject{
 		return (conditionObject==null);
 	}
 	
+	public boolean containsChild(){
+		return (lowerLevelConditionList.size()>0);
+	}
+	
 	public Vector<AnalyzerConditionWrapperObject> getLowerLevelConditionList(){
 		return lowerLevelConditionList;
+	}
+	
+	/**
+	 * Add a children (lower-level protocol) condition
+	 * Check for duplicate
+	 */
+	public void addLowerLevelConditionWrapperObject(AnalyzerConditionWrapperObject wrapperobj){
+		if (wrapperobj==null) return;
+		if (lowerLevelConditionList.contains(wrapperobj)) return;
+		else lowerLevelConditionList.add(wrapperobj);
 	}
 	
 	/*
@@ -199,13 +214,25 @@ public abstract class AnalyzerConditionWrapperObject implements AnalyzerObject{
 	}
 	
 	/**
-	 * Check if this condition match value of condition 2(more restricted version of subMatch)
-	 * All value must be the same (except the subcondition)
+	 * Check if this condition is an immediate children (lower-level protocol) of another condition
+	 * Immediate children if it contains 1 extra layer of state and the rest of the layers are the same
+	 *  
+	 * @param conditionWrapperObject:	the condition to compare with
+	 * @return
+	 */
+	public boolean isImmediateChildrenOf(AnalyzerConditionWrapperObject conditionWrapperObject){
+		if (getAnalyzerObjectState()==null) return false;
+		return getAnalyzerObjectState().isImmediateChildrenOf(conditionWrapperObject.getAnalyzerObjectState());
+	}
+	
+	/**
+	 * Check if this condition is the same as other condition
+	 * Post and Pre handle differently
 	 * 
 	 * @param conditionWrapperObject:	the condition to compare with
 	 * @return
 	 */
-	public abstract boolean isMatch(AnalyzerConditionWrapperObject conditionWrapperObject);
+	public abstract boolean isDuplicate(AnalyzerConditionWrapperObject conditionWrapperObject);
 	
 	/**
 	 * Check if this condition is a sub condition of conditionWrapperObject 
@@ -214,9 +241,10 @@ public abstract class AnalyzerConditionWrapperObject implements AnalyzerObject{
 	 * 
 	 * @param conditionWrapperObject:	the state to compare with
 	 * @return
-	 */
-	public abstract boolean isSubConditionOf(AnalyzerConditionWrapperObject conditionWrapperObject); 
+	 */	
+	// public abstract boolean isSubConditionOf(AnalyzerConditionWrapperObject conditionWrapperObject);
 	
+	/*
 	public static AnalyzerConditionWrapperObject findConditionWrapperObjectByState(
 			AnalyzerObjectState state, 
 			Vector<AnalyzerConditionWrapperObject> flatCondLst){
@@ -228,6 +256,7 @@ public abstract class AnalyzerConditionWrapperObject implements AnalyzerObject{
 		}
 		return null;
 	}
+	*/
 	
 	/**
 	 * Build a hierachy condition from a flat one.
@@ -254,8 +283,9 @@ public abstract class AnalyzerConditionWrapperObject implements AnalyzerObject{
 	}
 	*/
 	
+	/*
 	public static void merge(
-			Vector<AnalyzerConditionWrapperObject> hierachyCondLst,
+			HierachyAnalyzerConditionWrapperList hierachyCondLst,
 			AnalyzerConditionWrapperObject newcond,
 			Vector<AnalyzerConditionWrapperObject> flatCondLst){
 		if (newcond==null) return;
@@ -313,6 +343,7 @@ public abstract class AnalyzerConditionWrapperObject implements AnalyzerObject{
 		// repetition
 		if (!hierachyCondLst.contains(newcond)) hierachyCondLst.add(newcond);		
 	}
+	*/
 	
 	/**
 	 * Merge this condition with a subcondition	  
@@ -321,6 +352,7 @@ public abstract class AnalyzerConditionWrapperObject implements AnalyzerObject{
 	 * @param flatCondLst:		the flat list contains all conditions (all levels) 
 	 * @return:					true if newly added, false if it existed
 	 */
+	/*
 	public boolean mergeWithExclusiveSubCondition(
 			AnalyzerConditionWrapperObject subcondition,
 			Vector<AnalyzerConditionWrapperObject> flatCondLst){
@@ -395,6 +427,7 @@ public abstract class AnalyzerConditionWrapperObject implements AnalyzerObject{
 		lowerLevelConditionList.add(newprecond);
 		return true;
 	}
+	*/
 	
 	/**
 	 * @param st: String Tokenizer with preset seperator
@@ -457,7 +490,7 @@ public abstract class AnalyzerConditionWrapperObject implements AnalyzerObject{
 			sb.append(conditionState.toLogString());
 		}
 		
-		if ((lowerLevelConditionList!=null) && (lowerLevelConditionList.size()>0)){
+		if (lowerLevelConditionList.size()>0){
 			for (int i=0; i<lowerLevelConditionList.size(); i++){
 				sb.append(AnalyzerEvent.PRE_COND_TAG);
 				sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);

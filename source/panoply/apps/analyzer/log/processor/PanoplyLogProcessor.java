@@ -154,79 +154,72 @@ public class PanoplyLogProcessor extends LogProcessor {
 			
 			if (lastevent){
 				// it is the last event, now find the first event in the chain
-				AnalyzerEvent firstanaevt = findFirstEventInChainWithSameUID(curanaevt);
-				if (firstanaevt==null) continue;
+				AnalyzerEvent[] evtchain = new AnalyzerEvent[4];
+				int chainlength = findFirstEventInChainWithSameUID(curanaevt, evtchain);
+				if (chainlength<3) continue;		// only consider chain with length 3 or more
+				evtchain[3]=curanaevt;
 				// found the first event, establish the hierachy
-				if (firstanaevt.getUserDefinedEventID().equals("4450361cb4b7b758:44ca3318:117b3febaf5:-725c")){
-					System.out.println("Yep");
-				}
-				createAutoLayerForSameEventFlow(firstanaevt, curanaevt);
+				createAutoLayerForSameEventFlow(evtchain);
 			}
 		} // for i
 	}
 	
-	public void createAutoLayerForSameEventFlow(AnalyzerEvent firstanaevt, AnalyzerEvent lastanaevt){
+	/**
+	 * Chain e1 --> e2 --> e3 --> e4, and all events has same uid
+	 * Create layer for long chain of same event type
+	 * 
+	 * @param evtchain: [0]=firstevent=e1; [1]=secondevent=e2; [2]=beforelast=e3 (return value); [3]=lastevent
+	 */
+	public void createAutoLayerForSameEventFlow(AnalyzerEvent[] evtchain){
 		// make sure no duplicate
-		Vector<AnalyzerConditionWrapperObject> precondwrapperlst = lastanaevt.getHierachyDirectPreCondEventWrapperList();
-		for (int i=0; i<precondwrapperlst.size(); i++){
-			AnalyzerConditionWrapperObject precondwrapper = precondwrapperlst.get(i);
-			AnalyzerObject precond = precondwrapper.getConditionObject();
-			if (firstanaevt.equals(precond)) return;	// duplicate entry
-		}
+		HierachyAnalyzerConditionWrapperList prehierachycondwrapperlst = evtchain[3].getHierachyDirectPreCondEventWrapperList();
+		if (prehierachycondwrapperlst.findCondition(evtchain[0])!=null) return;	// duplicate entry
+
+		// setup the precondition to link to the firstevent([0]) as parent of [2]
+		AnalyzerConditionWrapperObject newprecondwrapper = new AnalyzerPreConditionWrapperObject(
+				evtchain[0], 
+				prehierachycondwrapperlst.findCondition(evtchain[2])
+				);
+		prehierachycondwrapperlst.add(newprecondwrapper);
 		
-		precondwrapperlst = lastanaevt.getDirectPreCondEventWrapperList();
-		for (int i=0; i<precondwrapperlst.size(); i++){
-			AnalyzerConditionWrapperObject precondwrapper = precondwrapperlst.get(i);
-			AnalyzerObject precond = precondwrapper.getConditionObject();
-			if ((precond!=null) && (precond instanceof AnalyzerEvent)){
-				AnalyzerEvent preanaevt = (AnalyzerEvent) precond;
-				if (preanaevt.getUserDefinedEventID().equals(lastanaevt.getUserDefinedEventID())) {			
-					AnalyzerConditionWrapperObject newprecondwrapper = new AnalyzerPreConditionWrapperObject(
-							firstanaevt, precondwrapper);
-					lastanaevt.getHierachyDirectPreCondEventWrapperList().add(newprecondwrapper);
-					break;
-				}
-			}
-		}
 		
-		Vector<AnalyzerConditionWrapperObject> postcondwrapperlst = firstanaevt.getDirectPostCondEventWrapperList();
-		for (int i=0; i<postcondwrapperlst.size(); i++){
-			AnalyzerConditionWrapperObject postcondwrapper = postcondwrapperlst.get(i);
-			AnalyzerObject postcond = postcondwrapper.getConditionObject();
-			if ((postcond!=null) && (postcond instanceof AnalyzerEvent)){
-				AnalyzerEvent postanaevt = (AnalyzerEvent) postcond;
-				if (postanaevt.getUserDefinedEventID().equals(firstanaevt.getUserDefinedEventID())) {
-					AnalyzerConditionWrapperObject newpostcondwrapper = new AnalyzerPostConditionWrapperObject(
-							lastanaevt, postcondwrapper);
-					firstanaevt.getHierachyDirectPostCondEventWrapperList().add(newpostcondwrapper);
-					break;
-				}
-			}
-		}
+		HierachyAnalyzerConditionWrapperList posthierachycondwrapperlst = evtchain[0].getHierachyDirectPostCondEventWrapperList();
+				
+		// setup the postcondition to link to the lastevent[3] as parent of [1]
+		AnalyzerConditionWrapperObject newpostcondwrapper = new AnalyzerPostConditionWrapperObject(
+				evtchain[3], 
+				posthierachycondwrapperlst.findCondition(evtchain[1])
+				);
+		posthierachycondwrapperlst.add(newpostcondwrapper);
 	}
 	
 	/**
 	 * Chain e1 --> e2 --> e3 --> e4, and all events has same uid
 	 * Need to find e1
-	 * 
-	 * @param anaevt:	the analyzerevent 
-	 * @return:			return null if the chain contains less than 3 events
-	 * 					return the first in the chain if it contains more than 2 events (e1 in the example) 
+
+	 * @param anaevt:		lastevent=e4
+	 * @param results:		[0]=firstevent=e1; [1]=secondevent=e2; [2]=beforelast=e3 (return value)
+	 * @return:				length of the chain (4 in this example)
 	 */
-	public AnalyzerEvent findFirstEventInChainWithSameUID(AnalyzerEvent anaevt){
+	public int findFirstEventInChainWithSameUID(AnalyzerEvent anaevt, AnalyzerEvent[] results){
 		AnalyzerEvent curanaevt = anaevt;
 		int nummember = 1;
+		results[1]=null;
+		results[2]=null;
 		while (true){
 			boolean firstevt = true;
 			Vector<AnalyzerConditionWrapperObject> precondwrapperlst = curanaevt.getDirectPreCondEventWrapperList();
 			for (int i=0; i<precondwrapperlst.size(); i++){
 				AnalyzerConditionWrapperObject precondwrapper = precondwrapperlst.get(i);
+				if (precondwrapper.containsChild()) continue;		// this is a parent wrapper, ignore
 				AnalyzerObject precond = precondwrapper.getConditionObject();
 				if ((precond!=null) && (precond instanceof AnalyzerEvent)){
 					AnalyzerEvent preanaevt = (AnalyzerEvent) precond;
 					if (preanaevt.getUserDefinedEventID().equals(curanaevt.getUserDefinedEventID())) {
 						// there exist a precondobj with same userDefinedID, so break out and
 						// keep traversing the precondition
+						if (results[2]==null) results[2]=preanaevt;
+						results[1]=curanaevt;
 						curanaevt = preanaevt;
 						firstevt = false;
 						nummember++;
@@ -235,9 +228,10 @@ public class PanoplyLogProcessor extends LogProcessor {
 				}
 			} // for
 			
-			if (firstevt){
-				if (nummember<3) return null;
-				else return curanaevt;	// can't find precondobj with same UID --> it is the firstevent in chain
+			if (firstevt) {
+				// can't find any more precond with same UID --> reach the firstevent in chain
+				results[0] = curanaevt;
+				return nummember;		
 			}
 		}
 	}
@@ -602,8 +596,14 @@ public class PanoplyLogProcessor extends LogProcessor {
 		Vector<AnalyzerEvent> eventlst = enhancedeventlist.getEventVector();
 		for (int i=0; i<eventlst.size(); i++){
 			PanoplyAnalyzerEvent pananaevt = (PanoplyAnalyzerEvent) eventlst.get(i); 
-			AnalyzerPreConditionWrapperObject.buildHierachyCond(pananaevt); 
-			AnalyzerPostConditionWrapperObject.buildHierachyCond(pananaevt);
+			
+			HierachyAnalyzerConditionWrapperList preHierachyCondLst = new HierachyAnalyzerConditionWrapperList();
+			preHierachyCondLst.add(pananaevt.getDirectPreCondEventWrapperList());
+			pananaevt.setHierachyDirectPreCondEventWrapperList(preHierachyCondLst);			
+
+			HierachyAnalyzerConditionWrapperList postHierachyCondLst = new HierachyAnalyzerConditionWrapperList();
+			postHierachyCondLst.add(pananaevt.getDirectPostCondEventWrapperList());
+			pananaevt.setHierachyDirectPostCondEventWrapperList(postHierachyCondLst);
 		}		
 	}
 	
@@ -926,18 +926,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 	*/
 	
 	public static Vector<AnalyzerEvent> getSameLevelDirectPostCondEvent(AnalyzerEvent anaevent){
-		Vector<AnalyzerEvent> sameleveldirectpostcondevent = new Vector<AnalyzerEvent>();
-		Vector<AnalyzerConditionWrapperObject> directpostcondwrapperlst =
-			anaevent.getHierachyDirectPostCondEventWrapperList();
-		if ((directpostcondwrapperlst==null) || (directpostcondwrapperlst.size()==0)) return null;
-		for (int i=0; i<directpostcondwrapperlst.size(); i++){
-			AnalyzerConditionWrapperObject postcondwrapper = directpostcondwrapperlst.get(i);
-			AnalyzerObject postcondobj = postcondwrapper.getConditionObject();
-			if ((postcondobj==null) || !(postcondobj instanceof AnalyzerEvent)) continue;
-			if (!sameleveldirectpostcondevent.contains(postcondobj)) 
-				sameleveldirectpostcondevent.add((AnalyzerEvent)postcondobj);			
-		}
-		return sameleveldirectpostcondevent;
+		return anaevent.getHierachyDirectPostCondEventWrapperList().getHighestLevelConditionAnalyzerEvent();
 	}
  	
 	public static Vector<AnalyzerEvent> getAllIndirectPostCondEvent(AnalyzerEvent anaevent){
@@ -1210,27 +1199,42 @@ public class PanoplyLogProcessor extends LogProcessor {
 	 * @return
 	 */
 	public boolean isLastNodeToTarget(AnalyzerEvent anaevent){
-		Vector<AnalyzerConditionWrapperObject> postcondwrapperlst = 
-			anaevent.getHierachyDirectPostCondEventWrapperList();
-		if ((postcondwrapperlst==null) || (postcondwrapperlst.size()==0)) return true;
-		for (int i=0; i<postcondwrapperlst.size(); i++){
-			AnalyzerConditionWrapperObject postcondwrapper = postcondwrapperlst.get(i);
-			AnalyzerObject condobj = postcondwrapper.getConditionObject();
-			if (condobj instanceof AnalyzerEvent){
-				AnalyzerEvent postcondevent = (AnalyzerEvent) condobj;
-				if (postcondevent.getDistanceToGoal()<anaevent.getDistanceToGoal()) return false;
-			}
+		Vector<AnalyzerEvent> postcondeventlst = 
+			anaevent.getHierachyDirectPostCondEventWrapperList().getHighestLevelConditionAnalyzerEvent();
+		if ((postcondeventlst==null) || (postcondeventlst.size()==0)) return true;
+		for (int i=0; i<postcondeventlst.size(); i++){
+			AnalyzerEvent postcondevent = postcondeventlst.get(i);
+			if (postcondevent.getDistanceToGoal()<anaevent.getDistanceToGoal()) return false;
 		}
 		return true;
 	}
 	
 	public static boolean isAnalyzerEventContainMissingPostConditionAtHighestLevel(
 			AnalyzerEvent anaevent){
+		Vector<AnalyzerConditionWrapperObject> directpostcondwrapperlst =  anaevent.getDirectPostCondEventWrapperList();
+		for (int i=0; i<directpostcondwrapperlst.size(); i++){
+			AnalyzerConditionWrapperObject directwrapper = directpostcondwrapperlst.get(i);
+			AnalyzerObjectState state = directwrapper.getAnalyzerObjectState();
+			if ((state!=null) && state.isImmediateChildren()){
+				// found an immediate children, now make sure there is a corresponding parent
+				boolean foundparent = false;
+				for (int j=0; j<directpostcondwrapperlst.size(); j++){
+					AnalyzerConditionWrapperObject directwrapper2 = directpostcondwrapperlst.get(j);
+					if (directwrapper2.getLowerLevelConditionList().contains(directwrapper)){
+						foundparent = true;
+						break;
+					}					
+				}
+				if (!foundparent) return true;
+			}
+		}
+		/*
 		Vector<AnalyzerConditionWrapperObject> hierachyPostConditionWrapperLst =
 			anaevent.getHierachyDirectPostCondEventWrapperList();
 		for (int i=0; i<hierachyPostConditionWrapperLst.size(); i++){
 			if (hierachyPostConditionWrapperLst.get(i).isConditionObjectMissing()) return true;
 		}
+		*/
 		return false;
 	}
 	

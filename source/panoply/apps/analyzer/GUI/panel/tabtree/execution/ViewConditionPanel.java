@@ -27,10 +27,12 @@ public class ViewConditionPanel extends TreePanel{
 		
 		switch (direction){
 		case SelectedEventPanel.DIRECTION_COMBO_BACKWARD:
-			conditionlst = anaevent.getHierachyDirectPreCondEventWrapperList();
+			HierachyAnalyzerConditionWrapperList hierachywrapperlst = anaevent.getHierachyDirectPreCondEventWrapperList();
+			if (hierachywrapperlst!=null) conditionlst = hierachywrapperlst.getHighestLevelConditionWrapper();
 			break;
 		case SelectedEventPanel.DIRECTION_COMBO_FORWARD:
-			conditionlst = anaevent.getHierachyDirectPostCondEventWrapperList();
+			hierachywrapperlst = anaevent.getHierachyDirectPostCondEventWrapperList();
+			if (hierachywrapperlst!=null) conditionlst = hierachywrapperlst.getHighestLevelConditionWrapper();
 			break;
 		}
 		
@@ -44,9 +46,11 @@ public class ViewConditionPanel extends TreePanel{
 		topnode.setUserObject(new ToStringWrapper(anaevent.getDisplayTitle(), anaevent));		
 		treeModel.setRoot(topnode);
 		
-		for (int i=0; i<conditionlst.size(); i++){
-			DefaultMutableTreeNode childnode = createNode(conditionlst.get(i), treeModel);
-			treeModel.insertNodeInto(childnode, topnode, topnode.getChildCount());
+		if (conditionlst!=null){
+			for (int i=0; i<conditionlst.size(); i++){
+				DefaultMutableTreeNode childnode = createNode(conditionlst.get(i), treeModel);
+				treeModel.insertNodeInto(childnode, topnode, topnode.getChildCount());
+			}
 		}
 		
 		treeModel.reload();
