@@ -88,10 +88,10 @@ public class PolicyEngine
             String testing = SpherePrefs.getProperty("RunPolicyTests");
             if(testing != null && testing.equals("yes"))
             {
-                DatabaseGenerator dg = new DatabaseGenerator();
                 try{
+                    DatabaseGenerator dg = new DatabaseGenerator();
                     dg.runTests();
-                } catch(IOException ioe) {ioe.printStackTrace();}
+                } catch(Exception e) {e.printStackTrace();}
             }
         }
     }
@@ -4477,7 +4477,7 @@ public class PolicyEngine
     }
 
     // Return true is s1 dominates s2 (i.e. s1 is more general than s2) with identical variable names
-    synchronized Hashtable dominatesTerm(String s1, String s2, Hashtable substitutions)
+    public synchronized Hashtable dominatesTerm(String s1, String s2, Hashtable substitutions)
     {
         if(substitutions == null)
             substitutions = new Hashtable();
