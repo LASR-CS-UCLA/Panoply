@@ -15,11 +15,12 @@ public class VoteCoordinator extends Guest {
 	GuestPool pool = null;
 	
 	public VoteCoordinator(Guest g, GuestPool p) {
-		super(-1,0);
+		super(-1,0,p);
 		g.clearVCS();
 		g.setVCS(this);
 		g.setHasVCS(true);
 		coordinator = g;
+		currentRoom = g.currentRoom;
 		pool = p;
 		guests.add(g);
 		double maxScore = g.prefArtistVector.elementAt(0).getRating();
@@ -50,7 +51,8 @@ public class VoteCoordinator extends Guest {
 	}
 	
 	public void add(Guest g) {
-		
+		if (coordinator == null)
+			coordinator = g;
 		if(g.hasVCS()) {
 			g.clearVCS();
 			g.setVCS(this);
@@ -65,7 +67,25 @@ public class VoteCoordinator extends Guest {
 	}
 	
 	public void remove(Guest g) {
-		if(coordinator == g) System.err.println("Removing coordinator!");
+		if(coordinator == g){
+			// commented out because removing coordinator may happen.
+			// coordinator may switch rooms...in which case we promote a guest to a new coordinator
+			// if no other guests in VCS, it will get removed during GuestPool.runOneIter()
+			
+			//System.err.println("Removing coordinator!");
+			
+			if (guests.size() > 1){
+				// we need to find a new coordinator
+				for (Guest aGuest : guests)
+					if (aGuest.id != coordinator.id){
+						coordinator = aGuest;
+						break;
+					}
+			} else {
+				// no one left in VCS...
+				coordinator = null;
+			}
+		}
 		if(guests.contains(g)) guests.remove(g);
 	}
 	

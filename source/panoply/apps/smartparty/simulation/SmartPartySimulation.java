@@ -14,12 +14,14 @@ import panoply.utils.StatisticsException;
 
 public class SmartPartySimulation implements Runnable {
 	// static int MEDIAPOOLSIZE = 50; //number of songs at party
-	static int NUMGUESTS = 12;
+	static Integer NUMGUESTS = 12;
+	static Integer NUMROOMS = 1;
 	static int NUMGUESTSONGS = 20;
 	static int SONGLENGTH = 3;
 	static int PARTYLENGTH = 30; // number of songs in a party
 	static double DYNAMISM = 0;
-	static int ITERATIONS = 150;
+	//static int ITERATIONS = 150;	//original value for simulating.
+	static int ITERATIONS = 25;	//temporary for testing.
 	static double DYNINCR = 0.05;
 	static double DIBEGIN = 0.0;
 	static double MAXDI = 0.05;
@@ -35,6 +37,28 @@ public class SmartPartySimulation implements Runnable {
 	static int ROUNDROBIN = 5;
 	
 	static int PARTYMODE = VOTE;
+	
+	//the following are constants for mobility model choosing.
+	static final int NOMOVE = 0;	//users do not move once in a room.
+	static final int RANDOM = 1;	//users move randomly, without regard to music being played anywhere.
+	//the following 2 models utilize MEDIAHISTORYLENGTH and SATTHRESHOLD:
+	static final int THRESHOLDRANDOM = 2;	// guests move to random room
+	static final int THRESHOLDLEASTCROWDED = 3; // guests move to least crowded room
+	static final int THRESHOLDHIGHESTSAT = 4; // guests move to room with highest satisfaction in history (may stay in current room)
+	static final int THRESHOLDHIGHESTSATCOMMIT = 5; // guests move to room with highest average satisfaction in history that is not current room.
+	static final int THRESHOLDRANDOMPOPWEIGHTED = 6;	//next room chosen at random, but weighted by population in each room. less crowded -> more likely
+	
+	static int MEDIAHISTORYLENGTH = 5;	//remember satisfaction for last n songs in each room
+	static double SATTHRESHOLD = 2; 
+	static final boolean GIVEROOMACHANCE = false; 
+	/*
+	 * if average sat across last MEDIAHISTORYLENGTH songs drops 
+	 * below SATTHRESHOLD, the guest will seek out a new room
+	 * 
+	 * if GIVEROOMACHANCE, guest will wait in a room for MEDIAHISTORYLENGTH songs
+	 * before deciding if their average satisfaction is above SATTHRESHOLD 
+	 */
+	static int MOBILITYMODEL = THRESHOLDHIGHESTSAT; //determines mobility model to be used.
 	
 	static double HYBRIDWEIGHT = 0.0015;
 	static int NUMVOTES = 1;
@@ -101,7 +125,6 @@ public class SmartPartySimulation implements Runnable {
 	static double ARTISTCHANCE = 0.01; // raw chance of having an artist in
 	// isolation of other effects
 	static Hashtable<Double, Vector<Double>> gActiveRates = new Hashtable<Double, Vector<Double>>();
-	int numRooms;
 	int numGroups;
 	int occupiedGroupSlots = 0;
 	GuestPool guests;
@@ -133,6 +156,9 @@ public class SmartPartySimulation implements Runnable {
 	
 	Vector<Double>[] msgresults;
 	Vector<Double>[] lmsgresults;
+	
+	Vector<Double>[][] roompopresults;
+	Vector<Double>[] roomchangeresults;
 	public static final boolean USECLIENTFEEDBACK = true;
 
 	public SmartPartySimulation(int numberOfGuests, double dynamism) {
@@ -178,6 +204,11 @@ public class SmartPartySimulation implements Runnable {
 		
 		msgresults = new Vector[(int) (1 / DYNINCR)];
 		lmsgresults = new Vector[(int) (1 / DYNINCR)];
+		
+		roompopresults = new Vector[(int) (1 / DYNINCR)][NUMROOMS];
+		
+		roomchangeresults = new Vector[(int) (1 / DYNINCR)];
+		
 		for (int i = 0; i < 1 / DYNINCR; i++) {
 			aresults[i] = new Vector<Double>();
 			gcresults[i] = new Vector<Double>();
@@ -191,17 +222,32 @@ public class SmartPartySimulation implements Runnable {
 			
 			msgresults[i] = new Vector<Double>();
 			lmsgresults[i] = new Vector<Double>();
+			
+			for (int room = 0; room < NUMROOMS; room++)
+				roompopresults[i][room] = new Vector<Double>();
+			
+			roomchangeresults[i] = new Vector<Double>();
 		}
 	}
 
 	public boolean initialize() {
-		numRooms = 1;
 		pool = new MediaPool();
 		//rng.setSeed(System.currentTimeMillis());
 		if(rng == null) {
 			rng = new Random();
 			rng.setSeed(100);
 		}
+		
+		if (roompopresults[0].length != NUMROOMS){
+			// NUMROOMS passed on command line was different from when smartpartysimulation was created
+			// updating
+			roompopresults = new Vector[(int) (1 / DYNINCR)][NUMROOMS];
+			for (int i = 0; i < 1 / DYNINCR; i++)
+				for (int room = 0; room < NUMROOMS; room++)
+					roompopresults[i][room] = new Vector<Double>();
+		}
+			
+		
 		try {
 			guests = new GuestPool(NUMGUESTS, pool);
 			// System.out.println("Song Overlap: " +
@@ -220,7 +266,7 @@ public class SmartPartySimulation implements Runnable {
 	public void run() {
 		Statistics vcsstats = new Statistics();
 		for (int numGuests = MINGUESTS; numGuests <= MAXGUESTS; numGuests += GUESTINCR) {
-			System.err.print(numGuests + " ");
+			System.err.print("Rooms=" + NUMROOMS + " Guests=" + numGuests + " ");
 			for (int dyn = (int) (DIBEGIN / DYNINCR); dyn < MAXDI / DYNINCR; dyn++) {
 				NUMGUESTS = numGuests;
 				DYNAMISM = dyn * DYNINCR;
@@ -244,6 +290,14 @@ public class SmartPartySimulation implements Runnable {
 				
 				Statistics msgStats = new Statistics();
 				Statistics lmsgStats = new Statistics();
+				
+				Statistics roomchangeStats = new Statistics();
+				
+				// track stats on populations of each room.
+				Statistics roomPopStats[] = new Statistics[NUMROOMS];
+				for (int room = 0; room < NUMROOMS; room++)
+					roomPopStats[room] = new Statistics();
+				
 				System.err.print(DYNAMISM + ":");
 				for (int j = 0; j < ITERATIONS; j++) {
 					System.err.print("Iter: " + j + "\n");
@@ -263,13 +317,16 @@ public class SmartPartySimulation implements Runnable {
 						guests.runOneIter(); // update preferences, dynamics
 						// select proxies
 						// voting should be handled here?
+						// guests move around here.
+						
 						while (!playedSong) {
-							MediaMetaData song = guests.pickSong();
+							Vector<MediaMetaData> songs = guests.pickSong();
 							// System.err.print("/");
 							// if(guests.isMediaAvailable(song)) {
-							System.out.println("Playing song " + song);
+							for (int ithRoom = 0; ithRoom < NUMROOMS; ithRoom++)
+								System.out.println("Playing song " + songs.elementAt(ithRoom) + " in room " + ithRoom);
 							// Media available
-							guests.playSong(song);
+							guests.playSong(songs);
 							System.out.println("GC: "  + guests.getInstantRatingGC());
 							gciStats.add(guests.getInstantRatingGC());
 							playedSong = true;
@@ -308,6 +365,12 @@ public class SmartPartySimulation implements Runnable {
 						// +","+dyn*DYNINCR+","+j+","+guests.getRatingInfo().average());
 						msgStats.add(guests.getMaxMessageCount());
 						lmsgStats.add(guests.getLocMessageCount());
+						
+						int roomChangeSum = 0;
+						for (int i = 0; i < NUMGUESTS; i++)
+							roomChangeSum += guests.guests[i].numRoomChanges;
+						roomchangeStats.add(roomChangeSum / NUMGUESTS);
+						
 						// Record the GiniCoefficient
 						GiniCoefficient gc = new GiniCoefficient();
 						for (int i = 0; i < numGuests; i++) {
@@ -316,6 +379,10 @@ public class SmartPartySimulation implements Runnable {
 							gc.add(guests.getRatingInfo(i));
 						}
 						gcStats.add(gc.getCoef());
+						
+						for (int room = 0; room < NUMROOMS; room++){
+							roomPopStats[room].add(guests.roomPopStats[room].average());
+						}
 						
 						
 						vcsstats.add(guests.vcs.size());
@@ -358,6 +425,14 @@ public class SmartPartySimulation implements Runnable {
 					gciiqdresults[dyn].add(gciStats.twentyFifthQuartile());
 					msgresults[dyn].add(msgStats.median());
 					lmsgresults[dyn].add(lmsgStats.median());
+					
+					for (int room = 0; room < NUMROOMS; room++){
+						double k = roomPopStats[room].median();
+						roompopresults[dyn][room].add(k);
+					}
+					
+					roomchangeresults[dyn].add(roomchangeStats.average());
+					
 				} catch (StatisticsException se) {
 					se.printStackTrace();
 				}
@@ -375,10 +450,15 @@ public class SmartPartySimulation implements Runnable {
 			FileWriter gciw = new FileWriter(fileprefix + "-gci");
 			FileWriter msgw = new FileWriter(fileprefix + "-msgs");
 			FileWriter lmsgw = new FileWriter(fileprefix + "-lmsgs");
+			FileWriter roomw = new FileWriter(fileprefix + "-room-pop");
+			FileWriter roomcw = new FileWriter(fileprefix + "-room-changes");
+			FileWriter sumw = new FileWriter(fileprefix + "-summary");
+			
 			rw.write("#" + "Iterations: " + ITERATIONS + ", DynIncr: "
 					+ DYNINCR + ", MinGuests: " + MINGUESTS + ", MaxGuests: "
 					+ MAXGUESTS + ", GuestIncr: " + GUESTINCR
-					+ ", PartyLength: " + PARTYLENGTH + "\n");
+					+ ", PartyLength: " + PARTYLENGTH 
+					+ ", NumRooms: " + NUMROOMS + "\n");
 			rw.write("# Proxying on: " + PROXYINGON + " Decay Rate: "
 					+ Guest.PREFDECAYRATE + " UseArtistInfo: " + USEARTISTINFO
 					+ "\n");
@@ -398,7 +478,10 @@ public class SmartPartySimulation implements Runnable {
 				
 				msgw.write(i * DYNINCR + " ");
 				lmsgw.write(i * DYNINCR + " ");
+				roomw.write(i * DYNINCR + " ");
+				roomcw.write(i * DYNINCR + " ");
 				for (int c = 0; c < aresults[i].size(); c++) {
+					
 					aw.write(aresults[i].elementAt(c) + " ");
 					rw.write(rresults[i].elementAt(c) + " "
 							+ rresultssd[i].elementAt(c));
@@ -417,6 +500,54 @@ public class SmartPartySimulation implements Runnable {
 							+ gciiqdresults[i].elementAt(c));
 					msgw.write(msgresults[i].elementAt(c) + " ");
 					lmsgw.write(lmsgresults[i].elementAt(c) + " ");
+					
+					// write out room population stats
+					double roomPopSum = 0;
+					for (int room = 0; room < NUMROOMS; room++)
+						roomPopSum += roompopresults[i][room].elementAt(c);
+					
+					roomw.write("\nAvg: " + roomPopSum/NUMROOMS + " ");
+					
+					for (int room = 0; room < NUMROOMS; room++){
+						roomw.write("\nRoom " + room + ": " + roompopresults[i][room].elementAt(c) + " ");	
+					}
+					
+					
+					roomcw.write(roomchangeresults[i].elementAt(c) + " ");
+					
+					// write out comma separated summary file.
+					String voteType;
+					if (PARTYMODE == VOTE) voteType = "Vote";
+					else if (PARTYMODE == TIERVOTE) voteType = "Tiervote";
+					else if (PARTYMODE == ROUNDROBIN) voteType = "RoundRobin";
+					else if (PARTYMODE == MAXSAT) voteType = "Maxsat";
+					else if (PARTYMODE == MAXFAIR) voteType = "Maxfair";
+					else if (PARTYMODE == MAXHYBRID) voteType = "Maxhybrid";
+					else voteType = "";
+					
+					String mobilityModelType = "";
+					if (MOBILITYMODEL == NOMOVE) mobilityModelType = "NOMOVE";
+					else if (MOBILITYMODEL == RANDOM) mobilityModelType = "RANDOM";
+					else if (MOBILITYMODEL == THRESHOLDRANDOM) mobilityModelType = "THRESHOLDRANDOM";
+					else if (MOBILITYMODEL == THRESHOLDLEASTCROWDED) mobilityModelType = "THRESHOLDLEASTCROWDED";
+					else if (MOBILITYMODEL == THRESHOLDHIGHESTSAT) mobilityModelType = "THRESHOLDHIGHESTSAT";
+					else if (MOBILITYMODEL == THRESHOLDHIGHESTSATCOMMIT) mobilityModelType = "THRESHOLDHIGHESTSATCOMMIT";
+					else if (MOBILITYMODEL == THRESHOLDRANDOMPOPWEIGHTED) mobilityModelType = "THRESHOLDRANDOMPOPWEIGHTED";
+					
+					sumw.write(NUMGUESTS.toString());
+					sumw.write(',');
+					sumw.write(NUMROOMS.toString());
+					sumw.write(',');
+					sumw.write(voteType + ',' + mobilityModelType + ','
+							+ SATTHRESHOLD + ',' + MEDIAHISTORYLENGTH + ',' + GIVEROOMACHANCE + ','
+							+ rresults[i].elementAt(c) + ',' + rresultssd[i].elementAt(c) + ','
+							+ gcresults[i].elementAt(c) + ',' + roomchangeresults[i].elementAt(c) + ','
+							+ roomPopSum / NUMROOMS);
+					
+					for (int room = 0; room < NUMROOMS; room++)
+						sumw.write(',' + roompopresults[i][room].elementAt(c).toString());	
+					// end summary writing
+					
 				}
 				aw.write("\n");
 				rw.write("\n");
@@ -429,6 +560,9 @@ public class SmartPartySimulation implements Runnable {
 				gciw.write("\n");
 				msgw.write("\n");
 				lmsgw.write("\n");
+				roomw.write("\n");
+				roomcw.write("\n");
+				sumw.write("\n");
 			}
 			aw.close();
 			rw.close();
@@ -441,6 +575,9 @@ public class SmartPartySimulation implements Runnable {
 			gciw.close();
 			msgw.close();
 			lmsgw.close();
+			roomw.close();
+			roomcw.close();
+			sumw.close();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
@@ -472,15 +609,28 @@ public class SmartPartySimulation implements Runnable {
 			SmartPartySimulation.MAXGUESTS = Integer.parseInt(args[2]);
 		}
 		if (args.length > 3) {
-			SmartPartySimulation.GOVERLAP = Double.parseDouble(args[3]);
-			SmartPartySimulation.IGOVERLAP = Double.parseDouble(args[4]);
+			SmartPartySimulation.NUMROOMS = Integer.parseInt(args[3]);
+		}
+		if (args.length > 4) {
+			SmartPartySimulation.MOBILITYMODEL = Integer.parseInt(args[4]);
 		}
 		if (args.length > 5) {
-			SmartPartySimulation.PREFERENCESHAPE = Integer.parseInt(args[5]);
+			SmartPartySimulation.MEDIAHISTORYLENGTH = Integer.parseInt(args[5]);
 		}
 		if (args.length > 6) {
-			SmartPartySimulation.ATTRACTTHRESHOLD = Double.parseDouble(args[6]);
+			SmartPartySimulation.SATTHRESHOLD = Double.parseDouble(args[6]);
 		}
+		if (args.length > 7) {
+			SmartPartySimulation.ATTRACTTHRESHOLD = Double.parseDouble(args[7]);
+		}
+		if (args.length > 8) {
+			SmartPartySimulation.GOVERLAP = Double.parseDouble(args[8]);
+			SmartPartySimulation.IGOVERLAP = Double.parseDouble(args[9]);
+		}
+		if (args.length > 10) {
+			SmartPartySimulation.PREFERENCESHAPE = Integer.parseInt(args[10]);
+		}
+
 		new Thread(sps).start();
 	}
 }

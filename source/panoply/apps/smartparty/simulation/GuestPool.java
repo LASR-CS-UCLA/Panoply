@@ -3,6 +3,7 @@ package panoply.apps.smartparty.simulation;
 import java.io.BufferedReader;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
@@ -20,7 +21,12 @@ public class GuestPool implements Runnable {
 	int numGuests;
 	Guest []guests;
 	MediaPool pool;
-	SortedVector<RatedContent> communalPrefs;
+	Vector<SortedVector<RatedContent>> communalPrefs;
+		//communalPrefs is a vector of sorted vectors, one for each room.
+		//so, communalPrefs.elementAt(i) is the pref vector for room i.
+		//and, communalPrefs.elementAt(i).elementAt(0) is the top choice for room i.
+	static int[] roomPopulation = new int[SmartPartySimulation.NUMROOMS];
+		//roomPopulation[i] contains the number of guests who are in room i
 	static Random rng = null;
 	int currRound = 0;
 	int maxRounds = 0;
@@ -30,25 +36,35 @@ public class GuestPool implements Runnable {
 	double songCount = 0;
 	double availCount = 0;
 	Statistics availStats;
-	Vector<VoteCoordinator> vcs = new Vector<VoteCoordinator>();
+	Vector<Vector<VoteCoordinator>> vcs = new Vector<Vector<VoteCoordinator>>();
 	static ArrayList<GuestProfile> guestList = null;
 	static int entriesInDb = 0;
 	int locMessageCount = 0;
 	ArtificialGuestProfiles agp = null;
 	Vector<Double> satisfaction = new Vector<Double>();
 	static int iter = 0;
-	static int rrNextGuest = 0;
+	static int[] rrNextGuest = new int[SmartPartySimulation.NUMROOMS];
+		//array of indices showing who was the last person to select a song in each room (in round robin selection)
+	Statistics roomPopStats[];	// keep history of room populations for getting stats for this iteration of the party
 	public GuestPool(int numGuests,MediaPool mpool) throws GuestException {
 		this.numGuests = numGuests;
 		this.pool = mpool;
+		
+		// initialize the VoteCoordinator vectors for each room.
+		for (int i = 0; i < SmartPartySimulation.NUMROOMS; i++)
+			this.vcs.add(new Vector<VoteCoordinator>());
+		
+		this.roomPopStats = new Statistics[SmartPartySimulation.NUMROOMS]; 
+		for (int room = 0; room < SmartPartySimulation.NUMROOMS; room++)
+			this.roomPopStats[room] = new Statistics();
 		
 		songCount = 0;
 		availCount = 0;
 		availStats = new Statistics();
 		
 		
-			rng = new Random();
-			rng.setSeed(100+iter++);
+		rng = new Random();
+		rng.setSeed(100+iter++);
 		
 
 		maxRounds = (int) Math.ceil(1/SmartPartySimulation.DYNAMISM);
@@ -57,10 +73,22 @@ public class GuestPool implements Runnable {
 		// create Guest Profiles (from data, or artifical profiling)
 		loadGuests();
 		
+		
 		guests = new Guest[numGuests];
-			for(int i = 0; i<numGuests;i++) {
+		for (int i = 0; i < numGuests; i++)
+			guests[i] = new Guest(i, SmartPartySimulation.NUMGUESTSONGS, this);
+		
+		/*
+		//we want to distribute guests among available rooms...
+		int room = 0;
+		for(int i = 0; i<numGuests;i++) {
 			guests[i] = new Guest(i,SmartPartySimulation.NUMGUESTSONGS);
+			
+			guests[i].currentRoom = room++;
+			if (room >= SmartPartySimulation.NUMROOMS) room = 0;
 		}
+		*/
+		
 		
 		if(SmartPartySimulation.STATICSLEEPRATE)
 			createStaticProfile(guests,SmartPartySimulation.DYNAMISM);
@@ -251,317 +279,378 @@ public class GuestPool implements Runnable {
 			
 		}
 	}
-
+	/* initializeCommunalPrefs()
+	 * 		clears out communalPrefs.
+	 * 		called at the beginning of the updateCommunalPrefs* functions 
+	 */
+	void initializeCommunalPrefs() {
+		communalPrefs = new Vector<SortedVector<RatedContent>>(SmartPartySimulation.NUMROOMS);
+		for(int i=0; i<SmartPartySimulation.NUMROOMS; i++)
+			communalPrefs.add(new SortedVector<RatedContent>());
+	}
+	
 	void updateCommunalPrefsMaxHybrid() {
-		boolean guestRated = false;
-		communalPrefs = new SortedVector<RatedContent>();
+		initializeCommunalPrefs();
+		for (int room = 0; room < SmartPartySimulation.NUMROOMS; room++){
+			if (roomPopulation[room] == 0) continue; //skip rooms that are empty
 		
-		MediaMetaData winner = null;
-		double bestScore = -1;
-		for(MediaMetaData mmd : pool.mediaMetaData) {
-			guestRated = false;
-			double rating = 0;
-			double ratingSum = 0;
-			boolean skip = true;
-			for(Guest g: guests) {
-				RatedContent test = g.getRatedContent(mmd);
-				if(test!=null && test.getRating()>=2) {
-					if(winner==null) winner=mmd;
-					skip = false;
-					break;
-				}
-			}
-			if(skip) continue;
-			GiniCoefficient gc = new GiniCoefficient();
-			for( Guest g : guests) {
-				
-				if(g.isActive()) {
-					RatedContent rc = g.getRatedContent(mmd);
-					if(rc!=null){ // if guest has rated this content
-						rating = rc.getRating();
-						ratingSum+=rating;
-						
-						gc.add(g.getTotalRating()+rating);
-						// rating += rc.getRating() > 0 ? 1 : (rc.getRating() ==
-						// 0 ? 0 : -1);
-						// rating += rc.getRating() > 4 ? 2 : rc.getRating() > 3
-						// ? 1 : 0;
-						// rating += rc.getRating() <3 ? -1 : 0;
-					} else {
-						rc = g.getArtistRating(mmd);
-						if(rc!=null) {
-							rating = rc.getRating();
-							ratingSum += rating;
-							gc.add(g.getTotalRating()+rating);
-						}
-						else
-							gc.add(g.getTotalRating());
-					}
-						
-				} else {
-					System.out.println("Discounting inactive guest");
-				}
-			}
-				try {
-				double tempScore = (1+SmartPartySimulation.HYBRIDWEIGHT*ratingSum)*(1.0-gc.getCoef());
-				
-				if(tempScore>bestScore) {
-					// System.out.println(tempScore + "," + gc.average() + "," +
-					// gc.sum() + "," + gc.samples() + "," + gc.getCoef());
-					winner = mmd;
-					bestScore = tempScore;
-				}
-				} catch (StatisticsException se) {se.printStackTrace(); }
+			boolean guestRated = false;
+			SortedVector<RatedContent> roomPrefs = new SortedVector<RatedContent>();
 			
+			MediaMetaData winner = null;
+			double bestScore = -1;
+			for(MediaMetaData mmd : pool.mediaMetaData) {
+				guestRated = false;
+				double rating = 0;
+				double ratingSum = 0;
+				boolean skip = true;
+				for(Guest g: guests) {
+					RatedContent test = g.getRatedContent(mmd);
+					if(test!=null && test.getRating()>=2) {
+						if(winner==null) winner=mmd;
+						skip = false;
+						break;
+					}
+				}
+				if(skip) continue;
+				GiniCoefficient gc = new GiniCoefficient();
+				for( Guest g : guests) {
+					
+					if(g.isActive()) {
+						RatedContent rc = g.getRatedContent(mmd);
+						if(rc!=null){ // if guest has rated this content
+							rating = rc.getRating();
+							ratingSum+=rating;
+							
+							gc.add(g.getTotalRating()+rating);
+							// rating += rc.getRating() > 0 ? 1 : (rc.getRating() ==
+							// 0 ? 0 : -1);
+							// rating += rc.getRating() > 4 ? 2 : rc.getRating() > 3
+							// ? 1 : 0;
+							// rating += rc.getRating() <3 ? -1 : 0;
+						} else {
+							rc = g.getArtistRating(mmd);
+							if(rc!=null) {
+								rating = rc.getRating();
+								ratingSum += rating;
+								gc.add(g.getTotalRating()+rating);
+							}
+							else
+								gc.add(g.getTotalRating());
+						}
+							
+					} else {
+						System.out.println("Discounting inactive guest");
+					}
+				}
+					try {
+					double tempScore = (1+SmartPartySimulation.HYBRIDWEIGHT*ratingSum)*(1.0-gc.getCoef());
+					
+					if(tempScore>bestScore) {
+						// System.out.println(tempScore + "," + gc.average() + "," +
+						// gc.sum() + "," + gc.samples() + "," + gc.getCoef());
+						winner = mmd;
+						bestScore = tempScore;
+					}
+					} catch (StatisticsException se) {se.printStackTrace(); }
+				
+			}
+			// System.out.println("Best GC: " + bestScore);
+				if(winner!=null)
+					roomPrefs.add(new RatedContent(winner.getFilename(),bestScore));
+				
+				communalPrefs.set(room, roomPrefs);
 		}
-		// System.out.println("Best GC: " + bestScore);
-			if(winner!=null)
-				communalPrefs.add(new RatedContent(winner.getFilename(),bestScore));
 	}
 
 	
 	void updateCommunalPrefsMaxFair() {
-		boolean guestRated = false;
-		communalPrefs = new SortedVector<RatedContent>();
+		initializeCommunalPrefs();
 		
-		MediaMetaData winner = null;
-		double bestScore = 1000;
-		for(MediaMetaData mmd : pool.mediaMetaData) {
-			guestRated = false;
-			double rating = 0;
-			boolean skip = true;
-			for(Guest g: guests) {
-				RatedContent test = g.getRatedContent(mmd);
-				// if(test!=null &&
-				// test.getRating()>=g.prefVector.elementAt(0).getRating()) {
-				if(test!=null && test.getRating()>=2) {
-					if(winner==null) winner=mmd;
-					skip = false;
-					break;
-				}
-			}
-			if(skip) continue;
-			GiniCoefficient gc = new GiniCoefficient();
-			for( Guest g : guests) {
-				
-				if(g.isActive()) {
-					RatedContent rc = g.getRatedContent(mmd);
-					if(rc!=null){ // if guest has rated this content
-						rating = rc.getRating();
-						
-						
-						gc.add(g.getTotalRating()+rating);
-						// rating += rc.getRating() > 0 ? 1 : (rc.getRating() ==
-						// 0 ? 0 : -1);
-						// rating += rc.getRating() > 4 ? 2 : rc.getRating() > 3
-						// ? 1 : 0;
-						// rating += rc.getRating() <3 ? -1 : 0;
-					} else {
-						rc = g.getArtistRating(mmd);
-						if(rc!=null) {
-							rating = rc.getRating();
-							gc.add(g.getTotalRating()+rating);
-						}
-						else
-							gc.add(g.getTotalRating());
-					}
-						
-				} else {
-					System.out.println("Discounting inactive guest");
-				}
-			}
-				try {
-				double tempScore = gc.getCoef();
-		// System.out.println(tempScore + "," + gc.average() + "," + gc.sum() +
-		// "," + gc.samples());
-				if(tempScore<bestScore) {
-					winner = mmd;
-					bestScore = tempScore;
-				}
-				} catch (StatisticsException se) {se.printStackTrace(); }
+		for (int room = 0; room < SmartPartySimulation.NUMROOMS; room++){
+			if (roomPopulation[room] == 0) continue; //skip rooms that are empty
 			
+			boolean guestRated = false;
+			SortedVector<RatedContent> roomPrefs = new SortedVector<RatedContent>();
+			
+			MediaMetaData winner = null;
+			double bestScore = 1000;
+			for(MediaMetaData mmd : pool.mediaMetaData) {
+				guestRated = false;
+				double rating = 0;
+				boolean skip = true;
+				for(Guest g: guests) {
+					RatedContent test = g.getRatedContent(mmd);
+					// if(test!=null &&
+					// test.getRating()>=g.prefVector.elementAt(0).getRating()) {
+					if(test!=null && test.getRating()>=2) {
+						if(winner==null) winner=mmd;
+						skip = false;
+						break;
+					}
+				}
+				if(skip) continue;
+				GiniCoefficient gc = new GiniCoefficient();
+				for( Guest g : guests) {
+					if (g.currentRoom != room) continue; //only guests in this room contribute
+					
+					if(g.isActive()) {
+						RatedContent rc = g.getRatedContent(mmd);
+						if(rc!=null){ // if guest has rated this content
+							rating = rc.getRating();
+							
+							
+							gc.add(g.getTotalRating()+rating);
+							// rating += rc.getRating() > 0 ? 1 : (rc.getRating() ==
+							// 0 ? 0 : -1);
+							// rating += rc.getRating() > 4 ? 2 : rc.getRating() > 3
+							// ? 1 : 0;
+							// rating += rc.getRating() <3 ? -1 : 0;
+						} else {
+							rc = g.getArtistRating(mmd);
+							if(rc!=null) {
+								rating = rc.getRating();
+								gc.add(g.getTotalRating()+rating);
+							}
+							else
+								gc.add(g.getTotalRating());
+						}
+							
+					} else {
+						System.out.println("Discounting inactive guest");
+					}
+				}
+					try {
+					double tempScore = gc.getCoef();
+			// System.out.println(tempScore + "," + gc.average() + "," + gc.sum() +
+			// "," + gc.samples());
+					if(tempScore<bestScore) {
+						winner = mmd;
+						bestScore = tempScore;
+					}
+					} catch (StatisticsException se) {se.printStackTrace(); }
+				
+			}
+			// System.out.println("Best GC: " + bestScore);
+				if(winner!=null)
+					roomPrefs.add(new RatedContent(winner.getFilename(),bestScore));
+			
+			communalPrefs.set(room, roomPrefs);
 		}
-		// System.out.println("Best GC: " + bestScore);
-			if(winner!=null)
-				communalPrefs.add(new RatedContent(winner.getFilename(),bestScore));
 	}
 	
 	void updateCommunalPrefs() {
-		boolean guestRated = false;
-		communalPrefs = new SortedVector<RatedContent>();
-		for(MediaMetaData mmd : pool.mediaMetaData) {
-			guestRated = false;
-			double rating = 0;
-			for( Guest g : guests) {
-				if(g.isActive()) {
-					RatedContent rc = g.getRatedContent(mmd);
-					if(rc!=null){ // if guest has rated this content
-						rating += rc.getRating();
-						guestRated = true;
-						// rating += rc.getRating() > 0 ? 1 : (rc.getRating() ==
-						// 0 ? 0 : -1);
-						// rating += rc.getRating() > 4 ? 2 : rc.getRating() > 3
-						// ? 1 : 0;
-						// rating += rc.getRating() <3 ? -1 : 0;
-					} else {
-						rc = g.getArtistRating(mmd);
-						if(rc!=null) {
+		initializeCommunalPrefs();
+		
+		for (int room = 0; room < SmartPartySimulation.NUMROOMS; room++){
+			if (roomPopulation[room] == 0) continue; //skip room if room is empty.
+			
+			boolean guestRated = false;
+			SortedVector<RatedContent> roomPrefs = new SortedVector<RatedContent>();
+			for(MediaMetaData mmd : pool.mediaMetaData) {
+				guestRated = false;
+				double rating = 0;
+				for( Guest g : guests) {
+					if (g.currentRoom != room) continue; //skip guest if not in current room
+					if(g.isActive()) {
+						RatedContent rc = g.getRatedContent(mmd);
+						if(rc!=null){ // if guest has rated this content
 							rating += rc.getRating();
 							guestRated = true;
+							// rating += rc.getRating() > 0 ? 1 : (rc.getRating() ==
+							// 0 ? 0 : -1);
+							// rating += rc.getRating() > 4 ? 2 : rc.getRating() > 3
+							// ? 1 : 0;
+							// rating += rc.getRating() <3 ? -1 : 0;
+						} else {
+							rc = g.getArtistRating(mmd);
+							if(rc!=null) {
+								rating += rc.getRating();
+								guestRated = true;
+							}
 						}
+							
+					} else {
+						// System.out.println("Discounting inactive guest");
 					}
-						
-				} else {
-					// System.out.println("Discounting inactive guest");
 				}
+				if(guestRated)
+					roomPrefs.add(new RatedContent(mmd.getFilename(),rating));
 			}
-			if(guestRated)
-				communalPrefs.add(new RatedContent(mmd.getFilename(),rating));
+			communalPrefs.set(room, roomPrefs);
 		}
 	}
 
 	void updateCommunalPrefsRoundRobin() {
-		communalPrefs = new SortedVector<RatedContent>();
-		Guest g = guests[rrNextGuest];
-		rrNextGuest++;
-		if(rrNextGuest==guests.length) rrNextGuest = 0;
-		communalPrefs.add(g.prefVector.elementAt(0));
+		initializeCommunalPrefs();
+		
+		for (int room = 0; room < SmartPartySimulation.NUMROOMS; room++){
+			if (roomPopulation[room] == 0) continue;	//no one in this room.
+			
+			// find the next guest to select a song for this room.
+			do {
+				rrNextGuest[room]++;
+				if (rrNextGuest[room] == guests.length) rrNextGuest[room] = 0;
+			} while (guests[rrNextGuest[room]].currentRoom != room);
+			
+			// add the next guest's favorite song to the rooms pref vector.
+			communalPrefs.elementAt(room).add(guests[rrNextGuest[room]].prefVector.elementAt(0));
+		}
 	}
 	
 	
 	
 	void updateCommunalPrefsVote(int numVotes) {
-		communalPrefs = new SortedVector<RatedContent>();
-		Hashtable<RatedContent,Integer> ratings = new Hashtable<RatedContent,Integer>(); 	
-		for( Guest g : guests) {
-			boolean voted = false;
-			if(g.isActive()) {
-				// System.out.println("Guest " + g.id + " is active.");
-				if(g.hasVCS()) {
-					System.out.println("Valid bands for guest " + g.id);
-					for(int l=0;l<g.vcs.goals.size();l++)
-						System.out.println("	"+g.vcs.goals.elementAt(l));	
-				}
-				locMessageCount++;
-				for(int i = 0; i<numVotes; i++) {
-					RatedContent r = null;
-					g.prefVector = refreshSortedVector(g.prefVector);
-					for(int j = 0; j<g.prefVector.size();j++) {
-							r = g.prefVector.elementAt(j);
-							System.out.println("Guest " + g.id + " considering " + r);
-							if(!g.hasVCS()) break;
-							if(g.hasVCS() && g.vcs.contains(r.getName())) break;
-						}
-						if(g.hasVCS()) {
-							if(!g.vcs.contains(r.getName()) || r.getRating()<=0) {
-								// System.err.println("Guest " + g.id + " can't
-								// find compatible song to suggest");
-								r = null;
-							}
-						}
-						System.out.println("Guest " + g.id + " suggests " + r);
-						if(r!=null) {
-							g.incrementMessageCount();
-							voted = true;
-							Integer rating = ratings.get(r);
-							
-							if(rating!=null) {
-								// System.out.println("Entry in common");
-								rating+=(int) r.getRating();
-							}
-							else rating = new Integer((int) r.getRating());
-							ratings.put(r,rating);
-						}
-				}
-				if(voted) locMessageCount++;
-				voted = false;
-				if(SmartPartySimulation.PROXYINGON==1) {
-					Vector<Guest> proxied = g.getProxied();
-					for(Guest p : proxied) {
-						for(int i = 0; i < (SmartPartySimulation.PROXYCAP < numVotes ? SmartPartySimulation.PROXYCAP : numVotes); i++) {
-							RatedContent r = p.prefVector.elementAt(i);
-							Integer rating = ratings.get(r);
-							System.out.println("Proxy  suggests " + r);
-							if(rating!=null) {
-								voted = true;
-								g.incrementMessageCount();
-								
-								// System.out.println("Entry in common");
-								rating+=(int) r.getRating();
-							}
-							else rating = new Integer((int) r.getRating());
-							ratings.put(r,rating);
-						}
-					}
-					
-				}
-			} else {
-					// System.out.println("Discounting inactive guest");
-			}
-		}
+		initializeCommunalPrefs();
+		
+		for (int room = 0; room < SmartPartySimulation.NUMROOMS; room++){
 			
-		for(RatedContent rc : ratings.keySet()) {
-			MediaMetaData mmd = pool.getContentDescriptor(rc.getName());
-			communalPrefs.add(new RatedContent(mmd.getFilename(),ratings.get(rc)));
-		}
-	
-	// while(communalPrefs.size()>1)
-		int lastsize = 0;
-		boolean prune = false;
-		while(communalPrefs.size()>1) {
-			if(communalPrefs.size() == lastsize) {
-				prune = true;  
-			} else {
-				lastsize = communalPrefs.size();
-				prune = false;
+			if (roomPopulation[room] == 0) continue; // don't take a vote if no one is in the room.
+			
+			Hashtable<RatedContent,Integer> ratings = new Hashtable<RatedContent,Integer>(); 	
+			for( Guest g : guests) {
+				if (g.currentRoom != room) continue; //guests only vote in room they're in.
+				
+				boolean voted = false;
+				if(g.isActive()) {
+					// System.out.println("Guest " + g.id + " is active.");
+					if(g.hasVCS()) {
+						System.out.println("Valid bands for guest " + g.id + " in room " + g.currentRoom);
+						for(int l=0;l<g.vcs.goals.size();l++)
+							System.out.println("	"+g.vcs.goals.elementAt(l));	
+					}
+					locMessageCount++;
+					for(int i = 0; i<numVotes; i++) {
+						RatedContent r = null;
+						g.prefVector = refreshSortedVector(g.prefVector);
+						for(int j = 0; j<g.prefVector.size();j++) {
+								r = g.prefVector.elementAt(j);
+								System.out.println("Guest " + g.id + " in room " + g.currentRoom + " considering " + r);
+								if(!g.hasVCS()) break;
+								if(g.hasVCS() && g.vcs.contains(r.getName())) break;
+							}
+							if(g.hasVCS()) {
+								if(!g.vcs.contains(r.getName()) || r.getRating()<=0) {
+									// System.err.println("Guest " + g.id + " can't
+									// find compatible song to suggest");
+									r = null;
+								}
+							}
+							System.out.println("Guest " + g.id + " suggests " + r);
+							if(r!=null) {
+								g.incrementMessageCount();
+								voted = true;
+								Integer rating = ratings.get(r);
+								
+								if(rating!=null) {
+									// System.out.println("Entry in common");
+									rating+=(int) r.getRating();
+								}
+								else rating = new Integer((int) r.getRating());
+								ratings.put(r,rating);
+							}
+					}
+					if(voted) locMessageCount++;
+					voted = false;
+					if(SmartPartySimulation.PROXYINGON==1) {
+						Vector<Guest> proxied = g.getProxied();
+						for(Guest p : proxied) {
+							for(int i = 0; i < (SmartPartySimulation.PROXYCAP < numVotes ? SmartPartySimulation.PROXYCAP : numVotes); i++) {
+								RatedContent r = p.prefVector.elementAt(i);
+								Integer rating = ratings.get(r);
+								System.out.println("Proxy  suggests " + r);
+								if(rating!=null) {
+									voted = true;
+									g.incrementMessageCount();
+									
+									// System.out.println("Entry in common");
+									rating+=(int) r.getRating();
+								}
+								else rating = new Integer((int) r.getRating());
+								ratings.put(r,rating);
+							}
+						}
+						
+					}
+				} else {
+						// System.out.println("Discounting inactive guest");
+				}
 			}
-			// System.out.println(communalPrefs.size() + " ");
-			communalPrefs = refreshSortedVector(communalPrefs);
-			communalPrefs = iterateVotes(prune);
+			SortedVector<RatedContent> roomPrefs = communalPrefs.elementAt(room);	
+			for(RatedContent rc : ratings.keySet()) {
+				MediaMetaData mmd = pool.getContentDescriptor(rc.getName());
+				roomPrefs.add(new RatedContent(mmd.getFilename(),ratings.get(rc)));
+			}
+			communalPrefs.set(room, roomPrefs);
+		
+		// while(communalPrefs.size()>1)
+			int lastsize = 0;
+			boolean prune = false;
+			while(communalPrefs.elementAt(room).size()>1) {
+				if(communalPrefs.elementAt(room).size() == lastsize) {
+					prune = true;  
+				} else {
+					lastsize = communalPrefs.elementAt(room).size();
+					prune = false;
+				}
+				// System.out.println(communalPrefs.size() + " ");
+				communalPrefs.set(room, refreshSortedVector(communalPrefs.elementAt(room)));
+				communalPrefs.set(room, iterateVotes(prune, room));
+			}
 		}
 	}
 	
 	void updateCommunalPrefsVoteTiered(int numVotes) {
-		communalPrefs = new SortedVector<RatedContent>();
-		SortedVector<RatedContent> candidates = new SortedVector<RatedContent>();
-		Hashtable<RatedContent,Integer> ratings = new Hashtable<RatedContent,Integer>(); 	
-		if(SmartPartySimulation.COORDINATEVOTE!=true) {
-			System.err.println("COORDINATEVOTE is not set!");
-			System.exit(1);
-		}
-		//iterate through VCSs
-		//get candidates
-		System.out.println("lmsgs--" + getLocMessageCount());
-		for(VoteCoordinator vc : vcs) {
-			locMessageCount++;
-			SortedVector<RatedContent> c = vc.getTierCandidates(numVotes);
-			locMessageCount++;
-			for(RatedContent rc : c)
-				candidates.add(rc);
-		}
+		initializeCommunalPrefs();
 		
-		//local elections 
-		for(VoteCoordinator vc : vcs) {
-			locMessageCount++;
-			SortedVector<RatedContent> r = vc.getTierVotes(candidates,numVotes);
-			locMessageCount++;
-			for(RatedContent rc : r)
-				ratings.put(rc,1);
-		}
-		
-		communalPrefs = new SortedVector<RatedContent>();
-		
-		for(RatedContent rc : ratings.keySet()) {
-			MediaMetaData mmd = pool.getContentDescriptor(rc.getName());
-			communalPrefs.add(new RatedContent(mmd.getFilename(),ratings.get(rc)));
-		}
+		for (int room = 0; room < SmartPartySimulation.NUMROOMS; room++){
 			
-		//Randomly pick a winner
-		communalPrefs.elementAt(Math.abs(rng.nextInt() % communalPrefs.size())).setRating(2);
+			if (roomPopulation[room] == 0) continue; // don't take a vote if no one is in the room.
+			
+			SortedVector<RatedContent> roomPrefs = new SortedVector<RatedContent>();
+			
+			SortedVector<RatedContent> candidates = new SortedVector<RatedContent>();
+			Hashtable<RatedContent,Integer> ratings = new Hashtable<RatedContent,Integer>(); 	
+			if(SmartPartySimulation.COORDINATEVOTE!=true) {
+				System.err.println("COORDINATEVOTE is not set!");
+				System.exit(1);
+			}
+			//iterate through VCSs
+			//get candidates
+			System.out.println("lmsgs--" + getLocMessageCount());
+			for(VoteCoordinator vc : vcs.elementAt(room)) {
+				locMessageCount++;
+				SortedVector<RatedContent> c = vc.getTierCandidates(numVotes);
+				locMessageCount++;
+				for(RatedContent rc : c)
+					candidates.add(rc);
+			}
+			
+			//local elections 
+			for(VoteCoordinator vc : vcs.elementAt(room)) {
+				locMessageCount++;
+				SortedVector<RatedContent> r = vc.getTierVotes(candidates,numVotes);
+				locMessageCount++;
+				for(RatedContent rc : r)
+					ratings.put(rc,1);
+			}
+			
+			roomPrefs = new SortedVector<RatedContent>();
+			
+			for(RatedContent rc : ratings.keySet()) {
+				MediaMetaData mmd = pool.getContentDescriptor(rc.getName());
+				roomPrefs.add(new RatedContent(mmd.getFilename(),ratings.get(rc)));
+			}
+				
+			//Randomly pick a winner
+			roomPrefs.elementAt(Math.abs(rng.nextInt() % roomPrefs.size())).setRating(2);
+			
+			communalPrefs.set(room, roomPrefs);
+		}
 	}
 	
-	public SortedVector<RatedContent> iterateVotes(boolean prune) {
-		double maxScore = communalPrefs.elementAt(0).getRating();
+	public SortedVector<RatedContent> iterateVotes(boolean prune, int room) {
+		double maxScore = communalPrefs.elementAt(room).elementAt(0).getRating();
 		// System.out.println("Max Score is : " + maxScore);
 		
 		SortedVector<RatedContent> newVotes = new SortedVector<RatedContent>();
@@ -570,14 +659,15 @@ public class GuestPool implements Runnable {
 		Hashtable<RatedContent,Double> ratings = new Hashtable<RatedContent,Double>(); 	
 		
 		for( Guest g : guests) {
+			if (g.currentRoom != room) continue;	//only guests in this room contribute.
 			boolean voted = false;
 			if(g.isActive()) {
 				locMessageCount++;
-				guestVote = g.getVotes(communalPrefs);
+				guestVote = g.getVotes(communalPrefs.elementAt(room));
 				for(int i = 0;i<guestVote.size();i++) {
 					RatedContent r = guestVote.elementAt(i);
 					Double rating = ratings.get(r);
-					System.out.println("Guest " + g.id + " vote : " + r.getName() + " is " + i + " (" + r.getRating()+")");
+					System.out.println("Guest " + g.id + " in room " + g.currentRoom + " vote : " + r.getName() + " is " + i + " (" + r.getRating()+")");
 					if(rating!=null) {
 						// System.out.println("Entry in common");
 						// System.out.println(guestVote.size());
@@ -591,7 +681,7 @@ public class GuestPool implements Runnable {
 					ratings.put(r,rating);
 				}
 				if(SmartPartySimulation.PROXYINGON==1) {
-					proxyVote = g.getProxyVotes(communalPrefs,guestVote);
+					proxyVote = g.getProxyVotes(communalPrefs.elementAt(room),guestVote);
 					for(int i = 0;i<proxyVote.size();i++) {
 						RatedContent r = proxyVote.elementAt(i);
 						Double rating = ratings.get(r);
@@ -669,7 +759,7 @@ public class GuestPool implements Runnable {
 		return dest;
 	}
 	
-	public MediaMetaData pickSong() {
+	public Vector<MediaMetaData> pickSong() {
 		/*
 		 * Vote if we're in that mode, otherwise just update the preference
 		 * vector
@@ -687,15 +777,27 @@ public class GuestPool implements Runnable {
 			updateCommunalPrefsVoteTiered(SmartPartySimulation.NUMVOTES);
 		else if(SmartPartySimulation.PARTYMODE == SmartPartySimulation.ROUNDROBIN) 
 			updateCommunalPrefsRoundRobin();
-		if(communalPrefs.size()==0) {
-			// System.out.println("No prefs here, can't pick a song");
-			return null;
-		}
-	
 		
-			RatedContent rc = communalPrefs.elementAt(0);
-			// System.out.println("Picked song " + rc);
-			return pool.getContentDescriptor(rc.getName()); 
+		
+		boolean oneRoomHasPreference = false;	// flag that is set true if one room has preference
+		for (Vector<RatedContent> roomPrefs : communalPrefs)
+			if(roomPrefs.size()!=0) oneRoomHasPreference = true; //found a room with a preference
+		if (!oneRoomHasPreference)
+				return null; //no room has a preference!
+	
+		Vector<MediaMetaData> songsPicked = new Vector<MediaMetaData>(SmartPartySimulation.NUMROOMS);
+		// in songsPicked, entry i is the song picked for room i
+		// songsPicked is returned at end of function
+		
+		for (int i = 0; i < SmartPartySimulation.NUMROOMS; i++){
+			// add the top choice of each room to songsPicked
+			if (communalPrefs.elementAt(i).size() != 0)
+				songsPicked.add(pool.getContentDescriptor(communalPrefs.elementAt(i).elementAt(0).getName()));
+			else
+				songsPicked.add(null);
+		}
+		
+		return songsPicked;
 	}
 	
 	public boolean isMediaAvailable(MediaMetaData song) {
@@ -717,7 +819,7 @@ public class GuestPool implements Runnable {
 		return false;
 	}
 	
-	public void playSong(MediaMetaData song) {
+	public void playSong(Vector<MediaMetaData> songs) {
 		
 		
 		double currentMinPow = 1000000;
@@ -735,17 +837,18 @@ public class GuestPool implements Runnable {
 		// the way
 		for(int i = 0; i<guests.length;i++) {
 			
-			int sat = guests[i].heardSong(song);
+			int sat = guests[i].heardSong(songs);
 			if(guests[i].hasVCS) guests[i].vcs.reportSatisfaction(sat);
 			else reportSatisfaction(sat);
 			}
 		}
 		
 		if(SmartPartySimulation.PARTYMODE == SmartPartySimulation.TIERVOTE) {
-			for(VoteCoordinator vc : vcs) {
-				locMessageCount++; //to advertise the song
-				locMessageCount+= 18; //heartbeats during the song
-			}
+			for(int room = 0; room < SmartPartySimulation.NUMROOMS; room++)
+				for(VoteCoordinator vc : vcs.elementAt(room)) {
+					locMessageCount++; //to advertise the song
+					locMessageCount+= 18; //heartbeats during the song
+				}
 			
 		} else {
 			for(int i = 0; i<guests.length;i++) {
@@ -873,6 +976,52 @@ public class GuestPool implements Runnable {
 			if(songCount == 0) songCount = pool.mediaCount.keySet().size();
 			synchronized(guests) {
 				if(++currRound>=maxRounds) currRound=0;
+					//reset room populations to be built during guest movement processing
+					roomPopulation = new int[SmartPartySimulation.NUMROOMS];
+					
+					//process guest movement.
+					for(int i=0; i < guests.length; i++){
+						int oldRoom = guests[i].currentRoom; //save the current room
+						int newRoom = guests[i].nextRoom(); // calculate and save the next room
+							
+						//update room population
+						roomPopulation[newRoom]++;
+						
+						if (oldRoom != newRoom){
+							// the guest moved to a new room
+							System.out.println("Guest " + i + " moves from room " + oldRoom + " to " + newRoom);
+							
+							
+							//we may need to disassociate from coordination group
+							if(SmartPartySimulation.COORDINATEVOTE && guests[i].hasVCS()) {
+								
+								// guest i is part of a vote coordination group
+								VoteCoordinator v = guests[i].vcs;
+								
+								guests[i].clearVCS();
+								guests[i].setHasVCS(false);
+
+								if (v.guests.size() == 0){
+									//no other members
+									//we can just destroy this vote coordination group
+									Vector<VoteCoordinator> roomVcs = vcs.elementAt(oldRoom);
+									roomVcs.remove(v);
+									vcs.set(oldRoom, roomVcs);
+								}
+							}
+						}
+						
+						if (guests[i].vcs != null && guests[i].currentRoom != guests[i].vcs.currentRoom)
+							System.err.println("GUEST NOT IN SAME ROOM AS COORDINATOR");
+					}
+					
+					//write out guest populations and save stats.
+					for(int room=0; room < SmartPartySimulation.NUMROOMS; room++) {
+						System.out.println("Room " + room + " contains " + roomPopulation[room] + " guests.");
+						roomPopStats[room].add(roomPopulation[room]);
+					}
+									
+					// randomly put guests to sleep based on sleepRate.
 					for(int i = 0; i<guests.length;i++) {
 						guests[i].resetProxy(); // reset proxy status
 						// if(rng.nextDouble()<SmartPartySimulation.DYNAMISM) {
@@ -880,6 +1029,36 @@ public class GuestPool implements Runnable {
 							guests[i].setActive(false);
 						} else guests[i].setActive(true);
 					}
+					
+					//check for rooms that are populated, but have no active guests
+					//pick a random guest in such a room 
+					//wake them up to be proxy later.
+					for (int room = 0; room < SmartPartySimulation.NUMROOMS; room++){
+						if (roomPopulation[room]==0) continue;	//empty rooms aren't a concern.
+						
+						boolean existsAnActiveGuest = false;
+						//look for an active guest in this room.
+						for (int g=0; g < guests.length; g++){
+							if (guests[g].currentRoom != room) continue;	//only want guests in this room
+							
+							if (guests[g].isActive){
+								existsAnActiveGuest = true;
+								break;
+							}
+						}
+						if (!existsAnActiveGuest){
+							int chosenGuest = rng.nextInt(roomPopulation[room]);	//number of guest in room
+							int chosenGuestIndex = 0; //number of guest in guests array...to be determined below.
+							do {
+								//	find next guest in this room
+								while (guests[chosenGuestIndex].currentRoom != room)
+									chosenGuestIndex++;	
+								chosenGuest--;
+							} while (chosenGuest >= 0);
+							// set the chosen guest active.
+							guests[chosenGuest].setActive(true);
+						}
+					}						
 					
 					/*
 					 * Coordination support
@@ -892,7 +1071,8 @@ public class GuestPool implements Runnable {
 						if(SmartPartySimulation.USECLIENTFEEDBACK) {
 							improveBasedOnFeedback();
 							if(SmartPartySimulation.COORDINATEVOTE) {
-								for(VoteCoordinator vc : vcs) {
+								for(int room = 0; room < SmartPartySimulation.NUMROOMS; room++)
+								for(VoteCoordinator vc : vcs.elementAt(room)) {
 									vc.improveBasedOnFeedback();
 								}
 							}
@@ -905,80 +1085,121 @@ public class GuestPool implements Runnable {
 					
 					
 					if(SmartPartySimulation.COORDINATEVOTE) {
-						if(vcs.size()==0) {
-							VoteCoordinator vc = new VoteCoordinator(guests[0], this);
-							vcs.add(vc);
-						}
-						
-						for(int j=0;j<vcs.size();j++) {
-							vcs.elementAt(j).coordinator.incrementMessageCount(); //Each VCS sent a beacon
-							//SENT BEACON TO WHOM? -- SmartPartyMaster?
-						}
-						
-						for(int i = 0; i<guests.length;i++) {
-							if(!(guests[i] instanceof VoteCoordinator)) {
-								double attract = -1000;
-								int vcsnum = -1;
-								//FIX VCS advertisement count
-								//need to record local messages received at S.P.S
-								for(int j = 0;j<vcs.size();j++) {
-									guests[i].incrementMessageCount(); //each guest receives a beacon for each VCS
-									
-									double tempattract = vcs.elementAt(j).calculateAttraction(guests[i]);
-									System.out.println("Guest " + i + " is attracted to VCS " + j + " with a " + tempattract);
-									if(tempattract>attract) {
-										attract = tempattract;
-										vcsnum = j;
-									}
-									
-									
+						for(int room=0; room < SmartPartySimulation.NUMROOMS; room++){
+							if (roomPopulation[room] == 0) continue; //skip empty rooms, they dont need vote coordination...
+							
+							
+							
+							// get rid of empty vote coordination groups.
+							if (vcs.elementAt(room).size() > 0)
+								for (int vc = 0; vc < vcs.elementAt(room).size(); vc++)
+									while(vc < vcs.elementAt(room).size() && vcs.elementAt(room).elementAt(vc).guests.size() == 0)
+										vcs.elementAt(room).remove(vc);
+							
+							
+							// find and report some errors...
+							// none of these should come up
+							for (VoteCoordinator v : vcs.elementAt(room)){
+								if (v.guests.size() == 0)
+									System.err.println("EMPTY VCS");
+								if (v.currentRoom != room)
+									System.err.println("VCS IN WRONG ROOM");
+								if (v.coordinator == null)
+									System.err.println("NULL COORDINATOR");
+								else if (v.coordinator.currentRoom != room){
+									System.err.println("COORDINATOR IN WRONG ROOM");
+									if (!v.guests.contains(v.coordinator))
+										System.err.println("COORDINATOR NOT MEMBER OF VCS");
 								}
-								guests[i].getAttractThreshold();
-								double attractThresh = SmartPartySimulation.ATTRACTTHRESHOLD;// guests[i].getAttractThreshold();
-								// if attraction greater than some threshold,
-								// add to VCS
-								System.out.println("Guest " + i + " attract thresh for VCS is: " + attractThresh);
-								if(attract>=attractThresh) {
-									if(!guests[i].hasVCS()) {
-										System.out.println("Guest " + i + " joining VCS " + vcsnum);
-										vcs.elementAt(vcsnum).add(guests[i]);
-										vcs.elementAt(vcsnum).coordinator.incrementMessageCount();
-										guests[i].incrementMessageCount();
-									} else 
-									if(guests[i].hasVCS() && attract>guests[i].getAttract()) {
-										System.err.println("Guest " + i + " changing affiliation to VCS" + vcsnum);
+								for (Guest aGuest : v.guests)
+									if (aGuest.currentRoom != room)
+										System.err.println("GUEST IN WRONG ROOM FOR VCS");
+							}
+							
+							if(vcs.elementAt(room).size()==0) {
+								//no VCS in this room
+								//choose first guest in this room to initiate one.
+								//per check above, room is guaranteed not empty.
+								int g = 0;
+								for (; g < guests.length; g++)
+									if (guests[g].currentRoom == room) break;
+								VoteCoordinator vc = new VoteCoordinator(guests[g], this);
+								vcs.elementAt(room).add(vc);
+							}
+							
+							for(int j=0;j<vcs.elementAt(room).size();j++) {
+								vcs.elementAt(room).elementAt(j).coordinator.incrementMessageCount(); //Each VCS sent a beacon
+								//SENT BEACON TO WHOM? -- SmartPartyMaster?
+							}
+							
+							for(int i = 0; i<guests.length;i++) {
+								if(guests[i].currentRoom != room) continue; //only guests in this room.
+								if(!(guests[i] instanceof VoteCoordinator)) {
+									double attract = -1000;
+									int vcsnum = -1;
+									//FIX VCS advertisement count
+									//need to record local messages received at S.P.S
+									for(int j = 0;j<vcs.elementAt(room).size();j++) {
+										guests[i].incrementMessageCount(); //each guest receives a beacon for each VCS
 										
-										vcs.elementAt(vcsnum).coordinator.incrementMessageCount();
-										guests[i].incrementMessageCount();
-										vcs.elementAt(vcsnum).add(guests[i]);
-									} 
-								} else {
-									// otherwise, create own VCS
-									System.out.println("Current Attract: " + guests[i].getAttract() + ", attract thresh: " +attractThresh);
-									if(guests[i].getAttract() <attractThresh) {
-										System.err.println("Guest " + i + " creating new VCS, old attract is " + guests[i].getAttract());
-										VoteCoordinator vc = new VoteCoordinator(guests[i], this);
-										vcs.add(vc);
+										double tempattract = vcs.elementAt(room).elementAt(j).calculateAttraction(guests[i]);
+										System.out.println("Guest " + i + " is attracted to VCS " + j + " with a " + tempattract);
+										if(tempattract>attract) {
+											attract = tempattract;
+											vcsnum = j;
+										}
+										
+										
 									}
-								}
-							}					
-						}
-						for(int k = 0;k<vcs.size();k++) {
-							if(vcs.elementAt(k).guests.size()==0) vcs.remove(k);
-							vcs.elementAt(k).resetNewGoals();
-						}
-					
+									guests[i].getAttractThreshold();
+									double attractThresh = SmartPartySimulation.ATTRACTTHRESHOLD;// guests[i].getAttractThreshold();
+									// if attraction greater than some threshold,
+									// add to VCS
+									System.out.println("Guest " + i + " attract thresh for VCS is: " + attractThresh);
+									if(attract>=attractThresh) {
+										if(!guests[i].hasVCS()) {
+											System.out.println("Guest " + i + " joining VCS " + vcsnum);
+											vcs.elementAt(room).elementAt(vcsnum).add(guests[i]);
+											vcs.elementAt(room).elementAt(vcsnum).coordinator.incrementMessageCount();
+											guests[i].incrementMessageCount();
+										} else 
+										if(guests[i].hasVCS() && attract>guests[i].getAttract()) {
+											System.err.println("Guest " + i + " changing affiliation to VCS" + vcsnum);
+											
+											vcs.elementAt(room).elementAt(vcsnum).coordinator.incrementMessageCount();
+											guests[i].incrementMessageCount();
+											vcs.elementAt(room).elementAt(vcsnum).add(guests[i]);
+										} 
+									} else {
+										// otherwise, create own VCS
+										System.out.println("Current Attract: " + guests[i].getAttract() + ", attract thresh: " +attractThresh);
+										if(guests[i].getAttract() <attractThresh) {
+											System.err.println("Guest " + i + " creating new VCS, old attract is " + guests[i].getAttract());
+											VoteCoordinator vc = new VoteCoordinator(guests[i], this);
+											vcs.elementAt(room).add(vc);
+										}
+									}
+								}					
+							}
+							
+							
+							for(int k = 0;k<vcs.elementAt(room).size();k++) {
+								if(vcs.elementAt(room).elementAt(k).guests.size()==0) vcs.elementAt(room).remove(k);
+								else vcs.elementAt(room).elementAt(k).resetNewGoals();
+							}
 						
-						
-						for(int l=0;l<guests.length;l++) {
-							//if(rng.nextDouble()<0.50) 
+							
+							
+							for(int l=0;l<guests.length;l++) {
+								//if(rng.nextDouble()<0.50) 
+								if(guests[l].currentRoom != room) continue; //only guests in this room improve goals. 
 								guests[l].improveVCSGoals();
-						}
-						
-						
+							}
+							
+						} 
 					} // end of vote coordination block
-					
 					/* Iterate through inactive nodes */
+					 
 					for(int i = 0; i<guests.length;i++) {
 						if(!guests[i].isActive()) {
 							int bestguest = -1;
@@ -988,9 +1209,13 @@ public class GuestPool implements Runnable {
 							/*
 							 * Each inactive node picks an active node to proxy
 							 * for it.
+							 * 
+							 * proxy should be in same room as inactive node.
 							 */
 							do {
 								for(int j = 0; j<guests.length;j++) {
+									if (guests[j].currentRoom != guests[i].currentRoom) continue;	//skip guests not in same room.
+									
 									double tempscore;
 									if(guests[j].isActive()) {
 										if(ignorelist.contains(new Integer(j))) continue;
@@ -1012,9 +1237,10 @@ public class GuestPool implements Runnable {
 									// guests[bestguest].id + " with score " +
 									// bestguestscore);
 									if(bestguest!=-1) {
-									hasproxy = guests[bestguest].requestProxy(guests[i]);
-									if(!hasproxy) ignorelist.add(bestguest);
-									} else hasproxy = true; // can't find
+										hasproxy = guests[bestguest].requestProxy(guests[i]);
+										if(!hasproxy) ignorelist.add(bestguest);
+									} else 
+										hasproxy = true; // can't find
 															// anyone, exit loop
 								
 							} while(!hasproxy);
@@ -1032,7 +1258,11 @@ public class GuestPool implements Runnable {
 				availStats.add(availCount);
 				availCount = 0;
 			}
-		
+			
+			// calculate room populations
+			roomPopulation = new int[SmartPartySimulation.NUMROOMS];
+			for (int i = 0; i < SmartPartySimulation.NUMGUESTS; i++)
+				roomPopulation[guests[i].currentRoom]++;
 		
 	}
 	
@@ -1043,10 +1273,12 @@ public class GuestPool implements Runnable {
 
 	int getVCSScore(String artist) {
 		int result = 0;
-		for(int i = 0; i<vcs.size();i++) {
-			VoteCoordinator v = vcs.elementAt(i);
-			if(v.goals.contains(artist)) result+=v.guests.size()/2;
-			
+		for(int room = 0; room < SmartPartySimulation.NUMROOMS; room++) {
+			for(int i = 0; i<vcs.size();i++) {
+				VoteCoordinator v = vcs.elementAt(room).elementAt(i);
+				if(v.goals.contains(artist)) result+=v.guests.size()/2;
+				
+			}
 		}
 		
 		return result;

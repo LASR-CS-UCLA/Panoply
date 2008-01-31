@@ -29,6 +29,9 @@ public class Guest  {
 	double lastRating = 0;
 	boolean hasVCS = false;
 	VoteCoordinator vcs = null;
+	GuestPool pool;
+	
+	MediaHistory history = null;
 	
 	int currpref = 0;
 	SortedVector<RatedContent> prefVector = new SortedVector<RatedContent>();
@@ -39,7 +42,7 @@ public class Guest  {
 	SortedVector<RatedContent> proxyArtistVector = new SortedVector<RatedContent>();
 	Hashtable<String,RatedContent> prefArtistHash = new Hashtable<String,RatedContent>();
 	
-	Room currentRoom;
+	int currentRoom;
 	boolean isActive = true;
 	public double sleepRate = 0.0;
 	public int sleepRounds = 0;
@@ -49,15 +52,18 @@ public class Guest  {
 	public static double maxmin = 1024;
 	Vector<Guest> proxied = new Vector<Guest>();
 	public int messageCount = 0;
+	public int numRoomChanges = 0;
 	Vector<Double> satHistory;
-	public Guest(int id, int numSongs) {
+	public Guest(int id, int numSongs, GuestPool p) {
 		this.id = id;
 		this.numsongs = numSongs;
 		//sleepRound = rng.nextInt();
 		songs = new Vector<MediaMetaData>();
 		totalRating = 0;
 		satHistory = new Vector<Double>();
-		
+		currentRoom = 0;
+		history = new MediaHistory(this); 
+		pool = p;
 	}
 
 	public int hashCode() {
@@ -211,6 +217,11 @@ public class Guest  {
 		}
 		return 0;
 	}
+	
+	public int getCurrentRoom() {
+		return currentRoom;
+	}
+	
 	public void assignPrefs(GuestProfile profile) {
 		prefVector = new SortedVector<RatedContent>();
 		for(RatedContent rc : profile.sortedContentVec) {
@@ -264,11 +275,11 @@ public class Guest  {
 		messageCount++;
 	}
 	
-	public int heardSong(MediaMetaData song) {
+	public int heardSong(Vector<MediaMetaData> songs) {
 		
 		incrementMessageCount();
 		
-		if(song == null) {
+		if(songs == null || songs.size() == 0) {
 			lastRating = 0;
 			//update prefs for all other songs
 			for(RatedContent rc : prefVector) {
@@ -282,26 +293,26 @@ public class Guest  {
 		//song isn't null, so record rating
 		
 		//update prefs for this song
-		RatedContent rce = getRatedContent(song);
+		RatedContent rce = getRatedContent(songs.elementAt(currentRoom));
 		double rating;
 		if(rce==null) {  
 			if(SmartPartySimulation.USEARTISTINFO == true)
-				rce = getArtistRating(song);
+				rce = getArtistRating(songs.elementAt(currentRoom));
 			if(rce!=null) { //we rated this artist, record the rating
 				 rating = rce.getPureRating();
-				System.out.println("Guest " + id + " received sat of " + rating);
+				System.out.println("Guest " + id + " in room " + currentRoom + " received sat of " + rating);
 				totalRating += rating;// > 0 ? 1 : (rating == 0 ? 0 : -1);*/
 				lastRating = rating;
 				//totalRating += rating > 0 ? 1 : 0;
 				//create entry for this song so we can decay it properly
-					RatedContent rc = new RatedContent(song.getFilename(),rating);
+					RatedContent rc = new RatedContent(songs.elementAt(currentRoom).getFilename(),rating);
 					rc.setDecay(Math.pow(GuestProfile.RATINGBASE,5)+PREFDECAYRATE);
 					prefVector.add(rc);
 			} else {
 				rating = 0;
 				lastRating = 0;
-				System.out.println("Guest " + id + " received sat of " + 0);
-				RatedContent rc = new RatedContent(song.getFilename(),0);
+				System.out.println("Guest " + id + " in room " + currentRoom + " received sat of " + 0);
+				RatedContent rc = new RatedContent(songs.elementAt(currentRoom).getFilename(),0);
 				rc.setDecay(Math.pow(GuestProfile.RATINGBASE,5)+PREFDECAYRATE);
 				prefVector.add(rc);
 			}
@@ -310,7 +321,7 @@ public class Guest  {
 		}
 		else {
 			rating = rce.getRating();
-			System.out.println("Guest " + id + " received sat of " + rating);
+			System.out.println("Guest " + id + " in room " + currentRoom + " received sat of " + rating);
 			totalRating += rating;// > 0 ? 1 : (rating == 0 ? 0 : -1);
 			lastRating = rating;
 			//totalRating += rating > 0 ? 1 : 0;
@@ -319,7 +330,7 @@ public class Guest  {
 		}
 		
 		if(SmartPartySimulation.USEARTISTINFO == true) {
-			RatedContent rca = getArtistRating(song);
+			RatedContent rca = getArtistRating(songs.elementAt(currentRoom));
 			if(rca!=null)
 				rca.setDecay(0.1);
 		}
@@ -331,6 +342,39 @@ public class Guest  {
 		}
 		
 		prefVector.reSort();
+		
+		// begin history recording
+		// calculate and record satisfaction for all rooms
+		Vector<Double> roomSats = new Vector<Double>();
+		// record satisfaction for songs in all rooms in history for movement decisions.
+		for (int room = 0; room < SmartPartySimulation.NUMROOMS; room++){
+			MediaMetaData song = songs.elementAt(room);
+			if (song == null){
+				// no song played in this room
+				// -1 indicates no song played in MediaHistory
+				roomSats.add(-1.0);
+				continue;
+			}
+			
+			// try and pull satisfaction rating for this song
+			RatedContent rc = getRatedContent(song);
+			double satisfaction;	//value to be stored in MediaHistory for the song last played in this room.
+			
+			if (rc == null){
+				// song not found
+				if(SmartPartySimulation.USEARTISTINFO == true)
+					// attempt to pull satisfaction rating based on artist.
+					rc = getArtistRating(song);
+				if (rc != null)
+					satisfaction = rc.getPureRating();
+				else satisfaction = 0;
+			}
+			else satisfaction = rc.getRating();	// we have a rating for this song.
+			
+			roomSats.add(satisfaction);
+		}
+		history.recordSatisfaction(roomSats, currentRoom);
+		// end history recording
 		
 		if(isActive) stayAwakeForSong(); //if we're active, discharge power
 		if(rating>0) 
@@ -571,6 +615,10 @@ public class Guest  {
 		return thresholds.elementAt(0);
 	}
 	
+	public int getNumRoomChanges(){
+		return numRoomChanges;
+	}
+	
 	public void improveVCSGoals() {
 		boolean loopedonce = false;
 		if(hasVCS()) {
@@ -636,7 +684,214 @@ public class Guest  {
 		}
 	}
 	
+	/*
+	 * this function chooses the room for the guest to be in next round
+	 * 
+	 * it delegates its function to a mobility model specific function
+	 * based on the value of SmartPartySimulation.MOBILITYMODEL
+	 * 
+	 * it takes no argument (since guest has all the data to decide its next move)
+	 * and returns the room the guest will be in for the next round.
+	 */
+	public int nextRoom(){
+		int nextRoom;
+		
+		switch(SmartPartySimulation.MOBILITYMODEL){
+			case SmartPartySimulation.RANDOM: nextRoom = nextRoomRandom(); break;
+			case SmartPartySimulation.NOMOVE: nextRoom = currentRoom; break;
+			case SmartPartySimulation.THRESHOLDRANDOM: nextRoom = nextRoomThresholdRandom(); break;
+			case SmartPartySimulation.THRESHOLDLEASTCROWDED: nextRoom = nextRoomThresholdLeastCrowded(); break;
+			case SmartPartySimulation.THRESHOLDHIGHESTSAT: nextRoom = nextRoomThresholdHighestSat(false); break;
+			case SmartPartySimulation.THRESHOLDHIGHESTSATCOMMIT: nextRoom = nextRoomThresholdHighestSat(true); break;
+			case SmartPartySimulation.THRESHOLDRANDOMPOPWEIGHTED: nextRoom = nextRoomRandomPopWeighted(); break;
+			default: nextRoom = currentRoom; break;
+		}
+		
+		if (currentRoom != nextRoom){
+			// clear history of heard songs
+			history.guestChangedRooms();
+			
+			// update number of room changes for this guest.
+			numRoomChanges++;
+		}
+	
+		//move to next room;
+		currentRoom = nextRoom;		
+		
+		//report the movement, in case caller is interested.
+		return nextRoom;
+	}
+	
+	int nextRoomRandom(){
+		// pick a room randomly...
+		return rng.nextInt(SmartPartySimulation.NUMROOMS);
+	}
+	
+	int nextRoomThresholdRandom() {
+		// decide movement based on if our average satisfaction with
+		// this room has dropped below a certain threshold
+		// threshold used is SmartPartySimulation.SATTHRESHOLD
+		// number of songs to average is SmartPartySimulation.MEDIAHISTORYLENGTH
+		
+		// if below threshold, pick new room from all rooms at random (including current room).
+		
+		if (SmartPartySimulation.GIVEROOMACHANCE && history.numSongsHeardHere() < SmartPartySimulation.MEDIAHISTORYLENGTH)
+			// we havent been in this room long enough to pass judgement
+			return currentRoom;
+		
+		if (history.averageSatisfactionInRoom(currentRoom) <= SmartPartySimulation.SATTHRESHOLD){
+			// average satisfaction is below SATTHRESHOLD, seek better room
+
+			// return random room
+			return rng.nextInt(SmartPartySimulation.NUMROOMS);
+		} else {
+			// we stay in current room. average satisfaction is above SATTHRESHOLD
+			return currentRoom;
+		}
+			
+		
+	}
+	int nextRoomThresholdLeastCrowded() {
+		// decide movement based on if our average satisfaction with
+		// this room has dropped below a certain threshold
+		// threshold used is SmartPartySimulation.SATTHRESHOLD
+		// number of songs to average is SmartPartySimulation.MEDIAHISTORYLENGTH
+		
+		if (SmartPartySimulation.GIVEROOMACHANCE && history.numSongsHeardHere() < SmartPartySimulation.MEDIAHISTORYLENGTH)
+			// we havent been in this room long enough to pass judgement
+			return currentRoom;
+		
+		if (history.averageSatisfactionInRoom(currentRoom) < SmartPartySimulation.SATTHRESHOLD){
+			// average satisfaction is below SATTHRESHOLD, seek better room
+			
+			// find lowest population
+			int minPopulation = pool.roomPopulation[0];
+			for (int room = 0; room < SmartPartySimulation.NUMROOMS; room++)
+				if (pool.roomPopulation[room] < minPopulation)
+					minPopulation = pool.roomPopulation[room];
+			
+			// pick at random if rooms have equivalent lowest populations
+			Vector<Integer> rooms = new Vector<Integer>();
+			for (int room = 0; room < SmartPartySimulation.NUMROOMS; room++)
+				if (pool.roomPopulation[room] == minPopulation)
+					rooms.add(room);
+			
+			// return a random room amongst the rooms with minPopulation guests.
+			return rooms.elementAt(rng.nextInt(rooms.size()));
+			
+		} else {
+			// we stay in current room. average satisfaction is above SATTHRESHOLD
+			return currentRoom;
+		}
+	}
+	
+	int nextRoomThresholdHighestSat(boolean commit) {
+		// decide movement based on if our average satisfaction with
+		// this room has dropped below a certain threshold
+		// threshold used is SmartPartySimulation.SATTHRESHOLD
+		// number of songs to average is SmartPartySimulation.MEDIAHISTORYLENGTH
+		
+		if (SmartPartySimulation.GIVEROOMACHANCE && history.numSongsHeardHere() < SmartPartySimulation.MEDIAHISTORYLENGTH)
+			// we havent been in this room long enough to pass judgement
+			return currentRoom;
+		
+		if (history.averageSatisfactionInRoom(currentRoom) < SmartPartySimulation.SATTHRESHOLD)
+			// average satisfaction is below SATTHRESHOLD, seek better room
+			
+			// find highest satisfaction
+			if (commit) // we are committed to moving to a new room, even if current room is highest satisfaction
+				// passing current room tells the selection function to exclude the current room.
+				return history.highestAvgSatRoom(currentRoom);
+		
+			else return history.highestAvgSatRoom();	// "nextRoom" may be same as current room.
+		else
+			// we stay in current room. average satisfaction is above SATTHRESHOLD
+			return currentRoom;
+		
+	}
+	
+	int roomPopMinusMe(int room){
+		// returns population of a room minus the guest asking
+		// useful to know how many people you're voting "against"
+		// used for room populations in THRESHOLDRANDOMPOPWEIGHTED model
+		
+		if (room == currentRoom)
+			return pool.roomPopulation[room] - 1;
+		else
+			return pool.roomPopulation[room];
+	}
+	
+	int nextRoomRandomPopWeighted(){
+		// decide movement based on if our average satisfaction with
+		// this room has dropped below a certain threshold
+		// threshold used is SmartPartySimulation.SATTHRESHOLD
+		// number of songs to average is SmartPartySimulation.MEDIAHISTORYLENGTH
+		// room populations do not include this guest
+		// we want to know how many people we're voting against
+		// a room where we are alone means lots of our favorite songs are playing
+		//
+		// next room chosen at random
+		// however, more weight is given to rooms wtih lower population
+		// weight for room is (NUMGUESTS/roomPopulation[room])^3
+		// normalized to 1000
+		// add such that if roomScore[room-1] < x < roomScore[room], we choose room
+		// in other words, roomScore[room] holds the max number for choosing room
+		// then rng.nextInt(1000) chooses next room.
+		
+		if (SmartPartySimulation.GIVEROOMACHANCE && history.numSongsHeardHere() < SmartPartySimulation.MEDIAHISTORYLENGTH)
+			// we havent been in this room long enough to pass judgement
+			return currentRoom;
+		
+		if (history.averageSatisfactionInRoom(currentRoom) < SmartPartySimulation.SATTHRESHOLD){
+			// average satisfaction is below SATTHRESHOLD, seek better room
+			
+			//check for empty rooms, if any exist, choose randomly between them
+			//if we are alone in a room, it is considered empty 
+			Vector<Integer> emptyRooms = new Vector<Integer>();
+			for (int room = 0; room < SmartPartySimulation.NUMROOMS; room++)
+				if (roomPopMinusMe(room) == 0)
+					emptyRooms.add(room);
+			
+			if (emptyRooms.size() != 0)
+				return (emptyRooms.elementAt(rng.nextInt(emptyRooms.size())));
+			
+			// this stores the weights for each room
+			double roomScore[] = new double[SmartPartySimulation.NUMROOMS];
+			
+			// calculate raw room scores
+			for (int room = 0; room < SmartPartySimulation.NUMROOMS; room++)
+				// roomScore[room] = (NUMGUESTS - 1 / roomPopMinusMe)^2
+				roomScore[room] = Math.pow((SmartPartySimulation.NUMGUESTS - 1) / roomPopMinusMe(room), 1.7);
+			
+			// normalize scores to 1000
+			double sum = 0;
+			for (int room = 0; room < SmartPartySimulation.NUMROOMS; room++)
+				sum += roomScore[room];
+			
+			for (int room = 0; room < SmartPartySimulation.NUMROOMS; room++)
+				roomScore[room] = (roomScore[room] * 1000 / sum);
+			
+			// now,  add such that if roomScore[room-1] < x < roomScore[room], we choose room
+			for (int room = 1; room < SmartPartySimulation.NUMROOMS; room++)
+				roomScore[room] += roomScore[room-1];
+				
+			// pick a number
+			int x = rng.nextInt(1000);
+			
+			int nextRoom = 0;
+			// see where this number fell, choose a room based on weights
+			while (x > roomScore[nextRoom] && nextRoom + 1 < SmartPartySimulation.NUMROOMS) nextRoom++;
+			
+			return nextRoom;
+						
+		} else {
+			// we stay in current room. average satisfaction is above SATTHRESHOLD
+			return currentRoom;
+		}
+	}
 }
+
+
 
 /*
 public void updateOverlap(Guest[] guests) {
