@@ -23,7 +23,7 @@ import panoply.utils.StringTokenizer;
  */
 public class CentralizedPolicyResolver
 {
-    PolicyEngine peng;
+    public PolicyEngine peng;
     Controller controller;
     Hashtable<Long,String> policyMap;
     boolean shared = false;
