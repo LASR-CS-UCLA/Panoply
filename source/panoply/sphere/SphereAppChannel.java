@@ -17,6 +17,7 @@ import java.util.Vector;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.PriorityBlockingQueue;
 
+import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.event.CacheEvent;
 import panoply.event.DirectedEvent;
 import panoply.event.Event;
@@ -118,6 +119,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
                     continue; 
                 } else
                 {
+                	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventPolled(evt, this);
                     //this event was created by the application, don't queue it to the app
                 	
 					if(evt.eventproducer.equals(appsid)) {
@@ -229,6 +231,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 									System.out.println("Event attachment not serializable!");
 							else {*/
 							if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Serializing event to application " + evt);
+							if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(evt, this, oos);
 								oos.writeObject(evt);
                             	oos.flush();
 								oos.reset();
@@ -291,6 +294,12 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 				try {
 					//oos.flush();
 					event = (Event) ois.readObject();
+					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
+							event,		// analyzerEventInterface
+							ois, 		// sender
+							this, 		// receiver
+							null		// conditionEvent
+							);
                     event.sourcesphere = localSphere.sm.sid;    // Set sphereID for outgoing event
                     if(event.getTypeVal() == EventType.DIRECTED)
                     {
@@ -339,6 +348,11 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 						};
 						//create a new reg event that registers for our pair
 						RegistryEvent re = new RegistryEvent(ed);
+						if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+								re,			// createdObject
+								this, 		// creatorObject
+								event		// conditionEvent
+								);
 						processEvent(re); //send the new reg event out
 					}
 					processEvent(event); //send the event out
@@ -402,6 +416,12 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
                 return;
             }
         }
+
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(
+				evt,				// analyzerEventInterface
+				this, 				// sender
+				localSphere			// receiver
+				);
 		localSphere.receivedAppEvent(evt);
 		
      }

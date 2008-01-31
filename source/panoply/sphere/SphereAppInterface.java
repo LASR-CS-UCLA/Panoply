@@ -3,6 +3,7 @@ package panoply.sphere;
 import java.io.IOException;
 import java.net.*;
 import java.util.Hashtable;
+import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.event.*;
 import panoply.utils.debug.*;
 
@@ -32,10 +33,9 @@ public class SphereAppInterface implements Runnable {
  ** Event Registration and Notification **
  ************************************************************************
  **/
-	    public void receivedAppEvent(Event evt) {
-        sm.queueEvent(evt);
-    }
-
-    
+    public void receivedAppEvent(Event evt) {
+    	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(evt, this, sm);
+	   	sm.queueEvent(evt);
+	}    
 }
 

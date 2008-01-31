@@ -141,11 +141,11 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
                 added = true;
                 }
             }
-        /*Recipient registered for userType events,
-         * hash userType key into hashtable with recipient data
-         */
-     synchronized(supplementalReceivers) {
-            supplemental = er.getUserInterest();
+	        /*Recipient registered for userType events,
+	         * hash userType key into hashtable with recipient data
+	         */
+        	synchronized(supplementalReceivers) {
+        		supplemental = er.getUserInterest();
                 //make sure there are valid userType keys
                 if(supplemental != null) {
                     for(int i = 0; i<supplemental.length; i++)  { 
@@ -270,6 +270,7 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
                     continue; 
                 }
                 else { 
+					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventPolled(event, this);
 					
                     //break loops by setting a sphereID history for the event
 					if(event.getTypeVal()<0)  {

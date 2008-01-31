@@ -103,7 +103,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 
 	Object thisclassinstance = this;
 	
-    PanoplyAnalyzerEvent anaEventAppCreated = null; 
+    // PanoplyAnalyzerEvent anaEventAppCreated = null; 
     PanoplyAnalyzerEvent anaEventConnectedToMaster = null;
 
 	//*********************************************************
@@ -119,7 +119,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         setSphereApp(this);
         setAppName(ModuleName);
         
-        if (PanoplyLogger.on) anaEventAppCreated = PanoplyLogger.logPanoplyObjectCreated(this);
+        if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
         
         databaseDirName = SpherePrefs.getProperty(SemanticLocationMapper.DefaultDBDirStringTag,
                   DefaultDatabaseDirName);
@@ -140,7 +140,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         SmartPartyConstants.mediaNomination,
         DropEvent.USER_TYPE_DROP_EVENT        
         });            
-        sendMyEvent (new RegistryEvent(ed), anaEventAppCreated); 
+        sendMyEvent (new RegistryEvent(ed), this); 
         Thread t = new Thread(this,"SmartPartyUserDeviceApplication");
         t.start();
     }
@@ -236,7 +236,10 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         if(sh.getType()==EventReceiver.LOCATION_SPHERE) {
         	if (PanoplyLogger.on){
         		if (anaEventConnectedToMaster==null){
-        			anaEventConnectedToMaster = PanoplyLogger.logPanoplyEventProcessing(evt, this);
+        			anaEventConnectedToMaster = PanoplyLogger.logPanoplyEventProcessing(
+        					evt,			// analyzerEventInterface
+        					this			// processor
+        					);
         		}
         	}
         	
@@ -281,7 +284,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         	newEvent.addObjectStateLayer();		// preparing to go down protocol layer
         }
                 
-        sendMyEvent (newEvent, anaEventAppCreated);		// request map cuz user app is launched
+        sendMyEvent (newEvent);		// request map cuz user app is launched
         if(Debug.on) {
             Debug.println(ModuleName, Debug.INFO, "Requesting map from master");
             System.out.println("Requesting map from master "+(System.currentTimeMillis()-lastMapQuerry));
