@@ -225,7 +225,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		//determine if we have any users
 
 		MembershipQueryEvent mqe = new MembershipQueryEvent();
-        sendMyEvent(mqe);
+        sendMyEvent(mqe, this);
 
 		while(true) {
 			synchronized(eventQueue) {

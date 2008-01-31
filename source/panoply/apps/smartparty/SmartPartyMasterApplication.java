@@ -97,7 +97,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
                         "UserLocation",
                         DropEvent.USER_TYPE_DROP_EVENT
 						});            
-        sendMyEvent (new RegistryEvent(ed)); 
+        sendMyEvent (new RegistryEvent(ed), this); 
 		
 		/* -Find specified Location spheres
 		  * -Verify that they have appropriate media services
@@ -113,7 +113,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 		}
 		
 		MembershipQueryEvent mqe = new MembershipQueryEvent();
-        sendMyEventAndFlush (mqe);
+        sendMyEvent (mqe, this);
 		
 		
 		while(!receivedMQR) {
@@ -126,7 +126,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
                         }
 					} catch(InterruptedException ie) {}
 				} else {
-					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(evt, this);
+					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventPolled(evt, this);
 					
 					if(evt.getTypeVal() == EventType.MEMBERSHIP) {
 						if(evt.getSubTypeVal() == EventSubType.RESPONSE) {
@@ -145,7 +145,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 											if (PanoplyLogger.on)
 												PanoplyLogger.logPanoplyObjectCreated(applaunchevent, this, evt);
 											DirectedEvent de = new DirectedEvent(applaunchevent,new SphereID[] {relations[1][j].getSphereid()});
-											sendMyEvent(de, evt);
+											sendMyEvent(de);
 										}
 										else
 											System.out.println("Location " + relations[1][j].getSphereid().getReadablename() + " not a party location.");
@@ -236,7 +236,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 						if (PanoplyLogger.on)
 							PanoplyLogger.logPanoplyObjectCreated(applaunchevent, this, evt);
 						DirectedEvent de = new DirectedEvent(applaunchevent,new SphereID[] {relation.getSphereid()});
-						sendMyEvent(de, evt);
+						sendMyEvent(de);
 					}
 					else
 						System.out.println(relation.getSphereid().getReadablename() + " not a party location.");						

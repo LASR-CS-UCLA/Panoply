@@ -754,7 +754,8 @@ public class RelationManager extends EventReceiver implements Runnable {
 						PanoplyLogger.logPanoplyEventSending(
 								neweventinterest,		// analyzerEventInterface
 								this, 					// forwarder
-								sh						// receiver
+								sh,						// receiver
+								evt						// conditionEvent
 								);
 					sh.queueEvent(neweventinterest);
 				}
@@ -776,7 +777,8 @@ public class RelationManager extends EventReceiver implements Runnable {
 						PanoplyLogger.logPanoplyEventSending(
 								neweventinterest,		// analyzerEventInterface
 								this, 					// forwarder
-								sh						// receiver
+								sh,						// receiver
+								evt						// conditionEvent
 								);
 					sh.queueEvent(neweventinterest);
 				}

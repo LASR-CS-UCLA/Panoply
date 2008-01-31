@@ -238,7 +238,8 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         		if (anaEventConnectedToMaster==null){
         			anaEventConnectedToMaster = PanoplyLogger.logPanoplyEventProcessing(
         					evt,			// analyzerEventInterface
-        					this			// processor
+        					this,			// processor
+        					this			// conditionEvent
         					);
         		}
         	}
