@@ -55,7 +55,7 @@ public class CentralizedPolicyResolver
     }
     
     // Imports policies from a given file to maintain a consistent central database
-    private boolean importPolicies(String localName, String negName, String policyFile)
+    public boolean importPolicies(String localName, String negName, String policyFile)
     {
         //importPolicyFact(localName, negName, "localSphereID('" + localName + "')");
         //importPolicyFact(localName, negName, "negotiator(negThread,'" + negName + "')");
