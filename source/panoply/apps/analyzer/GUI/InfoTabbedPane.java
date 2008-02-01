@@ -1,6 +1,8 @@
 package panoply.apps.analyzer.GUI;
 
 import javax.swing.*;
+import java.awt.event.ActionEvent;
+import java.beans.PropertyChangeListener;
 import java.util.*;
 
 import analyzer.*;

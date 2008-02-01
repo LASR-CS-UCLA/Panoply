@@ -5,6 +5,10 @@ import javax.swing.event.*;
 import javax.swing.tree.*;
 import panoply.apps.analyzer.GUI.AnalyzerViewer;
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.KeyEvent;
+import java.awt.event.KeyListener;
+import java.beans.PropertyChangeListener;
 
 import analyzer.event.*;
 import analyzer.utils.ToStringWrapper;
@@ -16,9 +20,9 @@ import analyzer.utils.ToStringWrapper;
  * Base class for EventTreePanel
  *
  */
-public class TreePanel extends JPanel implements TreeSelectionListener{
+public class TreePanel extends JPanel implements TreeSelectionListener, KeyListener{
 	public static final String EMPTY_EVENT_ROOT_NODE = "0 event";
-	JTree tree = null;
+	protected JTree tree = null;
 	AnalyzerViewer parentDialog = null;		// back pointer to the parent dialog
 
 	public TreePanel(AnalyzerViewer parentdialog, String rootnode) { 
@@ -33,8 +37,46 @@ public class TreePanel extends JPanel implements TreeSelectionListener{
 		// treeScrollPane.setSize(width, height);
 		add(treeScrollPane);
 		tree.addTreeSelectionListener(this);
+		tree.addKeyListener(this);
+
 	}
 	
+	public JTree getTree(){
+		return tree;
+	}
+	
+	public void expandAll(){		
+		int row=0;
+		while (row<tree.getRowCount()){
+			tree.expandRow(row);
+			row++;
+		}
+		repaint();
+	}
+	
+	public void collapseAll(){		
+		int row=tree.getRowCount()-1;
+		while (row>=0){
+			tree.collapseRow(row);
+			row--;
+		}
+		repaint();
+	}
+
+	/* (non-Javadoc)
+	 * @see javax.swing.event.TreeSelectionListener#valueChanged(javax.swing.event.TreeSelectionEvent)
+	 */
+	public void valueChanged(TreeSelectionEvent e) {
+		// TODO Auto-generated method stub
+
+		if (e.getSource() == tree) {
+			treeSelectionChanged(e.getPath());
+		}
+	}
+	
+	/**
+	 * @param treepath
+	 */
 	void treeSelectionChanged(TreePath treepath){
 		DefaultMutableTreeNode node = (DefaultMutableTreeNode) treepath.getLastPathComponent();
 		if (node==null) return;
@@ -46,7 +88,7 @@ public class TreePanel extends JPanel implements TreeSelectionListener{
 			if (actualobj!=null) parentDialog.objectSelected(actualobj);
 			/*
 			if ((actualobj!=null) && (actualobj instanceof AnalyzerEvent)) {
-				AnalyzerEvent anaevent = (AnalyzerEvent) actualobj;
+				AnalyzerEvent anaevent = (AnalyzerEvent) actualobj;KeyListener
 				if (anaevent == null) return;
 				if (parentDialog!=null) parentDialog.objectSelected(anaevent);
 			}
@@ -54,15 +96,17 @@ public class TreePanel extends JPanel implements TreeSelectionListener{
 		}
 	}
 
-	public void valueChanged(TreeSelectionEvent e) {
+	public void keyPressed(KeyEvent e) {
 		// TODO Auto-generated method stub
-
-		if (e.getSource() == tree) {
-			treeSelectionChanged(e.getPath());
-		}
+		if (e.getKeyCode()==KeyEvent.VK_F3) expandAll();	
+		if (e.getKeyCode()==KeyEvent.VK_F4) collapseAll();		
 	}
-	
-	public JTree getTree(){
-		return tree;
+
+	public void keyReleased(KeyEvent e) {
+		// TODO Auto-generated method stub	
+	}
+
+	public void keyTyped(KeyEvent e) {
+		// TODO Auto-generated method stub		
 	}
 }
