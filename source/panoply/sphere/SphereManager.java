@@ -80,6 +80,7 @@ public class SphereManager extends EventReceiver implements Runnable {
         isi = new InternalSphereInterface(this); //ISI launches own listener (logged in the constructor)
 		
 		doorman = new Doorman(this); //DM launches own listeners, ESI
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(doorman, this, this);
 		
         sphereclass = SpherePrefs.getProperty("SphereType");
         if(sphereclass == null) throw new SphereConfigurationException("No SphereType specified!");
@@ -102,31 +103,33 @@ public class SphereManager extends EventReceiver implements Runnable {
 		System.out.println("Starting Policy Manager");
         
 		policymanager = new PolicyManager(this);
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(policymanager, this, this);
 
 		
 		//Create and start RelationManager
 		System.out.println("Starting Relation Manager");
 		relationmanager = new RelationManager(this);							// this event is logged inside the constructor
-        
+
+		
 		//Create and start MembershipManager
 		System.out.println("Starting Membership Manager");
 		membershipmanager = new MembershipManager(this,relationmanager);		// this event is logged inside the constructor
 		
 		
         //Create and start VoucherManager
-        vouchermanager = new VoucherManager(this,policymanager);
+        vouchermanager = new VoucherManager(this,policymanager);		// this event is logged inside the constructor	
         
         //Create and start SphereCache
-        spherecache = new SphereCache(this);
+        spherecache = new SphereCache(this);							// this event is logged inside the constructor
        
 		
 		if(SpherePrefs.getProperty("LocationMapperTestAppDBdir") !=null) {
 			//Create semantic location scanner
 			System.out.println("Starting Location Scanner");
-			SemanticLocationScanner sls = new SemanticLocationScanner(this);
+			SemanticLocationScanner sls = new SemanticLocationScanner(this);	// this event is logged inside the constructor
 	        //Create SemanticLocationMapper
 			System.out.println("Starting Location Mapper");
-	        semanticlocationmapper = new SemanticLocationMapper(this);
+	        semanticlocationmapper = new SemanticLocationMapper(this);			// this event is logged inside the constructor
 		    //Create LocationNetwork Manager
 			System.out.println("Starting Location Network Manager");
 	        lnm = new LocationNetworkManager(this);		// this event is logged inside the constructor

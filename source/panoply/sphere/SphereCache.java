@@ -10,6 +10,7 @@ import java.util.Hashtable;
 import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 
+import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.event.CacheEvent;
 import panoply.event.DirectedEvent;
 import panoply.event.Event;
@@ -111,6 +112,11 @@ public class SphereCache extends EventReceiver implements Runnable {
         scthread = new Thread(this,"SphereCache");
         if(Debug.on) Debug.println(ModuleName, Debug.INFO, "Initialized");
         scthread.start();
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+				this,		// createdObject
+				sm, 		// creatorObject
+				null		// unknown conditionEvent
+				);
     }
 
     /* (non-Javadoc)

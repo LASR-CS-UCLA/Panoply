@@ -113,8 +113,12 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		if (Debug.on)
 			Debug.println(ModuleName, Debug.DETAIL, "in Constructor");
 		init();
-		
-		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
+
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+				this,		// createdObject
+				sm, 		// creatorObject
+				null		// unknown conditionEvent
+				);
 		
 		this.sm = sm;
 		setOutgoingEventHandler(sm);				// where all outgoing event will be sent to

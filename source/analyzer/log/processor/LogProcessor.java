@@ -150,9 +150,15 @@ public class LogProcessor {
 							// and the new one doesn't have precondition either
 							if (prevevt.getProducer()!=null){
 								// but the previous event has a producer (outer constructor)
-								if (anaEvent.getProducer()!=null){
-									// and the new one also has a producer (also another outer constructor)
-									System.out.println("LogProccessor: Detecting 2 generation events for a single object that both important (contain producer)");
+								if ((anaEvent.getProducer()!=null)
+										&& (!anaEvent.getProducer().equals(prevevt.getProducer()))){
+									// and the new one also has a producer and both
+									// producer are different (also another outer constructor)
+									System.out.println("LogProccessor: Detecting 2 generation events for a single object that both important (contain producer) with SID");
+									System.out.println(prevevt.getSelfGeneratedEventID());
+									System.out.println(anaEvent.getSelfGeneratedEventID());
+									System.out.println("receiver ID:");
+									System.out.println(prevevt.getReceiverID());
 								}								
 							} else{
 								// the previous event doesn't have a producer --> probably not important

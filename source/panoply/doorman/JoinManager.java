@@ -129,7 +129,7 @@ public class JoinManager extends DefaultStatelessAnalyzerObject{
                 oos.writeObject(je_query);
 				if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"JoinThread: Wrote object out, attempting to read from " + sh.getExternal());        
                 je_resp = (JoinEvent) ois.readObject();
-                if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(je_resp, ois, this, je_query);
+                if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(je_resp, ois, this, null);
 			
                 if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"completed SSL handshake with ESI @ " + sh.getExternal());
 

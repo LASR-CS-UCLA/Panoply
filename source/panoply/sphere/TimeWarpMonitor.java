@@ -1,5 +1,6 @@
 package panoply.sphere;
 
+import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.event.TimeWarpEvent;
 import panoply.utils.debug.Debug;
 
@@ -12,6 +13,11 @@ public class TimeWarpMonitor implements Runnable {
 		this.sm = sm;
 		twthread = new Thread(this,"TimeWarpMonitor");
 		twthread.start();
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+				this,		// createdObject
+				sm, 		// creatorObject
+				null		// unknown conditionEvent
+				);
 	}
 	
 	public void run() {

@@ -101,7 +101,7 @@ public class ExternalSphereInterface extends DefaultStatelessAnalyzerObject impl
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
 				esl,	// created object 
 				this,	// creator
-				null	// unknown causer
+				this	// causer
 				);
         
     }
@@ -160,7 +160,7 @@ public class ExternalSphereInterface extends DefaultStatelessAnalyzerObject impl
 				if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
 						esl,	// created object 
 						this,	// creator
-						null	// unknown causer
+						this	// causer
 						);
             }
         }

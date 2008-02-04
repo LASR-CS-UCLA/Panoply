@@ -88,10 +88,13 @@ public class Doorman extends EventReceiver implements Runnable {
 		// structure
 		// start the discovery and advertisement managers
 		discmgr = new DiscoveryManager(this);
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(discmgr, this, this);
 		admgr = new AdvertisementManager(this);
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(admgr, this, this);
 		// Start the join manager so we don't have to do lots of extra crypto
 		// later
 		joinmgr = new JoinManager(this, sm);
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(joinmgr, this, this);
 		// TODO: this needs better management
 		// if the selected network interface for the DM is bound, start the ESI
 		if (sm.netif.isBound)// && sm.netif.hasRoute() &&
@@ -109,7 +112,7 @@ public class Doorman extends EventReceiver implements Runnable {
 	 */
 	protected void startESI() {
 		esi = new ExternalSphereInterface(this, sm);
-		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(esi, this, null);
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(esi, this, this);
 		esistarted = true;
 	}
 

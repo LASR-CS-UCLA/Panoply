@@ -95,7 +95,11 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 
 	public SemanticLocationScanner(SphereManager sm) {
 		init();
-		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+				this,		// createdObject
+				sm, 		// creatorObject
+				null		// unknown conditionEvent
+				);
 		setOutgoingEventHandler(sm);				// where all outgoing event will be sent to
 		sendMyEvent(new RegistryEvent(this));
 		er = new EntropyReporter();

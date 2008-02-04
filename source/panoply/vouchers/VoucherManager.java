@@ -25,6 +25,7 @@ import panoply.utils.StringTokenizer;
 import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 
+import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.event.DirectedEvent;
 import panoply.event.Event;
 import panoply.event.EventReceiver;
@@ -1093,6 +1094,11 @@ public class VoucherManager extends EventReceiver implements Runnable
         loadPublicKeys();
         loadVouchers();
         (new Thread(this,"VoucherManager")).start();
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+				this,		// createdObject
+				sm, 		// creatorObject
+				null		// unknown conditionEvent
+				);
     }
     
     static String voucherCertificate(Voucher v)
