@@ -18,6 +18,10 @@ import panoply.utils.debug.Debug;
 
 import analyzer.*;
 import analyzer.event.*;
+import analyzer.object.AnalyzerObject;
+import analyzer.object.AnalyzerObjectState;
+import analyzer.object.AnalyzerObjectType;
+import analyzer.object.DefaultStatelessAnalyzerObject;
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;

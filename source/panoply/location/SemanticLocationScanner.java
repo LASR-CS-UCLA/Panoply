@@ -21,6 +21,7 @@ import panoply.utils.TimeWindowedList;
 import panoply.utils.debug.*;
 
 import analyzer.*;
+import analyzer.object.DefaultStatelessAnalyzerObject;
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;

@@ -5,6 +5,7 @@ package panoply.doorman.advertising;
 
 import panoply.doorman.Doorman;
 import analyzer.*;
+import analyzer.object.AnalyzerObject;
 
 
 /*

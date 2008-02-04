@@ -14,6 +14,7 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.PriorityBlockingQueue;
 
 import analyzer.*;
+import analyzer.object.AnalyzerPreConditionWrapperObject;
 
 import panoply.event.AddLocationDBEvent;
 import panoply.event.DirectedEvent;

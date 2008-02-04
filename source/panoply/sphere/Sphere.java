@@ -79,7 +79,7 @@ public class Sphere extends EventReceiver {
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
 				spheremgr,		// createdObject
 				this, 			// creatorObject
-				this			// unknown conditionEvent
+				this			// conditionEvent
 				);
 		Thread smThread = new Thread(spheremgr,"SphereManager");
 		smThread.start();

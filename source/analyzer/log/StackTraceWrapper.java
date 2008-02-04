@@ -2,7 +2,7 @@ package analyzer.log;
 
 import java.io.PrintWriter;
 import java.util.*;
-import analyzer.AnalyzerObject;
+import analyzer.object.AnalyzerObject;
 import panoply.utils.debug.*;
 
 public class StackTraceWrapper implements LogEntryObject{

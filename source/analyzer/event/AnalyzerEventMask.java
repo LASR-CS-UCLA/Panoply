@@ -5,6 +5,7 @@ import java.util.*;
 
 import analyzer.*;
 import analyzer.protocoldef.XMIImporter;
+import analyzer.utils.ComponentIndices;
 import org.omg.uml.behavioralelements.statemachines.*;
 import org.omg.uml.foundation.core.Parameter;
 import org.omg.uml.foundation.datatypes.Expression;

@@ -16,6 +16,8 @@ import java.util.*;
 
 import analyzer.*;
 import analyzer.event.*;
+import analyzer.object.DefaultAnalyzerObject;
+import analyzer.object.DefaultStatelessAnalyzerObject;
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 

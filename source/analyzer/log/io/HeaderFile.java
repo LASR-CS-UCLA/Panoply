@@ -6,6 +6,7 @@ import java.io.Serializable;
 import java.util.*;
 import panoply.utils.debug.Debug;
 import analyzer.*;
+import analyzer.utils.AttributeList;
 
 public class HeaderFile implements Serializable{
 	/**

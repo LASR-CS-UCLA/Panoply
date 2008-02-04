@@ -1,4 +1,4 @@
-package analyzer;
+package analyzer.object;
 
 import java.util.*;
 

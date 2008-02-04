@@ -7,7 +7,7 @@ import java.util.Vector;
 import java.util.HashMap;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.PriorityBlockingQueue;
-import analyzer.AnalyzerPreConditionWrapperObject;
+import analyzer.object.AnalyzerPreConditionWrapperObject;
 
 import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.event.*;

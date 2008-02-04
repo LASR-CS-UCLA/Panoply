@@ -3,7 +3,7 @@ package panoply.sphere;
 import java.io.IOException;
 import java.net.*;
 import java.util.Hashtable;
-import analyzer.DefaultStatelessAnalyzerObject;
+import analyzer.object.DefaultStatelessAnalyzerObject;
 import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.event.*;
 import panoply.utils.debug.*;

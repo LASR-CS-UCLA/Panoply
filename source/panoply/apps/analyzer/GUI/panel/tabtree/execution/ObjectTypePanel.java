@@ -8,6 +8,8 @@ import java.awt.*;
 import java.util.*;
 import analyzer.*;
 import analyzer.event.*;
+import analyzer.object.AnalyzerObjectType;
+import analyzer.object.AnalyzerObjectTypeHashMap;
 import analyzer.utils.ToStringWrapper;
 
 /**

@@ -14,6 +14,7 @@ import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
 import panoply.apps.analyzer.log.PanoplyLogger;
 import analyzer.*;
+import analyzer.object.DefaultStatelessAnalyzerObject;
 
 public class UDPBeacon extends DefaultStatelessAnalyzerObject implements AdvertisementInterface {
 	String beaconcontents;

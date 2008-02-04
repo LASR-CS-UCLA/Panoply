@@ -38,7 +38,7 @@ import panoply.utils.debug.Debug;
 import panoply.utils.StringTokenizer;
 import panoply.vouchers.*;
 
-import analyzer.DefaultStatelessAnalyzerObject;
+import analyzer.object.DefaultStatelessAnalyzerObject;
 import panoply.apps.analyzer.log.PanoplyLogger;
 
 public class Controller extends DefaultStatelessAnalyzerObject

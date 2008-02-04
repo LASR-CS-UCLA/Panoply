@@ -21,6 +21,14 @@ import panoply.utils.debug.Debug;
 
 import analyzer.*;		
 import analyzer.log.*;
+import analyzer.object.AnalyzerConditionWrapperObject;
+import analyzer.object.AnalyzerObject;
+import analyzer.object.AnalyzerObjectState;
+import analyzer.object.AnalyzerObjectType;
+import analyzer.object.AnalyzerPostConditionWrapperObject;
+import analyzer.object.AnalyzerPreConditionWrapperObject;
+import analyzer.object.DefaultStatelessAnalyzerObject;
+import analyzer.utils.ComponentIndices;
 
 public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObject {
 

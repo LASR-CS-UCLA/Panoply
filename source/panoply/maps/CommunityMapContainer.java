@@ -6,6 +6,7 @@ import java.util.Iterator;
 import java.util.Vector;
 
 import analyzer.*;
+import analyzer.object.DefaultStatelessAnalyzerObject;
 import panoply.network.Network;
 import panoply.sphere.SpherePrefs;
 import panoply.apps.analyzer.*;

@@ -23,6 +23,9 @@ import panoply.utils.StringTokenizer;
 import panoply.utils.debug.*;
 
 import analyzer.*;
+import analyzer.object.AnalyzerObject;
+import analyzer.object.AnalyzerObjectState;
+import analyzer.object.AnalyzerObjectType;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.log.PanoplyLogger;
 

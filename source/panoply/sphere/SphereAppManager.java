@@ -9,7 +9,7 @@ import java.util.Hashtable;
 import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.utils.debug.Debug;
 
-public class SphereAppManager extends Thread {
+public class SphereAppManager extends Thread{
 	    
 	    private ServerSocket extSrvSock = null;
 	    private SphereAppInterface localSphere = null;

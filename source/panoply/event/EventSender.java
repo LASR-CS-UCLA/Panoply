@@ -2,6 +2,8 @@ package panoply.event;
 
 import java.util.Vector;
 import analyzer.*;
+import analyzer.object.AnalyzerObject;
+import analyzer.object.DefaultStatelessAnalyzerObject;
 import panoply.apps.analyzer.event.EventToDrop;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.log.PanoplyLogger;

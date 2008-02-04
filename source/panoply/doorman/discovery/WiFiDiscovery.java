@@ -17,6 +17,9 @@ import panoply.event.EventSender;
 
 import analyzer.*;
 import analyzer.event.*;
+import analyzer.object.AnalyzerObject;
+import analyzer.object.AnalyzerObjectState;
+import analyzer.object.AnalyzerObjectType;
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;

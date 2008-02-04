@@ -6,6 +6,7 @@ import java.util.Vector;
 import java.io.Serializable;
 
 import analyzer.*;
+import analyzer.object.DefaultStatelessAnalyzerObject;
 import panoply.network.Network;
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.log.PanoplyLogger;

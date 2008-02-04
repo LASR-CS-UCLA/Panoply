@@ -8,6 +8,8 @@ import java.util.*;
 import panoply.apps.analyzer.GUI.Constant;
 import analyzer.*;
 import analyzer.event.*;
+import analyzer.object.AnalyzerPreConditionWrapperObject;
+import analyzer.utils.ComponentIndices;
 
 public class SearchEventDetailPanel extends EventDetailPanel implements ActionListener {
 	JComponent parentDialog = null;

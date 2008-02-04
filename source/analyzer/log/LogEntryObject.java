@@ -2,7 +2,7 @@ package analyzer.log;
 
 import java.io.PrintWriter;
 import java.util.HashMap;
-import analyzer.AnalyzerObject;
+import analyzer.object.AnalyzerObject;
 
 /**
  * @author Nam Nguyen

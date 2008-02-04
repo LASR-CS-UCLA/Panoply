@@ -23,6 +23,7 @@ import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
 import panoply.apps.analyzer.log.PanoplyLogger;
 import analyzer.*;
+import analyzer.object.DefaultStatelessAnalyzerObject;
 
 /**
  * @author kfe

@@ -7,6 +7,7 @@ import java.util.*;
 
 import analyzer.*;
 import analyzer.event.*;
+import analyzer.object.AnalyzerObjectTypeHashMap;
 import panoply.apps.analyzer.event.*;
 import panoply.apps.analyzer.GUI.panel.tabtree.TreePanel;
 import panoply.apps.analyzer.GUI.panel.tabtree.execution.EventTracePanel;

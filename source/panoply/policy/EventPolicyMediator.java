@@ -13,6 +13,9 @@ import panoply.sphere.SphereID;
 import panoply.utils.debug.Debug;
 
 import analyzer.*;
+import analyzer.object.AnalyzerObject;
+import analyzer.object.AnalyzerObjectState;
+import analyzer.object.AnalyzerObjectType;
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.log.PanoplyLogger;
 

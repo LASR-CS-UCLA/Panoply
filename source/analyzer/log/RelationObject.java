@@ -5,6 +5,8 @@ import java.util.HashMap;
 import panoply.utils.debug.Debug;
 
 import analyzer.*;
+import analyzer.object.AnalyzerObject;
+import analyzer.object.DefaultStatelessAnalyzerObject;
 
 public class RelationObject extends DefaultStatelessAnalyzerObject implements LogEntryObject{
 	public static String ModuleName="RelationObject";

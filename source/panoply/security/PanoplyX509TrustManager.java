@@ -14,6 +14,7 @@ import javax.net.ssl.X509TrustManager;
 import panoply.sphere.Sphere;
 
 import analyzer.*;
+import analyzer.object.DefaultStatelessAnalyzerObject;
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.log.PanoplyLogger;
 

@@ -36,6 +36,9 @@ import analyzer.log.LogEntry;
 import analyzer.log.LogFragmentDescriptor;
 import analyzer.log.RelationObject;
 import analyzer.log.StackTraceWrapper;
+import analyzer.object.AnalyzerObject;
+import analyzer.object.AnalyzerObjectState;
+import analyzer.utils.AttributeList;
 
 import panoply.apps.analyzer.log.PanoplyLogFragmentDescriptor;
 import panoply.apps.analyzer.log.processor.PanoplyLogProcessor;

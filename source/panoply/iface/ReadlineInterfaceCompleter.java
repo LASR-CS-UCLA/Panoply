@@ -7,6 +7,7 @@ import panoply.utils.SortedVector;
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.log.PanoplyLogger;
 import analyzer.*;
+import analyzer.object.DefaultStatelessAnalyzerObject;
 
 public class ReadlineInterfaceCompleter extends DefaultStatelessAnalyzerObject implements ReadlineCompleter {
 	SortedVector<String> commands;

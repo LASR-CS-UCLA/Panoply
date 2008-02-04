@@ -1,4 +1,4 @@
-package analyzer;
+package analyzer.utils;
 
 public class ComponentIndices {
 	int index;

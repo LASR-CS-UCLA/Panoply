@@ -9,6 +9,8 @@ import panoply.apps.analyzer.GUI.panel.tabtree.TreePanel;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import analyzer.*;
 import analyzer.event.*;
+import analyzer.object.AnalyzerConditionWrapperObject;
+import analyzer.object.AnalyzerObject;
 import analyzer.utils.ToStringWrapper;
 
 /**

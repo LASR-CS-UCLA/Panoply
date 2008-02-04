@@ -4,6 +4,8 @@ import java.io.*;
 import java.util.*;
 import analyzer.*;
 import analyzer.event.*;
+import analyzer.object.AnalyzerObject;
+import analyzer.object.AnalyzerObjectType;
 import panoply.event.*;
 import panoply.security.UniqueID;
 

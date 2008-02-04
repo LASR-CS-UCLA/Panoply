@@ -9,6 +9,9 @@ import java.rmi.dgc.*;
 import java.util.Vector;
 
 import analyzer.*;
+import analyzer.object.AnalyzerObject;
+import analyzer.object.AnalyzerObjectState;
+import analyzer.object.AnalyzerObjectType;
 
 public class SphereID implements Serializable, AnalyzerObject {
 

@@ -1,6 +1,7 @@
 package analyzer.log;
 
 import analyzer.event.*;
+import analyzer.object.AnalyzerObject;
 
 import java.io.*;
 import java.util.*;

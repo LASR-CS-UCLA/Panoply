@@ -1,10 +1,11 @@
-package analyzer;
+package analyzer.object;
 
 import java.util.*;
 import javax.swing.JTextField;
 
 import analyzer.event.AnalyzerEvent;
 import analyzer.event.EventParsingException;
+import analyzer.utils.ComponentIndices;
 
 /**
  * @author Nam Nguyen

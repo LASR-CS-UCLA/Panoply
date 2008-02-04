@@ -7,6 +7,7 @@ import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.log.PanoplyLogger;
 
 import analyzer.*;
+import analyzer.object.DefaultStatelessAnalyzerObject;
 
 
 /**
@@ -18,7 +19,7 @@ import analyzer.*;
  * Interface class and over-riding the <code>runInterface</code> method.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.6 $
+ * @version $Revision: 1.7 $
  */
 
 public class Interface extends DefaultStatelessAnalyzerObject implements EventListener {

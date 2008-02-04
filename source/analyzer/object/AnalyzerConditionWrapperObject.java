@@ -1,4 +1,4 @@
-package analyzer;
+package analyzer.object;
 
 import java.io.*;
 import java.util.*;
@@ -6,6 +6,7 @@ import javax.swing.*;
 
 import analyzer.event.AnalyzerEvent;
 import analyzer.event.EventParsingException;
+import analyzer.utils.ComponentIndices;
 
 /**
  * @author Nam Nguyen

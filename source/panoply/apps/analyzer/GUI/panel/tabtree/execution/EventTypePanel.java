@@ -6,6 +6,7 @@ import panoply.apps.analyzer.GUI.panel.tabtree.TreePanel;
 import java.util.*;
 import analyzer.*;
 import analyzer.event.*;
+import analyzer.object.AnalyzerObjectType;
 import analyzer.utils.ToStringWrapper;
 
 /**

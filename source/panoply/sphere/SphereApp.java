@@ -2,6 +2,7 @@
 
 import java.util.*;
 import analyzer.*;
+import analyzer.object.AnalyzerObject;
 import panoply.apps.analyzer.event.*;
 import panoply.event.Event;
 import panoply.event.EventReceiver;

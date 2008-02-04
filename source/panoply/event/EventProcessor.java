@@ -8,6 +8,8 @@ import java.util.*;
 import java.util.concurrent.*;
 
 import analyzer.*;
+import analyzer.object.AnalyzerObject;
+import analyzer.object.DefaultStatelessAnalyzerObject;
 
 import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.sphere.SphereHandle;

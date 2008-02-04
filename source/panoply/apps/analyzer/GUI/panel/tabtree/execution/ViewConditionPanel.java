@@ -8,6 +8,8 @@ import panoply.apps.analyzer.GUI.panel.*;
 import panoply.apps.analyzer.GUI.panel.tabtree.TreePanel;
 import analyzer.*;
 import analyzer.event.*;
+import analyzer.object.AnalyzerConditionWrapperObject;
+import analyzer.object.AnalyzerObject;
 import analyzer.utils.ToStringWrapper;
 
 public class ViewConditionPanel extends TreePanel{

@@ -5,6 +5,7 @@
 package panoply.doorman.discovery;
 import panoply.doorman.*;
 import analyzer.*;
+import analyzer.object.AnalyzerObject;
 /**
  * @author kfe
  */

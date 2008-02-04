@@ -7,6 +7,7 @@ import javax.swing.*;
 import analyzer.*;
 import analyzer.event.*;
 import analyzer.protocoldef.*;
+import analyzer.utils.ComponentIndices;
 import panoply.apps.analyzer.GUI.*;
 
 import org.omg.uml.behavioralelements.statemachines.*;

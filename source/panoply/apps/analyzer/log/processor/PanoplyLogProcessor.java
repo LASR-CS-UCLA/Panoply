@@ -8,6 +8,11 @@ import analyzer.log.*;
 import analyzer.log.io.TraceLogger;
 import analyzer.log.processor.LogProcessor;
 import analyzer.log.processor.PossibleProblem;
+import analyzer.object.AnalyzerConditionWrapperObject;
+import analyzer.object.AnalyzerObject;
+import analyzer.object.AnalyzerObjectState;
+import analyzer.object.AnalyzerPostConditionWrapperObject;
+import analyzer.object.AnalyzerPreConditionWrapperObject;
 import analyzer.protocoldef.*;
 import org.omg.uml.behavioralelements.statemachines.*;
 import org.omg.uml.foundation.core.Parameter;
@@ -378,7 +383,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 		PanoplyAnalyzerEvent anaevt = findEvent(preconditionobject.getAnalyzerObjectState(), blacklist, 
 					preconditionobject, missingconditionobject);
 		if (anaevt!=null) return anaevt;
-		return (PanoplyAnalyzerEvent) getAnalyzerObjectCreationMap().get(preconditionobject.getConditionObject());
+		return (PanoplyAnalyzerEvent) this.getCreationAnalyzerEventForObjectByUID(preconditionobject.getAnalyzerObjectID());
 	}
 	
 	/**

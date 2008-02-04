@@ -14,6 +14,7 @@ import analyzer.event.*;
 import analyzer.log.io.*;
 import analyzer.log.processor.*;
 import analyzer.log.StackTraceWrapper;
+import analyzer.object.AnalyzerPreConditionWrapperObject;
 import analyzer.protocoldef.UICommand;
 import analyzer.protocoldef.XMIImporter;
 import analyzer.utils.*;

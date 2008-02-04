@@ -26,7 +26,7 @@ import org.placelab.core.BeaconMeasurement;
 import org.placelab.core.BeaconReading;
 import org.placelab.core.WiFiReading;
 
-import analyzer.AnalyzerPreConditionWrapperObject;
+import analyzer.object.AnalyzerPreConditionWrapperObject;
 
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;

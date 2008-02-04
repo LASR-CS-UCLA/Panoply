@@ -35,6 +35,7 @@ import java.util.Random;
 import java.util.StringTokenizer;
 import java.util.Vector;
 import analyzer.*;
+import analyzer.object.AnalyzerObject;
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.event.*;

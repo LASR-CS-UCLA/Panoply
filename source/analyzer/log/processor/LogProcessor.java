@@ -2,14 +2,14 @@ package analyzer.log.processor;
 
 import java.io.PrintWriter;
 import java.util.*;
-import analyzer.AnalyzerObject;
-import analyzer.AnalyzerObjectType;
-import analyzer.AnalyzerObjectTypeHashMap;
 import analyzer.event.*;
 import analyzer.log.LogEntry;
 import analyzer.log.LogEntryObject;
 import analyzer.log.StackTraceWrapper;
 import analyzer.log.io.TraceLogger;
+import analyzer.object.AnalyzerObject;
+import analyzer.object.AnalyzerObjectType;
+import analyzer.object.AnalyzerObjectTypeHashMap;
 
 
 public class LogProcessor {
@@ -73,6 +73,20 @@ public class LogProcessor {
 	 */
 	public HashMap<AnalyzerObject, AnalyzerEvent> getAnalyzerObjectCreationMap(){
 		return analyzerObjectCreationMap;
+	}
+	
+	/**
+	 * Get the correspoding creation event of an object
+	 * 
+	 * @param anaobj:		the object
+	 * @return:				the event that created the object
+	 */
+	public AnalyzerEvent getCreationAnalyzerEventForObject(AnalyzerObject anaobj){
+		return getAnalyzerObjectCreationMap().get(anaobj);
+	}
+	
+	public AnalyzerEvent getCreationAnalyzerEventForObjectByUID(String uid){
+		return getAnalyzerObjectCreationMap().get(getAnalyzerObjectMap().get(uid));
 	}
 	
 	/**
@@ -175,6 +189,9 @@ public class LogProcessor {
 							// the new one also has precondition, so it is also important
 							System.out.println("LogProccessor: Detecting 2 generation events for a single object that both important");
 
+							System.out.println("receiver ID:");
+							System.out.println(prevevt.getReceiverID());
+							
 							StackTraceWrapper stackwrapper = TraceLogger.findStackTraceForEvent(prevevt);
 							if (stackwrapper!=null) stackwrapper.print(new PrintWriter(System.out));
 							System.out.println(stackwrapper.getStackTraceString());

@@ -13,6 +13,8 @@ import panoply.policy.*;
 import analyzer.event.AnalyzerEvent;
 import analyzer.event.AnalyzerEventType;
 import analyzer.event.EventParsingException;
+import analyzer.object.AnalyzerObject;
+import analyzer.object.DefaultStatelessAnalyzerObject;
 import analyzer.*;
 import java.util.*;
 

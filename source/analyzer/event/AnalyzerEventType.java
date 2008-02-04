@@ -1,6 +1,8 @@
 package analyzer.event;
 
 import analyzer.*;
+import analyzer.object.AnalyzerObjectType;
+import analyzer.object.DefaultStatelessAnalyzerObject;
 
 public class AnalyzerEventType extends AnalyzerObjectType {
 	public static final String APP_NATIVE_EVENT = "AppNativeEvent";

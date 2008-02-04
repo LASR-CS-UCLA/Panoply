@@ -1,4 +1,4 @@
-package analyzer;
+package analyzer.object;
 
 import java.io.*;
 import java.util.StringTokenizer;

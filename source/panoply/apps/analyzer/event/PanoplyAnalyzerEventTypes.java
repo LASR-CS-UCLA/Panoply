@@ -2,6 +2,7 @@ package panoply.apps.analyzer.event;
 
 import analyzer.*;
 import analyzer.event.*;
+import analyzer.object.DefaultStatelessAnalyzerObject;
 
 /**
  * @author Nam Nguyen

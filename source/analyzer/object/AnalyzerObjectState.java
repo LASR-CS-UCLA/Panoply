@@ -1,10 +1,11 @@
-package analyzer;
+package analyzer.object;
 
 import java.io.*;
 import java.util.StringTokenizer;
 import java.util.Vector;
 import javax.swing.JTextField;
 import analyzer.event.*;
+import analyzer.utils.ComponentIndices;
 
 /**
  * @author Nam Nguyen

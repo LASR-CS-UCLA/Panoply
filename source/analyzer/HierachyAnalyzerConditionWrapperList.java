@@ -3,6 +3,8 @@ package analyzer;
 import java.util.Vector;
 
 import analyzer.event.AnalyzerEvent;
+import analyzer.object.AnalyzerConditionWrapperObject;
+import analyzer.object.AnalyzerObject;
 
 public class HierachyAnalyzerConditionWrapperList{
 	Vector<AnalyzerConditionWrapperObject> conditionWrapperObjectVector = new Vector();
