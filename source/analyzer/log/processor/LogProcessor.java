@@ -132,6 +132,8 @@ public class LogProcessor {
 					(anaEvent.getReceiver()!=null)){
 				// when the created object is an event, then the event is stored in the
 				// event type, not in the receiver, that is when the receiver can be null
+				// Here we only interested in the creation of a normal object (not the creation of 
+				// an event)
 				
 				// the created object is in the receiver field
 				// make sure that if it's in the map (cuz an object may have
@@ -143,9 +145,24 @@ public class LogProcessor {
 				} else {
 					// there is one creation event for this object before
 					if (prevevt.getDirectPreCondEventWrapperList().size()<=0){
-						// the previous event doesn't have precondition, so probably not important
-						// so override it with the new one
-						analyzerObjectCreationMap.put(anaEvent.getReceiver(), anaEvent);						
+						// the previous event doesn't have precondition
+						if (anaEvent.getDirectPreCondEventWrapperList().size()<=0){
+							// and the new one doesn't have precondition either
+							if (prevevt.getProducer()!=null){
+								// but the previous event has a producer (outer constructor)
+								if (anaEvent.getProducer()!=null){
+									// and the new one also has a producer (also another outer constructor)
+									System.out.println("LogProccessor: Detecting 2 generation events for a single object that both important (contain producer)");
+								}								
+							} else{
+								// the previous event doesn't have a producer --> probably not important
+								// so override it
+								analyzerObjectCreationMap.put(anaEvent.getReceiver(), anaEvent);
+							}
+						} else{
+							// and the new one has precondition so override it
+							analyzerObjectCreationMap.put(anaEvent.getReceiver(), anaEvent);							
+						}
 					} else {
 						// the previous one has precondition so it is important
 						if (anaEvent.getDirectPreCondEventWrapperList().size()>0){

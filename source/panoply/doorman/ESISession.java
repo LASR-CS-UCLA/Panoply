@@ -20,6 +20,7 @@ import panoply.sphere.SphereHandle;
 import panoply.utils.debug.Debug;
 
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
 import panoply.apps.analyzer.log.PanoplyLogger;
 import analyzer.*;
@@ -47,13 +48,19 @@ public class ESISession extends EventSender implements Runnable {
 		} catch (SocketException se) {se.printStackTrace(); }
         dm = doorman;
         setOutgoingEventHandler(dm);
+        
+        // ANALYZER: 
         if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
+        
 		if(Debug.on) Debug.println(moduleName,Debug.INFO,"Got connection from " + sock.getInetAddress().getHostAddress());
     }
     
     public void run() {
         InetAddress addr;
-        if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
+        
+        // ANALYZER
+        PanoplyAnalyzerEvent anaevt = null;
+        if (PanoplyLogger.on) anaevt = PanoplyLogger.logPanoplyEventSending(
         		PanoplyAnalyzerEventTypes.PANOPLY_ESI_SESSION_SOCK_HANDSHAKE,	// event 
         		this,		// sender/creator
         		sock		// receiver
@@ -77,7 +84,12 @@ public class ESISession extends EventSender implements Runnable {
             try {
                 je_query = (JoinEvent) ois.readObject(); 
                 SphereHandle us = (SphereHandle) je_query.getAttachment();
-                if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(je_query, this);
+                if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
+                		je_query,		// analyzerEventInterface
+                		ois, 			// sender
+                		this, 			// receiver
+                		anaevt			// conditionEvent
+                		);
                 //TODO: determine if incoming supplicant will be allowed to
                 //advance to candidacy in the sphere
                 //
@@ -93,7 +105,8 @@ public class ESISession extends EventSender implements Runnable {
                 
                 addr = sock.getInetAddress();
                 //TODO: need to send JoinEvent with other info besides IP
-                sendMyEvent(new SupplicantEvent(sock.getInetAddress()), je_query);
+                Event suppevt = new SupplicantEvent(sock.getInetAddress()); 
+                sendMyEvent(suppevt, je_query);
                 
                 //assume yes, create response with embedded ISI info
                 
@@ -123,7 +136,12 @@ public class ESISession extends EventSender implements Runnable {
                 dm.acquiredCandidate(addr, je_query);
                 
                 //push event out to the supplicant
-                if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(je_resp, this, null);
+                if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
+                		je_resp,		// analyzerEventInterface
+                		this, 			// sender
+                		oos, 			// receiver
+                		suppevt			// conditionEvent
+                		);
                 oos.writeObject(je_resp);
 				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Transferring to ISI -- " + sock.getInetAddress().getHostAddress());        
             } catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();}
