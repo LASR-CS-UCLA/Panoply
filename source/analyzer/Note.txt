@@ -208,6 +208,7 @@ BUGS:
 	_ addMedia got stuck if no jlid jar is declared
 	_ instanceof LocationEvent (in PolicyManager);
 			if use new Event(Location) instead of new LocationEvent(), the above statement will fail
+	_ Why 2 maprequest event sent?
 
 Augmented code and post-processing execution history:
 	_ Post processing improved speed of log generating in the cost of increase the time of post-processing
@@ -225,3 +226,9 @@ What benefit can we get beside just augmented code for my debugger? How do this
 change the way the developer think?
 How much extra work the developer need to add (wrapper funtion + source code analyzing by defining template)
 Is smartparty good enough to show the success?
+
+Meeting Feb 04-2008:
+	Adding clone event at EventProcessor so that each recipent will have different copy of event --> avoid
+		writing on the same events from different threads (event state)
+	Auto colapses a chain of same event (go throuhg multiple intermediate component) into a shorter chain (layers)
+	 
