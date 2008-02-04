@@ -6,10 +6,11 @@ import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.Hashtable;
+import analyzer.object.ThreadAnalyzerObject;
 import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.utils.debug.Debug;
 
-public class SphereAppManager extends Thread{
+public class SphereAppManager extends ThreadAnalyzerObject{
 	    
 	    private ServerSocket extSrvSock = null;
 	    private SphereAppInterface localSphere = null;
