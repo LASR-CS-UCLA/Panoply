@@ -1097,7 +1097,7 @@ public class VoucherManager extends EventReceiver implements Runnable
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
 				this,		// createdObject
 				sm, 		// creatorObject
-				null		// unknown conditionEvent
+				sm			// unknown conditionEvent
 				);
     }
     

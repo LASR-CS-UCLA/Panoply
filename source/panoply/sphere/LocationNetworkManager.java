@@ -58,7 +58,7 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
         if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
         		this,		// createdObject
         		sm, 		// creatorObject
-        		null		// conditionEvent
+        		sm			// conditionEvent
         		);
     }
     

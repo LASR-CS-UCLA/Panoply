@@ -66,6 +66,11 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
         epthread = new Thread(this,"EventProcessor"); //create and start our thread
 		epthread.setPriority(Thread.MAX_PRIORITY);
         epthread.start();
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+				this,		// createdObject
+				sm,			// creatorObject
+				sm			// unknown conditionEvent
+				);
     }
     
     /**

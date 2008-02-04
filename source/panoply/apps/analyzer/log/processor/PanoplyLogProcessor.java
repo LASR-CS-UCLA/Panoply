@@ -375,8 +375,10 @@ public class PanoplyLogProcessor extends LogProcessor {
 			Vector<PanoplyAnalyzerEvent> blacklist,
 			Vector<AnalyzerPreConditionWrapperObject> missingconditionobject){
 		if (preconditionobject==null) return null;
-		return findEvent(preconditionobject.getAnalyzerObjectState(), blacklist, 
+		PanoplyAnalyzerEvent anaevt = findEvent(preconditionobject.getAnalyzerObjectState(), blacklist, 
 					preconditionobject, missingconditionobject);
+		if (anaevt!=null) return anaevt;
+		return (PanoplyAnalyzerEvent) getAnalyzerObjectCreationMap().get(preconditionobject.getConditionObject());
 	}
 	
 	/**

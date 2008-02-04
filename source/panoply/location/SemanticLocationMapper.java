@@ -117,7 +117,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
 				this,		// createdObject
 				sm, 		// creatorObject
-				null		// unknown conditionEvent
+				sm			// conditionEvent
 				);
 		
 		this.sm = sm;

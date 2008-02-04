@@ -37,6 +37,7 @@ import panoply.utils.Measurements;
 import panoply.utils.debug.Debug;
 
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.apps.analyzer.log.io.LogProvider;
 
 /**
@@ -72,8 +73,14 @@ public class Sphere extends EventReceiver {
 
 		mainsphere = this;
 		SpherePrefs.mainsphere = this;
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
 		
 		spheremgr = new SphereManager(spherename, netif, password);
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+				spheremgr,		// createdObject
+				this, 			// creatorObject
+				this			// unknown conditionEvent
+				);
 		Thread smThread = new Thread(spheremgr,"SphereManager");
 		smThread.start();
 		 

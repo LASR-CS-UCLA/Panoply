@@ -66,7 +66,7 @@ public class Doorman extends EventReceiver implements Runnable {
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
 				this,		// created object 
 				spheremgr,	// creator
-				null		// unknown causer
+				spheremgr	// unknown causer
 				);
 		
 		eventQueue = new PriorityBlockingQueue(100); // thread safe event

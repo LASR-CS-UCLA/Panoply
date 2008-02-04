@@ -6,6 +6,7 @@ import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.Hashtable;
+import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.utils.debug.Debug;
 
 public class SphereAppManager extends Thread {
@@ -17,6 +18,11 @@ public class SphereAppManager extends Thread {
 	    public SphereAppManager(SphereAppInterface local) { 
 			super("SphereAppManager");
 			localSphere = local; //get a handle back to the local sphere
+			if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+					this,		// createdObject
+					local,		// creatorObject
+					local		// conditionEvent
+					);
 	    }
 	    
 	    public void run() {

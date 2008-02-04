@@ -73,21 +73,21 @@ public class SphereManager extends EventReceiver implements Runnable {
 		
         SphereID.setLocalSID(sid);
 		
-        eventprocessor = new EventProcessor(this);
+        eventprocessor = new EventProcessor(this);		// this event is logged inside the constructor
 		//Start SphereState
-		ss = new SphereState(this,SpherePrefs.getMainSphere());
+		ss = new SphereState(this,SpherePrefs.getMainSphere());	// this event is logged inside the constructor
 		
         isi = new InternalSphereInterface(this); //ISI launches own listener (logged in the constructor)
 		
 		doorman = new Doorman(this); //DM launches own listeners, ESI
-		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(doorman, this, this);
+		// if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(doorman, this, this);
 		
         sphereclass = SpherePrefs.getProperty("SphereType");
         if(sphereclass == null) throw new SphereConfigurationException("No SphereType specified!");
         //if(sphereclass.equals("device") || sphereclass.equals("physical")) {
         
 		System.out.println("Starting SphereAppInterface");
-		sai = new SphereAppInterface(this);
+		sai = new SphereAppInterface(this);	// this event is logged inside the constructor
 	    
 	    Thread saithread = new Thread(sai,"SphereAppInterface");
 	    saithread.start();
@@ -102,8 +102,8 @@ public class SphereManager extends EventReceiver implements Runnable {
 		//		Create and start PolicyManager
 		System.out.println("Starting Policy Manager");
         
-		policymanager = new PolicyManager(this);
-		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(policymanager, this, this);
+		policymanager = new PolicyManager(this);	// this event is logged inside the constructor
+		// if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(policymanager, this, this);
 
 		
 		//Create and start RelationManager
@@ -136,7 +136,7 @@ public class SphereManager extends EventReceiver implements Runnable {
 		}
 		
 		//Create TimeWarpMonitor
-		twmonitor = new TimeWarpMonitor(this);
+		twmonitor = new TimeWarpMonitor(this);	// this event is logged inside the constructor
 		
 		//Create ComponentLauncher
 		componentlauncher = new ComponentLauncher(this);	// this event is logged inside the constructor

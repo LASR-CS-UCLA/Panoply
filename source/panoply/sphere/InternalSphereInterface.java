@@ -64,7 +64,7 @@ public class InternalSphereInterface extends DefaultStatelessAnalyzerObject impl
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
 				this,		// createdObject
 				sm, 		// creatorObject
-				null		// unknown conditionEvent
+				sm		// unknown conditionEvent
 				);
 	}
 

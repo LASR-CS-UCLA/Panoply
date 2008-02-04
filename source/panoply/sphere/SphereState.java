@@ -14,6 +14,7 @@ import java.util.StringTokenizer;
 import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 
+import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.event.*;
 import panoply.utils.debug.Debug;
 
@@ -38,6 +39,13 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
         localSphere = sphere;
         eventQueue = new PriorityBlockingQueue();
         if(Debug.on) Debug.println("SphereState: Starting");
+
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+				this,		// createdObject
+				sm,			// creatorObject
+				sm			// unknown conditionEvent
+				);
+		
         sphereMgr.queueEvent(new RegistryEvent(this));
         t = new Thread(this,"SphereState");
         t.start();

@@ -3,11 +3,12 @@ package panoply.sphere;
 import java.io.IOException;
 import java.net.*;
 import java.util.Hashtable;
+import analyzer.DefaultStatelessAnalyzerObject;
 import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.event.*;
 import panoply.utils.debug.*;
 
-public class SphereAppInterface implements Runnable {
+public class SphereAppInterface extends DefaultStatelessAnalyzerObject implements Runnable {
     static public int APP_INCOMING_PORT = 2010;
     private String iface = new String("lo"); //read from properties
     static private ServerSocket extSrvSock = null;                           
@@ -15,6 +16,11 @@ public class SphereAppInterface implements Runnable {
 
     public SphereAppInterface(SphereManager spheremgr) {
         sm = spheremgr;
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+				this,		// createdObject
+				sm,			// creatorObject
+				sm			// conditionEvent
+				);
 		
     }
 
