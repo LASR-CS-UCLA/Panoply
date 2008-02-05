@@ -94,7 +94,7 @@ public class JoinManager extends DefaultStatelessAnalyzerObject{
 		PanoplyAnalyzerEvent anaEvent  = null; 
 		if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventProcessing(
 				PanoplyAnalyzerEventTypes.PANOPLY_DOORMAN_JOIN_MANAGER_SOCKET_CONNECT, // analyzerEventInterface
-				this, 			// unknown sender
+				this, 			// sender
 				sh, 			// processor
 				precondition	// condition causer
 				);
@@ -126,7 +126,7 @@ public class JoinManager extends DefaultStatelessAnalyzerObject{
         oos = new ObjectOutputStream(sock.getOutputStream());
 		if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"JoinThread: Got streams for " + sh.getExternal());
         try {
-        		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(je_query, this, null, anaEvent);
+        		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(je_query, this, oos, anaEvent);
                 oos.writeObject(je_query);
 				if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"JoinThread: Wrote object out, attempting to read from " + sh.getExternal());        
                 je_resp = (JoinEvent) ois.readObject();

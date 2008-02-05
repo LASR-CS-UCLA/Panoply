@@ -140,7 +140,7 @@ public class ESISession extends EventSender implements Runnable {
                 		je_resp,		// analyzerEventInterface
                 		this, 			// sender
                 		oos, 			// receiver
-                		suppevt			// conditionEvent
+                		je_query		// conditionEvent
                 		);
                 oos.writeObject(je_resp);
 				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Transferring to ISI -- " + sock.getInetAddress().getHostAddress());        
