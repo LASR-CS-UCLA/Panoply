@@ -40,6 +40,7 @@ public class EventTracePanel extends TreePanel{
 		Vector<AnalyzerObject> topobjlst = new Vector<AnalyzerObject>();
 		topobjlst.add(tracedanaevent);
 		Vector<AnalyzerObject> processedobjlst = new Vector<AnalyzerObject>();
+		HashMap<AnalyzerObject, DefaultMutableTreeNode> implicitcreatormap = new HashMap();
 		processedobjlst.add(tracedanaevent);
 		
 		topnode = new DefaultMutableTreeNode();
@@ -48,7 +49,7 @@ public class EventTracePanel extends TreePanel{
 		while (topobjlst.size()>0){
 			AnalyzerObject anaobj = topobjlst.remove(0);
 			addObjectRecursively (anaobj, processedobjlst, treeModel, 
-					topnode, isprecond, traceLevelOption);
+					topnode, isprecond, traceLevelOption, implicitcreatormap);
 		} // while
 		
 
@@ -59,8 +60,8 @@ public class EventTracePanel extends TreePanel{
 	public void addObjectRecursively(AnalyzerObject anaobj,
 			Vector<AnalyzerObject> processedobjlst, 
 			DefaultTreeModel treeModel, DefaultMutableTreeNode parentnode,
-			boolean isprecond, int traceLevelOption
-			){
+			boolean isprecond, int traceLevelOption, 
+			HashMap<AnalyzerObject, DefaultMutableTreeNode> implicitcreatormap){
 		DefaultMutableTreeNode curnode = new DefaultMutableTreeNode();
 		curnode.setUserObject(new ToStringWrapper(anaobj.getDisplayTitle(), anaobj));
 		
@@ -109,7 +110,8 @@ public class EventTracePanel extends TreePanel{
 					} else if (!processedobjlst.contains(realcondobj)){
 						processedobjlst.add(realcondobj);
 						addObjectRecursively(realcondobj, processedobjlst, treeModel, 
-								curnode, isprecond, traceLevelOption);						
+								curnode, isprecond, traceLevelOption,
+								implicitcreatormap);						
 					} else {
 						// seen this condobj before --> multiple obj are caused by this guy
 						// show the fake node here since the real node already added 

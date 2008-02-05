@@ -234,6 +234,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		while(true) {
 			synchronized(eventQueue) {
 				Event evt = (Event) eventQueue.poll();
+				if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventPolled(evt, this);
 				if(evt == null) {
 					//See what needs handling
 					

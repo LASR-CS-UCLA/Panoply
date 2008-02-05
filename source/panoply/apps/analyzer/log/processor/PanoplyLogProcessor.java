@@ -72,9 +72,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 	 *    e2 sent or processed by o1
 	 *    --> e1 cause e2
 	 *    
-	 * 2) e1 created o1
-	 *    o1 caused e2
-	 *    --> e1 cause e2
+	 * 2) e1 is caused by o1, then we subtitute o1 by the creation event of o1
 	 *    
 	 * Can be called right after the log is imported and before any trace command
 	 */
