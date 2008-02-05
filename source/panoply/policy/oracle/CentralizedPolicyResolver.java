@@ -485,7 +485,7 @@ public class CentralizedPolicyResolver
     /* Given a query (request), figure out the decision tree and compress it to find out the minimum
      * number of negotiation steps it would require to reach the result.
      */
-    int computeNegotiationSteps(String request, String localName, String negName)
+    public int computeNegotiationSteps(String request, String localName, String negName)
     {
         String req = controller.format(request,"'" + negName + "'");
         Vector dtree = peng.getMinNegotiationTreeDepth("",req,localName,negName);
@@ -520,7 +520,7 @@ public class CentralizedPolicyResolver
         return maxDepth;
     }
     
-    boolean negotiationFeasible(String request, String localName, String negName)
+    public boolean negotiationFeasible(String request, String localName, String negName)
     {
         String req = controller.format(request,"'" + negName + "'");
         return peng.solutionExists("",req);
