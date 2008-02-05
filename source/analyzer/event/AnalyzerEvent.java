@@ -316,7 +316,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 				sb.append(EVENT_SEPERATOR_TOKEN);
 				sb.append(i);
 				sb.append(EVENT_SEPERATOR_TOKEN);
-				sb.append(directPreCondEventWrapperList.elementAt(i).toLogString());	// this thing must end with EVENT_SEPERATOR_TOKEN
+				sb.append(directPreCondEventWrapperList.get(i).toLogString());	// this thing must end with EVENT_SEPERATOR_TOKEN
 			}
 			return sb.toString();
 		case PRECONDITION_LEN_COMPONENT_IDX:
@@ -396,7 +396,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	long eventSubType = 0;			// subevent
 	
 	// preCondEventByUserDefID cannot be null
-	protected Vector<AnalyzerConditionWrapperObject> directPreCondEventWrapperList = new Vector<AnalyzerConditionWrapperObject>();	
+	protected FlatAnalyzerConditionWrapperList directPreCondEventWrapperList = new FlatAnalyzerConditionWrapperList();	
 	Object eventContent = null;
 
 	// End of event attributes (to be logged)
@@ -431,7 +431,9 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	// preCondEventByUserDefID cannot be null
 	protected HierachyAnalyzerConditionWrapperList hierachyDirectPreCondEventWrapperList = null;	
 	protected HierachyAnalyzerConditionWrapperList hierachyDirectPostCondEventWrapperList = null;	
-	protected Vector<AnalyzerConditionWrapperObject> directPostCondEventWrapperList = new Vector<AnalyzerConditionWrapperObject>();
+	protected FlatAnalyzerConditionWrapperList directPostCondEventWrapperList = new FlatAnalyzerConditionWrapperList();
+	protected FlatAnalyzerConditionWrapperList implicitCreatorPreCondEventWrapperList = null;
+	protected FlatAnalyzerConditionWrapperList implicitCreatorPostCondEventWrapperList = null;
 	protected int preCondLength = -1;					// length to the furthest precondition
 	protected int postCondLength = -1;					// length to the furthest postcondition
     LogFragmentDescriptor logFragmentDescriptor = null;	// which file fragment contains this event?	
@@ -488,8 +490,8 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		analyzerEventType = null;
 		eventType = 0;
 		eventSubType = 0;
-		directPreCondEventWrapperList = new Vector<AnalyzerConditionWrapperObject>();
-		directPostCondEventWrapperList = new Vector<AnalyzerConditionWrapperObject>();
+		directPreCondEventWrapperList = new FlatAnalyzerConditionWrapperList();
+		directPostCondEventWrapperList = new FlatAnalyzerConditionWrapperList();
 		preCondLength = -1;
 		postCondLength = -1;
 		eventContent = null;
@@ -501,6 +503,8 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	    matchedDefinitionEvent = null;
 	    hierachyDirectPreCondEventWrapperList = null;
 	    hierachyDirectPostCondEventWrapperList = null;
+	    implicitCreatorPreCondEventWrapperList = null;
+	    implicitCreatorPostCondEventWrapperList = null;
 	}
 	
 	/*
@@ -718,11 +722,11 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		logFragmentDescriptor = lfd;
 	}
 	
-	public Vector<AnalyzerConditionWrapperObject> getDirectPreCondEventWrapperList(){
+	public FlatAnalyzerConditionWrapperList getDirectPreCondEventWrapperList(){
 		return directPreCondEventWrapperList;
 	}
 	
-	public Vector<AnalyzerConditionWrapperObject> getDirectPostCondEventWrapperList(){
+	public FlatAnalyzerConditionWrapperList getDirectPostCondEventWrapperList(){
 		return directPostCondEventWrapperList;
 	}
 	
@@ -742,6 +746,24 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	
 	public HierachyAnalyzerConditionWrapperList getHierachyDirectPostCondEventWrapperList(){
 		return hierachyDirectPostCondEventWrapperList;		
+	}
+	
+	public void setImplicitCreatorPreCondEventWrapperLis(
+			FlatAnalyzerConditionWrapperList implicitLst){
+		implicitCreatorPreCondEventWrapperList = implicitLst;
+	}
+	
+	public FlatAnalyzerConditionWrapperList getImplicitCreatorPreCondEventWrapperList(){
+		return implicitCreatorPreCondEventWrapperList;		
+	}
+	
+	public void setImplicitCreatorPostCondEventWrapperLis(
+			FlatAnalyzerConditionWrapperList implicitLst){
+		implicitCreatorPostCondEventWrapperList = implicitLst;
+	}
+	
+	public FlatAnalyzerConditionWrapperList getImplicitCreatorPostCondEventWrapperList(){
+		return implicitCreatorPostCondEventWrapperList;		
 	}
 	
 	
@@ -874,7 +896,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		if (!isContainedAnyDirectPreCondEvent()) return true;
 
 		if (!e.isContainedAnyDirectPreCondEvent()) return false;
-		Vector<AnalyzerConditionWrapperObject> otherprecondlst = e.getDirectPreCondEventWrapperList();
+		FlatAnalyzerConditionWrapperList otherprecondlst = e.getDirectPreCondEventWrapperList();
 		for (int i=0; i<directPreCondEventWrapperList.size(); i++){
 			AnalyzerConditionWrapperObject condobj = directPreCondEventWrapperList.get(i);
 			boolean match = false;
@@ -1018,7 +1040,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 			sb.append(EVENT_SEPERATOR_TOKEN);
 			sb.append(i);
 			sb.append(EVENT_SEPERATOR_TOKEN);
-			sb.append(directPreCondEventWrapperList.elementAt(i).toLogString());	// this thing must end with EVENT_SEPERATOR_TOKEN
+			sb.append(directPreCondEventWrapperList.get(i).toLogString());	// this thing must end with EVENT_SEPERATOR_TOKEN
 		}
 		
 		/*

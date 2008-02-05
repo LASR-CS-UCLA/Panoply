@@ -68,60 +68,65 @@ public class EventTracePanel extends TreePanel{
 		treeModel.insertNodeInto(curnode, parentnode, parentnode.getChildCount());
 		if (anaobj instanceof AnalyzerEvent){
 			AnalyzerEvent causedanaevent = (AnalyzerEvent) anaobj;
+			Vector<AnalyzerConditionWrapperObject>[] condlst = new Vector[2];
+			condlst[0] = null;
+			condlst[1] = null;
 			// if trace precond then check if contained precond
-			// else if trace postcond then check if contained postcond
-			if ((isprecond && causedanaevent.isContainedAnyDirectPreCondEvent())  ||
-					(!isprecond && causedanaevent.isContainedAnyDirectPostCondEvent())){
-				Vector<AnalyzerConditionWrapperObject> condlst = null;
-				if (isprecond){
-					switch (traceLevelOption){
-					case SelectedEventPanel.TRACE_COMBO_ALL_LEVEL:
-						condlst = causedanaevent.getDirectPreCondEventWrapperList();
-						break;
-					case SelectedEventPanel.TRACE_COMBO_1_LEVEL:
-						HierachyAnalyzerConditionWrapperList hierachywrapperlst = causedanaevent.getHierachyDirectPreCondEventWrapperList();
-						if (hierachywrapperlst!=null) condlst = hierachywrapperlst.getHighestLevelConditionWrapper();
-						break;
-					}
-				} else{
-					switch (traceLevelOption){
-					case SelectedEventPanel.TRACE_COMBO_ALL_LEVEL:
-						condlst = causedanaevent.getDirectPostCondEventWrapperList();
-						break;
-					case SelectedEventPanel.TRACE_COMBO_1_LEVEL:
-						HierachyAnalyzerConditionWrapperList hierachywrapperlst = causedanaevent.getHierachyDirectPostCondEventWrapperList();
-						if (hierachywrapperlst!=null) condlst = hierachywrapperlst.getHighestLevelConditionWrapper();
-						break;
-					}
+			if (isprecond && causedanaevent.isContainedAnyDirectPreCondEvent()){
+				condlst[1] = causedanaevent.getImplicitCreatorPreCondEventWrapperList().getAllConditionWrapper();
+				switch (traceLevelOption){
+				case SelectedEventPanel.TRACE_COMBO_ALL_LEVEL:
+					condlst[0] = causedanaevent.getDirectPreCondEventWrapperList().getAllConditionWrapper();
+					break;
+				case SelectedEventPanel.TRACE_COMBO_1_LEVEL:
+					HierachyAnalyzerConditionWrapperList hierachywrapperlst = causedanaevent.getHierachyDirectPreCondEventWrapperList();
+					if (hierachywrapperlst!=null) condlst[0] = hierachywrapperlst.getHighestLevelConditionWrapper();
+					break;
 				}
-				
-				if (condlst==null) return;
-				
-				for (int i=0; i<condlst.size(); i++){
-					AnalyzerConditionWrapperObject condobj = condlst.get(i);
-					if (condobj==null) continue;  // should not happen though
-					AnalyzerObject realcondobj = condobj.getConditionObject();
-					if (realcondobj==null){
-						// missing object, can't trace back on this one
-						DefaultMutableTreeNode childnode = new DefaultMutableTreeNode();
-						childnode.setUserObject(new ToStringWrapper("Missing node", null));
-						treeModel.insertNodeInto(childnode, curnode, curnode.getChildCount());
-							
-					} else if (!processedobjlst.contains(realcondobj)){
-						processedobjlst.add(realcondobj);
-						addObjectRecursively(realcondobj, processedobjlst, treeModel, 
-								curnode, isprecond, traceLevelOption,
-								implicitcreatormap);						
-					} else {
-						// seen this condobj before --> multiple obj are caused by this guy
-						// show the fake node here since the real node already added 
-						
-						DefaultMutableTreeNode fakechildnode = new DefaultMutableTreeNode();
-						fakechildnode.setUserObject(new ToStringWrapper("REP ** " + realcondobj.getDisplayTitle(), realcondobj));						
-						treeModel.insertNodeInto(fakechildnode, curnode, curnode.getChildCount());						
-					}
-				} // for
-			} // if event contained precondition
+			} else if ((!isprecond) && causedanaevent.isContainedAnyDirectPostCondEvent()){
+				condlst[1] = causedanaevent.getImplicitCreatorPostCondEventWrapperList().getAllConditionWrapper();
+				// else if trace postcond then check if contained postcond
+				switch (traceLevelOption){
+				case SelectedEventPanel.TRACE_COMBO_ALL_LEVEL:
+					condlst[0] = causedanaevent.getDirectPostCondEventWrapperList().getAllConditionWrapper();
+					break;
+				case SelectedEventPanel.TRACE_COMBO_1_LEVEL:
+					HierachyAnalyzerConditionWrapperList hierachywrapperlst = causedanaevent.getHierachyDirectPostCondEventWrapperList();
+					if (hierachywrapperlst!=null) condlst[0] = hierachywrapperlst.getHighestLevelConditionWrapper();
+					break;
+				}
+			}
+			
+			for (int condidx=0; condidx<2; condidx++){
+				if (condlst[condidx]!=null){				
+					for (int i=0; i<condlst[condidx].size(); i++){
+						AnalyzerConditionWrapperObject condobj = condlst[condidx].get(i);
+						if (condobj==null) continue;  // should not happen though
+						AnalyzerObject realcondobj = condobj.getConditionObject();
+						if (realcondobj==null){
+							// missing object, can't trace back on this one
+							DefaultMutableTreeNode childnode = new DefaultMutableTreeNode();
+							childnode.setUserObject(new ToStringWrapper("Missing node", null));
+							treeModel.insertNodeInto(childnode, curnode, curnode.getChildCount());
+								
+						} else if (!processedobjlst.contains(realcondobj)){
+							processedobjlst.add(realcondobj);
+							addObjectRecursively(realcondobj, processedobjlst, treeModel, 
+									curnode, isprecond, traceLevelOption,
+									implicitcreatormap);						
+						} else {
+							// seen this condobj before --> multiple obj are caused by this guy
+							// show the fake node here since the real node already added 
+							if (condidx==0){
+								// only interested in normal precondition, not the implicit creator
+								DefaultMutableTreeNode fakechildnode = new DefaultMutableTreeNode();
+								fakechildnode.setUserObject(new ToStringWrapper("REP ** " + realcondobj.getDisplayTitle(), realcondobj));						
+								treeModel.insertNodeInto(fakechildnode, curnode, curnode.getChildCount());			
+							}
+						}
+					} // for
+				} // if (condlst!=null)
+			}
 		} // if anaobj is analyzerevent		
 	} // addObjectRecursively
 }

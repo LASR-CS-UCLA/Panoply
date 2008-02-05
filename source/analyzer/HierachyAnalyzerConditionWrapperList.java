@@ -6,25 +6,18 @@ import analyzer.event.AnalyzerEvent;
 import analyzer.object.AnalyzerConditionWrapperObject;
 import analyzer.object.AnalyzerObject;
 
-public class HierachyAnalyzerConditionWrapperList{
-	Vector<AnalyzerConditionWrapperObject> conditionWrapperObjectVector = new Vector();
+public class HierachyAnalyzerConditionWrapperList extends AnalyzerConditionWrapperList{
 	public HierachyAnalyzerConditionWrapperList(){
-		
+		super();
 	}
 	
-	/**
-	 * This method does NOT check for duplicate
+	/* (non-Javadoc)
+	 * @see analyzer.AnalyzerConditionWrapperList#add(analyzer.object.AnalyzerConditionWrapperObject)
+	 * This method will override the super class
 	 */
-	public void addWithoutCheck(AnalyzerConditionWrapperObject condwrapperobj){
-		conditionWrapperObjectVector.add(condwrapperobj);
-	}
-	
-	/**
-	 * This method does check for duplicate
-	 */
-	public void add(AnalyzerConditionWrapperObject condwrapperobj){
-		if (condwrapperobj==null) return;
-		if (conditionWrapperObjectVector.contains(condwrapperobj)) return;
+	public boolean add(AnalyzerConditionWrapperObject condwrapperobj){
+		if (condwrapperobj==null) return false;
+		if (conditionWrapperObjectVector.contains(condwrapperobj)) return false;
 		
 		for (int i=0; i<conditionWrapperObjectVector.size();i++){
 			AnalyzerConditionWrapperObject wrapperobj = conditionWrapperObjectVector.get(i);
@@ -35,37 +28,7 @@ public class HierachyAnalyzerConditionWrapperList{
 			}		
 		}
 		conditionWrapperObjectVector.add(condwrapperobj);
-	}
-	
-	/**
-	 * Add all condition wrapper objects and put them in correct hierarchy using the state
-	 * in each condition object
-	 * 
-	 */
-	public void add(Vector<AnalyzerConditionWrapperObject> directcondwrapperlst){		
-		for (int i=0; i<directcondwrapperlst.size(); i++){
-			AnalyzerConditionWrapperObject directcondwrapper = directcondwrapperlst.get(i);
-			add(directcondwrapper);
-		}
-	}
-	
-	/**
-	 * Check if it contains a condition object (NOT a wrapper)
-	 * 
-	 * @param condobj:		the conditionobject to find
-	 * @return:				the wrapper of it if found
-	 */
-	public AnalyzerConditionWrapperObject findCondition(AnalyzerObject condobj){
-		if (condobj==null) return null;
-		for (int i=0; i<conditionWrapperObjectVector.size(); i++){
-			AnalyzerConditionWrapperObject wrapperobj = conditionWrapperObjectVector.get(i);
-			if (condobj.equals(wrapperobj.getConditionObject())) return wrapperobj;
-		}
-		return null;
-	}
-	
-	public int size(){
-		return conditionWrapperObjectVector.size();
+		return true;
 	}
 	
 	/**
