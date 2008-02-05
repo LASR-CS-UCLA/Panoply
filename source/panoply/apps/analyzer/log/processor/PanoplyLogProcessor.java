@@ -371,17 +371,14 @@ public class PanoplyLogProcessor extends LogProcessor {
 	 * objectstate (should be unqiue) specifed in the preconditionobject
 	 * 
 	 * @param preconditionobject	: contained the objectstate
-	 * @param blacklist				: ignore event if it is already in blacklist
-	 * @param missingconditionobject: add condition object if can't find the 
-	 * 									corresponding event and not in the blacklist 
+	 * @param blacklist				: ignore event if it is already in blacklist 
 	 * @return the event that matches
 	 */
 	public PanoplyAnalyzerEvent findEvent(AnalyzerPreConditionWrapperObject preconditionobject, 
-			Vector<PanoplyAnalyzerEvent> blacklist,
-			Vector<AnalyzerPreConditionWrapperObject> missingconditionobject){
+			Vector<PanoplyAnalyzerEvent> blacklist){
 		if (preconditionobject==null) return null;
 		PanoplyAnalyzerEvent anaevt = findEvent(preconditionobject.getAnalyzerObjectState(), blacklist, 
-					preconditionobject, missingconditionobject);
+					preconditionobject);
 		if (anaevt!=null) return anaevt;
 		return (PanoplyAnalyzerEvent) this.getCreationAnalyzerEventForObjectByUID(preconditionobject.getAnalyzerObjectID());
 	}
@@ -398,23 +395,22 @@ public class PanoplyLogProcessor extends LogProcessor {
 	 */
 	public PanoplyAnalyzerEvent findEvent(AnalyzerObjectState objectstate, 
 			Vector<PanoplyAnalyzerEvent> blacklist,
-			AnalyzerPreConditionWrapperObject preconditionobject,
-			Vector<AnalyzerPreConditionWrapperObject> missingconditionobject){
+			AnalyzerPreConditionWrapperObject preconditionobject){
 		if (objectstate==null) {
-			if (preconditionobject!=null) missingconditionobject.add(preconditionobject);
+			// if (preconditionobject!=null) missingconditionobject.add(preconditionobject);
 			return null;
 		}
 		String logfilelocation = objectstate.getLogFileLocation();
 		String vmid = PanoplyFileLogger.getVMIDFromFileName(logfilelocation);
 		PanoplyLogDescriptor ld = findLogDescriptorByVMID(vmid);
 		if (ld==null) {
-			if (preconditionobject!=null) missingconditionobject.add(preconditionobject);
+			// if (preconditionobject!=null) missingconditionobject.add(preconditionobject);
 			return null;
 		}
 		// System.out.println (ld);
 		PanoplyLogFragmentDescriptor lfd = ld.findFragmentByFileName(logfilelocation);
 		if (lfd==null) {
-			if (preconditionobject!=null) missingconditionobject.add(preconditionobject);
+			// if (preconditionobject!=null) missingconditionobject.add(preconditionobject);
 			return null;
 		}
 		// System.out.println (lfd);
@@ -487,12 +483,13 @@ public class PanoplyLogProcessor extends LogProcessor {
 			if ((anaobj==null) || !(anaobj instanceof PanoplyAnalyzerEvent)){
 				// haven't trace this condition yet, so
 				// trace it now using the object state in the anaprecondobj
-				anaobj = findEvent(anaprecondobj, blacklist, missingconditionobject);
+				anaobj = findEvent(anaprecondobj, blacklist);
 				
-				if (anaobj!=null) {
+				if (anaobj==null) missingconditionobject.add(anaprecondobj);
+				else {
 					// set the link to the precondition object we just found
 					anaprecondobj.setConditionObject(anaobj);
-				}
+				} 
 			}
 			if (anaobj==null){
 				// TODO: Do something if can't find the precondobj ??? Possibly
