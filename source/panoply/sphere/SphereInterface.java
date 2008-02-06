@@ -378,6 +378,10 @@ public class SphereInterface {
                 
             ifinfo = br.readLine();
             //if(ifinfo.contains(nif.getDisplayName().trim()))
+            if (nif==null){
+            	System.out.println("nif=null, please check if the network interface " + ifname + " is up");
+            	System.exit(1);
+            }
 			
 			if(ifinfo.trim().startsWith(nif.getDisplayName().trim()))
                 return true;
