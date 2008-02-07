@@ -1,4 +1,4 @@
-package panoply.apps.analyzer.GUI.InternalFrame;
+package panoply.apps.analyzer.GUI.internalframe;
 
 import javax.swing.JInternalFrame;
 import javax.swing.JScrollPane;

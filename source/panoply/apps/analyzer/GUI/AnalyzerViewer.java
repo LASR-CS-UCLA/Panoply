@@ -21,8 +21,8 @@ import analyzer.utils.*;
 
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.event.*;
-import panoply.apps.analyzer.GUI.InternalFrame.ManipulateEventInternalFrame;
-import panoply.apps.analyzer.GUI.InternalFrame.MessageInternalFrame;
+import panoply.apps.analyzer.GUI.internalframe.ManipulateEventInternalFrame;
+import panoply.apps.analyzer.GUI.internalframe.MessageInternalFrame;
 import panoply.apps.analyzer.GUI.panel.SearchPanel;
 import panoply.apps.analyzer.GUI.panel.ManipulateEventPanel;
 import panoply.apps.analyzer.log.PanoplyLogDescriptorList;

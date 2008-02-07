@@ -1,4 +1,4 @@
-package panoply.apps.analyzer.GUI.InternalFrame;
+package panoply.apps.analyzer.GUI.internalframe;
 
 import java.awt.Dimension;
 import javax.swing.JInternalFrame;
