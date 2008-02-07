@@ -1,24 +1,24 @@
-package panoply.apps.analyzer.GUI.panel.tabtree.execution;
+package panoply.apps.analyzer.GUI.panel.treepanel.execution;
 
 import javax.swing.tree.*;
 import java.util.*;
 
 import panoply.apps.analyzer.GUI.AnalyzerViewer;
 import panoply.apps.analyzer.GUI.panel.*;
-import panoply.apps.analyzer.GUI.panel.tabtree.TreePanel;
+import panoply.apps.analyzer.GUI.panel.treepanel.TreePanel;
 import analyzer.*;
 import analyzer.event.*;
 import analyzer.object.AnalyzerConditionWrapperObject;
 import analyzer.object.AnalyzerObject;
 import analyzer.utils.ToStringWrapper;
 
-public class ViewConditionPanel extends TreePanel{
+public class EventCausalHierarchyPanel extends TreePanel{
 	/**
 	 * 
 	 */
 	private static final long serialVersionUID = 4288339415144338990L;
 
-	public ViewConditionPanel(AnalyzerViewer parentdialog) {
+	public EventCausalHierarchyPanel(AnalyzerViewer parentdialog) {
 		super(parentdialog, EMPTY_EVENT_ROOT_NODE);
 	}    
 	

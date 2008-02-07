@@ -1,11 +1,11 @@
-package panoply.apps.analyzer.GUI.panel.tabtree.execution;
+package panoply.apps.analyzer.GUI.panel.treepanel.execution;
 
 import javax.swing.tree.*;
 import java.util.*;
 
 import panoply.apps.analyzer.GUI.AnalyzerViewer;
 import panoply.apps.analyzer.GUI.panel.*;
-import panoply.apps.analyzer.GUI.panel.tabtree.TreePanel;
+import panoply.apps.analyzer.GUI.panel.treepanel.TreePanel;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import analyzer.*;
 import analyzer.event.*;
@@ -20,14 +20,14 @@ import analyzer.utils.ToStringWrapper;
  * Display trace of an event as links to the original path (in tree form)
  *
  */
-public class EventTracePanel extends TreePanel{
+public class EventCausalChainPanel extends TreePanel{
 
 	/**
 	 * 
 	 */
 	private static final long serialVersionUID = 8230620227442003357L;
 
-	public EventTracePanel(AnalyzerViewer parentdialog) {
+	public EventCausalChainPanel(AnalyzerViewer parentdialog) {
 		super(parentdialog, EMPTY_EVENT_ROOT_NODE);
 	}    
 	

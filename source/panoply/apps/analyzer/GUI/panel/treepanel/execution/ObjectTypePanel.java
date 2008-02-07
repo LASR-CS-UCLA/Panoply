@@ -1,4 +1,4 @@
-package panoply.apps.analyzer.GUI.panel.tabtree.execution;
+package panoply.apps.analyzer.GUI.panel.treepanel.execution;
 
 import javax.swing.*;
 import javax.swing.tree.DefaultMutableTreeNode;

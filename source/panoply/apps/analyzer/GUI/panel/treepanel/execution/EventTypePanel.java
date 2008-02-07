@@ -1,8 +1,9 @@
-package panoply.apps.analyzer.GUI.panel.tabtree.execution;
+package panoply.apps.analyzer.GUI.panel.treepanel.execution;
 
 import javax.swing.tree.*;
 import panoply.apps.analyzer.GUI.AnalyzerViewer;
-import panoply.apps.analyzer.GUI.panel.tabtree.TreePanel;
+import panoply.apps.analyzer.GUI.panel.treepanel.TreePanel;
+
 import java.util.*;
 import analyzer.*;
 import analyzer.event.*;

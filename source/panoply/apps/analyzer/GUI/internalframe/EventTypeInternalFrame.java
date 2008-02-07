@@ -7,7 +7,7 @@ import analyzer.event.AnalyzerEvent;
 import analyzer.event.AnalyzerEventTypeHashMap;
 
 import panoply.apps.analyzer.GUI.AnalyzerViewer;
-import panoply.apps.analyzer.GUI.panel.tabtree.execution.EventTypePanel;
+import panoply.apps.analyzer.GUI.panel.treepanel.execution.EventTypePanel;
 
 public class EventTypeInternalFrame  extends JInternalFrame{
 	/**

@@ -7,7 +7,7 @@ import javax.swing.JInternalFrame;
 import analyzer.object.AnalyzerObjectTypeHashMap;
 
 import panoply.apps.analyzer.GUI.AnalyzerViewer;
-import panoply.apps.analyzer.GUI.panel.tabtree.execution.ObjectTypePanel;
+import panoply.apps.analyzer.GUI.panel.treepanel.execution.ObjectTypePanel;
 
 public class ObjectTypeInternalFrame extends JInternalFrame{
 

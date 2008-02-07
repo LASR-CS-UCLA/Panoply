@@ -1,4 +1,4 @@
-package panoply.apps.analyzer.GUI.panel.tabtree.execution;
+package panoply.apps.analyzer.GUI.panel.treepanel.execution;
 
 import javax.swing.tree.*;
 import java.util.*;
@@ -6,7 +6,7 @@ import java.util.*;
 import analyzer.event.*;
 import analyzer.utils.ToStringWrapper;
 import panoply.apps.analyzer.GUI.AnalyzerViewer;
-import panoply.apps.analyzer.GUI.panel.tabtree.TreePanel;
+import panoply.apps.analyzer.GUI.panel.treepanel.TreePanel;
 import panoply.apps.analyzer.log.PanoplyLogDescriptor;
 import panoply.apps.analyzer.log.PanoplyLogFragmentDescriptor;
 import panoply.apps.analyzer.log.processor.PanoplyLogProcessor;
@@ -18,7 +18,7 @@ import panoply.apps.analyzer.log.processor.PanoplyLogProcessor;
  * Display events by log files (display result of searching)
  *
  */
-public class EventTreePanel extends TreePanel{
+public class EventListPanel extends TreePanel{
 
 	/**
 	 * 
@@ -28,7 +28,7 @@ public class EventTreePanel extends TreePanel{
 	long totalEventNumber = 0;
 	long totalFragments = 0;
 
-	public EventTreePanel(AnalyzerViewer parentdialog) {
+	public EventListPanel(AnalyzerViewer parentdialog) {
 		super(parentdialog, EMPTY_EVENT_ROOT_NODE);
 	}
 

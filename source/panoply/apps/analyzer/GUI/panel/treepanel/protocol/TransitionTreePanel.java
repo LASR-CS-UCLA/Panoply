@@ -1,4 +1,4 @@
-package panoply.apps.analyzer.GUI.panel.tabtree.protocol;
+package panoply.apps.analyzer.GUI.panel.treepanel.protocol;
 
 import javax.swing.tree.*;
 import java.util.*;
@@ -7,7 +7,7 @@ import analyzer.protocoldef.XMIImporter;
 import analyzer.utils.ToStringWrapper;
 
 import panoply.apps.analyzer.GUI.AnalyzerViewer;
-import panoply.apps.analyzer.GUI.panel.tabtree.TreePanel;
+import panoply.apps.analyzer.GUI.panel.treepanel.TreePanel;
 
 import org.omg.uml.behavioralelements.statemachines.*;
 

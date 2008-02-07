@@ -13,6 +13,12 @@ import analyzer.utils.ToStringWrapper;
 import panoply.apps.analyzer.*;
 import analyzer.log.*;
 
+/**
+ * @author Nam Nguyen
+ * 
+ * Unused now, replaced by JInternalFrame
+ *
+ */
 public class ButtonTabComponent extends JPanel{
 	AnalyzerViewer parentDialog = null;		// back pointer to the parent dialog
 	JPanel panel = null;

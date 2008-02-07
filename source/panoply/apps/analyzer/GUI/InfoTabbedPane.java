@@ -9,19 +9,24 @@ import analyzer.*;
 import analyzer.event.*;
 import analyzer.object.AnalyzerObjectTypeHashMap;
 import panoply.apps.analyzer.event.*;
-import panoply.apps.analyzer.GUI.panel.tabtree.TreePanel;
-import panoply.apps.analyzer.GUI.panel.tabtree.execution.EventTracePanel;
-import panoply.apps.analyzer.GUI.panel.tabtree.execution.EventTreePanel;
-import panoply.apps.analyzer.GUI.panel.tabtree.execution.EventTypePanel;
-import panoply.apps.analyzer.GUI.panel.tabtree.execution.ObjectTypePanel;
-import panoply.apps.analyzer.GUI.panel.tabtree.execution.ViewConditionPanel;
-import panoply.apps.analyzer.GUI.panel.tabtree.protocol.*;
+import panoply.apps.analyzer.GUI.panel.treepanel.TreePanel;
+import panoply.apps.analyzer.GUI.panel.treepanel.execution.EventCausalChainPanel;
+import panoply.apps.analyzer.GUI.panel.treepanel.execution.EventCausalHierarchyPanel;
+import panoply.apps.analyzer.GUI.panel.treepanel.execution.EventListPanel;
+import panoply.apps.analyzer.GUI.panel.treepanel.execution.EventTypePanel;
+import panoply.apps.analyzer.GUI.panel.treepanel.execution.ObjectTypePanel;
+import panoply.apps.analyzer.GUI.panel.treepanel.protocol.TransitionTreePanel;
 import panoply.apps.analyzer.log.processor.*;
 
 import panoply.apps.analyzer.log.PanoplyLogDescriptor;
 
 import org.omg.uml.behavioralelements.statemachines.*;
 
+/**
+ * @author Nam Nguyen
+ *
+ * Unused now, replaced by JInternalFrame
+ */
 public class InfoTabbedPane extends JTabbedPane{
 	AnalyzerViewer parentDialog = null;
 	TreePanel logTreePanel = null;				// description of log/ fragment files anlyzed (view box - displayed)
@@ -75,7 +80,7 @@ public class InfoTabbedPane extends JTabbedPane{
 	 */
 	public void searchEvents(Vector<PanoplyLogDescriptor> logDescriptorList,
 			AnalyzerEventMask eventmask, int sortOption){
-		EventTreePanel eventinstancepanel = new EventTreePanel(parentDialog);
+		EventListPanel eventinstancepanel = new EventListPanel(parentDialog);
 		addTab("", eventinstancepanel);
 		setTabComponentAt(getTabCount()-1, new ButtonTabComponent("Search", parentDialog, eventinstancepanel));
 		eventinstancepanel.updateEventInstanceTree(
@@ -86,7 +91,7 @@ public class InfoTabbedPane extends JTabbedPane{
 	
 	public void displayEvents(Vector<AnalyzerEvent> eventList, String tabtitle){
 		// display all matched event (with the prototype) in a panel
-		EventTreePanel eventinstancepanel = new EventTreePanel(parentDialog);
+		EventListPanel eventinstancepanel = new EventListPanel(parentDialog);
 		addTab("", eventinstancepanel);
 		setTabComponentAt(getTabCount()-1, new ButtonTabComponent(tabtitle, parentDialog, eventinstancepanel));
 		eventinstancepanel.updateEventInstanceTreeByEventList(eventList);	
@@ -98,7 +103,7 @@ public class InfoTabbedPane extends JTabbedPane{
 			PanoplyAnalyzerEvent tracedanaevent,
 			boolean isprecond,
 			int traceLevelOption){
-		EventTracePanel eventtracepanel = new EventTracePanel(parentDialog);
+		EventCausalChainPanel eventtracepanel = new EventCausalChainPanel(parentDialog);
 		addTab("", eventtracepanel);
 		setTabComponentAt(getTabCount()-1, new ButtonTabComponent("TraceToOrig", parentDialog, eventtracepanel));
 		eventtracepanel.updateEventInstanceTree(tracedanaevent, isprecond, traceLevelOption);
@@ -107,7 +112,7 @@ public class InfoTabbedPane extends JTabbedPane{
 	
 	public void viewConditionHierachyForSelectedEvent(AnalyzerEvent selectedAnalyzerEvent,
 			int direction){
-		ViewConditionPanel viewcondpanel = new ViewConditionPanel(parentDialog);
+		EventCausalHierarchyPanel viewcondpanel = new EventCausalHierarchyPanel(parentDialog);
 		addTab("", viewcondpanel);
 		setTabComponentAt(getTabCount()-1, new ButtonTabComponent("Condition", parentDialog, viewcondpanel));
 		viewcondpanel.updateEventInstanceTree(selectedAnalyzerEvent, direction);
