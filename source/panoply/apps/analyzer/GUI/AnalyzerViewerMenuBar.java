@@ -79,7 +79,9 @@ public class AnalyzerViewerMenuBar extends JMenuBar{
 	
 	public class MenuBarActionListener implements ActionListener{
 
-		@Override
+		/* (non-Javadoc)
+		 * @see java.awt.event.ActionListener#actionPerformed(java.awt.event.ActionEvent)
+		 */
 		public void actionPerformed(ActionEvent e) {
 			// set busy cursor
 			Cursor oldCursor = getCursor();				
