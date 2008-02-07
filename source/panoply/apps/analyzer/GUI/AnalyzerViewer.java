@@ -21,8 +21,10 @@ import analyzer.utils.*;
 
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.event.*;
+import panoply.apps.analyzer.GUI.internalframe.EventTypeInternalFrame;
 import panoply.apps.analyzer.GUI.internalframe.ManipulateEventInternalFrame;
 import panoply.apps.analyzer.GUI.internalframe.MessageInternalFrame;
+import panoply.apps.analyzer.GUI.internalframe.ObjectTypeInternalFrame;
 import panoply.apps.analyzer.GUI.panel.SearchPanel;
 import panoply.apps.analyzer.GUI.panel.ManipulateEventPanel;
 import panoply.apps.analyzer.log.PanoplyLogDescriptorList;
@@ -53,12 +55,16 @@ public class AnalyzerViewer extends JFrame {
 	Collection xmiModelCollection = null;	
 	private PanoplyLogDescriptorList selectedLogDescriptorList = null;	// description of log/ fragment files anlyzed
 	
+	ArgoClient argoClient = null;
+	
 	//********************************************
 	//********* USER INTERFACE *******************
 	//********************************************
 	JDesktopPane analyzerDesktopPane = null;
 	AnalyzerViewerMenuBar menuBar = null;
 	InfoTabbedPane infoTabbedPane = null;
+	ObjectTypeInternalFrame objectTypeInternalFrame;
+	EventTypeInternalFrame eventTypeInternalFrame;
 	// JTextArea statusTextArea = null;			// status text: print out debug or event info
 	// CommandPanel commandPanel = null;
 	SearchPanel searchPanel = null;		
@@ -71,7 +77,6 @@ public class AnalyzerViewer extends JFrame {
 	
 	ExampleFileFilter specFileFilter; 
 	JFileChooser specFileDialog;
-	ArgoClient argoClient = null;
 	//********************************************
 	//********* END OF USER INTERFACE ************
 	//********************************************
@@ -100,7 +105,19 @@ public class AnalyzerViewer extends JFrame {
 		infoTabbedPane = new InfoTabbedPane(this, 460, 360);
 		infoTabbedPane.setBounds(selectedLogTreeScrollPaneX,
 				selectedLogTreeScrollPaneY, 500, 400);
-		add(infoTabbedPane);
+		// add(infoTabbedPane);
+		
+		objectTypeInternalFrame = new ObjectTypeInternalFrame(this);
+		objectTypeInternalFrame.setBounds(selectedLogTreeScrollPaneX,
+				selectedLogTreeScrollPaneY, 500, 400);
+		objectTypeInternalFrame.setVisible(true);
+		analyzerDesktopPane.add(objectTypeInternalFrame);
+		
+		eventTypeInternalFrame = new EventTypeInternalFrame(this);
+		eventTypeInternalFrame.setBounds(selectedLogTreeScrollPaneX,
+				selectedLogTreeScrollPaneY, 500, 400);
+		eventTypeInternalFrame.setVisible(true);
+		analyzerDesktopPane.add(eventTypeInternalFrame);
 		
 		searchPanel = new SearchPanel(this);		
 		searchPanel.setBounds(infoTabbedPane.getX()+infoTabbedPane.getWidth() + 20,
@@ -205,6 +222,9 @@ public class AnalyzerViewer extends JFrame {
 		// update the tree listing the log files to be analyzed
 		LogViewerFrame.updateSelectedLogTree(desList, infoTabbedPane.getLogTreePanel().getTree());		
 		infoTabbedPane.update(logProcessor);
+		
+		objectTypeInternalFrame.setObjectTypeTree(logProcessor.getObjectTypeMap());
+		eventTypeInternalFrame.setEventTypeTree(logProcessor.getEventTypeMap());
 	}
 	
 	public void printStatus(String status){
