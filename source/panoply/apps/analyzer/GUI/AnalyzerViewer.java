@@ -21,8 +21,10 @@ import analyzer.utils.*;
 
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.event.*;
+import panoply.apps.analyzer.GUI.InternalFrame.ManipulateEventInternalFrame;
+import panoply.apps.analyzer.GUI.InternalFrame.MessageInternalFrame;
 import panoply.apps.analyzer.GUI.panel.SearchPanel;
-import panoply.apps.analyzer.GUI.panel.SelectedEventPanel;
+import panoply.apps.analyzer.GUI.panel.ManipulateEventPanel;
 import panoply.apps.analyzer.log.PanoplyLogDescriptorList;
 import panoply.apps.analyzer.log.processor.PanoplyLogProcessor;
 
@@ -54,12 +56,15 @@ public class AnalyzerViewer extends JFrame {
 	//********************************************
 	//********* USER INTERFACE *******************
 	//********************************************
+	JDesktopPane analyzerDesktopPane = null;
 	AnalyzerViewerMenuBar menuBar = null;
 	InfoTabbedPane infoTabbedPane = null;
-	JTextArea statusTextArea = null;			// status text: print out debug or event info
+	// JTextArea statusTextArea = null;			// status text: print out debug or event info
 	// CommandPanel commandPanel = null;
 	SearchPanel searchPanel = null;		
-	SelectedEventPanel selectedEventPanel = null;
+	// SelectedEventPanel selectedEventPanel = null;
+	MessageInternalFrame ifMessage;
+	ManipulateEventInternalFrame ifDisplayEventInfo;
 	
 	int selectedLogTreeScrollPaneX = 20;
 	int selectedLogTreeScrollPaneY = 20;
@@ -80,6 +85,12 @@ public class AnalyzerViewer extends JFrame {
 		// setLayout(new BorderLayout());
 		setLayout(null);
 		pack();
+		analyzerDesktopPane = new JDesktopPane();
+		analyzerDesktopPane.setDragMode(JDesktopPane.OUTLINE_DRAG_MODE);
+		setContentPane(analyzerDesktopPane);
+		
+		
+		
 		logProcessor = new PanoplyLogProcessor();
 		
 		menuBar = new AnalyzerViewerMenuBar(this);
@@ -91,19 +102,6 @@ public class AnalyzerViewer extends JFrame {
 				selectedLogTreeScrollPaneY, 500, 400);
 		add(infoTabbedPane);
 		
-		/*
-		commandPanel = new CommandPanel(this);		
-		commandPanel.setBounds(infoTabbedPane.getX()+infoTabbedPane.getWidth() + 20,
-				infoTabbedPane.getY(), 720, 60);
-		commandPanel.setBorder(
-	            BorderFactory.createCompoundBorder(
-	                    BorderFactory.createCompoundBorder(
-	                                    BorderFactory.createTitledBorder("Command"),
-	                                    BorderFactory.createEmptyBorder(5,5,5,5)),
-	                                    commandPanel.getBorder()));
-	    add(commandPanel);
-		*/
-		
 		searchPanel = new SearchPanel(this);		
 		searchPanel.setBounds(infoTabbedPane.getX()+infoTabbedPane.getWidth() + 20,
 				infoTabbedPane.getY(), 720, 410);
@@ -113,9 +111,15 @@ public class AnalyzerViewer extends JFrame {
 	                                    BorderFactory.createTitledBorder("Search"),
 	                                    BorderFactory.createEmptyBorder(5,5,5,5)),
 	                                    searchPanel.getBorder()));
-	    add(searchPanel);
+	    // add(searchPanel);
 	    
-	    // Output text
+	    // Output text		
+		ifMessage = new MessageInternalFrame(this);
+		ifMessage.setBounds(infoTabbedPane.getX(),
+        		infoTabbedPane.getY() + infoTabbedPane.getHeight()+30, 500, 400);
+		ifMessage.setVisible(true);
+		analyzerDesktopPane.add(ifMessage);
+		/*
 		statusTextArea = new JTextArea();
 		statusTextArea.setEditable(false);
 		statusTextArea.setName("Description");
@@ -133,8 +137,17 @@ public class AnalyzerViewer extends JFrame {
                                 BorderFactory.createTitledBorder("Status"),
                                 BorderFactory.createEmptyBorder(5,5,5,5)),
                 areaScrollPane.getBorder()));
+                
 		add(areaScrollPane);
-
+		*/
+		
+		ifDisplayEventInfo = new ManipulateEventInternalFrame(this);
+		ifDisplayEventInfo.setBounds(searchPanel.getX(), 
+				searchPanel.getY() + searchPanel.getHeight() + 30, 720, 420);
+		ifDisplayEventInfo.setVisible(true);
+		analyzerDesktopPane.add(ifDisplayEventInfo);
+		
+		/*
 		selectedEventPanel = new SelectedEventPanel(this);
 		selectedEventPanel.setBounds(searchPanel.getX(), 
 				searchPanel.getY() + searchPanel.getHeight() + 30, 720, 420);
@@ -145,6 +158,7 @@ public class AnalyzerViewer extends JFrame {
 	                                    BorderFactory.createEmptyBorder(5,5,5,5)),
 	                                    selectedEventPanel.getBorder()));
 		add(selectedEventPanel);
+		*/
 				
 		// Dialogbox to for user to choose log directory
 		specFileDialog = new JFileChooser();
@@ -167,8 +181,8 @@ public class AnalyzerViewer extends JFrame {
 		return searchPanel;
 	}
 	
-	public SelectedEventPanel getSelectedEventPanel(){
-		return selectedEventPanel;
+	public ManipulateEventPanel getSelectedEventPanel(){
+		return ifDisplayEventInfo.getSelectedEventPanel();
 	}
 
 	/**
@@ -178,7 +192,7 @@ public class AnalyzerViewer extends JFrame {
 	 */
 	public void setLogDescriptorList(PanoplyLogDescriptorList desList) {
 		// clean up the interface
-		statusTextArea.setText("");	
+		ifMessage.getMessageTextArea().setText("");	
 		while (infoTabbedPane.getTabCount()>InfoTabbedPane.NUM_FIX_PANEL){
 			infoTabbedPane.removeTabAt(InfoTabbedPane.NUM_FIX_PANEL);
 		}
@@ -194,16 +208,16 @@ public class AnalyzerViewer extends JFrame {
 	}
 	
 	public void printStatus(String status){
-		statusTextArea.append(status);
+		ifMessage.getMessageTextArea().append(status);
 	}
 	
 	public void printlnStatus(String status){
-		statusTextArea.append(status);
-		statusTextArea.append("\n");
+		ifMessage.getMessageTextArea().append(status);
+		ifMessage.getMessageTextArea().append("\n");
 	}
 	
 	public void printlnStatus(){
-		statusTextArea.append("\n");
+		ifMessage.getMessageTextArea().append("\n");
 	}
 
 	/**
@@ -219,10 +233,10 @@ public class AnalyzerViewer extends JFrame {
 			printStatus("["+anaevent.getEventLongTitle()+"] ");
 			printlnStatus(anaevent.toDetailString());
 			printlnStatus();
-			selectedEventPanel.newEventSelected(anaevent);
+			getSelectedEventPanel().newEventSelected(anaevent);
 		} else if (object instanceof Transition){
 			Transition transition = (Transition) object;
-			selectedEventPanel.newTransitionSelected(transition);
+			getSelectedEventPanel().newTransitionSelected(transition);
 		}
 	}
 	
@@ -506,7 +520,7 @@ public class AnalyzerViewer extends JFrame {
 			return;
 		} else{
 			printlnStatus("Received transition from Argo " + trans.getName());
-			selectedEventPanel.newTransitionSelected(trans);
+			getSelectedEventPanel().newTransitionSelected(trans);
 		}		
 	}
 	

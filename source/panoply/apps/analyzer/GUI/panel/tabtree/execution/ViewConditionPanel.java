@@ -28,11 +28,11 @@ public class ViewConditionPanel extends TreePanel{
 		Vector<AnalyzerConditionWrapperObject> conditionlst = null;
 		
 		switch (direction){
-		case SelectedEventPanel.DIRECTION_COMBO_BACKWARD:
+		case ManipulateEventPanel.DIRECTION_COMBO_BACKWARD:
 			HierachyAnalyzerConditionWrapperList hierachywrapperlst = anaevent.getHierachyDirectPreCondEventWrapperList();
 			if (hierachywrapperlst!=null) conditionlst = hierachywrapperlst.getHighestLevelConditionWrapper();
 			break;
-		case SelectedEventPanel.DIRECTION_COMBO_FORWARD:
+		case ManipulateEventPanel.DIRECTION_COMBO_FORWARD:
 			hierachywrapperlst = anaevent.getHierachyDirectPostCondEventWrapperList();
 			if (hierachywrapperlst!=null) conditionlst = hierachywrapperlst.getHighestLevelConditionWrapper();
 			break;

@@ -15,9 +15,9 @@ import org.omg.uml.behavioralelements.statemachines.*;
 public class ViewEventDetailPanel extends EventDetailPanel implements MouseListener{
 	AnalyzerViewer parentDialog = null;
 	
+	
 	public ViewEventDetailPanel(AnalyzerViewer parentdialog){
 		super();
-		
 		parentDialog = parentdialog;
 		
 		/*

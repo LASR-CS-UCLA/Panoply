@@ -75,10 +75,10 @@ public class EventTracePanel extends TreePanel{
 			if (isprecond && causedanaevent.isContainedAnyDirectPreCondEvent()){
 				condlst[1] = causedanaevent.getImplicitCreatorPreCondEventWrapperList().getAllConditionWrapper();
 				switch (traceLevelOption){
-				case SelectedEventPanel.TRACE_COMBO_ALL_LEVEL:
+				case ManipulateEventPanel.TRACE_COMBO_ALL_LEVEL:
 					condlst[0] = causedanaevent.getDirectPreCondEventWrapperList().getAllConditionWrapper();
 					break;
-				case SelectedEventPanel.TRACE_COMBO_1_LEVEL:
+				case ManipulateEventPanel.TRACE_COMBO_1_LEVEL:
 					HierachyAnalyzerConditionWrapperList hierachywrapperlst = causedanaevent.getHierachyDirectPreCondEventWrapperList();
 					if (hierachywrapperlst!=null) condlst[0] = hierachywrapperlst.getHighestLevelConditionWrapper();
 					break;
@@ -87,10 +87,10 @@ public class EventTracePanel extends TreePanel{
 				condlst[1] = causedanaevent.getImplicitCreatorPostCondEventWrapperList().getAllConditionWrapper();
 				// else if trace postcond then check if contained postcond
 				switch (traceLevelOption){
-				case SelectedEventPanel.TRACE_COMBO_ALL_LEVEL:
+				case ManipulateEventPanel.TRACE_COMBO_ALL_LEVEL:
 					condlst[0] = causedanaevent.getDirectPostCondEventWrapperList().getAllConditionWrapper();
 					break;
-				case SelectedEventPanel.TRACE_COMBO_1_LEVEL:
+				case ManipulateEventPanel.TRACE_COMBO_1_LEVEL:
 					HierachyAnalyzerConditionWrapperList hierachywrapperlst = causedanaevent.getHierachyDirectPostCondEventWrapperList();
 					if (hierachywrapperlst!=null) condlst[0] = hierachywrapperlst.getHighestLevelConditionWrapper();
 					break;

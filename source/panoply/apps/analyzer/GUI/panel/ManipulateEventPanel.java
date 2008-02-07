@@ -12,7 +12,7 @@ import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 
 import org.omg.uml.behavioralelements.statemachines.*;
 
-public class SelectedEventPanel extends JPanel implements ActionListener{
+public class ManipulateEventPanel extends JPanel implements ActionListener{
 	AnalyzerViewer parentDialog;
 	AnalyzerEvent selectedAnalyzerEvent = null;
 	
@@ -48,8 +48,9 @@ public class SelectedEventPanel extends JPanel implements ActionListener{
 	static int spaceBetweenLine = 10;
 	
 	static int secondY = firstY + buttonH + spaceBetweenLine;
+	static int viewEventDetailPanelWidth = 680;
 	
-	public SelectedEventPanel(AnalyzerViewer parentdialog){
+	public ManipulateEventPanel(AnalyzerViewer parentdialog){
 		setLayout(null);
 		parentDialog = parentdialog;
 
@@ -109,11 +110,19 @@ public class SelectedEventPanel extends JPanel implements ActionListener{
 		add(prototypeButton);
 		
 		viewEventDetailPanel = new ViewEventDetailPanel(parentDialog);
+		viewEventDetailPanel.setBounds(firstX, secondY, 650, 350);
+		viewEventDetailPanel.setSize(viewEventDetailPanelWidth, 
+				viewEventDetailPanel.getPreferredSize().height);
+        setPreferredSize(new Dimension(viewEventDetailPanel.getX()+viewEventDetailPanel.getWidth()+5,
+        		viewEventDetailPanel.getY()+viewEventDetailPanel.getHeight()+5));
+		add(viewEventDetailPanel);
+        
+		/*
 		JScrollPane scrollPane = new JScrollPane(viewEventDetailPanel);
         scrollPane.setVerticalScrollBarPolicy(
                         JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
         scrollPane.setBounds(firstX, secondY, 700, 350);
-        /*
+        
         scrollPane.setBorder(
             BorderFactory.createCompoundBorder(
                 BorderFactory.createCompoundBorder(
@@ -121,7 +130,8 @@ public class SelectedEventPanel extends JPanel implements ActionListener{
                                 BorderFactory.createEmptyBorder(5,5,5,5)),
                 scrollPane.getBorder()));
                 */
-		add(scrollPane);
+		// add(scrollPane);
+		enableEventButton(false);        
 	}
 	
 	public ViewEventDetailPanel getViewEventDetailPanel(){
@@ -136,6 +146,11 @@ public class SelectedEventPanel extends JPanel implements ActionListener{
 	public void newEventSelected(AnalyzerEvent anaevent){
 		viewEventDetailPanel.newEventSelected(anaevent);
 		selectedAnalyzerEvent = anaevent;
+		enableEventButton(true);
+		viewEventDetailPanel.setSize(viewEventDetailPanelWidth, 
+				viewEventDetailPanel.getPreferredSize().height);
+        setPreferredSize(new Dimension(viewEventDetailPanel.getX()+viewEventDetailPanel.getWidth()+5,
+        		viewEventDetailPanel.getY()+viewEventDetailPanel.getHeight()+5));
 	}
 
 	/**
@@ -144,7 +159,20 @@ public class SelectedEventPanel extends JPanel implements ActionListener{
 	 * @param anaevent:		newly selected event
 	 */
 	public void newTransitionSelected(Transition transition){
+		selectedAnalyzerEvent = null;
+		enableEventButton(false);
 		viewEventDetailPanel.newTransitionSelected(transition);
+		viewEventDetailPanel.setSize(viewEventDetailPanelWidth, 
+				viewEventDetailPanel.getPreferredSize().height);
+        setPreferredSize(new Dimension(viewEventDetailPanel.getX()+viewEventDetailPanel.getWidth()+5,
+        		viewEventDetailPanel.getY()+viewEventDetailPanel.getHeight()+5));
+	}
+	
+	public void enableEventButton(boolean flag){
+		traceButton.setEnabled(flag);
+		viewEventConditionHierachyButton.setEnabled(flag);
+		stackTraceButton.setEnabled(flag);
+		prototypeButton.setEnabled(flag);
 	}
 
 	public void actionPerformed(ActionEvent e) {
