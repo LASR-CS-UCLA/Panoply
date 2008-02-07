@@ -419,7 +419,7 @@ public class LogViewerFrame extends JFrame implements ItemListener {
 		*/
 		
 		parentFrame.setLogDescriptorList(selectedLogDescriptorList);
-		parentFrame.commandPanel.enableTraceAll();
+		parentFrame.menuBar.enableTraceAllMenuItem(true);
 		parentFrame.repaint();
 		this.setVisible(false);
 		// System.gc();

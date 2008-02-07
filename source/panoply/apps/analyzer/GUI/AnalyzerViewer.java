@@ -21,7 +21,6 @@ import analyzer.utils.*;
 
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.event.*;
-import panoply.apps.analyzer.GUI.panel.CommandPanel;
 import panoply.apps.analyzer.GUI.panel.SearchPanel;
 import panoply.apps.analyzer.GUI.panel.SelectedEventPanel;
 import panoply.apps.analyzer.log.PanoplyLogDescriptorList;
@@ -55,9 +54,10 @@ public class AnalyzerViewer extends JFrame {
 	//********************************************
 	//********* USER INTERFACE *******************
 	//********************************************
+	AnalyzerViewerMenuBar menuBar = null;
 	InfoTabbedPane infoTabbedPane = null;
 	JTextArea statusTextArea = null;			// status text: print out debug or event info
-	CommandPanel commandPanel = null;
+	// CommandPanel commandPanel = null;
 	SearchPanel searchPanel = null;		
 	SelectedEventPanel selectedEventPanel = null;
 	
@@ -82,12 +82,16 @@ public class AnalyzerViewer extends JFrame {
 		pack();
 		logProcessor = new PanoplyLogProcessor();
 		
+		menuBar = new AnalyzerViewerMenuBar(this);
+		setJMenuBar(menuBar);
+		
 		// tab Pane (events listing)
 		infoTabbedPane = new InfoTabbedPane(this, 460, 360);
 		infoTabbedPane.setBounds(selectedLogTreeScrollPaneX,
 				selectedLogTreeScrollPaneY, 500, 400);
 		add(infoTabbedPane);
 		
+		/*
 		commandPanel = new CommandPanel(this);		
 		commandPanel.setBounds(infoTabbedPane.getX()+infoTabbedPane.getWidth() + 20,
 				infoTabbedPane.getY(), 720, 60);
@@ -98,11 +102,11 @@ public class AnalyzerViewer extends JFrame {
 	                                    BorderFactory.createEmptyBorder(5,5,5,5)),
 	                                    commandPanel.getBorder()));
 	    add(commandPanel);
-		
+		*/
 		
 		searchPanel = new SearchPanel(this);		
-		searchPanel.setBounds(commandPanel.getX(),
-				commandPanel.getY() + commandPanel.getHeight() + 5, 720, 410);
+		searchPanel.setBounds(infoTabbedPane.getX()+infoTabbedPane.getWidth() + 20,
+				infoTabbedPane.getY(), 720, 410);
 		searchPanel.setBorder(
 	            BorderFactory.createCompoundBorder(
 	                    BorderFactory.createCompoundBorder(

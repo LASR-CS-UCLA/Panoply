@@ -98,8 +98,8 @@ public class TreePanel extends JPanel implements TreeSelectionListener, KeyListe
 
 	public void keyPressed(KeyEvent e) {
 		// TODO Auto-generated method stub
-		if (e.getKeyCode()==KeyEvent.VK_F3) expandAll();	
-		if (e.getKeyCode()==KeyEvent.VK_F4) collapseAll();		
+		if (e.getKeyCode()==KeyEvent.VK_F6) expandAll();	
+		if (e.getKeyCode()==KeyEvent.VK_F7) collapseAll();		
 	}
 
 	public void keyReleased(KeyEvent e) {

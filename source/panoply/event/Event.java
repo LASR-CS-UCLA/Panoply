@@ -215,7 +215,8 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
 	public Event cloneEvent(){
 		try{
 			Event newevt = (Event)super.clone();
-			newevt.eventState = eventState.cloneObjectState();
+			if (eventState==null) newevt.eventState=null;
+			else newevt.eventState = eventState.cloneObjectState();
 			return newevt;
 		} catch (CloneNotSupportedException e){
 			System.out.println(e);
