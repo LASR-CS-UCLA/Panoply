@@ -64,6 +64,7 @@ public class EventCausalChainPanel extends TreePanel{
 			HashMap<AnalyzerObject, DefaultMutableTreeNode> implicitcreatormap){
 		DefaultMutableTreeNode curnode = new DefaultMutableTreeNode();
 		curnode.setUserObject(new ToStringWrapper(anaobj.getDisplayTitle(), anaobj));
+		// System.out.println("Adding " + anaobj.getDisplayTitle());
 		
 		treeModel.insertNodeInto(curnode, parentnode, parentnode.getChildCount());
 		if (anaobj instanceof AnalyzerEvent){
@@ -73,7 +74,9 @@ public class EventCausalChainPanel extends TreePanel{
 			condlst[1] = null;
 			// if trace precond then check if contained precond
 			if (isprecond && causedanaevent.isContainedAnyDirectPreCondEvent()){
-				condlst[1] = causedanaevent.getImplicitCreatorPreCondEventWrapperList().getAllConditionWrapper();
+				if (causedanaevent.isContainedAnyImplicitCreatorPreCondEvent()){
+					condlst[1] = causedanaevent.getImplicitCreatorPreCondEventWrapperList().getAllConditionWrapper();
+				}
 				switch (traceLevelOption){
 				case EventManipulationPanel.TRACE_COMBO_ALL_LEVEL:
 					condlst[0] = causedanaevent.getDirectPreCondEventWrapperList().getAllConditionWrapper();
@@ -84,7 +87,9 @@ public class EventCausalChainPanel extends TreePanel{
 					break;
 				}
 			} else if ((!isprecond) && causedanaevent.isContainedAnyDirectPostCondEvent()){
-				condlst[1] = causedanaevent.getImplicitCreatorPostCondEventWrapperList().getAllConditionWrapper();
+				if (causedanaevent.isContainedAnyImplicitCreatorPostCondEvent()){
+					condlst[1] = causedanaevent.getImplicitCreatorPostCondEventWrapperList().getAllConditionWrapper();
+				}
 				// else if trace postcond then check if contained postcond
 				switch (traceLevelOption){
 				case EventManipulationPanel.TRACE_COMBO_ALL_LEVEL:
@@ -128,5 +133,6 @@ public class EventCausalChainPanel extends TreePanel{
 				} // if (condlst!=null)
 			}
 		} // if anaobj is analyzerevent		
+		// System.out.println("Ending " + anaobj.getDisplayTitle());
 	} // addObjectRecursively
 }

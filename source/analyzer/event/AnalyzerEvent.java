@@ -857,6 +857,16 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		return (directPostCondEventWrapperList!=null) && (directPostCondEventWrapperList.size()>0);
 	}
 	
+	public boolean isContainedAnyImplicitCreatorPostCondEvent(){
+		return ((implicitCreatorPostCondEventWrapperList!=null) && 
+				(implicitCreatorPostCondEventWrapperList.size()>0));
+	}
+	
+	public boolean isContainedAnyImplicitCreatorPreCondEvent(){
+		return ((implicitCreatorPreCondEventWrapperList!=null) && 
+				(implicitCreatorPreCondEventWrapperList.size()>0));
+	}
+	
 	public void setPreCondLength(int newLength){
 		preCondLength = newLength;
 	}

@@ -209,6 +209,7 @@ BUGS:
 	_ instanceof LocationEvent (in PolicyManager);
 			if use new Event(Location) instead of new LocationEvent(), the above statement will fail
 	_ Why 2 maprequest event sent?
+	_ Detecting bugs resulted from not cloning events when sending out
 
 Augmented code and post-processing execution history:
 	_ Post processing improved speed of log generating in the cost of increase the time of post-processing
