@@ -28,8 +28,8 @@ public class EventListPanel extends TreePanel{
 	long totalEventNumber = 0;
 	long totalFragments = 0;
 
-	public EventListPanel(AnalyzerViewer parentdialog) {
-		super(parentdialog, EMPTY_EVENT_ROOT_NODE);
+	public EventListPanel() {
+		super(EMPTY_EVENT_ROOT_NODE);
 	}
 
 	/**
@@ -39,7 +39,7 @@ public class EventListPanel extends TreePanel{
 	 * @param logDescriptorList:		events list
 	 * @param mask				:		Mask to match the event
 	 */
-	public void updateEventInstanceTree(
+	public void setEventInstanceTree(
 			Vector<PanoplyLogDescriptor> logDescriptorList,
 			AnalyzerEventMask mask,
 			int sortOption) {
@@ -78,7 +78,7 @@ public class EventListPanel extends TreePanel{
 		Vector<AnalyzerEvent> matchedEventList = PanoplyLogProcessor.findEvent(
 				logDescriptorList, mask, sortOption);
 		
-		updateEventInstanceTreeByEventList(matchedEventList);	
+		setEventInstanceTree(matchedEventList);	
 	}
 	
 	/**
@@ -87,7 +87,7 @@ public class EventListPanel extends TreePanel{
 	 * @param eventList:	list of all event to be displayed
 	 * 
 	 */
-	public void updateEventInstanceTreeByEventList(Vector<AnalyzerEvent> eventList){
+	public void setEventInstanceTree(Vector<AnalyzerEvent> eventList){
 		DefaultTreeModel treeModel = (DefaultTreeModel) getTree().getModel();
 		DefaultMutableTreeNode topNode;
 		

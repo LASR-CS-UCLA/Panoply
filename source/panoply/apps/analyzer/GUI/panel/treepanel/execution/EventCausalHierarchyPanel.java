@@ -18,21 +18,21 @@ public class EventCausalHierarchyPanel extends TreePanel{
 	 */
 	private static final long serialVersionUID = 4288339415144338990L;
 
-	public EventCausalHierarchyPanel(AnalyzerViewer parentdialog) {
-		super(parentdialog, EMPTY_EVENT_ROOT_NODE);
+	public EventCausalHierarchyPanel() {
+		super(EMPTY_EVENT_ROOT_NODE);
 	}    
 	
-	public void updateEventInstanceTree(AnalyzerEvent anaevent,
+	public void setEventInstanceTree(AnalyzerEvent anaevent,
 			int direction){
 
 		Vector<AnalyzerConditionWrapperObject> conditionlst = null;
 		
 		switch (direction){
-		case ManipulateEventPanel.DIRECTION_COMBO_BACKWARD:
+		case EventManipulationPanel.DIRECTION_COMBO_BACKWARD:
 			HierachyAnalyzerConditionWrapperList hierachywrapperlst = anaevent.getHierachyDirectPreCondEventWrapperList();
 			if (hierachywrapperlst!=null) conditionlst = hierachywrapperlst.getHighestLevelConditionWrapper();
 			break;
-		case ManipulateEventPanel.DIRECTION_COMBO_FORWARD:
+		case EventManipulationPanel.DIRECTION_COMBO_FORWARD:
 			hierachywrapperlst = anaevent.getHierachyDirectPostCondEventWrapperList();
 			if (hierachywrapperlst!=null) conditionlst = hierachywrapperlst.getHighestLevelConditionWrapper();
 			break;

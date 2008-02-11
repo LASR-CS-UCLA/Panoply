@@ -18,17 +18,17 @@ public class TransitionTreePanel extends TreePanel{
 	 */
 	private static final long serialVersionUID = 7733102032318425186L;
 
-	public TransitionTreePanel(AnalyzerViewer parentdialog) {
-		super(parentdialog, EMPTY_EVENT_ROOT_NODE);
+	public TransitionTreePanel() {
+		super(EMPTY_EVENT_ROOT_NODE);
 	}
 		
 	/**
-	 * Update the Panel to display all events from an eventList
+	 * Update the Panel to display all transition from a transition list
 	 * 
-	 * @param eventList:	list of all event to be displayed
+	 * @param transitionList:	list of all transitions to be displayed
 	 * 
 	 */
-	public void updateTreeByTransitionList(Collection<Transition> transitionList){
+	public void setTransitionTree(Collection<Transition> transitionList){
 		DefaultTreeModel treeModel = (DefaultTreeModel) getTree().getModel();
 		DefaultMutableTreeNode topNode;
 		

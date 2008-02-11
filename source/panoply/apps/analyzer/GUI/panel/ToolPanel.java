@@ -10,7 +10,7 @@ import panoply.apps.analyzer.GUI.panel.eventdetail.SearchEventDetailPanel;
 import panoply.apps.analyzer.GUI.panel.eventdetail.ViewEventDetailPanel;
 
 
-public class SearchPanel extends JPanel implements ActionListener{
+public class ToolPanel extends JPanel implements ActionListener{
 	AnalyzerViewer parentDialog;
 	AnalyzerEventMask eventMask = null;
 	
@@ -50,7 +50,7 @@ public class SearchPanel extends JPanel implements ActionListener{
 	static final String COPY_CMD = "COPYCMD";
 	
 	
-	public SearchPanel(AnalyzerViewer parentdialog){
+	public ToolPanel(AnalyzerViewer parentdialog){
 		setLayout(null);
 		parentDialog = parentdialog;
 		
@@ -184,6 +184,9 @@ public class SearchPanel extends JPanel implements ActionListener{
                 scrollPane.getBorder()));
         eventMaskPanel.setParentDialog(this);
 		add(scrollPane);
+
+        setPreferredSize(new Dimension(secondX + buttonW + 5,
+        		scrollPane.getY() + scrollPane.getHeight()+5));
 	}
 	
 	public void setEventDetail(int componentidx, String value){
@@ -252,7 +255,7 @@ public class SearchPanel extends JPanel implements ActionListener{
 	}
 	
 	public void copyEventDetail(){
-		ViewEventDetailPanel viewevtpnl = parentDialog.getSelectedEventPanel().getViewEventDetailPanel();
+		ViewEventDetailPanel viewevtpnl = parentDialog.getEventManipulationPanel().getViewEventDetailPanel();
 		
 
 		for (int i=0; i<viewevtpnl.eventTagLabels.length; i++){	

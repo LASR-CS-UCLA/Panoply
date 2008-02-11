@@ -27,11 +27,11 @@ public class EventCausalChainPanel extends TreePanel{
 	 */
 	private static final long serialVersionUID = 8230620227442003357L;
 
-	public EventCausalChainPanel(AnalyzerViewer parentdialog) {
-		super(parentdialog, EMPTY_EVENT_ROOT_NODE);
+	public EventCausalChainPanel() {
+		super(EMPTY_EVENT_ROOT_NODE);
 	}    
 	
-	public void updateEventInstanceTree(PanoplyAnalyzerEvent tracedanaevent,
+	public void setEventInstanceTree(PanoplyAnalyzerEvent tracedanaevent,
 			boolean isprecond,
 			int traceLevelOption){
 		DefaultTreeModel treeModel = (DefaultTreeModel) getTree().getModel();
@@ -75,10 +75,10 @@ public class EventCausalChainPanel extends TreePanel{
 			if (isprecond && causedanaevent.isContainedAnyDirectPreCondEvent()){
 				condlst[1] = causedanaevent.getImplicitCreatorPreCondEventWrapperList().getAllConditionWrapper();
 				switch (traceLevelOption){
-				case ManipulateEventPanel.TRACE_COMBO_ALL_LEVEL:
+				case EventManipulationPanel.TRACE_COMBO_ALL_LEVEL:
 					condlst[0] = causedanaevent.getDirectPreCondEventWrapperList().getAllConditionWrapper();
 					break;
-				case ManipulateEventPanel.TRACE_COMBO_1_LEVEL:
+				case EventManipulationPanel.TRACE_COMBO_1_LEVEL:
 					HierachyAnalyzerConditionWrapperList hierachywrapperlst = causedanaevent.getHierachyDirectPreCondEventWrapperList();
 					if (hierachywrapperlst!=null) condlst[0] = hierachywrapperlst.getHighestLevelConditionWrapper();
 					break;
@@ -87,10 +87,10 @@ public class EventCausalChainPanel extends TreePanel{
 				condlst[1] = causedanaevent.getImplicitCreatorPostCondEventWrapperList().getAllConditionWrapper();
 				// else if trace postcond then check if contained postcond
 				switch (traceLevelOption){
-				case ManipulateEventPanel.TRACE_COMBO_ALL_LEVEL:
+				case EventManipulationPanel.TRACE_COMBO_ALL_LEVEL:
 					condlst[0] = causedanaevent.getDirectPostCondEventWrapperList().getAllConditionWrapper();
 					break;
-				case ManipulateEventPanel.TRACE_COMBO_1_LEVEL:
+				case EventManipulationPanel.TRACE_COMBO_1_LEVEL:
 					HierachyAnalyzerConditionWrapperList hierachywrapperlst = causedanaevent.getHierachyDirectPostCondEventWrapperList();
 					if (hierachywrapperlst!=null) condlst[0] = hierachywrapperlst.getHighestLevelConditionWrapper();
 					break;

@@ -64,10 +64,12 @@ public class ButtonTabComponent extends JPanel{
         }
 
         public void actionPerformed(ActionEvent e) {
+        	/*
             int i = parentDialog.getInfoTabbedPane().indexOfComponent(panel);
             if (i != -1) {
             	parentDialog.getInfoTabbedPane().remove(i);
             }
+            */
         }
 
         //we don't want to update UI for this button

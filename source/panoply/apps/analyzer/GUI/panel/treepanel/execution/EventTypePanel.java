@@ -23,8 +23,8 @@ public class EventTypePanel extends TreePanel {
 	private static final long serialVersionUID = -6140182455881861293L;
 	long totalEventNumber = 0;
 
-	public EventTypePanel(AnalyzerViewer parentdialog) {
-		super(parentdialog, EMPTY_EVENT_ROOT_NODE);
+	public EventTypePanel() {
+		super(EMPTY_EVENT_ROOT_NODE);
 	}
 
 	public void setEventTypeTree(

@@ -9,6 +9,7 @@ import java.awt.*;
 import java.awt.event.*;
 import javax.swing.JFrame;
 import panoply.apps.analyzer.LogViewer;
+import panoply.apps.analyzer.GUI.panel.treepanel.execution.LogFileInfoPanel;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.event.EventToDrop;
 import panoply.apps.analyzer.log.PanoplyLogDescriptor;
@@ -30,7 +31,6 @@ public class LogViewerFrame extends JFrame implements ItemListener {
 	 * 
 	 */
 	private static final long serialVersionUID = 4372724351576363462L;
-	static String SELECTED_LOG_FILE_ROOT_NODE = "Selected Log";
 	static String ModuleName = "LogViewerFrame";
 	static String frameName = "Log Viewer";
 	static int logDirButtonX = 10;
@@ -69,7 +69,7 @@ public class LogViewerFrame extends JFrame implements ItemListener {
 	
 	JCheckBox checkSubDir = null;
 	PanoplyLogDescriptorList selectedLogDescriptorList = null;
-	JTree selectedLogTree = null;
+	LogFileInfoPanel selectedLogPanel = null;
 
 	/**
 	 * Constructor
@@ -149,10 +149,9 @@ public class LogViewerFrame extends JFrame implements ItemListener {
 		add(checkSubDir);
 		checkSubDir.addItemListener(this);		// Register a listener for the check boxes.
 	
-		selectedLogTree = new JTree(new DefaultTreeModel(
-				new DefaultMutableTreeNode(Constant.EMPTY_SELECTED_LOG_FILE_ROOT_NODE)));
+		selectedLogPanel = new LogFileInfoPanel();
 		JScrollPane selectedLogTreeScrollPane = new JScrollPane(
-				selectedLogTree, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+				selectedLogPanel, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
 				JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
 		selectedLogTreeScrollPane.setBounds(checkSubDir.getX()
 				+ checkSubDir.getWidth() + 30, logFileScrollPane.getY(),
@@ -285,6 +284,7 @@ public class LogViewerFrame extends JFrame implements ItemListener {
 	 * @param ldl: (input) DescriptorList of files 
 	 * @param logTree: (output) tree representation of those files
 	 */
+	/*
 	protected static void updateSelectedLogTree(PanoplyLogDescriptorList ldl,
 			JTree logTree) {
 		DefaultTreeModel treeModel = (DefaultTreeModel) logTree.getModel();
@@ -323,6 +323,7 @@ public class LogViewerFrame extends JFrame implements ItemListener {
 			}
 		} // if
 	}
+	*/
 	
 	public void updateSelectedLogList(PanoplyLogDescriptorList newldl,
 					PanoplyLogDescriptorList oldldl){
@@ -344,7 +345,8 @@ public class LogViewerFrame extends JFrame implements ItemListener {
 	public void refreshLogFileCommand(ActionEvent event){
 		setLogDirName(logDirFile, checkSubDir.isSelected());
 		updateSelectedLogList(logDescriptorList, selectedLogDescriptorList);
-		updateSelectedLogTree(selectedLogDescriptorList, selectedLogTree);		
+		// updateSelectedLogTree(selectedLogDescriptorList, selectedLogTree);
+		selectedLogPanel.setLogFileInfoTree(selectedLogDescriptorList);
 	}
 	
 	public void selectAllCommand(ActionEvent event){
@@ -363,7 +365,8 @@ public class LogViewerFrame extends JFrame implements ItemListener {
 				continue;
 			selectedLogDescriptorList.addLogDescriptor(ld);
 		}
-		updateSelectedLogTree(selectedLogDescriptorList, selectedLogTree);
+		// updateSelectedLogTree(selectedLogDescriptorList, selectedLogTree);
+		selectedLogPanel.setLogFileInfoTree(selectedLogDescriptorList);
 	}
 
 	public void addLogFragmentCommand(ActionEvent event) {
@@ -376,11 +379,12 @@ public class LogViewerFrame extends JFrame implements ItemListener {
 				continue;
 			selectedLogDescriptorList.addFragment(lfd);
 		}
-		updateSelectedLogTree(selectedLogDescriptorList, selectedLogTree);
+		// updateSelectedLogTree(selectedLogDescriptorList, selectedLogTree);
+		selectedLogPanel.setLogFileInfoTree(selectedLogDescriptorList);
 	}
 
 	public void removeSelectedLogCommand(ActionEvent event) {
-		TreePath[] treePath = selectedLogTree.getSelectionPaths();
+		TreePath[] treePath = selectedLogPanel.getSelectionPaths();
 		if ((treePath == null) || (treePath.length == 0))
 			return;
 		for (int i = 0; i < treePath.length; i++) {
@@ -398,7 +402,8 @@ public class LogViewerFrame extends JFrame implements ItemListener {
 				}
 			}
 		}
-		updateSelectedLogTree(selectedLogDescriptorList, selectedLogTree);
+		// updateSelectedLogTree(selectedLogDescriptorList, selectedLogTree);
+		selectedLogPanel.setLogFileInfoTree(selectedLogDescriptorList);
 	}
 
 	public void doneImportLogCommand(ActionEvent event) {

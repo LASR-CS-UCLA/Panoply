@@ -14,6 +14,7 @@ import panoply.apps.analyzer.GUI.panel.treepanel.execution.EventCausalChainPanel
 import panoply.apps.analyzer.GUI.panel.treepanel.execution.EventCausalHierarchyPanel;
 import panoply.apps.analyzer.GUI.panel.treepanel.execution.EventListPanel;
 import panoply.apps.analyzer.GUI.panel.treepanel.execution.EventTypePanel;
+import panoply.apps.analyzer.GUI.panel.treepanel.execution.LogFileInfoPanel;
 import panoply.apps.analyzer.GUI.panel.treepanel.execution.ObjectTypePanel;
 import panoply.apps.analyzer.GUI.panel.treepanel.protocol.TransitionTreePanel;
 import panoply.apps.analyzer.log.processor.*;
@@ -29,7 +30,7 @@ import org.omg.uml.behavioralelements.statemachines.*;
  */
 public class InfoTabbedPane extends JTabbedPane{
 	AnalyzerViewer parentDialog = null;
-	TreePanel logTreePanel = null;				// description of log/ fragment files anlyzed (view box - displayed)
+	LogFileInfoPanel logTreePanel = null;				// description of log/ fragment files anlyzed (view box - displayed)
 	ObjectTypePanel objectTypePanel = null;		// tab pannel of object view of the analyzed files
 	EventTypePanel eventTypePanel = null;		// tab pannel of event type view of the analyzed files
 	public static int NUM_FIX_PANEL = 3;
@@ -38,12 +39,11 @@ public class InfoTabbedPane extends JTabbedPane{
 		super();
 		parentDialog = parentdialog;
 		
-		logTreePanel = new TreePanel(parentDialog, 
-				Constant.EMPTY_SELECTED_LOG_FILE_ROOT_NODE);
+		logTreePanel = new LogFileInfoPanel();
 		addTab("Log Tree", logTreePanel);
-		objectTypePanel = new ObjectTypePanel(parentDialog);
+		objectTypePanel = new ObjectTypePanel();
 		addTab("Object Type", objectTypePanel);
-		eventTypePanel = new EventTypePanel(parentDialog);
+		eventTypePanel = new EventTypePanel();
 		addTab("Event Type", eventTypePanel);
 	}
 	
@@ -80,10 +80,10 @@ public class InfoTabbedPane extends JTabbedPane{
 	 */
 	public void searchEvents(Vector<PanoplyLogDescriptor> logDescriptorList,
 			AnalyzerEventMask eventmask, int sortOption){
-		EventListPanel eventinstancepanel = new EventListPanel(parentDialog);
+		EventListPanel eventinstancepanel = new EventListPanel();
 		addTab("", eventinstancepanel);
 		setTabComponentAt(getTabCount()-1, new ButtonTabComponent("Search", parentDialog, eventinstancepanel));
-		eventinstancepanel.updateEventInstanceTree(
+		eventinstancepanel.setEventInstanceTree(
 				logDescriptorList, 
 				eventmask, sortOption);	
 		setSelectedComponent(eventinstancepanel);
@@ -91,10 +91,10 @@ public class InfoTabbedPane extends JTabbedPane{
 	
 	public void displayEvents(Vector<AnalyzerEvent> eventList, String tabtitle){
 		// display all matched event (with the prototype) in a panel
-		EventListPanel eventinstancepanel = new EventListPanel(parentDialog);
+		EventListPanel eventinstancepanel = new EventListPanel();
 		addTab("", eventinstancepanel);
 		setTabComponentAt(getTabCount()-1, new ButtonTabComponent(tabtitle, parentDialog, eventinstancepanel));
-		eventinstancepanel.updateEventInstanceTreeByEventList(eventList);	
+		eventinstancepanel.setEventInstanceTree(eventList);	
 		setSelectedComponent(eventinstancepanel);	
 	}
 	
@@ -103,27 +103,27 @@ public class InfoTabbedPane extends JTabbedPane{
 			PanoplyAnalyzerEvent tracedanaevent,
 			boolean isprecond,
 			int traceLevelOption){
-		EventCausalChainPanel eventtracepanel = new EventCausalChainPanel(parentDialog);
+		EventCausalChainPanel eventtracepanel = new EventCausalChainPanel();
 		addTab("", eventtracepanel);
 		setTabComponentAt(getTabCount()-1, new ButtonTabComponent("TraceToOrig", parentDialog, eventtracepanel));
-		eventtracepanel.updateEventInstanceTree(tracedanaevent, isprecond, traceLevelOption);
+		eventtracepanel.setEventInstanceTree(tracedanaevent, isprecond, traceLevelOption);
 		setSelectedComponent(eventtracepanel);
 	}
 	
 	public void viewConditionHierachyForSelectedEvent(AnalyzerEvent selectedAnalyzerEvent,
 			int direction){
-		EventCausalHierarchyPanel viewcondpanel = new EventCausalHierarchyPanel(parentDialog);
+		EventCausalHierarchyPanel viewcondpanel = new EventCausalHierarchyPanel();
 		addTab("", viewcondpanel);
 		setTabComponentAt(getTabCount()-1, new ButtonTabComponent("Condition", parentDialog, viewcondpanel));
-		viewcondpanel.updateEventInstanceTree(selectedAnalyzerEvent, direction);
+		viewcondpanel.setEventInstanceTree(selectedAnalyzerEvent, direction);
 		setSelectedComponent(viewcondpanel);		
 	}
 	
 	public void displayAllTransitions(Collection<Transition> transitionList){
-		TransitionTreePanel transtreepanel = new TransitionTreePanel(parentDialog);
+		TransitionTreePanel transtreepanel = new TransitionTreePanel();
 		addTab("", transtreepanel);
 		setTabComponentAt(getTabCount()-1, new ButtonTabComponent("Transitions", parentDialog, transtreepanel));
-		transtreepanel.updateTreeByTransitionList(transitionList);
+		transtreepanel.setTransitionTree(transitionList);
 		setSelectedComponent(transtreepanel);		
 	}
 }

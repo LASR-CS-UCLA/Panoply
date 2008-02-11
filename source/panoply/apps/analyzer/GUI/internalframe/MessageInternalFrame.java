@@ -38,6 +38,7 @@ public class MessageInternalFrame extends JInternalFrame{
 			
 		*/
         add(areaScrollPane);
+        setSize(500,400);
 	}
 	
 	public JTextArea getMessageTextArea(){

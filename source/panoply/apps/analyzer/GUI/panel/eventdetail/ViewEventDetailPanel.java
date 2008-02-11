@@ -112,7 +112,7 @@ public class ViewEventDetailPanel extends EventDetailPanel implements MouseListe
 		if (e.getClickCount()==2) {
 			for (int i=0; i<eventTagLabels.length; i++){
 				if (e.getSource()==eventTagLabels[i]) {					
-					parentDialog.getSearchPanel().setEventDetail(super.eventComponentIndices[i], eventFields[i].getText());
+					parentDialog.getToolInternalFrame().getSearchPanel().setEventDetail(super.eventComponentIndices[i], eventFields[i].getText());
 					break;
 				} // find the corresponding JLabel being double clicked
 			}

@@ -23,11 +23,10 @@ import analyzer.utils.ToStringWrapper;
 public class TreePanel extends JPanel implements TreeSelectionListener, KeyListener{
 	public static final String EMPTY_EVENT_ROOT_NODE = "0 event";
 	protected JTree tree = null;
-	AnalyzerViewer parentDialog = null;		// back pointer to the parent dialog
+	TreePanelNodeSelectionListener nodeSelectionListener = null;		// back pointer to the parent dialog
 
-	public TreePanel(AnalyzerViewer parentdialog, String rootnode) { 
+	public TreePanel(String rootnode) { 
 		super(new GridLayout(1, 1));
-		parentDialog = parentdialog;
 		
 		tree = new JTree(new DefaultTreeModel(
 				new DefaultMutableTreeNode(rootnode)));
@@ -38,7 +37,6 @@ public class TreePanel extends JPanel implements TreeSelectionListener, KeyListe
 		add(treeScrollPane);
 		tree.addTreeSelectionListener(this);
 		tree.addKeyListener(this);
-
 	}
 	
 	public JTree getTree(){
@@ -62,37 +60,37 @@ public class TreePanel extends JPanel implements TreeSelectionListener, KeyListe
 		}
 		repaint();
 	}
+	
+	public void addNodeSelectionListener(TreePanelNodeSelectionListener listener){
+		nodeSelectionListener = listener;
+	}
+	
+	public TreePath[] getSelectionPaths(){
+		return tree.getSelectionPaths();
+	}
 
 	/* (non-Javadoc)
 	 * @see javax.swing.event.TreeSelectionListener#valueChanged(javax.swing.event.TreeSelectionEvent)
 	 */
 	public void valueChanged(TreeSelectionEvent e) {
-		// TODO Auto-generated method stub
-
 		if (e.getSource() == tree) {
-			treeSelectionChanged(e.getPath());
-		}
-	}
-	
-	/**
-	 * @param treepath
-	 */
-	void treeSelectionChanged(TreePath treepath){
-		DefaultMutableTreeNode node = (DefaultMutableTreeNode) treepath.getLastPathComponent();
-		if (node==null) return;
-		Object userobj = node.getUserObject();
-		if ((userobj!=null) && (userobj instanceof ToStringWrapper)) {
-			ToStringWrapper wrapper = (ToStringWrapper) userobj;
-			if (wrapper==null) return;
-			Object actualobj = wrapper.getActualObject();
-			if (actualobj!=null) parentDialog.objectSelected(actualobj);
-			/*
-			if ((actualobj!=null) && (actualobj instanceof AnalyzerEvent)) {
-				AnalyzerEvent anaevent = (AnalyzerEvent) actualobj;KeyListener
-				if (anaevent == null) return;
-				if (parentDialog!=null) parentDialog.objectSelected(anaevent);
+			if (nodeSelectionListener==null) return;
+			DefaultMutableTreeNode node = (DefaultMutableTreeNode) e.getPath().getLastPathComponent();
+			if (node==null) return;
+			Object userobj = node.getUserObject();
+			if ((userobj!=null) && (userobj instanceof ToStringWrapper)) {
+				ToStringWrapper wrapper = (ToStringWrapper) userobj;
+				if (wrapper==null) return;
+				Object actualobj = wrapper.getActualObject();
+				if (actualobj!=null) nodeSelectionListener.nodeSelected(actualobj);
+				/*
+				if ((actualobj!=null) && (actualobj instanceof AnalyzerEvent)) {
+					AnalyzerEvent anaevent = (AnalyzerEvent) actualobj;
+					if (anaevent == null) return;
+					if (parentDialog!=null) parentDialog.objectSelected(anaevent);
+				}
+				*/
 			}
-			*/
 		}
 	}
 

@@ -15,21 +15,20 @@ public class ObjectTypeInternalFrame extends JInternalFrame{
 	 * 
 	 */
 	private static final long serialVersionUID = -8872288038611727315L;
-	AnalyzerViewer parentDialog = null;
 	
 	ObjectTypePanel objectTypePanel;
 	
-	public ObjectTypeInternalFrame(AnalyzerViewer parentdialog){
+	public ObjectTypeInternalFrame(){
 		super("Object Types",
 				true,	// resizable
 				false,	// closable
 				true,	// maximizable
 				true	// iconifiable
 				);
-		parentDialog = parentdialog;
 
-		objectTypePanel = new ObjectTypePanel(parentDialog);
+		objectTypePanel = new ObjectTypePanel();
 		add(objectTypePanel);
+		setSize(500, 400);
 	}
 	
 	public void setObjectTypeTree(

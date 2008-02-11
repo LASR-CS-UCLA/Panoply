@@ -21,12 +21,19 @@ import analyzer.utils.*;
 
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.event.*;
+import panoply.apps.analyzer.GUI.internalframe.EventCausalChainInternalFrame;
+import panoply.apps.analyzer.GUI.internalframe.EventCausalHierarchyInternalFrame;
+import panoply.apps.analyzer.GUI.internalframe.EventListInternalFrame;
+import panoply.apps.analyzer.GUI.internalframe.ToolInternalFrame;
 import panoply.apps.analyzer.GUI.internalframe.EventTypeInternalFrame;
-import panoply.apps.analyzer.GUI.internalframe.ManipulateEventInternalFrame;
+import panoply.apps.analyzer.GUI.internalframe.LogFileInfoInternalFrame;
+import panoply.apps.analyzer.GUI.internalframe.EventManipulationInternalFrame;
 import panoply.apps.analyzer.GUI.internalframe.MessageInternalFrame;
 import panoply.apps.analyzer.GUI.internalframe.ObjectTypeInternalFrame;
-import panoply.apps.analyzer.GUI.panel.SearchPanel;
-import panoply.apps.analyzer.GUI.panel.ManipulateEventPanel;
+import panoply.apps.analyzer.GUI.internalframe.TransitionTreeInternalFrame;
+import panoply.apps.analyzer.GUI.panel.ToolPanel;
+import panoply.apps.analyzer.GUI.panel.EventManipulationPanel;
+import panoply.apps.analyzer.GUI.panel.treepanel.TreePanelNodeSelectionListener;
 import panoply.apps.analyzer.log.PanoplyLogDescriptorList;
 import panoply.apps.analyzer.log.processor.PanoplyLogProcessor;
 
@@ -62,18 +69,23 @@ public class AnalyzerViewer extends JFrame {
 	//********************************************
 	JDesktopPane analyzerDesktopPane = null;
 	AnalyzerViewerMenuBar menuBar = null;
-	InfoTabbedPane infoTabbedPane = null;
+	EventSelectionListener eventSelectionListener;
+	// InfoTabbedPane infoTabbedPane = null;
+	LogFileInfoInternalFrame logFileInfoInternalFrame; 
 	ObjectTypeInternalFrame objectTypeInternalFrame;
 	EventTypeInternalFrame eventTypeInternalFrame;
+	ToolInternalFrame toolInternalFrame;
 	// JTextArea statusTextArea = null;			// status text: print out debug or event info
 	// CommandPanel commandPanel = null;
-	SearchPanel searchPanel = null;		
+	// SearchPanel searchPanel = null;		
 	// SelectedEventPanel selectedEventPanel = null;
 	MessageInternalFrame ifMessage;
-	ManipulateEventInternalFrame ifDisplayEventInfo;
-	
-	int selectedLogTreeScrollPaneX = 20;
-	int selectedLogTreeScrollPaneY = 20;
+	EventManipulationInternalFrame eventManipulationInternalFrame;
+		
+	int firstX = 20;
+	int firstY = 20;
+	int secondX = 0; 
+	int secondY = 0;
 	
 	ExampleFileFilter specFileFilter; 
 	JFileChooser specFileDialog;
@@ -85,6 +97,7 @@ public class AnalyzerViewer extends JFrame {
 		super(dialogName);
 		
 		parentApplication = parent;
+		logProcessor = new PanoplyLogProcessor();
 		
 		setPreferredSize(new Dimension(1300, 1000));
 		// setLayout(new BorderLayout());
@@ -94,31 +107,48 @@ public class AnalyzerViewer extends JFrame {
 		analyzerDesktopPane.setDragMode(JDesktopPane.OUTLINE_DRAG_MODE);
 		setContentPane(analyzerDesktopPane);
 		
-		
-		
-		logProcessor = new PanoplyLogProcessor();
-		
 		menuBar = new AnalyzerViewerMenuBar(this);
 		setJMenuBar(menuBar);
-		
+	
+		eventSelectionListener = new EventSelectionListener();
+			
 		// tab Pane (events listing)
-		infoTabbedPane = new InfoTabbedPane(this, 460, 360);
-		infoTabbedPane.setBounds(selectedLogTreeScrollPaneX,
-				selectedLogTreeScrollPaneY, 500, 400);
+		// infoTabbedPane = new InfoTabbedPane(this, 460, 360);
+		// infoTabbedPane.setBounds(firstX,
+		// 		firstY, 500, 400);
 		// add(infoTabbedPane);
 		
-		objectTypeInternalFrame = new ObjectTypeInternalFrame(this);
-		objectTypeInternalFrame.setBounds(selectedLogTreeScrollPaneX,
-				selectedLogTreeScrollPaneY, 500, 400);
+	
+		logFileInfoInternalFrame = new LogFileInfoInternalFrame();
+		logFileInfoInternalFrame.setLocation(firstX, firstY);
+		logFileInfoInternalFrame.setVisible(true);
+		analyzerDesktopPane.add(logFileInfoInternalFrame);
+		
+		objectTypeInternalFrame = new ObjectTypeInternalFrame();
+		objectTypeInternalFrame.setLocation(firstX + 15,
+				firstY + 15);
 		objectTypeInternalFrame.setVisible(true);
 		analyzerDesktopPane.add(objectTypeInternalFrame);
+		objectTypeInternalFrame.moveToFront();
 		
-		eventTypeInternalFrame = new EventTypeInternalFrame(this);
-		eventTypeInternalFrame.setBounds(selectedLogTreeScrollPaneX,
-				selectedLogTreeScrollPaneY, 500, 400);
+		eventTypeInternalFrame = new EventTypeInternalFrame();
+		eventTypeInternalFrame.setLocation(firstX + 30,
+				firstY + 30);
 		eventTypeInternalFrame.setVisible(true);
+		eventTypeInternalFrame.addNodeSelectionListener(eventSelectionListener);
 		analyzerDesktopPane.add(eventTypeInternalFrame);
+		eventTypeInternalFrame.moveToFront();
 		
+		toolInternalFrame = new ToolInternalFrame(this);
+		// eventRequestInternalFrame.setBounds(
+		//		eventTypeInternalFrame.getX()+eventTypeInternalFrame.getWidth() + 20,
+		//		selectedLogTreeScrollPaneY, 720, 410);
+		secondX = firstX + eventTypeInternalFrame.getWidth() + 20;
+		toolInternalFrame.setLocation(secondX, firstY);
+		toolInternalFrame.setVisible(true);
+		analyzerDesktopPane.add(toolInternalFrame);
+		
+		/*
 		searchPanel = new SearchPanel(this);		
 		searchPanel.setBounds(infoTabbedPane.getX()+infoTabbedPane.getWidth() + 20,
 				infoTabbedPane.getY(), 720, 410);
@@ -128,12 +158,13 @@ public class AnalyzerViewer extends JFrame {
 	                                    BorderFactory.createTitledBorder("Search"),
 	                                    BorderFactory.createEmptyBorder(5,5,5,5)),
 	                                    searchPanel.getBorder()));
-	    // add(searchPanel);
+	    add(searchPanel);
+	    */
 	    
+		secondY = firstY + toolInternalFrame.getHeight() + 20;
 	    // Output text		
 		ifMessage = new MessageInternalFrame(this);
-		ifMessage.setBounds(infoTabbedPane.getX(),
-        		infoTabbedPane.getY() + infoTabbedPane.getHeight()+30, 500, 400);
+		ifMessage.setLocation(firstX, secondY);
 		ifMessage.setVisible(true);
 		analyzerDesktopPane.add(ifMessage);
 		/*
@@ -158,11 +189,14 @@ public class AnalyzerViewer extends JFrame {
 		add(areaScrollPane);
 		*/
 		
-		ifDisplayEventInfo = new ManipulateEventInternalFrame(this);
-		ifDisplayEventInfo.setBounds(searchPanel.getX(), 
-				searchPanel.getY() + searchPanel.getHeight() + 30, 720, 420);
-		ifDisplayEventInfo.setVisible(true);
-		analyzerDesktopPane.add(ifDisplayEventInfo);
+		eventManipulationInternalFrame = new EventManipulationInternalFrame(this);
+		/*
+		eventManipulationInternalFrame.setBounds(eventRequestInternalFrame.getX(), 
+				eventRequestInternalFrame.getY() + eventRequestInternalFrame.getHeight() + 30, 720, 420);
+				*/
+		eventManipulationInternalFrame.setLocation(secondX, secondY);
+		eventManipulationInternalFrame.setVisible(true);
+		analyzerDesktopPane.add(eventManipulationInternalFrame);
 		
 		/*
 		selectedEventPanel = new SelectedEventPanel(this);
@@ -178,6 +212,7 @@ public class AnalyzerViewer extends JFrame {
 		*/
 				
 		// Dialogbox to for user to choose log directory
+		setExtendedState(MAXIMIZED_BOTH);
 		specFileDialog = new JFileChooser();
 		specFileDialog.setDialogTitle("Choose XMI specification file");
 		specFileDialog.setFileSelectionMode(JFileChooser.FILES_ONLY);
@@ -190,16 +225,18 @@ public class AnalyzerViewer extends JFrame {
 		argoClient = argoclient;
 	}
 	
+	/*
 	public JTabbedPane getInfoTabbedPane(){
 		return infoTabbedPane;
 	}
+	*/
 	
-	public SearchPanel getSearchPanel(){
-		return searchPanel;
+	public ToolInternalFrame getToolInternalFrame(){
+		return toolInternalFrame;
 	}
 	
-	public ManipulateEventPanel getSelectedEventPanel(){
-		return ifDisplayEventInfo.getSelectedEventPanel();
+	public EventManipulationPanel getEventManipulationPanel(){
+		return eventManipulationInternalFrame.getEventManipulationPanel();
 	}
 
 	/**
@@ -210,19 +247,20 @@ public class AnalyzerViewer extends JFrame {
 	public void setLogDescriptorList(PanoplyLogDescriptorList desList) {
 		// clean up the interface
 		ifMessage.getMessageTextArea().setText("");	
+		/*
 		while (infoTabbedPane.getTabCount()>InfoTabbedPane.NUM_FIX_PANEL){
 			infoTabbedPane.removeTabAt(InfoTabbedPane.NUM_FIX_PANEL);
 		}
+		*/
 		System.gc();
 		
 		selectedLogDescriptorList = desList;
 		logProcessor = new PanoplyLogProcessor();
 		logProcessor.importLog(desList);
 		
-		// update the tree listing the log files to be analyzed
-		LogViewerFrame.updateSelectedLogTree(desList, infoTabbedPane.getLogTreePanel().getTree());		
-		infoTabbedPane.update(logProcessor);
-		
+		// update the tree listing the log files to be analyzed	
+		// infoTabbedPane.update(logProcessor);
+		logFileInfoInternalFrame.setLogFileInfoTree(desList);			
 		objectTypeInternalFrame.setObjectTypeTree(logProcessor.getObjectTypeMap());
 		eventTypeInternalFrame.setEventTypeTree(logProcessor.getEventTypeMap());
 	}
@@ -253,10 +291,10 @@ public class AnalyzerViewer extends JFrame {
 			printStatus("["+anaevent.getEventLongTitle()+"] ");
 			printlnStatus(anaevent.toDetailString());
 			printlnStatus();
-			getSelectedEventPanel().newEventSelected(anaevent);
+			getEventManipulationPanel().newEventSelected(anaevent);
 		} else if (object instanceof Transition){
 			Transition transition = (Transition) object;
-			getSelectedEventPanel().newTransitionSelected(transition);
+			getEventManipulationPanel().newTransitionSelected(transition);
 		}
 	}
 	
@@ -283,9 +321,20 @@ public class AnalyzerViewer extends JFrame {
 	 * @param sortOption:	option to sort (see EventInstancePanel)
 	 */
 	public void searchEvent(AnalyzerEventMask eventmask, int sortOption){
-		infoTabbedPane.searchEvents(
-				logProcessor.getLogDescriptorList(),
-				eventmask, sortOption);
+		// infoTabbedPane.searchEvents(
+		// 		logProcessor.getLogDescriptorList(),
+		//		eventmask, 
+		//		sortOption);
+		EventListInternalFrame eventListInternalFrame = 
+			new EventListInternalFrame(
+					"Events found",
+					logProcessor.getLogDescriptorList(),
+					eventmask, 
+					sortOption,
+					eventSelectionListener);
+		eventListInternalFrame.setLocation(firstX, firstY);
+		analyzerDesktopPane.add(eventListInternalFrame);
+		eventListInternalFrame.moveToFront();
 	}
 	
 	public void whyNotEvent(AnalyzerEventMask eventmask){
@@ -324,14 +373,26 @@ public class AnalyzerViewer extends JFrame {
 			}
 		}
 		
-		infoTabbedPane.displayEvents(matchedEventList, "Suspects");
+		// infoTabbedPane.displayEvents(matchedEventList, "Suspects");
+		EventListInternalFrame eventListInternalFrame = 
+			new EventListInternalFrame("Suspcious events", 
+					matchedEventList,
+					eventSelectionListener);
+		eventListInternalFrame.setLocation(firstX, firstY);
+		analyzerDesktopPane.add(eventListInternalFrame);
+		eventListInternalFrame.moveToFront();
 	}
 	
 	public void displayAllTransitions(){
 		Collection<StateMachine> statemachinediagramlst = 
 			xmiImporter.getAllStateMachineDiagrams(xmiModelCollection);
 		Collection<Transition> alltransitionlist = xmiImporter.getAllTransitions(statemachinediagramlst);
-		infoTabbedPane.displayAllTransitions(alltransitionlist);
+		// infoTabbedPane.displayAllTransitions(alltransitionlist);
+		TransitionTreeInternalFrame transitionTreeInternalFrame = 
+			new TransitionTreeInternalFrame(alltransitionlist);
+		transitionTreeInternalFrame.setLocation(firstX, firstY);
+		analyzerDesktopPane.add(transitionTreeInternalFrame);
+		transitionTreeInternalFrame.moveToFront();		
 	}
 	
 	public void traceEventBackward(PanoplyAnalyzerEvent anaevent, int traceLevelOption){
@@ -367,7 +428,13 @@ public class AnalyzerViewer extends JFrame {
 			printlnStatus("Precondition list ** END **");
 		}
 		
-		infoTabbedPane.traceEvent(anaevent, true, traceLevelOption);
+		// infoTabbedPane.traceEvent(anaevent, true, traceLevelOption);
+
+		EventCausalChainInternalFrame eventCausalChainInternalFrame = 
+			new EventCausalChainInternalFrame(anaevent, true, traceLevelOption, eventSelectionListener);
+		eventCausalChainInternalFrame.setLocation(firstX, firstY);
+		analyzerDesktopPane.add(eventCausalChainInternalFrame);
+		eventCausalChainInternalFrame.moveToFront();
 	}
 	
 	public void traceEventForward(PanoplyAnalyzerEvent anaevent, int traceLevelOption){
@@ -375,7 +442,13 @@ public class AnalyzerViewer extends JFrame {
 			printlnStatus("Please select an event first");
 			return;
 		}
-		infoTabbedPane.traceEvent(anaevent, false, traceLevelOption);
+		// infoTabbedPane.traceEvent(anaevent, false, traceLevelOption);
+
+		EventCausalChainInternalFrame eventCausalChainInternalFrame = 
+			new EventCausalChainInternalFrame(anaevent, false, traceLevelOption, eventSelectionListener);
+		eventCausalChainInternalFrame.setLocation(firstX, firstY);
+		analyzerDesktopPane.add(eventCausalChainInternalFrame);
+		eventCausalChainInternalFrame.moveToFront();
 	}
 	
 	public void viewConditionHierachyForSelectedEvent(AnalyzerEvent selectedAnalyzerEvent,
@@ -384,7 +457,12 @@ public class AnalyzerViewer extends JFrame {
 			printlnStatus("Please select an event first");
 			return;
 		}
-		infoTabbedPane.viewConditionHierachyForSelectedEvent(selectedAnalyzerEvent, direction);		
+		// infoTabbedPane.viewConditionHierachyForSelectedEvent(selectedAnalyzerEvent, direction);
+		EventCausalHierarchyInternalFrame eventCausalHierarchyInternalFrame = 
+			new EventCausalHierarchyInternalFrame(selectedAnalyzerEvent, direction, eventSelectionListener);
+		eventCausalHierarchyInternalFrame.setLocation(firstX, firstY);
+		analyzerDesktopPane.add(eventCausalHierarchyInternalFrame);
+		eventCausalHierarchyInternalFrame.moveToFront();
 	}
 	
 	public void findStackTraceForSelectedEvent(AnalyzerEvent selectedAnalyzerEvent){
@@ -437,7 +515,14 @@ public class AnalyzerViewer extends JFrame {
 			xmiModelCollection = xmiImporter.read(specFileDialog.getSelectedFile().toURI().toString());
 			Vector<AnalyzerEvent> matchedEventList = logProcessor.scanProtocolModel(
 					xmiImporter.getAllStateMachineDiagrams(xmiModelCollection));
-			infoTabbedPane.displayEvents(matchedEventList, "Matched Proto");
+			// infoTabbedPane.displayEvents(matchedEventList, "Matched Proto");
+			EventListInternalFrame eventListInternalFrame = 
+				new EventListInternalFrame("Events matched with protocol", 
+						matchedEventList,
+						eventSelectionListener);
+			eventListInternalFrame.setLocation(firstX, firstY);
+			analyzerDesktopPane.add(eventListInternalFrame);			
+			eventListInternalFrame.moveToFront();
 		}
 	}
 	
@@ -540,7 +625,7 @@ public class AnalyzerViewer extends JFrame {
 			return;
 		} else{
 			printlnStatus("Received transition from Argo " + trans.getName());
-			getSelectedEventPanel().newTransitionSelected(trans);
+			getEventManipulationPanel().newTransitionSelected(trans);
 		}		
 	}
 	
@@ -548,5 +633,23 @@ public class AnalyzerViewer extends JFrame {
 		setVisible(false);
 		setVisible(true);
 		toFront();
+	}
+	
+	class EventSelectionListener implements TreePanelNodeSelectionListener{
+		/* (non-Javadoc)
+		 * @see panoply.apps.analyzer.GUI.panel.treepanel.TreePanelNodeSelectionListener#nodeSelected(java.lang.Object)
+		 */
+		public void nodeSelected(Object selectObject) {
+			if (selectObject instanceof AnalyzerEvent){
+				AnalyzerEvent anaevent = (AnalyzerEvent) selectObject;
+				printStatus("["+anaevent.getEventLongTitle()+"] ");
+				printlnStatus(anaevent.toDetailString());
+				printlnStatus();
+				getEventManipulationPanel().newEventSelected(anaevent);
+			} else if (selectObject instanceof Transition){
+				Transition transition = (Transition) selectObject;
+				getEventManipulationPanel().newTransitionSelected(transition);
+			}
+		}
 	}
 }

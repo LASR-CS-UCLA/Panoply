@@ -12,7 +12,7 @@ import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 
 import org.omg.uml.behavioralelements.statemachines.*;
 
-public class ManipulateEventPanel extends JPanel implements ActionListener{
+public class EventManipulationPanel extends JPanel implements ActionListener{
 	AnalyzerViewer parentDialog;
 	AnalyzerEvent selectedAnalyzerEvent = null;
 	
@@ -50,7 +50,7 @@ public class ManipulateEventPanel extends JPanel implements ActionListener{
 	static int secondY = firstY + buttonH + spaceBetweenLine;
 	static int viewEventDetailPanelWidth = 680;
 	
-	public ManipulateEventPanel(AnalyzerViewer parentdialog){
+	public EventManipulationPanel(AnalyzerViewer parentdialog){
 		setLayout(null);
 		parentDialog = parentdialog;
 
@@ -113,9 +113,10 @@ public class ManipulateEventPanel extends JPanel implements ActionListener{
 		viewEventDetailPanel.setBounds(firstX, secondY, 650, 350);
 		viewEventDetailPanel.setSize(viewEventDetailPanelWidth, 
 				viewEventDetailPanel.getPreferredSize().height);
+		add(viewEventDetailPanel);
+
         setPreferredSize(new Dimension(viewEventDetailPanel.getX()+viewEventDetailPanel.getWidth()+5,
         		viewEventDetailPanel.getY()+viewEventDetailPanel.getHeight()+5));
-		add(viewEventDetailPanel);
         
 		/*
 		JScrollPane scrollPane = new JScrollPane(viewEventDetailPanel);

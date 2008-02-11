@@ -1,7 +1,6 @@
 package panoply.apps.analyzer.GUI;
 
 public final class Constant {
-	static public final String EMPTY_SELECTED_LOG_FILE_ROOT_NODE = "Selected Log (Empty)";
 	
 	static public final String ERROR_MSG_NO_EVENT_SELECT_TO_TRACE = "Please select an event to trace";
 	
