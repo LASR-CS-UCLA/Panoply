@@ -231,4 +231,7 @@ Meeting Feb 04-2008:
 	Adding clone event at EventProcessor so that each recipent will have different copy of event --> avoid
 		writing on the same events from different threads (event state)
 	Auto colapses a chain of same event (go throuhg multiple intermediate component) into a shorter chain (layers)
-	 
+
+Meeting Feb 11-2008:
+	change UI into Internal Frame instead of around-frame
+	(resizable sub windows for easy navigation)
