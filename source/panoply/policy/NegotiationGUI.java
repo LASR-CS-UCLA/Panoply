@@ -12,6 +12,7 @@ import java.awt.Graphics;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
+import java.awt.Image;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
@@ -20,6 +21,8 @@ import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 
 import javax.swing.BorderFactory;
+import javax.swing.Icon;
+import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -55,6 +58,7 @@ class NegotiationJFrame extends JFrame
     static final Color colors[] = {Color.BLACK, Color.GREEN, Color.BLUE, new Color(139,69,19), Color.RED};
     JPanel protocolDiagram = new JPanel();
     JPanel contents = new JPanel();
+    JPanel printer = new JPanel();
     JTextArea jta = new JTextArea(3,1);
     boolean outside = true;
     boolean mouseStarted = false;
@@ -71,7 +75,8 @@ class NegotiationJFrame extends JFrame
         //add(protocolDiagram,BorderLayout.CENTER);
         add(protocolDiagram);
         contents.setBackground(new Color(0xFFFFAA));
-        contents.setLayout(new GridLayout(1,1));
+        //contents.setLayout(new GridLayout(1,1));
+        contents.setLayout(new BorderLayout());
         jta.setBackground(new Color(0xFFFFAA));
         jta.setForeground(Color.BLACK);
         jta.setEditable(false);
@@ -79,13 +84,20 @@ class NegotiationJFrame extends JFrame
         jta.setText("");
         JScrollPane jsp = new JScrollPane(jta);
         //contents.add(jta);
-        contents.add(jsp);
+        //contents.add(jsp);
+        contents.add(jsp,BorderLayout.CENTER);
         contents.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
         //add(contents,BorderLayout.PAGE_END);
         add(new JPanel());
         add(new JPanel());
         add(new JPanel());
         add(contents);
+        ImageIcon printImg = new ImageIcon("resources/print.jpg");
+        JButton printButton = new JButton();
+        printButton.setIcon(printImg);
+        printButton.addActionListener(new PrintUIWindow(this));
+        printer.add(printButton);
+        contents.add(printer,BorderLayout.LINE_END);
         pack();
         addMouseMotionListener(new MouseMotionAdapter() {
             public void mouseMoved(MouseEvent me) {
