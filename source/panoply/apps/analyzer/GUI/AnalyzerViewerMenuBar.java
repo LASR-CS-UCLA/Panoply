@@ -4,7 +4,11 @@ import java.awt.Cursor;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
+import java.beans.PropertyVetoException;
+import java.util.HashMap;
+import java.util.Vector;
 
+import javax.swing.JInternalFrame;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
@@ -16,7 +20,7 @@ public class AnalyzerViewerMenuBar extends JMenuBar{
 	 */
 	private static final long serialVersionUID = -6369822090290704995L;
 	AnalyzerViewer parentDialog;
-	
+	MenuBarActionListener menubaractionlistener;
 	JMenu fileMenu;
 	JMenuItem importLogFileMenuItem;
 	JMenuItem loadProtocolMenuItem;
@@ -25,10 +29,15 @@ public class AnalyzerViewerMenuBar extends JMenuBar{
 	JMenu preProcesingMenu;
 	JMenuItem traceAllMenuItem;
 	
+	JMenu windowMenu;
+	HashMap<JMenuItem, JInternalFrame> internalFrameForMenuItem;
+	HashMap<JInternalFrame, JMenuItem> menuItemForInternalFrame;
+
+	
 	public AnalyzerViewerMenuBar(AnalyzerViewer parent){
 		parentDialog = parent;
 		
-		MenuBarActionListener menubaractionlistener = new MenuBarActionListener();
+		menubaractionlistener = new MenuBarActionListener();
 		
 		// Build the first menu.
 		fileMenu = new JMenu("File");
@@ -71,10 +80,40 @@ public class AnalyzerViewerMenuBar extends JMenuBar{
 		        "Traceback all events and setup the causual links");
 		traceAllMenuItem.addActionListener(menubaractionlistener);
 		preProcesingMenu.add(traceAllMenuItem);
+		
+		// third menu
+		windowMenu = new JMenu("Window");
+		windowMenu.setMnemonic(KeyEvent.VK_W);
+		add(windowMenu);
+		internalFrameForMenuItem = new HashMap<JMenuItem, JInternalFrame>();
+		menuItemForInternalFrame = new HashMap<JInternalFrame, JMenuItem>();
 	}
 	
 	public void enableTraceAllMenuItem(boolean flag){
 		traceAllMenuItem.setEnabled(flag);
+	}
+	
+	public void resetWindowMenu(){
+		windowMenu.removeAll();
+		internalFrameForMenuItem.clear();
+		menuItemForInternalFrame.clear();
+	}
+	
+	public void addInternalFrame(JInternalFrame frame){
+		JMenuItem menuitem = new JMenuItem(frame.getTitle());
+		menuitem.addActionListener(menubaractionlistener);
+		windowMenu.add(menuitem);
+		internalFrameForMenuItem.put(menuitem, frame);
+		menuItemForInternalFrame.put(frame, menuitem);
+	}
+	
+	public void removeInternalFrame(JInternalFrame frame){
+		JMenuItem menuitem = menuItemForInternalFrame.get(frame);
+		if (menuitem!=null){
+			windowMenu.remove(menuitem);
+			internalFrameForMenuItem.remove(menuitem);
+			menuItemForInternalFrame.remove(menuitem);
+		}
 	}
 	
 	public class MenuBarActionListener implements ActionListener{
@@ -96,6 +135,17 @@ public class AnalyzerViewerMenuBar extends JMenuBar{
 			} else if (e.getSource()==traceAllMenuItem){	
 				parentDialog.traceAllEvent();
 				enableTraceAllMenuItem(false);				
+			}
+			
+			JInternalFrame internalframe = internalFrameForMenuItem.get(e.getSource());
+			if (internalframe!=null){
+				internalframe.moveToFront();
+				try {
+					internalframe.setSelected(true);
+				} catch (PropertyVetoException e1) {
+					// TODO Auto-generated catch block
+					e1.printStackTrace();
+				}
 			}
 			
 			// normal cursor

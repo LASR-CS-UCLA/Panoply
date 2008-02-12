@@ -1,13 +1,10 @@
 package panoply.apps.analyzer.GUI.panel.treepanel.execution;
 
-import javax.swing.*;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeModel;
-import panoply.apps.analyzer.GUI.AnalyzerViewer;
-import java.awt.*;
+import panoply.apps.analyzer.GUI.panel.treepanel.TreePanel;
+
 import java.util.*;
-import analyzer.*;
-import analyzer.event.*;
 import analyzer.object.AnalyzerObjectType;
 import analyzer.object.AnalyzerObjectTypeHashMap;
 import analyzer.utils.ToStringWrapper;
@@ -18,28 +15,20 @@ import analyzer.utils.ToStringWrapper;
  * Display the object by types
  *
  */
-public class ObjectTypePanel extends JPanel {
+public class ObjectTypePanel extends TreePanel {
 	/**
 	 * 
 	 */
 	private static final long serialVersionUID = 6694155506578872094L;
 	public static final String EMPTY_OBJECT_TYPE_ROOT_NODE = "0 object";
-	JTree objectTypeTree = null;
 
 	public ObjectTypePanel() {
-		super(new GridLayout(1, 1));
-		
-		objectTypeTree = new JTree(new DefaultTreeModel(
-				new DefaultMutableTreeNode(EMPTY_OBJECT_TYPE_ROOT_NODE)));
-		JScrollPane objectTypeTreeScrollPane = new JScrollPane(objectTypeTree,
-				JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
-				JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
-		add(objectTypeTreeScrollPane);
+		super(EMPTY_OBJECT_TYPE_ROOT_NODE);
 	}
 
 	public void setObjectTypeTree(
 			AnalyzerObjectTypeHashMap<HashSet<String>> objectTypeMap) {
-		DefaultTreeModel treeModel = (DefaultTreeModel) objectTypeTree.getModel();
+		DefaultTreeModel treeModel = (DefaultTreeModel) tree.getModel();
 		DefaultMutableTreeNode topNode;
 		// empty map?
 		if ((objectTypeMap == null) || (objectTypeMap.size() == 0)) {
