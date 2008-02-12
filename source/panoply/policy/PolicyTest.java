@@ -88,7 +88,15 @@ class PolicyTest
 		unifier.put("S","tool");
 		String head = "mem(S)";
         System.out.println(peng.replaceVar("bum(_2,_3)","S","_2"));
-        Vector requests = peng.getValidOptionsRecursively("database/PolicyTest.pl", head, unifier, null, null, null);
+        String clause1 = "access(X, VAR) :- door(VAR),type(VAR, VAR1),brand(VAR, VAR2),member(X),printer(VAR0303)";
+        String clause2 = "access(X, VAR) :- door(VAR),type(VAR, VAR1),brand(VAR, VAR2),member(X),printer(VAR0718)";
+        Hashtable idt = peng.identicalTerms(clause1,clause2,null);
+        if(idt == null)
+            System.out.println("NOT IDENTICAL");
+        else
+            System.out.println("IDENTICAL");
+        Vector requests = peng.getRequestsAndPoliciesRecursively("database/PolicyTest.pl", head, unifier, null, null, null);
+        //Vector requests = peng.getValidOptionsRecursively("database/PolicyTest.pl", head, unifier, null, null, null);
 		//Vector requests = peng.getValidOptionsRecursively("database/PolicyTest.pl", head, unifier, null, null, null, null, false);
         //Vector requests = peng.getRelevantPoliciesRecursively("database/PolicyTest.pl", head, unifier, null, null, null, null);
 		//Vector requests = peng.getValidOptions("database/PolicyTest.pl", head, unifier);
