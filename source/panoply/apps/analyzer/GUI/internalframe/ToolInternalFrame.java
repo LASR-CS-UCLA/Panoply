@@ -16,7 +16,7 @@ public class ToolInternalFrame extends JInternalFrame{
 	AnalyzerViewer parentDialog;
 	ToolPanel searchPanel;
 	public ToolInternalFrame(AnalyzerViewer parent){
-		super("Event Search/Debug",
+		super("Tools",
 				true,	// resizable
 				false,	// closable
 				true,	// maximizable

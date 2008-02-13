@@ -14,7 +14,7 @@ public class ToolPanel extends JPanel implements ActionListener{
 	AnalyzerViewer parentDialog;
 	AnalyzerEventMask eventMask = null;
 	
-	// UI interface
+	// UI components
 	JComboBox preCondComboBox = null;
 	JComboBox postCondComboBox = null;
 	JComboBox sortComboBox = null;
@@ -27,6 +27,7 @@ public class ToolPanel extends JPanel implements ActionListener{
 	JButton copyButton = null;
 	
 	SearchEventDetailPanel eventMaskPanel;
+	// end of UI Components
 	
 	// constant
 	static int firstX = 10;

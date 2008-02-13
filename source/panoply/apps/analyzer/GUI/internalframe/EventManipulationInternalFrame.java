@@ -26,7 +26,9 @@ public class EventManipulationInternalFrame extends JInternalFrame{
 	private static final long serialVersionUID = -6552710967940097260L;
 	AnalyzerViewer parentDialog;
 	AnalyzerEvent selectedAnalyzerEvent = null;
+	Transition selectedTransition = null;
 	
+	// UI components
 	JMenuBar menuBar;
 	JMenu traceMenu;
 	JMenuItem traceBackwardOneLevel, traceBackwardAllLevel;
@@ -34,10 +36,13 @@ public class EventManipulationInternalFrame extends JInternalFrame{
 	JMenu viewMenu;
 	JMenuItem viewBackwardHierarchy, viewForwardHierarchy;
 	JMenuItem viewStackTrace;
-	JMenu protocolMenu;
-	JMenuItem viewTransition;
+	JMenuItem viewMatchedTransition;
+	JMenuItem showMatchedTransitionInArgo;
+	JMenu windowMenu;
+	JMenuItem cloneWindow;
 	ViewEventDetailPanel viewEventDetailPanel;
 	ActionListener menubaractionlistener;
+	// end of UI components
 	
 	public EventManipulationInternalFrame(AnalyzerViewer parent){
 		super("Event Information Detail",
@@ -101,14 +106,26 @@ public class EventManipulationInternalFrame extends JInternalFrame{
 		viewStackTrace.addActionListener(menubaractionlistener);
 		viewMenu.add(viewStackTrace);
 		
-		protocolMenu = new JMenu("Protocol");
-		menuBar.add(protocolMenu);
+		viewMatchedTransition = new JMenuItem("View Matched P-Event");
+		viewMatchedTransition.getAccessibleContext().setAccessibleDescription(
+				"View corresponding protocol event of this execution event");
+		viewMatchedTransition.addActionListener(menubaractionlistener);
+		viewMenu.add(viewMatchedTransition);
 		
-		viewTransition = new JMenuItem("Find Corresponding Protocol Event");
-		viewTransition.getAccessibleContext().setAccessibleDescription(
-				"The corresponding protocol event of this execution event");
-		viewTransition.addActionListener(menubaractionlistener);
-		protocolMenu.add(viewTransition);		
+		showMatchedTransitionInArgo = new JMenuItem("Show Matched P-Event in Argo");
+		showMatchedTransitionInArgo.getAccessibleContext().setAccessibleDescription(
+				"Show corresponding protocol event of this execution event in Argo");
+		showMatchedTransitionInArgo.addActionListener(menubaractionlistener);
+		viewMenu.add(showMatchedTransitionInArgo);		
+		
+		windowMenu = new JMenu("Window");
+		menuBar.add(windowMenu);
+		
+		cloneWindow = new JMenuItem("Clone");
+		cloneWindow.getAccessibleContext().setAccessibleDescription(
+        		"Clone this window");
+		cloneWindow.addActionListener(menubaractionlistener);
+		windowMenu.add(cloneWindow);
 		
 		setJMenuBar(menuBar);		// put setJMenuBar after finishing setting up all the menuitem
 		
@@ -119,12 +136,18 @@ public class EventManipulationInternalFrame extends JInternalFrame{
                         JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
         add(scrollPane);
         setSize(700, viewEventDetailPanel.getPreferredSize().height + 45);
-		enableEventMenu(false);
-		enableProtocolMenu(false);
+		reset();
 	}
 	
 	public ViewEventDetailPanel getViewEventDetailPanel(){
 		return viewEventDetailPanel;
+	}
+	
+	public void reset(){
+		enableEventMenu(false);
+		enableProtocolMenu(false);
+		cloneWindow.setEnabled(false);
+		viewEventDetailPanel.resetEventDetail();
 	}
 
 	/**
@@ -135,15 +158,19 @@ public class EventManipulationInternalFrame extends JInternalFrame{
 	public void newEventSelected(AnalyzerEvent anaevent){
 		viewEventDetailPanel.newEventSelected(anaevent);
 		selectedAnalyzerEvent = anaevent;
+		selectedTransition = null;
 		enableEventMenu(true);
 		enableProtocolMenu(false);
+		if (anaevent.getMatchedDefinitionEvent()!=null){
+			viewMatchedTransition.setEnabled(true);
+			showMatchedTransitionInArgo.setEnabled(true);
+		}
+		else{
+			viewMatchedTransition.setEnabled(false);
+			showMatchedTransitionInArgo.setEnabled(false);
+		}
 		viewEventDetailPanel.revalidate();
-		/*
-		viewEventDetailPanel.setSize(viewEventDetailPanelWidth, 
-				viewEventDetailPanel.getPreferredSize().height);
-        setPreferredSize(new Dimension(viewEventDetailPanel.getX()+viewEventDetailPanel.getWidth()+5,
-        		viewEventDetailPanel.getY()+viewEventDetailPanel.getHeight()+5));
-        		*/
+		cloneWindow.setEnabled(true);
 	}
 
 	/**
@@ -152,11 +179,13 @@ public class EventManipulationInternalFrame extends JInternalFrame{
 	 * @param anaevent:		newly selected event
 	 */
 	public void newTransitionSelected(Transition transition){
+		viewEventDetailPanel.newTransitionSelected(transition);
+		selectedTransition = transition;
 		selectedAnalyzerEvent = null;
 		enableEventMenu(false);
 		enableProtocolMenu(true);
-		viewEventDetailPanel.newTransitionSelected(transition);
 		viewEventDetailPanel.revalidate();
+		cloneWindow.setEnabled(true);
 		/*
 		viewEventDetailPanel.setSize(viewEventDetailPanelWidth, 
 				viewEventDetailPanel.getPreferredSize().height);
@@ -171,7 +200,7 @@ public class EventManipulationInternalFrame extends JInternalFrame{
 	}
 	
 	public void enableProtocolMenu(boolean flag){
-		protocolMenu.setEnabled(flag);
+		// protocolMenu.setEnabled(flag);
 	}
 	
 	public class MenuBarActionListener implements ActionListener{
@@ -208,8 +237,17 @@ public class EventManipulationInternalFrame extends JInternalFrame{
 						EventManipulationPanel.DIRECTION_COMBO_FORWARD);
 			} else if (e.getSource()==viewStackTrace){
 				parentDialog.findStackTraceForSelectedEvent(selectedAnalyzerEvent);
-			} else if (e.getSource()==viewTransition){
+			} else if (e.getSource()==viewMatchedTransition){
+				parentDialog.showTransitionDetailInNewFrame(
+						(Transition) selectedAnalyzerEvent.getMatchedDefinitionEvent());				
+			} else if (e.getSource()==showMatchedTransitionInArgo){
 				parentDialog.commandToArgoShowTransition(selectedAnalyzerEvent);				
+			} else if (e.getSource()==cloneWindow){
+				if (selectedAnalyzerEvent!=null) {
+					parentDialog.showAnalyzerEventDetailInNewFrame(selectedAnalyzerEvent);				
+				} else if (selectedTransition!=null){
+					parentDialog.showTransitionDetailInNewFrame(selectedTransition);						
+				}
 			}				
 				
 			// normal cursor

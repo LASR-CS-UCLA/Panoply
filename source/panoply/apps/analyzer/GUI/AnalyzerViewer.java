@@ -192,12 +192,7 @@ public class AnalyzerViewer extends JFrame {
 		*/
 		
 		eventManipulationInternalFrame = new EventManipulationInternalFrame(this);
-		/*
-		eventManipulationInternalFrame.setBounds(eventRequestInternalFrame.getX(), 
-				eventRequestInternalFrame.getY() + eventRequestInternalFrame.getHeight() + 30, 720, 420);
-				*/
 		eventManipulationInternalFrame.setLocation(secondX, secondY);
-		eventManipulationInternalFrame.setVisible(true);
 		addSystemInternalFrame(eventManipulationInternalFrame);
 		
 		/*
@@ -271,15 +266,6 @@ public class AnalyzerViewer extends JFrame {
 			infoTabbedPane.removeTabAt(InfoTabbedPane.NUM_FIX_PANEL);
 		}
 		*/
-		/*
-		for (int i=0; i<analyzerDesktopPane.getComponentCount(); i++){
-			Component comp = analyzerDesktopPane.getComponent(i);
-			if (comp instanceof JInternalFrame){
-				JInternalFrame internalframe = (JInternalFrame) comp;
-				if (internalframe.isClosable()) internalframe.dispose();
-			}
-		}
-		*/
 		for (int i=0; i<userInternalFrames.size(); i++){
 			try {
 				userInternalFrames.get(i).setClosed(true);
@@ -288,12 +274,6 @@ public class AnalyzerViewer extends JFrame {
 				e.printStackTrace();
 			}
 		}
-		/*
-		menuBar.resetWindowMenu();
-		for (int i=0; i<systemInternalFrames.size(); i++){
-			menuBar.addInternalFrame(systemInternalFrames.get(i));
-		}
-		*/
 		System.gc();
 		
 		selectedLogDescriptorList = desList;
@@ -305,6 +285,8 @@ public class AnalyzerViewer extends JFrame {
 		logFileInfoInternalFrame.setLogFileInfoTree(desList);			
 		objectTypeInternalFrame.setObjectTypeTree(logProcessor.getObjectTypeMap());
 		eventTypeInternalFrame.setEventTypeTree(logProcessor.getEventTypeMap());
+		eventManipulationInternalFrame.reset();
+		menuBar.enableTraceAllMenuItem(true);
 	}
 	
 	public void printStatus(String status){
@@ -327,6 +309,7 @@ public class AnalyzerViewer extends JFrame {
 	 * 
 	 * @param object: the newly selected object
 	 */
+	/*
 	public void objectSelected(Object object){
 		if (object instanceof AnalyzerEvent){
 			AnalyzerEvent anaevent = (AnalyzerEvent) object;
@@ -339,6 +322,7 @@ public class AnalyzerViewer extends JFrame {
 			eventManipulationInternalFrame.newTransitionSelected(transition);
 		}
 	}
+	*/
 	
 	public void dropEvent(EventToDrop evttodrop){
         Network spherenet = new Network("131.179.192.170:1066");
@@ -671,20 +655,64 @@ public class AnalyzerViewer extends JFrame {
 		toFront();
 	}
 	
+	/**
+	 * Create a new EventManipulationInternalFrame and Show the event detail
+	 * @param anaevent
+	 */
+	public void showAnalyzerEventDetailInNewFrame(AnalyzerEvent anaevent){		
+		EventManipulationInternalFrame newFrame = new EventManipulationInternalFrame(this);
+		newFrame.setLocation(secondX, secondY);
+		showAnalyzerEventDetail(newFrame, anaevent);
+		newFrame.setClosable(true);
+		addUserInternalFrame(newFrame);
+	}
+	
+	/**
+	 * Show the event detail in an EventManipulationInternalFrame
+	 * @param frame
+	 * @param anaevent
+	 */
+	public void showAnalyzerEventDetail(EventManipulationInternalFrame frame,
+			AnalyzerEvent anaevent){
+		printStatus("["+anaevent.getEventLongTitle()+"] ");
+		printlnStatus(anaevent.toDetailString());
+		printlnStatus();
+		frame.newEventSelected(anaevent);		
+	}
+	
+	/**
+	 * Create a new EventManipulationInternalFrame and show the transition
+	 * @param transition
+	 */
+	public void showTransitionDetailInNewFrame(Transition transition){		
+		EventManipulationInternalFrame newFrame = new EventManipulationInternalFrame(this);
+		newFrame.setLocation(secondX, secondY);
+		showTransitionDetail(newFrame, transition);
+		newFrame.setClosable(true);
+		addUserInternalFrame(newFrame);
+	}
+	
+	/**
+	 * Show P-Event in an EventManipulationInternalFrame
+	 * @param frame
+	 * @param transition
+	 */
+	public void showTransitionDetail(EventManipulationInternalFrame frame,
+			Transition transition){
+		frame.newTransitionSelected(transition);		
+	}
+	
 	class EventSelectionListener implements TreePanelNodeSelectionListener{
 		/* (non-Javadoc)
 		 * @see panoply.apps.analyzer.GUI.panel.treepanel.TreePanelNodeSelectionListener#nodeSelected(java.lang.Object)
 		 */
 		public void nodeSelected(Object selectObject) {
 			if (selectObject instanceof AnalyzerEvent){
-				AnalyzerEvent anaevent = (AnalyzerEvent) selectObject;
-				printStatus("["+anaevent.getEventLongTitle()+"] ");
-				printlnStatus(anaevent.toDetailString());
-				printlnStatus();
-				eventManipulationInternalFrame.newEventSelected(anaevent);
+				showAnalyzerEventDetail(eventManipulationInternalFrame,
+						(AnalyzerEvent) selectObject);
 			} else if (selectObject instanceof Transition){
-				Transition transition = (Transition) selectObject;
-				eventManipulationInternalFrame.newTransitionSelected(transition);
+				showTransitionDetail(eventManipulationInternalFrame,
+						(Transition) selectObject);
 			}
 		}
 	}
