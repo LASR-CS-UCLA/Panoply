@@ -853,9 +853,9 @@ public class Controller extends DefaultStatelessAnalyzerObject
         }
 	}
 	
-	String generateLocalQuery(NegotiationMessage recv, int id) 
+	public String generateLocalQuery(NegotiationMessage recv, int id) 
 	{   // 'id' is the array index of the entry we are interested in within the message 'recv'
-		String query = "";
+		String query = "true";
 		int num = recv.numberOfEntries();
 		String ent[] = recv.entries();
 		
