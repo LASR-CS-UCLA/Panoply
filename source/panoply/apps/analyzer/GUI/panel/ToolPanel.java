@@ -255,7 +255,7 @@ public class ToolPanel extends JPanel implements ActionListener{
 	}
 	
 	public void copyEventDetail(){
-		ViewEventDetailPanel viewevtpnl = parentDialog.getEventManipulationPanel().getViewEventDetailPanel();
+		ViewEventDetailPanel viewevtpnl = parentDialog.getEventManipulationInternalFrame().getViewEventDetailPanel();
 		
 
 		for (int i=0; i<viewevtpnl.eventTagLabels.length; i++){	

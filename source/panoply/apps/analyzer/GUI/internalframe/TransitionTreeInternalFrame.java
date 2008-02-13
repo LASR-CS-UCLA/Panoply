@@ -6,6 +6,7 @@ import javax.swing.JInternalFrame;
 
 import org.omg.uml.behavioralelements.statemachines.Transition;
 
+import panoply.apps.analyzer.GUI.panel.treepanel.TreePanelNodeSelectionListener;
 import panoply.apps.analyzer.GUI.panel.treepanel.protocol.TransitionTreePanel;
 
 public class TransitionTreeInternalFrame extends JInternalFrame{
@@ -24,9 +25,15 @@ public class TransitionTreeInternalFrame extends JInternalFrame{
 		setSize(500, 400);
 	}
 	
-	public TransitionTreeInternalFrame(Collection<Transition> transitionList){
+	public TransitionTreeInternalFrame(Collection<Transition> transitionList,
+			TreePanelNodeSelectionListener eventSelectionListener){
 		this();
 		setTransitionTree(transitionList);
+		addNodeSelectionListener(eventSelectionListener);
+	}
+	
+	public void addNodeSelectionListener(TreePanelNodeSelectionListener listener){
+		transitionTreePanel.addNodeSelectionListener(listener);
 	}
 		
 	/**

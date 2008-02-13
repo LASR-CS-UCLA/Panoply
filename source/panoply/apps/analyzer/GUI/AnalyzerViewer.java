@@ -254,8 +254,8 @@ public class AnalyzerViewer extends JFrame {
 		return toolInternalFrame;
 	}
 	
-	public EventManipulationPanel getEventManipulationPanel(){
-		return eventManipulationInternalFrame.getEventManipulationPanel();
+	public EventManipulationInternalFrame getEventManipulationInternalFrame(){
+		return eventManipulationInternalFrame;
 	}
 
 	/**
@@ -333,10 +333,10 @@ public class AnalyzerViewer extends JFrame {
 			printStatus("["+anaevent.getEventLongTitle()+"] ");
 			printlnStatus(anaevent.toDetailString());
 			printlnStatus();
-			getEventManipulationPanel().newEventSelected(anaevent);
+			eventManipulationInternalFrame.newEventSelected(anaevent);
 		} else if (object instanceof Transition){
 			Transition transition = (Transition) object;
-			getEventManipulationPanel().newTransitionSelected(transition);
+			eventManipulationInternalFrame.newTransitionSelected(transition);
 		}
 	}
 	
@@ -429,7 +429,8 @@ public class AnalyzerViewer extends JFrame {
 		Collection<Transition> alltransitionlist = xmiImporter.getAllTransitions(statemachinediagramlst);
 		// infoTabbedPane.displayAllTransitions(alltransitionlist);
 		TransitionTreeInternalFrame transitionTreeInternalFrame = 
-			new TransitionTreeInternalFrame(alltransitionlist);
+			new TransitionTreeInternalFrame(alltransitionlist,
+					eventSelectionListener);
 		transitionTreeInternalFrame.setLocation(firstX, firstY);
 		addUserInternalFrame(transitionTreeInternalFrame);
 	}
@@ -660,7 +661,7 @@ public class AnalyzerViewer extends JFrame {
 			return;
 		} else{
 			printlnStatus("Received transition from Argo " + trans.getName());
-			getEventManipulationPanel().newTransitionSelected(trans);
+			eventManipulationInternalFrame.newTransitionSelected(trans);
 		}		
 	}
 	
@@ -680,10 +681,10 @@ public class AnalyzerViewer extends JFrame {
 				printStatus("["+anaevent.getEventLongTitle()+"] ");
 				printlnStatus(anaevent.toDetailString());
 				printlnStatus();
-				getEventManipulationPanel().newEventSelected(anaevent);
+				eventManipulationInternalFrame.newEventSelected(anaevent);
 			} else if (selectObject instanceof Transition){
 				Transition transition = (Transition) selectObject;
-				getEventManipulationPanel().newTransitionSelected(transition);
+				eventManipulationInternalFrame.newTransitionSelected(transition);
 			}
 		}
 	}
