@@ -913,6 +913,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
                             query = query + "," + desc;
                     }
                 }
+                if(!query.equals("true") && query.startsWith("true,"))
+                    query = query.substring(5);
 				return query;
 			}
 			// Cycle through all requests
@@ -964,6 +966,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
                     }
                 }
 			}
+            if(!query.equals("true") && query.startsWith("true,"))
+                query = query.substring(5);
 			return query;
 		}
 
@@ -998,6 +1002,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
                             query = query + "," + desc;
                     }
                 }
+                if(!query.equals("true") && query.startsWith("true,"))
+                    query = query.substring(5);
                 return query;
             }
 			// Cycle through all policies
@@ -1030,16 +1036,22 @@ public class Controller extends DefaultStatelessAnalyzerObject
                     }
                 }
             }
+            if(!query.equals("true") && query.startsWith("true,"))
+                query = query.substring(5);
 			return query;
 		}
 
 		if(recv.getType() == NegotiationMessageType.OFFER)
 		{
+            if(!query.equals("true") && query.startsWith("true,"))
+                query = query.substring(5);
 			return query;
 		}
 
 		if(recv.getType() == NegotiationMessageType.TERMINATE)
 		{
+            if(!query.equals("true") && query.startsWith("true,"))
+                query = query.substring(5);
 			return query;
 		}
 		
