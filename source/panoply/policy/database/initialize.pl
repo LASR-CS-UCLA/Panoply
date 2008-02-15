@@ -24,7 +24,7 @@ relation(R) :-
 
 requestable(possess).
 requestable(action).
-requestable(member).
+%requestable(member).
 requestable(location).
 requestable(Pred) :-
 	stateToRequest(Pred,OtherPred),
