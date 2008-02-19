@@ -27,6 +27,7 @@ public class Guest  {
 	int numsongs;
 	double totalRating = 0;
 	double lastRating = 0;
+	boolean changedRoomLastRound = false;
 	boolean hasVCS = false;
 	VoteCoordinator vcs = null;
 	GuestPool pool;
@@ -713,6 +714,12 @@ public class Guest  {
 			
 			// update number of room changes for this guest.
 			numRoomChanges++;
+			
+			// set flag that guest changed rooms.
+			changedRoomLastRound = true;
+		}
+		else {
+			changedRoomLastRound = false;
 		}
 	
 		//move to next room;
