@@ -24,7 +24,7 @@ import panoply.utils.StringTokenizer;
 public class CentralizedPolicyResolver
 {
     public PolicyEngine peng;
-    Controller controller;
+    public Controller controller;
     Hashtable<Long,String> policyMap;
     boolean shared = false;
     

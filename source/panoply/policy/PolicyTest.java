@@ -92,9 +92,16 @@ class PolicyTest
         String clause2 = "access(X, VAR) :- door(VAR),type(VAR, VAR1),brand(VAR, VAR2),member(X),printer(VAR0718)";
         Hashtable idt = peng.identicalTerms(clause1,clause2,null);
         if(idt == null)
-            System.out.println("NOT IDENTICAL");
+            System.out.println("ACCESS NOT IDENTICAL");
         else
-            System.out.println("IDENTICAL");
+            System.out.println("ACCESS IDENTICAL");
+        clause1 = "pred1(A),tom(t),gom(F)";
+        clause2 = "gom(C),pred1(D),tom(t)";
+        idt = peng.dominatesTerm(clause1,clause2,null);
+        if(idt == null)
+            System.out.println("ORDER NOT IDENTICAL");
+        else
+            System.out.println("ORDER IDENTICAL");
         Vector requests = peng.getRequestsAndPoliciesRecursively("database/PolicyTest.pl", head, unifier, null, null, null);
         //Vector requests = peng.getValidOptionsRecursively("database/PolicyTest.pl", head, unifier, null, null, null);
 		//Vector requests = peng.getValidOptionsRecursively("database/PolicyTest.pl", head, unifier, null, null, null, null, false);
