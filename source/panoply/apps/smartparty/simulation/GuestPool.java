@@ -73,21 +73,23 @@ public class GuestPool implements Runnable {
 		// create Guest Profiles (from data, or artifical profiling)
 		loadGuests();
 		
-		
+		/*
 		guests = new Guest[numGuests];
 		for (int i = 0; i < numGuests; i++)
 			guests[i] = new Guest(i, SmartPartySimulation.NUMGUESTSONGS, this);
+		*/
 		
-		/*
+		guests = new Guest[numGuests];
+		
 		//we want to distribute guests among available rooms...
 		int room = 0;
 		for(int i = 0; i<numGuests;i++) {
-			guests[i] = new Guest(i,SmartPartySimulation.NUMGUESTSONGS);
+			guests[i] = new Guest(i,SmartPartySimulation.NUMGUESTSONGS, this);
 			
 			guests[i].currentRoom = room++;
 			if (room >= SmartPartySimulation.NUMROOMS) room = 0;
 		}
-		*/
+		
 		
 		
 		if(SmartPartySimulation.STATICSLEEPRATE)
@@ -860,6 +862,40 @@ public class GuestPool implements Runnable {
 		// printPowerInfo();
 	}
 	
+	public void printRoomPopulations() {
+		for(int room=0; room < SmartPartySimulation.NUMROOMS; room++) {
+			System.out.println("Room " + room + " contains " + roomPopulation[room] + " guests.");
+		}
+	}
+	
+	public void printInstantRatingGCPerRoom() {
+		// for every room in the party, compute instantaneous rating fairness
+		for (int room = 0; room < SmartPartySimulation.NUMROOMS; room++){
+			// only look at non empty rooms
+			if (roomPopulation[room] == 0) continue;
+			
+			GiniCoefficient gc = new GiniCoefficient();
+			for(int i = 0; i < guests.length; i++){
+				// only look at guests in the current room we're calculating.
+				if (guests[i].currentRoom != room) continue;
+				
+				// add satisfaction value to GC object.
+				double sat = guests[i].getLastRating();
+				gc.add(sat);
+			}
+			
+			double result;
+			try{
+				result = gc.getCoef();
+			} catch(StatisticsException se){
+				se.printStackTrace();
+				result = 0.0;
+			}
+			
+			System.out.println("GC for room " + room + ": " + result);
+		}
+	}
+	
 	public double getInstantRatingGC() {
 		GiniCoefficient gc = new GiniCoefficient();
 		synchronized(guests) {
@@ -958,7 +994,36 @@ public class GuestPool implements Runnable {
 		} catch (StatisticsException se) {}
 	}
 	
+	/*
+	 * double getLastRoundMeanRating()
+	 * 
+	 * returns the mean satisfaction for the songs played in the last round of the party
+	 * guests get satisfaction from the song played in the room they are in. 
+	 */
+	public double getLastRoundMeanRating(){
+		double sum = 0.0;
+		for(int i = 0; i<guests.length; i++){
+			sum += guests[i].getLastRating();
+		}
+		return sum / guests.length;
+	}
 	
+	/*
+	 * double getLastRoundRoomChangesPerGuest()
+	 * 
+	 * returns (number of guests that changed rooms last round) / (total number of guests)
+	 * 
+	 * used to determine if party "stabilizes" over time.
+	 */
+	
+	public double getLastRoundRoomChangesPerGuest(){
+		double sum = 0.0;
+		for (int i = 0; i < guests.length; i++)
+			if (guests[i].changedRoomLastRound)
+				sum += 1;
+		return sum / guests.length;
+	}
+		
 	public Statistics getAvailabilityInfo() {
 		return availStats;
 		
@@ -1015,9 +1080,10 @@ public class GuestPool implements Runnable {
 							System.err.println("GUEST NOT IN SAME ROOM AS COORDINATOR");
 					}
 					
-					//write out guest populations and save stats.
+					//write out guest populations
+					printRoomPopulations();
+					// save stats.
 					for(int room=0; room < SmartPartySimulation.NUMROOMS; room++) {
-						System.out.println("Room " + room + " contains " + roomPopulation[room] + " guests.");
 						roomPopStats[room].add(roomPopulation[room]);
 					}
 									
