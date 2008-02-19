@@ -10,6 +10,9 @@ import java.util.Random;
 import java.util.StringTokenizer;
 import java.util.Vector;
 
+import panoply.policy.Constants;
+import panoply.policy.NegotiationMessage;
+import panoply.policy.NegotiationMessageType;
 import panoply.policy.PolicyEngine;
 import panoply.policy.oracle.CentralizedPolicyResolver;
 
@@ -42,11 +45,11 @@ public class DatabaseGenerator
     public DatabaseGenerator()
     throws Exception
     {
-        peng = new PolicyEngine();
+        /*peng = new PolicyEngine();
         peng.setJPLModeToFalse();
-        peng.initProlog();
-        //cpr = new CentralizedPolicyResolver("source/panoply/policy/database/initialize.pl",negotiator1,negotiator2);
-        //peng = cpr.peng;
+        peng.initProlog();*/
+        cpr = new CentralizedPolicyResolver("source/panoply/policy/database/initialize.pl",negotiator1,negotiator2);
+        peng = cpr.peng;
     }
 
     public void runTests()
@@ -486,7 +489,7 @@ public class DatabaseGenerator
                 s = n + "(X";
             else
             {
-                if(c.arg(1).equals("X"))
+                if(c.arg(1).toString().equals("X"))
                     s = n + "(";
                 else
                     s = n + "(X";
@@ -510,7 +513,7 @@ public class DatabaseGenerator
             {
                 int start = 1;
                 s = "";
-                if(c.arg(1).equals("X"))
+                if(c.arg(1).toString().equals("X"))
                     start = 2;
                 for(int i=start;i<=a;i++)
                 {
@@ -561,6 +564,19 @@ public class DatabaseGenerator
                         req = req + "," + c.arg(i);
                 }
                 req = req + ",VAR0" + globalCount() + ")";
+            }
+            else if(n.equals("member"))
+            {
+                req = "memberIn(";
+                assert(a>=1);
+                for(int i=1;i<=a;i++)
+                {
+                    if(i == 1)
+                        req = req + c.arg(i);
+                    else
+                        req = req + "," + c.arg(i);
+                }
+                req = req + ")";
             }
         }
         return req;
@@ -641,7 +657,6 @@ public class DatabaseGenerator
     String stateToClauseArgument(String s, String appends)
     {
         Term t = Util.textToTerm(s);
-        Random r = new Random(System.currentTimeMillis());
         if(t.isCompound())
         {
             Compound c = (Compound) t;
@@ -669,7 +684,10 @@ public class DatabaseGenerator
                     s = modifyVars(appends);
                 return s;
             }
-            s = removeStateVar(s);
+            if(n.equals("memberIn"))    // HACK
+                s = "member(X)";
+            else
+                s = removeStateVar(s);
         }
         s = modifyVars(s + "," + appends);
         return s;
@@ -1026,6 +1044,102 @@ public class DatabaseGenerator
             if(bodyClause.length == 0)
                 clauses[i] = clauses[i] + "true";
         }
+        // Get the list of possible goals based on the state of each negotiator
+        Vector goals = storePossibleGoals(stateToGround,groundToCharacteristic,mapStatePredsSet);
+        Vector goals1 = (Vector) goals.elementAt(0);
+        Vector goals2 = (Vector) goals.elementAt(1);
+
+        NegotiationMessage nm;
+        String goal;
+        Vector gtoks;
+        String req;
+        if(!goals1.isEmpty())
+        {
+            clauseHeads = expandArray(clauseHeads,1);
+            clauses = expandArray(clauses,1);
+            bodies = expandArray(bodies,1);
+            statePredAssocs = expandArray(statePredAssocs,1);
+            mapPolicyToNegotiator = expandArray(mapPolicyToNegotiator,1);
+            nm = new NegotiationMessage("X", negotiator1, NegotiationMessageType.REQUEST);
+            int selectedGoal2To1 = r.nextInt(goals1.size());
+            goal = goals1.elementAt(selectedGoal2To1).toString();
+            gtoks = cpr.peng.getTokens(Util.textToTerm(goal));
+            String body = "";
+            for(int j=1;j<gtoks.size();j++)
+                if(j == 1)
+                    body = gtoks.elementAt(1).toString();
+                else
+                    body = body + "," + gtoks.elementAt(j).toString();
+            goal = stateToRequest(gtoks.elementAt(0).toString(),body);
+            gtoks = cpr.peng.getTokens(Util.textToTerm(goal));
+            goal = removeStateVar(gtoks.elementAt(0).toString());
+            statePredAssocs[clauseHeads.length-1] = goal;
+            nm.addEntry(goal,0);
+            nm.setOption("r",0);
+            bodies[clauseHeads.length-1] = "";
+            for(int j=1;j<gtoks.size();j++)
+            {
+                String gelem = gtoks.elementAt(j).toString();
+                nm.attachExtra(0,gelem);
+                if(j == 1)
+                    bodies[clauseHeads.length-1] = gelem;
+                else
+                    bodies[clauseHeads.length-1] = bodies[clauseHeads.length-1] + "," + gelem;
+            }
+            req = cpr.controller.generateLocalQuery(nm,0);
+            clauseHeads[clauseHeads.length-1] = extractQuery(req);
+            clauses[clauseHeads.length-1] = clauseHeads[clauseHeads.length-1];
+            if(bodies[clauseHeads.length-1].equals(""))
+                clauses[clauseHeads.length-1] = clauses[clauseHeads.length-1] + " :- true";
+            else
+                clauses[clauseHeads.length-1] = clauses[clauseHeads.length-1] + " :- " + bodies[clauseHeads.length-1];
+            mapPolicyToNegotiator[clauseHeads.length-1] = 1;
+            nm.flush();
+        }
+        if(!goals2.isEmpty())
+        {
+            clauseHeads = expandArray(clauseHeads,1);
+            clauses = expandArray(clauses,1);
+            bodies = expandArray(bodies,1);
+            statePredAssocs = expandArray(statePredAssocs,1);
+            mapPolicyToNegotiator = expandArray(mapPolicyToNegotiator,1);
+            nm = new NegotiationMessage("X", negotiator2, NegotiationMessageType.REQUEST);
+            int selectedGoal1To2 = r.nextInt(goals2.size());
+            goal = goals2.elementAt(selectedGoal1To2).toString();
+            gtoks = cpr.peng.getTokens(Util.textToTerm(goal));
+            String body = "";
+            for(int j=1;j<gtoks.size();j++)
+                if(j == 1)
+                    body = gtoks.elementAt(1).toString();
+                else
+                    body = body + "," + gtoks.elementAt(j).toString();
+            goal = stateToRequest(gtoks.elementAt(0).toString(),body);
+            gtoks = cpr.peng.getTokens(Util.textToTerm(goal));
+            goal = removeStateVar(gtoks.elementAt(0).toString());
+            statePredAssocs[clauseHeads.length-1] = goal;
+            nm.addEntry(goal,0);
+            nm.setOption("r",0);
+            bodies[clauseHeads.length-1] = "";
+            for(int j=1;j<gtoks.size();j++)
+            {
+                String gelem = gtoks.elementAt(j).toString();
+                nm.attachExtra(0,gelem);
+                if(j == 1)
+                    bodies[clauseHeads.length-1] = gelem;
+                else
+                    bodies[clauseHeads.length-1] = bodies[clauseHeads.length-1] + "," + gelem;
+            }
+            req = cpr.controller.generateLocalQuery(nm,0);
+            clauseHeads[clauseHeads.length-1] = extractQuery(req);
+            clauses[clauseHeads.length-1] = clauseHeads[clauseHeads.length-1];
+            if(bodies[clauseHeads.length-1].equals(""))
+                clauses[clauseHeads.length-1] = clauses[clauseHeads.length-1] + " :- true";
+            else
+                clauses[clauseHeads.length-1] = clauses[clauseHeads.length-1] + " :- " + bodies[clauseHeads.length-1];
+            mapPolicyToNegotiator[clauseHeads.length-1] = 2;
+            nm.flush();
+        }
+        
         /* Expand clause by adding further clause heads, and associated objects and
          * characteristics, so that the depth criteria is maintained
          */
@@ -1091,14 +1205,12 @@ public class DatabaseGenerator
             }
         }
 
-        /* Instead of randomly selecting clauses as possible extensions
-         * to a clause under consideration, following which we test whether or not
-         * it is a valid choice, we initialize a list with all valid candidate children.
-         * This prevents potentially infinite loops in the clause generation code below.
+        /* Instead of randomly selecting clauses as possible extensions to a clause under consideration,
+         * following which we test whether or not it is a valid choice, we initialize a list with all
+         * valid candidate children. This prevents potentially infinite loops in the clause generation code below.
          */
         int[][] candidateChildren = new int[clauseHeads.length][];
         Hashtable classes = new Hashtable();
-        System.out.println("\nCANDIDATE CHILDREN\n------------------");
         for(int i=0;i<clauseHeads.length;i++)
         {
             Vector clauseChildren = new Vector(0,1);
@@ -1108,262 +1220,265 @@ public class DatabaseGenerator
                 vec = (Vector) cvec;
             vec.addElement(i);
             classes.put(clauseHeads[i],vec);
-            for(int j=0;j<clauseHeads.length;j++)
+            if(currDepthCount[i] != 0)
             {
-                if(i == j)
-                    continue;
-                if(currDepthCount[j] < 0)
-                    continue;
-                if(peng.identicalTerms(clauseHeads[i],clauseHeads[j],null) == null)
-                    clauseChildren.addElement(j);
+                for(int j=0;j<clauseHeads.length;j++)
+                {
+                    if(i == j)
+                        continue;
+                    if(currDepthCount[j] < 0)
+                        continue;
+                    if(peng.identicalTerms(clauseHeads[i],clauseHeads[j],null) == null)
+                        clauseChildren.addElement(j);
+                }
             }
             int countChildren = clauseChildren.size();
             candidateChildren[i] = new int[countChildren];
-            System.out.print(i + "; " + clauseHeads[i] + " : ");
             for(int j=0;j<countChildren;j++)
-            {
                 candidateChildren[i][j] = (Integer) clauseChildren.elementAt(j);
-                System.out.print(candidateChildren[i][j] + " ");
-            }
-            System.out.println();
         }
         System.out.println("\nCLASSES:\n---------\n" + classes);
         Vector[] additionsToClause = new Vector[clauseHeads.length];
+        if(goals1.size() > 0)
+        {
+            // Set candidateChildren, currDepthCount, and descendants
+            Hashtable ch = (Hashtable) classes.clone();
+            int max = (dmax-1) > (classes.size()-1) ? (dmax-1):(classes.size()-1);
+            int selectedProofTreeDepth2To1 = r.nextInt(max);
+            if(selectedProofTreeDepth2To1 == 0)
+                selectedProofTreeDepth2To1 = 1;
+            int start = 0;
+            if(goals2.isEmpty())
+            {
+                start = clauseHeads.length-1;
+                ch.remove(clauseHeads[clauseHeads.length-1]);
+            }
+            else
+            {
+                start = clauseHeads.length-2;
+                ch.remove(clauseHeads[clauseHeads.length-2]);
+            }
+            int[] treeClauses = rf.generateRandomSubset(classes.size()-1,selectedProofTreeDepth2To1);
+            Enumeration tce = ch.keys();
+            Vector vtc = new Vector(0,1);
+            while(tce.hasMoreElements())
+            {
+                Vector v = (Vector) classes.get(tce.nextElement());
+                vtc.addElement(v.elementAt(0));
+            }
+            currDepthCount[(Integer) vtc.elementAt(treeClauses[0])] = 0;
+            for(int i=1;i<=treeClauses.length;i++)
+            {
+                int source,dest;
+                if(i == treeClauses.length)
+                    source = start;
+                else
+                    source = (Integer) vtc.elementAt(treeClauses[i]);
+                dest = (Integer) vtc.elementAt(treeClauses[i-1]);
+                // Add source->dest link
+                Vector descendants = (Vector) descendantHeads.elementAt(dest);
+                String reqPredAssoc;
+                int side = mapPolicyToNegotiator[dest];
+                if(mapPolicyToNegotiator[source] == side)
+                    reqPredAssoc = stateToRequest(statePredAssocs[dest],bodies[dest]);
+                else
+                    reqPredAssoc = stateToClauseArgument(statePredAssocs[dest],bodies[dest]);
+                if(additionsToClause[source] == null)
+                    additionsToClause[source] = new Vector(0,1);
+                additionsToClause[source].addElement(reqPredAssoc);
+                Vector mydescendants = (Vector) descendantHeads.elementAt(source);
+                mydescendants.addElement(clauseHeads[dest]);
+                mydescendants.addAll(descendants);
+                descendantHeads.set(source,mydescendants);
+                if(currDepthCount[dest] >= currDepthCount[source])
+                    currDepthCount[source] = currDepthCount[dest] + 1;
+                // Update candidateChildren
+                for(int k=0;k<i;k++)
+                {
+                    int cind = (Integer) vtc.elementAt(treeClauses[k]);
+                    candidateChildren[cind] = removeArrayElement(candidateChildren[cind],source);
+                    int childIndex = occurs(candidateChildren[source],cind);
+                    if(childIndex >= 0)
+                    {
+                        int kside = mapPolicyToNegotiator[cind];
+                        String krpa = "";
+                        if(mapPolicyToNegotiator[source] == kside)
+                            krpa = stateToRequest(statePredAssocs[cind],bodies[cind]);
+                        else
+                            krpa = stateToClauseArgument(statePredAssocs[cind],bodies[cind]);
+                        if(dom(additionsToClause[source],krpa))
+                            candidateChildren[source] = removeArrayElement(candidateChildren[source],childIndex);
+                    }
+                }
+            }
+        }
+        if(goals2.size() > 0)
+        {
+            Hashtable ch = (Hashtable) classes.clone();
+            int max = (dmax-1) > (classes.size()-1) ? (dmax-1):(classes.size()-1);
+            int selectedProofTreeDepth1To2 = r.nextInt(max);
+            int start = clauseHeads.length-1;;
+            ch.remove(clauseHeads[clauseHeads.length-1]);
+            int[] treeClauses = rf.generateRandomSubset(classes.size()-1,selectedProofTreeDepth1To2);
+            Enumeration tce = ch.keys();
+            Vector vtc = new Vector(0,1);
+            vtc.addElement(clauseHeads.length-1);
+            while(tce.hasMoreElements())
+            {
+                Vector v = (Vector) classes.get(tce.nextElement());
+                vtc.addElement(v.elementAt(0));
+            }
+            currDepthCount[(Integer) vtc.elementAt(treeClauses[0])] = 0;
+            for(int i=1;i<=treeClauses.length;i++)
+            {
+                int source,dest;
+                if(i == treeClauses.length)
+                    source = start;
+                else
+                    source = (Integer) vtc.elementAt(treeClauses[i]);
+                dest = (Integer) vtc.elementAt(treeClauses[i-1]);
+                // Add source->dest link
+                Vector descendants = (Vector) descendantHeads.elementAt(dest);
+                String reqPredAssoc;
+                int side = mapPolicyToNegotiator[dest];
+                if(mapPolicyToNegotiator[source] == side)
+                    reqPredAssoc = stateToRequest(statePredAssocs[dest],bodies[dest]);
+                else
+                    reqPredAssoc = stateToClauseArgument(statePredAssocs[dest],bodies[dest]);
+                if(additionsToClause[source] == null)
+                    additionsToClause[source] = new Vector(0,1);
+                additionsToClause[source].addElement(reqPredAssoc);
+                Vector mydescendants = (Vector) descendantHeads.elementAt(source);
+                mydescendants.addElement(clauseHeads[dest]);
+                mydescendants.addAll(descendants);
+                descendantHeads.set(source,mydescendants);
+                if(currDepthCount[dest] >= currDepthCount[source])
+                    currDepthCount[source] = currDepthCount[dest] + 1;
+                // Update candidateChildren
+                for(int k=0;k<i;k++)
+                {
+                    int cind = (Integer) vtc.elementAt(treeClauses[k]);
+                    candidateChildren[cind] = removeArrayElement(candidateChildren[cind],source);
+                    int childIndex = occurs(candidateChildren[source],cind);
+                    if(childIndex >= 0)
+                    {
+                        int kside = mapPolicyToNegotiator[cind];
+                        String krpa = "";
+                        if(mapPolicyToNegotiator[source] == kside)
+                            krpa = stateToRequest(statePredAssocs[cind],bodies[cind]);
+                        else
+                            krpa = stateToClauseArgument(statePredAssocs[cind],bodies[cind]);
+                        if(dom(additionsToClause[source],krpa))
+                            candidateChildren[source] = removeArrayElement(candidateChildren[source],childIndex);
+                    }
+                }
+            }
+        }
+
         for(int i=0;i<bmax;i++)
         {
             for(int j=0;j<clauseHeads.length;j++)
             {
                 boolean add;
-                add = true;//r.nextBoolean();
+                add = r.nextBoolean();
                 if(!add)
                     continue;
-                if(currDepthCount[j] != 0)
+                if(currDepthCount[j] != 0 && candidateChildren[j].length > 0)
                 {
-                    System.out.print(i + "," + j + "; " + clauseHeads[j] + " : ");
-                    for(int k=0;k<candidateChildren[j].length;k++)
-                        System.out.print(candidateChildren[j][k] + " ");
-                    System.out.println();
-                    while(true)
+                    int selectedClause = candidateChildren[j][r.nextInt(candidateChildren[j].length)];
+                    Vector descendants = (Vector) descendantHeads.elementAt(selectedClause);
+                    String reqPredAssoc;
+                    int side = mapPolicyToNegotiator[selectedClause];
+                    if(mapPolicyToNegotiator[j] == side)
+                        reqPredAssoc = stateToRequest(statePredAssocs[selectedClause],bodies[selectedClause]);
+                    else
+                        reqPredAssoc = stateToClauseArgument(statePredAssocs[selectedClause],bodies[selectedClause]);
+                    if(additionsToClause[j] == null)
+                        additionsToClause[j] = new Vector(0,1);
+                    additionsToClause[j].addElement(reqPredAssoc);
+                    // Add newly acquired descendants to my descendants list
+                    Vector mydescendants = (Vector) descendantHeads.elementAt(j);
+                    mydescendants.addElement(clauseHeads[selectedClause]);
+                    mydescendants.addAll(descendants);
+                    descendantHeads.set(j,mydescendants);
+                    boolean updateDepth = false;
+                    if(currDepthCount[j] < 0)
+                        updateDepth = true;
+                    // Set maximum depth from me to a leaf
+                    if(currDepthCount[selectedClause] >= currDepthCount[j])
+                        currDepthCount[j] = currDepthCount[selectedClause] + 1;
+                    // Update candidateChildren for each clauseHead
+                    for(int k=0;k<clauseHeads.length;k++)
                     {
-                        if(candidateChildren[j].length <= 0)
-                            break;
-                        int selectedClause = candidateChildren[j][r.nextInt(candidateChildren[j].length)];
-                        /*int selectedClause = r.nextInt(clauseHeads.length);
-                        if(selectedClause == j)
+                        if(k == j)
                             continue;
-                        if(currDepthCount[selectedClause] < 0)
-                            continue;
-                        if(currDepthCount[j] > 0 && currDepthCount[j] <= currDepthCount[selectedClause])
-                            continue;
-                        if(currDepthCount[selectedClause] >= dmax)
-                            continue;*/
-                        Vector descendants = (Vector) descendantHeads.elementAt(selectedClause);
-                        /*int dsize = descendants.size();
-                        boolean foundMatch = false;
-                        for(int k=0;k<dsize;k++)
-                        {
-                            if(peng.identicalTerms(
-                                    clauseHeads[j],descendants.elementAt(k).toString(),null) != null)
-                            {
-                                foundMatch = true;
-                                break;
-                            }
+                        boolean ancestor = similarChild(mydescendants,clauseHeads[k]);
+                        boolean similar = peng.identicalTerms(clauseHeads[j],clauseHeads[k],null) != null;
+                        if(updateDepth && !similar && !ancestor)
+                        {   // Add j to k's children
+                            Vector newChildSet = new Vector(0,1);
+                            for(int l=0;l<candidateChildren[k].length;l++)
+                                newChildSet.addElement(candidateChildren[k][l]);
+                            if(!newChildSet.contains(j))
+                                newChildSet.addElement(j);
+                            int ncsize = newChildSet.size();
+                            candidateChildren[k] = new int[ncsize];
+                            for(int l=0;l<ncsize;l++)
+                                candidateChildren[k][l] = (Integer) newChildSet.elementAt(l);
                         }
-                        if(foundMatch)
-                            continue;
-                        if(descendants.contains(clauseHeads[j]))
-                            continue;*/
-                        String reqPredAssoc;
-                        int side = mapPolicyToNegotiator[selectedClause];
-                        if(mapPolicyToNegotiator[j] == side)
-                            reqPredAssoc = stateToRequest(statePredAssocs[selectedClause],bodies[selectedClause]);
-                        else
-                            reqPredAssoc = stateToClauseArgument(statePredAssocs[selectedClause],bodies[selectedClause]);
-                        if(additionsToClause[j] == null)
-                            additionsToClause[j] = new Vector(0,1);
-                        int atcsize = additionsToClause[j].size();
-                        boolean found = false;
-                        for(int k=0;k<atcsize;k++)
-                        {
-                            if(peng.dominatesTerm(reqPredAssoc,additionsToClause[j].elementAt(k).toString(),null) != null)
+                        //if(k == selectedClause || (currDepthCount[k] >= 0 && currDepthCount[j] >= currDepthCount[k]))
+                        if(k == selectedClause || currDepthCount[j] >= dmax)
+                        {   // Remove j from k's children; 'depth(j) >= dmax' is implied here 
+                            Vector newChildSet = new Vector(0,1);
+                            for(int l=0;l<candidateChildren[k].length;l++)
                             {
-                                found = true;   // Don't add dominating term
-                                break;
-                            }
-                            if(peng.dominatesTerm(additionsToClause[j].elementAt(k).toString(),reqPredAssoc,null) != null)
-                            {
-                                found = true;
-                                additionsToClause[j].set(k,reqPredAssoc);   // Replace dominating term
-                                break;
-                            }
-                        }
-                        if(!found)
-                            additionsToClause[j].addElement(reqPredAssoc);
-                        /*if(clauses[j].endsWith("true"))
-                        {
-                            int tlen = clauses[j].length() - 4;
-                            clauses[j] = clauses[j].substring(0,tlen);
-                        }
-                        else
-                            clauses[j] = clauses[j] + ",";
-                        clauses[j] = clauses[j] + reqPredAssoc;*/
-                        
-                        // Add newly acquired descendants to my descendants list
-                        Vector mydescendants = (Vector) descendantHeads.elementAt(j);
-                        mydescendants.addElement(clauseHeads[selectedClause]);
-                        mydescendants.addAll(descendants);
-                        descendantHeads.set(j,mydescendants);
-                        // Remove this clause from being a candidate child of 'selectedClause'
-                        /*if(candidateChildren[selectedClause].length >= 1)
-                        {
-                            int[] newChildSet = new int[candidateChildren[selectedClause].length - 1];
-                            for(int k=0;k<candidateChildren[selectedClause].length;k++)
-                            {
-                                if(k < candidateChildren[selectedClause].length - 1)
-                                    newChildSet[k] = candidateChildren[selectedClause][k];
-                                if(candidateChildren[selectedClause][k] == j)
-                                {
-                                    for(int l=k;l<candidateChildren[selectedClause].length-1;l++)
-                                        newChildSet[l] = candidateChildren[selectedClause][l+1];
-                                    candidateChildren[selectedClause] = newChildSet;
-                                    break;
-                                }
-                            }
-                        }*/
-                        boolean updateDepth = false;
-                        if(currDepthCount[j] < 0)
-                            updateDepth = true;
-                        // Set maximum depth from me to a leaf
-                        if(currDepthCount[selectedClause] >= currDepthCount[j])
-                            currDepthCount[j] = currDepthCount[selectedClause] + 1;
-                        /*if(currDepthCount[j] >= dmax)
-                        {   // Remove current clauseHead from candidateChildren of all other clauses
-                            for(int k=0;k<clauseHeads.length;k++)
-                            {
-                                if(k == j)
-                                    continue;
-                                Vector newChildSet = new Vector(0,1);
-                                for(int l=0;l<candidateChildren[k].length;l++)
-                                {
-                                    if(candidateChildren[k][l] != j)
-                                        newChildSet.addElement(candidateChildren[k][l]);
-                                }
-                                int ncsize = newChildSet.size();
-                                candidateChildren[k] = new int[ncsize];
-                                for(int l=0;l<ncsize;l++)
-                                    candidateChildren[k][l] = (Integer) newChildSet.elementAt(l);
-                            }
-                            updateDepth = false;
-                        }
-                        if(updateDepth)
-                        {   // Add current clauseHead to candidateChildren of all other clauses
-                            for(int k=0;k<clauseHeads.length;k++)
-                            {
-                                if(k == j)
-                                    continue;
-                                if(peng.identicalTerms(clauseHeads[k],clauseHeads[j],null) != null)
-                                    continue;   // Similar clauseHeads can't be children
-                                if(similarChild(mydescendants,clauseHeads[k]))
-                                    continue;   // I can't be an ancestor and a child
-                                int[] newChildSet = new int[candidateChildren[k].length + 1];
-                                for(int l=0;l<candidateChildren[k].length;l++)
-                                    newChildSet[l] = candidateChildren[k][l];
-                                newChildSet[candidateChildren[k].length] = j;
-                                candidateChildren[k] = newChildSet;
-                            }
-                        }
-                        if(currDepthCount[j] > 0)
-                        {
-                            for(int k=0;k<clauseHeads.length;k++)
-                            {
-                                if(k == j)
-                                    continue;
-                                if(currDepthCount[j] >= currDepthCount[k])
-                                {   // 'j' cannot be a child of 'k'
-                                    Vector newChildSet = new Vector(0,1);
-                                    int ncsize;
-                                    if(currDepthCount[j] < dmax)    // Case handled above
-                                    {
-                                        for(int l=0;l<candidateChildren[k].length;l++)
-                                        {
-                                            if(candidateChildren[k][l] != j)
-                                                newChildSet.addElement(candidateChildren[k][l]);
-                                        }
-                                        ncsize = newChildSet.size();
-                                        candidateChildren[k] = new int[ncsize];
-                                        for(int l=0;l<ncsize;l++)
-                                            candidateChildren[k][l] = (Integer) newChildSet.elementAt(l);
-                                    }
-                                    
-                                    if(peng.identicalTerms(clauseHeads[k],clauseHeads[j],null) != null)
-                                        continue;   // Similar clauseHeads can't be children or parents
-                                    Vector kdesc = (Vector) descendantHeads.elementAt(k);
-                                    if(similarChild(kdesc,clauseHeads[j]))
-                                        continue;   // 'k' can't be an ancestor and a child
-                                    if(currDepthCount[j] > currDepthCount[k])
-                                    {   // 'k' can now be a child of 'j'
-                                        newChildSet = new Vector(0,1);
-                                        for(int l=0;l<candidateChildren[j].length;l++)
-                                            newChildSet.addElement(candidateChildren[j][l]);
-                                        if(!newChildSet.contains(k))
-                                            newChildSet.addElement(k);
-                                        ncsize = newChildSet.size();
-                                        candidateChildren[j] = new int[ncsize];
-                                        for(int l=0;l<ncsize;l++)
-                                            candidateChildren[j][l] = (Integer) newChildSet.elementAt(l);
-                                    }
-                                }
-                            }
-                        }*/
-                        
-                        // Combine all the above in one loop
-                        for(int k=0;k<clauseHeads.length;k++)
-                        {
-                            if(k == j)
-                                continue;
-                            boolean ancestor = similarChild(mydescendants,clauseHeads[k]);
-                            boolean similar = peng.identicalTerms(clauseHeads[j],clauseHeads[k],null) != null;
-                            if(updateDepth && !similar && !ancestor)
-                            {   // Add j to k's children
-                                Vector newChildSet = new Vector(0,1);
-                                for(int l=0;l<candidateChildren[k].length;l++)
+                                if(candidateChildren[k][l] != j)
                                     newChildSet.addElement(candidateChildren[k][l]);
-                                if(!newChildSet.contains(j))
-                                    newChildSet.addElement(j);
-                                int ncsize = newChildSet.size();
-                                candidateChildren[k] = new int[ncsize];
-                                for(int l=0;l<ncsize;l++)
-                                    candidateChildren[k][l] = (Integer) newChildSet.elementAt(l);
                             }
-                            if(k == selectedClause || currDepthCount[j] >= currDepthCount[k])
-                            {   // Remove j from k's children; 'depth(j) >= dmax' is implied here 
-                                Vector newChildSet = new Vector(0,1);
-                                for(int l=0;l<candidateChildren[k].length;l++)
-                                {
-                                    if(candidateChildren[k][l] != j)
-                                        newChildSet.addElement(candidateChildren[k][l]);
-                                }
-                                int ncsize = newChildSet.size();
-                                candidateChildren[k] = new int[ncsize];
-                                for(int l=0;l<ncsize;l++)
-                                    candidateChildren[k][l] = (Integer) newChildSet.elementAt(l);
-                            }
-                            Vector kdesc = (Vector) descendantHeads.elementAt(k);
-                            ancestor = similarChild(kdesc,clauseHeads[j]);
-                            if(currDepthCount[j] > currDepthCount[k] && !similar && !ancestor)
-                            {   // Add k to j's children
+                            int ncsize = newChildSet.size();
+                            candidateChildren[k] = new int[ncsize];
+                            for(int l=0;l<ncsize;l++)
+                                candidateChildren[k][l] = (Integer) newChildSet.elementAt(l);
+                        }
+                        Vector kdesc = (Vector) descendantHeads.elementAt(k);
+                        ancestor = similarChild(kdesc,clauseHeads[j]);
+                        //if(currDepthCount[k] >= 0 && currDepthCount[j] > currDepthCount[k] && !similar && !ancestor)
+                        if(!similar && !ancestor)
+                        {   // Add k to j's children
+                            Vector newChildSet = new Vector(0,1);
+                            for(int l=0;l<candidateChildren[j].length;l++)
+                                newChildSet.addElement(candidateChildren[j][l]);
+                            if(!newChildSet.contains(k))
+                                newChildSet.addElement(k);
+                            int ncsize = newChildSet.size();
+                            candidateChildren[j] = new int[ncsize];
+                            for(int l=0;l<ncsize;l++)
+                                candidateChildren[j][l] = (Integer) newChildSet.elementAt(l);
+                        }
+                        // Remove 'k's from j's children if dominating
+                        int childIndex = occurs(candidateChildren[j],k);
+                        if(childIndex >= 0)
+                        {
+                            int kside = mapPolicyToNegotiator[k];
+                            String krpa = "";
+                            if(mapPolicyToNegotiator[j] == kside)
+                                krpa = stateToRequest(statePredAssocs[k],bodies[k]);
+                            else
+                                krpa = stateToClauseArgument(statePredAssocs[k],bodies[k]);
+                            if(dom(additionsToClause[j],krpa))
+                            {
                                 Vector newChildSet = new Vector(0,1);
                                 for(int l=0;l<candidateChildren[j].length;l++)
-                                    newChildSet.addElement(candidateChildren[j][l]);
-                                if(!newChildSet.contains(k))
-                                    newChildSet.addElement(k);
+                                {
+                                    if(l != childIndex)
+                                        newChildSet.addElement(candidateChildren[j][l]);
+                                }
                                 int ncsize = newChildSet.size();
                                 candidateChildren[j] = new int[ncsize];
                                 for(int l=0;l<ncsize;l++)
                                     candidateChildren[j][l] = (Integer) newChildSet.elementAt(l);
                             }
                         }
-                        break;
                     }
                 }
             }
@@ -1417,6 +1532,18 @@ public class DatabaseGenerator
                     }
                 }
             }
+            for(int j=0;j<i;j++)
+            {
+                if(clauses[j] == null)
+                    continue;
+                if(peng.identicalTerms(clauses[j],clauses[i],null) != null)
+                {
+                    clauses[i] = null;
+                    break;
+                }
+            }
+            if(clauses[i] == null)
+                continue;
             //System.out.println("\nREC: " + currDepthCount[i] + ": " + recordClauses[i]);
             System.out.println(currDepthCount[i] + ": " + clauses[i]);
             if(maxRuleDepth < currDepthCount[i])
@@ -1429,13 +1556,96 @@ public class DatabaseGenerator
         System.out.println("\nMAX RULE DEPTH = " + maxRuleDepth);
         fw1.close();
         fw2.close();
-        storePossibleGoals(stateToGround,groundToCharacteristic,mapStatePredsSet);
-        //cpr.importPolicies(negotiator1,negotiator2,outputFile1);
-        //cpr.importPolicies(negotiator2,negotiator1,outputFile2);
+        cpr.importPolicies(negotiator1,negotiator2,outputFile1);
+        cpr.importPolicies(negotiator2,negotiator1,outputFile2);
     }
     
-    void storePossibleGoals(Hashtable stg, Hashtable gtc, Hashtable mapNeg)
+    int[] removeArrayElement(int[] arr,int source)
     {
+        Vector vcind = new Vector(0,1);
+        for(int j=0;j<arr.length;j++)
+        {
+            if(arr[j] != source)
+                vcind.addElement(arr[j]);
+        }
+        int vcs = vcind.size();
+        arr = new int[vcs];
+        for(int j=0;j<vcs;j++)
+            arr[j] = (Integer) vcind.elementAt(j);
+        return arr;
+    }
+    
+    String extractQuery(String request)
+    {
+        Vector rtoks = peng.getTokens(Util.textToTerm(request));
+        int rsize = rtoks.size();
+        String query = "";
+        if(request.contains("action"))
+        {
+            for(int i=0;i<rsize;i++)
+            {
+                String tok = rtoks.elementAt(i).toString();
+                if(tok.startsWith("obey"))
+                    return tok;
+            }
+        }
+        else if(request.contains("possess"))
+        {
+            for(int i=0;i<rsize;i++)
+            {
+                String tok = rtoks.elementAt(i).toString();
+                if(tok.startsWith("access"))
+                    return tok;
+            }
+        }
+        else
+            return request;
+        return query;
+    }
+    
+    String[] expandArray(String[] arr, int expansion)
+    {
+        String newarr[] = new String[arr.length + expansion];
+        for(int i=0;i<arr.length;i++)
+            newarr[i] = arr[i];
+        return newarr;
+    }
+    
+    int[] expandArray(int[] arr, int expansion)
+    {
+        int newarr[] = new int[arr.length + expansion];
+        for(int i=0;i<arr.length;i++)
+            newarr[i] = arr[i];
+        return newarr;
+    }
+    
+    int occurs(int[] arr, int num)
+    {
+        for(int i=0;i<arr.length;i++)
+            if(num == arr[i])
+                return i;
+        return -1;
+    }
+    
+    boolean dom(Vector v, String reqPredAssoc)
+    {
+        if(v == null)
+            return false;
+        int atcsize = v.size();
+        for(int k=0;k<atcsize;k++)
+        {
+            if(peng.dominatesTerm(reqPredAssoc,v.elementAt(k).toString(),null) != null ||
+                    peng.dominatesTerm(v.elementAt(k).toString(),reqPredAssoc,null) != null)
+                return true;
+        }
+        return false;
+    }
+    
+    Vector storePossibleGoals(Hashtable stg, Hashtable gtc, Hashtable mapNeg)
+    {
+        Vector v = new Vector(2,0);
+        Vector v1 = new Vector(0,1);
+        Vector v2 = new Vector(0,1);
         try{
             File f1 = new File(outputFile1);
             String dir1 = f1.getParent();
@@ -1460,14 +1670,23 @@ public class DatabaseGenerator
                     grounds = (String[]) obf.elementAt(0);
                     state = obf.elementAt(1).toString();
                     if(side == 1 || side == 3)
+                    {
                         fg1.append(state + "," + grounds[0] + "\n");
+                        v1.addElement(state + "," + grounds[0]);
+                    }
                     if(side == 2 || side == 3)
+                    {
                         fg2.append(state + "," + grounds[0] + "\n");
+                        v2.addElement(state + "," + grounds[0]);
+                    }
                 }
             }
             fg1.close();
             fg2.close();
         } catch(IOException ioe) {ioe.printStackTrace();}
+        v.addElement(v1);
+        v.addElement(v2);
+        return v;
     }
     
     boolean similarChild(Vector v, String c)
@@ -1551,7 +1770,7 @@ public class DatabaseGenerator
         try{
             //dg.runTests();
             //dg.runTests(4,4,7,7);
-            dg.runTests(1,1,10,10);
+            dg.runTests(1,1,6,10);
         } catch(IOException ioe) {ioe.printStackTrace();}
     }
 }
