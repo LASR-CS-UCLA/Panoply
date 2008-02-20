@@ -2,8 +2,6 @@ package panoply.apps.smartparty.simulation;
 
 import java.util.Hashtable;
 import java.util.Vector;
-import panoply.apps.smartparty.MediaMetaData;
-import panoply.apps.smartparty.RatedContent;
 import panoply.utils.SortedVector;
 
 public class VoteCoordinator extends Guest {
@@ -205,9 +203,9 @@ public class VoteCoordinator extends Guest {
 		
 	}
 	
-	public SortedVector<RatedContent> getTierCandidates(int numVotes) {
-		SortedVector<RatedContent> votes = new SortedVector<RatedContent>(); //the candidate set
-		Hashtable<RatedContent,Integer> ratings = new Hashtable<RatedContent,Integer>();
+	public SortedVector<SimRatedContent> getTierCandidates(int numVotes) {
+		SortedVector<SimRatedContent> votes = new SortedVector<SimRatedContent>(); //the candidate set
+		Hashtable<SimRatedContent,Integer> ratings = new Hashtable<SimRatedContent,Integer>();
 		for(Guest g : guests) {
 			//Walk through guests
 			boolean voted = false;
@@ -221,7 +219,7 @@ public class VoteCoordinator extends Guest {
 				//
 				
 				for(int i = 0; i<numVotes; i++) {
-					RatedContent r = null;
+					SimRatedContent r = null;
 					//g.prefVector = refreshSortedVector(g.prefVector);
 					for(int j = 0; j<g.prefVector.size();j++) {
 						r = g.prefVector.elementAt(j);
@@ -259,18 +257,18 @@ public class VoteCoordinator extends Guest {
 			}
 		}
 			
-			for(RatedContent rc : ratings.keySet()) {
+			for(SimRatedContent rc : ratings.keySet()) {
 				System.out.println(rc.getName() + ":"+ratings.get(rc));
 				//MediaMetaData mmd = pool.getContentDescriptor(rc.getName());
-				votes.add(new RatedContent(rc.getName(),ratings.get(rc)));
+				votes.add(new SimRatedContent(rc.getName(),ratings.get(rc)));
 			}
 			return votes;
 	}
 	
-	public SortedVector<RatedContent> getTierVotes(SortedVector<RatedContent> candidates, int numVotes) {
-		SortedVector<RatedContent> votes = new SortedVector<RatedContent>();
-		Hashtable<RatedContent,Integer> ratings = new Hashtable<RatedContent,Integer>();
-		for(RatedContent rc : candidates)
+	public SortedVector<SimRatedContent> getTierVotes(SortedVector<SimRatedContent> candidates, int numVotes) {
+		SortedVector<SimRatedContent> votes = new SortedVector<SimRatedContent>();
+		Hashtable<SimRatedContent,Integer> ratings = new Hashtable<SimRatedContent,Integer>();
+		for(SimRatedContent rc : candidates)
 			votes.add(rc);
 
 		while(votes.size()>numVotes) {
@@ -293,14 +291,14 @@ public class VoteCoordinator extends Guest {
 			return votes;
 			}
 	
-	public SortedVector<RatedContent> iterateVotes(boolean prune, SortedVector<RatedContent> votes) {
+	public SortedVector<SimRatedContent> iterateVotes(boolean prune, SortedVector<SimRatedContent> votes) {
 		//double maxScore = communalPrefs.elementAt(0).getRating();
 		// System.out.println("Max Score is : " + maxScore);
 		
-		SortedVector<RatedContent> newVotes = new SortedVector<RatedContent>();
-		SortedVector<RatedContent> guestVote;
-		SortedVector<RatedContent> proxyVote;
-		Hashtable<RatedContent,Double> ratings = new Hashtable<RatedContent,Double>(); 	
+		SortedVector<SimRatedContent> newVotes = new SortedVector<SimRatedContent>();
+		SortedVector<SimRatedContent> guestVote;
+		SortedVector<SimRatedContent> proxyVote;
+		Hashtable<SimRatedContent,Double> ratings = new Hashtable<SimRatedContent,Double>(); 	
 		
 		for( Guest g : guests) {
 			boolean voted = false;
@@ -315,7 +313,7 @@ public class VoteCoordinator extends Guest {
 				
 				guestVote = g.getVotes(votes);
 				for(int i = 0;i<guestVote.size();i++) {
-					RatedContent r = guestVote.elementAt(i);
+					SimRatedContent r = guestVote.elementAt(i);
 					Double rating = ratings.get(r);
 					System.out.println("Guest " + g.id + " vote : " + r.getName() + " is " + i + " (" + r.getRating()+")");
 					if(rating!=null) {
@@ -334,7 +332,7 @@ public class VoteCoordinator extends Guest {
 				if(SmartPartySimulation.PROXYINGON==1) {
 					proxyVote = g.getProxyVotes(communalPrefs,guestVote);
 					for(int i = 0;i<proxyVote.size();i++) {
-						RatedContent r = proxyVote.elementAt(i);
+						SimRatedContent r = proxyVote.elementAt(i);
 						Double rating = ratings.get(r);
 						System.out.println("Proxy vote : " + r.getName() + " is " + i + " (" + r.getRating()+")");
 						if(rating!=null) {
@@ -358,9 +356,9 @@ public class VoteCoordinator extends Guest {
 			}
 		}
 		
-		for(RatedContent rc : ratings.keySet()) {
+		for(SimRatedContent rc : ratings.keySet()) {
 			//MediaMetaData mmd = pool.getContentDescriptor(rc.getName());
-			newVotes.add(new RatedContent(rc.getName(),ratings.get(rc)));
+			newVotes.add(new SimRatedContent(rc.getName(),ratings.get(rc)));
 		}
 
 		

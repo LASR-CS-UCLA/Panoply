@@ -35,11 +35,11 @@ public class Guest  {
 	MediaHistory history = null;
 	
 	int currpref = 0;
-	SortedVector<RatedContent> prefVector = new SortedVector<RatedContent>();
+	SortedVector<SimRatedContent> prefVector = new SortedVector<SimRatedContent>();
 	SortedVector<RatedContent> prefArtistVector = new SortedVector<RatedContent>();
-	Hashtable<String,RatedContent> prefHash = new Hashtable<String,RatedContent>();
+	Hashtable<String,SimRatedContent> prefHash = new Hashtable<String,SimRatedContent>();
 	
-	SortedVector<RatedContent> proxyPrefVector = new SortedVector<RatedContent>();
+	SortedVector<SimRatedContent> proxyPrefVector = new SortedVector<SimRatedContent>();
 	SortedVector<RatedContent> proxyArtistVector = new SortedVector<RatedContent>();
 	Hashtable<String,RatedContent> prefArtistHash = new Hashtable<String,RatedContent>();
 	
@@ -73,7 +73,7 @@ public class Guest  {
 	public void processMedia(MediaPool pool) {
 		MediaMetaData mmd;
 		for(int i = 0; i<prefVector.size(); i++) {
-			RatedContent song = prefVector.elementAt(i);
+			SimRatedContent song = prefVector.elementAt(i);
 			mmd = new MediaMetaData(song.getName(),"","","","","");
 			
 			if(!pool.mediaMetaData.contains(mmd)) {
@@ -87,11 +87,11 @@ public class Guest  {
 	}
 	
 	public void cleanPrefs(MediaPool pool) {
-		SortedVector<RatedContent> newPrefVector = new SortedVector<RatedContent>();
+		SortedVector<SimRatedContent> newPrefVector = new SortedVector<SimRatedContent>();
 		Enumeration elems = prefVector.elements();
 		MediaMetaData mmd;
 		for(int i = 0; i<prefVector.size(); i++) {
-			RatedContent song = prefVector.elementAt(i);
+			SimRatedContent song = prefVector.elementAt(i);
 			mmd = new MediaMetaData(song.getName(),"","","","","");
 			if(pool.mediaCount.get(mmd)!=null) newPrefVector.add(song);
 		}
@@ -111,8 +111,8 @@ public class Guest  {
 			numsongs = prefVector.size()/2;
 		
 		for(int i = 0; i<numsongs; i++) {
-			//RatedContent song = prefVector.elementAt(rng.nextInt(prefVector.size()));
-			RatedContent song = prefVector.elementAt(i);
+			//SimRatedContent song = prefVector.elementAt(rng.nextInt(prefVector.size()));
+			SimRatedContent song = prefVector.elementAt(i);
 			//System.err.println(song);
 			mmd = new MediaMetaData(song.getName(),"","","","","");
 			while(songs.contains(mmd)) {
@@ -128,19 +128,19 @@ public class Guest  {
 	
 	//do we have at least one unplayed song by the specified artist?
 	public boolean hasUnplayedSong(String artist) {
-		for(RatedContent rc : prefVector) {
-			if(rc.getName().startsWith(artist) && rc.getDecay()==0.0) return true;
+		for(SimRatedContent rc : prefVector) {
+			if(rc.getName().startsWith(artist) && !rc.hasBeenHeard()) return true;
 		}
 		return false;
 	}
 	
-	public RatedContent getRatedContent(MediaMetaData mmd) {
+	public SimRatedContent getRatedContent(MediaMetaData mmd) {
 		
-		RatedContent rc = prefHash.get(mmd.getFilename());
+		SimRatedContent rc = prefHash.get(mmd.getFilename());
 		//if(rc!=null) System.out.println("Got exact hit from song hash");
 		return rc;
 		/*
-		for(RatedContent rc : prefVector) {
+		for(SimRatedContent rc : prefVector) {
 			if(rc.getName().equals(mmd.getFilename()))
 				return rc;
 		}
@@ -149,14 +149,14 @@ public class Guest  {
 	}
 	
 	public double getRating(String song) {
-		RatedContent rc = prefHash.get(song);
+		SimRatedContent rc = prefHash.get(song);
 		if(rc!=null) {
 			//System.out.println("returning exact song rating");
 			return rc.getRating();
 		}
 		else return 0;
 /*
-		for(RatedContent rc : prefVector) {
+		for(SimRatedContent rc : prefVector) {
 			if(rc.getName().equals(song))
 				return rc.getRating();
 		}
@@ -167,7 +167,7 @@ public class Guest  {
 		
 		int maxlim = SmartPartySimulation.PROXYCAP < prefVector.size() ? SmartPartySimulation.PROXYCAP : prefVector.size();
 		for(int i = 0;i<maxlim;i++) {
-			RatedContent rc = prefVector.elementAt(i);
+			SimRatedContent rc = prefVector.elementAt(i);
 			if(rc.getName().equals(song))
 				return rc.getRating();
 		}
@@ -183,7 +183,7 @@ public class Guest  {
 		}*/
 		return rc;
 		/*
-		for(RatedContent rc : prefArtistVector) {
+		for(SimRatedContent rc : prefArtistVector) {
 			String fname = mmd.getFilename();
 			if(rc.getName().equals(fname.substring(0,fname.indexOf('^')).trim()))
 				return rc;
@@ -224,9 +224,9 @@ public class Guest  {
 	}
 	
 	public void assignPrefs(GuestProfile profile) {
-		prefVector = new SortedVector<RatedContent>();
-		for(RatedContent rc : profile.sortedContentVec) {
-			rc.resetDecay();
+		prefVector = new SortedVector<SimRatedContent>();
+		for(SimRatedContent rc : profile.sortedContentVec) {
+			rc.resetHasBeenHeard();
 			prefVector.add(rc);
 		}
 	
@@ -255,7 +255,7 @@ public class Guest  {
 		Enumeration<MediaMetaData> songs = mediaprov.getSongs();
 		while(songs.hasMoreElements()) {
 			MediaMetaData item = songs.nextElement();
-			RatedContent rc = new RatedContent(item.getFilename(),rng.nextInt(5)+1);
+			SimRatedContent rc = new SimRatedContent(item.getFilename(),rng.nextInt(5)+1);
 			//System.out.println("Guest " + id + " rates " + rc);
 			prefVector.add(rc);
 		}
@@ -282,10 +282,12 @@ public class Guest  {
 		
 		if(songs == null || songs.size() == 0) {
 			lastRating = 0;
+			/*
 			//update prefs for all other songs
-			for(RatedContent rc : prefVector) {
+			for(SimRatedContent rc : prefVector) {
 				rc.updateDecay(PREFDECAYRATE);
 			}
+			*/
 			prefVector.reSort();
 			if(isActive) stayAwakeForSong(); //if we're active, discharge power
 			return 0;
@@ -294,27 +296,28 @@ public class Guest  {
 		//song isn't null, so record rating
 		
 		//update prefs for this song
-		RatedContent rce = getRatedContent(songs.elementAt(currentRoom));
+		SimRatedContent rce = getRatedContent(songs.elementAt(currentRoom));
 		double rating;
 		if(rce==null) {  
+			RatedContent rca = null;
 			if(SmartPartySimulation.USEARTISTINFO == true)
-				rce = getArtistRating(songs.elementAt(currentRoom));
-			if(rce!=null) { //we rated this artist, record the rating
-				 rating = rce.getPureRating();
+				rca = getArtistRating(songs.elementAt(currentRoom));
+			if(rca!=null) { //we rated this artist, record the rating
+				 rating = rca.getPureRating();
 				System.out.println("Guest " + id + " in room " + currentRoom + " received sat of " + rating);
 				totalRating += rating;// > 0 ? 1 : (rating == 0 ? 0 : -1);*/
 				lastRating = rating;
 				//totalRating += rating > 0 ? 1 : 0;
 				//create entry for this song so we can decay it properly
-					RatedContent rc = new RatedContent(songs.elementAt(currentRoom).getFilename(),rating);
-					rc.setDecay(Math.pow(GuestProfile.RATINGBASE,5)+PREFDECAYRATE);
+					SimRatedContent rc = new SimRatedContent(songs.elementAt(currentRoom).getFilename(),rating);
+					rc.heardSong();
 					prefVector.add(rc);
 			} else {
 				rating = 0;
 				lastRating = 0;
 				System.out.println("Guest " + id + " in room " + currentRoom + " received sat of " + 0);
-				RatedContent rc = new RatedContent(songs.elementAt(currentRoom).getFilename(),0);
-				rc.setDecay(Math.pow(GuestProfile.RATINGBASE,5)+PREFDECAYRATE);
+				SimRatedContent rc = new SimRatedContent(songs.elementAt(currentRoom).getFilename(),0);
+				rc.heardSong();
 				prefVector.add(rc);
 			}
 			//System.err.println("Guest has artist rating " + rce);
@@ -323,10 +326,13 @@ public class Guest  {
 		else {
 			rating = rce.getRating();
 			System.out.println("Guest " + id + " in room " + currentRoom + " received sat of " + rating);
+			if (rce.hasBeenHeard()) {
+				System.out.println("Guest " + id + " in room " + currentRoom + " has heard this song " + (rce.getNumTimesHeard() + 1) + " times.");
+			}
 			totalRating += rating;// > 0 ? 1 : (rating == 0 ? 0 : -1);
 			lastRating = rating;
 			//totalRating += rating > 0 ? 1 : 0;
-			rce.setDecay(Math.pow(GuestProfile.RATINGBASE,5)+PREFDECAYRATE);
+			rce.heardSong();
 			//rce.setDecay(Math.pow(GuestProfile.RATINGBASE,5)+Math.abs(rce.getRating()));
 		}
 		
@@ -336,12 +342,12 @@ public class Guest  {
 				rca.setDecay(0.1);
 		}
 		
-		
+		/*
 		//update prefs for all other songs
-		for(RatedContent rc : prefVector) {
+		for(SimRatedContent rc : prefVector) {
 			rc.updateDecay(PREFDECAYRATE);
 		}
-		
+		*/
 		prefVector.reSort();
 		
 		// begin history recording
@@ -358,16 +364,17 @@ public class Guest  {
 			}
 			
 			// try and pull satisfaction rating for this song
-			RatedContent rc = getRatedContent(song);
+			SimRatedContent rc = getRatedContent(song);
 			double satisfaction;	//value to be stored in MediaHistory for the song last played in this room.
 			
 			if (rc == null){
 				// song not found
+				RatedContent rca = null;
 				if(SmartPartySimulation.USEARTISTINFO == true)
 					// attempt to pull satisfaction rating based on artist.
-					rc = getArtistRating(song);
-				if (rc != null)
-					satisfaction = rc.getPureRating();
+					rca = getArtistRating(song);
+				if (rca != null)
+					satisfaction = rca.getPureRating();
 				else satisfaction = 0;
 			}
 			else satisfaction = rc.getRating();	// we have a rating for this song.
@@ -387,11 +394,11 @@ public class Guest  {
 	public void skipSong(MediaMetaData song) {
 		incrementMessageCount();
 		//update prefs for this song
-		RatedContent rce = getRatedContent(song);
+		SimRatedContent rce = getRatedContent(song);
 		if(rce==null) {
 			//System.err.println("Guest " + id + " doesn't have entry for song " + song);
 		}
-		else rce.setDecay(Math.pow(GuestProfile.RATINGBASE,2)+PREFDECAYRATE);
+		else rce.heardSong();
 		
 		prefVector.reSort();		
 	}
@@ -448,33 +455,33 @@ public class Guest  {
 		return proxied;
 	}
 	
-	public SortedVector<RatedContent> getVotes(SortedVector<RatedContent> candidates) {
-		SortedVector<RatedContent> voteVector = new SortedVector<RatedContent>();
+	public SortedVector<SimRatedContent> getVotes(SortedVector<SimRatedContent> candidates) {
+		SortedVector<SimRatedContent> voteVector = new SortedVector<SimRatedContent>();
 		double totalVote = 0;
 		incrementMessageCount();
-		for(RatedContent rc : candidates) {
+		for(SimRatedContent rc : candidates) {
 			
 			double myVote = getRating(rc.getName());
 			if(SmartPartySimulation.USEARTISTINFO)
 				if(myVote==0) myVote = getArtistRating(rc.getName());
 			
 			if(myVote>0) {//Math.pow(GuestProfile.RATINGBASE,3)) {
-					voteVector.add(new RatedContent(rc.getName(),myVote));
+					voteVector.add(new SimRatedContent(rc.getName(),myVote));
 			} 
 			
 		}
 		if(voteVector.size()>1) {
 			if(oneSongDominates(voteVector)) {
-				RatedContent topPick = voteVector.elementAt(0);
-				voteVector = new SortedVector<RatedContent>();
+				SimRatedContent topPick = voteVector.elementAt(0);
+				voteVector = new SortedVector<SimRatedContent>();
 				voteVector.add(topPick);
 			}
 		}
-		for(RatedContent rc : voteVector) 
+		for(SimRatedContent rc : voteVector) 
 			totalVote +=rc.getRating();
 		
 		
-		for(RatedContent rc : voteVector) 
+		for(SimRatedContent rc : voteVector) 
 			rc.setRating(rc.getRating()*(10/totalVote));
 
 		
@@ -493,39 +500,39 @@ public class Guest  {
 		return voteVector;
 	}
 	
-	public SortedVector<RatedContent> getProxyVotes(SortedVector<RatedContent> candidates, 
-													SortedVector<RatedContent> guestVote) {
-		SortedVector<RatedContent> voteVector = new SortedVector<RatedContent>();
+	public SortedVector<SimRatedContent> getProxyVotes(SortedVector<SimRatedContent> candidates, 
+													SortedVector<SimRatedContent> guestVote) {
+		SortedVector<SimRatedContent> voteVector = new SortedVector<SimRatedContent>();
 		incrementMessageCount();
 		for(Guest g : proxied) {
-			SortedVector<RatedContent> proxyVote = new SortedVector<RatedContent>();
+			SortedVector<SimRatedContent> proxyVote = new SortedVector<SimRatedContent>();
 			double totalVote = 0;
-			for(RatedContent rc : candidates) {
+			for(SimRatedContent rc : candidates) {
 				double myVote = g.getProxyRating(rc.getName());
 				if(SmartPartySimulation.USEARTISTINFO)
 					if(myVote==0) myVote = g.getProxyArtistRating(rc.getName());
 				if(myVote>0) {//Math.pow(GuestProfile.RATINGBASE,3)) { 
 						System.out.println("Proxy "+ SmartPartySimulation.DYNAMISM +" for " + g.id + " vote: " + rc);
-						proxyVote.add(new RatedContent(rc.getName(),myVote));
+						proxyVote.add(new SimRatedContent(rc.getName(),myVote));
 				} 
 				
 			}
 			
 			/*
 			if(proxyVote.size() == 0) { //no votes, so vote for anything that is >=0
-				for(RatedContent rc : candidates) {
+				for(SimRatedContent rc : candidates) {
 					double myVote = g.getProxyRating(rc.getName());
 					if(SmartPartySimulation.USEARTISTINFO)
 						if(myVote>=0)
-							proxyVote.add(new RatedContent(rc.getName(),1));
+							proxyVote.add(new SimRatedContent(rc.getName(),1));
 					} 
 					
 				}
 			*/
 			
-			for(RatedContent rc : proxyVote) 
+			for(SimRatedContent rc : proxyVote) 
 				totalVote +=rc.getRating();
-			for(RatedContent rc : proxyVote) { 
+			for(SimRatedContent rc : proxyVote) { 
 				rc.setRating(rc.getRating()*(10/totalVote));
 				voteVector.add(rc);
 			}
@@ -534,9 +541,9 @@ public class Guest  {
 		return voteVector;
 	}
 
-	public boolean oneSongDominates(SortedVector<RatedContent> votes) {
+	public boolean oneSongDominates(SortedVector<SimRatedContent> votes) {
 		if(votes.size()<2) return true;
-		RatedContent rc = votes.elementAt(0);
+		SimRatedContent rc = votes.elementAt(0);
 		double restOfRatings=0;
 		for(int i=1;i<votes.size();i++) {
 			restOfRatings+=votes.elementAt(i).getRating();

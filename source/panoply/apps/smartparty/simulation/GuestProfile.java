@@ -16,8 +16,8 @@ import panoply.apps.smartparty.UserPair;
 import panoply.utils.SortedVector;
 
 public class GuestProfile {
-	SortedVector<RatedContent> sortedContentVec;
-	Vector<RatedContent> contentVec;
+	SortedVector<SimRatedContent> sortedContentVec;
+	Vector<SimRatedContent> contentVec;
 	SortedVector<RatedContent> sortedArtistVec;
 	Vector<RatedContent> artistVec;
 	Hashtable<String,Double> titles;
@@ -31,9 +31,9 @@ public class GuestProfile {
 	public static int ones = 0;
 	public GuestProfile(String guestName) { 
 		FileInputStream fis = null;
-		contentVec = new Vector<RatedContent>();
+		contentVec = new Vector<SimRatedContent>();
 		artistVec = new Vector<RatedContent>();
-		sortedContentVec = new SortedVector<RatedContent>();
+		sortedContentVec = new SortedVector<SimRatedContent>();
 		sortedArtistVec = new SortedVector<RatedContent>();
 		titles = new Hashtable<String,Double>();
 		name = guestName;
@@ -67,7 +67,7 @@ public class GuestProfile {
 				 }
 				if(count>maxPref) maxPref = count;
 				if(count<minPref) minPref = count;
-				RatedContent rc = new RatedContent(artist.trim()+"^"+title.trim(),count);
+				SimRatedContent rc = new SimRatedContent(artist.trim()+"^"+title.trim(),count);
 				RatedContent arc = new RatedContent(artist.trim(),count);
 				//RatedContent rc = new RatedContent(artist.trim(),count);
 				
@@ -83,16 +83,16 @@ public class GuestProfile {
 			
 			double bucket = Math.ceil((maxPref-minPref)/6.0);
 			//System.out.println("Bucket size is " + bucket);
-			//Vector<RatedContent> newContentVec = new Vector<RatedContent>(contentVec);
+			//Vector<SimRatedContent> newContentVec = new Vector<SimRatedContent>(contentVec);
 
 			while(contentVec.size()>0) {
-				RatedContent rc = contentVec.elementAt(0);
+				SimRatedContent rc = contentVec.elementAt(0);
 				double rate = rc.getRating();
 				contentVec.remove(0);
 				int num = 1;
 				while(contentVec.contains(rc)) {
 					int idx = contentVec.indexOf(rc);
-					RatedContent rc2 = contentVec.get(idx);
+					SimRatedContent rc2 = contentVec.get(idx);
 					contentVec.remove(idx);
 					num++;
 					rate += rc2.getRating();
@@ -107,7 +107,7 @@ public class GuestProfile {
 						if(5-(i-1) == 2) twos++;
 						if(5-(i-1) == 1) ones++;
 						
-						sortedContentVec.add(new RatedContent(rc.getName(),Math.pow(RATINGBASE,5-(i-1))));
+						sortedContentVec.add(new SimRatedContent(rc.getName(),Math.pow(RATINGBASE,5-(i-1))));
 						titles.put(rc.getName(),new Double(Math.round(rate/num)));
 						//System.err.println(Math.pow(RATINGBASE,5-(i-1)));
 						//System.out.println(rc.getName() + "--" + (5-(i-1)));
@@ -174,7 +174,7 @@ public class GuestProfile {
 		sortedArtistVec = rc;
 	}
 	
-	public void setContentVec(SortedVector<RatedContent> rc) {
+	public void setContentVec(SortedVector<SimRatedContent> rc) {
 		sortedContentVec = rc;
 	}
 	
@@ -221,7 +221,7 @@ public class GuestProfile {
 			//Calculate total connectedness of each guest to rest of guests
 			
 			Hashtable<String,Integer> userTable = new Hashtable<String,Integer>();
-			SortedVector<RatedContent> userVec = new SortedVector<RatedContent>(); 
+			SortedVector<SimRatedContent> userVec = new SortedVector<SimRatedContent>(); 
 			for(UserPair up : upVec) {
 				//System.out.println(up.getUserName1()+","+up.getUserName2());
 				Integer userScore = userTable.get(up.getUserName1());
@@ -237,10 +237,10 @@ public class GuestProfile {
 			}
 			
 			for(String user : userTable.keySet()) {
-				userVec.add(new RatedContent(user,userTable.get(user)));
+				userVec.add(new SimRatedContent(user,userTable.get(user)));
 			}
 			
-			for(RatedContent rc : userVec) {
+			for(SimRatedContent rc : userVec) {
 				System.out.println(rc);
 			}
 		

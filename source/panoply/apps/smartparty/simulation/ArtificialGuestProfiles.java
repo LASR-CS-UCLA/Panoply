@@ -88,7 +88,7 @@ public class ArtificialGuestProfiles {
 			boolean externalCxn = false;
 			boolean multipleExtCxn = false;
 			
-			g.sortedContentVec.add(new RatedContent(artist+"^",RATING));
+			g.sortedContentVec.add(new SimRatedContent(artist+"^",RATING));
 			g.sortedArtistVec.add(new RatedContent(artist,RATING));
 			completed.put(g,true);
 			//System.out.println(g + " has connections to " + guestLinkVecs.get(g).size() + " other guests");
@@ -122,7 +122,7 @@ public class ArtificialGuestProfiles {
 						}
 					}
 					if(proceed) {
-						gl.g.sortedContentVec.add(new RatedContent(artist+"^",RATING));
+						gl.g.sortedContentVec.add(new SimRatedContent(artist+"^",RATING));
 						gl.g.sortedArtistVec.add(new RatedContent(artist,RATING));
 					}
 					completed.put(gl.g,true);
@@ -273,7 +273,7 @@ public class ArtificialGuestProfiles {
 			for(int j = 0; j<SmartPartySimulation.GSIZE;j++) { 
 				GuestProfile g = currGroup.elementAt(j);
 				Double foo = 0.0;
-				for(RatedContent r  : g.sortedContentVec) {
+				for(SimRatedContent r  : g.sortedContentVec) {
 					if(r.getRating()>=6)
 						foo+=r.getRating();
 				}
@@ -293,9 +293,9 @@ public class ArtificialGuestProfiles {
 			Vector<GuestProfile>currGroup = groups.elementAt(i);
 			for(int j = 0; j<SmartPartySimulation.GSIZE;j++) { 
 				GuestProfile g = currGroup.elementAt(j);
-				SortedVector<RatedContent> newContentVec = new SortedVector<RatedContent>();
+				SortedVector<SimRatedContent> newContentVec = new SortedVector<SimRatedContent>();
 				SortedVector<RatedContent> newArtistVec = new SortedVector<RatedContent>();
-				for(RatedContent rc: g.sortedContentVec) {
+				for(SimRatedContent rc: g.sortedContentVec) {
 					String name = rc.getName();
 					String artistName = name.substring(0,name.indexOf('^'));
 					//System.err.println("Artist name is " + artistName);
@@ -318,7 +318,7 @@ public class ArtificialGuestProfiles {
 					
 					//System.err.println("Overlap val is " + val);
 					//if(val==null) overlapTable.put(rc.getName(),1);
-					newContentVec.add(new RatedContent(rc.getName(),val));
+					newContentVec.add(new SimRatedContent(rc.getName(),val));
 					newArtistVec.add(new RatedContent(artistName,val));
 					
 				}
@@ -340,7 +340,7 @@ public class ArtificialGuestProfiles {
 			Vector<GuestProfile> group = new Vector<GuestProfile>();
 			for(int j = 0; j<SmartPartySimulation.GSIZE;j++) { 
 				GuestProfile g = new GuestProfile();
-				g.setContentVec(new SortedVector<RatedContent>());
+				g.setContentVec(new SortedVector<SimRatedContent>());
 				g.setArtistVec(new SortedVector<RatedContent>());
 				group.add(g);
 				inGroupOverlap.put(g,0.0);
@@ -422,7 +422,7 @@ public class ArtificialGuestProfiles {
 			//walk through group members
 			for(int j = 0; j<SmartPartySimulation.GSIZE;j++) { 
 				GuestProfile g = currGroup.elementAt(j);
-				for(RatedContent rc : g.sortedContentVec) {
+				for(SimRatedContent rc : g.sortedContentVec) {
 					Integer foo = freqs.get(rc.getName());
 					if(foo == null) {
 						freqs.put(rc.getName(),1);

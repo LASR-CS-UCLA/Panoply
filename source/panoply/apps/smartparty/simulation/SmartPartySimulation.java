@@ -84,6 +84,11 @@ public class SmartPartySimulation implements Runnable {
 	// static boolean USEGUESTDB = false;
 	static boolean USEGUESTDB = true;
 	// if we're using an artificial population, we need to know
+	
+	static int RATINGDECREMENT = 2;
+	// Rating will be divided by RATINGINCREMENT*GuestProfile.RATINGBASE each time song is heard.
+	// Effectively knocks a song down this many "stars" on a 1-5 star scale each time the song is heard.
+	
 	/*
 	 * Group Dynamics
 	 * 

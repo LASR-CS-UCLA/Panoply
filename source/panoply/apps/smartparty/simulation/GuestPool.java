@@ -21,7 +21,7 @@ public class GuestPool implements Runnable {
 	int numGuests;
 	Guest []guests;
 	MediaPool pool;
-	Vector<SortedVector<RatedContent>> communalPrefs;
+	Vector<SortedVector<SimRatedContent>> communalPrefs;
 		//communalPrefs is a vector of sorted vectors, one for each room.
 		//so, communalPrefs.elementAt(i) is the pref vector for room i.
 		//and, communalPrefs.elementAt(i).elementAt(0) is the top choice for room i.
@@ -286,9 +286,9 @@ public class GuestPool implements Runnable {
 	 * 		called at the beginning of the updateCommunalPrefs* functions 
 	 */
 	void initializeCommunalPrefs() {
-		communalPrefs = new Vector<SortedVector<RatedContent>>(SmartPartySimulation.NUMROOMS);
+		communalPrefs = new Vector<SortedVector<SimRatedContent>>(SmartPartySimulation.NUMROOMS);
 		for(int i=0; i<SmartPartySimulation.NUMROOMS; i++)
-			communalPrefs.add(new SortedVector<RatedContent>());
+			communalPrefs.add(new SortedVector<SimRatedContent>());
 	}
 	
 	void updateCommunalPrefsMaxHybrid() {
@@ -297,7 +297,7 @@ public class GuestPool implements Runnable {
 			if (roomPopulation[room] == 0) continue; //skip rooms that are empty
 		
 			boolean guestRated = false;
-			SortedVector<RatedContent> roomPrefs = new SortedVector<RatedContent>();
+			SortedVector<SimRatedContent> roomPrefs = new SortedVector<SimRatedContent>();
 			
 			MediaMetaData winner = null;
 			double bestScore = -1;
@@ -307,7 +307,7 @@ public class GuestPool implements Runnable {
 				double ratingSum = 0;
 				boolean skip = true;
 				for(Guest g: guests) {
-					RatedContent test = g.getRatedContent(mmd);
+					SimRatedContent test = g.getRatedContent(mmd);
 					if(test!=null && test.getRating()>=2) {
 						if(winner==null) winner=mmd;
 						skip = false;
@@ -319,7 +319,7 @@ public class GuestPool implements Runnable {
 				for( Guest g : guests) {
 					
 					if(g.isActive()) {
-						RatedContent rc = g.getRatedContent(mmd);
+						SimRatedContent rc = g.getRatedContent(mmd);
 						if(rc!=null){ // if guest has rated this content
 							rating = rc.getRating();
 							ratingSum+=rating;
@@ -331,9 +331,10 @@ public class GuestPool implements Runnable {
 							// ? 1 : 0;
 							// rating += rc.getRating() <3 ? -1 : 0;
 						} else {
-							rc = g.getArtistRating(mmd);
-							if(rc!=null) {
-								rating = rc.getRating();
+							RatedContent rca = null;
+							rca = g.getArtistRating(mmd);
+							if(rca!=null) {
+								rating = rca.getRating();
 								ratingSum += rating;
 								gc.add(g.getTotalRating()+rating);
 							}
@@ -359,7 +360,7 @@ public class GuestPool implements Runnable {
 			}
 			// System.out.println("Best GC: " + bestScore);
 				if(winner!=null)
-					roomPrefs.add(new RatedContent(winner.getFilename(),bestScore));
+					roomPrefs.add(new SimRatedContent(winner.getFilename(),bestScore));
 				
 				communalPrefs.set(room, roomPrefs);
 		}
@@ -373,7 +374,7 @@ public class GuestPool implements Runnable {
 			if (roomPopulation[room] == 0) continue; //skip rooms that are empty
 			
 			boolean guestRated = false;
-			SortedVector<RatedContent> roomPrefs = new SortedVector<RatedContent>();
+			SortedVector<SimRatedContent> roomPrefs = new SortedVector<SimRatedContent>();
 			
 			MediaMetaData winner = null;
 			double bestScore = 1000;
@@ -382,7 +383,7 @@ public class GuestPool implements Runnable {
 				double rating = 0;
 				boolean skip = true;
 				for(Guest g: guests) {
-					RatedContent test = g.getRatedContent(mmd);
+					SimRatedContent test = g.getRatedContent(mmd);
 					// if(test!=null &&
 					// test.getRating()>=g.prefVector.elementAt(0).getRating()) {
 					if(test!=null && test.getRating()>=2) {
@@ -397,7 +398,7 @@ public class GuestPool implements Runnable {
 					if (g.currentRoom != room) continue; //only guests in this room contribute
 					
 					if(g.isActive()) {
-						RatedContent rc = g.getRatedContent(mmd);
+						SimRatedContent rc = g.getRatedContent(mmd);
 						if(rc!=null){ // if guest has rated this content
 							rating = rc.getRating();
 							
@@ -409,9 +410,10 @@ public class GuestPool implements Runnable {
 							// ? 1 : 0;
 							// rating += rc.getRating() <3 ? -1 : 0;
 						} else {
-							rc = g.getArtistRating(mmd);
-							if(rc!=null) {
-								rating = rc.getRating();
+							RatedContent rca = null;
+							rca = g.getArtistRating(mmd);
+							if(rca!=null) {
+								rating = rca.getRating();
 								gc.add(g.getTotalRating()+rating);
 							}
 							else
@@ -435,7 +437,7 @@ public class GuestPool implements Runnable {
 			}
 			// System.out.println("Best GC: " + bestScore);
 				if(winner!=null)
-					roomPrefs.add(new RatedContent(winner.getFilename(),bestScore));
+					roomPrefs.add(new SimRatedContent(winner.getFilename(),bestScore));
 			
 			communalPrefs.set(room, roomPrefs);
 		}
@@ -448,14 +450,14 @@ public class GuestPool implements Runnable {
 			if (roomPopulation[room] == 0) continue; //skip room if room is empty.
 			
 			boolean guestRated = false;
-			SortedVector<RatedContent> roomPrefs = new SortedVector<RatedContent>();
+			SortedVector<SimRatedContent> roomPrefs = new SortedVector<SimRatedContent>();
 			for(MediaMetaData mmd : pool.mediaMetaData) {
 				guestRated = false;
 				double rating = 0;
 				for( Guest g : guests) {
 					if (g.currentRoom != room) continue; //skip guest if not in current room
 					if(g.isActive()) {
-						RatedContent rc = g.getRatedContent(mmd);
+						SimRatedContent rc = g.getRatedContent(mmd);
 						if(rc!=null){ // if guest has rated this content
 							rating += rc.getRating();
 							guestRated = true;
@@ -465,9 +467,10 @@ public class GuestPool implements Runnable {
 							// ? 1 : 0;
 							// rating += rc.getRating() <3 ? -1 : 0;
 						} else {
-							rc = g.getArtistRating(mmd);
-							if(rc!=null) {
-								rating += rc.getRating();
+							RatedContent rca = null;
+							rca = g.getArtistRating(mmd);
+							if(rca!=null) {
+								rating += rca.getRating();
 								guestRated = true;
 							}
 						}
@@ -477,7 +480,7 @@ public class GuestPool implements Runnable {
 					}
 				}
 				if(guestRated)
-					roomPrefs.add(new RatedContent(mmd.getFilename(),rating));
+					roomPrefs.add(new SimRatedContent(mmd.getFilename(),rating));
 			}
 			communalPrefs.set(room, roomPrefs);
 		}
@@ -509,7 +512,7 @@ public class GuestPool implements Runnable {
 			
 			if (roomPopulation[room] == 0) continue; // don't take a vote if no one is in the room.
 			
-			Hashtable<RatedContent,Integer> ratings = new Hashtable<RatedContent,Integer>(); 	
+			Hashtable<SimRatedContent,Integer> ratings = new Hashtable<SimRatedContent,Integer>(); 	
 			for( Guest g : guests) {
 				if (g.currentRoom != room) continue; //guests only vote in room they're in.
 				
@@ -523,7 +526,7 @@ public class GuestPool implements Runnable {
 					}
 					locMessageCount++;
 					for(int i = 0; i<numVotes; i++) {
-						RatedContent r = null;
+						SimRatedContent r = null;
 						g.prefVector = refreshSortedVector(g.prefVector);
 						for(int j = 0; j<g.prefVector.size();j++) {
 								r = g.prefVector.elementAt(j);
@@ -558,7 +561,7 @@ public class GuestPool implements Runnable {
 						Vector<Guest> proxied = g.getProxied();
 						for(Guest p : proxied) {
 							for(int i = 0; i < (SmartPartySimulation.PROXYCAP < numVotes ? SmartPartySimulation.PROXYCAP : numVotes); i++) {
-								RatedContent r = p.prefVector.elementAt(i);
+								SimRatedContent r = p.prefVector.elementAt(i);
 								Integer rating = ratings.get(r);
 								System.out.println("Proxy  suggests " + r);
 								if(rating!=null) {
@@ -578,10 +581,10 @@ public class GuestPool implements Runnable {
 						// System.out.println("Discounting inactive guest");
 				}
 			}
-			SortedVector<RatedContent> roomPrefs = communalPrefs.elementAt(room);	
-			for(RatedContent rc : ratings.keySet()) {
+			SortedVector<SimRatedContent> roomPrefs = communalPrefs.elementAt(room);	
+			for(SimRatedContent rc : ratings.keySet()) {
 				MediaMetaData mmd = pool.getContentDescriptor(rc.getName());
-				roomPrefs.add(new RatedContent(mmd.getFilename(),ratings.get(rc)));
+				roomPrefs.add(new SimRatedContent(mmd.getFilename(),ratings.get(rc)));
 			}
 			communalPrefs.set(room, roomPrefs);
 		
@@ -609,10 +612,10 @@ public class GuestPool implements Runnable {
 			
 			if (roomPopulation[room] == 0) continue; // don't take a vote if no one is in the room.
 			
-			SortedVector<RatedContent> roomPrefs = new SortedVector<RatedContent>();
+			SortedVector<SimRatedContent> roomPrefs = new SortedVector<SimRatedContent>();
 			
-			SortedVector<RatedContent> candidates = new SortedVector<RatedContent>();
-			Hashtable<RatedContent,Integer> ratings = new Hashtable<RatedContent,Integer>(); 	
+			SortedVector<SimRatedContent> candidates = new SortedVector<SimRatedContent>();
+			Hashtable<SimRatedContent,Integer> ratings = new Hashtable<SimRatedContent,Integer>(); 	
 			if(SmartPartySimulation.COORDINATEVOTE!=true) {
 				System.err.println("COORDINATEVOTE is not set!");
 				System.exit(1);
@@ -622,26 +625,26 @@ public class GuestPool implements Runnable {
 			System.out.println("lmsgs--" + getLocMessageCount());
 			for(VoteCoordinator vc : vcs.elementAt(room)) {
 				locMessageCount++;
-				SortedVector<RatedContent> c = vc.getTierCandidates(numVotes);
+				SortedVector<SimRatedContent> c = vc.getTierCandidates(numVotes);
 				locMessageCount++;
-				for(RatedContent rc : c)
+				for(SimRatedContent rc : c)
 					candidates.add(rc);
 			}
 			
 			//local elections 
 			for(VoteCoordinator vc : vcs.elementAt(room)) {
 				locMessageCount++;
-				SortedVector<RatedContent> r = vc.getTierVotes(candidates,numVotes);
+				SortedVector<SimRatedContent> r = vc.getTierVotes(candidates,numVotes);
 				locMessageCount++;
-				for(RatedContent rc : r)
+				for(SimRatedContent rc : r)
 					ratings.put(rc,1);
 			}
 			
-			roomPrefs = new SortedVector<RatedContent>();
+			roomPrefs = new SortedVector<SimRatedContent>();
 			
-			for(RatedContent rc : ratings.keySet()) {
+			for(SimRatedContent rc : ratings.keySet()) {
 				MediaMetaData mmd = pool.getContentDescriptor(rc.getName());
-				roomPrefs.add(new RatedContent(mmd.getFilename(),ratings.get(rc)));
+				roomPrefs.add(new SimRatedContent(mmd.getFilename(),ratings.get(rc)));
 			}
 				
 			//Randomly pick a winner
@@ -651,14 +654,14 @@ public class GuestPool implements Runnable {
 		}
 	}
 	
-	public SortedVector<RatedContent> iterateVotes(boolean prune, int room) {
+	public SortedVector<SimRatedContent> iterateVotes(boolean prune, int room) {
 		double maxScore = communalPrefs.elementAt(room).elementAt(0).getRating();
 		// System.out.println("Max Score is : " + maxScore);
 		
-		SortedVector<RatedContent> newVotes = new SortedVector<RatedContent>();
-		SortedVector<RatedContent> guestVote;
-		SortedVector<RatedContent> proxyVote;
-		Hashtable<RatedContent,Double> ratings = new Hashtable<RatedContent,Double>(); 	
+		SortedVector<SimRatedContent> newVotes = new SortedVector<SimRatedContent>();
+		SortedVector<SimRatedContent> guestVote;
+		SortedVector<SimRatedContent> proxyVote;
+		Hashtable<SimRatedContent,Double> ratings = new Hashtable<SimRatedContent,Double>(); 	
 		
 		for( Guest g : guests) {
 			if (g.currentRoom != room) continue;	//only guests in this room contribute.
@@ -667,7 +670,7 @@ public class GuestPool implements Runnable {
 				locMessageCount++;
 				guestVote = g.getVotes(communalPrefs.elementAt(room));
 				for(int i = 0;i<guestVote.size();i++) {
-					RatedContent r = guestVote.elementAt(i);
+					SimRatedContent r = guestVote.elementAt(i);
 					Double rating = ratings.get(r);
 					System.out.println("Guest " + g.id + " in room " + g.currentRoom + " vote : " + r.getName() + " is " + i + " (" + r.getRating()+")");
 					if(rating!=null) {
@@ -685,7 +688,7 @@ public class GuestPool implements Runnable {
 				if(SmartPartySimulation.PROXYINGON==1) {
 					proxyVote = g.getProxyVotes(communalPrefs.elementAt(room),guestVote);
 					for(int i = 0;i<proxyVote.size();i++) {
-						RatedContent r = proxyVote.elementAt(i);
+						SimRatedContent r = proxyVote.elementAt(i);
 						Double rating = ratings.get(r);
 						System.out.println("Proxy vote : " + r.getName() + " is " + i + " (" + r.getRating()+")");
 						if(rating!=null) {
@@ -703,9 +706,9 @@ public class GuestPool implements Runnable {
 			}
 		}
 		
-		for(RatedContent rc : ratings.keySet()) {
+		for(SimRatedContent rc : ratings.keySet()) {
 			MediaMetaData mmd = pool.getContentDescriptor(rc.getName());
-			newVotes.add(new RatedContent(mmd.getFilename(),ratings.get(rc)));
+			newVotes.add(new SimRatedContent(mmd.getFilename(),ratings.get(rc)));
 		}
 
 		// Analyze votes
@@ -782,7 +785,7 @@ public class GuestPool implements Runnable {
 		
 		
 		boolean oneRoomHasPreference = false;	// flag that is set true if one room has preference
-		for (Vector<RatedContent> roomPrefs : communalPrefs)
+		for (Vector<SimRatedContent> roomPrefs : communalPrefs)
 			if(roomPrefs.size()!=0) oneRoomHasPreference = true; //found a room with a preference
 		if (!oneRoomHasPreference)
 				return null; //no room has a preference!
