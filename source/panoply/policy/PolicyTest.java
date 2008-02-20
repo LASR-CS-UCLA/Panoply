@@ -95,6 +95,12 @@ class PolicyTest
             System.out.println("ACCESS NOT IDENTICAL");
         else
             System.out.println("ACCESS IDENTICAL");
+        Compound ce1 = (Compound) Util.textToTerm("access(A, BK)");
+        Compound ce2 = (Compound) Util.textToTerm("access(A,B)");
+        if(peng.identicalTerms("access(A, BK)","access(A,B)",null) != null)
+            System.out.println("Compounds equal");
+        else
+            System.out.println("Compounds not equal");
         clause1 = "pred1(A),tom(t),gom(F)";
         clause2 = "gom(C),pred1(D),tom(t)";
         idt = peng.dominatesTerm(clause1,clause2,null);
