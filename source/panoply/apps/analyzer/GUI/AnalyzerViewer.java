@@ -598,7 +598,8 @@ public class AnalyzerViewer extends JFrame {
 			return;
 		}
 		
-		Parameter param = XMIImporter.getParameter((DefAnalyzerEvent)transition.getTrigger(), PanoplyLogProcessor.PROTOTYPE_ID_PARAM);
+		Parameter param = XMIImporter.getParameter((DefAnalyzerEvent)transition.getTrigger(), 
+						AnalyzerEvent.UI_ID_PROTOCOL_ID.getUIDisplayName());
 		
 		/*
 		ObjectOutputStream oos = argoClient.getObjectOutputStream();
@@ -641,7 +642,7 @@ public class AnalyzerViewer extends JFrame {
 			xmiImporter.getAllStateMachineDiagrams(xmiModelCollection);
 		
 		Transition trans = XMIImporter.findTransitionByParamFromStateMachineList(statemachinediagramlst,
-				PanoplyLogProcessor.PROTOTYPE_ID_PARAM,
+				AnalyzerEvent.UI_ID_PROTOCOL_ID.getUIDisplayName(),
 				attch.toString());
 		
 		if (trans==null){
