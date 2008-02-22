@@ -49,7 +49,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 	 * 
 	 * @param desList: list of files
 	 */
-	public void importLog(PanoplyLogDescriptorList desList) {
+	public void importLog(PanoplyLogDescriptorList desList) throws ParseFragmentException {
 		super.reset();
 		
 		if (desList == null)
@@ -300,7 +300,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 	 * @param ld
 	 * process all fragments in a log descriptor ld
 	 */
-	public void add(PanoplyLogDescriptor ld) {
+	public void add(PanoplyLogDescriptor ld) throws ParseFragmentException {
 		if ((ld == null) || (ld.getFragmentCount() == 0))
 			return;
 		for (int i = 0; i < ld.getFragmentCount(); i++) {
@@ -312,19 +312,21 @@ public class PanoplyLogProcessor extends LogProcessor {
 	 * @param lfd
 	 * process the fragment lfd by reading the file
 	 */
-	public void add(PanoplyLogFragmentDescriptor lfd) {
+	public void add(PanoplyLogFragmentDescriptor lfd) 
+		throws ParseFragmentException{
 		if (lfd == null)
 			return;
 		// get the coressponding fragment file
 		File logFile = TraceLogger.getFile2Read(lfd.dirName, lfd.fileName,
 				false);
-		if (logFile == null)
-			return; 
+		if (logFile == null){
+			throw new ParseFragmentException("Parse error at " + lfd.dirName + "  " + lfd.fileName);
+		}
 		
 		// parse the fragment files
 		
 		if (!PanoplyFileLogger.parseFile(logFile, 0, this, lfd, -1)) {
-			System.out.println("Parsing error " + logFile);
+			throw new ParseFragmentException("Parse error at " + lfd.dirName + "  " + lfd.fileName);
 		}
 	}
 	

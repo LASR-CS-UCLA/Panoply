@@ -41,6 +41,7 @@ import panoply.apps.analyzer.GUI.panel.EventManipulationPanel;
 import panoply.apps.analyzer.GUI.panel.treepanel.TreePanelNodeSelectionListener;
 import panoply.apps.analyzer.log.PanoplyLogDescriptorList;
 import panoply.apps.analyzer.log.processor.PanoplyLogProcessor;
+import panoply.apps.analyzer.log.processor.ParseFragmentException;
 
 import panoply.event.*;
 import panoply.network.*;
@@ -278,7 +279,11 @@ public class AnalyzerViewer extends JFrame {
 		
 		selectedLogDescriptorList = desList;
 		logProcessor = new PanoplyLogProcessor();
-		logProcessor.importLog(desList);
+		try{
+			logProcessor.importLog(desList);
+		} catch (ParseFragmentException e){
+			JOptionPane.showMessageDialog(this, e.getMessage());
+		}
 		
 		// update the tree listing the log files to be analyzed	
 		// infoTabbedPane.update(logProcessor);
