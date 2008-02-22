@@ -24,6 +24,7 @@ relation(R) :-
 
 requestable(possess).
 requestable(action).
+requestable(memberIn).
 %requestable(member).
 requestable(location).
 requestable(Pred) :-
