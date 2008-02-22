@@ -171,6 +171,24 @@ public class UIComponent {
 		if (labelUIObject instanceof JLabel) ((JLabel) labelUIObject).setText(txt);
 	}
 	
+	public void getAllLeafComponentLabels(Vector<String>labellst){
+		if (getSubComponentCount()==0){
+			if (defaultLongUIDisplayName!=null) labellst.add(defaultLongUIDisplayName);
+			else if ((componentID!=null) && (componentID.UIDisplayName!=null))
+				labellst.add(componentID.UIDisplayName);
+		} else{
+			for (int i=0;i<getSubComponentCount(); i++){
+				getSubComponent(i).getAllLeafComponentLabels(labellst);
+			}
+		}
+	}
+	
+	public Vector<String> getAllLeafComponentLabels(){
+		Vector<String> labellst = new Vector<String>();
+		getAllLeafComponentLabels(labellst);
+		return labellst;
+	}
+	
 	public UIComponent createUIComponent(Class labelclass, Class valueclass)
 		throws InstantiationException, IllegalAccessException{
 		UIComponent uicomp = new UIComponent(componentID);

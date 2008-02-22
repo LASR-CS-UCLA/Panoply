@@ -47,7 +47,7 @@ public class AnalyzerObjectHelper {
 		UIComponent comp = new UIComponent(UI_ID_ANA_OBJ);		
 		comp.addSubComponent(new UIComponent(UI_ID_ANA_OBJ_ID, labelclass, valueclass));
 		comp.addSubComponent(new UIComponent(UI_ID_ANA_OBJ_TYPE, labelclass, valueclass));	
-		comp.addSubComponent(new UIComponent(UI_ID_ANA_OBJ_ATTR, labelclass, valueclass));		
+		// comp.addSubComponent(new UIComponent(UI_ID_ANA_OBJ_ATTR, labelclass, valueclass));		
 		return comp;
 	}	
 
