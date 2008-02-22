@@ -40,23 +40,31 @@ public class AnalyzerEventMask implements Serializable{
 	int includePreCond;
 	int includePostCond;
 	
-	AnalyzerEvent subMatchEvent;
+	UIComponent maskDataComponent = null;
 	
+	// AnalyzerEvent subMatchEvent;
+	
+	/*
 	int[] componentIndices;
 	String[] componentValues;
+	*/
 	
 	public AnalyzerEventMask(){
 		reset();
-	} 
+	}
 	
 	public void reset(){
+		maskDataComponent = null;
+		/*
 		componentIndices = null;
 		componentValues = null;
 		subMatchEvent = new AnalyzerEvent();
+		*/
 		includePreCond = OPTION_NOT_CARE;	// default		
 		includePostCond = OPTION_NOT_CARE;	// default
 	}
 	
+	/*
 	public int[] getComponentIndices(){
 		return componentIndices;
 	}
@@ -64,31 +72,105 @@ public class AnalyzerEventMask implements Serializable{
 	public String[] getComponentValues(){
 		return componentValues;
 	}
+	*/
 	
 	public void setToMatchAll(){
-		componentIndices = null;
-		componentValues = null;
+		// componentIndices = null;
+		// componentValues = null;
 		includePreCond = OPTION_NOT_CARE;			
 		includePostCond = OPTION_NOT_CARE;	
+	} 
+	
+	public UIComponent getMaskDataComponent(){
+		return maskDataComponent;
+	}
+	
+	public void setMaskDataComponent(UIComponent newmask){
+		maskDataComponent = newmask;
+	}
+	
+	public static boolean isDuplicateMask(UIComponent mask1, UIComponent mask2){
+		if ((mask1==null) && (mask2==null)) return true;
+		if ((mask1==null) || (mask2==null)) return false;
+		if (mask1.getRawValue()!=null){
+			if (!mask1.getRawValue().equals(mask2.getRawValue())) return false;
+		} else if (mask2.getRawValue()!=null) return false;
+		
+		if (mask1.getSubComponentCount()!=mask2.getSubComponentCount()) return false;
+
+		for (int i=0; i<mask1.getSubComponentCount(); i++){
+			UIComponent mask1sub = mask1.getSubComponent(i);
+			UIComponent mask2sub = mask2.findSubComponent(mask1sub.getComponentID());
+			if (mask2sub==null) return false;
+			if (!isDuplicateMask(mask1sub, mask2sub)) return false;
+		}		
+		return true;
+	}
+	
+	public static boolean isDuplicate(AnalyzerEventMask mask1, AnalyzerEventMask mask2){
+		if ((mask1==null) && (mask2==null)) return true;
+		if ((mask1==null) || (mask2==null)) return false;
+		return isDuplicateMask(mask1.maskDataComponent, mask2.maskDataComponent);
+	}
+	
+	public static boolean isMatchedMask(UIComponent datacomp, UIComponent maskcomp){
+		if ((maskcomp==null) || (datacomp==null)) return false;
+		if (maskcomp.getRawValue()!=null){
+			if (!maskcomp.getRawValue().equals(datacomp.getRawValue())) return false;
+		}
+
+		for (int i=0; i<maskcomp.getSubComponentCount(); i++){
+			UIComponent masksubcomp = maskcomp.getSubComponent(i);
+			UIComponent datasubcomp = datacomp.findSubComponent(masksubcomp.getComponentID());
+			if (datasubcomp==null) return false;
+			if (!isMatchedMask(datasubcomp, masksubcomp)) return false;
+		}
+		return true;
 	}
 	
 	public boolean isMatched(AnalyzerEvent event){
+		if (event==null) return false;		
+		
 		if ((includePreCond==OPTION_YES)  && !event.isContainedAnyDirectPreCondEvent()) return false;
 		if ((includePreCond==OPTION_NO)  && event.isContainedAnyDirectPreCondEvent()) return false;
 		
 		if ((includePostCond==OPTION_YES)  && !event.isContainedAnyDirectPostCondEvent()) return false;
 		if ((includePostCond==OPTION_NO)  && event.isContainedAnyDirectPostCondEvent()) return false;
 				
-		if ((componentIndices==null) || (componentValues==null)) return true;
-		
-		String[] values = event.getComponentValues(componentIndices);
-		
-		for (int i=0; i<componentValues.length; i++){
-			if ((componentValues[i]==null) || componentValues[i].isEmpty()) continue;
-			if (!componentValues[i].equals(values[i])) return false;
+		UIComponent othereventcomponent = event.getBriefDynamicDataComponent();
+		return (isMatchedMask(othereventcomponent, maskDataComponent));
+	}
+	
+	public static boolean isMatchedMask(DefAnalyzerEvent defanaevent, UIComponent maskcomp){
+		if ((maskcomp==null) && (defanaevent==null)) return true;
+		if ((maskcomp==null) || (defanaevent==null)) return false;
+		if (maskcomp.getRawValue()!=null){
+			String paramname = maskcomp.getDefaultLongUIDisplayName();
+			if (paramname==null) paramname = maskcomp.getComponentID().getUIDisplayName();
+			if (paramname==null){
+				Thread.dumpStack();
+				System.out.println("ERROR: invalid param name (null)");
+				System.exit(0);
+			}
+			
+	    	Parameter param = XMIImporter.getParameter(defanaevent, paramname);
+	    	if (param==null){
+				System.out.println("ERROR: can't find a match paramname in the DefAnalyzerEvent " + paramname);
+	    		return false;	    	
+	    	}
+    		Expression paramvalueexp = param.getDefaultValue(); 
+    		if (paramvalueexp==null) return false;
+    		String paramvaluestr = paramvalueexp.getBody();
+    		if (paramvaluestr==null) return false;    		
+    		paramvaluestr = paramvaluestr.trim();
+    		if (!maskcomp.getRawValue().equals(paramvaluestr)) return false;
 		}
-		
-		return subMatchEvent.subMatch (event);
+
+		for (int i=0; i<maskcomp.getSubComponentCount(); i++){
+			UIComponent masksubcomp = maskcomp.getSubComponent(i);
+			if (!isMatchedMask(defanaevent, masksubcomp)) return false;
+		}
+		return true;
 	}
 	
 	/**
@@ -100,26 +182,7 @@ public class AnalyzerEventMask implements Serializable{
 	 * 
 	 */
 	public boolean isMatched(DefAnalyzerEvent defanaevent){
-		if (defanaevent==null) return false;
-		if ((componentIndices==null) || (componentValues==null)) return true;
-		
-		for (int i=0; i<componentValues.length; i++){
-			// check if the mask specify any value for this component
-			if ((componentValues[i]==null) || componentValues[i].isEmpty()) continue;
-			// find the corresponding param name for this component
-	    	String paramname = AnalyzerEvent.getComponentName(componentIndices[i]);
-
-	    	// get the param value from the protocol definition and compare
-	    	Parameter param = XMIImporter.getParameter(defanaevent, paramname);
-	    	if (param==null) return false;	    	
-    		Expression paramvalueexp = param.getDefaultValue(); 
-    		if (paramvalueexp==null) return false;
-    		String paramvaluestr = paramvalueexp.getBody();
-    		if (paramvaluestr==null) return false;    		
-    		paramvaluestr = paramvaluestr.trim();
-    		if (!componentValues[i].equals(paramvaluestr)) return false;    		
-		}
-		return true;
+		return isMatchedMask(defanaevent, maskDataComponent);
 	}
 	
 	/**
@@ -189,6 +252,7 @@ public class AnalyzerEventMask implements Serializable{
 		includePostCond = newstatus;
 	}
 	
+	/*
 	public void setMask(int[] compidxs, String[] compvals){
 		componentIndices = compidxs;
 		componentValues = compvals;
@@ -200,4 +264,5 @@ public class AnalyzerEventMask implements Serializable{
 		// System.out.println(compindices);
 		System.out.println(subMatchEvent.toLogString());
 	}
+	*/
 }

@@ -1,15 +1,15 @@
 package analyzer.utils;
 
 public class ComponentIndices {
-	int index;
+	Object componentID;		// predefined constant in AnalyzerEvent
 	Object value = null;
 	
 	public ComponentIndices (int idx, Object val){
-		index = idx;
+		//index = idx;
 		value = val;
 	}
 	public ComponentIndices (int idx){
-		index = idx;
+		//index = idx;
 	}
 	
 	public void setValue(Object val){
@@ -27,7 +27,9 @@ public class ComponentIndices {
 	/**
 	 * @return the index of this component
 	 */
+	/*
 	public int getIndex(){
-		return index;
+		// return index;
 	}
+	*/
 }

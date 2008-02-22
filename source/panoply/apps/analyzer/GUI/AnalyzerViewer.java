@@ -358,6 +358,9 @@ public class AnalyzerViewer extends JFrame {
 					eventmask, 
 					sortOption,
 					eventSelectionListener);
+		
+		// eventmask.getMaskDataComponent().print();
+		
 		eventListInternalFrame.setLocation(firstX, firstY);
 		addUserInternalFrame(eventListInternalFrame);
 	}
@@ -365,6 +368,7 @@ public class AnalyzerViewer extends JFrame {
 	public void whyNotEvent(AnalyzerEventMask eventmask){
 		Collection<StateMachine> statemachinediagramlst = 
 			xmiImporter.getAllStateMachineDiagrams(xmiModelCollection);
+		eventmask.getMaskDataComponent().print();
 		Collection<Transition> alltransitionlist = xmiImporter.getAllTransitions(statemachinediagramlst);
 		Vector<Transition> matchedtransition = logProcessor.findTransition(alltransitionlist, eventmask);
 		if (matchedtransition==null){

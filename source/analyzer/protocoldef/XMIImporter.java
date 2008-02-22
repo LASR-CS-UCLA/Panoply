@@ -621,6 +621,7 @@ public class XMIImporter {
 	/**
 	 * @return the values (as String) of all components of the events 
 	 */
+    /*
 	public static String[] getComponentValues(DefAnalyzerEvent defanaevt, int[] componentidxs){	
 		String[] result = new String[componentidxs.length];
 		for (int i=0; i<componentidxs.length; i++){
@@ -629,11 +630,13 @@ public class XMIImporter {
 		
 		return result;
 	}
+	*/
 	
 	/**
 	 * @param componentidx
 	 * @return the value of the component corresponding to the index
 	 */
+    /*
 	public static String getComponentValue(DefAnalyzerEvent defanaevt, int componentidx){
 		Parameter param = XMIImporter.getParameter(
 				defanaevt, 
@@ -643,4 +646,5 @@ public class XMIImporter {
 		if (exp==null) return "";
 		else return exp.getBody();
 	}
+	*/
 }

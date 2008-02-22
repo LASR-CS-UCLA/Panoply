@@ -12,12 +12,17 @@ import analyzer.object.AnalyzerPreConditionWrapperObject;
 import analyzer.utils.ComponentIndices;
 
 public class SearchEventDetailPanel extends EventDetailPanel implements ActionListener {
+	/**
+	 * 
+	 */
+	private static final long serialVersionUID = -8449885045965243223L;
+
 	JComponent parentDialog = null;
 	
 	JButton addConditionButton=null;
 
 	// list contained all precondition objects of the event to be searched for
-	Vector<ComponentIndices> preconditionComponentList = new Vector<ComponentIndices>();
+	Vector<UIComponent> preconditionUIComponentList = new Vector<UIComponent>();
 	
 	public SearchEventDetailPanel(int width, int height){
 		super();
@@ -44,28 +49,45 @@ public class SearchEventDetailPanel extends EventDetailPanel implements ActionLi
 		parentDialog = parentdialog;
 	}
 	
-	public Vector<ComponentIndices> getPreConditionComponentList(){
-		return preconditionComponentList;
+	public Vector<UIComponent> getPreconditionUIComponentList(){
+		return preconditionUIComponentList;
 	}
 	
 	/**
 	 * Add a contraint to the precondition object list to the search
 	 * 
 	 */
-	public void addPreCondition(){
+	public void addAPreConditionUIComponent(){
 		try {
-			// get the component list of a precondition object
-			Vector<ComponentIndices> compindices = AnalyzerPreConditionWrapperObject.getComponentIndices(JTextField.class);
-			// create the precondition component
-			ComponentIndices comp = new ComponentIndices(AnalyzerEvent.PRECONDITION_COMPONENT_IDX, compindices);
-			preconditionComponentList.add(comp);
-			updateFromDynamicComponent(compindices);
+			UIComponent preCondUIComp = AnalyzerPreConditionWrapperObject.getLongStaticUIComponent(
+					JLabel.class,
+					JTextField.class);
+			preconditionUIComponentList.add(preCondUIComp);
+			addUIComponent(preCondUIComp);
 			parentDialog.updateUI();
 		} catch (Exception exp){
 			System.out.println(exp);
 		}
 	}
 	
+	/**
+	 * Add a contraint to the precondition object list to the search
+	 * 
+	 */
+	public void removeAllPreConditionUIComponents(){
+		for (int i=0; i<preconditionUIComponentList.size(); i++){
+			removeUIComponent(preconditionUIComponentList.get(i));
+		}
+		preconditionUIComponentList.removeAllElements();
+	}
+	
+	public void reset(){
+		resetEventUIComponent(eventUIComponent);
+		removeAllPreConditionUIComponents();
+		parentDialog.updateUI();
+	}
+	
+	/*
 	public void updateFromDynamicComponent(Vector<ComponentIndices> comps){
 		if (comps==null) return;
 		for (int i=0; i<comps.size(); i++){
@@ -98,18 +120,12 @@ public class SearchEventDetailPanel extends EventDetailPanel implements ActionLi
 			} // else
 		} // for
 	}
+	*/
 	
 	public void actionPerformed(ActionEvent e) {
 		// TODO Auto-generated method stub
 		if (Constant.ADD_PRE_COND_CMD.equals(e.getActionCommand())){
-			addPreCondition();			
+			addAPreConditionUIComponent();			
 		}
-	}
-	
-	public void reset(){
-		resetEventDetail();
-		removeDynamic();
-		preconditionComponentList.removeAllElements();
-		parentDialog.updateUI();
 	}
 }

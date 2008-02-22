@@ -4,6 +4,8 @@ import javax.swing.*;
 import java.util.*;
 import java.awt.*;
 
+import analyzer.LogUIComponent;
+import analyzer.UIComponent;
 import analyzer.event.*;
 
 /**
@@ -11,14 +13,17 @@ import analyzer.event.*;
  *
  */
 public class EventDetailPanel extends JPanel{
-	public int[] eventComponentIndices;
-	public JLabel[] eventTagLabels;
-	public JTextField []eventFields;
+	/**
+	 * 
+	 */
+	private static final long serialVersionUID = -2484526287088981196L;
 	
+	public UIComponent eventUIComponent = null;
+	// public JLabel[] eventTagLabels;
+	// public JTextField []eventFields;	
 	
-	Vector<JLabel> dynLabels = new Vector<JLabel>();
-	Vector<JTextField> dynFields = new Vector<JTextField>();
-	
+	// Vector<JLabel> dynLabels = new Vector<JLabel>();
+	// Vector<JTextField> dynFields = new Vector<JTextField>();	
 		
 	public EventDetailPanel(){	    
         GridBagLayout gridbag = new GridBagLayout();
@@ -26,12 +31,22 @@ public class EventDetailPanel extends JPanel{
         setFont(new Font("SansSerif", Font.PLAIN, 14));
         setLayout(gridbag);
         
-        eventComponentIndices = AnalyzerEvent.getGUIComponentIndices();
+        try {
+        	eventUIComponent = AnalyzerEvent.getBriefStaticUIComponent(JLabel.class, JTextField.class);
+	        addUIComponent(eventUIComponent);
+		} catch (InstantiationException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} catch (IllegalAccessException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
         
-        eventTagLabels = new JLabel[eventComponentIndices.length];
-        eventFields = new JTextField[eventComponentIndices.length];
-        for (int i=0; i<eventComponentIndices.length; i++){
-        	String name = AnalyzerEvent.getComponentName(eventComponentIndices[i]);
+        /*
+        eventTagLabels = new JLabel[eventComponentIDList.length];
+        eventFields = new JTextField[eventComponentIDList.length];
+        for (int i=0; i<eventComponentIDList.length; i++){
+        	String name = AnalyzerEventComponent.UI_DISPLAY_NAME.get(eventComponentIDList[i]);
         	eventTagLabels[i] = new JLabel(name + " : ");
         	eventTagLabels[i].setName(name);
         	c.anchor = GridBagConstraints.EAST;
@@ -45,9 +60,96 @@ public class EventDetailPanel extends JPanel{
         	c.fill = GridBagConstraints.HORIZONTAL;
         	c.weightx = 1.0;
         	add(eventFields[i], c);
-        }        
+        }
+        */        
 	}
 	
+	public UIComponent getEventUIComponent(){
+		return eventUIComponent;
+	}
+	
+	/**
+	 * Update the GUI components to display the newly selected event info
+	 * 
+	 * @param anaevent:		newly selected event
+	 */
+	public void setEventUIComponent(UIComponent comp){
+		if (comp==null) return;
+		removeUIComponent(eventUIComponent);
+		eventUIComponent = comp;
+		addUIComponent(eventUIComponent);
+		updateUI();
+	}
+	
+	/**
+	 * Add UIComponent to Panel
+	 * @param uiComponent
+	 */
+	public void addUIComponent(UIComponent uiComponent){      
+		if (uiComponent==null) return;
+		LogUIComponent componentid = uiComponent.getComponentID();
+		if (componentid==null) return;
+		String labelstr = componentid.getUIDisplayName();
+		if ((labelstr!=null) && (uiComponent.getLabelUIObject()!=null)){
+	        GridBagConstraints c = new GridBagConstraints();
+	        uiComponent.setTextForLabelUIObject(labelstr + " : ");
+        	if (uiComponent.getValueUIObject()==null){
+        		c.anchor = GridBagConstraints.WEST;
+            	c.gridwidth = GridBagConstraints.REMAINDER; 	//next-to-last
+        		add((Component) uiComponent.getLabelUIObject(), c);
+        	} else{
+            	c.anchor = GridBagConstraints.EAST;
+            	c.gridwidth = GridBagConstraints.RELATIVE; 	//next-to-last
+            	c.fill = GridBagConstraints.NONE;      		//reset to default
+            	c.weightx = 0.0;                       		//reset to default
+        		add((Component) uiComponent.getLabelUIObject(), c);
+	        	c.gridwidth = GridBagConstraints.REMAINDER;  //end row
+	        	c.fill = GridBagConstraints.HORIZONTAL;
+	        	c.weightx = 1.0;
+	        	add((Component) uiComponent.getValueUIObject(), c);
+        	}
+        }
+		
+		for (int i=0; i<uiComponent.getSubComponentCount(); i++){
+			addUIComponent(uiComponent.getSubComponent(i));
+		}
+	}
+	
+	/**
+	 * Add UIComponent to Panel
+	 * @param uiComponent
+	 */
+	public void removeUIComponent(UIComponent uiComponent){      
+		if (uiComponent==null) return;
+		// LogUIComponent componentid = uiComponent.getComponentID();
+		// if (componentid==null) return;
+		
+        Component label = (Component) uiComponent.getLabelUIObject();
+        if (label!=null) remove(label);
+        Component value = (Component) uiComponent.getValueUIObject();
+        if (value!=null) remove(value);
+        for (int i=0; i<uiComponent.getSubComponentCount(); i++){
+    		removeUIComponent(uiComponent.getSubComponent(i));
+    	}
+	}
+	
+	public void resetEventUIComponent(UIComponent uiComponent){    
+		if (uiComponent==null) return;     
+		uiComponent.setTextForValueUIObject("");
+		for (int i=0; i<uiComponent.getSubComponentCount(); i++){
+			resetEventUIComponent(uiComponent.getSubComponent(i));
+    	}
+	}
+	
+	public void setComponentEditable(UIComponent uiComponent, boolean flag){
+		if (uiComponent==null) return;
+		uiComponent.setValueUIObjectEditable(flag);
+		for (int i=0; i<uiComponent.getSubComponentCount(); i++){
+			setComponentEditable(uiComponent.getSubComponent(i), flag);
+    	}		
+	}
+	
+	/*
 	public int[] getEventComponentIndices(){
 		return eventComponentIndices;
 	}
@@ -85,4 +187,5 @@ public class EventDetailPanel extends JPanel{
 		dynLabels.removeAllElements();
 		dynFields.removeAllElements();
 	}
+	*/
 }

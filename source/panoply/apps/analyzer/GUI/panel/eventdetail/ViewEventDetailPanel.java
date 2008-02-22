@@ -1,5 +1,6 @@
 package panoply.apps.analyzer.GUI.panel.eventdetail;
 
+import java.awt.Component;
 import java.awt.GridBagConstraints;
 import java.awt.event.*;
 import java.util.*;
@@ -27,14 +28,36 @@ public class ViewEventDetailPanel extends EventDetailPanel implements MouseListe
 	                                    BorderFactory.createTitledBorder("Event Detail"),	                                    BorderFactory.createEmptyBorder(5,5,5,5)),
 	                                    getBorder()));
 	    */
-        for (int i=0; i<eventFields.length; i++){
-        	eventFields[i].setEditable(false);
-        	// eventFields[i].addMouseListener(this);
-        }
-
-        for (int i=0; i<eventTagLabels.length; i++){
-        	eventTagLabels[i].addMouseListener(this);
-        }
+		setComponentEditable(eventUIComponent, false);
+		revalidate();
+		addMouseListener(eventUIComponent);
+	}
+	
+	public void reset(){
+		removeUIComponent(eventUIComponent);
+        
+        try {
+        	eventUIComponent = AnalyzerEvent.getBriefStaticUIComponent(JLabel.class, JTextField.class);
+	        addUIComponent(eventUIComponent);
+			setComponentEditable(eventUIComponent, false);
+		} catch (InstantiationException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} catch (IllegalAccessException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+		revalidate();		
+	}
+	
+	public void addMouseListener(UIComponent uiComponent){
+		if (uiComponent==null) return;
+		if (uiComponent.getLabelUIObject()!=null){
+			((Component) uiComponent.getLabelUIObject()).addMouseListener(this);
+		}
+		for (int i=0; i<uiComponent.getSubComponentCount(); i++){
+			addMouseListener(uiComponent.getSubComponent(i));
+		}
 	}
 	
 	/**
@@ -44,14 +67,19 @@ public class ViewEventDetailPanel extends EventDetailPanel implements MouseListe
 	 */
 	public void newEventSelected(AnalyzerEvent anaevent){
 		if (anaevent==null) return;
-		String[] values = anaevent.getComponentValues(eventComponentIndices);
-		for (int i=0; i<eventFields.length; i++){
-			if (values[i]!=null) eventFields[i].setText(values[i]);
-			else eventFields[i].setText("");
+		removeUIComponent(eventUIComponent);
+		try {
+			eventUIComponent = anaevent.getBriefDynamicDataComponent().createUIComponent(
+					JLabel.class, JTextField.class);
+		} catch (InstantiationException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} catch (IllegalAccessException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
 		}
-		
-		removeDynamic();		
-		updateFromDynamicComponent(anaevent.getDynamicComponents());
+		addUIComponent(eventUIComponent);
+		setComponentEditable(eventUIComponent, false);
 		updateUI();
 	}
 	
@@ -63,52 +91,26 @@ public class ViewEventDetailPanel extends EventDetailPanel implements MouseListe
 	public void newTransitionSelected(Transition transition){
 		if (transition==null) return;
 		DefAnalyzerEvent defanaevt = XMIImporter.getDefAnalyzerEvent(transition);
-		String[] values = XMIImporter.getComponentValues(defanaevt, eventComponentIndices);
-		
-		for (int i=0; i<eventFields.length; i++){
-			if (values[i]!=null) eventFields[i].setText(values[i]);
-			else eventFields[i].setText("");
+		if (defanaevt==null) return;
+		removeUIComponent(eventUIComponent);
+		try {
+			eventUIComponent = DefAnalyzerEventHelper.getBriefDynamicDataComponent(defanaevt).createUIComponent(
+					JLabel.class, JTextField.class);
+		} catch (InstantiationException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} catch (IllegalAccessException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
 		}
-		
-		removeDynamic();
+		addUIComponent(eventUIComponent);
+		setComponentEditable(eventUIComponent, false);
 		updateUI();
 	}
 	
-	public void updateFromDynamicComponent(Vector<ComponentIndices> comps){
-		if (comps==null) return;
-		for (int i=0; i<comps.size(); i++){
-			ComponentIndices comp = comps.get(i);
-			if (comp==null) continue;
-			Object val = comp.getValue();
-			if (val==null) return;
-			if (val instanceof Vector){
-				updateFromDynamicComponent((Vector<ComponentIndices>) val);	// recursively
-			} else {
-		        GridBagConstraints c = new GridBagConstraints();
-				String[] pairnamevalue = (String[]) val;
-				JLabel label = new JLabel(pairnamevalue[0] + " : ");
-				label.setName(pairnamevalue[0]);
-	        	c.anchor = GridBagConstraints.EAST;
-	        	c.gridwidth = GridBagConstraints.RELATIVE; //next-to-last
-	        	c.fill = GridBagConstraints.NONE;      //reset to default
-	        	c.weightx = 0.0;                       //reset to default
-	        	add(label, c);
-				dynLabels.add(label);
-				
-				JTextField tfield = new JTextField(10);
-	        	c.gridwidth = GridBagConstraints.REMAINDER;     //end row
-	        	c.fill = GridBagConstraints.HORIZONTAL;
-	        	c.weightx = 1.0;
-	        	tfield.setText(pairnamevalue[1]);
-	        	add(tfield, c);
-	        	dynFields.add(tfield);
-	        	// System.out.println(pairnamevalue[0] + "---" + pairnamevalue[1]);
-			} // else
-		} // for
-	}
-
 	public void mouseClicked(MouseEvent e) {
 		// TODO Auto-generated method stub
+		/*
 		if (e.getClickCount()==2) {
 			for (int i=0; i<eventTagLabels.length; i++){
 				if (e.getSource()==eventTagLabels[i]) {					
@@ -117,7 +119,7 @@ public class ViewEventDetailPanel extends EventDetailPanel implements MouseListe
 				} // find the corresponding JLabel being double clicked
 			}
 		} // double clicked
-		
+		*/
 	}
 
 	public void mouseEntered(MouseEvent e) {

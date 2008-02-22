@@ -147,7 +147,7 @@ public class EventManipulationInternalFrame extends JInternalFrame{
 		enableEventMenu(false);
 		enableProtocolMenu(false);
 		cloneWindow.setEnabled(false);
-		viewEventDetailPanel.resetEventDetail();
+		viewEventDetailPanel.reset();
 	}
 
 	/**

@@ -378,6 +378,8 @@ public class PanoplyLogProcessor extends LogProcessor {
 			int sortOption){
 		if (logDescriptorList == null) return null;
 		
+		// mask.getMaskDataComponent().print();
+		
 		Vector<AnalyzerEvent> matchedEventList = new Vector<AnalyzerEvent>();
 		
 		for (int i = 0; i < logDescriptorList.size(); i++) {
@@ -1027,31 +1029,38 @@ public class PanoplyLogProcessor extends LogProcessor {
 	 * @return			: 		true if the same 
 	 */
 	public static boolean compareEventParamsBetweenExecAndDef(
-			AnalyzerEvent anaevent, Transition transition){
-		if ((anaevent == null) || (transition==null)) return false;
+			AnalyzerEvent anaevent, Transition masktransition){
+		if ((anaevent == null) || (masktransition==null)) return false;
+		UIComponent anaeventcomp = anaevent.getBriefDynamicDataComponent();
 		
 		// extract the defAnalyzerEvent from the transition
-		DefAnalyzerEvent defanaevent = XMIImporter.getDefAnalyzerEvent(transition);
-		if (defanaevent==null) return false;
+		DefAnalyzerEvent maskdefanaevent = XMIImporter.getDefAnalyzerEvent(masktransition);
+		if (maskdefanaevent==null) return false;
 		// extract all the parameters
-		List<Parameter> paramList = defanaevent.getParameter();
+		List<Parameter> maskparamList = maskdefanaevent.getParameter();
 		
-		Iterator iterator = paramList.iterator();
+		Iterator iterator = maskparamList.iterator();
     	while (iterator.hasNext()) {
-    		Parameter param = (Parameter) iterator.next();
-    		String paramname = param.getName();
+    		Parameter maskparam = (Parameter) iterator.next();
+    		String maskparamname = maskparam.getName();
     		
     		// ignore param PROTOTYPE_ID_PARAM, used for GUI purpose only
-    		if (paramname.equals(PROTOTYPE_ID_PARAM)) continue;	
+    		if (maskparamname.equals(PROTOTYPE_ID_PARAM)) continue;	
     		
-    		Expression paramvalueexp = param.getDefaultValue(); 
+    		Expression paramvalueexp = maskparam.getDefaultValue(); 
     		if (paramvalueexp!=null){
     			String paramvaluestr = paramvalueexp.getBody();
     			if (paramvaluestr!=null){
     				paramvaluestr = paramvaluestr.trim();
     				if (paramvaluestr.length()==0) continue;
-    				String componentvalue = anaevent.getComponentValueByName(paramname);
-    				if (!paramvaluestr.equals(componentvalue)) return false;
+    				
+    				UIComponent matchedcomponent = anaeventcomp.findSubComponentByLongUIName(maskparamname);
+    				if (matchedcomponent==null){
+    					// System.out.println("WARNING: can't find paramname in the anaevent " + maskparamname);
+    					// Thread.dumpStack();
+    					return false;
+    				}
+    				if (!paramvaluestr.equals(matchedcomponent.getRawValue())) return false;
     			}
     		}
     	}

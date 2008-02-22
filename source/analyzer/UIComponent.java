@@ -1,0 +1,211 @@
+package analyzer;
+
+import java.util.Vector;
+
+import javax.swing.JLabel;
+import javax.swing.JTextField;
+
+/**
+ * @author Nam Nguyen
+ *
+ * To be renamed to ComponentInstance
+ */
+public class UIComponent {
+	LogUIComponent componentID = null;			// predefined constant in AnalyzerEvent
+	String defaultLongUIDisplayName = null;
+	String rawValue = null;						// value as String type
+	Object valueUIObject = null;				// UI object for the value of the component (JTextfield)
+	Object labelUIObject = null;				// UI Object for the label of the component (JLabel)
+	
+	Vector<UIComponent> subComponentList = new Vector<UIComponent>();
+	
+	public UIComponent(LogUIComponent componentid){
+		componentID = componentid;
+	}
+	
+	public UIComponent(LogUIComponent componentid, String  rawvalue){
+		componentID = componentid;
+		rawValue = rawvalue;
+	}
+	
+	public UIComponent(LogUIComponent componentid, Class labelclass, Class valueclass)
+		throws InstantiationException, IllegalAccessException{
+		componentID = componentid;
+		if (labelclass!=null) labelUIObject = labelclass.newInstance();
+		if (valueclass!=null) valueUIObject = valueclass.newInstance();
+	} 
+	
+	/**
+	 * @return the index of this component
+	 */
+	public LogUIComponent getComponentID(){
+		return componentID;
+	}
+	
+	public String getDefaultLongUIDisplayName(){
+		return defaultLongUIDisplayName;
+	}
+	
+	public String getRawValue(){
+		return rawValue;
+	}
+	
+	public void setRawValue(String newrawvalue){
+		rawValue = newrawvalue;
+	}
+	
+	public Object getLabelUIObject(){
+		return labelUIObject;
+	}
+	
+	public Object getValueUIObject(){
+		return valueUIObject;
+	}
+
+	/**
+	 * @param subcomponent: not NULL
+	 */
+	public void addSubComponent(UIComponent subcomponent){
+		if (subcomponent==null) return;
+		subComponentList.add(subcomponent);
+		if ((subcomponent.defaultLongUIDisplayName==null) &&
+				(subcomponent.componentID!=null) && 
+				(subcomponent.componentID.UIDisplayName!=null)){
+			// subcomponent's long name is not set yet (usually this is the case)
+			// then set it now
+			if (defaultLongUIDisplayName==null){
+				// the parent doesn't have any long UI display name, so we use
+				// the parent component ID
+				if ((componentID!=null) && (componentID.UIDisplayName!=null)){
+					// the parent component ID name is not null
+					StringBuffer sb = new StringBuffer(componentID.UIDisplayName);
+					sb.append(" ");
+					sb.append(subcomponent.componentID.UIDisplayName);
+					subcomponent.defaultLongUIDisplayName = sb.toString();
+				} else{
+					// if the parent component ID name is null
+					// so the long name of the subcomponent is same as the subcomponent's ID name
+					subcomponent.defaultLongUIDisplayName = subcomponent.componentID.UIDisplayName;
+				}
+			} else{
+				// the parent has a long UI display name, so we use it
+				StringBuffer sb = new StringBuffer(defaultLongUIDisplayName);
+				sb.append(" ");
+				sb.append(subcomponent.componentID.UIDisplayName);
+				subcomponent.defaultLongUIDisplayName = sb.toString();				
+			}
+		}	// if subcomponent's long name not set yet 
+	}
+	
+	public int getSubComponentCount(){
+		return subComponentList.size();
+	}
+	
+	public UIComponent getSubComponent(int index){
+		return subComponentList.get(index);
+	}
+	
+	public UIComponent findSubComponent(LogUIComponent compID){
+		for (int i=0; i<subComponentList.size(); i++){
+			if (subComponentList.get(i).componentID==compID) return subComponentList.get(i);
+		}
+		return null;
+	}
+	
+	public UIComponent findSubComponentByLongUIName(String longname){
+		if (longname==null) return null;
+		if (longname.equals(defaultLongUIDisplayName)) return this;
+		if (longname.equals(componentID.UIDisplayName)) return this;
+		
+		for (int i=0; i<subComponentList.size(); i++){
+			UIComponent result = getSubComponent(i).findSubComponentByLongUIName(longname);
+			if (result!=null) return result;
+		}
+		return null;
+	}
+	
+	/**
+	 * Get text string from the UI Object, right now only for JTextField
+	 * @return
+	 */
+	public String getTextFromValueUIObject(){
+		if (valueUIObject==null) return null;
+		if (valueUIObject instanceof JTextField){
+			String txt = ((JTextField) valueUIObject).getText();
+			if ((txt==null) || (txt.isEmpty())) return null;			
+			return txt;
+		}
+		return null;		
+	}
+	
+	/**
+	 * Get text string from the UI Object, right now only for JTextField
+	 * @param comp
+	 * @return
+	 */
+	public static String getTextFromValueUIObject(UIComponent comp){
+		if (comp==null) return null;
+		return comp.getTextFromValueUIObject();
+	}
+	
+	/**
+	 * Set text for a valueUIObject, right now only for JTextField
+	 * @param txt
+	 */
+	public void setTextForValueUIObject(String txt){
+		if (valueUIObject==null) return;
+		if (valueUIObject instanceof JTextField) ((JTextField) valueUIObject).setText(txt);
+	}
+	
+	public void setValueUIObjectEditable(boolean flag){
+		if (valueUIObject==null) return;
+		if (valueUIObject instanceof JTextField) ((JTextField) valueUIObject).setEditable(flag);
+	}
+	
+	/**
+	 * Set text for a labeluiobject, right now only for JLabel
+	 * @param txt
+	 */
+	public void setTextForLabelUIObject(String txt){
+		if (labelUIObject==null) return;
+		if (labelUIObject instanceof JLabel) ((JLabel) labelUIObject).setText(txt);
+	}
+	
+	public UIComponent createUIComponent(Class labelclass, Class valueclass)
+		throws InstantiationException, IllegalAccessException{
+		UIComponent uicomp = new UIComponent(componentID);
+		if (componentID.UIDisplayName!=null) uicomp.labelUIObject = labelclass.newInstance();
+		if (rawValue!=null){
+			uicomp.valueUIObject = valueclass.newInstance();
+			uicomp.setTextForValueUIObject(rawValue);
+		}
+		for (int i=0; i<getSubComponentCount(); i++){
+			uicomp.addSubComponent(getSubComponent(i).createUIComponent(labelclass, valueclass));
+		}
+		return uicomp;
+	}
+	
+	public static UIComponent createUIComponent(UIComponent datacomponent, Class labelclass, Class valueclass)
+		throws InstantiationException, IllegalAccessException{
+		if (datacomponent==null) return null;
+		return datacomponent.createUIComponent(labelclass, valueclass);
+	}
+	
+	public UIComponent createDataComponent(){
+		UIComponent datacomp = new UIComponent(componentID);
+		String value = getTextFromValueUIObject(this);
+		if (value!=null) datacomp.rawValue = value;
+		for (int i=0; i<getSubComponentCount(); i++){
+			datacomp.addSubComponent(getSubComponent(i).createDataComponent());
+		}
+		if ((datacomp.rawValue==null) && (datacomp.getSubComponentCount()==0)) return null;
+		return datacomp;
+	}
+	
+	public void print(){
+		System.out.println(componentID.UIDisplayName + " " + this.rawValue);
+		for (int i=0; i<getSubComponentCount(); i++){
+			getSubComponent(i).print();
+		}
+	}
+}

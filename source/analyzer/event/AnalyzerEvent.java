@@ -23,6 +23,7 @@ import analyzer.*;
 import analyzer.log.*;
 import analyzer.object.AnalyzerConditionWrapperObject;
 import analyzer.object.AnalyzerObject;
+import analyzer.object.AnalyzerObjectHelper;
 import analyzer.object.AnalyzerObjectState;
 import analyzer.object.AnalyzerObjectType;
 import analyzer.object.AnalyzerPostConditionWrapperObject;
@@ -33,105 +34,52 @@ import analyzer.utils.ComponentIndices;
 public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObject {
 
 	// ********************************************************************
-	// some constant
+	// * some constant
 	
 	private static final long serialVersionUID =  -5656343116826990414L;
 	public static String ModuleName = "AnalyzerEvent";
 	
 	public final static String EVENT_SEPERATOR_TOKEN = "^";
-	public final static String EVENT_TIMESTAMP_TAG = "ets";
-	public final static String EVENT_PRODUCER_TAG = "ep";
-	public final static String EVENT_PRODUCER_TYPE_TAG = "ept";
-	public final static String EVENT_PRODUCER_ATTR_TAG = "epa";
-	public final static String EVENT_SENDER_TAG = "es";
-	public final static String EVENT_SENDER_TYPE_TAG = "est";
-	public final static String EVENT_SENDER_ATTR_TAG = "esa";
-	public final static String EVENT_RECEIVER_TAG = "er";
-	public final static String EVENT_RECEIVER_TYPE_TAG = "ert";
-	public final static String EVENT_RECEIVER_ATTR_TAG = "era";
-	public final static String EVENT_FINAL_RECEIVER_TAG = "efr";
-	public final static String EVENT_FINAL_RECEIVER_TYPE_TAG = "efrt";
-	public final static String EVENT_FINAL_RECEIVER_ATTR_TAG = "efra";
-	public final static String EVENT_STATUS_TAG = "estat";
-	public final static String ANALYZER_EVENT_TYPE_TAG = "aet";
-	public final static String USER_DEF_ID_TAG = "udid";
-	public final static String EVENT_TYPE_TAG = "et";
-	public final static String EVENT_SUB_TYPE_TAG = "esubt";
-	public final static String SELF_GEN_EVENT_ID_TAG = "sgeid";
-	public final static String PRE_COND_TAG = "pre";
-	public final static String HIERACHY_PRE_COND_TAG = "preh";
-	public final static String PRE_COND_CLOSE_TAG = "/pre";
-	public final static String PRE_COND_TYPE_TAG = "pretype";
-	public final static String PRE_COND_UID_TAG = "preuid";
-	public final static String EVENT_CONTENT_TAG = "ec";
-	public final static String STATE_OPEN_TAG = "state";
-	public final static String STATE_CLOSE_TAG = "/state";
-	public final static String EVENT_STATE_SELF_ID_TAG = "essid";
-	public final static String EVENT_STATE_LOG_FILE_TAG = "eslf";
-	public final static String EVENT_STATE_BRANCH_VERSION_TAG = "esbv";
-	public final static String EVENT_PRECOND_LEN_TAG = "prelen";
-	public final static String EVENT_POSTCOND_LEN_TAG = "postlen";
-	
-	public final static String TIMESTAMP_COMPONENT_NAME = "Timestamp";	
-	public final static String ANA_EVT_TYPE_COMPONENT_NAME = "Analyzer Event Type";	
-	public final static String STATUS_COMPONENT_NAME = "Status";	
-	public final static String UID_COMPONENT_NAME= "User ID";	
-	public final static String SID_COMPONENT_NAME = "Self ID";	
-	public final static String PRODUCER_COMPONENT_NAME = "Producer";		
-	public final static String PRODUCER_TYPE_COMPONENT_NAME = "Producer Type";
-	public final static String SENDER_COMPONENT_NAME = "Sender";		
-	public final static String SENDER_TYPE_COMPONENT_NAME = "Sender Type";
-	public final static String RECEIVER_COMPONENT_NAME = "Receiver";		
-	public final static String RECEIVER_TYPE_COMPONENT_NAME = "Receiver Type";
-	public final static String FINAL_RECEIVER_COMPONENT_NAME = "Final Receiver";		
-	public final static String FINAL_RECEIVER_TYPE_COMPONENT_NAME = "Final Receiver Type";
-	public final static String PRECONDITION_COMPONENT_NAME = "Condition";
-	public final static String PRECONDITION_LEN_COMPONENT_NAME = "PreCond Length";
-	public final static String POSTCONDITION_LEN_COMPONENT_NAME = "PostCond Length";
-	public final static String DIR_NAME_COMPONENT_NAME = "Directory";
-	public final static String FILE_NAME_COMPONENT_NAME = "File";
-	
-	// index for GUI components
-	public final static int TIMESTAMP_COMPONENT_IDX = 0;	
-	public final static int ANA_EVT_TYPE_COMPONENT_IDX = 1;	
-	public final static int STATUS_COMPONENT_IDX = 2;	
-	public final static int UID_COMPONENT_IDX = 3;	
-	public final static int SID_COMPONENT_IDX = 4;	
-	public final static int PRODUCER_COMPONENT_IDX = 5;		
-	public final static int PRODUCER_TYPE_COMPONENT_IDX = 6;
-	public final static int SENDER_COMPONENT_IDX = 7;		
-	public final static int SENDER_TYPE_COMPONENT_IDX = 8;
-	public final static int RECEIVER_COMPONENT_IDX = 9;		
-	public final static int RECEIVER_TYPE_COMPONENT_IDX = 10;
-	public final static int FINAL_RECEIVER_COMPONENT_IDX = 11;		
-	public final static int FINAL_RECEIVER_TYPE_COMPONENT_IDX = 12;
-	public final static int PRECONDITION_COMPONENT_IDX = 13;
-	public final static int PRECONDITION_LEN_COMPONENT_IDX = 14;
-	public final static int POSTCONDITION_LEN_COMPONENT_IDX = 15;
-	public final static int DIR_NAME_COMPONENT_IDX = 16;
-	public final static int FILE_NAME_COMPONENT_IDX = 17;
+
+	// Component IDs for an event
+	public final static LogUIComponent UI_ID_ANA_EVENT = new LogUIComponent(null, null);
+	public final static LogUIComponent UI_ID_TIMESTAMP = new LogUIComponent("ets", "Timestamp");	
+	public final static LogUIComponent UI_ID_ANA_EVT_TYPE = new LogUIComponent("aet", "Analyzer Event Type");	
+	public final static LogUIComponent UI_ID_STATUS = new LogUIComponent("estat", "Status");	
+	public final static LogUIComponent UI_ID_UID = new LogUIComponent("udid", "User ID");	
+	public final static LogUIComponent UI_ID_SID = new LogUIComponent("sgeid", "Self ID");	
+	public final static LogUIComponent UI_ID_PRODUCER = new LogUIComponent("ep", "Producer");		
+	// public final static LogUIComponent UI_ID_PRODUCER_TYPE = new LogUIComponent("ept", "Producer Type");
+	public final static LogUIComponent UI_ID_SENDER = new LogUIComponent("es", "Sender");		
+	// public final static LogUIComponent UI_ID_SENDER_TYPE = new LogUIComponent("est", "Sender Type");
+	public final static LogUIComponent UI_ID_RECEIVER = new LogUIComponent("er", "Receiver");		
+	// public final static LogUIComponent UI_ID_RECEIVER_TYPE = new LogUIComponent("ert", "Receiver Type");
+	public final static LogUIComponent UI_ID_FINAL_RECEIVER = new LogUIComponent("efr", "Final Receiver");		
+	// public final static LogUIComponent UI_ID_FINAL_RECEIVER_TYPE = new LogUIComponent("efrt", "Final Receiver Type");
+	// public final static LogUIComponent UI_ID_PRECONDITIONLST = new LogUIComponent("prelst", "PreConditionLst");
+	public final static LogUIComponent UI_ID_PRECONDITION_LEN = new LogUIComponent("prelen", "PreCond Length");
+	public final static LogUIComponent UI_ID_POSTCONDITION_LEN = new LogUIComponent("postlen", "PostCond Length");
+	public final static LogUIComponent UI_ID_DIR_NAME = new LogUIComponent(null, "Directory");
+	public final static LogUIComponent UI_ID_FILE_NAME = new LogUIComponent(null, "File");
 	
 	// by the order of how it will be displayed in the GUI 
-	public final static int[] DEFAULT_GUI_COMPONENT_IDXS = new int[] {
-																	TIMESTAMP_COMPONENT_IDX,
-																	ANA_EVT_TYPE_COMPONENT_IDX,
-																	STATUS_COMPONENT_IDX,
-																	UID_COMPONENT_IDX,
-																	SID_COMPONENT_IDX,
-																	PRODUCER_COMPONENT_IDX,
-																	PRODUCER_TYPE_COMPONENT_IDX,
-																	SENDER_COMPONENT_IDX,
-																	SENDER_TYPE_COMPONENT_IDX,
-																	RECEIVER_COMPONENT_IDX,
-																	RECEIVER_TYPE_COMPONENT_IDX,
-																	FINAL_RECEIVER_COMPONENT_IDX,
-																	FINAL_RECEIVER_TYPE_COMPONENT_IDX,
-																	PRECONDITION_LEN_COMPONENT_IDX,
-																	POSTCONDITION_LEN_COMPONENT_IDX,
-																	DIR_NAME_COMPONENT_IDX,	
-																	FILE_NAME_COMPONENT_IDX							
-															}; 
-
+	public final static LogUIComponent[] DEFAULT_UI_ORDER = new LogUIComponent[]{
+		UI_ID_TIMESTAMP,
+		UI_ID_ANA_EVT_TYPE,
+		UI_ID_STATUS,
+		UI_ID_UID,
+		UI_ID_SID,
+		UI_ID_PRODUCER,
+		UI_ID_SENDER,
+		UI_ID_RECEIVER,
+		UI_ID_FINAL_RECEIVER,
+		FlatAnalyzerConditionWrapperList.UI_ID_LST,
+		UI_ID_PRECONDITION_LEN,
+		UI_ID_POSTCONDITION_LEN,
+		UI_ID_DIR_NAME,
+		UI_ID_FILE_NAME
+		};
+	
 	/*
 	 * Event Status code
 	 * 
@@ -168,31 +116,284 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	   										"AUTO-DETECT"
    											};
 
-	// End of constant
+	// * End of constant
 	// ********************************************************************
-   
+
+	/**
+	 * Get data component in a brief form (don't expand the children)
+	 * @return
+	 */
+	public UIComponent getBriefDynamicDataComponent(){
+		UIComponent comp = new UIComponent(UI_ID_ANA_EVENT);
+		
+		comp.addSubComponent(new UIComponent(UI_ID_TIMESTAMP, getTimestamps()+""));
+		comp.addSubComponent(new UIComponent(UI_ID_ANA_EVT_TYPE, getObjectToString(getEventType())));
+		comp.addSubComponent(new UIComponent(UI_ID_STATUS, getEventStatusString()));
+		comp.addSubComponent(new UIComponent(UI_ID_UID, getUserDefinedEventID()));
+		comp.addSubComponent(new UIComponent(UI_ID_SID, getSelfGeneratedEventID()));
+		
+		UIComponent anaobjcomp;
+		if (getProducer()!=null){
+			anaobjcomp = new UIComponent(UI_ID_PRODUCER);
+			anaobjcomp.addSubComponent(AnalyzerObjectHelper.getBriefDynamicDataComponent(getProducer()));
+			comp.addSubComponent(anaobjcomp);
+		}
+		if (getSender()!=null){
+			anaobjcomp = new UIComponent(UI_ID_SENDER);
+			anaobjcomp.addSubComponent(AnalyzerObjectHelper.getBriefDynamicDataComponent(getSender()));
+			comp.addSubComponent(anaobjcomp);
+		}
+		if (getReceiver()!=null){
+			anaobjcomp = new UIComponent(UI_ID_RECEIVER);
+			anaobjcomp.addSubComponent(AnalyzerObjectHelper.getBriefDynamicDataComponent(getReceiver()));
+			comp.addSubComponent(anaobjcomp);
+		}
+		if (getFinalReceiver()!=null){
+			anaobjcomp = new UIComponent(UI_ID_FINAL_RECEIVER);
+			anaobjcomp.addSubComponent(AnalyzerObjectHelper.getBriefDynamicDataComponent(getFinalReceiver()));
+			comp.addSubComponent(anaobjcomp);
+		}
+
+		comp.addSubComponent(directPreCondEventWrapperList.getBriefDynamicDataComponent());
+		comp.addSubComponent(new UIComponent(UI_ID_PRECONDITION_LEN, getPreCondLength()+""));
+		comp.addSubComponent(new UIComponent(UI_ID_POSTCONDITION_LEN, getPostCondLength()+""));
+		comp.addSubComponent(new UIComponent(UI_ID_DIR_NAME, getLogFragmentDescriptor().dirName));
+		comp.addSubComponent(new UIComponent(UI_ID_FILE_NAME, getLogFragmentDescriptor().fileName));
+		return comp;
+	}
+
+	/**
+	 * Get Data component in a long form (extend recursively all the children) 
+	 * @return
+	 */
+	public UIComponent getLongDynamicDataComponent(){
+		UIComponent comp = new UIComponent(UI_ID_ANA_EVENT);
+		
+		comp.addSubComponent(new UIComponent(UI_ID_TIMESTAMP, getTimestamps()+""));
+		comp.addSubComponent(new UIComponent(UI_ID_ANA_EVT_TYPE, getObjectToString(getEventType())));
+		comp.addSubComponent(new UIComponent(UI_ID_STATUS, getEventStatusString()));
+		comp.addSubComponent(new UIComponent(UI_ID_UID, getUserDefinedEventID()));
+		comp.addSubComponent(new UIComponent(UI_ID_SID, getSelfGeneratedEventID()));
+		
+		UIComponent anaobjcomp;
+		anaobjcomp = new UIComponent(UI_ID_PRODUCER);
+		anaobjcomp.addSubComponent(AnalyzerObjectHelper.getBriefDynamicDataComponent(getProducer()));
+		comp.addSubComponent(anaobjcomp);
+		anaobjcomp = new UIComponent(UI_ID_SENDER);
+		anaobjcomp.addSubComponent(AnalyzerObjectHelper.getBriefDynamicDataComponent(getSender()));
+		comp.addSubComponent(anaobjcomp);
+		anaobjcomp = new UIComponent(UI_ID_RECEIVER);
+		anaobjcomp.addSubComponent(AnalyzerObjectHelper.getBriefDynamicDataComponent(getReceiver()));
+		comp.addSubComponent(anaobjcomp);
+		anaobjcomp = new UIComponent(UI_ID_FINAL_RECEIVER);
+		anaobjcomp.addSubComponent(AnalyzerObjectHelper.getBriefDynamicDataComponent(getFinalReceiver()));
+		comp.addSubComponent(anaobjcomp);
+		
+		comp.addSubComponent(directPreCondEventWrapperList.getLongDynamicDataComponent());
+		comp.addSubComponent(new UIComponent(UI_ID_PRECONDITION_LEN, getPreCondLength()+""));
+		comp.addSubComponent(new UIComponent(UI_ID_POSTCONDITION_LEN, getPostCondLength()+""));
+		comp.addSubComponent(new UIComponent(UI_ID_DIR_NAME, getLogFragmentDescriptor().dirName));
+		comp.addSubComponent(new UIComponent(UI_ID_FILE_NAME, getLogFragmentDescriptor().fileName));
+		return comp;
+	}	
 	
 	/**
-	 * @return the index of all components of the events
+	 * @param guiclass
+	 * @return
+	 * @throws InstantiationException
+	 * @throws IllegalAccessException
 	 */
-	public static int[] getGUIComponentIndices(){
-		return DEFAULT_GUI_COMPONENT_IDXS;
+	public static UIComponent getBriefStaticUIComponent(Class labelclass, Class valueclass) 
+		throws InstantiationException, IllegalAccessException{
+		UIComponent comp = new UIComponent(UI_ID_ANA_EVENT);
+		
+		for (int i=0; i<DEFAULT_UI_ORDER.length; i++){
+			comp.addSubComponent(new UIComponent(DEFAULT_UI_ORDER[i], labelclass, valueclass));
+		}
+		return comp;
 	}
 	
-	public static String[] getComponentNames(int[] componentidxs){
-		String[] result = new String[componentidxs.length];
-		for (int i=0; i<componentidxs.length; i++){
-			result[i] = getComponentName(componentidxs[i]);
+	/**
+	 * To be override by the inherited class for extra tag
+	 * 
+	 * @param tagName
+	 * @param st
+	 * @param analyzerobjmap
+	 * @return
+	 * @throws EventParsingException
+	 */
+	public boolean parse(String tagName, StringTokenizer st,
+			HashMap<String,AnalyzerObject> analyzerobjmap)
+			throws EventParsingException { 
+		if (UI_ID_TIMESTAMP.getLogOpenTag().equals(tagName)){
+			physicalTimestamp = parseLong(st);	
+		} else if (UI_ID_ANA_EVT_TYPE.getLogOpenTag().equals(tagName)){
+			analyzerEventType = parseEventType(st);
+		} else if (UI_ID_STATUS.getLogOpenTag().equals(tagName)){
+			eventStatus = parseInt (st);
+		} else if (UI_ID_UID.getLogOpenTag().equals(tagName)){
+			userDefEventID = parseString(st);
+		} else if (UI_ID_SID.getLogOpenTag().equals(tagName)){
+			selfGenEventID = parseString(st);
+		} else if (UI_ID_PRODUCER.getLogOpenTag().equals(tagName)){
+			eventProducer = AnalyzerObjectHelper.parse(st);				
+		} else if (UI_ID_SENDER.getLogOpenTag().equals(tagName)){
+			eventSender = AnalyzerObjectHelper.parse(st);				
+		} else if (UI_ID_RECEIVER.getLogOpenTag().equals(tagName)){
+			eventReceiver = AnalyzerObjectHelper.parse(st);			
+		} else if (UI_ID_FINAL_RECEIVER.getLogOpenTag().equals(tagName)){
+			eventFinalReceiver = AnalyzerObjectHelper.parse(st);		
+		} else if (FlatAnalyzerConditionWrapperList.UI_ID_LST.getLogOpenTag().equals(tagName)){
+			directPreCondEventWrapperList.parse(st, analyzerobjmap);
+		} else return false;
+		return true;
+	}
+	
+	public void parse(
+			StringTokenizer st,
+			HashMap<String,AnalyzerObject> analyzerobjmap)
+				throws EventParsingException{
+		while (st.hasMoreTokens()){
+			String tagName = st.nextToken();
+			if (!parse(tagName, st, analyzerobjmap)){
+				throw new EventParsingException(EventParsingException.INVALID_TAG);
+			}
+		} 
+		
+		if (analyzerobjmap!=null){
+			if (eventProducer!=null){
+				AnalyzerObject anaobj = analyzerobjmap.get(eventProducer.getAnalyzerObjectID());
+				if (anaobj!=null) eventProducer = anaobj;
+				else analyzerobjmap.put(eventProducer.getAnalyzerObjectID(), eventProducer);
+			}
+			if (eventSender!=null){
+				AnalyzerObject anaobj = analyzerobjmap.get(eventSender.getAnalyzerObjectID());
+				if (anaobj!=null) eventSender = anaobj;
+				else analyzerobjmap.put(eventSender.getAnalyzerObjectID(), eventSender);
+			}
+			if (eventReceiver!=null){
+				AnalyzerObject anaobj = analyzerobjmap.get(eventReceiver.getAnalyzerObjectID());
+				if (anaobj!=null) eventReceiver = anaobj;
+				else analyzerobjmap.put(eventReceiver.getAnalyzerObjectID(), eventReceiver);
+			}
+			if (eventFinalReceiver!=null){
+				AnalyzerObject anaobj = analyzerobjmap.get(eventFinalReceiver.getAnalyzerObjectID());
+				if (anaobj!=null) eventFinalReceiver = anaobj;
+				else analyzerobjmap.put(eventFinalReceiver.getAnalyzerObjectID(), eventFinalReceiver);
+			}
+		}
+	}
+	
+	/*
+	 * 
+	 * Output the description of this event to file
+	 * Should be called from TraceLogger
+	 * 
+	 */
+	public String toLogString (){
+		StringBuilder sb = new StringBuilder();
+		sb.append(UI_ID_TIMESTAMP.getLogOpenTag());
+		sb.append(EVENT_SEPERATOR_TOKEN);
+		sb.append(physicalTimestamp);
+		sb.append(EVENT_SEPERATOR_TOKEN);
+
+		if (analyzerEventType!=null) {
+			sb.append(UI_ID_ANA_EVT_TYPE.getLogOpenTag());
+			sb.append(EVENT_SEPERATOR_TOKEN);
+			sb.append(analyzerEventType);
+			sb.append(EVENT_SEPERATOR_TOKEN);
 		}
 		
-		return result;
+		sb.append(UI_ID_STATUS.getLogOpenTag());
+		sb.append(EVENT_SEPERATOR_TOKEN);
+		sb.append(eventStatus);
+		sb.append(EVENT_SEPERATOR_TOKEN);
+
+		if (userDefEventID!=null) { 
+			sb.append(UI_ID_UID.getLogOpenTag());
+			sb.append(EVENT_SEPERATOR_TOKEN);
+			sb.append(userDefEventID);
+			sb.append(EVENT_SEPERATOR_TOKEN);
+		}
 		
+		sb.append(UI_ID_SID.getLogOpenTag());
+		sb.append(EVENT_SEPERATOR_TOKEN);
+		sb.append(selfGenEventID);
+		sb.append(EVENT_SEPERATOR_TOKEN);
+		
+		if (eventProducer!=null){
+			sb.append(UI_ID_PRODUCER.getLogOpenTag());
+			sb.append(EVENT_SEPERATOR_TOKEN);
+			sb.append(AnalyzerObjectHelper.toLogString(eventProducer));
+			// sb.append(EVENT_SEPERATOR_TOKEN);			
+		}
+		
+		if (eventSender!=null){
+			sb.append(UI_ID_SENDER.getLogOpenTag());
+			sb.append(EVENT_SEPERATOR_TOKEN);
+			sb.append(AnalyzerObjectHelper.toLogString(eventSender));
+			// sb.append(EVENT_SEPERATOR_TOKEN);			
+		}
+		
+		if (eventReceiver!=null){
+			sb.append(UI_ID_RECEIVER.getLogOpenTag());
+			sb.append(EVENT_SEPERATOR_TOKEN);
+			sb.append(AnalyzerObjectHelper.toLogString(eventReceiver));
+			// sb.append(EVENT_SEPERATOR_TOKEN);			
+		}
+		
+		if (eventFinalReceiver!=null){
+			sb.append(UI_ID_FINAL_RECEIVER.getLogOpenTag());
+			sb.append(EVENT_SEPERATOR_TOKEN);
+			sb.append(AnalyzerObjectHelper.toLogString(eventFinalReceiver));
+			// sb.append(EVENT_SEPERATOR_TOKEN);			
+		}	
+		
+		if (directPreCondEventWrapperList.size()>0){
+			sb.append(FlatAnalyzerConditionWrapperList.UI_ID_LST.getLogOpenTag());
+			sb.append(EVENT_SEPERATOR_TOKEN);
+			sb.append(directPreCondEventWrapperList.toLogString());
+			// sb.append(EVENT_SEPERATOR_TOKEN);
+		}
+		/*
+		if (eventContent!=null){
+			sb.append(EVENT_CONTENT_TAG);
+			sb.append(EVENT_SEPERATOR_TOKEN);
+			sb.append(eventContent.toString().replace('\n', ' '));
+			sb.append(EVENT_SEPERATOR_TOKEN);
+		}
+		*/
+		return sb.toString();
 	}
+	
+	
+	/**
+	 * @return the order of all components of the events as an array
+	 */
+	/*
+	public static Object[] getComponentUIOrder(){
+		return DEFAULT_UI_ORDER;
+	}
+	*/
+	
+	
+	
+	/*
+	public static String[] getComponentNameList(Object[] componentUIIDList){
+		String[] result = new String[componentUIIDList.length];
+		for (int i=0; i<componentUIIDList.length; i++){
+			result[i] = AnalyzerEventComponent.ALL_COMPONENTS.UI_DISPLAY_NAME.get(componentUIIDList[i]);
+		}
+		
+		return result;		
+	}
+	*/
 
 	/**
 	 * @param componentidx
 	 * @return the name of the component corresponding to the index
 	 */
+	/*
 	public static String getComponentName(int componentidx){
 		switch (componentidx){
 		case TIMESTAMP_COMPONENT_IDX:
@@ -251,24 +452,66 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		}
 		return null;
 	}
+	*/
 	
 	
 	/**
 	 * @return the values (as String) of all components of the events 
 	 */
-	public String[] getComponentValues(int[] componentidxs){	
-		String[] result = new String[componentidxs.length];
-		for (int i=0; i<componentidxs.length; i++){
-			result[i] = getComponentValue(componentidxs[i]);
+	/*
+	public String[] getComponentValues(LogUIComponent[] componentID){	
+		String[] result = new String[componentID.length];
+		for (int i=0; i<componentID.length; i++){
+			result[i] = getComponentValue(componentID[i]);
 		}
 		
 		return result;
 	}
+	*/
 	
 	/**
-	 * @param componentidx
-	 * @return the value of the component corresponding to the index
+	 * Get String representation for an object
+	 * If object==null return null
+	 * 
+	 * @param obj:	object
+	 * @return: obj.toString()
 	 */
+	public static String getObjectToString(Object obj){
+		if (obj==null) return null;
+		else return obj.toString();
+	}
+	
+	/**
+	 * @param componentID
+	 * @return the value of the component corresponding to the ID
+	 */
+	/*
+	public String getComponentValue(LogUIComponent componentID){
+		if (componentID==null) return null;
+		if (componentID==UI_ID_TIMESTAMP) return getTimestamps()+"";
+		if (componentID==UI_ID_ANA_EVT_TYPE) return getObjectToString(getEventType());
+		if (componentID==UI_ID_STATUS) return getEventStatusString();
+		if (componentID==UI_ID_UID) return getUserDefinedEventID();
+		if (componentID==UI_ID_SID) return getSelfGeneratedEventID();
+		if (componentID==UI_ID_PRODUCER) return getProducerID();
+		if (componentID==UI_ID_PRODUCER_TYPE) return getObjectToString(getProducerType());
+		if (componentID==UI_ID_SENDER) return getSenderID();
+		if (componentID==UI_ID_SENDER_TYPE) return getObjectToString(getSenderType());
+		if (componentID==UI_ID_RECEIVER) return getReceiverID();
+		if (componentID==UI_ID_RECEIVER_TYPE) return getObjectToString(getReceiverType());
+		if (componentID==UI_ID_FINAL_RECEIVER) return getFinalReceiverID();
+		if (componentID==UI_ID_FINAL_RECEIVER_TYPE) return getObjectToString(getFinalReceiverType());
+		if (componentID==UI_ID_PRECONDITIONLST) return directPreCondEventWrapperList.toLogString();
+		if (componentID==UI_ID_PRECONDITION_LEN) return getPreCondLength()+"";
+		if (componentID==UI_ID_POSTCONDITION_LEN) return getPostCondLength()+"";
+		if (componentID==UI_ID_DIR_NAME) return getLogFragmentDescriptor().dirName;
+		if (componentID==UI_ID_FILE_NAME) return getLogFragmentDescriptor().fileName;
+		System.out.println("ERROR: Unrecognized componentID");
+		return null;
+	}
+	*/
+	
+	/*
 	public String getComponentValue(int componentidx){
 		AnalyzerObjectType objtyp;
 		switch (componentidx){
@@ -330,7 +573,9 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		}
 		return null;
 	}
+	*/
 	
+	/*
 	public String getComponentValueByName(String componentname){
 		if (componentname==null) return null;
 		if (componentname.equals(TIMESTAMP_COMPONENT_NAME)) return getComponentValue(TIMESTAMP_COMPONENT_IDX);
@@ -348,9 +593,16 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		if (componentname.equals(FINAL_RECEIVER_TYPE_COMPONENT_NAME)) return getComponentValue(FINAL_RECEIVER_TYPE_COMPONENT_IDX);
 		return null;		
 	}
+	*/
 	
-	public Vector<ComponentIndices> getDynamicComponents(){
-		Vector<ComponentIndices> dyncomps = new Vector<ComponentIndices>();
+	/*
+	public Vector<UIComponent> getDynamicComponents(){
+		Vector<UIComponent> dyncomps = new Vector<UIComponent>();
+		UIComponent comp = directPreCondEventWrapperList.
+		
+		
+		dyncomps.add(e)
+		ComponentIndices c
 		for (int i=0; i<directPreCondEventWrapperList.size(); i++){
 			ComponentIndices comp = new ComponentIndices(PRECONDITION_COMPONENT_IDX);
 			comp.setValue(directPreCondEventWrapperList.get(i).getComponentIndices());
@@ -371,7 +623,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 			}
 		}
 	}
-	
+	*/
 	
 
 	// ********************************************************************
@@ -392,8 +644,8 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	AnalyzerEventType analyzerEventType = null;	// globally unique eventType 
 	
 	// this is for extra info
-	long eventType = 0;				// type of this event
-	long eventSubType = 0;			// subevent
+	// long eventType = 0;				// type of this event
+	// long eventSubType = 0;			// subevent
 	
 	// preCondEventByUserDefID cannot be null
 	protected FlatAnalyzerConditionWrapperList directPreCondEventWrapperList = new FlatAnalyzerConditionWrapperList();	
@@ -488,8 +740,8 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		physicalTimestamp = -1;
 		logicalTimestamp = -1;
 		analyzerEventType = null;
-		eventType = 0;
-		eventSubType = 0;
+		// eventType = 0;
+		// eventSubType = 0;
 		directPreCondEventWrapperList = new FlatAnalyzerConditionWrapperList();
 		directPostCondEventWrapperList = new FlatAnalyzerConditionWrapperList();
 		preCondLength = -1;
@@ -537,8 +789,8 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		eventStatus = eventstatus;
 		analyzerEventType = analyzereventtype;
 		userDefEventID = eID;
-		eventType = eventtype;
-		eventSubType = subeventtype;
+		// eventType = eventtype;
+		// eventSubType = subeventtype;
 		
 		eventContent = content;
 	}
@@ -980,108 +1232,18 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		return sb.toString();
 	}
 	
-	/*
-	 * 
-	 * Output the description of this event to file
-	 * Should be called from TraceLogger
-	 * 
-	 */
-	public String toLogString (){
-		StringBuilder sb = new StringBuilder();
-		sb.append(EVENT_TIMESTAMP_TAG);
-		sb.append(EVENT_SEPERATOR_TOKEN);
-		sb.append(physicalTimestamp);
-		sb.append(EVENT_SEPERATOR_TOKEN);
-		
-		// print the producer, sender, receiver, and final receiver and their type
-		String tmpstr = null;
-		tmpstr = toLogString(eventProducer, EVENT_PRODUCER_TAG, EVENT_PRODUCER_TYPE_TAG, EVENT_PRODUCER_ATTR_TAG, EVENT_SEPERATOR_TOKEN);
-		if (tmpstr!=null) sb.append(tmpstr);
-		tmpstr = toLogString(eventSender, EVENT_SENDER_TAG, EVENT_SENDER_TYPE_TAG, EVENT_SENDER_ATTR_TAG, EVENT_SEPERATOR_TOKEN);
-		if (tmpstr!=null) sb.append(tmpstr);		
-		tmpstr = toLogString(eventReceiver, EVENT_RECEIVER_TAG, EVENT_RECEIVER_TYPE_TAG, EVENT_RECEIVER_ATTR_TAG, EVENT_SEPERATOR_TOKEN);
-		if (tmpstr!=null) sb.append(tmpstr);
-		tmpstr = toLogString(eventFinalReceiver, EVENT_FINAL_RECEIVER_TAG, EVENT_FINAL_RECEIVER_TYPE_TAG, EVENT_FINAL_RECEIVER_ATTR_TAG, EVENT_SEPERATOR_TOKEN);
-		if (tmpstr!=null) sb.append(tmpstr);
-				
-		sb.append(EVENT_STATUS_TAG);
-		sb.append(EVENT_SEPERATOR_TOKEN);
-		sb.append(eventStatus);
-		sb.append(EVENT_SEPERATOR_TOKEN);
-
-		if (analyzerEventType!=null) {
-			sb.append(ANALYZER_EVENT_TYPE_TAG);
-			sb.append(EVENT_SEPERATOR_TOKEN);
-			sb.append(analyzerEventType);
-			sb.append(EVENT_SEPERATOR_TOKEN);
-		}
-		
-		if (userDefEventID!=null) { 
-			sb.append(USER_DEF_ID_TAG);
-			sb.append(EVENT_SEPERATOR_TOKEN);
-			sb.append(userDefEventID);
-			sb.append(EVENT_SEPERATOR_TOKEN);
-		}
-		
-		sb.append(EVENT_TYPE_TAG);
-		sb.append(EVENT_SEPERATOR_TOKEN);
-		sb.append(eventType);
-		sb.append(EVENT_SEPERATOR_TOKEN);
-		
-		sb.append(EVENT_SUB_TYPE_TAG);
-		sb.append(EVENT_SEPERATOR_TOKEN);
-		sb.append(eventSubType);
-		sb.append(EVENT_SEPERATOR_TOKEN);
-		
-		sb.append(SELF_GEN_EVENT_ID_TAG);
-		sb.append(EVENT_SEPERATOR_TOKEN);
-		sb.append(selfGenEventID);
-		sb.append(EVENT_SEPERATOR_TOKEN);
-		
-		/*
-		sb.append(EVENT_PRECOND_LEN_TAG);
-		sb.append(EVENT_SEPERATOR_TOKEN);
-		sb.append(preCondLength);
-		sb.append(EVENT_SEPERATOR_TOKEN);
-		*/
-		
-		for (int i=0; i<directPreCondEventWrapperList.size(); i++) {
-			sb.append(PRE_COND_TAG);
-			sb.append(EVENT_SEPERATOR_TOKEN);
-			sb.append(i);
-			sb.append(EVENT_SEPERATOR_TOKEN);
-			sb.append(directPreCondEventWrapperList.get(i).toLogString());	// this thing must end with EVENT_SEPERATOR_TOKEN
-		}
-		
-		/*
-		if ((hierachyDirectPreCondEventWrapperList!=null) && 
-				(hierachyDirectPreCondEventWrapperList.size()>0)){
-			for (int i=0; i<hierachyDirectPreCondEventWrapperList.size(); i++) {
-				sb.append(HIERACHY_PRE_COND_TAG);
-				sb.append(EVENT_SEPERATOR_TOKEN);
-				sb.append(i);
-				sb.append(EVENT_SEPERATOR_TOKEN);
-				sb.append(hierachyDirectPreCondEventWrapperList.get(i).toLogString());	// this thing must end with EVENT_SEPERATOR_TOKEN
-			}
-		}
-		*/
-		
-		if (eventContent!=null){
-			sb.append(EVENT_CONTENT_TAG);
-			sb.append(EVENT_SEPERATOR_TOKEN);
-			sb.append(eventContent.toString().replace('\n', ' '));
-			sb.append(EVENT_SEPERATOR_TOKEN);
-		}
-		return sb.toString();
-	}
-	
 	public String toDetailString(){
 		StringBuilder sb = new StringBuilder();
 		sb.append(toLogString());
 		
-		sb.append(EVENT_PRECOND_LEN_TAG);
+		sb.append(UI_ID_PRECONDITION_LEN.getLogOpenTag());
 		sb.append(EVENT_SEPERATOR_TOKEN);
 		sb.append(preCondLength);
+		sb.append(EVENT_SEPERATOR_TOKEN);
+		
+		sb.append(UI_ID_POSTCONDITION_LEN.getLogOpenTag());
+		sb.append(EVENT_SEPERATOR_TOKEN);
+		sb.append(postCondLength);
 		sb.append(EVENT_SEPERATOR_TOKEN);
 		
 		return sb.toString();
@@ -1127,8 +1289,11 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 			parseEvent(line, this, analyzerobjmap);
 			return true;
 		} catch (Exception e){
-			if (Debug.on) 
-				Debug.print(ModuleName, Debug.WARNING, "Parse event error "+e+" for "+line);
+			if (Debug.on) {
+				Debug.print(ModuleName, Debug.WARNING, "Parse event error "+e+" for "+line+ " ");
+			}
+			e.printStackTrace();
+			
 			return false;			
 		}
 	}
@@ -1150,12 +1315,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		}
 		
 		StringTokenizer st = new StringTokenizer(line, EVENT_SEPERATOR_TOKEN);
-		while (st.hasMoreTokens()){
-			String tagName = st.nextToken();
-			if (!event.parseTag(tagName, st, analyzerobjmap)){
-				System.out.println("WARNING: unrecognized tag "+tagName);
-			}
-		}
+		event.parse(st, analyzerobjmap);
 		
 		if (analyzerobjmap!=null){
 			if (event.eventProducer!=null){
@@ -1188,6 +1348,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	 * @throws EventParsingException
 	 * Return true: if this tag element is valid and parsed correctly
 	 */
+	/*
 	public boolean parseTag(String tagName, StringTokenizer st,
 			HashMap<String,AnalyzerObject> analyzerobjmap)
 				throws EventParsingException{
@@ -1269,7 +1430,9 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		}
 		return false;
 	}
+	*/
 	
+	/*
 	public boolean parseDirectPreCondEvent(StringTokenizer st,
 			HashMap<String,AnalyzerObject> analyzerobjmap) throws EventParsingException{
 		long condidx = parseLong(st);		// this field never used, to be removed from the Log in the future
@@ -1279,6 +1442,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		directPreCondEventWrapperList.add(condobj);
 		return true;
 	}
+	*/
 	
 	public static long parseLong(StringTokenizer st) throws EventParsingException{
 		if (!st.hasMoreTokens()) {
@@ -1370,5 +1534,62 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		return event;
 	}
 	
+
 	
+	/*
+	public final static String EVENT_TIMESTAMP_TAG = "ets";
+	public final static String EVENT_PRODUCER_TAG = "ep";
+	public final static String EVENT_PRODUCER_TYPE_TAG = "ept";
+	public final static String EVENT_PRODUCER_ATTR_TAG = "epa";
+	public final static String EVENT_SENDER_TAG = "es";
+	public final static String EVENT_SENDER_TYPE_TAG = "est";
+	public final static String EVENT_SENDER_ATTR_TAG = "esa";
+	public final static String EVENT_RECEIVER_TAG = "er";
+	public final static String EVENT_RECEIVER_TYPE_TAG = "ert";
+	public final static String EVENT_RECEIVER_ATTR_TAG = "era";
+	public final static String EVENT_FINAL_RECEIVER_TAG = "efr";
+	public final static String EVENT_FINAL_RECEIVER_TYPE_TAG = "efrt";
+	public final static String EVENT_FINAL_RECEIVER_ATTR_TAG = "efra";
+	public final static String EVENT_STATUS_TAG = "estat";
+	public final static String ANALYZER_EVENT_TYPE_TAG = "aet";
+	public final static String USER_DEF_ID_TAG = "udid";
+	public final static String EVENT_TYPE_TAG = "et";
+	public final static String EVENT_SUB_TYPE_TAG = "esubt";
+	public final static String SELF_GEN_EVENT_ID_TAG = "sgeid";
+	public final static String PRE_COND_TAG = "pre";
+	public final static String HIERACHY_PRE_COND_TAG = "preh";
+	public final static String PRE_COND_CLOSE_TAG = "/pre";
+	public final static String PRE_COND_TYPE_TAG = "pretype";
+	public final static String PRE_COND_UID_TAG = "preuid";
+	public final static String EVENT_CONTENT_TAG = "ec";
+	public final static String STATE_OPEN_TAG = "state";
+	public final static String STATE_CLOSE_TAG = "/state";
+	public final static String EVENT_STATE_SELF_ID_TAG = "essid";
+	public final static String EVENT_STATE_LOG_FILE_TAG = "eslf";
+	public final static String EVENT_STATE_BRANCH_VERSION_TAG = "esbv";
+	public final static String EVENT_PRECOND_LEN_TAG = "prelen";
+	public final static String EVENT_POSTCOND_LEN_TAG = "postlen";
+	*/
+	/*
+	public final static String TIMESTAMP_COMPONENT_NAME = "Timestamp";	
+	public final static String ANA_EVT_TYPE_COMPONENT_NAME = "Analyzer Event Type";	
+	public final static String STATUS_COMPONENT_NAME = "Status";	
+	public final static String UID_COMPONENT_NAME= "User ID";	
+	public final static String SID_COMPONENT_NAME = "Self ID";	
+	public final static String PRODUCER_COMPONENT_NAME = "Producer";		
+	public final static String PRODUCER_TYPE_COMPONENT_NAME = "Producer Type";
+	public final static String SENDER_COMPONENT_NAME = "Sender";		
+	public final static String SENDER_TYPE_COMPONENT_NAME = "Sender Type";
+	public final static String RECEIVER_COMPONENT_NAME = "Receiver";		
+	public final static String RECEIVER_TYPE_COMPONENT_NAME = "Receiver Type";
+	public final static String FINAL_RECEIVER_COMPONENT_NAME = "Final Receiver";		
+	public final static String FINAL_RECEIVER_TYPE_COMPONENT_NAME = "Final Receiver Type";
+	public final static String PRECONDITION_COMPONENT_NAME = "Condition";
+	public final static String PRECONDITION_LEN_COMPONENT_NAME = "PreCond Length";
+	public final static String POSTCONDITION_LEN_COMPONENT_NAME = "PostCond Length";
+	public final static String DIR_NAME_COMPONENT_NAME = "Directory";
+	public final static String FILE_NAME_COMPONENT_NAME = "File";
+	*/
+	
+
 }

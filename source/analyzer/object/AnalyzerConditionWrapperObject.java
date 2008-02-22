@@ -4,6 +4,8 @@ import java.io.*;
 import java.util.*;
 import javax.swing.*;
 
+import analyzer.LogUIComponent;
+import analyzer.UIComponent;
 import analyzer.event.AnalyzerEvent;
 import analyzer.event.EventParsingException;
 import analyzer.utils.ComponentIndices;
@@ -24,12 +26,23 @@ public abstract class AnalyzerConditionWrapperObject implements AnalyzerObject{
 	/*
 	 * CONSTANTS
 	 */
+	
+	/*
 	public final static String COND_OBJ_ID_COMPONENT_NAME = "CondObjID";	
 	public final static String COND_OBJ_TYPE_COMPONENT_NAME = "CondObjType";	
+	
 	
 	public final static int COND_OBJ_ID_COMPONENT_IDX = 0;	
 	public final static int COND_OBJ_TYPE_COMPONENT_IDX = 1;	
 	public final static int COND_OBJ_STATE_COMPONENT_IDX = 2;
+	*/
+	
+
+	// index for GUI components
+	public final static LogUIComponent UI_ID_COND_OBJ_ID = new LogUIComponent("condid", "CondObjID");
+	public final static LogUIComponent UI_ID_COND_OBJ_TYPE = new LogUIComponent("condtyp", "CondObjType");
+	
+	public abstract LogUIComponent getComponentID();
 
 	/*
 	 * VARIABLES
@@ -160,43 +173,6 @@ public abstract class AnalyzerConditionWrapperObject implements AnalyzerObject{
 	public String getDisplayTitle(){
 		if (conditionObject!=null) return conditionObject.getDisplayTitle();
 		else return null;
-	}
-		
-	public Vector<ComponentIndices> getComponentIndices(){
-		Vector<ComponentIndices> comps = new Vector<ComponentIndices>(3);
-		ComponentIndices comp = new ComponentIndices(COND_OBJ_ID_COMPONENT_IDX);
-		comp.setValue(new String[]{COND_OBJ_ID_COMPONENT_NAME, getAnalyzerObjectID()});
-		comps.add(comp);
-		
-		comp = new ComponentIndices(COND_OBJ_TYPE_COMPONENT_IDX);
-		comp.setValue(new String[]{COND_OBJ_TYPE_COMPONENT_NAME, getAnalyzerObjectType().toString()});
-		comps.add(comp);
-		
-		if (getAnalyzerObjectState()!=null){
-			comp = new ComponentIndices(COND_OBJ_STATE_COMPONENT_IDX);
-			comp.setValue(getAnalyzerObjectState().getComponentIndices());
-			comps.add(comp);
-		}
-		
-		return comps;
-	}
-	
-	public static Vector<ComponentIndices> getComponentIndices(Class guiclass) 
-			throws InstantiationException, IllegalAccessException{
-		Vector<ComponentIndices> comps = new Vector<ComponentIndices>(3);
-		ComponentIndices comp = new ComponentIndices(COND_OBJ_ID_COMPONENT_IDX);
-		comp.setValue(new Object[]{COND_OBJ_ID_COMPONENT_NAME, guiclass.newInstance()});
-		comps.add(comp);
-		
-		comp = new ComponentIndices(COND_OBJ_TYPE_COMPONENT_IDX);
-		comp.setValue(new Object[]{COND_OBJ_TYPE_COMPONENT_NAME, guiclass.newInstance()});
-		comps.add(comp);
-		
-		comp = new ComponentIndices(COND_OBJ_STATE_COMPONENT_IDX);
-		comp.setValue(AnalyzerObjectState.getComponentIndices(guiclass));
-		comps.add(comp);
-		
-		return comps;
 	}
 	
 	/**
@@ -466,12 +442,103 @@ public abstract class AnalyzerConditionWrapperObject implements AnalyzerObject{
 	}
 	*/
 
+	/**
+	 * Get data component in a brief form (don't expand the children)
+	 * (Ignore low-level condition)
+	 * @return
+	 */
+	public UIComponent getBriefDynamicDataComponent(){
+		UIComponent comp = new UIComponent(getComponentID());
+		
+		comp.addSubComponent(new UIComponent(UI_ID_COND_OBJ_ID, getAnalyzerObjectID()));
+		comp.addSubComponent(new UIComponent(UI_ID_COND_OBJ_TYPE, AnalyzerEvent.getObjectToString(getAnalyzerObjectType())));
+		
+		if (conditionState!=null){
+			comp.addSubComponent(new UIComponent(AnalyzerObjectState.UI_ID_ANA_OBJ_STATE,
+				conditionState.toLogString()));
+		}		
+		return comp;
+	}
+
+	/**
+	 * Get Data component in a long form (extend the children)
+	 * (Ignore low-level condition) 
+	 * @return
+	 */
+	public UIComponent getLongDynamicDataComponent(){
+		UIComponent comp = new UIComponent(getComponentID());
+		
+		comp.addSubComponent(new UIComponent(UI_ID_COND_OBJ_ID, getAnalyzerObjectID()));
+		comp.addSubComponent(new UIComponent(UI_ID_COND_OBJ_TYPE, AnalyzerEvent.getObjectToString(getAnalyzerObjectType())));
+		
+		if (conditionState!=null){
+			comp.addSubComponent(conditionState.getLongDynamicDataComponent());
+		}		
+		return comp;
+	}
+
 	/*
 	 * 
 	 * the string representation of this condition with tags name
 	 * normally used to output to logfile
 	 * 
 	 */
+	public String toLogString() {
+		StringBuilder sb = new StringBuilder();
+		if (conditionObject!=null){
+			sb.append(UI_ID_COND_OBJ_ID.getLogOpenTag());
+			sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
+			sb.append(conditionObject.getAnalyzerObjectID());
+			sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
+			
+			sb.append(UI_ID_COND_OBJ_TYPE.getLogOpenTag());
+			sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
+			sb.append(conditionObject.getAnalyzerObjectType());
+			sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
+		}
+		
+		if (conditionState!=null) {
+			sb.append(AnalyzerObjectState.UI_ID_ANA_OBJ_STATE.getLogOpenTag());
+			sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
+			sb.append(conditionState.toLogString());
+		}
+		
+		if (lowerLevelConditionList.size()>0){
+			for (int i=0; i<lowerLevelConditionList.size(); i++){
+				AnalyzerConditionWrapperObject subcondobj = lowerLevelConditionList.get(i); 
+				sb.append(subcondobj.getComponentID().getLogOpenTag());
+				sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
+				sb.append(subcondobj.toLogString());	// this thing must end with EVENT_SEPERATOR_TOKEN
+			}
+		}
+		
+		sb.append(getComponentID().getLogCloseTag());
+		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
+		return sb.toString();
+	}
+	
+	/*
+	public Vector<ComponentIndices> getComponentIndices(){
+		Vector<ComponentIndices> comps = new Vector<ComponentIndices>(3);
+		ComponentIndices comp = new ComponentIndices(COND_OBJ_ID_COMPONENT_IDX);
+		comp.setValue(new String[]{COND_OBJ_ID_COMPONENT_NAME, getAnalyzerObjectID()});
+		comps.add(comp);
+		
+		comp = new ComponentIndices(COND_OBJ_TYPE_COMPONENT_IDX);
+		comp.setValue(new String[]{COND_OBJ_TYPE_COMPONENT_NAME, getAnalyzerObjectType().toString()});
+		comps.add(comp);
+		
+		if (getAnalyzerObjectState()!=null){
+			comp = new ComponentIndices(COND_OBJ_STATE_COMPONENT_IDX);
+			comp.setValue(getAnalyzerObjectState().getComponentIndices());
+			comps.add(comp);
+		}
+		
+		return comps;
+	}
+	*/
+	
+	/*
 	public String toLogString() {
 		StringBuilder sb = new StringBuilder(AnalyzerEvent.PRE_COND_TYPE_TAG);
 		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
@@ -503,4 +570,5 @@ public abstract class AnalyzerConditionWrapperObject implements AnalyzerObject{
 		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
 		return sb.toString();
 	}
+	*/
 }

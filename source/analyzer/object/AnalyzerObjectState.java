@@ -4,6 +4,9 @@ import java.io.*;
 import java.util.StringTokenizer;
 import java.util.Vector;
 import javax.swing.JTextField;
+
+import analyzer.LogUIComponent;
+import analyzer.UIComponent;
 import analyzer.event.*;
 import analyzer.utils.ComponentIndices;
 
@@ -20,6 +23,7 @@ public class AnalyzerObjectState implements Serializable, Cloneable {
 	 */
 	private static final long serialVersionUID = -46809441311099142L;
 
+	/*
 	public final static String SID_COMPONENT_NAME = "SID";	
 	public final static String LOG_FILE_LOC_COMPONENT_NAME = "LogFileLocation";	
 	public final static String BRANCH_VERSION_COMPONENT_NAME = "BranchVersion";	
@@ -27,6 +31,12 @@ public class AnalyzerObjectState implements Serializable, Cloneable {
 	public final static int SID_COMPONENT_IDX = 0;	
 	public final static int LOG_FILE_LOC_COMPONENT_IDX = 1;
 	public final static int BRANCH_VERSION_COMPONENT_IDX = 2;
+	*/
+	
+	public final static LogUIComponent UI_ID_ANA_OBJ_STATE = new LogUIComponent("state", "/state", null);
+	public final static LogUIComponent UI_ID_SID = new LogUIComponent("sid", "State ID");
+	public final static LogUIComponent UI_ID_LOG_FILE_LOCATION = new LogUIComponent("lfl", "Log File");
+	public final static LogUIComponent UI_ID_BRANCH_VERSION = new LogUIComponent("bv", "Branch Version");
 	
 	public final static String START_BRANCH_STR = "a";	// next branch will be added 1 to the char value
 														// assume no more than ('a'-'z') branch
@@ -131,6 +141,10 @@ public class AnalyzerObjectState implements Serializable, Cloneable {
 		return subState;
 	}
 	
+	public void setSubState(AnalyzerObjectState newsubstate){
+		subState = newsubstate;
+	}
+	
 	public AnalyzerObjectState cloneObjectState(){
 		try{
 			AnalyzerObjectState newobjstate = (AnalyzerObjectState) super.clone();
@@ -142,6 +156,7 @@ public class AnalyzerObjectState implements Serializable, Cloneable {
 		}		
 	}
 	
+	/*
 	public Vector<ComponentIndices> getComponentIndices(){
 		Vector<ComponentIndices> comps = new Vector<ComponentIndices>(2);
 		ComponentIndices comp = new ComponentIndices(SID_COMPONENT_IDX);
@@ -158,7 +173,9 @@ public class AnalyzerObjectState implements Serializable, Cloneable {
 		
 		return comps;
 	}
+	*/
 	
+	/*
 	public static Vector<ComponentIndices> getComponentIndices(Class guiclass) 
 		throws InstantiationException, IllegalAccessException{
 		
@@ -177,6 +194,7 @@ public class AnalyzerObjectState implements Serializable, Cloneable {
 		
 		return comps;
 	}
+	*/
 	
 	/**
 	 * Create the object state from the component indices
@@ -186,6 +204,7 @@ public class AnalyzerObjectState implements Serializable, Cloneable {
 	 * @param compindices:	contains the values of the object state (from the GUI)
 	 * @return:				the object state represents the values indicated in the component indices
 	 */
+	/*
 	public static AnalyzerObjectState createObjectStateFromComponentIndices(
 			Vector<ComponentIndices> compindices){
 		String sid = null;
@@ -219,6 +238,7 @@ public class AnalyzerObjectState implements Serializable, Cloneable {
 		if ((sid==null) && (logfileloc==null) && (branchversion==null)) return null;
 		return new AnalyzerObjectState(sid, logfileloc, branchversion);		
 	}
+	*/
 	
 	/**
 	 * Check if the values in this object state match the state2
@@ -312,12 +332,154 @@ public class AnalyzerObjectState implements Serializable, Cloneable {
 		if (selfGenEventID.equals(subState.selfGenEventID)) return true;
 		else return false;
 	}
+
+	/**
+	 * Get data component in a brief form (don't expand the children)
+	 * @return
+	 */
+	public UIComponent getBriefDynamicDataComponent(){
+		UIComponent comp = new UIComponent(UI_ID_ANA_OBJ_STATE);
+		
+		comp.addSubComponent(new UIComponent(UI_ID_SID, getSelfGenEventID()));
+		comp.addSubComponent(new UIComponent(UI_ID_LOG_FILE_LOCATION, getLogFileLocation()));
+		comp.addSubComponent(new UIComponent(UI_ID_BRANCH_VERSION, getBranchVersion()));
+		if (subState!=null){
+			comp.addSubComponent(new UIComponent(UI_ID_ANA_OBJ_STATE, subState.toLogString()));
+		}
+		
+		return comp;
+	}
+
+	/**
+	 * Get Data component in a long form (extend recursively all the children) 
+	 * @return
+	 */
+	public UIComponent getLongDynamicDataComponent(){
+		UIComponent comp = new UIComponent(UI_ID_ANA_OBJ_STATE);
+		
+		comp.addSubComponent(new UIComponent(UI_ID_SID, getSelfGenEventID()));
+		comp.addSubComponent(new UIComponent(UI_ID_LOG_FILE_LOCATION, getLogFileLocation()));
+		comp.addSubComponent(new UIComponent(UI_ID_BRANCH_VERSION, getBranchVersion()));
+		if (subState!=null){
+			comp.addSubComponent(subState.getLongDynamicDataComponent());
+		}
+		
+		return comp;
+	}	
+	
+	/**
+	 * A Long form doesn't make sense since it will run recursively forever
+	 * 
+	 * @param guiclass
+	 * @return
+	 * @throws InstantiationException
+	 * @throws IllegalAccessException
+	 */
+	public static UIComponent getBriefStaticUIComponent(Class labelclass, Class valueclass) 
+		throws InstantiationException, IllegalAccessException{
+		UIComponent comp = new UIComponent(UI_ID_ANA_OBJ_STATE);
+		
+		comp.addSubComponent(new UIComponent(UI_ID_SID, labelclass, valueclass));
+		comp.addSubComponent(new UIComponent(UI_ID_LOG_FILE_LOCATION, labelclass, valueclass));
+		comp.addSubComponent(new UIComponent(UI_ID_BRANCH_VERSION, labelclass, valueclass));
+		comp.addSubComponent(new UIComponent(UI_ID_ANA_OBJ_STATE, labelclass, valueclass));
+		
+		return comp;
+	}
+	
+	/**
+	 * Auto detect for brief/long form
+	 * @param component
+	 * @return
+	 */
+	public static AnalyzerObjectState createObjectStateFromUIComponent(
+			UIComponent component){
+		String sid = UIComponent.getTextFromValueUIObject(component.findSubComponent(UI_ID_SID));
+		String logfileloc = UIComponent.getTextFromValueUIObject(component.findSubComponent(UI_ID_LOG_FILE_LOCATION));
+		String branchversion = UIComponent.getTextFromValueUIObject(component.findSubComponent(UI_ID_BRANCH_VERSION));;
+		AnalyzerObjectState substate = null;
+		UIComponent substateuicomp = component.findSubComponent(UI_ID_ANA_OBJ_STATE);
+		if (substateuicomp.getValueUIObject()==null){
+			// long form (recursively)
+			substate = AnalyzerObjectState.createObjectStateFromUIComponent(substateuicomp);
+		} else {
+			// brief form
+			try {
+				String substatestr = substateuicomp.getTextFromValueUIObject();
+				substate = AnalyzerObjectState.parse(new StringTokenizer(substatestr, AnalyzerEvent.EVENT_SEPERATOR_TOKEN));
+			} catch (EventParsingException e){
+				System.out.println("ERROR: invalid substate string" + e);
+			}
+		}		
+				
+		if ((sid==null) && (logfileloc==null) && (branchversion==null)) return null;
+		return new AnalyzerObjectState(sid, logfileloc, branchversion, substate);
+	}
+	
+
+	/**
+	 * @param st: String Tokenizer with preset seperator
+	 * @return AnalyzerPreConditionObject
+	 * @throws EventParsingException
+	 */
+	public static AnalyzerObjectState parse(StringTokenizer st)
+				throws EventParsingException{
+		String selfid = null;
+		String logfileloc = null;
+		String branchversion = null;
+		AnalyzerObjectState substate = null;
+		while (st.hasMoreTokens()){
+			String tagName = st.nextToken();
+			if (UI_ID_SID.getLogOpenTag().equals(tagName)){
+				selfid = AnalyzerEvent.parseString(st);				
+			} else if (UI_ID_LOG_FILE_LOCATION.getLogOpenTag().equals(tagName)){
+				logfileloc = AnalyzerEvent.parseString(st);				
+			} else if (UI_ID_BRANCH_VERSION.getLogOpenTag().equals(tagName)){
+				branchversion = AnalyzerEvent.parseString(st);			
+			} else if (UI_ID_ANA_OBJ_STATE.getLogOpenTag().equals(tagName)){
+				substate = AnalyzerObjectState.parse(st);	
+			} else if (UI_ID_ANA_OBJ_STATE.getLogCloseTag().equals(tagName)){
+				return new AnalyzerObjectState (selfid, logfileloc, branchversion, substate);
+			} else throw new EventParsingException(EventParsingException.INVALID_TAG);
+		}
+		throw new EventParsingException(EventParsingException.CLOSE_TAG_EXPECT); 
+	}
+
+	/**
+	 * the string representation of this state with tags name
+	 * normally used to output to logfile
+	 * 
+	 * @return
+	 */
+	public String toLogString() {
+		StringBuilder sb = new StringBuilder(UI_ID_SID.getLogOpenTag());
+		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
+		sb.append(selfGenEventID);
+		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
+		sb.append(UI_ID_LOG_FILE_LOCATION.getLogOpenTag());
+		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
+		sb.append(logFileLocation);
+		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
+		sb.append(UI_ID_BRANCH_VERSION.getLogOpenTag());
+		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
+		sb.append(branchVersion);
+		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);		
+		if (subState!=null){
+			sb.append(UI_ID_ANA_OBJ_STATE.getLogOpenTag());
+			sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
+			sb.append(subState.toLogString());			
+		}
+		sb.append(UI_ID_ANA_OBJ_STATE.getLogCloseTag());
+		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
+		return sb.toString();
+	}
 	
 	/**
 	 * @param st: String Tokenizer with preset seperator
 	 * @return AnalyzerPreConditionObject
 	 * @throws EventParsingException
 	 */
+	/*
 	public static AnalyzerObjectState parse(StringTokenizer st)
 				throws EventParsingException{
 		String selfid = null;
@@ -340,13 +502,8 @@ public class AnalyzerObjectState implements Serializable, Cloneable {
 		}
 		throw new EventParsingException(EventParsingException.CLOSE_TAG_EXPECT); 
 	}
-
-	/**
-	 * the string representation of this state with tags name
-	 * normally used to output to logfile
-	 * 
-	 * @return
-	 */
+	*/
+	/*
 	public String toLogString() {
 		StringBuilder sb = new StringBuilder(AnalyzerEvent.EVENT_STATE_SELF_ID_TAG);
 		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
@@ -369,4 +526,5 @@ public class AnalyzerObjectState implements Serializable, Cloneable {
 		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
 		return sb.toString();
 	}
+	*/
 }

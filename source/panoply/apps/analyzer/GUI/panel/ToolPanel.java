@@ -3,6 +3,8 @@ package panoply.apps.analyzer.GUI.panel;
 import java.awt.*;
 import javax.swing.*;
 import java.awt.event.*;
+
+import analyzer.UIComponent;
 import analyzer.event.AnalyzerEventMask;
 import panoply.apps.analyzer.event.*;
 import panoply.apps.analyzer.GUI.AnalyzerViewer;
@@ -190,9 +192,11 @@ public class ToolPanel extends JPanel implements ActionListener{
         		scrollPane.getY() + scrollPane.getHeight()+5));
 	}
 	
+	/*
 	public void setEventDetail(int componentidx, String value){
 		eventMaskPanel.setEventComponentValue(componentidx, value);
 	}
+	*/
 	
 	public void reset(){
 		eventMaskPanel.reset();
@@ -217,31 +221,19 @@ public class ToolPanel extends JPanel implements ActionListener{
 			eventMask.setIncludePreCond(preCondComboBox.getSelectedIndex());
 		} else if (RESET_EVENT_CMD.equals(e.getActionCommand())){
 			reset();
-		} else if (SEARCH_EVENT_CMD.equals(e.getActionCommand())){			
-			int[] eventcompindices = eventMaskPanel.getEventComponentIndices();
-			String[] eventcompval = eventMaskPanel.getEventComponentValues();
-			eventMask.setMask(eventcompindices, eventcompval);
-			eventMask.setMask(eventMaskPanel.getPreConditionComponentList());	
+		} else if (SEARCH_EVENT_CMD.equals(e.getActionCommand())){
+			eventMask.setMaskDataComponent(eventMaskPanel.getEventUIComponent().createDataComponent());	
 			parentDialog.searchEvent(eventMask, sortComboBox.getSelectedIndex());
 		} else if (WHY_NOT_EVENT_CMD.equals(e.getActionCommand())){			
-			int[] eventcompindices = eventMaskPanel.getEventComponentIndices();
-			String[] eventcompval = eventMaskPanel.getEventComponentValues();
-			eventMask.setMask(eventcompindices, eventcompval);
-			eventMask.setMask(eventMaskPanel.getPreConditionComponentList());
+			eventMask.setMaskDataComponent(eventMaskPanel.getEventUIComponent().createDataComponent());
 			parentDialog.whyNotEvent(eventMask);
 		} else if (DROP_EVENT_CMD.equals(e.getActionCommand())){	
-			int[] eventcompindices = eventMaskPanel.getEventComponentIndices();
-			String[] eventcompval = eventMaskPanel.getEventComponentValues();
-			eventMask.setMask(eventcompindices, eventcompval);
-			eventMask.setMask(eventMaskPanel.getPreConditionComponentList());
+			eventMask.setMaskDataComponent(eventMaskPanel.getEventUIComponent().createDataComponent());
 			parentDialog.printStatus("Send request to drop events...");
 			parentDialog.dropEvent(new EventToDrop(eventMask));
 			parentDialog.printlnStatus("Done");			
 		} else if (UNDROP_EVENT_CMD.equals(e.getActionCommand())){	
-			int[] eventcompindices = eventMaskPanel.getEventComponentIndices();
-			String[] eventcompval = eventMaskPanel.getEventComponentValues();
-			eventMask.setMask(eventcompindices, eventcompval);
-			eventMask.setMask(eventMaskPanel.getPreConditionComponentList());
+			eventMask.setMaskDataComponent(eventMaskPanel.getEventUIComponent().createDataComponent());
 			parentDialog.printStatus("Send request to drop events...");
 			parentDialog.undropEvent(new EventToDrop(eventMask));
 			parentDialog.printlnStatus("Done");			
@@ -257,10 +249,7 @@ public class ToolPanel extends JPanel implements ActionListener{
 	
 	public void copyEventDetail(){
 		ViewEventDetailPanel viewevtpnl = parentDialog.getEventManipulationInternalFrame().getViewEventDetailPanel();
-		
-
-		for (int i=0; i<viewevtpnl.eventTagLabels.length; i++){	
-			setEventDetail(viewevtpnl.eventComponentIndices[i], viewevtpnl.eventFields[i].getText());
-		}
+		UIComponent evtuicomp = viewevtpnl.getEventUIComponent();
+		eventMaskPanel.setEventUIComponent(evtuicomp);
 	}
 }

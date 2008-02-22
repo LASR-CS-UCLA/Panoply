@@ -216,20 +216,6 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent {
 		);
 		return event;
 	}
-
-	/*
-	 * 
-	 * Output the description of this event to file Should be called from
-	 * TraceLogger
-	 * 
-	 */
-	/*
-	public void print(PrintWriter writer) {
-		super.print(writer);
-		writer.print(EVENT_DIRECTED_TAG);
-		writer.print(EVENT_SEPERATOR_TOKEN);
-	}
-	*/
 	
 
 	/* (non-Javadoc)
@@ -251,10 +237,10 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent {
 	 *             Return true: if this tag element is valid and parsed
 	 *             correctly
 	 */
-	public boolean parseTag(String tagName, StringTokenizer st,
+	public boolean parse(String tagName, StringTokenizer st,
 			HashMap<String,AnalyzerObject> analyzerobjmap)
-			throws EventParsingException {
-		if (super.parseTag(tagName, st, analyzerobjmap)) return true;
+			throws EventParsingException { 
+		if (super.parse(tagName, st, analyzerobjmap)) return true;
 		else{
 			if (EVENT_DIRECTED_TAG.equals(tagName)) {
 				isDirectedEvent = true;
