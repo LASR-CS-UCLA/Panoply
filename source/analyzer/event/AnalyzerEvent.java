@@ -402,6 +402,8 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 			// sb.append(EVENT_SEPERATOR_TOKEN);
 		}
 		if (protocolID!=null){
+			sb.append(UI_ID_PROTOCOL_ID.getLogOpenTag());
+			sb.append(EVENT_SEPERATOR_TOKEN);
 			sb.append(protocolID);
 			sb.append(EVENT_SEPERATOR_TOKEN);
 		}
