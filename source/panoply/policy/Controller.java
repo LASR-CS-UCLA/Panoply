@@ -444,6 +444,28 @@ public class Controller extends DefaultStatelessAnalyzerObject
     void addMemberRequestToFile()
     throws Exception
     {
+        String reqFileName = SpherePrefs.getProperty("PolicyTestRequests");
+        if(reqFileName != null)
+        {
+            File reqFile = new File(reqFileName);
+            if(reqFile.exists())
+            {
+                FileReader fr = new FileReader(reqFileName);
+                BufferedReader br = new BufferedReader(fr);
+                String s = "";
+                while(true)
+                {
+                    s = br.readLine();
+                    if(s == null)
+                        break;
+                    s = s.trim();
+                    pEngine.addStatementWithoutChaining(s);
+                }
+                br.close();
+                fr.close();
+            }
+            return;
+        }
         QueryResult qr = null;
         qr = pEngine.queryResult(localPolicy,"request(R,T)");
         boolean entryExists = false;
@@ -1555,6 +1577,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
                             }
                             else if((statement = possession(off)) != null)
                             {
+                                // Possessions cannot be revoked after granting (at least easily), so we don't
+                                // handle temporary assertions here.
                                 if(supportStr.equals(""))
                                 {
                                     pEngine.removeStatement("possess(" + reply.getDst() + "," + statement + ")");
@@ -2764,6 +2788,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
 				}
 				else if((statement = possession(request)) != null)
 				{
+                    // Possessions cannot be revoked after granting (at least easily), so we don't
+                    // handle temporary assertions here.
                     if(supportStr.equals(""))
                     {
     					pEngine.addStatement("possess(" + off.getSrc() + "," + statement + ")");
@@ -2960,8 +2986,14 @@ public class Controller extends DefaultStatelessAnalyzerObject
                             {
                                 // Query: Is the negotiator in a particular "state"?
                                 String reqpred = pEngine.getPredName(request);
-                                statement = format(reqpred,off.getSrc());
-                                pEngine.addStatement(statement);
+                                /*statement = format(reqpred,off.getSrc());
+                                pEngine.addStatement(statement);*/
+                                QueryResult stateQuery = pEngine.queryResult("","stateToRequest(State,(" + reqpred + "))");
+                                if(stateQuery.count > 0)
+                                {
+                                    statement = format(stateQuery.result[0].get("State").toString(),off.getSrc());
+                                    pEngine.addStatement(statement);
+                                }
                             }
                         }
                         /*for(int rsup=0;rsup<rex.size();rsup++)
