@@ -26,7 +26,6 @@ import panoply.apps.analyzer.log.io.PanoplyFileLogger;
 public class PanoplyLogProcessor extends LogProcessor {
 	// CONSTANT
 	public static int UNBOUND_DEPTH_LEVEL_SEARCH = 10000;
-	public static String PROTOTYPE_ID_PARAM = "Prototype ID";
 	
 	// list of all log descriptor to be analyzed
 	// each descriptor represent a VM log contains multiple fragments
@@ -1045,7 +1044,7 @@ public class PanoplyLogProcessor extends LogProcessor {
     		String maskparamname = maskparam.getName();
     		
     		// ignore param PROTOTYPE_ID_PARAM, used for GUI purpose only
-    		if (maskparamname.equals(PROTOTYPE_ID_PARAM)) continue;	
+    		if (maskparamname.equals(AnalyzerEvent.UI_ID_PROTOCOL_ID.getUIDisplayName())) continue;	
     		
     		Expression paramvalueexp = maskparam.getDefaultValue(); 
     		if (paramvalueexp!=null){
