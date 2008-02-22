@@ -112,6 +112,7 @@ public class ISISession extends EventSender implements Runnable {
 					sid = je_query.eventproducer;
 					
 					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
+							null,		// protocolID
 							je_query,	// analyzerEventInterface
 							ois, 		// sender
 							this, 		// receiver
@@ -127,6 +128,7 @@ public class ISISession extends EventSender implements Runnable {
 								Debug.println(moduleName,Debug.INFO,"Discontinuing ISI Session with " + sid + " due to competing negotiation session");
 							
 							if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventIgnored(
+									null,
 									je_query,	// analyzerEventInterface
 									this		// receiver
 									);
@@ -264,6 +266,7 @@ public class ISISession extends EventSender implements Runnable {
 		NegotiationMessage nm = (NegotiationMessage) je_query.getAttachment();
 		
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
+				null,		// protocolID
 				nm,			// analyzerEventInterface
 				null, 		// sender
 				this,		// receiver
@@ -323,6 +326,7 @@ public class ISISession extends EventSender implements Runnable {
 					PolicyEvent pevt = (PolicyEvent) evt;
 					
 					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(
+							null,		// protocolID
 							pevt,		// analyzerEventInterface
 							this, 		// forwarder
 							oos, 		// receiver
@@ -336,6 +340,7 @@ public class ISISession extends EventSender implements Runnable {
 					Event obj = (Event) ois.readObject();
 					
 					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
+							null,		// protocolID
 							obj,		// analyzerEventInterface
 							ois, 		// sender
 							this, 		// receiver
@@ -345,6 +350,7 @@ public class ISISession extends EventSender implements Runnable {
 					if(obj instanceof PolicyEvent)
 					{
 						if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(
+								null,				// protocolID
 								obj,				// analyzerEventInterface
 								this, 				// forwarder
 								sm.policymanager, 	// receiver

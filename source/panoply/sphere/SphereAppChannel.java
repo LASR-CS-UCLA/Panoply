@@ -119,7 +119,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
                     continue; 
                 } else
                 {
-                	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventPolled(evt, this);
+                	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventPolled(null, evt, this);
                     //this event was created by the application, don't queue it to the app
                 	
 					if(evt.eventproducer.equals(appsid)) {
@@ -231,7 +231,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 									System.out.println("Event attachment not serializable!");
 							else {*/
 							if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Serializing event to application " + evt);
-							if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(evt, this, oos);
+							if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(null, evt, this, oos, null);
 								oos.writeObject(evt);
                             	oos.flush();
 								oos.reset();
@@ -295,6 +295,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 					//oos.flush();
 					event = (Event) ois.readObject();
 					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
+							null,		// protocolID
 							event,		// analyzerEventInterface
 							ois, 		// sender
 							this, 		// receiver
@@ -418,9 +419,11 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
         }
 
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(
+				null,				// protocolID
 				evt,				// analyzerEventInterface
 				this, 				// sender
-				localSphere			// receiver
+				localSphere,		// receiver
+				null				// condition
 				);
 		localSphere.receivedAppEvent(evt);
 		

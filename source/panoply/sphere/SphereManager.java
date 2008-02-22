@@ -164,9 +164,11 @@ public class SphereManager extends EventReceiver implements Runnable {
 	public void queueEvent(Event evt) {
 		if (logEventQueued(evt)){
 			if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(
-					evt,				// analyzerEventInterface
-					this, 				// sender
-					eventprocessor 	// receiver
+					null,			// protocolID
+					evt,			// analyzerEventInterface
+					this, 			// sender
+					eventprocessor,	// receiver
+					null			// condition
 					);
 			eventprocessor.queueEvent(evt);
 		}

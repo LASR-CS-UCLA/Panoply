@@ -806,6 +806,7 @@ public class MembershipManager extends EventReceiver implements Runnable{
 		synchronized(memberships) {
 			memberships.add(membership);
 			if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectAssociated(
+					null,		// protocolID
 					this,		// sourceObject
 					membership, // destObject
 					null		// unknown conditionEvent

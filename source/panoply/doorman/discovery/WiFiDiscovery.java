@@ -193,6 +193,7 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface, Anal
 				m = (BeaconMeasurement) wfs.getMeasurement();
 				
 				if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventRecved(
+						null,	// protocolID
 						PanoplyAnalyzerEventTypes.PANOPLY_WIFI_MEASUREMENT,	// eventtype
 						wfs,	// sender
 						this,	// receiver

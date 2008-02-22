@@ -607,55 +607,12 @@ public class TraceLogger implements Runnable {
     public static AnalyzerEvent getLastAnalyzerEventLoggedByThread(){
     	return lastAnalyzerEventLogged.get(new Long(Thread.currentThread().getId()));
     }
-	
-
-    /**
-     * Log an analyzer event specified with a type
-     * Thread-safe
-     * 
-     * @param analyzerEventInterface	the event to be logged
-     * @param creator					the creator of the event
-     * @param sender					the sender of the event
-     * @param receiver					the next-hop receiver of the event
-     * @param finalreceiver				the final receiver of the event
-     * @param eventstatus				status defined in AnalyzerEvent.EVENTSTATUS_????
-     * @param condEvent					the event condEvent that cause/trigger the analyzerEventInterface
-     */
-    /*
-    static public AnalyzerEvent logEvent(
-    		AnalyzerEventType analyzerEventType, 
-    		Object creator, 
-    		Object sender, 
-    		Object receiver, 
-    		Object finalreceiver, 
-    		long eventstatus, 
-    		AnalyzerObject condEvent) {
-    	if (!TraceLogger.isActive()) return null;
-    	
-    	AnalyzerEvent e = analyzerEventType.createAnalyzerEvent(
-						    			creator, 
-						    			sender, 
-						    			receiver, 
-						    			finalreceiver, 
-						    			eventstatus);
-    	if (e==null) return null;
-    	
-    	
-    	if (condEvent!= null){
-    		e.addPreCondEvent(condEvent);
-    	}
-    	
-    	AnalyzerObjectState newState = TraceLogger.logEvent(e);
-    	e.setAnalyzerObjectState(newState);
-    	return e;
-    }
-    */
-	
 
     /**
      * Log an analyzer event
      * Thread-safe
      * 
+     * @param protocolID				the id of the matched protocol event
      * @param analyzerEventInterface	the event to be logged
      * @param creator					the creator of the event
      * @param sender					the sender of the event
@@ -665,6 +622,7 @@ public class TraceLogger implements Runnable {
      * @param condEvent					the event condEvent that cause/trigger the analyzerEventInterface
      */
     static public AnalyzerEvent logEvent(
+    		String protocolID,
     		AnalyzerEventInterface analyzerEventInterface, 
     		Object creator, 
     		Object sender, 
@@ -680,12 +638,18 @@ public class TraceLogger implements Runnable {
     		&& (condEvent.getAnalyzerObjectState()==null)){
     		// the condition is an analyzer interface that has no state yet
    			// which mean it hasn't been logged yet, so logged it now
-    		TraceLogger.logEvent((AnalyzerEventInterface)condEvent, 
+    		TraceLogger.logEvent(null, (AnalyzerEventInterface)condEvent, 
     				null, null, null, null, AnalyzerEvent.EVENTSTATUS_AUTO_DETECT, 
     				(AnalyzerObject) null);
     		if (condEvent.getAnalyzerObjectState()==null){
     			System.out.println("WARNING: Impossible for state to be null for "+condEvent.getClass());
     		}
+    	}
+    	
+    	if (analyzerEventInterface==null){
+    		System.out.println("ERROR: analyzerEventInterface is null, please contact Nam");
+    		Thread.dumpStack();
+    		return null;
     	}
     	
     	AnalyzerEvent e = analyzerEventInterface.createAnalyzerEvent(
@@ -695,6 +659,7 @@ public class TraceLogger implements Runnable {
 						    			finalreceiver, 
 						    			eventstatus);
     	if (e==null) return null;    	
+    	e.setProtocolID(protocolID);
     	
     	if (condEvent!= null){
     		e.addDirectPreCondEvent(condEvent);
@@ -728,6 +693,7 @@ public class TraceLogger implements Runnable {
      * An action is done on an event due to receipt of another event (condEvent)
      * Thread-safe
      * 
+     * @param protocolID				the id of the matched protocol event
      * @param analyzerEventInterface	the event to be logged
      * @param creator					the creator of the event
      * @param sender					the sender of the event
@@ -737,6 +703,7 @@ public class TraceLogger implements Runnable {
      * @param condEvents				array of the event that cause/trigger the analyzerEventInterface
      */
     static public AnalyzerEvent logEvent(
+    		String protocolID, 
     		AnalyzerEventInterface analyzerEventInterface, 
     		Object creator, 
     		Object sender, 
@@ -755,11 +722,17 @@ public class TraceLogger implements Runnable {
 		    		&& (condEvent.getAnalyzerObjectState()==null)){
 		    		// the condition is an analyzer interface that has no state yet
 		   			// which mean it hasn't been logged yet, so logged it now
-		    		TraceLogger.logEvent((AnalyzerEventInterface)condEvent, 
+		    		TraceLogger.logEvent(null, (AnalyzerEventInterface)condEvent, 
 		    				null, null, null, null, AnalyzerEvent.EVENTSTATUS_AUTO_DETECT, 
 		    				(AnalyzerObject) null);		    		
 	    		}
 	    	}
+    	}
+    	
+    	if (analyzerEventInterface==null){
+    		System.out.println("ERROR: analyzerEventInterface is null, please contact Nam");
+    		Thread.dumpStack();
+    		return null;
     	}
     	
     	AnalyzerEvent e = analyzerEventInterface.createAnalyzerEvent(
@@ -769,6 +742,7 @@ public class TraceLogger implements Runnable {
     			finalreceiver, 
     			eventstatus);
     	if (e==null) return null;
+    	e.setProtocolID(protocolID);
     	
     	if ((condEventList!=null) && (condEventList.size()>0)){
 	    	for (int i=0; i<condEventList.size(); i++) {

@@ -85,8 +85,11 @@ public class CommandLineInterface extends Interface {
 		
 		if (PanoplyLogger.on) 
 			PanoplyLogger.logPanoplyEventRecved(
-					PanoplyAnalyzerEventTypes.PANOPLY_COMMAND_LINE_IF(s), 
-					this		// receiver
+					null,		// protocolID
+					PanoplyAnalyzerEventTypes.PANOPLY_COMMAND_LINE_IF(s),
+					null,		// sender
+					this,		// receiver
+					null		// condition
 					);
 		
 		if (s.equals("shutdown")) { 
@@ -475,6 +478,7 @@ public class CommandLineInterface extends Interface {
             if(app!=null) {
                 System.out.println("Found app.");
                 if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(
+                		null, 		// protocolID
                 		PanoplyAnalyzerEventTypes.PANOPLY_COMMAND_LINE_IF(s),	// analyzerEventInterface
                 		this, 		// forwarder
                 		app, 		// receiver
@@ -483,6 +487,7 @@ public class CommandLineInterface extends Interface {
                 app.executeCommand(s.trim());
             } else{
             	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventIgnored(
+            			null,
             			PanoplyAnalyzerEventTypes.PANOPLY_COMMAND_LINE_IF(s),	// analyzerEventInterface 
             			this	// receiver
             			);

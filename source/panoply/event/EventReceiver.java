@@ -30,7 +30,7 @@ public abstract class EventReceiver extends EventSender  {
 				super.handleDropEvent((DropEvent) evt);
 			}
 			
-    		PanoplyLogger.logPanoplyEventRecved (evt, this);    		
+    		PanoplyLogger.logPanoplyEventRecved (null, evt, null, this, null);    		
     	} 
     	return true;
 	}

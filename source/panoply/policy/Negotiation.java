@@ -170,7 +170,7 @@ public class Negotiation extends Thread implements AnalyzerObject
 					this, 			// creatorObject
 					null			// unknown condition
 					); 
-			PanoplyLogger.logPanoplyEventRecved(nm, this);
+			PanoplyLogger.logPanoplyEventRecved(null, nm, null, this, null);
 		}
 		
         startTimestamp = nm.timestamp;
@@ -223,7 +223,7 @@ public class Negotiation extends Thread implements AnalyzerObject
 					this, 			// creatorObject
 					null			// unknown condition
 					); 
-			PanoplyLogger.logPanoplyEventRecved(nm, this);
+			PanoplyLogger.logPanoplyEventRecved(null, nm, null, this, null);
 		}
 		
         startTimestamp = nm.timestamp;
@@ -246,6 +246,7 @@ public class Negotiation extends Thread implements AnalyzerObject
 		NegotiationMessage outMesg = controller.initNegMesg();
         outMesg.timestamp = startTime();
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
+				null,		// protocolID
 				outMesg,	// analyzerEventInterface
 				controller,	// sender
 				this,		// receiver
@@ -336,6 +337,7 @@ public class Negotiation extends Thread implements AnalyzerObject
                     interruptFlag = false;
 	            	PanoplyAnalyzerEvent anaEvent = null;
 		            if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventRecved(
+		            		null,	// protocolID
 		            		mrecv,	// analyzerEventInterface
 		            		null,	// unknown sender
 		            		this, 	// receiver
@@ -360,6 +362,7 @@ public class Negotiation extends Thread implements AnalyzerObject
 	                
 	                if (PanoplyLogger.on && msend!=null)
 	                	PanoplyLogger.logPanoplyEventRecved(
+	                			null,		// protocolID
 	                			msend,		// analyzerEventInterface
 	                			null,	 	// sender
 	                			this, 		// receiver
@@ -443,8 +446,11 @@ public class Negotiation extends Thread implements AnalyzerObject
 	{        
         if (PanoplyLogger.on)
         	PanoplyLogger.logPanoplyEventRecved(
+        			null,		// protocolID
         			nme,		// analyzerEventInterface
-        			this 		// receiver
+        			null,		// sender
+        			this, 		// receiver
+        			null		// condition
         			);
 		
         synchronized(mQueue) {
@@ -537,6 +543,7 @@ public class Negotiation extends Thread implements AnalyzerObject
 		NegotiationMessage reply = controller.serviceRequest(mesg);
 		
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
+				null,		// protocolID
 				reply,		// analyzerEventInterface
 				controller,	// sender
 				this,		// receiver
@@ -561,6 +568,7 @@ public class Negotiation extends Thread implements AnalyzerObject
 			reply = controller.processOffer(mesg);
 			
 			if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
+					null,		// protocolID
 					reply,		// analyzerEventInterface
 					controller,	// sender
 					this,		// receiver
@@ -576,6 +584,7 @@ public class Negotiation extends Thread implements AnalyzerObject
 			reply = controller.processPolicy(mesg);
 			
 			if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
+					null,		// protocolID
 					reply,		// analyzerEventInterface
 					controller,	// sender
 					this,		// receiver

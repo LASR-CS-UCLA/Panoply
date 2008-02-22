@@ -166,6 +166,7 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 										   "Processing measurement");
 				
 				if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
+						null,		// protocolID
 						PanoplyAnalyzerEventTypes.PANOPLY_LOCATION_BEACON_MEASUREMENT,	// eventtype
 						null,															// unknown sender
 						this,															// receiver
@@ -179,6 +180,7 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 										   "Processing command.");
 
 				if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
+						null,					// protocolID
 						PanoplyAnalyzerEventTypes.PANOPLY_COMMAND_LINE_IF((String) event.getAttachment()),	// eventtype
 						null,					// unknown sender
 						this,					// receiver
@@ -444,8 +446,11 @@ class EntropyReporter extends DefaultStatelessAnalyzerObject implements Runnable
 	
 	public void report(BeaconMeasurement m) {
     	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved (
+    			null,		// protocolID
     			PanoplyAnalyzerEventTypes.PANOPLY_LOCATION_BEACON_MEASUREMENT,	// eventtype
-    			this															// receiver
+    			null,		// sender
+    			this,		// receiver
+    			null		// condition
     			);
 		synchronized(queue) {
 			if(m==null) return;

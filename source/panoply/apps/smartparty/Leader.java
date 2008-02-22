@@ -392,6 +392,7 @@ public class Leader extends SphereApp implements Runnable {
 
 		if (PanoplyLogger.on){
 			PanoplyLogger.logPanoplyObjectCreatedWithMultipleConditions(
+					null,			// protocolID
 					evt,			// createdObject
 					this,			// creatorObject
 					precondition	// conditionEventList
@@ -534,6 +535,7 @@ public class Leader extends SphereApp implements Runnable {
 
 		if (PanoplyLogger.on){
 			PanoplyLogger.logPanoplyObjectCreatedWithMultipleConditions(
+					null,			// protocolID
 					evt,			// createdObject
 					this,			// creatorObject
 					precondition	// conditionEventList
@@ -586,6 +588,7 @@ public class Leader extends SphereApp implements Runnable {
 
 		if (PanoplyLogger.on){
 			PanoplyLogger.logPanoplyObjectCreatedWithMultipleConditions(
+					null,			// protocolID
 					evt,			// createdObject
 					this,			// creatorObject
 					precondition	// conditionEventList

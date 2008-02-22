@@ -40,7 +40,7 @@ public class SphereAppInterface extends DefaultStatelessAnalyzerObject implement
  ************************************************************************
  **/
     public void receivedAppEvent(Event evt) {
-    	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(evt, this, sm);
+    	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(null, evt, this, sm, null);
 	   	sm.queueEvent(evt);
 	}    
 }

@@ -234,7 +234,6 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		while(true) {
 			synchronized(eventQueue) {
 				Event evt = (Event) eventQueue.poll();
-				if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventPolled(evt, this);
 				if(evt == null) {
 					//See what needs handling
 					
@@ -274,7 +273,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 						//if(Debug.on) Debug.println(moduleName,Debug.INFO,"Woken from wait");
 					}
 				} else {
-					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventPolled(evt, this);
+					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventPolled(null, evt, this);
 					
 					if(evt.getTypeVal() == EventType.MEMBERSHIP) {
 						handleMembershipEvent(evt);
@@ -755,7 +754,9 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				if (PanoplyLogger.on){ 
     				// ANALYZER: adding the time out cause
 					analyzerObjectMediaSearchResponseList.add(analyzerEventMediaSearchTimeout);
-					PanoplyLogger.logPanoplyObjectCreatedWithMultipleConditions(msr, 
+					PanoplyLogger.logPanoplyObjectCreatedWithMultipleConditions(
+							null,		// protocolID
+							msr, 
 							this, analyzerObjectMediaSearchResponseList);
 					msr.addObjectStateLayer();		// going down the protocol hierachy
 				}
@@ -953,6 +954,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                                 if (PanoplyLogger.on){
                                 	Vector<AnalyzerObject>  responseeventslst = mediaResponseEventsMap.get(filename);
                                 	anaevent = PanoplyLogger.logPanoplyEventRecvedMultipleConditions(
+                                			null,			// protocolID
                                 			PanoplyAnalyzerEventTypes.SMART_PARTY_MEDIA_FILE_RECV, 
                                 			null, this, responseeventslst);
                                 	mediaResponseEventsMap.remove(filename);
@@ -1118,6 +1120,7 @@ class AudioQueueThread implements Runnable {
 							);
 					precondlst.add(anaevt);					
 					spla.analyzerEventNeedNewSong = PanoplyLogger.logPanoplyObjectCreatedWithMultipleConditions(
+							null,			// protocolID
 							PanoplyAnalyzerEventTypes.SMART_PARTY_SPLA_NEED_NEW_SONG, // createdObject
 							this, 			// creatorObject
 							precondlst		// conditionEventList

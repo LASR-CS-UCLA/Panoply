@@ -85,6 +85,7 @@ public class ESISession extends EventSender implements Runnable {
                 je_query = (JoinEvent) ois.readObject(); 
                 SphereHandle us = (SphereHandle) je_query.getAttachment();
                 if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
+                		null,			// protocolID
                 		je_query,		// analyzerEventInterface
                 		ois, 			// sender
                 		this, 			// receiver

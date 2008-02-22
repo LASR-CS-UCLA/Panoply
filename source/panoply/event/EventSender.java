@@ -76,7 +76,8 @@ public class EventSender extends DefaultStatelessAnalyzerObject {
 			return null;
 		}
 		PanoplyAnalyzerEvent anaEvent = null;
-		if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventForwarding(event, this, outgoingEventHandler, conditionEvent);
+		if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventForwarding(
+				null, event, this, outgoingEventHandler, conditionEvent);
 		outgoingEventHandler.queueEvent(event);
 		return anaEvent;
 	}

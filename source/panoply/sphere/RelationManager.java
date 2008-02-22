@@ -146,6 +146,7 @@ public class RelationManager extends EventReceiver implements Runnable {
         boolean interruptFlag = false;
 		if (ob.getType().val == EventType.POLICY) {
 			if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(
+					null,				// protocolID
 					ob,					// analyzerEventInterface
 					this, 				// forwarder
 					sm.policymanager, 	// receiver
@@ -181,6 +182,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 						if (evt.getType().val == EventType.POLICY) {
 							PolicyEvent pevt = (PolicyEvent) evt;
 							if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(
+									null,		// protocolID
 									pevt,		// analyzerEventInterface
 									this, 		// forwarder
 									oos, 		// receiver
@@ -193,6 +195,7 @@ public class RelationManager extends EventReceiver implements Runnable {
     								break;
     							Event obj = (Event) ois.readObject();
     							if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
+    									null,		// protocolID
     									obj,		// analyzerEventInterface
     									ois, 		// sender
     									this, 		// receiver
@@ -200,6 +203,7 @@ public class RelationManager extends EventReceiver implements Runnable {
     									);
     							if (obj instanceof PolicyEvent) {
     								if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(
+    										null,				// protocolID
     										obj,				// analyzerEventInterface
     										this, 				// forwarder
     										sm.policymanager,	// receiver
@@ -544,9 +548,11 @@ public class RelationManager extends EventReceiver implements Runnable {
 								if (shandle.sphereid.equals(next)) {
 									if (PanoplyLogger.on)
 										PanoplyLogger.logPanoplyEventForwarding(
+												null,		// protocolID
 												evt,		// analyzerEventInterface
 												this, 		// forwarder
-												shandle		// receiver
+												shandle,	// receiver
+												null		// condition
 												);
 									shandle.queueEvent(evt);
 									continue;
@@ -560,9 +566,11 @@ public class RelationManager extends EventReceiver implements Runnable {
 								if (shandle.sphereid.equals(next)) {
 									if (PanoplyLogger.on)
 										PanoplyLogger.logPanoplyEventForwarding(
+												null,		// protocolID
 												evt,		// analyzerEventInterface
 												this, 		// forwarder
-												shandle		// receiver
+												shandle,	// receiver
+												null		// condition
 												);
 									shandle.queueEvent(evt);
 									continue;
@@ -1183,6 +1191,7 @@ class ConnectThread implements Runnable {
 					ob = (Event) ois.readObject();
 					if (PanoplyLogger.on)
 						PanoplyLogger.logPanoplyEventRecved(
+								null,			// protocolID
 								ob,				// analyzerEventInterface
 								ois, 			// sender
 								this, 			// receiver
@@ -1260,6 +1269,7 @@ class ConnectThread implements Runnable {
                     else{
                         je_resp = (JoinEvent) ois.readObject();
 						PanoplyLogger.logPanoplyEventRecved(
+								null,				// protocolID
 								je_resp,			// analyzerEventInterface
 								ois, 				// sender
 								this, 				// receiver

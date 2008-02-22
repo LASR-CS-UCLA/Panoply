@@ -558,6 +558,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		
 		PanoplyAnalyzerEvent anaEvent;
 		if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventRecved(
+				null,		// protocolID
 				PanoplyAnalyzerEventTypes.PANOPLY_LOCATION_BEACON_MEASUREMENT,	// eventtype
 				null,															// unknown sender
 				this,															// receiver
@@ -653,12 +654,10 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		}
 		
 		else {
-			if (PanoplyLogger.on) PanoplyLogger.logPanoplyEvent(
-					event,			// panoply event
-					null,			// unknown creator
-					null,			// unknown sender
-					this,			// receiver
-					PanoplyAnalyzerEvent.EVENTSTATUS_IGNORE	// event is dropped
+			if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventIgnored(
+					null,			// protocolID
+					event,			// analyzerEventInterface
+					this			// receiver
 					);
 			if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,"Receiving "+event);
 		}

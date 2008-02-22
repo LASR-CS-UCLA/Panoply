@@ -4,7 +4,6 @@ import java.util.*;
 import java.io.File;
 import analyzer.*;
 import analyzer.event.*;
-import analyzer.log.*;
 import analyzer.log.io.TraceLogger;
 import analyzer.log.processor.LogProcessor;
 import analyzer.log.processor.PossibleProblem;
@@ -1044,7 +1043,7 @@ public class PanoplyLogProcessor extends LogProcessor {
     		String maskparamname = maskparam.getName();
     		
     		// ignore param PROTOTYPE_ID_PARAM, used for GUI purpose only
-    		if (maskparamname.equals(AnalyzerEvent.UI_ID_PROTOCOL_ID.getUIDisplayName())) continue;	
+    		// if (maskparamname.equals(AnalyzerEvent.UI_ID_PROTOCOL_ID.getUIDisplayName())) continue;	
     		
     		Expression paramvalueexp = maskparam.getDefaultValue(); 
     		if (paramvalueexp!=null){

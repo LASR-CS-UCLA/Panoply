@@ -279,6 +279,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
                             Event evatt = (Event) atv.elementAt(1);
 
                             if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
+                            		null,		// protocolID
                             		evatt,		// analyzerEventInterface
                             		null, 		// unknown sender
                             		this, 		// receiver
@@ -838,6 +839,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
     {
     	
     	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
+    			null,		// protocolID
     			evt,		// panoplyEvent
     			caller, 	// sender
     			this, 		// receiver
@@ -970,6 +972,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
             }
             else {
                 if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(
+                		null,				// protocolID
                 		evt,				// analyzerEventInterface
                 		this, 				// forwarder
                 		localSphereManager,	// receiver

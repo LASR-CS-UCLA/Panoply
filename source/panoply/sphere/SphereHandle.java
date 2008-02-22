@@ -245,6 +245,7 @@ implements Serializable, Runnable {
 						
 						if (event != null) {
 							if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
+									null,		// protocolID
 									event,		// analyzerEventInterface
 									ois, 		// sender
 									this, 		// receiver
@@ -364,6 +365,7 @@ implements Serializable, Runnable {
 		members.add(sh);
 		
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectAssociated(
+				null,		// protocolID
 				this,		// sourceObject
 				sh, 		// destObject
 				null		// unknown conditionEvent
@@ -384,6 +386,7 @@ implements Serializable, Runnable {
 			members.remove(sh);
 		
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectUnassociated(
+				null,		// protocolID
 				this,		// sourceObject
 				sh, 		// destObject
 				null		// unknown conditionEvent
@@ -452,8 +455,9 @@ implements Serializable, Runnable {
 		memberships.add(membership);
 		
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectAssociated(
+				null,		// protocolID
 				this,		// sourceObject
-				membership, 		// destObject
+				membership, // destObject
 				null		// unknown conditionEvent
 				);
 	}
@@ -698,6 +702,7 @@ class SphereHandleQueueService extends DefaultStatelessAnalyzerObject implements
 						
 					//
 					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(
+							null,		// protocolID
 							event,		// analyzerEventInterface
 							this,		// sender
 							oos, 		// receiver

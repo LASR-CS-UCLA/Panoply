@@ -798,6 +798,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		preCondLength = -1;
 		postCondLength = -1;
 		eventContent = null;
+		protocolID = null;
 
 	    eventState = null; 
 	    appObject = null;
@@ -1010,6 +1011,14 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	
 	public String getEventStatusString(){
 		return EVENTSTATUS_STR[eventStatus-EVENTSTATUS_FIRSTENTRY];
+	}
+	
+	public String getProtocolID(){
+		return protocolID;
+	}
+	
+	public void setProtocolID(String id){
+		protocolID = id;
 	}
 	
 	public LogFragmentDescriptor getLogFragmentDescriptor(){

@@ -92,6 +92,7 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
 						localsphereid = (SphereID) ois.readObject();
 						System.out.println("Connected to " + localsphereid);
 						if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectAssociated(
+								null,			// protocolID
 								this,			// sourceObject
 								localsphereid, 	// destObject
 								null			// conditionEvent
@@ -131,7 +132,7 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
             event.setAttachment(embeddedEvent);
         }
 		if(!overrideProducerReset) event.eventproducer = app.getAppID();  
-    	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved (event, this);
+    	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved (null, event, null, this, null);
         queuedevents.offer(event);
 		flushEvents();
     }
@@ -140,7 +141,7 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
     public void queueToApp(Event event) {
         rxevents++;
         if(er == null) {System.err.println("AppSphereHandle: called queueEvent with null handler specified"); return;}   
-		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(event, this, er);             
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(null, event, this, er, null);             
         er.queueEvent(event);        
     }
     
@@ -162,6 +163,7 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
 	                    assert(oos!=null);
 
 		            	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(
+		            			null,	// protocolID
 		            			evt,	// analyzerEventInterface
 		            			this, 	// forwarder
 		            			oos, 	// receiver
@@ -214,6 +216,7 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
 
                     if (evt != null) {
                     	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
+                    			null,		// protocolID
                     			evt,		// analyzerEventInterface
                     			ois, 		// sender
                     			this, 		// receiver

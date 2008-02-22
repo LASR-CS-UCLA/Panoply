@@ -46,8 +46,11 @@ public class ProbeInterface extends Interface {
 		      
 				if (PanoplyLogger.on) 
 					PanoplyLogger.logPanoplyEventRecved(
+							null,	// protocolID
 							PanoplyAnalyzerEventTypes.PANOPLY_COMMAND_LINE_IF(s), 	// event
-							this	// receiver
+							null,	// sender
+							this,	// receiver
+							null	// condition
 							);
 				
 		      if (s.equals("shutdown")) System.exit(0);

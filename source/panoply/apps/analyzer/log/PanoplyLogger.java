@@ -150,6 +150,7 @@ public class PanoplyLogger {
 	 *            receiver of this event
 	 * 
 	 */
+    /*
 	static public PanoplyAnalyzerEvent logPanoplyEventForwarding(
 			AnalyzerEventInterface analyzerEventInterface, // the event to be
 															// forwarded
@@ -159,6 +160,7 @@ public class PanoplyLogger {
 		return logPanoplyEventForwarding(analyzerEventInterface, forwarder,
 				receiver, null);
 	}
+	*/
 
 	/**
 	 * Log "a panoply event is received" Thread safe
@@ -173,6 +175,7 @@ public class PanoplyLogger {
 	 *            the event that triggered panoplyEvent (null if not known)
 	 */
 	static public PanoplyAnalyzerEvent logPanoplyEventForwarding(
+			String protocolID,
 			AnalyzerEventInterface analyzerEventInterface, // the event to be
 															// forwarded
 			Object forwarder, // forwarder of this event
@@ -180,8 +183,9 @@ public class PanoplyLogger {
 			AnalyzerObject conditionEvent // the condition event that
 											// triggered panoplyEvent
 	) {
-		return logPanoplyEvent(analyzerEventInterface, // the event to be
-														// forwarded
+		return logPanoplyEvent(
+				protocolID,
+				analyzerEventInterface, // the event to be forwarded
 				null, // unknown creator
 				forwarder, // forwarder of this event
 				receiver, // receiver of the event
@@ -236,10 +240,12 @@ public class PanoplyLogger {
 			AnalyzerObject conditionEvent // the condition event that
 											// triggered panoplyEvent
 	) {
-		return logPanoplyEvent(analyzerEventInterface, // event interface
-				sender, // creator
-				sender, // sender
-				receiver, // receiver of the event
+		return logPanoplyEvent(
+				null,		// protocolID,
+				analyzerEventInterface, // event interface
+				sender, 	// creator
+				sender, 	// sender
+				receiver, 	// receiver of the event
 				AnalyzerEvent.EVENTSTATUS_SENDING, conditionEvent // the event
 																	// that
 																	// triggered
@@ -255,11 +261,13 @@ public class PanoplyLogger {
 	 * @param receiver:
 	 *            receiver of this event
 	 */
+	/*
 	static public PanoplyAnalyzerEvent logPanoplyEventRecved(
 			AnalyzerEventInterface analyzerEventInterface, Object receiver) {
 		return logPanoplyEventRecved(analyzerEventInterface, null, receiver,
 				null);
 	}
+	*/
 
 	/**
 	 * Log "an event is received" Thread safe
@@ -275,13 +283,15 @@ public class PanoplyLogger {
 	 *            known)
 	 */
 	static public PanoplyAnalyzerEvent logPanoplyEventRecved(
-			AnalyzerEventInterface analyzerEventInterface, Object sender,
-			Object receiver, AnalyzerObject conditionEvent // the condition
-															// event that
-															// triggered
-															// analyzerEventInterface
+			String protocolID,
+			AnalyzerEventInterface analyzerEventInterface, 
+			Object sender,
+			Object receiver, 
+			AnalyzerObject conditionEvent // the condition event that triggered analyzerEventInterface
 	) {
-		return logPanoplyEvent(analyzerEventInterface, // event to be received
+		return logPanoplyEvent(
+				protocolID,
+				analyzerEventInterface, // event to be received
 				null, // unknown creator
 				sender, // sender
 				receiver, // receiver of the event
@@ -309,11 +319,15 @@ public class PanoplyLogger {
 	 *            known)
 	 */
 	static public PanoplyAnalyzerEvent logPanoplyEventRecvedMultipleConditions(
-			AnalyzerEventInterface analyzerEventInterface, Object sender,
+			String protocolID,
+			AnalyzerEventInterface analyzerEventInterface, 
+			Object sender,
 			Object receiver, 
 			Vector<AnalyzerObject> conditionEventList 
 	) {
-		return logPanoplyEvent(analyzerEventInterface, // event to be received
+		return logPanoplyEvent(
+				protocolID,
+				analyzerEventInterface, // event to be received
 				null, // unknown creator
 				sender, // sender
 				receiver, // receiver of the event
@@ -389,6 +403,7 @@ public class PanoplyLogger {
 		 * for(int i = 0;i<ste.length;i++) { System.out.println("--- "+ste[i]); }
 		 */
 		return logPanoplyEvent(
+				null,
 				analyzerEventInterface, 				// event interface
 				null, 									// unknown creator
 				sender, 								// sender
@@ -436,8 +451,10 @@ public class PanoplyLogger {
 															// triggered
 															// analyzerEventInterface
 	) {
-		return logPanoplyEvent(analyzerEventInterface, // event interface
-				null, // unknown creator
+		return logPanoplyEvent(
+				null,	// protocolID
+				analyzerEventInterface, // event interface
+				null, 	// unknown creator
 				sender, // sender
 				processor, // receiver of the event
 				AnalyzerEvent.EVENTSTATUS_PROCESSED, conditionEvent // the event
@@ -460,12 +477,18 @@ public class PanoplyLogger {
 	 * 
 	 */
 	static public PanoplyAnalyzerEvent logPanoplyEventPolled(
-			AnalyzerEventInterface analyzerEventInterface, Object poller) {
-		return logPanoplyEvent(analyzerEventInterface,	// event interface
-				null, 									// unknown creator
-				null, 									// unknown sender
-				poller, 								// poller is assigned to receiver field
-				AnalyzerEvent.EVENTSTATUS_POLLED);
+			String protocolID,
+			AnalyzerEventInterface analyzerEventInterface, 
+			Object poller) {
+		return logPanoplyEvent(
+				protocolID,				// protocolID
+				analyzerEventInterface,	// event interface
+				null, 					// unknown creator
+				null, 					// unknown sender
+				poller, 				// poller is assigned to receiver field
+				AnalyzerEvent.EVENTSTATUS_POLLED,
+				(AnalyzerObject) null	// condition
+				);
 	}
 
 	/**
@@ -480,14 +503,16 @@ public class PanoplyLogger {
 	 *            known)
 	 */
 	static public PanoplyAnalyzerEvent logPanoplyEventIgnored(
+			String protocolID, 
 			AnalyzerEventInterface analyzerEventInterface, Object receiver) {
-		return logPanoplyEvent(analyzerEventInterface, // event interface
+		return logPanoplyEvent(
+				protocolID,
+				analyzerEventInterface, // event interface
 				null, // unknown creator
 				null, // unknown sender
 				receiver, // receiver of the event
-				AnalyzerEvent.EVENTSTATUS_IGNORE, (AnalyzerObject) null // unknown
-																		// condition
-																		// event
+				AnalyzerEvent.EVENTSTATUS_IGNORE, 
+				(AnalyzerObject) null // unknown condition event
 		);
 	}
 
@@ -505,12 +530,14 @@ public class PanoplyLogger {
 	 * @param eventstatus
 	 *            status defined in AnalyzerEvent.EVENTSTATUS_????
 	 */
+	/*
 	static public PanoplyAnalyzerEvent logPanoplyEvent(
 			AnalyzerEventInterface analyzerEventInterface, Object creator,
 			Object sender, Object receiver, int eventstatus) {
 		return logPanoplyEvent(analyzerEventInterface, creator, sender,
 				receiver, eventstatus, (AnalyzerObject) null);
 	}
+	*/
 
 	/**
 	 * Log an analyzer event specified with a type
@@ -571,6 +598,7 @@ public class PanoplyLogger {
 	 *            analyzerEventInterface
 	 */
 	static public PanoplyAnalyzerEvent logPanoplyEvent(
+			String protocolID,
 			AnalyzerEventInterface analyzerEventInterface, 
 			Object creator, Object sender, Object receiver, int eventstatus,
 			AnalyzerObject condEvent) {
@@ -579,6 +607,7 @@ public class PanoplyLogger {
 		
 		// call the super class
 		PanoplyAnalyzerEvent e = (PanoplyAnalyzerEvent) TraceLogger.logEvent(
+				protocolID,
 				analyzerEventInterface, creator, sender, receiver, null, // unknown final receiver
 				eventstatus, condEvent);
 		if (e == null)
@@ -609,12 +638,14 @@ public class PanoplyLogger {
 	 *            analyzerEventInterface
 	 */
 	static public PanoplyAnalyzerEvent logPanoplyEvent(
+			String protocolID,
 			AnalyzerEventInterface analyzerEventInterface, Object creator,
 			Object sender, Object receiver, int eventstatus,
 			Vector<AnalyzerObject> preCondList) {
 		if (!TraceLogger.isActive())
 			return null;
 		PanoplyAnalyzerEvent e = (PanoplyAnalyzerEvent) TraceLogger.logEvent(
+				protocolID,
 				analyzerEventInterface, creator, sender, receiver, null, // unknown
 																			// final
 																			// receiver
@@ -696,7 +727,9 @@ public class PanoplyLogger {
 			AnalyzerObject conditionEvent) {
 		
 		if (createdObject instanceof AnalyzerEventInterface){
-			return logPanoplyEvent((AnalyzerEventInterface) createdObject, // event interface
+			return logPanoplyEvent(
+					null,				// protocolID
+					(AnalyzerEventInterface) createdObject, // event interface
 					creatorObject,		// creator
 					null,				// unknown sender
 					null,				// unknown receiver of the event
@@ -710,6 +743,7 @@ public class PanoplyLogger {
 		// if there is change, need to fix PanoplyAnalyzerEventType in createAnalyzerEvent
 		// since that methods depends on these 2 assumptions
 		return logPanoplyEvent(
+				null,					// protocolID
 				PanoplyAnalyzerEventTypes.PANOPLY_OBJECT_CREATION, // analyzerEventInterface
 				creatorObject, 			// creator
 				null, 					// unknown sender
@@ -731,11 +765,14 @@ public class PanoplyLogger {
 	 * @return
 	 */
 	static public PanoplyAnalyzerEvent logPanoplyObjectCreatedWithMultipleConditions(
+			String protocolID,
 			Object createdObject, Object creatorObject,
 			Vector<AnalyzerObject> conditionEventList) {
 		
 		if (createdObject instanceof AnalyzerEventInterface){
-			return logPanoplyEvent((AnalyzerEventInterface) createdObject, // event interface
+			return logPanoplyEvent(
+					protocolID,				// protocolID
+					(AnalyzerEventInterface) createdObject, // event interface
 					creatorObject,		// creator
 					null,				// unknown sender
 					null,				// unknown receiver of the event
@@ -749,6 +786,7 @@ public class PanoplyLogger {
 		// if there is change, need to fix PanoplyAnalyzerEventType in createAnalyzerEvent
 		// since that methods depends on these 2 assumptions
 		return logPanoplyEvent(
+				protocolID,
 				PanoplyAnalyzerEventTypes.PANOPLY_OBJECT_CREATION, // analyzerEventInterface
 				creatorObject, // creator
 				null, // unknown sender
@@ -769,9 +807,12 @@ public class PanoplyLogger {
 	 * @return the analyzerevent logged
 	 */
 	static public PanoplyAnalyzerEvent logPanoplyObjectAssociated(
-			Object sourceObject, Object destObject,
+			String protocolID,
+			Object sourceObject, 
+			Object destObject,
 			AnalyzerObject conditionEvent) {
 		return logPanoplyEvent(
+				protocolID,
 				PanoplyAnalyzerEventTypes.PANOPLY_OBJECT_ASSOCIATION, // analyzerEventInterface
 				DefaultStatelessAnalyzerObject.createStatelessAnalyzerObject(sourceObject), // creator
 				null, // unknown sender
@@ -792,9 +833,11 @@ public class PanoplyLogger {
 	 * @return the analyzerevent logged
 	 */
 	static public PanoplyAnalyzerEvent logPanoplyObjectUnassociated(
+			String protocolID,
 			Object sourceObject, Object destObject,
 			AnalyzerObject conditionEvent) {
 		return logPanoplyEvent(
+				protocolID,
 				PanoplyAnalyzerEventTypes.PANOPLY_OBJECT_UNASSOCIATION, // analyzerEventInterface
 				DefaultStatelessAnalyzerObject.createStatelessAnalyzerObject(sourceObject), // creator
 				null, // unknown sender

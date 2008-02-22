@@ -126,7 +126,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
                         }
 					} catch(InterruptedException ie) {}
 				} else {
-					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventPolled(evt, this);
+					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventPolled(null, evt, this);
 					
 					if(evt.getTypeVal() == EventType.MEMBERSHIP) {
 						if(evt.getSubTypeVal() == EventSubType.RESPONSE) {
