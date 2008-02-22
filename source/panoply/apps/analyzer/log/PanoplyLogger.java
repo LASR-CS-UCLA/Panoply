@@ -349,7 +349,9 @@ public class PanoplyLogger {
 			AnalyzerEventInterface analyzerEventInterface, 
 			Object processor){
 		return logPanoplyEventProcessing(
+				null,
 				analyzerEventInterface,	// event interface 
+				null,					// no sender
 				processor, 				// processor
 				null					// no condition event
 				);
@@ -365,17 +367,23 @@ public class PanoplyLogger {
 	 * @return:								PanoplyAnalyzerEvent logged
 	 * 
 	 */
+	/*
 	static public PanoplyAnalyzerEvent logPanoplyEventProcessing(
+			String protocolID,
 			AnalyzerEventInterface analyzerEventInterface, 
 			Object processor,
 			AnalyzerObject conditionEvent){
-		return logPanoplyEventProcessing(
-				analyzerEventInterface,	// event interface
-				null, 					// unknown sender
-				processor, 				// processor 
-				conditionEvent			// the condition
-				);
-	}
+		return logPanoplyEvent(
+				protocolID,
+				analyzerEventInterface, 				// event interface
+				null, 									// unknown creator
+				null,	 								// sender
+				processor, 								// processor is assigned to receiver field
+				AnalyzerEvent.EVENTSTATUS_PROCESSING, 
+				conditionEvent 							// the condition
+			);
+	}null
+	*/
 
 	/**
 	 * Log a PanoplyEvent (processing) 
@@ -389,21 +397,13 @@ public class PanoplyLogger {
 	 * 
 	 */
 	static public PanoplyAnalyzerEvent logPanoplyEventProcessing(
+			String protocolID,
 			AnalyzerEventInterface analyzerEventInterface, 
 			Object sender,
 			Object processor, 
 			AnalyzerObject conditionEvent){
-		/*
-		 * StackTraceElement ste[] = Thread.currentThread().getStackTrace();
-		 * 
-		 * System.out.println(PanoplyLogger.class.getCanonicalName());
-		 * 
-		 * //walk through the stack past any parts inside the Analyzer code
-		 * 
-		 * for(int i = 0;i<ste.length;i++) { System.out.println("--- "+ste[i]); }
-		 */
 		return logPanoplyEvent(
-				null,
+				protocolID,
 				analyzerEventInterface, 				// event interface
 				null, 									// unknown creator
 				sender, 								// sender
@@ -725,10 +725,18 @@ public class PanoplyLogger {
 	static public PanoplyAnalyzerEvent logPanoplyObjectCreated(
 			Object createdObject, Object creatorObject,
 			AnalyzerObject conditionEvent) {
+		return logPanoplyObjectCreated(null, createdObject, creatorObject, conditionEvent);
+	}
+	
+	static public PanoplyAnalyzerEvent logPanoplyObjectCreated(
+			String protocolID,
+			Object createdObject, 
+			Object creatorObject,
+			AnalyzerObject conditionEvent) {
 		
 		if (createdObject instanceof AnalyzerEventInterface){
 			return logPanoplyEvent(
-					null,				// protocolID
+					protocolID,			// protocolID
 					(AnalyzerEventInterface) createdObject, // event interface
 					creatorObject,		// creator
 					null,				// unknown sender

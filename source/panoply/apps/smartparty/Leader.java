@@ -182,7 +182,7 @@ public class Leader extends SphereApp implements Runnable {
 			// lower level causal
 			AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(evt);				
 			evt.removeObjectStateLayer();		// going up one layer
-			PanoplyLogger.logPanoplyEventProcessing(evt, this, precondwrapper);
+			PanoplyLogger.logPanoplyEventProcessing(null, evt, null, this, precondwrapper);
 		}
 		
 		if (voteInProgress) {
@@ -331,7 +331,7 @@ public class Leader extends SphereApp implements Runnable {
 				// lower level causal
 				AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(mediaNominationEvent);				
 				mediaNominationEvent.removeObjectStateLayer();		// going up one layer
-				PanoplyLogger.logPanoplyEventProcessing(mediaNominationEvent, this, precondwrapper);
+				PanoplyLogger.logPanoplyEventProcessing(null, mediaNominationEvent, null, this, precondwrapper);
 				
 				// received another response, add it in so that later
 				// we can construct the causal links for mediaNominationEvent 
@@ -485,7 +485,7 @@ public class Leader extends SphereApp implements Runnable {
 				// lower level causal
 				AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(voteResponse);				
 				voteResponse.removeObjectStateLayer();		// going up one layer
-				PanoplyLogger.logPanoplyEventProcessing(voteResponse, this, precondwrapper);
+				PanoplyLogger.logPanoplyEventProcessing(null, voteResponse, null, this, precondwrapper);
 			}
 			
 			Vector<Integer> ballot = (Vector<Integer>) voteResponse.attachment;

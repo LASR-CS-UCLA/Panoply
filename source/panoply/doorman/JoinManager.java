@@ -93,7 +93,8 @@ public class JoinManager extends DefaultStatelessAnalyzerObject{
 		if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"JoinThread - trying to connect");
 		PanoplyAnalyzerEvent anaEvent  = null; 
 		if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventProcessing(
-				PanoplyAnalyzerEventTypes.PANOPLY_DOORMAN_JOIN_MANAGER_SOCKET_CONNECT, // analyzerEventInterface
+				null,			// protocolID
+				PanoplyAnalyzerEventTypes.PANOPLY_DOORMAN_JOIN_MANAGER_SOCKET_CONNECT, // analyzerEventInterface				
 				this, 			// sender
 				sh, 			// processor
 				precondition	// condition causer

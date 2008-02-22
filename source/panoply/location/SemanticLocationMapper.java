@@ -390,6 +390,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 			int dbidx = getDatabaseIndex (databaseName);
 			if (dbidx>=0) {
 				if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
+						null,														// protocolID
 						PanoplyAnalyzerEventTypes.PANOPLY_LOCATION_MAP_REMOVE,		// eventtype
 						null,														// unknown sender
 						this,														// processor
@@ -584,6 +585,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 			for (int i=0; i<dbList.size();i++) {
 				boolean spherestate = (defaultDatabaseIndex==i);
 				if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventProcessing(
+						null,													// protocolID
 						PanoplyAnalyzerEventTypes.PANOPLY_LOCATION_EST_LOC,		// eventtype
 						null,													// unknown sender
 						this,													// processor

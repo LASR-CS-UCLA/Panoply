@@ -303,7 +303,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
     			// lower level causal
     			AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(event);				
     			event.removeObjectStateLayer();		// going up one layer
-    			PanoplyLogger.logPanoplyEventProcessing(event, this, precondwrapper);
+    			PanoplyLogger.logPanoplyEventProcessing(null, event, null, this, precondwrapper);
     		}
 			String spudaID = (String) event.getAttachment();
             String devType = (new StringTokenizer(spudaID,":")).nextToken();

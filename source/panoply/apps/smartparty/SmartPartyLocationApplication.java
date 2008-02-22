@@ -591,7 +591,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				// lower level causal
 				AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(evt);				
 				evt.removeObjectStateLayer();		// going up one layer
-				PanoplyLogger.logPanoplyEventProcessing(evt, this, precondwrapper);
+				PanoplyLogger.logPanoplyEventProcessing(null, evt, null, this, precondwrapper);
 			}
 			
 			if (evt.getSubTypeVal() == EventSubType.REFRESH){
@@ -690,7 +690,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(mediaSearchResponse);				
 				mediaSearchResponse.removeObjectStateLayer();		// going up one layer
 				// precondwrapper = new AnalyzerPreConditionObject(mediaSearchResponse, precondwrapper);
-				PanoplyLogger.logPanoplyEventProcessing(mediaSearchResponse, this, precondwrapper);
+				PanoplyLogger.logPanoplyEventProcessing(null, mediaSearchResponse, null, this, precondwrapper);
 			}
 				
             Object atch = mediaSearchResponse.getAttachment();
@@ -775,7 +775,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				
 				mediaDeliveryResponse.removeObjectStateLayer();		// going up one layer
 				// precondwrapper = new AnalyzerPreConditionObject(mediaDeliveryResponse, precondwrapper);
-				PanoplyLogger.logPanoplyEventProcessing(mediaDeliveryResponse, this, precondwrapper);
+				PanoplyLogger.logPanoplyEventProcessing(null, mediaDeliveryResponse, null, this, precondwrapper);
 			}
 			
             try {
@@ -954,7 +954,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                                 if (PanoplyLogger.on){
                                 	Vector<AnalyzerObject>  responseeventslst = mediaResponseEventsMap.get(filename);
                                 	anaevent = PanoplyLogger.logPanoplyEventRecvedMultipleConditions(
-                                			null,			// protocolID
+                                			ProtocolID.SP_MEDIA_FILE_RCV,	// protocolID
                                 			PanoplyAnalyzerEventTypes.SMART_PARTY_MEDIA_FILE_RECV, 
                                 			null, this, responseeventslst);
                                 	mediaResponseEventsMap.remove(filename);
@@ -967,7 +967,12 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                                 
                                 if (PanoplyLogger.on){
                                 	mediaCachingEventMap.put(filename, 
-                                			PanoplyLogger.logPanoplyObjectCreated(audiocachingthread, this, anaevent));
+                                			PanoplyLogger.logPanoplyObjectCreated(
+                                					ProtocolID.SP_AUDIO_CACHING_THREAD_CREATED,
+                                					audiocachingthread, 
+                                					this, 
+                                					anaevent
+                                					));
                                 }
 								
 								history.put(filename,1);
@@ -1175,7 +1180,9 @@ class AudioPlayingThread extends DefaultStatelessAnalyzerObject implements Runna
 				
 				if (PanoplyLogger.on){
 					PanoplyLogger.logPanoplyEventProcessing(
+							ProtocolID.SP_MEDIA_FILE_PLAY_PROCESSING,
 							PanoplyAnalyzerEventTypes.SMART_PARTY_MEDIA_FILE_PLAY, 
+							null, 			// unknown sender
 							this, 
 							spla.mediaCachingEventMap.get(nextSong));
 				}

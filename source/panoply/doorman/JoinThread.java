@@ -31,6 +31,7 @@ public class JoinThread extends EventSender implements Runnable  {
     	   // joinmgr.addOutstandingJoin(handle);
 
     	   if (PanoplyLogger.on) anaevt = PanoplyLogger.logPanoplyEventProcessing(
+    			null,		// protocolID
    				PanoplyAnalyzerEventTypes.PANOPLY_DOORMAN_JOIN_THREAD, // analyzerEventInterface
    				null, 		// unknown sender
    				this, 		// processor

@@ -238,7 +238,9 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         	if (PanoplyLogger.on){
         		if (anaEventConnectedToMaster==null){
         			anaEventConnectedToMaster = PanoplyLogger.logPanoplyEventProcessing(
+        					null, 			// protocolID
         					evt,			// analyzerEventInterface
+        					null,			// unknown sender
         					this,			// processor
         					this			// conditionEvent
         					);
@@ -371,7 +373,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
     			// lower level causal
     			AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(appEvent);				
     			appEvent.removeObjectStateLayer();		// going up one layer
-    			PanoplyLogger.logPanoplyEventProcessing(appEvent, this, precondwrapper);
+    			PanoplyLogger.logPanoplyEventProcessing(null, appEvent, null, this, precondwrapper);
     		}
             spMasterID = new SphereID(appEvent.sourcesphere.toString(),true);
             Measurements.receiveLocalizationMap = System.currentTimeMillis();
@@ -430,7 +432,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 			// lower level causal
 			AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(evt);				
 			evt.removeObjectStateLayer();		// going up one layer
-			PanoplyLogger.logPanoplyEventProcessing(evt, this, precondwrapper);
+			PanoplyLogger.logPanoplyEventProcessing(null, evt, null, this, precondwrapper);
 		}
     	
     	//if we have no nomination, don't respond.
@@ -489,7 +491,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 			
 			evt.removeObjectStateLayer();		// going up one layer
 			// precondwrapper = new AnalyzerPreConditionObject(evt, precondwrapper);
-			PanoplyLogger.logPanoplyEventProcessing(evt, this, precondwrapper);
+			PanoplyLogger.logPanoplyEventProcessing(null, evt, null, this, precondwrapper);
 		}
 		
         if(evt.getSubTypeVal() == EventSubType.REQUEST)
@@ -629,7 +631,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 			
 			evt.removeObjectStateLayer();		// received this event from lower level
 			// precondwrapper = new AnalyzerPreConditionObject(evt, precondwrapper);
-			PanoplyLogger.logPanoplyEventProcessing(evt, this, precondwrapper);
+			PanoplyLogger.logPanoplyEventProcessing(null, evt, null, this, precondwrapper);
 		}
         
         Event response = processMediaSearch(evt);	// ANALYZER: creation is logged inside the method
