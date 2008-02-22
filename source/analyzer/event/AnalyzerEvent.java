@@ -245,6 +245,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	public static Vector<String> getBriefStaticUIComponentNames(){
 		try {
 			UIComponent component = getBriefStaticUIComponent(null, null);
+			// component.print();
 			return component.getAllLeafComponentLabels();
 		} catch (InstantiationException e) {
 			// TODO Auto-generated catch block

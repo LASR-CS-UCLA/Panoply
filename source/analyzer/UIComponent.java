@@ -61,16 +61,9 @@ public class UIComponent {
 	public Object getValueUIObject(){
 		return valueUIObject;
 	}
-
-	/**
-	 * @param subcomponent: not NULL
-	 */
-	public void addSubComponent(UIComponent subcomponent){
-		if (subcomponent==null) return;
-		subComponentList.add(subcomponent);
-		if ((subcomponent.defaultLongUIDisplayName==null) &&
-				(subcomponent.componentID!=null) && 
-				(subcomponent.componentID.UIDisplayName!=null)){
+	
+	public void updateSubComponentDefaultLongUIDisplayName(UIComponent subcomponent){
+		if (subcomponent.componentID!=null){
 			// subcomponent's long name is not set yet (usually this is the case)
 			// then set it now
 			if (defaultLongUIDisplayName==null){
@@ -78,10 +71,12 @@ public class UIComponent {
 				// the parent component ID
 				if ((componentID!=null) && (componentID.UIDisplayName!=null)){
 					// the parent component ID name is not null
-					StringBuffer sb = new StringBuffer(componentID.UIDisplayName);
-					sb.append(" ");
-					sb.append(subcomponent.componentID.UIDisplayName);
-					subcomponent.defaultLongUIDisplayName = sb.toString();
+					if (subcomponent.componentID.UIDisplayName!=null){
+						StringBuffer sb = new StringBuffer(componentID.UIDisplayName);
+						sb.append(" ");
+						sb.append(subcomponent.componentID.UIDisplayName);
+						subcomponent.defaultLongUIDisplayName = sb.toString();
+					} else subcomponent.defaultLongUIDisplayName = componentID.UIDisplayName;
 				} else{
 					// if the parent component ID name is null
 					// so the long name of the subcomponent is same as the subcomponent's ID name
@@ -89,12 +84,27 @@ public class UIComponent {
 				}
 			} else{
 				// the parent has a long UI display name, so we use it
-				StringBuffer sb = new StringBuffer(defaultLongUIDisplayName);
-				sb.append(" ");
-				sb.append(subcomponent.componentID.UIDisplayName);
-				subcomponent.defaultLongUIDisplayName = sb.toString();				
+				if (subcomponent.componentID.UIDisplayName!=null){
+					StringBuffer sb = new StringBuffer(defaultLongUIDisplayName);
+					sb.append(" ");
+					sb.append(subcomponent.componentID.UIDisplayName);
+					subcomponent.defaultLongUIDisplayName = sb.toString();				
+				} else subcomponent.defaultLongUIDisplayName = defaultLongUIDisplayName;
 			}
-		}	// if subcomponent's long name not set yet 
+		}	// if subcomponent's long name not set yet
+		
+		for (int i=0; i<subcomponent.getSubComponentCount(); i++){
+			subcomponent.updateSubComponentDefaultLongUIDisplayName(subcomponent.getSubComponent(i));
+		}
+	}
+
+	/**
+	 * @param subcomponent: not NULL
+	 */
+	public void addSubComponent(UIComponent subcomponent){
+		if (subcomponent==null) return;
+		subComponentList.add(subcomponent); 
+		updateSubComponentDefaultLongUIDisplayName(subcomponent);
 	}
 	
 	public int getSubComponentCount(){
@@ -222,6 +232,7 @@ public class UIComponent {
 	
 	public void print(){
 		System.out.println(componentID.UIDisplayName + " " + this.rawValue);
+		System.out.println(defaultLongUIDisplayName);
 		for (int i=0; i<getSubComponentCount(); i++){
 			getSubComponent(i).print();
 		}
