@@ -1273,7 +1273,8 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		StringBuilder sb = new StringBuilder();
 
 		if (analyzerEventType!=null) {
-			sb.append(analyzerEventType);
+			if (eventStatus==EVENTSTATUS_CREATED) sb.append(getReceiverType());
+			else sb.append(analyzerEventType);
 			sb.append("-");
 			sb.append(getEventStatusString());
 			sb.append("@");
