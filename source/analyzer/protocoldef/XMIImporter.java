@@ -18,6 +18,8 @@ import org.omg.uml.modelmanagement.Model;
 
 import org.omg.uml.behavioralelements.statemachines.*;
 
+import panoply.apps.analyzer.protocoldef.ProtocolProject;
+
 import analyzer.event.AnalyzerEvent;
 
 /**
@@ -43,7 +45,7 @@ public class XMIImporter {
     // Top level MOF extent.
     protected ModelPackage mofExtent = null;
     
-    Collection xmiModelCollection = null;
+    // Collection xmiModelCollection = null;
     
     public class UEL implements org.netbeans.lib.jmi.xmi.UnknownElementsListener {
         /*
@@ -133,10 +135,6 @@ public class XMIImporter {
 	    XMIreader = XMIReaderFactory.getDefault().createXMIReader(config);
     }
     
-    public Collection getXMIModelCollection(){
-    	return xmiModelCollection;
-    }
-    
     /**
      * Read the XMI model file and store the model list in xmiModelCollection
      * and return it
@@ -144,12 +142,11 @@ public class XMIImporter {
      * @param fileURI ("file:/root/tmp.xmi")
      * @return all models in the XMI file
      */
-    public Collection read(String fileURI){
-    	xmiModelCollection = Collections.EMPTY_LIST;	    
-	    
+    public ProtocolProject read(String fileURI){	    
 	    try {
-	    	xmiModelCollection =
+	    	Collection xmiModelCollection =
 	            XMIreader.read(fileURI, umlPackage);
+	    	if (xmiModelCollection!=null) return new ProtocolProject(this, xmiModelCollection);
 	    } catch (javax.jmi.xmi.MalformedXMIException e) {
 	    	e.printStackTrace();
 	        // throw new org.argouml.model.XmiException(e);
@@ -218,7 +215,7 @@ public class XMIImporter {
 		}
 		*/
 	    
-		return xmiModelCollection;
+		return null;
     }
     
     public static void printStateMachine(StateMachine stateMachine){
@@ -293,24 +290,6 @@ public class XMIImporter {
     }
     
     /**
-     * Get a list of state machines in a model list
-     * 
-     * @param modellist
-     * @return Collection of StateMachine contained in the models
-     */
-    public Collection<StateMachine> getAllStateMachineDiagrams(Collection modellist){
-		if (modellist==null) return null;    	
-		Collection statediagrams = new ArrayList();
-		Iterator iterator =  modellist.iterator();
-		while (iterator.hasNext()) {
-			Model model = (Model) iterator.next();
-			statediagrams.addAll(OMGMetaType.getAllModelElementsOfKind(
-					getModelPackage(), getUmlPackage(), model,OMGMetaType.StateMachine));			
-		}
-		return statediagrams;
-    }
-    
-    /**
      * Get all the transitions contained in a collection of state machines
      * 
      * @param stateMachineList: collection of state machines
@@ -326,32 +305,6 @@ public class XMIImporter {
 		}
 		if (transList.size()==0) return null;
 		return transList;
-    }
-    
-    public static Transition findTransitionByParamFromStateMachineList(
-    		Collection<StateMachine> stateMachineList,
-    		String paramName, String paramValue){
-    	if (stateMachineList==null) return null;
-		Iterator iterator =  stateMachineList.iterator();
-		while (iterator.hasNext()) {
-			StateMachine stateMachine = (StateMachine) iterator.next();
-			Collection transitionlist = stateMachine.getTransitions();
-			Transition result = findTransitionByParamFromTransitionList(
-					transitionlist, paramName, paramValue);
-			if (result!=null) return result;
-		}
-		return null;
-    }
-    
-    public static Transition findTransitionByParamFromTransitionList(
-    		Collection<Transition> transitionList,
-    		String paramName, String paramValue){
-		Iterator iterator = transitionList.iterator();
-		while (iterator.hasNext()) {
-			Transition transition = (Transition) iterator.next();
-			if (transitionMatchParam(transition, paramName, paramValue)) return transition;
-		}
-		return null;
     }
     
     /**

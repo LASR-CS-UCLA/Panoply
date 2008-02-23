@@ -21,6 +21,7 @@ import panoply.apps.analyzer.log.PanoplyLogDescriptor;
 import panoply.apps.analyzer.log.PanoplyLogDescriptorList;
 import panoply.apps.analyzer.log.PanoplyLogFragmentDescriptor;
 import panoply.apps.analyzer.log.io.PanoplyFileLogger;
+import panoply.apps.analyzer.protocoldef.ProtocolProject;
 
 public class PanoplyLogProcessor extends LogProcessor {
 	// CONSTANT
@@ -1137,6 +1138,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 	 * @param anaeventlst
 	 * @param transitionlst
 	 */
+	/*
 	public static void doRecursiveMatchingBetweenExecAndDef(
 			Vector<AnalyzerEvent> anaeventlst, Collection<Transition> transitionlst){		
 		// if protocol has no requirement --> no need to match
@@ -1169,6 +1171,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 		
 		// TODO: match for all exec-event
 	}
+	*/
 	
 	/**
 	 * Try to match an exec-event and a transition, if matchable then recursively match the 
@@ -1178,6 +1181,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 	 * @param transition
 	 * @return				: true if matchable
 	 */
+	/*
 	public static boolean doRecursiveMatchingBetweenExecAndDef(
 			AnalyzerEvent anaevent, Transition transition){		
 		// make sure the 2 not matched before
@@ -1214,12 +1218,45 @@ public class PanoplyLogProcessor extends LogProcessor {
 		doRecursiveMatchingBetweenExecAndDef(allpostcondevent, besttransitionlst);
 		return true;
 	}
+	*/
 	
 	/**
 	 * Scan state machines (protocol definitions) and match with execution history
 	 * 
 	 * @param stateMachineList:		collection of StateMachine
 	 */
+	public Vector<AnalyzerEvent> scanProtocolModel(ProtocolProject protocolProject){
+		System.out.println("------- Start scanning protocol model");
+		
+		Vector<AnalyzerEvent> matchedEventList = new Vector<AnalyzerEvent>();
+		
+		EnhancedAnalyzerEventList enhancedevtlst = getAnalyzerEventList();
+		Vector<AnalyzerEvent> evtlst = enhancedevtlst.getEventVector();
+		for (int i=0; i<evtlst.size(); i++){
+			PanoplyAnalyzerEvent anaevent = (PanoplyAnalyzerEvent) evtlst.get(i);
+			String protocolID = anaevent.getProtocolID();
+			if (protocolID!=null){
+				Transition transition = protocolProject.findTransitionByProtocolID(protocolID);
+				if (transition==null){
+					System.out.println("ERROR: Cannot find protocol ID " + protocolID);
+					anaevent.setMatchedDefinitionEvent(null);	
+				} else{
+					if (!compareEventParamsBetweenExecAndDef(anaevent, transition)) {
+						System.out.println("ERROR: Protocol matched but the component not " + protocolID 
+								+ " " + anaevent.getSelfGeneratedEventID());
+						anaevent.setMatchedDefinitionEvent(null);
+					} else{
+						anaevent.setMatchedDefinitionEvent(transition);		
+						matchedEventList.add(anaevent);		
+					}
+				}
+			}
+		}
+			
+		System.out.println("------- End scanning protocol model");
+		return matchedEventList;
+	}
+	/*
 	public Vector<AnalyzerEvent> scanProtocolModel(Collection<StateMachine> stateMachineList){
 		System.out.println("------- Start scanning protocol model");
 		
@@ -1249,17 +1286,10 @@ public class PanoplyLogProcessor extends LogProcessor {
 			}
 		}
 		
-		/*
-		Iterator iter = sourceTransitionLst.iterator();
-		while (iter.hasNext()){
-			Transition transition = (Transition) iter.next();
-			XMIImporter.printAnalyzerEvent((DefAnalyzerEvent)transition.getTrigger());
-		}
-		*/
-		
 		System.out.println("------- End scanning protocol model");
 		return matchedEventList;
 	}
+	*/
 	
 	/**
 	 * Check if an exec-event is the last node that can reach the goal (missing event)

@@ -42,6 +42,7 @@ import panoply.apps.analyzer.GUI.panel.treepanel.TreePanelNodeSelectionListener;
 import panoply.apps.analyzer.log.PanoplyLogDescriptorList;
 import panoply.apps.analyzer.log.processor.PanoplyLogProcessor;
 import panoply.apps.analyzer.log.processor.ParseFragmentException;
+import panoply.apps.analyzer.protocoldef.ProtocolProject;
 
 import panoply.event.*;
 import panoply.network.*;
@@ -65,7 +66,7 @@ public class AnalyzerViewer extends JFrame {
 	
 	PanoplyLogProcessor logProcessor = null;	// main processor, to capture object & event sumary of log files
 	XMIImporter xmiImporter = new XMIImporter();
-	Collection xmiModelCollection = null;	
+	ProtocolProject protocolProject = null;	
 	private PanoplyLogDescriptorList selectedLogDescriptorList = null;	// description of log/ fragment files anlyzed
 	
 	ArgoClient argoClient = null;
@@ -371,11 +372,9 @@ public class AnalyzerViewer extends JFrame {
 	}
 	
 	public void whyNotEvent(AnalyzerEventMask eventmask){
-		Collection<StateMachine> statemachinediagramlst = 
-			xmiImporter.getAllStateMachineDiagrams(xmiModelCollection);
 		eventmask.getMaskDataComponent().print();
-		Collection<Transition> alltransitionlist = xmiImporter.getAllTransitions(statemachinediagramlst);
-		Vector<Transition> matchedtransition = logProcessor.findTransition(alltransitionlist, eventmask);
+		Vector<Transition> transitionlst = protocolProject.getTransitionList();
+		Vector<Transition> matchedtransition = logProcessor.findTransition(transitionlst, eventmask);
 		if (matchedtransition==null){
 			printlnStatus("** ERROR - No matching transition in the protocol found");
 			return;
@@ -417,9 +416,7 @@ public class AnalyzerViewer extends JFrame {
 	}
 	
 	public void displayAllTransitions(){
-		Collection<StateMachine> statemachinediagramlst = 
-			xmiImporter.getAllStateMachineDiagrams(xmiModelCollection);
-		Collection<Transition> alltransitionlist = xmiImporter.getAllTransitions(statemachinediagramlst);
+		Vector<Transition> alltransitionlist = protocolProject.getTransitionList();
 		// infoTabbedPane.displayAllTransitions(alltransitionlist);
 		TransitionTreeInternalFrame transitionTreeInternalFrame = 
 			new TransitionTreeInternalFrame(alltransitionlist,
@@ -542,9 +539,8 @@ public class AnalyzerViewer extends JFrame {
 		int returnVal = specFileDialog.showOpenDialog(this);
 		if (returnVal == specFileDialog.APPROVE_OPTION) {
 			// System.out.println(specFileDialog.getSelectedFile());
-			xmiModelCollection = xmiImporter.read(specFileDialog.getSelectedFile().toURI().toString());
-			Vector<AnalyzerEvent> matchedEventList = logProcessor.scanProtocolModel(
-					xmiImporter.getAllStateMachineDiagrams(xmiModelCollection));
+			protocolProject = xmiImporter.read(specFileDialog.getSelectedFile().toURI().toString());
+			Vector<AnalyzerEvent> matchedEventList = logProcessor.scanProtocolModel(protocolProject);
 			// infoTabbedPane.displayEvents(matchedEventList, "Matched Proto");
 			EventListInternalFrame eventListInternalFrame = 
 				new EventListInternalFrame("Events matched with protocol", 
@@ -643,12 +639,7 @@ public class AnalyzerViewer extends JFrame {
 			return;
 		}
 		
-		Collection<StateMachine> statemachinediagramlst = 
-			xmiImporter.getAllStateMachineDiagrams(xmiModelCollection);
-		
-		Transition trans = XMIImporter.findTransitionByParamFromStateMachineList(statemachinediagramlst,
-				AnalyzerEvent.UI_ID_PROTOCOL_ID.getUIDisplayName(),
-				attch.toString());
+		Transition trans = protocolProject.findTransitionByProtocolID(attch.toString());
 		
 		if (trans==null){
 			printlnStatus("Can not find a transition that matches the request");
