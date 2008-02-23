@@ -218,6 +218,24 @@ public class PanoplyLogger {
 		return logPanoplyEventSending(analyzerEventInterface, sender, receiver,
 				null);
 	}
+	
+	static public PanoplyAnalyzerEvent logPanoplyEventSending(
+			String protocolID,
+			AnalyzerEventInterface analyzerEventInterface, // the event to be
+															// sent
+			Object sender, // sender and creator (normally "this")
+			Object receiver // receiver (next hop/receiver in the chain)
+	) {
+		return logPanoplyEvent(
+				protocolID,						// protocolID,
+				analyzerEventInterface, 		// event interface
+				sender, 						// creator
+				sender, 						// sender
+				receiver, 						// receiver of the event
+				AnalyzerEvent.EVENTSTATUS_SENDING, 
+				(AnalyzerObject) null			// condition
+		);
+	}
 
 	/**
 	 * Log a PanoplyEvent to be sent - the sender IS the creator

@@ -2,6 +2,19 @@ package panoply.apps.analyzer;
 
 public class ProtocolID {
 	public static String SP_AUDIO_CACHING_THREAD_CREATED = "1195510583942";  
+	public static String SP_MEDIA_DELIVERY_REQ_CREATE = "1195510583908"; 
+	public static String SP_MEDIA_DELIVERY_REQ_PROCESS = "1195510583915";
+	public static String SP_MEDIA_DELIVERY_RES_CREATE = "1195510583922";
+	public static String SP_MEDIA_DELIVERY_RES_PROCESS = "1195510583929";
+	public static String SP_MEDIA_DELIVERY_START_CREATE = "1195510583947";
+	public static String SP_MEDIA_DELIVERY_START_PROCESS = "1195510583950";
+
+	public static String SP_MEDIA_SEARCH_REQ_CREATE = "1195510583841";
+	public static String SP_MEDIA_SEARCH_REQ_PROCESS = "1195510583877";
+	public static String SP_MEDIA_SEARCH_RES_CREATE = "1195510583902";
+	public static String SP_MEDIA_SEARCH_RES_PROCESS = "1195510583904";
+	public static String SP_MEDIA_SEARCH_RES_TO = "1195510583919";
+	
 	public static String SP_MEDIA_FILE_PLAY_PROCESSING = "1195510583944";  
 	public static String SP_MEDIA_FILE_RCV = "1195510583938";
 }

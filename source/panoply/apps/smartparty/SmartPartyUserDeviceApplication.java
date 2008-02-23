@@ -491,7 +491,8 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 			
 			evt.removeObjectStateLayer();		// going up one layer
 			// precondwrapper = new AnalyzerPreConditionObject(evt, precondwrapper);
-			PanoplyLogger.logPanoplyEventProcessing(null, evt, null, this, precondwrapper);
+			PanoplyLogger.logPanoplyEventProcessing(
+					ProtocolID.SP_MEDIA_DELIVERY_REQ_PROCESS, evt, null, this, precondwrapper);
 		}
 		
         if(evt.getSubTypeVal() == EventSubType.REQUEST)
@@ -564,7 +565,9 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                         outEvt.setAttachment(v);
                         outEvt.setScope(new TtlEventScope(1));
                         if (PanoplyLogger.on){
-                        	PanoplyLogger.logPanoplyObjectCreated(outEvt, this, evt);
+                        	PanoplyLogger.logPanoplyObjectCreated(
+                        			ProtocolID.SP_MEDIA_DELIVERY_START_CREATE,
+                        			outEvt, this, evt);
                         	outEvt.addObjectStateLayer();		// preparing to go down protocol layer
                         }
                         DirectedEvent de =  new DirectedEvent(outEvt,returnPath);
@@ -592,7 +595,12 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                             outEvt.setAttachment(v);
                             outEvt.setScope(new TtlEventScope(1));
                             if (PanoplyLogger.on){
-                            	PanoplyLogger.logPanoplyObjectCreated(outEvt, this, evt);
+                            	PanoplyLogger.logPanoplyObjectCreated(
+                            			ProtocolID.SP_MEDIA_DELIVERY_RES_CREATE, 
+                            			outEvt,		// createdObject
+                            			this, 		// creatorObject
+                            			evt			// conditionEvent
+                            			);
                             	outEvt.addObjectStateLayer();		// going down the protocol hierachy
                             }
                             de = new DirectedEvent(outEvt,returnPath);
@@ -631,7 +639,8 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 			
 			evt.removeObjectStateLayer();		// received this event from lower level
 			// precondwrapper = new AnalyzerPreConditionObject(evt, precondwrapper);
-			PanoplyLogger.logPanoplyEventProcessing(null, evt, null, this, precondwrapper);
+			PanoplyLogger.logPanoplyEventProcessing(ProtocolID.SP_MEDIA_SEARCH_REQ_PROCESS, 
+					evt, null, this, precondwrapper);
 		}
         
         Event response = processMediaSearch(evt);	// ANALYZER: creation is logged inside the method
@@ -710,7 +719,9 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                 response.setAttachment(v);
                 response.setScope(new TtlEventScope(1));
                 if (PanoplyLogger.on) 
-                	PanoplyLogger.logPanoplyObjectCreated(response, this, evt);
+                	PanoplyLogger.logPanoplyObjectCreated(
+                			ProtocolID.SP_MEDIA_SEARCH_RES_CREATE,
+                			response, this, evt);
                 return response;
             }
         }

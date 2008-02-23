@@ -643,7 +643,9 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				msr.setAttachment(currentSearchTitle);
 				
 				if (PanoplyLogger.on){
-					PanoplyLogger.logPanoplyObjectCreated(msr, this, null);
+					PanoplyLogger.logPanoplyObjectCreated(
+							ProtocolID.SP_MEDIA_SEARCH_REQ_CREATE,
+							msr, this, null);
 					msr.addObjectStateLayer();		// preparing to go down protocol layer
 				}
 				
@@ -660,7 +662,8 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 						
 						// ANALYZER: time out event generated --> log
 						if (PanoplyLogger.on){
-							analyzerEventMediaSearchTimeout = PanoplyLogger.logPanoplyEventSending(						
+							analyzerEventMediaSearchTimeout = PanoplyLogger.logPanoplyEventSending(	
+								ProtocolID.SP_MEDIA_SEARCH_RES_TO,
 								PanoplyAnalyzerEventTypes.PANOPLY_TIMEOUT,		// analyzerEventInterface
 								this, 											// sender/creator
 								thisclassinstance								// receiver
@@ -690,7 +693,9 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(mediaSearchResponse);				
 				mediaSearchResponse.removeObjectStateLayer();		// going up one layer
 				// precondwrapper = new AnalyzerPreConditionObject(mediaSearchResponse, precondwrapper);
-				PanoplyLogger.logPanoplyEventProcessing(null, mediaSearchResponse, null, this, precondwrapper);
+				PanoplyLogger.logPanoplyEventProcessing(
+						ProtocolID.SP_MEDIA_SEARCH_RES_PROCESS, 
+						mediaSearchResponse, null, this, precondwrapper);
 			}
 				
             Object atch = mediaSearchResponse.getAttachment();
@@ -755,7 +760,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
     				// ANALYZER: adding the time out cause
 					analyzerObjectMediaSearchResponseList.add(analyzerEventMediaSearchTimeout);
 					PanoplyLogger.logPanoplyObjectCreatedWithMultipleConditions(
-							null,		// protocolID
+							ProtocolID.SP_MEDIA_DELIVERY_REQ_CREATE,		// protocolID
 							msr, 
 							this, analyzerObjectMediaSearchResponseList);
 					msr.addObjectStateLayer();		// going down the protocol hierachy
@@ -768,19 +773,19 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		}
 		
 		public synchronized void handleMediaDeliveryResponse(Event mediaDeliveryResponse) {
-			
-			if (PanoplyLogger.on){
-				// lower level causal
-				AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(mediaDeliveryResponse);
-				
-				mediaDeliveryResponse.removeObjectStateLayer();		// going up one layer
-				// precondwrapper = new AnalyzerPreConditionObject(mediaDeliveryResponse, precondwrapper);
-				PanoplyLogger.logPanoplyEventProcessing(null, mediaDeliveryResponse, null, this, precondwrapper);
-			}
-			
+							
             try {
             if(mediaDeliveryResponse.getSubTypeVal() == EventSubType.START) {
-				
+            	if (PanoplyLogger.on){
+    				// lower level causal
+    				AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(mediaDeliveryResponse);
+    				
+    				mediaDeliveryResponse.removeObjectStateLayer();		// going up one layer
+    				// precondwrapper = new AnalyzerPreConditionObject(mediaDeliveryResponse, precondwrapper);
+    				PanoplyLogger.logPanoplyEventProcessing(
+    						ProtocolID.SP_MEDIA_DELIVERY_START_PROCESS,
+    						mediaDeliveryResponse, null, this, precondwrapper);
+    			}
 				//ctr = 0;
                 
 				Object atch = mediaDeliveryResponse.getAttachment();
@@ -825,7 +830,16 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
             }
             else if(mediaDeliveryResponse.getSubTypeVal() == EventSubType.RESPONSE)
             {
-				
+            	if (PanoplyLogger.on){
+    				// lower level causal
+    				AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(mediaDeliveryResponse);
+    				
+    				mediaDeliveryResponse.removeObjectStateLayer();		// going up one layer
+    				// precondwrapper = new AnalyzerPreConditionObject(mediaDeliveryResponse, precondwrapper);
+    				PanoplyLogger.logPanoplyEventProcessing(
+    						ProtocolID.SP_MEDIA_DELIVERY_RES_PROCESS,
+    						mediaDeliveryResponse, null, this, precondwrapper);
+    			}
 				Object atch = mediaDeliveryResponse.getAttachment();
                 if(atch == null)
                 {
