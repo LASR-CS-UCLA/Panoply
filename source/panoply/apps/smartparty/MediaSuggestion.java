@@ -2,9 +2,11 @@ package panoply.apps.smartparty;
 
 import java.io.Serializable;
 import java.util.Vector;
+
+import analyzer.object.DefaultAnalyzerObject;
 import panoply.sphere.SphereID;
 
-public class MediaSuggestion implements Serializable {
+public class MediaSuggestion extends DefaultAnalyzerObject implements Serializable {
 	
 	Vector<String> suggestion;
 	SphereID producerid;
@@ -13,6 +15,7 @@ public class MediaSuggestion implements Serializable {
 
 	
 	public MediaSuggestion(Vector sugg, SphereID pid, int type) {
+		super.setObjectStateAllowed(true);
 		suggestion = sugg;
 		producerid = pid;
 		suggestionType = type;

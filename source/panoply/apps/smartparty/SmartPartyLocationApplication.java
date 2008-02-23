@@ -490,7 +490,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				suggestionsReady = false;
 				waitingForSuggestions = false;
 				//request media
-				requestMediaSearch(mediaTitle);
+				requestMediaSearch(mediaTitle, null);
 				
 			} else { //add the suggestions
 				if(!memberIDs.contains(mediaSuggestionEvent.eventproducer) && !memberIDs.contains(mediaSuggestionEvent.sourcesphere)) {
@@ -615,7 +615,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 					if(Debug.on)Debug.println(moduleName,Debug.INFO, getLocalSphereID() + ": Picked " + ms);
 					System.out.println(getLocalSphereID() + ": Picked " + ms);
 					
-					requestMediaSearch(ms);				
+					requestMediaSearch(ms, evt);				
 				}
 				// other possibility is evt.getSubTypeVal() == EventSubType.FAILURE
 				// means ballot was empty, no suggestion to give back.
@@ -624,7 +624,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		}
 
 		
-		public void requestMediaSearch(MediaSuggestion mediaTitle) {
+		public void requestMediaSearch(MediaSuggestion mediaTitle, Event causedevt) {
 			if(needsNewSong && !waitingForSearchResults) {
 				waitingForSearchResults = true;
 				Event msr = new Event();
@@ -645,7 +645,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				if (PanoplyLogger.on){
 					PanoplyLogger.logPanoplyObjectCreated(
 							ProtocolID.SP_MEDIA_SEARCH_REQ_CREATE,
-							msr, this, null);
+							msr, this, causedevt);
 					msr.addObjectStateLayer();		// preparing to go down protocol layer
 				}
 				
