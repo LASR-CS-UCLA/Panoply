@@ -99,11 +99,12 @@ class objectPool
             v.addElement(state);
             h.put(request,v);
         }
-        int qn = queryNames.length;
+        String[] infoNames = union(queryNames,objectNames);
+        int qn = infoNames.length;
         Vector vq = new Vector(0,1);
         for(int i=0;i<qn;i++)
         {
-            StringTokenizer st = new StringTokenizer(queryNames[i],"-");
+            StringTokenizer st = new StringTokenizer(infoNames[i],"/");
             String query = st.nextToken();
             vq.addElement(query);
         }
