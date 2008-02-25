@@ -487,7 +487,20 @@ public class CentralizedPolicyResolver
      */
     public int computeNegotiationSteps(String request, String localName, String negName)
     {
-        String req = controller.format(request,"'" + negName + "'");
+        //String req = controller.format(request,"'" + negName + "'");
+        //String req = "action('" + negName + "',order,play,fod)";
+        NegotiationMessage nm = new NegotiationMessage(
+                "'" + negName + "'", "'" + localName + "'", NegotiationMessageType.REQUEST);
+        Vector rtoks = peng.getTokens(Util.textToTerm(request));
+        nm.addEntry(rtoks.elementAt(0).toString(),0);
+        nm.setOption("r",0);
+        for(int j=1;j<rtoks.size();j++)
+        {
+            String gelem = rtoks.elementAt(j).toString();
+            nm.attachExtra(0,gelem);
+        }
+        String req = controller.generateLocalQuery(nm,0);
+        System.out.println("REQ: " + req);
         Vector dtree = peng.getMinNegotiationTreeDepth("",req,localName,negName);
         //TEST-----
         Vector tree = (Vector) dtree.elementAt(1);
@@ -582,6 +595,8 @@ public class CentralizedPolicyResolver
         sp2 = "nsphere:11d1def534ea1be0:-2ce02feb:104f3f20470:-8000";
         policySet1 = "/home/vrama/Panoply_test/source/panoply/policy/database/policy.pl";
         policySet2 = "/home/vrama/bin/eclipse/workspace/Panoply/source/panoply/policy/database/policy.pl";
+        /*policySet1 = "/home/vrama/Panoply_test/source/panoply/policy/database/test_policy.pl";
+        policySet2 = "/home/vrama/bin/eclipse/workspace/Panoply/source/panoply/policy/database/test_policy.pl";*/
         goalSet1 = "/home/vrama/Panoply_test/source/panoply/policy/database/requests.pl";
         goalSet2 = "/home/vrama/bin/eclipse/workspace/Panoply/source/panoply/policy/database/requests.pl";
         if(args.length > 0)
@@ -628,12 +643,16 @@ public class CentralizedPolicyResolver
             CentralizedPolicyResolver cpr;
             //cpr = new CentralizedPolicyResolver("source/panoply/policy/database/initialize.pl");
             cpr = new CentralizedPolicyResolver(
-                    "source/panoply/policy/database/initialize.pl",sp1,sp2);
+                    "source/panoply/policy/database/test_initialize.pl",sp1,sp2);
+                    //"source/panoply/policy/database/initialize.pl",sp1,sp2);
             cpr.importPolicies(sp1,sp2,policySet1);
             cpr.importPolicies(sp2,sp1,policySet2);
-            int dep = cpr.computeNegotiationSteps("member('" + sp1 + "')",sp1,sp2);
+            String req = "action(order,play,VAR),voucher(VAR)";
+            //String req = "member('" + sp1 + "')";
+            int dep = cpr.computeNegotiationSteps(req,sp1,sp2);
             //int dep = cpr.computeNegotiationSteps("member",sp2,sp1);
             System.out.println("NEG TREE: " + dep);
+            if(false){
             String query = "dhas(X)";
             //Vector treeDepth = cpr.peng.getMinDerivationTreeDepth(policyFile,query);
             Vector treeDepth = cpr.peng.getMinNegotiationTreeDepth(policySet1,query,sp1,sp2);
@@ -644,7 +663,7 @@ public class CentralizedPolicyResolver
             {
                 System.out.println("Policies examined:\n------------------");
                 cpr.printTree(0,tree);
-            }
+            }}
         } catch(Exception e) {e.printStackTrace();}
     }
 }
