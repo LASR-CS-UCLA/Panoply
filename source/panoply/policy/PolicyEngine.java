@@ -5742,7 +5742,12 @@ public class PolicyEngine
                         int predArity = cpred.arity();
                         String rest = "";
                         for(int k=2;k<=predArity;k++)
-                            rest = rest + "," + cpred.arg(k);
+                        {
+                            if(k == 2)
+                                rest = cpred.arg(k).toString();
+                            else
+                                rest = rest + "," + cpred.arg(k);
+                        }
                         if(predName.equals("possess") && predArity > 1)
                         {
                             String arg1 = getArgument(pred,1);
