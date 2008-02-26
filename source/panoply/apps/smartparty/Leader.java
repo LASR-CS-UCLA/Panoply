@@ -211,8 +211,13 @@ public class Leader extends SphereApp implements Runnable {
 		
 		// ANALYZER
 		if (PanoplyLogger.on){
-			PanoplyLogger.logPanoplyObjectCreated(ProtocolID.SP_MEDIA_NOMINATION_REQ_CREATE,
-					mnr, this, evt);
+			PanoplyLogger.logPanoplyObjectCreated(
+					ProtocolID.SP_MEDIA_NOMINATION_REQ_CREATE,
+					mnr, 		// created obj
+					this, 		// creator
+					evt,		// condition
+					null		// no parameter
+					);
 			mnr.addObjectStateLayer();		// preparing to go down protocol layer
 			
 			// ANALYZER: reset the analyzerObjectMediaNominationResponseList 

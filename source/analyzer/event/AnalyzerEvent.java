@@ -43,6 +43,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 
 	// Component IDs for an event
 	public final static LogUIComponent UI_ID_ANA_EVENT = new LogUIComponent(null, null);
+	public final static LogUIComponent UI_ID_PROTOCOL_ID = new LogUIComponent("pid", null, "Protocol ID");
 	public final static LogUIComponent UI_ID_TIMESTAMP = new LogUIComponent("ets", "Timestamp");	
 	public final static LogUIComponent UI_ID_ANA_EVT_TYPE = new LogUIComponent("aet", "Analyzer Event Type");	
 	public final static LogUIComponent UI_ID_STATUS = new LogUIComponent("estat", "Status");	
@@ -54,14 +55,13 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	// public final static LogUIComponent UI_ID_SENDER_TYPE = new LogUIComponent("est", "Sender Type");
 	public final static LogUIComponent UI_ID_RECEIVER = new LogUIComponent("er", "Receiver");		
 	// public final static LogUIComponent UI_ID_RECEIVER_TYPE = new LogUIComponent("ert", "Receiver Type");
-	public final static LogUIComponent UI_ID_FINAL_RECEIVER = new LogUIComponent("efr", "Final Receiver");		
+	public final static LogUIComponent UI_ID_FINAL_RECEIVER = new LogUIComponent("efr", "Final Receiver");
 	// public final static LogUIComponent UI_ID_FINAL_RECEIVER_TYPE = new LogUIComponent("efrt", "Final Receiver Type");
 	// public final static LogUIComponent UI_ID_PRECONDITIONLST = new LogUIComponent("prelst", "PreConditionLst");
-	public final static LogUIComponent UI_ID_PRECONDITION_LEN = new LogUIComponent("prelen", "PreCond Length");
-	public final static LogUIComponent UI_ID_POSTCONDITION_LEN = new LogUIComponent("postlen", "PostCond Length");
+	public final static LogUIComponent UI_ID_PRECONDITION_LEN = new LogUIComponent(null, "PreCond Length");
+	public final static LogUIComponent UI_ID_POSTCONDITION_LEN = new LogUIComponent(null, "PostCond Length");
 	public final static LogUIComponent UI_ID_DIR_NAME = new LogUIComponent(null, "Directory");
 	public final static LogUIComponent UI_ID_FILE_NAME = new LogUIComponent(null, "File");
-	public final static LogUIComponent UI_ID_PROTOCOL_ID = new LogUIComponent("pid", null, "Protocol ID");
 	
 	// by the order of how it will be displayed in the GUI 
 	/*
@@ -129,7 +129,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	 */
 	public UIComponent getBriefDynamicDataComponent(){
 		UIComponent comp = new UIComponent(UI_ID_ANA_EVENT);
-		
+		if (protocolID!=null) comp.addSubComponent(new UIComponent(UI_ID_PROTOCOL_ID, protocolID));		
 		comp.addSubComponent(new UIComponent(UI_ID_TIMESTAMP, getTimestamps()+""));
 		comp.addSubComponent(new UIComponent(UI_ID_ANA_EVT_TYPE, getObjectToString(getEventType())));
 		comp.addSubComponent(new UIComponent(UI_ID_STATUS, getEventStatusString()));
@@ -159,11 +159,13 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		}
 
 		comp.addSubComponent(directPreCondEventWrapperList.getBriefDynamicDataComponent());
+		if (eventParameterList.getSubParameterCount()>0){
+			comp.addSubComponent(eventParameterList.getBriefDynamicDataComponent());
+		}
 		comp.addSubComponent(new UIComponent(UI_ID_PRECONDITION_LEN, getPreCondLength()+""));
 		comp.addSubComponent(new UIComponent(UI_ID_POSTCONDITION_LEN, getPostCondLength()+""));
 		comp.addSubComponent(new UIComponent(UI_ID_DIR_NAME, getLogFragmentDescriptor().dirName));
 		comp.addSubComponent(new UIComponent(UI_ID_FILE_NAME, getLogFragmentDescriptor().fileName));
-		if (protocolID!=null) comp.addSubComponent(new UIComponent(UI_ID_PROTOCOL_ID, protocolID));
 		return comp;
 	}
 
@@ -173,7 +175,8 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	 */
 	public UIComponent getLongDynamicDataComponent(){
 		UIComponent comp = new UIComponent(UI_ID_ANA_EVENT);
-		
+
+		if (protocolID!=null) comp.addSubComponent(new UIComponent(UI_ID_PROTOCOL_ID, protocolID));
 		comp.addSubComponent(new UIComponent(UI_ID_TIMESTAMP, getTimestamps()+""));
 		comp.addSubComponent(new UIComponent(UI_ID_ANA_EVT_TYPE, getObjectToString(getEventType())));
 		comp.addSubComponent(new UIComponent(UI_ID_STATUS, getEventStatusString()));
@@ -195,11 +198,13 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		comp.addSubComponent(anaobjcomp);
 		
 		comp.addSubComponent(directPreCondEventWrapperList.getLongDynamicDataComponent());
+		if (eventParameterList.getSubParameterCount()>0){
+			comp.addSubComponent(eventParameterList.getBriefDynamicDataComponent());
+		}
 		comp.addSubComponent(new UIComponent(UI_ID_PRECONDITION_LEN, getPreCondLength()+""));
 		comp.addSubComponent(new UIComponent(UI_ID_POSTCONDITION_LEN, getPostCondLength()+""));
 		comp.addSubComponent(new UIComponent(UI_ID_DIR_NAME, getLogFragmentDescriptor().dirName));
 		comp.addSubComponent(new UIComponent(UI_ID_FILE_NAME, getLogFragmentDescriptor().fileName));
-		if (protocolID!=null) comp.addSubComponent(new UIComponent(UI_ID_PROTOCOL_ID, protocolID));
 		return comp;
 	}	
 	
@@ -212,7 +217,8 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	public static UIComponent getBriefStaticUIComponent(Class labelclass, Class valueclass) 
 		throws InstantiationException, IllegalAccessException{
 		UIComponent comp = new UIComponent(UI_ID_ANA_EVENT);
-		
+
+		comp.addSubComponent(new UIComponent(UI_ID_PROTOCOL_ID, labelclass, valueclass));
 		comp.addSubComponent(new UIComponent(UI_ID_TIMESTAMP, labelclass, valueclass));
 		comp.addSubComponent(new UIComponent(UI_ID_ANA_EVT_TYPE, labelclass, valueclass));
 		comp.addSubComponent(new UIComponent(UI_ID_STATUS, labelclass, valueclass));
@@ -238,7 +244,6 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		comp.addSubComponent(new UIComponent(UI_ID_POSTCONDITION_LEN, labelclass, valueclass));
 		comp.addSubComponent(new UIComponent(UI_ID_DIR_NAME, labelclass, valueclass));
 		comp.addSubComponent(new UIComponent(UI_ID_FILE_NAME, labelclass, valueclass));
-		comp.addSubComponent(new UIComponent(UI_ID_PROTOCOL_ID, labelclass, valueclass));
 		return comp;
 	}
 	
@@ -268,8 +273,11 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	 */
 	public boolean parse(String tagName, StringTokenizer st,
 			HashMap<String,AnalyzerObject> analyzerobjmap)
-			throws EventParsingException { 
-		if (UI_ID_TIMESTAMP.getLogOpenTag().equals(tagName)){
+			throws EventParsingException {
+		
+		if (UI_ID_PROTOCOL_ID.getLogOpenTag().equals(tagName)){
+			protocolID = parseString(st);
+		} else if (UI_ID_TIMESTAMP.getLogOpenTag().equals(tagName)){
 			physicalTimestamp = parseLong(st);	
 		} else if (UI_ID_ANA_EVT_TYPE.getLogOpenTag().equals(tagName)){
 			analyzerEventType = parseEventType(st);
@@ -289,8 +297,8 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 			eventFinalReceiver = AnalyzerObjectHelper.parse(st);		
 		} else if (FlatAnalyzerConditionWrapperList.UI_ID_LST.getLogOpenTag().equals(tagName)){
 			directPreCondEventWrapperList.parse(st, analyzerobjmap);
-		} else if (UI_ID_PROTOCOL_ID.getLogOpenTag().equals(tagName)){
-			protocolID = parseString(st);
+		} else if (AnalyzerEventParameter.UI_ID_EVENT_PARAM.getLogOpenTag().equals(tagName)){
+			eventParameterList.parse(st, analyzerobjmap);
 		} else return false;
 		return true;
 	}
@@ -338,6 +346,12 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	 */
 	public String toLogString (){
 		StringBuilder sb = new StringBuilder();
+		if (protocolID!=null){
+			sb.append(UI_ID_PROTOCOL_ID.getLogOpenTag());
+			sb.append(EVENT_SEPERATOR_TOKEN);
+			sb.append(protocolID);
+			sb.append(EVENT_SEPERATOR_TOKEN);
+		}
 		sb.append(UI_ID_TIMESTAMP.getLogOpenTag());
 		sb.append(EVENT_SEPERATOR_TOKEN);
 		sb.append(physicalTimestamp);
@@ -399,13 +413,11 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 			sb.append(FlatAnalyzerConditionWrapperList.UI_ID_LST.getLogOpenTag());
 			sb.append(EVENT_SEPERATOR_TOKEN);
 			sb.append(directPreCondEventWrapperList.toLogString());
-			// sb.append(EVENT_SEPERATOR_TOKEN);
 		}
-		if (protocolID!=null){
-			sb.append(UI_ID_PROTOCOL_ID.getLogOpenTag());
+		if (eventParameterList.getSubParameterCount()>0){
+			sb.append(AnalyzerEventParameter.UI_ID_EVENT_PARAM.getLogOpenTag());
 			sb.append(EVENT_SEPERATOR_TOKEN);
-			sb.append(protocolID);
-			sb.append(EVENT_SEPERATOR_TOKEN);
+			sb.append(eventParameterList.toLogString());
 		}
 		/*
 		if (eventContent!=null){
@@ -700,7 +712,8 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	// long eventSubType = 0;			// subevent
 	
 	// preCondEventByUserDefID cannot be null
-	protected FlatAnalyzerConditionWrapperList directPreCondEventWrapperList = new FlatAnalyzerConditionWrapperList();	
+	protected FlatAnalyzerConditionWrapperList directPreCondEventWrapperList = new FlatAnalyzerConditionWrapperList();
+	protected AnalyzerEventParameter eventParameterList = new AnalyzerEventParameter();
 	Object eventContent = null;
 	String protocolID = null;
 
@@ -1034,6 +1047,10 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	
 	public void setLogFragmentDescriptor(LogFragmentDescriptor lfd){
 		logFragmentDescriptor = lfd;
+	}
+	
+	public void addEventParameter(AnalyzerEventParameter param){
+		if (param!=null) eventParameterList.addSubParameter(param);
 	}
 	
 	public FlatAnalyzerConditionWrapperList getDirectPreCondEventWrapperList(){

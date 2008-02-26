@@ -1,5 +1,7 @@
 package panoply.event;
 
+import analyzer.log.AnalyzerEventParameter;
+import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.sphere.SphereHandle;
 
 /*
@@ -44,5 +46,14 @@ public class MemberEvent extends Event {
     public SphereHandle getSphereHandle () {
     	return (SphereHandle) attachment;
     }
-	
+    
+	/* (non-Javadoc)
+	 * @see panoply.event.Event#addExtraParameters(panoply.apps.analyzer.event.PanoplyAnalyzerEvent)
+	 */
+	public void addExtraParameters(PanoplyAnalyzerEvent anaevt){
+		if (attachment!=null){
+			AnalyzerEventParameter param = new AnalyzerEventParameter("AssociateSphere", attachment);
+			anaevt.addEventParameter(param);
+		}
+	}	
 }

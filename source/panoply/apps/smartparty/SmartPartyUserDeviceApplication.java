@@ -14,6 +14,7 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.PriorityBlockingQueue;
 
 import analyzer.*;
+import analyzer.log.AnalyzerEventParameter;
 import analyzer.object.AnalyzerPreConditionWrapperObject;
 
 import panoply.event.AddLocationDBEvent;
@@ -39,6 +40,7 @@ import panoply.utils.debug.*;
 
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
+import panoply.apps.analyzer.event.ParameterName;
 import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.apps.p2pfilesharing.SharedResource;
 
@@ -449,7 +451,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         if (PanoplyLogger.on){        	
         	PanoplyLogger.logPanoplyObjectCreated(
         			ProtocolID.SP_MEDIA_NOMINATION_RES_CREATE,
-        			nomResponse, this, evt);
+        			nomResponse, this, evt, null);
         	nomResponse.addObjectStateLayer();		// preparing to go down protocol layer
         }
         evt.resetVisit(); //reset the event
@@ -570,7 +572,8 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                         if (PanoplyLogger.on){
                         	PanoplyLogger.logPanoplyObjectCreated(
                         			ProtocolID.SP_MEDIA_DELIVERY_START_CREATE,
-                        			outEvt, this, evt);
+                        			outEvt, this, evt,
+                        			new AnalyzerEventParameter(ParameterName.SongName, media));
                         	outEvt.addObjectStateLayer();		// preparing to go down protocol layer
                         }
                         DirectedEvent de =  new DirectedEvent(outEvt,returnPath);
@@ -602,7 +605,8 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                             			ProtocolID.SP_MEDIA_DELIVERY_RES_CREATE, 
                             			outEvt,		// createdObject
                             			this, 		// creatorObject
-                            			evt			// conditionEvent
+                            			evt,		// conditionEvent
+                            			new AnalyzerEventParameter(ParameterName.SongName, media)
                             			);
                             	outEvt.addObjectStateLayer();		// going down the protocol hierachy
                             }
@@ -724,7 +728,9 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                 if (PanoplyLogger.on) 
                 	PanoplyLogger.logPanoplyObjectCreated(
                 			ProtocolID.SP_MEDIA_SEARCH_RES_CREATE,
-                			response, this, evt);
+                			response, this, evt,
+                			new AnalyzerEventParameter(ParameterName.SongName, mediaTitle)
+                			);
                 return response;
             }
         }

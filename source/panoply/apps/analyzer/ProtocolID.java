@@ -25,6 +25,7 @@ public class ProtocolID {
 	public static String SP_MEDIA_SEARCH_RES_TO = "1195510583919";
 	
 	public static String SP_MEMBER_REG_PROCESS = "1204018472603";
+	public static String SP_MEMBER_REG_SENDING = "1204049152104";
 	
 	public static String SP_ROOM_NEED_NEW_SONG_CREATE = "1204018225403";
 	

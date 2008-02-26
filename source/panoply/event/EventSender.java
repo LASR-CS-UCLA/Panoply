@@ -94,6 +94,25 @@ public class EventSender extends DefaultStatelessAnalyzerObject {
 	 * Send an event (that IS created by this class) out/up
 	 * @param event the newly created event to be send out/up
 	 */
+	public PanoplyAnalyzerEvent sendMyEvent(
+			String protocolID, Event event, AnalyzerObject conditionEvent) {
+		if (outgoingEventHandler==null){
+			if (Debug.on) Debug.print(this.toString(), Debug.WARNING, OUTPUT_EVENT_HANDLER_NOT_SET);
+			return null;
+		}
+		PanoplyAnalyzerEvent anaEvent = null;
+		if (PanoplyLogger.on){
+			// should we drop this event
+			if (EventToDrop.match(eventToDropList, event, this, null)){
+				System.out.println("Dropping event " + event + " per request");
+				return null;
+			}
+			anaEvent = PanoplyLogger.logPanoplyEventSending(protocolID, 
+					event, this, outgoingEventHandler, conditionEvent);			
+		}
+		outgoingEventHandler.queueEvent(event);
+		return anaEvent;
+	}
 	public PanoplyAnalyzerEvent sendMyEvent(Event event, AnalyzerObject conditionEvent) {
 		if (outgoingEventHandler==null){
 			if (Debug.on) Debug.print(this.toString(), Debug.WARNING, OUTPUT_EVENT_HANDLER_NOT_SET);

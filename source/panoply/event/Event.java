@@ -157,6 +157,14 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
 		if (eventState==null) eventState = newEventState;
 		else eventState.updateState(newEventState);
 	}
+	
+	/**
+	 * Add additional parameters
+	 * To be overide by subclass
+	 */
+	public void addExtraParameters(PanoplyAnalyzerEvent anaevt){
+		
+	}
 
     // for AnalyzerEventInterface
 	public AnalyzerEvent createAnalyzerEvent(
@@ -177,6 +185,7 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
 				eventstatus);
 
 		if (anaEvent!=null) anaEvent.setApplicationObject(this);
+		addExtraParameters(anaEvent);
 		
 		return anaEvent;
 	}

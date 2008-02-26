@@ -206,6 +206,7 @@ public class ISISession extends EventSender implements Runnable {
 						Debug.println("ISISession",Debug.INFO,"Sent JoinEvent SUCCESS msg to " + sock.getInetAddress().getHostAddress());
 					
 					sendMyEvent(
+							ProtocolID.SP_MEMBER_REG_SENDING,
 							new MemberEvent(MemberEvent.REGISTER, new SphereHandle(sid, sock, ois, oos), MemberEvent.CHILD),
 							je_query		// condition event
 							);
