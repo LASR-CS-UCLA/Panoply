@@ -357,7 +357,12 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 					}
 			} else if(evt.getSubTypeVal() == EventSubType.REGISTER) {
 				if (PanoplyLogger.on){
-					PanoplyLogger.logPanoplyEventProcessing(evt, this);
+					PanoplyLogger.logPanoplyEventProcessing(ProtocolID.SP_MEMBER_REG_PROCESS,
+							evt,
+							null,	// sender
+							this, 	// processor
+							null	// conditionEvent
+							);
 				}
 				System.out.println(getLocalSphereID()+ " found a member " + evt.getAttachment());
                 if(((SphereHandle) evt.getAttachment()).getSphereid().equals(spMasterID)) return;
@@ -528,7 +533,8 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				ve.attachment = history;
 				
 				if (PanoplyLogger.on){
-					PanoplyLogger.logPanoplyObjectCreated(ve, this, analyzerEventNeedNewSong);
+					PanoplyLogger.logPanoplyObjectCreated(ProtocolID.SP_VOTE_NXT_SONG_REQ_CREATE,
+							ve, this, analyzerEventNeedNewSong);
 					ve.addObjectStateLayer();		// preparing to go down protocol layer
 				}
 				
@@ -591,7 +597,8 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				// lower level causal
 				AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(evt);				
 				evt.removeObjectStateLayer();		// going up one layer
-				PanoplyLogger.logPanoplyEventProcessing(null, evt, null, this, precondwrapper);
+				PanoplyLogger.logPanoplyEventProcessing(ProtocolID.SP_VOTE_NXT_SONG_RES_PROCESS, 
+						evt, null, this, precondwrapper);
 			}
 			
 			if (evt.getSubTypeVal() == EventSubType.REFRESH){
@@ -1133,13 +1140,14 @@ class AudioQueueThread implements Runnable {
 						}
 					}					
 					PanoplyAnalyzerEvent anaevt = PanoplyLogger.logPanoplyObjectCreated(
+							ProtocolID.SP_SONG_QUEUE_NOT_FULL_CREATE,
 							PanoplyAnalyzerEventTypes.SMART_PARTY_SPLA_SONG_QUEUE_NOT_FULL, // createdObject
 							this,			// creatorObject
 							null			// conditionEvent
 							);
 					precondlst.add(anaevt);					
 					spla.analyzerEventNeedNewSong = PanoplyLogger.logPanoplyObjectCreatedWithMultipleConditions(
-							null,			// protocolID
+							ProtocolID.SP_ROOM_NEED_NEW_SONG_CREATE,			// protocolID
 							PanoplyAnalyzerEventTypes.SMART_PARTY_SPLA_NEED_NEW_SONG, // createdObject
 							this, 			// creatorObject
 							precondlst		// conditionEventList

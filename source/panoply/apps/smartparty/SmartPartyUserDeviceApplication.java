@@ -432,7 +432,8 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 			// lower level causal
 			AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(evt);				
 			evt.removeObjectStateLayer();		// going up one layer
-			PanoplyLogger.logPanoplyEventProcessing(null, evt, null, this, precondwrapper);
+			PanoplyLogger.logPanoplyEventProcessing(
+					ProtocolID.SP_MEDIA_NOMINATION_REQ_PROCESS, evt, null, this, precondwrapper);
 		}
     	
     	//if we have no nomination, don't respond.
@@ -446,7 +447,9 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
     	nomResponse.setAttachment(new MediaNomination(nomination,getLocalSphereID()));
     	// ANALYZER
         if (PanoplyLogger.on){        	
-        	PanoplyLogger.logPanoplyObjectCreated(nomResponse, this, evt);
+        	PanoplyLogger.logPanoplyObjectCreated(
+        			ProtocolID.SP_MEDIA_NOMINATION_RES_CREATE,
+        			nomResponse, this, evt);
         	nomResponse.addObjectStateLayer();		// preparing to go down protocol layer
         }
         evt.resetVisit(); //reset the event

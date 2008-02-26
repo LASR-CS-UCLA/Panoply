@@ -17,6 +17,7 @@ import panoply.event.EventType;
 import panoply.event.EventSubType;
 import panoply.event.EventMatcher;
 import panoply.event.scopes.TtlEventScope;
+import panoply.apps.analyzer.ProtocolID;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
 import panoply.apps.analyzer.log.PanoplyLogger;
@@ -182,7 +183,8 @@ public class Leader extends SphereApp implements Runnable {
 			// lower level causal
 			AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(evt);				
 			evt.removeObjectStateLayer();		// going up one layer
-			PanoplyLogger.logPanoplyEventProcessing(null, evt, null, this, precondwrapper);
+			PanoplyLogger.logPanoplyEventProcessing(
+					ProtocolID.SP_VOTE_NXT_SONG_REQ_PROCESS, evt, null, this, precondwrapper);
 		}
 		
 		if (voteInProgress) {
@@ -209,7 +211,8 @@ public class Leader extends SphereApp implements Runnable {
 		
 		// ANALYZER
 		if (PanoplyLogger.on){
-			PanoplyLogger.logPanoplyObjectCreated(mnr, this, evt);
+			PanoplyLogger.logPanoplyObjectCreated(ProtocolID.SP_MEDIA_NOMINATION_REQ_CREATE,
+					mnr, this, evt);
 			mnr.addObjectStateLayer();		// preparing to go down protocol layer
 			
 			// ANALYZER: reset the analyzerObjectMediaNominationResponseList 
@@ -222,11 +225,12 @@ public class Leader extends SphereApp implements Runnable {
 		
 		
 		//create a wakeup task that sets the suggestions ready flag and pings the queue
-		WakeUpTimer wt = new WakeUpTimer(new WakeableTask() {
+		WakeUpTimer wt = new WakeUpTimer(new WakeableTask(){
 			public void waken() {				
 				// ANALYZER: time out event generated --> log
 				if (PanoplyLogger.on){
-					analyzerEventMediaNominationTimeout = PanoplyLogger.logPanoplyEventSending(						
+					analyzerEventMediaNominationTimeout = PanoplyLogger.logPanoplyEventSending(	
+						ProtocolID.SP_MEDIA_NOMINATION_RES_TO,
 						PanoplyAnalyzerEventTypes.PANOPLY_TIMEOUT,		// analyzerEventInterface
 						this, 											// sender/creator
 						thisclassinstance								// receiver
@@ -331,7 +335,8 @@ public class Leader extends SphereApp implements Runnable {
 				// lower level causal
 				AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(mediaNominationEvent);				
 				mediaNominationEvent.removeObjectStateLayer();		// going up one layer
-				PanoplyLogger.logPanoplyEventProcessing(null, mediaNominationEvent, null, this, precondwrapper);
+				PanoplyLogger.logPanoplyEventProcessing(ProtocolID.SP_MEDIA_NOMINATION_RES_PROCESS, 
+						mediaNominationEvent, null, this, precondwrapper);
 				
 				// received another response, add it in so that later
 				// we can construct the causal links for mediaNominationEvent 
@@ -588,7 +593,7 @@ public class Leader extends SphereApp implements Runnable {
 
 		if (PanoplyLogger.on){
 			PanoplyLogger.logPanoplyObjectCreatedWithMultipleConditions(
-					null,			// protocolID
+					ProtocolID.SP_MEDIA_SEARCH_REQ_CREATE,			// protocolID
 					evt,			// createdObject
 					this,			// creatorObject
 					precondition	// conditionEventList

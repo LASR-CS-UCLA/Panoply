@@ -1,5 +1,7 @@
 package panoply.utils;
 
-public interface WakeableTask {
-	public void waken();
+import analyzer.object.DefaultStatelessAnalyzerObject;
+
+public abstract class WakeableTask extends DefaultStatelessAnalyzerObject{
+	public abstract void waken();
 }

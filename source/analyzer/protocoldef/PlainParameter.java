@@ -17,6 +17,14 @@ public class PlainParameter implements Serializable {
 		set(paramname, paramvalue);
 	}
 	
+	public String getName(){
+		return name;
+	}
+	
+	public String getValue(){
+		return value;
+	}
+	
 	public void set(String paramname, String paramvalue){
 		name = paramname;
 		value = paramvalue;
