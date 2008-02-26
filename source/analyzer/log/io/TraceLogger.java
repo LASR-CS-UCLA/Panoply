@@ -32,6 +32,7 @@ import analyzer.*;
 import analyzer.event.AnalyzerEvent;
 import analyzer.event.AnalyzerEventInterface;
 import analyzer.event.EnhancedAnalyzerEventList;
+import analyzer.log.AnalyzerEventParameter;
 import analyzer.log.LogEntry;
 import analyzer.log.LogFragmentDescriptor;
 import analyzer.log.RelationObject;
@@ -629,7 +630,8 @@ public class TraceLogger implements Runnable {
     		Object receiver, 
     		Object finalreceiver, 
     		int eventstatus, 
-    		AnalyzerObject condEvent) {
+    		AnalyzerObject condEvent,
+    		AnalyzerEventParameter extraParameter) {
     	if (!TraceLogger.isActive()) return null;
     	
     	if ((condEvent!=null)
@@ -640,7 +642,9 @@ public class TraceLogger implements Runnable {
    			// which mean it hasn't been logged yet, so logged it now
     		TraceLogger.logEvent(null, (AnalyzerEventInterface)condEvent, 
     				null, null, null, null, AnalyzerEvent.EVENTSTATUS_AUTO_DETECT, 
-    				(AnalyzerObject) null);
+    				(AnalyzerObject) null,
+    				null						// no param
+    				);
     		if (condEvent.getAnalyzerObjectState()==null){
     			System.out.println("WARNING: Impossible for state to be null for "+condEvent.getClass());
     		}
@@ -664,6 +668,14 @@ public class TraceLogger implements Runnable {
     	if (condEvent!= null){
     		e.addDirectPreCondEvent(condEvent);
     	}
+		if (extraParameter!=null){
+			if (extraParameter.getName()==null){
+				for (int i=0; i<extraParameter.getSubParameterCount(); i++)
+					e.addEventParameter(extraParameter.getSubParameter(i));
+			} else{
+				e.addEventParameter(extraParameter);
+			}
+		}
     	{
     		// since there is no explicit conditional, check
     		// if this analyzerEventInterface has an ObjectState
@@ -724,7 +736,9 @@ public class TraceLogger implements Runnable {
 		   			// which mean it hasn't been logged yet, so logged it now
 		    		TraceLogger.logEvent(null, (AnalyzerEventInterface)condEvent, 
 		    				null, null, null, null, AnalyzerEvent.EVENTSTATUS_AUTO_DETECT, 
-		    				(AnalyzerObject) null);		    		
+		    				(AnalyzerObject) null,		// no condition
+		    				null						// no parameter
+		    				);		    		
 	    		}
 	    	}
     	}

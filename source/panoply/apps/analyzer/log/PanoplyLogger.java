@@ -644,15 +644,7 @@ public class PanoplyLogger {
 		PanoplyAnalyzerEvent e = (PanoplyAnalyzerEvent) TraceLogger.logEvent(
 				protocolID,
 				analyzerEventInterface, creator, sender, receiver, null, // unknown final receiver
-				eventstatus, condEvent);
-		if (extraParameter!=null){
-			if (extraParameter.getName()==null){
-				for (int i=0; i<extraParameter.getSubParameterCount(); i++)
-					e.addEventParameter(extraParameter.getSubParameter(i));
-			} else{
-				e.addEventParameter(extraParameter);
-			}
-		}
+				eventstatus, condEvent, extraParameter);
 		if (e == null)
 			return null;
 		checkAndLogRelation(analyzerEventInterface);
