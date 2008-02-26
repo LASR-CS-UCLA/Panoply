@@ -8,7 +8,7 @@ import analyzer.UIComponent;
 import analyzer.event.AnalyzerEventMask;
 import panoply.apps.analyzer.event.*;
 import panoply.apps.analyzer.GUI.AnalyzerViewer;
-import panoply.apps.analyzer.GUI.panel.eventdetail.SearchEventDetailPanel;
+import panoply.apps.analyzer.GUI.panel.eventdetail.InputEventDetailPanel;
 import panoply.apps.analyzer.GUI.panel.eventdetail.ViewEventDetailPanel;
 
 
@@ -28,7 +28,7 @@ public class ToolPanel extends JPanel implements ActionListener{
 	JButton viewProtocolButton = null;
 	JButton copyButton = null;
 	
-	SearchEventDetailPanel eventMaskPanel;
+	InputEventDetailPanel inputEventDetailPanel;
 	// end of UI Components
 	
 	// constant
@@ -172,9 +172,9 @@ public class ToolPanel extends JPanel implements ActionListener{
 				buttonW, buttonH);
 		add(copyButton);
     			
-		eventMaskPanel = new SearchEventDetailPanel(500, 300);
+		inputEventDetailPanel = new InputEventDetailPanel(500, 300);
        
-		JScrollPane scrollPane = new JScrollPane(eventMaskPanel);
+		JScrollPane scrollPane = new JScrollPane(inputEventDetailPanel);
         scrollPane.setVerticalScrollBarPolicy(
                         JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
         scrollPane.setBounds(firstX, secondY,
@@ -185,7 +185,7 @@ public class ToolPanel extends JPanel implements ActionListener{
                                 BorderFactory.createTitledBorder("Detail"),
                                 BorderFactory.createEmptyBorder(5,5,5,5)),
                 scrollPane.getBorder()));
-        eventMaskPanel.setParentDialog(this);
+        inputEventDetailPanel.setParentDialog(this);
 		add(scrollPane);
 
         setPreferredSize(new Dimension(secondX + buttonW + 5,
@@ -199,11 +199,15 @@ public class ToolPanel extends JPanel implements ActionListener{
 	*/
 	
 	public void reset(){
-		eventMaskPanel.reset();
+		inputEventDetailPanel.reset();
 		eventMask.reset();
 		postCondComboBox.setSelectedIndex(eventMask.getIncludePostCond());
 		preCondComboBox.setSelectedIndex(eventMask.getIncludePreCond());
 		sortComboBox.setSelectedIndex(AnalyzerEventMask.SORT_OPTION_DES);
+	}
+	
+	public InputEventDetailPanel getInputEventDetailPanel(){
+		return inputEventDetailPanel;
 	}
 	
 	/* (non-Javadoc)
@@ -222,18 +226,18 @@ public class ToolPanel extends JPanel implements ActionListener{
 		} else if (RESET_EVENT_CMD.equals(e.getActionCommand())){
 			reset();
 		} else if (SEARCH_EVENT_CMD.equals(e.getActionCommand())){
-			eventMask.setMaskDataComponent(eventMaskPanel.getEventUIComponent().createDataComponent());	
+			eventMask.setMaskDataComponent(inputEventDetailPanel.getEventUIComponent().createDataComponent());	
 			parentDialog.searchEvent(eventMask, sortComboBox.getSelectedIndex());
 		} else if (WHY_NOT_EVENT_CMD.equals(e.getActionCommand())){			
-			eventMask.setMaskDataComponent(eventMaskPanel.getEventUIComponent().createDataComponent());
+			eventMask.setMaskDataComponent(inputEventDetailPanel.getEventUIComponent().createDataComponent());
 			parentDialog.whyNotEvent(eventMask);
 		} else if (DROP_EVENT_CMD.equals(e.getActionCommand())){	
-			eventMask.setMaskDataComponent(eventMaskPanel.getEventUIComponent().createDataComponent());
+			eventMask.setMaskDataComponent(inputEventDetailPanel.getEventUIComponent().createDataComponent());
 			parentDialog.printStatus("Send request to drop events...");
 			parentDialog.dropEvent(new EventToDrop(eventMask));
 			parentDialog.printlnStatus("Done");			
 		} else if (UNDROP_EVENT_CMD.equals(e.getActionCommand())){	
-			eventMask.setMaskDataComponent(eventMaskPanel.getEventUIComponent().createDataComponent());
+			eventMask.setMaskDataComponent(inputEventDetailPanel.getEventUIComponent().createDataComponent());
 			parentDialog.printStatus("Send request to drop events...");
 			parentDialog.undropEvent(new EventToDrop(eventMask));
 			parentDialog.printlnStatus("Done");			
@@ -250,6 +254,7 @@ public class ToolPanel extends JPanel implements ActionListener{
 	public void copyEventDetail(){
 		ViewEventDetailPanel viewevtpnl = parentDialog.getEventManipulationInternalFrame().getViewEventDetailPanel();
 		UIComponent evtuicomp = viewevtpnl.getEventUIComponent();
-		eventMaskPanel.setEventUIComponent(evtuicomp);
+		inputEventDetailPanel.reset();
+		inputEventDetailPanel.copyEventUIComponent(evtuicomp);
 	}
 }

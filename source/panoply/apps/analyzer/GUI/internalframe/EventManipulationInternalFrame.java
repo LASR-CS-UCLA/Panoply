@@ -9,16 +9,26 @@ import javax.swing.JInternalFrame;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
+import javax.swing.JOptionPane;
 import javax.swing.JScrollPane;
 
+import org.omg.uml.behavioralelements.statemachines.DefAnalyzerEvent;
 import org.omg.uml.behavioralelements.statemachines.Transition;
+import org.omg.uml.foundation.core.Parameter;
 
 import analyzer.event.AnalyzerEvent;
+import analyzer.protocoldef.UICommand;
+import analyzer.protocoldef.XMIImporter;
 import panoply.apps.analyzer.GUI.AnalyzerViewer;
 import panoply.apps.analyzer.GUI.panel.EventManipulationPanel;
 import panoply.apps.analyzer.GUI.panel.eventdetail.ViewEventDetailPanel;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 
+/**
+ * @author Nam Nguyen
+ * Trace e-event backward/forward
+ *
+ */
 public class EventManipulationInternalFrame extends JInternalFrame{
 	/**
 	 * 
@@ -203,6 +213,27 @@ public class EventManipulationInternalFrame extends JInternalFrame{
 		// protocolMenu.setEnabled(flag);
 	}
 	
+	public void commandToArgoShowTransition(){			
+		if (selectedAnalyzerEvent==null){
+			JOptionPane.showMessageDialog(this, "Please select an event first");
+			return;
+		}
+		
+		Transition transition = 
+			(Transition) selectedAnalyzerEvent.getMatchedDefinitionEvent();
+		if (transition==null){
+			JOptionPane.showMessageDialog(this, "This event doesn't have a matching prototype transition");
+			return;
+		}
+			
+		Parameter param = XMIImporter.getParameter((DefAnalyzerEvent)transition.getTrigger(), 
+						AnalyzerEvent.UI_ID_PROTOCOL_ID.getUIDisplayName());
+			
+		String transID = param.getDefaultValue().getBody();
+		UICommand uicmd = new UICommand(UICommand.SHOW_TRANSITION_EVENT, transID);
+		parentDialog.sendCommandToArgo(uicmd);
+	}
+	
 	public class MenuBarActionListener implements ActionListener{
 
 		/* (non-Javadoc)
@@ -241,7 +272,7 @@ public class EventManipulationInternalFrame extends JInternalFrame{
 				parentDialog.showTransitionDetailInNewFrame(
 						(Transition) selectedAnalyzerEvent.getMatchedDefinitionEvent());				
 			} else if (e.getSource()==showMatchedTransitionInArgo){
-				parentDialog.commandToArgoShowTransition(selectedAnalyzerEvent);				
+				commandToArgoShowTransition();				
 			} else if (e.getSource()==cloneWindow){
 				if (selectedAnalyzerEvent!=null) {
 					parentDialog.showAnalyzerEventDetailInNewFrame(selectedAnalyzerEvent);				

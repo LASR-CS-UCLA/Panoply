@@ -201,7 +201,7 @@ public class EventManipulationPanel extends JPanel implements ActionListener{
 		} else if (STACK_TRACE_CMD.equals(e.getActionCommand())){
 			parentDialog.findStackTraceForSelectedEvent(selectedAnalyzerEvent);
 		} else if (PROTOTYPE_CMD.equals(e.getActionCommand())){
-			parentDialog.commandToArgoShowTransition(selectedAnalyzerEvent);
+			// parentDialog.commandToArgoShowTransition(selectedAnalyzerEvent);
 		}
 		// normal cursor
 		setCursor(oldCursor);

@@ -11,7 +11,7 @@ import analyzer.event.*;
 import analyzer.object.AnalyzerPreConditionWrapperObject;
 import analyzer.utils.ComponentIndices;
 
-public class SearchEventDetailPanel extends EventDetailPanel implements ActionListener {
+public class InputEventDetailPanel extends EventDetailPanel implements ActionListener {
 	/**
 	 * 
 	 */
@@ -24,7 +24,7 @@ public class SearchEventDetailPanel extends EventDetailPanel implements ActionLi
 	// list contained all precondition objects of the event to be searched for
 	Vector<UIComponent> preconditionUIComponentList = new Vector<UIComponent>();
 	
-	public SearchEventDetailPanel(int width, int height){
+	public InputEventDetailPanel(int width, int height){
 		super();
 
         GridBagConstraints c = new GridBagConstraints();
@@ -54,7 +54,7 @@ public class SearchEventDetailPanel extends EventDetailPanel implements ActionLi
 	}
 	
 	/**
-	 * Add a contraint to the precondition object list to the search
+	 * Add a constrain to the precondition object list to the search
 	 * 
 	 */
 	public void addAPreConditionUIComponent(){

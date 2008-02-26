@@ -14,6 +14,8 @@ import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.KeyStroke;
 
+import analyzer.protocoldef.UICommand;
+
 public class AnalyzerViewerMenuBar extends JMenuBar{
 	/**
 	 * 
@@ -131,7 +133,8 @@ public class AnalyzerViewerMenuBar extends JMenuBar{
 			} else if (e.getSource()==loadProtocolMenuItem){
 				parentDialog.loadSpecFile();				
 			} else if (e.getSource()==switchToArgoMenuItem){
-				parentDialog.commandToArgoAppToFront();				
+				UICommand uicmd = new UICommand(UICommand.APP_TO_FRONT, null);
+				parentDialog.sendCommandToArgo(uicmd);				
 			} else if (e.getSource()==traceAllMenuItem){	
 				parentDialog.traceAllEvent();
 				enableTraceAllMenuItem(false);				

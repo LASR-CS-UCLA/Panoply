@@ -5,6 +5,9 @@ import java.util.Vector;
 import javax.swing.JLabel;
 import javax.swing.JTextField;
 
+import analyzer.protocoldef.PlainParameter;
+import analyzer.protocoldef.PlainParameterList;
+
 /**
  * @author Nam Nguyen
  *
@@ -183,6 +186,7 @@ public class UIComponent {
 	
 	public void getAllLeafComponentLabels(Vector<String>labellst){
 		if (getSubComponentCount()==0){
+			// i'm a leaf component
 			if (defaultLongUIDisplayName!=null) labellst.add(defaultLongUIDisplayName);
 			else if ((componentID!=null) && (componentID.UIDisplayName!=null))
 				labellst.add(componentID.UIDisplayName);
@@ -197,6 +201,27 @@ public class UIComponent {
 		Vector<String> labellst = new Vector<String>();
 		getAllLeafComponentLabels(labellst);
 		return labellst;
+	}
+	
+	public void getAllLeafComponentsFromUI(PlainParameterList plst){
+		if (getSubComponentCount()==0){
+			// i'm a leaf component
+			String pname = defaultLongUIDisplayName;
+			if ((pname==null) && (componentID!=null)) pname = componentID.UIDisplayName;
+			if (pname==null) return;
+			String pvalue = getTextFromValueUIObject();
+			plst.add(new PlainParameter(pname, pvalue));
+		} else{
+			for (int i=0;i<getSubComponentCount(); i++){
+				getSubComponent(i).getAllLeafComponentsFromUI(plst);
+			}
+		}		
+	}
+	
+	public PlainParameterList getAllLeafComponentsFromUI(){
+		PlainParameterList plst = new PlainParameterList();
+		getAllLeafComponentsFromUI(plst);
+		return plst;
 	}
 	
 	public UIComponent createUIComponent(Class labelclass, Class valueclass)

@@ -14,8 +14,13 @@ import panoply.apps.analyzer.GUI.*;
 import org.omg.uml.behavioralelements.statemachines.*;
 
 public class ViewEventDetailPanel extends EventDetailPanel implements MouseListener{
-	AnalyzerViewer parentDialog = null;
+
+	public int EMPTY_VIEW_MODE = 0;
+	public int E_EVENT_VIEW_MODE = 1;
+	public int P_EVENT_VIEW_MODE = 2;
 	
+	AnalyzerViewer parentDialog = null;
+	int currentViewMode = EMPTY_VIEW_MODE;
 	
 	public ViewEventDetailPanel(AnalyzerViewer parentdialog){
 		super();
@@ -31,13 +36,16 @@ public class ViewEventDetailPanel extends EventDetailPanel implements MouseListe
 		setComponentEditable(eventUIComponent, false);
 		revalidate();
 		addMouseListener(eventUIComponent);
+		currentViewMode = EMPTY_VIEW_MODE;
 	}
 	
 	public void reset(){
 		removeUIComponent(eventUIComponent);
+		currentViewMode = EMPTY_VIEW_MODE;
         
         try {
         	eventUIComponent = AnalyzerEvent.getBriefStaticUIComponent(JLabel.class, JTextField.class);
+        	// eventUIComponent.print();
 	        addUIComponent(eventUIComponent);
 			setComponentEditable(eventUIComponent, false);
 		} catch (InstantiationException e) {
@@ -80,6 +88,7 @@ public class ViewEventDetailPanel extends EventDetailPanel implements MouseListe
 		}
 		addUIComponent(eventUIComponent);
 		setComponentEditable(eventUIComponent, false);
+		currentViewMode = E_EVENT_VIEW_MODE;
 		updateUI();
 	}
 	
@@ -105,6 +114,7 @@ public class ViewEventDetailPanel extends EventDetailPanel implements MouseListe
 		}
 		addUIComponent(eventUIComponent);
 		setComponentEditable(eventUIComponent, false);
+		currentViewMode = P_EVENT_VIEW_MODE;
 		updateUI();
 	}
 	

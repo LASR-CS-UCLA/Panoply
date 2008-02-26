@@ -571,55 +571,14 @@ public class AnalyzerViewer extends JFrame {
 		else logViewerFrame.setLogDirName(defaultLogDirName);
 	}
 	
-	public void commandToArgoAppToFront(){
-		if (argoClient==null){
-			printlnStatus("ArgoClient is not setup yet");
+	public void sendCommandToArgo(UICommand uicmd){		
+		if ((argoClient==null) || (!argoClient.isConnected())){
+			JOptionPane.showMessageDialog(this, "ArgoClient is not setup yet");
 			return;			
 		}
-		
-		UICommand uicmd = new UICommand(UICommand.APP_TO_FRONT, null);
 		argoClient.sendCommand(uicmd);		
 	}
 	
-	public void commandToArgoShowTransition(AnalyzerEvent selectedAnalyzerEvent){
-		if (argoClient==null){
-			printlnStatus("ArgoClient is not setup yet");
-			return;			
-		}
-		
-		if (selectedAnalyzerEvent==null){
-			printlnStatus("Please select an event first");
-			return;
-		}
-		
-		Transition transition = 
-			(Transition) selectedAnalyzerEvent.getMatchedDefinitionEvent();
-		if (transition==null){
-			printlnStatus("This event doesn't have a matching prototype transition");
-			return;
-		}
-		
-		Parameter param = XMIImporter.getParameter((DefAnalyzerEvent)transition.getTrigger(), 
-						AnalyzerEvent.UI_ID_PROTOCOL_ID.getUIDisplayName());
-		
-		/*
-		ObjectOutputStream oos = argoClient.getObjectOutputStream();
-		try{
-			String transID = param.getDefaultValue().getBody();
-			UICommand uicmd = new UICommand(UICommand.SHOW_TRANSITION_EVENT,
-					transID);
-			oos.writeObject(transID);
-			printlnStatus("Sent to Argo: " + uicmd.toString());
-		} catch (IOException e){
-			System.out.println(e);
-		}
-		*/
-		
-		String transID = param.getDefaultValue().getBody();
-		UICommand uicmd = new UICommand(UICommand.SHOW_TRANSITION_EVENT,
-				transID);
-		argoClient.sendCommand(uicmd);
-	}
 	
 	public void commandByArgo(UICommand uicmd){
     	if (uicmd==null) return;
@@ -635,14 +594,14 @@ public class AnalyzerViewer extends JFrame {
 	public void commandByArgoShowTransition(UICommand uicmd){
 		Object attch = uicmd.getAttachment();
 		if (attch == null){
-			printlnStatus("Received NULL attachment from Argo");
+			JOptionPane.showMessageDialog(this, "Received NULL attachment from Argo");
 			return;
 		}
 		
 		Transition trans = protocolProject.findTransitionByProtocolID(attch.toString());
 		
 		if (trans==null){
-			printlnStatus("Can not find a transition that matches the request");
+			JOptionPane.showMessageDialog(this, "Can not find a transition that matches the request id " + attch.toString());
 			return;
 		} else{
 			printlnStatus("Received transition from Argo " + trans.getName());

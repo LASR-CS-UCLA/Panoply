@@ -220,16 +220,16 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		comp.addSubComponent(new UIComponent(UI_ID_SID, labelclass, valueclass));
 		
 		UIComponent anaobj;
-		anaobj = new UIComponent(UI_ID_PRODUCER);
+		anaobj = new UIComponent(UI_ID_PRODUCER, labelclass, null);
 		anaobj.addSubComponent(AnalyzerObjectHelper.getBriefStaticUIComponent(labelclass, valueclass));
 		comp.addSubComponent(anaobj);		
-		anaobj = new UIComponent(UI_ID_SENDER);
+		anaobj = new UIComponent(UI_ID_SENDER, labelclass, null);
 		anaobj.addSubComponent(AnalyzerObjectHelper.getBriefStaticUIComponent(labelclass, valueclass));
 		comp.addSubComponent(anaobj);
-		anaobj = new UIComponent(UI_ID_RECEIVER);
+		anaobj = new UIComponent(UI_ID_RECEIVER, labelclass, null);
 		anaobj.addSubComponent(AnalyzerObjectHelper.getBriefStaticUIComponent(labelclass, valueclass));
 		comp.addSubComponent(anaobj);
-		anaobj = new UIComponent(UI_ID_FINAL_RECEIVER);
+		anaobj = new UIComponent(UI_ID_FINAL_RECEIVER, labelclass, null);
 		anaobj.addSubComponent(AnalyzerObjectHelper.getBriefStaticUIComponent(labelclass, valueclass));
 		comp.addSubComponent(anaobj);
 		

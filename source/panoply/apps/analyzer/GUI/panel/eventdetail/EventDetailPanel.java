@@ -81,6 +81,25 @@ public class EventDetailPanel extends JPanel{
 		updateUI();
 	}
 	
+	public void copyEventUIComponent(UIComponent comp){
+		if (comp==null) return;
+		copyEventUIComponent(comp, eventUIComponent);
+		updateUI();
+	}
+	
+	public static void copyEventUIComponent(UIComponent src, UIComponent dst){
+		if (src.getTextFromValueUIObject()!=null){
+			dst.setTextForValueUIObject(src.getTextFromValueUIObject());
+		}
+		for (int i=0; i<src.getSubComponentCount(); i++){
+			UIComponent srcsubcomp = src.getSubComponent(i);
+			UIComponent dstsubcomp = dst.findSubComponent(srcsubcomp.getComponentID());
+			if (dstsubcomp!=null){
+				copyEventUIComponent(srcsubcomp, dstsubcomp);
+			}
+		}
+	}
+	
 	/**
 	 * Add UIComponent to Panel
 	 * @param uiComponent
@@ -89,7 +108,8 @@ public class EventDetailPanel extends JPanel{
 		if (uiComponent==null) return;
 		LogUIComponent componentid = uiComponent.getComponentID();
 		if (componentid==null) return;
-		String labelstr = componentid.getUIDisplayName();
+		String labelstr = uiComponent.getDefaultLongUIDisplayName();
+		if (labelstr==null) labelstr = componentid.getUIDisplayName();
 		if ((labelstr!=null) && (uiComponent.getLabelUIObject()!=null)){
 	        GridBagConstraints c = new GridBagConstraints();
 	        uiComponent.setTextForLabelUIObject(labelstr + " : ");
