@@ -12,7 +12,7 @@ import analyzer.object.AnalyzerObjectHelper;
 import analyzer.object.DefaultStatelessAnalyzerObject;
 
 public class AnalyzerEventParameter {
-	public final static LogUIComponent UI_ID_EVENT_PARAM = new LogUIComponent("xp", "/xp", "Extra Param");
+	public final static LogUIComponent UI_ID_EVENT_PARAM = new LogUIComponent("xp", "/xp", "Param");
 	public final static LogUIComponent UI_ID_EVENT_PARAM_NAME = new LogUIComponent("n", "Name");
 	public final static LogUIComponent UI_ID_EVENT_PARAM_VALUE = new LogUIComponent("v", "Value");
 		
