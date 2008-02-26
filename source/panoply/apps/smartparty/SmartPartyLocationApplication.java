@@ -657,7 +657,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 					PanoplyLogger.logPanoplyObjectCreated(
 							ProtocolID.SP_MEDIA_SEARCH_REQ_CREATE,
 							msr, this, causedevt,
-							new AnalyzerEventParameter(ParameterName.SongName, currentSearchTitle)
+							mediaTitle.getAnalyzerEventParameter()
 							);
 					msr.addObjectStateLayer();		// preparing to go down protocol layer
 				}
@@ -775,7 +775,9 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 					PanoplyLogger.logPanoplyObjectCreatedWithMultipleConditions(
 							ProtocolID.SP_MEDIA_DELIVERY_REQ_CREATE,		// protocolID
 							msr, 
-							this, analyzerObjectMediaSearchResponseList);
+							this, analyzerObjectMediaSearchResponseList,
+							new AnalyzerEventParameter(ParameterName.SongName, mediaTitle)
+							);
 					msr.addObjectStateLayer();		// going down the protocol hierachy
 				}
 				
@@ -1162,7 +1164,8 @@ class AudioQueueThread implements Runnable {
 							ProtocolID.SP_ROOM_NEED_NEW_SONG_CREATE,			// protocolID
 							PanoplyAnalyzerEventTypes.SMART_PARTY_SPLA_NEED_NEW_SONG, // createdObject
 							this, 			// creatorObject
-							precondlst		// conditionEventList
+							precondlst,		// conditionEventList
+							null
 							);
 				}
 				

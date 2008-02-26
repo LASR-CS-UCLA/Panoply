@@ -5,6 +5,7 @@ import java.util.Hashtable;
 import java.util.Vector;
 import java.util.Timer;
 import java.io.*;
+import analyzer.log.AnalyzerEventParameter;
 import analyzer.object.AnalyzerObject;
 import analyzer.object.AnalyzerPreConditionWrapperObject;
 import panoply.sphere.SphereApp;
@@ -20,6 +21,7 @@ import panoply.event.scopes.TtlEventScope;
 import panoply.apps.analyzer.ProtocolID;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
+import panoply.apps.analyzer.event.ParameterName;
 import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.apps.smartparty.MediaSuggestion;
 import panoply.utils.SortedVector;
@@ -405,7 +407,8 @@ public class Leader extends SphereApp implements Runnable {
 					null,			// protocolID
 					evt,			// createdObject
 					this,			// creatorObject
-					precondition	// conditionEventList
+					precondition,	// conditionEventList
+					null			// no param
 					);
 			evt.addObjectStateLayer();		// preparing to go down protocol layer
 		}
@@ -548,7 +551,8 @@ public class Leader extends SphereApp implements Runnable {
 					null,			// protocolID
 					evt,			// createdObject
 					this,			// creatorObject
-					precondition	// conditionEventList
+					precondition,	// conditionEventList
+					null			// no param
 					);
 			evt.addObjectStateLayer();		// preparing to go down protocol layer
 		}
@@ -597,11 +601,14 @@ public class Leader extends SphereApp implements Runnable {
 		evt.setScope(new TtlEventScope(0));
 
 		if (PanoplyLogger.on){
+			AnalyzerEventParameter param = null;
+			if (winnerExists) param = ms.getAnalyzerEventParameter();
 			PanoplyLogger.logPanoplyObjectCreatedWithMultipleConditions(
 					ProtocolID.SP_MEDIA_SEARCH_REQ_CREATE,			// protocolID
 					evt,			// createdObject
 					this,			// creatorObject
-					precondition	// conditionEventList
+					precondition,	// conditionEventList
+					param			// parameter
 					);
 
 			evt.addObjectStateLayer();		// preparing to go down protocol layer

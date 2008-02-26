@@ -831,7 +831,8 @@ public class PanoplyLogger {
 	static public PanoplyAnalyzerEvent logPanoplyObjectCreatedWithMultipleConditions(
 			String protocolID,
 			Object createdObject, Object creatorObject,
-			Vector<AnalyzerObject> conditionEventList) {
+			Vector<AnalyzerObject> conditionEventList,
+			AnalyzerEventParameter extraParameter) {
 		
 		if (createdObject instanceof AnalyzerEventInterface){
 			return logPanoplyEvent(
@@ -842,7 +843,7 @@ public class PanoplyLogger {
 					null,					// unknown receiver of the event
 					AnalyzerEvent.EVENTSTATUS_CREATED, 
 					conditionEventList,		// the event that triggered (null if not known)
-					null					// no paramter
+					extraParameter			// no paramter
 			);
 		}
 		
@@ -858,7 +859,7 @@ public class PanoplyLogger {
 				createdObject, 			// receiver
 				PanoplyAnalyzerEvent.EVENTSTATUS_CREATED, // eventstatus
 				conditionEventList,		// conditionEvent
-				null					// no paramter
+				extraParameter			// no paramter
 		);
 	}
 

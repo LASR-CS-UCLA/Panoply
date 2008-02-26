@@ -3,7 +3,9 @@ package panoply.apps.smartparty;
 import java.io.Serializable;
 import java.util.Vector;
 
+import analyzer.log.AnalyzerEventParameter;
 import analyzer.object.DefaultAnalyzerObject;
+import panoply.apps.analyzer.event.ParameterName;
 import panoply.sphere.SphereID;
 
 public class MediaSuggestion extends DefaultAnalyzerObject implements Serializable {
@@ -34,5 +36,22 @@ public class MediaSuggestion extends DefaultAnalyzerObject implements Serializab
 			return suggestion.elementAt(i);
 		
 		return null;
+	}
+	
+	/**
+	 * NAM NGUYEN
+	 * 
+	 * @return
+	 */
+	public AnalyzerEventParameter getAnalyzerEventParameter(){
+		AnalyzerEventParameter param = new AnalyzerEventParameter();
+		if (suggestion!=null){
+			for (int i=0; i<suggestion.size(); i++){
+				param.addSubParameter(new AnalyzerEventParameter(ParameterName.SongName, suggestion.get(i)));
+			}
+		}
+		if (producerid!=null) param.addSubParameter(producerid.getAnalyzerEventParameter());
+		if (param.getSubParameterCount()<=0) return null;
+		return param;
 	}
 }

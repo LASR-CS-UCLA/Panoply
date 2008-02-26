@@ -1,5 +1,6 @@
 package panoply.sphere;
 
+import panoply.apps.analyzer.event.ParameterName;
 import panoply.event.EventReceiver;
 import java.io.Serializable;
 import java.util.StringTokenizer;
@@ -9,6 +10,7 @@ import java.rmi.dgc.*;
 import java.util.Vector;
 
 import analyzer.*;
+import analyzer.log.AnalyzerEventParameter;
 import analyzer.object.AnalyzerObject;
 import analyzer.object.AnalyzerObjectState;
 import analyzer.object.AnalyzerObjectType;
@@ -279,5 +281,14 @@ public class SphereID implements Serializable, AnalyzerObject {
 	 */
 	public String getDisplayTitle(){
 		return toString();
+	}
+	
+	
+	/**
+	 * @return
+	 */
+	public AnalyzerEventParameter getAnalyzerEventParameter(){
+		AnalyzerEventParameter param = new AnalyzerEventParameter(ParameterName.SphereID, getAnalyzerObjectID());
+		return param;
 	}
 }

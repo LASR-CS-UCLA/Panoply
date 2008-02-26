@@ -418,8 +418,15 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         msresponse.setUserType(SmartPartyConstants.mediaSuggestion);
         msresponse.setScope(new TtlEventScope(1));
         msresponse.setAttachment(ms);
-        if (PanoplyLogger.on)
-        	PanoplyLogger.logPanoplyObjectCreated(msresponse, this, evt);
+        if (PanoplyLogger.on){
+        	PanoplyLogger.logPanoplyObjectCreated(
+        			null,				// protocolID
+        			msresponse,			// createdObject
+        			this, 				// creatorObject
+        			evt, 				// conditionEvent
+        			ms.getAnalyzerEventParameter()	// extraParameter
+        			);
+        }
         evt.resetVisit(); //reset the event
         DirectedEvent de =  new DirectedEvent(msresponse,SphereID.extractPath(evt.getPath()));
         sendMyEvent(de, evt);
