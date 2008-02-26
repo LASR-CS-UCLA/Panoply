@@ -102,6 +102,8 @@ public class AnalyzerEventParameter {
 		}
 		
 		for (int i=0; i<subParameterList.size(); i++){
+			sb.append(UI_ID_EVENT_PARAM.getLogOpenTag());
+			sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
 			sb.append(subParameterList.get(i).toLogString());
 		}
 		sb.append(UI_ID_EVENT_PARAM.getLogCloseTag());
