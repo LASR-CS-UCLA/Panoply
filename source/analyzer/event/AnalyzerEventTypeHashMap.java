@@ -1,6 +1,5 @@
 package analyzer.event;
 
-import analyzer.*;
 import analyzer.object.AnalyzerObjectTypeHashMap;
 
 public class AnalyzerEventTypeHashMap<V> extends AnalyzerObjectTypeHashMap<V>{

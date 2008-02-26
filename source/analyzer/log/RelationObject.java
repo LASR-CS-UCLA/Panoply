@@ -4,7 +4,6 @@ import java.io.PrintWriter;
 import java.util.HashMap;
 import panoply.utils.debug.Debug;
 
-import analyzer.*;
 import analyzer.object.AnalyzerObject;
 import analyzer.object.DefaultStatelessAnalyzerObject;
 

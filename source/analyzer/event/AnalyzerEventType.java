@@ -1,6 +1,5 @@
 package analyzer.event;
 
-import analyzer.*;
 import analyzer.object.AnalyzerObjectType;
 import analyzer.object.DefaultStatelessAnalyzerObject;
 

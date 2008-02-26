@@ -6,7 +6,6 @@ import analyzer.object.AnalyzerObject;
 import java.io.*;
 import java.util.*;
 import panoply.utils.debug.Debug;
-import analyzer.*;
 
 /**
  * @author Nam Nguyen
