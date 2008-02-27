@@ -71,7 +71,8 @@ public class TraceLogger implements Runnable {
 	private static FileWriter[] logFileFW = new FileWriter[NUM_LOG_FILE_TYPES];
 	private static BufferedWriter[] logFileBW = new BufferedWriter[NUM_LOG_FILE_TYPES];	
 	// handle to output file
-	private static PrintWriter[] logFilePW = new PrintWriter[NUM_LOG_FILE_TYPES];	
+	private static Object[] logFileSynchObj = new Object[NUM_LOG_FILE_TYPES];	
+	private static PrintWriter[] logFilePW = new PrintWriter[NUM_LOG_FILE_TYPES];
 	private static FileLock[] logFileLock = new FileLock[NUM_LOG_FILE_TYPES];
 	private static RandomAccessFile[] logFileLockRAF = new RandomAccessFile[NUM_LOG_FILE_TYPES];
 	private static long[] numOfEntryWrittenInCurrentLogFilePart = new long[NUM_LOG_FILE_TYPES]; 
@@ -82,6 +83,7 @@ public class TraceLogger implements Runnable {
 		logFileExtension[EVENT_STACK_TRACE_LOG_FILE_IDX] = ".sta";
 		
 		for (int i=0; i<NUM_LOG_FILE_TYPES; i++){
+			logFileSynchObj[i] = new Object();
 			LOG_FILE_HEADER_TAG_START[i] = "<head-start>";
 			LOG_FILE_HEADER_TAG_END[i] = "<head-end>";
 			LOG_FILE_HEADER_TAG_NUM_ENTRY_WRITTEN[i] ="num-written";
@@ -467,7 +469,7 @@ public class TraceLogger implements Runnable {
 	 * @param logFileTypeIdx:			index to the log file type
 	 */
 	static protected void closeLogFile(int logFileTypeIdx){
-		synchronized (logFilePW[logFileTypeIdx]) {
+		synchronized (logFileSynchObj[logFileTypeIdx]) {
 			logFilePW[logFileTypeIdx].flush();
 			logFilePW[logFileTypeIdx].close();
 			logFilePW[logFileTypeIdx] = null;
@@ -533,7 +535,7 @@ public class TraceLogger implements Runnable {
     static public AnalyzerObjectState logEvent(AnalyzerEvent event) {    	
     	AnalyzerObjectState objectState = null;
     	if (isActive()) {
-    		synchronized (logFilePW[EVENT_DETAIL_LOG_FILE_IDX]) {
+    		synchronized (logFileSynchObj[EVENT_DETAIL_LOG_FILE_IDX]) {
     			// get the new state for this event
     			objectState = new AnalyzerObjectState(
     					event.getSelfGeneratedEventID(),
@@ -821,7 +823,7 @@ public class TraceLogger implements Runnable {
      */
     static public void logRelation(String vmidstr) {
     	if (isActive()) {
-    		synchronized (logFilePW[EVENT_RELATION_LOG_FILE_IDX]) {
+    		synchronized (logFileSynchObj[EVENT_RELATION_LOG_FILE_IDX]) {
     			LogEntry logentry = new LogEntry(new RelationObject(vmidstr));
     			logentry.subIndex = numOfEntryWrittenInCurrentLogFilePart[EVENT_RELATION_LOG_FILE_IDX];
     			logentry.print(logFilePW[EVENT_RELATION_LOG_FILE_IDX]);
