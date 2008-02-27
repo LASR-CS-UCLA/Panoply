@@ -612,7 +612,7 @@ public class Leader extends SphereApp implements Runnable {
 			AnalyzerEventParameter param = null;
 			if (winnerExists) param = ms.getAnalyzerEventParameter();
 			PanoplyLogger.logPanoplyObjectCreatedWithMultipleConditions(
-					ProtocolID.SP_MEDIA_SEARCH_REQ_CREATE,			// protocolID
+					ProtocolID.SP_VOTE_NXT_SONG_RES_CREATE,			// protocolID
 					evt,			// createdObject
 					this,			// creatorObject
 					precondition,	// conditionEventList
