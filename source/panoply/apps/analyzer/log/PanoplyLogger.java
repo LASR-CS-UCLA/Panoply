@@ -694,19 +694,11 @@ public class PanoplyLogger {
 				receiver, 
 				null, 					// unknown final receiver
 				eventstatus, 
-				preCondList
+				preCondList,
+				extraParameter
 				);
 		if (e == null)
 			return null;
-
-		if (extraParameter!=null){
-			if (extraParameter.getName()==null){
-				for (int i=0; i<extraParameter.getSubParameterCount(); i++)
-					e.addEventParameter(extraParameter.getSubParameter(i));
-			} else{
-				e.addEventParameter(extraParameter);
-			}
-		}
 		checkAndLogRelation(analyzerEventInterface);
 		for (int i = 0; i < preCondList.size(); i++) {
 			if (preCondList.get(i) != null) {

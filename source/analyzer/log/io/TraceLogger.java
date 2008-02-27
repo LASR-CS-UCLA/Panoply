@@ -722,7 +722,8 @@ public class TraceLogger implements Runnable {
     		Object receiver, 
     		Object finalreceiver, 
     		int eventstatus, 
-    		Vector<AnalyzerObject> condEventList) {
+    		Vector<AnalyzerObject> condEventList,
+    		AnalyzerEventParameter extraParameter) {
     	if (!TraceLogger.isActive()) return null;
 
     	if ((condEventList!=null) && (condEventList.size()>0)){
@@ -765,6 +766,16 @@ public class TraceLogger implements Runnable {
 	    		}
 	    	}
     	} 
+
+		if (extraParameter!=null){
+			if (extraParameter.getName()==null){
+				for (int i=0; i<extraParameter.getSubParameterCount(); i++)
+					e.addEventParameter(extraParameter.getSubParameter(i));
+			} else{
+				e.addEventParameter(extraParameter);
+			}
+		}
+		
     	{
     		// since there is no explicit conditional, check
     		// if this analyzerEventInterface has an ObjectState
