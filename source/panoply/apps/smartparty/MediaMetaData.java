@@ -210,10 +210,10 @@ public class MediaMetaData implements Serializable
 	public AnalyzerEventParameter getAnalyzerEventParameter(){
 		AnalyzerEventParameter param = new AnalyzerEventParameter();
 		if ((filename!=null) && !filename.isEmpty()){
-			param.addSubParameter(new AnalyzerEventParameter(ParameterName.FileName, filename));
+			param.addSubParameter(new AnalyzerEventParameter(ParameterName.SongName, filename));
 		}
 		if ((title!=null) && !title.isEmpty()){
-			param.addSubParameter(new AnalyzerEventParameter(ParameterName.SongName, title));
+			param.addSubParameter(new AnalyzerEventParameter(ParameterName.SongTitle, title));
 		}
 		if (param.getSubParameterCount()<=0) return null;
 		return param;
