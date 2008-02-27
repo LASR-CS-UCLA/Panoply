@@ -1,6 +1,7 @@
 package panoply.apps.smartparty;
 
 import java.io.Serializable;
+import analyzer.log.AnalyzerEventParameter;
 import panoply.sphere.SphereID;
 
 
@@ -19,5 +20,17 @@ public class MediaNomination implements Serializable {
 		sb.append(" from " + producerid);
 		return new String(sb);
 	}
-
+	
+	/**
+	 * NAM NGUYEN
+	 * 
+	 * @return
+	 */
+	public AnalyzerEventParameter getAnalyzerEventParameter(){
+		AnalyzerEventParameter param = new AnalyzerEventParameter();
+		if (nomination!=null) param.mergeSubParameter(nomination.getAnalyzerEventParameter());
+		if (producerid!=null) param.addSubParameter(producerid.getAnalyzerEventParameter());
+		if (param.getSubParameterCount()<=0) return null;
+		else return param;
+	}
 }

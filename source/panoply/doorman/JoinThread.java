@@ -35,7 +35,8 @@ public class JoinThread extends EventSender implements Runnable  {
    				PanoplyAnalyzerEventTypes.PANOPLY_DOORMAN_JOIN_THREAD, // analyzerEventInterface
    				null, 		// unknown sender
    				this, 		// processor
-   				null		// unknown condition causer
+   				null,		// unknown condition causer
+   				null		// no param
    				);
     	   
     	   joinmgr.join(handle, anaevt);

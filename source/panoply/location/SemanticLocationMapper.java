@@ -26,11 +26,13 @@ import org.placelab.core.BeaconMeasurement;
 import org.placelab.core.BeaconReading;
 import org.placelab.core.WiFiReading;
 
+import analyzer.log.AnalyzerEventParameter;
 import analyzer.object.AnalyzerPreConditionWrapperObject;
 
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
+import panoply.apps.analyzer.event.ParameterName;
 import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.event.*;
 import panoply.sphere.*;
@@ -394,7 +396,8 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 						PanoplyAnalyzerEventTypes.PANOPLY_LOCATION_MAP_REMOVE,		// eventtype
 						null,														// unknown sender
 						this,														// processor
-						anaEvent													// caused by the reload
+						anaEvent,													// caused by the reload
+						new AnalyzerEventParameter(ParameterName.DBName, databaseName)	// param
 						);
 				removeDB(dbidx);
 				if (defaultDatabaseIndex==dbidx) {
@@ -589,7 +592,8 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 						PanoplyAnalyzerEventTypes.PANOPLY_LOCATION_EST_LOC,		// eventtype
 						null,													// unknown sender
 						this,													// processor
-						anaEvent												// event causer
+						anaEvent,												// event causer
+						new AnalyzerEventParameter(ParameterName.DBName, dbList.get(i).databaseName)
 						);			
 				estimateLocationAndSendEvent ((Database) dbList.get(i), brs, spherestate);
 			}

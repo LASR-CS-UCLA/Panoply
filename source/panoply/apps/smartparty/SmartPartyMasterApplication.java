@@ -7,8 +7,10 @@ import java.util.Vector;
 import java.util.HashMap;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.PriorityBlockingQueue;
+import analyzer.log.AnalyzerEventParameter;
 import analyzer.object.AnalyzerPreConditionWrapperObject;
 
+import panoply.apps.analyzer.event.ParameterName;
 import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.event.*;
 import panoply.event.scopes.TtlEventScope;
@@ -303,7 +305,14 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
     			// lower level causal
     			AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(event);				
     			event.removeObjectStateLayer();		// going up one layer
-    			PanoplyLogger.logPanoplyEventProcessing(null, event, null, this, precondwrapper);
+    			PanoplyLogger.logPanoplyEventProcessing(
+    					null, 
+    					event, 
+    					null, 
+    					this, 
+    					precondwrapper,
+    					new AnalyzerEventParameter(ParameterName.SPUDAID, event.getAttachment())
+    					);
     		}
 			String spudaID = (String) event.getAttachment();
             String devType = (new StringTokenizer(spudaID,":")).nextToken();

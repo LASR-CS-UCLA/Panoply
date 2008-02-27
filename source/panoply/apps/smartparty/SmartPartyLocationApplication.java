@@ -363,7 +363,8 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 							evt,
 							null,	// sender
 							this, 	// processor
-							null	// conditionEvent
+							null,	// conditionEvent
+							null
 							);
 				}
 				System.out.println(getLocalSphereID()+ " found a member " + evt.getAttachment());
@@ -602,7 +603,9 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(evt);				
 				evt.removeObjectStateLayer();		// going up one layer
 				PanoplyLogger.logPanoplyEventProcessing(ProtocolID.SP_VOTE_NXT_SONG_RES_PROCESS, 
-						evt, null, this, precondwrapper);
+						evt, null, this, precondwrapper, 
+						null			// no param
+						);
 			}
 			
 			if (evt.getSubTypeVal() == EventSubType.REFRESH){
@@ -708,7 +711,9 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				// precondwrapper = new AnalyzerPreConditionObject(mediaSearchResponse, precondwrapper);
 				PanoplyLogger.logPanoplyEventProcessing(
 						ProtocolID.SP_MEDIA_SEARCH_RES_PROCESS, 
-						mediaSearchResponse, null, this, precondwrapper);
+						mediaSearchResponse, null, this, precondwrapper,
+						null			// no param
+						);
 			}
 				
             Object atch = mediaSearchResponse.getAttachment();
@@ -799,7 +804,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
     				// precondwrapper = new AnalyzerPreConditionObject(mediaDeliveryResponse, precondwrapper);
     				PanoplyLogger.logPanoplyEventProcessing(
     						ProtocolID.SP_MEDIA_DELIVERY_START_PROCESS,
-    						mediaDeliveryResponse, null, this, precondwrapper);
+    						mediaDeliveryResponse, null, this, precondwrapper, null);
     			}
 				//ctr = 0;
                 
@@ -853,7 +858,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
     				// precondwrapper = new AnalyzerPreConditionObject(mediaDeliveryResponse, precondwrapper);
     				PanoplyLogger.logPanoplyEventProcessing(
     						ProtocolID.SP_MEDIA_DELIVERY_RES_PROCESS,
-    						mediaDeliveryResponse, null, this, precondwrapper);
+    						mediaDeliveryResponse, null, this, precondwrapper, null);
     			}
 				Object atch = mediaDeliveryResponse.getAttachment();
                 if(atch == null)
@@ -1221,7 +1226,8 @@ class AudioPlayingThread extends DefaultStatelessAnalyzerObject implements Runna
 							PanoplyAnalyzerEventTypes.SMART_PARTY_MEDIA_FILE_PLAY, 
 							null, 			// unknown sender
 							this, 
-							spla.mediaCachingEventMap.get(nextSong));
+							spla.mediaCachingEventMap.get(nextSong),
+							new AnalyzerEventParameter(ParameterName.SongName, nextSong));
 				}
 				
                 spla.previousSong = spla.currentlyPlayingSong;

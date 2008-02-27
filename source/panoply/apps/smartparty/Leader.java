@@ -186,7 +186,7 @@ public class Leader extends SphereApp implements Runnable {
 			AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(evt);				
 			evt.removeObjectStateLayer();		// going up one layer
 			PanoplyLogger.logPanoplyEventProcessing(
-					ProtocolID.SP_VOTE_NXT_SONG_REQ_PROCESS, evt, null, this, precondwrapper);
+					ProtocolID.SP_VOTE_NXT_SONG_REQ_PROCESS, evt, null, this, precondwrapper, null);
 		}
 		
 		if (voteInProgress) {
@@ -336,6 +336,10 @@ public class Leader extends SphereApp implements Runnable {
 			waitingForVotes = true;
 			
 		} else {	//add nomination to ballot
+			
+			if(Debug.on) Debug.println(moduleName,Debug.INFO, "Recieved a nomination response!");
+			assert(mediaNominationEvent.attachment!=null);
+			MediaNomination mn = (MediaNomination) mediaNominationEvent.attachment;
 
 			// ANALYZER
 			if (PanoplyLogger.on){
@@ -343,16 +347,14 @@ public class Leader extends SphereApp implements Runnable {
 				AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(mediaNominationEvent);				
 				mediaNominationEvent.removeObjectStateLayer();		// going up one layer
 				PanoplyLogger.logPanoplyEventProcessing(ProtocolID.SP_MEDIA_NOMINATION_RES_PROCESS, 
-						mediaNominationEvent, null, this, precondwrapper);
+						mediaNominationEvent, null, this, precondwrapper,
+						mn.getAnalyzerEventParameter()
+						);
 				
 				// received another response, add it in so that later
 				// we can construct the causal links for mediaNominationEvent 
 				analyzerObjectMediaNominationResponseList.add(mediaNominationEvent);
 			}
-			
-			if(Debug.on) Debug.println(moduleName,Debug.INFO, "Recieved a nomination response!");
-			assert(mediaNominationEvent.attachment!=null);
-			MediaNomination mn = (MediaNomination) mediaNominationEvent.attachment;
 			
 			assert(mn.nomination !=null);
 			RatedContent rc = new RatedContent(mn.nomination,0);
@@ -498,7 +500,13 @@ public class Leader extends SphereApp implements Runnable {
 				// lower level causal
 				AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(voteResponse);				
 				voteResponse.removeObjectStateLayer();		// going up one layer
-				PanoplyLogger.logPanoplyEventProcessing(null, voteResponse, null, this, precondwrapper);
+				PanoplyLogger.logPanoplyEventProcessing(null, 
+						voteResponse, 
+						null, 					// unknown sender
+						this, 					// processor
+						precondwrapper, 		// condition
+						null					// no param
+						);
 			}
 			
 			Vector<Integer> ballot = (Vector<Integer>) voteResponse.attachment;

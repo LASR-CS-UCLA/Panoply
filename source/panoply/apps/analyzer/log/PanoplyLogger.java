@@ -387,7 +387,8 @@ public class PanoplyLogger {
 				analyzerEventInterface,	// event interface 
 				null,					// no sender
 				processor, 				// processor
-				null					// no condition event
+				null,					// no condition event
+				null					// no param
 				);
 	}
 
@@ -435,7 +436,8 @@ public class PanoplyLogger {
 			AnalyzerEventInterface analyzerEventInterface, 
 			Object sender,
 			Object processor, 
-			AnalyzerObject conditionEvent){
+			AnalyzerObject conditionEvent,
+			AnalyzerEventParameter extraParameter){
 		return logPanoplyEvent(
 				protocolID,
 				analyzerEventInterface, 				// event interface
@@ -444,7 +446,7 @@ public class PanoplyLogger {
 				processor, 								// processor is assigned to receiver field
 				AnalyzerEvent.EVENTSTATUS_PROCESSING, 
 				conditionEvent,							// the condition
-				null									// no param
+				extraParameter							// param
 			);
 	}
 

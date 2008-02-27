@@ -124,7 +124,14 @@ public class AnalyzerEventParameter {
 	}
 	
 	public void addSubParameter(AnalyzerEventParameter subparam){
-		subParameterList.add(subparam);
+		if (subparam!=null) subParameterList.add(subparam);
+	}
+	
+	public void mergeSubParameter(AnalyzerEventParameter param){
+		if (param==null) return;
+		for (int i=0; i<param.getSubParameterCount(); i++){
+			subParameterList.add(param.getSubParameter(i));
+		}
 	}
 	
 	public int getSubParameterCount(){

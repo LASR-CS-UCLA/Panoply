@@ -244,7 +244,8 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         					evt,			// analyzerEventInterface
         					null,			// unknown sender
         					this,			// processor
-        					this			// conditionEvent
+        					this,			// conditionEvent
+        					null
         					);
         		}
         	}
@@ -375,7 +376,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
     			// lower level causal
     			AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(appEvent);				
     			appEvent.removeObjectStateLayer();		// going up one layer
-    			PanoplyLogger.logPanoplyEventProcessing(null, appEvent, null, this, precondwrapper);
+    			PanoplyLogger.logPanoplyEventProcessing(null, appEvent, null, this, precondwrapper, null);
     		}
             spMasterID = new SphereID(appEvent.sourcesphere.toString(),true);
             Measurements.receiveLocalizationMap = System.currentTimeMillis();
@@ -442,7 +443,8 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 			AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(evt);				
 			evt.removeObjectStateLayer();		// going up one layer
 			PanoplyLogger.logPanoplyEventProcessing(
-					ProtocolID.SP_MEDIA_NOMINATION_REQ_PROCESS, evt, null, this, precondwrapper);
+					ProtocolID.SP_MEDIA_NOMINATION_REQ_PROCESS, evt, null, this, precondwrapper,
+					null);
 		}
     	
     	//if we have no nomination, don't respond.
@@ -453,12 +455,15 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
     	nomResponse.setSubType(EventSubType.RESPONSE);
     	nomResponse.setUserType(SmartPartyConstants.mediaNomination);
     	nomResponse.setScope(new TtlEventScope(1));
-    	nomResponse.setAttachment(new MediaNomination(nomination,getLocalSphereID()));
+    	MediaNomination mn = new MediaNomination(nomination,getLocalSphereID());
+    	nomResponse.setAttachment(mn);
     	// ANALYZER
         if (PanoplyLogger.on){        	
         	PanoplyLogger.logPanoplyObjectCreated(
         			ProtocolID.SP_MEDIA_NOMINATION_RES_CREATE,
-        			nomResponse, this, evt, null);
+        			nomResponse, this, evt, 
+        			mn.getAnalyzerEventParameter()		// param
+        			);
         	nomResponse.addObjectStateLayer();		// preparing to go down protocol layer
         }
         evt.resetVisit(); //reset the event
@@ -504,7 +509,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 			evt.removeObjectStateLayer();		// going up one layer
 			// precondwrapper = new AnalyzerPreConditionObject(evt, precondwrapper);
 			PanoplyLogger.logPanoplyEventProcessing(
-					ProtocolID.SP_MEDIA_DELIVERY_REQ_PROCESS, evt, null, this, precondwrapper);
+					ProtocolID.SP_MEDIA_DELIVERY_REQ_PROCESS, evt, null, this, precondwrapper, null);
 		}
 		
         if(evt.getSubTypeVal() == EventSubType.REQUEST)
@@ -654,7 +659,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 			evt.removeObjectStateLayer();		// received this event from lower level
 			// precondwrapper = new AnalyzerPreConditionObject(evt, precondwrapper);
 			PanoplyLogger.logPanoplyEventProcessing(ProtocolID.SP_MEDIA_SEARCH_REQ_PROCESS, 
-					evt, null, this, precondwrapper);
+					evt, null, this, precondwrapper, null);
 		}
         
         Event response = processMediaSearch(evt);	// ANALYZER: creation is logged inside the method

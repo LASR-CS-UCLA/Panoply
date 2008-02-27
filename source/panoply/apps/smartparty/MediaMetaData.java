@@ -19,7 +19,9 @@ import org.farng.mp3.id3.ID3v1;
 import org.farng.mp3.id3.ID3v2_2;
 import org.farng.mp3.id3.ID3v2_3;
 import org.farng.mp3.id3.ID3v2_4;
+import analyzer.log.AnalyzerEventParameter;
 
+import panoply.apps.analyzer.event.ParameterName;
 import panoply.utils.debug.Debug;
 
 /**
@@ -198,6 +200,23 @@ public class MediaMetaData implements Serializable
 			return r;
 		}
 		return s;
+	}
+	
+	/**
+	 * NAM NGUYEN
+	 * 
+	 * @return
+	 */
+	public AnalyzerEventParameter getAnalyzerEventParameter(){
+		AnalyzerEventParameter param = new AnalyzerEventParameter();
+		if ((filename!=null) && !filename.isEmpty()){
+			param.addSubParameter(new AnalyzerEventParameter(ParameterName.FileName, filename));
+		}
+		if ((title!=null) && !title.isEmpty()){
+			param.addSubParameter(new AnalyzerEventParameter(ParameterName.SongName, title));
+		}
+		if (param.getSubParameterCount()<=0) return null;
+		return param;
 	}
 	
 }

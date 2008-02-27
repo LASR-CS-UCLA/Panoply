@@ -97,7 +97,8 @@ public class JoinManager extends DefaultStatelessAnalyzerObject{
 				PanoplyAnalyzerEventTypes.PANOPLY_DOORMAN_JOIN_MANAGER_SOCKET_CONNECT, // analyzerEventInterface				
 				this, 			// sender
 				sh, 			// processor
-				precondition	// condition causer
+				precondition,	// condition causer
+				null			// no param
 				);
         try {
             sock = (SSLSocket) sh.connectExternal(sf);
