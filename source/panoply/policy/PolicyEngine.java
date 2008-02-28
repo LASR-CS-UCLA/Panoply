@@ -4025,6 +4025,8 @@ public class PolicyEngine
                 if(vars.contains(varg))
                     change = false;
             }
+            if(narg instanceof Compound)    // If head is a conjunction, each argument will be a Compound
+                change = false;
             if(change)
                 varSubsts.addElement(i);
         }
