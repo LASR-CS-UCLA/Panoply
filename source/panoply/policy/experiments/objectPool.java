@@ -22,7 +22,7 @@ class objectPool
     String[] reqMap = {"possess-access","action-obey","memberIn-member"};
     //String[] objectNames = {"voucher/2-5","printer/2"};
     String[] sphereNames = {"asphere","bsphere","csphere","dsphere"};
-    String[] objectNames = {"voucher/1","printer/1","file/1","display/1","door/1"};
+    String[] objectNames = {"voucher/1","printer/1","file/1","disp/1","door/1"};
     String[] actionNames = {"run","closePort","prohibit","play","open","close"};
     String[] possessionNames = {"diskSpace"};
     String[] characteristicNames = {"type/2","directory/2","group/2","brand/2"};
@@ -45,6 +45,32 @@ class objectPool
             counter = counter + sets[j].length;
         }
         return uni;
+    }
+    
+    String[] extractNames(String[] arr)
+    {
+        String[] ret = new String[arr.length];
+        for(int i=0;i<arr.length;i++)
+        {
+            StringTokenizer st = new StringTokenizer(arr[i],"/");
+            ret[i] = new String(st.nextToken());
+        }
+        return ret;
+    }
+    
+    String[] requestablePredNames()
+    {
+        String[] s = {"possess","action","member"};
+        String[] q = extractNames(queryNames);
+        String[] o = extractNames(objectNames);
+        return union(s,q,o);
+    }
+    
+    String[] globalPredNames()
+    {
+        String[] o = extractNames(objectNames);
+        String[] c = extractNames(characteristicNames);
+        return union(o,c);
     }
     
     Hashtable chcMap()
