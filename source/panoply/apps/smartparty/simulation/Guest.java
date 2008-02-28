@@ -846,7 +846,7 @@ public class Guest  {
 		//
 		// next room chosen at random
 		// however, more weight is given to rooms wtih lower population
-		// weight for room is (NUMGUESTS/roomPopulation[room])^3
+		// weight for room is (NUMGUESTS/roomPopulation[room])^1.7
 		// normalized to 1000
 		// add such that if roomScore[room-1] < x < roomScore[room], we choose room
 		// in other words, roomScore[room] holds the max number for choosing room
