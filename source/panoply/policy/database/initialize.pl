@@ -133,6 +133,41 @@ action(play,File) :-
 	atom_concat('mplayer ',File,C),
 	shell(C,0).
 
+closedPort(S,Po) :-
+	negotiator(Thr,G),
+	ipAddress(G,IP),
+%	atom_concat('nmap -sS localhost -p ',Po,C1),
+	atom_concat('nmap -sS ',IP,C0),
+	atom_concat(C0,' -p ',CP),
+	atom_concat(CP,Po,C1),
+	atom_concat(C1,' | grep ',C2),
+	atom_concat(C2,Po,C3),
+%	atom_concat(C3,'/tcp | cut -f 2 -d \' \'',C),
+%	action(run,C,'open'),
+	atom_concat(C3,'/tcp',C),
+	action(run,C,Result),
+	string_to_atom(Result,Res),
+	kthToken(Res,'open',1),
+	action(S,order,closePort,Po).
+
+closedPort(S,Po) :-
+	negotiator(Thr,G),
+	ipAddress(G,IP),
+%	atom_concat('nmap -sS localhost -p ',Po,C1),
+	atom_concat('nmap -sS ',IP,C0),
+	atom_concat(C0,' -p ',CP),
+	atom_concat(CP,Po,C1),
+	atom_concat(C1,' | grep ',C2),
+	atom_concat(C2,Po,C3),
+%	atom_concat(C3,'/tcp | cut -f 2 -d \' \'',C),
+	atom_concat(C3,'/tcp',C),
+	action(run,C,Result),
+	string_to_atom(Result,Res),
+	(kthToken(Res,'filtered',1) ;
+	 kthToken(Res,'closed',1)).
+%	(action(run,C,'filtered') ;
+%	 action(run,C,'closed')).
+
 kthToken(Str,Tok,K) :-
 	jpl_new('java.util.StringTokenizer',[Str,' '],ST),
 	kthTokenStrTok(ST,Tok,K),
