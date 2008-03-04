@@ -27,6 +27,7 @@ public class CentralizedPolicyResolver
     public Controller controller;
     Hashtable<Long,String> policyMap;
     boolean shared = false;
+    static long globalCounter = 0;
     
     public CentralizedPolicyResolver(String initFile)
     throws Exception
@@ -230,6 +231,7 @@ public class CentralizedPolicyResolver
      */
     private String transform(String predicate, String localName, boolean bodyPred)
     {
+        String predname = peng.getPredName(predicate);
         String statement = "";
         if((statement = controller.action(predicate)) != null)
         {
@@ -239,59 +241,78 @@ public class CentralizedPolicyResolver
         }
         else if((statement = controller.possession(predicate)) != null)
         {
-            String a1 = peng.getArgument(predicate,1);
-            if(Util.textToTerm(a1).isAtom())
-                if(!controller.isSphere(a1))
-                    predicate = "possess('" + localName + "'," + statement + ")";
+            Compound c1 = (Compound) Util.textToTerm(predicate);
+            if(c1.arity() == 1)
+                predicate = "possess('" + localName + "'," + statement + ")";
+            else if(c1.arity() == 2)
+            {
+                String a1 = peng.getArgument(predicate,1);
+                if(Util.textToTerm(a1).isAtom())
+                    if(!controller.isSphere(a1))
+                        predicate = "possess('" + localName + "'," + statement + ")";
+            }
         }
         else if((statement = controller.policy(predicate)) != null)
             predicate = controller.format(statement,"'" + localName + "'");
+        else if(predname.equals("access") || predname.equals("obey") || predname.equals("accessInfo"))
+        {
+            Compound cp = (Compound) Util.textToTerm(predicate);
+            String args = "";
+            for(int i=1;i<=cp.arity();i++)
+                if(i == 1)
+                    args = cp.arg(i).toString();
+                else
+                    args = args + "," + cp.arg(i);
+            if(args.equals(""))
+                args = "'" + localName + "'";
+            else
+                args = args + ",'" + localName + "'";
+            return cp.name() + "(" + args + ")";
+        }
         else
         {
-            if(bodyPred)
+            Compound cpred = (Compound) Util.textToTerm(predicate);
+            String polpred = cpred.name();
+            String spolpred = controller.getRequestFromState(polpred);
+            String rpolpred = controller.getStateFromRequest(polpred);
+            if(!spolpred.equals(polpred))
             {
-                Compound cpred = (Compound) Util.textToTerm(predicate);
-                String polpred = cpred.name();
-                String spolpred = controller.getRequestFromState(polpred);
-                if(!spolpred.equals(polpred))
+                String npred = "";
+                for(int i=1;i<=cpred.arity();i++)
                 {
-                    String npred = "";
-                    for(int i=1;i<=cpred.arity();i++)
-                    {
-                        if(i == 1)
-                            npred = cpred.arg(i).toString();
-                        else
-                            npred = npred + "," + cpred.arg(i);
-                    }
-                    if(!npred.equals(""))
-                        predicate = spolpred + "(" + npred + ")";
+                    if(i == 1)
+                        npred = cpred.arg(i).toString();
                     else
-                        predicate = spolpred;
-                    predicate = controller.format(predicate,"'" + localName + "'");
+                        npred = npred + "," + cpred.arg(i);
                 }
+                if(!npred.equals(""))
+                    predicate = spolpred + "(" + npred + ")";
+                else
+                    predicate = spolpred;
+                predicate = controller.format(predicate,"'" + localName + "'");
             }
-            else
+            else if(!rpolpred.equals(polpred))
             {
-                Compound cpred = (Compound) Util.textToTerm(predicate);
-                String polpred = cpred.name();
-                String spolpred = controller.getStateFromRequest(polpred);
-                if(!spolpred.equals(polpred))
+                String npred = "";
+                for(int i=1;i<=cpred.arity();i++)
                 {
-                    String npred = "";
-                    for(int i=1;i<=cpred.arity();i++)
-                    {
-                        if(i == 1)
-                            npred = cpred.arg(i).toString();
-                        else
-                            npred = npred + "," + cpred.arg(i);
-                    }
-                    if(npred.equals(""))
-                        npred = "'" + localName + "'";
+                    if(i == 1)
+                        npred = cpred.arg(i).toString();
                     else
-                        npred = npred + ",'" + localName + "'";
-                    // 'npred' cannot be blank below
-                    predicate = polpred + "(" + npred + ")";
+                        npred = npred + "," + cpred.arg(i);
                 }
+                if(npred.equals(""))
+                    npred = "'" + localName + "'";
+                else
+                    npred = npred + ",'" + localName + "'";
+                // 'npred' cannot be blank below
+                predicate = polpred + "(" + npred + ")";
+            }
+            else if(peng.requestable(predicate,""))
+            {   // HACK: Assume that any of these predicates can have no more than arity = 1
+                Compound cp = (Compound) Util.textToTerm(predicate);
+                if(cp.arity() == 1)
+                    predicate = controller.format(predicate,"'" + localName + "'");
             }
         }
         return predicate;
@@ -305,13 +326,23 @@ public class CentralizedPolicyResolver
         if((statement = controller.possession(policy)) != null)
         {
             addStmt = "possess('" + localName + "'," + statement + ")";
-            if(peng.addStatement(addStmt))
+            if(peng.present(addStmt))
+            {
+                addRef = peng.getClauseRef(addStmt);
+                policyMap.remove(addRef);
+            }
+            else if(peng.addStatement(addStmt))
             {
                 addRef = peng.getClauseRef(addStmt);
                 if(!shared) policyMap.put(addRef,localName);
             }
             addStmt = "permitted('" + localName + "'," + statement + ")";
-            if(peng.addStatement(addStmt))
+            if(peng.present(addStmt))
+            {
+                addRef = peng.getClauseRef(addStmt);
+                policyMap.remove(addRef);
+            }
+            else if(peng.addStatement(addStmt))
             {
                 addRef = peng.getClauseRef(addStmt);
                 if(!shared) policyMap.put(addRef,localName);
@@ -324,7 +355,12 @@ public class CentralizedPolicyResolver
             if(!type.equals("permission"))
             {
                 addStmt = "action('" + localName + "',order," + statement + ")";
-                if(peng.addStatement(addStmt))
+                if(peng.present(addStmt))
+                {
+                    addRef = peng.getClauseRef(addStmt);
+                    policyMap.remove(addRef);
+                }
+                else if(peng.addStatement(addStmt))
                 {
                     addRef = peng.getClauseRef(addStmt);
                     if(!shared) policyMap.put(addRef,localName);
@@ -337,7 +373,12 @@ public class CentralizedPolicyResolver
                 for(int i=2;i<=cstmt.arity();i++)
                     addStmt = addStmt + "," + cstmt.arg(i);
                 addStmt = addStmt + ")";
-                if(peng.addStatement(addStmt))
+                if(peng.present(addStmt))
+                {
+                    addRef = peng.getClauseRef(addStmt);
+                    policyMap.remove(addRef);
+                }
+                else if(peng.addStatement(addStmt))
                 {
                     addRef = peng.getClauseRef(addStmt);
                     if(!shared) policyMap.put(addRef,localName);
@@ -348,7 +389,12 @@ public class CentralizedPolicyResolver
         else if((statement = controller.policy(policy)) != null)
         {
             String fst = controller.format(statement,"'" + localName + "'");
-            if(peng.addStatement(fst))
+            if(peng.present(fst))
+            {
+                addRef = peng.getClauseRef(fst);
+                policyMap.remove(addRef);
+            }
+            else if(peng.addStatement(fst))
             {
                 addRef = peng.getClauseRef(fst);
                 if(!shared) policyMap.put(addRef,localName);
@@ -375,7 +421,12 @@ public class CentralizedPolicyResolver
                 else
                     addStmt = spolpred;
                 addStmt = controller.format(addStmt,"'" + localName + "'");
-                if(peng.addStatement(addStmt))
+                if(peng.present(addStmt))
+                {
+                    addRef = peng.getClauseRef(addStmt);
+                    policyMap.remove(addRef);
+                }
+                else if(peng.addStatement(addStmt))
                 {
                     addRef = peng.getClauseRef(addStmt);
                     if(!shared) policyMap.put(addRef,localName);
@@ -383,7 +434,8 @@ public class CentralizedPolicyResolver
                 return;
             }
             spolpred = controller.getStateFromRequest(polpred);
-            if(!spolpred.equals(polpred))
+            if(!spolpred.equals(polpred) || polpred.equals("accessInfo") || polpred.equals("access")
+                    || polpred.equals("obey"))
             {
                 String npred = "";
                 for(int i=1;i<=cpred.arity();i++)
@@ -399,15 +451,40 @@ public class CentralizedPolicyResolver
                     npred = npred + ",'" + localName + "'";
                 // 'npred' cannot be blank below
                 addStmt = polpred + "(" + npred + ")";
-                if(peng.addStatement(addStmt))
+                if(peng.present(addStmt))
+                {
+                    addRef = peng.getClauseRef(addStmt);
+                    policyMap.remove(addRef);
+                }
+                else if(peng.addStatement(addStmt))
                 {
                     addRef = peng.getClauseRef(addStmt);
                     if(!shared) policyMap.put(addRef,localName);
                 }
                 return;
             }
+            if(peng.requestable(policy,""))
+            {
+                String ppred = controller.format(policy,"'" + localName + "'");
+                if(peng.present(ppred))
+                {
+                    addRef = peng.getClauseRef(ppred);
+                    policyMap.remove(addRef);
+                }
+                else if(peng.addStatement(ppred))
+                {
+                    addRef = peng.getClauseRef(ppred);
+                    if(!shared) policyMap.put(addRef,localName);
+                    return;
+                }
+            }
         }
-        if(peng.addStatement(policy))
+        if(peng.present(policy))
+        {
+            addRef = peng.getClauseRef(policy);
+            policyMap.remove(addRef);
+        }
+        else if(peng.addStatement(policy))
         {
             addRef = peng.getClauseRef(policy);
             if(!shared) policyMap.put(addRef,localName);
@@ -482,6 +559,84 @@ public class CentralizedPolicyResolver
         return maxDepth+1;
     }
     
+    String newClauseHead()
+    {
+        String s = "dummyClause" + globalCounter;
+        globalCounter++;
+        return s;
+    }
+    
+    /* 'req' --> request generated for negotiation through Controller.generateLocalQuery(....)
+     * Return request that is suited for oracular resolution.
+     */
+    String formQuery(String req, String localName)
+    {
+        Vector rtoks = peng.getTokens(Util.textToTerm(req));
+        int size = rtoks.size();
+        String retval = req;
+        for(int i=0;i<size;i++)
+        {
+            String tok = rtoks.elementAt(i).toString();
+            Compound c = (Compound) Util.textToTerm(tok);
+            String cn = c.name();
+            int ca = c.arity();
+            String args = "";
+            for(int j=1;j<=ca;j++)
+                if(j == 1)
+                    args = c.arg(j).toString();
+                else
+                    args = args + "," + c.arg(j);
+            if(cn.equals("obey") || cn.equals("access") || cn.equals("accessInfo"))
+            {
+                if(args.equals(""))
+                    tok = cn + "('" + localName + "')";
+                else
+                    tok = cn + "(" + args + ",'" + localName + "')";
+            }
+            else if(cn.equals("action"))
+            {
+                String arg2 = c.arg(2).toString();
+                if(!(arg2.equals("permission") || arg2.contains("order")))
+                {
+                    if(args.equals(""))
+                        tok = cn + "('" + localName + "',order)";
+                    else
+                        tok = cn + "('" + localName + "',order," + args + ")";
+                }
+            }
+            else if(cn.equals("possess"))
+            {
+                if(args.equals(""))
+                    tok = cn + "('" + localName + "')";
+                else
+                    tok = cn + "('" + localName + "'," + args + ")";
+            }
+            else
+            {
+                String stPred = controller.getStateFromRequest(cn);
+                if(!stPred.equals(cn))
+                {
+                    if(args.equals(""))
+                        tok = cn + "('" + localName + "')";
+                    else
+                        tok = cn + "(" + args + ",'" + localName + "')";
+                }
+                else if(peng.requestable(tok,""))
+                {
+                    if(args.equals(""))
+                        tok = cn + "('" + localName + "')";
+                    else
+                        tok = cn + "('" + localName + "'," + args + ")";
+                }
+            }
+            if(i == 0)
+                retval = new String(tok);
+            else
+                retval = retval + "," + tok;
+        }
+        return retval;
+    }
+    
     /* Given a query (request), figure out the decision tree and compress it to find out the minimum
      * number of negotiation steps it would require to reach the result.
      */
@@ -492,16 +647,33 @@ public class CentralizedPolicyResolver
         NegotiationMessage nm = new NegotiationMessage(
                 "'" + negName + "'", "'" + localName + "'", NegotiationMessageType.REQUEST);
         Vector rtoks = peng.getTokens(Util.textToTerm(request));
-        nm.addEntry(rtoks.elementAt(0).toString(),0);
-        nm.setOption("r",0);
+        String rname = rtoks.elementAt(0).toString();
+        nm.addEntry(rname,0);
+        String rpredname = ((Compound) Util.textToTerm(rname)).name();
+        if(controller.queryPred(rpredname))
+            nm.setOption("q",0);
+        else
+            nm.setOption("r",0);
         for(int j=1;j<rtoks.size();j++)
         {
             String gelem = rtoks.elementAt(j).toString();
             nm.attachExtra(0,gelem);
         }
         String req = controller.generateLocalQuery(nm,0);
-        System.out.println("REQ: " + req);
-        Vector dtree = peng.getMinNegotiationTreeDepth("",req,localName,negName);
+        req = formQuery(req,localName);
+        Vector reqToks = peng.getTokens(Util.textToTerm(req));
+        String addedSt = "";
+        long addRef = 0;
+        if(reqToks.size() > 1)
+        {
+            String nch = newClauseHead();
+            addedSt = nch + " :- " + req;
+            peng.addStatement(addedSt);
+            addRef = peng.getClauseRef(addedSt);
+            policyMap.put(addRef,localName);
+            req = nch;
+        }
+        Vector dtree = peng.getMinNegotiationTreeDepth("",req,localName,negName,localName,policyMap);
         //TEST-----
         Vector tree = (Vector) dtree.elementAt(1);
         if(tree.size() > 0)
@@ -529,13 +701,34 @@ public class CentralizedPolicyResolver
         }
         //-----TEST
         int maxDepth = getDFSDepth((Vector) dtree.elementAt(1));
+        if(reqToks.size() > 1)
+        {
+            //maxDepth--;
+            peng.removeStatement(addedSt);
+            policyMap.remove(addRef);
+        }
         maxDepth = 2 * maxDepth + 1;    // Policy examination results in offer, plus termination step
         return maxDepth;
     }
     
     public boolean negotiationFeasible(String request, String localName, String negName)
     {
-        String req = controller.format(request,"'" + negName + "'");
+        NegotiationMessage nm = new NegotiationMessage(
+                "'" + negName + "'", "'" + localName + "'", NegotiationMessageType.REQUEST);
+        Vector rtoks = peng.getTokens(Util.textToTerm(request));
+        String rname = rtoks.elementAt(0).toString();
+        nm.addEntry(rname,0);
+        if(controller.queryPred(rname))
+            nm.setOption("q",0);
+        else
+            nm.setOption("r",0);
+        for(int j=1;j<rtoks.size();j++)
+        {
+            String gelem = rtoks.elementAt(j).toString();
+            nm.attachExtra(0,gelem);
+        }
+        String req = controller.generateLocalQuery(nm,0);
+        //String req = controller.format(request,"'" + negName + "'");
         return peng.solutionExists("",req);
     }
     
@@ -561,7 +754,7 @@ public class CentralizedPolicyResolver
             else
                 printStr = printStr + " , " + comps.elementAt(i).toString();
         }
-        System.out.println(printStr + "(" + ref + ")");
+        System.out.println(printStr + " (" + ref + ")");
     }
     
     void printTree(int level, Vector tree)
@@ -597,6 +790,8 @@ public class CentralizedPolicyResolver
         policySet2 = "/home/vrama/bin/eclipse/workspace/Panoply/source/panoply/policy/database/policy.pl";
         /*policySet1 = "/home/vrama/Panoply_test/source/panoply/policy/database/test_policy.pl";
         policySet2 = "/home/vrama/bin/eclipse/workspace/Panoply/source/panoply/policy/database/test_policy.pl";*/
+        /*policySet1 = "neg_expts/optimality_testing/negotiator1_testCase.pl";
+        policySet2 = "neg_expts/optimality_testing/negotiator2_testCase.pl";*/
         goalSet1 = "/home/vrama/Panoply_test/source/panoply/policy/database/requests.pl";
         goalSet2 = "/home/vrama/bin/eclipse/workspace/Panoply/source/panoply/policy/database/requests.pl";
         if(args.length > 0)
@@ -643,19 +838,33 @@ public class CentralizedPolicyResolver
             CentralizedPolicyResolver cpr;
             //cpr = new CentralizedPolicyResolver("source/panoply/policy/database/initialize.pl");
             cpr = new CentralizedPolicyResolver(
-                    "source/panoply/policy/database/test_initialize.pl",sp1,sp2);
-                    //"source/panoply/policy/database/initialize.pl",sp1,sp2);
+                    //"source/panoply/policy/database/test_initialize.pl",sp1,sp2);
+                    "source/panoply/policy/database/initialize.pl",sp1,sp2);
             cpr.importPolicies(sp1,sp2,policySet1);
             cpr.importPolicies(sp2,sp1,policySet2);
-            String req = "action(order,play,VAR),voucher(VAR)";
+            /*FileReader fr = new FileReader("neg_expts/optimality_testing/cpr_requests1");
+            BufferedReader br = new BufferedReader(fr);
+            int count = 0;
+            while(true)
+            {
+                String req = br.readLine();
+                if(req == null)
+                    break;
+                req = req.trim();
+                System.out.println("\nREQ " + count + ": " + req);count++;*/
+            //String req = "action(order,play,VAR),voucher(VAR)";//"voucher(VAR)";
             //String req = "member('" + sp1 + "')";
+            String req = "member";
             int dep = cpr.computeNegotiationSteps(req,sp1,sp2);
             //int dep = cpr.computeNegotiationSteps("member",sp2,sp1);
             System.out.println("NEG TREE: " + dep);
-            if(false){
+            /*}
+            br.close();
+            fr.close();
+            if(false){*/
             String query = "dhas(X)";
             //Vector treeDepth = cpr.peng.getMinDerivationTreeDepth(policyFile,query);
-            Vector treeDepth = cpr.peng.getMinNegotiationTreeDepth(policySet1,query,sp1,sp2);
+            Vector treeDepth = cpr.peng.getMinNegotiationTreeDepth(policySet1,query,sp1,sp2,sp1,cpr.policyMap);
             int depth = Integer.parseInt(treeDepth.elementAt(0).toString());
             System.out.println("DEPTH of " + query + " = " + depth);
             Vector tree = (Vector) treeDepth.elementAt(1);
@@ -663,7 +872,7 @@ public class CentralizedPolicyResolver
             {
                 System.out.println("Policies examined:\n------------------");
                 cpr.printTree(0,tree);
-            }}
+            }//}
         } catch(Exception e) {e.printStackTrace();}
     }
 }
