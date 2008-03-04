@@ -458,6 +458,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
                     s = br.readLine();
                     if(s == null)
                         break;
+                    if(s.startsWith("%"))
+                        continue;
                     s = s.trim();
                     pEngine.addStatementWithoutChaining(s);
                 }
@@ -1466,6 +1468,14 @@ public class Controller extends DefaultStatelessAnalyzerObject
 		}
 		else if((s = possession(sr)) != null)
 			return format("access(" + s + ")",Constants.SPHEREVAR);
+        else if(queryPred(srq))
+        {
+            String req = srq;
+            Vector qelems = pEngine.getTokens(Util.textToTerm(srq));
+            for(int i=0;i<qelems.size();i++)
+                req = req + "," + format("accessInfo(" + (qelems.elementAt(i)).toString() + ")",Constants.SPHEREVAR);
+            return req;
+        }
 		else
 			return format(sr,Constants.SPHEREVAR);
 	}
@@ -1789,9 +1799,9 @@ public class Controller extends DefaultStatelessAnalyzerObject
             //System.out.println("Controller: Service request query=" + query + " ; " + res.count);
 			if(res.count == -1)
 			{
-			    if(((String)req.getOption(ids[i])).equals("q"))
+			    /*if(((String)req.getOption(ids[i])).equals("q"))
 					setReqStatus(ids[i],"false",RECV);
-			    else
+			    else*/
 			    {
 					/* Some possibilities; make alternative offer, or
 					 * send what policy caused conflict (reason why request wasn't satisfied), or
@@ -1886,6 +1896,18 @@ public class Controller extends DefaultStatelessAnalyzerObject
 								st = generateRequests(act, ht, supq, reply.getDst(), ids[i]);
 							}
 						}
+                        else if(queryPred(rqent[i]))
+                        {
+                            QueryResult qrp = pEngine.queryResult("",rqent[i]);
+                            if(qrp.count < 0)
+                                setReqStatus(ids[i],"false",RECV);
+                            else
+                            {
+                                int occ = reqStr.indexOf(",accessInfo");
+                                String accInfo = reqStr.substring(occ+1);
+                                st = generateRequests(accInfo, ht, supq, reply.getDst(), ids[i]);
+                            }
+                        }
 						else
 							st = generateRequests(reqStr, ht, supq, reply.getDst(), ids[i]);
 					}
@@ -4282,6 +4304,18 @@ public class Controller extends DefaultStatelessAnalyzerObject
                         {
                             String act = reqStr.substring(occ+1);
                             st = generateRequests(act, ht, supq, reply.getDst(), ids[i]);
+                        }
+                    }
+                    else if(queryPred(polent[i]))
+                    {
+                        QueryResult qrp = pEngine.queryResult("",polent[i]);
+                        if(qrp.count < 0)
+                            setReqStatus(ids[i],"false",RECV);
+                        else
+                        {
+                            int occ = reqStr.indexOf(",accessInfo");
+                            String accInfo = reqStr.substring(occ+1);
+                            st = generateRequests(accInfo, ht, supq, reply.getDst(), ids[i]);
                         }
                     }
                     else
