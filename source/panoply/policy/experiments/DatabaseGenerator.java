@@ -1789,6 +1789,7 @@ public class DatabaseGenerator
         String dir1 = f1.getParent();
         FileReader c1 = new FileReader(dir1 + "/cpr_requests1");
         BufferedReader b1 = new BufferedReader(c1);
+        System.out.println("GOALS from 2 to 1\n-------------------");
         while(true)
         {
             String g1 = b1.readLine();
@@ -1804,6 +1805,7 @@ public class DatabaseGenerator
         String dir2 = f2.getParent();
         FileReader c2 = new FileReader(dir2 + "/cpr_requests2");
         BufferedReader b2 = new BufferedReader(c2);
+        System.out.println("\nGOALS from 1 to 2\n-------------------");
         while(true)
         {
             String g2 = b2.readLine();
@@ -1962,23 +1964,40 @@ public class DatabaseGenerator
                     Vector obf = obfuscateAndAssociateCharacteristics(grounds,gtc,state);
                     grounds = (String[]) obf.elementAt(0);
                     state = obf.elementAt(1).toString();
+                    Compound cstate = (Compound) Util.textToTerm(state);
+                    String cname = cstate.name();
+                    String scomp = state + "," + grounds[0];
+                    if(cname.equals("action"))
+                    {
+                        int csa = cstate.arity();
+                        String args = "";
+                        for(int j=1;j<=csa;j++)
+                        {
+                            String arg = cstate.arg(j).toString();
+                            if(j == 1 && !(arg.equals("order") || arg.equals("permission")))
+                                args = "order," + arg;
+                            else
+                                args = args + "," + arg;
+                        }
+                        scomp = cname + "(" + args + ")," + grounds[0];
+                    }
                     if(side == 1 || side == 3)
                     {
-                        if(!v1.contains(state + "," + grounds[0]))
+                        if(!v1.contains(scomp))
                         {
-                            fg1.append(state + "," + grounds[0] + "\n");
-                            c1.append(state + "," + grounds[0] + "\n");
-                            d1.append("request((" + state + "," + grounds[0] + "),r)\n");
+                            fg1.append(scomp + "\n");
+                            c1.append(scomp + "\n");
+                            d1.append("request((" + scomp + "),r)\n");
                             v1.addElement(state + "," + grounds[0]);
                         }
                     }
                     if(side == 2 || side == 3)
                     {
-                        if(!v2.contains(state + "," + grounds[0]))
+                        if(!v2.contains(scomp))
                         {
-                            fg2.append(state + "," + grounds[0] + "\n");
-                            c2.append(state + "," + grounds[0] + "\n");
-                            d2.append("request((" + state + "," + grounds[0] + "),r)\n");
+                            fg2.append(scomp + "\n");
+                            c2.append(scomp + "\n");
+                            d2.append("request((" + scomp + "),r)\n");
                             v2.addElement(state + "," + grounds[0]);
                         }
                     }
