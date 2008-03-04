@@ -196,7 +196,7 @@ public class PolicyEngine
     /* Check whether or not 'stmt', which may be a fact (clause without body) or a rule (clause with body)
      * is defined in our database
      */
-    synchronized boolean present(String stmt)
+    public synchronized boolean present(String stmt)
     {
         String pred = getTokens(Util.textToTerm("(" + stmt + ")")).elementAt(0).toString();
         Compound c = (Compound) Util.textToTerm(pred);
