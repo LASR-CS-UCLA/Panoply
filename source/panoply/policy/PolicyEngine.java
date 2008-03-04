@@ -873,6 +873,35 @@ public class PolicyEngine
             return false;
     }
     
+    private boolean lowLevelPredicate(String pred)
+    {
+        if(
+           pred.equals("negative") ||
+           pred.equals("numChildren") ||
+           pred.equals("numParents") ||
+           pred.equals("numRelatives") ||
+           pred.equals("sphereName") ||
+           pred.equals("relation") ||
+           pred.equals("requestable") ||
+           pred.equals("global") ||
+           pred.equals("stateToRequest") ||
+           pred.equals("statePred") ||
+           pred.equals("eventType") ||
+           pred.equals("eventSubType") ||
+           pred.equals("eventUserType") ||
+           pred.equals("eventSource") ||
+           pred.equals("readFile") ||
+           pred.equals("kthToken") ||
+           pred.equals("kthTokenStrTok") ||
+           pred.equals("atom_to_num") ||
+           pred.equals("send_event") ||
+           pred.equals("initialize")
+           )
+            return true;
+        else
+            return false;
+    }
+    
     //private boolean modifierPredicate(String pred)
     public boolean modifierPredicate(String pred)
     {
@@ -3941,18 +3970,23 @@ public class PolicyEngine
                         }
                         else
                         {
+                            Vector nv = new Vector(0,1);
                             for(int k=0;k<v.size();k++)
                                 for(int l=0;l<child.size();l++)
                                 {
-                                    if(l == 0)
+                                    /*if(l == 0)
                                         ((Vector)(v.elementAt(k))).addAll((Vector)(child.elementAt(l)));
                                     else
                                     {
                                         Vector build = new Vector((Vector)(v.elementAt(k)));
                                         build.addAll((Vector)(child.elementAt(l)));
                                         v.addElement(build);
-                                    }
+                                    }*/
+                                    Vector build = new Vector((Vector)(v.elementAt(k)));
+                                    build.addAll((Vector)(child.elementAt(l)));
+                                    nv.addElement(build);
                                 }
+                            v = nv;
                         }
                     }
                 }
@@ -5646,7 +5680,8 @@ public class PolicyEngine
         return retval;
     }
     
-    public Vector getMinNegotiationTreeDepth(String kb, String head, String locID, String negID)
+    public Vector getMinNegotiationTreeDepth(String kb, String head, String locID, String negID,
+            String exID, Hashtable policyMap)
     {
         Vector retval = new Vector(2,0);
         Vector path = new Vector(0,1);
@@ -5664,7 +5699,8 @@ public class PolicyEngine
         }
         
         head = head.trim();
-        if(head.equals("true") || builtInPredicate(getPredName(head)))
+        String hname = getPredName(head);
+        if(head.equals("true") || builtInPredicate(hname) || lowLevelPredicate(hname))
         {
             retval.set(0,0);
             return retval;
@@ -5685,7 +5721,7 @@ public class PolicyEngine
         
         int minDepth = -1;
         Vector bestSelection = new Vector(0,1);
-        String bestClause = "";
+        String bestClause = "true";
         String refNum = "";
         Hashtable validBindings[] = check.result;
         for(int bindings=0;bindings<check.count || (bindings == 0 && check.count == 0);bindings++)
@@ -5727,6 +5763,10 @@ public class PolicyEngine
                 // Only clauses that satisfy the current solution binding will be examined further
                 int maxComponentDepth;
                 Vector childTree;
+                Object oid = policyMap.get(Long.parseLong(ref));
+                String examinerID = exID;
+                if(oid != null)
+                    examinerID = oid.toString();
                 for(int bcc=0;bcc<bctest.count || (bcc == 0 && bctest.count == 0);bcc++)
                 {
                     maxComponentDepth = 0;
@@ -5753,34 +5793,68 @@ public class PolicyEngine
                         if(predName.equals("possess") && predArity > 1)
                         {
                             String arg1 = getArgument(pred,1);
-                            if(arg1.equals("'" + locID + "'"))
-                                body.insertElementAt("access('" + negID + "'," + rest + ")",j+1);
+                            /*if(arg1.equals("'" + locID + "'"))
+                                body.insertElementAt("access('" + negID + "'," + rest + ",'" + locID + "')",j+1);
                             else if(arg1.equals("'" + negID + "'"))
-                                body.insertElementAt("access('" + locID + "'," + rest + ")",j+1);
+                                body.insertElementAt("access('" + locID + "'," + rest + ",'" + negID + "')",j+1);*/
+                            if((examinerID.equals(locID) && arg1.equals("'" + negID + "'"))
+                                    || (examinerID.equals(negID) && arg1.equals("'" + locID + "'")))
+                                  {
+                                      String aipred = "access('" + examinerID + "'," + rest + "," + arg1 + ")";
+                                      body.insertElementAt(aipred,j+1);
+                                  }
                         }
                         else if(predName.equals("action") && predArity > 2)
                         {
                             String arg1 = getArgument(pred,1);
                             String actionType = getArgument(pred,3);
-                            if(arg1.equals("'" + locID + "'"))
-                                body.insertElementAt("obey('" + negID + "'," + actionType + ")",j+1);
+                            /*if(arg1.equals("'" + locID + "'"))
+                                body.insertElementAt("obey('" + negID + "'," + actionType + ",'" + locID + "')",j+1);
                             else if(arg1.equals("'" + negID + "'"))
-                                body.insertElementAt("obey('" + locID + "'," + actionType + ")",j+1);
+                                body.insertElementAt("obey('" + locID + "'," + actionType + ",'" + negID + "')",j+1);*/
+                            if((examinerID.equals(locID) && arg1.equals("'" + negID + "'"))
+                                    || (examinerID.equals(negID) && arg1.equals("'" + locID + "'")))
+                                  {
+                                      String aipred = "obey('" + examinerID + "'," + actionType + "," + arg1 + ")";
+                                      body.insertElementAt(aipred,j+1);
+                                  }
                         }
-                        else if(!predName.equals("statePred"))
+                        else
+                        //else if(!predName.equals("statePred"))
                         {
-                            String arg1 = getArgument(pred,1);
-                            if(global(pred,arg1) &&
-                                    (arg1.equals("'" + locID + "'") || arg1.equals("'" + negID + "'")))
-                                body.insertElementAt("accessInfo(" + arg1 + "," + pred + ")",j+1);
+                            QueryResult spqr = queryResult("","statePred(" + predName + ")");
+                            if(spqr.count < 0 && requestable(pred,""))
+                            {
+                                String arg1 = getArgument(pred,1);
+                                /*if(global(pred,arg1) &&
+                                        (arg1.equals("'" + locID + "'") || arg1.equals("'" + negID + "'")))
+                                    body.insertElementAt("accessInfo(" + arg1 + "," + pred + ")",j+1);*/
+                                //if(global(pred,arg1))
+                                {
+                                    if((examinerID.equals(locID) && arg1.equals("'" + negID + "'"))
+                                      || (examinerID.equals(negID) && arg1.equals("'" + locID + "'")))
+                                    {
+                                        String tpred = predName + "(" + rest + ")";
+                                        String aipred = "accessInfo('" + examinerID + "'," + tpred + "," + arg1 + ")";
+                                        body.insertElementAt(aipred,j+1);
+                                    }
+                                }
+                            }
                         }
-                        Vector subtree = getMinNegotiationTreeDepth("",pred,locID,negID);
+                        Vector subtree = getMinNegotiationTreeDepth("",pred,locID,negID,examinerID,policyMap);
                         int depth = java.lang.Integer.parseInt(subtree.elementAt(0).toString());
+                        if(depth < 0)
+                        {
+                            maxComponentDepth = -1;
+                            break;
+                        }
                         if(depth > maxComponentDepth)
                             maxComponentDepth = depth;
                         childTree.addElement(subtree.elementAt(1));
                     }
-        
+                    
+                    if(maxComponentDepth < 0)
+                        continue;
                     if(minDepth < 0 || maxComponentDepth < minDepth)
                     {
                         minDepth = maxComponentDepth;
@@ -5791,6 +5865,11 @@ public class PolicyEngine
                     }
                 }
             }
+        }
+        if(minDepth < 0)
+        {
+            retval.set(0,-1);
+            return retval;
         }
         path.addElement(refNum + Constants.DELIM + head + " :- " + bestClause);
         path.addElement(bestSelection);
