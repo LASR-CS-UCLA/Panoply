@@ -18,3 +18,6 @@ temp.pl
 policy_yeager.pl
 voucher.pl
 door.pl
+test_policy.pl
+test_requests.pl
+backup
