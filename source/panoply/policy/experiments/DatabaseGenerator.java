@@ -1,7 +1,9 @@
 package panoply.policy.experiments;
 
 import java.io.File;
+import java.io.FileReader;
 import java.io.FileWriter;
+import java.io.BufferedReader;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.Enumeration;
@@ -11,6 +13,7 @@ import java.util.StringTokenizer;
 import java.util.Vector;
 
 import panoply.policy.Constants;
+import panoply.policy.Controller;
 import panoply.policy.NegotiationMessage;
 import panoply.policy.NegotiationMessageType;
 import panoply.policy.PolicyEngine;
@@ -35,6 +38,7 @@ public class DatabaseGenerator
     objectPool pool = new objectPool();
     RandomizedFunctions rf = new RandomizedFunctions();
     PolicyEngine peng;
+    Controller cont;
     CentralizedPolicyResolver cpr;
     String outputFile1 = "neg_expts/optimality_testing/negotiator1_";
     String outputFile2 = "neg_expts/optimality_testing/negotiator2_";
@@ -48,8 +52,10 @@ public class DatabaseGenerator
         /*peng = new PolicyEngine();
         peng.setJPLModeToFalse();
         peng.initProlog();*/
-        cpr = new CentralizedPolicyResolver("source/panoply/policy/database/initialize.pl",negotiator1,negotiator2);
+        cpr = new CentralizedPolicyResolver("source/panoply/policy/database/test_initialize.pl",
+                negotiator1,negotiator2);
         peng = cpr.peng;
+        cont = cpr.controller;
     }
 
     public void runTests()
@@ -774,6 +780,12 @@ public class DatabaseGenerator
          * this is a collection of keywords that represent constant names, predicate names and arities.
          */
         objectPool oPool = new objectPool();
+        String[] reqs = oPool.requestablePredNames();
+        for(int i=0;i<reqs.length;i++)
+            peng.addStatement("requestable(" + reqs[i] + ")");
+        String[] globs = oPool.globalPredNames();
+        for(int i=0;i<globs.length;i++)
+            peng.addStatement("global(" + globs[i] + ")");
         
         /* Generate a set of ground predicates corresponding to objects, services, and any
          * information we have knowledge of
@@ -1109,7 +1121,8 @@ public class DatabaseGenerator
                 clauses[i] = clauses[i] + "true";
         }
         // Get the list of possible goals based on the state of each negotiator
-        Vector goals = storePossibleGoals(groundPredicates,stateToGround,groundToCharacteristic,mapStatePredsSet);
+        Vector goals = storePossibleGoals(groundPredicates,stateToGround,groundToCharacteristic,
+                mapStatePredsSet,clauseHeads,mapPolicyToNegotiator);
         Vector goals1 = (Vector) goals.elementAt(0);
         Vector goals2 = (Vector) goals.elementAt(1);
 
@@ -1128,7 +1141,7 @@ public class DatabaseGenerator
             int selectedGoal2To1 = r.nextInt(goals1.size());
             goal = goals1.elementAt(selectedGoal2To1).toString();
             Compound cgoal = (Compound) Util.textToTerm(goal);
-            gtoks = cpr.peng.getTokens(Util.textToTerm(goal));
+            gtoks = peng.getTokens(Util.textToTerm(goal));
             String body = "";
             if(cgoal.name().equals("accessInfo"))
             {
@@ -1147,7 +1160,7 @@ public class DatabaseGenerator
             }
             String ogoal = new String(goal);
             goal = stateToRequest(gtoks.elementAt(0).toString(),body);
-            gtoks = cpr.peng.getTokens(Util.textToTerm(goal));
+            gtoks = peng.getTokens(Util.textToTerm(goal));
             goal = removeStateVar(gtoks.elementAt(0).toString());
             if(cgoal.name().equals("accessInfo"))
             {
@@ -1172,7 +1185,7 @@ public class DatabaseGenerator
                     else
                         bodies[clauseHeads.length-1] = bodies[clauseHeads.length-1] + "," + gelem;
                 }
-                req = cpr.controller.generateLocalQuery(nm,0);
+                req = cont.generateLocalQuery(nm,0);
                 clauseHeads[clauseHeads.length-1] = extractQuery(req);
                 clauses[clauseHeads.length-1] = clauseHeads[clauseHeads.length-1];
                 if(bodies[clauseHeads.length-1].equals(""))
@@ -1194,7 +1207,7 @@ public class DatabaseGenerator
             int selectedGoal1To2 = r.nextInt(goals2.size());
             goal = goals2.elementAt(selectedGoal1To2).toString();
             Compound cgoal = (Compound) Util.textToTerm(goal);
-            gtoks = cpr.peng.getTokens(Util.textToTerm(goal));
+            gtoks = peng.getTokens(Util.textToTerm(goal));
             String body = "";
             if(cgoal.name().equals("accessInfo"))
             {
@@ -1213,7 +1226,7 @@ public class DatabaseGenerator
             }
             String ogoal = new String(goal);
             goal = stateToRequest(gtoks.elementAt(0).toString(),body);
-            gtoks = cpr.peng.getTokens(Util.textToTerm(goal));
+            gtoks = peng.getTokens(Util.textToTerm(goal));
             goal = removeStateVar(gtoks.elementAt(0).toString());
             if(cgoal.name().equals("accessInfo"))
             {
@@ -1238,7 +1251,7 @@ public class DatabaseGenerator
                     else
                         bodies[clauseHeads.length-1] = bodies[clauseHeads.length-1] + "," + gelem;
                 }
-                req = cpr.controller.generateLocalQuery(nm,0);
+                req = cont.generateLocalQuery(nm,0);
                 clauseHeads[clauseHeads.length-1] = extractQuery(req);
                 clauses[clauseHeads.length-1] = clauseHeads[clauseHeads.length-1];
                 if(bodies[clauseHeads.length-1].equals(""))
@@ -1745,7 +1758,7 @@ public class DatabaseGenerator
             if(clauses[i] == null)
                 continue;
             //System.out.println("\nREC: " + currDepthCount[i] + ": " + recordClauses[i]);
-            System.out.println(currDepthCount[i] + ": " + clauses[i]);
+            System.out.println(i + ": [" + currDepthCount[i] + "] - " + clauses[i]);
             if(maxRuleDepth < currDepthCount[i])
                 maxRuleDepth = currDepthCount[i];
             if(mapPolicyToNegotiator[i] == 1)
@@ -1753,11 +1766,55 @@ public class DatabaseGenerator
             else
                 fw2.append(clauses[i] + ".\n");
         }
-        System.out.println("\nMAX RULE DEPTH = " + maxRuleDepth);
+        System.out.println("\nMAX RULE DEPTH = " + maxRuleDepth + "\n");
         fw1.close();
         fw2.close();
         cpr.importPolicies(negotiator1,negotiator2,outputFile1);
         cpr.importPolicies(negotiator2,negotiator1,outputFile2);
+        for(int i=0;i<clauseHeads.length;i++)
+        {
+            if(currDepthCount[i] <= 0)
+            {   // Run Prolog query to see if it is satisfiable
+                System.out.println(i + " : " + clauseHeads[i] + ": " + peng.queryResult("",clauseHeads[i]));
+            }
+        }
+        testGoals();
+    }
+    
+    void testGoals()
+    throws FileNotFoundException, IOException
+    {
+        System.out.println("\nTESTING GOALS through CPR:\n----------------------------");
+        File f1 = new File(outputFile1);
+        String dir1 = f1.getParent();
+        FileReader c1 = new FileReader(dir1 + "/cpr_requests1");
+        BufferedReader b1 = new BufferedReader(c1);
+        while(true)
+        {
+            String g1 = b1.readLine();
+            if(g1 == null)
+                break;
+            g1 = g1.trim();
+            System.out.println("DEPTH for " + g1 + ": " +
+                    cpr.computeNegotiationSteps(g1,negotiator1,negotiator2));
+        }
+        b1.close();
+        c1.close();
+        File f2 = new File(outputFile2);
+        String dir2 = f2.getParent();
+        FileReader c2 = new FileReader(dir2 + "/cpr_requests2");
+        BufferedReader b2 = new BufferedReader(c2);
+        while(true)
+        {
+            String g2 = b2.readLine();
+            if(g2 == null)
+                break;
+            g2 = g2.trim();
+            System.out.println("DEPTH for " + g2 + ": " +
+                    cpr.computeNegotiationSteps(g2,negotiator2,negotiator1));
+        }
+        b2.close();
+        c2.close();
     }
 
     boolean match(String ps, String s)
@@ -1868,7 +1925,8 @@ public class DatabaseGenerator
         return false;
     }
     
-    Vector storePossibleGoals(String[] gPreds, Hashtable stg, Hashtable gtc, Hashtable mapNeg)
+    Vector storePossibleGoals(String[] gPreds, Hashtable stg, Hashtable gtc, Hashtable mapNeg,
+            String cheads[], int mapCh[])
     {
         Vector v = new Vector(2,0);
         Vector v1 = new Vector(0,1);
@@ -1878,10 +1936,18 @@ public class DatabaseGenerator
             String dir1 = f1.getParent();
             (new File(dir1 + "/goals1")).delete();
             FileWriter fg1 = new FileWriter(dir1 + "/goals1",true);
+            (new File(dir1 + "/cpr_requests1")).delete();
+            FileWriter c1 = new FileWriter(dir1 + "/cpr_requests1",true);
+            (new File(dir1 + "/dpr_requests1.pl")).delete();
+            FileWriter d1 = new FileWriter(dir1 + "/dpr_requests1.pl",true);
             File f2 = new File(outputFile2);
             String dir2 = f2.getParent();
             (new File(dir2 + "/goals2")).delete();
             FileWriter fg2 = new FileWriter(dir2 + "/goals2",true);
+            (new File(dir2 + "/cpr_requests2")).delete();
+            FileWriter c2 = new FileWriter(dir2 + "/cpr_requests2",true);
+            (new File(dir2 + "/dpr_requests2.pl")).delete();
+            FileWriter d2 = new FileWriter(dir2 + "/dpr_requests2.pl",true);
             Enumeration estg = stg.keys();
             while(estg.hasMoreElements())
             {
@@ -1901,6 +1967,8 @@ public class DatabaseGenerator
                         if(!v1.contains(state + "," + grounds[0]))
                         {
                             fg1.append(state + "," + grounds[0] + "\n");
+                            c1.append(state + "," + grounds[0] + "\n");
+                            d1.append("request((" + state + "," + grounds[0] + "),r)\n");
                             v1.addElement(state + "," + grounds[0]);
                         }
                     }
@@ -1909,7 +1977,35 @@ public class DatabaseGenerator
                         if(!v2.contains(state + "," + grounds[0]))
                         {
                             fg2.append(state + "," + grounds[0] + "\n");
+                            c2.append(state + "," + grounds[0] + "\n");
+                            d2.append("request((" + state + "," + grounds[0] + "),r)\n");
                             v2.addElement(state + "," + grounds[0]);
+                        }
+                    }
+                }
+            }
+            for(int i=0;i<cheads.length;i++)
+            {   // HACK-HACK-HACK
+                if(cheads[i].startsWith("member"))
+                {
+                    if(mapCh[i] == 1)
+                    {
+                        if(!v1.contains("member"))
+                        {
+                            v1.addElement("member");
+                            fg1.append("member\n");
+                            c1.append("member\n");
+                            d1.append("request(member,r)\n");
+                        }
+                    }
+                    else
+                    {
+                        if(!v2.contains("member"))
+                        {
+                            v2.addElement("member");
+                            fg2.append("member\n");
+                            c2.append("member\n");
+                            d2.append("request(member,r)\n");
                         }
                     }
                 }
@@ -1926,6 +2022,8 @@ public class DatabaseGenerator
                     if(!v1.contains(goalStr))
                     {
                         fg1.append(goalStr + "\n");
+                        c1.append(grounds[0] + "\n");
+                        d1.append("request((" + grounds[0] + "),q)\n");
                         v1.addElement(goalStr);
                     }
                 }
@@ -1934,12 +2032,18 @@ public class DatabaseGenerator
                     if(!v2.contains(goalStr))
                     {
                         fg2.append(goalStr + "\n");
+                        c2.append(grounds[0] + "\n");
+                        d2.append("request((" + grounds[0] + "),q)\n");
                         v2.addElement(goalStr);
                     }
                 }
             }
             fg1.close();
+            c1.close();
+            d1.close();
             fg2.close();
+            c2.close();
+            d2.close();
         } catch(IOException ioe) {ioe.printStackTrace();}
         v.addElement(v1);
         v.addElement(v2);
@@ -2027,7 +2131,7 @@ public class DatabaseGenerator
         try{
             //dg.runTests();
             //dg.runTests(4,4,7,7);
-            dg.runTests(1,1,6,10);
+            dg.runTests(1,1,3,5);
         } catch(IOException ioe) {ioe.printStackTrace();}
     }
 }
