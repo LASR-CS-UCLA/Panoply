@@ -1,6 +1,9 @@
 package panoply.apps.analyzer;
 
 public class ProtocolID {
+	public static String P_COMPONENT_LAUNCHER_CREATE = "1204660950735";
+	public static String P_COMPONENT_LAUNCHER_LAUNCH = "1204659844725";
+	
 	public static String SP_AUDIO_CACHING_THREAD_CREATED = "1195510583942";  
 	public static String SP_MEDIA_DELIVERY_REQ_CREATE = "1195510583908"; 
 	public static String SP_MEDIA_DELIVERY_REQ_PROCESS = "1195510583915";

@@ -31,9 +31,11 @@ public class ComponentLauncher extends EventReceiver implements Runnable {
 		myThread = new Thread(this,"ComponentLauncher");
 		myThread.start();
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+				ProtocolID.P_COMPONENT_LAUNCHER_CREATE,
 				this,		// createdObject
 				sm, 		// creatorObject
-				sm			// unknown conditionEvent
+				sm,			// unknown conditionEvent
+				null		// no param
 				);
 	}
 	
@@ -79,9 +81,11 @@ public class ComponentLauncher extends EventReceiver implements Runnable {
 								String appName = (String) evt.attachment;
 								SphereApp sa = ApplicationLoader.launchApplication(appName);
 								if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+										ProtocolID.P_COMPONENT_LAUNCHER_LAUNCH, 	// protocol id
 										sa,			// createdObject
 										this, 		// creatorObject
-										evt			// conditionEvent
+										evt,		// conditionEvent
+										null		// no param
 										);
 							}
 						}
