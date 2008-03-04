@@ -31,6 +31,12 @@ requestable(Pred) :-
 	stateToRequest(Pred,OtherPred),
 	requestable(OtherPred).
 
+requestable(voucher).
+requestable(printer).
+requestable(file).
+requestable(disp).
+requestable(door).
+
 stateToRequest(memberIn,member).
 statePred(member).
 
