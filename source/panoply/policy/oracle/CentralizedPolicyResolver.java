@@ -786,14 +786,20 @@ public class CentralizedPolicyResolver
         String sp1,sp2,policySet1,policySet2,goalSet1,goalSet2; // Last 4 should be .pl files
         sp1 = "rsphere:11d1def534ea1be0:-15ca2ca4:104444f1577:-8000";
         sp2 = "nsphere:11d1def534ea1be0:-2ce02feb:104f3f20470:-8000";
+        
         policySet1 = "/home/vrama/Panoply_test/source/panoply/policy/database/policy.pl";
         policySet2 = "/home/vrama/bin/eclipse/workspace/Panoply/source/panoply/policy/database/policy.pl";
-        /*policySet1 = "/home/vrama/Panoply_test/source/panoply/policy/database/test_policy.pl";
-        policySet2 = "/home/vrama/bin/eclipse/workspace/Panoply/source/panoply/policy/database/test_policy.pl";*/
-        /*policySet1 = "neg_expts/optimality_testing/negotiator1_testCase.pl";
-        policySet2 = "neg_expts/optimality_testing/negotiator2_testCase.pl";*/
         goalSet1 = "/home/vrama/Panoply_test/source/panoply/policy/database/requests.pl";
         goalSet2 = "/home/vrama/bin/eclipse/workspace/Panoply/source/panoply/policy/database/requests.pl";
+        
+        /*policySet1 = "/home/vrama/Panoply_test/source/panoply/policy/database/test_policy.pl";
+        policySet2 = "/home/vrama/bin/eclipse/workspace/Panoply/source/panoply/policy/database/test_policy.pl";*/
+        
+        policySet1 = "neg_expts/optimality_testing/negotiator1_testCase.pl";
+        policySet2 = "neg_expts/optimality_testing/negotiator2_testCase.pl";
+        goalSet1 = "neg_expts/optimality_testing/cpr_requests1";
+        goalSet2 = "neg_expts/optimality_testing/cpr_requests2";
+        
         if(args.length > 0)
         {
             if(args.length == 1)
@@ -838,31 +844,37 @@ public class CentralizedPolicyResolver
             CentralizedPolicyResolver cpr;
             //cpr = new CentralizedPolicyResolver("source/panoply/policy/database/initialize.pl");
             cpr = new CentralizedPolicyResolver(
-                    //"source/panoply/policy/database/test_initialize.pl",sp1,sp2);
-                    "source/panoply/policy/database/initialize.pl",sp1,sp2);
+                    "source/panoply/policy/database/test_initialize.pl",sp1,sp2);
+                    //"source/panoply/policy/database/initialize.pl",sp1,sp2);
             cpr.importPolicies(sp1,sp2,policySet1);
             cpr.importPolicies(sp2,sp1,policySet2);
-            /*FileReader fr = new FileReader("neg_expts/optimality_testing/cpr_requests1");
-            BufferedReader br = new BufferedReader(fr);
-            int count = 0;
-            while(true)
+            for(int i=0;i<2;i++)
             {
-                String req = br.readLine();
-                if(req == null)
-                    break;
-                req = req.trim();
-                System.out.println("\nREQ " + count + ": " + req);count++;*/
-            //String req = "action(order,play,VAR),voucher(VAR)";//"voucher(VAR)";
-            //String req = "member('" + sp1 + "')";
-            String req = "member";
-            int dep = cpr.computeNegotiationSteps(req,sp1,sp2);
-            //int dep = cpr.computeNegotiationSteps("member",sp2,sp1);
-            System.out.println("NEG TREE: " + dep);
-            /*}
-            br.close();
-            fr.close();
-            if(false){*/
-            String query = "dhas(X)";
+                String gset = i == 0 ? goalSet1:goalSet2;
+                String neg1 = i == 0 ? sp1:sp2;
+                String neg2 = i == 0 ? sp2:sp1;
+                FileReader fr = new FileReader(gset);
+                BufferedReader br = new BufferedReader(fr);
+                int count = 0;
+                System.out.println("\nGoals posed by " + neg2 + " to " + neg1 + ":\n----------------");
+                while(true)
+                {
+                    String req = br.readLine();
+                    if(req == null)
+                        break;
+                    req = req.trim();
+                    System.out.println("REQ " + (count++) + ": " + req + "\n");
+                    //String req = "action(order,play,VAR),voucher(VAR)";//"voucher(VAR)";
+                    //String req = "member('" + sp1 + "')";
+                    //String req = "member";
+                    int dep = cpr.computeNegotiationSteps(req,neg1,neg2);
+                    //int dep = cpr.computeNegotiationSteps("member",sp2,sp1);
+                    System.out.println("NEG TREE: " + dep);
+                }
+                br.close();
+                fr.close();
+            }
+            /*String query = "dhas(X)";
             //Vector treeDepth = cpr.peng.getMinDerivationTreeDepth(policyFile,query);
             Vector treeDepth = cpr.peng.getMinNegotiationTreeDepth(policySet1,query,sp1,sp2,sp1,cpr.policyMap);
             int depth = Integer.parseInt(treeDepth.elementAt(0).toString());
@@ -872,7 +884,7 @@ public class CentralizedPolicyResolver
             {
                 System.out.println("Policies examined:\n------------------");
                 cpr.printTree(0,tree);
-            }//}
+            }*/
         } catch(Exception e) {e.printStackTrace();}
     }
 }
