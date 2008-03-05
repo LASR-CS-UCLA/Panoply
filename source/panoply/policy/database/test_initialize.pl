@@ -26,16 +26,16 @@ requestable(possess).
 requestable(action).
 requestable(memberIn).
 %requestable(member).
-requestable(location).
 requestable(Pred) :-
 	stateToRequest(Pred,OtherPred),
 	requestable(OtherPred).
 
-requestable(voucher).
-requestable(printer).
-requestable(file).
-requestable(disp).
-requestable(door).
+requestable(location).
+requestable(tim).
+requestable(displayName).
+requestable(printerName).
+requestable(groupName).
+requestable(groupSize).
 
 stateToRequest(memberIn,member).
 statePred(member).
@@ -84,7 +84,10 @@ action(run,Prog).
 
 action(run,Prog,Result).
 
-action(play,File).
+action(play,File) :-
+	file(File),
+	jpl_new('java.io.File',[File],F),
+	jpl_call(F,'exists',[],@true).
 
 kthToken(Str,Tok,K) :-
 	jpl_new('java.util.StringTokenizer',[Str,' '],ST),
