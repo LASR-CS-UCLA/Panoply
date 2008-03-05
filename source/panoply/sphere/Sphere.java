@@ -73,13 +73,18 @@ public class Sphere extends EventReceiver {
 
 		mainsphere = this;
 		SpherePrefs.mainsphere = this;
-		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+				ProtocolID.P_SPHERE_CREATE,
+				this, 
+				null, null, null);
 		
 		spheremgr = new SphereManager(spherename, netif, password);
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+				ProtocolID.P_SPHERE_MANAGER_CREATE,
 				spheremgr,		// createdObject
 				this, 			// creatorObject
-				this			// conditionEvent
+				this,			// conditionEvent
+				null			// no param
 				);
 		Thread smThread = new Thread(spheremgr,"SphereManager");
 		smThread.start();

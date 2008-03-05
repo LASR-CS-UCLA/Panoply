@@ -1,8 +1,36 @@
 package panoply.apps.analyzer;
 
 public class ProtocolID {
+
+	public static String P_ACHIEVE_CAND_DOORMAN_OUT_SENDING = "1204677681356";
+	
 	public static String P_COMPONENT_LAUNCHER_CREATE = "1204660950735";
 	public static String P_COMPONENT_LAUNCHER_LAUNCH = "1204659844725";
+	public static String P_COMPONENT_START_CREATE = "1204666607037";
+	public static String P_COMPONENT_START_PROCESS = "1204665127318";
+	
+	public static String P_DOORMAN_CREATE = "1204681566651";
+	
+	public static String P_CONNECT_DOORMAN_UNDEFINE_RECV = "1204674356372";
+	public static String P_CONNECT_DOORMAN_UNDEFINE_SEND = "1204675760915";
+	public static String P_CONNECT_THREAD_CREATE = "1204676744857";
+
+	public static String P_ESI_CREATE = "1204681313866";
+	public static String P_ESI_DOORMAN_UNDEFINE_RECV = "1204680315761";
+	public static String P_ESI_DOORMAN_UNDEFINE_SEND = "1204680079230";
+	public static String P_ESI_SESSION_CREATE = "1204681011830";
+	public static String P_ESI_SOCK_HANDSHAKE = "1204680734420";
+	public static String P_ESI_SOCK_LISTENER_CREATE = "1204681152906";
+	
+	public static String P_EVENT_RECEIVER = "1204676956210";
+	
+	public static String P_ISI_SOCK_LISTENER_CREATE = "1204676447050";
+	
+	public static String P_JOINMAN_DOORMAN_UNDEFINE_RECV = "1204679793175";
+
+	public static String P_REL_MANAGER_CREATE = "1204679269621";
+	public static String P_SPHERE_CREATE = "1204667416381";
+	public static String P_SPHERE_MANAGER_CREATE = "1204667040465";
 	
 	public static String SP_AUDIO_CACHING_THREAD_CREATED = "1195510583942";  
 	public static String SP_MEDIA_DELIVERY_REQ_CREATE = "1195510583908"; 
@@ -27,6 +55,7 @@ public class ProtocolID {
 	public static String SP_MEDIA_SEARCH_RES_PROCESS = "1195510583904";
 	public static String SP_MEDIA_SEARCH_RES_TO = "1195510583919";
 	
+	public static String SP_MEMBER_REG_PROCESS_MS = "1204668068060";
 	public static String SP_MEMBER_REG_PROCESS = "1204018472603";
 	public static String SP_MEMBER_REG_SENDING = "1204049152104";
 	

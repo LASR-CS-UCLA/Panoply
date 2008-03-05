@@ -70,12 +70,13 @@ public class ComponentLauncher extends EventReceiver implements Runnable {
                         }
 					} catch (InterruptedException ie) { }
 				} else {
-					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
-							evt,		// analyzerEventInterface
-							this 		// processor
-							);
 					if(evt.getTypeVal() == EventType.COMPONENT) {
 						if(evt.getSubTypeVal() == EventSubType.START) {
+							if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
+									ProtocolID.P_COMPONENT_START_PROCESS,
+									evt,		// analyzerEventInterface
+									this 		// processor
+									);
 							//launch component
 							if(evt instanceof ApplicationLaunchEvent) {							
 								String appName = (String) evt.attachment;

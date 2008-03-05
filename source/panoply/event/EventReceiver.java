@@ -3,6 +3,7 @@
 package panoply.event;
 
 
+import panoply.apps.analyzer.ProtocolID;
 import panoply.apps.analyzer.event.EventToDrop;
 import panoply.apps.analyzer.log.PanoplyLogger;
 
@@ -19,6 +20,7 @@ public abstract class EventReceiver extends EventSender  {
 	public static int SPHERE_COMPONENT = 4;
 	
 	public int getType() { return SPHERE_COMPONENT; } 
+	
 	public boolean logEventQueued(Event evt){
     	if (PanoplyLogger.on){
 			if (EventToDrop.match(eventToDropList, evt, null, this)){
@@ -30,7 +32,7 @@ public abstract class EventReceiver extends EventSender  {
 				super.handleDropEvent((DropEvent) evt);
 			}
 			
-    		PanoplyLogger.logPanoplyEventRecved (null, evt, null, this, null);    		
+    		PanoplyLogger.logPanoplyEventRecved (ProtocolID.P_EVENT_RECEIVER, evt, null, this, null);    		
     	} 
     	return true;
 	}

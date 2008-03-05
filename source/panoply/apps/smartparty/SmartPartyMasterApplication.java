@@ -10,6 +10,7 @@ import java.util.concurrent.PriorityBlockingQueue;
 import analyzer.log.AnalyzerEventParameter;
 import analyzer.object.AnalyzerPreConditionWrapperObject;
 
+import panoply.apps.analyzer.ProtocolID;
 import panoply.apps.analyzer.event.ParameterName;
 import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.event.*;
@@ -179,7 +180,6 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
                         }
 					} catch(InterruptedException ie) {}
 				} else {
-					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(evt, this);
 					if(evt.getTypeVal() == EventType.MEMBERSHIP) {
 						handleClientMembershipEvent (evt);
 					} else if(evt.getTypeVal() == EventType.APPLICATION) {
@@ -220,6 +220,9 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 	protected void handleClientMembershipEvent (Event evt) {
 		System.out.println("Received a MEMBERSHIP event");
 		if (evt.getSubTypeVal() == EventSubType.REGISTER) {
+			if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
+					ProtocolID.SP_MEMBER_REG_PROCESS_MS,
+					evt, this);
 			SphereHandle sh = (SphereHandle) evt.getAttachment();
 			if(sh.getType() == DEVICE_SPHERE){
 				// provideMapToClient (((MemberEvent) evt).getSphereHandle().getSphereid());	// push the map to the new member
@@ -236,7 +239,9 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 						//launch new SmartPartyLocationApp at each relevant location
 						ApplicationLaunchEvent applaunchevent = new ApplicationLaunchEvent("panoply.apps.smartparty.SmartPartyLocationApplication");
 						if (PanoplyLogger.on)
-							PanoplyLogger.logPanoplyObjectCreated(applaunchevent, this, evt);
+							PanoplyLogger.logPanoplyObjectCreated(
+									ProtocolID.P_COMPONENT_START_CREATE,
+									applaunchevent, this, evt, null);
 						DirectedEvent de = new DirectedEvent(applaunchevent,new SphereID[] {relation.getSphereid()});
 						sendMyEvent(de);
 					}

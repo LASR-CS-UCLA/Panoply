@@ -112,7 +112,7 @@ public class ISISession extends EventSender implements Runnable {
 					sid = je_query.eventproducer;
 					
 					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
-							null,		// protocolID
+							ProtocolID.P_CONNECT_DOORMAN_UNDEFINE_RECV,		// protocolID
 							je_query,	// analyzerEventInterface
 							ois, 		// sender
 							this, 		// receiver

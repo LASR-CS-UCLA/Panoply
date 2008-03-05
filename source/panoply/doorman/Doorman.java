@@ -64,9 +64,11 @@ public class Doorman extends EventReceiver implements Runnable {
 	 */
 	public Doorman(SphereManager spheremgr) {
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+				ProtocolID.P_DOORMAN_CREATE,
 				this,		// created object 
 				spheremgr,	// creator
-				spheremgr	// unknown causer
+				spheremgr,	// causer
+				null		// no param
 				);
 		
 		eventQueue = new PriorityBlockingQueue(100); // thread safe event
@@ -112,7 +114,9 @@ public class Doorman extends EventReceiver implements Runnable {
 	 */
 	protected void startESI() {
 		esi = new ExternalSphereInterface(this, sm);
-		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(esi, this, this);
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+				ProtocolID.P_ESI_CREATE,
+				esi, this, this, null);
 		esistarted = true;
 	}
 
@@ -522,7 +526,7 @@ public class Doorman extends EventReceiver implements Runnable {
 	}
 
 	public void achievedCandidateStatus(SphereHandle sh, JoinEvent response) {
-		sendMyEvent(new CandidateEvent(sh), response);
+		sendMyEvent(ProtocolID.P_ACHIEVE_CAND_DOORMAN_OUT_SENDING, new CandidateEvent(sh), response);
 	}
 
 	public void queueEvent(Event evt) {

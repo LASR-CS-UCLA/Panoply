@@ -100,9 +100,11 @@ public class ExternalSphereInterface extends DefaultStatelessAnalyzerObject impl
         esl = new ESISocketListener(ss, dm);
 
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+				ProtocolID.P_ESI_SOCK_LISTENER_CREATE,
 				esl,	// created object 
 				this,	// creator
-				this	// causer
+				this,	// causer
+				null	// no param
 				);
         
     }

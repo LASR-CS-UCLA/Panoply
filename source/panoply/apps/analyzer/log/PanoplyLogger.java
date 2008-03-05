@@ -396,6 +396,30 @@ public class PanoplyLogger {
 	 * Log a PanoplyEvent (processing) 
 	 * Thread safe 
 	 * 
+	 * @param protocolID:					ID of the protocol
+	 * @param analyzerEventInterface:		the event to be processing
+	 * @param processor:					who processing this event (normally "this")
+	 * @return:								PanoplyAnalyzerEvent logged
+	 * 
+	 */
+	static public PanoplyAnalyzerEvent logPanoplyEventProcessing(
+			String protocolID,
+			AnalyzerEventInterface analyzerEventInterface, 
+			Object processor){
+		return logPanoplyEventProcessing(
+				protocolID,
+				analyzerEventInterface,	// event interface 
+				null,					// no sender
+				processor, 				// processor
+				null,					// no condition event
+				null					// no param
+				);
+	}
+
+	/**
+	 * Log a PanoplyEvent (processing) 
+	 * Thread safe 
+	 * 
 	 * @param analyzerEventInterface:		the event to be processing
 	 * @param processor:					who processing this event (normally "this")
 	 * @param conditionEvent:				the condition event that triggered analyzerEventInterface
@@ -424,10 +448,12 @@ public class PanoplyLogger {
 	 * Log a PanoplyEvent (processing) 
 	 * Thread safe 
 	 * 
+	 * @param protocolID:					ID of the protocol
 	 * @param analyzerEventInterface:		the event to be processing
 	 * @param sender:						who sent this event
 	 * @param processor:					who processing this event (normally "this")
 	 * @param conditionEvent:				the condition event that triggered analyzerEventInterface
+	 * @param extraParameter:				additional parameters
 	 * @return:								PanoplyAnalyzerEvent logged
 	 * 
 	 */

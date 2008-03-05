@@ -61,6 +61,7 @@ public class ESISession extends EventSender implements Runnable {
         // ANALYZER
         PanoplyAnalyzerEvent anaevt = null;
         if (PanoplyLogger.on) anaevt = PanoplyLogger.logPanoplyEventSending(
+        		ProtocolID.P_ESI_SOCK_HANDSHAKE,
         		PanoplyAnalyzerEventTypes.PANOPLY_ESI_SESSION_SOCK_HANDSHAKE,	// event 
         		this,		// sender/creator
         		sock		// receiver
@@ -85,7 +86,7 @@ public class ESISession extends EventSender implements Runnable {
                 je_query = (JoinEvent) ois.readObject(); 
                 SphereHandle us = (SphereHandle) je_query.getAttachment();
                 if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
-                		null,			// protocolID
+                		ProtocolID.P_ESI_DOORMAN_UNDEFINE_RECV,			// protocolID
                 		je_query,		// analyzerEventInterface
                 		ois, 			// sender
                 		this, 			// receiver
@@ -138,6 +139,7 @@ public class ESISession extends EventSender implements Runnable {
                 
                 //push event out to the supplicant
                 if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
+                		ProtocolID.P_ESI_DOORMAN_UNDEFINE_SEND,
                 		je_resp,		// analyzerEventInterface
                 		this, 			// sender
                 		oos, 			// receiver

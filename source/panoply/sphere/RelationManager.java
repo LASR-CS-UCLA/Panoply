@@ -60,6 +60,12 @@ public class RelationManager extends EventReceiver implements Runnable {
 	static int SIBLING = 2;
 	Thread rmthread;
 	
+	/* (non-Javadoc)
+	 * @see panoply.event.EventReceiver#getEventReceiverProtocolID()
+	 */
+	public String getEventReceiverProtocolID(){
+		return null;
+	}
 	
 	
 	public RelationManager(SphereManager sm) {
@@ -83,9 +89,11 @@ public class RelationManager extends EventReceiver implements Runnable {
 		rmthread.start();
 		
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+				ProtocolID.P_REL_MANAGER_CREATE,
 				this,		// createdObject
 				sm, 		// creatorObject
-				sm		// unknown conditionEvent
+				sm,			// unknown conditionEvent
+				null		// no param
 				);
 	}
 	
@@ -366,7 +374,9 @@ public class RelationManager extends EventReceiver implements Runnable {
 							//	target.addIncomingLeader(handle);
 							//} else {
 							connthread = new ConnectThread(handle,this);
-							if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(connthread, this, evt);
+							if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+									ProtocolID.P_CONNECT_THREAD_CREATE,
+									connthread, this, evt, null);
 							((new Thread(connthread,"ConnectThread -- " + handle.getInternal().getGateway().getHostAddress()))).start();
 							//}
 							continue;
@@ -1180,7 +1190,9 @@ class ConnectThread implements Runnable {
 				}
 				// Sending JOIN request
 				if(Debug.on) Debug.println("ConnectThread", Debug.INFO, "Sending Negotiation query to " + destID);
-        		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(je_query, this, oos);
+        		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
+        				ProtocolID.P_CONNECT_DOORMAN_UNDEFINE_SEND,
+        				je_query, this, oos);
                 oos.writeObject(je_query);
 				oos.flush();
 				if (Debug.on)

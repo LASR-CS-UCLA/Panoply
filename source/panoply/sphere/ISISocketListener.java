@@ -55,9 +55,11 @@ public class ISISocketListener extends DefaultStatelessAnalyzerObject implements
 				session = new ISISession(sock, sm);
 				
 				if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+						ProtocolID.P_ISI_SOCK_LISTENER_CREATE,
 						session,		// createdObject
 						this, 			// creatorObject
-						null			// unknown conditionEvent
+						null,			// unknown conditionEvent
+						null			// no param
 						);
 				
 				t = new Thread(session,"ISISession " + sock.getInetAddress().getHostAddress() + " - " + (counter++));

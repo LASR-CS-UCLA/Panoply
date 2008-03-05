@@ -53,9 +53,11 @@ public class ESISocketListener extends DefaultStatelessAnalyzerObject implements
 				session = new ESISession(sock, dm);
 				
 				if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+						ProtocolID.P_ESI_SESSION_CREATE,
 						session,	// created object 
 						this,		// creator
-						this		// causer
+						this,		// causer
+						null		// no param
 						);
 				
 				t = new Thread(session,"ESISession to " + sock.getInetAddress().getHostAddress());
