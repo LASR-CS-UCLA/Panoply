@@ -43,8 +43,8 @@ public class DatabaseGenerator
     String outputFile1 = "neg_expts/optimality_testing/negotiator1_";
     String outputFile2 = "neg_expts/optimality_testing/negotiator2_";
     String outputFile = "testCase.pl";
-    String negotiator1 = "neg1";
-    String negotiator2 = "neg2";
+    String negotiator1 = "neg1:sphere1";
+    String negotiator2 = "neg2:sphere2";
     
     public DatabaseGenerator()
     throws Exception
