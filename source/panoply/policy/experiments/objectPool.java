@@ -18,7 +18,7 @@ class objectPool
     String[] globalNames = {"sphere/1","localSphereID/1","negotiator/2"};
     String[] requestNames = {"accessInfo/2","obey/2","access/2-3","member/1"};
     String[] stateNames = {"possess/1-2","action/2-3","memberIn/1"};
-    String[] queryNames = {"location/1"};
+    String[] queryNames = {"location/1","tim/1","displayName/1","printerName","groupName/1","groupSize/1"};
     String[] reqMap = {"possess-access","action-obey","memberIn-member"};
     //String[] objectNames = {"voucher/2-5","printer/2"};
     String[] sphereNames = {"asphere","bsphere","csphere","dsphere"};
@@ -60,10 +60,11 @@ class objectPool
     
     String[] requestablePredNames()
     {
-        String[] s = {"possess","action","member"};
+        String[] s = extractNames(stateNames);
         String[] q = extractNames(queryNames);
-        String[] o = extractNames(objectNames);
-        return union(s,q,o);
+        /*String[] o = extractNames(objectNames);
+        return union(s,q,o);*/
+        return union(s,q);
     }
     
     String[] globalPredNames()
@@ -125,7 +126,8 @@ class objectPool
             v.addElement(state);
             h.put(request,v);
         }
-        String[] infoNames = union(queryNames,objectNames);
+        //String[] infoNames = union(queryNames,objectNames);
+        String[] infoNames = queryNames;
         int qn = infoNames.length;
         Vector vq = new Vector(0,1);
         for(int i=0;i<qn;i++)
