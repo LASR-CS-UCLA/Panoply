@@ -320,6 +320,8 @@ class RandomizedFunctions
         for(int j=0;j<num;j++)
         {
             int max = r.nextInt(maxEach+1);
+            if(max <= 0)
+                max = 1;
             for(int k=0;k<max;k++)
             {
                 int arity = minArities[j];
