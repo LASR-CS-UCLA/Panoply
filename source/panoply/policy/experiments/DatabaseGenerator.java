@@ -790,8 +790,8 @@ public class DatabaseGenerator
         /* Generate a set of ground predicates corresponding to objects, services, and any
          * information we have knowledge of
          */
-        String[] groundPredicates = rf.randomPredicates(
-                oPool.union(oPool.objectNames,oPool.queryNames),bmax,true);
+        String[] groundPredicates = rf.randomPredicates(oPool.objectNames,bmax,true);
+                //oPool.union(oPool.objectNames,oPool.queryNames),bmax,true);
         int numArgs = 0;
         for(int i=0;i<groundPredicates.length;i++)
         {
@@ -817,6 +817,33 @@ public class DatabaseGenerator
             mapStatePredsSet.put(groundPredicates[i],rand+1);
         }
         
+        /* Generate a set of query predicates
+         */
+        String[] queryPredicates = rf.randomPredicates(oPool.queryNames,bmax,true);
+        int numQArgs = 0;
+        for(int i=0;i<queryPredicates.length;i++)
+        {
+            Compound gpcomp = (Compound) Util.textToTerm(queryPredicates[i]);
+            numQArgs = numQArgs + gpcomp.arity();
+        }
+        
+        /* Generate a unique set of constants corresponding to the arguments of ground predicates
+         */
+        String[] qnames = rf.generateUniqueRandomConstantNames(numQArgs,names);
+        
+        /* Assign these names to the ground predicates generated above.
+         * These can be known to one or both of the negotiators, an assignment
+         * we make randomly.
+         */
+        queryPredicates = assignArguments(queryPredicates,qnames);
+        System.out.println("\nQUERY FACTS:\n------");
+        for(int i=0;i<queryPredicates.length;i++)
+        {
+            System.out.println(queryPredicates[i]);
+            int rand = r.nextInt(2);
+            mapStatePredsSet.put(queryPredicates[i],rand+1);
+        }
+        
         /* Generate predicates that establish relationships between ground predicates
          * Some of the predicates may be arithmetic operations like =,<,>, etc.
          * These can be known to one or both of the negotiators, an assignment
@@ -828,7 +855,8 @@ public class DatabaseGenerator
         {
             if(!characteristicConstants.containsKey(oPool.characteristicNames[i]))
             {
-                String[] cnames = rf.generateUniqueRandomConstantNames(bmax,names);
+                //String[] cnames = rf.generateUniqueRandomConstantNames(bmax,names);
+                String[] cnames = rf.generateUniqueRandomConstantNames(bmax,oPool.union(names,qnames));
                 int cn = cnames.length;
                 Vector v = new Vector(0,1);
                 for(int j=0;j<cn;j++)
@@ -1038,6 +1066,10 @@ public class DatabaseGenerator
             statePredAssocs[i] = bassoc.elementAt(1).toString();
             if(clauseHeadPred.equals("accessInfo"))
             {
+                bodyClause = rf.randomSelection(queryPredicates,1);
+                bodyClause = obfuscate(bodyClause);
+                for(int mb=0;mb<bodyClause.length;mb++)
+                    bodyClause[mb] = modifyVars(bodyClause[mb]);
                 Vector bodyPreds = peng.getTokens(Util.textToTerm(bodyClause[0]));
                 int bpsize = bodyPreds.size();
                 if(bpsize > 0)
@@ -1121,7 +1153,8 @@ public class DatabaseGenerator
                 clauses[i] = clauses[i] + "true";
         }
         // Get the list of possible goals based on the state of each negotiator
-        Vector goals = storePossibleGoals(groundPredicates,stateToGround,groundToCharacteristic,
+        //Vector goals = storePossibleGoals(groundPredicates,stateToGround,groundToCharacteristic,
+        Vector goals = storePossibleGoals(queryPredicates,stateToGround,groundToCharacteristic,
                 mapStatePredsSet,clauseHeads,mapPolicyToNegotiator);
         Vector goals1 = (Vector) goals.elementAt(0);
         Vector goals2 = (Vector) goals.elementAt(1);
@@ -2029,6 +2062,7 @@ public class DatabaseGenerator
                     }
                 }
             }
+            // Below are actually query predicates, and not ground predicates
             for(int i=0;i<gPreds.length;i++)
             {
                 int side = (Integer) mapNeg.get(gPreds[i]);
@@ -2150,7 +2184,7 @@ public class DatabaseGenerator
         try{
             //dg.runTests();
             //dg.runTests(4,4,7,7);
-            dg.runTests(1,1,3,5);
+            dg.runTests(1,1,5,9);
         } catch(IOException ioe) {ioe.printStackTrace();}
     }
 }
