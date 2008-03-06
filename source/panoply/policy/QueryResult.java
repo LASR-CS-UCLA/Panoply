@@ -99,6 +99,10 @@ class QueryResult
 	public String toString()
 	{
 		String s = "";
+        if(count < 0)
+            s = "FALSE";
+        if(count == 0)
+            s = "TRUE";
 		for(int i=0;i<count;i++)
 		{
 			if(s.equals(""))
