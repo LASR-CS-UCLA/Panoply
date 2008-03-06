@@ -102,9 +102,7 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
 	                }
 	                continue;
 	            }
-	            else {
-	            	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(evt, this);
-            	
+	            else {            	
                     if(evt.getTypeVal() == EventType.LOCATION && 
                     		((evt.getSubTypeVal()==EventSubType.UPDATE) || (evt.getSubTypeVal()==EventSubType.REFRESH))) {
                 		// ANALYZER
@@ -195,7 +193,9 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
                         }
                     } else if(evt.getTypeVal() == EventType.CONNECTIVITY && evt.getSubTypeVal() == EventSubType.UPDATE) {
                         //respond to Connectivity Updates
-                        
+
+    	            	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(evt, this);
+    	            	
                         if(!(evt instanceof ConnectivityUpdate)) continue;
                         
                         //we got a SUCCESS, so stop join attempts

@@ -159,12 +159,12 @@ public class Doorman extends EventReceiver implements Runnable {
 						Debug.println("Doorman", Debug.DETAIL,
 								"Event passed up");
 				} else { // DOORMAN
-					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
-							ProtocolID.P_DOORMAN_DOORMAN_REQUEST_PROCESS,
-							evt, this);
 					// events stop
 					// here
 					if (evt.getSubTypeVal() == EventSubType.REQUEST) {
+						if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
+								ProtocolID.P_DOORMAN_DOORMAN_REQUEST_PROCESS,
+								evt, this);
 						if (evt instanceof JoinEvent) {
 							JoinEvent je = (JoinEvent) evt;
 							Network target =  je.getNetwork();
