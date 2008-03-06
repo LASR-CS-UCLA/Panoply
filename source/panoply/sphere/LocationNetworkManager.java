@@ -56,9 +56,11 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
         myThread = new Thread(this,"LocationNetworkManager");
         myThread.start();
         if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+        		ProtocolID.P_LOC_NET_MAN_CREATE,
         		this,		// createdObject
         		sm, 		// creatorObject
-        		sm			// conditionEvent
+        		sm,			// conditionEvent
+        		null		// no param
         		);
     }
     
@@ -110,7 +112,8 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
                 			// lower level causal
                 			// AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(evt);				
                 			// evt.removeObjectStateLayer();		// going up one layer
-                			PanoplyLogger.logPanoplyEventProcessing(evt, this);
+                			PanoplyLogger.logPanoplyEventProcessing(ProtocolID.P_LOC_NET_MAN_REFRESH,
+                					evt, this);
                 		}
                 		
                         String locinfo[] = (String []) evt.attachment;
@@ -152,7 +155,7 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
 								if(locinfo[1] != null && locinfo[1].equals("UCLAWLAN")) 
                                     je.setAuthenticator(new UCLAWLANAuthenticator(sm));
 								
-								sendMyEvent(je, evt);
+								sendMyEvent(ProtocolID.P_LOC_NET_MAN_JOIN_SPHERE, je, evt);
 								//	if(locinfo[1].equals("CSD")) new CSDAuthenticator();
 								joining = false;
 								triggeredRendezvousRescue = false;

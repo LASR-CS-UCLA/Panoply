@@ -248,6 +248,13 @@ public class Sphere extends EventReceiver {
 				Network newnet = new Network(st.nextToken());
 				spheremgr.addMaintainedConnection(newnet);
 				JoinEvent je = new JoinEvent(newnet);
+				if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+						ProtocolID.P_SPHERE_AUTO_JOIN_PARENT,	// protocolID
+						je,										// createdObject
+						sphere, 								// creatorObject
+						null, 									// conditionEvent
+						null									// no extraParameter
+						);
 				sphere.queueEvent(je);
 				if (Debug.on)
 					Debug.println("Sphere",Debug.INFO,"Queued auto-join event for parent");
