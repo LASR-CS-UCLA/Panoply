@@ -5138,6 +5138,22 @@ public class PolicyEngine
             return true;
     }
 
+    /* Return true if the two strings share one or more variables.
+     */
+    public boolean shareVars(String s1, String s2)
+    {
+        if(s1 == null || s1.equals("") || s2 == null || s2.equals(""))
+            return false;
+        String q = "term_variables((" + s1 + "),LISTshareVars)";
+        Query qq = new Query(q);
+        Hashtable h = qq.oneSolution();
+        h.remove("LISTshareVars");
+        if(containsVars(s2,h,null))
+            return true;
+        else
+            return false;
+    }
+    
     /* Return the clause reference number
      */
     public long getClauseRef(String clause)
