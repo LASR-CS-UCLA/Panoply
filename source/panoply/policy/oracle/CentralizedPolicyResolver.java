@@ -866,7 +866,7 @@ public class CentralizedPolicyResolver
                     System.out.println("REQ " + (count++) + ": " + req + "\n");
                     //String req = "action(order,play,VAR),voucher(VAR)";//"voucher(VAR)";
                     //String req = "member('" + sp1 + "')";
-                    //String req = "member";
+                    //String req = "member";String neg1 = sp1;String neg2 = sp2;
                     int dep = cpr.computeNegotiationSteps(req,neg1,neg2);
                     //int dep = cpr.computeNegotiationSteps("member",sp2,sp1);
                     System.out.println("NEG TREE: " + dep);
