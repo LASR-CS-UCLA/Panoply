@@ -294,7 +294,7 @@ class RandomizedFunctions
         return s.toString();
     }
     
-    public String[] randomPredicates(String predNames[], int maxEach, boolean dummyArgs)
+    public String[] randomPredicates(String predNames[], int maxEach, boolean dummyArgs, boolean maximize)
     {
         Random r = new Random();
         r.setSeed(System.currentTimeMillis());
@@ -319,7 +319,11 @@ class RandomizedFunctions
         Vector strings = new Vector(0,1);
         for(int j=0;j<num;j++)
         {
-            int max = r.nextInt(maxEach+1);
+            int max;
+            if(maximize)
+                max = maxEach;
+            else
+                max = r.nextInt(maxEach+1);
             if(max <= 0)
                 max = 1;
             for(int k=0;k<max;k++)

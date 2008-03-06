@@ -285,6 +285,8 @@ public class DatabaseGenerator
                 vassoc.addElement(gpreds[index]);
                 associations.put(spreds[i],vassoc);
             }
+            else
+                associations.put(spreds[i],new Vector(0,1));
         }
         Vector retval = new Vector(2,0);
         retval.addElement(spreds);
@@ -790,7 +792,7 @@ public class DatabaseGenerator
         /* Generate a set of ground predicates corresponding to objects, services, and any
          * information we have knowledge of
          */
-        String[] groundPredicates = rf.randomPredicates(oPool.objectNames,bmax,true);
+        String[] groundPredicates = rf.randomPredicates(oPool.objectNames,bmax,true,false);
                 //oPool.union(oPool.objectNames,oPool.queryNames),bmax,true);
         int numArgs = 0;
         for(int i=0;i<groundPredicates.length;i++)
@@ -819,7 +821,7 @@ public class DatabaseGenerator
         
         /* Generate a set of query predicates
          */
-        String[] queryPredicates = rf.randomPredicates(oPool.queryNames,bmax,true);
+        String[] queryPredicates = rf.randomPredicates(oPool.queryNames,bmax,true,false);
         int numQArgs = 0;
         for(int i=0;i<queryPredicates.length;i++)
         {
@@ -849,7 +851,7 @@ public class DatabaseGenerator
          * These can be known to one or both of the negotiators, an assignment
          * we make randomly.
          */
-        String[] characteristicPredicates = rf.randomPredicates(oPool.characteristicNames,bmax,true);
+        String[] characteristicPredicates = rf.randomPredicates(oPool.characteristicNames,bmax,true,false);
         Hashtable characteristicConstants = oPool.chcMap();
         for(int i=0;i<oPool.characteristicNames.length;i++)
         {
@@ -880,7 +882,7 @@ public class DatabaseGenerator
          * the entity (sphere) and are specific to that entity as compared to the predicates
          * generated above, which indicate properties of resources and services.
          */
-        String[] statePredicates = rf.randomPredicates(oPool.stateNames,bmax,true);
+        String[] statePredicates = rf.randomPredicates(oPool.stateNames,bmax,true,true);
         Hashtable stateConstants = oPool.stcMap();
         Vector stPredsAssoc = associateState(statePredicates,groundPredicates,stateConstants);
         statePredicates = (String[]) stPredsAssoc.elementAt(0);
@@ -987,7 +989,7 @@ public class DatabaseGenerator
         /* Generate rules: */
         /* First, generate heads of clauses drawn from request names with just variables as arguments.
          */
-        String[] clauseHeads = rf.randomPredicates(oPool.requestNames,numRules/oPool.requestNames.length,true);
+        String[] clauseHeads = rf.randomPredicates(oPool.requestNames,numRules/oPool.requestNames.length,true,false);
         Hashtable reqMap = oPool.RequestToStateAndQueryMap();
         clauseHeads = assignClauseHeadArguments(clauseHeads,reqMap,stateConstants);
         /* Remember the argument variable names for use in the predicates in the body.
@@ -1059,7 +1061,7 @@ public class DatabaseGenerator
                 statePredAssocs[i] = groundToState.get(bodyClause[0]).toString();
                 mapPolicyToNegotiator[i] = mapStatePredsSet.get(statePredAssocs[i]);
             }
-            else
+            else    // This policy (clause) is going to fail as there are no matching state predicates
                 statePredAssocs[i] = requestToState(statePredAssocs[i]);
             Vector bassoc = obfuscateAndAssociateCharacteristics(bodyClause,groundToCharacteristic,statePredAssocs[i]);
             bodyClause = (String[]) bassoc.elementAt(0);
@@ -1510,7 +1512,7 @@ public class DatabaseGenerator
                     }
                 }
             }
-            else
+            else if(currDepthCount[start] < 0)
                 currDepthCount[start] = 0;
         }
         if(goals2.size() > 0)
@@ -1610,7 +1612,7 @@ public class DatabaseGenerator
                     }
                 }
             }
-            else
+            else if(currDepthCount[start] < 0)
                 currDepthCount[start] = 0;
         }
 
