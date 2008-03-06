@@ -18,7 +18,7 @@ class objectPool
     String[] globalNames = {"sphere/1","localSphereID/1","negotiator/2"};
     String[] requestNames = {"accessInfo/2","obey/2","access/2-3","member/1"};
     String[] stateNames = {"possess/1-2","action/2-3","memberIn/1"};
-    String[] queryNames = {"location/1","tim/1","displayName/1","printerName","groupName/1","groupSize/1"};
+    String[] queryNames = {"location/1","tim/1","displayName/1","printerName/1","groupName/1","groupSize/1"};
     String[] reqMap = {"possess-access","action-obey","memberIn-member"};
     //String[] objectNames = {"voucher/2-5","printer/2"};
     String[] sphereNames = {"asphere","bsphere","csphere","dsphere"};
