@@ -5761,9 +5761,24 @@ public class PolicyEngine
             {
                 Object o = ht[i].get(b);
                 String ref = ht[i].get(r).toString();
+                Object oid = policyMap.get(Long.parseLong(ref));
                 o = replaceOldVarsAfterSubst(o.toString(),ht[i],b);
                 if(o.equals("true"))
                 {   // Leaf node
+                    if(oid != null)
+                    {
+                        String soid = oid.toString();
+                        String phead = getPredName(head);
+                        if(!(requestable(head,"") || phead.equals("access") || phead.equals("obey")
+                                || phead.equals("accessInfo")))
+                        {   // Not a state or request predicate
+                            if(!soid.equals(exID))
+                            {
+                                retval.set(0,-1);
+                                return retval;
+                            }
+                        }
+                    }
                     retval.set(0,1);
                     path.addElement(ref + Constants.DELIM + head + " :- true");
                     path.addElement(new Vector(0,1));
@@ -5779,7 +5794,6 @@ public class PolicyEngine
                 // Only clauses that satisfy the current solution binding will be examined further
                 int maxComponentDepth;
                 Vector childTree;
-                Object oid = policyMap.get(Long.parseLong(ref));
                 String examinerID = exID;
                 if(oid != null)
                     examinerID = oid.toString();
