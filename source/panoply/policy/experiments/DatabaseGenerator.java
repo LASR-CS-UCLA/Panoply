@@ -1802,21 +1802,24 @@ public class DatabaseGenerator
         System.out.println("\nMAX RULE DEPTH = " + maxRuleDepth + "\n");
         fw1.close();
         fw2.close();
-        cpr.importPolicies(negotiator1,negotiator2,outputFile1);
-        cpr.importPolicies(negotiator2,negotiator1,outputFile2);
-        for(int i=0;i<clauseHeads.length;i++)
-        {
-            if(currDepthCount[i] <= 0)
-            {   // Run Prolog query to see if it is satisfiable
-                System.out.println(i + " : " + clauseHeads[i] + ": " + peng.queryResult("",clauseHeads[i]));
-            }
-        }
-        testGoals();
+        testGoals(clauseHeads,currDepthCount);
     }
     
-    void testGoals()
+    void testGoals(String clauseHeads[], int currDepthCount[])
     throws FileNotFoundException, IOException
     {
+        cpr.importPolicies(negotiator1,negotiator2,outputFile1);
+        cpr.importPolicies(negotiator2,negotiator1,outputFile2);
+        if(clauseHeads != null)
+        {
+            for(int i=0;i<clauseHeads.length;i++)
+            {
+                if(currDepthCount[i] <= 0)
+                {   // Run Prolog query to see if it is satisfiable
+                    System.out.println(i + " : " + clauseHeads[i] + ": " + peng.queryResult("",clauseHeads[i]));
+                }
+            }
+        }
         System.out.println("\nTESTING GOALS through CPR:\n----------------------------");
         File f1 = new File(outputFile1);
         String dir1 = f1.getParent();
