@@ -237,3 +237,13 @@ Meeting Feb 04-2008:
 Meeting Feb 11-2008:
 	change UI into Internal Frame instead of around-frame
 	(resizable sub windows for easy navigation)
+	
+Meeting Mar 03-2008:
+	Can result in previous analyzing help for second? For example:multiple bugs, 1 bugs fixed on
+		previous phase help second bug on second analyzing phase?
+	Our framework: allow parameters and binding of parameter:
+		Multiple instance of event with different parameter for different situation
+			for ex:
+				e(T1; p1=foo) & e(T2) ---> e(T3)
+				e(T1; p1=bar) & e(T3) ---> e(T4)
+	

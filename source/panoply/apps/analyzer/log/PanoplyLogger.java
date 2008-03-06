@@ -486,43 +486,43 @@ public class PanoplyLogger {
 	 */
 	static public PanoplyAnalyzerEvent logPanoplyEventProcessed(
 			AnalyzerEventInterface analyzerEventInterface, Object processor) {
-		return logPanoplyEventProcessed(analyzerEventInterface, // event
-																// interface
-				null, // unknown sender
-				processor, // receiver of the event
-				null // unknown condition event
+		return logPanoplyEventProcessed(
+				null,						// no protocol id
+				analyzerEventInterface, 	// event interface
+				null, 						// unknown sender
+				processor, 					// receiver of the event
+				null, 						// unknown condition event
+				null						// no param
 		);
 	}
 
 	/**
 	 * Log "an event is processed" Thread safe
 	 * 
-	 * @param analyzerEventInterface
-	 *            the event to be logged
-	 * @param sender:
-	 *            who sent this event
-	 * @param processor:
-	 *            who processing this event
-	 * @param conditionEvent:
-	 *            the event that triggered analyzerEventInterface (null if not
-	 *            known)
+	 * @param protocolID:					ID of the protocol
+	 * @param analyzerEventInterface:		the event to be logged
+	 * @param sender:						who sent this event
+	 * @param processor:		            who processing this event
+	 * @param conditionEvent:	            the event that triggered analyzerEventInterface 
+	 * 										(null if not known)
+	 * @param extraParameter:				additional parameters
 	 */
 	static public PanoplyAnalyzerEvent logPanoplyEventProcessed(
+			String protocolID,
 			AnalyzerEventInterface analyzerEventInterface, Object sender,
-			Object processor, AnalyzerObject conditionEvent // the condition
-															// event that
-															// triggered
-															// analyzerEventInterface
-	) {
+			Object processor, 
+			AnalyzerObject conditionEvent,
+			AnalyzerEventParameter extraParameter
+			) {
 		return logPanoplyEvent(
-				null,	// protocolID
+				protocolID,	// protocolID
 				analyzerEventInterface, // event interface
 				null, 	// unknown creator
 				sender, // sender
 				processor, // receiver of the event
 				AnalyzerEvent.EVENTSTATUS_PROCESSED, 
 				conditionEvent,
-				null
+				extraParameter
 		);
 	}
 
@@ -801,6 +801,14 @@ public class PanoplyLogger {
 		return logPanoplyObjectCreated(null, createdObject, creatorObject, conditionEvent, null);
 	}
 	
+	/**
+	 * @param protocolID:			the protocol ID
+	 * @param createdObject:		
+	 * @param creatorObject
+	 * @param conditionEvent
+	 * @param extraParameter
+	 * @return
+	 */
 	static public PanoplyAnalyzerEvent logPanoplyObjectCreated(
 			String protocolID,
 			Object createdObject, 

@@ -93,7 +93,7 @@ public class JoinManager extends DefaultStatelessAnalyzerObject{
 		if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"JoinThread - trying to connect");
 		PanoplyAnalyzerEvent anaEvent  = null; 
 		if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventProcessing(
-				null,			// protocolID
+				ProtocolID.P_JOINMAN_SOCK_CONNECT_PROCESSING,			// protocolID
 				PanoplyAnalyzerEventTypes.PANOPLY_DOORMAN_JOIN_MANAGER_SOCKET_CONNECT, // analyzerEventInterface				
 				this, 			// sender
 				sh, 			// processor
@@ -112,10 +112,12 @@ public class JoinManager extends DefaultStatelessAnalyzerObject{
         } 
 				
 		if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventProcessed(
+				ProtocolID.P_JOINMAN_SOCK_CONNECT_PROCESSED,
 				PanoplyAnalyzerEventTypes.PANOPLY_DOORMAN_JOIN_MANAGER_SOCKET_CONNECT,	// analyzerEventInterface
 				this, 			// sender
 				sh, 			// processor
-				anaEvent		// conditionEvent
+				anaEvent,		// conditionEvent
+				null			// no param
 				);
 		
 		if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"JoinThread: connected to " + sh.getExternal());
@@ -128,7 +130,9 @@ public class JoinManager extends DefaultStatelessAnalyzerObject{
         oos = new ObjectOutputStream(sock.getOutputStream());
 		if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"JoinThread: Got streams for " + sh.getExternal());
         try {
-        		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(je_query, this, oos, anaEvent);
+        		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
+        				ProtocolID.P_JOINMAN_DOORMAN_UNDEFINE_SEND,
+        				je_query, this, oos, anaEvent);
                 oos.writeObject(je_query);
 				if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"JoinThread: Wrote object out, attempting to read from " + sh.getExternal());        
                 je_resp = (JoinEvent) ois.readObject();

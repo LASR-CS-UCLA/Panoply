@@ -227,10 +227,12 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface, Anal
 			}
 			
 			if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventProcessed(
+					null,
 					PanoplyAnalyzerEventTypes.PANOPLY_WIFI_MEASUREMENT, // analyzerEventInterface
 					wfs, 		// sender
 					this, 		// processor
-					anaEvent	// conditionEvent
+					anaEvent,	// conditionEvent
+					null		// no param
 					);				
 
 	

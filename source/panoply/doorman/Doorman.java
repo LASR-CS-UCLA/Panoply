@@ -146,9 +146,7 @@ public class Doorman extends EventReceiver implements Runnable {
 					continue;
 				}
 				continue;
-			} else {
-				if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(evt, this);
-				
+			} else {				
 				if (Debug.on)
 					Debug.println("Doorman", Debug.DETAIL, "Processing event "
 							+ evt.getType() + "," + evt.getSubType());
@@ -161,6 +159,9 @@ public class Doorman extends EventReceiver implements Runnable {
 						Debug.println("Doorman", Debug.DETAIL,
 								"Event passed up");
 				} else { // DOORMAN
+					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
+							ProtocolID.P_DOORMAN_DOORMAN_REQUEST_PROCESS,
+							evt, this);
 					// events stop
 					// here
 					if (evt.getSubTypeVal() == EventSubType.REQUEST) {
@@ -349,10 +350,12 @@ public class Doorman extends EventReceiver implements Runnable {
 												wf.setChan(2);
 												
 												if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessed(
+														null,
 														PanoplyAnalyzerEventTypes.PANOPLY_WIFI_SETUP_PANOPLY,	// analyzerEventInterface
 														this, 			// sender
 														wf,				// processor
-														je				// condition causer
+														je,				// condition causer
+														null			// no param
 														);
 												
 												discmgr.unpause(DiscoveryControl.PHY);
@@ -384,10 +387,12 @@ public class Doorman extends EventReceiver implements Runnable {
 											
 											
 											if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessed(
+													null,		// no protocol ID
 													PanoplyAnalyzerEventTypes.PANOPLY_DHCP_SUCCEED,	// analyzerEventInterface
 													this, 		// sender
 													this, 		// processor
-													je			// conditionEvent
+													je,			// conditionEvent
+													null		// no param
 													);
 										} 
 										else { //no DHCP, we're going Link Local
@@ -450,13 +455,22 @@ public class Doorman extends EventReceiver implements Runnable {
 																			// the
 																			// join
 																			// attempt
-							JoinThread jt = new JoinThread(joinmgr,
-									new SphereHandle(je.getNetwork()));
+							SphereHandle sh = new SphereHandle(je.getNetwork()); 
+							if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+									ProtocolID.P_SPHERE_HANDLE_CREATE,	// protocolID
+									sh, 								// createdObject
+									this, 								// creatorObject
+									je, 								// conditionEvent
+									null								// no Parameter
+									);
+							JoinThread jt = new JoinThread(joinmgr, sh);
 							new Thread(jt,"JoinThread " + je.getNetwork().getGateway().getHostAddress()).start();
-							if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(jt, this, je);
+							if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+									ProtocolID.P_DOORMAN_JOINTHREAD_CREATE,
+									jt, this, je, null);
 							
 							continue;
-						}
+						}	// (if evt instance of JoinEvent)
 						continue;
 					} else if (evt.getSubTypeVal() == EventSubType.DISCOVERY) {
 						if (evt instanceof DiscoveryControl) {
@@ -511,9 +525,9 @@ public class Doorman extends EventReceiver implements Runnable {
 					}
 					continue; // DOORMAN events stop at DOORMAN, do not
 					// propagate
-				}
-			}
-		}
+				}	// DOORMAN event
+			}	// else: evt!=null
+		}	// while
 	}
 
 	public void discoveredSphere(SphereHandle handle) {

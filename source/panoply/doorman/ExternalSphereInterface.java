@@ -258,10 +258,12 @@ public class ExternalSphereInterface extends DefaultStatelessAnalyzerObject impl
 		((SSLServerSocket) ss).setNeedClientAuth(true);
         
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessed(
+				null,
 				PanoplyAnalyzerEventTypes.PANOPLY_ESI_SSL_INITIALIZED,	// analyzerEventInterface
 				this,						// sender
 				this,						// processor
-				null						// unknown condition
+				null,						// unknown condition
+				null						// no param
 				);
 	}
 

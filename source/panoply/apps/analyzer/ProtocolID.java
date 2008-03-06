@@ -9,7 +9,11 @@ public class ProtocolID {
 	public static String P_COMPONENT_START_CREATE = "1204666607037";
 	public static String P_COMPONENT_START_PROCESS = "1204665127318";
 	
+	public static String P_DB_CREATE = "1204765761490";
+	
 	public static String P_DOORMAN_CREATE = "1204681566651";
+	public static String P_DOORMAN_JOINTHREAD_CREATE = "1204761881087";
+	public static String P_DOORMAN_DOORMAN_REQUEST_PROCESS = "1204763416589";
 	
 	public static String P_CONNECT_DOORMAN_UNDEFINE_RECV = "1204674356372";
 	public static String P_CONNECT_DOORMAN_UNDEFINE_SEND = "1204675760915";
@@ -27,9 +31,23 @@ public class ProtocolID {
 	public static String P_ISI_SOCK_LISTENER_CREATE = "1204676447050";
 	
 	public static String P_JOINMAN_DOORMAN_UNDEFINE_RECV = "1204679793175";
+	public static String P_JOINMAN_DOORMAN_UNDEFINE_SEND = "1204751377196";
+	public static String P_JOINMAN_SOCK_CONNECT_PROCESSED = "1204758476905";
+	public static String P_JOINMAN_SOCK_CONNECT_PROCESSING = "1204759178311";
+	
+	public static String P_JOINTHREAD_PROCESS = "1204759623514";
+	
+	public static String P_LOC_NET_MAN_CREATE = "1204765202419";
+	public static String P_LOC_NET_MAN_JOIN_SPHERE = "1204764655755";
+	public static String P_LOC_NET_MAN_REFRESH = "1204764989114";
 
 	public static String P_REL_MANAGER_CREATE = "1204679269621";
+	
+	public static String P_SEMAN_LOC_MAP_REFRESH = "1204765524318";
+	
+	public static String P_SPHERE_AUTO_JOIN_PARENT = "1204764133535";
 	public static String P_SPHERE_CREATE = "1204667416381";
+	public static String P_SPHERE_HANDLE_CREATE = "1204760362558";
 	public static String P_SPHERE_MANAGER_CREATE = "1204667040465";
 	
 	public static String SP_AUDIO_CACHING_THREAD_CREATED = "1195510583942";  

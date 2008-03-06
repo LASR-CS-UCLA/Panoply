@@ -57,7 +57,13 @@ public class Database extends DefaultStatelessAnalyzerObject {
 						  "you must enable them with java -ea");
 			System.exit(-1);
 		}
-		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+				ProtocolID.P_DB_CREATE,		// protocolID
+				this, 						// createdObject
+				null, 						// creatorObject
+				null, 						// conditionEvent
+				null						// no extraParameter
+				);
 
 		locSSIDs = new HashMap<String, String>();
 		locGWs = new HashMap<String, String>();
