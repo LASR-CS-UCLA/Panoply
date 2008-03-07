@@ -46,6 +46,20 @@ public class ProtocolProject {
 	public Transition findTransitionByProtocolID(String protocolID){
 		return transitionMap.get(protocolID);
 	}
+	
+	public Vector<Transition> findTransition(PlainParameterList paramlst){
+		PlainParameterList newlst = new PlainParameterList();
+		for (int i=0; i<paramlst.size(); i++){
+			PlainParameter param = paramlst.get(i);
+			if ((param.value!=null) && (!param.value.isEmpty())) newlst.add(param);
+		}
+		Vector<Transition> results = new Vector<Transition>();
+		for (int i=0; i<transitionVector.size(); i++){
+			Transition transition = transitionVector.get(i);
+			if (ProtocolHelper.contain(transition, newlst)) results.add(transition);
+		}
+		return results;
+	}
 
     public void buildTransitionMapAndVector(Vector<StateMachine> statemachinevector){
     	transitionMap.clear();

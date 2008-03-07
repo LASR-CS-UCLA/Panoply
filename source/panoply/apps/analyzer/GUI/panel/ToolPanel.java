@@ -21,7 +21,7 @@ public class ToolPanel extends JPanel implements ActionListener{
 	JComboBox postCondComboBox = null;
 	JComboBox sortComboBox = null;
 	JButton resetButton = null;
-	JButton searchButton = null;
+	// JButton searchButton = null;
 	JButton whyNotButton = null;
 	JButton dropEventButton = null;
 	JButton undropEventButton = null;
@@ -106,6 +106,7 @@ public class ToolPanel extends JPanel implements ActionListener{
 		resetButton.setBounds(secondX, secondY, buttonW, buttonH);
 		add(resetButton);
 		
+		/*
 		searchButton = new JButton("Search");
 		searchButton.setActionCommand(SEARCH_EVENT_CMD);
 		searchButton.setVerticalTextPosition(AbstractButton.BOTTOM);
@@ -116,6 +117,7 @@ public class ToolPanel extends JPanel implements ActionListener{
 				resetButton.getY() + resetButton.getHeight() + spaceBetweenLine, 
 				buttonW, buttonH);
 		add(searchButton);
+		*/
 		
 		whyNotButton = new JButton("WhyNot");
 		whyNotButton.setActionCommand(WHY_NOT_EVENT_CMD);
@@ -124,7 +126,7 @@ public class ToolPanel extends JPanel implements ActionListener{
 		whyNotButton.addActionListener(this);
 		whyNotButton.setToolTipText("Click to find why event not occurs");
 		whyNotButton.setBounds(secondX,
-				searchButton.getY() + searchButton.getHeight() + spaceBetweenLine, 
+				resetButton.getY() + resetButton.getHeight() + spaceBetweenLine, 
 				buttonW, buttonH);
 		add(whyNotButton);
 		
@@ -206,6 +208,15 @@ public class ToolPanel extends JPanel implements ActionListener{
 		sortComboBox.setSelectedIndex(AnalyzerEventMask.SORT_OPTION_DES);
 	}
 	
+	public void searchEvent(){
+		eventMask.setMaskDataComponent(inputEventDetailPanel.getEventUIComponent().createDataComponent());	
+		parentDialog.searchEvent(eventMask, sortComboBox.getSelectedIndex());		
+	}
+	
+	public void searchTransition(){	
+		parentDialog.searchTransition(inputEventDetailPanel.getEventUIComponent().getAllLeafComponentsFromUI());		
+	}
+	
 	public InputEventDetailPanel getInputEventDetailPanel(){
 		return inputEventDetailPanel;
 	}
@@ -225,9 +236,6 @@ public class ToolPanel extends JPanel implements ActionListener{
 			eventMask.setIncludePreCond(preCondComboBox.getSelectedIndex());
 		} else if (RESET_EVENT_CMD.equals(e.getActionCommand())){
 			reset();
-		} else if (SEARCH_EVENT_CMD.equals(e.getActionCommand())){
-			eventMask.setMaskDataComponent(inputEventDetailPanel.getEventUIComponent().createDataComponent());	
-			parentDialog.searchEvent(eventMask, sortComboBox.getSelectedIndex());
 		} else if (WHY_NOT_EVENT_CMD.equals(e.getActionCommand())){			
 			eventMask.setMaskDataComponent(inputEventDetailPanel.getEventUIComponent().createDataComponent());
 			parentDialog.whyNotEvent(eventMask);

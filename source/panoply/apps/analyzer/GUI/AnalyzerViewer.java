@@ -1,6 +1,7 @@
 package panoply.apps.analyzer.GUI;
 
 import java.awt.Component;
+import java.awt.Cursor;
 import java.awt.Dimension;
 import java.beans.PropertyVetoException;
 import java.io.*;
@@ -20,6 +21,7 @@ import analyzer.log.io.*;
 import analyzer.log.processor.*;
 import analyzer.log.StackTraceWrapper;
 import analyzer.object.AnalyzerPreConditionWrapperObject;
+import analyzer.protocoldef.PlainParameterList;
 import analyzer.protocoldef.ProtocolProject;
 import analyzer.protocoldef.UICommand;
 import analyzer.protocoldef.XMIImporter;
@@ -371,6 +373,16 @@ public class AnalyzerViewer extends JFrame {
 		addUserInternalFrame(eventListInternalFrame);
 	}
 	
+	public void searchTransition(PlainParameterList paramlst){		
+		Vector<Transition> transitionlist = protocolProject.findTransition(paramlst);
+		// infoTabbedPane.displayAllTransitions(alltransitionlist);
+		TransitionTreeInternalFrame transitionTreeInternalFrame = 
+			new TransitionTreeInternalFrame(transitionlist,
+					eventSelectionListener);
+		transitionTreeInternalFrame.setLocation(firstX, firstY);
+		addUserInternalFrame(transitionTreeInternalFrame);		
+	}
+	
 	public void whyNotEvent(AnalyzerEventMask eventmask){
 		eventmask.getMaskDataComponent().print();
 		Vector<Transition> transitionlst = protocolProject.getTransitionList();
@@ -538,6 +550,10 @@ public class AnalyzerViewer extends JFrame {
 		// specFileDialog.setCurrentDirectory(logDirFile);
 		int returnVal = specFileDialog.showOpenDialog(this);
 		if (returnVal == specFileDialog.APPROVE_OPTION) {
+			// set busy cursor
+			Cursor oldCursor = getCursor();		
+			setCursor(new Cursor(Cursor.WAIT_CURSOR));	// somehow the fist setcursor never work, so need second one
+			repaint();
 			// System.out.println(specFileDialog.getSelectedFile());
 			protocolProject = xmiImporter.read(specFileDialog.getSelectedFile().toURI().toString());
 			Vector<AnalyzerEvent> matchedEventList = logProcessor.scanProtocolModel(protocolProject);
@@ -548,6 +564,9 @@ public class AnalyzerViewer extends JFrame {
 						eventSelectionListener);
 			eventListInternalFrame.setLocation(firstX, firstY);
 			addUserInternalFrame(eventListInternalFrame);
+			
+			// normal cursor
+			setCursor(oldCursor);					
 		}
 	}
 	

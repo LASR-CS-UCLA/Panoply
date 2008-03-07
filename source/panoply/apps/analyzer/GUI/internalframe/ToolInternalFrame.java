@@ -29,6 +29,9 @@ public class ToolInternalFrame extends JInternalFrame{
 	AnalyzerViewer parentDialog;
 	// UI components
 	JMenuBar menuBar;
+	JMenu searchMenu;
+	JMenuItem searchAnaEventMI;
+	JMenuItem searchDefEventMI;
 	JMenu argoMenu;
 	JMenuItem overrideDefEventMI;
 	ActionListener menubaractionlistener;
@@ -59,6 +62,19 @@ public class ToolInternalFrame extends JInternalFrame{
 		        "Override a Protocol Event in Argo with current info");
 		overrideDefEventMI.addActionListener(menubaractionlistener);
 		argoMenu.add(overrideDefEventMI);
+		
+		searchMenu = new JMenu("Search");
+		menuBar.add(searchMenu);
+		
+		searchAnaEventMI = new JMenuItem("Search E-Event");
+		searchAnaEventMI.getAccessibleContext().setAccessibleDescription("Search Execution Event");
+		searchAnaEventMI.addActionListener(menubaractionlistener);
+		searchMenu.add(searchAnaEventMI);
+		
+		searchDefEventMI = new JMenuItem("Search P-Event");
+		searchDefEventMI.getAccessibleContext().setAccessibleDescription("Search Protocol Event");
+		searchDefEventMI.addActionListener(menubaractionlistener);
+		searchMenu.add(searchDefEventMI);
 		
 		setJMenuBar(menuBar);		// put setJMenuBar after finishing setting up all the menuitem
 		
@@ -102,7 +118,8 @@ public class ToolInternalFrame extends JInternalFrame{
 			
 			if (e.getSource()==overrideDefEventMI){
 				commandToArgoOverrideDefEvent();
-			} 
+			} else if (e.getSource()==searchAnaEventMI) toolPanel.searchEvent();
+			else if (e.getSource()==searchDefEventMI) toolPanel.searchTransition();
 				
 			// normal cursor
 			setCursor(oldCursor);			

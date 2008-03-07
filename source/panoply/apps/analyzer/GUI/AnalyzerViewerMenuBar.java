@@ -131,6 +131,7 @@ public class AnalyzerViewerMenuBar extends JMenuBar{
 			if (e.getSource()==importLogFileMenuItem){
 				parentDialog.importLog();
 			} else if (e.getSource()==loadProtocolMenuItem){
+				setCursor(oldCursor);	
 				parentDialog.loadSpecFile();				
 			} else if (e.getSource()==switchToArgoMenuItem){
 				UICommand uicmd = new UICommand(UICommand.APP_TO_FRONT, null);
@@ -138,19 +139,18 @@ public class AnalyzerViewerMenuBar extends JMenuBar{
 			} else if (e.getSource()==traceAllMenuItem){	
 				parentDialog.traceAllEvent();
 				enableTraceAllMenuItem(false);				
-			}
-			
-			JInternalFrame internalframe = internalFrameForMenuItem.get(e.getSource());
-			if (internalframe!=null){
-				internalframe.moveToFront();
-				try {
-					internalframe.setSelected(true);
-				} catch (PropertyVetoException e1) {
-					// TODO Auto-generated catch block
-					e1.printStackTrace();
+			} else {				
+				JInternalFrame internalframe = internalFrameForMenuItem.get(e.getSource());
+				if (internalframe!=null){
+					internalframe.moveToFront();
+					try {
+						internalframe.setSelected(true);
+					} catch (PropertyVetoException e1) {
+						// TODO Auto-generated catch block
+						e1.printStackTrace();
+					}
 				}
 			}
-			
 			// normal cursor
 			setCursor(oldCursor);			
 		}

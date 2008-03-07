@@ -49,19 +49,40 @@ public class ProtocolHelper {
      * @param paramValue
      * @return:	true if the transition contains the param, and its value matches paramValue
      */
-    /*
-    public static boolean transitionMatchParam(Transition transition,
-    		String paramName, String paramValue){
-    	DefAnalyzerEvent defanaevt = getDefAnalyzerEvent(transition);
+    /**
+     * Check if a DefAnalyzerEvent contains a parameter with a value
+     * 
+     * @param defanaevt:		
+     * @param paramName
+     * @param paramValue:	if null, then the parameter in the DefAnalyzerEvent has to be null/empty also
+     * @return:				true if contains
+     */
+    public static boolean contain(DefAnalyzerEvent defanaevt, String paramName, String paramValue){
     	if (defanaevt==null) return false;
 
 		Parameter param = getParameter(defanaevt, paramName);
 		if (param==null) return false;
 		
 		String paramval = param.getDefaultValue().getBody();
-		return (paramValue.equals(paramval));
+		if (paramValue==null) return ((paramval==null) || (paramval.isEmpty()));
+		else return (paramValue.equals(paramval));
     }
-    */
+
+    public static boolean contain(DefAnalyzerEvent defanaevt, PlainParameterList paramlst){
+    	if (defanaevt==null) return false;
+    	for (int i=0; i<paramlst.size(); i++){
+    		PlainParameter param = paramlst.get(i);
+    		if (!contain(defanaevt, param.getName(), param.getValue())) return false;
+    	}
+    	return true;
+    }
+
+    public static boolean contain(Transition transition, PlainParameterList paramlst){
+    	if (transition==null) return false;
+    	DefAnalyzerEvent defanaevt = ProtocolHelper.getDefAnalyzerEvent(transition);
+    	return contain(defanaevt, paramlst);
+    }
+    
     
     /**
      * Check if this transition is fake.  A transition is fake when it is used
