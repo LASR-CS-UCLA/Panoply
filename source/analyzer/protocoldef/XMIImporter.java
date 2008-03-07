@@ -18,7 +18,6 @@ import org.omg.uml.modelmanagement.Model;
 
 import org.omg.uml.behavioralelements.statemachines.*;
 
-import panoply.apps.analyzer.protocoldef.ProtocolProject;
 
 import analyzer.event.AnalyzerEvent;
 
@@ -146,6 +145,13 @@ public class XMIImporter {
 	    try {
 	    	Collection xmiModelCollection =
 	            XMIreader.read(fileURI, umlPackage);
+
+			Iterator iterator =  xmiModelCollection.iterator();
+			while (iterator.hasNext()) {
+				Model model = (Model) iterator.next();
+				System.out.println(model.getName() + " - " + model.getOwnedElement());
+			}
+			
 	    	if (xmiModelCollection!=null) return new ProtocolProject(this, xmiModelCollection);
 	    } catch (javax.jmi.xmi.MalformedXMIException e) {
 	    	e.printStackTrace();
@@ -217,76 +223,19 @@ public class XMIImporter {
 	    
 		return null;
     }
-    
-    public static void printStateMachine(StateMachine stateMachine){
-		System.out.println("Name = " + stateMachine.getName());
-		Collection transitions = stateMachine.getTransitions();
-		Iterator iterator = transitions.iterator();
-		while (iterator.hasNext()) {
-			Transition transition = (Transition) iterator.next();
-			printTransition(transition);
-		}
+
+    /**
+     * @return Top level MOF extent.
+     */
+    public ModelPackage getModelPackage() {
+        return mofExtent;
     }
     
-    public static void printTransition(Transition transition){
-		System.out.println("Transition Name = " + transition.getName());
-		System.out.print("Source: ");
-		printStateVertex(transition.getSource());
-		System.out.print("Target: ");
-		printStateVertex(transition.getTarget());
-		printTrigger(transition.getTrigger());
-    }
-    
-    public static void printStateVertex(StateVertex stateVertex){
-    	if (stateVertex instanceof SimpleState){
-    		SimpleState simple = (SimpleState) stateVertex;
-    	} else if (stateVertex instanceof Pseudostate) {
-    		Pseudostate pseudostate = (Pseudostate) stateVertex;
-    	}
-		System.out.print(stateVertex.getName() + " - ");
-		System.out.print(stateVertex.getIncoming().size() + " incoming - ");
-		System.out.println(stateVertex.getOutgoing().size() + " outcoming");
-    }
-    
-    public static void printTrigger(Object trigger){
-    	if (trigger instanceof DefAnalyzerEvent){
-    		printAnalyzerEvent((DefAnalyzerEvent) trigger);
-    	} else {
-    		System.out.println("Unrecognized trigger! " + trigger);
-    	}
-    }
-    
-    public static void printAnalyzerEvent(DefAnalyzerEvent anaevent){
-    	System.out.println("Event = " + anaevent.getName());
-    	Iterator iterator = anaevent.getParameter().iterator();
-    	while (iterator.hasNext()) {
-    		Parameter param = (Parameter) iterator.next();
-    		printParameter(param);
-    	}
-    }
-    
-    public static void printParameter(Parameter param){
-    	if (param.getDefaultValue()!=null){
-	    	System.out.println("Param = " + param.getName());
-	    	printDefaultValue(param.getDefaultValue());
-	    	System.out.println("Kind = " + param.getKind());
-	    	printType(param.getType());
-    	}
-    }
-    
-    public static void printType(Classifier typ){
-    	System.out.println("Type = " + typ.getName());
-    }
-    
-    public static void printDefaultValue(Expression exp){
-    	if (exp!=null) System.out.println("Default = " + exp.getBody());
-    }
-    
-    public static void printCollection(Collection col){
-    	Iterator iterator = col.iterator();
-    	while (iterator.hasNext()) {
-    		System.out.println(iterator.next());
-    	}
+    /**
+     * @return Returns the root UML Factory package for user model.
+     */
+    public RefPackage getUmlPackage() {
+        return umlPackage;
     }
     
     /**
@@ -295,6 +244,7 @@ public class XMIImporter {
      * @param stateMachineList: collection of state machines
      * @return				: all transitions
      */
+    /*
     public static Collection<Transition> getAllTransitions(Collection<StateMachine> stateMachineList){
     	if (stateMachineList==null) return null;
     	Vector<Transition> transList = new Vector<Transition>();
@@ -306,129 +256,16 @@ public class XMIImporter {
 		if (transList.size()==0) return null;
 		return transList;
     }
+    */
     
-    /**
-     * Check if a transition contains a param with a specified value
-     * 
-     * @param transition	: the transition to check
-     * @param paramName		 
-     * @param paramValue
-     * @return:	true if the transition contains the param, and its value matches paramValue
-     */
-    public static boolean transitionMatchParam(Transition transition,
-    		String paramName, String paramValue){
-    	DefAnalyzerEvent defanaevt = XMIImporter.getDefAnalyzerEvent(transition);
-    	if (defanaevt==null) return false;
-
-		Parameter param = getParameter(defanaevt, paramName);
-		if (param==null) return false;
-		
-		String paramval = param.getDefaultValue().getBody();
-		return (paramValue.equals(paramval));
-    }
-    
+    /*
     public static boolean isSourceTransition(Transition transition){
     	StateVertex sourceVertex = transition.getSource();
     	Collection incomingTransitions = sourceVertex.getIncoming();
     	if ((incomingTransitions==null) || (incomingTransitions.size()==0)) return true;
     	else return false;
     }
-    
-    /**
-     * Check if this transition is fake.  A transition is fake when it is used
-     * to represent a combination of other transitions (out-transition)
-     * 
-     * @param transition
-     * @return
-     */
-    public static boolean isFakeTransition(Transition transition){
-    	return false;
-    }
-    
-    /**
-     * Return true if the transitionrelation is an AND (a null relation is considered an AND)
-     * 
-     * @param transitionRelation
-     * @return
-     */
-    public static boolean isANDTransitionRelation(Object transitionRelation){
-    	if (transitionRelation==null) return true;
-    	return TransitionRelationEnum.TR_AND.equals(transitionRelation);
-    }
-    
-    
-    /**
-     * return true if the transitionrelation is an OR (a null relation is not an OR)
-     * 
-     * @param transitionRelation
-     * @return
-     */
-    public static boolean isORTransitionRelation(Object transitionRelation){
-    	return TransitionRelationEnum.TR_OR.equals(transitionRelation);
-    }
-    
-    /**
-     * Check if the OUTPUT transition relation of a transition is NULL
-     * 
-     * @param transition
-     * @return
-     */
-    public static boolean isOutTransitionRelationNull(Transition transition){
-    	StateVertex outvertex = transition.getTarget();
-		if (outvertex==null) return true;
-		if (!(outvertex instanceof SimpleState)) return true;
-		SimpleState outsimplestate = (SimpleState) outvertex;		
-
-        return (outsimplestate.getOutTransitionRelation()==null);
-    }
-    
-    /**
-     * Check if the OUTPUT transition relation of a transition is an AND
-     * @param transition
-     * @return
-     */
-    public static boolean isOutTransitionRelationAnAND(Transition transition){
-		StateVertex outvertex = transition.getTarget();
-		if (outvertex==null) return false;
-		if (!(outvertex instanceof SimpleState)) return false;
-		SimpleState outsimplestate = (SimpleState) outvertex;		
-
-        TransitionRelation outrelation = outsimplestate.getOutTransitionRelation();
-		return isANDTransitionRelation(outrelation);    	
-    }
-    
-    /**
-     * Check if the OUTPUT transition relation of a transition is an OR
-     * 
-     * @param transition
-     * @return
-     */
-    public static boolean isOutTransitionRelationAnOR(Transition transition){
-		StateVertex outvertex = transition.getTarget();
-		if (outvertex==null) return false;
-		if (!(outvertex instanceof SimpleState)) return false;
-		SimpleState outsimplestate = (SimpleState) outvertex;		
-
-		printStateVertex(outsimplestate);
-        TransitionRelation outrelation = outsimplestate.getOutTransitionRelation();
-		return isORTransitionRelation(outrelation);    	
-    }
-    
-    /**
-     * Get the out (post) transitions of a transition
-     * Usually use for AND relation
-     * 
-     * @param transition
-     * @return
-     */
-    public static Collection<Transition> getOutTransitionListOf(Transition transition){
-    	StateVertex outvertex = transition.getTarget();
-		if (outvertex==null) return null;		
-				
-		Collection<Transition> outtransitionlst = outvertex.getOutgoing();
-		if ((outtransitionlst==null) || (outtransitionlst.size()<=0)) return null;
-		return outtransitionlst;
-    }
+    */
     
     /**
      * Get possible post-transitions of a transition and store in vector
@@ -438,6 +275,7 @@ public class XMIImporter {
      * @param transition
      * @return				: a vector of subvector (OR of all AND)
      */
+    /*
     public static Collection<Collection> getHierachyOutTransitionListOf(Transition transition){
 		StateVertex outvertex = transition.getTarget();
 		if (outvertex==null) return null;	
@@ -480,124 +318,5 @@ public class XMIImporter {
 		result.add(getOutTransitionListOf(transition));
 		return result;
     }
-    
-    /**
-     * Get all equivalent AND transisions of a transition
-     * For example: (A & B & C) --> D, equivalent of A is (A, B, C)
-     * 
-     * @param transition
-     * @return
-     */
-    public static Collection<Transition> getAllEquivalentANDTransitions(Transition transition){
-    	StateVertex outvertex = transition.getTarget();
-		if (outvertex==null) return null;
-		if (!(outvertex instanceof SimpleState)) return null;
-		SimpleState outsimplestate = (SimpleState) outvertex;		
-
-        TransitionRelation inrelation = outsimplestate.getInTransitionRelation();
-        
-        // if the inrelation is an OR --> no equivalent AND transition
-		if (isORTransitionRelation(inrelation)) return null;
-		
-		Collection<Transition> intransitionlst = outvertex.getIncoming();
-		if ((intransitionlst==null) || (intransitionlst.size()<=0)) return null;
-		return intransitionlst;
-    }
-    
-    
-    /**
-     * Find all source events (events that do not have any precondition) from
-     * a list of transitions
-     * 
-     * @param transitionList:	collection of transitions 
-     * @return				  :	list of the source transitions
-     */
-    public static Collection<Transition> findSourceEvents(Collection<Transition> transitionList){
-    	if (transitionList == null) return null;
-    	Vector<Transition> eventList = new Vector<Transition>();    	
-    	
-		Iterator iterator =  transitionList.iterator();
-		while (iterator.hasNext()) {
-			Transition transition = (Transition) iterator.next();
-			if (isSourceTransition(transition)) {
-				DefAnalyzerEvent defanaevent = getDefAnalyzerEvent(transition);
-				if (defanaevent!=null){
-					eventList.add(transition);
-					System.out.println("Adding source transition " + transition.getName() 
-							+ " - " + defanaevent.getName());
-				}
-			}
-		}		
-    	return eventList;
-    }
-    
-    /**
-     * Extract the DefAnalyzerEvent from a transition
-     * 
-     * @param transition:	the transition contains the analyzer event
-     * @return			: 	the DefAnalyzerEvent or null if not found
-     */
-    public static DefAnalyzerEvent getDefAnalyzerEvent(Transition transition){
-		Event trigger = transition.getTrigger();
-		if (trigger instanceof DefAnalyzerEvent){
-			DefAnalyzerEvent defanaevent = (DefAnalyzerEvent) trigger;
-			return defanaevent;
-		} 
-		return null;
-    }
-    
-    public static Parameter getParameter(DefAnalyzerEvent anaevent, String paramName){
-    	if (paramName==null) return null;
-    	Iterator iterator = anaevent.getParameter().iterator();
-    	while (iterator.hasNext()) {
-    		Parameter param = (Parameter) iterator.next();
-    		if (paramName.equals(param.getName())) return param;
-    	}
-    	return null;
-    }
-
-    /**
-     * @return Top level MOF extent.
-     */
-    public ModelPackage getModelPackage() {
-        return mofExtent;
-    }
-    
-    /**
-     * @return Returns the root UML Factory package for user model.
-     */
-    public RefPackage getUmlPackage() {
-        return umlPackage;
-    }
-	
-	
-	/**
-	 * @return the values (as String) of all components of the events 
-	 */
-    /*
-	public static String[] getComponentValues(DefAnalyzerEvent defanaevt, int[] componentidxs){	
-		String[] result = new String[componentidxs.length];
-		for (int i=0; i<componentidxs.length; i++){
-			result[i] = getComponentValue(defanaevt, componentidxs[i]);
-		}
-		
-		return result;
-	}
-	*/
-	
-	/**
-	 * @param componentidx
-	 * @return the value of the component corresponding to the index
-	 */
-    /*
-	public static String getComponentValue(DefAnalyzerEvent defanaevt, int componentidx){
-		Parameter param = XMIImporter.getParameter(
-				defanaevt, 
-				AnalyzerEvent.getComponentName(componentidx));
-		if (param==null) return null;
-		Expression exp = param.getDefaultValue();
-		if (exp==null) return "";
-		else return exp.getBody();
-	}
-	*/
+    */
 }

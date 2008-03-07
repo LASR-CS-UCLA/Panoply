@@ -20,6 +20,7 @@ import analyzer.log.io.*;
 import analyzer.log.processor.*;
 import analyzer.log.StackTraceWrapper;
 import analyzer.object.AnalyzerPreConditionWrapperObject;
+import analyzer.protocoldef.ProtocolProject;
 import analyzer.protocoldef.UICommand;
 import analyzer.protocoldef.XMIImporter;
 import analyzer.utils.*;
@@ -42,7 +43,6 @@ import panoply.apps.analyzer.GUI.panel.treepanel.TreePanelNodeSelectionListener;
 import panoply.apps.analyzer.log.PanoplyLogDescriptorList;
 import panoply.apps.analyzer.log.processor.PanoplyLogProcessor;
 import panoply.apps.analyzer.log.processor.ParseFragmentException;
-import panoply.apps.analyzer.protocoldef.ProtocolProject;
 
 import panoply.event.*;
 import panoply.network.*;

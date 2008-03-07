@@ -1,6 +1,5 @@
-package panoply.apps.analyzer.protocoldef;
+package analyzer.protocoldef;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
@@ -14,8 +13,6 @@ import org.omg.uml.foundation.core.Parameter;
 import org.omg.uml.modelmanagement.Model;
 
 import analyzer.event.AnalyzerEvent;
-import analyzer.protocoldef.OMGMetaType;
-import analyzer.protocoldef.XMIImporter;
 
 public class ProtocolProject {
 	XMIImporter xmiImporter = null;
@@ -25,7 +22,7 @@ public class ProtocolProject {
 	Vector<Transition> transitionVector = new Vector<Transition>();
 
     public static String getProtocolID(DefAnalyzerEvent defevt){
-    	Parameter param = XMIImporter.getParameter(defevt, AnalyzerEvent.UI_ID_PROTOCOL_ID.getUIDisplayName());
+    	Parameter param = ProtocolHelper.getParameter(defevt, AnalyzerEvent.UI_ID_PROTOCOL_ID.getUIDisplayName());
     	if (param==null) return null;
     	if (param.getDefaultValue()==null) return null;
     	return param.getDefaultValue().getBody();
@@ -49,23 +46,6 @@ public class ProtocolProject {
 	public Transition findTransitionByProtocolID(String protocolID){
 		return transitionMap.get(protocolID);
 	}
-	
-	/*
-    public static Transition findTransitionByParamFromStateMachineList(
-    		Collection<StateMachine> stateMachineList,
-    		String paramName, String paramValue){
-    	if (stateMachineList==null) return null;
-		Iterator iterator =  stateMachineList.iterator();
-		while (iterator.hasNext()) {
-			StateMachine stateMachine = (StateMachine) iterator.next();
-			Collection transitionlist = stateMachine.getTransitions();
-			Transition result = findTransitionByParamFromTransitionList(
-					transitionlist, paramName, paramValue);
-			if (result!=null) return result;
-		}
-		return null;
-    }
-    */
 
     public void buildTransitionMapAndVector(Vector<StateMachine> statemachinevector){
     	transitionMap.clear();
@@ -83,7 +63,7 @@ public class ProtocolProject {
 		Iterator<Transition> iterator = transitioncollection.iterator();
 		while (iterator.hasNext()) {
 			Transition transition = iterator.next();
-			DefAnalyzerEvent defevt = XMIImporter.getDefAnalyzerEvent(transition);
+			DefAnalyzerEvent defevt = ProtocolHelper.getDefAnalyzerEvent(transition);
 			String protocolid = getProtocolID(defevt);
 			if (protocolid==null) System.out.println("ERROR: DefAnalyzerEvent doesn't have protocol ID");
 			else {

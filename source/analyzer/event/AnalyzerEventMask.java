@@ -4,6 +4,7 @@ import java.io.*;
 import java.util.*;
 
 import analyzer.*;
+import analyzer.protocoldef.ProtocolHelper;
 import analyzer.protocoldef.XMIImporter;
 import analyzer.utils.ComponentIndices;
 import org.omg.uml.behavioralelements.statemachines.*;
@@ -153,7 +154,7 @@ public class AnalyzerEventMask implements Serializable{
 				System.exit(0);
 			}
 			
-	    	Parameter param = XMIImporter.getParameter(defanaevent, paramname);
+	    	Parameter param = ProtocolHelper.getParameter(defanaevent, paramname);
 	    	if (param==null){
 				System.out.println("ERROR: can't find a match paramname in the DefAnalyzerEvent " + paramname);
 	    		return false;	    	

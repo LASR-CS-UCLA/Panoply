@@ -21,7 +21,6 @@ import panoply.apps.analyzer.log.PanoplyLogDescriptor;
 import panoply.apps.analyzer.log.PanoplyLogDescriptorList;
 import panoply.apps.analyzer.log.PanoplyLogFragmentDescriptor;
 import panoply.apps.analyzer.log.io.PanoplyFileLogger;
-import panoply.apps.analyzer.protocoldef.ProtocolProject;
 
 public class PanoplyLogProcessor extends LogProcessor {
 	// CONSTANT
@@ -419,7 +418,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 		Iterator iter = transList.iterator();
 		while (iter.hasNext()){
 			Transition transition = (Transition) iter.next();
-			DefAnalyzerEvent defanaevent = XMIImporter.getDefAnalyzerEvent(transition);
+			DefAnalyzerEvent defanaevent = ProtocolHelper.getDefAnalyzerEvent(transition);
 			if (mask.isMatched(defanaevent)) matchedTransitionList.add(transition);
 		}		
 		
@@ -1035,7 +1034,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 		UIComponent anaeventcomp = anaevent.getBriefDynamicDataComponent();
 		
 		// extract the defAnalyzerEvent from the transition
-		DefAnalyzerEvent maskdefanaevent = XMIImporter.getDefAnalyzerEvent(masktransition);
+		DefAnalyzerEvent maskdefanaevent = ProtocolHelper.getDefAnalyzerEvent(masktransition);
 		if (maskdefanaevent==null) return false;
 		// extract all the parameters
 		List<Parameter> maskparamList = maskdefanaevent.getParameter();
@@ -1343,7 +1342,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 		if (transition==null) return true;
 		
 		// get all AND transition (all condition)
-		Collection<Transition> equivtranlst = XMIImporter.getAllEquivalentANDTransitions(transition);
+		Collection<Transition> equivtranlst = ProtocolHelper.getAllEquivalentANDTransitions(transition);
 		if (equivtranlst==null) return true;
 		Iterator iter = equivtranlst.iterator();
 		while (iter.hasNext()){

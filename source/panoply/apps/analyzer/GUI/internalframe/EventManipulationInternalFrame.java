@@ -17,6 +17,7 @@ import org.omg.uml.behavioralelements.statemachines.Transition;
 import org.omg.uml.foundation.core.Parameter;
 
 import analyzer.event.AnalyzerEvent;
+import analyzer.protocoldef.ProtocolHelper;
 import analyzer.protocoldef.UICommand;
 import analyzer.protocoldef.XMIImporter;
 import panoply.apps.analyzer.GUI.AnalyzerViewer;
@@ -226,7 +227,7 @@ public class EventManipulationInternalFrame extends JInternalFrame{
 			return;
 		}
 			
-		Parameter param = XMIImporter.getParameter((DefAnalyzerEvent)transition.getTrigger(), 
+		Parameter param = ProtocolHelper.getParameter((DefAnalyzerEvent)transition.getTrigger(), 
 						AnalyzerEvent.UI_ID_PROTOCOL_ID.getUIDisplayName());
 			
 		String transID = param.getDefaultValue().getBody();

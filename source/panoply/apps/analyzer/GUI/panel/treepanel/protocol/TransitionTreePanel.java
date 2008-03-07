@@ -3,6 +3,7 @@ package panoply.apps.analyzer.GUI.panel.treepanel.protocol;
 import javax.swing.tree.*;
 import java.util.*;
 
+import analyzer.protocoldef.ProtocolHelper;
 import analyzer.protocoldef.XMIImporter;
 import analyzer.utils.ToStringWrapper;
 
@@ -45,7 +46,7 @@ public class TransitionTreePanel extends TreePanel{
 		Iterator iter = transitionList.iterator();
 		while (iter.hasNext()){
 			Transition trans = (Transition) iter.next();
-			DefAnalyzerEvent defanaevt = XMIImporter.getDefAnalyzerEvent(trans);
+			DefAnalyzerEvent defanaevt = ProtocolHelper.getDefAnalyzerEvent(trans);
 			
 			DefaultMutableTreeNode childnode = new DefaultMutableTreeNode(					
 					new ToStringWrapper(defanaevt.getName(),trans));
