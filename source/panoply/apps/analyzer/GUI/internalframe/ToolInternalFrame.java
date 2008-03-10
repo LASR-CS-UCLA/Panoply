@@ -51,17 +51,6 @@ public class ToolInternalFrame extends JInternalFrame{
 		// setup the menubar
 		menuBar = new JMenuBar();
 		menubaractionlistener = new MenuBarActionListener();
-
-		argoMenu = new JMenu("Argo");
-		argoMenu.getAccessibleContext().setAccessibleDescription(
-		        "");
-		menuBar.add(argoMenu);
-		
-		overrideDefEventMI = new JMenuItem("Override P-Event");
-		overrideDefEventMI.getAccessibleContext().setAccessibleDescription(
-		        "Override a Protocol Event in Argo with current info");
-		overrideDefEventMI.addActionListener(menubaractionlistener);
-		argoMenu.add(overrideDefEventMI);
 		
 		searchMenu = new JMenu("Search");
 		menuBar.add(searchMenu);
@@ -75,6 +64,17 @@ public class ToolInternalFrame extends JInternalFrame{
 		searchDefEventMI.getAccessibleContext().setAccessibleDescription("Search Protocol Event");
 		searchDefEventMI.addActionListener(menubaractionlistener);
 		searchMenu.add(searchDefEventMI);
+
+		argoMenu = new JMenu("Argo");
+		argoMenu.getAccessibleContext().setAccessibleDescription(
+		        "");
+		menuBar.add(argoMenu);
+		
+		overrideDefEventMI = new JMenuItem("Override P-Event");
+		overrideDefEventMI.getAccessibleContext().setAccessibleDescription(
+		        "Override a Protocol Event in Argo with current info");
+		overrideDefEventMI.addActionListener(menubaractionlistener);
+		argoMenu.add(overrideDefEventMI);
 		
 		setJMenuBar(menuBar);		// put setJMenuBar after finishing setting up all the menuitem
 		

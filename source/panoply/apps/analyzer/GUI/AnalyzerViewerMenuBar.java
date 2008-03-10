@@ -31,6 +31,9 @@ public class AnalyzerViewerMenuBar extends JMenuBar{
 	JMenu preProcesingMenu;
 	JMenuItem traceAllMenuItem;
 	
+	JMenu viewMenu;
+	JMenuItem viewAllTransitionMI;
+	
 	JMenu windowMenu;
 	HashMap<JMenuItem, JInternalFrame> internalFrameForMenuItem;
 	HashMap<JInternalFrame, JMenuItem> menuItemForInternalFrame;
@@ -84,6 +87,17 @@ public class AnalyzerViewerMenuBar extends JMenuBar{
 		preProcesingMenu.add(traceAllMenuItem);
 		
 		// third menu
+		viewMenu = new JMenu("View");
+		add(viewMenu);
+		
+		viewAllTransitionMI = new JMenuItem("View All P-Event", KeyEvent.VK_F5);
+		viewAllTransitionMI.getAccessibleContext().setAccessibleDescription(
+		        "View all protocol events");
+		viewAllTransitionMI.addActionListener(menubaractionlistener);
+		viewMenu.add(viewAllTransitionMI);
+		
+		
+		// forth menu
 		windowMenu = new JMenu("Window");
 		windowMenu.setMnemonic(KeyEvent.VK_W);
 		add(windowMenu);
@@ -138,7 +152,9 @@ public class AnalyzerViewerMenuBar extends JMenuBar{
 				parentDialog.sendCommandToArgo(uicmd);				
 			} else if (e.getSource()==traceAllMenuItem){	
 				parentDialog.traceAllEvent();
-				enableTraceAllMenuItem(false);				
+				enableTraceAllMenuItem(false);
+			} else if (e.getSource()==viewAllTransitionMI){
+				parentDialog.displayAllTransitions();
 			} else {				
 				JInternalFrame internalframe = internalFrameForMenuItem.get(e.getSource());
 				if (internalframe!=null){

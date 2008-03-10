@@ -25,7 +25,6 @@ public class ToolPanel extends JPanel implements ActionListener{
 	JButton whyNotButton = null;
 	JButton dropEventButton = null;
 	JButton undropEventButton = null;
-	JButton viewProtocolButton = null;
 	JButton copyButton = null;
 	
 	InputEventDetailPanel inputEventDetailPanel;
@@ -152,17 +151,6 @@ public class ToolPanel extends JPanel implements ActionListener{
 				buttonW, buttonH);
 		add(undropEventButton);
 		
-		viewProtocolButton = new JButton("View Proto");
-		viewProtocolButton.setActionCommand(VIEW_PROTOCOL_CMD);
-		viewProtocolButton.setVerticalTextPosition(AbstractButton.BOTTOM);
-		viewProtocolButton.setHorizontalTextPosition(AbstractButton.CENTER);    
-		viewProtocolButton.addActionListener(this);
-		viewProtocolButton.setToolTipText("Click to view all protocol events");
-		viewProtocolButton.setBounds(secondX,
-				undropEventButton.getY() + undropEventButton.getHeight() + spaceBetweenLine, 
-				buttonW, buttonH);
-		add(viewProtocolButton);
-		
 		copyButton = new JButton("Copy");
 		copyButton.setActionCommand(COPY_CMD);
 		copyButton.setVerticalTextPosition(AbstractButton.BOTTOM);
@@ -170,7 +158,7 @@ public class ToolPanel extends JPanel implements ActionListener{
 		copyButton.addActionListener(this);
 		copyButton.setToolTipText("Copy from below");
 		copyButton.setBounds(secondX,
-				viewProtocolButton.getY() + viewProtocolButton.getHeight() + spaceBetweenLine, 
+				undropEventButton.getY() + undropEventButton.getHeight() + spaceBetweenLine, 
 				buttonW, buttonH);
 		add(copyButton);
     			
@@ -248,9 +236,7 @@ public class ToolPanel extends JPanel implements ActionListener{
 			eventMask.setMaskDataComponent(inputEventDetailPanel.getEventUIComponent().createDataComponent());
 			parentDialog.printStatus("Send request to drop events...");
 			parentDialog.undropEvent(new EventToDrop(eventMask));
-			parentDialog.printlnStatus("Done");			
-		} else if (VIEW_PROTOCOL_CMD.equals(e.getActionCommand())){
-			parentDialog.displayAllTransitions();
+			parentDialog.printlnStatus("Done");	
 		} else if (COPY_CMD.equals(e.getActionCommand())){
 			copyEventDetail();
 		}
