@@ -16,6 +16,7 @@ import org.omg.uml.behavioralelements.statemachines.DefAnalyzerEvent;
 import org.omg.uml.behavioralelements.statemachines.Transition;
 import org.omg.uml.foundation.core.Parameter;
 
+import analyzer.UIComponent;
 import analyzer.event.AnalyzerEvent;
 import analyzer.protocoldef.ProtocolHelper;
 import analyzer.protocoldef.UICommand;
@@ -49,6 +50,7 @@ public class EventManipulationInternalFrame extends JInternalFrame{
 	JMenuItem viewStackTrace;
 	JMenuItem viewMatchedTransition;
 	JMenuItem showMatchedTransitionInArgo;
+	JMenuItem copy2ToolPanel;
 	JMenu windowMenu;
 	JMenuItem cloneWindow;
 	ViewEventDetailPanel viewEventDetailPanel;
@@ -129,6 +131,12 @@ public class EventManipulationInternalFrame extends JInternalFrame{
 		showMatchedTransitionInArgo.addActionListener(menubaractionlistener);
 		viewMenu.add(showMatchedTransitionInArgo);		
 		
+		copy2ToolPanel = new JMenuItem("Copy to Tool Panel");
+		copy2ToolPanel.getAccessibleContext().setAccessibleDescription(
+			"Copy fields into the Tool Panel");
+		copy2ToolPanel.addActionListener(menubaractionlistener);
+		viewMenu.add(copy2ToolPanel);
+		
 		windowMenu = new JMenu("Window");
 		menuBar.add(windowMenu);
 		
@@ -207,7 +215,7 @@ public class EventManipulationInternalFrame extends JInternalFrame{
 	
 	public void enableEventMenu(boolean flag){
 		traceMenu.setEnabled(flag);
-		viewMenu.setEnabled(flag);		
+		viewMenu.setEnabled(flag);
 	}
 	
 	public void enableProtocolMenu(boolean flag){
@@ -273,7 +281,10 @@ public class EventManipulationInternalFrame extends JInternalFrame{
 				parentDialog.showTransitionDetailInNewFrame(
 						(Transition) selectedAnalyzerEvent.getMatchedDefinitionEvent());				
 			} else if (e.getSource()==showMatchedTransitionInArgo){
-				commandToArgoShowTransition();				
+				commandToArgoShowTransition();							
+			} else if (e.getSource()==copy2ToolPanel){
+				UIComponent evtuicomp = viewEventDetailPanel.getEventUIComponent();
+				parentDialog.getToolInternalFrame().copyEventUIComponent(evtuicomp);				
 			} else if (e.getSource()==cloneWindow){
 				if (selectedAnalyzerEvent!=null) {
 					parentDialog.showAnalyzerEventDetailInNewFrame(selectedAnalyzerEvent);				

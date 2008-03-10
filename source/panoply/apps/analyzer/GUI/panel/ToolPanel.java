@@ -20,12 +20,6 @@ public class ToolPanel extends JPanel implements ActionListener{
 	JComboBox preCondComboBox = null;
 	JComboBox postCondComboBox = null;
 	JComboBox sortComboBox = null;
-	JButton resetButton = null;
-	// JButton searchButton = null;
-	JButton whyNotButton = null;
-	JButton dropEventButton = null;
-	JButton undropEventButton = null;
-	JButton copyButton = null;
 	
 	InputEventDetailPanel inputEventDetailPanel;
 	// end of UI Components
@@ -95,72 +89,6 @@ public class ToolPanel extends JPanel implements ActionListener{
 		sortComboBox.setBounds(sortLabel.getX() + sortLabel.getWidth() + 5, 
 				firstY, 85, buttonH);
 		add(sortComboBox);
-		
-		resetButton = new JButton("Reset");
-		resetButton.setActionCommand(RESET_EVENT_CMD);
-		resetButton.setVerticalTextPosition(AbstractButton.BOTTOM);
-		resetButton.setHorizontalTextPosition(AbstractButton.CENTER);    
-		resetButton.addActionListener(this);
-		resetButton.setToolTipText("Click to reset events search field");
-		resetButton.setBounds(secondX, secondY, buttonW, buttonH);
-		add(resetButton);
-		
-		/*
-		searchButton = new JButton("Search");
-		searchButton.setActionCommand(SEARCH_EVENT_CMD);
-		searchButton.setVerticalTextPosition(AbstractButton.BOTTOM);
-		searchButton.setHorizontalTextPosition(AbstractButton.CENTER);    
-		searchButton.addActionListener(this);
-		searchButton.setToolTipText("Click to search events");
-		searchButton.setBounds(secondX,
-				resetButton.getY() + resetButton.getHeight() + spaceBetweenLine, 
-				buttonW, buttonH);
-		add(searchButton);
-		*/
-		
-		whyNotButton = new JButton("WhyNot");
-		whyNotButton.setActionCommand(WHY_NOT_EVENT_CMD);
-		whyNotButton.setVerticalTextPosition(AbstractButton.BOTTOM);
-		whyNotButton.setHorizontalTextPosition(AbstractButton.CENTER);    
-		whyNotButton.addActionListener(this);
-		whyNotButton.setToolTipText("Click to find why event not occurs");
-		whyNotButton.setBounds(secondX,
-				resetButton.getY() + resetButton.getHeight() + spaceBetweenLine, 
-				buttonW, buttonH);
-		add(whyNotButton);
-		
-		dropEventButton = new JButton("Drop");
-		dropEventButton.setActionCommand(DROP_EVENT_CMD);
-		dropEventButton.setVerticalTextPosition(AbstractButton.BOTTOM);
-		dropEventButton.setHorizontalTextPosition(AbstractButton.CENTER);    
-		dropEventButton.addActionListener(this);
-		dropEventButton.setToolTipText("Click to ask panoply to drop event");
-		dropEventButton.setBounds(secondX,
-				whyNotButton.getY() + whyNotButton.getHeight() + spaceBetweenLine, 
-				buttonW, buttonH);
-		add(dropEventButton);
-		
-		undropEventButton = new JButton("UnDrop");
-		undropEventButton.setActionCommand(UNDROP_EVENT_CMD);
-		undropEventButton.setVerticalTextPosition(AbstractButton.BOTTOM);
-		undropEventButton.setHorizontalTextPosition(AbstractButton.CENTER);    
-		undropEventButton.addActionListener(this);
-		undropEventButton.setToolTipText("Click to ask panoply to undrop event");
-		undropEventButton.setBounds(secondX,
-				dropEventButton.getY() + dropEventButton.getHeight() + spaceBetweenLine, 
-				buttonW, buttonH);
-		add(undropEventButton);
-		
-		copyButton = new JButton("Copy");
-		copyButton.setActionCommand(COPY_CMD);
-		copyButton.setVerticalTextPosition(AbstractButton.BOTTOM);
-		copyButton.setHorizontalTextPosition(AbstractButton.CENTER);    
-		copyButton.addActionListener(this);
-		copyButton.setToolTipText("Copy from below");
-		copyButton.setBounds(secondX,
-				undropEventButton.getY() + undropEventButton.getHeight() + spaceBetweenLine, 
-				buttonW, buttonH);
-		add(copyButton);
     			
 		inputEventDetailPanel = new InputEventDetailPanel(500, 300);
        
@@ -178,7 +106,7 @@ public class ToolPanel extends JPanel implements ActionListener{
         inputEventDetailPanel.setParentDialog(this);
 		add(scrollPane);
 
-        setPreferredSize(new Dimension(secondX + buttonW + 5,
+        setPreferredSize(new Dimension(secondX,
         		scrollPane.getY() + scrollPane.getHeight()+5));
 	}
 	
@@ -205,6 +133,25 @@ public class ToolPanel extends JPanel implements ActionListener{
 		parentDialog.searchTransition(inputEventDetailPanel.getEventUIComponent().getAllLeafComponentsFromUI());		
 	}
 	
+	public void dropPanoplyEvent(){
+		eventMask.setMaskDataComponent(inputEventDetailPanel.getEventUIComponent().createDataComponent());
+		parentDialog.printStatus("Send request to drop events...");
+		parentDialog.dropEvent(new EventToDrop(eventMask));
+		parentDialog.printlnStatus("Done");					
+	}
+	
+	public void undropPanoplyEvent(){		
+		eventMask.setMaskDataComponent(inputEventDetailPanel.getEventUIComponent().createDataComponent());
+		parentDialog.printStatus("Send request to UNdrop events...");
+		parentDialog.undropEvent(new EventToDrop(eventMask));
+		parentDialog.printlnStatus("Done");				
+	}
+	
+	public void whyNotEvent(){		
+		eventMask.setMaskDataComponent(inputEventDetailPanel.getEventUIComponent().createDataComponent());
+		parentDialog.whyNotEvent(eventMask);		
+	}
+	
 	public InputEventDetailPanel getInputEventDetailPanel(){
 		return inputEventDetailPanel;
 	}
@@ -223,32 +170,12 @@ public class ToolPanel extends JPanel implements ActionListener{
 		}  else if (PRE_COND_SELECTION_CMD.equals(e.getActionCommand())){
 			eventMask.setIncludePreCond(preCondComboBox.getSelectedIndex());
 		} else if (RESET_EVENT_CMD.equals(e.getActionCommand())){
-			reset();
-		} else if (WHY_NOT_EVENT_CMD.equals(e.getActionCommand())){			
-			eventMask.setMaskDataComponent(inputEventDetailPanel.getEventUIComponent().createDataComponent());
-			parentDialog.whyNotEvent(eventMask);
+		} else if (WHY_NOT_EVENT_CMD.equals(e.getActionCommand())){	
 		} else if (DROP_EVENT_CMD.equals(e.getActionCommand())){	
-			eventMask.setMaskDataComponent(inputEventDetailPanel.getEventUIComponent().createDataComponent());
-			parentDialog.printStatus("Send request to drop events...");
-			parentDialog.dropEvent(new EventToDrop(eventMask));
-			parentDialog.printlnStatus("Done");			
 		} else if (UNDROP_EVENT_CMD.equals(e.getActionCommand())){	
-			eventMask.setMaskDataComponent(inputEventDetailPanel.getEventUIComponent().createDataComponent());
-			parentDialog.printStatus("Send request to drop events...");
-			parentDialog.undropEvent(new EventToDrop(eventMask));
-			parentDialog.printlnStatus("Done");	
-		} else if (COPY_CMD.equals(e.getActionCommand())){
-			copyEventDetail();
 		}
 		
 		// normal cursor
 		setCursor(oldCursor);
-	}
-	
-	public void copyEventDetail(){
-		ViewEventDetailPanel viewevtpnl = parentDialog.getEventManipulationInternalFrame().getViewEventDetailPanel();
-		UIComponent evtuicomp = viewevtpnl.getEventUIComponent();
-		inputEventDetailPanel.reset();
-		inputEventDetailPanel.copyEventUIComponent(evtuicomp);
 	}
 }

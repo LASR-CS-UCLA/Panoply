@@ -551,9 +551,8 @@ public class AnalyzerViewer extends JFrame {
 		int returnVal = specFileDialog.showOpenDialog(this);
 		if (returnVal == specFileDialog.APPROVE_OPTION) {
 			// set busy cursor
-			Cursor oldCursor = getCursor();		
-			setCursor(new Cursor(Cursor.WAIT_CURSOR));	// somehow the fist setcursor never work, so need second one
-			repaint();
+			Cursor oldCursor = this.getCursor();		
+			this.setCursor(new Cursor(Cursor.WAIT_CURSOR));	// somehow the fist setcursor never work, so need second one
 			// System.out.println(specFileDialog.getSelectedFile());
 			protocolProject = xmiImporter.read(specFileDialog.getSelectedFile().toURI().toString());
 			Vector<AnalyzerEvent> matchedEventList = logProcessor.scanProtocolModel(protocolProject);
@@ -566,7 +565,7 @@ public class AnalyzerViewer extends JFrame {
 			addUserInternalFrame(eventListInternalFrame);
 			
 			// normal cursor
-			setCursor(oldCursor);					
+			this.setCursor(oldCursor);					
 		}
 	}
 	

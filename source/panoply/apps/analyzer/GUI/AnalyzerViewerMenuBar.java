@@ -139,13 +139,12 @@ public class AnalyzerViewerMenuBar extends JMenuBar{
 		 */
 		public void actionPerformed(ActionEvent e) {
 			// set busy cursor
-			Cursor oldCursor = getCursor();				
-			setCursor(new Cursor(Cursor.WAIT_CURSOR));
+			Cursor oldCursor = parentDialog.getCursor();				
+			parentDialog.setCursor(new Cursor(Cursor.WAIT_CURSOR));
 			
 			if (e.getSource()==importLogFileMenuItem){
 				parentDialog.importLog();
 			} else if (e.getSource()==loadProtocolMenuItem){
-				setCursor(oldCursor);	
 				parentDialog.loadSpecFile();				
 			} else if (e.getSource()==switchToArgoMenuItem){
 				UICommand uicmd = new UICommand(UICommand.APP_TO_FRONT, null);
@@ -168,7 +167,7 @@ public class AnalyzerViewerMenuBar extends JMenuBar{
 				}
 			}
 			// normal cursor
-			setCursor(oldCursor);			
+			parentDialog.setCursor(oldCursor);			
 		}
 	}
 }
