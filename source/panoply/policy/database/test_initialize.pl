@@ -52,6 +52,13 @@ global(F) :-
 global(S) :-
 	sphere(S).
 
+global(disp).
+global(door).
+global(type).
+global(directory).
+global(group).
+global(brand).
+
 locationVoucherDuration(360000).
 socialVoucherDuration(259200000).
 
