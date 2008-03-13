@@ -80,14 +80,14 @@ readFile(S,R) :-
         readFile(S,T),
         atom_concat(C,T,R).
 
-action(run,Prog).
+%action(run,Prog).
 
-action(run,Prog,Result).
+%action(run,Prog,Result).
 
-action(play,File) :-
-	file(File),
-	jpl_new('java.io.File',[File],F),
-	jpl_call(F,'exists',[],@true).
+%action(play,File) :-
+%	file(File),
+%	jpl_new('java.io.File',[File],F),
+%	jpl_call(F,'exists',[],@true).
 
 kthToken(Str,Tok,K) :-
 	jpl_new('java.util.StringTokenizer',[Str,' '],ST),
