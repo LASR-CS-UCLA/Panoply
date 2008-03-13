@@ -43,6 +43,7 @@ public class PolicyEngine
     //String negThreadName;
     static Hashtable temporaryPredicates = new Hashtable();
     static Hashtable temporaryNegAssertions = new Hashtable();
+    public boolean negotiating = true;
     
     public synchronized static void initProlog()
     {
@@ -946,6 +947,140 @@ public class PolicyEngine
         return true;
     }
     
+    private int compareHT(Hashtable h1, Hashtable h2)
+    {
+        if(h1.equals(h2))
+            return 0;
+        
+        // Assume sequence of keys in h1 and h2 are identical
+        Enumeration e1 = h1.keys();
+        String vals1 = "";
+        String vals2 = "";
+        while(e1.hasMoreElements())
+        {
+            Object key = e1.nextElement();
+            String val1 = h1.get(key).toString();
+            String val2 = h2.get(key).toString();
+            if(vals1.equals(""))
+                vals1 = val1;
+            else
+                vals1 = vals1 + "," + val1;
+            if(vals2.equals(""))
+                vals2 = val2;
+            else
+                vals2 = vals2 + "," + val2;
+        }
+        int comp = vals1.compareTo(vals2);
+        if(comp == 0)
+            return 0;
+        if(identicalTerms(vals1,vals2,null) != null)
+            return 0;
+        if(comp < 0)
+            return 2;
+        else
+            return 1;
+    }
+    
+    private Hashtable[] mergeAndPrune_old(Hashtable[] h1, Hashtable[] h2)
+    {
+        Hashtable[] h = new Hashtable[h1.length + h2.length];
+        int count = 0;
+        int count2 = 0;
+        for(int i=0;i<h1.length;i++)
+        {
+            if(i < h1.length-1 && compareHT(h1[i],h1[i+1]) == 0)
+            //if(i < h1.length-1 && identicalMappings(h1[i],h1[i+1]))
+                continue;
+            int j = count2;
+            for(;j<h2.length;j++)
+            {
+                if(j < h2.length-1 && compareHT(h2[j],h2[j+1]) == 0)
+                //if(j < h2.length-1 && identicalMappings(h2[j],h2[j+1]))
+                    continue;
+                int comp = compareHT(h2[j],h1[i]);
+                /*int comp = h2[j].hashCode() - h1[i].hashCode();
+                if(comp < 0)
+                    comp = 2;
+                if(comp > 0)
+                    comp = 1;*/
+                if(comp == 2)
+                {
+                    h[count++] = (Hashtable) h2[j].clone();
+                    continue;
+                }
+                if(comp == 0)
+                    continue;
+                if(comp == 1)
+                {
+                    h[count++] = (Hashtable) h1[i].clone();
+                    break;
+                }
+            }
+            count2 = j;
+            if(count2 >= h2.length)
+                h[count++] = (Hashtable) h1[i].clone();
+        }
+        for(int j=count2;j<h2.length;j++)
+            h[count++] = (Hashtable) h2[j].clone();
+        Hashtable[] hh = new Hashtable[count];
+        for(int i=0;i<count;i++)
+            hh[i] = h[i];
+        return hh;
+    }
+    
+    private Hashtable[] mergeAndPrune(Hashtable[] h1, Hashtable[] h2)
+    {
+        Hashtable[] h = new Hashtable[h1.length + h2.length];
+        int count = 0;
+        int count2 = 0;
+        for(int i=0;i<h1.length;i++)
+        {
+            int j = count2;
+            for(;j<h2.length;j++)
+            {
+                int comp = compareHT(h2[j],h1[i]);
+                if(comp == 2)
+                {
+                    h[count++] = (Hashtable) h2[j].clone();
+                    continue;
+                }
+                if(comp == 0)
+                    continue;
+                if(comp == 1)
+                {
+                    h[count++] = (Hashtable) h1[i].clone();
+                    break;
+                }
+            }
+            count2 = j;
+            if(count2 >= h2.length)
+                h[count++] = (Hashtable) h1[i].clone();
+        }
+        for(int j=count2;j<h2.length;j++)
+            h[count++] = (Hashtable) h2[j].clone();
+        Hashtable[] hh = new Hashtable[count];
+        for(int i=0;i<count;i++)
+            hh[i] = h[i];
+        return hh;
+    }
+    
+    public Hashtable[] sortAndPrune(Hashtable h[])
+    {
+        if(h.length <= 1)
+            return h;
+        int len1 = h.length/2;
+        Hashtable h1[] = new Hashtable[len1];
+        Hashtable h2[] = new Hashtable[h.length - len1];
+        for(int i=0;i<len1;i++)
+            h1[i] = (Hashtable) h[i].clone();
+        for(int i=len1;i<h.length;i++)
+            h2[i-len1] = (Hashtable) h[i].clone();
+        h1 = sortAndPrune(h1);
+        h2 = sortAndPrune(h2);
+        h = mergeAndPrune(h1,h2);
+        return h;
+    }
+    
 	public synchronized QueryResult queryResult(String knBase, String query)
 	{
         /* Even if no database or repository has been set, facts and rules may have been instantiated dynamically.
@@ -1016,7 +1151,10 @@ public class PolicyEngine
                 if(!(Util.textToTerm(term) instanceof Variable))
                 {
                     Query fterm = new Query("functor((" + term + ")," + f + "," + a + ")");
-                    String fname = (fterm.oneSolution().get(f)).toString();   // There'll always be exactly one solution
+                    Hashtable hfterm = fterm.oneSolution();
+                    if(hfterm == null)
+                        continue;
+                    String fname = (hfterm.get(f)).toString();   // There'll always be exactly one solution
                     fterm.close();
                     /*if(!fname.equals("=") && !fname.equals("clause") && !fname.equals("functor")
                             && !fname.equals("predicate_property") && !fname.equals("term_variables")
@@ -1038,7 +1176,7 @@ public class PolicyEngine
         
         // Error catching: especially when a conjunct clause is queried, one or more of whose components may
         // be an undefined predicate
-        loadTemporaryPredicates(query);
+        if(negotiating) loadTemporaryPredicates(query);
         String origQuery = new String(query);
         String e = "ERRORTRAPqueryResult";
         query = "catch((" + query + ")," + e + ",fail)";
@@ -1055,7 +1193,7 @@ public class PolicyEngine
 		// later on, write a function to parse query string to extract variables, if any.
         Hashtable[] qResult = q.allSolutions();
         q.close();
-        unloadTemporaryPredicates(origQuery);
+        if(negotiating) unloadTemporaryPredicates(origQuery);
 		
 		// Failed
 		if(qResult.length == 0)
@@ -1071,7 +1209,27 @@ public class PolicyEngine
         //Check for duplicate entries. Suppress duplicates if found.
         Vector newQ = new Vector(0,1);
         newQ.addElement(qResult[0].clone());
-        for(int i=1;i<qResult.length;i++)
+        Vector<Hashtable> qresults = new Vector<Hashtable>(0,1);
+        qResult = sortAndPrune(qResult);
+        for(int i=0;i<qResult.length;i++)
+            qresults.addElement(qResult[i]);
+        newQ = qresults;
+        /*for(int i=0;i<qResult.length;i++)
+            qresults.addElement(qResult[i]);
+        for(int i=0;i<qresults.size();i++)
+        {
+            Hashtable nextI = qresults.elementAt(i);
+            for(int j=i+1;j<qresults.size();j++)
+            {
+                Hashtable nextJ = qresults.elementAt(j);
+                if(identicalMappings(nextI,nextJ))
+                {
+                    qresults.remove(j);
+                    j--;
+                }
+            }
+        }*/
+        /*for(int i=1;i<qResult.length;i++)
         {
             Hashtable nextI = qResult[i];
             boolean flag = true;
@@ -1085,7 +1243,7 @@ public class PolicyEngine
             }
             if(flag)
                 newQ.addElement(nextI.clone());
-        }
+        }*/
         
         qResult = new Hashtable[newQ.size()];
         for(int i=0;i<newQ.size();i++)
@@ -1148,8 +1306,17 @@ public class PolicyEngine
 	 */
 	public boolean containsVars(String pred, Hashtable uni, Hashtable soln)
 	{
+        /* Earlier thought: If there are no variables in 'uni', the result is vacuously true
+         * But this will not return the correct value in all cases.
+         * If the purpose is to make sure that 'pred' contains some relevant variables we are
+         *    interested in, then the vacuously true result does not hold. This occurs in the
+         *    counter-requests generation method where we are trying to find support predicates.
+         *    No relevant variables should imply that 'pred' is not a support predicate.
+         * If we are interested in ensuring that pred does NOT contain any of these variables,
+         *    the vacuously true result holds. This occurs in the 'dominatesTerm(String,String)
+         *    method, but the method call there ensures that 'uni' is never empty.
         if(uni.size() == 0)
-            return true;    // If there are no variables in 'uni', the result is vacuously true
+            return true;*/
 		String sq = "term_variables(("+pred+"),LISTcontainsVars)";
         Query q = new Query(sq);
         Hashtable h = q.oneSolution();
@@ -1303,6 +1470,11 @@ public class PolicyEngine
 		String q = "functor((" + c.toString() + ")," + f + "," + a + ")";
         Query qq = new Query(q);
         Hashtable qr[] = qq.allSolutions();
+        if(qr == null || qr.length == 0)
+        {
+            v.addElement(c);
+            return v;
+        }
         String functor = qr[0].get(f).toString();
 		if(functor.equals("','"))
 		{
@@ -4925,7 +5097,7 @@ public class PolicyEngine
         String f = "FUNCTORrequestable";
         String a = "ARITYrequestable";
         String qfunc = "functor((" + s + ")," + f + "," + a + ")";
-	    QueryResult qr = queryResult("",qfunc);
+        QueryResult qr = queryResult("",qfunc);
 	    if(qr.count <= 0)
 	        return false;
         String func = ((qr.result[0]).get(f)).toString();
@@ -5696,7 +5868,7 @@ public class PolicyEngine
         return retval;
     }
     
-    public Vector getMinNegotiationTreeDepth(String kb, String head, String locID, String negID,
+    public Vector getMinNegotiationTreeDepth_March9_2008(String kb, String head, String locID, String negID,
             String exID, Hashtable policyMap)
     {
         Vector retval = new Vector(2,0);
@@ -5729,6 +5901,7 @@ public class PolicyEngine
         
         // First check if this query is satisfiable at all
         QueryResult check = queryResult("",head);
+        System.out.println("HEAD: " + head + " ; " + check.count + " : " + check);
         if(check.count < 0)
         {
             retval.set(0,-1);
@@ -5785,7 +5958,6 @@ public class PolicyEngine
                     retval.set(1,path);
                     return retval;
                 }
-                
                 
                 QueryResult bctest = queryResult("",o.toString());
                 if(bctest.count < 0)
@@ -5871,7 +6043,229 @@ public class PolicyEngine
                                 }
                             }
                         }
-                        Vector subtree = getMinNegotiationTreeDepth("",pred,locID,negID,examinerID,policyMap);
+                        Vector subtree = getMinNegotiationTreeDepth_March9_2008("",pred,locID,negID,examinerID,policyMap);
+                        int depth = java.lang.Integer.parseInt(subtree.elementAt(0).toString());
+                        if(depth < 0)
+                        {
+                            maxComponentDepth = -1;
+                            break;
+                        }
+                        if(depth > maxComponentDepth)
+                            maxComponentDepth = depth;
+                        childTree.addElement(subtree.elementAt(1));
+                    }
+                    
+                    if(maxComponentDepth < 0)
+                        continue;
+                    if(minDepth < 0 || maxComponentDepth < minDepth)
+                    {
+                        minDepth = maxComponentDepth;
+                        bestSelection = (Vector) childTree.clone();
+                        //bestClause = o.toString();
+                        bestClause = uno;
+                        refNum = ref;
+                    }
+                }
+            }
+        }
+        if(minDepth < 0)
+        {
+            retval.set(0,-1);
+            return retval;
+        }
+        path.addElement(refNum + Constants.DELIM + head + " :- " + bestClause);
+        path.addElement(bestSelection);
+        retval.set(0,minDepth+1);
+        retval.set(1,path);
+        return retval;
+    }
+    
+    Hashtable examinedPredDepths = new Hashtable();
+    public Vector getMinNegotiationTreeDepth(String kb, String head, String locID, String negID,
+            String exID, Hashtable policyMap)
+    {
+        Vector retval = new Vector(2,0);
+        Vector path = new Vector(0,1);
+        retval.addElement(-1);
+        retval.addElement(path);
+        if(!kb.equals(""))
+        {
+            Query cons = new Query("consult('" + kb + "')");
+            Hashtable[] consh = cons.allSolutions();
+            if(consh.length <= 0)
+            {
+                retval.set(0,-1);
+                return retval;
+            }
+        }
+        
+        head = head.trim();
+        String hname = getPredName(head);
+        if(head.equals("true") || builtInPredicate(hname) || lowLevelPredicate(hname))
+        {
+            retval.set(0,0);
+            return retval;
+        }
+        if(head.equals("false"))
+        {
+            retval.set(0,-1);
+            return retval;
+        }
+        
+        // First check if this query is satisfiable at all
+        QueryResult check = queryResult("",head);
+        //System.out.println("HEAD: " + head + " ; " + check.count + " ; " + check);
+        if(check.count < 0)
+        {
+            retval.set(0,-1);
+            return retval;
+        }
+        
+        int minDepth = -1;
+        Vector bestSelection = new Vector(0,1);
+        String bestClause = "true";
+        String refNum = "";
+        Hashtable validBindings[] = check.result;
+        for(int bindings=0;bindings<check.count || (bindings == 0 && check.count == 0);bindings++)
+        {
+            if(!(check.count == 0 && bindings == 0))
+                head = unify(head,validBindings[bindings],null);
+            
+            // Run a DFS to get the minimum depth
+            String b = "BgetMinDerivationTreeDepth";
+            String r = "REFERENCEgetMinDerivationTreeDepth";
+            String sq = "clause((" + head + ")," + b + "," + r + ")";
+            QueryResult qrclause = queryResult("",sq);
+            if(qrclause.count < 0)
+            {
+                retval.set(0,-1);
+                return retval;
+            }
+            Hashtable ht[] = qrclause.result;       // List of clauses with 'head' as head
+            // Implicit assumption that tail is CNF of ground terms; modify this later
+            for(int i=0;i<ht.length;i++)
+            {
+                Object o = ht[i].get(b);
+                String ref = ht[i].get(r).toString();
+                Object oid = policyMap.get(Long.parseLong(ref));
+                o = replaceOldVarsAfterSubst(o.toString(),ht[i],b);
+                if(o.equals("true"))
+                {   // Leaf node
+                    if(oid != null)
+                    {   // Make sure that ground predicates belong to the correct side
+                        String soid = oid.toString();
+                        String phead = getPredName(head);
+                        if(!(requestable(head,"") || phead.equals("access") || phead.equals("obey")
+                                || phead.equals("accessInfo")))
+                        {   // Not a state or request predicate
+                            if(!soid.equals(exID))
+                            {
+                                retval.set(0,-1);
+                                return retval;
+                            }
+                        }
+                    }
+                    retval.set(0,1);
+                    path.addElement(ref + Constants.DELIM + head + " :- true");
+                    path.addElement(new Vector(0,1));
+                    retval.set(1,path);
+                    return retval;
+                }
+                
+                String examinerID = exID;
+                if(oid != null)
+                    examinerID = oid.toString();
+                Term unot = Util.textToTerm(o.toString());
+                Vector body = getTokens((Compound)unot);   // Body of the current clause under consideration
+                o = "";
+                for(int j=0;j<body.size();j++)
+                {   // Each 'pred' below necessarily reflects our current binding under consideration
+                    String pred = (body.elementAt(j)).toString();
+                    Compound cpred = (Compound) Util.textToTerm(pred);
+                    String predName = cpred.name();
+                    int predArity = cpred.arity();
+                    String rest = "";
+                    for(int k=2;k<=predArity;k++)
+                    {
+                        if(k == 2)
+                            rest = cpred.arg(k).toString();
+                        else
+                            rest = rest + "," + cpred.arg(k);
+                    }
+                    if(predName.equals("possess") && predArity > 1)
+                    {
+                        String arg1 = getArgument(pred,1);
+                        if((examinerID.equals(locID) && arg1.equals("'" + negID + "'"))
+                                || (examinerID.equals(negID) && arg1.equals("'" + locID + "'")))
+                              {
+                                  String aipred = "access('" + examinerID + "'," + rest + "," + arg1 + ")";
+                                  body.insertElementAt(aipred,j+1);
+                              }
+                    }
+                    else if(predName.equals("action") && predArity > 2)
+                    {
+                        String arg1 = getArgument(pred,1);
+                        String actionType = getArgument(pred,3);
+                        if((examinerID.equals(locID) && arg1.equals("'" + negID + "'"))
+                                || (examinerID.equals(negID) && arg1.equals("'" + locID + "'")))
+                              {
+                                  String aipred = "obey('" + examinerID + "'," + actionType + "," + arg1 + ")";
+                                  body.insertElementAt(aipred,j+1);
+                              }
+                    }
+                    else
+                    {
+                        QueryResult spqr = queryResult("","statePred(" + predName + ")");
+                        if(spqr.count < 0 && requestable(pred,""))
+                        {
+                            String arg1 = getArgument(pred,1);
+                            {
+                                if((examinerID.equals(locID) && arg1.equals("'" + negID + "'"))
+                                  || (examinerID.equals(negID) && arg1.equals("'" + locID + "'")))
+                                {
+                                    String tpred = predName + "(" + rest + ")";
+                                    String aipred = "accessInfo('" + examinerID + "'," + tpred + "," + arg1 + ")";
+                                    body.insertElementAt(aipred,j+1);
+                                }
+                            }
+                        }
+                    }
+                    if(o.equals(""))
+                        o = body.elementAt(j).toString();
+                    else
+                        o = o + "," + body.elementAt(j);
+                }
+                QueryResult bctest = new QueryResult();
+                bctest = queryResult("",o.toString());
+                if(bctest.count < 0)
+                    continue;
+
+                // Only clauses that satisfy the current solution binding will be examined further
+                int maxComponentDepth;
+                Vector childTree;
+                for(int bcc=0;bcc<bctest.count || (bcc == 0 && bctest.count == 0);bcc++)
+                {
+                    maxComponentDepth = 0;
+                    childTree = new Vector(0,1);
+                    //String uno = unify(o.toString(),bctest.result[bcc],null);
+                    String uno = o.toString();
+                    if(!(bctest.count == 0 && bcc == 0))
+                        uno = unify(o.toString(),bctest.result[bcc],null);
+                    unot = Util.textToTerm(uno);
+                    body = getTokens((Compound)unot);   // Body of the current clause under consideration
+                    for(int j=0;j<body.size();j++)
+                    {   // Each 'pred' below necessarily reflects our current binding under consideration
+                        String pred = (body.elementAt(j)).toString();
+                        Object osubtree = examinedPredDepths.get(pred);
+                        Vector subtree;
+                        if(osubtree != null)
+                            subtree = (Vector) osubtree;
+                        else
+                        {
+                            subtree = getMinNegotiationTreeDepth("",pred,locID,negID,examinerID,policyMap);
+                            examinedPredDepths.put(pred,subtree);
+                        }
+                        //Vector subtree = getMinNegotiationTreeDepth("",pred,locID,negID,examinerID,policyMap);
                         int depth = java.lang.Integer.parseInt(subtree.elementAt(0).toString());
                         if(depth < 0)
                         {
