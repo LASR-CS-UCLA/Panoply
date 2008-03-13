@@ -818,8 +818,10 @@ public class Controller extends DefaultStatelessAnalyzerObject
             return false;
         if(stateRequest(s))
             return false;
-        else
+        else if(pEngine.requestable(s,""))
             return true;
+        else
+            return false;
     }
     
 	public String format(String pred, String name)
@@ -1468,10 +1470,10 @@ public class Controller extends DefaultStatelessAnalyzerObject
 		}
 		else if((s = possession(sr)) != null)
 			return format("access(" + s + ")",Constants.SPHEREVAR);
-        else if(queryPred(srq))
+        else if(queryPred(sr))
         {
-            String req = srq;
-            Vector qelems = pEngine.getTokens(Util.textToTerm(srq));
+            String req = sr;
+            Vector qelems = pEngine.getTokens(Util.textToTerm(sr));
             for(int i=0;i<qelems.size();i++)
                 req = req + "," + format("accessInfo(" + (qelems.elementAt(i)).toString() + ")",Constants.SPHEREVAR);
             return req;
@@ -1796,7 +1798,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
 		{
 			query = generateLocalQuery(req,i);
 			res = pEngine.queryResult("",query);
-            //System.out.println("Controller: Service request query=" + query + " ; " + res.count);
+            //System.out.println("Controller: Service request query = " + query + " ; " + res.count);
 			if(res.count == -1)
 			{
 			    /*if(((String)req.getOption(ids[i])).equals("q"))
@@ -2023,6 +2025,9 @@ public class Controller extends DefaultStatelessAnalyzerObject
 
     public NegotiationMessage handleExtra(NegotiationMessage nm, int id, String req, String ext)
     {
+        String negTest = SpherePrefs.getProperty("NegotiationTesting");
+        if(negTest != null && negTest.equals("on"))
+            return nm;
         String pred = pEngine.getPredName(ext);
         String preq = new String(req);
         
@@ -3409,6 +3414,12 @@ public class Controller extends DefaultStatelessAnalyzerObject
 	private boolean checkProof(String refReqRecv, String mainreq, String req, Vector plist, Object recvOpt)
     {
         proofFirstPassFailed = true;
+        String negTest = SpherePrefs.getProperty("NegotiationTesting");
+        if(negTest != null && negTest.equals("on"))
+        {
+            proofFirstPassFailed = false;
+            return true;
+        }
         String preq = new String(mainreq);
         if(possession(mainreq) != null)
         {
@@ -3985,6 +3996,9 @@ public class Controller extends DefaultStatelessAnalyzerObject
 
     private Object getSupportObject(String desc)
     {
+        String negTest = SpherePrefs.getProperty("NegotiationTesting");
+        if(negTest != null && negTest.equals("on"))
+            return desc;
         String pred = pEngine.getPredName(desc);
         if(pred.equals("text") || pred.equals("file"))
         {
@@ -4045,6 +4059,9 @@ public class Controller extends DefaultStatelessAnalyzerObject
     
     private String checkSupportObject(String desc, Object obj)
     {
+        String negTest = SpherePrefs.getProperty("NegotiationTesting");
+        if(negTest != null && negTest.equals("on"))
+            return "true";
         String pred = pEngine.getPredName(desc);
         if(pred.equals("text") || pred.equals("file"))
         {
@@ -4218,6 +4235,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
             setReqStatus(polr,"",RECV);
             String pquery = generateLocalQuery(pol,i);
             res = pEngine.queryResult("",pquery);
+            //System.out.println("Controller: Process policy query = " + pquery + " ; " + res.count);
             if(res.count == -1)
             {
                 // Differentiate between policy rule that dictates choices, and those that dictate obligations on my part.
