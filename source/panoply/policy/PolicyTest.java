@@ -53,6 +53,37 @@ class PolicyTest
             System.out.println(vars[i]);
 		PolicyEngine peng = new PolicyEngine("sph");
 		JPL.setDTMMode(false);
+        
+        System.out.println(("A").compareTo("a"));
+        System.out.println(("d").compareTo("a"));
+        System.out.println(("x(tom)").compareTo("x(toMm)"));
+        
+        //Test Hashtable matching and pruning
+        Hashtable[] harr = new Hashtable[4];
+        harr[0] = new Hashtable();
+        harr[0].put("A","a(Y)");
+        harr[0].put("B","b");
+        harr[0].put("C","c");
+        harr[0].put("D","d");
+        harr[1] = new Hashtable();
+        harr[1].put("A","S");
+        harr[1].put("B","W");
+        harr[1].put("C","W");
+        harr[1].put("D","_5");
+        harr[2] = new Hashtable();
+        harr[2].put("A","a(tom)");
+        harr[2].put("B","b");
+        harr[2].put("C","c(X)");
+        harr[2].put("D","d");
+        harr[3] = new Hashtable();
+        harr[3].put("A","_12");
+        harr[3].put("B","_45");
+        harr[3].put("C","_45");
+        harr[3].put("D","_207668");
+        harr = peng.sortAndPrune(harr);
+        for(int i=0;i<harr.length;i++)
+            System.out.println("Hash " + i + ": " + harr[i]);
+        
 		Hashtable uni = new Hashtable();
 		uni.put("X","cat");
 		uni.put("Z","Y");
