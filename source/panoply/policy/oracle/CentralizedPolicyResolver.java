@@ -35,6 +35,7 @@ public class CentralizedPolicyResolver
         peng = new PolicyEngine();
         peng.setJPLModeToFalse();
         peng.initProlog();
+        peng.negotiating = false;
         peng.initialize(initFile);
         controller = new Controller("","",peng);
         policyMap = new Hashtable<Long,String>();
@@ -46,6 +47,7 @@ public class CentralizedPolicyResolver
         peng = new PolicyEngine();
         peng.setJPLModeToFalse();
         peng.initProlog();
+        peng.negotiating = false;
         controller = new Controller(peng);
         policyMap = new Hashtable<Long,String>();
         shared = true;
@@ -676,12 +678,12 @@ public class CentralizedPolicyResolver
         Vector dtree = peng.getMinNegotiationTreeDepth("",req,localName,negName,localName,policyMap);
         //TEST-----
         Vector tree = (Vector) dtree.elementAt(1);
-        if(tree.size() > 0)
+        /*if(tree.size() > 0)
         {
             System.out.println("UNCOMPRESSED TREE:\n------------------");
             printTree(0,tree);
             System.out.println("UNCOMPRESSED TREE DONE:\n------------------");
-        }
+        }*/
         //-----TEST
         int derivationTreeDepth = (Integer)dtree.elementAt(0);
         if(derivationTreeDepth <= 0)
@@ -863,7 +865,9 @@ public class CentralizedPolicyResolver
                     if(req == null)
                         break;
                     req = req.trim();
-                    System.out.println("REQ " + (count++) + ": " + req + "\n");
+                    if(req.startsWith("%"))
+                        continue;
+                    System.out.println("\nREQ " + (count++) + ": " + req);
                     //String req = "action(order,play,VAR),voucher(VAR)";//"voucher(VAR)";
                     //String req = "member('" + sp1 + "')";
                     //String req = "member";String neg1 = sp1;String neg2 = sp2;
