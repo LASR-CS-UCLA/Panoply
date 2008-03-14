@@ -15,6 +15,7 @@ import org.omg.uml.foundation.datatypes.Expression;
 import org.omg.uml.foundation.datatypes.TransitionRelation;
 import org.omg.uml.foundation.datatypes.TransitionRelationEnum;
 import org.omg.uml.modelmanagement.Model;
+import org.omg.uml.UmlPackage;
 
 import org.omg.uml.behavioralelements.statemachines.*;
 
@@ -39,7 +40,7 @@ public class XMIImporter {
     static final String METAMODEL_URL = "file:/root/workspace/Panoply/resources/mof/01-02-15_Diff.xml";
     
     XMIReader XMIreader = null;
-    protected RefPackage umlPackage = null;
+    protected RefPackage refPackage = null;
     
     // Top level MOF extent.
     protected ModelPackage mofExtent = null;
@@ -107,11 +108,11 @@ public class XMIImporter {
 	        }
 	    }
 	    
-	    umlPackage = repository.getExtent(MODEL_EXTENT_NAME);
+	    refPackage = repository.getExtent(MODEL_EXTENT_NAME);
 	    System.out.println("MDR Init - tried to get UML extent");
-	    if (umlPackage == null) {
+	    if (refPackage == null) {
 	        try {
-	            umlPackage =
+	            refPackage =
 	                repository.createExtent(
 	                        MODEL_EXTENT_NAME, mofPackage);
 	        } catch (org.netbeans.api.mdr.CreationFailedException e) {
@@ -121,7 +122,7 @@ public class XMIImporter {
 	        System.out.println("MDR Init - created UML extent");
 	    }
 	
-	    if (umlPackage == null) {
+	    if (refPackage == null) {
 	    	System.out.println("Could not find MofPackage UML");
 	        System.exit(1);
 	        return;
@@ -144,7 +145,7 @@ public class XMIImporter {
     public ProtocolProject read(String fileURI){	    
 	    try {
 	    	Collection xmiModelCollection =
-	            XMIreader.read(fileURI, umlPackage);
+	            XMIreader.read(fileURI, refPackage);
 
 			Iterator iterator =  xmiModelCollection.iterator();
 			while (iterator.hasNext()) {
@@ -234,8 +235,15 @@ public class XMIImporter {
     /**
      * @return Returns the root UML Factory package for user model.
      */
-    public RefPackage getUmlPackage() {
-        return umlPackage;
+    public RefPackage getRefPackage() {
+        return refPackage;
+    }
+    
+    /**
+     * @return Returns the root UML Factory package for user model.
+     */
+    public UmlPackage getUmlPackage() {
+        return (UmlPackage) refPackage;
     }
     
     /**

@@ -216,19 +216,26 @@ public class EventManipulationInternalFrame extends JInternalFrame{
 	public void enableEventMenu(boolean flag){
 		traceMenu.setEnabled(flag);
 		viewMenu.setEnabled(flag);
+		viewBackwardHierarchy.setEnabled(flag);
+		viewForwardHierarchy.setEnabled(flag);
+		viewStackTrace.setEnabled(flag);
+		viewMatchedTransition.setEnabled(flag);
+		showMatchedTransitionInArgo.setEnabled(flag);
+		copy2ToolPanel.setEnabled(flag);
 	}
 	
 	public void enableProtocolMenu(boolean flag){
-		// protocolMenu.setEnabled(flag);
+		viewMenu.setEnabled(flag);
+		showMatchedTransitionInArgo.setEnabled(flag);		
 	}
 	
-	public void commandToArgoShowTransition(){			
-		if (selectedAnalyzerEvent==null){
-			JOptionPane.showMessageDialog(this, "Please select an event first");
+	public void commandToArgoShowTransition(){		
+		if ((selectedTransition==null) && (selectedAnalyzerEvent==null)){
+			JOptionPane.showMessageDialog(this, "Please select an E-Event or P-Event first");
 			return;
 		}
-		
-		Transition transition = 
+		Transition transition = selectedTransition;
+		if (transition==null) transition = 
 			(Transition) selectedAnalyzerEvent.getMatchedDefinitionEvent();
 		if (transition==null){
 			JOptionPane.showMessageDialog(this, "This event doesn't have a matching prototype transition");

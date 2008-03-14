@@ -17,12 +17,13 @@ import org.omg.uml.foundation.datatypes.TransitionRelationEnum;
 
 public class ProtocolHelper {    
     /**
-     * Extract the DefAnalyzerEvent from a transition
+     * Extract the trigger DefAnalyzerEvent from a transition
      * 
      * @param transition:	the transition contains the analyzer event
      * @return			: 	the DefAnalyzerEvent or null if not found
      */
-    public static DefAnalyzerEvent getDefAnalyzerEvent(Transition transition){
+    public static DefAnalyzerEvent getTriggerDae(Transition transition){
+    	if (transition==null) return null;
 		Event trigger = transition.getTrigger();
 		if (trigger instanceof DefAnalyzerEvent){
 			DefAnalyzerEvent defanaevent = (DefAnalyzerEvent) trigger;
@@ -31,9 +32,20 @@ public class ProtocolHelper {
 		return null;
     }
     
-    public static Parameter getParameter(DefAnalyzerEvent anaevent, String paramName){
-    	if (paramName==null) return null;
-    	Iterator iterator = anaevent.getParameter().iterator();
+    /**
+     * Extract the ref DefAnalyzerEvent from a transition
+     * 
+     * @param transition:	the transition contains the analyzer event
+     * @return			: 	the DefAnalyzerEvent or null if not found
+     */
+    public static DefAnalyzerEvent getRefDae(Transition transition){
+    	if (transition==null) return null;
+		return transition.getRefDae();
+    }
+    
+    public static Parameter getParameter(DefAnalyzerEvent defevt, String paramName){
+    	if ((defevt==null) || (paramName==null)) return null;
+    	Iterator iterator = defevt.getParameter().iterator();
     	while (iterator.hasNext()) {
     		Parameter param = (Parameter) iterator.next();
     		if (paramName.equals(param.getName())) return param;
@@ -77,9 +89,9 @@ public class ProtocolHelper {
     	return true;
     }
 
-    public static boolean contain(Transition transition, PlainParameterList paramlst){
+    public static boolean triggerDaeContain(Transition transition, PlainParameterList paramlst){
     	if (transition==null) return false;
-    	DefAnalyzerEvent defanaevt = ProtocolHelper.getDefAnalyzerEvent(transition);
+    	DefAnalyzerEvent defanaevt = getTriggerDae(transition);
     	return contain(defanaevt, paramlst);
     }
     
