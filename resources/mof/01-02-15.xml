@@ -3433,6 +3433,14 @@
                 <XMI.field>false</XMI.field> <!-- is_unique -->
               </Model:StructuralFeature.multiplicity>
             </Model:Reference>
+            <Model:Reference xmi.id='a560-1' name='refDae' annotation='' scope='instance_level' visibility='public_vis' isChangeable='true' type='a552AnalyzerEvent' referencedEnd='a561-refDae'>
+              <Model:StructuralFeature.multiplicity>
+                <XMI.field>0</XMI.field> <!-- lower -->
+                <XMI.field>1</XMI.field> <!-- upper -->
+                <XMI.field>false</XMI.field> <!-- is_ordered -->
+                <XMI.field>false</XMI.field> <!-- is_unique -->
+              </Model:StructuralFeature.multiplicity>
+            </Model:Reference>
             <Model:Reference xmi.id='a562' name='source' annotation='' scope='instance_level' visibility='public_vis' isChangeable='true' type='a525' referencedEnd='a563'>
               <Model:StructuralFeature.multiplicity>
                 <XMI.field>1</XMI.field> <!-- lower -->
@@ -3832,6 +3840,26 @@
               </Model:AssociationEnd.multiplicity>
             </Model:AssociationEnd>
             <Model:AssociationEnd xmi.id='a561' name='trigger' annotation='' isNavigable='true' aggregation='none' isChangeable='true' type='a522'>
+              <Model:AssociationEnd.multiplicity>
+                <XMI.field>0</XMI.field> <!-- lower -->
+                <XMI.field>1</XMI.field> <!-- upper -->
+                <XMI.field>false</XMI.field> <!-- is_ordered -->
+                <XMI.field>false</XMI.field> <!-- is_unique -->
+              </Model:AssociationEnd.multiplicity>
+            </Model:AssociationEnd>
+          </Model:Namespace.contents>
+        </Model:Association>
+        <Model:Association xmi.id='a607-refDae' name='A_transition_refDae' annotation='' isRoot='true' isLeaf='true' isAbstract='false' visibility='public_vis' isDerived='false'>
+          <Model:Namespace.contents>
+            <Model:AssociationEnd xmi.id='a608-refDae' name='transition' annotation='' isNavigable='true' aggregation='shared' isChangeable='true' type='a515'>
+              <Model:AssociationEnd.multiplicity>
+                <XMI.field>0</XMI.field> <!-- lower -->
+                <XMI.field>-1</XMI.field> <!-- upper -->
+                <XMI.field>false</XMI.field> <!-- is_ordered -->
+                <XMI.field>true</XMI.field> <!-- is_unique -->
+              </Model:AssociationEnd.multiplicity>
+            </Model:AssociationEnd>
+            <Model:AssociationEnd xmi.id='a561-refDae' name='refDae' annotation='' isNavigable='true' aggregation='none' isChangeable='true' type='a552AnalyzerEvent'>
               <Model:AssociationEnd.multiplicity>
                 <XMI.field>0</XMI.field> <!-- lower -->
                 <XMI.field>1</XMI.field> <!-- upper -->
