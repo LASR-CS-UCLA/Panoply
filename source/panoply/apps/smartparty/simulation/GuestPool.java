@@ -175,7 +175,11 @@ public class GuestPool implements Runnable {
 			FileInputStream fis = null;
 		try {
 			fis = new FileInputStream(userDb);
-		} catch (FileNotFoundException fnfe) { fnfe.printStackTrace(); }
+		} catch (FileNotFoundException fnfe) { 
+			fnfe.printStackTrace();
+			System.out.println("Error: could not find the necessary file " + userDb + " in working directory.");
+			System.exit(1);
+		}
 		BufferedReader br = new BufferedReader(new InputStreamReader(fis));
 		guestList = new ArrayList<GuestProfile>();
 		
