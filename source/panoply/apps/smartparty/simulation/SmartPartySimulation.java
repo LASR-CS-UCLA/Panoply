@@ -741,6 +741,8 @@ public class SmartPartySimulation implements Runnable {
 			System.err.println("   <IGOVERLAP>");
 			System.err.println("   <preference shape>");
 			System.err.println("To specify an optional parameter, all parameters before it must also be specified.");
+			System.err.println("Run in same directory as lastfm/users/" + GuestPool.userDb);
+			System.err.println("Last.fm profile data is located in Panoply CVS under resources/smartparty/simulation/lastfm.tar.gz");
 			System.exit(0);
 		}
 		sps.fileprefix = args[0];

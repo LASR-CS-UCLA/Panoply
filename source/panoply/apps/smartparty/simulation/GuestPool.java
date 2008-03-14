@@ -32,7 +32,7 @@ public class GuestPool implements Runnable {
 	int maxRounds = 0;
 	//static String userDb = "users-top30p";
 	//static String userDb = "allusers";
-	static String userDb = "users-top100p";
+	public static String userDb = "users-top100p";
 	double songCount = 0;
 	double availCount = 0;
 	Statistics availStats;
