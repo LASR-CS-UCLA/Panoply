@@ -2664,12 +2664,23 @@ public class Controller extends DefaultStatelessAnalyzerObject
                 if(refReqRecv == null || refReqRecv.trim().equals(""))
                     refReqRecv = "";
                 else
+                {
                     refReqRecv = makeQuery(refReqRecv);
+                    Vector rrrToks = pEngine.getTokens(Util.textToTerm(refReqRecv));
+                    if(rrrToks.size() > 0)
+                        refReqRecv = rrrToks.elementAt(0).toString();
+                }
             }
+            Vector supportToks = new Vector(0,1);
             while(reqmST.hasMoreTokens())
             {
                 String nextTok = reqmST.nextToken();
                 reqSt = reqSt + "," + nextTok;
+                if(!(offer.equals("false") || offer.equals("true")))
+                {
+                    supportToks.addElement(nextTok);
+                    continue;
+                }
                 QueryResult ntq = pEngine.queryResult("",nextTok);
                 if(ntq.count < 0)
                 {
@@ -2849,18 +2860,18 @@ public class Controller extends DefaultStatelessAnalyzerObject
                     String reqpred = pEngine.getPredName(request);
                     QueryResult stateQuery = pEngine.queryResult("","stateToRequest(State,(" + reqpred + "))");
 					if(stateQuery.count > 0)
-                    {
                         statement = format(stateQuery.result[0].get("State").toString(),off.getSrc());
-                        if(supportStr.equals(""))
-                        {
-                            pEngine.addStatement(statement);
-                            pEngine.addTemporaryAssertion(off.getSrc(),statement);
-                        }
-                        else
-                        {
-                            pEngine.addStatement(statement + ":-" + supportStr);
-                            pEngine.addTemporaryAssertion(off.getSrc(),statement + ":-" + supportStr);
-                        }
+                    else
+                        statement = format(request,off.getSrc());
+                    if(supportStr.equals(""))
+                    {
+                        pEngine.addStatement(statement);
+                        pEngine.addTemporaryAssertion(off.getSrc(),statement);
+                    }
+                    else
+                    {
+                        pEngine.addStatement(statement + ":-" + supportStr);
+                        pEngine.addTemporaryAssertion(off.getSrc(),statement + ":-" + supportStr);
                     }
 				}
                 pEngine.removeStatement("request((" + reqSt + "),r)");
@@ -2971,12 +2982,30 @@ public class Controller extends DefaultStatelessAnalyzerObject
                     for(int ri=0;ri<qres.length;ri++)
                     {
                         unist = pEngine.unify(request,qres[ri],null);
+                        
+                        supportStr = "";
+                        for(int toki=0;toki<supportToks.size();toki++)
+                        {
+                            String nextTok = supportToks.elementAt(toki).toString();
+                            nextTok = pEngine.unify(nextTok,qres[ri],null);
+                            QueryResult ntq = pEngine.queryResult("",nextTok);
+                            if(ntq.count < 0)
+                            {
+                                if(!refReqRecv.equals(""))
+                                    pEngine.addTemporaryPredicate(off.getSrc(),refReqRecv,nextTok);
+                                if(supportStr.equals(""))
+                                    supportStr = "(" + nextTok + ")";
+                                else
+                                    supportStr = supportStr + ",(" + nextTok + ")";
+                            }
+                        }
+                        
                         //Vector univec = pEngine.getTokens((Compound)Util.textToTerm(unist));
                         Vector univec = pEngine.getTokens((Compound) pEngine.convertStringToTerm(unist));
                         for(int rj=0;rj<univec.size();rj++)
                         {
                             String stmt = (univec.elementAt(rj)).toString();
-                            pEngine.addStatement(format(stmt,off.getSrc()));
+                            //pEngine.addStatement(format(stmt,off.getSrc()));
                             String statement = null;
                             if((statement = action(stmt)) != null)
                             {
@@ -2988,26 +3017,49 @@ public class Controller extends DefaultStatelessAnalyzerObject
                                 {
                                     String mode = c.arg(1).toString();
                                     if(mode.equals("order"))
-                                    {
                                         statement = "action(" + off.getSrc() + "," + statement + ")";
-                                        pEngine.addStatement(statement);
-                                    }
                                     if(mode.equals("permission"))
-                                    {
                                         statement = "permitted(" + off.getSrc() + ",action(" + statement + "))";
+                                    if(supportStr.equals(""))
+                                    {
                                         pEngine.addStatement(statement);
+                                        pEngine.addTemporaryAssertion(off.getSrc(),statement);
+                                    }
+                                    else
+                                    {
+                                        pEngine.addStatement(statement + ":-" + supportStr);
+                                        pEngine.addTemporaryAssertion(off.getSrc(),statement + ":-" + supportStr);
                                     }
                                 }
+                                
                             }
                             else if((statement = possession(stmt)) != null)
                             {
-                                pEngine.addStatement("possess(" + off.getSrc() + "," + statement + ")");
-                                pEngine.addStatement("permitted(" + off.getSrc() + "," + statement + ")");
-                                //pEngine.addStatement("possess(" + statement + ")");
+                                if(supportStr.equals(""))
+                                {
+                                    pEngine.addStatement("possess(" + off.getSrc() + "," + statement + ")");
+                                    pEngine.addStatement("permitted(" + off.getSrc() + "," + statement + ")");
+                                    //pEngine.addStatement("possess(" + statement + ")");
+                                }
+                                else
+                                {
+                                    pEngine.addStatement("possess(" + off.getSrc() + "," + statement + ") :- " + supportStr);
+                                    pEngine.addStatement("permitted(" + off.getSrc() + "," + statement + ") :- " + supportStr);
+                                }
                             }
                             else if((statement = policy(stmt)) != null)
                             {
-                                pEngine.addStatement(format(statement,off.getSrc()));
+                                String fst = format(statement,off.getSrc());
+                                if(supportStr.equals(""))
+                                {
+                                    pEngine.addStatement(fst);
+                                    pEngine.addTemporaryAssertion(off.getSrc(),fst);
+                                }
+                                else
+                                {
+                                    pEngine.addStatement(fst + " :- " + supportStr);
+                                    pEngine.addTemporaryAssertion(off.getSrc(),fst + " :- " + supportStr);
+                                }
                             }
                             else
                             {
@@ -3017,9 +3069,18 @@ public class Controller extends DefaultStatelessAnalyzerObject
                                 pEngine.addStatement(statement);*/
                                 QueryResult stateQuery = pEngine.queryResult("","stateToRequest(State,(" + reqpred + "))");
                                 if(stateQuery.count > 0)
-                                {
                                     statement = format(stateQuery.result[0].get("State").toString(),off.getSrc());
+                                else
+                                    statement = format(stmt,off.getSrc());
+                                if(supportStr.equals(""))
+                                {
                                     pEngine.addStatement(statement);
+                                    pEngine.addTemporaryAssertion(off.getSrc(),statement);
+                                }
+                                else
+                                {
+                                    pEngine.addStatement(statement + ":-" + supportStr);
+                                    pEngine.addTemporaryAssertion(off.getSrc(),statement + ":-" + supportStr);
                                 }
                             }
                         }
