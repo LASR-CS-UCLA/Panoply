@@ -229,6 +229,7 @@ public class DatabaseGenerator
                 numGnames++;
             }
         }
+        Hashtable newSmap = new Hashtable();
         Random r = new Random();
         Hashtable associations = new Hashtable();
         for(int i=0;i<numSt;i++)
@@ -237,7 +238,7 @@ public class DatabaseGenerator
             int sarity = spred.arity();
             String npred;
             String sname = spred.name();
-            Object oconsts = smap.get(spred.name());
+            Object oconsts = smap.get(sname);
             Vector consts = new Vector(0,1);
             if(oconsts != null)
                 consts = (Vector) oconsts;
@@ -250,6 +251,15 @@ public class DatabaseGenerator
                 if(sarity > 1)
                 {
                     npred = consts.get(r.nextInt(nconsts)).toString();
+                    if(oconsts != null)
+                    {
+                        Object onsmap = newSmap.get(sname);
+                        Vector vnsmap = new Vector(0,1);
+                        if(onsmap != null)
+                            vnsmap = (Vector) onsmap;
+                        vnsmap.addElement(npred);
+                        newSmap.put(sname,vnsmap);
+                    }
                     // Assume the next argument will be a number
                     npred = npred + "," + rf.randomInteger(6,false);
                 }
@@ -264,7 +274,18 @@ public class DatabaseGenerator
             {
                 npred = "";
                 if(sarity > 0)
+                {
                     npred = consts.get(r.nextInt(nconsts)).toString();
+                    if(oconsts != null)
+                    {
+                        Object onsmap = newSmap.get(sname);
+                        Vector vnsmap = new Vector(0,1);
+                        if(onsmap != null)
+                            vnsmap = (Vector) onsmap;
+                        vnsmap.addElement(npred);
+                        newSmap.put(sname,vnsmap);
+                    }
+                }
                 if(sarity > 1)
                 {
                     index = r.nextInt(numGnames);
@@ -291,6 +312,14 @@ public class DatabaseGenerator
         Vector retval = new Vector(2,0);
         retval.addElement(spreds);
         retval.addElement(associations);
+        Enumeration smapKeys = smap.keys();
+        while(smapKeys.hasMoreElements())
+        {
+            String smapkey = smapKeys.nextElement().toString();
+            if(newSmap.get(smapkey) == null)
+                newSmap.put(smapkey,smap.get(smapkey));
+        }
+        retval.addElement(newSmap);
         return retval;
     }
     
@@ -359,7 +388,8 @@ public class DatabaseGenerator
                 for(int j=0;j<vs;j++)
                     s[j] = vassoc.elementAt(j).toString();
                 s = eliminateSimilarPredicates(s);
-                sassoc = rf.randomSelection(s,s.length);
+                //sassoc = rf.randomSelection(s,s.length);
+                sassoc = rf.randomSelection(s,1);
             }
             else
                 sassoc = new String[0];
@@ -431,10 +461,17 @@ public class DatabaseGenerator
                         nstPred = nstPred + "," + arg;
                     continue;
                 }
+                if(i == 1 && (cstName.equals("member") || cstName.equals("memberIn")))
+                {
+                    nstPred = "X";
+                    break;
+                }
                 String charg = ch.get(arg).toString();
                 if(charg.equals(""))
                 {
                     if(i == 1 && cstName.equals("action") && !arg.equals("X"))
+                        charg = cstPred.arg(i).toString();
+                    else if(i == 1 && cstName.equals("possess") && !arg.equals("X") && cstPred.arity() == 2)
                         charg = cstPred.arg(i).toString();
                     else if(i == 2 && cstPred.arity() > 2 && cstName.equals("action") &&
                             cstPred.arg(1).toString().equals("X"))
@@ -668,11 +705,12 @@ public class DatabaseGenerator
                         args = args + "X";
                         if(n.equals("action") && !(arg.equals("order") || arg.equals("permission")))
                         {
-                            boolean actionType = r.nextBoolean();
+                            /*boolean actionType = r.nextBoolean();
                             if(actionType)
                                 args = args + ",order";
                             else
-                                args = args + ",permission";
+                                args = args + ",permission";*/
+                            args = args + ",order";
                         }
                         args = args + "," + arg;
                     }
@@ -684,11 +722,12 @@ public class DatabaseGenerator
                 {
                     if(!(arg.equals("order") || arg.equals("permission")))
                     {
-                        boolean actionType = r.nextBoolean();
+                        /*boolean actionType = r.nextBoolean();
                         if(actionType)
                             args = args + ",order";
                         else
-                            args = args + ",permission";
+                            args = args + ",permission";*/
+                        args = args + ",order";
                     }
                 }
                 args = args + "," + arg;
@@ -736,6 +775,8 @@ public class DatabaseGenerator
             }
             if(n.equals("memberIn"))    // HACK
                 s = "member(X)";
+            else if(n.equals("member"))
+                s = addStateVar(s);
             else
             {
                 s = removeStateVar(s);
@@ -759,7 +800,10 @@ public class DatabaseGenerator
                 }
             }
         }
-        s = modifyVars(s + "," + appends);
+        if(appends == null || appends.equals(""))
+            s = modifyVars(s);
+        else
+            s = modifyVars(s + "," + appends);
         return s;
     }
     
@@ -887,6 +931,7 @@ public class DatabaseGenerator
         Vector stPredsAssoc = associateState(statePredicates,groundPredicates,stateConstants);
         statePredicates = (String[]) stPredsAssoc.elementAt(0);
         Hashtable stateToGround = (Hashtable) stPredsAssoc.elementAt(1);
+        stateConstants = (Hashtable) stPredsAssoc.elementAt(2);
         
         /* Split the predicates generated so far into two sets of equal size,
          * one for each negotiator
@@ -1015,6 +1060,7 @@ public class DatabaseGenerator
             mapPolicyToNegotiator[i] = 0;
             boolean marked = false;
             Hashtable groundToState = new Hashtable();
+            Vector statePredsAssociated = new Vector(0,1);
             for(int j=0;j<numStPreds;j++)
             {
                 Vector grounds = new Vector(0,1);
@@ -1028,6 +1074,7 @@ public class DatabaseGenerator
                     Compound cestgkey = (Compound) Util.textToTerm(estgkey);
                     if(stelem.equals(cestgkey.name()))
                     {
+                        statePredsAssociated.addElement(estgkey);
                         if(!marked)
                         {
                             statePredAssocs[i] = estgkey;
@@ -1052,9 +1099,11 @@ public class DatabaseGenerator
                     nextSet[k + bodyClause.length] = grounds.elementAt(k).toString();
                 bodyClause = nextSet;
             }
-            if(bodyClause.length == 0)
+            /*if(bodyClause.length == 0)
                 bodyClause = rf.randomSelection(groundPredicates,1);
             else
+                bodyClause = rf.randomSelection(bodyClause,1);
+            if(bodyClause.length > 0)
                 bodyClause = rf.randomSelection(bodyClause,1);
             if(groundToState.containsKey(bodyClause[0]))
             {
@@ -1062,7 +1111,29 @@ public class DatabaseGenerator
                 mapPolicyToNegotiator[i] = mapStatePredsSet.get(statePredAssocs[i]);
             }
             else    // This policy (clause) is going to fail as there are no matching state predicates
+                statePredAssocs[i] = requestToState(statePredAssocs[i]);*/
+            // Revised code below
+            if(statePredsAssociated.size() == 0)
+            {
                 statePredAssocs[i] = requestToState(statePredAssocs[i]);
+                bodyClause = new String[0];
+            }
+            else
+            {
+                int selectedStatePred = r.nextInt(statePredsAssociated.size());
+                statePredAssocs[i] = statePredsAssociated.get(selectedStatePred).toString();
+                mapPolicyToNegotiator[i] = mapStatePredsSet.get(statePredAssocs[i]);
+                Vector vspa = (Vector) stateToGround.get(statePredAssocs[i]);
+                if(vspa.size() == 0)
+                    bodyClause = new String[0];
+                else
+                {
+                    bodyClause = new String[1];
+                    bodyClause[0] = vspa.elementAt(0).toString();
+                }
+            }
+            // Done revising code
+            
             Vector bassoc = obfuscateAndAssociateCharacteristics(bodyClause,groundToCharacteristic,statePredAssocs[i]);
             bodyClause = (String[]) bassoc.elementAt(0);
             statePredAssocs[i] = bassoc.elementAt(1).toString();
@@ -1160,6 +1231,8 @@ public class DatabaseGenerator
                 mapStatePredsSet,clauseHeads,mapPolicyToNegotiator);
         Vector goals1 = (Vector) goals.elementAt(0);
         Vector goals2 = (Vector) goals.elementAt(1);
+        goals1 = new Vector(0,1);
+        goals2 = new Vector(0,1);
 
         NegotiationMessage nm;
         String goal;
@@ -1305,8 +1378,10 @@ public class DatabaseGenerator
         int[] currDepthCount = new int[clauseHeads.length];
         Random rc = new Random(System.currentTimeMillis());
         boolean initialized = false;
+        System.out.println("\nBASIC CLAUSES\n--------------");
         for(int j=0;j<clauseHeads.length;j++)
         {
+            System.out.println("Clause " + j + ": " + clauses[j]);
             if(mapPolicyToNegotiator[j] == 0 || mapPolicyToNegotiator[j] == 3)
             {   // FIX: This shouldn't be done randomly
                 if(rc.nextBoolean())
@@ -1411,6 +1486,7 @@ public class DatabaseGenerator
         System.out.println("\nCLASSES:\n---------\n" + classes);
         Vector[] additionsToClause = new Vector[clauseHeads.length];
         int cmax = 0;
+        Vector<Integer> goalIndices = new Vector<Integer>(0,1);
         if(goals1.size() > 0)
         {
             // Set candidateChildren, currDepthCount, and descendants
@@ -1472,11 +1548,16 @@ public class DatabaseGenerator
                     else
                         source = (Integer) vtc.elementAt(treeClauses[i]);
                     dest = (Integer) vtc.elementAt(treeClauses[i-1]);
+                    if(!goalIndices.contains(source))
+                        goalIndices.addElement(source);
+                    if(!goalIndices.contains(dest))
+                        goalIndices.addElement(dest);
                     // Add source->dest link
                     Vector descendants = (Vector) descendantHeads.elementAt(dest);
                     String reqPredAssoc;
                     int side = mapPolicyToNegotiator[dest];
-                    if(mapPolicyToNegotiator[source] == side)
+                    //if(mapPolicyToNegotiator[source] == side)
+                    if(mapPolicyToNegotiator[source] != side)
                         reqPredAssoc = stateToRequest(statePredAssocs[dest],bodies[dest]);
                     else
                         reqPredAssoc = stateToClauseArgument(statePredAssocs[dest],bodies[dest]);
@@ -1502,7 +1583,8 @@ public class DatabaseGenerator
                         {
                             int kside = mapPolicyToNegotiator[cind];
                             String krpa = "";
-                            if(mapPolicyToNegotiator[source] == kside)
+                            //if(mapPolicyToNegotiator[source] == kside)
+                            if(mapPolicyToNegotiator[source] != kside)
                                 krpa = stateToRequest(statePredAssocs[cind],bodies[cind]);
                             else
                                 krpa = stateToClauseArgument(statePredAssocs[cind],bodies[cind]);
@@ -1574,11 +1656,16 @@ public class DatabaseGenerator
                     else
                         source = (Integer) vtc.elementAt(treeClauses[i]);
                     dest = (Integer) vtc.elementAt(treeClauses[i-1]);
+                    if(!goalIndices.contains(source))
+                        goalIndices.addElement(source);
+                    if(!goalIndices.contains(dest))
+                        goalIndices.addElement(dest);
                     // Add source->dest link
                     Vector descendants = (Vector) descendantHeads.elementAt(dest);
                     String reqPredAssoc;
                     int side = mapPolicyToNegotiator[dest];
-                    if(mapPolicyToNegotiator[source] == side)
+                    //if(mapPolicyToNegotiator[source] == side)
+                    if(mapPolicyToNegotiator[source] != side)
                         reqPredAssoc = stateToRequest(statePredAssocs[dest],bodies[dest]);
                     else
                         reqPredAssoc = stateToClauseArgument(statePredAssocs[dest],bodies[dest]);
@@ -1602,7 +1689,8 @@ public class DatabaseGenerator
                         {
                             int kside = mapPolicyToNegotiator[cind];
                             String krpa = "";
-                            if(mapPolicyToNegotiator[source] == kside)
+                            //if(mapPolicyToNegotiator[source] == side)
+                            if(mapPolicyToNegotiator[source] != kside)
                                 krpa = stateToRequest(statePredAssocs[cind],bodies[cind]);
                             else
                                 krpa = stateToClauseArgument(statePredAssocs[cind],bodies[cind]);
@@ -1631,13 +1719,16 @@ public class DatabaseGenerator
                 add = r.nextBoolean();
                 if(!add)
                     continue;
+                if(goalIndices.contains(j))
+                    continue;
                 if(currDepthCount[j] != 0 && candidateChildren[j].length > 0)
                 {
                     int selectedClause = candidateChildren[j][r.nextInt(candidateChildren[j].length)];
                     Vector descendants = (Vector) descendantHeads.elementAt(selectedClause);
                     String reqPredAssoc;
                     int side = mapPolicyToNegotiator[selectedClause];
-                    if(mapPolicyToNegotiator[j] == side)
+                    //if(mapPolicyToNegotiator[j] == side)
+                    if(mapPolicyToNegotiator[j] != side)
                         reqPredAssoc = stateToRequest(statePredAssocs[selectedClause],bodies[selectedClause]);
                     else
                         reqPredAssoc = stateToClauseArgument(statePredAssocs[selectedClause],bodies[selectedClause]);
@@ -1675,7 +1766,7 @@ public class DatabaseGenerator
                                 candidateChildren[k][l] = (Integer) newChildSet.elementAt(l);
                         }
                         //if(k == selectedClause || (currDepthCount[k] >= 0 && currDepthCount[j] >= currDepthCount[k]))
-                        if(k == selectedClause || currDepthCount[j] >= dmax)
+                        if(k == selectedClause || currDepthCount[j] >= dmax || ancestor)
                         {   // Remove j from k's children; 'depth(j) >= dmax' is implied here 
                             Vector newChildSet = new Vector(0,1);
                             for(int l=0;l<candidateChildren[k].length;l++)
@@ -1691,7 +1782,7 @@ public class DatabaseGenerator
                         Vector kdesc = (Vector) descendantHeads.elementAt(k);
                         ancestor = similarChild(kdesc,clauseHeads[j]);
                         //if(currDepthCount[k] >= 0 && currDepthCount[j] > currDepthCount[k] && !similar && !ancestor)
-                        if(!similar && !ancestor)
+                        if(currDepthCount[k] >= 0 && !similar && !ancestor)
                         {   // Add k to j's children
                             Vector newChildSet = new Vector(0,1);
                             for(int l=0;l<candidateChildren[j].length;l++)
@@ -1709,7 +1800,8 @@ public class DatabaseGenerator
                         {
                             int kside = mapPolicyToNegotiator[k];
                             String krpa = "";
-                            if(mapPolicyToNegotiator[j] == kside)
+                            //if(mapPolicyToNegotiator[j] == kside)
+                            if(mapPolicyToNegotiator[j] != kside)
                                 krpa = stateToRequest(statePredAssocs[k],bodies[k]);
                             else
                                 krpa = stateToClauseArgument(statePredAssocs[k],bodies[k]);
@@ -1875,7 +1967,7 @@ public class DatabaseGenerator
         {
             if(c.arity() != (cps.arity() + 1))
                 return false;
-            if(!cps.arg(1).toString().equals(arg))
+            if(cps.arity() == 2 && !cps.arg(1).toString().equals(arg))
                 return false;
             else
                 return true;
@@ -2189,7 +2281,7 @@ public class DatabaseGenerator
         try{
             //dg.runTests();
             //dg.runTests(4,4,7,7);
-            dg.runTests(1,1,5,9);
+            dg.runTests(1,1,10,10);
         } catch(IOException ioe) {ioe.printStackTrace();}
     }
 }
