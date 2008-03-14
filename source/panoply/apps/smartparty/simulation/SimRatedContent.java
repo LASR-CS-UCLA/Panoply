@@ -3,6 +3,17 @@ package panoply.apps.smartparty.simulation;
 import panoply.apps.smartparty.MediaMetaData;
 import panoply.apps.smartparty.simulation.GuestProfile;
 
+/*
+ * class SimRatedContent
+ * 
+ * motivation: to provide way to handle repeated songs
+ * 
+ * rather than setting rating to a negative number,
+ * rating is divided by 2*RATINGBASE for each time song is heard
+ * 
+ * tracks how many times a song has been heard.
+ */
+
 public class SimRatedContent implements Comparable<SimRatedContent> {
 	
 	String name;

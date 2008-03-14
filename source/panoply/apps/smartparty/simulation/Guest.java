@@ -749,11 +749,11 @@ public class Guest  {
 		
 		// if below threshold, pick new room from all rooms at random (including current room).
 		
-		if (SmartPartySimulation.GIVEROOMACHANCE && history.numSongsHeardHere() < SmartPartySimulation.MEDIAHISTORYLENGTH)
+		if (SmartPartySimulation.GIVEROOMACHANCE && history.numSongsHeardHere() < SmartPartySimulation.MEDIAHISTORYLENGTH[SmartPartySimulation.MOBILITYMODEL])
 			// we havent been in this room long enough to pass judgement
 			return currentRoom;
 		
-		if (history.averageSatisfactionInRoom(currentRoom) <= SmartPartySimulation.SATTHRESHOLD){
+		if (history.averageSatisfactionInRoom(currentRoom) <= SmartPartySimulation.SATTHRESHOLD[SmartPartySimulation.MOBILITYMODEL]){
 			// average satisfaction is below SATTHRESHOLD, seek better room
 
 			// return random room
@@ -771,11 +771,11 @@ public class Guest  {
 		// threshold used is SmartPartySimulation.SATTHRESHOLD
 		// number of songs to average is SmartPartySimulation.MEDIAHISTORYLENGTH
 		
-		if (SmartPartySimulation.GIVEROOMACHANCE && history.numSongsHeardHere() < SmartPartySimulation.MEDIAHISTORYLENGTH)
+		if (SmartPartySimulation.GIVEROOMACHANCE && history.numSongsHeardHere() < SmartPartySimulation.MEDIAHISTORYLENGTH[SmartPartySimulation.MOBILITYMODEL])
 			// we havent been in this room long enough to pass judgement
 			return currentRoom;
 		
-		if (history.averageSatisfactionInRoom(currentRoom) < SmartPartySimulation.SATTHRESHOLD){
+		if (history.averageSatisfactionInRoom(currentRoom) < SmartPartySimulation.SATTHRESHOLD[SmartPartySimulation.MOBILITYMODEL]){
 			// average satisfaction is below SATTHRESHOLD, seek better room
 			
 			// find lowest population
@@ -805,11 +805,11 @@ public class Guest  {
 		// threshold used is SmartPartySimulation.SATTHRESHOLD
 		// number of songs to average is SmartPartySimulation.MEDIAHISTORYLENGTH
 		
-		if (SmartPartySimulation.GIVEROOMACHANCE && history.numSongsHeardHere() < SmartPartySimulation.MEDIAHISTORYLENGTH)
+		if (SmartPartySimulation.GIVEROOMACHANCE && history.numSongsHeardHere() < SmartPartySimulation.MEDIAHISTORYLENGTH[SmartPartySimulation.MOBILITYMODEL])
 			// we havent been in this room long enough to pass judgement
 			return currentRoom;
 		
-		if (history.averageSatisfactionInRoom(currentRoom) < SmartPartySimulation.SATTHRESHOLD)
+		if (history.averageSatisfactionInRoom(currentRoom) < SmartPartySimulation.SATTHRESHOLD[SmartPartySimulation.MOBILITYMODEL])
 			// average satisfaction is below SATTHRESHOLD, seek better room
 			
 			// find highest satisfaction
@@ -852,11 +852,11 @@ public class Guest  {
 		// in other words, roomScore[room] holds the max number for choosing room
 		// then rng.nextInt(1000) chooses next room.
 		
-		if (SmartPartySimulation.GIVEROOMACHANCE && history.numSongsHeardHere() < SmartPartySimulation.MEDIAHISTORYLENGTH)
+		if (SmartPartySimulation.GIVEROOMACHANCE && history.numSongsHeardHere() < SmartPartySimulation.MEDIAHISTORYLENGTH[SmartPartySimulation.MOBILITYMODEL])
 			// we havent been in this room long enough to pass judgement
 			return currentRoom;
 		
-		if (history.averageSatisfactionInRoom(currentRoom) < SmartPartySimulation.SATTHRESHOLD){
+		if (history.averageSatisfactionInRoom(currentRoom) < SmartPartySimulation.SATTHRESHOLD[SmartPartySimulation.MOBILITYMODEL]){
 			// average satisfaction is below SATTHRESHOLD, seek better room
 			
 			//check for empty rooms, if any exist, choose randomly between them

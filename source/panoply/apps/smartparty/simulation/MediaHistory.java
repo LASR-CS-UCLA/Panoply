@@ -48,13 +48,13 @@ public class MediaHistory {
 	int numSongsHeardHere = 0; //number of songs heard in this room
 	
 	MediaHistory(Guest g) {
-		 this.roomHistory = new double[SmartPartySimulation.NUMROOMS][SmartPartySimulation.MEDIAHISTORYLENGTH];
+		 this.roomHistory = new double[SmartPartySimulation.NUMROOMS][SmartPartySimulation.MEDIAHISTORYLENGTH[SmartPartySimulation.MOBILITYMODEL]];
 		 // -1 indicates no song played so we initialize roomHistory to -1.
 		 for (int i = 0; i < roomHistory.length; i++)
 			 for (int j = 0; j < roomHistory[i].length; j++)
 				 roomHistory[i][j] = -1;		 
 		 
-		 this.heardHistory = new double[SmartPartySimulation.MEDIAHISTORYLENGTH];
+		 this.heardHistory = new double[SmartPartySimulation.MEDIAHISTORYLENGTH[SmartPartySimulation.MOBILITYMODEL]];
 		 //-1 indicates no song played so we initialize roomHistory to -1.
 		 for (int i=0; i < heardHistory.length; i++)
 			 heardHistory[i] = -1;
@@ -64,10 +64,10 @@ public class MediaHistory {
 	
 	void recordSatisfaction(Vector<Double> sats, int currentRoom){
 		// shift each room's satisfaction up an index to make room for incoming satisfaction at roomHistory[room][0]
-		double newRoomHistory[][] = new double[SmartPartySimulation.NUMROOMS][SmartPartySimulation.MEDIAHISTORYLENGTH];
+		double newRoomHistory[][] = new double[SmartPartySimulation.NUMROOMS][SmartPartySimulation.MEDIAHISTORYLENGTH[SmartPartySimulation.MOBILITYMODEL]];
 		
 		for (int room = 0; room < SmartPartySimulation.NUMROOMS; room++)
-			for (int i = 0; i < SmartPartySimulation.MEDIAHISTORYLENGTH - 1; i++)
+			for (int i = 0; i < SmartPartySimulation.MEDIAHISTORYLENGTH[SmartPartySimulation.MOBILITYMODEL] - 1; i++)
 				newRoomHistory[room][i+1] = roomHistory[room][i];
 		
 		roomHistory = newRoomHistory;
@@ -78,10 +78,10 @@ public class MediaHistory {
 		
 		
 		// shift heardHistory down to make room for new satisfaction
-		double newHeardHistory[] = new double[SmartPartySimulation.MEDIAHISTORYLENGTH];
+		double newHeardHistory[] = new double[SmartPartySimulation.MEDIAHISTORYLENGTH[SmartPartySimulation.MOBILITYMODEL]];
 		
 		// copy heardHistory values to new history
-		for (int i = 0; i < SmartPartySimulation.MEDIAHISTORYLENGTH - 1; i++)
+		for (int i = 0; i < SmartPartySimulation.MEDIAHISTORYLENGTH[SmartPartySimulation.MOBILITYMODEL] - 1; i++)
 			newHeardHistory[i+1] = heardHistory[i];
 		
 		newHeardHistory[0] = sats.elementAt(currentRoom);	//record sat of song last played in current room.
@@ -89,12 +89,12 @@ public class MediaHistory {
 		heardHistory = newHeardHistory;
 		
 		// update number of songs heard in this room
-		if (numSongsHeardHere < SmartPartySimulation.MEDIAHISTORYLENGTH)
+		if (numSongsHeardHere < SmartPartySimulation.MEDIAHISTORYLENGTH[SmartPartySimulation.MOBILITYMODEL])
 			numSongsHeardHere++;
 	}
 	
 	void guestChangedRooms(){
-		this.heardHistory = new double[SmartPartySimulation.MEDIAHISTORYLENGTH];
+		this.heardHistory = new double[SmartPartySimulation.MEDIAHISTORYLENGTH[SmartPartySimulation.MOBILITYMODEL]];
 		//-1 indicates no song played so we initialize roomHistory to -1.
 		 for (int i=0; i < heardHistory.length; i++)
 			 heardHistory[i] = -1;
