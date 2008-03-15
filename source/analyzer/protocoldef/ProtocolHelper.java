@@ -33,14 +33,31 @@ public class ProtocolHelper {
     }
     
     /**
-     * Extract the ref DefAnalyzerEvent from a transition
+     * Extract the subprotocol (a transition) from a transition
      * 
-     * @param transition:	the transition contains the analyzer event
+     * @param transition:	the transition contains the transition of a subprotocol
+     * @return			: 	the subtransition or null if not found
+     */
+    public static Transition getSubprotocol(Transition transition){
+    	if (transition==null) return null;
+		return transition.getSubprotocol();
+    }
+    
+    /**
+     * Extract the represent DefAnalyzerEvent from a transition
+     * More general than the getTriggerDae since this one will
+     * auto-traverse the subprotocol
+     * 
+     * @param transition:	the transition 
      * @return			: 	the DefAnalyzerEvent or null if not found
      */
-    public static DefAnalyzerEvent getRefDae(Transition transition){
+    public static DefAnalyzerEvent getRepresentDae(Transition transition){
     	if (transition==null) return null;
-		return transition.getRefDae();
+    	DefAnalyzerEvent defevt = getTriggerDae(transition);
+    	if (defevt!=null) return defevt;
+    	Transition subtransition = getSubprotocol(transition);
+    	if (subtransition==null) return null;
+    	return getRepresentDae(subtransition);
     }
     
     public static Parameter getParameter(DefAnalyzerEvent defevt, String paramName){

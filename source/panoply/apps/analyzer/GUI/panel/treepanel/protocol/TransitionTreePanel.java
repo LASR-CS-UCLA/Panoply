@@ -46,10 +46,8 @@ public class TransitionTreePanel extends TreePanel{
 		Iterator iter = transitionList.iterator();
 		while (iter.hasNext()){
 			Transition trans = (Transition) iter.next();
-			DefAnalyzerEvent defanaevt = ProtocolHelper.getTriggerDae(trans);
-			if (defanaevt==null) defanaevt = ProtocolHelper.getRefDae(trans);
 			DefaultMutableTreeNode childnode = new DefaultMutableTreeNode(					
-					new ToStringWrapper(defanaevt.getName(),trans));
+					new ToStringWrapper(trans.getName(),trans));
 			treeModel.insertNodeInto(childnode, topNode, topNode.getChildCount());			
 		}
 		treeModel.reload();

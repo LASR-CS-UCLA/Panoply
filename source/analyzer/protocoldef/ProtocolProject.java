@@ -64,8 +64,7 @@ public class ProtocolProject {
 		Vector<Transition> results = new Vector<Transition>();
 		for (int i=0; i<transitionVector.size(); i++){
 			Transition transition = transitionVector.get(i);
-			DefAnalyzerEvent defevt = ProtocolHelper.getTriggerDae(transition);
-			if (defevt==null) defevt = ProtocolHelper.getRefDae(transition);
+			DefAnalyzerEvent defevt = ProtocolHelper.getRepresentDae(transition);
 			if (ProtocolHelper.contain(defevt, newlst)) results.add(transition);
 		}
 		return results;
