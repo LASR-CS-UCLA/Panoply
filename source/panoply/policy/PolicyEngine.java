@@ -1109,7 +1109,7 @@ public class PolicyEngine
 		/*if((getKB()).equals(""))
 		    return new QueryResult(null,-1);*/
         
-        // Query is empty because this funtion was called only for the purpose of 'consult'ing a database.
+        // Query is empty because this function was called only for the purpose of 'consult'ing a database.
         // Return true for an empty query.
         if(query.equals(""))
         {
@@ -1191,7 +1191,7 @@ public class PolicyEngine
 
 		// For now, use goal processing to test each case;
 		// later on, write a function to parse query string to extract variables, if any.
-        Hashtable[] qResult = q.allSolutions();
+		Hashtable[] qResult = q.allSolutions();
         q.close();
         if(negotiating) unloadTemporaryPredicates(origQuery);
 		
@@ -1208,7 +1208,7 @@ public class PolicyEngine
 		
         //Check for duplicate entries. Suppress duplicates if found.
         Vector newQ = new Vector(0,1);
-        newQ.addElement(qResult[0].clone());
+        //newQ.addElement(qResult[0].clone());
         Vector<Hashtable> qresults = new Vector<Hashtable>(0,1);
         qResult = sortAndPrune(qResult);
         for(int i=0;i<qResult.length;i++)
@@ -5120,6 +5120,15 @@ public class PolicyEngine
                 return false;
         }
 	}
+    
+    public boolean statePredicate(String s)
+    {
+        QueryResult qr = queryResult("","statePred((" + s + "))");
+        if(qr.count < 0)
+            return false;
+        else
+            return true;
+    }
 	    
     /* 'sid' represents a SphereID.
      * This method tries to find out if 's' is global in general (if 'sid' is blank),
@@ -6155,8 +6164,8 @@ public class PolicyEngine
                     {   // Make sure that ground predicates belong to the correct side
                         String soid = oid.toString();
                         String phead = getPredName(head);
-                        if(!(requestable(head,"") || phead.equals("access") || phead.equals("obey")
-                                || phead.equals("accessInfo")))
+                        if(!(requestable(head,"") || statePredicate(phead) || phead.equals("access")
+                                || phead.equals("obey") || phead.equals("accessInfo")))
                         {   // Not a state or request predicate
                             if(!soid.equals(exID))
                             {
