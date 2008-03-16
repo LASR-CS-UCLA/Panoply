@@ -3249,7 +3249,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
             {
                 Object made = assocMadeRecv.remove(java.lang.Integer.toString(id));
                 // Check if more offers remain to be received before we deem a received request satisfied
-                if(!assocMadeRecv.containsValue(made))
+                if(Integer.parseInt(made.toString()) >= 0 && !assocMadeRecv.containsValue(made))
                     satisfiedReqRecv.addElement(made);
             }
 		}
