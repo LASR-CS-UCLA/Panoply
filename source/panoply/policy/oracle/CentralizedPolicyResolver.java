@@ -850,6 +850,7 @@ public class CentralizedPolicyResolver
                     //"source/panoply/policy/database/initialize.pl",sp1,sp2);
             cpr.importPolicies(sp1,sp2,policySet1);
             cpr.importPolicies(sp2,sp1,policySet2);
+            //cpr.peng.getPolicyList("");
             for(int i=0;i<2;i++)
             {
                 String gset = i == 0 ? goalSet1:goalSet2;
