@@ -1740,6 +1740,7 @@ public class DatabaseGenerator
                     mydescendants.addElement(clauseHeads[selectedClause]);
                     mydescendants.addAll(descendants);
                     descendantHeads.set(j,mydescendants);
+                    descendantHeads = updateDescendants(descendantHeads,clauseHeads[j],j);
                     boolean updateDepth = false;
                     if(currDepthCount[j] < 0)
                         updateDepth = true;
@@ -1819,6 +1820,25 @@ public class DatabaseGenerator
                                     candidateChildren[j][l] = (Integer) newChildSet.elementAt(l);
                             }
                         }
+                        for(int m=0;m<clauseHeads.length;m++)
+                        {
+                            if(m == k)
+                                continue;
+                            Vector mdesc = (Vector) descendantHeads.elementAt(m);
+                            if(similarChild(mdesc,clauseHeads[k]))
+                            {   // Remove 'm' from being a candidate child of 'k'
+                                Vector newChildSet = new Vector(0,1);
+                                for(int l=0;l<candidateChildren[k].length;l++)
+                                {
+                                    if(candidateChildren[k][l] != m)
+                                        newChildSet.addElement(candidateChildren[k][l]);
+                                }
+                                int ncsize = newChildSet.size();
+                                candidateChildren[k] = new int[ncsize];
+                                for(int l=0;l<ncsize;l++)
+                                    candidateChildren[k][l] = (Integer) newChildSet.elementAt(l);
+                            }
+                        }
                     }
                 }
             }
@@ -1846,7 +1866,7 @@ public class DatabaseGenerator
                 else
                     clauses[i] = clauses[i] + "," + args.elementAt(j).toString();
             }
-        }        
+        }
         // REMOVE duplicate policies. DON'T need to remove dominating ones though.
         int maxRuleDepth = 0;
         System.out.println("\nRULES:\n------");
@@ -1897,6 +1917,35 @@ public class DatabaseGenerator
         fw1.close();
         fw2.close();
         testGoals(clauseHeads,currDepthCount);
+    }
+    
+    Vector updateDescendants(Vector desc, String clhead, int index)
+    {
+        int dsize = desc.size();
+        Vector cv = (Vector) desc.elementAt(index);
+        for(int i=0;i<dsize;i++)
+        {
+            if(i == index)
+                continue;
+            Vector di = (Vector) desc.elementAt(i);
+            int dis = di.size();
+            boolean found = false;
+            for(int j=0;j<dis;j++)
+            {
+                String chead = di.elementAt(j).toString();
+                if(peng.identicalTerms(chead,clhead,null) != null)
+                {
+                    found = true;
+                    break;
+                }
+            }
+            if(found)
+            {
+                di.addAll(cv);
+                desc.setElementAt(di, i);
+            }
+        }
+        return desc;
     }
     
     void testGoals(String clauseHeads[], int currDepthCount[])
@@ -2281,7 +2330,7 @@ public class DatabaseGenerator
         try{
             //dg.runTests();
             //dg.runTests(4,4,7,7);
-            dg.runTests(1,1,10,10);
+            dg.runTests(1,1,5,12);
         } catch(IOException ioe) {ioe.printStackTrace();}
     }
 }
