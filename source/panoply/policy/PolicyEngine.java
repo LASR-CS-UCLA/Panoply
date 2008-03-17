@@ -947,6 +947,25 @@ public class PolicyEngine
         return true;
     }
     
+    private boolean occursHashtable(Hashtable h, Hashtable[] set)
+    {
+        for(int i=0;i<set.length;i++)
+        {
+            if(compareHT(h,set[i]) == 0)
+                return true;
+        }
+        return false;
+    }
+    
+    private Hashtable[] addHashtable(Hashtable[] set, Hashtable h)
+    {
+        Hashtable[] newset = new Hashtable[set.length + 1];
+        for(int i=0;i<set.length;i++)
+            newset[i] = set[i];
+        newset[set.length] = h;
+        return newset;
+    }
+    
     private int compareHT(Hashtable h1, Hashtable h2)
     {
         if(h1.equals(h2))
@@ -3862,6 +3881,7 @@ public class PolicyEngine
 
             // LOOP over every possible set of bindings that could be applied to the request predicates
             // generated from the body of the current clause
+            Hashtable qresSet[] = new Hashtable[0];
             for(int qrcount=0;qrcount < qr.count || ((qr.count == 0) && (qrcount == 0));qrcount++)
             {
                 Vector v = null;
@@ -3917,6 +3937,11 @@ public class PolicyEngine
                 qres = (Hashtable) mgqres.clone();
                 
                 accumulatedRealBindings.putAll(realBinding);
+                
+                if(occursHashtable(qres,qresSet))
+                    continue;
+                else
+                    qresSet = addHashtable(qresSet,qres);
 
                 for(int j=0;j<body.size();j++)
                 {
