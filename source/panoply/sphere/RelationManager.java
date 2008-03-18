@@ -173,14 +173,21 @@ public class RelationManager extends EventReceiver implements Runnable {
                         // nothing in the queue
 						try {
 							//Thread.sleep(1000); // yield to other threads
-                            EventTimer et = new EventTimer(Constants.NEGLOCALTIMEOUT,negEventQueue,null);
-                            et.start();
+                            EventTimer et = null;
+                            if(Sphere.SOCKET_TIMEOUT > 0)
+                            {
+                                et = new EventTimer(Constants.NEGLOCALTIMEOUT,negEventQueue,null);
+                                et.start();
+                            }
                             synchronized(negEventQueue)
                             {
                                 if(negEventQueue.peek() == null)
                                     negEventQueue.wait();
-                                et.interrupt();
-                                interruptFlag = true;
+                                if(Sphere.SOCKET_TIMEOUT > 0)
+                                {
+                                    et.interrupt();
+                                    interruptFlag = true;
+                                }
                             }
 						} catch (InterruptedException e) {}
 						continue;
