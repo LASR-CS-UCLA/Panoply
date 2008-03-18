@@ -320,16 +320,23 @@ public class Negotiation extends Thread implements AnalyzerObject
                     }
                     //nothing in the queue
 	                try {
-                            EventTimer et = new EventTimer(Constants.NEGREMOTETIMEOUT,mQueue,null);
-                            et.start();
+                            EventTimer et = null;
+                            if(Sphere.SOCKET_TIMEOUT > 0)
+                            {
+                                et = new EventTimer(Constants.NEGREMOTETIMEOUT,mQueue,null);
+                                et.start();
+                            }
                             synchronized(mQueue) {
                                 if(mQueue.peek() == null)
                                     mQueue.wait();
-                                et.interrupt();
-                                interruptFlag = true;
+                                if(Sphere.SOCKET_TIMEOUT > 0)
+                                {
+                                    et.interrupt();
+                                    interruptFlag = true;
+                                }
                             }
 	                } catch (InterruptedException e) {}
-	                continue; 
+	                continue;
 	            } else
 	            {
                     negTree = attachToTree(mrecv,negTree);
