@@ -951,7 +951,8 @@ public class PolicyEngine
     {
         for(int i=0;i<set.length;i++)
         {
-            if(compareHT(h,set[i]) == 0)
+            //if(compareHT(h,set[i]) == 0)
+            if(h.equals(set[i]))
                 return true;
         }
         return false;
@@ -6270,7 +6271,26 @@ public class PolicyEngine
                         o = o + "," + body.elementAt(j);
                 }
                 QueryResult bctest = new QueryResult();
-                bctest = queryResult("",o.toString());
+                Query q = new Query(o.toString());
+                Hashtable[] qnew = new Hashtable[0];
+                int hcount = 0;
+                while(q.hasMoreSolutions())
+                {
+                    Hashtable hbc = q.nextSolution();
+                    if(occursHashtable(hbc,qnew))
+                        continue;
+                    else
+                        qnew = addHashtable(qnew,hbc);
+                    hcount++;
+                }
+                q.close();
+                //bctest = queryResult("",o.toString());
+                if(qnew.length == 0)
+                    bctest = new QueryResult(qnew,-1);
+                else if(qnew[0].size() == 0)
+                    bctest = new QueryResult(qnew,0);
+                else
+                    bctest = new QueryResult(qnew,qnew.length);
                 if(bctest.count < 0)
                     continue;
 
