@@ -306,14 +306,21 @@ public class ISISession extends EventSender implements Runnable {
 				try {
 					if(Debug.on) Debug.println("ISISession",Debug.INFO,"Slept in negotiate(), first loop for " + ctr++ + " seconds");
 					//Thread.sleep(1000); //yield to other threads
-                    EventTimer et = new EventTimer(Constants.NEGLOCALTIMEOUT,negEventQueue,null);
-                    et.start();
+                    EventTimer et = null;
+                    if(Sphere.SOCKET_TIMEOUT > 0)
+                    {
+                        et = new EventTimer(Constants.NEGLOCALTIMEOUT,negEventQueue,null);
+                        et.start();
+                    }
                     synchronized(negEventQueue)
                     {
                         if(negEventQueue.peek() == null)
                             negEventQueue.wait();
-                        et.interrupt();
-                        interruptFlag = true;
+                        if(Sphere.SOCKET_TIMEOUT > 0)
+                        {
+                            et.interrupt();
+                            interruptFlag = true;
+                        }
                     }
 				} catch (InterruptedException e) {} 
 				continue; 
