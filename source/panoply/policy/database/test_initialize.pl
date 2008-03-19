@@ -36,6 +36,10 @@ requestable(displayName).
 requestable(printerName).
 requestable(groupName).
 requestable(groupSize).
+requestable(bandwidth).
+requestable(storage).
+requestable(parentName).
+requestable(childName).
 
 stateToRequest(memberIn,member).
 statePred(member).
