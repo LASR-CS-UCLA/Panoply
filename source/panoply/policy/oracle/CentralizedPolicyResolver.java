@@ -675,7 +675,9 @@ public class CentralizedPolicyResolver
             policyMap.put(addRef,localName);
             req = nch;
         }
+        long startTime = System.currentTimeMillis();
         Vector dtree = peng.getMinNegotiationTreeDepth("",req,localName,negName,localName,policyMap);
+        long resolutionTime = System.currentTimeMillis() - startTime;
         //TEST-----
         Vector tree = (Vector) dtree.elementAt(1);
         /*if(tree.size() > 0)
@@ -687,7 +689,10 @@ public class CentralizedPolicyResolver
         //-----TEST
         int derivationTreeDepth = (Integer)dtree.elementAt(0);
         if(derivationTreeDepth <= 0)
+        {
+            System.out.println("\tOracular Policy Resolution Time: " + resolutionTime + " milliseconds");
             return derivationTreeDepth;
+        }
         dtree = compressDerivationTree(tree);
         Vector v = new Vector(2,0);
         v.addElement(0);
@@ -695,14 +700,16 @@ public class CentralizedPolicyResolver
         dtree = v;
         //TEST-----
         tree = (Vector) dtree.elementAt(1);
-        if(tree.size() > 0)
+        /*if(tree.size() > 0)
         {
             System.out.println("COMPRESSED TREE:\n------------------");
             printTree(0,tree);
             System.out.println("COMPRESSED TREE DONE:\n------------------");
-        }
+        }*/
         //-----TEST
         int maxDepth = getDFSDepth((Vector) dtree.elementAt(1));
+        System.out.println("\tMinimum depth of an Oracular Policy Resolution Tree: " + maxDepth);
+        System.out.println("\tOracular Policy Resolution Time: " + resolutionTime + " milliseconds");
         if(reqToks.size() > 1)
         {
             //maxDepth--;
@@ -779,6 +786,46 @@ public class CentralizedPolicyResolver
         for(int i=0;i<child.size();i++)
             printTree(level+1, (Vector) child.elementAt(i));
     }
+    
+    static void testOracle(String sp1, String sp2)
+    {
+        String policySet1,policySet2; // Last 4 should be .pl files
+        policySet1 = "/home/vrama/Panoply_test/source/panoply/policy/database/policy.pl";
+        policySet2 = "/home/vrama/bin/eclipse/workspace/Panoply/source/panoply/policy/database/policy.pl";
+        /*goalSet1 = "/home/vrama/Panoply_test/source/panoply/policy/database/requests.pl";
+        goalSet2 = "/home/vrama/bin/eclipse/workspace/Panoply/source/panoply/policy/database/requests.pl";*/
+        
+        /*policySet1 = "/home/vrama/Panoply_test/source/panoply/policy/database/test_policy.pl";
+        policySet2 = "/home/vrama/bin/eclipse/workspace/Panoply/source/panoply/policy/database/test_policy.pl";*/
+        try{
+            CentralizedPolicyResolver cpr = new CentralizedPolicyResolver(
+                    "source/panoply/policy/database/initialize.pl",sp1,sp2);
+            cpr.importPolicies(sp1,sp2,policySet1);
+            cpr.importPolicies(sp2,sp1,policySet2);
+            //String req = "action(order,play,VAR),voucher(VAR)";//"voucher(VAR)";
+            //String req = "member('" + sp1 + "')";
+            String req = "member";
+            String neg1 = sp1;
+            String neg2 = sp2;
+            int dep = cpr.computeNegotiationSteps(req,neg1,neg2);
+            //int dep = cpr.computeNegotiationSteps("member",sp2,sp1);
+            System.out.println("NEG TREE: " + dep);
+            
+            String query = "dhas(X)";
+            //Vector treeDepth = cpr.peng.getMinDerivationTreeDepth(policyFile,query);
+            Vector treeDepth = cpr.peng.getMinNegotiationTreeDepth(policySet1,query,sp1,sp2,sp1,cpr.policyMap);
+            int depth = Integer.parseInt(treeDepth.elementAt(0).toString());
+            System.out.println("DEPTH of " + query + " = " + depth);
+            Vector tree = (Vector) treeDepth.elementAt(1);
+            if(tree.size() > 0)
+            {
+                System.out.println("Policies examined:\n------------------");
+                cpr.printTree(0,tree);
+            }
+        } catch(Exception e) {e.printStackTrace();}
+        System.exit(0);
+    }
+    
     /** This program takes two sets of goals and policy sets as input,
       * and produces a resolution result as output.
       * It also produces the minimum number of steps that a negotiation can be achieved in.
@@ -789,13 +836,7 @@ public class CentralizedPolicyResolver
         sp1 = "rsphere:11d1def534ea1be0:-15ca2ca4:104444f1577:-8000";
         sp2 = "nsphere:11d1def534ea1be0:-2ce02feb:104f3f20470:-8000";
         
-        policySet1 = "/home/vrama/Panoply_test/source/panoply/policy/database/policy.pl";
-        policySet2 = "/home/vrama/bin/eclipse/workspace/Panoply/source/panoply/policy/database/policy.pl";
-        goalSet1 = "/home/vrama/Panoply_test/source/panoply/policy/database/requests.pl";
-        goalSet2 = "/home/vrama/bin/eclipse/workspace/Panoply/source/panoply/policy/database/requests.pl";
-        
-        /*policySet1 = "/home/vrama/Panoply_test/source/panoply/policy/database/test_policy.pl";
-        policySet2 = "/home/vrama/bin/eclipse/workspace/Panoply/source/panoply/policy/database/test_policy.pl";*/
+        if(args.length > 0 && args[0].equals("TEST")) testOracle(sp1,sp2);
         
         policySet1 = "neg_expts/optimality_testing/negotiator1_testCase.pl";
         policySet2 = "neg_expts/optimality_testing/negotiator2_testCase.pl";
@@ -843,11 +884,8 @@ public class CentralizedPolicyResolver
             }
         }
         try{
-            CentralizedPolicyResolver cpr;
-            //cpr = new CentralizedPolicyResolver("source/panoply/policy/database/initialize.pl");
-            cpr = new CentralizedPolicyResolver(
+            CentralizedPolicyResolver cpr = new CentralizedPolicyResolver(
                     "source/panoply/policy/database/test_initialize.pl",sp1,sp2);
-                    //"source/panoply/policy/database/initialize.pl",sp1,sp2);
             cpr.importPolicies(sp1,sp2,policySet1);
             cpr.importPolicies(sp2,sp1,policySet2);
             //cpr.peng.getPolicyList("");
@@ -869,27 +907,12 @@ public class CentralizedPolicyResolver
                     if(req.startsWith("%"))
                         continue;
                     System.out.println("\nREQ " + (count++) + ": " + req);
-                    //String req = "action(order,play,VAR),voucher(VAR)";//"voucher(VAR)";
-                    //String req = "member('" + sp1 + "')";
-                    //String req = "member";String neg1 = sp1;String neg2 = sp2;
                     int dep = cpr.computeNegotiationSteps(req,neg1,neg2);
-                    //int dep = cpr.computeNegotiationSteps("member",sp2,sp1);
-                    System.out.println("NEG TREE: " + dep);
+                    System.out.println("\tNumber of Steps in an Optimal Negotiation: " + dep);
                 }
                 br.close();
                 fr.close();
             }
-            /*String query = "dhas(X)";
-            //Vector treeDepth = cpr.peng.getMinDerivationTreeDepth(policyFile,query);
-            Vector treeDepth = cpr.peng.getMinNegotiationTreeDepth(policySet1,query,sp1,sp2,sp1,cpr.policyMap);
-            int depth = Integer.parseInt(treeDepth.elementAt(0).toString());
-            System.out.println("DEPTH of " + query + " = " + depth);
-            Vector tree = (Vector) treeDepth.elementAt(1);
-            if(tree.size() > 0)
-            {
-                System.out.println("Policies examined:\n------------------");
-                cpr.printTree(0,tree);
-            }*/
         } catch(Exception e) {e.printStackTrace();}
     }
 }
