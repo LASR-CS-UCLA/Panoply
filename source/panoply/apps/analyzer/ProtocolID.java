@@ -39,11 +39,13 @@ public class ProtocolID {
 	
 	public static String P_LOC_NET_MAN_CREATE = "1204765202419";
 	public static String P_LOC_NET_MAN_JOIN_SPHERE = "1204764655755";
-	public static String P_LOC_NET_MAN_REFRESH = "1204764989114";
+	public static String P_LOC_NET_MAN_REFRESH_PROCESSING = "1204764989114";
+	public static String P_LOC_NET_MAN_UPDATE_PROCESSING = "1205981123964";
 
 	public static String P_REL_MANAGER_CREATE = "1204679269621";
 	
 	public static String P_SEMAN_LOC_MAP_REFRESH = "1204765524318";
+	public static String P_SEMAN_LOC_MAP_UPDATE = "1205979890036";
 	
 	public static String P_SPHERE_AUTO_JOIN_PARENT = "1204764133535";
 	public static String P_SPHERE_CREATE = "1204667416381";

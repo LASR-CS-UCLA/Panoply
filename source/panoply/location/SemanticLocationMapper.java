@@ -1478,7 +1478,10 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
         LocationEvent evt = new LocationEvent(EventSubType.UPDATE, macSsid, macMode, result); 
     	// ANALYZER
         if (PanoplyLogger.on){        	
-        	PanoplyLogger.logPanoplyObjectCreated(evt, this, dbList.get(getDatabaseIndex(result[2])));
+        	PanoplyLogger.logPanoplyObjectCreated(
+        			ProtocolID.P_SEMAN_LOC_MAP_UPDATE,
+        			evt, this, dbList.get(getDatabaseIndex(result[2])),
+        			null);
         	// evt.addObjectStateLayer();		// preparing to go down protocol layer
         }
         sendMyEvent(evt);

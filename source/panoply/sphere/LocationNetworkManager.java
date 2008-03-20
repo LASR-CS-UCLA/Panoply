@@ -110,8 +110,10 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
                 			// lower level causal
                 			// AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(evt);				
                 			// evt.removeObjectStateLayer();		// going up one layer
-                			PanoplyLogger.logPanoplyEventProcessing(ProtocolID.P_LOC_NET_MAN_REFRESH,
-                					evt, this);
+                			String protoid = null;
+                			if (evt.getSubTypeVal()==EventSubType.REFRESH) protoid = ProtocolID.P_LOC_NET_MAN_REFRESH_PROCESSING;
+                			else protoid = ProtocolID.P_LOC_NET_MAN_UPDATE_PROCESSING;
+                			PanoplyLogger.logPanoplyEventProcessing(protoid, evt, this);
                 		}
                 		
                         String locinfo[] = (String []) evt.attachment;
