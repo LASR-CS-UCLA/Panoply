@@ -64,13 +64,59 @@ public class DatabaseGenerator
         /* Average must be less than or equal to the current maximum.
          * Apart from that, we can vary all parameters from 1 to the maximum specified.
          */
-        int BMAX = 20;
+        int numSets = 100;
+        int BMAX = 10;
         int DMAX = 20;
-        for(int i=1;i<=DMAX;i++)
-            for(int j=1;j<=BMAX;j++)
-                for(int k=1;k<=i;k++)
-                    for(int l=1;l<=j;l++)
-                        runTests(i,j,k,l);
+        for(int i=1;i<=BMAX;i++)
+        {
+            for(int j=1;j<=DMAX;j++)
+            {
+                for(int k=1;k<=numSets;k++)
+                {
+                    String dir = "neg_expts/optimality_testing/real/" + i + "_" + j + "/" + k + "/";
+                    File f = new File(dir);
+                    if(!f.exists())
+                        f.mkdirs();
+                    outputFile1 = dir + "negotiator1_" + outputFile;
+                    outputFile2 = dir + "negotiator2_" + outputFile;
+                    runTests(0,0,i,j);
+                    globalCounter = 0;
+                }
+                System.out.println("Generated test cases for B = " + i + " ; D = " + j);
+            }
+        }
+        
+        /* The goal here is to generate a bunch of test cases:
+         *      1) Policy database files; 2) Request files
+         * Group the above sets based on the parameters they are characteristic of:
+         *      i.e., a set of test cases with maximum branching factor 4 and maximum
+         *      depth 8 will be stored under a folder indicated by max_4_8. Or a set
+         *      with average branching factor 3 and average depth 12 will be stored
+         *      under a folder indicated by avg_3_12.
+         * Then run test results for each such folder at a time, and report results
+         * characteristic of max_b_d or avg_b_d.
+         */
+    }
+
+    public void runTests(int b, int d)
+    throws IOException
+    {
+        /* Average must be less than or equal to the current maximum.
+         * Apart from that, we can vary all parameters from 1 to the maximum specified.
+         */
+        int numSets = 100;
+            for(int k=1;k<=numSets;k++)
+            {
+                String dir = "neg_expts/optimality_testing/real/" + b + "_" + d + "/" + k + "/";
+                File f = new File(dir);
+                if(!f.exists())
+                    f.mkdirs();
+                outputFile1 = dir + "negotiator1_" + outputFile;
+                outputFile2 = dir + "negotiator2_" + outputFile;
+                runTests(0,0,b,d);
+                globalCounter = 0;
+            }
+            System.out.println("Generated test cases for B = " + b + " ; D = " + d);
     }
     
     /* Given a set of predicates with blank arguments, fill it with arguments in serial order
@@ -810,11 +856,11 @@ public class DatabaseGenerator
     public void runTests(int bavg, int davg, int bmax, int dmax)
     throws IOException
     {
-        int numVars = 30;
+        /*int numVars = 30;
         int averagePolicySize = 5;  // Includes 0
         int maxPolicySize = 10;
-        int dbSize = 50;
-        int numRules = 20;
+        int dbSize = 50;*/
+        int numRules = 24;
         Random r = new Random();
         
         (new File(outputFile1)).delete();
@@ -855,10 +901,10 @@ public class DatabaseGenerator
          */
         groundPredicates = assignArguments(groundPredicates,names);
         Hashtable<String,Integer> mapStatePredsSet = new Hashtable<String,Integer>();
-        System.out.println("\nGROUND FACTS:\n------");
+        //System.out.println("\nGROUND FACTS:\n------");
         for(int i=0;i<groundPredicates.length;i++)
         {
-            System.out.println(groundPredicates[i]);
+            //System.out.println(groundPredicates[i]);
             int rand = r.nextInt(3);
             mapStatePredsSet.put(groundPredicates[i],rand+1);
         }
@@ -882,10 +928,10 @@ public class DatabaseGenerator
          * we make randomly.
          */
         queryPredicates = assignArguments(queryPredicates,qnames);
-        System.out.println("\nQUERY FACTS:\n------");
+        //System.out.println("\nQUERY FACTS:\n------");
         for(int i=0;i<queryPredicates.length;i++)
         {
-            System.out.println(queryPredicates[i]);
+            //System.out.println(queryPredicates[i]);
             int rand = r.nextInt(2);
             mapStatePredsSet.put(queryPredicates[i],rand+1);
         }
@@ -913,10 +959,10 @@ public class DatabaseGenerator
         Vector chPredsAssoc = associateCharacteristic(characteristicPredicates,groundPredicates,characteristicConstants);
         characteristicPredicates = (String[]) chPredsAssoc.elementAt(0);
         Hashtable groundToCharacteristic = (Hashtable) chPredsAssoc.elementAt(1);
-        System.out.println("\nCHARACTERISTIC FACTS:\n------");
+        //System.out.println("\nCHARACTERISTIC FACTS:\n------");
         for(int i=0;i<characteristicPredicates.length;i++)
         {
-            System.out.println(characteristicPredicates[i]);
+            //System.out.println(characteristicPredicates[i]);
             int rand = r.nextInt(3);
             mapStatePredsSet.put(characteristicPredicates[i],rand+1);
         }
@@ -951,12 +997,12 @@ public class DatabaseGenerator
             if(!flag)
                 splitSet2[count++] = i;
         }
-        System.out.println("\nSTATE FACTS 1:\n------");
+        //System.out.println("\nSTATE FACTS 1:\n------");
         String[] statePredicates1 = new String[splitSet1.length];
         for(int i=0;i<statePredicates1.length;i++)
         {
             statePredicates1[i] = statePredicates[splitSet1[i]];
-            System.out.println(statePredicates1[i]);
+            //System.out.println(statePredicates1[i]);
             mapStatePredsSet.put(statePredicates[splitSet1[i]],1);
             if(stateToGround.get(statePredicates[splitSet1[i]]) != null)
             {
@@ -983,12 +1029,12 @@ public class DatabaseGenerator
                 }
             }
         }
-        System.out.println("\nSTATE FACTS 2:\n------");
+        //System.out.println("\nSTATE FACTS 2:\n------");
         String[] statePredicates2 = new String[splitSet2.length];
         for(int i=0;i<statePredicates2.length;i++)
         {
             statePredicates2[i] = statePredicates[splitSet2[i]];
-            System.out.println(statePredicates2[i]);
+            //System.out.println(statePredicates2[i]);
             mapStatePredsSet.put(statePredicates[splitSet2[i]],2);
             if(stateToGround.get(statePredicates[splitSet2[i]]) != null)
             {
@@ -1034,7 +1080,7 @@ public class DatabaseGenerator
         /* Generate rules: */
         /* First, generate heads of clauses drawn from request names with just variables as arguments.
          */
-        String[] clauseHeads = rf.randomPredicates(oPool.requestNames,numRules/oPool.requestNames.length,true,false);
+        String[] clauseHeads = rf.randomPredicates(oPool.requestNames,numRules/oPool.requestNames.length,true,true);
         Hashtable reqMap = oPool.RequestToStateAndQueryMap();
         clauseHeads = assignClauseHeadArguments(clauseHeads,reqMap,stateConstants);
         /* Remember the argument variable names for use in the predicates in the body.
@@ -1378,10 +1424,10 @@ public class DatabaseGenerator
         int[] currDepthCount = new int[clauseHeads.length];
         Random rc = new Random(System.currentTimeMillis());
         boolean initialized = false;
-        System.out.println("\nBASIC CLAUSES\n--------------");
+        //System.out.println("\nBASIC CLAUSES\n--------------");
         for(int j=0;j<clauseHeads.length;j++)
         {
-            System.out.println("Clause " + j + ": " + clauses[j]);
+            //System.out.println("Clause " + j + ": " + clauses[j]);
             if(mapPolicyToNegotiator[j] == 0 || mapPolicyToNegotiator[j] == 3)
             {   // FIX: This shouldn't be done randomly
                 if(rc.nextBoolean())
@@ -1407,17 +1453,6 @@ public class DatabaseGenerator
         if(!initialized)    // Just select one clause at random to have depth = 0
             currDepthCount[r.nextInt(clauseHeads.length)] = 0;
 
-        /* Initialize list of descendants for each clause by adding self to the list.
-         * We need this to prevent cycles.
-         */
-        Vector descendantHeads = new Vector(clauseHeads.length,0);
-        for(int i=0;i<clauseHeads.length;i++)
-        {
-            Vector mydescendants = new Vector(0,1);
-            mydescendants.addElement(clauseHeads[i]);
-            descendantHeads.addElement(mydescendants);
-        }
-        
         // Simplify 'accessInfo' clauses by reducing them to single predicates
         for(int j=0;j<clauseHeads.length;j++)
         {
@@ -1438,6 +1473,17 @@ public class DatabaseGenerator
             }
         }
 
+        /* Initialize list of descendants for each clause by adding self to the list.
+         * We need this to prevent cycles.
+         */
+        Vector descendantHeads = new Vector(clauseHeads.length,0);
+        for(int i=0;i<clauseHeads.length;i++)
+        {
+            Vector mydescendants = new Vector(0,1);
+            mydescendants.addElement(clauseHeads[i]);
+            descendantHeads.addElement(mydescendants);
+        }
+        
         /* Instead of randomly selecting clauses as possible extensions to a clause under consideration,
          * following which we test whether or not it is a valid choice, we initialize a list with all
          * valid candidate children. This prevents potentially infinite loops in the clause generation code below.
@@ -1483,7 +1529,7 @@ public class DatabaseGenerator
             for(int j=0;j<countChildren;j++)
                 candidateChildren[i][j] = (Integer) clauseChildren.elementAt(j);
         }
-        System.out.println("\nCLASSES:\n---------\n" + classes);
+        //System.out.println("\nCLASSES:\n---------\n" + classes);
         Vector[] additionsToClause = new Vector[clauseHeads.length];
         int cmax = 0;
         Vector<Integer> goalIndices = new Vector<Integer>(0,1);
@@ -1709,7 +1755,7 @@ public class DatabaseGenerator
             if(currDepthCount[i] > cmax)
                 cmax = currDepthCount[i];
         }
-        System.out.println("CURR MAX: " + cmax);
+        //System.out.println("CURR MAX: " + cmax);
         
         for(int i=0;i<bmax;i++)
         {
@@ -1717,6 +1763,7 @@ public class DatabaseGenerator
             {
                 boolean add;
                 add = r.nextBoolean();
+                //System.out.println("Branch " + i + ", Clause " + j + ": " + add);
                 if(!add)
                     continue;
                 if(goalIndices.contains(j))
@@ -1727,6 +1774,7 @@ public class DatabaseGenerator
                     Vector descendants = (Vector) descendantHeads.elementAt(selectedClause);
                     String reqPredAssoc;
                     int side = mapPolicyToNegotiator[selectedClause];
+                    //System.out.println("\tSELECTED PRED: " + selectedClause);
                     //if(mapPolicyToNegotiator[j] == side)
                     if(mapPolicyToNegotiator[j] != side)
                         reqPredAssoc = stateToRequest(statePredAssocs[selectedClause],bodies[selectedClause]);
@@ -1736,9 +1784,12 @@ public class DatabaseGenerator
                         additionsToClause[j] = new Vector(0,1);
                     additionsToClause[j].addElement(reqPredAssoc);
                     // Add newly acquired descendants to my descendants list
+                    //System.out.println("\tFORMATTED and ADDED PRED: " + reqPredAssoc);
                     Vector mydescendants = (Vector) descendantHeads.elementAt(j);
-                    mydescendants.addElement(clauseHeads[selectedClause]);
-                    mydescendants.addAll(descendants);
+                    if(!mydescendants.contains(clauseHeads[selectedClause]))
+                        mydescendants.addElement(clauseHeads[selectedClause]);
+                    //mydescendants.addAll(descendants);
+                    mydescendants = addWithoutDuplicates(mydescendants,descendants);
                     descendantHeads.set(j,mydescendants);
                     descendantHeads = updateDescendants(descendantHeads,clauseHeads[j],j);
                     boolean updateDepth = false;
@@ -1747,9 +1798,11 @@ public class DatabaseGenerator
                     // Set maximum depth from me to a leaf
                     if(currDepthCount[selectedClause] >= currDepthCount[j])
                         currDepthCount[j] = currDepthCount[selectedClause] + 1;
+                    //System.out.println("\tUPDATED DEPTH and DESCENDANTS");
                     // Update candidateChildren for each clauseHead
                     for(int k=0;k<clauseHeads.length;k++)
                     {
+                        //System.out.println("\tPROCESSING OTHER CLAUSE: " + k);
                         if(k == j)
                             continue;
                         boolean ancestor = similarChild(mydescendants,clauseHeads[k]);
@@ -1766,6 +1819,7 @@ public class DatabaseGenerator
                             for(int l=0;l<ncsize;l++)
                                 candidateChildren[k][l] = (Integer) newChildSet.elementAt(l);
                         }
+                        //System.out.println("\t" + k + ": ADDED children");
                         //if(k == selectedClause || (currDepthCount[k] >= 0 && currDepthCount[j] >= currDepthCount[k]))
                         if(k == selectedClause || currDepthCount[j] >= dmax || ancestor)
                         {   // Remove j from k's children; 'depth(j) >= dmax' is implied here 
@@ -1780,6 +1834,7 @@ public class DatabaseGenerator
                             for(int l=0;l<ncsize;l++)
                                 candidateChildren[k][l] = (Integer) newChildSet.elementAt(l);
                         }
+                        //System.out.println("\t" + k + ": REMOVED children");
                         Vector kdesc = (Vector) descendantHeads.elementAt(k);
                         ancestor = similarChild(kdesc,clauseHeads[j]);
                         //if(currDepthCount[k] >= 0 && currDepthCount[j] > currDepthCount[k] && !similar && !ancestor)
@@ -1795,6 +1850,7 @@ public class DatabaseGenerator
                             for(int l=0;l<ncsize;l++)
                                 candidateChildren[j][l] = (Integer) newChildSet.elementAt(l);
                         }
+                        //System.out.println("\t" + k + ": ADDED MORE children");
                         // Remove 'k's from j's children if dominating
                         int childIndex = occurs(candidateChildren[j],k);
                         if(childIndex >= 0)
@@ -1820,6 +1876,7 @@ public class DatabaseGenerator
                                     candidateChildren[j][l] = (Integer) newChildSet.elementAt(l);
                             }
                         }
+                        //System.out.println("\t" + k + ": REMOVED dominating children");
                         for(int m=0;m<clauseHeads.length;m++)
                         {
                             if(m == k)
@@ -1838,6 +1895,7 @@ public class DatabaseGenerator
                                 for(int l=0;l<ncsize;l++)
                                     candidateChildren[k][l] = (Integer) newChildSet.elementAt(l);
                             }
+                            //System.out.println("\t" + k + ":" + m + ": CHECKED descendants = " + mdesc.size());
                         }
                     }
                 }
@@ -1866,10 +1924,11 @@ public class DatabaseGenerator
                 else
                     clauses[i] = clauses[i] + "," + args.elementAt(j).toString();
             }
+            //System.out.println("#DESCENDANTS of clause " + i + " = " + ((Vector) descendantHeads.elementAt(i)).size());
         }
         // REMOVE duplicate policies. DON'T need to remove dominating ones though.
         int maxRuleDepth = 0;
-        System.out.println("\nRULES:\n------");
+        //System.out.println("\nRULES:\n------");
         for(int i=clauseHeads.length-1;i>=0;i--)
         {
             /*Compound cpol = (Compound) Util.textToTerm(clauses[i]);
@@ -1904,8 +1963,7 @@ public class DatabaseGenerator
             }
             if(clauses[i] == null)
                 continue;
-            //System.out.println("\nREC: " + currDepthCount[i] + ": " + recordClauses[i]);
-            System.out.println(i + ": [" + currDepthCount[i] + "] - " + clauses[i]);
+            //System.out.println(i + ": [" + currDepthCount[i] + "] - " + clauses[i]);
             if(maxRuleDepth < currDepthCount[i])
                 maxRuleDepth = currDepthCount[i];
             if(mapPolicyToNegotiator[i] == 1)
@@ -1913,10 +1971,22 @@ public class DatabaseGenerator
             else
                 fw2.append(clauses[i] + ".\n");
         }
-        System.out.println("\nMAX RULE DEPTH = " + maxRuleDepth + "\n");
+        //System.out.println("\nMAX RULE DEPTH = " + maxRuleDepth + "\n");
         fw1.close();
         fw2.close();
-        testGoals(clauseHeads,currDepthCount);
+        //testGoals(clauseHeads,currDepthCount);
+    }
+    
+    Vector addWithoutDuplicates(Vector sink, Vector source)
+    {
+        int sourceSize = source.size();
+        for(int i=0;i<sourceSize;i++)
+        {
+            Object sobj = source.elementAt(i);
+            if(!sink.contains(sobj))
+                sink.addElement(sobj);
+        }
+        return sink;
     }
     
     Vector updateDescendants(Vector desc, String clhead, int index)
@@ -1941,7 +2011,8 @@ public class DatabaseGenerator
             }
             if(found)
             {
-                di.addAll(cv);
+                //di.addAll(cv);
+                di = addWithoutDuplicates(di,cv);
                 desc.setElementAt(di, i);
             }
         }
@@ -1953,7 +2024,7 @@ public class DatabaseGenerator
     {
         cpr.importPolicies(negotiator1,negotiator2,outputFile1);
         cpr.importPolicies(negotiator2,negotiator1,outputFile2);
-        if(clauseHeads != null)
+        /*if(clauseHeads != null)
         {
             for(int i=0;i<clauseHeads.length;i++)
             {
@@ -1962,7 +2033,10 @@ public class DatabaseGenerator
                     System.out.println(i + " : " + clauseHeads[i] + ": " + peng.queryResult("",clauseHeads[i]));
                 }
             }
-        }
+        }*/
+        int maxSteps = 0;
+        String maxDirection = "";
+        String maxReq = "";
         System.out.println("\nTESTING GOALS through CPR:\n----------------------------");
         File f1 = new File(outputFile1);
         String dir1 = f1.getParent();
@@ -1975,8 +2049,14 @@ public class DatabaseGenerator
             if(g1 == null)
                 break;
             g1 = g1.trim();
-            System.out.println("DEPTH for " + g1 + ": " +
-                    cpr.computeNegotiationSteps(g1,negotiator1,negotiator2));
+            int depth = cpr.computeNegotiationSteps(g1,negotiator1,negotiator2);
+            if(maxSteps < depth)
+            {
+                maxSteps = depth;
+                maxDirection = "2->1";
+                maxReq = g1;
+            }
+            System.out.println("DEPTH for " + g1 + ": " + depth);
         }
         b1.close();
         c1.close();
@@ -1991,11 +2071,18 @@ public class DatabaseGenerator
             if(g2 == null)
                 break;
             g2 = g2.trim();
-            System.out.println("DEPTH for " + g2 + ": " +
-                    cpr.computeNegotiationSteps(g2,negotiator2,negotiator1));
+            int depth = cpr.computeNegotiationSteps(g2,negotiator2,negotiator1);
+            if(maxSteps < depth)
+            {
+                maxSteps = depth;
+                maxDirection = "1->2";
+                maxReq = g2;
+            }
+            System.out.println("DEPTH for " + g2 + ": " + depth);
         }
         b2.close();
         c2.close();
+        System.out.println("\nLONGEST NEGOTIATION: " + maxDirection + " : " + maxReq + " : " + maxSteps);
     }
 
     boolean match(String ps, String s)
@@ -2304,7 +2391,7 @@ public class DatabaseGenerator
     {
         DatabaseGenerator dg = new DatabaseGenerator();
         int size;
-        if(args.length > 0)
+        /*if(args.length > 0)
         {
             if(args[0].equals("0"))
             {
@@ -2317,20 +2404,23 @@ public class DatabaseGenerator
                 for(int i=0;i<size;i++)
                     System.out.print(set[i] + ",");
                 System.out.println();
-                /*if(args[1].equals("0"))
-                    dg.testSize(size);
-                else
-                    dg.testPosition(size);*/
+                //if(args[1].equals("0"))
+                //    dg.testSize(size);
+                //else
+                //    dg.testPosition(size);
             }
             else
                 dg.outputFile = args[1];
-        }
+        }*/
         dg.outputFile1 = dg.outputFile1 + dg.outputFile;
         dg.outputFile2 = dg.outputFile2 + dg.outputFile;
         try{
-            //dg.runTests();
+            if(args.length == 0)
+                dg.runTests();
+            else if(args.length == 2)
+                dg.runTests(Integer.parseInt(args[0]),Integer.parseInt(args[1]));
             //dg.runTests(4,4,7,7);
-            dg.runTests(1,1,5,12);
+            //dg.runTests(1,1,6,17);
         } catch(IOException ioe) {ioe.printStackTrace();}
     }
 }
