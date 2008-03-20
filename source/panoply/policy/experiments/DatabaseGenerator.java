@@ -105,18 +105,18 @@ public class DatabaseGenerator
          * Apart from that, we can vary all parameters from 1 to the maximum specified.
          */
         int numSets = 100;
-            for(int k=1;k<=numSets;k++)
-            {
-                String dir = "neg_expts/optimality_testing/real/" + b + "_" + d + "/" + k + "/";
-                File f = new File(dir);
-                if(!f.exists())
-                    f.mkdirs();
-                outputFile1 = dir + "negotiator1_" + outputFile;
-                outputFile2 = dir + "negotiator2_" + outputFile;
-                runTests(0,0,b,d);
-                globalCounter = 0;
-            }
-            System.out.println("Generated test cases for B = " + b + " ; D = " + d);
+        for(int k=1;k<=numSets;k++)
+        {
+            String dir = "neg_expts/optimality_testing/real/" + b + "_" + d + "/" + k + "/";
+            File f = new File(dir);
+            if(!f.exists())
+                f.mkdirs();
+            outputFile1 = dir + "negotiator1_" + outputFile;
+            outputFile2 = dir + "negotiator2_" + outputFile;
+            runTests(0,0,b,d);
+            globalCounter = 0;
+        }
+        System.out.println("Generated test cases for B = " + b + " ; D = " + d);
     }
     
     /* Given a set of predicates with blank arguments, fill it with arguments in serial order
