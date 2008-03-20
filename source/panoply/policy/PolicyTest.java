@@ -54,6 +54,17 @@ class PolicyTest
 		PolicyEngine peng = new PolicyEngine("sph");
 		JPL.setDTMMode(false);
         
+		String comps1 = "possess(D),pom(H),tom(D),gom(S)";
+		comps1 = comps1 + "," + comps1 + "," + comps1 + "," + comps1;
+        String comps2 = "possess(A),pom(H),tom(A),gom(X)";
+        comps2 = comps2 + "," + comps2 + "," + comps2 + "," + comps2;
+        System.out.println("IDENTICAL: " + (peng.identicalTerms(comps1,comps2,null) != null));
+        long start = System.currentTimeMillis();
+        int iter = 10;
+        for(int i=0;i<iter;i++)
+            peng.identicalTerms(comps1,comps2,null);
+        System.out.println("Time for " + iter + " comparisons = " + (System.currentTimeMillis() - start));
+		
         System.out.println(("A").compareTo("a"));
         System.out.println(("d").compareTo("a"));
         System.out.println(("x(tom)").compareTo("x(toMm)"));
