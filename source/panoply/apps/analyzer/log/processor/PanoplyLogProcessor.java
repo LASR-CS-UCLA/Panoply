@@ -418,8 +418,8 @@ public class PanoplyLogProcessor extends LogProcessor {
 		Iterator iter = transList.iterator();
 		while (iter.hasNext()){
 			Transition transition = (Transition) iter.next();
-			DefAnalyzerEvent defanaevent = ProtocolHelper.getRepresentDae(transition);
-			if (mask.isMatched(defanaevent)) matchedTransitionList.add(transition);
+			EventTemplate eventtemplate = ProtocolHelper.getRepresentDae(transition);
+			if (mask.isMatched(eventtemplate)) matchedTransitionList.add(transition);
 		}		
 		
 		return matchedTransitionList;
@@ -1034,10 +1034,10 @@ public class PanoplyLogProcessor extends LogProcessor {
 		UIComponent anaeventcomp = anaevent.getBriefDynamicDataComponent();
 		
 		// extract the defAnalyzerEvent from the transition
-		DefAnalyzerEvent maskdefanaevent = ProtocolHelper.getRepresentDae(masktransition);
-		if (maskdefanaevent==null) return false;
+		EventTemplate maskevttmp = ProtocolHelper.getRepresentDae(masktransition);
+		if (maskevttmp==null) return false;
 		// extract all the parameters
-		List<Parameter> maskparamList = maskdefanaevent.getParameter();
+		List<Parameter> maskparamList = maskevttmp.getParameter();
 		
 		Iterator iterator = maskparamList.iterator();
     	while (iterator.hasNext()) {

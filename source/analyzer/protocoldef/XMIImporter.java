@@ -9,18 +9,8 @@ import org.netbeans.api.xmi.XMIReader;
 import org.netbeans.api.xmi.XMIReaderFactory;
 import org.netbeans.lib.jmi.xmi.InputConfig;
 
-import org.omg.uml.foundation.core.Classifier;
-import org.omg.uml.foundation.core.Parameter;
-import org.omg.uml.foundation.datatypes.Expression;
-import org.omg.uml.foundation.datatypes.TransitionRelation;
-import org.omg.uml.foundation.datatypes.TransitionRelationEnum;
 import org.omg.uml.modelmanagement.Model;
 import org.omg.uml.UmlPackage;
-
-import org.omg.uml.behavioralelements.statemachines.*;
-
-
-import analyzer.event.AnalyzerEvent;
 
 /**
  * @author Nam Nguyen

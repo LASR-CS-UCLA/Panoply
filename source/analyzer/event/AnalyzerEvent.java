@@ -43,7 +43,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 
 	// Component IDs for an event
 	public final static LogUIComponent UI_ID_ANA_EVENT = new LogUIComponent(null, null);
-	public final static LogUIComponent UI_ID_PROTOCOL_ID = new LogUIComponent("pid", null, "Protocol ID");
+	public final static LogUIComponent UI_ID_CODE_ID = new LogUIComponent("pid", null, "Code ID");
 	public final static LogUIComponent UI_ID_TIMESTAMP = new LogUIComponent("ets", "Timestamp");	
 	public final static LogUIComponent UI_ID_ANA_EVT_TYPE = new LogUIComponent("aet", "Analyzer Event Type");	
 	public final static LogUIComponent UI_ID_STATUS = new LogUIComponent("estat", "Status");	
@@ -129,7 +129,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	 */
 	public UIComponent getBriefDynamicDataComponent(){
 		UIComponent comp = new UIComponent(UI_ID_ANA_EVENT);
-		if (protocolID!=null) comp.addSubComponent(new UIComponent(UI_ID_PROTOCOL_ID, protocolID));		
+		if (codeID!=null) comp.addSubComponent(new UIComponent(UI_ID_CODE_ID, codeID));		
 		comp.addSubComponent(new UIComponent(UI_ID_TIMESTAMP, getTimestamps()+""));
 		comp.addSubComponent(new UIComponent(UI_ID_ANA_EVT_TYPE, getObjectToString(getEventType())));
 		comp.addSubComponent(new UIComponent(UI_ID_STATUS, getEventStatusString()));
@@ -176,7 +176,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	public UIComponent getLongDynamicDataComponent(){
 		UIComponent comp = new UIComponent(UI_ID_ANA_EVENT);
 
-		if (protocolID!=null) comp.addSubComponent(new UIComponent(UI_ID_PROTOCOL_ID, protocolID));
+		if (codeID!=null) comp.addSubComponent(new UIComponent(UI_ID_CODE_ID, codeID));
 		comp.addSubComponent(new UIComponent(UI_ID_TIMESTAMP, getTimestamps()+""));
 		comp.addSubComponent(new UIComponent(UI_ID_ANA_EVT_TYPE, getObjectToString(getEventType())));
 		comp.addSubComponent(new UIComponent(UI_ID_STATUS, getEventStatusString()));
@@ -218,7 +218,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		throws InstantiationException, IllegalAccessException{
 		UIComponent comp = new UIComponent(UI_ID_ANA_EVENT);
 
-		comp.addSubComponent(new UIComponent(UI_ID_PROTOCOL_ID, labelclass, valueclass));
+		comp.addSubComponent(new UIComponent(UI_ID_CODE_ID, labelclass, valueclass));
 		comp.addSubComponent(new UIComponent(UI_ID_TIMESTAMP, labelclass, valueclass));
 		comp.addSubComponent(new UIComponent(UI_ID_ANA_EVT_TYPE, labelclass, valueclass));
 		comp.addSubComponent(new UIComponent(UI_ID_STATUS, labelclass, valueclass));
@@ -275,8 +275,8 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 			HashMap<String,AnalyzerObject> analyzerobjmap)
 			throws EventParsingException {
 		
-		if (UI_ID_PROTOCOL_ID.getLogOpenTag().equals(tagName)){
-			protocolID = parseString(st);
+		if (UI_ID_CODE_ID.getLogOpenTag().equals(tagName)){
+			codeID = parseString(st);
 		} else if (UI_ID_TIMESTAMP.getLogOpenTag().equals(tagName)){
 			physicalTimestamp = parseLong(st);	
 		} else if (UI_ID_ANA_EVT_TYPE.getLogOpenTag().equals(tagName)){
@@ -346,10 +346,10 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	 */
 	public String toLogString (){
 		StringBuilder sb = new StringBuilder();
-		if (protocolID!=null){
-			sb.append(UI_ID_PROTOCOL_ID.getLogOpenTag());
+		if (codeID!=null){
+			sb.append(UI_ID_CODE_ID.getLogOpenTag());
 			sb.append(EVENT_SEPERATOR_TOKEN);
-			sb.append(protocolID);
+			sb.append(codeID);
 			sb.append(EVENT_SEPERATOR_TOKEN);
 		}
 		sb.append(UI_ID_TIMESTAMP.getLogOpenTag());
@@ -715,7 +715,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	protected FlatAnalyzerConditionWrapperList directPreCondEventWrapperList = new FlatAnalyzerConditionWrapperList();
 	protected AnalyzerEventParameter eventParameterList = new AnalyzerEventParameter();
 	Object eventContent = null;
-	String protocolID = null;
+	String codeID = null;
 
 	// End of event attributes (to be logged)
 	// ********************************************************************
@@ -813,7 +813,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		preCondLength = -1;
 		postCondLength = -1;
 		eventContent = null;
-		protocolID = null;
+		codeID = null;
 
 	    eventState = null; 
 	    appObject = null;
@@ -1029,11 +1029,11 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	}
 	
 	public String getProtocolID(){
-		return protocolID;
+		return codeID;
 	}
 	
 	public void setProtocolID(String id){
-		protocolID = id;
+		codeID = id;
 	}
 	
 	public LogFragmentDescriptor getLogFragmentDescriptor(){

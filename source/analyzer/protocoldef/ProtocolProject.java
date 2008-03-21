@@ -6,7 +6,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Vector;
 
-import org.omg.uml.behavioralelements.statemachines.DefAnalyzerEvent;
+import org.omg.uml.behavioralelements.statemachines.EventTemplate;
 import org.omg.uml.behavioralelements.statemachines.StateMachine;
 import org.omg.uml.behavioralelements.statemachines.Transition;
 import org.omg.uml.foundation.core.ModelElement;
@@ -21,11 +21,11 @@ public class ProtocolProject {
 	Vector<StateMachine> stateMachineDiagramCollection = new Vector<StateMachine>();
 	Vector<Transition> transitionVector = new Vector<Transition>();
 	HashMap<String, Transition> transitionMap = new HashMap<String, Transition>();
-	Vector<DefAnalyzerEvent> defAnalyzerEventVector = new Vector<DefAnalyzerEvent>();
+	Vector<EventTemplate> eventTemplateVector = new Vector<EventTemplate>();
 
-    public static String getProtocolID(DefAnalyzerEvent defevt){
-    	if (defevt==null) return null;
-    	Parameter param = ProtocolHelper.getParameter(defevt, AnalyzerEvent.UI_ID_PROTOCOL_ID.getUIDisplayName());
+    public static String getCodeID(EventTemplate evttmp){
+    	if (evttmp==null) return null;
+    	Parameter param = ProtocolHelper.getParameter(evttmp, AnalyzerEvent.UI_ID_CODE_ID.getUIDisplayName());
     	if (param==null) return null;
     	if (param.getDefaultValue()==null) return null;
     	return param.getDefaultValue().getBody();
@@ -34,12 +34,12 @@ public class ProtocolProject {
 	public ProtocolProject(XMIImporter xmiimporter, Collection<Model> xmimodelcollection){
 		xmiImporter = xmiimporter;
 		xmiModelCollection = xmimodelcollection;
-		extractStateMachineDiagramsAndDefAnalyzerEvents();
+		extractStateMachineDiagramsAndEventTemplates();
 		buildTransitionMapAndVector(stateMachineDiagramCollection);
-		Vector<DefAnalyzerEvent> lst = findDAETriggeredByMultipleTransition();
+		Vector<EventTemplate> lst = findDAETriggeredByMultipleTransition();
 		System.out.println(lst.size() + " defanaevt triggered by multiple transition");
 		for (int i=0; i<lst.size(); i++){
-			System.out.println(getProtocolID(lst.get(i)));
+			System.out.println(getCodeID(lst.get(i)));
 		}
 	}
 	
@@ -64,17 +64,17 @@ public class ProtocolProject {
 		Vector<Transition> results = new Vector<Transition>();
 		for (int i=0; i<transitionVector.size(); i++){
 			Transition transition = transitionVector.get(i);
-			DefAnalyzerEvent defevt = ProtocolHelper.getRepresentDae(transition);
-			if (ProtocolHelper.contain(defevt, newlst)) results.add(transition);
+			EventTemplate evttmp = ProtocolHelper.getRepresentDae(transition);
+			if (ProtocolHelper.contain(evttmp, newlst)) results.add(transition);
 		}
 		return results;
 	}
 	
-	public Vector<DefAnalyzerEvent> findDAETriggeredByMultipleTransition(){
-		Vector<DefAnalyzerEvent> result = new Vector<DefAnalyzerEvent>();
-		for (int i=0; i<defAnalyzerEventVector.size(); i++){
-			Collection translst = xmiImporter.getUmlPackage().getStateMachines().getATransitionTrigger().getTransition(defAnalyzerEventVector.get(i));
-			if ((translst!=null) && (translst.size()>1)) result.add(defAnalyzerEventVector.get(i));
+	public Vector<EventTemplate> findDAETriggeredByMultipleTransition(){
+		Vector<EventTemplate> result = new Vector<EventTemplate>();
+		for (int i=0; i<eventTemplateVector.size(); i++){
+			Collection translst = xmiImporter.getUmlPackage().getStateMachines().getATransitionEventTemplate().getTransition(eventTemplateVector.get(i));
+			if ((translst!=null) && (translst.size()>1)) result.add(eventTemplateVector.get(i));
 		}
 		return result;
 	}
@@ -97,9 +97,9 @@ public class ProtocolProject {
 			Transition transition = iterator.next();
 			transitionVector.add(transition);
 			
-			DefAnalyzerEvent defevt = ProtocolHelper.getTriggerDae(transition);
-			String protocolid = getProtocolID(defevt);
-			if (protocolid==null) System.out.println("ERROR: DefAnalyzerEvent doesn't have protocol ID");
+			EventTemplate evttmp = ProtocolHelper.getTriggerDae(transition);
+			String protocolid = getCodeID(evttmp);
+			if (protocolid==null) System.out.println("ERROR: EventTemplate doesn't have protocol ID");
 			else {
 				transitionMap.put(protocolid, transition);
 			}
@@ -131,9 +131,9 @@ public class ProtocolProject {
      * @param modellist
      * @return Collection of StateMachine contained in the models
      */
-    public void extractStateMachineDiagramsAndDefAnalyzerEvents(){
+    public void extractStateMachineDiagramsAndEventTemplates(){
     	stateMachineDiagramCollection.clear();
-    	defAnalyzerEventVector.clear();
+    	eventTemplateVector.clear();
 		if (xmiModelCollection==null) return; 
 		Iterator<Model> iterator =  xmiModelCollection.iterator();
 		while (iterator.hasNext()) {
@@ -142,7 +142,7 @@ public class ProtocolProject {
 			Iterator<ModelElement> subiter = ownedElems.iterator();
 			while (subiter.hasNext()){
 				ModelElement elem = subiter.next();
-				if (elem instanceof DefAnalyzerEvent) defAnalyzerEventVector.add((DefAnalyzerEvent) elem);
+				if (elem instanceof EventTemplate) eventTemplateVector.add((EventTemplate) elem);
 				else if (elem instanceof StateMachine) stateMachineDiagramCollection.add((StateMachine) elem);
 			}			
 		}
@@ -150,6 +150,6 @@ public class ProtocolProject {
 		System.out.println("Model Package " + xmiImporter.getModelPackage()
 				+ " UML Package " + xmiImporter.getUmlPackage());
 		System.out.println("StateMachine added " + stateMachineDiagramCollection.size());
-		System.out.println("DefAnalyzerEvent added " + defAnalyzerEventVector.size());
+		System.out.println("EventTemplate added " + eventTemplateVector.size());
     }
 }

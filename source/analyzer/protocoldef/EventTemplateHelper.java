@@ -2,18 +2,18 @@ package analyzer.protocoldef;
 
 import java.util.Iterator;
 
-import org.omg.uml.behavioralelements.statemachines.DefAnalyzerEvent;
+import org.omg.uml.behavioralelements.statemachines.EventTemplate;
 import org.omg.uml.foundation.core.Parameter;
 import org.omg.uml.foundation.datatypes.Expression;
 
 import analyzer.LogUIComponent;
 import analyzer.UIComponent;
 
-public class DefAnalyzerEventHelper {
+public class EventTemplateHelper {
 	public final static LogUIComponent UI_ID_DEF_ANA_EVENT = new LogUIComponent(null, null);
-	public static UIComponent getBriefDynamicDataComponent(DefAnalyzerEvent defevt){
+	public static UIComponent getBriefDynamicDataComponent(EventTemplate evttmp){
 		UIComponent datacomp = new UIComponent(UI_ID_DEF_ANA_EVENT);
-    	Iterator<Parameter> iterator = defevt.getParameter().iterator();
+    	Iterator<Parameter> iterator = evttmp.getParameter().iterator();
     	while (iterator.hasNext()) {
     		Parameter param = iterator.next();
     		Expression exp = param.getDefaultValue();

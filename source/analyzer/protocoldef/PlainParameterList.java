@@ -24,8 +24,8 @@ public class PlainParameterList extends Vector<PlainParameter> implements Serial
 		return null;		
 	}
 	
-	public String getProtocolID(){
-		PlainParameter p = getParameter(AnalyzerEvent.UI_ID_PROTOCOL_ID.getUIDisplayName());
+	public String getCodeID(){
+		PlainParameter p = getParameter(AnalyzerEvent.UI_ID_CODE_ID.getUIDisplayName());
 		if (p==null) return null;
 		else return p.value;
 	}

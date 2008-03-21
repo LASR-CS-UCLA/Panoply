@@ -2,8 +2,7 @@ package analyzer.protocoldef;
 
 import java.util.Collection;
 import java.util.Iterator;
-import org.omg.uml.behavioralelements.statemachines.DefAnalyzerEvent;
-import org.omg.uml.behavioralelements.statemachines.Event;
+import org.omg.uml.behavioralelements.statemachines.EventTemplate;
 import org.omg.uml.behavioralelements.statemachines.Pseudostate;
 import org.omg.uml.behavioralelements.statemachines.SimpleState;
 import org.omg.uml.behavioralelements.statemachines.StateMachine;
@@ -17,19 +16,14 @@ import org.omg.uml.foundation.datatypes.TransitionRelationEnum;
 
 public class ProtocolHelper {    
     /**
-     * Extract the trigger DefAnalyzerEvent from a transition
+     * Extract the EventTemplate from a transition
      * 
-     * @param transition:	the transition contains the analyzer event
-     * @return			: 	the DefAnalyzerEvent or null if not found
+     * @param transition:	the transition contains the eventtemplate
+     * @return			: 	the EventTemplate or null if not found
      */
-    public static DefAnalyzerEvent getTriggerDae(Transition transition){
+    public static EventTemplate getTriggerDae(Transition transition){
     	if (transition==null) return null;
-		Event trigger = transition.getTrigger();
-		if (trigger instanceof DefAnalyzerEvent){
-			DefAnalyzerEvent defanaevent = (DefAnalyzerEvent) trigger;
-			return defanaevent;
-		} 
-		return null;
+		return transition.getEventTemplate();
     }
     
     /**
@@ -44,25 +38,25 @@ public class ProtocolHelper {
     }
     
     /**
-     * Extract the represent DefAnalyzerEvent from a transition
+     * Extract the represent EventTemplate from a transition
      * More general than the getTriggerDae since this one will
      * auto-traverse the subprotocol
      * 
      * @param transition:	the transition 
-     * @return			: 	the DefAnalyzerEvent or null if not found
+     * @return			: 	the EventTemplate or null if not found
      */
-    public static DefAnalyzerEvent getRepresentDae(Transition transition){
+    public static EventTemplate getRepresentDae(Transition transition){
     	if (transition==null) return null;
-    	DefAnalyzerEvent defevt = getTriggerDae(transition);
-    	if (defevt!=null) return defevt;
+    	EventTemplate evttmp = getTriggerDae(transition);
+    	if (evttmp!=null) return evttmp;
     	Transition subtransition = getSubprotocol(transition);
     	if (subtransition==null) return null;
     	return getRepresentDae(subtransition);
     }
     
-    public static Parameter getParameter(DefAnalyzerEvent defevt, String paramName){
-    	if ((defevt==null) || (paramName==null)) return null;
-    	Iterator iterator = defevt.getParameter().iterator();
+    public static Parameter getParameter(EventTemplate evttemp, String paramName){
+    	if ((evttemp==null) || (paramName==null)) return null;
+    	Iterator iterator = evttemp.getParameter().iterator();
     	while (iterator.hasNext()) {
     		Parameter param = (Parameter) iterator.next();
     		if (paramName.equals(param.getName())) return param;
@@ -79,17 +73,17 @@ public class ProtocolHelper {
      * @return:	true if the transition contains the param, and its value matches paramValue
      */
     /**
-     * Check if a DefAnalyzerEvent contains a parameter with a value
+     * Check if a EventTemplate contains a parameter with a value
      * 
      * @param defanaevt:		
      * @param paramName
-     * @param paramValue:	if null, then the parameter in the DefAnalyzerEvent has to be null/empty also
+     * @param paramValue:	if null, then the parameter in the EventTemplate has to be null/empty also
      * @return:				true if contains
      */
-    public static boolean contain(DefAnalyzerEvent defanaevt, String paramName, String paramValue){
-    	if (defanaevt==null) return false;
+    public static boolean contain(EventTemplate evttmp, String paramName, String paramValue){
+    	if (evttmp==null) return false;
 
-		Parameter param = getParameter(defanaevt, paramName);
+		Parameter param = getParameter(evttmp, paramName);
 		if (param==null) return false;
 		
 		String paramval = param.getDefaultValue().getBody();
@@ -97,19 +91,19 @@ public class ProtocolHelper {
 		else return (paramValue.equals(paramval));
     }
 
-    public static boolean contain(DefAnalyzerEvent defanaevt, PlainParameterList paramlst){
-    	if (defanaevt==null) return false;
+    public static boolean contain(EventTemplate evttmp, PlainParameterList paramlst){
+    	if (evttmp==null) return false;
     	for (int i=0; i<paramlst.size(); i++){
     		PlainParameter param = paramlst.get(i);
-    		if (!contain(defanaevt, param.getName(), param.getValue())) return false;
+    		if (!contain(evttmp, param.getName(), param.getValue())) return false;
     	}
     	return true;
     }
 
     public static boolean triggerDaeContain(Transition transition, PlainParameterList paramlst){
     	if (transition==null) return false;
-    	DefAnalyzerEvent defanaevt = getTriggerDae(transition);
-    	return contain(defanaevt, paramlst);
+    	EventTemplate evttmp = getTriggerDae(transition);
+    	return contain(evttmp, paramlst);
     }
     
     
@@ -248,7 +242,7 @@ public class ProtocolHelper {
 		printStateVertex(transition.getSource());
 		System.out.print("Target: ");
 		printStateVertex(transition.getTarget());
-		printTrigger(transition.getTrigger());
+		printEventTemplate(transition.getEventTemplate());
     }
     
     public static void printStateVertex(StateVertex stateVertex){
@@ -262,17 +256,9 @@ public class ProtocolHelper {
 		System.out.println(stateVertex.getOutgoing().size() + " outcoming");
     }
     
-    public static void printTrigger(Object trigger){
-    	if (trigger instanceof DefAnalyzerEvent){
-    		printAnalyzerEvent((DefAnalyzerEvent) trigger);
-    	} else {
-    		System.out.println("Unrecognized trigger! " + trigger);
-    	}
-    }
-    
-    public static void printAnalyzerEvent(DefAnalyzerEvent anaevent){
-    	System.out.println("Event = " + anaevent.getName());
-    	Iterator iterator = anaevent.getParameter().iterator();
+    public static void printEventTemplate(EventTemplate evttmp){
+    	System.out.println("Event = " + evttmp.getName());
+    	Iterator iterator = evttmp.getParameter().iterator();
     	while (iterator.hasNext()) {
     		Parameter param = (Parameter) iterator.next();
     		printParameter(param);

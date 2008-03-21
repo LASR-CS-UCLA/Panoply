@@ -125,7 +125,7 @@ public class ToolInternalFrame extends JInternalFrame implements ActionListener{
 	public void commandToArgoOverrideDefEvent(){
 		InputEventDetailPanel inputEventDetailPanel = toolPanel.getInputEventDetailPanel();
 		UIComponent uicomp = inputEventDetailPanel.getEventUIComponent();		
-		UIComponent protocolidcomp = uicomp.findSubComponent(AnalyzerEvent.UI_ID_PROTOCOL_ID);
+		UIComponent protocolidcomp = uicomp.findSubComponent(AnalyzerEvent.UI_ID_CODE_ID);
 		if ((protocolidcomp==null) || (protocolidcomp.getTextFromValueUIObject()==null)){
 			JOptionPane.showMessageDialog(this, "No protocol ID is defined");
 			return;						

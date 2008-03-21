@@ -99,11 +99,11 @@ public class ViewEventDetailPanel extends EventDetailPanel implements MouseListe
 	 */
 	public void newTransitionSelected(Transition transition){
 		if (transition==null) return;
-		DefAnalyzerEvent defanaevt = ProtocolHelper.getRepresentDae(transition);
-		if (defanaevt==null) return;
+		EventTemplate evttmp = ProtocolHelper.getRepresentDae(transition);
+		if (evttmp==null) return;
 		removeUIComponent(eventUIComponent);
 		try {
-			eventUIComponent = DefAnalyzerEventHelper.getBriefDynamicDataComponent(defanaevt).createUIComponent(
+			eventUIComponent = EventTemplateHelper.getBriefDynamicDataComponent(evttmp).createUIComponent(
 					JLabel.class, JTextField.class);
 		} catch (InstantiationException e) {
 			// TODO Auto-generated catch block

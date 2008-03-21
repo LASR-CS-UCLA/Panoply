@@ -5,8 +5,6 @@ import java.util.*;
 
 import analyzer.*;
 import analyzer.protocoldef.ProtocolHelper;
-import analyzer.protocoldef.XMIImporter;
-import analyzer.utils.ComponentIndices;
 import org.omg.uml.behavioralelements.statemachines.*;
 import org.omg.uml.foundation.core.Parameter;
 import org.omg.uml.foundation.datatypes.Expression;
@@ -142,9 +140,9 @@ public class AnalyzerEventMask implements Serializable{
 		return (isMatchedMask(othereventcomponent, maskDataComponent));
 	}
 	
-	public static boolean isMatchedMask(DefAnalyzerEvent defanaevent, UIComponent maskcomp){
-		if ((maskcomp==null) && (defanaevent==null)) return true;
-		if ((maskcomp==null) || (defanaevent==null)) return false;
+	public static boolean isMatchedMask(EventTemplate eventtemplate, UIComponent maskcomp){
+		if ((maskcomp==null) && (eventtemplate==null)) return true;
+		if ((maskcomp==null) || (eventtemplate==null)) return false;
 		if (maskcomp.getRawValue()!=null){
 			String paramname = maskcomp.getDefaultLongUIDisplayName();
 			if (paramname==null) paramname = maskcomp.getComponentID().getUIDisplayName();
@@ -154,9 +152,9 @@ public class AnalyzerEventMask implements Serializable{
 				System.exit(0);
 			}
 			
-	    	Parameter param = ProtocolHelper.getParameter(defanaevent, paramname);
+	    	Parameter param = ProtocolHelper.getParameter(eventtemplate, paramname);
 	    	if (param==null){
-				System.out.println("ERROR: can't find a match paramname in the DefAnalyzerEvent " + paramname);
+				System.out.println("ERROR: can't find a match paramname in the EventTemplate " + paramname);
 	    		return false;	    	
 	    	}
     		Expression paramvalueexp = param.getDefaultValue(); 
@@ -169,7 +167,7 @@ public class AnalyzerEventMask implements Serializable{
 
 		for (int i=0; i<maskcomp.getSubComponentCount(); i++){
 			UIComponent masksubcomp = maskcomp.getSubComponent(i);
-			if (!isMatchedMask(defanaevent, masksubcomp)) return false;
+			if (!isMatchedMask(eventtemplate, masksubcomp)) return false;
 		}
 		return true;
 	}
@@ -182,8 +180,8 @@ public class AnalyzerEventMask implements Serializable{
 	 * @return			: 		true if match
 	 * 
 	 */
-	public boolean isMatched(DefAnalyzerEvent defanaevent){
-		return isMatchedMask(defanaevent, maskDataComponent);
+	public boolean isMatched(EventTemplate eventtemplate){
+		return isMatchedMask(eventtemplate, maskDataComponent);
 	}
 	
 	/**

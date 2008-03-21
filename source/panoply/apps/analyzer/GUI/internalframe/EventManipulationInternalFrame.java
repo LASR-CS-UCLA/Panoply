@@ -12,7 +12,7 @@ import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.JScrollPane;
 
-import org.omg.uml.behavioralelements.statemachines.DefAnalyzerEvent;
+import org.omg.uml.behavioralelements.statemachines.EventTemplate;
 import org.omg.uml.behavioralelements.statemachines.Transition;
 import org.omg.uml.foundation.core.Parameter;
 
@@ -242,8 +242,8 @@ public class EventManipulationInternalFrame extends JInternalFrame{
 			return;
 		}
 			
-		Parameter param = ProtocolHelper.getParameter((DefAnalyzerEvent)transition.getTrigger(), 
-						AnalyzerEvent.UI_ID_PROTOCOL_ID.getUIDisplayName());
+		Parameter param = ProtocolHelper.getParameter((EventTemplate)transition.getEventTemplate(), 
+						AnalyzerEvent.UI_ID_CODE_ID.getUIDisplayName());
 			
 		String transID = param.getDefaultValue().getBody();
 		UICommand uicmd = new UICommand(UICommand.SHOW_TRANSITION_EVENT, transID);
