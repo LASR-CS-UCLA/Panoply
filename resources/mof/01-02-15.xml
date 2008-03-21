@@ -3406,6 +3406,26 @@
           </Model:Namespace.contents>
         </Model:Class>        
         <Model:Class xmi.id='a552AnalyzerEvent' name='DefAnalyzerEvent' annotation='' isRoot='false' isLeaf='false' isAbstract='false' visibility='public_vis' isSingleton='false' supertypes='a552'>
+        </Model:Class>        
+        <Model:Class xmi.id='a522-EventTemplate' name='EventTemplate' annotation='' isRoot='false' isLeaf='false' isAbstract='false' visibility='public_vis' isSingleton='false' supertypes='a68'>
+          <Model:Namespace.contents>
+            <Model:Reference xmi.id='a523-EventTemplate' name='parameter' annotation='' scope='instance_level' visibility='public_vis' isChangeable='true' type='a161' referencedEnd='a524-A_event_template_parameter'>
+              <Model:StructuralFeature.multiplicity>
+                <XMI.field>0</XMI.field> <!-- lower -->
+                <XMI.field>-1</XMI.field> <!-- upper -->
+                <XMI.field>true</XMI.field> <!-- is_ordered -->
+                <XMI.field>true</XMI.field> <!-- is_unique -->
+              </Model:StructuralFeature.multiplicity>
+            </Model:Reference>
+            <Model:Reference xmi.id='a574-EventTemplate' name='transition' annotation='' scope='instance_level' visibility='public_vis' isChangeable='true' type='a515' referencedEnd='a608-A_transition_event_template'>
+              <Model:StructuralFeature.multiplicity>
+                <XMI.field>0</XMI.field> <!-- lower -->
+                <XMI.field>-1</XMI.field> <!-- upper -->
+                <XMI.field>false</XMI.field> <!-- is_ordered -->
+                <XMI.field>true</XMI.field> <!-- is_unique -->
+              </Model:StructuralFeature.multiplicity>
+            </Model:Reference>
+          </Model:Namespace.contents>
         </Model:Class>
         <Model:Class xmi.id='a515' name='Transition' annotation='' isRoot='false' isLeaf='false' isAbstract='false' visibility='public_vis' isSingleton='false' supertypes='a68'>
           <Model:Namespace.contents>
@@ -3426,6 +3446,14 @@
               </Model:StructuralFeature.multiplicity>
             </Model:Reference>
             <Model:Reference xmi.id='a560' name='trigger' annotation='' scope='instance_level' visibility='public_vis' isChangeable='true' type='a522' referencedEnd='a561'>
+              <Model:StructuralFeature.multiplicity>
+                <XMI.field>0</XMI.field> <!-- lower -->
+                <XMI.field>1</XMI.field> <!-- upper -->
+                <XMI.field>false</XMI.field> <!-- is_ordered -->
+                <XMI.field>false</XMI.field> <!-- is_unique -->
+              </Model:StructuralFeature.multiplicity>
+            </Model:Reference>
+            <Model:Reference xmi.id='a560-EventTemplate' name='eventTemplate' annotation='' scope='instance_level' visibility='public_vis' isChangeable='true' type='a522-EventTemplate' referencedEnd='a561-A_transition_event_template'>
               <Model:StructuralFeature.multiplicity>
                 <XMI.field>0</XMI.field> <!-- lower -->
                 <XMI.field>1</XMI.field> <!-- upper -->
@@ -3677,6 +3705,26 @@
             </Model:AssociationEnd>
           </Model:Namespace.contents>
         </Model:Association>
+        <Model:Association xmi.id='a590-A_event_template_parameter' name='A_event_template_parameter' annotation='' isRoot='true' isLeaf='true' isAbstract='false' visibility='public_vis' isDerived='false'>
+          <Model:Namespace.contents>
+            <Model:AssociationEnd xmi.id='a591-A_event_template_parameter' name='eventTemplate' annotation='' isNavigable='true' aggregation='composite' isChangeable='true' type='a522-EventTemplate'>
+              <Model:AssociationEnd.multiplicity>
+                <XMI.field>0</XMI.field> <!-- lower -->
+                <XMI.field>1</XMI.field> <!-- upper -->
+                <XMI.field>false</XMI.field> <!-- is_ordered -->
+                <XMI.field>false</XMI.field> <!-- is_unique -->
+              </Model:AssociationEnd.multiplicity>
+            </Model:AssociationEnd>
+            <Model:AssociationEnd xmi.id='a524-A_event_template_parameter' name='parameter' annotation='' isNavigable='true' aggregation='none' isChangeable='true' type='a161'>
+              <Model:AssociationEnd.multiplicity>
+                <XMI.field>0</XMI.field> <!-- lower -->
+                <XMI.field>-1</XMI.field> <!-- upper -->
+                <XMI.field>true</XMI.field> <!-- is_ordered -->
+                <XMI.field>true</XMI.field> <!-- is_unique -->
+              </Model:AssociationEnd.multiplicity>
+            </Model:AssociationEnd>
+          </Model:Namespace.contents>
+        </Model:Association>
         <Model:Association xmi.id='a592' name='A_guard_transition' annotation='' isRoot='true' isLeaf='true' isAbstract='false' visibility='public_vis' isDerived='false'>
           <Model:Namespace.contents>
             <Model:AssociationEnd xmi.id='a557' name='guard' annotation='' isNavigable='true' aggregation='none' isChangeable='true' type='a556'>
@@ -3868,6 +3916,26 @@
               </Model:AssociationEnd.multiplicity>
             </Model:AssociationEnd>
             <Model:AssociationEnd xmi.id='a561' name='trigger' annotation='' isNavigable='true' aggregation='none' isChangeable='true' type='a522'>
+              <Model:AssociationEnd.multiplicity>
+                <XMI.field>0</XMI.field> <!-- lower -->
+                <XMI.field>1</XMI.field> <!-- upper -->
+                <XMI.field>false</XMI.field> <!-- is_ordered -->
+                <XMI.field>false</XMI.field> <!-- is_unique -->
+              </Model:AssociationEnd.multiplicity>
+            </Model:AssociationEnd>
+          </Model:Namespace.contents>
+        </Model:Association>
+        <Model:Association xmi.id='a607-A_transition_event_template' name='A_transition_event_template' annotation='' isRoot='true' isLeaf='true' isAbstract='false' visibility='public_vis' isDerived='false'>
+          <Model:Namespace.contents>
+            <Model:AssociationEnd xmi.id='a608-A_transition_event_template' name='transition' annotation='' isNavigable='true' aggregation='shared' isChangeable='true' type='a515'>
+              <Model:AssociationEnd.multiplicity>
+                <XMI.field>0</XMI.field> <!-- lower -->
+                <XMI.field>-1</XMI.field> <!-- upper -->
+                <XMI.field>false</XMI.field> <!-- is_ordered -->
+                <XMI.field>true</XMI.field> <!-- is_unique -->
+              </Model:AssociationEnd.multiplicity>
+            </Model:AssociationEnd>
+            <Model:AssociationEnd xmi.id='a561-A_transition_event_template' name='eventTemplate' annotation='' isNavigable='true' aggregation='none' isChangeable='true' type='a522-EventTemplate'>
               <Model:AssociationEnd.multiplicity>
                 <XMI.field>0</XMI.field> <!-- lower -->
                 <XMI.field>1</XMI.field> <!-- upper -->
