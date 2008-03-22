@@ -13,6 +13,11 @@ import panoply.apps.analyzer.GUI.*;
 
 import org.omg.uml.behavioralelements.statemachines.*;
 
+/**
+ * @author Nam Nguyen
+ * Basic Panel allow to VIEW (only)  event's fields
+ *
+ */
 public class ViewEventDetailPanel extends EventDetailPanel implements MouseListener{
 
 	public int EMPTY_VIEW_MODE = 0;
@@ -103,8 +108,10 @@ public class ViewEventDetailPanel extends EventDetailPanel implements MouseListe
 		if (evttmp==null) return;
 		removeUIComponent(eventUIComponent);
 		try {
-			eventUIComponent = EventTemplateHelper.getBriefDynamicDataComponent(evttmp).createUIComponent(
-					JLabel.class, JTextField.class);
+			UIComponent dataUIComponent = EventTemplateHelper.getBriefDynamicDataComponent(evttmp);			
+			dataUIComponent.addSubComponent(0, 
+					new UIComponent(AnalyzerEvent.UI_ID_TRANS_ID, transition.getRefid()));
+			eventUIComponent = dataUIComponent.createUIComponent(JLabel.class, JTextField.class);
 		} catch (InstantiationException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();

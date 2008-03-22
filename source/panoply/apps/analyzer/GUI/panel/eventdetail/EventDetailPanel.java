@@ -1,7 +1,6 @@
 package panoply.apps.analyzer.GUI.panel.eventdetail;
 
 import javax.swing.*;
-import java.util.*;
 import java.awt.*;
 
 import analyzer.LogUIComponent;
@@ -10,6 +9,7 @@ import analyzer.event.*;
 
 /**
  * @author Nam Nguyen
+ * Basic Panel contains all event's fields
  *
  */
 public class EventDetailPanel extends JPanel{

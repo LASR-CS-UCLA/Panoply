@@ -29,4 +29,10 @@ public class PlainParameterList extends Vector<PlainParameter> implements Serial
 		if (p==null) return null;
 		else return p.value;
 	}
+	
+	public String getEventTemplateID(){
+		PlainParameter p = getParameter(EventTemplateHelper.UI_ID_EVENT_TEMPLATE_ID.getUIDisplayName());
+		if (p==null) return null;
+		else return p.value;
+	}
 }

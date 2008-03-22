@@ -17,6 +17,8 @@ package analyzer.event;
 
 import java.io.*;
 import java.util.*;
+import org.omg.uml.behavioralelements.statemachines.EventTemplate;
+import org.omg.uml.behavioralelements.statemachines.Transition;
 import panoply.utils.debug.Debug;
 
 import analyzer.*;		
@@ -28,8 +30,7 @@ import analyzer.object.AnalyzerObjectState;
 import analyzer.object.AnalyzerObjectType;
 import analyzer.object.AnalyzerPostConditionWrapperObject;
 import analyzer.object.AnalyzerPreConditionWrapperObject;
-import analyzer.object.DefaultStatelessAnalyzerObject;
-import analyzer.utils.ComponentIndices;
+import analyzer.protocoldef.EventTemplateHelper;
 
 public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObject {
 
@@ -58,31 +59,11 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	public final static LogUIComponent UI_ID_FINAL_RECEIVER = new LogUIComponent("efr", "Final Receiver");
 	// public final static LogUIComponent UI_ID_FINAL_RECEIVER_TYPE = new LogUIComponent("efrt", "Final Receiver Type");
 	// public final static LogUIComponent UI_ID_PRECONDITIONLST = new LogUIComponent("prelst", "PreConditionLst");
+	public final static LogUIComponent UI_ID_TRANS_ID = new LogUIComponent(null, "PEvent ID");
 	public final static LogUIComponent UI_ID_PRECONDITION_LEN = new LogUIComponent(null, "PreCond Length");
 	public final static LogUIComponent UI_ID_POSTCONDITION_LEN = new LogUIComponent(null, "PostCond Length");
 	public final static LogUIComponent UI_ID_DIR_NAME = new LogUIComponent(null, "Directory");
 	public final static LogUIComponent UI_ID_FILE_NAME = new LogUIComponent(null, "File");
-	
-	// by the order of how it will be displayed in the GUI 
-	/*
-	public final static LogUIComponent[] DEFAULT_UI_ORDER = new LogUIComponent[]{
-		UI_ID_TIMESTAMP,
-		UI_ID_ANA_EVT_TYPE,
-		UI_ID_STATUS,
-		UI_ID_UID,
-		UI_ID_SID,
-		UI_ID_PRODUCER,
-		UI_ID_SENDER,
-		UI_ID_RECEIVER,
-		UI_ID_FINAL_RECEIVER,
-		FlatAnalyzerConditionWrapperList.UI_ID_LST,
-		UI_ID_PRECONDITION_LEN,
-		UI_ID_POSTCONDITION_LEN,
-		UI_ID_DIR_NAME,
-		UI_ID_FILE_NAME,
-		UI_ID_PROTOCOL_ID
-		};
-		*/
 	
 	/*
 	 * Event Status code
@@ -129,7 +110,13 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	 */
 	public UIComponent getBriefDynamicDataComponent(){
 		UIComponent comp = new UIComponent(UI_ID_ANA_EVENT);
-		if (codeID!=null) comp.addSubComponent(new UIComponent(UI_ID_CODE_ID, codeID));		
+		if (codeID!=null) comp.addSubComponent(new UIComponent(UI_ID_CODE_ID, codeID));
+		if (hasMatchedTransition()) comp.addSubComponent(
+				new UIComponent(UI_ID_TRANS_ID, getMatchedTransitionRefids()));
+		if (hasMatchedEventTemplate()) 
+			comp.addSubComponent(
+				new UIComponent(EventTemplateHelper.UI_ID_EVENT_TEMPLATE_ID, 
+						getMatchedEventTemplateRefids()));	
 		comp.addSubComponent(new UIComponent(UI_ID_TIMESTAMP, getTimestamps()+""));
 		comp.addSubComponent(new UIComponent(UI_ID_ANA_EVT_TYPE, getObjectToString(getEventType())));
 		comp.addSubComponent(new UIComponent(UI_ID_STATUS, getEventStatusString()));
@@ -170,6 +157,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	}
 
 	/**
+	 * NOT USED NOW
 	 * Get Data component in a long form (extend recursively all the children) 
 	 * @return
 	 */
@@ -177,6 +165,12 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		UIComponent comp = new UIComponent(UI_ID_ANA_EVENT);
 
 		if (codeID!=null) comp.addSubComponent(new UIComponent(UI_ID_CODE_ID, codeID));
+		if (hasMatchedTransition()) comp.addSubComponent(
+				new UIComponent(UI_ID_TRANS_ID, getMatchedTransitionRefids()));
+		if (hasMatchedEventTemplate()) 
+			comp.addSubComponent(
+				new UIComponent(EventTemplateHelper.UI_ID_EVENT_TEMPLATE_ID, 
+						getMatchedEventTemplateRefids()));	
 		comp.addSubComponent(new UIComponent(UI_ID_TIMESTAMP, getTimestamps()+""));
 		comp.addSubComponent(new UIComponent(UI_ID_ANA_EVT_TYPE, getObjectToString(getEventType())));
 		comp.addSubComponent(new UIComponent(UI_ID_STATUS, getEventStatusString()));
@@ -219,6 +213,9 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		UIComponent comp = new UIComponent(UI_ID_ANA_EVENT);
 
 		comp.addSubComponent(new UIComponent(UI_ID_CODE_ID, labelclass, valueclass));
+		comp.addSubComponent(new UIComponent(UI_ID_TRANS_ID, labelclass, valueclass));
+		comp.addSubComponent(new UIComponent(EventTemplateHelper.UI_ID_EVENT_TEMPLATE_ID, 
+									labelclass, valueclass));	
 		comp.addSubComponent(new UIComponent(UI_ID_TIMESTAMP, labelclass, valueclass));
 		comp.addSubComponent(new UIComponent(UI_ID_ANA_EVT_TYPE, labelclass, valueclass));
 		comp.addSubComponent(new UIComponent(UI_ID_STATUS, labelclass, valueclass));
@@ -247,9 +244,41 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		return comp;
 	}
 	
-	public static Vector<String> getBriefStaticUIComponentNames(){
+	/**
+	 * @param guiclass
+	 * @return
+	 * @throws InstantiationException
+	 * @throws IllegalAccessException
+	 */
+	public static UIComponent getLogStaticUIComponent(Class labelclass, Class valueclass) 
+		throws InstantiationException, IllegalAccessException{
+		UIComponent comp = new UIComponent(UI_ID_ANA_EVENT);
+		comp.addSubComponent(new UIComponent(UI_ID_CODE_ID, labelclass, valueclass));
+		comp.addSubComponent(new UIComponent(UI_ID_TIMESTAMP, labelclass, valueclass));
+		comp.addSubComponent(new UIComponent(UI_ID_ANA_EVT_TYPE, labelclass, valueclass));
+		comp.addSubComponent(new UIComponent(UI_ID_STATUS, labelclass, valueclass));
+		comp.addSubComponent(new UIComponent(UI_ID_UID, labelclass, valueclass));
+		comp.addSubComponent(new UIComponent(UI_ID_SID, labelclass, valueclass));
+		
+		UIComponent anaobj;
+		anaobj = new UIComponent(UI_ID_PRODUCER, labelclass, null);
+		anaobj.addSubComponent(AnalyzerObjectHelper.getBriefStaticUIComponent(labelclass, valueclass));
+		comp.addSubComponent(anaobj);		
+		anaobj = new UIComponent(UI_ID_SENDER, labelclass, null);
+		anaobj.addSubComponent(AnalyzerObjectHelper.getBriefStaticUIComponent(labelclass, valueclass));
+		comp.addSubComponent(anaobj);
+		anaobj = new UIComponent(UI_ID_RECEIVER, labelclass, null);
+		anaobj.addSubComponent(AnalyzerObjectHelper.getBriefStaticUIComponent(labelclass, valueclass));
+		comp.addSubComponent(anaobj);
+		anaobj = new UIComponent(UI_ID_FINAL_RECEIVER, labelclass, null);
+		anaobj.addSubComponent(AnalyzerObjectHelper.getBriefStaticUIComponent(labelclass, valueclass));
+		comp.addSubComponent(anaobj);
+		return comp;
+	}
+	
+	public static Vector<String> getLogStaticUIComponentNames(){
 		try {
-			UIComponent component = getBriefStaticUIComponent(null, null);
+			UIComponent component = getLogStaticUIComponent(null, null);
 			// component.print();
 			return component.getAllLeafComponentLabels();
 		} catch (InstantiationException e) {
@@ -430,109 +459,6 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		return sb.toString();
 	}
 	
-	
-	/**
-	 * @return the order of all components of the events as an array
-	 */
-	/*
-	public static Object[] getComponentUIOrder(){
-		return DEFAULT_UI_ORDER;
-	}
-	*/
-	
-	
-	
-	/*
-	public static String[] getComponentNameList(Object[] componentUIIDList){
-		String[] result = new String[componentUIIDList.length];
-		for (int i=0; i<componentUIIDList.length; i++){
-			result[i] = AnalyzerEventComponent.ALL_COMPONENTS.UI_DISPLAY_NAME.get(componentUIIDList[i]);
-		}
-		
-		return result;		
-	}
-	*/
-
-	/**
-	 * @param componentidx
-	 * @return the name of the component corresponding to the index
-	 */
-	/*
-	public static String getComponentName(int componentidx){
-		switch (componentidx){
-		case TIMESTAMP_COMPONENT_IDX:
-			return	TIMESTAMP_COMPONENT_NAME;
-			
-		case ANA_EVT_TYPE_COMPONENT_IDX:
-			return ANA_EVT_TYPE_COMPONENT_NAME;
-			
-		case STATUS_COMPONENT_IDX:
-			return STATUS_COMPONENT_NAME;
-			
-		case UID_COMPONENT_IDX:
-			return UID_COMPONENT_NAME;
-			
-		case SID_COMPONENT_IDX:
-			return SID_COMPONENT_NAME;
-			
-		case PRODUCER_COMPONENT_IDX:
-			return PRODUCER_COMPONENT_NAME;
-			
-		case PRODUCER_TYPE_COMPONENT_IDX:
-			return PRODUCER_TYPE_COMPONENT_NAME;
-			
-		case SENDER_COMPONENT_IDX:
-			return SENDER_COMPONENT_NAME;
-			
-		case SENDER_TYPE_COMPONENT_IDX:
-			return SENDER_TYPE_COMPONENT_NAME;
-			
-		case RECEIVER_COMPONENT_IDX:
-			return RECEIVER_COMPONENT_NAME;
-			
-		case RECEIVER_TYPE_COMPONENT_IDX:
-			return RECEIVER_TYPE_COMPONENT_NAME;
-			
-		case FINAL_RECEIVER_COMPONENT_IDX:
-			return FINAL_RECEIVER_COMPONENT_NAME;
-			
-		case FINAL_RECEIVER_TYPE_COMPONENT_IDX:
-			return FINAL_RECEIVER_TYPE_COMPONENT_NAME;
-			
-		case PRECONDITION_COMPONENT_IDX:
-			return PRECONDITION_COMPONENT_NAME;
-			
-		case PRECONDITION_LEN_COMPONENT_IDX:
-			return PRECONDITION_LEN_COMPONENT_NAME;
-			
-		case POSTCONDITION_LEN_COMPONENT_IDX:
-			return POSTCONDITION_LEN_COMPONENT_NAME;
-			
-		case DIR_NAME_COMPONENT_IDX:
-			return DIR_NAME_COMPONENT_NAME;
-			
-		case FILE_NAME_COMPONENT_IDX:
-			return FILE_NAME_COMPONENT_NAME;
-		}
-		return null;
-	}
-	*/
-	
-	
-	/**
-	 * @return the values (as String) of all components of the events 
-	 */
-	/*
-	public String[] getComponentValues(LogUIComponent[] componentID){	
-		String[] result = new String[componentID.length];
-		for (int i=0; i<componentID.length; i++){
-			result[i] = getComponentValue(componentID[i]);
-		}
-		
-		return result;
-	}
-	*/
-	
 	/**
 	 * Get String representation for an object
 	 * If object==null return null
@@ -543,152 +469,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	public static String getObjectToString(Object obj){
 		if (obj==null) return null;
 		else return obj.toString();
-	}
-	
-	/**
-	 * @param componentID
-	 * @return the value of the component corresponding to the ID
-	 */
-	/*
-	public String getComponentValue(LogUIComponent componentID){
-		if (componentID==null) return null;
-		if (componentID==UI_ID_TIMESTAMP) return getTimestamps()+"";
-		if (componentID==UI_ID_ANA_EVT_TYPE) return getObjectToString(getEventType());
-		if (componentID==UI_ID_STATUS) return getEventStatusString();
-		if (componentID==UI_ID_UID) return getUserDefinedEventID();
-		if (componentID==UI_ID_SID) return getSelfGeneratedEventID();
-		if (componentID==UI_ID_PRODUCER) return getProducerID();
-		if (componentID==UI_ID_PRODUCER_TYPE) return getObjectToString(getProducerType());
-		if (componentID==UI_ID_SENDER) return getSenderID();
-		if (componentID==UI_ID_SENDER_TYPE) return getObjectToString(getSenderType());
-		if (componentID==UI_ID_RECEIVER) return getReceiverID();
-		if (componentID==UI_ID_RECEIVER_TYPE) return getObjectToString(getReceiverType());
-		if (componentID==UI_ID_FINAL_RECEIVER) return getFinalReceiverID();
-		if (componentID==UI_ID_FINAL_RECEIVER_TYPE) return getObjectToString(getFinalReceiverType());
-		if (componentID==UI_ID_PRECONDITIONLST) return directPreCondEventWrapperList.toLogString();
-		if (componentID==UI_ID_PRECONDITION_LEN) return getPreCondLength()+"";
-		if (componentID==UI_ID_POSTCONDITION_LEN) return getPostCondLength()+"";
-		if (componentID==UI_ID_DIR_NAME) return getLogFragmentDescriptor().dirName;
-		if (componentID==UI_ID_FILE_NAME) return getLogFragmentDescriptor().fileName;
-		System.out.println("ERROR: Unrecognized componentID");
-		return null;
-	}
-	*/
-	
-	/*
-	public String getComponentValue(int componentidx){
-		AnalyzerObjectType objtyp;
-		switch (componentidx){
-		case TIMESTAMP_COMPONENT_IDX:
-			return	getTimestamps()+"";
-		case ANA_EVT_TYPE_COMPONENT_IDX:
-			AnalyzerEventType eventtype = getEventType();
-			if (eventtype==null) return null;
-			return eventtype.toString();
-		case STATUS_COMPONENT_IDX:
-			return getEventStatusString();
-		case UID_COMPONENT_IDX:
-			return getUserDefinedEventID();
-		case SID_COMPONENT_IDX:
-			return getSelfGeneratedEventID();
-		case PRODUCER_COMPONENT_IDX:
-			return getProducerID();
-		case PRODUCER_TYPE_COMPONENT_IDX:
-			objtyp = getProducerType();
-			if (objtyp == null) return null;
-			return objtyp.toString();
-		case SENDER_COMPONENT_IDX:
-			return getSenderID();
-		case SENDER_TYPE_COMPONENT_IDX:
-			objtyp = getSenderType();
-			if (objtyp == null) return null;
-			return objtyp.toString();
-		case RECEIVER_COMPONENT_IDX:
-			return getReceiverID();
-		case RECEIVER_TYPE_COMPONENT_IDX:
-			objtyp = getReceiverType();
-			if (objtyp == null) return null;
-			return objtyp.toString();
-		case FINAL_RECEIVER_COMPONENT_IDX:
-			return getFinalReceiverID();
-		case FINAL_RECEIVER_TYPE_COMPONENT_IDX:
-			objtyp = getFinalReceiverType();
-			if (objtyp == null) return null;
-			return objtyp.toString();
-		case PRECONDITION_COMPONENT_IDX:
-			if (directPreCondEventWrapperList.size()<=0) return null;
-			StringBuilder sb = new StringBuilder();
-			for (int i=0; i<directPreCondEventWrapperList.size(); i++) {
-				sb.append(PRE_COND_TAG);
-				sb.append(EVENT_SEPERATOR_TOKEN);
-				sb.append(i);
-				sb.append(EVENT_SEPERATOR_TOKEN);
-				sb.append(directPreCondEventWrapperList.get(i).toLogString());	// this thing must end with EVENT_SEPERATOR_TOKEN
-			}
-			return sb.toString();
-		case PRECONDITION_LEN_COMPONENT_IDX:
-			return getPreCondLength()+"";
-		case POSTCONDITION_LEN_COMPONENT_IDX:
-			return getPostCondLength()+"";
-		case DIR_NAME_COMPONENT_IDX:
-			return getLogFragmentDescriptor().dirName;
-		case FILE_NAME_COMPONENT_IDX:
-			return getLogFragmentDescriptor().fileName;
-		}
-		return null;
-	}
-	*/
-	
-	/*
-	public String getComponentValueByName(String componentname){
-		if (componentname==null) return null;
-		if (componentname.equals(TIMESTAMP_COMPONENT_NAME)) return getComponentValue(TIMESTAMP_COMPONENT_IDX);
-		if (componentname.equals(ANA_EVT_TYPE_COMPONENT_NAME)) return getComponentValue(ANA_EVT_TYPE_COMPONENT_IDX);
-		if (componentname.equals(STATUS_COMPONENT_NAME)) return getComponentValue(STATUS_COMPONENT_IDX);
-		if (componentname.equals(UID_COMPONENT_NAME)) return getComponentValue(UID_COMPONENT_IDX);
-		if (componentname.equals(SID_COMPONENT_NAME)) return getComponentValue(SID_COMPONENT_IDX);
-		if (componentname.equals(PRODUCER_COMPONENT_NAME)) return getComponentValue(PRODUCER_COMPONENT_IDX);
-		if (componentname.equals(PRODUCER_TYPE_COMPONENT_NAME)) return getComponentValue(PRODUCER_TYPE_COMPONENT_IDX);
-		if (componentname.equals(SENDER_COMPONENT_NAME)) return getComponentValue(SENDER_COMPONENT_IDX);
-		if (componentname.equals(SENDER_TYPE_COMPONENT_NAME)) return getComponentValue(SENDER_TYPE_COMPONENT_IDX);
-		if (componentname.equals(RECEIVER_COMPONENT_NAME)) return getComponentValue(RECEIVER_COMPONENT_IDX);
-		if (componentname.equals(RECEIVER_TYPE_COMPONENT_NAME)) return getComponentValue(RECEIVER_TYPE_COMPONENT_IDX);
-		if (componentname.equals(FINAL_RECEIVER_COMPONENT_NAME)) return getComponentValue(FINAL_RECEIVER_COMPONENT_IDX);
-		if (componentname.equals(FINAL_RECEIVER_TYPE_COMPONENT_NAME)) return getComponentValue(FINAL_RECEIVER_TYPE_COMPONENT_IDX);
-		return null;		
-	}
-	*/
-	
-	/*
-	public Vector<UIComponent> getDynamicComponents(){
-		Vector<UIComponent> dyncomps = new Vector<UIComponent>();
-		UIComponent comp = directPreCondEventWrapperList.
-		
-		
-		dyncomps.add(e)
-		ComponentIndices c
-		for (int i=0; i<directPreCondEventWrapperList.size(); i++){
-			ComponentIndices comp = new ComponentIndices(PRECONDITION_COMPONENT_IDX);
-			comp.setValue(directPreCondEventWrapperList.get(i).getComponentIndices());
-			dyncomps.add(comp);
-		}
-		return dyncomps; 
-	} 
-	
-	public void addDynamicComponents(Vector<ComponentIndices> compindices){
-		if (compindices==null) return;
-		for (int i=0; i<compindices.size(); i++){
-			ComponentIndices comp = compindices.get(i);
-			switch (comp.getIndex()){
-			case PRECONDITION_COMPONENT_IDX:
-				AnalyzerPreConditionWrapperObject condobj = AnalyzerPreConditionWrapperObject.getPreConditionObjectFromComponentIndices(
-						(Vector<ComponentIndices>) comp.getValue());
-				if (condobj!=null) directPreCondEventWrapperList.add(condobj);
-			}
-		}
-	}
-	*/
-	
+	}	
 
 	// ********************************************************************
 	// Start of event attributes (to be logged)
@@ -755,7 +536,9 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	protected int preCondLength = -1;					// length to the furthest precondition
 	protected int postCondLength = -1;					// length to the furthest postcondition
     LogFragmentDescriptor logFragmentDescriptor = null;	// which file fragment contains this event?	
-    Object matchedDefinitionEvent = null;				// link to the corresponding event in the protocol definition
+    // Object matchedDefinitionEvent = null;				// link to the corresponding event in the protocol definition
+    Vector<Transition> matchedTransitions = new Vector<Transition>();
+    Vector<EventTemplate> matchedEventTemplates = new Vector<EventTemplate>();
     int distanceToGoal = UNREACHABLE_DISTANCE;
     
     public static final int UNREACHABLE_DISTANCE = 99999999;
@@ -819,7 +602,9 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	    appObject = null;
 	    removalObjectStateLayerFlag = false;
 	    logFragmentDescriptor = null;	// which file fragment contains this event?
-	    matchedDefinitionEvent = null;
+	    // matchedDefinitionEvent = null;
+	    matchedTransitions.removeAllElements();
+	    matchedEventTemplates.removeAllElements();
 	    hierachyDirectPreCondEventWrapperList = null;
 	    hierachyDirectPostCondEventWrapperList = null;
 	    implicitCreatorPreCondEventWrapperList = null;
@@ -1253,12 +1038,48 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		return true;
 	}
 	
-	public void setMatchedDefinitionEvent(Object defEvent){
-		matchedDefinitionEvent = defEvent;
+	public Vector<Transition> getMatchedTransitions(){
+		return matchedTransitions;
 	}
 	
-	public Object getMatchedDefinitionEvent(){
-		return matchedDefinitionEvent;
+	public String getMatchedTransitionRefids(){
+		if (matchedTransitions.size()<=0) return null;
+		StringBuffer sb = new StringBuffer(matchedTransitions.get(0).getRefid());
+		for (int i=1; i<matchedTransitions.size(); i++){
+			sb.append(";");
+			sb.append(matchedTransitions.get(i).getRefid());
+		}
+		return sb.toString();
+	}
+	
+	public String getMatchedEventTemplateRefids(){
+		if (matchedEventTemplates.size()<=0) return null;
+		StringBuffer sb = new StringBuffer(matchedEventTemplates.get(0).getRefid());
+		for (int i=1; i<matchedEventTemplates.size(); i++){
+			sb.append(";");
+			sb.append(matchedEventTemplates.get(i).getRefid());
+		}
+		return sb.toString();
+	}
+	
+	public void addMatchedTransition(Transition trans){
+		matchedTransitions.add(trans);
+	}
+	
+	public boolean hasMatchedTransition(){
+		return (matchedTransitions.size()>0);
+	}
+	
+	public Vector<EventTemplate> getMatchedEventTemplates(){
+		return matchedEventTemplates;
+	}
+	
+	public void addMatchedEventTemplate(EventTemplate evttmp){
+		matchedEventTemplates.add(evttmp);
+	}
+	
+	public boolean hasMatchedEventTemplate(){
+		return (matchedEventTemplates.size()>0);
 	}
 	
 	public int getDistanceToGoal(){

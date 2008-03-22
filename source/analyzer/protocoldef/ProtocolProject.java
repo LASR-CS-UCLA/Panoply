@@ -51,20 +51,50 @@ public class ProtocolProject {
 		return transitionVector;
 	}
     
+	/*
 	public Transition findTransitionByProtocolID(String protocolID){
 		return transitionMap.get(protocolID);
+	}
+	*/
+	public Transition findTransitionByTransitionID(String transitionID){
+		return transitionMap.get(transitionID);
 	}
 	
 	public Vector<Transition> findTransition(PlainParameterList paramlst){
 		PlainParameterList newlst = new PlainParameterList();
+		PlainParameter transitionIDParam = null;
+		PlainParameter eventTemplateIDParam = null;
 		for (int i=0; i<paramlst.size(); i++){
 			PlainParameter param = paramlst.get(i);
-			if ((param.value!=null) && (!param.value.isEmpty())) newlst.add(param);
+			if (AnalyzerEvent.UI_ID_TRANS_ID.getUIDisplayName().equals(param.name)){
+				if ((param.value!=null) && (!param.value.isEmpty())) transitionIDParam = param;
+			} else if (EventTemplateHelper.UI_ID_EVENT_TEMPLATE_ID.getUIDisplayName().equals(param.name)){
+				if ((param.value!=null) && (!param.value.isEmpty())) eventTemplateIDParam = param;
+			} else if ((param.value!=null) && (!param.value.isEmpty())) newlst.add(param);
 		}
-		Vector<Transition> results = new Vector<Transition>();
+		
+
+		Vector<Transition> results = new Vector<Transition>();		
+		if (transitionIDParam!=null){
+			Transition transition = findTransitionByTransitionID(transitionIDParam.value);
+			if (transition==null) return results;
+			EventTemplate evttmp = ProtocolHelper.getRepresentDae(transition);
+			if (eventTemplateIDParam!=null){
+				if (evttmp==null) return results;
+				if (!eventTemplateIDParam.value.equals(evttmp.getRefid())) return results;
+			}
+			
+			if (ProtocolHelper.contain(evttmp, newlst)) results.add(transition);
+			return results;
+		}
+		
 		for (int i=0; i<transitionVector.size(); i++){
 			Transition transition = transitionVector.get(i);
 			EventTemplate evttmp = ProtocolHelper.getRepresentDae(transition);
+			if (eventTemplateIDParam!=null){
+				if (evttmp==null) continue;
+				if (!eventTemplateIDParam.value.equals(evttmp.getRefid())) continue;
+			}
 			if (ProtocolHelper.contain(evttmp, newlst)) results.add(transition);
 		}
 		return results;
@@ -96,13 +126,7 @@ public class ProtocolProject {
 		while (iterator.hasNext()) {
 			Transition transition = iterator.next();
 			transitionVector.add(transition);
-			
-			EventTemplate evttmp = ProtocolHelper.getTriggerDae(transition);
-			String protocolid = getCodeID(evttmp);
-			if (protocolid==null) System.out.println("ERROR: EventTemplate doesn't have protocol ID");
-			else {
-				transitionMap.put(protocolid, transition);
-			}
+			transitionMap.put(transition.getRefid(), transition);
 		}
     }
     

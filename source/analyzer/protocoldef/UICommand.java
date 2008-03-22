@@ -10,7 +10,7 @@ public class UICommand implements Serializable{
 	
 	public static String APP_TO_FRONT = "APP2FRONT";
 	public static String SHOW_TRANSITION_EVENT = "SHOWTRANSEVT";
-	public static String ARGO_OVERRIDE_DEF_EVT = "ARGOOVRDEF";
+	public static String ARGO_OVERRIDE_EVT_TEMPLATE = "ARGOOVREVTTEMPLATE";
 	String command;
 	Object attachment;
 	

@@ -616,7 +616,7 @@ public class AnalyzerViewer extends JFrame {
 			return;
 		}
 		
-		Transition trans = protocolProject.findTransitionByProtocolID(attch.toString());
+		Transition trans = protocolProject.findTransitionByTransitionID(attch.toString());
 		
 		if (trans==null){
 			JOptionPane.showMessageDialog(this, "Can not find a transition that matches the request id " + attch.toString());

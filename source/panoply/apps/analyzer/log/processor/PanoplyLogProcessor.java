@@ -1021,6 +1021,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 	}
 	
 	/**
+	 * TO BE REMOVED
 	 * Compare if the parameters of the exec and def event are the same 
 	 * (by comparing the values of the attributes) - Partial Match
 	 * 
@@ -1220,6 +1221,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 	*/
 	
 	/**
+	 * TO BE FIXED
 	 * Scan state machines (protocol definitions) and match with execution history
 	 * 
 	 * @param stateMachineList:		collection of StateMachine
@@ -1235,17 +1237,18 @@ public class PanoplyLogProcessor extends LogProcessor {
 			PanoplyAnalyzerEvent anaevent = (PanoplyAnalyzerEvent) evtlst.get(i);
 			String protocolID = anaevent.getProtocolID();
 			if (protocolID!=null){
-				Transition transition = protocolProject.findTransitionByProtocolID(protocolID);
+				Transition transition = null;
+				/// protocolProject.findTransitionByProtocolID(protocolID);
 				if (transition==null){
 					System.out.println("ERROR: Cannot find protocol ID " + protocolID);
-					anaevent.setMatchedDefinitionEvent(null);	
+					// anaevent.setMatchedDefinitionEvent(null);	
 				} else{
 					if (!compareEventParamsBetweenExecAndDef(anaevent, transition)) {
 						System.out.println("ERROR: Protocol matched but the component not " + protocolID 
 								+ " " + anaevent.getSelfGeneratedEventID());
-						anaevent.setMatchedDefinitionEvent(null);
+						// anaevent.setMatchedDefinitionEvent(null);
 					} else{
-						anaevent.setMatchedDefinitionEvent(transition);		
+						// anaevent.setMatchedDefinitionEvent(transition);		
 						matchedEventList.add(anaevent);		
 					}
 				}
@@ -1338,7 +1341,8 @@ public class PanoplyLogProcessor extends LogProcessor {
 	}
 	
 	public static boolean isRootCauseOfMissingEvent(AnalyzerEvent anaevent, Vector<AnalyzerEvent> candidatelst){
-		Transition transition = (Transition) anaevent.getMatchedDefinitionEvent();
+		Transition transition = null;	// = (Transition) anaevent.getMatchedDefinitionEvent();
+		// TO BE FIXED
 		if (transition==null) return true;
 		
 		// get all AND transition (all condition)
@@ -1351,10 +1355,11 @@ public class PanoplyLogProcessor extends LogProcessor {
 			boolean condmet = false;
 			for (int i=0; i<candidatelst.size(); i++){
 				AnalyzerEvent evt = candidatelst.get(i);
-				if (equivtran.equals(evt.getMatchedDefinitionEvent())){
-					condmet = true;
-					break;
-				}
+				// TEMP COMMENT OUT
+				// if (equivtran.equals(evt.getMatchedDefinitionEvent())){
+				// 	condmet = true;
+				// 	break;
+				// }
 			}
 			// if one equiv cond is not met, then this is not a root cause
 			if (!condmet) return false;
@@ -1436,6 +1441,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 	}
 	
 	/**
+	 * TO BE FIXED
 	 * Calculate the distance from the exec-event to the def-event (targettransition)
 	 * according to the protocol definition
 	 *
@@ -1445,7 +1451,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 	 */
 	public int calculateDistance(AnalyzerEvent anaevent, Transition targettransition){
 		if (anaevent==null) return AnalyzerEvent.UNREACHABLE_DISTANCE;
-		return calculateDistance((Transition) anaevent.getMatchedDefinitionEvent(), targettransition) ;
+		return calculateDistance((Transition) anaevent.getMatchedTransitions().get(0), targettransition) ;
 	}
 	
 	/**

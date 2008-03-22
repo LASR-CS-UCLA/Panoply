@@ -109,6 +109,15 @@ public class UIComponent {
 		subComponentList.add(subcomponent); 
 		updateSubComponentDefaultLongUIDisplayName(subcomponent);
 	}
+
+	/**
+	 * @param subcomponent: not NULL
+	 */
+	public void addSubComponent(int index, UIComponent subcomponent){
+		if (subcomponent==null) return;
+		subComponentList.add(index, subcomponent); 
+		updateSubComponentDefaultLongUIDisplayName(subcomponent);
+	}
 	
 	public int getSubComponentCount(){
 		return subComponentList.size();

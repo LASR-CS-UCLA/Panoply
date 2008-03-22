@@ -4,6 +4,7 @@ import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.util.Vector;
 
 import javax.swing.JInternalFrame;
 import javax.swing.JMenu;
@@ -180,7 +181,7 @@ public class EventManipulationInternalFrame extends JInternalFrame{
 		selectedTransition = null;
 		enableEventMenu(true);
 		enableProtocolMenu(false);
-		if (anaevent.getMatchedDefinitionEvent()!=null){
+		if (anaevent.hasMatchedTransition()){
 			viewMatchedTransition.setEnabled(true);
 			showMatchedTransitionInArgo.setEnabled(true);
 		}
@@ -234,19 +235,27 @@ public class EventManipulationInternalFrame extends JInternalFrame{
 			JOptionPane.showMessageDialog(this, "Please select an E-Event or P-Event first");
 			return;
 		}
-		Transition transition = selectedTransition;
-		if (transition==null) transition = 
-			(Transition) selectedAnalyzerEvent.getMatchedDefinitionEvent();
-		if (transition==null){
-			JOptionPane.showMessageDialog(this, "This event doesn't have a matching prototype transition");
+		
+		String[] refidlst = null;
+		if (selectedTransition!=null){
+			refidlst = new String[]{selectedTransition.getRefid()};
+			UICommand uicmd = new UICommand(UICommand.SHOW_TRANSITION_EVENT, refidlst);
+			parentDialog.sendCommandToArgo(uicmd);
 			return;
 		}
-			
-		Parameter param = ProtocolHelper.getParameter((EventTemplate)transition.getEventTemplate(), 
-						AnalyzerEvent.UI_ID_CODE_ID.getUIDisplayName());
-			
-		String transID = param.getDefaultValue().getBody();
-		UICommand uicmd = new UICommand(UICommand.SHOW_TRANSITION_EVENT, transID);
+		
+		if (!selectedAnalyzerEvent.hasMatchedTransition()){
+			JOptionPane.showMessageDialog(this, "This event doesn't have a matching Protocol event");
+			return;			
+		}
+		
+		Vector<Transition> translst = selectedAnalyzerEvent.getMatchedTransitions();
+		refidlst = new String[translst.size()];
+		for (int i=0; i<translst.size(); i++){
+			refidlst[i] = translst.get(i).getRefid();
+		}
+		
+		UICommand uicmd = new UICommand(UICommand.SHOW_TRANSITION_EVENT, refidlst);
 		parentDialog.sendCommandToArgo(uicmd);
 	}
 	
@@ -285,8 +294,10 @@ public class EventManipulationInternalFrame extends JInternalFrame{
 			} else if (e.getSource()==viewStackTrace){
 				parentDialog.findStackTraceForSelectedEvent(selectedAnalyzerEvent);
 			} else if (e.getSource()==viewMatchedTransition){
-				parentDialog.showTransitionDetailInNewFrame(
-						(Transition) selectedAnalyzerEvent.getMatchedDefinitionEvent());				
+				Vector<Transition> translst = selectedAnalyzerEvent.getMatchedTransitions();
+				for (int i=0; i<translst.size(); i++){
+					parentDialog.showTransitionDetailInNewFrame(translst.get(i));					
+				}				
 			} else if (e.getSource()==showMatchedTransitionInArgo){
 				commandToArgoShowTransition();							
 			} else if (e.getSource()==copy2ToolPanel){

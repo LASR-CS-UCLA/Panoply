@@ -11,8 +11,11 @@ import analyzer.UIComponent;
 
 public class EventTemplateHelper {
 	public final static LogUIComponent UI_ID_DEF_ANA_EVENT = new LogUIComponent(null, null);
+	public final static LogUIComponent UI_ID_EVENT_TEMPLATE_ID = new LogUIComponent(null, "Event Template");
 	public static UIComponent getBriefDynamicDataComponent(EventTemplate evttmp){
 		UIComponent datacomp = new UIComponent(UI_ID_DEF_ANA_EVENT);
+		if (evttmp.getRefid()!=null)
+			datacomp.addSubComponent(new UIComponent(UI_ID_EVENT_TEMPLATE_ID, evttmp.getRefid()));
     	Iterator<Parameter> iterator = evttmp.getParameter().iterator();
     	while (iterator.hasNext()) {
     		Parameter param = iterator.next();

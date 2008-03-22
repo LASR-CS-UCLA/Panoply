@@ -14,6 +14,7 @@ import javax.swing.JScrollPane;
 
 import analyzer.UIComponent;
 import analyzer.event.AnalyzerEvent;
+import analyzer.protocoldef.EventTemplateHelper;
 import analyzer.protocoldef.PlainParameterList;
 import analyzer.protocoldef.UICommand;
 
@@ -125,14 +126,14 @@ public class ToolInternalFrame extends JInternalFrame implements ActionListener{
 	public void commandToArgoOverrideDefEvent(){
 		InputEventDetailPanel inputEventDetailPanel = toolPanel.getInputEventDetailPanel();
 		UIComponent uicomp = inputEventDetailPanel.getEventUIComponent();		
-		UIComponent protocolidcomp = uicomp.findSubComponent(AnalyzerEvent.UI_ID_CODE_ID);
-		if ((protocolidcomp==null) || (protocolidcomp.getTextFromValueUIObject()==null)){
-			JOptionPane.showMessageDialog(this, "No protocol ID is defined");
+		UIComponent evttempidcomp = uicomp.findSubComponent(EventTemplateHelper.UI_ID_EVENT_TEMPLATE_ID);
+		if ((evttempidcomp==null) || (evttempidcomp.getTextFromValueUIObject()==null)){
+			JOptionPane.showMessageDialog(this, "No event template ID is defined");
 			return;						
 		}
 		PlainParameterList plst = uicomp.getAllLeafComponentsFromUI();
 
-		UICommand uicmd = new UICommand(UICommand.ARGO_OVERRIDE_DEF_EVT, plst);
+		UICommand uicmd = new UICommand(UICommand.ARGO_OVERRIDE_EVT_TEMPLATE, plst);
 		parentDialog.sendCommandToArgo(uicmd);		
 	}
 	

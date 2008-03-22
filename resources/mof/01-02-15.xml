@@ -3408,7 +3408,15 @@
         <Model:Class xmi.id='a552AnalyzerEvent' name='DefAnalyzerEvent' annotation='' isRoot='false' isLeaf='false' isAbstract='false' visibility='public_vis' isSingleton='false' supertypes='a552'>
         </Model:Class>        
         <Model:Class xmi.id='a522-EventTemplate' name='EventTemplate' annotation='' isRoot='false' isLeaf='false' isAbstract='false' visibility='public_vis' isSingleton='false' supertypes='a68'>
-          <Model:Namespace.contents>
+          <Model:Namespace.contents> 
+            <Model:Attribute xmi.id='a49-EventTemplate' name='refid' annotation='' scope='instance_level' visibility='public_vis' isChangeable='true' isDerived='false' type='a39'>
+              <Model:StructuralFeature.multiplicity>
+                <XMI.field>0</XMI.field> <!-- lower -->
+                <XMI.field>1</XMI.field> <!-- upper -->
+                <XMI.field>false</XMI.field> <!-- is_ordered -->
+                <XMI.field>false</XMI.field> <!-- is_unique -->
+              </Model:StructuralFeature.multiplicity>
+            </Model:Attribute>          
             <Model:Reference xmi.id='a523-EventTemplate' name='parameter' annotation='' scope='instance_level' visibility='public_vis' isChangeable='true' type='a161' referencedEnd='a524-A_event_template_parameter'>
               <Model:StructuralFeature.multiplicity>
                 <XMI.field>0</XMI.field> <!-- lower -->
@@ -3453,6 +3461,14 @@
                 <XMI.field>false</XMI.field> <!-- is_unique -->
               </Model:StructuralFeature.multiplicity>
             </Model:Reference>
+            <Model:Attribute xmi.id='a49-Transitionrefid' name='refid' annotation='' scope='instance_level' visibility='public_vis' isChangeable='true' isDerived='false' type='a39'>
+              <Model:StructuralFeature.multiplicity>
+                <XMI.field>0</XMI.field> <!-- lower -->
+                <XMI.field>1</XMI.field> <!-- upper -->
+                <XMI.field>false</XMI.field> <!-- is_ordered -->
+                <XMI.field>false</XMI.field> <!-- is_unique -->
+              </Model:StructuralFeature.multiplicity>
+            </Model:Attribute>          
             <Model:Reference xmi.id='a560-EventTemplate' name='eventTemplate' annotation='' scope='instance_level' visibility='public_vis' isChangeable='true' type='a522-EventTemplate' referencedEnd='a561-A_transition_event_template'>
               <Model:StructuralFeature.multiplicity>
                 <XMI.field>0</XMI.field> <!-- lower -->
