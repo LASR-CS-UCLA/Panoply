@@ -5612,7 +5612,26 @@ public class PolicyEngine
             queryResult(cfile,"");
         }
         //System.out.println("POLICY list size: " + preds.size());
-        return preds;
+        int psize = preds.size();
+        Vector<Boolean> modifiable = new Vector<Boolean>(psize,0);
+        for(int i=0;i<psize;i++)
+        {
+            Object op = preds.elementAt(i);
+            String pname = "";
+            if(op instanceof Vector)
+                pname = ((Vector) op).elementAt(0).toString();
+            else if(op instanceof String)
+                pname = op.toString();
+            String pnamePred = getPredName(pname);
+            if(pnamePred.equals("requestable") || pnamePred.equals("global"))
+                modifiable.addElement(true);
+            else
+                modifiable.addElement(false);
+        }
+        Vector full = new Vector(2,0);
+        full.addElement(preds);
+        full.addElement(modifiable);
+        return full;
     }
     
     String generateConstant(int counter)

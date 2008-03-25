@@ -4,6 +4,8 @@
 package panoply.policy;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
@@ -27,7 +29,9 @@ import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextArea;
+import javax.swing.ListSelectionModel;
 import javax.swing.event.ChangeEvent;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumn;
 
@@ -56,7 +60,46 @@ public class PolicyBrowser extends SphereApp implements Runnable {
     Vector currPolList = new Vector(0,1);
     Vector origPolList = new Vector(0,1);
     PolicyBrowser ref = this;
+    static Hashtable modifiableMap = new Hashtable();
 
+    class PolicyTableCellRenderer extends DefaultTableCellRenderer 
+    {
+        public PolicyTableCellRenderer()
+        {
+            super();
+        }
+        
+        public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected,
+                boolean hasFocus, int row, int column) 
+        {
+            Component cell = super.getTableCellRendererComponent(table,value,isSelected,hasFocus,row,column);
+            String pol = value.toString();
+            if(column == 0)
+                pol = pol + " :- " + table.getValueAt(row,2);
+            else if(column == 1)
+                pol = table.getValueAt(row,0) + " :- " + table.getValueAt(row,2);
+            else if(column == 2)
+                pol = table.getValueAt(row,0) + " :- " + pol;
+            if(table.getValueAt(row,1).equals("") && table.getValueAt(row,1).equals(""))
+                pol = table.getValueAt(row,0).toString();
+            Object mmap = PolicyBrowser.modifiableMap.get(pol);
+            boolean cond = false;
+            if(mmap != null)
+                cond = (Boolean) mmap;
+            if(cond)
+            {
+                cell.setEnabled(false);
+                cell.setBackground(Color.LIGHT_GRAY);
+            }
+            else
+            {
+                cell.setEnabled(true);
+                cell.setBackground(Color.WHITE);
+            }
+            return cell;
+        }
+    }
+    
     public PolicyBrowser() {
         super();
         init();
@@ -70,8 +113,7 @@ public class PolicyBrowser extends SphereApp implements Runnable {
         init();
         setupUI();
         updateConsole(plist);
-        currPolList = (Vector) plist.clone();
-        origPolList = (Vector) plist.clone();
+        origPolList = (Vector) ((Vector) plist.elementAt(0)).clone();
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
     }
 
@@ -183,6 +225,11 @@ public class PolicyBrowser extends SphereApp implements Runnable {
                 ref.updateIfs();
             }
         };
+        PolicyTableCellRenderer renderer = new PolicyTableCellRenderer();
+        try{
+            policies.setDefaultRenderer(Class.forName("java.lang.Object"), renderer);
+        } catch(ClassNotFoundException cnfe) {cnfe.printStackTrace();}
+        policies.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
         policies.getColumn("Policy Goal").setMinWidth(0);
         policies.getColumn("").setMaxWidth(0);
         policies.getColumn("Policy Conditions").setMinWidth(0);
@@ -248,8 +295,10 @@ public class PolicyBrowser extends SphereApp implements Runnable {
                     for(int j=0;j<col.length;j++)
                         policies.setValueAt("",row[i],col[j]);
                 int rcount = 0;
+                //PolicyTableCellRenderer ptcr = (PolicyTableCellRenderer) policies.getCellEditor();
                 while(rcount<dtm.getRowCount())
                 {
+                    //Component cell = ptcr.getTableCellRendererComponent(policies,"",false,false,rcount,0);
                     if(policies.getValueAt(rcount,0).equals(""))
                         dtm.removeRow(rcount);
                     else
@@ -423,8 +472,25 @@ public class PolicyBrowser extends SphereApp implements Runnable {
         currPolList = (Vector) newList.clone();
     }
     
-    private void updateConsole(Vector plist)
+    private void updateConsole(Vector pplist)
     {
+        Vector plist = (Vector) pplist.elementAt(0);
+        Vector mlist = (Vector) pplist.elementAt(1);
+        currPolList = (Vector) plist.clone();
+        int psize = plist.size();
+        for(int i=0;i<psize;i++)
+        {
+            Object op = plist.elementAt(i);
+            String opname = "";
+            if(op instanceof String)
+                opname = op.toString();
+            else if(op instanceof Vector)
+            {
+                Vector vop = (Vector) op;
+                opname = vop.elementAt(0) + " :- " + vop.elementAt(1);
+            }
+            modifiableMap.put(opname, mlist.elementAt(i));
+        }
         int start;
         if(append)
         {
@@ -437,7 +503,7 @@ public class PolicyBrowser extends SphereApp implements Runnable {
             start = 0;
             dtm.setRowCount(plist.size());
         }
-        for(int i=start;i<plist.size()+start;i++)
+        for(int i=start;i<psize+start;i++)
         {
             dtm.setValueAt("",i,0);
             dtm.setValueAt("",i,1);
