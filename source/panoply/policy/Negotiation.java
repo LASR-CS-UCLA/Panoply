@@ -447,6 +447,12 @@ public class Negotiation extends Thread implements AnalyzerObject
             controller.updateRelationship("'" + negotiator + "'", -1, 1);
             return;
 		}
+        String negTest = SpherePrefs.getProperty("NegotiationTesting");
+        if(negTest != null && negTest.equals("on"))
+        {
+            try{Thread.sleep(4);} catch(InterruptedException ie) {ie.printStackTrace();}
+            System.exit(0);
+        }
 	}
 	
 	public void handleMessage(NegotiationMessage nme)
