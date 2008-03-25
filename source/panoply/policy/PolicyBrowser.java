@@ -55,7 +55,18 @@ public class PolicyBrowser extends SphereApp implements Runnable {
     JFrame frame = new JFrame("Policy Browser");
     JFrame jpm = new JFrame("Save");
     JTable policies;
-    DefaultTableModel dtm = new DefaultTableModel();
+    DefaultTableModel dtm = new DefaultTableModel() {
+        public boolean isCellEditable(int row, int column)
+        {
+            PolicyTableCellRenderer ptcr = (PolicyTableCellRenderer) policies.getCellRenderer(row,column);
+            Component cell = ptcr.getTableCellRendererComponent(policies,policies.getValueAt(row,column),
+                    false,false,row,column);
+            if(cell.getBackground().equals(Color.LIGHT_GRAY))
+                return false;
+            else
+                return true;
+        }
+    };
     boolean append = false;
     Vector currPolList = new Vector(0,1);
     Vector origPolList = new Vector(0,1);
@@ -87,14 +98,16 @@ public class PolicyBrowser extends SphereApp implements Runnable {
             if(mmap != null)
                 cond = (Boolean) mmap;
             if(cond)
-            {
-                cell.setEnabled(false);
                 cell.setBackground(Color.LIGHT_GRAY);
-            }
             else
             {
-                cell.setEnabled(true);
-                cell.setBackground(Color.WHITE);
+                if(isSelected)
+                {
+                    super.setForeground(table.getSelectionForeground());
+                    super.setBackground(table.getSelectionBackground());
+                }
+                else
+                    cell.setBackground(Color.WHITE);
             }
             return cell;
         }
@@ -229,7 +242,6 @@ public class PolicyBrowser extends SphereApp implements Runnable {
         try{
             policies.setDefaultRenderer(Class.forName("java.lang.Object"), renderer);
         } catch(ClassNotFoundException cnfe) {cnfe.printStackTrace();}
-        policies.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
         policies.getColumn("Policy Goal").setMinWidth(0);
         policies.getColumn("").setMaxWidth(0);
         policies.getColumn("Policy Conditions").setMinWidth(0);
@@ -293,13 +305,32 @@ public class PolicyBrowser extends SphereApp implements Runnable {
                 int[] col = policies.getSelectedColumns();
                 for(int i=0;i<row.length;i++)
                     for(int j=0;j<col.length;j++)
-                        policies.setValueAt("",row[i],col[j]);
+                    {
+                        PolicyTableCellRenderer ptcr = (PolicyTableCellRenderer) policies.getCellRenderer(row[i],col[j]);
+                        Component cell = null;
+                        boolean cellcond = false;
+                        if(ptcr != null)
+                        {
+                            cell = ptcr.getTableCellRendererComponent(policies,policies.getValueAt(row[i],col[j]).toString(),
+                                false,false,row[i],col[j]);
+                            cellcond = cell.getBackground().equals(Color.LIGHT_GRAY);
+                        }
+                        if(!cellcond)
+                            policies.setValueAt("",row[i],col[j]);
+                    }
                 int rcount = 0;
-                //PolicyTableCellRenderer ptcr = (PolicyTableCellRenderer) policies.getCellEditor();
                 while(rcount<dtm.getRowCount())
                 {
-                    //Component cell = ptcr.getTableCellRendererComponent(policies,"",false,false,rcount,0);
-                    if(policies.getValueAt(rcount,0).equals(""))
+                    PolicyTableCellRenderer ptcr = (PolicyTableCellRenderer) policies.getCellRenderer(rcount,0);
+                    Component cell = null;
+                    boolean cellcond = false;
+                    if(ptcr != null)
+                    {
+                        cell = ptcr.getTableCellRendererComponent(policies,policies.getValueAt(rcount,0).toString(),
+                            false,false,rcount,0);
+                        cellcond = cell.getBackground().equals(Color.LIGHT_GRAY);
+                    }
+                    if(policies.getValueAt(rcount,0).equals("") && !cellcond)
                         dtm.removeRow(rcount);
                     else
                     {
