@@ -196,12 +196,20 @@ public class ProtocolHelper {
      * @param evttmplst
      * @return
      */
-    public static Vector<Transition> getTransitions(Vector<EventTemplate> evttmplst){
+    public static Vector<Transition> getTransitionsThatUse(Vector<EventTemplate> evttmplst){
     	Vector<Transition> translst = new Vector();
     	for (int i=0; i<evttmplst.size(); i++){
     		Collection coll = evttmplst.get(i).getTransition();
     		if (coll!=null) translst.addAll(coll);
     	}
+    	
+    	boolean found;
+    	do{
+    		found = false;
+    		for (int i=0; i<translst.size(); i++){
+    			// Collection supertranslst = translst.get(i).getS
+    		}
+    	} while (found);
     	return translst;
     }
 

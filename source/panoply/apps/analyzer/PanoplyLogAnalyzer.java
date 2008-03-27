@@ -86,7 +86,7 @@ public class PanoplyLogAnalyzer {
 				if (evttmplst.size()>1){
 					System.out.println("WARNING: Found multiple matching event template");
 				}
-				Vector<Transition> transitionlst = ProtocolHelper.getTransitions(evttmplst);
+				Vector<Transition> transitionlst = ProtocolHelper.getTransitionsThatUse(evttmplst);
 				findClosedMatchTransitions(anaevent, transitionlst);
 				anaevent.setMatchedTransitions(transitionlst);
 				if (transitionlst.size()>0) matchedEventList.add(anaevent);
