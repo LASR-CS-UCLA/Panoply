@@ -406,6 +406,12 @@ public class PolicyManager extends EventReceiver implements Runnable {
                             FileWriter fpr = new FileWriter("Proc_" + negLog, true);
                             fpr.append(timeLogProcess + "\n");
                             fpr.close();
+                            Negotiation nlog = connectionMap.get(evt.eventproducer.toString());
+                            if(nlog != null)
+                            {
+                                nlog.timeLogProcess = timeLogProcess;
+                                nlog.timeLogTransit = timeLogTransit;
+                            }
                             timeLogProcess = 0;
                             timeLogTransit = 0;
                         }
@@ -737,7 +743,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
         if(n != null && n.isAlive())
         {
             // Terminate current negotiation, forcing a new one to start
-            NegotiationMessage tnm = new NegotiationMessage(dest,localSphereManager.sid.toString(),
+            NegotiationMessage tnm = new NegotiationMessage("'" + dest + "'",localSphereManager.sid.toString(),
                     NegotiationMessageType.TERMINATE);
             tnm.timestamp = n.startTime();
             n.handleMessage(tnm);
@@ -888,6 +894,12 @@ public class PolicyManager extends EventReceiver implements Runnable {
                     FileWriter fpr = new FileWriter("Proc_" + negLog, true);
                     fpr.append(timeLogProcess + "\n");
                     fpr.close();
+                    Negotiation nlog = connectionMap.get(dest);
+                    if(nlog != null)
+                    {
+                        nlog.timeLogProcess = timeLogProcess;
+                        nlog.timeLogTransit = timeLogTransit;
+                    }
                     timeLogProcess = 0;
                     timeLogTransit = 0;
                 }

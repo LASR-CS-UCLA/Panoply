@@ -26,6 +26,7 @@ import java.util.Vector;
 import java.util.Enumeration;
 
 import panoply.policy.experiments.DatabaseGenerator;
+import panoply.policy.oracle.CentralizedPolicyResolver;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.StringOps;
 import panoply.utils.StringTokenizer;
@@ -44,6 +45,11 @@ public class PolicyEngine
     static Hashtable temporaryPredicates = new Hashtable();
     static Hashtable temporaryNegAssertions = new Hashtable();
     public boolean negotiating = true;
+    
+    //Testing
+    int fullDepth = 1;
+    int depthPath = 0;
+    int numNodesExamined = 1;
     
     public synchronized static void initProlog()
     {
@@ -3756,6 +3762,11 @@ public class PolicyEngine
     public synchronized Vector getRequestsAndPoliciesRecursively(String kb, String head, Hashtable unifier, Hashtable realBind,
             Vector pSupport, Hashtable pVars)
     {
+        //Testing
+        String negTest = SpherePrefs.getProperty("NegotiationTesting");
+        if(negTest != null && negTest.equals("on"))
+            depthPath++;
+        
         // 'unifier' key is always a variable, and the value (date) is always a logical constant
         if(!kb.equals("") && !kb.equals(getKB()))
         {
@@ -4217,6 +4228,33 @@ public class PolicyEngine
         clause = minimize(clause);
         if(realBind == null)
             System.out.println("AFTER MIN: " + clause.size());
+        
+        //Testing
+        negTest = SpherePrefs.getProperty("NegotiationTesting");
+        if(negTest != null && negTest.equals("on"))
+        {
+            if(clause != null && clause.size() > 0 && depthPath > fullDepth)
+            {
+                fullDepth = depthPath;
+                if(realBind == null)
+                {
+                    int cs = clause.size();
+                    for(int i=0;i<cs;i++)
+                    {
+                        Vector v = (Vector) clause.elementAt(i);
+                        int vs = v.size();
+                        for(int j=0;j<vs;j++)
+                        {
+                            String r = v.elementAt(j).toString();
+                            StringTokenizer rtok = new StringTokenizer(r,Constants.DELIM);
+                            numNodesExamined = numNodesExamined + rtok.countTokens();
+                        }
+                    }
+                }
+            }
+            numNodesExamined++;
+            depthPath--;
+        }
         return clause;
     }
     
@@ -6134,7 +6172,7 @@ public class PolicyEngine
         return retval;
     }
     
-    Hashtable examinedPredDepths = new Hashtable();
+    public Hashtable examinedPredDepths = new Hashtable();
     public Vector getMinNegotiationTreeDepth(String kb, String head, String locID, String negID,
             String exID, Hashtable policyMap)
     {
@@ -6353,6 +6391,262 @@ public class PolicyEngine
                     if(maxComponentDepth < 0)
                         continue;
                     if(minDepth < 0 || maxComponentDepth < minDepth)
+                    {
+                        minDepth = maxComponentDepth;
+                        bestSelection = (Vector) childTree.clone();
+                        //bestClause = o.toString();
+                        bestClause = uno;
+                        refNum = ref;
+                    }
+                }
+            }
+        }
+        if(minDepth < 0)
+        {
+            retval.set(0,-1);
+            return retval;
+        }
+        path.addElement(refNum + Constants.DELIM + head + " :- " + bestClause);
+        path.addElement(bestSelection);
+        retval.set(0,minDepth+1);
+        retval.set(1,path);
+        return retval;
+    }
+    
+    public Vector getMinNegotiationTreeSteps(String kb, String head, String locID, String negID,
+            String exID, Hashtable policyMap)
+    {
+        Vector retval = new Vector(2,0);
+        Vector path = new Vector(0,1);
+        retval.addElement(-1);
+        retval.addElement(path);
+        if(!kb.equals(""))
+        {
+            Query cons = new Query("consult('" + kb + "')");
+            Hashtable[] consh = cons.allSolutions();
+            if(consh.length <= 0)
+            {
+                retval.set(0,-1);
+                return retval;
+            }
+        }
+        
+        head = head.trim();
+        String hname = getPredName(head);
+        if(head.equals("true") || builtInPredicate(hname) || lowLevelPredicate(hname))
+        {
+            retval.set(0,0);
+            return retval;
+        }
+        if(head.equals("false"))
+        {
+            retval.set(0,-1);
+            return retval;
+        }
+        
+        // First check if this query is satisfiable at all
+        QueryResult check = queryResult("",head);
+        //System.out.println("HEAD: " + head + " ; " + check.count + " ; " + check);
+        if(check.count < 0)
+        {
+            retval.set(0,-1);
+            return retval;
+        }
+        
+        int minDepth = -1;
+        Vector bestSelection = new Vector(0,1);
+        String bestClause = "true";
+        String refNum = "";
+        Hashtable validBindings[] = check.result;
+        for(int bindings=0;bindings<check.count || (bindings == 0 && check.count == 0);bindings++)
+        {
+            if(!(check.count == 0 && bindings == 0))
+                head = unify(head,validBindings[bindings],null);
+            
+            // Run a DFS to get the minimum depth
+            String b = "BgetMinDerivationTreeDepth";
+            String r = "REFERENCEgetMinDerivationTreeDepth";
+            String sq = "clause((" + head + ")," + b + "," + r + ")";
+            QueryResult qrclause = queryResult("",sq);
+            if(qrclause.count < 0)
+            {
+                retval.set(0,-1);
+                return retval;
+            }
+            Hashtable ht[] = qrclause.result;       // List of clauses with 'head' as head
+            // Implicit assumption that tail is CNF of ground terms; modify this later
+            for(int i=0;i<ht.length;i++)
+            {
+                Object o = ht[i].get(b);
+                String ref = ht[i].get(r).toString();
+                Object oid = policyMap.get(Long.parseLong(ref));
+                o = replaceOldVarsAfterSubst(o.toString(),ht[i],b);
+                if(o.equals("true"))
+                {   // Leaf node
+                    if(oid != null)
+                    {   // Make sure that ground predicates belong to the correct side
+                        String soid = oid.toString();
+                        String phead = getPredName(head);
+                        if(!(requestable(head,"") || statePredicate(phead) || phead.equals("access")
+                                || phead.equals("obey") || phead.equals("accessInfo")))
+                        {   // Not a state or request predicate
+                            if(!soid.equals(exID))
+                            {
+                                retval.set(0,-1);
+                                return retval;
+                            }
+                        }
+                    }
+                    retval.set(0,1);
+                    path.addElement(ref + Constants.DELIM + head + " :- true");
+                    path.addElement(new Vector(0,1));
+                    retval.set(1,path);
+                    return retval;
+                }
+                
+                String examinerID = exID;
+                if(oid != null)
+                    examinerID = oid.toString();
+                Term unot = Util.textToTerm(o.toString());
+                Vector body = getTokens((Compound)unot);   // Body of the current clause under consideration
+                o = "";
+                for(int j=0;j<body.size();j++)
+                {   // Each 'pred' below necessarily reflects our current binding under consideration
+                    String pred = (body.elementAt(j)).toString();
+                    Compound cpred = (Compound) Util.textToTerm(pred);
+                    String predName = cpred.name();
+                    int predArity = cpred.arity();
+                    String rest = "";
+                    for(int k=2;k<=predArity;k++)
+                    {
+                        if(k == 2)
+                            rest = cpred.arg(k).toString();
+                        else
+                            rest = rest + "," + cpred.arg(k);
+                    }
+                    if(predName.equals("possess") && predArity > 1)
+                    {
+                        String arg1 = getArgument(pred,1);
+                        if((examinerID.equals(locID) && arg1.equals("'" + negID + "'"))
+                                || (examinerID.equals(negID) && arg1.equals("'" + locID + "'")))
+                              {
+                                  String aipred = "access('" + examinerID + "'," + rest + "," + arg1 + ")";
+                                  body.insertElementAt(aipred,j+1);
+                              }
+                    }
+                    else if(predName.equals("action") && predArity > 2)
+                    {
+                        String arg1 = getArgument(pred,1);
+                        String actionType = getArgument(pred,3);
+                        if((examinerID.equals(locID) && arg1.equals("'" + negID + "'"))
+                                || (examinerID.equals(negID) && arg1.equals("'" + locID + "'")))
+                              {
+                                  String aipred = "obey('" + examinerID + "'," + actionType + "," + arg1 + ")";
+                                  body.insertElementAt(aipred,j+1);
+                              }
+                    }
+                    else
+                    {
+                        QueryResult spqr = queryResult("","statePred(" + predName + ")");
+                        if(spqr.count < 0 && requestable(pred,""))
+                        {
+                            String arg1 = getArgument(pred,1);
+                            {
+                                if((examinerID.equals(locID) && arg1.equals("'" + negID + "'"))
+                                  || (examinerID.equals(negID) && arg1.equals("'" + locID + "'")))
+                                {
+                                    String tpred = predName + "(" + rest + ")";
+                                    String aipred = "accessInfo('" + examinerID + "'," + tpred + "," + arg1 + ")";
+                                    body.insertElementAt(aipred,j+1);
+                                }
+                            }
+                        }
+                    }
+                    if(o.equals(""))
+                        o = body.elementAt(j).toString();
+                    else
+                        o = o + "," + body.elementAt(j);
+                }
+                QueryResult bctest = new QueryResult();
+                Query q = new Query(o.toString());
+                Hashtable[] qnew = new Hashtable[0];
+                int hcount = 0;
+                while(q.hasMoreSolutions())
+                {
+                    Hashtable hbc = q.nextSolution();
+                    if(occursHashtable(hbc,qnew))
+                        continue;
+                    else
+                        qnew = addHashtable(qnew,hbc);
+                    hcount++;
+                }
+                q.close();
+                //bctest = queryResult("",o.toString());
+                if(qnew.length == 0)
+                    bctest = new QueryResult(qnew,-1);
+                else if(qnew[0].size() == 0)
+                    bctest = new QueryResult(qnew,0);
+                else
+                    bctest = new QueryResult(qnew,qnew.length);
+                if(bctest.count < 0)
+                    continue;
+
+                // Only clauses that satisfy the current solution binding will be examined further
+                int maxComponentDepth;
+                Vector childTree;
+                for(int bcc=0;bcc<bctest.count || (bcc == 0 && bctest.count == 0);bcc++)
+                {
+                    maxComponentDepth = 0;
+                    childTree = new Vector(0,1);
+                    //String uno = unify(o.toString(),bctest.result[bcc],null);
+                    String uno = o.toString();
+                    if(!(bctest.count == 0 && bcc == 0))
+                        uno = unify(o.toString(),bctest.result[bcc],null);
+                    unot = Util.textToTerm(uno);
+                    body = getTokens((Compound)unot);   // Body of the current clause under consideration
+                    for(int j=0;j<body.size();j++)
+                    {   // Each 'pred' below necessarily reflects our current binding under consideration
+                        String pred = (body.elementAt(j)).toString();
+                        Object osubtree = examinedPredDepths.get(pred);
+                        Vector subtree;
+                        if(osubtree != null)
+                            subtree = (Vector) osubtree;
+                        else
+                        {
+                            subtree = getMinNegotiationTreeSteps("",pred,locID,negID,examinerID,policyMap);
+                            examinedPredDepths.put(pred,subtree);
+                        }
+                        //Vector subtree = getMinNegotiationTreeSteps("",pred,locID,negID,examinerID,policyMap);
+                        int depth = java.lang.Integer.parseInt(subtree.elementAt(0).toString());
+                        if(depth < 0)
+                        {
+                            maxComponentDepth = -1;
+                            break;
+                        }
+                        if(depth > maxComponentDepth)
+                            maxComponentDepth = depth;
+                        childTree.addElement(subtree.elementAt(1));
+                    }
+                    
+                    if(maxComponentDepth < 0)
+                        continue;
+                    boolean checkSteps = false;
+                    if(minDepth >= 0)
+                    {
+                        Vector newChild = new Vector(2,0);
+                        newChild.addElement(refNum + Constants.DELIM + head + " :- " + uno);
+                        newChild.addElement((Vector) childTree.clone());
+                        newChild = CentralizedPolicyResolver.compressDerivationTree(newChild);
+                        int newCompressedDepth = CentralizedPolicyResolver.getDFSDepth(newChild);
+                        Vector oldChild = new Vector(2,0);
+                        oldChild.addElement(refNum + Constants.DELIM + head + " :- " + bestClause);
+                        oldChild.addElement((Vector) bestSelection.clone());
+                        oldChild = CentralizedPolicyResolver.compressDerivationTree(oldChild);
+                        int oldCompressedDepth = CentralizedPolicyResolver.getDFSDepth(oldChild);
+                        if(newCompressedDepth < oldCompressedDepth)
+                            checkSteps = true;
+                    }
+                    if(minDepth < 0 || maxComponentDepth < minDepth || (minDepth >= 0 && checkSteps))
                     {
                         minDepth = maxComponentDepth;
                         bestSelection = (Vector) childTree.clone();

@@ -34,6 +34,7 @@ public class Negotiation extends Thread implements AnalyzerObject
     static final String ModuleName = "PolicyManagerNegotiator";
 	public boolean TERMINATE_NEG;
 	boolean initiatorFlag;
+	boolean startedNegotiation = false;
     PriorityBlockingQueue<NegotiationMessage> mQueue;
     PolicyManager localPM;
     ISISession isi;
@@ -47,6 +48,11 @@ public class Negotiation extends Thread implements AnalyzerObject
 	public Controller controller;
     String negotiator = "";
 	
+    // Results of running a test
+    int numPoliciesExamined = 0;
+    long timeLogProcess = 0;
+    long timeLogTransit = 0;
+    
     // for AnalyzerObject
 	String uniqueIDString = null;
 	AnalyzerObjectType objectType = null;
@@ -243,6 +249,7 @@ public class Negotiation extends Thread implements AnalyzerObject
 	public NegotiationMessage startNegotiation()
 	{
 		state = PolicyManagerState.INITIATE;
+		startedNegotiation = true;
 		NegotiationMessage outMesg = controller.initNegMesg();
         outMesg.timestamp = startTime();
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
@@ -451,6 +458,21 @@ public class Negotiation extends Thread implements AnalyzerObject
         if(negTest != null && negTest.equals("on"))
         {
             try{Thread.sleep(4);} catch(InterruptedException ie) {ie.printStackTrace();}
+            File mark = new File(controller.localPolicy);
+            String dirname = mark.getParent();
+            String resultFile = dirname + "/dpr_results_";
+            if(startedNegotiation)
+                resultFile = resultFile + localPM.localSphereManager.sid.getReadablename();
+            else
+                resultFile = resultFile + (new SphereID(negotiator,true)).getReadablename() + "_opp";
+            try{
+                FileWriter fw = new FileWriter(resultFile,true);
+                fw.append(numSteps + " " + controller.fullPolTreeDepth + " " + controller.numPolTreeNodesExamined + " " +
+                        controller.numAlts + " " +  controller.numAltsExmd + " " + controller.numAltsExmdValid + " " +
+                        controller.numIntReq + " " + controller.numIntReqSat + " " +
+                        timeLogProcess + " " + timeLogTransit + "\n");
+                fw.close();
+            } catch(IOException ioe) {ioe.printStackTrace();}
             System.exit(0);
         }
 	}

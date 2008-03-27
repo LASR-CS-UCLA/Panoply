@@ -4,8 +4,10 @@
 package panoply.policy.oracle;
 
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.util.Hashtable;
 import java.util.Vector;
@@ -25,9 +27,19 @@ public class CentralizedPolicyResolver
 {
     public PolicyEngine peng;
     public Controller controller;
-    Hashtable<Long,String> policyMap;
+    static Hashtable<Long,String> policyMap;
     boolean shared = false;
     static long globalCounter = 0;
+    
+    boolean testDepthNeg = false;
+    
+    // Results of running a test
+    int numFacts = 0;
+    int numRules = 0;
+    int optimalSteps;
+    int fullDepth;
+    int nodesExamined;
+    long timeTaken;
     
     public CentralizedPolicyResolver(String initFile)
     throws Exception
@@ -90,6 +102,7 @@ public class CentralizedPolicyResolver
                             Compound c = (Compound) Util.textToTerm(pred);
                             if(c.name().equals(":-"))
                             {
+                                if(!shared) numRules++;
                                 if(c.arity() == 1)
                                 {
                                     Compound c1 = (Compound) c.arg(1);
@@ -104,7 +117,10 @@ public class CentralizedPolicyResolver
                                 }
                             }
                             else
+                            {
+                                if(!shared) numFacts++;
                                 importPolicyFact(localName,negName,pred);
+                            }
                         }
                         stmt = "";
                     }
@@ -497,7 +513,7 @@ public class CentralizedPolicyResolver
      * The result is a negotiation (policy) tree where every edge lies between two clauses owned
      * by different entities.
      */
-    Vector compressDerivationTree(Vector tree)
+    public static Vector compressDerivationTree(Vector tree)
     {
         if(tree == null)
             return null;
@@ -543,7 +559,7 @@ public class CentralizedPolicyResolver
         return tree;
     }
   
-    int getDFSDepth(Vector tree)
+    public static int getDFSDepth(Vector tree)
     {
         if(tree == null || tree.size() < 2)
             return 0;
@@ -559,6 +575,18 @@ public class CentralizedPolicyResolver
                 maxDepth = depth;
         }
         return maxDepth+1;
+    }
+    
+    int countNodesInTree(Vector tree)
+    {
+        if(tree == null || tree.size() < 2)
+            return 0;
+        int numNodes = 1;
+        Vector branches = (Vector) tree.elementAt(1);
+        int children = branches.size();
+        for(int i=0;i<children;i++)
+            numNodes = numNodes + countNodesInTree((Vector) branches.elementAt(i));
+        return numNodes;
     }
     
     String newClauseHead()
@@ -676,7 +704,11 @@ public class CentralizedPolicyResolver
             req = nch;
         }
         long startTime = System.currentTimeMillis();
-        Vector dtree = peng.getMinNegotiationTreeDepth("",req,localName,negName,localName,policyMap);
+        Vector dtree;
+        if(!testDepthNeg)
+            dtree = peng.getMinNegotiationTreeDepth("",req,localName,negName,localName,policyMap);
+        else
+            dtree = peng.getMinNegotiationTreeSteps("",req,localName,negName,localName,policyMap);
         long resolutionTime = System.currentTimeMillis() - startTime;
         //TEST-----
         Vector tree = (Vector) dtree.elementAt(1);
@@ -688,11 +720,16 @@ public class CentralizedPolicyResolver
         }*/
         //-----TEST
         int derivationTreeDepth = (Integer)dtree.elementAt(0);
+        fullDepth = derivationTreeDepth;
+        nodesExamined = countNodesInTree(tree);
+        timeTaken = resolutionTime;
         if(derivationTreeDepth <= 0)
         {
+            optimalSteps = -1;
             System.out.println("\tOracular Policy Resolution Time: " + resolutionTime + " milliseconds");
             return derivationTreeDepth;
         }
+        
         dtree = compressDerivationTree(tree);
         Vector v = new Vector(2,0);
         v.addElement(0);
@@ -717,6 +754,7 @@ public class CentralizedPolicyResolver
             policyMap.remove(addRef);
         }
         maxDepth = 2 * maxDepth + 1;    // Policy examination results in offer, plus termination step
+        optimalSteps = maxDepth;
         return maxDepth;
     }
     
@@ -889,11 +927,17 @@ public class CentralizedPolicyResolver
             cpr.importPolicies(sp1,sp2,policySet1);
             cpr.importPolicies(sp2,sp1,policySet2);
             //cpr.peng.getPolicyList("");
+            
+            File mark = new File(policySet1);
+            String dirname = mark.getParent();
+            
             for(int i=0;i<2;i++)
             {
                 String gset = i == 0 ? goalSet1:goalSet2;
                 String neg1 = i == 0 ? sp1:sp2;
                 String neg2 = i == 0 ? sp2:sp1;
+                String resultFile = i == 0 ? dirname + "/cpr_results1":dirname + "/cpr_results2";
+                FileWriter fw = new FileWriter(resultFile,true);
                 FileReader fr = new FileReader(gset);
                 BufferedReader br = new BufferedReader(fr);
                 int count = 0;
@@ -909,7 +953,42 @@ public class CentralizedPolicyResolver
                     System.out.println("\nREQ " + (count++) + ": " + req);
                     int dep = cpr.computeNegotiationSteps(req,neg1,neg2);
                     System.out.println("\tNumber of Steps in an Optimal Negotiation: " + dep);
+                    fw.append(cpr.optimalSteps + " " + cpr.fullDepth + " " + cpr.nodesExamined + " " +
+                            cpr.timeTaken + " " + cpr.numFacts + " " + cpr.numRules + "\n");
                 }
+                fw.close();
+                br.close();
+                fr.close();
+            }
+            
+            cpr.testDepthNeg = true;
+            cpr.peng.examinedPredDepths = new Hashtable();
+            for(int i=0;i<2;i++)
+            {
+                String gset = i == 0 ? goalSet1:goalSet2;
+                String neg1 = i == 0 ? sp1:sp2;
+                String neg2 = i == 0 ? sp2:sp1;
+                String resultFile = i == 0 ? dirname + "/cpr_results_nsteps1":dirname + "/cpr_results_nsteps2";
+                FileWriter fw = new FileWriter(resultFile,true);
+                FileReader fr = new FileReader(gset);
+                BufferedReader br = new BufferedReader(fr);
+                int count = 0;
+                System.out.println("\nGoals posed by " + neg2 + " to " + neg1 + ":\n----------------");
+                while(true)
+                {
+                    String req = br.readLine();
+                    if(req == null)
+                        break;
+                    req = req.trim();
+                    if(req.startsWith("%"))
+                        continue;
+                    System.out.println("\nREQ " + (count++) + ": " + req);
+                    int dep = cpr.computeNegotiationSteps(req,neg1,neg2);
+                    System.out.println("\tNumber of Steps in an Optimal Negotiation: " + dep);
+                    fw.append(cpr.optimalSteps + " " + cpr.fullDepth + " " + cpr.nodesExamined + " " +
+                            cpr.timeTaken + " " + cpr.numFacts + " " + cpr.numRules + "\n");
+                }
+                fw.close();
                 br.close();
                 fr.close();
             }
