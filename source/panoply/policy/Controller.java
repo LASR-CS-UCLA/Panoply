@@ -29,17 +29,19 @@ import java.util.Hashtable;
 import java.util.Vector;
 
 import jpl.Compound;
-import jpl.Util;
 import jpl.Term;
-
+import jpl.Util;
+import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.event.MemberEvent;
 import panoply.sphere.SpherePrefs;
-import panoply.utils.debug.Debug;
 import panoply.utils.StringTokenizer;
-import panoply.vouchers.*;
-
+import panoply.utils.debug.Debug;
+import panoply.vouchers.LocationVoucher;
+import panoply.vouchers.SocialVoucher;
+import panoply.vouchers.Voucher;
+import panoply.vouchers.VoucherManager;
+import panoply.vouchers.VoucherOptions;
 import analyzer.object.DefaultStatelessAnalyzerObject;
-import panoply.apps.analyzer.log.PanoplyLogger;
 
 public class Controller extends DefaultStatelessAnalyzerObject
 {
@@ -74,6 +76,16 @@ public class Controller extends DefaultStatelessAnalyzerObject
     static int offCount = Constants.startUniqueOfferIDCount;
 	static final int MADE = 0;
 	static final int RECV = 1;
+	
+	//Testing purposes
+	int numAlts = 0;
+	Hashtable<Integer,Integer> numAltsMap = new Hashtable<Integer,Integer>();
+	int numAltsExmd = 0;
+	int numAltsExmdValid = 0;
+	int numIntReq = 0;
+	int numIntReqSat = 0;
+    int fullPolTreeDepth = 1;
+    int numPolTreeNodesExamined = 1;
 
     public Controller(PolicyEngine peHandle)
     throws Exception
@@ -157,6 +169,12 @@ public class Controller extends DefaultStatelessAnalyzerObject
 			if(requestsMade == null)
 				requestsMade = new Hashtable();
 			requestsMade.put(java.lang.Integer.toString(key),val);
+			
+            //Testing purposes
+            String negTest = SpherePrefs.getProperty("NegotiationTesting");
+            if(negTest != null && negTest.equals("on"))
+                numIntReq++;
+            
 			assocMadeRecv.put(java.lang.Integer.toString(key),java.lang.Integer.toString(ref));
 		}
 		else
@@ -1190,9 +1208,27 @@ public class Controller extends DefaultStatelessAnalyzerObject
             if(Debug.on)
                 Debug.println(ModuleName,Debug.EXTRAINFO,
                         "Time taken for generating counter requests for '" + unipol + "' : " + (t2-t1));
+            
+            String negTest = SpherePrefs.getProperty("NegotiationTesting");
+            if(negTest != null && negTest.equals("on"))
+            {
+                fullPolTreeDepth = fullPolTreeDepth + pEngine.fullDepth;
+                numPolTreeNodesExamined = numPolTreeNodesExamined + pEngine.numNodesExamined;
+                pEngine.fullDepth = 1;
+                pEngine.numNodesExamined = 1;
+                pEngine.depthPath = 0;
+            }
         }
         reqList = pEngine.minimize(reqList);
         int marker = 0;
+        
+        String negTest = SpherePrefs.getProperty("NegotiationTesting");
+        if(negTest != null && negTest.equals("on"))
+        {
+            numAlts = numAlts + reqList.size();
+            numAltsMap.put(ref,1);
+        }
+        
 		for(int j=0;j<reqList.size();j++)
 		{
             pres = new Vector(0,1);
@@ -2766,6 +2802,21 @@ public class Controller extends DefaultStatelessAnalyzerObject
             // Save info about the fact that we have received a valid offer
             if(!offer.equals("false"))
             {
+                //Testing purposes
+                String negTest = SpherePrefs.getProperty("NegotiationTesting");
+                if(negTest != null && negTest.equals("on"))
+                {
+                    numIntReqSat++;
+                    numAltsExmd++;
+                    int assoc = -1;
+                    if(id >= 0)
+                        assoc = Integer.parseInt((assocMadeRecv.get(Integer.toString(id))).toString());
+                    if(numAltsMap.containsKey(assoc))
+                        numAltsExmdValid = numAltsExmdValid + numAltsMap.get(assoc);
+                    else
+                        numAltsExmdValid++;
+                }
+                
                 if(origReqMade != null && !origReqMade.equals(""))
                 {
                     String src = off.getSrc();
@@ -3094,6 +3145,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
                     }
                     pEngine.removeStatement("request((" + reqSt + "),r)");
                     pEngine.removeStatement("request((" + reqSt + "),q)");
+                    requestsMade.remove(java.lang.Integer.toString(id));
 			    }
 			    else if(op.getClass() == (new String()).getClass())
 			    {
@@ -3162,6 +3214,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
                         }
                         pEngine.removeStatement("request((" + reqSt + "),r)");
                         pEngine.removeStatement("request((" + reqSt + "),q)");
+                        requestsMade.remove(java.lang.Integer.toString(id));
                     }
                     else
                     {
@@ -4243,6 +4296,18 @@ public class Controller extends DefaultStatelessAnalyzerObject
     
     private Vector nextAlternativeRequests(int ref)
     {
+        //Testing purposes
+        String negTest = SpherePrefs.getProperty("NegotiationTesting");
+        if(negTest != null && negTest.equals("on"))
+        {
+            numAltsExmd++;
+            if(numAltsMap.containsKey(ref))
+            {
+                int num = numAltsMap.get(ref);
+                numAltsMap.put(ref,num+1);
+            }
+        }
+        
         Object alt = alternativeRequests.get(Integer.toString(ref));
         if(alt == null)
             return null;
