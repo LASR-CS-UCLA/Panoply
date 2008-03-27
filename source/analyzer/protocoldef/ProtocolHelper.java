@@ -2,6 +2,7 @@ package analyzer.protocoldef;
 
 import java.util.Collection;
 import java.util.Iterator;
+import java.util.Vector;
 import org.omg.uml.behavioralelements.statemachines.EventTemplate;
 import org.omg.uml.behavioralelements.statemachines.Pseudostate;
 import org.omg.uml.behavioralelements.statemachines.SimpleState;
@@ -13,100 +14,9 @@ import org.omg.uml.foundation.core.Parameter;
 import org.omg.uml.foundation.datatypes.Expression;
 import org.omg.uml.foundation.datatypes.TransitionRelation;
 import org.omg.uml.foundation.datatypes.TransitionRelationEnum;
+import analyzer.event.AnalyzerEvent;
 
-public class ProtocolHelper {    
-    /**
-     * Extract the EventTemplate from a transition
-     * 
-     * @param transition:	the transition contains the eventtemplate
-     * @return			: 	the EventTemplate or null if not found
-     */
-    public static EventTemplate getTriggerDae(Transition transition){
-    	if (transition==null) return null;
-		return transition.getEventTemplate();
-    }
-    
-    /**
-     * Extract the subprotocol (a transition) from a transition
-     * 
-     * @param transition:	the transition contains the transition of a subprotocol
-     * @return			: 	the subtransition or null if not found
-     */
-    public static Transition getSubprotocol(Transition transition){
-    	if (transition==null) return null;
-		return transition.getSubprotocol();
-    }
-    
-    /**
-     * Extract the represent EventTemplate from a transition
-     * More general than the getTriggerDae since this one will
-     * auto-traverse the subprotocol
-     * 
-     * @param transition:	the transition 
-     * @return			: 	the EventTemplate or null if not found
-     */
-    public static EventTemplate getRepresentDae(Transition transition){
-    	if (transition==null) return null;
-    	EventTemplate evttmp = getTriggerDae(transition);
-    	if (evttmp!=null) return evttmp;
-    	Transition subtransition = getSubprotocol(transition);
-    	if (subtransition==null) return null;
-    	return getRepresentDae(subtransition);
-    }
-    
-    public static Parameter getParameter(EventTemplate evttemp, String paramName){
-    	if ((evttemp==null) || (paramName==null)) return null;
-    	Iterator iterator = evttemp.getParameter().iterator();
-    	while (iterator.hasNext()) {
-    		Parameter param = (Parameter) iterator.next();
-    		if (paramName.equals(param.getName())) return param;
-    	}
-    	return null;
-    }
-    
-    /**
-     * Check if a transition contains a param with a specified value
-     * 
-     * @param transition	: the transition to check
-     * @param paramName		 
-     * @param paramValue
-     * @return:	true if the transition contains the param, and its value matches paramValue
-     */
-    /**
-     * Check if a EventTemplate contains a parameter with a value
-     * 
-     * @param defanaevt:		
-     * @param paramName
-     * @param paramValue:	if null, then the parameter in the EventTemplate has to be null/empty also
-     * @return:				true if contains
-     */
-    public static boolean contain(EventTemplate evttmp, String paramName, String paramValue){
-    	if (evttmp==null) return false;
-
-		Parameter param = getParameter(evttmp, paramName);
-		if (param==null) return false;
-		
-		String paramval = param.getDefaultValue().getBody();
-		if (paramValue==null) return ((paramval==null) || (paramval.isEmpty()));
-		else return (paramValue.equals(paramval));
-    }
-
-    public static boolean contain(EventTemplate evttmp, PlainParameterList paramlst){
-    	if (evttmp==null) return false;
-    	for (int i=0; i<paramlst.size(); i++){
-    		PlainParameter param = paramlst.get(i);
-    		if (!contain(evttmp, param.getName(), param.getValue())) return false;
-    	}
-    	return true;
-    }
-
-    public static boolean triggerDaeContain(Transition transition, PlainParameterList paramlst){
-    	if (transition==null) return false;
-    	EventTemplate evttmp = getTriggerDae(transition);
-    	return contain(evttmp, paramlst);
-    }
-    
-    
+public class ProtocolHelper {     
     /**
      * Check if this transition is fake.  A transition is fake when it is used
      * to represent a combination of other transitions (out-transition)
@@ -224,6 +134,162 @@ public class ProtocolHelper {
 		Collection<Transition> intransitionlst = outvertex.getIncoming();
 		if ((intransitionlst==null) || (intransitionlst.size()<=0)) return null;
 		return intransitionlst;
+    }  
+    
+    /**
+     * Extract the subprotocol (a transition) from a transition
+     * 
+     * @param transition:	the transition contains the transition of a subprotocol
+     * @return			: 	the subtransition or null if not found
+     */
+    public static Transition getSubprotocol(Transition transition){
+    	if (transition==null) return null;
+		return transition.getSubprotocol();
+    }
+    
+    /**
+     * Extract the EventTemplate field from a transition (no recursive)
+     * This method only look at the eventTemplate field of this transition.
+     * (no follow up/recursive on the subprotocol if the eventtemplate field is null)
+     * 
+     * @param transition:	the transition contains the eventtemplate
+     * @return			: 	the EventTemplate or null if not found
+     */
+    public static EventTemplate getDirectEventTemplate(Transition transition){
+    	if (transition==null) return null;
+		return transition.getEventTemplate();
+    }
+    
+    /**
+     * Extract the EventTemplate from a transition (or its sub protocol if
+     * the event template is null)
+     * More general than the getDirectEventTemplate since this one will
+     * auto-traverse the subprotocol
+     * 
+     * @param transition:	the transition 
+     * @return			: 	the EventTemplate or null if not found
+     */
+    public static EventTemplate getEventTemplate(Transition transition){
+    	if (transition==null) return null;
+    	EventTemplate evttmp = transition.getEventTemplate();
+    	if (evttmp!=null) return evttmp;
+    	Transition subtransition = transition.getSubprotocol();
+    	if (subtransition==null) return null;
+    	return getEventTemplate(subtransition);
+    }
+
+    /**
+     * Get the code ID of a transition
+     * 
+     * @param transition the transition
+     * @return
+     */
+    public static String getCodeID(Transition transition){
+    	if (transition==null) return null;
+    	EventTemplate evttmp = getEventTemplate(transition);
+    	if (evttmp==null) return null;
+    	return getCodeID(evttmp);
+    }
+    
+    /**
+     * Get all transitions that use the event template 
+     * @param evttmplst
+     * @return
+     */
+    public static Vector<Transition> getTransitions(Vector<EventTemplate> evttmplst){
+    	Vector<Transition> translst = new Vector();
+    	for (int i=0; i<evttmplst.size(); i++){
+    		Collection coll = evttmplst.get(i).getTransition();
+    		if (coll!=null) translst.addAll(coll);
+    	}
+    	return translst;
+    }
+
+    /*
+    public static boolean triggerDaeContain(Transition transition, PlainParameterList paramlst){
+    	if (transition==null) return false;
+    	EventTemplate evttmp = getDirectEventTemplate(transition);
+    	return contain(evttmp, paramlst);
+    }
+    */
+
+    public static void filterParentEventTemplate(Vector<EventTemplate> evtlst){
+    	if (evtlst==null) return;
+    	for (int i=0; i<evtlst.size()-1; i++){
+    		EventTemplate evttmp = evtlst.get(i);
+    		for (int j=i+1; j<evtlst.size(); j++){
+    			if (evttmp==evtlst.get(j).getBaseTemplate()){
+    				// evttmp is a parent
+    				evtlst.remove(evttmp);
+    				i--;
+    				break;    				
+    			}
+    		}
+    	}    	
+    }
+
+    /**
+     * Get the code ID of an eventtemplate
+     * 
+     * @param evttmp the eventtemplate
+     * @return
+     */
+    public static String getCodeID(EventTemplate evttmp){
+    	if (evttmp==null) return null;
+    	Parameter param = getParameter(evttmp, AnalyzerEvent.UI_ID_CODE_ID.getUIDisplayName());
+    	if (param==null) return null;
+    	if (param.getDefaultValue()==null) return null;
+    	return param.getDefaultValue().getBody();
+    }
+    
+    /**
+     * Get a parameter from an eventtemplate by parameter name
+     * @param evttemp
+     * @param paramName
+     * @return
+     */
+    public static Parameter getParameter(EventTemplate evttemp, String paramName){
+    	if ((evttemp==null) || (paramName==null)) return null;
+    	Iterator iterator = evttemp.getParameter().iterator();
+    	while (iterator.hasNext()) {
+    		Parameter param = (Parameter) iterator.next();
+    		if (paramName.equals(param.getName())) return param;
+    	}
+    	return null;
+    }
+    
+    /**
+     * Check if a EventTemplate contains a parameter with a value
+     * 
+     * @param defanaevt:		
+     * @param paramName
+     * @param paramValue:	if null, then the parameter in the EventTemplate has to be null/empty also
+     * @return:				true if contains
+     */
+    public static boolean contain(EventTemplate evttmp, String paramName, String paramValue){
+    	if (evttmp==null) return false;
+
+		Parameter param = getParameter(evttmp, paramName);
+		if (param==null) return false;
+		
+		String paramval = param.getDefaultValue().getBody();
+		if (paramValue==null) return ((paramval==null) || (paramval.isEmpty()));
+		else return (paramValue.equals(paramval));
+    }
+
+    /**
+     * Check if a EventTemplate contains ALL parameters in a parameter list
+     * @param evttmp
+     * @param paramlst
+     * @return
+     */
+    public static boolean contain(EventTemplate evttmp, PlainParameterList paramlst){
+    	if (evttmp==null) return false;
+    	for (int i=0; i<paramlst.size(); i++){
+    		PlainParameter param = paramlst.get(i);
+    		if (!contain(evttmp, param.getName(), param.getValue())) return false;
+    	}
+    	return true;
     }
     
     public static void printStateMachine(StateMachine stateMachine){

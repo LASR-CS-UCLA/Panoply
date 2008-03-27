@@ -43,7 +43,44 @@ public class PanoplyLogProcessor extends LogProcessor {
 	public boolean isTraceAllDone(){
 		return isTraceAllDoneFlag;
 	}
+	
+	// ************************* BEGIN IMPORT LOG ************************************
+	// ***
+	
+	/**
+	 * @param ld
+	 * process all fragments in a log descriptor ld
+	 */
+	public void add(PanoplyLogDescriptor ld) throws ParseFragmentException {
+		if ((ld == null) || (ld.getFragmentCount() == 0))
+			return;
+		for (int i = 0; i < ld.getFragmentCount(); i++) {
+			add(ld.getFragmentAt(i));
+		}
+	}
 
+	/**
+	 * @param lfd
+	 * process the fragment lfd by reading the file
+	 */
+	public void add(PanoplyLogFragmentDescriptor lfd) 
+		throws ParseFragmentException{
+		if (lfd == null)
+			return;
+		// get the coressponding fragment file
+		File logFile = TraceLogger.getFile2Read(lfd.dirName, lfd.fileName,
+				false);
+		if (logFile == null){
+			throw new ParseFragmentException("Parse error at " + lfd.dirName + "  " + lfd.fileName);
+		}
+		
+		// parse the fragment files
+		
+		if (!PanoplyFileLogger.parseFile(logFile, 0, this, lfd, -1)) {
+			throw new ParseFragmentException("Parse error at " + lfd.dirName + "  " + lfd.fileName);
+		}
+	}
+	
 	/**
 	 * reset and import new data from desList
 	 * 
@@ -179,305 +216,12 @@ public class PanoplyLogProcessor extends LogProcessor {
 		} // for i
 	}
 	
-	/**
-	 * e1 --> e2 --> e3 --> e4
-	 * and all these analyzerevent contain the same PanoplyEvent 
-	 * then reduce it to e1 --> e4
-	 * 
-	 * called after the traceall command
-	 * 
-	 */
-	public void createAutoLayerForSameEventFlow(){
-		Vector<AnalyzerEvent> evtlst = getAnalyzerEventList().getEventVector(); 
-		for (int i=0; i<evtlst.size(); i++){
-			AnalyzerEvent curanaevt = evtlst.get(i);
-			FlatAnalyzerConditionWrapperList postcondwrapperlst = curanaevt.getDirectPostCondEventWrapperList();
-			// make sure it is the last event of this type in the chain (e4, but not e2, or e3)
-			boolean lastevent = false;
-			if (postcondwrapperlst.size()<=0) lastevent = true;
-			else {
-				lastevent = false;
-				for (int j=0; j<postcondwrapperlst.size(); j++){
-					AnalyzerConditionWrapperObject postcondwrapper = postcondwrapperlst.get(j);
-					AnalyzerObject postcond = postcondwrapper.getConditionObject();
-					if ((postcond!=null) && (postcond instanceof PanoplyAnalyzerEvent)){
-						PanoplyAnalyzerEvent postanaevent = (PanoplyAnalyzerEvent) postcond;
-						if (!postanaevent.getUserDefinedEventID().equals(curanaevt.getUserDefinedEventID())) {
-							// there exist a postcondobj with different userDefinedID, so it is a candidate for
-							// lastevent
-							lastevent = true;
-							break;
-						}
-					}
-				} // for j
-			}
-			
-			if (lastevent){
-				// it is the last event, now find the first event in the chain
-				AnalyzerEvent[] evtchain = new AnalyzerEvent[4];
-				int chainlength = findFirstEventInChainWithSameUID(curanaevt, evtchain);
-				if (chainlength<3) continue;		// only consider chain with length 3 or more
-				evtchain[3]=curanaevt;
-				// found the first event, establish the hierachy
-				createAutoLayerForSameEventFlow(evtchain);
-			}
-		} // for i
-	}
-	
-	/**
-	 * Chain e1 --> e2 --> e3 --> e4, and all events has same uid
-	 * Create layer for long chain of same event type
-	 * 
-	 * @param evtchain: [0]=firstevent=e1; [1]=secondevent=e2; [2]=beforelast=e3 (return value); [3]=lastevent
-	 */
-	public void createAutoLayerForSameEventFlow(AnalyzerEvent[] evtchain){
-		// make sure no duplicate
-		HierachyAnalyzerConditionWrapperList prehierachycondwrapperlst = evtchain[3].getHierachyDirectPreCondEventWrapperList();
-		if (prehierachycondwrapperlst.findCondition(evtchain[0])!=null) return;	// duplicate entry
 
-		// setup the precondition to link to the firstevent([0]) as parent of [2]
-		AnalyzerConditionWrapperObject newprecondwrapper = new AnalyzerPreConditionWrapperObject(
-				evtchain[0], 
-				prehierachycondwrapperlst.findCondition(evtchain[2])
-				);
-		prehierachycondwrapperlst.add(newprecondwrapper);
-		
-		
-		HierachyAnalyzerConditionWrapperList posthierachycondwrapperlst = evtchain[0].getHierachyDirectPostCondEventWrapperList();
-				
-		// setup the postcondition to link to the lastevent[3] as parent of [1]
-		AnalyzerConditionWrapperObject newpostcondwrapper = new AnalyzerPostConditionWrapperObject(
-				evtchain[3], 
-				posthierachycondwrapperlst.findCondition(evtchain[1])
-				);
-		posthierachycondwrapperlst.add(newpostcondwrapper);
-	}
-	
-	/**
-	 * Chain e1 --> e2 --> e3 --> e4, and all events has same uid
-	 * Need to find e1
+	// ***
+	// ************************* END IMPORT LOG ************************************
 
-	 * @param anaevt:		lastevent=e4
-	 * @param results:		[0]=firstevent=e1; [1]=secondevent=e2; [2]=beforelast=e3 (return value)
-	 * @return:				length of the chain (4 in this example)
-	 */
-	public int findFirstEventInChainWithSameUID(AnalyzerEvent anaevt, AnalyzerEvent[] results){
-		AnalyzerEvent curanaevt = anaevt;
-		int nummember = 1;
-		results[1]=null;
-		results[2]=null;
-		while (true){
-			boolean firstevt = true;
-			FlatAnalyzerConditionWrapperList precondwrapperlst = curanaevt.getDirectPreCondEventWrapperList();
-			for (int i=0; i<precondwrapperlst.size(); i++){
-				AnalyzerConditionWrapperObject precondwrapper = precondwrapperlst.get(i);
-				if (precondwrapper.containsChild()) continue;		// this is a parent wrapper, ignore
-				AnalyzerObject precond = precondwrapper.getConditionObject();
-				if ((precond!=null) && (precond instanceof AnalyzerEvent)){
-					AnalyzerEvent preanaevt = (AnalyzerEvent) precond;
-					if (preanaevt.getUserDefinedEventID().equals(curanaevt.getUserDefinedEventID())) {
-						// there exist a precondobj with same userDefinedID, so break out and
-						// keep traversing the precondition
-						if (results[2]==null) results[2]=preanaevt;
-						results[1]=curanaevt;
-						curanaevt = preanaevt;
-						firstevt = false;
-						nummember++;
-						break;
-					}
-				}
-			} // for
-			
-			if (firstevt) {
-				// can't find any more precond with same UID --> reach the firstevent in chain
-				results[0] = curanaevt;
-				return nummember;		
-			}
-		}
-	}
-
-	/**
-	 * @param ld
-	 * process all fragments in a log descriptor ld
-	 */
-	public void add(PanoplyLogDescriptor ld) throws ParseFragmentException {
-		if ((ld == null) || (ld.getFragmentCount() == 0))
-			return;
-		for (int i = 0; i < ld.getFragmentCount(); i++) {
-			add(ld.getFragmentAt(i));
-		}
-	}
-
-	/**
-	 * @param lfd
-	 * process the fragment lfd by reading the file
-	 */
-	public void add(PanoplyLogFragmentDescriptor lfd) 
-		throws ParseFragmentException{
-		if (lfd == null)
-			return;
-		// get the coressponding fragment file
-		File logFile = TraceLogger.getFile2Read(lfd.dirName, lfd.fileName,
-				false);
-		if (logFile == null){
-			throw new ParseFragmentException("Parse error at " + lfd.dirName + "  " + lfd.fileName);
-		}
-		
-		// parse the fragment files
-		
-		if (!PanoplyFileLogger.parseFile(logFile, 0, this, lfd, -1)) {
-			throw new ParseFragmentException("Parse error at " + lfd.dirName + "  " + lfd.fileName);
-		}
-	}
-	
-	public PanoplyLogDescriptor findLogDescriptorByVMID(String vmid){
-		if ((vmid==null) || (logDescriptorList==null) || (logDescriptorList.size()==0)) return null;
-		for (int i=0; i<logDescriptorList.size();i++){
-			PanoplyLogDescriptor ld = logDescriptorList.get(i);
-			if (vmid.equals(ld.getVMID())) return ld;
-		}
-		return null;
-	}
-	
-	/**
-	 * Check if an event is in a blacklist
-	 * 
-	 * @param selfgenID:	self-generated event ID
-	 * @param blacklist:	the blacklist
-	 * @return
-	 */
-	public boolean isinBlackList(String selfgenID, Vector<PanoplyAnalyzerEvent> blacklist){
-		if ((selfgenID==null) || (blacklist==null) || (blacklist.size()<=0)) return false;
-		for (int i=0; i<blacklist.size(); i++){
-			if (selfgenID.equals(blacklist.get(i).getSelfGeneratedEventID())) return true;
-		}
-		return false;
-	}
-	
-	/**
-	 * Find all events that matched the mask
-	 * 
-	 * @param mask		:			the mask
-	 * @param sortOption:			the sort option
-	 * @return	: 	vector of all found events
-	 */
-	public Vector<AnalyzerEvent> findEvent(AnalyzerEventMask mask, int sortOption){
-		return findEvent(this.getLogDescriptorList(), mask, sortOption);
-	}
-	
-	/**
-	 * Find all events that matched the mask
-	 * 
-	 * @param logDescriptorList:	the list contains all events
-	 * @param mask				:	the mask
-	 * @return					: 	vector of all found events
-	 */
-	public static Vector<AnalyzerEvent> findEvent(
-			Vector<PanoplyLogDescriptor> logDescriptorList,
-			AnalyzerEventMask mask,
-			int sortOption){
-		if (logDescriptorList == null) return null;
-		
-		// mask.getMaskDataComponent().print();
-		
-		Vector<AnalyzerEvent> matchedEventList = new Vector<AnalyzerEvent>();
-		
-		for (int i = 0; i < logDescriptorList.size(); i++) {
-			PanoplyLogDescriptor ld = logDescriptorList.get(i);
-			for (int j = 0; j < ld.getFragmentCount(); j++){
-				PanoplyLogFragmentDescriptor lfd = ld.getFragmentAt(j);
-				EnhancedAnalyzerEventList enhancedeventlist = (EnhancedAnalyzerEventList) lfd.getUserContent();
-				Vector<AnalyzerEvent> allEventList = enhancedeventlist.getEventVector();
-				for (int k=0; k<allEventList.size(); k++){
-					AnalyzerEvent event = allEventList.get(k);
-					if (mask.isMatched(event)) {
-						AnalyzerEventMask.addEventToASortedList(
-								matchedEventList, event, sortOption);
-					}
-				}	// eventList
-			}	// ld: PanoplyLogDescriptor
-		}	// logDescriptorList
-		
-		if (matchedEventList.size()==0) return null;
-		return matchedEventList;
-	}
-	
-	/**
-	 * Scan state machines (protocol definitions) and match with execution history
-	 * 
-	 * @param stateMachineList:		collection of StateMachine
-	 */	
-	public Vector<Transition> findTransition(
-			Collection<Transition> transList,
-			AnalyzerEventMask mask){
-		
-		if (transList==null) return null;
-		
-		Vector<Transition> matchedTransitionList = new Vector();
-		
-		Iterator iter = transList.iterator();
-		while (iter.hasNext()){
-			Transition transition = (Transition) iter.next();
-			EventTemplate eventtemplate = ProtocolHelper.getRepresentDae(transition);
-			if (mask.isMatched(eventtemplate)) matchedTransitionList.add(transition);
-		}		
-		
-		return matchedTransitionList;
-	}
-	
-	/**
-	 * Find the event in logDescriptorList that matches the 
-	 * objectstate (should be unqiue) specifed in the preconditionobject
-	 * 
-	 * @param preconditionobject	: contained the objectstate
-	 * @param blacklist				: ignore event if it is already in blacklist 
-	 * @return the event that matches
-	 */
-	public PanoplyAnalyzerEvent findEvent(AnalyzerPreConditionWrapperObject preconditionobject, 
-			Vector<PanoplyAnalyzerEvent> blacklist){
-		if (preconditionobject==null) return null;
-		PanoplyAnalyzerEvent anaevt = findEvent(preconditionobject.getAnalyzerObjectState(), blacklist, 
-					preconditionobject);
-		if (anaevt!=null) return anaevt;
-		return (PanoplyAnalyzerEvent) this.getCreationAnalyzerEventForObjectByUID(preconditionobject.getAnalyzerObjectID());
-	}
-	
-	/**
-	 * Find the event in logDescriptorList that matches the objectstate (should be unqiue)
-	 * 
-	 * @param objectstate				: the state to look for
-	 * @param blacklist					: ignore event if it is already in blacklist
-	 * @param preconditionobject		: the condition object contained the state (optional)
-	 * @param missingConditionObject	: add condition object if can't find the corresponding
-	 * 										 event and not in the blacklist 
-	 * @return the event that matches
-	 */
-	public PanoplyAnalyzerEvent findEvent(AnalyzerObjectState objectstate, 
-			Vector<PanoplyAnalyzerEvent> blacklist,
-			AnalyzerPreConditionWrapperObject preconditionobject){
-		if (objectstate==null) {
-			// if (preconditionobject!=null) missingconditionobject.add(preconditionobject);
-			return null;
-		}
-		String logfilelocation = objectstate.getLogFileLocation();
-		String vmid = PanoplyFileLogger.getVMIDFromFileName(logfilelocation);
-		PanoplyLogDescriptor ld = findLogDescriptorByVMID(vmid);
-		if (ld==null) {
-			// if (preconditionobject!=null) missingconditionobject.add(preconditionobject);
-			return null;
-		}
-		// System.out.println (ld);
-		PanoplyLogFragmentDescriptor lfd = ld.findFragmentByFileName(logfilelocation);
-		if (lfd==null) {
-			// if (preconditionobject!=null) missingconditionobject.add(preconditionobject);
-			return null;
-		}
-		// System.out.println (lfd);
-		String selfgenID = objectstate.getSelfGenEventID(); 
-		if (isinBlackList(selfgenID, blacklist)) return null;
-		EnhancedAnalyzerEventList enhancedeventlist = (EnhancedAnalyzerEventList) lfd.getUserContent();
-		return (PanoplyAnalyzerEvent) enhancedeventlist.findEventBySelfGenEventID(selfgenID);
-	}
+	// ************************* BEGIN TRACE ALL LOG ************************************
+	// ***
 	
 	/**
 	 * Find and trace all preconditional events of an event A up to a depth level (multi-level)
@@ -638,36 +382,29 @@ public class PanoplyLogProcessor extends LogProcessor {
 					*/
 		}		
 	}
-	
-	public void buildHierachyCondition(){
-		if (logDescriptorList==null) return;
-		for (int i=0; i<logDescriptorList.size(); i++){
-			buildHierachyCondition(logDescriptorList.get(i));			
-		}
-	}
-	
-	protected void buildHierachyCondition(PanoplyLogDescriptor ld){
-		for (int i=0; i<ld.getFragmentCount(); i++){
-			PanoplyLogFragmentDescriptor lfd = ld.getFragmentAt(i);
-			buildHierachyCondition(lfd);
-		}
-	}
-	
-	protected void buildHierachyCondition(PanoplyLogFragmentDescriptor lfd){
-		EnhancedAnalyzerEventList enhancedeventlist = (EnhancedAnalyzerEventList) lfd.getUserContent();
-		
-		Vector<AnalyzerEvent> eventlst = enhancedeventlist.getEventVector();
-		for (int i=0; i<eventlst.size(); i++){
-			PanoplyAnalyzerEvent pananaevt = (PanoplyAnalyzerEvent) eventlst.get(i); 
-			
-			HierachyAnalyzerConditionWrapperList preHierachyCondLst = new HierachyAnalyzerConditionWrapperList();
-			preHierachyCondLst.add(pananaevt.getDirectPreCondEventWrapperList());
-			pananaevt.setHierachyDirectPreCondEventWrapperList(preHierachyCondLst);			
 
-			HierachyAnalyzerConditionWrapperList postHierachyCondLst = new HierachyAnalyzerConditionWrapperList();
-			postHierachyCondLst.add(pananaevt.getDirectPostCondEventWrapperList());
-			pananaevt.setHierachyDirectPostCondEventWrapperList(postHierachyCondLst);
+
+	/**
+	 * Scan state machines (protocol definitions) and match with execution history
+	 * 
+	 * @param stateMachineList:		collection of StateMachine
+	 */	
+	public Vector<Transition> findTransition(
+			Collection<Transition> transList,
+			AnalyzerEventMask mask){
+		
+		if (transList==null) return null;
+		
+		Vector<Transition> matchedTransitionList = new Vector();
+		
+		Iterator iter = transList.iterator();
+		while (iter.hasNext()){
+			Transition transition = (Transition) iter.next();
+			EventTemplate eventtemplate = ProtocolHelper.getEventTemplate(transition);
+			if (mask.isMatched(eventtemplate)) matchedTransitionList.add(transition);
 		}		
+		
+		return matchedTransitionList;
 	}
 	
 	public void updatePreCondEventCausalLength(){
@@ -911,6 +648,319 @@ public class PanoplyLogProcessor extends LogProcessor {
 	}
 	
 	/**
+	 * Trace and establish all link for pre/post conditions for all events
+	 * 
+	 */
+	public Vector<AnalyzerPreConditionWrapperObject> traceAllEvent(){
+		Vector<AnalyzerPreConditionWrapperObject> missingconditionobject = 
+			new Vector<AnalyzerPreConditionWrapperObject>();
+		
+		traceImmPreCondEvent(missingconditionobject);
+		updatePreCondEventCausalLength();		
+		updatePostCondEventCausalLength();	
+		buildHierachyCondition();
+		createAutoLayerForSameEventFlow();
+		return missingconditionobject;
+	}
+	
+	// ***
+	// ************************* END TRACE ALL LOG ************************************
+	// ********************************************************************************
+
+	
+	// ***********************************************************************************
+	// ************************* BEGIN BUILD HIERACHY ************************************
+	// ***
+	
+	/**
+	 * e1 --> e2 --> e3 --> e4
+	 * and all these analyzerevent contain the same PanoplyEvent 
+	 * then reduce it to e1 --> e4
+	 * 
+	 * called after the traceall command
+	 * 
+	 */
+	public void createAutoLayerForSameEventFlow(){
+		Vector<AnalyzerEvent> evtlst = getAnalyzerEventList().getEventVector(); 
+		for (int i=0; i<evtlst.size(); i++){
+			AnalyzerEvent curanaevt = evtlst.get(i);
+			FlatAnalyzerConditionWrapperList postcondwrapperlst = curanaevt.getDirectPostCondEventWrapperList();
+			// make sure it is the last event of this type in the chain (e4, but not e2, or e3)
+			boolean lastevent = false;
+			if (postcondwrapperlst.size()<=0) lastevent = true;
+			else {
+				lastevent = false;
+				for (int j=0; j<postcondwrapperlst.size(); j++){
+					AnalyzerConditionWrapperObject postcondwrapper = postcondwrapperlst.get(j);
+					AnalyzerObject postcond = postcondwrapper.getConditionObject();
+					if ((postcond!=null) && (postcond instanceof PanoplyAnalyzerEvent)){
+						PanoplyAnalyzerEvent postanaevent = (PanoplyAnalyzerEvent) postcond;
+						if (!postanaevent.getUserDefinedEventID().equals(curanaevt.getUserDefinedEventID())) {
+							// there exist a postcondobj with different userDefinedID, so it is a candidate for
+							// lastevent
+							lastevent = true;
+							break;
+						}
+					}
+				} // for j
+			}
+			
+			if (lastevent){
+				// it is the last event, now find the first event in the chain
+				AnalyzerEvent[] evtchain = new AnalyzerEvent[4];
+				int chainlength = findFirstEventInChainWithSameUID(curanaevt, evtchain);
+				if (chainlength<3) continue;		// only consider chain with length 3 or more
+				evtchain[3]=curanaevt;
+				// found the first event, establish the hierachy
+				createAutoLayerForSameEventFlow(evtchain);
+			}
+		} // for i
+	}
+	
+	/**
+	 * Chain e1 --> e2 --> e3 --> e4, and all events has same uid
+	 * Create layer for long chain of same event type
+	 * 
+	 * @param evtchain: [0]=firstevent=e1; [1]=secondevent=e2; [2]=beforelast=e3 (return value); [3]=lastevent
+	 */
+	public void createAutoLayerForSameEventFlow(AnalyzerEvent[] evtchain){
+		// make sure no duplicate
+		HierachyAnalyzerConditionWrapperList prehierachycondwrapperlst = evtchain[3].getHierachyDirectPreCondEventWrapperList();
+		if (prehierachycondwrapperlst.findCondition(evtchain[0])!=null) return;	// duplicate entry
+
+		// setup the precondition to link to the firstevent([0]) as parent of [2]
+		AnalyzerConditionWrapperObject newprecondwrapper = new AnalyzerPreConditionWrapperObject(
+				evtchain[0], 
+				prehierachycondwrapperlst.findCondition(evtchain[2])
+				);
+		prehierachycondwrapperlst.add(newprecondwrapper);
+		
+		
+		HierachyAnalyzerConditionWrapperList posthierachycondwrapperlst = evtchain[0].getHierachyDirectPostCondEventWrapperList();
+				
+		// setup the postcondition to link to the lastevent[3] as parent of [1]
+		AnalyzerConditionWrapperObject newpostcondwrapper = new AnalyzerPostConditionWrapperObject(
+				evtchain[3], 
+				posthierachycondwrapperlst.findCondition(evtchain[1])
+				);
+		posthierachycondwrapperlst.add(newpostcondwrapper);
+	}
+	
+	/**
+	 * Chain e1 --> e2 --> e3 --> e4, and all events has same uid
+	 * Need to find e1
+
+	 * @param anaevt:		lastevent=e4
+	 * @param results:		[0]=firstevent=e1; [1]=secondevent=e2; [2]=beforelast=e3 (return value)
+	 * @return:				length of the chain (4 in this example)
+	 */
+	public int findFirstEventInChainWithSameUID(AnalyzerEvent anaevt, AnalyzerEvent[] results){
+		AnalyzerEvent curanaevt = anaevt;
+		int nummember = 1;
+		results[1]=null;
+		results[2]=null;
+		while (true){
+			boolean firstevt = true;
+			FlatAnalyzerConditionWrapperList precondwrapperlst = curanaevt.getDirectPreCondEventWrapperList();
+			for (int i=0; i<precondwrapperlst.size(); i++){
+				AnalyzerConditionWrapperObject precondwrapper = precondwrapperlst.get(i);
+				if (precondwrapper.containsChild()) continue;		// this is a parent wrapper, ignore
+				AnalyzerObject precond = precondwrapper.getConditionObject();
+				if ((precond!=null) && (precond instanceof AnalyzerEvent)){
+					AnalyzerEvent preanaevt = (AnalyzerEvent) precond;
+					if (preanaevt.getUserDefinedEventID().equals(curanaevt.getUserDefinedEventID())) {
+						// there exist a precondobj with same userDefinedID, so break out and
+						// keep traversing the precondition
+						if (results[2]==null) results[2]=preanaevt;
+						results[1]=curanaevt;
+						curanaevt = preanaevt;
+						firstevt = false;
+						nummember++;
+						break;
+					}
+				}
+			} // for
+			
+			if (firstevt) {
+				// can't find any more precond with same UID --> reach the firstevent in chain
+				results[0] = curanaevt;
+				return nummember;		
+			}
+		}
+	}
+	
+	public void buildHierachyCondition(){
+		if (logDescriptorList==null) return;
+		for (int i=0; i<logDescriptorList.size(); i++){
+			buildHierachyCondition(logDescriptorList.get(i));			
+		}
+	}
+	
+	protected void buildHierachyCondition(PanoplyLogDescriptor ld){
+		for (int i=0; i<ld.getFragmentCount(); i++){
+			PanoplyLogFragmentDescriptor lfd = ld.getFragmentAt(i);
+			buildHierachyCondition(lfd);
+		}
+	}
+	
+	protected void buildHierachyCondition(PanoplyLogFragmentDescriptor lfd){
+		EnhancedAnalyzerEventList enhancedeventlist = (EnhancedAnalyzerEventList) lfd.getUserContent();
+		
+		Vector<AnalyzerEvent> eventlst = enhancedeventlist.getEventVector();
+		for (int i=0; i<eventlst.size(); i++){
+			PanoplyAnalyzerEvent pananaevt = (PanoplyAnalyzerEvent) eventlst.get(i); 
+			
+			HierachyAnalyzerConditionWrapperList preHierachyCondLst = new HierachyAnalyzerConditionWrapperList();
+			preHierachyCondLst.add(pananaevt.getDirectPreCondEventWrapperList());
+			pananaevt.setHierachyDirectPreCondEventWrapperList(preHierachyCondLst);			
+
+			HierachyAnalyzerConditionWrapperList postHierachyCondLst = new HierachyAnalyzerConditionWrapperList();
+			postHierachyCondLst.add(pananaevt.getDirectPostCondEventWrapperList());
+			pananaevt.setHierachyDirectPostCondEventWrapperList(postHierachyCondLst);
+		}		
+	}
+	
+	// ***
+	// ************************* END BUILD HIERACHY ************************************
+	// *********************************************************************************
+
+	
+
+	// *******************************************************************************
+	// ************************* BEGIN SEARCH LOG ************************************
+	// ***
+	
+	public PanoplyLogDescriptor findLogDescriptorByVMID(String vmid){
+		if ((vmid==null) || (logDescriptorList==null) || (logDescriptorList.size()==0)) return null;
+		for (int i=0; i<logDescriptorList.size();i++){
+			PanoplyLogDescriptor ld = logDescriptorList.get(i);
+			if (vmid.equals(ld.getVMID())) return ld;
+		}
+		return null;
+	}
+	
+	/**
+	 * Check if an event is in a blacklist
+	 * 
+	 * @param selfgenID:	self-generated event ID
+	 * @param blacklist:	the blacklist
+	 * @return
+	 */
+	public boolean isinBlackList(String selfgenID, Vector<PanoplyAnalyzerEvent> blacklist){
+		if ((selfgenID==null) || (blacklist==null) || (blacklist.size()<=0)) return false;
+		for (int i=0; i<blacklist.size(); i++){
+			if (selfgenID.equals(blacklist.get(i).getSelfGeneratedEventID())) return true;
+		}
+		return false;
+	}
+	
+	/**
+	 * Find all events that matched the mask
+	 * 
+	 * @param mask		:			the mask
+	 * @param sortOption:			the sort option
+	 * @return	: 	vector of all found events
+	 */
+	public Vector<AnalyzerEvent> findEvent(AnalyzerEventMask mask, int sortOption){
+		return findEvent(this.getLogDescriptorList(), mask, sortOption);
+	}
+	
+	/**
+	 * Find all events that matched the mask
+	 * 
+	 * @param logDescriptorList:	the list contains all events
+	 * @param mask				:	the mask
+	 * @return					: 	vector of all found events
+	 */
+	public static Vector<AnalyzerEvent> findEvent(
+			Vector<PanoplyLogDescriptor> logDescriptorList,
+			AnalyzerEventMask mask,
+			int sortOption){
+		if (logDescriptorList == null) return null;
+		
+		// mask.getMaskDataComponent().print();
+		
+		Vector<AnalyzerEvent> matchedEventList = new Vector<AnalyzerEvent>();
+		
+		for (int i = 0; i < logDescriptorList.size(); i++) {
+			PanoplyLogDescriptor ld = logDescriptorList.get(i);
+			for (int j = 0; j < ld.getFragmentCount(); j++){
+				PanoplyLogFragmentDescriptor lfd = ld.getFragmentAt(j);
+				EnhancedAnalyzerEventList enhancedeventlist = (EnhancedAnalyzerEventList) lfd.getUserContent();
+				Vector<AnalyzerEvent> allEventList = enhancedeventlist.getEventVector();
+				for (int k=0; k<allEventList.size(); k++){
+					AnalyzerEvent event = allEventList.get(k);
+					if (mask.isMatched(event)) {
+						AnalyzerEventMask.addEventToASortedList(
+								matchedEventList, event, sortOption);
+					}
+				}	// eventList
+			}	// ld: PanoplyLogDescriptor
+		}	// logDescriptorList
+		
+		if (matchedEventList.size()==0) return null;
+		return matchedEventList;
+	}
+
+	
+	/**
+	 * Find the event in logDescriptorList that matches the 
+	 * objectstate (should be unqiue) specifed in the preconditionobject
+	 * 
+	 * @param preconditionobject	: contained the objectstate
+	 * @param blacklist				: ignore event if it is already in blacklist 
+	 * @return the event that matches
+	 */
+	public PanoplyAnalyzerEvent findEvent(AnalyzerPreConditionWrapperObject preconditionobject, 
+			Vector<PanoplyAnalyzerEvent> blacklist){
+		if (preconditionobject==null) return null;
+		PanoplyAnalyzerEvent anaevt = findEvent(preconditionobject.getAnalyzerObjectState(), blacklist, 
+					preconditionobject);
+		if (anaevt!=null) return anaevt;
+		return (PanoplyAnalyzerEvent) this.getCreationAnalyzerEventForObjectByUID(preconditionobject.getAnalyzerObjectID());
+	}
+	
+	
+	
+	/**
+	 * Find the event in logDescriptorList that matches the objectstate (should be unqiue)
+	 * 
+	 * @param objectstate				: the state to look for
+	 * @param blacklist					: ignore event if it is already in blacklist
+	 * @param preconditionobject		: the condition object contained the state (optional)
+	 * @param missingConditionObject	: add condition object if can't find the corresponding
+	 * 										 event and not in the blacklist 
+	 * @return the event that matches
+	 */
+	public PanoplyAnalyzerEvent findEvent(AnalyzerObjectState objectstate, 
+			Vector<PanoplyAnalyzerEvent> blacklist,
+			AnalyzerPreConditionWrapperObject preconditionobject){
+		if (objectstate==null) {
+			// if (preconditionobject!=null) missingconditionobject.add(preconditionobject);
+			return null;
+		}
+		String logfilelocation = objectstate.getLogFileLocation();
+		String vmid = PanoplyFileLogger.getVMIDFromFileName(logfilelocation);
+		PanoplyLogDescriptor ld = findLogDescriptorByVMID(vmid);
+		if (ld==null) {
+			// if (preconditionobject!=null) missingconditionobject.add(preconditionobject);
+			return null;
+		}
+		// System.out.println (ld);
+		PanoplyLogFragmentDescriptor lfd = ld.findFragmentByFileName(logfilelocation);
+		if (lfd==null) {
+			// if (preconditionobject!=null) missingconditionobject.add(preconditionobject);
+			return null;
+		}
+		// System.out.println (lfd);
+		String selfgenID = objectstate.getSelfGenEventID(); 
+		if (isinBlackList(selfgenID, blacklist)) return null;
+		EnhancedAnalyzerEventList enhancedeventlist = (EnhancedAnalyzerEventList) lfd.getUserContent();
+		return (PanoplyAnalyzerEvent) enhancedeventlist.findEventBySelfGenEventID(selfgenID);
+	}
+
+
+	/**
 	 * Find all source events (events that do not contain any precondition objects)
 	 * 
 	 * @return the list contains all source events (null if no events)
@@ -957,6 +1007,12 @@ public class PanoplyLogProcessor extends LogProcessor {
 			if (!event.isContainedAnyDirectPreCondEvent()) sourceEventList.add(event);
 		}		
 	}
+	
+	// ***
+	// ************************* END SEARCH LOG ************************************
+	
+	
+	
 	
 	/**
 	 * Check if the events (between execution & definition) are of the same type
@@ -1035,7 +1091,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 		UIComponent anaeventcomp = anaevent.getBriefDynamicDataComponent();
 		
 		// extract the defAnalyzerEvent from the transition
-		EventTemplate maskevttmp = ProtocolHelper.getRepresentDae(masktransition);
+		EventTemplate maskevttmp = ProtocolHelper.getEventTemplate(masktransition);
 		if (maskevttmp==null) return false;
 		// extract all the parameters
 		List<Parameter> maskparamList = maskevttmp.getParameter();
@@ -1217,79 +1273,6 @@ public class PanoplyLogProcessor extends LogProcessor {
 		
 		doRecursiveMatchingBetweenExecAndDef(allpostcondevent, besttransitionlst);
 		return true;
-	}
-	*/
-	
-	/**
-	 * TO BE FIXED
-	 * Scan state machines (protocol definitions) and match with execution history
-	 * 
-	 * @param stateMachineList:		collection of StateMachine
-	 */
-	public Vector<AnalyzerEvent> scanProtocolModel(ProtocolProject protocolProject){
-		System.out.println("------- Start scanning protocol model");
-		
-		Vector<AnalyzerEvent> matchedEventList = new Vector<AnalyzerEvent>();
-		
-		EnhancedAnalyzerEventList enhancedevtlst = getAnalyzerEventList();
-		Vector<AnalyzerEvent> evtlst = enhancedevtlst.getEventVector();
-		for (int i=0; i<evtlst.size(); i++){
-			PanoplyAnalyzerEvent anaevent = (PanoplyAnalyzerEvent) evtlst.get(i);
-			String protocolID = anaevent.getProtocolID();
-			if (protocolID!=null){
-				Transition transition = null;
-				/// protocolProject.findTransitionByProtocolID(protocolID);
-				if (transition==null){
-					System.out.println("ERROR: Cannot find protocol ID " + protocolID);
-					// anaevent.setMatchedDefinitionEvent(null);	
-				} else{
-					if (!compareEventParamsBetweenExecAndDef(anaevent, transition)) {
-						System.out.println("ERROR: Protocol matched but the component not " + protocolID 
-								+ " " + anaevent.getSelfGeneratedEventID());
-						// anaevent.setMatchedDefinitionEvent(null);
-					} else{
-						// anaevent.setMatchedDefinitionEvent(transition);		
-						matchedEventList.add(anaevent);		
-					}
-				}
-			}
-		}
-			
-		System.out.println("------- End scanning protocol model");
-		return matchedEventList;
-	}
-	/*
-	public Vector<AnalyzerEvent> scanProtocolModel(Collection<StateMachine> stateMachineList){
-		System.out.println("------- Start scanning protocol model");
-		
-		Vector<AnalyzerEvent> matchedEventList = new Vector<AnalyzerEvent>();
-		
-		// find the source transitions from the protocol
-		Collection<Transition> transitionLst = XMIImporter.getAllTransitions(stateMachineList);
-		Collection<Transition> sourceTransitionLst = XMIImporter.findSourceEvents(transitionLst);
-		if (sourceTransitionLst==null) return null;
-		
-		// find the source events from the execution history
-		EnhancedAnalyzerEventList sourceEventLst = findSourceEvents();
-		if (sourceEventLst==null) return null;
-		
-		// simple matching algorithm
-		// match each source event in the protocol with the souce event in the execution
-		// need to improve later
-		for (int i=0; i<sourceEventLst.size(); i++){
-			AnalyzerEvent anaevent = sourceEventLst.get(i);
-			Iterator iter = sourceTransitionLst.iterator();
-			while (iter.hasNext()){
-				Transition transition = (Transition) iter.next();	
-				if (doRecursiveMatchingBetweenExecAndDef(anaevent, transition)){
-					// System.out.println("Find matching between " + anaevent + " and " + transition);
-					matchedEventList.add(anaevent);
-				}
-			}
-		}
-		
-		System.out.println("------- End scanning protocol model");
-		return matchedEventList;
 	}
 	*/
 	

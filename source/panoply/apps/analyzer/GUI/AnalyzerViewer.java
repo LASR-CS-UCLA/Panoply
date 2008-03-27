@@ -66,10 +66,11 @@ public class AnalyzerViewer extends JFrame {
 	static String dialogName = "Analyzer Viewer";
 	LogViewer parentApplication = null;
 	
-	PanoplyLogProcessor logProcessor = null;	// main processor, to capture object & event sumary of log files
+	// PanoplyLogProcessor logProcessor = null;	// main processor, to capture object & event sumary of log files
+	PanoplyLogAnalyzer panoplyLogAnalyzer = null;
 	XMIImporter xmiImporter = new XMIImporter();
-	ProtocolProject protocolProject = null;	
-	private PanoplyLogDescriptorList selectedLogDescriptorList = null;	// description of log/ fragment files anlyzed
+	// ProtocolProject protocolProject = null;	
+	// private PanoplyLogDescriptorList selectedLogDescriptorList = null;	// description of log/ fragment files anlyzed
 	
 	ArgoClient argoClient = null;
 	
@@ -109,7 +110,8 @@ public class AnalyzerViewer extends JFrame {
 		super(dialogName);
 		
 		parentApplication = parent;
-		logProcessor = new PanoplyLogProcessor();
+		
+		panoplyLogAnalyzer = new PanoplyLogAnalyzer(this);
 		
 		setPreferredSize(new Dimension(1300, 1000));
 		// setLayout(new BorderLayout());
@@ -280,19 +282,19 @@ public class AnalyzerViewer extends JFrame {
 		}
 		System.gc();
 		
-		selectedLogDescriptorList = desList;
-		logProcessor = new PanoplyLogProcessor();
 		try{
-			logProcessor.importLog(desList);
+			panoplyLogAnalyzer.setLogDescriptorList(desList);
 		} catch (ParseFragmentException e){
 			JOptionPane.showMessageDialog(this, e.getMessage());
 		}
 		
+		PanoplyLogProcessor logprocessor = panoplyLogAnalyzer.getPanoplyLogProcessor();
+		
 		// update the tree listing the log files to be analyzed	
 		// infoTabbedPane.update(logProcessor);
 		logFileInfoInternalFrame.setLogFileInfoTree(desList);			
-		objectTypeInternalFrame.setObjectTypeTree(logProcessor.getObjectTypeMap());
-		eventTypeInternalFrame.setEventTypeTree(logProcessor.getEventTypeMap());
+		objectTypeInternalFrame.setObjectTypeTree(logprocessor.getObjectTypeMap());
+		eventTypeInternalFrame.setEventTypeTree(logprocessor.getEventTypeMap());
 		eventManipulationInternalFrame.reset();
 		menuBar.enableTraceAllMenuItem(true);
 	}
@@ -362,7 +364,7 @@ public class AnalyzerViewer extends JFrame {
 		EventListInternalFrame eventListInternalFrame = 
 			new EventListInternalFrame(
 					"Events found",
-					logProcessor.getLogDescriptorList(),
+					panoplyLogAnalyzer.getPanoplyLogProcessor().getLogDescriptorList(),
 					eventmask, 
 					sortOption,
 					eventSelectionListener);
@@ -374,7 +376,7 @@ public class AnalyzerViewer extends JFrame {
 	}
 	
 	public void searchTransition(PlainParameterList paramlst){		
-		Vector<Transition> transitionlist = protocolProject.findTransition(paramlst);
+		Vector<Transition> transitionlist = panoplyLogAnalyzer.getProtocolProject().findTransition(paramlst);
 		// infoTabbedPane.displayAllTransitions(alltransitionlist);
 		TransitionTreeInternalFrame transitionTreeInternalFrame = 
 			new TransitionTreeInternalFrame(transitionlist,
@@ -384,39 +386,7 @@ public class AnalyzerViewer extends JFrame {
 	}
 	
 	public void whyNotEvent(AnalyzerEventMask eventmask){
-		eventmask.getMaskDataComponent().print();
-		Vector<Transition> transitionlst = protocolProject.getTransitionList();
-		Vector<Transition> matchedtransition = logProcessor.findTransition(transitionlst, eventmask);
-		if (matchedtransition==null){
-			printlnStatus("** ERROR - No matching transition in the protocol found");
-			return;
-		}
-		
-		System.out.println("Found " + matchedtransition.size() + " matched transitions");
-		/*
-		for (int i=0; i<matchedtransition.size(); i++){
-			XMIImporter.printAnalyzerEvent((DefAnalyzerEvent) matchedtransition.get(i).getTrigger());
-		}
-		*/
-
-		Vector<AnalyzerEvent> matchedEventList = new Vector();
-		for (int i=0; i<matchedtransition.size(); i++){
-			Transition matchedtrans = matchedtransition.get(i);
-			Vector<PossibleProblem> problst = logProcessor.whyNotEvent(matchedtrans);
-			
-			for (int j=0; j<problst.size(); j++){
-				PossibleProblem prob = problst.get(j);
-				AnalyzerEvent anaevent = prob.getSuspectAnalyzerEvent();
-				matchedEventList.add(anaevent);
-				
-				System.out.println();
-				System.out.println("*** Suspect " + (j+1) + " distance to goal " + anaevent.getDistanceToGoal());
-				System.out.println("REASON: " + prob.getProblemDetail());
-				System.out.println(anaevent.toLogString());
-				System.out.println("***");
-				System.out.println();			
-			}
-		}
+		Vector<AnalyzerEvent> matchedEventList = panoplyLogAnalyzer.whyNotEvent(eventmask);
 		
 		// infoTabbedPane.displayEvents(matchedEventList, "Suspects");
 		EventListInternalFrame eventListInternalFrame = 
@@ -428,7 +398,7 @@ public class AnalyzerViewer extends JFrame {
 	}
 	
 	public void displayAllTransitions(){
-		Vector<Transition> alltransitionlist = protocolProject.getTransitionList();
+		Vector<Transition> alltransitionlist = panoplyLogAnalyzer.getProtocolProject().getTransitionList();
 		// infoTabbedPane.displayAllTransitions(alltransitionlist);
 		TransitionTreeInternalFrame transitionTreeInternalFrame = 
 			new TransitionTreeInternalFrame(alltransitionlist,
@@ -442,6 +412,8 @@ public class AnalyzerViewer extends JFrame {
 			printlnStatus("Please select an event first");
 			return;
 		}
+		
+		PanoplyLogProcessor logProcessor = panoplyLogAnalyzer.getPanoplyLogProcessor();
 		
 		if (!logProcessor.isTraceAllDone()){ 
 			Vector<AnalyzerPreConditionWrapperObject> missingconditionobject = new Vector<AnalyzerPreConditionWrapperObject>();
@@ -527,13 +499,8 @@ public class AnalyzerViewer extends JFrame {
 	 * 
 	 */
 	public void traceAllEvent(){
-		Vector<AnalyzerPreConditionWrapperObject> missingconditionobject = new Vector<AnalyzerPreConditionWrapperObject>();
-		
-		logProcessor.traceImmPreCondEvent(missingconditionobject);
-		logProcessor.updatePreCondEventCausalLength();		
-		logProcessor.updatePostCondEventCausalLength();	
-		logProcessor.buildHierachyCondition();
-		logProcessor.createAutoLayerForSameEventFlow();
+		Vector<AnalyzerPreConditionWrapperObject> missingconditionobject = 
+			panoplyLogAnalyzer.getPanoplyLogProcessor().traceAllEvent();
 		
 		if (missingconditionobject.size()>0){
 			printlnStatus("** Missing these condition object:");
@@ -553,10 +520,9 @@ public class AnalyzerViewer extends JFrame {
 			// set busy cursor
 			Cursor oldCursor = this.getCursor();		
 			this.setCursor(new Cursor(Cursor.WAIT_CURSOR));	// somehow the fist setcursor never work, so need second one
-			// System.out.println(specFileDialog.getSelectedFile());
-			protocolProject = xmiImporter.read(specFileDialog.getSelectedFile().toURI().toString());
-			Vector<AnalyzerEvent> matchedEventList = logProcessor.scanProtocolModel(protocolProject);
-			// infoTabbedPane.displayEvents(matchedEventList, "Matched Proto");
+			
+			Vector<AnalyzerEvent> matchedEventList = panoplyLogAnalyzer.setProtocolProject(
+					xmiImporter.read(specFileDialog.getSelectedFile().toURI().toString()));
 			EventListInternalFrame eventListInternalFrame = 
 				new EventListInternalFrame("Events matched with protocol", 
 						matchedEventList,
@@ -616,7 +582,7 @@ public class AnalyzerViewer extends JFrame {
 			return;
 		}
 		
-		Transition trans = protocolProject.findTransitionByTransitionID(attch.toString());
+		Transition trans = panoplyLogAnalyzer.getProtocolProject().findTransitionByTransitionID(attch.toString());
 		
 		if (trans==null){
 			JOptionPane.showMessageDialog(this, "Can not find a transition that matches the request id " + attch.toString());

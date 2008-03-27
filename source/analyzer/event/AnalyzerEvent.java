@@ -813,7 +813,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		return EVENTSTATUS_STR[eventStatus-EVENTSTATUS_FIRSTENTRY];
 	}
 	
-	public String getProtocolID(){
+	public String getCodeID(){
 		return codeID;
 	}
 	
@@ -1060,6 +1060,13 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 			sb.append(matchedEventTemplates.get(i).getRefid());
 		}
 		return sb.toString();
+	}
+	
+	/**
+	 * @param lst: the list, can NOT be NULL
+	 */
+	public void setMatchedTransitions(Vector<Transition> lst){
+		matchedTransitions = lst;
 	}
 	
 	public void addMatchedTransition(Transition trans){

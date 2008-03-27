@@ -104,7 +104,7 @@ public class ViewEventDetailPanel extends EventDetailPanel implements MouseListe
 	 */
 	public void newTransitionSelected(Transition transition){
 		if (transition==null) return;
-		EventTemplate evttmp = ProtocolHelper.getRepresentDae(transition);
+		EventTemplate evttmp = ProtocolHelper.getEventTemplate(transition);
 		if (evttmp==null) return;
 		removeUIComponent(eventUIComponent);
 		try {

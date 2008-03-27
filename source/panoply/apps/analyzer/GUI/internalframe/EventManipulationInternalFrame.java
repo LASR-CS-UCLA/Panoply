@@ -179,8 +179,8 @@ public class EventManipulationInternalFrame extends JInternalFrame{
 		viewEventDetailPanel.newEventSelected(anaevent);
 		selectedAnalyzerEvent = anaevent;
 		selectedTransition = null;
-		enableEventMenu(true);
 		enableProtocolMenu(false);
+		enableEventMenu(true);
 		if (anaevent.hasMatchedTransition()){
 			viewMatchedTransition.setEnabled(true);
 			showMatchedTransitionInArgo.setEnabled(true);
