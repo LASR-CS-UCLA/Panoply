@@ -255,5 +255,9 @@ Meeting Mar 31, 2008
 				e5 --> (e1 & e3)
 			if there are multiple instances of e5 in the log, do e1ref and e3ref have to be created
 			by the same instance of e5?
+	Redo the scanning: tedious with many cases
+		How confident is the scanning:
+			Match protocol 1 but not protocol 2 (half match): is it correct or a bug?
+			Match a precondition but post condition fail: is it a bug? or post condition not yet happen?
 	Make analyzer more independent with Panoply source code:
 		Before, mostly files are located inside a Panoply directory, now only few file 

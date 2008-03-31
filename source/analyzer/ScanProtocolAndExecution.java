@@ -118,6 +118,18 @@ public class ScanProtocolAndExecution {
 		return singleMatchEventList;
 	}
 	
+	/**
+	 * Event that match with single transition is in a high probability to match that transition
+	 * This will confirm if the immediate causal relationship follow the protocol definition.
+	 * If so, then we can highly believe the event must match that transition
+	 * 2 immediate causal relationship binding:
+	 * 	Pre: if not satisfy the pre: high chance of not matching due to incomplete protocol, or bug
+	 *  Post: if not satisfy the post: hard to say: post hasn't have time to happen yet, or incomplete protocol/bug
+	 * 
+	 * ASUMING: Pre if not satisfy: incomple protocol, not bug --> not matching, not potential either
+	 * 			Post if not satisfy: simply not matching, but still keep in potential list
+	 * @param singleMatchList
+	 */
 	static void checkCausalForAnalyzerEventWithSingleTransitionMatch(
 			Vector<AnalyzerEvent> singleMatchList){
 		System.out.println("checkCausalForAnalyzerEventWithSingleTransitionMatch for " + 
@@ -133,20 +145,21 @@ public class ScanProtocolAndExecution {
 			} 
 			Transition trans = translst.get(0);
 			if (!verifyPreCausal(anaevt, trans)){
-				/*
+				
 				if (!errtrans.contains(trans)){
 					System.out.println("Mismatch in pre condition between execution and protocol for anaevt="
 							+ anaevt.getSelfGeneratedEventID() + " - trans="
-							+ trans.getRefid());
-
+							+ trans.getRefid() + " " + trans.getName());
+/*
 					HierachyAnalyzerConditionWrapperList condwrapperlst = anaevt.getHierachyDirectPreCondEventWrapperList();
 					Vector<AnalyzerEvent> anaevtlst = condwrapperlst.getAllConditionAnalyzerEvent();
 					for (int k=0; k<anaevtlst.size(); k++){
 						System.out.println(anaevtlst.get(k).getMatchedTransitions().get(0).getRefid());
 					}
+					*/
 					errtrans.add(trans);
 				}
-				*/
+				
 				continue;
 			}
 			if (!verifyPostCausal(anaevt, trans)){
