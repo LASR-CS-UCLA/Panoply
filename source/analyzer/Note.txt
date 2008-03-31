@@ -241,9 +241,19 @@ Meeting Feb 11-2008:
 Meeting Mar 03-2008:
 	Can result in previous analyzing help for second? For example:multiple bugs, 1 bugs fixed on
 		previous phase help second bug on second analyzing phase?
-	Our framework: allow parameters and binding of parameter:
+	Our framework: allow parameters and binding of parameter: (NOT IMPLEMENTED YET)
 		Multiple instance of event with different parameter for different situation
 			for ex:
 				e(T1; p1=foo) & e(T2) ---> e(T3)
 				e(T1; p1=bar) & e(T3) ---> e(T4)
-	
+
+Meeting Mar 31, 2008
+	Allow super/sub protocol
+	Allow references to the same sub protocol can be defined as same or difference instance
+		for example: e1ref --> e2, e3ref --> e4
+			where e1 and e3 are defined in a subprotocol as:
+				e5 --> (e1 & e3)
+			if there are multiple instances of e5 in the log, do e1ref and e3ref have to be created
+			by the same instance of e5?
+	Make analyzer more independent with Panoply source code:
+		Before, mostly files are located inside a Panoply directory, now only few file 
