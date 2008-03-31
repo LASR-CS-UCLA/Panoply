@@ -4,8 +4,12 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
 import java.io.Serializable;
+import java.util.Date;
+
+import analyzer.event.AnalyzerEvent;
 import analyzer.log.io.HeaderFile;
 import analyzer.log.io.TraceLogger;
+import analyzer.utils.AttributeList;
 
 /**
  * @author Nam Nguyen
@@ -34,6 +38,26 @@ public class LogFragmentDescriptor implements Serializable{
 	public long maxNumEntryToTransfer = 0;	// set by log collector to inform provider how much it can send back the content
 	public HeaderFile headerFile = null;
 	protected String fileTag = null;
+	private LogEntryObject firstEntry = null;
+	private LogEntryObject lastEntry = null;
+	private String descriptorID = null;		// the ID of the descriptor containing this fragment
+
+
+	/**
+	 * Get the descriptor ID that this fragment belongs to
+	 * @return
+	 */
+	public String getDescriptorID() {
+		return descriptorID;
+	}
+
+	/**
+	 * Set the descriptor ID that this fragment belongs to
+	 * @param theid
+	 */
+	public void setDescriptorID(String theid) {
+		descriptorID = theid;
+	}
 
 	public String getFileTag(){
 		return fileTag;
@@ -75,10 +99,89 @@ public class LogFragmentDescriptor implements Serializable{
 			}
 			dirName = logFile.getParent();
 			fileName = logFile.getName();
+			AttributeList attrlst = headerFile.findAttribute(TraceLogger.HEADER_TAG_NAME);
+			if ((attrlst!=null) && (attrlst.size()>1)) fileTag = attrlst.get(1);
 			return inputLogFileReader;
 		} catch (Exception e) {
 			System.out.println(e);
 			return null;
 		}
+	}
+
+	public long getEntryCount() {
+		if ((startEntryIndex == -1) || (endEntryIndex == -1))
+			return 0;
+		return endEntryIndex - startEntryIndex + 1;
+	}
+
+	public void setFirstEntry(LogEntryObject entry) {
+		firstEntry = entry;
+	}
+
+	public void setLastEntry(LogEntryObject entry) {
+		lastEntry = entry;
+	}
+
+	public LogEntryObject getFirstEntry() {
+		return firstEntry;
+	}
+
+	public LogEntryObject getLastEntry() {
+		return lastEntry;
+	}
+
+	public long getFirstEntryTimestamp() {
+		if (firstEntry == null)
+			return -1;
+		else
+			return firstEntry.getTimestamps();
+	}
+
+	public long getLastEntryTimestamp() {
+		if (lastEntry == null)
+			return -1;
+		else
+			return lastEntry.getTimestamps();
+	}
+
+	public String getFirstEntryTimestampString() {
+		long ts = getFirstEntryTimestamp();
+		if (ts <= 0)
+			return null;
+		else
+			return (new Date(ts)).toString();
+	}
+
+	public String getLastEntryTimestampString() {
+		long ts = getLastEntryTimestamp();
+		if (ts <= 0)
+			return null;
+		else
+			return (new Date(ts)).toString();
+	}
+	
+	/**
+	 * Create a new instance of AnalyzerEvent.  Should be
+	 * overidden by subclass to create specific instance (such as PanoplyAnalyzerEvent) 
+	 * @return
+	 */
+	public AnalyzerEvent createAnalyzerEvent(){
+		return new AnalyzerEvent();
+	}
+	
+	/**
+	 * Create a default LogEntry object contain an empty LogEntryObject (use to parse file)
+	 * The type of LogEntryObject in the newly created LogEntry is the same as
+	 * the type of LogEntryObject contains in this logfragmentdescriptor
+	 * 
+	 * @return:		the newly created log entry
+	 */
+	public LogEntry createDefaultLogEntry() {
+		if (isTraceFile()){
+			AnalyzerEvent event = createAnalyzerEvent();
+			event.setLogFragmentDescriptor(this);
+			return new LogEntry(event);
+		} else if (isRelFile()) return new LogEntry(new RelationObject());
+		else return null;
 	}
 }

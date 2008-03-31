@@ -1,9 +1,9 @@
 package panoply.apps.analyzer.log.io;
 
 import java.io.*;
-import java.util.HashMap;
 import java.util.Vector;
-import panoply.apps.analyzer.log.PanoplyLogFragmentDescriptor;
+
+import analyzer.log.LogFragmentDescriptor;
 import panoply.sphere.*;
 
 /**
@@ -19,6 +19,6 @@ public class LogFileStatus implements Serializable {
 	private static final long serialVersionUID = 4681399069243862533L;
 	public SphereID ownerSphereID = null;
 	public String logDirName = null;
-	public Vector<PanoplyLogFragmentDescriptor> logFileDes = null;
-	public Vector<PanoplyLogFragmentDescriptor> relFileDes = null;
+	public Vector<LogFragmentDescriptor> logFileDes = null;
+	public Vector<LogFragmentDescriptor> relFileDes = null;
 }

@@ -28,21 +28,21 @@ import java.util.concurrent.PriorityBlockingQueue;
 import java.rmi.dgc.VMID;
 import java.nio.channels.*;
 
-import analyzer.*;
 import analyzer.event.AnalyzerEvent;
 import analyzer.event.AnalyzerEventInterface;
 import analyzer.event.EnhancedAnalyzerEventList;
 import analyzer.log.AnalyzerEventParameter;
+import analyzer.log.LogDescriptorList;
 import analyzer.log.LogEntry;
 import analyzer.log.LogFragmentDescriptor;
 import analyzer.log.RelationObject;
 import analyzer.log.StackTraceWrapper;
+import analyzer.log.processor.LogProcessor;
 import analyzer.object.AnalyzerObject;
 import analyzer.object.AnalyzerObjectState;
 import analyzer.utils.AttributeList;
 
 import panoply.apps.analyzer.log.PanoplyLogFragmentDescriptor;
-import panoply.apps.analyzer.log.processor.PanoplyLogProcessor;
 import panoply.utils.debug.Debug;
 
 
@@ -52,7 +52,9 @@ public class TraceLogger implements Runnable {
 	 */
 	public static final boolean on = true;//false;
 	protected static boolean logStackTraceStatus = false; 
-	static String ModuleName = "TraceLogger";											
+	static String ModuleName = "TraceLogger";		
+	
+	public static String HEADER_TAG_NAME = "AnalyzerTraceFileTag";
 	
 	public static int EVENT_DETAIL_LOG_FILE_IDX = 0;
 	public static int EVENT_RELATION_LOG_FILE_IDX = 1;
@@ -178,20 +180,11 @@ public class TraceLogger implements Runnable {
      *
      */
     public TraceLogger () {
-    	init (defaultDirName, vmID.toString());
+    	init (defaultDirName);
     }
-    
-	/**
-	 * Constructor for TraceLogger, not used now, since this is a static class
-	 * Setup file to write to and init variables
-	 *
-	 */
-	public TraceLogger (String dir, String outfilename) {
-		init (dir, outfilename);
-	}
 	
 	synchronized static public void init () {
-		init(defaultDirName, vmID.toString());
+		init(defaultDirName);
 	}
 	
 	/**
@@ -201,11 +194,33 @@ public class TraceLogger implements Runnable {
 	 * @param dir		:		directory to write the log files
 	 * @param outfilename:		output file name prefix, cannot be null
 	 */
-	synchronized static public void init (String dir, String outfilename) {
+	synchronized static public void init (String dir) {
 		outputDir = dir;
-		outputFileNamePrefix = outfilename;
+		outputFileNamePrefix = vmID.toString();		// don't change this, it will affect getVMIDFromFileName
 		vmIDStr = vmID.toString();
 	}
+
+	/**
+	 * @param filename:
+	 *            the file (NOT including the path)
+	 * @return the vmid in the filename For example: id98288838.part3.trace will
+	 *         return id98288838
+	 */
+	public static String getVMIDFromFileName(String filename) {
+		return TraceLogger.getOriginalFileNameWithoutExtension(filename);
+	}
+    
+    /**
+     * @param filename: the file (NOT including the path) 
+     * @return the name in front of the part extension and trace extension
+     * 		For example: id98288838.part3.trace will return id98288838
+     */
+    public static String getOriginalFileNameWithoutExtension(String filename){
+    	if (filename==null) return null;
+    	int index = filename.lastIndexOf(partFileExtension);
+    	if (index<=0) return null;
+    	return filename.substring(0, index);
+    }
 	
 	public static void setLogStackTraceStatus(boolean logstacktrace){
 		logStackTraceStatus = logstacktrace; 
@@ -227,11 +242,11 @@ public class TraceLogger implements Runnable {
 		return outputDir;
 	}
 	
-	/*
-	synchronized static public void addTraceHeaderExtraTags(AttributeList extratag){
-		traceHeaderExtraTags.add(extratag);
-	}
-	*/
+
+	//**************************************************************************
+    //************************** WRITE *****************************************
+	//**************************************************************************
+	
 	/**
 	 * Add extra tag into a header of a log file type
 	 * 
@@ -281,72 +296,6 @@ public class TraceLogger implements Runnable {
 		logFileLock[logFileTypeIdx] = channel.lock();
 		
 		logFileHeader[logFileTypeIdx].generateHeader(logFilePW[logFileTypeIdx]);
-	}
-	
-	/**
-	 * @param parentDir MUST be valid
-	 * @param logFileName cannot be null
-	 * Not thread-safe
-	 */
-	/*
-	static protected void createStackTraceFile(File parentDir, String stackTraceFileName) 
-		throws IOException {
-		if (stackTraceFileName==null) return;
-		File outfile = new File(parentDir, stackTraceFileName);
-		outputStackTraceFileName = stackTraceFileName;
-		FileWriter outputStackTraceFileFW = null;
-		outputStackTraceFileFW = new FileWriter (outfile);
-		BufferedWriter outputStackTraceFileBW = null;
-		outputStackTraceFileBW = new BufferedWriter (outputStackTraceFileFW);
-		outputStackTraceFile = new PrintWriter (outputStackTraceFileBW);
-
-		outputStackTraceFileLockRAF = new RandomAccessFile(outfile, "rw");
-		FileChannel channel = outputStackTraceFileLockRAF.getChannel();
-		outputStackTraceFileLock = channel.lock();
-		
-		// traceHeader.generateHeader(outputLogFile);
-	}
-	*/
-	
-	/**
-	 * @param parentDir MUST be valid
-	 * @param logFileName cannot be null
-	 * Not thread-safe
-	 */
-	/*
-	static protected void createRelFile(File parentDir, String relFileName) 
-		throws IOException {
-		if (relFileName==null) return;
-		File outfile = new File (parentDir, relFileName);
-		outputRelFileName = relFileName;
-		outputRelationFileFW = new FileWriter (outfile);
-		outputRelationFileBW = new BufferedWriter (outputRelationFileFW);
-		outputRelationFile = new PrintWriter (outputRelationFileBW);
-		
-		outputRelFileLockRAF = new RandomAccessFile(outfile, "rw");
-		FileChannel channel = outputRelFileLockRAF.getChannel();
-		outputRelFileLock = channel.lock();
-		
-		relHeader.generateHeader(outputRelationFile);
-	}
-	*/
-	
-	static public File getFile2Read(String pathDir, String filename, boolean createDirIfNotExisted){
-		File parentDir = FileUtils.prepareDirToRead(pathDir, createDirIfNotExisted);
-		if (parentDir==null) return null;
-		File logFile = new File(parentDir, filename);
-		
-		if (logFile==null) {
-			if (Debug.on)
-				Debug.print(ModuleName, Debug.WARNING, "Invalid filename "+filename+" when trying to read in dir "+pathDir);
-			return null;
-		}
-		if (!logFile.exists() || !logFile.canRead()) {
-			if (Debug.on)
-				Debug.print(ModuleName, Debug.WARNING, "Cannot read "+logFile.getName());
-			return null;
-		}
-		return logFile;
 	}
 	
 	/**
@@ -849,6 +798,244 @@ public class TraceLogger implements Runnable {
         	}	// sync
     	}	// if
     }
+
+    /**
+     * queueEvent
+     * 
+     * Events are queued to the TraceGenerator queue through this method.
+     */
+    static public void queueEvent(AnalyzerEvent event) {
+    	if (isActive() && !isBlockMode) {
+    		synchronized(eventQueue) {	
+    			eventQueue.offer(event); //add the incoming event into the queue
+    			eventQueue.notifyAll(); //notify any waiting threads
+    		}
+    	}
+    }
+    
+    /**
+     * main event handling loop
+     * watched event queue, and when we have a waiting event, pulls it out of the queue
+     * and log it into the output file
+     * 
+     * Note: Not killing the thread when change from non-block to block
+     */
+    public void run() {
+    	AnalyzerEvent event;
+
+		if (Debug.on) Debug.print(ModuleName,Debug.INFO, "*** Logger running as a thread"+isBlockMode);
+        while(true) {
+        	if (!isActive()) return;	// someone request to stop it
+            synchronized(eventQueue) {
+                event = (AnalyzerEvent) eventQueue.poll();
+            }
+            if(event == null) {
+            	synchronized(eventQueue) {
+            		try {
+                        if(eventQueue.peek() == null)
+                            eventQueue.wait();
+            		} catch (InterruptedException e) {
+            			continue;
+            		}
+            	}
+            	continue; 
+            } else {
+            	logEvent (event);
+        		// temporay not doing anything with newState
+        		// cuz the anaEvent does not have reference to the real object to
+        		// set the state
+            }	// else
+        }	// while true
+    }	// run ()
+    
+	//**************************************************************************
+    //************************** READ ******************************************
+	//**************************************************************************
+
+	
+	/**
+	 * Verify a file is readable
+	 * 
+	 * @param pathDir:					the directory to the file
+	 * @param filename:					the filename
+	 * @param createDirIfNotExisted:	if true: create the file if file doesn't exist
+	 * @return:							the File structure representing the file
+	 */
+	static public File verifyFileToRead(String pathDir, String filename, boolean createDirIfNotExisted){
+		File parentDir = FileUtils.prepareDirToRead(pathDir, createDirIfNotExisted);
+		if (parentDir==null) return null;
+		File logFile = new File(parentDir, filename);
+		
+		if (logFile==null) {
+			if (Debug.on)
+				Debug.print(ModuleName, Debug.WARNING, "Invalid filename "+filename+" when trying to read in dir "+pathDir);
+			return null;
+		}
+		if (!logFile.exists() || !logFile.canRead()) {
+			if (Debug.on)
+				Debug.print(ModuleName, Debug.WARNING, "Cannot read "+logFile.getName());
+			return null;
+		}
+		return logFile;
+	}
+	
+    
+	/**
+	 * @param pathDir
+	 *            must be valid and not null
+	 * @return Called by LogViewerFrame
+	 */
+	static public boolean loadAllLogDescriptorInDirectory(
+			LogDescriptorList ldl, 
+			File pathDir,
+			boolean isParseFirstLastTraceObject,
+			boolean includesubdir) {
+		if ((pathDir == null) || !pathDir.isDirectory() || !pathDir.canRead())
+			return false;
+		getAllLogDescriptor(ldl, pathDir, isParseFirstLastTraceObject, includesubdir);
+		if (ldl.getLogCount() <= 0)
+			return false;
+		return true;
+	}
+	
+	static public void getAllLogDescriptor(
+			LogDescriptorList lds,
+			File pathDir,
+			boolean isParseFirstLastTraceObject,
+			boolean includesubdir) {
+		
+		if ((pathDir == null) || !pathDir.isDirectory() || !pathDir.canRead())	return;
+		for (File f : pathDir.listFiles()) {
+			if (f.isDirectory()) {
+				// if check sub dir, recursively called
+				if (includesubdir) getAllLogDescriptor(lds, f, isParseFirstLastTraceObject, includesubdir);
+			} else {
+				if (f.getName().endsWith(TraceLogger.logFileExtension[TraceLogger.EVENT_DETAIL_LOG_FILE_IDX])) {
+					LogFragmentDescriptor lfd = lds.createNewLogFragmentDescriptor();
+					if (loadLogFileStatus(lfd, f, isParseFirstLastTraceObject))	lds.addFragment(lfd);
+				}	// if trace file
+			} // else (not directory)
+		} // for
+		
+	}
+	
+    
+	/**
+	 * Load the log file (trace/rel file) status and store in the fragment descriptor
+	 * 
+	 * @param lfd:			the log file status will be store in here
+	 * @param logFile:		the log file
+	 * @param isParseFirstLastTraceObject
+	 * @return
+	 */
+	static public boolean loadLogFileStatus(
+			LogFragmentDescriptor lfd,
+			File logFile,
+			boolean isParseFirstLastTraceObject) {
+		if (logFile==null) return false;
+		BufferedReader inputLogFile = lfd.getHeaderFile(logFile);
+		
+		if (inputLogFile == null) {
+			return false;
+		}
+		LogEntry logEntry = lfd.createDefaultLogEntry();
+		if (logEntry == null) {
+			if (Debug.on)
+				Debug.print(Debug.WARNING, "Invalid log file "
+						+ logFile.getPath());
+			return false;
+		}
+		// get info of the first entry
+		if (!TraceLogger.getNextLogEntry(inputLogFile, logEntry,
+				isParseFirstLastTraceObject))
+			return false;
+		lfd.startEntryIndex = logEntry.subIndex;
+		if (lfd.startEntryIndex < 0) return false;
+		if (isParseFirstLastTraceObject)
+			lfd.setFirstEntry(logEntry.getLogEntryObject());
+		
+		// get info of the last entry
+		logEntry = lfd.createDefaultLogEntry();
+		if (!TraceLogger.getLastLogEntry(logFile, logEntry,
+				isParseFirstLastTraceObject))
+			return false;
+		lfd.endEntryIndex = logEntry.subIndex;
+		if (lfd.endEntryIndex < 0) return false;
+		if (isParseFirstLastTraceObject)
+			lfd.setLastEntry(logEntry.getLogEntryObject());
+		lfd.setDescriptorID(getVMIDFromFileName(lfd.fileName));
+		return true;
+	}
+
+	/**
+	 * Parse entries from a log file starting from a certain index
+	 * and stored the processed entries in myLog
+	 * 
+	 * @param logFile:
+	 *            MUST be a valid log file
+	 * @param startEntry:
+	 *            starting entry to read
+	 * @param myLog:
+	 *            contain all the processed entries
+	 * @param lfd:
+	 *            contain the processed entries
+	 * @param maxNumEntryToRead:
+	 *            maximum number of entry to read (-1: no limit)
+	 * 
+	 * If no entry is found/satisfied, return false
+	 * Otherwise return the entries in lfd
+	 */
+	public static boolean parseFile(File logFile, long startEntry,
+			LogProcessor myLog, LogFragmentDescriptor lfd, long maxNumEntryToRead) {
+		try {
+			lfd.endEntryIndex = -1;
+			lfd.startEntryIndex = -1;
+			BufferedReader inputLogFile = lfd.getHeaderFile(logFile);
+			if (startEntry == 0) {
+				if (lfd.headerFile == null) {
+					if (Debug.on)
+						Debug.print(ModuleName, Debug.WARNING,
+								"Error when parsing header file "
+										+ logFile.getName());
+					inputLogFile.close();
+					return false;
+				}
+			}
+			EnhancedAnalyzerEventList enhancedEventList = new EnhancedAnalyzerEventList();
+			String line;
+			for (line = inputLogFile.readLine(); line != null; line = inputLogFile.readLine()) {
+				// get the entry info
+				// LogEntry logEntry = new LogEntry(new PanoplyAnalyzerEvent());
+				LogEntry logEntry = lfd.createDefaultLogEntry();
+				// if (!getLogEntry(line, logEntry, true, myLog.getAnalyzerObjectMap())) {
+				if (!logEntry.parse(line, true, myLog.getAnalyzerObjectMap())){
+					if (Debug.on){
+						Debug.print(ModuleName, Debug.WARNING,
+								"Error at readfile in " + line);
+						System.out.println(ModuleName + "Error at readfile in " + line);
+					}
+					inputLogFile.close();
+					return false;
+				}
+				// only process entry starting from startEntry
+				if (logEntry.subIndex >= startEntry) {
+					if (lfd.startEntryIndex == -1)
+						lfd.startEntryIndex = logEntry.subIndex;
+					myLog.addLogEntry(logEntry, enhancedEventList);
+					lfd.endEntryIndex = logEntry.subIndex;
+					if ((maxNumEntryToRead >= 0)
+							&& (lfd.endEntryIndex - lfd.startEntryIndex > maxNumEntryToRead))
+						break;
+				}
+			}
+			lfd.setUserContent(enhancedEventList);
+			inputLogFile.close();
+			return true;
+		} catch (IOException e) {
+			return false;
+		}
+	}
+
 	
 	/**
 	 * Get next trace entry in the file
@@ -929,26 +1116,7 @@ public class TraceLogger implements Runnable {
 			return false;
 		}
 	}
-	
-	/**
-	 * Get trace entry in a line
-	 * Trace entry includes all info about that trace (trace entry index) and the real traceObject
-	 * @param line: a string containing the trace
-	 * @param traceEntry:	its content will be loaded
-	 * @param parseTraceObject: whether to parse the traceObject
-	 * @return:
-	 * 		true: no error; false otherwise
-	 * 		traceEntry.subIndex == -1 if no entry (blank file)
-	 */
-	/*
-	public static boolean getLogEntry(String line, LogEntry logEntry, boolean parseTraceObject,
-			HashMap<String,AnalyzerObject> analyzerobjmap){
-		logEntry.index = -1;
-		logEntry.subIndex = -1;
-		if (line==null) return true;	// no more entry
-		return logEntry.parse(line, parseTraceObject, analyzerobjmap);
-	}
-	*/
+
 
 	/**
 	 * Find the stack trace corresponds to an event SID from the StackTraceLog file
@@ -1019,55 +1187,6 @@ public class TraceLogger implements Runnable {
 		System.out.println("Look for " + stacklogfile);
 		return findStackTraceBySID(stacklogfile, anaevent.getSelfGeneratedEventID());
 	}
-
-    /**
-     * queueEvent
-     * 
-     * Events are queued to the TraceGenerator queue through this method.
-     */
-    static public void queueEvent(AnalyzerEvent event) {
-    	if (isActive() && !isBlockMode) {
-    		synchronized(eventQueue) {	
-    			eventQueue.offer(event); //add the incoming event into the queue
-    			eventQueue.notifyAll(); //notify any waiting threads
-    		}
-    	}
-    }
-    
-    /**
-     * main event handling loop
-     * watched event queue, and when we have a waiting event, pulls it out of the queue
-     * and log it into the output file
-     * 
-     * Note: Not killing the thread when change from non-block to block
-     */
-    public void run() {
-    	AnalyzerEvent event;
-
-		if (Debug.on) Debug.print(ModuleName,Debug.INFO, "*** Logger running as a thread"+isBlockMode);
-        while(true) {
-        	if (!isActive()) return;	// someone request to stop it
-            synchronized(eventQueue) {
-                event = (AnalyzerEvent) eventQueue.poll();
-            }
-            if(event == null) {
-            	synchronized(eventQueue) {
-            		try {
-                        if(eventQueue.peek() == null)
-                            eventQueue.wait();
-            		} catch (InterruptedException e) {
-            			continue;
-            		}
-            	}
-            	continue; 
-            } else {
-            	logEvent (event);
-        		// temporay not doing anything with newState
-        		// cuz the anaEvent does not have reference to the real object to
-        		// set the state
-            }	// else
-        }	// while true
-    }	// run ()
     
     public synchronized String[] getAllLogFileList() {
 		if (outputDir!=null) {
@@ -1087,18 +1206,6 @@ public class TraceLogger implements Runnable {
 			if (Debug.on) Debug.print(ModuleName,Debug.WARNING, "Need to set logger file name and/or directory");
 			return null;
 		}
-    }
-    
-    /**
-     * @param filename: the file (NOT including the path) 
-     * @return the name in front of the part extension and trace extension
-     * 		For example: id98288838.part3.trace will return id98288838
-     */
-    public static String getOriginalFileNameWithoutExtension(String filename){
-    	if (filename==null) return null;
-    	int index = filename.lastIndexOf(partFileExtension);
-    	if (index<=0) return null;
-    	return filename.substring(0, index);
     }
 	
 	public static void removeFile(String path, String filename, String markerFileName){

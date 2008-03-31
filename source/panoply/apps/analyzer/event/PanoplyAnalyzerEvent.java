@@ -5,7 +5,6 @@
  */
 package panoply.apps.analyzer.event;
 
-import java.io.PrintWriter;
 import panoply.utils.debug.Debug;
 import panoply.event.*;
 import panoply.security.UniqueID;
@@ -15,7 +14,6 @@ import analyzer.event.AnalyzerEventType;
 import analyzer.event.EventParsingException;
 import analyzer.object.AnalyzerObject;
 import analyzer.object.DefaultStatelessAnalyzerObject;
-import analyzer.*;
 import java.util.*;
 
 public class PanoplyAnalyzerEvent extends AnalyzerEvent {

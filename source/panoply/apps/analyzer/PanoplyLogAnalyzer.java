@@ -1,59 +1,20 @@
 package panoply.apps.analyzer;
 
-import java.awt.Cursor;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Vector;
-import javax.swing.JOptionPane;
 import org.omg.uml.behavioralelements.statemachines.EventTemplate;
 import org.omg.uml.behavioralelements.statemachines.Transition;
 import org.omg.uml.foundation.core.Parameter;
 import org.omg.uml.foundation.datatypes.Expression;
 import analyzer.UIComponent;
 import analyzer.event.AnalyzerEvent;
-import analyzer.event.AnalyzerEventMask;
-import analyzer.event.EnhancedAnalyzerEventList;
-import analyzer.log.processor.PossibleProblem;
 import analyzer.protocoldef.ProtocolHelper;
 import analyzer.protocoldef.ProtocolProject;
-import analyzer.protocoldef.XMIImporter;
-import panoply.apps.analyzer.GUI.AnalyzerViewer;
-import panoply.apps.analyzer.GUI.internalframe.EventListInternalFrame;
-import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
-import panoply.apps.analyzer.log.PanoplyLogDescriptorList;
-import panoply.apps.analyzer.log.processor.PanoplyLogProcessor;
-import panoply.apps.analyzer.log.processor.ParseFragmentException;
 
 public class PanoplyLogAnalyzer {
-	PanoplyLogProcessor panoplyLogProcessor;
-	ProtocolProject protocolProject;
-	AnalyzerViewer analyzerViewer;
 	
-	public PanoplyLogAnalyzer(AnalyzerViewer analyzerviewer){
-		panoplyLogProcessor = new PanoplyLogProcessor();
-		protocolProject = null;
-		analyzerViewer = analyzerviewer;
-	}
-	
-	public void setPanoplyLogProcessor(PanoplyLogProcessor panoplylogprocessor){
-		panoplyLogProcessor = panoplylogprocessor;
-	}
-	
-	public PanoplyLogProcessor getPanoplyLogProcessor(){
-		return panoplyLogProcessor;
-	}
-	
-	public Vector<AnalyzerEvent> setProtocolProject(ProtocolProject protocolproject){
-		protocolProject = protocolproject;
-
-		EnhancedAnalyzerEventList enhancedevtlst = panoplyLogProcessor.getAnalyzerEventList();
-		Vector<AnalyzerEvent> evtlst = enhancedevtlst.getEventVector();
-		Vector<AnalyzerEvent> matchedEventList = scanProtocol(evtlst);
-		return matchedEventList;
-	}
-	
-	public ProtocolProject getProtocolProject(){
-		return protocolProject;
+	public PanoplyLogAnalyzer(){
 	}
 	
 	/**
@@ -62,126 +23,35 @@ public class PanoplyLogAnalyzer {
 	 * log/fragment files: read and sort by object/event views.
 	 * @throws ParseFragmentException 
 	 */
-	public void setLogDescriptorList(PanoplyLogDescriptorList desList) 
+	/*
+	public void setLogDescriptorList(Vector<LogDescriptor> ldv) 
 			throws ParseFragmentException {		
 		panoplyLogProcessor = new PanoplyLogProcessor();
-		panoplyLogProcessor.importLog(desList);
+		panoplyLogProcessor.importLog(ldv);
 	}
+	*/
+	/*
+	public PanoplyLogProcessor getPanoplyLogProcessor(){
+		return panoplyLogProcessor;
+	}
+	*/
 	
-	/**
-	 * Scan protocol definitions and match with execution history
-	 * 
-	 */
-	public Vector<AnalyzerEvent> scanProtocol(Vector<AnalyzerEvent> evtlst){
-		System.out.println("------- Start scanning protocol model");
-		
-		Vector<AnalyzerEvent> matchedEventList = new Vector<AnalyzerEvent>();
-		int ignoredEventCount = 0;
-		
-		for (int i=0; i<evtlst.size(); i++){
-			PanoplyAnalyzerEvent anaevent = (PanoplyAnalyzerEvent) evtlst.get(i);
-			Vector<EventTemplate> evttmplst = findClosedMatchEventTemplate(anaevent);
-			if (evttmplst==null) ignoredEventCount++;
-			else{
-				if (evttmplst.size()>1){
-					System.out.println("WARNING: Found multiple matching event template");
-				}
-				Vector<Transition> transitionlst = ProtocolHelper.getTransitionsThatUse(evttmplst);
-				findClosedMatchTransitions(anaevent, transitionlst);
-				anaevent.setMatchedTransitions(transitionlst);
-				if (transitionlst.size()>0) matchedEventList.add(anaevent);
-				if (transitionlst.size()>1) 
-					System.out.println("Ambiguous for analyzer event " + anaevent.getSelfGeneratedEventID());					
-			}
-		}
-			
-		System.out.println("------- End scanning protocol model");
+	/*
+	public Vector<AnalyzerEvent> setProtocolProject(ProtocolProject protocolproject){
+		protocolProject = protocolproject;
+
+		EnhancedAnalyzerEventList enhancedevtlst = panoplyLogProcessor.getAnalyzerEventList();
+		Vector<AnalyzerEvent> evtlst = enhancedevtlst.getEventVector();
+		Vector<AnalyzerEvent> matchedEventList = scanProtocol(evtlst);
 		return matchedEventList;
 	}
+	*/
 	
-	/**
-	 * Filter closed match transition in a candidate transition list
-	 * by looking at causal relationship
-	 * 
-	 * @param anaevent
-	 * @param candidatelst
-	 */
-	public void findClosedMatchTransitions(PanoplyAnalyzerEvent anaevent, Vector<Transition> candidatelst){
-		
+	/*
+	public ProtocolProject getProtocolProject(){
+		return protocolProject;
 	}
-	
-	/**
-	 * Find ALL event template that match an analyzer event
-	 * @param anaevt
-	 * @return
-	 */
-	public Vector<EventTemplate> findAllEventTemplate(PanoplyAnalyzerEvent anaevt){
-		String codeID = anaevt.getCodeID();
-		if (codeID==null) return null;
-		else{
-			Vector<EventTemplate> evttmplst = protocolProject.findEventTemplateByCodeID(codeID);
-			if ((evttmplst==null) || (evttmplst.size()<=0)){
-				System.out.println("Can't find EventTemplate to match code ID " + codeID);
-				return null;
-			}
-			Vector<EventTemplate> candidates = new Vector();
-			for (int i=0; i <evttmplst.size(); i++){
-				EventTemplate evttmp = evttmplst.get(i);
-				if (compareEventParameters(anaevt, evttmp)) candidates.add(evttmp);
-			}
-			return candidates;
-		}
-	}
-	
-	/**
-	 * Find event template that closed match to an analyzer event
-	 * @param anaevt
-	 * @return
-	 */
-	public Vector<EventTemplate> findClosedMatchEventTemplate(PanoplyAnalyzerEvent anaevt){
-		Vector<EventTemplate> candidates = findAllEventTemplate(anaevt);
-		ProtocolHelper.filterParentEventTemplate(candidates);
-		return candidates;
-	}
-	
-	/**
-	 * Compare the parameters of the exec AnalyzerEvent the protocol EventTemplate
-	 * 
-	 * (by comparing the values of the attributes) - Partial Match
-	 * 
-	 * @param anaevent:				event from execution history
-	 * @param eventtemplate:		eventtemplate from the protocol
-	 * @return:				 		true if equal 
-	 */
-	public static boolean compareEventParameters(
-			AnalyzerEvent anaevent, EventTemplate eventtemplate){
-		if ((anaevent == null) || (eventtemplate==null)) return false;
-		UIComponent anaeventcomp = anaevent.getBriefDynamicDataComponent();
-		
-		// extract all the parameters of the event template
-		List<Parameter> maskparamList = eventtemplate.getParameter();
-		
-		Iterator iterator = maskparamList.iterator();
-    	while (iterator.hasNext()) {
-    		Parameter maskparam = (Parameter) iterator.next();
-    		String maskparamname = maskparam.getName();	
-    		
-    		Expression paramvalueexp = maskparam.getDefaultValue(); 
-    		if (paramvalueexp!=null){
-    			String paramvaluestr = paramvalueexp.getBody();
-    			if (paramvaluestr!=null){
-    				paramvaluestr = paramvaluestr.trim();
-    				if (paramvaluestr.length()==0) continue;
-    				
-    				// find the corresponding param in the analyzer event
-    				UIComponent matchedcomponent = anaeventcomp.findSubComponentByLongUIName(maskparamname);
-    				if (matchedcomponent==null) return false;
-    				if (!paramvaluestr.equals(matchedcomponent.getRawValue())) return false;
-    			}
-    		}
-    	}
-    	return true;
-	}
+	*/
 	
 	
 	
@@ -220,6 +90,7 @@ public class PanoplyLogAnalyzer {
 	}
 	*/
 	
+	/*
 	public Vector<AnalyzerEvent> whyNotEvent(AnalyzerEventMask eventmask){
 		eventmask.getMaskDataComponent().print();
 		Vector<Transition> transitionlst = protocolProject.getTransitionList();
@@ -251,4 +122,5 @@ public class PanoplyLogAnalyzer {
 		
 		return matchedEventList;
 	}
+	*/
 }

@@ -3,6 +3,8 @@ package panoply.apps.analyzer.log.io;
 import java.io.File;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.*;
+
+import analyzer.log.io.TraceLogger;
 import panoply.apps.analyzer.PanoplyPreferenceTag;
 import panoply.apps.analyzer.log.PanoplyLogFragmentContent;
 import panoply.apps.analyzer.log.PanoplyLogFragmentDescriptor;
@@ -224,7 +226,7 @@ public class LogCollector extends SphereApp implements Runnable {
 						+ lfs.logFileDes.size() + " log descriptor");
 			}
 			for (int i = 0; i < lfs.logFileDes.size(); i++) {
-				PanoplyLogFragmentDescriptor lfd = lfs.logFileDes.get(i);
+				PanoplyLogFragmentDescriptor lfd = (PanoplyLogFragmentDescriptor) lfs.logFileDes.get(i);
 				lfd.sphereOwner = lfs.ownerSphereID;
 				if (lfd.isTraceFile())
 					processFileStatus(lfd, spherePath, localTraceFileDesMap,
@@ -245,7 +247,7 @@ public class LogCollector extends SphereApp implements Runnable {
 						+ lfs.relFileDes.size() + " rel descriptor");
 			}
 			for (int i = 0; i < lfs.relFileDes.size(); i++) {
-				PanoplyLogFragmentDescriptor lfd = lfs.relFileDes.get(i);
+				PanoplyLogFragmentDescriptor lfd = (PanoplyLogFragmentDescriptor) lfs.relFileDes.get(i);
 				lfd.sphereOwner = lfs.ownerSphereID;
 				if (lfd.isTraceFile())
 					processFileStatus(lfd, spherePath, localTraceFileDesMap,
@@ -271,12 +273,9 @@ public class LogCollector extends SphereApp implements Runnable {
 			PanoplyLogFragmentDescriptor localcopy = localFileDesMap.get(lfd.fileName);
 			if (localcopy == null) {
 				// check if we have this file?
-				localcopy = PanoplyFileLogger.getLogFileStatus(
-						collectedLogDirName, lfd.fileName, false // not
-																	// parsing
-																	// entry
-				);
-				if (localcopy != null) {
+				File logFile = TraceLogger.verifyFileToRead(collectedLogDirName, lfd.fileName, false);
+				localcopy = new PanoplyLogFragmentDescriptor();
+				if (TraceLogger.loadLogFileStatus(localcopy, logFile, false)){
 					localcopy.dirName = collectedLogDirName;
 					localFileDesMap.put(lfd.fileName, localcopy);
 				}

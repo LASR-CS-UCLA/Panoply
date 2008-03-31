@@ -16,16 +16,150 @@ import org.omg.uml.foundation.datatypes.TransitionRelation;
 import org.omg.uml.foundation.datatypes.TransitionRelationEnum;
 import analyzer.event.AnalyzerEvent;
 
-public class ProtocolHelper {     
+public class ProtocolHelper {
+
+    /**
+     * Get possible post-transitions of a transition and store in vector
+     * where each element is a sub-vector represent a possibility outcome.
+     * Each subvector contains all the post-transition (AND relationship)
+     * 
+     * ASSUME: in the protocol, an OR always before an AND.  For example:
+     * a --> (b & c) | (d & e): OK
+     * a --> (b | c) & (d | e): NOT OK, it should be: a --> (b & d) | (b & e) | (c & d) | (c & e)
+     *  
+     * @param transition
+     * @return				: a vector of subvector (OR of all AND)
+     */
+    public static Vector<Vector<Transition>> getHierachyOutTransitionListOf(Transition transition){
+		StateVertex outvertex = transition.getTarget();
+		if (outvertex==null) return null;	// usually outvertex cannot be NULL though
+				
+		Collection<Transition> outtransitionlst = outvertex.getOutgoing();
+		if ((outtransitionlst==null) || (outtransitionlst.size()<=0)) return null;	// no out transition
+		
+		Vector<Vector<Transition>> result = new Vector<Vector<Transition>>();
+		// check if the out relation is an OR
+		if (isOutTransitionRelationAnOR(transition)){	
+			// yes, it is an OR, so go for each branch
+			Iterator<Transition> iter = outtransitionlst.iterator();
+			while (iter.hasNext()){
+				Transition outtransition = iter.next();
+				if (!isFakeTransition(outtransition)){
+					// this out transition is a real transition, so this branch has ONLY one transition
+					Vector<Transition> subbranch = new Vector<Transition>();
+					subbranch.add(outtransition);
+					result.add(subbranch);
+				} else{
+					// this out transition is a fake transition --> so this branch MUST
+					// contains an AND of other transitions
+					if (!isOutTransitionRelationAnAND(outtransition)){
+						System.out.println("Incorrect protocol defition 1: An AND has to follow an OR relation");
+						System.exit(0);
+					}		
+					Vector<Transition> subbranch = verifyNoFakeTransition(getOutTransitionListOf(outtransition));
+					if (subbranch!=null) result.add(subbranch);
+				}
+			}			
+			return result;
+		}
+		
+		// the out relation is not an OR, so it HAS to be an AND (or undefined, which assumed to be AND)
+		if (!isOutTransitionRelationNull(transition) && !isOutTransitionRelationAnAND(transition)){
+			System.out.println("Incorrect protocol defition 2: A transition has to be either AND or OR");
+			System.exit(0);			
+		}
+		Vector<Transition> subbranch = verifyNoFakeTransition(getOutTransitionListOf(transition));
+		if (subbranch!=null) result.add(subbranch);
+		return result;
+    }
+    
+    /**
+     * Get possible pre-transitions of a transition and store in vector
+     * where each element is a sub-vector represent a possibility outcome.
+     * Each subvector contains all the pre-transition (AND relationship)
+     * 
+     * ASSUME: in the protocol, an OR always before an AND.  For example:
+     * (b & c) | (d & e) --> a: OK
+     * (b | c) & (d | e) --> a: NOT OK, it should be: (b & d) | (b & e) | (c & d) | (c & e) --> a 
+     *  
+     * @param transition
+     * @return				: a vector of subvector (OR of all AND)
+     */
+    public static Vector<Vector<Transition>> getHierachyInTransitionListOf(Transition transition){
+		StateVertex invertex = transition.getSource();
+		if (invertex==null) return null;	// usually invertex cannot be NULL though
+				
+		Collection<Transition> intransitionlst = invertex.getIncoming();
+		if ((intransitionlst==null) || (intransitionlst.size()<=0)) return null;	// no out transition
+		
+		Vector<Vector<Transition>> result = new Vector<Vector<Transition>>();
+		// check if the in relation is an OR
+		if (isInTransitionRelationAnOR(transition)){	
+			// yes, it is an OR, so go for each branch
+			Iterator<Transition> iter = intransitionlst.iterator();
+			while (iter.hasNext()){
+				Transition intransition = iter.next();
+				if (!isFakeTransition(intransition)){
+					// this in transition is a real transition, so this branch has ONLY one transition
+					Vector<Transition> subbranch = new Vector<Transition>();
+					subbranch.add(intransition);
+					result.add(subbranch);
+				} else{
+					// this in transition is a fake transition --> so this branch MUST
+					// contains an AND of other transitions
+					if (!isInTransitionRelationAnAND(intransition)){
+						System.out.println("Incorrect protocol defition 1: An AND has to follow an OR relation");
+						System.exit(0);
+					}		
+					Vector<Transition> subbranch = verifyNoFakeTransition(getInTransitionListOf(intransition));
+					if (subbranch!=null) result.add(subbranch);
+				}
+			}			
+			return result;
+		}
+		
+		// the in relation is not an OR, so it HAS to be an AND (or undefined, which assumed to be AND)
+		if (!isInTransitionRelationNull(transition) && !isInTransitionRelationAnAND(transition)){
+			System.out.println("Incorrect protocol defition 2: A transition has to be either AND or OR");
+			System.exit(0);			
+		}
+		Vector<Transition> subbranch = verifyNoFakeTransition(getInTransitionListOf(transition));
+		if (subbranch!=null) result.add(subbranch);
+		return result;
+    }
+    
+    /**
+     * Make sure a transition list contains no fake transition.  If so print out an WARNING
+     * It also convert from a collection to a vector
+     * 
+     * @param transcoll
+     * @return:				the transition list as a new vector
+     */
+    protected static Vector<Transition> verifyNoFakeTransition(Collection<Transition> transcoll){
+    	if ((transcoll==null) || (transcoll.size()<=0)) return null;
+    	Vector<Transition> transvec = new Vector<Transition>();
+    	Iterator<Transition> iter = transcoll.iterator();
+    	while (iter.hasNext()){
+    		Transition trans = iter.next();
+    		if (isFakeTransition(trans)){
+    			System.out.println("WARNING: Contain invalid fake transition " + trans);
+    		} else transvec.add(trans);
+    	}
+    	return transvec;
+    }
+	
+	
     /**
      * Check if this transition is fake.  A transition is fake when it is used
-     * to represent a combination of other transitions (out-transition)
+     * to represent a combination of other transitions.  Usually fake transition
+     * is one that doesn't have neither event template AND subprotocol
      * 
      * @param transition
      * @return
      */
     public static boolean isFakeTransition(Transition transition){
-    	return false;
+    	return ((transition.getEventTemplate()==null) 
+    			&& (transition.getSubprotocol()==null));
     }
     
     /**
@@ -66,6 +200,21 @@ public class ProtocolHelper {
     }
     
     /**
+     * Check if the INPUT transition relation of a transition is NULL
+     * 
+     * @param transition
+     * @return
+     */
+    public static boolean isInTransitionRelationNull(Transition transition){
+    	StateVertex invertex = transition.getSource();
+		if (invertex==null) return true;
+		if (!(invertex instanceof SimpleState)) return true;
+		SimpleState insimplestate = (SimpleState) invertex;		
+
+        return (insimplestate.getInTransitionRelation()==null);
+    }
+    
+    /**
      * Check if the OUTPUT transition relation of a transition is an AND
      * @param transition
      * @return
@@ -81,6 +230,21 @@ public class ProtocolHelper {
     }
     
     /**
+     * Check if the INPUT transition relation of a transition is an AND
+     * @param transition
+     * @return
+     */
+    public static boolean isInTransitionRelationAnAND(Transition transition){
+		StateVertex invertex = transition.getSource();
+		if (invertex==null) return false;
+		if (!(invertex instanceof SimpleState)) return false;
+		SimpleState insimplestate = (SimpleState) invertex;		
+
+        TransitionRelation inrelation = insimplestate.getInTransitionRelation();
+		return isANDTransitionRelation(inrelation);    	
+    }
+    
+    /**
      * Check if the OUTPUT transition relation of a transition is an OR
      * 
      * @param transition
@@ -92,14 +256,28 @@ public class ProtocolHelper {
 		if (!(outvertex instanceof SimpleState)) return false;
 		SimpleState outsimplestate = (SimpleState) outvertex;		
 
-		// printStateVertex(outsimplestate);
         TransitionRelation outrelation = outsimplestate.getOutTransitionRelation();
 		return isORTransitionRelation(outrelation);    	
     }
     
     /**
+     * Check if the INPUT transition relation of a transition is an OR
+     * 
+     * @param transition
+     * @return
+     */
+    public static boolean isInTransitionRelationAnOR(Transition transition){
+		StateVertex invertex = transition.getSource();
+		if (invertex==null) return false;
+		if (!(invertex instanceof SimpleState)) return false;
+		SimpleState insimplestate = (SimpleState) invertex;		
+
+        TransitionRelation inrelation = insimplestate.getInTransitionRelation();
+		return isORTransitionRelation(inrelation);    	
+    }
+    
+    /**
      * Get the out (post) transitions of a transition
-     * Usually use for AND relation
      * 
      * @param transition
      * @return
@@ -111,6 +289,21 @@ public class ProtocolHelper {
 		Collection<Transition> outtransitionlst = outvertex.getOutgoing();
 		if ((outtransitionlst==null) || (outtransitionlst.size()<=0)) return null;
 		return outtransitionlst;
+    }
+    
+    /**
+     * Get the in (pre) transitions of a transition
+     * 
+     * @param transition
+     * @return
+     */
+    public static Collection<Transition> getInTransitionListOf(Transition transition){
+    	StateVertex invertex = transition.getSource();
+		if (invertex==null) return null;		
+				
+		Collection<Transition> intransitionlst = invertex.getIncoming();
+		if ((intransitionlst==null) || (intransitionlst.size()<=0)) return null;
+		return intransitionlst;
     }
     
     /**
@@ -192,48 +385,76 @@ public class ProtocolHelper {
     }
     
     /**
+     * Find all super transition that share the same event template with a transition recursively
+     * and add to the list
+     * 
+     * @param transition:		the transition
+     * @param translst:			the result list
+     */
+    public static void findSuperTransitionsThatShareEventTemplateWith(Transition transition, Vector<Transition> translst){
+    	if (transition==null) return;
+    	Collection superlst = transition.getSuperprotocol();
+    	if (superlst.size()<=0) return;
+    	Iterator<Transition> iter = superlst.iterator();
+    	while (iter.hasNext()){
+    		Transition supertrans = iter.next();
+    		if (supertrans.getEventTemplate()==null){
+    			// found a super transition sharing the same event template, now make sure it's not added yet
+    			if (!translst.contains(supertrans)){
+    				// not added yet, so add in, and recursively
+    				translst.add(supertrans);
+    				findSuperTransitionsThatShareEventTemplateWith(supertrans, translst);
+    			}
+    		}
+    	}
+    }
+    
+    /**
      * Get all transitions that use the event template 
-     * @param evttmplst
-     * @return
+     * @param evttmplst:	OK to be empty, but can NOT be null
+     * @return:				the tranistion list (empty list is returned if none is found)
      */
     public static Vector<Transition> getTransitionsThatUse(Vector<EventTemplate> evttmplst){
     	Vector<Transition> translst = new Vector();
     	for (int i=0; i<evttmplst.size(); i++){
     		Collection coll = evttmplst.get(i).getTransition();
-    		if (coll!=null) translst.addAll(coll);
-    	}
-    	
-    	boolean found;
-    	do{
-    		found = false;
-    		for (int i=0; i<translst.size(); i++){
-    			// Collection supertranslst = translst.get(i).getS
+    		if (coll.size()<=0){
+    			System.out.println("Found an event template unused by any transition " + evttmplst.get(i).getRefid());
+    			continue;
     		}
-    	} while (found);
+    		Iterator<Transition> iter = coll.iterator();
+    		while (iter.hasNext()){
+    			Transition transition = iter.next();
+    			if (!translst.contains(transition)){
+    				translst.add(transition);
+    				findSuperTransitionsThatShareEventTemplateWith(transition, translst);
+    			}
+    		}
+    	}
     	return translst;
     }
 
-    /*
-    public static boolean triggerDaeContain(Transition transition, PlainParameterList paramlst){
-    	if (transition==null) return false;
-    	EventTemplate evttmp = getDirectEventTemplate(transition);
-    	return contain(evttmp, paramlst);
-    }
-    */
-
-    public static void filterParentEventTemplate(Vector<EventTemplate> evtlst){
-    	if (evtlst==null) return;
-    	for (int i=0; i<evtlst.size()-1; i++){
+    /**
+     * Remove all parent event templates (essentially only keep the children) from a list
+     * @param evtlst
+     */
+    public static Vector<EventTemplate> filterOutParentEventTemplate(Vector<EventTemplate> evtlst){
+    	if (evtlst==null) return null;
+    	Vector<EventTemplate> filteredList = new Vector<EventTemplate>();
+    	
+    	for (int i=0; i<evtlst.size(); i++){
     		EventTemplate evttmp = evtlst.get(i);
-    		for (int j=i+1; j<evtlst.size(); j++){
-    			if (evttmp==evtlst.get(j).getBaseTemplate()){
-    				// evttmp is a parent
-    				evtlst.remove(evttmp);
-    				i--;
-    				break;    				
+    		boolean isaparent = false;
+    		// now check if the evttmp is a parent?
+    		for (int j=0; j<evtlst.size(); j++){
+    			if (evttmp==evtlst.get(j).getBaseTemplate()){	// it is a parent?
+    				isaparent = true;
+    				break;
     			}
     		}
-    	}    	
+    		if (!isaparent) filteredList.add(evttmp);
+    	}
+    	return filteredList;    	
     }
 
     /**

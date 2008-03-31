@@ -111,8 +111,8 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	public UIComponent getBriefDynamicDataComponent(){
 		UIComponent comp = new UIComponent(UI_ID_ANA_EVENT);
 		if (codeID!=null) comp.addSubComponent(new UIComponent(UI_ID_CODE_ID, codeID));
-		if (hasMatchedTransition()) comp.addSubComponent(
-				new UIComponent(UI_ID_TRANS_ID, getMatchedTransitionRefids()));
+		if (hasCausalMatchedTransition()) comp.addSubComponent(
+				new UIComponent(UI_ID_TRANS_ID, getCausalMatchedTransitionRefids()));
 		if (hasMatchedEventTemplate()) 
 			comp.addSubComponent(
 				new UIComponent(EventTemplateHelper.UI_ID_EVENT_TEMPLATE_ID, 
@@ -165,8 +165,8 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		UIComponent comp = new UIComponent(UI_ID_ANA_EVENT);
 
 		if (codeID!=null) comp.addSubComponent(new UIComponent(UI_ID_CODE_ID, codeID));
-		if (hasMatchedTransition()) comp.addSubComponent(
-				new UIComponent(UI_ID_TRANS_ID, getMatchedTransitionRefids()));
+		if (hasCausalMatchedTransition()) comp.addSubComponent(
+				new UIComponent(UI_ID_TRANS_ID, getCausalMatchedTransitionRefids()));
 		if (hasMatchedEventTemplate()) 
 			comp.addSubComponent(
 				new UIComponent(EventTemplateHelper.UI_ID_EVENT_TEMPLATE_ID, 
@@ -212,10 +212,10 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		throws InstantiationException, IllegalAccessException{
 		UIComponent comp = new UIComponent(UI_ID_ANA_EVENT);
 
-		comp.addSubComponent(new UIComponent(UI_ID_CODE_ID, labelclass, valueclass));
 		comp.addSubComponent(new UIComponent(UI_ID_TRANS_ID, labelclass, valueclass));
 		comp.addSubComponent(new UIComponent(EventTemplateHelper.UI_ID_EVENT_TEMPLATE_ID, 
-									labelclass, valueclass));	
+									labelclass, valueclass));
+		comp.addSubComponent(new UIComponent(UI_ID_CODE_ID, labelclass, valueclass));	
 		comp.addSubComponent(new UIComponent(UI_ID_TIMESTAMP, labelclass, valueclass));
 		comp.addSubComponent(new UIComponent(UI_ID_ANA_EVT_TYPE, labelclass, valueclass));
 		comp.addSubComponent(new UIComponent(UI_ID_STATUS, labelclass, valueclass));
@@ -536,12 +536,15 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	protected int preCondLength = -1;					// length to the furthest precondition
 	protected int postCondLength = -1;					// length to the furthest postcondition
     LogFragmentDescriptor logFragmentDescriptor = null;	// which file fragment contains this event?	
-    // Object matchedDefinitionEvent = null;				// link to the corresponding event in the protocol definition
-    Vector<Transition> matchedTransitions = new Vector<Transition>();
-    Vector<EventTemplate> matchedEventTemplates = new Vector<EventTemplate>();
     int distanceToGoal = UNREACHABLE_DISTANCE;
     
     public static final int UNREACHABLE_DISTANCE = 99999999;
+    
+    // attribute links to the protocol
+    Vector<EventTemplate> matchedEventTemplates = new Vector<EventTemplate>();
+    Vector<Transition> paramMatchedTransitions = new Vector<Transition>();
+    Vector<Transition> causalMatchedTransitions = new Vector<Transition>();
+    Vector<Transition> closedMatchedTransitions = new Vector<Transition>();
     	
     // End of attributes used during the analyzing process 
     // ********************************************************************
@@ -603,7 +606,9 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	    removalObjectStateLayerFlag = false;
 	    logFragmentDescriptor = null;	// which file fragment contains this event?
 	    // matchedDefinitionEvent = null;
-	    matchedTransitions.removeAllElements();
+	    paramMatchedTransitions.removeAllElements();
+	    causalMatchedTransitions.removeAllElements();
+	    closedMatchedTransitions.removeAllElements();
 	    matchedEventTemplates.removeAllElements();
 	    hierachyDirectPreCondEventWrapperList = null;
 	    hierachyDirectPostCondEventWrapperList = null;
@@ -1038,16 +1043,34 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 		return true;
 	}
 	
-	public Vector<Transition> getMatchedTransitions(){
-		return matchedTransitions;
+	public Vector<Transition> getParamMatchedTransitions(){
+		return paramMatchedTransitions;
 	}
 	
-	public String getMatchedTransitionRefids(){
-		if (matchedTransitions.size()<=0) return null;
-		StringBuffer sb = new StringBuffer(matchedTransitions.get(0).getRefid());
-		for (int i=1; i<matchedTransitions.size(); i++){
+	public Vector<Transition> getCausalMatchedTransitions(){
+		return causalMatchedTransitions;
+	}
+	
+	public Vector<Transition> getClosedMatchedTransitions(){
+		return closedMatchedTransitions;
+	}
+	
+	public String getCausalMatchedTransitionRefids(){
+		if (causalMatchedTransitions.size()<=0) return null;
+		StringBuffer sb = new StringBuffer(causalMatchedTransitions.get(0).getRefid());
+		for (int i=1; i<causalMatchedTransitions.size(); i++){
 			sb.append(";");
-			sb.append(matchedTransitions.get(i).getRefid());
+			sb.append(causalMatchedTransitions.get(i).getRefid());
+		}
+		return sb.toString();
+	}
+	
+	public String getClosedMatchedTransitionRefids(){
+		if (closedMatchedTransitions.size()<=0) return null;
+		StringBuffer sb = new StringBuffer(closedMatchedTransitions.get(0).getRefid());
+		for (int i=1; i<closedMatchedTransitions.size(); i++){
+			sb.append(";");
+			sb.append(closedMatchedTransitions.get(i).getRefid());
 		}
 		return sb.toString();
 	}
@@ -1065,16 +1088,40 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	/**
 	 * @param lst: the list, can NOT be NULL
 	 */
-	public void setMatchedTransitions(Vector<Transition> lst){
-		matchedTransitions = lst;
+	public void setParamMatchedTransitions(Vector<Transition> lst){
+		paramMatchedTransitions = lst;
 	}
 	
+	/**
+	 * @param lst: the list, can NOT be NULL
+	 */
+	public void setCausalMatchedTransitions(Vector<Transition> lst){
+		causalMatchedTransitions = lst;
+	}
+	
+	/**
+	 * @param lst: the list, can NOT be NULL
+	 */
+	public void setClosedMatchedTransitions(Vector<Transition> lst){
+		closedMatchedTransitions = lst;
+	}
+	
+	/*
 	public void addMatchedTransition(Transition trans){
 		matchedTransitions.add(trans);
 	}
+	*/
 	
-	public boolean hasMatchedTransition(){
-		return (matchedTransitions.size()>0);
+	public boolean hasParamMatchedTransition(){
+		return (paramMatchedTransitions.size()>0);
+	}
+	
+	public boolean hasCausalMatchedTransition(){
+		return (causalMatchedTransitions.size()>0);
+	}
+	
+	public boolean hasClosedMatchedTransition(){
+		return (closedMatchedTransitions.size()>0);
 	}
 	
 	public Vector<EventTemplate> getMatchedEventTemplates(){
