@@ -5416,6 +5416,17 @@ public class PolicyEngine
         QueryResult qrclause = queryResult("",qclause);
         if(qrclause.count <= 0)
             return -1;
+        if(qrclause.count > 1)
+        {
+            long maxRef = 0;
+            for(int i=0;i<qrclause.count;i++)
+            {
+                long qref = Long.parseLong(qrclause.result[i].get("REFERENCEgetClauseRef").toString());
+                if(qref > maxRef)
+                    maxRef = qref;
+            }
+            return maxRef;
+        }
         return Long.parseLong(qrclause.result[0].get("REFERENCEgetClauseRef").toString());
     }
     
