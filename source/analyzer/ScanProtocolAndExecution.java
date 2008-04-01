@@ -220,9 +220,10 @@ public class ScanProtocolAndExecution {
 			if (verifyPostCausal(anaevt, possibility)) matchCount++;
 		}
 		if (matchCount>1){
+			// ok to satisfy more than 1 possibility though (for post)
 			System.out.println("WARNING: the post conditions satisfy more than 1 possibility, anaevt=" 
 					+ anaevt.getSelfGeneratedEventID() + " - trans="
-					+ trans.getRefid());
+					+ trans.getRefid() + " OK for post");
 		}
 		return (matchCount>0);
 	}
