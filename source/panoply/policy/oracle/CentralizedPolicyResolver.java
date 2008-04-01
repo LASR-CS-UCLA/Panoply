@@ -239,7 +239,7 @@ public class CentralizedPolicyResolver
             if(addr)
             {
                 long addRef = peng.getClauseRef(addStmt);
-                if(!shared) policyMap.put(addRef,localName);
+                if(!shared && !policyMap.containsKey(addRef)) policyMap.put(addRef,localName);
             }
         }
     }
