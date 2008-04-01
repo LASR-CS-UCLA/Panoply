@@ -38,7 +38,6 @@
 package panoply.apps.analyzer.log;
 
 import java.util.*;
-import analyzer.*;
 import analyzer.event.*;
 import analyzer.log.AnalyzerEventParameter;
 import analyzer.log.io.TraceLogger;

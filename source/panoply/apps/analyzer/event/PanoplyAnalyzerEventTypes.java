@@ -1,6 +1,5 @@
 package panoply.apps.analyzer.event;
 
-import analyzer.*;
 import analyzer.event.*;
 import analyzer.object.DefaultStatelessAnalyzerObject;
 
@@ -10,6 +9,10 @@ import analyzer.object.DefaultStatelessAnalyzerObject;
  * Various static predefined AnalyzerEventType for Panoply
  */
 public class PanoplyAnalyzerEventTypes extends AnalyzerEventType implements AnalyzerEventInterface {
+	/**
+	 * 
+	 */
+	private static final long serialVersionUID = -447321804187615171L;
 	// AnalyzerEventType eventType = null;
 	public static final String PANOPLY_EVENT_TYPE_STR = "panoplyevent";
 	public static final String PANOPLY_POLICY_EVENT_TYPE_STR = "policyevent";
