@@ -63,16 +63,6 @@ public class AnalyzerEventMask implements Serializable{
 		includePostCond = OPTION_NOT_CARE;	// default
 	}
 	
-	/*
-	public int[] getComponentIndices(){
-		return componentIndices;
-	}
-	
-	public String[] getComponentValues(){
-		return componentValues;
-	}
-	*/
-	
 	public void setToMatchAll(){
 		// componentIndices = null;
 		// componentValues = null;
@@ -250,18 +240,4 @@ public class AnalyzerEventMask implements Serializable{
 	public void setIncludePostCond(int newstatus){
 		includePostCond = newstatus;
 	}
-	
-	/*
-	public void setMask(int[] compidxs, String[] compvals){
-		componentIndices = compidxs;
-		componentValues = compvals;
-	}
-	
-	public void setMask(Vector<ComponentIndices> compindices){
-		subMatchEvent = new AnalyzerEvent();
-		subMatchEvent.addDynamicComponents(compindices);
-		// System.out.println(compindices);
-		System.out.println(subMatchEvent.toLogString());
-	}
-	*/
 }

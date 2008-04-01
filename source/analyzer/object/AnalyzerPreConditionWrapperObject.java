@@ -2,13 +2,10 @@ package analyzer.object;
 
 import java.util.*;
 
-import javax.swing.JTextField;
-
 import analyzer.LogUIComponent;
 import analyzer.UIComponent;
 import analyzer.event.AnalyzerEvent;
 import analyzer.event.EventParsingException;
-import analyzer.utils.ComponentIndices;
 
 /**
  * @author Nam Nguyen
@@ -87,26 +84,6 @@ public class AnalyzerPreConditionWrapperObject extends AnalyzerConditionWrapperO
 		}
 		
 		anaevent.setHierachyDirectPreCondEventWrapperList(hierachyCondLst);
-	}
-	*/
-	
-	/*
-	public static Vector<ComponentIndices> getComponentIndices(Class guiclass) 
-			throws InstantiationException, IllegalAccessException{
-		Vector<ComponentIndices> comps = new Vector<ComponentIndices>(3);
-		ComponentIndices comp = new ComponentIndices(COND_OBJ_ID_COMPONENT_IDX);
-		comp.setValue(new Object[]{COND_OBJ_ID_COMPONENT_NAME, guiclass.newInstance()});
-		comps.add(comp);
-		
-		comp = new ComponentIndices(COND_OBJ_TYPE_COMPONENT_IDX);
-		comp.setValue(new Object[]{COND_OBJ_TYPE_COMPONENT_NAME, guiclass.newInstance()});
-		comps.add(comp);
-		
-		comp = new ComponentIndices(COND_OBJ_STATE_COMPONENT_IDX);
-		comp.setValue(AnalyzerObjectState.getComponentIndices(guiclass));
-		comps.add(comp);
-		
-		return comps;
 	}
 	*/
 	
@@ -212,40 +189,4 @@ public class AnalyzerPreConditionWrapperObject extends AnalyzerConditionWrapperO
 		}
 		throw new EventParsingException(EventParsingException.CLOSE_TAG_EXPECT); 
 	}
-	
-	/*
-	public static AnalyzerPreConditionWrapperObject getPreConditionObjectFromComponentIndices(
-			Vector<ComponentIndices> compindices){
-		String objid = null;
-		String objtyp = null;
-		AnalyzerObjectState objstate = null;
-		for (int i=0; i<compindices.size(); i++){
-			ComponentIndices comp = compindices.get(i);
-			switch (comp.getIndex()){
-			case COND_OBJ_ID_COMPONENT_IDX:
-				Object[] pairvalues = (Object[]) comp.getValue(); 
-				if (pairvalues[1] instanceof JTextField){
-					objid = ((JTextField) pairvalues[1]).getText();
-					if ((objid!=null) && objid.isEmpty()) objid = null;
-				}
-				break;
-			case COND_OBJ_TYPE_COMPONENT_IDX:
-				pairvalues = (Object[]) comp.getValue(); 
-				if (pairvalues[1] instanceof JTextField){
-					objtyp = ((JTextField) pairvalues[1]).getText();
-					if ((objtyp!=null) && objtyp.isEmpty()) objtyp = null;
-				}
-				break;
-			case COND_OBJ_STATE_COMPONENT_IDX: 
-				objstate = AnalyzerObjectState.createObjectStateFromComponentIndices(
-						(Vector<ComponentIndices>) comp.getValue());
-				break;
-			}
-		}	// for
-		
-		if ((objid==null) && (objtyp==null) && (objstate==null)) return null;		
-		return  new AnalyzerPreConditionWrapperObject(
-				new DefaultStatelessAnalyzerObject(objid, AnalyzerObjectType.parseObjectType(objtyp)), objstate);		
-	}
-	*/
 }

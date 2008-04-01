@@ -2,13 +2,10 @@ package analyzer.object;
 
 import java.io.*;
 import java.util.StringTokenizer;
-import java.util.Vector;
-import javax.swing.JTextField;
 
 import analyzer.LogUIComponent;
 import analyzer.UIComponent;
 import analyzer.event.*;
-import analyzer.utils.ComponentIndices;
 
 /**
  * @author Nam Nguyen
@@ -155,90 +152,6 @@ public class AnalyzerObjectState implements Serializable, Cloneable {
 			return null;
 		}		
 	}
-	
-	/*
-	public Vector<ComponentIndices> getComponentIndices(){
-		Vector<ComponentIndices> comps = new Vector<ComponentIndices>(2);
-		ComponentIndices comp = new ComponentIndices(SID_COMPONENT_IDX);
-		comp.setValue(new String[]{SID_COMPONENT_NAME, getSelfGenEventID()});
-		comps.add(comp);
-		
-		comp = new ComponentIndices(LOG_FILE_LOC_COMPONENT_IDX);
-		comp.setValue(new String[]{LOG_FILE_LOC_COMPONENT_NAME, getLogFileLocation()});
-		comps.add(comp);
-		
-		comp = new ComponentIndices(BRANCH_VERSION_COMPONENT_IDX);
-		comp.setValue(new String[]{BRANCH_VERSION_COMPONENT_NAME, getBranchVersion()});
-		comps.add(comp);
-		
-		return comps;
-	}
-	*/
-	
-	/*
-	public static Vector<ComponentIndices> getComponentIndices(Class guiclass) 
-		throws InstantiationException, IllegalAccessException{
-		
-		Vector<ComponentIndices> comps = new Vector<ComponentIndices>(2);
-		ComponentIndices comp = new ComponentIndices(SID_COMPONENT_IDX);
-		comp.setValue(new Object[]{SID_COMPONENT_NAME, guiclass.newInstance()});
-		comps.add(comp);
-		
-		comp = new ComponentIndices(LOG_FILE_LOC_COMPONENT_IDX);
-		comp.setValue(new Object[]{LOG_FILE_LOC_COMPONENT_NAME, guiclass.newInstance()});
-		comps.add(comp);
-		
-		comp = new ComponentIndices(BRANCH_VERSION_COMPONENT_IDX);
-		comp.setValue(new Object[]{BRANCH_VERSION_COMPONENT_NAME, guiclass.newInstance()});
-		comps.add(comp);
-		
-		return comps;
-	}
-	*/
-	
-	/**
-	 * Create the object state from the component indices
-	 * Usually used to recreate the object state when the user enter the 
-	 * values from the GUI
-	 * 
-	 * @param compindices:	contains the values of the object state (from the GUI)
-	 * @return:				the object state represents the values indicated in the component indices
-	 */
-	/*
-	public static AnalyzerObjectState createObjectStateFromComponentIndices(
-			Vector<ComponentIndices> compindices){
-		String sid = null;
-		String logfileloc = null;
-		String branchversion = null;
-		for (int i=0; i<compindices.size(); i++){
-			ComponentIndices comp = compindices.get(i);
-			Object[] pairvalues = (Object[]) comp.getValue(); 
-			switch (comp.getIndex()){
-			case SID_COMPONENT_IDX:
-				if (pairvalues[1] instanceof JTextField){
-					sid = ((JTextField) pairvalues[1]).getText();
-					if ((sid!=null) && (sid.isEmpty())) sid = null;
-				}
-				break;
-			case LOG_FILE_LOC_COMPONENT_IDX:
-				if (pairvalues[1] instanceof JTextField){
-					logfileloc = ((JTextField) pairvalues[1]).getText();
-					if ((logfileloc!=null) && (logfileloc.isEmpty())) logfileloc = null;
-				}
-				break;
-			case BRANCH_VERSION_COMPONENT_IDX:
-				if (pairvalues[1] instanceof JTextField){
-					branchversion = ((JTextField) pairvalues[1]).getText();
-					if ((logfileloc!=null) && (logfileloc.isEmpty())) logfileloc = null;
-				}
-				break;
-			}
-		}	// for
-		
-		if ((sid==null) && (logfileloc==null) && (branchversion==null)) return null;
-		return new AnalyzerObjectState(sid, logfileloc, branchversion);		
-	}
-	*/
 	
 	/**
 	 * Check if the values in this object state match the state2

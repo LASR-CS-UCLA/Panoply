@@ -1,14 +1,10 @@
 package analyzer.object;
 
-import java.io.*;
 import java.util.*;
-import javax.swing.*;
 
 import analyzer.LogUIComponent;
 import analyzer.UIComponent;
 import analyzer.event.AnalyzerEvent;
-import analyzer.event.EventParsingException;
-import analyzer.utils.ComponentIndices;
 
 /**
  * @author Nam Nguyen
@@ -516,59 +512,4 @@ public abstract class AnalyzerConditionWrapperObject implements AnalyzerObject{
 		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
 		return sb.toString();
 	}
-	
-	/*
-	public Vector<ComponentIndices> getComponentIndices(){
-		Vector<ComponentIndices> comps = new Vector<ComponentIndices>(3);
-		ComponentIndices comp = new ComponentIndices(COND_OBJ_ID_COMPONENT_IDX);
-		comp.setValue(new String[]{COND_OBJ_ID_COMPONENT_NAME, getAnalyzerObjectID()});
-		comps.add(comp);
-		
-		comp = new ComponentIndices(COND_OBJ_TYPE_COMPONENT_IDX);
-		comp.setValue(new String[]{COND_OBJ_TYPE_COMPONENT_NAME, getAnalyzerObjectType().toString()});
-		comps.add(comp);
-		
-		if (getAnalyzerObjectState()!=null){
-			comp = new ComponentIndices(COND_OBJ_STATE_COMPONENT_IDX);
-			comp.setValue(getAnalyzerObjectState().getComponentIndices());
-			comps.add(comp);
-		}
-		
-		return comps;
-	}
-	*/
-	
-	/*
-	public String toLogString() {
-		StringBuilder sb = new StringBuilder(AnalyzerEvent.PRE_COND_TYPE_TAG);
-		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
-		if (conditionObject==null) sb.append("unknown");
-		else sb.append(conditionObject.getAnalyzerObjectType());
-		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
-		
-		sb.append(AnalyzerEvent.PRE_COND_UID_TAG);
-		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
-		if (conditionObject==null) sb.append("unknown");
-		else sb.append(conditionObject.getAnalyzerObjectID());
-		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
-		
-		if (conditionState!=null) {
-			sb.append(AnalyzerEvent.STATE_OPEN_TAG);
-			sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
-			sb.append(conditionState.toLogString());
-		}
-		
-		if (lowerLevelConditionList.size()>0){
-			for (int i=0; i<lowerLevelConditionList.size(); i++){
-				sb.append(AnalyzerEvent.PRE_COND_TAG);
-				sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
-				sb.append(lowerLevelConditionList.get(i).toLogString());	// this thing must end with EVENT_SEPERATOR_TOKEN
-			}
-		}
-		
-		sb.append(AnalyzerEvent.PRE_COND_CLOSE_TAG);
-		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
-		return sb.toString();
-	}
-	*/
 }

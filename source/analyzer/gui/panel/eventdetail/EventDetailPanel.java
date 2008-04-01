@@ -168,44 +168,4 @@ public class EventDetailPanel extends JPanel{
 			setComponentEditable(uiComponent.getSubComponent(i), flag);
     	}		
 	}
-	
-	/*
-	public int[] getEventComponentIndices(){
-		return eventComponentIndices;
-	}
-	
-	public String[] getEventComponentValues(){
-		String[] result = new String[eventComponentIndices.length];
-		for (int i=0; i<eventComponentIndices.length; i++){
-			result[i] = eventFields[i].getText();
-		}
-		return result;
-	}
-	
-	public void setEventComponentValue(int componentidx, String value){
-		for (int i=0; i<eventComponentIndices.length; i++){
-			if (eventComponentIndices[i]==componentidx){
-				eventFields[i].setText(value);
-				return;
-			}
-		}
-	}	
-	
-	public void resetEventDetail(){
-		for (int i=0; i<eventFields.length; i++){
-			eventFields[i].setText("");
-		}
-	}
-	
-	public void removeDynamic(){
-		for (int i=0; i<dynLabels.size(); i++){
-			remove(dynLabels.get(i));
-		}
-		for (int i=0; i<dynFields.size(); i++){
-			remove(dynFields.get(i));
-		}
-		dynLabels.removeAllElements();
-		dynFields.removeAllElements();
-	}
-	*/
 }
