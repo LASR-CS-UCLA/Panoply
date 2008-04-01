@@ -635,9 +635,11 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 					int dbidx = getDatabaseIndex(rawDB.databaseName);
 					if (dbidx>=0)
 						PanoplyLogger.logPanoplyObjectCreated(
+								ProtocolID.P_DB_CREATE_RELOAD,
 								dbList.get(dbidx),	// createdObject
 								this, 				// creatorObject
-								event				// conditionEvent
+								event,				// conditionEvent
+								null
 								);
 				}
 			}

@@ -385,6 +385,57 @@ public class ProtocolHelper {
     }
     
     /**
+     * Get ALL transitions (including super/sub) that use/share the event template 
+     * @param evttmplst:	OK to be empty, but can NOT be null
+     * @return:				the tranistion list (empty list is returned if none is found)
+     */
+    public static Vector<Transition> getTransitionsThatUse(Vector<EventTemplate> evttmplst){
+    	Vector<Transition> translst = new Vector();
+    	for (int i=0; i<evttmplst.size(); i++){
+    		Collection coll = evttmplst.get(i).getTransition();
+    		if (coll.size()<=0){
+    			System.out.println("Found an event template unused by any transition " + evttmplst.get(i).getRefid());
+    			continue;
+    		}
+    		Iterator<Transition> iter = coll.iterator();
+    		while (iter.hasNext()){
+    			Transition transition = iter.next();
+    			if (!translst.contains(transition)){
+    				translst.add(transition);
+    				findSuperTransitionsThatShareEventTemplateWith(transition, translst);
+    			}
+    		}
+    	}
+    	return translst;
+    }
+    
+    /**
+     * Test if transition1 is a sub transition of transition 2 (traverse the whole hierarchy)
+     * 
+     * @param trans1
+     * @param trans2
+     * @return
+     */
+    public static boolean isSubTransitionOf(Transition trans1, Transition trans2){
+    	while (trans2!=null){
+    		trans2 = trans2.getSubprotocol();
+    		if (trans1==trans2) return true;
+    	}
+    	return false;
+    }
+    
+    /**
+     * Test if transition1 is a super transition of transition 2 (traverse the whole hierarchy)
+     * 
+     * @param trans1
+     * @param trans2
+     * @return
+     */
+    public static boolean isSuperTransitionOf(Transition trans1, Transition trans2){
+    	return isSubTransitionOf(trans2, trans1);
+    }
+    
+    /**
      * Find all super transition that share the same event template with a transition recursively
      * and add to the list
      * 
@@ -407,31 +458,6 @@ public class ProtocolHelper {
     			}
     		}
     	}
-    }
-    
-    /**
-     * Get all transitions that use the event template 
-     * @param evttmplst:	OK to be empty, but can NOT be null
-     * @return:				the tranistion list (empty list is returned if none is found)
-     */
-    public static Vector<Transition> getTransitionsThatUse(Vector<EventTemplate> evttmplst){
-    	Vector<Transition> translst = new Vector();
-    	for (int i=0; i<evttmplst.size(); i++){
-    		Collection coll = evttmplst.get(i).getTransition();
-    		if (coll.size()<=0){
-    			System.out.println("Found an event template unused by any transition " + evttmplst.get(i).getRefid());
-    			continue;
-    		}
-    		Iterator<Transition> iter = coll.iterator();
-    		while (iter.hasNext()){
-    			Transition transition = iter.next();
-    			if (!translst.contains(transition)){
-    				translst.add(transition);
-    				findSuperTransitionsThatShareEventTemplateWith(transition, translst);
-    			}
-    		}
-    	}
-    	return translst;
     }
 
     /**

@@ -44,7 +44,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 
 	// Component IDs for an event
 	public final static LogUIComponent UI_ID_ANA_EVENT = new LogUIComponent(null, null);
-	public final static LogUIComponent UI_ID_CODE_ID = new LogUIComponent("pid", null, "Code ID");
+	public final static LogUIComponent UI_ID_CODE_ID = new LogUIComponent("cid", null, "Code ID");
 	public final static LogUIComponent UI_ID_TIMESTAMP = new LogUIComponent("ets", "Timestamp");	
 	public final static LogUIComponent UI_ID_ANA_EVT_TYPE = new LogUIComponent("aet", "Analyzer Event Type");	
 	public final static LogUIComponent UI_ID_STATUS = new LogUIComponent("estat", "Status");	

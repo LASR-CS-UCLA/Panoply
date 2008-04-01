@@ -146,7 +146,9 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 											//launch new SmartPartyLocationApp at each relevant location
 											ApplicationLaunchEvent applaunchevent = new ApplicationLaunchEvent("panoply.apps.smartparty.SmartPartyLocationApplication");
 											if (PanoplyLogger.on)
-												PanoplyLogger.logPanoplyObjectCreated(applaunchevent, this, evt);
+												PanoplyLogger.logPanoplyObjectCreated(
+														ProtocolID.P_COMPONENT_START_CREATE_BY_SPMA2, 
+														applaunchevent, this, evt, null);
 											DirectedEvent de = new DirectedEvent(applaunchevent,new SphereID[] {relations[1][j].getSphereid()});
 											sendMyEvent(de);
 										}
@@ -240,7 +242,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 						ApplicationLaunchEvent applaunchevent = new ApplicationLaunchEvent("panoply.apps.smartparty.SmartPartyLocationApplication");
 						if (PanoplyLogger.on)
 							PanoplyLogger.logPanoplyObjectCreated(
-									ProtocolID.P_COMPONENT_START_CREATE,
+									ProtocolID.P_COMPONENT_START_CREATE_BY_SPMA1,
 									applaunchevent, this, evt, null);
 						DirectedEvent de = new DirectedEvent(applaunchevent,new SphereID[] {relation.getSphereid()});
 						sendMyEvent(de);

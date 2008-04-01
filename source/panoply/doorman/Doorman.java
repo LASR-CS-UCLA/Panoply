@@ -96,7 +96,10 @@ public class Doorman extends EventReceiver implements Runnable {
 		// Start the join manager so we don't have to do lots of extra crypto
 		// later
 		joinmgr = new JoinManager(this, sm);
-		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(joinmgr, this, this);
+		if (PanoplyLogger.on) 
+			PanoplyLogger.logPanoplyObjectCreated(
+					ProtocolID.P_JOINMAN_CREATED, 
+					joinmgr, this, this, null);
 		// TODO: this needs better management
 		// if the selected network interface for the DM is bound, start the ESI
 		if (sm.netif.isBound)// && sm.netif.hasRoute() &&
@@ -425,7 +428,12 @@ public class Doorman extends EventReceiver implements Runnable {
                             for(int i=0;i<appstolaunch.size();i++)
                             {
                                 ApplicationLaunchEvent ale = new ApplicationLaunchEvent(appstolaunch.elementAt(i).toString());
-                                sendMyEvent(ale, je);
+                                if (PanoplyLogger.on)
+        							PanoplyLogger.logPanoplyObjectCreated(
+        									ProtocolID.P_COMPONENT_START_CREATE_BY_DOORMAN,
+        									ale, this, je, null);
+                                
+                                sendMyEvent(ale);
                             }
                             
                             // Add group memberships affiliated with current network joined

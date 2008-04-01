@@ -6,9 +6,12 @@ public class ProtocolID {
 	
 	public static String P_COMPONENT_LAUNCHER_CREATE = "1204660950735";
 	public static String P_COMPONENT_LAUNCHER_LAUNCH = "1204659844725";
-	public static String P_COMPONENT_START_CREATE = "1204666607037";
+	public static String P_COMPONENT_START_CREATE_BY_SPMA1 = "1204666607037";
+	public static String P_COMPONENT_START_CREATE_BY_SPMA2 = "1207089966654";	// not used yet
+	public static String P_COMPONENT_START_CREATE_BY_DOORMAN = "1207089966655";	// not used yet
 	public static String P_COMPONENT_START_PROCESS = "1204665127318";
 	
+	public static String P_DB_CREATE_RELOAD = "1207085687933";
 	public static String P_DB_CREATE = "1204765761490";
 	
 	public static String P_DOORMAN_CREATE = "1204681566651";
@@ -29,7 +32,8 @@ public class ProtocolID {
 	public static String P_EVENT_RECEIVER = "1204676956210";
 	
 	public static String P_ISI_SOCK_LISTENER_CREATE = "1204676447050";
-	
+
+	public static String P_JOINMAN_CREATED = "1204753518329";	
 	public static String P_JOINMAN_DOORMAN_UNDEFINE_RECV = "1204679793175";
 	public static String P_JOINMAN_DOORMAN_UNDEFINE_SEND = "1204751377196";
 	public static String P_JOINMAN_SOCK_CONNECT_PROCESSED = "1204758476905";

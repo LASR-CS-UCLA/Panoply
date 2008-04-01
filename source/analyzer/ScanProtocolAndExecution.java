@@ -90,7 +90,8 @@ public class ScanProtocolAndExecution {
 		
 		for (int i=0; i<evtlst.size(); i++){
 			AnalyzerEvent anaevent = evtlst.get(i);
-			Vector<EventTemplate> evttmplst = findClosedMatchEventTemplate(anaevent, protocolProject);
+			// Vector<EventTemplate> evttmplst = findClosedMatchEventTemplate(anaevent, protocolProject);
+			Vector<EventTemplate> evttmplst = findAllMatchEventTemplate(anaevent, protocolProject);
 			if ((evttmplst==null) || (evttmplst.size()<=0)) ignoredEventCount++;
 			else{
 				if (evttmplst.size()>1){
@@ -108,7 +109,7 @@ public class ScanProtocolAndExecution {
 					singleMatchEventList.add(anaevent);
 				} else if (candidatetranslst.size()>1){
 					ambiguousCount++;
-					System.out.println("1st phase: Ambiguous (match more than 1 transitions) analyzer event " + anaevent.getSelfGeneratedEventID());
+					// System.out.println("1st phase: Ambiguous (match more than 1 transitions) analyzer event " + anaevent.getSelfGeneratedEventID());
 				}
 			}
 		}
@@ -150,22 +151,27 @@ public class ScanProtocolAndExecution {
 					System.out.println("Mismatch in pre condition between execution and protocol for anaevt="
 							+ anaevt.getSelfGeneratedEventID() + " - trans="
 							+ trans.getRefid() + " " + trans.getName());
-/*
+
 					HierachyAnalyzerConditionWrapperList condwrapperlst = anaevt.getHierachyDirectPreCondEventWrapperList();
 					Vector<AnalyzerEvent> anaevtlst = condwrapperlst.getAllConditionAnalyzerEvent();
 					for (int k=0; k<anaevtlst.size(); k++){
-						System.out.println(anaevtlst.get(k).getMatchedTransitions().get(0).getRefid());
+						if (anaevtlst.get(k).getParamMatchedTransitions().size()>0)
+							System.out.println(anaevtlst.get(k).getParamMatchedTransitions().get(0).getRefid());
 					}
-					*/
+					
 					errtrans.add(trans);
 				}
 				
 				continue;
 			}
 			if (!verifyPostCausal(anaevt, trans)){
-				// System.out.println("Mismatch in post condition between execution and protocol for anaevt="
-				//		+ anaevt.getSelfGeneratedEventID() + " - trans="
-				//		+ trans.getRefid());
+
+				if (!errtrans.contains(trans)){
+					System.out.println("Mismatch in post condition between execution and protocol for anaevt="
+							+ anaevt.getSelfGeneratedEventID() + " - trans="
+							+ trans.getRefid());
+					errtrans.add(trans);
+				}
 				continue;
 			}
 			anaevt.setCausalMatchedTransitions(translst);
