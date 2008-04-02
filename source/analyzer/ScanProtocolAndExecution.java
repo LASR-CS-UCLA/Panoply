@@ -14,6 +14,11 @@ import analyzer.protocoldef.ProtocolHelper;
 import analyzer.protocoldef.ProtocolProject;
 
 public class ScanProtocolAndExecution {
+	public static final int MATCH_MODE_PARAM = 0;
+	public static final int MATCH_MODE_CAUSAL = 1;
+	public static final int MATCH_MODE_CLOSED = 2;
+	
+	
 	
 	/**
 	 * Scan protocol definitions and match with execution history
@@ -27,6 +32,7 @@ public class ScanProtocolAndExecution {
 
 		Vector<AnalyzerEvent> singleMatchLst = findMatchedEventTemplateAndPossibleTransitionForAnalyzerEvent(evtlst, protocolProject);
 		checkCausalForAnalyzerEventWithSingleTransitionMatch(singleMatchLst);
+		checkCausal(evtlst);
 		
 		
 
@@ -127,8 +133,8 @@ public class ScanProtocolAndExecution {
 	 * 	Pre: if not satisfy the pre: high chance of not matching due to incomplete protocol, or bug
 	 *  Post: if not satisfy the post: hard to say: post hasn't have time to happen yet, or incomplete protocol/bug
 	 * 
-	 * ASUMING: Pre if not satisfy: incomple protocol, not bug --> not matching, not potential either
-	 * 			Post if not satisfy: simply not matching, but still keep in potential list
+	 * ASUMING: Pre if not satisfy: incomple protocol or bug --> not matching
+	 * 			Post if not satisfy: still match (not yet complete)
 	 * @param singleMatchList
 	 */
 	static void checkCausalForAnalyzerEventWithSingleTransitionMatch(
@@ -136,7 +142,8 @@ public class ScanProtocolAndExecution {
 		System.out.println("checkCausalForAnalyzerEventWithSingleTransitionMatch for " + 
 				singleMatchList.size() + " events");
 		Vector<Transition> errtrans = new Vector<Transition>();
-		int matchedevent = 0;
+		int preandpostmatchedevent = 0;
+		int preonlymatchedevent = 0;
 		for (int i=0; i<singleMatchList.size();i++){
 			AnalyzerEvent anaevt = singleMatchList.get(i);    
 			Vector<Transition> translst = anaevt.getParamMatchedTransitions();
@@ -145,7 +152,7 @@ public class ScanProtocolAndExecution {
 				continue;
 			} 
 			Transition trans = translst.get(0);
-			if (!verifyPreCausal(anaevt, trans)){
+			if (!verifyPreCausal(anaevt, trans, MATCH_MODE_PARAM)){
 				
 				if (!errtrans.contains(trans)){
 					System.out.println("Mismatch in pre condition between execution and protocol for anaevt="
@@ -164,41 +171,75 @@ public class ScanProtocolAndExecution {
 				
 				continue;
 			}
-			if (!verifyPostCausal(anaevt, trans)){
-
+			anaevt.setCausalMatchedTransitions(translst);
+			anaevt.setClosedMatchedTransitions(translst);
+			preonlymatchedevent++;
+			if (!verifyPostCausal(anaevt, trans, MATCH_MODE_PARAM)){
 				if (!errtrans.contains(trans)){
 					System.out.println("Mismatch in post condition between execution and protocol for anaevt="
 							+ anaevt.getSelfGeneratedEventID() + " - trans="
 							+ trans.getRefid());
 					errtrans.add(trans);
 				}
-				continue;
-			}
-			anaevt.setCausalMatchedTransitions(translst);
-			anaevt.setClosedMatchedTransitions(translst);
-			matchedevent++;
+			} else preandpostmatchedevent++;
 		}
-		System.out.println("Adding causal, singletransitionmatch reduce to " + matchedevent);
+		System.out.println("Adding causal, perfect match " + preandpostmatchedevent + " match pre-only "
+				+ preonlymatchedevent);
+	}
+	
+	static void checkCausal(
+			Vector<AnalyzerEvent> evtlst){
+		boolean neweventadded = true;
+		while (neweventadded){
+			neweventadded = false;
+			for (int i=0; i<evtlst.size(); i++){
+				AnalyzerEvent evt = evtlst.get(i);
+				Vector<Transition> matchedparam = evt.getParamMatchedTransitions();
+				boolean newmatchedparamadded = true;
+				while (newmatchedparamadded){
+					newmatchedparamadded = false;
+					// find a transition that matchs parameter but not match causal yet
+					// to see if we can match causal
+					for (int j=0; j<matchedparam.size(); j++){
+						Transition trans = matchedparam.get(i);
+						Vector<Transition> matchedcausal = evt.getCausalMatchedTransitions();
+						if (!matchedcausal.contains(trans)){
+							// found a transition but check if it contains a subprotocol, 
+							// if so, the subprotocol must satisfy first
+							if ((trans.getSubprotocol()!=null) && 
+								!matchedcausal.contains(trans.getSubprotocol())) continue;	// subprotcol not match so skip it
+							
+							// now check if all preconditions are satisfied
+							if (verifyPreCausal(evt, trans, MATCH_MODE_CAUSAL)){
+								matchedcausal.add(trans);
+								newmatchedparamadded = true;					
+								neweventadded = true;			
+							}
+						}
+					}
+				}
+			}
+		}
 	}
 	
 	
 	
 	/**
-	 * Check an analyzer event satisfy the pre causality defined in the protocol in order
-	 * to truly match a transition
+	 * Verify an analyzer event satisfy the PRE causality defined in a transition
 	 * 
 	 * @param anaevt
 	 * @param trans
+	 * @param matchmode
 	 * @return
 	 */
-	static boolean verifyPreCausal(AnalyzerEvent anaevt, Transition trans){
+	static boolean verifyPreCausal(AnalyzerEvent anaevt, Transition trans, int matchmode){
 		Vector<Vector<Transition>> hierInLst = ProtocolHelper.getHierachyInTransitionListOf(trans);
 		if ((hierInLst==null) || (hierInLst.size()==0)) return true;
 		// check if match at least one possibility
 		int matchCount = 0;
 		for (int i=0; i<hierInLst.size(); i++){
 			Vector<Transition> possibility = hierInLst.get(i);	// get each possibility to test
-			if (verifyPreCausal(anaevt, possibility)) matchCount++;
+			if (verifyPreCausal(anaevt, trans, possibility, matchmode)) matchCount++;
 		}
 		if (matchCount>1){
 			System.out.println("WARNING: the pre conditions satisfy more than 1 possibility, anaevt=" 
@@ -209,21 +250,21 @@ public class ScanProtocolAndExecution {
 	}
 	
 	/**
-	 * Check an analyzer event satisfy the post causality defined in the protocol in order
-	 * to truly match a transition
+	 * Verify an analyzer event satisfy the POST causality defined in a transition
 	 * 
 	 * @param anaevt
 	 * @param trans
+	 * @param matchmode
 	 * @return
 	 */
-	static boolean verifyPostCausal(AnalyzerEvent anaevt, Transition trans){
+	static boolean verifyPostCausal(AnalyzerEvent anaevt, Transition trans, int matchmode){
 		Vector<Vector<Transition>> hierOutLst = ProtocolHelper.getHierachyOutTransitionListOf(trans);
 		if ((hierOutLst==null) || (hierOutLst.size()==0)) return true;
 		// check if match at least one possibility
 		int matchCount = 0;
 		for (int i=0; i<hierOutLst.size(); i++){
 			Vector<Transition> possibility = hierOutLst.get(i);	// get each possibility to test
-			if (verifyPostCausal(anaevt, possibility)) matchCount++;
+			if (verifyPostCausal(anaevt, possibility, matchmode)) matchCount++;
 		}
 		if (matchCount>1){
 			// ok to satisfy more than 1 possibility though (for post)
@@ -235,14 +276,15 @@ public class ScanProtocolAndExecution {
 	}
 	
 	/**
-	 * Verify that an analyzer event satisfy the pre causality by causing a list
-	 * of post conditions
+	 * Verify that an analyzer event satisfy a list of pre causality
 	 * 
-	 * @param anaevt
-	 * @param inpossibility
+	 * @param anaevt:			the analyzer event
+	 * @param trans:			transition to match with
+	 * @param inpossibility:	all the pre conditions that the analyzer event must satisfy
+	 * @param matchmode:
 	 * @return
 	 */
-	static boolean verifyPreCausal(AnalyzerEvent anaevt, Vector<Transition> inpossibility){
+	static boolean verifyPreCausal(AnalyzerEvent anaevt, Transition trans, Vector<Transition> inpossibility, int matchmode){
 		if ((inpossibility==null) || (inpossibility.size()<=0)) return true;
 		HierachyAnalyzerConditionWrapperList hiercondwrapperlst = anaevt.getHierachyDirectPreCondEventWrapperList();
 		Vector<AnalyzerEvent> hieranaevtlst = hiercondwrapperlst.getAllConditionAnalyzerEvent();
@@ -251,24 +293,29 @@ public class ScanProtocolAndExecution {
 		Vector<AnalyzerEvent> impanaevtlst = impcondwrapperlst.getAllConditionAnalyzerEvent();
 		
 		for (int i=0; i<inpossibility.size(); i++){
-			Transition trans = inpossibility.get(i);
+			Transition pretrans = inpossibility.get(i);
+			// check if pretrans and trans are from the same sub protocol, if so
+			// we can assume pretrans is satisfied
+			
+			// NAM NGUYEN
+			
 			// make sure this transition is in the real condition list
-			if (!verifyContainTransition(hieranaevtlst, trans) &&
-					!verifyContainTransition(impanaevtlst, trans)) return false;			
+			if (!verifyContainAnalyzerMatchTransition(hieranaevtlst, pretrans, matchmode) &&
+					!verifyContainAnalyzerMatchTransition(impanaevtlst, pretrans, matchmode)) return false;			
 		}
 		// All out transitions are satisfied
 		return true;
 	}
 	
 	/**
-	 * Verify that an analyzer event satisfy the post causality by causing a list
-	 * of post conditions
+	 * Verify that an analyzer event satisfy a list of post causality
 	 * 
-	 * @param anaevt
-	 * @param outpossibility
+	 * @param anaevt:			the analyzer event
+	 * @param outpossibility:	all the post conditions that the event must satisfy
+	 * @param matchmode:
 	 * @return
 	 */
-	static boolean verifyPostCausal(AnalyzerEvent anaevt, Vector<Transition> outpossibility){
+	static boolean verifyPostCausal(AnalyzerEvent anaevt, Vector<Transition> outpossibility, int matchmode){
 		if ((outpossibility==null) || (outpossibility.size()<=0)) return true;
 		HierachyAnalyzerConditionWrapperList hiercondwrapperlst = anaevt.getHierachyDirectPostCondEventWrapperList();
 		Vector<AnalyzerEvent> hieranaevtlst = hiercondwrapperlst.getAllConditionAnalyzerEvent();
@@ -280,25 +327,39 @@ public class ScanProtocolAndExecution {
 		for (int i=0; i<outpossibility.size(); i++){
 			Transition trans = outpossibility.get(i);
 			// make sure this transition is in the real condition list
-			if (!verifyContainTransition(hieranaevtlst, trans) &&
-					!verifyContainTransition(impanaevtlst, trans)) return false;	
+			if (!verifyContainAnalyzerMatchTransition(hieranaevtlst, trans, matchmode) &&
+					!verifyContainAnalyzerMatchTransition(impanaevtlst, trans, matchmode)) return false;	
 		}
 		// All out transitions are satisfied
 		return true;
 	}
 	
 	/**
-	 * Verify that a list of analyzer event contains an event that closed matched to a transition
+	 * Verify that a list of analyzer event contains an event that matchs a transition
 	 * 
-	 * @param anaevtlst
-	 * @param trans
+	 * @param anaevtlst:		analyzer event list
+	 * @param trans:			the transition must be matched
+	 * @param matchmode:		the mode
 	 * @return
 	 */
-	static boolean verifyContainTransition(Vector<AnalyzerEvent> anaevtlst, Transition trans){
+	static boolean verifyContainAnalyzerMatchTransition(
+			Vector<AnalyzerEvent> anaevtlst, 
+			Transition trans,
+			int matchmode){
 		if (anaevtlst==null) return false;
 		for (int i=0; i<anaevtlst.size(); i++){
 			AnalyzerEvent anaevt = anaevtlst.get(i);
-			if (anaevt.getParamMatchedTransitions().contains(trans)) return true;
+			switch (matchmode){
+			case MATCH_MODE_PARAM:
+				if (anaevt.getParamMatchedTransitions().contains(trans)) return true;
+				break;
+			case MATCH_MODE_CAUSAL:
+				if (anaevt.getCausalMatchedTransitions().contains(trans)) return true;
+				break;
+			case MATCH_MODE_CLOSED:
+				if (anaevt.getClosedMatchedTransitions().contains(trans)) return true;
+				break;				
+			}
 		}
 		return false;
 	}

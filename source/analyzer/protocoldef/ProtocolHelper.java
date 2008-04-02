@@ -341,6 +341,21 @@ public class ProtocolHelper {
     }
     
     /**
+     * Check if 2 transitions both refer to the same subprotocol
+     * 
+     * @param trans1
+     * @param trans2
+     * @return
+     */
+    public static boolean isFromSameSubProtocol(Transition trans1, Transition trans2){
+    	if ((trans1==null) || (trans2==null)) return false;
+    	Transition sub1 = trans1.getSubprotocol();
+    	Transition sub2 = trans2.getSubprotocol();
+    	if ((sub1==null) || (sub2==null)) return false;
+    	return sub1.getStateMachine()==sub2.getStateMachine();
+    }
+    
+    /**
      * Extract the EventTemplate field from a transition (no recursive)
      * This method only look at the eventTemplate field of this transition.
      * (no follow up/recursive on the subprotocol if the eventtemplate field is null)
@@ -403,6 +418,7 @@ public class ProtocolHelper {
     			if (!translst.contains(transition)){
     				translst.add(transition);
     				findSuperTransitionsThatShareEventTemplateWith(transition, translst);
+    				findSubTransitionsThatShareEventTemplateWith(transition, translst);
     			}
     		}
     	}
@@ -457,6 +473,31 @@ public class ProtocolHelper {
     				findSuperTransitionsThatShareEventTemplateWith(supertrans, translst);
     			}
     		}
+    	}
+    }
+    
+    /**
+     * Find all sub transition that share the same event template with a transition recursively
+     * and add to the list
+     * (Sometime sub transition doesn't define an event template and let the super transition to do it
+     * depends on specific case)
+     * 
+     * @param transition:		the transition
+     * @param translst:			the result list
+     */
+    public static void findSubTransitionsThatShareEventTemplateWith(Transition transition, Vector<Transition> translst){
+    	if (transition==null) return;
+    	Transition transtmp = transition.getSubprotocol();
+    	while (transtmp!=null){
+    		if (transtmp.getEventTemplate()!=null) return;	// found a sub transition with a defined template
+    		transtmp = transtmp.getSubprotocol();
+    	}
+    	
+    	// so all of the sub transitions in the hierachy never define an event template
+    	transtmp = transition.getSubprotocol();
+    	while (transtmp!=null){
+    		if (!translst.contains(transtmp)) translst.add(transtmp);
+    		transtmp = transtmp.getSubprotocol();
     	}
     }
 
