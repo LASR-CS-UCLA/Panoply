@@ -3301,8 +3301,15 @@ public class Controller extends DefaultStatelessAnalyzerObject
             if(id >= 0 && (originalOffer.equals("false") || !(offer.equals("false"))))
             {
                 Object made = assocMadeRecv.remove(java.lang.Integer.toString(id));
-                // Check if more offers remain to be received before we deem a received request satisfied
-                if(Integer.parseInt(made.toString()) >= 0 && !assocMadeRecv.containsValue(made))
+                /* Check if more offers remain to be received before we deem a received request satisfied; because
+                 * other requests made may refer to this particular request received (whose id = 'made').
+                 * At this stage, 'made' cannot have any pending alternatives either; if it had, those would be
+                 * detected earlier in the loop, and this code block would not be reached.
+                 * Another possibility is that 'made' was satisfied earlier through a combination of unrelated
+                 * requests made (not including 'id'), so this reference link is no longer even valid.
+                 */
+                if(Integer.parseInt(made.toString()) >= 0 && !assocMadeRecv.containsValue(made) &&
+                        requestsRecv.containsKey(made))
                     satisfiedReqRecv.addElement(made);
             }
 		}
