@@ -860,7 +860,7 @@ public class DatabaseGenerator
         int averagePolicySize = 5;  // Includes 0
         int maxPolicySize = 10;
         int dbSize = 50;*/
-        int numRules = 24;
+        int numRules = 28;
         Random r = new Random();
         
         (new File(outputFile1)).delete();
@@ -1757,6 +1757,7 @@ public class DatabaseGenerator
         }
         //System.out.println("CURR MAX: " + cmax);
         
+        Vector additionalClauses = new Vector(0,1);
         for(int i=0;i<bmax;i++)
         {
             for(int j=0;j<clauseHeads.length;j++)
@@ -1775,11 +1776,23 @@ public class DatabaseGenerator
                     String reqPredAssoc;
                     int side = mapPolicyToNegotiator[selectedClause];
                     //System.out.println("\tSELECTED PRED: " + selectedClause);
-                    //if(mapPolicyToNegotiator[j] == side)
                     if(mapPolicyToNegotiator[j] != side)
                         reqPredAssoc = stateToRequest(statePredAssocs[selectedClause],bodies[selectedClause]);
                     else
+                    {
                         reqPredAssoc = stateToClauseArgument(statePredAssocs[selectedClause],bodies[selectedClause]);
+                        String oreqPredAssoc = stateToRequest(statePredAssocs[selectedClause],bodies[selectedClause]);
+                        Vector additionalAlternatives = new Vector(2,0);
+                        additionalAlternatives.addElement(clauseHeads[j]);
+                        additionalAlternatives.addElement(clauses[j]);
+                        if(currDepthCount[selectedClause] >= currDepthCount[j])
+                            additionalAlternatives.addElement(currDepthCount[selectedClause]+1);
+                        else
+                            additionalAlternatives.addElement(currDepthCount[j]);
+                        additionalAlternatives.addElement(mapPolicyToNegotiator[j]);
+                        additionalAlternatives.addElement(oreqPredAssoc);
+                        additionalClauses.addElement(additionalAlternatives);
+                    }
                     if(additionsToClause[j] == null)
                         additionsToClause[j] = new Vector(0,1);
                     additionsToClause[j].addElement(reqPredAssoc);
@@ -1901,6 +1914,26 @@ public class DatabaseGenerator
                 }
             }
         }
+        
+        // Create additional clauses that should hopefully provide more alternatives during negotiation
+        int additions = additionalClauses.size();
+        int len = clauseHeads.length;
+        clauses = expandArray(clauses,additions);
+        clauseHeads = expandArray(clauseHeads,additions);
+        currDepthCount = expandArray(currDepthCount,additions);
+        mapPolicyToNegotiator = expandArray(mapPolicyToNegotiator,additions);
+        additionsToClause = expandArray(additionsToClause,additions);
+        for(int i=0;i<additions;i++)
+        {
+            Vector vadd = (Vector) additionalClauses.elementAt(i);
+            clauseHeads[i+len] = vadd.elementAt(0).toString();
+            clauses[i+len] = vadd.elementAt(1).toString();
+            currDepthCount[i+len] = (Integer) vadd.elementAt(2);
+            mapPolicyToNegotiator[i+len] = (Integer) vadd.elementAt(3);
+            additionsToClause[i+len] = new Vector(1,0);
+            additionsToClause[i+len].addElement(vadd.elementAt(4));
+        }
+        
         for(int i=0;i<clauseHeads.length;i++)
         {
             if(additionsToClause[i] == null)
@@ -2153,6 +2186,14 @@ public class DatabaseGenerator
         else
             return request;
         return query;
+    }
+    
+    Vector[] expandArray(Vector[] arr, int expansion)
+    {
+        Vector newarr[] = new Vector[arr.length + expansion];
+        for(int i=0;i<arr.length;i++)
+            newarr[i] = arr[i];
+        return newarr;
     }
     
     String[] expandArray(String[] arr, int expansion)
