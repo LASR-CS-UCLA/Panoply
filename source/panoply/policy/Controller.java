@@ -1920,19 +1920,36 @@ public class Controller extends DefaultStatelessAnalyzerObject
 								st = generateRequests(reqStr, ht, supq, reply.getDst(), ids[i]);
 								//st = pEngine.unsatisfiedPolicies(localPolicy, reqStr, ht);
 						}
-						else if(action(rqent[i]) != null)
+						else if((pre = action(rqent[i])) != null)
 						{
-							int occ = reqStr.indexOf(",action");
-							String obey = reqStr.substring(0, occ);
-							String sobey = pEngine.unify(obey, ht, null);
-							QueryResult oreq = pEngine.queryResult("", sobey);
-							if(oreq.count < 0)
-								st = generateRequests(obey, ht, supq, reply.getDst(), ids[i]);
-							else
-							{
-								String act = reqStr.substring(occ+1);
-								st = generateRequests(act, ht, supq, reply.getDst(), ids[i]);
-							}
+					        String negTest = SpherePrefs.getProperty("NegotiationTesting");
+					        boolean genr = true;
+					        if(negTest != null && negTest.equals("on"))
+					        {
+					            String pact = format("action(" + pre + ")",req.getSrc());
+	                            if(!support.equals(""))
+	                                pact = pact + "," + support;
+	                            QueryResult areq = pEngine.queryResult("",pact);
+	                            if(areq.count < 0)
+	                            {
+	                                setReqStatus(ids[i],"false",RECV);
+	                                genr = false;
+	                            }
+					        }
+					        if(genr)
+					        {
+    							int occ = reqStr.indexOf(",action");
+    							String obey = reqStr.substring(0, occ);
+    							String sobey = pEngine.unify(obey, ht, null);
+    							QueryResult oreq = pEngine.queryResult("", sobey);
+    							if(oreq.count < 0)
+    								st = generateRequests(obey, ht, supq, reply.getDst(), ids[i]);
+    							else
+    							{
+    								String act = reqStr.substring(occ+1);
+    								st = generateRequests(act, ht, supq, reply.getDst(), ids[i]);
+    							}
+					        }
 						}
                         else if(queryPred(rqent[i]))
                         {
@@ -2048,6 +2065,11 @@ public class Controller extends DefaultStatelessAnalyzerObject
                             setReqStatus(pnum,"",MADE);
                         }
                     }
+                }
+                if(reply.numberOfEntries() == 0)
+                {
+                    reply.setType(NegotiationMessageType.OFFER);
+                    reply = clearOffersToMessage(reply);
                 }
             }
             else
@@ -2977,6 +2999,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
                         {
                             setReqStatus(assoc,"false",RECV);
                             appendMessage(assoc,"I cannot satisfy " + reqm,RECV);
+                            requestsMade.remove(java.lang.Integer.toString(id));
                         }
                     }
                     else
@@ -3011,6 +3034,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
                         continue;
                     }
                 }
+                else    // This was an initial request with no references; Remove it!
+                    requestsMade.remove(java.lang.Integer.toString(id));
                 if(reqm.equals("member"))
                 {
                     if(id >= 0)
