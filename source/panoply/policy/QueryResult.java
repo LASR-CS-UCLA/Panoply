@@ -9,6 +9,7 @@
 
 package panoply.policy;
 
+import java.util.Enumeration;
 import java.util.Hashtable;
 import java.util.Vector;
 
@@ -20,6 +21,7 @@ class QueryResult
 	public QueryResult()
 	{
         count = 0;
+        result = new Hashtable[0];
 	}
 	
 	public QueryResult(Hashtable[] r, int c)
@@ -140,5 +142,91 @@ class QueryResult
                 result[i] = (Hashtable) h.clone();
             }
         }
+    }
+    
+    public QueryResult union(QueryResult qr)
+    {
+        if(count < 0 || qr.count < 0)
+            return new QueryResult(null,-1);
+        if(count == 0)
+            return qr;
+        if(qr.count == 0)
+            return this;
+        int counter = 0;
+        Hashtable[] h = new Hashtable[0];
+        for(int i=0;i<result.length;i++)
+        {
+            Hashtable hi = result[i];
+            String si = "";
+            Enumeration ei = hi.keys();
+            Hashtable ki = new Hashtable();
+            while(ei.hasMoreElements())
+            {
+                Object oi = ei.nextElement();
+                ki.put(oi,oi);
+                if(si.equals(""))
+                    si = oi + "=" + hi.get(oi);
+                else
+                    si = si + "," + oi + "=" + hi.get(oi);
+            }
+            for(int j=0;j<qr.result.length;j++)
+            {
+                Hashtable hj = qr.result[j];
+                String sj = "";
+                Enumeration ej = hj.keys();
+                Hashtable kj = (Hashtable) ki.clone();
+                while(ej.hasMoreElements())
+                {
+                    Object oj = ej.nextElement();
+                    kj.put(oj,oj);
+                    if(sj.equals(""))
+                        sj = oj + "=" + hj.get(oj);
+                    else
+                        sj = sj + "," + oj + "=" + hj.get(oj);
+                }
+                String sij = si;
+                if(sij.equals(""))
+                    sij = sj;
+                else if(!sj.equals(""))
+                    sij = sij + "," + sj;
+                if(sij.equals(""))
+                {
+                    h = expandArray(h,1);
+                    h[counter] = new Hashtable();
+                    counter++;
+                    continue;
+                }
+                jpl.Query qh = new jpl.Query(sij);
+                if(!qh.hasSolution())
+                {
+                    qh.close();
+                    continue;
+                }
+                Hashtable hij = qh.oneSolution();
+                qh.close();
+                Enumeration ke = kj.keys();
+                while(ke.hasMoreElements())
+                {
+                    Object oke = ke.nextElement();
+                    kj.put(oke,hij.get(oke));
+                }
+                h = expandArray(h,1);
+                h[counter] = kj;
+                counter++;
+            }
+        }
+        if(counter == 0)
+            return new QueryResult(null,-1);
+        if(h[0].size() == 0)
+            return new QueryResult(h,0);
+        return new QueryResult(h,counter);
+    }
+    
+    Hashtable[] expandArray(Hashtable[] arr, int expansion)
+    {
+        Hashtable newarr[] = new Hashtable[arr.length + expansion];
+        for(int i=0;i<arr.length;i++)
+            newarr[i] = arr[i];
+        return newarr;
     }
 }
