@@ -54,6 +54,46 @@ class PolicyTest
 		PolicyEngine peng = new PolicyEngine("sph");
 		JPL.setDTMMode(false);
         
+		// Test QueryResult unions
+		Hashtable[] h1 = new Hashtable[3];
+		h1[0] = new Hashtable();
+		h1[0].put("A", "a");
+        h1[0].put("B", "b");
+        h1[0].put("C", "c");
+        h1[1] = new Hashtable();
+        h1[1].put("A", "a");
+        h1[1].put("B", "d");
+        h1[1].put("C", "e");
+        h1[2] = new Hashtable();
+        h1[2].put("A", "a");
+        h1[2].put("B", "x");
+        h1[2].put("C", "y");
+        Hashtable[] h2 = new Hashtable[3];
+        h2[0] = new Hashtable();
+        h2[0].put("A", "a");
+        h2[0].put("D", "b");
+        h2[0].put("E", "c");
+        h2[1] = new Hashtable();
+        h2[1].put("A", "a");
+        h2[1].put("D", "d");
+        h2[1].put("E", "e");
+        h2[2] = new Hashtable();
+        h2[2].put("A", "G");
+        h2[2].put("D", "x");
+        h2[2].put("E", "y");
+        h1 = new Hashtable[1];
+        h2 = new Hashtable[1];
+        h1[0] = new Hashtable();
+        //h1[0].put("A", "a");
+        h2[0] = new Hashtable();
+        h2[0].put("A", "b");
+        QueryResult qh1 = new QueryResult(h1,1);
+        QueryResult qh2 = new QueryResult(h2,1);
+        QueryResult qh12 = qh1.union(qh2);
+        System.out.println("UNION\n-------\n" + qh12.count + "\n" + qh12);
+        System.exit(0);
+		// End Test unions
+		
 		String comps1 = "possess(D),pom(H),tom(D),gom(S)";
 		comps1 = comps1 + "," + comps1 + "," + comps1 + "," + comps1;
         String comps2 = "possess(A),pom(H),tom(A),gom(X)";
