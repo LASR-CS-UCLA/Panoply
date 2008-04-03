@@ -6339,7 +6339,16 @@ public class PolicyEngine
                         o = o + "," + body.elementAt(j);
                 }
                 QueryResult bctest = new QueryResult();
-                Query q = new Query(o.toString());
+                
+                Vector vob = getTokens((Compound) Util.textToTerm(o.toString()));
+                int obsize = vob.size();
+                for(int obi=0;obi<obsize;obi++)
+                {
+                    QueryResult vqr = queryResult("",vob.elementAt(obi).toString());
+                    bctest = bctest.union(vqr);
+                }
+                
+                /*Query q = new Query(o.toString());
                 Hashtable[] qnew = new Hashtable[0];
                 int hcount = 0;
                 while(q.hasMoreSolutions())
@@ -6358,7 +6367,7 @@ public class PolicyEngine
                 else if(qnew[0].size() == 0)
                     bctest = new QueryResult(qnew,0);
                 else
-                    bctest = new QueryResult(qnew,qnew.length);
+                    bctest = new QueryResult(qnew,qnew.length);*/
                 if(bctest.count < 0)
                     continue;
 
@@ -6579,7 +6588,16 @@ public class PolicyEngine
                         o = o + "," + body.elementAt(j);
                 }
                 QueryResult bctest = new QueryResult();
-                Query q = new Query(o.toString());
+                
+                Vector vob = getTokens((Compound) Util.textToTerm(o.toString()));
+                int obsize = vob.size();
+                for(int obi=0;obi<obsize;obi++)
+                {
+                    QueryResult vqr = queryResult("",vob.elementAt(obi).toString());
+                    bctest = bctest.union(vqr);
+                }
+                
+                /*Query q = new Query(o.toString());
                 Hashtable[] qnew = new Hashtable[0];
                 int hcount = 0;
                 while(q.hasMoreSolutions())
@@ -6598,7 +6616,7 @@ public class PolicyEngine
                 else if(qnew[0].size() == 0)
                     bctest = new QueryResult(qnew,0);
                 else
-                    bctest = new QueryResult(qnew,qnew.length);
+                    bctest = new QueryResult(qnew,qnew.length);*/
                 if(bctest.count < 0)
                     continue;
 
