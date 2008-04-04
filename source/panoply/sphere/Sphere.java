@@ -16,10 +16,14 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
+import java.net.InetAddress;
+import java.net.NetworkInterface;
+import java.net.SocketException;
 import java.security.KeyStore;
 import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
 import java.security.UnrecoverableKeyException;
+import java.util.Enumeration;
 import java.util.StringTokenizer;
 
 
@@ -58,7 +62,7 @@ public class Sphere extends EventReceiver {
 	static String spherename = null;
 	static SpherePrefs sp;
 
-	public static final int SOCKET_TIMEOUT = 25000;
+	public static int SOCKET_TIMEOUT = 25000;
 
 	public Sphere(String netif) throws SphereConfigurationException {
 		super();
@@ -98,6 +102,8 @@ public class Sphere extends EventReceiver {
 
 	public static void main(String args[]) {
 		Sphere.sp = new SpherePrefs(args);
+		SOCKET_TIMEOUT = (SpherePrefs.getProperty("NegotiationTesting") != null
+		        && SpherePrefs.getProperty("NegotiationTesting").equals("on")) ? 0:25000;
 		String netif = sp.getProperty("NetworkInterface");
 		if(netif == null)
 			if (args.length < 1) {
@@ -188,6 +194,56 @@ public class Sphere extends EventReceiver {
 			ie.printStackTrace();
 		}
 
+		//Testing Policy Negotiation
+		if(args.length >= 2)
+		{
+		    for(int i=0;i<args.length;i++)
+		    {
+		        if(args[i].startsWith("-TestPolicyDir"))
+		        {
+		            panoply.utils.StringTokenizer stpol = new panoply.utils.StringTokenizer(args[i],"=");
+		            stpol.nextToken();
+		            String polDir = stpol.nextToken();
+		            String side = stpol.nextToken();
+                    SpherePrefs.setProperty("DefaultPolicyDatabase",polDir+"/negotiator" + side + "_testCase.pl");
+                    if(stpol.hasMoreTokens())
+                    {
+                        SpherePrefs.setProperty("ParentSpheres","");
+                        SpherePrefs.setProperty("PolicyTestRequests","");
+                    }
+                    else
+                    {
+                        try{
+                            System.setProperty("java.net.preferIPv6Addresses","true");
+                            NetworkInterface nif = NetworkInterface.getByName(args[0]);
+                            Enumeration<InetAddress> enif = nif.getInetAddresses();
+                            String snif = "";
+                            while(enif.hasMoreElements())
+                            {
+                                InetAddress ia = enif.nextElement();
+                                if(ia instanceof java.net.Inet4Address)
+                                {
+                                    snif = ia.toString();
+                                    break;
+                                }
+                            }
+                            if(snif.equals(""))
+                                throw new NullPointerException("");
+                            StringTokenizer stnif = new StringTokenizer(snif,"/");
+                            SpherePrefs.setProperty("ParentSpheres",stnif.nextToken() + ":1066");
+                        } catch(SocketException se) {
+                            SpherePrefs.setProperty("ParentSpheres","localhost:1066");
+                        } catch(NullPointerException npe) {
+                            SpherePrefs.setProperty("ParentSpheres","localhost:1066");
+                        }
+                        SpherePrefs.setProperty("PolicyTestRequests","/home/vrama/bin/eclipse/workspace/Panoply/test_req.pl");
+                    }
+                    break;
+		        }
+		    }
+		}
+        //End Testing Policy Negotiation
+		
 		// determine if we're an existing sphere?
 		// do we have a properties file?
 		// if not, get some information
