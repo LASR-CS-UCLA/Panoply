@@ -294,17 +294,38 @@ public class ScanProtocolAndExecution {
 		
 		for (int i=0; i<inpossibility.size(); i++){
 			Transition pretrans = inpossibility.get(i);
-			// check if pretrans and trans are from the same sub protocol, if so
-			// we can assume pretrans is satisfied
-			
-			// NAM NGUYEN
-			
-			// make sure this transition is in the real condition list
-			if (!verifyContainAnalyzerMatchTransition(hieranaevtlst, pretrans, matchmode) &&
-					!verifyContainAnalyzerMatchTransition(impanaevtlst, pretrans, matchmode)) return false;			
+			// check if pretrans and trans are from the same sub protocol
+			if (ProtocolHelper.isFromSameSubProtocol(pretrans, trans)){
+				// the subprotocol must be satisfied already 
+				// need to find the corresponding analyzer event for sub protocol of pretrans
+				AnalyzerEvent preanaevt = findPreAnalyzerEventMatchPreTransition(anaevt, trans.getSubprotocol(), pretrans.getSubprotocol());
+				if (preanaevt==null) return false;	// can't find the corresponding analyzer event --> not match
+				// so the preanaevt satisfy the sub protocol requirement
+				// still need to make sure the preanaevt also satisfy the pretrans
+				if (!preanaevt.getCausalMatchedTransitions().contains(pretrans)) return false;
+			} else{			
+				// make sure this transition is in the real condition list
+				if (!verifyContainAnalyzerMatchTransition(hieranaevtlst, pretrans, matchmode) &&
+						!verifyContainAnalyzerMatchTransition(impanaevtlst, pretrans, matchmode)) return false;			
+			}
 		}
 		// All out transitions are satisfied
 		return true;
+	}
+	
+	/**
+	 * Find the corresponding analyzer event that already matched with a pre transition of a transition
+	 * REQUIRE: 
+	 * 1) anaevt already matchs trans
+	 * 2) pretrans is one of the upstream pre transition of trans 
+	 * 
+	 * @param anaevt:		The current analyzer event
+	 * @param trans:		The matching transition for anaevt
+	 * @param pretrans:		An upstream transition of trans
+	 * @return:				The matching analyzer event mached with pretrans
+	 */
+	static AnalyzerEvent findPreAnalyzerEventMatchPreTransition(AnalyzerEvent anaevt, Transition trans, Transition pretrans){
+		return null;
 	}
 	
 	/**

@@ -356,6 +356,24 @@ public class ProtocolHelper {
     }
     
     /**
+     * Find a path from transition 1 to transition 2 (trans1 and trans2 must belong to the
+     * same protocol)
+     * 
+     * @param trans1
+     * @param trans2
+     * @return
+     */
+    /*
+    public static Vector<Transition> findPath(Transition trans1, Transition trans2){
+    	if ((trans1==null) || (trans2==null) || (trans1==trans2)) return null;
+    	if (trans1.getStateMachine()!=trans2.getStateMachine()) return null;
+    	Vector<Transition> path = new Vector<Transition>();
+    	
+    	return null;
+    }
+    */
+    
+    /**
      * Extract the EventTemplate field from a transition (no recursive)
      * This method only look at the eventTemplate field of this transition.
      * (no follow up/recursive on the subprotocol if the eventtemplate field is null)
