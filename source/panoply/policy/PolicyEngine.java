@@ -1203,6 +1203,53 @@ public class PolicyEngine
         // Error catching: especially when a conjunct clause is queried, one or more of whose components may
         // be an undefined predicate
         if(negotiating) loadTemporaryPredicates(query);
+        
+        /*//Testing efficiency by breaking up the conjunct
+        if(functor.equals("','"))
+        {
+            QueryResult bctest = new QueryResult();
+            Vector vob = getTokens((Compound) Util.textToTerm(query));
+            int obsize = vob.size();
+            boolean qseparate = true;
+            for(int obi=0;obi<obsize;obi++)
+            {
+                String obis = vob.elementAt(obi).toString();
+                String obisp = ((Compound) Util.textToTerm(obis)).name();
+                if(builtInPredicate(obisp) || modifierPredicate(obisp) || lowLevelPredicate(obisp))
+                {
+                    qseparate = false;
+                    break;
+                }
+            }
+            if(qseparate)
+            {
+                String e = "ERRORTRAPqueryResult";
+                for(int obi=0;obi<obsize;obi++)
+                {
+                    Query vq = new Query("catch((" + vob.elementAt(obi) + ")," + e + ",fail)");
+                    Hashtable results[] = vq.allSolutions();
+                    QueryResult vqr = new QueryResult();
+                    if(results.length == 0)
+                        vqr = new QueryResult(null,-1);
+                    else
+                    {
+                        for(int i=0;i<results.length;i++)   // Remove the error trapping variable
+                            results[i].remove(e);
+                        results = sortAndPrune(results);
+                        if(results[0].size() == 0)
+                            vqr = new QueryResult(results,0);
+                        else
+                            vqr = new QueryResult(results,results.length);
+                    }
+                    bctest = bctest.union(vqr);
+                }
+                if(negotiating) unloadTemporaryPredicates(query);
+                tempQueryResult = new QueryResult(bctest.result, bctest.count);
+                return bctest;
+            }
+        }
+        //End Testing efficiency by breaking up the conjunct*/
+        
         String origQuery = new String(query);
         String e = "ERRORTRAPqueryResult";
         query = "catch((" + query + ")," + e + ",fail)";
@@ -5417,7 +5464,8 @@ public class PolicyEngine
         if(qrclause.count <= 0)
             return -1;
         if(qrclause.count > 1)
-        {
+        {   // We are assuming that the latest clause to be added has the highest reference number
+            // This may not always be true (but works 99% of the time), but is a short cut for now.
             long maxRef = 0;
             for(int i=0;i<qrclause.count;i++)
             {
