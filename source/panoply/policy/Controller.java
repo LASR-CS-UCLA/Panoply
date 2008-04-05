@@ -740,6 +740,39 @@ public class Controller extends DefaultStatelessAnalyzerObject
             queueRequest(rs,id,-1,MADE);
 			setReqStatus(id,"",MADE);
 		}
+		
+        // Requests unrelated to membership and join, and that are going to require alternative generation
+        /*res = pEngine.queryResult("","localRequest(R,T)");
+        if(res.count >= 1)
+        {
+            NegotiationMessage linit = createMessageReverse(NegotiationMessageType.REQUEST);
+            int nid = Constants.startUniqueRequestIDCount - 1;
+            linit.entry = new String[res.count];
+            for(int i=0;i<res.count;i++)
+            {
+                req = (res.result[i].get("R")).toString();
+                Vector rst = pEngine.getTokens((Compound) pEngine.convertStringToTerm(req));
+                String rname = (rst.elementAt(0)).toString();
+                linit.addEntry(rname,nid);
+                linit.addEntryRef(-1,nid);
+                String rs = rname;
+                for(int j=1;j<rst.size();j++)
+                {
+                    Object osup = getSupportObject((rst.elementAt(j)).toString());
+                    if(osup != null)
+                        linit.attachExtra(nid, osup);
+                    // Try alternatives here in the 'else' part
+                    //init.attachExtra(id,(rst.elementAt(j)).toString());
+                    rs = rs + Constants.DELIM + (rst.elementAt(j)).toString();
+                }
+                linit.setOption((res.result[i].get("T")).toString(), nid);
+                nid--;
+            }
+            NegotiationMessage reqs = serviceRequest(linit);
+            if(reqs.getType() == NegotiationMessageType.REQUEST)
+                init = init.append(linit);
+        }*/
+		
         checkForOffers(init.getDst());
 		return init;
 	}
@@ -1188,6 +1221,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
         if(iterations <= 0)
             iterations = 1;
         //System.out.println("GEN REQ: " + iterations + " ; " + support + " ; " + pol);
+        Vector scannedPols = new Vector(0,1);
         for(int supb=0;supb<iterations;supb++)
         {
             String unipol = pol;
@@ -1200,6 +1234,10 @@ public class Controller extends DefaultStatelessAnalyzerObject
                     tempbind.addElement(tempe.nextElement());
                 unipol = pEngine.replaceVars(unipol,pEngine.tempQueryResult.result[0],tempbind);
             }
+            if(supb == 0)
+                scannedPols.addElement(unipol);
+            else if(scannedPols.contains(unipol))
+                continue;   // Don't try to generate counter-requests for the same predicate
             //System.out.println("COUNTER-REQ for: " + supb + " ; " + unipol);
             long t1 = System.currentTimeMillis();
             //reqList.addAll(pEngine.getValidOptionsRecursively(localPolicy,unipol,unif,null,null,null));
