@@ -1,7 +1,10 @@
 package analyzer;
 
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Set;
 import java.util.Vector;
 
 import org.omg.uml.behavioralelements.statemachines.EventTemplate;
@@ -31,7 +34,7 @@ public class ScanProtocolAndExecution {
 		System.out.println("------- Start scanning protocol model");
 
 		Vector<AnalyzerEvent> singleMatchLst = findMatchedEventTemplateAndPossibleTransitionForAnalyzerEvent(evtlst, protocolProject);
-		checkCausalForAnalyzerEventWithSingleTransitionMatch(singleMatchLst);
+		// checkCausalForAnalyzerEventWithSingleTransitionMatch(singleMatchLst);
 		checkCausal(evtlst);
 		
 		
@@ -160,7 +163,8 @@ public class ScanProtocolAndExecution {
 							+ trans.getRefid() + " " + trans.getName());
 
 					HierachyAnalyzerConditionWrapperList condwrapperlst = anaevt.getHierachyDirectPreCondEventWrapperList();
-					Vector<AnalyzerEvent> anaevtlst = condwrapperlst.getAllConditionAnalyzerEvent();
+					Vector<AnalyzerEvent> anaevtlst = null;
+					if (condwrapperlst!=null) anaevtlst = condwrapperlst.getAllConditionAnalyzerEvent();
 					for (int k=0; k<anaevtlst.size(); k++){
 						if (anaevtlst.get(k).getParamMatchedTransitions().size()>0)
 							System.out.println(anaevtlst.get(k).getParamMatchedTransitions().get(0).getRefid());
@@ -222,6 +226,51 @@ public class ScanProtocolAndExecution {
 		}
 	}
 	
+	/**
+	 * Carry on the PreEventRefBySuperProtocol by checking if any pre analyzer event
+	 * might be referenced by 1 level higher protocol
+	 * 
+	 * @param evt:		the analyzer event
+	 * @param trans:	the transition that match the analyzer event
+	 */
+	static void addPreEventRefBySuperProtocol(AnalyzerEvent evt, Transition trans){
+
+		// if this transition might be used by any super protocol
+		// add the anaevent into the preEventRefBySuperProtocol
+		Collection<Transition> superlst = trans.getSuperprotocol(); 
+		HashMap<Transition, AnalyzerEvent>evtPreEventRefBySuperProtocol = evt.getPreEventRefBySuperProtocol();
+		if (superlst!=null){
+			Iterator<Transition> iter = superlst.iterator();
+			while (iter.hasNext()){				
+				evtPreEventRefBySuperProtocol.put(iter.next(), evt);
+			}
+		}
+		
+		// check if any of its pre-events carry any PreEventRefBySuperProtocol
+		HierachyAnalyzerConditionWrapperList precondwrapperlst = evt.getHierachyDirectPreCondEventWrapperList();
+		Vector<AnalyzerEvent> preanaevtlst = null;
+		if (precondwrapperlst!=null) preanaevtlst = precondwrapperlst.getAllConditionAnalyzerEvent();
+
+		FlatAnalyzerConditionWrapperList impcondwrapperlst = evt.getImplicitCreatorPreCondEventWrapperList();
+		if (impcondwrapperlst!=null) preanaevtlst.addAll(impcondwrapperlst.getAllConditionAnalyzerEvent());
+		
+		for (int i=0; i<preanaevtlst.size(); i++){
+			AnalyzerEvent preevt = preanaevtlst.get(i);			
+			HashMap<Transition, AnalyzerEvent> preevtmap = preevt.getPreEventRefBySuperProtocol();
+			if (preevtmap.size()==0) continue;
+			Set<Transition> transset = preevtmap.keySet();
+			Iterator<Transition> iter = transset.iterator();
+			while (iter.hasNext()){
+				Transition supertrans = iter.next();
+				Transition subtrans = supertrans.getSubprotocol();
+				if ((subtrans!=null) && (subtrans.getStateMachine()==trans.getStateMachine())){
+					// the subtrans is same level (protocol) as trans
+					// so the supertrans is in 1 level up of trans
+					evtPreEventRefBySuperProtocol.put(supertrans, preevtmap.get(supertrans));
+				}
+			}
+		}
+	}
 	
 	
 	/**
@@ -287,10 +336,12 @@ public class ScanProtocolAndExecution {
 	static boolean verifyPreCausal(AnalyzerEvent anaevt, Transition trans, Vector<Transition> inpossibility, int matchmode){
 		if ((inpossibility==null) || (inpossibility.size()<=0)) return true;
 		HierachyAnalyzerConditionWrapperList hiercondwrapperlst = anaevt.getHierachyDirectPreCondEventWrapperList();
-		Vector<AnalyzerEvent> hieranaevtlst = hiercondwrapperlst.getAllConditionAnalyzerEvent();
+		Vector<AnalyzerEvent> hieranaevtlst=null;
+		if (hiercondwrapperlst!=null) hieranaevtlst = hiercondwrapperlst.getAllConditionAnalyzerEvent();
 		
 		FlatAnalyzerConditionWrapperList impcondwrapperlst = anaevt.getImplicitCreatorPreCondEventWrapperList();
-		Vector<AnalyzerEvent> impanaevtlst = impcondwrapperlst.getAllConditionAnalyzerEvent();
+		Vector<AnalyzerEvent> impanaevtlst = null;
+		if (impcondwrapperlst!=null) impanaevtlst = impcondwrapperlst.getAllConditionAnalyzerEvent();
 		
 		for (int i=0; i<inpossibility.size(); i++){
 			Transition pretrans = inpossibility.get(i);
@@ -317,7 +368,7 @@ public class ScanProtocolAndExecution {
 	 * Find the corresponding analyzer event that already matched with a pre transition of a transition
 	 * REQUIRE: 
 	 * 1) anaevt already matchs trans
-	 * 2) pretrans is one of the upstream pre transition of trans 
+	 * 2) pretrans is one of the "indirect" pre transition of trans 
 	 * 
 	 * @param anaevt:		The current analyzer event
 	 * @param trans:		The matching transition for anaevt
@@ -325,6 +376,7 @@ public class ScanProtocolAndExecution {
 	 * @return:				The matching analyzer event mached with pretrans
 	 */
 	static AnalyzerEvent findPreAnalyzerEventMatchPreTransition(AnalyzerEvent anaevt, Transition trans, Transition pretrans){
+		
 		return null;
 	}
 	
@@ -367,7 +419,7 @@ public class ScanProtocolAndExecution {
 			Vector<AnalyzerEvent> anaevtlst, 
 			Transition trans,
 			int matchmode){
-		if (anaevtlst==null) return false;
+		if ((anaevtlst==null) || (trans==null)) return false;
 		for (int i=0; i<anaevtlst.size(); i++){
 			AnalyzerEvent anaevt = anaevtlst.get(i);
 			switch (matchmode){

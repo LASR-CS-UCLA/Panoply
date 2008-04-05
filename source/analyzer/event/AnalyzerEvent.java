@@ -545,6 +545,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
     Vector<Transition> paramMatchedTransitions = new Vector<Transition>();
     Vector<Transition> causalMatchedTransitions = new Vector<Transition>();
     Vector<Transition> closedMatchedTransitions = new Vector<Transition>();
+    HashMap<Transition, AnalyzerEvent> preEventRefBySuperProtocol = new HashMap<Transition, AnalyzerEvent>();
     	
     // End of attributes used during the analyzing process 
     // ********************************************************************
@@ -1053,6 +1054,10 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	
 	public Vector<Transition> getClosedMatchedTransitions(){
 		return closedMatchedTransitions;
+	}
+	
+	public HashMap<Transition, AnalyzerEvent> getPreEventRefBySuperProtocol(){
+		return preEventRefBySuperProtocol;
 	}
 	
 	public String getCausalMatchedTransitionRefids(){
