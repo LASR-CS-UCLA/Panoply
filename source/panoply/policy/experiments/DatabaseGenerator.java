@@ -1950,8 +1950,22 @@ public class DatabaseGenerator
                 else
                     clauses[i] = clauses[i] + ",";
             }
+            boolean addedMember = false;    //HACK
+            boolean addedMemberIn = false;  //HACK
             for(int j=0;j<as;j++)
             {
+                if(args.elementAt(j).toString().startsWith("member("))
+                {
+                    if(addedMember)
+                        continue;
+                    addedMember = true;
+                }
+                else if(args.elementAt(j).toString().startsWith("memberIn("))
+                {
+                    if(addedMemberIn)
+                        continue;
+                    addedMemberIn = true;
+                }
                 if(j == 0)
                     clauses[i] = clauses[i] + args.elementAt(j).toString();
                 else
