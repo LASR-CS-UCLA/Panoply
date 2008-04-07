@@ -303,6 +303,8 @@ public class Sphere extends EventReceiver {
 			while (st.hasMoreTokens()) {
 				Network newnet = new Network(st.nextToken());
 				spheremgr.addMaintainedConnection(newnet);
+				if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+						null, newnet, sphere, null, null);
 				JoinEvent je = new JoinEvent(newnet);
 				if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
 						ProtocolID.P_SPHERE_AUTO_JOIN_PARENT,	// protocolID

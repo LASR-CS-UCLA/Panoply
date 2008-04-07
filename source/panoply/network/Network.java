@@ -3,13 +3,14 @@ package panoply.network;
 import java.io.*;
 import java.net.*;
 import java.util.*;
+
+import analyzer.object.DefaultAnalyzerObject;
 import panoply.apps.analyzer.log.PanoplyLogger;
-import panoply.network.NetworkUtils;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
 
 
-public class Network implements Serializable {
+public class Network extends DefaultAnalyzerObject implements Serializable {
 	
 	
     private static final long serialVersionUID =  -6000884686092700986L;

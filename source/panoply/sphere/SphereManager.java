@@ -209,8 +209,12 @@ public class SphereManager extends EventReceiver implements Runnable {
 
 					if(Debug.on) Debug.println("SphereManager",Debug.DETAIL," (relations are zero) maintained connection disconnected");
 					for(int i = 0;i<maintainedConnections.size();i++)  {
-						System.out.println("Queuing JE for " +(Network) maintainedConnections.elementAt(i));
-						queueEvent(new JoinEvent((Network) maintainedConnections.elementAt(i)));
+						Network nw = (Network) maintainedConnections.elementAt(i);
+						System.out.println("Queuing JE for " + nw);
+						JoinEvent je = new JoinEvent(nw);
+						if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+								null, je, this, nw, null);
+						queueEvent(je);
 					
 					}
 				} else

@@ -172,7 +172,9 @@ public class Doorman extends EventReceiver implements Runnable {
 							JoinEvent je = (JoinEvent) evt;
 							Network target =  je.getNetwork();
 							if (je instanceof MaintainedJoinEvent) {
-								sm.addMaintainedConnection(target);								
+								sm.addMaintainedConnection(target);	
+								if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+										null, target, this, je, null);							
 								if (Debug.on)
 									Debug.println("Doorman", Debug.INFO,
 											"Added maintained connection");

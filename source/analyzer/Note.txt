@@ -265,13 +265,19 @@ Meeting Mar 31, 2008
 		How confident is the scanning:
 			Match protocol 1 but not protocol 2 (half match): is it correct or a bug?
 			Match a precondition but post condition fail: is it a bug? or post condition not yet happen?
-		Found bug in protocol
+		Found bug in protocol (unaticipated cuz i'm not the programmer)
 		Currently half match: (only match prefix) --> potential match only
 	Make analyzer more independent with Panoply source code:
-		Before, mostly files are located inside a Panoply directory, now only few files
+		Before, mostly files are located inside a Panoply directory, now only few files:
+			What are they for? Some number on this? --> modular of Analyzer
 
 Bugs:
 	(E1 & E2) --> E3
 		found e1 matched with E1
 		found e2 only match parameter with E2
 		--> the reason for E3 not happen --> highly from e2 
+		
+Thesis: short
+Contributions:
+	Difference with the past:
+		
