@@ -148,7 +148,7 @@ public class LogFileBrowserFrame extends JFrame implements ItemListener {
 		}
 		
 		checkSubDir = new JCheckBox("Scan sub directory");
-		checkSubDir.setSelected(true);
+		checkSubDir.setSelected(false);
 		checkSubDir.setBounds(logFileScrollPane.getX() + logFileScrollPane.getWidth() + 20,
 				button[button.length-1].getY() + logDirButtonH + 30,
 				logDirButtonW, 
