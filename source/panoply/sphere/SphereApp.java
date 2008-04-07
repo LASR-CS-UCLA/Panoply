@@ -52,6 +52,14 @@ public abstract class SphereApp extends EventReceiver {
 		return super.sendMyEvent(sendEvent, condEvent);		
 	}
 	
+	public PanoplyAnalyzerEvent sendMyEvent(String protocolID, Event sendEvent, AnalyzerObject condEvent){
+		// fixing the eventProducer
+		if (sendEvent!=null) {
+			sendEvent.setAppName(sphereappname);
+		}
+		return super.sendMyEvent(protocolID, sendEvent, condEvent);		
+	}
+	
 	
 	/**
 	 * Send an event (that IS created by this class) out/up to the sphere and log it

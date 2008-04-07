@@ -35,13 +35,13 @@ public class ScanProtocolAndExecution {
 
 		Vector<AnalyzerEvent> singleMatchLst = findMatchedEventTemplateAndPossibleTransitionForAnalyzerEvent(evtlst, protocolProject);
 		// checkCausalForAnalyzerEventWithSingleTransitionMatch(singleMatchLst);
-		checkCausal(evtlst);
+		Vector<AnalyzerEvent> matchedEventLst = checkCausal(evtlst);
 		
 		
 
 		System.out.println("------- End scanning protocol model");
 		
-		return null;
+		return matchedEventLst;
 		
 		/*
 		
@@ -147,6 +147,7 @@ public class ScanProtocolAndExecution {
 		Vector<Transition> errtrans = new Vector<Transition>();
 		int preandpostmatchedevent = 0;
 		int preonlymatchedevent = 0;
+		Vector<AnalyzerEvent> extraPreEvtLst = new Vector<AnalyzerEvent>();
 		for (int i=0; i<singleMatchList.size();i++){
 			AnalyzerEvent anaevt = singleMatchList.get(i);    
 			Vector<Transition> translst = anaevt.getParamMatchedTransitions();
@@ -155,7 +156,8 @@ public class ScanProtocolAndExecution {
 				continue;
 			} 
 			Transition trans = translst.get(0);
-			if (!verifyPreCausal(anaevt, trans, MATCH_MODE_PARAM)){
+			extraPreEvtLst.removeAllElements();
+			if (!verifyPreCausal(anaevt, trans, MATCH_MODE_PARAM, extraPreEvtLst)){
 				
 				if (!errtrans.contains(trans)){
 					System.out.println("Mismatch in pre condition between execution and protocol for anaevt="
@@ -191,9 +193,16 @@ public class ScanProtocolAndExecution {
 				+ preonlymatchedevent);
 	}
 	
-	static void checkCausal(
+	/**
+	 * @param evtlst:		list of event to be matched
+	 * @return:				the list of event matched with a transition
+	 */
+	static Vector<AnalyzerEvent> checkCausal(
 			Vector<AnalyzerEvent> evtlst){
 		boolean neweventadded = true;
+		Vector<AnalyzerEvent> extraPreEvtLst = new Vector<AnalyzerEvent>();
+		int numprecausalmatched = 0;
+		Vector<AnalyzerEvent> matchedEventList = new Vector<AnalyzerEvent>();
 		while (neweventadded){
 			neweventadded = false;
 			for (int i=0; i<evtlst.size(); i++){
@@ -205,35 +214,44 @@ public class ScanProtocolAndExecution {
 					// find a transition that matchs parameter but not match causal yet
 					// to see if we can match causal
 					for (int j=0; j<matchedparam.size(); j++){
-						Transition trans = matchedparam.get(i);
+						Transition trans = matchedparam.get(j);
 						Vector<Transition> matchedcausal = evt.getCausalMatchedTransitions();
 						if (!matchedcausal.contains(trans)){
-							// found a transition but check if it contains a subprotocol, 
+							// found a transition matchs param but not casual yet
+							// now check if it contains a subprotocol, 
 							// if so, the subprotocol must satisfy first
 							if ((trans.getSubprotocol()!=null) && 
 								!matchedcausal.contains(trans.getSubprotocol())) continue;	// subprotcol not match so skip it
 							
 							// now check if all preconditions are satisfied
-							if (verifyPreCausal(evt, trans, MATCH_MODE_CAUSAL)){
+							extraPreEvtLst.removeAllElements();
+							if (verifyPreCausal(evt, trans, MATCH_MODE_CAUSAL, extraPreEvtLst)){
 								matchedcausal.add(trans);
+								addPreEventRefBySuperProtocol(evt, trans, extraPreEvtLst);
 								newmatchedparamadded = true;					
 								neweventadded = true;			
+								numprecausalmatched++;
+								if (!matchedEventList.contains(evt)) matchedEventList.add(evt);
 							}
 						}
-					}
-				}
-			}
-		}
+					}	// for all param-matched transitions (from all protocol) 
+				}	// while newmatchedparamadded (a protocol is added)
+			}	// for all event list
+		} // while neweventadded
+		System.out.println("Causal-Matching pair (event-transition) " + numprecausalmatched);
+		return matchedEventList;
 	}
 	
 	/**
 	 * Carry on the PreEventRefBySuperProtocol by checking if any pre analyzer event
 	 * might be referenced by 1 level higher protocol
 	 * 
-	 * @param evt:		the analyzer event
-	 * @param trans:	the transition that match the analyzer event
+	 * @param evt:				the analyzer event
+	 * @param trans:			the transition that match the analyzer event
+	 * @param extraAnaEvtLst:	contains pre event that use a subprotocol
 	 */
-	static void addPreEventRefBySuperProtocol(AnalyzerEvent evt, Transition trans){
+	static void addPreEventRefBySuperProtocol(AnalyzerEvent evt, Transition trans, 
+			Vector<AnalyzerEvent> extraPreEvtLst){
 
 		// if this transition might be used by any super protocol
 		// add the anaevent into the preEventRefBySuperProtocol
@@ -253,6 +271,8 @@ public class ScanProtocolAndExecution {
 
 		FlatAnalyzerConditionWrapperList impcondwrapperlst = evt.getImplicitCreatorPreCondEventWrapperList();
 		if (impcondwrapperlst!=null) preanaevtlst.addAll(impcondwrapperlst.getAllConditionAnalyzerEvent());
+		
+		preanaevtlst.addAll(extraPreEvtLst);		
 		
 		for (int i=0; i<preanaevtlst.size(); i++){
 			AnalyzerEvent preevt = preanaevtlst.get(i);			
@@ -279,16 +299,18 @@ public class ScanProtocolAndExecution {
 	 * @param anaevt
 	 * @param trans
 	 * @param matchmode
+	 * @param extraAnaEvtLst:	pre event that use a subprotocol will be added to this list
 	 * @return
 	 */
-	static boolean verifyPreCausal(AnalyzerEvent anaevt, Transition trans, int matchmode){
+	static boolean verifyPreCausal(AnalyzerEvent anaevt, Transition trans, 
+			int matchmode, Vector<AnalyzerEvent> extraAnaEvtLst){
 		Vector<Vector<Transition>> hierInLst = ProtocolHelper.getHierachyInTransitionListOf(trans);
 		if ((hierInLst==null) || (hierInLst.size()==0)) return true;
 		// check if match at least one possibility
 		int matchCount = 0;
 		for (int i=0; i<hierInLst.size(); i++){
 			Vector<Transition> possibility = hierInLst.get(i);	// get each possibility to test
-			if (verifyPreCausal(anaevt, trans, possibility, matchmode)) matchCount++;
+			if (verifyPreCausal(anaevt, trans, possibility, matchmode, extraAnaEvtLst)) matchCount++;
 		}
 		if (matchCount>1){
 			System.out.println("WARNING: the pre conditions satisfy more than 1 possibility, anaevt=" 
@@ -331,9 +353,11 @@ public class ScanProtocolAndExecution {
 	 * @param trans:			transition to match with
 	 * @param inpossibility:	all the pre conditions that the analyzer event must satisfy
 	 * @param matchmode:
+	 * @param extraAnaEvtLst:	pre event that use a subprotocol will be added to this list
 	 * @return
 	 */
-	static boolean verifyPreCausal(AnalyzerEvent anaevt, Transition trans, Vector<Transition> inpossibility, int matchmode){
+	static boolean verifyPreCausal(AnalyzerEvent anaevt, Transition trans, Vector<Transition> inpossibility, 
+			int matchmode, Vector<AnalyzerEvent> extraAnaEvtLst){
 		if ((inpossibility==null) || (inpossibility.size()<=0)) return true;
 		HierachyAnalyzerConditionWrapperList hiercondwrapperlst = anaevt.getHierachyDirectPreCondEventWrapperList();
 		Vector<AnalyzerEvent> hieranaevtlst=null;
@@ -343,17 +367,46 @@ public class ScanProtocolAndExecution {
 		Vector<AnalyzerEvent> impanaevtlst = null;
 		if (impcondwrapperlst!=null) impanaevtlst = impcondwrapperlst.getAllConditionAnalyzerEvent();
 		
+		Vector<AnalyzerEvent> extrapreevtlst = new Vector<AnalyzerEvent>();
+		
 		for (int i=0; i<inpossibility.size(); i++){
 			Transition pretrans = inpossibility.get(i);
 			// check if pretrans and trans are from the same sub protocol
 			if (ProtocolHelper.isFromSameSubProtocol(pretrans, trans)){
+				
 				// the subprotocol must be satisfied already 
 				// need to find the corresponding analyzer event for sub protocol of pretrans
-				AnalyzerEvent preanaevt = findPreAnalyzerEventMatchPreTransition(anaevt, trans.getSubprotocol(), pretrans.getSubprotocol());
-				if (preanaevt==null) return false;	// can't find the corresponding analyzer event --> not match
+				AnalyzerEvent preanaevt = findPreAnalyzerEventMatchPreTransition(anaevt, trans, pretrans);
+				if (preanaevt==null){
+					/*
+					if (trans.getRefid().equals("tid-1206148928871")){
+						System.out.println("verifyPreCausal 3 ");
+					}
+					*/
+					return false;	// can't find the corresponding analyzer event --> not match
+				}
+				/*
+				if (trans.getRefid().equals("tid-1206148928871")){
+					System.out.println("verifyPreCausal 4 " + preanaevt.getDisplayTitle()
+							+ " " + preanaevt.getCausalMatchedTransitionRefids());
+					Set<Transition> aset = preanaevt.getPreEventRefBySuperProtocol().keySet();
+					Iterator<Transition> iter = aset.iterator();
+					while (iter.hasNext()){
+						System.out.println(iter.next().getRefid());
+					}
+				}
+				*/
 				// so the preanaevt satisfy the sub protocol requirement
 				// still need to make sure the preanaevt also satisfy the pretrans
-				if (!preanaevt.getCausalMatchedTransitions().contains(pretrans)) return false;
+				if (!preanaevt.getCausalMatchedTransitions().contains(pretrans)){
+					/*
+					if (trans.getRefid().equals("tid-1206148928871")){
+						System.out.println("verifyPreCausal 5 ");
+					}
+					*/
+					return false;
+				}
+				if (!extraAnaEvtLst.contains(preanaevt)) extrapreevtlst.add(preanaevt);
 			} else{			
 				// make sure this transition is in the real condition list
 				if (!verifyContainAnalyzerMatchTransition(hieranaevtlst, pretrans, matchmode) &&
@@ -361,6 +414,7 @@ public class ScanProtocolAndExecution {
 			}
 		}
 		// All out transitions are satisfied
+		extraAnaEvtLst.addAll(extrapreevtlst);
 		return true;
 	}
 	
@@ -376,8 +430,7 @@ public class ScanProtocolAndExecution {
 	 * @return:				The matching analyzer event mached with pretrans
 	 */
 	static AnalyzerEvent findPreAnalyzerEventMatchPreTransition(AnalyzerEvent anaevt, Transition trans, Transition pretrans){
-		
-		return null;
+		return anaevt.getPreEventRefBySuperProtocol().get(pretrans);
 	}
 	
 	/**

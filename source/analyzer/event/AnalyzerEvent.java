@@ -110,13 +110,13 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	 */
 	public UIComponent getBriefDynamicDataComponent(){
 		UIComponent comp = new UIComponent(UI_ID_ANA_EVENT);
-		if (codeID!=null) comp.addSubComponent(new UIComponent(UI_ID_CODE_ID, codeID));
 		if (hasCausalMatchedTransition()) comp.addSubComponent(
 				new UIComponent(UI_ID_TRANS_ID, getCausalMatchedTransitionRefids()));
 		if (hasMatchedEventTemplate()) 
 			comp.addSubComponent(
 				new UIComponent(EventTemplateHelper.UI_ID_EVENT_TEMPLATE_ID, 
-						getMatchedEventTemplateRefids()));	
+						getMatchedEventTemplateRefids()));
+		if (codeID!=null) comp.addSubComponent(new UIComponent(UI_ID_CODE_ID, codeID));	
 		comp.addSubComponent(new UIComponent(UI_ID_TIMESTAMP, getTimestamps()+""));
 		comp.addSubComponent(new UIComponent(UI_ID_ANA_EVT_TYPE, getObjectToString(getEventType())));
 		comp.addSubComponent(new UIComponent(UI_ID_STATUS, getEventStatusString()));
@@ -1062,6 +1062,9 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	
 	public String getCausalMatchedTransitionRefids(){
 		if (causalMatchedTransitions.size()<=0) return null;
+		if (causalMatchedTransitions.get(0).getRefid()==null){
+			System.out.println("Null refid for transition " + causalMatchedTransitions.get(0).getName());
+		}
 		StringBuffer sb = new StringBuffer(causalMatchedTransitions.get(0).getRefid());
 		for (int i=1; i<causalMatchedTransitions.size(); i++){
 			sb.append(";");

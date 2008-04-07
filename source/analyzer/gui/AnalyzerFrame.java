@@ -52,7 +52,7 @@ public abstract class AnalyzerFrame extends JFrame{
 	protected static String dialogName = "Analyzer Viewer";
 	JDesktopPane analyzerDesktopPane = null;
 
-	AnalyzerViewerMenuBar menuBar = null;
+	AnalyzerFrameMenuBar menuBar = null;
 	EventSelectionListener eventSelectionListener;
 	AnlyzerInternalFrameListener analyzerInternalFrameListener;
 
@@ -98,7 +98,7 @@ public abstract class AnalyzerFrame extends JFrame{
 		analyzerDesktopPane.setDragMode(JDesktopPane.OUTLINE_DRAG_MODE);
 		setContentPane(analyzerDesktopPane);
 
-		menuBar = new AnalyzerViewerMenuBar(this);
+		menuBar = new AnalyzerFrameMenuBar(this);
 		setJMenuBar(menuBar);
 		eventSelectionListener = new EventSelectionListener();
 		analyzerInternalFrameListener = new AnlyzerInternalFrameListener();

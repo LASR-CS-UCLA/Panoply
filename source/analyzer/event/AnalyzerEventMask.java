@@ -105,7 +105,10 @@ public class AnalyzerEventMask implements Serializable{
 	public static boolean isMatchedMask(UIComponent datacomp, UIComponent maskcomp){
 		if ((maskcomp==null) || (datacomp==null)) return false;
 		if (maskcomp.getRawValue()!=null){
-			if (!maskcomp.getRawValue().equals(datacomp.getRawValue())) return false;
+			if (datacomp.getRawValue()==null) return false;
+			if (datacomp.getComponentID()==AnalyzerEvent.UI_ID_TRANS_ID){
+				if (datacomp.getRawValue().indexOf(maskcomp.getRawValue())<0) return false;
+			} else if (!maskcomp.getRawValue().equals(datacomp.getRawValue())) return false;
 		}
 
 		for (int i=0; i<maskcomp.getSubComponentCount(); i++){

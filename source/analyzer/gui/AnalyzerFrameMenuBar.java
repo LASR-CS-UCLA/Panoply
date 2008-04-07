@@ -15,7 +15,7 @@ import javax.swing.KeyStroke;
 
 import analyzer.protocoldef.UICommand;
 
-public class AnalyzerViewerMenuBar extends JMenuBar{
+public class AnalyzerFrameMenuBar extends JMenuBar{
 	/**
 	 * 
 	 */
@@ -38,7 +38,7 @@ public class AnalyzerViewerMenuBar extends JMenuBar{
 	HashMap<JInternalFrame, JMenuItem> menuItemForInternalFrame;
 
 	
-	public AnalyzerViewerMenuBar(AnalyzerFrame parent){
+	public AnalyzerFrameMenuBar(AnalyzerFrame parent){
 		parentDialog = parent;
 		
 		menubaractionlistener = new MenuBarActionListener();

@@ -314,7 +314,9 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
     			// lower level causal
     			// AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(event);				
     			// event.removeObjectStateLayer();		// going up one layer
-    			PanoplyLogger.logPanoplyEventProcessing(event, this);
+    			PanoplyLogger.logPanoplyEventProcessing(
+    					ProtocolID.SP_USER_DEV_LOC_REFRESH_UPDATE_PROCESSING, 
+    					event, this);
     		}
             String locinfo[] = (String []) event.attachment;
             if (databaseName.equals(locinfo[2])) {
@@ -357,7 +359,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         if(!locinfo[3].equals(currentLocationAddr) && !locinfo[3].equals(targetLocation)) {
             
             System.out.println(getLocalSphereID() + ": Submitting Join Event " + locinfo[3] + "," + currentLocationAddr + ","+targetLocation);
-            sendMyEvent(new JoinEvent(new Network(locinfo[3])), event);
+            sendMyEvent(ProtocolID.SP_USER_DEV_JOIN_LOC_SPHERE, new JoinEvent(new Network(locinfo[3])), event);
             
             if(currentLocationAddr!=targetLocation) wrongLocations.add(targetLocation);
             targetLocation = locinfo[3];
@@ -376,7 +378,8 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
     			// lower level causal
     			AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(appEvent);				
     			appEvent.removeObjectStateLayer();		// going up one layer
-    			PanoplyLogger.logPanoplyEventProcessing(null, appEvent, null, this, precondwrapper, null);
+    			PanoplyLogger.logPanoplyEventProcessing(ProtocolID.SP_USER_DEV_SPDB_UPDATE_PROCESS, 
+    					appEvent, null, this, precondwrapper, null);
     		}
             spMasterID = new SphereID(appEvent.sourcesphere.toString(),true);
             Measurements.receiveLocalizationMap = System.currentTimeMillis();
@@ -397,7 +400,8 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
             sphereEvent.setScope(new TtlEventScope (1));
         	// ANALYZER
             if (PanoplyLogger.on){        	
-            	PanoplyLogger.logPanoplyObjectCreated(sphereEvent, this, appEvent);
+            	PanoplyLogger.logPanoplyObjectCreated(ProtocolID.SP_USER_DEV_ADD_MAP, 
+            			sphereEvent, this, appEvent, null);
             	sphereEvent.addObjectStateLayer();		// preparing to go down protocol layer
             }
             sendMyEvent(sphereEvent);     

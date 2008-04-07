@@ -46,7 +46,8 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
         initialize(this);
         setSphereApp(this);
 		setAppName("SmartPartyMasterApplication");
-		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(ProtocolID.SP_MASTER_CREATED, 
+				this, null, null, null);
 
 		databaseDirName = SpherePrefs.getProperty(SemanticLocationMapper.DefaultDBDirStringTag,
 												  DefaultDatabaseDirName);
@@ -313,7 +314,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
     			AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(event);				
     			event.removeObjectStateLayer();		// going up one layer
     			PanoplyLogger.logPanoplyEventProcessing(
-    					null, 
+    					ProtocolID.SP_MASTER_SPDB_QUERY_PROCESS, 
     					event, 
     					null, 
     					this, 
@@ -351,7 +352,8 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 	        newEvent.setScope(new TtlEventScope(0));
         	// ANALYZER
             if (PanoplyLogger.on){        	
-            	PanoplyLogger.logPanoplyObjectCreated(newEvent, this, event);
+            	PanoplyLogger.logPanoplyObjectCreated(ProtocolID.SP_MASTER_SPDB_UPDATE_CREATE, 
+            			newEvent, this, event, null);
             	newEvent.addObjectStateLayer();		// preparing to go down protocol layer
             }
 			sendMyEvent(new DirectedEvent(newEvent, event.getVisitedSpheres()), event);

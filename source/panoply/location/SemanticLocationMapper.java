@@ -117,9 +117,11 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		init();
 
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+				ProtocolID.P_SEMAN_LOC_MAP_CREATED,
 				this,		// createdObject
 				sm, 		// creatorObject
-				sm			// conditionEvent
+				sm,			// conditionEvent
+				null		// no extra param
 				);
 		
 		this.sm = sm;
@@ -617,7 +619,8 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 				// lower level causal
 				// AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(event);				
 				// event.removeObjectStateLayer();		// going up one layer
-				PanoplyLogger.logPanoplyEventProcessing(event, this);
+				PanoplyLogger.logPanoplyEventProcessing(ProtocolID.P_SEMAN_LOC_MAP_LOC_ADDLOCDB_PROCESS,
+						event, this);
 			}
 			AddLocationDBEvent e = (AddLocationDBEvent) event;
 			RawTextDatabase rawDB = e.getRawDatabase();

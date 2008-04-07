@@ -45,9 +45,10 @@ public class ProtocolID {
 	public static String P_LOC_NET_MAN_JOIN_SPHERE = "1204764655755";
 	public static String P_LOC_NET_MAN_REFRESH_PROCESSING = "1204764989114";
 	public static String P_LOC_NET_MAN_UPDATE_PROCESSING = "1205981123964";
-
 	public static String P_REL_MANAGER_CREATE = "1204679269621";
 	
+	public static String P_SEMAN_LOC_MAP_CREATED = "1207539191389";
+	public static String P_SEMAN_LOC_MAP_LOC_ADDLOCDB_PROCESS = "1207538477968";	
 	public static String P_SEMAN_LOC_MAP_REFRESH = "1204765524318";
 	public static String P_SEMAN_LOC_MAP_UPDATE = "1205979890036";
 	
@@ -55,8 +56,13 @@ public class ProtocolID {
 	public static String P_SPHERE_CREATE = "1204667416381";
 	public static String P_SPHERE_HANDLE_CREATE = "1204760362558";
 	public static String P_SPHERE_MANAGER_CREATE = "1204667040465";
-	
+		
 	public static String SP_AUDIO_CACHING_THREAD_CREATED = "1195510583942";  
+	
+	public static String SP_MASTER_CREATED = "1207595235156";
+	public static String SP_MASTER_SPDB_QUERY_PROCESS = "1207555663048";
+	public static String SP_MASTER_SPDB_UPDATE_CREATE = "1207552081411";
+	
 	public static String SP_MEDIA_DELIVERY_REQ_CREATE = "1195510583908"; 
 	public static String SP_MEDIA_DELIVERY_REQ_PROCESS = "1195510583915";
 	public static String SP_MEDIA_DELIVERY_RES_CREATE = "1195510583922";
@@ -87,6 +93,11 @@ public class ProtocolID {
 	
 	public static String SP_SONG_QUEUE_NOT_FULL_CREATE = "1204018809548";
 
+	public static String SP_USER_DEV_ADD_MAP = "1207539582251";	
+	public static String SP_USER_DEV_JOIN_LOC_SPHERE = "1207530400186";
+	public static String SP_USER_DEV_LOC_REFRESH_UPDATE_PROCESSING = "1207532098977";
+	public static String SP_USER_DEV_SPDB_UPDATE_PROCESS = "1207551115786";
+	
 	public static String SP_VOTE_NXT_SONG_REQ_CREATE = "1204017972892";
 	public static String SP_VOTE_NXT_SONG_REQ_PROCESS = "1204017801586";
 	public static String SP_VOTE_NXT_SONG_RES_CREATE = "1204015234911";
