@@ -7,7 +7,7 @@ import java.util.*;
 
 import analyzer.*;
 import analyzer.event.*;
-import analyzer.gui.panel.EventManipulationPanel;
+import analyzer.gui.internalframe.EventInformationDetailInternalFrame;
 import analyzer.gui.panel.treepanel.TreePanel;
 import analyzer.object.AnalyzerConditionWrapperObject;
 import analyzer.object.AnalyzerObject;
@@ -78,10 +78,10 @@ public class EventCausalChainPanel extends TreePanel{
 					condlst[1] = causedanaevent.getImplicitCreatorPreCondEventWrapperList().getAllConditionWrapper();
 				}
 				switch (traceLevelOption){
-				case EventManipulationPanel.TRACE_COMBO_ALL_LEVEL:
+				case EventInformationDetailInternalFrame.TRACE_COMBO_ALL_LEVEL:
 					condlst[0] = causedanaevent.getDirectPreCondEventWrapperList().getAllConditionWrapper();
 					break;
-				case EventManipulationPanel.TRACE_COMBO_1_LEVEL:
+				case EventInformationDetailInternalFrame.TRACE_COMBO_1_LEVEL:
 					HierachyAnalyzerConditionWrapperList hierachywrapperlst = causedanaevent.getHierachyDirectPreCondEventWrapperList();
 					if (hierachywrapperlst!=null) condlst[0] = hierachywrapperlst.getHighestLevelConditionWrapper();
 					break;
@@ -92,10 +92,10 @@ public class EventCausalChainPanel extends TreePanel{
 				}
 				// else if trace postcond then check if contained postcond
 				switch (traceLevelOption){
-				case EventManipulationPanel.TRACE_COMBO_ALL_LEVEL:
+				case EventInformationDetailInternalFrame.TRACE_COMBO_ALL_LEVEL:
 					condlst[0] = causedanaevent.getDirectPostCondEventWrapperList().getAllConditionWrapper();
 					break;
-				case EventManipulationPanel.TRACE_COMBO_1_LEVEL:
+				case EventInformationDetailInternalFrame.TRACE_COMBO_1_LEVEL:
 					HierachyAnalyzerConditionWrapperList hierachywrapperlst = causedanaevent.getHierachyDirectPostCondEventWrapperList();
 					if (hierachywrapperlst!=null) condlst[0] = hierachywrapperlst.getHighestLevelConditionWrapper();
 					break;

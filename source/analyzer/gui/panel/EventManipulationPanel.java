@@ -34,12 +34,12 @@ public class EventManipulationPanel extends JPanel implements ActionListener{
 	// public static final String DIRECTION_CMD = "DIRCMD";
 	
 	public static final String[] DIRECTION_COMBO_STRING = {"Backward", "Forward"};
-	public static final int DIRECTION_COMBO_BACKWARD = 0;
-	public static final int DIRECTION_COMBO_FORWARD = 1;
+	static final int DIRECTION_COMBO_BACKWARD = 0;
+	static final int DIRECTION_COMBO_FORWARD = 1;
 	
 	public static final String[] TRACE_COMBO_STRING = {"All level", "1-level"};
-	public static final int TRACE_COMBO_ALL_LEVEL= 0;
-	public static final int TRACE_COMBO_1_LEVEL = 1;
+	static final int TRACE_COMBO_ALL_LEVEL= 0;
+	static final int TRACE_COMBO_1_LEVEL = 1;
 	
 	static int firstX = 10;
 	static int firstY = 20;

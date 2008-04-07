@@ -24,7 +24,7 @@ import panoply.sphere.SpherePrefs;
  * 
  */
 public class PanoplyAnalyzerFrame extends AnalyzerFrame {
-	PanoplyApplication panoplyApplication = new PanoplyApplication();
+	PanoplyApplication panoplyApplication = null;
 	
 	//********************************************
 	//********* USER INTERFACE *******************
@@ -38,9 +38,7 @@ public class PanoplyAnalyzerFrame extends AnalyzerFrame {
 	public PanoplyAnalyzerFrame(AnalyzerApp parent) {
 		super();
 		
-		currentLogDir = SpherePrefs.getProperty(
-				PanoplyPreferenceTag.COLLECTED_LOG_DIR_STRING,
-				AnalyzerFrame.DEFAULT_LOG_DIR);
+		currentLogDir = "/root/party-log/";
 				
 		resetLogProcessor();	
 		
@@ -142,6 +140,7 @@ public class PanoplyAnalyzerFrame extends AnalyzerFrame {
 	*/
 	
 	public void dropEvent(EventToDrop evttodrop){
+		if (panoplyApplication==null) panoplyApplication = new PanoplyApplication();
         Network spherenet = new Network("131.179.192.170:1066");
         JoinEvent je = new JoinEvent(spherenet);
         je.manuallyGenerated = true;
@@ -149,6 +148,7 @@ public class PanoplyAnalyzerFrame extends AnalyzerFrame {
 	}
 	
 	public void undropEvent(EventToDrop evttodrop){
+		if (panoplyApplication==null) panoplyApplication = new PanoplyApplication();
         Network spherenet = new Network("131.179.192.170:1066");
         JoinEvent je = new JoinEvent(spherenet);
         je.manuallyGenerated = true;

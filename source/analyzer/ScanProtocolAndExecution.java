@@ -605,4 +605,32 @@ public class ScanProtocolAndExecution {
 		
 		return matchCausalLst;
 	}
+	
+
+	
+	/**
+	 * @param evtlst
+	 * @param transitionID
+	 * @param matchMode
+	 * @return
+	 */
+	public static Vector<AnalyzerEvent> findEventMatchTransition(
+			Vector<AnalyzerEvent> evtlst, Transition transition, int matchMode){
+		Vector<AnalyzerEvent> result = new Vector<AnalyzerEvent>();
+		for (int i=0; i<evtlst.size(); i++){
+			AnalyzerEvent anaevt = evtlst.get(i);
+			switch (matchMode){
+			case MATCH_MODE_PARAM:
+				if (anaevt.getParamMatchedTransitions().contains(transition)) result.add(anaevt);
+				break;
+			case MATCH_MODE_CAUSAL:
+				if (anaevt.getCausalMatchedTransitions().contains(transition)) result.add(anaevt);
+				break;
+			case MATCH_MODE_CLOSED:
+				if (anaevt.getClosedMatchedTransitions().contains(transition)) result.add(anaevt);
+				break;				
+			}
+		}
+		return result;
+	}
 }

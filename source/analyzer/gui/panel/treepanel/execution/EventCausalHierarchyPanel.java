@@ -7,7 +7,7 @@ import java.util.*;
 
 import analyzer.*;
 import analyzer.event.*;
-import analyzer.gui.panel.EventManipulationPanel;
+import analyzer.gui.internalframe.EventInformationDetailInternalFrame;
 import analyzer.gui.panel.treepanel.TreePanel;
 import analyzer.object.AnalyzerConditionWrapperObject;
 import analyzer.object.AnalyzerObject;
@@ -29,11 +29,11 @@ public class EventCausalHierarchyPanel extends TreePanel{
 		Vector<AnalyzerConditionWrapperObject> conditionlst = null;
 		
 		switch (direction){
-		case EventManipulationPanel.DIRECTION_COMBO_BACKWARD:
+		case EventInformationDetailInternalFrame.DIRECTION_COMBO_BACKWARD:
 			HierachyAnalyzerConditionWrapperList hierachywrapperlst = anaevent.getHierachyDirectPreCondEventWrapperList();
 			if (hierachywrapperlst!=null) conditionlst = hierachywrapperlst.getHighestLevelConditionWrapper();
 			break;
-		case EventManipulationPanel.DIRECTION_COMBO_FORWARD:
+		case EventInformationDetailInternalFrame.DIRECTION_COMBO_FORWARD:
 			hierachywrapperlst = anaevent.getHierachyDirectPostCondEventWrapperList();
 			if (hierachywrapperlst!=null) conditionlst = hierachywrapperlst.getHighestLevelConditionWrapper();
 			break;

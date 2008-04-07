@@ -24,7 +24,7 @@ import analyzer.event.EnhancedAnalyzerEventList;
 import analyzer.gui.internalframe.EventCausalChainInternalFrame;
 import analyzer.gui.internalframe.EventCausalHierarchyInternalFrame;
 import analyzer.gui.internalframe.EventListInternalFrame;
-import analyzer.gui.internalframe.EventManipulationInternalFrame;
+import analyzer.gui.internalframe.EventInformationDetailInternalFrame;
 import analyzer.gui.internalframe.EventTypeInternalFrame;
 import analyzer.gui.internalframe.LogFileInfoInternalFrame;
 import analyzer.gui.internalframe.MessageInternalFrame;
@@ -61,7 +61,7 @@ public abstract class AnalyzerFrame extends JFrame{
 	EventTypeInternalFrame eventTypeInternalFrame;
 	MessageInternalFrame ifMessage;
 	ToolInternalFrame toolInternalFrame;
-	EventManipulationInternalFrame eventManipulationInternalFrame;
+	EventInformationDetailInternalFrame eventManipulationInternalFrame;
 	
 	Vector<JInternalFrame> systemInternalFrames = new Vector<JInternalFrame>();
 	Vector<JInternalFrame> userInternalFrames = new Vector<JInternalFrame>();
@@ -130,7 +130,7 @@ public abstract class AnalyzerFrame extends JFrame{
 		toolInternalFrame.setLocation(secondX, firstY);
 		addSystemInternalFrame(toolInternalFrame);
 		
-		eventManipulationInternalFrame = new EventManipulationInternalFrame(this);
+		eventManipulationInternalFrame = new EventInformationDetailInternalFrame(this);
 		eventManipulationInternalFrame.setLocation(secondX, secondY);
 		addSystemInternalFrame(eventManipulationInternalFrame);
 		
@@ -145,7 +145,7 @@ public abstract class AnalyzerFrame extends JFrame{
 		specFileDialog.setFileFilter(specFileFilter);
 	}
 	
-	public EventManipulationInternalFrame getEventManipulationInternalFrame(){
+	public EventInformationDetailInternalFrame getEventManipulationInternalFrame(){
 		return eventManipulationInternalFrame;
 	}
 	
@@ -362,6 +362,30 @@ public abstract class AnalyzerFrame extends JFrame{
 	// ********************************************************************
 
 	/**
+	 * Find all events matchs the transition ID, called from the SearchPanel (when user
+	 * click on the search button)
+	 * 
+	 * @param eventmask:	the mask to find the event
+	 * @param sortOption:	option to sort (see EventInstancePanel)
+	 */
+	/**
+	 * Find all events matchs the transition ID, called from the EventInformationDetail 
+	 * 
+	 * @param transitionid
+	 */
+	public void searchEventMatchTransition(Transition transition, int matchMode){
+		Vector<AnalyzerEvent> allevt = logProcessor.getAnalyzerEventList().getEventVector();
+		Vector<AnalyzerEvent> result = ScanProtocolAndExecution.findEventMatchTransition(
+				allevt, transition, matchMode);
+		EventListInternalFrame eventListInternalFrame = 
+			new EventListInternalFrame("Events matched with protocol", 
+					result,
+					eventSelectionListener);
+		eventListInternalFrame.setLocation(firstX, firstY);
+		addUserInternalFrame(eventListInternalFrame);
+	}
+
+	/**
 	 * Find all events satisfied the mask and create a new tab
 	 * to show the results, called from the SearchPanel (when user
 	 * click on the search button)
@@ -412,7 +436,7 @@ public abstract class AnalyzerFrame extends JFrame{
 	 * @param anaevent
 	 */
 	public void showAnalyzerEventDetailInNewFrame(AnalyzerEvent anaevent){		
-		EventManipulationInternalFrame newFrame = new EventManipulationInternalFrame(this);
+		EventInformationDetailInternalFrame newFrame = new EventInformationDetailInternalFrame(this);
 		newFrame.setLocation(secondX, secondY);
 		showAnalyzerEventDetail(newFrame, anaevent);
 		newFrame.setClosable(true);
@@ -424,7 +448,7 @@ public abstract class AnalyzerFrame extends JFrame{
 	 * @param frame
 	 * @param anaevent
 	 */
-	public void showAnalyzerEventDetail(EventManipulationInternalFrame frame,
+	public void showAnalyzerEventDetail(EventInformationDetailInternalFrame frame,
 			AnalyzerEvent anaevent){
 		printStatus("["+anaevent.getEventLongTitle()+"] ");
 		printlnStatus(anaevent.toDetailString());
@@ -506,7 +530,7 @@ public abstract class AnalyzerFrame extends JFrame{
 	 * @param transition
 	 */
 	public void showTransitionDetailInNewFrame(Transition transition){		
-		EventManipulationInternalFrame newFrame = new EventManipulationInternalFrame(this);
+		EventInformationDetailInternalFrame newFrame = new EventInformationDetailInternalFrame(this);
 		newFrame.setLocation(secondX, secondY);
 		newFrame.newTransitionSelected(transition);
 		newFrame.setClosable(true);

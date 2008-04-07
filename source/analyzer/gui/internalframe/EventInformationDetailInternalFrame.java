@@ -14,10 +14,11 @@ import javax.swing.JScrollPane;
 
 import org.omg.uml.behavioralelements.statemachines.Transition;
 
+import analyzer.ScanProtocolAndExecution;
 import analyzer.UIComponent;
 import analyzer.event.AnalyzerEvent;
+import analyzer.event.AnalyzerEventMask;
 import analyzer.gui.AnalyzerFrame;
-import analyzer.gui.panel.EventManipulationPanel;
 import analyzer.gui.panel.eventdetail.ViewEventDetailPanel;
 import analyzer.protocoldef.UICommand;
 
@@ -26,7 +27,7 @@ import analyzer.protocoldef.UICommand;
  * Trace e-event backward/forward
  *
  */
-public class EventManipulationInternalFrame extends JInternalFrame{
+public class EventInformationDetailInternalFrame extends JInternalFrame{
 	/**
 	 * 
 	 */
@@ -34,6 +35,12 @@ public class EventManipulationInternalFrame extends JInternalFrame{
 	AnalyzerFrame parentDialog;
 	AnalyzerEvent selectedAnalyzerEvent = null;
 	Transition selectedTransition = null;
+	
+
+	public static final int TRACE_COMBO_ALL_LEVEL= 0;
+	public static final int TRACE_COMBO_1_LEVEL = 1;
+	public static final int DIRECTION_COMBO_BACKWARD = 0;
+	public static final int DIRECTION_COMBO_FORWARD = 1;
 	
 	// UI components
 	JMenuBar menuBar;
@@ -43,6 +50,7 @@ public class EventManipulationInternalFrame extends JInternalFrame{
 	JMenu viewMenu;
 	JMenuItem viewBackwardHierarchy, viewForwardHierarchy;
 	JMenuItem viewStackTrace;
+	JMenuItem viewMatchedAnalyzerEvent;
 	JMenuItem viewMatchedTransition;
 	JMenuItem showMatchedTransitionInArgo;
 	JMenuItem copy2ToolPanel;
@@ -52,7 +60,7 @@ public class EventManipulationInternalFrame extends JInternalFrame{
 	ActionListener menubaractionlistener;
 	// end of UI components
 	
-	public EventManipulationInternalFrame(AnalyzerFrame parent){
+	public EventInformationDetailInternalFrame(AnalyzerFrame parent){
 		super("Event Information Detail",
 				true,	// resizable
 				false,	// closable
@@ -114,13 +122,19 @@ public class EventManipulationInternalFrame extends JInternalFrame{
 		viewStackTrace.addActionListener(menubaractionlistener);
 		viewMenu.add(viewStackTrace);
 		
-		viewMatchedTransition = new JMenuItem("View Matched P-Event");
+		viewMatchedAnalyzerEvent = new JMenuItem("View Matched Execution Event");
+		viewMatchedAnalyzerEvent.getAccessibleContext().setAccessibleDescription(
+				"View corresponding execution event of this protocol event");
+		viewMatchedAnalyzerEvent.addActionListener(menubaractionlistener);
+		viewMenu.add(viewMatchedAnalyzerEvent);
+		
+		viewMatchedTransition = new JMenuItem("View Matched Protocol Event");
 		viewMatchedTransition.getAccessibleContext().setAccessibleDescription(
 				"View corresponding protocol event of this execution event");
 		viewMatchedTransition.addActionListener(menubaractionlistener);
 		viewMenu.add(viewMatchedTransition);
 		
-		showMatchedTransitionInArgo = new JMenuItem("Show Matched P-Event in Argo");
+		showMatchedTransitionInArgo = new JMenuItem("Show Matched Protocol Event in Argo");
 		showMatchedTransitionInArgo.getAccessibleContext().setAccessibleDescription(
 				"Show corresponding protocol event of this execution event in Argo");
 		showMatchedTransitionInArgo.addActionListener(menubaractionlistener);
@@ -221,6 +235,7 @@ public class EventManipulationInternalFrame extends JInternalFrame{
 	
 	public void enableProtocolMenu(boolean flag){
 		viewMenu.setEnabled(flag);
+		viewMatchedAnalyzerEvent.setEnabled(flag);
 		showMatchedTransitionInArgo.setEnabled(flag);		
 	}
 	
@@ -243,7 +258,7 @@ public class EventManipulationInternalFrame extends JInternalFrame{
 			return;			
 		}
 		
-		Vector<Transition> translst = selectedAnalyzerEvent.getClosedMatchedTransitions();
+		Vector<Transition> translst = selectedAnalyzerEvent.getCausalMatchedTransitions();
 		refidlst = new String[translst.size()];
 		for (int i=0; i<translst.size(); i++){
 			refidlst[i] = translst.get(i).getRefid();
@@ -266,29 +281,31 @@ public class EventManipulationInternalFrame extends JInternalFrame{
 			if (e.getSource()==traceBackwardOneLevel){
 				parentDialog.traceEventBackward(
 						selectedAnalyzerEvent,
-						EventManipulationPanel.TRACE_COMBO_1_LEVEL);
+						TRACE_COMBO_1_LEVEL);
 			} else if (e.getSource()==traceBackwardAllLevel){
 				parentDialog.traceEventBackward(
 						selectedAnalyzerEvent,
-						EventManipulationPanel.TRACE_COMBO_ALL_LEVEL);
+						TRACE_COMBO_ALL_LEVEL);
 			} else if (e.getSource()==traceForwardOneLevel){
 				parentDialog.traceEventForward(
 						selectedAnalyzerEvent,
-						EventManipulationPanel.TRACE_COMBO_1_LEVEL);				
+						TRACE_COMBO_1_LEVEL);				
 			} else if (e.getSource()==traceForwardAllLevel){
 				parentDialog.traceEventForward(
 						selectedAnalyzerEvent,
-						EventManipulationPanel.TRACE_COMBO_ALL_LEVEL);				
+						TRACE_COMBO_ALL_LEVEL);				
 			} else if (e.getSource()==viewBackwardHierarchy){
 				parentDialog.viewConditionHierachyForSelectedEvent(selectedAnalyzerEvent, 
-						EventManipulationPanel.DIRECTION_COMBO_BACKWARD);
+						DIRECTION_COMBO_BACKWARD);
 			} else if (e.getSource()==viewForwardHierarchy){
 				parentDialog.viewConditionHierachyForSelectedEvent(selectedAnalyzerEvent, 
-						EventManipulationPanel.DIRECTION_COMBO_FORWARD);
+						DIRECTION_COMBO_FORWARD);
 			} else if (e.getSource()==viewStackTrace){
 				parentDialog.findStackTraceForSelectedEvent(selectedAnalyzerEvent);
+			} else if (e.getSource()==viewMatchedAnalyzerEvent){
+				parentDialog.searchEventMatchTransition(selectedTransition, ScanProtocolAndExecution.MATCH_MODE_CAUSAL);
 			} else if (e.getSource()==viewMatchedTransition){
-				Vector<Transition> translst = selectedAnalyzerEvent.getClosedMatchedTransitions();
+				Vector<Transition> translst = selectedAnalyzerEvent.getCausalMatchedTransitions();
 				for (int i=0; i<translst.size(); i++){
 					parentDialog.showTransitionDetailInNewFrame(translst.get(i));					
 				}				
