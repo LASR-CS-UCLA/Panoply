@@ -1,0 +1,8 @@
+#!/bin/bash 
+export LD_LIBRARY_PATH=/usr/local/lib/pl-5.6.17/lib/i686-linux/:/usr/local/lib
+
+../cleanuserlog
+
+java -ea \
+-server \
+-Xmx500M panoply.sphere.Sphere eth0 2> panoply.err

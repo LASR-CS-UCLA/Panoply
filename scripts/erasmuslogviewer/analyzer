@@ -1,0 +1,3 @@
+#!/bin/bash 
+
+java -ea  panoply.apps.analyzer.PanoplyAnalyzerApp
