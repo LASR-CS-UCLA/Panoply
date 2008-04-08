@@ -47,7 +47,6 @@ import analyzer.object.DefaultStatelessAnalyzerObject;
 import analyzer.utils.AttributeList;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
-import panoply.apps.analyzer.PanoplyPreferenceTag;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
 import panoply.apps.analyzer.log.io.LogCollector;

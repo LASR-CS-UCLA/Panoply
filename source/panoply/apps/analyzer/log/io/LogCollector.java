@@ -5,7 +5,7 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.*;
 
 import analyzer.log.io.TraceLogger;
-import panoply.apps.analyzer.PanoplyPreferenceTag;
+import panoply.apps.analyzer.log.PanoplyPreferenceTag;
 import panoply.event.*;
 import panoply.iface.Interface;
 import panoply.sphere.*;
