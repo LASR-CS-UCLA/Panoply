@@ -2,8 +2,8 @@ package analyzer.object;
 
 import java.util.*;
 
-import analyzer.LogUIComponent;
 import analyzer.event.*;
+import analyzer.gui.UIComponentType;
 
 
 /**
@@ -14,9 +14,9 @@ import analyzer.event.*;
  */
 public class AnalyzerPostConditionWrapperObject extends AnalyzerConditionWrapperObject{
 	
-	public final static LogUIComponent UI_ID_POSTCONDITIONOBJ = new LogUIComponent(null, "PostConditionObj");
+	public final static UIComponentType UI_ID_POSTCONDITIONOBJ = new UIComponentType(null, "PostConditionObj");
 
-	public LogUIComponent getComponentID(){
+	public UIComponentType getComponentID(){
 		return UI_ID_POSTCONDITIONOBJ;
 	}
 

@@ -5,8 +5,6 @@ import java.io.PrintWriter;
 import java.util.*;
 
 
-import analyzer.FlatAnalyzerConditionWrapperList;
-import analyzer.HierachyAnalyzerConditionWrapperList;
 import analyzer.event.*;
 import analyzer.log.LogDescriptor;
 import analyzer.log.LogEntry;
@@ -21,9 +19,11 @@ import analyzer.object.AnalyzerObjectType;
 import analyzer.object.AnalyzerObjectTypeHashMap;
 import analyzer.object.AnalyzerPostConditionWrapperObject;
 import analyzer.object.AnalyzerPreConditionWrapperObject;
+import analyzer.object.FlatAnalyzerConditionWrapperList;
+import analyzer.object.HierachyAnalyzerConditionWrapperList;
 
 
-public abstract class LogProcessor {
+public class LogProcessor {
 	// CONSTANT
 	public static int UNBOUND_DEPTH_LEVEL_SEARCH = 10000;
 	

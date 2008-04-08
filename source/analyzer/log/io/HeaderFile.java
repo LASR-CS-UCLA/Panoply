@@ -4,7 +4,6 @@ import java.io.BufferedReader;
 import java.io.PrintWriter;
 import java.io.Serializable;
 import java.util.*;
-import panoply.utils.debug.Debug;
 import analyzer.utils.AttributeList;
 
 public class HeaderFile implements Serializable{
@@ -106,8 +105,7 @@ public class HeaderFile implements Serializable{
 			}	// while
 			return true;
 		} catch (Exception e){
-			if (Debug.on)
-				Debug.print(ModuleName, Debug.WARNING, "Error at parsing header file");
+			System.out.println(ModuleName + " Error at parsing header file");
 			return false;
 		}
 	}
@@ -122,8 +120,7 @@ public class HeaderFile implements Serializable{
 				try {
 					numEntryWrittenBefore = Long.parseLong(entrystr);
 				} catch (Exception e) {
-					if (Debug.on)
-						Debug.print(ModuleName, Debug.WARNING, "Error at header file "+entrystr+" in "+line);
+					System.out.println(ModuleName + " Error at header file "+entrystr+" in "+line);
 					return false;
 				}	// catch
 			} else if (entrystr.equals(PART_INDEX_TAG)) {
@@ -132,8 +129,7 @@ public class HeaderFile implements Serializable{
 				try {
 					partIndex = Long.parseLong(entrystr);
 				} catch (Exception e) {
-					if (Debug.on)
-						Debug.print(ModuleName, Debug.WARNING, "Error at header file "+entrystr+" in "+line);
+					System.out.println(ModuleName + " Error at header file "+entrystr+" in "+line);
 					return false;
 				}	// catch
 			} else if (entrystr.equals(VERSION_TAG)) {
@@ -142,13 +138,11 @@ public class HeaderFile implements Serializable{
 				try {
 					version = Long.parseLong(entrystr);
 				} catch (Exception e) {
-					if (Debug.on)
-						Debug.print(ModuleName, Debug.WARNING, "Error at header file "+entrystr+" in "+line);
+					System.out.println(ModuleName + " Error at header file "+entrystr+" in "+line);
 					return false;
 				}	// catch
 				if (version!=CURRENT_VERSION){
-					if (Debug.on)
-						Debug.print(ModuleName, Debug.WARNING, "Version "+version+" is different from current version "+CURRENT_VERSION);
+					System.out.println(ModuleName + " Version "+version+" is different from current version "+CURRENT_VERSION);
 					return false;
 				}
 			} else {

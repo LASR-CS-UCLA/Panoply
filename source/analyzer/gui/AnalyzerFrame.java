@@ -16,6 +16,7 @@ import javax.swing.event.InternalFrameListener;
 
 import org.omg.uml.behavioralelements.statemachines.Transition;
 
+import analyzer.ApplicationSpecificModule;
 import analyzer.ArgoClient;
 import analyzer.ScanProtocolAndExecution;
 import analyzer.event.AnalyzerEvent;
@@ -44,7 +45,7 @@ import analyzer.protocoldef.UICommand;
 import analyzer.protocoldef.XMIImporter;
 import analyzer.utils.ExampleFileFilter;
 
-public abstract class AnalyzerFrame extends JFrame{
+public class AnalyzerFrame extends JFrame{
 	
 	//********************************************
 	//********* USER INTERFACE *******************
@@ -126,7 +127,7 @@ public abstract class AnalyzerFrame extends JFrame{
 		addSystemInternalFrame(ifMessage);
 
 		
-		toolInternalFrame = createToolInternalFrame();
+		toolInternalFrame = ApplicationSpecificModule.MODULE_INSTANCE.createToolInternalFrame(this);
 		toolInternalFrame.setLocation(secondX, firstY);
 		addSystemInternalFrame(toolInternalFrame);
 		
@@ -143,6 +144,9 @@ public abstract class AnalyzerFrame extends JFrame{
 		specFileFilter = new ExampleFileFilter();
 		specFileFilter.addExtension("xmi");
 		specFileDialog.setFileFilter(specFileFilter);
+		
+		resetLogProcessor();			
+		currentLogDir = "/root/party-log/";		
 	}
 	
 	public EventInformationDetailInternalFrame getEventManipulationInternalFrame(){
@@ -155,10 +159,6 @@ public abstract class AnalyzerFrame extends JFrame{
 	
 	public void setArgoClient(ArgoClient argoclient){
 		argoClient = argoclient;
-	}
-	
-	public ToolInternalFrame createToolInternalFrame(){
-		return new ToolInternalFrame(this);
 	}
 	
 	public void clearMessageInternalFrame(){
@@ -199,7 +199,9 @@ public abstract class AnalyzerFrame extends JFrame{
 	 * Reset the logProcessor
 	 * @return
 	 */
-	public abstract void resetLogProcessor();
+	public void resetLogProcessor(){
+		logProcessor = new LogProcessor();
+	}
 	
 	// ********************************************************************
 	// **************** BEGIN LOG FILE ************************************
@@ -209,7 +211,7 @@ public abstract class AnalyzerFrame extends JFrame{
 	 * Open a file dialog box to let user select which log file to import
 	 */
 	public void openFileDialogBoxToImportLog(){
-		LogFileBrowserFrame logViewerFrame = createNewLogFileBrowserFrame();
+		LogFileBrowserFrame logViewerFrame = new LogFileBrowserFrame(this);;
 		File logdirfile = new File(currentLogDir);
 		File[] subfiles = logdirfile.listFiles();
 		File lastmodifieddir = null;
@@ -223,16 +225,6 @@ public abstract class AnalyzerFrame extends JFrame{
 		} 
 		if (lastmodifieddir!=null) logViewerFrame.setLogDirName(lastmodifieddir);
 		else logViewerFrame.setLogDirName(currentLogDir);
-	}
-	
-	/**
-	 * Create a Frame to allow user to let user select which log file to import
-	 * Should be overriden by subclass for specific type of log file (PanoplyLogFileBrowserFrame)
-	 * 
-	 * @return
-	 */
-	public LogFileBrowserFrame createNewLogFileBrowserFrame(){
-		return new LogFileBrowserFrame(this);
 	}
 	
 	/**

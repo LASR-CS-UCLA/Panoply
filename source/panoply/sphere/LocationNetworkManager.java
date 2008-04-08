@@ -31,6 +31,7 @@ import panoply.vouchers.VoucherManager;
 import analyzer.*;
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.log.PanoplyLogger;
+import panoply.apps.analyzer.log.ProtocolID;
 
 public class LocationNetworkManager extends EventReceiver implements Runnable {
     Thread myThread;

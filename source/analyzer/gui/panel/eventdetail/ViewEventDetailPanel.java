@@ -6,6 +6,7 @@ import javax.swing.*;
 import analyzer.*;
 import analyzer.event.*;
 import analyzer.gui.AnalyzerFrame;
+import analyzer.gui.UIComponent;
 import analyzer.protocoldef.*;
 
 import org.omg.uml.behavioralelements.statemachines.*;

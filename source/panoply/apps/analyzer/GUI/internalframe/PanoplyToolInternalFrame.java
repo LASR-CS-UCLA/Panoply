@@ -7,10 +7,11 @@ import javax.swing.JMenu;
 import javax.swing.JMenuItem;
 
 import analyzer.event.AnalyzerEventMask;
+import analyzer.gui.AnalyzerFrame;
 import analyzer.gui.internalframe.ToolInternalFrame;
 import analyzer.gui.panel.ToolPanel;
 
-import panoply.apps.analyzer.GUI.PanoplyAnalyzerFrame;
+import panoply.apps.analyzer.PanoplyApplicationSpecificModule;
 import panoply.apps.analyzer.event.EventToDrop;
 
 public class PanoplyToolInternalFrame extends ToolInternalFrame{
@@ -18,6 +19,8 @@ public class PanoplyToolInternalFrame extends ToolInternalFrame{
 	 * 
 	 */
 	private static final long serialVersionUID = -4178989029617703385L;
+	PanoplyApplicationSpecificModule panoplyModule = null;
+	
 	// UI components
 	JMenu panoplyMenu;
 	JMenuItem dropEventMI;
@@ -26,9 +29,11 @@ public class PanoplyToolInternalFrame extends ToolInternalFrame{
 	ToolPanel toolPanel;
 	// End of UI components
 	
-	public PanoplyToolInternalFrame(PanoplyAnalyzerFrame parent){
+	public PanoplyToolInternalFrame(AnalyzerFrame parent, PanoplyApplicationSpecificModule panoplymodule){
 		super(parent);	
 		
+		panoplyModule = panoplymodule;
+			
 		// add Panoply menu bar
 		panoplyMenu = new JMenu("Panoply");
 		menuBar.add(panoplyMenu);
@@ -60,12 +65,12 @@ public class PanoplyToolInternalFrame extends ToolInternalFrame{
 		if (e.getSource()==dropEventMI){
 			AnalyzerEventMask eventMask = toolPanel.getAnalyzerEventMask();
 			parentDialog.printStatus("Send request to drop events...");
-			((PanoplyAnalyzerFrame) parentDialog).dropEvent(new EventToDrop(eventMask));
+			panoplyModule.dropEvent(new EventToDrop(eventMask));
 			parentDialog.printlnStatus("Done");	
 		} else if (e.getSource()==undropEventMI){
 			AnalyzerEventMask eventMask = toolPanel.getAnalyzerEventMask();
 			parentDialog.printStatus("Send request to UNdrop events...");
-			((PanoplyAnalyzerFrame) parentDialog).undropEvent(new EventToDrop(eventMask));
+			panoplyModule.undropEvent(new EventToDrop(eventMask));
 			parentDialog.printlnStatus("Done");			
 		}
 			

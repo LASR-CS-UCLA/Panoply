@@ -2,10 +2,10 @@ package analyzer.object;
 
 import java.util.*;
 
-import analyzer.LogUIComponent;
-import analyzer.UIComponent;
 import analyzer.event.AnalyzerEvent;
 import analyzer.event.EventParsingException;
+import analyzer.gui.UIComponent;
+import analyzer.gui.UIComponentType;
 
 /**
  * @author Nam Nguyen
@@ -15,9 +15,9 @@ import analyzer.event.EventParsingException;
  */
 public class AnalyzerPreConditionWrapperObject extends AnalyzerConditionWrapperObject{
 	
-	public final static LogUIComponent UI_ID_PRECONDITIONOBJ = new LogUIComponent("pre", "/pre", "PreConditionObj");
+	public final static UIComponentType UI_ID_PRECONDITIONOBJ = new UIComponentType("pre", "/pre", "PreConditionObj");
 
-	public LogUIComponent getComponentID(){
+	public UIComponentType getComponentID(){
 		return UI_ID_PRECONDITIONOBJ;
 	}
 	

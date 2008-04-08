@@ -22,6 +22,7 @@ import panoply.utils.debug.Debug;
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
 import panoply.apps.analyzer.log.PanoplyLogger;
+import panoply.apps.analyzer.log.ProtocolID;
 
 import analyzer.*;
 import analyzer.object.DefaultStatelessAnalyzerObject;

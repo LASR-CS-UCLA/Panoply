@@ -3,18 +3,18 @@ package analyzer.log;
 import java.util.HashMap;
 import java.util.StringTokenizer;
 import java.util.Vector;
-import analyzer.LogUIComponent;
-import analyzer.UIComponent;
 import analyzer.event.AnalyzerEvent;
 import analyzer.event.EventParsingException;
+import analyzer.gui.UIComponent;
+import analyzer.gui.UIComponentType;
 import analyzer.object.AnalyzerObject;
 import analyzer.object.AnalyzerObjectHelper;
 import analyzer.object.DefaultStatelessAnalyzerObject;
 
 public class AnalyzerEventParameter {
-	public final static LogUIComponent UI_ID_EVENT_PARAM = new LogUIComponent("xp", "/xp", "Param");
-	public final static LogUIComponent UI_ID_EVENT_PARAM_NAME = new LogUIComponent("n", "Name");
-	public final static LogUIComponent UI_ID_EVENT_PARAM_VALUE = new LogUIComponent("v", "Value");
+	public final static UIComponentType UI_ID_EVENT_PARAM = new UIComponentType("xp", "/xp", "Param");
+	public final static UIComponentType UI_ID_EVENT_PARAM_NAME = new UIComponentType("n", "Name");
+	public final static UIComponentType UI_ID_EVENT_PARAM_VALUE = new UIComponentType("v", "Value");
 		
 	String name = null;
 	AnalyzerObject value = null;

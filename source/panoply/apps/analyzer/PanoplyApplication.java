@@ -4,6 +4,13 @@ import panoply.event.EventMatcher;
 import panoply.event.RegistryEvent;
 import panoply.sphere.SphereApp;
 
+/**
+ * @author Nam Nguyen
+ * 
+ * A panoply application.  Used to generate test case (drop/undrop event while
+ * a panoply app is running)
+ *
+ */
 public class PanoplyApplication extends SphereApp implements Runnable {
 	static String ModuleName = "PanoplyApplication";
 

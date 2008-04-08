@@ -165,16 +165,7 @@ public class LogFileBrowserFrame extends JFrame implements ItemListener {
 				500, 300);
 		add(selectedLogTreeScrollPane);
 		repaint();
-		selectedLogDescriptorList = createNewLogDescriptorList();
-	}
-
-	/**
-	 * Create a new instance of LogDescriptorList.  Should be
-	 * overidden by subclass to create specific instance (such as PanoplyLogDescriptorList) 
-	 * @return
-	 */
-	public LogDescriptorList createNewLogDescriptorList(){
-		return new LogDescriptorList();
+		selectedLogDescriptorList = new LogDescriptorList();
 	}
 
 	public void changeLogDirCommand(ActionEvent event) {
@@ -222,7 +213,7 @@ public class LogFileBrowserFrame extends JFrame implements ItemListener {
 	protected void updateLogFileList(File theLogDirFile,
 			JList theLogFileWrapperList,
 			boolean includesubdir) {
-		logDescriptorList = createNewLogDescriptorList();
+		logDescriptorList = new LogDescriptorList();
 		if (!TraceLogger.loadAllLogDescriptorInDirectory(
 				logDescriptorList, theLogDirFile, true, includesubdir)) logDescriptorList = null;
 		updateLogFileList(logDescriptorList, theLogFileWrapperList);

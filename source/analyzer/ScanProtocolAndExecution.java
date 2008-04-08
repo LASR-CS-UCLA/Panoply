@@ -13,6 +13,9 @@ import org.omg.uml.foundation.core.Parameter;
 import org.omg.uml.foundation.datatypes.Expression;
 
 import analyzer.event.AnalyzerEvent;
+import analyzer.gui.UIComponent;
+import analyzer.object.FlatAnalyzerConditionWrapperList;
+import analyzer.object.HierachyAnalyzerConditionWrapperList;
 import analyzer.protocoldef.ProtocolHelper;
 import analyzer.protocoldef.ProtocolProject;
 

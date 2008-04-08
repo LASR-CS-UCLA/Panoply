@@ -3,9 +3,9 @@ package analyzer.object;
 import java.io.*;
 import java.util.StringTokenizer;
 
-import analyzer.LogUIComponent;
-import analyzer.UIComponent;
 import analyzer.event.*;
+import analyzer.gui.UIComponent;
+import analyzer.gui.UIComponentType;
 
 /**
  * @author Nam Nguyen
@@ -30,10 +30,10 @@ public class AnalyzerObjectState implements Serializable, Cloneable {
 	public final static int BRANCH_VERSION_COMPONENT_IDX = 2;
 	*/
 	
-	public final static LogUIComponent UI_ID_ANA_OBJ_STATE = new LogUIComponent("state", "/state", null);
-	public final static LogUIComponent UI_ID_SID = new LogUIComponent("sid", "State ID");
-	public final static LogUIComponent UI_ID_LOG_FILE_LOCATION = new LogUIComponent("lfl", "Log File");
-	public final static LogUIComponent UI_ID_BRANCH_VERSION = new LogUIComponent("bv", "Branch Version");
+	public final static UIComponentType UI_ID_ANA_OBJ_STATE = new UIComponentType("state", "/state", null);
+	public final static UIComponentType UI_ID_SID = new UIComponentType("sid", "State ID");
+	public final static UIComponentType UI_ID_LOG_FILE_LOCATION = new UIComponentType("lfl", "Log File");
+	public final static UIComponentType UI_ID_BRANCH_VERSION = new UIComponentType("bv", "Branch Version");
 	
 	public final static String START_BRANCH_STR = "a";	// next branch will be added 1 to the char value
 														// assume no more than ('a'-'z') branch

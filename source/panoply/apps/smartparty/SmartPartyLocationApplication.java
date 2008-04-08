@@ -28,6 +28,7 @@ import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
 import panoply.apps.analyzer.event.ParameterName;
 import panoply.apps.analyzer.log.PanoplyLogger;
+import panoply.apps.analyzer.log.ProtocolID;
 import panoply.event.Event;
 import panoply.event.EventMatcher;
 import panoply.event.EventReceiver;

@@ -1,4 +1,4 @@
-package analyzer;
+package analyzer.object;
 
 import java.util.HashMap;
 import java.util.StringTokenizer;
@@ -7,12 +7,11 @@ import java.util.Vector;
 
 import analyzer.event.AnalyzerEvent;
 import analyzer.event.EventParsingException;
-import analyzer.object.AnalyzerConditionWrapperObject;
-import analyzer.object.AnalyzerObject;
-import analyzer.object.AnalyzerPreConditionWrapperObject;
+import analyzer.gui.UIComponent;
+import analyzer.gui.UIComponentType;
 
 public class FlatAnalyzerConditionWrapperList extends AnalyzerConditionWrapperList {	
-	public final static LogUIComponent UI_ID_LST = new LogUIComponent("cndlst", "/cndlst", "ConditionLst");
+	public final static UIComponentType UI_ID_LST = new UIComponentType("cndlst", "/cndlst", "ConditionLst");
 	
 	public FlatAnalyzerConditionWrapperList(){
 		super();

@@ -1,8 +1,6 @@
-package panoply.apps.analyzer.log;
+package panoply.apps.analyzer.log.io;
 
-import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.sphere.SphereID;
-import analyzer.event.AnalyzerEvent;
 import analyzer.log.LogFragmentDescriptor;
 
 /**
@@ -15,11 +13,4 @@ public class PanoplyLogFragmentDescriptor extends LogFragmentDescriptor {
 	 */
 	private static final long serialVersionUID = 581041405847689589L;
 	public SphereID sphereOwner = null;
-	
-	/* (non-Javadoc)
-	 * @see analyzer.log.LogFragmentDescriptor#createAnalyzerEvent()
-	 */
-	public AnalyzerEvent createAnalyzerEvent(){
-		return new PanoplyAnalyzerEvent();
-	}
 }

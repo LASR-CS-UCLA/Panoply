@@ -15,10 +15,10 @@ import javax.swing.JScrollPane;
 import org.omg.uml.behavioralelements.statemachines.Transition;
 
 import analyzer.ScanProtocolAndExecution;
-import analyzer.UIComponent;
 import analyzer.event.AnalyzerEvent;
 import analyzer.event.AnalyzerEventMask;
 import analyzer.gui.AnalyzerFrame;
+import analyzer.gui.UIComponent;
 import analyzer.gui.panel.eventdetail.ViewEventDetailPanel;
 import analyzer.protocoldef.UICommand;
 

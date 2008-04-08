@@ -6,6 +6,8 @@ import java.io.FileReader;
 import java.io.Serializable;
 import java.util.Date;
 
+import analyzer.AnalyzerApp;
+import analyzer.ApplicationSpecificModule;
 import analyzer.event.AnalyzerEvent;
 import analyzer.log.io.HeaderFile;
 import analyzer.log.io.TraceLogger;
@@ -161,15 +163,6 @@ public class LogFragmentDescriptor implements Serializable{
 	}
 	
 	/**
-	 * Create a new instance of AnalyzerEvent.  Should be
-	 * overidden by subclass to create specific instance (such as PanoplyAnalyzerEvent) 
-	 * @return
-	 */
-	public AnalyzerEvent createAnalyzerEvent(){
-		return new AnalyzerEvent();
-	}
-	
-	/**
 	 * Create a default LogEntry object contain an empty LogEntryObject (use to parse file)
 	 * The type of LogEntryObject in the newly created LogEntry is the same as
 	 * the type of LogEntryObject contains in this logfragmentdescriptor
@@ -178,7 +171,7 @@ public class LogFragmentDescriptor implements Serializable{
 	 */
 	public LogEntry createDefaultLogEntry() {
 		if (isTraceFile()){
-			AnalyzerEvent event = createAnalyzerEvent();
+			AnalyzerEvent event = ApplicationSpecificModule.MODULE_INSTANCE.createAnalyzerEvent();
 			event.setLogFragmentDescriptor(this);
 			return new LogEntry(event);
 		} else if (isRelFile()) return new LogEntry(new RelationObject());

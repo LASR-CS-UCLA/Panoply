@@ -1,16 +1,16 @@
-package analyzer;
+package analyzer.gui;
 
-public class LogUIComponent {	
+public class UIComponentType {	
 	String logOpenTag = null;
 	String logCloseTag = null;
 	String UIDisplayName = null;
 	
-	public LogUIComponent(String logopentag, String uidisplayname){
+	public UIComponentType(String logopentag, String uidisplayname){
 		logOpenTag = logopentag;
 		UIDisplayName = uidisplayname;
 	}
 	
-	public LogUIComponent(String logopentag, String logclosetag, String uidisplayname){
+	public UIComponentType(String logopentag, String logclosetag, String uidisplayname){
 		logOpenTag = logopentag;
 		logCloseTag = logclosetag;
 		UIDisplayName = uidisplayname;

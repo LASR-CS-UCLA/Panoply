@@ -19,9 +19,9 @@ import java.io.*;
 import java.util.*;
 import org.omg.uml.behavioralelements.statemachines.EventTemplate;
 import org.omg.uml.behavioralelements.statemachines.Transition;
-import panoply.utils.debug.Debug;
 
-import analyzer.*;		
+import analyzer.gui.UIComponent;
+import analyzer.gui.UIComponentType;
 import analyzer.log.*;
 import analyzer.object.AnalyzerConditionWrapperObject;
 import analyzer.object.AnalyzerObject;
@@ -30,6 +30,8 @@ import analyzer.object.AnalyzerObjectState;
 import analyzer.object.AnalyzerObjectType;
 import analyzer.object.AnalyzerPostConditionWrapperObject;
 import analyzer.object.AnalyzerPreConditionWrapperObject;
+import analyzer.object.FlatAnalyzerConditionWrapperList;
+import analyzer.object.HierachyAnalyzerConditionWrapperList;
 import analyzer.protocoldef.EventTemplateHelper;
 
 public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObject {
@@ -43,27 +45,27 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	public final static String EVENT_SEPERATOR_TOKEN = "^";
 
 	// Component IDs for an event
-	public final static LogUIComponent UI_ID_ANA_EVENT = new LogUIComponent(null, null);
-	public final static LogUIComponent UI_ID_CODE_ID = new LogUIComponent("cid", null, "Code ID");
-	public final static LogUIComponent UI_ID_TIMESTAMP = new LogUIComponent("ets", "Timestamp");	
-	public final static LogUIComponent UI_ID_ANA_EVT_TYPE = new LogUIComponent("aet", "Analyzer Event Type");	
-	public final static LogUIComponent UI_ID_STATUS = new LogUIComponent("estat", "Status");	
-	public final static LogUIComponent UI_ID_UID = new LogUIComponent("udid", "User ID");	
-	public final static LogUIComponent UI_ID_SID = new LogUIComponent("sgeid", "Self ID");	
-	public final static LogUIComponent UI_ID_PRODUCER = new LogUIComponent("ep", "Producer");		
+	public final static UIComponentType UI_ID_ANA_EVENT = new UIComponentType(null, null);
+	public final static UIComponentType UI_ID_CODE_ID = new UIComponentType("cid", null, "Code ID");
+	public final static UIComponentType UI_ID_TIMESTAMP = new UIComponentType("ets", "Timestamp");	
+	public final static UIComponentType UI_ID_ANA_EVT_TYPE = new UIComponentType("aet", "Analyzer Event Type");	
+	public final static UIComponentType UI_ID_STATUS = new UIComponentType("estat", "Status");	
+	public final static UIComponentType UI_ID_UID = new UIComponentType("udid", "User ID");	
+	public final static UIComponentType UI_ID_SID = new UIComponentType("sgeid", "Self ID");	
+	public final static UIComponentType UI_ID_PRODUCER = new UIComponentType("ep", "Producer");		
 	// public final static LogUIComponent UI_ID_PRODUCER_TYPE = new LogUIComponent("ept", "Producer Type");
-	public final static LogUIComponent UI_ID_SENDER = new LogUIComponent("es", "Sender");		
+	public final static UIComponentType UI_ID_SENDER = new UIComponentType("es", "Sender");		
 	// public final static LogUIComponent UI_ID_SENDER_TYPE = new LogUIComponent("est", "Sender Type");
-	public final static LogUIComponent UI_ID_RECEIVER = new LogUIComponent("er", "Receiver");		
+	public final static UIComponentType UI_ID_RECEIVER = new UIComponentType("er", "Receiver");		
 	// public final static LogUIComponent UI_ID_RECEIVER_TYPE = new LogUIComponent("ert", "Receiver Type");
-	public final static LogUIComponent UI_ID_FINAL_RECEIVER = new LogUIComponent("efr", "Final Receiver");
+	public final static UIComponentType UI_ID_FINAL_RECEIVER = new UIComponentType("efr", "Final Receiver");
 	// public final static LogUIComponent UI_ID_FINAL_RECEIVER_TYPE = new LogUIComponent("efrt", "Final Receiver Type");
 	// public final static LogUIComponent UI_ID_PRECONDITIONLST = new LogUIComponent("prelst", "PreConditionLst");
-	public final static LogUIComponent UI_ID_TRANS_ID = new LogUIComponent(null, "PEvent ID");
-	public final static LogUIComponent UI_ID_PRECONDITION_LEN = new LogUIComponent(null, "PreCond Length");
-	public final static LogUIComponent UI_ID_POSTCONDITION_LEN = new LogUIComponent(null, "PostCond Length");
-	public final static LogUIComponent UI_ID_DIR_NAME = new LogUIComponent(null, "Directory");
-	public final static LogUIComponent UI_ID_FILE_NAME = new LogUIComponent(null, "File");
+	public final static UIComponentType UI_ID_TRANS_ID = new UIComponentType(null, "PEvent ID");
+	public final static UIComponentType UI_ID_PRECONDITION_LEN = new UIComponentType(null, "PreCond Length");
+	public final static UIComponentType UI_ID_POSTCONDITION_LEN = new UIComponentType(null, "PostCond Length");
+	public final static UIComponentType UI_ID_DIR_NAME = new UIComponentType(null, "Directory");
+	public final static UIComponentType UI_ID_FILE_NAME = new UIComponentType(null, "File");
 	
 	/*
 	 * Event Status code
@@ -906,7 +908,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	 */
 	public void addDirectPreCondEvent (AnalyzerObject precondobj) {
 		if (precondobj==null){
-			if (Debug.on) Debug.print(ModuleName, Debug.WARNING, "Can NOT accept NULL panoply event as param for addPreCondPanoplyEvent");
+			System.out.println(ModuleName + " Can NOT accept NULL panoply event as param for addPreCondPanoplyEvent");
 			return;
 		}
 
@@ -937,7 +939,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 	 */
 	public void addDirectPostCondEvent (AnalyzerObject postcondobj) {
 		if (postcondobj==null){
-			if (Debug.on) Debug.print(ModuleName, Debug.WARNING, "Can NOT accept NULL panoply event as param for addPreCondPanoplyEvent");
+			System.out.println(ModuleName + " Can NOT accept NULL panoply event as param for addPreCondPanoplyEvent");
 			return;
 		}
 
@@ -1252,9 +1254,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 			parseEvent(line, this, analyzerobjmap);
 			return true;
 		} catch (Exception e){
-			if (Debug.on) {
-				Debug.print(ModuleName, Debug.WARNING, "Parse event error "+e+" for "+line+ " ");
-			}
+			System.out.println(ModuleName + " Parse event error "+e+" for "+line+ " ");
 			e.printStackTrace();
 			
 			return false;			
@@ -1468,9 +1468,7 @@ public class AnalyzerEvent implements Serializable, LogEntryObject, AnalyzerObje
 			AnalyzerObject creator, AnalyzerObject sender,
 			AnalyzerObject receiver, int eventstatus) {
 		if (eventtype == null) {
-			if (Debug.on)
-				Debug.print(ModuleName, Debug.WARNING,
-						"Can NOT accept NULL object as event type");
+			System.out.println(ModuleName + " Can NOT accept NULL object as event type");
 			return null;
 		}
 		AnalyzerEvent event = new AnalyzerEvent();

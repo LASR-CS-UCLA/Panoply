@@ -14,6 +14,7 @@ import javax.net.ssl.SSLSocket;
 
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.log.PanoplyLogger;
+import panoply.apps.analyzer.log.ProtocolID;
 
 import analyzer.*;
 import analyzer.object.DefaultStatelessAnalyzerObject;

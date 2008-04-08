@@ -42,9 +42,6 @@ import analyzer.object.AnalyzerObject;
 import analyzer.object.AnalyzerObjectState;
 import analyzer.utils.AttributeList;
 
-import panoply.apps.analyzer.log.PanoplyLogFragmentDescriptor;
-import panoply.utils.debug.Debug;
-
 
 public class TraceLogger implements Runnable {
 	/**
@@ -353,11 +350,11 @@ public class TraceLogger implements Runnable {
 					createLogFile(EVENT_STACK_TRACE_LOG_FILE_IDX, parentDir, outputFileNamePrefix);					
 				}
 			} catch (IOException e) {
-				if (Debug.on) Debug.print(ModuleName,Debug.WARNING, "Cannot open file to write traces " + e);
+				System.out.println(ModuleName + " Cannot open file to write traces " + e);
 				logFilePW[EVENT_DETAIL_LOG_FILE_IDX] = null;
 			}	
 		} else {
-			if (Debug.on) Debug.print(ModuleName,Debug.WARNING, "Need to set logger file name and/or directory");
+			System.out.println(ModuleName + " Need to set logger file name and/or directory");
 			logFilePW[EVENT_DETAIL_LOG_FILE_IDX] = null;
 		}
 		
@@ -432,16 +429,14 @@ public class TraceLogger implements Runnable {
 				logFileFW[logFileTypeIdx].close();
 				logFileFW[logFileTypeIdx] = null;					
 			} catch (Exception e){
-				if (Debug.on)
-					Debug.print(ModuleName, Debug.WARNING, "Cannot close stream " + logFileBW);				
+				System.out.println(ModuleName + " Cannot close stream " + logFileBW);				
 			}
 			
 			try {
 				logFileLock[logFileTypeIdx].release();
 				logFileLockRAF[logFileTypeIdx].close();
 			} catch (Exception e) {
-				if (Debug.on)
-					Debug.print(ModuleName, Debug.WARNING, "Cannot release lock associating with output file " + logFileLock[logFileTypeIdx]);
+				System.out.println(ModuleName + " Cannot release lock associating with output file " + logFileLock[logFileTypeIdx]);
 			}
 		}	// sync		
 	}
@@ -528,7 +523,7 @@ public class TraceLogger implements Runnable {
     				try {
         				createLogFile (EVENT_DETAIL_LOG_FILE_IDX, parentDir, outputFileNamePrefix);
     				} catch (IOException e) {
-    					if (Debug.on) Debug.print(ModuleName,Debug.WARNING, "Cannot open file to write traces " + e);
+    					System.out.println(ModuleName + " Cannot open file to write traces " + e);
     					logFilePW[EVENT_DETAIL_LOG_FILE_IDX] = null;
     				}	
 
@@ -540,7 +535,7 @@ public class TraceLogger implements Runnable {
 	    				try {
 	        				createLogFile (EVENT_STACK_TRACE_LOG_FILE_IDX, parentDir, outputFileNamePrefix);
 	    				} catch (IOException e) {
-	    					if (Debug.on) Debug.print(ModuleName,Debug.WARNING, "Cannot open file to write traces " + e);
+	    					System.out.println(ModuleName + " Cannot open file to write traces " + e);
 	    					logFilePW[EVENT_STACK_TRACE_LOG_FILE_IDX] = null;
 	    				}
     				}    				
@@ -791,7 +786,7 @@ public class TraceLogger implements Runnable {
     				try {
 	    				createLogFile(EVENT_RELATION_LOG_FILE_IDX, parentDir, outputFileNamePrefix);
     				} catch (IOException e) {
-    					if (Debug.on) Debug.print(ModuleName,Debug.WARNING, "Cannot open file to write traces " + e);
+    					System.out.println(ModuleName + " Cannot open file to write traces " + e);
     					logFilePW[EVENT_RELATION_LOG_FILE_IDX] = null;
     				}	
     			}	// if
@@ -823,7 +818,7 @@ public class TraceLogger implements Runnable {
     public void run() {
     	AnalyzerEvent event;
 
-		if (Debug.on) Debug.print(ModuleName,Debug.INFO, "*** Logger running as a thread"+isBlockMode);
+    	System.out.println(ModuleName + " *** Logger running as a thread"+isBlockMode);
         while(true) {
         	if (!isActive()) return;	// someone request to stop it
             synchronized(eventQueue) {
@@ -867,13 +862,11 @@ public class TraceLogger implements Runnable {
 		File logFile = new File(parentDir, filename);
 		
 		if (logFile==null) {
-			if (Debug.on)
-				Debug.print(ModuleName, Debug.WARNING, "Invalid filename "+filename+" when trying to read in dir "+pathDir);
+			System.out.println(ModuleName + " Invalid filename "+filename+" when trying to read in dir "+pathDir);
 			return null;
 		}
 		if (!logFile.exists() || !logFile.canRead()) {
-			if (Debug.on)
-				Debug.print(ModuleName, Debug.WARNING, "Cannot read "+logFile.getName());
+			System.out.println(ModuleName + " Cannot read "+logFile.getName());
 			return null;
 		}
 		return logFile;
@@ -940,8 +933,7 @@ public class TraceLogger implements Runnable {
 		}
 		LogEntry logEntry = lfd.createDefaultLogEntry();
 		if (logEntry == null) {
-			if (Debug.on)
-				Debug.print(Debug.WARNING, "Invalid log file "
+			System.out.println(" Invalid log file "
 						+ logFile.getPath());
 			return false;
 		}
@@ -993,9 +985,7 @@ public class TraceLogger implements Runnable {
 			BufferedReader inputLogFile = lfd.getHeaderFile(logFile);
 			if (startEntry == 0) {
 				if (lfd.headerFile == null) {
-					if (Debug.on)
-						Debug.print(ModuleName, Debug.WARNING,
-								"Error when parsing header file "
+					System.out.println(ModuleName + " Error when parsing header file "
 										+ logFile.getName());
 					inputLogFile.close();
 					return false;
@@ -1009,11 +999,7 @@ public class TraceLogger implements Runnable {
 				LogEntry logEntry = lfd.createDefaultLogEntry();
 				// if (!getLogEntry(line, logEntry, true, myLog.getAnalyzerObjectMap())) {
 				if (!logEntry.parse(line, true, myLog.getAnalyzerObjectMap())){
-					if (Debug.on){
-						Debug.print(ModuleName, Debug.WARNING,
-								"Error at readfile in " + line);
-						System.out.println(ModuleName + "Error at readfile in " + line);
-					}
+					System.out.println(ModuleName + " Error at readfile in " + line);
 					inputLogFile.close();
 					return false;
 				}
@@ -1059,8 +1045,7 @@ public class TraceLogger implements Runnable {
 			return logEntry.parse(line, parseLogObject, null);
 		} catch (IOException e) {
 			logEntry.subIndex = -1;
-			if (Debug.on)
-				Debug.print(ModuleName, Debug.WARNING, "Error at getNextTraceEntry");
+			System.out.println(ModuleName + " Error at getNextTraceEntry");
 			return false;
 		}
 	}
@@ -1111,8 +1096,7 @@ public class TraceLogger implements Runnable {
 			// return getLogEntry(lastline, logEntry, parseTraceObject, null);
 			return logEntry.parse(lastline, parseLogObject, null);
 		} catch (IOException e) {
-			if (Debug.on)
-				Debug.print(ModuleName, Debug.WARNING, "Error when reading last trace entry "+ e);
+			System.out.println(ModuleName + " Error when reading last trace entry "+ e);
 			return false;
 		}
 	}
@@ -1132,9 +1116,7 @@ public class TraceLogger implements Runnable {
 			// get the file header
 			BufferedReader inputLogFile = lfd.getHeaderFile(logFile);			
 			if (lfd.headerFile == null) {
-				if (Debug.on)
-					Debug.print(ModuleName, Debug.WARNING,
-								"Error when parsing header file "
+				System.out.println(ModuleName + " Error when parsing header file "
 										+ logFile.getName());
 				if (inputLogFile!=null) inputLogFile.close();
 				return null;
@@ -1147,9 +1129,7 @@ public class TraceLogger implements Runnable {
 				stacktracewrap.reset();
 				// get the entry info
 				if (!logEntry.parse(line, true, null)){
-					if (Debug.on)
-						Debug.print(ModuleName, Debug.WARNING,
-								"Error at readfile in " + line);
+					System.out.println(ModuleName + " Error at readfile in " + line);
 					inputLogFile.close();
 					return null;
 				} else{
@@ -1159,9 +1139,7 @@ public class TraceLogger implements Runnable {
 			inputLogFile.close();
 			return null;
 		} catch (IOException e) {
-			if (Debug.on)
-				Debug.print(ModuleName, Debug.WARNING,
-						"Error when parsing stack trace file " + logFile + " " + e);
+			System.out.println(ModuleName + " Error when parsing stack trace file " + logFile + " " + e);
 			return null;
 		}
 	}
@@ -1203,7 +1181,7 @@ public class TraceLogger implements Runnable {
 			}
 			return res;
 		} else {
-			if (Debug.on) Debug.print(ModuleName,Debug.WARNING, "Need to set logger file name and/or directory");
+			System.out.println(ModuleName + " Need to set logger file name and/or directory");
 			return null;
 		}
     }
@@ -1214,8 +1192,7 @@ public class TraceLogger implements Runnable {
 		if (TraceLogger.isLogFileOwner(EVENT_DETAIL_LOG_FILE_IDX, filename) 
 				|| TraceLogger.isLogFileOwner(EVENT_RELATION_LOG_FILE_IDX, filename)
 				|| TraceLogger.isLogFileOwner(EVENT_STACK_TRACE_LOG_FILE_IDX, filename)) {
-			if (Debug.on)
-				Debug.print(ModuleName, Debug.INFO, "I'm producing log, can't delete file "+filename);
+			System.out.println(ModuleName + " I'm producing log, can't delete file "+filename);
 			return;
 		}
 		
@@ -1225,16 +1202,14 @@ public class TraceLogger implements Runnable {
 			// make sure not removing the file in the collected log dir
 			File markerFile = new File(parentDBDir, markerFileName);
 			if ((markerFile!=null) && markerFile.exists()) {
-				if (Debug.on)
-					Debug.print(ModuleName, Debug.WARNING, "Marker file detected, possibly Log dir and Collected Log Dir is the same.  Ignore remove Log request.");
+				System.out.println(ModuleName + " Marker file detected, possibly Log dir and Collected Log Dir is the same.  Ignore remove Log request.");
 				return;
 			}
 		}
 		
 		File logFile = new File(parentDBDir, filename);
 		if ((logFile==null) || !logFile.exists()) {
-			if (Debug.on)
-				Debug.print(ModuleName, Debug.WARNING, "File "+logFile.getName()+" not existed when performing deleting log ");
+			System.out.println(ModuleName + " File "+logFile.getName()+" not existed when performing deleting log ");
 			return;
 		}
 		
@@ -1246,18 +1221,15 @@ public class TraceLogger implements Runnable {
 			FileLock tmplock = channel.tryLock();
 			tmplock.release();
 		} catch (Exception e) {
-			if (Debug.on)
-				Debug.print(ModuleName, Debug.WARNING, "Cannot lock file to delete "+logFile.getName()+" when performing deleting log ");
+			System.out.println(ModuleName + " Cannot lock file to delete "+logFile.getName()+" when performing deleting log ");
 			return;			
 		}
 		
 		if (!logFile.delete()) {
-			if (Debug.on)
-				Debug.print(ModuleName, Debug.WARNING, "Cannot delete "+logFile.getName()+" when performing deleting log ");
+			System.out.println(ModuleName + " Cannot delete "+logFile.getName()+" when performing deleting log ");
 			return;
 		}
 		
-		if (Debug.on)
-			Debug.print(ModuleName, Debug.INFO, "Delete "+logFile.getName()+" successfully");
+		System.out.println(ModuleName + " Delete "+logFile.getName()+" successfully");
 	}
 }

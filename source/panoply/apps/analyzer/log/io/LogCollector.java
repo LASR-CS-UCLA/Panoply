@@ -6,8 +6,6 @@ import java.util.*;
 
 import analyzer.log.io.TraceLogger;
 import panoply.apps.analyzer.PanoplyPreferenceTag;
-import panoply.apps.analyzer.log.PanoplyLogFragmentContent;
-import panoply.apps.analyzer.log.PanoplyLogFragmentDescriptor;
 import panoply.event.*;
 import panoply.iface.Interface;
 import panoply.sphere.*;

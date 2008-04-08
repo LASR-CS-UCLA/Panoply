@@ -3,9 +3,9 @@ package analyzer.gui.panel.eventdetail;
 import javax.swing.*;
 import java.awt.*;
 
-import analyzer.LogUIComponent;
-import analyzer.UIComponent;
 import analyzer.event.*;
+import analyzer.gui.UIComponent;
+import analyzer.gui.UIComponentType;
 
 /**
  * @author Nam Nguyen
@@ -106,7 +106,7 @@ public class EventDetailPanel extends JPanel{
 	 */
 	public void addUIComponent(UIComponent uiComponent){      
 		if (uiComponent==null) return;
-		LogUIComponent componentid = uiComponent.getComponentID();
+		UIComponentType componentid = uiComponent.getComponentID();
 		if (componentid==null) return;
 		String labelstr = uiComponent.getDefaultLongUIDisplayName();
 		if (labelstr==null) labelstr = componentid.getUIDisplayName();

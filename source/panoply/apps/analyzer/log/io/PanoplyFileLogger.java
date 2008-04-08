@@ -7,8 +7,6 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.Vector;
-import panoply.apps.analyzer.log.PanoplyLogFragmentContent;
-import panoply.apps.analyzer.log.PanoplyLogFragmentDescriptor;
 import panoply.utils.debug.Debug;
 import analyzer.log.LogEntry;
 import analyzer.log.io.TraceLogger;

@@ -4,6 +4,7 @@ import java.io.*;
 import java.util.*;
 import analyzer.*;
 import analyzer.event.*;
+import analyzer.gui.UIComponent;
 import analyzer.object.AnalyzerObject;
 import analyzer.object.AnalyzerObjectHelper;
 import analyzer.object.AnalyzerObjectType;

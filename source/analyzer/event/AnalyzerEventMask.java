@@ -4,6 +4,7 @@ import java.io.*;
 import java.util.*;
 
 import analyzer.*;
+import analyzer.gui.UIComponent;
 import analyzer.protocoldef.ProtocolHelper;
 import org.omg.uml.behavioralelements.statemachines.*;
 import org.omg.uml.foundation.core.Parameter;

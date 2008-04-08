@@ -1,7 +1,6 @@
 package analyzer.log.io;
 
 import java.io.File;
-import panoply.utils.debug.Debug;
 
 public class FileUtils {
 	public static final String ModuleName = "FileUtils";
@@ -16,13 +15,11 @@ public class FileUtils {
 		if (outputDirName==null) return null;
 		File parentDir = new File (outputDirName);
 		if ((parentDir==null) || (!parentDir.isDirectory() && !parentDir.mkdir())){
-			if (Debug.on) 
-				Debug.print(ModuleName, Debug.WARNING, "Cannot find/create dir "+outputDirName);
+			System.out.println(ModuleName + " Cannot find/create dir "+outputDirName);
 			return null;
 		}
 		if (!parentDir.canWrite()) {
-			if (Debug.on) 
-				Debug.print(ModuleName, Debug.WARNING, "Directory "+outputDirName+" doesn't have write access");
+			System.out.println(ModuleName + " Directory "+outputDirName+" doesn't have write access");
 			return null;
 		}
 		return parentDir;		
@@ -39,21 +36,18 @@ public class FileUtils {
 		if (inputDirName==null) return null;
 		File parentDir = new File (inputDirName);
 		if (parentDir==null) {
-			if (Debug.on)
-				Debug.print(ModuleName, Debug.WARNING, "Invalid Dir Name "+inputDirName);
+			System.out.println(ModuleName + " Invalid Dir Name "+inputDirName);
 			return null;
 		}
 		if (!parentDir.isDirectory()) {
 			if (!createDirIfNotExisted || (createDirIfNotExisted && !parentDir.mkdir())){
-				if (Debug.on) 
-					Debug.print(ModuleName, Debug.WARNING, "Cannot find/create dir "+inputDirName);
+				System.out.println(ModuleName + " Cannot find/create dir "+inputDirName);
 				return null;
 			}
 		}
 
 		if (!parentDir.canRead()) {
-			if (Debug.on) 
-				Debug.print(ModuleName, Debug.WARNING, "Directory "+inputDirName+" doesn't have read access");
+			System.out.println(ModuleName + " Directory "+inputDirName+" doesn't have read access");
 			return null;
 		}
 		return parentDir;		

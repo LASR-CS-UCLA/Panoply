@@ -20,6 +20,7 @@ import panoply.utils.debug.*;
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
 import panoply.apps.analyzer.log.PanoplyLogger;
+import panoply.apps.analyzer.log.ProtocolID;
 
 /*******************************************************************************
  * Doorman ********

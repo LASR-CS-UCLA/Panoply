@@ -2,9 +2,9 @@ package analyzer.object;
 
 import java.util.*;
 
-import analyzer.LogUIComponent;
-import analyzer.UIComponent;
 import analyzer.event.AnalyzerEvent;
+import analyzer.gui.UIComponent;
+import analyzer.gui.UIComponentType;
 
 /**
  * @author Nam Nguyen
@@ -35,10 +35,10 @@ public abstract class AnalyzerConditionWrapperObject implements AnalyzerObject{
 	
 
 	// index for GUI components
-	public final static LogUIComponent UI_ID_COND_OBJ_ID = new LogUIComponent("condid", "CondObjID");
-	public final static LogUIComponent UI_ID_COND_OBJ_TYPE = new LogUIComponent("condtyp", "CondObjType");
+	public final static UIComponentType UI_ID_COND_OBJ_ID = new UIComponentType("condid", "CondObjID");
+	public final static UIComponentType UI_ID_COND_OBJ_TYPE = new UIComponentType("condtyp", "CondObjType");
 	
-	public abstract LogUIComponent getComponentID();
+	public abstract UIComponentType getComponentID();
 
 	/*
 	 * VARIABLES

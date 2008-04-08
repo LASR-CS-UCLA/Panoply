@@ -1,10 +1,8 @@
-package analyzer;
+package analyzer.object;
 
 import java.util.Vector;
 
 import analyzer.event.AnalyzerEvent;
-import analyzer.object.AnalyzerConditionWrapperObject;
-import analyzer.object.AnalyzerObject;
 
 public class HierachyAnalyzerConditionWrapperList extends AnalyzerConditionWrapperList{
 	public HierachyAnalyzerConditionWrapperList(){

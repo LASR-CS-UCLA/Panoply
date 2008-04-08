@@ -5,7 +5,6 @@ import analyzer.object.AnalyzerObject;
 
 import java.io.*;
 import java.util.*;
-import panoply.utils.debug.Debug;
 
 /**
  * @author Nam Nguyen
@@ -77,16 +76,14 @@ public class LogEntry {
 		String infostr = line.substring(0, index);
 		String objstr = line.substring(index+LOG_ENTRY_INFO_END_TAG.length());
 		if (!parseInfo(infostr)) { 
-			if (Debug.on)
-				Debug.print(ModuleName, Debug.WARNING, "parseInfo error");
+			System.out.println(ModuleName + " parseInfo error");
 			return false;
 		}
 		
 		// get real object
 		if (parseLogObject) {
 			if (logEntryObject==null) {
-				if (Debug.on)
-					Debug.print(ModuleName, Debug.WARNING, "logEntryObject is null");
+				System.out.println(ModuleName + " logEntryObject is null");
 				return false;					
 			}
 			return logEntryObject.parse(objstr, analyzerobjmap);
@@ -104,8 +101,7 @@ public class LogEntry {
 					subIndex = AnalyzerEvent.parseLong(st);
 				}
 			} catch (Exception e){
-				if (Debug.on) 
-					Debug.print(ModuleName, Debug.WARNING, "Parse log entry info error "+e+" for "+info);
+				System.out.println(ModuleName + " Parse log entry info error "+e+" for "+info);
 				return false;			
 			}
 		}	// while

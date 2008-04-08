@@ -1,24 +1,14 @@
 package panoply.apps.analyzer.log.processor;
 
 import java.util.*;
-import java.io.File;
-import analyzer.*;
 import analyzer.event.*;
-import analyzer.log.LogFragmentDescriptor;
-import analyzer.log.io.TraceLogger;
 import analyzer.log.processor.LogProcessor;
-import analyzer.log.processor.ParseFragmentException;
 import analyzer.log.processor.PossibleProblem;
 import analyzer.object.AnalyzerConditionWrapperObject;
-import analyzer.object.AnalyzerObject;
 import analyzer.object.AnalyzerObjectState;
-import analyzer.object.AnalyzerPostConditionWrapperObject;
+import analyzer.object.FlatAnalyzerConditionWrapperList;
 import analyzer.protocoldef.*;
 import org.omg.uml.behavioralelements.statemachines.*;
-import org.omg.uml.foundation.core.Parameter;
-import org.omg.uml.foundation.datatypes.Expression;
-import panoply.apps.analyzer.log.PanoplyLogFragmentDescriptor;
-import panoply.apps.analyzer.log.io.PanoplyFileLogger;
 
 public class PanoplyLogProcessor extends LogProcessor {	
 	public PanoplyLogProcessor() {

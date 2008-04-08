@@ -1,4 +1,4 @@
-package analyzer;
+package analyzer.gui;
 
 import java.util.Vector;
 
@@ -14,7 +14,7 @@ import analyzer.protocoldef.PlainParameterList;
  * To be renamed to ComponentInstance
  */
 public class UIComponent {
-	LogUIComponent componentID = null;			// predefined constant in AnalyzerEvent
+	UIComponentType componentID = null;			// predefined constant in AnalyzerEvent
 	String defaultLongUIDisplayName = null;
 	String rawValue = null;						// value as String type
 	Object valueUIObject = null;				// UI object for the value of the component (JTextfield)
@@ -22,16 +22,16 @@ public class UIComponent {
 	
 	Vector<UIComponent> subComponentList = new Vector<UIComponent>();
 	
-	public UIComponent(LogUIComponent componentid){
+	public UIComponent(UIComponentType componentid){
 		componentID = componentid;
 	}
 	
-	public UIComponent(LogUIComponent componentid, String  rawvalue){
+	public UIComponent(UIComponentType componentid, String  rawvalue){
 		componentID = componentid;
 		rawValue = rawvalue;
 	}
 	
-	public UIComponent(LogUIComponent componentid, Class labelclass, Class valueclass)
+	public UIComponent(UIComponentType componentid, Class labelclass, Class valueclass)
 		throws InstantiationException, IllegalAccessException{
 		componentID = componentid;
 		if (labelclass!=null) labelUIObject = labelclass.newInstance();
@@ -41,7 +41,7 @@ public class UIComponent {
 	/**
 	 * @return the index of this component
 	 */
-	public LogUIComponent getComponentID(){
+	public UIComponentType getComponentID(){
 		return componentID;
 	}
 	
@@ -127,7 +127,7 @@ public class UIComponent {
 		return subComponentList.get(index);
 	}
 	
-	public UIComponent findSubComponent(LogUIComponent compID){
+	public UIComponent findSubComponent(UIComponentType compID){
 		for (int i=0; i<subComponentList.size(); i++){
 			if (subComponentList.get(i).componentID==compID) return subComponentList.get(i);
 		}

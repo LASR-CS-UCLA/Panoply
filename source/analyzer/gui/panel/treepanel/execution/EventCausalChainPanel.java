@@ -11,6 +11,7 @@ import analyzer.gui.internalframe.EventInformationDetailInternalFrame;
 import analyzer.gui.panel.treepanel.TreePanel;
 import analyzer.object.AnalyzerConditionWrapperObject;
 import analyzer.object.AnalyzerObject;
+import analyzer.object.HierachyAnalyzerConditionWrapperList;
 import analyzer.utils.ToStringWrapper;
 
 /**

@@ -2,7 +2,6 @@ package analyzer.log;
 
 import java.io.PrintWriter;
 import java.util.HashMap;
-import panoply.utils.debug.Debug;
 
 import analyzer.object.AnalyzerObject;
 import analyzer.object.DefaultStatelessAnalyzerObject;
@@ -46,8 +45,7 @@ public class RelationObject extends DefaultStatelessAnalyzerObject implements Lo
 	 */
 	public boolean parse(String line, HashMap<String,AnalyzerObject> analyzerobjmap){
 		if (line==null) {
-			if (Debug.on) 
-				Debug.print(ModuleName, Debug.WARNING, "Parse relation error, null entry");
+			System.out.println(ModuleName + " Parse relation error, null entry");
 			return false;			
 		}
 		vmID = line;

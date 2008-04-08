@@ -1,11 +1,8 @@
-package analyzer;
+package analyzer.object;
 
 import java.util.Vector;
 
 import analyzer.event.AnalyzerEvent;
-import analyzer.object.AnalyzerConditionWrapperObject;
-import analyzer.object.AnalyzerObject;
-import analyzer.object.AnalyzerPreConditionWrapperObject;
 
 public class AnalyzerConditionWrapperList {
 	Vector<AnalyzerConditionWrapperObject> conditionWrapperObjectVector = new Vector<AnalyzerConditionWrapperObject>();

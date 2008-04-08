@@ -7,6 +7,7 @@ import java.util.*;
 
 import analyzer.*;
 import analyzer.gui.Constant;
+import analyzer.gui.UIComponent;
 import analyzer.object.AnalyzerPreConditionWrapperObject;
 
 public class InputEventDetailPanel extends EventDetailPanel implements ActionListener {

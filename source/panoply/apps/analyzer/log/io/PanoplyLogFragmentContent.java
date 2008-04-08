@@ -1,4 +1,4 @@
-package panoply.apps.analyzer.log;
+package panoply.apps.analyzer.log.io;
 
 import panoply.sphere.SphereID;
 import analyzer.log.LogFragmentDescriptor;

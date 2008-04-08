@@ -3,9 +3,9 @@
 package panoply.event;
 
 
-import panoply.apps.analyzer.ProtocolID;
 import panoply.apps.analyzer.event.EventToDrop;
 import panoply.apps.analyzer.log.PanoplyLogger;
+import panoply.apps.analyzer.log.ProtocolID;
 
 
 /**

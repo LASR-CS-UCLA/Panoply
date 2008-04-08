@@ -2,20 +2,20 @@ package analyzer.object;
 
 import java.util.StringTokenizer;
 
-import analyzer.LogUIComponent;
-import analyzer.UIComponent;
 import analyzer.event.AnalyzerEvent;
 import analyzer.event.EventParsingException;
+import analyzer.gui.UIComponent;
+import analyzer.gui.UIComponentType;
 
 /**
  * @author Nam Nguyen
  *  
  */
 public class AnalyzerObjectHelper {
-	public final static LogUIComponent UI_ID_ANA_OBJ = new LogUIComponent("ao", "/ao", null);
-	public final static LogUIComponent UI_ID_ANA_OBJ_ID = new LogUIComponent("id", null, "ID");
-	public final static LogUIComponent UI_ID_ANA_OBJ_TYPE = new LogUIComponent("typ", null, "Type");
-	public final static LogUIComponent UI_ID_ANA_OBJ_ATTR = new LogUIComponent("atr", null, "Atttribute");
+	public final static UIComponentType UI_ID_ANA_OBJ = new UIComponentType("ao", "/ao", null);
+	public final static UIComponentType UI_ID_ANA_OBJ_ID = new UIComponentType("id", null, "ID");
+	public final static UIComponentType UI_ID_ANA_OBJ_TYPE = new UIComponentType("typ", null, "Type");
+	public final static UIComponentType UI_ID_ANA_OBJ_ATTR = new UIComponentType("atr", null, "Atttribute");
 
 	/**
 	 * Get data component in a brief form (don't expand the children)

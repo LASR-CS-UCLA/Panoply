@@ -10,9 +10,9 @@ import java.util.concurrent.PriorityBlockingQueue;
 import analyzer.log.AnalyzerEventParameter;
 import analyzer.object.AnalyzerPreConditionWrapperObject;
 
-import panoply.apps.analyzer.ProtocolID;
 import panoply.apps.analyzer.event.ParameterName;
 import panoply.apps.analyzer.log.PanoplyLogger;
+import panoply.apps.analyzer.log.ProtocolID;
 import panoply.event.*;
 import panoply.event.scopes.TtlEventScope;
 import panoply.iface.Interface;

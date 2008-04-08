@@ -3,7 +3,6 @@ package analyzer.log;
 import java.io.PrintWriter;
 import java.util.*;
 import analyzer.object.AnalyzerObject;
-import panoply.utils.debug.*;
 
 public class StackTraceWrapper implements LogEntryObject{
 	public static String ModuleName = "StackTraceWrapper";
@@ -47,9 +46,7 @@ public class StackTraceWrapper implements LogEntryObject{
 		if (line==null) return false;
 		StringTokenizer st = new StringTokenizer(line, STACK_SEPERATOR_TOKEN);
 		if (!st.hasMoreTokens()){
-			if (Debug.on){
-				Debug.print(ModuleName, Debug.WARNING, "Parse stack trace error for " + line);
-			}
+			System.out.println(ModuleName + " Parse stack trace error for " + line);
 			return false;
 		}
 		eventSID = st.nextToken();
