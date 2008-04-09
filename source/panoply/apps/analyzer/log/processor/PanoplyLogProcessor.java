@@ -25,6 +25,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 	 * 
 	 * @param stateMachineList:		collection of StateMachine
 	 */	
+	/*
 	public Vector<Transition> findTransition(
 			Collection<Transition> transList,
 			AnalyzerEventMask mask){
@@ -42,6 +43,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 		
 		return matchedTransitionList;
 	}
+	*/
 
 	// *******************************************************************************
 	// ************************* END SEARCH LOG **************************************
@@ -414,7 +416,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 		AnalyzerEventMask eventmask = new AnalyzerEventMask();
 		eventmask.setToMatchAll();
 		Vector<AnalyzerEvent> matchedEventList = findEvent(
-				logDescriptorList, eventmask, AnalyzerEventMask.SORT_OPTION_DES);
+				eventmask, null, AnalyzerEventMask.SORT_OPTION_DES);
 		
 		Vector<AnalyzerEvent> candidateEventList = new Vector(); 
 		

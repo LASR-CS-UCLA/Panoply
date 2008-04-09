@@ -4,6 +4,7 @@ import java.io.*;
 import java.util.*;
 import analyzer.*;
 import analyzer.event.*;
+import analyzer.gui.DataComponent;
 import analyzer.gui.UIComponent;
 import analyzer.object.AnalyzerObject;
 import analyzer.object.AnalyzerObjectHelper;
@@ -18,6 +19,7 @@ public class EventToDrop implements Serializable{
 	private static final long serialVersionUID = -4525061933379737383L;
 	
 	AnalyzerEventMask analyzerEventMask = null;
+	DataComponent maskDataComponent = null;
     protected UniqueID uid = null;
 	
 	public EventToDrop(AnalyzerEventMask anaevtmsk){
@@ -30,24 +32,23 @@ public class EventToDrop implements Serializable{
 	}
 	
 	public boolean isMatched(Event evt, AnalyzerObject sender, AnalyzerObject receiver){
-		UIComponent comp = analyzerEventMask.getMaskDataComponent();
-		if (comp==null) return false;
-		for (int i=0; i<comp.getSubComponentCount(); i++){
-			UIComponent subcomp = comp.getSubComponent(i);
+		if (maskDataComponent==null) return false;
+		for (int i=0; i<maskDataComponent.getSubComponentCount(); i++){
+			DataComponent subcomp = maskDataComponent.getSubComponent(i);
 			if (subcomp.getRawValue()==null) continue;
-			if (subcomp.getComponentID()==AnalyzerEvent.UI_ID_ANA_EVT_TYPE){
+			if (subcomp.getComponentType()==AnalyzerEvent.UI_ID_ANA_EVT_TYPE){
 				AnalyzerEventType eventtype = PanoplyAnalyzerEventTypes.getPanoplyAnalyzerEventType(evt);
 				if (eventtype==null) return false;
 				if (!subcomp.getRawValue().equals(eventtype.toString())) return false;
-			} else if (subcomp.getComponentID()==AnalyzerEvent.UI_ID_SENDER){
-				UIComponent sendertypecomp = subcomp.findSubComponent(AnalyzerObjectHelper.UI_ID_ANA_OBJ_TYPE);
+			} else if (subcomp.getComponentType()==AnalyzerEvent.UI_ID_SENDER){
+				DataComponent sendertypecomp = subcomp.findSubComponent(AnalyzerObjectHelper.UI_ID_ANA_OBJ_TYPE);
 				if (sendertypecomp!=null){
 					AnalyzerObjectType anaobjtyp = sender.getAnalyzerObjectType();
 					if (anaobjtyp==null) return false;
 					if (!anaobjtyp.toString().equals(sendertypecomp.getRawValue())) return false;
 				}
-			} else if (subcomp.getComponentID()==AnalyzerEvent.UI_ID_RECEIVER){
-				UIComponent receivertypecomp = subcomp.findSubComponent(AnalyzerObjectHelper.UI_ID_ANA_OBJ_TYPE);
+			} else if (subcomp.getComponentType()==AnalyzerEvent.UI_ID_RECEIVER){
+				DataComponent receivertypecomp = subcomp.findSubComponent(AnalyzerObjectHelper.UI_ID_ANA_OBJ_TYPE);
 				if (receivertypecomp!=null){
 					AnalyzerObjectType anaobjtyp = receiver.getAnalyzerObjectType();
 					if (anaobjtyp==null) return false;
@@ -77,7 +78,9 @@ public class EventToDrop implements Serializable{
 		if (evt2drop==null) return false;
 		if (equals(evt2drop)) return true;
 		
-		return (AnalyzerEventMask.isDuplicate(analyzerEventMask, evt2drop.analyzerEventMask));
+		if (analyzerEventMask!=evt2drop.analyzerEventMask) return false;
+		
+		return AnalyzerEventMask.isDuplicateMask(maskDataComponent, evt2drop.maskDataComponent);
 	}
 	
 	public static EventToDrop removeSimilar(Vector<EventToDrop> event2droplst, 
