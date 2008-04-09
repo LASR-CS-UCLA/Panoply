@@ -257,6 +257,9 @@ public class ISISession extends EventSender implements Runnable {
 		}       catch (IOException ioe) {
 			if(!negotiationCompleted) PolicyManager.unsetNegotiationIntent(sid);
 			ioe.printStackTrace();}
+        String negTest = SpherePrefs.getProperty("NegotiationTesting");
+        if(negTest != null && negTest.equals("on"))
+            System.exit(0);
 		
 	}
 	
