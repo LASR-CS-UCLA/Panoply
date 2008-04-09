@@ -473,7 +473,6 @@ public class Negotiation extends Thread implements AnalyzerObject
                         timeLogProcess + " " + timeLogTransit + "\n");
                 fw.close();
             } catch(IOException ioe) {ioe.printStackTrace();}
-            System.exit(0);
         }
 	}
 	
