@@ -291,7 +291,10 @@ public class NegotiationMessage extends DefaultAnalyzerObject implements Seriali
                 addEntry(napp.getEntry(nids[i]),nids[i]);
                 addEntryRef(napp.getEntryRef(nids[i]),nids[i]);
                 setOption(napp.getOption(nids[i]),nids[i]);
-                attachExtra(nids[i],napp.extras(nids[i]));
+                Vector next = napp.extras(nids[i]);
+                int ns = next.size();
+                for(int j=0;j<ns;j++)
+                    attachExtra(nids[i],next.elementAt(j));
             }
         }
         return this;
