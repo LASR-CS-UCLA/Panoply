@@ -955,6 +955,7 @@ public class CentralizedPolicyResolver
                     System.out.println("\tNumber of Steps in an Optimal Negotiation: " + dep);
                     fw.append(cpr.optimalSteps + " " + cpr.fullDepth + " " + cpr.nodesExamined + " " +
                             cpr.timeTaken + " " + cpr.numFacts + " " + cpr.numRules + "\n");
+                    cpr.peng.examinedPredDepths = new Hashtable();
                 }
                 fw.close();
                 br.close();
@@ -987,6 +988,7 @@ public class CentralizedPolicyResolver
                     System.out.println("\tNumber of Steps in an Optimal Negotiation: " + dep);
                     fw.append(cpr.optimalSteps + " " + cpr.fullDepth + " " + cpr.nodesExamined + " " +
                             cpr.timeTaken + " " + cpr.numFacts + " " + cpr.numRules + "\n");
+                    cpr.peng.examinedPredDepths = new Hashtable();
                 }
                 fw.close();
                 br.close();
