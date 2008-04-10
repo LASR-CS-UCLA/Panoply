@@ -50,6 +50,7 @@ public class ISISession extends EventSender implements Runnable {
 	JoinEvent je_resp = null;
 	boolean negotiation;        // Flag indicates true when negotiation is going on and is false otherwise
 	boolean joinApprove;        // Flag indicates whether or not join request was approved
+	boolean queueReadyForNegotiation;   // Flag indicates whether or not 'negEventQueue' is being waited on
 	
 	PriorityBlockingQueue<Event> negEventQueue;
 	static Object negLock = new Object();
@@ -289,6 +290,7 @@ public class ISISession extends EventSender implements Runnable {
 				sm.policymanager, 	// receiver
 				nm					// conditionEvent
 				);
+		queueReadyForNegotiation = false;
 		sm.policymanager.queueEvent(pev);
 		
 		
@@ -319,7 +321,10 @@ public class ISISession extends EventSender implements Runnable {
                     synchronized(negEventQueue)
                     {
                         if(negEventQueue.peek() == null)
+                        {
+                            queueReadyForNegotiation = true;
                             negEventQueue.wait();
+                        }
                         if(Sphere.SOCKET_TIMEOUT > 0)
                         {
                             et.interrupt();

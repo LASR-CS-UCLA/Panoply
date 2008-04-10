@@ -150,7 +150,7 @@ public class RelationManager extends EventReceiver implements Runnable {
         return false;
     }
 	
-	boolean negotiate(LinkedBlockingQueue<Event> negEventQueue, Event ob, ObjectInputStream ois, ObjectOutputStream oos)
+	boolean negotiate(ConnectThread ct, LinkedBlockingQueue<Event> negEventQueue, Event ob, ObjectInputStream ois, ObjectOutputStream oos)
 	throws Exception {
         boolean interruptFlag = false;
 		if (ob.getType().val == EventType.POLICY) {
@@ -161,6 +161,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 					sm.policymanager, 	// receiver
 					null				// unknown conditionEvent
 					);
+	        ct.queueReadyForNegotiation = false;
 			sm.policymanager.queueEvent(ob);
 			if (((PolicyEvent) ob).coreMessage().getType() != NegotiationMessageType.TERMINATE) {
 				// Negotiation loop
@@ -183,7 +184,10 @@ public class RelationManager extends EventReceiver implements Runnable {
                             synchronized(negEventQueue)
                             {
                                 if(negEventQueue.peek() == null)
+                                {
+                                    ct.queueReadyForNegotiation = true;
                                     negEventQueue.wait();
+                                }
                                 if(Sphere.SOCKET_TIMEOUT > 0)
                                 {
                                     et.interrupt();
@@ -1051,6 +1055,8 @@ public class RelationManager extends EventReceiver implements Runnable {
         }
         else
         {
+            while(!ct.queueReadyForNegotiation)
+                Thread.yield();
             synchronized(ct.negEventQueue)
             {
                 ct.negEventQueue.offer(evt);
@@ -1102,6 +1108,7 @@ class ConnectThread implements Runnable {
 	static Object negLock = new Object();
     LinkedBlockingQueue<Event> negEventQueue;
 	static boolean setFirst = false;
+    boolean queueReadyForNegotiation;   // Flag indicates whether or not 'negEventQueue' is being waited on
 	public ConnectThread(SphereHandle shandle, RelationManager rm) {
 		sh = shandle;
 		this.rm = rm;
@@ -1265,7 +1272,7 @@ class ConnectThread implements Runnable {
 						rm.sphereNegThreads.put(sh.getSphereid(),this);
 						addedConnectThread = true;
 						 if(!setFirst) Measurements.startingNegotiation = System.currentTimeMillis();
-						negotiationCompleted = rm.negotiate(negEventQueue, ob, ois, oos);
+						negotiationCompleted = rm.negotiate(this, negEventQueue, ob, ois, oos);
 						
 				
 					} catch (Exception e) {
