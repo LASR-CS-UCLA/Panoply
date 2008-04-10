@@ -362,7 +362,29 @@ public class Negotiation extends Thread implements AnalyzerObject
                     if(fw != null)
                         fw.write("("+this.getName() + ") Message received: " + mrecv);
 	    			if(mrecv.getType() == NegotiationMessageType.TERMINATE)
+	    			{
+	    		        String negTest = SpherePrefs.getProperty("NegotiationTesting");
+	    		        if(negTest != null && negTest.equals("on"))
+	    		        {
+	    		            try{Thread.sleep(4);} catch(InterruptedException ie) {ie.printStackTrace();}
+	    		            File mark = new File(controller.localPolicy);
+	    		            String dirname = mark.getParent();
+	    		            String resultFile = dirname + "/dpr_results_";
+	    		            if(startedNegotiation)
+	    		                resultFile = resultFile + localPM.localSphereManager.sid.getReadablename();
+	    		            else
+	    		                resultFile = resultFile + (new SphereID(negotiator,true)).getReadablename() + "_opp";
+	    		            try{
+	    		                FileWriter fw = new FileWriter(resultFile,true);
+	    		                fw.append(numSteps + " " + controller.fullPolTreeDepth + " " + controller.numPolTreeNodesExamined + " " +
+	    		                        controller.numAlts + " " +  controller.numAltsExmd + " " + controller.numAltsExmdValid + " " +
+	    		                        controller.numIntReq + " " + controller.numIntReqSat + " " +
+	    		                        timeLogProcess + " " + timeLogTransit + "\n");
+	    		                fw.close();
+	    		            } catch(IOException ioe) {ioe.printStackTrace();}
+	    		        }
 	    				break;
+	    			}
                     try{
                         msend = processMessage(mrecv);
                     } catch(Exception e)
@@ -387,6 +409,29 @@ public class Negotiation extends Thread implements AnalyzerObject
 	                    Debug.println(ModuleName,Debug.MOREINFO,"("+this.getName() + ") Sending Negotiation Message to " + mrecv.getSrc());
                     if(fw != null)
                         fw.write("("+this.getName() + ") Sending Negotiation Message to " + mrecv.getSrc() + "\n");
+                    if(msend.getType() == NegotiationMessageType.TERMINATE)
+                    {
+                        String negTest = SpherePrefs.getProperty("NegotiationTesting");
+                        if(negTest != null && negTest.equals("on"))
+                        {
+                            try{Thread.sleep(4);} catch(InterruptedException ie) {ie.printStackTrace();}
+                            File mark = new File(controller.localPolicy);
+                            String dirname = mark.getParent();
+                            String resultFile = dirname + "/dpr_results_";
+                            if(startedNegotiation)
+                                resultFile = resultFile + localPM.localSphereManager.sid.getReadablename();
+                            else
+                                resultFile = resultFile + (new SphereID(negotiator,true)).getReadablename() + "_opp";
+                            try{
+                                FileWriter fw = new FileWriter(resultFile,true);
+                                fw.append(numSteps + " " + controller.fullPolTreeDepth + " " + controller.numPolTreeNodesExamined + " " +
+                                        controller.numAlts + " " +  controller.numAltsExmd + " " + controller.numAltsExmdValid + " " +
+                                        controller.numIntReq + " " + controller.numIntReqSat + " " +
+                                        timeLogProcess + " " + timeLogTransit + "\n");
+                                fw.close();
+                            } catch(IOException ioe) {ioe.printStackTrace();}
+                        }
+                    }
 	                negSend(msend);
                     negTree = attachToTree(msend,negTree);
                     numSteps++;
@@ -454,26 +499,6 @@ public class Negotiation extends Thread implements AnalyzerObject
             controller.updateRelationship("'" + negotiator + "'", -1, 1);
             return;
 		}
-        String negTest = SpherePrefs.getProperty("NegotiationTesting");
-        if(negTest != null && negTest.equals("on"))
-        {
-            try{Thread.sleep(4);} catch(InterruptedException ie) {ie.printStackTrace();}
-            File mark = new File(controller.localPolicy);
-            String dirname = mark.getParent();
-            String resultFile = dirname + "/dpr_results_";
-            if(startedNegotiation)
-                resultFile = resultFile + localPM.localSphereManager.sid.getReadablename();
-            else
-                resultFile = resultFile + (new SphereID(negotiator,true)).getReadablename() + "_opp";
-            try{
-                FileWriter fw = new FileWriter(resultFile,true);
-                fw.append(numSteps + " " + controller.fullPolTreeDepth + " " + controller.numPolTreeNodesExamined + " " +
-                        controller.numAlts + " " +  controller.numAltsExmd + " " + controller.numAltsExmdValid + " " +
-                        controller.numIntReq + " " + controller.numIntReqSat + " " +
-                        timeLogProcess + " " + timeLogTransit + "\n");
-                fw.close();
-            } catch(IOException ioe) {ioe.printStackTrace();}
-        }
 	}
 	
 	public void handleMessage(NegotiationMessage nme)
