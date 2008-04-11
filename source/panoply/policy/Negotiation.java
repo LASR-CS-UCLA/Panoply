@@ -405,6 +405,7 @@ public class Negotiation extends Thread implements AnalyzerObject
 	                			anaEvent	// conditionEvent
 	                			);
 	                
+                    numSteps++;
 	                if(Debug.on)
 	                    Debug.println(ModuleName,Debug.MOREINFO,"("+this.getName() + ") Sending Negotiation Message to " + mrecv.getSrc());
                     if(fw != null)
@@ -434,7 +435,6 @@ public class Negotiation extends Thread implements AnalyzerObject
                     }
 	                negSend(msend);
                     negTree = attachToTree(msend,negTree);
-                    numSteps++;
 	    			if(msend.getType() == NegotiationMessageType.TERMINATE)
 	    				break;
 	            }
