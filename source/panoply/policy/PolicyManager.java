@@ -32,7 +32,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
 	static long negotiationCounter = 0;
     SphereManager localSphereManager;
     PolicyEngine backEndPolicyEngine;
-    Thread pmthread;
+    public Thread pmthread;
     PriorityBlockingQueue<Event> eventQueue;
     long currTime;
     String timeLogString  = "";
