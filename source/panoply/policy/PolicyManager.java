@@ -415,27 +415,6 @@ public class PolicyManager extends EventReceiver implements Runnable {
                             timeLogProcess = 0;
                             timeLogTransit = 0;
                         }
-                        String negTest = SpherePrefs.getProperty("NegotiationTesting");
-                        if(negTest != null && negTest.equals("on"))
-                        {
-                            try{Thread.sleep(4);} catch(InterruptedException ie) {ie.printStackTrace();}
-                            Negotiation nlog = connectionMap.get(evt.eventproducer.toString());
-                            File mark = new File(nlog.controller.localPolicy);
-                            String dirname = mark.getParent();
-                            String resultFile = dirname + "/dpr_results_";
-                            if(nlog.startedNegotiation)
-                                resultFile = resultFile + localSphereManager.sid.getReadablename();
-                            else
-                                resultFile = resultFile + (new SphereID(nlog.negotiator,true)).getReadablename() + "_opp";
-                            try{
-                                FileWriter fw = new FileWriter(resultFile,true);
-                                fw.append(nlog.numSteps + " " + nlog.controller.fullPolTreeDepth + " " + nlog.controller.numPolTreeNodesExamined + " " +
-                                        nlog.controller.numAlts + " " +  nlog.controller.numAltsExmd + " " + nlog.controller.numAltsExmdValid + " " +
-                                        nlog.controller.numIntReq + " " + nlog.controller.numIntReqSat + " " +
-                                        nlog.timeLogProcess + " " + nlog.timeLogTransit + "\n");
-                                fw.close();
-                            } catch(IOException ioe) {ioe.printStackTrace();}
-                        }
                     }
                     //DEBUG -- END
                     NegotiationMessage nme = pevt.coreMessage();
@@ -923,6 +902,27 @@ public class PolicyManager extends EventReceiver implements Runnable {
                     }
                     timeLogProcess = 0;
                     timeLogTransit = 0;
+                }
+                String negTest = SpherePrefs.getProperty("NegotiationTesting");
+                if(negTest != null && negTest.equals("on"))
+                {
+                    try{Thread.sleep(4);} catch(InterruptedException ie) {ie.printStackTrace();}
+                    Negotiation nlog = connectionMap.get(dest);
+                    File mark = new File(nlog.controller.localPolicy);
+                    String dirname = mark.getParent();
+                    String resultFile = dirname + "/dpr_results_";
+                    if(nlog.startedNegotiation)
+                        resultFile = resultFile + localSphereManager.sid.getReadablename();
+                    else
+                        resultFile = resultFile + (new SphereID(nlog.negotiator,true)).getReadablename() + "_opp";
+                    try{
+                        FileWriter fw = new FileWriter(resultFile,true);
+                        fw.append(nlog.numSteps + " " + nlog.controller.fullPolTreeDepth + " " + nlog.controller.numPolTreeNodesExamined + " " +
+                                nlog.controller.numAlts + " " +  nlog.controller.numAltsExmd + " " + nlog.controller.numAltsExmdValid + " " +
+                                nlog.controller.numIntReq + " " + nlog.controller.numIntReqSat + " " +
+                                nlog.timeLogProcess + " " + nlog.timeLogTransit + "\n");
+                        fw.close();
+                    } catch(IOException ioe) {ioe.printStackTrace();}
                 }
             }
             // LOG Negotiation transcript -- END
