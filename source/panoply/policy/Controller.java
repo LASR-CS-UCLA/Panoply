@@ -74,6 +74,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
 	static int reqCount = Constants.startUniqueRequestIDCount;
     static int renegReqCount = Constants.startUniqueRenegotiationRequestIDCount;
     static int offCount = Constants.startUniqueOfferIDCount;
+    static int localReqCount = Constants.startUniqueRequestIDCount-2;   // -1 is reserved for a NULL ID
 	static final int MADE = 0;
 	static final int RECV = 1;
 	
@@ -270,6 +271,12 @@ public class Controller extends DefaultStatelessAnalyzerObject
 		return reqCount-1;
 	}
 
+    int uniqueLocalReqID(String req)
+    {
+        localReqCount--;
+        return localReqCount+1;
+    }
+
     int uniqueRenegReqID(String req)
     {
         renegReqCount++;
@@ -280,6 +287,27 @@ public class Controller extends DefaultStatelessAnalyzerObject
     {
         offCount--;
         return offCount;
+    }
+    
+    boolean localRequest(int id)
+    {
+        if(id < Constants.startUniqueRequestIDCount-1)
+            return true;
+        else
+            return false;
+    }
+    
+    boolean requestsRecvEmpty()
+    {
+        if(requestsRecv.size() == 0)
+            return true;
+        Enumeration e = requestsRecv.keys();
+        while(e.hasMoreElements())
+        {
+            if(!localRequest(Integer.parseInt(e.nextElement().toString())))
+                return false;
+        }
+        return true;
     }
 
 	NegotiationMessage createMessage(int type)
@@ -713,7 +741,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
         res = pEngine.queryResult(localPolicy,"request(R,T)");
 		if(res.count < 1)
 			return null;
-		init.entry = new String[res.count];
+		//init.entry = new String[res.count];
 		for(int i=0;i<res.count;i++)
 		{
 			req = (res.result[i].get("R")).toString();
@@ -742,17 +770,18 @@ public class Controller extends DefaultStatelessAnalyzerObject
 		}
 		
         // Requests unrelated to membership and join, and that are going to require alternative generation
-        /*res = pEngine.queryResult("","localRequest(R,T)");
+        res = pEngine.queryResult("","localRequest(R,T)");
         if(res.count >= 1)
         {
             NegotiationMessage linit = createMessageReverse(NegotiationMessageType.REQUEST);
-            int nid = Constants.startUniqueRequestIDCount - 1;
-            linit.entry = new String[res.count];
+            //linit.entry = new String[res.count];
+            int nid;
             for(int i=0;i<res.count;i++)
             {
                 req = (res.result[i].get("R")).toString();
                 Vector rst = pEngine.getTokens((Compound) pEngine.convertStringToTerm(req));
                 String rname = (rst.elementAt(0)).toString();
+                nid = uniqueLocalReqID(req);
                 linit.addEntry(rname,nid);
                 linit.addEntryRef(-1,nid);
                 String rs = rname;
@@ -766,12 +795,11 @@ public class Controller extends DefaultStatelessAnalyzerObject
                     rs = rs + Constants.DELIM + (rst.elementAt(j)).toString();
                 }
                 linit.setOption((res.result[i].get("T")).toString(), nid);
-                nid--;
             }
             NegotiationMessage reqs = serviceRequest(linit);
             if(reqs.getType() == NegotiationMessageType.REQUEST)
-                init = init.append(linit);
-        }*/
+                init = init.append(reqs);
+        }
 		
         checkForOffers(init.getDst());
 		return init;
@@ -1570,6 +1598,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
 		{
 			String ind = (keys.nextElement()).toString();
 		    int index = java.lang.Integer.parseInt(ind);
+		    if(localRequest(index))
+		        continue;
 		    String offer = getStoredRequest(index,RECV);
             StringTokenizer offst = new StringTokenizer(offer,Constants.DELIM);
             String off = offst.nextToken();
@@ -2725,6 +2755,9 @@ public class Controller extends DefaultStatelessAnalyzerObject
             boolean gratuitous = false;
             if(stelem == null || stelem.equals(""))
             {
+                if(id >= 0) // This is a request that has already been removed from my list but was not
+                            // removed from the other side's list.
+                    continue;
                 // A gratuitous offer
                 gratuitous = true;
                 if(offext.isEmpty())
@@ -3456,7 +3489,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
          * until we are able to make an offer one way or another. Therefore, at this point in the code,
          * the other side must have already sent me offers for my requests MADE, if I don't have pending RECEIVED.
          */
-	    if(requestsRecv.size() == 0)
+        //if(requestsRecv.size() == 0)
+	    if(requestsRecvEmpty())
 			return createMessage(NegotiationMessageType.TERMINATE);
 		
 	    // We still have requests to satisfy. Clear backlog and send offer as reply.
@@ -4861,7 +4895,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
     public NegotiationMessage fillRenegRequest(NegotiationMessage nmesg, Vector v)
     {
         int vs = v.size();
-        nmesg.entry = new String[vs];
+        //nmesg.entry = new String[vs];
         for(int j=0;j<vs;j++)
         {
             String elem = v.elementAt(j).toString();
