@@ -72,6 +72,8 @@ public class ISISession extends EventSender implements Runnable {
 	
 	public void run() {
 	    // Guard: don't continue unless sm.relationmanager and sm.policymanager are up and running
+	    while(sm.relationmanager == null || sm.policymanager == null)
+	        Thread.yield();
 	    while(!sm.relationmanager.rmthread.isAlive() || !sm.policymanager.pmthread.isAlive())
 	        Thread.yield();
 		boolean negotiationCompleted = false;
