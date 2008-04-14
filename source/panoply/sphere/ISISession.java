@@ -28,6 +28,7 @@ import panoply.utils.debug.Debug;
 
 import analyzer.*;
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.event.ParameterName;
 import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.apps.analyzer.log.ProtocolID;
 
@@ -216,7 +217,7 @@ public class ISISession extends EventSender implements Runnable {
 							ProtocolID.SP_MEMBER_REG_SENDING,
 							new MemberEvent(MemberEvent.REGISTER, new SphereHandle(sid, sock, ois, oos), MemberEvent.CHILD),
 							je_query,		// condition event
-							sm.sid.getAnalyzerEventParameter()
+							sm.sid.getAnalyzerEventParameter(ParameterName.LocalSphereID)
 							);
 					
 					if(Debug.on)

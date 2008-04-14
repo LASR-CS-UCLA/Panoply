@@ -9,6 +9,7 @@ public class ParameterName {
 	public static String LocGateway = "LocationGateway";
 	public static String SongName = "SongName";
 	public static String SongTitle = "SongTitle";
+	public static String LocalSphereID = "LocalSphereID";
 	public static String SphereID = "SphereID";
 	public static String SPUDAID = "SpudaID";
 }

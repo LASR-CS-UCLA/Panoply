@@ -291,4 +291,9 @@ public class SphereID implements Serializable, AnalyzerObject {
 		AnalyzerEventParameter param = new AnalyzerEventParameter(ParameterName.SphereID, this);
 		return param;
 	}
+	
+	public AnalyzerEventParameter getAnalyzerEventParameter(String paramName){
+		AnalyzerEventParameter param = new AnalyzerEventParameter(paramName, this);
+		return param;
+	}
 }
