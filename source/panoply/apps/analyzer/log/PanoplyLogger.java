@@ -252,8 +252,8 @@ public class PanoplyLogger {
 															// sent
 			Object sender, // sender and creator (normally "this")
 			Object receiver, // receiver (next hop/receiver in the chain)
-			AnalyzerObject conditionEvent // the condition event that
-											// triggered panoplyEvent
+			AnalyzerObject conditionEvent, // the condition event that triggered panoplyEvent
+			AnalyzerEventParameter extraParameter			
 	) {
 		return logPanoplyEvent(
 				protocolID,		// protocolID,
@@ -263,7 +263,7 @@ public class PanoplyLogger {
 				receiver, 		// receiver of the event
 				AnalyzerEvent.EVENTSTATUS_SENDING, 
 				conditionEvent,
-				null			// no param
+				extraParameter	// param
 		);
 	}
 	static public PanoplyAnalyzerEvent logPanoplyEventSending(

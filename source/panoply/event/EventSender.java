@@ -2,6 +2,7 @@ package panoply.event;
 
 import java.util.Vector;
 import analyzer.*;
+import analyzer.log.AnalyzerEventParameter;
 import analyzer.object.AnalyzerObject;
 import analyzer.object.DefaultStatelessAnalyzerObject;
 import panoply.apps.analyzer.event.EventToDrop;
@@ -108,7 +109,7 @@ public class EventSender extends DefaultStatelessAnalyzerObject {
 				return null;
 			}
 			anaEvent = PanoplyLogger.logPanoplyEventSending(protocolID, 
-					event, this, outgoingEventHandler, conditionEvent);			
+					event, this, outgoingEventHandler, conditionEvent, null);			
 		}
 		outgoingEventHandler.queueEvent(event);
 		return anaEvent;
@@ -126,6 +127,30 @@ public class EventSender extends DefaultStatelessAnalyzerObject {
 				return null;
 			}
 			anaEvent = PanoplyLogger.logPanoplyEventSending(event, this, outgoingEventHandler, conditionEvent);			
+		}
+		outgoingEventHandler.queueEvent(event);
+		return anaEvent;
+	}
+	
+	/**
+	 * Send an event (that IS created by this class) out/up
+	 * @param event the newly created event to be send out/up
+	 */
+	public PanoplyAnalyzerEvent sendMyEvent(
+			String protocolID, Event event, AnalyzerObject conditionEvent, AnalyzerEventParameter extraParams) {
+		if (outgoingEventHandler==null){
+			if (Debug.on) Debug.print(this.toString(), Debug.WARNING, OUTPUT_EVENT_HANDLER_NOT_SET);
+			return null;
+		}
+		PanoplyAnalyzerEvent anaEvent = null;
+		if (PanoplyLogger.on){
+			// should we drop this event
+			if (EventToDrop.match(eventToDropList, event, this, null)){
+				System.out.println("Dropping event " + event + " per request");
+				return null;
+			}
+			anaEvent = PanoplyLogger.logPanoplyEventSending(protocolID, 
+					event, this, outgoingEventHandler, conditionEvent, extraParams);			
 		}
 		outgoingEventHandler.queueEvent(event);
 		return anaEvent;

@@ -133,7 +133,7 @@ public class JoinManager extends DefaultStatelessAnalyzerObject{
         try {
         		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
         				ProtocolID.P_JOINMAN_DOORMAN_UNDEFINE_SEND,
-        				je_query, this, oos, anaEvent);
+        				je_query, this, oos, anaEvent, null);
                 oos.writeObject(je_query);
 				if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"JoinThread: Wrote object out, attempting to read from " + sh.getExternal());        
                 je_resp = (JoinEvent) ois.readObject();

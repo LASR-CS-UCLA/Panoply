@@ -215,7 +215,8 @@ public class ISISession extends EventSender implements Runnable {
 					sendMyEvent(
 							ProtocolID.SP_MEMBER_REG_SENDING,
 							new MemberEvent(MemberEvent.REGISTER, new SphereHandle(sid, sock, ois, oos), MemberEvent.CHILD),
-							je_query		// condition event
+							je_query,		// condition event
+							sm.sid.getAnalyzerEventParameter()
 							);
 					
 					if(Debug.on)
