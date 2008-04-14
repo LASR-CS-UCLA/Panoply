@@ -118,7 +118,7 @@ public abstract class SphereApp extends EventReceiver {
 	        	PanoplyLogger.logPanoplyObjectAssociated(
 	        			ProtocolID.P_SPHERE_APP_ASSOCIATE_SPHEREID,	// protocolID
 						this,										// sourceObject
-						localsphere.getSphereid(), 					// destObject
+						localsphere.getLocalsphereid(),				// destObject
 						null										// conditionEvent
 						);
 	        }
@@ -135,7 +135,7 @@ public abstract class SphereApp extends EventReceiver {
 	        	PanoplyLogger.logPanoplyObjectAssociated(
 	        			ProtocolID.P_SPHERE_APP_ASSOCIATE_SPHEREID,	// protocolID
 						this,										// sourceObject
-						localsphere.getSphereid(), 					// destObject
+						localsphere.getLocalsphereid(),				// destObject
 						null										// conditionEvent
 						);
 	        }
