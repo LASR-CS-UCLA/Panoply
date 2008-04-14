@@ -2,6 +2,11 @@ package panoply.event;
 
 import java.util.Hashtable;
 
+import analyzer.log.AnalyzerEventParameter;
+
+import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
+import panoply.apps.analyzer.event.ParameterName;
+
 
 
 /*
@@ -56,5 +61,22 @@ public class LocationEvent extends Event {
     {
         return WiFiModes;
     }
+    
+	/* (non-Javadoc)
+	 * @see panoply.event.Event#addExtraParameters(panoply.apps.analyzer.event.PanoplyAnalyzerEvent)
+	 */
+	public void addExtraParameters(PanoplyAnalyzerEvent anaevt){
+		if (attachment!=null){
+			String[] location = (String[]) attachment;
+			AnalyzerEventParameter param = new AnalyzerEventParameter(ParameterName.LocLocationName, location[0]);
+			anaevt.addEventParameter(param);
+			param = new AnalyzerEventParameter(ParameterName.LocESSID, location[1]);
+			anaevt.addEventParameter(param);
+			param = new AnalyzerEventParameter(ParameterName.LocDBName, location[2]);
+			anaevt.addEventParameter(param);
+			param = new AnalyzerEventParameter(ParameterName.LocGateway, location[3]);
+			anaevt.addEventParameter(param);
+		}
+	}	
 
 }

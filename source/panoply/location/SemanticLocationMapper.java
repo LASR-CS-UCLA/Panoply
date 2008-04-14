@@ -400,7 +400,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 						null,														// unknown sender
 						this,														// processor
 						anaEvent,													// caused by the reload
-						new AnalyzerEventParameter(ParameterName.DBName, databaseName)	// param
+						new AnalyzerEventParameter(ParameterName.LocDBName, databaseName)	// param
 						);
 				removeDB(dbidx);
 				if (defaultDatabaseIndex==dbidx) {
@@ -596,7 +596,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 						null,													// unknown sender
 						this,													// processor
 						anaEvent,												// event causer
-						new AnalyzerEventParameter(ParameterName.DBName, dbList.get(i).databaseName)
+						new AnalyzerEventParameter(ParameterName.LocDBName, dbList.get(i).databaseName)
 						);			
 				estimateLocationAndSendEvent ((Database) dbList.get(i), brs, spherestate);
 			}

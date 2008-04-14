@@ -253,7 +253,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         	
             String candidate = (sh.getExternal().getGateway().getHostName()) +":"+ (sh.getExternal().getPort());
         
-            System.out.print(getLocalSphereID() + ": Just attached to locanaEventation " + candidate);
+            System.out.print(getLocalSphereID() + ": Just attached to location " + candidate);
             System.out.println(", currentLocAddr " + currentLocationAddr);
             isAttachedWithMaster = true;
             

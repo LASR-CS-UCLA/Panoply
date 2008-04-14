@@ -2,7 +2,9 @@ package panoply.event;
 
 import analyzer.log.AnalyzerEventParameter;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
+import panoply.apps.analyzer.event.ParameterName;
 import panoply.sphere.SphereHandle;
+import panoply.sphere.SphereID;
 
 /*
  * Created on Feb 13, 2005
@@ -52,8 +54,12 @@ public class MemberEvent extends Event {
 	 */
 	public void addExtraParameters(PanoplyAnalyzerEvent anaevt){
 		if (attachment!=null){
-			AnalyzerEventParameter param = new AnalyzerEventParameter("AssociateSphere", attachment);
+			AnalyzerEventParameter param = new AnalyzerEventParameter(ParameterName.AssociateSphereHandle, attachment);
 			anaevt.addEventParameter(param);
+			SphereID sphereID = ((SphereHandle) attachment).getSphereid();
+			if (sphereID!=null){
+				anaevt.addEventParameter(sphereID.getAnalyzerEventParameter());				
+			}
 		}
 	}	
 }

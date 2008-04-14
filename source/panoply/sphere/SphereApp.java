@@ -4,6 +4,8 @@ import java.util.*;
 import analyzer.*;
 import analyzer.object.AnalyzerObject;
 import panoply.apps.analyzer.event.*;
+import panoply.apps.analyzer.log.PanoplyLogger;
+import panoply.apps.analyzer.log.ProtocolID;
 import panoply.event.Event;
 import panoply.event.EventReceiver;
 import panoply.network.Network;
@@ -112,6 +114,14 @@ public abstract class SphereApp extends EventReceiver {
 	        localnet.setPort(SphereAppInterface.APP_INCOMING_PORT);
 	        localsphere = new AppSphereHandle(localnet, er);
 	        setOutgoingEventHandler(localsphere);
+	        if (PanoplyLogger.on){
+	        	PanoplyLogger.logPanoplyObjectAssociated(
+	        			ProtocolID.P_SPHERE_APP_ASSOCIATE_SPHEREID,	// protocolID
+						this,										// sourceObject
+						localsphere.getSphereid(), 					// destObject
+						null										// conditionEvent
+						);
+	        }
     }
     
     //initialize the new Sphere Application, setting up the AppSphereHandle, network, and port
@@ -121,6 +131,14 @@ public abstract class SphereApp extends EventReceiver {
             localnet.setPort(port);
             localsphere = new AppSphereHandle(localnet, er);
             setOutgoingEventHandler(localsphere);
+	        if (PanoplyLogger.on){
+	        	PanoplyLogger.logPanoplyObjectAssociated(
+	        			ProtocolID.P_SPHERE_APP_ASSOCIATE_SPHEREID,	// protocolID
+						this,										// sourceObject
+						localsphere.getSphereid(), 					// destObject
+						null										// conditionEvent
+						);
+	        }
     }
     
     protected void close() {
