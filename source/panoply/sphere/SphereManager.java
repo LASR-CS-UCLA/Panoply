@@ -155,7 +155,7 @@ public class SphereManager extends EventReceiver implements Runnable {
         String negTest = SpherePrefs.getProperty("NegotiationTesting");
         if(negTest != null && negTest.equals("on"))
         {
-            java.io.File marker = new java.io.File("~/semaphore");
+            java.io.File marker = new java.io.File("semaphore");
             try{if(!marker.exists())
             	marker.createNewFile();} catch(IOException ioe) {ioe.printStackTrace();}
         }
