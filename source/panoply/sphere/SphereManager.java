@@ -6,6 +6,7 @@
  */
 package panoply.sphere;
 
+import java.io.IOException;
 import java.net.InetAddress;
 import java.util.Vector;
 
@@ -150,6 +151,13 @@ public class SphereManager extends EventReceiver implements Runnable {
                 System.out.println("Starting Localization Accuracy Measurements");
                 semanticlocationmapper.measureLocalization();
             }
+        }
+        String negTest = SpherePrefs.getProperty("NegotiationTesting");
+        if(negTest != null && negTest.equals("on"))
+        {
+            java.io.File marker = new java.io.File("~/semaphore");
+            try{if(!marker.exists())
+            	marker.createNewFile();} catch(IOException ioe) {ioe.printStackTrace();}
         }
 	}
 	
