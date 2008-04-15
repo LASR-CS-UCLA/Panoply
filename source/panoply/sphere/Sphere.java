@@ -238,7 +238,7 @@ public class Sphere extends EventReceiver {
                         } catch(NullPointerException npe) {
                             SpherePrefs.setProperty("ParentSpheres","localhost:1066");
                         }
-                        SpherePrefs.setProperty("PolicyTestRequests","/home/vrama/bin/eclipse/workspace/Panoply/test_req.pl");
+                        SpherePrefs.setProperty("PolicyTestRequests","~/test_req.pl");
                     }
                     break;
 		        }
