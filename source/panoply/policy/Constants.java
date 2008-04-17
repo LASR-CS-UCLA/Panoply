@@ -24,6 +24,7 @@ public class Constants
     public static final int startUniqueRenegotiationRequestIDCount = 20000;
     public static final long NEGLOCALTIMEOUT = 25000;   // 25 seconds
     public static final long NEGREMOTETIMEOUT = (NEGLOCALTIMEOUT + 10000)/1000;   // 35 seconds
+    public static final boolean applyHeuristicInController = false;
     
     public static String getIDType(int val)
     {

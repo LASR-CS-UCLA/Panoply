@@ -378,7 +378,7 @@ public class Negotiation extends Thread implements AnalyzerObject
 	    		                FileWriter fw = new FileWriter(resultFile,true);
 	    		                fw.append(numSteps + " " + controller.fullPolTreeDepth + " " + controller.numPolTreeNodesExamined + " " +
 	    		                        controller.numAlts + " " +  controller.numAltsExmd + " " + controller.numAltsExmdValid + " " +
-	    		                        controller.numIntReq + " " + controller.numIntReqSat + " " +
+	    		                        controller.validAltsCounter + " " + controller.numIntReq + " " + controller.numIntReqSat + " " +
 	    		                        timeLogProcess + " " + timeLogTransit + "\n");
 	    		                fw.close();
 	    		            } catch(IOException ioe) {ioe.printStackTrace();}

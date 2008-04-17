@@ -919,7 +919,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
                         FileWriter fw = new FileWriter(resultFile,true);
                         fw.append(nlog.numSteps + " " + nlog.controller.fullPolTreeDepth + " " + nlog.controller.numPolTreeNodesExamined + " " +
                                 nlog.controller.numAlts + " " +  nlog.controller.numAltsExmd + " " + nlog.controller.numAltsExmdValid + " " +
-                                nlog.controller.numIntReq + " " + nlog.controller.numIntReqSat + " " +
+                                nlog.controller.validAltsCounter + " " + nlog.controller.numIntReq + " " + nlog.controller.numIntReqSat + " " +
                                 nlog.timeLogProcess + " " + nlog.timeLogTransit + "\n");
                         fw.close();
                     } catch(IOException ioe) {ioe.printStackTrace();}

@@ -83,6 +83,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
 	Hashtable<Integer,Integer> numAltsMap = new Hashtable<Integer,Integer>();
 	int numAltsExmd = 0;
 	int numAltsExmdValid = 0;
+	int validAltsCounter = 0;
 	int numIntReq = 0;
 	int numIntReqSat = 0;
     int fullPolTreeDepth = 1;
@@ -174,7 +175,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
             //Testing purposes
             String negTest = SpherePrefs.getProperty("NegotiationTesting");
             if(negTest != null && negTest.equals("on"))
-                numIntReq++;
+                if(ref >= Constants.startUniqueRequestIDCount) numIntReq++;
             
 			assocMadeRecv.put(java.lang.Integer.toString(key),java.lang.Integer.toString(ref));
 		}
@@ -245,6 +246,21 @@ public class Controller extends DefaultStatelessAnalyzerObject
 			if(reqRecvStatus.get(Integer.toString(key)) != null)
 				reqRecvStatus.remove(java.lang.Integer.toString(key));
 		    reqRecvStatus.put(java.lang.Integer.toString(key),val);
+            
+            //Testing purposes
+            String negTest = SpherePrefs.getProperty("NegotiationTesting");
+            if(negTest != null && negTest.equals("on"))
+            {
+                if(!(val.equals("false") || val.equals("")))
+                {
+                    if(numAltsMap.containsKey(key))
+                    {
+                        numAltsExmdValid = numAltsExmdValid + numAltsMap.get(key);
+                        validAltsCounter++;
+                    }
+                }
+            }
+            
 			return true;
 		}
 	}
@@ -1227,7 +1243,83 @@ public class Controller extends DefaultStatelessAnalyzerObject
 			return false;
 		if(v2.size() == 0)
 			return true;
+        if(!Constants.applyHeuristicInController)
+            return false;
+		if(v1.size() < v2.size())
+		    return true;  // Simple 'number of requests' heuristic
+        if(v1.size() > v2.size())
+            return false;  // Simple 'number of requests' heuristic
+		if(v1.size() == v2.size())
+		{
+		    v1 = orderLexicographically(v1);
+		    v2 = orderLexicographically(v2);
+		    int size = v1.size();
+		    int merits = 0;
+		    for(int i=0;i<size;i++)
+		    {
+		        String s1 = (new StringTokenizer(v1.elementAt(i).toString(),Constants.DELIM)).nextToken();
+                String s2 = (new StringTokenizer(v2.elementAt(i).toString(),Constants.DELIM)).nextToken();
+                QueryResult qr = pEngine.queryResult("", "preferable((" + s1 + "),(" + s2 + "))");
+                if(qr.count >= 0)
+                    merits++;
+                qr = pEngine.queryResult("", "preferable((" + s2 + "),(" + s1 + "))");
+                if(qr.count >= 0)
+                    merits--;
+		    }
+		    if(merits >= 0)
+		        return true;
+		    else
+		        return false;
+		}
 		return false;
+	}
+	
+    Vector orderLexicographically(Vector alternatives)
+    {
+        int as = alternatives.size();
+        for(int i=0;i<as-1;i++)
+        {
+            for(int j=0;j<as-i-1;j++)
+            {
+                String s1 = alternatives.elementAt(j).toString();
+                String s2 = alternatives.elementAt(j+1).toString();
+                if(s1.compareTo(s2) > 0)
+                {
+                    String temp = new String(s1);
+                    s1 = new String(s2);
+                    s2 = temp;
+                    alternatives.set(j,s1);
+                    alternatives.set(j+1,s2);
+                }
+            }
+        }
+        return alternatives;
+    }
+    
+	Vector orderByHeuristic(Vector alternatives)
+	{
+	    if(!Constants.applyHeuristicInController)
+	        return alternatives;
+	    int as = alternatives.size();
+	    for(int i=0;i<as-1;i++)
+	    {
+	        for(int j=0;j<as-i-1;j++)
+	        {
+	            Vector v1 = (Vector) alternatives.elementAt(j);
+	            Vector v2 = (Vector) alternatives.elementAt(j+1);
+	            if(preferable(v2,v1))
+	            {
+	                Vector temp = new Vector(0,1);
+	                temp.addAll(v1);
+	                v1 = new Vector(0,1);
+	                v1.addAll(v2);
+	                v2 = temp;
+                    alternatives.set(j,v1);
+                    alternatives.set(j+1,v2);
+	            }
+	        }
+	    }
+	    return alternatives;
 	}
 	
 	/* This function takes a policy that must be satisfied,
@@ -1250,6 +1342,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
             iterations = 1;
         //System.out.println("GEN REQ: " + iterations + " ; " + support + " ; " + pol);
         Vector scannedPols = new Vector(0,1);
+        int treeDepth = 1;
         for(int supb=0;supb<iterations;supb++)
         {
             String unipol = pol;
@@ -1278,17 +1371,22 @@ public class Controller extends DefaultStatelessAnalyzerObject
             String negTest = SpherePrefs.getProperty("NegotiationTesting");
             if(negTest != null && negTest.equals("on"))
             {
-                fullPolTreeDepth = fullPolTreeDepth + pEngine.fullDepth;
+                if(pEngine.fullDepth > treeDepth)
+                    treeDepth = treeDepth + pEngine.fullDepth;
                 numPolTreeNodesExamined = numPolTreeNodesExamined + pEngine.numNodesExamined;
                 pEngine.fullDepth = 1;
                 pEngine.numNodesExamined = 1;
                 pEngine.depthPath = 0;
             }
         }
+        String negTest = SpherePrefs.getProperty("NegotiationTesting");
+        if(negTest != null && negTest.equals("on"))
+            fullPolTreeDepth = fullPolTreeDepth + treeDepth;
+        
         reqList = pEngine.minimize(reqList);
         int marker = 0;
         
-        String negTest = SpherePrefs.getProperty("NegotiationTesting");
+        negTest = SpherePrefs.getProperty("NegotiationTesting");
         if(negTest != null && negTest.equals("on"))
         {
             numAlts = numAlts + reqList.size();
@@ -1354,9 +1452,17 @@ public class Controller extends DefaultStatelessAnalyzerObject
             }
             if(vv.size() > 0)
             {
+                vv = orderByHeuristic(vv);
                 alternativeRequests.put(Integer.toString(ref),vv);
+                polList = orderByHeuristic(polList);
                 alternativePolicies.put(Integer.toString(ref),polList);
             }
+        }
+        if(res != null && res.size() > 0)
+        {
+            negTest = SpherePrefs.getProperty("NegotiationTesting");
+            if(negTest != null && negTest.equals("on"))
+                numAltsExmd++;
         }
         return res;
 	}
@@ -1959,6 +2065,13 @@ public class Controller extends DefaultStatelessAnalyzerObject
                     {
                         setReqStatus(ids[i],"false",RECV);
                         appendMessage(ids[i],"It cannot satisfy " + support,RECV);
+                        // Update counters for those cases where we don't generate counter-requests
+                        String negTest = SpherePrefs.getProperty("NegotiationTesting");
+                        if(negTest != null && negTest.equals("on"))
+                        {
+                            fullPolTreeDepth++;
+                            numPolTreeNodesExamined++;
+                        }
                         continue;
                     }
                     
@@ -2077,6 +2190,15 @@ public class Controller extends DefaultStatelessAnalyzerObject
 						setReqStatus(rnum,"",MADE);
 					}
 				}
+			}
+			else
+			{   // Update counters for those cases where we don't generate counter-requests
+			    String negTest = SpherePrefs.getProperty("NegotiationTesting");
+	            if(negTest != null && negTest.equals("on"))
+	            {
+	                fullPolTreeDepth++;
+	                numPolTreeNodesExamined++;
+	            }
 			}
 			// Can always queue these up since there is going to be at least one unsatisfiable request
             if(res.count == 0)
@@ -2755,9 +2877,9 @@ public class Controller extends DefaultStatelessAnalyzerObject
             boolean gratuitous = false;
             if(stelem == null || stelem.equals(""))
             {
-                if(id >= 0) // This is a request that has already been removed from my list but was not
+                //if(id >= 0) // This is a request that has already been removed from my list but was not
                             // removed from the other side's list.
-                    continue;
+                    //continue;
                 // A gratuitous offer
                 gratuitous = true;
                 if(offext.isEmpty())
@@ -2899,15 +3021,12 @@ public class Controller extends DefaultStatelessAnalyzerObject
                 String negTest = SpherePrefs.getProperty("NegotiationTesting");
                 if(negTest != null && negTest.equals("on"))
                 {
-                    numIntReqSat++;
-                    numAltsExmd++;
-                    int assoc = -1;
-                    if(id >= 0)
-                        assoc = Integer.parseInt((assocMadeRecv.get(Integer.toString(id))).toString());
-                    if(numAltsMap.containsKey(assoc))
-                        numAltsExmdValid = numAltsExmdValid + numAltsMap.get(assoc);
-                    else
-                        numAltsExmdValid++;
+                    Object orefersToReqRecv = assocMadeRecv.get(Integer.toString(id));
+                    if(orefersToReqRecv != null)
+                    {
+                        int refersToReqRecv = Integer.parseInt(orefersToReqRecv.toString());
+                        if(refersToReqRecv >= Constants.startUniqueRequestIDCount) numIntReqSat++;
+                    }
                 }
                 
                 if(origReqMade != null && !origReqMade.equals(""))
@@ -3064,6 +3183,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
                                 queueRequest(pqueued,pnum,assoc,MADE);
                                 setReqStatus(pnum,"",MADE);
                             }
+                            requestsMade.remove(java.lang.Integer.toString(id));
+                            assocMadeRecv.remove(java.lang.Integer.toString(id));
                             continue;
                         }
                         else
@@ -3102,6 +3223,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
                             setReqStatus(rnum,"",MADE);
                         }
                         //return mreq;
+                        requestsMade.remove(java.lang.Integer.toString(id));
+                        assocMadeRecv.remove(java.lang.Integer.toString(id));
                         continue;
                     }
                 }
@@ -3326,8 +3449,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
                         if(roffsize > 0)
                             roffs.remove(roffsize-1);
                         receivedOffers.put(src,roffs);
+                        continue;
                     }
-                    continue;
 			    }
 			}
             
@@ -3363,6 +3486,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
                         queueRequest(pqueued,pnum,origReq,MADE);
                         setReqStatus(pnum,"",MADE);
                     }
+                    assocMadeRecv.remove(java.lang.Integer.toString(id));
                     continue;
                 }
             }
@@ -3505,6 +3629,23 @@ public class Controller extends DefaultStatelessAnalyzerObject
                 setReqStatus(java.lang.Integer.parseInt(satisfiedReqRecv.elementAt(i).toString()),"false",RECV);
         }
         
+        // Check off all requestsRecv that I have no hope of satisfying to "false"
+        Enumeration erecv = requestsRecv.keys();
+        while(erecv.hasMoreElements())
+        {
+            Object nrr = erecv.nextElement();
+            Object erst = getReqStatus(Integer.parseInt(nrr.toString()),RECV);
+            if(erst.equals(""))
+            {
+                if(!assocMadeRecv.containsValue(nrr))
+                {   // The else case will be dealt with below, after 'clearOffersToMessage'
+                    if(erst.equals(""))
+                        // No alternatives/counter-requests, and I updateReqRecv() failed on this
+                        setReqStatus(Integer.parseInt(nrr.toString()),"false",RECV);
+                }
+            }
+        }
+        
         moff = clearOffersToMessage(moff);
         if(moff.numberOfEntries() == 0)
         {
@@ -3520,6 +3661,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
                 if(assoc != -1)      // Not a reference to initial requests made
                 {
                     requestsMade.remove(nid);
+                    assocMadeRecv.remove(nid);
                     Vector altReq = nextAlternativeRequests(assoc);
                     if(altReq == null)
                     {
@@ -4400,18 +4542,6 @@ public class Controller extends DefaultStatelessAnalyzerObject
     
     private Vector nextAlternativeRequests(int ref)
     {
-        //Testing purposes
-        String negTest = SpherePrefs.getProperty("NegotiationTesting");
-        if(negTest != null && negTest.equals("on"))
-        {
-            numAltsExmd++;
-            if(numAltsMap.containsKey(ref))
-            {
-                int num = numAltsMap.get(ref);
-                numAltsMap.put(ref,num+1);
-            }
-        }
-        
         Object alt = alternativeRequests.get(Integer.toString(ref));
         if(alt == null)
             return null;
@@ -4422,9 +4552,27 @@ public class Controller extends DefaultStatelessAnalyzerObject
             ret = (Vector)(valt.remove(0));
             if(ret.size() == 0)
                 ret = null;
+            else
+            {
+                //Testing purposes
+                String negTest = SpherePrefs.getProperty("NegotiationTesting");
+                if(negTest != null && negTest.equals("on"))
+                {
+                    numAltsExmd++;
+                    if(numAltsMap.containsKey(ref))
+                    {
+                        int num = numAltsMap.get(ref);
+                        numAltsMap.put(ref,num+1);
+                    }
+                }
+            }
+            alternativeRequests.put(Integer.toString(ref),valt);
             Vector pols = (Vector) alternativePolicies.get(Integer.toString(ref));
-            assert(pols != null && pols.size() > 0);
+            assert(pols != null && pols.size() > 0);    // Sets of policies (alternatives)
+            // Size cannot be zero because there must be a policy set corresponding to the
+            // alternative request set I have extracted ('ret'), even though it may be the empty set.
             policyRequest.put(Integer.toString(ref),pols.remove(0));
+            alternativePolicies.put(Integer.toString(ref),pols);
         }
         if(valt.size() == 0)
         {
