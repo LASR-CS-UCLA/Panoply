@@ -8,7 +8,6 @@ import analyzer.object.AnalyzerConditionWrapperObject;
 import analyzer.object.AnalyzerObjectState;
 import analyzer.object.FlatAnalyzerConditionWrapperList;
 import analyzer.protocoldef.*;
-import org.omg.uml.behavioralelements.statemachines.*;
 
 public class PanoplyLogProcessor extends LogProcessor {	
 	public PanoplyLogProcessor() {
@@ -373,6 +372,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 		return false;
 	}
 	
+	/*
 	public static boolean isRootCauseOfMissingEvent(AnalyzerEvent anaevent, Vector<AnalyzerEvent> candidatelst){
 		Transition transition = null;	// = (Transition) anaevent.getMatchedDefinitionEvent();
 		// TO BE FIXED
@@ -399,6 +399,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 		}		
 		return true;
 	}
+	*/
 	
 	/**
 	 * Find a list of problem that caused a missing event
@@ -411,6 +412,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 	 * @param missingtransition
 	 * @return
 	 */
+	/*
 	public Vector<PossibleProblem> whyNotEvent(Transition missingtransition){		
 		// find all event		
 		AnalyzerEventMask eventmask = new AnalyzerEventMask();
@@ -472,6 +474,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 		
 		return finalEventList;
 	}
+	*/
 	
 	/**
 	 * TO BE FIXED
@@ -482,10 +485,12 @@ public class PanoplyLogProcessor extends LogProcessor {
 	 * @param targettransition
 	 * @return					: the distance or UNREACHABLE_DISTANCE for exec-event that cannot lead to the target
 	 */
+	/*
 	public int calculateDistance(AnalyzerEvent anaevent, Transition targettransition){
 		if (anaevent==null) return AnalyzerEvent.UNREACHABLE_DISTANCE;
 		return calculateDistance((Transition) anaevent.getClosedMatchedTransitions().get(0), targettransition) ;
 	}
+	*/
 	
 	/**
 	 * Calculate the distance from the def-event trans1 to the def-event trans2
@@ -495,6 +500,7 @@ public class PanoplyLogProcessor extends LogProcessor {
 	 * @param trans2
 	 * @return			: the distance or UNREACHABLE_DISTANCE
 	 */
+	/*
 	public int calculateDistance(Transition trans1, Transition trans2){
 		if ((trans1==null) || (trans2==null)) return AnalyzerEvent.UNREACHABLE_DISTANCE;
 		if (trans1==trans2) return 0;
@@ -516,4 +522,5 @@ public class PanoplyLogProcessor extends LogProcessor {
 		if (minDistance==AnalyzerEvent.UNREACHABLE_DISTANCE) return AnalyzerEvent.UNREACHABLE_DISTANCE;
 		else return minDistance+1;
 	}
+	*/
 }
