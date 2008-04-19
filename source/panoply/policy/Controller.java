@@ -91,7 +91,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
 	int numIntReq = 0;
 	int numIntReqSat = 0;
     int fullPolTreeDepth = 0;
-    int numPolTreeNodesExamined = 1;
+    int numPolTreeNodesExamined = 0;
 
     public Controller(PolicyEngine peHandle)
     throws Exception
@@ -1443,7 +1443,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
                     treeDepth = treeDepth + pEngine.fullDepth;
                 numPolTreeNodesExamined = numPolTreeNodesExamined + pEngine.numNodesExamined;
                 pEngine.fullDepth = 1;
-                pEngine.numNodesExamined = 1;
+                pEngine.numNodesExamined = 0;
                 pEngine.depthPath = 0;
             }
         }
