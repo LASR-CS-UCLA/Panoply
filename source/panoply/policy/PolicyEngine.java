@@ -49,7 +49,7 @@ public class PolicyEngine
     //Testing
     int fullDepth = 1;
     int depthPath = 0;
-    int numNodesExamined = 1;
+    int numNodesExamined = 0;
     
     public synchronized static void initProlog()
     {
@@ -1881,6 +1881,12 @@ public class PolicyEngine
         if(global(pred,""))
         {   // 'unifier' contains all relevant inherited bindings, obfuscating local constants
             String glob = unify(pred,unifier,null);
+            
+            // Testing purposes
+            String negTest = SpherePrefs.getProperty("NegotiationTesting");
+            if(negTest != null && negTest.equals("on"))
+                numNodesExamined++;
+            
             return glob;
         }
         // Get clauses for pred, replace variables and recurse.
@@ -1898,6 +1904,11 @@ public class PolicyEngine
             String ostring = replaceOldVarsAfterSubst(body.toString(),qr.result[i],"BgetGlobalSupports");
             body = Util.textToTerm(ostring);
             Vector tok = getTokens((Compound)body);
+            
+            // Testing purposes
+            String negTest = SpherePrefs.getProperty("NegotiationTesting");
+            if(negTest != null && negTest.equals("on"))
+                numNodesExamined++;
             
             if(provable)
             {
@@ -3943,6 +3954,11 @@ public class PolicyEngine
             Hashtable qresSet[] = new Hashtable[0];
             for(int qrcount=0;qrcount < qr.count || ((qr.count == 0) && (qrcount == 0));qrcount++)
             {
+                // Testing purposes
+                negTest = SpherePrefs.getProperty("NegotiationTesting");
+                if(negTest != null && negTest.equals("on"))
+                    numNodesExamined++;
+                
                 Vector v = null;
                 Hashtable qres = (Hashtable)((qr.result[qrcount]).clone());
                 
@@ -4013,6 +4029,11 @@ public class PolicyEngine
                     //if(vars && unifier.containsKey(firstvar))
                     //if(vars)
                     {   // Consider predicate that contains one or more variables from our current binding
+                        
+                        // Testing purposes
+                        negTest = SpherePrefs.getProperty("NegotiationTesting");
+                        if(negTest != null && negTest.equals("on"))
+                            numNodesExamined++;
                         
                         Vector child = null;
                         
@@ -4271,35 +4292,21 @@ public class PolicyEngine
             }
         }
         if(realBind == null)
-            System.out.println("BEFORE MIN: " + clause.size());
+            if(Debug.on)
+                Debug.println(ModuleName, Debug.DETAIL,
+                        "#Counter-Request sets generated before minimization: " + clause.size());
         clause = minimize(clause);
         if(realBind == null)
-            System.out.println("AFTER MIN: " + clause.size());
+            if(Debug.on)
+                Debug.println(ModuleName, Debug.DETAIL,
+                        "#Counter-Request sets generated after minimization: " + clause.size());
         
         //Testing
         negTest = SpherePrefs.getProperty("NegotiationTesting");
         if(negTest != null && negTest.equals("on"))
         {
             if(clause != null && clause.size() > 0 && depthPath >= fullDepth)
-            {
                 fullDepth = depthPath;
-                if(realBind == null)
-                {
-                    int cs = clause.size();
-                    for(int i=0;i<cs;i++)
-                    {
-                        Vector v = (Vector) clause.elementAt(i);
-                        int vs = v.size();
-                        for(int j=0;j<vs;j++)
-                        {
-                            String r = v.elementAt(j).toString();
-                            StringTokenizer rtok = new StringTokenizer(r,Constants.DELIM);
-                            numNodesExamined = numNodesExamined + rtok.countTokens();
-                        }
-                    }
-                }
-            }
-            numNodesExamined++;
             depthPath--;
         }
         return clause;
