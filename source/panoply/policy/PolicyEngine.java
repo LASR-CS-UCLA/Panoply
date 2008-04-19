@@ -4280,7 +4280,7 @@ public class PolicyEngine
         negTest = SpherePrefs.getProperty("NegotiationTesting");
         if(negTest != null && negTest.equals("on"))
         {
-            if(clause != null && clause.size() > 0 && depthPath > fullDepth)
+            if(clause != null && clause.size() > 0 && depthPath >= fullDepth)
             {
                 fullDepth = depthPath;
                 if(realBind == null)
