@@ -366,6 +366,7 @@ public class Negotiation extends Thread implements AnalyzerObject
 	    		        String negTest = SpherePrefs.getProperty("NegotiationTesting");
 	    		        if(negTest != null && negTest.equals("on"))
 	    		        {
+	    		            controller.fullPolTreeDepth = controller.computePolicyTreeDepth(controller.reqTreeRoot);
 	    		            try{Thread.sleep(4);} catch(InterruptedException ie) {ie.printStackTrace();}
 	    		            File mark = new File(controller.localPolicy);
 	    		            String dirname = mark.getParent();

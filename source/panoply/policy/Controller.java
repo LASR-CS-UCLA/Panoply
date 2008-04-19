@@ -81,12 +81,16 @@ public class Controller extends DefaultStatelessAnalyzerObject
 	//Testing purposes
 	int numAlts = 0;
 	Hashtable<Integer,Integer> numAltsMap = new Hashtable<Integer,Integer>();
+    Hashtable<String,Integer> subtreeDepthMap = new Hashtable<String,Integer>();
+    Hashtable<String,Vector<String>> reqTree = new Hashtable<String,Vector<String>>();
+    String reqTreeRoot = null;
+    Hashtable<String,String> parentRef = new Hashtable<String,String>();
 	int numAltsExmd = 0;
 	int numAltsExmdValid = 0;
 	int validAltsCounter = 0;
 	int numIntReq = 0;
 	int numIntReqSat = 0;
-    int fullPolTreeDepth = 1;
+    int fullPolTreeDepth = 0;
     int numPolTreeNodesExamined = 1;
 
     public Controller(PolicyEngine peHandle)
@@ -175,7 +179,21 @@ public class Controller extends DefaultStatelessAnalyzerObject
             //Testing purposes
             String negTest = SpherePrefs.getProperty("NegotiationTesting");
             if(negTest != null && negTest.equals("on"))
-                if(ref >= Constants.startUniqueRequestIDCount) numIntReq++;
+            {
+                if(ref >= Constants.startUniqueRequestIDCount)
+                {
+                    numIntReq++;
+                    parentRef.put("M:"+key,"R:"+ref);
+                    Vector children = reqTree.get("R:"+ref);
+                    if(children == null)
+                        children = new Vector(0,1);
+                    children.addElement("M:"+key);
+                    reqTree.put("R:"+ref,children);
+                    if(reqTreeRoot == null)
+                        reqTreeRoot = "R:"+ref;
+                    subtreeDepthMap.put("M:"+key,0);
+                }
+            }
             
 			assocMadeRecv.put(java.lang.Integer.toString(key),java.lang.Integer.toString(ref));
 		}
@@ -185,6 +203,21 @@ public class Controller extends DefaultStatelessAnalyzerObject
 				requestsRecv = new Hashtable();
 			requestsRecv.put(java.lang.Integer.toString(key),val);
             backupReqRecv.put(java.lang.Integer.toString(key),val);
+            
+            //Testing purposes
+            String negTest = SpherePrefs.getProperty("NegotiationTesting");
+            if(negTest != null && negTest.equals("on"))
+            {
+                parentRef.put("R:"+key,"M:"+ref);
+                Vector children = reqTree.get("M:"+ref);
+                if(children == null)
+                    children = new Vector(0,1);
+                children.addElement("R:"+key);
+                reqTree.put("M:"+ref,children);
+                if(reqTreeRoot == null)
+                    reqTreeRoot = "M:"+ref;
+            }
+            
             assocRecvMade.put(java.lang.Integer.toString(key),java.lang.Integer.toString(ref));
 		}
 	}
@@ -326,6 +359,32 @@ public class Controller extends DefaultStatelessAnalyzerObject
         return true;
     }
 
+    int computePolicyTreeDepth(String root)
+    {
+        // Get subtree values and compute maximum
+        Vector children = reqTree.get(root);
+        int mydepth = 0;
+        if(children == null)
+        {
+            if(!subtreeDepthMap.containsKey(root))
+                return 0;
+            mydepth = subtreeDepthMap.get(root);
+            return mydepth;
+        }
+        if(subtreeDepthMap.containsKey(root))
+            mydepth = subtreeDepthMap.get(root);
+        int cs = children.size();
+        int maxd = 0;
+        for(int i=0;i<cs;i++)
+        {
+            String child = children.elementAt(i).toString();
+            int di = computePolicyTreeDepth(child);
+            if(di > maxd)
+                maxd = di;
+        }
+        return maxd + mydepth;
+    }
+    
 	NegotiationMessage createMessage(int type)
 	{
 		QueryResult res = pEngine.queryResult(localPolicy,"localSphereID(S)");
@@ -344,6 +403,15 @@ public class Controller extends DefaultStatelessAnalyzerObject
 				this, 	// creatorObject
 				null	// unknown conditionEvent
 				);
+        
+        //Testing purposes
+        String negTest = SpherePrefs.getProperty("NegotiationTesting");
+        if(negTest != null && negTest.equals("on"))
+        {
+            if(type == NegotiationMessageType.TERMINATE)
+                fullPolTreeDepth = computePolicyTreeDepth(reqTreeRoot);
+        }
+        
 		return mesg;
 	}
     
@@ -1381,7 +1449,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
         }
         String negTest = SpherePrefs.getProperty("NegotiationTesting");
         if(negTest != null && negTest.equals("on"))
-            fullPolTreeDepth = fullPolTreeDepth + treeDepth;
+            subtreeDepthMap.put("R:"+ref,treeDepth);
         
         reqList = pEngine.minimize(reqList);
         int marker = 0;
@@ -2069,7 +2137,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
                         String negTest = SpherePrefs.getProperty("NegotiationTesting");
                         if(negTest != null && negTest.equals("on"))
                         {
-                            fullPolTreeDepth++;
+                            subtreeDepthMap.put("R:"+ids[i],1);
                             numPolTreeNodesExamined++;
                         }
                         continue;
@@ -2196,7 +2264,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
 			    String negTest = SpherePrefs.getProperty("NegotiationTesting");
 	            if(negTest != null && negTest.equals("on"))
 	            {
-	                fullPolTreeDepth++;
+                    subtreeDepthMap.put("R:"+ids[i],1);
 	                numPolTreeNodesExamined++;
 	            }
 			}
