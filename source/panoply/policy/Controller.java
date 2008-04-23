@@ -361,6 +361,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
 
     int computePolicyTreeDepth(String root)
     {
+    	if(root == null)
+		return 0;
         // Get subtree values and compute maximum
         Vector children = reqTree.get(root);
         int mydepth = 0;
