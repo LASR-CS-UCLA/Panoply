@@ -165,10 +165,10 @@ public class RamaApp extends SphereApp
                     try{
                         sentCount = ra.parseBeaconTraceFileAndSendExternalEvent(fname);
                     } catch(FileNotFoundException fnfe) {} catch(IOException ioe) {}
-                    /*while(!eventReceived)
-                    {
-                        try{Thread.sleep(100);} catch(InterruptedException ie) {}
-                    }*/
+                    //while(!eventReceived)
+                    //{
+                    //    try{Thread.sleep(100);} catch(InterruptedException ie) {}
+                    //}
                     while(true)
                     {
                         //try{Thread.sleep(100);} catch(InterruptedException ie) {}
@@ -231,6 +231,9 @@ public class RamaApp extends SphereApp
         
         System.out.println("Local SPHERE Name: " + Sphere.getSpherename());
         //while(!eventReceived);
+        
+        // Code below: just make this wait for events and record them
+        //while(true) {Thread.yield();if(false) break;}
 
         ra.shutdownSphere();
    }
@@ -254,6 +257,8 @@ public class RamaApp extends SphereApp
                 System.out.println("Received location event #: " + ecount);
             }
         }
+        else
+            System.out.println("Received event:\n----------------\n" + evt);
         //eventReceived = true;
         /*if(Debug.on) Debug.println(sphereappname,Debug.INFO,"Event received from: " + evt.eventproducer + " :: " + evt);
 		ecount++;
