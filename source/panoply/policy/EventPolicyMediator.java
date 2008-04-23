@@ -188,7 +188,7 @@ public class EventPolicyMediator extends Thread implements AnalyzerObject
                         QueryResult qr = new QueryResult();
                         synchronized(pm.backEndPolicyEngine)
                         {
-                            qr = pm.backEndPolicyEngine.queryResult("",passQuery);
+                            qr = pm.backEndPolicyEngine.queryResult("","door(D)");
                             if(qr.count > 0)
                             {
                                 if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Door '" + 
@@ -207,7 +207,7 @@ public class EventPolicyMediator extends Thread implements AnalyzerObject
                         QueryResult qr = new QueryResult();
                         synchronized(pm.backEndPolicyEngine)
                         {
-                            qr = pm.backEndPolicyEngine.queryResult("",passQuery);
+                            qr = pm.backEndPolicyEngine.queryResult("","door(D)");
                             if(qr.count > 0)
                             {
                                 if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Door '" + 
