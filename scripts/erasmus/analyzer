@@ -1,3 +1,4 @@
 #!/bin/bash 
 
+rm -rf md*
 java -ea  panoply.apps.analyzer.PanoplyAnalyzerApp
