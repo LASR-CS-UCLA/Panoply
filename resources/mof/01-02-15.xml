@@ -3553,6 +3553,14 @@
                 <XMI.field>false</XMI.field> <!-- is_unique -->
               </Model:StructuralFeature.multiplicity>
             </Model:Reference>
+            <Model:Attribute xmi.id='a515-1' name='multiplicity' annotation='' scope='instance_level' visibility='public_vis' isChangeable='true' type='a40'>
+              <Model:StructuralFeature.multiplicity>
+                <XMI.field>2</XMI.field> <!-- lower -->
+                <XMI.field>2</XMI.field> <!-- upper -->
+                <XMI.field>true</XMI.field> <!-- is_ordered -->
+                <XMI.field>true</XMI.field> <!-- is_unique -->
+              </Model:StructuralFeature.multiplicity>
+            </Model:Attribute>
           </Model:Namespace.contents>
         </Model:Class>        
         <Model:Class xmi.id='a527' name='CompositeState' annotation='' isRoot='false' isLeaf='false' isAbstract='false' visibility='public_vis' isSingleton='false' supertypes='a512'>
