@@ -1308,7 +1308,7 @@ class ConnectThread implements Runnable {
 				}
 		        String negTest = SpherePrefs.getProperty("NegotiationTesting");
 		        if(negTest != null && negTest.equals("on"))
-		            System.exit(0);
+		        	System.exit(0);
 				sh.sphereid = (SphereID) je_resp.getAttachment();
                 if (je_resp.getSubTypeVal() == EventSubType.ERROR) {
                     if (Debug.on)
