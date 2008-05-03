@@ -267,7 +267,7 @@ public class ISISession extends EventSender implements Runnable {
 			ioe.printStackTrace();}
         String negTest = SpherePrefs.getProperty("NegotiationTesting");
         if(negTest != null && negTest.equals("on"))
-            System.exit(0);
+	    	System.exit(0);
 		
 	}
 	
