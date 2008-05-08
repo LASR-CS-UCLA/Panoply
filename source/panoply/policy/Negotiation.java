@@ -361,7 +361,8 @@ public class Negotiation extends Thread implements AnalyzerObject
 	                   Debug.println(ModuleName,Debug.MOREINFO,"("+this.getName() + ") Message received: " + mrecv);
                     if(fw != null)
                         fw.write("("+this.getName() + ") Message received: " + mrecv);
-	    			if(mrecv.getType() == NegotiationMessageType.TERMINATE)
+	    			if(mrecv.getType() == NegotiationMessageType.TERMINATE
+	    					|| mrecv.getType() == NegotiationMessageType.TEST_TERMINATE)
 	    			{
 	    		        String negTest = SpherePrefs.getProperty("NegotiationTesting");
 	    		        if(negTest != null && negTest.equals("on"))
@@ -383,8 +384,49 @@ public class Negotiation extends Thread implements AnalyzerObject
 	    		                        timeLogProcess + " " + timeLogTransit + "\n");
 	    		                fw.close();
 	    		            } catch(IOException ioe) {ioe.printStackTrace();}
+    	                    controller.reset();
+    	                    negTree = null;
+    	                    numSteps = 0;
+    	                    timeLogProcess = 0;
+    	                    timeLogTransit = 0;
+    		    			if(mrecv.getType() == NegotiationMessageType.TERMINATE)
+    		    				break;
+	    		        	if(!localPM.requests.isEmpty())
+	    		        	{
+    		        			String req = localPM.requests.remove(0);
+    		        			if(req.startsWith("=="))
+    		        			{
+    		        				req = localPM.requests.remove(0);
+    		        				if(startedNegotiation)
+    		        				{
+    		        					startedNegotiation = false;
+    		        					localPM.changeSphereNegotiationProperties(false);
+    		        				}
+    		        				else
+    		        				{
+    		        					startedNegotiation = true;
+    		        					localPM.changeSphereNegotiationProperties(true);
+    		        				}
+    		        			}
+	    		        		prepareForNegotiation();
+	    		        		if(startedNegotiation)
+	    		        		{
+	    		        			FileWriter fw = new FileWriter("test_req.pl",false);
+	    		        			fw.write(req);
+	    		        			fw.close();
+	    		        			controller.addMemberRequestToFile();
+	    		        			msend = startNegotiation();
+	    		                    negSend(msend);
+	    		                    negTree = attachToTree(msend,negTree);
+	    		                    continue;
+	    		        		}
+	    		        		else
+	    		        		{
+	    		        			numSteps = 1;
+	    		        			mrecv.setType(NegotiationMessageType.REQUEST);
+	    		        		}
+	    		        	}
 	    		        }
-	    				break;
 	    			}
                     try{
                         msend = processMessage(mrecv);
@@ -411,7 +453,19 @@ public class Negotiation extends Thread implements AnalyzerObject
 	                    Debug.println(ModuleName,Debug.MOREINFO,"("+this.getName() + ") Sending Negotiation Message to " + mrecv.getSrc());
                     if(fw != null)
                         fw.write("("+this.getName() + ") Sending Negotiation Message to " + mrecv.getSrc() + "\n");
-	                negSend(msend);
+	    			
+                    //Testing purposes
+                    if(msend.getType() == NegotiationMessageType.TERMINATE)
+	    			{
+	    		        String negTest = SpherePrefs.getProperty("NegotiationTesting");
+	    		        if(negTest != null && negTest.equals("on"))
+	    		        {
+	    		        	if(!localPM.requests.isEmpty())
+    		        			msend.setType(NegotiationMessageType.TEST_TERMINATE);
+	    		        }
+	    			}
+
+                    negSend(msend);
                     negTree = attachToTree(msend,negTree);
 	    			if(msend.getType() == NegotiationMessageType.TERMINATE)
 	    				break;

@@ -7,6 +7,9 @@
 package panoply.policy;
 
 import java.io.*;
+import java.net.InetAddress;
+import java.net.NetworkInterface;
+import java.net.SocketException;
 import java.security.KeyStore;
 import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
@@ -50,11 +53,39 @@ public class PolicyManager extends EventReceiver implements Runnable {
     static Hashtable<String,PolicyEvent> localTriggerEventResponse;   // <Sphere ID -- Event Response> mapping
     public Hashtable<SphereID, String> evtPermit;          // Indicates decision to allow event to be delivered to app 'SphereID'
     static Hashtable<String,NegotiationMessage> renegStartMsg;  // Start messages for re-negotiations
+
+	public Vector<String> requests = new Vector<String>(0,1);	// Testing purposes
     
     public PolicyManager(SphereManager sm)
     {
         this.localSphereManager = sm;
 		setOutgoingEventHandler(sm);				// where all outgoing event will be sent to
+		
+		// Testing purposes
+		String negTest = SpherePrefs.getProperty("NegotiationTesting");
+		if(negTest != null && negTest.equals("on"))
+		{
+			try{
+				FileReader fr = new FileReader("full_test_req.pl");
+				BufferedReader br = new BufferedReader(fr);
+				while(true)
+				{
+					String req = br.readLine();
+					if(req == null)
+						break;
+					req = req.trim();
+					requests.addElement(req);
+				}
+				if(!requests.isEmpty())
+				{
+					String req = requests.remove(0);
+					FileWriter fw = new FileWriter("test_req.pl",false);
+					fw.write(req);
+					fw.close();
+				}
+			} catch(IOException ioe) {ioe.printStackTrace();}
+		}
+
         initialize();
         pmthread = new Thread(this,"PolicyManager");
 		//pmthread.setPriority(Thread.MAX_PRIORITY);
@@ -388,7 +419,8 @@ public class PolicyManager extends EventReceiver implements Runnable {
                     currTime = time;
                     PolicyEvent pevt = (PolicyEvent)evt;
                     //DEBUG -- START
-                    if(pevt.coreMessage().getType() == NegotiationMessageType.TERMINATE)
+                    if(pevt.coreMessage().getType() == NegotiationMessageType.TERMINATE
+                    		|| pevt.coreMessage().getType() == NegotiationMessageType.TEST_TERMINATE)
                     {
                         String negLog = SpherePrefs.getProperty("NegotiationLogFile");
                         if(negLog != null)
@@ -728,6 +760,43 @@ public class PolicyManager extends EventReceiver implements Runnable {
         }
     }
     
+    void changeSphereNegotiationProperties(boolean on)
+    {
+    	if(on)
+    	{
+	        try{
+	            System.setProperty("java.net.preferIPv6Addresses","true");
+	            NetworkInterface nif = NetworkInterface.getByName(localSphereManager.sphereif);
+	            Enumeration<InetAddress> enif = nif.getInetAddresses();
+	            String snif = "";
+	            while(enif.hasMoreElements())
+	            {
+	                InetAddress ia = enif.nextElement();
+	                if(ia instanceof java.net.Inet4Address)
+	                {
+	                    snif = ia.toString();
+	                    break;
+	                }
+	            }
+	            if(snif.equals(""))
+	                throw new NullPointerException("");
+	            StringTokenizer stnif = new StringTokenizer(snif,"/");
+	            SpherePrefs.setProperty("ParentSpheres",stnif.nextToken() + ":1066");
+	            //SpherePrefs.setProperty("ParentSpheres","131.179.192.182:1066");
+	        } catch(SocketException se) {
+	            SpherePrefs.setProperty("ParentSpheres","localhost:1066");
+	        } catch(NullPointerException npe) {
+	            SpherePrefs.setProperty("ParentSpheres","localhost:1066");
+	        }
+	        SpherePrefs.setProperty("PolicyTestRequests","test_req.pl");
+    	}
+    	else
+    	{
+            SpherePrefs.setProperty("ParentSpheres","");
+            SpherePrefs.setProperty("PolicyTestRequests","");
+    	}
+    }
+    
     /* Append a Policy Event (for initiating negotiation) to the received Join Event
      */
     public JoinEvent prepare(JoinEvent je, SphereID destID)
@@ -876,7 +945,8 @@ public class PolicyManager extends EventReceiver implements Runnable {
             }
             rel = rmrel;
             // LOG Negotiation transcript -- START
-            if(pevt.coreMessage().getType() == NegotiationMessageType.TERMINATE)
+            if(pevt.coreMessage().getType() == NegotiationMessageType.TERMINATE
+            		|| pevt.coreMessage().getType() == NegotiationMessageType.TEST_TERMINATE)
             {
                 String negLog = SpherePrefs.getProperty("NegotiationLogFile");
                 if(negLog != null)
@@ -923,6 +993,49 @@ public class PolicyManager extends EventReceiver implements Runnable {
                                 nlog.timeLogProcess + " " + nlog.timeLogTransit + "\n");
                         fw.close();
                     } catch(IOException ioe) {ioe.printStackTrace();}
+                    nlog.controller.reset();
+                    nlog.negTree = null;
+                    nlog.numSteps = 0;
+                    nlog.timeLogProcess = 0;
+                    nlog.timeLogTransit = 0;
+		        	if(!requests.isEmpty())
+		        	{
+	        			String req = requests.remove(0);
+	        			if(req.startsWith("=="))
+	        			{
+	        				req = requests.remove(0);
+	        				if(nlog.startedNegotiation)
+	        				{
+	        					nlog.startedNegotiation = false;
+	        					changeSphereNegotiationProperties(false);
+	        				}
+	        				else
+	        				{
+	        					nlog.startedNegotiation = true;
+	        					changeSphereNegotiationProperties(true);
+	        				}
+	        			}
+	        			NegotiationMessage msend = pevt.coreMessage();
+		        		if(nlog.startedNegotiation)
+		        		{
+		        			FileWriter fw = new FileWriter("test_req.pl",false);
+		        			fw.write(req);
+		        			fw.close();
+		        			nlog.controller.addMemberRequestToFile();
+		        			currTime = System.currentTimeMillis();
+		        			nlog.prepareForNegotiation();
+		        			msend = nlog.startNegotiation();
+		        	        long ntime = System.currentTimeMillis();	// Mark processing end time
+		        	        timeLogString = timeLogString + "P:" + (ntime-currTime) + "\n";
+		        	        timeLogProcess = timeLogProcess + (ntime-currTime);
+		        	        currTime = ntime;
+		        			msend.setType(NegotiationMessageType.TEST_TERMINATE);
+		        		}
+		        		else
+		        			msend.setType(NegotiationMessageType.TEST_TERMINATE);
+		        		pevt.core = msend;
+		        		evt = pevt;
+		        	}
                 }
             }
             // LOG Negotiation transcript -- END
