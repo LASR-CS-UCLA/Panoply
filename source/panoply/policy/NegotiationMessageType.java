@@ -18,6 +18,7 @@ public class NegotiationMessageType
 	public static final int OFFER = 2;
 	public static final int POLICY = 3;
 	public static final int TERMINATE = 4;
+	public static final int TEST_TERMINATE = 5;
 	
     // Message subtype definitions
     public static final int REPLY = -1;
