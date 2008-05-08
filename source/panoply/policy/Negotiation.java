@@ -427,6 +427,8 @@ public class Negotiation extends Thread implements AnalyzerObject
 	    		        		}
 	    		        	}
 	    		        }
+	    		        else if(mrecv.getType() == NegotiationMessageType.TERMINATE)
+                            break;
 	    			}
                     try{
                         msend = processMessage(mrecv);
