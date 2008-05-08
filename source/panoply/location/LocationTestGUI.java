@@ -57,6 +57,25 @@ public class LocationTestGUI extends JFrame
     LocationTestGUI self = this;
     static boolean coloring = false;
 
+    // Tests
+    static Hashtable falsePositives = new Hashtable();
+    static Hashtable falseNegatives = new Hashtable();
+    static Hashtable falsePositivesRoom = new Hashtable();
+    static Hashtable falseNegativesRoom = new Hashtable();
+    static Hashtable fullProbs = new Hashtable();
+    static Hashtable fullProbsWithoutVoid = new Hashtable();
+    static Hashtable locProbs = new Hashtable();
+    static Hashtable numSquares = new Hashtable();
+    static Hashtable weightedSquares = new Hashtable();
+    static Hashtable localizedSquares = new Hashtable();
+    static Hashtable localizedWeightedSquares = new Hashtable();
+    static Hashtable boundingBoxArea = new Hashtable();
+    static Hashtable boundingBoxTotal = new Hashtable();
+    static Hashtable boundingBoxRatios = new Hashtable();
+    static Hashtable boundingBoxRatio = new Hashtable();
+    static Hashtable areas = new Hashtable();
+    boolean tests_done = false;
+    
     int getProductMarker(int c, int f)
     {
         for(int i=0;i<productRange.length;i++)
@@ -353,6 +372,189 @@ public class LocationTestGUI extends JFrame
         paint(null);
     }
     
+    static String locMap(String loc)
+    {
+    	if(loc.startsWith("SP_"))
+    	{
+    		String rloc = loc.substring(3);
+    		return rloc;
+    	}
+    	return loc;
+    }
+    
+    public static void computeProbs(String[] locs, String fname)
+    throws Exception
+    {
+    	// Tests
+    	Hashtable<String,Vector> locToProbs = new Hashtable<String,Vector>();
+    	String filename = (new File(fname)).getName();
+        FileReader fr = new FileReader(fname);
+        BufferedReader br = new BufferedReader(fr);
+        while(true)
+        {
+            String record = br.readLine();
+            if(record == null)
+                break;
+            record = record.trim();
+            StringTokenizer st = new StringTokenizer(record," ");
+            int x = Integer.parseInt(st.nextToken());
+            int y = Integer.parseInt(st.nextToken());
+            String trueLoc = st.nextToken();
+            String inferredLoc = st.nextToken();
+            int correct = Integer.parseInt(st.nextToken());
+            int incorrect = Integer.parseInt(st.nextToken());
+            int total = Integer.parseInt(st.nextToken());
+            
+            if(trueLoc.equals("TheVoid") && !inferredLoc.equals(trueLoc))
+            {
+	            int ifp = 1;
+	            if(falsePositives.containsKey(filename))
+	            	ifp = 1 + (Integer) falsePositives.get(filename);
+	            falsePositives.put(filename, ifp);
+	            Hashtable gfp = new Hashtable();
+	            String ifl = inferredLoc.substring(3);
+	            if(falsePositivesRoom.containsKey(ifl))
+	            	gfp = (Hashtable) falsePositivesRoom.get(ifl);
+	            ifp = 1;
+	            if(gfp.containsKey(filename))
+	            	ifp = 1 + (Integer) gfp.get(filename);
+	            gfp.put(filename, ifp);
+	            falsePositivesRoom.put(ifl, gfp);
+            }
+            
+            if(!trueLoc.equals("TheVoid") && !inferredLoc.endsWith(trueLoc))
+            {
+	            int ifp = 1;
+	            if(falseNegatives.containsKey(filename))
+	            	ifp = 1 + (Integer) falseNegatives.get(filename);
+	            falseNegatives.put(filename, ifp);
+	            Hashtable gfp = new Hashtable();
+	            String ifl = inferredLoc.substring(3);
+	            if(falseNegativesRoom.containsKey(ifl))
+	            	gfp = (Hashtable) falseNegativesRoom.get(ifl);
+	            ifp = 1;
+	            if(gfp.containsKey(filename))
+	            	ifp = 1 + (Integer) gfp.get(filename);
+	            gfp.put(filename, ifp);
+	            falseNegativesRoom.put(ifl, gfp);
+            }
+            
+            Object osq = numSquares.get(locMap(inferredLoc));
+            Hashtable hosq = new Hashtable();
+            if(osq != null)
+            	hosq = (Hashtable) osq;
+            Object iosq = hosq.get(filename);
+            int sq = 1;
+            if(iosq != null)
+            	sq = 1 + (Integer) iosq;
+            hosq.put(filename,sq);
+            if(!trueLoc.contains("Void") && !inferredLoc.contains("Void"))
+            {
+            	int tot = 1;
+            	if(localizedSquares.containsKey(filename))
+            		tot = 1 + (Integer) localizedSquares.get(filename);
+            	localizedSquares.put(filename,tot);
+            	double ftot = (double)correct/(double)total;
+            	if(total == 0)
+            		ftot = 1;
+            	if(localizedWeightedSquares.containsKey(filename))
+            		ftot = ftot + (Double) localizedWeightedSquares.get(filename);
+            	localizedWeightedSquares.put(filename,ftot);
+            }
+            else
+            {
+            	double ftot = (double)correct/(double)total;
+            	if(total == 0)
+            		ftot = 1;
+            	if(localizedWeightedSquares.containsKey(filename))
+            		ftot = 1.0 - ftot + (Double) localizedWeightedSquares.get(filename);
+            	localizedWeightedSquares.put(filename,ftot);
+            }
+            numSquares.put(locMap(inferredLoc),hosq);
+            osq = weightedSquares.get(locMap(inferredLoc));
+            hosq = new Hashtable();
+            if(osq != null)
+            	hosq = (Hashtable) osq;
+            iosq = hosq.get(filename);
+            double fsq = (double)correct/(double)total;
+        	if(total == 0)
+        		fsq = 1;
+            if(iosq != null)
+            	fsq = fsq + (Double) iosq;
+            hosq.put(filename,fsq);
+            weightedSquares.put(locMap(inferredLoc),hosq);
+            
+            Vector pstats = locToProbs.get(trueLoc);
+            if(pstats == null)
+            	pstats = new Vector(0,1);
+            if(inferredLoc.endsWith(trueLoc))
+            {
+            	Vector v = new Vector(2,0);
+            	v.addElement(correct);
+            	v.addElement(total);
+            	pstats.addElement(v);
+            }
+            else
+            {
+            	Vector v = new Vector(2,0);
+            	v.addElement(incorrect);
+            	v.addElement(total);
+            	pstats.addElement(v);
+            }
+            locToProbs.put(trueLoc,pstats);
+        }
+        br.close();
+        fr.close();
+        
+        // Probability stats
+        Enumeration<String> e = locToProbs.keys();
+        int sumall1 = 0;
+        int sumall2 = 0;
+        int sumallv1 = 0;
+        int sumallv2 = 0;
+        while(e.hasMoreElements())
+        {
+        	String loc = e.nextElement();
+        	Vector ps = locToProbs.get(loc);
+        	int sum1 = 0;
+        	int sum2 = 0;
+        	for(int i=0;i<ps.size();i++)
+        	{
+        		Vector v = (Vector) ps.elementAt(i);
+        		sum1 = sum1 + (Integer) v.elementAt(0);
+        		sum2 = sum2 + (Integer) v.elementAt(1);
+        	}
+        	sumall1 = sumall1 + sum1;
+        	sumall2 = sumall2 + sum2;
+        	if(!loc.contains("Void"))
+        	{
+            	sumallv1 = sumallv1 + sum1;
+            	sumallv2 = sumallv2 + sum2;
+        	}
+        	float prob;
+        	if(sum2 == 0)
+        		prob = 1;
+        	else
+        		prob = ((float) sum1)/((float) sum2);
+        	Hashtable hlp  = new Hashtable();
+        	if(locProbs.containsKey(loc))
+        		hlp = (Hashtable) locProbs.get(loc);
+        	hlp.put(filename, prob);
+        	locProbs.put(loc, hlp);
+        }
+    	float prob;
+    	if(sumall2 == 0)
+    		prob = 1;
+    	else
+    		prob = ((float) sumall1)/((float) sumall2);
+        fullProbs.put(filename, prob);
+    	if(sumallv2 == 0)
+    		prob = 1;
+    	else
+    		prob = ((float) sumallv1)/((float) sumallv2);
+        fullProbsWithoutVoid.put(filename, prob);
+    }
+    
     public static String[][] getMapFromFile(String[] locs, String[][] map, float[][] strength,
             String filename)
     throws IOException
@@ -386,6 +588,8 @@ public class LocationTestGUI extends JFrame
                 }
             }
         }
+        br.close();
+        fr.close();
         return map;
     }
     
@@ -508,6 +712,107 @@ public class LocationTestGUI extends JFrame
         File[] mapFiles = map();
         //mapFiles = sortFiles(mapFiles);
         mapFiles = sortFilesByProduct(mapFiles);
+        
+        // Test probs
+        tests_done = true;
+        if(!tests_done)
+        {
+        for(int i=0;i<mapFiles.length;i++)
+        {
+            String nextFile = mapFiles[i].getName();
+            if(!(nextFile.startsWith("c")))
+                continue;
+            try{
+            	computeProbs(locs,"localization_tests/" + nextFile);
+            } catch(Exception e) {e.printStackTrace();}
+            StringTokenizer st = new StringTokenizer(nextFile,"cf");
+            int ch = Integer.parseInt(st.nextToken());
+            int fu = Integer.parseInt(st.nextToken());
+            int prod = ch*fu;
+            //Hashtable hl = (Hashtable) locProbs.get("LASR_E");
+            //System.out.println(fu + " " + hl.get(nextFile));
+            //System.out.println(ch + " " + fu + " " + fullProbsWithoutVoid.get(nextFile));
+            if(!falseNegatives.containsKey(nextFile))
+            	falseNegatives.put(nextFile, 0);
+            //System.out.println(ch + " " + fu + " " + falseNegatives.get(nextFile));
+            Hashtable hl = (Hashtable) falsePositivesRoom.get("LASR_A");
+            if(hl != null && hl.containsKey(nextFile))
+            System.out.println(ch + " " + fu + " " + hl.get(nextFile));
+        }
+        for(int i=0;i<mapFiles.length;i++)
+        {
+            String nextFile = mapFiles[i].getName();
+            if(!(nextFile.startsWith("c")))
+                continue;
+            StringTokenizer st = new StringTokenizer(nextFile,"cf");
+            int ch = Integer.parseInt(st.nextToken());
+            int fu = Integer.parseInt(st.nextToken());
+            /*Hashtable hloc = (Hashtable) numSquares.get("LASR_E");
+            int hsq = 0;
+            if(hloc.containsKey(nextFile))
+            	hsq = (Integer) hloc.get(nextFile);*/
+            Hashtable hloc = (Hashtable) weightedSquares.get("LASR_A");
+            double hsq = 0;
+            if(hloc.containsKey(nextFile))
+            	hsq = (Double) hloc.get(nextFile);
+            //System.out.println(ch + " " + fu + " " + hsq);
+            //System.out.println(ch + " " + fu + " " + localizedSquares.get(nextFile));
+        }
+        {
+        	areas.put("LASR_A", 9);
+        	areas.put("LASR_D", 16);
+        	areas.put("LASR_E", 13);
+        	areas.put("TheVoid", 61);
+        }
+        for(int i=0;i<mapFiles.length;i++)
+        {
+            String nextFile = mapFiles[i].getName();
+            if(!(nextFile.startsWith("c")))
+                continue;
+            try{
+                locMap = getMapFromFile(locs,locMap,strengthMap,"localization_tests/" + nextFile);
+            } catch(IOException ioe) {ioe.printStackTrace();}
+            ltg.localize(locs,locMap,strengthMap);
+            for(int j=0;j<locs.length;j++)
+            {
+            	if(!(locs[j].equals("LASR_A") || locs[j].equals("LASR_D") || locs[j].equals("LASR_E") || locs[j].equals("TheVoid")))
+            		continue;
+                int[] box = new int[4];
+                box[0] = minX(locs[j],locMap);
+                box[1] = minY(locs[j],locMap);
+                box[2] = maxX(locs[j],locMap);
+                box[3] = maxY(locs[j],locMap);
+                int area = (box[3] - box[1]) * (box[2] - box[0]);
+                Hashtable locj = new Hashtable();
+                if(boundingBoxArea.containsKey(locs[j]))
+                	locj = (Hashtable) boundingBoxArea.get(locs[j]);
+                locj.put(nextFile,area);
+                boundingBoxArea.put(locs[j], locj);
+                Hashtable locjr = new Hashtable();
+                if(boundingBoxRatio.containsKey(locs[j]))
+                	locjr = (Hashtable) boundingBoxRatio.get(locs[j]);
+                locjr.put(nextFile,(double)area/Double.parseDouble(areas.get(locs[j]).toString()));
+                boundingBoxRatio.put(locs[j], locjr);
+                int totalArea = area;
+                if(boundingBoxTotal.containsKey(nextFile))
+                	totalArea = totalArea + (Integer) boundingBoxTotal.get(nextFile);
+                boundingBoxTotal.put(nextFile, totalArea);
+            }
+            StringTokenizer st = new StringTokenizer(nextFile,"cf");
+            int ch = Integer.parseInt(st.nextToken());
+            int fu = Integer.parseInt(st.nextToken());
+            Hashtable hloc = (Hashtable) boundingBoxRatio.get("LASR_E");
+            double ar = 0;
+            if(hloc.containsKey(nextFile))
+            	ar = (Double) hloc.get(nextFile);
+            //System.out.println(ch + " " + fu + " " + ar);
+            //System.out.println(ch + " " + fu + " " + boundingBoxTotal.get(nextFile));
+        }
+        tests_done = true;
+        if(true) return;
+        }
+        // End test probs
+        
         for(int i=0;i<mapFiles.length;i++)
         {
             String nextFile = mapFiles[i].getName();
