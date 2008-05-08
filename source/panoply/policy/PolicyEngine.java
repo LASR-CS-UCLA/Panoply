@@ -45,6 +45,7 @@ public class PolicyEngine
     static Hashtable temporaryPredicates = new Hashtable();
     static Hashtable temporaryNegAssertions = new Hashtable();
     public boolean negotiating = true;
+    Vector<Long> addedClauseReferences = new Vector<Long>(0,1);
     
     //Testing
     int fullDepth = 1;
@@ -127,6 +128,40 @@ public class PolicyEngine
             }
             initialized = true;
         }
+    }
+    
+    public synchronized void resetDatabase()
+    {
+    	while(!addedClauseReferences.isEmpty())
+    	{
+    		long ref = addedClauseReferences.remove(0);
+    		String check = "clause(HeadResetDB,BodyResetDB," + ref + ")";
+    		Query qcheck = new Query(check);
+    		if(qcheck.hasSolution())
+    		{
+    			Hashtable hhead = qcheck.oneSolution();
+    			String qhead = hhead.get("HeadResetDB").toString();
+    			Compound chead = (Compound) Util.textToTerm(qhead);
+    			qhead = chead.name();
+    			qcheck.close();
+    			if(qhead.equals("localSphereID") || qhead.equals("negotiator") || qhead.equals("sphere"))
+    				continue;
+    			Query erq = new Query("erase(" + ref + ")");
+    			//System.out.println("ERASE: " + ref + ": " + chead + ":-" + hhead.get("BodyResetDB"));
+    			erq.oneSolution();
+    			erq.close();
+    		}
+    		else
+    			qcheck.close();
+    	}
+    	//knowledgeBase = "";
+        temporaryPredicates = new Hashtable();
+        temporaryNegAssertions = new Hashtable();
+        
+        // Reset statistics
+        fullDepth = 1;
+        depthPath = 0;
+        numNodesExamined = 0;
     }
 
 	public void setKB(String filename)
@@ -603,7 +638,15 @@ public class PolicyEngine
                 {
                     if(identicalTerms(fact,cref.result[0].get(hp).toString()))
                     {
-                        QueryResult qd = queryResult("","erase(" + ref + ")");
+                    	QueryResult qd = queryResult("","erase(" + ref + ")");
+                        // Testing purposes
+                        String negTest = SpherePrefs.getProperty("NegotiationTesting");
+                        if(negTest != null && negTest.equals("on"))
+                        {
+	                        Long lref = Long.parseLong(ref);
+	                        if(addedClauseReferences.contains(lref))
+	                        	addedClauseReferences.remove(lref);
+                        }
                         if(qd.count < 0)
                             return false;
                         else
@@ -620,6 +663,14 @@ public class PolicyEngine
                             identicalRequestSets(bodyf,bod))
                     {
                         QueryResult qd = queryResult("","erase(" + ref + ")");
+                        // Testing purposes
+                        String negTest = SpherePrefs.getProperty("NegotiationTesting");
+                        if(negTest != null && negTest.equals("on"))
+                        {
+	                        Long lref = Long.parseLong(ref);
+	                        if(addedClauseReferences.contains(lref))
+	                        	addedClauseReferences.remove(lref);
+                        }
                         if(qd.count < 0)
                             return false;
                         else
@@ -737,6 +788,14 @@ public class PolicyEngine
                     if(identicalTerms(fact,cref.result[0].get(hp).toString()))
                     {
                         QueryResult qd = queryResult("","erase(" + ref + ")");
+                        // Testing purposes
+                        String negTest = SpherePrefs.getProperty("NegotiationTesting");
+                        if(negTest != null && negTest.equals("on"))
+                        {
+	                        Long lref = Long.parseLong(ref);
+	                        if(addedClauseReferences.contains(lref))
+	                        	addedClauseReferences.remove(lref);
+                        }
                         if(qd.count < 0)
                             return false;
                         else
@@ -753,6 +812,14 @@ public class PolicyEngine
                             identicalRequestSets(bodyf,bod))
                     {
                         QueryResult qd = queryResult("","erase(" + ref + ")");
+                        // Testing purposes
+                        String negTest = SpherePrefs.getProperty("NegotiationTesting");
+                        if(negTest != null && negTest.equals("on"))
+                        {
+	                        Long lref = Long.parseLong(ref);
+	                        if(addedClauseReferences.contains(lref))
+	                        	addedClauseReferences.remove(lref);
+                        }
                         if(qd.count < 0)
                             return false;
                         else
@@ -1251,6 +1318,23 @@ public class PolicyEngine
         //End Testing efficiency by breaking up the conjunct*/
         
         String origQuery = new String(query);
+        
+        // Testing purposes
+        String negTest = SpherePrefs.getProperty("NegotiationTesting");
+        if(negTest != null && negTest.equals("on"))
+        {
+			if(!getKB().equals(""))
+			{
+	        	Compound coq = (Compound) Util.textToTerm(origQuery);
+	        	if(coq.name().equals("assert"))
+	        	{
+	        		String cass = coq.arg(1).toString();
+	        		origQuery = "assert((" + cass + "),RefQR)";
+	        		query = origQuery;
+	        	}
+			}
+        }
+        
         String e = "ERRORTRAPqueryResult";
         query = "catch((" + query + ")," + e + ",fail)";
 		Query q = new Query(query);
@@ -1274,7 +1358,25 @@ public class PolicyEngine
 		    tempQueryResult = new QueryResult(qResult, -1);
 			return new QueryResult(qResult, -1);
 		}
-		
+        
+        // Testing purposes
+        if(negTest != null && negTest.equals("on"))
+        {
+			if(!getKB().equals(""))
+			{
+	        	Compound coq = (Compound) Util.textToTerm(origQuery);
+	        	if(coq.name().equals("assert"))
+	        	{
+	        		if(qResult[0].containsKey("RefQR"))
+	        		{
+	        			long ref = Long.parseLong(qResult[0].get("RefQR").toString());
+	        			if(!addedClauseReferences.contains(ref))
+	        				addedClauseReferences.addElement(ref);
+	        		}
+	        	}
+			}
+        }
+        		
 		// Succeeded
         for(int i=0;i<qResult.length;i++)       // Remove the error trapping variable
             qResult[i].remove(e);
@@ -4298,8 +4400,12 @@ public class PolicyEngine
         clause = minimize(clause);
         if(realBind == null)
             if(Debug.on)
+            {
                 Debug.println(ModuleName, Debug.DETAIL,
                         "#Counter-Request sets generated after minimization: " + clause.size());
+                for(int i=0;i<clause.size();i++)
+                	Debug.println(ModuleName, Debug.DETAIL,"Alternative " + i + ": " + clause.elementAt(i));
+            }
         
         //Testing
         negTest = SpherePrefs.getProperty("NegotiationTesting");

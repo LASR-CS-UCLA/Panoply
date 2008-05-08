@@ -70,6 +70,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
     boolean proofFirstPassFailed;
     NegotiationMessage pendingPoliciesMessage;
     NegotiationMessage pendingRequestsMessage;
+    String spName = "";
     
 	static int reqCount = Constants.startUniqueRequestIDCount;
     static int renegReqCount = Constants.startUniqueRenegotiationRequestIDCount;
@@ -143,6 +144,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
         success = false;
         negForMember = false;
         failureMessage = "";
+        spName = new String(sphereName);
         initDatabase(sphereName);
 
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);        
@@ -168,6 +170,52 @@ public class Controller extends DefaultStatelessAnalyzerObject
         addSrcToFile("'" + sphereName + "'");
     }
 	
+    void reset()
+    {
+        pEngine.resetDatabase();
+		requestsMade = new Hashtable();
+		requestsRecv = new Hashtable();
+		reqMadeStatus = new Hashtable();
+		reqRecvStatus = new Hashtable();
+		assocMadeRecv = new Hashtable();
+        assocRecvMade = new Hashtable();
+        backupReqRecv = new Hashtable();
+        alternativeRequests = new Hashtable();
+        alternativeOffers = new Hashtable();
+        alternativePolicies = new Hashtable();
+        reqDeclineMesg = new Hashtable();
+        policyRequest = new Hashtable();
+        success = false;
+        negForMember = false;
+        failureMessage = "";
+        /*try{
+        	initDatabase(spName);
+        } catch(Exception ioe) {ioe.printStackTrace();}*/
+        pendingPoliciesMessage = null;
+        pendingRequestsMessage = null;
+        grantedOffers = new Hashtable();
+        receivedOffers = new Hashtable();
+    	reqCount = Constants.startUniqueRequestIDCount;
+        renegReqCount = Constants.startUniqueRenegotiationRequestIDCount;
+        offCount = Constants.startUniqueOfferIDCount;
+        localReqCount = Constants.startUniqueRequestIDCount-2;
+    	
+        // Reset statistics
+    	numAlts = 0;
+    	numAltsMap = new Hashtable<Integer,Integer>();
+        subtreeDepthMap = new Hashtable<String,Integer>();
+        reqTree = new Hashtable<String,Vector<String>>();
+        reqTreeRoot = null;
+        parentRef = new Hashtable<String,String>();
+    	numAltsExmd = 0;
+    	numAltsExmdValid = 0;
+    	validAltsCounter = 0;
+    	numIntReq = 0;
+    	numIntReqSat = 0;
+        fullPolTreeDepth = 0;
+        numPolTreeNodesExamined = 0;
+    }
+    
 	void queueRequest(String val, int key, int ref, int flag)
 	{
 		if(flag == MADE)
