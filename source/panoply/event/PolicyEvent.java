@@ -9,7 +9,7 @@ public class PolicyEvent extends Event
      * 
      */
     private static final long serialVersionUID = 3258125851903341111L;
-    NegotiationMessage core;
+    public NegotiationMessage core;
     private boolean receivedResponse = false;
     
     public PolicyEvent()
