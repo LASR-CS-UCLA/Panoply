@@ -83,7 +83,8 @@ public class PolicyManager extends EventReceiver implements Runnable {
 					fw.write(req);
 					fw.close();
 				}
-			} catch(IOException ioe) {ioe.printStackTrace();}
+			} catch(FileNotFoundException fnfe) {System.out.println("ALERT!! NO REQUESTS FILE FOUND!!");}
+			 catch(IOException ioe) {ioe.printStackTrace();}
 		}
 
         initialize();
