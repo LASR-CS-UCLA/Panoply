@@ -47,7 +47,10 @@ public class RamaApp extends SphereApp
         System.out.println("In RamaApp constructor: " + args.length);
         for(int i=0;i<args.length;i++)
             System.out.println("Arg " + i + ": " + args[i]);
-        initialize(this);
+        if(args.length == 0)
+            initialize(this);
+        else
+            initialize(this, Integer.parseInt(args[0]));
         setSphereApp(this);
 		setAppName("RamaTest");
     }
@@ -139,6 +142,7 @@ public class RamaApp extends SphereApp
         
         System.out.println("Going to deliver REG EVENT");
         ra.sendMyEvent(evt);
+        while(true) {Thread.yield();if(false) break;};
         
         String path = "/home/vrama/Panoply-localization/";
         File tracedir = new File(path);
