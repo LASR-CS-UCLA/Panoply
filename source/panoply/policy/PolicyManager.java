@@ -348,7 +348,9 @@ public class PolicyManager extends EventReceiver implements Runnable {
                         Vector ulist = (Vector)((PolicyEvent)evt).getAttachment();
                         Vector add = (Vector) ulist.elementAt(0);
                         Vector rem = (Vector) ulist.elementAt(1);
-                        Vector tadd = (Vector) ulist.elementAt(2);
+                        Vector tadd = new Vector(0,1);
+                        if(ulist.size() > 2)
+                            tadd = (Vector) ulist.elementAt(2);
                         Negotiation n = oneNegThread();
                         /*if(!connectionMap.isEmpty())
                             n = (Negotiation) (connectionMap.get(connectionMap.keys().nextElement()));
