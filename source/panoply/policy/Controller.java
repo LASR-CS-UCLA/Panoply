@@ -625,7 +625,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
     throws Exception
     {
         String reqFileName = SpherePrefs.getProperty("PolicyTestRequests");
-        if(reqFileName != null)
+        if(reqFileName != null && !reqFileName.equals(""))
         {
             File reqFile = new File(reqFileName);
             if(reqFile.exists())
