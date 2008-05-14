@@ -32,7 +32,10 @@ public class TestApp extends SphereApp  {
     static long begintime = 0;
     public TestApp(String args[]) {
         super();
-        initialize(this);
+        if(args.length == 0)
+            initialize(this);
+        else
+            initialize(this, Integer.parseInt(args[0]));
 		setSphereApp(this);
 		setAppName("TestApp");
         
@@ -52,11 +55,12 @@ public class TestApp extends SphereApp  {
 			Event se = new Event();
 			se.setType(EventType.APPLICATION);
 			se.setSubType(EventSubType.QUERY);
+            //se.setUserType("DoorControl");
 			se.setUserType("FlowTest");
 			ta.sendMyEvent(se);
-			if(i%100==0) System.out.println("\rSent event " +i);
+			//if(i%100==0) System.out.println("\rSent event " +i);
 		}
-		
+		System.exit(0);
             
     }
     
