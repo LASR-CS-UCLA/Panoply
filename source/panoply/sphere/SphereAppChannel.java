@@ -45,7 +45,12 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
     Vector expired = new Vector(0,1);
     LinkedBlockingQueue eventQueue;
 	String sacID = new String("SAC");
-    static Hashtable<eventPolicyRec,Boolean> policyCache = new Hashtable<eventPolicyRec,Boolean>();
+	static final int CACHE_SIZE = 10000;
+    static Hashtable<eventPolicyRec,Boolean> policyCache = new Hashtable<eventPolicyRec,Boolean>(CACHE_SIZE,1);
+    static Vector<eventPolicyRec> policyCacheOrdering = new Vector<eventPolicyRec>(0,1);
+    static int eventCounter = 0;
+    static long eventProcTime = 0;
+    static long totalFilterTime = 0;
     
     class eventPolicyRec {
         SphereID source;
@@ -103,6 +108,19 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 			super(name);
         }
         
+        // Cache Replacement Policy: First-In-First-Out (FIFO)
+        void updatePolicyCache(eventPolicyRec epr, boolean bval)
+        {
+            if(policyCache.size() == CACHE_SIZE)
+            {
+                // Get entry at the head of the FIFO queue
+                eventPolicyRec firstIn = policyCacheOrdering.remove(0);
+                policyCache.remove(firstIn);
+            }
+            policyCache.put(epr,bval);
+            policyCacheOrdering.addElement(epr);
+        }
+        
         public void run() {
             Event evt;
             while(running)
@@ -125,6 +143,16 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 					if(evt.eventproducer.equals(appsid)) {
                         if(Debug.on) Debug.print(ModuleName, Debug.INFO, "Dropping event produced by app " + appsid);
                         continue;
+                    }
+                    
+                    //Testing purposes
+                    String negTest = SpherePrefs.getProperty("NegotiationTesting");
+                    long filterTime = 0;
+                    if(negTest != null && negTest.equals("on") && eventCounter < 10000)
+                    {
+                        if(eventCounter == 0)
+                            eventProcTime = System.currentTimeMillis();
+                        filterTime = System.currentTimeMillis();
                     }
                     
                     // Check policy cache before trying to run a query
@@ -172,9 +200,9 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
                         if(usePolCache != null && usePolCache.equals("yes"))
                         {
                             if(approve.equals("yes"))
-                                policyCache.put(epr,true);
+                                updatePolicyCache(epr,true);
                             else
-                                policyCache.put(epr,false);
+                                updatePolicyCache(epr,false);
                         }
                     }
                     else
@@ -187,10 +215,55 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
                     }
                     if(!approve.equals("yes")) { 
                         if(Debug.on) Debug.print(ModuleName, Debug.INFO, "Policy forced dropping event intended for app " + appsid);
+                        
+                        //Testing purposes
+                        negTest = SpherePrefs.getProperty("NegotiationTesting");
+                        if(negTest != null && negTest.equals("on") && eventCounter < 10000)
+                        {
+                            filterTime = System.currentTimeMillis() - filterTime;
+                            totalFilterTime = totalFilterTime + filterTime;
+                            eventCounter++;
+                            if(eventCounter == 10000)
+                            {
+                                eventProcTime = System.currentTimeMillis() - eventProcTime;
+                                try{
+                                    java.io.FileWriter fw = new java.io.FileWriter("evtProcTimes",true);
+                                    fw.append(totalFilterTime + " " + eventProcTime + "\n");
+                                    fw.close();
+                                    (new java.io.File("/home/vrama/semaphore")).createNewFile();
+                                } catch(IOException ioe) {ioe.printStackTrace();}
+                                eventCounter = 0;
+                                eventProcTime = 0;
+                                totalFilterTime = 0;
+                            }
+                        }
+                        
                         continue;
                     }
                     else
                         if(Debug.on) Debug.print(ModuleName, Debug.INFO, "Policy permitted sending event to app " + appsid);
+                    
+                    //Testing purposes
+                    negTest = SpherePrefs.getProperty("NegotiationTesting");
+                    if(negTest != null && negTest.equals("on") && eventCounter < 10000)
+                    {
+                        filterTime = System.currentTimeMillis() - filterTime;
+                        totalFilterTime = totalFilterTime + filterTime;
+                        eventCounter++;
+                        if(eventCounter == 10000)
+                        {
+                            eventProcTime = System.currentTimeMillis() - eventProcTime;
+                            try{
+                                java.io.FileWriter fw = new java.io.FileWriter("evtProcTimes",true);
+                                fw.append(totalFilterTime + " " + eventProcTime + "\n");
+                                fw.close();
+                                (new java.io.File("/home/vrama/semaphore")).createNewFile();
+                            } catch(IOException ioe) {ioe.printStackTrace();}
+                            eventCounter = 0;
+                            eventProcTime = 0;
+                            totalFilterTime = 0;
+                        }
+                    }
                     
                     long eventhash = evt.hashCode();
                     //this event is a duplicate, ignore
