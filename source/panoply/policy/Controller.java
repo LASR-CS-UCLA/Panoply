@@ -1855,6 +1855,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
                     {
                         reply.addEntry(sts,index);
                         checkMemberRequest(off);
+                        if(!offst.hasMoreTokens())  // Commit changes
+                            reply = handleExtra(reply,index,off,null);
                         while(offst.hasMoreTokens())
                         {
                             String ofex = offst.nextToken();
@@ -1979,6 +1981,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
                         String altoff = sst.nextToken();
                         reply.setOption(altoff,index);
                         Vector vst = new Vector(0,1);
+                        if(!sst.hasMoreTokens())  // Commit changes
+                            reply = handleExtra(reply,index,altoff,null);
                         while(sst.hasMoreTokens())
                         {
                             String ofex = sst.nextToken();
@@ -1998,6 +2002,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
 		        reply.addEntry("",index);
 		        reply.setOption(st,index);
 				markedForRemoval.add(ind);
+                if(!offst.hasMoreTokens())  // Commit changes
+                    reply = handleExtra(reply,index,off,null);
                 // No need to unify the request (plus extras) strings with the binding (from hashtable 'st'),
                 // because we do that while processing the offer
                 while(offst.hasMoreTokens())
@@ -2394,6 +2400,19 @@ public class Controller extends DefaultStatelessAnalyzerObject
         String negTest = SpherePrefs.getProperty("NegotiationTesting");
         if(negTest != null && negTest.equals("on"))
             return nm;
+        
+        // Commit changes to database
+        if(ext == null)
+        {
+            if(policy(req) != null)
+            {
+                Compound creq = (Compound) Util.textToTerm(policy(req));
+                if(creq.name().equals("sound") && creq.arg(1).toString().equals("prohibit"))
+                    pEngine.queryResult("", "action(prohibit,sound)");
+            }
+            return nm;
+        }
+        
         String pred = pEngine.getPredName(ext);
         String preq = new String(req);
         
@@ -3050,6 +3069,9 @@ public class Controller extends DefaultStatelessAnalyzerObject
                     supportToks.addElement(nextTok);
                     continue;
                 }
+                if(offer.equals("false")) continue; // May be a HACK; don't add temporary relationships unless we need to,
+                                                    // else future negotiations may be left with an incorrect state
+                                                    // because of the addition of this temporary predicate.
                 QueryResult ntq = pEngine.queryResult("",nextTok);
                 if(ntq.count < 0)
                 {
