@@ -3942,7 +3942,8 @@ public class PolicyEngine
         Vector clause;          // List of candidate predicates that will be returned by this method
         String b = "BgetRequestsAndPoliciesRecursively";
         String sq = "clause((" + head + ")," + b + ")";
-        Hashtable ht[] = (queryResult("",sq)).result;       // List of clauses with 'head' as head
+        //Hashtable ht[] = (queryResult("",sq)).result;       // List of clauses with 'head' as head
+        Hashtable ht[] = (new Query(sq)).allSolutions();      // List of clauses with 'head' as head
         clause = new Vector(0,1);
         // Implicit assumption that tail is CNF of ground terms; modify this later
         long last = System.currentTimeMillis();
