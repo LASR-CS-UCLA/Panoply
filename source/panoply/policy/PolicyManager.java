@@ -1048,7 +1048,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
                 NegotiationMessage trignm = ltevt.coreMessage();
                 NegotiationMessage outnm = pevt.coreMessage();
                 if(trignm.getType() == NegotiationMessageType.REQUEST
-                        && outnm.getType() == NegotiationMessageType.OFFER)
+                        && (outnm.getType() == NegotiationMessageType.OFFER && outnm.getSubType() != NegotiationMessageType.REJECT))
                 {
                     int[] reqs = trignm.entryIDs();
                     NegotiationMessage stored = new NegotiationMessage(outnm.getSrc(),outnm.getDst(),NegotiationMessageType.OFFER);
