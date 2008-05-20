@@ -1411,7 +1411,6 @@ class ConnectThread implements Runnable {
 						if(Measurements.exit)
 						System.exit(0);
 					}
-					
 				}
 
 				PolicyManager.unsetNegotiationIntent(destID);
