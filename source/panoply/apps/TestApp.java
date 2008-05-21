@@ -55,8 +55,8 @@ public class TestApp extends SphereApp  {
 			Event se = new Event();
 			se.setType(EventType.APPLICATION);
 			se.setSubType(EventSubType.QUERY);
-            //se.setUserType("DoorControl");
-			se.setUserType("FlowTest");
+            se.setUserType("DoorControl");
+			//se.setUserType("FlowTest");
 			ta.sendMyEvent(se);
 			//if(i%100==0) System.out.println("\rSent event " +i);
 		}
