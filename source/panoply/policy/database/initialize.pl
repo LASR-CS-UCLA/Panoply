@@ -133,8 +133,17 @@ action(play,File) :-
 	atom_concat('mplayer ',File,C),
 	shell(C,0).
 
+action(prohibit,sound) :-
+	shell('amixer set Master mute',0).
+
+action(permit,sound) :-
+	shell('amixer set Master 100% unmute',0).
+
+action(play,sound) :-
+	shell('amixer set Master 100% unmute',0).
+
 closedPort(S,Po) :-
-	negotiator(Thr,G),
+	(negotiator(Thr,G);childSphere(G)),
 	ipAddress(G,IP),
 %	atom_concat('nmap -sS localhost -p ',Po,C1),
 	atom_concat('nmap -sS ',IP,C0),
@@ -151,7 +160,7 @@ closedPort(S,Po) :-
 	action(S,order,closePort,Po).
 
 closedPort(S,Po) :-
-	negotiator(Thr,G),
+	(negotiator(Thr,G);childSphere(G)),
 	ipAddress(G,IP),
 %	atom_concat('nmap -sS localhost -p ',Po,C1),
 	atom_concat('nmap -sS ',IP,C0),
