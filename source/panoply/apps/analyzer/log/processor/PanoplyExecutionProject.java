@@ -2,15 +2,13 @@ package panoply.apps.analyzer.log.processor;
 
 import java.util.*;
 import analyzer.event.*;
-import analyzer.log.processor.LogProcessor;
-import analyzer.log.processor.PossibleProblem;
+import analyzer.log.processor.ExecutionProject;
 import analyzer.object.AnalyzerConditionWrapperObject;
 import analyzer.object.AnalyzerObjectState;
 import analyzer.object.FlatAnalyzerConditionWrapperList;
-import analyzer.protocoldef.*;
 
-public class PanoplyLogProcessor extends LogProcessor {	
-	public PanoplyLogProcessor() {
+public class PanoplyExecutionProject extends ExecutionProject {	
+	public PanoplyExecutionProject() {
 		super();
 	}
 

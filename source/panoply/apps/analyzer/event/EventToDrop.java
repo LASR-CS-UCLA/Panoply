@@ -41,14 +41,14 @@ public class EventToDrop implements Serializable{
 				if (eventtype==null) return false;
 				if (!subcomp.getRawValue().equals(eventtype.toString())) return false;
 			} else if (subcomp.getComponentType()==AnalyzerEvent.UI_ID_SENDER){
-				DataComponent sendertypecomp = subcomp.findSubComponent(AnalyzerObjectHelper.UI_ID_ANA_OBJ_TYPE);
+				DataComponent sendertypecomp = subcomp.findFirstSubComponent(AnalyzerObjectHelper.UI_ID_ANA_OBJ_TYPE);
 				if (sendertypecomp!=null){
 					AnalyzerObjectType anaobjtyp = sender.getAnalyzerObjectType();
 					if (anaobjtyp==null) return false;
 					if (!anaobjtyp.toString().equals(sendertypecomp.getRawValue())) return false;
 				}
 			} else if (subcomp.getComponentType()==AnalyzerEvent.UI_ID_RECEIVER){
-				DataComponent receivertypecomp = subcomp.findSubComponent(AnalyzerObjectHelper.UI_ID_ANA_OBJ_TYPE);
+				DataComponent receivertypecomp = subcomp.findFirstSubComponent(AnalyzerObjectHelper.UI_ID_ANA_OBJ_TYPE);
 				if (receivertypecomp!=null){
 					AnalyzerObjectType anaobjtyp = receiver.getAnalyzerObjectType();
 					if (anaobjtyp==null) return false;
