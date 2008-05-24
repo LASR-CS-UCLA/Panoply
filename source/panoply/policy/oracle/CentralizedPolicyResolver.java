@@ -720,6 +720,8 @@ public class CentralizedPolicyResolver
         }*/
         //-----TEST
         int derivationTreeDepth = (Integer)dtree.elementAt(0);
+        if(derivationTreeDepth < 0)
+            derivationTreeDepth = -1;   // Because it sometimes may return -2 as well.
         fullDepth = derivationTreeDepth;
         nodesExamined = countNodesInTree(tree);
         timeTaken = resolutionTime;
