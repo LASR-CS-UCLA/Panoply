@@ -6425,7 +6425,8 @@ public class PolicyEngine
                         {   // Not a state or request predicate
                             if(!soid.equals(exID))
                             {
-                                retval.set(0,-1);
+                                //retval.set(0,-1);
+                                retval.set(0,-2);   // Distinguish from unsatisfiable predicates
                                 return retval;
                             }
                         }
@@ -6556,7 +6557,9 @@ public class PolicyEngine
                         else
                         {
                             subtree = getMinNegotiationTreeDepth("",pred,locID,negID,examinerID,policyMap);
-                            examinedPredDepths.put(pred,subtree);
+                            int checkDepth = java.lang.Integer.parseInt(subtree.elementAt(0).toString());
+                            if(checkDepth >= -1)
+                                examinedPredDepths.put(pred,subtree);
                         }
                         //Vector subtree = getMinNegotiationTreeDepth("",pred,locID,negID,examinerID,policyMap);
                         int depth = java.lang.Integer.parseInt(subtree.elementAt(0).toString());
@@ -6674,7 +6677,8 @@ public class PolicyEngine
                         {   // Not a state or request predicate
                             if(!soid.equals(exID))
                             {
-                                retval.set(0,-1);
+                                //retval.set(0,-1);
+                                retval.set(0,-2);   // Distinguish from unsatisfiable predicates
                                 return retval;
                             }
                         }
@@ -6805,7 +6809,9 @@ public class PolicyEngine
                         else
                         {
                             subtree = getMinNegotiationTreeSteps("",pred,locID,negID,examinerID,policyMap);
-                            examinedPredDepths.put(pred,subtree);
+                            int checkDepth = java.lang.Integer.parseInt(subtree.elementAt(0).toString());
+                            if(checkDepth >= -1)
+                                examinedPredDepths.put(pred,subtree);
                         }
                         //Vector subtree = getMinNegotiationTreeSteps("",pred,locID,negID,examinerID,policyMap);
                         int depth = java.lang.Integer.parseInt(subtree.elementAt(0).toString());
