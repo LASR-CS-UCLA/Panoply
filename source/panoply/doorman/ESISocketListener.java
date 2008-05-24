@@ -17,6 +17,7 @@ import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.apps.analyzer.log.ProtocolID;
 
 import analyzer.*;
+import analyzer.log.AnalyzerEventParameter;
 import analyzer.object.DefaultStatelessAnalyzerObject;
 
 /**
@@ -58,7 +59,7 @@ public class ESISocketListener extends DefaultStatelessAnalyzerObject implements
 						session,	// created object 
 						this,		// creator
 						this,		// causer
-						null		// no param
+						AnalyzerEventParameter.create(sock) // extra param
 						);
 				
 				t = new Thread(session,"ESISession to " + sock.getInetAddress().getHostAddress());
