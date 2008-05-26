@@ -1398,6 +1398,7 @@ class ConnectThread implements Runnable {
 							);
 				}                
                 rm.sm.queueEvent(bcje);
+                //(new java.io.File("negsem")).createNewFile();
 					/*rm.sm.queueEvent(new JoinEvent(sh.getExternal(),
 							EventSubType.SUCCESS));*/
 				if(Measurements.measurementMode == Measurements.SMARTPARTYOH) {
