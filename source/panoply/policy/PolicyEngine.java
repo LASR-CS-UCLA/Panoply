@@ -6841,7 +6841,10 @@ public class PolicyEngine
                         oldChild = CentralizedPolicyResolver.compressDerivationTree(oldChild);
                         int oldCompressedDepth = CentralizedPolicyResolver.getDFSDepth(oldChild);
                         if(newCompressedDepth < oldCompressedDepth)
+                        {
+                            maxComponentDepth = newCompressedDepth;
                             checkSteps = true;
+                        }
                     }
                     if(minDepth < 0 || maxComponentDepth < minDepth || (minDepth >= 0 && checkSteps))
                     {
