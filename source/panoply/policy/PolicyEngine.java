@@ -6846,6 +6846,16 @@ public class PolicyEngine
                             checkSteps = true;
                         }
                     }
+                    else
+                    {
+                        Vector newChild = new Vector(2,0);
+                        newChild.addElement(ref + Constants.DELIM + head + " :- " + uno);
+                        newChild.addElement((Vector) childTree.clone());
+                        newChild = CentralizedPolicyResolver.compressDerivationTree(newChild);
+                        int newCompressedDepth = CentralizedPolicyResolver.getDFSDepth(newChild);
+                        if(newCompressedDepth < maxComponentDepth)
+                            maxComponentDepth = newCompressedDepth;
+                    }
                     if(minDepth < 0 || maxComponentDepth < minDepth || (minDepth >= 0 && checkSteps))
                     {
                         minDepth = maxComponentDepth;
