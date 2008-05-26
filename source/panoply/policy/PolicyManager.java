@@ -683,10 +683,14 @@ public class PolicyManager extends EventReceiver implements Runnable {
                     }
                     else if(me.getSubTypeVal() == EventSubType.REGISTER)
                     {
+                        long renegStartTime = System.currentTimeMillis();
                         String msid = ((SphereHandle) me.getAttachment()).getSphereid().toString();
                         Negotiation n = oneNegThread();
                         Vector renegs = n.controller.needToRenegotiate("'" + msid + "'");
-                        for(int i=0;i<renegs.size();i++)
+                        long intTime = System.currentTimeMillis();
+                        long renegComputeTime = intTime - renegStartTime;
+                        int numRenegs = renegs.size();
+                        for(int i=0;i<numRenegs;i++)
                         {
                             Vector v = (Vector) renegs.elementAt(i);
                             String sid = (v.remove(0)).toString();
@@ -724,6 +728,11 @@ public class PolicyManager extends EventReceiver implements Runnable {
                                 }
                             }
                         }
+                        /*long renegTime = System.currentTimeMillis() - intTime;
+                        FileWriter fw = new FileWriter("RenegOverhead",true);
+                        fw.append(numRenegs + " " + renegComputeTime + " " + renegTime + "\n");
+                        fw.close();
+                        if(numRenegs == 5) (new java.io.File("renegsem")).createNewFile();*/
                     }
                 }
                 else if(evt instanceof MembershipQueryResponse)
