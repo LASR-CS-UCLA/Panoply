@@ -1203,6 +1203,10 @@ public class VoucherManager extends EventReceiver implements Runnable
 
     public static void loadPublicKeys()
     {
+        String negTest = SpherePrefs.getProperty("NegotiationTesting");
+        if(negTest != null && negTest.equals("on"))
+            return;
+        
         File dir = new File("keys/");
         Vector add = new Vector(0,1);
         Vector tadd = new Vector(0,1);
