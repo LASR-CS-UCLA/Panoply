@@ -12,6 +12,7 @@ import panoply.policy.*;
 import analyzer.event.AnalyzerEvent;
 import analyzer.event.AnalyzerEventType;
 import analyzer.event.EventParsingException;
+import analyzer.log.processor.ExecutionProject;
 import analyzer.object.AnalyzerObject;
 import analyzer.object.DefaultStatelessAnalyzerObject;
 import java.util.*;
@@ -225,20 +226,12 @@ public class PanoplyAnalyzerEvent extends AnalyzerEvent {
 		else return super.toLogString();
 	}
 	
-
-	/**
-	 * Parse a tag name, can be overwritten by child class
-	 * 
-	 * @param tagName
-	 * @param st
-	 * @throws EventParsingException
-	 *             Return true: if this tag element is valid and parsed
-	 *             correctly
+	/* (non-Javadoc)
+	 * @see analyzer.event.AnalyzerEvent#parse(java.lang.String, java.util.StringTokenizer, analyzer.log.processor.ExecutionProject)
 	 */
-	public boolean parse(String tagName, StringTokenizer st,
-			HashMap<String,AnalyzerObject> analyzerobjmap)
+	public boolean parse(String tagName, StringTokenizer st, ExecutionProject execproj)
 			throws EventParsingException { 
-		if (super.parse(tagName, st, analyzerobjmap)) return true;
+		if (super.parse(tagName, st, execproj)) return true;
 		else{
 			if (EVENT_DIRECTED_TAG.equals(tagName)) {
 				isDirectedEvent = true;
