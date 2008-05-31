@@ -198,6 +198,8 @@ class Helper
             EventSubType est = new EventSubType(EventSubType.parseEventSubType(subtype));
             Event evt = new Event(et,est);
             evt.setUserType(new String(usertype));
+            if(st.hasMoreTokens())
+                evt.setAttachment(st.nextToken());
             if(t > 0)
                 (new EventTimer(t,smObject,evt)).start();
             else
