@@ -6547,6 +6547,7 @@ public class PolicyEngine
                         uno = unify(o.toString(),bctest.result[bcc],null);
                     unot = Util.textToTerm(uno);
                     body = getTokens((Compound)unot);   // Body of the current clause under consideration
+                    Vector obody = getTokens((Compound) Util.textToTerm(o.toString()));
                     for(int j=0;j<body.size();j++)
                     {   // Each 'pred' below necessarily reflects our current binding under consideration
                         String pred = (body.elementAt(j)).toString();
@@ -6556,7 +6557,31 @@ public class PolicyEngine
                             subtree = (Vector) osubtree;
                         else
                         {
-                            subtree = getMinNegotiationTreeDepth("",pred,locID,negID,examinerID,policyMap);
+                            String eid = examinerID;
+                            String opred = obody.elementAt(j).toString();
+                            String ppred = getPredName(opred);
+                            if(!(requestable(opred,"") || statePredicate(ppred) || ppred.equals("access")
+                                    || ppred.equals("obey") || ppred.equals("accessInfo")))
+                            {   // Handle predicates that are meant to be satisfiable by the negotiator
+                                for(int k=0;k<j;k++)
+                                {
+                                    String kpred = obody.elementAt(k).toString();
+                                    String pkpred = getPredName(kpred);
+                                    if(shareVars(opred, kpred))
+                                    {
+                                        if(requestable(kpred,""))
+                                        {
+                                            Compound ckpred = (Compound) Util.textToTerm(kpred);
+                                            String ckstr = ckpred.arg(1).toString();
+                                            int cks = ckstr.length();
+                                            eid = ckstr.substring(1, cks-1);
+                                            break;
+                                        }
+                                    }
+                                }
+                            }
+                            //subtree = getMinNegotiationTreeDepth("",pred,locID,negID,examinerID,policyMap);
+                            subtree = getMinNegotiationTreeDepth("",pred,locID,negID,eid,policyMap);
                             int checkDepth = java.lang.Integer.parseInt(subtree.elementAt(0).toString());
                             if(checkDepth >= -1)
                                 examinedPredDepths.put(pred,subtree);
