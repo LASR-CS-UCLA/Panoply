@@ -159,9 +159,10 @@ public class LocativeMedia extends SphereApp implements Runnable {
 		Event evt = new Event();
 		evt.setType(EventType.EVENT);
 		evt.setSubType(EventSubType.REGISTER);
-		evt.setAttachment(EventMatcher.createEventMatcher(new int[] {
+		/*evt.setAttachment(EventMatcher.createEventMatcher(new int[] {
 				EventType.MEMBERSHIP, EventType.LOCATION,
-				EventType.CONNECTIVITY }, null));
+				EventType.CONNECTIVITY }, null));*/
+		evt.setAttachment(EventMatcher.createEventMatcher(getEventInterest(),getUserInterest()));
 		sendMyEventAndFlush(evt);
 		// Setting up a log for the story
 		try {
@@ -209,8 +210,15 @@ public class LocativeMedia extends SphereApp implements Runnable {
 		this(new String[]{"-n","William"});
 	}
 	
+	// Change persona
+	public void changePersona(String newPersona)
+	{
+        variables.put(new String("actor.name"), newPersona);
+        setupWidgets();
+	}
+	
 	/**
-	 * The main, creates the LocativeMedia applicaiton and registers for events
+	 * The main, creates the LocativeMedia application and registers for events
 	 * of interest.
 	 * 
 	 * @param args
@@ -280,6 +288,11 @@ public class LocativeMedia extends SphereApp implements Runnable {
 			}
 		} else if (evt instanceof MembershipQueryResponse) {
 			processMQREvent((MembershipQueryResponse) evt);
+		} else if(evt.getTypeVal() == EventType.APPLICATION &&
+		        evt.getSubTypeVal() == EventSubType.SET && evt.getUserType().equals("LMPersona"))
+		{   // Directive to set (change) character name
+		    System.out.println("\nGot APP SET Event: " + evt + " ; " + evt.getAttachment());
+		    changePersona(evt.getAttachment().toString());
 		}
 	}
 
@@ -579,12 +592,13 @@ public class LocativeMedia extends SphereApp implements Runnable {
 	}
 
 	public int[] getEventInterest() { // TODO: fix this, these aren't used
-		return new int[] { EventType.MEMBERSHIP, EventType.LOCATION,
+		return new int[] { EventType.MEMBERSHIP, EventType.LOCATION, EventType.APPLICATION,
 				EventType.CONNECTIVITY };
 	}
 
 	public String[] getUserInterest() {
-		return null;
+	    return new String[] {"LMPersona"};
+		//return null;
 	}
 
 	private void insertHTML(String html, int location) throws IOException,
@@ -956,7 +970,7 @@ public class LocativeMedia extends SphereApp implements Runnable {
 				//reset rescue state if set
 				//record time
 				System.out.println(item);
-				System.out.println(attrval[1]);
+				//System.out.println(attrval[1]);
 				if(Measurements.on) {
 					Measurements.gotLocationDescription = System.currentTimeMillis();
 					if(Measurements.measurementMode == Measurements.INTFICRESCUE && Measurements.exit) {
