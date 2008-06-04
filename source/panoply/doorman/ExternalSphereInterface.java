@@ -25,6 +25,7 @@ import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.apps.analyzer.log.ProtocolID;
 
 import analyzer.*;
+import analyzer.log.AnalyzerEventParameter;
 import analyzer.object.DefaultStatelessAnalyzerObject;
 
 /**
@@ -105,9 +106,8 @@ public class ExternalSphereInterface extends DefaultStatelessAnalyzerObject impl
 				esl,	// created object 
 				this,	// creator
 				this,	// causer
-				null	// no param
+				AnalyzerEventParameter.create(ss)	// no param
 				);
-        
     }
     
     
