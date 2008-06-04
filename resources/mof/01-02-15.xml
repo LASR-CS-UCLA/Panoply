@@ -3650,7 +3650,7 @@
               <Model:StructuralFeature.multiplicity>
                 <XMI.field>0</XMI.field> <!-- lower -->
                 <XMI.field>-1</XMI.field> <!-- upper -->
-                <XMI.field>false</XMI.field> <!-- is_ordered -->
+                <XMI.field>true</XMI.field> <!-- is_ordered -->
                 <XMI.field>true</XMI.field> <!-- is_unique -->
               </Model:StructuralFeature.multiplicity>
             </Model:Reference>     
@@ -3675,10 +3675,44 @@
                 <XMI.field>false</XMI.field> <!-- is_unique -->
               </Model:StructuralFeature.multiplicity>
             </Model:Attribute>  
-            <Model:Reference xmi.id='a556-relationparameter-5' name='relationDefinitions' annotation='' scope='instance_level' visibility='public_vis' isChangeable='true' type='a556-relationdefinition' referencedEnd='a607-A_relationdef_relationparam-1'>
+            <Model:Reference xmi.id='a556-relationparameter-5' name='container' annotation='' scope='instance_level' visibility='public_vis' isChangeable='true' type='a556-relationdefinition' referencedEnd='a607-A_relationdef_relationparam-1'>
+              <Model:StructuralFeature.multiplicity>
+                <XMI.field>1</XMI.field> <!-- lower -->
+                <XMI.field>1</XMI.field> <!-- upper -->
+                <XMI.field>false</XMI.field> <!-- is_ordered -->
+                <XMI.field>false</XMI.field> <!-- is_unique -->
+              </Model:StructuralFeature.multiplicity>
+            </Model:Reference>
+            <Model:Attribute xmi.id='a556-relationparameter-6' name='isCaseSensitive' annotation='' scope='instance_level' visibility='public_vis' isChangeable='true' isDerived='false' type='a26'>
+              <Model:StructuralFeature.multiplicity>
+                <XMI.field>1</XMI.field> <!-- lower -->
+                <XMI.field>1</XMI.field> <!-- upper -->
+                <XMI.field>false</XMI.field> <!-- is_ordered -->
+                <XMI.field>false</XMI.field> <!-- is_unique -->
+              </Model:StructuralFeature.multiplicity>
+            </Model:Attribute>
+          </Model:Namespace.contents>
+        </Model:Class>
+                
+        <Model:Class xmi.id='a556-relationconstrain' name='RelationConstrain' annotation='' isRoot='false' isLeaf='false' isAbstract='false' visibility='public_vis' isSingleton='false' supertypes='a556-relationdefinition'>
+          <Model:Namespace.contents>        
+            <Model:Reference xmi.id='a556-relationconstrain-1' name='relationDefinition' annotation='' scope='instance_level' visibility='public_vis' isChangeable='true' type='a556-relationdefinition' referencedEnd='a607-A_relationdefinition_relationconstrain-1'>
               <Model:StructuralFeature.multiplicity>
                 <XMI.field>0</XMI.field> <!-- lower -->
-                <XMI.field>-1</XMI.field> <!-- upper -->
+                <XMI.field>1</XMI.field> <!-- upper -->
+                <XMI.field>false</XMI.field> <!-- is_ordered -->
+                <XMI.field>false</XMI.field> <!-- is_unique -->
+              </Model:StructuralFeature.multiplicity>
+            </Model:Reference>    
+          </Model:Namespace.contents>
+        </Model:Class>
+        
+        <Model:Class xmi.id='a556-relationconstrainparameter' name='RelationConstrainParameter' annotation='' isRoot='false' isLeaf='false' isAbstract='false' visibility='public_vis' isSingleton='false' supertypes='a556-relationparameter'>
+          <Model:Namespace.contents>        
+            <Model:Reference xmi.id='a556-relationconstrainparameter-1' name='relationParameter' annotation='' scope='instance_level' visibility='public_vis' isChangeable='true' type='a556-relationparameter' referencedEnd='a607-A_relationparam_relationconstrainparam-1'>
+              <Model:StructuralFeature.multiplicity>
+                <XMI.field>0</XMI.field> <!-- lower -->
+                <XMI.field>1</XMI.field> <!-- upper -->
                 <XMI.field>false</XMI.field> <!-- is_ordered -->
                 <XMI.field>false</XMI.field> <!-- is_unique -->
               </Model:StructuralFeature.multiplicity>
@@ -4100,17 +4134,39 @@
             </Model:AssociationEnd>
           </Model:Namespace.contents>
         </Model:Association>
+        
         <Model:Association xmi.id='a607-A_relationdef_relationparam' name='A_relationdef_relationparam' annotation='' isRoot='true' isLeaf='true' isAbstract='false' visibility='public_vis' isDerived='false'>
           <Model:Namespace.contents>
             <Model:AssociationEnd xmi.id='a607-A_relationdef_relationparam-1' name='relationdef' annotation='' isNavigable='true' aggregation='none' isChangeable='true' type='a556-relationdefinition'>
               <Model:AssociationEnd.multiplicity>
-                <XMI.field>0</XMI.field> <!-- lower -->
-                <XMI.field>-1</XMI.field> <!-- upper -->
+                <XMI.field>1</XMI.field> <!-- lower -->
+                <XMI.field>1</XMI.field> <!-- upper -->
                 <XMI.field>false</XMI.field> <!-- is_ordered -->
                 <XMI.field>false</XMI.field> <!-- is_unique -->
               </Model:AssociationEnd.multiplicity>
             </Model:AssociationEnd>
             <Model:AssociationEnd xmi.id='a607-A_relationdef_relationparam-2' name='relationparam' annotation='' isNavigable='true' aggregation='none' isChangeable='true' type='a556-relationparameter'>
+              <Model:AssociationEnd.multiplicity>
+                <XMI.field>0</XMI.field> <!-- lower -->
+                <XMI.field>-1</XMI.field> <!-- upper -->
+                <XMI.field>true</XMI.field> <!-- is_ordered -->
+                <XMI.field>true</XMI.field> <!-- is_unique -->
+              </Model:AssociationEnd.multiplicity>
+            </Model:AssociationEnd>
+          </Model:Namespace.contents>
+        </Model:Association>
+        
+        <Model:Association xmi.id='a607-A_relationdefinition_relationconstrain' name='A_relationdef_relationconstrain' annotation='' isRoot='true' isLeaf='true' isAbstract='false' visibility='public_vis' isDerived='false'>
+          <Model:Namespace.contents>
+            <Model:AssociationEnd xmi.id='a607-A_relationdefinition_relationconstrain-1' name='relationdef' annotation='' isNavigable='true' aggregation='none' isChangeable='true' type='a556-relationdefinition'>
+              <Model:AssociationEnd.multiplicity>
+                <XMI.field>0</XMI.field> <!-- lower -->
+                <XMI.field>1</XMI.field> <!-- upper -->
+                <XMI.field>false</XMI.field> <!-- is_ordered -->
+                <XMI.field>false</XMI.field> <!-- is_unique -->
+              </Model:AssociationEnd.multiplicity>
+            </Model:AssociationEnd>
+            <Model:AssociationEnd xmi.id='a607-A_relationdefinition_relationconstrain-2' name='relationconstrain' annotation='' isNavigable='true' aggregation='none' isChangeable='true' type='a556-relationconstrain'>
               <Model:AssociationEnd.multiplicity>
                 <XMI.field>0</XMI.field> <!-- lower -->
                 <XMI.field>-1</XMI.field> <!-- upper -->
@@ -4120,9 +4176,12 @@
             </Model:AssociationEnd>
           </Model:Namespace.contents>
         </Model:Association>
-        <Model:Association xmi.id='a607-A_relationdef_relationparam2' name='A_relationdef_relationparam2' annotation='' isRoot='true' isLeaf='true' isAbstract='false' visibility='public_vis' isDerived='false'>
+
+
+         
+        <Model:Association xmi.id='a607-A_relationparam_relationconstrainparam' name='A_relationparam_relationconstrainparam' annotation='' isRoot='true' isLeaf='true' isAbstract='false' visibility='public_vis' isDerived='false'>
           <Model:Namespace.contents>
-            <Model:AssociationEnd xmi.id='a607-A_relationdef_relationparam2-1' name='relationdef' annotation='' isNavigable='true' aggregation='none' isChangeable='true' type='a556-relationdefinition'>
+            <Model:AssociationEnd xmi.id='a607-A_relationparam_relationconstrainparam-1' name='relationparam' annotation='' isNavigable='true' aggregation='none' isChangeable='true' type='a556-relationparameter'>
               <Model:AssociationEnd.multiplicity>
                 <XMI.field>0</XMI.field> <!-- lower -->
                 <XMI.field>1</XMI.field> <!-- upper -->
@@ -4130,16 +4189,17 @@
                 <XMI.field>false</XMI.field> <!-- is_unique -->
               </Model:AssociationEnd.multiplicity>
             </Model:AssociationEnd>
-            <Model:AssociationEnd xmi.id='a607-A_relationdef_relationparam2-2' name='relationparam' annotation='' isNavigable='true' aggregation='none' isChangeable='true' type='a556-relationparameter'>
+            <Model:AssociationEnd xmi.id='a607-A_relationparam_relationconstrainparam-2' name='relationconstrainparam' annotation='' isNavigable='true' aggregation='none' isChangeable='true' type='a556-relationconstrainparameter'>
               <Model:AssociationEnd.multiplicity>
                 <XMI.field>0</XMI.field> <!-- lower -->
-                <XMI.field>1</XMI.field> <!-- upper -->
+                <XMI.field>-1</XMI.field> <!-- upper -->
                 <XMI.field>false</XMI.field> <!-- is_ordered -->
-                <XMI.field>false</XMI.field> <!-- is_unique -->
+                <XMI.field>true</XMI.field> <!-- is_unique -->
               </Model:AssociationEnd.multiplicity>
             </Model:AssociationEnd>
           </Model:Namespace.contents>
         </Model:Association>
+        
         <Model:Association xmi.id='a607-A_event_template_event_template' name='A_event_template_event_template' annotation='' isRoot='true' isLeaf='true' isAbstract='false' visibility='public_vis' isDerived='false'>
           <Model:Namespace.contents>
             <Model:AssociationEnd xmi.id='a608-A_event_template_event_template' name='children' annotation='' isNavigable='true' aggregation='shared' isChangeable='true' type='a522-EventTemplate'>
