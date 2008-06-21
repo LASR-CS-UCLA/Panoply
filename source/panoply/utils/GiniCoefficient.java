@@ -103,5 +103,13 @@ public class GiniCoefficient {
 			System.out.print((Double) dArray[i] + " ");
 		System.out.println();
 	}
+	public ArrayList<Double> getContent() {
+		Object dArray[] = vallist.toArray();
+		ArrayList<Double> arrayList = new ArrayList<Double>();
+		for(int i = 0; i < dArray.length; i++) {
+			arrayList.add((Double)dArray[i]);
+		}
+		return arrayList;
 	}
+}
 
