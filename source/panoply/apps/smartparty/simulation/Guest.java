@@ -27,23 +27,19 @@ public class Guest  {
 	int numsongs;
 	double totalRating = 0;
 	double lastRating = 0;
-	boolean changedRoomLastRound = false;
 	boolean hasVCS = false;
 	VoteCoordinator vcs = null;
-	GuestPool pool;
-	
-	MediaHistory history = null;
 	
 	int currpref = 0;
-	SortedVector<SimRatedContent> prefVector = new SortedVector<SimRatedContent>();
+	SortedVector<RatedContent> prefVector = new SortedVector<RatedContent>();
 	SortedVector<RatedContent> prefArtistVector = new SortedVector<RatedContent>();
-	Hashtable<String,SimRatedContent> prefHash = new Hashtable<String,SimRatedContent>();
+	Hashtable<String,RatedContent> prefHash = new Hashtable<String,RatedContent>();
 	
-	SortedVector<SimRatedContent> proxyPrefVector = new SortedVector<SimRatedContent>();
+	SortedVector<RatedContent> proxyPrefVector = new SortedVector<RatedContent>();
 	SortedVector<RatedContent> proxyArtistVector = new SortedVector<RatedContent>();
 	Hashtable<String,RatedContent> prefArtistHash = new Hashtable<String,RatedContent>();
 	
-	int currentRoom;
+	Room currentRoom;
 	boolean isActive = true;
 	public double sleepRate = 0.0;
 	public int sleepRounds = 0;
@@ -53,18 +49,23 @@ public class Guest  {
 	public static double maxmin = 1024;
 	Vector<Guest> proxied = new Vector<Guest>();
 	public int messageCount = 0;
-	public int numRoomChanges = 0;
 	Vector<Double> satHistory;
-	public Guest(int id, int numSongs, GuestPool p) {
+	public Guest(int id, int numSongs) {
 		this.id = id;
 		this.numsongs = numSongs;
 		//sleepRound = rng.nextInt();
 		songs = new Vector<MediaMetaData>();
 		totalRating = 0;
 		satHistory = new Vector<Double>();
-		currentRoom = 0;
-		history = new MediaHistory(this); 
-		pool = p;
+		
+	}
+	
+	public int getID() {
+		return id;
+	}
+	
+	public void setID(int id) {
+		this.id = id;
 	}
 
 	public int hashCode() {
@@ -73,7 +74,7 @@ public class Guest  {
 	public void processMedia(MediaPool pool) {
 		MediaMetaData mmd;
 		for(int i = 0; i<prefVector.size(); i++) {
-			SimRatedContent song = prefVector.elementAt(i);
+			RatedContent song = prefVector.elementAt(i);
 			mmd = new MediaMetaData(song.getName(),"","","","","");
 			
 			if(!pool.mediaMetaData.contains(mmd)) {
@@ -87,11 +88,11 @@ public class Guest  {
 	}
 	
 	public void cleanPrefs(MediaPool pool) {
-		SortedVector<SimRatedContent> newPrefVector = new SortedVector<SimRatedContent>();
+		SortedVector<RatedContent> newPrefVector = new SortedVector<RatedContent>();
 		Enumeration elems = prefVector.elements();
 		MediaMetaData mmd;
 		for(int i = 0; i<prefVector.size(); i++) {
-			SimRatedContent song = prefVector.elementAt(i);
+			RatedContent song = prefVector.elementAt(i);
 			mmd = new MediaMetaData(song.getName(),"","","","","");
 			if(pool.mediaCount.get(mmd)!=null) newPrefVector.add(song);
 		}
@@ -111,8 +112,8 @@ public class Guest  {
 			numsongs = prefVector.size()/2;
 		
 		for(int i = 0; i<numsongs; i++) {
-			//SimRatedContent song = prefVector.elementAt(rng.nextInt(prefVector.size()));
-			SimRatedContent song = prefVector.elementAt(i);
+			//RatedContent song = prefVector.elementAt(rng.nextInt(prefVector.size()));
+			RatedContent song = prefVector.elementAt(i);
 			//System.err.println(song);
 			mmd = new MediaMetaData(song.getName(),"","","","","");
 			while(songs.contains(mmd)) {
@@ -128,19 +129,19 @@ public class Guest  {
 	
 	//do we have at least one unplayed song by the specified artist?
 	public boolean hasUnplayedSong(String artist) {
-		for(SimRatedContent rc : prefVector) {
-			if(rc.getName().startsWith(artist) && !rc.hasBeenHeard()) return true;
+		for(RatedContent rc : prefVector) {
+			if(rc.getName().startsWith(artist) && rc.getDecay()==0.0) return true;
 		}
 		return false;
 	}
 	
-	public SimRatedContent getRatedContent(MediaMetaData mmd) {
+	public RatedContent getRatedContent(MediaMetaData mmd) {
 		
-		SimRatedContent rc = prefHash.get(mmd.getFilename());
+		RatedContent rc = prefHash.get(mmd.getFilename());
 		//if(rc!=null) System.out.println("Got exact hit from song hash");
 		return rc;
 		/*
-		for(SimRatedContent rc : prefVector) {
+		for(RatedContent rc : prefVector) {
 			if(rc.getName().equals(mmd.getFilename()))
 				return rc;
 		}
@@ -149,14 +150,14 @@ public class Guest  {
 	}
 	
 	public double getRating(String song) {
-		SimRatedContent rc = prefHash.get(song);
+		RatedContent rc = prefHash.get(song);
 		if(rc!=null) {
 			//System.out.println("returning exact song rating");
 			return rc.getRating();
 		}
 		else return 0;
 /*
-		for(SimRatedContent rc : prefVector) {
+		for(RatedContent rc : prefVector) {
 			if(rc.getName().equals(song))
 				return rc.getRating();
 		}
@@ -167,7 +168,7 @@ public class Guest  {
 		
 		int maxlim = SmartPartySimulation.PROXYCAP < prefVector.size() ? SmartPartySimulation.PROXYCAP : prefVector.size();
 		for(int i = 0;i<maxlim;i++) {
-			SimRatedContent rc = prefVector.elementAt(i);
+			RatedContent rc = prefVector.elementAt(i);
 			if(rc.getName().equals(song))
 				return rc.getRating();
 		}
@@ -183,7 +184,7 @@ public class Guest  {
 		}*/
 		return rc;
 		/*
-		for(SimRatedContent rc : prefArtistVector) {
+		for(RatedContent rc : prefArtistVector) {
 			String fname = mmd.getFilename();
 			if(rc.getName().equals(fname.substring(0,fname.indexOf('^')).trim()))
 				return rc;
@@ -218,15 +219,10 @@ public class Guest  {
 		}
 		return 0;
 	}
-	
-	public int getCurrentRoom() {
-		return currentRoom;
-	}
-	
 	public void assignPrefs(GuestProfile profile) {
-		prefVector = new SortedVector<SimRatedContent>();
-		for(SimRatedContent rc : profile.sortedContentVec) {
-			rc.resetHasBeenHeard();
+		prefVector = new SortedVector<RatedContent>();
+		for(RatedContent rc : profile.sortedContentVec) {
+			rc.resetDecay();
 			prefVector.add(rc);
 		}
 	
@@ -255,7 +251,7 @@ public class Guest  {
 		Enumeration<MediaMetaData> songs = mediaprov.getSongs();
 		while(songs.hasMoreElements()) {
 			MediaMetaData item = songs.nextElement();
-			SimRatedContent rc = new SimRatedContent(item.getFilename(),rng.nextInt(5)+1);
+			RatedContent rc = new RatedContent(item.getFilename(),rng.nextInt(5)+1);
 			//System.out.println("Guest " + id + " rates " + rc);
 			prefVector.add(rc);
 		}
@@ -276,18 +272,16 @@ public class Guest  {
 		messageCount++;
 	}
 	
-	public int heardSong(Vector<MediaMetaData> songs) {
+	public int heardSong(MediaMetaData song) {
 		
 		incrementMessageCount();
 		
-		if(songs == null || songs.size() == 0) {
+		if(song == null) {
 			lastRating = 0;
-			/*
 			//update prefs for all other songs
-			for(SimRatedContent rc : prefVector) {
+			for(RatedContent rc : prefVector) {
 				rc.updateDecay(PREFDECAYRATE);
 			}
-			*/
 			prefVector.reSort();
 			if(isActive) stayAwakeForSong(); //if we're active, discharge power
 			return 0;
@@ -296,28 +290,27 @@ public class Guest  {
 		//song isn't null, so record rating
 		
 		//update prefs for this song
-		SimRatedContent rce = getRatedContent(songs.elementAt(currentRoom));
+		RatedContent rce = getRatedContent(song);
 		double rating;
 		if(rce==null) {  
-			RatedContent rca = null;
 			if(SmartPartySimulation.USEARTISTINFO == true)
-				rca = getArtistRating(songs.elementAt(currentRoom));
-			if(rca!=null) { //we rated this artist, record the rating
-				 rating = rca.getPureRating();
-				System.out.println("Guest " + id + " in room " + currentRoom + " received sat of " + rating);
+				rce = getArtistRating(song);
+			if(rce!=null) { //we rated this artist, record the rating
+				 rating = rce.getPureRating();
+				System.out.println("Guest " + id + " received sat of " + rating);
 				totalRating += rating;// > 0 ? 1 : (rating == 0 ? 0 : -1);*/
 				lastRating = rating;
 				//totalRating += rating > 0 ? 1 : 0;
 				//create entry for this song so we can decay it properly
-					SimRatedContent rc = new SimRatedContent(songs.elementAt(currentRoom).getFilename(),rating);
-					rc.heardSong();
+					RatedContent rc = new RatedContent(song.getFilename(),rating);
+					rc.setDecay(Math.pow(GuestProfile.RATINGBASE,5)+PREFDECAYRATE);
 					prefVector.add(rc);
 			} else {
 				rating = 0;
 				lastRating = 0;
-				System.out.println("Guest " + id + " in room " + currentRoom + " received sat of " + 0);
-				SimRatedContent rc = new SimRatedContent(songs.elementAt(currentRoom).getFilename(),0);
-				rc.heardSong();
+				System.out.println("Guest " + id + " received sat of " + 0);
+				RatedContent rc = new RatedContent(song.getFilename(),0);
+				rc.setDecay(Math.pow(GuestProfile.RATINGBASE,5)+PREFDECAYRATE);
 				prefVector.add(rc);
 			}
 			//System.err.println("Guest has artist rating " + rce);
@@ -325,64 +318,27 @@ public class Guest  {
 		}
 		else {
 			rating = rce.getRating();
-			System.out.println("Guest " + id + " in room " + currentRoom + " received sat of " + rating);
-			if (rce.hasBeenHeard()) {
-				System.out.println("Guest " + id + " in room " + currentRoom + " has heard this song " + (rce.getNumTimesHeard() + 1) + " times.");
-			}
+			System.out.println("Guest " + id + " received sat of " + rating);
 			totalRating += rating;// > 0 ? 1 : (rating == 0 ? 0 : -1);
 			lastRating = rating;
 			//totalRating += rating > 0 ? 1 : 0;
-			rce.heardSong();
+			rce.setDecay(Math.pow(GuestProfile.RATINGBASE,5)+PREFDECAYRATE);
 			//rce.setDecay(Math.pow(GuestProfile.RATINGBASE,5)+Math.abs(rce.getRating()));
 		}
 		
 		if(SmartPartySimulation.USEARTISTINFO == true) {
-			RatedContent rca = getArtistRating(songs.elementAt(currentRoom));
+			RatedContent rca = getArtistRating(song);
 			if(rca!=null)
 				rca.setDecay(0.1);
 		}
 		
-		/*
+		
 		//update prefs for all other songs
-		for(SimRatedContent rc : prefVector) {
+		for(RatedContent rc : prefVector) {
 			rc.updateDecay(PREFDECAYRATE);
 		}
-		*/
-		prefVector.reSort();
 		
-		// begin history recording
-		// calculate and record satisfaction for all rooms
-		Vector<Double> roomSats = new Vector<Double>();
-		// record satisfaction for songs in all rooms in history for movement decisions.
-		for (int room = 0; room < SmartPartySimulation.NUMROOMS; room++){
-			MediaMetaData song = songs.elementAt(room);
-			if (song == null){
-				// no song played in this room
-				// -1 indicates no song played in MediaHistory
-				roomSats.add(-1.0);
-				continue;
-			}
-			
-			// try and pull satisfaction rating for this song
-			SimRatedContent rc = getRatedContent(song);
-			double satisfaction;	//value to be stored in MediaHistory for the song last played in this room.
-			
-			if (rc == null){
-				// song not found
-				RatedContent rca = null;
-				if(SmartPartySimulation.USEARTISTINFO == true)
-					// attempt to pull satisfaction rating based on artist.
-					rca = getArtistRating(song);
-				if (rca != null)
-					satisfaction = rca.getPureRating();
-				else satisfaction = 0;
-			}
-			else satisfaction = rc.getRating();	// we have a rating for this song.
-			
-			roomSats.add(satisfaction);
-		}
-		history.recordSatisfaction(roomSats, currentRoom);
-		// end history recording
+		prefVector.reSort();
 		
 		if(isActive) stayAwakeForSong(); //if we're active, discharge power
 		if(rating>0) 
@@ -394,11 +350,11 @@ public class Guest  {
 	public void skipSong(MediaMetaData song) {
 		incrementMessageCount();
 		//update prefs for this song
-		SimRatedContent rce = getRatedContent(song);
+		RatedContent rce = getRatedContent(song);
 		if(rce==null) {
 			//System.err.println("Guest " + id + " doesn't have entry for song " + song);
 		}
-		else rce.heardSong();
+		else rce.setDecay(Math.pow(GuestProfile.RATINGBASE,2)+PREFDECAYRATE);
 		
 		prefVector.reSort();		
 	}
@@ -455,33 +411,33 @@ public class Guest  {
 		return proxied;
 	}
 	
-	public SortedVector<SimRatedContent> getVotes(SortedVector<SimRatedContent> candidates) {
-		SortedVector<SimRatedContent> voteVector = new SortedVector<SimRatedContent>();
+	public SortedVector<RatedContent> getVotes(SortedVector<RatedContent> candidates) {
+		SortedVector<RatedContent> voteVector = new SortedVector<RatedContent>();
 		double totalVote = 0;
 		incrementMessageCount();
-		for(SimRatedContent rc : candidates) {
+		for(RatedContent rc : candidates) {
 			
 			double myVote = getRating(rc.getName());
 			if(SmartPartySimulation.USEARTISTINFO)
 				if(myVote==0) myVote = getArtistRating(rc.getName());
 			
 			if(myVote>0) {//Math.pow(GuestProfile.RATINGBASE,3)) {
-					voteVector.add(new SimRatedContent(rc.getName(),myVote));
+					voteVector.add(new RatedContent(rc.getName(),myVote));
 			} 
 			
 		}
 		if(voteVector.size()>1) {
 			if(oneSongDominates(voteVector)) {
-				SimRatedContent topPick = voteVector.elementAt(0);
-				voteVector = new SortedVector<SimRatedContent>();
+				RatedContent topPick = voteVector.elementAt(0);
+				voteVector = new SortedVector<RatedContent>();
 				voteVector.add(topPick);
 			}
 		}
-		for(SimRatedContent rc : voteVector) 
+		for(RatedContent rc : voteVector) 
 			totalVote +=rc.getRating();
 		
 		
-		for(SimRatedContent rc : voteVector) 
+		for(RatedContent rc : voteVector) 
 			rc.setRating(rc.getRating()*(10/totalVote));
 
 		
@@ -500,39 +456,39 @@ public class Guest  {
 		return voteVector;
 	}
 	
-	public SortedVector<SimRatedContent> getProxyVotes(SortedVector<SimRatedContent> candidates, 
-													SortedVector<SimRatedContent> guestVote) {
-		SortedVector<SimRatedContent> voteVector = new SortedVector<SimRatedContent>();
+	public SortedVector<RatedContent> getProxyVotes(SortedVector<RatedContent> candidates, 
+													SortedVector<RatedContent> guestVote) {
+		SortedVector<RatedContent> voteVector = new SortedVector<RatedContent>();
 		incrementMessageCount();
 		for(Guest g : proxied) {
-			SortedVector<SimRatedContent> proxyVote = new SortedVector<SimRatedContent>();
+			SortedVector<RatedContent> proxyVote = new SortedVector<RatedContent>();
 			double totalVote = 0;
-			for(SimRatedContent rc : candidates) {
+			for(RatedContent rc : candidates) {
 				double myVote = g.getProxyRating(rc.getName());
 				if(SmartPartySimulation.USEARTISTINFO)
 					if(myVote==0) myVote = g.getProxyArtistRating(rc.getName());
 				if(myVote>0) {//Math.pow(GuestProfile.RATINGBASE,3)) { 
 						System.out.println("Proxy "+ SmartPartySimulation.DYNAMISM +" for " + g.id + " vote: " + rc);
-						proxyVote.add(new SimRatedContent(rc.getName(),myVote));
+						proxyVote.add(new RatedContent(rc.getName(),myVote));
 				} 
 				
 			}
 			
 			/*
 			if(proxyVote.size() == 0) { //no votes, so vote for anything that is >=0
-				for(SimRatedContent rc : candidates) {
+				for(RatedContent rc : candidates) {
 					double myVote = g.getProxyRating(rc.getName());
 					if(SmartPartySimulation.USEARTISTINFO)
 						if(myVote>=0)
-							proxyVote.add(new SimRatedContent(rc.getName(),1));
+							proxyVote.add(new RatedContent(rc.getName(),1));
 					} 
 					
 				}
 			*/
 			
-			for(SimRatedContent rc : proxyVote) 
+			for(RatedContent rc : proxyVote) 
 				totalVote +=rc.getRating();
-			for(SimRatedContent rc : proxyVote) { 
+			for(RatedContent rc : proxyVote) { 
 				rc.setRating(rc.getRating()*(10/totalVote));
 				voteVector.add(rc);
 			}
@@ -541,9 +497,9 @@ public class Guest  {
 		return voteVector;
 	}
 
-	public boolean oneSongDominates(SortedVector<SimRatedContent> votes) {
+	public boolean oneSongDominates(SortedVector<RatedContent> votes) {
 		if(votes.size()<2) return true;
-		SimRatedContent rc = votes.elementAt(0);
+		RatedContent rc = votes.elementAt(0);
 		double restOfRatings=0;
 		for(int i=1;i<votes.size();i++) {
 			restOfRatings+=votes.elementAt(i).getRating();
@@ -623,10 +579,6 @@ public class Guest  {
 		return thresholds.elementAt(0);
 	}
 	
-	public int getNumRoomChanges(){
-		return numRoomChanges;
-	}
-	
 	public void improveVCSGoals() {
 		boolean loopedonce = false;
 		if(hasVCS()) {
@@ -692,220 +644,7 @@ public class Guest  {
 		}
 	}
 	
-	/*
-	 * this function chooses the room for the guest to be in next round
-	 * 
-	 * it delegates its function to a mobility model specific function
-	 * based on the value of SmartPartySimulation.MOBILITYMODEL
-	 * 
-	 * it takes no argument (since guest has all the data to decide its next move)
-	 * and returns the room the guest will be in for the next round.
-	 */
-	public int nextRoom(){
-		int nextRoom;
-		
-		switch(SmartPartySimulation.MOBILITYMODEL){
-			case SmartPartySimulation.RANDOM: nextRoom = nextRoomRandom(); break;
-			case SmartPartySimulation.NOMOVE: nextRoom = currentRoom; break;
-			case SmartPartySimulation.THRESHOLDRANDOM: nextRoom = nextRoomThresholdRandom(); break;
-			case SmartPartySimulation.THRESHOLDLEASTCROWDED: nextRoom = nextRoomThresholdLeastCrowded(); break;
-			case SmartPartySimulation.THRESHOLDHIGHESTSAT: nextRoom = nextRoomThresholdHighestSat(false); break;
-			case SmartPartySimulation.THRESHOLDHIGHESTSATCOMMIT: nextRoom = nextRoomThresholdHighestSat(true); break;
-			case SmartPartySimulation.THRESHOLDRANDOMPOPWEIGHTED: nextRoom = nextRoomRandomPopWeighted(); break;
-			default: nextRoom = currentRoom; break;
-		}
-		
-		if (currentRoom != nextRoom){
-			// clear history of heard songs
-			history.guestChangedRooms();
-			
-			// update number of room changes for this guest.
-			numRoomChanges++;
-			
-			// set flag that guest changed rooms.
-			changedRoomLastRound = true;
-		}
-		else {
-			changedRoomLastRound = false;
-		}
-	
-		//move to next room;
-		currentRoom = nextRoom;		
-		
-		//report the movement, in case caller is interested.
-		return nextRoom;
-	}
-	
-	int nextRoomRandom(){
-		// pick a room randomly...
-		return rng.nextInt(SmartPartySimulation.NUMROOMS);
-	}
-	
-	int nextRoomThresholdRandom() {
-		// decide movement based on if our average satisfaction with
-		// this room has dropped below a certain threshold
-		// threshold used is SmartPartySimulation.SATTHRESHOLD
-		// number of songs to average is SmartPartySimulation.MEDIAHISTORYLENGTH
-		
-		// if below threshold, pick new room from all rooms at random (including current room).
-		
-		if (SmartPartySimulation.GIVEROOMACHANCE && history.numSongsHeardHere() < SmartPartySimulation.MEDIAHISTORYLENGTH[SmartPartySimulation.MOBILITYMODEL])
-			// we havent been in this room long enough to pass judgement
-			return currentRoom;
-		
-		if (history.averageSatisfactionInRoom(currentRoom) <= SmartPartySimulation.SATTHRESHOLD[SmartPartySimulation.MOBILITYMODEL]){
-			// average satisfaction is below SATTHRESHOLD, seek better room
-
-			// return random room
-			return rng.nextInt(SmartPartySimulation.NUMROOMS);
-		} else {
-			// we stay in current room. average satisfaction is above SATTHRESHOLD
-			return currentRoom;
-		}
-			
-		
-	}
-	int nextRoomThresholdLeastCrowded() {
-		// decide movement based on if our average satisfaction with
-		// this room has dropped below a certain threshold
-		// threshold used is SmartPartySimulation.SATTHRESHOLD
-		// number of songs to average is SmartPartySimulation.MEDIAHISTORYLENGTH
-		
-		if (SmartPartySimulation.GIVEROOMACHANCE && history.numSongsHeardHere() < SmartPartySimulation.MEDIAHISTORYLENGTH[SmartPartySimulation.MOBILITYMODEL])
-			// we havent been in this room long enough to pass judgement
-			return currentRoom;
-		
-		if (history.averageSatisfactionInRoom(currentRoom) < SmartPartySimulation.SATTHRESHOLD[SmartPartySimulation.MOBILITYMODEL]){
-			// average satisfaction is below SATTHRESHOLD, seek better room
-			
-			// find lowest population
-			int minPopulation = pool.roomPopulation[0];
-			for (int room = 0; room < SmartPartySimulation.NUMROOMS; room++)
-				if (pool.roomPopulation[room] < minPopulation)
-					minPopulation = pool.roomPopulation[room];
-			
-			// pick at random if rooms have equivalent lowest populations
-			Vector<Integer> rooms = new Vector<Integer>();
-			for (int room = 0; room < SmartPartySimulation.NUMROOMS; room++)
-				if (pool.roomPopulation[room] == minPopulation)
-					rooms.add(room);
-			
-			// return a random room amongst the rooms with minPopulation guests.
-			return rooms.elementAt(rng.nextInt(rooms.size()));
-			
-		} else {
-			// we stay in current room. average satisfaction is above SATTHRESHOLD
-			return currentRoom;
-		}
-	}
-	
-	int nextRoomThresholdHighestSat(boolean commit) {
-		// decide movement based on if our average satisfaction with
-		// this room has dropped below a certain threshold
-		// threshold used is SmartPartySimulation.SATTHRESHOLD
-		// number of songs to average is SmartPartySimulation.MEDIAHISTORYLENGTH
-		
-		if (SmartPartySimulation.GIVEROOMACHANCE && history.numSongsHeardHere() < SmartPartySimulation.MEDIAHISTORYLENGTH[SmartPartySimulation.MOBILITYMODEL])
-			// we havent been in this room long enough to pass judgement
-			return currentRoom;
-		
-		if (history.averageSatisfactionInRoom(currentRoom) < SmartPartySimulation.SATTHRESHOLD[SmartPartySimulation.MOBILITYMODEL])
-			// average satisfaction is below SATTHRESHOLD, seek better room
-			
-			// find highest satisfaction
-			if (commit) // we are committed to moving to a new room, even if current room is highest satisfaction
-				// passing current room tells the selection function to exclude the current room.
-				return history.highestAvgSatRoom(currentRoom);
-		
-			else return history.highestAvgSatRoom();	// "nextRoom" may be same as current room.
-		else
-			// we stay in current room. average satisfaction is above SATTHRESHOLD
-			return currentRoom;
-		
-	}
-	
-	int roomPopMinusMe(int room){
-		// returns population of a room minus the guest asking
-		// useful to know how many people you're voting "against"
-		// used for room populations in THRESHOLDRANDOMPOPWEIGHTED model
-		
-		if (room == currentRoom)
-			return pool.roomPopulation[room] - 1;
-		else
-			return pool.roomPopulation[room];
-	}
-	
-	int nextRoomRandomPopWeighted(){
-		// decide movement based on if our average satisfaction with
-		// this room has dropped below a certain threshold
-		// threshold used is SmartPartySimulation.SATTHRESHOLD
-		// number of songs to average is SmartPartySimulation.MEDIAHISTORYLENGTH
-		// room populations do not include this guest
-		// we want to know how many people we're voting against
-		// a room where we are alone means lots of our favorite songs are playing
-		//
-		// next room chosen at random
-		// however, more weight is given to rooms wtih lower population
-		// weight for room is (NUMGUESTS/roomPopulation[room])^1.7
-		// normalized to 1000
-		// add such that if roomScore[room-1] < x < roomScore[room], we choose room
-		// in other words, roomScore[room] holds the max number for choosing room
-		// then rng.nextInt(1000) chooses next room.
-		
-		if (SmartPartySimulation.GIVEROOMACHANCE && history.numSongsHeardHere() < SmartPartySimulation.MEDIAHISTORYLENGTH[SmartPartySimulation.MOBILITYMODEL])
-			// we havent been in this room long enough to pass judgement
-			return currentRoom;
-		
-		if (history.averageSatisfactionInRoom(currentRoom) < SmartPartySimulation.SATTHRESHOLD[SmartPartySimulation.MOBILITYMODEL]){
-			// average satisfaction is below SATTHRESHOLD, seek better room
-			
-			//check for empty rooms, if any exist, choose randomly between them
-			//if we are alone in a room, it is considered empty 
-			Vector<Integer> emptyRooms = new Vector<Integer>();
-			for (int room = 0; room < SmartPartySimulation.NUMROOMS; room++)
-				if (roomPopMinusMe(room) == 0)
-					emptyRooms.add(room);
-			
-			if (emptyRooms.size() != 0)
-				return (emptyRooms.elementAt(rng.nextInt(emptyRooms.size())));
-			
-			// this stores the weights for each room
-			double roomScore[] = new double[SmartPartySimulation.NUMROOMS];
-			
-			// calculate raw room scores
-			for (int room = 0; room < SmartPartySimulation.NUMROOMS; room++)
-				// roomScore[room] = (NUMGUESTS - 1 / roomPopMinusMe)^2
-				roomScore[room] = Math.pow((SmartPartySimulation.NUMGUESTS - 1) / roomPopMinusMe(room), 1.7);
-			
-			// normalize scores to 1000
-			double sum = 0;
-			for (int room = 0; room < SmartPartySimulation.NUMROOMS; room++)
-				sum += roomScore[room];
-			
-			for (int room = 0; room < SmartPartySimulation.NUMROOMS; room++)
-				roomScore[room] = (roomScore[room] * 1000 / sum);
-			
-			// now,  add such that if roomScore[room-1] < x < roomScore[room], we choose room
-			for (int room = 1; room < SmartPartySimulation.NUMROOMS; room++)
-				roomScore[room] += roomScore[room-1];
-				
-			// pick a number
-			int x = rng.nextInt(1000);
-			
-			int nextRoom = 0;
-			// see where this number fell, choose a room based on weights
-			while (x > roomScore[nextRoom] && nextRoom + 1 < SmartPartySimulation.NUMROOMS) nextRoom++;
-			
-			return nextRoom;
-						
-		} else {
-			// we stay in current room. average satisfaction is above SATTHRESHOLD
-			return currentRoom;
-		}
-	}
 }
-
-
 
 /*
 public void updateOverlap(Guest[] guests) {
