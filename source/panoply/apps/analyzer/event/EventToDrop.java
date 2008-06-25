@@ -36,24 +36,29 @@ public class EventToDrop implements Serializable{
 		for (int i=0; i<maskDataComponent.getSubComponentCount(); i++){
 			DataComponent subcomp = maskDataComponent.getSubComponent(i);
 			if (subcomp.getRawValue()==null) continue;
-			if (subcomp.getComponentType()==AnalyzerEvent.UI_ID_ANA_EVT_TYPE){
+			if (AnalyzerEvent.UI_ID_ANA_EVT_TYPE.getName().equals(subcomp.getName())){
 				AnalyzerEventType eventtype = PanoplyAnalyzerEventTypes.getPanoplyAnalyzerEventType(evt);
 				if (eventtype==null) return false;
 				if (!subcomp.getRawValue().equals(eventtype.toString())) return false;
-			} else if (subcomp.getComponentType()==AnalyzerEvent.UI_ID_SENDER){
+			} else if (AnalyzerEvent.UI_ID_SENDER.getName().equals(subcomp.getName())){
+				/*
 				DataComponent sendertypecomp = subcomp.findFirstSubComponent(AnalyzerObjectHelper.UI_ID_ANA_OBJ_TYPE);
 				if (sendertypecomp!=null){
 					AnalyzerObjectType anaobjtyp = sender.getAnalyzerObjectType();
 					if (anaobjtyp==null) return false;
 					if (!anaobjtyp.toString().equals(sendertypecomp.getRawValue())) return false;
-				}
-			} else if (subcomp.getComponentType()==AnalyzerEvent.UI_ID_RECEIVER){
+				}*/
+				return false;
+			} else if (AnalyzerEvent.UI_ID_RECEIVER.getName().equals(subcomp.getName())){
+				/*
 				DataComponent receivertypecomp = subcomp.findFirstSubComponent(AnalyzerObjectHelper.UI_ID_ANA_OBJ_TYPE);
 				if (receivertypecomp!=null){
 					AnalyzerObjectType anaobjtyp = receiver.getAnalyzerObjectType();
 					if (anaobjtyp==null) return false;
 					if (!anaobjtyp.toString().equals(receivertypecomp.getRawValue())) return false;
 				}
+				*/
+				return false;
 			}
 		}
 		return true;
