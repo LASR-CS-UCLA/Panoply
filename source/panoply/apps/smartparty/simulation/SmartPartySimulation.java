@@ -20,8 +20,8 @@ public class SmartPartySimulation implements Runnable {
 	static int SONGLENGTH = 3;
 	static int PARTYLENGTH = 30; // number of songs in a party
 	static double DYNAMISM = 0;
-	static Integer ITERATIONS = 150;	//original value for simulating.
-	//static Integer ITERATIONS = 3;	//temporary for testing after modifications.
+	//static Integer ITERATIONS = 150;	//original value for simulating.
+	static Integer ITERATIONS = 15;	//temporary for testing after modifications.
 	static double DYNINCR = 0.05;
 	static double DIBEGIN = 0.0;
 	static double MAXDI = 0.05;
@@ -66,7 +66,7 @@ public class SmartPartySimulation implements Runnable {
 	// not final in case they need to be overridden from command line later on
 	// i.e. if new mobility models are added and need to be tested with a range of values.
 	
-	static int MEDIAHISTORYLENGTH[] = {0,0,4,4,2,2,5}; // values for each mobility model.
+	static int MEDIAHISTORYLENGTH[] = {1,1,4,4,2,2,5}; // values for each mobility model.
 	static double SATTHRESHOLD[] = {0,0,1,1,2.25,2.25,0.5}; // values for each mobility model
 	
 	static final boolean GIVEROOMACHANCE = false; 
@@ -664,7 +664,7 @@ public class SmartPartySimulation implements Runnable {
 					sumw.write(NUMROOMS.toString());
 					sumw.write(',');
 					sumw.write(voteType + ',' + mobilityModelType + ','
-							+ SATTHRESHOLD + ',' + MEDIAHISTORYLENGTH + ','
+							+ SATTHRESHOLD[MOBILITYMODEL] + ',' + MEDIAHISTORYLENGTH[MOBILITYMODEL] + ','
 							+ rresults[i].elementAt(c) + ',' 
 							+ rresultssd[i].elementAt(c) + ','
 							+ rmresults[i].elementAt(c) + ',' 
