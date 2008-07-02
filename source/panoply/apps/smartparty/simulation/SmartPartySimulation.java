@@ -6,6 +6,7 @@ import java.io.FileWriter;
 import java.util.Hashtable;
 import java.util.Random;
 import java.util.Vector;
+import java.util.Date;
 import panoply.apps.smartparty.MediaMetaData;
 import panoply.utils.GiniCoefficient;
 import panoply.utils.SortedVector;
@@ -369,8 +370,29 @@ public class SmartPartySimulation implements Runnable {
 					roomPopStats[room] = new Statistics();
 				
 				System.err.print(DYNAMISM + ":");
+				Date startDate = new Date();
+				
 				for (int j = 0; j < ITERATIONS; j++) {
 					System.err.print("Iter: " + j + "\n");
+					
+					// estimate remaining time left in simulation
+					if (j > 0){
+						Date currentDate = new Date();
+						
+						long msecsElapsed = currentDate.getTime() - startDate.getTime();
+						long msecsPerIteration = msecsElapsed / j;
+						int iterationsLeft = ITERATIONS - j;
+						long msecsRemaining = iterationsLeft * msecsPerIteration;
+						
+						long secsRemaining = msecsRemaining / 1000;
+						long secs = secsRemaining % 60;
+						long minsRemaining = secsRemaining / 60;
+						long mins = minsRemaining % 60;
+						long hrs = minsRemaining / 60;
+						
+						System.err.println("Time remaining: " + hrs + "hours, " + mins + " minutes, " + secs + " seconds");
+					}
+					
 					while (!initialize()) {
 						// System.out.println("initialization failed ");
 					}

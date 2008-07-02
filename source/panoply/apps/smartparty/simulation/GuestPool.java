@@ -1543,7 +1543,7 @@ public class GuestPool implements Runnable {
 											guests[i].incrementMessageCount();
 										} else 
 										if(guests[i].hasVCS() && attract>guests[i].getAttract()) {
-											System.err.println("Guest " + i + " changing affiliation to VCS" + vcsnum);
+											System.out.println("Guest " + i + " changing affiliation to VCS" + vcsnum);
 											
 											vcs.elementAt(room).elementAt(vcsnum).coordinator.incrementMessageCount();
 											guests[i].incrementMessageCount();
@@ -1553,7 +1553,7 @@ public class GuestPool implements Runnable {
 										// otherwise, create own VCS
 										System.out.println("Current Attract: " + guests[i].getAttract() + ", attract thresh: " +attractThresh);
 										if(guests[i].getAttract() <attractThresh) {
-											System.err.println("Guest " + i + " creating new VCS, old attract is " + guests[i].getAttract());
+											System.out.println("Guest " + i + " creating new VCS, old attract is " + guests[i].getAttract());
 											VoteCoordinator vc = new VoteCoordinator(guests[i], this);
 											vcs.elementAt(room).add(vc);
 										}
@@ -1688,7 +1688,7 @@ public class GuestPool implements Runnable {
 			gp.printOverlap();
 			gp.mediaFrequency();
 			//gp.printMediaFreqs();
-			System.err.print(".");
+			System.out.print(".");
 			
 		}
 		gp.printMediaFreqs();
