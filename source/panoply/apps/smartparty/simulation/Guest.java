@@ -903,7 +903,17 @@ public class Guest  {
 			return currentRoom;
 		}
 	}
+	
+	public int getID() {
+		return id;
+	}
+
+	public void setID(int id) {
+		this.id = id;
+	}
 }
+
+
 
 
 

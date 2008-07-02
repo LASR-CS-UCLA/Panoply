@@ -20,8 +20,8 @@ public class SmartPartySimulation implements Runnable {
 	static int SONGLENGTH = 3;
 	static int PARTYLENGTH = 30; // number of songs in a party
 	static double DYNAMISM = 0;
-	static Integer ITERATIONS = 150;	//original value for simulating.
-	//static Integer ITERATIONS = 15;	//temporary for testing after modifications.
+	//static Integer ITERATIONS = 150;	//original value for simulating.
+	static Integer ITERATIONS = 15;	//temporary for testing after modifications.
 	static double DYNINCR = 0.05;
 	static double DIBEGIN = 0.0;
 	static double MAXDI = 0.05;
@@ -35,6 +35,9 @@ public class SmartPartySimulation implements Runnable {
 	static int MAXHYBRID = 3;
 	static int TIERVOTE = 4;
 	static int ROUNDROBIN = 5;
+	static int LOCALVOTE = 6;
+	static int GOALBASED = 7;
+	static int GROUPCOALESCE = 8;
 	
 	static int PARTYMODE = VOTE;
 	
@@ -638,6 +641,9 @@ public class SmartPartySimulation implements Runnable {
 					else if (PARTYMODE == MAXSAT) voteType = "Maxsat";
 					else if (PARTYMODE == MAXFAIR) voteType = "Maxfair";
 					else if (PARTYMODE == MAXHYBRID) voteType = "Maxhybrid";
+					else if (PARTYMODE == LOCALVOTE) voteType = "Localvote";
+					else if (PARTYMODE == GOALBASED) voteType = "GoalBased";
+					else if (PARTYMODE == GROUPCOALESCE) voteType = "GroupCoalesce";
 					else voteType = "";
 					
 					// compute string to print for mobility model in use
@@ -754,6 +760,18 @@ public class SmartPartySimulation implements Runnable {
 			else if (args[1].equals("rr")) {
 				SmartPartySimulation.COORDINATEVOTE = false;
 				SmartPartySimulation.PARTYMODE = SmartPartySimulation.ROUNDROBIN;
+			}
+			else if (args[1].equals("localvote")){
+				SmartPartySimulation.COORDINATEVOTE = true;
+				SmartPartySimulation.PARTYMODE = SmartPartySimulation.LOCALVOTE;
+			}
+			else if (args[1].equals("goalbased")){
+				SmartPartySimulation.COORDINATEVOTE = true;
+				SmartPartySimulation.PARTYMODE = SmartPartySimulation.GOALBASED;
+			}
+			else if (args[1].equals("groupcoalesce")){
+				SmartPartySimulation.COORDINATEVOTE = true;
+				SmartPartySimulation.PARTYMODE = SmartPartySimulation.GROUPCOALESCE;
 			}
 			// System.err.println("|"+args[1]+"|");
 			//if (!SmartPartySimulation.COORDINATEVOTE)

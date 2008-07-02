@@ -658,6 +658,306 @@ public class GuestPool implements Runnable {
 		}
 	}
 	
+	// This algorithm is run when PARTYMODE static variable in SmartPartySimulation is
+	// equal to LOCALVOTE
+	// The algorithm localizes the voting to each group and then picks the song that has
+	// the highest total rating
+	public void updateCommunalPrefsVoteLocal(int numVotes) {
+		initializeCommunalPrefs();
+		
+		for (int room = 0; room < SmartPartySimulation.NUMROOMS; room++){
+			
+			if (roomPopulation[room] == 0) continue; // don't take a vote if no one is in the room.
+			SortedVector<SimRatedContent> candidates = new SortedVector<SimRatedContent>();
+			Hashtable<SimRatedContent,Integer> ratings = new Hashtable<SimRatedContent,Integer>(); 	
+			if(SmartPartySimulation.COORDINATEVOTE!=true) {
+				System.err.println("COORDINATEVOTE is not set!");
+				System.exit(1);
+			}
+			
+			for(VoteCoordinator vc : vcs.elementAt(room)) {
+				candidates = new SortedVector<SimRatedContent>();
+				locMessageCount++;
+				SortedVector<SimRatedContent> c = vc.getTierCandidates(numVotes);
+				locMessageCount++;
+				for(SimRatedContent rc : c)
+					candidates.add(rc);
+				SortedVector<SimRatedContent> r = vc.getTierVotes(candidates,numVotes);
+				for(SimRatedContent rc : r)
+					ratings.put(rc,(int)rc.getRating());
+			}
+			
+			for(SimRatedContent rc : ratings.keySet()) {
+				MediaMetaData mmd = pool.getContentDescriptor(rc.getName());
+				SortedVector<SimRatedContent> roomPrefs = communalPrefs.elementAt(room);
+				roomPrefs.add(new SimRatedContent(mmd.getFilename(),ratings.get(rc)));
+				communalPrefs.setElementAt(roomPrefs, room);
+			}
+		}
+	}
+	// This algorithm is run when PARTYMODE static variable in SmartPartySimulation is
+	// equal to GOALBASED
+	// the algorithm lets each group choose a favorite artist. Then it goes through the
+	// preference lists of the guests in each group finding the first song from the group's
+	// favorite artist. The song that gets the most hits is chosen for that group. Ties are
+	// broken by choosing the song that has the highest total rating. 
+	public void updateCommunalPrefsGoalBased() {
+		
+		for (int room = 0; room < SmartPartySimulation.NUMROOMS; room++){
+			SortedVector<SimRatedContent> roomPrefs = communalPrefs.elementAt(room);
+			
+			if (roomPopulation[room] == 0) continue; // don't take a vote if no one is in the room.
+			
+			if (roomPrefs != null && roomPrefs.size() >= 1) {
+				roomPrefs.remove(0);
+				if (roomPrefs.size() >= 1) {
+					continue;
+				}
+			}
+			
+			roomPrefs = new SortedVector<SimRatedContent>();
+			if(SmartPartySimulation.COORDINATEVOTE!=true) {
+				System.err.println("COORDINATEVOTE is not set!");
+				System.exit(1);
+			}
+			boolean[] negativeRatingExists = new boolean[vcs.elementAt(room).size()];
+			for (int j = 0; j < negativeRatingExists.length; j++) 
+				negativeRatingExists[j] = true;
+			int i = 0;
+			Hashtable<SimRatedContent,Integer> numOfFavoriteArtistSongRatings = null;
+			Hashtable<SimRatedContent,Double> favoriteSongsTotalRatings = null;
+			Vector<Double> giniCoefficients = new Vector<Double>();
+			GiniCoefficient gc = null;
+			for(VoteCoordinator vc : vcs.elementAt(room)) {
+				locMessageCount++;
+				while (negativeRatingExists[i]) {
+					negativeRatingExists[i] = false;
+					gc = new GiniCoefficient();
+					numOfFavoriteArtistSongRatings = new Hashtable<SimRatedContent,Integer>();
+					favoriteSongsTotalRatings = new Hashtable<SimRatedContent,Double>();
+					RatedContent favoriteArtist = getFavoriteArtist(vc);
+					for (Guest g : vc.guests) {
+						if (!negativeRatingExists[i] && g.isActive()) {
+							if(g != vc) {
+								vc.incrementMessageCount();
+								g.incrementMessageCount();
+							}
+							for (SimRatedContent rc : g.prefVector) {
+								if (rc.getName().contains(favoriteArtist.getName())) {
+									Integer numOfRating = numOfFavoriteArtistSongRatings.get(rc);
+									Double totalRating = favoriteSongsTotalRatings.get(rc);
+									double instantRating = rc.getRating();
+									if (instantRating < 0.0 && g.getArtistRating(rc.getName()) >= 0.0) {
+										negativeRatingExists[i] = true;
+										for (Guest guest : guests) {
+											if (guest.isActive()) {
+												guest.incrementMessageCount();
+												String name = rc.getName();
+												for (RatedContent artist : guest.prefArtistVector) {
+													if (artist.getName().equalsIgnoreCase(name.substring(0,name.indexOf("^")))) {
+														int index = guest.prefArtistVector.indexOf(artist);
+														artist.setDecay(Math.pow(GuestProfile.RATINGBASE,4)+1.0);
+														break;
+													}
+												}
+											}
+										}
+										break;
+									}
+									if (numOfRating == null) {
+										numOfFavoriteArtistSongRatings.put(rc,1);
+										favoriteSongsTotalRatings.put(rc,instantRating);
+									} else {
+										numOfFavoriteArtistSongRatings.put(rc,++numOfRating);
+										favoriteSongsTotalRatings.put(rc, totalRating + instantRating);
+									}
+									break;
+								}
+							}
+						}
+					}
+				}
+				i++;
+				Vector<SimRatedContent> winnerSongs = new Vector<SimRatedContent>();
+				int maxTimesSongRated = 0;
+				int numOfTimesSongRated = 0;
+				for (SimRatedContent song : numOfFavoriteArtistSongRatings.keySet()) {
+					numOfTimesSongRated = numOfFavoriteArtistSongRatings.get(song);
+					if (numOfTimesSongRated > maxTimesSongRated) {
+						maxTimesSongRated = numOfTimesSongRated;
+					}
+				}
+				for (SimRatedContent rc: numOfFavoriteArtistSongRatings.keySet()) {
+					if (numOfFavoriteArtistSongRatings.get(rc) == maxTimesSongRated)
+						winnerSongs.add(rc);
+				}
+				
+				if (winnerSongs.size() == 1) {
+					roomPrefs.add(winnerSongs.elementAt(0));
+				} else {
+					SimRatedContent winner = null;
+					double maxTotalRating = 0.0;
+					double totalRating =  0.0;
+					for (SimRatedContent winnerCandidate : winnerSongs) {
+						totalRating = favoriteSongsTotalRatings.get(winnerCandidate);
+						if (totalRating > maxTotalRating) {
+							maxTotalRating = totalRating;
+							winner = winnerCandidate;
+						}
+					}
+					roomPrefs.add(winner);
+				}
+				communalPrefs.setElementAt(roomPrefs, room);
+			}
+		}
+	}
+	// Helper method to get the favorite artist for each group
+	private RatedContent getFavoriteArtist(VoteCoordinator vc) {
+		Double maxRating = 0.0;
+		Double rating = 0.0;
+		String favoriteArtist = "";
+		for (String artist : vc.goals) {
+			for (Guest g : vc.guests) {
+				if (g.isActive()) {
+					if(g != vc) {
+						vc.incrementMessageCount();
+						g.incrementMessageCount();
+					}
+					rating += g.getArtistRating(artist);
+				}
+			}
+			if (rating > maxRating) {
+				maxRating = rating;
+				favoriteArtist = artist;
+			}
+			rating = 0.0;
+		}
+		return new RatedContent(favoriteArtist, maxRating);
+		
+	}
+	
+	// This algorithm is run when PARTYMODE static variable in SmartPartySimulation is
+	// equal to GROUPCOALESCE
+	// The algorithm coalesces those groups whose satisfaction is less than a particular
+	// threshold. 
+	public void updateCommunalPrefsCoalesceGroups() {
+		
+		this.updateCommunalPrefsVoteLocal(SmartPartySimulation.NUMVOTES);
+		
+		for (int room = 0; room < SmartPartySimulation.NUMROOMS; room++){
+			
+			if (roomPopulation[room] == 0) continue; // don't take a vote if no one is in the room.
+		
+			Vector<VoteCoordinator> vcToBeCoalesced = new Vector<VoteCoordinator>();
+			Vector<Statistics> groupSatisfactions =  
+				calculateGroupSatisfaction(communalPrefs.elementAt(room).elementAt(0), room);
+			for (int z = 0; z < groupSatisfactions.size(); z++) {
+				try {
+					if (groupSatisfactions.elementAt(z).average() <= 2.0) {
+						vcToBeCoalesced.add(vcs.elementAt(room).elementAt(z));
+						vcs.elementAt(room).elementAt(z).setID(-2); // means this vc should be removed
+					}
+					
+				} catch (StatisticsException se) {
+					
+				}
+			}
+			if (vcToBeCoalesced.size() > 1) {
+				int k = 0;
+				while(k < vcs.elementAt(room).size() ) {
+					if (vcs.elementAt(room).elementAt(k).getID() == -2) {
+						vcs.elementAt(room).remove(k);			
+					} else {
+						k++;			
+					}
+				}
+				vcs.elementAt(room).add(this.coalesceGroups(vcToBeCoalesced));
+			// the else part indicates that there are not enough groups to be coalesced
+			// so we need to revert the mark that we put on the groups that we had
+			// considered for coalscing (i.e. change the ID back to -1)
+			} else { 
+				for (VoteCoordinator vc : vcs.elementAt(room)) {
+					if (vc.getID() == -2) {
+						vc.setID(-1);
+					}
+				}
+			}
+		}
+	}
+	
+	private VoteCoordinator coalesceGroups(Vector<VoteCoordinator> voteCoordinators) {
+		// coalesce goals & guests
+		VoteCoordinator vc = voteCoordinators.elementAt(0);
+		Vector<String> oldGoals = new Vector<String>();
+		// temporarily save the goals for the first vote coordinator as we will clear
+		// his/her goal set shortly
+		for (String goal : vc.goals) {
+			oldGoals.add(goal);
+		}
+		vc.goals.clear();
+		int totalGoalSize = 0;
+		totalGoalSize += oldGoals.size();
+		// add guests from other groups (that are to be coalsced) to the first vote
+		// coordinator's guest list
+		for (int i = 1; i < voteCoordinators.size(); i++) {
+			totalGoalSize += voteCoordinators.elementAt(i).goals.size();
+			for (Guest g : voteCoordinators.elementAt(i).guests) {
+					vc.guests.add(g);
+			}
+		}
+		// add goals by choosing one from each vote coordinator's goal list until
+		// max goal size is reached or until the goal sets of the groups are exhausted 
+		int goalIndex = 0;
+		while(vc.goals.size() < 20 && vc.goals.size() < totalGoalSize) { 
+			for (int i = 0; i < voteCoordinators.size(); i++) {
+				String goal = "";
+				if (i == 0) {
+					goal = oldGoals.elementAt(goalIndex);
+				} else {
+					goal= voteCoordinators.elementAt(i).goals.elementAt(goalIndex);
+				}
+				if (!vc.goals.contains(goal)) {
+					vc.goals.add(goal);
+				}
+			}
+			goalIndex++;
+		}
+		// remove all the vote coordinators except the first one
+		for (int j = 1; j < voteCoordinators.size(); j++) {
+			voteCoordinators.remove(j);
+			j--;
+		}
+		voteCoordinators.elementAt(0).setID(-1);
+		return voteCoordinators.elementAt(0);
+	}
+	
+	// helper method that calculates guest satisfactions for all the groups
+	// if the song specified by the parameter "rc" was to be played in room room
+	private Vector<Statistics> calculateGroupSatisfaction(SimRatedContent rc, int room) {
+		Vector<Statistics> groupSatisfactions = new Vector<Statistics>();
+		for (VoteCoordinator vc : vcs.elementAt(room)) {
+			locMessageCount++;
+			Statistics guestSatisfactions = new Statistics();
+			for (Guest g : vc.guests) {
+				if (g.isActive()) {
+					if(g != vc) {
+						vc.incrementMessageCount();
+						g.incrementMessageCount();
+					}
+					double rating = 0.0;
+					for (SimRatedContent song : g.prefVector) {
+						if (song.getName().equals(rc.getName())) {
+							rating = song.getRating();
+						}
+					}
+					guestSatisfactions.add(rating);
+				}
+			}
+			groupSatisfactions.add(guestSatisfactions);
+		}
+		return groupSatisfactions;
+	}
+	
 	public SortedVector<SimRatedContent> iterateVotes(boolean prune, int room) {
 		double maxScore = communalPrefs.elementAt(room).elementAt(0).getRating();
 		// System.out.println("Max Score is : " + maxScore);
@@ -786,6 +1086,12 @@ public class GuestPool implements Runnable {
 			updateCommunalPrefsVoteTiered(SmartPartySimulation.NUMVOTES);
 		else if(SmartPartySimulation.PARTYMODE == SmartPartySimulation.ROUNDROBIN) 
 			updateCommunalPrefsRoundRobin();
+		else if(SmartPartySimulation.PARTYMODE == SmartPartySimulation.LOCALVOTE)
+			updateCommunalPrefsVoteLocal(SmartPartySimulation.NUMVOTES);
+		else if(SmartPartySimulation.PARTYMODE == SmartPartySimulation.GOALBASED)
+			updateCommunalPrefsGoalBased();
+		else if(SmartPartySimulation.PARTYMODE == SmartPartySimulation.GROUPCOALESCE)
+			updateCommunalPrefsCoalesceGroups();
 		
 		
 		boolean oneRoomHasPreference = false;	// flag that is set true if one room has preference
