@@ -510,6 +510,20 @@ public class SmartPartySimulation implements Runnable {
 					// guests.printPowerInfo();
 				}// end of single sim iteration
 				System.err.println();
+				
+				//output elapsed time for this simulation
+				Date currentDate = new Date();
+				
+				long msecsElapsed = currentDate.getTime() - startDate.getTime();
+								
+				long secsElapsed = msecsElapsed / 1000;
+				long secs = secsElapsed % 60;
+				long minsElapsed = secsElapsed / 60;
+				long mins = minsElapsed % 60;
+				long hrs = minsElapsed / 60;
+				
+				System.err.println("Total time elapsed: " + hrs + "hours, " + mins + " minutes, " + secs + " seconds");
+				
 				/*
 				 * record statistics for this dynamism increment
 				 */
