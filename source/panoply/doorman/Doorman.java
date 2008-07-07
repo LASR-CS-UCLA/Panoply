@@ -20,7 +20,7 @@ import panoply.utils.debug.*;
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
 import panoply.apps.analyzer.log.PanoplyLogger;
-import panoply.apps.analyzer.log.ProtocolID;
+import panoply.apps.analyzer.log.CodeID;
 
 /*******************************************************************************
  * Doorman ********
@@ -65,7 +65,7 @@ public class Doorman extends EventReceiver implements Runnable {
 	 */
 	public Doorman(SphereManager spheremgr) {
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
-				ProtocolID.P_DOORMAN_CREATE,
+				CodeID.P_DOORMAN_CREATE,
 				this,		// created object 
 				spheremgr,	// creator
 				spheremgr,	// causer
@@ -99,7 +99,7 @@ public class Doorman extends EventReceiver implements Runnable {
 		joinmgr = new JoinManager(this, sm);
 		if (PanoplyLogger.on) 
 			PanoplyLogger.logPanoplyObjectCreated(
-					ProtocolID.P_JOINMAN_CREATED, 
+					CodeID.P_JOINMAN_CREATED, 
 					joinmgr, this, this, null);
 		// TODO: this needs better management
 		// if the selected network interface for the DM is bound, start the ESI
@@ -119,7 +119,7 @@ public class Doorman extends EventReceiver implements Runnable {
 	protected void startESI() {
 		esi = new ExternalSphereInterface(this, sm);
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
-				ProtocolID.P_ESI_CREATE,
+				CodeID.P_ESI_CREATE,
 				esi, this, this, null);
 		esistarted = true;
 	}
@@ -167,7 +167,7 @@ public class Doorman extends EventReceiver implements Runnable {
 					// here
 					if (evt.getSubTypeVal() == EventSubType.REQUEST) {
 						if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
-								ProtocolID.P_DOORMAN_DOORMAN_REQUEST_PROCESS,
+								CodeID.P_DOORMAN_DOORMAN_REQUEST_PROCESS,
 								evt, this);
 						if (evt instanceof JoinEvent) {
 							JoinEvent je = (JoinEvent) evt;
@@ -433,7 +433,7 @@ public class Doorman extends EventReceiver implements Runnable {
                                 ApplicationLaunchEvent ale = new ApplicationLaunchEvent(appstolaunch.elementAt(i).toString());
                                 if (PanoplyLogger.on)
         							PanoplyLogger.logPanoplyObjectCreated(
-        									ProtocolID.P_COMPONENT_START_CREATE_BY_DOORMAN,
+        									CodeID.P_COMPONENT_START_CREATE_BY_DOORMAN,
         									ale, this, je, null);
                                 
                                 sendMyEvent(ale);
@@ -468,7 +468,7 @@ public class Doorman extends EventReceiver implements Runnable {
 																			// attempt
 							SphereHandle sh = new SphereHandle(je.getNetwork()); 
 							if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
-									ProtocolID.P_SPHERE_HANDLE_CREATE,	// protocolID
+									CodeID.P_SPHERE_HANDLE_CREATE,	// protocolID
 									sh, 								// createdObject
 									this, 								// creatorObject
 									je, 								// conditionEvent
@@ -477,7 +477,7 @@ public class Doorman extends EventReceiver implements Runnable {
 							JoinThread jt = new JoinThread(joinmgr, sh);
 							new Thread(jt,"JoinThread " + je.getNetwork().getGateway().getHostAddress()).start();
 							if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
-									ProtocolID.P_DOORMAN_JOINTHREAD_CREATE,
+									CodeID.P_DOORMAN_JOINTHREAD_CREATE,
 									jt, this, je, null);
 							
 							continue;
@@ -551,7 +551,7 @@ public class Doorman extends EventReceiver implements Runnable {
 	}
 
 	public void achievedCandidateStatus(SphereHandle sh, JoinEvent response) {
-		sendMyEvent(ProtocolID.P_ACHIEVE_CAND_DOORMAN_OUT_SENDING, new CandidateEvent(sh), response);
+		sendMyEvent(CodeID.P_ACHIEVE_CAND_DOORMAN_OUT_SENDING, new CandidateEvent(sh), response);
 	}
 
 	public void queueEvent(Event evt) {

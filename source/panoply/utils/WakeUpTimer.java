@@ -15,6 +15,10 @@ public class WakeUpTimer extends TimerTask {
 		task.waken();
 	}
 	
+	public WakeableTask getWakeableTask(){
+		return task;
+	}
+	
 	
 }
 

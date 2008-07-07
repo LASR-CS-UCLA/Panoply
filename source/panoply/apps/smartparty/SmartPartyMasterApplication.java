@@ -12,7 +12,7 @@ import analyzer.object.AnalyzerPreConditionWrapperObject;
 
 import panoply.apps.analyzer.event.ParameterName;
 import panoply.apps.analyzer.log.PanoplyLogger;
-import panoply.apps.analyzer.log.ProtocolID;
+import panoply.apps.analyzer.log.CodeID;
 import panoply.event.*;
 import panoply.event.scopes.TtlEventScope;
 import panoply.iface.Interface;
@@ -46,7 +46,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
         initialize(this);
         setSphereApp(this);
 		setAppName("SmartPartyMasterApplication");
-		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(ProtocolID.SP_MASTER_CREATED, 
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(CodeID.SP_MASTER_CREATED, 
 				this, null, null, null);
 
 		databaseDirName = SpherePrefs.getProperty(SemanticLocationMapper.DefaultDBDirStringTag,
@@ -148,7 +148,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 											ApplicationLaunchEvent applaunchevent = new ApplicationLaunchEvent("panoply.apps.smartparty.SmartPartyLocationApplication");
 											if (PanoplyLogger.on)
 												PanoplyLogger.logPanoplyObjectCreated(
-														ProtocolID.P_COMPONENT_START_CREATE_BY_SPMA2, 
+														CodeID.P_COMPONENT_START_CREATE_BY_SPMA2, 
 														applaunchevent, this, evt, null);
 											DirectedEvent de = new DirectedEvent(applaunchevent,new SphereID[] {relations[1][j].getSphereid()});
 											sendMyEvent(de);
@@ -224,7 +224,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 		System.out.println("Received a MEMBERSHIP event");
 		if (evt.getSubTypeVal() == EventSubType.REGISTER) {
 			if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
-					ProtocolID.SP_MEMBER_REG_PROCESS_MS,
+					CodeID.SP_MEMBER_REG_PROCESS_MS,
 					evt, this);
 			SphereHandle sh = (SphereHandle) evt.getAttachment();
 			if(sh.getType() == DEVICE_SPHERE){
@@ -243,7 +243,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 						ApplicationLaunchEvent applaunchevent = new ApplicationLaunchEvent("panoply.apps.smartparty.SmartPartyLocationApplication");
 						if (PanoplyLogger.on)
 							PanoplyLogger.logPanoplyObjectCreated(
-									ProtocolID.P_COMPONENT_START_CREATE_BY_SPMA1,
+									CodeID.P_COMPONENT_START_CREATE_BY_SPMA1,
 									applaunchevent, this, evt, null);
 						DirectedEvent de = new DirectedEvent(applaunchevent,new SphereID[] {relation.getSphereid()});
 						sendMyEvent(de);
@@ -314,7 +314,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
     			AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(event);				
     			event.removeObjectStateLayer();		// going up one layer
     			PanoplyLogger.logPanoplyEventProcessing(
-    					ProtocolID.SP_MASTER_SPDB_QUERY_PROCESS, 
+    					CodeID.SP_MASTER_SPDB_QUERY_PROCESS, 
     					event, 
     					null, 
     					this, 
@@ -352,7 +352,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 	        newEvent.setScope(new TtlEventScope(0));
         	// ANALYZER
             if (PanoplyLogger.on){        	
-            	PanoplyLogger.logPanoplyObjectCreated(ProtocolID.SP_MASTER_SPDB_UPDATE_CREATE, 
+            	PanoplyLogger.logPanoplyObjectCreated(CodeID.SP_MASTER_SPDB_UPDATE_CREATE, 
             			newEvent, this, event, null);
             	newEvent.addObjectStateLayer();		// preparing to go down protocol layer
             }

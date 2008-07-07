@@ -34,7 +34,7 @@ import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
 import panoply.apps.analyzer.event.ParameterName;
 import panoply.apps.analyzer.log.PanoplyLogger;
-import panoply.apps.analyzer.log.ProtocolID;
+import panoply.apps.analyzer.log.CodeID;
 import panoply.event.*;
 import panoply.sphere.*;
 import panoply.utils.BeaconReadingBuffer;
@@ -118,7 +118,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		init();
 
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
-				ProtocolID.P_SEMAN_LOC_MAP_CREATED,
+				CodeID.P_SEMAN_LOC_MAP_CREATED,
 				this,		// createdObject
 				sm, 		// creatorObject
 				sm,			// conditionEvent
@@ -620,7 +620,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 				// lower level causal
 				// AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(event);				
 				// event.removeObjectStateLayer();		// going up one layer
-				PanoplyLogger.logPanoplyEventProcessing(ProtocolID.P_SEMAN_LOC_MAP_LOC_ADDLOCDB_PROCESS,
+				PanoplyLogger.logPanoplyEventProcessing(CodeID.P_SEMAN_LOC_MAP_LOC_ADDLOCDB_PROCESS,
 						event, this);
 			}
 			AddLocationDBEvent e = (AddLocationDBEvent) event;
@@ -639,7 +639,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 					int dbidx = getDatabaseIndex(rawDB.databaseName);
 					if (dbidx>=0)
 						PanoplyLogger.logPanoplyObjectCreated(
-								ProtocolID.P_DB_CREATE_RELOAD,
+								CodeID.P_DB_CREATE_RELOAD,
 								dbList.get(dbidx),	// createdObject
 								this, 				// creatorObject
 								event,				// conditionEvent
@@ -1485,7 +1485,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
     	// ANALYZER
         if (PanoplyLogger.on){        	
         	PanoplyLogger.logPanoplyObjectCreated(
-        			ProtocolID.P_SEMAN_LOC_MAP_UPDATE,
+        			CodeID.P_SEMAN_LOC_MAP_UPDATE,
         			evt, this, dbList.get(getDatabaseIndex(result[2])),
         			null);
         	// evt.addObjectStateLayer();		// preparing to go down protocol layer
@@ -1521,7 +1521,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	    	// ANALYZER
 	        if (PanoplyLogger.on){        	
 	        	PanoplyLogger.logPanoplyObjectCreated(
-	        			ProtocolID.P_SEMAN_LOC_MAP_REFRESH,
+	        			CodeID.P_SEMAN_LOC_MAP_REFRESH,
 	        			evt, this, dbList.get(getDatabaseIndex(result[2])),
 	        			null
 	        			);

@@ -31,7 +31,7 @@ import panoply.vouchers.VoucherManager;
 import analyzer.*;
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.log.PanoplyLogger;
-import panoply.apps.analyzer.log.ProtocolID;
+import panoply.apps.analyzer.log.CodeID;
 
 public class LocationNetworkManager extends EventReceiver implements Runnable {
     Thread myThread;
@@ -57,7 +57,7 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
         myThread = new Thread(this,"LocationNetworkManager");
         myThread.start();
         if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
-        		ProtocolID.P_LOC_NET_MAN_CREATE,
+        		CodeID.P_LOC_NET_MAN_CREATE,
         		this,		// createdObject
         		sm, 		// creatorObject
         		sm,			// conditionEvent
@@ -112,8 +112,8 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
                 			// AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(evt);				
                 			// evt.removeObjectStateLayer();		// going up one layer
                 			String protoid = null;
-                			if (evt.getSubTypeVal()==EventSubType.REFRESH) protoid = ProtocolID.P_LOC_NET_MAN_REFRESH_PROCESSING;
-                			else protoid = ProtocolID.P_LOC_NET_MAN_UPDATE_PROCESSING;
+                			if (evt.getSubTypeVal()==EventSubType.REFRESH) protoid = CodeID.P_LOC_NET_MAN_REFRESH_PROCESSING;
+                			else protoid = CodeID.P_LOC_NET_MAN_UPDATE_PROCESSING;
                 			PanoplyLogger.logPanoplyEventProcessing(protoid, evt, this);
                 		}
                 		
@@ -156,7 +156,7 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
 								if(locinfo[1] != null && locinfo[1].equals("UCLAWLAN")) 
                                     je.setAuthenticator(new UCLAWLANAuthenticator(sm));
 								
-								sendMyEvent(ProtocolID.P_LOC_NET_MAN_JOIN_SPHERE, je, evt);
+								sendMyEvent(CodeID.P_LOC_NET_MAN_JOIN_SPHERE, je, evt);
 								//	if(locinfo[1].equals("CSD")) new CSDAuthenticator();
 								joining = false;
 								triggeredRendezvousRescue = false;

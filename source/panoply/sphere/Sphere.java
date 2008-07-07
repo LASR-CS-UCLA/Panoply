@@ -43,7 +43,7 @@ import panoply.utils.debug.Debug;
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.apps.analyzer.log.PanoplyPreferenceTag;
-import panoply.apps.analyzer.log.ProtocolID;
+import panoply.apps.analyzer.log.CodeID;
 import panoply.apps.analyzer.log.io.LogProvider;
 
 /**
@@ -80,7 +80,7 @@ public class Sphere extends EventReceiver {
 		mainsphere = this;
 		SpherePrefs.mainsphere = this;
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
-				ProtocolID.P_SPHERE_CREATE,
+				CodeID.P_SPHERE_CREATE,
 				this, 
 				null, null, null);
 		
@@ -88,7 +88,7 @@ public class Sphere extends EventReceiver {
 		if (PanoplyLogger.on){
 			spheremgr.sid.getAnalyzerEventParameter();
 			PanoplyLogger.logPanoplyObjectCreated(
-				ProtocolID.P_SPHERE_MANAGER_CREATE,
+				CodeID.P_SPHERE_MANAGER_CREATE,
 				spheremgr,		// createdObject
 				this, 			// creatorObject
 				this,			// conditionEvent
@@ -312,7 +312,7 @@ public class Sphere extends EventReceiver {
 						null, newnet, sphere, null, null);
 				JoinEvent je = new JoinEvent(newnet);
 				if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
-						ProtocolID.P_SPHERE_AUTO_JOIN_PARENT,	// protocolID
+						CodeID.P_SPHERE_AUTO_JOIN_PARENT,	// protocolID
 						je,										// createdObject
 						sphere, 								// creatorObject
 						null, 									// conditionEvent

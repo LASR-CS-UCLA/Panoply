@@ -5,7 +5,7 @@ import analyzer.*;
 import analyzer.object.AnalyzerObject;
 import panoply.apps.analyzer.event.*;
 import panoply.apps.analyzer.log.PanoplyLogger;
-import panoply.apps.analyzer.log.ProtocolID;
+import panoply.apps.analyzer.log.CodeID;
 import panoply.event.Event;
 import panoply.event.EventReceiver;
 import panoply.network.Network;
@@ -116,7 +116,7 @@ public abstract class SphereApp extends EventReceiver {
 	        setOutgoingEventHandler(localsphere);
 	        if (PanoplyLogger.on){
 	        	PanoplyLogger.logPanoplyObjectAssociated(
-	        			ProtocolID.P_SPHERE_APP_ASSOCIATE_SPHEREID,	// protocolID
+	        			CodeID.P_SPHERE_APP_ASSOCIATE_SPHEREID,	// protocolID
 						this,										// sourceObject
 						localsphere.getLocalsphereid(),				// destObject
 						null										// conditionEvent
@@ -133,7 +133,7 @@ public abstract class SphereApp extends EventReceiver {
             setOutgoingEventHandler(localsphere);
 	        if (PanoplyLogger.on){
 	        	PanoplyLogger.logPanoplyObjectAssociated(
-	        			ProtocolID.P_SPHERE_APP_ASSOCIATE_SPHEREID,	// protocolID
+	        			CodeID.P_SPHERE_APP_ASSOCIATE_SPHEREID,	// protocolID
 						this,										// sourceObject
 						localsphere.getLocalsphereid(),				// destObject
 						null										// conditionEvent

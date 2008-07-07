@@ -14,7 +14,7 @@ import javax.net.ssl.SSLSocket;
 
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.log.PanoplyLogger;
-import panoply.apps.analyzer.log.ProtocolID;
+import panoply.apps.analyzer.log.CodeID;
 
 import analyzer.*;
 import analyzer.log.AnalyzerEventParameter;
@@ -55,7 +55,7 @@ public class ESISocketListener extends DefaultStatelessAnalyzerObject implements
 				session = new ESISession(sock, dm);
 				
 				if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
-						ProtocolID.P_ESI_SESSION_CREATE,
+						CodeID.P_ESI_SESSION_CREATE,
 						session,	// created object 
 						this,		// creator
 						this,		// causer

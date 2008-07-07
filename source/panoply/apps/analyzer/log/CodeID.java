@@ -1,6 +1,6 @@
 package panoply.apps.analyzer.log;
 
-public class ProtocolID {
+public class CodeID {
 
 	public static String P_ACHIEVE_CAND_DOORMAN_OUT_SENDING = "1204677681356";
 	

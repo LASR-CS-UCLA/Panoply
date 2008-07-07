@@ -14,7 +14,7 @@ import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
 import panoply.apps.analyzer.log.PanoplyLogger;
-import panoply.apps.analyzer.log.ProtocolID;
+import panoply.apps.analyzer.log.CodeID;
 
 public class JoinThread extends EventSender implements Runnable  {
     JoinManager joinmgr;
@@ -32,7 +32,7 @@ public class JoinThread extends EventSender implements Runnable  {
     	   // joinmgr.addOutstandingJoin(handle);
 
     	   if (PanoplyLogger.on) anaevt = PanoplyLogger.logPanoplyEventProcessing(
-    			ProtocolID.P_JOINTHREAD_PROCESS,		// protocolID
+    			CodeID.P_JOINTHREAD_PROCESS,		// protocolID
    				PanoplyAnalyzerEventTypes.PANOPLY_DOORMAN_JOIN_THREAD, // analyzerEventInterface
    				null, 		// unknown sender
    				this, 		// processor

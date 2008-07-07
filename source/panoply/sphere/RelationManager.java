@@ -26,7 +26,7 @@ import panoply.policy.*;
 import analyzer.*;
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.log.PanoplyLogger;
-import panoply.apps.analyzer.log.ProtocolID;
+import panoply.apps.analyzer.log.CodeID;
 
 /**
  * RelationManager
@@ -90,7 +90,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 		rmthread.start();
 		
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
-				ProtocolID.P_REL_MANAGER_CREATE,
+				CodeID.P_REL_MANAGER_CREATE,
 				this,		// createdObject
 				sm, 		// creatorObject
 				sm,			// unknown conditionEvent
@@ -387,7 +387,7 @@ public class RelationManager extends EventReceiver implements Runnable {
 							//} else {
 							connthread = new ConnectThread(handle,this);
 							if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
-									ProtocolID.P_CONNECT_THREAD_CREATE,
+									CodeID.P_CONNECT_THREAD_CREATE,
 									connthread, this, evt, null);
 							((new Thread(connthread,"ConnectThread -- " + handle.getInternal().getGateway().getHostAddress()))).start();
 							//}
@@ -1206,7 +1206,7 @@ class ConnectThread implements Runnable {
 				// Sending JOIN request
 				if(Debug.on) Debug.println("ConnectThread", Debug.INFO, "Sending Negotiation query to " + destID);
         		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
-        				ProtocolID.P_CONNECT_DOORMAN_UNDEFINE_SEND,
+        				CodeID.P_CONNECT_DOORMAN_UNDEFINE_SEND,
         				je_query, this, oos);
                 oos.writeObject(je_query);
 				oos.flush();

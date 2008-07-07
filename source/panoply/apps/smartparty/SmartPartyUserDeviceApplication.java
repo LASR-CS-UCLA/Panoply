@@ -42,7 +42,7 @@ import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.event.ParameterName;
 import panoply.apps.analyzer.log.PanoplyLogger;
-import panoply.apps.analyzer.log.ProtocolID;
+import panoply.apps.analyzer.log.CodeID;
 import panoply.apps.p2pfilesharing.SharedResource;
 
 
@@ -316,7 +316,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
     			// AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(event);				
     			// event.removeObjectStateLayer();		// going up one layer
     			PanoplyLogger.logPanoplyEventProcessing(
-    					ProtocolID.SP_USER_DEV_LOC_REFRESH_UPDATE_PROCESSING, 
+    					CodeID.SP_USER_DEV_LOC_REFRESH_UPDATE_PROCESSING, 
     					event, this);
     		}
             String locinfo[] = (String []) event.attachment;
@@ -360,7 +360,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         if(!locinfo[3].equals(currentLocationAddr) && !locinfo[3].equals(targetLocation)) {
             
             System.out.println(getLocalSphereID() + ": Submitting Join Event " + locinfo[3] + "," + currentLocationAddr + ","+targetLocation);
-            sendMyEvent(ProtocolID.SP_USER_DEV_JOIN_LOC_SPHERE, new JoinEvent(new Network(locinfo[3])), event);
+            sendMyEvent(CodeID.SP_USER_DEV_JOIN_LOC_SPHERE, new JoinEvent(new Network(locinfo[3])), event);
             
             if(currentLocationAddr!=targetLocation) wrongLocations.add(targetLocation);
             targetLocation = locinfo[3];
@@ -379,7 +379,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
     			// lower level causal
     			AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(appEvent);				
     			appEvent.removeObjectStateLayer();		// going up one layer
-    			PanoplyLogger.logPanoplyEventProcessing(ProtocolID.SP_USER_DEV_SPDB_UPDATE_PROCESS, 
+    			PanoplyLogger.logPanoplyEventProcessing(CodeID.SP_USER_DEV_SPDB_UPDATE_PROCESS, 
     					appEvent, null, this, precondwrapper, null);
     		}
             spMasterID = new SphereID(appEvent.sourcesphere.toString(),true);
@@ -401,7 +401,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
             sphereEvent.setScope(new TtlEventScope (1));
         	// ANALYZER
             if (PanoplyLogger.on){        	
-            	PanoplyLogger.logPanoplyObjectCreated(ProtocolID.SP_USER_DEV_ADD_MAP, 
+            	PanoplyLogger.logPanoplyObjectCreated(CodeID.SP_USER_DEV_ADD_MAP, 
             			sphereEvent, this, appEvent, null);
             	sphereEvent.addObjectStateLayer();		// preparing to go down protocol layer
             }
@@ -448,7 +448,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 			AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(evt);				
 			evt.removeObjectStateLayer();		// going up one layer
 			PanoplyLogger.logPanoplyEventProcessing(
-					ProtocolID.SP_MEDIA_NOMINATION_REQ_PROCESS, evt, null, this, precondwrapper,
+					CodeID.SP_MEDIA_NOMINATION_REQ_PROCESS, evt, null, this, precondwrapper,
 					null);
 		}
     	
@@ -465,7 +465,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
     	// ANALYZER
         if (PanoplyLogger.on){        	
         	PanoplyLogger.logPanoplyObjectCreated(
-        			ProtocolID.SP_MEDIA_NOMINATION_RES_CREATE,
+        			CodeID.SP_MEDIA_NOMINATION_RES_CREATE,
         			nomResponse, this, evt, 
         			mn.getAnalyzerEventParameter()		// param
         			);
@@ -514,7 +514,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 			evt.removeObjectStateLayer();		// going up one layer
 			// precondwrapper = new AnalyzerPreConditionObject(evt, precondwrapper);
 			PanoplyLogger.logPanoplyEventProcessing(
-					ProtocolID.SP_MEDIA_DELIVERY_REQ_PROCESS, evt, null, this, precondwrapper, null);
+					CodeID.SP_MEDIA_DELIVERY_REQ_PROCESS, evt, null, this, precondwrapper, null);
 		}
 		
         if(evt.getSubTypeVal() == EventSubType.REQUEST)
@@ -588,7 +588,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                         outEvt.setScope(new TtlEventScope(1));
                         if (PanoplyLogger.on){
                         	PanoplyLogger.logPanoplyObjectCreated(
-                        			ProtocolID.SP_MEDIA_DELIVERY_START_CREATE,
+                        			CodeID.SP_MEDIA_DELIVERY_START_CREATE,
                         			outEvt, this, evt,
                         			new AnalyzerEventParameter(ParameterName.SongName, media));
                         	outEvt.addObjectStateLayer();		// preparing to go down protocol layer
@@ -619,7 +619,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                             outEvt.setScope(new TtlEventScope(1));
                             if (PanoplyLogger.on){
                             	PanoplyLogger.logPanoplyObjectCreated(
-                            			ProtocolID.SP_MEDIA_DELIVERY_RES_CREATE, 
+                            			CodeID.SP_MEDIA_DELIVERY_RES_CREATE, 
                             			outEvt,		// createdObject
                             			this, 		// creatorObject
                             			evt,		// conditionEvent
@@ -663,7 +663,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 			
 			evt.removeObjectStateLayer();		// received this event from lower level
 			// precondwrapper = new AnalyzerPreConditionObject(evt, precondwrapper);
-			PanoplyLogger.logPanoplyEventProcessing(ProtocolID.SP_MEDIA_SEARCH_REQ_PROCESS, 
+			PanoplyLogger.logPanoplyEventProcessing(CodeID.SP_MEDIA_SEARCH_REQ_PROCESS, 
 					evt, null, this, precondwrapper, null);
 		}
         
@@ -744,7 +744,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                 response.setScope(new TtlEventScope(1));
                 if (PanoplyLogger.on) 
                 	PanoplyLogger.logPanoplyObjectCreated(
-                			ProtocolID.SP_MEDIA_SEARCH_RES_CREATE,
+                			CodeID.SP_MEDIA_SEARCH_RES_CREATE,
                 			response, this, evt,
                 			new AnalyzerEventParameter(ParameterName.SongName, mediaTitle)
                 			);

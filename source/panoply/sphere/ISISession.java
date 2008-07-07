@@ -30,7 +30,7 @@ import analyzer.*;
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.event.ParameterName;
 import panoply.apps.analyzer.log.PanoplyLogger;
-import panoply.apps.analyzer.log.ProtocolID;
+import panoply.apps.analyzer.log.CodeID;
 
 /**
  * @author kfe
@@ -120,7 +120,7 @@ public class ISISession extends EventSender implements Runnable {
 					sid = je_query.eventproducer;
 					
 					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
-							ProtocolID.P_CONNECT_DOORMAN_UNDEFINE_RECV,		// protocolID
+							CodeID.P_CONNECT_DOORMAN_UNDEFINE_RECV,		// protocolID
 							je_query,	// analyzerEventInterface
 							ois, 		// sender
 							this, 		// receiver
@@ -214,7 +214,7 @@ public class ISISession extends EventSender implements Runnable {
 						Debug.println("ISISession",Debug.INFO,"Sent JoinEvent SUCCESS msg to " + sock.getInetAddress().getHostAddress());
 					
 					sendMyEvent(
-							ProtocolID.SP_MEMBER_REG_SENDING,
+							CodeID.SP_MEMBER_REG_SENDING,
 							new MemberEvent(MemberEvent.REGISTER, new SphereHandle(sid, sock, ois, oos), MemberEvent.CHILD),
 							je_query,		// condition event
 							sm.sid.getAnalyzerEventParameter(ParameterName.LocalSphereID)

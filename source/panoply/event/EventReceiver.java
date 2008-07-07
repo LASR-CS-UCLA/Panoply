@@ -5,7 +5,7 @@ package panoply.event;
 
 import panoply.apps.analyzer.event.EventToDrop;
 import panoply.apps.analyzer.log.PanoplyLogger;
-import panoply.apps.analyzer.log.ProtocolID;
+import panoply.apps.analyzer.log.CodeID;
 
 
 /**
@@ -32,7 +32,7 @@ public abstract class EventReceiver extends EventSender  {
 				super.handleDropEvent((DropEvent) evt);
 			}
 			
-    		PanoplyLogger.logPanoplyEventRecved (ProtocolID.P_EVENT_RECEIVER, evt, null, this, null);    		
+    		PanoplyLogger.logPanoplyEventRecved (CodeID.P_EVENT_RECEIVER, evt, null, this, null);    		
     	} 
     	return true;
 	}

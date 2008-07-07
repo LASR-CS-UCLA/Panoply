@@ -27,7 +27,7 @@ import panoply.utils.SortedVector;
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
 import panoply.apps.analyzer.log.PanoplyLogger;
-import panoply.apps.analyzer.log.ProtocolID;
+import panoply.apps.analyzer.log.CodeID;
 import analyzer.*;
 import analyzer.object.DefaultStatelessAnalyzerObject;
 
@@ -59,7 +59,7 @@ public class Database extends DefaultStatelessAnalyzerObject {
 			System.exit(-1);
 		}
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
-				ProtocolID.P_DB_CREATE,		// protocolID
+				CodeID.P_DB_CREATE,		// protocolID
 				this, 						// createdObject
 				null, 						// creatorObject
 				null, 						// conditionEvent

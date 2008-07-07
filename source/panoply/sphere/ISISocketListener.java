@@ -17,7 +17,7 @@ import analyzer.*;
 import analyzer.object.DefaultStatelessAnalyzerObject;
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.log.PanoplyLogger;
-import panoply.apps.analyzer.log.ProtocolID;
+import panoply.apps.analyzer.log.CodeID;
 
 /**
  * @author kfe
@@ -56,7 +56,7 @@ public class ISISocketListener extends DefaultStatelessAnalyzerObject implements
 				session = new ISISession(sock, sm);
 				
 				if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
-						ProtocolID.P_ISI_SOCK_LISTENER_CREATE,
+						CodeID.P_ISI_SOCK_LISTENER_CREATE,
 						session,		// createdObject
 						this, 			// creatorObject
 						null,			// unknown conditionEvent

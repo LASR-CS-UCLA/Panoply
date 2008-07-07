@@ -22,7 +22,7 @@ import panoply.utils.debug.Debug;
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
 import panoply.apps.analyzer.log.PanoplyLogger;
-import panoply.apps.analyzer.log.ProtocolID;
+import panoply.apps.analyzer.log.CodeID;
 
 import analyzer.*;
 import analyzer.log.AnalyzerEventParameter;
@@ -102,7 +102,7 @@ public class ExternalSphereInterface extends DefaultStatelessAnalyzerObject impl
         esl = new ESISocketListener(ss, dm);
 
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
-				ProtocolID.P_ESI_SOCK_LISTENER_CREATE,
+				CodeID.P_ESI_SOCK_LISTENER_CREATE,
 				esl,	// created object 
 				this,	// creator
 				this,	// causer

@@ -22,7 +22,7 @@ import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
 import panoply.apps.analyzer.log.PanoplyLogger;
-import panoply.apps.analyzer.log.ProtocolID;
+import panoply.apps.analyzer.log.CodeID;
 import analyzer.*;
 import analyzer.object.DefaultStatelessAnalyzerObject;
 
@@ -94,7 +94,7 @@ public class JoinManager extends DefaultStatelessAnalyzerObject{
 		if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"JoinThread - trying to connect");
 		PanoplyAnalyzerEvent anaEvent  = null; 
 		if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventProcessing(
-				ProtocolID.P_JOINMAN_SOCK_CONNECT_PROCESSING,			// protocolID
+				CodeID.P_JOINMAN_SOCK_CONNECT_PROCESSING,			// protocolID
 				PanoplyAnalyzerEventTypes.PANOPLY_DOORMAN_JOIN_MANAGER_SOCKET_CONNECT, // analyzerEventInterface				
 				this, 			// sender
 				sh, 			// processor
@@ -113,7 +113,7 @@ public class JoinManager extends DefaultStatelessAnalyzerObject{
         } 
 				
 		if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventProcessed(
-				ProtocolID.P_JOINMAN_SOCK_CONNECT_PROCESSED,
+				CodeID.P_JOINMAN_SOCK_CONNECT_PROCESSED,
 				PanoplyAnalyzerEventTypes.PANOPLY_DOORMAN_JOIN_MANAGER_SOCKET_CONNECT,	// analyzerEventInterface
 				this, 			// sender
 				sh, 			// processor
@@ -132,13 +132,13 @@ public class JoinManager extends DefaultStatelessAnalyzerObject{
 		if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"JoinThread: Got streams for " + sh.getExternal());
         try {
         		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
-        				ProtocolID.P_JOINMAN_DOORMAN_UNDEFINE_SEND,
+        				CodeID.P_JOINMAN_DOORMAN_UNDEFINE_SEND,
         				je_query, this, oos, anaEvent, null);
                 oos.writeObject(je_query);
 				if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"JoinThread: Wrote object out, attempting to read from " + sh.getExternal());        
                 je_resp = (JoinEvent) ois.readObject();
                 if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
-                		ProtocolID.P_JOINMAN_DOORMAN_UNDEFINE_RECV,
+                		CodeID.P_JOINMAN_DOORMAN_UNDEFINE_RECV,
                 		je_resp, ois, this, null);
 			
                 if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"completed SSL handshake with ESI @ " + sh.getExternal());

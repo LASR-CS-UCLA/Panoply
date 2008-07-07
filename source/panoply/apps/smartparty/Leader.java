@@ -22,7 +22,7 @@ import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
 import panoply.apps.analyzer.event.ParameterName;
 import panoply.apps.analyzer.log.PanoplyLogger;
-import panoply.apps.analyzer.log.ProtocolID;
+import panoply.apps.analyzer.log.CodeID;
 import panoply.apps.smartparty.MediaSuggestion;
 import panoply.utils.SortedVector;
 import panoply.utils.debug.Debug;
@@ -186,7 +186,7 @@ public class Leader extends SphereApp implements Runnable {
 			AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(evt);				
 			evt.removeObjectStateLayer();		// going up one layer
 			PanoplyLogger.logPanoplyEventProcessing(
-					ProtocolID.SP_VOTE_NXT_SONG_REQ_PROCESS, evt, null, this, precondwrapper, null);
+					CodeID.SP_VOTE_NXT_SONG_REQ_PROCESS, evt, null, this, precondwrapper, null);
 		}
 		
 		if (voteInProgress) {
@@ -214,7 +214,7 @@ public class Leader extends SphereApp implements Runnable {
 		// ANALYZER
 		if (PanoplyLogger.on){
 			PanoplyLogger.logPanoplyObjectCreated(
-					ProtocolID.SP_MEDIA_NOMINATION_REQ_CREATE,
+					CodeID.SP_MEDIA_NOMINATION_REQ_CREATE,
 					mnr, 		// created obj
 					this, 		// creator
 					evt,		// condition
@@ -230,18 +230,26 @@ public class Leader extends SphereApp implements Runnable {
 		sendMyEvent(mnr);
 		if(Debug.on) Debug.println(moduleName,Debug.INFO,"Sent MediaNomination event!");
 		
-		
 		//create a wakeup task that sets the suggestions ready flag and pings the queue
 		WakeUpTimer wt = new WakeUpTimer(new WakeableTask(){
 			public void waken() {				
 				// ANALYZER: time out event generated --> log
 				if (PanoplyLogger.on){
-					analyzerEventMediaNominationTimeout = PanoplyLogger.logPanoplyEventSending(	
-						ProtocolID.SP_MEDIA_NOMINATION_RES_TO,
-						PanoplyAnalyzerEventTypes.PANOPLY_TIMEOUT,		// analyzerEventInterface
-						this, 											// sender/creator
-						thisclassinstance								// receiver
-						);
+					analyzerEventMediaNominationTimeout = PanoplyLogger.logPanoplyEventSending(
+							CodeID.SP_MEDIA_NOMINATION_RES_TO,			// protocolID
+							PanoplyAnalyzerEventTypes.PANOPLY_TIMEOUT,	// analyzerEventInterface
+							this, 										// sender
+							thisclassinstance,							// receiver
+							getCausingEvent(), 							// conditionEvent
+							null										// no extraParameter
+							);
+					
+					// .logPanoplyEventSending(	
+					//	CodeID.SP_MEDIA_NOMINATION_RES_TO,
+					//	PanoplyAnalyzerEventTypes.PANOPLY_TIMEOUT,		// analyzerEventInterface
+					//	this, 											// sender/creator
+					//	thisclassinstance								// receiver
+					//	);
 				}
 				
 				nominationsReady = true;
@@ -251,6 +259,7 @@ public class Leader extends SphereApp implements Runnable {
 				}
 			});
 		//Schedule a timer task to ping us when timer has elapsed
+		if (PanoplyLogger.on) wt.getWakeableTask().setCausingEvent(mnr);
 		timer.schedule(wt,NOMINATIONTIMEOUT);
 		waitingForNominations = true;
 	}
@@ -346,7 +355,7 @@ public class Leader extends SphereApp implements Runnable {
 				// lower level causal
 				AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(mediaNominationEvent);				
 				mediaNominationEvent.removeObjectStateLayer();		// going up one layer
-				PanoplyLogger.logPanoplyEventProcessing(ProtocolID.SP_MEDIA_NOMINATION_RES_PROCESS, 
+				PanoplyLogger.logPanoplyEventProcessing(CodeID.SP_MEDIA_NOMINATION_RES_PROCESS, 
 						mediaNominationEvent, null, this, precondwrapper,
 						mn.getAnalyzerEventParameter()
 						);
@@ -612,7 +621,7 @@ public class Leader extends SphereApp implements Runnable {
 			AnalyzerEventParameter param = null;
 			if (winnerExists) param = ms.getAnalyzerEventParameter();
 			PanoplyLogger.logPanoplyObjectCreatedWithMultipleConditions(
-					ProtocolID.SP_VOTE_NXT_SONG_RES_CREATE,			// protocolID
+					CodeID.SP_VOTE_NXT_SONG_RES_CREATE,			// protocolID
 					evt,			// createdObject
 					this,			// creatorObject
 					precondition,	// conditionEventList
