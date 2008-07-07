@@ -656,9 +656,10 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				//TODO: we're picking the first song right now out of the suggestions
 				currentSearchTitle = mediaTitle.suggestion.elementAt(0);
 				msr.setAttachment(currentSearchTitle);
-				
+
+				PanoplyAnalyzerEvent panaevt = null;
 				if (PanoplyLogger.on){
-					PanoplyLogger.logPanoplyObjectCreated(
+					panaevt = PanoplyLogger.logPanoplyObjectCreated(
 							CodeID.SP_MEDIA_SEARCH_REQ_CREATE,
 							msr, this, causedevt,
 							mediaTitle.getAnalyzerEventParameter()
@@ -705,7 +706,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 					
 				};
 				//Schedule a timer task to ping us when timer has elapsed
-				if (PanoplyLogger.on) wt.getWakeableTask().setCausingEvent(msr);
+				if (PanoplyLogger.on) wt.getWakeableTask().setCausingEvent(panaevt);
 				timer.schedule(wt,SEARCHTIMEOUT);
 			}
 		}
