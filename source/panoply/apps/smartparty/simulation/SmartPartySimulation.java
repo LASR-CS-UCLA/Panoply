@@ -671,7 +671,12 @@ public class SmartPartySimulation implements Runnable {
 					
 					// compute string to print for song selection mode
 					String voteType;
-					if (PARTYMODE == VOTE) voteType = "Vote";
+					if (PARTYMODE == VOTE){
+						if (COORDINATEVOTE)
+							voteType = "CoordinatedVote";
+						else
+							voteType = "Vote";
+					}
 					else if (PARTYMODE == TIERVOTE) voteType = "Tiervote";
 					else if (PARTYMODE == ROUNDROBIN) voteType = "RoundRobin";
 					else if (PARTYMODE == MAXSAT) voteType = "Maxsat";
