@@ -54,12 +54,13 @@ public abstract class SphereApp extends EventReceiver {
 		return super.sendMyEvent(sendEvent, condEvent);		
 	}
 	
-	public PanoplyAnalyzerEvent sendMyEvent(String protocolID, Event sendEvent, AnalyzerObject condEvent){
+	public PanoplyAnalyzerEvent sendMyEvent(String protocolID, Event sendEvent, 
+			AnalyzerObject condEvent, boolean addlayer){
 		// fixing the eventProducer
 		if (sendEvent!=null) {
 			sendEvent.setAppName(sphereappname);
 		}
-		return super.sendMyEvent(protocolID, sendEvent, condEvent);		
+		return super.sendMyEvent(protocolID, sendEvent, condEvent, addlayer);		
 	}
 	
 	

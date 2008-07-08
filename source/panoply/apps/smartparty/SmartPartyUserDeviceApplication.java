@@ -360,7 +360,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         if(!locinfo[3].equals(currentLocationAddr) && !locinfo[3].equals(targetLocation)) {
             
             System.out.println(getLocalSphereID() + ": Submitting Join Event " + locinfo[3] + "," + currentLocationAddr + ","+targetLocation);
-            sendMyEvent(CodeID.SP_USER_DEV_JOIN_LOC_SPHERE, new JoinEvent(new Network(locinfo[3])), event);
+            sendMyEvent(CodeID.SP_USER_DEV_JOIN_LOC_SPHERE, new JoinEvent(new Network(locinfo[3])), event, false);
             
             if(currentLocationAddr!=targetLocation) wrongLocations.add(targetLocation);
             targetLocation = locinfo[3];

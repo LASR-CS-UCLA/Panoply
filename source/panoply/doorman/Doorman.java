@@ -551,7 +551,7 @@ public class Doorman extends EventReceiver implements Runnable {
 	}
 
 	public void achievedCandidateStatus(SphereHandle sh, JoinEvent response) {
-		sendMyEvent(CodeID.P_ACHIEVE_CAND_DOORMAN_OUT_SENDING, new CandidateEvent(sh), response);
+		sendMyEvent(CodeID.P_ACHIEVE_CAND_DOORMAN_OUT_SENDING, new CandidateEvent(sh), response, false);
 	}
 
 	public void queueEvent(Event evt) {

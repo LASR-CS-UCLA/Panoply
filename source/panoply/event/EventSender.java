@@ -96,7 +96,7 @@ public class EventSender extends DefaultStatelessAnalyzerObject {
 	 * @param event the newly created event to be send out/up
 	 */
 	public PanoplyAnalyzerEvent sendMyEvent(
-			String protocolID, Event event, AnalyzerObject conditionEvent) {
+			String protocolID, Event event, AnalyzerObject conditionEvent, boolean addlayer) {
 		if (outgoingEventHandler==null){
 			if (Debug.on) Debug.print(this.toString(), Debug.WARNING, OUTPUT_EVENT_HANDLER_NOT_SET);
 			return null;
@@ -109,7 +109,8 @@ public class EventSender extends DefaultStatelessAnalyzerObject {
 				return null;
 			}
 			anaEvent = PanoplyLogger.logPanoplyEventSending(protocolID, 
-					event, this, outgoingEventHandler, conditionEvent, null);			
+					event, this, outgoingEventHandler, conditionEvent, null);	
+			if (addlayer) event.addObjectStateLayer();
 		}
 		outgoingEventHandler.queueEvent(event);
 		return anaEvent;

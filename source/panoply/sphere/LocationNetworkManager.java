@@ -156,7 +156,7 @@ public class LocationNetworkManager extends EventReceiver implements Runnable {
 								if(locinfo[1] != null && locinfo[1].equals("UCLAWLAN")) 
                                     je.setAuthenticator(new UCLAWLANAuthenticator(sm));
 								
-								sendMyEvent(CodeID.P_LOC_NET_MAN_JOIN_SPHERE, je, evt);
+								sendMyEvent(CodeID.P_LOC_NET_MAN_JOIN_SPHERE, je, evt, false);
 								//	if(locinfo[1].equals("CSD")) new CSDAuthenticator();
 								joining = false;
 								triggeredRendezvousRescue = false;

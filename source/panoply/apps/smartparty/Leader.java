@@ -220,14 +220,14 @@ public class Leader extends SphereApp implements Runnable {
 					evt,		// condition
 					null		// no parameter
 					);
-			mnr.addObjectStateLayer();		// preparing to go down protocol layer
+			// mnr.addObjectStateLayer();		// preparing to go down protocol layer
 			
 			// ANALYZER: reset the analyzerObjectMediaNominationResponseList 
 			// for the new nomination request		
 			analyzerObjectMediaNominationResponseList = new Vector<AnalyzerObject>();
 		}
 		
-		sendMyEvent(CodeID.SP_MEDIA_NOMINATION_REQ_SEND, mnr, null);
+		sendMyEvent(CodeID.SP_MEDIA_NOMINATION_REQ_SEND, mnr, null, true);
 		if(Debug.on) Debug.println(moduleName,Debug.INFO,"Sent MediaNomination event!");
 		
 		//create a wakeup task that sets the suggestions ready flag and pings the queue

@@ -663,10 +663,10 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 							msr, this, causedevt,
 							mediaTitle.getAnalyzerEventParameter()
 							);
-					msr.addObjectStateLayer();		// preparing to go down protocol layer
+					// msr.addObjectStateLayer();		// preparing to go down protocol layer
 				}
 				
-		        sendMyEvent (CodeID.SP_MEDIA_SEARCH_REQ_SEND, msr, null);
+		        sendMyEvent (CodeID.SP_MEDIA_SEARCH_REQ_SEND, msr, null, true);
 				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Searching for " + mediaTitle);
 				
 				// ANALYZER: reset the MediaSearchResponseList for the new search request		
