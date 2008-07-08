@@ -665,8 +665,8 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 							msr, this, causedevt,
 							mediaTitle.getAnalyzerEventParameter()
 							);
-					msr.addObjectStateLayer();		// preparing to go down protocol layer
 					precondwrapper = new AnalyzerPreConditionWrapperObject(msr);
+					msr.addObjectStateLayer();		// preparing to go down protocol layer
 				}
 				
 		        sendMyEvent (CodeID.SP_MEDIA_SEARCH_REQ_SEND, msr, null, false);
