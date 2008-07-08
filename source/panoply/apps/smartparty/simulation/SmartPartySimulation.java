@@ -21,8 +21,8 @@ public class SmartPartySimulation implements Runnable {
 	static int SONGLENGTH = 3;
 	static int PARTYLENGTH = 30; // number of songs in a party
 	static double DYNAMISM = 0;
-	static Integer ITERATIONS = 150;	//original value for simulating.
-	//static Integer ITERATIONS = 15;	//temporary for testing after modifications.
+	//static Integer ITERATIONS = 150;	//original value for simulating.
+	static Integer ITERATIONS = 15;	//temporary for testing after modifications.
 	static double DYNINCR = 0.05;
 	static double DIBEGIN = 0.0;
 	static double MAXDI = 0.05;
@@ -52,6 +52,7 @@ public class SmartPartySimulation implements Runnable {
 	static final int THRESHOLDHIGHESTSAT = 4; // guests move to room with highest satisfaction in history (may stay in current room)
 	static final int THRESHOLDHIGHESTSATCOMMIT = 5; // guests move to room with highest average satisfaction in history that is not current room.
 	static final int THRESHOLDRANDOMPOPWEIGHTED = 6;	//next room chosen at random, but weighted by population in each room. less crowded -> more likely
+	static final int VCBASED = 7;	// choose room that contains the VC we are most attracted to, using kevins attraction rules and threshold.
 	
 	/*
 	 * the values for each model were computed through many simulations of 18 and 30 guests 
@@ -70,8 +71,8 @@ public class SmartPartySimulation implements Runnable {
 	// not final in case they need to be overridden from command line later on
 	// i.e. if new mobility models are added and need to be tested with a range of values.
 	
-	static int MEDIAHISTORYLENGTH[] = {1,1,4,4,2,2,5}; // values for each mobility model.
-	static double SATTHRESHOLD[] = {0,0,1,1,2.25,2.25,0.5}; // values for each mobility model
+	static int MEDIAHISTORYLENGTH[] = {1,1,4,4,2,2,5,1}; // values for each mobility model.
+	static double SATTHRESHOLD[] = {0,0,1,1,2.25,2.25,0.5,0}; // values for each mobility model
 	
 	static final boolean GIVEROOMACHANCE = false; 
 
@@ -183,6 +184,7 @@ public class SmartPartySimulation implements Runnable {
 	Vector<Double>[] lmsgresults;
 	
 	Vector<Double>[][] roompopresults;
+	Vector<Double>[][] roomsdresults;
 	Vector<Double>[] roomchangeresults;
 	Vector<Double>[] roomchangeuresults;
 	Vector<Double>[] roomchangedresults;
@@ -250,6 +252,7 @@ public class SmartPartySimulation implements Runnable {
 		ratingperroundresults = new Vector[(int) (1 / DYNINCR)][PARTYLENGTH];	// average satisfaction
 		gcperroundresults = new Vector[(int) (1 / DYNINCR)][PARTYLENGTH];	// average instantaneous fairness
 		roomchangeperroundresults = new Vector[(int) (1 / DYNINCR)][PARTYLENGTH];	// average room changes per guest
+		roomsdresults = new Vector[(int) (1 / DYNINCR)][PARTYLENGTH];	//this vector stores the standard deviation in room population for a round.
 		
 		// now the actual vectors are initialized
 		for (int i = 0; i < 1 / DYNINCR; i++) {
@@ -273,6 +276,7 @@ public class SmartPartySimulation implements Runnable {
 				ratingperroundresults[i][round] = new Vector<Double>();
 				roomchangeperroundresults[i][round] = new Vector<Double>();
 				gcperroundresults[i][round] = new Vector<Double>();
+				roomsdresults[i][round] = new Vector<Double>();
 			}
 			
 			roomchangeresults[i] = new Vector<Double>();
@@ -369,6 +373,10 @@ public class SmartPartySimulation implements Runnable {
 				for (int room = 0; room < NUMROOMS; room++)
 					roomPopStats[room] = new Statistics();
 				
+				Statistics roomPopStDevStats[] = new Statistics[PARTYLENGTH];
+				for (int i = 0; i < PARTYLENGTH; i++)
+					roomPopStDevStats[i] = new Statistics();
+				
 				System.err.print(DYNAMISM + ":");
 				Date startDate = new Date();
 				
@@ -442,7 +450,7 @@ public class SmartPartySimulation implements Runnable {
 						ratingPerRoundStats[i].add(guests.getLastRoundMeanRating());
 						gcPerRoundStats[i].add(guests.getInstantRatingGC());
 						roomChangePerRoundStats[i].add(guests.getLastRoundRoomChangesPerGuest());
-						
+						roomPopStDevStats[i].add(guests.getRoomPopulationStDev());
 
 						/*GiniCoefficient gc = new GiniCoefficient();
 						for (int i = 0; i < numGuests; i++) {
@@ -553,9 +561,11 @@ public class SmartPartySimulation implements Runnable {
 						double roomChangePerRoundMedian = roomChangePerRoundStats[round].median();
 						double ratingPerRoundMedian = ratingPerRoundStats[round].median();
 						double gcPerRoundMedian = gcPerRoundStats[round].median();
+						double roomPopStDevMedian = roomPopStDevStats[round].median();
 						roomchangeperroundresults[dyn][round].add(roomChangePerRoundMedian);
 						ratingperroundresults[dyn][round].add(ratingPerRoundMedian);
 						gcperroundresults[dyn][round].add(gcPerRoundMedian);
+						roomsdresults[dyn][round].add(roomPopStDevMedian);
 					}
 					
 					// for each room, gather room population results
@@ -592,6 +602,7 @@ public class SmartPartySimulation implements Runnable {
 			FileWriter ratingprw = new FileWriter(fileprefix + "-rating-per-round");
 			FileWriter gcprw = new FileWriter(fileprefix + "-gc-per-round");
 			FileWriter sumw = new FileWriter(fileprefix + "-summary");
+			FileWriter rsdw = new FileWriter(fileprefix + "-room-population-stdev-per-round");
 			
 			rw.write("#" + "Iterations: " + ITERATIONS + ", DynIncr: "
 					+ DYNINCR + ", MinGuests: " + MINGUESTS + ", MaxGuests: "
@@ -644,12 +655,14 @@ public class SmartPartySimulation implements Runnable {
 					roomcprw.write("# Average probability that a guest moves in each round, starting at round 1.\n");
 					ratingprw.write("# Average satisfaction per user for each round, starting at round 1.\n");
 					gcprw.write("# Average instantaneous fairness for each round, starting at round 1.\n");
-					// write out per-round statistics, comma separated.
+					rsdw.write("# Median of standard deviations among room populations for each round, starting at round 1.\n");
+					// write out per-round statistics, newline separated.
 					for (int round = 0; round < PARTYLENGTH; round++){
 						
-						roomcprw.write(roomchangeperroundresults[i][round].elementAt(c).toString() + ',');
-						ratingprw.write(ratingperroundresults[i][round].elementAt(c).toString() + ',');
-						gcprw.write(gcperroundresults[i][round].elementAt(c).toString() + ',');
+						roomcprw.write(roomchangeperroundresults[i][round].elementAt(c).toString() + '\n');
+						ratingprw.write(ratingperroundresults[i][round].elementAt(c).toString() + '\n');
+						gcprw.write(gcperroundresults[i][round].elementAt(c).toString() + '\n');
+						rsdw.write(roomsdresults[i][round].elementAt(c).toString() + '\n');
 					}
 					
 					// write out room population stats
@@ -696,6 +709,7 @@ public class SmartPartySimulation implements Runnable {
 					else if (MOBILITYMODEL == THRESHOLDHIGHESTSAT) mobilityModelType = "THRESHOLDHIGHESTSAT";
 					else if (MOBILITYMODEL == THRESHOLDHIGHESTSATCOMMIT) mobilityModelType = "THRESHOLDHIGHESTSATCOMMIT";
 					else if (MOBILITYMODEL == THRESHOLDRANDOMPOPWEIGHTED) mobilityModelType = "THRESHOLDRANDOMPOPWEIGHTED";
+					else if (MOBILITYMODEL == VCBASED) mobilityModelType = "VCBASED";
 
 					// write out header defining fields in summary
 					sumw.write("# Format for summary is as follows:\n" +
@@ -748,6 +762,7 @@ public class SmartPartySimulation implements Runnable {
 				ratingprw.write("\n");
 				gcprw.write("\n");
 				sumw.write("\n");
+				rsdw.write("\n");
 			}
 			
 			// dont forget to close files or else they aren't written to disk...
@@ -768,6 +783,7 @@ public class SmartPartySimulation implements Runnable {
 			ratingprw.close();
 			gcprw.close();
 			sumw.close();
+			rsdw.close();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

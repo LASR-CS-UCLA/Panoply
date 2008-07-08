@@ -1336,6 +1336,28 @@ public class GuestPool implements Runnable {
 				sum += 1;
 		return sum / guests.length;
 	}
+	
+	public double getRoomPopulationStDev(){
+		double roomPopMean = 0;
+		for (int x : roomPopulation)
+			roomPopMean += x;
+		roomPopMean /= SmartPartySimulation.NUMROOMS;
+		
+		double devs[] = new double[SmartPartySimulation.NUMROOMS];
+		
+		for (int i = 0; i < SmartPartySimulation.NUMROOMS; i++){
+			devs[i] = roomPopulation[i] - roomPopMean;
+			devs[i] *= devs[i];
+		}
+		
+		double devsMean = 0;
+		for (double x : devs)
+			devsMean += x;
+		
+		devsMean /= SmartPartySimulation.NUMROOMS;
+		
+		return Math.sqrt(devsMean); 
+	}
 		
 	public Statistics getAvailabilityInfo() {
 		return availStats;

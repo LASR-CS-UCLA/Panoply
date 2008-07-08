@@ -712,6 +712,7 @@ public class Guest  {
 			case SmartPartySimulation.THRESHOLDHIGHESTSAT: nextRoom = nextRoomThresholdHighestSat(false); break;
 			case SmartPartySimulation.THRESHOLDHIGHESTSATCOMMIT: nextRoom = nextRoomThresholdHighestSat(true); break;
 			case SmartPartySimulation.THRESHOLDRANDOMPOPWEIGHTED: nextRoom = nextRoomRandomPopWeighted(); break;
+			case SmartPartySimulation.VCBASED: nextRoom = nextRoomVCAttraction(); break;
 			default: nextRoom = currentRoom; break;
 		}
 		
@@ -902,6 +903,30 @@ public class Guest  {
 			// we stay in current room. average satisfaction is above SATTHRESHOLD
 			return currentRoom;
 		}
+	}
+	
+	int nextRoomVCAttraction(){
+		// move to the room that contains the VC we are most attracted to.
+		// calculate attraction in the same way as we do in finding a new group in one room.
+			
+		// find the maximum attraction out of the vcs in each room.
+		int candidateRoom = 0;
+		double candidateAttraction = Double.NEGATIVE_INFINITY;
+		
+		for (int room = 0; room < SmartPartySimulation.NUMROOMS; room++){
+			
+			for (VoteCoordinator v : pool.vcs.elementAt(room)){
+				double thisAttraction = v.calculateAttraction(this);
+				if (thisAttraction > candidateAttraction){
+					candidateAttraction = thisAttraction;
+					candidateRoom = room;
+				}
+			}
+		}
+		if (candidateAttraction > SmartPartySimulation.ATTRACTTHRESHOLD)
+			return candidateRoom;
+		else
+			return currentRoom;
 	}
 	
 	public int getID() {
