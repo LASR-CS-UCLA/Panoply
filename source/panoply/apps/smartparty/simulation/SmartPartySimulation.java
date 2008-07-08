@@ -21,8 +21,8 @@ public class SmartPartySimulation implements Runnable {
 	static int SONGLENGTH = 3;
 	static int PARTYLENGTH = 30; // number of songs in a party
 	static double DYNAMISM = 0;
-	//static Integer ITERATIONS = 150;	//original value for simulating.
-	static Integer ITERATIONS = 15;	//temporary for testing after modifications.
+	static Integer ITERATIONS = 150;	//original value for simulating.
+	//static Integer ITERATIONS = 15;	//temporary for testing after modifications.
 	static double DYNINCR = 0.05;
 	static double DIBEGIN = 0.0;
 	static double MAXDI = 0.05;
