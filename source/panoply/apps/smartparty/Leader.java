@@ -212,9 +212,8 @@ public class Leader extends SphereApp implements Runnable {
 		mnr.setScope(new TtlEventScope(2));
 		
 		// ANALYZER
-		PanoplyAnalyzerEvent panaevt = null;
 		if (PanoplyLogger.on){
-			panaevt = PanoplyLogger.logPanoplyObjectCreated(
+			PanoplyLogger.logPanoplyObjectCreated(
 					CodeID.SP_MEDIA_NOMINATION_REQ_CREATE,
 					mnr, 		// created obj
 					this, 		// creator
@@ -228,7 +227,7 @@ public class Leader extends SphereApp implements Runnable {
 			analyzerObjectMediaNominationResponseList = new Vector<AnalyzerObject>();
 		}
 		
-		sendMyEvent(mnr);
+		sendMyEvent(CodeID.SP_MEDIA_NOMINATION_REQ_SEND, mnr, null);
 		if(Debug.on) Debug.println(moduleName,Debug.INFO,"Sent MediaNomination event!");
 		
 		//create a wakeup task that sets the suggestions ready flag and pings the queue
@@ -260,7 +259,7 @@ public class Leader extends SphereApp implements Runnable {
 				}
 			});
 		//Schedule a timer task to ping us when timer has elapsed
-		if (PanoplyLogger.on) wt.getWakeableTask().setCausingEvent(panaevt);
+		if (PanoplyLogger.on) wt.getWakeableTask().setCausingEvent(mnr);
 		timer.schedule(wt,NOMINATIONTIMEOUT);
 		waitingForNominations = true;
 	}
