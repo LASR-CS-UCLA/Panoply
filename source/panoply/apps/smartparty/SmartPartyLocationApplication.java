@@ -245,10 +245,13 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 					    		" waitingForSearchResults:"+waitingForSearchResults+ " waitingForDeliveryResponse:" + waitingForDeliveryResponse);
 						if(songs.size()>=QUEUESIZE) { needsNewSong = false; continue; }
 					    System.out.println(getLocalSphereID() + " NeedsNewSong is " +needsNewSong + ", queue size is " + songs.size());
-						if (songSelection == SmartPartyConstants.roundRobin)
+						if (songSelection == SmartPartyConstants.roundRobin){
+							if (PanoplyLogger.on) aqt.logNeedNewSongEvent();
 							requestMediaSuggestions();
-						else if (songSelection == SmartPartyConstants.individualVoting)
+						} else if (songSelection == SmartPartyConstants.individualVoting){
+							if (PanoplyLogger.on) aqt.logNeedNewSongEvent();
 							sendVoteForNextSongEvent();
+						}
 						continue;
 					}
 					if(waitingForSuggestions && suggestionsReady) {
@@ -1163,31 +1166,6 @@ class AudioQueueThread implements Runnable {
 				Thread.sleep(5000);
 			} catch (InterruptedException ie) { }
 			if(spla.members.size()>0 && spla.songs.size()<SmartPartyLocationApplication.QUEUESIZE) {
-				if (PanoplyLogger.on){
-					Vector<AnalyzerObject> precondlst = new Vector<AnalyzerObject>();					
-					synchronized (spla.membersEventMap){
-						// analyzer logging purpose
-						Enumeration e = spla.membersEventMap.elements();						
-						while (e.hasMoreElements()){
-							precondlst.add((AnalyzerObject)e.nextElement());
-						}
-					}					
-					PanoplyAnalyzerEvent anaevt = PanoplyLogger.logPanoplyObjectCreated(
-							CodeID.SP_SONG_QUEUE_NOT_FULL_CREATE,
-							PanoplyAnalyzerEventTypes.SMART_PARTY_SPLA_SONG_QUEUE_NOT_FULL, // createdObject
-							this,			// creatorObject
-							null,			// conditionEvent
-							null			// no param
-							);
-					precondlst.add(anaevt);					
-					spla.analyzerEventNeedNewSong = PanoplyLogger.logPanoplyObjectCreatedWithMultipleConditions(
-							CodeID.SP_ROOM_NEED_NEW_SONG_CREATE,			// protocolID
-							PanoplyAnalyzerEventTypes.SMART_PARTY_SPLA_NEED_NEW_SONG, // createdObject
-							this, 			// creatorObject
-							precondlst,		// conditionEventList
-							null
-							);
-				}
 				
 			    //System.out.println("Queue size: " + spla.songs.size());
 				spla.needsNewSong = true;
@@ -1199,6 +1177,35 @@ class AudioQueueThread implements Runnable {
 				
 			}
 		}
+	}
+	
+	// ANALYZER
+	public void logNeedNewSongEvent(){
+		if (PanoplyLogger.on){
+			Vector<AnalyzerObject> precondlst = new Vector<AnalyzerObject>();					
+			synchronized (spla.membersEventMap){
+				// analyzer logging purpose
+				Enumeration e = spla.membersEventMap.elements();						
+				while (e.hasMoreElements()){
+					precondlst.add((AnalyzerObject)e.nextElement());
+				}
+			}					
+			PanoplyAnalyzerEvent anaevt = PanoplyLogger.logPanoplyObjectCreated(
+					CodeID.SP_SONG_QUEUE_NOT_FULL_CREATE,
+					PanoplyAnalyzerEventTypes.SMART_PARTY_SPLA_SONG_QUEUE_NOT_FULL, // createdObject
+					this,			// creatorObject
+					null,			// conditionEvent
+					null			// no param
+					);
+			precondlst.add(anaevt);					
+			spla.analyzerEventNeedNewSong = PanoplyLogger.logPanoplyObjectCreatedWithMultipleConditions(
+					CodeID.SP_ROOM_NEED_NEW_SONG_CREATE,			// protocolID
+					PanoplyAnalyzerEventTypes.SMART_PARTY_SPLA_NEED_NEW_SONG, // createdObject
+					this, 			// creatorObject
+					precondlst,		// conditionEventList
+					null
+					);
+		}		
 	}
 	
 	public void kill() {
