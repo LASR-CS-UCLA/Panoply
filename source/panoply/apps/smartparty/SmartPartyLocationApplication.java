@@ -657,16 +657,19 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				currentSearchTitle = mediaTitle.suggestion.elementAt(0);
 				msr.setAttachment(currentSearchTitle);
 
+				// ANALYZER
+				AnalyzerPreConditionWrapperObject precondwrapper = null;
 				if (PanoplyLogger.on){
 					PanoplyLogger.logPanoplyObjectCreated(
 							CodeID.SP_MEDIA_SEARCH_REQ_CREATE,
 							msr, this, causedevt,
 							mediaTitle.getAnalyzerEventParameter()
 							);
-					// msr.addObjectStateLayer();		// preparing to go down protocol layer
+					msr.addObjectStateLayer();		// preparing to go down protocol layer
+					precondwrapper = new AnalyzerPreConditionWrapperObject(msr);
 				}
 				
-		        sendMyEvent (CodeID.SP_MEDIA_SEARCH_REQ_SEND, msr, null, true);
+		        sendMyEvent (CodeID.SP_MEDIA_SEARCH_REQ_SEND, msr, null, false);
 				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Searching for " + mediaTitle);
 				
 				// ANALYZER: reset the MediaSearchResponseList for the new search request		
@@ -705,7 +708,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 					
 				};
 				//Schedule a timer task to ping us when timer has elapsed
-				if (PanoplyLogger.on) wt.getWakeableTask().setCausingEvent(msr);
+				if (PanoplyLogger.on) wt.getWakeableTask().setCausingEvent(precondwrapper);
 				timer.schedule(wt,SEARCHTIMEOUT);
 			}
 		}
