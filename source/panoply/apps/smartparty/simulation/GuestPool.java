@@ -80,12 +80,13 @@ public class GuestPool implements Runnable {
 		*/
 		
 		guests = new Guest[numGuests];
+		roomPopulation = new int[SmartPartySimulation.NUMROOMS];
 		
 		//we want to distribute guests among available rooms...
 		int room = 0;
 		for(int i = 0; i<numGuests;i++) {
 			guests[i] = new Guest(i,SmartPartySimulation.NUMGUESTSONGS, this);
-			
+			roomPopulation[room]++;
 			guests[i].currentRoom = room++;
 			if (room >= SmartPartySimulation.NUMROOMS) room = 0;
 		}
@@ -1371,7 +1372,7 @@ public class GuestPool implements Runnable {
 		
 	}
 	
-	public void runOneIter() {
+	public void runOneIter(boolean guestsMove) {
 			
 			if(songCount == 0) songCount = pool.mediaCount.keySet().size();
 			synchronized(guests) {
@@ -1379,42 +1380,43 @@ public class GuestPool implements Runnable {
 					//reset room populations to be built during guest movement processing
 					roomPopulation = new int[SmartPartySimulation.NUMROOMS];
 					
-					//process guest movement.
-					for(int i=0; i < guests.length; i++){
-						int oldRoom = guests[i].currentRoom; //save the current room
-						int newRoom = guests[i].nextRoom(); // calculate and save the next room
-							
-						//update room population
-						roomPopulation[newRoom]++;
-						
-						if (oldRoom != newRoom){
-							// the guest moved to a new room
-							System.out.println("Guest " + i + " moves from room " + oldRoom + " to " + newRoom);
-							
-							
-							//we may need to disassociate from coordination group
-							if(SmartPartySimulation.COORDINATEVOTE && guests[i].hasVCS()) {
+					if (guestsMove){
+						//process guest movement.
+						for(int i=0; i < guests.length; i++){
+							int oldRoom = guests[i].currentRoom; //save the current room
+							int newRoom = guests[i].nextRoom(); // calculate and save the next room
 								
-								// guest i is part of a vote coordination group
-								VoteCoordinator v = guests[i].vcs;
+							//update room population
+							roomPopulation[newRoom]++;
+							
+							if (oldRoom != newRoom){
+								// the guest moved to a new room
+								System.out.println("Guest " + i + " moves from room " + oldRoom + " to " + newRoom);
 								
-								guests[i].clearVCS();
-								guests[i].setHasVCS(false);
-
-								if (v.guests.size() == 0){
-									//no other members
-									//we can just destroy this vote coordination group
-									Vector<VoteCoordinator> roomVcs = vcs.elementAt(oldRoom);
-									roomVcs.remove(v);
-									vcs.set(oldRoom, roomVcs);
+								
+								//we may need to disassociate from coordination group
+								if(SmartPartySimulation.COORDINATEVOTE && guests[i].hasVCS()) {
+									
+									// guest i is part of a vote coordination group
+									VoteCoordinator v = guests[i].vcs;
+									
+									guests[i].clearVCS();
+									guests[i].setHasVCS(false);
+	
+									if (v.guests.size() == 0){
+										//no other members
+										//we can just destroy this vote coordination group
+										Vector<VoteCoordinator> roomVcs = vcs.elementAt(oldRoom);
+										roomVcs.remove(v);
+										vcs.set(oldRoom, roomVcs);
+									}
 								}
 							}
+							
+							if (guests[i].vcs != null && guests[i].currentRoom != guests[i].vcs.currentRoom)
+								System.err.println("GUEST NOT IN SAME ROOM AS COORDINATOR");
 						}
-						
-						if (guests[i].vcs != null && guests[i].currentRoom != guests[i].vcs.currentRoom)
-							System.err.println("GUEST NOT IN SAME ROOM AS COORDINATOR");
 					}
-					
 					//write out guest populations
 					printRoomPopulations();
 					// save stats.
@@ -1502,19 +1504,19 @@ public class GuestPool implements Runnable {
 							// none of these should come up
 							for (VoteCoordinator v : vcs.elementAt(room)){
 								if (v.guests.size() == 0)
-									System.err.println("EMPTY VCS");
+									System.err.println("VCS ERROR: EMPTY VCS");
 								if (v.currentRoom != room)
-									System.err.println("VCS IN WRONG ROOM");
+									System.err.println("VCS ERROR: VCS IN WRONG ROOM");
 								if (v.coordinator == null)
-									System.err.println("NULL COORDINATOR");
+									System.err.println("VCS ERROR: NULL COORDINATOR");
 								else if (v.coordinator.currentRoom != room){
-									System.err.println("COORDINATOR IN WRONG ROOM");
+									System.err.println("VCS ERROR: COORDINATOR IN WRONG ROOM");
 									if (!v.guests.contains(v.coordinator))
-										System.err.println("COORDINATOR NOT MEMBER OF VCS");
+										System.err.println("VCS ERROR: COORDINATOR NOT MEMBER OF VCS");
 								}
 								for (Guest aGuest : v.guests)
 									if (aGuest.currentRoom != room)
-										System.err.println("GUEST IN WRONG ROOM FOR VCS");
+										System.err.println("VCS ERROR: GUEST IN WRONG ROOM FOR VCS");
 							}
 							
 							if(vcs.elementAt(room).size()==0) {

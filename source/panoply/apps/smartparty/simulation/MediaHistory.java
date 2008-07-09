@@ -175,7 +175,7 @@ public class MediaHistory {
 				sum += roomHistory[room][i];
 				numSongs++;
 			}
-		
+
 		return sum/roomHistory[room].length;
 	}
 	

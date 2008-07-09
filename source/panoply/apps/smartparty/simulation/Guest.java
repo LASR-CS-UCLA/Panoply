@@ -908,7 +908,7 @@ public class Guest  {
 	int nextRoomVCAttraction(){
 		// move to the room that contains the VC we are most attracted to.
 		// calculate attraction in the same way as we do in finding a new group in one room.
-			
+		
 		// find the maximum attraction out of the vcs in each room.
 		int candidateRoom = 0;
 		double candidateAttraction = Double.NEGATIVE_INFINITY;
@@ -923,10 +923,12 @@ public class Guest  {
 				}
 			}
 		}
+		
+		// move to that room if the attraction is greater than the threshold we use for switching VCs
 		if (candidateAttraction > SmartPartySimulation.ATTRACTTHRESHOLD)
 			return candidateRoom;
-		else
-			return currentRoom;
+			
+		return currentRoom;
 	}
 	
 	public int getID() {

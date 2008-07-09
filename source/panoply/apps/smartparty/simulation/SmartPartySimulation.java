@@ -414,7 +414,12 @@ public class SmartPartySimulation implements Runnable {
 					// System.out.println(NUMGUESTS + ","+DYNAMISM+","+j);
 					for (int i = 0; i < PARTYLENGTH; i++) {
 						boolean playedSong = false;
-						guests.runOneIter(); // update preferences, dynamics
+						
+						if (i == 0)
+							guests.runOneIter(false);	// guests dont move in first round.
+						else
+							guests.runOneIter(true);
+						// update preferences, dynamics
 						// select proxies
 						// voting should be handled here?
 						// guests move around.
