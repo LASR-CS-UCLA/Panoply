@@ -71,25 +71,14 @@ public class MediaPrefs {
 	}
 	
 	void addMedia(Hashtable<String,String> songs) {
-		/*
-		 * used at end to calculate average preference for a genre or album
-		 * running totals of preference for genres and artists
-		 * 		 stored in MediaPrefs.genre and MediaPrefs.artist
-		 * At end, averages are stored in MediaPrefs.genre and MediaPrefs.artist
-		 * 
-		 */
-		
-		// stores temporary information about number of times an artist is seen
-		// global artists vector stores sum of ratings
-		// these values are used to find averages over a genre and artist.
-		Vector<RatedField> artistCounts = new Vector<RatedField>();
-		Vector<RatedField> genreCounts = new Vector<RatedField>();
+
 		if(Debug.on) Debug.println(moduleName,Debug.INFO,"addMedia: Begin");
 		for(String song : songs.keySet()) {
 			if(Debug.on) Debug.println(moduleName,Debug.INFO,"addMedia: " + song);
 			RatedContent rc = new RatedContent(song,0);
 			if(Debug.on) Debug.println(moduleName,Debug.INFO,"addMedia: creating MediaMetaData for " + song);
 			rc.content = new MediaMetaData(songs.get(song), true);
+			rc.content.setAbsolutePath(rc.content.filename);
 			rc.content.filename = song; // we want rc.content.filename to be filename, not relative path
 			if(Debug.on) Debug.println(moduleName,Debug.INFO,"addMedia: MediaMetaData: " + rc.content.toString());
 			int i;
@@ -104,14 +93,71 @@ public class MediaPrefs {
 				i = prefs.indexOf(rc);
 				if(Debug.on) Debug.println(moduleName,Debug.INFO,"addMedia: added RatedContent: " + rc);
 			}
+		}
+		
+		calculateGenreAverages();
+		calculateArtistAverages();
+	}
+	
+	Hashtable<String,String> addFromIpod(String mountpoint){
+		Hashtable<String,String> mediaMap = new Hashtable<String, String>();
+		
+		try {
+			ITunesDBParser itdbp = new ITunesDBParser(mountpoint);
+		
+			while(itdbp.trackReadyToParse()){
+				RatedContent rc = itdbp.parseTrack();
+				
+				if (rc != null){
+					prefs.insert(rc);
+					mediaMap.put(rc.content.getFilename(), rc.content.getAbsolutePath());
+				}
+			}
+		} catch (IOException ioe) { ioe.printStackTrace(); }
 			
-			//Compute artist and genre running totals:
+		calculateGenreAverages();
+		calculateArtistAverages();
+		
+		return mediaMap;
+	}
+	
+	void calculateGenreAverages(){
+		Vector<RatedField> genreCounts = new Vector<RatedField>();
+		
+		for(RatedContent rc : prefs){
+			String g = rc.content.getGenre();
+			double r = rc.getPureRating();
 			
-			if(Debug.on) Debug.println(moduleName,Debug.INFO,"addMedia: pulling artist, genre, rating fields for " + song);
-			// copy pertinent info.
-			String a = prefs.elementAt(i).content.artist;
-			String g = prefs.elementAt(i).content.genre;
-			double r = prefs.elementAt(i).rating;
+			// if no genre in tag, skip.
+			if (g != "" && g != "Unknown"){
+				RatedField gen = new RatedField(g, r);
+				if (genres.contains(gen)) {
+					//we've heard of this genre before
+					int j = genres.indexOf(gen);
+					genreCounts.elementAt(j).value++;
+					genres.elementAt(j).value += r;
+				}
+				else{
+					// we've never heard of this genre before now.
+					genres.add(gen);
+					genreCounts.add(new RatedField(g, 1));
+				}
+			}
+		}
+		
+		// compute averages after finding counts and sums.
+		for (RatedField r : genres){
+			int i = genres.indexOf(r);
+			r.value /= genreCounts.elementAt(i).value;
+		}
+	}
+	
+	void calculateArtistAverages(){
+		Vector<RatedField> artistCounts = new Vector<RatedField>();
+		
+		for(RatedContent rc : prefs){
+			String a = rc.content.getArtist();
+			double r = rc.getPureRating();
 			
 			// if no artist in tag, skip.
 			if(Debug.on) Debug.println(moduleName,Debug.INFO,"addMedia: comparing " + a + " to known artists");
@@ -129,45 +175,13 @@ public class MediaPrefs {
 					artistCounts.add(new RatedField(a,1));
 				}
 			}
-			
-			if(Debug.on) Debug.println(moduleName,Debug.INFO,"addMedia: comparing " + g + " to known genres");
-			// if no genre in tag, skip.
-			if (g != "" && g != "Unknown"){
-				RatedField gen = new RatedField(g, r);
-				if (genres.contains(gen)) {
-					//we've heard of this genre before
-					int j = genres.indexOf(gen);
-					genreCounts.elementAt(j).value++;
-					genres.elementAt(j).value += r;
-				}
-				else{
-					// we've never heard of this genre before now.
-					genres.add(gen);
-					genreCounts.add(new RatedField(g, 1));
-				}
-			}
-			if(Debug.on) Debug.println(moduleName,Debug.INFO,"addMedia: Done with " + song);
 		}
 		
-		if(Debug.on) Debug.println(moduleName,Debug.INFO,"addMedia: computing artist averages...");
-		// compute averages after adding all media present
+		// compute averages after finding counts and sums.
 		for (RatedField r : artists){
 			int i = artists.indexOf(r);
 			r.value /= artistCounts.elementAt(i).value;
-			//if(Debug.on) Debug.println(moduleName,Debug.INFO,r);
 		}
-		if(Debug.on) Debug.println(moduleName,Debug.INFO,"addMedia: computed artist averages!");
-		if(Debug.on) Debug.println(moduleName,Debug.INFO,"addMedia: computing genre averages...");
-		for (RatedField r : genres){
-			int i = genres.indexOf(r);
-			r.value /= genreCounts.elementAt(i).value;
-			//if(Debug.on) Debug.println(moduleName,Debug.INFO,r);
-		}
-		if(Debug.on) Debug.println(moduleName,Debug.INFO,"addMedia: computed genre averages!");
-		if(Debug.on) Debug.println(moduleName,Debug.INFO,"addMedia: Known artists: " + artists.toString());
-
-		if(Debug.on) Debug.println(moduleName,Debug.INFO,"addMedia: Known genres: " + genres.toString());
-		if(Debug.on) Debug.println(moduleName,Debug.INFO,"addMedia: Done!");
 	}
 	
 	/*

@@ -132,8 +132,21 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         /* Create our EventMatcher to register for events we're interested in */
 
         mprefs = new MediaPrefs();
-        initializeMediaMap(SpherePrefs.getProperty("MediaDir","MediaDir"));
-        mprefs.addMedia(mediaMap);
+        // check media source
+        if(SpherePrefs.getProperty("MediaSource", "MediaDir").equals("ipod")){
+        	
+        	// get ipod mount point from Panoply.properties
+        	String ipodMountPoint = SpherePrefs.getProperty("IpodMountPoint");
+        	if (ipodMountPoint == null) {
+        		if (Debug.on) Debug.print(ModuleName, Debug.WARNING, "IPOD SPECIFIED AS SOURCE BUT IpodMountPoint NOT DEFINED in Panoply.properties!");
+        	} else {
+        		// pass ipod mount point to MediaPrefs object to add media from ipod
+        		mediaMap = mprefs.addFromIpod(ipodMountPoint);
+        	}
+        }else{
+        	initializeMediaMap(SpherePrefs.getProperty("MediaDir","MediaDir"));
+        	mprefs.addMedia(mediaMap);
+        }
         EventMatcher ed = EventMatcher.createEventMatcher(new int[] {
                 EventType.LOCATION,EventType.MEMBERSHIP
         }, new String[] {

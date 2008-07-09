@@ -37,6 +37,7 @@ public class MediaMetaData implements Serializable
     String genre = "";
     String period = "";
     String tone = "";
+    String absolutePath = "";
     
     public MediaMetaData(String fname, boolean checkFile)
     {
@@ -218,5 +219,9 @@ public class MediaMetaData implements Serializable
 		if (param.getSubParameterCount()<=0) return null;
 		return param;
 	}
+	
+	public void setAbsolutePath(String p){ absolutePath = p; }
+	
+	public String getAbsolutePath() { return absolutePath; }
 	
 }
