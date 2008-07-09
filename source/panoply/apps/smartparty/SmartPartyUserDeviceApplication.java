@@ -122,8 +122,9 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         initialize(this);
         setSphereApp(this);
         setAppName(ModuleName);
-        
-        if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
+
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(CodeID.SP_USER_DEV_CREATED, 
+				this, null, null, null);
         
         databaseDirName = SpherePrefs.getProperty(SemanticLocationMapper.DefaultDBDirStringTag,
                   DefaultDatabaseDirName);
@@ -241,7 +242,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         	if (PanoplyLogger.on){
         		if (anaEventConnectedToMaster==null){
         			anaEventConnectedToMaster = PanoplyLogger.logPanoplyEventProcessing(
-        					null, 			// protocolID
+        					CodeID.SP_USER_DEV_MEMBER_REG_PROCESS, 			// protocolID
         					evt,			// analyzerEventInterface
         					null,			// unknown sender
         					this,			// processor
@@ -288,7 +289,14 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         newEvent.setAttachment(devType + ":" + spudaID.toString());
     	// ANALYZER
         if (PanoplyLogger.on){        	
-        	PanoplyLogger.logPanoplyObjectCreated(newEvent, this, anaEventConnectedToMaster);
+        	// PanoplyLogger.logPanoplyObjectCreated(newEvent, this, anaEventConnectedToMaster);
+        	PanoplyLogger.logPanoplyObjectCreated(
+        			CodeID.SP_MASTER_SPDB_QUERY_CREATE,		// protocolID
+        			newEvent, 								// createdObject
+        			this, 									// creatorObject
+        			anaEventConnectedToMaster, 				// conditionEvent
+        			null									// no extraParameter
+        			);
         	newEvent.addObjectStateLayer();		// preparing to go down protocol layer
         }
                 

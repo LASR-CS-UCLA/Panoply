@@ -1296,7 +1296,7 @@ class ConnectThread implements Runnable {
                     else{
                         je_resp = (JoinEvent) ois.readObject();
 						PanoplyLogger.logPanoplyEventRecved(
-								null,				// protocolID
+								CodeID.P_REL_MANAGER_DOORMAN_SUCCESS_RECV,				// protocolID
 								je_resp,			// analyzerEventInterface
 								ois, 				// sender
 								this, 				// receiver
@@ -1378,10 +1378,12 @@ class ConnectThread implements Runnable {
 						MemberEvent.PARENT); 
 				if (PanoplyLogger.on){
 					PanoplyLogger.logPanoplyEventSending(
-							newmemberevent,
-							this,				// sender
+							CodeID.P_REL_MANAGER_MEMBER_REG_SENDING,			// protocolID
+							newmemberevent, 	// analyzerEventInterface
+							this, 				// sender
 							rm.sm, 				// receiver
-							je_resp				// conditionEvent
+							je_resp, 			// conditionEvent
+							null				// no extraParameter
 							);
 				}
 				rm.sm.queueEvent(newmemberevent);

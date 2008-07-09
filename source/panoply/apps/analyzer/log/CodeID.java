@@ -31,6 +31,7 @@ public class CodeID {
 	
 	public static String P_EVENT_RECEIVER = "1204676956210";
 	
+	public static String P_ISI_SESS_DOORMAN_SUCCESS_SEND = "1215569344702";
 	public static String P_ISI_SOCK_LISTENER_CREATE = "1204676447050";
 
 	public static String P_JOINMAN_CREATED = "1204753518329";	
@@ -45,7 +46,10 @@ public class CodeID {
 	public static String P_LOC_NET_MAN_JOIN_SPHERE = "1204764655755";
 	public static String P_LOC_NET_MAN_REFRESH_PROCESSING = "1204764989114";	// not used
 	public static String P_LOC_NET_MAN_UPDATE_PROCESSING = "1205981123964";		// not used
+	
 	public static String P_REL_MANAGER_CREATE = "1204679269621";
+	public static String P_REL_MANAGER_DOORMAN_SUCCESS_RECV = "1215570343284";
+	public static String P_REL_MANAGER_MEMBER_REG_SENDING = "1215568596783";
 	
 	public static String P_SEMAN_LOC_MAP_CREATED = "1207539191389";
 	public static String P_SEMAN_LOC_MAP_LOC_ADDLOCDB_PROCESS = "1207538477968";	
@@ -62,6 +66,7 @@ public class CodeID {
 	public static String SP_AUDIO_CACHING_THREAD_CREATED = "1195510583942";  
 	
 	public static String SP_MASTER_CREATED = "1207595235156";
+	public static String SP_MASTER_SPDB_QUERY_CREATE = "1215547876608";
 	public static String SP_MASTER_SPDB_QUERY_PROCESS = "1207555663048";
 	public static String SP_MASTER_SPDB_UPDATE_CREATE = "1207552081411";
 	
@@ -88,7 +93,7 @@ public class CodeID {
 	public static String SP_MEDIA_SEARCH_RES_CREATE = "1195510583902";
 	public static String SP_MEDIA_SEARCH_RES_PROCESS = "1195510583904";
 	public static String SP_MEDIA_SEARCH_RES_TO = "1195510583919";
-	
+
 	public static String SP_MEMBER_REG_PROCESS_MS = "1204668068060";
 	public static String SP_MEMBER_REG_PROCESS = "1204018472603";
 	public static String SP_MEMBER_REG_SENDING = "1204049152104";
@@ -98,8 +103,10 @@ public class CodeID {
 	public static String SP_SONG_QUEUE_NOT_FULL_CREATE = "1204018809548";
 
 	public static String SP_USER_DEV_ADD_MAP = "1207539582251";	
+	public static String SP_USER_DEV_CREATED = "1215568452170";
 	public static String SP_USER_DEV_JOIN_LOC_SPHERE = "1207530400186";
 	public static String SP_USER_DEV_LOC_REFRESH_UPDATE_PROCESSING = "1207532098977";		// not used
+	public static String SP_USER_DEV_MEMBER_REG_PROCESS = "1215567306025";
 	public static String SP_USER_DEV_SPDB_UPDATE_PROCESS = "1207551115786";
 	
 	public static String SP_VOTE_NXT_SONG_REQ_CREATE = "1204017972892";

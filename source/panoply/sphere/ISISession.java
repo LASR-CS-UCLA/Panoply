@@ -201,10 +201,12 @@ public class ISISession extends EventSender implements Runnable {
 					
 					//push event out to the supplicant
 					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
-							je_resp,		// analyzerEventInterface
-							this, 			// sender
-							oos, 			// receiver
-							je_query		// conditionEvent
+							CodeID.P_ISI_SESS_DOORMAN_SUCCESS_SEND,		// protocolID
+							je_resp, 				// analyzerEventInterface
+							this, 					// sender
+							oos, 					// receiver
+							je_query, 				// conditionEvent
+							null					// no extraParameter
 							);
 					oos.writeObject(je_resp);
 					oos.flush();
