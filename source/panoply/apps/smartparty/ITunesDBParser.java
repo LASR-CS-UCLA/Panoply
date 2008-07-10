@@ -133,7 +133,7 @@ public class ITunesDBParser {
 		
 	}
 	
-	boolean trackReadyToParse(){
+	public boolean trackReadyToParse(){
 		return currentChunkHeader.equals("mhit") && !parserError;
 	}
 	
@@ -141,7 +141,7 @@ public class ITunesDBParser {
 	 * parses a track item in the iTunesDB on the iPod
 	 * @return RatedContent contianing track info. Use RatedContent.MediaMetaData.getAbsolutePath() to add to mediaMap.
 	 */
-	RatedContent parseTrack() throws IOException {
+	public RatedContent parseTrack() throws IOException {
 		
 		// if we're not looking at an mhit, we cant parse it.
 		if (!trackReadyToParse())
@@ -261,7 +261,7 @@ public class ITunesDBParser {
 	 * @return Name to store as filename, i.e. "F14_Au01.mp3"
 	 */
 	
-	String getFileName(String ipodPath) {
+	private String getFileName(String ipodPath) {
 		// get file name from a string containing the path to a file
 		// example: getFileName("/foo/foobar/bar.mp3") returns "bar.mp3"
 		
@@ -287,7 +287,7 @@ public class ITunesDBParser {
 	 * @return Song location, directories delimited by '/', relative to iPod mountpoint.
 	 */
 	
-	String parseIpodFileLocation(long stringLength) throws IOException {
+	private String parseIpodFileLocation(long stringLength) throws IOException {
 		// read string from itunesdb
 		String ipodFormattedLocation = parseIpodString(stringLength);
 		if (parserError) return null;
@@ -312,7 +312,7 @@ public class ITunesDBParser {
 	 * @return String read from iTunesDB
 	 */
 	
-	String parseIpodString(long stringLength) throws IOException {
+	private String parseIpodString(long stringLength) throws IOException {
 		String ret = "";
 		int i = 0;
 		while (i < stringLength){
@@ -338,7 +338,7 @@ public class ITunesDBParser {
 	 * 		currentChunkTotalLength
 	 *
 	 */
-	void gotoSiblingHeader() throws IOException {
+	private void gotoSiblingHeader() throws IOException {
 		
 		// skip to end of current chunk
 		skipBytes(currentChunkTotalLength - cursor);
@@ -372,7 +372,7 @@ public class ITunesDBParser {
 	 * 		currentChunkTotalLength
 	 *
 	 */
-	void gotoChildHeader() throws IOException {
+	private void gotoChildHeader() throws IOException {
 		
 		// skip to end of current chunk
 		skipBytes(currentChunkHeaderLength - cursor);
@@ -399,14 +399,14 @@ public class ITunesDBParser {
 	/**
 	 * @return number of bytes left in the current chunk
 	 */
-	long bytesLeftInChunk(){
+	private long bytesLeftInChunk(){
 		return currentChunkTotalLength - cursor;
 	}
 	
 	/**
 	 * @return number of bytes left in the current chunk's header
 	 */
-	long bytesLeftInChunkHeader() {
+	private long bytesLeftInChunkHeader() {
 		return currentChunkHeaderLength - cursor;
 	}
 	
@@ -415,7 +415,7 @@ public class ITunesDBParser {
 	 * 
 	 */
 
-	void skipBytes(long n) throws IOException {
+	private void skipBytes(long n) throws IOException {
 		
 		itdb.skip(n);
 		 
@@ -431,7 +431,7 @@ public class ITunesDBParser {
 	 * @return true if characters match string s, false otherwise.
 	 */
 	
-	boolean nextCharsAre(String s) throws IOException {
+	private boolean nextCharsAre(String s) throws IOException {
 		boolean r = true;
 		for (int i = 0; i < s.length(); i++){
 			Character c = getNextChar();
@@ -448,7 +448,7 @@ public class ITunesDBParser {
 	 * @return String read from FileInputStream.
 	 */
 	
-	String getStringOfLength(int length) throws IOException {
+	private String getStringOfLength(int length) throws IOException {
 		String ret = "";
 		for (int i = 0; i < length; i ++){
 			Character c = getNextChar();
@@ -464,7 +464,7 @@ public class ITunesDBParser {
 	 * @return next character in that input stream
 	 */
 	
-	Character getNextChar() throws IOException {
+	private Character getNextChar() throws IOException {
 		Character r = null;
 
 		r = (char) itdb.read();
@@ -481,7 +481,7 @@ public class ITunesDBParser {
 	 * @return		value of word as unsigned int (stored in a long to maintain magnitude.)
 	 */
 	
-	long getNextWordAsLong() throws IOException {
+	private long getNextWordAsLong() throws IOException {
 		short nextWord[] = new short[4];
 		
 		for (int i = 0; i < 4 ; i++ ) {
