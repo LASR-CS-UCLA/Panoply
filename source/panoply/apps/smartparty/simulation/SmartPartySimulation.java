@@ -608,6 +608,7 @@ public class SmartPartySimulation implements Runnable {
 			FileWriter gcprw = new FileWriter(fileprefix + "-gc-per-round");
 			FileWriter sumw = new FileWriter(fileprefix + "-summary");
 			FileWriter rsdw = new FileWriter(fileprefix + "-room-population-stdev-per-round");
+			FileWriter lsumw = new FileWriter(fileprefix + "-long-summary");
 			
 			rw.write("#" + "Iterations: " + ITERATIONS + ", DynIncr: "
 					+ DYNINCR + ", MinGuests: " + MINGUESTS + ", MaxGuests: "
@@ -749,6 +750,46 @@ public class SmartPartySimulation implements Runnable {
 					
 					// end summary writing
 					
+					// use the summary data again in the long summary
+					// the long summary contains round by round information as well
+					lsumw.write("# Format for summary is as follows:\n" +
+					"Prefix,Iterations,Guests,Rooms,Selection,Mobility Model,Threshold,HistoryLength,Avg Sat,Avg Sat StDev,Sat Median,Sat 75th,Sat 25th,GC,GC 75th,GC 25th,GCI,GCI 75th,GCI 25th,Room Changes/Guest,RC/G 75th,RC/G 25th,Avg Room Pop\n");
+					lsumw.write(fileprefix);
+					lsumw.write(',');
+					lsumw.write(ITERATIONS.toString());
+					lsumw.write(',');
+					lsumw.write(NUMGUESTS.toString());
+					lsumw.write(',');
+					lsumw.write(NUMROOMS.toString());
+					lsumw.write(',');
+					lsumw.write(voteType + ',' + mobilityModelType + ','
+							+ SATTHRESHOLD[MOBILITYMODEL] + ',' + MEDIAHISTORYLENGTH[MOBILITYMODEL] + ','
+							+ rresults[i].elementAt(c) + ',' 
+							+ rresultssd[i].elementAt(c) + ','
+							+ rmresults[i].elementAt(c) + ',' 
+							+ rmiquresults[i].elementAt(c) + ','
+							+ rmiqdresults[i].elementAt(c) + ','
+							+ gcresults[i].elementAt(c) + ',' 
+							+ gciquresults[i].elementAt(c) + ','
+							+ gciqdresults[i].elementAt(c) + ','
+							+ gciresults[i].elementAt(c) + ','
+							+ gciiquresults[i].elementAt(c) + ','
+							+ gciiqdresults[i].elementAt(c) + ','
+							+ roomchangeresults[i].elementAt(c) + ','
+							+ roomchangeuresults[i].elementAt(c) + ','
+							+ roomchangedresults[i].elementAt(c) + ','
+							+ roomPopSum / NUMROOMS);
+					lsumw.write("\n\n");
+					
+					lsumw.write("Round,Rating,GC,RoomChanges/Guest,RoomPop StDev\n");
+					for(int round = 0; round < PARTYLENGTH; round++){
+						lsumw.write( (round+1) + ",");
+						lsumw.write(ratingperroundresults[i][round].elementAt(c).toString() + ",");
+						lsumw.write(gcperroundresults[i][round].elementAt(c).toString() + ",");
+						lsumw.write(roomchangeperroundresults[i][round].elementAt(c).toString() + ",");
+						lsumw.write(roomsdresults[i][round].elementAt(c).toString() + '\n');
+					}
+					
 				}
 				aw.write("\n");
 				rw.write("\n");
@@ -768,6 +809,7 @@ public class SmartPartySimulation implements Runnable {
 				gcprw.write("\n");
 				sumw.write("\n");
 				rsdw.write("\n");
+				lsumw.write("\n");
 			}
 			
 			// dont forget to close files or else they aren't written to disk...
@@ -789,6 +831,7 @@ public class SmartPartySimulation implements Runnable {
 			gcprw.close();
 			sumw.close();
 			rsdw.close();
+			lsumw.close();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
