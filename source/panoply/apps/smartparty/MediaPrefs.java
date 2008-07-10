@@ -100,21 +100,28 @@ public class MediaPrefs {
 	}
 	
 	Hashtable<String,String> addFromIpod(String mountpoint){
+		// build a media map so that we know where songs are on the ipod filesystem.
+		// SPUDA needs this to send out songs.
 		Hashtable<String,String> mediaMap = new Hashtable<String, String>();
 		
 		try {
 			ITunesDBParser itdbp = new ITunesDBParser(mountpoint);
 		
 			while(itdbp.trackReadyToParse()){
+				// parse a track's entry in iTunesDB
 				RatedContent rc = itdbp.parseTrack();
 				
+				// track entry may be null if filetype is unplayable
 				if (rc != null){
+					// add track to preference vector
 					prefs.insert(rc);
+					// add name and path to mediaMap for SPUDA
 					mediaMap.put(rc.content.getFilename(), rc.content.getAbsolutePath());
 				}
 			}
 		} catch (IOException ioe) { ioe.printStackTrace(); }
-			
+		
+		// calculate our average preference for each artist and genre
 		calculateGenreAverages();
 		calculateArtistAverages();
 		
