@@ -19,6 +19,8 @@ public class MediaPrefs {
 	Vector<RatedField> genres;
 	Vector<RatedField> artists;
 	
+	boolean needsPreferenceData = true;
+	
 	public MediaPrefs() {
 		FileInputStream fis = null;
 		BufferedReader br;
@@ -44,7 +46,7 @@ public class MediaPrefs {
 				if(pos == -1) break;
 				rc = new RatedContent(line.substring(0,pos),Integer.valueOf(line.substring(pos+1)));;
 				prefs.insert(rc);
-				
+				needsPreferenceData = false;	// now we have some preference data.
 			}
 		} catch (IOException ie) { ie.printStackTrace(); }
 	}
@@ -163,11 +165,12 @@ public class MediaPrefs {
 		Vector<RatedField> artistCounts = new Vector<RatedField>();
 		
 		for(RatedContent rc : prefs){
+			if (rc.content == null) continue;
 			String a = rc.content.getArtist();
 			double r = rc.getPureRating();
 			
 			// if no artist in tag, skip.
-			if(Debug.on) Debug.println(moduleName,Debug.INFO,"addMedia: comparing " + a + " to known artists");
+			//if(Debug.on) Debug.println(moduleName,Debug.INFO,"addMedia: comparing " + a + " to known artists");
 			if (a != ""){
 				RatedField art = new RatedField(a, r);
 				if (artists.contains(art)){
@@ -326,4 +329,6 @@ public class MediaPrefs {
 		}
 		return null;
 	}
+	
+	boolean needsPreferenceData() { return needsPreferenceData; }
 }
