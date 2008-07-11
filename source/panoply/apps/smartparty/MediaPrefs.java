@@ -127,6 +127,8 @@ public class MediaPrefs {
 		calculateGenreAverages();
 		calculateArtistAverages();
 		
+		needsPreferenceData = false;
+		
 		return mediaMap;
 	}
 	
