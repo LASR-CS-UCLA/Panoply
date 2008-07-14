@@ -1,7 +1,5 @@
 package panoply.apps.smartparty;
 
-import java.io.FileWriter;
-import java.io.IOException;
 import java.util.Hashtable;
 import java.util.Vector;
 import java.util.HashMap;
@@ -99,6 +97,8 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 						"MediaControl",
 				        UPDATEDB_EVENT,
                         "UserLocation",
+                        SmartPartyConstants.retrieveWebTrackPrefs,
+                        SmartPartyConstants.retrieveWebArtistPrefs,
                         DropEvent.USER_TYPE_DROP_EVENT
 						});            
         sendMyEvent (new RegistryEvent(ed), this); 
@@ -363,6 +363,110 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 					s = s + " " + event.getVisitedSpheres()[i];
 				}
 				Debug.println(ModuleName, Debug.DETAIL, "Provided map to client per request "+s);
+			}
+		}
+	}
+	
+	protected void handleWebTrackPrefsEvent(Event event){
+		if (event.getSubTypeVal()==EventSubType.REQUEST) {
+			/*
+    		// ANALYZER
+    		if (PanoplyLogger.on){
+    			// lower level causal
+    			AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(event);				
+    			event.removeObjectStateLayer();		// going up one layer
+    			PanoplyLogger.logPanoplyEventProcessing(
+    					CodeID.SP_WEBPREFS_TRACKS_REQUEST_PROCESS, 
+    					event, 
+    					null, 
+    					this, 
+    					precondwrapper,
+    					new AnalyzerEventParameter(ParameterName.SPUDAID, event.getAttachment())
+    					);
+    		}
+    		*/
+			
+			String sphereName = event.sourcesphere.getReadablename();
+			String webTrackPrefsURL = (String) event.getAttachment();
+			
+			Hashtable<String, Integer> lastFMTrackPrefs = new WebPrefsFeed(sphereName, webTrackPrefsURL, WebPrefsFeed.TOP50TRACKS).lookupFeed();
+			
+			if (lastFMTrackPrefs == null) return;
+			
+			Event newEvent = new Event();
+			newEvent.setType(EventType.APPLICATION);
+	        newEvent.setSubType(EventSubType.RESPONSE);
+	        newEvent.setUserType(SmartPartyConstants.retrieveWebTrackPrefs);
+	        newEvent.setAttachment(lastFMTrackPrefs);
+	        newEvent.setScope(new TtlEventScope(0));
+	        /*
+        	// ANALYZER
+            if (PanoplyLogger.on){        	
+            	PanoplyLogger.logPanoplyObjectCreated(CodeID.SP_WEBPREFS_TRACKS_RESPONSE_CREATE, 
+            			newEvent, this, event, null);
+            	newEvent.addObjectStateLayer();		// preparing to go down protocol layer
+            }
+            */
+	        
+			sendMyEvent(new DirectedEvent(newEvent, event.getVisitedSpheres()), event);
+			if(Debug.on){
+				String s = "";
+				for (int i=0; i<event.getVisitedSpheres().length; i++){
+					s = s + " " + event.getVisitedSpheres()[i];
+				}
+				Debug.println(ModuleName, Debug.DETAIL, "Provided last.FM track preferences to client per request "+s);
+			}
+		}
+	}
+	
+	protected void handleWebArtistPrefsEvent(Event event){
+		if (event.getSubTypeVal()==EventSubType.REQUEST) {
+			/*
+    		// ANALYZER
+    		if (PanoplyLogger.on){
+    			// lower level causal
+    			AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(event);				
+    			event.removeObjectStateLayer();		// going up one layer
+    			PanoplyLogger.logPanoplyEventProcessing(
+    					CodeID.SP_LASTFM_ARTISTS_REQUEST_PROCESS, 
+    					event, 
+    					null, 
+    					this, 
+    					precondwrapper,
+    					new AnalyzerEventParameter(ParameterName.SPUDAID, event.getAttachment())
+    					);
+    		}
+    		*/
+			
+			String sphereName = event.sourcesphere.getReadablename();
+			String url = (String) event.getAttachment();
+			
+			Hashtable<String, Integer> lastFMArtistPrefs = new WebPrefsFeed(sphereName, url, WebPrefsFeed.TOP50ARTISTS).lookupFeed();
+			
+			if (lastFMArtistPrefs == null) return;
+			
+			Event newEvent = new Event();
+			newEvent.setType(EventType.APPLICATION);
+	        newEvent.setSubType(EventSubType.RESPONSE);
+	        newEvent.setUserType(SmartPartyConstants.retrieveWebArtistPrefs);
+	        newEvent.setAttachment(lastFMArtistPrefs);
+	        newEvent.setScope(new TtlEventScope(0));
+	        /*
+        	// ANALYZER
+            if (PanoplyLogger.on){        	
+            	PanoplyLogger.logPanoplyObjectCreated(CodeID.SP_LASTFM_ARTISTS_RESPONSE_CREATE, 
+            			newEvent, this, event, null);
+            	newEvent.addObjectStateLayer();		// preparing to go down protocol layer
+            }
+            */
+	        
+			sendMyEvent(new DirectedEvent(newEvent, event.getVisitedSpheres()), event);
+			if(Debug.on){
+				String s = "";
+				for (int i=0; i<event.getVisitedSpheres().length; i++){
+					s = s + " " + event.getVisitedSpheres()[i];
+				}
+				Debug.println(ModuleName, Debug.DETAIL, "Provided last.FM artist preferences to client per request "+s);
 			}
 		}
 	}

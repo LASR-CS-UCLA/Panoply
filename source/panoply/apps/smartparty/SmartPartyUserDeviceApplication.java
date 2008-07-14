@@ -85,6 +85,11 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
     MediaPrefs mprefs;
     Hashtable<String,String> mediaMap = new Hashtable<String,String>();
     Hashtable<String,Integer> heardMedia = new Hashtable<String,Integer>();
+    boolean webTrackPrefsRequested = false;
+    boolean waitingForWebTrackPrefs = false;
+    boolean webArtistPrefsRequested = false;
+    boolean waitingForWebArtistPrefs = false;
+    
     //Location change state
     boolean changingLocation = false;
     String currentLocation = null;
@@ -156,6 +161,8 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         SmartPartyConstants.mediaSuggestion,
         SmartPartyConstants.mediaVote,
         SmartPartyConstants.mediaNomination,
+        SmartPartyConstants.retrieveWebTrackPrefs,
+        SmartPartyConstants.retrieveWebArtistPrefs,
         DropEvent.USER_TYPE_DROP_EVENT        
         });            
         sendMyEvent (new RegistryEvent(ed), this); 
@@ -171,6 +178,13 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         while(true) {
             if ((databaseName==null) && (System.currentTimeMillis() - lastMapQuerry > REQUEST_MAP_QUERRY_PERIOD)) {
                 if (isAttachedWithMaster) this.requestMap();
+            }
+            
+            if (isAttachedWithMaster && mprefs.needsPreferenceData()){
+            	if (!webTrackPrefsRequested)
+            		requestWebTrackPrefs();
+            	else if (!webArtistPrefsRequested && !waitingForWebTrackPrefs)
+            		requestWebArtistPrefs();            
             }
             
             if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Polling event queue");
@@ -228,7 +242,15 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                     	if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling media nomination event");
                     	handleMediaNominationEvent(evt);
                     	if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled media nomination event");
-                    } else {
+                    } else if(SmartPartyConstants.retrieveWebTrackPrefs.equals(evt.getUserType())) {
+                    	if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling last.FM tracks event");
+                    	handleWebTrackPrefsEvent(evt);
+                    	if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled last.FM tracks event");
+                    } else if(SmartPartyConstants.retrieveWebArtistPrefs.equals(evt.getUserType())) {
+                    	if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handling last.FM artists event");
+                    	handleWebArtistPrefsEvent(evt);
+                    	if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Handled last.FM artists event");
+                    }else {
                         System.err.println("Got unknown event " + evt);
                     }
                 }
@@ -319,6 +341,128 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
             System.out.println("Requesting map from master "+(System.currentTimeMillis()-lastMapQuerry));
         }
         lastMapQuerry = System.currentTimeMillis();
+    }
+    
+    /**
+     * if we have no preference data for our media, 
+     * request that SPMA look up our SphereName online and retrieve track playcounts
+     *
+     */
+    
+    public void requestWebTrackPrefs() {
+    	Event newEvent = new Event ();
+        newEvent.setType(EventType.APPLICATION);
+        newEvent.setSubType(EventSubType.REQUEST);
+        newEvent.setUserType(SmartPartyConstants.retrieveWebTrackPrefs);
+        
+        String webTrackPrefsURL = SpherePrefs.getProperty("WebTrackPrefsURL", "http://ws.audioscrobbler.com/1.0/user/" + SpherePrefs.getProperty("SphereName") + "/toptracks.txt");
+        newEvent.setAttachment(webTrackPrefsURL);
+        /*
+    	// ANALYZER
+        if (PanoplyLogger.on){        	
+        	// PanoplyLogger.logPanoplyObjectCreated(newEvent, this, anaEventConnectedToMaster);
+        	PanoplyLogger.logPanoplyObjectCreated(
+        			CodeID.SP_WEBPREFS_TRACKS_REQUEST_CREATE,	// protocolID
+        			newEvent, 								// createdObject
+        			this, 									// creatorObject
+        			anaEventConnectedToMaster, 				// conditionEvent
+        			null									// no extraParameter
+        			);
+        	newEvent.addObjectStateLayer();		// preparing to go down protocol layer
+        }
+        */
+
+        sendMyEvent (newEvent);		// request map cuz user app is launched
+        if(Debug.on) {
+        	Debug.println(ModuleName, Debug.INFO, "Requesting last.FM track preferences from master.");
+        }
+        
+        webTrackPrefsRequested = true;
+        waitingForWebTrackPrefs = true;
+        
+    }
+    
+    protected void handleWebTrackPrefsEvent (Event appEvent) {      
+        if (appEvent.getSubTypeVal()==EventSubType.RESPONSE) {
+        	/*
+    		// ANALYZER
+    		if (PanoplyLogger.on){
+    			// lower level causal
+    			AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(appEvent);				
+    			appEvent.removeObjectStateLayer();		// going up one layer
+    			PanoplyLogger.logPanoplyEventProcessing(CodeID.SP_WEBPREFS_TRACKS_RESPONSE_PROCESS, 
+    					appEvent, null, this, precondwrapper, null);
+    		}
+    		*/
+            
+        	waitingForWebTrackPrefs = false;
+        	Hashtable<String, Integer> lastFMTracks = (Hashtable<String, Integer>) appEvent.getAttachment();
+        	
+        	if (lastFMTracks != null)
+        		mprefs.useWebTrackPrefs(lastFMTracks);
+        }
+    }
+    
+    /**
+     * if we have no preference data for our media, 
+     * request that SPLA look up our SphereName online and retrieve artist playcounts.
+     *
+     */
+    
+    public void requestWebArtistPrefs() {
+    	Event newEvent = new Event ();
+        newEvent.setType(EventType.APPLICATION);
+        newEvent.setSubType(EventSubType.REQUEST);
+        newEvent.setUserType(SmartPartyConstants.retrieveWebArtistPrefs);
+        
+        String webArtistPrefsURL = SpherePrefs.getProperty("WebArtistPrefsURL", "http://ws.audioscrobbler.com/1.0/user/" + SpherePrefs.getProperty("SphereName") + "/topartists.txt");
+        newEvent.setAttachment(webArtistPrefsURL);
+        
+        
+        /*
+    	// ANALYZER
+        if (PanoplyLogger.on){        	
+        	// PanoplyLogger.logPanoplyObjectCreated(newEvent, this, anaEventConnectedToMaster);
+        	PanoplyLogger.logPanoplyObjectCreated(
+        			CodeID.SP_WEBPREFS_ARTISTS_REQUEST_CREATE,	// protocolID
+        			newEvent, 								// createdObject
+        			this, 									// creatorObject
+        			anaEventConnectedToMaster, 				// conditionEvent
+        			null									// no extraParameter
+        			);
+        	newEvent.addObjectStateLayer();		// preparing to go down protocol layer
+        }
+        */
+
+        sendMyEvent (newEvent);		// request map cuz user app is launched
+        if(Debug.on) {
+            Debug.println(ModuleName, Debug.INFO, "Requesting last.FM track preferences from master.");
+        }
+        
+        webArtistPrefsRequested = true;
+        waitingForWebArtistPrefs = true;
+        
+    }
+    
+    protected void handleWebArtistPrefsEvent (Event appEvent) {      
+        if (appEvent.getSubTypeVal()==EventSubType.RESPONSE) {
+        	/*
+    		// ANALYZER
+    		if (PanoplyLogger.on){
+    			// lower level causal
+    			AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(appEvent);				
+    			appEvent.removeObjectStateLayer();		// going up one layer
+    			PanoplyLogger.logPanoplyEventProcessing(CodeID.SP_WEBPREFS_ARTISTS_RESPONSE_PROCESS, 
+    					appEvent, null, this, precondwrapper, null);
+    		}
+    		*/
+            waitingForWebArtistPrefs = false;
+            
+        	Hashtable<String, Integer> lastFMArtists = (Hashtable<String, Integer>) appEvent.getAttachment();
+        	
+        	if (lastFMArtists != null)
+        		mprefs.useWebArtistPrefs(lastFMArtists);
+        }
     }
     
     /*

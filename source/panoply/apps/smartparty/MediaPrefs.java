@@ -133,6 +133,7 @@ public class MediaPrefs {
 	}
 	
 	void calculateGenreAverages(){
+		genres = new Vector<RatedField>();
 		Vector<RatedField> genreCounts = new Vector<RatedField>();
 		
 		for(RatedContent rc : prefs){
@@ -164,6 +165,7 @@ public class MediaPrefs {
 	}
 	
 	void calculateArtistAverages(){
+		artists = new Vector<RatedField>();
 		Vector<RatedField> artistCounts = new Vector<RatedField>();
 		
 		for(RatedContent rc : prefs){
@@ -332,5 +334,86 @@ public class MediaPrefs {
 		return null;
 	}
 	
+	void printMediaPrefs(){
+		for(RatedContent rc : prefs){
+			System.out.println(rc.content.toString() + " has rating " + rc.getPureRating());
+		}
+	}
+	
 	boolean needsPreferenceData() { return needsPreferenceData; }
+	
+	/**
+	 * attempts to match track preference data from a preference file online to local media
+	 * 
+	 * @param webprefs Pairs in the form of (String "[artist] - [title]", Integer playcount) 
+	 */
+	void useWebTrackPrefs(Hashtable<String, Integer> webprefs){
+		printMediaPrefs();
+		if(Debug.on) Debug.println(moduleName,Debug.INFO,"Received web track preference data from SPMA.");
+		
+		boolean matchFound = false;
+		
+		for (String lastfmstring : webprefs.keySet()){
+			int separator = lastfmstring.indexOf(" – "); // this isn't a hyphen!!! it's a dash.
+			String artist = lastfmstring.substring(0, separator);
+			String title = lastfmstring.substring(separator+3);
+
+			for (RatedContent rc : prefs){
+				if (rc.content == null) continue;
+				String otherArtist = rc.content.getArtist();
+				String otherTitle = rc.content.getTitle();
+				if (artist.equalsIgnoreCase(otherArtist) && title.equalsIgnoreCase(otherTitle)){
+					int playcount = webprefs.get(lastfmstring);
+					rc.setRating(playcount);
+					if(Debug.on) Debug.println(moduleName,Debug.INFO,"Found match in tracks for " + lastfmstring + ", assigning rating of " + playcount);
+					
+					// since we found a match, we're no longer in need of preference data.
+					matchFound = true;
+					break;
+				}
+			}
+		}
+		if (matchFound){
+			// since we found a match, we're no longer in need of preference data.
+			needsPreferenceData = false;
+			printMediaPrefs();
+			calculateArtistAverages();
+			calculateGenreAverages();
+		}
+	}
+	
+	/**
+	 * attempts to match artist preference data from preference file online to local media
+	 * 
+	 * @param webprefs Pairs in the form of (String artist, Integer playcount) 
+	 */
+	void useWebArtistPrefs(Hashtable<String, Integer> webprefs){
+		printMediaPrefs();
+		if(Debug.on) Debug.println(moduleName,Debug.INFO,"Received web artist preference data from SPMA.");
+		
+		boolean matchFound = false;
+		
+		for (String artist : webprefs.keySet()){
+
+			for (RatedContent rc : prefs){
+				if (rc.content == null) continue;
+				String otherArtist = rc.content.getArtist();
+				if (artist.equalsIgnoreCase(otherArtist)){
+					int playcount = webprefs.get(artist);
+					rc.setRating(playcount);
+					if(Debug.on) Debug.println(moduleName,Debug.INFO,"Found match in artists for " + artist + ", assigning rating of " + playcount);
+
+					matchFound = true;
+					break;
+				}
+			}
+		}
+		if (matchFound){
+			// since we found a match, we're no longer in need of preference data.
+			needsPreferenceData = false;
+			printMediaPrefs();
+			calculateArtistAverages();
+			calculateGenreAverages();
+		}
+	}	
 }

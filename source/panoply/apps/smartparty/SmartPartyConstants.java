@@ -9,6 +9,8 @@ public class SmartPartyConstants {
     public static String mediaVote = "MediaVote";
     public static String voteForNextSong = "VoteForNextSong";
     public static String mediaNomination = "MediaNomination";
+    public static String retrieveWebTrackPrefs = "RetrieveWebTrackPrefs";
+    public static String retrieveWebArtistPrefs = "RetrieveWebArtistPrefs";
 	static int GENRE = 0;
 	static int ARTIST = 1;
 	static int SONG = 2;
