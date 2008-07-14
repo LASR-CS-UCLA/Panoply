@@ -193,7 +193,13 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
                             Object etch = evt.getAttachment();
                             if(etch instanceof LocationEvent)
                                 queueEvent((LocationEvent)etch);
-                        } 
+                        } else if (evt.getSubTypeVal() == EventSubType.REQUEST &&
+                        			evt.getUserType().equals(SmartPartyConstants.retrieveWebTrackPrefs)){
+                        	handleWebTrackPrefsEvent(evt);
+                        } else if (evt.getSubTypeVal() == EventSubType.REQUEST &&
+                        			evt.getUserType().equals(SmartPartyConstants.retrieveWebArtistPrefs)){
+                        	handleWebArtistPrefsEvent(evt);
+                        }
 					}
                     else if(evt.getTypeVal() == EventType.LOCATION) {
                         String sname = evt.sourcesphere.getReadablename();
