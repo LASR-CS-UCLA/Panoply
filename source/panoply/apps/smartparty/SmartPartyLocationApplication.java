@@ -527,6 +527,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		
 		protected void sendVoteForNextSongEvent(){
 			if(needsNewSong && !waitingForSuggestions) {
+				searchResults = new Vector();
 				Event ve = new Event();
 				ve.setType(EventType.APPLICATION);
 				ve.setSubType(EventSubType.REQUEST);
