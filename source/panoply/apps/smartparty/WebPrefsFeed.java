@@ -6,6 +6,7 @@ import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.util.Date;
 import java.util.Hashtable;
 import java.util.Vector;
 import panoply.utils.debug.Debug;
@@ -30,7 +31,14 @@ public class WebPrefsFeed {
 	static Vector<String> artistDownloads = new Vector<String>();
 	
 	// location to cache last.FM feeds
-	static String lastFMCacheDir = "lastfm-cache";
+	static String webPrefsCacheDir = "webprefs-cache" + File.separatorChar;
+	
+	// how long to trust feeds we have cached before refetching (in miliseconds)
+	static long milisecondsBeforeFeedGoesStale = 24 * 3600 * 1000;	// 24 hours
+	
+	// whether or not this instance is the first instance
+	// used to determine if we need to check for the presence of the cache directory
+	static boolean firstInstance = true;
 	
 	// name of the user for whom this object will get feeds
 	String sphereName;
@@ -51,6 +59,25 @@ public class WebPrefsFeed {
 		this.sphereName = sphereName;
 		this.url = url;
 		this.feedType = feedType;
+		
+		if (firstInstance){
+			// check that cache directory exists.
+			firstInstance = false;
+			
+			File cachedir = new File(webPrefsCacheDir);
+			
+			if (cachedir.exists() && !cachedir.isDirectory()){
+				Debug.println(ModuleName, Debug.INFO, "Expected " + cachedir + "to be a directory, not a file. Using working directory...");
+				setCacheDir(".");
+			}
+			
+			if (!cachedir.exists()){
+				boolean success = cachedir.mkdir();
+				if (success) {
+			    	Debug.println(ModuleName, Debug.INFO, "Directory: " + webPrefsCacheDir + " created");
+				}
+		    }
+		}
 	}
 	
 	/**
@@ -60,11 +87,9 @@ public class WebPrefsFeed {
 	 */
 	
 	public Hashtable<String, Integer> lookupFeed(){
-		Debug.println(ModuleName, Debug.INFO, "Querying Last.FM track data for user " + sphereName);
+		Debug.println(ModuleName, Debug.INFO, "Querying web track preference data for user " + sphereName);
 		
-		int feedType = TOP50TRACKS; 
-		
-		if (feedIsCached())
+		if (feedIsCached() && !cachedCopyIsStale())
 			Debug.println(ModuleName, Debug.INFO, "Using cached track feed data for " + sphereName);
 		else {
 			if (!alreadyDownloaded()){
@@ -163,7 +188,7 @@ public class WebPrefsFeed {
 		else if (feedType == TOP50ARTISTS)
 			suffix = "-topartists.txt"; 
 		
-		return lastFMCacheDir + File.separatorChar + sphereName + suffix;
+		return webPrefsCacheDir + sphereName + suffix;
 	}
 	
 	/**
@@ -188,10 +213,40 @@ public class WebPrefsFeed {
 	}
 	
 	/**
-	 * set location to cache lastFMFeed data
-	 * @param d directory to cache last.FM feeds
+	 * Sets location to cache web feed data
+	 * @param d directory to cache web feeds
 	 */
 	static void setCacheDir(String d){
-		lastFMCacheDir = d;
+		
+		if (d.length() > 0 && d.charAt(d.length() - 1) != File.separatorChar)
+			webPrefsCacheDir = d + File.separatorChar;
+		else 
+			webPrefsCacheDir = d;
+	}
+	
+	/**
+	 * Set the amount of time to use a feed before refetching it.
+	 * @param hours Number of hours to keep using a downloaded feed.
+	 */
+	static void setTimeUntilCacheIsStale(long hours){
+		milisecondsBeforeFeedGoesStale = hours * 3600 * 1000;
+	}
+	
+	boolean cachedCopyIsStale(){
+		String filename = getFeedFilename();
+		Date currentDate = new Date();
+		File f = new File(filename);
+		
+		// if we dont have a copy cached, we consider it stale.
+		if (!feedIsCached())
+			return true;
+		
+		long dateModified = f.lastModified();
+		long timeSinceModified = currentDate.getTime() - dateModified;
+		
+		if (timeSinceModified > milisecondsBeforeFeedGoesStale)
+			return true;
+		else
+			return false;
 	}
 }
