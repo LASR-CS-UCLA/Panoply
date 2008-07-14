@@ -33,6 +33,7 @@ public class MediaMetaData implements Serializable
     static String ModuleName = "MediaMetaData";
     String filename = "";
     String title = "";
+    String album = "";
     String artist = "";
     String genre = "";
     String period = "";
@@ -88,7 +89,8 @@ public class MediaMetaData implements Serializable
                 title = homogenizeString(mid.getSongTitle());
                 if(mid.getAlbumTitle() != null && !mid.getAlbumTitle().equals("")){
                 	String album = homogenizeString(mid.getAlbumTitle());
-                	title = title + " (" + album + ")";
+                	//title = title + " (" + album + ")";
+                	this.album = album;
                 }
                 genre = mid.getSongGenre();
                 if(genre == null || genre.equals("") || genre.equals("-1"))
@@ -127,6 +129,12 @@ public class MediaMetaData implements Serializable
                 fnfe.printStackTrace();
             } catch(IOException ioe) {
                 ioe.printStackTrace();
+            } catch(StringIndexOutOfBoundsException sioobe) {
+            	// one MP3 threw this exception. quick fix. JJS
+            	sioobe.printStackTrace();
+            } catch(UnsupportedOperationException uoe) {
+            	// another threw this one. quick fix. JJS
+            	uoe.printStackTrace();
             }
         }
     }
