@@ -137,6 +137,7 @@ public class MediaPrefs {
 		Vector<RatedField> genreCounts = new Vector<RatedField>();
 		
 		for(RatedContent rc : prefs){
+			if (rc.content == null) continue;
 			String g = rc.content.getGenre();
 			double r = rc.getPureRating();
 			
