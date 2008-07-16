@@ -12,9 +12,11 @@ import java.util.Enumeration;
 import java.util.Hashtable;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Set;
 import java.util.Timer;
 import java.util.Vector;
 import java.util.concurrent.LinkedBlockingQueue;
+import java.util.Date;
 
 import analyzer.*;
 import analyzer.log.AnalyzerEventParameter;
@@ -62,6 +64,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	public static int VOTETIMEOUT = 5000; //Leader's vote phases time out after 2500, so if no response, Leader is likely dead.
 	static String moduleName = "SmartPartyLocationApplication";
 	
+	static int mediaCacheSizeMB;	
 
 	LinkedList songs = new LinkedList();
 	Vector suggestions = new Vector();
@@ -175,7 +178,8 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
         sendMyEvent (new RegistryEvent(ed));
 		apt = new AudioPlayingThread(this);
 		aqt = new AudioQueueThread(this);
-		useNFS = SpherePrefs.getBooleanProperty("SPUseNFS",true); 
+		useNFS = SpherePrefs.getBooleanProperty("SPUseNFS",true);
+		mediaCacheSizeMB = SpherePrefs.getIntProperty("MediaCacheSize", 100);
 		new Thread(apt,"AudioPlayingThread").start();
 		new Thread(aqt,"AudioQueueThread").start();
 		new Thread(this,"SmartPartyLocationApplication").start();
@@ -660,6 +664,20 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				//TODO: we're picking the first song right now out of the suggestions
 				currentSearchTitle = mediaTitle.suggestion.elementAt(0);
 				msr.setAttachment(currentSearchTitle);
+				
+				// look for file in cache, don't request a search/delivery if found.
+				if (cacheContainsMedia(currentSearchTitle) && useNFS){
+					waitingForSearchResults = false;
+					songs.add(currentSearchTitle);
+					history.put(currentSearchTitle,1);
+					hasPlayedSong = true;
+					needsNewSong=false;
+					
+					// update last-modified time so that this song doesn't get cleared as quickly.
+					(new File("media/" + currentSearchTitle)).setLastModified((new Date()).getTime());
+					
+					return;
+				}
 
 				// ANALYZER
 				AnalyzerPreConditionWrapperObject precondwrapper = null;
@@ -1038,6 +1056,12 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 								needsNewSong=false;
 
                                 mediaContentMap.remove(filename);
+                                
+                                // check and see if cache is over cache size
+                                long bytesNeeded = bytesOverCacheSize();
+            					
+                                if (bytesNeeded > 0)
+                                	cleanCacheFIFO(bytesNeeded);
                             }
                             else
                             {
@@ -1127,6 +1151,108 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		public LinkedList getSongs() {
 			assert(songs!=null);
 			return songs;
+		}
+		
+		/**
+		 * Returns true if media exists in cache.
+		 * @param filename File to look for in cache
+		 * @return true if media exists in cache, otherwise false.
+		 */
+		public boolean cacheContainsMedia(String filename){
+			File[] files = (new File("media/")).listFiles();
+			
+			for (File f : files){
+				if (f.getName().equals(filename))
+					return true;
+			}
+			
+			return false;
+		}
+		
+		/**
+		 * Gets the size of a file or directory recursively.
+		 * @param file File object to get size of.
+		 * @return Size of file or directory.
+		 */
+		public long filesize(File file) {
+			if (file.isFile())
+				return file.length();
+			File[] files = file.listFiles();
+			long size = 0;
+			if (files != null) {
+				for (int i = 0; i < files.length; i++)
+					size += filesize(files[i]);
+			}
+			return size;
+		}
+		
+		/**
+		 * Gets the size of a file or directory recursively.
+		 * @param path File to get size of.
+		 * @return Size of file or directory.
+		 */
+		public long filesize(String path) {
+			return filesize(new File(path));
+		}
+		/**
+		 * Determines if we need to delete songs from the media cache
+		 * @return how many bytes we need to free
+		 */
+		public long bytesOverCacheSize(){
+			long cacheSize = filesize("media/");
+			
+			long bytesNeeded = cacheSize - (mediaCacheSizeMB * 1024 * 1024);
+			
+			if (bytesNeeded > 0)
+				return bytesNeeded;
+			else
+				return 0;
+
+		}
+		
+		/**
+		 * Free up an amount of space in the media cache.
+		 * Removes oldest songs (by last modified date)
+		 * @param bytesNeeded How many bytes to free in the media cache
+		 */
+		public void cleanCacheFIFO(long bytesNeeded) {
+			long bytesFreed = 0;
+			
+			// get the list of files in the cache directory
+			File[] files = (new File("media/")).listFiles();
+			
+			// if no files cached, we're done
+			if (files.length == 0)
+				return;
+			
+			// files that are playing or queued immediately should not be deleted
+			int filesToSpare = 0;
+			for (File f : files){
+				String fname = f.getName();
+				if (fname.equals(currentlyPlayingSong) || songs.contains(fname))
+					filesToSpare++;
+			}
+			
+			// find oldest file not playing or queued and delete
+			// keep doing this until we have freed enough space.
+			while (bytesNeeded > bytesFreed && files.length > filesToSpare){
+				System.out.println("bytesNeeded - bytesFreed = " + (bytesNeeded - bytesFreed));
+				File oldestFile = files[0];
+				long oldestDate = oldestFile.lastModified();
+				
+				for (int i = 0 ; i < files.length; i++){
+					long filedate = files[i].lastModified();
+					if (filedate < oldestDate){
+						oldestFile = files[i];
+						oldestDate = filedate;
+					}
+				}
+				
+				bytesFreed += oldestFile.length();
+				oldestFile.delete();
+				
+				files = (new File("media/")).listFiles();
+			}
 		}
 }
 
