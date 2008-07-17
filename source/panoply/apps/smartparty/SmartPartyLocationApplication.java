@@ -97,6 +97,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
     static Hashtable mediaContentMap = new Hashtable();		// NAM NGUYEN: why static?????
     static Hashtable<String,TimeoutEvent> mediaTimeoutMap = new Hashtable();
     private SphereID spMasterID = new SphereID("");
+    boolean useCachedMedia;
 	
 	
 	AudioPlayingThread apt;
@@ -179,7 +180,8 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		apt = new AudioPlayingThread(this);
 		aqt = new AudioQueueThread(this);
 		useNFS = SpherePrefs.getBooleanProperty("SPUseNFS",true);
-		mediaCacheSizeMB = SpherePrefs.getIntProperty("MediaCacheSize", 100);
+		mediaCacheSizeMB = SpherePrefs.getIntProperty("SPMediaCacheSize", 100);
+		useCachedMedia = SpherePrefs.getBooleanProperty("SPUseCachedMedia", true);
 		new Thread(apt,"AudioPlayingThread").start();
 		new Thread(aqt,"AudioQueueThread").start();
 		new Thread(this,"SmartPartyLocationApplication").start();
@@ -666,7 +668,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				msr.setAttachment(currentSearchTitle);
 				
 				// look for file in cache, don't request a search/delivery if found.
-				if (cacheContainsMedia(currentSearchTitle) && useNFS){
+				if (useCachedMedia && useNFS && cacheContainsMedia(currentSearchTitle)){
 					waitingForSearchResults = false;
 					songs.add(currentSearchTitle);
 					history.put(currentSearchTitle,1);
