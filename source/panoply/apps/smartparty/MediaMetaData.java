@@ -38,7 +38,7 @@ public class MediaMetaData implements Serializable
     String genre = "";
     String period = "";
     String tone = "";
-    String absolutePath = "";
+    transient String absolutePath = "";	// absolute path is local to us
     
     public MediaMetaData(String fname, boolean checkFile)
     {
@@ -231,5 +231,50 @@ public class MediaMetaData implements Serializable
 	public void setAbsolutePath(String p){ absolutePath = p; }
 	
 	public String getAbsolutePath() { return absolutePath; }
+	
+	/**
+	 * Used to create a key for being able to quickly look up songs by artist and title
+	 * @param artist
+	 * @param title
+	 * @return String with artist, title concatentated together, spaces and case removed, leading "the" and "a" removed, trailing ", the" and ", a" removed.
+	 */
+	static public String generalizeArtistTitle(String artist, String title){
+		if (artist == null || title == null) return null;
+		
+		String a = artist.trim().toLowerCase();
+		String t = title.trim().toLowerCase();
+		
+		if (t.startsWith("a "))
+			t = t.substring(2);
+		if (t.startsWith("the "))
+			t = t.substring(4);
+		if (t.endsWith(", a"))
+			t = t.substring(0,t.length() - 3);
+		if (t.endsWith(", the"))
+			t = t.substring(0,t.length() - 5);
+	
+		if (a.startsWith("a "))
+			a = a.substring(2);
+		if (a.startsWith("the "))
+			a = a.substring(4);
+		if (a.endsWith(", a"))
+			a = a.substring(0,t.length() - 3);
+		if (a.endsWith(", the"))
+			a = a.substring(0,t.length() - 5);
+		
+		// concatenate artist and title
+		String cat = a + t;
+		String ret = "";
+		
+		// remove whitespace
+		for (int i = 0; i < cat.length(); i++ ){
+			if (!Character.isWhitespace(cat.charAt(i))){
+				ret += cat.charAt(i);
+			}
+		}
+		System.out.println("MediaMetaData: generalizeArtistTitle: "+ ret);
+		
+		return ret;
+	}
 	
 }

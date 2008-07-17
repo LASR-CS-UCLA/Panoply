@@ -10,6 +10,7 @@ import analyzer.object.AnalyzerObject;
 import analyzer.object.AnalyzerPreConditionWrapperObject;
 import panoply.sphere.SphereApp;
 import panoply.sphere.SphereID;
+import panoply.sphere.SpherePrefs;
 import panoply.utils.WakeUpTimer;
 import panoply.utils.WakeableTask;
 import panoply.event.DirectedEvent;
@@ -40,11 +41,12 @@ public class Leader extends SphereApp implements Runnable {
 	boolean nominationsReady = false;
 	boolean waitingForVotes = false;
 	boolean votesReady = false;
+	boolean useOldProtocol;
 	
 	SphereID[] requestorPath = null;	
 		//we will store the path back to the person who requested the vote here
 	
-	Hashtable history;
+	MediaHistory history;
 	SortedVector<RatedContent> results;
 	
 	
@@ -93,7 +95,7 @@ public class Leader extends SphereApp implements Runnable {
 		EventMatcher ed = EventMatcher.createEventMatcher(getEventInterest(), getUserInterest());
 		evt.attachment = ed;
 		sendMyEvent(evt);
-		
+		useOldProtocol = SpherePrefs.getBooleanProperty("SPUseOldProtocol", true);	// maintain compatibility with nam's analyzer work with the old protocol.
 		eventQueue = new PriorityBlockingQueue();
 		
 	      try{
@@ -201,14 +203,20 @@ public class Leader extends SphereApp implements Runnable {
 					
 		results = new SortedVector<RatedContent>();
 		
-		history = (Hashtable) evt.attachment;
+		if (useOldProtocol)
+			history = new MediaHistory((Hashtable) evt.attachment);
+		else
+			history = (MediaHistory) evt.attachment;
 		
 		// request nominations for ballot
 		Event mnr = new Event();
 		mnr.setType(EventType.APPLICATION);
 		mnr.setSubType(EventSubType.REQUEST);
 		mnr.setUserType(SmartPartyConstants.mediaNomination);
-		mnr.setAttachment(history);
+		if (useOldProtocol)
+			mnr.setAttachment(history.getOldHistory());
+		else
+			mnr.setAttachment(history);
 		mnr.setScope(new TtlEventScope(2));
 		
 		// ANALYZER
@@ -586,6 +594,75 @@ public class Leader extends SphereApp implements Runnable {
 	 * @param precondition:		ANALYZER: what caused this (empty nomination or vote result)
 	 */
 	protected void sendVoteWinner(boolean winnerExists, Vector<AnalyzerObject> precondition) {
+		if (useOldProtocol){
+			sendVoteWinner_OldProtocol(winnerExists, precondition);
+			return;
+		}
+
+
+		MediaMetaData mmd = null;
+		if (winnerExists){
+
+			// send back MediaMetaData of winning song.
+			RatedContent rc = results.elementAt(0);
+			if (rc.content == null){
+				mmd = new MediaMetaData(rc.getName(), false);
+			} else {
+				mmd = results.elementAt(0).content;
+			}
+
+			if(Debug.on) Debug.println(moduleName,Debug.INFO,"Winner in vote is: " + mmd.toString());
+
+			try{
+				out.write("Winner is: " + mmd.toString());
+				out.newLine();
+				out.flush();
+				fstream.flush();
+			} catch (IOException e) {}
+		}else{
+			mmd = null;
+			if(Debug.on) Debug.println(moduleName,Debug.INFO,"Winner does not exist, ballot was empty.");
+		}	
+		Event evt = new Event();
+		evt.setType(EventType.APPLICATION);
+		
+		if (winnerExists)
+			evt.setSubType(EventSubType.RESPONSE);
+		else
+			evt.setSubType(EventSubType.FAILURE);	
+		
+		evt.setUserType(SmartPartyConstants.voteForNextSong);
+		evt.setAttachment(mmd);
+		evt.setScope(new TtlEventScope(0));
+
+		if (PanoplyLogger.on){
+			AnalyzerEventParameter param = null;
+			if (winnerExists) param = mmd.getAnalyzerEventParameter();
+			PanoplyLogger.logPanoplyObjectCreatedWithMultipleConditions(
+					CodeID.SP_VOTE_NXT_SONG_RES_CREATE,			// protocolID
+					evt,			// createdObject
+					this,			// creatorObject
+					precondition,	// conditionEventList
+					param			// parameter
+					);
+
+			evt.addObjectStateLayer();		// preparing to go down protocol layer
+		}
+		
+		DirectedEvent de = new DirectedEvent(evt, requestorPath);
+		sendMyEvent(de);
+		
+		voteInProgress = false;
+		requestorPath = null;
+		results = null;
+		if(Debug.on) Debug.println(moduleName,Debug.INFO,"State reset, ready for next VoteForNextSong.");
+	}
+	
+	/**
+	 * @param winnerExists
+	 * @param precondition:		ANALYZER: what caused this (empty nomination or vote result)
+	 */
+	protected void sendVoteWinner_OldProtocol(boolean winnerExists, Vector<AnalyzerObject> precondition) {
 		
 		MediaSuggestion ms;
 		if (winnerExists){

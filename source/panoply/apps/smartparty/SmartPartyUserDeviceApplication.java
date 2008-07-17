@@ -80,11 +80,13 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
     protected String databaseName; 
     private static String DefaultDatabaseDirName = "./";
     private static final long MAXMEDIASIZE = 1024*1024;    // Maximum number of bytes of media that can be set as an event attachment
+	boolean useOldProtocol;
     
     LinkedBlockingQueue queue = new LinkedBlockingQueue();
     MediaPrefs mprefs;
+    Hashtable<String,String> metadataIndex;
     Hashtable<String,String> mediaMap = new Hashtable<String,String>();
-    Hashtable<String,Integer> heardMedia = new Hashtable<String,Integer>();
+    MediaHistory heardMedia = new MediaHistory();
     boolean webTrackPrefsRequested = false;
     boolean waitingForWebTrackPrefs = false;
     boolean webArtistPrefsRequested = false;
@@ -152,6 +154,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         	initializeMediaMap(SpherePrefs.getProperty("MediaDir","MediaDir"));
         	mprefs.addMedia(mediaMap);
         }
+        useOldProtocol = SpherePrefs.getBooleanProperty("SPUseOldProtocol", true);	// maintain compatibility with nam's analyzer work with the old protocol.
         EventMatcher ed = EventMatcher.createEventMatcher(new int[] {
                 EventType.LOCATION,EventType.MEMBERSHIP
         }, new String[] {
@@ -577,7 +580,11 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
     }
     
     protected void handleMediaSuggestionEvent(Event evt) {
-        Hashtable history = (Hashtable) evt.getAttachment();
+		MediaHistory history = null;
+    	if (useOldProtocol)
+    		history = new MediaHistory((Hashtable) evt.getAttachment());
+    	else
+	        history = (MediaHistory) evt.getAttachment();
         int numSuggestions = 3;
         String propHist = SpherePrefs.getProperty("SmartPartyHistory");
         if(propHist != null && propHist.equals("off"))
@@ -604,7 +611,11 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
     }
     
     protected void handleMediaNominationEvent(Event evt) {
-    	Hashtable history = (Hashtable) evt.getAttachment();
+    	MediaHistory history = null;
+    	if (useOldProtocol)
+    		history = new MediaHistory((Hashtable) evt.getAttachment());
+    	else
+	    	history = (MediaHistory) evt.getAttachment();
     	MediaMetaData nomination = mprefs.getNomination(history, heardMedia);
     			
 		// ANALYZER
@@ -796,7 +807,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
                             sendMyEvent(de);
                             pos = pos + (int)MAXMEDIASIZE;
                         }
-                        heardMedia.put(mediaDescriptor,1);
+                        heardMedia.put(mediaDescriptor);
                         oind.close();
                         fis.close();
                     } catch(FileNotFoundException fnfe) {

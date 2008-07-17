@@ -69,8 +69,10 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	LinkedList songs = new LinkedList();
 	Vector suggestions = new Vector();
 	Vector searchResults = new Vector();
-	Hashtable history = new Hashtable();
+	MediaHistory history = new MediaHistory();
+	
 	SphereID[] mediaDeliveryNodes;
+	Hashtable<String, String> metadataCacheIndex;
 	
 	long time = 0;
 	boolean waitingForSuggestions = false;
@@ -97,7 +99,8 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
     static Hashtable mediaContentMap = new Hashtable();		// NAM NGUYEN: why static?????
     static Hashtable<String,TimeoutEvent> mediaTimeoutMap = new Hashtable();
     private SphereID spMasterID = new SphereID("");
-    boolean useCachedMedia;
+    boolean useCachedMedia;	// if false, refetch songs every time they're needed. ignore media in cache.
+    boolean useOldProtocol;	// if true, use version of smart party protocol that nam is working with.
 	
 	
 	AudioPlayingThread apt;
@@ -181,7 +184,9 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		aqt = new AudioQueueThread(this);
 		useNFS = SpherePrefs.getBooleanProperty("SPUseNFS",true);
 		mediaCacheSizeMB = SpherePrefs.getIntProperty("SPMediaCacheSize", 100);
-		useCachedMedia = SpherePrefs.getBooleanProperty("SPUseCachedMedia", true);
+		metadataCacheIndex = buildMetadataIndex();
+		useCachedMedia = SpherePrefs.getBooleanProperty("SPUseCachedMedia", false);
+		useOldProtocol = SpherePrefs.getBooleanProperty("SPUseOldProtocol", true);	// maintain compatibility with nam's analyzer work with the old protocol.
 		new Thread(apt,"AudioPlayingThread").start();
 		new Thread(aqt,"AudioQueueThread").start();
 		new Thread(this,"SmartPartyLocationApplication").start();
@@ -307,6 +312,47 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				}
 			}
 		}
+	}
+	
+	/**
+	 * Builds a hashtable that allows us to lookup filenames given an artist and song title;
+	 * @return	Hashtable of (String artistAndTitle , String localFilename) pairs.
+	 */
+	public Hashtable<String, String> buildMetadataIndex(){
+		Hashtable<String, String> mi = new Hashtable<String, String>();
+		
+		File[] files = (new File("media/")).listFiles();
+		
+		for (File f : files){
+			String fname = f.getName();
+			MediaMetaData mmd = new MediaMetaData(f.getAbsolutePath(), true);
+			
+			// skip useless metadata results.
+			if (mmd == null) continue;
+			if (mmd.artist.equals("") && mmd.title.equals("")) continue;
+			
+			String key = MediaMetaData.generalizeArtistTitle(mmd.artist, mmd.title);
+			mi.put(key, fname);
+		}
+		
+		return mi;
+	}
+	
+	/**
+	 * Add a new song to the metadata index.
+	 * This allows us to lookup a song in the cache by artist/title.
+	 * @param filename filename of new song in cache
+	 */
+	public void addSongToMetadataIndex(String filename){
+		// read metadata
+		MediaMetaData mmd = new MediaMetaData("media/" + filename, true);
+		
+		// skip useless metadata results.
+		if (mmd == null) return;
+		if (mmd.artist.equals("") && mmd.title.equals("")) return;
+		
+		String key = MediaMetaData.generalizeArtistTitle(mmd.artist, mmd.title);
+		metadataCacheIndex.put(key, filename);
 	}
 	
 	public void handleMediaView(Event evt){
@@ -544,7 +590,10 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                 String propHist = SpherePrefs.getProperty("SmartPartyHistory");
                 if(propHist != null && propHist.equals("off"))
                     history.clear();
-				ve.attachment = history;
+                if (useOldProtocol)
+                	ve.attachment = history.getOldHistory();
+                else
+                	ve.attachment = history;
 				
 				if (PanoplyLogger.on){
 					PanoplyLogger.logPanoplyObjectCreated(CodeID.SP_VOTE_NXT_SONG_REQ_CREATE,
@@ -635,12 +684,22 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 					
 					if(Debug.on) Debug.println(moduleName,Debug.INFO,"Recieved result of VoteForNextSong");
 					
-					MediaSuggestion ms = (MediaSuggestion) evt.attachment;
+					if (useOldProtocol){
+						MediaSuggestion ms = (MediaSuggestion) evt.attachment;
+						
+						if(Debug.on)Debug.println(moduleName,Debug.INFO, getLocalSphereID() + ": Picked " + ms);
+						System.out.println(getLocalSphereID() + ": Picked " + ms);
+						
+						requestMediaSearch(ms, evt);
+						return;
+					}
 					
-					if(Debug.on)Debug.println(moduleName,Debug.INFO, getLocalSphereID() + ": Picked " + ms);
-					System.out.println(getLocalSphereID() + ": Picked " + ms);
+					MediaMetaData mmd = (MediaMetaData) evt.attachment;
 					
-					requestMediaSearch(ms, evt);				
+					if(Debug.on)Debug.println(moduleName,Debug.INFO, getLocalSphereID() + ": Picked " + mmd);
+					System.out.println(getLocalSphereID() + ": Picked " + mmd);
+					
+					requestMediaSearch(mmd, evt);				
 				}
 				// other possibility is evt.getSubTypeVal() == EventSubType.FAILURE
 				// means ballot was empty, no suggestion to give back.
@@ -649,7 +708,29 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		}
 
 		
-		public void requestMediaSearch(MediaSuggestion mediaTitle, Event causedevt) {
+		public void requestMediaSearch(MediaMetaData mmd, Event causedevt){
+			String fname = cacheContainsMedia(mmd);
+			Vector<String> suggestion = new Vector<String>();
+			
+			if (!useCachedMedia)
+				fname = null;
+						
+			if (fname != null){
+				// use our cached filename to suggestion vector to pass to requestMediaSearch
+				suggestion.add(fname);
+			} else {
+				// use filename provided by event sender
+				suggestion.add(mmd.getFilename());
+			}
+			
+			requestMediaSearch(suggestion, causedevt);
+		}
+		
+		public void requestMediaSearch(MediaSuggestion mediaTitle, Event causedevt){
+			requestMediaSearch(mediaTitle.suggestion, causedevt);
+		}
+		
+		public void requestMediaSearch(Vector<String> suggestion, Event causedevt) {
 			if(needsNewSong && !waitingForSearchResults) {
 				waitingForSearchResults = true;
 				Event msr = new Event();
@@ -658,20 +739,20 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				msr.setUserType(SmartPartyConstants.mediaSearch);
 				
 				//Suggestions are empty (presumably, due to history conflict?)
-				if(mediaTitle.suggestion.size()==0) { 
+				if(suggestion.size()==0) { 
 					waitingForSearchResults = false; 
 					return; 
-					}
+				}
 				
 				//TODO: we're picking the first song right now out of the suggestions
-				currentSearchTitle = mediaTitle.suggestion.elementAt(0);
+				currentSearchTitle = suggestion.elementAt(0);
 				msr.setAttachment(currentSearchTitle);
 				
 				// look for file in cache, don't request a search/delivery if found.
-				if (useCachedMedia && useNFS && cacheContainsMedia(currentSearchTitle)){
+				if (useCachedMedia && !useOldProtocol && cacheContainsMedia(currentSearchTitle) && useNFS){
 					waitingForSearchResults = false;
 					songs.add(currentSearchTitle);
-					history.put(currentSearchTitle,1);
+					history.put("media/" + currentSearchTitle);
 					hasPlayedSong = true;
 					needsNewSong=false;
 					
@@ -684,17 +765,24 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				// ANALYZER
 				AnalyzerPreConditionWrapperObject precondwrapper = null;
 				if (PanoplyLogger.on){
+					AnalyzerEventParameter param = null;
+					if (suggestion!=null){
+						param = new AnalyzerEventParameter();
+						for (int i=0; i<suggestion.size(); i++){
+							param.addSubParameter(new AnalyzerEventParameter(ParameterName.SongName, suggestion.get(i)));
+						}
+					}
 					PanoplyLogger.logPanoplyObjectCreated(
 							CodeID.SP_MEDIA_SEARCH_REQ_CREATE,
 							msr, this, causedevt,
-							mediaTitle.getAnalyzerEventParameter()
+							param
 							);
 					precondwrapper = new AnalyzerPreConditionWrapperObject(msr);
 					msr.addObjectStateLayer();		// preparing to go down protocol layer
 				}
 				
 		        sendMyEvent (CodeID.SP_MEDIA_SEARCH_REQ_SEND, msr, null, false);
-				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Searching for " + mediaTitle);
+				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Searching for " + currentSearchTitle);
 				
 				// ANALYZER: reset the MediaSearchResponseList for the new search request		
 				analyzerObjectMediaSearchResponseList = new Vector<AnalyzerObject>();
@@ -1053,11 +1141,14 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                                 					));
                                 }
 								
-								history.put(filename,1);
+								history.put("media/" + filename);
 								hasPlayedSong = true;
 								needsNewSong=false;
 
                                 mediaContentMap.remove(filename);
+                                
+                                // add file metadata to index
+                                addSongToMetadataIndex(filename);
                                 
                                 // check and see if cache is over cache size
                                 long bytesNeeded = bytesOverCacheSize();
@@ -1136,7 +1227,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 
 		public void removeDuplicates(MediaSuggestion medsugg) {
 			for(int i = 0; i<medsugg.suggestion.size();i++) {
-				if(history.containsKey(medsugg.suggestion.elementAt(i))) {
+				if(history.contains(medsugg.suggestion.elementAt(i))) {
 					medsugg.suggestion.remove(i);
 					i--;
 				}
@@ -1169,6 +1260,33 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 			}
 			
 			return false;
+		}
+		
+		/**
+		 * Checks for the existence of a song in the cache
+		 * Uses metadata to try and find a match
+		 * @param mmd MediaMetaData containing file information
+		 * @return Filename if found, null if not found in cache.
+		 */
+		public String cacheContainsMedia(MediaMetaData mmd){
+			
+			// generate the key from artist and title
+			String key = MediaMetaData.generalizeArtistTitle(mmd.artist, mmd.title);
+			
+			// lookup the key, see if we know a filename for this artist/title pair.
+			String fname = metadataCacheIndex.get(key);
+			if (fname == null)
+				return null;
+			
+			// check and make sure that file exists
+			if (cacheContainsMedia(fname))
+				return fname;
+			else {
+				// this entry is stale, we've since removed it from the cache.
+				metadataCacheIndex.remove(key);
+				return null;
+			}
+				
 		}
 		
 		/**

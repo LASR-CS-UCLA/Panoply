@@ -56,12 +56,13 @@ public class MediaPrefs {
 	 * 
 	 */
 	
-	Vector<String> getSuggestions(Hashtable history, Hashtable heard, int numSuggestions) {
+	Vector<String> getSuggestions(MediaHistory history, MediaHistory heard, int numSuggestions) {
 		int ourSuggestions = 0;
 		int ctr = 0;
 		Vector<String> suggestions = new Vector();
 		while(ourSuggestions<numSuggestions && ctr < prefs.size()) {
-			if(!history.containsKey(prefs.elementAt(ctr).name) && !heard.containsKey((prefs.elementAt(ctr).name))) {
+			RatedContent rc = prefs.elementAt(ctr);
+			if(!history.contains(rc.name) && !heard.contains(rc.name) && !history.contains(rc.content) && !heard.contains(rc.content)) {
 				suggestions.add(prefs.elementAt(ctr).name);
 				System.out.println("Suggesting " + prefs.elementAt(ctr).name);
 				ourSuggestions++;
@@ -204,9 +205,9 @@ public class MediaPrefs {
 	 * this is used to send a MediaNomination object to be included in ballot.
 	 */
 	
-	MediaMetaData getNomination(Hashtable history, Hashtable heard) {
+	MediaMetaData getNomination(MediaHistory history, MediaHistory heard) {
 		for (RatedContent song : prefs) {
-			if (!history.containsKey(song.name) && !heard.containsKey(song.name))
+			if (!history.contains(song.name) && !heard.contains(song.name) && !history.contains(song.content) && !heard.contains(song.content))
 				return song.content;
 		}
 		return null;

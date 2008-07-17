@@ -15,4 +15,12 @@ public class MediaSuggestionEvent extends Event {
 	setAttachment(history);
 
 	}
+	
+	public MediaSuggestionEvent(MediaHistory history, int type) {
+	setType(EventType.APPLICATION);
+	setSubType(EventSubType.REQUEST);
+	setUserType(SmartPartyConstants.mediaSuggestion);
+	setAttachment(history);
+
+	}
 }
