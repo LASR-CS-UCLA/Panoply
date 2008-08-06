@@ -18,11 +18,11 @@ public class EventToDrop implements Serializable{
 	 */
 	private static final long serialVersionUID = -4525061933379737383L;
 	
-	AnalyzerEventMask analyzerEventMask = null;
+	AnalyzerEventConditionMask analyzerEventMask = null;
 	DataComponent maskDataComponent = null;
     protected UniqueID uid = null;
 	
-	public EventToDrop(AnalyzerEventMask anaevtmsk){
+	public EventToDrop(AnalyzerEventConditionMask anaevtmsk){
 		analyzerEventMask = anaevtmsk;
 		uid = new UniqueID();
 	}

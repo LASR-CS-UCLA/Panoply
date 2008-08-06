@@ -6,6 +6,7 @@ import java.awt.event.ActionEvent;
 import javax.swing.JMenu;
 import javax.swing.JMenuItem;
 
+import analyzer.event.AnalyzerEventConditionMask;
 import analyzer.event.AnalyzerEventMask;
 import analyzer.gui.AnalyzerFrame;
 import analyzer.gui.internalframe.ToolInternalFrame;
@@ -63,12 +64,12 @@ public class PanoplyToolInternalFrame extends ToolInternalFrame{
 		parentDialog.setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
 		
 		if (e.getSource()==dropEventMI){
-			AnalyzerEventMask eventMask = toolPanel.getAnalyzerEventMask();
+			AnalyzerEventConditionMask eventMask = toolPanel.getAnalyzerEventMask();
 			parentDialog.printStatus("Send request to drop events...");
 			panoplyModule.dropEvent(new EventToDrop(eventMask));
 			parentDialog.printlnStatus("Done");	
 		} else if (e.getSource()==undropEventMI){
-			AnalyzerEventMask eventMask = toolPanel.getAnalyzerEventMask();
+			AnalyzerEventConditionMask eventMask = toolPanel.getAnalyzerEventMask();
 			parentDialog.printStatus("Send request to UNdrop events...");
 			panoplyModule.undropEvent(new EventToDrop(eventMask));
 			parentDialog.printlnStatus("Done");			
