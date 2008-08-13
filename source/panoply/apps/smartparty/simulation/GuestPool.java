@@ -256,7 +256,7 @@ public class GuestPool implements Runnable {
 			while(br.ready()) {
 				String user = br.readLine().trim();
 				// System.out.print("\nProcessing " + user);
-				GuestProfile gn = new GuestProfile(user);
+				GuestProfile gn = new GuestProfile(user, true);
 				if(gn.sortedContentVec.size()>0) {
 					guestList.add(gn);
 					entriesInDb++;

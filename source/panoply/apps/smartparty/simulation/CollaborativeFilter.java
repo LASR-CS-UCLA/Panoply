@@ -1,7 +1,11 @@
 package panoply.apps.smartparty.simulation;
 
+import java.io.BufferedReader;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
@@ -24,14 +28,14 @@ public class CollaborativeFilter {
 	 * 
 	 * @see #SIGNIFICANTNUMBEROFSONGS
 	 */
-	public static final boolean SIGNIFICANCEWEIGHTING = true;
+	public boolean SIGNIFICANCEWEIGHTING = true;
 	
 	/**
 	 * how many neighbors a user should have.
 	 * take the top NUMBEROFNEIGHBORS users with the highest correlations to some active user.
 	 * this group then becomes the active user's neighborhood from which to make predictions.
 	 */
-	public static int NUMBEROFNEIGHBORS = 20;
+	public int NUMBEROFNEIGHBORS = 20;
 
 	/**
 	 * the threshold above which more songs are not considered to significantly
@@ -40,19 +44,19 @@ public class CollaborativeFilter {
 	 * 
 	 * @see #SIGNIFICANCEWEIGHTING
 	 */
-	public static final int SIGNIFICANTNUMBEROFSONGS = 50;
+	public int SIGNIFICANTNUMBEROFSONGS = 50;
 
 	/**
 	 * the threshold below which users will not be allowed to be neighbors.
 	 * guarantees a minimum correlation for all users in the neighborhood of some active user.
 	 */
-	public static double CORRELATIONTHRESHOLD = 0.1;
+	public double CORRELATIONTHRESHOLD = 0.1;
 	
 	/**
 	 * the number of neighbors who must have ratings for a song before
 	 * a recommendation can be calculated at all for the active user.
 	 */
-	public static int NEIGHBORHITSREQUIRED = 2;
+	public int NEIGHBORHITSREQUIRED = 2;
 	
 	/**
 	 * if true, diminish the predicted rating for songs that
@@ -60,7 +64,7 @@ public class CollaborativeFilter {
 	 * 
 	 * @see #SIGNIFICANTNUMBREOFHITS
 	 */
-	public static boolean HITSIGNIFICANCEWEIGHTING = false;
+	public boolean HITSIGNIFICANCEWEIGHTING = false;
 
 	/**
 	 * A threshold for how many ratings among an active user's neighbors are required 
@@ -68,7 +72,7 @@ public class CollaborativeFilter {
 	 * 
 	 * @see #HITSIGNIFICANCEWEIGHTING
 	 */
-	public static int SIGNIFICANTNUMBREOFHITS = 5;
+	public int SIGNIFICANTNUMBREOFHITS = 5;
 	
 	/**
 	 * location of the last.fm profile data. 
@@ -77,7 +81,7 @@ public class CollaborativeFilter {
 	 * 
 	 * @see #userDb
 	 */
-	public static final String lastfmdir = "/home/jstoops/lastfm/users/";
+	public static final String lastfmdir = "./";
 	
 	/**
 	 * this is the filename of the list of users for whom to generate neighborhoods and predictions.
@@ -95,6 +99,12 @@ public class CollaborativeFilter {
 	 * a collection of {@link GuestProfile}s to create predictions for.
 	 */
 	ArrayList<GuestProfile> predictGuestList = null;
+	
+	/**
+	 * The list of {@link GuestProfile}s to create neighborhoods from. 
+	 * When running on the guests in a party, this list is the same as {@link #predictGuestList}.
+	 */
+	ArrayList<GuestProfile> allGuestList = null;
 	
 	/**
 	 * Allows lookup of the location of a profile in {@link #predictGuestList} by name.
@@ -115,13 +125,39 @@ public class CollaborativeFilter {
 	static MathContext mc = new MathContext(100, roundMode);
 	
 	/**
-	 * creates a {@link CollaborativeFilter} object that will compute predicted ratings for
-	 * the guests in the list passed as an argument.
+	 * Creates a {@link CollaborativeFilter} object that will compute predicted ratings for
+	 * the guests in the list passed as an argument. Used for computing predictions for the guests in a party.
+	 * @param guestList the pool of guests to use in calculating predictions, and for whom to calculate predictions.
+	 */
+	public CollaborativeFilter(){
+		
+		// require fewer neighborhood hits for a song to get more coverage for these predictions.
+		// we are working with a larger pool of potential neighbors, so the quality of our neighborhood
+		// will be better than the neighborhoods built only from the guests in each party.
+		NEIGHBORHITSREQUIRED = 1;
+		
+		loadGuests();
+		
+		setGuestsCollaborativeFilter();
+		
+		findSimilarities();
+		
+		System.out.println("Neighborhoods built, predicting ratings for each user based on the preferences\nof guests in their neighborhood.");
+		computePredictedRatings();
+		System.out.println("Done. Writing predictions to *.predicted-ratings files.");
+		writePredictedRatings();
+	}
+	
+	/**
+	 * Creates a {@link CollaborativeFilter} object that will compute predicted ratings for
+	 * the guests in the list passed as an argument. Used for computing predictions for the guests in a party.
 	 * @param guestList the pool of guests to use in calculating predictions, and for whom to calculate predictions.
 	 */
 	public CollaborativeFilter(ArrayList<GuestProfile> guestList){
 		this.predictGuestList = guestList;
+		this.allGuestList = guestList;
 		
+		// build the guest table.
 		for (int i = 0; i < guestList.size(); i++){
 			GuestProfile gp = guestList.get(i);
 			allGuestTable.put(gp.name, i);
@@ -130,7 +166,9 @@ public class CollaborativeFilter {
 		reinitializeGuestCFFields();
 		
 		setGuestsCollaborativeFilter();
+		
 		findSimilarities();
+		
 		computePredictedRatings();
 		
 		/*
@@ -294,24 +332,27 @@ public class CollaborativeFilter {
 	void findSimilarities(){
 		// compare every guest to every other guest.
 		for (int i = 0; i < predictGuestList.size(); i++){
-			for (int j = 0; j < predictGuestList.size(); j++){
+			System.out.println("Finding correlations for guest " + (i+1) + " of " + predictGuestList.size());
+			for (int j = 0; j < allGuestList.size(); j++){
 
 				// dont compare a guest to itself.
-				if (predictGuestList.get(i).name.equals(predictGuestList.get(j).name)) continue;
+				if (predictGuestList.get(i).name.equals(allGuestList.get(j).name)) continue;
 				
 				// compute the correlation betwee guests i and j.
 				// this method also stores the computed value in guests i and j.
-				Double pcc = predictGuestList.get(i).pearsonCorrelationTo(predictGuestList.get(j));
+				Double pcc = predictGuestList.get(i).pearsonCorrelationTo(allGuestList.get(j));
 				
+				/*
 				// print correlation between guests.
 				if (pcc != null)
 					System.out.println("Comparing guest " + i + " to guest " + j + ": pcc = " + pcc);
 				else 
 					System.out.println("Comparing guest " + i + " to guest " + j + ": pcc = null");
+				*/
 			}
 		}
 		
-		// for each guest, compute the neighborhood of most simiilar users.
+		// for each guest, compute the neighborhood of most similar users.
 		for (GuestProfile gp : predictGuestList)
 			gp.findBestNeighbors(NUMBEROFNEIGHBORS);
 	}
@@ -320,8 +361,11 @@ public class CollaborativeFilter {
 	 * For all guests in {@link #predictGuestList}, compute the predicted ratings using users in their neighborhood.
 	 */
 	void computePredictedRatings(){
+		int counter = 1;
 		for (GuestProfile gp : predictGuestList){
+			System.out.println("Predicting ratings for guest " + counter + " of " + predictGuestList.size());
 			gp.fillInPredictedRatings();
+			counter++;
 		}
 	}
 
@@ -335,7 +379,7 @@ public class CollaborativeFilter {
 		int gpIndex = this.allGuestTable.get(name);
 		
 		// get the profile at that index.
-		GuestProfile gp = this.predictGuestList.get(gpIndex);
+		GuestProfile gp = this.allGuestList.get(gpIndex);
 		
 		return gp;
 	}
@@ -377,7 +421,7 @@ public class CollaborativeFilter {
 	 * which needs to point to this {@link CollaborativeFilter} object.
 	 */
 	void setGuestsCollaborativeFilter() {
-		for (GuestProfile gp : predictGuestList){
+		for (GuestProfile gp : allGuestList){
 			gp.myCf = this;
 		}
 		
@@ -395,5 +439,81 @@ public class CollaborativeFilter {
 		}
 		
 		return r;
+	}
+	
+	/**
+	 * If computing the precalculated ratings from all Last.FM data, load the Last.FM profiles using the
+	 * specified user lists.
+	 */
+	void loadGuests() {
+
+		FileInputStream fis = null;
+
+		fis = null;
+		try {
+			fis = new FileInputStream(lastfmdir + allUserDb);
+		} catch (FileNotFoundException fnfe) { 
+			fnfe.printStackTrace();
+			System.out.println("Error: could not find the necessary file " + allUserDb + " in working directory. This file should contain the usernames of all users we have Last.FM profiles for.");
+			System.exit(1);
+		}
+		BufferedReader br = new BufferedReader(new InputStreamReader(fis));
+		allGuestList = new ArrayList<GuestProfile>();
+
+		try {
+			while(br.ready()) {
+				String user = br.readLine().trim();
+				// System.out.print("\nProcessing " + user);
+				GuestProfile gn = new GuestProfile(user, false);
+				if(gn.sortedContentVec.size()>0) {
+					allGuestList.add(gn);
+				}
+			}
+		} catch (IOException ie) { ie.printStackTrace(); }
+
+		// put all guests' names and indices into the guest table.
+		for (int i = 0; i < allGuestList.size(); i++){
+			GuestProfile gp = allGuestList.get(i);
+			allGuestTable.put(gp.name, i);
+		}
+
+
+		try {
+			fis = new FileInputStream(lastfmdir + userDb);
+		} catch (FileNotFoundException fnfe) { 
+			fnfe.printStackTrace();
+			System.out.println("Error: could not find the necessary file " + userDb + " in working directory. This file should contain the names of users to precalculate predictions for.");
+			System.exit(1);
+		}
+		br = new BufferedReader(new InputStreamReader(fis));
+		predictGuestList = new ArrayList<GuestProfile>();
+
+		try {
+			while(br.ready()) {
+				String user = br.readLine().trim();
+				// System.out.print("\nProcessing " + user);
+				predictGuestList.add(getProfile(user));
+			}
+		} catch (IOException ie) { ie.printStackTrace(); }
+	}
+
+	/**
+	 * Writes a file called user.predicted-ratings for each user that contains the precalculated rating predictions.
+	 */
+	void writePredictedRatings(){
+		for (GuestProfile gp : predictGuestList){
+			if (gp.partyCFRatings.size() == 0){
+				System.out.println("Guest " + gp.name + " has no predictions.");
+				continue;
+			}
+			try{
+				FileWriter f = new FileWriter(lastfmdir + gp.name + ".predicted-ratings");
+				for (String song : gp.partyCFRatings.keySet()){
+					f.write(song + "^" + gp.partyCFRatings.get(song) + "\n");
+				}
+				f.close();
+			}
+			catch (IOException ioe) { ioe.printStackTrace(); }
+		}
 	}
 }

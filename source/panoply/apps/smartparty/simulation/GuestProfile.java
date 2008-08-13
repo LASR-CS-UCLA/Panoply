@@ -28,6 +28,13 @@ public class GuestProfile {
 	SortedVector<RatedContent> sortedArtistVec;
 	
 	/**
+	 * If this is a profile for a party simulation, load predicted ratings.
+	 * Otherwise, this is a profile to be used to generate predicted ratings and we
+	 * should not try to load them.
+	 */
+	boolean isPartyProfile = true;
+	
+	/**
 	 * Stores predicted ratings for this profile loaded from the file username.predicted-ratings.
 	 * These ratings are generally more accurate, and only used to determine satisfaction after hearing
 	 * a song, but not used for voting and song selection. The idea is that if this guest heard a song that
@@ -78,6 +85,7 @@ public class GuestProfile {
 	 * be name.trackinfo-norm and predicted ratings will be in name.predicted-ratings.
 	 */
 	String name;
+	
 	public boolean inuse = false;
 	
 	/**
@@ -90,7 +98,14 @@ public class GuestProfile {
 	public static int threes = 0;
 	public static int twos = 0;
 	public static int ones = 0;
-	public GuestProfile(String guestName) { 
+	/**
+	 * Create a new GuestProfile from Last.FM data.
+	 * @param guestName Name of the user to load preferences for.
+	 * @param isPartyProfile True if this is a profile loaded by {@link GuestPool}. False if this is a profile loaded by {@link CollaborativeFilter}.
+	 */
+	public GuestProfile(String guestName, boolean isPartyProfile) { 
+		this.isPartyProfile = isPartyProfile;
+		
 		FileInputStream fis = null;
 		contentVec = new Vector<SimRatedContent>();
 		artistVec = new Vector<RatedContent>();
@@ -229,10 +244,18 @@ public class GuestProfile {
 		}
 		myratingMean = CollaborativeFilter.mean(ratings); 
 		
-		if (SmartPartySimulation.usePredictedRatingsForSatisfaction){
+		if (SmartPartySimulation.usePredictedRatingsForSatisfaction && isPartyProfile){
 			try {
 				fis = new FileInputStream(guestName+".predicted-ratings");
 			} catch (FileNotFoundException fnfe ){
+				System.out.println("Predicted ratings not found, precalculating predicted ratings using all Last.FM\ndata. This will take a few minutes but only needs to be done once...");
+				new CollaborativeFilter();
+				System.out.println("Done precalculating ratings.");
+				
+				// attempt to open predicted-ratings again.
+				try {
+					fis = new FileInputStream(guestName+".predicted-ratings");
+				} catch (FileNotFoundException anotherFnfe) { return; }
 				return;
 			}
 			br = new BufferedReader(new InputStreamReader(fis));
@@ -289,7 +312,7 @@ public class GuestProfile {
 			while(br.ready()) {
 				String user = br.readLine().trim();
 				//System.out.print("\nProcessing " + user);
-				GuestProfile gn = new GuestProfile(user);
+				GuestProfile gn = new GuestProfile(user, false);
 				if(gn.sortedContentVec.size()>200)
 					guestList.add(gn);
 			}
@@ -374,10 +397,10 @@ public class GuestProfile {
 			if (pccbd == null)
 				return null;
 			
-			if (CollaborativeFilter.SIGNIFICANCEWEIGHTING){
+			if (myCf.SIGNIFICANCEWEIGHTING){
 				
-				if (numItemsInCommon < CollaborativeFilter.SIGNIFICANTNUMBEROFSONGS){
-					pccbd = pccbd.multiply((new BigDecimal(numItemsInCommon)).divide(new BigDecimal(CollaborativeFilter.SIGNIFICANTNUMBEROFSONGS), CollaborativeFilter.mc));
+				if (numItemsInCommon < myCf.SIGNIFICANTNUMBEROFSONGS){
+					pccbd = pccbd.multiply((new BigDecimal(numItemsInCommon)).divide(new BigDecimal(myCf.SIGNIFICANTNUMBEROFSONGS), CollaborativeFilter.mc));
 				}
 			}
 			
@@ -398,7 +421,7 @@ public class GuestProfile {
 			for (String name : pearsonCorrelationCoefficients.keySet()){
 				BigDecimal pcc = pearsonCorrelationCoefficients.get(name);
 				
-				if (pcc.compareTo(new BigDecimal(CollaborativeFilter.CORRELATIONTHRESHOLD)) <= 0)
+				if (pcc.compareTo(new BigDecimal(myCf.CORRELATIONTHRESHOLD)) <= 0)
 					continue;
 				
 				if (n == 0 || neighbors.size() < n){
@@ -497,7 +520,7 @@ public class GuestProfile {
 				denominator = denominator.add(wau);
 			}
 			
-			if (numhits < CollaborativeFilter.NEIGHBORHITSREQUIRED)
+			if (numhits < myCf.NEIGHBORHITSREQUIRED)
 				return null; //no neighbor has song.
 			
 			if (denominator.compareTo(BigDecimal.ZERO) == 0)
@@ -505,8 +528,8 @@ public class GuestProfile {
 			
 			BigDecimal prediction = myratingMean.add(numerator.divide(denominator, CollaborativeFilter.mc));
 			
-			if (CollaborativeFilter.HITSIGNIFICANCEWEIGHTING && numhits < CollaborativeFilter.SIGNIFICANTNUMBREOFHITS){
-				prediction = prediction.multiply((new BigDecimal(numhits)).divide(new BigDecimal(CollaborativeFilter.SIGNIFICANTNUMBREOFHITS), CollaborativeFilter.mc));
+			if (myCf.HITSIGNIFICANCEWEIGHTING && numhits < myCf.SIGNIFICANTNUMBREOFHITS){
+				prediction = prediction.multiply((new BigDecimal(numhits)).divide(new BigDecimal(myCf.SIGNIFICANTNUMBREOFHITS), CollaborativeFilter.mc));
 			}
 			
 			double ret = prediction.doubleValue();
