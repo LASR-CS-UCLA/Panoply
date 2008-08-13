@@ -5,24 +5,85 @@ import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.Hashtable;
 import java.util.Random;
 import java.util.StringTokenizer;
 import java.util.Vector;
+
 import panoply.apps.smartparty.RatedContent;
 import panoply.apps.smartparty.UserPair;
 import panoply.utils.SortedVector;
 
+/**
+ * Profile containing the preferences of some Last.FM user.<br><br>
+ * Not to be confused with a {@link Guest} at the simulated party.
+ *
+ */
 public class GuestProfile {
 	SortedVector<SimRatedContent> sortedContentVec;
 	Vector<SimRatedContent> contentVec;
 	SortedVector<RatedContent> sortedArtistVec;
+	
+	/**
+	 * Stores predicted ratings for this profile loaded from the file username.predicted-ratings.
+	 * These ratings are generally more accurate, and only used to determine satisfaction after hearing
+	 * a song, but not used for voting and song selection. The idea is that if this guest heard a song that
+	 * they had no rating for, they may still get some satisfaction. These ratings are precalculated from a
+	 * large pool of guests. Not to be confused with {@link #partyCFRatings}.
+	 */
+	Hashtable<String, Double> predictedRatings = new Hashtable<String,Double>();
 	Vector<RatedContent> artistVec;
+	CollaborativeFilter myCf;
 	Hashtable<String,Double> titles;
+	Hashtable<String,Double> playcounts = new Hashtable<String,Double>();
+	Hashtable<String,Double> artistPlaycounts = new Hashtable<String,Double>();
+	
+	/**
+	 * Table of the ratings this user has for songs. Data is stored in (song, rating) pairs.
+	 */
+	Hashtable<String,Double> myratings = new Hashtable<String,Double>();
+	
+	/**
+	 * Stores the correlation coefficients between this user and all other users.
+	 * Data is in (username, correlation coefficient) pairs, and is calculated by
+	 * {@link #pearsonCorrelationTo(GuestProfile)}.
+	 */
+	Hashtable<String,BigDecimal> pearsonCorrelationCoefficients = new Hashtable<String, BigDecimal>();
+	
+	/**
+	 * Stores the correlation coefficients between this user and this user's neighbors.
+	 * Data is in (username, correlation coefficient) pairs, and is calculated by
+	 * {@link #findBestNeighbors(int)}.
+	 */
+	Hashtable<String,BigDecimal> neighbors = new Hashtable<String, BigDecimal>();
+	
+	/**
+	 * Stores predicted ratings calculated from the pool of guests present at the party. These ratings are less
+	 * accurate, but feasibly could somehow be calculated during an actual Smart Party to aid in song selection. 
+	 * These ratings are used to select songs. Once a song is heard, this raitng may be overridden by a rating 
+	 * in {@link #predictedRatings}, which is more accurate but impossible to know before hearing the song.
+	 */
+	Hashtable<String,Double> partyCFRatings = new Hashtable<String, Double>();
+	
+	/**
+	 * Mean rating for all songs that this guest has rated.
+	 */
+	BigDecimal myratingMean;
+	
+	/**
+	 * The guest's user name. This name tells us where the user's preference data is located, since the filename will
+	 * be name.trackinfo-norm and predicted ratings will be in name.predicted-ratings.
+	 */
 	String name;
 	public boolean inuse = false;
+	
+	/**
+	 * Base for exponential song ratings.<br><br>
+	 * Songs are placed into five buckets, and ratings for songs in bucket k are 2^k.
+	 */
 	public static int RATINGBASE = 2;
 	public static int fives = 0;
 	public static int fours = 0;
@@ -69,6 +130,7 @@ public class GuestProfile {
 				if(count<minPref) minPref = count;
 				SimRatedContent rc = new SimRatedContent(artist.trim()+"^"+title.trim(),count);
 				RatedContent arc = new RatedContent(artist.trim(),count);
+				playcounts.put(artist.trim()+"^"+title.trim(),Double.valueOf(count));
 				//RatedContent rc = new RatedContent(artist.trim(),count);
 				
 				contentVec.add(rc);
@@ -159,6 +221,38 @@ public class GuestProfile {
 			//System.out.println("   User has " + sortedContentVec.size() + " songs in pref vector");
 		} catch (IOException ie) {ie.printStackTrace();}
 		
+		Vector<Double> ratings = new Vector<Double>();
+		for (SimRatedContent src : sortedContentVec){
+			double rating = src.getRating();
+			myratings.put(src.getName(), rating);
+			ratings.add(rating);
+		}
+		myratingMean = CollaborativeFilter.mean(ratings); 
+		
+		if (SmartPartySimulation.usePredictedRatingsForSatisfaction){
+			try {
+				fis = new FileInputStream(guestName+".predicted-ratings");
+			} catch (FileNotFoundException fnfe ){
+				return;
+			}
+			br = new BufferedReader(new InputStreamReader(fis));
+			try {
+				while(br.ready()) {
+					StringTokenizer st = new StringTokenizer(br.readLine(),"^");
+					if(st.countTokens()!=3) { 
+						//System.err.println("Error! Line has " + st.countTokens() + " tokens");
+						continue;
+					}
+					String artist = st.nextToken().trim();
+					String title = st.nextToken().trim();
+					String ratingstring = st.nextToken().trim();
+
+					Double rating = Double.valueOf(ratingstring);
+
+					predictedRatings.put(artist+"^"+title, rating);
+				}
+			} catch (IOException ioe) { ioe.printStackTrace(); }
+		}
 	}
 	
 	public GuestProfile() {
@@ -244,5 +338,194 @@ public class GuestProfile {
 				System.out.println(rc);
 			}
 		
+		}
+		
+		/**
+		 * Calculates the Pearson correlation coefficient between this {@link GuestProfile} and another.
+		 * Also, stores the result in {@link #pearsonCorrelationCoefficients} in both guests.
+		 * @param other The {@link GuestProfile} to compare this profile to.
+		 * @return the Pearson correlation coefficient, or similarity, between the two profiles.
+		 */
+		Double pearsonCorrelationTo(GuestProfile other){
+			if (pearsonCorrelationCoefficients.containsKey(other.name))
+				return pearsonCorrelationCoefficients.get(other.name).doubleValue();
+			
+			Vector<Double> myRatings = new Vector<Double>();
+			Vector<Double> otherRatings = new Vector<Double>();
+					
+			int numItemsInCommon = 0;
+			
+			for (String song : playcounts.keySet()){
+				if (other.playcounts.containsKey(song)){
+					numItemsInCommon++;
+					myRatings.add(playcounts.get(song));
+					otherRatings.add(other.playcounts.get(song));
+				}
+			}
+			
+			if (numItemsInCommon < 2)
+				// cant get a good correlation since stdev = 0
+				return null;
+			
+			BigDecimal pccbd = BigDecimal.ZERO;
+			
+			pccbd = CollaborativeFilter.pearsonCorrelationCoefficient(myRatings, otherRatings);
+			
+			if (pccbd == null)
+				return null;
+			
+			if (CollaborativeFilter.SIGNIFICANCEWEIGHTING){
+				
+				if (numItemsInCommon < CollaborativeFilter.SIGNIFICANTNUMBEROFSONGS){
+					pccbd = pccbd.multiply((new BigDecimal(numItemsInCommon)).divide(new BigDecimal(CollaborativeFilter.SIGNIFICANTNUMBEROFSONGS), CollaborativeFilter.mc));
+				}
+			}
+			
+			Double pcc = new Double(pccbd.doubleValue());
+			
+			pearsonCorrelationCoefficients.put(other.name, pccbd);
+			other.pearsonCorrelationCoefficients.put(name, pccbd);
+
+			return pcc;
+		}
+		
+		/**
+		 * search through our {@link #pearsonCorrelationCoefficients} 
+		 * and find the most similar users. Store these users and their correlation coefficients in {@link #neighbors}.
+		 * @param n the number of neighbors to find. Usually this is {@link CollaborativeFilter#NUMBEROFNEIGHBORS}
+		 */
+		void findBestNeighbors(int n){
+			for (String name : pearsonCorrelationCoefficients.keySet()){
+				BigDecimal pcc = pearsonCorrelationCoefficients.get(name);
+				
+				if (pcc.compareTo(new BigDecimal(CollaborativeFilter.CORRELATIONTHRESHOLD)) <= 0)
+					continue;
+				
+				if (n == 0 || neighbors.size() < n){
+					neighbors.put(name, pcc);
+					continue;
+				}
+				
+				String replaceName = null;
+				BigDecimal replacepcc = null;
+				for (String rn : neighbors.keySet()){
+					BigDecimal rnpcc = neighbors.get(rn);
+					if (replaceName == null){
+						replaceName = rn;
+						replacepcc = rnpcc; 
+					}
+					
+					if (rnpcc.compareTo(replacepcc) < 0){
+						replaceName = rn;
+						replacepcc = rnpcc;
+					}
+				}
+				
+				if (pcc.compareTo(replacepcc) > 0){
+					neighbors.remove(replaceName);
+					neighbors.put(name, pcc);
+				}
+			}
+			
+			System.out.println("findBestNeighbors: " + this.name + " has " + neighbors.size() + " neighbors");
+		}
+		
+		/**
+		 * prints all of the correlation coefficients computed and stored in {@link #pearsonCorrelationCoefficients} for this profile, sorted.
+		 */
+		void printSortedPCC(){
+			System.out.println("printSortedPCC: begin.");
+			SortedVector<Double> sortedPCCs = new SortedVector<Double>();
+			
+			for (String name : pearsonCorrelationCoefficients.keySet()){
+				sortedPCCs.add(pearsonCorrelationCoefficients.get(name).doubleValue());
+			}
+			System.out.print("printSortedPCC: name:" + name + ", pccs: " + sortedPCCs.toString());
+			System.out.println("printSortedPCC: done.");
+		}
+		
+		/**
+		 * using the neighborhood computed by {@link #findBestNeighbors(int)} and stored in {@link #neighbors},
+		 * compute predicted ratings for songs. Store these song titles and ratings in {@link #partyCFRatings}.
+		 */
+		void fillInPredictedRatings(){
+			for (String user : neighbors.keySet()){
+				if (myCf == null)
+					System.out.println("GuestProfile.fillInPredictedRatings: myCf is null");
+				GuestProfile gp = myCf.getProfile(user);
+				
+				for(String song: gp.myratings.keySet()){
+					if (myratings.containsKey(song)) continue;
+					if (partyCFRatings.containsKey(song)) continue;
+					
+					Double prediction = getPrediction(song);
+					
+					//System.out.println(prediction + " ^ " + song);
+					
+					if (prediction != null)
+						partyCFRatings.put(song, prediction);
+				}
+			}
+		}
+		
+		/**
+		 * For some song, compute it's predicted rating using the ratings of our {@link #neighbors}.
+		 * @param song Song to predict a rating for.
+		 * @return the predicted rating for this song
+		 */
+		Double getPrediction(String song){
+			BigDecimal numerator = BigDecimal.ZERO;
+			
+			BigDecimal denominator = BigDecimal.ZERO;
+			
+			int numhits = 0; 
+			
+			for (String u: neighbors.keySet()){
+				BigDecimal wau = neighbors.get(u);
+				Double ruid = myCf.getRating(u,song);
+				BigDecimal rui = null;
+				if (ruid == null) 
+					continue;
+				else
+					rui = new BigDecimal(ruid);
+				
+				numhits++;
+				
+				BigDecimal rumean = myCf.getMeanRating(u);
+				
+				numerator = numerator.add(rui.subtract(rumean).multiply(wau));
+				denominator = denominator.add(wau);
+			}
+			
+			if (numhits < CollaborativeFilter.NEIGHBORHITSREQUIRED)
+				return null; //no neighbor has song.
+			
+			if (denominator.compareTo(BigDecimal.ZERO) == 0)
+				return null;
+			
+			BigDecimal prediction = myratingMean.add(numerator.divide(denominator, CollaborativeFilter.mc));
+			
+			if (CollaborativeFilter.HITSIGNIFICANCEWEIGHTING && numhits < CollaborativeFilter.SIGNIFICANTNUMBREOFHITS){
+				prediction = prediction.multiply((new BigDecimal(numhits)).divide(new BigDecimal(CollaborativeFilter.SIGNIFICANTNUMBREOFHITS), CollaborativeFilter.mc));
+			}
+			
+			double ret = prediction.doubleValue();
+					
+			if (ret > 32)
+				ret = 32;
+			if (ret < 0)
+				ret = 0;
+			
+			return ret;
+		}
+
+		/**
+		 * clears certain fields so that collaborative filtering can be run using this profile in a different group of guests.
+		 * clears {@link #neighbors}, {@link #pearsonCorrelationCoefficients}, and {@link #partyCFRatings}.
+		 */
+		public void reInitializeCFFields(){
+			neighbors = new Hashtable<String, BigDecimal>();
+			pearsonCorrelationCoefficients = new Hashtable<String, BigDecimal>();
+			partyCFRatings = new Hashtable<String, Double>();
 		}
 }

@@ -1,21 +1,69 @@
 package panoply.apps.smartparty.simulation;
 
-import java.io.BufferedReader;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.io.InputStreamReader;
 import java.util.Enumeration;
 import java.util.Hashtable;
-import java.util.Iterator;
 import java.util.Random;
 import java.util.Vector;
+
 import panoply.apps.smartparty.MediaMetaData;
 import panoply.apps.smartparty.RatedContent;
+import panoply.apps.smartparty.simulation.GuestPool.Vote;
 import panoply.utils.SortedVector;
+import sun.awt.windows.ThemeReader;
 
+/**
+ * Guest at the simulated smart party.<br><br>
+ * Not to be confused with a Last.FM user's {@link GuestProfile}
+ *
+ */
 public class Guest  {
 	public static double PREFDECAYRATE = 1.0;//0.95; //1.0 means does not decay
+	
+	/**
+	 * Tells us the source of the rating for the last song heard.
+	 * @see #MISS
+	 * @see #SONG
+	 * @see #ARTIST
+	 * @see #CFSONG
+	 * @see #PARTYCF
+	 */
+	public int lastHitType = MISS;
+	// begin hit type constants
+	
+	/**
+	 * We have no source for a rating for the last song played.
+	 * {@link #lastHitType} constant.
+	 */
+	public static final int MISS = 0;
+	
+	/**
+	 * We have personally rated this song.
+	 * {@link #lastHitType} constant.
+	 */
+	public static final int SONG = 1;
+	
+	/**
+	 * We have ratings for other songs by this artist, and are 
+	 * using the average rating of these songs for the last song heard.
+	 * {@link #lastHitType} constant. 
+	 */
+	public static final int ARTIST = 2;
+	
+	/**
+	 * We have a predicted rating for this song precalculated using collaborative filtering against
+	 * all our Last.FM data.
+	 * {@link #lastHitType} constant.
+	 */
+	public static final int CFSONG = 3;
+
+	/**
+	 * We got the rating for this song from the results of running collaborative filtering against
+	 * guests present at the current party.
+	 * {@link #lastHitType} constant.
+	 * @see CollaborativeFilter
+	 */
+	public static final int PARTYCF = 5;
+	// end hit type constants
 	
 	Vector<MediaMetaData> songs;
 	GuestPower power = new GuestPower();
@@ -25,24 +73,125 @@ public class Guest  {
 	}
 	int id;
 	int numsongs;
-	double totalRating = 0;
-	double lastRating = 0;
-	boolean changedRoomLastRound = false;
-	boolean hasVCS = false;
-	VoteCoordinator vcs = null;
-	GuestPool pool;
 	
+	/**
+	 * Total satisfaction that this guest has gained throughout the party.
+	 */
+	double totalRating = 0;
+	
+	/**
+	 * The rating that this guest had for the last song played.
+	 */
+	double lastRating = 0;
+	
+	/**
+	 * True if guest changed rooms last round.
+	 */
+	boolean changedRoomLastRound = false;
+	
+	/**
+	 * True if guest has a vote coordinator
+	 */
+	boolean hasVCS = false;
+	
+	/**
+	 * The vote coordinator for the group this guest is in.
+	 */
+	VoteCoordinator vcs = null;
+	
+	/**
+	 * The attraction that this guest has to the group they are currently in.
+	 */
+	double vcsAttraction = 0;
+	
+	/**
+	 * The {@link GuestPool} that this guest is a member of.
+	 */
+	GuestPool pool;
+
+	/**
+	 * The satisfaction history for this guest.
+	 * @see MediaHistory 
+	 */
 	MediaHistory history = null;
 	
 	int currpref = 0;
+
+	/**
+	 * This guest's preference vector. Used for song selection and for determining satisfaction gained from songs heard.
+	 */
 	SortedVector<SimRatedContent> prefVector = new SortedVector<SimRatedContent>();
+	
+	/**
+	 * This guest's artist preference vector. Used for voting, choosing {@linkplain VoteCoordinator vote coordination}
+	 * groups, and determining satisfaction for songs which we know the artist, but not the particular song played.
+	 */
 	SortedVector<RatedContent> prefArtistVector = new SortedVector<RatedContent>();
+	
+	/**
+	 * A hashtable of the same data in the {@linkplain #prefVector preference vector} to quickly lookup songs by name.
+	 */
 	Hashtable<String,SimRatedContent> prefHash = new Hashtable<String,SimRatedContent>();
 	
 	SortedVector<SimRatedContent> proxyPrefVector = new SortedVector<SimRatedContent>();
 	SortedVector<RatedContent> proxyArtistVector = new SortedVector<RatedContent>();
+	
+	/**
+	 * A hashtable of the same data in the {@linkplain #prefArtistVector artist preference vector} to quickly lookup artists by name.
+	 */
 	Hashtable<String,RatedContent> prefArtistHash = new Hashtable<String,RatedContent>();
 	
+	/**
+	 * Predicted ratings for songs calculated at the start of this party using collaborative filtering
+	 * on the guests present.
+	 * @see CollaborativeFilter
+	 */
+	Hashtable<String, Double> partyCFRatings = new Hashtable<String,Double>();
+	
+	/**
+	 * Predicted ratings for songs precalculated using collaborative filtering on all
+	 * the Last.FM data we have available. Data is stored in (song, rating) pairs.  
+	 */
+	Hashtable<String, Double> predictedRatings = new Hashtable<String,Double>();
+	
+	/**
+	 * Number of songs heard that were matched to our media preferences directly.
+	 * @see #SONG
+	 */
+	int songhits = 0;
+	
+	/**
+	 * Number of songs heard that were matched to our media preferences indirectly, using the song's artist.
+	 * @see #ARTIST
+	 */
+	int artisthits = 0;
+	
+	/**
+	 * Number of songs heard that were matched to predictions made by the 
+	 * collaborative filtering algorithm when run on the entire Last.FM preference database.
+	 */
+	int cfsonghits = 0;
+	
+	/**
+	 * Number of songs heard that were matched to predictions made by the collaborative
+	 * filtering algorithm when run on the guests present at the current party
+	 * @see CollaborativeFilter
+	 */
+	int partycfsonghits = 0;
+	
+	/**
+	 * Number of songs heard for which no satisfaction was gained.
+	 */
+	int songmisses = 0;
+	
+	/**
+	 * The highest rating this guest had for any song on the last ballot.
+	 */
+	double maxRatingOnBallot = 0;
+	
+	/**
+	 * The room that the guest is currently in.
+	 */
 	int currentRoom;
 	boolean isActive = true;
 	public double sleepRate = 0.0;
@@ -53,6 +202,10 @@ public class Guest  {
 	public static double maxmin = 1024;
 	Vector<Guest> proxied = new Vector<Guest>();
 	public int messageCount = 0;
+	
+	/**
+	 * The number of times that this guest has changed rooms. 
+	 */
 	public int numRoomChanges = 0;
 	Vector<Double> satHistory;
 	public Guest(int id, int numSongs, GuestPool p) {
@@ -126,7 +279,33 @@ public class Guest  {
 		
 	}
 	
-	//do we have at least one unplayed song by the specified artist?
+	/**
+	 * Assigns predicted ratings to this guest. These ratings are calculated by {@link CollaborativeFilter}
+	 * and are retrieved using {@link CollaborativeFilter#getPartyCFRatings()}.
+	 * Ratings are merged into {@link #prefVector} and {@link #prefHash} to be used in song selection.
+	 * @param cfRatings The table of ratings predicted for this guest.
+	 */
+	public void usePartyCFRatings(Hashtable<String, Double> cfRatings){
+		this.partyCFRatings = cfRatings;
+		
+		//System.out.println("Guest.usePartyCFRatings: Adding the following ratings to the guests prefVector: " + cfRatings.toString());
+		
+		for (String song : partyCFRatings.keySet()){
+			SimRatedContent addedSong = new SimRatedContent(song, partyCFRatings.get(song));
+			addedSong.setSource(SimRatedContent.PARTYCF);
+			
+			if (prefHash.contains(addedSong)) continue;	// we have a rating for this song from our personal media preferences
+			
+			prefHash.put(song, addedSong);
+			prefVector.add(addedSong);
+		}
+	}
+	
+	/**
+	 * Do we have at least one unplayed song by the specified artist?
+	 * @param artist artist to look up
+	 * @return true if there is at least 1 unplayed song by the artist.
+	 */
 	public boolean hasUnplayedSong(String artist) {
 		for(SimRatedContent rc : prefVector) {
 			if(rc.getName().startsWith(artist) && !rc.hasBeenHeard()) return true;
@@ -134,6 +313,11 @@ public class Guest  {
 		return false;
 	}
 	
+	/**
+	 * Get the {@link SimRatedContent} object associated with a song.
+	 * @param mmd {@link MediaMetaData} object containing song name and other info.
+	 * @return The {@link SimRatedContent} object associated with this users rating for the song.
+	 */
 	public SimRatedContent getRatedContent(MediaMetaData mmd) {
 		
 		SimRatedContent rc = prefHash.get(mmd.getFilename());
@@ -148,6 +332,11 @@ public class Guest  {
 		*/
 	}
 	
+	/**
+	 * Return the rating this guest has for a song.
+	 * @param song Song to look up.
+	 * @return Rating this guest has for this song.
+	 */
 	public double getRating(String song) {
 		SimRatedContent rc = prefHash.get(song);
 		if(rc!=null) {
@@ -174,6 +363,11 @@ public class Guest  {
 		return 0;
 	}
 	
+	/**
+	 * Look up the rating for the artist of this song for this artist.
+	 * @param mmd Song to look up the artist rating for.
+	 * @return Mean rating of the artist of this song.
+	 */
 	public RatedContent getArtistRating(MediaMetaData mmd) {
 		String fname = mmd.getFilename();
 		fname = fname.substring(0,fname.indexOf('^')).trim();
@@ -191,6 +385,11 @@ public class Guest  {
 		return null;*/
 	}
 	
+	/**
+	 * Lookup the rating for the artist of a given song for this user.
+	 * @param song Song to look up the artist rating for.
+	 * @return Mean rating of the artist of the song.
+	 */
 	public double getArtistRating(String song) {
 		String fname = song;
 		if(fname.indexOf('^')!=-1)
@@ -219,10 +418,17 @@ public class Guest  {
 		return 0;
 	}
 	
+	/**
+	 * @return The room that this guest is currently in.
+	 */
 	public int getCurrentRoom() {
 		return currentRoom;
 	}
 	
+	/**
+	 * Assigns the preferences loaded into a {@link GuestProfile} to this guest. 
+	 * @param profile Profile to get preferences from.
+	 */
 	public void assignPrefs(GuestProfile profile) {
 		prefVector = new SortedVector<SimRatedContent>();
 		for(SimRatedContent rc : profile.sortedContentVec) {
@@ -242,6 +448,10 @@ public class Guest  {
 		
 		for(int j=0;j<prefArtistVector.size();j++) {
 			prefArtistHash.put(prefArtistVector.get(j).getName(),prefArtistVector.get(j));
+		}
+		
+		if (SmartPartySimulation.usePredictedRatingsForSatisfaction){
+			predictedRatings = profile.predictedRatings;
 		}
 		
 		/*
@@ -276,6 +486,12 @@ public class Guest  {
 		messageCount++;
 	}
 	
+	/**
+	 * This function tells the guest which songs wound up being played at the party.
+	 * The guest searches for ratings and records satisfactions for these songs. 
+	 * @param songs A vector of songs played. Each item in the vector corresponds to a song played in a different room.
+	 * @return 1 if our satisfaction is greater than 0, otherwise 0.
+	 */
 	public int heardSong(Vector<MediaMetaData> songs) {
 		
 		incrementMessageCount();
@@ -299,23 +515,35 @@ public class Guest  {
 		SimRatedContent rce = getRatedContent(songs.elementAt(currentRoom));
 		double rating;
 		if(rce==null) {  
-			RatedContent rca = null;
-			if(SmartPartySimulation.USEARTISTINFO == true)
-				rca = getArtistRating(songs.elementAt(currentRoom));
-			if(rca!=null) { //we rated this artist, record the rating
-				 rating = rca.getPureRating();
+			if (SmartPartySimulation.USEARTISTINFO && getArtistRating(songs.elementAt(currentRoom)) != null){
+			RatedContent rca = getArtistRating(songs.elementAt(currentRoom));
+				rating = rca.getPureRating();
 				System.out.println("Guest " + id + " in room " + currentRoom + " received sat of " + rating);
+				lastHitType = ARTIST;
 				totalRating += rating;// > 0 ? 1 : (rating == 0 ? 0 : -1);*/
 				lastRating = rating;
+				artisthits++;	// matched a song by knowing of the artist.
 				//totalRating += rating > 0 ? 1 : 0;
 				//create entry for this song so we can decay it properly
 					SimRatedContent rc = new SimRatedContent(songs.elementAt(currentRoom).getFilename(),rating);
 					rc.heardSong();
 					prefVector.add(rc);
+			} else if (predictedRatings.containsKey(songs.elementAt(currentRoom).getFilename())){
+				cfsonghits++; // matched a song by having a prediction for it.
+				rating = predictedRatings.get(songs.elementAt(currentRoom).getFilename());
+				lastHitType = CFSONG;
+				totalRating += rating;
+				lastRating = rating;
+				System.out.println("Guest " + id + " in room " + currentRoom + " received sat of " + rating + ", CF prediction hit");
+				SimRatedContent rc = new SimRatedContent(songs.elementAt(currentRoom).getFilename(),rating);
+				rc.heardSong();
+				prefVector.add(rc);
 			} else {
+				songmisses++; // couldnt find a rating for this song.
+				lastHitType = MISS;
 				rating = 0;
 				lastRating = 0;
-				System.out.println("Guest " + id + " in room " + currentRoom + " received sat of " + 0);
+				System.out.println("Guest " + id + " in room " + currentRoom + " received sat of " + 0 + ", CF prediction miss");
 				SimRatedContent rc = new SimRatedContent(songs.elementAt(currentRoom).getFilename(),0);
 				rc.heardSong();
 				prefVector.add(rc);
@@ -324,8 +552,38 @@ public class Guest  {
 			
 		}
 		else {
+			if (rce.getSource() == SimRatedContent.MYPREFS){
+				songhits++;	// we have a hit in our preferences, we've heard of this song.
+				lastHitType = SONG;
+			}
+			else if (rce.getSource() == SimRatedContent.PARTYCF){
+				cfsonghits++;	// this rating came from doing collaborative filtering on the guests present.
+				lastHitType = CFSONG;
+				
+				// the rating computed based on the guests at the party is a feasible guess to vote based on.
+				// however, now that we've heard the song, we can have a more accurate guess at satisfaction
+				// so, we change the rating to the rating computed by running the collaborative filtering
+				// algorithm on all ~1150 profiles.
+				
+				// this is the rating calculated from the pool of all lastfm users we have data for. 
+				Double largeCFRating = predictedRatings.get(songs.elementAt(currentRoom).getFilename());
+				
+				if (largeCFRating != null){
+					rce.setRating(largeCFRating);
+				
+					if (prefHash.get(rce.getName()).rating != largeCFRating)
+						System.out.println("PREFHASH AND PREFVECTOR NOT SAME RATINGS: " + largeCFRating + " and " + prefHash.get(rce.getName()).rating);
+				} else{
+					System.out.println("Song was PARTYCF source but doesnt exist in predictedRatings");
+					// there was no entry in predictedratings. suggests that it got dropped by Guest.cleanPrefs. just use this rating.
+				}
+			}
 			rating = rce.getRating();
-			System.out.println("Guest " + id + " in room " + currentRoom + " received sat of " + rating);
+			System.out.print("Guest " + id + " in room " + currentRoom + " received sat of " + rating);
+			if (rce.getSource() == SimRatedContent.PARTYCF){
+				System.out.print(", party CF prediction hit\n");
+			} else
+				System.out.print("\n");
 			if (rce.hasBeenHeard()) {
 				System.out.println("Guest " + id + " in room " + currentRoom + " has heard this song " + (rce.getNumTimesHeard() + 1) + " times.");
 			}
@@ -375,6 +633,13 @@ public class Guest  {
 					rca = getArtistRating(song);
 				if (rca != null)
 					satisfaction = rca.getPureRating();
+
+				// we want to match against predicted ratings only if we were in the room where the unknown song played
+				// if we just saw the song title, we wouldnt know we liked it
+				// but if we were there to hear it, we can use the predicted rating.
+				else if (room == currentRoom && predictedRatings.containsKey(song)){
+					satisfaction = predictedRatings.get(song);
+				}
 				else satisfaction = 0;
 			}
 			else satisfaction = rc.getRating();	// we have a rating for this song.
@@ -407,10 +672,16 @@ public class Guest  {
 		return power.remainingPower();
 	}
 	
+	/**
+	 * @return Total or cumulative satisfaction for this guest across the entire party.
+	 */
 	public double getTotalRating() {
 		return totalRating;
 	}
 	
+	/**
+	 * @return The rating this guest had for the last song they heard in whichever room they were in.
+	 */
 	public double getLastRating() {
 		return lastRating;
 	}
@@ -455,6 +726,56 @@ public class Guest  {
 		return proxied;
 	}
 	
+	/**
+	 * Have this guest vote on a list of playlists.<br>
+	 * Guests add up their ratings for all the songs on a list, and then normalize 
+	 * these scores to some number of votes. 
+	 * @param ballot Table of playlists, stored in (Guest ID, Playlist) pairs.
+	 * @return Table of votes, stored in (Guest ID, Number of Votes) pairs.
+	 */
+	public Hashtable<Integer, Double> getPlaylistVotes(Hashtable<Integer, Vector<SimRatedContent>> ballot){
+		
+		Hashtable <Integer, Double> myVotes = new Hashtable<Integer,Double>();
+		
+		for (Integer gid : ballot.keySet()){
+			
+			Vector<SimRatedContent> thisPlaylist = ballot.get(gid);
+			Double thisListRating = 0.0;
+			
+			for (SimRatedContent rc : thisPlaylist){
+				Double thisSongRating = 0.0;
+				thisSongRating = getRating(rc.getName());
+				if (thisSongRating == 0)
+					thisSongRating = getArtistRating(rc.getName());
+				thisListRating += thisSongRating;
+			}
+			
+			if (thisListRating > 0)
+				myVotes.put(gid, thisListRating);
+		}
+		
+		Double totalVote = 0.0;
+		
+		for (Integer gid : myVotes.keySet()){
+			Double vote = myVotes.get(gid);
+			totalVote += vote;
+		}
+		
+		for (Integer gid : myVotes.keySet()){
+			Double normalizedVote = myVotes.get(gid) * (10 / totalVote);
+			myVotes.put(gid, normalizedVote);
+		}
+		
+		return myVotes;
+	}
+	
+	/**
+	 * Get this guest's votes for a list of candidates.<br>
+	 * Find this guest's rating for each song on the ballot, then normalize these ratings to some constant number of votes.
+	 * If one song dominates the votes, assign all our votes to it.
+	 * @param candidates List of songs to vote on.
+	 * @return List of songs in which {@link SimRatedContent#getRating()} returns our votes for the song. 
+	 */
 	public SortedVector<SimRatedContent> getVotes(SortedVector<SimRatedContent> candidates) {
 		SortedVector<SimRatedContent> voteVector = new SortedVector<SimRatedContent>();
 		double totalVote = 0;
@@ -462,8 +783,24 @@ public class Guest  {
 		for(SimRatedContent rc : candidates) {
 			
 			double myVote = getRating(rc.getName());
-			if(SmartPartySimulation.USEARTISTINFO)
-				if(myVote==0) myVote = getArtistRating(rc.getName());
+			if (myVote == 0){
+				if (SmartPartySimulation.PARTYMODE == SmartPartySimulation.VOTENEWMUSIC){
+					// in this mode we favor songs we havent heard before.
+					myVote = SmartPartySimulation.NEWMUSICRATING;
+				} 
+				else if (SmartPartySimulation.PARTYMODE == SmartPartySimulation.COORDINATEVOTENEWMUSIC){
+					if (SmartPartySimulation.USEATTRACTFORNEWMUSICRATING)
+						myVote = vcsAttraction;
+					else
+						myVote = SmartPartySimulation.NEWMUSICRATING;
+				}
+				else if(SmartPartySimulation.USEARTISTINFO)
+					myVote = getArtistRating(rc.getName());
+			}
+			
+			if (SmartPartySimulation.PARTYMODE == SmartPartySimulation.STRONGPREFVOTE)
+				if (myVote < SmartPartySimulation.STRONGPREFVOTETHRESHOLD)
+					myVote = 0;
 			
 			if(myVote>0) {//Math.pow(GuestProfile.RATINGBASE,3)) {
 					voteVector.add(new SimRatedContent(rc.getName(),myVote));
@@ -477,9 +814,16 @@ public class Guest  {
 				voteVector.add(topPick);
 			}
 		}
-		for(SimRatedContent rc : voteVector) 
-			totalVote +=rc.getRating();
 		
+		this.maxRatingOnBallot = 0;
+		
+		for(SimRatedContent rc : voteVector){
+			double rating = rc.getRating();
+			totalVote += rating;
+			
+			if (rating > this.maxRatingOnBallot)
+				this.maxRatingOnBallot = rating;
+		}
 		
 		for(SimRatedContent rc : voteVector) 
 			rc.setRating(rc.getRating()*(10/totalVote));
@@ -541,6 +885,11 @@ public class Guest  {
 		return voteVector;
 	}
 
+	/**
+	 * Determines if one song dominates our vote vector.
+	 * @param votes A vector of songs that we have assigned votes to.
+	 * @return True if one song dominates this vote vector.
+	 */
 	public boolean oneSongDominates(SortedVector<SimRatedContent> votes) {
 		if(votes.size()<2) return true;
 		SimRatedContent rc = votes.elementAt(0);
@@ -553,15 +902,25 @@ public class Guest  {
 		
 	}
 	
+	/**
+	 * @return True if this guest has a {@link VoteCoordinator}
+	 */
 	public boolean hasVCS() {
 		if(vcs!=null) return true;
 		else return false;
 	}
 
+	/**
+	 * Sets {@link #hasVCS}, which is true if the guest has a {@link VoteCoordinator}.
+	 * @param hasVCS
+	 */
 	public void setHasVCS(boolean hasVCS) {
 		this.hasVCS = hasVCS;
 	}
 	
+	/**
+	 * Removes this guest from their {@linkplain VoteCoordinator vote coordination group}.
+	 */
 	public void clearVCS() {
 		if(vcs!=null) {
 			vcs.remove(this);
@@ -569,17 +928,26 @@ public class Guest  {
 		vcs = null;
 	}
 	
+	/**
+	 * Sets the {@link VoteCoordinator} for this guest.
+	 * @param vc New {@link VoteCoordinator} for this guest.
+	 */
 	public void setVCS(VoteCoordinator vc) {
 		incrementMessageCount();
 		vcs = vc;
 	}
 	
+	/**
+	 * Calculate this guest's attraction to their current {@linkplain VoteCoordinator vote coordination group}.
+	 * @return Attraction to the current vote coordination group.
+	 */
 	public double getAttract() {
 		
 		if(vcs!=null) return vcs.calculateAttraction(this);
 		else return 0.0;
 	}
 
+	
 	public double getAttractThreshold() {
 		double result = 0;
 		Vector<Double> satDensity = new Vector<Double>();
@@ -623,10 +991,18 @@ public class Guest  {
 		return thresholds.elementAt(0);
 	}
 	
+	/**
+	 * @return The number of times that this guest has changed rooms in this party.
+	 */
 	public int getNumRoomChanges(){
 		return numRoomChanges;
 	}
 	
+	/**
+	 * The guest attempts to improve the artist goals of their current {@link VoteCoordinator}
+	 * by recommending artists to replace other artists on the group's list of artist goals.
+	 * These recommendations may or may not be accepted by the {@link VoteCoordinator}.
+	 */
 	public void improveVCSGoals() {
 		boolean loopedonce = false;
 		if(hasVCS()) {
@@ -701,6 +1077,10 @@ public class Guest  {
 	 * it takes no argument (since guest has all the data to decide its next move)
 	 * and returns the room the guest will be in for the next round.
 	 */
+	/**
+	 * Chooses the room for the guest to be in next round. Room changing is based on {@link SmartPartySimulation#MOBILITYMODEL}.
+	 * @return The room that the guest will be in for the next round.
+	 */
 	public int nextRoom(){
 		int nextRoom;
 		
@@ -737,11 +1117,24 @@ public class Guest  {
 		return nextRoom;
 	}
 	
+	/**
+	 * Pick the next room randomly.
+	 * @return The room that the guest will be in for the next round.
+	 * @see SmartPartySimulation#RANDOM 
+	 */
 	int nextRoomRandom(){
 		// pick a room randomly...
 		return rng.nextInt(SmartPartySimulation.NUMROOMS);
 	}
 	
+	/**
+	 * Decide to move based on if our average satisfaction with this room for the 
+	 * {@linkplain SmartPartySimulation#MEDIAHISTORYLENGTH last few songs} has dropped 
+	 * below a certain {@linkplain SmartPartySimulation#SATTHRESHOLD threshold}.
+	 * If so, choose the next room at random.
+	 * @return The room that the guest will be in for the next round.
+	 * @see SmartPartySimulation#THRESHOLDRANDOM
+	 */
 	int nextRoomThresholdRandom() {
 		// decide movement based on if our average satisfaction with
 		// this room has dropped below a certain threshold
@@ -766,6 +1159,15 @@ public class Guest  {
 			
 		
 	}
+	
+	/**
+	 * Decide to move based on if our average satisfaction with this room for the 
+	 * {@linkplain SmartPartySimulation#MEDIAHISTORYLENGTH last few songs} has dropped 
+	 * below a certain {@linkplain SmartPartySimulation#SATTHRESHOLD threshold}.
+	 * If so, choose the least crowded room to be our next room 
+	 * @return The room that the guest will be in for the next round.
+	 * @see SmartPartySimulation#THRESHOLDLEASTCROWDED
+	 */
 	int nextRoomThresholdLeastCrowded() {
 		// decide movement based on if our average satisfaction with
 		// this room has dropped below a certain threshold
@@ -800,6 +1202,15 @@ public class Guest  {
 		}
 	}
 	
+	/**
+	 * Decide to move based on if our average satisfaction with this room for the 
+	 * {@linkplain SmartPartySimulation#MEDIAHISTORYLENGTH last few songs} has dropped 
+	 * below a certain {@linkplain SmartPartySimulation#SATTHRESHOLD threshold}.
+	 * If so, choose the room that has played songs we have the highest ratings for as
+	 * our next room.
+	 * @return The room that the guest will be in for the next round.
+	 * @see SmartPartySimulation#THRESHOLDHIGHESTSAT
+	 */
 	int nextRoomThresholdHighestSat(boolean commit) {
 		// decide movement based on if our average satisfaction with
 		// this room has dropped below a certain threshold
@@ -825,10 +1236,13 @@ public class Guest  {
 		
 	}
 	
+	/**
+	 * Calculate the population of a room not counting this guest. 
+	 * Useful to know how many people this guest would be "voting against".
+	 * @param room Room to calculate population for.
+	 * @return Room population. Possibly room population -1, if this guest is included in the room population.
+	 */
 	int roomPopMinusMe(int room){
-		// returns population of a room minus the guest asking
-		// useful to know how many people you're voting "against"
-		// used for room populations in THRESHOLDRANDOMPOPWEIGHTED model
 		
 		if (room == currentRoom)
 			return pool.roomPopulation[room] - 1;
@@ -836,11 +1250,16 @@ public class Guest  {
 			return pool.roomPopulation[room];
 	}
 	
+	/**
+	 * Decide to move based on if our average satisfaction with this room for the 
+	 * {@linkplain SmartPartySimulation#MEDIAHISTORYLENGTH last few songs} has dropped 
+	 * below a certain {@linkplain SmartPartySimulation#SATTHRESHOLD threshold}.
+	 * If so, choose the next room at random, but give more weight to rooms with less guests in them.
+	 * @return The room that the guest will be in for the next round.
+	 * @see SmartPartySimulation#THRESHOLDRANDOMPOPWEIGHTED
+	 */
 	int nextRoomRandomPopWeighted(){
-		// decide movement based on if our average satisfaction with
-		// this room has dropped below a certain threshold
-		// threshold used is SmartPartySimulation.SATTHRESHOLD
-		// number of songs to average is SmartPartySimulation.MEDIAHISTORYLENGTH
+
 		// room populations do not include this guest
 		// we want to know how many people we're voting against
 		// a room where we are alone means lots of our favorite songs are playing
@@ -905,6 +1324,14 @@ public class Guest  {
 		}
 	}
 	
+	/**
+	 * Decide to move based on if our average satisfaction with this room for the 
+	 * {@linkplain SmartPartySimulation#MEDIAHISTORYLENGTH last few songs} has dropped 
+	 * below a certain {@linkplain SmartPartySimulation#SATTHRESHOLD threshold}.
+	 * If so, evaluate all {@link VoteCoordinator}s and choose the room that contains
+	 * the group we are most attracted to.
+	 * @return The room that the guest will be in for the next round.
+	 */
 	int nextRoomVCAttraction(){
 		// move to the room that contains the VC we are most attracted to.
 		// calculate attraction in the same way as we do in finding a new group in one room.
@@ -938,6 +1365,30 @@ public class Guest  {
 	public void setID(int id) {
 		this.id = id;
 	}
+	
+	/**
+	 * 
+	 * @return number of songs we heard that we have a rating for.
+	 */
+	public int getSongHits() { return songhits; }
+	
+	/**
+	 * 
+	 * @return number of songs we heard that we had an artist rating for.
+	 */
+	public int getArtistHits() { return artisthits; }
+	
+	/**
+	 * 
+	 * @return number of songs we heard that we had a predicted rating for.
+	 */
+	public int getCFSongHits() { return cfsonghits; }
+	
+	/**
+	 * 
+	 * @return number of songs that we had no rating for.
+	 */
+	public int getSongMisses() { return songmisses; }
 }
 
 

@@ -98,7 +98,6 @@ public class VoteCoordinator extends Guest {
 		return result/goals.size();
 	}
 	
-	
 	public boolean proposeAlternateArtist(String artist, String artistToReplace, Guest proposer) {
 		int messages = 0;
 		int guestcount = guests.size();
@@ -312,6 +311,10 @@ public class VoteCoordinator extends Guest {
 				//
 				
 				guestVote = g.getVotes(votes);
+				if (g.maxRatingOnBallot > 2)
+					System.out.println("MAXRATINGONBALLOT: " + "true" + " " + g.maxRatingOnBallot);
+				else
+					System.out.println("MAXRATINGONBALLOT: " + "false" + " " + g.maxRatingOnBallot);
 				for(int i = 0;i<guestVote.size();i++) {
 					SimRatedContent r = guestVote.elementAt(i);
 					Double rating = ratings.get(r);

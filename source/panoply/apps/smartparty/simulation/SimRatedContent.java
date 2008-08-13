@@ -14,13 +14,48 @@ import panoply.apps.smartparty.simulation.GuestProfile;
  * tracks how many times a song has been heard.
  */
 
+/**
+ * Container for song info, rating, and associated decaying mechanism.
+ * 
+ * Rating is divided by {@link SmartPartySimulation#RATINGDECREMENT} * {@link GuestProfile#RATINGBASE} each time a song is heard.
+ */
 public class SimRatedContent implements Comparable<SimRatedContent> {
 	
+	/**
+	 * Song name.
+	 */
 	String name;
-	MediaMetaData content;
-	double rating;
-	int numTimesHeard;	// tracks how many times a song has been heard.
 	
+	/**
+	 * Associated metadata for this song.
+	 */
+	MediaMetaData content;
+	
+	/**
+	 * Raw rating for this song (before decay based on number of plays).
+	 */
+	double rating;
+	
+	/**
+	 * Number of times the guest has heard this song
+	 */
+	int numTimesHeard;
+	
+	/**
+	 * Describes where song rating comes from. Uses constants {@link #PARTYCF}, {@link #MYPREFS}.
+	 */
+	int source = MYPREFS;
+	
+	/**
+	 * This is a song that the guest has heard before. The rating for this song comes from play counts.
+	 */
+	static final int MYPREFS = 0;
+	
+	/**
+	 * The rating for this song comes from applying collaborative filtering to the party guests.
+	 * It is a predicted rating based on the prefs of other guests.
+	 */
+	static final int PARTYCF = 1;
 	
 	public SimRatedContent(String name, double rating){
 		this.name = name;
@@ -109,5 +144,18 @@ public class SimRatedContent implements Comparable<SimRatedContent> {
 			double divisor = Math.pow(SmartPartySimulation.RATINGDECREMENT * GuestProfile.RATINGBASE, numTimesHeard);
 			return rating / divisor;
 		}
+	}
+	
+	
+	public void setSource(int s){
+		source = s;
+	}
+	
+	public int getSource(){
+		return source;
+	}
+	
+	public boolean isCFRecommendation(){
+		return source == PARTYCF;
 	}
 }

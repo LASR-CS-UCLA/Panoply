@@ -1,52 +1,49 @@
 package panoply.apps.smartparty.simulation;
 import java.util.Vector;
 
-/*
- * MediaHistory class
- * 
- * + each guest has a MediaHistory object to track satisfaction in various rooms
- * 
- * + keeps track of the satisfaction from the last <historyLength> songs played in all rooms
- * 
- * + based on this and the mobility model, the MediaHistory object can tell the guest
- * 	 which room will yield them the most satisfaction.
+/**
+ * Each guest has a MediaHistory object to track satisfaction in various rooms.
+ * Keeps track of the satisfaction from the last {@link SmartPartySimulation#MEDIAHISTORYLENGTH} 
+ * songs played in all rooms.
+ * Based on this and the {@linkplain SmartPartySimulation#MOBILITYMODEL mobility model}, the 
+ * MediaHistory object can tell the guest which room will yield them the most satisfaction.
  */
 
 public class MediaHistory {
+	/**
+	 * Stores each rooms history. 
+	 * First dimension is room, second dimension is satisfaction from a song n songs ago.<br><br>
+	 * roomHistory[1][2] is the satisfaction that would have been derived from the song played 2 songs ago in room 1.<br>
+	 * roomHistory[0][0] is the satisfaction derived from the song currently playing in room 0.<br>
+	 * A satisfaction value of -1 indicates that no song was played at that time.
+	 */
 	double[][] roomHistory;
 
-	/*
-	 * first dimension is a room
-	 * second dimension is satisfaction from a song n songs ago
+	/**
+	 * history of satisfaction gained from songs heard in this room. 
+	 * Cleared upon entering a new room. 
+	 * -1 means no song heard.<br><br>
 	 * 
-	 * examples: 
-	 * roomHistory[1][2] is the satisfaction that would 
-	 * have been derived from the song played 2 songs ago in
-	 * room 1.
-	 * 
-	 * roomHistory[0][0] is the satisfaction derived from the song
-	 * currently playing in room 0.
-	 * 
-	 * a satisfaction value of -1 indicates that no song was played at that time.
+	 * A user may have just moved to a new room. Satisfaction with the room should 
+	 * not be based on songs played in the last room nor songs played in this room 
+	 * before the user arrived.
 	 */
-
 	double[] heardHistory;
-	/*
-	 * history of satisfaction gained from songs heard in this room
-	 * motivation: a user may have just moved to a new room
-	 * 		satisfaction with the room should not be based on
-	 * 		songs played in the last room nor songs played in
-	 * 		this room before the user arrived.
-	 * 
-	 * cleared upon entering a new room.
-	 * 
-	 * -1 means no song heard
-	 * satisfaction tracked for SmartPartySimulation.MEDIAHISTORYLENGTH songs.
+
+	/**
+	 * The {@link Guest} who owns this MediaHistory object.
 	 */
+	Guest guest;
 	
-	Guest guest;	// guest who owns this MediaHistory object
-	int numSongsHeardHere = 0; //number of songs heard in this room
+	/**
+	 * The number of songs heard in this room.
+	 */
+	int numSongsHeardHere = 0;
 	
+	/**
+	 * Create a new MediaHistory object for this guest.
+	 * @param g Owner of MediaHistory object.
+	 */
 	MediaHistory(Guest g) {
 		 this.roomHistory = new double[SmartPartySimulation.NUMROOMS][SmartPartySimulation.MEDIAHISTORYLENGTH[SmartPartySimulation.MOBILITYMODEL]];
 		 // -1 indicates no song played so we initialize roomHistory to -1.
@@ -62,6 +59,11 @@ public class MediaHistory {
 		 this.guest = g;		 
 	}
 	
+	/**
+	 * Record the satisfaction we would have gotten for songs that were played in each room.
+	 * @param sats vector of new satisfaction values, one for each room.
+	 * @param currentRoom room that the guest is currently in.
+	 */
 	void recordSatisfaction(Vector<Double> sats, int currentRoom){
 		// shift each room's satisfaction up an index to make room for incoming satisfaction at roomHistory[room][0]
 		double newRoomHistory[][] = new double[SmartPartySimulation.NUMROOMS][SmartPartySimulation.MEDIAHISTORYLENGTH[SmartPartySimulation.MOBILITYMODEL]];
@@ -93,6 +95,9 @@ public class MediaHistory {
 			numSongsHeardHere++;
 	}
 	
+	/**
+	 * Called when guest changes rooms. Clears out {@link #heardHistory} and resets {@link #numSongsHeardHere}.
+	 */
 	void guestChangedRooms(){
 		this.heardHistory = new double[SmartPartySimulation.MEDIAHISTORYLENGTH[SmartPartySimulation.MOBILITYMODEL]];
 		//-1 indicates no song played so we initialize roomHistory to -1.
@@ -102,11 +107,11 @@ public class MediaHistory {
 		 numSongsHeardHere = 0;
 	}
 	
+	/**
+	 * Finds the room with highest average satisfaction over the last {@link SmartPartySimulation#MEDIAHISTORYLENGTH} rounds.
+	 * @return room number with highest average satisfaction.
+	 */
 	int highestAvgSatRoom(){
-		/*
-		 * this function finds the room with highest avg satisfaction 
-		 * over the history kept in MediaHistory
-		 */
 		
 		double avgsat[] = new double[SmartPartySimulation.NUMROOMS];
 		
@@ -129,6 +134,11 @@ public class MediaHistory {
 		return rooms.elementAt(guest.rng.nextInt(rooms.size()));
 	}
 	
+	/**
+	 * Finds the room with highest average satisfaction over the last {@link SmartPartySimulation#MEDIAHISTORYLENGTH} rounds.
+	 * @param excludeRoom Room to ignore when searching for the room with highest average satisfaction
+	 * @return room number with highest average satisfaction.
+	 */
 	int highestAvgSatRoom(int excludeRoom){
 		/*
 		 * this function finds the room with highest avg satisfaction 
@@ -158,6 +168,12 @@ public class MediaHistory {
 		return rooms.elementAt(guest.rng.nextInt(rooms.size()));
 	}
 	
+	/**
+	 * Finds the average satisfaction in a room over the last {@link SmartPartySimulation#MEDIAHISTORYLENGTH} rounds.<br>
+	 * Guaranteed to return a positive or zero number as long as satisfactions are positive.
+	 * @param room Room to find satisfaction for
+	 * @return Average satisfaction in room.
+	 */
 	double averageSatisfactionInRoom(int room){
 		/*
 		 * returns the average satisfaction in room <room>
@@ -179,25 +195,32 @@ public class MediaHistory {
 		return sum/roomHistory[room].length;
 	}
 	
+	/**
+	 * Return the number of songs we've heard since we've been in this room, up to {@link SmartPartySimulation#MEDIAHISTORYLENGTH}.<br>
+	 * Getter for {@link #numSongsHeardHere}.
+	 * @return number of songs heard.
+	 */
 	int numSongsHeardHere() {
-		// returns the number of songs heard since we've been in this room
-		// up to MEDIAHISTORYLENGTH
 
 		return numSongsHeardHere;
 	}
 	
-	 double avgSatWhilePresent() {
-		 // returns the average satisfaction gained since we arrived to this room.
-		 
-		 // if we've heard no songs yet, we return 0.0
-		 if (numSongsHeardHere == 0.0) return 0.0;
-		 
-		 double sum = 0;
-		 
-		 for (int i = 0; i < heardHistory.length; i++)
-			 if (heardHistory[i] >= 0)
-				 sum += heardHistory[i];
-		 
-		 return sum / numSongsHeardHere; 
-	 }
+	/**
+	 * Find the average satisfaction gained per round since we've arrived in this room.
+	 * @return Average satisfaction gained per round in this room.
+	 */
+	double avgSatWhilePresent() {
+		// returns the average satisfaction gained since we arrived to this room.
+
+		// if we've heard no songs yet, we return 0.0
+		if (numSongsHeardHere == 0.0) return 0.0;
+
+		double sum = 0;
+
+		for (int i = 0; i < heardHistory.length; i++)
+			if (heardHistory[i] >= 0)
+				sum += heardHistory[i];
+
+		return sum / numSongsHeardHere; 
+	}
 }

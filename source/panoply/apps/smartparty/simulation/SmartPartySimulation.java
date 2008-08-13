@@ -15,12 +15,29 @@ import panoply.utils.StatisticsException;
 
 public class SmartPartySimulation implements Runnable {
 	// static int MEDIAPOOLSIZE = 50; //number of songs at party
-	static Integer NUMGUESTS = 12; //generally overridden at command line
-	static Integer NUMROOMS = 1;	// also generally overridden at command line
+	
+	/**
+	 * Number of guests in each iteration of the party. Generally overridden at the command line. 
+	 */
+	static Integer NUMGUESTS = 12; 
+	
+	/**
+	 * Number of rooms in the party. Generally overridden at the command line.
+	 */
+	static Integer NUMROOMS = 1;
 	static int NUMGUESTSONGS = 20;
 	static int SONGLENGTH = 3;
-	static int PARTYLENGTH = 30; // number of songs in a party
+	
+	/**
+	 * The number of songs to be played in each party iteration.
+	 */
+	static int PARTYLENGTH = 30;
 	static double DYNAMISM = 0;
+	
+	/**
+	 * The number of iterations to run using these settings. 
+	 * Each iteration will have a random group of guests with a random subset of their available media. 
+	 */
 	static Integer ITERATIONS = 150;	//original value for simulating.
 	//static Integer ITERATIONS = 15;	//temporary for testing after modifications.
 	static double DYNINCR = 0.05;
@@ -30,28 +47,189 @@ public class SmartPartySimulation implements Runnable {
 	static int MINGUESTS = 16;
 	static int GUESTINCR = 5;
 	static boolean isRunning = true;
+	
+	/**
+	 * Voting song selection. May or may not use {@link #COORDINATEVOTE}.
+	 * {@link #PARTYMODE} constant. 
+	 * @see GuestPool#updateCommunalPrefsVote(int)
+	 */
 	static int VOTE = 0;
+	
+	/**
+	 * Oracular song selection to maximize satisfaction. 
+	 * {@link #PARTYMODE} constant.
+	 */
 	static int MAXSAT = 1;
+	
+	/**
+	 * Oracular song selection to maximize fairness. 
+	 * {@link #PARTYMODE} constant.
+	 * @see GuestPool#updateCommunalPrefsMaxFair()
+	 */
 	static int MAXFAIR = 2;
+	
+	/**
+	 * Oracular song selection to compromise between max satisfaction and max fairness. 
+	 * {@link #PARTYMODE} constant.
+	 * @see GuestPool#updateCommunalPrefsMaxHybrid()
+	 */
 	static int MAXHYBRID = 3;
+	
+	/**
+	 * Tiered voting song selection. 
+	 * {@link #PARTYMODE} constant.
+	 * @see GuestPool#updateCommunalPrefsVoteTiered(int) 
+	 */
 	static int TIERVOTE = 4;
+	
+	/**
+	 * Round robin song selection. 
+	 * {@link #PARTYMODE} constant.
+	 * @see GuestPool#updateCommunalPrefsRoundRobin()
+	 */
 	static int ROUNDROBIN = 5;
+	
+	/**
+	 * Coordinated voting with local song votes. 
+	 * {@link #PARTYMODE} constant.
+	 * @see GuestPool#updateCommunalPrefsVoteLocal(int)
+	 */
 	static int LOCALVOTE = 6;
+	
+	/**
+	 * Goal based coordinated song selection. 
+	 * {@link #PARTYMODE} constant.
+	 * @see GuestPool#updateCommunalPrefsGoalBased()
+	 */
 	static int GOALBASED = 7;
+	
+	/**
+	 * Group coalesce coordinated song selection. {@link #PARTYMODE} constant.
+	 * @see GuestPool#updateCommunalPrefsCoalesceGroups()
+	 */
 	static int GROUPCOALESCE = 8;
 	
+	/**
+	 * Voting song selection. Guests only vote if they have a preference above {@link #STRONGPREFVOTETHRESHOLD}. 
+	 * {@link #PARTYMODE} constant.
+	 */
+	static int STRONGPREFVOTE = 9;
+	
+	/**
+	 * Guests are chosen at random to dictate songs played at the party.
+	 * {@link #PARTYMODE} constant.
+	 * @see GuestPool#updateCommunalPrefsRandomDJ()
+	 */
+	static int RANDOMDJ = 10;
+	
+	/**
+	 * Guests nominate a playlist and a DJ is chosen by individual voting. 
+	 * {@link #PARTYMODE} constant.
+	 * @see GuestPool#updateCommunalPrefsRandomDJ()
+	 */
+	static int VOTEDJ = 11;
+	
+	/**
+	 * Individual voting, except guests assume songs they've never 
+	 * heard have a rating of {@link #NEWMUSICRATING} and vote accordingly.
+	 * {@link #PARTYMODE} constant.
+	 * @see GuestPool#updateCommunalPrefsVote(int)
+	 */
+	static int VOTENEWMUSIC = 12;
+	
+	/**
+	 * Coordinated voting, except guests assume songs they've never 
+	 * heard have a rating of {@link #NEWMUSICRATING} and vote accordingly.
+	 * {@link #PARTYMODE} constant.
+	 * @see GuestPool#updateCommunalPrefsVote(int)
+	 */
+	static int COORDINATEVOTENEWMUSIC = 13;
+	
+	/**
+	 * The method of song selection to use at the party. Generally overridden at the command line.
+	 * @see #VOTE
+	 * @see #MAXSAT
+	 * @see #MAXFAIR
+	 * @see #MAXHYBRID
+	 * @see #TIERVOTE
+	 * @see #ROUNDROBIN
+	 * @see #LOCALVOTE
+	 * @see #GOALBASED
+	 * @see #GROUPCOALESCE
+	 * @see #STRONGPREFVOTE
+	 * @see #RANDOMDJ
+	 * @see #VOTEDJ
+	 * @see #VOTENEWMUSIC
+	 * @see #COORDINATEVOTENEWMUSIC
+	 * @see #COORDINATEVOTE
+	 */
 	static int PARTYMODE = VOTE;
 	
 	// the following are constants for choosing mobility models
 	// 
-	static final int NOMOVE = 0;	//users do not move once in a room.
-	static final int RANDOM = 1;	//users move randomly, without regard to music being played anywhere.
-	//the following 2 models utilize MEDIAHISTORYLENGTH and SATTHRESHOLD:
-	static final int THRESHOLDRANDOM = 2;	// guests move to random room
+	/**
+	 * Guests do not move between rooms.
+	 * {@link #MOBILITYMODEL} constant.
+	 */
+	static final int NOMOVE = 0;
+	
+	/**
+	 * Guests move between rooms randomly, without regard to the music being played in each room.
+	 * {@link #MOBILITYMODEL} constant.
+	 * @see Guest#nextRoomRandom()
+	 */
+	static final int RANDOM = 1;
+	
+	/**
+	 * Guests move to a random room if their average satisfaction 
+	 * across {@link #MEDIAHISTORYLENGTH} songs drops below {@link #SATTHRESHOLD}.
+	 * {@link #MOBILITYMODEL} constant.
+	 * @see Guest#nextRoomThresholdRandom()
+	 */
+	static final int THRESHOLDRANDOM = 2;
+	
+	/**
+	 * Guests move to the least crowded room if their average satisfaction
+	 * across {@link #MEDIAHISTORYLENGTH} songs drops below {@link #SATTHRESHOLD}.
+	 * {@link #MOBILITYMODEL} constant.
+	 * @see Guest#nextRoomThresholdLeastCrowded()
+	 */
 	static final int THRESHOLDLEASTCROWDED = 3; // guests move to least crowded room
-	static final int THRESHOLDHIGHESTSAT = 4; // guests move to room with highest satisfaction in history (may stay in current room)
-	static final int THRESHOLDHIGHESTSATCOMMIT = 5; // guests move to room with highest average satisfaction in history that is not current room.
-	static final int THRESHOLDRANDOMPOPWEIGHTED = 6;	//next room chosen at random, but weighted by population in each room. less crowded -> more likely
+	
+	/**
+	 * Guests move to the room that played the songs they have the highest ratings 
+	 * for in the last {@link #MEDIAHISTORYLENGTH} rounds if their average satisfaction
+	 * across {@link #MEDIAHISTORYLENGTH} songs drops below {@link #SATTHRESHOLD}.
+	 * {@link #MOBILITYMODEL} constant.
+	 * @see Guest#nextRoomThresholdHighestSat(boolean)
+	 */
+	static final int THRESHOLDHIGHESTSAT = 4;
+	
+	/**
+	 * Guests move to the room that played the songs they have the highest ratings 
+	 * for in the last {@link #MEDIAHISTORYLENGTH} rounds if their average satisfaction
+	 * across {@link #MEDIAHISTORYLENGTH} songs drops below {@link #SATTHRESHOLD}.
+	 * Guests MUST switch rooms, even if the current room has the best history.
+	 * {@link #MOBILITYMODEL} constant.
+	 * @see Guest#nextRoomThresholdHighestSat(boolean)
+	 */
+	static final int THRESHOLDHIGHESTSATCOMMIT = 5;
+	
+	/**
+	 * Guests move to a random room, but are more likely to move to less crowded rooms
+	 * if their average satisfaction across {@link #MEDIAHISTORYLENGTH} songs falls below
+	 * {@link #SATTHRESHOLD}.
+	 * {@link #MOBILITYMODEL} constant.
+	 * @see Guest#nextRoomRandomPopWeighted()
+	 */
+	static final int THRESHOLDRANDOMPOPWEIGHTED = 6;
+	
+	/**
+	 * Guests evaluate their attraction to all {@link VoteCoordinator}s at the party and 
+	 * move to the room which contains the group they are most attracted to.
+	 * {@link #MOBILITYMODEL} constant.
+	 * @see Guest#nextRoomVCAttraction()
+	 */
 	static final int VCBASED = 7;	// choose room that contains the VC we are most attracted to, using kevins attraction rules and threshold.
 	
 	/*
@@ -71,11 +249,39 @@ public class SmartPartySimulation implements Runnable {
 	// not final in case they need to be overridden from command line later on
 	// i.e. if new mobility models are added and need to be tested with a range of values.
 	
+	/**
+	 * The number of songs to keep track of in each room. 
+	 * This history is used in threshold based movement models such as {@link #THRESHOLDHIGHESTSAT} and {@link #THRESHOLDRANDOM}.
+	 * The indices of values correspond to the {@link #MOBILITYMODEL} constants.
+	 * These values were selected by trying many values in simulations of 18 and 30 guests.
+	 */
 	static int MEDIAHISTORYLENGTH[] = {1,1,4,4,2,2,5,1}; // values for each mobility model.
+	
+	/**
+	 * The satisfaction threhsold for staying in a room.
+	 * This threshold is used in threshold based movement models such as {@link #THRESHOLDHIGHESTSAT} and {@link #THRESHOLDRANDOM}.
+	 * The indices of values correspond to the {@link #MOBILITYMODEL} constants.
+	 * These values were selected by trying many values in simulations of 18 and 30 guests.
+	 */
 	static double SATTHRESHOLD[] = {0,0,1,1,2.25,2.25,0.5,0}; // values for each mobility model
 	
+	/**
+	 * Determines if the guest waits in a room for {@link #MEDIAHISTORYLENGTH} rounds before considering a room change.
+	 * If false, history does not have to be full to consider moving.
+	 */
 	static final boolean GIVEROOMACHANCE = false; 
 
+	/**
+	 * Determines how guests move between rooms.
+	 * @see #NOMOVE
+	 * @see #RANDOM
+	 * @see #THRESHOLDRANDOM
+	 * @see #THRESHOLDLEASTCROWDED
+	 * @see #THRESHOLDHIGHESTSAT
+	 * @see #THRESHOLDHIGHESTSATCOMMIT
+	 * @see #THRESHOLDRANDOMPOPWEIGHTED
+	 * @see #VCBASED
+	 */
 	static int MOBILITYMODEL = THRESHOLDHIGHESTSAT; // determines mobility model to be used.
 													// generally overridden on command line
 	
@@ -90,7 +296,18 @@ public class SmartPartySimulation implements Runnable {
 	static int PROXYCAP = 10;
 	
 	// is voting coordinated?0
+	/**
+	 * Determines if voting is coordinated.
+	 * @see #PARTYMODE
+	 */
 	static boolean COORDINATEVOTE = true;
+	
+	/**
+	 * Under the {@link #STRONGPREFVOTE} song selection mode, 
+	 * guests do not vote for a song if they have a preference
+	 * less than this value. 
+	 */
+	static Double STRONGPREFVOTETHRESHOLD = 32.0;
 	
 	
 	// is vote proxying coordinated?
@@ -104,9 +321,64 @@ public class SmartPartySimulation implements Runnable {
 	static boolean USEGUESTDB = true;
 	// if we're using an artificial population, we need to know
 	
+	/**
+	 * Rating will be divided by {@link #RATINGDECREMENT} * {@link GuestProfile#RATINGBASE} each time song is heard.
+	 * Effectively knocks a song down this many "stars" on a 1-5 star scale each time the song is heard.
+	 */
 	static int RATINGDECREMENT = 2;
-	// Rating will be divided by RATINGINCREMENT*GuestProfile.RATINGBASE each time song is heard.
-	// Effectively knocks a song down this many "stars" on a 1-5 star scale each time the song is heard.
+	
+	/**
+	 * Use collaborative filtering to predict ratings for voting purposes using guests present at the current party iteration.
+	 * @see CollaborativeFilter
+	 */
+	static boolean usePartyPredictedRatingsForVoting = true;
+	
+	/**
+	 * Load precalculated predicted ratings for each guest, determined 
+	 * by running a collaborative filtering algorithm on a large database of Last.FM profiles we have available. 
+	 * These ratings are used when a song is heard but no rating is known for it. The idea is that
+	 * a guest could enjoy a song they have never heard before. Not to be confused with {@link #usePartyPredictedRatingsForVoting}
+	 * which calculates predicted ratings only using guests present at the party.
+	 */
+	static boolean usePredictedRatingsForSatisfaction = false ; // use predicted ratings for a user if present.
+	
+	// begin settings for dj party modes (RANDOMDJ and VOTEDJ)
+	/**
+	 * Mean satisfaction threshold below which a DJ may be fired. Only takes into account the last song played (i.e. no history).
+	 * 0 means keep the dj until he leaves.
+	 * {@link #RANDOMDJ} and {@link #VOTEDJ} use this value.
+	 */
+	static double RDJTHRESHOLD = 5.5;
+	
+	/**
+	 * The number of rounds to guarantee the DJ will get to choose songs, regardless of mean satisfaction.
+	 * {@link #RANDOMDJ} and {@link #VOTEDJ} use this value.
+	 */
+	static int RDJNUMROUNDS = 1;	// how many rounds to keep a DJ. 0 means keep the dj until he leaves. 
+	
+	/**
+	 * The length of the playlist that a DJ may nominate under {@link #VOTEDJ}.
+	 */
+	static int VDJPLAYLISTLENGTH = 1;
+	
+	/**
+	 * Are DJs voted for, or selected at random?
+	 * @see #VOTEDJ
+	 * @see #RANDOMDJ
+	 */
+	static boolean VOTEFORDJ = true;
+	// end settings for dj party modes.
+	
+	/**
+	 * The rating given to unknown songs for voting purposes in {@link #VOTENEWMUSIC}.
+	 */
+	static double NEWMUSICRATING = 32;
+	
+	/**
+	 * For {@link #COORDINATEVOTENEWMUSIC}, tells us whether or not to 
+	 * use the group attraction for our default new music rating in voting.
+	 */
+	static boolean USEATTRACTFORNEWMUSICRATING = true;	
 	
 	/*
 	 * Group Dynamics
@@ -192,6 +464,26 @@ public class SmartPartySimulation implements Runnable {
 	Vector<Double>[][] roomchangeperroundresults;
 	Vector<Double>[][] ratingperroundresults;
 	Vector<Double>[][] gcperroundresults;
+	
+	Vector<Double>[] songhitsmed;
+	Vector<Double>[] artisthitsmed;
+	Vector<Double>[] cfsonghitsmed;
+	Vector<Double>[] songmissesmed;
+	
+	Vector<Double>[] songhitsqu;
+	Vector<Double>[] artisthitsqu;
+	Vector<Double>[] cfsonghitsqu;
+	Vector<Double>[] songmissesqu;
+	
+	Vector<Double>[] songhitsqd;
+	Vector<Double>[] artisthitsqd;
+	Vector<Double>[] cfsonghitsqd;
+	Vector<Double>[] songmissesqd;
+	
+	Vector<Double>[][] songhitsatperround;
+	Vector<Double>[][] artisthitsatperround;
+	Vector<Double>[][] cfsonghitsatperround;
+	
 	public static final boolean USECLIENTFEEDBACK = true;
 
 	public SmartPartySimulation(int numberOfGuests, double dynamism) {
@@ -254,6 +546,25 @@ public class SmartPartySimulation implements Runnable {
 		roomchangeperroundresults = new Vector[(int) (1 / DYNINCR)][PARTYLENGTH];	// average room changes per guest
 		roomsdresults = new Vector[(int) (1 / DYNINCR)][PARTYLENGTH];	//this vector stores the standard deviation in room population for a round.
 		
+		songhitsmed = new Vector[(int) (1 / DYNINCR)];
+		artisthitsmed = new Vector[(int) (1 / DYNINCR)];
+		cfsonghitsmed = new Vector[(int) (1 / DYNINCR)];
+		songmissesmed = new Vector[(int) (1 / DYNINCR)];
+		
+		songhitsqu = new Vector[(int) (1 / DYNINCR)];
+		artisthitsqu = new Vector[(int) (1 / DYNINCR)];
+		cfsonghitsqu = new Vector[(int) (1 / DYNINCR)];
+		songmissesqu = new Vector[(int) (1 / DYNINCR)];
+		
+		songhitsqd = new Vector[(int) (1 / DYNINCR)];
+		artisthitsqd = new Vector[(int) (1 / DYNINCR)];
+		cfsonghitsqd = new Vector[(int) (1 / DYNINCR)];
+		songmissesqd = new Vector[(int) (1 / DYNINCR)];
+		
+		songhitsatperround = new Vector[(int) (1 / DYNINCR)][PARTYLENGTH];
+		artisthitsatperround = new Vector[(int) (1 / DYNINCR)][PARTYLENGTH];
+		cfsonghitsatperround = new Vector[(int) (1 / DYNINCR)][PARTYLENGTH];
+		
 		// now the actual vectors are initialized
 		for (int i = 0; i < 1 / DYNINCR; i++) {
 			aresults[i] = new Vector<Double>();
@@ -277,11 +588,40 @@ public class SmartPartySimulation implements Runnable {
 				roomchangeperroundresults[i][round] = new Vector<Double>();
 				gcperroundresults[i][round] = new Vector<Double>();
 				roomsdresults[i][round] = new Vector<Double>();
+				songhitsatperround[i][round] = new Vector<Double>();
+				artisthitsatperround[i][round] = new Vector<Double>();
+				cfsonghitsatperround[i][round] = new Vector<Double>();
 			}
 			
 			roomchangeresults[i] = new Vector<Double>();
 			roomchangeuresults[i] = new Vector<Double>();
 			roomchangedresults[i] = new Vector<Double>();
+			
+			songhitsmed[i] = new Vector<Double>();
+			artisthitsmed[i] = new Vector<Double>();
+			cfsonghitsmed[i] = new Vector<Double>();
+			songmissesmed[i] = new Vector<Double>();
+			
+			songhitsmed[i] = new Vector<Double>();
+			artisthitsmed[i] = new Vector<Double>();
+			cfsonghitsmed[i] = new Vector<Double>();
+			songmissesmed[i] = new Vector<Double>();
+			
+			songhitsmed[i] = new Vector<Double>();
+			artisthitsmed[i] = new Vector<Double>();
+			cfsonghitsmed[i] = new Vector<Double>();
+			songmissesmed[i] = new Vector<Double>();
+			
+			songhitsqu[i] = new Vector<Double>();
+			artisthitsqu[i] = new Vector<Double>();
+			cfsonghitsqu[i] = new Vector<Double>();
+			songmissesqu[i] = new Vector<Double>();
+			
+			songhitsqd[i] = new Vector<Double>();
+			artisthitsqd[i] = new Vector<Double>();
+			cfsonghitsqd[i] = new Vector<Double>();
+			songmissesqd[i] = new Vector<Double>();
+			
 		}
 	}
 
@@ -350,6 +690,21 @@ public class SmartPartySimulation implements Runnable {
 				Statistics lmsgStats = new Statistics();
 				
 				Statistics roomchangeStats = new Statistics();
+				
+				Statistics songhitStats = new Statistics();
+				Statistics artisthitStats = new Statistics();
+				Statistics cfsonghitStats = new Statistics();
+				Statistics songmissStats = new Statistics();
+				
+				Statistics songhitsatStats[] = new Statistics[PARTYLENGTH];
+				Statistics artisthitsatStats[] = new Statistics[PARTYLENGTH];
+				Statistics cfsonghitsatStats[] = new Statistics[PARTYLENGTH];
+				
+				for (int i = 0; i < PARTYLENGTH; i++){
+					songhitsatStats[i] = new Statistics();
+					artisthitsatStats[i] = new Statistics();
+					cfsonghitsatStats[i] = new Statistics();
+				}
 				
 				// find the mean satisfaction for each round i in all party iterations.
 				// example: we want the average satisfaction for round 1 in every party, round 2 in every party, etc.
@@ -456,6 +811,10 @@ public class SmartPartySimulation implements Runnable {
 						gcPerRoundStats[i].add(guests.getInstantRatingGC());
 						roomChangePerRoundStats[i].add(guests.getLastRoundRoomChangesPerGuest());
 						roomPopStDevStats[i].add(guests.getRoomPopulationStDev());
+						
+						songhitsatStats[i].add(guests.getLastRoundHitTypeRatings(Guest.SONG));
+						artisthitsatStats[i].add(guests.getLastRoundHitTypeRatings(Guest.ARTIST));						
+						cfsonghitsatStats[i].add(guests.getLastRoundHitTypeRatings(Guest.CFSONG));
 
 						/*GiniCoefficient gc = new GiniCoefficient();
 						for (int i = 0; i < numGuests; i++) {
@@ -505,6 +864,10 @@ public class SmartPartySimulation implements Runnable {
 							roomPopStats[room].add(guests.roomPopStats[room].average());
 						}
 						
+						songhitStats.add(guests.getSongHits());
+						artisthitStats.add(guests.getSongHits());
+						cfsonghitStats.add(guests.getCFSongHits());
+						songmissStats.add(guests.getSongMisses());
 						
 						vcsstats.add(guests.vcs.size());
 						System.out.println("This GC: " + gc.getCoef()
@@ -567,10 +930,16 @@ public class SmartPartySimulation implements Runnable {
 						double ratingPerRoundMedian = ratingPerRoundStats[round].median();
 						double gcPerRoundMedian = gcPerRoundStats[round].median();
 						double roomPopStDevMedian = roomPopStDevStats[round].median();
+						double songhitsatmedian = songhitsatStats[round].median();
+						double artisthitsatmedian = artisthitsatStats[round].median();
+						double cfsonghitsatmedian = cfsonghitsatStats[round].median();
 						roomchangeperroundresults[dyn][round].add(roomChangePerRoundMedian);
 						ratingperroundresults[dyn][round].add(ratingPerRoundMedian);
 						gcperroundresults[dyn][round].add(gcPerRoundMedian);
 						roomsdresults[dyn][round].add(roomPopStDevMedian);
+						songhitsatperround[dyn][round].add(songhitsatmedian);
+						artisthitsatperround[dyn][round].add(artisthitsatmedian);
+						cfsonghitsatperround[dyn][round].add(cfsonghitsatmedian);
 					}
 					
 					// for each room, gather room population results
@@ -583,6 +952,23 @@ public class SmartPartySimulation implements Runnable {
 					roomchangeuresults[dyn].add(roomchangeStats.seventyFifthQuartile());
 					roomchangedresults[dyn].add(roomchangeStats.twentyFifthQuartile());
 					
+					songhitsmed[dyn].add(songhitStats.median());
+					songhitsqu[dyn].add(songhitStats.seventyFifthQuartile());
+					songhitsqd[dyn].add(songhitStats.twentyFifthQuartile());
+					
+					artisthitsmed[dyn].add(artisthitStats.median());
+					artisthitsqu[dyn].add(artisthitStats.seventyFifthQuartile());
+					artisthitsqd[dyn].add(artisthitStats.twentyFifthQuartile());
+					
+					cfsonghitsmed[dyn].add(cfsonghitStats.median());
+					cfsonghitsqu[dyn].add(cfsonghitStats.seventyFifthQuartile());
+					cfsonghitsqd[dyn].add(cfsonghitStats.twentyFifthQuartile());
+					
+					songmissesmed[dyn].add(songmissStats.median());
+					songmissesqu[dyn].add(songmissStats.seventyFifthQuartile());
+					songmissesqd[dyn].add(songmissStats.twentyFifthQuartile());
+					
+										
 				} catch (StatisticsException se) {
 					se.printStackTrace();
 				}
@@ -660,13 +1046,18 @@ public class SmartPartySimulation implements Runnable {
 					// write some headers so the user knows what they're looking at in the output
 					roomcprw.write("# Average probability that a guest moves in each round, starting at round 1.\n");
 					ratingprw.write("# Average satisfaction per user for each round, starting at round 1.\n");
+					ratingprw.write("# Overall, From Song Hit, From Artist Hit, From CF Song Hit\n");
 					gcprw.write("# Average instantaneous fairness for each round, starting at round 1.\n");
 					rsdw.write("# Median of standard deviations among room populations for each round, starting at round 1.\n");
 					// write out per-round statistics, newline separated.
 					for (int round = 0; round < PARTYLENGTH; round++){
 						
 						roomcprw.write(roomchangeperroundresults[i][round].elementAt(c).toString() + '\n');
-						ratingprw.write(ratingperroundresults[i][round].elementAt(c).toString() + '\n');
+						ratingprw.write(ratingperroundresults[i][round].elementAt(c).toString() + ','
+								+ songhitsatperround[i][round].elementAt(c).toString() + ','
+								+ artisthitsatperround[i][round].elementAt(c).toString() + ','
+								+ cfsonghitsatperround[i][round].elementAt(c).toString() + '\n');
+						
 						gcprw.write(gcperroundresults[i][round].elementAt(c).toString() + '\n');
 						rsdw.write(roomsdresults[i][round].elementAt(c).toString() + '\n');
 					}
@@ -704,7 +1095,33 @@ public class SmartPartySimulation implements Runnable {
 					else if (PARTYMODE == LOCALVOTE) voteType = "Localvote";
 					else if (PARTYMODE == GOALBASED) voteType = "GoalBased";
 					else if (PARTYMODE == GROUPCOALESCE) voteType = "GroupCoalesce";
+					else if (PARTYMODE == STRONGPREFVOTE) voteType = "StrongPrefVote";
+					else if (PARTYMODE == RANDOMDJ) voteType = "RandomDJ";
+					else if (PARTYMODE == VOTEDJ) voteType = "VoteDJ";
+					else if (PARTYMODE == VOTENEWMUSIC) voteType = "VoteNewMusic";
+					else if (PARTYMODE == COORDINATEVOTENEWMUSIC) voteType = "CoordinateVoteNewMusic";
 					else voteType = "";
+					
+					if (PARTYMODE == RANDOMDJ || PARTYMODE == VOTEDJ){
+						voteType += "-" + RDJTHRESHOLD + "-" + RDJNUMROUNDS;
+						
+						if (PARTYMODE == VOTEDJ){
+							voteType += "-" + VDJPLAYLISTLENGTH;
+						}
+					}
+					
+					if (PARTYMODE == VOTENEWMUSIC)
+						voteType += "-" + NEWMUSICRATING;
+					
+					if (PARTYMODE == STRONGPREFVOTE)
+						voteType += "-" + STRONGPREFVOTETHRESHOLD;
+					
+					if (PARTYMODE == COORDINATEVOTENEWMUSIC){
+						if (USEATTRACTFORNEWMUSICRATING)
+							voteType += "-" + "useattract";
+						else
+							voteType += "-" + NEWMUSICRATING;
+					}
 					
 					// compute string to print for mobility model in use
 					String mobilityModelType = "";
@@ -716,10 +1133,16 @@ public class SmartPartySimulation implements Runnable {
 					else if (MOBILITYMODEL == THRESHOLDHIGHESTSATCOMMIT) mobilityModelType = "THRESHOLDHIGHESTSATCOMMIT";
 					else if (MOBILITYMODEL == THRESHOLDRANDOMPOPWEIGHTED) mobilityModelType = "THRESHOLDRANDOMPOPWEIGHTED";
 					else if (MOBILITYMODEL == VCBASED) mobilityModelType = "VCBASED";
-
+					
+					String cfPredictionStatus = "";
+					if (usePredictedRatingsForSatisfaction)
+						cfPredictionStatus = "on";
+					else
+						cfPredictionStatus = "off";
+					
 					// write out header defining fields in summary
 					sumw.write("# Format for summary is as follows:\n" +
-							"Prefix,Iterations,Guests,Rooms,Selection,Mobility Model,Threshold,HistoryLength,Avg Sat,Avg Sat StDev,Sat Median,Sat 75th,Sat 25th,GC,GC 75th,GC 25th,GCI,GCI 75th,GCI 25th,Room Changes/Guest,RC/G 75th,RC/G 25th,Avg Room Pop\n");
+							"Prefix,Iterations,Guests,Rooms,Selection,Mobility Model,Threshold,HistoryLength,Avg Sat,Avg Sat StDev,Sat Median,Sat 75th,Sat 25th,GC,GC 75th,GC 25th,GCI,GCI 75th,GCI 25th,Room Changes/Guest,RC/G 75th,RC/G 25th,Avg Room Pop,CF Song Prediction\n");
 					
 					// write out summary information.
 					sumw.write(fileprefix);
@@ -746,14 +1169,15 @@ public class SmartPartySimulation implements Runnable {
 							+ roomchangeresults[i].elementAt(c) + ','
 							+ roomchangeuresults[i].elementAt(c) + ','
 							+ roomchangedresults[i].elementAt(c) + ','
-							+ roomPopSum / NUMROOMS);
+							+ roomPopSum / NUMROOMS + ','
+							+ cfPredictionStatus);
 					
 					// end summary writing
 					
 					// use the summary data again in the long summary
 					// the long summary contains round by round information as well
 					lsumw.write("# Format for summary is as follows:\n" +
-					"Prefix,Iterations,Guests,Rooms,Selection,Mobility Model,Threshold,HistoryLength,Avg Sat,Avg Sat StDev,Sat Median,Sat 75th,Sat 25th,GC,GC 75th,GC 25th,GCI,GCI 75th,GCI 25th,Room Changes/Guest,RC/G 75th,RC/G 25th,Avg Room Pop\n");
+					"Prefix,Iterations,Guests,Rooms,Selection,Mobility Model,Threshold,HistoryLength,Avg Sat,Avg Sat StDev,Sat Median,Sat 75th,Sat 25th,GC,GC 75th,GC 25th,GCI,GCI 75th,GCI 25th,Room Changes/Guest,RC/G 75th,RC/G 25th,Avg Room Pop,CF Song Prediction\n");
 					lsumw.write(fileprefix);
 					lsumw.write(',');
 					lsumw.write(ITERATIONS.toString());
@@ -778,16 +1202,41 @@ public class SmartPartySimulation implements Runnable {
 							+ roomchangeresults[i].elementAt(c) + ','
 							+ roomchangeuresults[i].elementAt(c) + ','
 							+ roomchangedresults[i].elementAt(c) + ','
-							+ roomPopSum / NUMROOMS);
+							+ roomPopSum / NUMROOMS + ','
+							+ cfPredictionStatus);
 					lsumw.write("\n\n");
 					
-					lsumw.write("Round,Rating,GC,RoomChanges/Guest,RoomPop StDev\n");
+					lsumw.write("Round,Rating,GC,RoomChanges/Guest,RoomPop StDev,,,,Median,25th Q,75th\n");
 					for(int round = 0; round < PARTYLENGTH; round++){
 						lsumw.write( (round+1) + ",");
 						lsumw.write(ratingperroundresults[i][round].elementAt(c).toString() + ",");
 						lsumw.write(gcperroundresults[i][round].elementAt(c).toString() + ",");
 						lsumw.write(roomchangeperroundresults[i][round].elementAt(c).toString() + ",");
-						lsumw.write(roomsdresults[i][round].elementAt(c).toString() + '\n');
+						lsumw.write(roomsdresults[i][round].elementAt(c).toString());
+						
+						if (round == 0){
+							lsumw.write(",,,SongHits/user," 
+									+ songhitsmed[i].elementAt(c).toString() + "," 
+									+ songhitsqd[i].elementAt(c).toString() + ","
+									+ songhitsqu[i].elementAt(c).toString());
+						} else if (round == 1){
+							lsumw.write(",,,ArtistHits/user," 
+									+ artisthitsmed[i].elementAt(c).toString() + "," 
+									+ artisthitsqd[i].elementAt(c).toString() + ","
+									+ artisthitsqu[i].elementAt(c).toString());
+						} else if (round == 2){
+							lsumw.write(",,,CFSongHits/user," 
+									+ cfsonghitsmed[i].elementAt(c).toString() + "," 
+									+ cfsonghitsqd[i].elementAt(c).toString() + ","
+									+ cfsonghitsqu[i].elementAt(c).toString());
+						} else if (round == 3){
+							lsumw.write(",,,SongMisses/user," 
+									+ songmissesmed[i].elementAt(c).toString() + "," 
+									+ songmissesqd[i].elementAt(c).toString() + ","
+									+ songmissesqu[i].elementAt(c).toString());
+						}
+						
+						lsumw.write('\n');
 					}
 					
 				}
@@ -877,6 +1326,90 @@ public class SmartPartySimulation implements Runnable {
 			else if (args[1].equals("groupcoalesce")){
 				SmartPartySimulation.COORDINATEVOTE = true;
 				SmartPartySimulation.PARTYMODE = SmartPartySimulation.GROUPCOALESCE;
+			}
+			else if (args[1].startsWith("strongprefvote")){
+				SmartPartySimulation.COORDINATEVOTE = false;
+				SmartPartySimulation.PARTYMODE = SmartPartySimulation.STRONGPREFVOTE;
+				
+				if (args[1].contains(",")){
+					int first = args[1].indexOf(',');
+					Double newMusicRating = Double.parseDouble(args[1].substring(first+1));
+					if (newMusicRating != null){
+						STRONGPREFVOTETHRESHOLD = newMusicRating;
+					}
+				}
+			}
+			else if (args[1].startsWith("randomdj")){
+				SmartPartySimulation.COORDINATEVOTE = false;
+				SmartPartySimulation.PARTYMODE = SmartPartySimulation.RANDOMDJ;
+			}
+			else if (args[1].startsWith("votedj")){
+				SmartPartySimulation.COORDINATEVOTE = false;
+				SmartPartySimulation.PARTYMODE = SmartPartySimulation.VOTEDJ;
+			}
+			else if (args[1].startsWith("votenewmusic")){
+				SmartPartySimulation.COORDINATEVOTE = false;
+				SmartPartySimulation.PARTYMODE = SmartPartySimulation.VOTENEWMUSIC;
+				
+
+				if (args[1].contains(",")){
+					int first = args[1].indexOf(',');
+					Double newMusicRating = Double.parseDouble(args[1].substring(first+1));
+					if (newMusicRating != null){
+						NEWMUSICRATING = newMusicRating;
+					}
+				}
+			}
+			else if (args[1].startsWith("coordinatevotenewmusic")){
+				SmartPartySimulation.COORDINATEVOTE = true;
+				SmartPartySimulation.PARTYMODE = SmartPartySimulation.COORDINATEVOTENEWMUSIC;
+				
+				if (args[1].contains(",")){
+					int first = args[1].indexOf(',');
+					if (args[1].substring(first+1).equals("useattract"))
+						SmartPartySimulation.USEATTRACTFORNEWMUSICRATING = true;
+					else{
+						SmartPartySimulation.USEATTRACTFORNEWMUSICRATING = false;
+						Double newMusicRating = Double.parseDouble(args[1].substring(first+1));
+						if (newMusicRating != null){
+							NEWMUSICRATING = newMusicRating;
+						}
+					}
+				}
+			}
+			
+			if (PARTYMODE == RANDOMDJ || PARTYMODE == VOTEDJ){
+				// looking for arg of format randomdj,t.t,n or votedj,t.t,n,l
+				// t.t is RDJTHRESHOLD in double
+				// n is RDJNUMROUNDS in integer
+				// l is VDJPLAYLISTLENGTH in integer
+ 
+				if (args[1].contains(",")){
+					int first = args[1].indexOf(',');
+					int second = (first+1) + args[1].substring(first+1).indexOf(',');
+					int third = args[1].length();
+					if (args[1].lastIndexOf(',') != second)
+						third = args[1].lastIndexOf(',');
+					
+					Double threshold = Double.parseDouble(args[1].substring(first+1, second));
+					Integer numrounds = Integer.parseInt(args[1].substring(second+1, third));
+					
+					if (threshold !=  null && numrounds != null){
+						RDJTHRESHOLD = threshold;
+						RDJNUMROUNDS = numrounds;
+					}
+					
+					if (PARTYMODE == VOTEDJ){
+						if (third == args[1].length())
+							VDJPLAYLISTLENGTH = RDJNUMROUNDS;
+						else{
+							Integer listlength = Integer.parseInt(args[1].substring(third+1));
+							if (listlength != null)
+								VDJPLAYLISTLENGTH = listlength;
+						}
+					}
+					
+				}
 			}
 			// System.err.println("|"+args[1]+"|");
 			//if (!SmartPartySimulation.COORDINATEVOTE)

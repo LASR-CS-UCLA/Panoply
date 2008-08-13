@@ -18,34 +18,87 @@ import panoply.utils.Statistics;
 import panoply.utils.StatisticsException;
 
 public class GuestPool implements Runnable {
+	/**
+	 * Number of guests at this party.
+	 */
 	int numGuests;
+	
+	/**
+	 * An array containing the guests at this party.
+	 */
 	Guest []guests;
 	MediaPool pool;
+	
+	/**
+	 * A vector of {@link SortedVector}s, one for each room.
+	 * So, communalPrefs.elementAt(i) is the pref vector for room i.
+	 * communalPrefs.elementAt(i).elementAt(0) is the top choice for room i.
+	 */
 	Vector<SortedVector<SimRatedContent>> communalPrefs;
-		//communalPrefs is a vector of sorted vectors, one for each room.
-		//so, communalPrefs.elementAt(i) is the pref vector for room i.
-		//and, communalPrefs.elementAt(i).elementAt(0) is the top choice for room i.
-	static int[] roomPopulation = new int[SmartPartySimulation.NUMROOMS];
-		//roomPopulation[i] contains the number of guests who are in room i
+	
+	/**
+	 * An array containing the population of each room.
+	 */
+	int[] roomPopulation = new int[SmartPartySimulation.NUMROOMS];
+	
+	/**
+	 * The random number generator for this party.
+	 */
 	static Random rng = null;
 	int currRound = 0;
 	int maxRounds = 0;
 	//static String userDb = "users-top30p";
 	//static String userDb = "allusers";
+	/**
+	 * The name of the file containing the list of Last.FM users to use.
+	 */
 	public static String userDb = "users-top100p";
 	double songCount = 0;
 	double availCount = 0;
 	Statistics availStats;
+	/**
+	 * The {@link VoteCoordinator}s in the party. One vector for each room. 
+	 */
 	Vector<Vector<VoteCoordinator>> vcs = new Vector<Vector<VoteCoordinator>>();
+	
+	/**
+	 * The list of all {@link GuestProfile}s created from Last.FM data. 
+	 */
 	static ArrayList<GuestProfile> guestList = null;
 	static int entriesInDb = 0;
 	int locMessageCount = 0;
 	ArtificialGuestProfiles agp = null;
 	Vector<Double> satisfaction = new Vector<Double>();
 	static int iter = 0;
+	
+	/**
+	 * The index of the next guest to select a song in each room. Indexes point to {@link Guest}s in {@link #guests}.
+	 */
 	static int[] rrNextGuest = new int[SmartPartySimulation.NUMROOMS];
-		//array of indices showing who was the last person to select a song in each room (in round robin selection)
-	Statistics roomPopStats[];	// keep history of room populations for getting stats for this iteration of the party
+	
+	/**
+	 * A history of the population of each room for this iteration of the party.
+	 */
+	Statistics roomPopStats[];
+	
+	/**
+	 * The index of the current DJ in each room. Indexes point to {@link Guest}s in {@link #guests}.
+	 * Used if {@link SmartPartySimulation#PARTYMODE} = {@link SmartPartySimulation#RANDOMDJ} or {@link SmartPartySimulation#VOTEDJ}.
+	 */
+	int[] roomDj = new int[SmartPartySimulation.NUMROOMS];
+	
+	/**
+	 * The mean satisfaction for each room for the last round. Used to see if the DJ should continue selecting songs.
+	 * Used if {@link SmartPartySimulation#PARTYMODE} = {@link SmartPartySimulation#RANDOMDJ} or {@link SmartPartySimulation#VOTEDJ}.
+	 */
+	double[] roomDjRating = new double[SmartPartySimulation.NUMROOMS];
+	
+	/**
+	 * The number of rounds that the current DJ in each room has been selecting songs for.
+	 * Used if {@link SmartPartySimulation#PARTYMODE} = {@link SmartPartySimulation#RANDOMDJ} or {@link SmartPartySimulation#VOTEDJ}.
+	 */
+	int[] roomDjNumRounds = new int[SmartPartySimulation.NUMROOMS];
+	
 	public GuestPool(int numGuests,MediaPool mpool) throws GuestException {
 		this.numGuests = numGuests;
 		this.pool = mpool;
@@ -66,9 +119,12 @@ public class GuestPool implements Runnable {
 		rng = new Random();
 		rng.setSeed(100+iter++);
 		
+		// initialize array storing guest ids of each room's dj to -1, shows we have no DJ yet.
+		for (int i = 0; i < roomDj.length; i++){
+			roomDj[i] = -1;
+		}
 
 		maxRounds = (int) Math.ceil(1/SmartPartySimulation.DYNAMISM);
-		
 		
 		// create Guest Profiles (from data, or artifical profiling)
 		loadGuests();
@@ -91,12 +147,12 @@ public class GuestPool implements Runnable {
 			if (room >= SmartPartySimulation.NUMROOMS) room = 0;
 		}
 		
-		
-		
 		if(SmartPartySimulation.STATICSLEEPRATE)
 			createStaticProfile(guests,SmartPartySimulation.DYNAMISM);
 		else
 			createActiveProfile(guests,SmartPartySimulation.DYNAMISM);
+		
+		ArrayList<GuestProfile> profilesUsed = new ArrayList<GuestProfile>();
 		
 		for(int i = 0; i<numGuests;i++) {
 			
@@ -108,6 +164,7 @@ public class GuestPool implements Runnable {
 			p.inuse = true;
 			guests[i].assignPrefs(p);
 			guests[i].processMedia(pool);
+			profilesUsed.add(p);
 			
 			// guests[i].cleanPrefs(pool);
 			
@@ -115,6 +172,7 @@ public class GuestPool implements Runnable {
 			// guests[i].generatePrefs(pool);
 			
 		}
+		
 		// int threshold = (int) Math.round(numGuests/4);
 		// int threshold = SmartPartySimulation.NUMGUESTS < 4 ? 0 : 1;
 		int threshold = 0;
@@ -144,6 +202,16 @@ public class GuestPool implements Runnable {
 		if(uniqueMedia.keySet().size()<SmartPartySimulation.PARTYLENGTH) {
 			System.err.println("Bad party, not enough media");
 			throw new GuestException();
+		}
+		
+		if (SmartPartySimulation.usePartyPredictedRatingsForVoting){
+			CollaborativeFilter cf = new CollaborativeFilter(profilesUsed);
+			Hashtable<String, Hashtable<String,Double>> partyCFRatings = cf.getPartyCFRatings();
+		
+			for (int i = 0; i < profilesUsed.size(); i++){
+				GuestProfile gp = profilesUsed.get(i);
+				guests[i].usePartyCFRatings(partyCFRatings.get(gp.name));
+			}
 		}
 		
 	/*
@@ -505,10 +573,156 @@ public class GuestPool implements Runnable {
 			
 			// add the next guest's favorite song to the rooms pref vector.
 			communalPrefs.elementAt(room).add(guests[rrNextGuest[room]].prefVector.elementAt(0));
+			
+			for (Guest g : guests){
+				double rating = g.getRating(communalPrefs.elementAt(room).elementAt(0).getName());
+				if (rating> 2)
+					System.out.println("MAXRATINGONBALLOT: " + "true" + " " + rating);
+				else
+					System.out.println("MAXRATINGONBALLOT: " + "false" + " " + rating);
+			}
 		}
 	}
 	
+	void updateCommunalPrefsRandomDJ() {
+		
+		initializeCommunalPrefs();
+		
+		for (int room = 0; room < SmartPartySimulation.NUMROOMS; room++){
+			if (roomPopulation[room] == 0) continue; // skip empty rooms.
+			
+			// if dj isnt doing well, fire him and choose a new one.
+			if (roomDjRating[room] < SmartPartySimulation.RDJTHRESHOLD && roomDjNumRounds[room] >= SmartPartySimulation.RDJNUMROUNDS)
+				roomDj[room] = -1;
+			
+			// if we have no DJ or Dj left room, choose a DJ for this room.
+			if (roomDj[room] == -1 || guests[roomDj[room]].currentRoom != room){
+				
+				if (SmartPartySimulation.PARTYMODE == SmartPartySimulation.VOTEDJ){
+					// take a vote for dj
+					roomDj[room] = voteForBestDJ(room, SmartPartySimulation.VDJPLAYLISTLENGTH);
+				} else{
+					// pick a dj at random, but dont pick the last dj.
+					int oldDj = roomDj[room];
+				
+					do{
+						roomDj[room] = rng.nextInt(SmartPartySimulation.NUMGUESTS);				
+					} while (roomDj[room] == oldDj || guests[roomDj[room]].currentRoom != room);
+				}
+				// reset number of rounds since we have a new dj
+				roomDjNumRounds[room] = 0;
+			}
+			
+			communalPrefs.elementAt(room).add(guests[roomDj[room]].prefVector.elementAt(0));
+			roomDjNumRounds[room]++;
+
+		}
+	}	
 	
+	void computeDJRatingMean() {
+		roomDjRating = new double[SmartPartySimulation.NUMROOMS];
+		for (Guest g : guests){
+			roomDjRating[g.currentRoom] += g.lastRating;
+		}
+		
+		for (int room = 0; room < SmartPartySimulation.NUMROOMS; room++){
+			if (roomPopulation[room] == 0)
+				roomDjRating[room] = 0;
+			else
+				roomDjRating[room] /= roomPopulation[room];
+		}
+	}
+	
+	class Vote implements Comparable<Vote> {
+		public Integer gid;
+		public Double vote;
+		public Vote(Integer g, Double v) {gid = g; vote = v;}
+		public int compareTo(Vote o){
+			if (o.vote == vote) return 0;
+			else if (vote > o.vote ) return 1;
+			else return -1; //(vote < o.vote)
+		}
+	}
+	
+	/**
+	 * chooses the best dj by sending out a ballot of potential playlists.
+	 * 
+	 * @param room Room to pick a DJ for.
+	 * @param playlistLength number of songs each potential dj will propose
+	 * @return the id of the dj that won the vote, -1 if room empty.
+	 */
+	int voteForBestDJ(int room, int playlistLength){
+
+		if (roomPopulation[room] == 0) return -1;
+		
+		Hashtable<Integer, Vector<SimRatedContent>> playlistBallot = new Hashtable<Integer, Vector<SimRatedContent>>();
+	
+		// each guest nominates a short playlist.
+		for (int id = 0; id < guests.length; id++){
+			if(guests[id].currentRoom != room) continue;
+			
+			Vector<SimRatedContent> guestPlaylist = new Vector<SimRatedContent>();
+			
+			for (int i = 0; i < playlistLength; i++){
+				guestPlaylist.add(guests[id].prefVector.elementAt(i));
+			}
+			playlistBallot.put(id, guestPlaylist);
+		}
+		
+		while(playlistBallot.size() > 1){
+			Hashtable<Integer, Double> voteResults = new Hashtable<Integer, Double>();
+			
+			for (Guest g : guests){
+				Hashtable<Integer, Double> guestResults = g.getPlaylistVotes(playlistBallot);
+				
+				// add this guests votes to the total vote
+				for (Integer gid : guestResults.keySet()){
+					Double guestvote = guestResults.get(gid);
+					if (guestvote == null)
+						continue;
+					Double totalvote = voteResults.get(gid);
+					if (totalvote == null)
+						totalvote = 0.0;
+					
+					totalvote += guestvote;
+					voteResults.put(gid, totalvote);
+				}
+			}
+			
+			// we have results of the vote.
+			
+			// now prune ballot.
+			
+			// new size is half, rounded up.
+			int newBallotSize = (voteResults.size() / 2) + (voteResults.size() % 2);
+			
+			// add votes to sorted vector to prune fairly.
+			SortedVector<Vote> ballot = new SortedVector<Vote>();
+			for (Integer gid : voteResults.keySet()){
+				Double vote = voteResults.get(gid);
+				Vote v = new Vote(gid, vote);
+				ballot.add(v);
+			}
+			
+			// "shuffle" ballot
+			ballot = refreshSortedVector(ballot);
+			
+			Hashtable<Integer, Vector<SimRatedContent>> newPlaylistBallot = new Hashtable<Integer, Vector<SimRatedContent>>();
+			for (int i = 0; i < newBallotSize; i++){
+				Integer gidToKeep = ballot.elementAt(i).gid;
+				newPlaylistBallot.put(gidToKeep, playlistBallot.get(gidToKeep));
+			}
+			playlistBallot = newPlaylistBallot;
+		}
+		
+		int bestDj = -1;
+		// this is the only entry in the keyset since we pruned the ballot above until one entry remained.
+		for (Integer gid : playlistBallot.keySet())
+			// winning dj!
+			bestDj = gid;
+		
+		return bestDj;
+	}
 	
 	void updateCommunalPrefsVote(int numVotes) {
 		initializeCommunalPrefs();
@@ -537,28 +751,28 @@ public class GuestPool implements Runnable {
 								r = g.prefVector.elementAt(j);
 								System.out.println("Guest " + g.id + " in room " + g.currentRoom + " considering " + r);
 								if(!g.hasVCS()) break;
-								if(g.hasVCS() && g.vcs.contains(r.getName())) break;
+							if(g.hasVCS() && g.vcs.contains(r.getName())) break;
+						}
+						if(g.hasVCS()) {
+							if(!g.vcs.contains(r.getName()) || r.getRating()<=0) {
+								// System.err.println("Guest " + g.id + " can't
+								// find compatible song to suggest");
+								r = null;
 							}
-							if(g.hasVCS()) {
-								if(!g.vcs.contains(r.getName()) || r.getRating()<=0) {
-									// System.err.println("Guest " + g.id + " can't
-									// find compatible song to suggest");
-									r = null;
-								}
+						}
+						System.out.println("Guest " + g.id + " suggests " + r);
+						if(r!=null) {
+							g.incrementMessageCount();
+							voted = true;
+							Integer rating = ratings.get(r);
+							
+							if(rating!=null) {
+								// System.out.println("Entry in common");
+								rating+=(int) r.getRating();
 							}
-							System.out.println("Guest " + g.id + " suggests " + r);
-							if(r!=null) {
-								g.incrementMessageCount();
-								voted = true;
-								Integer rating = ratings.get(r);
-								
-								if(rating!=null) {
-									// System.out.println("Entry in common");
-									rating+=(int) r.getRating();
-								}
-								else rating = new Integer((int) r.getRating());
-								ratings.put(r,rating);
-							}
+							else rating = new Integer((int) r.getRating());
+							ratings.put(r,rating);
+						}
 					}
 					if(voted) locMessageCount++;
 					voted = false;
@@ -659,10 +873,12 @@ public class GuestPool implements Runnable {
 		}
 	}
 	
-	// This algorithm is run when PARTYMODE static variable in SmartPartySimulation is
-	// equal to LOCALVOTE
-	// The algorithm localizes the voting to each group and then picks the song that has
-	// the highest total rating
+	/**
+	 * The algorithm localizes the voting to each group and then picks the song that has
+	 * the highest total rating.
+	 * Used when {@link SmartPartySimulation#PARTYMODE} = {@link SmartPartySimulation#LOCALVOTE}.
+	 * @param numVotes Number of songs each guest suggests and can vote for.
+	 */
 	public void updateCommunalPrefsVoteLocal(int numVotes) {
 		initializeCommunalPrefs();
 		
@@ -684,8 +900,9 @@ public class GuestPool implements Runnable {
 				for(SimRatedContent rc : c)
 					candidates.add(rc);
 				SortedVector<SimRatedContent> r = vc.getTierVotes(candidates,numVotes);
-				for(SimRatedContent rc : r)
+				for(SimRatedContent rc : r){
 					ratings.put(rc,(int)rc.getRating());
+				}
 			}
 			
 			for(SimRatedContent rc : ratings.keySet()) {
@@ -696,12 +913,15 @@ public class GuestPool implements Runnable {
 			}
 		}
 	}
-	// This algorithm is run when PARTYMODE static variable in SmartPartySimulation is
-	// equal to GOALBASED
-	// the algorithm lets each group choose a favorite artist. Then it goes through the
-	// preference lists of the guests in each group finding the first song from the group's
-	// favorite artist. The song that gets the most hits is chosen for that group. Ties are
-	// broken by choosing the song that has the highest total rating. 
+
+	/**
+	 * Song selection algorithm that lets each group choose a favorite artist. Then it goes through the
+	 * preference lists of the guests in each group finding the first song from the group's
+	 * favorite artist. The song that gets the most hits is chosen for that group. Ties are
+	 * broken by choosing the song that has the highest total rating.
+	 * Used when {@link SmartPartySimulation#PARTYMODE} = {@link SmartPartySimulation#GOALBASED}.
+	 * 
+	 */
 	public void updateCommunalPrefsGoalBased() {
 		
 		for (int room = 0; room < SmartPartySimulation.NUMROOMS; room++){
@@ -812,7 +1032,11 @@ public class GuestPool implements Runnable {
 			}
 		}
 	}
-	// Helper method to get the favorite artist for each group
+	/**
+	 * Helper method to get the favorite artist for each group
+	 * @param vc Group to get favorite artist for.
+	 * @return {@link RatedContent} object representing the artist.
+	 */
 	private RatedContent getFavoriteArtist(VoteCoordinator vc) {
 		Double maxRating = 0.0;
 		Double rating = 0.0;
@@ -837,21 +1061,19 @@ public class GuestPool implements Runnable {
 		
 	}
 	
-	// This algorithm is run when PARTYMODE static variable in SmartPartySimulation is
-	// equal to GROUPCOALESCE
-	// The algorithm coalesces those groups whose satisfaction is less than a particular
-	// threshold. 
-	public void updateCommunalPrefsCoalesceGroups() {
-		
-		this.updateCommunalPrefsVoteLocal(SmartPartySimulation.NUMVOTES);
-		
+	/**
+	 * Checks for groups in each room that need to be coalesced, and coalesces them.
+	 * Helper method for {@link #updateCommunalPrefsCoalesceGroups()}.
+	 */
+	public void runCoalesce(){
 		for (int room = 0; room < SmartPartySimulation.NUMROOMS; room++){
 			
 			if (roomPopulation[room] == 0) continue; // don't take a vote if no one is in the room.
 		
 			Vector<VoteCoordinator> vcToBeCoalesced = new Vector<VoteCoordinator>();
+			Vector<SimRatedContent> roomPrefs = communalPrefs.elementAt(room);
 			Vector<Statistics> groupSatisfactions =  
-				calculateGroupSatisfaction(communalPrefs.elementAt(room).elementAt(0), room);
+				calculateGroupSatisfaction(roomPrefs.elementAt(0), room);
 			for (int z = 0; z < groupSatisfactions.size(); z++) {
 				try {
 					if (groupSatisfactions.elementAt(z).average() <= 2.0) {
@@ -863,6 +1085,7 @@ public class GuestPool implements Runnable {
 					
 				}
 			}
+
 			if (vcToBeCoalesced.size() > 1) {
 				int k = 0;
 				while(k < vcs.elementAt(room).size() ) {
@@ -886,6 +1109,23 @@ public class GuestPool implements Runnable {
 		}
 	}
 	
+	/**
+	 * Song selection algortihm that coalesces those groups whose satisfaction is less than a particular threshold. 
+	 * Used when {@link SmartPartySimulation#PARTYMODE} = {@link SmartPartySimulation#GROUPCOALESCE}.
+	 * 
+	 */
+	public void updateCommunalPrefsCoalesceGroups() {
+		
+		this.updateCommunalPrefsVoteLocal(SmartPartySimulation.NUMVOTES);
+		
+		this.runCoalesce();
+	}
+
+	/**
+	 * Takes several {@link VoteCoordinator}s and coalesces them into one group, with one coordinator chosen as the new leader.
+	 * @param voteCoordinators Vector of {@link VoteCoordinator}s to coalesce.
+	 * @return The {@link VoteCoordinator} that is the new leader of the coalesced group.
+	 */
 	private VoteCoordinator coalesceGroups(Vector<VoteCoordinator> voteCoordinators) {
 		// coalesce goals & guests
 		VoteCoordinator vc = voteCoordinators.elementAt(0);
@@ -904,6 +1144,7 @@ public class GuestPool implements Runnable {
 			totalGoalSize += voteCoordinators.elementAt(i).goals.size();
 			for (Guest g : voteCoordinators.elementAt(i).guests) {
 					vc.guests.add(g);
+					g.setVCS(vc);
 			}
 		}
 		// add goals by choosing one from each vote coordinator's goal list until
@@ -931,9 +1172,15 @@ public class GuestPool implements Runnable {
 		voteCoordinators.elementAt(0).setID(-1);
 		return voteCoordinators.elementAt(0);
 	}
-	
-	// helper method that calculates guest satisfactions for all the groups
-	// if the song specified by the parameter "rc" was to be played in room room
+
+	/**
+	 * Helper method that calculates guest satisfactions for all the groups
+	 * if the song specified by the parameter "rc" was to be played in room room.
+	 * @param rc Song to potentially hear
+	 * @param room Room song would be played in.
+	 * @return A vector of {@link Statistics} objects; one for each {@link VoteCoordinator} in the room. 
+	 * 		   The statistics store the ratings guests have in their {@link Guest#prefVector}.
+	 */
 	private Vector<Statistics> calculateGroupSatisfaction(SimRatedContent rc, int room) {
 		Vector<Statistics> groupSatisfactions = new Vector<Statistics>();
 		for (VoteCoordinator vc : vcs.elementAt(room)) {
@@ -958,7 +1205,13 @@ public class GuestPool implements Runnable {
 		}
 		return groupSatisfactions;
 	}
-	
+		
+	/**
+	 * Take a vote in a room and return the sorted results of the vote.
+	 * @param prune Whether or not to prune the vote list after each iteration of voting.
+	 * @param room Room to take a vote in.
+	 * @return A list of songs with total votes accessible by {@link SimRatedContent#getRating()}.
+	 */
 	public SortedVector<SimRatedContent> iterateVotes(boolean prune, int room) {
 		double maxScore = communalPrefs.elementAt(room).elementAt(0).getRating();
 		// System.out.println("Max Score is : " + maxScore);
@@ -974,6 +1227,10 @@ public class GuestPool implements Runnable {
 			if(g.isActive()) {
 				locMessageCount++;
 				guestVote = g.getVotes(communalPrefs.elementAt(room));
+				if (g.maxRatingOnBallot > 2)
+					System.out.println("MAXRATINGONBALLOT: " + "true" + " " + g.maxRatingOnBallot);
+				else
+					System.out.println("MAXRATINGONBALLOT: " + "false" + " " + g.maxRatingOnBallot);
 				for(int i = 0;i<guestVote.size();i++) {
 					SimRatedContent r = guestVote.elementAt(i);
 					Double rating = ratings.get(r);
@@ -1008,6 +1265,14 @@ public class GuestPool implements Runnable {
 					
 			} else {
 					// System.out.println("Discounting inactive guest");
+			}
+		}
+		
+		if (SmartPartySimulation.PARTYMODE == SmartPartySimulation.STRONGPREFVOTE){
+			// if we have no votes from anyone due to no one having strong enough preference for items on ballot, pick randomly.
+			if (ratings.isEmpty()){
+				SimRatedContent src = communalPrefs.elementAt(room).elementAt(rng.nextInt(communalPrefs.elementAt(room).size()));
+				ratings.put(src,1.0);
 			}
 		}
 		
@@ -1047,8 +1312,9 @@ public class GuestPool implements Runnable {
 		return newVotes;
 	}
 	
-	/*
-	 * randomly resort vector to avoid favoring certain orderings
+	/**
+	 * Randomly resort vector to avoid favoring certain orderings
+	 * @return Re-sorted vector, where equivalent items are shuffled.
 	 */
 	SortedVector refreshSortedVector(SortedVector src) {
 		SortedVector dest = new SortedVector();
@@ -1069,13 +1335,17 @@ public class GuestPool implements Runnable {
 		return dest;
 	}
 	
+	/**
+	 * Chooses the songs to be played this round. Selection method is specified in {@link SmartPartySimulation#PARTYMODE}.
+	 * @return Vector of songs to be played in each room.
+	 */
 	public Vector<MediaMetaData> pickSong() {
 		/*
 		 * Vote if we're in that mode, otherwise just update the preference
 		 * vector
 		 * 
 		 */
-		if(SmartPartySimulation.PARTYMODE == SmartPartySimulation.VOTE) 
+		if(SmartPartySimulation.PARTYMODE == SmartPartySimulation.VOTE || SmartPartySimulation.PARTYMODE == SmartPartySimulation.STRONGPREFVOTE) 
 			updateCommunalPrefsVote(SmartPartySimulation.NUMVOTES);
 		else if(SmartPartySimulation.PARTYMODE == SmartPartySimulation.MAXSAT)
 			updateCommunalPrefs();
@@ -1093,6 +1363,15 @@ public class GuestPool implements Runnable {
 			updateCommunalPrefsGoalBased();
 		else if(SmartPartySimulation.PARTYMODE == SmartPartySimulation.GROUPCOALESCE)
 			updateCommunalPrefsCoalesceGroups();
+		else if (SmartPartySimulation.PARTYMODE == SmartPartySimulation.RANDOMDJ || SmartPartySimulation.PARTYMODE == SmartPartySimulation.VOTEDJ){
+			updateCommunalPrefsRandomDJ();
+		}
+		else if (SmartPartySimulation.PARTYMODE == SmartPartySimulation.VOTENEWMUSIC){
+			updateCommunalPrefsVote(SmartPartySimulation.NUMVOTES);
+		}
+		else if (SmartPartySimulation.PARTYMODE == SmartPartySimulation.COORDINATEVOTENEWMUSIC){
+			updateCommunalPrefsVote(SmartPartySimulation.NUMVOTES);
+		}
 		
 		
 		boolean oneRoomHasPreference = false;	// flag that is set true if one room has preference
@@ -1135,6 +1414,11 @@ public class GuestPool implements Runnable {
 		return false;
 	}
 	
+	/**
+	 * Play the songs chosen in each room. Notifies each guest of which song was played.
+	 * Guests gain satisfaction based on the songs they hear.
+	 * @param songs Songs chosen for each room.
+	 */
 	public void playSong(Vector<MediaMetaData> songs) {
 		
 		
@@ -1172,16 +1456,28 @@ public class GuestPool implements Runnable {
 				locMessageCount+= 18; //heartbeats during the song
 			}
 		}
+		
+		if (SmartPartySimulation.PARTYMODE == SmartPartySimulation.RANDOMDJ){
+			// figure out how well each dj did this round
+			// determines if they get to continue picking songs.
+			computeDJRatingMean();
+		}
 		// System.err.print(",rating="+ratingSum+",");
 		// printPowerInfo();
 	}
 	
+	/**
+	 * Print to stdout the population of each room.
+	 */
 	public void printRoomPopulations() {
 		for(int room=0; room < SmartPartySimulation.NUMROOMS; room++) {
 			System.out.println("Room " + room + " contains " + roomPopulation[room] + " guests.");
 		}
 	}
 	
+	/**
+	 * Compute and print to stdout the fairness of the distribution of satisfaction in each room for the last round.
+	 */
 	public void printInstantRatingGCPerRoom() {
 		// for every room in the party, compute instantaneous rating fairness
 		for (int room = 0; room < SmartPartySimulation.NUMROOMS; room++){
@@ -1210,6 +1506,10 @@ public class GuestPool implements Runnable {
 		}
 	}
 	
+	/**
+	 * Calculate the fairness of the distribution of satisfaction for the last round.
+	 * @return Instantaneous fairness (Gini Coefficient).
+	 */
 	public double getInstantRatingGC() {
 		GiniCoefficient gc = new GiniCoefficient();
 		synchronized(guests) {
@@ -1278,13 +1578,21 @@ public class GuestPool implements Runnable {
 		return locMessageCount;
 	}
 	
-	
+	/**
+	 * Get the total rating for an individual guest
+	 * @param guest Guest ID to look up the total rating for. Index in {@link #guests}.
+	 * @return {@link Guest#getTotalRating()} for that guest.
+	 */
 	public double getRatingInfo(int guest) {
 		
 		return guests[guest].getTotalRating();
 		
 	}
 	
+	/**
+	 * Gather information on the total ratings guests have for the party.
+	 * @return {@link Statistics} object containing {@link Guest#getTotalRating()} for all guests.
+	 */
 	public Statistics getRatingInfo() {
 		Statistics stats = new Statistics();
 		double totalRating = 0;
@@ -1298,6 +1606,9 @@ public class GuestPool implements Runnable {
 		return stats;
 	}
 	
+	/**
+	 * Print rating average and standard deviation for the party to stdout.
+	 */
 	public void printRatingInfo() {
 		Statistics stats = getRatingInfo();
 		try {
@@ -1308,11 +1619,10 @@ public class GuestPool implements Runnable {
 		} catch (StatisticsException se) {}
 	}
 	
-	/*
-	 * double getLastRoundMeanRating()
-	 * 
-	 * returns the mean satisfaction for the songs played in the last round of the party
-	 * guests get satisfaction from the song played in the room they are in. 
+	/**
+	 * Calculate the mean satisfaction gained by all guests last round.
+	 * Guests only get satisfaction from the song played in the room they are in.
+	 * @return Mean satisfaction for the songs played last round. 
 	 */
 	public double getLastRoundMeanRating(){
 		double sum = 0.0;
@@ -1322,12 +1632,24 @@ public class GuestPool implements Runnable {
 		return sum / guests.length;
 	}
 	
-	/*
-	 * double getLastRoundRoomChangesPerGuest()
-	 * 
-	 * returns (number of guests that changed rooms last round) / (total number of guests)
-	 * 
-	 * used to determine if party "stabilizes" over time.
+	/**
+	 * @param hittype Type of hit. See constants in panoply.apps.smartparty.simulation.Guest class
+	 * @return mean rating for this round for users who had this type of hit.
+	 */
+	public Vector<Double> getLastRoundHitTypeRatings(int hittype){
+		Vector<Double> ratings = new Vector<Double>(); 
+		for (Guest g : guests){
+			if (g.lastHitType == hittype){
+				ratings.add(g.lastRating);
+			}
+		}
+				
+		return ratings;
+	}
+	
+	/**
+	 * Find out how many guests changed rooms last round. used to determine if party "stabilizes" over time.
+	 * @return (number of guests that changed rooms last round) / (total number of guests)
 	 */
 	
 	public double getLastRoundRoomChangesPerGuest(){
@@ -1338,6 +1660,11 @@ public class GuestPool implements Runnable {
 		return sum / guests.length;
 	}
 	
+	/**
+	 * Get the standard deviation of the various room populations. 
+	 * Used to determine if room populations are relatively equal, or if there is wide variation between room populations.
+	 * @return Standard deviation of room populations.
+	 */
 	public double getRoomPopulationStDev(){
 		double roomPopMean = 0;
 		for (int x : roomPopulation)
@@ -1372,16 +1699,22 @@ public class GuestPool implements Runnable {
 		
 	}
 	
+	/**
+	 * A big method that takes care of movement, vote coordination group alignment, and vote proxying for each round.
+	 * @param guestsMove True if guests should move this round. False for the first round.
+	 */
 	public void runOneIter(boolean guestsMove) {
 			
 			if(songCount == 0) songCount = pool.mediaCount.keySet().size();
 			synchronized(guests) {
 				if(++currRound>=maxRounds) currRound=0;
-					//reset room populations to be built during guest movement processing
-					roomPopulation = new int[SmartPartySimulation.NUMROOMS];
 					
 					if (guestsMove){
 						//process guest movement.
+						
+						//reset room populations to be built during guest movement processing
+						roomPopulation = new int[SmartPartySimulation.NUMROOMS];
+						
 						for(int i=0; i < guests.length; i++){
 							int oldRoom = guests[i].currentRoom; //save the current room
 							int newRoom = guests[i].nextRoom(); // calculate and save the next room
@@ -1489,17 +1822,15 @@ public class GuestPool implements Runnable {
 					
 					if(SmartPartySimulation.COORDINATEVOTE) {
 						for(int room=0; room < SmartPartySimulation.NUMROOMS; room++){
-							if (roomPopulation[room] == 0) continue; //skip empty rooms, they dont need vote coordination...
-							
-							
 							
 							// get rid of empty vote coordination groups.
 							if (vcs.elementAt(room).size() > 0)
 								for (int vc = 0; vc < vcs.elementAt(room).size(); vc++)
 									while(vc < vcs.elementAt(room).size() && vcs.elementAt(room).elementAt(vc).guests.size() == 0)
 										vcs.elementAt(room).remove(vc);
-							
-							
+
+							if (roomPopulation[room] == 0) continue; //skip empty rooms, they dont need vote coordination...
+
 							// find and report some errors...
 							// none of these should come up
 							for (VoteCoordinator v : vcs.elementAt(room)){
@@ -1569,9 +1900,9 @@ public class GuestPool implements Runnable {
 										if(guests[i].hasVCS() && attract>guests[i].getAttract()) {
 											System.out.println("Guest " + i + " changing affiliation to VCS" + vcsnum);
 											
+											vcs.elementAt(room).elementAt(vcsnum).add(guests[i]);
 											vcs.elementAt(room).elementAt(vcsnum).coordinator.incrementMessageCount();
 											guests[i].incrementMessageCount();
-											vcs.elementAt(room).elementAt(vcsnum).add(guests[i]);
 										} 
 									} else {
 										// otherwise, create own VCS
@@ -1598,6 +1929,13 @@ public class GuestPool implements Runnable {
 								if(guests[l].currentRoom != room) continue; //only guests in this room improve goals. 
 								guests[l].improveVCSGoals();
 							}
+							
+							for (int l = 0; l < guests.length; l++){
+								if(guests[l].currentRoom != room) continue; //only guests in this room.
+								guests[l].vcsAttraction = guests[l].vcs.calculateAttraction(guests[l]);
+								//System.out.println("VCSATTRACT: guest " + l + " has vcsAttract of " +  guests[l].vcsAttraction);
+							}
+							
 							
 						} 
 					} // end of vote coordination block
@@ -1861,4 +2199,59 @@ public class GuestPool implements Runnable {
 	
 	}
 	
+	public int getTotalSongHits(){
+		int songhits = 0;
+		for (Guest g : guests)
+			songhits += g.getSongHits();
+		return songhits;
+	}
+	
+	public int getTotalArtistHits(){
+		int artisthits = 0;
+		for (Guest g : guests)
+			artisthits += g.getArtistHits();
+		return artisthits;
+	}
+	
+	public int getTotalCFSongHits(){
+		int cfsonghits = 0;
+		for (Guest g : guests)
+			cfsonghits += g.getCFSongHits();
+		return cfsonghits;
+	}
+	
+	public int getTotalSongMisses(){
+		int songmisses = 0;
+		for (Guest g : guests)
+			songmisses += g.getSongMisses();
+		return songmisses;
+	}
+	
+	public Vector<Double> getSongHits(){
+		Vector<Double> songhits = new Vector<Double>();
+		for (Guest g : guests)
+			songhits.add(Double.valueOf(g.getSongHits()));
+		return songhits;
+	}
+	
+	public Vector<Double> getArtistHits(){
+		Vector<Double> artisthits = new Vector<Double>();
+		for (Guest g : guests)
+			artisthits.add(Double.valueOf(g.getArtistHits()));
+		return artisthits;
+	}
+	
+	public Vector<Double> getCFSongHits(){
+		Vector<Double> cfsonghits = new Vector<Double>();
+		for (Guest g : guests)
+			cfsonghits.add(Double.valueOf(g.getCFSongHits()));
+		return cfsonghits;
+	}
+	
+	public Vector<Double> getSongMisses(){
+		Vector<Double> songmisses = new Vector<Double>();
+		for (Guest g : guests)
+			songmisses.add(Double.valueOf(g.getSongMisses()));
+		return songmisses;
+	}
 }
