@@ -67,10 +67,8 @@ public class Guest  {
 	
 	Vector<MediaMetaData> songs;
 	GuestPower power = new GuestPower();
-	static Random rng = new Random();
-	static {
-		rng.setSeed(100);
-	}
+	Random rng = new Random();
+	
 	int id;
 	int numsongs;
 	
@@ -218,6 +216,7 @@ public class Guest  {
 		currentRoom = 0;
 		history = new MediaHistory(this); 
 		pool = p;
+		rng.setSeed(100 + (id * SmartPartySimulation.ITERATIONS) + pool.iter);
 	}
 
 	public int hashCode() {
@@ -288,7 +287,7 @@ public class Guest  {
 	public void usePartyCFRatings(Hashtable<String, Double> cfRatings){
 		this.partyCFRatings = cfRatings;
 		
-		//System.out.println("Guest.usePartyCFRatings: Adding the following ratings to the guests prefVector: " + cfRatings.toString());
+		//System.err.println("Guest.usePartyCFRatings: Adding the following ratings to the guests prefVector: " + cfRatings.toString());
 		
 		for (String song : partyCFRatings.keySet()){
 			SimRatedContent addedSong = new SimRatedContent(song, partyCFRatings.get(song));
@@ -450,8 +449,8 @@ public class Guest  {
 			prefArtistHash.put(prefArtistVector.get(j).getName(),prefArtistVector.get(j));
 		}
 		
-		if (SmartPartySimulation.usePredictedRatingsForSatisfaction){
-			predictedRatings = profile.predictedRatings;
+		if (SmartPartySimulation.usePrecalculatedPredictionsForSatisfaction){
+			predictedRatings = profile.precalculatedPredictions;
 		}
 		
 		/*
@@ -557,9 +556,7 @@ public class Guest  {
 				lastHitType = SONG;
 			}
 			else if (rce.getSource() == SimRatedContent.PARTYCF){
-				cfsonghits++;	// this rating came from doing collaborative filtering on the guests present.
-				lastHitType = CFSONG;
-				
+
 				// the rating computed based on the guests at the party is a feasible guess to vote based on.
 				// however, now that we've heard the song, we can have a more accurate guess at satisfaction
 				// so, we change the rating to the rating computed by running the collaborative filtering
@@ -570,12 +567,17 @@ public class Guest  {
 				
 				if (largeCFRating != null){
 					rce.setRating(largeCFRating);
+					cfsonghits++;	// this rating came from doing collaborative filtering on all Last.FM profiles
+					lastHitType = CFSONG;
 				
 					if (prefHash.get(rce.getName()).rating != largeCFRating)
 						System.out.println("PREFHASH AND PREFVECTOR NOT SAME RATINGS: " + largeCFRating + " and " + prefHash.get(rce.getName()).rating);
 				} else{
 					System.out.println("Song was PARTYCF source but doesnt exist in predictedRatings");
-					// there was no entry in predictedratings. suggests that it got dropped by Guest.cleanPrefs. just use this rating.
+					partycfsonghits++;	// this rating came from runnung collaborative filtering on the guests present at the party.
+					lastHitType = PARTYCF;
+					// there was no entry in predictedratings. the cause is that neighborhoods and rating constraints are different.
+					// we use the rating computed from party members then
 				}
 			}
 			rating = rce.getRating();
@@ -1380,7 +1382,8 @@ public class Guest  {
 	
 	/**
 	 * 
-	 * @return number of songs we heard that we had a predicted rating for.
+	 * @return number of songs we heard that whose rating came from
+	 *			running {@link CollaborativeFilter}ing on all Last.FM profiles..
 	 */
 	public int getCFSongHits() { return cfsonghits; }
 	
@@ -1389,6 +1392,13 @@ public class Guest  {
 	 * @return number of songs that we had no rating for.
 	 */
 	public int getSongMisses() { return songmisses; }
+	
+	/**
+	 * 
+	 * @return number of songs we heard that the rating came from running 
+	 * 			{@link CollaborativeFilter}ing on the party guests.
+	 */
+	public int getPartyCFSongHits() { return partycfsonghits; }
 }
 
 

@@ -1,8 +1,16 @@
 package panoply.apps.smartparty.simulation;
 
+import java.io.BufferedReader;
 import java.io.BufferedWriter;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.FileWriter;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.math.BigDecimal;
+import java.math.MathContext;
+import java.util.ArrayList;
 import java.util.Hashtable;
 import java.util.Random;
 import java.util.Vector;
@@ -38,8 +46,8 @@ public class SmartPartySimulation implements Runnable {
 	 * The number of iterations to run using these settings. 
 	 * Each iteration will have a random group of guests with a random subset of their available media. 
 	 */
-	static Integer ITERATIONS = 150;	//original value for simulating.
-	//static Integer ITERATIONS = 15;	//temporary for testing after modifications.
+	//static Integer ITERATIONS = 150;	//original value for simulating.
+	static Integer ITERATIONS = 150;	//temporary for testing after modifications.
 	static double DYNINCR = 0.05;
 	static double DIBEGIN = 0.0;
 	static double MAXDI = 0.05;
@@ -331,16 +339,16 @@ public class SmartPartySimulation implements Runnable {
 	 * Use collaborative filtering to predict ratings for voting purposes using guests present at the current party iteration.
 	 * @see CollaborativeFilter
 	 */
-	static boolean usePartyPredictedRatingsForVoting = true;
+	static boolean usePartyPredictionsForVoting = false;
 	
 	/**
 	 * Load precalculated predicted ratings for each guest, determined 
 	 * by running a collaborative filtering algorithm on a large database of Last.FM profiles we have available. 
 	 * These ratings are used when a song is heard but no rating is known for it. The idea is that
-	 * a guest could enjoy a song they have never heard before. Not to be confused with {@link #usePartyPredictedRatingsForVoting}
+	 * a guest could enjoy a song they have never heard before. Not to be confused with {@link #usePartyPredictionsForVoting}
 	 * which calculates predicted ratings only using guests present at the party.
 	 */
-	static boolean usePredictedRatingsForSatisfaction = false ; // use predicted ratings for a user if present.
+	static boolean usePrecalculatedPredictionsForSatisfaction = false ; // use predicted ratings for a user if present.
 	
 	// begin settings for dj party modes (RANDOMDJ and VOTEDJ)
 	/**
@@ -420,6 +428,14 @@ public class SmartPartySimulation implements Runnable {
 	 */
 	static double ARTISTCHANCE = 0.01; // raw chance of having an artist in
 	// isolation of other effects
+	
+	/**
+	 * The name of the file containing the list of Last.FM users to use.
+	 */
+	public static String userDb = "users-top100p";
+	
+	
+	
 	static Hashtable<Double, Vector<Double>> gActiveRates = new Hashtable<Double, Vector<Double>>();
 	int numGroups;
 	int occupiedGroupSlots = 0;
@@ -429,6 +445,28 @@ public class SmartPartySimulation implements Runnable {
 	String fileprefix;
 	Number num;
 	Random rng = null;
+	
+	/**
+	 * Number of iterations that have finished running.
+	 */
+	Integer iterationsComplete = 0;
+	
+	/**
+	 * Number of iterations currently running.
+	 */
+	Integer numIterationThreadsRunning = 0;
+	
+	/**
+	 * A lock to ensure that only one {@link PartyIteration} writes to
+	 * the various {@link Statistics} objects in this class at a time. 
+	 */
+	Object lock = new Object();
+	
+	/**
+	 * A table of all the songs played. Integer is always 1. 
+	 * We just want to see how many unique songs get played in a simulation.
+	 */
+	Hashtable<String, Integer> uniqueSongs = new Hashtable<String, Integer>();
 	
 	// vectors for storing results of simulation
 	Vector<Double>[] rresults;
@@ -468,21 +506,72 @@ public class SmartPartySimulation implements Runnable {
 	Vector<Double>[] songhitsmed;
 	Vector<Double>[] artisthitsmed;
 	Vector<Double>[] cfsonghitsmed;
+	Vector<Double>[] partycfsonghitsmed;
 	Vector<Double>[] songmissesmed;
 	
 	Vector<Double>[] songhitsqu;
 	Vector<Double>[] artisthitsqu;
 	Vector<Double>[] cfsonghitsqu;
+	Vector<Double>[] partycfsonghitsqu;
 	Vector<Double>[] songmissesqu;
 	
 	Vector<Double>[] songhitsqd;
 	Vector<Double>[] artisthitsqd;
 	Vector<Double>[] cfsonghitsqd;
+	Vector<Double>[] partycfsonghitsqd;
 	Vector<Double>[] songmissesqd;
 	
 	Vector<Double>[][] songhitsatperround;
 	Vector<Double>[][] artisthitsatperround;
 	Vector<Double>[][] cfsonghitsatperround;
+	Vector<Double>[][] partycfsonghitsatperround;
+	
+	Statistics powerStats = new Statistics();
+	Statistics ratingStats = new Statistics();
+	Statistics medRatingStats = new Statistics();
+	Statistics medIQURatingStats = new Statistics();
+	Statistics medIQDRatingStats = new Statistics();
+	
+	Statistics minRatingStats = new Statistics();
+	Statistics maxRatingStats = new Statistics();
+	Statistics sumRatingStats = new Statistics();
+	Statistics availabilityStats = new Statistics();
+	Statistics gcStats = new Statistics();
+	Statistics gcIQUStats = new Statistics();
+	Statistics gcIQDStats = new Statistics();
+	
+	Statistics gciStats = new Statistics();
+	Statistics gciIQUStats = new Statistics();
+	Statistics gciIQDStats = new Statistics();
+	
+	Statistics msgStats = new Statistics();
+	Statistics lmsgStats = new Statistics();
+	
+	Statistics roomchangeStats = new Statistics();
+	
+	Statistics songhitStats = new Statistics();
+	Statistics artisthitStats = new Statistics();
+	Statistics cfsonghitStats = new Statistics();
+	Statistics partycfsonghitStats = new Statistics();
+	Statistics songmissStats = new Statistics();
+	
+	Statistics songhitsatStats[] = new Statistics[PARTYLENGTH];
+	Statistics artisthitsatStats[] = new Statistics[PARTYLENGTH];
+	Statistics cfsonghitsatStats[] = new Statistics[PARTYLENGTH];
+	Statistics partycfsonghitsatStats[] = new Statistics[PARTYLENGTH];
+	
+	Statistics ratingPerRoundStats[] = new Statistics[PARTYLENGTH];
+	Statistics gcPerRoundStats[] = new Statistics[PARTYLENGTH];
+	Statistics roomChangePerRoundStats[] = new Statistics[PARTYLENGTH];
+	Statistics roomPopStats[] = new Statistics[NUMROOMS];
+	Statistics roomPopStDevStats[] = new Statistics[PARTYLENGTH];
+	Statistics vcsstats = new Statistics();
+
+	/**
+	 * List of Last.FM profiles loaded for use in the simulation.
+	 */
+	static ArrayList<GuestProfile> guestList;
+	static ArtificialGuestProfiles agp = null;
 	
 	public static final boolean USECLIENTFEEDBACK = true;
 
@@ -549,21 +638,25 @@ public class SmartPartySimulation implements Runnable {
 		songhitsmed = new Vector[(int) (1 / DYNINCR)];
 		artisthitsmed = new Vector[(int) (1 / DYNINCR)];
 		cfsonghitsmed = new Vector[(int) (1 / DYNINCR)];
+		partycfsonghitsmed = new Vector[(int) (1 / DYNINCR)];
 		songmissesmed = new Vector[(int) (1 / DYNINCR)];
 		
 		songhitsqu = new Vector[(int) (1 / DYNINCR)];
 		artisthitsqu = new Vector[(int) (1 / DYNINCR)];
 		cfsonghitsqu = new Vector[(int) (1 / DYNINCR)];
+		partycfsonghitsqu = new Vector[(int) (1 / DYNINCR)];
 		songmissesqu = new Vector[(int) (1 / DYNINCR)];
 		
 		songhitsqd = new Vector[(int) (1 / DYNINCR)];
 		artisthitsqd = new Vector[(int) (1 / DYNINCR)];
 		cfsonghitsqd = new Vector[(int) (1 / DYNINCR)];
+		partycfsonghitsqd = new Vector[(int) (1 / DYNINCR)];
 		songmissesqd = new Vector[(int) (1 / DYNINCR)];
 		
 		songhitsatperround = new Vector[(int) (1 / DYNINCR)][PARTYLENGTH];
 		artisthitsatperround = new Vector[(int) (1 / DYNINCR)][PARTYLENGTH];
 		cfsonghitsatperround = new Vector[(int) (1 / DYNINCR)][PARTYLENGTH];
+		partycfsonghitsatperround = new Vector[(int) (1 / DYNINCR)][PARTYLENGTH];
 		
 		// now the actual vectors are initialized
 		for (int i = 0; i < 1 / DYNINCR; i++) {
@@ -591,6 +684,7 @@ public class SmartPartySimulation implements Runnable {
 				songhitsatperround[i][round] = new Vector<Double>();
 				artisthitsatperround[i][round] = new Vector<Double>();
 				cfsonghitsatperround[i][round] = new Vector<Double>();
+				partycfsonghitsatperround[i][round] = new Vector<Double>();
 			}
 			
 			roomchangeresults[i] = new Vector<Double>();
@@ -610,22 +704,25 @@ public class SmartPartySimulation implements Runnable {
 			songhitsmed[i] = new Vector<Double>();
 			artisthitsmed[i] = new Vector<Double>();
 			cfsonghitsmed[i] = new Vector<Double>();
+			partycfsonghitsmed[i] = new Vector<Double>();
 			songmissesmed[i] = new Vector<Double>();
 			
 			songhitsqu[i] = new Vector<Double>();
 			artisthitsqu[i] = new Vector<Double>();
 			cfsonghitsqu[i] = new Vector<Double>();
+			partycfsonghitsqu[i] = new Vector<Double>();
 			songmissesqu[i] = new Vector<Double>();
 			
 			songhitsqd[i] = new Vector<Double>();
 			artisthitsqd[i] = new Vector<Double>();
 			cfsonghitsqd[i] = new Vector<Double>();
+			partycfsonghitsqd[i] = new Vector<Double>();
 			songmissesqd[i] = new Vector<Double>();
 			
 		}
 	}
 
-	public boolean initialize() {
+	public boolean initialize(int iteration) {
 		pool = new MediaPool();
 		//rng.setSeed(System.currentTimeMillis());
 		if(rng == null) {
@@ -647,7 +744,7 @@ public class SmartPartySimulation implements Runnable {
 			
 		
 		try {
-			guests = new GuestPool(NUMGUESTS, pool);
+			guests = new GuestPool(NUMGUESTS, pool, iteration);
 			// System.out.println("Song Overlap: " +
 			// guests.calculateSongOverlap());
 			// System.out.println("Artist Overlap: " +
@@ -662,231 +759,112 @@ public class SmartPartySimulation implements Runnable {
 	}
 
 	public void run() {
-		Statistics vcsstats = new Statistics();
+		
 		for (int numGuests = MINGUESTS; numGuests <= MAXGUESTS; numGuests += GUESTINCR) {
 			System.err.print("Rooms=" + NUMROOMS + " Guests=" + numGuests + " ");
 			for (int dyn = (int) (DIBEGIN / DYNINCR); dyn < MAXDI / DYNINCR; dyn++) {
 				NUMGUESTS = numGuests;
 				DYNAMISM = dyn * DYNINCR;
-				Statistics powerStats = new Statistics();
-				Statistics ratingStats = new Statistics();
-				Statistics medRatingStats = new Statistics();
-				Statistics medIQURatingStats = new Statistics();
-				Statistics medIQDRatingStats = new Statistics();
 				
-				Statistics minRatingStats = new Statistics();
-				Statistics maxRatingStats = new Statistics();
-				Statistics sumRatingStats = new Statistics();
-				Statistics availabilityStats = new Statistics();
-				Statistics gcStats = new Statistics();
-				Statistics gcIQUStats = new Statistics();
-				Statistics gcIQDStats = new Statistics();
-				
-				Statistics gciStats = new Statistics();
-				Statistics gciIQUStats = new Statistics();
-				Statistics gciIQDStats = new Statistics();
-				
-				Statistics msgStats = new Statistics();
-				Statistics lmsgStats = new Statistics();
-				
-				Statistics roomchangeStats = new Statistics();
-				
-				Statistics songhitStats = new Statistics();
-				Statistics artisthitStats = new Statistics();
-				Statistics cfsonghitStats = new Statistics();
-				Statistics songmissStats = new Statistics();
-				
-				Statistics songhitsatStats[] = new Statistics[PARTYLENGTH];
-				Statistics artisthitsatStats[] = new Statistics[PARTYLENGTH];
-				Statistics cfsonghitsatStats[] = new Statistics[PARTYLENGTH];
+				// if number of rooms has changed at cmd line, arrays dependent on NUMROOMS must be reinitialized to proper size
+				if (roompopresults[0].length != NUMROOMS){
+					// NUMROOMS passed on command line was different from when smartpartysimulation was created
+					// updating
+					roompopresults = new Vector[(int) (1 / DYNINCR)][NUMROOMS];
+					roomPopStats = new Statistics[NUMROOMS];
+					for (int i = 0; i < 1 / DYNINCR; i++)
+						for (int room = 0; room < NUMROOMS; room++)
+							roompopresults[i][room] = new Vector<Double>();
+				}
+
 				
 				for (int i = 0; i < PARTYLENGTH; i++){
 					songhitsatStats[i] = new Statistics();
 					artisthitsatStats[i] = new Statistics();
 					cfsonghitsatStats[i] = new Statistics();
+					partycfsonghitsatStats[i] = new Statistics();
 				}
 				
 				// find the mean satisfaction for each round i in all party iterations.
 				// example: we want the average satisfaction for round 1 in every party, round 2 in every party, etc.
-				Statistics ratingPerRoundStats[] = new Statistics[PARTYLENGTH];
+				
 				for (int i = 0; i < PARTYLENGTH; i++)
 					ratingPerRoundStats[i]= new Statistics();
 				
 				// find the mean satisfaction for each round i in all party iterations.				
-				Statistics gcPerRoundStats[] = new Statistics[PARTYLENGTH];
+				
 				for (int i = 0; i < PARTYLENGTH; i++)
 					gcPerRoundStats[i] = new Statistics();
 				
 				// find the mean room changes for each round i in all party iterations.
 				// used to find out if party "stabilizes" and if so, after how many rounds.
-				Statistics roomChangePerRoundStats[] = new Statistics[PARTYLENGTH];
+				
 				for (int i = 0; i < PARTYLENGTH; i++)
 					roomChangePerRoundStats[i] = new Statistics();
 				
 				// track stats on populations of each room.
-				Statistics roomPopStats[] = new Statistics[NUMROOMS];
+				
 				for (int room = 0; room < NUMROOMS; room++)
 					roomPopStats[room] = new Statistics();
 				
-				Statistics roomPopStDevStats[] = new Statistics[PARTYLENGTH];
+				
 				for (int i = 0; i < PARTYLENGTH; i++)
 					roomPopStDevStats[i] = new Statistics();
+				System.out.print("Loading guest profiles...");
+				loadGuests();
+				System.out.print("done!\n");
 				
-				System.err.print(DYNAMISM + ":");
+				System.err.println(DYNAMISM + ":");
 				Date startDate = new Date();
 				
-				for (int j = 0; j < ITERATIONS; j++) {
-					System.err.print("Iter: " + j + "\n");
-					
-					// estimate remaining time left in simulation
-					if (j > 0){
-						Date currentDate = new Date();
-						
-						long msecsElapsed = currentDate.getTime() - startDate.getTime();
-						long msecsPerIteration = msecsElapsed / j;
-						int iterationsLeft = ITERATIONS - j;
-						long msecsRemaining = iterationsLeft * msecsPerIteration;
-						
-						long secsRemaining = msecsRemaining / 1000;
-						long secs = secsRemaining % 60;
-						long minsRemaining = secsRemaining / 60;
-						long mins = minsRemaining % 60;
-						long hrs = minsRemaining / 60;
-						
-						System.err.println("Time remaining: " + hrs + "hours, " + mins + " minutes, " + secs + " seconds");
-					}
-					
-					while (!initialize()) {
-						// System.out.println("initialization failed ");
-					}
-					// regenerate guests if necessary
-					guests.regenerate();
-					for (int i = 0; i < NUMGUESTS; i++)
-						System.out.println("MaxRating for guest "
-								+ i
-								+ " is "
-								+ guests.guests[i].prefVector.elementAt(0).getRating());
-					// System.out.println(NUMGUESTS + ","+DYNAMISM+","+j);
-					for (int i = 0; i < PARTYLENGTH; i++) {
-						boolean playedSong = false;
-						
-						if (i == 0)
-							guests.runOneIter(false);	// guests dont move in first round.
-						else
-							guests.runOneIter(true);
-						// update preferences, dynamics
-						// select proxies
-						// voting should be handled here?
-						// guests move around.
-						
-						// song is selected and played.
-						while (!playedSong) {
-							Vector<MediaMetaData> songs = guests.pickSong();
-							// System.err.print("/");
-							// if(guests.isMediaAvailable(song)) {
-							for (int ithRoom = 0; ithRoom < NUMROOMS; ithRoom++)
-								System.out.println("Playing song " + songs.elementAt(ithRoom) + " in room " + ithRoom);
-							// Media available
-							guests.playSong(songs);
-							
-							// print instantaneous fairness for this round
-							System.out.println("GC: "  + guests.getInstantRatingGC());
-							
-							// gather statistics on instantaneous fairness over entire party
-							gciStats.add(guests.getInstantRatingGC());
-							
-							guests.printRoomPopulations();
-							guests.printInstantRatingGCPerRoom();
-							playedSong = true;
-							// System.err.println("\\");
-							/*
-							 * } else { System.out.println("Skipping song " +
-							 * song); //Media unavailable guests.skipSong(song);
-							 *  }
-							 */
-						}
-						
-						// track round by round data for satisfaction, fairness, room changes.
-						ratingPerRoundStats[i].add(guests.getLastRoundMeanRating());
-						gcPerRoundStats[i].add(guests.getInstantRatingGC());
-						roomChangePerRoundStats[i].add(guests.getLastRoundRoomChangesPerGuest());
-						roomPopStDevStats[i].add(guests.getRoomPopulationStDev());
-						
-						songhitsatStats[i].add(guests.getLastRoundHitTypeRatings(Guest.SONG));
-						artisthitsatStats[i].add(guests.getLastRoundHitTypeRatings(Guest.ARTIST));						
-						cfsonghitsatStats[i].add(guests.getLastRoundHitTypeRatings(Guest.CFSONG));
-
-						/*GiniCoefficient gc = new GiniCoefficient();
-						for (int i = 0; i < numGuests; i++) {
-							// System.out.println("Guest " + i + " total sat: "
-							// + guests.getRatingInfo(i));
-							gc.add(guests.getRatingInfo(i));
-						}
-						gcStats.add(gc.getCoef());
-						*/
-					} 
-					
-					// gather end of iteration statistics.
-					try {
-						powerStats.add(guests.getPowerInfo().average());
-						Statistics guestRating = guests.getRatingInfo();
-						ratingStats.add(guestRating.average());
-						// System.err.println(guestRating.median());
-						// guestRating.dumpSamples();
-						medRatingStats.add(guestRating.getData());
-						//medIQURatingStats.add(guestRating.seventyFifthQuartile());
-						//medIQDRatingStats.add(guestRating.twentyFifthQuartile());
-						minRatingStats.add(guestRating.min());
-						maxRatingStats.add(guestRating.max());
-						sumRatingStats.add(guestRating.sum());
-						availabilityStats.add(guests.getAvailabilityInfo().average()
-								/ guests.songCount);
-						// System.out.println(numGuests
-						// +","+dyn*DYNINCR+","+j+","+guests.getRatingInfo().average());
-						msgStats.add(guests.getMaxMessageCount());
-						lmsgStats.add(guests.getLocMessageCount());
-						
-						int roomChangeSum = 0;
-						for (int i = 0; i < NUMGUESTS; i++)
-							roomChangeSum += guests.guests[i].numRoomChanges;
-						roomchangeStats.add(roomChangeSum / NUMGUESTS);
-						
-						// Record the GiniCoefficient
-						GiniCoefficient gc = new GiniCoefficient();
-						for (int i = 0; i < numGuests; i++) {
-							// System.out.println("Guest " + i + " total sat: "
-							// + guests.getRatingInfo(i));
-							gc.add(guests.getRatingInfo(i));
-						}
-						gcStats.add(gc.getCoef());
-						
-						for (int room = 0; room < NUMROOMS; room++){
-							roomPopStats[room].add(guests.roomPopStats[room].average());
-						}
-						
-						songhitStats.add(guests.getSongHits());
-						artisthitStats.add(guests.getSongHits());
-						cfsonghitStats.add(guests.getCFSongHits());
-						songmissStats.add(guests.getSongMisses());
-						
-						vcsstats.add(guests.vcs.size());
-						System.out.println("This GC: " + gc.getCoef()
-								+ ", rating: " + guestRating.average()
-								+ ", # of VCS  " + guests.vcs.size()
-								+ ", # of lmsgs: " + guests.getLocMessageCount());
-						System.out.println("Average GC: " + gcStats.average()
-								+ ", avg rating: " + ratingStats.average()
-								+ ", # of VCS  " + vcsstats.average()
-								+ ", median # of lmsgs: " + lmsgStats.median());
-						System.out.println("GC (instant): " + gciStats.median());
-					} catch (StatisticsException se) {
-						se.printStackTrace();
-					}
-					// guests.printRatingInfo();
-					// guests.printPowerInfo();
-				}// end of single sim iteration
-				System.err.println();
+				// get the number of processors to determine how many threads to have running at once.
+				int numProcs = Runtime.getRuntime().availableProcessors();
+				int iterationsStarted = 0;
 				
+				// here the actual iteration running takes place.
+				synchronized (lock) {
+					
+					// start iterations while there are iterations left to run.
+					while (iterationsComplete < ITERATIONS){
+						
+						// if we have a free cpu and have iterations left to start, start one.
+						while(numIterationThreadsRunning < numProcs && iterationsStarted < ITERATIONS){
+							numIterationThreadsRunning++;
+							System.err.println("Starting iteration:" + iterationsStarted);
+							new Thread(new PartyIteration(iterationsStarted++, this)).start();
+						}
+						
+						// calculate progress, estimate remaining time left in simulation
+						BigDecimal percentComplete = new BigDecimal((iterationsComplete * 100.0 / ITERATIONS), new MathContext(3));
+						if (iterationsComplete >= numProcs){
+							Date currentDate = new Date();
+							
+							long msecsElapsed = currentDate.getTime() - startDate.getTime();
+							long msecsPerIteration = msecsElapsed / iterationsComplete;
+							int iterationsLeft = ITERATIONS - iterationsComplete;
+							long msecsRemaining = iterationsLeft * msecsPerIteration;
+							
+							long secsRemaining = msecsRemaining / 1000;
+							long secs = secsRemaining % 60;
+							long minsRemaining = secsRemaining / 60;
+							long mins = minsRemaining % 60;
+							long hrs = minsRemaining / 60;
+							
+							System.err.println(percentComplete + "% complete. Time remaining: " + hrs + "hours, " + mins + " minutes, " + secs + " seconds");
+						} else
+							System.err.println(percentComplete + "% complete.");
+					
+						// wait for an iteration to finish.
+						try {
+							lock.wait();
+						} catch (InterruptedException e) {
+							e.printStackTrace();
+						}
+					}
+				}
+				
+				System.err.println();
+			
 				//output elapsed time for this simulation
 				Date currentDate = new Date();
 				
@@ -900,6 +878,8 @@ public class SmartPartySimulation implements Runnable {
 				
 				System.err.println("Total time elapsed: " + hrs + "hours, " + mins + " minutes, " + secs + " seconds");
 				
+				System.err.println("Number of unique songs played: " + uniqueSongs.size());
+				
 				/*
 				 * record statistics for this dynamism increment
 				 */
@@ -912,8 +892,7 @@ public class SmartPartySimulation implements Runnable {
 					rxresults[dyn].add(maxRatingStats.average());
 					rnresults[dyn].add(minRatingStats.average());
 					rsresults[dyn].add(sumRatingStats.average());
-					aresults[dyn].add(availabilityStats.average()
-							/ guests.songCount);
+					//aresults[dyn].add(availabilityStats.average() / guests.songCount);
 					presults[dyn].add(powerStats.average());
 					gcresults[dyn].add(gcStats.median());
 					gciquresults[dyn].add(gcStats.seventyFifthQuartile());
@@ -931,8 +910,16 @@ public class SmartPartySimulation implements Runnable {
 						double gcPerRoundMedian = gcPerRoundStats[round].median();
 						double roomPopStDevMedian = roomPopStDevStats[round].median();
 						double songhitsatmedian = songhitsatStats[round].median();
-						double artisthitsatmedian = artisthitsatStats[round].median();
-						double cfsonghitsatmedian = cfsonghitsatStats[round].median();
+						double artisthitsatmedian = 0;
+						if (artisthitsatStats[round].samples() > 0)
+							artisthitsatmedian = artisthitsatStats[round].median();
+						double cfsonghitsatmedian = 0;
+						if (cfsonghitsatStats[round].samples() > 0)
+							cfsonghitsatmedian = cfsonghitsatStats[round].median();
+						double partycfsonghitsatmedian = 0;
+						if (partycfsonghitsatStats[round].samples() > 0)
+							partycfsonghitsatmedian = partycfsonghitsatStats[round].median();
+						
 						roomchangeperroundresults[dyn][round].add(roomChangePerRoundMedian);
 						ratingperroundresults[dyn][round].add(ratingPerRoundMedian);
 						gcperroundresults[dyn][round].add(gcPerRoundMedian);
@@ -940,6 +927,7 @@ public class SmartPartySimulation implements Runnable {
 						songhitsatperround[dyn][round].add(songhitsatmedian);
 						artisthitsatperround[dyn][round].add(artisthitsatmedian);
 						cfsonghitsatperround[dyn][round].add(cfsonghitsatmedian);
+						partycfsonghitsatperround[dyn][round].add(partycfsonghitsatmedian);
 					}
 					
 					// for each room, gather room population results
@@ -963,6 +951,10 @@ public class SmartPartySimulation implements Runnable {
 					cfsonghitsmed[dyn].add(cfsonghitStats.median());
 					cfsonghitsqu[dyn].add(cfsonghitStats.seventyFifthQuartile());
 					cfsonghitsqd[dyn].add(cfsonghitStats.twentyFifthQuartile());
+					
+					partycfsonghitsmed[dyn].add(partycfsonghitStats.median());
+					partycfsonghitsqu[dyn].add(partycfsonghitStats.seventyFifthQuartile());
+					partycfsonghitsqd[dyn].add(partycfsonghitStats.twentyFifthQuartile());
 					
 					songmissesmed[dyn].add(songmissStats.median());
 					songmissesqu[dyn].add(songmissStats.seventyFifthQuartile());
@@ -1022,9 +1014,9 @@ public class SmartPartySimulation implements Runnable {
 				lmsgw.write(i * DYNINCR + " ");
 				roomw.write(i * DYNINCR + " ");
 				roomcw.write(i * DYNINCR + " ");
-				for (int c = 0; c < aresults[i].size(); c++) {
+				for (int c = 0; c < rresults[i].size(); c++) {
 					
-					aw.write(aresults[i].elementAt(c) + " ");
+					//aw.write(aresults[i].elementAt(c) + " ");
 					rw.write(rresults[i].elementAt(c) + " "
 							+ rresultssd[i].elementAt(c));
 					rxw.write(rxresults[i].elementAt(c) / PARTYLENGTH + " ");
@@ -1056,7 +1048,8 @@ public class SmartPartySimulation implements Runnable {
 						ratingprw.write(ratingperroundresults[i][round].elementAt(c).toString() + ','
 								+ songhitsatperround[i][round].elementAt(c).toString() + ','
 								+ artisthitsatperround[i][round].elementAt(c).toString() + ','
-								+ cfsonghitsatperround[i][round].elementAt(c).toString() + '\n');
+								+ cfsonghitsatperround[i][round].elementAt(c).toString() + ','
+								+ partycfsonghitsatperround[i][round].elementAt(c).toString() + '\n');
 						
 						gcprw.write(gcperroundresults[i][round].elementAt(c).toString() + '\n');
 						rsdw.write(roomsdresults[i][round].elementAt(c).toString() + '\n');
@@ -1134,15 +1127,21 @@ public class SmartPartySimulation implements Runnable {
 					else if (MOBILITYMODEL == THRESHOLDRANDOMPOPWEIGHTED) mobilityModelType = "THRESHOLDRANDOMPOPWEIGHTED";
 					else if (MOBILITYMODEL == VCBASED) mobilityModelType = "VCBASED";
 					
-					String cfPredictionStatus = "";
-					if (usePredictedRatingsForSatisfaction)
-						cfPredictionStatus = "on";
+					String precalcCFPredictions = "";
+					if (usePrecalculatedPredictionsForSatisfaction)
+						precalcCFPredictions = "on";
 					else
-						cfPredictionStatus = "off";
+						precalcCFPredictions = "off";
+					
+					String partyCFPredictions = "";
+					if (usePartyPredictionsForVoting)
+						partyCFPredictions = "on";
+					else
+						partyCFPredictions = "off";
 					
 					// write out header defining fields in summary
 					sumw.write("# Format for summary is as follows:\n" +
-							"Prefix,Iterations,Guests,Rooms,Selection,Mobility Model,Threshold,HistoryLength,Avg Sat,Avg Sat StDev,Sat Median,Sat 75th,Sat 25th,GC,GC 75th,GC 25th,GCI,GCI 75th,GCI 25th,Room Changes/Guest,RC/G 75th,RC/G 25th,Avg Room Pop,CF Song Prediction\n");
+							"Prefix,Iterations,Guests,Rooms,Selection,Mobility Model,Threshold,HistoryLength,Avg Sat,Avg Sat StDev,Sat Median,Sat 75th,Sat 25th,GC,GC 75th,GC 25th,GCI,GCI 75th,GCI 25th,Room Changes/Guest,RC/G 75th,RC/G 25th,Avg Room Pop,Last.FM CF Predictions,Party CF Predictions\n");
 					
 					// write out summary information.
 					sumw.write(fileprefix);
@@ -1170,14 +1169,15 @@ public class SmartPartySimulation implements Runnable {
 							+ roomchangeuresults[i].elementAt(c) + ','
 							+ roomchangedresults[i].elementAt(c) + ','
 							+ roomPopSum / NUMROOMS + ','
-							+ cfPredictionStatus);
+							+ precalcCFPredictions + ','
+							+ partyCFPredictions);
 					
 					// end summary writing
 					
 					// use the summary data again in the long summary
 					// the long summary contains round by round information as well
 					lsumw.write("# Format for summary is as follows:\n" +
-					"Prefix,Iterations,Guests,Rooms,Selection,Mobility Model,Threshold,HistoryLength,Avg Sat,Avg Sat StDev,Sat Median,Sat 75th,Sat 25th,GC,GC 75th,GC 25th,GCI,GCI 75th,GCI 25th,Room Changes/Guest,RC/G 75th,RC/G 25th,Avg Room Pop,CF Song Prediction\n");
+					"Prefix,Iterations,Guests,Rooms,Selection,Mobility Model,Threshold,HistoryLength,Avg Sat,Avg Sat StDev,Sat Median,Sat 75th,Sat 25th,GC,GC 75th,GC 25th,GCI,GCI 75th,GCI 25th,Room Changes/Guest,RC/G 75th,RC/G 25th,Avg Room Pop,Last.FM CF Predictions,Party CF Predictions\n");
 					lsumw.write(fileprefix);
 					lsumw.write(',');
 					lsumw.write(ITERATIONS.toString());
@@ -1203,7 +1203,8 @@ public class SmartPartySimulation implements Runnable {
 							+ roomchangeuresults[i].elementAt(c) + ','
 							+ roomchangedresults[i].elementAt(c) + ','
 							+ roomPopSum / NUMROOMS + ','
-							+ cfPredictionStatus);
+							+ precalcCFPredictions + ','
+							+ partyCFPredictions);
 					lsumw.write("\n\n");
 					
 					lsumw.write("Round,Rating,GC,RoomChanges/Guest,RoomPop StDev,,,,Median,25th Q,75th\n");
@@ -1230,6 +1231,11 @@ public class SmartPartySimulation implements Runnable {
 									+ cfsonghitsqd[i].elementAt(c).toString() + ","
 									+ cfsonghitsqu[i].elementAt(c).toString());
 						} else if (round == 3){
+							lsumw.write(",,,PartyCFSongHits/user," 
+									+ partycfsonghitsmed[i].elementAt(c).toString() + "," 
+									+ partycfsonghitsqd[i].elementAt(c).toString() + ","
+									+ partycfsonghitsqu[i].elementAt(c).toString());
+						} else if (round == 4){
 							lsumw.write(",,,SongMisses/user," 
 									+ songmissesmed[i].elementAt(c).toString() + "," 
 									+ songmissesqd[i].elementAt(c).toString() + ","
@@ -1238,7 +1244,7 @@ public class SmartPartySimulation implements Runnable {
 						
 						lsumw.write('\n');
 					}
-					
+					lsumw.write("Number of Unique Songs," + uniqueSongs.size() + "\n");
 				}
 				aw.write("\n");
 				rw.write("\n");
@@ -1283,6 +1289,47 @@ public class SmartPartySimulation implements Runnable {
 			lsumw.close();
 		} catch (Exception e) {
 			e.printStackTrace();
+		}
+	}
+	
+	void loadGuests() {
+
+		int entriesInDb = 0;
+		
+		if(SmartPartySimulation.USEGUESTDB) {
+			if(guestList!=null) {
+				for(GuestProfile gp : guestList) {
+					gp.inuse = false;
+				}
+				return;
+			}
+			FileInputStream fis = null;
+			try {
+				fis = new FileInputStream(userDb);
+			} catch (FileNotFoundException fnfe) { 
+				fnfe.printStackTrace();
+				System.out.println("Error: could not find the necessary file " + userDb + " in working directory.");
+				System.exit(1);
+			}
+			BufferedReader br = new BufferedReader(new InputStreamReader(fis));
+			guestList = new ArrayList<GuestProfile>();
+
+			try {
+				while(br.ready()) {
+					String user = br.readLine().trim();
+					// System.out.print("\nProcessing " + user);
+					GuestProfile gn = new GuestProfile(user, true);
+					if(gn.sortedContentVec.size()>0) {
+						guestList.add(gn);
+						entriesInDb++;
+					}
+				}
+			} catch (IOException ie) { ie.printStackTrace(); }
+		} else {
+			agp = new ArtificialGuestProfiles();
+			guestList = agp.getGuests();
+			entriesInDb=guestList.size();
+			agp.printOverlap();
 		}
 	}
 
@@ -1425,6 +1472,13 @@ public class SmartPartySimulation implements Runnable {
 		if (args.length > 4) {
 			SmartPartySimulation.MOBILITYMODEL = Integer.parseInt(args[4]);
 		}
+		if (args.length > 5){
+			SmartPartySimulation.usePrecalculatedPredictionsForSatisfaction = args[5].equals("true"); 
+		}
+		if (args.length > 6){
+			SmartPartySimulation.usePartyPredictionsForVoting = args[6].equals("true");
+		}
+		/*
 		if (args.length > 5) {
 			SmartPartySimulation.ATTRACTTHRESHOLD = Double.parseDouble(args[5]);
 		}
@@ -1435,7 +1489,7 @@ public class SmartPartySimulation implements Runnable {
 		if (args.length > 8) {
 			SmartPartySimulation.PREFERENCESHAPE = Integer.parseInt(args[8]);
 		}
-
+		 */
 		new Thread(sps).start();
 	}
 }

@@ -435,7 +435,7 @@ public class CollaborativeFilter {
 		Hashtable<String, Hashtable<String,Double>> r = new Hashtable<String, Hashtable<String,Double>>();
 		
 		for (GuestProfile gp : predictGuestList){
-			r.put(gp.name, gp.partyCFRatings);
+			r.put(gp.name, gp.partyPredictions);
 		}
 		
 		return r;
@@ -502,14 +502,14 @@ public class CollaborativeFilter {
 	 */
 	void writePredictedRatings(){
 		for (GuestProfile gp : predictGuestList){
-			if (gp.partyCFRatings.size() == 0){
+			if (gp.partyPredictions.size() == 0){
 				System.out.println("Guest " + gp.name + " has no predictions.");
 				continue;
 			}
 			try{
 				FileWriter f = new FileWriter(lastfmdir + gp.name + ".predicted-ratings");
-				for (String song : gp.partyCFRatings.keySet()){
-					f.write(song + "^" + gp.partyCFRatings.get(song) + "\n");
+				for (String song : gp.partyPredictions.keySet()){
+					f.write(song + "^" + gp.partyPredictions.get(song) + "\n");
 				}
 				f.close();
 			}

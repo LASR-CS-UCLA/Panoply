@@ -44,7 +44,7 @@ public class GuestPool implements Runnable {
 	/**
 	 * The random number generator for this party.
 	 */
-	static Random rng = null;
+	Random rng = null;
 	int currRound = 0;
 	int maxRounds = 0;
 	//static String userDb = "users-top30p";
@@ -64,17 +64,17 @@ public class GuestPool implements Runnable {
 	/**
 	 * The list of all {@link GuestProfile}s created from Last.FM data. 
 	 */
-	static ArrayList<GuestProfile> guestList = null;
-	static int entriesInDb = 0;
+	ArrayList<GuestProfile> guestList = null;
+	int entriesInDb = 0;
 	int locMessageCount = 0;
 	ArtificialGuestProfiles agp = null;
 	Vector<Double> satisfaction = new Vector<Double>();
-	static int iter = 0;
+	int iter = 0;
 	
 	/**
 	 * The index of the next guest to select a song in each room. Indexes point to {@link Guest}s in {@link #guests}.
 	 */
-	static int[] rrNextGuest = new int[SmartPartySimulation.NUMROOMS];
+	int[] rrNextGuest = new int[SmartPartySimulation.NUMROOMS];
 	
 	/**
 	 * A history of the population of each room for this iteration of the party.
@@ -99,9 +99,10 @@ public class GuestPool implements Runnable {
 	 */
 	int[] roomDjNumRounds = new int[SmartPartySimulation.NUMROOMS];
 	
-	public GuestPool(int numGuests,MediaPool mpool) throws GuestException {
+	public GuestPool(int numGuests,MediaPool mpool, int iteration) throws GuestException {
 		this.numGuests = numGuests;
 		this.pool = mpool;
+		this.iter = iteration;
 		
 		// initialize the VoteCoordinator vectors for each room.
 		for (int i = 0; i < SmartPartySimulation.NUMROOMS; i++)
@@ -117,7 +118,7 @@ public class GuestPool implements Runnable {
 		
 		
 		rng = new Random();
-		rng.setSeed(100+iter++);
+		rng.setSeed(100+iter);
 		
 		// initialize array storing guest ids of each room's dj to -1, shows we have no DJ yet.
 		for (int i = 0; i < roomDj.length; i++){
@@ -127,7 +128,14 @@ public class GuestPool implements Runnable {
 		maxRounds = (int) Math.ceil(1/SmartPartySimulation.DYNAMISM);
 		
 		// create Guest Profiles (from data, or artifical profiling)
-		loadGuests();
+		//loadGuests();
+		
+		guestList = new ArrayList<GuestProfile>();
+		
+		for (int i = 0; i < SmartPartySimulation.guestList.size(); i++){
+			guestList.add(new GuestProfile(SmartPartySimulation.guestList.get(i)));
+		}
+		
 		
 		/*
 		guests = new Guest[numGuests];
@@ -156,9 +164,9 @@ public class GuestPool implements Runnable {
 		
 		for(int i = 0; i<numGuests;i++) {
 			
-			int j = rng.nextInt(entriesInDb);
+			int j = rng.nextInt(guestList.size());
 			while(guestList.get(j).inuse) {
-				j = rng.nextInt(entriesInDb);
+				j = rng.nextInt(guestList.size());
 			}
 			GuestProfile p = guestList.get(j);
 			p.inuse = true;
@@ -204,7 +212,7 @@ public class GuestPool implements Runnable {
 			throw new GuestException();
 		}
 		
-		if (SmartPartySimulation.usePartyPredictedRatingsForVoting){
+		if (SmartPartySimulation.usePartyPredictionsForVoting){
 			CollaborativeFilter cf = new CollaborativeFilter(profilesUsed);
 			Hashtable<String, Hashtable<String,Double>> partyCFRatings = cf.getPartyCFRatings();
 		
@@ -2035,7 +2043,7 @@ public class GuestPool implements Runnable {
 			gp = null;
 			while(gp==null) {
 			try {
-				gp = new GuestPool(SmartPartySimulation.NUMGUESTS,pool);
+				gp = new GuestPool(SmartPartySimulation.NUMGUESTS,pool,0);
 				// System.out.println("Song Overlap: " +
 				// guests.calculateSongOverlap());
 				// System.out.println("Artist Overlap: " +
@@ -2095,7 +2103,7 @@ public class GuestPool implements Runnable {
 	}
 		
 	
-	static Statistics ol = new Statistics();
+	Statistics ol = new Statistics();
 	
 	void printOverlap() {
 		double totol = 0;
@@ -2112,14 +2120,14 @@ public class GuestPool implements Runnable {
 		
 	}
 
-	static Hashtable<Integer,Integer> buckets = new Hashtable<Integer,Integer>();
-	static Hashtable<Integer,Double> valBuckets = new Hashtable<Integer,Double>();
+	Hashtable<Integer,Integer> buckets = new Hashtable<Integer,Integer>();
+	Hashtable<Integer,Double> valBuckets = new Hashtable<Integer,Double>();
 	
 	//first key is overlap value
 	//second key is score bucket
 	//final value is number of entries in that score bucket
 	
-	static Hashtable<Integer,Hashtable<Integer,Double>> densityBuckets = new Hashtable<Integer,Hashtable<Integer,Double>>();
+	Hashtable<Integer,Hashtable<Integer,Double>> densityBuckets = new Hashtable<Integer,Hashtable<Integer,Double>>();
 	
 	void mediaFrequency() {
 		Hashtable<String,Integer> freqs = new Hashtable<String,Integer>();
@@ -2220,6 +2228,13 @@ public class GuestPool implements Runnable {
 		return cfsonghits;
 	}
 	
+	public int getTotalPartyCFSongHits(){
+		int partycfsonghits = 0;
+		for (Guest g : guests)
+			partycfsonghits += g.getPartyCFSongHits();
+		return partycfsonghits;
+	}
+	
 	public int getTotalSongMisses(){
 		int songmisses = 0;
 		for (Guest g : guests)
@@ -2246,6 +2261,13 @@ public class GuestPool implements Runnable {
 		for (Guest g : guests)
 			cfsonghits.add(Double.valueOf(g.getCFSongHits()));
 		return cfsonghits;
+	}
+	
+	public Vector<Double> getPartyCFSongHits(){
+		Vector<Double> partycfsonghits = new Vector<Double>();
+		for (Guest g : guests)
+			partycfsonghits.add(Double.valueOf(g.getPartyCFSongHits()));
+		return partycfsonghits;
 	}
 	
 	public Vector<Double> getSongMisses(){

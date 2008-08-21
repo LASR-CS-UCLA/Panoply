@@ -39,9 +39,9 @@ public class GuestProfile {
 	 * These ratings are generally more accurate, and only used to determine satisfaction after hearing
 	 * a song, but not used for voting and song selection. The idea is that if this guest heard a song that
 	 * they had no rating for, they may still get some satisfaction. These ratings are precalculated from a
-	 * large pool of guests. Not to be confused with {@link #partyCFRatings}.
+	 * large pool of guests. Not to be confused with {@link #partyPredictions}.
 	 */
-	Hashtable<String, Double> predictedRatings = new Hashtable<String,Double>();
+	Hashtable<String, Double> precalculatedPredictions = new Hashtable<String,Double>();
 	Vector<RatedContent> artistVec;
 	CollaborativeFilter myCf;
 	Hashtable<String,Double> titles;
@@ -71,9 +71,9 @@ public class GuestProfile {
 	 * Stores predicted ratings calculated from the pool of guests present at the party. These ratings are less
 	 * accurate, but feasibly could somehow be calculated during an actual Smart Party to aid in song selection. 
 	 * These ratings are used to select songs. Once a song is heard, this raitng may be overridden by a rating 
-	 * in {@link #predictedRatings}, which is more accurate but impossible to know before hearing the song.
+	 * in {@link #precalculatedPredictions}, which is more accurate but impossible to know before hearing the song.
 	 */
-	Hashtable<String,Double> partyCFRatings = new Hashtable<String, Double>();
+	Hashtable<String,Double> partyPredictions = new Hashtable<String, Double>();
 	
 	/**
 	 * Mean rating for all songs that this guest has rated.
@@ -93,11 +93,38 @@ public class GuestProfile {
 	 * Songs are placed into five buckets, and ratings for songs in bucket k are 2^k.
 	 */
 	public static int RATINGBASE = 2;
-	public static int fives = 0;
-	public static int fours = 0;
-	public static int threes = 0;
-	public static int twos = 0;
-	public static int ones = 0;
+	public int fives = 0;
+	public int fours = 0;
+	public int threes = 0;
+	public int twos = 0;
+	public int ones = 0;
+	
+	/**
+	 * Create a new GuestProfile from another GuestProfile. References to read only fields are shared. 
+	 * fields are recreated. 
+	 */
+	public GuestProfile(GuestProfile other){
+		this.artistPlaycounts = other.artistPlaycounts;
+		this.artistVec = other.artistVec;
+		this.contentVec = other.contentVec;
+		this.fives = other.fives;
+		this.inuse = false;
+		this.isPartyProfile = other.isPartyProfile;
+		this.myratings = other.myratings;
+		this.myratingMean = other.myratingMean;
+		this.name = other.name;
+		this.neighbors = new Hashtable<String, BigDecimal>();
+		this.ones = other.ones;
+		this.partyPredictions = new Hashtable<String, Double>();
+		this.pearsonCorrelationCoefficients = new Hashtable<String,BigDecimal>();
+		this.playcounts = other.playcounts;
+		this.precalculatedPredictions = other.precalculatedPredictions;
+		this.sortedArtistVec = other.sortedArtistVec;
+		this.sortedContentVec = other.sortedContentVec;
+		this.threes = other.threes;
+		this.twos = other.twos;
+	}
+	
 	/**
 	 * Create a new GuestProfile from Last.FM data.
 	 * @param guestName Name of the user to load preferences for.
@@ -244,7 +271,7 @@ public class GuestProfile {
 		}
 		myratingMean = CollaborativeFilter.mean(ratings); 
 		
-		if (SmartPartySimulation.usePredictedRatingsForSatisfaction && isPartyProfile){
+		if (SmartPartySimulation.usePrecalculatedPredictionsForSatisfaction && isPartyProfile){
 			try {
 				fis = new FileInputStream(guestName+".predicted-ratings");
 			} catch (FileNotFoundException fnfe ){
@@ -272,7 +299,7 @@ public class GuestProfile {
 
 					Double rating = Double.valueOf(ratingstring);
 
-					predictedRatings.put(artist+"^"+title, rating);
+					precalculatedPredictions.put(artist+"^"+title, rating);
 				}
 			} catch (IOException ioe) { ioe.printStackTrace(); }
 		}
@@ -469,24 +496,27 @@ public class GuestProfile {
 		
 		/**
 		 * using the neighborhood computed by {@link #findBestNeighbors(int)} and stored in {@link #neighbors},
-		 * compute predicted ratings for songs. Store these song titles and ratings in {@link #partyCFRatings}.
+		 * compute predicted ratings for songs. Store these song titles and ratings in {@link #partyPredictions}.
 		 */
 		void fillInPredictedRatings(){
+			//System.err.println("Guest " + name + " has " + neighbors.size() + " neighbors.");
 			for (String user : neighbors.keySet()){
 				if (myCf == null)
 					System.out.println("GuestProfile.fillInPredictedRatings: myCf is null");
 				GuestProfile gp = myCf.getProfile(user);
 				
+				//System.err.println("Neighbor " + gp.name + " has " + gp.myratings.size() + " ratings.");
+				
 				for(String song: gp.myratings.keySet()){
 					if (myratings.containsKey(song)) continue;
-					if (partyCFRatings.containsKey(song)) continue;
+					if (partyPredictions.containsKey(song)) continue;
 					
 					Double prediction = getPrediction(song);
 					
 					//System.out.println(prediction + " ^ " + song);
 					
 					if (prediction != null)
-						partyCFRatings.put(song, prediction);
+						partyPredictions.put(song, prediction);
 				}
 			}
 		}
@@ -520,8 +550,10 @@ public class GuestProfile {
 				denominator = denominator.add(wau);
 			}
 			
-			if (numhits < myCf.NEIGHBORHITSREQUIRED)
-				return null; //no neighbor has song.
+			if (numhits < myCf.NEIGHBORHITSREQUIRED){
+				//System.err.println("Too few neighbors have song: " + song);
+				return null; //too few neighbors have song.
+			}
 			
 			if (denominator.compareTo(BigDecimal.ZERO) == 0)
 				return null;
@@ -544,11 +576,11 @@ public class GuestProfile {
 
 		/**
 		 * clears certain fields so that collaborative filtering can be run using this profile in a different group of guests.
-		 * clears {@link #neighbors}, {@link #pearsonCorrelationCoefficients}, and {@link #partyCFRatings}.
+		 * clears {@link #neighbors}, {@link #pearsonCorrelationCoefficients}, and {@link #partyPredictions}.
 		 */
 		public void reInitializeCFFields(){
 			neighbors = new Hashtable<String, BigDecimal>();
 			pearsonCorrelationCoefficients = new Hashtable<String, BigDecimal>();
-			partyCFRatings = new Hashtable<String, Double>();
+			partyPredictions = new Hashtable<String, Double>();
 		}
 }
