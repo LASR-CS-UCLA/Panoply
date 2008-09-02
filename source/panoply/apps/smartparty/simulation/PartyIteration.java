@@ -106,7 +106,7 @@ public class PartyIteration implements Runnable {
 		return true;
 	}
 
-	@Override
+	
 	public void run() {
 		for (int i = 0; i < SmartPartySimulation.NUMGUESTS; i++)
 			System.out.println("MaxRating for guest "
