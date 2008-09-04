@@ -1239,6 +1239,18 @@ public class VoucherManager extends EventReceiver implements Runnable
                 tv.addElement("verifiable(V)");
                 tv.addElement(consequent);
                 tadd.addElement(tv);
+                consequent = "voucher(V,'" + spname + "')";
+                add.addElement(antecedent + " :- " + consequent);
+                tv = new Vector(3,0);
+                tv.addElement("'" + spname + "'");
+                tv.addElement("verifiable('" + spname + "',V)");
+                tv.addElement(consequent);
+                tadd.addElement(tv);
+                tv = new Vector(3,0);
+                tv.addElement("'" + spname + "'");
+                tv.addElement("verifiable(V)");
+                tv.addElement(consequent);
+                tadd.addElement(tv);
             }
         }
         String havecert = SpherePrefs.getProperty("HaveCertificates");
@@ -1277,6 +1289,18 @@ public class VoucherManager extends EventReceiver implements Runnable
                     tv.addElement("verifiable(V)");
                     tv.addElement(consequent);
                     tadd.addElement(tv);
+                    consequent = "voucher(V,'" + spname + "')";
+                    add.addElement(antecedent + " :- " + consequent);
+                    tv = new Vector(3,0);
+                    tv.addElement("'" + spname + "'");
+                    tv.addElement("verifiable('" + spname + "',V)");
+                    tv.addElement(consequent);
+                    tadd.addElement(tv);
+                    tv = new Vector(3,0);
+                    tv.addElement("'" + spname + "'");
+                    tv.addElement("verifiable(V)");
+                    tv.addElement(consequent);
+                    tadd.addElement(tv);
                 }
             }
         }
@@ -1294,6 +1318,18 @@ public class VoucherManager extends EventReceiver implements Runnable
             add.addElement(antecedent + " :- " + consequent);
             add.addElement("publicKey('" + keyname + "','" + lfile + "','.')");
             Vector tv = new Vector(3,0);
+            tv.addElement("'" + lsid + "'");
+            tv.addElement("verifiable('" + lsid + "',V)");
+            tv.addElement(consequent);
+            tadd.addElement(tv);
+            tv = new Vector(3,0);
+            tv.addElement("'" + lsid + "'");
+            tv.addElement("verifiable(V)");
+            tv.addElement(consequent);
+            tadd.addElement(tv);
+            consequent = "voucher(V,'" + lsid + "')";
+            add.addElement(antecedent + " :- " + consequent);
+            tv = new Vector(3,0);
             tv.addElement("'" + lsid + "'");
             tv.addElement("verifiable('" + lsid + "',V)");
             tv.addElement(consequent);
