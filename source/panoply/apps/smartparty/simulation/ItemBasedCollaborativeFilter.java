@@ -144,7 +144,7 @@ public class ItemBasedCollaborativeFilter {
 	
 	public ItemBasedCollaborativeFilter(NetflixUserProfileImporter nupi) throws FileNotFoundException{
 		
-		initNetflixStorage();
+		initNetflixStorage(nupi);
 	
 		/*
 		 * This precalculation process takes FOREVER (weeks). For this reason, progressfile.dat
@@ -609,7 +609,7 @@ public class ItemBasedCollaborativeFilter {
 	 * Ensure that files exist, and map all necessary files to memory.
 	 * @throws FileNotFoundException
 	 */
-	void initNetflixStorage() throws FileNotFoundException{
+	void initNetflixStorage(NetflixUserProfileImporter nupi) throws FileNotFoundException{
 		// ensure files exist.
 		if (!(new File(netflixDataDir + processedDataDir + "ratingsfile.dat")).exists() ||
 				!(new File(netflixDataDir + processedDataDir + "usersfile.dat")).exists() ||
@@ -618,18 +618,24 @@ public class ItemBasedCollaborativeFilter {
 			throw new FileNotFoundException();
 		
 		try {
-			FileChannel ratingch = new RandomAccessFile(netflixDataDir + processedDataDir + "ratingsfile.dat", "r").getChannel();
-			ratingsfile = ratingch.map(FileChannel.MapMode.READ_ONLY, 0, NUMRATINGS);
-			ratingch.close();
-			
-			FileChannel userch = new RandomAccessFile(netflixDataDir + processedDataDir + "usersfile.dat", "r").getChannel();
-			usersfile = userch.map(FileChannel.MapMode.READ_ONLY, 0, NUMRATINGS * 4).asIntBuffer();
-			userch.close();
-			
-			FileChannel moviech = new RandomAccessFile(netflixDataDir + processedDataDir + "moviesfile.dat", "r").getChannel();
-			moviesfile = moviech.map(FileChannel.MapMode.READ_ONLY, 0, NUMRATINGS * 2).asShortBuffer();
-			moviech.close();
-			
+			if (nupi == null) {
+				FileChannel ratingch = new RandomAccessFile(netflixDataDir + processedDataDir + "ratingsfile.dat", "r").getChannel();
+				ratingsfile = ratingch.map(FileChannel.MapMode.READ_ONLY, 0, NUMRATINGS);
+				ratingch.close();
+
+				FileChannel userch = new RandomAccessFile(netflixDataDir + processedDataDir + "usersfile.dat", "r").getChannel();
+				usersfile = userch.map(FileChannel.MapMode.READ_ONLY, 0, NUMRATINGS * 4).asIntBuffer();
+				userch.close();
+
+				FileChannel moviech = new RandomAccessFile(netflixDataDir + processedDataDir + "moviesfile.dat", "r").getChannel();
+				moviesfile = moviech.map(FileChannel.MapMode.READ_ONLY, 0, NUMRATINGS * 2).asShortBuffer();
+				moviech.close();
+			} else {
+				ratingsfile = nupi.ratingsfile;
+				usersfile = nupi.usersfile;
+				moviesfile = nupi.moviesfile;
+			}
+
 			FileChannel movieindexch = new RandomAccessFile(netflixDataDir + processedDataDir + "movieindexfile.dat", "r").getChannel();
 			movieindexfile = movieindexch.map(FileChannel.MapMode.READ_ONLY, 0, (NUMITEMS + 1) * 4).asIntBuffer();
 			movieindexch.close();
