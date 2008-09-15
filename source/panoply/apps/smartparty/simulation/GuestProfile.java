@@ -43,7 +43,7 @@ public class GuestProfile {
 	 */
 	Hashtable<String, Double> precalculatedPredictions = new Hashtable<String,Double>();
 	Vector<RatedContent> artistVec;
-	CollaborativeFilter myCf;
+	UserBasedCollaborativeFilter myCf;
 	Hashtable<String,Double> titles;
 	Hashtable<String,Double> playcounts = new Hashtable<String,Double>();
 	Hashtable<String,Double> artistPlaycounts = new Hashtable<String,Double>();
@@ -81,6 +81,14 @@ public class GuestProfile {
 	BigDecimal myratingMean;
 	
 	/**
+	 * Song to withhold from this profile and compute a prediction for.
+	 * Used to test the accuracy of the {@link UserBasedCollaborativeFilter} class.
+	 * @see UserBasedCollaborativeFilter#main(String[])
+	 * 
+	 */
+	String withholdSong = null;
+	
+	/**
 	 * The guest's user name. This name tells us where the user's preference data is located, since the filename will
 	 * be name.trackinfo-norm and predicted ratings will be in name.predicted-ratings.
 	 */
@@ -98,6 +106,21 @@ public class GuestProfile {
 	public int threes = 0;
 	public int twos = 0;
 	public int ones = 0;
+	
+	
+	/**
+	 * Constructor used when using netflix ratings.
+	 * @param customerId
+	 */
+	public GuestProfile(Integer customerId){
+		contentVec = new Vector<SimRatedContent>();
+		artistVec = new Vector<RatedContent>();
+		sortedContentVec = new SortedVector<SimRatedContent>();
+		sortedArtistVec = new SortedVector<RatedContent>();
+		titles = new Hashtable<String,Double>();
+		name = customerId.toString();
+	}
+	
 	
 	/**
 	 * Create a new GuestProfile from another GuestProfile. References to read only fields are shared. 
@@ -128,7 +151,7 @@ public class GuestProfile {
 	/**
 	 * Create a new GuestProfile from Last.FM data.
 	 * @param guestName Name of the user to load preferences for.
-	 * @param isPartyProfile True if this is a profile loaded by {@link GuestPool}. False if this is a profile loaded by {@link CollaborativeFilter}.
+	 * @param isPartyProfile True if this is a profile loaded by {@link GuestPool}. False if this is a profile loaded by {@link UserBasedCollaborativeFilter}.
 	 */
 	public GuestProfile(String guestName, boolean isPartyProfile) { 
 		this.isPartyProfile = isPartyProfile;
@@ -269,14 +292,14 @@ public class GuestProfile {
 			myratings.put(src.getName(), rating);
 			ratings.add(rating);
 		}
-		myratingMean = CollaborativeFilter.mean(ratings); 
+		myratingMean = UserBasedCollaborativeFilter.mean(ratings); 
 		
 		if (SmartPartySimulation.usePrecalculatedPredictionsForSatisfaction && isPartyProfile){
 			try {
 				fis = new FileInputStream(guestName+".predicted-ratings");
 			} catch (FileNotFoundException fnfe ){
 				System.out.println("Predicted ratings not found, precalculating predicted ratings using all Last.FM\ndata. This will take a few minutes but only needs to be done once...");
-				new CollaborativeFilter();
+				new UserBasedCollaborativeFilter(true);
 				System.out.println("Done precalculating ratings.");
 				
 				// attempt to open predicted-ratings again.
@@ -406,6 +429,8 @@ public class GuestProfile {
 			int numItemsInCommon = 0;
 			
 			for (String song : playcounts.keySet()){
+				if (song.equals(withholdSong)) continue; // skip the song we're withholding if we're testing our accuracy.
+				
 				if (other.playcounts.containsKey(song)){
 					numItemsInCommon++;
 					myRatings.add(playcounts.get(song));
@@ -419,7 +444,7 @@ public class GuestProfile {
 			
 			BigDecimal pccbd = BigDecimal.ZERO;
 			
-			pccbd = CollaborativeFilter.pearsonCorrelationCoefficient(myRatings, otherRatings);
+			pccbd = UserBasedCollaborativeFilter.pearsonCorrelationCoefficient(myRatings, otherRatings);
 			
 			if (pccbd == null)
 				return null;
@@ -427,7 +452,7 @@ public class GuestProfile {
 			if (myCf.SIGNIFICANCEWEIGHTING){
 				
 				if (numItemsInCommon < myCf.SIGNIFICANTNUMBEROFSONGS){
-					pccbd = pccbd.multiply((new BigDecimal(numItemsInCommon)).divide(new BigDecimal(myCf.SIGNIFICANTNUMBEROFSONGS), CollaborativeFilter.mc));
+					pccbd = pccbd.multiply((new BigDecimal(numItemsInCommon)).divide(new BigDecimal(myCf.SIGNIFICANTNUMBEROFSONGS), UserBasedCollaborativeFilter.mc));
 				}
 			}
 			
@@ -442,9 +467,10 @@ public class GuestProfile {
 		/**
 		 * search through our {@link #pearsonCorrelationCoefficients} 
 		 * and find the most similar users. Store these users and their correlation coefficients in {@link #neighbors}.
-		 * @param n the number of neighbors to find. Usually this is {@link CollaborativeFilter#NUMBEROFNEIGHBORS}
+		 * @param n the number of neighbors to find. Usually this is {@link UserBasedCollaborativeFilter#NUMBEROFNEIGHBORS}
 		 */
 		void findBestNeighbors(int n){
+			neighbors = new Hashtable<String, BigDecimal>();
 			for (String name : pearsonCorrelationCoefficients.keySet()){
 				BigDecimal pcc = pearsonCorrelationCoefficients.get(name);
 				
@@ -477,7 +503,7 @@ public class GuestProfile {
 				}
 			}
 			
-			System.out.println("findBestNeighbors: " + this.name + " has " + neighbors.size() + " neighbors");
+			//System.out.println("findBestNeighbors: " + this.name + " has " + neighbors.size() + " neighbors");
 		}
 		
 		/**
@@ -522,9 +548,48 @@ public class GuestProfile {
 		}
 		
 		/**
+		 * This is used to test the accuracy of the predictions we make against known values.
+		 * @param song Some song that this user has rated.
+		 * @return The absolute value of the difference between the predicted rating and the actual rating. Null if we could not make a prediction or we haven't rated the song.
+		 */
+		Double getErrorInSongPrediction(String song){
+			Double actualRating = myratings.get(song);
+			
+			if (actualRating == null)
+				return null;
+			
+			// signal that this song is to be withheld in computing similarities
+			withholdSong = song;
+			
+			// clear out our list of similarities and compute new ones now that ew're withholding this song.
+			pearsonCorrelationCoefficients = new Hashtable<String, BigDecimal>();
+			
+			for (GuestProfile gp : myCf.allGuestList){
+				if (gp.name == this.name) continue;	// we dont want to have ourself as a neighbor... that defeats the whole point of this exercise.
+				pearsonCorrelationTo(gp);
+			}
+			
+			findBestNeighbors(myCf.NUMBEROFNEIGHBORS);
+			
+			Double predictedRating = getPrediction(song);
+			
+			withholdSong = null;
+			
+			if (predictedRating == null)
+				return null;
+			
+			Double error = Math.abs(predictedRating - actualRating);
+			
+			return error;
+		}
+		
+		/**
 		 * For some song, compute it's predicted rating using the ratings of our {@link #neighbors}.
+		 * 
 		 * @param song Song to predict a rating for.
 		 * @return the predicted rating for this song
+		 * 
+		 * @see UserBasedCollaborativeFilter
 		 */
 		Double getPrediction(String song){
 			BigDecimal numerator = BigDecimal.ZERO;
@@ -558,10 +623,13 @@ public class GuestProfile {
 			if (denominator.compareTo(BigDecimal.ZERO) == 0)
 				return null;
 			
-			BigDecimal prediction = myratingMean.add(numerator.divide(denominator, CollaborativeFilter.mc));
+			BigDecimal prediction = myratingMean.add(numerator.divide(denominator, UserBasedCollaborativeFilter.mc));
 			
-			if (myCf.HITSIGNIFICANCEWEIGHTING && numhits < myCf.SIGNIFICANTNUMBREOFHITS){
-				prediction = prediction.multiply((new BigDecimal(numhits)).divide(new BigDecimal(myCf.SIGNIFICANTNUMBREOFHITS), CollaborativeFilter.mc));
+			if (myCf.shrinkPredictionsToMean){
+				// shrink our prediction toward our mean rating based on the number of hits.
+				BigDecimal beta = BigDecimal.valueOf(myCf.predictionShrinkageCoefficient);
+				BigDecimal n = BigDecimal.valueOf(numhits);
+				prediction = prediction.multiply(n).add(beta.multiply(myratingMean)).divide(n.add(beta), UserBasedCollaborativeFilter.mc);
 			}
 			
 			double ret = prediction.doubleValue();
@@ -582,5 +650,25 @@ public class GuestProfile {
 			neighbors = new Hashtable<String, BigDecimal>();
 			pearsonCorrelationCoefficients = new Hashtable<String, BigDecimal>();
 			partyPredictions = new Hashtable<String, Double>();
+		}
+		
+		
+		/**
+		 * Add a rating to this profile. Does not compute artist mean rating if used for music.
+		 * 
+		 * @param title Title of media that was rated.
+		 * @param rating Rating given to the media.
+		 */
+		public void addRating(String title, Integer rating){
+			SimRatedContent src = new SimRatedContent(title, rating);
+			RatedContent rc = new RatedContent(title, rating);
+			sortedContentVec.add(src);
+			contentVec.add(src);
+			myratings.put(title, Double.valueOf(rating));
+			
+			if (SmartPartySimulation.useNetflixProfiles){
+				sortedArtistVec.add(rc);
+				artistVec.add(rc);
+			}
 		}
 }

@@ -7,9 +7,11 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Hashtable;
 import java.util.Random;
 import java.util.Vector;
+
 import panoply.apps.smartparty.MediaMetaData;
 import panoply.apps.smartparty.RatedContent;
 import panoply.utils.GiniCoefficient;
@@ -132,10 +134,14 @@ public class GuestPool implements Runnable {
 		
 		guestList = new ArrayList<GuestProfile>();
 		
-		for (int i = 0; i < SmartPartySimulation.guestList.size(); i++){
-			guestList.add(new GuestProfile(SmartPartySimulation.guestList.get(i)));
-		}
-		
+		if (SmartPartySimulation.useNetflixProfiles){
+			guestList = SmartPartySimulation.netflix.getRandomProfiles(numGuests);
+		} else {
+			
+			for (int i = 0; i < SmartPartySimulation.guestList.size(); i++){
+				guestList.add(new GuestProfile(SmartPartySimulation.guestList.get(i)));
+			}
+		}	
 		
 		/*
 		guests = new Guest[numGuests];
@@ -163,12 +169,16 @@ public class GuestPool implements Runnable {
 		ArrayList<GuestProfile> profilesUsed = new ArrayList<GuestProfile>();
 		
 		for(int i = 0; i<numGuests;i++) {
-			
-			int j = rng.nextInt(guestList.size());
-			while(guestList.get(j).inuse) {
-				j = rng.nextInt(guestList.size());
+			GuestProfile p = null;
+			if (SmartPartySimulation.useNetflixProfiles){
+				p = guestList.get(i);
+			} else {
+				int j = rng.nextInt(guestList.size());
+				while(guestList.get(j).inuse) {
+					j = rng.nextInt(guestList.size());
+				}
+				p = guestList.get(j);
 			}
-			GuestProfile p = guestList.get(j);
 			p.inuse = true;
 			guests[i].assignPrefs(p);
 			guests[i].processMedia(pool);
@@ -213,7 +223,7 @@ public class GuestPool implements Runnable {
 		}
 		
 		if (SmartPartySimulation.usePartyPredictionsForVoting){
-			CollaborativeFilter cf = new CollaborativeFilter(profilesUsed);
+			UserBasedCollaborativeFilter cf = new UserBasedCollaborativeFilter(profilesUsed);
 			Hashtable<String, Hashtable<String,Double>> partyCFRatings = cf.getPartyCFRatings();
 		
 			for (int i = 0; i < profilesUsed.size(); i++){
@@ -983,10 +993,18 @@ public class GuestPool implements Runnable {
 												guest.incrementMessageCount();
 												String name = rc.getName();
 												for (RatedContent artist : guest.prefArtistVector) {
-													if (artist.getName().equalsIgnoreCase(name.substring(0,name.indexOf("^")))) {
-														int index = guest.prefArtistVector.indexOf(artist);
-														artist.setDecay(Math.pow(GuestProfile.RATINGBASE,4)+1.0);
-														break;
+													if (!SmartPartySimulation.USETRACKGOALS && !SmartPartySimulation.useNetflixProfiles){
+														if (artist.getName().equalsIgnoreCase(name.substring(0,name.indexOf("^")))) {
+															int index = guest.prefArtistVector.indexOf(artist);
+															artist.setDecay(Math.pow(GuestProfile.RATINGBASE,4)+1.0);
+															break;
+														}
+													} else {
+														if (artist.getName().equalsIgnoreCase(name)) {
+															int index = guest.prefArtistVector.indexOf(artist);
+															artist.setDecay(Math.pow(GuestProfile.RATINGBASE,4)+1.0);
+															break;
+														}
 													}
 												}
 											}
@@ -1144,29 +1162,36 @@ public class GuestPool implements Runnable {
 			oldGoals.add(goal);
 		}
 		vc.goals.clear();
-		int totalGoalSize = 0;
-		totalGoalSize += oldGoals.size();
+		HashSet<String> goalHash = new HashSet<String>(oldGoals);
 		// add guests from other groups (that are to be coalsced) to the first vote
 		// coordinator's guest list
 		for (int i = 1; i < voteCoordinators.size(); i++) {
-			totalGoalSize += voteCoordinators.elementAt(i).goals.size();
+			for (String goal : voteCoordinators.elementAt(i).goals){
+				if (!goalHash.contains(goal)){
+					goalHash.add(goal);
+				}
+			}
 			for (Guest g : voteCoordinators.elementAt(i).guests) {
 					vc.guests.add(g);
 					g.setVCS(vc);
 			}
 		}
+		int totalGoalSize = goalHash.size();
+		goalHash = null;
 		// add goals by choosing one from each vote coordinator's goal list until
 		// max goal size is reached or until the goal sets of the groups are exhausted 
 		int goalIndex = 0;
 		while(vc.goals.size() < 20 && vc.goals.size() < totalGoalSize) { 
 			for (int i = 0; i < voteCoordinators.size(); i++) {
 				String goal = "";
-				if (i == 0) {
+				if (i == 0 && goalIndex < oldGoals.size()) {
 					goal = oldGoals.elementAt(goalIndex);
 				} else {
-					goal= voteCoordinators.elementAt(i).goals.elementAt(goalIndex);
+					VoteCoordinator currentVc = voteCoordinators.elementAt(i);
+					if (goalIndex < currentVc.goals.size())
+						goal= currentVc.goals.elementAt(goalIndex);
 				}
-				if (!vc.goals.contains(goal)) {
+				if (!goal.equals("") && !vc.goals.contains(goal)) {
 					vc.goals.add(goal);
 				}
 			}

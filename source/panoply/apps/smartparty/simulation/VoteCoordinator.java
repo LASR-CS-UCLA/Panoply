@@ -90,7 +90,11 @@ public class VoteCoordinator extends Guest {
 	public double calculateAttraction(Guest g) {
 		double result = 0;
 		for(int i = 0; i<goals.size();i++) {
-			double ar = g.getArtistRating(goals.elementAt(i)+"^");
+			double ar;
+			if (SmartPartySimulation.useNetflixProfiles || SmartPartySimulation.USETRACKGOALS)
+				ar = g.getArtistRating(goals.elementAt(i));
+			else
+				ar = g.getArtistRating(goals.elementAt(i)+"^");
 			//System.out.println("Guest " + g.id + "'s  rating for " + goals.elementAt(i) + " is " + ar);
 			result+= ar;
 		}
@@ -192,7 +196,9 @@ public class VoteCoordinator extends Guest {
 	}
 	
 	public boolean contains(String song) {
-		String artist = song.substring(0,song.indexOf('^'));
+		String artist = song;
+		if (!SmartPartySimulation.useNetflixProfiles && !SmartPartySimulation.USETRACKGOALS)
+			artist = song.substring(0,song.indexOf('^'));
 		//System.out.println("Checking " + artist + ": " + goals.contains(artist));
 		if(goals.contains(artist)) return true;
 		return false;

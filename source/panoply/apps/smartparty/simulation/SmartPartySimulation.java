@@ -47,7 +47,7 @@ public class SmartPartySimulation implements Runnable {
 	 * Each iteration will have a random group of guests with a random subset of their available media. 
 	 */
 	//static Integer ITERATIONS = 150;	//original value for simulating.
-	static Integer ITERATIONS = 150;	//temporary for testing after modifications.
+	static Integer ITERATIONS = 25;	//temporary for testing after modifications.
 	static double DYNINCR = 0.05;
 	static double DIBEGIN = 0.0;
 	static double MAXDI = 0.05;
@@ -311,6 +311,12 @@ public class SmartPartySimulation implements Runnable {
 	static boolean COORDINATEVOTE = true;
 	
 	/**
+	 * Instead of using artists for group goals and group association, use tracks.
+	 * @see #PARTYMODE
+	 */
+	static boolean USETRACKGOALS = false;
+	
+	/**
 	 * Under the {@link #STRONGPREFVOTE} song selection mode, 
 	 * guests do not vote for a song if they have a preference
 	 * less than this value. 
@@ -337,7 +343,7 @@ public class SmartPartySimulation implements Runnable {
 	
 	/**
 	 * Use collaborative filtering to predict ratings for voting purposes using guests present at the current party iteration.
-	 * @see CollaborativeFilter
+	 * @see UserBasedCollaborativeFilter
 	 */
 	static boolean usePartyPredictionsForVoting = false;
 	
@@ -434,7 +440,14 @@ public class SmartPartySimulation implements Runnable {
 	 */
 	public static String userDb = "users-top100p";
 	
+	/**
+	 * If true, uses netflix profiles instead of last.fm profiles.
+	 */
+	public static boolean useNetflixProfiles = false;
 	
+	public static NetflixUserProfileImporter netflix;	
+	
+	public static ItemBasedCollaborativeFilter collaborativeFilter;
 	
 	static Hashtable<Double, Vector<Double>> gActiveRates = new Hashtable<Double, Vector<Double>>();
 	int numGroups;
@@ -445,6 +458,14 @@ public class SmartPartySimulation implements Runnable {
 	String fileprefix;
 	Number num;
 	Random rng = null;
+	
+	/**
+	 * Number of threads to keep running at the same time.
+	 * If you set this to 1, it makes StdOut MUCH easier to read. 
+	 * Otherwise you have output messages from multiple parties interleaved.
+	 * StdErr is pretty coherent, however.
+	 */
+	int numPartyThreads = Runtime.getRuntime().availableProcessors();
 	
 	/**
 	 * Number of iterations that have finished running.
@@ -578,6 +599,22 @@ public class SmartPartySimulation implements Runnable {
 	public SmartPartySimulation(int numberOfGuests, double dynamism) {
 		// initialize();
 		// arrays of vectors for storing results are initialized to proper size.
+
+		if (useNetflixProfiles){
+			try {
+				netflix = new NetflixUserProfileImporter();
+			} catch (FileNotFoundException fnfe){
+				NetflixUserProfileImporter.printMissingFileMessage();
+				System.exit(1);
+			}
+			try{
+				collaborativeFilter = new ItemBasedCollaborativeFilter(netflix); 
+			} catch (FileNotFoundException fnfe){
+				ItemBasedCollaborativeFilter.printMissingFileMessage();
+				System.exit(1);
+			}
+
+		}
 		rresults = new Vector[(int) (1 / DYNINCR)];
 		rresultssd = new Vector[(int) (1 / DYNINCR)];
 		for (int i = 0; i < 1 / DYNINCR; i++) {
@@ -810,15 +847,16 @@ public class SmartPartySimulation implements Runnable {
 				
 				for (int i = 0; i < PARTYLENGTH; i++)
 					roomPopStDevStats[i] = new Statistics();
-				System.out.print("Loading guest profiles...");
-				loadGuests();
-				System.out.print("done!\n");
+				
+				if (!useNetflixProfiles){
+					System.out.print("Loading guest profiles...");
+					loadGuests();
+					System.out.print("done!\n");
+				}
 				
 				System.err.println(DYNAMISM + ":");
 				Date startDate = new Date();
 				
-				// get the number of processors to determine how many threads to have running at once.
-				int numProcs = Runtime.getRuntime().availableProcessors();
 				int iterationsStarted = 0;
 				
 				// here the actual iteration running takes place.
@@ -828,7 +866,7 @@ public class SmartPartySimulation implements Runnable {
 					while (iterationsComplete < ITERATIONS){
 						
 						// if we have a free cpu and have iterations left to start, start one.
-						while(numIterationThreadsRunning < numProcs && iterationsStarted < ITERATIONS){
+						while(numIterationThreadsRunning < numPartyThreads && iterationsStarted < ITERATIONS){
 							numIterationThreadsRunning++;
 							System.err.println("Starting iteration:" + iterationsStarted);
 							new Thread(new PartyIteration(iterationsStarted++, this)).start();
@@ -836,7 +874,7 @@ public class SmartPartySimulation implements Runnable {
 						
 						// calculate progress, estimate remaining time left in simulation
 						BigDecimal percentComplete = new BigDecimal((iterationsComplete * 100.0 / ITERATIONS), new MathContext(3));
-						if (iterationsComplete >= numProcs){
+						if (iterationsComplete >= numPartyThreads){
 							Date currentDate = new Date();
 							
 							long msecsElapsed = currentDate.getTime() - startDate.getTime();
@@ -1116,6 +1154,9 @@ public class SmartPartySimulation implements Runnable {
 							voteType += "-" + NEWMUSICRATING;
 					}
 					
+					if (USETRACKGOALS)
+						voteType += "-trackgoals";
+					
 					// compute string to print for mobility model in use
 					String mobilityModelType = "";
 					if (MOBILITYMODEL == NOMOVE) mobilityModelType = "NOMOVE";
@@ -1141,7 +1182,7 @@ public class SmartPartySimulation implements Runnable {
 					
 					// write out header defining fields in summary
 					sumw.write("# Format for summary is as follows:\n" +
-							"Prefix,Iterations,Guests,Rooms,Selection,Mobility Model,Threshold,HistoryLength,Avg Sat,Avg Sat StDev,Sat Median,Sat 75th,Sat 25th,GC,GC 75th,GC 25th,GCI,GCI 75th,GCI 25th,Room Changes/Guest,RC/G 75th,RC/G 25th,Avg Room Pop,Last.FM CF Predictions,Party CF Predictions\n");
+							"Prefix,Iterations,Guests,Rooms,Selection,Mobility Model,Threshold,HistoryLength,Avg Sat,Avg Sat StDev,Sat Median,Sat 75th,Sat 25th,GC,GC 75th,GC 25th,GCI,GCI 75th,GCI 25th,Room Changes/Guest,RC/G 75th,RC/G 25th,Avg Room Pop,Last.FM CF Predictions,Party CF Predictions,NumRounds\n");
 					
 					// write out summary information.
 					sumw.write(fileprefix);
@@ -1170,14 +1211,15 @@ public class SmartPartySimulation implements Runnable {
 							+ roomchangedresults[i].elementAt(c) + ','
 							+ roomPopSum / NUMROOMS + ','
 							+ precalcCFPredictions + ','
-							+ partyCFPredictions);
+							+ partyCFPredictions + ','
+							+ PARTYLENGTH);
 					
 					// end summary writing
 					
 					// use the summary data again in the long summary
 					// the long summary contains round by round information as well
 					lsumw.write("# Format for summary is as follows:\n" +
-					"Prefix,Iterations,Guests,Rooms,Selection,Mobility Model,Threshold,HistoryLength,Avg Sat,Avg Sat StDev,Sat Median,Sat 75th,Sat 25th,GC,GC 75th,GC 25th,GCI,GCI 75th,GCI 25th,Room Changes/Guest,RC/G 75th,RC/G 25th,Avg Room Pop,Last.FM CF Predictions,Party CF Predictions\n");
+					"Prefix,Iterations,Guests,Rooms,Selection,Mobility Model,Threshold,HistoryLength,Avg Sat,Avg Sat StDev,Sat Median,Sat 75th,Sat 25th,GC,GC 75th,GC 25th,GCI,GCI 75th,GCI 25th,Room Changes/Guest,RC/G 75th,RC/G 25th,Avg Room Pop,Last.FM CF Predictions,Party CF Predictions,NumRounds\n");
 					lsumw.write(fileprefix);
 					lsumw.write(',');
 					lsumw.write(ITERATIONS.toString());
@@ -1204,7 +1246,8 @@ public class SmartPartySimulation implements Runnable {
 							+ roomchangedresults[i].elementAt(c) + ','
 							+ roomPopSum / NUMROOMS + ','
 							+ precalcCFPredictions + ','
-							+ partyCFPredictions);
+							+ partyCFPredictions + ','
+							+ PARTYLENGTH);
 					lsumw.write("\n\n");
 					
 					lsumw.write("Round,Rating,GC,RoomChanges/Guest,RoomPop StDev,,,,Median,25th Q,75th\n");

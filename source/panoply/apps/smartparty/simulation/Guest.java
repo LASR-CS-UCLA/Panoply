@@ -60,7 +60,7 @@ public class Guest  {
 	 * We got the rating for this song from the results of running collaborative filtering against
 	 * guests present at the current party.
 	 * {@link #lastHitType} constant.
-	 * @see CollaborativeFilter
+	 * @see UserBasedCollaborativeFilter
 	 */
 	public static final int PARTYCF = 5;
 	// end hit type constants
@@ -142,7 +142,7 @@ public class Guest  {
 	/**
 	 * Predicted ratings for songs calculated at the start of this party using collaborative filtering
 	 * on the guests present.
-	 * @see CollaborativeFilter
+	 * @see UserBasedCollaborativeFilter
 	 */
 	Hashtable<String, Double> partyCFRatings = new Hashtable<String,Double>();
 	
@@ -173,7 +173,7 @@ public class Guest  {
 	/**
 	 * Number of songs heard that were matched to predictions made by the collaborative
 	 * filtering algorithm when run on the guests present at the current party
-	 * @see CollaborativeFilter
+	 * @see UserBasedCollaborativeFilter
 	 */
 	int partycfsonghits = 0;
 	
@@ -191,6 +191,11 @@ public class Guest  {
 	 * The room that the guest is currently in.
 	 */
 	int currentRoom;
+	
+	/**
+	 * The netflix customer Id associated with this guest. Used to get predictions from collaborative filtering.
+	 */
+	int netflixCustomerId = -1;
 	boolean isActive = true;
 	public double sleepRate = 0.0;
 	public int sleepRounds = 0;
@@ -279,8 +284,8 @@ public class Guest  {
 	}
 	
 	/**
-	 * Assigns predicted ratings to this guest. These ratings are calculated by {@link CollaborativeFilter}
-	 * and are retrieved using {@link CollaborativeFilter#getPartyCFRatings()}.
+	 * Assigns predicted ratings to this guest. These ratings are calculated by {@link UserBasedCollaborativeFilter}
+	 * and are retrieved using {@link UserBasedCollaborativeFilter#getPartyCFRatings()}.
 	 * Ratings are merged into {@link #prefVector} and {@link #prefHash} to be used in song selection.
 	 * @param cfRatings The table of ratings predicted for this guest.
 	 */
@@ -350,6 +355,42 @@ public class Guest  {
 		}
 		return 0;*/
 	}
+	
+	/**
+	 * Get the precalculated predicted rating for this song
+	 * @param song Song to lookup
+	 * @return The predicted rating, or null if a prediction is not possible.
+	 */
+	public Double getPrecalculatedPrediction(String song){
+		if (SmartPartySimulation.useNetflixProfiles){
+			// netflix predictions are not precalculated since there are so many of them.
+			// calculate a prediction for this user and song.
+			// we CAN calculate a prediction for ANY movie and user, however.
+			return new Double(SmartPartySimulation.collaborativeFilter.getPrediction(this.netflixCustomerId, song));
+		} else {
+			// lastfm predictions are not complete, and are precalculated
+			if (predictedRatings.containsKey(song)){
+				return predictedRatings.get(song);
+			} else {
+				return null;
+			}
+		}
+	}
+	
+	/**
+	 * Checks to see if our collaborative filtering method has a precalculated rating for this song
+	 * @param song Song to check for
+	 * @return True if a predicted rating for this song can be generated with our precalculated collaborative filtering method.
+	 */
+	public boolean precalculatedPredictionExists(String song){
+		if (SmartPartySimulation.useNetflixProfiles)
+			// we can always generate a prediction for netflix ratings
+			return true;
+		else {
+			// see if a precalculated rating exists in our last.fm rating table
+			return predictedRatings.containsKey(song);
+		}
+	}
 
 	public double getProxyRating(String song) {
 		
@@ -369,7 +410,12 @@ public class Guest  {
 	 */
 	public RatedContent getArtistRating(MediaMetaData mmd) {
 		String fname = mmd.getFilename();
-		fname = fname.substring(0,fname.indexOf('^')).trim();
+		if (!SmartPartySimulation.useNetflixProfiles && !SmartPartySimulation.USETRACKGOALS) {
+			if (fname.indexOf('^') == -1)
+				return null;
+			else
+				fname = fname.substring(0,fname.indexOf('^')).trim();
+		}
 		RatedContent rc = prefArtistHash.get(fname);
 		/*if(rc!=null) {
 			System.out.println("Returning exact artist rc");
@@ -391,8 +437,13 @@ public class Guest  {
 	 */
 	public double getArtistRating(String song) {
 		String fname = song;
-		if(fname.indexOf('^')!=-1)
-			fname = fname.substring(0,fname.indexOf('^')).trim();
+		if (!SmartPartySimulation.useNetflixProfiles && !SmartPartySimulation.USETRACKGOALS) {
+			if (fname.indexOf('^') == -1)
+				return 0;
+			else
+				fname = fname.substring(0,fname.indexOf('^')).trim();
+		}
+		
 		RatedContent rc = prefArtistHash.get(fname);
 		if(rc!=null) {
 			//System.out.println("Returning exact artist rating");
@@ -434,11 +485,21 @@ public class Guest  {
 			rc.resetHasBeenHeard();
 			prefVector.add(rc);
 		}
-	
+		
 		prefArtistVector = new SortedVector<RatedContent>();
-		for(RatedContent rc : profile.sortedArtistVec) {
-			rc.resetDecay();
-			prefArtistVector.add(rc);
+		if (SmartPartySimulation.USETRACKGOALS){
+			
+			// populate the prefArtistVector with tracks so that they're used for group selection.
+			for (SimRatedContent src : profile.sortedContentVec){
+				RatedContent rc = new RatedContent(src.getName(), src.getPureRating());
+				prefArtistVector.add(rc);
+			}
+			
+		} else {
+			for(RatedContent rc : profile.sortedArtistVec) {
+				rc.resetDecay();
+				prefArtistVector.add(rc);
+			}
 		}
 	
 		for(int j=0;j<prefVector.size();j++) {
@@ -452,6 +513,9 @@ public class Guest  {
 		if (SmartPartySimulation.usePrecalculatedPredictionsForSatisfaction){
 			predictedRatings = profile.precalculatedPredictions;
 		}
+		
+		if (SmartPartySimulation.useNetflixProfiles)
+			this.netflixCustomerId = Integer.valueOf(profile.name);
 		
 		/*
 		 * Build average artist prefs
@@ -527,9 +591,9 @@ public class Guest  {
 					SimRatedContent rc = new SimRatedContent(songs.elementAt(currentRoom).getFilename(),rating);
 					rc.heardSong();
 					prefVector.add(rc);
-			} else if (predictedRatings.containsKey(songs.elementAt(currentRoom).getFilename())){
+			} else if (precalculatedPredictionExists(songs.elementAt(currentRoom).getFilename())){
 				cfsonghits++; // matched a song by having a prediction for it.
-				rating = predictedRatings.get(songs.elementAt(currentRoom).getFilename());
+				rating = getPrecalculatedPrediction((songs.elementAt(currentRoom).getFilename()));
 				lastHitType = CFSONG;
 				totalRating += rating;
 				lastRating = rating;
@@ -563,17 +627,17 @@ public class Guest  {
 				// algorithm on all ~1150 profiles.
 				
 				// this is the rating calculated from the pool of all lastfm users we have data for. 
-				Double largeCFRating = predictedRatings.get(songs.elementAt(currentRoom).getFilename());
+				Double precalculatedCFRating = getPrecalculatedPrediction(songs.elementAt(currentRoom).getFilename());
 				
-				if (largeCFRating != null){
-					rce.setRating(largeCFRating);
+				if (precalculatedCFRating != null){
+					rce.setRating(precalculatedCFRating);
 					cfsonghits++;	// this rating came from doing collaborative filtering on all Last.FM profiles
 					lastHitType = CFSONG;
 				
-					if (prefHash.get(rce.getName()).rating != largeCFRating)
-						System.out.println("PREFHASH AND PREFVECTOR NOT SAME RATINGS: " + largeCFRating + " and " + prefHash.get(rce.getName()).rating);
+					if (prefHash.get(rce.getName()).rating != precalculatedCFRating)
+						System.out.println("PREFHASH AND PREFVECTOR NOT SAME RATINGS: " + precalculatedCFRating + " and " + prefHash.get(rce.getName()).rating);
 				} else{
-					System.out.println("Song was PARTYCF source but doesnt exist in predictedRatings");
+					//System.out.println("Song was PARTYCF source but doesnt exist in predictedRatings");
 					partycfsonghits++;	// this rating came from runnung collaborative filtering on the guests present at the party.
 					lastHitType = PARTYCF;
 					// there was no entry in predictedratings. the cause is that neighborhoods and rating constraints are different.
@@ -639,8 +703,8 @@ public class Guest  {
 				// we want to match against predicted ratings only if we were in the room where the unknown song played
 				// if we just saw the song title, we wouldnt know we liked it
 				// but if we were there to hear it, we can use the predicted rating.
-				else if (room == currentRoom && predictedRatings.containsKey(song)){
-					satisfaction = predictedRatings.get(song);
+				else if (room == currentRoom && precalculatedPredictionExists(song.getFilename())){
+					satisfaction = getPrecalculatedPrediction(song.getFilename());
 				}
 				else satisfaction = 0;
 			}
@@ -1383,7 +1447,7 @@ public class Guest  {
 	/**
 	 * 
 	 * @return number of songs we heard that whose rating came from
-	 *			running {@link CollaborativeFilter}ing on all Last.FM profiles..
+	 *			running {@link UserBasedCollaborativeFilter}ing on all Last.FM profiles..
 	 */
 	public int getCFSongHits() { return cfsonghits; }
 	
@@ -1396,7 +1460,7 @@ public class Guest  {
 	/**
 	 * 
 	 * @return number of songs we heard that the rating came from running 
-	 * 			{@link CollaborativeFilter}ing on the party guests.
+	 * 			{@link UserBasedCollaborativeFilter}ing on the party guests.
 	 */
 	public int getPartyCFSongHits() { return partycfsonghits; }
 }

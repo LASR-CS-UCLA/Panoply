@@ -20,7 +20,7 @@ import java.util.StringTokenizer;
  * 
  * @author jstoops
  * @see NetflixUserProfileImporter
- * @see ItemBasedCollaborativeFilter2
+ * @see ItemBasedCollaborativeFilter
  *
  */
 public class NetflixConverter {
@@ -63,9 +63,9 @@ public class NetflixConverter {
 	IntBuffer usersfile;
 	IntBuffer movieindexfile;
 	
-	ByteBuffer ratingsoutfile;
-	ShortBuffer moviesoutfile;
-	IntBuffer usersoutfile;
+	ByteBuffer ratingbyuserfile;
+	ShortBuffer moviesbyuserfile;
+	IntBuffer usersbyuserfile;
 	IntBuffer userindexoutfile;
 	
 	int nextWriteIndex = 0;
@@ -96,16 +96,16 @@ public class NetflixConverter {
 			movieindexch.close();
 			
 			FileChannel ratingoch = new RandomAccessFile(netflixDataDir + processedDataDir + "ratingsfile.byuser.dat", "rw").getChannel();
-			ratingsoutfile = ratingoch.map(FileChannel.MapMode.READ_WRITE, 0, NUMRATINGS);
-			ratingch.close();
+			ratingbyuserfile = ratingoch.map(FileChannel.MapMode.READ_WRITE, 0, NUMRATINGS);
+			ratingoch.close();
 			
 			FileChannel useroch = new RandomAccessFile(netflixDataDir + processedDataDir + "usersfile.byuser.dat", "rw").getChannel();
-			usersoutfile = useroch.map(FileChannel.MapMode.READ_WRITE, 0, NUMRATINGS * 4).asIntBuffer();
-			userch.close();
+			usersbyuserfile = useroch.map(FileChannel.MapMode.READ_WRITE, 0, NUMRATINGS * 4).asIntBuffer();
+			useroch.close();
 			
 			FileChannel movieoch = new RandomAccessFile(netflixDataDir + processedDataDir + "moviesfile.byuser.dat", "rw").getChannel();
-			moviesoutfile = movieoch.map(FileChannel.MapMode.READ_WRITE, 0, NUMRATINGS * 2).asShortBuffer();
-			moviech.close();
+			moviesbyuserfile = movieoch.map(FileChannel.MapMode.READ_WRITE, 0, NUMRATINGS * 2).asShortBuffer();
+			movieoch.close();
 			
 			FileChannel userindexch = new RandomAccessFile(netflixDataDir + processedDataDir + "userindexfile.byuser.dat", "rw").getChannel();
 			userindexoutfile = userindexch.map(FileChannel.MapMode.READ_WRITE, 0, NUMUSERS * 4).asIntBuffer();
@@ -316,15 +316,15 @@ public class NetflixConverter {
 	}
 	
 	void putRating(byte value){
-		ratingsoutfile.put(value);
+		ratingbyuserfile.put(value);
 	}
 	
 	void putUser(int user){
-		usersoutfile.put(user);
+		usersbyuserfile.put(user);
 	}
 	
 	void putMovie(short movie){
-		moviesoutfile.put(movie);
+		moviesbyuserfile.put(movie);
 	}
 	
 	void putUserIndex(int i, int value){
