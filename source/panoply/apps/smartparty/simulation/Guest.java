@@ -365,8 +365,9 @@ public class Guest  {
 			// netflix predictions are not precalculated since there are so many of them.
 			// calculate a prediction for this user and song.
 			// we CAN calculate a prediction for ANY movie and user, however.
-			Double result = new Double(SmartPartySimulation.collaborativeFilter.getPrediction(this.netflixCustomerId, song));
-			System.err.println("Guest.getPrecalculatedPrediction: result=" +result);
+			Float fresult = SmartPartySimulation.collaborativeFilter.getPrediction(this.netflixCustomerId, song);
+			Double result = new Double(fresult.doubleValue());
+			System.err.println("Guest.getPrecalculatedPrediction: result=" +fresult);
 			return result;
 		} else {
 			// lastfm predictions are not complete, and are precalculated
