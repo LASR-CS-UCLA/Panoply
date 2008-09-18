@@ -38,7 +38,7 @@ public class UserBasedCollaborativeFilter {
 	 * take the top NUMBEROFNEIGHBORS users with the highest correlations to some active user.
 	 * this group then becomes the active user's neighborhood from which to make predictions.
 	 */
-	public int NUMBEROFNEIGHBORS = 20;
+	public int NUMBEROFNEIGHBORS = 30;
 
 	/**
 	 * the threshold above which more songs are not considered to significantly
@@ -66,7 +66,7 @@ public class UserBasedCollaborativeFilter {
 	 * 
 	 * @see #predictionShrinkageCoefficient
 	 */
-	public boolean shrinkPredictionsToMean = false;
+	public boolean shrinkPredictionsToMean = true;
 
 	/**
 	 * A value that affects the extent of shrinking toward a mean value.
@@ -74,7 +74,7 @@ public class UserBasedCollaborativeFilter {
 	 * 
 	 * @see #shrinkPredictionsToMean
 	 */
-	public double predictionShrinkageCoefficient = 0.5;
+	public double predictionShrinkageCoefficient = 6;
 	
 	/**
 	 * location of the last.fm profile data. 
@@ -129,9 +129,9 @@ public class UserBasedCollaborativeFilter {
 	/**
 	 * Creates a {@link UserBasedCollaborativeFilter} object that will compute predicted ratings for
 	 * the guests in the list passed as an argument. Used for computing predictions for the guests in a party.
-	 * @param testAccuracy If true, write out the *predicted-ratings files.
+	 * @param writeRatings If true, write out the *predicted-ratings files.
 	 */
-	public UserBasedCollaborativeFilter(boolean testAccuracy){
+	public UserBasedCollaborativeFilter(boolean writeRatings){
 		
 		// require fewer neighborhood hits for a song to get more coverage for predictions made with all last.fm data.
 		// we are working with a larger pool of potential neighbors, so the quality of our neighborhood
@@ -142,7 +142,7 @@ public class UserBasedCollaborativeFilter {
 		
 		setGuestsCollaborativeFilter();
 
-		if (testAccuracy){
+		if (writeRatings){
 			findSimilarities();
 
 			System.out.println("Neighborhoods built, predicting ratings for each user based on the preferences\n" +
@@ -525,7 +525,7 @@ public class UserBasedCollaborativeFilter {
 	
 	/**
 	 * This method is used to test the accuracy of the collaborative filtering predictions.
-	 * @param args
+	 * @param args See usage message printed when run with no arguments.
 	 */
 	public static void main(String[] args) {
 		
