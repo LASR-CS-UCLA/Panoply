@@ -7,6 +7,7 @@ import java.math.MathContext;
 import java.nio.*;
 import java.nio.channels.*;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.Hashtable;
 import java.util.ArrayList;
 import java.util.StringTokenizer;
@@ -58,24 +59,48 @@ public class NetflixConverter {
 	static String processedDataDir = "netflix_converter_data/";
 	//static String ratingsByMovieDir = "training_subset_500/";	// for subset of first 500 movies
 	
+	/*
+	 * The ratings are stored in a giant table across three files. 
+	 * So, (moviesfile[i], usersfile[i], ratingsfile[i]) is a single record.
+	 * These three files are sorted by movieid (stored in moviesfile).
+	 * movieindexfile[i] contains the index that records for movie i start at.
+	 */
 	ByteBuffer ratingsfile;
 	ShortBuffer moviesfile;
 	IntBuffer usersfile;
 	IntBuffer movieindexfile;
 	
+	/*
+	 * Here is another copy of the netflix data in binary form.
+	 * However, the records are sorted by user.
+	 * (moviesbyuserfile[i], usersbyuserfile[i], ratingsbyuserfile[i]) is a single record.
+	 * userindexfile[i] stores the starting index for the ith user in the other files
+	 * 
+	 * However, userids are not sequential; there are gaps, so the records that start at the index
+	 * contained in userindexfile[i] may not be for userid == i, but they ARE for the ith user id.
+	 */
 	ByteBuffer ratingbyuserfile;
 	ShortBuffer moviesbyuserfile;
 	IntBuffer usersbyuserfile;
-	IntBuffer userindexoutfile;
+	IntBuffer userindexfile;
 	
+	/**
+	 * The next index to write to in the output files.
+	 */
 	int nextWriteIndex = 0;
 	
+	/**
+	 * A list of all known userids.
+	 */
 	ArrayList<Integer> users = new ArrayList<Integer>();
 	
 	public NetflixConverter(){
 		initNetflixStorage();
 	}
 	
+	/**
+	 * Create files and map files to memory for output.
+	 */
 	void initNetflixStorage(){
 		
 		try {
@@ -108,7 +133,7 @@ public class NetflixConverter {
 			movieoch.close();
 			
 			FileChannel userindexch = new RandomAccessFile(netflixDataDir + processedDataDir + "userindexfile.byuser.dat", "rw").getChannel();
-			userindexoutfile = userindexch.map(FileChannel.MapMode.READ_WRITE, 0, NUMUSERS * 4).asIntBuffer();
+			userindexfile = userindexch.map(FileChannel.MapMode.READ_WRITE, 0, NUMUSERS * 4).asIntBuffer();
 			userindexch.close();
 			
 		} catch (FileNotFoundException e) {
@@ -118,6 +143,10 @@ public class NetflixConverter {
 		}
 	}
 	
+	/**
+	 * Read the ratings from the netflix data in its original text format.
+	 * Write records out to the output files that are sorted by movie.
+	 */
 	void loadRatings(){
 		
 		Integer numMovies = 0;
@@ -193,31 +222,35 @@ public class NetflixConverter {
 			BigDecimal percentComplete = new BigDecimal((numMovies * 100.0 / NUMITEMS), new MathContext(3));
 			
 			// print some statistics since this takes forever.
-			System.out.println(percentComplete.toString() + "%, " + numMovies + " of " + NUMITEMS + " imported.");
+			System.out.print('\t' + percentComplete.toString() + "%, " + numMovies + " of " + NUMITEMS + " imported." + '\r');
 			
 		}
-
+		System.out.println("Done importing.                                                                 ");
 	}
 	
+	/**
+	 * Go through all the records and make a list of all unique userids.
+	 * Store these userids in {@link #users}.
+	 */
 	void makeUserList(){
 		int numUsers = 0;
-		Hashtable<Integer, Integer> userhash = new Hashtable<Integer, Integer>();
+		HashSet<Integer> userhash = new HashSet<Integer>();
 		for (int i = 0; i < NUMRATINGS; i++){
 			
 			int userId = getUser(i);
 			
-			if (!userhash.containsKey(userId)){
+			if (!userhash.contains(userId)){
 				if (++numUsers % 500 == 0)
-					System.out.println("Adding user " + numUsers + " of " + NUMUSERS);
-				userhash.put(userId,1);
+					System.out.print("\tAdding user " + numUsers + " of " + NUMUSERS + "\r");
+				userhash.add(userId);
 				if (numUsers == NUMUSERS)
 					break;
 			}
 		}
-		System.out.println("Done finding users!");
+		System.out.println("Done finding users!                                                             ");
 		
 		System.out.print("Putting users into ArrayList...");
-		for (Integer userx : userhash.keySet()){
+		for (Integer userx : userhash){
 			users.add(userx);
 		}
 		System.out.println("done!");
@@ -227,26 +260,38 @@ public class NetflixConverter {
 		System.out.println("done!");
 	}
 	
+	/**
+	 * Create a copy of all the records except sorted by userid rather than by movieid.
+	 */
 	void writeDataByUser(){
 		int i = 0;
 		nextWriteIndex = 0;
 		
+		// its faster to write things in larger chunks.
 		while (i < users.size()){
 			
 			int blocksize = 10000;
+			
+			// handle the case where we get to the last few users that arent a whole "block"
 			if (i + blocksize >= users.size()){
 				blocksize = users.size() - i;
 			}
 			
-			System.out.println("Writing block of " + blocksize + " users starting at user " + i + " of " + users.size());
+			System.out.print("\tWriting block of " + blocksize + " users starting at user " + i + " of " + users.size() + "\r");
 			
+			// userblock stores the userid for each user in this block.
 			int[] userblock = new int[blocksize]; 
 			
 			for (int j = 0; j < blocksize; j++){
-				userblock[j] = getUser(i);
+				userblock[j] = users.get(i+j);
 				
 			}
 			
+			/*
+			 * Each hashtable in this list corresponds to the ratings for a single user.
+			 * the ith hashtable corresponds to ratings for the userid in userblock[i]
+			 * Entries in the hashtables are (movieid,rating) pairs.
+			 */
 			ArrayList<Hashtable<Short, Byte>> userblockRatings = findAllRatingsForUsers(userblock);
 			
 			for (int j = 0; j < blocksize; j++){
@@ -329,7 +374,7 @@ public class NetflixConverter {
 	
 	void putUserIndex(int i, int value){
 		//movieIndex[i] = value;
-		userindexoutfile.put(i, value);
+		userindexfile.put(i, value);
 	}
 	
 	void putMovieIndex(short i, int value){
@@ -347,8 +392,8 @@ public class NetflixConverter {
 	
 	void printCompletionMessage(){
 		System.out.println("Done converting netflix data. If you want to use collaborative\n" +
-						   "filtering to predict ratings for this data, some precalculation\n" +
-						   "is necessary. Run panoply.apps.smartparty.simulation.ItemBasedCollaborativeFilter.\n" +
+						   "filtering to predict ratings for this data, some precalculation is\n" +
+						   "necessary. Run panoply.apps.smartparty.simulation.ItemBasedCollaborativeFilter.\n" +
 						   "Be warned: it takes a VERY long time and requires 1.5GB free space.");
 	}
 
