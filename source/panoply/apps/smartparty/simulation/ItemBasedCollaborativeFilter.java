@@ -20,7 +20,9 @@ import panoply.apps.smartparty.simulation.ItemBasedCollaborativeFilter.Similarit
 
 /**
  * Provides item based collaborative filtering to the {@link SmartPartySimulation} when using netflix ratings. 
- * Based on techniques described in "Improved Neighborhood-based Collaborative Filtering" by Robert M. Bell and Yehuda Koren.
+ * 
+ * Based on techniques described in "Improved Neighborhood-based Collaborative Filtering" 
+ * by Robert M. Bell and Yehuda Koren, published 2007.
  * 
  * The main() function in this class can be used to precalculate values needed for rating prediction. 
  * 
@@ -68,7 +70,7 @@ public class ItemBasedCollaborativeFilter {
 	/**
 	 * Location where the netflix data resides. Should contain movie_titles.txt and a directory training_set.
 	 */
-	static String netflixDataDir = "/home/jstoops/netflix/download/";
+	static String netflixDataDir = "./";
 	
 	/**
 	 * Subdirectory under netflixDataDir to store converted data for use with party simulation
@@ -951,11 +953,11 @@ public class ItemBasedCollaborativeFilter {
 			ArrayList<Real> row = new ArrayList<Real>();
 			for (int j = 0; j < neighborItems.length; j++){
 				float thisa = Math.abs(getA(neighborItems[i], neighborItems[j]));
-				System.out.print(thisa + "\t");
+				//System.out.print(thisa + "\t");
 				row.add(Real.valueOf(thisa));
 			}
 			float thisb = getA(neighborItems[i], movie);
-			System.out.println("\t\t" + thisb);
+			//System.out.println("\t\t" + thisb);
 			blist.add(Real.valueOf(thisb));
 			arows.add(DenseVector.valueOf(row));
 		}
@@ -971,7 +973,7 @@ public class ItemBasedCollaborativeFilter {
 			byte rating = ratingFor(user, neighborItems[i]);
 			float weight = weights.get(i).floatValue();
 			
-			System.out.println("Item: " + neighborItems[i] + "\t weight:" + weight + "\t rating:" + rating);
+			//System.out.println("Item: " + neighborItems[i] + "\t weight:" + weight + "\t rating:" + rating);
 			
 			float x = weight * rating;
 			
@@ -1009,7 +1011,8 @@ public class ItemBasedCollaborativeFilter {
 				netflixDataDir + processedDataDir + "moviesfile.dat\n\t" +
 				netflixDataDir + processedDataDir + "usersfile.dat\n\t" +
 				netflixDataDir + processedDataDir + "movieindexfile.dat");
-		System.err.println("You might want to look into running panoply.apps.smartparty.simulation.NetflixConverter to generate these files.");
+		System.err.println("\nYou might want to look into running panoply.apps.smartparty.simulation.NetflixConverter to generate these files.");
+		System.err.println("\nThese files may also be present on lever.cs.ucla.edu:/home/jstoops/smartparty-netflix/netflix-cf-datfiles-full.tar.gz");
 	}
 	
 	/**

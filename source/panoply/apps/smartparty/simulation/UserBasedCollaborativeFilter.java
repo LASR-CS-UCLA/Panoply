@@ -18,6 +18,9 @@ import java.util.Vector;
 /**
  * Takes a list of users and uses similarities between user preferences to predict ratings for songs.
  * This user-based approach is designed to be used on last.FM data, since it has more tracks than users.
+ * 
+ * Based on ideas presented in the paper "An Algorithmic Framework for Performing Collaborative Filtering"
+ * by Herlocker, Konstan, Borchers, Riedl, published 1999. 
  * @author jstoops
  *
  */
