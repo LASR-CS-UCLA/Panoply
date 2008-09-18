@@ -959,11 +959,11 @@ public class ItemBasedCollaborativeFilter {
 			ArrayList<Real> row = new ArrayList<Real>();
 			for (int j = 0; j < neighborItems.length; j++){
 				float thisa = getA(neighborItems[i], neighborItems[j]);
-				//System.out.print(thisa + "\t");
+				System.out.print(thisa + "\t");
 				row.add(Real.valueOf(thisa));
 			}
 			float thisb = getA(neighborItems[i], movie);
-			//System.out.println("\t\t" + thisb);
+			System.out.println("\t\t" + thisb);
 			blist.add(Real.valueOf(thisb));
 			arows.add(DenseVector.valueOf(row));
 		}
@@ -979,7 +979,7 @@ public class ItemBasedCollaborativeFilter {
 			byte rating = ratingFor(user, neighborItems[i]);
 			float weight = weights.get(i).floatValue();
 			
-			//System.out.println("Item: " + neighborItems[i] + "\t weight:" + weight + "\t rating:" + rating);
+			System.out.println("Item: " + neighborItems[i] + "\t weight:" + weight + "\t rating:" + rating);
 			
 			float x = weight * rating;
 			
