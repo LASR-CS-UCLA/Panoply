@@ -932,7 +932,7 @@ public class ItemBasedCollaborativeFilter {
 	public float getPrediction(int user, String title){
 		System.err.println("Entering getPrediction(int,String)");
 		int movieid = movieIdLookup.get(title).shortValue();
-		System.out.println("movieid for " + title + "=" + movieid);
+		System.err.println("movieid for " + title + "=" + movieid);
 		Float result = getPrediction(user, (short) movieid);
 		System.err.println("Returning " + result);
 		return result;
