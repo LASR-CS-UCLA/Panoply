@@ -40,7 +40,7 @@ public class NetflixUserProfileImporter {
 	/**
 	 * Location where the netflix data resides. Should contain movie_titles.txt and a directory training_set.
 	 */
-	static String netflixDataDir = "/home/jstoops/netflix/download/";
+	static String netflixDataDir = "./";
 
 	/**
 	 * Where the ratings that are grouped by user are stored.
@@ -295,6 +295,7 @@ public class NetflixUserProfileImporter {
 				netflixDataDir + ratingsByUserDir + "usersfile.byuser.dat\n\t" +
 				netflixDataDir + ratingsByUserDir + "userindexfile.byuser.dat");
 		System.err.println("You might want to look into running panoply.apps.smartparty.simulation.NetflixConverter to generate these files.");
+		System.err.println("\nThese files may also be present on lever.cs.ucla.edu:/home/jstoops/smartparty-netflix/netflix-cf-datfiles-full.tar.gz");
 	}
 	
 	/**
