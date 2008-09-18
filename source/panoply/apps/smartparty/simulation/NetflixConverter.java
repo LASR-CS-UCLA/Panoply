@@ -46,7 +46,7 @@ public class NetflixConverter {
 	/**
 	 * Location where the netflix data resides. Should contain movie_titles.txt and a directory training_set.
 	 */
-	static String netflixDataDir = "/home/jstoops/netflix/download/";
+	static String netflixDataDir = "./";
 	
 	/**
 	 * Where the ratings that are grouped by movie are stored. This is the form the ratings were in from netflix.
@@ -402,6 +402,7 @@ public class NetflixConverter {
 	 * @param args None.
 	 */
 	public static void main(String[] args) {
+		System.out.println("This process requires 1.3GB of free disk space...");
 		NetflixConverter ncmm = new NetflixConverter();
 		ncmm.loadRatings();
 		ncmm.makeUserList();
