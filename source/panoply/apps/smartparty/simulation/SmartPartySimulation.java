@@ -443,7 +443,7 @@ public class SmartPartySimulation implements Runnable {
 	/**
 	 * If true, uses netflix profiles instead of last.fm profiles.
 	 */
-	public static boolean useNetflixProfiles = false;
+	public static boolean useNetflixProfiles = true;
 	
 	public static NetflixUserProfileImporter netflix;	
 	
@@ -1375,26 +1375,36 @@ public class SmartPartySimulation implements Runnable {
 			agp.printOverlap();
 		}
 	}
+	
+	public static void printUsage(){
+		System.err.println("usage: java panoply.apps.smartparty.simulation.SmartPartySimulation");
+		System.err.println("	<sim output prefix>");
+		System.err.println("optional parameters (in order):");
+		System.err.println("   <song selection mode (see SmartPartySimulation.PARTYMODE constants)>");
+		System.err.println("   <number of guests>");
+		System.err.println("   <number of rooms>");
+		System.err.println("   <mobility model [0-6]>");
+		System.err.println("   <use precalculated predictions>");
+		System.err.println("   <use in-party predictions>");
+		System.err.println("   <length of party>");
+		System.err.println("\nTo specify an optional parameter, all parameters before it must also be\nspecified.");
+		System.err.println("\nRun in same directory as lastfm/users/" + GuestPool.userDb);
+		System.err.println("Last.fm profile data is located in Panoply CVS under \n\tresources/smartparty/simulation/lastfm.tar.gz");
+		System.err.println("\nTo run with netflix data, set SmartPartySimulation.useNetflixProfiles = true");
+		System.err.println("Ensure you have all of the necessary .dat files which can be found \nin Panoply CVS under \n\tresources/smartparty/simulation/netflix-data.tar.gz");
+		System.err.println("\nThese files are 2.8 GB in size when decompressed.");
+		System.err.println("Then, run the simulation in the directory the files were decompressed into.");
+	}
 
 	public static void main(String args[]) {
-		SmartPartySimulation sps = null;
-		sps = new SmartPartySimulation(NUMGUESTS, DYNAMISM);
 		if (args.length < 1) {
-			System.err.println("usage: <program> <sim output prefix>");
-			System.err.println("optional parameters (in order):");
-			System.err.println("   <song selection mode: [true|false|rr] >");
-			System.err.println("   <number of guests>");
-			System.err.println("   <number of rooms>");
-			System.err.println("   <mobility model [0-6] >");
-			System.err.println("   <attract threshold>");
-			System.err.println("   <GOVERLAP>");
-			System.err.println("   <IGOVERLAP>");
-			System.err.println("   <preference shape>");
-			System.err.println("To specify an optional parameter, all parameters before it must also be specified.");
-			System.err.println("Run in same directory as lastfm/users/" + GuestPool.userDb);
-			System.err.println("Last.fm profile data is located in Panoply CVS under resources/smartparty/simulation/lastfm.tar.gz");
+			printUsage();
 			System.exit(0);
 		}
+		
+		SmartPartySimulation sps = null;
+		sps = new SmartPartySimulation(NUMGUESTS, DYNAMISM);
+		
 		sps.fileprefix = args[0];
 		if (args.length > 1) {
 			if (args[1].equals("true"))
@@ -1520,6 +1530,9 @@ public class SmartPartySimulation implements Runnable {
 		}
 		if (args.length > 6){
 			SmartPartySimulation.usePartyPredictionsForVoting = args[6].equals("true");
+		}
+		if (args.length > 7){
+			SmartPartySimulation.PARTYLENGTH = Integer.parseInt(args[7]);
 		}
 		/*
 		if (args.length > 5) {
