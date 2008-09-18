@@ -948,7 +948,7 @@ public class ItemBasedCollaborativeFilter {
 		short[] neighborItems = findNeighborsFor(user, movie);
 		
 		if (neighborItems.length == 0){
-			//System.out.println("No neighbors found for user:" + user + ", movie:" + movie);
+			System.out.println("No neighbors found for user:" + user + ", movie:" + movie);
 			return 0;
 		}
 		
