@@ -958,7 +958,7 @@ public class ItemBasedCollaborativeFilter {
 		for (int i = 0; i < neighborItems.length; i++){
 			ArrayList<Real> row = new ArrayList<Real>();
 			for (int j = 0; j < neighborItems.length; j++){
-				float thisa = getA(neighborItems[i], neighborItems[j]);
+				float thisa = Math.abs(getA(neighborItems[i], neighborItems[j]));
 				System.out.print(thisa + "\t");
 				row.add(Real.valueOf(thisa));
 			}
