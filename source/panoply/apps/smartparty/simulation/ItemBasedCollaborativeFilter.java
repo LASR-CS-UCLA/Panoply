@@ -930,7 +930,10 @@ public class ItemBasedCollaborativeFilter {
 	 * @return Predicted rating for this user and movie
 	 */
 	public float getPrediction(int user, String title){
-		return getPrediction(user, movieIdLookup.get(title).shortValue());
+		System.err.println("Entering getPrediction(int,String)");
+		Float result = getPrediction(user, movieIdLookup.get(title).shortValue());
+		System.err.println("Returning " + result);
+		return result;
 	}
 	
 	/**
