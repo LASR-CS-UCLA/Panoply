@@ -323,7 +323,8 @@ public class Guest  {
 	 * @return The {@link SimRatedContent} object associated with this users rating for the song.
 	 */
 	public SimRatedContent getRatedContent(MediaMetaData mmd) {
-		
+		if (mmd == null)
+			return null;
 		SimRatedContent rc = prefHash.get(mmd.getFilename());
 		//if(rc!=null) System.out.println("Got exact hit from song hash");
 		return rc;
@@ -366,7 +367,9 @@ public class Guest  {
 			// netflix predictions are not precalculated since there are so many of them.
 			// calculate a prediction for this user and song.
 			// we CAN calculate a prediction for ANY movie and user, however.
-			return new Double(SmartPartySimulation.collaborativeFilter.getPrediction(this.netflixCustomerId, song));
+			Double result = new Double(SmartPartySimulation.collaborativeFilter.getPrediction(this.netflixCustomerId, song));
+			System.err.println("Guest.getPrecalculatedPrediction: " + result);
+			return result;
 		} else {
 			// lastfm predictions are not complete, and are precalculated
 			if (predictedRatings.containsKey(song)){
@@ -382,13 +385,15 @@ public class Guest  {
 	 * @param song Song to check for
 	 * @return True if a predicted rating for this song can be generated with our precalculated collaborative filtering method.
 	 */
-	public boolean precalculatedPredictionExists(String song){
+	public boolean precalculatedPredictionExists(MediaMetaData song){
+		if (song == null)
+			return false;
 		if (SmartPartySimulation.useNetflixProfiles)
 			// we can always generate a prediction for netflix ratings
 			return true;
 		else {
 			// see if a precalculated rating exists in our last.fm rating table
-			return predictedRatings.containsKey(song);
+			return predictedRatings.containsKey(song.getFilename());
 		}
 	}
 
@@ -409,6 +414,9 @@ public class Guest  {
 	 * @return Mean rating of the artist of this song.
 	 */
 	public RatedContent getArtistRating(MediaMetaData mmd) {
+		if (mmd == null)
+			return null;
+		
 		String fname = mmd.getFilename();
 		if (!SmartPartySimulation.useNetflixProfiles && !SmartPartySimulation.USETRACKGOALS) {
 			if (fname.indexOf('^') == -1)
@@ -591,7 +599,7 @@ public class Guest  {
 					SimRatedContent rc = new SimRatedContent(songs.elementAt(currentRoom).getFilename(),rating);
 					rc.heardSong();
 					prefVector.add(rc);
-			} else if (precalculatedPredictionExists(songs.elementAt(currentRoom).getFilename())){
+			} else if (precalculatedPredictionExists(songs.elementAt(currentRoom))){
 				cfsonghits++; // matched a song by having a prediction for it.
 				rating = getPrecalculatedPrediction((songs.elementAt(currentRoom).getFilename()));
 				lastHitType = CFSONG;
@@ -607,9 +615,11 @@ public class Guest  {
 				rating = 0;
 				lastRating = 0;
 				System.out.println("Guest " + id + " in room " + currentRoom + " received sat of " + 0 + ", CF prediction miss");
-				SimRatedContent rc = new SimRatedContent(songs.elementAt(currentRoom).getFilename(),0);
-				rc.heardSong();
-				prefVector.add(rc);
+				if (songs.elementAt(currentRoom) != null){
+					SimRatedContent rc = new SimRatedContent(songs.elementAt(currentRoom).getFilename(),0);
+					rc.heardSong();
+					prefVector.add(rc);
+				}
 			}
 			//System.err.println("Guest has artist rating " + rce);
 			
@@ -703,7 +713,7 @@ public class Guest  {
 				// we want to match against predicted ratings only if we were in the room where the unknown song played
 				// if we just saw the song title, we wouldnt know we liked it
 				// but if we were there to hear it, we can use the predicted rating.
-				else if (room == currentRoom && precalculatedPredictionExists(song.getFilename())){
+				else if (room == currentRoom && precalculatedPredictionExists(song)){
 					satisfaction = getPrecalculatedPrediction(song.getFilename());
 				}
 				else satisfaction = 0;
