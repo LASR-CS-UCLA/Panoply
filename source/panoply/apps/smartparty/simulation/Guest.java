@@ -7,9 +7,7 @@ import java.util.Vector;
 
 import panoply.apps.smartparty.MediaMetaData;
 import panoply.apps.smartparty.RatedContent;
-import panoply.apps.smartparty.simulation.GuestPool.Vote;
 import panoply.utils.SortedVector;
-import sun.awt.windows.ThemeReader;
 
 /**
  * Guest at the simulated smart party.<br><br>
