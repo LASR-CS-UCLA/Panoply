@@ -987,6 +987,8 @@ public class ItemBasedCollaborativeFilter {
 		if (sum < 0)
 			sum = 0;
 		
+		System.err.println("IBCF.getPrediction: Predicting " + sum);
+		
 		return sum;
 	}
 	
