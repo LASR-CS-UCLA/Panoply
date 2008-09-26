@@ -1,0 +1,7 @@
+RandomSeed=1234
+MinBranching=1
+MaxBranching=2
+TreeDepth=50
+TrialPerIncorrectLength=10
+IncreaseDepthProbability=75
+
