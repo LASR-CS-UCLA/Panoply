@@ -688,6 +688,10 @@ public class Controller extends DefaultStatelessAnalyzerObject
     
     public void recordCredentials(String name, Object cred)
     {
+        String negTest = SpherePrefs.getProperty("NegotiationTesting");
+        if(negTest != null && negTest.equals("on"))
+            return;
+        
         name = removeApostrophes(name);
         if(cred instanceof X509Certificate)
         {
@@ -1082,6 +1086,32 @@ public class Controller extends DefaultStatelessAnalyzerObject
             ret = c.name() + "(" + ret + ")";
             return ret;
         }
+        else if((pEngine.getPredName(pred)).equals("obey"))
+        {
+            String ret = "";
+            for(int i=0;i<c.arity();i++)
+            {
+                if(i==0)
+                {
+                    String s = c.arg(1).toString();
+                    if(s.equals("permission"))
+                        ret = name + ",permission";
+                    else if(s.equals("order"))
+                        ret = name;
+                }
+                else
+                {
+                    if(ret.equals(""))
+                        ret = c.arg(i+1).toString();
+                    else
+                        ret = ret + "," + c.arg(i+1);
+                }
+            }
+            if(ret.equals(""))
+                return pred;    // This should never happen
+            ret = c.name() + "(" + ret + ")";
+            return ret;
+        }
         else
         {
             String ret = name;
@@ -1116,8 +1146,15 @@ public class Controller extends DefaultStatelessAnalyzerObject
 					String s = "";
 					if((s = action(ent[id])) != null)
 					{
-						query = query + "," + format("obey(" + actionType(ent[id]) + ")",recv.getSrc());
-						query = query + "," + format("action(" + s + ")",recv.getSrc());
+					    Compound cact = (Compound) Util.textToTerm(ent[id]);
+					    String actionMode = cact.arg(1).toString();
+					    if(actionMode.equals("order")) {
+                        //query = query + "," + format("obey(" + actionType(ent[id]) + ")",recv.getSrc());
+						query = query + "," + format("obey(" + s + ")",recv.getSrc());
+						query = query + "," + format("action(" + s + ")",recv.getSrc());}
+					    else {
+	                        query = query + "," + format("action(" + s + ")",recv.getSrc());
+					    }
 					}
 					else if((s = possession(ent[id])) != null)
 						query = query + ",possess(" + s + "), " + format("access(" + s + ")",recv.getSrc());
@@ -1168,8 +1205,15 @@ public class Controller extends DefaultStatelessAnalyzerObject
 					String s = "";
 					if((s = action(ent[i])) != null)
 					{
-						query = query + "," + format("obey(" + actionType(ent[i]) + ")",recv.getSrc());
-						query = query + "," + format("action(" + s + ")",recv.getSrc());
+                        Compound cact = (Compound) Util.textToTerm(ent[i]);
+                        String actionMode = cact.arg(1).toString();
+                        if(actionMode.equals("order")) {
+						//query = query + "," + format("obey(" + actionType(ent[i]) + ")",recv.getSrc());
+                        query = query + "," + format("obey(" + s + ")",recv.getSrc());
+						query = query + "," + format("action(" + s + ")",recv.getSrc());}
+                        else {
+                            query = query + "," + format("action(" + s + ")",recv.getSrc());
+                        }
 					}
 					else if((s = possession(ent[i])) != null)
 						query = query + ",possess(" + s + "), " + format("access(" + s + ")",recv.getSrc());
@@ -1741,9 +1785,13 @@ public class Controller extends DefaultStatelessAnalyzerObject
                 else if(soln.equals(","))
                 {
                     solSt = "(";
-                    for(int j=0;j<solc.arity();j++)
+                    Vector solToks = pEngine.getTokens(solc);
+                    int numSolToks = solToks.size();
+                    //for(int j=0;j<solc.arity();j++)
+                    for(int j=0;j<numSolToks;j++)
                     {
-                        Term tsol = solc.arg(j+1);
+                        //Term tsol = solc.arg(j+1);
+                        Term tsol = (Term) solToks.elementAt(j);
                         if(tsol instanceof Compound)
                         {
                             Compound csol = (Compound) tsol;
@@ -1754,7 +1802,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
                                 String val = csol.arg(2).toString();
                                 store.add(var,val);
                                 solSt = solSt + var + "=" + val;
-                                if(j < solc.arity() - 1)
+                                //if(j < solc.arity() - 1)
+                                if(j < numSolToks - 1)
                                     solSt = solSt + ",";
                             }
                         }
@@ -1790,8 +1839,15 @@ public class Controller extends DefaultStatelessAnalyzerObject
 		String s = "";
 		if((s = action(sr)) != null)
 		{
-			String ret = format("obey(" + actionType(sr) + ")",Constants.SPHEREVAR);
-			ret = ret + "," + format("action(" + s + ")",Constants.SPHEREVAR);
+            Compound cact = (Compound) Util.textToTerm(sr);
+            String actionMode = cact.arg(1).toString();
+			//String ret = format("obey(" + actionType(sr) + ")",Constants.SPHEREVAR);
+            String ret = format("obey(" + s + ")",Constants.SPHEREVAR);
+            if(actionMode.equals("order")) {
+			ret = ret + "," + format("action(" + s + ")",Constants.SPHEREVAR);}
+            else {
+                ret = format("action(" + s + ")",Constants.SPHEREVAR);
+            }
 			return ret;
 		}
 		else if((s = possession(sr)) != null)
@@ -1862,6 +1918,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
                             String ofex = offst.nextToken();
                             reply = handleExtra(reply,index,off,ofex);
                         }
+                        pEngine.chainEventAction("");   // Check for gratuitous offers
                     }
                     else if(sts.equals("false"))
                     {
@@ -1994,6 +2051,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
                         nvext.addElement(vst);
                         nvext.addElement(vext);
                         reply.setExtra(index,nvext);
+                        pEngine.chainEventAction("");   // Check for gratuitous offers
                     }
 				}
 			}
@@ -2018,6 +2076,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
                     else
                         reply = handleExtra(reply,index,off,ofex);
                 }
+                pEngine.chainEventAction("");   // Check for gratuitous offers
 		    }
             
             // Save alternative offers for later consideration
@@ -2244,8 +2303,15 @@ public class Controller extends DefaultStatelessAnalyzerObject
 					        if(genr)
 					        {
     							int occ = reqStr.indexOf(",action");
-    							String obey = reqStr.substring(0, occ);
-    							String sobey = pEngine.unify(obey, ht, null);
+    							String obey = "true";
+    							String sobey = "true";
+    							if(occ > 0)
+    							{
+    							//String obey = reqStr.substring(0, occ);
+                                obey = reqStr.substring(0, occ);
+    							//String sobey = pEngine.unify(obey, ht, null);
+                                sobey = pEngine.unify(obey, ht, null);
+    							}
     							QueryResult oreq = pEngine.queryResult("", sobey);
     							if(oreq.count < 0)
     								st = generateRequests(obey, ht, supq, reply.getDst(), ids[i]);
@@ -2279,12 +2345,38 @@ public class Controller extends DefaultStatelessAnalyzerObject
                             // We can also try to check for alternative offers here, as we do in
                             // processPolicy(....), but we'll punt on that for now.
                             policyRequest.remove(Integer.toString(ids[i]));
-                            setReqStatus(ids[i],"false",RECV);
+
+                            /* OLD IDEA: Plug in our compromise model here.
+                             * This is where potential heuristics come into play.
+                             * Check to see if this particular policy can be compromised on,
+                             * and if so, what is the extent of the compromise.
+                             * 
+                             * NEW IDEA: Mark unsatisfiable policies as "false" here.
+                             * We will check for heuristics or compromises in clearOffersToMessage(...)
+                             */
+                            st = checkForCompromise(reqStr, ht, supq, reply.getDst(), ids[i]);
+                            if(st.size() == 0)
+                            {
+                                setReqStatus(ids[i],"false",RECV);
+                                String s = getStoredRequest(ids[i],RECV);
+                                String s1 = null;
+                                if((s1 = policy(s)) != null)
+                                    s = s1;
+                                appendMessage(ids[i],"It cannot satisfy " + s,RECV);
+                            }
+                            else
+                            {
+                                assert(st.size() == 1);
+                                String counterOffer = st.elementAt(0).toString();
+                                setReqStatus(ids[i],counterOffer,RECV);
+                            }
+                            
+                            /*setReqStatus(ids[i],"false",RECV);
                             String s = getStoredRequest(ids[i],RECV);
                             String s1 = null;
                             if((s1 = policy(s)) != null)
                                 s = s1;
-                            appendMessage(ids[i],"It cannot satisfy " + s,RECV);
+                            appendMessage(ids[i],"It cannot satisfy " + s,RECV);*/
                         }
                         continue;
                     }
@@ -2701,6 +2793,11 @@ public class Controller extends DefaultStatelessAnalyzerObject
                 nm = handleExtra(nm, id, req, "file('" + keyfilename + "','" + path + "')");
             }
         }
+        else if(pred.equals("printerCommand"))
+        {
+            String printcommandname = removeApostrophes(pEngine.getArgument(ext, 2));
+            nm = handleExtra(nm, id, req, "file('" + printcommandname + "','.')");
+        }
         return nm;
     }
     	
@@ -3005,8 +3102,15 @@ public class Controller extends DefaultStatelessAnalyzerObject
         Vector satisfiedReqRecv = new Vector(0,1);
         Vector rejectedOffer = new Vector(0,1);
         int offn = off.numberOfEntries();
+        boolean checkAgain[] = new boolean[offn];
+        for(int i=0;i<offn;i++)
+            checkAgain[i] = false;
+        for(int iterations=0;iterations<2;iterations++) {
 		for(int i=0;i<offn;i++)
 		{
+		    if(iterations == 1 && !checkAgain[i])
+		        continue;
+		    
 			int id = offID[i];
 			String offer = offEnt[i];
             String stelem = getStoredRequest(id,MADE);
@@ -3142,6 +3246,11 @@ public class Controller extends DefaultStatelessAnalyzerObject
                 }
                 if(!supportFlag)
                     offer = "false";
+                if(offer.equals("false") && i<offn-1)
+                {
+                    checkAgain[i] = true;
+                    continue;
+                }
             }
             
             String origReqMade = getStoredRequest(id,MADE);
@@ -3530,6 +3639,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
                         v.addElement(assocRecv);
                         roffs.addElement(v);
                         receivedOffers.put(src,roffs);
+                        if(policy(getStoredRequest(id,MADE)) != null)
+                            rop = "policy(" + rop + ")";
                         // Accept the offer, and register changes in the database
                         String statement = "";
                         if((statement = action(rop)) != null)
@@ -3673,6 +3784,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
                     satisfiedReqRecv.addElement(made);
             }
 		}
+        }
 		
         pendingRequestsMessage = mreq;
         pendingPoliciesMessage = npol;
@@ -4335,6 +4447,8 @@ public class Controller extends DefaultStatelessAnalyzerObject
         }
         else if(pred.equals("file"))
         {
+            if(action(mainreq) != null)
+                return true;
             String filename = pEngine.getArgument(req, 1);
             if(pEngine.containsVariables(filename))
             {
@@ -4439,6 +4553,20 @@ public class Controller extends DefaultStatelessAnalyzerObject
                 Debug.println(ModuleName,Debug.MOREINFO, "Saved public key " + keyname);
             return true;
         }
+        else if(pred.equals("printerCommand"))
+        {
+            proofFirstPassFailed = false;
+            String printername = removeApostrophes(pEngine.getArgument(req, 1));
+            String printfilename = removeApostrophes(pEngine.getArgument(req, 2));
+            checkProof(refReqRecv,mainreq,"file('" + printfilename + "','.')",plist,recvOpt);
+            File f = new File(printfilename);
+            f.setExecutable(true,true);
+            String fullPath = f.getAbsolutePath();
+            pEngine.addStatement("printerCommand('" + printername + "','" + fullPath + "')");
+            if(Debug.on)
+                Debug.println(ModuleName,Debug.MOREINFO, "Registered print command " + printfilename);
+            return true;
+        }
         else if(pred.equals("location"))
             return true;
         else if((stmt = action(mainreq)) != null)
@@ -4451,6 +4579,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
                 if(mode.equals("order"))
                     return true;
             }
+            return true;
         }
         else if((stmt = possession(mainreq)) != null)
         {
@@ -4568,17 +4697,24 @@ public class Controller extends DefaultStatelessAnalyzerObject
             if(obj instanceof byte[])
             {
                 String filename = removeApostrophes(pEngine.getArgument(desc,1));
+                QueryResult qr = pEngine.queryResult("", "file('" + filename + "',D)");
+                if(qr.count > 0)
+                    return new String("file('" + filename + "'," + qr.result[0].get("D") + ")");
                 try{
                 FileOutputStream fos = new FileOutputStream(filename);
                 DataOutputStream dos = new DataOutputStream(fos);
                 dos.write((byte[]) obj);
+                dos.close();
+                fos.close();
+                File f = new File(filename);
+                f.setExecutable(true,true);
                 } catch(FileNotFoundException fnfe) {
                     fnfe.printStackTrace();
                 } catch(IOException ioe) {
                     ioe.printStackTrace();
                 }
-                pEngine.addStatement("file('" + filename + "','')");
-                return new String("file('" + filename + "','')");
+                pEngine.addStatement("file('" + filename + "','.')");
+                return new String("file('" + filename + "','.')");
             }
             return null;
                 
@@ -5059,6 +5195,30 @@ public class Controller extends DefaultStatelessAnalyzerObject
         {
             // Check if accepting an offer different from the one expected is ok even if it
             // results in a policy violation
+            StringTokenizer st = new StringTokenizer(altOffer,Constants.DELIM);
+            String ast = "";
+            while(st.hasMoreTokens())
+            {
+                String offst = st.nextToken();
+                if(ast.equals(""))
+                    ast = "(" + offst + ")";
+                else
+                    ast = ast + ",(" + offst + ")";
+            }
+            String qst = "";
+            st = new StringTokenizer(rMade,Constants.DELIM);
+            while(st.hasMoreTokens())
+            {
+                String offst = st.nextToken();
+                if(qst.equals(""))
+                    qst = "(" + policy(offst) + ")";
+                else
+                    qst = qst + ",(" + offst + ")";
+            }
+            String query = "acceptable((" + qst + "),(" + ast + "))";
+            QueryResult qr = pEngine.queryResult("",query);
+            if(qr.count >= 0)
+                return true;
         }
         return false;
     }
@@ -5108,6 +5268,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
         Vector retval = new Vector(0,1);
         Vector latestGrantedOffers = (Vector) ogoffers;
         Enumeration e = grantedOffers.keys();
+        Vector offersToRemove = new Vector(0,1);
         while(e.hasMoreElements())
         {
             String eid = e.nextElement().toString();
@@ -5163,7 +5324,9 @@ public class Controller extends DefaultStatelessAnalyzerObject
                         {
                             list.addElement(ooffer);
                             // REMOVE this from grantedOffers because it is going to be renegotiated
-                            latestGrantedOffers.remove(ooffer);
+                            //latestGrantedOffers.remove(ooffer);
+                            if(!offersToRemove.contains(ooffer))
+                                offersToRemove.add(ooffer);
                         }
                     }
                 }
@@ -5174,6 +5337,7 @@ public class Controller extends DefaultStatelessAnalyzerObject
                 }
             }
         }
+        latestGrantedOffers.removeAll(offersToRemove);
         if(retval.isEmpty())
             return new Vector(0,1);
         grantedOffers.put(sid,latestGrantedOffers);
