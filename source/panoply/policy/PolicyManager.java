@@ -632,6 +632,17 @@ public class PolicyManager extends EventReceiver implements Runnable {
                         localSphereManager.queueEvent(de);*/
                         continue;
                     }
+                    else if(seresp.getSubTypeVal() == EventSubType.UPDATE)
+                    {
+                        Negotiation n = oneNegThread();
+                        Object opair = seresp.getAttachment();
+                        if(opair instanceof String[])
+                        {
+                            String[] pair = (String[]) opair;
+                            if(pair[0].equals("PlayerName"))
+                                n.controller.pEngine.addStatement("player('" + seresp.sourcesphere + "','" + pair[1] + "')");
+                        }
+                    }
                     String[] map = (String[]) seresp.getAttachment();
                     Helper.stateMap.put(map[0],map[1]);
                     Helper.stateSemaphore = false;
