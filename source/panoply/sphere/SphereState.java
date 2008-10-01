@@ -23,8 +23,9 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
     
     Hashtable state = new Hashtable();
 	Hashtable namespaces = new Hashtable();
-    Hashtable spherecachestatus = new Hashtable();  //RAMA -- maps sphereID to true or false, depending on whether 
-                                                    //pre-cached content has been send to that sphere.
+	
+	static final boolean policyFilter = false;      //RAMA -- Flag indicating whether or not events ought to be filtered through the policy engine.
+    Hashtable spherecachestatus = new Hashtable();  //RAMA -- Maps sphereID to true or false, depending on whether pre-cached content has been send to that sphere.
     SphereManager sphereMgr;
     Sphere localSphere;
     int[] eventinterest = new int[] { EventType.STATE }; 
@@ -32,6 +33,176 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
     PriorityBlockingQueue eventQueue;
     boolean killed = false;
     
+    PriorityBlockingQueue filterQueue;
+    static final String ModuleName = "SphereState";
+    static final int CACHE_SIZE = 10000;
+    static Hashtable<eventPolicyRec,Boolean> policyCache = new Hashtable<eventPolicyRec,Boolean>(CACHE_SIZE,1);
+    static Vector<eventPolicyRec> policyCacheOrdering = new Vector<eventPolicyRec>(0,1);
+    static int eventCounter = 0;
+    static long eventProcTime = 0;
+    static long totalFilterTime = 0;
+    
+    class eventPolicyRec {
+        SphereID source;
+        EventType et;
+        EventSubType est;
+        String ut;
+        
+        public eventPolicyRec(SphereID sid, EventType eet, EventSubType eest, String eut)
+        {
+            source = sid;
+            et = eet;
+            est = eest;
+            ut = eut;
+        }
+        
+        public eventPolicyRec(Event evt)
+        {
+            source = evt.sourcesphere;
+            et = evt.getType();
+            est = evt.getSubType();
+            ut = evt.getUserType();
+        }
+        
+        public boolean equals(Object oepr)
+        {
+            if(oepr == null)
+                return false;
+            if(oepr instanceof eventPolicyRec)
+            {
+                eventPolicyRec epr = (eventPolicyRec) oepr;
+                if(!source.equals(epr.source))
+                    return false;
+                if(et.val != epr.et.val)
+                    return false;
+                if(est.val != epr.est.val)
+                    return false;
+                if(!ut.equals(epr.ut))
+                    return false;
+                return true;
+            }
+            else
+                return false;
+        }
+        
+        public int hashCode()
+        {
+            return (source.toString() + et.toString() + est.toString() + ut).hashCode();
+        }
+    }
+    
+    class qSAC extends Thread {
+        boolean running = true;
+        public qSAC(String name)
+        {
+            super(name);
+        }
+        
+        // Cache Replacement Policy: First-In-First-Out (FIFO)
+        void updatePolicyCache(eventPolicyRec epr, boolean bval)
+        {
+            if(policyCache.size() == CACHE_SIZE)
+            {
+                // Get entry at the head of the FIFO queue
+                eventPolicyRec firstIn = policyCacheOrdering.remove(0);
+                policyCache.remove(firstIn);
+            }
+            policyCache.put(epr,bval);
+            policyCacheOrdering.addElement(epr);
+        }
+        
+        public void run() {
+            Event evt;
+            while(running)
+            {
+                evt = (Event) filterQueue.poll();
+                if(evt == null)
+                { //nothing in the queue
+                    try {
+                        synchronized(filterQueue) {
+                            if(filterQueue.peek() == null)
+                                filterQueue.wait();
+                        }
+                    } catch (InterruptedException e) {e.printStackTrace();} 
+                    continue; 
+                } else
+                {
+                    if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventPolled(null, evt, this);
+                    
+                    SphereID appsid = sphereMgr.sid;
+                    // Check policy cache before trying to run a query
+                    eventPolicyRec epr = new eventPolicyRec(evt);
+                    String usePolCache = SpherePrefs.getProperty("UsePolicyCache");
+                    Boolean pass;
+                    if(usePolCache != null && usePolCache.equals("yes"))
+                        pass = policyCache.get(epr);
+                    else
+                        pass = null;
+                    String approve = "";
+                    
+                    if(pass == null)
+                    {
+                        if(Debug.on) Debug.print(ModuleName, Debug.INFO, "Policy test for event " + evt + " REQUIRED");
+                        // Intercept events for policy mediation
+                        if(Debug.on) Debug.println(ModuleName,Debug.WARNING,"Sending event from " + evt.eventproducer + " to policy for eval " + evt);
+                        PolicyEvent pe = new PolicyEvent(new EventSubType(EventSubType.QUERY));
+                        Vector pq = new Vector(2,0);
+                        pq.addElement(appsid);
+                        pq.addElement(evt);
+                        pe.setAttachment(pq);
+                        
+                        // Add something here to force it to wait for approval.
+                        try{
+                            boolean sentQuery = false;
+                            while(true)
+                            {
+                                synchronized(sphereMgr.policymanager.evtPermit)
+                                {
+                                    if(!sentQuery) {
+                                        sphereMgr.policymanager.queueEvent(pe);
+                                        sentQuery = true;
+                                    }
+                                    if(Debug.on) Debug.println("SphereState",Debug.WARNING,"Waiting for policy evaluation");
+                                    sphereMgr.policymanager.evtPermit.wait();
+                                    
+                                    approve = sphereMgr.policymanager.evtPermit.get(appsid);
+                                    if(approve != null) {
+                                        break;
+                                    }
+                                }
+                            }
+                        } catch(InterruptedException ie) {ie.printStackTrace();}
+                        if(usePolCache != null && usePolCache.equals("yes"))
+                        {
+                            if(approve.equals("yes"))
+                                updatePolicyCache(epr,true);
+                            else
+                                updatePolicyCache(epr,false);
+                        }
+                    }
+                    else
+                    {
+                        if(Debug.on) Debug.print(ModuleName, Debug.INFO, "Policy test for event " + evt + " BYPASSED");
+                        if(pass)
+                            approve = "yes";
+                        else
+                            approve = "no";
+                    }
+                    if(!approve.equals("yes")) { 
+                        if(Debug.on) Debug.print(ModuleName, Debug.INFO, "Policy forced dropping event intended for app " + appsid);
+                        continue;
+                    }
+                    else
+                    {
+                        if(Debug.on) Debug.print(ModuleName, Debug.INFO, "Policy permitted sending event to app " + appsid);
+                        queueLocalEvent(evt);
+                    }
+                }
+            }
+        }
+    }
+    qSAC qthread;
+
     
     public SphereState(SphereManager sm, Sphere sphere) {
         super();
@@ -47,6 +218,17 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
 				);
 		
         sphereMgr.queueEvent(new RegistryEvent(this));
+        
+        if(policyFilter)
+        {
+            // Filter out events before reaching the state manager
+            filterQueue = new PriorityBlockingQueue();
+            qthread = new qSAC("SphereState Filter");
+            qthread.start();
+        }
+        else
+            filterQueue = eventQueue;
+        
         t = new Thread(this,"SphereState");
         t.start();
         
@@ -233,6 +415,13 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
 					}
                 }
         } //killed
+        if(policyFilter)
+        {
+            qthread.running = false;
+            synchronized(filterQueue) {
+                filterQueue.notifyAll();
+            }
+        }
     }
 
     private void checkCacheAndSend(Event evt)
@@ -290,11 +479,19 @@ public class SphereState extends EventReceiver implements Serializable, Runnable
         }
     }
     
-    public void queueEvent(Event evt) {
-		logEventQueued(evt);		// logging trace for analyzer
+    public void queueLocalEvent(Event evt) {
+        logEventQueued(evt);        // logging trace for analyzer
         synchronized(eventQueue) {
             eventQueue.offer(evt);
             eventQueue.notifyAll();
+        }
+    }
+    
+    public void queueEvent(Event evt) {
+		logEventQueued(evt);		// logging trace for analyzer
+        synchronized(filterQueue) {
+            filterQueue.offer(evt);
+            filterQueue.notifyAll();
         }
     }
 
