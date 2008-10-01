@@ -893,6 +893,21 @@ public class PolicyEngine
         return false;
     }
     
+    private boolean comparisonPredicate(String pred)
+    {
+        if(
+            pred.equals("'='") ||
+            pred.equals("'>'") ||
+            pred.equals("'<'") ||
+            pred.equals("'=<'") ||
+            pred.equals("'>='") ||
+            pred.equals("'=\\='")   // Note: Escape character used here. Might not work as desired. Use 'not' instead
+            )
+             return true;
+         else
+             return false;
+     }
+    
     private boolean builtInPredicate(String pred)
     {
         if(
@@ -1940,6 +1955,134 @@ public class PolicyEngine
             return null;
         else
             return ret;
+    }
+    
+    synchronized Vector getGlobalSupportVector(String pred, Hashtable unifier, Hashtable real, boolean provable)
+    {
+        /* If any variable in 'pred' is a 'unifier' key, and 'pred' is global,
+         * return unified 'pred', else recurse on 'pred' till leaf clauses.
+         */
+        if(builtInPredicate(getPredName(pred)))
+            return new Vector(0,1);
+            //return null;
+        String sq = "term_variables(("+pred+"),LISTgetGlobalSupports)";
+        Query q = new Query(sq);
+        if(!q.hasSolution())
+            return new Vector(0,1);
+            //return null;
+        Hashtable h = q.oneSolution();
+        if(h.size() <= 1)   // 'pred' doesn't contain any variables
+            return new Vector(0,1);
+            //return null;
+        Enumeration e = h.keys();
+        /*QueryResult qr = queryResult("",sq);
+        if(qr.count <= 0)
+            return null;
+        if(qr.result[0].size() == 1)    // 'pred' doesn't contain any variables
+            return null;
+        Enumeration e = (qr.result[0]).keys();*/
+        boolean found = false;
+        while(e.hasMoreElements())
+        {
+            String key = (e.nextElement()).toString();
+            if(key.equals("LISTgetGlobalSupports"))
+                continue;
+            if(unifier.containsKey(key))
+            {
+                found = true;
+                break;
+            }
+        }
+        /* If 'pred' doesn't contain any variable of interest, so there's no point attaching it
+         * to a request predicate
+         */
+        if(!found)
+            return new Vector(0,1);
+            //return null;
+        if(global(pred,""))
+        {   // 'unifier' contains all relevant inherited bindings, obfuscating local constants
+            String glob = unify(pred,unifier,null);
+            
+            // Testing purposes
+            String negTest = SpherePrefs.getProperty("NegotiationTesting");
+            if(negTest != null && negTest.equals("on"))
+                numNodesExamined++;
+            
+            Vector vret = new Vector(0,1);
+            vret.addElement(glob);
+            return vret;
+            //return glob;
+        }
+        // Get clauses for pred, replace variables and recurse.
+        sq = "clause((" + pred + "),BgetGlobalSupports)";
+        //qr = queryResult("",sq);
+        QueryResult qr = queryResult("",sq);
+        String ret = "";
+        Vector vret = new Vector(0,1);
+        for(int i=0;i<qr.count;i++)
+        {
+            Object body = qr.result[i].get("BgetGlobalSupports");
+            if(body.getClass() != (new Compound("",new Term[1])).getClass())
+                continue;
+            
+            // Replacing changed variable names with old ones
+            String ostring = replaceOldVarsAfterSubst(body.toString(),qr.result[i],"BgetGlobalSupports");
+            body = Util.textToTerm(ostring);
+            Vector tok = getTokens((Compound)body);
+            
+            // Testing purposes
+            String negTest = SpherePrefs.getProperty("NegotiationTesting");
+            if(negTest != null && negTest.equals("on"))
+                numNodesExamined++;
+            
+            if(provable)
+            {
+                /* If this root of this subtree was provable when it was added to the
+                 * support predicate list (in the calling method), then we need to
+                 * test for the provability of the bodies of all clauses that can be generated
+                 * from this predicate.
+                 * Otherwise we just collect all the global predicates we can irrespective of provability.
+                 */ 
+                QueryResult testbody = queryResult("",unify(ostring,real,null));
+                if(testbody.count < 0)
+                    continue;
+            }
+            
+            Vector cret = new Vector(0,1);
+            for(int j=0;j<tok.size();j++)
+            {
+                //String rv = getGlobalSupports((tok.elementAt(j)).toString(),unifier,real,provable);
+                Vector vrv = getGlobalSupportVector((tok.elementAt(j)).toString(),unifier,real,provable);
+                /*if(rv != null)
+                    if(ret.equals(""))
+                        ret = rv;
+                    else
+                        ret = ret + Constants.DELIM + rv;*/
+                if(cret.isEmpty())
+                    cret = (Vector) vrv.clone();
+                else
+                {
+                    Vector cretn = new Vector(0,1);
+                    for(int vi=0;vi<cret.size();vi++)
+                    {
+                        String cvi = cret.elementAt(vi).toString();
+                        for(int vj=0;vj<vrv.size();vj++)
+                        {
+                            String cvj = vrv.elementAt(vj).toString();
+                            cretn.addElement(cvi + Constants.DELIM + cvj);
+                        }
+                    }
+                    cret = cretn;
+                }
+            }
+            if(!cret.isEmpty())
+                vret.addAll(cret);
+        }
+        /*if(ret.equals(""))
+            return null;
+        else
+            return ret;*/
+        return vret;
     }
     
     synchronized String getGlobalSupports(String pred, Hashtable unifier, Hashtable real, boolean provable)
@@ -4283,6 +4426,7 @@ public class PolicyEngine
                                 /* Get the remaining part of the body of the clause and extract
                                  * the description predicates
                                  */
+                                Vector supportVec = new Vector(0,1);
                                 String support = "";
                                 Vector globVec = new Vector(0,1);
                                 for(int tok=0;tok<pass.size();tok++)
@@ -4302,6 +4446,7 @@ public class PolicyEngine
                                      * and recurse till leaves if it is not global.
                                      */
                                     String rv = getGlobalSupports(token, rem, accumulatedRealBindings, passFlag);
+                                    Vector vrv = getGlobalSupportVector(token, rem, accumulatedRealBindings, passFlag);
                                     if(rv != null)
                                     {
                                         if(support.equals(""))
@@ -4315,20 +4460,49 @@ public class PolicyEngine
                                             globVec.addElement(rv);
                                         }
                                     }
+                                    if(supportVec.isEmpty())
+                                        supportVec = (Vector) vrv.clone();
+                                    else
+                                    {
+                                        Vector supportVecn = new Vector(0,1);
+                                        int svs = supportVec.size();
+                                        for(int svi=0;svi<svs;svi++)
+                                        {
+                                            String ssi = supportVec.elementAt(svi).toString();
+                                            for(int svj=0;svj<vrv.size();svj++)
+                                            {
+                                                String ssj = vrv.elementAt(svj).toString();
+                                                supportVecn.addElement(ssi + Constants.DELIM + ssj);
+                                            }
+                                            if(vrv.size() == 0)
+                                                supportVecn.addElement(ssi);
+                                        }
+                                        supportVec = supportVecn;
+                                    }
                                 }
-                                globVec = removeDuplicates(globVec);
+                                /*globVec = removeDuplicates(globVec);
                                 for(int tok=0;tok<globVec.size();tok++)
                                 {
                                     if(tok == 0)
                                         support = globVec.elementAt(tok).toString();
                                     else
                                         support = support + Constants.DELIM + globVec.elementAt(tok);
-                                }
+                                }*/
                                 
                                 String uPred = unify(pred,rem,null);   // Apply as many bindings as we can
-                                Vector ch = new Vector(0,1);
-                                ch.addElement(uPred + Constants.DELIM + support);
-                                child.addElement(ch);
+                                for(int suppi=0;suppi<supportVec.size();suppi++)
+                                {
+                                    Vector ch = new Vector(0,1);
+                                    //ch.addElement(uPred + Constants.DELIM + support);
+                                    ch.addElement(uPred + Constants.DELIM + supportVec.elementAt(suppi));
+                                    child.addElement(ch);
+                                }
+                                if(supportVec.size() == 0)
+                                {
+                                    Vector ch = new Vector(0,1);
+                                    ch.addElement(uPred);
+                                    child.addElement(ch);
+                                }
                             }
                         }
                         
