@@ -45,6 +45,8 @@ global(F) :-
 	file(F,P),not(publicKey(K,F,P)).
 global(S) :-
 	sphere(S).
+global(S) :-
+	number(S).
 
 voucher(V) :- locationVoucher(V).
 voucher(V) :- socialVoucher(V).
@@ -113,9 +115,34 @@ action(pass,event,EID) :-
 action(run,Prog) :-
 	shell(Prog,0).
 
+action(run,Prog) :-
+	file(Prog,Dir),
+	atom_concat(Dir,'/',COM1),
+	atom_concat(COM1,Prog,COM),
+	shell(COM,0).
+
 action(run,Prog,Result) :-
 	jpl_call('panoply.policy.Helper','generateTemporaryFileName',[],TF),
 	atom_concat(Prog,' 1> ',C1),
+	atom_concat(C1,TF,C),
+	shell(C),
+	open(TF,read,Stream),
+	(readFile(Stream,Result1) ->
+		(close(Stream),
+		delete_file(TF))),
+	string_length(Result1,L),
+	((L>0 -> 
+		(L1 is L-1,
+		sub_string(Result1,0,L1,1,Result))) ;
+	 (L==0 -> 
+		(Result=''))).
+
+action(run,Prog,Result) :-
+	file(Prog,Dir),
+	atom_concat(Dir,'/',Prog1),
+	atom_concat(Prog1,Prog,Prog2),
+	jpl_call('panoply.policy.Helper','generateTemporaryFileName',[],TF),
+	atom_concat(Prog2,' 1> ',C1),
 	atom_concat(C1,TF,C),
 	shell(C),
 	open(TF,read,Stream),
@@ -133,8 +160,8 @@ action(play,File) :-
 	atom_concat('mplayer ',File,C),
 	shell(C,0).
 
-action(prohibit,sound) :-
-	shell('amixer set Master mute',0).
+action(prohibit,sound) :- true.
+%	shell('amixer set Master mute',0).
 
 action(permit,sound) :-
 	shell('amixer set Master 100% unmute',0).
@@ -178,7 +205,7 @@ closedPort(S,Po) :-
 %	 action(run,C,'closed')).
 
 kthToken(Str,Tok,K) :-
-	jpl_new('java.util.StringTokenizer',[Str,' '],ST),
+	jpl_new('java.util.StringTokenizer',[Str,' \t'],ST),
 	kthTokenStrTok(ST,Tok,K),
 	term_to_atom(Tok,Token).
 
