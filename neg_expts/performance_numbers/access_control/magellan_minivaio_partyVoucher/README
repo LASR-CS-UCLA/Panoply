@@ -1,0 +1,1 @@
+With no PE check and Policy Cache, number of events are 10000 each. For the one with PE check, it is 1000 events. For checking negotiation times, it is 1 event each.
