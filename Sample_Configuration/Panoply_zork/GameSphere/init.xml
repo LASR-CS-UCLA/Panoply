@@ -1,0 +1,25 @@
+<location name="init" path="none">
+  <enteractor name="Morrison" location="office"/>
+  <setval var="WesleyState" val="start"/>   <!--"start/Bomb/Janss/Royce"-->
+  <setval var="MorrisonState" val="start"/>  <!--"start/William/Renata/Renata2/left"-->
+  <setval var="RowanHeard" val="false"/>     <!--Rowan hears Jill and Wesley in lab: "true/false"-->
+  <setval var="RenataLeftLab" val="false"/>  <!--???? not sure if we need this-->
+  <setval var="AmandaRoyce" val="start"/>    <!--for nested dialog: "start/stairs"-->
+
+  <!--conversation guards only (no real plot interaction)-->
+  <setval var="Garden_RowanVanessa" val="false"/>   <!--has rowan talked to vanessa in garden-->
+  <setval var="Bomb_RowanVanessa" val="false"/>   <!--has rowan talked to vanessa in bomb-->
+  <setval var="Fountain_RenataWesley" val="false"/>
+  <setval var="Fountain_Rowan" val="false"/>
+  <setval var="Fountain_Amanda" val="false"/>
+  <setval var="Powell_Renata" val="false"/>
+  <setval var="Powell_William" val="false"/>
+  <setval var="Powell_Rowan" val="false"/>
+  <setval var="Office_Rowan" val="false"/>      <!--renata's office interaction is handled by MorrisonState-->
+  <setval var="Office_William" val="false"/>    <!--"false/intermediate/true"-->
+  <setval var="Lab_William_Students" val="false"/>
+  <setval var="Lab_William_Professor" val="false"/>
+  <setval var="Lab_Renata" val="false"/>
+  <setval var="Janss_William" val="false"/>
+  <setval var="Janss_Renata" val="false"/>
+</location>

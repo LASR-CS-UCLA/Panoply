@@ -1,0 +1,212 @@
+package panoply.policy;
+
+import java.io.*;
+import java.security.KeyStore;
+import java.security.cert.Certificate;
+import java.security.cert.X509Certificate;
+import java.util.*;
+
+
+import jpl.*;
+
+import panoply.security.*;
+
+class thr extends Thread
+{
+    public thr()
+    {
+        super();
+        start();
+    }
+    
+    public void run()
+    {
+        /*try{
+        String type = KeyStore.getDefaultType();
+        System.out.println("TYPE: " + type);
+        KeyStore ks = KeyStore.getInstance(type);
+        char password[] = {'p','a','n','o','p','l','y'};
+        FileInputStream fis = new FileInputStream("../../../PanoplyKeyStore");
+        ks.load(null,password);
+        fis.close();
+        CertCreator cc = new CertCreator(ks, "clientsphere", password);
+        Enumeration e = ks.aliases();
+        while(e.hasMoreElements())
+        {
+            X509Certificate cert = (X509Certificate) (ks.getCertificateChain((e.nextElement()).toString()))[0];
+            System.out.println("Certificate alias: " + cert);
+            System.out.println("After : Before :: "+ cert.getNotAfter() + " : " + cert.getNotBefore());
+        }
+        }catch(Exception e) {e.printStackTrace();}*/
+        Query q = new Query("consult('database/PolicyTest.pl')");
+        System.out.println("Consultation resulted in: " + q.hasSolution());
+    }
+}
+
+class PolicyTest
+{
+	public static void main(String args[])
+    throws Exception
+	{
+		PolicyEngine peng = new PolicyEngine("sph");
+		JPL.setDTMMode(false);
+		Hashtable uni = new Hashtable();
+		uni.put("X","cat");
+		uni.put("Z","Y");
+		String query = "func(Y,crab(Z,tooth),print(X))";
+		System.out.println("QVal: "+peng.unify(query,uni,null));
+		//Query q = new Query("consult('database/server_policy.pl')");
+		
+		/*QueryResult q1 = peng.queryResult("database/server_policy.pl","listing(validCertificate)");
+		System.out.println(q1);
+		System.out.println(peng.addStatement("validCertificate(google)"));
+		QueryResult q2 = peng.queryResult("","listing(validCertificate)");
+		System.out.println(q2);
+		Hashtable q[] = new Hashtable[5];
+		Object o1 = q.getClass();
+		Object o2 = (q2.result).getClass();
+		System.out.println(o1);
+		System.out.println(o2);
+		if(o1 == o2)
+		    System.out.println("Equal");*/
+		
+		// Testing the recursive request generating function in the PolicyEngine class (getValidOptionsRecursively)
+        //String cstring = "','(bum(A),','(dum(F),gum(G)))";
+        String cstring = "','(bum(A),','(dum(F),','(bum(tom),fum(Mum)),gum(G)))";
+        Compound com = (Compound)(Util.textToTerm(cstring));
+        System.out.println("Compound INFO: " + com.name() + " ; " + com.arity());
+        peng.setKB("database/client_policy.pl");
+        Vector tok = peng.getTokens(com);
+        System.out.println("-----------------");
+        for(int i=0;i<tok.size();i++)
+            System.out.println(tok.elementAt(i));
+        System.out.println("-----------------");
+		Hashtable unifier = new Hashtable();
+		unifier.put("S","tool");
+		String head = "mem(S)";
+        System.out.println(peng.replaceVar("bum(_2,_3)","S","_2"));
+		Vector requests = peng.getValidOptionsRecursively("database/PolicyTest.pl", head, unifier, null, null, null, null);
+		//Vector requests = peng.getValidOptions("database/PolicyTest.pl", head, unifier);
+		System.out.println("REQ: "+requests.size());
+		Vector v = new Vector(0,1);
+		for(int j=0;j<requests.size();j++)
+		{
+		    System.out.print("Option "+j+": ");
+		    v = (Vector)(requests.elementAt(j));
+		    for(int i=0;i<v.size();i++)
+		        System.out.print((v.elementAt(i)).toString() + " ; ");
+		    System.out.println("");
+		}
+        System.out.print("Testing white space removal:  ");
+		System.out.println(peng.removeWhiteSpaces(" bund (S, mor )"));
+        
+        // Creating and verifying certificates
+        //thr t = new thr();
+        String type = KeyStore.getDefaultType();
+        System.out.println("TYPE: " + type);
+        KeyStore ks = KeyStore.getInstance(type);
+        char password[] = {'p','a','n','o','p','l','y'};
+        FileInputStream fis = new FileInputStream("../../../PanoplyKeyStore");
+        ks.load(fis,password);
+        fis.close();
+        //CertCreator cc = new CertCreator(ks, "clientsphere", password);
+        //CertCreator cc1 = new CertCreator(ks, "pompomsphere", password);
+        {
+            /*Security.addProvider(new BouncyCastleProvider());
+            KeyPairGenerator kpg = null;
+            try {
+             kpg = KeyPairGenerator.getInstance("RSA");
+            } catch (NoSuchAlgorithmException nsae) {nsae.printStackTrace();}
+            SecureRandom sr = new SecureRandom();
+            sr.nextInt();
+            kpg.initialize(2048,sr);
+            KeyPair kp = kpg.genKeyPair();
+            System.out.println(kp);
+            PrivateKey privKey = kp.getPrivate();
+            PublicKey pubKey = kp.getPublic();
+            
+            Certificate[] chain = new Certificate[1];
+            
+            try {
+            chain[0] = CertCreator.createMasterCert(pubKey, privKey);
+            } catch(Exception ee) {ee.printStackTrace();}
+
+            try {
+             ks.setKeyEntry("clientsphere", privKey, password, chain);
+            } catch (KeyStoreException kse) {kse.printStackTrace();
+            }*/
+            Enumeration e = ks.aliases();
+            while(e.hasMoreElements())
+            {
+                String ali = (e.nextElement()).toString();
+                NegotiationMessage nm = new NegotiationMessage(NegotiationMessageType.OFFER);
+                System.out.println("Created message: " + nm);
+                nm.attachExtra(1,(X509Certificate) (ks.getCertificateChain(ali))[0]);
+                System.out.println("Updated message: " + nm);
+                System.out.println("Hashtable extra: " + nm.extra);
+                Vector nmv = (Vector) nm.extra.get("1");
+                for(int vi=0;vi<nmv.size();vi++)
+                {
+                    System.out.println("Vector element : " + vi);
+                    System.out.println("Cert in message: " + (Certificate)nmv.elementAt(vi));
+                }
+                /*System.out.println("Certificate alias: " + ali);
+                X509Certificate cert = (X509Certificate) (ks.getCertificateChain(ali))[0];
+                System.out.println("Certificate: " + cert);
+                System.out.println("Certificate Subject Principal: " + cert.getSubjectX500Principal().toString());
+                //System.out.println("Certificate Subject Principal: " + cert.getSubjectX500Principal().getName("CANONICAL"));
+                System.out.println("After : Before :: "+ cert.getNotAfter() + " : " + cert.getNotBefore());*/
+            }
+        }
+        PanoplyX509KeyManager pkm = new PanoplyX509KeyManager(ks, password);
+        X509Certificate[] x5c = pkm.getCertificateChain("localsphere");
+        String[] als = pkm.getServerAliases("RSA",null);
+        /*for(int i=0;i<als.length;i++)
+            System.out.println("Alias " + i + ": " + als[i]);
+        for(int i=0;i<x5c.length;i++)
+            System.out.println("New Certificate Subject Principal: " + x5c[i].getSubjectX500Principal().toString());*/
+        thr t = new thr();
+        while(t.isAlive());
+        thr t1 = new thr();
+        Hashtable unf = new Hashtable();
+        unf.put("S","dummySphere");
+        System.out.println("Second Order request processing\n--------------------------------");
+        requests = peng.getValidOptionsRecursively("","member(S)",unf, null, null, null, null);
+        for(int j=0;j<requests.size();j++)
+        {
+            System.out.print("Option "+j+": ");
+            v = (Vector)(requests.elementAt(j));
+            for(int i=0;i<v.size();i++)
+                System.out.print((v.elementAt(i)).toString() + " ; ");
+            System.out.println("");
+        }
+        unf.remove("S");
+        unf.put("Y","ucla");
+        System.out.println("Unified: " + peng.unify("possess(s,certificate(Y))",unf,null));
+        
+        // Checking event-action update policies
+        (new Query("consult('database/door.pl')")).oneSolution();
+        (new Query("assert(openD(door3564))")).oneSolution();
+        //peng.addStatement("openD(door3564)");
+        System.out.println("Asserted");
+        //(new Query("update")).allSolutions();
+        Query upd = new Query("clause(update,Body)");
+        Hashtable updh[] = upd.allSolutions();
+        for(int i=0;i<updh.length;i++)
+        {
+            String ups = updh[i].get("Body").toString();
+            System.out.println(ups);
+            /*if(s.contains("openDuration"))
+            {
+                System.out.println("RUNNING: " + s);
+                (new Query(s)).oneSolution();
+            }
+            else*/
+            (new Query(ups)).oneSolution();
+            //Query upsd = new Query("write('Opening the Door')");
+            //upsd.oneSolution();
+            //Query upsd = new Query("listing(door)");
+            //upsd.oneSolution();
+        }
+	}
+}

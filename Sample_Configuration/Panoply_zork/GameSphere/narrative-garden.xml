@@ -1,0 +1,119 @@
+<!DOCTYPE location SYSTEM "locationDTD.xml">
+
+<location name="Boelter Garden" path="narrative">
+
+  <loctext>A quiet garden hides in the middle of the building.  Few use it for more than a quick walkway between floors, but some sit and read, eat and think, enjoying its shade and its peacefulness.  It's only when you blur your eyes to the distance that you don't see eight floors looming overhead.  Professors' office windows overlook everything: one hundred Rappaccinis, watching the strange, tropical garden from above.  People sit amongst the banana leaves and sits on the wooden-slatted benches, listening to footsteps from the balconies above.  Those above look down on the lonely student, huddled in the half-light and shake their heads.  Birds fly down to investigate this strange patch of green ensconced in the middle of such a building.  They seem breathless when they finally arrive at plant-life, fearing it was a desert mirage that they spied--one hundred air-conditioning ducts to end their journey.  </loctext>
+
+<!--=====================RENATA==============================-->
+
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="Renata"/>
+      <valcond var="Garden_RowanVanessa" val="false"/>
+    </and></cond>
+    <loctext>On one of the benches along the far side of the garden, past a busted fountain, sheltered by plants, a woman quietly marks on a sheaf of papers with a red pen.  As you walk closer, the woman looks up and smiles.  "Hey Renata.  Has your day been as interesting as mine?  I haven't seen you since the last party over at Gary's.  Amanda, one of Gary's students told me what was going on."<p/>"Did she tell you that Gary suspects Wesley?" you ask her, hopeful that you won't have to break the news.<p/>"No," Vanessa whispers, putting down her papers and pen.  "Damn him.  Wesley's really gotten in over his head this time.  We broke up yesterday and now this!  And of course everyone assumes that I'm still responsible for him.  Well, I'm not.  I'm not cleaning up his messes anymore.  I have enough of my own.  I understand that he's depressed about losing his professorship, but he did some stupid things.  Who plagiarizes when you're dating an editor?"  Vanessa holds up her red pen for emphasis.  "I don't know what he's up to Renata, but I know that he has it out for Gary.  The things he's been saying about Gary's research are pretty damning.  But I have to filter everything he says with about fifty grains of salt.  Wesley has a penchant for the dramatic."<p/>"Yes, he does," you agree.  "I think he may have written Gary a threatening email too.  What happened yesterday that caused you to break it off with him?"<p/>"I had enough.  He was ranting again, about Gary and how Gary had stolen his ideas and was getting all the glory.  He was freaking out.  I just couldn't handle it anymore.  He's turned into someone that I don't even recognize--even the way he walks is different.  Did you know that he still comes in for work every day?  He sets up shop at Powell, down in the stacks.  He's also fascinated with the new nanotechnology building--especially since he was on the committee to get the whole thing started."<p/>"I need to talk to him," you find yourself saying.  "I should help Gary out as much as I can.  If Wesley really stole the vials, he could be in danger, we all could.  I'll go to the Bomb Shelter and Powell.  Are there any other places I should look?"<p/>"The fountain.  He was raving about the silly inverted fountain a few days ago, the one over by the music building.  He used to love the poet Li-Young Lee; he used to read me his poetry.  A few nights ago I found a slip of paper with a few lines from one of his poems written over and over.  Scrawled, really."  </loctext>
+
+  <action>
+  
+  <choicetext>Ask about the poem.</choicetext>
+  <loctext>"Do you remember the lines that mention the inverted fountain?  I'm trying to help Morrison figure out who did this."<p/>"Yes, I think I do," says Vanessa, thinking back to a few nights back.<br/><br/><i>I'd eat, each moment <br/>of that soft-finned fruit,<br/>inverted fountain in which I don't see me.</i><br/><br/>I don't know what it means, if anything.  Oh Renata, this is so hard."<p/>You excuse yourself from Vanessa and leave her to editing and thinking about Wesley.  You wonder if he's really gone crazy--it sure seems that way.  You begin trudging towards the Bomb Shelter, not sure if you really want to see Wesley there or not.</loctext>
+  </action>
+
+    <action>
+      <choicetext>Thank her and say good bye.</choicetext>
+      <loctext>You excuse yourself from Vanessa and leave her to editing and thinking about Wesley.  You wonder if he's really gone crazy--it sure seems that way.  You begin trudging towards the Bomb Shelter, not sure if you really want to see Wesley there or not.</loctext>
+
+    </action>
+  </scen>
+
+
+<!--=====================ROWAN==============================-->
+  <scen>
+    <cond>
+      <actorcond var="name" val="Rowan"/>
+    </cond>
+   <loctext>On one of the benches along the far side of the garden, past a busted fountain, sheltered by plants, a woman quietly eats a sandwich.  </loctext>
+  </scen>
+
+
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="Rowan"/>
+      <prescond name="William"/>
+    </and></cond>
+    <loctext>A campus security officer sits next to her.  The two are deep in conversation.  She looks up as she hears you approaching.  "Rowan!" her weary face lights up.  "Thanks for stopping by.  Officer Tapping, this is Rowan Singh; he's one of UCLA's amazing technical support staff."<p/>"Hi Officer," you say as hold out your hand in greeting.  After shaking your hand, the officer excuses himself and exits the Garden, leaving the two of you alone.  </loctext>
+    </scen>
+
+
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="Rowan"/>
+      <cond><valcond var="Garden_RowanVanessa" val="false"/></cond>
+    </and></cond>
+    <loctext>"People won't leave me alone today; I guess I'm a popular girl!"</loctext>
+
+    <action>
+      <cond></cond>
+      <choicetext>Listen to what's happened.</choicetext>
+      <loctext>"Everyone's been telling me what Wesley's been up to; I can't get a moment's peace!  He really has gone crazy.  Wesley's stolen Morrison's nanites, sent Morrison threatening emails; he's gone off the deep end."<p/>"Listen Vanessa," you gulp.  "There's something I need to tell you.  I just went to visit Professor Morrison.  He needed some help with a threatening email that somebody sent him.  Well.  I went to his lab and saw this crazy guy there--Morrison says that he's Wesley--and this guy killed one of the students.  I saw the student, dead, on the lab table and Wesley just brushed right by me without even stopping.  Vanessa, what's going on?"<p/>"Oh my god.  He did that?  Lord, he..." Vanessa's voice trails off for a minute and she looks as if she's about to cry.  Then, after taking a deep breath, a quiet resolve hardens her face and she turns to you.  "Of course.  Yes.  Well, Wesley is convinced that Professor Morrison stole his research.  It's not true of course.  We were good friends with Gary, and the two would always bounce research ideas off each other--they worked in the same sort of field, you know.  The sad thing is, Wesley's funding had run out about six months back, while Morrison got the big NSF grant that everyone wanted.  After that Wesley got really depressed.  He was just not himself.  He was convinced that Morrison's success was partly his own and he got really jealous.  Their friendship started dissolving overnight.  When I broke it off with him yesterday, he was completely manic.  He couldn't stop talking about Morrison's bacteria.  So apparently Wesley stole the vials containing all the viable nanites, wrote Morrison the threatening email you mentioned, and then killed the only witness to the crime."<p/>Vanessa looks at you with brimful eyes, "Let's go find him.  I know where he goes these days."  You both get up from the bench and start walking to the Bomb Shelter.  </loctext>
+
+    <setval var="Garden_RowanVanessa" val="true"/>
+    </action>
+
+    <action>
+      <choicetext>Interrupt Vanessa and tell her what happened.</choicetext>
+      <loctext>"Listen Vanessa," you gulp.  "There's something I need to tell you.  I just went to visit Professor Morrison.  He needed some help with a threatening email that somebody sent him.  Well.  I went to his lab and saw this crazy guy there--Morrison says that he's Wesley--and this guy killed one of the students.  I saw the student, dead, on the lab table and Wesley just brushed right by me without even stopping.  Vanessa, what's going on?"<p/>Vaneesa seems shocked by what you've just said.  "Well, it seems that Wesley has stolen Professor Morrison's nanites.  I mean, Professor Morrison was working on this project where you take bacter..."<p/>"I know what nanites are."<p/>"Of course.  Yes.  Well, Wesley is convinced that Professor Morrison stole his research.  It's not true of course.  We were good friends with Gary, and the two would always bounce research ideas off each other--they worked in the same sort of field, you know.  The sad thing is, Wesley's funding had run out about six months back, while Morrison got the big NSF grant that everyone wanted.  After that Wesley got really depressed.  He was just not himself.  He was convinced that Morrison's success was partly his own and he got really jealous.  Their friendship started dissolving overnight.  When I broke it off with him yesterday, he was completely manic.  He couldn't stop talking about Morrison's bacteria.  So apparently Wesley stole the vials containing all the viable nanites, wrote Morrison the threatening email you mentioned, and then killed the only witness to the crime."<p/>Vanessa looks at you with brimful eyes, "Let's go find him.  I know where he goes these days."  You both get up from the bench and start walking to the Bomb Shelter.  </loctext>
+
+    <setval var="Garden_RowanVanessa" val="true"/>
+    </action>
+  </scen>
+
+
+
+<!--=====================AMANDA==============================-->
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="Amanda"/>
+      <valcond var="Garden_RowanVanessa" val="false"/>
+    </and></cond>
+    <loctext>You find Vanessa looking at her papers with a saddened expression on her face.  Once you approach, however, her she warmly says hello.  You have always liked Vanessa and make a point of having all your papers to her with plenty of time to edit.<p/>"Hey Vanessa," you sit next to her on the bench.  "How are you doing today?  Did you hear that someone stole all our vials in my lab?  Totally bizarre."<p/>"I had heard some rumor about a theft in the building.  It's terrible that this kind of thing can happen, especially with all the security measures we take.<p/>"Hey, how's Professor Wesley?" you asked, prepared for an interesting answer given that he was just fired from the university.<p/>"Actually," Vanessa tells you, leaning in close.  "We broke it off.  I saw him last night and he seemed extremely upset.  I don't know if you know this, but the university fired him.  They claimed he was falsifying his research.  Wesley always was so serious about academic integrity; I just can't believe he would do that.  But he was constantly complaining about his career--how he'd never get tenure.  He needed a break, Amanda, but instead he got crushed.  I really feel sorry for him.<p/>"When I told him I thought we should end everything, he blew up.  He started yelling and screaming, 'How could you do this to me?'  And then he started shrieking and talking to someone or something behind me--as if there was a whole group of invisible people behind me.  He yelled, 'You all will pay.'  And then he stormed off.  I think he's snapped."<p/>"Geez," you say, sympathetically.  "That's weird.  It sounds like you did the right thing."  You squeeze her hand for emphasis.  "I should probably go find Professor Morrison and figure this whole thing out.  Let me know if you want to get a coffee later; I could totally use one.  Hey, do you have any idea where Wesley could be right now?"<p/>Vanessa thinks for a moment.  "Well, there are a few places I know he used to like reading at:  Powell Library and near the Inverted Fountain.  I guess you could try there.  He's probably still around.  His whole life is here.  He's started going to Powell a lot more in the past few weeks...something about how people forget all the information inside books.  I think he's just upset that he really has no place here now.  He can go where ever he wants in the library and nobody can stop him.  He's probably reading Hegel," Vanessa sighs, it's obvious this situation is wearing on her.  "He also used to have lunch over near the Bomb Shelter a lot.  He liked to watch all the construction on the new nanotech building.  Honestly, I'm not sure where you should look. "<p/>You get up and begin the walk back to your advisor's office.  </loctext>
+
+  </scen>
+
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="Amanda"/>
+      <prescond name="Renata"/>
+    </and></cond>
+
+    <loctext>You hear a noise from the other side of the garden and look up.  It's Professor Altman, some sociology professor that's always talking to Morrison about her research.  You give her a half smile and continue.  </loctext>
+  </scen>
+
+<!--=======================WILLIAM==============================-->
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="William"/>
+      <valcond var="Garden_RowanVanessa" val="false"/>
+    </and></cond>
+    <loctext>On one of the benches along the far side of the garden, past a busted fountain, sheltered by plants, a woman quietly eats a sandwich while paging through a magazine.  As you walk closer, the woman looks up wearily.<p/>"The secret's out, huh?  A girl can't eat lunch these days without people bugging her about her ex.  You must be from Campus Security.  Oh, don't laugh; you're the third person to come and visit me today.  Usually nobody comes here but me to eat lunch, well, me and a few squirrels.  So you want to talk about Wesley, right?"  </loctext>
+
+  <action>
+    <cond><and>
+
+    </and></cond>
+  <choicetext>"Yes, ma'am"</choicetext>
+  <loctext>"Well, that's Wesley for you.  Wesley was my boyfriend until some time yesterday.  We had been dating for a while now; long enough to live together and to share things like coffee cups and parking passes.  Well, a month ago, Wesley was accused of plagiarizing another professor's lab results and publishing them.  I don't know if he did it or not; the evidence was certainly damning, but it doesn't sound like something the old Wesley would do.  Wesley and I met when I edited a paper for him, his most important.<p/>"We were good friends with Gary, and the two would always bounce research ideas off each other--they worked in the same sort of field, you know.  The sad thing is, Wesley's funding had run out about six months back, while Morrison got the big NSF grant that everyone wanted.  After that Wesley got really depressed.  He was just not himself.  He was convinced that Morrison's success was partly his own and he got really jealous.  Their friendship started dissolving overnight.  When I saw him yesterday, he was completely manic.  He couldn't stop talking about Morrison's bacteria.  He's probably still around.  His whole life is here.  He's started going to Powell a lot...something about how people forget all the information inside books.  I think he's just upset that he really has no place here now.  He can go where ever he wants in the library and nobody can stop him.  He's probably reading Hegel," Vanessa sighs and chews on a carrot.  "He also used to have lunch over near the Bomb Shelter a lot.  He liked to watch all the construction on the new nanotech building.  Honestly, I'm not sure where you should look.  I can give you his cell number if you'd like.  It's 310.465.8931.  Listen, I've got to go back to work now, but it was nice talking to you."<p/>Once you're outside of Boelter and have better reception, you dial the number.  It's picked up on the first ring.  All you here is construction and someone sniffling and giggling.  You listen for about thirty seconds before it's clear that nobody will answer your repeated hellos.  You decide to walk over to the Bomb Shelter and see if Wesley is over near the new construction.  </loctext>
+  </action>
+
+  <action>
+    <cond><and>
+
+   </and></cond>
+  <choicetext>Ask about Morrison.</choicetext>
+  <loctext>"Actually Vanessa, I want to talk about any information you might know about Professor Morrison and his lab."<p/>"We were good friends with Gary, and the two would always bounce research ideas off each other--they worked in the same sort of field, you know.  The sad thing is, Wesley's funding had run out about six months back, while Morrison got the big NSF grant that everyone wanted.  After that Wesley got really depressed.  He was just not himself.  He was convinced that Morrison's success was partly his own and he got really jealous.  Their friendship started dissolving overnight.  When I saw him yesterday, he was completely manic.  He couldn't stop talking about Morrison's bacteria.  He's probably still around.  His whole life is here.  He's started going to Powell a lot....something about how people forget all the information inside books.  I think he's just upset that he really has no place here now.  He can go where ever he wants in the library and nobody can stop him.  He's probably reading Hegel," Vanessa sighs and chews on a carrot.  "He also used to have lunch over near the Bomb Shelter a lot.  He liked to watch all the construction on the new nanotech building.  Honestly, I'm not sure where you should look.  I can give you his cell number if you'd like.  It's 310.465.8931.  Listen, I've got to go back to work now, but it was nice talking to you."<p/>Once you're outside of Boelter and have better reception, you dial the number.  It's picked up on the first ring.  All you here is construction and someone sniffling and giggling.  You listen for about thirty seconds before it's clear that nobody will answer your repeated hellos.  You decide to walk over to the Bomb Shelter and see if Wesley is over near the new construction.  </loctext>
+  </action>
+
+
+  </scen>
+
+</location>

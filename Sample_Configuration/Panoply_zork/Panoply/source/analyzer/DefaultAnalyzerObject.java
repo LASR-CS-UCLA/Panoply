@@ -1,0 +1,68 @@
+package analyzer;
+
+public class DefaultAnalyzerObject implements AnalyzerObject {
+	
+	String uniqueIDString = null;
+	AnalyzerObjectType objectType = null;
+	
+	public DefaultAnalyzerObject(){
+		uniqueIDString = (new java.rmi.dgc.VMID()).toString();
+		objectType = new AnalyzerObjectType(this.getClass().getCanonicalName());
+	}
+	
+	public DefaultAnalyzerObject(String id, AnalyzerObjectType type){
+		uniqueIDString = id;
+		objectType = type;
+	}
+	
+	public DefaultAnalyzerObject(String stringObject){
+		uniqueIDString = stringObject;
+		if (stringObject!=null){
+			objectType = new AnalyzerObjectType(stringObject.getClass().getCanonicalName());
+		} else objectType = null;
+	}
+	
+	public DefaultAnalyzerObject(Class classObject){
+		if (classObject==null) {
+			uniqueIDString = null;		
+			objectType = null;
+		} else {
+			uniqueIDString = classObject.getCanonicalName();
+			objectType = new AnalyzerObjectType(classObject.getCanonicalName());			
+		}
+	}
+	
+	public void setAnalyzerObjectID(String id){
+		uniqueIDString = id;
+	}
+	
+	public String getAnalyzerObjectID(){
+		return uniqueIDString;
+	}
+	
+	public void setAnalyzerObjectType(AnalyzerObjectType type){
+		objectType = type;
+	}
+	
+	public AnalyzerObjectType getAnalyzerObjectType(){
+		return objectType;
+	}
+	
+	/*
+	 * (non-Javadoc)
+	 * @see analyzer.AnalyzerObject#getAnalyzerObjectState()
+	 * implement AnalyzerObject
+	 * 
+	 * not used since this wrapper event normally used one so no need state
+	 * 
+	 */
+	public AnalyzerObjectState getAnalyzerObjectState(){
+		return null;
+	}
+	
+	public final static AnalyzerObject createAnalyzerObject(Object obj){
+		if (obj==null) return null;
+		if (obj instanceof AnalyzerObject) return (AnalyzerObject) obj;
+		return new DefaultAnalyzerObject(obj.toString(), new AnalyzerObjectType(obj.getClass().getCanonicalName()));
+	}
+}

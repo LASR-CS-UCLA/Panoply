@@ -1,0 +1,84 @@
+<!DOCTYPE location SYSTEM "locationDTD.xml">
+
+<location name="royce" path="narrative">
+
+  <loctext>Outside Royce, it always pays to look up.  Even more impressive than Powell's unruly frescoes, Royce's murals create a colorful heaven for passersby.  Lady Science chats with Dame Art, while other personified academic disciplines look down from their post, rosy arrows claiming the passing students for themselves.  Students sit on the ledges, basking in sun, whilst waiting for class.  The ledge under which students walk back-and-forth everyday gives Royce a feel of airy seclusion. <p/>On the edge of Royce, still under the watchful eye of the Disciplines, a stairway descend down to another part of campus.  In the middle of Royce, a tower juts into the sky, the disciplines carrying its heavy weight.<p/></loctext>
+
+<!--=====================RENATA==============================-->
+
+  <scen>
+    <cond>
+      <actorcond var="name" val="Renata"/>
+    </cond>
+    <loctext>You dust yourself off and look towards Royce.  You see a large group of people standing in front of the building, but a tree obscures your view of the tower.  You run towards JANSS steps and look up.  Wesley's contorted body hangs out of one of the tower windows.  You see someone who looks like Jill grab something out of Wesley's jacket.  He yelps at her, losing his hold on the window and falls to the ground.<p/>
+	Professor Morrison stands protectively over Wesley's dead body, checking for a pulse, but also feeling for anything that could be the vials.  He shakes his head to someone in the crowd.  <p/>
+	Vanessa walks up to Wesley and brushes the hair out of his eyes.  She leans on Morrison for support.  You walk up to Morrison and put your hand on his shoulder, squeezing it so he knows you're there.  Vanessa shrugs at you, shaking her head.  Nobody says anything.  <p/>
+	Vanessa pats at her jacket and smiles, pulling out a vial and giving it to Morrison.  "He wanted you to have this," she said.  "He wanted me to tell you that it's okay.  That everything is alright now."  </loctext>
+  </scen>
+
+
+<!--=====================ROWAN==============================-->
+
+  <scen>
+    <cond>
+      <actorcond var="name" val="Rowan"/>
+    </cond>
+    <loctext>You see Wesley's body fall off the top of the tower from a distance.  Vanessa sees him a moment before you do and breaks into a run. There's no hope that she'll catch him in time, but her body flies fast--up two steps at once.  You lag behind; it isn't your place to follow Wesley now.<p/>
+	Professor Morrison stands protectively over Wesley's dead body, checking for a pulse, but also feeling for anything that could be the vials.  He shakes his head to someone in the crowd.<p/>
+	Vanessa walks up to Wesley and brushes the hair out of his eyes.  She leans on Morrison for support.  You stand near the crowd, watching.  Nobody says anything.<p/>
+	Vanessa pats at her jacket and smiles, pulling out a vial and giving it to Morrison.  "He wanted you to have this," she said.  "He wanted me to tell you that it's okay.  That everything is alright now."  </loctext>
+  </scen>
+
+
+<!--=====================AMANDA==============================-->
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="Amanda"/>
+      <valcond var="AmandaRoyce" val="start"/>
+    </and></cond>
+
+    <loctext>People are gathering off to the side of Royce to see what's going on.  As you run, Jill moves ahead of you and you lose her in the crowd.  You look to your left and you see  Morrison who is out of breath and can't make it any further.  </loctext>
+
+    <action>
+      <choicetext>Talk to Morrison.</choicetext>
+      <loctext>Morrison looks at you with a tired face.  "It's alright Amanda.  I'm all right.  Get the vials from Jill.  Stop her."<p/>
+	You stare at Morrison for a second.  He knows everything.<p/>You can see Wesley's contorted body at the top of the tower, hanging from one of the railings.  You hear Vanessa screaming at Wesley, but he doesn't hear her.  Then you push your way past people so you can run inside and find the tower staircase, but you've never been inside Royce.  You don't know where to go.  </loctext>
+      <setval var="AmandaRoyce" val="stairs"/>
+    </action>
+
+    <action>
+      <choicetext>Follow Jill.</choicetext>
+      <loctext>You can see Wesley's contorted body at the top of the tower, hanging from one of the railings.  You hear Vanessa screaming at Wesley, but he doesn't hear her.  Then you push your way past people so you can run inside and find the tower staircase, but you've never been inside Royce.  You don't know where to go.  </loctext>
+      <setval var="AmandaRoyce" val="stairs"/>
+    </action>
+  </scen>
+
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="Amanda"/>
+      <valcond var="AmandaRoyce" val="stairs"/>
+    </and></cond>
+    <action>
+      <choicetext>Climb up the stairs and get the vials from Wesley.</choicetext>
+      <loctext>You don't care where Jill is at this point; you have to get the vials from Wesley before he does something stupid.  You climb as many sets of stairs as you can find.  You reach the top of the tower to find Wesley jumping, his arms splayed out into air.  You look down and see a group of people surrounding Wesley's body.  Morrison reaches past them and begins patting down Wesley's jacket.  He yells up to you, "The vials are missing."<p/>
+	In the distance, you see Jill racing towards Janss Steps with the vial in her hands.</loctext>
+    </action>
+
+    <action>
+      <choicetext>Wait and see what Jill does.</choicetext>
+      <loctext>You know that Jill is somewhere inside of Royce, but you don't know what exit she'll use.  Right in front of you a door bursts open and out runs Jill.  The door hits you soundly in the shoulder and you fall onto the tile.  Jill sees you and begins to run as fast as she can.   You join the chase and head for JANSS steps, following her closely the entire way.  Your lungs are screaming by the time you get to Ackerman turn-around--you are only a few feet behind her now.  You see a window roll down in a nearby car and Jill shoves her hands into the car, throwing the vials into someone's waiting hands.  You stop running.  "Shit," you here her say.  "One of the vials broke all over me."  Before you can stop her, she gets in the waiting car and drives away.  </loctext>
+    </action>
+
+  </scen>
+
+
+<!--=======================WILLIAM==============================-->
+  <scen>
+    <cond>
+      <actorcond var="name" val="William"/>
+    </cond>
+<loctext>The woman are running as fast as they can towards Royce.  The blonde one runs into the crowd and you see one of Royce's doors open, and you lose the other in the crowd of people.  Looking towards the second woman, you see a group of people looking up towards athe tower.  Just as you get there, a body falls to the ground with a hollow thunk.  It's Wesley.  You look up and see a fire-door closing.  It's a crime scene now.  You force students to go back to class, bystanders to leave enough room for the body.  You don't move the three people who kneel by Wesley's body.  Professor Morrison talks to Vanessa, Wesley's ex-girlfriend.  The other Professor kneels across from them, staring at Wesley.  You call your boss.  "Lee, we need some back-up here.  I think I finally figured out what's going on."  </loctext>
+
+  </scen>
+
+</location>

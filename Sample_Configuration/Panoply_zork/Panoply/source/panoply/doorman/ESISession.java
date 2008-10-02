@@ -1,0 +1,129 @@
+/*
+ * Created on Feb 11, 2005
+ *
+ * TODO To change the template for this generated file go to
+ * Window - Preferences - Java - Code Style - Code Templates
+ */
+package panoply.doorman;
+
+
+import java.io.*;
+import java.net.InetAddress;
+import javax.net.ssl.SSLHandshakeException;
+import javax.net.ssl.SSLSocket;
+
+import panoply.event.*;
+import panoply.network.Network;
+import panoply.sphere.SphereHandle;
+import panoply.utils.debug.Debug;
+
+import panoply.apps.analyzer.*;
+import analyzer.*;
+
+/**
+ * @author kfe
+ *
+ * TODO To change the template for this generated type comment go to
+ * Window - Preferences - Java - Code Style - Code Templates
+ */
+public class ESISession extends EventSender implements Runnable {
+    private static String moduleName = "ESISession";
+	SSLSocket sock;
+    Doorman dm;
+    
+    ObjectInputStream ois = null;
+    ObjectOutputStream oos = null;
+    JoinEvent je_query = null;
+    JoinEvent je_resp = null;
+    
+    public ESISession (SSLSocket ss, Doorman doorman) {
+        sock = ss;	
+        dm = doorman;
+        setOutgoingEventHandler(dm);
+        if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
+		if(Debug.on) Debug.println(moduleName,Debug.INFO,"Got connection from " + sock.getInetAddress().getHostAddress());
+    }
+    
+    public void run() {
+        InetAddress addr;
+        if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
+        		PanoplyAnalyzerEventTypes.PANOPLY_ESI_SESSION_SOCK_HANDSHAKE,	// event 
+        		this,		// sender/creator
+        		sock		// receiver
+        		);
+        
+        try {
+            sock.startHandshake();
+        } catch (SSLHandshakeException she) {
+            she.printStackTrace();
+        } catch(IOException ie) {
+            ie.printStackTrace();
+        }
+        //if(Debug.on) Debug.println("ESISession: SSL handshake completed.");
+                   
+        try {
+            oos = new ObjectOutputStream(sock.getOutputStream());
+            ois = new ObjectInputStream(sock.getInputStream());
+
+        } catch (IOException ioe) {ioe.printStackTrace();}
+        try {
+            try {
+                je_query = (JoinEvent) ois.readObject(); 
+                SphereHandle us = (SphereHandle) je_query.getAttachment();
+                if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(je_query, this);
+                //TODO: determine if incoming supplicant will be allowed to
+                //advance to candidacy in the sphere
+                //
+                // * check with trust manager/policy manager
+                // * enrollment?
+                //
+                //
+                //if not, shutdown socket
+                //else, tell the top level doorman that we've got a candidate
+                
+                
+                
+                
+                addr = sock.getInetAddress();
+                //TODO: need to send JoinEvent with other info besides IP
+                sendMyEvent(new SupplicantEvent(sock.getInetAddress()), je_query);
+                
+                //assume yes, create response with embedded ISI info
+                
+				Network myNet = dm.getISInet();
+				Network extNet = us.getExternal();
+				Network response;
+				//if our externally viewed IP is different, use that one
+				//but keep the ISInet's port
+				if(!myNet.getGateway().equals(us.getExternal().getGateway())) {
+					//System.out.println(myNet.getGateway());
+					//System.out.println(us.getExternal().getGateway());
+					//System.out.println("my network doesn't match supplicant's target, using supplicants");
+					response = us.getExternal();
+					response.setPort(dm.getISInet().getPort());
+					//System.out.println(response.toString());
+					//System.out.println("using net : " + response.gwString());
+				} else {
+					response = dm.getISInet();
+					//System.out.println("using my net : " + response.gwString());
+					}
+				//System.out.println("net hashcode: " + response.hashCode());
+				//System.out.println(response.writeOut());
+                je_resp = new JoinEvent();
+                je_resp.setNetwork(response);
+                
+                //tell DM
+                dm.acquiredCandidate(addr, je_query);
+                
+                //push event out to the supplicant
+                if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(je_resp, this, null);
+                oos.writeObject(je_resp);
+				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Transferring to ISI -- " + sock.getInetAddress().getHostAddress());        
+            } catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();}
+            finally {
+                sock.close();
+            }
+        }       catch (IOException ioe) {ioe.printStackTrace();}
+    }
+}
+

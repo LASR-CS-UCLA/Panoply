@@ -1,0 +1,21 @@
+<location name="Welcome to Interactive Media" path="none">
+<loctext>
+<center><h1>LASR Interactive Media</h1></center>
+<center>Authored by:</center>
+<center>Alison Walker</center>
+<center>Emily Ackerman</center>
+<center>Frank Capodieci</center>
+</loctext>
+<action>
+	<choicetext>Enter the narrative path.</choicetext>
+	<setval var="path" val="narrative"/>
+</action>
+<action>
+	<choicetext>Enter the nanite path.</choicetext>
+	<setval var="path" val="nanite"/>
+</action>
+<action>
+	<choicetext>Enter the future path.</choicetext>
+	<setval var="path" val="future"/>
+</action>
+</location>

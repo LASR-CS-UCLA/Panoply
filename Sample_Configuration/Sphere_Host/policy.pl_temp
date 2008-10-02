@@ -1,0 +1,27 @@
+member(kevin).
+member(jaideep).
+member(X) :-candidateSphere(X),has(X,Y),validCertificate(Y).
+has(X,Y) :-possess(X,Y).
+candidateSphere(nsphere).
+possess(nspher, ucla).
+possess(govt).
+possess(hp4150).
+validCertificate(ucla).
+validCertificate(govt).
+validCertificate(boelter).
+validCertificate(X) :-Y=delegator(X),validSign(Y,X),validAuthority(Y).
+validAuthority(Y) :-member(Y),delegationPriv(Y).
+validSign(delegator(ucla),ucla).
+access(S,C) :- sphere(S), validCertificate(C).
+accessInfo(S,printer(P)).
+delegationPriv(kevin).
+child(X) :-member(X).
+printer(hp4150).
+sphere(ksphere).
+sphere(jsphere).
+sphere(nsphere).
+sphere(rsphere).
+requestable(possess,nsphere).
+requestable(action,nsphere).
+requestable(possess).
+requestable(action).

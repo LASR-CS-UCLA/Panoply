@@ -1,0 +1,170 @@
+package panoply.apps.analyzer;
+
+import analyzer.*;
+import analyzer.event.*;
+
+/**
+ * @author Nam Nguyen
+ * 
+ * Various static predefined AnalyzerEventType for Panoply
+ */
+public class PanoplyAnalyzerEventTypes extends AnalyzerEventType implements
+		AnalyzerEventInterface {
+	// AnalyzerEventType eventType = null;
+	public static final String PANOPLY_EVENT_TYPE_STR = "panoplyevent";
+	public static final String PANOPLY_POLICY_EVENT_TYPE_STR = "policyevent";
+
+	// dummy constructor for getClass().newInstance() to work without any argument
+	public PanoplyAnalyzerEventTypes() {
+		super((String)null);
+	}
+	
+	public PanoplyAnalyzerEventTypes(String[] typs) {
+		super(typs);
+		// eventType = new AnalyzerEventType(typs);
+	}
+
+	/**
+	 * Generate an AnalyzerEvent (implement the AnalyzerEventInterface)
+	 * 
+	 * @param creator
+	 * @param sender
+	 * @param receiver
+	 * @param finalReceiver
+	 * @param eventstatus:
+	 *            (send/receive/queue, ...) those constants defined in
+	 *            AnalyzerEvent
+	 */
+	public PanoplyAnalyzerEvent createAnalyzerEvent(Object creator,
+			Object sender, Object receiver, Object finalReceiver,
+			long eventstatus // status defined in
+								// AnalyzerEvent.EVENTSTATUS_????
+	) {
+		PanoplyAnalyzerEvent e = PanoplyAnalyzerEvent.generateEvent(
+				this, // type of event
+				null, // auto generated userDefinedID
+				DefaultAnalyzerObject.createAnalyzerObject(creator),
+				DefaultAnalyzerObject.createAnalyzerObject(sender),
+				DefaultAnalyzerObject.createAnalyzerObject(receiver),
+				eventstatus);
+		return e;
+	}
+	
+	// for AnalyzerEventInterface
+	// no need state since these event types will create event only used one
+	public AnalyzerObjectState getEventState(){
+		return null;
+	}
+
+    // for AnalyzerEventInterface
+	// no need state since these event types will create event only used one
+	public void setEventState(AnalyzerObjectState newEventState){
+		// eventState = newEventState;
+	}
+	
+
+	public static PanoplyAnalyzerEventTypes getPanoplyAnalyzerEventType(
+			panoply.event.Event panoplyEvent) {
+		if (panoplyEvent == null)
+			return null;
+		else
+			return new PanoplyAnalyzerEventTypes(new String[] {
+					PANOPLY_EVENT_TYPE_STR, 
+					AnalyzerEventType.APP_NATIVE_EVENT,
+					panoplyEvent.getType().toString(),
+					panoplyEvent.getSubType().toString(),
+					panoplyEvent.getUserType()
+			});
+	}
+
+	public static PanoplyAnalyzerEventTypes getPanoplyAnalyzerEventType(
+			panoply.policy.NegotiationMessage negotiationMsg) {
+		if (negotiationMsg == null)
+			return null;
+		else
+			return new PanoplyAnalyzerEventTypes(
+					new String[] {
+							PANOPLY_EVENT_TYPE_STR,
+							PANOPLY_POLICY_EVENT_TYPE_STR,
+							panoply.policy.NegotiationMessageType.toString(negotiationMsg.getType()) });
+	}
+
+	public static final PanoplyAnalyzerEventTypes SMART_PARTY_FADE_OUT_AUDIO = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "FadeOutAudio" });
+	public static final PanoplyAnalyzerEventTypes PANOPLY_COMMUNITY_MAP_ADD = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "CommunityMapAdd" });
+	public static final PanoplyAnalyzerEventTypes PANOPLY_COMMUNITY_MAP_REMOVE = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "CommunityMapAdd" });
+	public static final PanoplyAnalyzerEventTypes PANOPLY_DHCP_SUCCEED = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "DHCPSucceed" });
+	public static final PanoplyAnalyzerEventTypes PANOPLY_DOORMAN_JOIN_THREAD = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "DoormanJoinThread" });
+	public static final PanoplyAnalyzerEventTypes PANOPLY_ESI_SESSION_SOCK_HANDSHAKE = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "ESISessionSockHandshake" });
+	public static final PanoplyAnalyzerEventTypes PANOPLY_ESI_REBINDED = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "ESIRebinded" });
+	public static final PanoplyAnalyzerEventTypes PANOPLY_ESI_SSL_INITIALIZED = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "ESISSLInitialized" });
+	public static final PanoplyAnalyzerEventTypes PANOPLY_LOCATION_BEACON_MEASUREMENT = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "LocationBeaconMeasurement" });
+	public static final PanoplyAnalyzerEventTypes PANOPLY_LOCATION_EST_LOC = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "LocationEstimateLocation" });
+	public static final PanoplyAnalyzerEventTypes PANOPLY_LOCATION_MAP_EXPORT = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "LocationMapExport" });
+	public static final PanoplyAnalyzerEventTypes PANOPLY_LOCATION_MAP_IMPORT = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "LocationMapExport" });
+	public static final PanoplyAnalyzerEventTypes PANOPLY_LOCATION_MAP_ADD = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "LocationMapAdd" });
+	public static final PanoplyAnalyzerEventTypes PANOPLY_LOCATION_MAP_RELOAD = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "LocationMapReload" });
+	public static final PanoplyAnalyzerEventTypes PANOPLY_LOCATION_MAP_REMOVE = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "LocationMapRemove" });
+	public static final PanoplyAnalyzerEventTypes PANOPLY_LOCATION_MAP_SET_DEFAULT = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "LocationMapSetDefault" });
+	public static final PanoplyAnalyzerEventTypes PANOPLY_LOCATION_MAP_SERIALIZE_OUT = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "LocationMapSerializeOut" });
+	public static final PanoplyAnalyzerEventTypes PANOPLY_LOCATION_MAP_SERIALIZE_IN = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "LocationMapSerializeIn" });
+	public static final PanoplyAnalyzerEventTypes PANOPLY_LOCATION_SCANNER = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "LocationScanner" });
+	public static final PanoplyAnalyzerEventTypes PANOPLY_LOCATION_PROCESS_TRACE = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "LocationProcessTrace" });
+	public static final PanoplyAnalyzerEventTypes MULCAST_BEACON_EMIT_AD = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "MulCastBeaconEmitAd" });
+	public static final PanoplyAnalyzerEventTypes PANOPLY_NET_IF_UP = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "NetInterfaceUp" });
+	public static final PanoplyAnalyzerEventTypes PANOPLY_OBJECT_ASSOCIATION = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR,
+					AnalyzerEventType.OBJECT_ASSOCIATION_EVENT });
+	public static final PanoplyAnalyzerEventTypes PANOPLY_OBJECT_CREATION = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR,
+					AnalyzerEventType.OBJECT_CREATION_EVENT });
+	public static final PanoplyAnalyzerEventTypes PANOPLY_OBJECT_UNASSOCIATION = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR,
+					AnalyzerEventType.OBJECT_UNASSOCIATION_EVENT });
+	public static final PanoplyAnalyzerEventTypes UDP_BEACON_EMIT_AD = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "UDPBeaconEmitAd" });
+	public static final PanoplyAnalyzerEventTypes PANOPLY_WARNING = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "WarningMsg" });
+	public static final PanoplyAnalyzerEventTypes PANOPLY_WIFI_SETUP_FOO = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "WifiSetupFoo" });
+	public static final PanoplyAnalyzerEventTypes PANOPLY_WIFI_SETUP_PANOPLY = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "WifiSetupPanoply" });
+	public static final PanoplyAnalyzerEventTypes PANOPLY_WIFI_START_DISCOVERY = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "WifiStartDiscovery" });
+	public static final PanoplyAnalyzerEventTypes PANOPLY_WIFI_STOP_DISCOVERY = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "WifiStartDiscovery" });
+	public static final PanoplyAnalyzerEventTypes PANOPLY_WIFI_MEASUREMENT = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "WifiMeasurement" });
+
+	public static final PanoplyAnalyzerEventTypes PANOPLY_COMMAND_LINE_IF(
+			String command) {
+		if (command == null)
+			command = "";
+		return new PanoplyAnalyzerEventTypes(new String[] {
+				PANOPLY_EVENT_TYPE_STR, "CommandLineIF", command });
+	}
+
+	public static final PanoplyAnalyzerEventTypes PANOPLY_SEND_CMD_LINE_TO_APP = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "SendCmdLineToApp" });
+}

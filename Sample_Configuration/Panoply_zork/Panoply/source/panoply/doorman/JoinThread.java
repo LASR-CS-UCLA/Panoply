@@ -1,0 +1,51 @@
+package panoply.doorman;
+
+import java.io.IOException;
+import java.net.SocketException;
+import java.net.SocketTimeoutException;
+import java.net.UnknownHostException;
+
+import panoply.event.MemberEvent;
+import panoply.event.EventSender;
+import panoply.sphere.SphereHandle;
+import panoply.utils.debug.Debug;
+
+import panoply.apps.analyzer.*;
+
+public class JoinThread extends EventSender implements Runnable  {
+    JoinManager joinmgr;
+    SphereHandle handle;
+    public JoinThread(JoinManager jm, SphereHandle sh) {
+        this.joinmgr = jm;
+        this.handle = sh;
+		setOutgoingEventHandler(joinmgr.sm);	// for outgoing event
+
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
+    }
+    public void run() {
+       try {
+       // joinmgr.addOutstandingJoin(handle);
+        joinmgr.join(handle);
+        } catch (UnknownHostException e) {
+            if(Debug.on) Debug.println("JoinThread",Debug.WARNING,"UnknownHostException attempting to join " + handle);
+			sendMyEvent(new MemberEvent(MemberEvent.FAILURE,handle,MemberEvent.PARENT));
+			joinmgr.removeOutstandingJoin(handle.getExternal());
+			//e.printStackTrace();
+        } catch (SocketException e) {
+            if(Debug.on) Debug.println("JoinThread",Debug.WARNING, "SocketException attempting to join " + handle.getExternal());
+			sendMyEvent(new MemberEvent(MemberEvent.FAILURE,handle,MemberEvent.PARENT));
+			joinmgr.removeOutstandingJoin(handle.getExternal());
+			//e.printStackTrace();
+        } catch (SocketTimeoutException e) {
+            if(Debug.on) Debug.println("JoinThread",Debug.INFO,"SocketTimeoutException");
+			sendMyEvent(new MemberEvent(MemberEvent.FAILURE,handle,MemberEvent.PARENT));
+			joinmgr.removeOutstandingJoin(handle.getExternal());
+			//e.printStackTrace();
+        }  catch (IOException ioe) {
+			if(Debug.on) Debug.println("JoinThread",Debug.WARNING, "IOException attempting to join " + handle.getExternal());
+			sendMyEvent(new MemberEvent(MemberEvent.FAILURE,handle,MemberEvent.PARENT));
+			joinmgr.removeOutstandingJoin(handle.getExternal());
+        }
+    }
+
+}

@@ -1,0 +1,34 @@
+member(kevin).
+member(jaideep).
+member(X) :-candidateSphere(X),has(X,Y),certificate(Y),numChildren(N),N<1.
+numChildren(N) :-jpl_call('panoply.policy.Helper','countFacts',['childSphere(C)'],N).
+has(X,Y) :-possess(X,Y).
+candidateSphere(nsphere).
+possess(nspher, ucla).
+possess(govt).
+possess(hp4150).
+certificate(ucla).
+certificate(govt).
+certificate(boelter).
+certificate(localsphere).
+validCertificate(X) :-Y=delegator(X),validSign(Y,X),validAuthority(Y).
+validAuthority(Y) :-member(Y),delegationPriv(Y).
+validSign(delegator(ucla),ucla).
+access(S,C) :- sphere(S), certificate(C).
+accessInfo(S,printer(P)).
+accessInfo(S,possess(P)).
+delegationPriv(kevin).
+child(X) :-member(X).
+location(L) :-jpl_call('panoply.policy.Helper','getLocation',[],L).
+printer(hp4150).
+sphere(ksphere).
+sphere(jsphere).
+sphere(nsphere).
+sphere(rsphere).
+requestable(possess,nsphere).
+requestable(action,nsphere).
+requestable(possess).
+requestable(action).
+statePred(member).
+global(certificate).
+global(C) :-certificate(C).

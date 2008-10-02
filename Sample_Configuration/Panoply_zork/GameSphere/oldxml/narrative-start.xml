@@ -1,0 +1,101 @@
+<location name="Beginning the narrative path" path="none">
+<loctext>
+Welcome to <h1><b>nan0sphere</b></h1>
+</loctext>
+
+<scen>
+	<cond>
+
+		<or>
+			<valcond var="game.amandachosen" op="ne" val="set"/>
+			<valcond var="game.rowanchosen"  op="ne" val="set" />
+			<valcond var="game.williamachosen" op="ne" val="set" />
+			<valcond var="game.renatachosen" op="ne" val="set" />
+		</or>
+	</cond>
+	<loctext>
+	On the narrative path, you can take on the role of one of several
+	different individuals. Currently available character(s):
+	</loctext>
+</scen>
+
+<scen>
+		
+	<cond>
+		<and>
+			<valcond var="game.amandachosen" op="eq" val="set"/>
+			<valcond var="game.rowanchosen"  op="eq" val="set" />
+			<valcond var="game.williamachosen" op="eq" val="set" />
+			<valcond var="game.renatachosen" op="eq" val="set" />
+		</and>
+	</cond>
+
+	<loctext>
+	No characters are currently available. Please try again later!
+	</loctext>
+</scen>
+<scen>
+	<cond>
+		<valcond var="game.amandachosen" op="ne" val="set" />
+	</cond>
+	<loctext>
+		<b>Amanda:</b>
+	</loctext>
+</scen>
+<scen>
+        <cond>
+                <valcond var="game.williamchosen" op="ne" val="set" />
+        </cond>
+        <loctext>
+                <b>William:</b>
+        </loctext>
+</scen>
+<scen>
+        <cond>
+                <valcond var="game.renatachosen" op="ne" val="set" />
+        </cond>
+        <loctext>
+                <b>Renata:</b>
+        </loctext>
+</scen>
+<scen>
+        <cond>
+                <valcond var="game.rowanchosen" op="ne" val="set" />
+        </cond>
+        <loctext>
+                <b>Rowan:</b>
+        </loctext>
+</scen>
+
+<action>
+        <choicetext>Play as Amanda.</choicetext>
+ 	<setval var="name" val="Amanda"/>
+<cond>
+	<valcond   var="game.amandachosen" op="ne" val="set"/>
+</cond>
+</action>
+
+
+<action>
+       <choicetext>Play as Renata.</choicetext>
+<cond>
+       <valcond   var="game.renatachosen" op="ne" val="set"/>
+</cond>
+	<setval var="name" val="Renata"/>
+</action>
+<action>
+        <choicetext>Play as Rowan.</choicetext>
+<cond> 
+      <valcond   var="game.rowanchosen" op="ne" val="set"/>
+</cond>
+	<setval var="name" val="Rowan"/>
+</action>
+<action>
+        <choicetext>Play as William.</choicetext>
+	<cond>
+       <valcond   var="game.williamchosen" op="ne" val="set"/>
+	</cond>
+	<setval var="name" val="William"/>
+</action>
+
+</location>

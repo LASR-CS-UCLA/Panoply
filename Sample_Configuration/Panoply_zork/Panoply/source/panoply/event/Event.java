@@ -1,0 +1,274 @@
+/**
+ * Event.java
+ * Created on Feb 11, 2005
+ *
+ * Superclass of all events.
+ *
+ */
+package panoply.event;
+
+import java.io.Serializable;
+import java.util.Vector;
+import jpl.fli.module_t;
+
+import panoply.event.scopes.EventScope;
+import panoply.sphere.SphereID;
+import panoply.security.UniqueID;
+import panoply.utils.debug.Debug;
+
+import analyzer.*;
+import analyzer.event.*;
+import panoply.apps.analyzer.*;
+
+public class Event implements Comparable, Serializable, Cloneable, AnalyzerObject, AnalyzerEventInterface {
+    
+    private static final long serialVersionUID = 3835159454009405750L;
+	private static String moduleName = "Event";
+    EventType type;
+    EventSubType subType;
+    String userType;
+    public SphereID eventproducer; //what sphere or application created this event?
+    public SphereID sourcesphere; //what sphere did this event originate from?
+    public transient Object producingobject = null;
+    String appName = null; 
+    //EventSignature signature; //signature over the serialized event
+   
+    public Object attachment;
+    
+    protected Vector visitedSpheres = new Vector(5);
+    protected UniqueID uid;
+    public boolean paired = false;
+    public boolean directed = false;
+    EventScope scope;
+    
+    // this eventState field helps the analyzer differentiate and establish order on
+    // the state, sequence and action happened to the event
+    // For example: 
+    // A preparing to send event E to B: counter=1
+    // B receiving E: counter = 2
+    // event E with counter=2 is happended right after and caused by event E with counter=1
+    // Watch out for loop
+    AnalyzerObjectState eventState = null; 
+	
+    public Event() {
+        super();
+        eventproducer = SphereID.getLocalSID();
+        sourcesphere = SphereID.getLocalSID();
+        uid = new UniqueID();
+        type = new EventType(EventType.UNDEFINED);
+        subType = new EventSubType(EventSubType.UNDEFINED);
+		scope = new EventScope();
+    }
+    
+    public Event(EventType et, EventSubType est) {
+        super();
+		uid = new UniqueID();
+        type = new EventType(EventType.UNDEFINED);
+        subType = new EventSubType(EventSubType.UNDEFINED);
+		eventproducer = SphereID.getLocalSID();
+        sourcesphere = SphereID.getLocalSID();
+        if(et!=null)
+			type = et;
+        if(est!=null)
+			subType = est;        
+		userType = null;
+		scope = new EventScope();	
+    };
+
+    public Event(EventType et, String supp) {
+        super();
+		uid = new UniqueID();
+        type = new EventType(EventType.UNDEFINED);
+        subType = new EventSubType(EventSubType.UNDEFINED);
+        eventproducer = SphereID.getLocalSID();;
+        sourcesphere = SphereID.getLocalSID();
+        if(et!=null)
+			type = et;
+        userType = supp;
+		scope = new EventScope();
+    }
+	
+    // for AnalyzerObject interface
+	public String getAnalyzerObjectID(){
+		if (uid==null) return null;
+		return uid.toString();
+	}
+
+    // for AnalyzerObject interface
+	public AnalyzerObjectType getAnalyzerObjectType(){
+		return PanoplyAnalyzerEventTypes.getPanoplyAnalyzerEventType(this);
+	}
+	
+	// for AnalyzerEventInterface
+	public AnalyzerObjectState getEventState(){
+		return eventState;
+	}
+
+    // for AnalyzerEventInterface
+	public void setEventState(AnalyzerObjectState newEventState){
+		eventState = newEventState;
+	}
+	
+	/*
+	 * (non-Javadoc)
+	 * @see analyzer.AnalyzerObject#getAnalyzerObjectState()
+	 * implement AnalyzerObject
+	 *  
+	 */
+	public AnalyzerObjectState getAnalyzerObjectState(){
+		return getEventState();
+	}
+
+    // for AnalyzerEventInterface
+	public AnalyzerEvent createAnalyzerEvent(
+				Object creator, 
+				Object sender, 
+				Object receiver,
+				Object finalReceiver,
+				long eventstatus				// status defined in AnalyzerEvent.EVENTSTATUS_????
+				){
+    	if (!PanoplyLogger.isPanoplyEventLogAble(this)) return null;
+    	
+		PanoplyAnalyzerEvent anaEvent = PanoplyAnalyzerEvent.generateEvent(
+				this,		// panoplyEvent
+				DefaultAnalyzerObject.createAnalyzerObject(creator), 
+				DefaultAnalyzerObject.createAnalyzerObject(sender), 
+				DefaultAnalyzerObject.createAnalyzerObject(receiver), 
+				DefaultAnalyzerObject.createAnalyzerObject(finalReceiver), 
+				eventstatus);
+		
+		return anaEvent;
+	}
+    
+    public UniqueID getUniqueID() {
+        return uid;   
+    }
+
+	/** genNewUID() 
+	 * 
+	 * Reset the unique ID for the event.
+	 * 
+	 */
+	public void genNewUID() {
+		uid = new UniqueID();
+	}
+    
+    public int compareTo(Object evt) {
+        try {
+        Event event = (Event) evt;
+        if(type.val < event.type.val) return -1;
+        if(type.val == event.type.val) return 0;
+        else return 1; 
+        } catch (ClassCastException ce) {
+			Debug.print(moduleName, Debug.WARNING, "Can't compare " + evt + " to " + this);
+			return -1; //objects are incomparable, so this isn't really valid
+        }
+    }
+
+    public Object getAttachment() {
+        return attachment;
+    }
+
+    public void setAttachment(Object attachment) {
+        this.attachment = attachment;
+    }
+
+    public int getTypeVal() {
+        return type.val;
+    }
+    
+    public int getSubTypeVal() {
+        return subType.val;
+    }
+    public EventSubType getSubType() {
+        return subType;
+    }
+
+    public void setSubType(int value) {
+        this.subType.val = value;
+    }
+
+    public String getUserType() {
+        if(userType !=null)
+			return userType;
+        else return "";
+    }
+
+    public void setUserType(String usertype) {
+        this.userType = usertype;
+    }
+
+    public EventType getType() {
+        return type;
+    }
+
+    public void setType(int value) {
+        this.type.val = value;
+    }
+    
+    public String getAppName() {
+    	return appName;
+    }
+    
+    public void setAppName(String appname) {
+    	appName = appname;
+    }
+
+    public void visitedSphere(SphereID sid) {
+        visitedSpheres.add(0,sid);
+    }
+    
+    public boolean checkVisit(SphereID sid) {
+        if(visitedSpheres.contains(sid))
+            return true;
+        else return false;
+        
+    }
+    
+    public Vector getPath() {
+        return visitedSpheres;
+    }
+    public void resetVisit() {
+        if(visitedSpheres.size()>0)
+			visitedSpheres.remove(0);
+    }
+    
+	public void reset() {
+		resetVisit();
+		genNewUID();
+		if(Debug.on) Debug.println(moduleName, Debug.DETAIL,"Event is reset.");
+		//if(Debug.on) dumpPath();
+	}
+	
+    public void dumpPath() {
+        //System.out.println(moduleName + " Path is length: " + visitedSpheres.size());
+        //for(int i = 0;i < visitedSpheres.size();i++)
+         //   System.out.println(moduleName+ " Sphere: " + visitedSpheres.elementAt(i));
+    }
+    
+    public SphereID[] getVisitedSpheres() {
+        int vsnum = visitedSpheres.size();
+        SphereID [] path = new SphereID[vsnum];
+        for(int i = 0; i<vsnum; i++) {
+            path[i] = (SphereID) visitedSpheres.elementAt(i);
+        }
+        return path;
+    }
+    public String toString() {
+
+		return type.toString() + "," 
+		+ subType.toString();
+    }
+    
+	public void process() {
+		if(scope == null) {
+			if(Debug.on) Debug.println(moduleName,Debug.WARNING,"Scope is null in event " + toString());
+			return;
+		}
+		scope.checkForProcessing();
+	}
+    
+	public void setScope(EventScope s) {
+		scope = s;
+	}
+}

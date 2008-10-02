@@ -1,0 +1,161 @@
+package panoply.sphere;
+
+import panoply.network.Network;
+import panoply.utils.debug.*;
+import java.io.Serializable;
+
+import java.net.InetAddress;
+import java.rmi.dgc.*;
+
+public class SphereID implements Serializable {
+
+    /**
+     * 
+     */
+    private static final long serialVersionUID = 3256720667469885745L;
+    /**
+     * 
+     */
+   
+    protected String readablename;
+    protected String sphereclass = null;
+    protected String fullname;
+    protected long   guid;
+    transient SphereID []path; //path to a given Sphere, not serializable 
+	protected String memberships[];
+	protected InetAddress ip;
+	protected int port;
+	protected transient static SphereID localSID = null;
+	private int code = 0;
+    String sphereVMID = SpherePrefs.getProperty("SphereVMID");
+     
+    public SphereID(String name) {
+        readablename = name;
+        if(sphereVMID == null) {
+            sphereVMID = new VMID().toString();
+            SpherePrefs.setProperty("SphereVMID",sphereVMID);
+        }
+        fullname = name + ":" + sphereVMID;
+		code = fullname.hashCode();
+    }
+    
+    public SphereID(String name, String sclass) {
+        readablename = name;
+        sphereclass = sclass;
+        if(sphereVMID == null) {
+            sphereVMID = new VMID().toString();
+            SpherePrefs.setProperty("SphereVMID",sphereVMID);
+        }
+        fullname = name + ":" + sphereVMID;
+		code = fullname.hashCode();
+    }
+    
+    public String toString() {
+        StringBuffer result = new StringBuffer();
+        result.append(readablename);
+        result.append(":");
+        result.append(sphereVMID);
+        return result.toString();
+    }
+    
+    public boolean equals(Object o) {
+		
+    	SphereID test = (SphereID) o;
+    	if(test.code == code) return true;
+		return false;
+		/*
+		assert(test!=null);
+		assert(test.fullname!=null);
+		assert(this.fullname!=null)
+		;
+        if(test.fullname.equals(this.fullname)) return true;
+            return false;   
+        */
+        
+    	}
+	
+
+    public String getFullname() {
+        return fullname;
+    }
+
+
+    public String getReadablename() {
+        return readablename;
+    }
+	
+	public InetAddress getIP() {
+		return ip;
+	}
+
+	public int getPort() {
+		return port;
+	}
+
+	public static long getSerialVersionUID() {
+        return serialVersionUID;
+    }
+
+    public long getGuid() {
+        return guid;
+    }
+
+    public SphereID[] getPath() {
+        return path;
+    }
+
+    public String getSphereclass() {
+        return sphereclass;
+    }
+
+    public String getSphereVMID() {
+        return sphereVMID;
+    }
+
+
+    public void setFullname(String fullname) {
+        this.fullname = fullname;
+    }
+
+    public void setGuid(long guid) {
+        this.guid = guid;
+    }
+
+    public void setPath(SphereID[] path) {
+        this.path = path;
+    }
+
+    public void setReadablename(String readablename) {
+        this.readablename = readablename;
+    }
+
+    public void setSphereclass(String sphereclass) {
+        this.sphereclass = sphereclass;
+    }
+
+    public void setSphereVMID(String sphereVMID) {
+        this.sphereVMID = sphereVMID;
+    }
+
+	public static SphereID getLocalSID() {
+		if(localSID == null) return new SphereID(Sphere.getSpherename());
+		else return localSID;
+	}
+
+	public static void setLocalSID(SphereID localSID) {
+		SphereID.localSID = localSID;
+	}
+
+	public String[] getMemberships() {
+		return memberships;
+	}
+
+	public void setMemberships(String[] memberships) {
+		this.memberships = memberships;
+	}
+
+	public void setIp(InetAddress ip) {
+		this.ip = ip;
+	}
+    
+}

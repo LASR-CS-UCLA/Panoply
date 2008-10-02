@@ -1,0 +1,314 @@
+package panoply.location;
+
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.StreamTokenizer;
+
+import java.lang.Double;
+
+import java.util.HashMap;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.Vector;
+
+import panoply.location.Measurement;
+
+import panoply.utils.debug.*;
+import panoply.utils.SortedVector;
+
+public class Database {
+	final static String ModuleName = "Database";
+
+	File databaseDir;
+	String databaseDirName;
+
+	HashMap<String,AccessPoint> accessPoints;
+	HashMap<String,LocationScene> locationScenes;
+
+	ViewPointSet viewPoints;
+	TreeMap<Long,Measurement> measurements;
+
+	public Database() {
+		boolean assertionsEnabled = false;
+		assert assertionsEnabled = true;
+		if(Debug.on && !assertionsEnabled) {
+			Debug.println(ModuleName, Debug.WARNING, 
+						  "Error: Database contains " +
+						  "assertions, but assertions are not\nenabled.  " +
+						  "you must enable them with java -ea");
+			System.exit(-1);
+		}
+
+		accessPoints = new HashMap<String,AccessPoint>();
+		locationScenes = new HashMap<String,LocationScene>();
+		viewPoints = new ViewPointSet();
+		measurements = new TreeMap<Long,Measurement>();
+	}
+
+	void addReading(long timestamp, String mac, Double rssi, String location) {
+		AccessPoint ap = accessPoints.get(mac);
+
+		if(ap == null) {
+			ap = new AccessPoint(mac);
+			accessPoints.put(mac, ap);
+		}
+
+		ap.addReading(timestamp, rssi, location);
+		updateLocationScene(location, mac, ap);
+	}
+
+	double checkReading(long timestamp, String mac, Double rssi, String location) {
+		if(accessPoints.containsKey(mac))
+			return accessPoints.get(mac).checkReading(timestamp, rssi, location);
+		if(Debug.on)
+			Debug.println(ModuleName, Debug.INFO,
+						  "Mac: " + mac + " not in database.");
+		assert false;
+		return -1;
+	}
+
+	ViewPoint getClosestMatchingViewPoint(SortedVector<String> macSet) {
+		return viewPoints.getClosestMatchingViewPoint(macSet);
+	}
+
+	void printStats(String location) {
+		assert locationScenes.containsKey(location);
+		locationScenes.get(location).printStats();
+	}
+
+	void exportDB(boolean append) {
+		HashMap<String,BufferedWriter> bufferedWriters;
+		String mac;
+		BufferedWriter bw;
+
+		bufferedWriters = getBufferedWriters(append);
+
+		for(Object o : accessPoints.keySet()) {
+			mac = (String) o;
+			bw = bufferedWriters.get(mac);
+			assert bw != null : "bw != null";
+
+			try {
+				accessPoints.get(mac).toFile(bw);
+			} catch(Exception e) {
+				e.printStackTrace();
+			}
+		}
+	}
+
+	void exportDB(File databaseDir, boolean append) {
+		this.databaseDir = databaseDir;
+		exportDB(append);
+	}
+
+	void exportDB(String databaseDirName, boolean append) {
+		this.databaseDirName = databaseDirName;
+		exportDB(new File(databaseDirName), append);
+	}
+
+
+	public void importDB() {
+		if(Debug.on)
+			Debug.println(ModuleName, Debug.INFO, "Loading Database");
+		HashMap<String,File> dbFiles = getLocationFiles();
+		File f = null;
+		//	String mac;
+		AccessPoint ap;
+
+		boolean inSet;
+		StreamTokenizer st;
+
+		long timestamp;
+		Double rssi;
+		String location;
+
+		long lastTimestamp = 0;
+		SortedVector<String> macs = null;
+		TreeMap<String,Double> readingSet = new TreeMap<String,Double>();
+
+		for(String mac : dbFiles.keySet()) {
+			if(Debug.on) Debug.println(ModuleName, Debug.EXTRAINFO,
+									   "Loading mac: " + mac);
+			ap = new AccessPoint(mac);
+
+			inSet = accessPoints.containsKey(mac);
+			assert !inSet : "!inSet";
+			accessPoints.put(mac, ap);
+
+			try {
+				st = new StreamTokenizer(new FileReader(dbFiles.get(mac)));
+				st.wordChars(':',':');
+
+				while(st.nextToken() != st.TT_EOF) {
+					if(Debug.on)
+						Debug.println(ModuleName, Debug.DETAIL,
+									  "Parsing line: " + st.lineno());
+
+					assert st.ttype == st.TT_NUMBER
+						: st + " is type NUMBER for mac: " + mac;
+					timestamp = (long) st.nval;
+
+					st.nextToken();
+					assert st.ttype == st.TT_NUMBER
+						: st + " is type NUMBER for mac: " + mac;
+					rssi = new Double(st.nval);
+
+					st.nextToken();
+					assert st.ttype == st.TT_WORD
+						: st + " is type WORD for mac: " + mac;
+					location = st.sval;
+
+					ap.addReading(timestamp, rssi, location);
+					updateLocationScene(location, mac, ap);
+
+					updateMeasurements(mac, timestamp, rssi, location);
+				}
+				if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,
+										   "ap has " +
+										   accessPoints.size() + " aps");
+			} catch(Exception e) {
+				e.printStackTrace();
+			}
+			ap.refreshProfiles();
+		}
+		for(Measurement measurement : measurements.values()) {
+			if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,
+									   "Adding Measurement: " +
+									   measurement.toString());
+			viewPoints.add(measurement);
+		}
+	}
+
+	public void importDB(File databaseDir) {
+		this.databaseDir = databaseDir;
+		assert databaseDir != null : "databaseDir != null";
+
+		try {
+			databaseDirName = databaseDir.getCanonicalPath();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		importDB();
+	}
+
+	public void importDB(String databaseDirName) {
+		this.databaseDirName = databaseDirName;
+		databaseDir = new File(databaseDirName);
+		assert databaseDir != null : "databaseDir != null";
+
+		importDB();
+	}
+
+	HashMap<String,File> getLocationFiles() {
+		HashMap<String,File> dbFiles = new HashMap<String,File>();
+		checkDirectory();
+
+		for(File f : databaseDir.listFiles()) {
+			int index = f.getName().lastIndexOf(".db1");
+			if(index >=0) {
+				if(Debug.on)
+					Debug.println(ModuleName, Debug.DETAIL, 
+								  "Adding file: " + f.getName());
+				dbFiles.put(f.getName().substring(0,index), f);
+			}
+		}
+		if(Debug.on)
+			Debug.println(ModuleName, Debug.EXTRAINFO,
+						  "got " + dbFiles.size() + "db files");
+		return dbFiles;
+	}
+
+	void checkDirectory() {
+		assert databaseDir != null : "databaseDir != null";
+		try {
+			databaseDirName = databaseDir.getCanonicalPath();
+		} catch(Exception e) {
+			e.printStackTrace();
+		}
+
+		if(Debug.on && !databaseDir.isDirectory())
+			Debug.println(ModuleName, Debug.WARNING,
+						  "Warning: " + databaseDirName + 
+						  " is not a directory.\n  Please set " +
+						  "LocationMapperTestAppDBdir in Panoply.properties\n"+
+						  "No locations loaded.");
+
+		assert databaseDir.isDirectory() && databaseDir.canWrite():
+			"databaseDir.isDirectory() && databaseDir.canWrite()";
+	}
+
+	public HashMap<String,BufferedWriter> getBufferedWriters(boolean append) {
+		checkDirectory();
+		HashMap<String,BufferedWriter> bufferedWriters;
+		bufferedWriters = new HashMap<String,BufferedWriter>();
+		String mac;
+		File f;
+		BufferedWriter bw = null;
+
+		for(Object o : accessPoints.keySet()) {
+			mac = (String) o;
+			f = new File(databaseDir, mac + ".db1");
+
+			try{
+				bw = new BufferedWriter(new FileWriter(f,append));
+			} catch (Exception e) {
+				e.printStackTrace();
+			}
+
+			bufferedWriters.put(mac, bw);
+		}
+
+		return bufferedWriters;
+	}
+
+	public boolean containsMac(String mac) {
+		return accessPoints.containsKey(mac);
+	}
+
+	public boolean containsMacLocation(String mac, String location) {
+		AccessPoint ap = accessPoints.get(mac);
+		if(ap == null)
+			return false;
+		else
+			return ap.containsLocation(location);
+	}
+
+	public void updateLocationScene(String loc, String mac, AccessPoint ap) {
+		assert loc != null: "loc != null";
+		assert mac != null: "mac != null";
+		assert ap != null: "ap != null";
+
+		LocationScene ls = locationScenes.get(loc);
+		if(ls == null) {
+			ls = new LocationScene(loc);
+			locationScenes.put(loc, ls);
+		}
+		ls.put(mac, ap);
+	}
+
+	public void updateMeasurements(String mac, long timestamp,
+								   double rssi, String location) {
+		Measurement measurement = measurements.get(timestamp);
+		if(measurement == null) {
+			measurement = new Measurement(timestamp, location);
+			measurements.put(timestamp, measurement);
+		}
+
+		measurement.addReading(mac, rssi, location);
+	}
+
+
+	public Set<String> listLocations() {
+		return locationScenes.keySet();
+	}
+
+	public LocationProfile getLocationProfile(String mac, String location) {
+		return accessPoints.get(mac).getLocationProfile(location);
+	}
+
+	public double getMedian(String mac, String location) {
+		return accessPoints.get(mac).getMedian(location);
+	}
+}

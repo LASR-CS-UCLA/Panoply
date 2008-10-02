@@ -1,0 +1,1151 @@
+/* This file contains definition for the Controller layer of the 
+ * policy manager, which is passed messages by the front end,
+ * maintains request and offer history through a negotiation, guides
+ * the negotiation strategy, and runs queries to the policy engine
+ * for decision making. Formation and disassembling of negotiation
+ * messages is a function of this layer.
+ * 
+ * @author vrama
+ *
+ * TODO To change the template for this generated type comment go to
+ * Window - Preferences - Java - Code Style - Code Templates
+ */
+
+package panoply.policy;
+
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.security.cert.Certificate;
+import java.security.cert.X509Certificate;
+import java.util.Enumeration;
+import java.util.Hashtable;
+import java.util.StringTokenizer;
+import java.util.Vector;
+
+import jpl.Compound;
+import jpl.Query;
+import jpl.Util;
+
+import panoply.event.MemberEvent;
+import panoply.sphere.Sphere;
+import panoply.sphere.SpherePrefs;
+import panoply.utils.debug.Debug;
+
+class Controller_old
+{
+	PolicyEngine pEngine;
+	String reqFile;
+	String localPolicy;
+	Hashtable requestsMade;
+	Hashtable reqMadeStatus;
+	Hashtable requestsRecv;
+	Hashtable reqRecvStatus;
+	Hashtable assocMadeRecv;
+    Hashtable alternatives;
+    boolean success;        // Currently used to indicate whether or not a membership request succeeded
+    String negThreadName;   // Name of the negotiation thread that calls this instance of Controller;
+                            // Use quotation marks around it when calling a Query
+	static int reqCount;
+	static final int MADE = 0;
+	static final int RECV = 1;
+
+	public Controller_old(String parentName, String sphereName)
+    throws Exception
+	{
+        negThreadName = parentName;
+		pEngine = new PolicyEngine(parentName);
+		requestsMade = new Hashtable();
+		requestsRecv = new Hashtable();
+		reqMadeStatus = new Hashtable();
+		reqRecvStatus = new Hashtable();
+		assocMadeRecv = new Hashtable();
+        alternatives = new Hashtable();
+		reqCount = 0;
+        success = false;
+        //initDatabase(sphereName);
+	}
+    
+    private void initDatabase(String sphereName)
+    throws Exception
+    {
+        localPolicy = (String)(SpherePrefs.getProperty("HomeDirectory")) + "source/panoply/policy/database/policy.pl";
+        File lp = new File(localPolicy);
+        if(!lp.exists())
+        {
+            if(Debug.on)
+                Debug.println("Policy Manager: Initializing Policy Database for Negotiation");
+            lp.createNewFile();
+        }
+        // Initializing local policy. May remove this later.
+        pEngine.queryResult(localPolicy,"");
+        reqFile = (String)(SpherePrefs.getProperty("HomeDirectory")) + "source/panoply/policy/database/requests.pl";
+        File lp1 = new File(reqFile);
+        if(!lp1.exists())
+        {
+            if(Debug.on)
+                Debug.println("Policy Manager: Initializing Requests for Negotiation");
+            lp1.createNewFile();
+        }
+        //controller.addSrcToFile("'" + Sphere.getSpherename() + "'");
+        addSrcToFile("'" + sphereName + "'");
+    }
+	
+	void queueRequest(String val, int key, int ref, int flag)
+	{
+		if(flag == MADE)
+		{
+			if(requestsMade == null)
+				requestsMade = new Hashtable();
+			requestsMade.put(java.lang.Integer.toString(key),val);
+			assocMadeRecv.put(java.lang.Integer.toString(key),java.lang.Integer.toString(ref));
+		}
+		else
+		{
+			if(requestsRecv == null)
+				requestsRecv = new Hashtable();
+			requestsRecv.put(java.lang.Integer.toString(key),val);
+		}
+	}
+	
+	String getStoredRequest(int key, int flag)
+	{
+		if(flag == MADE)
+		{
+			if(requestsMade == null)
+				return "";
+			return (requestsMade.get(java.lang.Integer.toString(key))).toString();
+		}
+		else
+		{
+			if(requestsRecv == null)
+				return "";
+			return (requestsRecv.get(java.lang.Integer.toString(key))).toString();
+		}
+	}
+	
+	boolean setReqStatus(int key, Object val, int flag)
+	{
+		if(flag == MADE)
+		{
+			if(reqMadeStatus == null)
+				return false;
+			if(reqMadeStatus.get(Integer.toString(key)) != null)
+				reqMadeStatus.remove(java.lang.Integer.toString(key));
+		    reqMadeStatus.put(java.lang.Integer.toString(key),val);
+			return true;
+		}
+		else
+		{
+			if(reqRecvStatus == null)
+				return false;
+			if(reqRecvStatus.get(Integer.toString(key)) != null)
+				reqRecvStatus.remove(java.lang.Integer.toString(key));
+		    reqRecvStatus.put(java.lang.Integer.toString(key),val);
+			return true;
+		}
+	}
+    
+    Object getReqStatus(int key, int flag)
+    {
+        if(flag == MADE)
+        {
+            if(reqMadeStatus == null)
+                return "";
+            return reqMadeStatus.get(java.lang.Integer.toString(key));
+        }
+        else
+        {
+            if(reqRecvStatus == null)
+                return "";
+            return reqRecvStatus.get(java.lang.Integer.toString(key));
+        }
+    }
+	
+	int uniqueReqID(String req)
+	{
+		reqCount++;
+		return reqCount-1;
+	}
+
+	NegotiationMessage createMessage(int type)
+	{
+		QueryResult res = pEngine.queryResult(localPolicy,"localSphereID(S)");
+		String src = "";
+		String dst = "";
+		if(res.count == 1)
+			src = (res.result[0].get("S")).toString();
+		res = pEngine.queryResult("","negotiator('" + negThreadName + "',P)");
+		if(res.count == 1)
+			dst = (res.result[0].get("P")).toString();
+		NegotiationMessage mesg = new NegotiationMessage(src, dst, type);
+		mesg.sidType = Constants.SPHERE;
+		return mesg;
+	}
+    
+    // Create message with source as negotiator and destination as local sphere;
+    // This is for messages that we want to create locally in order to query; these won't be sent anywhere.
+    NegotiationMessage createMessageReverse(int type)
+    {
+        QueryResult res = pEngine.queryResult(localPolicy,"localSphereID(S)");
+        String src = "";
+        String dst = "";
+        if(res.count == 1)
+            src = (res.result[0].get("S")).toString();
+        res = pEngine.queryResult("","negotiator('" + negThreadName + "',P)");
+        if(res.count == 1)
+            dst = (res.result[0].get("P")).toString();
+        NegotiationMessage mesg = new NegotiationMessage(dst, src, type);
+        mesg.sidType = Constants.SPHERE;
+        return mesg;
+    }
+    
+    Vector getPredicatesFromFile(String filename)
+    throws Exception
+    {
+        FileReader fr = new FileReader(filename);
+        BufferedReader br = new BufferedReader(fr);
+        Vector preds = new Vector(0,1);
+        String predlist = "";
+        String s;
+        while(true)
+        {
+            s = br.readLine();
+            if(s == null)
+                break;
+            s = s.trim();
+            predlist = predlist + s;
+        }
+        StringTokenizer st = new StringTokenizer(predlist,".");
+        while(st.hasMoreElements())
+            preds.addElement((st.nextElement()).toString() + ".");
+        br.close();
+        fr.close();
+        return preds;
+    }
+
+    void addSrcToFile(String src)
+    throws Exception
+    {
+        pEngine.addStatement("sphere(" + src + ")");
+        pEngine.replaceStatement("localSphereID(" + src + ")");
+        /*Vector preds = getPredicatesFromFile(localPolicy);
+        QueryResult qr = pEngine.queryResult(localPolicy,"localSphereID(S)");
+        boolean mark[];
+        boolean flag = false;
+        if(!(qr.count == 1 && ((qr.result[0].get("S")).toString()).equals(src)))
+        {
+            preds.insertElementAt("localSphereID(" + src + ").",0);
+            mark = new boolean[preds.size()];
+            mark[0] = false;
+            for(int i=1;i<preds.size();i++)
+            {
+                String pred = (preds.elementAt(i)).toString();
+                if(pred.startsWith("localSphereID("))
+                    mark[i] = true;
+                else
+                    mark[i] = false;
+            }
+            Vector npreds = new Vector(0,1);
+            for(int i=0;i<preds.size();i++)
+                if(!mark[i])
+                    npreds.addElement(preds.elementAt(i));
+            preds = npreds;
+            flag = true;
+        }
+        if(flag)
+        {
+            FileWriter fw = new FileWriter(localPolicy);
+            for(int i=0;i<preds.size();i++)
+                if(i == preds.size()-1)
+                    fw.write((preds.elementAt(i)).toString());
+                else
+                    fw.write((preds.elementAt(i)).toString() + "\n");
+            fw.close();
+        }*/
+    }
+
+    void addDstToFile(String dest)
+    throws Exception
+    {
+        pEngine.addStatement("sphere(" + dest + ")");
+        pEngine.addStatement("negotiator('" + negThreadName + "'," + dest + ")");
+        /*pEngine.replaceStatement("negotiator(" + dest + ")");
+        Vector preds = getPredicatesFromFile(localPolicy);
+        QueryResult qr = pEngine.queryResult(localPolicy,"negotiator(S)");
+        boolean mark[];
+        boolean flag = false;
+        if(!(qr.count == 1 && ((qr.result[0].get("S")).toString()).equals(dest)))
+        {
+            preds.insertElementAt("negotiator(" + dest + ").",0);
+            mark = new boolean[preds.size()];
+            mark[0] = false;
+            for(int i=1;i<preds.size();i++)
+            {
+                String pred = (preds.elementAt(i)).toString();
+                if(pred.startsWith("negotiator("))
+                    mark[i] = true;
+                else
+                    mark[i] = false;
+            }
+            Vector npreds = new Vector(0,1);
+            for(int i=0;i<preds.size();i++)
+                if(!mark[i])
+                    npreds.addElement(preds.elementAt(i));
+            preds = npreds;
+            flag = true;
+        }
+        if(flag)
+        {
+            FileWriter fw = new FileWriter(localPolicy);
+            for(int i=0;i<preds.size();i++)
+                if(i == preds.size()-1)
+                    fw.write((preds.elementAt(i)).toString());
+                else
+                    fw.write((preds.elementAt(i)).toString() + "\n");
+            fw.close();
+        }*/
+    }
+
+    void assertCandidacy(String sid)
+    {
+        pEngine.addStatement("candidateSphere(" + sid + ")");
+    }
+    
+    void addMemberRequestToFile()
+    throws Exception
+    {
+        QueryResult qr = pEngine.queryResult(reqFile,"request(R,T)");
+        boolean entryExists = false;
+        for(int i=0;i<qr.count;i++)
+        {
+            if(((qr.result[0].get("R")).toString()).equals("member") &&
+                    ((qr.result[0].get("T")).toString()).equals("r"))
+            {
+                entryExists = true;
+                break;
+            }
+        }
+        if(!entryExists)
+        {
+            pEngine.addStatement("request(member,r)");
+            /*FileWriter fw = new FileWriter(reqFile,true);
+            fw.write("request(member,r).");
+            fw.close();*/
+        }
+    }
+    
+    void recordCredentials(String name, Object cred)
+    {
+        if(cred instanceof X509Certificate)
+        {
+            X509Certificate xc = (X509Certificate) cred;
+            String issuer = xc.getIssuerX500Principal().toString();
+            pEngine.addStatement("certificate('" + name + "')");
+            pEngine.addStatement("certificateIssuer('" + name + "','" + issuer + "')");
+            pEngine.addStatement("possess('" + name + "')");
+        }
+        else if (cred instanceof X509Certificate[])
+        {   // CHeck whether these assertions are consistent with certificate chain definitions
+            X509Certificate[] xc = (X509Certificate[]) cred;
+            String root = xc[xc.length - 1].getIssuerX500Principal().toString();
+            pEngine.addStatement("certificate('" + name + "')");
+            pEngine.addStatement("possess('" + name + "')");
+            if(xc.length > 0)
+            {
+                pEngine.addStatement("certificateChain('" + name + "')");
+                pEngine.addStatement("certificateChainRoot('" + name + "','" + root + "')");
+            }
+            for(int i=0;i<xc.length;i++)
+            {
+                String issuer = xc[i].getIssuerX500Principal().toString();
+                String subject = xc[i].getSubjectX500Principal().toString();
+                if(i == 0)
+                    pEngine.addStatement("certificateIssuer('" + name + "','" + issuer + "')");
+                else
+                    pEngine.addStatement("certificateIssuer('" + name + "','" + issuer + "','" + subject + "')");
+            }
+        }
+    }
+    	
+	/* If initiating negotiation, figure out what to send
+	 * (i.e. requests, queries, etc.); might require parameters
+	 * like identity of the opposite party to be passed, which
+	 * will be decided later.
+	 */
+	public NegotiationMessage initNegMesg()
+	{
+		String req;
+		int id;
+		NegotiationMessage init = createMessage(NegotiationMessageType.REQUEST);
+		QueryResult res = pEngine.queryResult(reqFile,"request(R,T)");
+		if(res.count < 1)
+			return null;
+		init.entry = new String[res.count];
+		for(int i=0;i<res.count;i++)
+		{
+			req = (res.result[i].get("R")).toString();
+			id = uniqueReqID(req);
+			init.addEntry(req, id);
+			init.setOption((res.result[i].get("T")).toString(), id);
+			queueRequest(req,id,-1,MADE);
+			setReqStatus(id,"",MADE);
+		}
+		return init;
+	}
+
+	public String action(String s)
+	{
+		if(s.startsWith("action"))
+			return s.substring(7,s.length()-1);
+		return null;
+	}
+	
+	public String possession(String s)
+	{
+		if(s.startsWith("possess"))
+			return s.substring(8,s.length()-1);
+		return null;
+	}
+	
+	String format(String pred, String name)
+	{
+		if(pred.equals(""))
+			return "true";
+		// Convention is that 'sphere ID' will always be the first argument in a predicate
+		if(pred.indexOf('(') == -1)
+			return pred + "(" + name + ")";
+		return pred.substring(0,pred.indexOf('(')+1) + name + "," + pred.substring(pred.indexOf('(')+1);
+	}
+	
+	String generateLocalQuery(NegotiationMessage recv, int id) 
+	{   // 'id' is the array index of the entry we are interested in within the message 'recv'
+		String query = "";
+		int num = recv.numberOfEntries();
+		String ent[] = recv.entries();
+		
+		if(recv.getSrc() != null)
+			if(recv.sidType == Constants.SPHERE)
+				query = format("sphere", recv.getSrc());
+		
+		if(recv.getType() == NegotiationMessageType.REQUEST)
+		{
+            int eid[] = recv.entryIDs();
+			if(id >= 0)
+			{
+				String op = null;
+				Object opr = recv.getOption(eid[id]);
+				if(opr.getClass() == (new String("")).getClass())
+				    op = opr.toString();
+				if(op == null || op.equals("r"))
+				{
+					String s = "";
+					if((s = action(ent[id])) != null)
+						query = query + "," + format("action(" + s + ")",recv.getSrc());
+					else if((s = possession(ent[id])) != null)
+						query = query + ",possess(" + s + "), " + format("access(" + s + ")",recv.getSrc());
+					else
+						query = query + "," + format(ent[id],recv.getSrc());
+				}
+				else if(op.equals("q"))
+                {
+					query = query + "," + ent[id];
+                    Vector qelems = pEngine.getTokens((Compound)(Util.textToTerm(ent[id])));
+                    for(int i=0;i<qelems.size();i++)
+                        query = query + "," + format("accessInfo(" + (qelems.elementAt(i)).toString() + ")",recv.getSrc());
+                }
+                Vector vp = recv.extras(eid[id]);
+                for(int i=0;i<vp.size();i++)
+                {
+                    Object oi = vp.elementAt(i);
+                    if(oi instanceof String)
+                        query = query + "," + oi.toString();
+                }
+				return query;
+			}
+			// Cycle through all requests
+			for(int i=0;i<num;i++)
+			{
+				String op = null;	// For now, assume return value is a String
+				Object opr = recv.getOption(eid[i]);
+				if(opr.getClass() == (new String("")).getClass())
+				    op = opr.toString();
+				if(op == null || op.equals("r"))
+				{
+					String s = "";
+					if((s = action(ent[i])) != null)
+						query = query + "," + format("action(" + s + ")",recv.getSrc());
+					else if((s = possession(ent[i])) != null)
+						query = query + ",possess(" + s + "), " + format("access(" + s + ")",recv.getSrc());
+					else
+						query = query + "," + format(ent[i],recv.getSrc());
+				}
+				else if(op.equals("q"))
+                {
+					query = query + "," + ent[i];
+                    Vector qelems = pEngine.getTokens((Compound)(Util.textToTerm(ent[i])));
+                    for(int j=0;j<qelems.size();j++)
+                        query = query + "," + format("accessInfo(" + (qelems.elementAt(j)).toString() + ")",recv.getSrc());
+                }
+                Vector vp = recv.extras(eid[i]);
+                for(int j=0;j<vp.size();j++)
+                {
+                    Object oi = vp.elementAt(j);
+                    if(oi instanceof String)
+                        query = query + "," + oi.toString();
+                }
+			}
+			return query;
+		}
+
+		if(recv.getType() == NegotiationMessageType.POLICY)
+		{
+			// Cycle through all policies
+			for(int i=0;i<num;i++)
+				query = query + "," + ent[i];
+			return query;
+		}
+
+		if(recv.getType() == NegotiationMessageType.OFFER)
+		{
+			return query;
+		}
+
+		if(recv.getType() == NegotiationMessageType.TERMINATE)
+		{
+			return query;
+		}
+		
+		return null;
+	}
+
+	private String stripID(String s)
+	{  // Note: (If we change this code) 's' will be a clause followed by other clauses separated by a ":"
+	    String pre,post;
+	    pre = s.substring(0,s.indexOf('(') + 1);
+	    post = s.substring(s.indexOf(',',s.indexOf('(')) + 1);
+	    return pre + post;
+	}
+	
+	private boolean privacyReq()	// For now, just a hack and a placeholder for real logic
+	{
+		return true;
+	}
+	
+	private boolean preferable(Vector v1, Vector v2)
+	{
+		if(v1.size() == 0)
+			return false;
+		if(v2.size() == 0)
+			return true;
+		return false;
+	}
+	
+	/* This function takes a policy that must be satisfied,
+	 * and generates a set of requests that can be communicated to
+	 * the negotiating entity in a NegotiationMessage.
+	 */
+	public Vector generateRequests(String pol, Hashtable unif, String destID, int ref)
+	{
+        // Testing location query
+        /*QueryResult qr = pEngine.queryResult("","location(X)");
+        if(Debug.on)
+            Debug.println("Controller: My location = " + qr.count);
+        if(Debug.on && qr.count > 0)
+            Debug.println("Controller: My location = " + qr.result[0].get("X"));*/
+        
+		Vector v,res,newres;
+		res = new Vector(0,1);
+		newres = new Vector(0,1);
+		/* Get the valid options. Then check which of them are public items
+		 * that can be globally understood; select a set of items that are 
+		 * functionally complete in terms of satisfying the request. 
+		 */
+		v = pEngine.getValidOptionsRecursively(localPolicy,pol,unif,null,null,null,null);
+        int marker = 0;
+		for(int j=0;j<v.size();j++)
+		{
+			Vector arg = (Vector)(v.elementAt(j));
+			for(int k=0;k<arg.size();k++)
+			{
+				String s = (arg.elementAt(k)).toString();
+                String st = (new StringTokenizer(s,":")).nextToken();
+                //boolean rtest = pEngine.requestable(s,destID);
+				boolean rtest = pEngine.requestable(st,destID);
+				if(rtest)
+				{	// Maybe there are some requests that don't invove IDs;
+				    // If we discover such later on, add code to handle them.
+				    String fs = stripID(s);
+					newres.addElement(fs);
+				}
+			}
+			if(preferable(newres,res))
+            {
+				res = (Vector)(newres.clone());
+                marker = j;
+            }
+		}
+        if(v.size() > 0)
+        {
+            Vector vv = (Vector)(v.clone());
+            vv.removeElementAt(marker);
+            for(int i=0;i<vv.size();i++)
+            {
+                Vector arg = (Vector) vv.elementAt(i);
+                for(int j=0;j<arg.size();j++)
+                {
+                    String s = (String) (arg.elementAt(j));
+                    String vvs = stripID(s);
+                    arg.setElementAt(vvs,j);
+                }
+                vv.setElementAt(arg,i);
+            }
+            if(vv.size() > 0)
+                alternatives.put(Integer.toString(ref),vv);
+        }
+		return res;
+	}
+    
+	
+	/* This function takes a set of policies that are unsatisfied,
+	 * and generates policy rules that could be communicated to the
+	 * negotiating entity.
+	 */
+	public Vector generatePolicies()
+	{
+		return null;
+	}
+	
+	/* This function takes a set of alternative offers if requests
+	 * cannot be completely satisfied; input to the function is a
+	 * set of requests unsatisfied and the policies that prevent them
+	 * from being satisfied.
+	 */
+	public Vector generateOffers()
+	{
+		return null;
+	}
+	
+	public String makeQuery(String sr)
+	{
+		String s = "";
+		if((s = action(sr)) != null)
+			return format("action(" + s + ")","S");
+		else if((s = possession(sr)) != null)
+			return format("access(" + s + ")","S");
+		else
+			return format(sr,"S");
+	}
+	
+	NegotiationMessage clearOffersToMessage(NegotiationMessage reply)
+	{  // Assume 'reply' is of type OFFER
+		Enumeration keys = requestsRecv.keys();
+		Vector markedForRemoval = new Vector(0,1);
+		for(int i=0;i<requestsRecv.size();i++)
+		{
+			String ind = (keys.nextElement()).toString();
+		    int index = java.lang.Integer.parseInt(ind);
+		    String offer = getStoredRequest(index,RECV);
+            StringTokenizer offst = new StringTokenizer(offer,":");
+            String off = offst.nextToken();
+			Object st = getReqStatus(java.lang.Integer.parseInt(ind),RECV);
+			if(st.getClass() == (new String("")).getClass())
+			{
+                String sts = st.toString();
+				if(!(sts.equals("")))
+				{
+					reply.addEntry(sts,index);
+					markedForRemoval.add(ind);
+                    if(sts.equals("true"))
+                    {
+                        checkMemberRequest(off);
+                        while(offst.hasMoreTokens())
+                        {
+                            String ofex = offst.nextToken();
+                            reply = handleExtra(reply,index,ofex);
+                        }
+                    }
+				}
+			}
+			else
+		    {
+		        reply.addEntry("",index);
+		        reply.setOption(st,index);
+				markedForRemoval.add(ind);
+		    }
+		}
+        Vector recv = new Vector(0,1);
+        Vector recvs = new Vector(0,1);
+		for(int i=0;i<markedForRemoval.size();i++)
+		{
+			requestsRecv.remove(markedForRemoval.elementAt(i));
+			reqRecvStatus.remove(markedForRemoval.elementAt(i));
+		}
+		return reply;
+	}
+	
+	private void checkMemberRequest(String reqName)
+    {
+        // REMEMBER: 'reqName' might have support strings following it separated by colons.
+        if((reqName.trim()).startsWith("member"))
+            success = true;
+    }
+
+    public NegotiationMessage serviceRequest(NegotiationMessage req)
+	{
+		NegotiationMessage reply = createMessage(NegotiationMessageType.OFFER);
+
+		String query = generateLocalQuery(req,-1);
+		QueryResult res = pEngine.queryResult("",query);
+        int[] ids = req.entryIDs();
+		if(res.count == -1)
+		{
+			String rqent[] = req.entries();
+			for(int i=0;i<req.numberOfEntries();i++)
+			{
+                Vector rex = req.extras(ids[i]);
+                String rq = rqent[i];
+                for(int j=0;j<rex.size();j++)
+                {
+                    Object re = rex.elementAt(j);
+                    if(re instanceof String)
+                        rq = rq + ":" + re.toString();
+                }
+				queueRequest(rq,ids[i],-1,RECV);
+                // Parse 'extra'; check for strings and append them with colon delimiters
+				setReqStatus(ids[i],"",RECV);
+			}
+			Hashtable ht = new Hashtable();
+			ht.put("S", req.getSrc());
+			for(int i=0;i<req.numberOfEntries();i++)
+			{
+				query = generateLocalQuery(req,i);
+				res = pEngine.queryResult("",query);
+				if(res.count == -1)
+				{
+				    if(((String)req.getOption(ids[i])).equals("q"))
+						setReqStatus(ids[i],"false",RECV);
+				    else
+				    {
+						/* Some possibilities; make alternative offer, or
+						 * send what policy caused conflict (reason why request wasn't satisfied), or
+						 * send a request for something that will satisfy the policy, or
+						 * say cannot satisfy.
+						 *   OR
+						 * Offer only when it can completely be satisfied or there is alternative
+						 * else propose counter request or inform about policy, depending on privacy requirements
+						 */
+						String reqStr = makeQuery(rqent[i]);
+						Vector st = new Vector(0,1);
+                        
+                        /* First check if we know enough about this request and can satisfy it before trying to satisfy it.
+                         * Use extras from the received message to make this judgement.
+                         */
+                        Vector rex = req.extras(ids[i]);
+                        String support = "";
+                        for(int j=0;j<rex.size();j++)
+                        {
+                            Object re = rex.elementAt(j);
+                            if(re instanceof String)
+                            {
+                                if(support.equals(""))
+                                    support = re.toString();
+                                else
+                                    support = support + ":" + re.toString();
+                            }
+                        }
+                        QueryResult supq = pEngine.queryResult("",support);
+                        if(supq.count < 0)
+                        {
+                            setReqStatus(ids[i],"false",RECV);
+                            continue;
+                        }
+                        
+						if(!privacyReq())
+						{	// Send policy
+							reply.setType(NegotiationMessageType.POLICY);
+							st = pEngine.computePolicies(localPolicy, reqStr);
+							// Convert 'st' to something ready to put in message and send
+						}
+						else
+						{	// Send counter request
+							reply.setType(NegotiationMessageType.REQUEST);
+							String pre = "";
+							if((pre = possession(rqent[i])) != null)
+							{
+								String poss = "possess("+pre+")";
+								QueryResult preq = pEngine.queryResult("",poss);
+								if(preq.count < 0)
+									setReqStatus(ids[i],"false",RECV);
+								else if(preq.count == 0)
+									st = generateRequests(reqStr, ht, reply.getDst(), ids[i]);
+									//st = pEngine.unsatisfiedPolicies(localPolicy, reqStr, ht);
+							}
+							else
+								st = generateRequests(reqStr, ht, reply.getDst(), ids[i]);
+						}
+						if(st.size() == 0)
+						{
+							setReqStatus(ids[i],"false",RECV);
+							continue;
+						}
+						for(int j=0;j<st.size();j++)
+						{
+                            // Extract support string and put it as extra; change rmade to be the first token
+							String rmade = (st.elementAt(j)).toString();
+                            StringTokenizer rst = new StringTokenizer(rmade,":");
+                            String reqmade = rst.nextToken();
+							int rnum = uniqueReqID(reqmade);
+							reply.addEntry(reqmade, rnum);
+							reply.setOption("r", rnum);
+                            while(rst.hasMoreTokens())
+                                reply.attachExtra(rnum, rst.nextToken());
+							queueRequest(rmade,rnum,ids[i],MADE);
+							setReqStatus(rnum,"",MADE);
+						}
+					}
+				}
+				// Can always queue these up since there is going to be at least one unsatisfiable request
+				if(res.count == 0)
+					setReqStatus(ids[i],"true",RECV);
+				if(res.count > 0)
+					setReqStatus(ids[i],res.result,RECV);
+			}
+			if(reply.numberOfEntries() == 0)
+			{
+				reply.setType(NegotiationMessageType.OFFER);
+				reply = clearOffersToMessage(reply);
+			}
+			return reply;
+		}
+		
+		if(res.count >= 0)
+		{
+			for(int i=0;i<req.numberOfEntries();i++)
+			{
+				if(req.getOption(ids[i]) == null || (req.getOption(ids[i])).equals("r"))
+                {
+					reply.addEntry("true", ids[i]);
+                    checkMemberRequest((req.entries())[i]);
+                    Vector v = req.extras(ids[i]);
+                    for(int j=0;j<v.size();j++)
+                    {
+                        Object o = v.elementAt(j);
+                        if(o instanceof String)
+                        {
+                            String s = o.toString();
+                            reply = handleExtra(reply,ids[i],s);
+                        }
+                    }
+                }
+				else if(((String)(req.getOption(ids[i]))).equals("q"))
+				{
+					QueryResult qr = pEngine.queryResult("",(req.entries())[i]);
+					// Instead of the following line, unify the result with the query and add as offer
+					reply.addEntry("",ids[i]);
+					reply.setOption(qr.result,ids[i]);
+				}
+				else
+					reply.addEntry("",ids[i]);
+			}
+			reply = clearOffersToMessage(reply);
+		}
+		return reply;
+	}
+
+    public NegotiationMessage handleExtra(NegotiationMessage nm, int id, String ext)
+    {
+        String pred = pEngine.getPredName(ext);
+        if(pred.equals("certificate"))
+        {
+            Certificate c = Helper.getCert(pEngine.getArgument(ext,1));
+            nm = Helper.attachCertToMessage(nm,id,c);
+        }
+        return nm;
+    }
+    	
+    // Update status of requests received only with "true" or variable bindings. Any rejects ("false") will be declared in
+    // the 'processOffer' method.
+	void updateReqsRecv()
+	{
+		/* Maybe we need to associate request made with a request received
+		 * so that we can make quick decisions rather than run elaborate queries again.
+		 * First try the elaborate option and see if it works for all cases.
+	     * Maybe we'll have to use the associative option because we can't assert
+	     * negative facts in Prolog.
+	     * For now, we're just updating the database (done by the calling function)
+         * and running the query again to test.
+	     */
+		NegotiationMessage stub = createMessageReverse(NegotiationMessageType.REQUEST);
+	    QueryResult qr;
+		Enumeration keys = requestsRecv.keys();
+		for(int i=0;i<requestsRecv.size();i++)
+		{
+			String ind = (keys.nextElement()).toString();
+		    int index = java.lang.Integer.parseInt(ind);
+		    String req = getStoredRequest(index,RECV);
+			Object st = getReqStatus(java.lang.Integer.parseInt(ind),RECV);
+			if(st.getClass() == (new String("")).getClass() && st.equals(""))
+			{
+			    stub.flush();
+                StringTokenizer rst = new StringTokenizer(req,":");
+                String reqrecv = rst.nextToken();
+                stub.addEntry(reqrecv,index);
+			    stub.setOption("r",index);
+                while(rst.hasMoreTokens())
+                    stub.attachExtra(index, rst.nextToken());
+			    String query = generateLocalQuery(stub,0);
+			    qr = pEngine.queryResult("",query);
+                
+                /* POINT to think about:
+                 * What happens if state changes by the time I receive a positive offer to my counter-request,
+                 * so that the request made by the negotiator cannot be satisfied now even though he satisfied
+                 * my request. i.e. if the reply was 'true', theoretically my query here should also yield true
+                 * unless the state of my database has changed in the meantine.
+                 * FOR now, let us consider that the state of the database does not change during a negotiation
+                 * protocol due to extraneous factors apart from a negotiation message.
+                 * If it does change, we need to re-evaluate the previous request to see if anything else can be
+                 * done, else declare 'false'.
+                 */
+			    if(qr.count == 0)
+					setReqStatus(index,"true",RECV);
+			    if(qr.count > 0)
+					setReqStatus(index,qr.result,RECV);
+			}
+		}
+		return;
+	}
+
+    public NegotiationMessage processOffer(NegotiationMessage off)
+	{
+		/* First process to see which requests for which offers have been received.
+		 * Then remove those requests and try to satisfy the remaining requests received,
+		 * or send a terminate message.
+		 */
+		String offEnt[] = off.entries();
+		int offID[] = off.entryIDs();
+		for(int i=0;i<off.numberOfEntries();i++)
+		{
+			int id = offID[i];
+			String offer = offEnt[i];
+			String requested = new String(getStoredRequest(id,MADE));
+            StringTokenizer reqst = new StringTokenizer(requested,":");
+            String request = reqst.nextToken();
+            Vector offext = new Vector(0,1);
+            offext = off.extras(id);
+            Vector rex = new Vector(0,1);
+            while(reqst.hasMoreTokens())
+            {
+                String roff = reqst.nextToken();
+                rex.addElement(roff);
+                /*if(Debug.on)
+                {
+                    if(offer.equals("true"))
+                    {
+                        Debug.println("Controller: Received offer: " + roff);
+                        Vector v = off.extras(id);
+                        Debug.println("Controller: Number of Extras: " + v.size());
+                        for(int exi=0;exi<v.size();exi++)
+                        {
+                            Object exx = v.elementAt(exi);
+                            if(exx instanceof Certificate)
+                                Debug.println("Controller: Certificate: " + (Certificate)exx);
+                        }
+                    }
+                }*/
+            }
+
+            requestsMade.remove(java.lang.Integer.toString(id));
+
+            // For each request support predicate, check if a satisfying Object exists in 'offext'
+            boolean supportFlag = true;
+            for(int j=0;j<rex.size();j++)
+            {
+                if(!checkProof(rex.elementAt(j).toString(),offext))
+                {
+                    supportFlag = false;
+                    break;
+                }
+            }
+            if(!supportFlag)
+                offer = "false";
+            
+			if(offer.equals("true"))
+			{
+				// Extract info from packet, and proof of compliance.
+				String statement = "";
+				if((statement = action(request)) != null)
+				{
+					statement = "permitted(" + off.getSrc() + ",action(" + statement + "))";
+					pEngine.addStatement(statement);
+				}
+				else if((statement = possession(request)) != null)
+				{
+					pEngine.addStatement("possess(" + off.getSrc() + "," + statement + ")");
+					pEngine.addStatement("permitted(" + off.getSrc() + "," + statement + ")");
+				}
+				else
+				{
+					statement = "permitted(" + off.getSrc() + "," + request + ")";
+					pEngine.addStatement(statement);
+				}
+			}
+			else if(offer.equals("false"))
+			{
+				// Consider an alternate request and replace entry.
+			    int assoc = java.lang.Integer.parseInt((assocMadeRecv.get(java.lang.Integer.toString(id))).toString());
+			    if(assoc != -1)      // Not a reference to initial requests made
+                {
+                    Vector altReq = nextAlternativeRequests(assoc);
+                    if(altReq == null)
+                        setReqStatus(assoc,"false",RECV);
+                    else
+                    {
+                        // Form a REQUEST message and return it.
+                        NegotiationMessage mreq = createMessage(NegotiationMessageType.REQUEST);
+                        for(int j=0;j<altReq.size();j++)
+                        {
+                            // Extract support string and put it as extra; change rmade to be the first token
+                            String rmade = (altReq.elementAt(j)).toString();
+                            StringTokenizer rst = new StringTokenizer(rmade,":");
+                            String reqmade = rst.nextToken();
+                            int rnum = uniqueReqID(reqmade);
+                            mreq.addEntry(reqmade, rnum);
+                            mreq.setOption("r", rnum);
+                            while(rst.hasMoreTokens())
+                                mreq.attachExtra(rnum, rst.nextToken());
+                            queueRequest(rmade,rnum,assoc,MADE);
+                            setReqStatus(rnum,"",MADE);
+                        }
+                        return mreq;
+                    }
+                }
+			}
+			else
+			{
+			    Object op = off.getOption(id);
+			    Hashtable dummy[] = new Hashtable[1];
+			    if(op.getClass() == dummy.getClass())
+			    {
+			        // Add query results to database
+			    }
+			    else if(op.getClass() == (new String()).getClass())
+			    {
+					// Check if the returned offer is 'ok' compared to the request made,
+					// and either accept it or send some other offer that can satisfy the request.
+			    }
+			}
+		}
+		
+        // At this point, there can't be pending requests MADE if there are no pending requests RECEIVED
+        // because while servicing requests, we send a counter-request for every unsatisfied request RECEIVED
+        // until we are able to make an offer one way or another. Therefore, at this point in the code,
+        // the other side must have already sent me offers for my requests MADE, if I don't have pending RECEIVED.
+	    if(requestsRecv.size() == 0)
+			return createMessage(NegotiationMessageType.TERMINATE);
+		
+	    // We still have requests to satisfy. Clear backlog and send offer as reply.
+        
+		NegotiationMessage moff = createMessage(NegotiationMessageType.OFFER);
+		updateReqsRecv();
+		moff = clearOffersToMessage(moff);
+		return moff;
+	}
+	
+    // For request support predicate, check if a satisfying Object exists in 'plist'
+	private boolean checkProof(String req, Vector plist)
+    {
+        String pred = pEngine.getPredName(req);
+        if(pred.equals("certificate"))
+        {
+            String cname = pEngine.getArgument(req,1);
+            // HACK-HACK-HACK (just for testing). Commented out in the general case.
+            /*if(cname.equals("boelter"))
+                return true;*/
+            // END of HACK
+            for(int i=0;i<plist.size();i++)
+            {
+                Object pel = plist.elementAt(i);
+                if(pel instanceof Certificate)
+                {
+                    Certificate c = (Certificate) pel;
+                    boolean ret = Helper.validCertificate(c);
+                    if(ret)
+                        return true;
+                }
+            }
+        }
+        
+        /* We can also deal with predicates that deal with multiple arguments.
+         * We must then scan the list for the presence of multiple objects and check the proof through a Helper method.
+         */
+        
+        return false;
+    }
+
+    private Vector nextAlternativeRequests(int ref)
+    {
+        Object alt = alternatives.get(Integer.toString(ref));
+        if(alt == null)
+            return null;
+        Vector valt = (Vector)alt;
+        Vector ret = null;
+        if(valt.size() > 0)
+            ret = (Vector)(valt.remove(0));
+        if(valt.size() == 0)
+            alternatives.remove(Integer.toString(ref));
+        return ret;
+    }
+
+    public NegotiationMessage processPolicy(NegotiationMessage pol)
+	{
+		return null;
+	}
+
+    public boolean isRelation(String dst)   // parameter String already has quotation marks surrounding it
+    {   /* Add 'relation(X) :- 
+         *                  parentSphere(X) | childSphere(X) |
+         *                  relation(X,Y), parentSphere(Y) |
+         *                  relation(X,Y), childSphere(Y).'
+         *                  to the database
+         */
+        QueryResult rel = pEngine.queryResult("","relation(" + dst + ")");
+        if(rel.count < 0)
+            return false;
+        else
+            return true;
+    }
+    
+    public void updateRelationship(int relType, int status)
+    {
+        // 'status' = 0 if we want to update or add a relationship, and 1 if we want to remove a relationship
+        
+        String dst = "";
+        QueryResult res = pEngine.queryResult("","negotiator('" + negThreadName + "',P)");
+        if(res.count == 1)
+            dst = (res.result[0].get("P")).toString();
+        if(status == 0)
+        {
+            if(relType == MemberEvent.CHILD)
+                pEngine.addStatement("childSphere(" + dst + ")");
+            if(relType == MemberEvent.PARENT)
+                pEngine.addStatement("parentSphere(" + dst + ")");
+            pEngine.removeStatement("candidateSphere(" + dst + ")");
+            /*Query q = new Query("catch((listing(childSphere)),ErrotTrap,fail)");
+            q.oneSolution();
+            q = new Query("catch((listing(parentSphere)),ErrotTrap,fail)");
+            q.oneSolution();*/
+        }
+        if(status == 1)
+        {
+            pEngine.removeStatement("childSphere(" + dst + ")");
+            pEngine.removeStatement("parentSphere(" + dst + ")");
+            pEngine.removeStatement("negotiator('" + negThreadName + "'," + dst + ")");
+            /*Query q = new Query("catch((listing(childSphere)),ErrotTrap,fail)");
+            q.oneSolution();
+            q = new Query("catch((listing(parentSphere)),ErrotTrap,fail)");
+            q.oneSolution();*/
+        }
+    }
+}

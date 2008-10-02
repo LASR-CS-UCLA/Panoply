@@ -1,0 +1,881 @@
+package panoply.apps.smartparty;
+
+
+import java.io.DataOutputStream;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.util.Arrays;
+import java.util.Hashtable;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Timer;
+import java.util.Vector;
+import java.util.concurrent.LinkedBlockingQueue;
+import panoply.apps.analyzer.*;
+import panoply.event.DirectedEvent;
+import panoply.event.Event;
+import panoply.event.EventMatcher;
+import panoply.event.EventReceiver;
+import panoply.event.EventSubType;
+import panoply.event.EventType;
+import panoply.event.MembershipQueryEvent;
+import panoply.event.RegistryEvent;
+import panoply.event.scopes.TtlEventScope;
+import panoply.event.scopes.TypeSeeking;
+import panoply.sphere.SphereApp;
+import panoply.sphere.SphereHandle;
+import panoply.sphere.SphereID;
+import panoply.sphere.SpherePrefs;
+import panoply.utils.WakeUpTimer;
+import panoply.utils.WakeableTask;
+import panoply.utils.debug.Debug;
+
+import analyzer.*;
+
+
+
+public class SmartPartyLocationApplication extends SphereApp implements Runnable {
+	LinkedBlockingQueue eventQueue;
+	
+	public static int QUEUESIZE = 1;//keep two songs in the queue
+	public static int SUGGESTIONTIMEOUT = 2500; //time to wait for suggestions
+	public static int SEARCHTIMEOUT = 2500;
+	public static int DELIVERYTIMEOUT = 5000;
+	static String moduleName = "SmartPartyLocationApplication";
+	
+
+	LinkedList songs = new LinkedList();
+	Vector suggestions = new Vector();
+	Vector searchResults = new Vector();
+	Hashtable history = new Hashtable();
+	SphereID[] mediaDeliveryNodes;
+	
+	long time = 0;
+	boolean waitingForSuggestions = false;
+	boolean suggestionsReady = false;
+	boolean waitingForSearchResults = false;
+	boolean searchResultsReady = false;
+	boolean waitingForDeliveryResponse = false;
+    long mediaDeliveryTimeout = 10;
+	boolean deliveryResponseReady = false;
+	boolean needsNewSong = false;
+	boolean hasPlayedSong = false;
+	int ctr = 0;
+    String currentlyPlayingSong = "None";
+    String previousSong = "None";
+	boolean useNFS;
+	static String currentSearchTitle;
+	Hashtable lastPicks = new Hashtable();
+	Vector members = new Vector();
+	Vector<SphereID> memberIDs = new Vector<SphereID>();
+	Timer timer = new Timer("SPLA Timer",true);
+    static Hashtable mediaContentMap = new Hashtable();
+    static Hashtable<String,TimeoutEvent> mediaTimeoutMap = new Hashtable();
+	
+	
+	AudioPlayingThread apt;
+	AudioQueueThread aqt;
+	
+    public class TimeoutEvent extends Thread {
+        String filename = "";
+        boolean status = true;
+        long time = 0;
+		int ctr = 0;
+        public TimeoutEvent(String fname, int ctr)
+        {
+            filename = fname;
+			this.ctr = ctr;
+        }
+        
+        public void run()
+        {
+            System.out.println("TimeoutEvent: Started a timer thread for: " + filename+","+ctr);
+            try{
+				time = System.currentTimeMillis();
+                sleep(mediaDeliveryTimeout*1000);
+            }
+            catch(InterruptedException ie)
+            {
+                synchronized(mediaTimeoutMap)
+                {
+                    if(status)
+                    {
+                       System.out.println("TimeOutEvent : Media delivery timing out receipt of " + filename+","+ctr);
+                        waitingForDeliveryResponse = false;
+                        waitingForSuggestions = false;
+                        waitingForSearchResults = false;
+                        mediaContentMap.remove(filename);
+                    }
+                    else {
+                     System.out.println("TimeOutEvent: Media delivery timer interrupted for " + filename+","+ctr + " after " + (System.currentTimeMillis()-time));
+                   // if(mediaTimeoutMap.remove(filename)==null) System.out.println("TimeOutEvent: cannot remove " + filename+","+ctr);
+                    }
+                }
+            }
+        }
+    }
+    
+	public SmartPartyLocationApplication() {
+		super();
+		initialize(this);
+		setSphereApp(this);
+		setAppName(moduleName);
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
+		eventQueue = new LinkedBlockingQueue();
+		EventMatcher ed = EventMatcher.createEventMatcher(new int[] {EventType.MEMBERSHIP}, new String[] {"MediaSuggestion","MediaSearch","MediaDelivery", "MediaControl"});            
+        sendMyEvent (new RegistryEvent(ed));
+		apt = new AudioPlayingThread(this);
+		aqt = new AudioQueueThread(this);
+		useNFS = SpherePrefs.getBooleanProperty("SPUseNFS",true);
+		new Thread(apt,"AudioPlayingThread").start();
+		new Thread(aqt,"AudioQueueThread").start();
+		new Thread(this,"SmartPartyLocationApplication").start();
+	}
+	
+	
+	@Override
+	public void queueEvent(Event evt) {
+		super.queueEvent(evt);	// logging trace
+		synchronized(eventQueue) {
+			eventQueue.offer(evt);
+			eventQueue.notifyAll();
+		}
+	}
+	
+	 /* Wait for Users 
+	 * If # of users > 0:
+	 * 		1: ask users for song suggestions
+	 * 		"MediaGenreSuggestion"
+	 * 			-REQUEST
+	 * 			-RESPONSE
+	 * 		"MediaSuggestion" Event
+	 * 			-REQUEST
+	 * 			-RESPONSE
+	 * 		"MediaSearch" Event
+	 *			-REQUEST
+	 *			-RESPONSE
+	 *		"MediaDelivery" Event
+	 * 			-REQUEST
+	 * 			-RESPONSE
+	 *		Gather suggestions in a time window 
+	 * 		Pick a suggestion S
+	 * 		Check cache for availability of S
+	 * 		Ask SPMA for S by sending MediaQueries to SPMA
+	 * 		Wait:
+	 * 			if waittimer expires, loop back to 1
+	 * 		Process Media Response:
+	 * 			If Response = Failed, then loop back to 1
+	 * 			Send ACK back with receving info (URL of ftp source)
+	 * 		Wait for file to be sent
+	 * 		Verify songs:
+	 * 			MP3 format
+	 * 		Cache songs 
+	 * 		Play media 
+	 * 		Register successful activity
+	 * 
+	 * 
+	 */
+
+
+	
+	public void run() {
+		//determine if we have any users
+
+		MembershipQueryEvent mqe = new MembershipQueryEvent();
+        sendMyEvent(mqe);
+
+		while(true) {
+			synchronized(eventQueue) {
+				Event evt = (Event) eventQueue.poll();
+				if(evt == null) {
+					//See what needs handling
+					
+					if(needsNewSong && !waitingForSuggestions && !waitingForSearchResults && !waitingForDeliveryResponse) {
+					    if(songs.size()>=QUEUESIZE) { needsNewSong = false; continue; }
+					    System.out.println(getLocalSphereID() + " NeedsNewSong is " +needsNewSong + ", queue size is " + songs.size());
+						requestMediaSuggestions();
+						continue;
+					}
+					if(waitingForSuggestions && suggestionsReady) {
+						handleMediaSuggestions(null);
+						continue;
+					}
+					
+					if(waitingForSearchResults && searchResultsReady) {
+						handleMediaSearchResponse(null);
+						continue;
+					}
+					
+					if(waitingForDeliveryResponse && deliveryResponseReady) {
+						handleMediaDeliveryResponse(null);
+						continue;
+					}
+					
+					
+					try {
+						eventQueue.wait(500);
+					} catch(InterruptedException ie) {
+						//if(Debug.on) Debug.println(moduleName,Debug.INFO,"Woken from wait");
+					}
+				} else {
+					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(evt, this);
+					
+					if(evt.getTypeVal() == EventType.MEMBERSHIP) {
+						handleMembershipEvent(evt);
+					} else if(evt.getTypeVal() == EventType.APPLICATION) {
+						//System.out.println("Received APP event " + evt);
+						//evt.dumpPath();
+						String userType = evt.getUserType();
+						assert(userType!=null);
+						if(userType.equals(SmartPartyConstants.mediaSuggestion)) handleMediaSuggestions(evt);
+						else if(userType.equals(SmartPartyConstants.mediaSearch)) handleMediaSearchResponse(evt);
+					    else if(userType.equals(SmartPartyConstants.mediaDelivery)) handleMediaDeliveryResponse(evt);
+                        else if(userType.equals(SmartPartyConstants.mediaView) && evt.getSubTypeVal() == EventSubType.REQUEST) { 
+                        		handleMediaView(evt);
+                        }else if(userType.equals(SmartPartyConstants.mediaControl)) handleMediaControlEvent(evt);
+					    else if (Debug.on)
+							Debug.println(moduleName,Debug.WARNING,"Received unhandled event " + evt);
+					}
+				}
+			}
+		}
+	}
+	
+	public void handleMediaView(Event evt){
+        Event mevt = new Event(new EventType(EventType.APPLICATION), new EventSubType(EventSubType.UPDATE));
+        mevt.setUserType("MediaView");
+        Vector atch = new Vector(2,0);
+        atch.addElement(this.getLocalSphereID().getReadablename());
+        atch.addElement(new MediaMetaData("media/" + currentlyPlayingSong, true));
+        mevt.setAttachment(atch);
+        sendMyEvent(mevt, evt);		
+	}
+
+						
+		public void handleMediaControlEvent(Event evt) {
+			//TODO: make sure event comes from appropriate scope
+			
+			if(evt.getSubTypeVal() ==EventSubType.START) {}
+			else if(evt.getSubTypeVal() ==EventSubType.STOP) {}
+			else if(evt.getSubTypeVal() ==EventSubType.FORWARD) {
+				if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
+						PanoplyAnalyzerEventTypes.SMART_PARTY_FADE_OUT_AUDIO,	// eventtype
+						this,			// sender/creator
+						new DefaultAnalyzerObject(SpherePrefs.getProperty("AudioOutputDevice")),
+						evt				// conditional causer
+						);	
+				SmartPartyUtils.fadeOutAudio(SpherePrefs.getProperty("AudioOutputDevice"));			
+			} else if(evt.getSubTypeVal() ==EventSubType.BACK) {
+                if(!previousSong.equals("None")) {
+                    songs.addFirst(previousSong);
+    				if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
+    						PanoplyAnalyzerEventTypes.SMART_PARTY_FADE_OUT_AUDIO,	// eventtype
+    						this,			// sender/creator
+    						new DefaultAnalyzerObject(SpherePrefs.getProperty("AudioOutputDevice")),
+    						evt				// conditional causer
+    						);	
+                    SmartPartyUtils.fadeOutAudio(SpherePrefs.getProperty("AudioOutputDevice"));
+                }
+            }
+		}
+
+
+		public void handleMembershipEvent(Event evt) {
+			if(evt.getSubTypeVal() == EventSubType.RESPONSE) {	
+				SphereHandle [][]relations = (SphereHandle[][]) evt.attachment;
+					for(int j = 0; j<relations[1].length; j++) { 
+						if(!members.contains(relations[1][j])) {
+							members.add(relations[1][j]);
+							memberIDs.add(relations[1][j].getSphereid());
+							System.out.println("Relation ("+j+"): "+relations[1][j]);
+						}
+						System.out.println("Members : " + members.size());
+						
+					}
+			} else if(evt.getSubTypeVal() == EventSubType.REGISTER) {
+				System.out.println(getLocalSphereID()+ " found a member " + evt.getAttachment());
+				members.add(evt.getAttachment());
+				memberIDs.add( ((SphereHandle) evt.getAttachment()).getSphereid());
+				System.out.println(getLocalSphereID()+ " Members : " + members.size());
+				System.out.println(getLocalSphereID() + ": waitingForSuggestions: " + waitingForSuggestions + ": waitingForSearchResults: " + waitingForSearchResults + ": waitingForDeliveryResponses: " +waitingForDeliveryResponse);
+			}
+			else if (evt.getSubTypeVal() == EventSubType.UNREGISTER) {
+				boolean membersWasEmpty = members.size() == 0 ? true : false;
+				//System.out.println(getLocalSphereID() + " unregistering " + evt.getAttachment());
+				members.remove(evt.getAttachment());
+				memberIDs.remove (((SphereHandle) evt.getAttachment()).getSphereid());
+				System.out.println(getLocalSphereID() + " Members : " + members.size());
+				System.out.println(getLocalSphereID() + ": waitingForSuggestions: " + waitingForSuggestions + ": waitingForSearchResults: " + waitingForSearchResults + ": waitingForDeliveryResponses: " +waitingForDeliveryResponse);
+				if(members.size() == 0 && !membersWasEmpty) { //last member left
+					System.out.println(getLocalSphereID()+ ": Fading out");				
+					apt.fadeOut();
+					//System.out.println("Faded out");
+					hasPlayedSong = false;
+                    Event mevt = new Event(new EventType(EventType.APPLICATION), new EventSubType(EventSubType.UPDATE));
+                    mevt.setUserType("MediaView");
+                    Vector atch = new Vector(2,0);
+                    atch.addElement(this.getLocalSphereID().getReadablename());
+                    atch.addElement(null);
+                    mevt.setAttachment(atch);
+                    sendMyEvent(mevt, evt);
+				}
+				if(mediaDeliveryNodes==null) {System.out.println("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!Media Delivery Nodes are null, can't properly expire member, proactively resetting Delivery Response flag");
+				waitingForDeliveryResponse = false;
+				}
+				if(mediaDeliveryNodes!=null) {
+					List al = Arrays.asList(mediaDeliveryNodes);
+					
+					if(mediaDeliveryNodes!=null && al.contains(((SphereHandle) evt.getAttachment()).getSphereid()) && waitingForDeliveryResponse) {
+						System.out.println(getLocalSphereID() + ": media provider left, restting delivery flag");
+						//our media provider left, reset delivery response flag
+						waitingForDeliveryResponse = false;
+						
+					}
+				}
+			}
+		}
+
+		//Generate MediaSuggestion request
+		//set a flag indicating we're collecting suggestions
+		//set a timer recording beginning of suggestion gathering
+	
+		public void requestMediaSuggestions() {
+			if(needsNewSong && !waitingForSuggestions) {
+				suggestions = new Vector();
+				searchResults = new Vector();
+				MediaSuggestionEvent msr = new MediaSuggestionEvent(history,SmartPartyConstants.GENRE);
+				
+				msr.setScope(new TtlEventScope(2));
+				//msr.setScope(new TypeSeeking(EventReceiver.DEVICE_SPHERE,new int[]{EventReceiver.LOCATION_SPHERE}));
+		        sendMyEvent (msr);
+				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Requesting suggestions for playlist");
+				System.out.println(getLocalSphereID() +": Requesting suggestions for playlist");
+				//create a wakeup task that sets the suggestions ready flag and pings the queue
+				WakeUpTimer wt = new WakeUpTimer(new WakeableTask() {
+					public void waken() {
+						suggestionsReady = true;
+						synchronized(eventQueue) {
+							eventQueue.notifyAll(); //wake the queue
+							}
+						}
+					});
+				//Schedule a timer task to ping us when timer has elapsed
+				timer.schedule(wt,SUGGESTIONTIMEOUT);
+				waitingForSuggestions = true;
+			}
+		}
+		
+		public synchronized void handleMediaSuggestions(Event mediaSuggestionEvent) {
+			
+			MediaSuggestion mediaTitle;
+			
+			
+			if(mediaSuggestionEvent == null) { //we've been pinged, timer has completed				
+
+				if(suggestions.size()==0) {
+					if(Debug.on)Debug.println(moduleName,Debug.INFO, getLocalSphereID() + ": can't pick any media");
+					System.out.println(getLocalSphereID() + ": can't pick any media");
+					suggestionsReady = false;
+					waitingForSuggestions = false;
+					return;
+				}
+				
+				//pick a suggestion
+				mediaTitle = pickFairly(suggestions);
+				if(Debug.on)Debug.println(moduleName,Debug.INFO, getLocalSphereID() + ": Picked " + mediaTitle);
+				System.out.println(getLocalSphereID() + ": Picked " + mediaTitle);
+				
+				//reset state vars
+				suggestionsReady = false;
+				waitingForSuggestions = false;
+				//request media
+				requestMediaSearch(mediaTitle);
+				
+			} else { //add the suggestions
+				if(!memberIDs.contains(mediaSuggestionEvent.eventproducer)) {
+					if(Debug.on) Debug.println(moduleName,Debug.INFO,"Dropping suggestion from  " + mediaSuggestionEvent.eventproducer + ", not in locale members");
+					return;
+				}
+				
+				//we don't handle REQUESTs
+				if(mediaSuggestionEvent.getSubTypeVal() !=EventSubType.RESPONSE) return;
+		
+				//Must be a response
+				
+				System.out.println(this.getLocalSphereID() + " got a suggestion response!");
+				assert(mediaSuggestionEvent.attachment!=null);
+				MediaSuggestion ms = (MediaSuggestion) mediaSuggestionEvent.attachment;
+				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Got suggestion " + ms);
+				System.out.println(getLocalSphereID() + ": Got suggestion " + ms);
+				suggestions.add(ms);
+			}
+			
+		}
+		
+		public void requestMediaSearch(MediaSuggestion mediaTitle) {
+			if(needsNewSong && !waitingForSearchResults) {
+				waitingForSearchResults = true;
+				Event msr = new Event();
+				msr.setType(EventType.APPLICATION);
+				msr.setSubType(EventSubType.REQUEST);
+				msr.setUserType(SmartPartyConstants.mediaSearch);
+				
+				//Suggestions are empty (presumably, due to history conflict?)
+				if(mediaTitle.suggestion.size()==0) { 
+					waitingForSearchResults = false; 
+					return; 
+					}
+				
+				//TODO: we're picking the first song right now out of the suggestions
+				currentSearchTitle = mediaTitle.suggestion.elementAt(0);
+				msr.setAttachment(currentSearchTitle);
+		        sendMyEvent (msr);
+				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Searching for " + mediaTitle);
+				
+				//create a wakeup task that sets the suggestions ready flag and pings the queue
+				WakeUpTimer wt = new WakeUpTimer(new WakeableTask() {
+					public void waken() {
+						searchResultsReady = true;
+						synchronized(eventQueue) {
+							eventQueue.notifyAll(); //wake the queue
+							}
+						}
+					});
+				//Schedule a timer task to ping us when timer has elapsed
+				timer.schedule(wt,SEARCHTIMEOUT);
+			}
+
+		}
+		
+		public synchronized void handleMediaSearchResponse(Event mediaSearchResponse) {
+			
+			String mediaTitle;
+			SphereID[] mediaSource;
+			if(mediaSearchResponse == null) { //we've been pinged, timer has completed				
+
+				if(searchResults.size()>0) {
+					SphereID[] path = (SphereID[]) searchResults.get(0);
+					mediaDeliveryNodes = path;
+				waitingForSearchResults = false;
+				searchResultsReady = false;
+				//request media
+				requestMediaDelivery(currentSearchTitle, path);
+				} else {
+					searchResultsReady = false;
+					waitingForSearchResults = false;
+				
+					
+				}
+				
+			} else { //add the suggestions
+				//we don't handle REQUESTs
+				if(mediaSearchResponse.getSubTypeVal() !=EventSubType.RESPONSE) return;
+				
+				if(mediaSearchResponse.attachment.equals(currentSearchTitle)) {
+					
+					mediaSearchResponse.resetVisit();
+					
+					searchResults.add(SphereID.extractPath(mediaSearchResponse.getPath()));	
+				}
+	
+				
+			}
+			
+		}
+		
+		public void requestMediaDelivery(String mediaTitle, SphereID[] mediaSource) {
+			if(needsNewSong && !waitingForDeliveryResponse) {
+				waitingForDeliveryResponse = true;
+				Event msr = new Event();
+				msr.setType(EventType.APPLICATION);
+				msr.setSubType(EventSubType.REQUEST);
+				msr.setUserType(SmartPartyConstants.mediaDelivery);
+				msr.setAttachment(mediaTitle);
+				msr.setScope(new TtlEventScope(1));
+				DirectedEvent de = new DirectedEvent(msr,mediaSource);
+		        sendMyEvent (de);
+				if(Debug.on) Debug.println(moduleName,Debug.INFO,getLocalSphereID() + " requesting" + mediaTitle);
+				
+			}
+			
+		}
+		
+		public synchronized void handleMediaDeliveryResponse(Event mediaDeliveryResponse) {
+            try {
+            if(mediaDeliveryResponse.getSubTypeVal() == EventSubType.START) {
+				
+				//ctr = 0;
+                
+				Object atch = mediaDeliveryResponse.getAttachment();
+                if(atch instanceof Vector)
+                {
+                    Vector v = (Vector) atch;
+                    String filename = v.elementAt(0).toString();
+                    Object oldinfo = mediaContentMap.get(filename);
+                    if(oldinfo != null)
+                    {
+                        Vector oldv = (Vector) oldinfo;
+                        ((DataOutputStream) oldv.elementAt(2)).close();
+                        ((FileOutputStream) oldv.elementAt(1)).close();
+                        (new File("media/" + filename)).delete();
+                        mediaContentMap.remove(filename);
+                    }
+					System.out.println(getLocalSphereID() + ": starting media receipt of " + filename);
+					int numEvents = Integer.parseInt(v.elementAt(1).toString());
+                    Vector vv = new Vector(5,0);
+                    vv.addElement(numEvents);
+                    File f= new File("media/");
+                    if(!(f.exists()))
+                        f.mkdir();
+                    FileOutputStream fos = new FileOutputStream("media/" + filename);
+                    DataOutputStream oos = new DataOutputStream(fos);
+                    vv.addElement(fos);
+                    vv.addElement(oos);
+                    vv.addElement(-1);  // Sequence number of last chunk received (initialization)
+                    vv.addElement(null);
+                    mediaContentMap.put(filename,vv);
+                    TimeoutEvent te = new TimeoutEvent(filename,numEvents);
+                    mediaTimeoutMap.put(filename, te);
+                    te.start();
+                }
+            }
+            else if(mediaDeliveryResponse.getSubTypeVal() == EventSubType.RESPONSE)
+            {
+				
+				Object atch = mediaDeliveryResponse.getAttachment();
+                if(atch == null)
+                {
+                    // Change state back to 'search'
+                    // The sphere that sent this response was not able to send any media content
+                }
+                else
+                {
+					//System.out.println("Delivery attachment is not null");
+                    if(atch instanceof Vector)
+                    {
+    						//System.out.println("Extracting file from vector");
+                            Vector v = (Vector) atch;
+                            String filename = v.elementAt(0).toString();
+                            synchronized(mediaTimeoutMap)
+                            {
+                                if(mediaTimeoutMap.containsKey(filename))
+                                {
+    								System.out.println(getLocalSphereID() + ": Found timer event for " + filename);
+                                    TimeoutEvent te = (TimeoutEvent) mediaTimeoutMap.get(filename);
+									System.out.println("TimerEvent: count is " + te.ctr);
+                                    te.status = false;
+                                    if(!te.interrupted())
+                                        te.interrupt();
+                                }
+                                else {
+    								System.out.println(getLocalSphereID() + ": Returning, no TimeoutEvent in map for" + filename + ", count is at " + ctr);
+    								for(String foo : mediaTimeoutMap.keySet())
+    									System.out.println("mediaTimoutMap contains " + foo);
+    								return;
+                                }
+                            }
+                            int seqnum = Integer.parseInt(v.elementAt(1).toString());
+                            //System.out.println("Received " + seqnum);
+							byte[] media = (byte[]) v.elementAt(2);
+                            Vector info = (Vector) mediaContentMap.get(filename);
+                            int numEventsLeft = Integer.parseInt(info.elementAt(0).toString());
+                            //System.out.println("Got event piece " + numEventsLeft);
+    						numEventsLeft--;
+                            //System.out.println("Trying to write file of length " + newData.length);
+                            DataOutputStream oos = (DataOutputStream) info.elementAt(2);
+                            int lastseqnumreceived = Integer.parseInt(info.elementAt(3).toString());
+                            if(lastseqnumreceived == seqnum - 1)
+                            {
+                                oos.write(media);
+								
+                                Object queue = info.elementAt(4);
+                                if(queue != null)
+                                {
+                                    Vector chunks = new Vector(0,1);
+                                    chunks = (Vector) queue;
+                                    int nextexpected = seqnum + 1;
+                                    while(true)
+                                    {
+                                        if(chunks.isEmpty())
+                                            break;
+                                        Vector currchunk = (Vector) chunks.elementAt(0);
+                                        int currseq = Integer.parseInt(currchunk.elementAt(0).toString());
+                                        if(currseq == nextexpected)
+                                        {
+                                            oos.write((byte[])currchunk.elementAt(1));
+                                            chunks.removeElementAt(0);
+                                            nextexpected++;
+                                        }
+                                        else
+                                            break;
+                                    }
+                                    info.setElementAt(nextexpected-1,3);
+                                    if(chunks.isEmpty())
+                                        info.setElementAt(null,4);
+                                    else
+                                        info.setElementAt(chunks,4);
+                                }
+                                else
+                                    info.setElementAt(seqnum,3);
+                            }
+                            else
+                            {
+                                Object queue = info.elementAt(4);
+                                Vector chunks = new Vector(0,1);
+                                if(queue != null)
+                                    chunks = (Vector) queue;
+                                int targetindex = 0;
+                                int i=0;
+                                while(true)
+                                {
+                                    if(i==chunks.size()) break;
+									Vector curr = (Vector) chunks.elementAt(i);
+                                    int currseq = Integer.parseInt(curr.elementAt(0).toString());
+                                    if(seqnum < currseq)
+                                    {
+                                        targetindex = i;
+                                        break;
+                                    }
+                                    if(i == chunks.size() -1)
+                                    {
+                                        targetindex = chunks.size();
+                                        break;
+                                    }
+                                    i++;
+                                }
+                                Vector ins = new Vector(2,0);
+                                ins.addElement(seqnum);
+                                ins.addElement(media);
+                                chunks.insertElementAt(ins,targetindex);
+                                info.setElementAt(chunks,4);
+                            }
+                            if(numEventsLeft == 0)
+                            {
+								if(Debug.on) Debug.println(moduleName,Debug.INFO,"Seqnum: " + seqnum);
+								if(Debug.on) Debug.println(moduleName,Debug.INFO,""+"Vector: "+((Vector) info.elementAt(4)));
+                                assert(info.elementAt(4) == null || ((Vector)info.elementAt(4)).isEmpty());
+								System.out.println(getLocalSphereID() + ": finished receiving " + filename);
+								
+                                oos.close();
+                                FileOutputStream fos = (FileOutputStream) info.elementAt(1);
+                                fos.close();
+                                String hostIP = getLocation(mediaDeliveryResponse.eventproducer);
+    							
+								new Thread(new AudioCachingThread(this,"media/", filename,!hasPlayedSong),"AudioCachingThread").start();
+								history.put(filename,1);
+								hasPlayedSong = true;
+								needsNewSong=false;
+
+                                mediaContentMap.remove(filename);
+                            }
+                            else
+                            {
+                                info.setElementAt(numEventsLeft,0);
+                                mediaContentMap.put(filename,info);
+                                TimeoutEvent tee = new TimeoutEvent(filename,numEventsLeft);
+                                mediaTimeoutMap.put(filename, tee);
+                                tee.start();
+                            }
+                    }
+                    else if(atch instanceof String)
+                    {
+                        System.out.println("Delivery attachment is string " + atch);
+						// Probably rtsp
+                    }
+                }
+            }
+            } catch(FileNotFoundException fnfe) {
+                fnfe.printStackTrace();
+            } catch(IOException ioe) {
+                ioe.printStackTrace();
+            }
+		}
+		
+        //TODO: Add code here to return the location of the user device sphere
+        private String getLocation(SphereID sid)
+        {
+            return "";
+        }
+        
+		public MediaSuggestion pickFairly(Vector<MediaSuggestion> suggestions)  {
+			MediaSuggestion res = null;
+			MediaSuggestion candidate = null;
+			Integer candidatePicks = 0;
+			MediaSuggestion currentWinner;
+			Integer currentScore = 9999999;
+
+			if(suggestions==null || suggestions.size()==0) {
+				System.out.println("No suggestions!");
+				return null;
+			}
+
+			//res = getClearWinner(suggestions);
+			
+			if(res!=null)
+				return res;
+			
+			currentWinner = suggestions.elementAt(0);
+			
+			
+			
+			//No clear winner, pick the top suggestion, taking turns
+			for(int i = 0;i<suggestions.size();i++) {
+				//removeDuplicates(suggestions.elementAt(i));
+				if(suggestions.size()==0) continue;
+				candidate = suggestions.elementAt(i);
+				candidatePicks = (Integer) lastPicks.get(candidate.producerid);
+				if(candidatePicks == null) {
+					lastPicks.put(candidate.producerid,new Integer(1));
+					currentWinner = candidate;
+					break;
+				}
+				//Find the candidate with the lowest score
+				if(candidatePicks<currentScore)
+					currentWinner = candidate;
+			}
+			res = currentWinner;
+			return res;
+		}
+
+		public void removeDuplicates(MediaSuggestion medsugg) {
+			for(int i = 0; i<medsugg.suggestion.size();i++) {
+				if(history.containsKey(medsugg.suggestion.elementAt(i))) {
+					medsugg.suggestion.remove(i);
+					i--;
+				}
+			}
+		}
+
+
+		public Vector getMembers() {
+			assert(members!=null);
+			return members;
+		}
+
+
+		public LinkedList getSongs() {
+			assert(songs!=null);
+			return songs;
+		}
+}
+
+class AudioCachingThread implements Runnable {
+	SmartPartyLocationApplication spla;
+	String filename;
+	boolean first;
+	String path;
+    public static Object cachingLock = new Object();
+	public AudioCachingThread(SmartPartyLocationApplication spla, String path, String filename, boolean first) {
+		this.spla = spla;
+		this.filename = filename;
+		this.first = first;
+		this.path = path;
+	}
+	
+	public void run() {
+	    synchronized(cachingLock) {
+		System.out.println("Caching " + filename + " at " + SpherePrefs.getProperty("AudioOutputDevice"));
+		if(!spla.useNFS) SmartPartyUtils.cacheAudioFile(SpherePrefs.getProperty("AudioOutputDevice"),path+filename,first);
+		spla.songs.add(filename);
+		spla.waitingForDeliveryResponse = false;
+	    }
+	}
+	
+}
+class AudioQueueThread implements Runnable {
+	SmartPartyLocationApplication spla;
+	boolean running = true;
+	//Queue 
+	public AudioQueueThread(SmartPartyLocationApplication spla) {
+		this.spla = spla;	
+	}
+	public void run() {
+		while(running) {
+			try {
+				Thread.sleep(5000);
+			} catch (InterruptedException ie) { }
+			if(spla.members.size()>0 && spla.songs.size()<SmartPartyLocationApplication.QUEUESIZE) {
+			    //System.out.println("Queue size: " + spla.songs.size());
+				spla.needsNewSong = true;
+				synchronized(spla.eventQueue) {
+					spla.eventQueue.notifyAll();
+				}
+			} else {
+				spla.needsNewSong = false;
+				
+			}
+		}
+	}
+	
+	public void kill() {
+		running = false;
+	}
+	
+	
+}
+
+
+class AudioPlayingThread extends DefaultAnalyzerObject implements Runnable {
+	SmartPartyLocationApplication spla;
+	boolean running = true;
+	boolean isPlaying = false;
+	static String moduleName = "AudioPlayingThread";
+	//Queue 
+	public AudioPlayingThread(SmartPartyLocationApplication spla) {
+		this.spla = spla;	
+	}
+	
+	public void run() {
+		while(running) {
+			try {
+				if(Debug.on) Debug.println(moduleName,Debug.DETAIL,"Sleeping");
+				Thread.sleep(1000);
+			} catch (InterruptedException ie) { }
+			if(Debug.on) Debug.println(moduleName,Debug.DETAIL,"Checking for members and available songs");
+			
+			if(spla.getMembers().size()>0 && !spla.getSongs().isEmpty()) {
+				if(Debug.on) Debug.println(moduleName,Debug.DETAIL,"Polling for new song");
+				String nextSong = (String) spla.songs.poll();
+				if(Debug.on) Debug.println(moduleName,Debug.DETAIL,"Setting isPlaying to true");
+				synchronized(this) {
+					isPlaying = true;
+				}
+                spla.previousSong = spla.currentlyPlayingSong;
+                spla.currentlyPlayingSong = nextSong;
+				if(Debug.on) Debug.println(moduleName,Debug.DETAIL,"Generating media view event");
+                Event mevt = new Event(new EventType(EventType.APPLICATION), new EventSubType(EventSubType.UPDATE));
+                mevt.setUserType("MediaView");
+                Vector atch = new Vector(2,0);
+                atch.addElement(spla.getLocalSphereID().getReadablename());
+                atch.addElement(new MediaMetaData("media/" + nextSong, true));
+                mevt.setAttachment(atch);
+				if(Debug.on) Debug.println(moduleName,Debug.DETAIL,"Sending media view event");
+				spla.sendMyEvent(mevt);
+				
+				if(Debug.on) Debug.println(moduleName,Debug.DETAIL,"Playing " + nextSong);
+				if(!spla.useNFS) SmartPartyUtils.playRemoteAudio(nextSong,SpherePrefs.getProperty("AudioOutputDevice"));
+				else SmartPartyUtils.playAudioOverNFS(nextSong,SpherePrefs.getProperty("AudioOutputDevice"));
+				if(Debug.on) Debug.println(moduleName,Debug.DETAIL,"Finished playing " + nextSong);
+				isPlaying = false;
+			}
+		}
+	}
+	
+	public void fadeOut() {
+		
+		synchronized(this) {
+			if(isPlaying) {
+				if(Debug.on) Debug.println("AudioPlayingThread", Debug.INFO,"Fading out audio");
+				if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
+						PanoplyAnalyzerEventTypes.SMART_PARTY_FADE_OUT_AUDIO,	// analyzerEventInterface
+						this, 													// sender/creator
+						SpherePrefs.getProperty("AudioOutputDevice") 			// receiver
+						);
+				if(!spla.useNFS)  SmartPartyUtils.fadeOutAudio(SpherePrefs.getProperty("AudioOutputDevice"));
+				else SmartPartyUtils.fadeOutAudioNFS(SpherePrefs.getProperty("AudioOutputDevice"));
+			}
+		}
+	}
+}

@@ -1,0 +1,29 @@
+/*
+ */
+package panoply.event;
+
+
+import panoply.apps.analyzer.PanoplyLogger;
+
+
+/**
+ */
+public abstract class EventReceiver extends EventSender  {
+    
+	public static int UNDEFINED_SPHERE = -1;
+	public static int LOCATION_SPHERE = 0;
+	public static int DEVICE_SPHERE = 1;
+	public static int SOCIAL_SPHERE = 2;
+	public static int APPLICATION = 3;
+	public static int SPHERE_COMPONENT = 4;
+	
+	public int getType() { return SPHERE_COMPONENT; } 
+    public void queueEvent(Event evt) {
+    	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved (evt, this);
+    }
+    public abstract int[] getEventInterest();
+    public abstract String[] getUserInterest();
+    public boolean isActive() { return true; } 
+	//public abstract SphereID getSphereID();
+}
+

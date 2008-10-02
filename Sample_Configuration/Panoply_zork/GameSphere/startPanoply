@@ -1,0 +1,6 @@
+#!/bin/sh
+#cd ~/Panoply
+#cvs update
+#ant
+#cd ~/GameSphere
+java -ea panoply.sphere.Sphere eth0 2>panoply.err

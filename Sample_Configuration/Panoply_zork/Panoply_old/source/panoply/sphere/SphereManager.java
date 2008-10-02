@@ -1,0 +1,273 @@
+/*
+ * Created on Feb 13, 2005
+ *
+ * TODO To change the template for this generated file go to
+ * Window - Preferences - Java - Code Style - Code Templates
+ */
+package panoply.sphere;
+
+import java.net.InetAddress;
+import java.util.Vector;
+
+import javax.net.ssl.SSLContext;
+
+import panoply.doorman.Doorman;
+import panoply.doorman.ExternalSphereInterface;
+import panoply.event.*;
+import panoply.location.*;
+import panoply.network.Network;
+import panoply.policy.PolicyManager;
+import panoply.utils.debug.Debug;
+import panoply.vouchers.VoucherManager;
+
+
+/**
+ * @author kfe
+ */
+public class SphereManager extends EventReceiver implements Runnable {
+	InternalSphereInterface isi;
+	ExternalSphereInterface esi;
+	EventProcessor eventprocessor;
+	public RelationManager relationmanager;
+	PolicyManager policymanager;
+    VoucherManager vouchermanager;
+    SphereCache spherecache;
+	public MembershipManager membershipmanager;
+	TimeWarpMonitor twmonitor;
+	
+    public SemanticLocationMapper semanticlocationmapper;
+	LocationNetworkManager lnm;
+    SphereAppInterface sai;
+	public SphereState ss;
+    static SphereManager spheremanager; //my handle to myself
+	Thread eventprocessorthread;
+	Thread saithread;
+	Thread smthread; 
+	public String spherename; //store the sphere's name
+	public String sphereif;   //assuming single interface initially
+	
+	public SphereInterface netif;
+	
+	public SphereID sid; //my SphereID
+	public char[] password = null;
+	String sphereclass = null;
+	Doorman doorman = null;
+	public boolean dmlaunched = false;
+	public boolean esibound = false;
+	public SSLContext sslctx = null;
+	
+	protected Vector maintainedConnections = new Vector(10);
+
+	public SphereManager(String name, String iface, char[] pass) throws SphereConfigurationException{
+	    password = pass;
+        spherename = name;
+	    sphereif = iface;
+        netif = new SphereInterface(sphereif);
+	    sid = new SphereID(name);
+		
+        SphereID.setLocalSID(sid);
+		
+        eventprocessor = new EventProcessor(this);
+		//Start SphereState
+		ss = new SphereState(this,SpherePrefs.getMainSphere());
+		
+        isi = new InternalSphereInterface(this); //ISI launches own listener
+        doorman = new Doorman(this); //DM launches own listeners, ESI
+		
+        sphereclass = SpherePrefs.getProperty("SphereClass");
+        if(sphereclass == null) throw new SphereConfigurationException("No SphereClass specified!");
+        //if(sphereclass.equals("device") || sphereclass.equals("physical")) {
+        
+		System.out.println("Starting SphereAppInterface");
+		sai = new SphereAppInterface(this);
+	    
+	    Thread saithread = new Thread(sai,"SphereAppInterface");
+	    saithread.start();
+        
+		while(!esibound) try {Thread.sleep(250); } catch (InterruptedException ie) {}
+		sid.ip = netif.ourip;
+		sid.port = esi.getPort();
+		System.out.println("Setting SID IP to " + sid.ip.getHostAddress() +":"+sid.port);
+		
+		//		Create and start PolicyManager
+	    policymanager = new PolicyManager(this);
+
+		
+		//Create and start RelationManager
+        relationmanager = new RelationManager(this);
+        
+		//Create and start MembershipManager
+		membershipmanager = new MembershipManager(this,relationmanager);
+		
+        //Create and start VoucherManager
+        vouchermanager = new VoucherManager(this,policymanager);
+        
+        //Create and start SphereCache
+        spherecache = new SphereCache(this);
+       
+		
+		if(SpherePrefs.getProperty("LocationMapperTestAppDBdir") !=null) {
+			//Create semantic location scanner
+			SemanticLocationScanner sls = new SemanticLocationScanner(this);
+	        //Create SemanticLocationMapper
+	        semanticlocationmapper = new SemanticLocationMapper(this);
+		    //Create LocationNetwork Manager
+	        lnm = new LocationNetworkManager(this);
+		}
+		
+		//Create TimeWarpMonitor
+		twmonitor = new TimeWarpMonitor(this);
+		
+		//set up my local handle
+		spheremanager = this;
+	}
+	
+	public String[] extractSphereInterest(SphereHandle sh) {
+		return eventprocessor.extractSphereInterest(sh);
+	}
+	
+	public String[] getSphereInterest() {
+		return eventprocessor.getAppInterest();
+	}
+	
+	public void queueEvent(Event evt) {
+		eventprocessor.queueEvent(evt);
+	}
+
+	public Network getESInet() {
+		return esi.getEsinet();
+	}
+	
+	public Network getISInet() {
+		return isi.getISInet();
+	}
+	
+	public boolean hasActiveHandle(Network net) {
+		return relationmanager.hasActiveHandle(net);
+	}
+	
+	public void run() {
+		if(Debug.on) Debug.println("SphereManager",Debug.INFO,"running");
+		Vector relations;
+		Vector implicitMaintained;
+		Vector outstandingjoins = new Vector(10);
+		while(true) {
+			
+			//check with the Doorman to see if we have connectivity
+			if(doorman.hasConnection()) {
+				
+				//if so, check our current connections
+				//against our "maintained" connections
+				
+				//first, check explicitly maintained connections
+				relations = relationmanager.getParents();
+				
+				
+				
+				//special case -- relation size is zero!
+				if(relations.size() == 0 && maintainedConnections.size()>0) { //need to add all maintained connections!
+
+					if(Debug.on) Debug.println("SphereManager",Debug.DETAIL," (relations are zero) maintained connection disconnected");
+					for(int i = 0;i<maintainedConnections.size();i++)  {
+						System.out.println("Queuing JE for " +(Network) maintainedConnections.elementAt(i));
+						queueEvent(new JoinEvent((Network) maintainedConnections.elementAt(i)));
+					
+					}
+				} else
+					for(int i  = 0;i<maintainedConnections.size();i++) {
+						for(int j = 0;j<relations.size();j++) {
+							SphereHandle sh = (SphereHandle) relations.elementAt(j);
+							Network net = (Network) maintainedConnections.elementAt(i);
+							if(sh.getExternal()!=null) 
+								if(sh.getExternal().equals(net)) {
+									break;
+								}
+							
+							if(j == (relations.size()-1)) {
+								if(Debug.on) Debug.println("SphereManager",Debug.INFO," maintained connection disconnected, reconnecting " + ((Network) maintainedConnections.elementAt(i)));
+								queueEvent(new JoinEvent((Network) maintainedConnections.elementAt(i)));
+								for(int k = 0;k<relations.size();k++) {
+									SphereHandle sha = (SphereHandle) relations.elementAt(k);
+									Network netw = (Network) maintainedConnections.elementAt(i);
+									/*
+									 if(Debug.on)  { Debug.println("Relation : " + sha.getExternal());
+											Debug.println(" 	does not match : " + netw);
+									}*/
+								}
+									
+
+							}
+						}
+					}
+				//and then those corresponding to observables
+				//location -- based on maps/beacons/etc			
+				{}
+				
+			} 
+			//if not, wait until we have connectivity
+			try {
+				Thread.sleep(3000); 
+			} catch (InterruptedException ie) { ie.printStackTrace(); }
+		}
+		
+	}
+	
+	public void sendNegotiationEvent(Event evt) {
+		if(evt.attachment == null)
+			relationmanager.negEventQueue.offer(evt);
+		else
+		{
+			ISISession isis = (ISISession)(evt.attachment);
+			evt.attachment = null;
+			isis.negEventQueue.offer(evt);
+		}
+	}
+	
+	public boolean hasConnection(InetAddress addr) {
+		
+		return false;
+	}
+	
+	
+	public void addMaintainedConnection(Network net) {
+		maintainedConnections.add(net);
+		
+	}
+	
+	public void removeMaintainedConnection(Network net) {
+		if(maintainedConnections.contains(net)) {
+			boolean removed = maintainedConnections.remove(net);
+			if(Debug.on) Debug.println("SphereManager",Debug.INFO,"Removing maintained connection " + net + "-->" + removed);
+		} else {
+			if(Debug.on) Debug.println("SphereManager",Debug.INFO,"Tried to remove maintained connection " + net + ", but not present in vector");
+		}
+	}
+	
+	//get a handle to the current sphere manager
+	public static SphereManager getSphereManager() {
+		return spheremanager;
+	}
+	@Override
+	public int[] getEventInterest() {
+		// TODO Auto-generated method stub
+		return null;
+	}
+	
+	@Override
+	public String[] getUserInterest() {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	public boolean hasConnection() {
+		return doorman.hasConnection();
+	}
+
+	public void rebind() {
+		isi.rebind();
+	}
+	
+	public void setEsi(ExternalSphereInterface esi) {
+		this.esi = esi;
+	}
+}

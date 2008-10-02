@@ -1,0 +1,483 @@
+package panoply.sphere;
+
+import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
+import java.io.EOFException;
+import java.io.IOException;
+import java.io.NotSerializableException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.io.Serializable;
+import java.net.Socket;
+import java.net.SocketException;
+import java.util.Enumeration;
+import java.util.Hashtable;
+import java.util.Random;
+import java.util.Vector;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.PriorityBlockingQueue;
+
+import panoply.event.CacheEvent;
+import panoply.event.DirectedEvent;
+import panoply.event.Event;
+import panoply.event.EventMatcher;
+import panoply.event.EventReceiver;
+import panoply.event.EventSubType;
+import panoply.event.EventType;
+import panoply.event.JoinEvent;
+import panoply.event.PolicyEvent;
+import panoply.event.RegistryEvent;
+import panoply.utils.debug.Debug;
+
+public class SphereAppChannel extends EventReceiver implements Runnable {
+    static final String ModuleName = "SphereAppChannel";
+	Socket sock = null;
+	Event event = null;
+	SphereAppInterface localSphere = null;
+	ObjectInputStream ois = null;
+	ObjectOutputStream oos = null;
+	Vector attachedEventDispatchers = null;
+	boolean killed = false;
+	long lastsentevent = 0;
+	SphereID appsid = null;
+	boolean setappsid = false;
+    Vector expired = new Vector(0,1);
+    LinkedBlockingQueue eventQueue;
+	String sacID = new String("SAC");
+    class qSAC extends Thread {
+		boolean running = true;
+        public qSAC(String name)
+        {
+			super(name);
+        }
+        
+        public void run() {
+            Event evt;
+            while(running)
+            {
+                evt = (Event) eventQueue.poll();
+                if(evt == null)
+                { //nothing in the queue
+                    try {
+                        synchronized(eventQueue) {
+                            eventQueue.wait();
+                        }
+                    } catch (InterruptedException e) {e.printStackTrace();} 
+                    continue; 
+                } else
+                {
+                    //this event was created by the application, don't queue it to the app
+                	
+					if(evt.eventproducer.equals(appsid)) {
+                        if(Debug.on) Debug.print(ModuleName, Debug.INFO, "Dropping event produced by app " + appsid);
+                        continue;
+                    }
+                    
+                    
+					
+                    // Intercept events for policy mediation
+					if(Debug.on) Debug.println("SphereAppChannel",Debug.WARNING,"Sending event to policy for eval " + evt);
+                    PolicyEvent pe = new PolicyEvent(new EventSubType(EventSubType.QUERY));
+                    Vector pq = new Vector(2,0);
+                    pq.addElement(appsid);
+                    pq.addElement(evt);
+                    pe.setAttachment(pq);
+                    localSphere.sm.policymanager.queueEvent(pe);
+                    // Add something here to force it to wait for approval.
+                    String approve = "";
+                    try{
+                        while(true)
+                        {
+                            synchronized(localSphere.sm.policymanager.evtPermit)
+                            {
+								if(Debug.on) Debug.println("SphereAppChannel",Debug.WARNING,"Waiting for policy evaluation");
+								localSphere.sm.policymanager.evtPermit.wait();
+								
+                                approve = localSphere.sm.policymanager.evtPermit.get(appsid);
+                                if(approve != null) {
+                                    break;
+                                }
+                            }
+                        }
+                    } catch(InterruptedException ie) {ie.printStackTrace();}
+                    if(!approve.equals("yes")) { 
+                        if(Debug.on) Debug.print(ModuleName, Debug.INFO, "Policy forced dropping event intended for app " + appsid);
+                        continue;
+                    }
+                    
+                    long eventhash = evt.hashCode();
+                    //this event is a duplicate, ignore
+                    if(eventhash == lastsentevent) {
+                        if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Event is last seen, dropping");
+                        continue;
+                    } else lastsentevent = eventhash;
+                    
+                    try{
+                        try { 
+                            // Trap Member UNREGISTER Event; checked for pre-cached content; if present, don't let app know.
+                            if(evt.getType().val == EventType.MEMBERSHIP && evt.getSubType().val == EventSubType.UNREGISTER)
+                            {
+                                if((evt.getAttachment()) instanceof SphereHandle)
+                                {
+                                    SphereHandle sh = (SphereHandle)evt.getAttachment();
+                                    if(Debug.on) Debug.println(ModuleName, Debug.EXTRAINFO, appsid + " ; " + sh.getSphereid());
+                                    boolean chit = SphereCache.hit(appsid,sh.getSphereid());
+                                    if(Debug.on) Debug.println(ModuleName, Debug.EXTRAINFO, appsid + " ; " + sh.getSphereid());
+                                    if(chit)
+                                    {
+                                        expired.addElement(sh.getSphereid());
+                                        continue;
+                                    }
+                                }
+                            }
+                            if(evt.getType().val == EventType.MEMBERSHIP && evt.getSubType().val == EventSubType.REGISTER)
+                            {
+                                if((evt.getAttachment()) instanceof SphereHandle)
+                                {
+                                    SphereHandle sh = (SphereHandle)evt.getAttachment();
+                                    if(expired.contains(sh.getSphereid()))
+                                        expired.remove(sh.getSphereid());
+                                }
+                            }
+							/*
+							if(!(evt.attachment instanceof Serializable))
+									System.out.println("Event attachment not serializable!");
+							else {*/
+							if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Serializing event to application " + evt);
+								oos.writeObject(evt);
+                            	oos.flush();
+								oos.reset();
+								Thread.yield();
+							//}
+                        } catch(NotSerializableException nse) {
+							if(Debug.on) Debug.println("SphereAppChannel",Debug.WARNING,"Tried to send non-serializable event " + evt);
+						} catch(SocketException se) {
+                            oos.close(); 
+                            ois.close(); 
+                            sock.close(); 
+                            if(!killed) {
+                                killed = true;
+                                localSphere.sm.queueEvent(new Event(new EventType(EventType.EVENT), new EventSubType(EventSubType.UPDATE)));
+                            }
+                            
+                        } 
+                    } catch (IOException ie) {
+                        if(!killed) {
+                            ie.printStackTrace();
+                            killed = true;
+                            localSphere.sm.queueEvent(new Event(new EventType(EventType.EVENT), new EventSubType(EventSubType.UPDATE)));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    qSAC qthread;
+
+    /**
+	 * Non-public constructor can only be used by panoply.sphere.*
+	 * Creates a SphereAppChannel over a specified socket, 
+	 * with the specified appl. interface.
+	 * @param s
+	 * @param caller
+	 */
+	
+	SphereAppChannel(Socket s, SphereAppInterface caller) {
+		sock = s;
+		localSphere = caller;
+		attachedEventDispatchers = new Vector();
+        eventQueue = new LinkedBlockingQueue();
+		Random rng = new Random();
+		sacID = sacID + rng.nextDouble();
+        qthread = new qSAC("SphereAppChannel QueueHandler");
+        qthread.start();
+	}
+	
+	public void run() {
+		try {   
+			ois = new ObjectInputStream(sock.getInputStream());
+			oos = new ObjectOutputStream(sock.getOutputStream());
+			oos.writeObject(localSphere.sm.sid);
+			oos.flush();
+		} catch (IOException ioe) {ioe.printStackTrace();}
+		try {
+			while(!killed) {
+				try {
+					//oos.flush();
+					event = (Event) ois.readObject();
+                    event.sourcesphere = localSphere.sm.sid;    // Set sphereID for outgoing event
+					
+				} catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();}
+				//catch (ClassCastException cce) { Debug.println("SphereAppChannel: Event class cast problem"); } //umm.... not an event?
+				catch (EOFException eof) {
+					oos.close(); 
+					ois.close(); 
+					sock.close(); 
+					if(!killed) {
+						killed = true;
+						localSphere.sm.queueEvent(new Event(new EventType(EventType.EVENT), new EventSubType(EventSubType.UPDATE)));
+					}
+					continue;
+				}
+				
+				if(event !=null) {
+					if(event.eventproducer==null) event.eventproducer = new SphereID(sacID);
+					if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Got event from application "  + event.eventproducer + ": " + event.toString());
+					
+					if(!setappsid) {
+						appsid = event.eventproducer; //
+						setappsid = true;
+					}
+					event.producingobject = this;
+
+					//If the event is paired, we need to tell the EventProcessor to watch for the paired partner
+					if(event.paired) { 
+						final String eventuid = event.getUniqueID().toString(); 
+						//create the EventMatcher that matches our event
+						EventMatcher ed = new EventMatcher() {
+							public int [] getEventInterest() { return null; };
+							public String[] getSupplementalEventInterest() { 
+								String sei[] = new String[1];
+								sei[0] = eventuid;
+								//if(Debug.on) Debug.println("(SphereAppChannel) EventProcessor: Checking UID on supplementary: " + sei[0]);
+								return sei;
+							}
+						};
+						//create a new reg event that registers for our pair
+						RegistryEvent re = new RegistryEvent(ed);
+						processEvent(re); //send the new reg event out
+					}
+					processEvent(event); //send the event out
+					Thread.yield();
+				}
+			}
+		} catch (IOException ie) { }
+		finally { 
+			try {
+				if(!killed) {
+					killed = true;
+					localSphere.sm.queueEvent(new Event(new EventType(EventType.EVENT), new EventSubType(EventSubType.UPDATE)));
+				}
+				oos.close(); ois.close(); sock.close();
+			} catch (IOException ie) { ie.printStackTrace();}
+		}
+		qthread.running = false;
+		synchronized(eventQueue) {
+			eventQueue.notifyAll();
+		}
+	}
+	
+	/**
+	 * Process incoming registration events, replacing the attachement with a handle to the current channel.
+	 * This will be used by the EventProcessor to make sure the events get to the appropriate app.
+	 * @param evt
+	 */
+	public void processEvent(Event evt) {
+		if(evt.getTypeVal() == EventType.EVENT && evt.getSubTypeVal() == EventSubType.REGISTER) {
+         
+	         if (Debug.on) {
+	             Debug.println(ModuleName,Debug.INFO,"Attaching application channel to event");
+	         }
+	         
+	         attachedEventDispatchers.add(evt.attachment);
+
+         evt.attachment = this;
+		}
+		
+        if(evt instanceof DirectedEvent && !expired.isEmpty())
+        {
+            DirectedEvent de = (DirectedEvent) evt;
+            Vector path = new Vector(0,1);
+            while(de.hasNextSphere())
+                path.addElement(de.getNextSphere());
+            SphereID[] sid;
+            if(path.size() == 0)
+                sid = null;
+            else
+                sid = new SphereID[path.size()];
+            for(int i=0;i<path.size();i++)
+                sid[i] = (SphereID) path.elementAt(i);
+            if(sid != null && expired.contains(sid[sid.length -1]))
+            {
+                Vector vat = new Vector(0,1);
+                vat.addElement(sid);
+                vat.addElement(de.extractEvent());
+                CacheEvent ce = new CacheEvent(vat);
+                ce.setSubType(EventSubType.REQUEST);
+                localSphere.receivedAppEvent(ce);
+                return;
+            }
+        }
+		localSphere.receivedAppEvent(evt);
+		
+     }
+    
+    public void queueEvent(Event evt)
+    {
+        synchronized(eventQueue) {
+            eventQueue.offer(evt);
+            eventQueue.notifyAll();
+        }
+    }
+	
+	//Events for this application are written out over our ObjectOutputStream
+	/*public void queueEvent(Event evt) {
+		
+		//this event was created by the application, don't queue it to the app
+		if(evt.eventproducer.equals(appsid)) {
+			if(Debug.on) Debug.print(ModuleName, Debug.INFO, "Dropping event produced by app " + appsid);
+			return;
+		}
+		
+        // Intercept events for policy mediation
+        PolicyEvent pe = new PolicyEvent(new EventSubType(EventSubType.QUERY));
+        Vector pq = new Vector(2,0);
+        pq.addElement(appsid);
+        pq.addElement(evt);
+        pe.setAttachment(pq);
+        localSphere.sm.policymanager.queueEvent(pe);
+        // Add something here to force it to wait for approval.
+        String approve = "";
+        try{
+            while(true)
+            {
+                synchronized(localSphere.sm.policymanager.evtPermit)
+                {
+                    localSphere.sm.policymanager.evtPermit.wait();
+                    approve = localSphere.sm.policymanager.evtPermit.get(appsid);
+                    if(approve != null)
+                        break;
+                }
+            }
+        } catch(InterruptedException ie) {ie.printStackTrace();}
+        if(!approve.equals("yes"))
+        {
+            if(Debug.on) Debug.print(ModuleName, Debug.INFO, "Policy forced dropping event intended for app " + appsid);
+            return;
+        }
+        
+		long eventhash = evt.hashCode();
+		//this event is a duplicate, ignore
+		if(eventhash == lastsentevent) {
+			return;
+		} else lastsentevent = eventhash;
+		
+		try{
+			try { 
+                // Trap Member UNREGISTER Event; checked for pre-cached content; if present, don't let app know.
+                if(evt.getType().val == EventType.MEMBERSHIP && evt.getSubType().val == EventSubType.UNREGISTER)
+                {
+                    if((evt.getAttachment()) instanceof SphereHandle)
+                    {
+                        SphereHandle sh = (SphereHandle)evt.getAttachment();
+                        if(Debug.on) Debug.println(ModuleName, Debug.EXTRAINFO, appsid + " ; " + sh.getSphereid());
+                        boolean chit = SphereCache.hit(appsid,sh.getSphereid());
+                        if(Debug.on) Debug.println(ModuleName, Debug.EXTRAINFO, appsid + " ; " + sh.getSphereid());
+                        if(chit)
+                        {
+                            expired.addElement(sh.getSphereid());
+                            return;
+                        }
+                    }
+                }
+                if(evt.getType().val == EventType.MEMBERSHIP && evt.getSubType().val == EventSubType.REGISTER)
+                {
+                    if((evt.getAttachment()) instanceof SphereHandle)
+                    {
+                        SphereHandle sh = (SphereHandle)evt.getAttachment();
+                        if(expired.contains(sh.getSphereid()))
+                            expired.remove(sh.getSphereid());
+                    }
+                }
+				oos.writeObject(evt);
+				oos.flush();
+			} catch(SocketException se) {
+				oos.close(); 
+				ois.close(); 
+				sock.close(); 
+				if(!killed) {
+					killed = true;
+					localSphere.sm.queueEvent(new Event(new EventType(EventType.EVENT), new EventSubType(EventSubType.UPDATE)));
+				}
+				
+			} 
+		} catch (IOException ie) {
+			if(!killed) {
+				ie.printStackTrace();
+				killed = true;
+				localSphere.sm.queueEvent(new Event(new EventType(EventType.EVENT), new EventSubType(EventSubType.UPDATE)));
+			}
+		}
+	}*/
+	public int [] getEventInterest() {
+		//if(Debug.on) Debug.println("SphereAppChannel: called aggregate getEventInterest");
+		int numints=0;
+		Vector supplEventInterest = new Vector();
+		Enumeration attached = attachedEventDispatchers.elements();
+		while(attached.hasMoreElements()) {
+			EventMatcher ed = (EventMatcher) attached.nextElement();
+			supplEventInterest.add(ed.getEventInterest());
+		}
+		Enumeration ints = supplEventInterest.elements();
+		
+		while(ints.hasMoreElements()) {
+			int []entry = (int[]) ints.nextElement();   
+			if(entry==null) continue;
+			numints+=entry.length;
+		}
+		
+		int retval[] = new int[numints];
+		numints = 0;
+		ints = supplEventInterest.elements();
+		while(ints.hasMoreElements()) {
+			int []entry = (int[]) ints.nextElement();
+			if(entry == null) continue;
+			for(int i = 0;i<entry.length;i++)
+				retval[numints++] = entry[i];
+		}
+		return retval;   
+	}
+	
+	
+	/* (non-Javadoc)
+	 * @see panoply.event.EventReceiver#getSupplementalEventInterest()
+	 */
+	public String[] getUserInterest() {
+		//if(Debug.on) Debug.println("SphereAppChannel: called aggregate getSupplEventInterest");
+		int numstrings=0;
+		Vector supplEventInterest = new Vector();
+		Enumeration attached = attachedEventDispatchers.elements();
+		while(attached.hasMoreElements()) {
+			EventMatcher ed = (EventMatcher) attached.nextElement();
+			supplEventInterest.add(ed.getSupplementalEventInterest());
+		}
+		Enumeration strings = supplEventInterest.elements();
+		
+		while(strings.hasMoreElements()) {
+			String []entry = (String[]) strings.nextElement();
+			if(entry == null) continue;
+			numstrings+=entry.length;
+		}
+		
+		String retval[] = new String[numstrings];
+		numstrings = 0;
+		strings = supplEventInterest.elements();
+		while(strings.hasMoreElements()) {
+			String []entry = (String[]) strings.nextElement();
+			if(entry == null) continue;
+			for(int i = 0;i<entry.length;i++)
+				retval[numstrings++] = entry[i];
+		}
+		return retval;   
+	}
+	
+	public boolean isActive() {
+		return !killed;
+	}
+		
+	@Override
+	public int getType() {
+		return EventReceiver.APPLICATION;
+	}
+	 
+}

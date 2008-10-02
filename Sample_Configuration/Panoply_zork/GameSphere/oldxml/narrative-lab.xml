@@ -1,0 +1,144 @@
+<!DOCTYPE location SYSTEM "locationDTD.xml">
+
+<location name="lab" path="narrative">
+
+
+<!--=================GENEIRC - BEFORE SAM'S DEATH========================-->
+  <scen>
+    <cond><and>
+        <valcond var="WesleyState" val="start"/>
+    </and></cond>
+    <loctext>The usually quiet lab buzzes with questions.  Vertical blinds cover a bank of windows across from the door.  Pulled back, they compete with the fluorescent lights, creating a welcoming, but stark light.  Lab tables cut out distinct pathways in the lab.  Microscopes and other scientific implements dot the ends of the lab tables, while lap tops quietly hum with data and tests.  To your right stands a large, temperature-controlled vault, almost like a big refrigerator.  A harried-looking professor leans against the nearest table in deep conversation with what seems to be a student.  Occasionally louder words are spoken by the pair, which catch the ear of the other two students, both in white lab coats, who pour over data and sigh worriedly.  </loctext>
+
+  </scen>
+
+<!--==================WESLEY AND JILL WITH SAM'S BODY==========================-->
+  <scen>
+    <cond><and>
+      <valcond var="WesleyState" val="start" />
+      <actorcond var="name" val="Rowan" /> 
+   </and></cond>
+    <loctext>The door to the lab is closed, but it's not latched.  </loctext>
+ 
+    <action>
+      <choicetext>Stick your head in and see if anyone is around.</choicetext>
+      <whispertext>As you open the door, you immediately realize your mistake.  A man in a black coat greets you--leaning over a lab table, and staring at a limp body.  A tall young woman, finger pointed at the man, turns to look at you and then runs out a side door.  A man peers up at you with wild eyes and utters a half-animal growl in your direction.  Then it dawns on you: it's the same man who was talking to himself.  He runs past you with an uneven gait, knocking you out of the doorway and into the hall.  Before you can get up to chase him, he's gone.<p/>You run into the lab without thinking.  Sam is sprawled on a counter, his face contorted beyond any human emotion.  That guy must have done something to this poor kid to make him look this way.  His dead hands reach out--fingers unevenly splayed--but his killer no longer threatens.  You run to the lab phone, but the line is dead, ripped from the wall.  Your cell phone gets no service in the bowels of the building.  "Shit," you exclaim when you realize that there is nobody here but you.  "Shit, shit, shit."  This was not how you had planned your day at all.  </whispertext>
+      <setval var="WesleyState" val="Bomb"/>
+    </action>
+
+    <action>
+      <choicetext>Listen at the door.</choicetext>
+      <whispertext>You slowly sidle up to the door and place your ear near the cusp.  "What the hell, Jason!  You weren't supposed to kill him!  How are we going to get rid of a freaking body?  Where are the vials?  What did you do with them?  I need them now.  The company wants proof that I'm not toying with them; if I don't show them proof, I don't get my money.  What the hell is wrong with you?"<p/>You strain to hear the other person, but all you can make out are a series of animal-like noises and growls.  "Jason.  What the hell is wrong with you?  You didn't do anything stupid, did you?  The nanites weren't ready to test on humans yet.  I mean, are you okay?  Ow!" You hear a sharp slap and instinctively you back away from the door.  The door flies open, and the woman runs past you in the other direction, not realizing that you're right behind her.  A man peers up at you with wild eyes and utters a half-animal growl in your direction.  Then it dawns on you: it's the same man who was talking to himself.  He runs past you with an uneven gait, knocking you out of the doorway and into the hall.  Before you can get up to chase him, he's gone.<p/>You run into the lab to see if the kid is okay.  The kid's face is contorted beyond any human emotion.  That guy must have done something to this poor kid to make him look this way.  His dead hands reach out--fingers unevenly splayed--but his killer no longer threatens.  You're not sure how he died; there's no blood anywhere, but it obvious must have been gruesome.  You run to the lab phone, but the line is dead, ripped from the wall.  Your cell phone gets no service in the bowels of the building.  "Shit," you exclaim when you realize that there is nobody here but you.  "Shit, shit, shit."  This was not how you had planned your day at all.  </whispertext>
+      <setval var="WesleyState" val="Bomb"/>
+      <setval var="RowanHeard" val="true"/>
+    </action>
+
+  </scen>
+
+<!--==================GENERIC - AFTER SAM's DEATH DISCOVERED==========================-->
+
+  <scen>
+    <cond><and>
+      <valcond var="WesleyState" op="ne" val="start"/>
+    </and></cond>
+
+    <loctext>The lab door is wide open.  Sam is sprawled on a counter, his face contorted beyond any human emotion.  That guy must have done something to this poor kid to make him look this way.  His dead hands reach out--fingers unevenly splayed--but his killer no longer threatens.<p/>The constant air-conditioning makes the vertical blinds go crazy--moving piano keys.  Below the window coverings, a line of horizontally-placed power outlets dot the entire length of the lab.  Everything has a purpose here.  The posters and half-hearted pictures the graduate students put up to mark their territory look hopeless among the cubicles and shoddy carpet.  Every year a brave student decides to walk barefoot to the fridge but then realizes his mistake on the way back to his desk.  It's usually quiet here, if you excuse the hum of electrical equipment and central air conditioning.  One needs a key card to enter these labs, although the security has become more lax than it used to be.<p/>Large whitish lab tables form organized rows throughout the main floor of the lab.  Big microscopes dot each table, with accompanying monitors for group viewing.  Cardboard banker's boxes form barricades in different sections of the room, reminding students and faculty alike that these digs are only temporary--the new building, with new equipment, will soon await.  A large fridge-like box houses trays of experiments and other wonders; it juts up against white boards that line the rest of the walls.  Multi-colored hieroglyphs, complete with long, sweeping arrows pointing towards other boards, grace the white boards.  </loctext>
+
+  </scen>
+
+
+<!--=================WILLIAM========================-->
+  <scen>
+    <cond>
+      <actorcond var="name" val="William"/>
+      <valcond var="WesleyState" val="start"/>
+    </cond>
+
+    <action>
+      <choicetext>Talk to the students.</choicetext>
+      <loctext>"Hi, my name is William Tapping.  I work with Campus Security.  Someone here reported a break-in?" you say..<p/>The taller of the two women answer first.  "Yes, I'm Jill Sorensen, someone broke into our fridge over there and took some very important vials.  The NSF is gonna freak.  We were supposed to have a poster presentation on our results in less than a month.  THOSE were our results.  We are so screwed!  I will never get out of this place!"<p/>The other woman grabs Jill's arm, trying to calm her down.  "Hi, I'm Amanda Lewis, I also work here.  We're really not sure what happened.  We just got here a few minutes ago.  We're both graduate researchers here-we research nano-technology.  I synthesize bacteria for nano... but that's not the point.  Someone stole our most important vials-right from under Sam's nose!  He had his stupid iPod on and didn't even hear the person come in.  That's Sam over there with Professor Sebold.  He's in charge of the project.  You'll probably want to talk with him to find out what to do."</loctext>
+    </action>
+
+    <action>
+      <choicetext>Approach the Professor.</choicetext>
+      <loctext>The Professor continues to interrogate the student as you approach them.  With a sigh, he looks up and interrupts the teary-eyed student mid-sentence:  "You must be from campus security.  I'm Professor Sebold.  I'm just holding down the shop while Professor Morrison deals with things in his office--it's just down the hall.  He wanted to speak with you when you're finished in here.  Talk with Sam."<p/>"Hi," says a sheepish voice.  You make eye-contact with the undergraduate who is supposedly responsible for this mess.  He has dark, overly-styled hair and thick glasses that all but hide his expressions.  His ear-buds still hang around his neck.  "I'm Sam Phan.  I'm just a work study student.  I didn't see or hear anything and I was the only one here.  I always get here before everyone so I can do my homework while it's still quiet.  Plus, I have early class on Tuesdays--Biometrics.  I was listening to my iPod for a while, doing some homework.  When I went to get the results on my bacs, I noticed the fridge door was open and that the vials were gone.  I mean, it was really obvious; they took the holder and everything."<p/>"You didn't see anything?  You have no idea who did this?"<p/>Sam shakes his head.  After a pause, he walks to the back of the lab and sits down at his desk.  </loctext>
+    </action>
+
+  </scen>
+
+
+
+<!--=================RENATA========================-->
+
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="Renata"/>
+      <valcond var="WesleyState" val="start"/>
+    </and></cond>
+
+    <loctext>Everyone looks up when you enter the room.  You're a professor of Bioethics, technically your office is in the Sociology Department, but you've been working a lot with the professors who create new technologies as part of your latest book.  It's interesting research, and it's also made it much easier to meet people at such a big school.<p/>"Hello Professor Sebold," you say as you walk up to the nearest lab stool. <p/>"Renata!  It's awfully nice to see you, especially on such a bleak day," the tired-looking professor's face lights up at the sight of a close friend.  "Can you believe this?  The nerve of someone, walking in here and taking something.  Everything has gone pear-shaped, I fear."<p/>"Oh god, Dave.  Has Gary told you about the email?"  You lean in close and whisper in his ear so that the students at the other end of the lab can't hear.  "Someone is threatening him!  It's terrible.  He's one of the most ethical people I know, and now, to have someone be so terrible..."  Your voice trails off; this day has been overwhelming.  "Dave, if you need to take a break from guard duty, I'll sit here for a while."<p/>"Thanks Renata," Sebold stands and heads to the door.  "I have a class."</loctext>
+
+    <action>
+      <choicetext>Approach one of the graduate students.</choicetext>
+      <acttext>You approach one of the graduate students.  "Hi, my name is Renata Altman."</acttext>
+      <loctext>"I'm Jill.  It's my research that was stolen."<p/>"Oh," you say in a surprised tone.  "I thought it was Professor Morrison's research that was stolen."<p/>"It <i>is</i> his research, but it's mine too.  You're not a scientist are you.  I know things run differently in your department.  What is it?  Sociology?  Anyway, I need to get back to my research, or what's left of it."  Jill sidles back to the other side of the lab to a waiting microscope.  There is something about her you just don't like.  The way she called Professor Morrison Gary; the way that she claimed the research for herself when you know how much effort Gary had expended on it himself.  All of a sudden, you feel the need to be away from Jill as soon as you can.<p/>"Tell Prof. Sebold I had to leave."</loctext>
+
+      <!--whisper text used to clear up confusion: it comes after the loctext-->
+      <whispertext>You gather your things.  As you walk towards the Boelter Garden, you look back to see someone entering the lab.  It's not Prof. Sebold, he was wearing a green sweater today.  You squint your eyes, but can't make out the masculine figure at all.</whispertext>
+    </action>
+
+    <action>
+      <choicetext>Wait for Professor Sebold.</choicetext>
+      <acttext>You wait quietly.  One of the students still in the lab, a tall blonde woman, comes over and introduces herself to you.</acttext>
+<loctext>"Hi, you must be Professor Altman.  Gary's told me a lot about you.  I'm Jill.  Jill Sorenson.  I'm one of his graduate students.  It's my research that was stolen."<p/>"Oh," you say in a surprised tone.  "I thought it was Professor Morrison's research that was stolen."<p/>"It <i>is</i> his research, but it's mine too.  You're not a scientist are you.  I know things run differently in your department.  What is it?  Sociology?  Anyway, I need to get back to my research, or what's left of it."  Jill sidles back to the other side of the lab to a waiting microscope.  There is something about her you just don't like.  The way she called Professor Morrison 'Gary'; the way that she claimed the research for herself when you know how much effort Gary had expended on it himself.  All of a sudden, you feel the need to be away from Jill as soon as you can.<p/>"Tell Prof. Sebold I had to leave."</loctext>
+
+      <!--whisper text used to clear up confusion: it comes after the loctext-->
+      <whispertext>You gather your things.  As you walk towards the Boelter Garden, you look back to see someone entering the lab.  It's not Prof. Sebold, he was wearing a green sweater today.  You squint your eyes, but can't make out the masculine figure at all.</whispertext>
+    </action>
+
+  </scen>
+
+<!--=================ROWAN==========================-->
+
+
+  <scen>
+    <cond>
+      <actorcond var="name" val="Rowan"/>
+      <valcond var="WesleyState" val="start"/>
+    </cond>
+
+    <whispertext>Just as you are walking towards the lab, your Blackberry rings with an incoming email.  "Maybe Barry found something else in that email," you think to yourself and gaze down at the Blackberry.  It's an email from your boss:<br/><br/>From: Greg Zamora &lt;gregzamora@bol.ucla.edu&gt;<br/>Date: Thu, 15 Sep 2005 09:32:55 -0400<br/>Subject: URGENT<br/>To: "Rowan Singh" &lt;rlsingh@bol.ucla.edu&gt;<br/><br/>Rowan,<br/><br/>A Professor Morrison requests your help regarding an email.  He said that he'd already emailed you once this morning, but had gotten no reply.  Can you get on this ASAP?  He seemed very upset about this.  Please email me back so I know what's going on.<br/><br/>GZ<br/><p/>"Geeez," you say out loud as you hit the reply button.  "I'm on it.  I'm on it."<p/>When you're done, you walk the rest of the way to Morrison's lab shaking your head.  This guy really is in some hurry.</whispertext>
+
+  </scen>
+<!--=================AMANDA========================-->
+
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="Amanda"/>
+      <prescond name="William"/>
+      <valcond var="WesleyState" val="start"/>
+    </and></cond>
+    <loctext>A campus security officer leans against the door, watching everyone argue, waiting for a break in Jill's yelling to introduce himself.  </loctext>
+  </scen>
+
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="Amanda"/>
+      <valcond var="WesleyState" val="start"/>
+    </and></cond>
+    <loctext>"Can you believe Sam's irresponsibility?  What an idiot!"  Jill puts her hands on her hips and defiantly looks at Sam.  "That ass just ruined my dissertation.  Can you believe Sam?  We should have a new rule: no listening to music in the lab especially if you are an absent-minded undergrad who was given the simple task of watching the lab equipment.  The kid had his iPod on full blast and didn't even know someone had stolen the sample."  </loctext>
+  </scen>
+
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="Amanda"/>
+      <prescond name="William"/>
+      <valcond var="WesleyState" val="start"/>
+    </and></cond>
+    <loctext>Jill continues screaming: "Don't even bother to talk with Morrison right now; he's barricaded himself in his office and won't talk to anyone.  Sam here was too busy listening to his stupid music and didn't hear someone come in and steal the nanites!  All four vials, gone!  Our dissertations are in the garbage!"<p/>The security officer introduces himself to you and Jill, but before you can tell him what happened (or at least what you've heard has happened) Jill launches another tirade.  "Yes, I'm Jill Sorenson, someone broke into our fridge over there and took some very important vials.  The NSF is gonna freak.  We were supposed to have a poster presentation on our results in less than a month.  THOSE were our results.  We are so screwed!  I will never get out of this place!"<p/>You smile awkwardly at the officer.  "William Tapping, was it?  Hi, I'm Amanda Lewis, I also work here.  We're really not sure what happened.  We just got here a few minutes ago.  We're both graduate researchers here--we research nano-technology.  I synthesize bacteria for nano... but that's not the point.  Someone stole our most important vials--right from under Sam's nose.  You should probably question him and see what happened.  Oh and that's Professor Sebold from the next lab over.  I guess he's just here to make sure we don't kill anyone.  Professor Morrison, he's our advisor, is in his office down the hall."<p/>You excuse yourself from the Officer and take Jill outside the lab so you can talk privately.  You need to talk with Professor Morrison, but he's requested that nobody bother him while he talks with Campus Security and the NSF, so Jill is the next best option.  "Jill, what is the deal?  Does Professor Morrison know who did this?"<p/>"I think he suspects that Jason Wesley may have done it, but he doesn't have any proof.  I don't know; that guy is probably too depressed about losing his professorship to do something like that."</loctext>
+    <whispertext>You excuse yourself from Jill.  If Morrison suspects Professor Wesley, then you know just who to find: his girlfriend.  She's always editing out in the Garden since she hates her office.</whispertext>
+  </scen>
+
+</location>
+ 
+

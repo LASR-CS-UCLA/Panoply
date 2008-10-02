@@ -1,0 +1,61 @@
+/*
+ * Created on Feb 9, 2005
+ *
+ * TODO To change the template for this generated file go to
+ * Window - Preferences - Java - Code Style - Code Templates
+ */
+package panoply.doorman;
+
+import java.io.IOException;
+import java.net.ServerSocket;
+import java.net.SocketException;
+
+import javax.net.ssl.SSLSocket;
+
+import panoply.utils.debug.Debug;
+
+/**
+ * @author kfe
+ *
+ * TODO To change the template for this generated type comment go to
+ * Window - Preferences - Java - Code Style - Code Templates
+ */
+public class ESISocketListener implements Runnable {
+	ServerSocket ssock;
+	Doorman dm;
+    Thread eslthread;
+	protected boolean killed = false;
+    public ESISocketListener(ServerSocket ss, Doorman doorman) {
+		ssock = ss;
+		dm = doorman;
+        eslthread = new Thread(this,"ESISocketListener");
+        eslthread.start();
+    }
+
+	public void run() {
+		SSLSocket sock;
+		ESISession session;
+		Thread t;
+		try {
+			ssock.setSoTimeout(3500);
+		} catch (SocketException e) {			
+		}
+		while (!killed) {
+			//System.out.println("ESI looping");
+            try {
+				sock = (SSLSocket) ssock.  accept();
+
+				session = new ESISession(sock, dm);
+				t = new Thread(session);
+				t.start();
+			} catch (IOException ie) {
+			}
+            Thread.yield();
+		}
+
+	}
+
+	public void kill() {
+		this.killed = true;
+	}
+}

@@ -1,0 +1,329 @@
+package panoply.location;
+
+import java.io.File;
+import java.io.BufferedWriter;
+import java.io.FileWriter;
+
+import java.util.HashMap;
+import java.util.Vector;
+import java.util.StringTokenizer;
+import java.util.concurrent.PriorityBlockingQueue;
+
+import org.placelab.core.BeaconMeasurement;
+import org.placelab.core.BeaconReading;
+import org.placelab.core.WiFiReading;
+
+import panoply.event.*;
+import panoply.sphere.*;
+import panoply.utils.debug.*;
+
+
+public class SemanticLocationScanner extends EventReceiver implements Runnable {
+	final static String ModuleName = "SemanticLocationScanner";
+
+	boolean assertionsEnabled;
+
+	static Vector<File> locationFiles = new Vector<File>();
+	static String defaultDatabaseDirName = "/home/matt/wifi-test/LocationDB";
+	static String databaseDirName;
+	static File databaseDir;
+	static File traceDir;
+
+	Thread slsThread;
+	PriorityBlockingQueue<Event> eventQueue;
+
+	long timeout;
+
+	boolean scanning;
+	String currentLocation;
+	HashMap<String,Vector<String>> macEntrys;
+	boolean tagging;
+	String tag;
+	 
+	File file;
+	BufferedWriter bufferedWriter;
+
+	public void init() {
+		assertionsEnabled = false;
+		assert assertionsEnabled = true;
+		if(Debug.on && !assertionsEnabled)
+			Debug.println(ModuleName, Debug.INFO,
+						  "Warning: SemanticLocationScanner contains " +
+						  "assertions, but assertions are not\nenabled.  " +
+						  "you can enable them with java -ea");
+
+		eventQueue = new PriorityBlockingQueue<Event>(100);
+
+		timeout = SpherePrefs.getIntProperty("SemanticLocationScannerTimeout",
+											 5000);
+		databaseDirName = SpherePrefs.getProperty("LocationMapperTestAppDBdir",
+												  defaultDatabaseDirName);
+
+		databaseDir = new File(databaseDirName);
+		assert databaseDir != null: "databaseDir != null";
+		assert databaseDir.isDirectory(): "databaseDir.isDirectory()";
+			assert databaseDir.canWrite(): "databaseDir.canWrite()";
+
+				traceDir = new File(databaseDir, "NewTraces");
+				assert traceDir.isDirectory() || traceDir.mkdir():
+					"traceDir.isDirectory() || traceDir.mkdir()";
+					assert traceDir.canWrite(): "traceDir.canWrite()";
+
+						macEntrys = new HashMap<String,Vector<String>>();
+						scanning = false;
+
+						tag = "NoTag";
+						tagging = false;
+	}
+
+	public SemanticLocationScanner(SphereManager sm) {
+		init();
+		sm.queueEvent(new RegistryEvent(this));
+		start();
+	}
+
+	public void start() {
+		if(Debug.on) Debug.println(ModuleName, Debug.INFO, "Starting...");
+		slsThread = new Thread(this, "SemanticLocationScanner Thread");
+		slsThread.start();
+	}
+
+	public void stop() {
+		if(Debug.on) Debug.println(ModuleName, Debug.INFO, "Stopping..");
+		slsThread = null;
+		//eventQueue.notifyAll();
+	}
+
+	public int[] getEventInterest() {
+		return new int[] {EventType.EXTERNAL}; 
+	}
+
+	public String[] getUserInterest() {
+		return new String[] {"SLSControl"};
+	}
+
+	public void queueEvent(Event event) {
+		if(event.getSubTypeVal() == EventSubType.DISCOVERY || 
+		   event.getUserType() != null &&
+		   event.getUserType().equals("SLSControl") ) {
+			synchronized(eventQueue) {
+				eventQueue.offer(event);
+				eventQueue.notifyAll();
+			}
+		}
+	}
+
+	public void run() {
+		Event event;
+
+		while(slsThread == Thread.currentThread()) {
+			synchronized(eventQueue) {
+				for(event = (Event) eventQueue.poll();
+					event == null && slsThread == Thread.currentThread();
+					event = (Event) eventQueue.poll()) {
+					try {
+						eventQueue.wait(timeout);
+					} catch (InterruptedException e) {
+						e.printStackTrace();
+					}
+				}
+			}
+			assert event != null : "event != null";
+
+			if(scanning && event.getSubTypeVal() == EventSubType.DISCOVERY) {
+				if(Debug.on) Debug.println(ModuleName, Debug.MOREINFO,
+										   "Processing measurement");
+				recordMeasurement((BeaconMeasurement)event.getAttachment());
+			} else if(event.getUserType() != null &&
+					  event.getUserType().equals("SLSControl")) {
+				if(Debug.on) Debug.println(ModuleName, Debug.MOREINFO,
+										   "Processing command.");
+				processCommand((String) event.getAttachment());
+			}
+
+		}
+		if(Debug.on) Debug.println(ModuleName, Debug.INFO, "stopped");
+	}
+
+	public void recordMeasurement(BeaconMeasurement bm) {
+		WiFiReading wfr;
+
+		if(bm == null) {
+			if(Debug.on)
+				Debug.println(ModuleName, Debug.WARNING,
+							  "BeaconMeasurement is null. " +
+							  "THIS SHOULDN'T EVER HAPPEN.");
+			System.exit(-1);
+			return;
+		}
+
+		try {
+			for(BeaconReading br : bm.getReadings()) {
+				wfr = (WiFiReading) br;
+
+				//		if(wfr.getIsInfrastructure()) {
+				bufferedWriter.write(bm.getTimestamp() + "\t" +
+									 wfr.getBssid() + "\t" +
+									 wfr.getNormalizedSignalStrength() +
+									 "\t" +
+									 wfr.getRssi() + "\t" + 
+									 wfr.getSsid() + "\t" +
+									 tag + "\n");
+				bufferedWriter.flush();
+				//		} else if(Debug.on)
+				//  Debug.println(ModuleName, Debug.MOREINFO,
+				//		  "Reading is not infrastructure mode. " +
+				//		  "Skipping...");
+			}
+
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+	}
+
+	public void processReadings(BeaconReading[] brs) {
+		WiFiReading wfr;
+		String mac;
+		Vector<String> readings;
+
+		for(BeaconReading br : brs) {
+			wfr = (WiFiReading) br;
+			mac = wfr.getBssid();
+
+			if(!macEntrys.containsKey(mac)) {
+				macEntrys.put(mac, new Vector<String>());
+			}
+
+			readings = macEntrys.get(mac);
+			readings.add(wfr.getNormalizedSignalStrength() + "\t" + 
+						 wfr.getRssi() + "\n");
+		}
+	}
+
+	public void beginScan(String location) {
+		if(Debug.on) Debug.println(ModuleName, Debug.INFO,
+								   "Beginning scan for: \"" + location + "\"");
+		currentLocation = location;
+		macEntrys.clear();
+
+		file = new File(traceDir, location + ".trace");
+		if(Debug.on) Debug.println(ModuleName, Debug.INFO, 
+								   "Writing to: " + file.getAbsoluteFile());
+		try {
+			bufferedWriter = new BufferedWriter(new FileWriter(file, true));
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+
+		scanning = true;
+	}
+
+	public void beginAntiScan(String location) {
+		beginScan("Anti-" + location);
+	}
+
+	public void endScan() {
+		if(Debug.on) Debug.println(ModuleName, Debug.INFO, "Ending scan.");
+		String mac;
+		File f;
+		BufferedWriter bw;
+
+		for(Object obj : macEntrys.keySet()) {
+			mac = (String) obj;
+			f = new File(traceDir, mac);
+			if(Debug.on)
+				Debug.println(ModuleName, Debug.INFO,
+							  "Writing file:" + f.getAbsoluteFile());
+			try {
+				bw = new BufferedWriter(new FileWriter(f, true));
+
+				for(String entry : macEntrys.get(mac)) {
+					bw.write(currentLocation + "\t" + entry);
+				}
+
+				bw.close();
+			} catch (Exception e) {
+				e.printStackTrace();
+			}
+		}
+
+		macEntrys.clear();
+		scanning = false;
+		if(Debug.on) Debug.println(ModuleName, Debug.INFO, "Scan ended.");
+	}
+
+	public void pauseScan() {
+		scanning = false;
+		if(Debug.on) Debug.println(ModuleName, Debug.INFO, "Scan paused.");
+	}
+
+	public void resumeScan() {
+		if(Debug.on) Debug.println(ModuleName, Debug.INFO, "Resuming scan.");
+		scanning = true;
+	}
+
+	public void abortScan() {
+		macEntrys.clear();
+		scanning = false;
+		if(Debug.on)
+			Debug.println(ModuleName, Debug.INFO, "Scan aborted.");
+	}
+
+	public void beginTag(String tag) {
+		if(tagging && Debug.on)
+			Debug.println(ModuleName, Debug.WARNING,
+						  "Warning: Already tagging with \"" + tag + "\""); 
+		tagging = true;
+		this.tag = tag;
+	}
+
+	public void endTag() {
+		tag = "NoTag";
+		tagging = false;
+	}
+
+	public void processTraces() {
+		new TraceProcessor(databaseDirName).processTraces();
+	}
+
+	public void playTrace(String trace) {
+		new TraceProcessor(databaseDirName).playTrace(trace);
+	}
+
+	public void processCommand(String s) {
+		assert s != null : "s != null";
+		StringTokenizer st = new StringTokenizer(s);
+		String cmd;
+
+		if(st.hasMoreTokens()) {
+			cmd = st.nextToken();
+
+			if(cmd.equalsIgnoreCase("beginScan")) {
+				beginScan(st.nextToken());
+			} else if(cmd.equalsIgnoreCase("beginAntiScan")) {
+				beginAntiScan(st.nextToken());
+			} else if(cmd.equalsIgnoreCase("endScan")) {
+				endScan();
+			} else if(cmd.equalsIgnoreCase("pauseScan")) {
+				pauseScan();
+			} else if(cmd.equalsIgnoreCase("resumeScan")) {
+				resumeScan();
+			} else if(cmd.equalsIgnoreCase("abortScan")) {
+				abortScan();
+			} else if(cmd.equalsIgnoreCase("beginTag")) {
+				beginTag(st.nextToken());
+			} else if(cmd.equalsIgnoreCase("endTag")) {
+				endTag();
+			} else if(cmd.equalsIgnoreCase("processTraces")) {
+				processTraces();
+			} else if(cmd.equalsIgnoreCase("playTrace")) {
+				playTrace(st.nextToken());
+			} else {
+				System.out.println("Unrecognized command: \"" + cmd + "\""); 
+			}
+
+		} else {
+			System.out.println("Null command: \"" + s + "\"");
+		}
+	}
+}

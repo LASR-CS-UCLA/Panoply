@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?> 
+
+<!--list of initialization commands to setup a new game-->
+
+<location name="init" path="none">
+  <enteractor name="Morrison" location="office"/>
+  <setval var="WesleyState" val="start"/>   <!--"start/Bomb/Janss/Royce"-->
+  <setval var="MorrisonState" val="start"/>  <!--"start/William/Renata/Renata2/left"-->
+  <setval var="RowanHeard" val="false"/>     <!--Rowan hears Jill and Wesley in lab: "true/false"-->
+  <setval var="RenataLeftLab" val="false"/>  <!--????-->
+  <setval var="AmandaRoyce" val="start"/>    <!--for nested dialog: "start/stairs"-->
+</location>

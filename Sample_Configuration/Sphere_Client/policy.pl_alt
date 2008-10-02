@@ -1,0 +1,26 @@
+member(scott).
+member(X) :-candidateSphere(X),possess(X,Y),certificate(Y).
+candidateSphere(nil).
+certificate(ucla).
+certificate(clientsphere).
+certificate(localsphere).
+certificate(boelter).
+validCertificate(X) :-Y=delegator(X),validSign(Y,X),validAuthority(Y).
+possess(acm).
+possess(localsphere).
+authorizedCertificate(clientsphere).
+access(S,C) :-sphere(S),certificate(C),trusted(S).
+access(S,C) :-sphere(S),certificate(C),possess(S,D),authorizedCertificate(D),certificate(D).
+trusted(rsphere).
+validSign(delegator(ucla),ucla).
+validAuthority(Y) :-member(Y),delegationPriv(Y).
+delegationPriv(rama).
+child(X) :-member(X).
+sphere(ksphere).
+sphere(jsphere).
+sphere(rsphere).
+sphere(nsphere).
+requestable(possess).
+statePred(member).
+global(certificate).
+global(C) :-certificate(C).

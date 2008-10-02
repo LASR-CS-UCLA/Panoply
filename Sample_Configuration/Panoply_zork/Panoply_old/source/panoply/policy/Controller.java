@@ -1,0 +1,2276 @@
+/* This file contains definition for the Controller layer of the 
+ * policy manager, which is passed messages by the front end,
+ * maintains request and offer history through a negotiation, guides
+ * the negotiation strategy, and runs queries to the policy engine
+ * for decision making. Formation and disassembling of negotiation
+ * messages is a function of this layer.
+ * 
+ * @author vrama
+ *
+ * TODO To change the template for this generated type comment go to
+ * Window - Preferences - Java - Code Style - Code Templates
+ */
+
+package panoply.policy;
+
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+import java.security.cert.Certificate;
+import java.security.cert.X509Certificate;
+import java.util.Enumeration;
+import java.util.Hashtable;
+import java.util.StringTokenizer;
+import java.util.Vector;
+
+import jpl.Compound;
+import jpl.Query;
+import jpl.Util;
+import jpl.Term;
+
+import panoply.event.MemberEvent;
+import panoply.sphere.Sphere;
+import panoply.sphere.SpherePrefs;
+import panoply.utils.debug.Debug;
+import panoply.vouchers.*;
+
+public class Controller
+{
+    static final String ModuleName = "PolicyManagerController";
+	PolicyEngine pEngine;
+	String localPolicy;
+	Hashtable requestsMade;
+	Hashtable reqMadeStatus;
+	Hashtable requestsRecv;
+	Hashtable reqRecvStatus;
+	Hashtable assocMadeRecv;
+    Hashtable reqDeclineMesg;
+    Hashtable alternatives;
+    boolean success;        // Currently used to indicate whether or not a membership request succeeded
+    String negThreadName;   // Name of the negotiation thread that calls this instance of Controller;
+    String failureMessage;
+                            // Use quotation marks around it when calling a Query
+	static int reqCount;
+	static final int MADE = 0;
+	static final int RECV = 1;
+
+	public Controller(String parentName, String sphereName)
+    throws Exception
+	{
+        negThreadName = parentName;
+		pEngine = new PolicyEngine(parentName);
+		requestsMade = new Hashtable();
+		requestsRecv = new Hashtable();
+		reqMadeStatus = new Hashtable();
+		reqRecvStatus = new Hashtable();
+		assocMadeRecv = new Hashtable();
+        alternatives = new Hashtable();
+        reqDeclineMesg = new Hashtable();
+		reqCount = 0;
+        success = false;
+        failureMessage = "";
+        initDatabase(sphereName);
+	}
+    
+    private void initDatabase(String sphereName)
+    throws Exception
+    {
+        pEngine.initialize();
+        localPolicy = SpherePrefs.getProperty("DefaultPolicyDatabase");
+        File lp = new File(localPolicy);
+        if(!lp.exists())
+        {
+            if(Debug.on)
+                Debug.println(ModuleName,Debug.MOREINFO,"Initializing Policy Database for Negotiation");
+            lp.createNewFile();
+        }
+        // Initializing local policy. May remove this later.
+        pEngine.queryResult(localPolicy,"");
+        //controller.addSrcToFile("'" + Sphere.getSpherename() + "'");
+        addSrcToFile("'" + sphereName + "'");
+    }
+	
+	void queueRequest(String val, int key, int ref, int flag)
+	{
+		if(flag == MADE)
+		{
+			if(requestsMade == null)
+				requestsMade = new Hashtable();
+			requestsMade.put(java.lang.Integer.toString(key),val);
+			assocMadeRecv.put(java.lang.Integer.toString(key),java.lang.Integer.toString(ref));
+		}
+		else
+		{
+			if(requestsRecv == null)
+				requestsRecv = new Hashtable();
+			requestsRecv.put(java.lang.Integer.toString(key),val);
+		}
+	}
+	
+	String getStoredRequest(int key, int flag)
+	{
+		if(flag == MADE)
+		{
+			if(requestsMade == null)
+				return "";
+			return (requestsMade.get(java.lang.Integer.toString(key))).toString();
+		}
+		else
+		{
+			if(requestsRecv == null)
+				return "";
+			return (requestsRecv.get(java.lang.Integer.toString(key))).toString();
+		}
+	}
+    
+    void appendMessage(int key, String mesg, int flag)
+    {
+        if(flag == RECV)
+        {
+            if(reqDeclineMesg == null)
+                reqDeclineMesg = new Hashtable();
+            Object curr = reqDeclineMesg.get(java.lang.Integer.toString(key));
+            Vector v = new Vector(0,1);
+            if(curr != null)
+                v = (Vector) curr;
+            v.addElement(mesg);
+            reqDeclineMesg.put(java.lang.Integer.toString(key),v);
+        }
+    }
+	
+	boolean setReqStatus(int key, Object val, int flag)
+	{
+		if(flag == MADE)
+		{
+			if(reqMadeStatus == null)
+				return false;
+			if(reqMadeStatus.get(Integer.toString(key)) != null)
+				reqMadeStatus.remove(java.lang.Integer.toString(key));
+		    reqMadeStatus.put(java.lang.Integer.toString(key),val);
+			return true;
+		}
+		else
+		{
+			if(reqRecvStatus == null)
+				return false;
+			if(reqRecvStatus.get(Integer.toString(key)) != null)
+				reqRecvStatus.remove(java.lang.Integer.toString(key));
+		    reqRecvStatus.put(java.lang.Integer.toString(key),val);
+			return true;
+		}
+	}
+    
+    Object getReqStatus(int key, int flag)
+    {
+        if(flag == MADE)
+        {
+            if(reqMadeStatus == null)
+                return "";
+            return reqMadeStatus.get(java.lang.Integer.toString(key));
+        }
+        else
+        {
+            if(reqRecvStatus == null)
+                return "";
+            return reqRecvStatus.get(java.lang.Integer.toString(key));
+        }
+    }
+	
+	int uniqueReqID(String req)
+	{
+		reqCount++;
+		return reqCount-1;
+	}
+
+	NegotiationMessage createMessage(int type)
+	{
+		QueryResult res = pEngine.queryResult(localPolicy,"localSphereID(S)");
+		String src = "";
+		String dst = "";
+		if(res.count == 1)
+			src = (res.result[0].get("S")).toString();
+		res = pEngine.queryResult("","negotiator('" + negThreadName + "',P)");
+		if(res.count == 1)
+			dst = (res.result[0].get("P")).toString();
+		NegotiationMessage mesg = new NegotiationMessage(src, dst, type);
+		mesg.sidType = Constants.SPHERE;
+		return mesg;
+	}
+    
+    // Create message with source as negotiator and destination as local sphere;
+    // This is for messages that we want to create locally in order to query; these won't be sent anywhere.
+    NegotiationMessage createMessageReverse(int type)
+    {
+        QueryResult res = pEngine.queryResult(localPolicy,"localSphereID(S)");
+        String src = "";
+        String dst = "";
+        if(res.count == 1)
+            src = (res.result[0].get("S")).toString();
+        res = pEngine.queryResult("","negotiator('" + negThreadName + "',P)");
+        if(res.count == 1)
+            dst = (res.result[0].get("P")).toString();
+        NegotiationMessage mesg = new NegotiationMessage(dst, src, type);
+        mesg.sidType = Constants.SPHERE;
+        return mesg;
+    }
+    
+    Vector getPredicatesFromFile(String filename)
+    throws Exception
+    {
+        FileReader fr = new FileReader(filename);
+        BufferedReader br = new BufferedReader(fr);
+        Vector preds = new Vector(0,1);
+        String predlist = "";
+        String s;
+        while(true)
+        {
+            s = br.readLine();
+            if(s == null)
+                break;
+            s = s.trim();
+            predlist = predlist + s;
+        }
+        StringTokenizer st = new StringTokenizer(predlist,".");
+        while(st.hasMoreElements())
+            preds.addElement((st.nextElement()).toString() + ".");
+        br.close();
+        fr.close();
+        return preds;
+    }
+
+    void addSrcToFile(String src)
+    throws Exception
+    {
+        pEngine.addStatement("sphere(" + src + ")");
+        pEngine.replaceStatement("localSphereID(" + src + ")");
+        /*Vector preds = getPredicatesFromFile(localPolicy);
+        QueryResult qr = pEngine.queryResult(localPolicy,"localSphereID(S)");
+        boolean mark[];
+        boolean flag = false;
+        if(!(qr.count == 1 && ((qr.result[0].get("S")).toString()).equals(src)))
+        {
+            preds.insertElementAt("localSphereID(" + src + ").",0);
+            mark = new boolean[preds.size()];
+            mark[0] = false;
+            for(int i=1;i<preds.size();i++)
+            {
+                String pred = (preds.elementAt(i)).toString();
+                if(pred.startsWith("localSphereID("))
+                    mark[i] = true;
+                else
+                    mark[i] = false;
+            }
+            Vector npreds = new Vector(0,1);
+            for(int i=0;i<preds.size();i++)
+                if(!mark[i])
+                    npreds.addElement(preds.elementAt(i));
+            preds = npreds;
+            flag = true;
+        }
+        if(flag)
+        {
+            FileWriter fw = new FileWriter(localPolicy);
+            for(int i=0;i<preds.size();i++)
+                if(i == preds.size()-1)
+                    fw.write((preds.elementAt(i)).toString());
+                else
+                    fw.write((preds.elementAt(i)).toString() + "\n");
+            fw.close();
+        }*/
+    }
+
+    void addDstToFile(String dest)
+    throws Exception
+    {
+        pEngine.addStatement("sphere(" + dest + ")");
+        pEngine.addStatement("negotiator('" + negThreadName + "'," + dest + ")");
+        /*pEngine.replaceStatement("negotiator(" + dest + ")");
+        Vector preds = getPredicatesFromFile(localPolicy);
+        QueryResult qr = pEngine.queryResult(localPolicy,"negotiator(S)");
+        boolean mark[];
+        boolean flag = false;
+        if(!(qr.count == 1 && ((qr.result[0].get("S")).toString()).equals(dest)))
+        {
+            preds.insertElementAt("negotiator(" + dest + ").",0);
+            mark = new boolean[preds.size()];
+            mark[0] = false;
+            for(int i=1;i<preds.size();i++)
+            {
+                String pred = (preds.elementAt(i)).toString();
+                if(pred.startsWith("negotiator("))
+                    mark[i] = true;
+                else
+                    mark[i] = false;
+            }
+            Vector npreds = new Vector(0,1);
+            for(int i=0;i<preds.size();i++)
+                if(!mark[i])
+                    npreds.addElement(preds.elementAt(i));
+            preds = npreds;
+            flag = true;
+        }
+        if(flag)
+        {
+            FileWriter fw = new FileWriter(localPolicy);
+            for(int i=0;i<preds.size();i++)
+                if(i == preds.size()-1)
+                    fw.write((preds.elementAt(i)).toString());
+                else
+                    fw.write((preds.elementAt(i)).toString() + "\n");
+            fw.close();
+        }*/
+    }
+
+    void assertCandidacy(String sid)
+    {
+        pEngine.addStatement("candidateSphere(" + sid + ")");
+    }
+    
+    void addMemberRequestToFile()
+    throws Exception
+    {
+        QueryResult qr = null;
+        qr = pEngine.queryResult(localPolicy,"request(R,T)");
+        boolean entryExists = false;
+        for(int i=0;i<qr.count;i++)
+        {
+            if(((qr.result[0].get("R")).toString()).equals("member") &&
+                    ((qr.result[0].get("T")).toString()).equals("r"))
+            {
+                entryExists = true;
+                break;
+            }
+        }
+        if(!entryExists)
+            pEngine.addStatement("request(member,r)");
+    }
+    
+    String removeApostrophes(String s)
+    {
+        if(s.startsWith("'"))
+            s = s.substring(1);
+        int len = s.length() - 1;
+        if(s.endsWith("'"))
+            s = s.substring(0,len);
+        return s;
+    }
+    
+    public void recordCredentials(String name, Object cred)
+    {
+        name = removeApostrophes(name);
+        if(cred instanceof X509Certificate)
+        {
+            X509Certificate xc = (X509Certificate) cred;
+            String issuer = xc.getIssuerX500Principal().toString();
+            issuer = removeApostrophes(issuer);
+            pEngine.addStatement("certificate('" + name + "')");
+            pEngine.addStatement("certificateIssuer('" + name + "','" + issuer + "')");
+            pEngine.addStatement("possess('" + name + "')");
+        }
+        else if (cred instanceof X509Certificate[])
+        {   // Check whether these assertions are consistent with certificate chain definitions
+            X509Certificate[] xc = (X509Certificate[]) cred;
+            String root = xc[xc.length - 1].getIssuerX500Principal().toString();
+            root = removeApostrophes(root);
+            pEngine.addStatement("certificate('" + name + "')");
+            pEngine.addStatement("possess('" + name + "')");
+            if(xc.length > 0)
+            {
+                pEngine.addStatement("certificateChain('" + name + "')");
+                pEngine.addStatement("certificateChainRoot('" + name + "','" + root + "')");
+            }
+            for(int i=0;i<xc.length;i++)
+            {
+                String issuer = xc[i].getIssuerX500Principal().toString();
+                issuer = removeApostrophes(issuer);
+                String subject = xc[i].getSubjectX500Principal().toString();
+                subject = removeApostrophes(subject);
+                if(i == 0)
+                    pEngine.addStatement("certificateIssuer('" + name + "','" + issuer + "')");
+                else
+                    pEngine.addStatement("certificateIssuer('" + name + "','" + issuer + "','" + subject + "')");
+            }
+        }
+        else if(cred instanceof Voucher)
+        {
+            Voucher v = (Voucher) cred;
+            String ver = new String(v.getVoucherID());
+            ver = removeApostrophes(ver);
+            String vee = new String(v.getVoucheeID());
+            vee = removeApostrophes(vee);
+            pEngine.addStatement("possess('" + name + "')");
+            QueryResult lq = pEngine.queryResult("","localSphereID(S)");
+            String localID = "";
+            if(lq.count == 1)
+                localID = lq.result[0].get("S").toString();
+            if(cred instanceof LocationVoucher)
+            {
+                if(localID.equals("") || !(localID.equals("'" + vee + "'")))
+                    pEngine.addStatement("locationVoucher('" + name + "','" + ver + "','" + vee + "')");
+                else
+                    pEngine.addStatement("locationVoucher('" + name + "','" + ver + "')");
+                String locert = new String(((LocationVoucher) cred).getSubField(VoucherOptions.CERTIFICATE));
+                String vloc = pEngine.getArgument(locert,1);
+                vloc = removeApostrophes(vloc);
+                pEngine.addStatement("locationCertification('" + name + "','" + vloc + "')");
+            }
+            else if(cred instanceof SocialVoucher)
+            {
+                String grcert = new String(((SocialVoucher) cred).getSubField(VoucherOptions.CERTIFICATE));
+                pEngine.addStatement(grcert);
+                String vgrp = pEngine.getArgument(grcert,1);
+                vgrp = removeApostrophes(vgrp);
+                pEngine.addStatement("socialVoucher('" + name + "','" + vgrp + "')");
+                if(localID.equals("") || !(localID.equals("'" + vee + "'")))
+                    pEngine.addStatement("socialVoucher('" + name + "','" + vgrp + "','" + ver + "','" + vee + "')");
+                else
+                    pEngine.addStatement("socialVoucher('" + name + "','" + vgrp + "','" + ver + "')");
+            }
+            else
+            {
+                if(localID.equals("") || !(localID.equals("'" + vee + "'")))
+                    pEngine.addStatement("voucher('" + name + "','" + ver + "','" + vee + "')");
+                else
+                    pEngine.addStatement("voucher('" + name + "','" + ver + "')");
+            }
+        }
+    }
+    
+    public void expungeCredentials(String name, Object cred)
+    {
+        if(cred instanceof Voucher)
+        {
+            Voucher v = (Voucher) cred;
+            String ver = new String(v.getVoucherID());
+            ver = removeApostrophes(ver);
+            String vee = new String(v.getVoucheeID());
+            vee = removeApostrophes(vee);
+            pEngine.removeStatement("possess('" + name + "')");
+            if(cred instanceof LocationVoucher)
+            {
+                pEngine.removeStatement("locationVoucher('" + name + "','" + ver + "','" + vee + "')");
+                pEngine.removeStatement("locationVoucher('" + name + "','" + ver + "')");
+                QueryResult qloc = pEngine.queryResult("","locationCertification('" + name + "',L)");
+                if(qloc.count > 0)
+                {
+                    String vloc = removeApostrophes(qloc.result[0].get("G").toString());
+                    pEngine.removeStatement("locationCertification('" + name + "','" + vloc + "')");
+                }
+            }
+            else if(cred instanceof SocialVoucher)
+            {
+                QueryResult qgrp = pEngine.queryResult("","socialVoucher('" + name + "',G)");
+                if(qgrp.count > 0)
+                {
+                    String grp = removeApostrophes(qgrp.result[0].get("G").toString());
+                    pEngine.removeStatement("socialVoucher('" + name + "','" + grp + "')");
+                }
+                qgrp = pEngine.queryResult("","socialVoucher('" + name + "',G,'" + ver + "')");
+                if(qgrp.count > 0)
+                {
+                    String grp = removeApostrophes(qgrp.result[0].get("G").toString());
+                    pEngine.removeStatement("socialVoucher('" + name + "','" + grp + "','" + ver + "')");
+                }
+                qgrp = pEngine.queryResult("","socialVoucher('" + name + "',G,'" + ver + "','" + vee + "')");
+                if(qgrp.count > 0)
+                {
+                    String grp = removeApostrophes(qgrp.result[0].get("G").toString());
+                    pEngine.removeStatement("socialVoucher('" + name + "','" + grp + "','" + ver + "','" + vee + "')");
+                }
+            }
+            else
+            {
+                pEngine.removeStatement("voucher('" + name + "','" + ver + "','" + vee + "')");
+                pEngine.removeStatement("voucher('" + name + "','" + ver + "')");
+            }
+        }
+    }
+    
+	/* If initiating negotiation, figure out what to send
+	 * (i.e. requests, queries, etc.); might require parameters
+	 * like identity of the opposite party to be passed, which
+	 * will be decided later.
+	 */
+	public NegotiationMessage initNegMesg()
+	{
+		String req;
+		int id;
+		NegotiationMessage init = createMessage(NegotiationMessageType.REQUEST);
+        QueryResult res = null;
+        res = pEngine.queryResult(localPolicy,"request(R,T)");
+		if(res.count < 1)
+			return null;
+		init.entry = new String[res.count];
+		for(int i=0;i<res.count;i++)
+		{
+			req = (res.result[i].get("R")).toString();
+			id = uniqueReqID(req);
+            Vector rst = pEngine.getTokens((Compound)Util.textToTerm(req));
+			//init.addEntry(req, id);
+            String rname = (rst.elementAt(0)).toString();
+            init.addEntry(rname,id);
+            String rs = rname;
+            for(int j=1;j<rst.size();j++)
+            {
+                init.attachExtra(id,(rst.elementAt(j)).toString());
+                rs = rs + Constants.DELIM + (rst.elementAt(j)).toString();
+            }
+			init.setOption((res.result[i].get("T")).toString(), id);
+			//queueRequest(req,id,-1,MADE);
+            queueRequest(rs,id,-1,MADE);
+			setReqStatus(id,"",MADE);
+		}
+		return init;
+	}
+
+	public String action(String s)
+	{
+        Compound c = (Compound) Util.textToTerm(s);
+        if((pEngine.getPredName(s)).equals("action"))
+        {
+            String ret = "";
+            for(int i=0;i<c.arity();i++)
+            {
+                if(i==0)
+                    ret = c.arg(1).toString();
+                else
+                    ret = ret + "," + c.arg(i+1);
+            }
+            return ret;
+        }
+		/*if(s.startsWith("action"))
+			return s.substring(7,s.length()-1);*/
+		return null;
+	}
+	
+	public String possession(String s)
+	{
+        Compound c = (Compound) Util.textToTerm(s);
+        if((pEngine.getPredName(s)).equals("possess"))
+        {
+            String ret = "";
+            for(int i=0;i<c.arity();i++)
+            {
+                if(i==0)
+                    ret = c.arg(1).toString();
+                else
+                    ret = ret + "," + c.arg(i+1);
+            }
+            return ret;
+        }
+		/*if(s.startsWith("possess"))
+			return s.substring(8,s.length()-1);*/
+		return null;
+	}
+	
+    public boolean stateRequest(String s)
+    {
+        QueryResult qr = pEngine.queryResult("","statePred((" + s + "))");
+        if(qr.count < 0)
+            return false;
+        else
+            return true;
+    }
+    
+    public boolean queryPred(String s)
+    {   // This is sort of a hack. We may need to modify this later.
+        if(possession(s) != null)
+            return false;
+        if(action(s) != null)
+            return false;
+        if(stateRequest(s))
+            return false;
+        else
+            return true;
+    }
+    
+	String format(String pred, String name)
+	{
+		/*if(pred.equals(""))
+			return "true";
+		// Convention is that 'sphere ID' will always be the first argument in a predicate
+		if(pred.indexOf('(') == -1)
+			return pred + "(" + name + ")";
+		return pred.substring(0,pred.indexOf('(')+1) + name + "," + pred.substring(pred.indexOf('(')+1);*/
+        if(name == null || name.equals(""))
+            return pred;
+        Compound c = (Compound) Util.textToTerm(pred);
+        if((pEngine.getPredName(pred)).equals("action"))
+        {
+            String ret = "";
+            for(int i=0;i<c.arity();i++)
+            {
+                if(i==0)
+                {
+                    String s = c.arg(1).toString();
+                    if(s.equals("permission"))
+                        ret = name;
+                }
+                else
+                {
+                    if(ret.equals(""))
+                        ret = c.arg(i+1).toString();
+                    else
+                        ret = ret + "," + c.arg(i+1);
+                }
+            }
+            if(ret.equals(""))
+                return pred;    // This should never happen
+            ret = c.name() + "(" + ret + ")";
+            return ret;
+        }
+        else
+        {
+            String ret = name;
+            for(int i=0;i<c.arity();i++)
+                ret = ret + "," + c.arg(i+1);
+            ret = c.name() + "(" + ret + ")";
+            return ret;
+        }
+	}
+	
+	String generateLocalQuery(NegotiationMessage recv, int id) 
+	{   // 'id' is the array index of the entry we are interested in within the message 'recv'
+		String query = "";
+		int num = recv.numberOfEntries();
+		String ent[] = recv.entries();
+		
+		if(recv.getSrc() != null)
+			if(recv.sidType == Constants.SPHERE)
+				query = format("sphere", recv.getSrc());
+		
+		if(recv.getType() == NegotiationMessageType.REQUEST)
+		{
+            int eid[] = recv.entryIDs();
+			if(id >= 0)
+			{
+				String op = null;
+				Object opr = recv.getOption(eid[id]);
+				if(opr.getClass() == (new String("")).getClass())
+				    op = opr.toString();
+				if(op == null || op.equals("r"))
+				{
+					String s = "";
+					if((s = action(ent[id])) != null)
+						query = query + "," + format("action(" + s + ")",recv.getSrc());
+					else if((s = possession(ent[id])) != null)
+						query = query + ",possess(" + s + "), " + format("access(" + s + ")",recv.getSrc());
+					else
+						query = query + "," + format(ent[id],recv.getSrc());
+				}
+				else if(op.equals("q"))
+                {
+					query = query + "," + ent[id];
+                    Vector qelems = pEngine.getTokens((Compound)(Util.textToTerm(ent[id])));
+                    for(int i=0;i<qelems.size();i++)
+                        query = query + "," + format("accessInfo(" + (qelems.elementAt(i)).toString() + ")",recv.getSrc());
+                }
+                Vector vp = recv.extras(eid[id]);
+                for(int i=0;i<vp.size();i++)
+                {
+                    Object oi = vp.elementAt(i);
+                    if(oi instanceof String)
+                        query = query + "," + oi.toString();
+                }
+				return query;
+			}
+			// Cycle through all requests
+			for(int i=0;i<num;i++)
+			{
+				String op = null;	// For now, assume return value is a String
+				Object opr = recv.getOption(eid[i]);
+				if(opr.getClass() == (new String("")).getClass())
+				    op = opr.toString();
+				if(op == null || op.equals("r"))
+				{
+					String s = "";
+					if((s = action(ent[i])) != null)
+						query = query + "," + format("action(" + s + ")",recv.getSrc());
+					else if((s = possession(ent[i])) != null)
+						query = query + ",possess(" + s + "), " + format("access(" + s + ")",recv.getSrc());
+					else
+						query = query + "," + format(ent[i],recv.getSrc());
+				}
+				else if(op.equals("q"))
+                {
+					query = query + "," + ent[i];
+                    Vector qelems = pEngine.getTokens((Compound)(Util.textToTerm(ent[i])));
+                    for(int j=0;j<qelems.size();j++)
+                        query = query + "," + format("accessInfo(" + (qelems.elementAt(j)).toString() + ")",recv.getSrc());
+                }
+                Vector vp = recv.extras(eid[i]);
+                for(int j=0;j<vp.size();j++)
+                {
+                    Object oi = vp.elementAt(j);
+                    if(oi instanceof String)
+                        query = query + "," + oi.toString();
+                }
+			}
+			return query;
+		}
+
+		if(recv.getType() == NegotiationMessageType.POLICY)
+		{
+			// Cycle through all policies
+			for(int i=0;i<num;i++)
+				query = query + "," + ent[i];
+			return query;
+		}
+
+		if(recv.getType() == NegotiationMessageType.OFFER)
+		{
+			return query;
+		}
+
+		if(recv.getType() == NegotiationMessageType.TERMINATE)
+		{
+			return query;
+		}
+		
+		return null;
+	}
+
+	private String convertToRequest(String s)
+	{   // Note: (If we change this code) 's' will be a clause followed by other clauses separated by a Constants.DELIM
+        /* Only the first token is the request string, and that may contain more than one argument
+         * If the request is for a possession or action, typically the first argument of 's' will be
+         * a variable representing a sphere name, intended to map to the negotiator, which will be followed
+         * by one or more variables representing the actual requests.
+         */
+	    /*String pre,post;
+	    pre = s.substring(0,s.indexOf('(') + 1);
+	    post = s.substring(s.indexOf(',',s.indexOf('(')) + 1);
+	    return pre + post;*/
+        StringTokenizer st = new StringTokenizer(s,Constants.DELIM);
+        String main = st.nextToken();
+        String rest = "";
+        while(st.hasMoreTokens())
+            rest = rest + Constants.DELIM + st.nextToken();
+        String cmain = pEngine.getPredName(main);
+        // Get the equivalent request string if different from 'cmain'
+        // No reason why there shouldn't be exactly one solution
+        QueryResult qr = pEngine.queryResult("","stateToRequest((" + cmain + "),Req)");
+        if(qr.count > 0)
+            cmain = qr.result[0].get("Req").toString();
+        Compound c = (Compound) Util.textToTerm(main);
+        String args = "";
+        for(int i=1;i<c.arity();i++)
+        {
+            if(i==1)
+                args = c.arg(2).toString();
+            else
+                args = args + "," + c.arg(i+1);
+        }
+        if(!args.equals(""))
+            cmain = cmain + "(" + args + ")";
+        return cmain + rest;
+	}
+	
+	private boolean privacyReq()	// For now, just a hack and a placeholder for real logic
+	{
+		return true;
+	}
+	
+	private boolean preferable(Vector v1, Vector v2)
+	{
+		if(v1.size() == 0)
+			return false;
+		if(v2.size() == 0)
+			return true;
+		return false;
+	}
+	
+	/* This function takes a policy that must be satisfied,
+	 * and generates a set of requests that can be communicated to
+	 * the negotiating entity in a NegotiationMessage.
+	 */
+	public Vector generateRequests(String pol, Hashtable unif, QueryResult support, String destID, int ref)
+	{
+		Vector reqList,res,newres;
+		res = new Vector(0,1);
+		newres = new Vector(0,1);
+        reqList = new Vector(0,1);
+		/* Get the valid options. Then check which of them are public items
+		 * that can be globally understood; select a set of items that are 
+		 * functionally complete in terms of satisfying the request. 
+		 */
+        int iterations = support.count;
+        if(iterations <= 0)
+            iterations = 1;
+        //System.out.println("GEN REQ: " + iterations + " ; " + support + " ; " + pol);
+        for(int supb=0;supb<iterations;supb++)
+        {
+            String unipol = pol;
+            if(support.count > 0)
+            {
+                unipol = pEngine.unify(pol,support.result[supb],null);
+                Vector tempbind = new Vector(0,1);
+                Enumeration tempe = unif.keys();
+                while(tempe.hasMoreElements())
+                    tempbind.addElement(tempe.nextElement());
+                unipol = pEngine.replaceVars(unipol,pEngine.tempQueryResult.result[0],tempbind);
+            }
+            //System.out.println("COUNTER-REQ for: " + supb + " ; " + unipol);
+    		//reqList = pEngine.getValidOptionsRecursively(localPolicy,pol,unif,null,null,null);
+            reqList.addAll(pEngine.getValidOptionsRecursively(localPolicy,unipol,unif,null,null,null,null));
+        }
+        reqList = pEngine.minimize(reqList);
+        int marker = 0;
+		for(int j=0;j<reqList.size();j++)
+		{
+			Vector arg = (Vector)(reqList.elementAt(j));
+			for(int k=0;k<arg.size();k++)
+			{
+				String s = (arg.elementAt(k)).toString();
+                String st = (new StringTokenizer(s,Constants.DELIM)).nextToken();
+                //boolean rtest = pEngine.requestable(s,destID);
+				boolean rtest = pEngine.requestable(st,destID);
+				if(rtest)
+				{	// Maybe there are some requests that don't invove IDs;
+				    // If we discover such later on, add code to handle them.
+				    String fs = convertToRequest(s);
+					newres.addElement(fs);
+				}
+			}
+			if(preferable(newres,res))
+            {
+				res = (Vector)(newres.clone());
+                marker = j;
+            }
+		}
+        if(reqList.size() > 0)
+        {
+            Vector vv = (Vector)(reqList.clone());
+            vv.removeElementAt(marker);
+            for(int i=0;i<vv.size();i++)
+            {
+                Vector arg = (Vector) vv.elementAt(i);
+                for(int j=0;j<arg.size();j++)
+                {
+                    String s = (String) (arg.elementAt(j));
+                    String vvs = convertToRequest(s);
+                    arg.setElementAt(vvs,j);
+                }
+                vv.setElementAt(arg,i);
+            }
+            if(vv.size() > 0)
+                alternatives.put(Integer.toString(ref),vv);
+        }
+        return res;
+	}
+    
+	
+	/* This function takes a set of policies that are unsatisfied,
+	 * and generates policy rules that could be communicated to the
+	 * negotiating entity.
+	 */
+	public Vector generatePolicies(String stmt, Hashtable unif, QueryResult support, String destID, int ref)
+	{
+        Vector polList = null;
+        int iterations = support.count;
+        if(iterations <= 0)
+            iterations = 1;
+        for(int supb=0;supb<iterations;supb++)
+        {
+            String unipol = stmt;
+            if(support.count > 0)
+            {
+                unipol = pEngine.unify(stmt,support.result[supb],null);
+                Vector tempbind = new Vector(0,1);
+                Enumeration tempe = unif.keys();
+                while(tempe.hasMoreElements())
+                    tempbind.addElement(tempe.nextElement());
+                unipol = pEngine.replaceVars(unipol,pEngine.tempQueryResult.result[0],tempbind);
+            }
+            polList.addAll(pEngine.getRelevantPoliciesRecursively(localPolicy,unipol,unif,null,null,null,null));
+        }
+        polList = pEngine.minimize(polList);
+		return null;
+	}
+	
+	/* This function takes a set of alternative offers if requests
+	 * cannot be completely satisfied; input to the function is a
+	 * set of requests unsatisfied and the policies that prevent them
+	 * from being satisfied.
+	 */
+	public Vector generateOffers()
+	{
+		return null;
+	}
+	
+	public String makeQuery(String sr)
+	{
+		String s = "";
+		if((s = action(sr)) != null)
+			return format("action(" + s + ")",Constants.SPHEREVAR);
+		else if((s = possession(sr)) != null)
+			return format("access(" + s + ")",Constants.SPHEREVAR);
+		else
+			return format(sr,Constants.SPHEREVAR);
+	}
+	
+	NegotiationMessage clearOffersToMessage(NegotiationMessage reply)
+	{  // Assume 'reply' is of type OFFER
+		Enumeration keys = requestsRecv.keys();
+		Vector markedForRemoval = new Vector(0,1);
+		for(int i=0;i<requestsRecv.size();i++)
+		{
+			String ind = (keys.nextElement()).toString();
+		    int index = java.lang.Integer.parseInt(ind);
+		    String offer = getStoredRequest(index,RECV);
+            StringTokenizer offst = new StringTokenizer(offer,Constants.DELIM);
+            String off = offst.nextToken();
+			Object st = getReqStatus(java.lang.Integer.parseInt(ind),RECV);
+			if(st.getClass() == (new String("")).getClass())
+			{
+                String sts = st.toString();
+				if(!(sts.equals("")))
+				{
+					reply.addEntry(sts,index);
+					markedForRemoval.add(ind);
+                    if(sts.equals("true"))
+                    {
+                        checkMemberRequest(off);
+                        while(offst.hasMoreTokens())
+                        {
+                            String ofex = offst.nextToken();
+                            reply = handleExtra(reply,index,ofex);
+                        }
+                    }
+                    if(sts.equals("false"))
+                    {
+                        String mesg = setExplanatoryMessage(index);
+                        if(!mesg.equals(""))
+                            reply.attachExtra(index,mesg);
+                    }
+				}
+			}
+			else
+		    {
+		        reply.addEntry("",index);
+		        reply.setOption(st,index);
+				markedForRemoval.add(ind);
+                // No need to unify the request (plus extras) strings with the binding (from hashtable 'st'),
+                // because we do that while processing the offer
+                while(offst.hasMoreTokens())
+                {
+                    String ofex = offst.nextToken();
+                    if(st instanceof Hashtable[])
+                    {
+                        Hashtable[] hst = (Hashtable[])st;
+                        if(hst.length > 0)
+                            reply = handleExtra(reply,index,pEngine.unify(ofex,hst[0],null));
+                    }
+                    else
+                        reply = handleExtra(reply,index,ofex);
+                }
+		    }
+		}
+		for(int i=0;i<markedForRemoval.size();i++)
+		{
+			requestsRecv.remove(markedForRemoval.elementAt(i));
+			reqRecvStatus.remove(markedForRemoval.elementAt(i));
+		}
+		return reply;
+	}
+	
+	private void checkMemberRequest(String reqName)
+    {
+        // REMEMBER: 'reqName' might have support strings following it separated by colons.
+        if((reqName.trim()).startsWith("member"))
+            success = true;
+    }
+    
+    private String setExplanatoryMessage(int reqID)
+    {
+        Object mlist = reqDeclineMesg.get(java.lang.Integer.toString(reqID));
+        Vector vlist = new Vector(0,1);
+        if(mlist != null)
+            vlist = (Vector) mlist;
+        String mesg = "";
+        for(int i=0;i<vlist.size();i++)
+        {
+            if(i==0)
+                mesg = vlist.elementAt(i).toString();
+            else
+                mesg = mesg + " AND " + vlist.elementAt(i).toString();
+        }
+        reqDeclineMesg.remove(java.lang.Integer.toString(reqID));
+        if(mesg.equals(""))
+            return "";
+        else
+            return new String(mesg);
+    }
+
+    public NegotiationMessage serviceRequest(NegotiationMessage req)
+	{
+		NegotiationMessage reply = createMessage(NegotiationMessageType.OFFER);
+
+		String query;
+        QueryResult res;
+        //query = generateLocalQuery(req,-1);
+		//res = pEngine.queryResult("",query);
+        int[] ids = req.entryIDs();
+		//if(res.count == -1)
+		//{
+			String rqent[] = req.entries();
+			for(int i=0;i<req.numberOfEntries();i++)
+			{
+                // Parse 'extra'; check for strings and append them with colon delimiters
+                Vector rex = req.extras(ids[i]);
+                String rq = rqent[i];
+                for(int j=0;j<rex.size();j++)
+                {
+                    Object re = rex.elementAt(j);
+                    if(re instanceof String)
+                        rq = rq + Constants.DELIM + re.toString();
+                }
+				queueRequest(rq,ids[i],-1,RECV);
+				setReqStatus(ids[i],"",RECV);
+			}
+			Hashtable ht = new Hashtable();
+			//ht.put(Constants.SPHEREVAR, req.getSrc());
+            ht.put(Constants.SPHEREVAR, reply.getDst());
+			for(int i=0;i<req.numberOfEntries();i++)
+			{
+				query = generateLocalQuery(req,i);
+				res = pEngine.queryResult("",query);
+                //System.out.println("Controller: Service request query=" + query + " ; " + res.count);
+				if(res.count == -1)
+				{
+				    if(((String)req.getOption(ids[i])).equals("q"))
+						setReqStatus(ids[i],"false",RECV);
+				    else
+				    {
+						/* Some possibilities; make alternative offer, or
+						 * send what policy caused conflict (reason why request wasn't satisfied), or
+						 * send a request for something that will satisfy the policy, or
+						 * say cannot satisfy.
+						 *   OR
+						 * Offer only when it can completely be satisfied or there is alternative
+						 * else propose counter request or inform about policy, depending on privacy requirements
+						 */
+						String reqStr = makeQuery(rqent[i]);
+						Vector st = new Vector(0,1);
+                        
+                        /* First check if we know enough about this request and can satisfy it before trying to satisfy it.
+                         * Use extras from the received message to make this judgement.
+                         */
+                        Vector rex = req.extras(ids[i]);
+                        String support = "";
+                        for(int j=0;j<rex.size();j++)
+                        {
+                            Object re = rex.elementAt(j);
+                            if(re instanceof String)
+                            {
+                                if(support.equals(""))
+                                    support = re.toString();
+                                else
+                                    support = support + "," + re.toString();
+                            }
+                            if(re instanceof Vector)
+                            {
+                                String desc = ((Vector) re).elementAt(0).toString();
+                                Object obj = ((Vector) re).elementAt(1);
+                                if(!checkSupportObject(desc,obj))
+                                {
+                                    setReqStatus(ids[i],"false",RECV);
+                                    appendMessage(ids[i],"It cannot satisfy " + desc,RECV);
+                                    continue;
+                                }
+                            }
+                        }
+                        QueryResult supq = pEngine.queryResult("",support);
+                        if(supq.count < 0)
+                        {
+                            setReqStatus(ids[i],"false",RECV);
+                            appendMessage(ids[i],"It cannot satisfy " + support,RECV);
+                            continue;
+                        }
+                        
+						if(!privacyReq())
+						{	// Send policy
+							reply.setType(NegotiationMessageType.POLICY);
+							st = pEngine.computePolicies(localPolicy, reqStr);
+							// Convert 'st' to something ready to put in message and send
+						}
+						else
+						{	// Send counter request
+							reply.setType(NegotiationMessageType.REQUEST);
+							String pre = "";
+							if((pre = possession(rqent[i])) != null)
+							{
+								String poss = "possess("+pre+")";
+                                if(!support.equals(""))
+                                    poss = poss + "," + support;
+								QueryResult preq = pEngine.queryResult("",poss);
+								if(preq.count < 0)
+                                {
+									setReqStatus(ids[i],"false",RECV);
+                                    //appendMessage(ids[i],"It cannot satisfy " + getStoredRequest(ids[i],RECV),RECV);
+                                }
+                                //else if(preq.count == 0)
+								else
+									st = generateRequests(reqStr, ht, supq, reply.getDst(), ids[i]);
+									//st = pEngine.unsatisfiedPolicies(localPolicy, reqStr, ht);
+							}
+							else
+								st = generateRequests(reqStr, ht, supq, reply.getDst(), ids[i]);
+						}
+						if(st.size() == 0)
+						{
+							setReqStatus(ids[i],"false",RECV);
+                            appendMessage(ids[i],"It cannot satisfy " + getStoredRequest(ids[i],RECV),RECV);
+							continue;
+						}
+						for(int j=0;j<st.size();j++)
+						{
+                            // Extract support string and put it as extra; change rmade to be the first token
+							String rmade = (st.elementAt(j)).toString();
+                            StringTokenizer rst = new StringTokenizer(rmade,Constants.DELIM);
+                            String reqmade = rst.nextToken();
+							int rnum = uniqueReqID(reqmade);
+							reply.addEntry(reqmade, rnum);
+                            if(queryPred(reqmade))
+                                reply.setOption("q", rnum);
+                            else
+                                reply.setOption("r", rnum);
+                            while(rst.hasMoreTokens())
+                                reply.attachExtra(rnum, rst.nextToken());
+							queueRequest(rmade,rnum,ids[i],MADE);
+							setReqStatus(rnum,"",MADE);
+						}
+					}
+				}
+				// Can always queue these up since there is going to be at least one unsatisfiable request
+                if(res.count == 0)
+					setReqStatus(ids[i],"true",RECV);
+				if(res.count > 0)
+					setReqStatus(ids[i],res.result,RECV);
+			}
+			if(reply.numberOfEntries() == 0)
+			{
+				reply.setType(NegotiationMessageType.OFFER);
+				reply = clearOffersToMessage(reply);
+			}
+			return reply;
+		//}
+		// Effectively else condition below, since there is a 'return' at the end of the 'if' above.
+		/*if(res.count >= 0)
+		{
+            System.out.println("REQUEST RECV: " + query + res);
+			for(int i=0;i<req.numberOfEntries();i++)
+			{
+				if(req.getOption(ids[i]) == null || (req.getOption(ids[i])).equals("r"))
+                {
+					reply.addEntry("true", ids[i]);
+                    checkMemberRequest((req.entries())[i]);
+                    Vector v = req.extras(ids[i]);
+                    for(int j=0;j<v.size();j++)
+                    {
+                        Object o = v.elementAt(j);
+                        if(o instanceof String)
+                        {
+                            String s = o.toString();
+                            reply = handleExtra(reply,ids[i],s);
+                        }
+                    }
+                }
+				else if(((String)(req.getOption(ids[i]))).equals("q"))
+				{
+					QueryResult qr = pEngine.queryResult("",(req.entries())[i]);
+					// Instead of the following line, unify the result with the query and add as offer
+					reply.addEntry("",ids[i]);
+					reply.setOption(qr.result,ids[i]);
+				}
+				else
+					reply.addEntry("",ids[i]);
+			}
+			reply = clearOffersToMessage(reply);
+		}
+		return reply;*/
+	}
+
+    public NegotiationMessage handleExtra(NegotiationMessage nm, int id, String ext)
+    {
+        String pred = pEngine.getPredName(ext);
+        if(pred.equals("certificate"))
+        {
+            Certificate c = Helper.getCert(pEngine.getArgument(ext,1));
+
+            // Just select one option because we are sending only one object
+            // If the name means anything, the Helper method should appropriately deal with it
+            Object opt = nm.getOption(id);
+            if(opt instanceof Hashtable[])
+            {
+                Hashtable hopt[] = new Hashtable[1];
+                hopt[0] = (Hashtable)(((Hashtable[])opt)[0]).clone();
+                nm.setOption(hopt,id);
+            }
+            nm = Helper.attachCertToMessage(nm,id,c);
+        }
+        else if(pred.equals("locationVoucher"))
+        {
+            // Just select one option because we are sending only one object
+            // If the name means anything, the Helper method should appropriately deal with it
+            Object opt = nm.getOption(id);
+            if(opt instanceof Hashtable[])
+            {
+                Hashtable hopt[] = new Hashtable[1];
+                hopt[0] = (Hashtable)(((Hashtable[])opt)[0]).clone();
+                nm.setOption(hopt,id);
+            }
+            
+            Term tv = Util.textToTerm(ext);
+            /* Either generate voucher, or see if my store has existing voucher (based on name).
+             * If I already have a name (a Prolog constant), then policy has already figured out that I have a voucher
+             * of that name which corresponds to the voucher name, vouchee name, and duration.
+             * Arity=1: Only <name> of the voucher (request for creation)
+             * Arity=2: <name> <voucher-name> || <name> <duration> (request for creation) || <name> <vouchee-name>
+             * Arity=3: <name> <voucher-name> <duration> || <name> <voucher-name> <vouchee-name> || <name> <vouchee-name>
+             *          <duration>
+             * Arity=4: <name> <voucher-name> <vouchee-name> <duration>
+             */
+            if(tv.arity() == 1)
+            {   // <name>
+                QueryResult qr = pEngine.queryResult("","localSphereID(S)");
+                String src = (qr.result[0].get("S")).toString();
+                qr = pEngine.queryResult("","location(L)");
+                String loc = "";
+                if(qr.count < 0)
+                    loc = "unknown";
+                else
+                    loc = (qr.result[0].get("L")).toString();
+
+                long time = -1;
+                QueryResult qdur = pEngine.queryResult("","locationVoucherDuration(LV)");
+                if(qdur.count > 0)
+                    time = Long.parseLong(qdur.result[0].get("LV").toString());
+                nm = Helper.attachVoucher(nm,id,src,nm.getDst(),loc,VoucherOptions.LOCATION,time);
+            }
+            if(tv.arity() == 2)
+            {
+                String vname = pEngine.getArgument(ext,1);
+                String arg2 = pEngine.getArgument(ext,2);
+                long larg2 = 0;
+                try{
+                    larg2 = Long.parseLong(arg2);
+                } catch(NumberFormatException nfe) {larg2 = -1;}
+                if(larg2 >= 0)
+                {   // <name> <duration>
+                    QueryResult qr = pEngine.queryResult("","localSphereID(S)");
+                    String src = (qr.result[0].get("S")).toString();
+                    qr = pEngine.queryResult("","location(L)");
+                    String loc = "";
+                    if(qr.count < 0)
+                        loc = "unknown";
+                    else
+                        loc = (qr.result[0].get("L")).toString();
+
+                    nm = Helper.attachVoucher(nm,id,src,nm.getDst(),loc,VoucherOptions.LOCATION,larg2);
+                }
+                else
+                {   // <name> <voucher-name> || <name> <vouchee-name> (<name> determined by PolicyEngine query)
+                    Voucher v = VoucherManager.retreiveVoucher(vname);
+                    if(v != null)
+                    {
+                        LocationVoucher lv = (LocationVoucher) v;
+                        nm.attachExtra(id,lv.getData());
+                    }
+                    else
+                    {
+                        nm.setOption("",id);
+                        nm.setEntry("false",id);
+                        nm.attachExtra(id,"It cannot send valid " + pred);
+                    }
+                }
+            }
+            if(tv.arity() == 3 || tv.arity() == 4)
+            {   // 3:<name> <voucher-name> <duration> || <name> <voucher-name> <vouchee-name> || <name> <vouchee-name> <duration>
+                // 4:<name> <voucher-name> <vouchee-name> <duration>
+                // (<name> determined by PolicyEngine query)
+                String vname = pEngine.getArgument(ext,1);
+                Voucher v = VoucherManager.retreiveVoucher(vname);
+                if(v != null)
+                {
+                    LocationVoucher lv = (LocationVoucher) v;
+                    nm.attachExtra(id,lv.getData());
+                }
+                else
+                {
+                    nm.setOption("",id);
+                    nm.setEntry("false",id);
+                    nm.attachExtra(id,"It cannot send valid " + pred);
+                }
+            }
+        }
+        else if(pred.equals("socialVoucher"))
+        {
+            // Just select one option because we are sending only one object
+            // If the name means anything, the Helper method should appropriately deal with it
+            Object opt = nm.getOption(id);
+            if(opt instanceof Hashtable[])
+            {
+                Hashtable hopt[] = new Hashtable[1];
+                hopt[0] = (Hashtable)(((Hashtable[])opt)[0]).clone();
+                nm.setOption(hopt,id);
+            }
+            Term tv = Util.textToTerm(ext);
+            if(tv.arity() == 2)
+            {   // <name> <group-name>
+                QueryResult qr = pEngine.queryResult("","localSphereID(S)");
+                String src = (qr.result[0].get("S")).toString();
+                String gname = pEngine.getArgument(ext,2);
+                long time = -1;
+                QueryResult qdur = pEngine.queryResult("","socialVoucherDuration(SV)");
+                if(qdur.count > 0)
+                    time = Long.parseLong(qdur.result[0].get("SV").toString());
+                nm = Helper.attachVoucher(nm,id,src,nm.getDst(),gname,VoucherOptions.SOCIAL,time);
+            }
+            if(tv.arity() == 3)
+            {
+                String vname = pEngine.getArgument(ext,1);
+                String gname = pEngine.getArgument(ext,2);
+                String arg2 = pEngine.getArgument(ext,3);
+                long larg2 = 0;
+                try{
+                    larg2 = Long.parseLong(arg2);
+                } catch(NumberFormatException nfe) {larg2 = -1;}
+                if(larg2 >= 0)
+                {   // <name> <group-name> <duration>
+                    QueryResult qr = pEngine.queryResult("","localSphereID(S)");
+                    String src = (qr.result[0].get("S")).toString();
+                    nm = Helper.attachVoucher(nm,id,src,nm.getDst(),gname,VoucherOptions.SOCIAL,larg2);
+                }
+                else
+                {   // <name> <group-name <voucher-name> || <name> <group-name> <vouchee-name>
+                    // (<name> determined by PolicyEngine query)
+                    Voucher v = VoucherManager.retreiveVoucher(vname);
+                    if(v != null)
+                    {
+                        SocialVoucher sv = (SocialVoucher) v;
+                        nm.attachExtra(id,sv.getData());
+                    }
+                    else
+                    {
+                        nm.setOption("",id);
+                        nm.setEntry("false",id);
+                        nm.attachExtra(id,"It cannot send valid " + pred);
+                    }
+                }
+            }
+            if(tv.arity() == 4 || tv.arity() == 5)
+            {   // 4: <name> <group-name> <voucher-name> <duration> || <name> <group-name> <voucher-name> <vouchee-name> ||
+                //    <name> <group-name> <vouchee-name> <duration>
+                // 5:<name> <group-name> <voucher-name> <vouchee-name> <duration>
+                // (<name> determined by PolicyEngine query)
+                String vname = pEngine.getArgument(ext,1);
+                Voucher v = VoucherManager.retreiveVoucher(vname);
+                if(v != null)
+                {
+                    SocialVoucher sv = (SocialVoucher) v;
+                    nm.attachExtra(id,sv.getData());
+                }
+                else
+                {
+                    nm.setOption("",id);
+                    nm.setEntry("false",id);
+                    nm.attachExtra(id,"It cannot send valid " + pred);
+                }
+            }
+        }
+        return nm;
+    }
+    	
+    // Update status of requests received only with "true" or variable bindings. Any rejects ("false") will be declared in
+    // the 'processOffer' method.
+	void updateReqsRecv()
+	{
+		/* Maybe we need to associate request made with a request received
+		 * so that we can make quick decisions rather than run elaborate queries again.
+		 * First try the elaborate option and see if it works for all cases.
+	     * Maybe we'll have to use the associative option because we can't assert
+	     * negative facts in Prolog.
+	     * For now, we're just updating the database (done by the calling function)
+         * and running the query again to test.
+	     */
+		NegotiationMessage stub = createMessageReverse(NegotiationMessageType.REQUEST);
+	    QueryResult qr;
+		Enumeration keys = requestsRecv.keys();
+		for(int i=0;i<requestsRecv.size();i++)
+		{
+			String ind = (keys.nextElement()).toString();
+		    int index = java.lang.Integer.parseInt(ind);
+		    String req = getStoredRequest(index,RECV);
+			Object st = getReqStatus(java.lang.Integer.parseInt(ind),RECV);
+			if(st.getClass() == (new String("")).getClass() && st.equals(""))
+			{
+			    stub.flush();
+                StringTokenizer rst = new StringTokenizer(req,Constants.DELIM);
+                String reqrecv = rst.nextToken();
+                stub.addEntry(reqrecv,index);
+                if(queryPred(reqrecv))
+                    stub.setOption("q", index);
+                else
+                    stub.setOption("r",index);
+                while(rst.hasMoreTokens())
+                    stub.attachExtra(index, rst.nextToken());
+			    String query = generateLocalQuery(stub,0);
+			    qr = pEngine.queryResult("",query);
+                //System.out.println("UPDATE REQRECV: " + query + " ; " + qr);
+                
+                /* POINT to think about:
+                 * What happens if state changes by the time I receive a positive offer to my counter-request,
+                 * so that the request made by the negotiator cannot be satisfied now even though he satisfied
+                 * my request. i.e. if the reply was 'true', theoretically my query here should also yield true
+                 * unless the state of my database has changed in the meantine.
+                 * FOR now, let us consider that the state of the database does not change during a negotiation
+                 * protocol due to extraneous factors apart from a negotiation message.
+                 * If it does change, we need to re-evaluate the previous request to see if anything else can be
+                 * done, else declare 'false'.
+                 */
+			    if(qr.count == 0)
+					setReqStatus(index,"true",RECV);
+			    if(qr.count > 0)
+					setReqStatus(index,qr.result,RECV);
+			}
+		}
+		return;
+	}
+
+    public NegotiationMessage processOffer(NegotiationMessage off)
+	{
+		/* First process to see which requests for which offers have been received.
+		 * Then remove those requests and try to satisfy the remaining requests received,
+		 * or send a terminate message.
+		 */
+		String offEnt[] = off.entries();
+		int offID[] = off.entryIDs();
+        Vector satisfiedReqRecv = new Vector(0,1);
+		for(int i=0;i<off.numberOfEntries();i++)
+		{
+			int id = offID[i];
+			String offer = offEnt[i];
+            String stelem = getStoredRequest(id,MADE);
+            if(stelem == null)
+            {
+                // A gratuitous offer
+                continue;
+            }
+			String requested = new String(stelem);
+            StringTokenizer reqst = new StringTokenizer(requested,Constants.DELIM);
+            String request = reqst.nextToken();
+            Vector offext = off.extras(id);
+            Vector rex = new Vector(0,1);
+            while(reqst.hasMoreTokens())
+            {
+                String roff = reqst.nextToken();
+                rex.addElement(roff);
+            }
+
+            String reqm = (String) requestsMade.remove(java.lang.Integer.toString(id));
+            StringTokenizer reqmST = new StringTokenizer(reqm,Constants.DELIM);
+            String reqSt = "(" + reqmST.nextToken();
+            while(reqmST.hasMoreTokens())
+                reqSt = reqSt + "," + reqmST.nextToken();
+            reqSt = reqSt + ")";
+
+            /* For each request support predicate, check if a satisfying proof exists in 'offext'.
+             * It is not necessary that every request support predicate must have a corresponding
+             * proof object in the offer; some might just be predicates meant to interpret or provide
+             * proper context to the things that are being negotiated. In the latter cases, 'checkProof'
+             * should return 'true'.
+             */
+            boolean supportFlag = true;
+            for(int j=0;j<rex.size();j++)
+            {
+                if(!checkProof(rex.elementAt(j).toString(),offext,off.getOption(id)))
+                {
+                    supportFlag = false;
+                    break;
+                }
+            }
+            if(!supportFlag)
+                offer = "false";
+            
+			if(offer.equals("true"))
+			{
+				// Extract info from packet, and proof of compliance.
+				String statement = "";
+				if((statement = action(request)) != null)
+				{
+					//statement = "permitted(" + off.getSrc() + ",action(" + statement + "))";
+                    Compound c = (Compound) Util.textToTerm("action(" + statement + ")");
+                    if(c.arity() > 0)
+                    {
+                        String mode = c.arg(1).toString();
+                        if(mode.equals("order"))
+                        {
+                            statement = "action(" + off.getSrc() + "," + statement + ")";
+                            pEngine.addStatement(statement);
+                        }
+                        if(mode.equals("permission"))
+                        {
+                            statement = "permitted(" + off.getSrc() + ",action(" + statement + "))";
+                            pEngine.addStatement(statement);
+                        }
+                    }
+                    //statement = format("action(" + statement + ")", off.getSrc());
+					//pEngine.addStatement(statement);
+				}
+				else if((statement = possession(request)) != null)
+				{
+					pEngine.addStatement("possess(" + off.getSrc() + "," + statement + ")");
+					pEngine.addStatement("permitted(" + off.getSrc() + "," + statement + ")");
+                    //pEngine.addStatement("possess(" + statement + ")");
+				}
+				else
+				{
+					statement = "permitted(" + off.getSrc() + "," + request + ")";
+					pEngine.addStatement(statement);
+				}
+                pEngine.removeStatement("request((" + reqSt + "),r)");
+                pEngine.removeStatement("request((" + reqSt + "),q)");
+			}
+			else if(offer.equals("false"))
+			{
+				// Consider an alternate request and replace entry.
+			    int assoc = java.lang.Integer.parseInt((assocMadeRecv.get(java.lang.Integer.toString(id))).toString());
+			    if(assoc != -1)      // Not a reference to initial requests made
+                {
+                    Vector altReq = nextAlternativeRequests(assoc);
+                    if(altReq == null)
+                    {
+                        setReqStatus(assoc,"false",RECV);
+                        appendMessage(assoc,"I cannot satisfy " + reqm,RECV);
+                    }
+                    else
+                    {
+                        // Form a REQUEST message and return it.
+                        NegotiationMessage mreq = createMessage(NegotiationMessageType.REQUEST);
+                        for(int j=0;j<altReq.size();j++)
+                        {
+                            // Extract support string and put it as extra; change rmade to be the first token
+                            String rmade = (altReq.elementAt(j)).toString();
+                            StringTokenizer rst = new StringTokenizer(rmade,Constants.DELIM);
+                            String reqmade = rst.nextToken();
+                            int rnum = uniqueReqID(reqmade);
+                            mreq.addEntry(reqmade, rnum);
+                            if(queryPred(reqmade))
+                                mreq.setOption("q", rnum);
+                            else
+                                mreq.setOption("r", rnum);
+                            while(rst.hasMoreTokens())
+                                mreq.attachExtra(rnum, rst.nextToken());
+                            queueRequest(rmade,rnum,assoc,MADE);
+                            setReqStatus(rnum,"",MADE);
+                        }
+                        return mreq;
+                    }
+                }
+                if(reqm.equals("member"))
+                {
+                    Vector ext = (Vector) off.extras(id);
+                    if(!ext.isEmpty())
+                        failureMessage = ext.elementAt(0).toString();
+                }
+			}
+			else
+			{
+			    Object op = off.getOption(id);
+			    Hashtable dummy[] = new Hashtable[1];
+			    if(op.getClass() == dummy.getClass())
+			    {
+			        // Add query results to database. For now, just add one statement for each query result.
+                    Hashtable qres[] = (Hashtable[])op;
+                    String unist;
+                    for(int ri=0;ri<qres.length;ri++)
+                    {
+                        unist = pEngine.unify(request,qres[ri],null);
+                        Vector univec = pEngine.getTokens((Compound)Util.textToTerm(unist));
+                        for(int rj=0;rj<univec.size();rj++)
+                        {
+                            String stmt = (univec.elementAt(rj)).toString();
+                            pEngine.addStatement(format(stmt,off.getSrc()));
+                            String statement = null;
+                            if((statement = action(stmt)) != null)
+                            {
+                                statement = "permitted(" + off.getSrc() + ",action(" + statement + "))";
+                                pEngine.addStatement(statement);
+                            }
+                            else if((statement = possession(stmt)) != null)
+                            {
+                                pEngine.addStatement("possess(" + off.getSrc() + "," + statement + ")");
+                                pEngine.addStatement("permitted(" + off.getSrc() + "," + statement + ")");
+                                //pEngine.addStatement("possess(" + statement + ")");
+                            }
+                        }
+                        /*for(int rsup=0;rsup<rex.size();rsup++)
+                        {
+                            String supStr = (String) rex.elementAt(rsup);
+                            String unSupStr = pEngine.unify(supStr,qres[ri],null);
+                            pEngine.addStatement(unSupStr);
+                            addToStore(unSupStr,offext);
+                        }*/
+                    }
+                    pEngine.removeStatement("request((" + reqSt + "),r)");
+                    pEngine.removeStatement("request((" + reqSt + "),q)");
+			    }
+			    else if(op.getClass() == (new String()).getClass())
+			    {
+					// Check if the returned offer is 'ok' compared to the request made,
+					// and either accept it or send some other offer that can satisfy the request.
+			    }
+			}
+            satisfiedReqRecv.addElement(assocMadeRecv.remove(java.lang.Integer.toString(id)));
+		}
+		
+        /* At this point, there can't be pending requests MADE if there are no pending requests RECEIVED
+         * because while servicing requests, we send a counter-request for every unsatisfied request RECEIVED
+         * until we are able to make an offer one way or another. Therefore, at this point in the code,
+         * the other side must have already sent me offers for my requests MADE, if I don't have pending RECEIVED.
+         */
+	    if(requestsRecv.size() == 0)
+			return createMessage(NegotiationMessageType.TERMINATE);
+		
+	    // We still have requests to satisfy. Clear backlog and send offer as reply.
+        
+		NegotiationMessage moff = createMessage(NegotiationMessageType.OFFER);
+		updateReqsRecv();
+        for(int i=0;i<satisfiedReqRecv.size();i++)
+        {
+            Object srrStatus = getReqStatus(java.lang.Integer.parseInt(satisfiedReqRecv.elementAt(i).toString()),RECV);
+            if(srrStatus.equals(""))
+                setReqStatus(java.lang.Integer.parseInt(satisfiedReqRecv.elementAt(i).toString()),"false",RECV);
+        }
+        moff = clearOffersToMessage(moff);
+        if(moff.numberOfEntries() == 0)
+        {
+            // Check if we have any alternative requests pending. If we do, send them,
+            // otherwise set status of all received requests to false and send a negative offer message.
+            NegotiationMessage mreq = createMessage(NegotiationMessageType.REQUEST);
+            Enumeration rmid = requestsMade.keys();
+            while(rmid.hasMoreElements())
+            {
+                Object nid = rmid.nextElement();
+                String reqm = (String) requestsMade.get(nid);
+                int assoc = java.lang.Integer.parseInt((assocMadeRecv.get(nid)).toString());
+                if(assoc != -1)      // Not a reference to initial requests made
+                {
+                    requestsMade.remove(nid);
+                    Vector altReq = nextAlternativeRequests(assoc);
+                    if(altReq == null)
+                    {
+                        setReqStatus(assoc,"false",RECV);
+                        appendMessage(assoc,"I cannot satisfy " + reqm,RECV);
+                    }
+                    else
+                    {
+                        for(int j=0;j<altReq.size();j++)
+                        {
+                            // Extract support string and put it as extra; change rmade to be the first token
+                            String rmade = (altReq.elementAt(j)).toString();
+                            StringTokenizer rst = new StringTokenizer(rmade,Constants.DELIM);
+                            String reqmade = rst.nextToken();
+                            int rnum = uniqueReqID(reqmade);
+                            mreq.addEntry(reqmade, rnum);
+                            if(queryPred(reqmade))
+                                mreq.setOption("q", rnum);
+                            else
+                                mreq.setOption("r", rnum);
+                            while(rst.hasMoreTokens())
+                                mreq.attachExtra(rnum, rst.nextToken());
+                            queueRequest(rmade,rnum,assoc,MADE);
+                            setReqStatus(rnum,"",MADE);
+                        }
+                    }
+                }
+                if(reqm.equals("member"))
+                {
+                    Vector ext = (Vector) off.extras(Integer.parseInt(nid.toString()));
+                    if(!ext.isEmpty())
+                        failureMessage = ext.elementAt(0).toString();
+                }
+            }
+            if(mreq.numberOfEntries() > 0)
+                return mreq;
+            else
+            {
+                moff = clearOffersToMessage(moff);
+                if(moff.numberOfEntries() == 0)
+                {
+                    Enumeration rrid = requestsRecv.keys();
+                    while(rrid.hasMoreElements())
+                        setReqStatus(Integer.parseInt(rrid.nextElement().toString()),"false",RECV);
+                    moff = clearOffersToMessage(moff);
+                    if(moff.numberOfEntries() == 0)
+                        return createMessage(NegotiationMessageType.TERMINATE);
+                }
+            }
+        }
+        return moff;
+	}
+	
+    // For request support predicate, check if a satisfying Object exists in 'plist'
+	private boolean checkProof(String req, Vector plist, Object recvOpt)
+    {
+        String pred = pEngine.getPredName(req);
+        if(pred.equals("certificate"))
+        {
+            String cname = pEngine.getArgument(req,1);
+            // HACK-HACK-HACK (just for testing). Commented out in the general case.
+            /*if(cname.equals("boelter"))
+                return true;*/
+            // END of HACK
+            for(int i=0;i<plist.size();i++)
+            {
+                Object pel = plist.elementAt(i);
+                if(pel instanceof Certificate)
+                {
+                    Certificate c = (Certificate) pel;
+                    boolean ret = Helper.validCertificate(c);
+                    if(ret)
+                        return true;
+                }
+            }
+        }
+        else if(pred.equals("locationVoucher"))
+        {
+            Term tv = Util.textToTerm(req);
+            int art = tv.arity();
+            for(int i=0;i<plist.size();i++)
+            {
+                Object pel = plist.elementAt(i);
+                if(pel instanceof byte[])
+                {
+                    LocationVoucher lv = new LocationVoucher((byte[])pel, true);
+                    QueryResult qr = pEngine.queryResult("","negotiator('" + negThreadName + "',P)");
+                    String negID = qr.result[0].get("P").toString();
+                    if(art == 1)
+                    {   // <name>
+                        qr = pEngine.queryResult("","localSphereID(P)");
+                        String locID = qr.result[0].get("P").toString();
+                        byte[] lvbytes = new byte[((byte[])pel).length];
+                        for(int j=0;j<((byte[])pel).length;j++)
+                            lvbytes[j] = ((byte[])pel)[j];
+                        LocationVoucher lv1 = new LocationVoucher(lvbytes,true);
+                        boolean ret = VoucherManager.validVoucher(lv1,locID,negID);
+                        if(ret)
+                        {
+                            String opq = new String(lv1.getSubField(VoucherOptions.CERTIFICATE));
+                            if(Debug.on)
+                                Debug.println(ModuleName,Debug.EXTRAINFO,"Received certification '" + opq + "'");
+                            /*String arg = "lv";
+                            if(pEngine.getPredName(opq).equals("locationSphere"))
+                                arg = pEngine.getArgument(opq,1);*/
+                            String vname = pEngine.getArgument(req,1);
+                            if(pEngine.containsVariables(vname))
+                            {
+                                Hashtable qres[] = (Hashtable[])recvOpt;
+                                // Assume that only one variable binding exists or is useful.
+                                String unist = pEngine.unify(req,qres[0],null);
+                                vname = pEngine.getArgument(unist,1);
+                            }
+                            recordCredentials(vname,lv);
+                            VoucherManager.storeVoucher(vname,lv);
+                            return true;
+                        }
+                    }
+                    else if(art == 2)
+                    {
+                        String verID = pEngine.getArgument(req,2);
+                        String lver = new String(lv.getVoucherID());
+                        String lvee = new String(lv.getVoucheeID());
+                        boolean ret = false;
+                        if(lvee.equals(negID))              // <name> <voucher-name>
+                            ret = VoucherManager.validVoucher(lv,negID,verID);
+                        else if(lver.equals(negID))         // <name> <vouchee-name>
+                            ret = VoucherManager.validVoucher(lv,verID,negID);
+                        if(ret)
+                        {
+                            String vname = pEngine.getArgument(req,1);
+                            if(pEngine.containsVariables(vname))
+                            {
+                                Hashtable qres[] = (Hashtable[])recvOpt;
+                                // Assume that only one variable binding exists or is useful.
+                                String unist = pEngine.unify(req,qres[0],null);
+                                vname = pEngine.getArgument(unist,1);
+                            }
+                            recordCredentials(vname,lv);
+                        }
+                        else
+                        {
+                            long dur = 0;
+                            try{
+                                dur = Long.parseLong(verID);
+                            } catch(NumberFormatException nfe) {return false;}
+                            // <name> <duration>
+                            qr = pEngine.queryResult("","localSphereID(P)");
+                            String locID = qr.result[0].get("P").toString();
+                            byte[] lvbytes = new byte[((byte[])pel).length];
+                            for(int j=0;j<((byte[])pel).length;j++)
+                                lvbytes[j] = ((byte[])pel)[j];
+                            LocationVoucher lv1 = new LocationVoucher(lvbytes,true);
+                            ret = VoucherManager.validVoucher(lv1,locID,negID);
+                            long vdur = lv1.getEndDateAndTimeAsLong() - lv1.getStartDateAndTimeAsLong();
+                            if(vdur < dur)
+                                return false;
+                            if(ret)
+                            {
+                                String opq = new String(lv1.getSubField(VoucherOptions.CERTIFICATE));
+                                if(Debug.on)
+                                    Debug.println(ModuleName,Debug.EXTRAINFO,"Received certification '" + opq + "'");
+                                String vname = pEngine.getArgument(req,1);
+                                if(pEngine.containsVariables(vname))
+                                {
+                                    Hashtable qres[] = (Hashtable[])recvOpt;
+                                    // Assume that only one variable binding exists or is useful.
+                                    String unist = pEngine.unify(req,qres[0],null);
+                                    vname = pEngine.getArgument(unist,1);
+                                }
+                                recordCredentials(vname,lv);
+                                VoucherManager.storeVoucher(vname,lv);
+                                return true;
+                            }
+                        }
+                        return ret;
+                    }
+                    else if(art == 3)
+                    {
+                        String third = pEngine.getArgument(req,3);
+                        boolean ret = false;
+                        long dur = 0;
+                        try{
+                            dur = Long.parseLong(third);
+                        } catch(NumberFormatException nfe)
+                        {   // <name> <voucher-name> <vouchee-name>
+                            ret = VoucherManager.validVoucher(lv,third,pEngine.getArgument(req,2));
+                            if(ret)
+                            {
+                                String vname = pEngine.getArgument(req,1);
+                                if(pEngine.containsVariables(vname))
+                                {
+                                    Hashtable qres[] = (Hashtable[])recvOpt;
+                                    // Assume that only one variable binding exists or is useful.
+                                    String unist = pEngine.unify(req,qres[0],null);
+                                    vname = pEngine.getArgument(unist,1);
+                                }
+                                recordCredentials(vname,lv);
+                            }
+                            return ret;
+                        }
+                        String verID = pEngine.getArgument(req,2);
+                        String lver = new String(lv.getVoucherID());
+                        String lvee = new String(lv.getVoucheeID());
+                        if(lvee.equals(negID))              // <name> <voucher-name> <duration>
+                            ret = VoucherManager.validVoucher(lv,negID,verID);
+                        else if(lver.equals(negID))         // <name> <vouchee-name> <duration>
+                            ret = VoucherManager.validVoucher(lv,verID,negID);
+                        long vdur = lv.getEndDateAndTimeAsLong() - lv.getStartDateAndTimeAsLong();
+                        if(vdur < dur)
+                            return false;
+                        if(ret)
+                        {
+                            String vname = pEngine.getArgument(req,1);
+                            if(pEngine.containsVariables(vname))
+                            {
+                                Hashtable qres[] = (Hashtable[])recvOpt;
+                                // Assume that only one variable binding exists or is useful.
+                                String unist = pEngine.unify(req,qres[0],null);
+                                vname = pEngine.getArgument(unist,1);
+                            }
+                            recordCredentials(vname,lv);
+                        }
+                        return ret;
+                    }
+                    else if(art == 4)
+                    {   // <name> <voucher-name> <vouchee-name> <duration>
+                        String verID = pEngine.getArgument(req,2);
+                        String veeID = pEngine.getArgument(req,3);
+                        boolean ret = VoucherManager.validVoucher(lv,veeID,verID);
+                        long vdur = lv.getEndDateAndTimeAsLong() - lv.getStartDateAndTimeAsLong();
+                        long dur = Long.parseLong(pEngine.getArgument(req,4));
+                        if(vdur < dur)
+                            return false;
+                        if(ret)
+                        {
+                            String vname = pEngine.getArgument(req,1);
+                            if(pEngine.containsVariables(vname))
+                            {
+                                Hashtable qres[] = (Hashtable[])recvOpt;
+                                // Assume that only one variable binding exists or is useful.
+                                String unist = pEngine.unify(req,qres[0],null);
+                                vname = pEngine.getArgument(unist,1);
+                            }
+                            recordCredentials(vname,lv);
+                        }
+                        return ret;
+                    }
+                }
+            }
+        }
+        else if(pred.equals("socialVoucher"))
+        {
+            Term tv = Util.textToTerm(req);
+            int art = tv.arity();
+            for(int i=0;i<plist.size();i++)
+            {
+                Object pel = plist.elementAt(i);
+                if(pel instanceof byte[])
+                {
+                    SocialVoucher sv = new SocialVoucher((byte[])pel, true);
+                    QueryResult qr = pEngine.queryResult("","negotiator('" + negThreadName + "',P)");
+                    String negID = qr.result[0].get("P").toString();
+                    if(art == 2)
+                    {   // <name>
+                        qr = pEngine.queryResult("","localSphereID(P)");
+                        String locID = qr.result[0].get("P").toString();
+                        byte[] svbytes = new byte[((byte[])pel).length];
+                        for(int j=0;j<((byte[])pel).length;j++)
+                            svbytes[j] = ((byte[])pel)[j];
+                        SocialVoucher sv1 = new SocialVoucher(svbytes,true);
+                        boolean ret = VoucherManager.validVoucher(sv1,locID,negID);
+                        if(ret)
+                        {
+                            String opq = new String(sv1.getSubField(VoucherOptions.CERTIFICATE));
+                            if((pEngine.getPredName(opq)).equals("socialSphere"))
+                                if(!((pEngine.getArgument(opq,1)).equals(pEngine.getArgument(req,2))))
+                                    return false;
+                            if(Debug.on)
+                                Debug.println(ModuleName,Debug.EXTRAINFO,"Received certification '" + opq + "'");
+                            String vname = pEngine.getArgument(req,1);
+                            if(pEngine.containsVariables(vname))
+                            {
+                                Hashtable qres[] = (Hashtable[])recvOpt;
+                                // Assume that only one variable binding exists or is useful.
+                                String unist = pEngine.unify(req,qres[0],null);
+                                vname = pEngine.getArgument(unist,1);
+                            }
+                            recordCredentials(vname,sv);
+                            VoucherManager.storeVoucher(vname,sv);
+                            return true;
+                        }
+                    }
+                    if(art == 3)
+                    {
+                        String verID = pEngine.getArgument(req,3);
+                        String lver = new String(sv.getVoucherID());
+                        String lvee = new String(sv.getVoucheeID());
+                        boolean ret = false;
+                        if(lvee.equals(negID))              // <name> <group-name> <voucher-name>
+                            ret = VoucherManager.validVoucher(sv,negID,verID);
+                        else if(lver.equals(negID))         // <name> <group-name> <vouchee-name>
+                            ret = VoucherManager.validVoucher(sv,verID,negID);
+                        String opq = new String(sv.getSubField(VoucherOptions.CERTIFICATE));
+                        if((pEngine.getPredName(opq)).equals("socialSphere"))
+                            if(!((pEngine.getArgument(opq,1)).equals(pEngine.getArgument(req,2))))
+                                return false;
+                        if(ret)
+                        {
+                            String vname = pEngine.getArgument(req,1);
+                            if(pEngine.containsVariables(vname))
+                            {
+                                Hashtable qres[] = (Hashtable[])recvOpt;
+                                // Assume that only one variable binding exists or is useful.
+                                String unist = pEngine.unify(req,qres[0],null);
+                                vname = pEngine.getArgument(unist,1);
+                            }
+                            recordCredentials(vname,sv);
+                            /*String socSphName = pEngine.queryResult("","socialSphere(S)").result[0].get("S").toString();
+                            pEngine.addStatement("socialVoucher('" + vname + "','" + socSphName + "')");*/
+                        }
+                        else
+                        {
+                            long dur = 0;
+                            try{
+                                dur = Long.parseLong(verID);
+                            } catch(NumberFormatException nfe) {return false;}
+                            // <name> <group> <duration>
+                            qr = pEngine.queryResult("","localSphereID(P)");
+                            String locID = qr.result[0].get("P").toString();
+                            byte[] svbytes = new byte[((byte[])pel).length];
+                            for(int j=0;j<((byte[])pel).length;j++)
+                                svbytes[j] = ((byte[])pel)[j];
+                            SocialVoucher sv1 = new SocialVoucher(svbytes,true);
+                            ret = VoucherManager.validVoucher(sv1,locID,negID);
+                            long vdur = sv1.getEndDateAndTimeAsLong() - sv1.getStartDateAndTimeAsLong();
+                            if(vdur < dur)
+                                return false;
+                            if(ret)
+                            {
+                                opq = new String(sv1.getSubField(VoucherOptions.CERTIFICATE));
+                                if((pEngine.getPredName(opq)).equals("socialSphere"))
+                                    if(!((pEngine.getArgument(opq,1)).equals(pEngine.getArgument(req,2))))
+                                        return false;
+                                if(Debug.on)
+                                    Debug.println(ModuleName,Debug.EXTRAINFO,"Received certification '" + opq + "'");
+                                String vname = pEngine.getArgument(req,1);
+                                if(pEngine.containsVariables(vname))
+                                {
+                                    Hashtable qres[] = (Hashtable[])recvOpt;
+                                    // Assume that only one variable binding exists or is useful.
+                                    String unist = pEngine.unify(req,qres[0],null);
+                                    vname = pEngine.getArgument(unist,1);
+                                }
+                                recordCredentials(vname,sv);
+                                VoucherManager.storeVoucher(vname,sv);
+                                return true;
+                            }
+                        }
+                        return ret;
+                    }
+                    else if(art == 4)
+                    {
+                        String third = pEngine.getArgument(req,4);
+                        boolean ret = false;
+                        long dur = 0;
+                        try{
+                            dur = Long.parseLong(third);
+                        } catch(NumberFormatException nfe)
+                        {   // <name> <group-name> <voucher-name> <vouchee-name>
+                            String opq = new String(sv.getSubField(VoucherOptions.CERTIFICATE));
+                            if((pEngine.getPredName(opq)).equals("socialSphere"))
+                                if(!((pEngine.getArgument(opq,1)).equals(pEngine.getArgument(req,2))))
+                                    return false;
+                            ret = VoucherManager.validVoucher(sv,third,pEngine.getArgument(req,3));
+                            if(ret)
+                            {
+                                String vname = pEngine.getArgument(req,1);
+                                if(pEngine.containsVariables(vname))
+                                {
+                                    Hashtable qres[] = (Hashtable[])recvOpt;
+                                    // Assume that only one variable binding exists or is useful.
+                                    String unist = pEngine.unify(req,qres[0],null);
+                                    vname = pEngine.getArgument(unist,1);
+                                }
+                                recordCredentials(vname,sv);
+                            }
+                            return ret;
+                        }
+                        String verID = pEngine.getArgument(req,3);
+                        String lver = new String(sv.getVoucherID());
+                        String lvee = new String(sv.getVoucheeID());
+                        if(lvee.equals(negID))              // <name> <group-name> <voucher-name> <duration>
+                            ret = VoucherManager.validVoucher(sv,negID,verID);
+                        else if(lver.equals(negID))         // <name> <group-name> <vouchee-name> <duration>
+                            ret = VoucherManager.validVoucher(sv,verID,negID);
+                        long vdur = sv.getEndDateAndTimeAsLong() - sv.getStartDateAndTimeAsLong();
+                        if(vdur < dur)
+                            return false;
+                        if(ret)
+                        {
+                            String vname = pEngine.getArgument(req,1);
+                            if(pEngine.containsVariables(vname))
+                            {
+                                Hashtable qres[] = (Hashtable[])recvOpt;
+                                // Assume that only one variable binding exists or is useful.
+                                String unist = pEngine.unify(req,qres[0],null);
+                                vname = pEngine.getArgument(unist,1);
+                            }
+                            recordCredentials(vname,sv);
+                        }
+                        return ret;
+                    }
+                    else if(art == 5)
+                    {   // <name> <group-name> <voucher-name> <vouchee-name> <duration>
+                        String verID = pEngine.getArgument(req,3);
+                        String veeID = pEngine.getArgument(req,4);
+                        boolean ret = VoucherManager.validVoucher(sv,veeID,verID);
+                        long vdur = sv.getEndDateAndTimeAsLong() - sv.getStartDateAndTimeAsLong();
+                        long dur = Long.parseLong(pEngine.getArgument(req,5));
+                        if(vdur < dur)
+                            return false;
+                        String opq = new String(sv.getSubField(VoucherOptions.CERTIFICATE));
+                        if((pEngine.getPredName(opq)).equals("socialSphere"))
+                            if(!((pEngine.getArgument(opq,1)).equals(pEngine.getArgument(req,2))))
+                                return false;
+                        if(ret)
+                        {
+                            String vname = pEngine.getArgument(req,1);
+                            if(pEngine.containsVariables(vname))
+                            {
+                                Hashtable qres[] = (Hashtable[])recvOpt;
+                                // Assume that only one variable binding exists or is useful.
+                                String unist = pEngine.unify(req,qres[0],null);
+                                vname = pEngine.getArgument(unist,1);
+                            }
+                            recordCredentials(vname,sv);
+                        }
+                        return ret;
+                    }
+                }
+            }
+        }
+        else if(pred.equals("location"))
+            return true;
+        
+        /* We can also deal with predicates that deal with multiple arguments.
+         * We must then scan the list for the presence of multiple objects and check the proof through a Helper method.
+         */
+        
+        return false;
+    }
+
+    private Object getSupportObject(String desc)
+    {
+        String pred = pEngine.getPredName(desc);
+        if(pred.equals("text") || pred.equals("file"))
+        {
+            String filename = pEngine.getArgument(desc,1);
+            File f = new File(filename);
+            if(f.exists())
+                return f;
+            else
+                return null;
+        }
+        return null;
+    }
+    
+    private boolean checkSupportObject(String desc, Object obj)
+    {
+        String pred = pEngine.getPredName(desc);
+        if(pred.equals("text") || pred.equals("file"))
+        {
+            if(!(obj instanceof File))
+                return false;
+            else
+            {
+                String filename = pEngine.getArgument(desc,1);
+                File file = (File)obj;
+                if(file.getName().equals(filename))
+                {
+                    pEngine.addStatement(desc);
+                    return true;
+                }
+                else
+                    return false;
+            }
+                
+        }
+        return false;
+    }
+    
+    private Vector nextAlternativeRequests(int ref)
+    {
+        Object alt = alternatives.get(Integer.toString(ref));
+        if(alt == null)
+            return null;
+        Vector valt = (Vector)alt;
+        Vector ret = null;
+        if(valt.size() > 0)
+            ret = (Vector)(valt.remove(0));
+        if(valt.size() == 0)
+            alternatives.remove(Integer.toString(ref));
+        return ret;
+    }
+
+    /* Figure out whether or not we can satisfy, or abide by, each policy rule received.
+     * If we can, we send back an accept, else we figure out what we need from the other,
+     * either as a request or as the satisfaction of some policy.
+     */
+    public NegotiationMessage processPolicy(NegotiationMessage pol)
+	{
+        NegotiationMessage reply = createMessage(NegotiationMessageType.OFFER);
+
+        String query = generateLocalQuery(pol,-1);
+        QueryResult res = pEngine.queryResult("",query);
+        int[] ids = pol.entryIDs();
+        if(res.count == -1)
+        {
+            String polent[] = pol.entries();
+            for(int i=0;i<pol.numberOfEntries();i++)
+            {
+                String pols = polent[i];
+                int polr = ids[i];
+                String pquery = generateLocalQuery(pol,i);
+                res = pEngine.queryResult("",pquery);
+                queueRequest(pols,polr,-1,RECV);
+                setReqStatus(polr,"",RECV);
+                if(res.count == -1)
+                {
+                    // Find out what the suitable response should be.
+                    // Differentiate between policy rule that dictates choices, and those that dictate obligations on my part.
+                    // Run a method similar to 'generateRequests', which calls 'generateValidOptions', which should
+                    // be modified to compute both policy predicates and requests.
+                }
+                else
+                    // At least one policy is unsatisfiable. Therefore, we can queue this up.
+                    setReqStatus(polr,"true",RECV);
+                
+                if(reply.numberOfEntries() == 0)
+                {
+                    reply.setType(NegotiationMessageType.OFFER);
+                    reply = clearOffersToMessage(reply);
+                }
+                return reply;
+            }
+        }
+        else
+        {
+            for(int i=0;i<pol.numberOfEntries();i++)
+                reply.addEntry("true", ids[i]);
+            reply = clearOffersToMessage(reply);
+        }
+        
+		return reply;
+	}
+
+    public boolean isRelation(String dst)   // parameter String already has quotation marks surrounding it
+    {   /* Add 'relation(X) :- 
+         *                  parentSphere(X) | childSphere(X) |
+         *                  relation(X,Y), parentSphere(Y) |
+         *                  relation(X,Y), childSphere(Y).'
+         *                  to the database
+         */
+        QueryResult rel = pEngine.queryResult("","relation(" + dst + ")");
+        if(rel.count < 0)
+            return false;
+        else
+            return true;
+    }
+    
+    public void updateRelationship(String dst, int relType, int status)
+    {
+        // 'status' = 0 if we want to update or add a relationship, and 1 if we want to remove a relationship
+        
+        /*String dst = "";
+        QueryResult res = pEngine.queryResult("","negotiator('" + negThreadName + "',P)");
+        if(res.count == 1)
+            dst = (res.result[0].get("P")).toString();*/
+        if(status == 0)
+        {
+            if(relType == MemberEvent.CHILD)
+                pEngine.addStatement("childSphere(" + dst + ")");
+            if(relType == MemberEvent.PARENT)
+                pEngine.addStatement("parentSphere(" + dst + ")");
+            pEngine.removeStatement("candidateSphere(" + dst + ")");
+            pEngine.removeStatement("candidateInSphere(" + dst + ")");
+            pEngine.removeStatement("negotiator('" + negThreadName + "'," + dst + ")");
+            /*Query q = new Query("catch((listing(childSphere)),ErrotTrap,fail)");
+            q.oneSolution();
+            q = new Query("catch((listing(parentSphere)),ErrotTrap,fail)");
+            q.oneSolution();*/
+        }
+        if(status == 1)
+        {
+            pEngine.removeStatement("childSphere(" + dst + ")");
+            pEngine.removeStatement("parentSphere(" + dst + ")");
+            pEngine.removeStatement("negotiator('" + negThreadName + "'," + dst + ")");
+            /*Query q = new Query("catch((listing(childSphere)),ErrotTrap,fail)");
+            q.oneSolution();
+            q = new Query("catch((listing(parentSphere)),ErrotTrap,fail)");
+            q.oneSolution();*/
+        }
+    }
+
+    public void updateLocation(String[] loc)
+    {
+        pEngine.replaceStatement("location('" + loc[0] + "')");
+        pEngine.replaceStatement("networkEssid('" + loc[1] + "')");
+    }
+
+    void assertCandidacyIn(String dest)
+    {
+        pEngine.addStatement("candidateInSphere(" + dest + ")");
+    }
+}

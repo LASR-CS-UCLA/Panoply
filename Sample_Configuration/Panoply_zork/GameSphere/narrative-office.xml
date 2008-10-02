@@ -1,0 +1,219 @@
+<!DOCTYPE location SYSTEM "locationDTD.xml">
+
+<location name="Morrison's Office" path="narrative">
+
+  <loctext>He had been a faculty member at UCLA for a long time.  Cut-out cartoons and quotations line his door.  Earlier ones covered by later ones, obscuring his nameplate entirely.  It was the sign of a good professor, many thought, to have a human, messy office.  Tired students would line the hallway outside his office, sitting--legs crossed--with their textbooks on top of their shoes.  They would recite protein strings to each other with strange mnemonic wordplay.  Students were often put off by offices that were too clean and neat.  His was quite the opposite.  Professors' offices were sites of turmoil, especially around finals week.<p/>His office had become a second home.  Bookshelves covered one wall.  Books, old journals, sheaves of paper, and photos of family and friends covered the shelves.  Mementos from travels to Thailand, Germany, Australia dotted his walls.  A traditional nutcracker held part of a sound-card in its mouth, ready to crunch at the slightest movement.  A thread-bare rug covered the area near his desk.  The standard office chairs had been replaced by a courdoroy recliner and end table made from an old fruit bin that he made while in graduate school.  A box of blocks and stuffed animals lay in the back corner of the office, just in case Paulette, his two year-old visited for the afternoon.  He liked to surround himself with things and images that made him comfortable, especially since he dedicated so much of his time to research.  </loctext>
+
+<!--=====================RENATA==============================-->
+
+  <scen>  <!--first part of conversation with Morrison-->
+    <cond><and>
+      <actorcond var="name" val="Renata"/>
+      <or>
+        <valcond var="MorrisonState" val="William"/>
+        <valcond var="MorrisonState" val="start"/>
+      </or>
+    </and></cond>
+    <loctext>You knock on the door, trying not to disturb the sheets of paper that are stapled and taped everywhere.  Nobody answers.  You turn your gaze down the long hallway to Gary's lab.  A door slams and out rushes Gary towards his office.  He does not return your smile.  "Oh god, do we need to talk," Gary says, ushering you inside his office.  "Close the door behind you.  We don't want anyone hearing us."<p/>"Okay.  Here's the story.  When I got to work this morning my undergraduate assistant was freaking out.  Apparently someone came in and took our latest results without him realizing it.  He was listening to his damned iPod and doing homework.  He didn't figure out they were gone until he went over to the fridge to make his next measurements.  They took the whole stand with every vial.  Oh, Renata.  I don't know what to do."</loctext>
+
+    <action>
+      <choicetext>You murmur words of comfort, but you can't think of anything useful to say.  This man's research was everything to him, to the department.  You let him keep talking.</choicetext>
+      <setval var="MorrisonState" val="Renata"/>   <!--second part of the conversation-->
+    </action>
+
+    <action>
+      <choicetext>"But who did this?" you ask Gary.  "Why would someone take your work?"</choicetext>
+      <setval var="MorrisonState" val="Renata"/>   <!--second part of the conversation-->
+    </action>
+  </scen>
+
+<scen>  <!--second part of conversation with Morrison-->
+    <cond><and>
+      <actorcond var="name" val="Renata"/>
+      <valcond var="MorrisonState" val="Renata"/>  <!--second part of the conversation-->
+    </and></cond>
+
+    <loctext>"After I found out I came back here to call campus security and I found this email waiting for me."  He hands you a print out of the email:<br/><br/><i>
+
+From: "N.0." &lt;nan0@hotmail.com&gt;
+Date: Thu, 15 Sep 2005 07:07:55 -0400
+Subject: good morning!
+To: "Gary R. Morrison" &lt;gmorris@college.edu&gt;<br/><br/>
+
+Dear Professor Morrison,<br/><br/>
+
+You're probably having a VERY busy morning.  I took the vials for safekeeping; we wouldn't want anyone to get hurt, would we?  The NSF wouldn't want their wunderprofessor to get into any trouble.  Not that you would, right professor?  I'm sure that the nanites are perfectly safe for human consumption right now...helpful little souls.<br/><br/>
+
+Yours,<br/>
+nan0</i><br/><p/>
+"Are you done reading?  It's bizarre.  I have to tell you...I think it's Wesley who's doing this.  He's desperate, we know that.  I mean, he just got fired from the department for god's sake.  He knew a lot about my research as well, probably a little too much for his own good."  </loctext>
+
+
+    <action>
+      <choicetext>"Wait," you ask Gary.  "What does Wesley know about your research?  What do you mean?"</choicetext>
+      <cond>
+        <valcond var="MorrisonState" val="Renata"/>
+      </cond>
+      <setval var="MorrisonState" val="Renata2"/>  <!--third part of the conversation-->
+      <loctext>"Wait," you ask Gary.  "What does Wesley know about your research?  What do you mean?"<p/>Morrison sighs and runs his fingers through his hair.  "Wesley and I used to be close friends.  He would come over to the house with Vanessa, his girlfriend, and play board games with Lauren and me.  Naturally, I told him a lot about the project when we were first developing it.  This was before he was fired for his fraudulent data.  That was a few months back.  Since then, I haven't talked to him at all.  I invited him over for dinner a few times, but he never returned my calls.  I called Vanessa to ask about him; she said he was acting very distant and a little mean, but he had just lost everything.  I chalked it up to him being ashamed and upset."<p/>Besides, the letter hints at some holes in my research.  Not holes, just things I hadn't fixed yet.  Nobody knew about them but Wesley.  Renata, you can't tell anyone what I'm telling you.  Nobody else knows.  The nanites; you know that we've successfully introduced them into bacteria and that the next round of testing was happening right now.  Well, we're just not as far along as NSF wants us to be.  We've successfully introduced the nanites into a few living specimens, but we can't get them to work properly.  They do their job for a while, but then they just go AWOL.  They swarm towards the brain--they're attracted to it, I guess.  Right now....right now the nanites will kill whomever uses them.  </loctext>
+    </action>
+
+    <action>
+      <choicetext>"That letter is really strange, Gary.  You really should tell campus security about it if you haven't already."</choicetext>
+      <cond>
+        <valcond var="MorrisonState" val="Renata"/>
+      </cond>
+      <setval var="MorrisonState" val="Renata2"/>  <!--third part of the conversation-->
+      <loctext>Morrison folds his hands on his desk in defeat.  "But that's it Renata, I can't tell Campus Security about it.  I told them I suspected Wesley, but beyond that it's all just speculation."<p/>Besides, the letter hints at some holes in my research.  Not holes, just things I hadn't fixed yet.  Nobody knew about them but Wesley.  Renata, you can't tell anyone what I'm telling you.  Nobody else knows.  The nanites; you know that we've successfully introduced them into bacteria and that the next round of testing was happening right now.  Well, we're just not as far along as NSF wants us to be.  We've successfully introduced the nanites into a few living specimens, but we can't get them to work properly.  They do their job for a while, but then they just go AWOL.  They swarm towards the brain--they're attracted to it, I guess.  Right now....right now the nanites will kill whomever uses them.  </loctext>
+    </action>
+  </scen>
+
+
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="Renata"/>
+      <valcond var="MorrisonState" val="Renata2"/>
+      <not><prescond name="William"/></not>
+    </and></cond>
+    <loctext>"Someone from Campus Safety should be here to talk to me very shortly.  Can you do me a favor and stop by lab?  Make sure that the students are okay for me.  Can you see if they know anything about all this?"<p/>You slowly shut the door and walk down the hall to Morrison's lab.  You're not sure how you'll be able to comfort his students, but you're an empathetic soul, even though this isn't your field, you're sure you'll figure out something.  After that, you want to talk with Vanessa.  The two of you are friends--maybe she'll tell you something about Wesley that she wouldn't tell Morrison.  </loctext>
+  </scen>
+
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="Renata"/>
+      <valcond var="MorrisonState" val="Renata2"/>
+      <prescond name="William"/>
+    </and></cond>
+    <loctext>"I hear someone outside; it must be William."<p/>"Can you do me a favor and stop by lab?  Make sure that the students are okay for me.  Can you see if they know anything about all this?"<p/>You slowly shut the door and walk down the hall to Morrison's lab.  You're not sure how you'll be able to comfort his students, but you're an empathetic soul, even though this isn't your field, you're sure you'll figure out something.  After that, you want to talk with Vanessa.  The two of you are friends--maybe she'll tell you something about Wesley that she wouldn't tell Morrison.  </loctext>
+  </scen>
+
+<!--=====================ROWAN==============================-->
+
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="Rowan"/>
+      <valcond var="Office_Rowan" val="false"/>
+    </and></cond>
+    <loctext>You frantically knock on the office door.  </loctext>
+  </scen>
+
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="Rowan"/>
+      <prescond name="Renata"/>
+      <valcond var="Office_Rowan" val="false"/>
+    </and></cond>
+    <loctext>A frazzled student answers the door.  "Yes?"<p/>"I need to talk with Professor Morrison.  Right now.  It can't wait!"<p/>"Professor Morrison, I'll talk with you later.  Call me if you need anything," the student opens the door and leaves.  </loctext>
+  </scen>
+
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="Rowan"/>
+      <valcond var="Office_Rowan" val="false"/>
+    </and></cond>
+    <loctext>"Hi Professor Morrison," you say as you walk into the crowded office.  "I'm Rowan Singh from Campus Comput-"<p/>"It's about damned time," the professor looks up at you with an angry look on his face.  "I sent that email to you over a half an hour ago.  Usually I wouldn't expect such a quick response, but it's extremely urgent."<p/>"Professor Morrison," you say, not sure how to form your next words without screaming.  "There's a dead guy in your lab."<p/>Professor Morrison stands up with a start, knocking his chair back in the process.  "What the... who?  Who's dead?"<p/>"I went by your lab to see if you were there and two people were in your lab.  When they left, I went in and there was a dead person about eighteen years old, Asian in appearance, dead on one of the lab tables," repeating this makes you feel a little better and less like you're going to puke on Morrison's desk.<p/>"Two people leaving?  What did they look like?  We should get over there," Morrison says as he grabs his coat and keys and begins to head out the door.<p/>"Wait a second," you tell Morrison.  "There's no way I'm going back in that room with a dead guy.  I'm tech support, not the crime lab."<p/>"The police are going to want a word with you," says Morrison, as he runs out the door.  "Seriously, who did you see in the lab?"<p/>You tell him about the young woman, probably in her mid-twenties, with long blonde hair, tied back with a clip, and the crazy-looking man in the black coat.  He nods knowingly.<p/>"Jill Sorenson and Jason Wesley," he says, digesting all the information.<p/>"Jason Wesley?" you repeat.  "Oh my god.  I know his girlfriend.  His ex-girlfriend."<p/>"Yes," Morrison says with a say.  "Jason Wesley.  I think he sent me the email too.  He's out to get me.  God, he's finally gone crazy.  If you see Vanessa, tell her what happened.  You're probably not supposed to, but she deserves to know.  Right now we need to tell the police what happened here."</loctext>
+  </scen>
+
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="Rowan"/>
+      <valcond var="Office_Rowan" val="false"/>
+      <valcond var="RowanHeard" val="true"/>
+    </and></cond>
+
+    <loctext>You also repeat Jill and Wesley's argument to Morrison.  By the look on his it's shocking news, but he seems to understand the implications more than you do.</loctext>
+    <action>
+      <choicetext>Go back to the lab and wait for the police.</choicetext>
+      <loctext>Morrison calls the police on his cell phone and they only take a few minutes to arrive, turning the lab into a crime scene, complete with yellow tape.  You tell them what you saw and you're dismissed soon after.  You run down the hall to the Boelter Garden.  </loctext>
+      <setval var="Office_Rowan" val="true"/>
+    </action>
+
+    <action>
+      <choicetext>Leave the lab and tell Vanessa what's happened.*more confused*</choicetext>
+      <loctext>Soon, you've reached the lab.  "Professor Morrison," you tell him.  "Here's my number.  I'll come back when the police want to question me.  Right now, I've got to tell my boss that I might need the rest of the day off.  I have to find Vanessa and tell her about this.  She needs to know in case he comes after her.  She just broke up with him last night."  </loctext>
+      <setval var="Office_Rowan" val="true"/>
+    </action>
+  </scen>
+
+
+<!--=====================AMANDA==============================-->
+  <scen>
+    <cond>
+      <actorcond var="name" val="Amanda"/>
+    </cond>
+    <loctext>You knock on Professor Morrison's door and wait for him to let you in.  </loctext>
+  </scen>
+
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="Amanda"/>
+      <prescond name="William"/>
+    </and></cond>
+    <loctext>Professor Morrison says goodbye to his guest, the officer who questioned you earlier, and invites you into his office.  </loctext>
+  </scen>
+
+  <scen>  <!--allow this text to repeat if the player comes back-->
+    <cond>
+      <actorcond var="name" val="Amanda"/>
+    </cond>
+    <loctext>You sit down on the recliner and Professor Morrison begins to speak: "This is terrible, Amanda.  If we can't retrieve this vial then everything's lost--all our research and your doctoral project.  You'll have to start over.  Jesus.  That bastard Wesley.  Used to be my best friend, can you believe that?"<p/>"So you think it really was Wesley?  Vanessa said that he was acting really strangely--yelling at her and at people who weren't there."<p/>"Yes, I'm almost positive it was Wesley.  Just trust me.  He's totally changed in the past year or so: from a good, honest professor, to someone too concerned with himself.  That's it...it's like the world has started to revolve around him.  Anyway, I think he did it.  He was very upset that my lab got so much funding.  We had a double payday, and he had nothing.  It was unfair.  His research was solid.  It was.  And he got nothing.  And now he has nothing.<p/>"Oh Amanda, if we can't retrieve the vial then all your research will be worthless and you'll have to start your doctoral project all over again.  I will do everything in my power to help you," Morrison says with a firm voice.  His face belies his steady words: he looks as if he's about to break down.  "You know as well as I do why this is so terrible.  What if they get out?  What if someone ingests the nanites?"<p/>You never thought you'd be comforting your advisor.  "Professor, we'll think of something.  The vials will turn up.  Yes, they're dangerous right now, but what are the chances that the nanites will get out?  The project wasn't finished; it's not your fault that they were stolen when they weren't ready."<p/>"Alright.  Let's think logically.  What do we know right now?  The nanites are gone.  If someone ingests them, the outcome will be less-than optimal.  Suspects?  Only one: Wesley.  Amanda, I have to stay here and answer the barrage of email and phone calls that I'm getting because of all this.  Is there any way you can look for Wesley?"  Your advisor looks expectantly at you.  You are always the level-headed one, especially next to Jill.<p/>"Of course, Professor," you tell him.  "I'm going to go to Powell and see if he's there.  Vanessa told me it was one of his favorite places to work.  Maybe he's there."  </loctext>
+  </scen>
+
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="Amanda"/>
+      <prescond name="Rowan"/>
+    </and></cond>
+    <loctext>There's knocking at the door.  You get up and answer it.  "Yes?"<p/>"I need to talk with Professor Morrison.  Right now.  It can't wait!"  A slight man with a heavy laptop bag impatiently waits for you to move.<p/>"Professor Morrison, I'll talk with you later.  Call me if you need anything," you tell your advisor.  </loctext>
+  </scen>
+
+<!--=======================WILLIAM==============================-->
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="William"/>
+      <valcond var="Office_William" val="false"/>
+    </and></cond>
+    <loctext>The office is a quick walk down the hall.  Through Morrison's closed door, you hear a raised voice, but you can't make out what's being said.</loctext>
+    <action>
+      <choicetext>Knock on Morrison's door.</choicetext>
+      <loctext>"Oh good," a defeated Morrison looks up from a desk covered in papers.  "You're here.  </loctext>
+      <setval var="Office_William" val="intermediate"/>
+    </action>
+
+    <action>  <!--result same as above-->
+      <choicetext>Wait until Morrison is done.</choicetext>
+      <loctext>"Oh good," a defeated Morrison looks up from a desk covered in papers.  "You're here.  </loctext>
+      <setval var="Office_William" val="intermediate"/>
+    </action>
+  </scen>
+
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="William"/>
+      <valcond var="Office_William" val="intermediate"/>
+      <prescond name="Renata"/>
+    </and></cond>
+    <loctext>"William, this is Renata Altman, a fellow professor at UCLA.  Renata, why don't we meet outside the Bomb Shelter later. I'll call or text you.  Can you do me a favor and stop by lab?  Make sure that the students are okay for me.  Can you see if they know anything about all this?"  The woman sheepishly smiles at you and leaves the room, only after giving Morrison a hug.  </loctext>
+  </scen>
+
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="William"/>
+      <valcond var="Office_William" val="intermediate"/>
+    </and></cond>
+    <setval var="Office_William" val="true"/>
+
+    <loctext>"Hi William.  Let me tell you what I know since it looks like my day is going to be a busy one.  The thief only stole our most recent set of results.  Whoever stole them did it right under Sam's nose.  Sam was the only person in the lab at the time.  His job is to check on the progress of bacteria cultures every half hour.  What else can I tell you--oh, one has to have a properly coded card key to enter the facility, but they're really not hard to get.  They stole three vials marked with red tape on the sides.  I have to go back to my office and make some calls.  God.  I have to tell the NSF we won't make our deadline.  They're going to kill me.<p/>"I have a feeling I know who may have done this.  I'm in the middle of a really important project right now.  Really important.  It's the first time any of this has been done, so it's really exciting, new work.  But it also means that lots of people want to know what that work is and some want to take it, steal it and take the credit.  I think I might know who would do something like this, but I don't want to jump tot conclusions.  Professor Wesley used to be one of my best friends.  He just got fired--fudged some test results, they say--so he's been a little desperate.  His girlfriend, Vanessa, works in Boelter.  She talked to me this morning, she said she finally broke up with him.  I guess he's been drinking a lot lately, been kinda rough with her.  I can totally understand why she did it.  He's totally changed in the past year or so: from a good, honest professor, to someone too concerned with himself.  That's it... it's like the world has started to revolve around him.  Anyway, I think he did it.  He was very upset that my lab got so much funding.  We had a double payday, and he had nothing.  It was unfair.  His research was solid.  It was.  And he got nothing.  And now he has nothing.  You may want to talk to Vanessa about him.  She usually eats lunch in the garden, in the middle of the building."<p/>
+Morrison stands up tiredly.  "I have a lot to do today.  I need to talk to some colleagues and then go home to my wife and child.  I have to tell them that my funding might be cut if we don't find those damned vials."<br/><br/>
+
+<i>[incoming message for William from R. Lee, the head of security.]<br/><br/>
+
+Strange man spotted at the inverted fountain.  Bystanders say he's raving about nanites and vials – does this have anything to do with this morning's break-in?  He may still be there.  Highest priority.<br/><br/>
+
+Message me with your findings, ASAP.<br/><br/>
+
+R.L.</i></loctext>
+
+  </scen>
+
+</location>

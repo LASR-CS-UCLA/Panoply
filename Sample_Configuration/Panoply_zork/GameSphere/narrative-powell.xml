@@ -1,0 +1,165 @@
+<!DOCTYPE location SYSTEM "locationDTD.xml">
+
+<location name="Powell Library" path="narrative">
+
+  <loctext>Four buildings loom over UCLA's campus.  These buildings were here first--watched all the others spawn and multiply.  Powell is the biggest: housing books, a constant army of students, and a bell tower.  Twisted animals in brick dot the outside of Powell.  Walking up the steps, what looks like plain brick suddenly takes on dimensions and comes alive as deer and dog.<p/>
+	It's open almost all night during the school year.  Students bring sweatshirts (it's always cold in here), special library mugs, and computers to chat and to study in inconstant intervals.  As they sweep past the entrance and move toward rooms full of internet connections and study carrels, they rarely look up to see the mad frescoes around them.  Powell is nothing if not an impressive testament to the original plan of UCLA.  Books seem like an afterthought to the building also called the College  Library.  The first floor is made up entirely of study carrels and couches, while the books simmer underneath in the basement.  </loctext>
+
+<!--=====================RENATA==============================-->
+
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="Renata"/>
+      <valcond var="Powell_Renata" val="false"/>
+    </and></cond>
+    <loctext>On your way to Powell, you try calling Morrison to tell him that Wesley has the vials, to tell him that he needs to help you, but you get his voice mail.  You leave a terse message, put your phone back in your purse, and push the front door of Powell open.  At the renewal desk, you wait until the line subsides and you're the only person around and walk up to the desk.<p/>
+	"Hi there," you smile at the undergraduate librarian.  "I need to renew a colleague's books.  He's away on research longer than he expected and has no access to the internet or phone to renew them himself, so he wanted me to help out.  I can give you his name and..."<p/>
+	"That's against policy ma'am," the young girl frowns.  "I don't think we're allowed to do that."<p/>
+	"I'm Dr. Renata Altman from the sociology department and I would like to renew Prof. Jason Wesley's books.  He's going to be very upset if they're not renewed.  I'd hate to see him come down here and get someone in trouble.  Really, let us just see if they're overdue--just checking can't be against any policy, right?"<p/>
+	The student looks around helplessly, but can't find a more experienced staff member anywhere.  "I guess.  Okay.  Woah.  He has a ton of books checked out but they're not overdue yet, not for another couple of weeks anyway.  He's almost at his limit."  She swings the screen towards you so you can take a look.<p/>
+	"You know what, dear?  Why don't you just print out the list of books for me and I'll come back in a few weeks and speak with your manager about it."<p/>
+The student sullenly prints out a copy of Wesley's record and hands it to you without making any eye contact.  You nod your approval and read it with wonder as you descend into the stacks.  People's library records tell a lot about their state of mind, you always find.  This book-list is frantic in its choices: everything from philosophy and cultural studies to science fiction and autobiographies.  But they all revolve around something; you're sure of it.  Your finger finds the call number you were searching for without any problem: PQ4315, Dante's Divine Comedy.  As you reach the PQs you wonder if Wesley has checked out any of the other copies of the Divine Comedy before, if there is any way for you to tell just by looking at the books.<p/>
+You pick up one after another and flip through the pages--translations by Cary, Bergin, Baskin--nothing yields more than student highlights and underlines.  Finally you pick up a translation by Anderson with illustrations by William Blake and begin to leaf through the pages.  You see diagrams, words you recognize from Morrison's research, elaborate graphs, measuring something, but you're not sure what.  Your eye stops on the illustration of "The Goddess of Fortune".  It isn't the most vivid illustration, only half-sketched, but it was covered in Wesley's doodles and drawings.  Whirlpools and funnels covered half the page, almost obscuring Dante's poetry.  At the bottom of the pages, a notation telling the reader about a message William Blake inscribed in the picture has been circled and underlined several times:<br/><br/><i>
+
+The hole of a Shithouse / The Goddess Fortune is the devils Servant ready to Kiss any ones Arse</i><br/><br/>
+
+The Inverted Fountain.  Why is the fountain so important to Wesley?  You check out the book and walk quickly to the fountain, not noticing loud sounds behind you in another part of the stacks.  </loctext>
+  </scen>
+
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="Renata"/>
+      <prescond name="William"/>
+    </and></cond>
+    <loctext>On your way, you see the security guard, Tapping, again.  "Hi Officer Tapping," you curtly nod as you pass him.  "Have a nice day."  </loctext>
+
+  </scen>
+
+  <enterevent name="Renata">
+    <setval var="Powell_Renata" val="true"/>
+  </enterevent>
+
+
+
+<!--=====================AMANDA==============================-->
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="Amanda"/>
+      <prescond name="Renata"/>
+    </and></cond>
+    <loctext>You raise your head and see Renata across the room speaking loudly to a librarian.</loctext>
+  </scen>
+
+  <scen>
+    <cond>
+      <actorcond var="name" val="Amanda"/>
+    </cond>
+
+    <loctext>You're not sure where to look.  Powell is a big place; Wesley could be anywhere.  You describe him to a librarian at one of the side desks, who raises her eyebrow and chuckles, "Yes, I think I know who you're talking about.  He wanted to use a computer terminal; I assigned him to terminal 6.  He seemed very distressed and was sweating and shaking.  He kept talking incoherently about vortexes and the chemical make-up of water.  I almost asked him to leave, had it not been so early in the morning.  There weren't many people around he could disturb, but he was very agitated and loud.  After he was done on the computer he went down to the stacks as well, but I'm not sure what he did there.  Is he okay?"<p/>
+	You assure the librarian that he's fine, just a little mentally disturbed.  </loctext>
+
+    <action>
+      <choicetext>Explore the stacks.</choicetext>
+      <loctext>You make your way down to the basement and find rows and rows of books, quietly sitting on shelves.  Just when you think you've looked through all the stacks, you pass by a row that looks like it's been through a windstorm.  Books lay half-open in the aisles, pages to the floor, as if someone was trying to save their place.  As you tip-toe through the piles of books, you notice titles, call numbers: HM641, <i>The End of Civilisation: Science, Ideology..., Communities, Culture, and Scientific Discovery</i>, Darwin.  It looks like whoever was here was searching for something to do with science, evolution, and its effects on communities.  It could be related to Wesley, but it could be the library's  strange organization process or something.<p/>
+	As you wade through the books, one laying open on the floor catches your eye.  Frantic scribbles line each page.  Drawings of whirlpools and vortexes cover every white surface.  Maybe this does have something to do with Wesley.  You look through other books on the floor, but they don't seem to have the same scribbles as the one in your hand.  As you turn the book over to read the spine, you realize it's Darwin's <i>Origin of the Species</i>.
+	On your way out the door, you go to the computer terminal that the librarian mentioned earlier.  You find chemical diagrams, drawings labeled "nanites, hour 1," "nanites, hour 2," and drawings of an upside-down fountain, labeled "Inverted Fountain."  The drawings of the nanites are very strange to you.  They're not scientific diagrams, but drawings of a person's head being slowly filled up by little squiggles, what Wesley has labeled as "nanites."  You fold the illustrations up and put them in your pocket.  As for the fountain, there's only one place on campus that looks like a vortex: you make your way over to the fountain near the music department.  </loctext>
+    </action>
+
+    <action>
+      <choicetext>Visit terminal 6.</choicetext>
+      <loctext>You find chemical diagrams, drawings labeled "nanites, hour 1," "nanites, hour 2," and drawings of an upside-down fountain, labeled "Inverted Fountain."  The drawings of the nanites are very strange to you.  They're not scientific diagrams, but drawings of a person's head being slowly filled up by little squiggles, what Wesley has labeled as "nanites."  You fold the illustrations up and put them in your pocket.  As for the fountain, there's only one place on campus that looks like a vortex: you make your way over to the fountain near the music department.  </loctext>
+    </action>
+
+  </scen>
+
+<!--=======================WILLIAM==============================-->
+  <scen>
+    <cond><and>
+      <prescond name="Renata"/>
+      <actorcond var="name" val="William"/>
+    </and></cond>
+    <loctext>All of a sudden you here a voice calling to you as it walks by: ""Hi Officer Tapping.  Have a nice day!"  You wave to Professor Morrison's friend, Renata Altman as she walks past you.  </loctext>
+  </scen>
+
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="William"/>
+      <valcond var="Powell_William" val="false"/>
+    </and></cond>
+    <loctext>You stand out in front of Royce not sure where Wesley could have gone.  For all you know, somebody else entirely was using the nanotechnology building as a jungle gym.  Nobody that fits Wesley's description is outside.  You decide to go inside and take a look around.  You see one of your colleagues at the library's security desk speaking to someone on his radio.  </loctext>
+
+    <action>
+      <choicetext>Talk to the security officer.</choicetext>
+      <loctext>"Hey there Tom," you say as you walk up to the security desk.  "How are things going today?"<p/>
+	"Oh, hi William," Tom says, smiling.  "I just radioed Lee, who told me that I needed to talk to you.  We've had a crazy here the past few days.  Lee said that it might be the same guy that you were following around.  Thing is, I know this guy.  He looks just like one of the professors that used to come in all the time.  A real nice guy, you know?  Always said hello to me on his way down to the stacks; always chatted with his students he'd see while he was here.  He kinda opened up to me a few weeks back, said things weren't going great, that he had lost his professorship or whatever.  He said that things weren't going well between him and his girlfriend; thought she was cheating on him with another professor, his friend.  I don't know about that, but I can imagine that kinda thing happens a lot around here.  Anyway, he came in about a half an hour ago and didn't even say hello to me; he was too busy talking to himself.  I took a smoke-break ten minutes ago and saw him tear out of here with a book under his arm.  Made the alarms go off and everything."<p/>
+	You thank Tom for his information and walk through Powell just to make sure Wesley didn't leave anything behind.<p/>
+	You quietly make the rounds at Powell.  The second floor is filled with students studying in carrels, spread out on couches, asleep in chairs.  You make your way down to the basement and find rows and rows of books, quietly sitting on shelves.  Just when you think you've looked through all the stacks, you pass by a row that looks like it's been through a windstorm.  Books lay half-open in the aisles, pages to the floor, as if someone was trying to save their place.  As you tip-toe through the piles of books, you notice titles, call numbers: HM641, <i>The End of Civilisation: Science, Ideology..., Communities, Culture, and Scientific Discovery</i>, Darwin.  It looked like whoever was here was searching for something to do with science, evolution, something.<p/>
+As you wander outside the library you look towards the west over by JANSS steps.  There's no point in chasing the guy anymore--you don't even know where he could be.  You're not even sure why you're involved, really.  </loctext>
+      <setval var="Powell_William" val="true"/>
+    </action>
+
+    <action>
+      <choicetext>Explore the library.</choicetext>
+      <loctext>You quietly make the rounds at Powell.  The second floor is filled with students studying in carrels, spread out on couches, asleep in chairs.  You make your way down to the basement and find rows and rows of books, quietly sitting on shelves.  Just when you think you've looked through all the stacks, you pass by a row that looks like it's been through a windstorm.  Books lay half-open in the aisles, pages to the floor, as if someone was trying to save their place.  As you tip-toe through the piles of books, you notice titles, call numbers: HM641, <i>The End of Civilisation: Science, Ideology..., Communities, Culture, and Scientific Discovery</i>, Darwin.  It looked like whoever was here was searching for something to do with science, evolution, something.<p/>
+	As you leave the library you realize that you haven't talked with the security guard. "Hey there Tom," you say as you walk up to the security desk.  "How are things going today?"<p/>
+	"Oh, hi William," Tom says, smiling.  "I just radioed Lee, who told me that I needed to talk to you.  We've had a crazy here the past few days.  Lee said that it might be the same guy that you were following around.  Thing is, I know this guy.  He looks just like one of the professors that used to come in all the time.  A real nice guy, you know?  Always said hello to me on his way down to the stacks; always chatted with his students he'd see while he was here.  He kinda opened up to me a few weeks back, said things weren't going great, that he had lost his professorship or whatever.  He said that things weren't going well between him and his girlfriend; thought she was cheating on him with another professor, his friend.  I don't know about that, but I can imagine that kinda thing happens a lot around here.  Anyway, he came in about a half an hour ago and didn't even say hello to me; he was too busy talking to himself.  I took a smoke-break ten minutes ago and saw him tear out of here with a book under his arm.  Made the alarms go off and everything."<p/>
+	You thank Tom, and as you wander outside the library you look towards the west over by JANSS steps.  There's no point in chasing the guy anymore--you don't even know where he could be.  You're not even sure why you're involved, really.</loctext>
+      <setval var="Powell_William" val="true"/>
+    </action>
+  </scen>
+
+
+<!--=====================ROWAN==============================-->
+
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="Rowan"/>
+    </and></cond>
+    <loctext>Upon entering Powell, you go to the BOL Office and hook up your laptop to the wired network.  BOL is paranoid about wireless, and rightly so you think, so all technicians must be a part of the LAN network in order to have printing capabilities.  You check the email from the professor in Boelter first--usually they only email you if it's urgent.  <br/><br/><i>
+
+From: "Gary R. Morrison" &lt;gmorris@nt.ucla.edu&gt;<br/>
+Date: Thu, 15 Sep 2005 09:07:55 -0400<br/>
+Subject: re: email<br/>
+To: "Rowan Singh" &lt;rlsingh@bol.ucla.edu&gt;<br/><br/>
+
+Hi Mr. Singh,<br/><br/>
+
+I'm a professor researching nanotechnology.  This morning a large portion of my research was stolen, and soon after I received a threatening email (I've forwarded it to you).  If there is any possible way for you to figure out from where this email was sent or who sent it, I would be eternally grateful.  I would appreciate the quickest response possible, as I need to inform Campus Security if you find anything that could implicate anyone.  Please stop by my lab or office in Boelter with your findings.<br/><br/>
+
+Best,<br/><br/>
+
+G. Morrison<br/><br/></i>
+
+---------- Forwarded message ----------<br/><i>
+From: "N.0." &lt;nan0@hotmail.com&gt;<br/>
+Date: Thu, 15 Sep 2005 07:07:55 -0400<br/>
+Subject: good morning!<br/>
+To: "Gary R. Morrison" &lt;gmorris@nt.ucla.edu&gt;<br/><br/>
+
+Dear Professor Morrison,<br/><br/>
+
+You're probably having a VERY busy morning.  I took the vials for safekeeping; we wouldn't want anyone to get hurt, would we?  The NSF wouldn't want their wunderprofessor to get into any trouble.  Not that you would, right professor?  I'm sure that the nanites are perfectly safe for human consumption right now... helpful little souls.<br/><br/>
+
+Yours,<br/>
+nan0</i><br/><br/><p/>
+
+	You see one of the other tech guys, Barry.  "</loctext>
+
+    <action>
+      <cond><valcond var="Powell_Rowan" val="false"/></cond>
+      <choicetext>Show Barry the email.</choicetext>
+      <loctext>You forward the email to Barry and walk over to him.  Playing with email really isn't your specialty.  "Hey Barry, I just forwarded you an email.  A professor friend of mine needs to know where an email was sent from.  It may have to do with a theft on campus.  Can you figure it out?"<p/>
+Barry sits down in front of his computer and begins typing furiously.  "Um, yeah, okay.  Got it!  It was actually sent from a wireless connection in here." 
+"The library?"<p/>
+"Yep, probably a laptop, and not one from CLICC.  I think it was probably sent from the basement level--near the stacks.  Will that help your professor friend?"<p/>
+"I dunno, I'm not too sure what's going on,"  you tell him.  You need to go back to Boelter and talk with Professor Morrison.  Since it was sent from a hotmail account, there's probably no way of tracing the email back to a real person.<p/>
+"Whoever sent it is pretty whacked out.  Something about nanoresearch?  A vial?"<p/>
+"I know.  It's a really strange message.  Hey, can you keep this under wraps?  I think that the professor might have to go to the police, so we should keep quiet about this."<p/>
+"Of course.  Hey, call me if you need any more help.  You know me, I watch enough CSI that I can totally help with an investigation!"  You shake your head.  Somehow, you don't think this will be as exciting as an episode of CSI.  You put your laptop back in its case and head over to Professor Morrison's lab to tell him what you've discovered.  </loctext>
+      <setval var="Powell_Rowan" val="true"/>
+
+    </action>
+  </scen>
+
+
+</location>

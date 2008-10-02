@@ -1,0 +1,37 @@
+<?xml version="1.0" ?> 
+
+<!--list of initialization commands to setup a new game-->
+
+<!DOCTYPE init [
+<!ELEMENT init (commands)*>
+
+<!ENTITY commands "setval|setvar|getitem|enteractor|moveactor|leaveactor|setpath|settimer">
+
+<!ELEMENT setval EMPTY>
+<!ATTLIST setval var NMTOKEN #REQUIRED val CDATA #REQUIRED>
+<!ELEMENT setvar EMPTY>
+<!ATTLIST setvar var NMTOKEN #REQUIRED var2 NMTOKEN #REQUIRED>
+<!ELEMENT getitem EMPTY>
+<!ATTLIST getitem name NMTOKEN #REQUIRED>
+<!ELEMENT enteractor EMPTY>
+<!ATTLIST enteractor name IDREF #REQUIRED location IDREF #IMPLIED> <!--create an instance of an actor-->
+<!ELEMENT leaveactor EMPTY>                                        <!--enter/leaveactor trigger enter/leaveevents-->
+<!ATTLIST leaveactor name IDREF #REQUIRED location IDREF #IMPLIED> 
+<!ELEMENT setpath EMPTY>
+<!ATTLIST setpath path NMTOKEN #REQUIRED>
+<!ELEMENT settimer EMPTY>
+<!ATTLIST settimer name NMTOKEN #REQUIRED time NMTOKEN #REQUIRED> <!--in seconds-->
+
+<!ELEMENT settimer (#PCDATA)>
+<!ATTLIST settimer to NMTOKEN #REQUIRED from NMTOKEN #REQUIRED>
+]>
+
+
+<init>
+  <enteractor name="Morrison" location="office"/>
+  <setval var="WesleyState" val="start"/>   <!--"start/Bomb/Janss/Royce"-->
+  <setval var="MorrisonState" val="start"/>  <!--"start/William/Renata/Renata2/left"-->
+  <setval var="RowanHeard" val="false"/>     <!--Rowan hears Jill and Wesley in lab: "true/false"-->
+  <setval var="RenataLeftLab" val="false"/>  <!--????-->
+  <setval var="AmandaRoyce" val="start"/>    <!--for nested dialog: "start/stairs"-->
+</init>

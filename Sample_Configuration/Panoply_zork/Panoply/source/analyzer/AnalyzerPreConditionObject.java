@@ -1,0 +1,117 @@
+package analyzer;
+
+import java.io.*;
+import java.util.*;
+import analyzer.event.AnalyzerEvent;
+import analyzer.event.EventParsingException;
+
+
+/**
+ * @author Nam Nguyen
+ * 
+ * This specify the precondition object that cause a certain event to happen
+ *
+ */
+public class AnalyzerPreConditionObject implements AnalyzerObject{
+	AnalyzerObjectType type;
+	String ID;
+	AnalyzerObjectState state;
+	
+	public AnalyzerPreConditionObject (AnalyzerObjectType atype, String aID, AnalyzerObjectState aState){
+		type = atype;
+		ID = aID;
+		state = aState;
+	}
+	
+	/*
+	 * (non-Javadoc)
+	 * @see analyzer.AnalyzerObject#getAnalyzerObjectID()
+	 * implement AnalyzerObject
+	 * 
+	 */
+	public String getAnalyzerObjectID(){
+		return ID;
+	}
+	
+	/*
+	 * (non-Javadoc)
+	 * @see analyzer.AnalyzerObject#getAnalyzerObjectType()
+	 * implement AnalyzerObject
+	 * 
+	 */
+	public AnalyzerObjectType getAnalyzerObjectType(){
+		return type;
+	}
+	
+	/*
+	 * (non-Javadoc)
+	 * @see analyzer.AnalyzerObject#getAnalyzerObjectState()
+	 * implement AnalyzerObject
+	 * 
+	 * 
+	 */
+	public AnalyzerObjectState getAnalyzerObjectState(){
+		return state;
+	}
+	
+	/**
+	 * @param st: String Tokenizer with preset seperator
+	 * @return AnalyzerPreConditionObject
+	 * @throws EventParsingException
+	 */
+	public static AnalyzerPreConditionObject parse(StringTokenizer st)
+				throws EventParsingException{
+		AnalyzerObjectType atype = null;
+		String aid = null;
+		AnalyzerObjectState astate = null; 
+		while (st.hasMoreTokens()){
+			String tagName = st.nextToken();
+			if (AnalyzerEvent.PRE_COND_TYPE_TAG.equals(tagName)){
+				atype = AnalyzerObjectType.parseObjectType(st);				
+			} else if (AnalyzerEvent.PRE_COND_UID_TAG.equals(tagName)){
+				aid = AnalyzerEvent.parseString(st);		
+			} else if (AnalyzerEvent.STATE_OPEN_TAG.equals(tagName)){
+				astate = AnalyzerObjectState.parse(st);
+			} else if (AnalyzerEvent.PRE_COND_CLOSE_TAG.equals(tagName)){
+				return new AnalyzerPreConditionObject(atype, aid, astate);
+			} else throw new EventParsingException(EventParsingException.INVALID_TAG);
+		}
+		throw new EventParsingException(EventParsingException.CLOSE_TAG_EXPECT); 
+	}
+
+	/*
+	 * 
+	 * the string representation of this condition with tags name
+	 * normally used to output to logfile
+	 * 
+	 */
+	public String toLogString() {
+		/*
+		String preCondStr = AnalyzerEvent.PRE_COND_TYPE_TAG+AnalyzerEvent.EVENT_SEPERATOR_TOKEN
+					+ panoplyEvent.getAnalyzerObjectType().toString()+AnalyzerEvent.EVENT_SEPERATOR_TOKEN
+					+ AnalyzerEvent.PRE_COND_UID_TAG+AnalyzerEvent.EVENT_SEPERATOR_TOKEN
+					+ panoplyEvent.getAnalyzerObjectID()+AnalyzerEvent.EVENT_SEPERATOR_TOKEN;
+		
+		// add the state of the event if available
+		String state = panoplyEvent.getAnalyzerObjectState();
+		if (state!=null) preCondStr = preCondStr + state;
+		preCondEventByUserDefID.add(preCondStr);
+		*/
+		StringBuilder sb = new StringBuilder(AnalyzerEvent.PRE_COND_TYPE_TAG);
+		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
+		sb.append(type);
+		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
+		sb.append(AnalyzerEvent.PRE_COND_UID_TAG);
+		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
+		sb.append(ID);
+		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
+		if (state!=null) {
+			sb.append(AnalyzerEvent.STATE_OPEN_TAG);
+			sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
+			sb.append(state.toLogString());
+		}
+		sb.append(AnalyzerEvent.PRE_COND_CLOSE_TAG);
+		sb.append(AnalyzerEvent.EVENT_SEPERATOR_TOKEN);
+		return sb.toString();
+	}
+}

@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?> 
+
+<!--locations and actors use almost exactly the same DTD-->
+
+<!--location
+    - text - static description
+    - extra text that is not displayed, but can be inserted into location text when paths interfere
+    - player(s)- player join/leave text
+    - scen(s) - conditional interactions specific to this location-->
+<!ELEMENT location (loctext?,(extrathought|extradesc)*,(enterevent|leaveevent|timerevent)*,scen*)>
+<!ATTLIST location name ID #REQUIRED path NMTOKEN #REQUIRED>
+   <!--path should perhaps be an IDable child of location, but then we couldn't put
+       each path-location in a separate file, right?-->
+
+
+<!--each player should have a property "name" that contains "SecurityGuard" etc...
+    personas are less rigid now, so we may need a mechanism for creating one when you jump to another narrative path-->
+<!--path property as well?  For a player on the Wesley path, "Wesley" should be his path,
+    to differentiate him from the npc Wesley in the narrative path-->
+<!--each actor should have a property "location" that contains the name of their location-->
+<!ELEMENT actor (loctext?,player*,scen*)>
+<!ATTLIST actor template ID #REQUIRED type (npc|item) #REQUIRED name NMTOKEN #IMPLIED>
+
+<!--THE 4 KINDS OF 'TEXT' used in different contexts-->
+<!--to each description #PCDATA field we can add an optional sound file url with a media tag-->
+<!--loctext is description that goes in the location description box e.g. "There is a cat here"-->
+<!ELEMENT loctext (#PCDATA|media|p|i|thought|desc|repthought|repdesc|repany|player|s|playerposs)*>
+<!--choicetext name an action the player can perform-->
+<!ELEMENT choicetext (#PCDATA|media|p|i)*>
+<!--acttext describes an action that has occurred while a player is in a location e.g. "player 5 enters"-->
+<!ELEMENT acttext (#PCDATA|media|p|i|player|s|playerposs)*>
+<!--whispertext is like acttext except it is addressed sent only to the acting player-->
+<!ELEMENT whispertext (#PCDATA|media|p)*>
+
+<!ELEMENT media EMPTY>
+<!ATTLIST media url CDATA #REQUIRED type NMTOKEN "audio">
+<!ELEMENT p EMPTY>            <!--paragraph marker; do we need to deal with html tags here?-->
+<!ELEMENT i EMPTY>
+<!ELEMENT br EMPTY>
+
+<!--flags to personalize text-->
+<!ELEMENT player EMPTY>	      <!--replaced with the actor's name, e.g. "Jamie" or "you" (CAPITALIZE!)-->
+<!ELEMENT playerposs EMPTY>   <!--repalced by the possessive of the actor's name, e.g. "Jamie's" or "your"-->
+<!ELEMENT Player EMPTY>	      <!--Capitalized versions of the above tags-->
+<!ELEMENT Playerposs EMPTY>
+<!ELEMENT s EMPTY>            <!--grammatical: replaced by an "s" if the actor is not the player-->
+<!ELEMENT es EMPTY>           <!--grammatical: replaced by an "es" if the actor is not the player-->
+
+
+<!--text merging tags; probably used only for location text in Wesley and Nanite paths-->
+<!ELEMENT thought (#PCDATA)>  <!--indicates a thought or piece of description that can be transplanted-->
+<!ELEMENT desc (#PCDATA)>
+<!ELEMENT repthought (#PCDATA)>  <!--indicates text that can be replaced by text from another path-->
+<!ELEMENT repdesc (#PCDATA)>
+<!ELEMENT repany (#PCDATA)>      <!--can be replaced by anything, either thought or desc-->
+
+<!ELEMENT extrathought (#PCDATA)>
+<!ELEMENT extradesc (#PCDATA)>
+
+
+<!--event handlers that are triggered when a player/actor enters or leaves a location or a timer expires-->
+<!ELEMENT enterevent (acttext?,cond?,(commands)*)>
+<!ATTLIST enterevent name NMTOKEN #REQUIRED>
+<!ELEMENT leaveevent (acttext?,cond?,(commands)*)>
+<!ATTLIST leaveevent name NMTOKEN #REQUIRED>
+<!ELEMENT timerevent (acttext?,cond?,(commands)*)>
+<!ATTLIST timerevent name NMTOKEN #REQUIRED >
+
+
+
+
+
+<!--each scenario consists of necessary conditions (none -> always), description text, and available actions-->
+<!--the description text is added onto the room description-->
+<!--location scenarios are not necessarily related, so their conditions can overlap, unlike actor's-->
+<!--ACTOR SCENARIO CONDITIONS SHOULD NOT OVERLAP: 2 scens applying in the same location
+    probably means trouble... or maybe that's useful-->
+<!ELEMENT scen (loctext,cond?,action*)>
+
+<!ELEMENT cond (not|and|or|valcond|varcond|prescond|actorcond|event)>
+<!ELEMENT not (not|and|or|valcond|varcond|prescond|actorcond|event)>
+<!ELEMENT and (not|and|or|valcond|varcond|prescond|actorcond|event)+>  <!--prefix boolean operators-->
+<!ELEMENT or  (not|and|or|valcond|varcond|prescond|actorcond|event)+>
+
+<!--condition statements to test variables or the presence of a player-->
+<!--compares two variables-->
+<!ELEMENT varcond EMPTY>
+<!ATTLIST varcond var NMTOKEN #REQUIRED  
+                  op (eq|ne|gt|lt|ge|le) "eq"
+                  var2 NMTOKEN #REQUIRED>
+                  <!--perhaps IDREFs, but where would we define the ID?-->
+
+<!--compares a variable to a value-->
+<!ELEMENT valcond EMPTY>
+<!ATTLIST valcond var NMTOKEN #REQUIRED 
+                  op (eq|ne|gt|lt|ge|le) "eq"
+                  val CDATA #REQUIRED>  
+
+<!--tests whether an actor is present in a location (no location/path specified -> this one)-->
+<!--WHERE do we define TEAMS? Narrative path players are should only be affected by team members and players in on
+    the Wesley and Nanite paths, so probably inside the application, in the same place that
+    we define Professor, SecurityGuard etc.-->
+<!ELEMENT prescond EMPTY>
+<!ATTLIST prescond name NMTOKEN #REQUIRED
+                   path NMTOKEN #IMPLIED
+                   location NMTOKEN #IMPLIED>
+
+
+<!--event such as a timer occurs RETHINK!-->
+<!ELEMENT event EMPTY>
+<!ATTLIST event type NMTOKEN "timer" name NMTOKEN #REQUIRED>
+
+<!--item in the player's (maybe actor's?) inventory-->
+<!ELEMENT invencond EMPTY>
+<!ATTLIST invencond name NMTOKEN #REQUIRED>
+
+<!--test variables associated with the player-->
+<!ELEMENT actorcond EMPTY>
+<!ATTLIST actorcond var NMTOKEN #REQUIRED 
+                      op (eq|ne) "eq"
+                      val CDATA #REQUIRED>  
+
+
+<!--actions allow the players to interact with the location; they can be nested
+    - acttext is the option available to the user
+    - text describes what happens
+    - additional conditions specific to whether this course of action is available (none -> always)
+    - commands alter gamestate as a result of the action-->
+<!ELEMENT action (choicetext,acttext?,whispertext?,loctext?,cond?,(commands)*,(action,(action*,defaction?))?)>
+
+<!ELEMENT defaction (acttext?,whispertext?,loctext?,cond?,(commands)*)>
+
+
+<!ENTITY commands "setval|setvar|getitem|enteractor|moveactor|leaveactor|setpath|settimer">
+
+
+<!--ELEMENT refresh EMPTY-->   <!--reevalutes all the scen statements and remakes the location description, e.g. an npc gets up and leaves-->
+<!ELEMENT setval EMPTY>
+<!ATTLIST setval var NMTOKEN #REQUIRED val CDATA #REQUIRED>
+<!ELEMENT setvar EMPTY>
+<!ATTLIST setvar var NMTOKEN #REQUIRED var2 NMTOKEN #REQUIRED>
+<!ELEMENT getitem EMPTY>
+<!ATTLIST getitem name NMTOKEN #REQUIRED>
+<!ELEMENT enteractor EMPTY>
+<!ATTLIST enteractor name IDREF #REQUIRED location IDREF #IMPLIED> <!--create an instance of an actor-->
+<!ELEMENT leaveactor EMPTY>                                        <!--enter/leaveactor trigger enter/leaveevents-->
+<!ATTLIST leaveactor name IDREF #REQUIRED location IDREF #IMPLIED> 
+<!ELEMENT setpath EMPTY>
+<!ATTLIST setpath path NMTOKEN #REQUIRED>
+<!ELEMENT settimer EMPTY>
+<!ATTLIST settimer name NMTOKEN #REQUIRED time NMTOKEN #REQUIRED> <!--in seconds-->
+
+<!ELEMENT settimer (#PCDATA)>
+<!ATTLIST settimer to NMTOKEN #REQUIRED from NMTOKEN #REQUIRED>
+

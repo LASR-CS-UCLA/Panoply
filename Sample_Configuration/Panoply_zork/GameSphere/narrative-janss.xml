@@ -1,0 +1,137 @@
+<!DOCTYPE location SYSTEM "locationDTD.xml">
+
+<location name="Janss Steps" path="narrative">
+
+  <loctext>When looking west from Royce or Powell, it appears the earth slips off into nothing.  Students descend into the void, heads bobbing against the sky.  The JANSS steps start out of nowhere and continue down to meet with football fields and the gymnasium.  From the top of the steps, everything appears in miniature, but by the time one gets to the bottom of the steps and charts their progress by looking back, Royce looms overhead-a rosy blot against the sky.  Not many people sit on these steps, although people nap and chat on the grassy hills on either side of the stairs.  These steps are in limbo-giving people easy passage to classes, libraries, and the main veins of campus.  They are for climbing, a place of transit, not a sedentary place for staying.  </loctext>
+
+<!--this syntax sucks, change it; trigger when any of the players comes here after Wesley's been to the bomb shelter-->
+<!--the way the narrative is written, constraints like this may screw up player's story-->
+  <enterevent name="William">
+    <cond>
+      <valcond var="WesleyState" val="Bomb"/>
+    </cond>
+    <setval var="WesleyState" val="Janss"/>
+  </enterevent>
+  <enterevent name="Rowan">
+    <cond>
+      <valcond var="WesleyState" val="Bomb"/>
+    </cond>
+    <setval var="WesleyState" val="Janss"/>
+  </enterevent>
+  <enterevent name="Amanda">
+    <cond>
+      <valcond var="WesleyState" val="Bomb"/>
+    </cond>
+    <setval var="WesleyState" val="Janss"/>
+  </enterevent>
+  <enterevent name="Renata">
+    <cond>
+      <valcond var="WesleyState" val="Bomb"/>
+    </cond>
+    <setval var="WesleyState" val="Janss"/>
+  </enterevent>
+
+
+
+<!--=====================RENATA==============================-->
+
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="Renata"/>
+      <valcond var="WesleyState" val="Janss"/>
+      <valcond var="Janss_Renata" val="false"/>
+    </and></cond>
+    <loctext>Somewhere around the Royce quad you lose Wesley's trail.  You walk over and sit at the top of Janss steps, close to Royce Hall, and watch as two women carry on a conversation on the middle of the steps.  You squint your eyes, it looks like Jill Sorenson, that strange graduate student you met in Morrison's lab, is deep in conversation with another student.  You're not sure what they're saying; you're too far away and if you go any closer, they're sure to see you.  </loctext>
+
+    <action>
+      <choicetext>"What the hell," you think to yourself as you get up and walk slowly down the grassy slope towards the two women.</choicetext>
+      <loctext>As you walk towards the two women, William Tapping, the security officer, begins to descend the steps, obviously intent on listening to the two women.  You sit against a nearby tree and watch the scene unfold as you pretend to dig through your purse.  The two women are talking about money it seems.  From the bits of conversation you're able to hear, Jill is asking the other student if she wants "in" on a deal that she's made.  Drugs?  When you hear Jill mention the word "nanites," your hand freezes in your purse.  Selling the nanites?  You listen more closely.  To a pharmaceutical company?--that's preposterous!<p/>The women's conversation stops as Tapping gets closer.  They continue walking up the stairs to the top of JANSS steps, and you can't hear them anymore.  Tapping waits until the girls are out of sight and continues following them at a distance.  </loctext>
+      <setval var="Janss_Renata" val="true"/>
+    </action>
+
+
+    <action>
+      <choicetext>"I'll just sit and watch," you tell yourself.  Maybe they'll come this way.</choicetext>
+      <loctext>As you walk towards the two women, William Tapping, the security officer, begins to descend the steps, obviously intent on listening to the two women.  They seem to be having a heated conversation, but you're too far away to tell what they're saying.  The women's conversation stops as Tapping gets closer.  They continue walking up the stairs to the top of JANSS steps, trying to avoid anyone overhearing their conversation.  Tapping waits until the girls are out of sight and continues following them at a distance.<p/>The girls turn towards Royce and begin to walk towards you, oblivious that you are perched on the cement railing.  You sit and watch them come closer as you pretend to dig through your purse.  You can hear a few sentences as they pass by you and into Royce's open-air hallway.  Something about "nanites being the next big technology" and "make it worth your while....$15,000....new business venture."<p/>Selling the nanites?  You listen more closely but can't hear anything else.  Morrison would never sell his experiments at this early point in his research!  He would have told you if he'd done that.<p/>Without any warning, the girls break into a run towards Royce.  "He's threatening to jump!" one of them yells as they run.  </loctext>
+      <setval var="Janss_Renata" val="true"/>
+    </action>
+  </scen>
+
+
+<!--=====================ROWAN==============================-->
+
+  <scen>
+    <cond>
+      <actorcond var="name" val="Rowan"/>
+    </cond>
+    <loctext>Wesley doesn't go up the steps; he continues north to the smaller steps about thirty feet past the more public ones.  His pace slows down as he walks up the stairs.  You both slowly walk and watch his progress up the stairs.  He's raving to someone standing next to him, except nobody is there.  From the base of the JANSS steps you see him inching closer and closer to Royce.  Suddenly, he sits down in the middle of the stairs and begins to wail.<p/>
+	"I've got to go help him," screams Vanessa.  "He's lost everything.  He needs me!"<p/>
+	"He's raving.  He's not even going to recognize you.  Vanessa, please don't go over there.  We need to call the police.  He's wanted for murder."<p/>
+	"But I can calm him down, Rowan.  I've always been able to calm him down when nobody else could."  Vanessa breaks free from your grasp and runs up the Royce steps to comfort Wesley.  You watch, helpless to stop her.  <p/>
+	Looking up at the top of Royce steps, you see Jill, the woman who ran out of lab, deep in conversation again.  Off to your left, a woman sits by one of the trees, rummaging through her purse.  Nobody seems to have heard Wesley's moans.  <p/>
+	When you look back to Wesley, what you see surprises you.  Wesley sits on the steps, and Vanessa holds his hands, comforting him.  She helps him get up, smoothes his rumpled jacket and starts walking up towards Royce. <p/>
+	You watch them from a distance, and then slowly climb the JANSS steps, following them as they get closer and closer to the top.  Near the top of the stairs, Wesley screams loudly and breaks into a run, shaking free of Vanessa's hold, disapearing from view.  This time Jill and the woman hear.  Their heads jerk towards the direction of Wesley's screams and they run towards the sound.  You both follow Wesley's path up the side stairs.  </loctext>
+  </scen>
+
+
+<!--=====================AMANDA==============================-->
+  <scen>
+    <cond>
+      <actorcond var="name" val="Amanda"/>
+    </cond>
+
+    <loctext>Jill begins walking down the steps and lights a cigarette.  You decline her offer and ask why she wanted to talk to you so badly.<p/>
+	"Listen Amanda, we've known each other for a long time.  God, we've been working on this nanite project for what seems like forever.  If we don't get that sample back then our whole dissertation is screwed."<p/>
+	"Yeah, I know we're screwed," you tell her.  "But unless we get the vials back, there's nothing that we can do to make it better."<p/>
+	"Don't be too sure about that," smirks Jill.  "Yeah,  we have to get the sample back from Wesley but I can make it worthwhile if you retrieve the sample for me.  How about $15,000?  I've recently started a business venture that could turn out to be very lucrative for both of us.  No need to answer now--just think about it."<p/>
+	"There's nothing to think about," you tell Jill without hestitation.  "It's completely unethical.  The nanites aren't ready to be given to anyone in their current state.  It's dangerous until they're tested properly."<p/>
+	An insistent ringing noise blares from Jill's pocket.  "Oh, hold on," Jill says, handing you her  cigarette.  <p/>
+	You listen with a hardened heart to the one-sided conversation.  You can't believe Jill just tried to ask you to help her.  Like hell.  And for $15,000?  That doesn't even cover your student loans from undergrad.  Now you're stuck listening to Jill yak to someone about all the money she'll make.<p/>
+	"Oh shit, really?  He's at the stairs?  On the side of Royce?"  She folds her phone.  "I found him.  I knew if I paid off some undergrads they'd come in handy." <p/>
+	"What?  Wesley's there?"  <p/>
+	"Yeah and he's threatening to jump!"<p/>
+	You both run towards Royce.  </loctext>
+  </scen>
+
+
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="Amanda"/>
+      <prescond name="William"/>
+    </and></cond>
+    <loctext>Jill points to a man following you down the stairs.  "Isn't that the security guard from this morning?  Dude.  He better not be trying to listen to us."  You both walk back up the stairs towards the top, trying to keep a large distance between you and the guard.  </loctext>
+  </scen>
+
+<!--=======================WILLIAM==============================-->
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="William"/>
+      <valcond var="Janss_William" val="false"/>
+    </and></cond>
+<loctext>You message Lee, but he's away from his desk and you get no response.  You look around for suspicious behavior, but other than a few quickly-walking students, you don't see anybody looking particularly crazy.  Looking out over UCLA, at the football field and quad, the campus seems quiet to you.  <p/>
+As you look down over the steps you see two women deep in conversation a few step-tiers below you.  You watch them and slowly realize that you've seen one of them, maybe both of them before...this morning...in Professor Morrison's lab.  You take a small notebook from your back pocket and flip through a few pages until you see a list of names and phone numbers from this morning.  Jill.  Jill Sorenson--she's the tall, blonde one who was so upset about her dissertation research!  You slowly walk down the stairs towards the two girls and you begin to pick up broken pieces of conversation:<p/>
+"...retrieve the sample for me..."<p/>
+"$15,000......started new business venture........."<p/>
+"...not sure about the legality.......dangerous........tested properly."<p/>
+As you pass the girls on your slow descent to the bottom, Jill turns to you, recognizing you instantly and ushering her companion up the stairs, away from your prying ears.  You look back to find the girls disappearing from view as they walk away from the steps and into the Royce quad.  </loctext>
+
+    <action>
+      <choicetext>Stay where you are--Jill's conversation is really none of your business since she's not a suspect.</choicetext>
+      <loctext>When your gaze strays from the two women up to Royce, movement attracts your eyes.  A person runs near Royce, acting very strangely.  </loctext>
+      <setval var="Janss_William" val="true"/>
+    </action>
+
+    <action>
+      <choicetext>Climb up a few stairs until you can hear bits of their conversation again--it seemed to be about the case you've been working on all day.</choicetext>
+      <loctext>You only hear a few bits of the continued conversation between the two girls, and that's only because the discussion gets more and more heated:
+"But why would I....unethical to...."<p/>
+"Oh shit.....stairs?"<p/>
+"What, Wesley's......"<p/>
+"......threatening to jump!"<p/>
+You hear footsteps heading north as you bound back up the steps, looking for where the two women might have gone.  </loctext>
+      <setval var="Janss_William" val="true"/>
+    </action>
+
+  </scen>
+
+</location>

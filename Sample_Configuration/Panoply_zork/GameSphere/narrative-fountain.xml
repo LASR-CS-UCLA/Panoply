@@ -1,0 +1,94 @@
+<!DOCTYPE location SYSTEM "locationDTD.xml">
+
+<location name="Inverted Fountain" path="narrative">
+
+  <loctext>It's quiet; you hear the fountain first.  Campus opens up around the fountain and leaves a blessedly blank space among its usual crowd of buildings.  It's deceptive, this fountain.  Small children race from their strollers and family to peer over the edge, new students casually wander over to take a look, while others sit on the nearby steps,avoiding any kind of look into the abyss.  To the children, the fountain must look ominous, with its sullen grey rock-face that slowly bleeds into a gaping hole--water gushing into a waiting mouth.  The closer you get to the fountain, the more you hear the rush of water, and once you're actually sitting on its lip, the outside noises of children playing and mothers scolding dissipates until all you hear is the moving water.  Dante would have loved this place--loved its wildness.  </loctext>
+
+<!--=====================RENATA==============================-->
+
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="Renata"/>
+      <valcond var="Fountain_RenataWesley" val="false"/>
+    </and></cond>
+    <loctext>The Inverted Fountain seems empty of any real evidence that Wesley was ever there.  You sit on the edge of the fountain and begin to read the copy of Dante.  There are a few lines that seem related to the inverted fountain--dismal circles and the like--but nothing overt.  Then, half-way down the page you see another passage with furious underlines beneath its letters:<br/><br/><i>          "Master," I said to him, "now tell me more.<br/>          This Fortune whom you touch on with me here,<br/>          Who is she with the world's wealth in her grip?"<br/><br/>70       And he replied, "O foolhardy creatures,<br/>          What immense ignorance trips you up!<br/>          Now I want you to absorb my teaching.<br/>          "The One whose wisdom transcends everything<br/>          Fashioned the heavens and to them gave his guides,<br/>75       So that one pole shines out to the other,</i><br/><br/>Almost illegible scribbles surround the underlines.  You can't make out what it says at all other than a stray word here and there: <i>nanites, powerful, the end, different.</i>  It makes no sense to you at all.<p/>All of a sudden a figure hits you as it runs by.  "Hey!" you yell, as you feel the book being grabbed out of your hand.  "That's my book!"  Who you see as you look up surprises you.  Wesley runs by you, the book in his trailing left hand, his face contorted painfully.<p/>"Ours," he screams, his voice hissing.  He continues running with an uneven gait toward the north side of campus, black jacket blowing behind him.<p/>It takes you a moment to gather your senses, to realize that Wesley just took back one of his prized possessions.  Was that Wesley?  Why would he use the plural: ours?  It makes no sense.  </loctext>
+
+    <action>
+      <choicetext>Call Morrison.</choicetext>
+      <loctext>As you quickly walk towards the rapidly shrinking Wesley, you call Morrison again.  This time you get voicemail and leave a message: "Gary, It's Renata.  You need to come to North Campus quickly.  I've been chasing Wesley all morning.  I the vials Gary and it was empty.  Empty!  Gary, I'm chasing him right now.  What do you want me to say?  Call me.  Come up to North Campus.  For God's sake, Gary.  Do something."  You put the phone inside your purse, heft it onto your right shoulder, and sprint towards North Campus.</loctext>
+      <setval var="Fountain_RenataWesley" val="true"/>
+    </action>
+
+  </scen>
+
+
+<!--=====================ROWAN==============================-->
+
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="Rowan"/>
+      <valcond var="Fountain_Rowan" val="false"/>
+    </and></cond>
+    <loctext>Usually you start your day by visiting the Bruin Online offices in Powell, but they won't care if you're a few minutes late; Vanessa obviously needs someone to listen to her.  "I knew it was coming," Vanessa whispers, almost too softly to be heard over the downward cascade of water.  "I mean, you know all about what happened to him--you were the one who found the remnants on his hard-drive that the prosecutors are using as evidence.  Jason Wesley is not a nice guy, I know this, I've experienced it first hand, but see, he used to be such a wonderful person that it's been really hard for me to let go of him.<p/>You nod.  You've never really experienced the emotions she seems to be feeling, but you're willing to be there for her.  "Well Vanessa, it seems like you made the right decision, ending it with him.  He's obviously not the same guy you started dating.  I know that you've been with him long enough to feel like you're responsible for his well-being, but you're not.  He's a grown man, whether he's in his right mind or not."  There.  You were empathetic and kind; just what she needs.<p/>Vanessa murmurs in affirmation.  "If he did steal that professor's research, there's no way I want him in my life.  And from what you found on his computer, it's almost positive that he did.  He hangs out in Powell now that he doesn't have an office anymore. I dunno, he's obsessed with this campus right now.  Obsessed with the new nanotech building where he would have started his new full professorship, he's obsessed with Professor Morrison's research into these silly nanites, and he's obsessed with me.  It's not a good combination, really," she says, getting up to go to Boelter Hall, where she works as an editor.  "Well, that's it.  His obsessions are out of life and there's nothing I could about it anyway.  Come see me later if you're around.  I've been hanging out in the garden these past few weeks.  I get more work done there than in my dinky little office."<p/>You watch her as she walks slowly over to Boelter.  You really like her, but you're just the guy on the bus, not this Wesley character to whom she seems so attached.  </loctext>
+
+    <action>
+      <choicetext>Check your Blackberry for email.</choicetext>
+      <loctext>The usual emails from your boss about your day's tasks and also an email from one of the professors in Boelter.  You'll deal with it when you get to Powell--technically speaking, your day hasn't started yet.<p/>As you're leaving, you notice a person in a black coat begin to walk methodically around the fountain's edge.  "Weirdo," you think to yourself.  "I hate it when people talk to themselves."  You shake your head as you walk by him.  </loctext>
+    <setval var="Fountain_Rowan" val="true"/>
+
+    </action>
+
+    <action>
+      <choicetext>Head to Powell; it's time to start your day</choicetext>
+      <setval var="Fountain_Rowan" val="true"/>
+    </action>
+
+  </scen>
+
+
+<!--=====================AMANDA==============================-->
+  <scen>
+    <cond>
+      <prescond name="Jill"/>
+      <actorcond var="name" val="Amanda"/>
+    </cond>
+    <loctext>At the fountain, you see Jill Sorenson with her back to you, talking on her cell phone.  </loctext>
+
+    <action>
+      <cond>
+        <valcond var="Fountain_Amanda" val="false"/>
+      </cond>
+      <choicetext>Listen in.</choicetext>
+      <loctext>You sidle up closer to Jill.  Through the roaring of the fountain, she can't hear that you're only a few feet away.  "Yes, I'm well aware of the consequences.  Yes, I know today was the date we had planned, but some nut job took the nanites before I could.  No, I have a strong idea of who it might be.  Yeah, this professor who just got canned and has an axe to grind.  My price is still two million and I will get you the sample before the day ends.  Trust me."<p/>You quickly walk away from Jill.  Jill was going to sell the nanites?  It's your dissertation project too!  It's Morrison's research!  How could she do something like this?<p/>You slowly walk around the fountain.  As you back up, you accidentally run into a man, staring at the fountain.<p/>"Oh, sorry sir, I wasn't paying attention to where I was going."  You smile half-heartedly.<p/>"That's okay.  This seems to be the place to be today; I saw this guy doing the weirdest stuff earlier," the man laughs and shakes his head.<p/>"You did?  What was he doing?" you wonder if it could have been Wesley doing this weird stuff.<p/>"I've been here studying all morning.  There was a man here an hour ago who looked really disoriented.  I thought he was a tourist, but then he jumped into the fountain and tried to get into the vortex hole at the center.  Then I knew he wasn't a tourist, but probably sick.  He kept shouting, 'They're inside me!  They inside me!'  It was totally bizarre.  I asked him if he needed help and he said no he was going to go to the construction site next to the Bomb Shelter.  Then he gave me this."<p/>He opens a book on Skelton and hands you a badly-worn strip of paper.  On it, are a few lines of poetry: <br/><br/><i>I'd eat, each moment<br/>of that soft-finned fruit,<br/>inverted fountain in which I don't see me.</i>><br/><p/>You nod in affirmation.  What he's describing does sound pretty weird.  It also sounds like something that Wesley would do.  The man excuses himself and when you try and hand the paper back to him, he waves you off.  "You can keep it!" he chuckles as he goes back to his book.  You look to your left and see Jill still on the phone.<p/>As you walk towards the Bomb Shelter, you try and call Morrison to tell him about Jill, but your calls go directly to voice mail.  You leave a message that alludes to Jill's dishonesty and tell Professor Morrison to call you as soon as he can.  </loctext>
+      <setval var="Fountain_Amanda" val="true"/>
+    </action>
+
+    <action>
+      <cond>
+        <valcond var="Fountain_Amanda" val="false"/>
+      </cond>
+      <choicetext>Look for Wesley around the fountain; it's rude to eavesdrop.</choicetext>
+      <loctext>You slowly walk around the fountain.  As you back up, you accidentally run into a man, staring at the fountain.<p/>"Oh, sorry sir, I wasn't paying attention to where I was going."  You smile half-heartedly.<p/>"That's okay.  This seems to be the place to be today; I saw this guy doing the weirdest stuff earlier," the man laughs and shakes his head.<p/>"You did?  What was he doing?" you wonder if it could have been Wesley doing this weird stuff.<p/>"I've been here studying all morning.  There was a man here an hour ago who looked really disoriented.  I thought he was a tourist, but then he jumped into the fountain and tried to get into the vortex hole at the center.  Then I knew he wasn't a tourist, but probably sick.  He kept shouting, 'They're inside me!  They inside me!'  It was totally bizarre.  I asked him if he needed help and he said no he was going to go to the construction site next to the Bomb Shelter.  Then he gave me this."<p/>He opens a book on Skelton and hands you a badly-worn strip of paper.  On it, are a few lines of poetry: <br/><br/><i>I'd eat, each moment<br/>of that soft-finned fruit,<br/>inverted fountain in which I don't see me.</i>><br/><p/>You nod in affirmation.  What he's describing does sound pretty weird.  It also sounds like something that Wesley would do.  The man excuses himself and when you try and hand the paper back to him, he waves you off.  "You can keep it!" he chuckles as he goes back to his book.  You look to your left and see Jill still on the phone.<p/>You sidle up closer to Jill.  Through the roaring of the fountain, she can't hear that you're only a few feet away.  "Yes, I'm well aware of the consequences.  Yes, I know today was the date we had planned, but some nut job took the nanites before I could.  No, I have a strong idea of who it might be.  Yeah, this professor who just got canned and has an axe to grind.  My price is still two million and I will get you the sample before the day ends.  Trust me."<p/>You quickly walk away from Jill.  Jill was going to sell the nanites?  It's your dissertation project too!  It's Morrison's research!  How could she do something like this?<p/>As you walk towards the Bomb Shelter, you try and call Morrison to tell him about Jill, but your calls go directly to voice mail.  You leave a message that alludes to Jill's dishonesty and tell Professor Morrison to call you as soon as he can.  </loctext>
+      <setval var="Fountain_Amanda" val="true"/>
+    </action>
+  </scen>
+
+<!--=======================WILLIAM==============================-->
+  <scen>
+    <cond>
+      <actorcond var="name" val="William"/>
+    </cond>
+    <loctext>You see people milling about in small groups, whispering and pointing towards the fountain.  </loctext>
+
+    <action>
+      <choicetext>Talk to the nearest group.</choicetext>
+      <loctext>"Hi folks," you tell the group to your left.  "I'm William Tapping, from Campus Security.  We got a report about a suspicious individual around the fountain; did any of you see anyone doing anything strange?"<p/>They all start talking at once, but it is soon apparent that the oldest member of the group, carrying a binder and paperback book in his arm, is the most informed.  "I was teaching my section out here today since it was nice.  Our classroom is always so cold.  We were about halfway through our discussion of Skeltonics when this guy starts walking around the fountain.  At first I didn't think anything of it, but then he started talking really loudly--repeating the same phrases over and over.  They sounded like equations.  As he walked faster and faster, he got angrier, until by the end he was screaming at the fountain."<p/>"Do you remember anything else?"<p/>A few of the students pipe up: "He said something about nanodes." "No, nanites!"  "He also had a few vials in his hand."  "He seemed very angry and threw one into the middle of the fountain."  "He walked towards North Campus, I think.  In between the music building and that other one."<p/>You thank them for their information and take their names and phone numbers in case Lee needs them and then jot off a quick email to Lee explaining what you've found and your plan of action.  This Wesley guy sounds a little crazy.  You look down at your watch; hopefully that Vanessa girl is still out in the Garden.</loctext>
+    </action>
+
+    <action>
+      <choicetext>Search around the fountain.</choicetext>
+      <loctext>"There doesn't seem to be any physical evidence around; you should probably talk to the people and take their statements."</loctext>
+    </action>
+  </scen>
+
+</location>

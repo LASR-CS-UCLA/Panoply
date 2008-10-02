@@ -1,0 +1,107 @@
+<!DOCTYPE location SYSTEM "locationDTD.xml">
+
+<location name="bomb" path="narrative">
+
+  <loctext>It's always noisy here.  People chatter over lunches in the Bomb Shelter while workers give the go-ahead for cranes to lift up cross-beams high into the sky.  The building hides its half-built nakedness with chain-link, but forms slowly creep over the covered fence and proudly display their insides--the supports form crazy patterns across the sky.  The body of the building constantly changes.  Entire labs come to watch the collage every day during lunch.  Some people find the constant grind of metal and hum of tools comforting, others prefer to stay inside watching with the buzz of air-conditioning as their only soundtrack.<p/>The future will rest within this building.  Eventually.  When the construction workers leave, others will take their place, moving in computers, high-powered microscopes.  Quiet shoes on linoleum and the separating of atoms will replace the grind of metal.  This building holds hope, but powerful new technologies will emerge from the foundations of this building, breeding new forms of advancement and new monsters.  </loctext>
+
+<!--=====================RENATA==============================-->
+
+  <scen>
+    <cond><and>
+      <valcond var="WesleyState" val="Bomb"/>
+      <actorcond var="name" val="Renata"/>
+      <prescond name="William"/>
+    </and></cond>
+    <loctext>You see William Tapping, the security officer walking towards the construction site.  You really don't want to talk to him about all the things that Morrison and Vanessa told you, all the things you've just seen Wesley do.  You let your hair cover your eyes and look down as he passes.  </loctext>
+  </scen>
+
+  <scen>
+    <cond>
+      <valcond var="WesleyState" val="Bomb"/>
+      <actorcond var="name" val="Renata"/>
+    </cond>
+    <loctext>You find a shady bench and listen to the construction noises.  Students sit on random benches throughout the quad; none seem to pay attention to you.  You need a minute to gather your thoughts and to figure this all out.  You aren't quite sure you understood Gary's final words to you: he created something that would kill?  But not on purpose; had he world enough and time, he would have figured out the problem, but he didn't.  He didn't take into account that Wesley was so jealous of his success.<p/>As you look out over the quad and towards to grinding construction sounds, a strange movement catches your eye.  You see a figure in jeans and a longish, dark jacket jerking towards the construction site.  The figures left arm spasms every few seconds, and ever-so-often, the person turns around and exclaims in surprise at something--something you can't see.  Who is this person?  Abruptly, the figure sits, legs folded neatly behind him, on the ground and methodically places three vials in a holder in front of him.  Then he starts writing furiously directly on the cement in front of him with a pencil.<p/>You watch, stunned that the person no more than 60 feet in front of you could be the person who sang so loudly at karaoke nights, the person who hugged Vanessa so lovingly at faculty functions.  As the figure gathers up his vials you realize that one appears to be empty.  Gary's research!  Oh god, the nanites!  Your eyes cloud at the thought of an unstable experiment reaching the public.  When you focus back to where Wesley was frantically scribbling, he has disappeared.<p/>Slowly, you get up from your bench and walk over towards the silvery threads that are on the cement's surface.  Some of it doesn't make any sense at all to you--they seem to be some sort of diagram, but it's too messy to tell.  Other phrases you're able to make out.  Just as Vanessa said, Wesley was writing down snippets of poetry.  But it didn't look like it was from the poem that Vanessa had quoted to you, this stuff was older:<br/><br/><i>Violence can be done the Deity,<br/>  In heart denying and blaspheming Him,<br/>  And by disdaining Nature and her bounty.<br/><br/>And for this reason doth the smallest round<br/>  Seal with its signet Sodom and Cahors,<br/>  And who, disdaining God, speaks from the heart.</i><br/><p/>You can make out two three-line stanzas.  You read the lines over and over, trying to jog your memory... it's Dante.  Terza Rima.  It's from the Inferno.  Shaking your head, you stand up and brush the dust off your knees, and head over to Powell with six lines revolving around your head.  </loctext>
+  </scen>
+
+
+<!--=====================ROWAN==============================-->
+
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="Rowan"/>
+      <prescond name="William"/>
+      <valcond var="WesleyState" val="Bomb"/>
+    </and></cond>
+    <loctext>As you walk up to the construction site, you see a security guard quickly walking towards North Campus.  </loctext>
+  </scen>
+
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="Rowan"/>
+      <valcond var="WesleyState" val="Bomb"/>
+     </and></cond>
+    <loctext>You both walk to the chain-link fence and look up.  "This is the new nanotechnology building," Sarah tells you, pointing at the half-finished enclosure.  "Wesley's office would have been there.  They're supposed to be done with construction in a few months.  Professor Morrison has already started packing.  I've noticed that Wesley comes here a lot, but I don't see him now."<p/>Your gaze moves from the building and follows the horizon, looking for any figures in dark jackets.  In the distance you see someone running as fast as they can out of the construction site.  "It's him!" you point to Vanessa, as the figure passes you, jacket flying behind him.  "It's Wesley!"<p/>"Wesley!" Vanessa yells after him.  "Come back; I just want to talk to you."<p/>The figure stops abruptly, but momentum pulls him forward and he falls to the concrete.  Vanessa runs towards him, but he seems to want to get away from her.  He scuttles backwards, crablike, mumbling something about safety.  Vanessa is undeterred.  "Jason.  Jason, dear.  Come here," Vanessa coddles as if she's talking to a scared animal, but Wesley holds his hand out, stopping her touch.  He drops to the ground and reaches out his other hand, holding a vial for her.  "Is this for me?" she asks him.  "Thank you."  Sensing that others might be watching, Wesley runs back in the direction he came, looking back ever so often to see if Vanessa is still there.<p/>"Is it one of the vials?" you ask Vanessa, eager to see what Wesley's given her.  "Is it the nanites?"<p/>	"I'm not sure.  It could be.  I need to follow Wesley.  I need to see if he's okay."<p/>"Are you sure we should carry the vial around?  We should try and find Professor Morrison."  </loctext>
+
+    <action>
+      <choicetext>Go with Vanessa and follow Wesley.</choicetext>
+      <loctext>Not twenty feet from you, two girls stand and watch you and Vanessa.  You recognize one of them as the woman who ran out of Professor Morrison's lab when Sam was murdered.  Before they can talk to you, you grab Vanessa hand and run up towards North Campus.  </loctext>
+    </action>
+
+    <action>
+      <choicetext>Convince Vanessa to find Morrison.</choicetext>
+      <loctext>Vanessa concedes that talking to Morrison is the best way to handle the situation and calls his cell phone as you walk back up towards Boelter.  It rings and rings but you get no answer.  "He's not there," she screams in frustration.  "I'm going to find Wesley whether you're coming with me or not."  Her pace quickens, and you have no choice but to follow her up to North Campus.<p/>You both walk down Bruin Walk as fast as you can.  Judging by everyone's shouts and pointing, Wesley was just here.  Then you stop him, almost to the base of JANSS steps.  </loctext>
+    </action>
+
+  </scen>
+
+
+<!--=====================AMANDA==============================-->
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="Amanda"/>
+      <valcond var="WesleyState" val="Bomb"/>
+     </and></cond>
+
+    <loctext>You walk towards the construction site,  but can't get there because the area is fenced off.  A crane dangles a huge steel support beam above your head and you watch it uneasily as it inches by.  A "Hard Hats Required this Point" sign stands mockingly in front of the fence.<p/>Through the barrier, you spot Wesley running down a set of make-shift stairs in the half-finished building.  You call out to him, but he doesn't hear you.  He seems to fly through one of the gaps between two sets of chain-link fence and runs north.  Your eyes follow Wesley, watching his erratic foot-beats run away from you.  Suddenly he stops.  What does he see?  You strain your neck and spot Vanessa, Wesley's ex-girlfriend, along with a slight Indian man.  The man stands back as Vanessa seems to comfort a shaking Wesley.  Her soothing touch works only for a moment, because he hands her something and then runs north, zagging the entire way.<p/>As you turn around, Jill approaches you.  "Hey Amanda, so you're looking for Wesley too?"  Jill is sweating and nervously folding her arms over her chest.  She doesn't know that you've caught on: she has to find Wesley in order to sell the nanites.<p/>"No Jill, I haven't seen him," your gaze turns north, but by this point, Wesley is long gone.  You see two small figures walking the same way as Wesley; Vanessa must be following him.<p/>Jill looks at you nervously.  "Hey, why don't we walk up to North Campus.  It's so much prettier there, plus, there are more benches."<p/>"Sure Jill," you answer.  You're really not sure what you should say to her.  You want to scream at her, but for now it's best if you find out what's really going on.  Both of you slowly walk up through campus, between Royce and Powell, looking for a sunny spot to sit.  </loctext>
+
+  </scen>
+
+<!--=======================WILLIAM==============================-->
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="William"/>
+      <prescond name="Rowan"/>
+      <valcond var="WesleyState" val="Bomb"/>
+     </and></cond>
+    <loctext>Out of the corner of your eye, you see a man and a woman deep in conversation.  </loctext>
+  </scen>
+
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="William"/>
+      <prescond name="Renata"/>
+      <valcond var="WesleyState" val="Bomb"/>
+     </and></cond>
+    <loctext>To the left of the Bomb Shelter, a woman brushes off her knees and stands up, straightening her skirt.  Her hair is in front of her face, so you can't be sure, but she resembles the the professor who was in Morrison's office earlier today.  Before you have a chance to ask her any questions, she leaves, walking north.  </loctext>
+  </scen>
+
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="William"/>
+      <prescond name="Amanda"/>
+      <valcond var="WesleyState" val="Bomb"/>
+     </and></cond>
+    <loctext>Just on the edge of your vision two young women appear to be arguing about something, but they're out of earshot.  </loctext>
+  </scen>
+
+
+  <scen>
+    <cond><and>
+      <actorcond var="name" val="William"/>
+      <valcond var="WesleyState" val="Bomb"/>
+    </and></cond>
+  <loctext>You don't see anybody at first.  The construction noises dull your senses, making it hard for you to concentrate on trying to find a man acting out of the ordinary.  You ask everyone if they've seen anyone around the construction site, but they are reading books, eating lunch, and talking to friends, not paying attention to the construction.  All of a sudden you hear someone shouting "Hey!  Hey you!  Get down from there!" from somewhere in the gutted building.<p/>As you move closer to the construction site you see a few white hard-hats staring up at a figure who is balancing on crossbeams as he makes his way from half-built room to half-built room.  "Call the supervisor, Hal!" "He's gonna kill himself up there!"  "Wait, he's climbing down!"<p/>"There's no need to call your supervisor," you shout, walking up to the chain-linked fence.  "My name is Tapping from Campus Security, and I need to speak with this man."  Hal, a short, stocky man in blue jeans and yellow work-boots walks up to the fence.<p/>"My men have caught him up here the past two days.  He keeps climbing up to the third floor and then walking around like an idiot.  He always climbs down and is on his way to North Campus before we can get security down here.  You've got to put a stop to this.  We hear him talking about the offices and acting like he's talking to people up there.  That man is crazy."<p/>"Well, crazy or not, I have to find him," you smile at Hal knowingly.  "He goes to North Campus, you say, up towards Royce?"  Hal nods in approval and points north.<p/>"Yeah, I had my men follow him a few days ago to see where he went.  He goes into that big building on the quad--the one near all the steps with the giant bell.  Oh, and after he was there a few days ago, we found a few things he left behind."  Hal goes to his truck and pulls out a plastic grocery bag.  "We were saving this to give to the police, so here you go!"<p/>After thanking him you rummage around the bag, trying to figure out what Wesley could possibly have left on the third floor of a half-finished building.  The first thing you find shocks you.  It's an old placard, the kind most professors adhere to their office doors.  This one has been nailed to the plywood entrance of the new nanotechnology building, the nail still protruding from the other side.  Wesley was claiming his new office.  </loctext>
+
+  </scen>
+
+</location>

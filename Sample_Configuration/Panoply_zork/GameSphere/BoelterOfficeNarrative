@@ -1,0 +1,40 @@
+<?xml version="1.0" ?> 
+<location name="office" path="narrative">
+  <!--not using a static description of the room in this instance-->
+  <loctext></loctext>
+  <setval var="name" val="William"/>
+  <setval var="Morrisonstate" val="notinterrupted"/> 
+  <scen>
+    <loctext>He had been a faculty member at UCLA for a long time.  Cut-out cartoons and quotations line his door.  Earlier ones covered by later ones, obscuring his nameplate entirely.  It was the sign of a good professor, many thought, to have a human, messy office.  Students were often put off by offices that were too clean and neat.  His was quite the opposite.  Bookshelves covered one wall.  Books, old journals, sheafs of paper, and photos of family and friends covered the shelves.  Mementos from travels to Thailand, Germany, Australia dotted his walls.  A traditional nutcracker held part of a sound-card in its mouth, ready to crunch at the slightest movement.  Still, professors' offices were sites of turmoil, especially around finals week.  Tired students would line the hallway outside his office, sitting-legs crossed-with their textbooks on top of their shoes.  They would recite protein strings to each other with strange mnemonic wordplay.<p/>His office had become a second home.  A thread-bare rug covered the area near his desk.  The standard office chairs had been replaced by a courdory recliner and end table made from an old fruit bin that he made while in graduate school.  A box of blocks and stuffed animals lay in the back corner of the office, just in case Paulette, his two year-old visited for the afternoon.  He liked to surround himself with things and images that made him comfortable, especially since he dedicated so much of his time to research.</loctext>
+    <cond>
+      <or>
+        <prescond name="Morrison"/>
+        <!--this kind of variable can be saved in Morrison's char, would change syntax-->
+        <valcond var="Morrisonstate" op="ne" val="notinterrupted"/>
+      </or>
+    </cond>
+  </scen>
+
+  <scen> 
+    <loctext>Through Morrison's closed door, you hear a raised voice, but you can't make out what's being said.</loctext>
+    <cond>
+      <and>
+        <not><prescond name="Morrison"/></not>
+        <valcond var="Morrisonstate" op="eq" val="notinterrupted"/>
+      </and>
+    </cond>
+
+    <action>
+      <cond><valcond var="name" op="eq" val="William"/></cond>
+      <choicetext>Knock on the door.</choicetext>
+      <acttext><player/> knock<s/> on the door.  After a pause, Morrison opens the door and invite<s/> <player/> in.</acttext>
+      <loctext>"Oh good, you're here."  A defeated Morrison leads you to his desk covered in papers.  "I have a feeling I know who may have done this.  I'm in the middle of a really important project right now.  Really important.  It's the first time any of this has been done, so it's really exciting, new work.  But it also means that lots of people want to know what that work is and some want to take it, steal it and take the credit.  I think I might know who would do something like this, but I don't want to jump to conclusions.  Professor Wesley used to be one of my best friends.  He just got fired-fudged some test results, they say-so he's been a little desperate.  His girlfriend, Vanessa, works in Boelter.  She talked to me this morning, she said she finally broke up with him.  I guess he's been drinking a lot lately, been kinda rough with her.  I can totally understand why she did it.  He's totally changed in the past year or so: from a good, honest professor, to someone too concerned with himself.  That's it... it's like the world has started to revolve around him.  Anyway, I think he did it.  He was very upset that my lab got so much funding.  We had a double payday, and he had nothing.  It was unfair.  His research was solid.  It was.  And he got nothing.  And now he has nothing.  You may want to talk to Vanessa about him.  She usually eats lunch in the garden, in the middle of the building."<p/>"I should go home to my wife and child now.  I have to tell them that my funding might be cut if we don't find those damned vials."</loctext>
+
+      <leaveactor name="Morrison" location="office"/>
+      <setval var="Morrisonstate" val="interrupted"/>
+
+    </action>
+  </scen>  
+</location>
+ 
+

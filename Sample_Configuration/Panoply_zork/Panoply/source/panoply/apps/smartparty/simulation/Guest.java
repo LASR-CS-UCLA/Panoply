@@ -1,0 +1,668 @@
+package panoply.apps.smartparty.simulation;
+
+import java.io.BufferedReader;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.Enumeration;
+import java.util.Hashtable;
+import java.util.Iterator;
+import java.util.Random;
+import java.util.Vector;
+import panoply.apps.smartparty.MediaMetaData;
+import panoply.apps.smartparty.RatedContent;
+import panoply.utils.SortedVector;
+
+public class Guest  {
+	public static double PREFDECAYRATE = 1.0;//0.95; //1.0 means does not decay
+	
+	Vector<MediaMetaData> songs;
+	GuestPower power = new GuestPower();
+	static Random rng = new Random();
+	int id;
+	int numsongs;
+	double totalRating = 0;
+	boolean hasVCS = false;
+	VoteCoordinator vcs = null;
+	SortedVector<RatedContent> prefVector = new SortedVector<RatedContent>();
+	SortedVector<RatedContent> prefArtistVector = new SortedVector<RatedContent>();
+	Hashtable<String,RatedContent> prefHash = new Hashtable<String,RatedContent>();
+	
+	SortedVector<RatedContent> proxyPrefVector = new SortedVector<RatedContent>();
+	SortedVector<RatedContent> proxyArtistVector = new SortedVector<RatedContent>();
+	Hashtable<String,RatedContent> prefArtistHash = new Hashtable<String,RatedContent>();
+	
+	Room currentRoom;
+	boolean isActive = true;
+	public double sleepRate = 0.0;
+	public int sleepRounds = 0;
+	public int roundsLeftToSleep = 0;
+	public int roundsAwake = 0;
+	public int roundsLeftAwake = 0;
+	public static double maxmin = 1024;
+	Vector<Guest> proxied = new Vector<Guest>();
+	public int messageCount = 0;
+	public Guest(int id, int numSongs) {
+		this.id = id;
+		this.numsongs = numSongs;
+		//sleepRound = rng.nextInt();
+		songs = new Vector<MediaMetaData>();
+		totalRating = 0;
+	}
+
+	public int hashCode() {
+		return new Integer(id).hashCode();
+	}
+	public void processMedia(MediaPool pool) {
+		MediaMetaData mmd;
+		for(int i = 0; i<prefVector.size(); i++) {
+			RatedContent song = prefVector.elementAt(i);
+			mmd = new MediaMetaData(song.getName(),"","","","","");
+			
+			if(!pool.mediaMetaData.contains(mmd)) {
+				pool.mediaMetaData.add(mmd);
+				pool.mediaCount.put(mmd,new Integer(1));
+			}  else {
+				Integer cnt = pool.mediaCount.get(mmd);
+				pool.mediaCount.put(mmd,++cnt);
+			}
+		}
+	}
+	
+	public void cleanPrefs(MediaPool pool) {
+		SortedVector<RatedContent> newPrefVector = new SortedVector<RatedContent>();
+		Enumeration elems = prefVector.elements();
+		MediaMetaData mmd;
+		for(int i = 0; i<prefVector.size(); i++) {
+			RatedContent song = prefVector.elementAt(i);
+			mmd = new MediaMetaData(song.getName(),"","","","","");
+			if(pool.mediaCount.get(mmd)!=null) newPrefVector.add(song);
+		}
+		prefVector = newPrefVector;
+		if(prefVector.elementAt(0).getRating()<maxmin) maxmin = prefVector.elementAt(0).getRating();
+		//System.out.println(id +": top song is rated : " + prefVector.elementAt(0).getRating() + " bottom song is : " + prefVector.elementAt(prefVector.size()-1).getRating());
+	
+		//TODO: clean artist vector as well, removing entries that the user does not have in 
+		//their prefVector
+	}
+	
+	public void assignMedia(MediaPool pool) {
+		MediaMetaData mmd;
+		/*if(numsongs>prefVector.size()) { 
+			numsongs = prefVector.size();
+		} else*/
+			numsongs = prefVector.size()/2;
+		
+		for(int i = 0; i<numsongs; i++) {
+			//RatedContent song = prefVector.elementAt(rng.nextInt(prefVector.size()));
+			RatedContent song = prefVector.elementAt(i);
+			//System.err.println(song);
+			mmd = new MediaMetaData(song.getName(),"","","","","");
+			while(songs.contains(mmd)) {
+				song = prefVector.elementAt(rng.nextInt(prefVector.size()));
+				mmd = new MediaMetaData(song.getName(),"","","","","");
+			}
+			songs.add(mmd);
+		}
+		
+	
+		
+	}
+	
+	//do we have at least one unplayed song by the specified artist?
+	public boolean hasUnplayedSong(String artist) {
+		for(RatedContent rc : prefVector) {
+			if(rc.getName().startsWith(artist) && rc.getDecay()==0.0) return true;
+		}
+		return false;
+	}
+	
+	public RatedContent getRatedContent(MediaMetaData mmd) {
+		
+		RatedContent rc = prefHash.get(mmd.getFilename());
+		//if(rc!=null) System.out.println("Got exact hit from song hash");
+		return rc;
+		/*
+		for(RatedContent rc : prefVector) {
+			if(rc.getName().equals(mmd.getFilename()))
+				return rc;
+		}
+		return null;
+		*/
+	}
+	
+	public double getRating(String song) {
+		RatedContent rc = prefHash.get(song);
+		if(rc!=null) {
+			//System.out.println("returning exact song rating");
+			return rc.getRating();
+		}
+		else return 0;
+/*
+		for(RatedContent rc : prefVector) {
+			if(rc.getName().equals(song))
+				return rc.getRating();
+		}
+		return 0;*/
+	}
+
+	public double getProxyRating(String song) {
+		
+		int maxlim = SmartPartySimulation.PROXYCAP < prefVector.size() ? SmartPartySimulation.PROXYCAP : prefVector.size();
+		for(int i = 0;i<maxlim;i++) {
+			RatedContent rc = prefVector.elementAt(i);
+			if(rc.getName().equals(song))
+				return rc.getRating();
+		}
+		return 0;
+	}
+	
+	public RatedContent getArtistRating(MediaMetaData mmd) {
+		String fname = mmd.getFilename();
+		fname = fname.substring(0,fname.indexOf('^')).trim();
+		RatedContent rc = prefArtistHash.get(fname);
+		/*if(rc!=null) {
+			System.out.println("Returning exact artist rc");
+		}*/
+		return rc;
+		/*
+		for(RatedContent rc : prefArtistVector) {
+			String fname = mmd.getFilename();
+			if(rc.getName().equals(fname.substring(0,fname.indexOf('^')).trim()))
+				return rc;
+		}
+		return null;*/
+	}
+	
+	public double getArtistRating(String song) {
+		String fname = song;
+		if(fname.indexOf('^')!=-1)
+			fname = fname.substring(0,fname.indexOf('^')).trim();
+		RatedContent rc = prefArtistHash.get(fname);
+		if(rc!=null) {
+			//System.out.println("Returning exact artist rating");
+			return rc.getRating();
+		}
+		else return 0;
+		/*
+		for(RatedContent rc : prefArtistVector) {
+			if(rc.getName().equals(song.substring(0,song.indexOf('^')).trim()))
+				return rc.getRating();
+		}
+		return 0;*/
+	}
+	
+	public double getProxyArtistRating(String song) {
+		int maxlim = SmartPartySimulation.PROXYCAP < prefArtistVector.size() ? SmartPartySimulation.PROXYCAP : prefArtistVector.size();
+		for(int i = 0;i<maxlim;i++) {
+			RatedContent rc = prefArtistVector.elementAt(i);
+			if(rc.getName().equals(song.substring(0,song.indexOf('^')).trim()))
+				return rc.getRating();
+		}
+		return 0;
+	}
+	public void assignPrefs(GuestProfile profile) {
+		prefVector = new SortedVector<RatedContent>();
+		for(RatedContent rc : profile.sortedContentVec) {
+			rc.resetDecay();
+			prefVector.add(rc);
+		}
+	
+		prefArtistVector = new SortedVector<RatedContent>();
+		for(RatedContent rc : profile.sortedArtistVec) {
+			rc.resetDecay();
+			prefArtistVector.add(rc);
+		}
+	
+		for(int j=0;j<prefVector.size();j++) {
+			prefHash.put(prefVector.get(j).getName(),prefVector.get(j));
+		}
+		
+		for(int j=0;j<prefArtistVector.size();j++) {
+			prefArtistHash.put(prefArtistVector.get(j).getName(),prefArtistVector.get(j));
+		}
+		
+		/*
+		 * Build average artist prefs
+		 */
+	}
+	
+	public void generatePrefs(MediaPool mediaprov) {
+		//generate genre prefs
+		//generate artist prefs
+		Enumeration<MediaMetaData> songs = mediaprov.getSongs();
+		while(songs.hasMoreElements()) {
+			MediaMetaData item = songs.nextElement();
+			RatedContent rc = new RatedContent(item.getFilename(),rng.nextInt(5)+1);
+			//System.out.println("Guest " + id + " rates " + rc);
+			prefVector.add(rc);
+		}
+	}
+	
+	public void timeStep() {
+		
+	}
+
+	
+	
+	public String toString() {
+		return new String("Guest ("+id+","+songs.size()+")");
+	}
+	
+	
+	public void incrementMessageCount() {
+		messageCount++;
+	}
+	
+	public void heardSong(MediaMetaData song) {
+		
+		incrementMessageCount();
+		
+		if(song == null) {
+			//update prefs for all other songs
+			for(RatedContent rc : prefVector) {
+				rc.updateDecay(PREFDECAYRATE);
+			}
+			prefVector.reSort();
+			if(isActive) stayAwakeForSong(); //if we're active, discharge power
+			return;
+		}
+		
+		//song isn't null, so record rating
+		
+		//update prefs for this song
+		RatedContent rce = getRatedContent(song);
+		if(rce==null) {  
+			if(SmartPartySimulation.USEARTISTINFO == true)
+				rce = getArtistRating(song);
+			if(rce!=null) { //we rated this artist, record the rating
+				double rating = rce.getPureRating();
+				System.out.println("Guest " + id + " received sat of " + rating);
+				totalRating += rating;// > 0 ? 1 : (rating == 0 ? 0 : -1);*/
+				//create entry for this song so we can decay it properly
+					RatedContent rc = new RatedContent(song.getFilename(),rating);
+					rc.setDecay(Math.pow(GuestProfile.RATINGBASE,5)+PREFDECAYRATE);
+					prefVector.add(rc);
+			} else {
+				System.out.println("Guest " + id + " received sat of " + 0);
+				RatedContent rc = new RatedContent(song.getFilename(),0);
+				rc.setDecay(Math.pow(GuestProfile.RATINGBASE,5)+PREFDECAYRATE);
+				prefVector.add(rc);
+			}
+			//System.err.println("Guest has artist rating " + rce);
+			
+		}
+		else {
+			double rating = rce.getRating();
+			System.out.println("Guest " + id + " received sat of " + rating);
+			totalRating += rating;// > 0 ? 1 : (rating == 0 ? 0 : -1);
+			rce.setDecay(Math.pow(GuestProfile.RATINGBASE,5)+PREFDECAYRATE);
+			//rce.setDecay(Math.pow(GuestProfile.RATINGBASE,5)+Math.abs(rce.getRating()));
+		}
+		
+		if(SmartPartySimulation.USEARTISTINFO == true) {
+			RatedContent rca = getArtistRating(song);
+			if(rca!=null)
+				rca.setDecay(0.1);
+		}
+		
+		
+		//update prefs for all other songs
+		for(RatedContent rc : prefVector) {
+			rc.updateDecay(PREFDECAYRATE);
+		}
+		
+		prefVector.reSort();
+		
+		if(isActive) stayAwakeForSong(); //if we're active, discharge power
+	}
+
+	public void skipSong(MediaMetaData song) {
+		incrementMessageCount();
+		//update prefs for this song
+		RatedContent rce = getRatedContent(song);
+		if(rce==null) {
+			//System.err.println("Guest " + id + " doesn't have entry for song " + song);
+		}
+		else rce.setDecay(Math.pow(GuestProfile.RATINGBASE,2)+PREFDECAYRATE);
+		
+		prefVector.reSort();		
+	}
+	
+	public double getPower() {
+		return power.remainingPower();
+	}
+	
+	public double getTotalRating() {
+		return totalRating;
+	}
+	
+	public void stayAwakeForSong() {
+		power.dischargeMinutes(SmartPartySimulation.SONGLENGTH);
+	}
+
+	public void resetProxy() {
+		proxied = new Vector<Guest>();
+	}
+	
+	public boolean isActive() {
+		return isActive;
+	}
+
+	public void setActive(boolean isActive) {
+		this.isActive = isActive;
+	}
+	
+
+	public double evaluateProxy(Guest compare) {
+		incrementMessageCount();
+		double proxyScore = 0;
+		double tempScore = 0;
+		for(int i = 0;i<10; i++) {
+			tempScore = compare.getRating(prefVector.elementAt(0).getName());
+			if(tempScore == 0)
+				tempScore = compare.getRating(prefVector.elementAt(0).getName());
+			proxyScore+= tempScore;
+		}
+		return proxyScore;
+	}
+	
+	public boolean requestProxy(Guest proxiedFor) {
+		incrementMessageCount();
+		proxied.add(proxiedFor);
+		return true;
+	}
+	
+	public Vector<Guest> getProxied() {
+		return proxied;
+	}
+	
+	public SortedVector<RatedContent> getVotes(SortedVector<RatedContent> candidates) {
+		SortedVector<RatedContent> voteVector = new SortedVector<RatedContent>();
+		double totalVote = 0;
+		incrementMessageCount();
+		for(RatedContent rc : candidates) {
+			
+			double myVote = getRating(rc.getName());
+			if(SmartPartySimulation.USEARTISTINFO)
+				if(myVote==0) myVote = getArtistRating(rc.getName());
+			
+			if(myVote>0) {//Math.pow(GuestProfile.RATINGBASE,3)) {
+					voteVector.add(new RatedContent(rc.getName(),myVote));
+			} 
+			
+		}
+		if(voteVector.size()>1) {
+			if(oneSongDominates(voteVector)) {
+				RatedContent topPick = voteVector.elementAt(0);
+				voteVector = new SortedVector<RatedContent>();
+				voteVector.add(topPick);
+			}
+		}
+		for(RatedContent rc : voteVector) 
+			totalVote +=rc.getRating();
+		
+		
+		for(RatedContent rc : voteVector) 
+			rc.setRating(rc.getRating()*(10/totalVote));
+
+		
+		//what happens if we haven't voted for anything?
+		//no positive rankings possible, thus we need to vote for whatever
+		//maximizes our happiness -- zeros are better than negatives
+		
+		
+		
+		/*
+		int halfsize = voteVector.size()/2;
+		//System.out.println("half size is " + halfsize);
+		while(voteVector.size() > halfsize) 
+			voteVector.remove(halfsize);
+		*/
+		return voteVector;
+	}
+	
+	public SortedVector<RatedContent> getProxyVotes(SortedVector<RatedContent> candidates, 
+													SortedVector<RatedContent> guestVote) {
+		SortedVector<RatedContent> voteVector = new SortedVector<RatedContent>();
+		incrementMessageCount();
+		for(Guest g : proxied) {
+			SortedVector<RatedContent> proxyVote = new SortedVector<RatedContent>();
+			double totalVote = 0;
+			for(RatedContent rc : candidates) {
+				double myVote = g.getProxyRating(rc.getName());
+				if(SmartPartySimulation.USEARTISTINFO)
+					if(myVote==0) myVote = g.getProxyArtistRating(rc.getName());
+				if(myVote>0) {//Math.pow(GuestProfile.RATINGBASE,3)) { 
+						System.out.println("Proxy "+ SmartPartySimulation.DYNAMISM +" for " + g.id + " vote: " + rc);
+						proxyVote.add(new RatedContent(rc.getName(),myVote));
+				} 
+				
+			}
+			
+			/*
+			if(proxyVote.size() == 0) { //no votes, so vote for anything that is >=0
+				for(RatedContent rc : candidates) {
+					double myVote = g.getProxyRating(rc.getName());
+					if(SmartPartySimulation.USEARTISTINFO)
+						if(myVote>=0)
+							proxyVote.add(new RatedContent(rc.getName(),1));
+					} 
+					
+				}
+			*/
+			
+			for(RatedContent rc : proxyVote) 
+				totalVote +=rc.getRating();
+			for(RatedContent rc : proxyVote) { 
+				rc.setRating(rc.getRating()*(10/totalVote));
+				voteVector.add(rc);
+			}
+			
+		}
+		return voteVector;
+	}
+
+	public boolean oneSongDominates(SortedVector<RatedContent> votes) {
+		if(votes.size()<2) return true;
+		RatedContent rc = votes.elementAt(0);
+		double restOfRatings=0;
+		for(int i=1;i<votes.size();i++) {
+			restOfRatings+=votes.elementAt(i).getRating();
+		}
+		if(rc.getRating()>restOfRatings) return true;
+		return false;
+		
+	}
+	
+	public boolean hasVCS() {
+		if(vcs!=null) return true;
+		else return false;
+	}
+
+	public void setHasVCS(boolean hasVCS) {
+		this.hasVCS = hasVCS;
+	}
+	
+	public void clearVCS() {
+		if(vcs!=null) {
+			vcs.remove(this);
+		}
+		vcs = null;
+	}
+	
+	public void setVCS(VoteCoordinator vc) {
+		incrementMessageCount();
+		vcs = vc;
+	}
+	
+	public double getAttract() {
+		
+		if(vcs!=null) return vcs.calculateAttraction(this);
+		else return 0.0;
+	}
+
+	public double getAttractThreshold() {
+		double result = 0;
+		Vector<Double> satDensity = new Vector<Double>();
+		satDensity.setSize(5);
+		Vector<Double> thresholds = new Vector<Double>();
+		thresholds.setSize(5);
+		double currthreshold = 1000000;
+		int currSatElem = -1;
+		for(int i = 0;i<prefArtistVector.size();i++) {
+			RatedContent rc = prefArtistVector.elementAt(i);
+			if(rc.getRating()<currthreshold) {
+				currSatElem++;
+				if(thresholds.size()<=currSatElem) thresholds.setSize(currSatElem+10);
+				thresholds.set(currSatElem,rc.getRating());
+				currthreshold = rc.getRating();
+				
+			}
+			if(satDensity.size()<=currSatElem) satDensity.setSize(currSatElem+10);
+			if(satDensity.elementAt(currSatElem)==null) satDensity.set(currSatElem,rc.getRating());
+			else {
+				Double d = satDensity.elementAt(currSatElem);
+				d += rc.getRating();
+				satDensity.set(currSatElem,d);
+			}
+			
+			
+		}
+		
+		System.out.println("Guest Sat " + id);
+		for(int i = 0; i<satDensity.size();i++) {
+			
+			System.out.println("Sat Density " + thresholds.elementAt(i) + ": " +  satDensity.elementAt(i));
+		}
+		
+/*		if(thresholds.elementAt(2)==null) {
+			if(thresholds.elementAt(1)==null) {
+				return 0;
+			} else return (thresholds.elementAt(1));
+		}
+		else*/
+		return thresholds.elementAt(0);
+	}
+	
+	public void improveVCSGoals() {
+		
+		if(hasVCS()) {
+			System.out.println("Guest " + id + " trying to improve VCS");
+			boolean improved = false;
+			int goalsize = vcs.goals.size();
+			boolean checkedGoal[] = new boolean[goalsize];
+			int currgoal = 0;
+			int goals = goalsize;
+			int prefsize = prefArtistVector.size();
+			int currpref = 0;
+			int rounds = 0;
+			//System.out.println("Currgoal: " + currgoal);
+			while(!improved && currpref<10) {// && currpref<7) {
+			//while(!improved && currpref<prefArtistVector.size()) {// && currpref<7) {
+				goals = goalsize;
+				for(int i = 0;i<goalsize;i++) 
+					checkedGoal[i] = false;
+				while(!improved && goals>=0) {
+					//System.out.println(goalsize==0);
+					currgoal = Math.abs(rng.nextInt() % goalsize);
+					
+					while(checkedGoal[currgoal]==true ) {
+						currgoal = Math.abs(rng.nextInt() % goalsize);
+						//if(!vcs.canRemove(vcs.goals.elementAt(currgoal))) checkedGoal[currgoal] = true;
+					}
+					goals--;
+					//System.out.println("Trying to improve goals...");
+					//System.out.println("VCS Currgoal: " + currgoal + ", currpref: " + currpref);
+
+					if(!vcs.goals.contains(prefArtistVector.elementAt(currpref).getName())) {
+						//System.err.println(vcs.goals.size() + " currgoal " + currgoal);
+						
+						if(getArtistRating(vcs.goals.elementAt(currgoal)) <
+								getArtistRating(prefArtistVector.elementAt(currpref).getName())) {
+							//System.out.println("VCS: Guest " + id + " proposing" + prefArtistVector.elementAt(currpref).getName() + " to replace " + vcs.goals.elementAt(currgoal));
+							incrementMessageCount();
+							rounds++;		
+							improved = vcs.proposeAlternateArtist(prefArtistVector.elementAt(currpref).getName(),vcs.goals.elementAt(currgoal), this);
+							if(improved) 
+								System.out.println("Guest " + id + " improved goals for VCS");
+						}
+					} else {
+						//System.out.println("VCS goals already contains " +prefArtistVector.elementAt(currpref).getName()+","+vcs.goals.contains(prefArtistVector.elementAt(currpref).getName()));
+						//break;
+					}
+					
+				}
+				currpref++;
+			}
+			//System.out.println("GC - took " + rounds + " with " + vcs.guests.size() + " guests to improve");
+		}
+	}
+	
+}
+
+/*
+public void updateOverlap(Guest[] guests) {
+	overlap = new Hashtable();
+	for(int i = 0;i< songs.size();i++)
+		overlap.put(songs.elementAt(i),new Integer(1));
+	
+	if(peers.size()>0)
+		for(int i = 0;i<peers.size();i++) {
+			Vector peerSongs = peers.elementAt(i).songs;
+			for(int j = 0;j< peerSongs.size();j++) {
+				Integer songVal = (Integer) overlap.get(peerSongs.elementAt(j));
+				if(songVal==null)
+					overlap.put(peerSongs.elementAt(j),new Integer(1));
+				else
+					overlap.put(peerSongs.elementAt(j),++songVal);
+			}
+		}
+	
+	for(int i = 0;i<guests.length;i++) {
+		Guest tGuest = guests[i];
+		Vector guestSongs = tGuest.songs;
+		for(int j = 0;j<guestSongs.size();j++) {
+			Integer songVal = (Integer) overlap.get(guestSongs.elementAt(j));
+			if(songVal == null) {
+				overlap.put(guestSongs.elementAt(j),new Integer(1));
+			}
+			else {
+				//
+				overlap.put(guestSongs.elementAt(j),++songVal);
+			}
+		}
+		if(tGuest.peers.size()>0) {
+			for(int k=0;k<tGuest.peers.size();k++) {
+				Vector peerSongs = tGuest.peers.elementAt(k).songs;
+			for(int j = 0;j< peerSongs.size();j++) {
+					Integer songVal = (Integer) overlap.get(peerSongs.elementAt(j));
+					if(songVal==null)
+						overlap.put(peerSongs.elementAt(j),new Integer(1));
+					else
+						overlap.put(peerSongs.elementAt(j),++songVal);
+				}
+			}
+				 
+		}
+		
+	}
+		
+}
+
+public float calculateOverlap() {
+	Integer runningTotal = 0;
+	for(int i = 0;i<songs.size();i++)
+		runningTotal += (Integer) overlap.get(songs.elementAt(i));
+	
+	//System.out.println("RunningTotal: " + runningTotal);
+	//System.out.println("Num of Songs: " + songs.size());
+	float overlapVal = runningTotal/(float)songs.size();
+	return overlapVal;
+}
+
+public float songFraction() {
+	return ((float) overlap.size()) / ((float) songs.size());
+}
+*/
