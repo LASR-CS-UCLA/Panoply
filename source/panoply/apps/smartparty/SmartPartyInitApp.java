@@ -199,8 +199,18 @@ public class SmartPartyInitApp extends SphereApp {
     public static void main(String args[])
     throws IOException
     {
+        int port = -1;
+        if(args.length > 0)
+        {
+            try{
+                port = Integer.parseInt(args[0]);
+            } catch(NumberFormatException nfe) {nfe.printStackTrace(); port = -1;}
+        }
         Calendar c = Calendar.getInstance();
-        spia = new SmartPartyInitApp();
+        if(port < 0)
+            spia = new SmartPartyInitApp();
+        else
+            spia = new SmartPartyInitApp(port);
         System.out.print("Enter Start Date (yyyy/mm/dd/hh/<min><min>): " );
         String sDate = (new String(readLine())).trim();
         StringTokenizer st = new StringTokenizer(sDate,"/");
