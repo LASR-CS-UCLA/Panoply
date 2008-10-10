@@ -29,11 +29,15 @@ public class SphereAppManager extends ThreadAnalyzerObject{
 	    public void run() {
 			Thread t;
 		//Open a server socket and wait for incoming connections
+			int appincomingport = SphereAppInterface.APP_INCOMING_PORT;
+			String appincomingportstr = SpherePrefs.getProperty("AppIncomingPort", SphereAppInterface.APP_INCOMING_PORT+"");
+			appincomingport = Integer.parseInt(appincomingportstr);
 
 			boolean notbound = true;
 			while(notbound) {
 			    try {
-					extSrvSock = new ServerSocket(SphereAppInterface.APP_INCOMING_PORT, 10, InetAddress.getByName("127.0.0.1"));		
+					extSrvSock = new ServerSocket(appincomingport, 10, InetAddress.getByName("127.0.0.1"));		
+					System.out.println("AppIncomingPort = " + appincomingport);
 					notbound = false;
 					try {
 					    while(true) {
@@ -47,7 +51,7 @@ public class SphereAppManager extends ThreadAnalyzerObject{
 						e.printStackTrace();
 					}
 				} catch (BindException be) {
-			        SphereAppInterface.APP_INCOMING_PORT+=1;
+					appincomingport+=1;
 			    } 
 				catch (IOException ie) {
 					if(Debug.on) Debug.println("SphereAppInterface",Debug.WARNING,"IOException binding to application port");
