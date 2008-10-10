@@ -51,6 +51,20 @@ public class SmartPartyInitApp extends SphereApp {
         sendMyEvent (new RegistryEvent(ed));
     }
 
+    public SmartPartyInitApp(int port) {
+        super();
+        if(port < 0)
+            initialize(this);
+        else
+            initialize(this,port);
+        setSphereApp(this);
+        setAppName("SmartPartyInitApplication");
+        if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
+        
+        EventMatcher ed = EventMatcher.createEventMatcher(null, null);
+        sendMyEvent (new RegistryEvent(ed));
+    }
+
     /* (non-Javadoc)
      * @see panoply.event.EventReceiver#eventQueueEvent(panoply.event.Event)
      */
