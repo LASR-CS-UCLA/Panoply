@@ -1,0 +1,26 @@
+#!/bin/bash 
+export LD_LIBRARY_PATH=/usr/local/lib/pl-5.6.17/lib/i686-linux/:/usr/local/lib
+
+#rmmod ipw2200
+#rmmod ieee80211
+#modprobe ipw2200
+#ifconfig eth0 down
+#ifconfig eth1 up
+#iwconfig eth1 essid foo mode Auto
+
+#dhcp=`ps -ef | grep "dhclient eth1" | grep -v "grep" | wc -l`
+
+#if [ $dhcp != 1 ]; then
+#	dhclient eth1 &
+#fi
+
+#./scripts/cleanuserlog
+
+java -ea \
+-server \
+-Xmx500M panoply.sphere.Sphere eth0 2> panoply.err
+#reset
+
+
+#-Xrunjmp:nomethods,nomonitors,filter=panoply \
+#-Xrunjdwp:transport=dt_socket,server=y,suspend=n \
