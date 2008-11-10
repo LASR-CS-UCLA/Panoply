@@ -1,12 +1,22 @@
 RandomSeed=1234
-MinBranching=1
+TreeType=5
+TotalTree=10
+TrialPerTree=20
+MinBranching=0
 MaxBranching=3
+#BranchingProb=1024 512 256 128 64 32 16 8 4 2 1
+#BranchingProb=243 81 27 9 3 1
+#BranchingProb=10 9 8 7 6 5 4 3 2 1
+BranchingProb=4 3 2 1
+#BranchingProb=1 1 1 1 1 1 1 1 1 1 1 1
 #TreeDepth=16
+#not used now:
 TrialPerIncorrectLength=20
 #IncreaseDepthProbability=60
-DecreaseChanceOfGenerateChildren=1
+#For TreeType 2
+DecreaseChanceOfGenerateChildren=3
 #TreeSize=196606
-TreeSize=700
+TreeSize=750 1500 3000 6000 12000 24000 50000 100000 200000
+#TreeSize=118097
 MinNormFactor=1
-MaxNormfactor=10
-TrialPerTree=20
+MaxNormfactor=1
