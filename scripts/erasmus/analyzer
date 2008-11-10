@@ -1,4 +1,4 @@
 #!/bin/bash 
 
 rm -rf md*
-java -ea -Xmx500M panoply.apps.analyzer.PanoplyAnalyzerApp
+java -ea -Xss10M -Xmx1500M panoply.apps.analyzer.PanoplyAnalyzerApp
