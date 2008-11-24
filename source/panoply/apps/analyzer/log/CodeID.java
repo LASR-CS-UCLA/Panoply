@@ -29,6 +29,10 @@ public class CodeID {
 	public static String P_ESI_SOCK_HANDSHAKE = "1204680734420";
 	public static String P_ESI_SOCK_LISTENER_CREATE = "1204681152906";
 	
+	public static String P_EVENT_PROCESSOR_01 = "1227165916956";
+	public static String P_EVENT_PROCESSOR_02 = "1227166568697";
+	public static String P_EVENT_PROCESSOR_03 = "1227166836075";
+	
 	public static String P_EVENT_RECEIVER = "1204676956210";
 	
 	public static String P_ISI_SESS_DOORMAN_SUCCESS_SEND = "1215569344702";
@@ -62,6 +66,7 @@ public class CodeID {
 	public static String P_SPHERE_CREATE = "1204667416381";
 	public static String P_SPHERE_HANDLE_CREATE = "1204760362558";
 	public static String P_SPHERE_MANAGER_CREATE = "1204667040465";
+	public static String P_SPHERE_MANAGER_02 = "1227167320632";
 		
 	public static String SP_AUDIO_CACHING_THREAD_CREATED = "1195510583942";  
 	

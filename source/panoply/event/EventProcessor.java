@@ -11,6 +11,7 @@ import analyzer.*;
 import analyzer.object.AnalyzerObject;
 import analyzer.object.DefaultStatelessAnalyzerObject;
 
+import panoply.apps.analyzer.log.CodeID;
 import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.sphere.SphereHandle;
 import panoply.sphere.SphereManager;
@@ -83,7 +84,7 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
     public void queueEvent(Event event) {	
 		synchronized(eventQueue) {
 			// added by NAM
-	    	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved (null, event, null, this, null);
+	    	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved (CodeID.P_EVENT_PROCESSOR_03, event, null, this, null);
             eventQueue.offer(event); //add the incoming event into the queue
             eventQueue.notifyAll(); //notify any waiting threads
         }
@@ -277,7 +278,8 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
                     continue; 
                 }
                 else { 
-					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventPolled(null, event, this);
+					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventPolled(
+								CodeID.P_EVENT_PROCESSOR_02, event, this);
 					
                     //break loops by setting a sphereID history for the event
 					if(event.getTypeVal()<0)  {
@@ -359,7 +361,7 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
 										if(event.scope.checkForDelivery(er)) {
 											Event cloneevt = event.cloneEvent();
 											if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(
-													null,		// protocolID
+													CodeID.P_EVENT_PROCESSOR_01,		// protocolID
 													cloneevt, 
 													this, 
 													er,
