@@ -292,12 +292,22 @@ public class Doorman extends EventReceiver implements Runnable {
 												
 											}
 											
+											// if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
+											// 		PanoplyAnalyzerEventTypes.PANOPLY_WIFI_SETUP_FOO,	// eventtype
+											//		this,												// creator/sender
+											//		wf,													// receiver
+											//		je													// conditional event
+											//		);
+										
 											if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
+													CodeID.P_DOORMAN_WIFI_SETUP_FOO, 
 													PanoplyAnalyzerEventTypes.PANOPLY_WIFI_SETUP_FOO,	// eventtype
-													this,												// creator/sender
-													wf,													// receiver
-													je													// conditional event
+													this, 												// sender
+													wf, 												// receiver
+													je, 												// conditionEvent
+													null												// extraParameter
 													);
+										
 											//if(je.getNetwork()) //set mode appropriately
 											if(target.getWepEnabled()) {
 												wf.SetWiFiParameters(target.networkName(), new String(target.getKey()));
@@ -318,10 +328,13 @@ public class Doorman extends EventReceiver implements Runnable {
 									IfController ic = IfController.getIfController(nif.getDisplayName());
 									
 									if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+											CodeID.P_DOORMAN_IFCONTROLLER_CREATED,		// protocol ID
 											ic,			// createdObject
 											this, 		// creatorObject
-											je			// conditional event
+											je,			// conditional event
+											null		// no param
 											);
+									
 
 									Measurements.activateVoucher = System.currentTimeMillis();
 									if (configure) {
@@ -393,7 +406,7 @@ public class Doorman extends EventReceiver implements Runnable {
 											
 											
 											if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessed(
-													null,		// no protocol ID
+													CodeID.P_DOORMAN_DHCP_SUCCEED_PROCESSED,		// no protocol ID
 													PanoplyAnalyzerEventTypes.PANOPLY_DHCP_SUCCEED,	// analyzerEventInterface
 													this, 		// sender
 													this, 		// processor
