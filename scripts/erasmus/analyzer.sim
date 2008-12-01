@@ -3,12 +3,12 @@ TreeType=5
 TotalTree=10
 TrialPerTree=20
 MinBranching=0
-MaxBranching=6
+MaxBranching=3
 #BranchingProb=1024 512 256 128 64 32 16 8 4 2 1
 #BranchingProb=243 81 27 9 3 1
 #BranchingProb=10 9 8 7 6 5 4 3 2 1
 #BranchingProb=4 3 2 1
-BranchingProb=7 6 5 4 3 2 1
+#BranchingProb=7 6 5 4 3 2 1
 #BranchingProb=1 1 1 1 1 1 1 1 1 1 1 1
 #TreeDepth=16
 #not used now:
@@ -17,7 +17,17 @@ TrialPerIncorrectLength=20
 #For TreeType 2
 DecreaseChanceOfGenerateChildren=3
 #TreeSize=196606
-TreeSize=750 1500 3000 6000 12000 24000 50000 100000 200000
+#TreeSize=750 1500 3000 6000 12000 24000 50000 100000 200000
 #TreeSize=118097
+TreeSize=750
+
+#Perfect Balance Tree Size for branching factor 3
+#TreeSize=88573
+
 MinNormFactor=1
-MaxNormfactor=10
+MaxNormfactor=1
+TreeOnly=false
+BugAlwaysPropagate=true
+#Connectivity per 1000
+Connectivity=6
+
