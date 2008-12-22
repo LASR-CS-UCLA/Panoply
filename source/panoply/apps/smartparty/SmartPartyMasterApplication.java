@@ -118,7 +118,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 		
 		MembershipQueryEvent mqe = new MembershipQueryEvent();
         sendMyEvent (mqe, this);
-		
+		//
 		for (int i=0; i<10; i++){
 			i=0;
 		}
