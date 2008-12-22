@@ -1,0 +1,4 @@
+#!/bin/bash 
+
+rm -rf md*
+java -ea -Xss10M -Xmx700M panoply.apps.analyzer.PanoplyAnalyzerApp sim
