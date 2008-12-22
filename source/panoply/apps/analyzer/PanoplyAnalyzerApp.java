@@ -1,11 +1,15 @@
 package panoply.apps.analyzer;
 
+import java.io.FileNotFoundException;
+
 import analyzer.ApplicationSpecificModule;
 import analyzer.ArgoClient;
+import analyzer.analyze.simulation.Simulation;
 import analyzer.gui.AnalyzerFrame;
 
 public class PanoplyAnalyzerApp implements Runnable{
 	static String ModuleName = "PanoplyAnalyzerApp";
+	static String SIMONLY_ARG = "sim";
 	protected AnalyzerFrame analyzerFrame = null;
 	
 	public PanoplyAnalyzerApp(){
@@ -25,7 +29,20 @@ public class PanoplyAnalyzerApp implements Runnable{
 	}
 
 	public static void main(String args[]) {
-		PanoplyAnalyzerApp lv = new PanoplyAnalyzerApp();
+		if (args.length>0){
+			if (args[0].equals(SIMONLY_ARG)){
+				Simulation simultion = new Simulation(null);
+				try{
+					simultion.setup();
+				} catch (FileNotFoundException e){
+					System.out.println(e);
+				}
+			} else{
+				System.out.println("Invalid argument" + args[0]);
+			}
+		} else{
+			PanoplyAnalyzerApp lv = new PanoplyAnalyzerApp();
+		}
 	}
 
 	/* (non-Javadoc)
