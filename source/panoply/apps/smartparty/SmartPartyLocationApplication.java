@@ -255,7 +255,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 					    System.out.println(moduleName + ": " + "needsNewSong:"+needsNewSong+" waitingForSuggestions:"+waitingForSuggestions+
 					    		" waitingForSearchResults:"+waitingForSearchResults+ " waitingForDeliveryResponse:" + waitingForDeliveryResponse);
 						if(songs.size()>=QUEUESIZE) { needsNewSong = false; continue; }
-					    System.out.println(getLocalSphereID() + " NeedsNewSong is " +needsNewSong + ", queue size is " + songs.size());
+					    // System.out.println(getLocalSphereID() + " NeedsNewSong is " +needsNewSong + ", queue size is " + songs.size());
 						if (songSelection == SmartPartyConstants.roundRobin){
 							if (PanoplyLogger.on) aqt.logNeedNewSongEvent();
 							requestMediaSuggestions();
