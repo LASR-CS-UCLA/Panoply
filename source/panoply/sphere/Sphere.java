@@ -278,7 +278,16 @@ public class Sphere extends EventReceiver {
 			while (st.hasMoreTokens()) {
 				String app = st.nextToken();
 				System.out.println("Launching " + app);
-				ApplicationLoader.launchApplication(app);
+				// NAM NGUYEN
+				int appincomingport = SphereAppInterface.APP_INCOMING_PORT;
+				String appincomingportstr = SpherePrefs.getProperty("AppIncomingPort", SphereAppInterface.APP_INCOMING_PORT+"");
+				appincomingport = Integer.parseInt(appincomingportstr);
+				if (appincomingport==SphereAppInterface.APP_INCOMING_PORT){
+					ApplicationLoader.launchApplication(app);
+				} else {
+					ApplicationLoader.launchApplication(app, new Object[] {appincomingportstr});
+				}
+				
 			}
 
 		}
