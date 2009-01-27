@@ -605,7 +605,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				
 				sendMyEvent(ve);
 				
-				if(Debug.on) Debug.println(moduleName,Debug.INFO,"Requesting a VoteForNextSong");
+				if(Debug.on) Debug.println(moduleName,Debug.INFO,getLocalSphereID() + "Requesting a VoteForNextSong");
 				System.out.println(getLocalSphereID() +": Requesting a VoteForNextSong");
 				
 				//create a task that makes sure Leader doesn't die.
