@@ -140,10 +140,12 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
                 	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventPolled(null, evt, this);
                     //this event was created by the application, don't queue it to the app
                 	
+                	/*
 					if(evt.eventproducer.equals(appsid)) {
                         if(Debug.on) Debug.print(ModuleName, Debug.INFO, "Dropping event produced by app " + appsid);
                         continue;
                     }
+                    */
                     
                     //Testing purposes
                     String negTest = SpherePrefs.getProperty("NegotiationTesting");
