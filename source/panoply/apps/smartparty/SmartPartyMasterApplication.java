@@ -246,7 +246,7 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 						System.out.println("Found party location " + locName);
 						launchedLocations.put(locName,1);
 						//launch new SmartPartyLocationApp at each relevant location
-						ApplicationLaunchEvent applaunchevent = new ApplicationLaunchEvent("panoply.apps.smartparty.SmartPartyLocationApplication");
+						ApplicationLaunchEvent applaunchevent = new ApplicationLaunchEvent("panoply.apps.smartparty.SmartPartyLocationApplication", relation.getSphereid().getPort()+100+"");
 						System.out.println("Launching app for sphere with port " + (relation.getSphereid().getPort()+100));
 						if (PanoplyLogger.on)
 							PanoplyLogger.logPanoplyObjectCreated(

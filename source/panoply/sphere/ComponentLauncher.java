@@ -81,7 +81,9 @@ public class ComponentLauncher extends EventReceiver implements Runnable {
 							//launch component
 							if(evt instanceof ApplicationLaunchEvent) {							
 								String appName = (String) evt.attachment;
-								SphereApp sa = ApplicationLoader.launchApplication(appName);
+								SphereApp sa = null;
+								if (evt.getUserType()==null) sa = ApplicationLoader.launchApplication(appName);
+								else sa = ApplicationLoader.launchApplication(appName, new Object[] {evt.getUserType()});
 								if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
 										CodeID.P_COMPONENT_LAUNCHER_LAUNCH, 	// protocol id
 										sa,			// createdObject
