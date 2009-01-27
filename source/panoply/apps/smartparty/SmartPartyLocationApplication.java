@@ -171,6 +171,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		initialize(this);
 		setSphereApp(this);
 		setAppName(moduleName);
+		System.out.println("******** LOC " + getLocalSphereID());
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
 		eventQueue = new LinkedBlockingQueue();
 		EventMatcher ed = EventMatcher.createEventMatcher(
