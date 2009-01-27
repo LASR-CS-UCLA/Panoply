@@ -308,7 +308,8 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
                                     while(rcvriterator.hasNext()) {
                                         EventReceiver er = (EventReceiver) rcvriterator.next();
                                         
-                                        if(er == event.producingobject ) {
+                                        if ((er == event.producingobject )
+                                        		&& (event.type.val !=EventType.APPLICATION ) ){
                                             if(Debug.on) Debug.print("EventProcessor", Debug.DETAIL, "Producer is consumer, skipping. " + er);
                         					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventIgnored(
                         							null, event, this);    
