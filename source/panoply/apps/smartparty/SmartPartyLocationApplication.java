@@ -166,9 +166,10 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
         }
     }
     
-	public SmartPartyLocationApplication(String port) {
+	public SmartPartyLocationApplication(String portstr) {
 		super();
-		initialize(this);
+		int port = Integer.parseInt(portstr);
+		initialize(this, port);
 		setSphereApp(this);
 		setAppName(moduleName);
 		System.out.println("******** LOC " + getLocalSphereID());
