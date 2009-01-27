@@ -290,6 +290,9 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
 					if(event.checkVisit(sm.sid)) {
 						event.dumpPath();    
                         if(Debug.on) Debug.println("EventProcessor",Debug.INFO,"Tossing looping event.");
+    					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventIgnored(
+    							null, event, this);
+                        
                     	continue;
                     }
                     else //haven't seen this event, mark it visited
@@ -306,7 +309,9 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
                                         EventReceiver er = (EventReceiver) rcvriterator.next();
                                         
                                         if(er == event.producingobject ) {
-                                            if(Debug.on) Debug.print("EventProcessor", Debug.DETAIL, "Producer is consumer, skipping. " + er);    
+                                            if(Debug.on) Debug.print("EventProcessor", Debug.DETAIL, "Producer is consumer, skipping. " + er);
+                        					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventIgnored(
+                        							null, event, this);    
                                             continue;
                                         }
                                         
