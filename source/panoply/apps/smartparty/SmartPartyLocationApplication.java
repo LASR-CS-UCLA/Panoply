@@ -166,7 +166,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
         }
     }
     
-	public SmartPartyLocationApplication() {
+	public SmartPartyLocationApplication(String port) {
 		super();
 		initialize(this);
 		setSphereApp(this);
