@@ -84,9 +84,10 @@ public class Leader extends SphereApp implements Runnable {
 	//*********************************************************
 	
 	
-	public Leader() {
+	public Leader(String portnumberstr) {
 		super();
-		initialize(this);
+		if (portnumberstr==null) initialize(this);
+		else initialize(this, Integer.parseInt(portnumberstr));
 		setSphereApp(this);
 		setAppName("Leader");
 		Event evt = new Event();
@@ -125,7 +126,7 @@ public class Leader extends SphereApp implements Runnable {
 	}
 	
 	public static void main(String args[]) {
-		aLeader = new Leader();
+		aLeader = new Leader(null);
 	}
 	
 	public void run() {
