@@ -43,6 +43,7 @@ import panoply.event.RegistryEvent;
 import panoply.event.scopes.TtlEventScope;
 import panoply.event.scopes.TypeSeeking;
 import panoply.sphere.SphereApp;
+import panoply.sphere.SphereAppInterface;
 import panoply.sphere.SphereHandle;
 import panoply.sphere.SphereID;
 import panoply.sphere.SpherePrefs;
@@ -169,6 +170,10 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	public SmartPartyLocationApplication(String portstr) {
 		super();
 		int port = Integer.parseInt(portstr);
+		
+		// NAM NGUYEN this line is to created bug, comment out for no bug
+		port = SphereAppInterface.APP_INCOMING_PORT;
+		
 		initialize(this, port);
 		setSphereApp(this);
 		setAppName(moduleName);
