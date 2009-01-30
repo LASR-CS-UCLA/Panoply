@@ -35,6 +35,8 @@ public class CodeID {
 	public static String P_EVENT_PROCESSOR_01 = "1227165916956";
 	public static String P_EVENT_PROCESSOR_02 = "1227166568697";
 	public static String P_EVENT_PROCESSOR_03 = "1227166836075";
+	public static String P_EVENT_PROCESSOR_ER_USER_TYPE_REG = "1233297223162";
+	public static String P_EVENT_PROCESSOR_ER_USER_TYPE_UNREG = "1233298291369";
 	
 	public static String P_EVENT_RECEIVER = "1204676956210";
 	

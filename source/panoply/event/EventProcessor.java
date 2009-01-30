@@ -110,14 +110,23 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
         	}
 		//search supplementalReceivers
         synchronized(supplementalReceivers) {
-            Collection supprecvrs = supplementalReceivers.values();
-            Iterator iter = supprecvrs.iterator();
-            while(iter.hasNext()) {
-                Vector foo = (Vector) iter.next();
+            // Collection supprecvrs = supplementalReceivers.values();
+            // Iterator iter = supprecvrs.iterator();
+        	Enumeration enuma = supplementalReceivers.keys();
+            // while(iter.hasNext()) {
+        	while (enuma.hasMoreElements()){
+        		Object akey = enuma.nextElement();
+        		Vector foo = (Vector) supplementalReceivers.get(akey);
+                // Vector foo = (Vector) iter.next();
                 while(foo.contains(er)) { 
                     foo.remove(er);
-                }
-                
+                	if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectUnassociated(
+                			CodeID.P_EVENT_PROCESSOR_ER_USER_TYPE_UNREG,	// protocolID 
+                			akey,					// sourceObject
+                			er, 					// destObject
+                			null					// conditionEvent
+                			);
+                }                
             }
         }
         synchronized(eventReceivers) {
@@ -163,6 +172,12 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
                             //if so, grab it and update it
                             ver = (Vector) supplementalReceivers.get(supplemental[i]);
                             if(!ver.contains(er)) {
+                            	if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectAssociated(
+                            			CodeID.P_EVENT_PROCESSOR_ER_USER_TYPE_REG,	// protocolID 
+                            			supplemental[i],		// sourceObject
+                            			er, 					// destObject
+                            			null					// conditionEvent
+                            			);
                                 ver.add(er);
                                 added = true;
                             }
@@ -308,8 +323,7 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
                                     while(rcvriterator.hasNext()) {
                                         EventReceiver er = (EventReceiver) rcvriterator.next();
                                         
-                                        if ((er == event.producingobject )
-                                        		&& (event.type.val !=EventType.APPLICATION ) ){
+                                        if (er == event.producingobject ){
                                             if(Debug.on) Debug.print("EventProcessor", Debug.DETAIL, "Producer is consumer, skipping. " + er);
                         					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventIgnored(
                         							null, event, this);    
