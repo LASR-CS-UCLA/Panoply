@@ -491,10 +491,18 @@ public class SphereInterface {
 	public boolean isInSubnet(InetAddress addr) {
 		IfController ifc = IfController.getIfController(ifname);
 		
+		/*
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
 				ifc,		// createdObject
 				this, 		// creatorObject
 				null		// no causer
+				);
+		*/
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectAssociated(
+				null,		// protocolID, 
+				ifc,		// sourceObject
+				this, 		// destObject
+				null		// conditionEvent
 				);
 		
 		if(ifc.addressInNetwork(addr))

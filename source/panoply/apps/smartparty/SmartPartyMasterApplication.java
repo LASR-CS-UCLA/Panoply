@@ -229,34 +229,32 @@ public class SmartPartyMasterApplication extends SphereApp implements Runnable {
 	protected void handleClientMembershipEvent (Event evt) {
 		System.out.println("Received a MEMBERSHIP event");
 		if (evt.getSubTypeVal() == EventSubType.REGISTER) {
-			if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
-					CodeID.SP_MEMBER_REG_PROCESS_MS,
-					evt, this);
 			SphereHandle sh = (SphereHandle) evt.getAttachment();
 			if(sh.getType() == DEVICE_SPHERE){
 				// provideMapToClient (((MemberEvent) evt).getSphereHandle().getSphereid());	// push the map to the new member
 			}
 			
 			else if(sh.getType() == LOCATION_SPHERE) {
-					SphereHandle relation = (SphereHandle) evt.attachment;
-					
-					//System.out.println("Relation ("+i+","+j+"): "+relations[1][j]);
-					String locName = relation.getSphereid().getReadablename();
-					if(partyLocations.contains(locName) && !launchedLocations.containsKey(locName)) {
-						System.out.println("Found party location " + locName);
-						launchedLocations.put(locName,1);
-						//launch new SmartPartyLocationApp at each relevant location
-						ApplicationLaunchEvent applaunchevent = new ApplicationLaunchEvent("panoply.apps.smartparty.SmartPartyLocationApplication", relation.getSphereid().getPort()+100+"");
-						System.out.println("Launching app for sphere with port " + (relation.getSphereid().getPort()+100));
-						if (PanoplyLogger.on)
-							PanoplyLogger.logPanoplyObjectCreated(
-									CodeID.P_COMPONENT_START_CREATE_BY_SPMA1,
-									applaunchevent, this, evt, null);
-						DirectedEvent de = new DirectedEvent(applaunchevent,new SphereID[] {relation.getSphereid()});
-						sendMyEvent(de);
-					}
-					else
-						System.out.println(relation.getSphereid().getReadablename() + " not a party location.");						
+				if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
+						CodeID.SP_MEMBER_REG_PROCESS_MS,
+						evt, this);
+				SphereHandle relation = (SphereHandle) evt.attachment;
+				
+				//System.out.println("Relation ("+i+","+j+"): "+relations[1][j]);
+				String locName = relation.getSphereid().getReadablename();
+				if(partyLocations.contains(locName) && !launchedLocations.containsKey(locName)) {
+					System.out.println("Found party location " + locName);
+					launchedLocations.put(locName,1);
+					//launch new SmartPartyLocationApp at each relevant location
+					ApplicationLaunchEvent applaunchevent = new ApplicationLaunchEvent("panoply.apps.smartparty.SmartPartyLocationApplication", relation.getSphereid().getPort()+100+"");
+					System.out.println("Launching app for sphere with port " + (relation.getSphereid().getPort()+100));
+					if (PanoplyLogger.on)
+						PanoplyLogger.logPanoplyObjectCreated(
+								CodeID.P_COMPONENT_START_CREATE_BY_SPMA1,
+								applaunchevent, this, evt, null);
+					DirectedEvent de = new DirectedEvent(applaunchevent,new SphereID[] {relation.getSphereid()});
+					sendMyEvent(de);
+				} else System.out.println(relation.getSphereid().getReadablename() + " not a party location.");						
 			}
 		}
 		
