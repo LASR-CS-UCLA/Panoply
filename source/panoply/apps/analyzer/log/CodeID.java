@@ -66,6 +66,8 @@ public class CodeID {
 	public static String P_SEMAN_LOC_MAP_UPDATE = "1205979890036";
 	
 	public static String P_SPHERE_APP_ASSOCIATE_SPHEREID = "1208132769931";		// not in protocol yet
+	public static String P_SPHERE_APP_CHANNEL_APPID = "1233301392430";
+	public static String P_SPHERE_APP_CHANNEL_SPHEREID = "1233301001381";
 	
 	public static String P_SPHERE_AUTO_JOIN_PARENT = "1204764133535";
 	public static String P_SPHERE_CREATE = "1204667416381";

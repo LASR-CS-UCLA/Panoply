@@ -17,6 +17,10 @@ import java.util.Vector;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.PriorityBlockingQueue;
 
+import analyzer.log.AnalyzerEventParameter;
+
+import panoply.apps.analyzer.event.ParameterName;
+import panoply.apps.analyzer.log.CodeID;
 import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.event.CacheEvent;
 import panoply.event.DirectedEvent;
@@ -346,11 +350,20 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 	
 	SphereAppChannel(Socket s, SphereAppInterface caller) {
 		sock = s;
-		localSphere = caller;
+		localSphere = caller;		
 		attachedEventDispatchers = new Vector();
         eventQueue = new LinkedBlockingQueue();
 		Random rng = new Random();
 		sacID = sacID + rng.nextDouble();
+		
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectAssociated(
+				CodeID.P_SPHERE_APP_CHANNEL_SPHEREID,		// protocolID
+				this, 										// sourceObject
+				localSphere.sm.sid, 						// destObject
+				null, 										// conditionEvent
+				new AnalyzerEventParameter(ParameterName.SphereManager, localSphere.sm)	// extraParameter
+				);
+ 		
         qthread = new qSAC("SphereAppChannel QueueHandler");
         qthread.start();
 	}
@@ -404,6 +417,14 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 					if(!setappsid) {
 						appsid = event.eventproducer; //
 						setappsid = true;
+
+						if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectAssociated(
+								CodeID.P_SPHERE_APP_CHANNEL_APPID,			// protocolID
+								this, 										// sourceObject
+								appsid,				 						// destObject
+								event, 										// conditionEvent
+								new AnalyzerEventParameter(ParameterName.SphereID, localSphere.sm.sid)	// extraParameter
+								);
 					}
 					event.producingobject = this;
 
