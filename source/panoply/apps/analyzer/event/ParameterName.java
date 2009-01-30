@@ -12,4 +12,5 @@ public class ParameterName {
 	public static String LocalSphereID = "LocalSphereID";
 	public static String SphereID = "SphereID";
 	public static String SPUDAID = "SpudaID";
+	public static String EventProcessor = "EventProcessor";
 }

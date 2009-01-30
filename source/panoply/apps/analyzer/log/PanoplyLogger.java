@@ -904,6 +904,24 @@ public class PanoplyLogger {
 			Object sourceObject, 
 			Object destObject,
 			AnalyzerObject conditionEvent) {
+		return logPanoplyObjectAssociated(protocolID, sourceObject, destObject, conditionEvent, null);
+	}
+	
+
+	/**
+	 * @param protocolID
+	 * @param sourceObject
+	 * @param destObject
+	 * @param conditionEvent
+	 * @param extraParameter
+	 * @return the analyzerevent logged
+	 */
+	static public PanoplyAnalyzerEvent logPanoplyObjectAssociated(
+			String protocolID,
+			Object sourceObject, 
+			Object destObject,
+			AnalyzerObject conditionEvent,
+			AnalyzerEventParameter extraParameter) {
 		return logPanoplyEvent(
 				protocolID,
 				PanoplyAnalyzerEventTypes.PANOPLY_OBJECT_ASSOCIATION, // analyzerEventInterface
@@ -912,7 +930,7 @@ public class PanoplyLogger {
 				DefaultStatelessAnalyzerObject.createStatelessAnalyzerObject(destObject), // receiver
 				PanoplyAnalyzerEvent.EVENTSTATUS_PROCESSED, // eventstatus
 				conditionEvent, 			// conditionEvent
-				null						// no param
+				extraParameter				// extra param
 		);
 	}
 
@@ -930,6 +948,24 @@ public class PanoplyLogger {
 			String protocolID,
 			Object sourceObject, Object destObject,
 			AnalyzerObject conditionEvent) {
+		return logPanoplyObjectUnassociated(protocolID, sourceObject, destObject, conditionEvent, null);
+	}
+	
+	/**
+	 * Log "an Object is unassociated with another object"
+	 * 
+	 * @param protocolID
+	 * @param sourceObject
+	 * @param destObject
+	 * @param conditionEvent
+	 * @param extraParameter
+	 * @return the analyzerevent logged
+	 */
+	static public PanoplyAnalyzerEvent logPanoplyObjectUnassociated(
+			String protocolID,
+			Object sourceObject, Object destObject,
+			AnalyzerObject conditionEvent,
+			AnalyzerEventParameter extraParameter) {
 		return logPanoplyEvent(
 				protocolID,
 				PanoplyAnalyzerEventTypes.PANOPLY_OBJECT_UNASSOCIATION, // analyzerEventInterface
@@ -938,9 +974,11 @@ public class PanoplyLogger {
 				DefaultStatelessAnalyzerObject.createStatelessAnalyzerObject(destObject), // receiver
 				PanoplyAnalyzerEvent.EVENTSTATUS_PROCESSED, // eventstatus
 				conditionEvent, 		// conditionEvent
-				null					// no param
+				extraParameter			// extra param
 		);
 	}
+	
+	
 
 	public static boolean isPanoplyEventLogAble(panoply.event.Event panoplyEvent) {
 		if ((panoplyEvent == null) || (noLogAppEvent == null)

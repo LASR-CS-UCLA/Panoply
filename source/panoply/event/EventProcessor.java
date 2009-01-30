@@ -8,9 +8,11 @@ import java.util.*;
 import java.util.concurrent.*;
 
 import analyzer.*;
+import analyzer.log.AnalyzerEventParameter;
 import analyzer.object.AnalyzerObject;
 import analyzer.object.DefaultStatelessAnalyzerObject;
 
+import panoply.apps.analyzer.event.ParameterName;
 import panoply.apps.analyzer.log.CodeID;
 import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.sphere.SphereHandle;
@@ -124,7 +126,8 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
                 			CodeID.P_EVENT_PROCESSOR_ER_USER_TYPE_UNREG,	// protocolID 
                 			akey,					// sourceObject
                 			er, 					// destObject
-                			null					// conditionEvent
+                			null,					// conditionEvent
+                			new AnalyzerEventParameter(ParameterName.EventProcessor, this)	// extra parameter
                 			);
                 }                
             }
@@ -176,7 +179,8 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
                             			CodeID.P_EVENT_PROCESSOR_ER_USER_TYPE_REG,	// protocolID 
                             			supplemental[i],		// sourceObject
                             			er, 					// destObject
-                            			null					// conditionEvent
+                            			null,					// conditionEvent
+                            			new AnalyzerEventParameter(ParameterName.EventProcessor, this)	// extra parameter
                             			);
                                 ver.add(er);
                                 added = true;
