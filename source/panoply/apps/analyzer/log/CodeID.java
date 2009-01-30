@@ -41,6 +41,9 @@ public class CodeID {
 	public static String P_EVENT_RECEIVER = "1204676956210";
 	
 	public static String P_ISI_SESS_DOORMAN_SUCCESS_SEND = "1215569344702";
+	public static String P_ISI_SESS_JOIN_ERR1 = "1233353497044";
+	public static String P_ISI_SESS_JOIN_ERR2 = "1233353763067";
+	public static String P_ISI_SESS_JOIN_ERR3 = "1233354116251";
 	public static String P_ISI_SOCK_LISTENER_CREATE = "1204676447050";
 
 	public static String P_JOINMAN_CREATED = "1204753518329";	

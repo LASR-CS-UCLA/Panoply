@@ -135,13 +135,25 @@ public class ISISession extends EventSender implements Runnable {
 							if(Debug.on)
 								Debug.println(moduleName,Debug.INFO,"Discontinuing ISI Session with " + sid + " due to competing negotiation session");
 							
+							/*
 							if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventIgnored(
 									null,
 									je_query,	// analyzerEventInterface
 									this		// receiver
 									);
+							*/
 							
-                            oos.writeObject(new JoinEvent(EventSubType.ERROR));
+							JoinEvent errjoinevt = new JoinEvent(EventSubType.ERROR);
+							if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
+									CodeID.P_ISI_SESS_JOIN_ERR1,	// protocolID
+									errjoinevt, 					// analyzerEventInterface
+									this, 							// sender 
+									oos,							// receiver
+									je_query, 						// conditionEvent
+									null							// extraParameter
+									);
+							
+                            oos.writeObject(errjoinevt);
                             oos.flush();
 							oos.close();
 							ois.close();
@@ -154,6 +166,11 @@ public class ISISession extends EventSender implements Runnable {
 				} catch (EOFException eof) { 
 					if(Debug.on)
 						Debug.println(moduleName,Debug.INFO,"Discontinuing ISI Session due to EOF Exception");
+					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventIgnored(
+							CodeID.P_ISI_SESS_JOIN_ERR2,		// protocolID
+							je_query, 							// analyzerEventInterface
+							this								// receiver
+							);
 					return;
 				} catch (IOException ie) { ie.printStackTrace(); return;}
 				
@@ -243,10 +260,12 @@ public class ISISession extends EventSender implements Runnable {
 					
 					//push event out to the supplicant
 					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
-							je_resp,		// analyzerEventInterface
-							this, 			// sender
-							oos, 			// receiver
-							je_query		// conditionEvent
+							CodeID.P_ISI_SESS_JOIN_ERR3,	// protocolID
+							je_resp,						// analyzerEventInterface
+							this, 							// sender
+							oos, 							// receiver
+							je_query,						// conditionEvent
+							null							// no param
 							);
 					oos.writeObject(je_resp);
 					oos.flush();
