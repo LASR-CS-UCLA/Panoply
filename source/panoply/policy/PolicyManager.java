@@ -581,7 +581,10 @@ public class PolicyManager extends EventReceiver implements Runnable {
                         }
                         if(n != null && !n.isAlive())
                         {
-                            connectionMap.remove(esrc);
+                        	synchronized(connectionMap)		// added by NAM NGUYEN to fix bug
+                        	{
+                        		connectionMap.remove(esrc);
+                        	}
                             /*if(currentlyNegotiatingWith(pevt.eventproducer))
                                 currentNegotiations.removeElement(pevt.eventproducer);*/
                             n = null;
@@ -598,7 +601,10 @@ public class PolicyManager extends EventReceiver implements Runnable {
                                 // Assume that the attachment in the event is the ID of the negotiator
                                 SphereID neg = (SphereID) atch;
                                 n = new Negotiation(this, neg.toString(), true);
-                                connectionMap.put(neg.toString(),n);
+                            	synchronized(connectionMap)		// added by NAM NGUYEN to fix bug
+                            	{
+                            		connectionMap.put(neg.toString(),n);
+                            	}
                                 /*if(!currentlyNegotiatingWith(pevt.eventproducer))
                                     currentNegotiations.addElement(pevt.eventproducer);*/
                                 n.start();
@@ -612,7 +618,10 @@ public class PolicyManager extends EventReceiver implements Runnable {
                                     n = new Negotiation(this, nme, atch);
                                 else
                                     n = new Negotiation(this, nme);
-	                            connectionMap.put(esrc,n);
+                            	synchronized(connectionMap)		// added by NAM NGUYEN to fix bug
+                            	{
+                            		connectionMap.put(esrc,n);
+                            	}
                                 /*if(!currentlyNegotiatingWith(pevt.eventproducer))
                                     currentNegotiations.addElement(pevt.eventproducer);*/
 	                            n.start();
