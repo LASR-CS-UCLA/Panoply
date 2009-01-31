@@ -865,7 +865,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
                         updateRelation(je.eventproducer,-1,1);
                     }
                 }
-                }catch(Exception e){}
+                }catch(Exception e){e.printStackTrace();}
             }
         }
     }
