@@ -422,7 +422,11 @@ public class PolicyManager extends EventReceiver implements Runnable {
                         long ttime = time - currTime;
                         timeLogString = timeLogString + "T:" + (time-currTime) + "\n";
                         timeLogTransit = timeLogTransit + (time-currTime);
-                        Negotiation neg = connectionMap.get(evt.eventproducer.toString());
+                        Negotiation neg = null;
+                    	synchronized(connectionMap)		// added by NAM NGUYEN to fix bug
+                    	{
+                    		neg = connectionMap.get(evt.eventproducer.toString());
+                    	}
                         PolicyEvent petime = new PolicyEvent();
                         petime.setAttachment("T:" + ttime);
                         if(neg.ngui != null){
