@@ -493,7 +493,10 @@ public class Negotiation extends Thread implements AnalyzerObject
             controller.pEngine.removeStatement("negotiator('" + getName() + "','" + negotiator + "')");
             if(interruptFlag)
             {
-                localPM.connectionMap.remove(negotiator);
+            	synchronized(localPM.connectionMap)		// added by NAM NGUYEN to fix bug
+            	{
+            		localPM.connectionMap.remove(negotiator);
+            	}
                 controller.updateRelationship("'" + negotiator + "'", -1, 1);
                 return;
             }
@@ -504,7 +507,10 @@ public class Negotiation extends Thread implements AnalyzerObject
 	            isi.setNegotiationResult(controller.success);
 	            if(!(controller.success))
                 {
-	                localPM.connectionMap.remove(negotiator);
+                	synchronized(localPM.connectionMap)		// added by NAM NGUYEN to fix bug
+                	{
+                		localPM.connectionMap.remove(negotiator);
+                	}
                     controller.updateRelationship("'" + negotiator + "'",-1,1);
                 }
             }
@@ -515,7 +521,11 @@ public class Negotiation extends Thread implements AnalyzerObject
                 {
                     if(!(controller.success))
                     {
-                        localPM.connectionMap.remove(negotiator);
+
+                    	synchronized(localPM.connectionMap)		// added by NAM NGUYEN to fix bug
+                    	{
+                    		localPM.connectionMap.remove(negotiator);
+                    	}
                         controller.updateRelationship("'" + negotiator + "'",-1,1);
                         String name = (new SphereID(negotiator,true)).getReadablename();
                         localPM.localSphereManager.relationmanager.disconnectHandle(name);
@@ -529,7 +539,11 @@ public class Negotiation extends Thread implements AnalyzerObject
                 e.printStackTrace();
             }
             PolicyManager.unsetNegotiationIntent(new SphereID(negotiator,true));
-            localPM.connectionMap.remove(negotiator);
+
+        	synchronized(localPM.connectionMap)		// added by NAM NGUYEN to fix bug
+        	{
+        		localPM.connectionMap.remove(negotiator);
+        	}
             controller.updateRelationship("'" + negotiator + "'", -1, 1);
             return;
 		}

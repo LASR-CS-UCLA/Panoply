@@ -945,11 +945,19 @@ public class PolicyManager extends EventReceiver implements Runnable {
                     Thread.sleep(1000);
                 } catch(InterruptedException ie) {ie.printStackTrace();}
             }
-            connectionMap.remove(dest);
+
+        	synchronized(connectionMap)		// added by NAM NGUYEN to fix bug
+        	{
+        		connectionMap.remove(dest);
+        	}
         }
         n = new Negotiation(this, dest, false);
-        connectionMap.put(dest,n);                          // Add a negotiation thread plus index entry
 
+    	synchronized(connectionMap)		// added by NAM NGUYEN to fix bug
+    	{
+    		connectionMap.put(dest,n);                          // Add a negotiation thread plus index entry
+    	}
+    	
         n.controller.assertCandidacyIn("'" + dest + "'");   // I am a candidate in sphere 'dest'
         n.controller.addMemberRequestToFile();              // Add a membership request to the database if not already present
 
@@ -1004,7 +1012,11 @@ public class PolicyManager extends EventReceiver implements Runnable {
         {
             n.controller.updateRelationship("'" + destID.toString() + "'", relationType, 1);
 			if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Removing " + destID.toString() + " from connectionMap");
-			connectionMap.remove(destID.toString());
+
+        	synchronized(connectionMap)		// added by NAM NGUYEN to fix bug
+        	{
+        		connectionMap.remove(destID.toString());
+        	}
             /*if(currentlyNegotiatingWith(destID))
                 currentNegotiations.removeElement(destID);*/
         }
