@@ -437,6 +437,17 @@ public class PolicyManager extends EventReceiver implements Runnable {
                             neg.ngui.queueEvent(petime);
                         }
                     }
+                    
+
+                    if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
+                    		null,			// protocolID
+                    		evt, 			// analyzerEventInterface 
+                    		null,			// sender
+                    		this, 			// receiver
+                    		null			// conditionEvent
+                    		);
+                    
+                    
                     currTime = time;
                     PolicyEvent pevt = (PolicyEvent)evt;
                     //DEBUG -- START
