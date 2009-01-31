@@ -214,6 +214,13 @@ public class PanoplyLogger {
 				null);
 	}
 	
+	/**
+	 * @param protocolID
+	 * @param analyzerEventInterface
+	 * @param sender
+	 * @param receiver
+	 * @return
+	 */
 	static public PanoplyAnalyzerEvent logPanoplyEventSending(
 			String protocolID,
 			AnalyzerEventInterface analyzerEventInterface, // the event to be

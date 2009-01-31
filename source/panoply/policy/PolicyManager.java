@@ -406,6 +406,15 @@ public class PolicyManager extends EventReceiver implements Runnable {
                         continue;
                     }
                     long time = System.currentTimeMillis();
+                    
+                    if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
+                    		null,			// protocolID
+                    		evt, 			// analyzerEventInterface 
+                    		null,			// sender
+                    		this, 			// receiver
+                    		null			// conditionEvent
+                    		);
+                    
                     //if(Debug.on)
                     //    Debug.println("PolicyManager: IDLE (Transit) Time = " + (time-currTime));
                     if(timeLogProcess > 0)
@@ -416,8 +425,17 @@ public class PolicyManager extends EventReceiver implements Runnable {
                         Negotiation neg = connectionMap.get(evt.eventproducer.toString());
                         PolicyEvent petime = new PolicyEvent();
                         petime.setAttachment("T:" + ttime);
-                        if(neg.ngui != null)
+                        if(neg.ngui != null){
+                        	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
+                        			null,			// protocolID
+                        			petime, 		// analyzerEventInterface
+                        			this, 			// sender
+                        			neg.ngui, 		// receiver
+                        			evt, 			// conditionEvent
+                        			null			// extraParameter
+                        			);
                             neg.ngui.queueEvent(petime);
+                        }
                     }
                     currTime = time;
                     PolicyEvent pevt = (PolicyEvent)evt;
