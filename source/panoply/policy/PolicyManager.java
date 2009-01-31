@@ -18,6 +18,8 @@ import java.security.cert.X509Certificate;
 import java.util.*;
 import java.util.concurrent.*;
 
+import analyzer.log.AnalyzerEventParameter;
+
 import jpl.Compound;
 import jpl.fli.Prolog;
 import panoply.security.PanoplyX509KeyManager;
@@ -28,6 +30,7 @@ import panoply.vouchers.Voucher;
 import panoply.vouchers.VoucherManager;
 
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.event.ParameterName;
 import panoply.apps.analyzer.log.PanoplyLogger;
 
 public class PolicyManager extends EventReceiver implements Runnable {
@@ -429,7 +432,9 @@ public class PolicyManager extends EventReceiver implements Runnable {
                     	}
                         PolicyEvent petime = new PolicyEvent();
                         petime.setAttachment("T:" + ttime);
-                        if ((neg!=null) && (neg.ngui != null)){
+                        if (
+                        		// (neg!=null) &&				// added by NAM NGUYEN to fix bug 
+                        		(neg.ngui != null)){
                         	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
                         			null,			// protocolID
                         			petime, 		// analyzerEventInterface
@@ -938,6 +943,14 @@ public class PolicyManager extends EventReceiver implements Runnable {
             NegotiationMessage tnm = new NegotiationMessage("'" + dest + "'",localSphereManager.sid.toString(),
                     NegotiationMessageType.TERMINATE);
             tnm.timestamp = n.startTime();
+            if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
+            		null,				// protocolID
+            		tnm, 				// analyzerEventInterface
+            		this, 				// sender
+            		n, 					// receiver
+            		je, 				// conditionEvent
+            		new AnalyzerEventParameter(ParameterName.SphereID, destID)	// extraParameter
+            		);
             n.handleMessage(tnm);
             while(n.isAlive())
             {
@@ -948,7 +961,14 @@ public class PolicyManager extends EventReceiver implements Runnable {
 
         	synchronized(connectionMap)		// added by NAM NGUYEN to fix bug
         	{
-        		connectionMap.remove(dest);
+        		connectionMap.remove(dest);        		
+        		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectUnassociated(
+        				null,			// protocolID
+        				this, 			// sourceObject
+        				dest, 			// destObject
+        				je, 			// conditionEvent
+        				new AnalyzerEventParameter(ParameterName.Negotiation, n)	// extraParameter
+        				);
         	}
         }
         n = new Negotiation(this, dest, false);
@@ -956,6 +976,13 @@ public class PolicyManager extends EventReceiver implements Runnable {
     	synchronized(connectionMap)		// added by NAM NGUYEN to fix bug
     	{
     		connectionMap.put(dest,n);                          // Add a negotiation thread plus index entry
+    		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectAssociated(
+    				null,			// protocolID
+    				this, 			// sourceObject
+    				dest, 			// destObject
+    				je, 			// conditionEvent
+    				new AnalyzerEventParameter(ParameterName.Negotiation, n)	// extraParameter
+    				);
     	}
     	
         n.controller.assertCandidacyIn("'" + dest + "'");   // I am a candidate in sphere 'dest'
