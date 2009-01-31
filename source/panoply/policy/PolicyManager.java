@@ -470,6 +470,17 @@ public class PolicyManager extends EventReceiver implements Runnable {
                         }
                     }
                     //DEBUG -- END
+                    
+
+                    if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
+                    		null,			// protocolID
+                    		evt, 			// analyzerEventInterface 
+                    		null,			// sender
+                    		this, 			// receiver
+                    		null			// conditionEvent
+                    		);
+                    
+                    
                     NegotiationMessage nme = pevt.coreMessage();
                     
                     
