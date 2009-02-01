@@ -29,6 +29,7 @@ import panoply.utils.debug.Debug;
 import analyzer.*;
 import analyzer.log.AnalyzerEventCausalityCondition;
 import analyzer.log.AnalyzerEventCausalityHolder;
+import analyzer.log.AnalyzerEventParameter;
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.event.ParameterName;
 import panoply.apps.analyzer.log.PanoplyLogger;
@@ -238,7 +239,10 @@ public class ISISession extends EventSender implements Runnable {
 							CodeID.SP_MEMBER_REG_SENDING,
 							new MemberEvent(MemberEvent.REGISTER, new SphereHandle(sid, sock, ois, oos), MemberEvent.CHILD),
 							je_query,		// condition event
-							sm.sid.getAnalyzerEventParameter(ParameterName.LocalSphereID)
+							new AnalyzerEventParameter(
+									sm.sid.getAnalyzerEventParameter(ParameterName.LocalSphereID),
+									new AnalyzerEventCausalityCondition(this, ParameterName.NegotiationTerminate)
+									)
 							);
 					
 					if(Debug.on)
@@ -302,7 +306,7 @@ public class ISISession extends EventSender implements Runnable {
 		NegotiationMessage nm = (NegotiationMessage) je_query.getAttachment();
 		
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
-				null,		// protocolID
+				CodeID.P_ISI_SESS_POLICY_EVENT_REQ_RECV,		// protocolID
 				nm,			// analyzerEventInterface
 				null, 		// sender
 				this,		// receiver
@@ -315,10 +319,12 @@ public class ISISession extends EventSender implements Runnable {
 		pev.attachment = this;
 
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
+				CodeID.P_ISI_SESS_POLICY_EVENT_UNDEF_SENDING,	// protocolID
 				pev,				// analyzerEventInterface
 				this,				// sender
 				sm.policymanager, 	// receiver
-				nm					// conditionEvent
+				nm,					// conditionEvent
+				null				// no param
 				);
 		queueReadyForNegotiation = false;
 		sm.policymanager.queueEvent(pev);

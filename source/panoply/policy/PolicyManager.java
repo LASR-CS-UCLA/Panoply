@@ -31,6 +31,7 @@ import panoply.vouchers.VoucherManager;
 
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.event.ParameterName;
+import panoply.apps.analyzer.log.CodeID;
 import panoply.apps.analyzer.log.PanoplyLogger;
 
 public class PolicyManager extends EventReceiver implements Runnable {
@@ -252,7 +253,11 @@ public class PolicyManager extends EventReceiver implements Runnable {
                 continue; 
             } else
             {
-            	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(evt, this);
+            	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
+            			CodeID.P_POL_MAN_EVT_PROCESSING,	// protocolID
+            			evt, 				// analyzerEventInterface
+            			this				// processor
+            			);
                 try{
                 if(evt.getType().val == EventType.POLICY)
                 {
@@ -411,7 +416,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
                     long time = System.currentTimeMillis();
                     
                     if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
-                    		null,			// protocolID
+                    		CodeID.P_POL_MAN_EVT_RECV1,		// protocolID
                     		evt, 			// analyzerEventInterface 
                     		null,			// sender
                     		this, 			// receiver
@@ -433,7 +438,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
                         PolicyEvent petime = new PolicyEvent();
                         petime.setAttachment("T:" + ttime);
                         if (
-                        		// (neg!=null) &&				// added by NAM NGUYEN to fix bug 
+                        		(neg!=null) &&				// added by NAM NGUYEN to fix bug 
                         		(neg.ngui != null)){
                         	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
                         			null,			// protocolID
@@ -449,7 +454,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
                     
 
                     if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
-                    		null,			// protocolID
+                    		CodeID.P_POL_MAN_EVT_RECV2,		// protocolID
                     		evt, 			// analyzerEventInterface 
                     		null,			// sender
                     		this, 			// receiver
@@ -491,15 +496,6 @@ public class PolicyManager extends EventReceiver implements Runnable {
                     }
                     //DEBUG -- END
                     
-
-                    if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
-                    		null,			// protocolID
-                    		evt, 			// analyzerEventInterface 
-                    		null,			// sender
-                    		this, 			// receiver
-                    		null			// conditionEvent
-                    		);
-                    
                     
                     NegotiationMessage nme = pevt.coreMessage();
                     
@@ -511,7 +507,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
                     {	// Drop event if internal and external source names don't match.
                         
                     	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
-                        		null,			// protocolID
+                        		CodeID.P_POL_MAN_POLICY_EVT_REQ_RECV,	// protocolID
                         		nme, 			// analyzerEventInterface
                         		null, 			// sender
                         		this, 			// receiver

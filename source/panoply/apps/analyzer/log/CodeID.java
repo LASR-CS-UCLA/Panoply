@@ -44,6 +44,9 @@ public class CodeID {
 	public static String P_ISI_SESS_JOIN_ERR1 = "1233353497044";
 	public static String P_ISI_SESS_JOIN_ERR2 = "1233353763067";
 	public static String P_ISI_SESS_JOIN_ERR3 = "1233354116251";
+	public static String P_ISI_SESS_POLICY_EVENT_REQ_RECV = "1233470909204";
+	public static String P_ISI_SESS_POLICY_EVENT_UNDEF_SENDING = "1233471218146";
+	
 	public static String P_ISI_SOCK_LISTENER_CREATE = "1204676447050";
 
 	public static String P_JOINMAN_CREATED = "1204753518329";	
@@ -58,6 +61,14 @@ public class CodeID {
 	public static String P_LOC_NET_MAN_JOIN_SPHERE = "1204764655755";
 	public static String P_LOC_NET_MAN_REFRESH_PROCESSING = "1204764989114";	// not used
 	public static String P_LOC_NET_MAN_UPDATE_PROCESSING = "1205981123964";		// not used
+	
+	public static String P_NEGOTIATION_POLICY_EVT_REQ_RECV = "1233473043218";
+	public static String P_NEGOTIATION_TERMINATED = "1233467849636";
+	
+	public static String P_POL_MAN_EVT_PROCESSING = "1233471857312";
+	public static String P_POL_MAN_EVT_RECV1 = "1233472205641";
+	public static String P_POL_MAN_EVT_RECV2 = "1233472519526";
+	public static String P_POL_MAN_POLICY_EVT_REQ_RECV = "1233472780232";
 	
 	public static String P_REL_MANAGER_CREATE = "1204679269621";
 	public static String P_REL_MANAGER_DOORMAN_SUCCESS_RECV = "1215570343284";

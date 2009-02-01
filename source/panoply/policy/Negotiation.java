@@ -23,6 +23,7 @@ import panoply.utils.StringTokenizer;
 import panoply.utils.debug.*;
 
 import analyzer.*;
+import analyzer.log.AnalyzerEventCausalityCondition;
 import analyzer.log.AnalyzerEventCausalityHolder;
 import analyzer.log.AnalyzerEventParameter;
 import analyzer.object.AnalyzerObject;
@@ -31,6 +32,7 @@ import analyzer.object.AnalyzerObjectType;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
 import panoply.apps.analyzer.event.ParameterName;
+import panoply.apps.analyzer.log.CodeID;
 import panoply.apps.analyzer.log.PanoplyLogger;
 
 public class Negotiation extends Thread implements AnalyzerObject
@@ -233,7 +235,11 @@ public class Negotiation extends Thread implements AnalyzerObject
 					this, 			// creatorObject
 					null			// unknown condition
 					); 
-			PanoplyLogger.logPanoplyEventRecved(null, nm, null, this, null);
+			PanoplyLogger.logPanoplyEventRecved(
+					CodeID.P_NEGOTIATION_POLICY_EVT_REQ_RECV, 	// protocolID
+					nm, null, this, null,
+					new AnalyzerEventCausalityHolder(this, ParameterName.NegotiationStart)
+					);			
 		}
 		
         startTimestamp = nm.timestamp;
@@ -403,7 +409,10 @@ public class Negotiation extends Thread implements AnalyzerObject
     		    						this, 													// sender
     		    						this, 													// processor
     		    						mrecv, 													// conditionEvent
-    		    						new AnalyzerEventCausalityHolder(holder, ParameterName.NegotiationTerminate)	// extra parameter
+    		    						new AnalyzerEventParameter(								// extra Parameter
+    		    								new AnalyzerEventCausalityHolder(holder, ParameterName.NegotiationTerminate),	
+    		    								new AnalyzerEventCausalityCondition(this, ParameterName.NegotiationStart)
+    		    								)
     		    						);
     		    				}
      		    				break;
@@ -449,12 +458,15 @@ public class Negotiation extends Thread implements AnalyzerObject
 		    					Object holder = this;
 		    					if (isi!=null) holder = isi;
 		    					PanoplyLogger.logPanoplyEventProcessing(
-		    						null,													// protocolID
+		    						CodeID.P_NEGOTIATION_TERMINATED,						// protocolID
 		    						PanoplyAnalyzerEventTypes.PANOPLY_NEGOTIATION_TERMINATED,	// analyzerEventInterface
 		    						this, 													// sender
 		    						this, 													// processor
 		    						mrecv, 													// conditionEvent
-		    						new AnalyzerEventCausalityHolder(holder, ParameterName.NegotiationTerminate)	// extra parameter
+		    						new AnalyzerEventParameter(								// extra Parameter
+		    								new AnalyzerEventCausalityHolder(holder, ParameterName.NegotiationTerminate),	
+		    								new AnalyzerEventCausalityCondition(this, ParameterName.NegotiationStart)
+		    								)
 		    						);
 		    				}
 		    				break;
@@ -509,7 +521,10 @@ public class Negotiation extends Thread implements AnalyzerObject
 	    						this, 													// sender
 	    						this, 													// processor
 	    						msend, 													// conditionEvent
-	    						new AnalyzerEventCausalityHolder(holder, ParameterName.NegotiationTerminate)	// extra parameter
+	    						new AnalyzerEventParameter(								// extra Parameter
+	    								new AnalyzerEventCausalityHolder(holder, ParameterName.NegotiationTerminate),	
+	    								new AnalyzerEventCausalityCondition(this, ParameterName.NegotiationStart)
+	    								)
 	    						);
 	    				}
 	    				break;

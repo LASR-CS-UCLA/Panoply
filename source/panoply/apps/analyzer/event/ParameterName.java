@@ -15,5 +15,6 @@ public class ParameterName {
 	public static String SphereID = "SphereID";
 	public static String SphereManager = "SphereManager";
 	public static String SPUDAID = "SpudaID";
+	public static String NegotiationStart = "NegotiationStart";
 	public static String NegotiationTerminate = "NegotiationTerminate";
 }

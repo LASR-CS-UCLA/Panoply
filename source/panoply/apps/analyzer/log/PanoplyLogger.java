@@ -340,6 +340,36 @@ public class PanoplyLogger {
 				null					// no param
 		);
 	}
+	
+
+	/**
+	 * @param protocolID
+	 * @param analyzerEventInterface
+	 * @param sender
+	 * @param receiver
+	 * @param conditionEvent
+	 * @param extraParameter
+	 * @return
+	 */
+	static public PanoplyAnalyzerEvent logPanoplyEventRecved(
+			String protocolID,
+			AnalyzerEventInterface analyzerEventInterface, 
+			Object sender,
+			Object receiver, 
+			AnalyzerObject conditionEvent, // the condition event that triggered analyzerEventInterface
+			AnalyzerEventParameter extraParameter
+	) {
+		return logPanoplyEvent(
+				protocolID,
+				analyzerEventInterface, // event to be received
+				null, 					// unknown creator
+				sender, 				// sender
+				receiver, 				// receiver of the event
+				AnalyzerEvent.EVENTSTATUS_RECVED, 
+				conditionEvent,			// condition
+				extraParameter			// no param
+		);
+	}
 
 	/**
 	 * Log "an event is received" Thread safe
