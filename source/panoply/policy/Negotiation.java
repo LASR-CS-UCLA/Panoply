@@ -84,9 +84,11 @@ public class Negotiation extends Thread implements AnalyzerObject
 			uniqueIDString = (new java.rmi.dgc.VMID()).toString();
 			objectType = new AnalyzerObjectType(this.getClass().getCanonicalName());
 			PanoplyLogger.logPanoplyObjectCreated(
+					null,		// protocolID
 					this,		// createdObject
 					pm, 		// creatorObject
-					null		// unknown condition
+					null,		// unknown condition
+					new AnalyzerEventCausalityHolder(this, ParameterName.NegotiationStart)		// extraParameter
 					); 
 			// must be placed after the controller is set
 			PanoplyLogger.logPanoplyObjectCreated(
@@ -128,9 +130,11 @@ public class Negotiation extends Thread implements AnalyzerObject
 			uniqueIDString = (new java.rmi.dgc.VMID()).toString();
 			objectType = new AnalyzerObjectType(this.getClass().getCanonicalName());
 			PanoplyLogger.logPanoplyObjectCreated(
+					null, 		// protocolID
 					this,		// createdObject
 					pm, 		// creatorObject
-					null		// unknown condition
+					null,		// unknown condition
+					new AnalyzerEventCausalityHolder(this, ParameterName.NegotiationStart)	// extra param
 					); 			
 			// must be placed after the controller is set
 			PanoplyLogger.logPanoplyObjectCreated(
