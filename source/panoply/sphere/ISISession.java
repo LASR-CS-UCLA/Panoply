@@ -27,6 +27,8 @@ import panoply.sphere.SphereID;
 import panoply.utils.debug.Debug;
 
 import analyzer.*;
+import analyzer.log.AnalyzerEventCausalityCondition;
+import analyzer.log.AnalyzerEventCausalityHolder;
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.event.ParameterName;
 import panoply.apps.analyzer.log.PanoplyLogger;
@@ -223,7 +225,7 @@ public class ISISession extends EventSender implements Runnable {
 							this, 					// sender
 							oos, 					// receiver
 							je_query, 				// conditionEvent
-							null					// no extraParameter
+							new AnalyzerEventCausalityCondition(this, ParameterName.NegotiationTerminate)	// extra parameter
 							);
 					oos.writeObject(je_resp);
 					oos.flush();

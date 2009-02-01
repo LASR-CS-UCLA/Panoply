@@ -23,10 +23,14 @@ import panoply.utils.StringTokenizer;
 import panoply.utils.debug.*;
 
 import analyzer.*;
+import analyzer.log.AnalyzerEventCausalityHolder;
+import analyzer.log.AnalyzerEventParameter;
 import analyzer.object.AnalyzerObject;
 import analyzer.object.AnalyzerObjectState;
 import analyzer.object.AnalyzerObjectType;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
+import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
+import panoply.apps.analyzer.event.ParameterName;
 import panoply.apps.analyzer.log.PanoplyLogger;
 
 public class Negotiation extends Thread implements AnalyzerObject
@@ -389,8 +393,21 @@ public class Negotiation extends Thread implements AnalyzerObject
     	                    numSteps = 0;
     	                    timeLogProcess = 0;
     	                    timeLogTransit = 0;
-    		    			if(mrecv.getType() == NegotiationMessageType.TERMINATE)
-    		    				break;
+    		    			if(mrecv.getType() == NegotiationMessageType.TERMINATE){
+    		    				if (PanoplyLogger.on){
+    		    					Object holder = this;
+    		    					if (isi!=null) holder = isi;
+    		    					PanoplyLogger.logPanoplyEventProcessing(
+    		    						null,													// protocolID
+    		    						PanoplyAnalyzerEventTypes.PANOPLY_NEGOTIATION_TERMINATED,	// analyzerEventInterface
+    		    						this, 													// sender
+    		    						this, 													// processor
+    		    						mrecv, 													// conditionEvent
+    		    						new AnalyzerEventCausalityHolder(holder, ParameterName.NegotiationTerminate)	// extra parameter
+    		    						);
+    		    				}
+     		    				break;
+    		    			}
 	    		        	if(!localPM.requests.isEmpty())
 	    		        	{
     		        			String req = localPM.requests.remove(0);
@@ -427,8 +444,21 @@ public class Negotiation extends Thread implements AnalyzerObject
 	    		        		}
 	    		        	}
 	    		        }
-	    		        else if(mrecv.getType() == NegotiationMessageType.TERMINATE)
-                            break;
+	    		        else if(mrecv.getType() == NegotiationMessageType.TERMINATE){
+		    				if (PanoplyLogger.on){
+		    					Object holder = this;
+		    					if (isi!=null) holder = isi;
+		    					PanoplyLogger.logPanoplyEventProcessing(
+		    						null,													// protocolID
+		    						PanoplyAnalyzerEventTypes.PANOPLY_NEGOTIATION_TERMINATED,	// analyzerEventInterface
+		    						this, 													// sender
+		    						this, 													// processor
+		    						mrecv, 													// conditionEvent
+		    						new AnalyzerEventCausalityHolder(holder, ParameterName.NegotiationTerminate)	// extra parameter
+		    						);
+		    				}
+		    				break;
+	    		        }
 	    			}
                     try{
                         msend = processMessage(mrecv);
@@ -469,8 +499,21 @@ public class Negotiation extends Thread implements AnalyzerObject
 
                     negSend(msend);
                     negTree = attachToTree(msend,negTree);
-	    			if(msend.getType() == NegotiationMessageType.TERMINATE)
+	    			if(msend.getType() == NegotiationMessageType.TERMINATE){
+	    				if (PanoplyLogger.on){
+	    					Object holder = this;
+	    					if (isi!=null) holder = isi;
+	    					PanoplyLogger.logPanoplyEventProcessing(
+	    						null,													// protocolID
+	    						PanoplyAnalyzerEventTypes.PANOPLY_NEGOTIATION_TERMINATED,	// analyzerEventInterface
+	    						this, 													// sender
+	    						this, 													// processor
+	    						msend, 													// conditionEvent
+	    						new AnalyzerEventCausalityHolder(holder, ParameterName.NegotiationTerminate)	// extra parameter
+	    						);
+	    				}
 	    				break;
+	    			}
 	            }
 			}
             PolicyManager.unsetNegotiationIntent(new SphereID(negotiator,true));

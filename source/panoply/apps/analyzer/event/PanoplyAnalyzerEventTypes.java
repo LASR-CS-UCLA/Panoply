@@ -125,6 +125,11 @@ public class PanoplyAnalyzerEventTypes extends AnalyzerEventType implements Anal
 			new String[] { PANOPLY_EVENT_TYPE_STR, "LocationScanner" });
 	public static final PanoplyAnalyzerEventTypes PANOPLY_LOCATION_PROCESS_TRACE = new PanoplyAnalyzerEventTypes(
 			new String[] { PANOPLY_EVENT_TYPE_STR, "LocationProcessTrace" });
+	
+	public static final PanoplyAnalyzerEventTypes PANOPLY_NEGOTIATION_TERMINATED = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "NegotiationTerminated" });
+	
+	
 	public static final PanoplyAnalyzerEventTypes MULCAST_BEACON_EMIT_AD = new PanoplyAnalyzerEventTypes(
 			new String[] { PANOPLY_EVENT_TYPE_STR, "MulCastBeaconEmitAd" });
 	public static final PanoplyAnalyzerEventTypes PANOPLY_NET_IF_UP = new PanoplyAnalyzerEventTypes(
