@@ -438,7 +438,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
                         PolicyEvent petime = new PolicyEvent();
                         petime.setAttachment("T:" + ttime);
                         if (
-                        		 (neg!=null) &&				// added by NAM NGUYEN to fix bug, comment out to create original bug 
+                        		//  (neg!=null) &&				// added by NAM NGUYEN to fix bug, comment out to create original bug 
                         		(neg.ngui != null)){
                         	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventSending(
                         			null,			// protocolID
