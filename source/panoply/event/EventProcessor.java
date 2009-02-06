@@ -66,7 +66,7 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
             public String[] getUserInterest() {
                 return null;
             }
-        }
+        }, null
         );         //register for event registrations
         epthread = new Thread(this,"EventProcessor"); //create and start our thread
 		epthread.setPriority(Thread.MAX_PRIORITY);
@@ -138,7 +138,7 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
     }
        
     
-    public void registerEventRecipient(EventReceiver er) {
+    public void registerEventRecipient(EventReceiver er, Event evt) {
         String[] supplemental = null;
         int [] interesttypes = null;
         Vector ver = null;
@@ -179,7 +179,7 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
                             			CodeID.P_EVENT_PROCESSOR_ER_USER_TYPE_REG,	// protocolID 
                             			supplemental[i],		// sourceObject
                             			er, 					// destObject
-                            			null,					// conditionEvent
+                            			evt,					// conditionEvent
                             			new AnalyzerEventParameter(ParameterName.EventProcessor, this)	// extra parameter
                             			);
                                 ver.add(er);
@@ -195,7 +195,7 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
                         			CodeID.P_EVENT_PROCESSOR_ER_USER_TYPE_REG,	// protocolID 
                         			supplemental[i],		// sourceObject
                         			er, 					// destObject
-                        			null,					// conditionEvent
+                        			evt,					// conditionEvent
                         			new AnalyzerEventParameter(ParameterName.EventProcessor, this)	// extra parameter
                         			);
                         }
@@ -359,7 +359,7 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
                         //if(Debug.on) Debug.println("EventProcessor: checking for receivers");
                         if(event.type.val == EventType.EVENT && event.subType.val == EventSubType.REGISTER) {
                             try {
-                                registerEventRecipient((EventReceiver) event.attachment); 
+                                registerEventRecipient((EventReceiver) event.attachment, event); 
 								if(sm.relationmanager!=null) sm.relationmanager.updateInterestRegistration((EventReceiver) event.attachment,event);
                             } catch(ClassCastException cce) {
                                 if(Debug.on) Debug.println("EventProcessor",Debug.WARNING,"Got an invalid event registration w/attach " + event.attachment);
