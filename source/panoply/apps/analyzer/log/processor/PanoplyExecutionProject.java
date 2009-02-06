@@ -330,6 +330,7 @@ public class PanoplyExecutionProject extends ExecutionProject {
 	 * @param anaevent
 	 * @return
 	 */
+	/*
 	public boolean isLastNodeToTarget(AnalyzerEvent anaevent){
 		Vector<AnalyzerEvent> postcondeventlst = 
 			anaevent.getHierachyDirectPostCondEventWrapperList().getHighestLevelConditionAnalyzerEvent();
@@ -340,6 +341,7 @@ public class PanoplyExecutionProject extends ExecutionProject {
 		}
 		return true;
 	}
+	*/
 	
 	public static boolean isAnalyzerEventContainMissingPostConditionAtHighestLevel(
 			AnalyzerEvent anaevent){

@@ -191,6 +191,13 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
                             ver.add(er); //add the event recipient
                             added = true;
                             supplementalReceivers.put(supplemental[i],ver);
+                        	if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectAssociated(
+                        			CodeID.P_EVENT_PROCESSOR_ER_USER_TYPE_REG,	// protocolID 
+                        			supplemental[i],		// sourceObject
+                        			er, 					// destObject
+                        			null,					// conditionEvent
+                        			new AnalyzerEventParameter(ParameterName.EventProcessor, this)	// extra parameter
+                        			);
                         }
                     }
                 }
