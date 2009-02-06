@@ -134,10 +134,19 @@ public class SphereInterface {
 			return;
 		IfController ifcon = IfController.getIfController(ifname);
 
+		/*
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
 				ifcon,	// createdObject
 				this, 		// creatorObject
 				null		// no causer
+				);
+				*/
+
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectAssociated(
+				null,		// protocolID, 
+				ifcon,		// sourceObject
+				this, 		// destObject
+				null		// conditionEvent
 				);
 		
 		try {

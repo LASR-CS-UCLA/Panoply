@@ -83,14 +83,22 @@ public class UDPBeacon extends DefaultStatelessAnalyzerObject implements Adverti
 			else return;
 			
 			ifcontrol = IfController.getIfController(device);
+
+			if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectAssociated(
+					null,		// protocolID, 
+					ifcontrol,	// sourceObject
+					this, 		// destObject
+					null		// conditionEvent
+					);
 		}
 		
-		
+		/*
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
 				ifcontrol,	// createdObject
 				this, 		// creatorObject
 				null		// no causer
 				);
+				*/
 		
 		DatagramPacket sendpkt = null;
 		sendpkt = new DatagramPacket(buf, buf.length, ifcontrol.getBroadcastAddress(), BC_SPHERE_PORT);

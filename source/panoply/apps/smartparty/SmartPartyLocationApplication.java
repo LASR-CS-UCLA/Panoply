@@ -410,11 +410,11 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                 spMasterID = relations[0][0].getSphereid();
 					for(int j = 0; j<relations[1].length; j++) { 
 						if(!members.contains(relations[1][j])) {
-							members.add(relations[1][j]);
-							memberIDs.add(relations[1][j].getSphereid());
 							synchronized (membersEventMap){
 								membersEventMap.put(relations[1][j], evt);	// Analyzer for logging purpose
 							}
+							members.add(relations[1][j]);
+							memberIDs.add(relations[1][j].getSphereid());
 							System.out.println("Relation ("+j+"): "+relations[1][j]);
 						}
 						System.out.println("Members : " + members.size());
@@ -433,6 +433,9 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				System.out.println(getLocalSphereID()+ " found a member " + evt.getAttachment());
                 if(((SphereHandle) evt.getAttachment()).getSphereid().equals(spMasterID)) return;
                 //if(((SphereHandle) evt.getAttachment()).getSphereid().getReadablename().equals("UCLA_LASR")) return;
+				synchronized (membersEventMap){
+					membersEventMap.put(evt.getAttachment(), evt);	// Analyzer for logging purpose
+				}
 				members.add(evt.getAttachment());
 				memberIDs.add( ((SphereHandle) evt.getAttachment()).getSphereid());
 				synchronized (membersEventMap){
