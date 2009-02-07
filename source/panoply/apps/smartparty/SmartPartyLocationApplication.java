@@ -250,7 +250,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		//determine if we have any users
 
 		MembershipQueryEvent mqe = new MembershipQueryEvent();
-        sendMyEvent(mqe, this);
+        sendMyEvent(CodeID.SP_ROOM_QUERY_MEMBERSHIP_REQUEST_SEND, mqe, this, null);
 
 		while(true) {
 			synchronized(eventQueue) {
@@ -404,22 +404,25 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		public void handleMembershipEvent(Event evt) {
 			if(evt.getSubTypeVal() == EventSubType.RESPONSE) {
 				if (PanoplyLogger.on){
-					PanoplyLogger.logPanoplyEventProcessing(evt, this);
+					PanoplyLogger.logPanoplyEventProcessing(
+							CodeID.SP_ROOM_QUERY_MEMBERSHIP_RESPONSE_PROCESSING, 
+							evt, 
+							this);
 				}
 				SphereHandle [][]relations = (SphereHandle[][]) evt.attachment;
                 spMasterID = relations[0][0].getSphereid();
-					for(int j = 0; j<relations[1].length; j++) { 
-						if(!members.contains(relations[1][j])) {
-							synchronized (membersEventMap){
-								membersEventMap.put(relations[1][j], evt);	// Analyzer for logging purpose
-							}
-							members.add(relations[1][j]);
-							memberIDs.add(relations[1][j].getSphereid());
-							System.out.println("Relation ("+j+"): "+relations[1][j]);
+				for(int j = 0; j<relations[1].length; j++) { 
+					if(!members.contains(relations[1][j])) {
+						synchronized (membersEventMap){
+							membersEventMap.put(relations[1][j], evt);	// Analyzer for logging purpose
 						}
-						System.out.println("Members : " + members.size());
-						
+						members.add(relations[1][j]);
+						memberIDs.add(relations[1][j].getSphereid());
+						System.out.println("Relation ("+j+"): "+relations[1][j]);
 					}
+					System.out.println("Members : " + members.size());
+					
+				}
 			} else if(evt.getSubTypeVal() == EventSubType.REGISTER) {
 				if (PanoplyLogger.on){
 					PanoplyLogger.logPanoplyEventProcessing(CodeID.SP_MEMBER_REG_PROCESS,

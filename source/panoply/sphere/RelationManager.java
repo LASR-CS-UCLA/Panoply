@@ -516,9 +516,11 @@ public class RelationManager extends EventReceiver implements Runnable {
 						// ANALYZER
 						if (PanoplyLogger.on)
 							PanoplyLogger.logPanoplyObjectCreated(
+									CodeID.P_REL_MANAGER_MEMBERSHIP_RESPONSE,
 									mqr,		// createdObject
 									this, 		// creatorObject
-									evt			// conditionEvent
+									evt,		// conditionEvent
+									null		// no param
 									);
 						DirectedEvent de = new DirectedEvent(evt, mqr);
 						sendMyEvent(de);
