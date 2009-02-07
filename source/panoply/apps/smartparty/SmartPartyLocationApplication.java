@@ -172,7 +172,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		int port = Integer.parseInt(portstr);
 		
 		// NAM NGUYEN this line is to created bug, comment out for no bug
-		port = SphereAppInterface.APP_INCOMING_PORT;
+		// port = SphereAppInterface.APP_INCOMING_PORT;
 		
 		initialize(this, port);
 		setSphereApp(this);
