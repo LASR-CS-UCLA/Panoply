@@ -179,6 +179,13 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
                         pq.addElement(appsid);
                         pq.addElement(evt);
                         pe.setAttachment(pq);
+                        if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+                        		null,		// protocolID
+                        		pe, 		// createdObject
+                        		this, 		// creatorObject
+                        		evt, 		// conditionEvent
+                        		null		// no extraParameter
+                        		);
                         
                         // Add something here to force it to wait for approval.
                         try{
@@ -188,6 +195,13 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
                                 synchronized(localSphere.sm.policymanager.evtPermit)
                                 {
                                     if(!sentQuery) {
+                                    	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(
+                                    			null,			// protocolID
+                                    			pe, 			// analyzerEventInterface
+                                    			this, 			// forwarder
+                                    			localSphere.sm.policymanager, // receiver
+                                    			null			// no conditionEvent
+                                    			);
                                         localSphere.sm.policymanager.queueEvent(pe);
                                         sentQuery = true;
                                     }
