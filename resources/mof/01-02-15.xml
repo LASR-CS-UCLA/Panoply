@@ -3653,6 +3653,14 @@
                 <XMI.field>true</XMI.field> <!-- is_ordered -->
                 <XMI.field>true</XMI.field> <!-- is_unique -->
               </Model:StructuralFeature.multiplicity>
+            </Model:Reference>                
+            <Model:Reference xmi.id='a556-relationdefinition-2' name='scopeParameters' annotation='' scope='instance_level' visibility='public_vis' isChangeable='true' type='a556-relationparameter' referencedEnd='a607-A_relationdef_scopeparam-2'>
+              <Model:StructuralFeature.multiplicity>
+                <XMI.field>0</XMI.field> <!-- lower -->
+                <XMI.field>-1</XMI.field> <!-- upper -->
+                <XMI.field>true</XMI.field> <!-- is_ordered -->
+                <XMI.field>true</XMI.field> <!-- is_unique -->
+              </Model:StructuralFeature.multiplicity>
             </Model:Reference>     
           </Model:Namespace.contents>
         </Model:Class>
@@ -3695,13 +3703,21 @@
                 <XMI.field>false</XMI.field> <!-- is_ordered -->
                 <XMI.field>false</XMI.field> <!-- is_unique -->
               </Model:StructuralFeature.multiplicity>
+            </Model:Reference>     
+            <Model:Reference xmi.id='a556-relationparameter-7' name='containerScope' annotation='' scope='instance_level' visibility='public_vis' isChangeable='true' type='a556-relationdefinition' referencedEnd='a607-A_relationdef_scopeparam-1'>
+              <Model:StructuralFeature.multiplicity>
+                <XMI.field>1</XMI.field> <!-- lower -->
+                <XMI.field>1</XMI.field> <!-- upper -->
+                <XMI.field>false</XMI.field> <!-- is_ordered -->
+                <XMI.field>false</XMI.field> <!-- is_unique -->
+              </Model:StructuralFeature.multiplicity>
             </Model:Reference>
           </Model:Namespace.contents>
         </Model:Class>
                 
-        <Model:Class xmi.id='a556-relationconstrain' name='RelationConstrain' annotation='' isRoot='false' isLeaf='false' isAbstract='false' visibility='public_vis' isSingleton='false' supertypes='a556-relationdefinition'>
+        <Model:Class xmi.id='a556-relationdefinitionlink' name='RelationDefinitionLink' annotation='' isRoot='false' isLeaf='false' isAbstract='false' visibility='public_vis' isSingleton='false' supertypes='a556-relationdefinition'>
           <Model:Namespace.contents>        
-            <Model:Reference xmi.id='a556-relationconstrain-1' name='relationDefinition' annotation='' scope='instance_level' visibility='public_vis' isChangeable='true' type='a556-relationdefinition' referencedEnd='a607-A_relationdefinition_relationconstrain-1'>
+            <Model:Reference xmi.id='a556-relationdefinitionlink-1' name='relationDefinition' annotation='' scope='instance_level' visibility='public_vis' isChangeable='true' type='a556-relationdefinition' referencedEnd='a607-A_relationdefinition_relationdefinitionlink-1'>
               <Model:StructuralFeature.multiplicity>
                 <XMI.field>0</XMI.field> <!-- lower -->
                 <XMI.field>1</XMI.field> <!-- upper -->
@@ -3709,6 +3725,16 @@
                 <XMI.field>false</XMI.field> <!-- is_unique -->
               </Model:StructuralFeature.multiplicity>
             </Model:Reference>    
+          </Model:Namespace.contents>
+        </Model:Class>
+                
+        <Model:Class xmi.id='a556-relationdisassociation' name='RelationDisassociation' annotation='' isRoot='false' isLeaf='false' isAbstract='false' visibility='public_vis' isSingleton='false' supertypes='a556-relationdefinitionlink'>
+          <Model:Namespace.contents>        
+          </Model:Namespace.contents>
+        </Model:Class>
+                
+        <Model:Class xmi.id='a556-relationconstrain' name='RelationConstrain' annotation='' isRoot='false' isLeaf='false' isAbstract='false' visibility='public_vis' isSingleton='false' supertypes='a556-relationdefinitionlink'>
+          <Model:Namespace.contents>        
           </Model:Namespace.contents>
         </Model:Class>
         
@@ -4166,9 +4192,30 @@
           </Model:Namespace.contents>
         </Model:Association>
         
-        <Model:Association xmi.id='a607-A_relationdefinition_relationconstrain' name='A_relationdef_relationconstrain' annotation='' isRoot='true' isLeaf='true' isAbstract='false' visibility='public_vis' isDerived='false'>
+        <Model:Association xmi.id='a607-A_relationdef_scopeparam' name='A_relationdef_scopeparam' annotation='' isRoot='true' isLeaf='true' isAbstract='false' visibility='public_vis' isDerived='false'>
           <Model:Namespace.contents>
-            <Model:AssociationEnd xmi.id='a607-A_relationdefinition_relationconstrain-1' name='relationdef' annotation='' isNavigable='true' aggregation='none' isChangeable='true' type='a556-relationdefinition'>
+            <Model:AssociationEnd xmi.id='a607-A_relationdef_scopeparam-1' name='relationdef' annotation='' isNavigable='true' aggregation='none' isChangeable='true' type='a556-relationdefinition'>
+              <Model:AssociationEnd.multiplicity>
+                <XMI.field>1</XMI.field> <!-- lower -->
+                <XMI.field>1</XMI.field> <!-- upper -->
+                <XMI.field>false</XMI.field> <!-- is_ordered -->
+                <XMI.field>false</XMI.field> <!-- is_unique -->
+              </Model:AssociationEnd.multiplicity>
+            </Model:AssociationEnd>
+            <Model:AssociationEnd xmi.id='a607-A_relationdef_scopeparam-2' name='scopeparam' annotation='' isNavigable='true' aggregation='none' isChangeable='true' type='a556-relationparameter'>
+              <Model:AssociationEnd.multiplicity>
+                <XMI.field>0</XMI.field> <!-- lower -->
+                <XMI.field>-1</XMI.field> <!-- upper -->
+                <XMI.field>true</XMI.field> <!-- is_ordered -->
+                <XMI.field>true</XMI.field> <!-- is_unique -->
+              </Model:AssociationEnd.multiplicity>
+            </Model:AssociationEnd>
+          </Model:Namespace.contents>
+        </Model:Association>
+        
+        <Model:Association xmi.id='a607-A_relationdefinition_relationdefinitionlink' name='A_relationdef_relationdefinitionlink' annotation='' isRoot='true' isLeaf='true' isAbstract='false' visibility='public_vis' isDerived='false'>
+          <Model:Namespace.contents>
+            <Model:AssociationEnd xmi.id='a607-A_relationdefinition_relationdefinitionlink-1' name='relationdef' annotation='' isNavigable='true' aggregation='none' isChangeable='true' type='a556-relationdefinition'>
               <Model:AssociationEnd.multiplicity>
                 <XMI.field>0</XMI.field> <!-- lower -->
                 <XMI.field>1</XMI.field> <!-- upper -->
@@ -4176,7 +4223,7 @@
                 <XMI.field>false</XMI.field> <!-- is_unique -->
               </Model:AssociationEnd.multiplicity>
             </Model:AssociationEnd>
-            <Model:AssociationEnd xmi.id='a607-A_relationdefinition_relationconstrain-2' name='relationconstrain' annotation='' isNavigable='true' aggregation='none' isChangeable='true' type='a556-relationconstrain'>
+            <Model:AssociationEnd xmi.id='a607-A_relationdefinition_relationdefinitionlink-2' name='relationconstrain' annotation='' isNavigable='true' aggregation='none' isChangeable='true' type='a556-relationdefinitionlink'>
               <Model:AssociationEnd.multiplicity>
                 <XMI.field>0</XMI.field> <!-- lower -->
                 <XMI.field>-1</XMI.field> <!-- upper -->
