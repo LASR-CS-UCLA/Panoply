@@ -319,7 +319,7 @@ public class PolicyManager extends EventReceiver implements Runnable {
                             Event evatt = (Event) atv.elementAt(1);
 
                             if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
-                            		null,		// protocolID
+                            		CodeID.P_POL_MAN_EVT_EXTRACT1,		// protocolID
                             		evatt,		// analyzerEventInterface
                             		null, 		// unknown sender
                             		this, 		// receiver

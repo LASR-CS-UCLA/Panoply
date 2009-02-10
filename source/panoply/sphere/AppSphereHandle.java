@@ -23,6 +23,7 @@ import javax.net.SocketFactory;
 import java.util.concurrent.*;
 
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.log.CodeID;
 import panoply.apps.analyzer.log.PanoplyLogger;
 
 /**
@@ -141,7 +142,8 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
     public void queueToApp(Event event) {
         rxevents++;
         if(er == null) {System.err.println("AppSphereHandle: called queueEvent with null handler specified"); return;}   
-		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(null, event, this, er, null);             
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(
+				CodeID.P_APP_SPHERE_HANDLE_SEND, event, this, er, null);             
         er.queueEvent(event);        
     }
     
@@ -216,7 +218,7 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
 
                     if (evt != null) {
                     	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
-                    			null,		// protocolID
+                    			CodeID.P_APP_SPHERE_HANDLE_RECV,		// protocolID
                     			evt,		// analyzerEventInterface
                     			ois, 		// sender
                     			this, 		// receiver

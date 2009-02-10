@@ -141,7 +141,8 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
                     continue; 
                 } else
                 {
-                	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventPolled(null, evt, this);
+                	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventPolled(
+                			CodeID.P_SPHERE_APP_CHANNEL_POLL, evt, this);
                     //this event was created by the application, don't queue it to the app
                 	
 					if(evt.eventproducer.equals(appsid)) {
@@ -180,7 +181,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
                         pq.addElement(evt);
                         pe.setAttachment(pq);
                         if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
-                        		null,		// protocolID
+                        		CodeID.P_SPHERE_APP_CHANNEL_POLICY_QUERY_CREATE,		// protocolID
                         		pe, 		// createdObject
                         		this, 		// creatorObject
                         		evt, 		// conditionEvent
@@ -196,7 +197,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
                                 {
                                     if(!sentQuery) {
                                     	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(
-                                    			null,			// protocolID
+                                    			CodeID.P_SPHERE_APP_CHANNEL_POLICY_QUERY_SEND,		// protocolID
                                     			pe, 			// analyzerEventInterface
                                     			this, 			// forwarder
                                     			localSphere.sm.policymanager, // receiver
@@ -322,7 +323,8 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 									System.out.println("Event attachment not serializable!");
 							else {*/
 							if(Debug.on) Debug.println(ModuleName,Debug.INFO,"Serializing event to application " + evt);
-							if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(null, evt, this, oos, null);
+							if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(
+									CodeID.P_SPHERE_APP_CHANNEL_SEND_OOS, evt, this, oos, null);
 								oos.writeObject(evt);
                             	oos.flush();
 								oos.reset();

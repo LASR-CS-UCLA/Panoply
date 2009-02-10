@@ -4,6 +4,9 @@ public class CodeID {
 
 	public static String P_ACHIEVE_CAND_DOORMAN_OUT_SENDING = "1204677681356";
 	
+	public static String P_APP_SPHERE_HANDLE_RECV = "1234222830047";
+	public static String P_APP_SPHERE_HANDLE_SEND = "1234223065102";
+	
 	public static String P_COMPONENT_LAUNCHER_CREATE = "1204660950735";
 	public static String P_COMPONENT_LAUNCHER_LAUNCH = "1204659844725";
 	public static String P_COMPONENT_START_CREATE_BY_SPMA1 = "1204666607037";
@@ -65,6 +68,7 @@ public class CodeID {
 	public static String P_NEGOTIATION_POLICY_EVT_REQ_RECV = "1233473043218";
 	public static String P_NEGOTIATION_TERMINATED = "1233467849636";
 	
+	public static String P_POL_MAN_EVT_EXTRACT1 = "1234221836396";
 	public static String P_POL_MAN_EVT_PROCESSING = "1233471857312";
 	public static String P_POL_MAN_EVT_RECV1 = "1233472205641";
 	public static String P_POL_MAN_EVT_RECV2 = "1233472519526";
@@ -82,6 +86,10 @@ public class CodeID {
 	
 	public static String P_SPHERE_APP_ASSOCIATE_SPHEREID = "1208132769931";		// not in protocol yet
 	public static String P_SPHERE_APP_CHANNEL_APPID = "1233301392430";
+	public static String P_SPHERE_APP_CHANNEL_POLICY_QUERY_CREATE = "1234219481711";
+	public static String P_SPHERE_APP_CHANNEL_POLICY_QUERY_SEND = "1234219977235";
+	public static String P_SPHERE_APP_CHANNEL_POLL = "1234219182439";
+	public static String P_SPHERE_APP_CHANNEL_SEND_OOS = "1234222243028";
 	public static String P_SPHERE_APP_CHANNEL_SPHEREID = "1233301001381";
 	
 	public static String P_SPHERE_AUTO_JOIN_PARENT = "1204764133535";
