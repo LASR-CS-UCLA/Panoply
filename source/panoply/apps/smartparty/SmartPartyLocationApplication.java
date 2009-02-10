@@ -172,7 +172,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		int port = Integer.parseInt(portstr);
 		
 		// NAM NGUYEN this line is to created bug, comment out for no bug
-		// port = SphereAppInterface.APP_INCOMING_PORT;
+		port = SphereAppInterface.APP_INCOMING_PORT;
 		
 		initialize(this, port);
 		setSphereApp(this);
@@ -297,7 +297,8 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 						//if(Debug.on) Debug.println(moduleName,Debug.INFO,"Woken from wait");
 					}
 				} else {
-					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventPolled(null, evt, this);
+					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventPolled(
+							CodeID.SP_ROOM_MEMBER_REG_POLL, evt, this);
 					
 					if(evt.getTypeVal() == EventType.MEMBERSHIP) {
 						handleMembershipEvent(evt);
