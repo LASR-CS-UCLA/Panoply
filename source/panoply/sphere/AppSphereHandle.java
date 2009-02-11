@@ -133,7 +133,8 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
             event.setAttachment(embeddedEvent);
         }
 		if(!overrideProducerReset) event.eventproducer = app.getAppID();  
-    	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved (null, event, null, this, null);
+    	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved (
+    			CodeID.P_APP_SPHERE_HANDLE_RECV2, event, null, this, null);
         queuedevents.offer(event);
 		flushEvents();
     }
@@ -165,7 +166,7 @@ public class AppSphereHandle extends SphereHandle implements Runnable {
 	                    assert(oos!=null);
 
 		            	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(
-		            			null,	// protocolID
+		            			CodeID.P_APP_SPHERE_HANDLE_SEND2,	// protocolID
 		            			evt,	// analyzerEventInterface
 		            			this, 	// forwarder
 		            			oos, 	// receiver

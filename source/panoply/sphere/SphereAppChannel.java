@@ -397,7 +397,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 					//oos.flush();
 					event = (Event) ois.readObject();
 					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
-							null,		// protocolID
+							CodeID.P_SPHERE_APP_CHANNEL_RECV_FROM_OOS,		// protocolID
 							event,		// analyzerEventInterface
 							ois, 		// sender
 							this, 		// receiver
@@ -529,7 +529,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
         }
 
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(
-				null,				// protocolID
+				CodeID.P_SPHERE_APP_CHANNEL_SEND_SPHEREAPPINT,				// protocolID
 				evt,				// analyzerEventInterface
 				this, 				// sender
 				localSphere,		// receiver

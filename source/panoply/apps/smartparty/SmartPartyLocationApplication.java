@@ -617,7 +617,12 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 					ve.addObjectStateLayer();		// preparing to go down protocol layer
 				}
 				
-				sendMyEvent(ve);
+				sendMyEvent(
+						CodeID.SP_VOTE_NXT_SONG_REQ_SEND,		// protocolID
+						ve, 		// event
+						null, 		// conditionEvent
+						null		// extraParams
+						);
 				
 				if(Debug.on) Debug.println(moduleName,Debug.INFO,getLocalSphereID() + "Requesting a VoteForNextSong");
 				System.out.println(getLocalSphereID() +": Requesting a VoteForNextSong");

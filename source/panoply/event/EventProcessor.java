@@ -344,7 +344,9 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
 										if(event.scope.checkForDelivery(er)) {											
 											if(Debug.on) Debug.print("EventProcessor", Debug.DETAIL,"Dispatching event " + event.hashCode() + " of type " + event.getType() +"," +event.getSubType() + (event.getTypeVal() == EventType.APPLICATION ? event.getUserType() : "") + " to " + er + ", active: " + er.isActive());
 											Event cloneevt = event.cloneEvent();
-											if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(null, cloneevt, this, er, null);
+											if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(
+													CodeID.P_EVENT_PROCESSOR_SEND_02,
+													cloneevt, this, er, null);
 											er.queueEvent(cloneevt);
 										}
                                         continue;
@@ -392,7 +394,7 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
 										if(event.scope.checkForDelivery(er)) {
 											Event cloneevt = event.cloneEvent();
 											if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(
-													CodeID.P_EVENT_PROCESSOR_01,		// protocolID
+													CodeID.P_EVENT_PROCESSOR_SEND_01,		// protocolID
 													cloneevt, 
 													this, 
 													er,

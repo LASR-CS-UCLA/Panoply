@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.net.*;
 import java.util.Hashtable;
 import analyzer.object.DefaultStatelessAnalyzerObject;
+import panoply.apps.analyzer.log.CodeID;
 import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.event.*;
 import panoply.utils.debug.*;
@@ -40,7 +41,8 @@ public class SphereAppInterface extends DefaultStatelessAnalyzerObject implement
  ************************************************************************
  **/
     public void receivedAppEvent(Event evt) {
-    	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(null, evt, this, sm, null);
+    	if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(
+    			CodeID.P_SPHERE_APP_INT_SEND_SPHERE_MAN, evt, this, sm, null);
 	   	sm.queueEvent(evt);
 	}    
 }
