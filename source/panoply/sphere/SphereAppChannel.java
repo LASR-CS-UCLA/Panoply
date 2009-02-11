@@ -460,9 +460,11 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 						//create a new reg event that registers for our pair
 						RegistryEvent re = new RegistryEvent(ed);
 						if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+								CodeID.P_SPHERE_APP_CHANNEL_EVENT_REG_CREATE,
 								re,			// createdObject
 								this, 		// creatorObject
-								event		// conditionEvent
+								event,		// conditionEvent
+								null		// no pram
 								);
 						processEvent(re); //send the new reg event out
 					}

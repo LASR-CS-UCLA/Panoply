@@ -89,6 +89,7 @@ public class CodeID {
 	
 	public static String P_SPHERE_APP_ASSOCIATE_SPHEREID = "1208132769931";		// not in protocol yet
 	public static String P_SPHERE_APP_CHANNEL_APPID = "1233301392430";
+	public static String P_SPHERE_APP_CHANNEL_EVENT_REG_CREATE = "1234389222418";
 	public static String P_SPHERE_APP_CHANNEL_POLICY_QUERY_CREATE = "1234219481711";
 	public static String P_SPHERE_APP_CHANNEL_POLICY_QUERY_SEND = "1234219977235";
 	public static String P_SPHERE_APP_CHANNEL_POLL = "1234219182439";
