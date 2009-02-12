@@ -282,14 +282,20 @@ public class Sphere extends EventReceiver {
 				int appincomingport = SphereAppInterface.APP_INCOMING_PORT;
 				String appincomingportstr = SpherePrefs.getProperty("AppIncomingPort", SphereAppInterface.APP_INCOMING_PORT+"");
 				appincomingport = Integer.parseInt(appincomingportstr);
+				SphereApp sa = null;
 				if (appincomingport==SphereAppInterface.APP_INCOMING_PORT){
-					ApplicationLoader.launchApplication(app);
+					sa = ApplicationLoader.launchApplication(app);
 				} else {
-					ApplicationLoader.launchApplication(app, new Object[] {appincomingportstr});
+					sa = ApplicationLoader.launchApplication(app, new Object[] {appincomingportstr});
 				}
-				
+				if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(
+						CodeID.P_SPHERE_LAUNCH_COMPONENT, 	// protocol id
+						sa,			// createdObject
+						sphere, 	// creatorObject
+						null,		// conditionEvent
+						null		// no param
+						);				
 			}
-
 		}
 		
 		if(SpherePrefs.getProperty(PanoplyPreferenceTag.ANALYZER_ALLOW_LOG_PROVIDER, "OFF").equals("ON")) {
