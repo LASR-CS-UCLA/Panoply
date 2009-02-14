@@ -89,6 +89,8 @@ public class CodeID {
 	
 	public static String P_SPHERE_LAUNCH_COMPONENT = "1234480629521";
 	
+	public static String P_SPHERE_APP_SEND = "1234578086860";
+	
 	public static String P_SPHERE_APP_ASSOCIATE_SPHEREID = "1208132769931";		// not in protocol yet
 	public static String P_SPHERE_APP_CHANNEL_APPID = "1233301392430";
 	public static String P_SPHERE_APP_CHANNEL_EVENT_REG_CREATE = "1234389222418";
@@ -104,9 +106,17 @@ public class CodeID {
 	
 	public static String P_SPHERE_AUTO_JOIN_PARENT = "1204764133535";
 	public static String P_SPHERE_CREATE = "1204667416381";
+	
 	public static String P_SPHERE_HANDLE_CREATE = "1204760362558";
+	public static String P_SPHERE_HANDLE_PROCESSING = "1234579783500";
+	public static String P_SPHERE_HANDLE_SEND = "1234579985016";
+	public static String P_SPHERE_HANDLE_RECV = "1234580167319";
+	public static String P_SPHERE_HANDLE_SEND2 = "1234580267117";
+	
 	public static String P_SPHERE_MANAGER_CREATE = "1204667040465";
 	public static String P_SPHERE_MANAGER_02 = "1227167320632";
+	
+	
 		
 	public static String SP_AUDIO_CACHING_THREAD_CREATED = "1195510583942";  
 	
@@ -126,14 +136,14 @@ public class CodeID {
 	public static String SP_MEDIA_FILE_RCV = "1195510583938";
 
 	public static String SP_MEDIA_NOMINATION_REQ_CREATE = "1204017484175";
-	public static String SP_MEDIA_NOMINATION_REQ_SEND = "1215475565389";
+	// public static String SP_MEDIA_NOMINATION_REQ_SEND = "1215475565389";
 	public static String SP_MEDIA_NOMINATION_REQ_PROCESS = "1204017294820";
 	public static String SP_MEDIA_NOMINATION_RES_CREATE = "1204017071420";
 	public static String SP_MEDIA_NOMINATION_RES_PROCESS = "1204016006737";
 	public static String SP_MEDIA_NOMINATION_RES_TO = "1204016296328";
 
 	public static String SP_MEDIA_SEARCH_REQ_CREATE = "1195510583841";
-	public static String SP_MEDIA_SEARCH_REQ_SEND = "1215476294949";
+	// public static String SP_MEDIA_SEARCH_REQ_SEND = "1215476294949";
 	public static String SP_MEDIA_SEARCH_REQ_PROCESS = "1195510583877";
 	public static String SP_MEDIA_SEARCH_RES_CREATE = "1195510583902";
 	public static String SP_MEDIA_SEARCH_RES_PROCESS = "1195510583904";
@@ -151,7 +161,7 @@ public class CodeID {
 
 	public static String SP_USER_DEV_ADD_MAP = "1207539582251";	
 	public static String SP_USER_DEV_CREATED = "1215568452170";
-	public static String SP_USER_DEV_JOIN_LOC_SPHERE = "1207530400186";
+	// public static String SP_USER_DEV_JOIN_LOC_SPHERE = "1207530400186";
 	public static String SP_USER_DEV_LOC_REFRESH_UPDATE_PROCESSING = "1207532098977";		// not used
 	public static String SP_USER_DEV_MEMBER_REG_PROCESS = "1215567306025";
 	public static String SP_USER_DEV_SPDB_UPDATE_PROCESS = "1207551115786";

@@ -43,7 +43,7 @@ public abstract class SphereApp extends EventReceiver {
 		if (event!=null) {
 			event.setAppName(sphereappname);
 		}
-		return super.sendMyEvent(event);
+		return super.sendMyEvent(CodeID.P_SPHERE_APP_SEND, event, null, false);
 	}
 	
 	public PanoplyAnalyzerEvent sendMyEvent(Event sendEvent, AnalyzerObject condEvent){
@@ -51,16 +51,23 @@ public abstract class SphereApp extends EventReceiver {
 		if (sendEvent!=null) {
 			sendEvent.setAppName(sphereappname);
 		}
-		return super.sendMyEvent(sendEvent, condEvent);		
+		return super.sendMyEvent(CodeID.P_SPHERE_APP_SEND, sendEvent, condEvent, false);		
 	}
 	
-	public PanoplyAnalyzerEvent sendMyEvent(String protocolID, Event sendEvent, 
+	public PanoplyAnalyzerEvent sendMyEvent(Event sendEvent, 
 			AnalyzerObject condEvent, boolean addlayer){
 		// fixing the eventProducer
 		if (sendEvent!=null) {
 			sendEvent.setAppName(sphereappname);
 		}
-		return super.sendMyEvent(protocolID, sendEvent, condEvent, addlayer);		
+		System.out.println("WARNING: shouldn't call this method directly");
+		Thread.dumpStack();
+		return super.sendMyEvent(CodeID.P_SPHERE_APP_SEND, sendEvent, condEvent, addlayer);		
+	}
+	
+	public PanoplyAnalyzerEvent sendMyEvent(String protocolID, Event sendEvent, 
+			AnalyzerObject condEvent, boolean addlayer){
+		return sendMyEvent(sendEvent, condEvent, addlayer);
 	}
 	
 	

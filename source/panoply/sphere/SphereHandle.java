@@ -18,6 +18,7 @@ import panoply.event.*;
 import analyzer.*;
 import analyzer.object.DefaultStatelessAnalyzerObject;
 import panoply.apps.analyzer.*;
+import panoply.apps.analyzer.log.CodeID;
 import panoply.apps.analyzer.log.PanoplyLogger;
 
 public class SphereHandle 	extends EventReceiver 
@@ -245,7 +246,7 @@ implements Serializable, Runnable {
 						
 						if (event != null) {
 							if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventRecved(
-									null,		// protocolID
+									CodeID.P_SPHERE_HANDLE_RECV,		// protocolID
 									event,		// analyzerEventInterface
 									ois, 		// sender
 									this, 		// receiver
@@ -275,7 +276,12 @@ implements Serializable, Runnable {
 									EventInterest.extractSuppInterest((String[]) event.getAttachment());
 								sendMyEvent(new RegistryEvent(this,event), event);
 							} else {
-								sendMyEvent(event);
+								sendMyEvent(
+										CodeID.P_SPHERE_HANDLE_SEND2,		// protocolID
+										event, 			// event
+										null, 			// conditionEvent
+										null			// extraParams
+										);
 							}
 						} else {
 							if (Debug.on)
@@ -693,6 +699,7 @@ class SphereHandleQueueService extends DefaultStatelessAnalyzerObject implements
         else {
 			if(Debug.on) Debug.println("SphereHandleQueueService",Debug.DETAIL, "Sending event");
 			if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
+					CodeID.P_SPHERE_HANDLE_PROCESSING, 
 					event, 	// analyzerEventInterface
 					this	// processor
 					);
@@ -702,7 +709,7 @@ class SphereHandleQueueService extends DefaultStatelessAnalyzerObject implements
 						
 					//
 					if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(
-							null,		// protocolID
+							CodeID.P_SPHERE_HANDLE_SEND,		// protocolID
 							event,		// analyzerEventInterface
 							this,		// sender
 							oos, 		// receiver

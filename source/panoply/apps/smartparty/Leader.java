@@ -243,7 +243,8 @@ public class Leader extends SphereApp implements Runnable {
 			analyzerObjectMediaNominationResponseList = new Vector<AnalyzerObject>();
 		}
 		
-		sendMyEvent(CodeID.SP_MEDIA_NOMINATION_REQ_SEND, mnr, null, false);
+		// sendMyEvent(CodeID.SP_MEDIA_NOMINATION_REQ_SEND, mnr, null, false);
+		sendMyEvent(mnr);
 		if(Debug.on) Debug.println(moduleName,Debug.INFO,"Sent MediaNomination event!");
 		
 		//create a wakeup task that sets the suggestions ready flag and pings the queue
