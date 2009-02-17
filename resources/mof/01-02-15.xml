@@ -3431,6 +3431,14 @@
                 <XMI.field>true</XMI.field> <!-- is_unique -->
               </Model:StructuralFeature.multiplicity>
             </Model:Reference>
+            <Model:Attribute xmi.id='a512-ProtocolEvent-8' name='maxInstances' annotation='' scope='instance_level' visibility='public_vis' isChangeable='true' isDerived='false' type='a21'>
+              <Model:StructuralFeature.multiplicity>
+                <XMI.field>1</XMI.field> <!-- lower -->
+                <XMI.field>1</XMI.field> <!-- upper -->
+                <XMI.field>false</XMI.field> <!-- is_ordered -->
+                <XMI.field>false</XMI.field> <!-- is_unique -->
+              </Model:StructuralFeature.multiplicity>
+            </Model:Attribute>
           </Model:Namespace.contents>
         </Model:Class>
         <Model:Import xmi.id='a545' name='Common_Behavior' annotation='' visibility='public_vis' isClustered='true' importedNamespace='a8'>
