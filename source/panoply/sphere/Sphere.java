@@ -14,8 +14,6 @@ import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.lang.reflect.Constructor;
-import java.lang.reflect.InvocationTargetException;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
 import java.net.SocketException;
@@ -29,22 +27,17 @@ import java.util.StringTokenizer;
 
 import panoply.event.*;
 import panoply.iface.*;
-import panoply.location.Measurement;
-import panoply.network.IfController;
 import panoply.network.Network;
 import panoply.security.CertCreator;
 import panoply.security.PanoplyX509KeyManager;
 import panoply.security.PanoplyX509TrustManager;
 import panoply.security.PasswordField;
 import panoply.utils.ApplicationLoader;
-import panoply.utils.Measurements;
 import panoply.utils.debug.Debug;
 
-import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.apps.analyzer.log.PanoplyPreferenceTag;
 import panoply.apps.analyzer.log.CodeID;
-import panoply.apps.analyzer.log.io.LogProvider;
 
 /**
  * @author kfe
@@ -299,8 +292,8 @@ public class Sphere extends EventReceiver {
 		}
 		
 		if(SpherePrefs.getProperty(PanoplyPreferenceTag.ANALYZER_ALLOW_LOG_PROVIDER, "OFF").equals("ON")) {
-			System.out.println("Launching " + LogProvider.class.getCanonicalName()+" app");
-			ApplicationLoader.launchApplication(LogProvider.class.getCanonicalName());
+			// System.out.println("Launching " + LogProvider.class.getCanonicalName()+" app");
+			// ApplicationLoader.launchApplication(LogProvider.class.getCanonicalName());
 		} else {
 			if (Debug.on) Debug.print("Sphere", Debug.INFO, "LogProvider is turned OFF, check property file to turn it on");
 		}

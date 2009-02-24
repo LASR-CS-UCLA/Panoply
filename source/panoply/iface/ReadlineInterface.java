@@ -6,12 +6,12 @@ import org.gnu.readline.Readline;
 import org.gnu.readline.ReadlineLibrary;
 import org.gnu.readline.ReadlineReader;
 
+import analyzer.event.AnalyzerEvent;
+
 
 import panoply.event.*;
 import panoply.sphere.SpherePrefs;
 
-import panoply.apps.analyzer.*;
-import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.log.PanoplyLogger;
 
 
@@ -27,7 +27,7 @@ public class ReadlineInterface extends CommandLineInterface {
     }
     
     public ReadlineInterface(InputStream in, PrintStream out) {
-    	PanoplyAnalyzerEvent anaEvent = null;
+    	AnalyzerEvent anaEvent = null;
 		if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyObjectCreated(this);
 		
 		sp = SpherePrefs.getInstance();

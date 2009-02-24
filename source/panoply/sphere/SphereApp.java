@@ -1,9 +1,8 @@
  package panoply.sphere;
 
 import java.util.*;
-import analyzer.*;
+import analyzer.event.AnalyzerEvent;
 import analyzer.object.AnalyzerObject;
-import panoply.apps.analyzer.event.*;
 import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.apps.analyzer.log.CodeID;
 import panoply.event.Event;
@@ -38,7 +37,7 @@ public abstract class SphereApp extends EventReceiver {
 	 * Send an event (that IS created by this class) out/up to the sphere and log it
 	 * @param event the newly created event to be send out/up
 	 */
-	public PanoplyAnalyzerEvent sendMyEvent (Event event) {
+	public AnalyzerEvent sendMyEvent (Event event) {
 		// fixing the eventProducer
 		if (event!=null) {
 			event.setAppName(sphereappname);
@@ -46,7 +45,7 @@ public abstract class SphereApp extends EventReceiver {
 		return super.sendMyEvent(CodeID.P_SPHERE_APP_SEND, event, null, false);
 	}
 	
-	public PanoplyAnalyzerEvent sendMyEvent(Event sendEvent, AnalyzerObject condEvent){
+	public AnalyzerEvent sendMyEvent(Event sendEvent, AnalyzerObject condEvent){
 		// fixing the eventProducer
 		if (sendEvent!=null) {
 			sendEvent.setAppName(sphereappname);
@@ -54,7 +53,7 @@ public abstract class SphereApp extends EventReceiver {
 		return super.sendMyEvent(CodeID.P_SPHERE_APP_SEND, sendEvent, condEvent, false);		
 	}
 	
-	public PanoplyAnalyzerEvent sendMyEvent(Event sendEvent, 
+	public AnalyzerEvent sendMyEvent(Event sendEvent, 
 			AnalyzerObject condEvent, boolean addlayer){
 		// fixing the eventProducer
 		if (sendEvent!=null) {
@@ -65,7 +64,7 @@ public abstract class SphereApp extends EventReceiver {
 		return super.sendMyEvent(CodeID.P_SPHERE_APP_SEND, sendEvent, condEvent, addlayer);		
 	}
 	
-	public PanoplyAnalyzerEvent sendMyEvent(String protocolID, Event sendEvent, 
+	public AnalyzerEvent sendMyEvent(String protocolID, Event sendEvent, 
 			AnalyzerObject condEvent, boolean addlayer){
 		return sendMyEvent(sendEvent, condEvent, addlayer);
 	}

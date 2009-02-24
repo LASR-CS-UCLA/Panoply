@@ -6,10 +6,9 @@
  */
 package panoply.event;
 
+import analyzer.event.AnalyzerEvent;
 import analyzer.log.AnalyzerEventParameter;
-import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.network.Network;
-import panoply.utils.debug.Debug;
 /**
  * @author kfe
  *
@@ -83,8 +82,8 @@ public class JoinEvent extends DoormanEvent {
 	/* (non-Javadoc)
 	 * @see panoply.event.Event#addExtraParameters(panoply.apps.analyzer.event.PanoplyAnalyzerEvent)
 	 */
-	public void addExtraParameters(PanoplyAnalyzerEvent anaevt){
-		if (netconf!=null){			
+	public void addExtraParameters(AnalyzerEvent anaevt){
+		if ((netconf!=null) && (netconf.getGateway()!=null)){			
 			String hostname = netconf.getGateway().getHostName();
 			AnalyzerEventParameter param = new AnalyzerEventParameter("GatewayAddress", hostname + ":" + netconf.getPort());
 			anaevt.addEventParameter(param);

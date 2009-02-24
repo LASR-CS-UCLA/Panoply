@@ -13,6 +13,7 @@ import analyzer.log.io.TraceLogger;
 import analyzer.log.LogFragmentDescriptor;
 
 public class PanoplyFileLogger extends TraceLogger {
+	/*
 	public static String ModuleName = "PanoplyFileLogger";
 
 
@@ -61,33 +62,7 @@ public class PanoplyFileLogger extends TraceLogger {
 		} // for
 		return lfs;
 	}
-
-	/*
-	static public void updateAllLogFileStatus(String pathDir,
-			HashMap<String, LogFragmentDescriptor> logFileDesMap,
-			String extension) {
-		if ((pathDir == null) || (logFileDesMap == null))
-			return;
-		File parentDir = new File(pathDir);
-		if (!parentDir.isDirectory() || !parentDir.canRead())
-			return;
-		for (File f : parentDir.listFiles()) {
-			if (f.getName().endsWith(extension)) {
-				LogFragmentDescriptor lfd = loadLogFileStatus(f, false); // no
-																				// need
-																				// to
-																				// parse
-																				// entry's
-																				// detail
-				if ((lfd == null) || (lfd.endEntryIndex < 0))
-					continue;
-				lfd.dirName = pathDir;
-				logFileDesMap.put(lfd.fileName, lfd);
-			}
-		} // for
-	}
 	*/
-	
 
 	/**
 	 * Read entries from a log file starting from a certain index
@@ -99,6 +74,7 @@ public class PanoplyFileLogger extends TraceLogger {
 	 * @param maxNumEntryToRead
 	 * @return	the content (raw text data)
 	 */
+	/*
 	public static PanoplyLogFragmentContent readFile(String path,
 			String filename, long startEntry, long maxNumEntryToRead) {
 		File logFile = TraceLogger.verifyFileToRead(path, filename, false);
@@ -111,6 +87,7 @@ public class PanoplyFileLogger extends TraceLogger {
 		else
 			return lfc;
 	}
+	*/
 
 	/**
 	 * Read entries from a log file starting from a certain index
@@ -127,6 +104,7 @@ public class PanoplyFileLogger extends TraceLogger {
 	 * 
 	 * If no entry is found/satisfied, return lfc.startEntryIndex==-1
 	 */
+	/*
 	protected static void readFile(File logFile, long startEntry,
 			PanoplyLogFragmentContent lfc, long maxNumEntryToRead) {
 		try {
@@ -256,4 +234,5 @@ public class PanoplyFileLogger extends TraceLogger {
 			Debug.print(ModuleName, Debug.INFO, "Entry written = "
 					+ lfd.endEntryIndex);
 	}
+	*/
 }

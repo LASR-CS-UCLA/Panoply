@@ -5,11 +5,12 @@ import java.util.Hashtable;
 import java.util.Vector;
 import java.util.Timer;
 import java.io.*;
+
+import analyzer.event.AnalyzerEvent;
 import analyzer.log.AnalyzerEventParameter;
 import analyzer.object.AnalyzerObject;
 import analyzer.object.AnalyzerPreConditionWrapperObject;
 import panoply.sphere.SphereApp;
-import panoply.sphere.SphereAppInterface;
 import panoply.sphere.SphereID;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.WakeUpTimer;
@@ -20,9 +21,7 @@ import panoply.event.EventType;
 import panoply.event.EventSubType;
 import panoply.event.EventMatcher;
 import panoply.event.scopes.TtlEventScope;
-import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
-import panoply.apps.analyzer.event.ParameterName;
 import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.apps.analyzer.log.CodeID;
 import panoply.apps.smartparty.MediaSuggestion;
@@ -63,12 +62,12 @@ public class Leader extends SphereApp implements Runnable {
 	Object thisclassinstance = this;
 	
 	// the last timeout event for media search, before request media delivery
-	PanoplyAnalyzerEvent analyzerEventMediaNominationTimeout = null;		
+	AnalyzerEvent analyzerEventMediaNominationTimeout = null;		
 	// all media search response received, before the time out happened 
 	Vector<AnalyzerObject> analyzerObjectMediaNominationResponseList = null;
 	
 	// the last timeout event for media search, before request media delivery
-	PanoplyAnalyzerEvent analyzerEventMediaVoteTimeout = null;		
+	AnalyzerEvent analyzerEventMediaVoteTimeout = null;		
 	// all media search response received, before the time out happened 
 	Vector<AnalyzerObject> analyzerObjectMediaVoteResponseList = null;
 	

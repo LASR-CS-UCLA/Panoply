@@ -26,11 +26,9 @@ import org.placelab.core.BeaconMeasurement;
 import org.placelab.core.BeaconReading;
 import org.placelab.core.WiFiReading;
 
+import analyzer.event.AnalyzerEvent;
 import analyzer.log.AnalyzerEventParameter;
-import analyzer.object.AnalyzerPreConditionWrapperObject;
 
-import panoply.apps.analyzer.*;
-import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
 import panoply.apps.analyzer.event.ParameterName;
 import panoply.apps.analyzer.log.PanoplyLogger;
@@ -384,7 +382,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 			return false;
 		}
 		
-		PanoplyAnalyzerEvent anaEvent = null;
+		AnalyzerEvent anaEvent = null;
 		if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventProcessing(
 				PanoplyAnalyzerEventTypes.PANOPLY_LOCATION_MAP_RELOAD, 		// eventtype
 				this														// processor
@@ -423,7 +421,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 				Debug.println(ModuleName, Debug.DETAIL, ERROR_MSG_NO_DEFINED_DBDIR);
 			return false;
 		}		
-		PanoplyAnalyzerEvent anaEvent = null;
+		AnalyzerEvent anaEvent = null;
 		if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventProcessing(
 				PanoplyAnalyzerEventTypes.PANOPLY_LOCATION_MAP_ADD, 		// eventtype
 				this														// processor
@@ -563,7 +561,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 
 		assert brb != null : "brb != null";
 		
-		PanoplyAnalyzerEvent anaEvent;
+		AnalyzerEvent anaEvent;
 		if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventRecved(
 				null,		// protocolID
 				PanoplyAnalyzerEventTypes.PANOPLY_LOCATION_BEACON_MEASUREMENT,	// eventtype
@@ -581,7 +579,7 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 			
 			if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplySameEvent(
 					anaEvent,									// the above event 
-					PanoplyAnalyzerEvent.EVENTSTATUS_IGNORE,	// event is dropped
+					AnalyzerEvent.EVENTSTATUS_IGNORE,	// event is dropped
 					anaEvent									// causer
 					);
 			

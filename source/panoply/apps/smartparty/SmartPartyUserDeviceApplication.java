@@ -5,15 +5,13 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.io.ObjectInputStream;
 import java.rmi.dgc.VMID;
 import java.util.Enumeration;
 import java.util.Hashtable;
 import java.util.Vector;
 import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.PriorityBlockingQueue;
 
-import analyzer.*;
+import analyzer.event.AnalyzerEvent;
 import analyzer.log.AnalyzerEventParameter;
 import analyzer.object.AnalyzerPreConditionWrapperObject;
 
@@ -38,8 +36,7 @@ import panoply.sphere.SpherePrefs;
 import panoply.utils.Measurements;
 import panoply.utils.debug.*;
 
-import panoply.apps.analyzer.*;
-import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
+
 import panoply.apps.analyzer.event.ParameterName;
 import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.apps.analyzer.log.CodeID;
@@ -115,7 +112,7 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 	Object thisclassinstance = this;
 	
     // PanoplyAnalyzerEvent anaEventAppCreated = null; 
-    PanoplyAnalyzerEvent anaEventConnectedToMaster = null;
+    AnalyzerEvent anaEventConnectedToMaster = null;
 
 	//*********************************************************
 	//************** END OF ANALYZER logging purpose **********

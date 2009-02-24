@@ -19,12 +19,10 @@ import panoply.sphere.Sphere;
 import panoply.sphere.SphereHandle;
 import panoply.utils.debug.Debug;
 
-import panoply.apps.analyzer.*;
-import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
 import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.apps.analyzer.log.CodeID;
-import analyzer.*;
+import analyzer.event.AnalyzerEvent;
 
 /**
  * @author kfe
@@ -60,7 +58,7 @@ public class ESISession extends EventSender implements Runnable {
         InetAddress addr;
         
         // ANALYZER
-        PanoplyAnalyzerEvent anaevt = null;
+        AnalyzerEvent anaevt = null;
         if (PanoplyLogger.on) anaevt = PanoplyLogger.logPanoplyEventSending(
         		CodeID.P_ESI_SOCK_HANDSHAKE,
         		PanoplyAnalyzerEventTypes.PANOPLY_ESI_SESSION_SOCK_HANDSHAKE,	// event 

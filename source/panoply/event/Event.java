@@ -16,15 +16,13 @@ import panoply.sphere.SphereID;
 import panoply.security.UniqueID;
 import panoply.utils.debug.Debug;
 
-import analyzer.*;
 import analyzer.event.*;
 import analyzer.object.AnalyzerObject;
 import analyzer.object.AnalyzerObjectState;
 import analyzer.object.AnalyzerObjectType;
 import analyzer.object.DefaultStatelessAnalyzerObject;
-import panoply.apps.analyzer.*;
-import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
+import panoply.apps.analyzer.event.PanoplyHelper;
 import panoply.apps.analyzer.log.PanoplyLogger;
 
 public class Event implements Comparable, Serializable, Cloneable, AnalyzerObject, AnalyzerEventInterface {
@@ -162,7 +160,7 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
 	 * Add additional parameters
 	 * To be overide by subclass
 	 */
-	public void addExtraParameters(PanoplyAnalyzerEvent anaevt){
+	public void addExtraParameters(AnalyzerEvent anaevt){
 		
 	}
 
@@ -176,7 +174,7 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
 				){
     	if (!PanoplyLogger.isPanoplyEventLogAble(this)) return null;
     	
-		PanoplyAnalyzerEvent anaEvent = PanoplyAnalyzerEvent.generateEvent(
+		AnalyzerEvent anaEvent = PanoplyHelper.generateEvent(
 				this,		// panoplyEvent
 				DefaultStatelessAnalyzerObject.createStatelessAnalyzerObject(creator), 
 				DefaultStatelessAnalyzerObject.createStatelessAnalyzerObject(sender), 

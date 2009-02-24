@@ -19,7 +19,8 @@ import panoply.sphere.SpherePrefs;
 import panoply.sphere.SphereApp;
 import panoply.utils.debug.Debug;
 
-public class LogProvider extends SphereApp implements Runnable {
+public class LogProvider{	//  extends SphereApp implements Runnable {
+	/*
 	public final static String ModuleName = "LogProvider";
 	public String logCollectorAddress;
 	protected long lastCollectorBeacon;
@@ -109,9 +110,6 @@ public class LogProvider extends SphereApp implements Runnable {
 		}
 	}
 
-	/**
-	 * Send register event to the collector
-	 */
 	protected void sendRegisterEvent() {
 		LogFileStatus lfs = PanoplyFileLogger.getAllLogFileStatus(false); // no
 																			// need
@@ -131,10 +129,6 @@ public class LogProvider extends SphereApp implements Runnable {
 		sendMyEvent(e);
 	}
 
-	/**
-	 * @param event
-	 *            MUST be a remove Log File Event
-	 */
 	protected void handleRemoveFileEvent(Event event) {
 		PanoplyLogFragmentDescriptor lfd = (PanoplyLogFragmentDescriptor) event.getAttachment();
 		if (lfd == null) {
@@ -154,10 +148,6 @@ public class LogProvider extends SphereApp implements Runnable {
 		} // if
 	}
 
-	/**
-	 * @param event
-	 *            MUST be a request Log File Event
-	 */
 	protected void handleRequestFileEvent(Event event) {
 		PanoplyLogFragmentDescriptor lfd = (PanoplyLogFragmentDescriptor) event.getAttachment();
 		if (lfd == null) {
@@ -218,4 +208,5 @@ public class LogProvider extends SphereApp implements Runnable {
 		}
 		lastCollectorBeacon = System.currentTimeMillis();
 	}
+	*/
 }

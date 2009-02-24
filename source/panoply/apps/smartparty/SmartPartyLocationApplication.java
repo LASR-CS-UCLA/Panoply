@@ -19,6 +19,7 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.Date;
 
 import analyzer.*;
+import analyzer.event.AnalyzerEvent;
 import analyzer.log.AnalyzerEventParameter;
 import analyzer.object.AnalyzerObject;
 import analyzer.object.AnalyzerPreConditionWrapperObject;
@@ -26,7 +27,6 @@ import analyzer.object.DefaultAnalyzerObject;
 import analyzer.object.DefaultStatelessAnalyzerObject;
 
 import panoply.apps.analyzer.*;
-import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
 import panoply.apps.analyzer.event.ParameterName;
 import panoply.apps.analyzer.log.PanoplyLogger;
@@ -114,15 +114,15 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	Object thisclassinstance = this;
 	
 	// the last timeout event for media search, before request media delivery
-	PanoplyAnalyzerEvent analyzerEventMediaSearchTimeout = null;
+	AnalyzerEvent analyzerEventMediaSearchTimeout = null;
 	// all media search response received, before the time out happened 
 	Vector<AnalyzerObject> analyzerObjectMediaSearchResponseList = null;	
 	
 	static Hashtable<String, Vector<AnalyzerObject>> mediaResponseEventsMap = new Hashtable();
-	static Hashtable<String, PanoplyAnalyzerEvent> mediaCachingEventMap = new Hashtable(); 
+	static Hashtable<String, AnalyzerEvent> mediaCachingEventMap = new Hashtable(); 
 	static Hashtable<Object, AnalyzerObject> membersEventMap = new Hashtable();
 	
-	PanoplyAnalyzerEvent analyzerEventNeedNewSong = null;
+	AnalyzerEvent analyzerEventNeedNewSong = null;
 
 	//*********************************************************
 	//************** END OF ANALYZER logging purpose **********
@@ -1131,7 +1131,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
                                 FileOutputStream fos = (FileOutputStream) info.elementAt(1);
                                 fos.close();
                                 
-                                PanoplyAnalyzerEvent anaevent = null;
+                                AnalyzerEvent anaevent = null;
                                 if (PanoplyLogger.on){
                                 	Vector<AnalyzerObject>  responseeventslst = mediaResponseEventsMap.get(filename);
                                 	anaevent = PanoplyLogger.logPanoplyEventRecvedMultipleConditions(
@@ -1457,7 +1457,7 @@ class AudioQueueThread implements Runnable {
 					precondlst.add((AnalyzerObject)e.nextElement());
 				}
 			}					
-			PanoplyAnalyzerEvent anaevt = PanoplyLogger.logPanoplyObjectCreated(
+			AnalyzerEvent anaevt = PanoplyLogger.logPanoplyObjectCreated(
 					CodeID.SP_SONG_QUEUE_NOT_FULL_CREATE,
 					PanoplyAnalyzerEventTypes.SMART_PARTY_SPLA_SONG_QUEUE_NOT_FULL, // createdObject
 					this,			// creatorObject

@@ -14,12 +14,10 @@ package panoply.policy;
 import java.io.*;
 import java.util.*;
 
-import analyzer.*;
 import analyzer.event.*;
 import analyzer.object.DefaultAnalyzerObject;
 import analyzer.object.DefaultStatelessAnalyzerObject;
-import panoply.apps.analyzer.*;
-import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
+import panoply.apps.analyzer.event.PanoplyHelper;
 
 public class NegotiationMessage extends DefaultAnalyzerObject implements Serializable, AnalyzerEventInterface
 {
@@ -466,7 +464,7 @@ public class NegotiationMessage extends DefaultAnalyzerObject implements Seriali
 				){
     	// if (!PanoplyLogger.isPanoplyEventLogAble(this)) return null;
     	
-		PanoplyAnalyzerEvent anaEvent = PanoplyAnalyzerEvent.generateEvent(
+		AnalyzerEvent anaEvent = PanoplyHelper.generateEvent(
 				this,		// negotiationMsg
 				DefaultStatelessAnalyzerObject.createStatelessAnalyzerObject(creator), 
 				DefaultStatelessAnalyzerObject.createStatelessAnalyzerObject(sender), 

@@ -19,17 +19,15 @@ import jpl.Util;
 
 import panoply.sphere.*;
 import panoply.event.*;
-import panoply.utils.StringTokenizer;
 import panoply.utils.debug.*;
 
-import analyzer.*;
+import analyzer.event.AnalyzerEvent;
 import analyzer.log.AnalyzerEventCausalityCondition;
 import analyzer.log.AnalyzerEventCausalityHolder;
 import analyzer.log.AnalyzerEventParameter;
 import analyzer.object.AnalyzerObject;
 import analyzer.object.AnalyzerObjectState;
 import analyzer.object.AnalyzerObjectType;
-import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
 import panoply.apps.analyzer.event.ParameterName;
 import panoply.apps.analyzer.log.CodeID;
@@ -363,7 +361,7 @@ public class Negotiation extends Thread implements AnalyzerObject
                     negTree = attachToTree(mrecv,negTree);
                     numSteps++;
                     interruptFlag = false;
-	            	PanoplyAnalyzerEvent anaEvent = null;
+	            	AnalyzerEvent anaEvent = null;
 		            if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventRecved(
 		            		null,	// protocolID
 		            		mrecv,	// analyzerEventInterface

@@ -11,7 +11,8 @@ import panoply.iface.Interface;
 import panoply.sphere.*;
 import panoply.utils.debug.*;
 
-public class LogCollector extends SphereApp implements Runnable {
+public class LogCollector extends SphereApp{	// implements Runnable {
+	/*
 	static String ModuleName = "LogCollector";
 	String[] commands = { "listremote", "transferentry", "numlogrequest",
 			"help" };
@@ -37,9 +38,7 @@ public class LogCollector extends SphereApp implements Runnable {
 	HashMap<String, PanoplyLogFragmentDescriptor> localRelFileDesMap;
 	Vector<PanoplyLogFragmentDescriptor> lastLogFileRequest;
 
-	/**
-	 * @param args
-	 */
+	
 	public LogCollector() {
 		super();
 		initialize(this);
@@ -127,7 +126,6 @@ public class LogCollector extends SphereApp implements Runnable {
 		} // infinite loop
 	} // run
 
-	@Override
 	public void queueEvent(Event event) {
 		super.queueEvent(event); // logging trace
 		synchronized (queue) {
@@ -145,10 +143,6 @@ public class LogCollector extends SphereApp implements Runnable {
 		lastCollectorBeacon = System.currentTimeMillis();
 	}
 
-	/**
-	 * @param event
-	 *            is a AnalyzerLogEvent
-	 */
 	protected void handleAnalyzerLogEvent(Event event) {
 		if (event.getSubTypeVal() == EventSubType.REGISTER) {
 			LogFileStatus lfs = (LogFileStatus) event.getAttachment();
@@ -166,11 +160,13 @@ public class LogCollector extends SphereApp implements Runnable {
 			processLogFileChunk(event);
 		}
 	}
+	*/
 
 	/**
 	 * @param event
 	 *            MUST be a response containing the log file chunk
 	 */
+	/*
 	protected void processLogFileChunk(Event event) {
 		if (event == null)
 			return;
@@ -290,7 +286,7 @@ public class LogCollector extends SphereApp implements Runnable {
 			} // sync
 		} // else
 	}
-
+	 */
 	/**
 	 * thread-safe
 	 * 
@@ -299,6 +295,7 @@ public class LogCollector extends SphereApp implements Runnable {
 	 * @param localLog
 	 * @return
 	 */
+	/*
 	protected boolean isFileCollected(PanoplyLogFragmentDescriptor lfd,
 			HashMap<String, PanoplyLogFragmentDescriptor> localFileDesMap) {
 		if (lfd.endEntryIndex < 0)
@@ -484,4 +481,5 @@ public class LogCollector extends SphereApp implements Runnable {
 			System.out.println("Total " + remoteRelFileDesMap.size());
 		} // sync
 	}
+	*/
 }

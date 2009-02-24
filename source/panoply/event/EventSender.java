@@ -2,11 +2,11 @@ package panoply.event;
 
 import java.util.Vector;
 import analyzer.*;
+import analyzer.event.AnalyzerEvent;
 import analyzer.log.AnalyzerEventParameter;
 import analyzer.object.AnalyzerObject;
 import analyzer.object.DefaultStatelessAnalyzerObject;
 import panoply.apps.analyzer.event.EventToDrop;
-import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.utils.debug.Debug;
 
@@ -63,7 +63,7 @@ public class EventSender extends DefaultStatelessAnalyzerObject {
 	 * Forward an event (that is NOT created by this class) out/up
 	 * @param event	the event to be sent
 	 */
-	public PanoplyAnalyzerEvent forwardEvent(Event event) {
+	public AnalyzerEvent forwardEvent(Event event) {
 		return forwardEvent(event, null);
 	}
 	
@@ -71,12 +71,12 @@ public class EventSender extends DefaultStatelessAnalyzerObject {
 	 * Forward an event (that is NOT created by this class) out/up
 	 * @param event	the event to be sent
 	 */
-	public PanoplyAnalyzerEvent forwardEvent(Event event, AnalyzerObject conditionEvent) {
+	public AnalyzerEvent forwardEvent(Event event, AnalyzerObject conditionEvent) {
 		if (outgoingEventHandler==null){
 			if (Debug.on) Debug.print(this.toString(), Debug.WARNING, OUTPUT_EVENT_HANDLER_NOT_SET);
 			return null;
 		}
-		PanoplyAnalyzerEvent anaEvent = null;
+		AnalyzerEvent anaEvent = null;
 		if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventForwarding(
 				null, event, this, outgoingEventHandler, conditionEvent);
 		outgoingEventHandler.queueEvent(event);
@@ -87,7 +87,7 @@ public class EventSender extends DefaultStatelessAnalyzerObject {
 	 * Send an event (that IS created by this class) out/up
 	 * @param event the newly created event to be send out/up
 	 */
-	public PanoplyAnalyzerEvent sendMyEvent(Event event) {
+	public AnalyzerEvent sendMyEvent(Event event) {
 		return sendMyEvent(event, null);
 	}
 	
@@ -95,13 +95,13 @@ public class EventSender extends DefaultStatelessAnalyzerObject {
 	 * Send an event (that IS created by this class) out/up
 	 * @param event the newly created event to be send out/up
 	 */
-	public PanoplyAnalyzerEvent sendMyEvent(
+	public AnalyzerEvent sendMyEvent(
 			String protocolID, Event event, AnalyzerObject conditionEvent, boolean addlayer) {
 		if (outgoingEventHandler==null){
 			if (Debug.on) Debug.print(this.toString(), Debug.WARNING, OUTPUT_EVENT_HANDLER_NOT_SET);
 			return null;
 		}
-		PanoplyAnalyzerEvent anaEvent = null;
+		AnalyzerEvent anaEvent = null;
 		if (PanoplyLogger.on){
 			// should we drop this event
 			if (EventToDrop.match(eventToDropList, event, this, null)){
@@ -115,12 +115,12 @@ public class EventSender extends DefaultStatelessAnalyzerObject {
 		outgoingEventHandler.queueEvent(event);
 		return anaEvent;
 	}
-	public PanoplyAnalyzerEvent sendMyEvent(Event event, AnalyzerObject conditionEvent) {
+	public AnalyzerEvent sendMyEvent(Event event, AnalyzerObject conditionEvent) {
 		if (outgoingEventHandler==null){
 			if (Debug.on) Debug.print(this.toString(), Debug.WARNING, OUTPUT_EVENT_HANDLER_NOT_SET);
 			return null;
 		}
-		PanoplyAnalyzerEvent anaEvent = null;
+		AnalyzerEvent anaEvent = null;
 		if (PanoplyLogger.on){
 			// should we drop this event
 			if (EventToDrop.match(eventToDropList, event, this, null)){
@@ -137,13 +137,13 @@ public class EventSender extends DefaultStatelessAnalyzerObject {
 	 * Send an event (that IS created by this class) out/up
 	 * @param event the newly created event to be send out/up
 	 */
-	public PanoplyAnalyzerEvent sendMyEvent(
+	public AnalyzerEvent sendMyEvent(
 			String protocolID, Event event, AnalyzerObject conditionEvent, AnalyzerEventParameter extraParams) {
 		if (outgoingEventHandler==null){
 			if (Debug.on) Debug.print(this.toString(), Debug.WARNING, OUTPUT_EVENT_HANDLER_NOT_SET);
 			return null;
 		}
-		PanoplyAnalyzerEvent anaEvent = null;
+		AnalyzerEvent anaEvent = null;
 		if (PanoplyLogger.on){
 			// should we drop this event
 			if (EventToDrop.match(eventToDropList, event, this, null)){

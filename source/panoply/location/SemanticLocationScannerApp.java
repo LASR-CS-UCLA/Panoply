@@ -3,12 +3,12 @@ package panoply.location;
 import java.net.URL;
 import java.util.StringTokenizer;
 
+import analyzer.event.AnalyzerEvent;
+
 import panoply.event.*;
 import panoply.iface.*;
 import panoply.sphere.*;
 
-import panoply.apps.analyzer.*;
-import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.log.PanoplyLogger;
 
 public class SemanticLocationScannerApp extends SphereApp {
@@ -146,7 +146,7 @@ public class SemanticLocationScannerApp extends SphereApp {
 		Event event = new Event(new EventType(EventType.APPLICATION),"SLSControl");
 		event.setAttachment(SemanticLocationScanner.beginScanCommand+" "+x+"-"+y+"-"
 					+location);
-        PanoplyAnalyzerEvent anaEvent = sendMyEvent (event);
+        AnalyzerEvent anaEvent = sendMyEvent (event);
         long startTime = System.currentTimeMillis();
 		while (true){
 			if (System.currentTimeMillis()-startTime >= timer*1000) break;

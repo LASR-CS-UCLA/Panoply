@@ -9,14 +9,11 @@ package panoply.doorman.advertising;
 import java.util.*;
 
 import panoply.doorman.*;
-import panoply.event.*;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
 
-import analyzer.*;
+import analyzer.event.AnalyzerEvent;
 import analyzer.object.DefaultStatelessAnalyzerObject;
-import panoply.apps.analyzer.*;
-import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.log.PanoplyLogger;
 
 /**
@@ -37,7 +34,7 @@ public class AdvertisementManager extends DefaultStatelessAnalyzerObject impleme
         this.dm = dm;
         adifs = new ArrayList();      
         
-        PanoplyAnalyzerEvent anaEvent = null;
+        AnalyzerEvent anaEvent = null;
         if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyObjectCreated(this);
 
         String ifacestr = SpherePrefs.getProperty("AdvertisementInterface");

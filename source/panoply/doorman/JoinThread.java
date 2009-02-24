@@ -5,13 +5,13 @@ import java.net.SocketException;
 import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
 
+import analyzer.event.AnalyzerEvent;
+
 import panoply.event.MemberEvent;
 import panoply.event.EventSender;
 import panoply.sphere.SphereHandle;
 import panoply.utils.debug.Debug;
 
-import panoply.apps.analyzer.*;
-import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
 import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.apps.analyzer.log.CodeID;
@@ -27,7 +27,7 @@ public class JoinThread extends EventSender implements Runnable  {
 		if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectCreated(this);
     }
     public void run() {
-       PanoplyAnalyzerEvent anaevt = null;    	
+       AnalyzerEvent anaevt = null;    	
        try {
     	   // joinmgr.addOutstandingJoin(handle);
 

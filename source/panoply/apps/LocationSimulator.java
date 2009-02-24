@@ -1,19 +1,11 @@
 package panoply.apps;
 
-import java.util.StringTokenizer;
 import java.util.Vector;
 import java.util.concurrent.PriorityBlockingQueue;
 import java.io.*;
-import org.placelab.core.*;
 
-import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
-import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
-import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.event.*;
 import panoply.sphere.*;
-import panoply.utils.Measurements;
-import panoply.utils.debug.Debug;
-import panoply.policy.*;
 
 public class LocationSimulator extends SphereApp implements Runnable
 {

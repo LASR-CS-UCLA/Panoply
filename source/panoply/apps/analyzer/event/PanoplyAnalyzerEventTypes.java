@@ -39,12 +39,12 @@ public class PanoplyAnalyzerEventTypes extends AnalyzerEventType implements Anal
 	 *            (send/receive/queue, ...) those constants defined in
 	 *            AnalyzerEvent
 	 */
-	public PanoplyAnalyzerEvent createAnalyzerEvent(Object creator,
+	public AnalyzerEvent createAnalyzerEvent(Object creator,
 			Object sender, Object receiver, Object finalReceiver,
 			int eventstatus // status defined in
 								// AnalyzerEvent.EVENTSTATUS_????
 	) {
-		PanoplyAnalyzerEvent e = PanoplyAnalyzerEvent.generateEvent(
+		AnalyzerEvent e = PanoplyHelper.generateEvent(
 				this, // type of event
 				null, // auto generated userDefinedID
 				DefaultStatelessAnalyzerObject.createStatelessAnalyzerObject(creator),

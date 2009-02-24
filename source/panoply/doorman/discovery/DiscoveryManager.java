@@ -8,13 +8,14 @@ package panoply.doorman.discovery;
 
 import java.util.*;
 
+import analyzer.event.AnalyzerEvent;
+
 import panoply.doorman.*;
 import panoply.event.*;
 import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
 
 import panoply.apps.analyzer.*;
-import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.log.PanoplyLogger;
 
 /**
@@ -34,7 +35,7 @@ public class DiscoveryManager extends EventSender implements Runnable {
 		setOutgoingEventHandler(dm);		// where all outgoing event will be sent to
         discoveryifs = new ArrayList();        
         
-        PanoplyAnalyzerEvent anaEvent = null;
+        AnalyzerEvent anaEvent = null;
         if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyObjectCreated(this); 
 
         String ifacestr = SpherePrefs.getProperty("DiscoveryInterface");

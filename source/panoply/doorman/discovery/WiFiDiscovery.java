@@ -15,13 +15,10 @@ import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
 import panoply.event.EventSender;
 
-import analyzer.*;
 import analyzer.event.*;
 import analyzer.object.AnalyzerObject;
 import analyzer.object.AnalyzerObjectState;
 import analyzer.object.AnalyzerObjectType;
-import panoply.apps.analyzer.*;
-import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
 import panoply.apps.analyzer.log.PanoplyLogger;
 
@@ -49,7 +46,7 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface, Anal
 		String netDevice = SpherePrefs.getProperty("NetworkDevice","eth1");
 		System.setProperty("placelab.wifi_device",SpherePrefs.getProperty("LocalizationDevice",netDevice));
 		eventSender = new EventSender();
-		PanoplyAnalyzerEvent anaEvent = null;
+		AnalyzerEvent anaEvent = null;
 		if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyObjectCreated(this);
 		wfs = new WiFiSpotter();
 		
@@ -185,7 +182,7 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface, Anal
 
 			BeaconMeasurement m = null;
 			Event evt = null;
-			PanoplyAnalyzerEvent anaEvent = null;
+			AnalyzerEvent anaEvent = null;
 
 			try {
 				if(Debug.on) Debug.println(ModuleName, Debug.DETAIL,
@@ -214,7 +211,7 @@ public class WiFiDiscovery extends TimerTask implements DiscoveryInterface, Anal
 										   "Dropping empty measurement");
 				if (PanoplyLogger.on) PanoplyLogger.logPanoplySameEvent(
 						anaEvent,					// analyzer event above
-						PanoplyAnalyzerEvent.EVENTSTATUS_IGNORE,
+						AnalyzerEvent.EVENTSTATUS_IGNORE,
 						anaEvent					// condition causer
 						);				
 				return;

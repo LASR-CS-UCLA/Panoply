@@ -20,10 +20,8 @@ import panoply.utils.SortedVector;
 import panoply.utils.TimeWindowedList;
 import panoply.utils.debug.*;
 
-import analyzer.*;
+import analyzer.event.AnalyzerEvent;
 import analyzer.object.DefaultStatelessAnalyzerObject;
-import panoply.apps.analyzer.*;
-import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
 import panoply.apps.analyzer.log.PanoplyLogger;
 
@@ -158,7 +156,7 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 			}
 			assert event != null : "event != null";
 			
-			PanoplyAnalyzerEvent anaEvent = null;
+			AnalyzerEvent anaEvent = null;
 			if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventProcessing(event, this);
 
 			if(scanning && event.getSubTypeVal() == EventSubType.DISCOVERY) {

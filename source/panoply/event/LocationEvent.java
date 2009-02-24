@@ -2,9 +2,9 @@ package panoply.event;
 
 import java.util.Hashtable;
 
+import analyzer.event.AnalyzerEvent;
 import analyzer.log.AnalyzerEventParameter;
 
-import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.event.ParameterName;
 
 
@@ -65,7 +65,7 @@ public class LocationEvent extends Event {
 	/* (non-Javadoc)
 	 * @see panoply.event.Event#addExtraParameters(panoply.apps.analyzer.event.PanoplyAnalyzerEvent)
 	 */
-	public void addExtraParameters(PanoplyAnalyzerEvent anaevt){
+	public void addExtraParameters(AnalyzerEvent anaevt){
 		if ((attachment!=null) && (attachment instanceof String[])){
 			String[] location = (String[]) attachment;
 			AnalyzerEventParameter param = new AnalyzerEventParameter(ParameterName.LocLocationName, location[0]);

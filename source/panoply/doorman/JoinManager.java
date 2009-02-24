@@ -18,12 +18,10 @@ import panoply.utils.debug.Debug;
 import panoply.network.*;
 import panoply.event.*;
 
-import panoply.apps.analyzer.*;
-import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
 import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.apps.analyzer.log.CodeID;
-import analyzer.*;
+import analyzer.event.AnalyzerEvent;
 import analyzer.object.DefaultStatelessAnalyzerObject;
 
 /**
@@ -80,7 +78,7 @@ public class JoinManager extends DefaultStatelessAnalyzerObject{
      * @throws SocketException
      * @throws SocketTimeoutException
      */
-    public void join(SphereHandle sh, PanoplyAnalyzerEvent precondition) throws IOException, UnknownHostException, SocketException, SocketTimeoutException {
+    public void join(SphereHandle sh, AnalyzerEvent precondition) throws IOException, UnknownHostException, SocketException, SocketTimeoutException {
         ObjectInputStream ois = null;
         ObjectOutputStream oos = null;
         JoinEvent je_resp = null;
@@ -92,7 +90,7 @@ public class JoinManager extends DefaultStatelessAnalyzerObject{
 		je_query.setAttachment(sh);
         SSLSocket sock = null;
 		if(Debug.on) Debug.println("JoinManager",Debug.DETAIL,"JoinThread - trying to connect");
-		PanoplyAnalyzerEvent anaEvent  = null; 
+		AnalyzerEvent anaEvent  = null; 
 		if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyEventProcessing(
 				CodeID.P_JOINMAN_SOCK_CONNECT_PROCESSING,			// protocolID
 				PanoplyAnalyzerEventTypes.PANOPLY_DOORMAN_JOIN_MANAGER_SOCKET_CONNECT, // analyzerEventInterface				

@@ -18,10 +18,8 @@ import panoply.utils.debug.*;
 import panoply.utils.NumericDistribution;
 import panoply.utils.SortedVector;
 
-import analyzer.*;
+import analyzer.event.AnalyzerEvent;
 import analyzer.object.DefaultStatelessAnalyzerObject;
-import panoply.apps.analyzer.*;
-import panoply.apps.analyzer.event.PanoplyAnalyzerEvent;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
 import panoply.apps.analyzer.log.PanoplyLogger;
 
@@ -52,7 +50,7 @@ public class TraceProcessor extends DefaultStatelessAnalyzerObject{
 	String tag;
 
 	public TraceProcessor(String databaseDirName, String databaseName) {
-		PanoplyAnalyzerEvent anaEvent = null;
+		AnalyzerEvent anaEvent = null;
 		if (PanoplyLogger.on) anaEvent = PanoplyLogger.logPanoplyObjectCreated(this);
 		
 		db = new Database();
