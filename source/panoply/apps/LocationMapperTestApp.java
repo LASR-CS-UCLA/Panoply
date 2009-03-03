@@ -23,7 +23,7 @@ public class LocationMapperTestApp {
     public static void main(String args[]) {
 	SpherePrefs.getInstance();
 	String databaseDirName;
-	databaseDirName= SpherePrefs.getProperty("LocationMapperTestAppDBdir",
+	databaseDirName= SpherePrefs.getProperty(SemanticLocationMapper.DefaultDBDirStringTag,
 						  defaultDatabaseDirName);
 
 	//	databaseDir = new File(databaseDirName);

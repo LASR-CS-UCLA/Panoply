@@ -68,7 +68,7 @@ public class SemanticLocationScanner extends EventReceiver implements Runnable {
 
 		timeout = SpherePrefs.getIntProperty("SemanticLocationScannerTimeout",
 											 5000);
-		databaseDirName = SpherePrefs.getProperty("LocationMapperTestAppDBdir",
+		databaseDirName = SpherePrefs.getProperty(SemanticLocationMapper.DefaultDBDirStringTag,
 												  SemanticLocationMapper.defaultDatabaseDirName);
 		databaseName = SpherePrefs.getProperty(SemanticLocationMapper.DefaultDBStringTag,
 				  null);

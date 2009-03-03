@@ -125,7 +125,8 @@ public class SphereManager extends EventReceiver implements Runnable {
         spherecache = new SphereCache(this);							// this event is logged inside the constructor
        
 		
-		if(SpherePrefs.getProperty("LocationMapperTestAppDBdir") !=null) {
+		if(SemanticLocationMapper.YESTag.equals(
+				SpherePrefs.getProperty(SemanticLocationMapper.DefaultLoadLocationModuleTag))) {
 			//Create semantic location scanner
 			System.out.println("Starting Location Scanner");
 			SemanticLocationScanner sls = new SemanticLocationScanner(this);	// this event is logged inside the constructor

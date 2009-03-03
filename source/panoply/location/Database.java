@@ -411,7 +411,8 @@ public class Database extends DefaultStatelessAnalyzerObject {
 			Debug.println(ModuleName, Debug.WARNING,
 						  "Warning: " + databaseDirName + 
 						  " is not a directory.\n  Please set " +
-						  "LocationMapperTestAppDBdir in Panoply.properties\n"+
+						  SemanticLocationMapper.DefaultDBDirStringTag + 
+						  " in Panoply.properties\n"+
 						  "No locations loaded.");
 
 		assert databaseDir.isDirectory() && databaseDir.canWrite():
