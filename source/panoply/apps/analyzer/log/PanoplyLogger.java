@@ -588,6 +588,32 @@ public class PanoplyLogger {
 	}
 
 	/**
+	 * Log a PanoplyEvent (polled from the queue)
+	 * Thread safe 
+	 * 
+	 * @param analyzerEventInterface:		the polled event
+	 * @param poller:						who polling this event (normally "this")
+	 * @return:								PanoplyAnalyzerEvent logged
+	 * 
+	 */
+	static public AnalyzerEvent logPanoplyEventPolled(
+			String protocolID,
+			AnalyzerEventInterface analyzerEventInterface, 
+			Object poller,
+			AnalyzerEventParameter parameter) {
+		return logPanoplyEvent(
+				protocolID,				// protocolID
+				analyzerEventInterface,	// event interface
+				null, 					// unknown creator
+				null, 					// unknown sender
+				poller, 				// poller is assigned to receiver field
+				AnalyzerEvent.EVENTSTATUS_POLLED,
+				(AnalyzerObject) null,	// condition
+				parameter				// param
+				);
+	}
+
+	/**
 	 * Log "an event is processed" Thread safe
 	 * 
 	 * @param analyzerEventInterface

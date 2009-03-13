@@ -17,6 +17,7 @@ import panoply.security.UniqueID;
 import panoply.utils.debug.Debug;
 
 import analyzer.event.*;
+import analyzer.log.AnalyzerEventParameter;
 import analyzer.object.AnalyzerObject;
 import analyzer.object.AnalyzerObjectState;
 import analyzer.object.AnalyzerObjectType;
@@ -161,7 +162,8 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
 	 * To be overide by subclass
 	 */
 	public void addExtraParameters(AnalyzerEvent anaevt){
-		
+		AnalyzerEventParameter param = new AnalyzerEventParameter("EvtUType", userType);
+		anaevt.addEventParameter(param);
 	}
 
     // for AnalyzerEventInterface

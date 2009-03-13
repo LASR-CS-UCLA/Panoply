@@ -53,6 +53,7 @@ public class MemberEvent extends Event {
 	 * @see panoply.event.Event#addExtraParameters(panoply.apps.analyzer.event.PanoplyAnalyzerEvent)
 	 */
 	public void addExtraParameters(AnalyzerEvent anaevt){
+		super.addExtraParameters(anaevt);
 		if (attachment!=null){
 			AnalyzerEventParameter param = new AnalyzerEventParameter(ParameterName.AssociateSphereHandle, attachment);
 			anaevt.addEventParameter(param);

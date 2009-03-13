@@ -66,6 +66,7 @@ public class LocationEvent extends Event {
 	 * @see panoply.event.Event#addExtraParameters(panoply.apps.analyzer.event.PanoplyAnalyzerEvent)
 	 */
 	public void addExtraParameters(AnalyzerEvent anaevt){
+		super.addExtraParameters(anaevt);
 		if ((attachment!=null) && (attachment instanceof String[])){
 			String[] location = (String[]) attachment;
 			AnalyzerEventParameter param = new AnalyzerEventParameter(ParameterName.LocLocationName, location[0]);
