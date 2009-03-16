@@ -24,6 +24,7 @@ import panoply.event.*;
 import panoply.policy.*;
 
 import analyzer.*;
+import analyzer.object.DefaultStatelessAnalyzerObject;
 import panoply.apps.analyzer.*;
 import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.apps.analyzer.log.CodeID;
@@ -1104,7 +1105,7 @@ public class RelationManager extends EventReceiver implements Runnable {
  * * ConnectThread ** ****************** * This thread manages connecting to
  * specified Sphere's internal interface * and initiates a TLS connection.
  ******************************************************************************/
-class ConnectThread implements Runnable {
+class ConnectThread extends DefaultStatelessAnalyzerObject implements Runnable {
 	SphereHandle sh;
 	RelationManager rm;
 	static Object negLock = new Object();
