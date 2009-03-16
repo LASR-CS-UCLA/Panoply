@@ -3373,6 +3373,7 @@
             </Model:Reference>
           </Model:Namespace.contents>
         </Model:Class>
+        
         <Model:Class xmi.id='a512-ProtocolEvent' name='ProtocolEvent' annotation='' isRoot='false' isLeaf='false' isAbstract='false' visibility='public_vis' isSingleton='false' supertypes='a512'>
           <Model:Namespace.contents>          
             <Model:Attribute xmi.id='a578-1' name='inTransitionRelation' annotation='' scope='instance_level' visibility='public_vis' isChangeable='true' isDerived='false' type='a33TransitionRelation'>
@@ -3438,9 +3439,18 @@
                 <XMI.field>false</XMI.field> <!-- is_ordered -->
                 <XMI.field>false</XMI.field> <!-- is_unique -->
               </Model:StructuralFeature.multiplicity>
-            </Model:Attribute>
+            </Model:Attribute>                  
+            <Model:Reference xmi.id='a512-ProtocolEvent-9' name='relationConstrain' annotation='' scope='instance_level' visibility='public_vis' isChangeable='true' type='a556-relationconstrain' referencedEnd='a607-A_protocolevent_relationconstrain-2'>
+              <Model:StructuralFeature.multiplicity>
+                <XMI.field>0</XMI.field> <!-- lower -->
+                <XMI.field>1</XMI.field> <!-- upper -->
+                <XMI.field>false</XMI.field> <!-- is_ordered -->
+                <XMI.field>false</XMI.field> <!-- is_unique -->
+              </Model:StructuralFeature.multiplicity>
+            </Model:Reference>           
           </Model:Namespace.contents>
         </Model:Class>
+        
         <Model:Import xmi.id='a545' name='Common_Behavior' annotation='' visibility='public_vis' isClustered='true' importedNamespace='a8'>
         </Model:Import>
         <Model:Class xmi.id='a546' name='TimeEvent' annotation='' isRoot='false' isLeaf='false' isAbstract='false' visibility='public_vis' isSingleton='false' supertypes='a522'>
@@ -3736,12 +3746,53 @@
           </Model:Namespace.contents>
         </Model:Class>
                 
-        <Model:Class xmi.id='a556-relationdisassociation' name='RelationDisassociation' annotation='' isRoot='false' isLeaf='false' isAbstract='false' visibility='public_vis' isSingleton='false' supertypes='a556-relationdefinitionlink'>
-          <Model:Namespace.contents>        
-          </Model:Namespace.contents>
-        </Model:Class>
                 
         <Model:Class xmi.id='a556-relationconstrain' name='RelationConstrain' annotation='' isRoot='false' isLeaf='false' isAbstract='false' visibility='public_vis' isSingleton='false' supertypes='a556-relationdefinitionlink'>
+          <Model:Namespace.contents>        
+            <Model:Attribute xmi.id='a556-relationconstrain-1' name='isNegation' annotation='' scope='instance_level' visibility='public_vis' isChangeable='true' isDerived='false' type='a26'>
+              <Model:StructuralFeature.multiplicity>
+                <XMI.field>1</XMI.field> <!-- lower -->
+                <XMI.field>1</XMI.field> <!-- upper -->
+                <XMI.field>false</XMI.field> <!-- is_ordered -->
+                <XMI.field>false</XMI.field> <!-- is_unique -->
+              </Model:StructuralFeature.multiplicity>
+            </Model:Attribute> 
+            <Model:Attribute xmi.id='a556-relationconstrain-2' name='isOR' annotation='' scope='instance_level' visibility='public_vis' isChangeable='true' isDerived='false' type='a26'>
+              <Model:StructuralFeature.multiplicity>
+                <XMI.field>1</XMI.field> <!-- lower -->
+                <XMI.field>1</XMI.field> <!-- upper -->
+                <XMI.field>false</XMI.field> <!-- is_ordered -->
+                <XMI.field>false</XMI.field> <!-- is_unique -->
+              </Model:StructuralFeature.multiplicity>
+            </Model:Attribute>                           
+            <Model:Reference xmi.id='a556-relationconstrain-3' name='parentConstrains' annotation='' scope='instance_level' visibility='public_vis' isChangeable='true' type='a556-relationconstrain' referencedEnd='a607-A_parentcons_subcons-1'>
+              <Model:StructuralFeature.multiplicity>
+                <XMI.field>0</XMI.field> <!-- lower -->
+                <XMI.field>-1</XMI.field> <!-- upper -->
+                <XMI.field>false</XMI.field> <!-- is_ordered -->
+                <XMI.field>true</XMI.field> <!-- is_unique -->
+              </Model:StructuralFeature.multiplicity>
+            </Model:Reference>           
+            <Model:Reference xmi.id='a556-relationconstrain-4' name='subConstrains' annotation='' scope='instance_level' visibility='public_vis' isChangeable='true' type='a556-relationconstrain' referencedEnd='a607-A_parentcons_subcons-2'>
+              <Model:StructuralFeature.multiplicity>
+                <XMI.field>0</XMI.field> <!-- lower -->
+                <XMI.field>-1</XMI.field> <!-- upper -->
+                <XMI.field>false</XMI.field> <!-- is_ordered -->
+                <XMI.field>true</XMI.field> <!-- is_unique -->
+              </Model:StructuralFeature.multiplicity>
+            </Model:Reference>        
+            <Model:Reference xmi.id='a556-relationconstrain-5' name='protocolEvent' annotation='' scope='instance_level' visibility='public_vis' isChangeable='true' type='a512-ProtocolEvent' referencedEnd='a607-A_protocolevent_relationconstrain-1'>
+              <Model:StructuralFeature.multiplicity>
+                <XMI.field>0</XMI.field> <!-- lower -->
+                <XMI.field>1</XMI.field> <!-- upper -->
+                <XMI.field>false</XMI.field> <!-- is_ordered -->
+                <XMI.field>false</XMI.field> <!-- is_unique -->
+              </Model:StructuralFeature.multiplicity>
+            </Model:Reference>                 
+          </Model:Namespace.contents>
+        </Model:Class>
+        
+        <Model:Class xmi.id='a556-relationdisassociation' name='RelationDisassociation' annotation='' isRoot='false' isLeaf='false' isAbstract='false' visibility='public_vis' isSingleton='false' supertypes='a556-relationconstrain'>
           <Model:Namespace.contents>        
           </Model:Namespace.contents>
         </Model:Class>
@@ -4242,6 +4293,48 @@
           </Model:Namespace.contents>
         </Model:Association>
 
+         
+        <Model:Association xmi.id='a607-A_protocolevent_relationconstrain' name='A_protocolevent_relationconstrain' annotation='' isRoot='true' isLeaf='true' isAbstract='false' visibility='public_vis' isDerived='false'>
+          <Model:Namespace.contents>
+            <Model:AssociationEnd xmi.id='a607-A_protocolevent_relationconstrain-1' name='protocolevent' annotation='' isNavigable='true' aggregation='none' isChangeable='true' type='a512-ProtocolEvent'>
+              <Model:AssociationEnd.multiplicity>
+                <XMI.field>0</XMI.field> <!-- lower -->
+                <XMI.field>1</XMI.field> <!-- upper -->
+                <XMI.field>false</XMI.field> <!-- is_ordered -->
+                <XMI.field>false</XMI.field> <!-- is_unique -->
+              </Model:AssociationEnd.multiplicity>
+            </Model:AssociationEnd>
+            <Model:AssociationEnd xmi.id='a607-A_protocolevent_relationconstrain-2' name='relationconstrain' annotation='' isNavigable='true' aggregation='none' isChangeable='true' type='a556-relationconstrain'>
+              <Model:AssociationEnd.multiplicity>
+                <XMI.field>0</XMI.field> <!-- lower -->
+                <XMI.field>1</XMI.field> <!-- upper -->
+                <XMI.field>false</XMI.field> <!-- is_ordered -->
+                <XMI.field>false</XMI.field> <!-- is_unique -->
+              </Model:AssociationEnd.multiplicity>
+            </Model:AssociationEnd>
+          </Model:Namespace.contents>
+        </Model:Association>
+         
+        <Model:Association xmi.id='a607-A_parentcons_subcons' name='A_parentconstrain_subconstrain' annotation='' isRoot='true' isLeaf='true' isAbstract='false' visibility='public_vis' isDerived='false'>
+          <Model:Namespace.contents>
+            <Model:AssociationEnd xmi.id='a607-A_parentcons_subcons-1' name='parentconstrain' annotation='' isNavigable='true' aggregation='none' isChangeable='true' type='a556-relationconstrain'>
+              <Model:AssociationEnd.multiplicity>
+                <XMI.field>0</XMI.field> <!-- lower -->
+                <XMI.field>-1</XMI.field> <!-- upper -->
+                <XMI.field>false</XMI.field> <!-- is_ordered -->
+                <XMI.field>true</XMI.field> <!-- is_unique -->
+              </Model:AssociationEnd.multiplicity>
+            </Model:AssociationEnd>
+            <Model:AssociationEnd xmi.id='a607-A_parentcons_subcons-2' name='subconstrain' annotation='' isNavigable='true' aggregation='none' isChangeable='true' type='a556-relationconstrain'>
+              <Model:AssociationEnd.multiplicity>
+                <XMI.field>0</XMI.field> <!-- lower -->
+                <XMI.field>-1</XMI.field> <!-- upper -->
+                <XMI.field>false</XMI.field> <!-- is_ordered -->
+                <XMI.field>true</XMI.field> <!-- is_unique -->
+              </Model:AssociationEnd.multiplicity>
+            </Model:AssociationEnd>
+          </Model:Namespace.contents>
+        </Model:Association>
 
          
         <Model:Association xmi.id='a607-A_relationparam_relationconstrainparam' name='A_relationparam_relationconstrainparam' annotation='' isRoot='true' isLeaf='true' isAbstract='false' visibility='public_vis' isDerived='false'>
