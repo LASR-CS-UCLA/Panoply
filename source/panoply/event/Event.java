@@ -162,8 +162,15 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
 	 * To be overide by subclass
 	 */
 	public void addExtraParameters(AnalyzerEvent anaevt){
-		AnalyzerEventParameter param = new AnalyzerEventParameter("EvtUType", userType);
-		anaevt.addEventParameter(param);
+		AnalyzerEventParameter param;
+		if (userType!=null) {
+			param = new AnalyzerEventParameter("EvtUType", userType);
+			anaevt.addEventParameter(param);
+		}
+		if (producingobject!=null){
+			param = new AnalyzerEventParameter("Producingobj", producingobject);
+			anaevt.addEventParameter(param);
+		}
 	}
 
     // for AnalyzerEventInterface

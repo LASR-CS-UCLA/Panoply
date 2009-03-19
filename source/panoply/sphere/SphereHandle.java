@@ -135,7 +135,8 @@ implements Serializable, Runnable {
 	
 	// connect to the referenced sphere's external interface
 	public Socket connectExternal(SocketFactory sf) throws IOException {
-		int timeout = 3500; // KFE this should be configurable somewhere
+		// int timeout = 3500; // KFE this should be configurable somewhere
+		int timeout = 0;		// NAM NGUYEN TIMEOUT
 		if(external == null) return null;
 		sock = sf.createSocket();
 		sock.connect(new InetSocketAddress(external.getGateway(), external
