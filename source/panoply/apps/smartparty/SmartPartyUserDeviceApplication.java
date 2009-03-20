@@ -176,7 +176,8 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
     
     public void run() {
         while(true) {
-            if ((databaseName==null) && (System.currentTimeMillis() - lastMapQuerry > REQUEST_MAP_QUERRY_PERIOD)) {
+            // if ((databaseName==null) && (System.currentTimeMillis() - lastMapQuerry > REQUEST_MAP_QUERRY_PERIOD)) {
+        	if ((databaseName==null) && (lastMapQuerry==0)) {
                 if (isAttachedWithMaster) this.requestMap();
             }
             
