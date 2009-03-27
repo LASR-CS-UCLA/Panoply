@@ -42,18 +42,20 @@ public class PanoplyHelper {
 		AnalyzerEvent event = new AnalyzerEvent();
 		if (uDefEventID == null)
 			uDefEventID = (new UniqueID()).toString();
-		event.init(creator, // producer
-				sender, // current hop
-				receiver, // next hop
-				null, // no final receiver
+		event.init(
+				null,						// no protocol ID
+				creator, 					// producer
+				sender, 					// current hop
+				receiver, 					// next hop
+				null, 						// no final receiver
 				System.currentTimeMillis(), // current physical timestamp (ms)
-				0, // logTS, not used now
-				eventstatus, // status
-				eventtype, // globally unique analyzer-event-type for Panoply
-				uDefEventID, // unique in the context of panoply event
-				0, // N/A type of event (in context of panoply event)
-				0, // N/A type of sub event (in context of panoply event)
-				null // no event content
+				0, 							// logTS, not used now
+				eventstatus, 				// status
+				eventtype, 					// globally unique analyzer-event-type for Panoply
+				uDefEventID, 				// unique in the context of panoply event
+				null,						// no event content
+				null,						// no condition
+				null						// no param
 		);
 		return event;
 	}
@@ -100,8 +102,9 @@ public class PanoplyHelper {
 			}
 		}
 		
-		event.init(creator, sender, receiver,
-				finalReceiver,
+		event.init(
+				null,
+				creator, sender, receiver, finalReceiver,
 				System.currentTimeMillis(), // current physical timestamp (ms)
 				0, // logTS not used now
 				eventstatus, // status
@@ -114,11 +117,9 @@ public class PanoplyHelper {
 																						// Panoply
 				panoplyEvent.getAnalyzerObjectID(), // unique in the context of
 													// panoply event
-				panoplyEvent.getTypeVal(), // type of event (in context of
-											// panoply event)
-				panoplyEvent.getSubTypeVal(), // type of sub event (in context
-												// of panoply event)
-				null // no content
+				null,								// no content
+				null,								// no cond
+				null								// no param
 		);
 		return event;
 	}
@@ -154,20 +155,16 @@ public class PanoplyHelper {
 			creator = DefaultStatelessAnalyzerObject.createStatelessAnalyzerObject(negotiationMsg.getSrc());
 		}
 		event.init(
-				creator,
-				sender,
-				receiver,
-				finalReceiver,
-				System.currentTimeMillis(), // current physical timestamp (ms)
-				0, // logTS not used now
-				eventstatus, // status
+				null, 									// no protocol ID
+				creator, sender, receiver, finalReceiver,
+				System.currentTimeMillis(), 			// current physical timestamp (ms)
+				0, 										// logTS not used now
+				eventstatus, 							// status
 				PanoplyAnalyzerEventTypes.getPanoplyAnalyzerEventType(negotiationMsg),
-				negotiationMsg.getAnalyzerObjectID(), // unique in the context
-														// of panoply event
-				negotiationMsg.getType(), // type of event (in context of
-											// panoply event)
-				0, // type of sub event (in context of panoply event)
-				null // no content
+				negotiationMsg.getAnalyzerObjectID(),	// unique in the context
+				null, 									// no content
+				null,									// no condition
+				null									// no param
 		);
 		return event;
 	}

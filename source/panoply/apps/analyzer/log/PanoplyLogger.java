@@ -49,14 +49,12 @@ import panoply.sphere.SpherePrefs;
 import panoply.utils.debug.Debug;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
 import panoply.apps.analyzer.event.PanoplyHelper;
-import panoply.apps.analyzer.log.io.LogCollector;
-import panoply.event.EventType;
 
 public class PanoplyLogger {
 	static String ModuleName = "PanoplyTraceLogger";
 	public static final boolean on = TraceLogger.on;
-	static Vector<String> noLogAppEvent; // app event that will not be logged
-	static Vector<EventType> noLogSphereEvent; // sphere event that will not be
+	// static Vector<String> noLogAppEvent; // app event that will not be logged
+	// static Vector<EventType> noLogSphereEvent; // sphere event that will not be
 												// logged
 	static {
 		// auto initialized everything
@@ -79,9 +77,9 @@ public class PanoplyLogger {
 			return;
 		
 		// do not log the "analyzer log collector app"
-		noLogAppEvent = new Vector();
+		// noLogAppEvent = new Vector();
 		// noLogAppEvent.add(LogCollector.ANALYZER_LOG_COLLECTOR_EVENT);
-		noLogSphereEvent = new Vector();
+		// noLogSphereEvent = new Vector();
 		// noLogSphereEvent.add(new EventType(EventType.ANALYZERLOGCOLLECT));
 		
 		TraceLogger.init(); // init some variable
