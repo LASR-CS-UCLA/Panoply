@@ -1509,14 +1509,19 @@ class AudioPlayingThread extends DefaultStatelessAnalyzerObject implements Runna
 					isPlaying = true;
 				}
 				
+				AnalyzerEvent anaevt = null;
 				if (PanoplyLogger.on){
-					PanoplyLogger.logPanoplyEventProcessing(
+					anaevt = PanoplyLogger.logPanoplyEventProcessing(
 							CodeID.SP_MEDIA_FILE_PLAY_PROCESSING,
 							PanoplyAnalyzerEventTypes.SMART_PARTY_MEDIA_FILE_PLAY, 
 							null, 			// unknown sender
 							this, 
 							spla.mediaCachingEventMap.get(nextSong),
-							new AnalyzerEventParameter(ParameterName.SongName, nextSong));
+							new AnalyzerEventParameter(
+									new AnalyzerEventParameter(ParameterName.SongName, nextSong),
+									new AnalyzerEventParameter(ParameterName.SPULAID, spla)
+									)
+							);
 				}
 				
                 spla.previousSong = spla.currentlyPlayingSong;
@@ -1545,6 +1550,21 @@ class AudioPlayingThread extends DefaultStatelessAnalyzerObject implements Runna
 				if(Debug.on) Debug.println(moduleName,Debug.DETAIL,"Playing " + nextSong);
 				if(!spla.useNFS) SmartPartyUtils.playRemoteAudio(nextSong,SpherePrefs.getProperty("AudioOutputDevice"));
 				else SmartPartyUtils.playAudioOverNFS(nextSong,SpherePrefs.getProperty("AudioOutputDevice"));
+
+				if (PanoplyLogger.on){
+					PanoplyLogger.logPanoplyEventProcessed(
+							CodeID.SP_MEDIA_FILE_PLAY_PROCESSED,
+							PanoplyAnalyzerEventTypes.SMART_PARTY_MEDIA_FILE_PLAY, 
+							null, 			// unknown sender
+							this, 
+							anaevt,
+							new AnalyzerEventParameter(
+									new AnalyzerEventParameter(ParameterName.SongName, nextSong),
+									new AnalyzerEventParameter(ParameterName.SPULAID, spla)
+									)
+							);
+				}
+				
 				if(Debug.on) Debug.println(moduleName,Debug.DETAIL,"Finished playing " + nextSong);
 				isPlaying = false;
 			}
