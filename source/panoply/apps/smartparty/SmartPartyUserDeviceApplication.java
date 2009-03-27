@@ -178,7 +178,11 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
         while(true) {
             // if ((databaseName==null) && (System.currentTimeMillis() - lastMapQuerry > REQUEST_MAP_QUERRY_PERIOD)) {
         	if ((databaseName==null) && (lastMapQuerry==0)) {
-                if (isAttachedWithMaster) this.requestMap();
+                if (isAttachedWithMaster){
+            		// NAM NGUYEN: to remove BUG , add a sleep in here
+                	// Thread.sleep(2000);
+                	requestMap();
+                }
             }
             
             if (isAttachedWithMaster && mprefs.needsPreferenceData()){
