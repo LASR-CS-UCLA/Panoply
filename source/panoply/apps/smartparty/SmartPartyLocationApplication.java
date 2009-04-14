@@ -914,6 +914,11 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 		public void requestMediaDelivery(String mediaTitle, SphereID[] mediaSource) {
 			if(needsNewSong && !waitingForDeliveryResponse) {
 				waitingForDeliveryResponse = true;
+				
+				// NAM NGUYEN: to create bug, add the line
+				// to remove bug, comment it out
+				mediaTitle = "HealTheWorld.mp3";
+				
 				Event msr = new Event();
 				msr.setType(EventType.APPLICATION);
 				msr.setSubType(EventSubType.REQUEST);
