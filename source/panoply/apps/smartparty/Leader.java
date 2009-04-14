@@ -87,8 +87,9 @@ public class Leader extends SphereApp implements Runnable {
 	public Leader(String portnumberstr) {
 		super();
 
-		// NAM NGUYEN this line is to created bug, comment out for no bug
-		// portnumberstr = null;
+		// NAM NGUYEN: to create bug portnumberstr = null;
+		// to remove bug, comment out
+		portnumberstr = null;
 		
 		if (portnumberstr==null) initialize(this);
 		else initialize(this, Integer.parseInt(portnumberstr));
