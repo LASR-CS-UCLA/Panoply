@@ -45,7 +45,9 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	public final static String DefaultDBStringTag = "LocationMapperDefaultDBName";
 	public final static String DefaultDBDirStringTag = "LocationMapperTestAppDBdir";
 	public final static String DefaultLoadLocationModuleTag = "LoadLocationModule";
+	public final static String DefaultOverrideLocalizationTag = "OverrideLocalization";
 	public final static String YESTag = "YES";
+	public final static String NOTag = "NO";
 	final static String ERROR_MSG_NO_DEFINED_DB = "Pleade define a default DB name in the property file "+DefaultDBStringTag;
 	final static String ERROR_MSG_NO_DEFINED_DBDIR = "Pleade define a default DB Dir name in the property file";
 	
@@ -54,6 +56,9 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 	public static String MEASUREMENT_READ_MODE_WIFI_STR = "wifi";
 	public static String MEASUREMENT_READ_MODE_USER_STR = "user";
 
+	boolean overrideLocalization = false;
+	String overrideLocalizationFileName = "/root/workspace/Panoply/overrideloc.txt";
+	
     ////////  ----- ONLY for LOCALIZATION TESTS ----- ////////
     static final int readingsPerEvent = 100;
     static int ecount = 0;
@@ -166,6 +171,9 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
 		databaseDirName = SpherePrefs.getProperty(DefaultDBDirStringTag,
 												  defaultDatabaseDirName);
 		defaultDBName = SpherePrefs.getProperty(DefaultDBStringTag, null);
+		
+		if (SpherePrefs.getProperty(DefaultOverrideLocalizationTag, NOTag).equals(NOTag)) overrideLocalization=false;
+		else overrideLocalization=true;
         
         // Read appropriate map based on device type
         if(defaultDBName != null)
@@ -1024,7 +1032,29 @@ public class SemanticLocationMapper extends EventReceiver implements Runnable {
                 correctLocation++;
         }
         
+        if (overrideLocalization){
+        	try {
+				BufferedReader input = new BufferedReader(new FileReader(new File(overrideLocalizationFileName)));
+				String line = input.readLine();
+				if (line!=null){
+					StringTokenizer st = new StringTokenizer(line);
+					String dbname = st.nextToken();
+					String loc = st.nextToken();
+					if (adb.databaseName.equals(dbname)){
+						winner = loc;
+					}
+				}
+			} catch (FileNotFoundException e) {
+				// TODO Auto-generated catch block
+				// e.printStackTrace();
+			} catch (IOException e){
+				// e.printStackTrace();
+			}
+        }
+        
 		result = new String[4];
+		
+		
         
 		result[0] = winner;
 		result[1] = adb.lookupSSID(winner);
