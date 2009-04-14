@@ -124,6 +124,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 	
 	AnalyzerEvent analyzerEventNeedNewSong = null;
 
+	boolean createBugYet = false;
 	//*********************************************************
 	//************** END OF ANALYZER logging purpose **********
 	//*********************************************************
@@ -917,7 +918,10 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				
 				// NAM NGUYEN: to create bug, add the line
 				// to remove bug, comment it out
-				mediaTitle = "HealTheWorld.mp3";
+				if (!createBugYet){
+					createBugYet = true;
+					mediaTitle = "HealTheWorld.mp3";
+				}
 				
 				Event msr = new Event();
 				msr.setType(EventType.APPLICATION);
