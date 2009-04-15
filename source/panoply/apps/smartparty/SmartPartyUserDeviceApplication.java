@@ -698,8 +698,11 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 			
 			evt.removeObjectStateLayer();		// going up one layer
 			// precondwrapper = new AnalyzerPreConditionObject(evt, precondwrapper);
+            Object atch = evt.getAttachment();
+			AnalyzerEventParameter param = null;
+			if (atch instanceof String) param = new AnalyzerEventParameter(ParameterName.SongName, atch);
 			PanoplyLogger.logPanoplyEventProcessing(
-					CodeID.SP_MEDIA_DELIVERY_REQ_PROCESS, evt, null, this, precondwrapper, null);
+					CodeID.SP_MEDIA_DELIVERY_REQ_PROCESS, evt, null, this, precondwrapper, param);
 		}
 		
         if(evt.getSubTypeVal() == EventSubType.REQUEST)
@@ -848,8 +851,12 @@ public class SmartPartyUserDeviceApplication extends panoply.sphere.SphereApp im
 			
 			evt.removeObjectStateLayer();		// received this event from lower level
 			// precondwrapper = new AnalyzerPreConditionObject(evt, precondwrapper);
+			AnalyzerEventParameter param = null;
+			if ((evt.attachment!=null) && (evt.attachment instanceof String)){
+				param = new AnalyzerEventParameter(ParameterName.SongName, evt.attachment);
+			}
 			PanoplyLogger.logPanoplyEventProcessing(CodeID.SP_MEDIA_SEARCH_REQ_PROCESS, 
-					evt, null, this, precondwrapper, null);
+					evt, null, this, precondwrapper, param);
 		}
         
         Event response = processMediaSearch(evt);	// ANALYZER: creation is logged inside the method

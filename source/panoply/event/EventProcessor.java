@@ -25,7 +25,9 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
     int[] eventTypes = EventType.values(); //principal event types
     int numOfEventTypes = eventTypes.length; 
     Vector []primitiveEventReceivers = new Vector[numOfEventTypes]; //event receivers for principal types
+    Vector<AnalyzerObject> []primitiveEventReceiversCausedEvent = new Vector[numOfEventTypes];	// NAM NGUYEN: logging
     Hashtable supplementalReceivers = new Hashtable(10); //application specific receivers
+    Hashtable<Object, Vector<AnalyzerObject>> supplementalReceiversCausedEvent = new Hashtable(10);		// NAM NGUYEN: logging
     public Vector eventReceivers = new Vector(); //all event receivers
     Thread epthread;
     RegistrySweeper regsweeper;
@@ -40,8 +42,10 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
 	public EventProcessor(SphereManager sm) {
         this.sm = sm; //save a handle to the SphereManager
         eventQueue = new LinkedBlockingQueue(); //thread safe queue
-        for(int i = 0;i < numOfEventTypes; i++)
+        for(int i = 0;i < numOfEventTypes; i++){
             primitiveEventReceivers[i] = new Vector(10); //initialize the receivers
+            primitiveEventReceiversCausedEvent[i] = new Vector(10);
+        }
 
         regsweeper = new RegistrySweeper(this);         //start the sweeper
 
@@ -106,7 +110,9 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
 		synchronized(primitiveEventReceivers) { 
             for(int i = 0; i<numOfEventTypes; i++) {
 					if(primitiveEventReceivers[i].contains(er)) {
-                        primitiveEventReceivers[i].remove(er);
+						int idx = primitiveEventReceivers[i].indexOf(er);
+                        primitiveEventReceivers[i].remove(idx);
+                        primitiveEventReceiversCausedEvent[i].remove(idx);
                     }
             	}
         	}
@@ -121,7 +127,9 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
         		Vector foo = (Vector) supplementalReceivers.get(akey);
                 // Vector foo = (Vector) iter.next();
                 while(foo.contains(er)) { 
-                    foo.remove(er);
+                	int idx = foo.indexOf(er);
+                    foo.remove(idx);
+                    supplementalReceiversCausedEvent.get(akey).remove(idx);
                 	if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectUnassociated(
                 			CodeID.P_EVENT_PROCESSOR_ER_USER_TYPE_UNREG,	// protocolID 
                 			akey,					// sourceObject
@@ -157,10 +165,11 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
 				if(Debug.on) Debug.print("EventProcessor", Debug.DETAIL, "Registering for type: " + EventType.getName(eventtype));
                 synchronized(primitiveEventReceivers) {
                     primitiveEventReceivers[eventtype].add(er);
-                    }
-                added = true;
+                    primitiveEventReceiversCausedEvent[eventtype].add(evt);
                 }
+                added = true;
             }
+        }
 	        /*Recipient registered for userType events,
 	         * hash userType key into hashtable with recipient data
 	         */
@@ -183,14 +192,18 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
                             			new AnalyzerEventParameter(ParameterName.EventProcessor, this)	// extra parameter
                             			);
                                 ver.add(er);
+                                supplementalReceiversCausedEvent.get(supplemental[i]).add(evt);
                                 added = true;
                             }
                         }
                         else { //didn't have one, create a new interest vector
                             ver = new Vector(10);
                             ver.add(er); //add the event recipient
+                            Vector ver2 = new Vector(10);
+                            ver2.add(evt);
                             added = true;
                             supplementalReceivers.put(supplemental[i],ver);
+                            supplementalReceiversCausedEvent.put(supplemental[i], ver2);
                         	if (PanoplyLogger.on) PanoplyLogger.logPanoplyObjectAssociated(
                         			CodeID.P_EVENT_PROCESSOR_ER_USER_TYPE_REG,	// protocolID 
                         			supplemental[i],		// sourceObject
@@ -331,9 +344,10 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
                                 if(receivers !=null) {
                                     if(Debug.on) Debug.print("EventProcessor", Debug.DETAIL," looking for supp event consumer for type " + event.getUserType()); 
                                     Iterator rcvriterator = receivers.iterator();
-                                    while(rcvriterator.hasNext()) {
-                                        EventReceiver er = (EventReceiver) rcvriterator.next();
-                                        
+                                    // while(rcvriterator.hasNext()) {
+                                    //    EventReceiver er = (EventReceiver) rcvriterator.next();
+                                    for (int i=0; i<receivers.size(); i++){
+                                    	EventReceiver er = (EventReceiver) receivers.get(i);
                                         if (er == event.producingobject ){
                                             if(Debug.on) Debug.print("EventProcessor", Debug.DETAIL, "Producer is consumer, skipping. " + er);
                         					// if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventIgnored(
@@ -346,7 +360,7 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
 											Event cloneevt = event.cloneEvent();
 											if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventForwarding(
 													CodeID.P_EVENT_PROCESSOR_SEND_02,
-													cloneevt, this, er, null);
+													cloneevt, this, er, supplementalReceiversCausedEvent.get(event.userType).get(i));
 											er.queueEvent(cloneevt);
 										}
                                         continue;
@@ -377,11 +391,13 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
                                 receivers = primitiveEventReceivers[event.type.val];
                                 
                                 if(receivers != null) {
-                                    Iterator rcvriterator = receivers.iterator();
-                                    while(rcvriterator.hasNext()) {
+                                    // Iterator rcvriterator = receivers.iterator();
+                                    // while(rcvriterator.hasNext()) {
+                                	for (int i=0; i<receivers.size(); i++){
                                         //if(Debug.on) Debug.println("EventProcessor: touching iterator for " + event.getType() +","+event.getSubType() + " with event " + event.getUniqueID());
 
-                                        EventReceiver er = (EventReceiver) rcvriterator.next();
+                                        // EventReceiver er = (EventReceiver) rcvriterator.next();
+                                		EventReceiver er = (EventReceiver) receivers.get(i);
                                         if(Debug.on) Debug.print("EventProcessor",Debug.DETAIL, "Dispatching event of type " + EventType.getName(event.type.val)+","+event.getSubType()  + " to " + er);
                                        //if(event.producingobject != null) {
                                          //   if(Debug.on) Debug.println("EventProcessor: Producer is " + event.producingobject.hashCode());
@@ -398,7 +414,7 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
 													cloneevt, 
 													this, 
 													er,
-													null		// condition
+													primitiveEventReceiversCausedEvent[event.type.val].get(i) // condition
 													);
 											er.queueEvent(cloneevt);
 										}

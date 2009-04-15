@@ -788,12 +788,15 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				AnalyzerPreConditionWrapperObject precondwrapper = null;
 				if (PanoplyLogger.on){
 					AnalyzerEventParameter param = null;
+					param = new AnalyzerEventParameter(ParameterName.SongName, currentSearchTitle);
+					/*
 					if (suggestion!=null){
 						param = new AnalyzerEventParameter();
 						for (int i=0; i<suggestion.size(); i++){
 							param.addSubParameter(new AnalyzerEventParameter(ParameterName.SongName, suggestion.get(i)));
 						}
 					}
+					*/
 					PanoplyLogger.logPanoplyObjectCreated(
 							CodeID.SP_MEDIA_SEARCH_REQ_CREATE,
 							msr, this, causedevt,
@@ -853,20 +856,24 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 			//add the suggestions
 			//we don't handle REQUESTs
 			if(mediaSearchResponse.getSubTypeVal() !=EventSubType.RESPONSE) return;
-			
+
+            Object atch = mediaSearchResponse.getAttachment();
+            
 			if (PanoplyLogger.on){
 				// lower level causal
 				AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(mediaSearchResponse);				
 				mediaSearchResponse.removeObjectStateLayer();		// going up one layer
 				// precondwrapper = new AnalyzerPreConditionObject(mediaSearchResponse, precondwrapper);
+    			AnalyzerEventParameter param = null;
+    			if (atch instanceof String) param = new AnalyzerEventParameter(ParameterName.SongName, atch);
+    			else if (atch instanceof Vector) param = new AnalyzerEventParameter(ParameterName.SongName, ((Vector) atch).get(0));
 				PanoplyLogger.logPanoplyEventProcessing(
 						CodeID.SP_MEDIA_SEARCH_RES_PROCESS, 
 						mediaSearchResponse, null, this, precondwrapper,
-						null			// no param
+						param			// no param
 						);
 			}
 				
-            Object atch = mediaSearchResponse.getAttachment();
             if(atch instanceof String){
     			if(mediaSearchResponse.attachment.equals(currentSearchTitle)) {
     					
@@ -920,7 +927,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				// to remove bug, comment it out
 				if (!createBugYet){
 					createBugYet = true;
-					mediaTitle = "HealTheWorld.mp3";
+					// mediaTitle = "HealTheWorld.mp3";
 				}
 				
 				Event msr = new Event();
@@ -1008,17 +1015,21 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
             }
             else if(mediaDeliveryResponse.getSubTypeVal() == EventSubType.RESPONSE)
             {
+				Object atch = mediaDeliveryResponse.getAttachment();
             	if (PanoplyLogger.on){
     				// lower level causal
     				AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(mediaDeliveryResponse);
     				
     				mediaDeliveryResponse.removeObjectStateLayer();		// going up one layer
     				// precondwrapper = new AnalyzerPreConditionObject(mediaDeliveryResponse, precondwrapper);
+    				AnalyzerEventParameter param = null;
+    				if ((atch!=null) && (atch instanceof Vector)){
+    					param = new AnalyzerEventParameter(ParameterName.SongName, ((Vector) atch).get(0)); 
+    				}
     				PanoplyLogger.logPanoplyEventProcessing(
     						CodeID.SP_MEDIA_DELIVERY_RES_PROCESS,
-    						mediaDeliveryResponse, null, this, precondwrapper, null);
+    						mediaDeliveryResponse, null, this, precondwrapper, param);
     			}
-				Object atch = mediaDeliveryResponse.getAttachment();
                 if(atch == null)
                 {
                     // Change state back to 'search'
