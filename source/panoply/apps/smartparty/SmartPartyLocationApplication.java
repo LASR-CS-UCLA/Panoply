@@ -927,7 +927,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 				// to remove bug, comment it out
 				if (!createBugYet){
 					createBugYet = true;
-					mediaTitle = "HealTheWorld.mp3";
+					// mediaTitle = "HealTheWorld.mp3";
 				}
 				
 				Event msr = new Event();
