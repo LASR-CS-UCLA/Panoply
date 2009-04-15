@@ -159,6 +159,27 @@ public class PanoplyLogger {
 				receiver, null);
 	}
 	*/
+    
+	static public AnalyzerEvent logPanoplyEventForwarding(
+			String protocolID,
+			AnalyzerEventInterface analyzerEventInterface, // the event to be
+															// forwarded
+			Object forwarder, // forwarder of this event
+			Object receiver, // receiver (next hop/receiver in the chain)
+			AnalyzerObject conditionEvent, // the condition event that triggered panoplyEvent
+			AnalyzerEventParameter param
+	) {
+		return logPanoplyEvent(
+				protocolID,
+				analyzerEventInterface, // the event to be forwarded
+				null, 					// unknown creator
+				forwarder, 				// forwarder of this event
+				receiver, 				// receiver of the event
+				AnalyzerEvent.EVENTSTATUS_SENDING, 
+				conditionEvent,
+				param					// param
+		);
+	}
 
 	/**
 	 * Log "a panoply event is received" Thread safe

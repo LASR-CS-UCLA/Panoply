@@ -2,7 +2,9 @@ package panoply.apps.analyzer.event;
 
 public class ParameterName {
 	public static String AssociateSphereHandle = "AssociateSphereHandle";
+	public static String EventAttachment = "EventAttachment";
 	public static String EventProcessor = "EventProcessor";
+	public static String EventReceiver = "EventReceiver";
 	public static String FileName = "FileName";
 	public static String LocalSphereID = "LocalSphereID";
 	public static String LocDBName = "LocDBName";

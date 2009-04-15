@@ -464,7 +464,7 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 								re,			// createdObject
 								this, 		// creatorObject
 								event,		// conditionEvent
-								null		// no pram
+								new AnalyzerEventParameter(ParameterName.EventReceiver, this)		// pram
 								);
 						processEvent(re); //send the new reg event out
 					}
@@ -535,7 +535,8 @@ public class SphereAppChannel extends EventReceiver implements Runnable {
 				evt,				// analyzerEventInterface
 				this, 				// sender
 				localSphere,		// receiver
-				null				// condition
+				null,				// condition
+				new AnalyzerEventParameter(ParameterName.EventReceiver, this)	// param
 				);
 		localSphere.receivedAppEvent(evt);
 		

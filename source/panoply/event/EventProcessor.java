@@ -163,8 +163,11 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
 				PanoplyLogger.logPanoplyEventProcessing(
 						CodeID.P_EVENT_PROCESSOR_ER_REG,		// protocolID
 						evt, 									// analyzerEventInterface
-						this									// processor
-					);
+						null,									// sender, 
+						this,									// processor
+						null, 									// conditionEvent
+						new AnalyzerEventParameter(ParameterName.EventReceiver, er)			// extraParameter
+						);
 		}
         
         interesttypes = er.getEventInterest();

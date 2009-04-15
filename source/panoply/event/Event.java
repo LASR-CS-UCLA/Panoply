@@ -24,6 +24,7 @@ import analyzer.object.AnalyzerObjectType;
 import analyzer.object.DefaultStatelessAnalyzerObject;
 import panoply.apps.analyzer.event.PanoplyAnalyzerEventTypes;
 import panoply.apps.analyzer.event.PanoplyHelper;
+import panoply.apps.analyzer.event.ParameterName;
 import panoply.apps.analyzer.log.PanoplyLogger;
 
 public class Event implements Comparable, Serializable, Cloneable, AnalyzerObject, AnalyzerEventInterface {
@@ -170,6 +171,15 @@ public class Event implements Comparable, Serializable, Cloneable, AnalyzerObjec
 		if (producingobject!=null){
 			param = new AnalyzerEventParameter("Producingobj", producingobject);
 			anaevt.addEventParameter(param);
+		}
+		if (attachment!=null){
+			if (attachment instanceof AnalyzerObject){
+				param = new AnalyzerEventParameter(ParameterName.EventAttachment, attachment);
+				anaevt.addEventParameter(param);
+			} else if (attachment instanceof String){
+				param = new AnalyzerEventParameter(ParameterName.EventAttachment, attachment);
+				anaevt.addEventParameter(param);				
+			}
 		}
 	}
 
