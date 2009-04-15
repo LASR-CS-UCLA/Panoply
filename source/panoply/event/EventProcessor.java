@@ -157,6 +157,12 @@ public class EventProcessor extends DefaultStatelessAnalyzerObject implements Ru
 			removeRecipient(er); //prevent duplication
             }
         
+		if (PanoplyLogger.on) PanoplyLogger.logPanoplyEventProcessing(
+				CodeID.P_EVENT_PROCESSOR_ER_REG,		// protocolID
+				evt, 									// analyzerEventInterface
+				this									// processor
+				);
+        
         interesttypes = er.getEventInterest();
         if(interesttypes != null) {
             int eventtype;
