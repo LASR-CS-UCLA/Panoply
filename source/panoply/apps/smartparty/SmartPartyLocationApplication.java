@@ -173,7 +173,7 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 
 		// NAM NGUYEN: to create bug portnumberstr = null;
 		// to remove bug, comment out
-		// portnumberstr = null;
+		portnumberstr = null;
 		
 		if (portnumberstr==null) initialize(this);
 		else initialize(this, Integer.parseInt(portnumberstr));
@@ -961,19 +961,22 @@ public class SmartPartyLocationApplication extends SphereApp implements Runnable
 							
             try {
             if(mediaDeliveryResponse.getSubTypeVal() == EventSubType.START) {
+				Object atch = mediaDeliveryResponse.getAttachment();
+				
             	if (PanoplyLogger.on){
     				// lower level causal
     				AnalyzerPreConditionWrapperObject precondwrapper = new AnalyzerPreConditionWrapperObject(mediaDeliveryResponse);
     				
     				mediaDeliveryResponse.removeObjectStateLayer();		// going up one layer
     				// precondwrapper = new AnalyzerPreConditionObject(mediaDeliveryResponse, precondwrapper);
+        			AnalyzerEventParameter param = null;
+        			if (atch instanceof Vector) param = new AnalyzerEventParameter(ParameterName.SongName, ((Vector) atch).get(0));
     				PanoplyLogger.logPanoplyEventProcessing(
     						CodeID.SP_MEDIA_DELIVERY_START_PROCESS,
-    						mediaDeliveryResponse, null, this, precondwrapper, null);
+    						mediaDeliveryResponse, null, this, precondwrapper, param);
     			}
 				//ctr = 0;
                 
-				Object atch = mediaDeliveryResponse.getAttachment();
                 if(atch instanceof Vector)
                 {
                     Vector v = (Vector) atch;
