@@ -929,12 +929,11 @@ public class PanoplyLogger {
 	/**
 	 * Log "an Object is created"
 	 * 
+	 * @param protocolID
 	 * @param createdObject
-	 *            the child
 	 * @param creatorObject
-	 *            the creator
-	 * @param conditionEvent
-	 *            the event conditionEvent that cause/trigger this creation
+	 * @param conditionEventList
+	 * @param extraParameter
 	 * @return
 	 */
 	static public AnalyzerEvent logPanoplyObjectCreatedWithMultipleConditions(

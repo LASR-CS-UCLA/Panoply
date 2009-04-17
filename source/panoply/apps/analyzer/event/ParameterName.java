@@ -12,6 +12,7 @@ public class ParameterName {
 	public static String LocESSID = "LocationESSID";
 	public static String LocGateway = "LocationGateway";
 	public static String Negotiation = "Negotiation";
+	public static String Port = "Port";
 	public static String SongName = "SongName";
 	public static String SongTitle = "SongTitle";
 	public static String SphereID = "SphereID";

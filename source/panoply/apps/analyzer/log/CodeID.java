@@ -1,6 +1,14 @@
 package panoply.apps.analyzer.log;
 
 public class CodeID {
+	public static String DC_APP_CREATE = "1239922130916";
+	public static String DC_DOOR_CLOSE = "1239927926380";
+	public static String DC_DOOR_OPEN = "1239927269705";
+	public static String DC_PORT_FOUND = "1239923592501";
+	public static String DC_PORT_OPEN = "1239927160155";
+	
+	public static String DR_DOOR_OPEN = "1239931342642";
+	public static String DR_DOOR_CLOSE = "1239931714858";
 
 	public static String P_ACHIEVE_CAND_DOORMAN_OUT_SENDING = "1204677681356";
 	

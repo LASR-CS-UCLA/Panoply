@@ -7,6 +7,8 @@
 package panoply.apps;
 
 
+import panoply.apps.analyzer.log.CodeID;
+import panoply.apps.analyzer.log.PanoplyLogger;
 import panoply.event.*;
 import panoply.event.scopes.OnlyOnePathScope;
 import panoply.iface.*;
@@ -36,6 +38,7 @@ public class DoorRemote extends SphereApp  {
         super();
         initialize(this);
         setAppName("DoorRemote");
+        
         sp =  SpherePrefs.getInstance();
         sp.registerAppInterface(commands, this);
 		if(args.length==1) {
@@ -59,6 +62,17 @@ public class DoorRemote extends SphereApp  {
         evt.setSubType(EventSubType.START);
         evt.setUserType(new String("DoorControl"));
 		evt.setScope(new OnlyOnePathScope());
+		
+		if (PanoplyLogger.on){
+			PanoplyLogger.logPanoplyObjectCreated(
+					CodeID.DR_DOOR_OPEN,				// protocolID
+					evt,								// createdObject
+					this, 								// creatorObject
+					null,								// conditionEventList
+					null								// extraParameter
+					);
+		}
+		
         sendMyEventAndFlush (evt);
     }
 
@@ -68,6 +82,17 @@ public class DoorRemote extends SphereApp  {
         evt.setSubType(EventSubType.STOP);
         evt.setUserType(new String("DoorControl"));
 		evt.setScope(new OnlyOnePathScope());
+		
+		if (PanoplyLogger.on){
+			PanoplyLogger.logPanoplyObjectCreated(
+					CodeID.DR_DOOR_CLOSE,				// protocolID
+					evt,								// createdObject
+					this, 								// creatorObject
+					null,								// conditionEventList
+					null								// extraParameter
+					);
+		}
+		
         sendMyEventAndFlush (evt);
     }
 

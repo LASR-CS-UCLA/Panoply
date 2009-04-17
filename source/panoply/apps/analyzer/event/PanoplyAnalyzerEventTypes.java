@@ -85,6 +85,16 @@ public class PanoplyAnalyzerEventTypes extends AnalyzerEventType implements Anal
 							PANOPLY_POLICY_EVENT_TYPE_STR,
 							panoply.policy.NegotiationMessageType.toString(negotiationMsg.getType()) });
 	}
+
+	public static final PanoplyAnalyzerEventTypes DOOR_CONTROLLER_DOOR_CLOSE = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "DoorControllerDoorClose"});
+	public static final PanoplyAnalyzerEventTypes DOOR_CONTROLLER_DOOR_OPEN = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "DoorControllerDoorOpen"});
+	public static final PanoplyAnalyzerEventTypes DOOR_CONTROLLER_PORT_FOUND = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "DoorControllerPortFound"});
+	public static final PanoplyAnalyzerEventTypes DOOR_CONTROLLER_PORT_OPEN = new PanoplyAnalyzerEventTypes(
+			new String[] { PANOPLY_EVENT_TYPE_STR, "DoorControllerPortOpen"});
+	
 	public static final PanoplyAnalyzerEventTypes PANOPLY_COMMUNITY_MAP_ADD = new PanoplyAnalyzerEventTypes(
 			new String[] { PANOPLY_EVENT_TYPE_STR, "CommunityMapAdd" });
 	public static final PanoplyAnalyzerEventTypes PANOPLY_COMMUNITY_MAP_REMOVE = new PanoplyAnalyzerEventTypes(
