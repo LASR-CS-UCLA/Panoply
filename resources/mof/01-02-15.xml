@@ -3447,7 +3447,23 @@
                 <XMI.field>false</XMI.field> <!-- is_ordered -->
                 <XMI.field>false</XMI.field> <!-- is_unique -->
               </Model:StructuralFeature.multiplicity>
-            </Model:Reference>           
+            </Model:Reference>
+            <Model:Reference xmi.id='a512-ProtocolEvent-10' name='excludeUpstreams' annotation='' scope='instance_level' visibility='public_vis' isChangeable='true' type='a512-ProtocolEvent' referencedEnd='A_protocolevent_excludeupstreams-2'>
+              <Model:StructuralFeature.multiplicity>
+                <XMI.field>0</XMI.field> <!-- lower -->
+                <XMI.field>-1</XMI.field> <!-- upper -->
+                <XMI.field>false</XMI.field> <!-- is_ordered -->
+                <XMI.field>true</XMI.field> <!-- is_unique -->
+              </Model:StructuralFeature.multiplicity>
+            </Model:Reference>          
+            <Model:Reference xmi.id='a512-ProtocolEvent-11' name='excludeDownstreams' annotation='' scope='instance_level' visibility='public_vis' isChangeable='true' type='a512-ProtocolEvent' referencedEnd='A_protocolevent_excludeupstreams-1'>
+              <Model:StructuralFeature.multiplicity>
+                <XMI.field>0</XMI.field> <!-- lower -->
+                <XMI.field>-1</XMI.field> <!-- upper -->
+                <XMI.field>false</XMI.field> <!-- is_ordered -->
+                <XMI.field>true</XMI.field> <!-- is_unique -->
+              </Model:StructuralFeature.multiplicity>
+            </Model:Reference>         
           </Model:Namespace.contents>
         </Model:Class>
         
@@ -4180,6 +4196,26 @@
                 <XMI.field>1</XMI.field> <!-- upper -->
                 <XMI.field>false</XMI.field> <!-- is_ordered -->
                 <XMI.field>false</XMI.field> <!-- is_unique -->
+              </Model:AssociationEnd.multiplicity>
+            </Model:AssociationEnd>
+          </Model:Namespace.contents>
+        </Model:Association>
+        <Model:Association xmi.id='A_protocolevent_excludeupstreams' name='A_protocolevent_excludeupstreams' annotation='' isRoot='true' isLeaf='true' isAbstract='false' visibility='public_vis' isDerived='false'>
+          <Model:Namespace.contents>
+            <Model:AssociationEnd xmi.id='A_protocolevent_excludeupstreams-1' name='protocolEvent' annotation='' isNavigable='true' aggregation='shared' isChangeable='true' type='a512-ProtocolEvent'>
+              <Model:AssociationEnd.multiplicity>
+                <XMI.field>0</XMI.field> <!-- lower -->
+                <XMI.field>-1</XMI.field> <!-- upper -->
+                <XMI.field>false</XMI.field> <!-- is_ordered -->
+                <XMI.field>true</XMI.field> <!-- is_unique -->
+              </Model:AssociationEnd.multiplicity>
+            </Model:AssociationEnd>
+            <Model:AssociationEnd xmi.id='A_protocolevent_excludeupstreams-2' name='excludeUpstream' annotation='' isNavigable='true' aggregation='shared' isChangeable='true' type='a512-ProtocolEvent'>
+              <Model:AssociationEnd.multiplicity>
+                <XMI.field>0</XMI.field> <!-- lower -->
+                <XMI.field>-1</XMI.field> <!-- upper -->
+                <XMI.field>false</XMI.field> <!-- is_ordered -->
+                <XMI.field>true</XMI.field> <!-- is_unique -->
               </Model:AssociationEnd.multiplicity>
             </Model:AssociationEnd>
           </Model:Namespace.contents>
